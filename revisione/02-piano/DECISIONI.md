@@ -1863,3 +1863,14 @@ Se il servizio non risponde, il lavoro si rifiuta con un messaggio chiaro e una 
 avatar, sfondi dei benvenuti e level-up non si disegnano con un ripiego, si saltano. Il servizio lavora
 al massimo su 3 file insieme, con 2 GB di memoria. Il cancello dei download (4 insieme, 48 MiB in volo)
 vale per i log dei messaggi; per ticket, ModMail e backup è il prossimo passo.
+
+## D145 — I comandi nei testi si citano con il segnaposto `{cmd:percorso}` (blocco D2 del consiglio), 25/11/2026, opzione consigliata, da confermare dall'owner
+
+Prima: i testi citavano i comandi con il percorso scritto a mano (`/admin-livelli config`), uguale in tutte le lingue. Ma i nomi dei comandi sono tradotti da Discord: un utente inglese vedeva un nome che nel suo client non esiste.
+Ora:
+- Nei file delle lingue (`testi.json` e le descrizioni di `comandi.json`) si scrive `{cmd:admin-livelli config}` (percorso italiano e vero).
+- `t()` lo trasforma, nella lingua di chi legge, in una **menzione cliccabile** `</admin-livelli config:ID>` se l'ID è noto (il bot lo legge da Discord al primo collegamento, `core/percorsi_comandi.py`); altrimenti in `` `/admin-levels config` `` con i nomi tradotti.
+- Nelle descrizioni dei comandi (che Discord mostra come testo semplice) diventa `/percorso` nella lingua, senza menzione.
+- `scripts/percorsi_nei_testi.py` converte i percorsi vecchi (riordini D60 e D137) e quelli già scritti con i nomi tradotti. Tre cricchetti: nessun percorso scritto a mano, ogni segnaposto punta a un comando vero, ogni nome valido in ogni lingua.
+- `docs/comandi/<lingua>.md` (10 file) si genera con `scripts/elenco_comandi_per_lingua.py`; un test fallisce se è vecchio.
+Cambia per l'owner: i comandi nei messaggi diventano cliccabili; chi aggiunge un comando nuovo in un testo scrive il segnaposto, non il percorso.
