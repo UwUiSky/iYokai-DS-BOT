@@ -19,10 +19,10 @@ L = app_commands.TranslationContextLocation
 
 @pytest.fixture
 def dati(monkeypatch):
-    """Dati finti di una sola lingua («fr»); le altre restano vuote."""
-    voci = {s: {} for s in tr.SEZIONI}
-    monkeypatch.setitem(tr.carica_tutte(), "fr", voci)
-    return voci
+    """Dati finti: tutte le lingue vuote, tranne «fr» che il test riempie (non si usano le traduzioni vere)."""
+    for lingua in tr.LINGUE:
+        monkeypatch.setitem(tr.carica_tutte(), lingua, {s: {} for s in tr.SEZIONI})
+    return tr.carica_tutte()["fr"]
 
 
 def _comando():
