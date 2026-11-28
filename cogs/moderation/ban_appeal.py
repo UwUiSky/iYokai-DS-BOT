@@ -43,7 +43,7 @@ from core.ban_appeal_logic import (
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.bounded_cache import BoundedCache
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.repositories.modmail_repo import modmail_repo
 from core.ui_base import BaseModal, BaseView
 from core.repositories.moderation_repo import moderation_repo
@@ -72,50 +72,56 @@ async def vista_appello(guild_id: int) -> BaseView | None:
     if await db.get_guild_setting(guild_id, SETTING_CANALE_APPELLI) is None:
         return None
     vista = BaseView(timeout=None)
-    vista.add_item(BottoneApriAppello(guild_id))
+    vista.add_item(BottoneApriAppello(guild_id, lingua=await lingua_risposta(guild_id, pubblica=True)))
     return vista
 
 
-class ModuloAppello(BaseModal, title="Appello contro il ban"):
-    testo = discord.ui.TextInput(
-        label="Perché dovremmo togliere il ban?",
-        style=discord.TextStyle.paragraph,
-        min_length=MIN_TESTO_APPELLO,
-        max_length=MAX_TESTO_APPELLO,
-    )
+class ModuloAppello(BaseModal):
+    """Finestra dell'appello: titolo e domanda nella lingua di chi la apre."""
 
-    def __init__(self, guild_id: int) -> None:
-        super().__init__()
+    def __init__(self, guild_id: int, lingua: str = "it") -> None:
+        super().__init__(title=t("banappeal_modulo_titolo", lingua)[:45])
         self.guild_id = guild_id
+        self.testo = discord.ui.TextInput(
+            label=t("banappeal_modulo_etichetta", lingua)[:45],
+            style=discord.TextStyle.paragraph,
+            min_length=MIN_TESTO_APPELLO,
+            max_length=MAX_TESTO_APPELLO,
+        )
+        self.add_item(self.testo)
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
         await interaction.response.defer(ephemeral=True)
-        esito = await invia_appello(interaction.client, self.guild_id, interaction.user, str(self.testo))
+        esito = await invia_appello(
+            interaction.client, self.guild_id, interaction.user, str(self.testo),
+            lingua=await lingua_interazione(interaction),
+        )
         await interaction.followup.send(esito, ephemeral=True)
 
 
 async def invia_appello(
-    bot: discord.Client, guild_id: int, utente: discord.abc.User, testo: str, adesso: datetime | None = None
+    bot: discord.Client, guild_id: int, utente: discord.abc.User, testo: str, adesso: datetime | None = None,
+    lingua: str = "it",
 ) -> str:
     """Registra l'appello e lo manda allo staff. Restituisce il messaggio per l'utente."""
     adesso = adesso or datetime.now(timezone.utc)
     if not lunghezza_valida(testo):
-        return "Il testo deve avere tra 10 e 1500 caratteri."
+        return t("banappeal_testo_lunghezza", lingua)
     guild = bot.get_guild(guild_id)
     canale_id = await db.get_guild_setting(guild_id, SETTING_CANALE_APPELLI)
     canale = guild.get_channel(canale_id) if guild and canale_id else None
     if canale is None:
-        return "Questo server non accetta appelli in questo momento."
+        return t("banappeal_non_accetta", lingua)
     caso = None
     for tipo in tipi_con_appello(await timeout_contestabile(guild_id)):
         trovato = await moderation_repo.get_latest_active_case(guild_id, utente.id, tipo)
         if trovato is not None and await moderation_repo.caso_senza_appello(guild_id, trovato.case_number):
-            return "Questa sanzione è stata data senza possibilità di appello."  # MOD-008
+            return t("banappeal_senza_appello", lingua)  # MOD-008
         if trovato is not None:
             caso = trovato
             break
     if caso is None:
-        return "Non risulta nessun ban attivo a tuo nome in questo server."
+        return t("banappeal_nessun_ban", lingua)
     # Controllo delle 24 ore e scrittura nello stesso blocco: tre invii insieme valgono uno.
     appello_id, ultimo = await moderation_repo.create_appeal_if_allowed(
         guild_id, utente.id, caso.case_number, testo.strip(), ATTESA_TRA_APPELLI
@@ -124,33 +130,34 @@ async def invia_appello(
         mancano = attesa_rimasta(ultimo, adesso)
         if mancano is None:  # l'orologio del test/del bot differisce da quello del database
             mancano = ATTESA_TRA_APPELLI
-        return f"Hai già fatto appello. Puoi riprovare tra {attesa_a_parole(mancano)}."
+        return t("banappeal_gia_fatto", lingua, attesa=attesa_a_parole(mancano))
+    lingua_staff = await lingua_risposta(guild_id, pubblica=True)
     embed = discord.Embed(
-        title=f"Appello #{appello_id} — caso #{caso.case_number}",
+        title=t("banappeal_embed_titolo", lingua_staff, appello_id=appello_id, case_number=caso.case_number),
         description=truncate_text(testo.strip(), 3500),
         color=discord.Color.orange(),
     )
-    embed.add_field(name="Utente", value=f"<@{utente.id}> ({utente.id})", inline=False)
-    embed.add_field(name="Motivo", value=truncate_text(caso.reason or "Nessun motivo", 1000), inline=False)
+    embed.add_field(name=t("banappeal_utente", lingua_staff), value=f"<@{utente.id}> ({utente.id})", inline=False)
+    embed.add_field(name=t("banappeal_motivo", lingua_staff), value=truncate_text(caso.reason or t("banappeal_nessun_motivo", lingua_staff), 1000), inline=False)
     vista = BaseView(timeout=None)
-    vista.add_item(BottoneEsitoAppello(appello_id, True))
-    vista.add_item(BottoneEsitoAppello(appello_id, False))
+    vista.add_item(BottoneEsitoAppello(appello_id, True, lingua_staff))
+    vista.add_item(BottoneEsitoAppello(appello_id, False, lingua_staff))
     try:
         await canale.send(embed=embed, view=vista)
     except discord.HTTPException:
         # Non è arrivato: non deve bloccare il prossimo tentativo per 24 ore.
         await moderation_repo.delete_appeal(appello_id)
-        return "Non sono riuscito a consegnare l'appello allo staff: riprova più tardi."
-    return "Appello inviato. Lo staff lo leggerà e riceverai una risposta qui."
+        return t("banappeal_consegna_fallita", lingua)
+    return t("banappeal_inviato", lingua)
 
 
 class BottoneApriAppello(
     discord.ui.DynamicItem[discord.ui.Button], template=r"appello:apri:(?P<g>[0-9]+)"
 ):
-    def __init__(self, guild_id: int, etichetta: str = "Fai appello") -> None:
+    def __init__(self, guild_id: int, etichetta: str | None = None, lingua: str = "it") -> None:
         super().__init__(
             discord.ui.Button(
-                label=etichetta[:80], style=discord.ButtonStyle.primary, custom_id=f"appello:apri:{guild_id}"
+                label=(etichetta or t("banappeal_bottone_apri", lingua))[:80], style=discord.ButtonStyle.primary, custom_id=f"appello:apri:{guild_id}"
             )
         )
         self.guild_id = guild_id
@@ -160,17 +167,17 @@ class BottoneApriAppello(
         return cls(int(match["g"]))
 
     async def callback(self, interaction: discord.Interaction) -> None:
-        await interaction.response.send_modal(ModuloAppello(self.guild_id))
+        await interaction.response.send_modal(ModuloAppello(self.guild_id, await lingua_interazione(interaction)))
 
 
 class BottoneEsitoAppello(
     discord.ui.DynamicItem[discord.ui.Button],
     template=r"appello:esito:(?P<id>[0-9]+):(?P<s>si|no)",
 ):
-    def __init__(self, appello_id: int, accetta: bool) -> None:
+    def __init__(self, appello_id: int, accetta: bool, lingua: str = "it") -> None:
         super().__init__(
             discord.ui.Button(
-                label="Accetta" if accetta else "Rifiuta",
+                label=t("banappeal_accetta" if accetta else "banappeal_rifiuta", lingua),
                 style=discord.ButtonStyle.success if accetta else discord.ButtonStyle.danger,
                 custom_id=f"appello:esito:{appello_id}:{'si' if accetta else 'no'}",
             )
@@ -227,15 +234,14 @@ async def offri_appello_in_dm(bot: discord.Client, utente: discord.abc.User, can
     if not server:
         return False
     vista = BaseView(timeout=None)
+    lingua = await lingua_risposta(None, utente.id)
     for guild in server:
-        vista.add_item(BottoneApriAppello(guild.id, f"Appello: {guild.name}" if len(server) > 1 else "Fai appello"))
+        vista.add_item(BottoneApriAppello(
+            guild.id, t("banappeal_bottone_apri_server", lingua, server=guild.name) if len(server) > 1 else None, lingua,
+        ))
     nomi = ", ".join(f"**{g.name}**" for g in server)
     try:
-        await canale_dm.send(
-            truncate_text(f"Risulta una sanzione attiva a tuo nome su {nomi}.", 1800)
-            + "\nPremi il bottone per fare appello (uno ogni 24 ore per server).",
-            view=vista,
-        )
+        await canale_dm.send(truncate_text(t("banappeal_dm_sanzione", lingua, nomi=nomi), 1900), view=vista)
     except discord.HTTPException:
         return False
     _offerte_dm.set(utente.id, time.monotonic())
@@ -271,6 +277,8 @@ async def _accetta(
     moderatore_id: int,
     client: discord.Client | None = None,
     moderatore: discord.Member | None = None,
+    lingua: str = "it",
+    lingua_dm: str = "it",
 ) -> tuple[str | None, str | None]:
     """
     Toglie il ban contestato PRIMA di segnare l'appello come accettato.
@@ -287,19 +295,16 @@ async def _accetta(
         for tipo in tipi_con_appello(await timeout_contestabile(guild.id)):
             altro = altro or await moderation_repo.get_latest_active_case(guild.id, uid, tipo)
         if altro is not None:
-            return None, (
-                f"Il ban che contestavi su **{guild.name}** non è più in vigore, ma ne risulta "
-                "un altro: per quello puoi fare un nuovo appello."
-            )
-        return None, f"Il ban su **{guild.name}** che contestavi risulta già tolto."
+            return None, t("banappeal_ban_non_in_vigore", lingua_dm, server=guild.name)
+        return None, t("banappeal_ban_gia_tolto", lingua_dm, server=guild.name)
     if caso.action_type == CASO_TIMEOUT:
-        return await _accetta_timeout(guild, appello, caso, moderatore_id, moderatore)
+        return await _accetta_timeout(guild, appello, caso, moderatore_id, moderatore, lingua, lingua_dm)
     try:
         await guild.unban(discord.Object(id=uid), reason=f"Appello #{appello['id']} accettato")
     except discord.NotFound:
         pass
     except discord.HTTPException:
-        return "Non sono riuscito a togliere il ban: l'appello resta aperto. Controlla i miei permessi.", None
+        return t("banappeal_unban_fallito", lingua), None
     await moderation_repo.revoke_case(guild.id, numero, moderatore_id)
     # La scadenza automatica di un tempban non serve più.
     await moderation_repo.cancel_tempban_jobs(guild.id, uid)
@@ -311,20 +316,21 @@ async def _accetta(
 
 
 async def _accetta_timeout(
-    guild: discord.Guild, appello: dict, caso, moderatore_id: int, moderatore: discord.Member | None
+    guild: discord.Guild, appello: dict, caso, moderatore_id: int, moderatore: discord.Member | None,
+    lingua: str = "it", lingua_dm: str = "it",
 ) -> tuple[str | None, str | None]:
     """MOD-063: accettare l'appello di un timeout lo toglie. Chi decide deve stare sopra l'utente (o essere il proprietario)."""
     membro = guild.get_member(appello["user_id"])
     if membro is not None and moderatore is not None and moderatore.id != guild.owner_id:
         if membro.top_role >= moderatore.top_role:
-            return "Non puoi togliere il timeout a chi ha un ruolo pari o sopra il tuo: l'appello resta aperto.", None
+            return t("banappeal_ruolo_alto", lingua), None
     if membro is not None and membro.is_timed_out():
         try:
             await membro.timeout(None, reason=f"Appello #{appello['id']} accettato"[:512])
         except discord.HTTPException:
-            return "Non sono riuscito a togliere il timeout: l'appello resta aperto. Controlla i miei permessi.", None
+            return t("banappeal_timeout_fallito", lingua), None
     await moderation_repo.revoke_case(guild.id, caso.case_number, moderatore_id)
-    return None, f"Il tuo appello su **{guild.name}** è stato accettato: il timeout è tolto."
+    return None, t("banappeal_timeout_tolto", lingua_dm, server=guild.name)
 
 
 async def decidi_appello(interaction: discord.Interaction, appello_id: int, accetta: bool) -> None:
@@ -348,6 +354,8 @@ async def decidi_appello(interaction: discord.Interaction, appello_id: int, acce
         )
         return
     stato = STATO_ACCETTATO if accetta else STATO_RIFIUTATO
+    lingua_staff = await lingua_interazione(interaction, pubblica=True)
+    lingua_dm = await lingua_risposta(guild.id, pubblica=True)
     if appello["stato"] != STATO_APERTO or appello_id in _APPELLI_IN_CORSO:
         await interaction.response.send_message(await testo_per(interaction, "banappeal_questo_appello_gia_stato_deciso"), ephemeral=True)
         return
@@ -360,7 +368,7 @@ async def decidi_appello(interaction: discord.Interaction, appello_id: int, acce
         await interaction.response.defer()
         if accetta:
             esito, testo_utente = await _accetta(
-                guild, appello, interaction.user.id, interaction.client, interaction.user
+                guild, appello, interaction.user.id, interaction.client, interaction.user, lingua_staff, lingua_dm
             )
             if esito is not None:
                 # Il ban non è stato tolto: l'appello resta aperto, si può riprovare.
@@ -371,22 +379,18 @@ async def decidi_appello(interaction: discord.Interaction, appello_id: int, acce
             return
     finally:
         _APPELLI_IN_CORSO.discard(appello_id)
-    messaggio = testo_utente or (
-        f"Il tuo appello su **{guild.name}** è stato accettato."
-        if accetta
-        else f"Il tuo appello su **{guild.name}** è stato rifiutato."
-    )
+    messaggio = testo_utente or t("banappeal_dm_accettato" if accetta else "banappeal_dm_rifiutato", lingua_dm, server=guild.name)
     try:
         utente = await interaction.client.fetch_user(uid)
         await utente.send(messaggio)
     except discord.HTTPException:
-        avviso += " (Non sono riuscito a scrivere all'utente.)"
+        avviso += t("banappeal_dm_non_scritto", lingua_staff)
     embed = interaction.message.embeds[0] if interaction.message and interaction.message.embeds else discord.Embed()
     embed.color = discord.Color.green() if accetta else discord.Color.red()
     embed.set_footer(text=await testo_per(interaction, "banappeal_da", v1=(await testo_per(interaction, "banappeal_accettato", pubblica=True)) if accetta else (await testo_per(interaction, "banappeal_rifiutato", pubblica=True)), display_name=interaction.user.display_name, pubblica=True))
     await interaction.edit_original_response(embed=embed, view=None)
     log = discord.Embed(
-        title=f"Appello #{appello_id} {stato}", color=embed.color,
+        title=t("banappeal_log_accettato" if accetta else "banappeal_log_rifiutato", lingua_dm, appello_id=appello_id), color=embed.color,
     )
     log.add_field(name=await testo_per(interaction, "banappeal_utente", pubblica=True), value=f"<@{uid}>", inline=True)
     log.add_field(name=await testo_per(interaction, "channelcontr_moderatore", pubblica=True), value=interaction.user.mention, inline=True)
@@ -420,9 +424,9 @@ class ModerationBanAppealCog(CogConGruppi, commands.Cog):
             changed_by=interaction.user.id,
         )
         testo = (
-            f"Gli appelli arriveranno in {channel.mention}. Il bottone compare nel messaggio privato dei prossimi ban."
+            await testo_per(interaction, "banappeal_canale_impostato", canale=channel.mention)
             if channel
-            else "Appelli spenti."
+            else await testo_per(interaction, "banappeal_spenti")
         )
         await interaction.response.send_message(testo, ephemeral=True)
 
@@ -466,8 +470,11 @@ class ModerationBanAppealCog(CogConGruppi, commands.Cog):
         if not appelli:
             await interaction.response.send_message(await testo_per(interaction, "banappeal_nessun_appello"), ephemeral=True)
             return
+        lingua = await lingua_interazione(interaction)
         righe = [
-            f"**#{a['id']}** — <@{a['user_id']}> — {a['stato']} — caso #{a['case_number']}" for a in appelli
+            t("banappeal_riga_elenco", lingua, id=a["id"], utente=a["user_id"],
+              stato=t(f"banappeal_stato_{a['stato']}", lingua), caso=a["case_number"])
+            for a in appelli
         ]
         embed = discord.Embed(title=await testo_per(interaction, "banappeal_appelli"), description="\n".join(righe)[:4000], color=discord.Color.blurple())
         await interaction.response.send_message(embed=embed, ephemeral=True)

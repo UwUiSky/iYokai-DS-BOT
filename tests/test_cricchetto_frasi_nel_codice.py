@@ -62,7 +62,6 @@ KNOWN_FRASI = {
     "cogs/logging/log_config.py": 6,
     "cogs/logging/logs_query.py": 4,
     "cogs/logging/message_logs.py": 19,
-    "cogs/moderation/ban_appeal.py": 8,
     "cogs/moderation/case_system.py": 8,
     "cogs/moderation/channel_control.py": 2,
     "cogs/moderation/clear.py": 4,
