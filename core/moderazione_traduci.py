@@ -24,6 +24,7 @@ import discord
 from core import i18n
 from core.ai_servizio import AINonDisponibile, RichiestaAI, servizio_ai
 from core.ai_testi_logic import nome_lingua
+from core.percorsi_comandi import sostituisci_percorsi
 from core.bounded_cache import BoundedCache
 from core.ui_base import BaseView
 
@@ -126,6 +127,7 @@ def _inverso(lingua: str) -> tuple[dict[str, str], list[tuple[re.Pattern, str]]]
     for chiave, testo in (i18n.carica_catalogo().get(lingua) or {}).items():
         if not isinstance(testo, str):
             continue
+        testo = sostituisci_percorsi(testo, lingua)  # come lo scrive `t()`: i comandi citati hanno già il loro percorso
         if not _PLACEHOLDER.search(testo):
             esatti.setdefault(testo, chiave)
             continue

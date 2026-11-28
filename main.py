@@ -397,6 +397,12 @@ class iYokaiBot(commands.AutoShardedBot):
             len(self.guilds),
             self.shard_count or 1,
         )
+        # ID dei comandi per le menzioni cliccabili nei testi (core/percorsi_comandi.py): al primo collegamento.
+        if not getattr(self, "_id_comandi_letti", False):
+            self._id_comandi_letti = True
+            from core.percorsi_comandi import carica_id_comandi
+
+            await carica_id_comandi(self, config.MAIN_GUILD_ID if config.is_development else None)
 
     async def _run_event(self, coro, event_name: str, *args, **kwargs) -> None:
         """Ogni evento del bot usa la corsia «eventi» del pool: non può prendersi tutte le connessioni."""
