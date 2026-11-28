@@ -1,8 +1,8 @@
 # Elenco comandi — iYokai
 
-Generato automaticamente da `scripts/generate_command_list.py` il 2026-11-24 09:03 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
+Generato automaticamente da `scripts/generate_command_list.py` il 2026-11-28 19:04 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
 
-**Totale: 1189 comandi in 60 categorie.**
+**Totale: 1193 comandi in 60 categorie.**
 
 ## Admin: AI
 
@@ -182,6 +182,10 @@ Generato automaticamente da `scripts/generate_command_list.py` il 2026-11-24 09:
 
 ## Admin: impianto del bot
 
+- **`/admin-bot alias aggiungi`** — Crea o cambia un alias: un nome breve per un comando.
+- **`/admin-bot alias elenco`** — Mostra gli alias del server.
+- **`/admin-bot alias prefisso`** — Mostra o cambia il prefisso degli alias e dei comandi personalizzati.
+- **`/admin-bot alias togli`** — Toglie un alias (uno di base si spegne soltanto qui).
 - **`/admin-bot lingua set`** — Imposta la lingua di questo server.
 - **`/admin-bot lingua show`** — Mostra la lingua impostata per questo server.
 - **`/admin-bot politica canali`** — Dove il bot risponde ai comandi.

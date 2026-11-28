@@ -4,6 +4,7 @@
 24/11/2026 · ramo `feat/riordino` (pubblicato) · riordino dei comandi per famiglie e 10 comandi diretti (D137, #122). Prima: r1infra, r1premium.
 
 ## In corso
+- Blocco E finito (vedi sotto): da unire dall'orchestratore.
 - Riordino finito nel codice: migrazione 0972, `core/comandi_diretti.py`, `/help`, `/owner-radio`, `/monete balance immagine`, traduzioni en-US, elenchi dei comandi, D137, CLAUDE.md. Test dei cog toccati (512 file) girati e sistemati (resolver D137 in `tests/support/percorsi.py`). Resta la prova su Discord (`VERIFICA_LIVE.md`, voce D137). Da unire dall'orchestratore.
 - Scheda successiva (NON fatta): alias a prefisso.
 - Restano: r1dep (#161), r1cfg (CFG-024 con dev-moderazione, 001/002/003/006/027 dev-web), r15immagini (`/admin-automod immagini`), #67 11.11, 11.12; #70 14.10, 14.12-14.14. Rimandato: permessi per ruolo dal pannello (OAuth).
@@ -50,6 +51,12 @@ Scheda: /home/user/consiglio/schede/A_sicurezza.md. DB di prova iyokai_wsicurezz
 - BLOCCO A FINITO: resta il riepilogo all'orchestratore. Smoke da fare dopo il merge: albero comandi, migrazioni 0980-0983.
 - Appunti: testi del pannello (ESITI) e `_assistente.py` restano in italiano nel codice (nessuna i18n del pannello); script chiavi lingue: scratchpad `chiavi.py`.
 
+## Blocco E (alias a prefisso, #167, D146) — 28/11/2026, ramo feat/alias
+- FATTO: migrazione 0986 (`alias_comandi`), `core/alias_comandi.py` (ALIAS_BASE 93, nomi, taglio e conversione argomenti, regole Integrazioni), `core/alias_servizio.py` (punto unico D16: prefisso, alias, percorsi), `core/alias_esecuzione.py` (interazione finta dal messaggio, stessi controlli dello slash), `cogs/utility/alias_comandi.py` (`/admin-bot alias aggiungi|togli|elenco|prefisso` + ascolto messaggi), passo prefisso in `/admin-bot setup guidato`, testi in 10 lingue, traduzioni comandi in 9. Prefisso: NULL = `!`, vuoto = spento (cambia il vecchio comportamento dei tag).
+- Test: `test_alias_logica`, `test_alias_servizio` (cricchetti: alias di base esistenti, niente owner, `_do_call` solo nel modulo di esecuzione, ordine dei controlli, `_integration_owners`), `test_alias_esecuzione` (lista nera, politica, ruolo richiesto, livello, check, cooldown, Integrazioni, modal, privato).
+- Trappola: `Interaction.is_guild_integration()` vuoto = la politica del server NON si applica (valuta_interazione ignora gli errori): `_integration_owners={0: guild_id}`.
+- NON fatto: passo prefisso nel vecchio `setup wizard` (solo guidato); COMMAND_LIST_ENG da rigenerare (era già vecchio); regole del server sulle risposte non applicate agli alias.
+- Smoke da fare: albero comandi, migrazione 0986, prova live D146.
 ## Blocco D2 (percorsi nei testi) — 25/11/2026, ramo feat/percorsi
 Scheda: /home/user/consiglio/schede/D2_percorsi.md. DB iyokai_wpercorsi. Decisione D145. Nessuna migrazione.
 - FATTE voci 1-3: segnaposto `{cmd:percorso italiano}` risolto in `t()` (`core/percorsi_comandi.py`: menzione `</p:ID>` se l'ID e' noto, `main.on_ready` li legge con `carica_id_comandi`; altrimenti `` `/nome-tradotto` ``); descrizioni di comandi.json con `sostituisci_percorsi_semplici`, aiuto con la versione piena; `moderazione_traduci._inverso` risolve i segnaposto. `scripts/percorsi_nei_testi.py` (+ `scripts/albero_comandi.py`) ha convertito ~2600 testi in 10 lingue (percorsi veri, vecchi D60/D137, tradotti). Cricchetti: `test_percorsi_nei_testi.py` (nessuna barra a mano, segnaposto verso comandi veri incluse le app separate, nomi validi, lunghezza <=100 dopo la sostituzione), `test_percorsi_segnaposto.py`.
