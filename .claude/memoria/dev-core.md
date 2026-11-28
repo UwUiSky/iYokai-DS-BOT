@@ -50,6 +50,14 @@ Scheda: /home/user/consiglio/schede/A_sicurezza.md. DB di prova iyokai_wsicurezz
 - BLOCCO A FINITO: resta il riepilogo all'orchestratore. Smoke da fare dopo il merge: albero comandi, migrazioni 0980-0983.
 - Appunti: testi del pannello (ESITI) e `_assistente.py` restano in italiano nel codice (nessuna i18n del pannello); script chiavi lingue: scratchpad `chiavi.py`.
 
+## Blocco D2 (percorsi nei testi) — 25/11/2026, ramo feat/percorsi
+Scheda: /home/user/consiglio/schede/D2_percorsi.md. DB iyokai_wpercorsi. Decisione D145. Nessuna migrazione.
+- FATTE voci 1-3: segnaposto `{cmd:percorso italiano}` risolto in `t()` (`core/percorsi_comandi.py`: menzione `</p:ID>` se l'ID e' noto, `main.on_ready` li legge con `carica_id_comandi`; altrimenti `` `/nome-tradotto` ``); descrizioni di comandi.json con `sostituisci_percorsi_semplici`, aiuto con la versione piena; `moderazione_traduci._inverso` risolve i segnaposto. `scripts/percorsi_nei_testi.py` (+ `scripts/albero_comandi.py`) ha convertito ~2600 testi in 10 lingue (percorsi veri, vecchi D60/D137, tradotti). Cricchetti: `test_percorsi_nei_testi.py` (nessuna barra a mano, segnaposto verso comandi veri incluse le app separate, nomi validi, lunghezza <=100 dopo la sostituzione), `test_percorsi_segnaposto.py`.
+- FATTA voce 4: opzione `codice` di /owner (4 comandi) in 9 lingue; en-US: 225 nomi mancanti scritti (6 erano italiani: antinuke/antiraid/verifica, limite, timeout-togli, storico-vpn). Cricchetto `test_traduzioni_comandi_complete.py` (nome, descrizione, opzione, menu; peso D137 <= 8000). NON FATTO: nomi delle OPZIONI e delle SCELTE (847 e 854) non sono tradotti: il traduttore non gestisce `parameter_name` e `choice_name`.
+- FATTA voce 5: `scripts/elenco_comandi_per_lingua.py` -> `docs/comandi/<lingua>.md` (10 file, chiavi `elenco_cmd_*` in testi.json); test `test_elenco_comandi_lingue.py` fallisce se i file sono vecchi: dopo ogni merge che cambia i comandi si rilancia lo script.
+- Appunti: `test_riferimenti_comandi` fallisce per citazioni nei docstring di altri blocchi (immagini_sandbox, secondo_fattore, web_panel_accesso).
+- Prossimo: niente, blocco finito; resta lo smoke dopo il merge.
+
 ## Aperto
 - Chiavi proprie: `MotoreAI.esegui(guild_id, user_id)` le usa (fuori da quote e pause, costo 0). Da provare live.
 - `test_ticket_form::test_pubblica_due_pannelli_in_un_solo_messaggio` ha dato un `KeyError: 'view'` una volta sotto carico, passa da solo: da controllare.

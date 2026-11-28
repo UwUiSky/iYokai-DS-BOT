@@ -136,13 +136,24 @@ def menu_tradotto(nome: str, lingua: str = LINGUA_RIPIEGO) -> str | None:
     return tradotto if tradotto and len(tradotto) <= MAX_NOME and tradotto.strip() == tradotto else None
 
 
+def _con_percorsi(testo: str | None, lingua: str) -> str | None:
+    """I segnaposto `{cmd:percorso}` di una descrizione diventano il percorso con la barra, nella lingua (core/percorsi_comandi.py)."""
+    if not testo:
+        return testo
+    from core.percorsi_comandi import sostituisci_percorsi_semplici
+
+    return sostituisci_percorsi_semplici(testo, lingua)
+
+
 def descrizione_tradotta(percorso: str, lingua: str = LINGUA_RIPIEGO) -> str | None:
     testo = carica_traduzioni(lingua=lingua)["descrizioni"].get(percorso)
+    testo = _con_percorsi(testo, lingua)
     return testo if testo and 1 <= len(testo) <= MAX_DESCRIZIONE else None
 
 
 def parametro_tradotto(percorso: str, parametro: str, lingua: str = LINGUA_RIPIEGO) -> str | None:
     testo = carica_traduzioni(lingua=lingua)["parametri"].get(f"{percorso}:{parametro}")
+    testo = _con_percorsi(testo, lingua)
     return testo if testo and 1 <= len(testo) <= MAX_DESCRIZIONE else None
 
 
@@ -169,7 +180,9 @@ def aiuto_comando(percorso: str, lingua: str | None) -> str | None:
     for candidata in (scelta, LINGUA_RIPIEGO, DEFAULT_LANGUAGE):
         testo = carica_traduzioni(lingua=candidata)["aiuto"].get(percorso)
         if testo:
-            return testo
+            from core.percorsi_comandi import sostituisci_percorsi
+
+            return sostituisci_percorsi(testo, scelta)
     return None
 
 
