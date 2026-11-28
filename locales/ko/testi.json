@@ -4502,5 +4502,12 @@
   "mar_avviso_collegato": "{utente}님이 이 서버에 자체 브랜드 봇({nome})을 연결했어요.",
   "mar_avviso_rimosso": "{utente}님이 이 서버에서 자체 브랜드 봇 연결을 해제했어요.",
   "owner_2fa_non_configurato": "이 명령에는 2차 인증이 필요하지만 .env에 OWNER_TOTP_SECRET이 설정되어 있지 않아요. 콘솔에서만 할 수 있어요.",
-  "owner_2fa_sbagliato": "코드가 없거나 틀렸거나 이미 사용됐어요. `codice` 옵션에 인증 앱의 6자리 숫자를 입력하세요."
+  "owner_2fa_sbagliato": "코드가 없거나 틀렸거나 이미 사용됐어요. `codice` 옵션에 인증 앱의 6자리 숫자를 입력하세요.",
+  "elenco_cmd_titolo": "명령어 목록 — iYokai",
+  "elenco_cmd_intro": "`scripts/elenco_comandi_per_lingua.py`가 실제 명령어 트리에서 만든 파일입니다. 이름과 설명은 이 언어의 클라이언트에서 디스코드가 보여 주는 것입니다. 직접 고치지 말고 명령어를 바꿀 때마다 다시 생성하세요.",
+  "elenco_cmd_totale": "합계: {g}개 그룹, 명령어 {n}개.",
+  "elenco_cmd_diretti": "직접 명령어(긴 명령어와 같은 기능)",
+  "elenco_cmd_menu": "「앱」 메뉴(오른쪽 클릭)",
+  "elenco_cmd_app_nsfw": "iYokai NSFW(별도 앱, 연령 제한 채널 전용)",
+  "elenco_cmd_app_app": "iYokai App(별도 앱, 사용자에게 설치)"
 }

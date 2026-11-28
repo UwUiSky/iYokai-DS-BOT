@@ -5,15 +5,15 @@ I percorsi dei comandi nei testi, nella lingua di chi legge (D1, D58, #77).
 Funzioni coperte: SPEC §21
 Dipende da: core/command_translator.py (nomi tradotti), core/comandi_diretti.py
 
-Nei file `locales/<lingua>/testi.json` un comando non si scrive mai con il suo percorso:
+Nei file `testi.json` di ogni lingua un comando non si scrive mai con il suo percorso:
 si scrive il segnaposto `{cmd:percorso italiano}`, per esempio `{cmd:admin-livelli config}`.
 La funzione `t()` di `core/i18n.py` chiama `sostituisci_percorsi`, che lo trasforma in:
 
 - la menzione cliccabile `</admin-livelli config:ID>` se l'ID del comando è noto (si impara da Discord
   dopo la sync, vedi `carica_id_comandi`): Discord la mostra con il nome della lingua di chi legge;
-- altrimenti il percorso scritto nella lingua di chi legge, tra apici inversi: `` `/admin-levels config` ``.
+- altrimenti il percorso nella lingua di chi legge: il nome tradotto tra apici inversi, con la barra davanti.
 
-Le descrizioni dei comandi (`comandi.json`) usano `sostituisci_percorsi_semplici`: solo `/percorso`.
+Le descrizioni dei comandi (`comandi.json`) usano `sostituisci_percorsi_semplici`: solo il percorso con la barra.
 Se un nome non ha traduzione (o non è valido per Discord) si lascia quello italiano, come fa la sync.
 Un comando diretto (`/play`, `/ban`, D137) ha lo stesso nome in tutte le lingue.
 Il percorso nel segnaposto è sempre quello italiano e vero: un test (`tests/test_percorsi_nei_testi.py`)
@@ -87,7 +87,7 @@ def sostituisci_percorsi(testo: str, lingua: str | None) -> str:
 
 def sostituisci_percorsi_semplici(testo: str, lingua: str | None) -> str:
     """
-    Come `sostituisci_percorsi`, ma sempre `/percorso` nella lingua, senza menzione né apici: per le descrizioni dei
+    Come `sostituisci_percorsi`, ma sempre il percorso con la barra, nella lingua, senza menzione né apici: per le descrizioni dei
     comandi, che Discord mostra come testo semplice (una menzione lì non si clicca).
     """
     if "{cmd:" not in testo:

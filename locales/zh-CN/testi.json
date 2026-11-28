@@ -4502,5 +4502,12 @@
   "mar_avviso_collegato": "{utente} 已为此服务器绑定自定义品牌机器人（{nome}）。",
   "mar_avviso_rimosso": "{utente} 已解除此服务器的自定义品牌机器人绑定。",
   "owner_2fa_non_configurato": "此命令需要第二重验证，但 .env 中没有设置 OWNER_TOTP_SECRET：只能在控制台执行。",
-  "owner_2fa_sbagliato": "验证码缺失、错误或已使用。请在 `codice` 选项中填入验证器应用中的 6 位数字。"
+  "owner_2fa_sbagliato": "验证码缺失、错误或已使用。请在 `codice` 选项中填入验证器应用中的 6 位数字。",
+  "elenco_cmd_titolo": "命令列表 — iYokai",
+  "elenco_cmd_intro": "此文件由 `scripts/elenco_comandi_per_lingua.py` 根据真实命令树生成。名称和说明与 Discord 客户端在此语言下显示的一致。请勿手动修改:每次更改命令后重新生成。",
+  "elenco_cmd_totale": "共 {n} 个命令,{g} 个分组。",
+  "elenco_cmd_diretti": "直接命令(与长命令功能相同)",
+  "elenco_cmd_menu": "“应用”菜单(右键)",
+  "elenco_cmd_app_nsfw": "iYokai NSFW(独立应用,仅限年龄限制频道)",
+  "elenco_cmd_app_app": "iYokai App(独立应用,安装在用户上)"
 }

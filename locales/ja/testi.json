@@ -4502,5 +4502,12 @@
   "mar_avviso_collegato": "{utente} がこのサーバーに独自ブランドのボット（{nome}）を連携しました。",
   "mar_avviso_rimosso": "{utente} がこのサーバーから独自ブランドのボットの連携を解除しました。",
   "owner_2fa_non_configurato": "このコマンドには第2要素が必要ですが、.env に OWNER_TOTP_SECRET が設定されていません。コンソールからのみ実行できます。",
-  "owner_2fa_sbagliato": "コードがない、間違っている、または使用済みです。`codice` オプションに認証アプリの6桁を入力してください。"
+  "owner_2fa_sbagliato": "コードがない、間違っている、または使用済みです。`codice` オプションに認証アプリの6桁を入力してください。",
+  "elenco_cmd_titolo": "コマンド一覧 — iYokai",
+  "elenco_cmd_intro": "`scripts/elenco_comandi_per_lingua.py` が実際のコマンドツリーから生成したファイルです。名前と説明は、この言語のクライアントでDiscordが表示するものです。手で編集せず、コマンドを変更するたびに再生成してください。",
+  "elenco_cmd_totale": "合計: {g}グループ、{n}コマンド。",
+  "elenco_cmd_diretti": "ダイレクトコマンド(長いコマンドと同じ機能)",
+  "elenco_cmd_menu": "「アプリ」メニュー(右クリック)",
+  "elenco_cmd_app_nsfw": "iYokai NSFW(別アプリ、年齢制限チャンネルのみ)",
+  "elenco_cmd_app_app": "iYokai App(別アプリ、ユーザーにインストール)"
 }

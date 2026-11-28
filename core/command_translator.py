@@ -137,7 +137,7 @@ def menu_tradotto(nome: str, lingua: str = LINGUA_RIPIEGO) -> str | None:
 
 
 def _con_percorsi(testo: str | None, lingua: str) -> str | None:
-    """I segnaposto `{cmd:percorso}` di una descrizione diventano `/percorso` nella lingua (core/percorsi_comandi.py)."""
+    """I segnaposto `{cmd:percorso}` di una descrizione diventano il percorso con la barra, nella lingua (core/percorsi_comandi.py)."""
     if not testo:
         return testo
     from core.percorsi_comandi import sostituisci_percorsi_semplici

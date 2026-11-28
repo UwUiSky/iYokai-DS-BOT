@@ -4502,5 +4502,12 @@
   "mar_avviso_collegato": "{utente} ha vinculado un bot con marca propia ({nome}) a este servidor.",
   "mar_avviso_rimosso": "{utente} ha desvinculado el bot con marca propia de este servidor.",
   "owner_2fa_non_configurato": "Este comando necesita el segundo factor, pero OWNER_TOTP_SECRET no está definido en el .env: solo se puede hacer desde la consola.",
-  "owner_2fa_sbagliato": "Falta el código, es incorrecto o ya se usó. Escribe en la opción `codice` los 6 dígitos de tu app de autenticación."
+  "owner_2fa_sbagliato": "Falta el código, es incorrecto o ya se usó. Escribe en la opción `codice` los 6 dígitos de tu app de autenticación.",
+  "elenco_cmd_titolo": "Lista de comandos — iYokai",
+  "elenco_cmd_intro": "Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol real de comandos. Los nombres y las descripciones son los que Discord muestra con el cliente en este idioma. No se edita a mano: se regenera tras cada cambio en los comandos.",
+  "elenco_cmd_totale": "Total: {n} comandos en {g} grupos.",
+  "elenco_cmd_diretti": "Comandos directos (misma función que el comando largo)",
+  "elenco_cmd_menu": "Menú «Apps» (clic derecho)",
+  "elenco_cmd_app_nsfw": "iYokai NSFW (app aparte, solo canales para mayores de edad)",
+  "elenco_cmd_app_app": "iYokai App (app aparte, instalada en el usuario)"
 }

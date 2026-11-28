@@ -4502,5 +4502,12 @@
   "mar_avviso_collegato": "{utente} a lié un bot à son nom ({nome}) à ce serveur.",
   "mar_avviso_rimosso": "{utente} a délié le bot à son nom de ce serveur.",
   "owner_2fa_non_configurato": "Cette commande demande le second facteur, mais OWNER_TOTP_SECRET n'est pas défini dans le .env : cela ne se fait que depuis la console.",
-  "owner_2fa_sbagliato": "Code absent, faux ou déjà utilisé. Indique dans l'option `codice` les 6 chiffres de ton application d'authentification."
+  "owner_2fa_sbagliato": "Code absent, faux ou déjà utilisé. Indique dans l'option `codice` les 6 chiffres de ton application d'authentification.",
+  "elenco_cmd_titolo": "Liste des commandes — iYokai",
+  "elenco_cmd_intro": "Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbre réel des commandes. Les noms et les descriptions sont ceux que Discord affiche avec le client dans cette langue. Ne pas modifier à la main : le régénérer après chaque changement des commandes.",
+  "elenco_cmd_totale": "Total : {n} commandes dans {g} groupes.",
+  "elenco_cmd_diretti": "Commandes directes (même fonction que la commande longue)",
+  "elenco_cmd_menu": "Menu « Apps » (clic droit)",
+  "elenco_cmd_app_nsfw": "iYokai NSFW (appli séparée, salons réservés aux adultes)",
+  "elenco_cmd_app_app": "iYokai App (appli séparée, installée sur l'utilisateur)"
 }
