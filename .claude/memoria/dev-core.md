@@ -110,3 +110,10 @@ Prossimo passo: blocco finito e pubblicato; resta la prova su Discord (servizio 
 - FATTO: cricchetto AST `tests/test_cricchetto_frasi_nel_codice.py` (+ `tests/support/frasi_nel_codice.py`), `KNOWN_FRASI` per file (solo scende), owner_premium esente (motivato), Choice/opzioni esclusi (D3). `test_i18n_limiti` esteso (bottoni, tendine, campi, finestre, footer; chiavi `t(...)`/`testo_guild`). Cog `utility/` convertiti (91 chiavi, 10 lingue).
 - RESTA: ~600 frasi in ~100 file (elenco = KNOWN_FRASI). Strumenti nello scratchpad (conv.py = codemod, callers.py, merge.py): codemod per funzioni async con `interaction`/`guild`, funzioni sincrone prendono `lingua: str = "it"`; restano a mano: attributi di classe (TextInput/Modal title), frasi composte, variabili con testo italiano, dizionari di etichette.
 - Trappole: DM e `.send` fuori da interazione = `pubblica=True`; percorsi comandi sempre `{cmd:...}`; `t` come variabile nel file blocca il codemod.
+
+## Blocco D1-bis frasi-ai (ramo feat/frasi-ai) — 28/11/2026
+Scheda: /home/user/consiglio/schede/D1bis_frasi.md. DB iyokai_wfrasiai.
+- FATTO: le 224 frasi viste dal cricchetto in cogs/ai, music, fun, nsfw, user_app e core (music_radio_view, nsfw_servizio, trascrizione) sono in `locales/*/testi.json` (279 chiavi nuove, 10 lingue); righe tolte da KNOWN_FRASI. Modal e bottoni a decoratore: etichette impostate in `__init__(lingua)`. Funzioni `avvia_evento`/`avvia_partita` restituiscono la CHIAVE del motivo (la traduce chi risponde).
+- Strumenti (scratchpad `fai/`): `codemod.py` (converte), `h.py` (R/K/MODIFICA), `applica.py` (scrive le traduzioni da `tr/*.tsv`), `caccia.py` (cerca frasi italiane NON viste dal cricchetto).
+- RESTA (frasi che lo scanner non vede, nei file dell'area): vedi `caccia.py` (~150 righe: errori restituiti da funzioni in music/player.py, playlist.py, nsfw_servizio.py, titoli passati a embed_risposta, riepiloghi, `_assistente.py`, `_lore_setup.py`, `_ricerca_web.py`, `config.py`). Contenuti delle storie pronte in core/dungeon_logic restano italiani.
+- Prossimo passo: lanciare `caccia.py` sui file dell'area, convertire a gruppi (music, nsfw, ai), poi test mirati.

@@ -86,7 +86,7 @@ async def genera(interaction: discord.Interaction, prompt: str, variante: int = 
         return
     embed = discord.Embed(description=prompt[:300], color=discord.Color.blurple())
     embed.set_image(url="attachment://immagine.png")
-    embed.set_footer(text=await testo_per(interaction, "ai_images_immagine_generata_dall_ai"))
+    embed.set_footer(text=await testo_per(interaction, "ai_images_immagine_generata_dall_ai", pubblica=True))
     await interaction.followup.send(
         embed=embed, file=discord.File(io.BytesIO(immagine), filename="immagine.png"),
         view=_ImmagineView(interaction.user.id, prompt, immagine, variante),

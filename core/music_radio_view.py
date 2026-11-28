@@ -21,16 +21,19 @@ def pagina_embed(pagine: list[str], indice: int, lingua: str = "it") -> discord.
         color=discord.Color.blurple(),
     )
     if len(pagine) > 1:
-        embed.set_footer(text=t("music_radio_view_pagina", lingua, p1=indice + 1, p2=len(pagine)))
+        embed.set_footer(text=t("music_radio_view_pagina", lingua, pagina=indice + 1, totali=len(pagine)))
     return embed
 
 
 class RadioListView(BaseView):
-    def __init__(self, pagine: list[str], user_id: int) -> None:
+    def __init__(self, pagine: list[str], user_id: int, lingua: str = "it") -> None:
         super().__init__(timeout=180)
         self.pagine = pagine
         self.indice = 0
         self.user_id = user_id
+        self.lingua = lingua
+        self.precedente.label = t("music_radio_view_precedente", lingua)
+        self.successiva.label = t("music_radio_view_successiva", lingua)
         self._aggiorna_bottoni()
 
     def _aggiorna_bottoni(self) -> None:
@@ -45,18 +48,18 @@ class RadioListView(BaseView):
             return False
         return await super().interaction_check(interaction)
 
-    @discord.ui.button(label="Precedente", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def precedente(self, interaction: discord.Interaction, button: discord.ui.Button):
         self.indice = max(0, self.indice - 1)
         self._aggiorna_bottoni()
         await interaction.response.edit_message(
-            embed=pagina_embed(self.pagine, self.indice), view=self
+            embed=pagina_embed(self.pagine, self.indice, self.lingua), view=self
         )
 
-    @discord.ui.button(label="Successiva", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def successiva(self, interaction: discord.Interaction, button: discord.ui.Button):
         self.indice = min(len(self.pagine) - 1, self.indice + 1)
         self._aggiorna_bottoni()
         await interaction.response.edit_message(
-            embed=pagina_embed(self.pagine, self.indice), view=self
+            embed=pagina_embed(self.pagine, self.indice, self.lingua), view=self
         )

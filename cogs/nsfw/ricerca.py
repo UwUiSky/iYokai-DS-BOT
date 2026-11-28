@@ -19,7 +19,7 @@ from discord.ext import commands
 
 from core import nsfw_servizio as servizio
 from core.config import config
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, testo_per
 from core.nsfw_bot import e_istanza_nsfw
 from core.nsfw_filter_logic import MAX_TAG_PERMESSI, canale_ammesso
 from core.ui_base import BaseView
@@ -27,11 +27,7 @@ from core.ui_base import BaseView
 logger = logging.getLogger("iyokai.nsfw")
 
 ID_SEGNALA = "nsfw:segnala"
-AVVISO_ATTIVA = (
-    "Accendendo l'istanza confermi che questo server segue le regole di Discord sui contenuti per adulti: "
-    "solo canali vietati ai minori, nessun minore tra i membri che li vedono. I contenuti arrivano solo da "
-    "fonti che dichiarano età e consenso, e passano la lista vietata fissa e la lista permessa del server."
-)
+AVVISO_ATTIVA = "nsfw_ricerca_avviso_attiva"  # chiave del testo di conferma: si traduce al momento dell'uso
 
 
 class VistaSegnala(BaseView):
@@ -54,7 +50,7 @@ class VistaSegnala(BaseView):
         except discord.HTTPException:
             pass
         invio, ovunque = esito
-        dove = "in tutti i server" if ovunque else "in questo server"
+        dove = await testo_per(interaction, "nsfw_ricerca_dove_tutti" if ovunque else "nsfw_ricerca_dove_questo")
         await interaction.followup.send(
             await testo_per(interaction, "nsfw_ricerca_contenuto_tolto_e_bloccato_se", dove=dove),
             ephemeral=True,
@@ -117,7 +113,9 @@ class NsfwCog(commands.Cog):
         if isinstance(scelta, str):
             await interaction.followup.send(scelta, ephemeral=True)
             return
-        esito = await servizio.pubblica(interaction.channel, scelta, vista_pubblicazione())
+        esito = await servizio.pubblica(
+            interaction.channel, scelta, vista_pubblicazione(), await lingua_interazione(interaction, pubblica=True),
+        )
         await interaction.followup.send(await testo_per(interaction, "ricerca_pubblicato") if not isinstance(esito, str) else esito, ephemeral=True)
 
     cerca.autocomplete("tag")(_tag_permessi)
@@ -135,7 +133,7 @@ class NsfwCog(commands.Cog):
         if not await self._solo_staff(interaction):
             return
         if accesa and not conferma:
-            await interaction.response.send_message(await testo_per(interaction, "nsfw_ricerca_ripeti_il_comando_con_conferma", avviso_attiva=AVVISO_ATTIVA), ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "nsfw_ricerca_ripeti_il_comando_con_conferma", avviso_attiva=await testo_per(interaction, AVVISO_ATTIVA)), ephemeral=True)
             return
         await servizio.imposta_attivo(interaction.guild.id, accesa, interaction.user.id)
         testo = "Istanza NSFW accesa." if accesa else "Istanza NSFW spenta: anche le pubblicazioni automatiche sono ferme."

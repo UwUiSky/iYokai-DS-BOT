@@ -23,7 +23,7 @@ from discord.ext import commands
 
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
-from core.i18n import t, testo_per
+from core.i18n import lingua_risposta, t, testo_per
 from core.music_request_logic import (
     MODO_CODA,
     PAUSA_RICHIESTE,
@@ -210,7 +210,7 @@ class MusicRequestCog(CogConGruppi, commands.Cog):
 
         await interaction.response.defer(ephemeral=True)
         try:
-            messaggio = await canale.send(embed=embed_player(None), view=PlayerRichiesteView(self))
+            messaggio = await canale.send(embed=embed_player(None, await lingua_risposta(interaction.guild_id, pubblica=True)), view=PlayerRichiesteView(self))
         except discord.HTTPException:
             await interaction.followup.send(await testo_per(interaction, "requestchann_non_riesco_scrivere_in_quel"), ephemeral=True)
             return
@@ -219,12 +219,7 @@ class MusicRequestCog(CogConGruppi, commands.Cog):
         self.canali[guild.id] = canale.id
         if vecchio is not None and vecchio.message_id != messaggio.id:
             await self._cancella_player(vecchio.channel_id, vecchio.message_id)
-        avviso = ""
-        if not permessi.manage_messages:
-            avviso = (
-                "\nSenza il permesso Gestisci messaggi non posso cancellare le richieste "
-                "scritte: il canale non resterà pulito."
-            )
+        avviso = "" if permessi.manage_messages else "\n" + await testo_per(interaction, "music_request_channel_senza_gestisci_messaggi")
         await interaction.followup.send(
             await testo_per(interaction, "music_request_channel_canale_delle_richieste_scrivete_li", mention=canale.mention, avviso=avviso),
             ephemeral=True,
@@ -352,7 +347,9 @@ class MusicRequestCog(CogConGruppi, commands.Cog):
         if canale is None:
             return
         self.pausa.segna(guild_id)
-        embed = embed_player(stato_da_player(await self._player(guild_id, conf.voice_channel_id)))
+        embed = embed_player(
+            stato_da_player(await self._player(guild_id, conf.voice_channel_id)), await lingua_risposta(guild_id, pubblica=True),
+        )
         try:
             if conf.message_id:
                 await canale.get_partial_message(conf.message_id).edit(embed=embed)

@@ -151,17 +151,17 @@ def _embed(scelta: Scelta, lingua: str = "it") -> discord.Embed:
     fonte = FONTI[scelta.elemento.fonte]
     embed = discord.Embed(title=t("nsfw_servizio_apri_su", lingua, nome=fonte.nome), url=scelta.elemento.url_pagina, color=discord.Color.dark_red())
     embed.set_image(url="attachment://anteprima.jpg")
-    embed.set_footer(text=t("nsfw_servizio_qualcosa_non_va_usa_segnala", lingua, p1=fonte.dichiarazione[:200]))
+    embed.set_footer(text=t("nsfw_servizio_qualcosa_non_va_usa_segnala", lingua, dichiarazione=fonte.dichiarazione[:200]))
     return embed
 
 
-async def pubblica(canale: object, scelta: Scelta, vista: discord.ui.View | None) -> discord.Message | str:
+async def pubblica(canale: object, scelta: Scelta, vista: discord.ui.View | None, lingua: str = "it") -> discord.Message | str:
     """Invia nel canale. Il canale si ricontrolla QUI, subito prima dell'invio."""
     if not canale_ammesso(canale):
         return CANALE_NON_AMMESSO
     try:
         messaggio = await canale.send(
-            embed=_embed(scelta),
+            embed=_embed(scelta, lingua),
             file=discord.File(io.BytesIO(scelta.dati), filename="anteprima.jpg", spoiler=True),
             view=vista,
             allowed_mentions=discord.AllowedMentions.none(),

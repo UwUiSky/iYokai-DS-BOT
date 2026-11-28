@@ -120,7 +120,7 @@ class TavoloView(BaseView):
                 self.partite[ap.partita_id] = self.giocatori[n].id
         self.fase = "in_corso"
         self._costruisci_gioco()
-        await interaction.response.edit_message(content=await testo_per(interaction, "fun_tavolo_tocca_a", p1=self.tavolo(), mention=self.giocatori[self.turno].mention), view=self,
+        await interaction.response.edit_message(content=await testo_per(interaction, "fun_tavolo_tocca_a", tavolo=self.tavolo(), mention=self.giocatori[self.turno].mention), view=self,
                                                 allowed_mentions=NESSUNA_MENZIONE)
 
     # ---------------------------------------------------------------- mosse
@@ -152,7 +152,7 @@ class TavoloView(BaseView):
         else:
             self.turno = 3 - self.turno
             self._costruisci_gioco()
-            await interaction.response.edit_message(content=await testo_per(interaction, "fun_tavolo_tocca_a", p1=self.tavolo(), mention=self.giocatori[self.turno].mention), view=self,
+            await interaction.response.edit_message(content=await testo_per(interaction, "fun_tavolo_tocca_a", tavolo=self.tavolo(), mention=self.giocatori[self.turno].mention), view=self,
                                                     allowed_mentions=NESSUNA_MENZIONE)
 
     async def _fine(self, interaction: discord.Interaction | None, vincitore: int, motivo: str = "") -> None:

@@ -27,7 +27,7 @@ from core.repositories.leveling_repo import leveling_repo
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.scheduler import scheduler
 from core.ui_base import BaseModal
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 
 logger = logging.getLogger("iyokai.ai_misteri")
 
@@ -65,13 +65,16 @@ async def premia_server(guild: discord.Guild, m: Mistero) -> str:
     return f"Il canale {canale.mention} è aperto a tutti per {m.durata_ore} ore."
 
 
-class _MisteroModal(BaseModal, title="Nuovo mistero"):
-    titolo = discord.ui.TextInput(label="Titolo", max_length=80)
-    indizio = discord.ui.TextInput(label="Indizio per i giocatori", style=discord.TextStyle.paragraph, max_length=800)
-    codice = discord.ui.TextInput(label="Codice da trovare (segreto)", min_length=3, max_length=60)
+class _MisteroModal(BaseModal):
+    titolo = discord.ui.TextInput(label="-", max_length=80)
+    indizio = discord.ui.TextInput(label="-", style=discord.TextStyle.paragraph, max_length=800)
+    codice = discord.ui.TextInput(label="-", min_length=3, max_length=60)
 
-    def __init__(self, premio: str, valore: int, ore: int) -> None:
-        super().__init__()
+    def __init__(self, premio: str, valore: int, ore: int, lingua: str = "it") -> None:
+        super().__init__(title=t("ai_misteri_modale_titolo", lingua))
+        self.titolo.label = t("ai_misteri_modale_titolo_campo", lingua)
+        self.indizio.label = t("ai_misteri_modale_indizio", lingua)
+        self.codice.label = t("ai_misteri_modale_codice", lingua)
         self.premio, self.valore, self.ore = premio, valore, ore
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
@@ -114,7 +117,7 @@ class AiMisteriCog(CogConGruppi, commands.Cog):
         if premio.value == "canale" and canale is None:
             await interaction.response.send_message(await testo_per(interaction, "ai_misteri_per_il_canale_segreto_scegli_quale"), ephemeral=True)
             return
-        await interaction.response.send_modal(_MisteroModal(premio.value, canale.id if premio.value == "canale" else xp, ore))
+        await interaction.response.send_modal(_MisteroModal(premio.value, canale.id if premio.value == "canale" else xp, ore, await lingua_interazione(interaction)))
 
     @comando_di_gruppo("admin-ai", nome="elenco", descrizione="I misteri del server (il codice resta segreto).", sottogruppo=SOTTO_MISTERO)
     async def mistero_elenco(self, interaction: discord.Interaction) -> None:
@@ -152,7 +155,7 @@ class AiMisteriCog(CogConGruppi, commands.Cog):
         await interaction.response.defer()
         premio = await premia_server(interaction.guild, trovato)
         await interaction.followup.send(
-            await testo_per(interaction, "ai_misteri_ha_risolto_il_mistero_premio_per", mention=interaction.user.mention, titolo=trovato.titolo, premio=premio), allowed_mentions=NESSUNA_MENZIONE
+            await testo_per(interaction, "ai_misteri_ha_risolto_il_mistero_premio_per", pubblica=True, mention=interaction.user.mention, titolo=trovato.titolo, premio=premio), allowed_mentions=NESSUNA_MENZIONE
         )
 
 

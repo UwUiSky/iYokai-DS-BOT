@@ -28,7 +28,7 @@ from core.repositories.activity_stats_repo import activity_stats_repo
 from core.repositories.ai_repo import ai_repo
 from core.repositories.ai_riepilogo_repo import ConfigRiepilogo, ai_riepilogo_repo
 from core.giro_periodico import giro_periodico
-from core.i18n import t, testo_guild, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_guild, testo_per
 
 logger = logging.getLogger("iyokai.ai_riepilogo")
 

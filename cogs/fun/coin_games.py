@@ -159,14 +159,14 @@ class CoinGamesCog(CogConGruppi, commands.Cog):
         except Exception:
             logger.warning("Statistiche della partita non scritte", exc_info=True)
         if esito.vinto:
-            verdetto, colore = f"🎉 Hai vinto **{esito.guadagno}** coin!", discord.Color.green()
+            verdetto, colore = await testo_per(interaction, "fun_coin_games_vinto", pubblica=True, guadagno=esito.guadagno), discord.Color.green()
         elif esito.pari:
-            verdetto, colore = "🤝 Pari: riprendi la puntata.", discord.Color.light_grey()
+            verdetto, colore = await testo_per(interaction, "fun_coin_games_pari", pubblica=True), discord.Color.light_grey()
         else:
-            verdetto, colore = f"💸 Hai perso **{puntata}** coin.", discord.Color.red()
+            verdetto, colore = await testo_per(interaction, "fun_coin_games_perso", pubblica=True, puntata=puntata), discord.Color.red()
         embed = discord.Embed(
-            title=await testo_per(interaction, "fun_coin_games_puntata", p1=gioco.name.split(' (')[0], puntata=puntata),
-            description=await testo_per(interaction, "fun_coin_games_saldo_coin", descrizione=esito.descrizione, verdetto=verdetto, saldo=saldo),
+            title=await testo_per(interaction, "fun_coin_games_puntata", pubblica=True, gioco=gioco.name.split(' (')[0], puntata=puntata),
+            description=await testo_per(interaction, "fun_coin_games_saldo_coin", pubblica=True, descrizione=esito.descrizione, verdetto=verdetto, saldo=saldo),
             color=colore,
         )
         embed.set_footer(text=_AVVISO)

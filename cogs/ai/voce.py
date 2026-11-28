@@ -34,7 +34,7 @@ from core.voice_client import servizio_voce
 from core.voice_profile import TONI, profilo, tono_consentito
 from core.voice_ticket_logic import TONO_TICKET, frase_apertura
 from core.ui_base import BaseView
-from core.i18n import testo_per
+from core.i18n import lingua_risposta, t, testo_per
 
 logger = logging.getLogger("iyokai.ai_voce")
 
@@ -63,10 +63,12 @@ async def parla(
     if voce is None:
         await canale.send(taglia(testo, 1900), allowed_mentions=NESSUNA_MENZIONE)
         return False
+    lingua_ui = await lingua_risposta(guild_id, pubblica=True)  # lo leggono tutti nel canale
     try:
         vocale_id = await invia_vocale(bot.http, canale.id, voce.ogg, voce.durata, voce.onda, risposta_a=risposta_a)
         sotto = await canale.send(
-            "Vocale di Yokai" + (f" · richiesto da {chi.mention}" if chi else ""),
+            t("ai_voce_vocale_di_yokai", lingua_ui)
+            + (t("ai_voce_richiesto_da", lingua_ui, mention=chi.mention) if chi else ""),
             view=VocaleView(), reference=discord.MessageReference(message_id=vocale_id, channel_id=canale.id, fail_if_not_exists=False),
             allowed_mentions=NESSUNA_MENZIONE,
         )

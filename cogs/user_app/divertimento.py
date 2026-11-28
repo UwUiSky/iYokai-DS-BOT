@@ -33,6 +33,7 @@ from core.minigames_logic import answer_8ball, flip_coin, play_rps, roll_dice
 from core.safe_image import MAX_IMAGE_BYTES, run_image_task
 from core.user_app_bot import e_istanza_app
 
+FONTE_FOTO = "Pixabay"  # nome della fonte: un nome proprio, uguale in ogni lingua
 INSTALLAZIONE = app_commands.AppInstallationType(guild=False, user=True)
 OVUNQUE = app_commands.AppCommandContext(guild=True, dm_channel=True, private_channel=True)
 NESSUNA_MENZIONE = discord.AllowedMentions.none()
@@ -303,7 +304,7 @@ class DivertimentoCog(commands.Cog):
             await interaction.followup.send(await testo_per(interaction, "app_fun_nessun_risultato"), ephemeral=True)
             return
         nome_file = f"pixabay.{risultato.estensione}"
-        embed = discord.Embed(description=await testo_per(interaction, "userapp_divertimento_pixabay", pagina=risultato.pagina), color=discord.Color.blue())
+        embed = discord.Embed(description=f"[{FONTE_FOTO}]({risultato.pagina})", color=discord.Color.blue())
         embed.set_image(url=f"attachment://{nome_file}")
         await interaction.followup.send(
             embed=embed, file=discord.File(io.BytesIO(risultato.dati), filename=nome_file), ephemeral=privata

@@ -21,6 +21,7 @@ logger = logging.getLogger("iyokai.trascrizione")
 MAX_SECONDI = 120
 MAX_BYTE = 8 * 1024 * 1024
 TIMEOUT_SECONDI = 60
+CAMPO_MODELLO, CAMPO_FILE = "model", "file"  # nomi dei campi del modulo HTTP, non testi per gli utenti
 
 
 @dataclass(frozen=True)
@@ -59,8 +60,8 @@ class Trascrittore:
 
     async def _http(self, config: ConfigTrascrizione, audio: bytes, nome: str) -> dict:
         form = aiohttp.FormData()
-        form.add_field("model", config.modello)
-        form.add_field("file", audio, filename=nome, content_type="audio/ogg")
+        form.add_field(CAMPO_MODELLO, config.modello)
+        form.add_field(CAMPO_FILE, audio, filename=nome, content_type="audio/ogg")
         intestazioni = {"Authorization": f"Bearer {config.chiave}"} if config.chiave else {}
         async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=TIMEOUT_SECONDI)) as sessione:
             async with sessione.post(f"{config.url}/audio/transcriptions", data=form, headers=intestazioni) as r:

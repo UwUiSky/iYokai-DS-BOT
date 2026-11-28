@@ -69,10 +69,13 @@ MSG_NOME = (
 MSG_TETTO = f"Hai già {MAX_PLAYLIST_PER_UTENTE} playlist: cancellane una prima di salvarne un'altra."
 
 
+METODO_HTTP = "POST"  # metodo della richiesta a Lavalink, non un testo per gli utenti
+
+
 async def decodifica_brani(nodo: wavelink.Node, nome: str, brani) -> wavelink.Playlist | None:
     """Una sola richiesta a Lavalink (/v4/decodetracks) per tutti i brani salvati."""
     try:
-        tracce = await nodo.send("POST", path="v4/decodetracks", data=[b.encoded for b in brani])
+        tracce = await nodo.send(METODO_HTTP, path="v4/decodetracks", data=[b.encoded for b in brani])
     except (wavelink.exceptions.WavelinkException, OSError):
         logger.warning("Decodifica della playlist non riuscita sul nodo %s.", nodo.identifier)
         return None

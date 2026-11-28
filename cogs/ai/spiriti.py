@@ -23,7 +23,7 @@ from core.repositories.activity_stats_repo import activity_stats_repo
 from core.repositories.ai_gioco_repo import ai_gioco_repo
 from core.repositories.ai_repo import ai_repo
 from core.repositories.leveling_repo import leveling_repo
-from core.i18n import t, testo_per
+from core.i18n import lingua_interazione, t, testo_per
 
 GIORNI = 30
 TRAGUARDO_FINALE = "tutti_i_frammenti"

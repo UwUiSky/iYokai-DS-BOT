@@ -1510,8 +1510,12 @@ class MusicCog(CogConGruppi, commands.Cog):
         impostazioni = await load_music_settings(db, interaction.guild.id)
         livello = clamp_volume(level, impostazioni)  # MUS-047
         await player.set_volume(livello)
-        limite = " (il massimo scelto dal server)" if livello < level else ""
-        await interaction.followup.send(await testo_per(interaction, "music_player_volume_impostato_a", livello=livello, limite=limite))
+        await interaction.followup.send(
+            await testo_per(
+                interaction, "music_player_volume_limitato" if livello < level else "music_player_volume_impostato_a",
+                pubblica=True, livello=livello,
+            )
+        )
 
     @comando_di_gruppo(
         "music",
@@ -1917,7 +1921,7 @@ class MusicCog(CogConGruppi, commands.Cog):
             added_by=interaction.user.id,
         )
         await interaction.followup.send(
-            await testo_per(interaction, "music_player_aggiunta_alla_playlist_della_radio", p1=truncate_title(label or traccia.title, 200), track_id=track_id)
+            await testo_per(interaction, "music_player_aggiunta_alla_playlist_della_radio", titolo=truncate_title(label or traccia.title, 200), track_id=track_id)
         )
 
     @comando_di_gruppo(
@@ -1972,7 +1976,7 @@ class MusicCog(CogConGruppi, commands.Cog):
             added_by=interaction.user.id,
         )
         await interaction.followup.send(
-            await testo_per(interaction, "music_player_aggiunto_alla_playlist_della_radio", p1=label or filename, track_id=track_id)
+            await testo_per(interaction, "music_player_aggiunto_alla_playlist_della_radio", titolo=label or filename, track_id=track_id)
         )
 
     @comando_di_gruppo(
@@ -2010,11 +2014,12 @@ class MusicCog(CogConGruppi, commands.Cog):
             f"`{t.id}` **{truncate_title(t.label, 150)}** ({format_duration(t.duration_ms)})"
             for t in tracce
         ]
+        lingua = await lingua_interazione(interaction)
         pagine = paginate_lines(righe)  # M 8.15: descrizione entro 4096, a pagine
-        view = RadioListView(pagine, interaction.user.id) if len(pagine) > 1 else None
+        view = RadioListView(pagine, interaction.user.id, lingua) if len(pagine) > 1 else None
         kwargs = {"view": view} if view is not None else {}
         await interaction.response.send_message(
-            embed=pagina_embed(pagine, 0), ephemeral=True, **kwargs
+            embed=pagina_embed(pagine, 0, lingua), ephemeral=True, **kwargs
         )
 
     @comando_di_gruppo(
@@ -2207,7 +2212,7 @@ class MusicCog(CogConGruppi, commands.Cog):
         # ferma solo perché un ascoltatore spegne la radiolina.
         player.queue.clear()
         await player.disconnect()
-        await interaction.response.send_message(await testo_per(interaction, "music_player_uscito_dalla_radio"))
+        await interaction.response.send_message(await testo_per(interaction, "music_player_uscito_dalla_radio", pubblica=True))
 
 
 async def setup(bot: commands.Bot) -> None:

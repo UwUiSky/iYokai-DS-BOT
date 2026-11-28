@@ -80,7 +80,7 @@ class RegolaView(BaseView):
             return
         await applica_proposta(interaction.guild_id, self.proposta)
         self.stop()
-        await interaction.response.edit_message(content=await testo_per(interaction, "ai_staff_fatto", p1=automod.descrizione(self.proposta)), view=None)
+        await interaction.response.edit_message(content=await testo_per(interaction, "ai_staff_fatto", descrizione=automod.descrizione(self.proposta)), view=None)
 
     @discord.ui.button(label="Scarta", style=discord.ButtonStyle.secondary)
     async def scarta(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
