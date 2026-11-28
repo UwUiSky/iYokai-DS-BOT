@@ -126,6 +126,7 @@ SOTTOGRUPPI: dict[str, tuple[str, str]] = {
     "utility strumenti": ("strumenti", "Strumenti rapidi: caratteri e cronometro"),
     "utility identita": ("identita", "Il tuo ruolo personale e il colore del nome"),
     "admin-bot politica": ("politica", "Politica dei comandi: spegni, limita, ignora, diagnosi"),
+    "admin-bot alias": ("alias", "Alias a prefisso: nomi brevi per i comandi"),
     "admin-messaggi programmati": ("programmati", "Messaggi programmati a orario"),
     "admin-messaggi fissi": ("fissi", "Messaggi fissi in fondo al canale"),
     "admin-tag risposte": ("risposte", "Risposte automatiche a parole chiave"),

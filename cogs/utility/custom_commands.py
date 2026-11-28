@@ -12,7 +12,6 @@ Funzioni coperte: SPEC §22 (NF-09), catalogo #128 UTL-003, 012, 038 (r2utl)
 from __future__ import annotations
 
 import logging
-import time
 from zoneinfo import ZoneInfo
 from datetime import datetime, timedelta, timezone
 
@@ -20,6 +19,8 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core import alias_servizio
+from core.alias_comandi import ErroreAlias
 from core.moderation_shadowban import add_roles_se_libero
 from core.admin_mentions_logic import menzioni_ammesse, utente_puo_pingare_ruoli
 from core.bounded_cache import BoundedCache
@@ -42,7 +43,6 @@ from core.custom_command_logic import (
     scegli_pesata,
     nome_da_messaggio,
     pausa_residua,
-    valida_prefisso,
 )
 from core.database import db
 from core.repositories.blacklist_repo import blacklist_repo
@@ -69,11 +69,9 @@ MODULE_CUSTOM_COMMANDS = "custom_commands"
 
 _SG_COMANDI = ("comandi", "Comandi personalizzati e risposte automatiche")
 TESTO_VUOTO = "(il comando non ha prodotto nessun testo)"
-_TTL_PREFISSO = 60  # secondi: il prefisso si rilegge ogni minuto, non a ogni messaggio
 
-# (server, nome, utente) -> ultimo uso; (server) -> (prefisso, scadenza)
+# (server, nome, utente) -> ultimo uso
 _ultimo_uso: BoundedCache[tuple[int, str, int], datetime] = BoundedCache(max_size=20_000)
-_cache_prefissi: BoundedCache[int, tuple[str | None, float]] = BoundedCache(max_size=5_000)
 
 _SCELTE_AZIONE = [
     app_commands.Choice(name="nessuna", value="nessuna"),
@@ -91,13 +89,8 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
     # Uso
     # ================================================================
     async def _prefisso(self, guild_id: int) -> str | None:
-        voce = _cache_prefissi.get(guild_id)
-        ora = time.monotonic()
-        if voce is not None and voce[1] > ora:
-            return voce[0]
-        prefisso = await custom_command_repo.get_prefix(guild_id)
-        _cache_prefissi.set(guild_id, (prefisso, ora + _TTL_PREFISSO))
-        return prefisso
+        """Il prefisso del server: lo stesso degli alias (`core/alias_servizio.py`), predefinito `!`, None se spento."""
+        return await alias_servizio.prefisso_server(guild_id)
 
     async def _prepara(self, tag, membro: discord.Member, canale, argomenti: str, bersaglio: discord.abc.User | None = None,
                        ruolo: bool = True):
@@ -597,7 +590,7 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
         if not await self._pronto(interaction):
             return
         tag = await custom_command_repo.list_tags(interaction.guild.id)
-        prefisso = await custom_command_repo.get_prefix(interaction.guild.id)
+        prefisso = await alias_servizio.prefisso_server(interaction.guild.id)
         righe = [f"`{t.name}` — {t.uses} usi" for t in tag] or ["Nessun comando personalizzato."]
         testo, _ = righe_entro_limite(righe, 3800)
         piede = f"\n\nPrefisso: `{prefisso}`" if prefisso else "\n\nPrefisso: nessuno (solo `/utility-server tag usa`)."
@@ -609,19 +602,16 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
     async def prefisso(self, interaction: discord.Interaction, simbolo: app_commands.Range[str, 0, 3] = "") -> None:
         if not await self._pronto(interaction):
             return
-        if simbolo == "":
-            await custom_command_repo.set_prefix(interaction.guild.id, None)
-            _cache_prefissi.set(interaction.guild.id, (None, time.monotonic() + _TTL_PREFISSO))
+        try:
+            nuovo = await alias_servizio.imposta_prefisso(interaction.guild.id, simbolo)  # vuoto = spento
+        except ErroreAlias as errore:
+            await interaction.response.send_message(await testo_per(interaction, errore.chiave, **errore.valori), ephemeral=True)
+            return
+        if nuovo is None:
             await interaction.response.send_message(await testo_per(interaction, "customcomman_prefisso_spento_comandi_si_usano"), ephemeral=True)
             return
-        errore = valida_prefisso(simbolo)
-        if errore is not None:
-            await interaction.response.send_message(errore, ephemeral=True)
-            return
-        await custom_command_repo.set_prefix(interaction.guild.id, simbolo)
-        _cache_prefissi.set(interaction.guild.id, (simbolo, time.monotonic() + _TTL_PREFISSO))
         await interaction.response.send_message(
-            await testo_per(interaction, "customcomman_prefisso_attivo_scrivendo_nome_parte", simbolo=simbolo), ephemeral=True
+            await testo_per(interaction, "customcomman_prefisso_attivo_scrivendo_nome_parte", simbolo=nuovo), ephemeral=True
         )
 
 

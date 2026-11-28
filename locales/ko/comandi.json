@@ -2189,7 +2189,12 @@
   "desktop parole": "알려주는 키워드(쉼표로 구분. 비우면 제거).",
   "desktop stato": "iYokai Desktop의 연결 상태와 설정된 알림.",
   "trova": "iYokai App 기능 검색: 명령어와 메시지 메뉴.",
-  "assistente": "나만의 도우미: 방법을 물어보세요."
+  "assistente": "나만의 도우미: 방법을 물어보세요.",
+  "admin-bot alias": "접두사 별칭: 명령어의 짧은 이름",
+  "admin-bot alias aggiungi": "별칭(명령어의 짧은 이름)을 만들거나 바꿉니다.",
+  "admin-bot alias togli": "별칭을 삭제합니다(기본 별칭은 여기서만 꺼집니다).",
+  "admin-bot alias elenco": "서버의 별칭을 보여 줍니다.",
+  "admin-bot alias prefisso": "별칭과 사용자 지정 명령어의 접두사를 보거나 바꿉니다."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "보스가 나타나는 곳",
@@ -4603,7 +4608,13 @@
   "desktop avvisi:acceso": "예: 알려 드립니다. 아니오: 더 이상 아무것도 저장하지 않음",
   "desktop parole:parole": "최대 10단어, 2~30자",
   "trova:cosa": "하고 싶은 일을 내 말로",
-  "assistente:domanda": "내 질문"
+  "assistente:domanda": "내 질문",
+  "admin-bot alias aggiungi:alias": "짧은 이름, 예: p (접두사와 함께 !p로 입력)",
+  "admin-bot alias aggiungi:comando": "실제 명령어, 예: «music play»",
+  "admin-bot alias togli:alias": "삭제할 별칭(꺼져 있었다면 다시 켜집니다)",
+  "admin-bot alias elenco:pagina": "목록 페이지",
+  "admin-bot alias prefisso:simbolo": "새 접두사(기호 1~3개, 예: !). 비우면 현재 값을 표시",
+  "admin-bot alias prefisso:spegni": "예 = 접두사 없음"
  },
  "menu": {
   "Apri ticket": "티켓 열기",

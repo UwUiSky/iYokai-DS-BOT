@@ -2189,7 +2189,12 @@
   "desktop parole": "Las palabras clave que te avisan (separadas por comas; vacío las quita).",
   "desktop stato": "Cómo está vinculado iYokai Desktop y qué avisos tienes.",
   "trova": "Busca una función de iYokai App: comandos y menús del mensaje.",
-  "assistente": "Tu asistente personal: pregunta cómo hacer algo."
+  "assistente": "Tu asistente personal: pregunta cómo hacer algo.",
+  "admin-bot alias": "Alias de prefijo: nombres cortos para comandos",
+  "admin-bot alias aggiungi": "Crea o cambia un alias: un nombre corto para un comando.",
+  "admin-bot alias togli": "Quita un alias (uno base solo se apaga aquí).",
+  "admin-bot alias elenco": "Muestra los alias del servidor.",
+  "admin-bot alias prefisso": "Muestra o cambia el prefijo de los alias y los comandos personalizados."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Dónde aparece el boss",
@@ -4603,7 +4608,13 @@
   "desktop avvisi:acceso": "Sí: te aviso; no: ya no guardo nada",
   "desktop parole:parole": "Hasta 10 palabras, de 2 a 30 letras",
   "trova:cosa": "Qué quieres hacer, con tus palabras",
-  "assistente:domanda": "Tu pregunta"
+  "assistente:domanda": "Tu pregunta",
+  "admin-bot alias aggiungi:alias": "El nombre corto, p. ej. p (se escribe con el prefijo: !p)",
+  "admin-bot alias aggiungi:comando": "El comando real, p. ej. «music play»",
+  "admin-bot alias togli:alias": "El alias a quitar (si estaba apagado, vuelve a encenderse)",
+  "admin-bot alias elenco:pagina": "La página de la lista",
+  "admin-bot alias prefisso:simbolo": "El nuevo prefijo (1-3 símbolos, p. ej. !). Vacío = mostrar el actual",
+  "admin-bot alias prefisso:spegni": "Sí = sin prefijo"
  },
  "menu": {
   "Apri ticket": "Abrir ticket",

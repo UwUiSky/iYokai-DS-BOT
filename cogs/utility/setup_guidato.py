@@ -17,12 +17,15 @@ import discord
 from discord.ext import commands
 
 from cogs.utility.setup import ETICHETTE_CATEGORIE
+from core import alias_servizio
 from core import setup_guidato_logic as logica
+from core.alias_comandi import ErroreAlias, PREFISSO_PREDEFINITO
 from core.config_schema import ImpostazioneNonValida
 from core.command_access import Livello, TipoRuolo, errore_ruolo_bot, imposta_ruolo, leggi_ruolo, puo_usare, ruolo_valido_per_server
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.config_schema import imposta_modulo
 from core.database import db
+from core.alias_esecuzione import nome_slash
 from core.i18n import lingua_interazione, t
 from core.premium import registry
 from core.procedura_guidata import Passo, StatoProcedura, VistaGuidata
@@ -32,6 +35,9 @@ logger = logging.getLogger("iyokai.setup_guidato")
 
 TESTI_RUOLI = {TipoRuolo.ADMIN: "setup_ruolo_admin", TipoRuolo.MOD: "setup_ruolo_mod", TipoRuolo.MODBAN: "setup_ruolo_modban"}
 PASSO_RUOLI = "setup_guidato_ruoli"
+PASSO_PREFISSO = "setup_guidato_prefisso"
+PREFISSI_PROPOSTI = ("!", "?", ".", "$", "-", "%", "&", "+")  # altri si scrivono con `/admin-bot alias prefisso`
+VALORE_NESSUNO = "nessuno"
 
 
 async def permesso(interaction: discord.Interaction) -> str | None:
@@ -80,6 +86,32 @@ def _costruisci_ruoli(vista: VistaGuidata) -> list[discord.ui.Item]:
     return elementi
 
 
+def _costruisci_prefisso(vista: VistaGuidata) -> list[discord.ui.Item]:
+    """Un menu con i prefissi più comuni (e quello attuale, se è un altro) e «nessuno»."""
+    attuale = vista.stato.dati["prefisso"]
+    simboli = list(PREFISSI_PROPOSTI)
+    if attuale and attuale not in simboli:
+        simboli.insert(0, attuale)
+    opzioni = [discord.SelectOption(label=s, value=s, default=s == attuale) for s in simboli]
+    opzioni.append(discord.SelectOption(label=t("setup_guidato_prefisso_nessuno", vista.lingua)[:100], value=VALORE_NESSUNO, default=not attuale))
+    menu = discord.ui.Select(placeholder=t("setup_guidato_prefisso_scegli", vista.lingua)[:150], min_values=1, max_values=1, row=0, options=opzioni)
+
+    async def scelto(interaction: discord.Interaction) -> None:
+        valore = menu.values[0]
+        vista.stato.dati["prefisso"] = "" if valore == VALORE_NESSUNO else valore
+        await vista.aggiorna(interaction)
+
+    menu.callback = scelto
+    return [menu]
+
+
+def _testo_prefisso(vista: VistaGuidata) -> str:
+    attuale = vista.stato.dati["prefisso"]
+    comando = nome_slash("admin-bot alias aggiungi", vista.lingua).rsplit(" ", 1)[0]
+    return t("setup_guidato_prefisso_testo", vista.lingua, simbolo=attuale or PREFISSO_PREDEFINITO,
+             attuale=f"`{attuale}`" if attuale else t("setup_guidato_prefisso_nessuno", vista.lingua), alias_cmd=f"`{comando}`")
+
+
 def _costruttore_moduli(chiave: str, per_categoria: dict[str, list[str]]):
     def costruisci(vista: VistaGuidata) -> list[discord.ui.Item]:
         nomi = _nomi_del_passo(chiave, per_categoria)
@@ -111,6 +143,8 @@ def testo_riepilogo(dati: dict[str, Any], moduli: dict[str, Any], lingua: str) -
     for tipo, nuovo in logica.ruoli_cambiati(dati["iniziali_ruoli"], dati["ruoli"]):
         ruolo = f"<@&{nuovo}>" if nuovo else t("setup_wizard_non_scelto", lingua)
         righe.append(t("setup_guidato_r_ruolo", lingua, nome=t(TESTI_RUOLI[TipoRuolo(tipo)], lingua), valore=ruolo))
+    if dati["prefisso"] != dati["iniziale_prefisso"]:
+        righe.append(t("setup_guidato_r_prefisso", lingua, simbolo=dati["prefisso"]) if dati["prefisso"] else t("setup_guidato_r_prefisso_spento", lingua))
     for nome, attivo in logica.moduli_cambiati(dati["iniziali_moduli"], dati["moduli"]):
         righe.append(t("setup_guidato_r_modulo_si" if attivo else "setup_guidato_r_modulo_no", lingua, nome=moduli[nome].display_name))
     return "\n".join(righe)[:3900] or t("setup_guidato_nessun_cambio", lingua)
@@ -139,6 +173,11 @@ async def scrivi_setup(interaction: discord.Interaction, dati: dict[str, Any]) -
             await imposta_modulo(interaction.client, guild.id, nome, attivo, interaction.user.id)
         except ImpostazioneNonValida:
             continue  # modulo di sicurezza senza il livello SECURITY: resta com'era
+    if dati["prefisso"] != dati["iniziale_prefisso"]:
+        try:
+            await alias_servizio.imposta_prefisso(guild.id, dati["prefisso"])  # stesso punto del comando e del pannello
+        except ErroreAlias as errore:
+            raise ValueError(t(errore.chiave, lingua, **errore.valori)) from None
     return t("setup_guidato_fatto", lingua, ruoli=len(ruoli), moduli=len(cambiati))
 
 
@@ -173,13 +212,15 @@ class SetupGuidatoCog(CogConGruppi, commands.Cog):
             return
         ruoli = {tipo.value: await leggi_ruolo(guild.id, tipo) for tipo in TipoRuolo}
         modo = logica.modo_setup(ruoli, attuali)
+        prefisso = await alias_servizio.prefisso_server(guild.id) or ""
         dati = {
             "ruoli": dict(ruoli), "moduli": dict(attuali), "iniziali_ruoli": dict(ruoli), "iniziali_moduli": dict(attuali),
+            "prefisso": prefisso, "iniziale_prefisso": prefisso,
         }
         passi_moduli = _passi_moduli(per_categoria)
-        passi = (Passo(PASSO_RUOLI),) + passi_moduli
-        costruttori = {PASSO_RUOLI: _costruisci_ruoli}
-        testi = {PASSO_RUOLI: lambda v: t("setup_guidato_ruoli_testo", v.lingua)}
+        passi = (Passo(PASSO_RUOLI), Passo(PASSO_PREFISSO)) + passi_moduli
+        costruttori = {PASSO_RUOLI: _costruisci_ruoli, PASSO_PREFISSO: _costruisci_prefisso}
+        testi = {PASSO_RUOLI: lambda v: t("setup_guidato_ruoli_testo", v.lingua), PASSO_PREFISSO: _testo_prefisso}
         for p in passi_moduli:
             costruttori[p.chiave] = _costruttore_moduli(p.chiave, per_categoria)
             testi[p.chiave] = lambda v, c=p.chiave: "\n".join(

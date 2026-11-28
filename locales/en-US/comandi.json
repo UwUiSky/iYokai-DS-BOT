@@ -1964,7 +1964,12 @@
   "desktop parole": "The keywords that alert you (comma separated; empty removes them).",
   "desktop stato": "How iYokai Desktop is connected and which alerts you have.",
   "trova": "Find an iYokai App feature: commands and message menus.",
-  "assistente": "AI features for everyone: summaries, translations, images, characters"
+  "assistente": "AI features for everyone: summaries, translations, images, characters",
+  "admin-bot alias": "Prefix aliases: short names for commands",
+  "admin-bot alias aggiungi": "Creates or changes an alias: a short name for a command.",
+  "admin-bot alias togli": "Removes an alias (a built-in one is only turned off here).",
+  "admin-bot alias elenco": "Shows the server's aliases.",
+  "admin-bot alias prefisso": "Shows or changes the prefix of aliases and custom commands."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Where the boss appears",
@@ -4378,7 +4383,13 @@
   "desktop avvisi:acceso": "Yes: I alert you; no: I save nothing anymore",
   "desktop parole:parole": "Up to 10 words, 2 to 30 letters",
   "trova:cosa": "What you want to do, in your own words",
-  "assistente:domanda": "Your question"
+  "assistente:domanda": "Your question",
+  "admin-bot alias aggiungi:alias": "The short name, e.g. p (typed with the prefix: !p)",
+  "admin-bot alias aggiungi:comando": "The real command, e.g. «music play»",
+  "admin-bot alias togli:alias": "The alias to remove (if it was off, it turns on again)",
+  "admin-bot alias elenco:pagina": "The list page",
+  "admin-bot alias prefisso:simbolo": "The new prefix (1-3 symbols, e.g. !). Empty = show the current one",
+  "admin-bot alias prefisso:spegni": "Yes = no prefix anymore"
  },
  "menu": {
   "Profilo": "Profile",

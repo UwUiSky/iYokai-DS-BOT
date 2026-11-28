@@ -2189,7 +2189,12 @@
   "desktop parole": "会提醒你的关键词（用逗号分隔；留空则清除）。",
   "desktop stato": "iYokai Desktop如何关联，以及你有哪些提醒。",
   "trova": "搜索iYokai App的功能：命令和消息菜单。",
-  "assistente": "你的个人助手：问问怎么做某件事。"
+  "assistente": "你的个人助手：问问怎么做某件事。",
+  "admin-bot alias": "前缀别名：命令的简短名称",
+  "admin-bot alias aggiungi": "创建或修改别名：命令的简短名称。",
+  "admin-bot alias togli": "删除别名（内置别名只会在此处关闭）。",
+  "admin-bot alias elenco": "显示服务器的别名。",
+  "admin-bot alias prefisso": "查看或修改别名和自定义命令的前缀。"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "首领出现的位置",
@@ -4603,7 +4608,13 @@
   "desktop avvisi:acceso": "sì：提醒你；no：不再保存任何内容",
   "desktop parole:parole": "最多10个词，每个2到30个字母",
   "trova:cosa": "用你自己的话说你想做什么",
-  "assistente:domanda": "你的问题"
+  "assistente:domanda": "你的问题",
+  "admin-bot alias aggiungi:alias": "简短名称，例如 p（带前缀输入：!p）",
+  "admin-bot alias aggiungi:comando": "实际命令，例如 «music play»",
+  "admin-bot alias togli:alias": "要删除的别名（若已关闭则重新开启）",
+  "admin-bot alias elenco:pagina": "列表页码",
+  "admin-bot alias prefisso:simbolo": "新前缀（1 到 3 个符号，例如 !）。留空则显示当前前缀",
+  "admin-bot alias prefisso:spegni": "是 = 不再使用前缀"
  },
  "menu": {
   "Apri ticket": "开启工单",

@@ -2189,7 +2189,12 @@
   "desktop parole": "通知するキーワード(カンマ区切り。空欄で解除)。",
   "desktop stato": "iYokai Desktopの連携状況と、設定した通知。",
   "trova": "iYokai Appの機能を検索します: コマンドとメッセージメニュー。",
-  "assistente": "あなた専用アシスタント: やり方を聞いてください。"
+  "assistente": "あなた専用アシスタント: やり方を聞いてください。",
+  "admin-bot alias": "プレフィックスのエイリアス: コマンドの短い名前",
+  "admin-bot alias aggiungi": "エイリアス（コマンドの短い名前）を作成または変更します。",
+  "admin-bot alias togli": "エイリアスを削除します（標準のものはここでオフになるだけです）。",
+  "admin-bot alias elenco": "サーバーのエイリアスを表示します。",
+  "admin-bot alias prefisso": "エイリアスとカスタムコマンドのプレフィックスを表示・変更します。"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "ボスが現れる場所",
@@ -4603,7 +4608,13 @@
   "desktop avvisi:acceso": "はい: 通知する。いいえ: 何も保存しない",
   "desktop parole:parole": "最大10語、2〜30文字",
   "trova:cosa": "やりたいことを、自分の言葉で",
-  "assistente:domanda": "あなたの質問"
+  "assistente:domanda": "あなたの質問",
+  "admin-bot alias aggiungi:alias": "短い名前（例: p）。プレフィックス付きで !p と入力",
+  "admin-bot alias aggiungi:comando": "実際のコマンド（例: «music play»）",
+  "admin-bot alias togli:alias": "削除するエイリアス（オフだった場合はオンに戻ります）",
+  "admin-bot alias elenco:pagina": "リストのページ",
+  "admin-bot alias prefisso:simbolo": "新しいプレフィックス（1〜3 個の記号、例: !）。空欄なら現在のものを表示",
+  "admin-bot alias prefisso:spegni": "はい = プレフィックスなし"
  },
  "menu": {
   "Apri ticket": "チケットを開く",

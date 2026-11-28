@@ -2189,7 +2189,12 @@
   "desktop parole": "Les mots-clés qui te préviennent (séparés par des virgules ; vide les retire).",
   "desktop stato": "Comment iYokai Desktop est relié et quelles alertes tu as.",
   "trova": "Cherche une fonction d'iYokai App : commandes et menus sur le message.",
-  "assistente": "Ton assistant personnel : demande comment faire quelque chose."
+  "assistente": "Ton assistant personnel : demande comment faire quelque chose.",
+  "admin-bot alias": "Alias à préfixe : noms courts pour les commandes",
+  "admin-bot alias aggiungi": "Crée ou modifie un alias : un nom court pour une commande.",
+  "admin-bot alias togli": "Retire un alias (un alias de base n'est désactivé qu'ici).",
+  "admin-bot alias elenco": "Affiche les alias du serveur.",
+  "admin-bot alias prefisso": "Affiche ou modifie le préfixe des alias et des commandes personnalisées."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Où apparaît le boss",
@@ -4603,7 +4608,13 @@
   "desktop avvisi:acceso": "Oui : je te préviens ; non : je n'enregistre plus rien",
   "desktop parole:parole": "Jusqu'à 10 mots, de 2 à 30 lettres",
   "trova:cosa": "Ce que tu veux faire, avec tes mots",
-  "assistente:domanda": "Ta question"
+  "assistente:domanda": "Ta question",
+  "admin-bot alias aggiungi:alias": "Le nom court, p. ex. p (écrit avec le préfixe : !p)",
+  "admin-bot alias aggiungi:comando": "La vraie commande, p. ex. «music play»",
+  "admin-bot alias togli:alias": "L'alias à retirer (s'il était désactivé, il est réactivé)",
+  "admin-bot alias elenco:pagina": "La page de la liste",
+  "admin-bot alias prefisso:simbolo": "Le nouveau préfixe (1 à 3 symboles, p. ex. !). Vide = afficher l'actuel",
+  "admin-bot alias prefisso:spegni": "Oui = plus de préfixe"
  },
  "menu": {
   "Apri ticket": "Ouvrir un ticket",

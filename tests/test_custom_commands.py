@@ -15,6 +15,7 @@ import pytest
 from discord.ext import commands
 
 import cogs.utility.custom_commands as modulo
+from core import alias_servizio
 from cogs.utility.custom_commands import CustomCommandsCog
 from core.nome_logic import normalizza_nome
 from core.custom_command_logic import (
@@ -179,7 +180,8 @@ def scena(monkeypatch):
     db_finto.is_module_active_for_guild = AsyncMock(return_value=True)
     monkeypatch.setattr(modulo, "db", db_finto)
     modulo._ultimo_uso.__init__(100)  # cache vuota
-    modulo._cache_prefissi.__init__(100)
+    alias_servizio.svuota_cache()
+    monkeypatch.setattr(alias_servizio, "custom_command_repo", repo)
     cog.repo = repo
     return cog
 

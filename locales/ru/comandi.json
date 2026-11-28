@@ -2189,7 +2189,12 @@
   "desktop parole": "Ключевые слова, о которых вам сообщать (через запятую; пусто — убрать).",
   "desktop stato": "Как связан iYokai Desktop и какие у вас оповещения.",
   "trova": "Ищет функцию iYokai App: команды и меню сообщения.",
-  "assistente": "Ваш личный помощник: спросите, как что-то сделать."
+  "assistente": "Ваш личный помощник: спросите, как что-то сделать.",
+  "admin-bot alias": "Псевдонимы с префиксом: короткие имена команд",
+  "admin-bot alias aggiungi": "Создаёт или меняет псевдоним: короткое имя команды.",
+  "admin-bot alias togli": "Удаляет псевдоним (базовый только отключается здесь).",
+  "admin-bot alias elenco": "Показывает псевдонимы сервера.",
+  "admin-bot alias prefisso": "Показывает или меняет префикс псевдонимов и пользовательских команд."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Где появляется босс",
@@ -4603,7 +4608,13 @@
   "desktop avvisi:acceso": "Да: уведомлю; нет: больше ничего не сохраняю",
   "desktop parole:parole": "До 10 слов, от 2 до 30 букв",
   "trova:cosa": "Что хотите сделать, своими словами",
-  "assistente:domanda": "Ваш вопрос"
+  "assistente:domanda": "Ваш вопрос",
+  "admin-bot alias aggiungi:alias": "Короткое имя, например p (пишется с префиксом: !p)",
+  "admin-bot alias aggiungi:comando": "Настоящая команда, например «music play»",
+  "admin-bot alias togli:alias": "Псевдоним для удаления (если был выключен, включится снова)",
+  "admin-bot alias elenco:pagina": "Страница списка",
+  "admin-bot alias prefisso:simbolo": "Новый префикс (1–3 символа, например !). Пусто = показать текущий",
+  "admin-bot alias prefisso:spegni": "Да = без префикса"
  },
  "menu": {
   "Apri ticket": "Открыть тикет",
