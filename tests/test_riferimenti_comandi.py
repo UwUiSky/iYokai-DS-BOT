@@ -36,6 +36,15 @@ ECCEZIONI: frozenset[str] = frozenset(
         # segnaposto del modulo "richiedi comando": il nome che l'utente vorrebbe, non un comando vero
         "/esempio",
         "/esempio parametro",
+        # rotte del pannello nella tabella dei livelli di accesso (core/web_panel_accesso.py), non comandi
+        "/modelli",
+        "/modulo",
+        "/ruolo",
+        "/lingua",
+        "/permessi",
+        "/panoramica",
+        # cartella di sistema Linux citata dalla sandbox (core/immagini_sandbox.py)
+        "/sys",
         # percorsi delle pagine del pannello web (core/web_panel_server.py), non comandi
         "/accedi",
         "/callback",

@@ -16,6 +16,7 @@ Quale lingua si usa
 
 `t(chiave, lingua, **valori)` non solleva mai: lingua o chiave sconosciute
 ricadono sull'italiano e poi sulla chiave stessa.
+Un comando si cita con il segnaposto `{cmd:percorso italiano}`, mai scritto a mano (core/percorsi_comandi.py).
 Un testo nuovo si aggiunge in it e en-US; un test fallisce se le chiavi o i segnaposto non coincidono.
 `scripts/controlla_lingue.py` riassume lo stato di ogni lingua.
 """
@@ -105,6 +106,11 @@ def t(key: str, language: str | None = None, **valori: Any) -> str:
             break
     if testo is None:
         return key
+    if "{cmd:" in testo:
+        # I percorsi dei comandi si scrivono nella lingua di chi legge (core/percorsi_comandi.py).
+        from core.percorsi_comandi import sostituisci_percorsi
+
+        testo = sostituisci_percorsi(testo, lingua)
     if valori:
         try:
             return testo.format_map(_Sicuro(valori))
