@@ -157,3 +157,31 @@ async def test_il_bot_mette_gli_eventi_nella_corsia_eventi():
     await asyncio.create_task(main.iYokaiBot._run_event(bot, evento, "on_message"))
     assert visto == [CORSIA_EVENTI]
     assert corsia_db.get() != CORSIA_EVENTI  # il contesto del test non è toccato
+
+
+def test_firma_di_asyncpg_pool_acquire_non_cambiata():
+    """`PoolConCorsie` ridefinisce i metodi interni di asyncpg: se la firma cambia, il pool va rivisto."""
+    import inspect
+
+    assert str(inspect.signature(pool_db.asyncpg.Pool._acquire)) == "(self, timeout)"
+    assert str(inspect.signature(pool_db.asyncpg.Pool.release)) == "(self, connection, *, timeout=None)"
+    assert pool_db.asyncpg.__version__.startswith("0.32.")
+
+
+async def test_permesso_non_perso_se_il_tempo_scade():
+    """Tempo scaduto, annullamento dall'esterno o acquire arrivato in ritardo: il semaforo torna sempre pieno."""
+    semaforo = asyncio.Semaphore(1)
+    await semaforo.acquire()
+    with pytest.raises(asyncio.TimeoutError):
+        await pool_db.prendi_permesso(semaforo, 0.05)
+    attesa = asyncio.ensure_future(pool_db.prendi_permesso(semaforo, 5))
+    await asyncio.sleep(0.01)
+    attesa.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await attesa
+    semaforo.release()
+    await asyncio.sleep(0)
+    assert not semaforo.locked()
+    await pool_db.prendi_permesso(semaforo, 0.05)
+    assert semaforo.locked()
+    semaforo.release()

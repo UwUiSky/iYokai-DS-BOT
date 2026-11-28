@@ -123,7 +123,8 @@ def test_servizio_si_rialza_e_parte_al_boot():
     u = _unita()
     assert u["Restart"] == ["always"]
     assert int(u["RestartSec"][0]) >= 1
-    assert "StartLimitIntervalSec" in u and "StartLimitBurst" in u
+    # 24/7: systemd non deve mai smettere di riprovare (nessun tetto alle partenze).
+    assert u["StartLimitIntervalSec"] == ["0"] and "StartLimitBurst" not in u
     assert "TimeoutStopSec" in u and "MemoryMax" in u
     assert u["WantedBy"] == ["multi-user.target"]
     assert "postgresql.service" in u["After"][0] and "postgresql.service" in u["Wants"][0]

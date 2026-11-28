@@ -54,7 +54,8 @@ ascoltatori_ripresa: list[Callable[[str], None]] = []
 class Leadership:
     """Un solo processo alla volta fa girare i giri: chi tiene il lock del database.
 
-    Il lock sta su una connessione dedicata. Se il database non risponde non si può sapere:
+    Il lock sta su una connessione dedicata. Chi non è leader riprova a ogni giro. Se il database
+    non risponde non si può sapere:
     si tiene l'ultimo stato noto (all'inizio: leader), così un guasto non spegne i lavori.
     """
 
@@ -66,6 +67,16 @@ class Leadership:
         if not dsn:
             return True
         if self._conn is not None and not self._conn.is_closed():
+            if self._leader:
+                return True
+            # Follower: si riprova a ogni giro, così se il leader muore un altro processo prende il suo posto.
+            try:
+                self._leader = bool(await asyncio.wait_for(
+                    self._conn.fetchval("SELECT pg_try_advisory_lock($1)", CHIAVE_LEADERSHIP), timeout=10))
+            except Exception:
+                logger.warning("Lock di leadership non verificabile: tengo l'ultimo stato (leader=%s).", self._leader)
+                conn, self._conn = self._conn, None
+                conn.terminate()
             return self._leader
         try:
             conn = await asyncio.wait_for(asyncpg.connect(dsn), timeout=10)

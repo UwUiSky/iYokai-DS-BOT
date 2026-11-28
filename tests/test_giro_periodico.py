@@ -170,6 +170,23 @@ async def test_solo_il_leader_gira(clean_db, monkeypatch):
         await altro.close()
 
 
+async def test_il_follower_prende_il_posto_del_leader_morto(clean_db, monkeypatch):
+    """Un follower con la connessione aperta riprova il lock: quando il leader muore, diventa leader."""
+    monkeypatch.setattr(gp, "CHIAVE_LEADERSHIP", 0x7E57_0002)
+    dsn = os.environ["DATABASE_URL"]
+    leader = await asyncpg.connect(dsn)
+    mio = gp.Leadership()
+    try:
+        assert await leader.fetchval("SELECT pg_try_advisory_lock($1)", gp.CHIAVE_LEADERSHIP)
+        assert await mio.sono_leader(dsn) is False
+        await leader.close()  # il processo leader muore: il lock si libera
+        assert await mio.sono_leader(dsn) is True
+    finally:
+        await mio.rilascia()
+        if not leader.is_closed():
+            await leader.close()
+
+
 async def test_database_non_raggiungibile_non_spegne_i_giri():
     mio = gp.Leadership()
     assert await mio.sono_leader("postgresql://x:y@127.0.0.1:1/niente") is True

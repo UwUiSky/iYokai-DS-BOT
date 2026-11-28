@@ -8,6 +8,8 @@ Il pool di PostgreSQL con due difese contro l'attesa infinita:
    ne restano sempre alcune libere per i comandi e per i giri periodici. Durante un raid i comandi
    di moderazione continuano a rispondere. La corsia si sceglie con `corsia_db` (la imposta
    `iYokaiBot._run_event`).
+Usa il metodo interno `asyncpg.Pool._acquire(timeout)`: per questo asyncpg è fissato a 0.32.x in
+requirements.txt e un test controlla la firma.
 Funzioni coperte: consiglio 25/11/2026, critico 9 (blocco C)
 """
 
@@ -34,6 +36,38 @@ def connessioni_per_eventi(max_size: int) -> int:
     return max(1, max_size - riserva)
 
 
+def _lascia_permesso(compito: asyncio.Future, semaforo: asyncio.Semaphore) -> None:
+    """Rinuncia a un acquire in corso senza perdere il permesso se nel frattempo è arrivato."""
+
+    def _restituisci(f: asyncio.Future) -> None:
+        if not f.cancelled() and f.exception() is None:
+            semaforo.release()
+
+    if compito.done():
+        _restituisci(compito)
+    else:
+        compito.cancel()
+        compito.add_done_callback(_restituisci)
+
+
+async def prendi_permesso(semaforo: asyncio.Semaphore, timeout: float) -> None:
+    """Prende un permesso entro `timeout` o alza `asyncio.TimeoutError`.
+
+    Non usa `asyncio.wait_for(semaforo.acquire())`: su Python 3.11 il tempo può scadere proprio
+    mentre l'acquire riesce, e quel permesso resterebbe preso per sempre.
+    """
+    compito = asyncio.ensure_future(semaforo.acquire())
+    try:
+        await asyncio.wait({compito}, timeout=timeout)
+    except BaseException:
+        _lascia_permesso(compito, semaforo)
+        raise
+    if compito.done() and not compito.cancelled() and compito.exception() is None:
+        return
+    _lascia_permesso(compito, semaforo)
+    raise asyncio.TimeoutError
+
+
 class PoolConCorsie(asyncpg.Pool):
     """`asyncpg.Pool` con attesa massima e corsia per gli eventi."""
 
@@ -49,7 +83,7 @@ class PoolConCorsie(asyncpg.Pool):
         if not eventi:
             return await super()._acquire(timeout)
         scadenza = time.monotonic() + timeout
-        await asyncio.wait_for(self._semaforo_eventi.acquire(), timeout)
+        await prendi_permesso(self._semaforo_eventi, timeout)
         try:
             con = await super()._acquire(max(0.01, scadenza - time.monotonic()))
         except BaseException:

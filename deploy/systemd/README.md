@@ -13,7 +13,8 @@ Il bot parte all'avvio della macchina e si rialza da solo se cade (Debian e Ubun
 ## Cosa fa il servizio
 
 - `Restart=always`: si rialza dopo qualsiasi caduta. L'attesa cresce da 5 secondi a 5 minuti (systemd 254 o più).
-- Dopo 20 partenze fallite in 15 minuti systemd si ferma (`StartLimit`): serve guardare i log (`journalctl -u iyokai-bot -e`).
+- `StartLimitIntervalSec=0`: systemd non smette mai di riprovare, anche se il database resta giù a lungo. I log: `journalctl -u iyokai-bot -e`.
+- Debian 12 (systemd 252) ignora `RestartSteps`: lì metti `RestartSec=15` per non riprovare ogni 5 secondi.
 - `TimeoutStopSec=75`: se lo spegnimento si blocca, systemd chiude il processo.
 - `MemoryHigh=3G`, `MemoryMax=4G`: tetti di memoria; adattali ai tuoi numeri.
 - PostgreSQL: il servizio parte dopo `postgresql.service` se è sulla stessa macchina.
