@@ -5,6 +5,8 @@ Cricchetto sulle lingue (SPEC 21.1, #77): nessun testo per gli utenti scritto ne
 da `locales/<lingua>/testi.json` (funzioni `t`, `testo_per`, `testo_guild`).
 Cerca nei cog e in core le frasi passate a: send/edit/followup, embed (titolo, descrizione, campi, footer),
 bottoni, menu a tendina, campi di testo e finestre.
+I nomi delle scelte dei comandi (`app_commands.Choice(name=)`) e delle opzioni NON si cercano qui:
+li traduce il traduttore dei comandi con `locales/*/comandi.json` (blocco D3).
 KNOWN_FRASI e' l'elenco dei file ancora fuori regola con il numero di frasi: puo' solo scendere.
 Quando sistemi un file togli la riga (o abbassa il numero); non aggiungerne mai per far passare il test.
 """

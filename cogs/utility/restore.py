@@ -367,7 +367,7 @@ class RestoreCog(CogConGruppi, commands.Cog):
                     )
                     utente = await self.bot.fetch_user(entry.user_id)
                     await utente.send(
-                        await testo_per(interaction, "restore_il_server_ha_bisogno_di_ripristinarti", name=interaction.guild.name, p2=STATE_TTL_SECONDS // 86400, url=url)
+                        await testo_per(interaction, "restore_il_server_ha_bisogno_di_ripristinarti", pubblica=True, name=interaction.guild.name, p2=STATE_TTL_SECONDS // 86400, url=url)
                     )
                     contatori[azione] += 1
                     await restore_oauth_repo.segna_contattato(
@@ -394,7 +394,7 @@ class RestoreCog(CogConGruppi, commands.Cog):
                 try:
                     utente = await self.bot.fetch_user(entry.user_id)
                     await utente.send(
-                        await testo_per(interaction, "restore_il_server_ha_bisogno_di_ripristinarti_2", name=interaction.guild.name, invito_classico_url=invito_classico_url)
+                        await testo_per(interaction, "restore_il_server_ha_bisogno_di_ripristinarti_2", pubblica=True, name=interaction.guild.name, invito_classico_url=invito_classico_url)
                     )
                     contatori[azione] += 1
                     await restore_oauth_repo.segna_contattato(
