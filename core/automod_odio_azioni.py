@@ -26,6 +26,7 @@ from core.automod_parole_logic import trova
 from core.odio_libreria_logic import MIN_MEMBRI_PER_CONTARE
 from core.odio_opzioni import OpzioniOdio
 from core.odio_opzioni import leggi as leggi_opzioni
+from core.i18n import lingua_risposta, t
 from core.odio_richiami_logic import ContatoreRichiami
 from core.repositories.automod_advanced_repo import automod_advanced_repo
 
@@ -125,21 +126,20 @@ async def controlla_sospetta(message: discord.Message, testo: str, filtro_sospet
     return True
 
 
-def _testo_richiamo(n: int, opz: OpzioniOdio, timeout: bool, ai_ferma: bool) -> str:
-    base = "Messaggio rimosso: contenuto offensivo o razzista. Rispetta le regole del server."
-    if ai_ferma:
-        base = "Messaggio rimosso per sicurezza: contiene una parola vietata e non ho potuto controllare il contesto."
+def _testo_richiamo(n: int, opz: OpzioniOdio, timeout: bool, ai_ferma: bool, lingua: str = "it") -> str:
+    base = t("amodio_richiamo_sicurezza" if ai_ferma else "amodio_richiamo_base", lingua)
     if timeout:
-        return f"{base} Richiamo {n} di {opz.soglia}: timeout di {opz.timeout_minuti} minuti."
+        return t("amodio_richiamo_timeout", lingua, base=base, n=n, soglia=opz.soglia, minuti=opz.timeout_minuti)
     if n == 0:
         return base
-    return f"{base} Richiamo {n} di {opz.soglia} in {opz.minuti} minuti."
+    return t("amodio_richiamo_conteggio", lingua, base=base, n=n, soglia=opz.soglia, minuti=opz.minuti)
 
 
 async def _avvisa_utente(message: discord.Message, n: int, opz: OpzioniOdio, timeout: bool, motivo: str) -> None:
     """Risposta nel canale che si cancella dopo pochi secondi; se il canale non lo permette, DM."""
     per_sicurezza = (odio_moderazione.MOTIVO_AI_FERMA, odio_moderazione.MOTIVO_AI_INCERTA, odio_moderazione.MOTIVO_NON_GIUDICABILE)
-    testo = _testo_richiamo(n, opz, timeout, motivo in per_sicurezza)
+    lingua = await lingua_risposta(message.guild.id, pubblica=True)
+    testo = _testo_richiamo(n, opz, timeout, motivo in per_sicurezza, lingua)
     menzioni = discord.AllowedMentions(users=[message.author], roles=False, everyone=False)
     try:
         await message.channel.send(
@@ -164,22 +164,26 @@ async def _registra(message: discord.Message, azioni: list[str], motivo: str, n:
     canale = await router.destinazione(guild, router.TIPO_AUTOMOD, impostazioni.log_channel_id)
     if canale is None:
         return
-    embed = discord.Embed(title="🛡️ AutoMod — Parola sospetta giudicata", color=discord.Color.orange())
-    embed.add_field(name="Utente", value=f"{message.author.mention} ({message.author.id})", inline=False)
-    embed.add_field(name="Canale", value=message.channel.mention, inline=True)
-    embed.add_field(name="Azioni eseguite", value=", ".join(azioni) or "nessuna", inline=True)
-    embed.add_field(name="Giudizio", value=_etichetta_motivo(motivo), inline=True)
-    embed.add_field(name="Richiami", value=f"{n} di {opz.soglia} in {opz.minuti} min" if n else "non contato (AI ferma)", inline=True)
+    lingua = await lingua_risposta(guild.id, pubblica=True)
+    embed = discord.Embed(title=t("amodio_giudicata_titolo", lingua), color=discord.Color.orange())
+    embed.add_field(name=t("amodio_utente", lingua), value=f"{message.author.mention} ({message.author.id})", inline=False)
+    embed.add_field(name=t("amodio_canale", lingua), value=message.channel.mention, inline=True)
+    embed.add_field(name=t("amodio_azioni", lingua), value=", ".join(azioni) or t("amodio_nessuna", lingua), inline=True)
+    embed.add_field(name=t("amodio_giudizio", lingua), value=_etichetta_motivo(motivo, lingua), inline=True)
+    richiami = (t("amodio_richiami_valore", lingua, n=n, soglia=opz.soglia, minuti=opz.minuti)
+                if n else t("amodio_richiami_non_contato", lingua))
+    embed.add_field(name=t("amodio_richiami", lingua), value=richiami, inline=True)
     if contenuto:
-        embed.add_field(name="Contenuto", value=contenuto, inline=False)
+        embed.add_field(name=t("amodio_contenuto", lingua), value=contenuto, inline=False)
     await router.invia_a(canale, guild, router.TIPO_AUTOMOD, **await traducibile(guild, embed=embed))
 
 
-def _etichetta_motivo(motivo: str) -> str:
-    return {
-        odio_moderazione.MOTIVO_AI: "l'AI ha letto un insulto",
-        odio_moderazione.MOTIVO_CACHE: "stessa frase già giudicata (insulto)",
-        odio_moderazione.MOTIVO_AI_FERMA: "AI ferma o spenta: lato sicuro",
-        odio_moderazione.MOTIVO_AI_INCERTA: "risposta dell'AI non chiara: lato sicuro",
-        odio_moderazione.MOTIVO_NON_GIUDICABILE: "testo troppo lungo o con ordini per l'AI: lato sicuro",
-    }.get(motivo, motivo)
+def _etichetta_motivo(motivo: str, lingua: str = "it") -> str:
+    chiave = {
+        odio_moderazione.MOTIVO_AI: "amodio_motivo_ai",
+        odio_moderazione.MOTIVO_CACHE: "amodio_motivo_cache",
+        odio_moderazione.MOTIVO_AI_FERMA: "amodio_motivo_ai_ferma",
+        odio_moderazione.MOTIVO_AI_INCERTA: "amodio_motivo_ai_incerta",
+        odio_moderazione.MOTIVO_NON_GIUDICABILE: "amodio_motivo_non_giudicabile",
+    }.get(motivo)
+    return t(chiave, lingua) if chiave else motivo

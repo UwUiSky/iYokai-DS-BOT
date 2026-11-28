@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import discord
 
+from core.i18n import testo_per
+
 from core.premium import guild_has_premium_access, registry
 from core.security_logic import AntiNukeConfig, is_extra_owner
 
@@ -54,11 +56,7 @@ async def solo_chi_gestisce(interaction: discord.Interaction, config: AntiNukeCo
     """
     if puo_gestire_antinuke(interaction.guild.owner_id, interaction.user.id, config):
         return True
-    await interaction.response.send_message(
-        "Solo il proprietario del server e gli extra owner possono cambiare questa impostazione "
-        "della sicurezza: un amministratore qualsiasi non può esentarsi da solo.",
-        ephemeral=True,
-    )
+    await interaction.response.send_message(await testo_per(interaction, "secacc_solo_proprietario"), ephemeral=True)
     return False
 
 
