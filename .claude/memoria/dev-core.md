@@ -51,12 +51,12 @@ Scheda: /home/user/consiglio/schede/A_sicurezza.md. DB di prova iyokai_wsicurezz
 - BLOCCO A FINITO: resta il riepilogo all'orchestratore. Smoke da fare dopo il merge: albero comandi, migrazioni 0980-0983.
 - Appunti: testi del pannello (ESITI) e `_assistente.py` restano in italiano nel codice (nessuna i18n del pannello); script chiavi lingue: scratchpad `chiavi.py`.
 
-## Blocco E (alias a prefisso, #167, D145) — 28/11/2026, ramo feat/alias
+## Blocco E (alias a prefisso, #167, D146) — 28/11/2026, ramo feat/alias
 - FATTO: migrazione 0986 (`alias_comandi`), `core/alias_comandi.py` (ALIAS_BASE 93, nomi, taglio e conversione argomenti, regole Integrazioni), `core/alias_servizio.py` (punto unico D16: prefisso, alias, percorsi), `core/alias_esecuzione.py` (interazione finta dal messaggio, stessi controlli dello slash), `cogs/utility/alias_comandi.py` (`/admin-bot alias aggiungi|togli|elenco|prefisso` + ascolto messaggi), passo prefisso in `/admin-bot setup guidato`, testi in 10 lingue, traduzioni comandi in 9. Prefisso: NULL = `!`, vuoto = spento (cambia il vecchio comportamento dei tag).
 - Test: `test_alias_logica`, `test_alias_servizio` (cricchetti: alias di base esistenti, niente owner, `_do_call` solo nel modulo di esecuzione, ordine dei controlli, `_integration_owners`), `test_alias_esecuzione` (lista nera, politica, ruolo richiesto, livello, check, cooldown, Integrazioni, modal, privato).
 - Trappola: `Interaction.is_guild_integration()` vuoto = la politica del server NON si applica (valuta_interazione ignora gli errori): `_integration_owners={0: guild_id}`.
 - NON fatto: passo prefisso nel vecchio `setup wizard` (solo guidato); COMMAND_LIST_ENG da rigenerare (era già vecchio); regole del server sulle risposte non applicate agli alias.
-- Smoke da fare: albero comandi, migrazione 0986, prova live D145.
+- Smoke da fare: albero comandi, migrazione 0986, prova live D146.
 
 ## Aperto
 - Chiavi proprie: `MotoreAI.esegui(guild_id, user_id)` le usa (fuori da quote e pause, costo 0). Da provare live.

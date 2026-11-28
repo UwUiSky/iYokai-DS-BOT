@@ -1,7 +1,7 @@
 """
 tests/test_alias_esecuzione.py
 ==============================
-Un alias esegue il comando vero con gli STESSI controlli dello slash (#167, D145): permesso predefinito,
+Un alias esegue il comando vero con gli STESSI controlli dello slash (#167, D146): permesso predefinito,
 regole delle Integrazioni, lista nera, politica del server (comando spento, ruolo richiesto), livello, controlli
 del comando, cooldown. Albero vero di discord.py, database vero, oggetti finti fedeli per il resto.
 """
@@ -136,6 +136,30 @@ async def test_un_divieto_nelle_integrazioni_di_discord_vale_anche_per_l_alias(a
     await esegui_alias(ambiente.bot, m, "prova ban", f"<@{BERSAGLIO_ID}>")
     assert ambiente.chiamate == []
     assert canale.send.await_count == 1
+
+
+async def test_regole_delle_integrazioni_non_lette_l_alias_si_rifiuta(ambiente):
+    """Se Discord non dà le regole delle Integrazioni non si sa se l'admin lo vieta: niente comando, si riprova dopo."""
+    errore = discord.HTTPException(SimpleNamespace(status=503, reason="giù"), "giù")
+    ambiente.bot.http.get_guild_application_command_permissions.side_effect = errore
+    m, _, _, canale = _messaggio(ambiente.bot, permessi=BAN_PERMESSO)
+    await esegui_alias(ambiente.bot, m, "prova ban", f"<@{BERSAGLIO_ID}>")
+    assert ambiente.chiamate == []
+    assert canale.send.await_count == 1
+    ambiente.bot.http.get_guild_application_command_permissions.side_effect = None  # Discord torna: non era in cache
+    m, _, _, _ = _messaggio(ambiente.bot, permessi=BAN_PERMESSO)
+    await esegui_alias(ambiente.bot, m, "prova ban", f"<@{BERSAGLIO_ID}>")
+    assert [c[0] for c in ambiente.chiamate] == ["ban"]
+
+
+async def test_regole_presenti_ma_id_del_comando_sconosciuto_l_alias_si_rifiuta(ambiente):
+    ambiente.bot.http.get_guild_application_command_permissions.return_value = [
+        {"id": "4242", "application_id": "4242", "guild_id": str(GUILD_ID), "permissions": []}
+    ]
+    ambiente.bot.tree.fetch_commands.side_effect = discord.HTTPException(SimpleNamespace(status=503, reason="giù"), "giù")
+    m, _, _, _ = _messaggio(ambiente.bot, permessi=BAN_PERMESSO)
+    await esegui_alias(ambiente.bot, m, "prova ban", f"<@{BERSAGLIO_ID}>")
+    assert ambiente.chiamate == []
 
 
 async def test_utente_in_lista_nera_non_esegue(ambiente):

@@ -2,9 +2,9 @@
 cogs/utility/alias_comandi.py
 =============================
 Gli alias a prefisso: scrivere `!p ciao` nel canale fa lo stesso di `/music play ciao`, con gli stessi
-controlli (D145, #167). Qui: l'ascolto dei messaggi e `/admin-bot alias` (aggiungi, togli, elenco, prefisso).
+controlli (D146, #167). Qui: l'ascolto dei messaggi e `/admin-bot alias` (aggiungi, togli, elenco, prefisso).
 La logica è in `core/alias_servizio.py` (un solo punto, D16) e `core/alias_esecuzione.py`.
-Funzioni coperte: #167, D145
+Funzioni coperte: #167, D146
 Dipende da: core/alias_servizio.py, core/alias_esecuzione.py, core/custom_command_logic.py
 """
 

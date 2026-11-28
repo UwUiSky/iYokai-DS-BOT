@@ -5,7 +5,7 @@ Il punto unico (D16) per il prefisso e gli alias di un server: lo usano i comand
 (`/admin-bot alias`, `/admin-bot setup wizard`, `/admin-messaggi-tag prefisso`) e lo userà il pannello web.
 Legge e scrive `guild_config.prefix` e la tabella `alias_comandi`, con i controlli (nome, percorso,
 collisioni, tetto per server, niente comandi dell'owner) e una piccola cache.
-Funzioni coperte: #167, D145
+Funzioni coperte: #167, D146
 Dipende da: core/alias_comandi.py, core/repositories/alias_repo.py
 """
 

@@ -12,7 +12,7 @@ passa dagli STESSI controlli dello slash, nello stesso ordine:
 Un alias non salta mai un controllo. Cosa cambia rispetto allo slash: una risposta «privata» (ephemeral) del
 corpo del comando arriva in messaggio privato (nel canale solo se è un rifiuto o un errore); un comando che apre
 una finestra (modal) o vuole un allegato non si può fare da testo: si risponde di usare il comando slash.
-Funzioni coperte: #167, D145
+Funzioni coperte: #167, D146
 Dipende da: core/alias_comandi.py, core/alias_servizio.py, core/blacklist_tree.py
 """
 
@@ -330,8 +330,12 @@ def _radice(comando: app_commands.Command) -> Any:
     return nodo
 
 
-async def _regole_integrazioni(bot: Any, guild_id: int) -> list[dict]:
-    """Le regole delle Integrazioni del server per i comandi del bot (cache di un minuto). Vuota se non si leggono."""
+async def _regole_integrazioni(bot: Any, guild_id: int) -> list[dict] | None:
+    """
+    Le regole delle Integrazioni del server per i comandi del bot (cache di un minuto).
+    None se Discord non le dà: chi chiama rifiuta l'alias (un divieto dell'admin non si salta mai), e non si
+    mette in cache, così al messaggio dopo si riprova.
+    """
     voce = _integrazioni.get(guild_id)
     ora = time.monotonic()
     if voce is not None and voce[1] > ora:
@@ -340,7 +344,7 @@ async def _regole_integrazioni(bot: Any, guild_id: int) -> list[dict]:
         regole = await bot.http.get_guild_application_command_permissions(bot.application_id, guild_id)
     except discord.HTTPException:
         logger.warning("Alias: regole delle Integrazioni non lette nel server %s.", guild_id, exc_info=True)
-        regole = []
+        return None
     _integrazioni.set(guild_id, (regole, ora + _TTL_INTEGRAZIONI))
     return regole
 
@@ -370,9 +374,13 @@ async def permesso_di_discord(bot: Any, interazione: InterazioneMessaggio, coman
         return False
     guild = interazione.guild
     regole = await _regole_integrazioni(bot, guild.id)
+    if regole is None:
+        return False  # non si sa se l'admin lo vieta: si rifiuta, lo slash resta sempre possibile
     if not regole:
         return True
     id_comando = await _id_comando(bot, radice.name)
+    if id_comando is None:
+        return False  # ci sono regole ma non si sa quali sono di questo comando: si rifiuta
     voci: list[dict] = []
     for r in regole:
         if int(r["id"]) in (id_comando, bot.application_id):

@@ -1,7 +1,7 @@
 """
 tests/test_alias_servizio.py
 ============================
-Il punto unico degli alias e del prefisso (#167, D145), con database vero e albero dei comandi vero
+Il punto unico degli alias e del prefisso (#167, D146), con database vero e albero dei comandi vero
 (cricchetti: ogni alias di base porta a un comando che esiste e non è dell'owner; chi esegue un comando da
 testo passa dagli stessi controlli dello slash).
 """

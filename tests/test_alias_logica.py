@@ -1,7 +1,7 @@
 """
 tests/test_alias_logica.py
 ==========================
-La parte pura degli alias a prefisso (#167, D145): nomi, prefisso, taglio del messaggio, conversione degli
+La parte pura degli alias a prefisso (#167, D146): nomi, prefisso, taglio del messaggio, conversione degli
 argomenti nei tipi delle opzioni, regole delle Integrazioni di Discord.
 """
 
