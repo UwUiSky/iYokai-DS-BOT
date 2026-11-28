@@ -58,7 +58,7 @@ from core.command_groups import CogConGruppi, comando_di_gruppo
 from core import moderation_archivio_utente as archivio_utente
 from core import moderation_dm, moderation_opzioni, moderation_registro_chat as registro_chat
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_risposta, t, testo_per
 from core.repositories.moderation_repo import moderation_repo
 from core.scheduler import scheduler, in_seconds
 from core.tempban_logic import (
@@ -117,12 +117,6 @@ SCHEDULED_TEMPBAN_EXPIRE = "moderation_tempban_expire"
 # un messaggio chiaro invece di un errore HTTP criptico.
 MAX_TIMEOUT_SECONDS = 28 * 86400
 
-_BAN_FALLITO = (
-    "Non sono riuscito a bannare questo utente: controlla i miei permessi "
-    "e la posizione del mio ruolo."
-)
-
-
 async def _avvisa_staff_se_troppi_warn(guild: discord.Guild, member: discord.abc.User) -> None:
     """MOD-036: avviso nel log di moderazione se i warn attivi superano la soglia del server."""
     soglia = (await moderation_opzioni.leggi(guild.id)).avviso_warn
@@ -131,9 +125,10 @@ async def _avvisa_staff_se_troppi_warn(guild: discord.Guild, member: discord.abc
     totali = await moderation_repo.count_active_cases(guild.id, member.id, "warn")
     if not moderation_opzioni.avviso_warn_scatta(totali, soglia):
         return
+    lingua = await lingua_risposta(guild.id, pubblica=True)
     embed = discord.Embed(
-        title="⚠️ Troppi warn",
-        description=f"{member.mention} ({member.id}) ha ora **{totali}** warn attivi (soglia: {soglia}).",
+        title=t("modact_troppi_warn_titolo", lingua),
+        description=t("modact_troppi_warn_descr", lingua, mention=member.mention, id=member.id, totali=totali, soglia=soglia),
         color=discord.Color.orange(),
     )
     await post_to_mod_log(guild, embed)
@@ -147,15 +142,16 @@ def _case_embed(
     reason: str | None,
     case_number: int | None,
     extra_field: tuple[str, str] | None = None,
+    lingua: str = "it",
 ) -> discord.Embed:
     embed = discord.Embed(title=title, color=color)
-    embed.add_field(name="Utente", value=f"{target.mention} ({target.id})", inline=False)
-    embed.add_field(name="Moderatore", value=moderator.mention, inline=True)
+    embed.add_field(name=t("modact_utente", lingua), value=f"{target.mention} ({target.id})", inline=False)
+    embed.add_field(name=t("modact_moderatore", lingua), value=moderator.mention, inline=True)
     if case_number is not None:
-        embed.add_field(name="Caso", value=f"#{case_number}", inline=True)
+        embed.add_field(name=t("modact_caso", lingua), value=f"#{case_number}", inline=True)
     if extra_field:
         embed.add_field(name=extra_field[0], value=extra_field[1], inline=True)
-    embed.add_field(name="Motivo", value=reason or "Nessun motivo fornito", inline=False)
+    embed.add_field(name=t("modact_motivo", lingua), value=reason or t("modact_nessun_motivo", lingua), inline=False)
     return embed
 
 
@@ -352,7 +348,8 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
         await archivio_utente.salva(interaction.guild.id, case_number, member.id)  # LOG-029
 
         embed = _case_embed(
-            "⚠️ Warn", discord.Color.yellow(), member, interaction.user, reason, case_number
+            "⚠️ Warn", discord.Color.yellow(), member, interaction.user, reason, case_number,
+            lingua=await lingua_risposta(interaction.guild.id, pubblica=True),
         )
         await invia_esito(interaction, embed, seguito=False)
         dm_embed = await moderation_dm.costruisci(
@@ -435,7 +432,8 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
         await archivio_utente.salva(interaction.guild.id, case_number, member.id)  # LOG-029
         await self._chiudi_sanzioni_a_tempo(interaction.guild, member.id, interaction.user.id)
         embed = _case_embed(
-            "👢 Kick", discord.Color.orange(), member, interaction.user, reason, case_number
+            "👢 Kick", discord.Color.orange(), member, interaction.user, reason, case_number,
+            lingua=await lingua_risposta(interaction.guild.id, pubblica=True),
         )
         if cancella_messaggi:
             cancellati = await _cancella_messaggi_di(interaction.channel, member.id, cancella_messaggi)
@@ -499,7 +497,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             )
         except discord.HTTPException:
             await delete_dm(dm_inviato)
-            await interaction.followup.send(_BAN_FALLITO, ephemeral=True)
+            await interaction.followup.send(await testo_per(interaction, "modact_ban_fallito"), ephemeral=True)
             return
 
         case_number = await moderation_repo.create_case(
@@ -515,7 +513,8 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             await moderation_repo.segna_senza_appello(interaction.guild.id, case_number)
         await self._chiudi_sanzioni_a_tempo(interaction.guild, member.id, interaction.user.id)
         embed = _case_embed(
-            "🔨 Ban", discord.Color.red(), member, interaction.user, reason, case_number
+            "🔨 Ban", discord.Color.red(), member, interaction.user, reason, case_number,
+            lingua=await lingua_risposta(interaction.guild.id, pubblica=True),
         )
         await _log_e_risposta(interaction, embed, dm_inviato is not None)
 
@@ -607,20 +606,21 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
                 )
                 return
 
-        titolo = "🔒 Isolamento" if isolamento else "⏳ Tempban"
-        durata = ("Durata", format_duration(duration_seconds))
+        lingua = await lingua_risposta(guild.id, pubblica=True)
+        titolo = t("modact_titolo_isolamento" if isolamento else "modact_titolo_tempban", lingua)
+        durata = (t("modact_durata", lingua), format_duration(duration_seconds))
 
         def _embed(caso: int | None) -> discord.Embed:
             e = _case_embed(
                 titolo, discord.Color.dark_red(), member, interaction.user,
-                reason, caso, extra_field=durata,
+                reason, caso, extra_field=durata, lingua=lingua,
             )
-            e.add_field(name="Fine", value=testo_fine(fine_ts), inline=False)
+            e.add_field(name=t("modact_fine", lingua), value=testo_fine(fine_ts), inline=False)
             return e
 
-        extra_dm = [("Fine", testo_fine(fine_ts))]
+        extra_dm = [(t("modact_fine", lingua), testo_fine(fine_ts))]
         if invito is not None:
-            extra_dm.append(("Invito per rientrare", invito.url))
+            extra_dm.append((t("modact_invito_rientro", lingua), invito.url))
         dm_inviato = await try_dm_message(
             member,
             await moderation_dm.costruisci(
@@ -672,7 +672,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             await tempban_modes.cancella_invito(invito)
             if modo != MODO_FUORI:
                 await tempban_modes.ripristina_stato(guild.id, member.id, precedente)
-            await interaction.followup.send(_BAN_FALLITO, ephemeral=True)
+            await interaction.followup.send(await testo_per(interaction, "modact_ban_fallito"), ephemeral=True)
             return
 
         case_number = await moderation_repo.create_case(
@@ -718,8 +718,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
         if isolamento and canale_iso is not None:
             try:
                 await canale_iso.send(
-                    f"{member.mention} è in isolamento fino a {testo_fine(fine_ts)}.\n"
-                    f"Motivo: {reason}"
+                    t("modact_isolato_fino", lingua, mention=member.mention, fine=testo_fine(fine_ts), reason=reason)
                 )
             except discord.HTTPException:
                 logger.warning("Isolamento: messaggio nel canale non inviato (server %s).", guild.id)
@@ -877,15 +876,16 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             )
 
         # M 1.8: anche la scadenza lascia una riga nel log di moderazione.
+        lingua = await lingua_risposta(guild.id, pubblica=True)
         embed = discord.Embed(
-            title="⏱️ Isolamento finito" if modo == MODO_ISOLAMENTO else "⏱️ Tempban scaduto",
+            title=t("modact_isolamento_finito" if modo == MODO_ISOLAMENTO else "modact_tempban_scaduto", lingua),
             color=discord.Color.green(),
         )
-        embed.add_field(name="Utente", value=f"<@{user_id}> ({user_id})", inline=False)
+        embed.add_field(name=t("modact_utente", lingua), value=f"<@{user_id}> ({user_id})", inline=False)
         if case_number is not None:
-            embed.add_field(name="Caso", value=f"#{case_number}", inline=True)
+            embed.add_field(name=t("modact_caso", lingua), value=f"#{case_number}", inline=True)
         if rientrato_da_solo:
-            embed.add_field(name="Rientro", value="Automatico (autorizzazione OAuth)", inline=True)
+            embed.add_field(name=t("modact_rientro", lingua), value=t("modact_rientro_oauth", lingua), inline=True)
         await post_to_mod_log(guild, embed)
 
     async def _fine_isolamento(self, interaction: discord.Interaction, uid: int) -> None:
@@ -1071,6 +1071,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
         await archivio_utente.salva(interaction.guild.id, case_number, member.id)  # LOG-029
         if not appello:  # MOD-008
             await moderation_repo.segna_senza_appello(interaction.guild.id, case_number)
+        lingua_t = await lingua_risposta(interaction.guild.id, pubblica=True)
         embed = _case_embed(
             "🔇 Timeout",
             discord.Color.dark_orange(),
@@ -1078,7 +1079,8 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             interaction.user,
             reason,
             case_number,
-            extra_field=("Durata", format_duration(duration_seconds)),
+            extra_field=(t("modact_durata", lingua_t), format_duration(duration_seconds)),
+            lingua=lingua_t,
         )
         await invia_esito(interaction, embed, seguito=False)
         dm_embed = await moderation_dm.costruisci(
@@ -1610,9 +1612,10 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
                 guild_id=guild.id, user_id=uid, moderator_id=interaction.user.id,
                 action_type="timeout", reason=reason, duration_seconds=secondi,
             )
+            lingua_t = await lingua_risposta(guild.id, pubblica=True)
             embed = _case_embed(
                 "🔇 Timeout", discord.Color.dark_orange(), membro, interaction.user, reason, numero,
-                extra_field=("Durata", format_duration(secondi)),
+                extra_field=(t("modact_durata", lingua_t), format_duration(secondi)), lingua=lingua_t,
             )
             dm_embed = await moderation_dm.costruisci(
                 guild, "timeout", titolo="🔇 Timeout", colore=discord.Color.dark_orange(), moderatore=interaction.user,
