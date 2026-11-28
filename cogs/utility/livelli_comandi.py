@@ -65,7 +65,7 @@ class ElencoLivelliView(BaseView):
         if not await super().interaction_check(interaction):
             return False
         if interaction.user.id != self.autore_id:
-            await interaction.response.send_message("Questo elenco è di un altro utente.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "livelli_comandi_questo_elenco_e_di_un_altro"), ephemeral=True)
             return False
         return True
 

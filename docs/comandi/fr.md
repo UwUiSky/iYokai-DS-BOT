@@ -2,7 +2,7 @@
 
 Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbre réel des commandes. Les noms et les descriptions sont ceux que Discord affiche avec le client dans cette langue. Ne pas modifier à la main : le régénérer après chaque changement des commandes.
 
-**Total : 1189 commandes dans 61 groupes.**
+**Total : 1193 commandes dans 61 groupes.**
 
 ## admin-ia
 
@@ -182,6 +182,10 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 
 ## admin-bot
 
+- **`/admin-bot alias ajouter-un`** — Crée ou modifie un alias : un nom court pour une commande.
+- **`/admin-bot alias liste`** — Affiche les alias du serveur.
+- **`/admin-bot alias préfixe`** — Affiche ou modifie le préfixe des alias et des commandes personnalisées.
+- **`/admin-bot alias retirer-un`** — Retire un alias (un alias de base n'est désactivé qu'ici).
 - **`/admin-bot installation activer-module`** — Active ou désactive les modules du bot, par catégorie.
 - **`/admin-bot installation assistant-config`** — Configure pas à pas rôles et modules du bot, une catégorie à la fois.
 - **`/admin-bot installation guidé`** — Premier setup ou modification du setup, pas à pas et avec récapitulatif.

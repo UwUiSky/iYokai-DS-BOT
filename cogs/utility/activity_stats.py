@@ -417,8 +417,7 @@ class ActivityStatsCog(CogConGruppi, commands.Cog):
             congiunzione = "e" if (unione is None or unione.value == "e") else "oppure"
             condizione += f" {congiunzione} {soglia2} {_NOMI_METRICA[metrica2.value]}"
         await interaction.response.send_message(
-            f"Regola salvata: {ruolo.mention} a chi ha almeno {condizione} "
-            f"negli ultimi {giorni} giorni. Controllo ogni 30 minuti.",
+            await testo_per(interaction, "activity_stats_regola_salvata_a_chi_ha_almeno", mention=ruolo.mention, condizione=condizione, giorni=giorni),
             ephemeral=True, allowed_mentions=_NESSUNA_MENZIONE,
         )
 

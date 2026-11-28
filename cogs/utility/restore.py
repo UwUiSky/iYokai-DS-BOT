@@ -36,7 +36,7 @@ from cogs.utility.backup import registra_uso
 from core.command_groups import SOTTOGRUPPI, CogConGruppi, comando_di_gruppo
 from core.config import config
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import t, testo_guild, testo_per
 from core.oauth_crypto import OAuthEncryptionNotConfigured
 from core.repositories.backup_repo import backup_repo
 from core.repositories.backup_user_snapshot_repo import backup_user_snapshot_repo
@@ -90,10 +90,10 @@ class BottoneConsensoRestore(
     funziona anche dopo un riavvio e nel DM. Vale per chi clicca.
     """
 
-    def __init__(self, guild_id: int, accetta: bool) -> None:
+    def __init__(self, guild_id: int, accetta: bool, lingua: str = "it") -> None:
         super().__init__(
             discord.ui.Button(
-                label="Sì, avvisami" if accetta else "No, grazie",
+                label=t("restore_si_avvisami", lingua) if accetta else t("restore_no_grazie", lingua),
                 style=discord.ButtonStyle.success if accetta else discord.ButtonStyle.secondary,
                 custom_id=f"restore:consenso:{guild_id}:{'si' if accetta else 'no'}",
             )
@@ -367,9 +367,7 @@ class RestoreCog(CogConGruppi, commands.Cog):
                     )
                     utente = await self.bot.fetch_user(entry.user_id)
                     await utente.send(
-                        f"👋 Il server **{interaction.guild.name}** ha bisogno di ripristinarti "
-                        f"dopo un backup. Clicca per rientrare automaticamente (il link è "
-                        f"personale e vale {STATE_TTL_SECONDS // 86400} giorni): {url}"
+                        await testo_per(interaction, "restore_il_server_ha_bisogno_di_ripristinarti", pubblica=True, name=interaction.guild.name, p2=STATE_TTL_SECONDS // 86400, url=url)
                     )
                     contatori[azione] += 1
                     await restore_oauth_repo.segna_contattato(
@@ -396,8 +394,7 @@ class RestoreCog(CogConGruppi, commands.Cog):
                 try:
                     utente = await self.bot.fetch_user(entry.user_id)
                     await utente.send(
-                        f"👋 Il server **{interaction.guild.name}** ha bisogno di ripristinarti "
-                        f"dopo un backup. Ecco l'invito: {invito_classico_url}"
+                        await testo_per(interaction, "restore_il_server_ha_bisogno_di_ripristinarti_2", pubblica=True, name=interaction.guild.name, invito_classico_url=invito_classico_url)
                     )
                     contatori[azione] += 1
                     await restore_oauth_repo.segna_contattato(
@@ -549,8 +546,7 @@ class RestoreCog(CogConGruppi, commands.Cog):
         canale = member.guild.get_channel(canale_id)
         if canale is not None:
             await canale.send(
-                f"⚠️ {member.mention} era stato **kickato** e ha un token di restore salvato — "
-                f"è rientrato nel server, verificate se è opportuno."
+                await testo_guild(member.guild, "restore_era_stato_kickato_e_ha_un", mention=member.mention)
             )
 
 

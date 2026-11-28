@@ -38,7 +38,7 @@ from cogs.utility.role_menus import ROLEMENU_TEMP_ACTION_TYPE
 from core.birthday_worker import BIRTHDAY_ROLE_ACTION_TYPE
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import testo_guild, testo_per
 from core.premium import PremiumModule, registry
 from core.moderation_shadowban import in_shadowban as shadowban_in_corso
 from core.repositories.autorole_repo import autorole_repo
@@ -316,7 +316,7 @@ class AutorolesCog(CogConGruppi, commands.Cog):
             self.sincronie.pop(guild.id, None)
         try:
             await canale.send(
-                f"Sincronizzazione dei ruoli automatici finita: {cambiati} membri aggiornati, {errori} errori.",
+                await testo_guild(guild, "autoroles_sincronizzazione_dei_ruoli_automatici_finita_membr", cambiati=cambiati, errori=errori),
                 allowed_mentions=discord.AllowedMentions.none(),
             )
         except discord.HTTPException:
@@ -383,7 +383,7 @@ class AutorolesCog(CogConGruppi, commands.Cog):
             )
             return
         await interaction.response.send_message(
-            f"{ruolo.mention} sarà dato a chi entra {_testo_ritardo(ritardo_minuti * 60)}.",
+            await testo_per(interaction, "autoroles_sara_dato_a_chi_entra", mention=ruolo.mention, p2=_testo_ritardo(ritardo_minuti * 60)),
             ephemeral=True,
             allowed_mentions=discord.AllowedMentions.none(),
         )
@@ -492,21 +492,21 @@ class AutorolesCog(CogConGruppi, commands.Cog):
         if azione == "svuota":
             lista.clear()
         elif ruolo is None:
-            await interaction.response.send_message("Scegli un ruolo.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "autoroles_scegli_un_ruolo"), ephemeral=True)
             return
         elif azione == "aggiungi":
             if ruolo.is_default() or ruolo.managed:
-                await interaction.response.send_message("Questo ruolo non si può ricordare.", ephemeral=True)
+                await interaction.response.send_message(await testo_per(interaction, "autoroles_questo_ruolo_non_si_puo_ricordare"), ephemeral=True)
                 return
             if elenco == "esclusi" and ruolo.id == await db.get_guild_setting(guild.id, "mute_role_id"):
                 await interaction.response.send_message(
-                    "Il ruolo di mute si ridà sempre: non si può escludere.", ephemeral=True
+                    await testo_per(interaction, "autoroles_il_ruolo_di_mute_si_rida"), ephemeral=True
                 )
                 return
             if ruolo.id not in lista:
                 if len(lista) >= MAX_RUOLI_FILTRO:
                     await interaction.response.send_message(
-                        f"L'elenco ha già {MAX_RUOLI_FILTRO} ruoli: togline uno.", ephemeral=True
+                        await testo_per(interaction, "autoroles_l_elenco_ha_gia_ruoli_togline", max_ruoli_filtro=MAX_RUOLI_FILTRO), ephemeral=True
                     )
                     return
                 lista.append(ruolo.id)
@@ -514,7 +514,7 @@ class AutorolesCog(CogConGruppi, commands.Cog):
             lista.remove(ruolo.id)
         await autorole_repo.set_remember_filters(guild.id, ammessi, esclusi)
         await interaction.response.send_message(
-            f"Ruoli ammessi: {len(ammessi)}. Ruoli esclusi: {len(esclusi)}.", ephemeral=True
+            await testo_per(interaction, "autoroles_ruoli_ammessi_ruoli_esclusi", p1=len(ammessi), p2=len(esclusi)), ephemeral=True
         )
 
     @comando_di_gruppo(

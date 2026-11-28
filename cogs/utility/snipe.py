@@ -28,7 +28,7 @@ from core.bounded_cache import BoundedCache
 from core.channel_router import SETTING_LOG_CHANNEL, TIPO_MESSAGGI
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import testo_guild, testo_per
 from core.premium import PremiumModule, registry
 from core.message_log_logic import da_ignorare
 from core.repositories.log_ignora_repo import log_ignora_repo
@@ -387,7 +387,7 @@ class SnipeCog(CogConGruppi, commands.Cog):
             menzioni = ", ".join(f"<@{uid}>" for uid in tracciato.mentioned_user_ids)
 
         embed = discord.Embed(
-            title="👻 Ghost ping rilevato",
+            title=await testo_guild(guild, "snipe_ghost_ping_rilevato"),
             description=(
                 f"<@{tracciato.author_id}> ha menzionato {menzioni} in "
                 f"<#{tracciato.channel_id}> e ha cancellato il messaggio."

@@ -57,8 +57,7 @@ MAX_CARATTERI_RIGA = 300
 
 async def _tetto_raggiunto(interaction: discord.Interaction, servizio: str, tetto: int = MAX_LIVE_PER_SERVER) -> None:
     await interaction.response.send_message(
-        f"Questo server ha già {tetto} avvisi {servizio} (o il massimo in tutto), il massimo consentito. "
-        "Rimuovine uno con /admin-alert piattaforme rimuovi prima di aggiungerne un altro.",
+        await testo_per(interaction, "feed_alerts_questo_server_ha_gia_avvisi_o", tetto=tetto, servizio=servizio),
         ephemeral=True,
     )
 
@@ -135,10 +134,7 @@ class FeedAlertsCog(CogConGruppi, commands.Cog):
         await interaction.response.defer(ephemeral=True)
         if not await url_e_sicuro(feed_url) or await e_link_pericoloso(feed_url):
             await interaction.followup.send(
-                "⚠️ URL non valido o non raggiungibile. Deve iniziare con `http://` o "
-                "`https://`, usare la porta standard (80 o 443) e puntare a un sito "
-                "pubblico: indirizzi interni o locali non sono ammessi. Controlla di "
-                "averlo copiato per intero e riprova.",
+                await testo_per(interaction, "feed_alerts_url_non_valido_o_non_raggiungibile"),
                 ephemeral=True,
             )
             return
@@ -589,7 +585,7 @@ class FeedAlertsCog(CogConGruppi, commands.Cog):
         if campi.get("live_member_id") and not await alert_options_repo.get_live_role(guild.id):
             extra += "\nImposta anche il ruolo con /admin-alert piattaforme ruolo-live."
         await interaction.response.send_message(
-            "✅ Opzioni aggiornate.\n" + self._riepilogo(subscription_id, opz) + extra, ephemeral=True
+            await testo_per(interaction, "feed_alerts_opzioni_aggiornate", p1=self._riepilogo(subscription_id, opz), extra=extra), ephemeral=True
         )
 
     @staticmethod

@@ -344,8 +344,7 @@ class BackupCog(CogConGruppi, commands.Cog):
                e_admin=interaction.user.guild_permissions.administrator):
             return True
         await interaction.response.send_message(
-            f"⛔ In questo server: «{LIVELLI.get(livello, LIVELLI[LIVELLO_PREDEFINITO])}» "
-            "(si cambia con /founder backup permessi).",
+            await testo_per(interaction, "backup_in_questo_server_si_cambia_con", p1=LIVELLI.get(livello, LIVELLI[LIVELLO_PREDEFINITO])),
             ephemeral=True,
         )
         return False
@@ -1531,7 +1530,7 @@ class BackupCog(CogConGruppi, commands.Cog):
         dati, errori = struttura.leggi_json(contenuto)
         if dati is None:
             await interaction.followup.send(
-                "❌ File non valido, il server non è stato toccato:\n" + "\n".join(f"• {e}" for e in errori)[:1800],
+                await testo_per(interaction, "backup_file_non_valido_il_server_non", p1="\n".join(f"• {e}" for e in errori)[:1800]),
                 ephemeral=True,
             )
             return

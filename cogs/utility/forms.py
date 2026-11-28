@@ -21,7 +21,7 @@ from discord.ext import commands
 from core.command_access import Livello, autocomplete_protetto
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.nome_logic import normalizza_nome
 from core.form_logic import (
     ACCEPTED, MAX_MODULI, MAX_NOME, MAX_RISPOSTA, MAX_TITOLO, REJECTED,
@@ -44,17 +44,17 @@ _NON_ATTIVO = (
 )
 
 
-def embed_risposta(form: Form, risposta: FormResponse) -> discord.Embed:
+def embed_risposta(form: Form, risposta: FormResponse, lingua: str = "it") -> discord.Embed:
     colori = {"pending": discord.Color.blurple(), ACCEPTED: discord.Color.green(), REJECTED: discord.Color.red()}
     etichette = {"pending": "In attesa", ACCEPTED: "✅ Accettata", REJECTED: "❌ Rifiutata"}
     embed = discord.Embed(
-        title=f"📝 {form.title}"[:256], description=f"Candidato: <@{risposta.user_id}>", color=colori[risposta.status]
+        title=f"📝 {form.title}"[:256], description=t("forms_candidato", lingua, user_id=risposta.user_id), color=colori[risposta.status]
     )
     for nome, valore in campi_riepilogo(form.domande, risposta.risposte):
         embed.add_field(name=nome, value=valore, inline=False)
-    embed.add_field(name="Stato", value=etichette[risposta.status], inline=True)
+    embed.add_field(name=t("ricerca_stato", lingua), value=etichette[risposta.status], inline=True)
     if risposta.decided_by is not None:
-        embed.add_field(name="Deciso da", value=f"<@{risposta.decided_by}>", inline=True)
+        embed.add_field(name=t("forms_deciso_da", lingua), value=f"<@{risposta.decided_by}>", inline=True)
     return embed
 
 
@@ -114,7 +114,7 @@ class FormsCog(CogConGruppi, commands.Cog):
         await interaction.response.defer(ephemeral=True)
         decisa = await form_repo.get_response(response_id)
         try:
-            await interaction.message.edit(embed=embed_risposta(form, decisa), view=None)
+            await interaction.message.edit(embed=embed_risposta(form, decisa, lingua=await lingua_interazione(interaction, pubblica=True)), view=None)
         except discord.HTTPException:
             logger.warning("Messaggio della candidatura %s non aggiornabile", response_id)
         note = []
@@ -172,7 +172,7 @@ class FormsCog(CogConGruppi, commands.Cog):
             risposta = await form_repo.get_response(risposta_id)
             view = self.costruisci_view(risposta_id)
             messaggio = await canale.send(
-                embed=embed_risposta(form, risposta), view=view, allowed_mentions=_NESSUNA_MENZIONE
+                embed=embed_risposta(form, risposta, lingua=await lingua_interazione(interaction, pubblica=True)), view=view, allowed_mentions=_NESSUNA_MENZIONE
             )
         except BaseException as errore:
             # Qualunque cosa vada storta prima che lo staff la veda: la candidatura si rilascia,

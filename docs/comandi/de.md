@@ -2,7 +2,7 @@
 
 Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehlsbaum. Namen und Beschreibungen sind die, die Discord im Client in dieser Sprache zeigt. Nicht von Hand ändern: nach jeder Änderung an den Befehlen neu erzeugen.
 
-**Gesamt: 1189 Befehle in 61 Gruppen.**
+**Gesamt: 1193 Befehle in 61 Gruppen.**
 
 ## admin-ki
 
@@ -182,6 +182,10 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 
 ## admin-bot
 
+- **`/admin-bot alias entfernen`** — Entfernt einen Alias (ein Standard-Alias wird nur hier ausgeschaltet).
+- **`/admin-bot alias hinzufügen`** — Erstellt oder ändert einen Alias: ein Kurzname für einen Befehl.
+- **`/admin-bot alias liste`** — Zeigt die Aliasse des Servers.
+- **`/admin-bot alias präfix`** — Zeigt oder ändert das Präfix von Aliassen und eigenen Befehlen.
 - **`/admin-bot einrichtung aktivieren`** — Schaltet die Bot-Module nach Kategorie ein oder aus.
 - **`/admin-bot einrichtung bot-identität`** — Name und Logo der anderen iYokai-Bots in diesem Server.
 - **`/admin-bot einrichtung einrichtungsassistent`** — Konfiguriert Rollen und Bot-Module Schritt für Schritt, eine Kategorie nach der anderen.

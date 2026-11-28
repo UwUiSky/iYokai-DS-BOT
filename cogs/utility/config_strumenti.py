@@ -225,7 +225,7 @@ class ConfigStrumentiCog(CogConGruppi, commands.Cog):
         embed.add_field(name=t("info_codice", lingua), value=f"`{bot_info.versione_codice()}`")
         embed.add_field(
             name=t("info_librerie", lingua),
-            value=f"Python {platform.python_version()} · discord.py {discord.__version__}",
+            value=await testo_per(interaction, "config_strumenti_python_discord_py", p1=platform.python_version(), p2=discord.__version__),
             inline=False,
         )
         collegamenti = []

@@ -48,6 +48,7 @@ def _dati(**extra):
         "ruoli": {"admin_role_id": None, "mod_role_id": None, "modban_role_id": None},
         "iniziali_moduli": {"fun": False, "music": True},
         "moduli": {"fun": True, "music": True},
+        "prefisso": "!", "iniziale_prefisso": "!",
     }
     base.update(extra)
     return base
@@ -114,3 +115,35 @@ def test_riepilogo_con_cambi():
     d = _dati()
     moduli = {"fun": SimpleNamespace(display_name="Fun"), "music": SimpleNamespace(display_name="Musica")}
     assert "Si accende: Fun" in cog.testo_riepilogo(d, moduli, "it")
+
+
+@pytest.mark.asyncio
+async def test_il_prefisso_si_scrive_solo_se_cambia_e_dal_punto_unico(mondo, monkeypatch):
+    _, _, guild = mondo
+    scrive = AsyncMock(return_value="?")
+    monkeypatch.setattr(cog.alias_servizio, "imposta_prefisso", scrive)
+    i = fake_interaction(guild=guild, user=fake_member(7))
+    await cog.scrivi_setup(i, _dati())
+    scrive.assert_not_awaited()
+    await cog.scrivi_setup(i, _dati(prefisso="?"))
+    scrive.assert_awaited_once_with(guild.id, "?")
+    scrive.reset_mock()
+    await cog.scrivi_setup(i, _dati(prefisso=""))  # nessun prefisso
+    scrive.assert_awaited_once_with(guild.id, "")
+
+
+def test_il_riepilogo_dice_il_prefisso_cambiato():
+    moduli = {"fun": SimpleNamespace(display_name="Fun"), "music": SimpleNamespace(display_name="Musica")}
+    assert "`?`" in cog.testo_riepilogo(_dati(prefisso="?", moduli={"fun": False, "music": True}), moduli, "it")
+    assert "nessuno" in cog.testo_riepilogo(_dati(prefisso="", moduli={"fun": False, "music": True}), moduli, "it")
+    assert "Prefisso" not in cog.testo_riepilogo(_dati(moduli={"fun": False, "music": True}), moduli, "it")
+
+
+def test_il_passo_del_prefisso_viene_dopo_i_ruoli_e_ha_il_suo_menu():
+    vista = MagicMock()
+    vista.lingua = "it"
+    vista.stato.dati = {"prefisso": "§"}
+    menu = cog._costruisci_prefisso(vista)[0]
+    valori = [o.value for o in menu.options]
+    assert valori[0] == "§" and cog.VALORE_NESSUNO in valori and len(valori) <= 25  # il prefisso attuale c'è sempre
+    assert [o.value for o in menu.options if o.default] == ["§"]

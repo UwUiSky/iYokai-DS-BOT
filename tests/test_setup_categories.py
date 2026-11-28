@@ -75,7 +75,9 @@ async def test_setup_con_categoria_mostra_solo_i_moduli_di_quella_categoria(bot_
     from cogs.utility.setup import SetupCog, SetupView
     from core.premium import registry
 
-    monkeypatch.setattr(database_module.db, "_pool", clean_db)
+    # Il pool lo apre già `bot_completo` sullo stesso database (clean_db ha svuotato le tabelle). Niente
+    # monkeypatch su `db._pool`: `bot_completo` si chiude prima del monkeypatch e chiuderebbe il pool di clean_db,
+    # poi il monkeypatch rimetterebbe il suo pool aperto, e il test dopo troverebbe «pool già aperto».
     database_module.db._modules_cache.clear()
 
     cog = SetupCog(bot_completo)
@@ -96,7 +98,9 @@ async def test_setup_senza_categoria_mostra_un_embed_di_sola_lettura(bot_complet
     from cogs.utility.setup import SetupCog
     from core.premium import registry
 
-    monkeypatch.setattr(database_module.db, "_pool", clean_db)
+    # Il pool lo apre già `bot_completo` sullo stesso database (clean_db ha svuotato le tabelle). Niente
+    # monkeypatch su `db._pool`: `bot_completo` si chiude prima del monkeypatch e chiuderebbe il pool di clean_db,
+    # poi il monkeypatch rimetterebbe il suo pool aperto, e il test dopo troverebbe «pool già aperto».
     database_module.db._modules_cache.clear()
 
     cog = SetupCog(bot_completo)

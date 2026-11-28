@@ -190,7 +190,7 @@ class SetupView(BaseView):
                 pass  # il messaggio potrebbe essere già stato cancellato
 
 
-def vista_autorizzazione(guild_id: int, user_id: int):
+def vista_autorizzazione(guild_id: int, user_id: int, lingua: str = "it"):
     """
     #148: bottone-link per far scrivere al bot i permessi dei comandi (OAuth2 dell'admin).
     `MISSING` (nessuna vista) se l'OAuth2 non è configurato: resta la base di sempre.
@@ -205,7 +205,7 @@ def vista_autorizzazione(guild_id: int, user_id: int):
     if url is None:
         return discord.utils.MISSING
     vista = BaseView(timeout=180)
-    vista.add_item(discord.ui.Button(label="Nascondi i comandi a chi non può usarli (OAuth2)", url=url))
+    vista.add_item(discord.ui.Button(label=t("setup_nascondi_i_comandi_a_chi_non", lingua), url=url))
     return vista
 
 
@@ -245,7 +245,7 @@ class SetupCog(CogConGruppi, commands.Cog):
         if categoria is None:
             embed = await self._embed_stato_moduli(interaction.guild.id)
             extra = {}
-            vista = vista_autorizzazione(interaction.guild.id, interaction.user.id)
+            vista = vista_autorizzazione(interaction.guild.id, interaction.user.id, lingua=await lingua_interazione(interaction, pubblica=True))
             if vista is not discord.utils.MISSING:
                 extra["view"] = vista
             testo = await self._testo_altri_bot(interaction)
