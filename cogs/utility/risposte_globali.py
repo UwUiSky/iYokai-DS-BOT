@@ -35,7 +35,7 @@ class RisposteGlobaliCog(CogConGruppi, commands.Cog):
         risposta: app_commands.Range[str, 1, 1000] | None = None, numero: app_commands.Range[int, 1, 2_000_000_000] | None = None,
     ) -> None:
         if interaction.user.id != config.OWNER_ID:
-            await interaction.response.send_message("Comando riservato al proprietario del bot.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "risposte_globali_comando_riservato_al_proprietario_del_bot"), ephemeral=True)
             return
         if azione.value == "elenco":
             righe = [f"**{g.id}** · `{g.innesco[:60]}` → {g.risposta[:80]}" for g in await autorisposte_globali_repo.elenco()]

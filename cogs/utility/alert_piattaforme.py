@@ -18,7 +18,7 @@ from core.alert_limiti_logic import tetto_e_pieno
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
 from core.feed_alert_gate import MODULE_FEED_ALERTS
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.picarto_watcher import picarto_watcher
 from core.podcast_logic import Podcast, cerca_podcast
 from core.repositories.alert_options_repo import alert_options_repo
@@ -85,11 +85,11 @@ async def aggiungi_feed(
 class _ScegliPodcast(BaseView):
     """Il menu con i podcast trovati: solo chi ha lanciato il comando sceglie (ALR-007)."""
 
-    def __init__(self, autore_id: int, trovati: list[Podcast], canale: discord.TextChannel) -> None:
+    def __init__(self, autore_id: int, trovati: list[Podcast], canale: discord.TextChannel, lingua: str = "it") -> None:
         super().__init__(timeout=120)
         self.autore_id, self.trovati, self.canale = autore_id, trovati, canale
         scelta = discord.ui.Select(
-            placeholder="Scegli il podcast",
+            placeholder=t("alert_piattaforme_scegli_il_podcast", lingua),
             options=[discord.SelectOption(label=p.nome[:100], description=(p.autore or "-")[:100], value=str(i)) for i, p in enumerate(trovati)],
         )
         scelta.callback = self._scelto
@@ -152,7 +152,7 @@ class AlertPiattaformeCog(CogConGruppi, commands.Cog):
             await interaction.followup.send(await testo_per(interaction, "alertplat_podcast_non_trovato"), ephemeral=True)
             return
         await interaction.followup.send(
-            await testo_per(interaction, "alertplat_podcast_scegli"), view=_ScegliPodcast(interaction.user.id, trovati, canale),
+            await testo_per(interaction, "alertplat_podcast_scegli"), view=_ScegliPodcast(interaction.user.id, trovati, canale, lingua=await lingua_interazione(interaction, pubblica=True)),
             ephemeral=True,
         )
 

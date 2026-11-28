@@ -29,7 +29,7 @@ from discord.ext import commands
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.config import config
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.repositories.custom_command_request_repo import (
     CustomCommandRequest,
     custom_command_request_repo,
@@ -44,7 +44,7 @@ SETTING_REQUESTS_CHANNEL = "custom_command_requests_channel_id"
 BUTTON_CUSTOM_ID_PREFIX = "iyokai_ccr"
 
 
-def _build_embed(request: CustomCommandRequest) -> discord.Embed:
+def _build_embed(request: CustomCommandRequest, lingua: str = "it") -> discord.Embed:
     colori = {
         PENDING: discord.Color.blurple(),
         APPROVED: discord.Color.green(),
@@ -53,22 +53,22 @@ def _build_embed(request: CustomCommandRequest) -> discord.Embed:
     etichette = {PENDING: "In attesa", APPROVED: "✅ Approvata", REJECTED: "❌ Rifiutata"}
 
     embed = discord.Embed(
-        title=f"🛠️ Richiesta comando: {request.command_name}",
+        title=t("custom_command_requests_richiesta_comando", lingua, command_name=request.command_name),
         color=colori[request.status],
     )
-    embed.add_field(name="Descrizione", value=request.description, inline=False)
-    embed.add_field(name="Esempio d'uso", value=f"`{request.example}`", inline=False)
+    embed.add_field(name=t("custom_command_requests_descrizione", lingua), value=request.description, inline=False)
+    embed.add_field(name=t("custom_command_requests_esempio_d_uso", lingua), value=f"`{request.example}`", inline=False)
     embed.add_field(
-        name="Server richiedente",
+        name=t("custom_command_requests_server_richiedente", lingua),
         value=f"{request.requester_guild_name} (`{request.requester_guild_id}`)",
         inline=True,
     )
     embed.add_field(
-        name="Utente",
+        name=t("banappeal_utente", lingua),
         value=f"{request.username_snapshot} (<@{request.user_id}>, `{request.user_id}`)",
         inline=True,
     )
-    embed.add_field(name="Stato", value=etichette[request.status], inline=True)
+    embed.add_field(name=t("ricerca_stato", lingua), value=etichette[request.status], inline=True)
     embed.timestamp = request.created_at
     return embed
 
@@ -107,11 +107,11 @@ class CustomCommandRequestsCog(CogConGruppi, commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
 
-    def _build_decision_view(self, request_id: int) -> discord.ui.View:
+    def _build_decision_view(self, request_id: int, lingua: str = "it") -> discord.ui.View:
         view = BaseView(timeout=None)
 
         approve_button: discord.ui.Button = discord.ui.Button(
-            label="Approva",
+            label=t("verify_paese_bottone_approva", lingua),
             style=discord.ButtonStyle.success,
             custom_id=f"{BUTTON_CUSTOM_ID_PREFIX}:approve:{request_id}",
         )
@@ -119,7 +119,7 @@ class CustomCommandRequestsCog(CogConGruppi, commands.Cog):
         view.add_item(approve_button)
 
         reject_button: discord.ui.Button = discord.ui.Button(
-            label="Rifiuta",
+            label=t("verify_paese_bottone_rifiuta", lingua),
             style=discord.ButtonStyle.danger,
             custom_id=f"{BUTTON_CUSTOM_ID_PREFIX}:reject:{request_id}",
         )
@@ -176,7 +176,7 @@ class CustomCommandRequestsCog(CogConGruppi, commands.Cog):
             return
 
         request_aggiornata = await custom_command_request_repo.get_request(request_id)
-        embed = _build_embed(request_aggiornata)
+        embed = _build_embed(request_aggiornata, lingua=await lingua_interazione(interaction, pubblica=True))
         view_disabilitata = BaseView(timeout=None)
         await interaction.response.edit_message(embed=embed, view=view_disabilitata)
 
@@ -235,8 +235,8 @@ class CustomCommandRequestsCog(CogConGruppi, commands.Cog):
             example=example,
         )
         request = await custom_command_request_repo.get_request(request_id)
-        embed = _build_embed(request)
-        view = self._build_decision_view(request_id)
+        embed = _build_embed(request, lingua=await lingua_interazione(interaction, pubblica=True))
+        view = self._build_decision_view(request_id, lingua=await lingua_interazione(interaction, pubblica=True))
 
         try:
             messaggio = await channel.send(embed=embed, view=view)

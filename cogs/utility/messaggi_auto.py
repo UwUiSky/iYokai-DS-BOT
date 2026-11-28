@@ -23,7 +23,7 @@ from core import channel_router as router
 from core import messaggi_auto_logic as logica
 from core.admin_mentions_logic import menzioni_ammesse, utente_puo_pingare_ruoli
 from core.command_groups import CogConGruppi, comando_di_gruppo
-from core.i18n import lingua_interazione, lingua_server, t
+from core.i18n import lingua_interazione, lingua_server, t, testo_guild
 from core.repositories.messaggi_auto_repo import messaggi_auto_repo
 from core.repositories.web_repo import web_repo
 from core.ui_base import BaseModal
@@ -231,7 +231,7 @@ class MessaggiAutoCog(CogConGruppi, commands.Cog):
                     file_da_inviare.append(discord.File(io.BytesIO(copie[0][1]), filename=nome))
                     embed.set_image(url=f"attachment://{nome}")
                 elif righe:
-                    embed.add_field(name="Allegato", value=righe[0][:1024], inline=False)
+                    embed.add_field(name=await testo_guild(message.guild, "modmail_allegato"), value=righe[0][:1024], inline=False)
             embed_da_inviare.append(embed)
         if embed_da_inviare:
             try:

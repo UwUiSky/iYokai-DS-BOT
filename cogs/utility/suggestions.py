@@ -25,7 +25,7 @@ from core import channel_router as router
 from core.command_access import Livello, puo_usare
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.premium import PremiumModule, registry
 from core.leveling_logic import colore_valido
 from core.repositories.suggestion_repo import Suggestion, suggestion_repo
@@ -72,7 +72,7 @@ ETICHETTE = {
 }
 
 
-def _build_embed(suggestion: Suggestion) -> discord.Embed:
+def _build_embed(suggestion: Suggestion, lingua: str = "it") -> discord.Embed:
     colori = {
         PENDING: discord.Color.blurple(),
         CONSIDERING: discord.Color.gold(),
@@ -82,18 +82,18 @@ def _build_embed(suggestion: Suggestion) -> discord.Embed:
     }
 
     embed = discord.Embed(
-        title=f"💡 Suggerimento #{suggestion.id}",
+        title=t("suggestions_suggerimento", lingua, id=suggestion.id),
         description=suggestion.suggestion_text,
         color=colori.get(suggestion.status, discord.Color.blurple()),
     )
     embed.add_field(
-        name="Proposto da", value="Anonimo" if suggestion.anonimo else f"<@{suggestion.user_id}>", inline=True
+        name=t("suggestions_proposto_da", lingua), value=t("suggestions_anonimo", lingua) if suggestion.anonimo else f"<@{suggestion.user_id}>", inline=True
     )
-    embed.add_field(name="Stato", value=ETICHETTE.get(suggestion.status, suggestion.status), inline=True)
+    embed.add_field(name=t("ricerca_stato", lingua), value=ETICHETTE.get(suggestion.status, suggestion.status), inline=True)
     if suggestion.decided_by is not None:
-        embed.add_field(name="Deciso da", value=f"<@{suggestion.decided_by}>", inline=True)
+        embed.add_field(name=t("forms_deciso_da", lingua), value=f"<@{suggestion.decided_by}>", inline=True)
     if suggestion.decision_reason:
-        embed.add_field(name="Motivo", value=suggestion.decision_reason[:1024], inline=False)
+        embed.add_field(name=t("channelcontr_motivo", lingua), value=suggestion.decision_reason[:1024], inline=False)
     return embed
 
 
@@ -102,10 +102,10 @@ class BottoneChiScrisse(
 ):
     """Solo per i suggerimenti anonimi: l'autore lo vede chi ha il livello admin, e la richiesta va nel registro."""
 
-    def __init__(self, suggestion_id: int) -> None:
+    def __init__(self, suggestion_id: int, lingua: str = "it") -> None:
         super().__init__(
             discord.ui.Button(
-                label="Chi l'ha scritto", style=discord.ButtonStyle.secondary,
+                label=t("suggestions_chi_l_ha_scritto", lingua), style=discord.ButtonStyle.secondary,
                 custom_id=f"{BUTTON_CUSTOM_ID_PREFIX}:chi:{suggestion_id}",
             )
         )
@@ -173,10 +173,10 @@ class SuggestionsCog(CogConGruppi, commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
 
-    def _build_decision_view(self, suggestion_id: int, anonimo: bool = False) -> discord.ui.View:
+    def _build_decision_view(self, suggestion_id: int, anonimo: bool = False, lingua: str = "it") -> discord.ui.View:
         view = BaseView(timeout=None)
         if anonimo:
-            view.add_item(BottoneChiScrisse(suggestion_id))
+            view.add_item(BottoneChiScrisse(suggestion_id, lingua))
         for stato, etichetta, stile, chiave in BOTTONI:
             bottone: discord.ui.Button = discord.ui.Button(
                 label=etichetta,
@@ -244,16 +244,16 @@ class SuggestionsCog(CogConGruppi, commands.Cog):
             return
 
         suggestion_aggiornata = await suggestion_repo.get_suggestion(suggestion_id)
-        embed = _build_embed(suggestion_aggiornata)
+        embed = _build_embed(suggestion_aggiornata, lingua=await lingua_interazione(interaction, pubblica=True))
 
         # Decisione finale: View vuota, non si può più cambiare idea.
         # In valutazione: i bottoni restano per la decisione vera.
         if e_finale(new_status):
             view = BaseView(timeout=None)
             if suggestion_aggiornata.anonimo:
-                view.add_item(BottoneChiScrisse(suggestion_id))  # l'autore si può chiedere anche dopo
+                view.add_item(BottoneChiScrisse(suggestion_id, lingua=await lingua_interazione(interaction, pubblica=True)))  # l'autore si può chiedere anche dopo
         else:
-            view = self._build_decision_view(suggestion_id, suggestion_aggiornata.anonimo)
+            view = self._build_decision_view(suggestion_id, suggestion_aggiornata.anonimo, lingua=await lingua_interazione(interaction, pubblica=True))
         opzioni = await suggestions_config_repo.get(interaction.guild.id)
         if opzioni.esito == "nuovo":
             # Il messaggio originale resta com'è (tolti i bottoni se è finito); l'esito è un messaggio nuovo.
@@ -291,7 +291,7 @@ class SuggestionsCog(CogConGruppi, commands.Cog):
         if not isinstance(canale, discord.TextChannel):
             return
         try:
-            await canale.send(embed=_build_embed(suggestion), allowed_mentions=discord.AllowedMentions.none())
+            await canale.send(embed=_build_embed(suggestion, lingua=await lingua_risposta(guild.id, pubblica=True)), allowed_mentions=discord.AllowedMentions.none())
         except discord.HTTPException:
             logger.warning("Suggerimento %s non copiato nel canale dei decisi.", suggestion.id)
 
@@ -457,8 +457,8 @@ class SuggestionsCog(CogConGruppi, commands.Cog):
             guild.id, channel.id, interaction.user.id, text, anonimo=opzioni.anonimi
         )
         suggestion = await suggestion_repo.get_suggestion(suggestion_id)
-        embed = _build_embed(suggestion)
-        view = self._build_decision_view(suggestion_id, suggestion.anonimo)
+        embed = _build_embed(suggestion, lingua=await lingua_interazione(interaction, pubblica=True))
+        view = self._build_decision_view(suggestion_id, suggestion.anonimo, lingua=await lingua_interazione(interaction, pubblica=True))
 
         try:
             messaggio = await channel.send(embed=embed, view=view)

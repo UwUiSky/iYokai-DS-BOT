@@ -110,12 +110,11 @@ class BirthdaysCog(CogConGruppi, commands.Cog):
         if not await self._pronto(interaction):
             return
         if not data_valida(giorno, mese):
-            await interaction.response.send_message(f"Il {giorno} {_MESI[mese - 1]} non esiste.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "birthdays_il_non_esiste", giorno=giorno, p2=_MESI[mese - 1]), ephemeral=True)
             return
         await birthday_repo.set_birthday(interaction.guild.id, interaction.user.id, giorno, mese)
         await interaction.response.send_message(
-            f"Compleanno registrato: {giorno} {_MESI[mese - 1]}. Non salvo l'anno. "
-            "Gli auguri partono nella giornata in UTC; lo cancelli con `/utility-server compleanno rimuovi`.",
+            await testo_per(interaction, "birthdays_compleanno_registrato_non_salvo_l_anno", giorno=giorno, p2=_MESI[mese - 1]),
             ephemeral=True,
         )
 
@@ -143,7 +142,7 @@ class BirthdaysCog(CogConGruppi, commands.Cog):
             return
         data = await birthday_repo.get_birthday(interaction.guild.id, interaction.user.id)
         await interaction.response.send_message(
-            f"Hai registrato il {data[0]} {_MESI[data[1] - 1]}." if data else await testo_per(interaction, "birthdays_non_hai_registrato_nessun_compleanno"),
+            await testo_per(interaction, "birthdays_hai_registrato_il", p1=data[0], p2=_MESI[data[1] - 1]) if data else await testo_per(interaction, "birthdays_non_hai_registrato_nessun_compleanno"),
             ephemeral=True,
         )
 
@@ -183,7 +182,7 @@ class BirthdaysCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(await testo_per(interaction, "birthdays_non_per_bot"), ephemeral=True)
             return
         if not data_valida(giorno, mese):
-            await interaction.response.send_message(f"Il {giorno} {_MESI[mese - 1]} non esiste.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "birthdays_il_non_esiste", giorno=giorno, p2=_MESI[mese - 1]), ephemeral=True)
             return
         await birthday_repo.set_birthday(interaction.guild.id, membro.id, giorno, mese, inserito_da=interaction.user.id)
         await interaction.response.send_message(

@@ -187,8 +187,7 @@ class InvitesCog(CogConGruppi, commands.Cog):
         s = await invite_stats_repo.stats_for(interaction.guild.id, bersaglio.id)
         ingresso = await invite_stats_repo.ingresso_di(interaction.guild.id, bersaglio.id)
         await interaction.response.send_message(
-            f"{bersaglio.mention} ha invitato {s.totale} persone: {s.presenti} sono ancora nel server, "
-            f"{s.totale - s.presenti} sono uscite.{_righe_extra(s)}\n{_riga_invitato_da(ingresso)}\n{AVVISO_ATTRIBUZIONE}",
+            await testo_per(interaction, "invites_ha_invitato_persone_sono_ancora_nel", mention=bersaglio.mention, totale=s.totale, presenti=s.presenti, p4=s.totale - s.presenti, p5=_righe_extra(s), p6=_riga_invitato_da(ingresso), avviso_attribuzione=AVVISO_ATTRIBUZIONE),
             ephemeral=True, allowed_mentions=_NESSUNA_MENZIONE,
         )
 
@@ -209,7 +208,7 @@ class InvitesCog(CogConGruppi, commands.Cog):
         righe = await _senza_esclusi(interaction.guild, await invite_stats_repo.top(interaction.guild.id, 100, tetto=100), 10)
         if not righe:
             await interaction.response.send_message(
-                f"Nessun invito registrato finora.\n{AVVISO_ATTRIBUZIONE}", ephemeral=True
+                await testo_per(interaction, "invites_nessun_invito_registrato_finora", avviso_attribuzione=AVVISO_ATTRIBUZIONE), ephemeral=True
             )
             return
         testo = "\n".join(
