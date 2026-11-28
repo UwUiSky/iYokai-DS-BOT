@@ -4603,7 +4603,11 @@
   "desktop avvisi:acceso": "Oui : je te préviens ; non : je n'enregistre plus rien",
   "desktop parole:parole": "Jusqu'à 10 mots, de 2 à 30 lettres",
   "trova:cosa": "Ce que tu veux faire, avec tes mots",
-  "assistente:domanda": "Ta question"
+  "assistente:domanda": "Ta question",
+  "owner cog load:codice": "Code à 6 chiffres de l'application d'authentification",
+  "owner cog reload:codice": "Code à 6 chiffres de l'application d'authentification",
+  "owner system eval:codice": "Code à 6 chiffres de l'application d'authentification",
+  "owner system shell:codice": "Code à 6 chiffres de l'application d'authentification"
  },
  "menu": {
   "Apri ticket": "Ouvrir un ticket",

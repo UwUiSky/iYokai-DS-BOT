@@ -4603,7 +4603,11 @@
   "desktop avvisi:acceso": "Ja: ich benachrichtige dich; nein: ich speichere nichts mehr",
   "desktop parole:parole": "Bis zu 10 Wörter, 2 bis 30 Buchstaben",
   "trova:cosa": "Was du tun willst, in deinen eigenen Worten",
-  "assistente:domanda": "Deine Frage"
+  "assistente:domanda": "Deine Frage",
+  "owner cog load:codice": "6-stelliger Code aus der Authenticator-App",
+  "owner cog reload:codice": "6-stelliger Code aus der Authenticator-App",
+  "owner system eval:codice": "6-stelliger Code aus der Authenticator-App",
+  "owner system shell:codice": "6-stelliger Code aus der Authenticator-App"
  },
  "menu": {
   "Apri ticket": "Ticket öffnen",

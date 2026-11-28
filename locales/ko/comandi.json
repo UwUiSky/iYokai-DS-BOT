@@ -4603,7 +4603,11 @@
   "desktop avvisi:acceso": "예: 알려 드립니다. 아니오: 더 이상 아무것도 저장하지 않음",
   "desktop parole:parole": "최대 10단어, 2~30자",
   "trova:cosa": "하고 싶은 일을 내 말로",
-  "assistente:domanda": "내 질문"
+  "assistente:domanda": "내 질문",
+  "owner cog load:codice": "인증 앱의 6자리 코드",
+  "owner cog reload:codice": "인증 앱의 6자리 코드",
+  "owner system eval:codice": "인증 앱의 6자리 코드",
+  "owner system shell:codice": "인증 앱의 6자리 코드"
  },
  "menu": {
   "Apri ticket": "티켓 열기",

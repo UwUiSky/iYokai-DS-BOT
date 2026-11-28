@@ -4603,7 +4603,11 @@
   "desktop avvisi:acceso": "sì：提醒你；no：不再保存任何内容",
   "desktop parole:parole": "最多10个词，每个2到30个字母",
   "trova:cosa": "用你自己的话说你想做什么",
-  "assistente:domanda": "你的问题"
+  "assistente:domanda": "你的问题",
+  "owner cog load:codice": "身份验证应用中的6位验证码",
+  "owner cog reload:codice": "身份验证应用中的6位验证码",
+  "owner system eval:codice": "身份验证应用中的6位验证码",
+  "owner system shell:codice": "身份验证应用中的6位验证码"
  },
  "menu": {
   "Apri ticket": "开启工单",

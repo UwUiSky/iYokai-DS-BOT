@@ -4603,7 +4603,11 @@
   "desktop avvisi:acceso": "Sí: te aviso; no: ya no guardo nada",
   "desktop parole:parole": "Hasta 10 palabras, de 2 a 30 letras",
   "trova:cosa": "Qué quieres hacer, con tus palabras",
-  "assistente:domanda": "Tu pregunta"
+  "assistente:domanda": "Tu pregunta",
+  "owner cog load:codice": "Código de 6 dígitos de la app de autenticación",
+  "owner cog reload:codice": "Código de 6 dígitos de la app de autenticación",
+  "owner system eval:codice": "Código de 6 dígitos de la app de autenticación",
+  "owner system shell:codice": "Código de 6 dígitos de la app de autenticación"
  },
  "menu": {
   "Apri ticket": "Abrir ticket",

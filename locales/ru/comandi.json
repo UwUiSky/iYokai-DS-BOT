@@ -4603,7 +4603,11 @@
   "desktop avvisi:acceso": "Да: уведомлю; нет: больше ничего не сохраняю",
   "desktop parole:parole": "До 10 слов, от 2 до 30 букв",
   "trova:cosa": "Что хотите сделать, своими словами",
-  "assistente:domanda": "Ваш вопрос"
+  "assistente:domanda": "Ваш вопрос",
+  "owner cog load:codice": "6-значный код из приложения-аутентификатора",
+  "owner cog reload:codice": "6-значный код из приложения-аутентификатора",
+  "owner system eval:codice": "6-значный код из приложения-аутентификатора",
+  "owner system shell:codice": "6-значный код из приложения-аутентификатора"
  },
  "menu": {
   "Apri ticket": "Открыть тикет",

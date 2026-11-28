@@ -4603,7 +4603,11 @@
   "desktop avvisi:acceso": "Так: повідомлю; ні: більше нічого не зберігаю",
   "desktop parole:parole": "До 10 слів, від 2 до 30 літер",
   "trova:cosa": "Що хочете зробити, своїми словами",
-  "assistente:domanda": "Ваше питання"
+  "assistente:domanda": "Ваше питання",
+  "owner cog load:codice": "6-значний код із застосунку-автентифікатора",
+  "owner cog reload:codice": "6-значний код із застосунку-автентифікатора",
+  "owner system eval:codice": "6-значний код із застосунку-автентифікатора",
+  "owner system shell:codice": "6-значний код із застосунку-автентифікатора"
  },
  "menu": {
   "Apri ticket": "Відкрити тікет",

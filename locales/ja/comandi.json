@@ -4603,7 +4603,11 @@
   "desktop avvisi:acceso": "はい: 通知する。いいえ: 何も保存しない",
   "desktop parole:parole": "最大10語、2〜30文字",
   "trova:cosa": "やりたいことを、自分の言葉で",
-  "assistente:domanda": "あなたの質問"
+  "assistente:domanda": "あなたの質問",
+  "owner cog load:codice": "認証アプリの6桁のコード",
+  "owner cog reload:codice": "認証アプリの6桁のコード",
+  "owner system eval:codice": "認証アプリの6桁のコード",
+  "owner system shell:codice": "認証アプリの6桁のコード"
  },
  "menu": {
   "Apri ticket": "チケットを開く",
