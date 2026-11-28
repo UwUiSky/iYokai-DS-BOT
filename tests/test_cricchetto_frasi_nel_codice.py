@@ -49,7 +49,6 @@ KNOWN_FRASI = {
     "cogs/fun/entertainment.py": 3,
     "cogs/fun/giochi_monete.py": 1,
     "cogs/fun/tavolo.py": 2,
-    "cogs/leveling/leveling.py": 29,
     "cogs/logging/basic_logs.py": 26,
     "cogs/logging/log_config.py": 6,
     "cogs/logging/logs_query.py": 4,
