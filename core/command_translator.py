@@ -11,10 +11,16 @@ Come funziona
     * `nomi`: segmento italiano -> segmento tradotto (vale in tutto l'albero);
     * `descrizioni`: percorso del comando ("modban tempban") -> descrizione;
     * `parametri`: "percorso:parametro" -> descrizione dell'opzione;
+    * `opzioni`: nome italiano di un'opzione -> nome tradotto (vale per tutte le opzioni con quel nome; per un caso
+      che deve essere diverso in un solo comando si scrive la chiave "percorso:parametro", che ha la precedenza);
+    * `scelte`: nome italiano di una scelta -> nome tradotto (1-100 caratteri). Discord manda al traduttore solo
+      la scelta, non l'opzione a cui appartiene: per questo la chiave è il solo testo;
     * `menu`: nome di un menu del tasto destro ("Testo pulito") -> nome tradotto (maiuscole e spazi ammessi);
     * `aiuto`: percorso -> spiegazione lunga, letta da cerca-comando (ripiego lingua -> en-US -> it).
 - Il traduttore `TraduttoreYokai` manda a Discord solo le chiavi tradotte; per l'italiano e per le
   lingue non gestite risponde None (Discord usa la base). Un file vuoto = nessuna localizzazione.
+- Un nome di opzione tradotto non valido (regola dei nomi, oppure uguale a quello di un'altra opzione dello stesso
+  comando nella stessa lingua) o un nome di scelta vuoto o oltre 100 caratteri si scarta: resta l'italiano.
 - Un nome tradotto non valido per Discord (maiuscole, caratteri non ammessi, oltre 32 caratteri), uno
   che toglie il prefisso `admin-` / `mod-` / `founder` (D60) o una descrizione oltre 100 caratteri
   si scartano: meglio la base che far fallire la sync.
@@ -29,6 +35,7 @@ comandi.json fa risincronizzare i comandi al prossimo avvio.
 
 from __future__ import annotations
 
+import collections
 import json
 import math
 import logging
@@ -47,7 +54,8 @@ logger = logging.getLogger("iyokai.command_translator")
 FILE_COMANDI = "comandi.json"
 MAX_NOME = 32
 MAX_DESCRIZIONE = 100
-SEZIONI = ("nomi", "descrizioni", "parametri", "menu", "aiuto")
+MAX_NOME_SCELTA = 100
+SEZIONI = ("nomi", "descrizioni", "parametri", "opzioni", "scelte", "menu", "aiuto")
 # Il prefisso dei gruppi dello staff non si traduce in nessuna lingua (D60).
 PREFISSI_NON_TRADOTTI = ("admin-", "mod-", "founder")
 _SEPARATORI_VALIDI = "-_\u02bc"  # trattino, underscore, apostrofo modificatore (ʼ)
@@ -95,7 +103,7 @@ def lingue_dei_comandi() -> tuple[str, ...]:
     """Le lingue con almeno una traduzione dei comandi (l'italiano è la base: non conta)."""
     dati = carica_tutte()
     return tuple(
-        l for l in LINGUE if l != DEFAULT_LANGUAGE and any(dati.get(l, {}).get(s) for s in ("nomi", "descrizioni", "parametri", "menu"))
+        l for l in LINGUE if l != DEFAULT_LANGUAGE and any(dati.get(l, {}).get(s) for s in ("nomi", "descrizioni", "parametri", "opzioni", "scelte", "menu"))
     )
 
 
@@ -157,6 +165,45 @@ def parametro_tradotto(percorso: str, parametro: str, lingua: str = LINGUA_RIPIE
     return testo if testo and 1 <= len(testo) <= MAX_DESCRIZIONE else None
 
 
+def _nome_opzione_grezzo(percorso: str, parametro: str, lingua: str) -> str | None:
+    """Il nome tradotto di un'opzione come sta nel file (prima la chiave del comando, poi quella generale), già valido."""
+    sezione = carica_traduzioni(lingua=lingua)["opzioni"]
+    tradotto = sezione.get(f"{percorso}:{parametro}") or sezione.get(parametro)
+    return tradotto if tradotto and nome_valido(tradotto) else None
+
+
+def nomi_opzioni_del_comando(comando: Any, lingua: str = LINGUA_RIPIEGO) -> dict[str, str]:
+    """
+    Il nome mostrato di ogni opzione di un comando nella lingua: italiano -> nome tradotto (o lo stesso nome italiano
+    se manca o non è valido). Se due opzioni finirebbero con lo stesso nome, la traduzione di quella che collide
+    si scarta e resta l'italiano: Discord rifiuta i doppioni dentro lo stesso comando.
+    """
+    percorso = percorso_vero(comando)
+    scelti: dict[str, str] = {}
+    for par in comando.parameters:
+        scelti[par.name] = _nome_opzione_grezzo(percorso, par.name, lingua) or par.name
+    while True:  # una traduzione che cede può liberare o creare un altro scontro: si ripete finché è stabile
+        visti = collections.Counter(scelti.values())
+        scontri = [n for n, m in scelti.items() if visti[m] > 1 and m != n]
+        if not scontri:
+            break
+        for nome in scontri:
+            scelti[nome] = nome
+    return scelti
+
+
+def opzione_tradotta(comando: Any, parametro: str, lingua: str = LINGUA_RIPIEGO) -> str | None:
+    """Il nome tradotto di un'opzione di un comando, o None (resta l'italiano)."""
+    mostrato = nomi_opzioni_del_comando(comando, lingua).get(parametro)
+    return mostrato if mostrato and mostrato != parametro else None
+
+
+def scelta_tradotta(nome: str, lingua: str = LINGUA_RIPIEGO) -> str | None:
+    """Il nome tradotto di una scelta (1-100 caratteri, senza spazi ai bordi), o None."""
+    testo = carica_traduzioni(lingua=lingua)["scelte"].get(nome)
+    return testo if testo and 1 <= len(testo) <= MAX_NOME_SCELTA and testo.strip() == testo else None
+
+
 # Nomi storici (l'inglese era l'unica lingua).
 def nome_inglese(segmento: str) -> str | None:
     return nome_tradotto(segmento)
@@ -204,7 +251,7 @@ def caratteri_con_traduzioni(nodo: Any) -> int:
     I caratteri che Discord conta per un comando o gruppo (limite 8000), D137: per ogni campo (nome, descrizione,
     nome e descrizione di un'opzione, nome di una scelta) si conta la versione più lunga tra it ed en con il 30% in più
     (tetti di Discord: nome 32, descrizione 100, nome scelta 100), oppure la traduzione vera se è più lunga.
-    I valori delle scelte non si traducono.
+    Il peso comprende i nomi delle opzioni e delle scelte tradotti. I valori delle scelte non si traducono.
     """
     percorso = percorso_vero(nodo)
     lingue = _lingue_tradotte()
@@ -218,13 +265,19 @@ def caratteri_con_traduzioni(nodo: Any) -> int:
     if isinstance(nodo, app_commands.Group):
         return totale + sum(caratteri_con_traduzioni(c) for c in nodo.commands)
     for param in nodo.parameters:
-        totale += _peso_campo(param.name, None, [], MAX_NOME)
+        totale += _peso_campo(
+            param.name, opzione_tradotta(nodo, param.name, LINGUA_RIPIEGO),
+            [x for l in lingue if (x := opzione_tradotta(nodo, param.name, l))], MAX_NOME,
+        )
         totale += _peso_campo(
             param.description, parametro_tradotto(percorso, param.name, LINGUA_RIPIEGO),
             [x for l in lingue if (x := parametro_tradotto(percorso, param.name, l))], MAX_DESCRIZIONE,
         )
         for scelta in param.choices:
-            totale += _peso_campo(scelta.name, None, [], 100) + len(str(scelta.value))
+            totale += _peso_campo(
+                scelta.name, scelta_tradotta(scelta.name, LINGUA_RIPIEGO),
+                [x for l in lingue if (x := scelta_tradotta(scelta.name, l))], MAX_NOME_SCELTA,
+            ) + len(str(scelta.value))
     return totale
 
 
@@ -247,6 +300,11 @@ def tradotto_per(contesto: Any, lingua: str) -> str | None:
     if posizione is L.parameter_description:
         comando = getattr(dato, "command", None)
         return parametro_tradotto(percorso_vero(comando), dato.name, lingua) if comando is not None else None
+    if posizione is L.parameter_name:
+        comando = getattr(dato, "command", None)
+        return opzione_tradotta(comando, dato.name, lingua) if comando is not None else None
+    if posizione is L.choice_name:
+        return scelta_tradotta(dato.name, lingua)
     return None
 
 
