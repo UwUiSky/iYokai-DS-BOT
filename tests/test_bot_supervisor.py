@@ -8,6 +8,7 @@ errore; lo spegnimento chiude bot, sessioni HTTP e database in ordine.
 
 import asyncio
 import signal
+from pathlib import Path
 
 import pytest
 
@@ -19,6 +20,8 @@ from core.bot_supervisor import (
     installa_gestori_segnali,
     spegni_ordinatamente,
 )
+
+RADICE_TEST = Path(__file__).resolve().parent.parent
 
 
 async def _fallisce():
@@ -288,7 +291,7 @@ async def test_main_con_due_sigterm_chiude_tutti_i_bot_i_loop_e_il_database(
         close_vero = classe.close
 
         async def _close_lento(self):
-            await asyncio.sleep(0.05)  # dà tempo al secondo segnale di arrivare
+            await asyncio.sleep(0.3)  # dà tempo al secondo segnale di arrivare (i bot ora si chiudono insieme)
             chiusi.append(self)
             # Su un AutoShardedBot mai loggato la close() vera solleva
             # (coda interna non creata): lo spegnimento lo registra e va avanti.
@@ -326,3 +329,166 @@ async def test_main_con_due_sigterm_chiude_tutti_i_bot_i_loop_e_il_database(
     assert all(t.done() for t in loop_del_backup)
     assert main_module.backup_queue_worker._loop_task is None
     assert db._pool is None  # il pool è stato chiuso davvero
+
+
+# ---- blocco C: i bot secondari ripartono da soli con pause crescenti ----
+async def test_un_bot_secondario_riparte_con_pause_crescenti_e_un_solo_avviso(monkeypatch):
+    from core import bot_supervisor as bs
+
+    pause = []
+
+    async def senza_attesa(secondi):
+        pause.append(secondi)
+
+    monkeypatch.setattr(bs.asyncio, "sleep", senza_attesa)
+    avvisi, tentativi = [], []
+
+    async def notifica(messaggio):
+        avvisi.append(messaggio)
+
+    async def avvio():
+        tentativi.append(1)
+        if len(tentativi) < 5:
+            raise ConnectionError("rete giù")
+        raise asyncio.CancelledError  # al quinto giro si ferma il test
+
+    voce = VoceBot("music-2", avvio)
+    with pytest.raises(asyncio.CancelledError):
+        await bs._supervisore(voce, notifica)
+    assert len(tentativi) == 5
+    assert pause == [5.0, 10.0, 20.0, 40.0]  # raddoppiano
+    assert len(avvisi) == 1 and "music-2" in avvisi[0]  # un solo avviso per serie di cadute
+
+
+async def test_la_pausa_ha_un_tetto(monkeypatch):
+    from core import bot_supervisor as bs
+
+    assert bs.pausa_dopo_errori(1000) == 900.0
+
+
+async def test_token_sbagliato_non_si_riprova(monkeypatch):
+    import discord
+
+    from core import bot_supervisor as bs
+
+    avvisi, tentativi = [], []
+
+    async def notifica(messaggio):
+        avvisi.append(messaggio)
+
+    async def avvio():
+        tentativi.append(1)
+        raise discord.LoginFailure("token improprio")
+
+    await bs._supervisore(VoceBot("nsfw", avvio), notifica)
+    assert len(tentativi) == 1 and len(avvisi) == 1 and ".env" in avvisi[0]
+
+
+async def test_un_bot_chiuso_senza_errore_riparte_e_quando_resta_su_avvisa_il_ritorno(monkeypatch):
+    from core import bot_supervisor as bs
+
+    clock = {"t": 0.0}
+    monkeypatch.setattr(bs.time, "monotonic", lambda: clock["t"])
+
+    async def senza_attesa(secondi):
+        return None
+
+    monkeypatch.setattr(bs.asyncio, "sleep", senza_attesa)
+    avvisi, ripresi, giri = [], [], []
+
+    async def notifica(m):
+        avvisi.append(m)
+
+    async def ripresa(m):
+        ripresi.append(m)
+
+    async def avvio():
+        giri.append(1)
+        if len(giri) == 1:
+            return  # chiuso da solo
+        if len(giri) == 2:
+            clock["t"] += bs.STABILE_DOPO_SECONDI + 1  # il secondo giro dura a lungo...
+            return  # ...poi si chiude di nuovo
+        raise asyncio.CancelledError
+
+    with pytest.raises(asyncio.CancelledError):
+        await bs._supervisore(VoceBot("mod", avvio), notifica, ripresa)
+    # Prima serie: un avviso, poi «tornato» (il secondo giro è durato a lungo); poi cade di nuovo: nuova serie, nuovo avviso.
+    assert len(avvisi) == 2 and len(ripresi) == 1 and "mod" in ripresi[0]
+
+
+# ---- blocco C: ogni passo dello spegnimento ha un tempo massimo, poi pool.terminate() ----
+async def test_un_passo_bloccato_non_ferma_lo_spegnimento_e_il_pool_si_chiude_a_forza(monkeypatch):
+    from core import bot_supervisor as bs
+
+    for nome in ("TEMPO_SERVIZI", "TEMPO_BOT", "TEMPO_SESSIONI", "TEMPO_DATABASE"):
+        monkeypatch.setattr(bs, nome, 0.1)
+    ordine = []
+
+    class BotBloccato:
+        async def close(self):
+            await asyncio.sleep(60)
+
+    class BotSano:
+        async def close(self):
+            ordine.append("bot sano")
+
+    async def sessione_bloccata():
+        await asyncio.sleep(60)
+
+    async def database_bloccato():
+        await asyncio.sleep(60)
+
+    inizio = asyncio.get_running_loop().time()
+    await spegni_ordinatamente(
+        [BotBloccato(), BotSano()], [sessione_bloccata], database_bloccato,
+        termina_database=lambda: ordine.append("terminate"),
+    )
+    assert asyncio.get_running_loop().time() - inizio < 3
+    assert ordine == ["bot sano", "terminate"]  # il bot sano si è chiuso lo stesso; il pool a forza
+
+
+async def test_database_che_si_chiude_bene_non_viene_terminato():
+    terminato = []
+    chiuso = []
+
+    async def database():
+        chiuso.append(1)
+
+    await spegni_ordinatamente([], [], database, termina_database=lambda: terminato.append(1))
+    assert chiuso == [1] and terminato == []
+
+
+async def test_lo_spegnimento_ferma_i_giri_e_rilascia_la_leadership(monkeypatch):
+    from core import giro_periodico as gp
+
+    monkeypatch.setattr(gp, "GIRI", {})
+    rilasciata = []
+
+    async def finta_rilascia():
+        rilasciata.append(1)
+
+    monkeypatch.setattr(gp.leadership, "rilascia", finta_rilascia)
+
+    @gp.giro_periodico(seconds=0.01, subito=True)
+    async def lavoro():
+        pass
+
+    lavoro.start()
+    await asyncio.sleep(0.05)
+    compito = lavoro.get_task()
+
+    async def database():
+        assert compito.done()  # i giri sono già fermi quando si chiude il database
+
+    await spegni_ordinatamente([], [], database)
+    assert compito.done() and rilasciata == [1]
+
+
+def test_i_tempi_massimi_dello_spegnimento_stanno_sotto_il_timeout_di_systemd():
+    from core import bot_supervisor as bs
+
+    peggiore = bs.TEMPO_SERVIZI * 3 + bs.TEMPO_BOT + bs.TEMPO_SESSIONI + bs.TEMPO_DATABASE
+    assert peggiore < 60
+    unita = (RADICE_TEST / "deploy" / "systemd" / "iyokai-bot.service").read_text(encoding="utf-8")
+    assert "TimeoutStopSec=75" in unita

@@ -54,6 +54,13 @@ from core.bot_supervisor import (
 from core.image_search_fetcher import image_search_fetcher
 from core.animal_fetcher import animal_fetcher
 from core.database import db
+from core.log_coda import avvia_log_in_coda, ferma_log_in_coda
+from core.salute import avvia_misure as salute_avvia_misure
+from core.salute import build_app as salute_build_app
+from core.salute import start_server as salute_start_server
+from core.pool_db import CORSIA_EVENTI, corsia_db
+from core.avvio_sicuro import avvia_ripresa_avvio, avvio_incompleto, avvisa_avvio_incompleto
+from core.avvisi_owner import collega_ai_giri
 from core.cog_manager import load_all_cogs
 from core.automod_eventi import chiede_intent_presenze
 from core.premium import reload_premium_flags_from_database
@@ -147,7 +154,9 @@ def setup_logging() -> None:
     )
     file_handler.setFormatter(JSONFormatter())
 
-    logging.basicConfig(level=level, handlers=[console_handler, file_handler], force=True)
+    # Console e file stanno dietro una coda: la scrittura su disco avviene in un thread a parte e non
+    # ferma il ciclo asyncio quando il disco è lento (core/log_coda.py).
+    avvia_log_in_coda([console_handler, file_handler], level)
 
 
 logger = logging.getLogger("iyokai.main")
@@ -251,7 +260,7 @@ class iYokaiBot(commands.AutoShardedBot):
         È il posto corretto per caricare i cog e sincronizzare gli
         slash command.
         """
-        await load_all_cogs(self)
+        cog_falliti = await load_all_cogs(self)
 
         # NF-06: nomi e descrizioni dei comandi in inglese per chi ha Discord in inglese.
         await self.tree.set_translator(TraduttoreYokai())
@@ -335,12 +344,27 @@ class iYokaiBot(commands.AutoShardedBot):
         # database — stesso pattern di monthly_winners_announcer sopra.
         clan_leaderboard_announcer.start(self)
 
-        # Sincronizza gli slash command con Discord. In sviluppo,
-        # sincronizzare su una singola guild è istantaneo; la sync
-        # globale può richiedere fino a un'ora per propagarsi.
-        # `/owner` non è mai globale (mappa F7 §5): va solo nel server
-        # dell'owner. Si toglie dall'albero globale PRIMA di copy_global_to,
-        # così in sviluppo non compare due volte.
+        # Avvisi all'owner quando un giro cade o torna (core/avvisi_owner.py).
+        collega_ai_giri(self)
+        # Ritardo del ciclo asyncio e metriche di salute nei log ogni 5 minuti.
+        salute_avvia_misure(self, lambda: db._pool)
+
+        # Se un cog non si è caricato, o la sync non si può verificare, NON si sincronizza
+        # (toglierebbe comandi a tutti i server): DM all'owner e si riprova da soli.
+        esiti = await self._sincronizza_comandi(cog_falliti)
+        if avvio_incompleto(cog_falliti, esiti):
+            await avvisa_avvio_incompleto(self, cog_falliti, esiti)
+            avvia_ripresa_avvio(self, cog_falliti, self._sincronizza_comandi)
+
+    async def _sincronizza_comandi(self, cog_falliti: list[str]) -> dict[str, str]:
+        """
+        Sincronizza gli slash command con Discord. In sviluppo, sincronizzare su una
+        singola guild è istantaneo; la sync globale può richiedere fino a un'ora per
+        propagarsi. `/owner` non è mai globale (mappa F7 §5): va solo nel server
+        dell'owner. Si toglie dall'albero globale PRIMA di copy_global_to, così in
+        sviluppo non compare due volte. Si può richiamare più volte (riprova
+        dell'avvio): ogni passo è idempotente.
+        """
         for nome_owner in GRUPPI_SOLO_OWNER:
             self.tree.remove_command(nome_owner)
         owner_nel_server = bool(config.MAIN_GUILD_ID) and registra_owner(
@@ -356,13 +380,13 @@ class iYokaiBot(commands.AutoShardedBot):
             logger.warning("Comandi dei server non montati prima della sync.", exc_info=True)
         # Si sincronizza solo se l'albero è cambiato (impronta salvata nel
         # database): la sync è una sovrascrittura in blocco e ha un tetto
-        # giornaliero (mappa F7 §6). Un errore non ferma l'avvio: si riprova
-        # al prossimo.
-        await sincronizza_all_avvio(
+        # giornaliero (mappa F7 §6). Un errore non ferma l'avvio: si riprova.
+        return await sincronizza_all_avvio(
             self.tree,
             guild_sviluppo_id=config.MAIN_GUILD_ID if config.is_development else None,
             guild_owner_id=config.MAIN_GUILD_ID if owner_nel_server else None,
             stato=StatoSyncDatabase(db.pool),
+            cog_falliti=cog_falliti,
         )
 
     async def on_ready(self) -> None:
@@ -373,6 +397,11 @@ class iYokaiBot(commands.AutoShardedBot):
             len(self.guilds),
             self.shard_count or 1,
         )
+
+    async def _run_event(self, coro, event_name: str, *args, **kwargs) -> None:
+        """Ogni evento del bot usa la corsia «eventi» del pool: non può prendersi tutte le connessioni."""
+        corsia_db.set(CORSIA_EVENTI)
+        await super()._run_event(coro, event_name, *args, **kwargs)
 
     async def on_error(self, event_method: str, /, *args, **kwargs) -> None:
         """
@@ -837,6 +866,13 @@ async def main() -> None:
             "WEB_PANEL_SECRET_KEY (32+ caratteri) e WEB_PANEL_PUBLIC_URL."
         )
 
+    # Controllo di salute (/salute) e misura del ritardo del ciclo. Locale: serve a systemd e ai monitor.
+    salute_runner = None
+    if config.SALUTE_PORT:
+        salute_runner = await salute_start_server(
+            salute_build_app(bot, lambda: db._pool), config.WEB_BIND_HOST, config.SALUTE_PORT
+        )
+
     async def _avvisa_owner(messaggio: str) -> None:
         owner = await bot.fetch_user(config.OWNER_ID)
         await owner.send(messaggio)
@@ -858,7 +894,7 @@ async def main() -> None:
     ]
     installa_gestori_segnali(asyncio.current_task())
     try:
-        await esegui_bot_isolati(voci, notifica=_avvisa_owner)
+        await esegui_bot_isolati(voci, notifica=_avvisa_owner, notifica_ripresa=_avvisa_owner)
     except asyncio.CancelledError:
         logger.info("Arresto richiesto (SIGTERM/SIGINT): chiusura ordinata.")
     finally:
@@ -872,6 +908,8 @@ async def main() -> None:
             await custom_webhook_runner.cleanup()
         if web_panel_runner is not None:
             await web_panel_runner.cleanup()
+        if salute_runner is not None:
+            await salute_runner.cleanup()
         await spegni_ordinatamente(
             [bot, creator, *([mod] if mod else []), *([nsfw] if nsfw else []), *([app] if app else []), *worker_bots],
             [
@@ -886,8 +924,10 @@ async def main() -> None:
             ],
             db.close,
             servizi=_servizi_periodici(),
+            termina_database=db.terminate,
         )
         logger.info("Database disconnesso. Arresto completato.")
+        ferma_log_in_coda()  # scrive gli ultimi messaggi rimasti in coda
 
 
 if __name__ == "__main__":
