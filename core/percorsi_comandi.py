@@ -38,13 +38,20 @@ PERCORSO_A_MANO = re.compile(r"(?<![\w/:<.{)\]-])/(?=[^\W\d_])")
 
 # Radice del comando (nome italiano) -> ID dato da Discord. Si riempie dopo la sync; vuoto = niente menzioni.
 _ID_RADICI: dict[str, int] = {}
+# Percorsi che si possono eseguire (non gruppi): solo questi diventano menzioni, Discord non rende cliccabile un gruppo.
+_FOGLIE: set[str] = set()
 
 
-def imposta_id_comandi(ids: Mapping[str, int]) -> None:
-    """Sostituisce gli ID noti (nome italiano di primo livello -> ID). Un valore non valido si scarta."""
+def imposta_id_comandi(ids: Mapping[str, int], foglie: Iterable[str] | None = None) -> None:
+    """
+    Sostituisce gli ID noti (nome italiano di primo livello -> ID). Un valore non valido si scarta.
+    `foglie`: i percorsi eseguibili; se manca, si considerano tali le sole radici (comandi senza sotto-comandi).
+    """
     nuovi = {n: i for n, i in ids.items() if isinstance(n, str) and isinstance(i, int) and i > 0}
     _ID_RADICI.clear()
     _ID_RADICI.update(nuovi)
+    _FOGLIE.clear()
+    _FOGLIE.update(foglie if foglie is not None else nuovi)
 
 
 def id_comandi() -> dict[str, int]:
@@ -65,7 +72,7 @@ def percorso_localizzato(percorso: str, lingua: str | None) -> str:
 
 def _risolvi(percorso: str, lingua: str | None) -> str:
     id_comando = _ID_RADICI.get(percorso.split(" ", 1)[0])
-    if id_comando is not None:
+    if id_comando is not None and percorso in _FOGLIE:
         return f"</{percorso}:{id_comando}>"
     return f"`/{percorso_localizzato(percorso, lingua)}`"
 
@@ -131,16 +138,33 @@ async def carica_id_comandi(bot: Any, *guild_ids: int | None) -> int:
     import discord
 
     ids: dict[str, int] = {}
+    foglie: set[str] = set()
     try:
-        for c in await bot.tree.fetch_commands():
-            ids[c.name] = c.id
+        comandi = list(await bot.tree.fetch_commands())
         for guild_id in guild_ids:
             if guild_id:
-                for c in await bot.tree.fetch_commands(guild=discord.Object(id=guild_id)):
-                    ids.setdefault(c.name, c.id)
+                comandi += await bot.tree.fetch_commands(guild=discord.Object(id=guild_id))
+        for c in comandi:
+            if c.type is not discord.AppCommandType.chat_input or c.name in ids:
+                continue
+            ids[c.name] = c.id
+            foglie.update(_foglie_di(c.name, c.options))
     except Exception as exc:
         logger.warning("ID dei comandi non letti (%s): niente menzioni cliccabili.", type(exc).__name__)
         return 0
     if ids:
-        imposta_id_comandi(ids)
+        imposta_id_comandi(ids, foglie)
     return len(ids)
+
+
+def _foglie_di(percorso: str, opzioni: Iterable[Any]) -> set[str]:
+    """I percorsi eseguibili sotto un comando letto da Discord (sé stesso se non ha sotto-comandi)."""
+    from discord import AppCommandOptionType
+
+    sotto = [o for o in opzioni if o.type in (AppCommandOptionType.subcommand, AppCommandOptionType.subcommand_group)]
+    if not sotto:
+        return {percorso}
+    trovate: set[str] = set()
+    for o in sotto:
+        trovate |= _foglie_di(f"{percorso} {o.name}", getattr(o, "options", []) or [])
+    return trovate

@@ -39,8 +39,44 @@ def test_senza_valori_e_con_valori_uguali(catalogo):
 
 
 def test_con_id_noto_menzione_cliccabile(catalogo):
-    pc.imposta_id_comandi({"admin-livelli": 42})
+    pc.imposta_id_comandi({"admin-livelli": 42}, {"admin-livelli config"})
     assert i18n.t("k", "en-US", x="1") == "Use </admin-livelli config:42> now 1"
+
+
+def test_un_gruppo_non_diventa_menzione():
+    """Discord non rende cliccabile un gruppo: resta il nome nella lingua."""
+    pc.imposta_id_comandi({"admin-livelli": 42}, {"admin-livelli config"})
+    try:
+        assert pc.sostituisci_percorsi("{cmd:admin-livelli}", "it") == "`/admin-livelli`"
+    finally:
+        pc.imposta_id_comandi({})
+
+
+async def test_foglie_lette_da_discord():
+    from types import SimpleNamespace as N
+
+    import discord
+
+    sub = discord.AppCommandOptionType.subcommand
+    gruppo = discord.AppCommandOptionType.subcommand_group
+    comandi = [
+        N(name="admin-livelli", id=7, type=discord.AppCommandType.chat_input,
+          options=[N(type=sub, name="config", options=[]), N(type=gruppo, name="ruoli", options=[N(type=sub, name="aggiungi", options=[])])]),
+        N(name="play", id=8, type=discord.AppCommandType.chat_input, options=[N(type=discord.AppCommandOptionType.string, name="brano")]),
+        N(name="Profilo", id=9, type=discord.AppCommandType.user, options=[]),
+    ]
+
+    async def fetch(guild=None):
+        return comandi
+
+    bot = N(tree=N(fetch_commands=fetch))
+    try:
+        assert await pc.carica_id_comandi(bot) == 2
+        assert pc.sostituisci_percorsi("{cmd:admin-livelli ruoli aggiungi} {cmd:play} {cmd:admin-livelli ruoli}", "it") == (
+            "</admin-livelli ruoli aggiungi:7> </play:8> `/admin-livelli ruoli`"
+        )
+    finally:
+        pc.imposta_id_comandi({})
 
 
 def test_nome_senza_traduzione_resta_italiano():
