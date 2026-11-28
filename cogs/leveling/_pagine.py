@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import discord
 
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.ui_base import BaseView
 
 RIGHE_PER_PAGINA = 10
@@ -80,13 +80,14 @@ class PagineView(BaseView):
     """
 
     def __init__(
-        self, titolo: str, pagine: list[str], colore: discord.Color, autore_id: int
+        self, titolo: str, pagine: list[str], colore: discord.Color, autore_id: int, lingua: str = "it"
     ) -> None:
         super().__init__(timeout=SECONDI_DI_VITA)
         self.titolo = taglia(titolo, LIMITE_TITOLO)
         self.pagine = pagine
         self.colore = colore
         self.autore_id = autore_id
+        self.lingua = lingua
         self.indice = 0
         self._aggiorna_bottoni()
 
@@ -95,7 +96,7 @@ class PagineView(BaseView):
             title=self.titolo, description=self.pagine[self.indice], color=self.colore
         )
         if len(self.pagine) > 1:
-            embed.set_footer(text=f"Pagina {self.indice + 1}/{len(self.pagine)}")
+            embed.set_footer(text=t("pagine_pagina", self.lingua, pagina=self.indice + 1, totale=len(self.pagine)))
         return embed
 
     def _aggiorna_bottoni(self) -> None:
@@ -137,7 +138,7 @@ async def invia_lista(
 ) -> None:
     """Risponde con la lista: un embed solo, o più pagine con i bottoni."""
     pagine = dividi_in_pagine(righe, per_pagina)
-    view = PagineView(titolo, pagine, colore, interaction.user.id)
+    view = PagineView(titolo, pagine, colore, interaction.user.id, await lingua_interazione(interaction))
     if len(pagine) == 1:
         view.stop()
         await interaction.response.send_message(embed=view.embed(), ephemeral=ephemeral)

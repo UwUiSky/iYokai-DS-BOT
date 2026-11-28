@@ -22,6 +22,7 @@ from discord.ext import commands
 from cogs.leveling.leveling import _comando_rifiutato
 from core import progressi_service as servizio
 from core.command_groups import CogConGruppi, comando_di_gruppo
+from core.i18n import lingua_interazione, t, testo_per
 from core.profile_logic import PER_ID
 from core.rank_card_image import DatiProfilo, render_profile_card
 from core.repositories.leveling_repo import leveling_repo
@@ -160,12 +161,14 @@ async def _scheda_pass(guild_id: int, user_id: int, booster: bool) -> tuple[str,
 class VistaProgressi(BaseView):
     """Un menu per le sezioni e i bottoni di quella aperta. Lo usa solo chi l'ha aperta."""
 
-    def __init__(self, autore_id: int, sezione: str, *, riscuotibile=False, premium=True, promemoria=False) -> None:
+    def __init__(
+        self, autore_id: int, sezione: str, *, riscuotibile=False, premium=True, promemoria=False, lingua: str = "it"
+    ) -> None:
         super().__init__(timeout=300)
         self.autore_id = autore_id
         self.sezione = sezione
         menu = discord.ui.Select(
-            placeholder="Cosa vuoi vedere?",
+            placeholder=t("progressi_cosa_vuoi_vedere", lingua),
             options=[discord.SelectOption(label=nome, value=chiave, default=chiave == sezione) for chiave, nome in MENU],
         )
         menu.callback = self._scelta
@@ -193,7 +196,7 @@ class VistaProgressi(BaseView):
         return interaction.user.id == self.autore_id
 
     async def _aggiorna(self, interaction: discord.Interaction, sezione: str, avviso: str | None = None) -> None:
-        embed, vista = await costruisci(interaction.guild, interaction.user, sezione)
+        embed, vista = await costruisci(interaction.guild, interaction.user, sezione, await lingua_interazione(interaction))
         await interaction.response.edit_message(embed=embed, view=vista)
         if avviso:
             await interaction.followup.send(avviso, ephemeral=True)
@@ -219,7 +222,7 @@ class VistaProgressi(BaseView):
             )
             vuoto = esito.vuoto
         if vuoto:
-            await interaction.response.send_message("Non c'è niente da riscuotere adesso.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "progressi_non_c_e_niente_da"), ephemeral=True)
             return
         await self._aggiorna(interaction, self.sezione, testo)
 
@@ -232,11 +235,11 @@ class VistaProgressi(BaseView):
         esito, nuovi = await servizio.sblocca_premium(guild.id, utente.id, booster)
         if esito == "saldo":
             await interaction.response.send_message(
-                f"Servono {PASS_PREZZO_PREMIUM:,} coin, oppure il boost del server (gratis).", ephemeral=True
+                await testo_per(interaction, "progressi_servono_coin_oppure_il_boost", prezzo=PASS_PREZZO_PREMIUM), ephemeral=True
             )
             return
         if esito == "gia":
-            await interaction.response.send_message("La traccia premium è già aperta.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "progressi_la_traccia_premium_e_gia"), ephemeral=True)
             return
         await self._aggiorna(
             interaction, "pass", "💎 Traccia premium aperta" + (" grazie al boost." if booster else ".") + _testo_nuovi(nuovi)
@@ -249,9 +252,9 @@ class VistaProgressi(BaseView):
             return
         esito = await servizio.compra_scudo(guild.id, utente.id)
         if esito == "pieno":
-            await interaction.response.send_message(f"Hai già {SCUDI_MAX} scudi: è il massimo.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "progressi_hai_gia_scudi_e_il", massimo=SCUDI_MAX), ephemeral=True)
         elif esito == "saldo":
-            await interaction.response.send_message(f"Servono {SCUDO_PREZZO} coin.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "progressi_servono_coin", prezzo=SCUDO_PREZZO), ephemeral=True)
         else:
             await self._aggiorna(interaction, "serie", f"🛡️ Scudo comprato per {SCUDO_PREZZO} coin.")
 
@@ -266,16 +269,16 @@ class VistaProgressi(BaseView):
         )
 
 
-async def costruisci(guild: discord.Guild, utente: discord.abc.User, sezione: str) -> tuple[discord.Embed, VistaProgressi]:
+async def costruisci(guild: discord.Guild, utente: discord.abc.User, sezione: str, lingua: str = "it") -> tuple[discord.Embed, VistaProgressi]:
     """L'embed della sezione e la finestra con i suoi bottoni."""
     colore = discord.Color.gold()
     if sezione == "globale":
         server, massimo, record, traguardi = await servizio.progressi_repo.profilo_globale(utente.id)
         xp_totale, livello_globale = await servizio.progressi_repo.xp_globale(utente.id)
         testo = testo_profilo_globale(ProfiloGlobale(server, massimo, record, traguardi, xp_totale, livello_globale))
-        return discord.Embed(title=TITOLI[sezione], description=testo, color=colore), VistaProgressi(utente.id, sezione)
+        return discord.Embed(title=TITOLI[sezione], description=testo, color=colore), VistaProgressi(utente.id, sezione, lingua=lingua)
     if not await servizio.attivo(guild.id):
-        return discord.Embed(title=TITOLI[sezione], description=SPENTO, color=colore), VistaProgressi(utente.id, sezione)
+        return discord.Embed(title=TITOLI[sezione], description=SPENTO, color=colore), VistaProgressi(utente.id, sezione, lingua=lingua)
     riscuotibile, premium, promemoria = False, True, False
     if sezione == "missioni":
         testo, riscuotibile = await _scheda_missioni(guild.id, utente.id)
@@ -289,7 +292,9 @@ async def costruisci(guild: discord.Guild, utente: discord.abc.User, sezione: st
         testo, da_riscuotere, premium = await _scheda_pass(guild.id, utente.id, booster)
         riscuotibile = da_riscuotere > 0
     embed = discord.Embed(title=TITOLI[sezione], description=testo[:4000], color=colore)
-    return embed, VistaProgressi(utente.id, sezione, riscuotibile=riscuotibile, premium=premium, promemoria=promemoria)
+    return embed, VistaProgressi(
+        utente.id, sezione, riscuotibile=riscuotibile, premium=premium, promemoria=promemoria, lingua=lingua
+    )
 
 
 async def carta_globale(utente: discord.abc.User) -> bytes:
@@ -334,7 +339,7 @@ class ProgressiCog(CogConGruppi, commands.Cog):
             png = await carta_globale(interaction.user)
             await interaction.followup.send(file=discord.File(io.BytesIO(png), filename="profilo-globale.png"), ephemeral=True)
             return
-        embed, vista = await costruisci(interaction.guild, interaction.user, "missioni")
+        embed, vista = await costruisci(interaction.guild, interaction.user, "missioni", await lingua_interazione(interaction))
         await interaction.response.send_message(embed=embed, view=vista, ephemeral=True)
 
     @comando_di_gruppo(
