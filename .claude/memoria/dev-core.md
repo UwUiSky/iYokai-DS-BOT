@@ -59,7 +59,7 @@ Scheda: /home/user/consiglio/schede/D2_percorsi.md. DB iyokai_wpercorsi. Decisio
 - Prossimo: niente, blocco finito; resta lo smoke dopo il merge.
 
 ## Blocco D3 (nomi di opzioni e scelte) — 25/11/2026, ramo feat/opzioni
-Scheda: /home/user/consiglio/schede/D3_opzioni.md. DB iyokai_wopzioni. Decisione D146. Nessuna migrazione.
+Scheda: /home/user/consiglio/schede/D3_opzioni.md. DB iyokai_wopzioni. Decisione D147. Nessuna migrazione.
 - FATTO: traduttore con sezioni `opzioni` (nome, o `percorso:opzione`) e `scelte` (solo testo) in `core/command_translator.py` (`opzione_tradotta`, `nomi_opzioni_del_comando`, `scelta_tradotta`, peso D137 aggiornato); 847 opzioni e 854 scelte in 9 lingue; `scripts/opzioni_comandi.py` (mancanti, applica); test `test_traduttore_opzioni.py` + 3 cricchetti in `test_traduzioni_comandi_complete.py`.
 - Appunti: i nomi di opzioni di fr/es/de sono scritti con gli accenti (`tools` di scratchpad `accenti.py`); i nomi ja/ko/zh in minuscolo; ogni nuova opzione/scelta richiede le 9 traduzioni.
 - Prossimo: niente, blocco finito; smoke dopo il merge (albero comandi, `test_traduzioni_comandi_complete`).

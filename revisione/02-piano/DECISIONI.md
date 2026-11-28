@@ -1875,7 +1875,7 @@ Ora:
 - `docs/comandi/<lingua>.md` (10 file) si genera con `scripts/elenco_comandi_per_lingua.py`; un test fallisce se è vecchio.
 Cambia per l'owner: i comandi nei messaggi diventano cliccabili; chi aggiunge un comando nuovo in un testo scrive il segnaposto, non il percorso.
 
-## D146 — Nomi delle opzioni e delle scelte tradotti in 9 lingue (blocco D3 del consiglio, #77), 25/11/2026, opzione consigliata, da confermare dall'owner
+## D147 — Nomi delle opzioni e delle scelte tradotti in 9 lingue (blocco D3 del consiglio, #77), 25/11/2026, opzione consigliata, da confermare dall'owner
 
 Prima: Discord traduceva nomi e descrizioni dei comandi e le descrizioni delle opzioni, ma i NOMI delle opzioni (847) e delle scelte (854) restavano in italiano in ogni client.
 Ora (`core/command_translator.py`, `locales/<lingua>/comandi.json`, 9 lingue):
