@@ -45,7 +45,7 @@ from core.greetings_logic import (
 )
 from core import greetings_uscite_logic as uscite
 from core import invite_service
-from core.i18n import lingua_risposta, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.greetings_embed_logic import DOVE, TOGLI, embed_con_segnaposto
 from core.topic_avviso_logic import PAUSA_PER_CANALE_SECONDI, messaggio_avviso, va_annunciato
 from core.ui_base import BaseModal, BaseView
@@ -220,7 +220,7 @@ async def _invia_con_grafica(
 class UsciteModal(BaseModal, title="Ban e addio: cosa esce e la grafica"):
     """D37: quali messaggi escono e la grafica (file o link https) di ciascuno. Campo vuoto = non cambiare."""
 
-    def __init__(self, config) -> None:
+    def __init__(self, config, lingua: str = "it") -> None:
         super().__init__()
         self.modo = discord.ui.Select(
             options=[
@@ -230,9 +230,9 @@ class UsciteModal(BaseModal, title="Ban e addio: cosa esce e la grafica"):
             required=True,
         )
         self.file_ban = discord.ui.FileUpload(required=False, min_values=0, max_values=1)
-        self.link_ban = discord.ui.TextInput(required=False, max_length=uscite.MAX_LINK, placeholder="https://… oppure «togli»")
+        self.link_ban = discord.ui.TextInput(required=False, max_length=uscite.MAX_LINK, placeholder=t("greetings_https_oppure_togli", lingua))
         self.file_addio = discord.ui.FileUpload(required=False, min_values=0, max_values=1)
-        self.link_addio = discord.ui.TextInput(required=False, max_length=uscite.MAX_LINK, placeholder="https://… oppure «togli»")
+        self.link_addio = discord.ui.TextInput(required=False, max_length=uscite.MAX_LINK, placeholder=t("greetings_https_oppure_togli", lingua))
         self.add_item(discord.ui.Label(text="Quali messaggi escono", component=self.modo))
         self.add_item(discord.ui.Label(text="Grafica ban: file (PNG, JPEG, GIF, WebP)", component=self.file_ban))
         self.add_item(discord.ui.Label(text="Grafica ban: oppure link https", component=self.link_ban))
@@ -307,7 +307,7 @@ class ExtraBenvenutoView(BaseView):
 
     @discord.ui.button(label="Ban e addio", style=discord.ButtonStyle.secondary)
     async def ban_addio(self, interaction: discord.Interaction, _bottone: discord.ui.Button) -> None:
-        await interaction.response.send_modal(UsciteModal(self._config))
+        await interaction.response.send_modal(UsciteModal(self._config, lingua=await lingua_interazione(interaction, pubblica=True)))
 
 
 def _testo_sull_immagine(modello: str, member: discord.Member) -> str:
@@ -1000,11 +1000,11 @@ class GreetingsCog(CogConGruppi, commands.Cog):
         nome = nome.strip().lower()
         if nome == TOGLI:
             await greetings_repo.set_embed(guild.id, dove, "")
-            await interaction.response.send_message("Fatto: da ora quel messaggio esce senza embed.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "greetings_fatto_da_ora_quel_messaggio_esce"), ephemeral=True)
             return
         if await saved_embed_repo.get(guild.id, nome) is None:
             await interaction.response.send_message(
-                "Non trovo un embed salvato con quel nome: crealo con `/admin-messaggi embed`.", ephemeral=True
+                await testo_per(interaction, "greetings_non_trovo_un_embed_salvato_con"), ephemeral=True
             )
             return
         await greetings_repo.set_embed(guild.id, dove, nome)
@@ -1027,7 +1027,7 @@ class GreetingsCog(CogConGruppi, commands.Cog):
             return
         await greetings_repo.set_topic_notice(guild.id, canale.id if canale else None)
         await interaction.response.send_message(
-            f"Avvisi sull'argomento: {canale.mention}." if canale else "Avvisi sull'argomento spenti.",
+            await testo_per(interaction, "greetings_avvisi_sull_argomento", mention=canale.mention) if canale else await testo_per(interaction, "greetings_avvisi_sull_argomento_spenti"),
             ephemeral=True, allowed_mentions=discord.AllowedMentions.none(),
         )
 

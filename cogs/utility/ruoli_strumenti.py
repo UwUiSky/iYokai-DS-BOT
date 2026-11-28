@@ -25,7 +25,7 @@ from core.moderation_shadowban import add_roles_se_libero
 from core.command_access import Livello, autocomplete_protetto
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.duration_logic import format_duration, parse_duration
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.lista_limiti_logic import righe_entro_limite
 from core.moderation_bulk_logic import MAX_USI_ORA, prenota_uso
 from core.repositories.self_role_repo import self_role_repo
@@ -145,7 +145,7 @@ class ConfermaAzzera(BaseView):
         elenco = ", ".join(r.mention for r in ruoli)
         testo, _ = righe_entro_limite([f"Tolti a {self.membro.mention}: {elenco}"], 1800)
         await interaction.response.edit_message(
-            content=testo + "\nPuoi ridarli entro 15 minuti con il bottone.", view=self, allowed_mentions=NESSUNA_MENZIONE
+            content=await testo_per(interaction, "ruoli_strumenti_puoi_ridarli_entro_15_minuti_con", testo=testo), view=self, allowed_mentions=NESSUNA_MENZIONE
         )
 
     @discord.ui.button(label="Ridai i ruoli", style=discord.ButtonStyle.secondary, disabled=True)
@@ -172,7 +172,7 @@ class ConfermaAzzera(BaseView):
 class SceltaRuoliView(BaseView):
     """Tendina con i ruoli a scelta: quelli segnati restano o arrivano, gli altri si lasciano."""
 
-    def __init__(self, cog: "RuoliStrumentiCog", membro: discord.Member, ruoli: list[discord.Role]) -> None:
+    def __init__(self, cog: "RuoliStrumentiCog", membro: discord.Member, ruoli: list[discord.Role], lingua: str = "it") -> None:
         super().__init__(timeout=300)
         self.cog = cog
         self.membro_id = membro.id
@@ -182,7 +182,7 @@ class SceltaRuoliView(BaseView):
             for r in ruoli[:MAX_RUOLI_SCELTA]
         ]
         self.menu = discord.ui.Select(
-            placeholder="Scegli i tuoi ruoli", min_values=0, max_values=len(opzioni), options=opzioni
+            placeholder=t("ruoli_strumenti_scegli_i_tuoi_ruoli", lingua), min_values=0, max_values=len(opzioni), options=opzioni
         )
         self.menu.callback = self._scelto
         self.add_item(self.menu)
@@ -758,7 +758,7 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
         if ruolo is None:
             await interaction.response.send_message(
                 await testo_per(interaction, "ruolistrumen_segna_ruoli_che_vuoi_avere"),
-                view=SceltaRuoliView(self, interaction.user, ruoli),
+                view=SceltaRuoliView(self, interaction.user, ruoli, lingua=await lingua_interazione(interaction, pubblica=True)),
                 ephemeral=True,
             )
             return

@@ -15,6 +15,15 @@ from core import i18n
 RADICE = pathlib.Path(__file__).resolve().parent.parent
 LIMITE_BASE = 2000
 LIMITI_EMBED = {"title": 256, "description": 4096, "name": 256, "value": 1024}
+# Limiti di Discord per i componenti: {classe: {parola chiave: massimo}}.
+LIMITI_COMPONENTI = {
+    "Button": {"label": 80},
+    "Select": {"placeholder": 150},
+    "SelectOption": {"label": 100, "description": 100},
+    "TextInput": {"label": 45, "placeholder": 100},
+    "Modal": {"title": 45},
+}
+LIMITE_FOOTER = 2048
 
 
 def _catalogo(lingua):
@@ -22,13 +31,14 @@ def _catalogo(lingua):
 
 
 def _chiave_letterale(nodo):
-    """La chiave se `nodo` e `[await] testo_per(x, "chiave", ...)` / `tr(...)`."""
+    """La chiave se `nodo` e `[await] testo_per(x, "chiave", ...)`, `testo_guild(x, "chiave")` o `t("chiave", lingua)`."""
     if isinstance(nodo, ast.Await):
         nodo = nodo.value
     if isinstance(nodo, ast.Call):
         nome = nodo.func.attr if isinstance(nodo.func, ast.Attribute) else getattr(nodo.func, "id", None)
-        if nome == "testo_per" and len(nodo.args) >= 2:
-            a = nodo.args[1]
+        posizione = 1 if nome in ("testo_per", "testo_guild") else 0 if nome == "t" else None
+        if posizione is not None and len(nodo.args) > posizione:
+            a = nodo.args[posizione]
             if isinstance(a, ast.Constant) and isinstance(a.value, str):
                 return a.value
     return None
@@ -43,6 +53,18 @@ def _usi():
         for n in ast.walk(albero):
             if isinstance(n, ast.Call):
                 nome = n.func.attr if isinstance(n.func, ast.Attribute) else getattr(n.func, "id", None)
+                if nome in LIMITI_COMPONENTI:
+                    for k in n.keywords:
+                        chiave = _chiave_letterale(k.value)
+                        if chiave and k.arg in LIMITI_COMPONENTI[nome]:
+                            in_embed.add(id(k.value))
+                            limiti[chiave] = min(limiti.get(chiave, 10**6), LIMITI_COMPONENTI[nome][k.arg])
+                if nome in ("set_footer", "set_author"):
+                    for k in n.keywords:
+                        chiave = _chiave_letterale(k.value)
+                        if chiave:
+                            in_embed.add(id(k.value))
+                            limiti[chiave] = min(limiti.get(chiave, 10**6), LIMITE_FOOTER if nome == "set_footer" else 256)
                 if nome in ("Embed", "add_field"):
                     for k in n.keywords:
                         chiave = _chiave_letterale(k.value)

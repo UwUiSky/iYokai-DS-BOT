@@ -99,3 +99,8 @@ Fatto (commit sul ramo):
 - B4: unita systemd + `docs/immagini-sandbox.md`.
 - Cricchetti: `tests/test_sandbox_obbligatoria.py` (AST: nessun Image.open/PdfReader/pillow_heif/ZipFile in lettura fuori da decodifica+worker+conversioni_worker; worker avviato solo dal servizio; gestori larghi con SandboxNonDisponibile prima; unita systemd), `tests/test_allegati_cancello.py`.
 Prossimo passo: blocco finito e pubblicato; resta la prova su Discord (servizio vero su Debian/Ubuntu) e la decisione su `conserva` dei ticket.
+
+## Blocco D1 (frasi nel codice, ramo feat/frasi) — 28/11/2026
+- FATTO: cricchetto AST `tests/test_cricchetto_frasi_nel_codice.py` (+ `tests/support/frasi_nel_codice.py`), `KNOWN_FRASI` per file (solo scende), owner_premium esente (motivato), Choice/opzioni esclusi (D3). `test_i18n_limiti` esteso (bottoni, tendine, campi, finestre, footer; chiavi `t(...)`/`testo_guild`). Cog `utility/` convertiti (91 chiavi, 10 lingue).
+- RESTA: ~600 frasi in ~100 file (elenco = KNOWN_FRASI). Strumenti nello scratchpad (conv.py = codemod, callers.py, merge.py): codemod per funzioni async con `interaction`/`guild`, funzioni sincrone prendono `lingua: str = "it"`; restano a mano: attributi di classe (TextInput/Modal title), frasi composte, variabili con testo italiano, dizionari di etichette.
+- Trappole: DM e `.send` fuori da interazione = `pubblica=True`; percorsi comandi sempre `{cmd:...}`; `t` come variabile nel file blocca il codemod.

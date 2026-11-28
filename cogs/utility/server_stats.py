@@ -20,7 +20,7 @@ from discord.ext import commands
 
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
-from core.i18n import lingua_interazione, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.ui_base import BaseView
 from core.premium import PremiumModule, registry
 from core.repositories.activity_stats_repo import activity_stats_repo
@@ -105,19 +105,18 @@ async def _eventi_giornalieri(guild_id: int, since: datetime, tipo: str) -> dict
     return conteggi
 
 
-def _campi_server(embed: discord.Embed, guild: discord.Guild, ruolo, _) -> None:
+def _campi_server(embed: discord.Embed, guild: discord.Guild, ruolo, _, lingua: str = "it") -> None:
     embed.add_field(name=_("membri"), value=str(guild.member_count), inline=True)
     embed.add_field(
         name=_("canali"),
         value=(
-            f"{len(guild.text_channels)} testo\n{len(guild.voice_channels)} vocali\n"
-            f"{len(guild.forums)} forum\n{len(guild.stage_channels)} stage\n{len(guild.categories)} categorie"
+            t("server_stats_testo_vocali_forum_stage_categorie", lingua, p1=len(guild.text_channels), p2=len(guild.voice_channels), p3=len(guild.forums), p4=len(guild.stage_channels), p5=len(guild.categories))
         ),
         inline=True,
     )
     embed.add_field(name=_("ruoli"), value=str(len(guild.roles)), inline=True)
-    embed.add_field(name="Emoji", value=f"{len(guild.emojis)} / {guild.emoji_limit}", inline=True)
-    embed.add_field(name="Boost", value=f"Livello {guild.premium_tier} ({guild.premium_subscription_count} boost)", inline=True)
+    embed.add_field(name=t("server_stats_emoji", lingua), value=f"{len(guild.emojis)} / {guild.emoji_limit}", inline=True)
+    embed.add_field(name=t("server_stats_boost", lingua), value=t("server_stats_livello_boost", lingua, premium_tier=guild.premium_tier, premium_subscription_count=guild.premium_subscription_count), inline=True)
     embed.add_field(name=_("creato_il"), value=discord.utils.format_dt(guild.created_at, style="D"), inline=True)
     if ruolo is not None:
         con = len(ruolo.members)
@@ -187,7 +186,7 @@ async def costruisci_vista(
         serie = fill_missing_days(grezze, start=since.date(), end=adesso.date())
         risultato.png = await run_image_task(render_growth_chart, serie, f"{VISTE[vista]} — ultimi {giorni} giorni")
         risultato.intestazione, risultato.righe = ["giorno", "variazione"], [[g.isoformat(), v] for g, v in sorted(serie.items())]
-        _campi_server(embed, guild, ruolo, _)
+        _campi_server(embed, guild, ruolo, _, lingua=await lingua_risposta(guild.id, pubblica=True))
     elif vista == "panoramica":  # STA-001
         messaggi = await activity_stats_repo.by_day(guild.id, dal, "messages")
         vocale = await activity_stats_repo.by_day(guild.id, dal, "voice_minutes")

@@ -18,7 +18,7 @@ from discord.ext import commands
 
 from core.moderation_shadowban import add_roles_se_libero
 from core.command_groups import CogConGruppi, comando_di_gruppo
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.repositories.voice_role_repo import voice_role_repo
 from core.role_safety import check_role_assignable
 from core.ruoli_vocali_logic import (
@@ -158,18 +158,19 @@ class RuoliVocaliCog(CogConGruppi, commands.Cog):
                 "\n".join(righe)[:1900], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE
             )
             return
+        lingua = await lingua_interazione(interaction)
         if canale is None:
-            await interaction.response.send_message("Scegli il canale vocale.", ephemeral=True)
+            await interaction.response.send_message(t("ruoli_vocali_scegli_il_canale_vocale", lingua), ephemeral=True)
             return
         if azione == "togli":
             ruolo_tolto = await voice_role_repo.remove(guild.id, canale.id)
             self._regole.pop(guild.id, None)
             await interaction.response.send_message(
-                "Canale scollegato." if ruolo_tolto else "Quel canale non aveva un ruolo.", ephemeral=True
+                t("ruoli_vocali_canale_scollegato", lingua) if ruolo_tolto else t("ruoli_vocali_quel_canale_non_aveva_un_ruolo", lingua), ephemeral=True
             )
             return
         if ruolo is None:
-            await interaction.response.send_message("Scegli il ruolo da dare.", ephemeral=True)
+            await interaction.response.send_message(t("ruoli_vocali_scegli_il_ruolo_da_dare", lingua), ephemeral=True)
             return
         motivo = check_role_assignable(guild, ruolo, interaction.user, self_service=True)
         if motivo is not None:
@@ -177,12 +178,12 @@ class RuoliVocaliCog(CogConGruppi, commands.Cog):
             return
         if not await voice_role_repo.set(guild.id, canale.id, ruolo.id, interaction.user.id):
             await interaction.response.send_message(
-                f"Questo server ha già {MAX_RUOLI_VOCALI} ruoli vocali: toglierne uno.", ephemeral=True
+                t("ruoli_vocali_questo_server_ha_gia_ruoli_vocali", lingua, max_ruoli_vocali=MAX_RUOLI_VOCALI), ephemeral=True
             )
             return
         self._regole.pop(guild.id, None)
         await interaction.response.send_message(
-            f"Chi entra in {canale.mention} riceve {ruolo.mention} e lo perde quando esce.",
+            t("ruoli_vocali_chi_entra_in_riceve_e_lo", lingua, mention=canale.mention, mention2=ruolo.mention),
             ephemeral=True, allowed_mentions=NESSUNA_MENZIONE,
         )
 
