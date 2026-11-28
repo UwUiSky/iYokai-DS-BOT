@@ -2,7 +2,7 @@
 
 File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero dei comandi. Nomi e descrizioni sono quelli che Discord mostra con il client in questa lingua. Non si modifica a mano: si rigenera dopo ogni modifica ai comandi.
 
-**Totale: 1189 comandi in 61 gruppi.**
+**Totale: 1193 comandi in 61 gruppi.**
 
 ## admin-ai
 
@@ -182,6 +182,10 @@ File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero d
 
 ## admin-bot
 
+- **`/admin-bot alias aggiungi`** — Crea o cambia un alias: un nome breve per un comando.
+- **`/admin-bot alias elenco`** — Mostra gli alias del server.
+- **`/admin-bot alias prefisso`** — Mostra o cambia il prefisso degli alias e dei comandi personalizzati.
+- **`/admin-bot alias togli`** — Toglie un alias (uno di base si spegne soltanto qui).
 - **`/admin-bot lingua set`** — Imposta la lingua di questo server.
 - **`/admin-bot lingua show`** — Mostra la lingua impostata per questo server.
 - **`/admin-bot politica canali`** — Dove il bot risponde ai comandi.

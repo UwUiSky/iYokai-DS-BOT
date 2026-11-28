@@ -1856,6 +1856,17 @@ Scelte che l'owner vede o sente (il resto è nel codice e nei test):
 - **Spegnimento.** Ogni passo ha un tempo massimo (servizi 8 s, bot 15 s, sessioni 8 s, database 8 s); se il pool non si chiude lo si chiude a forza.
 - **Dati.** La pulizia dei dati scaduti e dei server usciti da 90 giorni va a lotti di 5.000 righe, con tempo massimo (2 minuti per server, 30 per giro) e ordine casuale: un server enorme avanza a ogni giro, uno che si inceppa non blocca gli altri. Il giveaway finisce a stati (estrazione, annuncio, fatto): un errore non perde il premio, si riprende al giro dopo (fino a 20 tentativi, poi `fallito` e DM all'owner). Le sottoscrizioni dei feed che ricevono 403/404 da Discord vanno in pausa crescente (10 minuti, 30, 2 ore, 6 ore) e al quinto rifiuto si mettono in pausa. I transcript dei ticket leggono la storia una volta sola, al massimo 10.000 messaggi (poi «troncato»).
 
+## D145 — I comandi nei testi si citano con il segnaposto `{cmd:percorso}` (blocco D2 del consiglio), 25/11/2026, opzione consigliata, da confermare dall'owner
+
+Prima: i testi citavano i comandi con il percorso scritto a mano (`/admin-livelli config`), uguale in tutte le lingue. Ma i nomi dei comandi sono tradotti da Discord: un utente inglese vedeva un nome che nel suo client non esiste.
+Ora:
+- Nei file delle lingue (`testi.json` e le descrizioni di `comandi.json`) si scrive `{cmd:admin-livelli config}` (percorso italiano e vero).
+- `t()` lo trasforma, nella lingua di chi legge, in una **menzione cliccabile** `</admin-livelli config:ID>` se l'ID è noto (il bot lo legge da Discord al primo collegamento, `core/percorsi_comandi.py`); altrimenti in `` `/admin-levels config` `` con i nomi tradotti.
+- Nelle descrizioni dei comandi (che Discord mostra come testo semplice) diventa `/percorso` nella lingua, senza menzione.
+- `scripts/percorsi_nei_testi.py` converte i percorsi vecchi (riordini D60 e D137) e quelli già scritti con i nomi tradotti. Tre cricchetti: nessun percorso scritto a mano, ogni segnaposto punta a un comando vero, ogni nome valido in ogni lingua.
+- `docs/comandi/<lingua>.md` (10 file) si genera con `scripts/elenco_comandi_per_lingua.py`; un test fallisce se è vecchio.
+Cambia per l'owner: i comandi nei messaggi diventano cliccabili; chi aggiunge un comando nuovo in un testo scrive il segnaposto, non il percorso.
+
 ## D146 — Alias a prefisso per i comandi (blocco E, #167), 25/11/2026, opzione consigliata, da confermare dall'owner
 
 Oltre ai 10 comandi diretti (D137) i comandi si possono scrivere nel canale: `!p ciao` fa `/music play ciao`. I messaggi di testo non contano nei 100 comandi di Discord, quindi gli alias non hanno limite di numero.
@@ -1872,14 +1883,3 @@ Se il servizio non risponde, il lavoro si rifiuta con un messaggio chiaro e una 
 avatar, sfondi dei benvenuti e level-up non si disegnano con un ripiego, si saltano. Il servizio lavora
 al massimo su 3 file insieme, con 2 GB di memoria. Il cancello dei download (4 insieme, 48 MiB in volo)
 vale per i log dei messaggi; per ticket, ModMail e backup è il prossimo passo.
-
-## D145 — I comandi nei testi si citano con il segnaposto `{cmd:percorso}` (blocco D2 del consiglio), 25/11/2026, opzione consigliata, da confermare dall'owner
-
-Prima: i testi citavano i comandi con il percorso scritto a mano (`/admin-livelli config`), uguale in tutte le lingue. Ma i nomi dei comandi sono tradotti da Discord: un utente inglese vedeva un nome che nel suo client non esiste.
-Ora:
-- Nei file delle lingue (`testi.json` e le descrizioni di `comandi.json`) si scrive `{cmd:admin-livelli config}` (percorso italiano e vero).
-- `t()` lo trasforma, nella lingua di chi legge, in una **menzione cliccabile** `</admin-livelli config:ID>` se l'ID è noto (il bot lo legge da Discord al primo collegamento, `core/percorsi_comandi.py`); altrimenti in `` `/admin-levels config` `` con i nomi tradotti.
-- Nelle descrizioni dei comandi (che Discord mostra come testo semplice) diventa `/percorso` nella lingua, senza menzione.
-- `scripts/percorsi_nei_testi.py` converte i percorsi vecchi (riordini D60 e D137) e quelli già scritti con i nomi tradotti. Tre cricchetti: nessun percorso scritto a mano, ogni segnaposto punta a un comando vero, ogni nome valido in ogni lingua.
-- `docs/comandi/<lingua>.md` (10 file) si genera con `scripts/elenco_comandi_per_lingua.py`; un test fallisce se è vecchio.
-Cambia per l'owner: i comandi nei messaggi diventano cliccabili; chi aggiunge un comando nuovo in un testo scrive il segnaposto, non il percorso.
