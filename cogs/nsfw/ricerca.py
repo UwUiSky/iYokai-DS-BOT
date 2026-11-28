@@ -56,8 +56,7 @@ class VistaSegnala(BaseView):
         invio, ovunque = esito
         dove = "in tutti i server" if ovunque else "in questo server"
         await interaction.followup.send(
-            f"Contenuto tolto e bloccato {dove}. Se pensi che sia illegale, segnalalo anche a Discord: "
-            "https://dis.gd/request",
+            await testo_per(interaction, "nsfw_ricerca_contenuto_tolto_e_bloccato_se", dove=dove),
             ephemeral=True,
         )
         if ovunque:  # oltre il tetto niente DM all'owner: il bottone non diventa un modo per riempirgli i DM
@@ -136,7 +135,7 @@ class NsfwCog(commands.Cog):
         if not await self._solo_staff(interaction):
             return
         if accesa and not conferma:
-            await interaction.response.send_message(AVVISO_ATTIVA + "\nRipeti il comando con `conferma: True`.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "nsfw_ricerca_ripeti_il_comando_con_conferma", avviso_attiva=AVVISO_ATTIVA), ephemeral=True)
             return
         await servizio.imposta_attivo(interaction.guild.id, accesa, interaction.user.id)
         testo = "Istanza NSFW accesa." if accesa else "Istanza NSFW spenta: anche le pubblicazioni automatiche sono ferme."

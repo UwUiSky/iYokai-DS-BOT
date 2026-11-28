@@ -303,7 +303,7 @@ class DivertimentoCog(commands.Cog):
             await interaction.followup.send(await testo_per(interaction, "app_fun_nessun_risultato"), ephemeral=True)
             return
         nome_file = f"pixabay.{risultato.estensione}"
-        embed = discord.Embed(description=f"[Pixabay]({risultato.pagina})", color=discord.Color.blue())
+        embed = discord.Embed(description=await testo_per(interaction, "userapp_divertimento_pixabay", pagina=risultato.pagina), color=discord.Color.blue())
         embed.set_image(url=f"attachment://{nome_file}")
         await interaction.followup.send(
             embed=embed, file=discord.File(io.BytesIO(risultato.dati), filename=nome_file), ephemeral=privata

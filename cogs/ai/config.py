@@ -41,6 +41,7 @@ from core.repositories.ai_repo import ai_repo
 from core.repositories.output_channel_repo import output_channel_repo
 from core.ui_base import BaseModal, BaseView
 from core.giro_periodico import giro_periodico
+from core.i18n import testo_per
 
 logger = logging.getLogger("iyokai.ai_config")
 
@@ -60,7 +61,7 @@ class _ConsensoView(BaseView):
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         if interaction.user.id != self.autore_id:
-            await interaction.response.send_message("Solo chi ha avviato il comando può confermare.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_config_solo_chi_ha_avviato_il_comando_puo"), ephemeral=True)
             return False
         return await super().interaction_check(interaction)
 
@@ -76,12 +77,12 @@ class _ConoscenzaModal(BaseModal, title="Nuova voce della base di conoscenza"):
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
         if await ai_repo.conoscenza_conta(interaction.guild_id) >= MAX_CONOSCENZA:
-            await interaction.response.send_message(f"Al massimo {MAX_CONOSCENZA} voci: togline una prima.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_config_al_massimo_voci_togline_una_prima", max_conoscenza=MAX_CONOSCENZA), ephemeral=True)
             return
         voce = await ai_repo.conoscenza_aggiungi(
             interaction.guild_id, self.titolo.value.strip(), self.testo.value.strip(), interaction.user.id
         )
-        await interaction.response.send_message(f"Voce #{voce} aggiunta.", ephemeral=True)
+        await interaction.response.send_message(await testo_per(interaction, "ai_config_voce_aggiunta", voce=voce), ephemeral=True)
 
 
 class _CostruisciView(BaseView):
@@ -92,13 +93,13 @@ class _CostruisciView(BaseView):
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         if interaction.user.id != self.autore_id:
-            await interaction.response.send_message("Solo chi ha avviato il comando può confermare.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_config_solo_chi_ha_avviato_il_comando_puo"), ephemeral=True)
             return False
         return await super().interaction_check(interaction)
 
     @discord.ui.button(label="Crea tutto", style=discord.ButtonStyle.success)
     async def crea(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
-        await interaction.response.edit_message(content="Creo ruoli e canali…", view=None)
+        await interaction.response.edit_message(content=await testo_per(interaction, "ai_config_creo_ruoli_e_canali"), view=None)
         motivo = f"Costruzione con l'AI chiesta da {interaction.user} ({interaction.user.id})"
         creati, falliti = 0, 0
         guild = interaction.guild
@@ -125,12 +126,12 @@ class _CostruisciView(BaseView):
                 except discord.HTTPException:
                     falliti += 1
         await interaction.edit_original_response(
-            content=f"Fatto: {creati} creati" + (f", {falliti} non riusciti (permessi del bot?)." if falliti else ".")
+            content=await testo_per(interaction, "ai_config_fatto_creati", creati=creati, p2=f', {falliti} non riusciti (permessi del bot?).' if falliti else '.')
         )
 
     @discord.ui.button(label="Annulla", style=discord.ButtonStyle.secondary)
     async def annulla(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
-        await interaction.response.edit_message(content="Annullato: non ho creato niente.", embed=None, view=None)
+        await interaction.response.edit_message(content=await testo_per(interaction, "ai_config_annullato_non_ho_creato_niente"), embed=None, view=None)
 
 
 class AiConfigCog(CogConGruppi, commands.Cog):
@@ -166,35 +167,33 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         await interaction.response.defer(ephemeral=True)
         servizio = servizio_ai()
         cfg = await ai_repo.get_config(interaction.guild_id)
-        embed = discord.Embed(title="Intelligenza artificiale", color=discord.Color.blurple())
+        embed = discord.Embed(title=await testo_per(interaction, "ai_config_intelligenza_artificiale"), color=discord.Color.blurple())
         fornitori = servizio.motore.fornitori
         embed.add_field(
-            name="Fornitori",
+            name=await testo_per(interaction, "ai_config_fornitori"),
             value=taglia(", ".join(f"{f.nome} ({f.fascia})" for f in fornitori), 1000) if fornitori
-            else "Nessuno: l'AI non è configurata dal proprietario del bot.",
+            else await testo_per(interaction, "ai_config_nessuno_l_ai_non_e_configurata_dal"),
             inline=False,
         )
-        embed.add_field(name="Stato", value="accesa" if cfg.attivo else "spenta")
+        embed.add_field(name=await testo_per(interaction, "ricerca_stato"), value=await testo_per(interaction, "ricerca_accesa") if cfg.attivo else await testo_per(interaction, "ricerca_spenta"))
         if cfg.prova_inizio is not None:
             fine = int(cfg.prova_inizio.timestamp()) + GIORNI_PROVA * 86400
             embed.add_field(
-                name="Prova gratuita",
-                value=f"fino a <t:{fine}:D>" if prova_attiva(cfg.prova_inizio) else "finita",
+                name=await testo_per(interaction, "ai_config_prova_gratuita"),
+                value=await testo_per(interaction, "ai_config_fino_a_t_d", fine=fine) if prova_attiva(cfg.prova_inizio) else await testo_per(interaction, "ai_config_finita"),
             )
-        embed.add_field(name="Privacy", value=cfg.privacy.replace("_", " "))
-        embed.add_field(name="Memoria", value=f"{cfg.conservazione_minuti} min")
+        embed.add_field(name=await testo_per(interaction, "ai_config_privacy"), value=cfg.privacy.replace("_", " "))
+        embed.add_field(name=await testo_per(interaction, "ai_config_memoria"), value=await testo_per(interaction, "ai_config_min", conservazione_minuti=cfg.conservazione_minuti))
         embed.add_field(
-            name="Limiti",
-            value=f"tetto {cfg.tetto_mensile_cent / 100:.2f} € al mese · {cfg.quota_utente_giorno} al giorno · "
-            f"{cfg.quota_utente_30g} ogni 30 giorni · {cfg.quota_funzione_giorno} per funzione · "
-            f"{cfg.quota_immagini_settimana} immagini a settimana",
+            name=await testo_per(interaction, "ai_config_limiti"),
+            value=await testo_per(interaction, "ai_config_tetto_al_mese_al_giorno_ogni_30", p1=cfg.tetto_mensile_cent / 100, quota_utente_giorno=cfg.quota_utente_giorno, quota_utente_30g=cfg.quota_utente_30g, quota_funzione_giorno=cfg.quota_funzione_giorno, quota_immagini_settimana=cfg.quota_immagini_settimana),
             inline=False,
         )
         lore = await lore_del_server(interaction.guild_id, cfg)
-        embed.add_field(name="Lore", value=taglia(lore, 1000) if lore else "nessuna", inline=False)
+        embed.add_field(name=await testo_per(interaction, "ai_config_lore"), value=taglia(lore, 1000) if lore else await testo_per(interaction, "amregole_e_nessuna"), inline=False)
         righe = await ai_repo.riepilogo_mese(interaction.guild_id)
         embed.add_field(
-            name="Uso del mese",
+            name=await testo_per(interaction, "ai_config_uso_del_mese"),
             value=taglia("\n".join(
                 f"{r['fornitore']}: {r['richieste']} richieste, {r['token'] or 0} token, {_euro(r['spesa'])}" for r in righe
             ) or "nessuna richiesta", 1000),
@@ -204,14 +203,14 @@ class AiConfigCog(CogConGruppi, commands.Cog):
             tutte = await ai_repo.riepilogo_mese(None)
             stati = [servizio.motore.stato.riepilogo(f) for f in fornitori]
             embed.add_field(
-                name="Tutti i server (solo owner)",
+                name=await testo_per(interaction, "ai_config_tutti_i_server_solo_owner"),
                 value=taglia("\n".join(
                     f"{r['fornitore']}: {r['richieste']} richieste, {_euro(r['spesa'])}" for r in tutte
                 ) or "nessuna richiesta", 1000),
                 inline=False,
             )
             embed.add_field(
-                name="Quote di oggi (solo owner)",
+                name=await testo_per(interaction, "ai_config_quote_di_oggi_solo_owner"),
                 value=taglia("\n".join(
                     f"{f.nome}: {s['richieste_oggi']} rich., uso {s['uso']:.0%}{' · in pausa' if s['in_pausa'] else ''}"
                     for f, s in zip(fornitori, stati)
@@ -226,9 +225,9 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         if not acceso:
             await interaction.response.send_message(await spegni_ai(interaction.guild_id, interaction.user.id), ephemeral=True)
             return
-        embed = discord.Embed(title="Consenso all'uso dell'AI", description=TESTO_CONSENSO, color=discord.Color.orange())
+        embed = discord.Embed(title=await testo_per(interaction, "ai_config_consenso_all_uso_dell_ai"), description=TESTO_CONSENSO, color=discord.Color.orange())
         if not servizio_ai().configurato:
-            embed.add_field(name="Nota", value="Il proprietario del bot non ha ancora configurato fornitori AI.")
+            embed.add_field(name=await testo_per(interaction, "scheda_azione_nota"), value=await testo_per(interaction, "ai_config_il_proprietario_del_bot_non_ha"))
         await interaction.response.send_message(embed=embed, view=_ConsensoView(interaction.user.id), ephemeral=True)
 
     @comando_di_gruppo("owner", nome="manutenzione", descrizione="Mette l'AI in manutenzione ovunque.", sottogruppo=SOTTOGRUPPI["owner ai"])
@@ -237,11 +236,11 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         self, interaction: discord.Interaction, acceso: bool, messaggio: app_commands.Range[str, 1, 300] | None = None
     ) -> None:
         if interaction.user.id != config.OWNER_ID:
-            await interaction.response.send_message("Questo comando è solo del proprietario del bot.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_boss_questo_comando_e_solo_del"), ephemeral=True)
             return
         await imposta_manutenzione_ai(acceso, messaggio or "", interaction.user.id)
         await interaction.response.send_message(
-            "AI in manutenzione in tutti i server." if acceso else "AI di nuovo in servizio.", ephemeral=True
+            await testo_per(interaction, "ai_config_ai_in_manutenzione_in_tutti_i") if acceso else await testo_per(interaction, "ai_config_ai_di_nuovo_in_servizio"), ephemeral=True
         )
 
     @autocomplete_protetto(Livello.OWNER)
@@ -265,7 +264,7 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         tetto_token: app_commands.Range[int, 100, 4000] | None = None, togli_tetto: bool = False,
     ) -> None:
         if interaction.user.id != config.OWNER_ID:
-            await interaction.response.send_message("Questo comando è solo del proprietario del bot.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_boss_questo_comando_e_solo_del"), ephemeral=True)
             return
         if fornitore is not None or tetto_token is not None or togli_tetto:
             errore = await imposta_scelte_owner(
@@ -287,7 +286,7 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         spenti = [c for c in cfg.canali_spenti if c != canale.id]
         if not acceso:
             if len(spenti) >= MAX_CANALI_SPENTI:
-                await interaction.response.send_message(f"Al massimo {MAX_CANALI_SPENTI} canali con l'AI spenta.", ephemeral=True)
+                await interaction.response.send_message(await testo_per(interaction, "ai_config_al_massimo_canali_con_l_ai_spenta", max_canali_spenti=MAX_CANALI_SPENTI), ephemeral=True)
                 return
             spenti.append(canale.id)
         validi = {c.id for c in interaction.guild.text_channels} | {canale.id}
@@ -323,10 +322,10 @@ class AiConfigCog(CogConGruppi, commands.Cog):
             }.items() if v is not None
         }
         if not campi:
-            await interaction.response.send_message("Indica almeno un valore. Lo stato attuale è in `/admin-ai stato`.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_config_indica_almeno_un_valore_lo_stato"), ephemeral=True)
             return
         await imposta_scelte(interaction.guild_id, **campi)
-        await interaction.response.send_message("Limiti salvati.", ephemeral=True)
+        await interaction.response.send_message(await testo_per(interaction, "ai_config_limiti_salvati"), ephemeral=True)
 
     @comando_di_gruppo("admin-ai", nome="privacy", descrizione="Messaggi degli utenti all'AI, memoria e lunghezza delle risposte.")
     @app_commands.describe(
@@ -344,10 +343,10 @@ class AiConfigCog(CogConGruppi, commands.Cog):
     ) -> None:
         campi = {k: v for k, v in {"privacy": livello, "conservazione_minuti": memoria_minuti, "lunghezza": lunghezza}.items() if v is not None}
         if not campi:
-            await interaction.response.send_message("Indica almeno un valore.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_config_indica_almeno_un_valore"), ephemeral=True)
             return
         await imposta_scelte(interaction.guild_id, **campi)
-        await interaction.response.send_message("Scelte salvate.", ephemeral=True)
+        await interaction.response.send_message(await testo_per(interaction, "ai_config_scelte_salvate"), ephemeral=True)
 
     @comando_di_gruppo("admin-ai", nome="lore", descrizione="Tono e ambientazione del server per ogni testo dell'AI.")
     @app_commands.describe(
@@ -389,13 +388,13 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         if azione == "aggiungi":
             if voce not in parole:
                 if len(parole) >= MAX_PAROLE_VIETATE:
-                    await interaction.response.send_message(f"Al massimo {MAX_PAROLE_VIETATE} voci.", ephemeral=True)
+                    await interaction.response.send_message(await testo_per(interaction, "ai_config_al_massimo_voci", max_parole_vietate=MAX_PAROLE_VIETATE), ephemeral=True)
                     return
                 parole.append(voce)
         else:
             parole = [p for p in parole if p != voce]
         await imposta_parole_vietate(interaction.guild_id, "\n".join(parole))
-        await interaction.response.send_message("Elenco aggiornato.", ephemeral=True)
+        await interaction.response.send_message(await testo_per(interaction, "ai_config_elenco_aggiornato"), ephemeral=True)
 
     @comando_di_gruppo("admin-ai", nome="funzioni", descrizione="Accende le funzioni automatiche: risposta alla menzione, bandiere.")
     @app_commands.describe(funzione="menzione: il bot risponde quando lo nomini; bandiere: traduce chi reagisce con una bandiera", acceso="Sì o no")
@@ -416,7 +415,7 @@ class AiConfigCog(CogConGruppi, commands.Cog):
             return
         elenco = ", ".join(spente) or "nessuna"
         await interaction.response.send_message(
-            f"{funzione}: {'accesa' if acceso else 'spenta'}. Funzioni spente: {elenco}.", ephemeral=True
+            await testo_per(interaction, "ai_config_funzioni_spente", funzione=funzione, p2='accesa' if acceso else 'spenta', elenco=elenco), ephemeral=True
         )
 
     @comando_di_gruppo("admin-ai", nome="moderazione", descrizione="L'AI segnala allo staff i messaggi sospetti di un canale.")
@@ -431,13 +430,12 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         canali = [c for c in cfg.moderazione_canali if c != canale.id]
         if acceso:
             if len(canali) >= MAX_CANALI_MODERAZIONE:
-                await interaction.response.send_message(f"Al massimo {MAX_CANALI_MODERAZIONE} canali.", ephemeral=True)
+                await interaction.response.send_message(await testo_per(interaction, "ai_config_al_massimo_canali", max_canali_moderazione=MAX_CANALI_MODERAZIONE), ephemeral=True)
                 return
             canali.append(canale.id)
         await ai_repo.imposta(interaction.guild_id, moderazione_canali=tuple(canali))
         await interaction.response.send_message(
-            f"Sorveglianza AI {'accesa' if acceso else 'spenta'} in {canale.mention}. Le segnalazioni vanno nel "
-            "canale scelto (o in quello dei log); lo staff decide.", ephemeral=True,
+            await testo_per(interaction, "ai_config_sorveglianza_ai_in_le_segnalazioni", p1='accesa' if acceso else 'spenta', mention=canale.mention), ephemeral=True,
         )
 
     @comando_di_gruppo("admin-ai", nome="traduzione", descrizione="Traduce da solo ogni messaggio di un canale in una lingua.")
@@ -445,14 +443,14 @@ class AiConfigCog(CogConGruppi, commands.Cog):
     @app_commands.autocomplete(lingua=_lingue)
     async def traduzione(self, interaction: discord.Interaction, canale: discord.TextChannel, lingua: app_commands.Range[str, 2, 5] | None = None) -> None:
         if lingua is not None and lingua not in LINGUE:
-            await interaction.response.send_message("Lingua non riconosciuta: scegli dall'elenco.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_config_lingua_non_riconosciuta_scegli"), ephemeral=True)
             return
         await ai_repo.traduzione_imposta(interaction.guild_id, canale.id, lingua)
         cog = self.bot.get_cog("AiTraduzioneCog")
         if cog is not None:
             await cog.ricarica_canali()
         await interaction.response.send_message(
-            f"Traduzione automatica in {canale.mention}: {nome_lingua(lingua) if lingua else 'spenta'}.", ephemeral=True
+            await testo_per(interaction, "ai_config_traduzione_automatica_in", mention=canale.mention, p2=nome_lingua(lingua) if lingua else 'spenta'), ephemeral=True
         )
 
     @comando_di_gruppo("admin-ai", nome="personaggio", descrizione="Installa, toglie o cancella un personaggio AI del server.")
@@ -465,7 +463,7 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         else:
             ok = await ai_repo.personaggio_installa(interaction.guild_id, nome, azione == "installa")
         await interaction.response.send_message(
-            f"Personaggio «{nome}»: {azione} fatto." if ok else "Personaggio non trovato.", ephemeral=True,
+            await testo_per(interaction, "ai_config_personaggio_fatto", nome=nome, azione=azione) if ok else await testo_per(interaction, "ai_config_personaggio_non_trovato"), ephemeral=True,
             allowed_mentions=NESSUNA_MENZIONE,
         )
 
@@ -482,13 +480,13 @@ class AiConfigCog(CogConGruppi, commands.Cog):
             return
         proposta = leggi_proposta_server(risposta.testo)
         if proposta is None:
-            await interaction.followup.send("L'AI non ha dato una proposta leggibile: riprova con altre parole.", ephemeral=True)
+            await interaction.followup.send(await testo_per(interaction, "ai_config_l_ai_non_ha_dato_una_proposta"), ephemeral=True)
             return
         righe = [f"**Ruoli:** {', '.join(proposta.ruoli) or 'nessuno'}"]
         for nome_cat, canali in proposta.categorie:
             righe.append(f"**{nome_cat}**: " + ", ".join(f"{'🔊' if t == 'voce' else '#'}{n}" for n, t in canali))
-        embed = discord.Embed(title="Proposta per il server", description=taglia("\n".join(righe)), color=discord.Color.blurple())
-        embed.set_footer(text=f"{len(proposta.ruoli)} ruoli, {len(proposta.categorie)} categorie, {proposta.canali_totali} canali. Niente si crea senza conferma.")
+        embed = discord.Embed(title=await testo_per(interaction, "ai_config_proposta_per_il_server"), description=taglia("\n".join(righe)), color=discord.Color.blurple())
+        embed.set_footer(text=await testo_per(interaction, "ai_config_ruoli_categorie_canali_niente_si", p1=len(proposta.ruoli), p2=len(proposta.categorie), canali_totali=proposta.canali_totali))
         await interaction.followup.send(embed=embed, view=_CostruisciView(interaction.user.id, proposta), ephemeral=True)
 
     # ------------------------------------------------------------ base di conoscenza
@@ -508,7 +506,7 @@ class AiConfigCog(CogConGruppi, commands.Cog):
     @app_commands.describe(numero="Il numero della voce (da elenco)")
     async def conoscenza_togli(self, interaction: discord.Interaction, numero: app_commands.Range[int, 1, 2_000_000_000]) -> None:
         ok = await ai_repo.conoscenza_togli(interaction.guild_id, numero)
-        await interaction.response.send_message("Voce tolta." if ok else "Voce non trovata.", ephemeral=True)
+        await interaction.response.send_message(await testo_per(interaction, "ai_config_voce_tolta") if ok else await testo_per(interaction, "ai_config_voce_non_trovata"), ephemeral=True)
 
     # ------------------------------------------------------------ controllo orario delle chiavi
     @giro_periodico(hours=1)

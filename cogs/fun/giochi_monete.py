@@ -83,7 +83,7 @@ async def esegui_partita(interaction: discord.Interaction, gioco: str, titolo: s
         verdetto, colore = f"💸 -**{puntata}** {moneta}", discord.Color.red()
     embed = discord.Embed(
         title=f"{titolo} — {puntata}",
-        description=f"{esito.descrizione}\n\n{verdetto}\nSaldo: **{saldo}** {moneta}",
+        description=await testo_per(interaction, "fun_giochi_monete_saldo", descrizione=esito.descrizione, verdetto=verdetto, saldo=saldo, moneta=moneta),
         color=colore,
     )
     embed.set_footer(text=await testo_per(interaction, "gm_avviso", pubblica=True))

@@ -31,6 +31,7 @@ from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.premium import requires_module
 from core.repositories.ai_repo import ai_repo
 from core.traduzione_gruppo_logic import ATTESA_SECONDI, RaccoltaMessaggi
+from core.i18n import testo_per
 
 logger = logging.getLogger("iyokai.ai_traduzione")
 
@@ -94,7 +95,7 @@ class AiTraduzioneCog(CogConGruppi, commands.Cog):
     @requires_module(MODULO_AI)
     async def traduci(self, interaction: discord.Interaction, testo: app_commands.Range[str, 1, 1500], lingua: app_commands.Range[str, 2, 5]) -> None:
         if lingua not in LINGUE:
-            await interaction.response.send_message("Lingua non riconosciuta: scegli dall'elenco.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_config_lingua_non_riconosciuta_scegli"), ephemeral=True)
             return
         await interaction.response.defer(ephemeral=True)
         risposta, locale = await chiedi(richiesta_da(

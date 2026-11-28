@@ -1511,7 +1511,7 @@ class MusicCog(CogConGruppi, commands.Cog):
         livello = clamp_volume(level, impostazioni)  # MUS-047
         await player.set_volume(livello)
         limite = " (il massimo scelto dal server)" if livello < level else ""
-        await interaction.followup.send(f"🔊 Volume impostato a {livello}{limite}.")
+        await interaction.followup.send(await testo_per(interaction, "music_player_volume_impostato_a", livello=livello, limite=limite))
 
     @comando_di_gruppo(
         "music",
@@ -1899,7 +1899,7 @@ class MusicCog(CogConGruppi, commands.Cog):
     ) -> None:
         if query.strip().startswith("local:"):
             await interaction.response.send_message(
-                "Per i file della cartella inediti usa /owner-radio add-local.", ephemeral=True
+                await testo_per(interaction, "music_player_per_i_file_della_cartella_inediti"), ephemeral=True
             )
             return
 
@@ -1917,8 +1917,7 @@ class MusicCog(CogConGruppi, commands.Cog):
             added_by=interaction.user.id,
         )
         await interaction.followup.send(
-            f"✅ Aggiunta **{truncate_title(label or traccia.title, 200)}** "
-            f"alla playlist della radio (ID `{track_id}`)."
+            await testo_per(interaction, "music_player_aggiunta_alla_playlist_della_radio", p1=truncate_title(label or traccia.title, 200), track_id=track_id)
         )
 
     @comando_di_gruppo(
@@ -1936,8 +1935,7 @@ class MusicCog(CogConGruppi, commands.Cog):
     ) -> None:
         if not config.MAIN_RADIO_LOCAL_FOLDER:
             await interaction.response.send_message(
-                "MAIN_RADIO_LOCAL_FOLDER non è configurata — nessuna cartella inediti "
-                "impostata su questa istanza.",
+                await testo_per(interaction, "music_player_main_radio_local_folder_non_e"),
                 ephemeral=True,
             )
             return
@@ -1949,7 +1947,7 @@ class MusicCog(CogConGruppi, commands.Cog):
             (cartella / filename).resolve().is_relative_to(cartella)
         ):
             await interaction.response.send_message(
-                "Nome file non valido.", ephemeral=True
+                await testo_per(interaction, "music_player_nome_file_non_valido"), ephemeral=True
             )
             return
 
@@ -1963,8 +1961,7 @@ class MusicCog(CogConGruppi, commands.Cog):
         traccia = await self._resolve_radio_track(identificatore)
         if traccia is None:
             await interaction.followup.send(
-                f"Impossibile trovare o leggere `{filename}` nella cartella inediti — "
-                f"verifica che il nodo Lavalink locale sia attivo e che il file esista lì."
+                await testo_per(interaction, "music_player_impossibile_trovare_o_leggere", filename=filename)
             )
             return
 
@@ -1975,7 +1972,7 @@ class MusicCog(CogConGruppi, commands.Cog):
             added_by=interaction.user.id,
         )
         await interaction.followup.send(
-            f"✅ Aggiunto **{label or filename}** alla playlist della radio (ID `{track_id}`)."
+            await testo_per(interaction, "music_player_aggiunto_alla_playlist_della_radio", p1=label or filename, track_id=track_id)
         )
 
     @comando_di_gruppo(
@@ -1989,10 +1986,10 @@ class MusicCog(CogConGruppi, commands.Cog):
     ) -> None:
         rimossa = await main_radio_repo.remove_track(track_id)
         if rimossa:
-            await interaction.response.send_message("Traccia rimossa.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "music_player_traccia_rimossa"), ephemeral=True)
         else:
             await interaction.response.send_message(
-                "Nessuna traccia trovata con questo ID.", ephemeral=True
+                await testo_per(interaction, "music_player_nessuna_traccia_trovata_con_questo"), ephemeral=True
             )
 
     @comando_di_gruppo(
@@ -2004,7 +2001,7 @@ class MusicCog(CogConGruppi, commands.Cog):
         tracce = await main_radio_repo.list_tracks()
         if not tracce:
             await interaction.response.send_message(
-                "La playlist della radio è vuota. Usa /owner-radio add-track o add-local.",
+                await testo_per(interaction, "music_player_la_playlist_della_radio_e_vuota"),
                 ephemeral=True,
             )
             return
@@ -2056,14 +2053,14 @@ class MusicCog(CogConGruppi, commands.Cog):
 
         if guild.voice_client is not None:
             await interaction.response.send_message(
-                "La radio è già attiva su questo server. Usa /owner-radio stop per fermarla prima.",
+                await testo_per(interaction, "music_player_la_radio_e_gia_attiva_su_questo"),
                 ephemeral=True,
             )
             return
 
         if not await main_radio_repo.list_tracks():
             await interaction.response.send_message(
-                "La playlist della radio è vuota. Usa /owner-radio add-track o add-local prima.",
+                await testo_per(interaction, "music_player_la_playlist_della_radio_e_vuota_2"),
                 ephemeral=True,
             )
             return
@@ -2199,7 +2196,7 @@ class MusicCog(CogConGruppi, commands.Cog):
         player: wavelink.Player | None = guild.voice_client  # type: ignore[assignment]
         if player is None:
             await interaction.response.send_message(
-                "La radio non è attiva su questo server.", ephemeral=True
+                await testo_per(interaction, "music_player_la_radio_non_e_attiva_su_questo"), ephemeral=True
             )
             return
 
@@ -2210,7 +2207,7 @@ class MusicCog(CogConGruppi, commands.Cog):
         # ferma solo perché un ascoltatore spegne la radiolina.
         player.queue.clear()
         await player.disconnect()
-        await interaction.response.send_message("👋 Uscito dalla radio.")
+        await interaction.response.send_message(await testo_per(interaction, "music_player_uscito_dalla_radio"))
 
 
 async def setup(bot: commands.Bot) -> None:

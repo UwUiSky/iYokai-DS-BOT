@@ -16,6 +16,7 @@ from core import segnalazioni_logic as logica
 from core.ai_servizio import RichiestaAI
 from core.command_access import Livello, puo_usare
 from core.ui_base import BaseView
+from core.i18n import testo_per
 
 CAMPO = "Etichetta"
 ID_MENU = "airep:cat"
@@ -43,11 +44,11 @@ class _Categoria(discord.ui.Select):
 
     async def callback(self, interaction: discord.Interaction) -> None:
         if not await puo_usare(interaction, Livello.MOD):
-            await interaction.response.send_message("Lo può cambiare solo lo staff.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_segnalazioni_lo_puo_cambiare_solo_lo_staff"), ephemeral=True)
             return
         embed = interaction.message.embeds[0] if interaction.message and interaction.message.embeds else None
         if embed is None:
-            await interaction.response.send_message("Messaggio non valido.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_segnalazioni_messaggio_non_valido"), ephemeral=True)
             return
         scelta = self.values[0]
         for i, campo in enumerate(embed.fields):

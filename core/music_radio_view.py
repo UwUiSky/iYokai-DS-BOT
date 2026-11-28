@@ -11,16 +11,17 @@ from __future__ import annotations
 import discord
 
 from core.ui_base import BaseView
+from core.i18n import t, testo_per
 
 
-def pagina_embed(pagine: list[str], indice: int) -> discord.Embed:
+def pagina_embed(pagine: list[str], indice: int, lingua: str = "it") -> discord.Embed:
     embed = discord.Embed(
-        title="📻 Playlist della radio",
+        title=t("music_radio_view_playlist_della_radio", lingua),
         description=pagine[indice],
         color=discord.Color.blurple(),
     )
     if len(pagine) > 1:
-        embed.set_footer(text=f"Pagina {indice + 1}/{len(pagine)}")
+        embed.set_footer(text=t("music_radio_view_pagina", lingua, p1=indice + 1, p2=len(pagine)))
     return embed
 
 
@@ -39,7 +40,7 @@ class RadioListView(BaseView):
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         if interaction.user.id != self.user_id:
             await interaction.response.send_message(
-                "Questo elenco è di chi ha usato il comando.", ephemeral=True
+                await testo_per(interaction, "mondo_radio_di_altri"), ephemeral=True
             )
             return False
         return await super().interaction_check(interaction)

@@ -351,7 +351,7 @@ class MusicControlloCog(CogConGruppi, commands.Cog):
             description=tronca_testo(grezzo),
             color=discord.Color.blurple(),
         )
-        embed.set_footer(text="LRCLIB")
+        embed.set_footer(text=await testo_per(interaction, "music_controllo_lrclib"))
         await interaction.followup.send(embed=embed, ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
     @comando_di_gruppo(

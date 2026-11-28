@@ -16,6 +16,7 @@ from core.ai_impostazioni import imposta_lore
 from core.ai_testi_logic import TEMI
 from core.repositories.ai_repo import ai_repo
 from core.ui_base import BaseView
+from core.i18n import testo_per
 
 logger = logging.getLogger("iyokai.ai_lore_setup")
 
@@ -37,7 +38,7 @@ class _ScegliTema(discord.ui.Select):
         await imposta_lore(interaction.guild_id, tema, None, nomi_a_tema=False)
         self.view.stop()
         await interaction.response.edit_message(
-            content=f"Tema «{tema}» salvato. Con `/admin-ai lore` puoi aggiungere parole tue o far dare il nome alla moneta.", view=None
+            content=await testo_per(interaction, "ai_lore_setup_tema_salvato_con_admin_ai_lore", tema=tema), view=None
         )
 
 
@@ -49,7 +50,7 @@ class TemaSetupView(BaseView):
     @discord.ui.button(label="Salta", style=discord.ButtonStyle.secondary)
     async def salta(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self.stop()
-        await interaction.response.edit_message(content="Va bene: resta il tema Yokai.", view=None)
+        await interaction.response.edit_message(content=await testo_per(interaction, "ai_lore_setup_va_bene_resta_il_tema_yokai"), view=None)
 
 
 async def proponi_tema(interaction: discord.Interaction) -> bool:

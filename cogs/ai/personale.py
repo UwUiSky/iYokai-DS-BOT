@@ -15,6 +15,7 @@ from cogs.ai._comune import SOTTO_AI, registra_modulo_ai
 from core.ai_servizio import servizio_ai
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.repositories.ai_repo import ai_repo
+from core.i18n import testo_per
 
 
 class AiPersonaleCog(CogConGruppi, commands.Cog):
@@ -28,7 +29,7 @@ class AiPersonaleCog(CogConGruppi, commands.Cog):
     )
     async def preferenza(self, interaction: discord.Interaction, acceso: bool | None = None, stile: bool | None = None) -> None:
         if acceso is None and stile is None:
-            await interaction.response.send_message("Indica almeno una scelta.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_personale_indica_almeno_una_scelta"), ephemeral=True)
             return
         righe = []
         if acceso is not None:

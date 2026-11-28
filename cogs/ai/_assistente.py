@@ -32,6 +32,7 @@ from core.database import db
 from core.premium import guild_has_premium_access, registry
 from core.repositories.ai_repo import ai_repo
 from core.ui_base import BaseView
+from core.i18n import testo_per
 
 logger = logging.getLogger("iyokai.ai_ricerca")
 
@@ -152,16 +153,16 @@ class _AttivaModulo(discord.ui.Button):
 
     async def callback(self, interaction: discord.Interaction) -> None:
         if interaction.guild_id is None or not await puo_usare(interaction, Livello.ADMIN):
-            await interaction.response.send_message("Solo chi amministra il server può accendere un modulo.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_assistente_solo_chi_amministra_il_server_puo"), ephemeral=True)
             return
         try:
             await imposta_modulo(interaction.client, interaction.guild_id, self.modulo, True, interaction.user.id)
         except ImpostazioneNonValida:  # modulo di sicurezza senza il livello SECURITY
-            await interaction.response.send_message("Per i moduli di sicurezza serve il permesso «Amministratore».", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_assistente_per_i_moduli_di_sicurezza_serve_il"), ephemeral=True)
             return
         self.disabled = True
         await interaction.response.edit_message(view=self.view)
-        await interaction.followup.send(f"Modulo «{self.modulo}» acceso.", ephemeral=True)
+        await interaction.followup.send(await testo_per(interaction, "ai_assistente_modulo_acceso", modulo=self.modulo), ephemeral=True)
 
 
 class _ConfiguraTutto(discord.ui.Button):
@@ -172,7 +173,7 @@ class _ConfiguraTutto(discord.ui.Button):
 
     async def callback(self, interaction: discord.Interaction) -> None:
         if interaction.guild_id is None or not await puo_usare(interaction, Livello.ADMIN):
-            await interaction.response.send_message("Solo chi amministra il server può configurare.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_assistente_solo_chi_amministra_il_server_puo_2"), ephemeral=True)
             return
         acceso = []
         for modulo in self.moduli:

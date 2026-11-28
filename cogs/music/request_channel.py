@@ -23,7 +23,7 @@ from discord.ext import commands
 
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import t, testo_per
 from core.music_request_logic import (
     MODO_CODA,
     PAUSA_RICHIESTE,
@@ -59,7 +59,7 @@ _MODO_WAVELINK = {
 }
 
 
-def embed_player(stato) -> discord.Embed:
+def embed_player(stato, lingua: str = "it") -> discord.Embed:
     contenuto = contenuto_player(stato)
     embed = discord.Embed(
         title=contenuto["titolo"],
@@ -68,7 +68,7 @@ def embed_player(stato) -> discord.Embed:
     )
     for nome, valore in contenuto["campi"]:
         embed.add_field(name=nome, value=valore, inline=nome != "In coda")
-    embed.set_footer(text="Scrivi un titolo o un link in questo canale per metterlo in coda.")
+    embed.set_footer(text=t("music_request_channel_scrivi_un_titolo_o_un_link_in", lingua))
     return embed
 
 
@@ -226,7 +226,7 @@ class MusicRequestCog(CogConGruppi, commands.Cog):
                 "scritte: il canale non resterà pulito."
             )
         await interaction.followup.send(
-            f"✅ Canale delle richieste: {canale.mention}. Scrivete lì un titolo o un link.{avviso}",
+            await testo_per(interaction, "music_request_channel_canale_delle_richieste_scrivete_li", mention=canale.mention, avviso=avviso),
             ephemeral=True,
         )
 

@@ -165,8 +165,8 @@ class CoinGamesCog(CogConGruppi, commands.Cog):
         else:
             verdetto, colore = f"💸 Hai perso **{puntata}** coin.", discord.Color.red()
         embed = discord.Embed(
-            title=f"{gioco.name.split(' (')[0]} — puntata {puntata}",
-            description=f"{esito.descrizione}\n\n{verdetto}\nSaldo: **{saldo}** coin",
+            title=await testo_per(interaction, "fun_coin_games_puntata", p1=gioco.name.split(' (')[0], puntata=puntata),
+            description=await testo_per(interaction, "fun_coin_games_saldo_coin", descrizione=esito.descrizione, verdetto=verdetto, saldo=saldo),
             color=colore,
         )
         embed.set_footer(text=_AVVISO)

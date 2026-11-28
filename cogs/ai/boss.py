@@ -39,14 +39,15 @@ from core.safe_image import run_image_task
 from core.scheduler import scheduler
 from core.ui_base import BaseView
 from core.giro_periodico import giro_periodico
+from core.i18n import lingua_risposta, t, testo_guild, testo_per
 
 logger = logging.getLogger("iyokai.ai_boss")
 
-SOTTO_BOSS = ("boss", "World Boss: evento di gruppo contro un mostro")
+SOTTO_BOSS = ("boss", "World Boss: evento di gruppo contro un mostro")  # nome del sotto-gruppo: lo traduce il traduttore dei comandi
 AZIONE_RUOLO = "ai_boss_ruolo"
 MAX_PREMIATI = 200
 MAX_RUOLI_PREMIO = 50
-FRASE_FINE = {"sconfitto": "Il mostro è stato sconfitto!", "fuggito": "Il mostro è fuggito prima di essere sconfitto."}
+FRASE_FINE = {"sconfitto": "ai_boss_fine_sconfitto", "fuggito": "ai_boss_fine_fuggito"}  # chiavi dei testi
 
 
 # ---------------------------------------------------------------- scelta del mostro
@@ -86,25 +87,25 @@ async def membri_attivi(guild_id: int) -> int:
 
 
 # ---------------------------------------------------------------- aspetto del messaggio
-def embed_boss(ev: BossEvento, *, fine: str | None = None, classifica: list[tuple[int, int]] | None = None, extra: str = "") -> discord.Embed:
+def embed_boss(ev: BossEvento, *, fine: str | None = None, classifica: list[tuple[int, int]] | None = None, extra: str = "", lingua: str = "it") -> discord.Embed:
     colore = discord.Color.red() if fine is None else (discord.Color.green() if fine == "sconfitto" else discord.Color.dark_grey())
-    embed = discord.Embed(title=taglia(f"World Boss: {ev.nome}", 256), color=colore)
+    embed = discord.Embed(title=taglia(t("ai_boss_titolo", lingua, nome=ev.nome), 256), color=colore)
     frase = random.choice(ev.frasi) if ev.frasi and fine is None else ""
-    embed.description = taglia("\n".join(x for x in (ev.aspetto, f"*{frase}*" if frase else "", FRASE_FINE.get(fine or "", "")) if x), 1500)
-    embed.add_field(name="Vita", value=f"`{logica.barra_vita(ev.vita, ev.vita_max)}` {ev.vita}/{ev.vita_max}", inline=False)
+    embed.description = taglia("\n".join(x for x in (ev.aspetto, f"*{frase}*" if frase else "", t(FRASE_FINE[fine], lingua) if fine in FRASE_FINE else "") if x), 1500)
+    embed.add_field(name=t("ai_boss_vita", lingua), value=f"`{logica.barra_vita(ev.vita, ev.vita_max)}` {ev.vita}/{ev.vita_max}", inline=False)
     if classifica:
-        righe = [f"{i}. <@{u}>: {d} danni" for i, (u, d) in enumerate(classifica[:5], 1)]
-        embed.add_field(name="Chi ha colpito di più", value="\n".join(righe), inline=False)
+        righe = [t("ai_boss_riga_classifica", lingua, posto=i, utente=u, danni=d) for i, (u, d) in enumerate(classifica[:5], 1)]
+        embed.add_field(name=t("ai_boss_chi_ha_colpito_di_piu", lingua), value="\n".join(righe), inline=False)
     if extra:
-        embed.add_field(name="Premi", value=taglia(extra, 1000), inline=False)
+        embed.add_field(name=t("ai_boss_premi", lingua), value=taglia(extra, 1000), inline=False)
     if fine is None:
-        embed.set_footer(text=f"Attacco, magia ({logica.COSTO_MAGIA} monete), difesa o cura. Ogni {logica.RITMO_CONTRATTACCO} azioni il boss colpisce.")
+        embed.set_footer(text=t("ai_boss_attacco_magia_monete_difesa_o_cura", lingua, costo_magia=logica.COSTO_MAGIA, ritmo_contrattacco=logica.RITMO_CONTRATTACCO))
     embed.set_image(url="attachment://boss.png")
     return embed
 
 
 # ---------------------------------------------------------------- premi
-async def assegna_premi(guild: discord.Guild, ev: BossEvento, cfg: BossConfig) -> str:
+async def assegna_premi(guild: discord.Guild, ev: BossEvento, cfg: BossConfig, lingua: str = "it") -> str:
     """Monete e XP a chi ha colpito (con tetti), un frammento da collezione e, se scelto, un ruolo a tempo (AI-R-077)."""
     partecipanti = await ai_gioco_repo.boss_partecipanti(ev.id, MAX_PREMIATI)
     totale = sum(d for _, d in partecipanti)
@@ -126,9 +127,12 @@ async def assegna_premi(guild: discord.Guild, ev: BossEvento, cfg: BossConfig) -
         monete, xp = monete + p.monete, xp + p.xp
         if ruolo is not None and posizione < MAX_RUOLI_PREMIO and await _dai_ruolo(guild, ruolo, user_id, cfg.ruolo_premio_ore):
             ruoli_dati += 1
-    righe = [f"{len(partecipanti)} partecipanti: {monete} monete e {xp} XP in totale (tetto a persona: {logica.PREMIO_MONETE_MAX} monete, {logica.PREMIO_XP_MAX} XP)."]
+    righe = [t(
+        "ai_boss_premi_riepilogo", lingua, partecipanti=len(partecipanti), monete=monete, xp=xp,
+        tetto_monete=logica.PREMIO_MONETE_MAX, tetto_xp=logica.PREMIO_XP_MAX,
+    )]
     if ruoli_dati:
-        righe.append(f"Ruolo {ruolo.mention} per {cfg.ruolo_premio_ore} ore ai {ruoli_dati} che hanno colpito di più.")
+        righe.append(t("ai_boss_premi_ruolo", lingua, ruolo=ruolo.mention, ore=cfg.ruolo_premio_ore, persone=ruoli_dati))
     return "\n".join(righe)
 
 
@@ -137,7 +141,7 @@ async def _dai_ruolo(guild: discord.Guild, ruolo: discord.Role, user_id: int, or
     if membro is None or check_role_assignable(guild, ruolo, guild.me, self_service=True) is not None:
         return False
     try:
-        await add_roles_se_libero(membro, ruolo, reason="Premio del World Boss")
+        await add_roles_se_libero(membro, ruolo, reason=t("ai_boss_motivo_premio", await lingua_risposta(guild.id, pubblica=True)))
         await scheduler.schedule(guild.id, user_id, AZIONE_RUOLO, datetime.now(timezone.utc) + timedelta(hours=ore), {"role_id": ruolo.id})
     except discord.HTTPException:
         return False
@@ -148,59 +152,60 @@ async def _dai_ruolo(guild: discord.Guild, ruolo: discord.Role, user_id: int, or
 class BossView(BaseView):
     """Bottoni persistenti: l'evento si riconosce dal messaggio che li porta."""
 
-    def __init__(self) -> None:
+    def __init__(self, lingua: str = "it") -> None:
         super().__init__(timeout=None)
+        # Le etichette seguono la lingua del server; il riconoscimento dei clic usa solo il custom_id.
+        self.attacco.label = t("ai_boss_bottone_attacco", lingua)
+        self.magia.label = t("ai_boss_bottone_magia", lingua)
+        self.difesa.label = t("ai_boss_bottone_difesa", lingua)
+        self.cura.label = t("ai_boss_bottone_cura", lingua)
 
     async def _azione(self, interaction: discord.Interaction, azione: str) -> None:
         ev = await ai_gioco_repo.boss_per_messaggio(interaction.message.id) if interaction.message else None
         if ev is None or ev.stato != "attivo":
-            await interaction.response.send_message("Questo evento è finito.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "mon_evento_scaduto"), ephemeral=True)
             return
         livello = (await leveling_repo.get_totals(ev.guild_id, interaction.user.id)).level
         danno = logica.danno_attacco(livello) if azione == "attacco" else logica.danno_magia(livello) if azione == "magia" else 0
         pagata = False
         if azione == "magia":
             if not await leveling_repo.spend_coins(ev.guild_id, interaction.user.id, logica.COSTO_MAGIA):
-                await interaction.response.send_message(f"Servono {logica.COSTO_MAGIA} monete per la magia.", ephemeral=True)
+                await interaction.response.send_message(await testo_per(interaction, "ai_boss_servono_monete_per_la_magia", costo_magia=logica.COSTO_MAGIA), ephemeral=True)
                 return
             pagata = True
         esito = await ai_gioco_repo.boss_agisci(ev.id, interaction.user.id, azione, danno, logica.ATTESA_AZIONE_SECONDI)
         if esito.stato != "ok":
             if pagata:
                 await leveling_repo.add_coins(ev.guild_id, interaction.user.id, logica.COSTO_MAGIA)
-            testo = {
-                "chiuso": "Questo evento è finito.",
-                "attesa": f"Riprendi fiato: aspetta ancora {esito.secondi} secondi.",
-                "ferito": f"Sei ferito: puoi solo curarti. Ancora {esito.secondi} secondi.",
-            }[esito.stato]
-            await interaction.response.send_message(testo, ephemeral=True)
+            chiave = {"chiuso": "mon_evento_scaduto", "attesa": "ai_boss_attesa", "ferito": "ai_boss_ferito"}[esito.stato]
+            await interaction.response.send_message(await testo_per(interaction, chiave, secondi=esito.secondi), ephemeral=True)
             return
         if azione in ("attacco", "magia"):
-            testo = f"Hai inflitto {esito.danno} danni! Vita del mostro: {esito.vita}/{ev.vita_max}."
+            testo = await testo_per(interaction, "ai_boss_colpo", danno=esito.danno, vita=esito.vita, vita_max=ev.vita_max)
         elif azione == "difesa":
-            testo = "Ti metti in guardia: eviterai il prossimo colpo del mostro."
+            testo = await testo_per(interaction, "ai_boss_difesa")
         else:
-            testo = "Ti sei curato: puoi di nuovo colpire."
+            testo = await testo_per(interaction, "ai_boss_cura")
         if esito.contrattacco:
-            testo += f"\nIl mostro ha colpito {esito.contrattacco} persone senza guardia!"
+            testo += "\n" + await testo_per(interaction, "ai_boss_contrattacco", persone=esito.contrattacco)
         await interaction.response.send_message(testo, ephemeral=True)
         AGGIORNA.add(ev.id)
         if esito.sconfitto:
             await chiudi_evento(interaction.client, ev.id, "sconfitto")
 
-    @discord.ui.button(label="Attacco", style=discord.ButtonStyle.danger, custom_id="aiboss:attacco")
+    @discord.ui.button(style=discord.ButtonStyle.danger, custom_id="aiboss:attacco")
     async def attacco(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await self._azione(interaction, "attacco")
 
-    @discord.ui.button(label="Magia", style=discord.ButtonStyle.primary, custom_id="aiboss:magia")
+    @discord.ui.button(style=discord.ButtonStyle.primary, custom_id="aiboss:magia")
     async def magia(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await self._azione(interaction, "magia")
 
-    @discord.ui.button(label="Difesa", style=discord.ButtonStyle.secondary, custom_id="aiboss:difesa")
+    @discord.ui.button(style=discord.ButtonStyle.secondary, custom_id="aiboss:difesa")
     async def difesa(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await self._azione(interaction, "difesa")
 
-    @discord.ui.button(label="Cura", style=discord.ButtonStyle.success, custom_id="aiboss:cura")
+    @discord.ui.button(style=discord.ButtonStyle.success, custom_id="aiboss:cura")
     async def cura(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await self._azione(interaction, "cura")
 
@@ -224,7 +229,8 @@ async def aggiorna_messaggio(bot: commands.Bot, ev_id: int) -> None:
         return
     messaggio = await _messaggio(bot, ev)
     if messaggio is not None:
-        await messaggio.edit(embed=embed_boss(ev, classifica=await ai_gioco_repo.boss_partecipanti(ev.id, 5)))
+        lingua = await lingua_risposta(ev.guild_id, pubblica=True)
+        await messaggio.edit(embed=embed_boss(ev, classifica=await ai_gioco_repo.boss_partecipanti(ev.id, 5), lingua=lingua))
 
 
 async def chiudi_evento(bot: commands.Bot, ev_id: int, stato: str) -> None:
@@ -237,19 +243,20 @@ async def chiudi_evento(bot: commands.Bot, ev_id: int, stato: str) -> None:
     ev = await ai_gioco_repo.boss_evento(ev_id)
     guild = bot.get_guild(ev.guild_id)
     cfg = await ai_gioco_repo.boss_config(ev.guild_id)
+    lingua = await lingua_risposta(ev.guild_id, pubblica=True)  # il messaggio lo leggono tutti
     premi = ""
     if stato == "sconfitto" and guild is not None:
-        premi = await assegna_premi(guild, ev, cfg)
+        premi = await assegna_premi(guild, ev, cfg, lingua)
     classifica = await ai_gioco_repo.boss_partecipanti(ev.id, 5)
     if ev.rete_id is not None:
         tutti = await ai_gioco_repo.boss_partecipanti(ev.id, MAX_PREMIATI)
         await ai_gioco_repo.rete_aggiungi_totali(ev.rete_id, ev.guild_id, sum(d for _, d in tutti), len(tutti), stato == "sconfitto")
         d, s, p, v = await ai_gioco_repo.rete_totali(ev.rete_id)
-        premi += f"\nIn tutta la rete: {d} danni da {p} persone in {s} server ({v} lo hanno sconfitto)."
+        premi += "\n" + t("ai_boss_totali_rete", lingua, danni=d, persone=p, server=s, vinti=v)
     messaggio = await _messaggio(bot, ev)
     if messaggio is not None:
         try:
-            await messaggio.edit(embed=embed_boss(ev, fine=stato, classifica=classifica, extra=premi), view=None)
+            await messaggio.edit(embed=embed_boss(ev, fine=stato, classifica=classifica, extra=premi, lingua=lingua), view=None)
         except discord.HTTPException:
             logger.info("Messaggio finale del boss non modificato (%s).", ev.id)
 
@@ -257,7 +264,7 @@ async def chiudi_evento(bot: commands.Bot, ev_id: int, stato: str) -> None:
 async def avvia_evento(
     bot: commands.Bot, guild: discord.Guild, canale: discord.TextChannel, cfg: BossConfig, rng: random.Random | None = None
 ) -> tuple[int | None, str]:
-    """Fa comparire il boss nel canale. (id, "") oppure (None, motivo)."""
+    """Fa comparire il boss nel canale. (id, "") oppure (None, chiave del motivo, da tradurre da chi risponde)."""
     ai_cfg = await ai_repo.get_config(guild.id)
     tema = ai_cfg.lore_tema
     mostro, rete_id, vita_extra = await scegli_mostro(guild.id, cfg, tema, rng)
@@ -265,18 +272,19 @@ async def avvia_evento(
     scade = datetime.now(timezone.utc) + timedelta(minutes=logica.DURATA_MINUTI)
     ev_id = await ai_gioco_repo.boss_crea(guild.id, canale.id, mostro, vita, scade, rete_id)
     if ev_id is None:
-        return None, "In questo canale c'è già un boss."
+        return None, "ai_boss_canale_occupato"
     ev = await ai_gioco_repo.boss_evento(ev_id)
+    lingua = await lingua_risposta(guild.id, pubblica=True)  # il boss compare nel canale: decide il server
     try:
         png = await run_image_task(disegna_boss, mostro.nome, mostro.aspetto, vita, vita, tema)
         file = discord.File(io.BytesIO(png), filename="boss.png")
         messaggio = await canale.send(
-            content=f"Un mostro è comparso! Dura {logica.DURATA_MINUTI} minuti.", embed=embed_boss(ev), file=file,
-            view=BossView(), allowed_mentions=NESSUNA_MENZIONE,
+            content=await testo_guild(guild, "ai_boss_un_mostro_e_comparso_dura_minuti", durata_minuti=logica.DURATA_MINUTI), embed=embed_boss(ev, lingua=lingua), file=file,
+            view=BossView(lingua), allowed_mentions=NESSUNA_MENZIONE,
         )
     except discord.HTTPException:
         await ai_gioco_repo.boss_chiudi(ev_id, "fuggito")
-        return None, "Non riesco a scrivere in quel canale."
+        return None, "ai_boss_canale_non_scrivibile"
     await ai_gioco_repo.boss_imposta_messaggio(ev_id, messaggio.id)
     return ev_id, ""
 
@@ -326,7 +334,7 @@ class AiBossCog(CogConGruppi, commands.Cog):
         membro = guild.get_member(user_id) if guild else None
         ruolo = guild.get_role(int(payload.get("role_id", 0))) if guild else None
         if membro is not None and ruolo is not None and ruolo in membro.roles:
-            await membro.remove_roles(ruolo, reason="Fine del premio del World Boss")
+            await membro.remove_roles(ruolo, reason=t("ai_boss_motivo_fine_premio", await lingua_risposta(guild_id, pubblica=True)))
 
     # ------------------------------------------------------------ comandi
     @comando_di_gruppo("admin-ai", nome="imposta", descrizione="Canale, giorni, ora e premi del World Boss.", sottogruppo=SOTTO_BOSS)
@@ -347,14 +355,14 @@ class AiBossCog(CogConGruppi, commands.Cog):
         if giorni is not None:
             elenco = logica.leggi_giorni(giorni)
             if elenco is None:
-                await interaction.response.send_message("Non capisco i giorni: scrivi per esempio «ven» o «lun,gio».", ephemeral=True)
+                await interaction.response.send_message(await testo_per(interaction, "ai_boss_non_capisco_i_giorni_scrivi_per"), ephemeral=True)
                 return
             campi["giorni"] = tuple(elenco)
         if ora is not None:
             campi["ora"] = ora
         if fuso is not None:
             if logica.fuso_valido(fuso) is None:
-                await interaction.response.send_message("Fuso orario sconosciuto: usa un nome come Europe/Rome.", ephemeral=True)
+                await interaction.response.send_message(await testo_per(interaction, "ai_boss_fuso_orario_sconosciuto_usa_un"), ephemeral=True)
                 return
             campi["fuso"] = fuso
         for nome, valore in (("attivo", acceso), ("rete", rete), ("ruolo_premio_ore", ruolo_ore)):
@@ -368,10 +376,16 @@ class AiBossCog(CogConGruppi, commands.Cog):
             campi["ruolo_premio_id"] = ruolo.id
         cfg = await ai_gioco_repo.boss_imposta(interaction.guild_id, **campi) if campi else await ai_gioco_repo.boss_config(interaction.guild_id)
         quando = logica.descrivi_orario(cfg.giorni, cfg.ora, cfg.fuso)
-        testo = (
-            f"World Boss **{'acceso' if cfg.attivo else 'spento'}**. Canale: {'<#%d>' % cfg.canale_id if cfg.canale_id else 'da scegliere'}. "
-            f"Quando: {quando}. Boss di rete: {'sì' if cfg.rete else 'no'}. "
-            f"Ruolo premio: {'<@&%d> per %d ore' % (cfg.ruolo_premio_id, cfg.ruolo_premio_ore) if cfg.ruolo_premio_id else 'nessuno'}."
+        testo = await testo_per(
+            interaction, "ai_boss_stato_impostazioni",
+            stato=await testo_per(interaction, "ai_boss_stato_acceso" if cfg.attivo else "ai_boss_stato_spento"),
+            canale=f"<#{cfg.canale_id}>" if cfg.canale_id else await testo_per(interaction, "ai_boss_da_scegliere"),
+            quando=quando,
+            rete=await testo_per(interaction, "ai_boss_si" if cfg.rete else "ai_boss_no"),
+            ruolo=(
+                await testo_per(interaction, "ai_boss_ruolo_ore", ruolo=f"<@&{cfg.ruolo_premio_id}>", ore=cfg.ruolo_premio_ore)
+                if cfg.ruolo_premio_id else await testo_per(interaction, "ai_boss_nessuno")
+            ),
         )
         await interaction.response.send_message(testo, ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
@@ -381,11 +395,13 @@ class AiBossCog(CogConGruppi, commands.Cog):
         cfg = await ai_gioco_repo.boss_config(interaction.guild_id)
         destinazione = canale or (interaction.guild.get_channel(cfg.canale_id) if cfg.canale_id else None) or interaction.channel
         if not isinstance(destinazione, discord.TextChannel):
-            await interaction.response.send_message("Scegli un canale di testo.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "embedbuilder_scegli_un_canale_di_testo"), ephemeral=True)
             return
         await interaction.response.defer(ephemeral=True)
         ev_id, motivo = await avvia_evento(self.bot, interaction.guild, destinazione, cfg)
-        await interaction.followup.send(f"Il boss è comparso in {destinazione.mention}." if ev_id else motivo, ephemeral=True)
+        await interaction.followup.send(await testo_per(interaction, "ai_boss_il_boss_e_comparso_in", mention=destinazione.mention) if ev_id else await testo_per(interaction, motivo),
+            ephemeral=True,
+        )
 
     @comando_di_gruppo("owner", nome="boss-rete", descrizione="Pubblica o chiude il boss di rete.", sottogruppo=SOTTOGRUPPI["owner ai"])
     @app_commands.describe(nome="Nome del mostro (vuoto: chiude)", aspetto="Come appare", vita_extra="Vita in più")
@@ -394,17 +410,17 @@ class AiBossCog(CogConGruppi, commands.Cog):
         aspetto: app_commands.Range[str, 0, 200] = "", vita_extra: app_commands.Range[int, 0, 100000] = 0,
     ) -> None:
         if interaction.user.id != config.OWNER_ID:
-            await interaction.response.send_message("Questo comando è solo del proprietario del bot.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_boss_questo_comando_e_solo_del"), ephemeral=True)
             return
         if nome is None:
             n = await ai_gioco_repo.rete_chiudi()
-            await interaction.response.send_message("Boss di rete chiuso." if n else "Nessun boss di rete aperto.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_boss_boss_di_rete_chiuso") if n else await testo_per(interaction, "ai_boss_nessun_boss_di_rete_aperto"), ephemeral=True)
             return
         await ai_gioco_repo.rete_chiudi()
         mostro = logica.Mostro(nome.strip(), aspetto.strip(), logica.mostro_pronto(None).frasi)
         rete_id = await ai_gioco_repo.rete_crea(interaction.user.id, mostro, vita_extra)
         await interaction.response.send_message(
-            f"Boss di rete «{mostro.nome}» pubblicato (n. {rete_id}). Comparirà nei server che hanno scelto di partecipare.", ephemeral=True
+            await testo_per(interaction, "ai_boss_boss_di_rete_pubblicato_n", nome=mostro.nome, rete_id=rete_id), ephemeral=True
         )
 
 

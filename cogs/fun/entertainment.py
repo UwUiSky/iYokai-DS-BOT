@@ -267,8 +267,7 @@ class EntertainmentCog(CogConGruppi, commands.Cog):
             titolo = "🤝 Pareggio!"
 
         await interaction.response.send_message(
-            f"{titolo}\nTu: {_RPS_CHOICE_DISPLAY[scelta.value]} — "
-            f"Bot: {_RPS_CHOICE_DISPLAY[scelta_bot]}"
+            await testo_per(interaction, "fun_entertainment_tu_bot", titolo=titolo, p2=_RPS_CHOICE_DISPLAY[scelta.value], p3=_RPS_CHOICE_DISPLAY[scelta_bot])
         )
 
     @comando_di_gruppo("fun", nome="8ball", descrizione="Fai una domanda alla palla magica 8.")
@@ -282,7 +281,7 @@ class EntertainmentCog(CogConGruppi, commands.Cog):
         risposta = answer_8ball(self._rng)
         embed = discord.Embed(
             title=await testo_per(interaction, "entertainmen_palla_magica", pubblica=True),
-            description=f"**Domanda:** {domanda}\n**Risposta:** {risposta}",
+            description=await testo_per(interaction, "fun_entertainment_domanda_risposta", domanda=domanda, risposta=risposta),
             color=discord.Color.dark_purple(),
         )
         await interaction.response.send_message(
@@ -481,7 +480,7 @@ class EntertainmentCog(CogConGruppi, commands.Cog):
             nome_file = f"uccello{i}.{foto.estensione}"
             embed = discord.Embed(title=titolo if not embeds else None, url=foto.pagina, color=discord.Color.orange())
             embed.set_image(url=f"attachment://{nome_file}")
-            embed.set_footer(text="Pixabay")
+            embed.set_footer(text=await testo_per(interaction, "fun_entertainment_pixabay"))
             embeds.append(embed)
             file.append(discord.File(io.BytesIO(foto.dati), filename=nome_file))
         if not embeds:

@@ -30,6 +30,7 @@ from core.nsfw_filter_logic import (
 )
 from core.nsfw_fonti import fonti_nsfw
 from core.repositories.nsfw_repo import NsfwAutopost, NsfwConfig, NsfwInvio, nsfw_repo
+from core.i18n import t
 
 logger = logging.getLogger("iyokai.nsfw")
 
@@ -146,11 +147,11 @@ async def scegli(guild_id: int, tag: str, rng: random.Random | None = None) -> S
     return "Nessun contenuto nuovo che passi i filtri per questo tag."
 
 
-def _embed(scelta: Scelta) -> discord.Embed:
+def _embed(scelta: Scelta, lingua: str = "it") -> discord.Embed:
     fonte = FONTI[scelta.elemento.fonte]
-    embed = discord.Embed(title=f"Apri su {fonte.nome}", url=scelta.elemento.url_pagina, color=discord.Color.dark_red())
+    embed = discord.Embed(title=t("nsfw_servizio_apri_su", lingua, nome=fonte.nome), url=scelta.elemento.url_pagina, color=discord.Color.dark_red())
     embed.set_image(url="attachment://anteprima.jpg")
-    embed.set_footer(text=f"{fonte.dichiarazione[:200]} Qualcosa non va? Usa «Segnala».")
+    embed.set_footer(text=t("nsfw_servizio_qualcosa_non_va_usa_segnala", lingua, p1=fonte.dichiarazione[:200]))
     return embed
 
 

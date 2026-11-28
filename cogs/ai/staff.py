@@ -25,6 +25,7 @@ from core.repositories.automod_advanced_repo import automod_advanced_repo
 from core.repositories.lockdown_repo import lockdown_repo
 from core.repositories.security_repo import security_repo
 from core.ui_base import BaseView
+from core.i18n import testo_per
 
 logger = logging.getLogger("iyokai.ai_staff")
 
@@ -67,7 +68,7 @@ class RegolaView(BaseView):
         if not await super().interaction_check(interaction):
             return False
         if interaction.user.id != self.autore_id:
-            await interaction.response.send_message("Questa proposta è di chi l'ha chiesta.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_staff_questa_proposta_e_di_chi_l_ha"), ephemeral=True)
             return False
         return True
 
@@ -79,12 +80,12 @@ class RegolaView(BaseView):
             return
         await applica_proposta(interaction.guild_id, self.proposta)
         self.stop()
-        await interaction.response.edit_message(content="Fatto: " + automod.descrizione(self.proposta), view=None)
+        await interaction.response.edit_message(content=await testo_per(interaction, "ai_staff_fatto", p1=automod.descrizione(self.proposta)), view=None)
 
     @discord.ui.button(label="Scarta", style=discord.ButtonStyle.secondary)
     async def scarta(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self.stop()
-        await interaction.response.edit_message(content="Proposta scartata. Non è cambiato nulla.", view=None)
+        await interaction.response.edit_message(content=await testo_per(interaction, "ai_staff_proposta_scartata_non_e_cambiato"), view=None)
 
 
 async def applica_proposta(guild_id: int, proposta: automod.Proposta) -> None:
@@ -136,8 +137,8 @@ class AiStaffCog(CogConGruppi, commands.Cog):
         stato = await lockdown_repo.get_stato(interaction.guild_id)
         blocco = f"{stato.tipo} ({stato.stato}), avviato da <@{stato.avviato_da}>" if stato else None
         testo = await riassunto_incidente(interaction, eventi, blocco)
-        embed = discord.Embed(title=f"Incidente: ultime {ore} ore", description=taglia(testo, 4000), color=discord.Color.orange())
-        embed.set_footer(text="Solo gli eventi già salvati. Controlla prima di agire: decide una persona.")
+        embed = discord.Embed(title=await testo_per(interaction, "ai_staff_incidente_ultime_ore", ore=ore), description=taglia(testo, 4000), color=discord.Color.orange())
+        embed.set_footer(text=await testo_per(interaction, "ai_staff_solo_gli_eventi_gia_salvati"))
         await interaction.followup.send(embed=embed, ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
     @comando_di_gruppo("admin-ai", nome="regola", descrizione="Scrivi cosa vuoi da AutoMod: ti propongo la regola, la attivi tu.", sottogruppo=SOTTO_STAFF)
@@ -147,12 +148,12 @@ class AiStaffCog(CogConGruppi, commands.Cog):
         proposta = await proponi_regola(interaction, richiesta)
         if proposta is None:
             await interaction.followup.send(
-                "Non ho trovato un filtro adatto. AutoMod ha: link, spam di messaggi, emoji, maiuscole, menzioni di massa, zalgo, phishing.",
+                await testo_per(interaction, "ai_staff_non_ho_trovato_un_filtro_adatto"),
                 ephemeral=True,
             )
             return
-        embed = discord.Embed(title="Regola proposta", description=automod.descrizione(proposta), color=discord.Color.blurple())
-        embed.set_footer(text="Scritta dall'AI: non è attiva finché non premi Attiva." if proposta.dall_ai else "Scelta con le tue parole: non è attiva finché non premi Attiva.")
+        embed = discord.Embed(title=await testo_per(interaction, "ai_staff_regola_proposta"), description=automod.descrizione(proposta), color=discord.Color.blurple())
+        embed.set_footer(text=await testo_per(interaction, "ai_staff_scritta_dall_ai_non_e_attiva") if proposta.dall_ai else await testo_per(interaction, "ai_staff_scelta_con_le_tue_parole_non_e"))
         await interaction.followup.send(embed=embed, view=RegolaView(interaction.user.id, proposta), ephemeral=True)
 
     @comando_di_gruppo("admin-ai", nome="cerca-log", descrizione="Cerca nei log con una domanda (chi, cosa, quando).", sottogruppo=SOTTO_STAFF)
@@ -170,7 +171,7 @@ class AiStaffCog(CogConGruppi, commands.Cog):
         testo = "\n".join(righe) if righe else "Nessun evento con questi filtri."
         if mancanti:
             testo += "\nNon ho trovato nel server: " + ", ".join(mancanti) + ". Usa la menzione."
-        embed = discord.Embed(title="Risultati dal log", description=taglia(testo, 4000), color=discord.Color.dark_teal())
+        embed = discord.Embed(title=await testo_per(interaction, "ai_staff_risultati_dal_log"), description=taglia(testo, 4000), color=discord.Color.dark_teal())
         embed.set_footer(text=taglia("Filtri: " + usati.descrizione() + ". Il contenuto dei messaggi non si mostra qui.", 200))
         await interaction.followup.send(embed=embed, ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 

@@ -34,6 +34,7 @@ from core.voice_client import servizio_voce
 from core.voice_profile import TONI, profilo, tono_consentito
 from core.voice_ticket_logic import TONO_TICKET, frase_apertura
 from core.ui_base import BaseView
+from core.i18n import testo_per
 
 logger = logging.getLogger("iyokai.ai_voce")
 
@@ -87,7 +88,7 @@ class VocaleView(BaseView):
     async def trascrivi(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         v = await ai_voce_repo.vocale(interaction.message.id)
         if v is None:
-            await interaction.response.send_message("Non ho più il testo di questo vocale.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_voce_non_ho_piu_il_testo_di_questo"), ephemeral=True)
             return
         await interaction.response.send_message(taglia(v.testo, 1900), ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
@@ -95,7 +96,7 @@ class VocaleView(BaseView):
     async def nella_mia_lingua(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         v = await ai_voce_repo.vocale(interaction.message.id)
         if v is None:
-            await interaction.response.send_message("Non ho più il testo di questo vocale.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_voce_non_ho_piu_il_testo_di_questo"), ephemeral=True)
             return
         lingua = lingua_del_client(interaction)
         if lingua == v.lingua:
@@ -115,19 +116,19 @@ async def trascrivi_e_traduci(interaction: discord.Interaction, messaggio: disco
     Il menu è di iYokai App: la richiesta all'AI è della persona, senza server (come `/ai`)."""
     vocale = next((a for a in messaggio.attachments if a.is_voice_message()), None)
     if vocale is None:
-        await interaction.response.send_message("Questo messaggio non è un vocale.", ephemeral=True)
+        await interaction.response.send_message(await testo_per(interaction, "ai_voce_questo_messaggio_non_e_un_vocale"), ephemeral=True)
         return
     motivo = vocale_accettabile(vocale.duration, vocale.size)
     if motivo:
         await interaction.response.send_message(motivo, ephemeral=True)
         return
     if not trascrittore().attivo:
-        await interaction.response.send_message("La trascrizione dei vocali non è attiva su questo bot.", ephemeral=True)
+        await interaction.response.send_message(await testo_per(interaction, "ai_voce_la_trascrizione_dei_vocali_non_e"), ephemeral=True)
         return
     await interaction.response.defer(ephemeral=True)
     testo = await trascrittore().trascrivi(await vocale.read(), vocale.filename)
     if not testo:
-        await interaction.followup.send("Non sono riuscita a trascrivere il vocale.", ephemeral=True)
+        await interaction.followup.send(await testo_per(interaction, "ai_voce_non_sono_riuscita_a_trascrivere_il"), ephemeral=True)
         return
     lingua = lingua_del_client(interaction)
     corpo = f"**Testo**\n{taglia(testo, 900)}"
@@ -181,7 +182,7 @@ class AiVoceCog(CogConGruppi, commands.Cog):
             if saluti_canale.id in attuali:
                 attuali.remove(saluti_canale.id)
             elif len(attuali) >= 10:
-                await interaction.response.send_message("Al massimo 10 canali per i saluti.", ephemeral=True)
+                await interaction.response.send_message(await testo_per(interaction, "ai_voce_al_massimo_10_canali_per_i_saluti"), ephemeral=True)
                 return
             else:
                 attuali.append(saluti_canale.id)
@@ -202,7 +203,7 @@ class AiVoceCog(CogConGruppi, commands.Cog):
     async def voce_parla(self, interaction: discord.Interaction, testo: app_commands.Range[str, 3, MAX_TESTO], canale: discord.TextChannel | None = None) -> None:
         destinazione = canale or interaction.channel
         if not isinstance(destinazione, discord.TextChannel):
-            await interaction.response.send_message("Scegli un canale di testo.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "embedbuilder_scegli_un_canale_di_testo"), ephemeral=True)
             return
         errore = await self._controlla_testo(interaction.guild_id, testo)
         if errore:
@@ -210,16 +211,16 @@ class AiVoceCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer(ephemeral=True)
         partito = await parla(self.bot, destinazione, testo, "ANNOUNCEMENT", guild_id=interaction.guild_id, chi=interaction.user)
-        await interaction.followup.send(f"Vocale in {destinazione.mention}." if partito else SPENTA, ephemeral=True)
+        await interaction.followup.send(await testo_per(interaction, "ai_voce_vocale_in", mention=destinazione.mention) if partito else SPENTA, ephemeral=True)
 
     @comando_di_gruppo("ai", nome="parla", descrizione="Yokai dice una frase a voce in questo canale.")
     @app_commands.describe(testo="Cosa dire")
     async def utility_parla(self, interaction: discord.Interaction, testo: app_commands.Range[str, 3, MAX_TESTO]) -> None:
         if interaction.guild_id is None or not isinstance(interaction.channel, discord.TextChannel):
-            await interaction.response.send_message("Si usa in un canale di testo di un server.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_voce_si_usa_in_un_canale_di_testo_di_un"), ephemeral=True)
             return
         if not (await ai_voce_repo.config(interaction.guild_id)).attiva:
-            await interaction.response.send_message("La voce di Yokai non è accesa in questo server.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_voce_la_voce_di_yokai_non_e_accesa_in"), ephemeral=True)
             return
         errore = await self._controlla_testo(interaction.guild_id, testo) or self._limite_utente(interaction.user.id)
         if errore:
@@ -227,7 +228,7 @@ class AiVoceCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer(ephemeral=True)
         partito = await parla(self.bot, interaction.channel, testo, "PUBLIC", guild_id=interaction.guild_id, chi=interaction.user)
-        await interaction.followup.send("Fatto." if partito else SPENTA, ephemeral=True)
+        await interaction.followup.send(await testo_per(interaction, "invites_escluso_fatto") if partito else SPENTA, ephemeral=True)
 
     # ---------------------------------------------------------------- saluto nei ticket
     async def saluto_ticket(self, canale: discord.abc.Messageable, guild_id: int, utente: discord.abc.User) -> bool:
