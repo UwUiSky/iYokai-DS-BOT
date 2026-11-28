@@ -133,7 +133,10 @@ async def test_import_ruolo_admin_con_amministratore_accettato():
 
 async def test_import_con_lo_stesso_ruolo_admin_di_adesso_accettato():
     await db.set_guild_setting(GUILD, "admin_role_id", RUOLO)
-    msg = await _importa_come(discord.Permissions(manage_guild=True), {"admin_role_id": RUOLO, "mod_role_id": RUOLO})
+    # Il ruolo mod nuovo chiede «Metti in timeout i membri» (D140): l'admin uguale a oggi non chiede «Amministratore».
+    msg = await _importa_come(
+        discord.Permissions(manage_guild=True, moderate_members=True), {"admin_role_id": RUOLO, "mod_role_id": RUOLO}
+    )
     assert "✅" in msg
 
 

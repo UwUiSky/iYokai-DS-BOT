@@ -361,6 +361,8 @@ async def test_imposta_ruolo_avvisa_chi_si_e_registrato_con_vecchio_e_nuovo(clea
 async def test_se_il_callback_fallisce_il_ruolo_resta_salvato(clean_db, monkeypatch):
     from unittest.mock import MagicMock
 
+    import discord
+
     import core.command_access as ca
     import core.database as database_module
 
@@ -376,7 +378,10 @@ async def test_se_il_callback_fallisce_il_ruolo_resta_salvato(clean_db, monkeypa
 
     ca.registra_dopo_imposta_ruolo(rotto)
     try:
-        await ca.imposta_ruolo(guild, TipoRuolo.MOD, ruolo)
+        # Un autore con il permesso del ruolo mod: senza autore il ruolo nuovo si rifiuta (blocco A).
+        autore = MagicMock(id=5, guild_permissions=discord.Permissions(moderate_members=True))
+        guild.owner_id = 1
+        await ca.imposta_ruolo(guild, TipoRuolo.MOD, ruolo, autore=autore)
     finally:
         ca.registra_dopo_imposta_ruolo(None)
 
