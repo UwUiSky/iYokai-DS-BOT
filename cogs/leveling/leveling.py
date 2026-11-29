@@ -1833,12 +1833,11 @@ class LevelingCog(CogConGruppi, commands.Cog):
             return 0
         from core import progressi_service
         from core.progressi_logic import aggiorna_serie
-        from core.repositories.progressi_repo import progressi_repo
 
         try:
             if not await progressi_service.attivo(interaction.guild.id):
                 return 0
-            serie, record, ultima, scudi, _ = await progressi_repo.serie_di(
+            serie, record, ultima, scudi, _ = await progressi_service.progressi_repo.serie_di(
                 interaction.guild.id, interaction.user.id
             )
             esito = aggiorna_serie(serie, record, ultima, scudi, adesso)

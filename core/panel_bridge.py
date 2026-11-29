@@ -537,13 +537,14 @@ async def chiedi_cancellazione(user_id: int, motivo: str | None) -> tuple[int, b
 
 async def testo_richiesta(user_id: int, numero: int) -> str | None:
     """Cosa succede e cosa resta (lo stesso testo del comando), solo per una richiesta dell'utente stesso."""
-    from cogs.utility.privacy import TESTO_CANCELLA
+    from cogs.utility.privacy import CHIAVE_CANCELLA
+    from core.i18n import t
     from core.repositories.data_deletion_request_repo import data_deletion_request_repo
 
     richiesta = await data_deletion_request_repo.get(numero)
     if richiesta is None or richiesta["user_id"] != user_id:
         return None
-    return TESTO_CANCELLA.format(numero=numero)
+    return t(CHIAVE_CANCELLA, "it", numero=numero)  # il pannello web è in italiano (D152)
 
 
 # ---------------------------------------------------------------- pagine legali e dell'owner
