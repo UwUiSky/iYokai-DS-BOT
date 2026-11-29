@@ -388,9 +388,9 @@ class SnipeCog(CogConGruppi, commands.Cog):
 
         embed = discord.Embed(
             title=await testo_guild(guild, "snipe_ghost_ping_rilevato"),
-            description=(
-                f"<@{tracciato.author_id}> ha menzionato {menzioni} in "
-                f"<#{tracciato.channel_id}> e ha cancellato il messaggio."
+            description=await testo_guild(
+                guild, "snipe_ghost_ping_descrizione", author_id=tracciato.author_id, menzioni=menzioni,
+                channel_id=tracciato.channel_id,
             ),
             color=discord.Color.dark_grey(),
         )

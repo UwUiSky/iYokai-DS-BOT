@@ -19,7 +19,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from core import livelli_funzione as livelli
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.command_sync import SincronizzatoreDifferito, StatoSyncDatabase, sincronizza_all_avvio
 from core.config import config
 from core.database import db
@@ -32,22 +32,31 @@ LIVELLI_PREMIUM = (livelli.PREMIUM,)
 LIVELLI_VIP = (livelli.VIP5, livelli.VIP20)
 
 
-def _embed_pagina(titolo: str, livelli_scelti: tuple[str, ...], area: str | None, pagina: int) -> tuple[discord.Embed, list, int]:
+def _embed_pagina(
+    titolo: str, livelli_scelti: tuple[str, ...], area: str | None, pagina: int, lingua: str = "it"
+) -> tuple[discord.Embed, list, int]:
     righe = livelli.righe_per_area(livelli_scelti, area)
     n = livelli.numero_pagine(righe)
     pagina = min(max(pagina, 0), n - 1)
     embed = discord.Embed(title=titolo[:256], description=livelli.testo_pagina(righe, pagina))
-    embed.set_footer(text=f"Pagina {pagina + 1} di {n}" + (f" · area: {area}" if area else ""))
+    embed.set_footer(
+        text=t("livelli_comandi_pagina_di", lingua, pagina=pagina + 1, totale=n)
+        + (t("livelli_comandi_area", lingua, area=area) if area else "")
+    )
     return embed, livelli.voci_pagina(righe, pagina), pagina
 
 
 class ElencoLivelliView(BaseView):
     """Elenco a pagine: bottoni avanti e indietro, menu (al massimo 25 voci) per vedere una funzione."""
 
-    def __init__(self, titolo: str, livelli_scelti: tuple[str, ...], area: str | None, autore_id: int, pagina: int = 0) -> None:
+    def __init__(
+        self, titolo: str, livelli_scelti: tuple[str, ...], area: str | None, autore_id: int, pagina: int = 0,
+        lingua: str = "it",
+    ) -> None:
         super().__init__(timeout=300)
+        self.lingua = lingua
         self.titolo, self.livelli_scelti, self.area, self.autore_id = titolo, livelli_scelti, area, autore_id
-        self.embed, voci, self.pagina = _embed_pagina(titolo, livelli_scelti, area, pagina)
+        self.embed, voci, self.pagina = _embed_pagina(titolo, livelli_scelti, area, pagina, lingua)
         n = livelli.numero_pagine(livelli.righe_per_area(livelli_scelti, area))
         self.indietro.disabled = self.pagina <= 0
         self.avanti.disabled = self.pagina >= n - 1
@@ -70,7 +79,7 @@ class ElencoLivelliView(BaseView):
         return True
 
     async def _vai(self, interaction: discord.Interaction, pagina: int) -> None:
-        vista = ElencoLivelliView(self.titolo, self.livelli_scelti, self.area, self.autore_id, pagina)
+        vista = ElencoLivelliView(self.titolo, self.livelli_scelti, self.area, self.autore_id, pagina, self.lingua)
         await interaction.response.edit_message(embed=vista.embed, view=vista)
 
     @discord.ui.button(label="Indietro", style=discord.ButtonStyle.secondary, row=1)
@@ -108,7 +117,7 @@ def _gruppo(nome: str, descrizione: str, livelli_scelti: tuple[str, ...]) -> app
     @app_commands.describe(area="Solo i comandi di un gruppo (es. assistente)")
     @app_commands.autocomplete(area=_completa_area)
     async def elenco(interaction: discord.Interaction, area: app_commands.Range[str, 1, 32] | None = None) -> None:
-        vista = ElencoLivelliView(titolo, livelli_scelti, area, interaction.user.id)
+        vista = ElencoLivelliView(titolo, livelli_scelti, area, interaction.user.id, lingua=await lingua_interazione(interaction))
         await interaction.response.send_message(embed=vista.embed, view=vista, ephemeral=True)
 
     @gruppo.command(name="info", description="Come funzionano i livelli")

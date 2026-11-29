@@ -1116,15 +1116,12 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
                 # Una tendina senza opzioni non è valida per Discord e un menu
                 # vuoto non serve a nessuno: si toglie il menu intero.
                 messaggio_cancellato = await self._elimina_menu(guild, menu)
-                dettaglio = (
-                    "e l'ho eliminato."
-                    if messaggio_cancellato
-                    else "e l'ho eliminato dal database, ma non sono riuscito a cancellare "
-                    "il messaggio: cancellalo a mano."
+                dettaglio = await testo_per(
+                    interaction,
+                    "role_menus_menu_eliminato" if messaggio_cancellato else "role_menus_menu_eliminato_dal_database",
                 )
                 await interaction.followup.send(
-                    f"Opzione rimossa: {role.mention}. Il menu era rimasto senza opzioni "
-                    f"{dettaglio}",
+                    await testo_per(interaction, "role_menus_opzione_rimossa", mention=role.mention, dettaglio=dettaglio),
                     ephemeral=True,
                 )
                 return
@@ -1634,10 +1631,11 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
         )
         if not await role_menu_repo.count_options(menu_id):
             await role_menu_repo.delete_menu(menu_id)  # niente menu vuoti lasciati a metà
-            await interaction.followup.send(f"Menu non creato. {esito}", ephemeral=True)
+            await interaction.followup.send(await testo_per(interaction, "role_menus_menu_non_creato", esito=esito), ephemeral=True)
             return
         await interaction.followup.send(
-            f"Menu «{titolo}» creato (ID {menu_id}). {esito}", ephemeral=True, allowed_mentions=discord.AllowedMentions.none()
+            await testo_per(interaction, "role_menus_menu_creato_titolo", titolo=titolo, menu_id=menu_id, esito=esito),
+            ephemeral=True, allowed_mentions=discord.AllowedMentions.none(),
         )
 
     @comando_di_gruppo(
@@ -1688,7 +1686,7 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(t("role_menus_discord_non_ha_creato_il_canale", lingua), ephemeral=True)
             return
         await interaction.response.send_message(
-            f"Canale creato: {nuovo.mention}. Ora crea i menu con `canale: {nuovo.name}`.",
+            t("role_menus_canale_creato", lingua, mention=nuovo.mention, name=nuovo.name),
             ephemeral=True, allowed_mentions=discord.AllowedMentions.none(),
         )
 

@@ -148,18 +148,18 @@ class BottoneChiScrisse(
             await router.invia_a(destinazione, interaction.guild, router.TIPO_MODERAZIONE, embed=embed)
 
 
-class MotivoModal(BaseModal, title="Decisione sul suggerimento"):
+class MotivoModal(BaseModal):
     """Finestra con il motivo (facoltativo) prima di cambiare lo stato."""
 
-    motivo = discord.ui.TextInput(
-        label="Motivo (facoltativo)",
-        style=discord.TextStyle.paragraph,
-        required=False,
-        max_length=MAX_MOTIVO,
-    )
-
-    def __init__(self, cog: "SuggestionsCog", suggestion_id: int, stato: str) -> None:
-        super().__init__()
+    def __init__(self, cog: "SuggestionsCog", suggestion_id: int, stato: str, lingua: str = "it") -> None:
+        super().__init__(title=t("suggestions_decisione_sul_suggerimento", lingua))
+        self.motivo = discord.ui.TextInput(
+            label=t("suggestions_motivo_facoltativo", lingua),
+            style=discord.TextStyle.paragraph,
+            required=False,
+            max_length=MAX_MOTIVO,
+        )
+        self.add_item(self.motivo)
         self.cog = cog
         self.suggestion_id = suggestion_id
         self.stato = stato
@@ -198,7 +198,7 @@ class SuggestionsCog(CogConGruppi, commands.Cog):
                     await testo_per(interaction, "suggestions_solo_lo_staff_puo_decidere"), ephemeral=True
                 )
                 return
-            await interaction.response.send_modal(MotivoModal(self, suggestion_id, new_status))
+            await interaction.response.send_modal(MotivoModal(self, suggestion_id, new_status, await lingua_interazione(interaction)))
 
         return callback
 

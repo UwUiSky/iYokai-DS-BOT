@@ -27,7 +27,7 @@ from core.command_access import Livello, richiedi
 from core.command_groups import CogConGruppi, comando_di_gruppo, SOTTOGRUPPI
 from core.config_schema import ImpostazioneNonValida
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_risposta, t, testo_per
 from core.invite_tracker import invite_tracker
 from core.premium import PremiumModule, registry
 from core.repositories.invite_stats_repo import invite_stats_repo
@@ -155,10 +155,11 @@ class InvitesCog(CogConGruppi, commands.Cog):
         canale = member.guild.get_channel(canale_id) if canale_id else None
         if not isinstance(canale, discord.TextChannel):
             return
-        chi = f"<@{ingresso.invitante_id}>" if ingresso.invitante_id else "nessuno di riconosciuto"
+        lingua = await lingua_risposta(member.guild.id, pubblica=True)
+        chi = f"<@{ingresso.invitante_id}>" if ingresso.invitante_id else t("invites_nessuno_di_riconosciuto", lingua)
         try:
             await canale.send(
-                f"{member.mention} è entrato con {logica.ETICHETTE_TIPO[ingresso.tipo]}. Invitato da: {chi}.",
+                t("invites_e_entrato_con", lingua, mention=member.mention, tipo=logica.ETICHETTE_TIPO[ingresso.tipo], chi=chi),
                 allowed_mentions=_NESSUNA_MENZIONE,
             )
         except (discord.Forbidden, discord.HTTPException):
@@ -200,9 +201,17 @@ class InvitesCog(CogConGruppi, commands.Cog):
             dal = datetime.now(timezone.utc) - timedelta(days=giorni)
             invitanti, _codici = await invite_stats_repo.top_nel_periodo(interaction.guild.id, dal, 25)
             tenuti = await _senza_esclusi(interaction.guild, invitanti, 10)
-            corpo = "\n".join(f"{i}. <@{uid}>: {n} ingressi" for i, (uid, n) in enumerate(tenuti, 1)) or "Nessun invito in questo periodo."
+            corpo = (
+                "\n".join(
+                    [await testo_per(interaction, "invites_riga_ingressi", i=i, uid=uid, n=n) for i, (uid, n) in enumerate(tenuti, 1)]
+                )
+                or await testo_per(interaction, "invites_nessun_invito_in_questo_periodo")
+            )
             await interaction.response.send_message(
-                f"**Classifica inviti, ultimi {giorni} giorni**\n{corpo}\n{AVVISO_ATTRIBUZIONE}",
+                await testo_per(
+                    interaction, "invites_classifica_ultimi_giorni", giorni=giorni, corpo=corpo,
+                    avviso_attribuzione=AVVISO_ATTRIBUZIONE,
+                ),
                 ephemeral=True, allowed_mentions=_NESSUNA_MENZIONE)
             return
         righe = await _senza_esclusi(interaction.guild, await invite_stats_repo.top(interaction.guild.id, 100, tetto=100), 10)
@@ -211,12 +220,15 @@ class InvitesCog(CogConGruppi, commands.Cog):
                 await testo_per(interaction, "invites_nessun_invito_registrato_finora", avviso_attribuzione=AVVISO_ATTRIBUZIONE), ephemeral=True
             )
             return
-        testo = "\n".join(
-            f"{i}. <@{uid}>: {s.punti} presenti ({s.totale} in tutto{f', bonus {s.bonus:+d}' if s.bonus else ''})"
+        testo = "\n".join([
+            await testo_per(
+                interaction, "invites_riga_presenti", i=i, uid=uid, punti=s.punti, totale=s.totale,
+                bonus=await testo_per(interaction, "invites_riga_bonus", bonus=f"{s.bonus:+d}") if s.bonus else "",
+            )
             for i, (uid, s) in enumerate(righe, 1)
-        )
+        ])
         await interaction.response.send_message(
-            f"**Classifica inviti**\n{testo}\n{AVVISO_ATTRIBUZIONE}",
+            await testo_per(interaction, "invites_classifica", testo=testo, avviso_attribuzione=AVVISO_ATTRIBUZIONE),
             ephemeral=True, allowed_mentions=_NESSUNA_MENZIONE,
         )
 
@@ -316,13 +328,16 @@ class InvitesCog(CogConGruppi, commands.Cog):
             return
         o = await invite_service.leggi_opzioni(guild.id)
         await interaction.response.send_message(
-            f"Modulo inviti: {'acceso' if o.attivo else 'spento'}.\n"
-            f"Registro: {f'<#{o.canale_log_id}>' if o.canale_log_id else 'nessun canale'}.\n"
-            f"Link personale: {logica.ETICHETTE_MODALITA[o.modalita]}"
-            f"{f' (<@&{o.ruolo_link_id}>)' if o.modalita == 'ruolo' and o.ruolo_link_id else ''}.\n"
+            await testo_per(
+                interaction, "invites_opzioni_riepilogo",
+                modulo=await testo_per(interaction, "invites_acceso" if o.attivo else "invites_spento"),
+                registro=f"<#{o.canale_log_id}>" if o.canale_log_id else await testo_per(interaction, "invites_nessun_canale"),
+                link=logica.ETICHETTE_MODALITA[o.modalita],
+                ruolo=f" (<@&{o.ruolo_link_id}>)" if o.modalita == "ruolo" and o.ruolo_link_id else "",
+            )
             + await testo_per(
                 interaction, "invites_impostazioni_extra", eta=o.eta_minima_giorni or "-",
-                rientri="sì" if o.rientri_finti else "no",
+                rientri=await testo_per(interaction, "invites_si" if o.rientri_finti else "invites_no"),
             ),
             ephemeral=True, allowed_mentions=_NESSUNA_MENZIONE,
         )

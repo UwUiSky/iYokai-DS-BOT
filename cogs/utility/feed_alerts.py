@@ -226,18 +226,13 @@ class FeedAlertsCog(CogConGruppi, commands.Cog):
         # server non è ancora in ascolto e serve un riavvio.
         avviso_riavvio = ""
         if not getattr(self.bot, "custom_webhook_server_running", False):
-            avviso_riavvio = (
-                "\n\n⚠️ Il server che riceve i webhook non è ancora attivo su questa "
-                "istanza (è il primo webhook creato): chiedi all'amministratore del bot "
-                "di riavviarlo perché questo URL/token funzioni."
-            )
+            avviso_riavvio = await testo_per(interaction, "feed_alerts_avviso_riavvio")
 
         await interaction.response.send_message(
-            f"✅ Webhook creato (ID `WH-{webhook.id}`) per **{label}**.\n\n{corpo_url}\n\n"
-            f"⚠️ Questo URL/token è SEGRETO: chiunque lo conosca può pubblicare in "
-            f"{channel.mention}. Non lo mostrerò di nuovo — se lo perdi, crealo di nuovo "
-            f"e rimuovi quello vecchio con /admin-alert piattaforme rimuovi."
-            f"{avviso_riavvio}",
+            await testo_per(
+                interaction, "feed_alerts_webhook_creato", id=webhook.id, label=label, corpo_url=corpo_url,
+                mention=channel.mention, avviso_riavvio=avviso_riavvio,
+            ),
             ephemeral=True,
         )
 
@@ -399,16 +394,13 @@ class FeedAlertsCog(CogConGruppi, commands.Cog):
         avviso_quota = (
             ""
             if config.YOUTUBE_API_KEY
-            else (
-                "\n\n⚠️ Nessuna YOUTUBE_API_KEY configurata sul bot (SPEC.md "
-                "§10.4, quota a consumo — non abilitata di default): la "
-                "sottoscrizione resta inattiva finché il proprietario del bot "
-                "non la imposta."
-            )
+            else await testo_per(interaction, "feed_alerts_avviso_quota")
         )
         await interaction.response.send_message(
-            f"✅ Sottoscrizione YouTube creata (ID `YT-{subscription_id}`): notificherò in "
-            f"{channel.mention} quando **{label}** va live.{avviso_quota}",
+            await testo_per(
+                interaction, "feed_alerts_youtube_creata", subscription_id=subscription_id,
+                mention=channel.mention, label=label, avviso_quota=avviso_quota,
+            ),
             ephemeral=True,
         )
 
@@ -470,14 +462,13 @@ class FeedAlertsCog(CogConGruppi, commands.Cog):
         avviso = (
             ""
             if os.environ.get("KICK_CLIENT_ID") and os.environ.get("KICK_CLIENT_SECRET")
-            else (
-                "\n\n⚠️ Su questa istanza mancano KICK_CLIENT_ID e KICK_CLIENT_SECRET: "
-                "l'avviso resta inattivo finché il proprietario del bot non li imposta."
-            )
+            else await testo_per(interaction, "feed_alerts_avviso_kick")
         )
         await interaction.response.send_message(
-            f"✅ Sottoscrizione Kick creata (ID `KK-{subscription_id}`): notificherò in "
-            f"{channel.mention} quando **{label}** va in diretta o termina.{avviso}",
+            await testo_per(
+                interaction, "feed_alerts_kick_creata", subscription_id=subscription_id,
+                mention=channel.mention, label=label, avviso=avviso,
+            ),
             ephemeral=True,
         )
 
