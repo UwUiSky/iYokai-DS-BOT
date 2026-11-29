@@ -1894,15 +1894,15 @@ avatar, sfondi dei benvenuti e level-up non si disegnano con un ripiego, si salt
 al massimo su 3 file insieme, con 2 GB di memoria. Il cancello dei download (4 insieme, 48 MiB in volo)
 vale per i log dei messaggi; per ticket, ModMail e backup è il prossimo passo.
 
-## D149 — Audit log di Discord e dati nel database restano in italiano (blocco D1-bis, #77), 28/11/2026, opzione consigliata, da confermare dall'owner
+## D151 — Completa D149: cosa resta in italiano e cosa segue la lingua del server (blocco D1-bis, #77), 28/11/2026, opzione consigliata, da confermare dall'owner
 
-Ogni testo che una persona legge (risposte, embed, DM, log di moderazione, bottoni, finestre) passa dai file delle lingue (D1, D58).
-Restano in italiano, scritti nel codice, solo due tipi di testo, perché non sono pensati per l'utente finale:
-- **Motivi dell'audit log di Discord** (`reason=` di `ban`, `kick`, `timeout`, `add_roles`, `set_permissions`...): li legge lo staff dal registro di Discord, che ha una lingua sola per server e non per persona. Lo stesso vale per il campo `reason` dei casi e per i dettagli dei casi Anti-Nuke e Anti-Raid scritti nel database (`dettaglio`, `punishment`), perché si confrontano, si cercano e si esportano.
-- **Dati salvati nel database** (nomi di stato come `aperto`/`accettato`, motivi automatici, righe di log interne): sono valori, non frasi. Chi li mostra li traduce al momento (esempio: `banappeal_stato_<stato>`).
-Eccezione: dove lo stesso testo è anche mostrato (per esempio il motivo dell'AutoMod nel DM), si usa la lingua del server.
-I log in `logger.*` restano in italiano (li legge chi gestisce il bot).
-Cambia per l'owner: niente; chi aggiunge un testo nuovo per le persone lo mette in `locales/<lingua>/testi.json`.
+D149 dice che audit log di Discord e dati nel database restano in italiano. In più, per i testi che mostrano le persone:
+- Un testo mostrato a chi usa il comando segue la sua lingua; un messaggio pubblico, un DM o una riga del log di moderazione segue la lingua del server.
+- Se lo stesso testo è salvato e anche mostrato (per esempio il motivo dell'AutoMod nel DM o nel log), si usa la lingua del server per ciò che si mostra. Il campo `reason` del caso e i `dettaglio` Anti-Nuke/Anti-Raid restano in italiano.
+- I valori come `aperto`/`accettato` si salvano in italiano e si traducono al momento di mostrarli (`banappeal_stato_<stato>`).
+- I messaggi di `logger.*` restano in italiano.
+- Le funzioni di `core/` che restituiscono un testo per le persone (`can_moderate`, `aggiungi_fiducia`, `parse_duration`, `format_duration`, `testo_avviso`, `testo_carico`, `proponi_turni`, `compute_security_score`...) prendono `lingua: str = "it"`; chi le chiama passa la lingua.
+Cambia per l'owner: niente.
 
 ## D148 — Le storie pronte del dungeon restano in italiano (blocco D1-bis, #77), 28/11/2026, opzione consigliata, da confermare dall'owner
 
