@@ -19,7 +19,7 @@ from discord.ext import commands
 from cogs.leveling.leveling import _comando_rifiutato
 from cogs.leveling.rischio import _SG_CONTO
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
-from core.i18n import testo_per
+from core.i18n import lingua_risposta, t, testo_per
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.repositories.sociale_repo import BONUS_PRESTIGIO, COSTO_MATRIMONIO, sociale_repo
 from core.ui_base import BaseView
@@ -33,8 +33,10 @@ PAROLA_AZZERA = "AZZERA"
 class RichiestaView(BaseView):
     """Accetta/Rifiuta: solo il destinatario preme e vale una volta sola."""
 
-    def __init__(self, mittente: discord.Member, destinatario: discord.Member, azione) -> None:
+    def __init__(self, mittente: discord.Member, destinatario: discord.Member, azione, lingua: str = "it") -> None:
         super().__init__(timeout=120)
+        self.accetta.label = t("soc_btn_accetta", lingua)
+        self.rifiuta.label = t("soc_btn_rifiuta", lingua)
         self.mittente, self.destinatario, self.azione = mittente, destinatario, azione
         self._chiusa = False
 
@@ -46,7 +48,7 @@ class RichiestaView(BaseView):
             return False
         return True
 
-    @discord.ui.button(label="Accetta", style=discord.ButtonStyle.success)
+    @discord.ui.button(style=discord.ButtonStyle.success)
     async def accetta(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if self._chiusa:  # nessun await tra controllo e segno
             await interaction.response.send_message(await testo_per(interaction, "leveling_gia_fatto"), ephemeral=True)
@@ -59,7 +61,7 @@ class RichiestaView(BaseView):
             view=None, allowed_mentions=NESSUNA_MENZIONE,
         )
 
-    @discord.ui.button(label="Rifiuta", style=discord.ButtonStyle.danger)
+    @discord.ui.button(style=discord.ButtonStyle.danger)
     async def rifiuta(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if self._chiusa:
             await interaction.response.send_message(await testo_per(interaction, "leveling_gia_fatto"), ephemeral=True)
@@ -122,7 +124,7 @@ class SocialeCog(CogConGruppi, commands.Cog):
             esito = await sociale_repo.aggiungi_amico(g, interaction.user.id, membro.id)
             return {"ok": "soc_amici_ok", "gia": "soc_amici_gia", "pieno": "soc_amici_pieno"}[esito]
 
-        view = RichiestaView(interaction.user, membro, accetta)
+        view = RichiestaView(interaction.user, membro, accetta, await lingua_risposta(g, pubblica=True))
         await interaction.response.send_message(
             await testo_per(interaction, "soc_amici_richiesta", mittente=interaction.user.mention, destinatario=membro.mention, pubblica=True),
             view=view, allowed_mentions=discord.AllowedMentions(users=[membro]),
@@ -153,7 +155,7 @@ class SocialeCog(CogConGruppi, commands.Cog):
             esito = await sociale_repo.sposa(g, interaction.user.id, membro.id)
             return {"ok": "soc_sposi_ok", "gia": "soc_sposi_gia", "poche": "soc_sposi_poche"}[esito]
 
-        view = RichiestaView(interaction.user, membro, accetta)
+        view = RichiestaView(interaction.user, membro, accetta, await lingua_risposta(g, pubblica=True))
         await interaction.response.send_message(
             await testo_per(interaction, "soc_sposi_richiesta", mittente=interaction.user.mention, destinatario=membro.mention, costo=COSTO_MATRIMONIO, pubblica=True),
             view=view, allowed_mentions=discord.AllowedMentions(users=[membro]),

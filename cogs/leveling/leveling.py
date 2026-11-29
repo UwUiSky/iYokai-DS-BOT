@@ -34,7 +34,7 @@ from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo, to
 from core.database import db
 from core import livelli_funzione
 from core.bounded_cache import BoundedCache
-from core.i18n import lingua_interazione, lingua_risposta, t, testo_guild, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, lingua_server, t, testo_guild, testo_per
 from core.role_safety import check_role_assignable
 from core.lore_nomi_logic import titolo_livello
 from core.repositories.ai_repo import ai_repo
@@ -232,19 +232,19 @@ MEMBRI_PER_PAGINA = 20
 async def _sfondo_pronto(allegato: discord.Attachment) -> tuple[bytes | None, str | None]:
     """
     NF-12: prepara lo sfondo con immagine (sempre nella sandbox di Pillow, fuori dal ciclo principale).
-    Restituisce (immagine pronta, None) oppure (None, messaggio d'errore per l'utente).
+    Restituisce (immagine pronta, None) oppure (None, CHIAVE del testo d'errore): chi mostra l'errore lo traduce.
     """
     if allegato.size > MAX_IMAGE_BYTES:
-        return None, "L'immagine è troppo grande: al massimo 8 MB."
+        return None, "leveling_sfondo_troppo_grande"
     if not (allegato.content_type or "").startswith("image/"):
-        return None, "Lo sfondo deve essere un'immagine (PNG, JPEG, WEBP)."
+        return None, "leveling_sfondo_non_immagine"
     try:
         originale = await allegato.read()
         return await run_image_task(prepara_sfondo, originale), None
     except SfondoNonValido:
-        return None, "Non riesco ad aprire questa immagine: prova con un PNG o un JPEG più piccolo."
+        return None, "leveling_sfondo_non_apribile"
     except discord.HTTPException:
-        return None, "Non sono riuscito a scaricare l'immagine: riprova."
+        return None, "leveling_sfondo_non_scaricato"
 
 
 async def _completa_sfondo_pronto(interaction: discord.Interaction, scritto: str) -> list[app_commands.Choice[str]]:
@@ -261,7 +261,7 @@ async def _sfondo_dal_catalogo(id_sfondo: str) -> bytes | None:
 
 
 async def _salva_sfondo(user_id: int, allegato: discord.Attachment) -> str | None:
-    """NF-12: salva lo sfondo personale. Restituisce il messaggio d'errore per l'utente, o None se è andato bene."""
+    """NF-12: salva lo sfondo personale. Restituisce la chiave del testo d'errore, o None se è andato bene."""
     pronto, errore = await _sfondo_pronto(allegato)
     if pronto is not None:
         await leveling_repo.set_sfondo_card(user_id, pronto)
@@ -311,15 +311,16 @@ async def _comando_rifiutato(interaction: discord.Interaction) -> bool:
 
 # Storico della tesoreria in /monete-clan info: quante righe e come chiamarle.
 MOVIMENTI_IN_CLAN_INFO = 5
+# Causale del registro -> chiave del testo (si traduce dove si mostra).
 NOMI_DEI_MOVIMENTI = {
-    "donation": "donazione",
-    "creation_deficit": "deficit di creazione",
-    "channel_unlock": "canale extra",
-    "channel_unlock_refund": "rimborso canale extra",
-    "monthly_decay": "decadimento mensile",
-    "treasury_transfer_in": "trasferimento in entrata",
-    "treasury_transfer_out": "trasferimento in uscita",
-    "guild_boost": "boost di gilda",
+    "donation": "leveling_mov_donazione",
+    "creation_deficit": "leveling_mov_deficit_creazione",
+    "channel_unlock": "leveling_mov_canale_extra",
+    "channel_unlock_refund": "leveling_mov_rimborso_canale",
+    "monthly_decay": "leveling_mov_decadimento",
+    "treasury_transfer_in": "leveling_mov_trasferimento_entrata",
+    "treasury_transfer_out": "leveling_mov_trasferimento_uscita",
+    "guild_boost": "leveling_mov_boost_gilda",
 }
 
 
@@ -345,48 +346,64 @@ def _tipo_da_scelta(scelta) -> TipoBoost:
     return TipoBoost(getattr(scelta, "value", scelta))
 
 
-def _righe_boost_attivi(attivi: dict) -> list[str]:
+def _righe_boost_attivi(attivi: dict, lingua: str = "it") -> list[str]:
     """Una riga per boost attivo: il super (stessa scadenza su exp e
     coin) vale una riga sola."""
     if not attivi:
         return []
     exp, coin = attivi.get(Beneficio.EXP), attivi.get(Beneficio.COIN)
     if exp is not None and exp == coin:
-        return [f"✨ Super (exp e coin) ×{BOOST_MULTIPLIER} fino a <t:{int(exp.timestamp())}:R>"]
-    nomi = {Beneficio.EXP: "Exp", Beneficio.COIN: "Coin"}
+        return [t("leveling_boost_riga_super", lingua, moltiplicatore=BOOST_MULTIPLIER, scadenza=int(exp.timestamp()))]
+    chiavi = {Beneficio.EXP: "leveling_boost_riga_exp", Beneficio.COIN: "leveling_boost_riga_coin"}
     return [
-        f"✨ {nomi[b]} ×{BOOST_MULTIPLIER} fino a <t:{int(scad.timestamp())}:R>"
+        t(chiavi[b], lingua, moltiplicatore=BOOST_MULTIPLIER, scadenza=int(scad.timestamp()))
         for b, scad in attivi.items()
     ]
 
 
-def _testo_boost_gia_attivo(attivi, scad_exp, scad_coin, now, soggetto: str) -> str:
-    """Messaggio preciso quando un boost è rifiutato perché già attivo."""
+def _testo_boost_gia_attivo(attivi, scad_exp, scad_coin, now, tu: bool, lingua: str = "it") -> str:
+    """Messaggio preciso quando un boost è rifiutato perché già attivo.
+
+    `tu` vero: parla la persona ("Hai già..."); falso: parla la gilda ("La gilda ha già...").
+    """
     attivi = dict(attivi)
     exp, coin = attivi.get(Beneficio.EXP), attivi.get(Beneficio.COIN)
     if exp is not None and exp == coin:
-        descrizione = f"il boost super attivo fino a <t:{int(exp.timestamp())}:R>"
+        descrizione = t("leveling_boost_desc_super", lingua, scadenza=int(exp.timestamp()))
     else:
         pezzi = [
-            f"il boost {b.value} attivo fino a <t:{int(scad.timestamp())}:R>"
+            t("leveling_boost_desc_uno", lingua, tipo=b.value, scadenza=int(scad.timestamp()))
             for b, scad in attivi.items()
         ]
-        descrizione = " e ".join(pezzi)
+        descrizione = t("leveling_boost_unione", lingua).join(pezzi)
     possibili = [
         t.value for t in tipi_acquistabili(scad_exp, scad_coin, now)
         if t is not TipoBoost.SUPER
     ] if len(attivi) == 1 else []
     if possibili:
-        coda = f"puoi comprare solo il boost {possibili[0]}."
+        coda = t("leveling_boost_coda_solo", lingua, tipo=possibili[0])
     else:
-        coda = "non puoi comprare altri boost finché quelli attivi non scadono."
-    return f"{soggetto} già {descrizione}: {coda}"
+        coda = t("leveling_boost_coda_nessuno", lingua)
+    soggetto = t("leveling_boost_soggetto_tu" if tu else "leveling_boost_soggetto_gilda", lingua)
+    return t("leveling_boost_gia_attivo", lingua, soggetto=soggetto, descrizione=descrizione, coda=coda)
 
 
-def _riga_movimento(movimento) -> str:
+_CHIAVI_RUOLO_GILDA = {
+    "owner": "leveling_clan_ruolo_owner", "co_owner": "leveling_clan_ruolo_co_owner", "member": "leveling_clan_ruolo_member",
+}
+
+
+def _nome_ruolo_gilda(ruolo: str, lingua: str = "it") -> str:
+    """Il ruolo di un membro in gilda (codice del database) nella lingua di chi legge; un codice nuovo si mostra com'è."""
+    chiave = _CHIAVI_RUOLO_GILDA.get(ruolo)
+    return t(chiave, lingua) if chiave else ruolo
+
+
+def _riga_movimento(movimento, lingua: str = "it") -> str:
     """Una riga dello storico: data, importo con il segno, causale, autore."""
     segno = "+" if movimento.amount > 0 else ""
-    causale = NOMI_DEI_MOVIMENTI.get(movimento.reason, movimento.reason)
+    chiave_causale = NOMI_DEI_MOVIMENTI.get(movimento.reason)
+    causale = t(chiave_causale, lingua) if chiave_causale else movimento.reason
     autore = f" — <@{movimento.user_id}>" if movimento.user_id is not None else ""
     return f"<t:{int(movimento.created_at.timestamp())}:d> {segno}{movimento.amount} {causale}{autore}"
 
@@ -494,7 +511,7 @@ class BottoneInvitoClan(
 
         guild = interaction.guild
         clan = await guild_clan_repo.get_member_clan_in_guild(guild.id, interaction.user.id)
-        nome = taglia(clan.name, MAX_NOME_CLAN) if clan is not None else "la gilda"
+        nome = taglia(clan.name, MAX_NOME_CLAN) if clan is not None else await testo_per(interaction, "leveling_gilda_generica", pubblica=True)
         # Prima la risposta (entro 3 secondi), poi ruoli e permessi.
         await interaction.response.edit_message(
             content=await testo_per(interaction, "leveling_entrato_in", pubblica=True, mention=interaction.user.mention, nome=nome), view=None
@@ -555,9 +572,6 @@ _SCELTE_TEMA = [
     app_commands.Choice(name="Chiaro", value="chiaro"),
     app_commands.Choice(name="Notte", value="notte"),
 ]
-_NOMI_ANNUNCIO = {c.value: c.name for c in _SCELTE_ANNUNCIO}
-_NOMI_PREMI = {c.value: c.name for c in _SCELTE_PREMI}
-_NOMI_MOLTIPLICATORI = {c.value: c.name for c in _SCELTE_MOLTIPLICATORI}
 
 
 # Le parole dei riepiloghi stanno in locales/<lingua>/testi.json: qui solo la chiave di ogni valore.
@@ -677,9 +691,11 @@ class ConfermaAcquistoView(BaseView):
     """
 
     def __init__(
-        self, cog, interazione_comando: discord.Interaction, item_id: int, prezzo: int
+        self, cog, interazione_comando: discord.Interaction, item_id: int, prezzo: int, lingua: str = "it"
     ) -> None:
         super().__init__(timeout=60)
+        self.conferma.label = t("leveling_btn_conferma", lingua)
+        self.annulla.label = t("leveling_btn_annulla", lingua)
         self.cog = cog
         self.interazione_comando = interazione_comando
         self.item_id = item_id
@@ -697,7 +713,7 @@ class ConfermaAcquistoView(BaseView):
             return False
         return True
 
-    @discord.ui.button(label="Conferma", style=discord.ButtonStyle.success)
+    @discord.ui.button(style=discord.ButtonStyle.success)
     async def conferma(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if self._usata:  # nessun await tra controllo e segno: due clic non passano insieme
             await interaction.response.send_message(await testo_per(interaction, "leveling_gia_fatto"), ephemeral=True)
@@ -710,7 +726,7 @@ class ConfermaAcquistoView(BaseView):
             pass
         await self.cog._acquista(interaction, self.item_id, prezzo_atteso=self.prezzo)
 
-    @discord.ui.button(label="Annulla", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def annulla(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self._usata = True
         self.stop()
@@ -721,13 +737,13 @@ MAX_FILE_RIGHE_SHOP = 64 * 1024
 
 
 async def _leggi_righe_shop(allegato: discord.Attachment) -> tuple[list[str], str | None]:
-    """Righe di un file di testo per un oggetto «a elenco»; o il motivo del rifiuto."""
+    """Righe di un file di testo per un oggetto «a elenco»; o la chiave del testo del rifiuto."""
     if allegato.size > MAX_FILE_RIGHE_SHOP:
-        return [], "Il file è troppo grande (al massimo 64 KB)."
+        return [], "leveling_shop_file_troppo_grande"
     try:
         contenuto = (await allegato.read()).decode("utf-8")
     except (UnicodeDecodeError, discord.HTTPException):
-        return [], "Non riesco a leggere il file: serve un testo semplice (.txt)."
+        return [], "leveling_shop_file_illeggibile"
     return contenuto.splitlines(), None
 
 
@@ -843,7 +859,10 @@ class LevelingCog(CogConGruppi, commands.Cog):
                 xp=await self._xp_totale(guild.id, member.id) if "{xp}" in impostazioni.levelup_testo else 0,
             )
         else:
-            testo = f"🎉 {member.mention} è salito al livello **{new_level}**!"
+            testo = t(
+                "leveling_levelup_annuncio", await lingua_risposta(guild.id, pubblica=True),
+                mention=member.mention, livello=new_level,
+            )
         if impostazioni.levelup_mode == "dm":
             destinazione = member
         elif impostazioni.levelup_mode == "canale_scelto":
@@ -1129,13 +1148,15 @@ class LevelingCog(CogConGruppi, commands.Cog):
         per una piccola sorpresa occasionale).
         """
 
-        def __init__(self, guild_id: int, amount: int) -> None:
+        def __init__(self, guild_id: int, amount: int, lingua: str = "it") -> None:
             super().__init__(timeout=120)
             self.guild_id = guild_id
             self.amount = amount
+            self.lingua = lingua  # lingua del server: il drop è un messaggio pubblico
             self.claimed_by: int | None = None
+            self.raccogli.label = t("leveling_drop_raccogli", lingua)
 
-        @discord.ui.button(label="Raccogli", emoji="💰", style=discord.ButtonStyle.success)
+        @discord.ui.button(emoji="💰", style=discord.ButtonStyle.success)
         async def raccogli(
             self, interaction: discord.Interaction, button: discord.ui.Button
         ) -> None:
@@ -1150,7 +1171,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             await leveling_repo.add_coins(self.guild_id, interaction.user.id, self.amount)
 
             button.disabled = True
-            button.label = f"Raccolto da {interaction.user.display_name}"
+            button.label = t("leveling_drop_raccolto_da", self.lingua, nome=interaction.user.display_name)
             await interaction.response.edit_message(view=self)
 
     async def _colore_server(self, guild: discord.Guild, impostazioni: LevelingSettings) -> str | None:
@@ -1353,7 +1374,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             return
         self._ultimo_drop[message.guild.id] = adesso
         importo = random.randint(getattr(impostazioni, "drop_min", DEFAULT_MIN_COINS), max(getattr(impostazioni, "drop_min", DEFAULT_MIN_COINS), getattr(impostazioni, "drop_max", DEFAULT_MAX_COINS)))
-        view = self.DropClaimView(message.guild.id, importo)
+        view = self.DropClaimView(message.guild.id, importo, await lingua_risposta(message.guild.id, pubblica=True))
         try:
             await message.channel.send(
                 await testo_guild(message.guild, "leveling_e_apparso_un_drop_di", importo=importo, moneta=getattr(impostazioni, 'currency_name', 'coin')),
@@ -1544,10 +1565,10 @@ class LevelingCog(CogConGruppi, commands.Cog):
         )
         if vuole_cambiare:
             if target.id != interaction.user.id:
-                nota = "Puoi cambiare solo la tua card: le preferenze di questo membro non sono cambiate."
+                nota = await testo_per(interaction, "leveling_card_solo_la_tua", pubblica=True)
             elif reimposta:
                 await leveling_repo.reset_rank_card_prefs(target.id)
-                nota = "Card riportata al colore e al tema di base."
+                nota = await testo_per(interaction, "leveling_card_riportata_base", pubblica=True)
             else:
                 esadecimale = None
                 if colore is not None:
@@ -1561,7 +1582,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
                 if sfondo is not None:
                     errore = await _salva_sfondo(target.id, sfondo)
                     if errore:
-                        await interaction.followup.send(errore, ephemeral=True)
+                        await interaction.followup.send(await testo_per(interaction, errore), ephemeral=True)
                         return
                 elif sfondo_pronto is not None:  # LIV-053
                     disegnato = await _sfondo_dal_catalogo(sfondo_pronto)
@@ -1638,7 +1659,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
                 value=titolo_livello(ai_cfg.lore_tema, ai_cfg.prefisso_titolo, totali.level) if ai_cfg.prefisso_titolo else str(totali.level),
                 inline=True,
             )
-            nome_xp = f"{ai_cfg.nome_punti} totale" if ai_cfg.nome_punti else await testo_per(interaction, "leveling_xp_totale", pubblica=True)
+            nome_xp = await testo_per(interaction, "leveling_punti_totale", pubblica=True, nome=ai_cfg.nome_punti) if ai_cfg.nome_punti else await testo_per(interaction, "leveling_xp_totale", pubblica=True)
             embed.add_field(name=nome_xp, value=str(totali.xp_total), inline=True)
             embed.add_field(name=await testo_per(interaction, "leveling_coin", pubblica=True), value=str(totali.coins_total), inline=True)
             embed.add_field(
@@ -1664,19 +1685,20 @@ class LevelingCog(CogConGruppi, commands.Cog):
         guild = interaction.guild
         ricompense = await level_reward_repo.list_rewards(guild.id)
         config = await self._config(guild.id)
-        righe = [f"Livello **{r.level_threshold}** → <@&{r.role_id}>" for r in ricompense]
-        moltiplicatori = [f"×{f:g} in <#{c}>" for c, f in sorted(config.mult_canali.items())]
-        moltiplicatori += [f"×{f:g} con <@&{r}>" for r, f in sorted(config.mult_ruoli.items())]
+        lingua = await lingua_interazione(interaction, pubblica=True)  # elenco pubblico
+        righe = [t("leveling_premi_riga_livello", lingua, livello=r.level_threshold, ruolo=f"<@&{r.role_id}>") for r in ricompense]
+        moltiplicatori = [t("leveling_premi_molt_canale", lingua, fattore=f"{f:g}", canale=f"<#{c}>") for c, f in sorted(config.mult_canali.items())]
+        moltiplicatori += [t("leveling_premi_molt_ruolo", lingua, fattore=f"{f:g}", ruolo=f"<@&{r}>") for r, f in sorted(config.mult_ruoli.items())]
         if moltiplicatori:
-            modo = _NOMI_MOLTIPLICATORI[config.impostazioni.multiplier_mode]
-            righe += ["", f"**Moltiplicatori di XP** ({modo})", *moltiplicatori]
+            modo = t(_CHIAVI_MOLTIPLICATORI[config.impostazioni.multiplier_mode], lingua)
+            righe += ["", t("leveling_premi_molt_titolo", lingua, modo=modo), *moltiplicatori]
         if not righe:
             await interaction.response.send_message(
                 await testo_per(interaction, "leveling_questo_server_non_ha_ruoli"), ephemeral=True
             )
             return
         await invia_lista(
-            interaction, "🏅 Premi dei livelli", righe, discord.Color.gold(),
+            interaction, t("leveling_premi_titolo", lingua), righe, discord.Color.gold(),
             ephemeral=False, per_pagina=RUOLI_PREMIO_PER_PAGINA,
         )
 
@@ -1692,6 +1714,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
         totali = await leveling_repo.get_totals(interaction.guild.id, interaction.user.id)
         impostazioni = (await self._config(interaction.guild.id)).impostazioni
         adesso = datetime.now(timezone.utc)
+        lingua = await lingua_interazione(interaction)
         righe = []
         for nome, ultima, pausa in (
             ("Daily", totali.last_daily_at, attesa_daily_secondi(impostazioni)),
@@ -1699,10 +1722,10 @@ class LevelingCog(CogConGruppi, commands.Cog):
         ):
             attesa = seconds_until_next_claim(ultima, pausa, adesso)
             if attesa <= 0:
-                righe.append(f"**{nome}**: disponibile ora")
+                righe.append(t("leveling_attese_disponibile", lingua, nome=nome))
             else:
                 pronto = int(adesso.timestamp() + attesa)
-                righe.append(f"**{nome}**: tra {_format_seconds(attesa)} (<t:{pronto}:t>)")
+                righe.append(t("leveling_attese_tra", lingua, nome=nome, tempo=_format_seconds(attesa), pronto=pronto))
         await interaction.response.send_message("\n".join(righe), ephemeral=True)
 
     @comando_di_gruppo(
@@ -1720,8 +1743,9 @@ class LevelingCog(CogConGruppi, commands.Cog):
                 await testo_per(interaction, "leveling_nessun_level_up_registrato_finora"), ephemeral=True
             )
             return
+        lingua = await lingua_interazione(interaction, pubblica=True)
         righe = [
-            f"<@{utente}> → livello **{livello}** · <t:{int(quando.timestamp())}:R>"
+            t("leveling_livelli_recenti_riga", lingua, utente=f"<@{utente}>", livello=livello, quando=int(quando.timestamp()))
             for utente, livello, quando in ultimi
         ]
         embed = discord.Embed(
@@ -1752,10 +1776,11 @@ class LevelingCog(CogConGruppi, commands.Cog):
             return
         totali = await leveling_repo.get_totals(interaction.guild.id, target.id)
         posizione = await leveling_repo.get_coins_position(interaction.guild.id, target.id)
-        in_classifica = f" (#{posizione} in classifica)" if posizione else ""
+        lingua = await lingua_interazione(interaction, pubblica=True)
+        in_classifica = t("leveling_saldo_in_classifica", lingua, posizione=posizione) if posizione else ""
         moneta = await self._moneta(interaction.guild.id)
         embed = discord.Embed(
-            description=f"{target.mention} ha **{totali.coins_total}** {moneta}{in_classifica}.",
+            description=t("leveling_saldo_ha", lingua, mention=target.mention, saldo=totali.coins_total, moneta=moneta, in_classifica=in_classifica),
             color=discord.Color.gold(),
         )
         file = await self._con_moneta(embed, interaction.guild.id)
@@ -1926,9 +1951,10 @@ class LevelingCog(CogConGruppi, commands.Cog):
             )
             return
 
-        testo = f"{interaction.user.mention} ha trasferito **{amount}** {moneta} a {member.mention}."
+        lingua = await lingua_interazione(interaction, pubblica=True)
+        testo = t("leveling_pay_trasferito", lingua, mention=interaction.user.mention, amount=amount, moneta=moneta, mention2=member.mention)
         if tassa:
-            testo += f" Tassa alla cassa del server: **{tassa}**, arrivano **{amount - tassa}**."
+            testo += t("leveling_pay_tassa", lingua, tassa=tassa, arrivano=amount - tassa)
         await interaction.response.send_message(testo)
 
     # ================================================================
@@ -2004,21 +2030,29 @@ class LevelingCog(CogConGruppi, commands.Cog):
 
         moneta = await self._moneta(interaction.guild.id)
         config_livelli = await self._config(interaction.guild.id)
+        lingua = await lingua_interazione(interaction, pubblica=True)  # la classifica è pubblica
         righe = []
         for posizione, voce in enumerate(voci, start=1):
             prefisso = MEDALS[posizione - 1] if posizione <= len(MEDALS) else f"{posizione}."
             # LIV-013: «XP (livello N)» dal solo XP di quel tipo
-            unita = {"xp": "XP", "xp_testo": "XP", "xp_vocale": "XP", "voce": "min", "reazioni": "reazioni", "reazioni_ricevute": "reazioni"}.get(
-                metric.value, moneta
-            )
+            unita = {
+                "xp": "XP", "xp_testo": "XP", "xp_vocale": "XP",
+                "voce": t("leveling_classifica_unita_minuti", lingua),
+                "reazioni": t("leveling_classifica_unita_reazioni", lingua),
+                "reazioni_ricevute": t("leveling_classifica_unita_reazioni", lingua),
+            }.get(metric.value, moneta)
             livello_tipo = (
-                f" (livello {level_for_xp(voce.amount, config_livelli.impostazioni.max_level, config_livelli.impostazioni.formula)})"
+                t("leveling_classifica_livello_tipo", lingua, livello=level_for_xp(voce.amount, config_livelli.impostazioni.max_level, config_livelli.impostazioni.formula))
                 if metric.value in ("xp_testo", "xp_vocale") else ""
             )
             righe.append(f"{prefisso} <@{voce.user_id}> — **{voce.amount}** {unita}{livello_tipo}")
 
         solo_sempre = metric.value in ("voce", "reazioni", "reazioni_ricevute", "xp_testo", "xp_vocale")
-        titolo = f"Classifica {metric.name} — {'Di sempre' if solo_sempre else period.name}"
+        titolo = t(
+            "leveling_classifica_titolo", lingua,
+            metrica=t(f"leveling_metrica_{metric.value}", lingua),
+            periodo=t(f"leveling_periodo_{'alltime' if solo_sempre else period.value}", lingua),
+        )
         if posizioni > 10:
             await invia_lista(
                 interaction, titolo, righe, discord.Color.gold(), per_pagina=10
@@ -2059,20 +2093,19 @@ class LevelingCog(CogConGruppi, commands.Cog):
             totali.xp_total, livello, impostazioni.text_xp, impostazioni.text_cooldown_seconds,
             impostazioni.voice_xp_per_minute, impostazioni.formula,
         )
+        lingua = await lingua_interazione(interaction)
         if stima.xp_mancanti == 0:
-            testo = f"{target.mention} ha già gli XP del livello **{livello}**."
+            testo = t("leveling_stima_gia_raggiunto", lingua, mention=target.mention, livello=livello)
         else:
             vocale = (
-                f"**{stima.minuti_vocale}** minuti in vocale"
+                t("leveling_stima_minuti_vocale", lingua, minuti=stima.minuti_vocale)
                 if stima.minuti_vocale is not None
-                else "in vocale qui non si guadagnano XP"
+                else t("leveling_stima_niente_vocale", lingua)
             )
-            testo = (
-                f"Per {target.mention} al livello **{livello}** mancano **{stima.xp_mancanti}** XP:\n"
-                f"• **{stima.messaggi}** messaggi (almeno {_format_seconds(stima.secondi_minimi_testo)}, "
-                f"un messaggio ogni {impostazioni.text_cooldown_seconds} s)\n"
-                f"• oppure {vocale}\n"
-                "*Senza moltiplicatori.*"
+            testo = t(
+                "leveling_stima_mancano", lingua, mention=target.mention, livello=livello, xp_mancanti=stima.xp_mancanti,
+                messaggi=stima.messaggi, tempo_minimo=_format_seconds(stima.secondi_minimi_testo),
+                cooldown=impostazioni.text_cooldown_seconds, vocale=vocale,
             )
         embed = discord.Embed(
             title=await testo_per(interaction, "leveling_verso_il_livello", livello=livello), description=testo, color=discord.Color.blurple()
@@ -2177,9 +2210,10 @@ class LevelingCog(CogConGruppi, commands.Cog):
             )
             return
 
-        righe = [f"`{r.id}` livello **{r.level_threshold}** → <@&{r.role_id}>" for r in ricompense]
+        lingua = await lingua_interazione(interaction)
+        righe = [t("leveling_ruoli_premio_riga", lingua, id=r.id, livello=r.level_threshold, ruolo=f"<@&{r.role_id}>") for r in ricompense]
         await invia_lista(
-            interaction, "🏅 Ruoli-premio configurati", righe, discord.Color.gold(),
+            interaction, t("leveling_ruoli_premio_titolo", lingua), righe, discord.Color.gold(),
             ephemeral=True, per_pagina=RUOLI_PREMIO_PER_PAGINA,
         )
 
@@ -2309,13 +2343,14 @@ class LevelingCog(CogConGruppi, commands.Cog):
         if not oggetti:
             await interaction.response.send_message(await testo_per(interaction, "leveling_lo_shop_di_questo_server"), ephemeral=True)
             return
+        lingua = await lingua_interazione(interaction, pubblica=True)  # lo shop si mostra a tutti
         righe = []
         categoria_corrente = object()
         con_categorie = any(o.category for o in oggetti)
         for oggetto in oggetti:
             if con_categorie and oggetto.category != categoria_corrente:
                 categoria_corrente = oggetto.category
-                righe.append(f"__**{taglia(oggetto.category or 'Senza categoria', MAX_CATEGORIA)}**__")
+                righe.append(f"__**{taglia(oggetto.category or t('leveling_shop_senza_categoria', lingua), MAX_CATEGORIA)}**__")
             nome = taglia(oggetto.name, MAX_NOME_OGGETTO)
             offerta = offerte.get(oggetto.id)
             if offerta is not None:
@@ -2323,20 +2358,20 @@ class LevelingCog(CogConGruppi, commands.Cog):
             else:
                 riga = f"`{oggetto.id}` **{nome}** — {oggetto.price} {moneta}"
             if oggetto.role_id is not None:
-                riga += f" (ruolo <@&{oggetto.role_id}>)"
+                riga += t("leveling_shop_riga_ruolo", lingua, ruolo=f"<@&{oggetto.role_id}>")
             if oggetto.list_item:
-                riga += f" — rimasti {oggetto.lines_left}" if oggetto.lines_left else " — esaurito"
+                riga += t("leveling_shop_riga_rimasti", lingua, n=oggetto.lines_left) if oggetto.lines_left else t("leveling_shop_riga_esaurito", lingua)
             elif oggetto.stock is not None:
-                riga += f" — rimasti {oggetto.stock}" if oggetto.stock > 0 else " — esaurito"
+                riga += t("leveling_shop_riga_rimasti", lingua, n=oggetto.stock) if oggetto.stock > 0 else t("leveling_shop_riga_esaurito", lingua)
             if oggetto.role_id is not None and oggetto.role_duration_hours:
-                riga += f" — dura {oggetto.role_duration_hours} h"
+                riga += t("leveling_shop_riga_dura", lingua, ore=oggetto.role_duration_hours)
             if oggetto.required_role_id is not None:
-                riga += f" · serve <@&{oggetto.required_role_id}>"
+                riga += t("leveling_shop_riga_serve", lingua, ruolo=f"<@&{oggetto.required_role_id}>")
             if oggetto.description:
                 riga += f"\n> {taglia(oggetto.description, MAX_DESCRIZIONE_OGGETTO)}"
             righe.append(taglia(riga, LIMITE_RIGA_NEGOZIO))
 
-        await invia_lista(interaction, "🛒 Shop", righe, discord.Color.green())
+        await invia_lista(interaction, t("leveling_shop_titolo", lingua), righe, discord.Color.green())
 
     @comando_di_gruppo(
         "monete",
@@ -2359,7 +2394,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
                 await interaction.response.send_message(
                     await testo_per(interaction, "leveling_vuoi_comprare_per", nome=nome, price=prezzo_oggi, moneta=moneta),
                     ephemeral=True,
-                    view=ConfermaAcquistoView(self, interaction, item_id, prezzo_oggi),
+                    view=ConfermaAcquistoView(self, interaction, item_id, prezzo_oggi, await lingua_interazione(interaction)),
                 )
                 return
         await self._acquista(interaction, item_id)
@@ -2445,16 +2480,17 @@ class LevelingCog(CogConGruppi, commands.Cog):
             return
 
         nome = taglia(oggetto.name, 200)
-        conferma = f"✅ Hai acquistato **{nome}** per {acquisto.prezzo} {moneta}!"
+        riservato = acquisto.riga is not None
+        lingua = await lingua_interazione(interaction, pubblica=not riservato)  # senza codice il messaggio è pubblico
+        conferma = t("leveling_buy_acquistato", lingua, nome=nome, prezzo=acquisto.prezzo, moneta=moneta)
         if acquisto.ruolo_scade_il is not None:
-            conferma += f"\nIl ruolo dura fino a <t:{int(acquisto.ruolo_scade_il.timestamp())}:f>."
+            conferma += t("leveling_buy_ruolo_dura", lingua, scadenza=int(acquisto.ruolo_scade_il.timestamp()))
         if oggetto.reply_text:
             testo = oggetto.reply_text.replace("{utente}", interaction.user.display_name)
             conferma += "\n" + taglia(testo.replace("{oggetto}", nome), MAX_RISPOSTA)
         # Oggetto a elenco: la riga la vede solo chi ha comprato.
-        riservato = acquisto.riga is not None
         if riservato:
-            conferma += f"\nEcco il tuo codice: `{acquisto.riga}`"
+            conferma += t("leveling_buy_codice", lingua, riga=acquisto.riga)
         if ruolo_shop is None:
             await interaction.response.send_message(conferma, ephemeral=riservato)
             await _codice_in_privato(interaction.user, nome, guild, acquisto.riga)
@@ -2545,7 +2581,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             await interaction.response.defer(ephemeral=True)
             righe_file, errore = await _leggi_righe_shop(righe)
             if errore:
-                await interaction.followup.send(errore, ephemeral=True)
+                await interaction.followup.send(await testo_per(interaction, errore), ephemeral=True)
                 return
         try:
             if righe_file is not None:
@@ -2561,9 +2597,9 @@ class LevelingCog(CogConGruppi, commands.Cog):
         except ValueError as errore:
             await _rispondi_shop(interaction, str(errore), righe is not None)
             return
-        testo = f"✅ Aggiunto **{name}** allo shop (ID `{item_id}`)."
+        testo = await testo_per(interaction, "leveling_shop_aggiunto", nome=name, id=item_id)
         if aggiunte:
-            testo += f" Righe da consegnare: {aggiunte}."
+            testo += await testo_per(interaction, "leveling_shop_righe_da_consegnare", n=aggiunte)
         await _rispondi_shop(interaction, testo, righe is not None)
 
     @comando_di_gruppo(
@@ -2655,7 +2691,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             await interaction.response.defer(ephemeral=True)
             righe_file, errore = await _leggi_righe_shop(righe)
             if errore:
-                await interaction.followup.send(errore, ephemeral=True)
+                await interaction.followup.send(await testo_per(interaction, errore), ephemeral=True)
                 return
         guild_id = interaction.guild.id
         try:
@@ -2665,7 +2701,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
                 attuale = await shop_repo.get_item(item_id, guild_id)
                 if attuale is not None and attuale.role_id is None:
                     await _rispondi_shop(
-                        interaction, "La durata serve solo se l'oggetto dà un ruolo.", righe is not None
+                        interaction, await testo_per(interaction, "leveling_la_durata_serve_solo_se"), righe is not None
                     )
                     return
             oggetto = (
@@ -2679,11 +2715,11 @@ class LevelingCog(CogConGruppi, commands.Cog):
             await _rispondi_shop(interaction, str(errore), righe is not None)
             return
         if oggetto is None:
-            await _rispondi_shop(interaction, "Nessun oggetto trovato con questo ID.", righe is not None)
+            await _rispondi_shop(interaction, await testo_per(interaction, "leveling_shop_oggetto_non_trovato"), righe is not None)
             return
-        testo = f"✅ **{taglia(oggetto.name, MAX_NOME_OGGETTO)}** aggiornato."
+        testo = await testo_per(interaction, "leveling_shop_aggiornato", nome=taglia(oggetto.name, MAX_NOME_OGGETTO))
         if aggiunte:
-            testo += f" Righe aggiunte: {aggiunte}."
+            testo += await testo_per(interaction, "leveling_shop_righe_aggiunte", n=aggiunte)
         await _rispondi_shop(interaction, testo, righe is not None)
 
     @comando_di_gruppo(
@@ -3078,9 +3114,9 @@ class LevelingCog(CogConGruppi, commands.Cog):
             except discord.HTTPException:
                 logger.warning("Impossibile eliminare la categoria %s rimasta senza gilda.", categoria.id)
             if await guild_clan_repo.is_tag_taken(guild.id, tag):
-                motivo = f"Il tag `{tag}` è già usato da un'altra gilda in questo server."
+                motivo = await testo_per(interaction, "leveling_clan_tag_gia_usato", tag=tag)
             else:
-                motivo = "Fai già parte di una gilda in questo server."
+                motivo = await testo_per(interaction, "leveling_clan_gia_in_gilda")
             await interaction.followup.send(motivo, ephemeral=True)
             return
         await guild_clan_repo.set_category_id(clan_id, categoria.id)
@@ -3118,8 +3154,9 @@ class LevelingCog(CogConGruppi, commands.Cog):
             return
 
         n_membri = await guild_clan_repo.count_members(clan.id)
-        stato = "✅ Ufficializzata" if clan.officialized else (
-            f"⏳ In attesa (scade <t:{int(clan.officialize_deadline.timestamp())}:R>)"
+        lingua = await lingua_interazione(interaction, pubblica=True)
+        stato = t("leveling_clan_stato_ufficializzata", lingua) if clan.officialized else t(
+            "leveling_clan_stato_attesa", lingua, scadenza=int(clan.officialize_deadline.timestamp())
         )
 
         embed = discord.Embed(
@@ -3137,11 +3174,11 @@ class LevelingCog(CogConGruppi, commands.Cog):
         ore_richieste = next_channel_voice_hours_requirement(clan.channels_unlocked)
         prossimo_costo = next_channel_unlock_cost(clan.channels_unlocked)
         if prossimo_costo is None:
-            valore_canali = f"{clan.channels_unlocked} (massimo raggiunto)"
+            valore_canali = t("leveling_clan_canali_massimo", lingua, n=clan.channels_unlocked)
         else:
-            valore_canali = (
-                f"{clan.channels_unlocked} — prossimo: **{prossimo_costo}** coin + "
-                f"**{ore_richieste}**h vocali (ne avete {ore_accumulate})"
+            valore_canali = t(
+                "leveling_clan_canali_prossimo", lingua, n=clan.channels_unlocked,
+                costo=prossimo_costo, ore=ore_richieste, accumulate=ore_accumulate,
             )
         embed.add_field(name=await testo_per(interaction, "leveling_canali_sbloccati", pubblica=True), value=valore_canali, inline=False)
 
@@ -3150,7 +3187,8 @@ class LevelingCog(CogConGruppi, commands.Cog):
                 clan.guild_boost_exp_expires_at,
                 clan.guild_boost_coin_expires_at,
                 datetime.now(timezone.utc),
-            )
+            ),
+            lingua,
         )
         if righe_boost:
             embed.add_field(name=await testo_per(interaction, "leveling_boost_di_gilda", pubblica=True), value="\n".join(righe_boost), inline=False)
@@ -3159,7 +3197,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
         if movimenti:
             embed.add_field(
                 name=await testo_per(interaction, "leveling_ultimi_movimenti", pubblica=True),
-                value="\n".join(_riga_movimento(m) for m in movimenti),
+                value="\n".join(_riga_movimento(m, lingua) for m in movimenti),
                 inline=False,
             )
 
@@ -3194,9 +3232,10 @@ class LevelingCog(CogConGruppi, commands.Cog):
             return
 
         membri = await guild_clan_repo.list_members(clan.id)
-        righe = [f"<@{m.user_id}> — {m.role}" for m in membri] or ["Nessun membro."]
+        lingua = await lingua_interazione(interaction)
+        righe = [f"<@{m.user_id}> — {_nome_ruolo_gilda(m.role, lingua)}" for m in membri] or [t("leveling_clan_nessun_membro", lingua)]
         await invia_lista(
-            interaction, f"Membri di [{clan.tag}] {clan.name}", righe,
+            interaction, t("leveling_clan_membri_titolo", lingua, tag=clan.tag, nome=clan.name), righe,
             discord.Color.blurple(), per_pagina=MEMBRI_PER_PAGINA,
         )
 
@@ -3224,6 +3263,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
         # Default: totale all-time (comportamento storico del
         # comando, invariato per chi lo usa senza specificare nulla).
         mensile = period is not None and period.value == "month"
+        lingua = await lingua_interazione(interaction, pubblica=True)  # la classifica è pubblica
 
         if mensile:
             voci = await guild_clan_repo.get_monthly_clan_leaderboard(guild.id)
@@ -3237,7 +3277,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
                 f"**{i+1}.** [{c.tag}] {taglia(c.name, MAX_NOME_CLAN)} — {xp} XP"
                 for i, (c, xp) in enumerate(voci)
             ]
-            titolo = "🏆 Classifica Gilde — questo mese"
+            titolo = t("leveling_clan_classifica_mese", lingua)
         else:
             classifica = await guild_clan_repo.get_clan_leaderboard(guild.id)
             if not classifica:
@@ -3249,7 +3289,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
                 f"**{i+1}.** [{c.tag}] {taglia(c.name, MAX_NOME_CLAN)} — {c.total_xp} XP"
                 for i, c in enumerate(classifica)
             ]
-            titolo = "🏆 Classifica Gilde — di sempre"
+            titolo = t("leveling_clan_classifica_sempre", lingua)
 
         embed = discord.Embed(
             title=titolo, description="\n".join(righe), color=discord.Color.gold()
@@ -3659,7 +3699,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             )
             return
 
-        nome_canale = (nome or f"{clan.tag.lower()}-canale-{clan.channels_unlocked + 1}")[:100]
+        nome_canale = (nome or t("leveling_clan_canale_nome", await lingua_server(guild.id), tag=clan.tag.lower(), n=clan.channels_unlocked + 1))[:100]
         motivo = taglia(f"Canale extra sbloccato per la gilda '{clan.tag}'", LIMITE_MOTIVO)
         try:
             if tipo == "testuale":
@@ -3713,10 +3753,11 @@ class LevelingCog(CogConGruppi, commands.Cog):
             )
             return
 
-        messaggio = f"✅ Hai donato **{importo}** coin alla tesoreria di **{clan.name}** (saldo: {nuovo_saldo})."
+        lingua = await lingua_interazione(interaction, pubblica=True)  # la donazione si vede nel canale
+        messaggio = t("leveling_clan_dona_ok", lingua, importo=importo, nome=clan.name, saldo=nuovo_saldo)
         # La gilda diventa ufficiale dentro la donazione stessa (repository).
         if not clan.officialized and is_creation_deficit_covered(nuovo_saldo):
-            messaggio += "\n🎉 Il deficit di creazione è coperto: la gilda è ora **ufficializzata**!"
+            messaggio += t("leveling_clan_deficit_coperto_tua", lingua)
 
         await interaction.response.send_message(messaggio)
 
@@ -3784,22 +3825,20 @@ class LevelingCog(CogConGruppi, commands.Cog):
             )
             return
 
+        lingua = await lingua_interazione(interaction, pubblica=True)
         nota_cross_server = (
-            " (su un altro server)" if destinazione.guild_id != guild.id else ""
+            t("leveling_clan_su_altro_server", lingua) if destinazione.guild_id != guild.id else ""
         )
-        messaggio = (
-            f"✅ Trasferite **{importo}** coin dalla tesoreria di **{clan.name}** a "
-            f"**{destinazione.name}**{nota_cross_server}."
+        messaggio = t(
+            "leveling_clan_trasferite", lingua, importo=importo, nome=clan.name,
+            destinazione=destinazione.name, nota=nota_cross_server,
         )
         # BUG-15: il trasferimento può aver coperto il debito di creazione.
         aggiornata = await guild_clan_repo.get_clan_by_tag(
             destinazione.guild_id, destinazione.tag
         )
         if aggiornata is not None and aggiornata.officialized and not destinazione.officialized:
-            messaggio += (
-                f"\n🎉 Il deficit di creazione è coperto: **{destinazione.name}** è ora "
-                "**ufficializzata**!"
-            )
+            messaggio += t("leveling_clan_deficit_coperto_altra", lingua, nome=destinazione.name)
         await interaction.response.send_message(messaggio)
 
 
@@ -3841,7 +3880,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(
                 _testo_boost_gia_attivo(
                     esito.attivi, attivi.get(Beneficio.EXP), attivi.get(Beneficio.COIN),
-                    adesso, "Hai",
+                    adesso, True, await lingua_interazione(interaction),
                 ),
                 ephemeral=True,
             )
@@ -3901,7 +3940,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(
                 _testo_boost_gia_attivo(
                     esito.attivi, attivi.get(Beneficio.EXP), attivi.get(Beneficio.COIN),
-                    adesso, "La gilda ha",
+                    adesso, False, await lingua_interazione(interaction),
                 ),
                 ephemeral=True,
             )
@@ -3932,8 +3971,10 @@ class LevelingCog(CogConGruppi, commands.Cog):
         messaggi già inviati smetterebbero di rispondere.
         """
 
-        def __init__(self, giveaway_id: int, opzioni=None) -> None:
+        def __init__(self, giveaway_id: int, opzioni=None, lingua: str = "it") -> None:
             super().__init__(timeout=None)
+            self._entra.label = t("leveling_giveaway_btn_partecipa", lingua)
+            self._partecipanti.label = t("leveling_giveaway_btn_partecipanti", lingua)
             self._entra.custom_id = f"giveaway_enter:{giveaway_id}"
             self._partecipanti.custom_id = f"giveaway_part:{giveaway_id}"
             self.giveaway_id = giveaway_id
@@ -3943,7 +3984,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
                 if opzioni.bottone_emoji:
                     self._entra.emoji = opzioni.bottone_emoji
 
-        @discord.ui.button(label="Partecipa", emoji="🎉", style=discord.ButtonStyle.primary)
+        @discord.ui.button(emoji="🎉", style=discord.ButtonStyle.primary)
         async def _entra(
             self, interaction: discord.Interaction, button: discord.ui.Button
         ) -> None:
@@ -3987,21 +4028,21 @@ class LevelingCog(CogConGruppi, commands.Cog):
             biglietti = biglietti_di(ruoli_utente, giveaway.bonus_role_id, giveaway.bonus_entries)
             nuova = await giveaway_repo.add_entry(self.giveaway_id, interaction.user.id, biglietti)
             if nuova:
-                extra = f" Hai {biglietti} ingressi." if biglietti > 1 else ""
+                extra = await testo_per(interaction, "leveling_giveaway_ingressi", n=biglietti) if biglietti > 1 else ""
                 if opzioni.msg_conferma:  # testo scelto dal server (UTL-132)
                     conferma = riempi(
                         opzioni.msg_conferma, utente=interaction.user.display_name,
                         premio=giveaway.prize, ingressi=biglietti,
                     )[:2000]
                 else:
-                    conferma = f"✅ Partecipazione registrata, in bocca al lupo!{extra}"
+                    conferma = await testo_per(interaction, "leveling_giveaway_partecipazione", extra=extra)
                 await interaction.response.send_message(conferma, ephemeral=True)
             else:
                 await interaction.response.send_message(
                     await testo_per(interaction, "leveling_avevi_gia_partecipato_questo_giveaway"), ephemeral=True
                 )
 
-        @discord.ui.button(label="Partecipanti", emoji="👥", style=discord.ButtonStyle.secondary)
+        @discord.ui.button(emoji="👥", style=discord.ButtonStyle.secondary)
         async def _partecipanti(
             self, interaction: discord.Interaction, button: discord.ui.Button
         ) -> None:
@@ -4129,14 +4170,14 @@ class LevelingCog(CogConGruppi, commands.Cog):
         prove.set(guild.id, time.monotonic())
         livello = max(1, i.levelup_min_level)
         premi = [p for p in await level_reward_repo.list_rewards(guild.id) if p.level_threshold <= livello]
-        ruoli = [f"<@&{premi[0].role_id}>"] if premi else ["`ruolo di esempio`"]
+        ruoli = [f"<@&{premi[0].role_id}>"] if premi else [await testo_per(interaction, "leveling_annuncio_ruolo_esempio", pubblica=True)]
         if i.levelup_testo:
             corpo = rendi_annuncio(
                 i.levelup_testo, utente=interaction.user.mention, livello=livello,
                 server=guild.name, ruoli_premio=ruoli,
             )
         else:
-            corpo = f"🎉 {interaction.user.mention} è salito al livello **{livello}**!"
+            corpo = await testo_per(interaction, "leveling_levelup_annuncio", mention=interaction.user.mention, livello=livello, pubblica=True)
         prefisso = await testo_guild(guild, "annuncio_prova_prefisso")
         extra: dict = {}
         embed = await self._embed_annuncio(guild, interaction.user, i, corpo, livello, [r for r in ruoli])
@@ -4319,13 +4360,10 @@ class LevelingCog(CogConGruppi, commands.Cog):
         if immagine is not None or togli:
             await leveling_settings_repo.set_immagine_moneta(guild_id, immagine)
         config = await leveling_settings_repo.get_config(guild_id)
-        nota = "✅ Impostazioni salvate."
+        nota = await testo_per(interaction, "leveling_impostazioni_salvate")
         if nome_cambiato and immagine is None and not togli:
             if await leveling_settings_repo.get_immagine_moneta(guild_id) is None:
-                nota += (
-                    "\nVuoi anche un'immagine per la moneta? Rifai il comando con `immagine_moneta`. "
-                    "Senza immagine uso la moneta di iYokai."
-                )
+                nota += await testo_per(interaction, "leveling_moneta_chiedi_immagine")
         embed = _embed_impostazioni(config, await lingua_interazione(interaction))
         file = aggiungi_moneta(embed, await leveling_settings_repo.get_immagine_moneta(guild_id))
         if differita:
@@ -4400,7 +4438,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             await interaction.response.defer(ephemeral=True)
             pronto, errore = await _sfondo_pronto(sfondo)
             if errore:
-                await interaction.followup.send(errore, ephemeral=True)
+                await interaction.followup.send(await testo_per(interaction, errore), ephemeral=True)
                 return
             await leveling_repo.set_sfondo_server(interaction.guild.id, pronto)
         elif sfondo_pronto is not None:  # LIV-053
@@ -4478,7 +4516,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
         )
         if gia:
             await leveling_settings_repo.remove_rule(interaction.guild.id, tipo, bersaglio.id)
-            testo = f"✅ {bersaglio.mention} dà di nuovo XP."
+            testo = await testo_per(interaction, "leveling_escludi_di_nuovo_xp", mention=bersaglio.mention)
         else:
             try:
                 await leveling_settings_repo.set_rule(interaction.guild.id, tipo, bersaglio.id)
@@ -4487,7 +4525,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
                     await testo_per(interaction, "leveling_hai_gia_esclusioni_di_questo", v1=MAX_REGOLE_PER_TIPO), ephemeral=True
                 )
                 return
-            testo = f"✅ {bersaglio.mention} non dà più XP."
+            testo = await testo_per(interaction, "leveling_escludi_niente_xp", mention=bersaglio.mention)
         await interaction.response.send_message(testo, ephemeral=True)
 
     @comando_di_gruppo(
@@ -4519,7 +4557,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
         )
         if fattore == 1:
             await leveling_settings_repo.remove_rule(interaction.guild.id, tipo, bersaglio.id)
-            testo = f"✅ Nessun moltiplicatore su {bersaglio.mention}."
+            testo = await testo_per(interaction, "leveling_molt_nessuno", mention=bersaglio.mention)
         else:
             try:
                 await leveling_settings_repo.set_rule(
@@ -4531,7 +4569,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
                     ephemeral=True,
                 )
                 return
-            testo = f"✅ XP ×{fattore:g} su {bersaglio.mention}."
+            testo = await testo_per(interaction, "leveling_molt_impostato", fattore=f"{fattore:g}", mention=bersaglio.mention)
         await interaction.response.send_message(testo, ephemeral=True)
 
     async def _avvia_giveaway(
@@ -4614,7 +4652,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
         opzioni = await giveaway_repo.get_opzioni(guild.id)
         lingua = await lingua_risposta(guild.id, pubblica=True)
         embed = embed_annuncio(await giveaway_repo.get_giveaway(giveaway_id), opzioni, lingua)
-        view = self.GiveawayEnterView(giveaway_id, opzioni)
+        view = self.GiveawayEnterView(giveaway_id, opzioni, lingua)
         if immagine_id is not None:  # la risposta è già data (effimera): l'annuncio va nel canale, con l'immagine allegata
             try:
                 messaggio = await interaction.channel.send(
@@ -4747,11 +4785,12 @@ class LevelingCog(CogConGruppi, commands.Cog):
             if not modelli:
                 await interaction.response.send_message(await testo_per(interaction, "leveling_nessun_modello_salvato"), ephemeral=True)
                 return
+            lingua = await lingua_interazione(interaction)
             righe = [
-                taglia(f"• **{m.name}** — {m.prize}, {m.winners_count} vincitori, {m.duration_minutes} min", 76)
+                taglia(t("leveling_giveaway_modello_riga", lingua, nome=m.name, premio=m.prize, vincitori=m.winners_count, minuti=m.duration_minutes), 76)
                 for m in modelli
             ]
-            await interaction.response.send_message(elenco_entro_2000(righe), ephemeral=True)
+            await interaction.response.send_message(elenco_entro_2000(righe, lingua), ephemeral=True)
             return
 
         if nome is None:
@@ -4870,13 +4909,14 @@ class LevelingCog(CogConGruppi, commands.Cog):
         if not programmati:
             await interaction.response.send_message(await testo_per(interaction, "leveling_nessun_giveaway_programmato"), ephemeral=True)
             return
+        lingua = await lingua_interazione(interaction)
         righe = []
         for g in programmati:
             quando = f"<t:{int(g.starts_at.timestamp())}:R>" if g.starts_at else "?"
-            stato = f" ⚠️ non partito: {g.errore}" if g.errore else ""
+            stato = t("leveling_giveaway_non_partito", lingua, errore=g.errore) if g.errore else ""
             righe.append(taglia(f"• **{g.id}** — {g.prize} in <#{g.channel_id}> {quando}{stato}", 160))
         await interaction.response.send_message(
-            elenco_entro_2000(righe),
+            elenco_entro_2000(righe, lingua),
             ephemeral=True,
             allowed_mentions=discord.AllowedMentions.none(),
         )

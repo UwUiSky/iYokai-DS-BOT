@@ -21,7 +21,7 @@ from discord.ext import commands
 from cogs.leveling.evento_monete import _SG
 from cogs.leveling.leveling import _comando_rifiutato
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog, SOTTOGRUPPI
-from core.i18n import testo_per
+from core.i18n import lingua_risposta, t, testo_per
 from core.repositories.blacklist_repo import blacklist_repo
 from core.repositories.guild_chest_repo import REASON_EVENT_WINNER_PRIZE, guild_chest_repo
 from core.repositories.leveling_settings_repo import leveling_settings_repo
@@ -33,14 +33,15 @@ MAX_PARTECIPANTI = 500
 
 
 class RiffaView(BaseView):
-    def __init__(self, guild_id: int, premio: int, minuti: int, moneta: str, staff_id: int) -> None:
+    def __init__(self, guild_id: int, premio: int, minuti: int, moneta: str, staff_id: int, lingua: str = "it") -> None:
         super().__init__(timeout=minuti * 60)
+        self.partecipa.label = t("rif_btn_partecipa", lingua)
         self.guild_id, self.premio, self.moneta, self.staff_id = guild_id, premio, moneta, staff_id
         self.iscritti: set[int] = set()
         self.messaggio: discord.Interaction | None = None
         self.chiusa = False
 
-    @discord.ui.button(label="Partecipa", emoji="🎟️", style=discord.ButtonStyle.success)
+    @discord.ui.button(emoji="🎟️", style=discord.ButtonStyle.success)
     async def partecipa(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if self.chiusa or interaction.user.bot:
             await interaction.response.send_message(await testo_per(interaction, "leveling_gia_fatto"), ephemeral=True)
@@ -107,7 +108,7 @@ class RiffaCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(await testo_per(interaction, "rif_cassa_poca", premio=premio), ephemeral=True)
             return
         moneta = (await leveling_settings_repo.get_config(g)).impostazioni.currency_name
-        view = RiffaView(g, premio, minuti, moneta, interaction.user.id)
+        view = RiffaView(g, premio, minuti, moneta, interaction.user.id, await lingua_risposta(g, pubblica=True))
         view.messaggio = interaction
         self._aperte.add(g)
         try:

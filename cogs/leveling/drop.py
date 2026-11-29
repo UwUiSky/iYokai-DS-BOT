@@ -20,7 +20,7 @@ from discord.ext import commands
 
 from cogs.leveling.leveling import LevelingCog, _comando_rifiutato
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
-from core.i18n import testo_per
+from core.i18n import lingua_risposta, t, testo_per
 from core.repositories.lasciti_repo import DURATA_SECONDI, MAX_LASCITO, lasciti_repo
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.ui_base import BaseView
@@ -35,14 +35,15 @@ PAUSA_TRA_FORZIERI = 1.0
 class LascitoView(BaseView):
     """Bottone «Prendi»: vince il primo; la scrittura condizionata sta nel database."""
 
-    def __init__(self, lascito_id: int, guild_id: int, moneta: str) -> None:
+    def __init__(self, lascito_id: int, guild_id: int, moneta: str, lingua: str = "it") -> None:
         super().__init__(timeout=DURATA_SECONDI)
+        self.prendi.label = t("drop_btn_prendi", lingua)
         self.lascito_id = lascito_id
         self.guild_id = guild_id
         self.moneta = moneta
         self._chiuso = False
 
-    @discord.ui.button(label="Prendi", emoji="💰", style=discord.ButtonStyle.success)
+    @discord.ui.button(emoji="💰", style=discord.ButtonStyle.success)
     async def prendi(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if self._chiuso:  # nessun await tra controllo e segno
             await interaction.response.send_message(await testo_per(interaction, "drop_gia_preso"), ephemeral=True)
@@ -101,7 +102,7 @@ class DropCog(CogConGruppi, commands.Cog):
             )
             return
         moneta = (await leveling_settings_repo.get_config(guild.id)).impostazioni.currency_name
-        view = LascitoView(lascito, guild.id, moneta)
+        view = LascitoView(lascito, guild.id, moneta, await lingua_risposta(guild.id, pubblica=True))
         await interaction.response.send_message(
             await testo_per(interaction, "drop_lasciato", chi=interaction.user.mention, importo=importo, moneta=moneta, pubblica=True),
             view=view,
@@ -165,7 +166,7 @@ class DropCog(CogConGruppi, commands.Cog):
             try:
                 await canale.send(
                     await testo_per(interaction, "drop_un_forziere_da_clicca_per", pubblica=True, importo=importo, currency_name=i.currency_name),
-                    view=LevelingCog.DropClaimView(interaction.guild.id, importo),
+                    view=LevelingCog.DropClaimView(interaction.guild.id, importo, await lingua_risposta(interaction.guild.id, pubblica=True)),
                     allowed_mentions=NESSUNA_MENZIONE,
                 )
             except discord.HTTPException:
