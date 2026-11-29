@@ -6212,5 +6212,14 @@
   "schede_nessun_ruolo": "역할이 없습니다.",
   "schede_ruolo_membri": "@{nome}: 멤버 {n}명",
   "schede_nessuno_punto": "없음.",
-  "schede_permessi_titolo": "#{canale}에서 {nome}의 권한"
+  "schede_permessi_titolo": "#{canale}에서 {nome}의 권한",
+  "alertlive_r_solo": " · <@&{id}>만",
+  "alertlive_r_parole": " · 단어: {v}",
+  "alertlive_r_giochi": " · 게임: {v}",
+  "alertlive_r_conteggi": " · 제외 {esclusi} · 예외 {eccezioni}",
+  "alertlive_r_annuncio": " · 알림 <#{id}>",
+  "livelli_negata": "이 기능은 {livello} 등급입니다. {comando}을(를) 확인하세요.",
+  "livellicom_info": "{livelli} 등급 기능은 각자의 명령어 그룹에 그대로 있습니다. 사용할 때 봇이 등급을 확인하고 부족하면 알려 줍니다. `elenco`로 전체를 페이지별로, `area`로 명령어 그룹을 고를 수 있습니다.",
+  "livellicom_titolo": "{nome} 명령어",
+  "livelli_tutto_gratis": "현재 봇의 모든 기능은 누구나 무료입니다."
 }

@@ -6212,5 +6212,14 @@
   "schede_nessun_ruolo": "Ролей нет.",
   "schede_ruolo_membri": "@{nome}: участников {n}",
   "schede_nessuno_punto": "Никого.",
-  "schede_permessi_titolo": "Права {nome} в #{canale}"
+  "schede_permessi_titolo": "Права {nome} в #{canale}",
+  "alertlive_r_solo": " · только <@&{id}>",
+  "alertlive_r_parole": " · слова: {v}",
+  "alertlive_r_giochi": " · игры: {v}",
+  "alertlive_r_conteggi": " · исключено {esclusi} · исключений {eccezioni}",
+  "alertlive_r_annuncio": " · объявление <#{id}>",
+  "livelli_negata": "Эта функция относится к уровню {livello}. Смотрите {comando}.",
+  "livellicom_info": "Функции уровня {livelli} остаются в своих группах команд: когда вы их используете, бот проверяет уровень и сообщает, если его не хватает. С `elenco` вы увидите все по страницам, с `area` выберете группу команд.",
+  "livellicom_titolo": "Команды {nome}",
+  "livelli_tutto_gratis": "Сейчас все функции бота бесплатны для всех."
 }

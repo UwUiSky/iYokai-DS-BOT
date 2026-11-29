@@ -38,7 +38,7 @@ def _embed_pagina(
     righe = livelli.righe_per_area(livelli_scelti, area)
     n = livelli.numero_pagine(righe)
     pagina = min(max(pagina, 0), n - 1)
-    embed = discord.Embed(title=titolo[:256], description=livelli.testo_pagina(righe, pagina))
+    embed = discord.Embed(title=titolo[:256], description=livelli.testo_pagina(righe, pagina, lingua=lingua))
     embed.set_footer(
         text=t("livelli_comandi_pagina_di", lingua, pagina=pagina + 1, totale=n)
         + (t("livelli_comandi_area", lingua, area=area) if area else "")
@@ -97,18 +97,14 @@ class ElencoLivelliView(BaseView):
         await interaction.response.send_message(testo[:2000], ephemeral=True)
 
 
-def _testo_info(livelli_scelti: tuple[str, ...]) -> str:
+def _testo_info(livelli_scelti: tuple[str, ...], lingua: str = "it") -> str:
     etichette = ", ".join(livelli.ETICHETTE[x] for x in livelli_scelti)
-    return (
-        f"Le funzioni del livello {etichette} restano nel loro gruppo di comandi: "
-        "quando le usi, il bot controlla il livello e ti dice se manca. "
-        "Con `elenco` le vedi tutte, a pagine; con `area` scegli un gruppo di comandi."
-    )
+    return t("livellicom_info", lingua, livelli=etichette)
 
 
 def _gruppo(nome: str, descrizione: str, livelli_scelti: tuple[str, ...]) -> app_commands.Group:
     gruppo = app_commands.Group(name=nome, description=descrizione, guild_only=True)
-    titolo = f"Comandi {nome.upper() if nome == 'vip' else nome.capitalize()}"
+    nome_titolo = nome.upper() if nome == "vip" else nome.capitalize()
 
     async def _completa_area(interaction: discord.Interaction, current: str) -> list[app_commands.Choice[str]]:
         return [app_commands.Choice(name=a, value=a) for a in livelli.aree_disponibili(livelli_scelti, current)]
@@ -117,14 +113,15 @@ def _gruppo(nome: str, descrizione: str, livelli_scelti: tuple[str, ...]) -> app
     @app_commands.describe(area="Solo i comandi di un gruppo (es. assistente)")
     @app_commands.autocomplete(area=_completa_area)
     async def elenco(interaction: discord.Interaction, area: app_commands.Range[str, 1, 32] | None = None) -> None:
-        vista = ElencoLivelliView(titolo, livelli_scelti, area, interaction.user.id, lingua=await lingua_interazione(interaction))
+        lingua = await lingua_interazione(interaction)
+        vista = ElencoLivelliView(t("livellicom_titolo", lingua, nome=nome_titolo), livelli_scelti, area, interaction.user.id, lingua=lingua)
         await interaction.response.send_message(embed=vista.embed, view=vista, ephemeral=True)
 
     @gruppo.command(name="info", description="Come funzionano i livelli")
     async def info(interaction: discord.Interaction) -> None:
         from core import piani
 
-        testo = f"{_testo_info(livelli_scelti)}\n\n{await piani.testo_listino(lambda k, **kw: testo_per(interaction, k, **kw))}"
+        testo = f"{_testo_info(livelli_scelti, await lingua_interazione(interaction))}\n\n{await piani.testo_listino(lambda k, **kw: testo_per(interaction, k, **kw))}"
         await interaction.response.send_message(testo[:2000], ephemeral=True)
 
     return gruppo

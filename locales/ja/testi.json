@@ -6212,5 +6212,14 @@
   "schede_nessun_ruolo": "ロールはありません。",
   "schede_ruolo_membri": "@{nome}: メンバー {n} 人",
   "schede_nessuno_punto": "該当なし。",
-  "schede_permessi_titolo": "#{canale} での {nome} の権限"
+  "schede_permessi_titolo": "#{canale} での {nome} の権限",
+  "alertlive_r_solo": " · <@&{id}> のみ",
+  "alertlive_r_parole": " · ワード: {v}",
+  "alertlive_r_giochi": " · ゲーム: {v}",
+  "alertlive_r_conteggi": " · 除外 {esclusi} · 例外 {eccezioni}",
+  "alertlive_r_annuncio": " · 告知 <#{id}>",
+  "livelli_negata": "この機能は {livello} レベルのものです。{comando} を見てください。",
+  "livellicom_info": "{livelli} レベルの機能は、それぞれのコマンドグループに残ります。使うとき、ボットがレベルを確認し、足りなければ知らせます。`elenco` で全部をページ表示で、`area` でコマンドグループを選べます。",
+  "livellicom_titolo": "{nome} のコマンド",
+  "livelli_tutto_gratis": "現在、ボットの機能はすべて誰でも無料です。"
 }

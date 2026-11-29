@@ -22,6 +22,7 @@ from collections.abc import Callable
 logger = logging.getLogger(__name__)
 
 from core.piani import ETICHETTE, GRATUITO, LIVELLI, PREMIUM, ULTRA, VIP
+from core.i18n import lingua_interazione, t
 
 VIP5 = ULTRA  # nomi di prima di D59 (VIP 5 è Ultra, VIP 20 è VIP)
 VIP20 = VIP
@@ -151,11 +152,11 @@ def serve_vip(funzioni: dict | None = None) -> bool:
     return bool(funzioni_per_livello((VIP5, VIP20), funzioni))
 
 
-def testo_elenco(livelli: tuple[str, ...], funzioni: dict | None = None) -> str:
+def testo_elenco(livelli: tuple[str, ...], funzioni: dict | None = None, lingua: str = "it") -> str:
     """Il messaggio di `/premium` e `/vip`: i comandi per livello, o una frase chiara se non ce ne sono."""
     righe = funzioni_per_livello(livelli, funzioni)
     if not righe:
-        return "Al momento tutte le funzioni del bot sono gratuite per tutti."
+        return t("livelli_tutto_gratis", lingua)
     testo: list[str] = []
     for livello in livelli:
         scelte = [r for r in righe if r[0] == livello]
@@ -205,11 +206,11 @@ def riga_voce(livello: str, nome: str, percorsi: tuple[str, ...]) -> str:
     return riga if len(riga) <= _MAX_RIGA else riga[: _MAX_RIGA - 1] + "…"
 
 
-def testo_pagina(righe: list, pagina: int, per_pagina: int = PER_PAGINA) -> str:
+def testo_pagina(righe: list, pagina: int, per_pagina: int = PER_PAGINA, lingua: str = "it") -> str:
     """La descrizione dell'embed di una pagina (sempre sotto i 4.096 caratteri)."""
     voci = voci_pagina(righe, pagina, per_pagina)
     if not voci:
-        return "Al momento tutte le funzioni del bot sono gratuite per tutti."
+        return t("livelli_tutto_gratis", lingua)
     return "\n".join(riga_voce(*v) for v in voci)[:4000]
 
 
@@ -255,4 +256,5 @@ async def motivo_negato(interaction, funzioni: dict | None = None) -> str | None
     livello = livello_di(chiave)
     if livello == GRATUITO or await ha_livello(interaction, livello, chiave):
         return None
-    return f"Questa funzione è del livello {ETICHETTE[livello]}. Guarda /{'vip' if livello != PREMIUM else 'premium'} elenco."
+    comando_elenco = "/vip elenco" if livello != PREMIUM else "/premium elenco"
+    return t("livelli_negata", await lingua_interazione(interaction), livello=ETICHETTE[livello], comando=comando_elenco)

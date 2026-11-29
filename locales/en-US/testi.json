@@ -6212,5 +6212,14 @@
   "schede_nessun_ruolo": "No roles.",
   "schede_ruolo_membri": "@{nome}: {n} members",
   "schede_nessuno_punto": "Nobody.",
-  "schede_permessi_titolo": "Permissions of {nome} in #{canale}"
+  "schede_permessi_titolo": "Permissions of {nome} in #{canale}",
+  "alertlive_r_solo": " · only <@&{id}>",
+  "alertlive_r_parole": " · words: {v}",
+  "alertlive_r_giochi": " · games: {v}",
+  "alertlive_r_conteggi": " · excluded {esclusi} · exceptions {eccezioni}",
+  "alertlive_r_annuncio": " · announcement <#{id}>",
+  "livelli_negata": "This feature is part of the {livello} tier. See {comando}.",
+  "livellicom_info": "The {livelli} features stay in their own command group: when you use them, the bot checks the tier and tells you if it is missing. With `elenco` you see them all, in pages; with `area` you pick a command group.",
+  "livellicom_titolo": "{nome} commands",
+  "livelli_tutto_gratis": "Right now all the bot's features are free for everyone."
 }

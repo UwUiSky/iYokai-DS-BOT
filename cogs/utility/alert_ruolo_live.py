@@ -21,7 +21,7 @@ from core.role_safety import check_role_assignable
 from core.alert_options_logic import MAX_FILTRO
 from core.automod_eventi import chiede_intent_presenze
 from core.command_groups import CogConGruppi, comando_di_gruppo
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.live_role_logic import MAX_MODELLO_ANNUNCIO, applica_regole, diretta_da_attivita
 from core.repositories.live_role_repo import MAX_REGOLE, MAX_VOCI, live_role_repo
 from core.giro_periodico import giro_periodico
@@ -151,15 +151,16 @@ class AlertRuoloLiveCog(CogConGruppi, commands.Cog):
         if not regole:
             await interaction.response.send_message(await testo_per(interaction, "alertlive_nessuna"), ephemeral=True)
             return
+        lingua = await lingua_interazione(interaction)
         righe = []
         for r in regole:
             righe.append(
                 f"**{r.id}** · <@&{r.role_id}>"
-                + (f" · solo <@&{r.only_role_id}>" if r.only_role_id else "")
-                + (f" · parole: {r.keywords[:60]}" if r.keywords else "")
-                + (f" · giochi: {r.games[:60]}" if r.games else "")
-                + f" · esclusi {len(r.esclusi_ruoli) + len(r.esclusi_membri)} · eccezioni {len(r.eccezioni)}"
-                + (f" · annuncio <#{r.announce_channel_id}>" if r.announce_channel_id else "")
+                + (t("alertlive_r_solo", lingua, id=r.only_role_id) if r.only_role_id else "")
+                + (t("alertlive_r_parole", lingua, v=r.keywords[:60]) if r.keywords else "")
+                + (t("alertlive_r_giochi", lingua, v=r.games[:60]) if r.games else "")
+                + t("alertlive_r_conteggi", lingua, esclusi=len(r.esclusi_ruoli) + len(r.esclusi_membri), eccezioni=len(r.eccezioni))
+                + (t("alertlive_r_annuncio", lingua, id=r.announce_channel_id) if r.announce_channel_id else "")
             )
         await interaction.response.send_message("\n".join(righe)[:1900], ephemeral=True, allowed_mentions=_NESSUNA)
 

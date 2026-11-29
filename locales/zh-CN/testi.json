@@ -6212,5 +6212,14 @@
   "schede_nessun_ruolo": "没有身份组。",
   "schede_ruolo_membri": "@{nome}:{n} 名成员",
   "schede_nessuno_punto": "无。",
-  "schede_permessi_titolo": "{nome} 在 #{canale} 的权限"
+  "schede_permessi_titolo": "{nome} 在 #{canale} 的权限",
+  "alertlive_r_solo": " · 仅限 <@&{id}>",
+  "alertlive_r_parole": " · 关键词:{v}",
+  "alertlive_r_giochi": " · 游戏:{v}",
+  "alertlive_r_conteggi": " · 排除 {esclusi} · 例外 {eccezioni}",
+  "alertlive_r_annuncio": " · 公告 <#{id}>",
+  "livelli_negata": "此功能属于 {livello} 等级。请查看 {comando}。",
+  "livellicom_info": "{livelli} 等级的功能仍在各自的指令组里:使用时,机器人会检查等级,不足时会告诉你。用 `elenco` 分页查看全部,用 `area` 选择一个指令组。",
+  "livellicom_titolo": "{nome} 指令",
+  "livelli_tutto_gratis": "目前机器人的所有功能对所有人免费。"
 }

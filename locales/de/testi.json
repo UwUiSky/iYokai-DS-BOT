@@ -6212,5 +6212,14 @@
   "schede_nessun_ruolo": "Keine Rollen.",
   "schede_ruolo_membri": "@{nome}: {n} Mitglieder",
   "schede_nessuno_punto": "Niemand.",
-  "schede_permessi_titolo": "Berechtigungen von {nome} in #{canale}"
+  "schede_permessi_titolo": "Berechtigungen von {nome} in #{canale}",
+  "alertlive_r_solo": " · nur <@&{id}>",
+  "alertlive_r_parole": " · Wörter: {v}",
+  "alertlive_r_giochi": " · Spiele: {v}",
+  "alertlive_r_conteggi": " · ausgeschlossen {esclusi} · Ausnahmen {eccezioni}",
+  "alertlive_r_annuncio": " · Ankündigung <#{id}>",
+  "livelli_negata": "Diese Funktion gehört zur Stufe {livello}. Siehe {comando}.",
+  "livellicom_info": "Die Funktionen der Stufe {livelli} bleiben in ihrer Befehlsgruppe: Wenn du sie nutzt, prüft der Bot die Stufe und sagt dir, wenn sie fehlt. Mit `elenco` siehst du alle, seitenweise; mit `area` wählst du eine Befehlsgruppe.",
+  "livellicom_titolo": "{nome}-Befehle",
+  "livelli_tutto_gratis": "Im Moment sind alle Funktionen des Bots für alle kostenlos."
 }

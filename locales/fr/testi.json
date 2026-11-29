@@ -6212,5 +6212,14 @@
   "schede_nessun_ruolo": "Aucun rôle.",
   "schede_ruolo_membri": "@{nome} : {n} membres",
   "schede_nessuno_punto": "Personne.",
-  "schede_permessi_titolo": "Permissions de {nome} dans #{canale}"
+  "schede_permessi_titolo": "Permissions de {nome} dans #{canale}",
+  "alertlive_r_solo": " · seulement <@&{id}>",
+  "alertlive_r_parole": " · mots : {v}",
+  "alertlive_r_giochi": " · jeux : {v}",
+  "alertlive_r_conteggi": " · exclus {esclusi} · exceptions {eccezioni}",
+  "alertlive_r_annuncio": " · annonce <#{id}>",
+  "livelli_negata": "Cette fonction est du niveau {livello}. Voir {comando}.",
+  "livellicom_info": "Les fonctions du niveau {livelli} restent dans leur groupe de commandes : quand tu les utilises, le bot vérifie le niveau et te prévient s'il manque. Avec `elenco` tu les vois toutes, par pages ; avec `area` tu choisis un groupe de commandes.",
+  "livellicom_titolo": "Commandes {nome}",
+  "livelli_tutto_gratis": "Pour l'instant, toutes les fonctions du bot sont gratuites pour tout le monde."
 }

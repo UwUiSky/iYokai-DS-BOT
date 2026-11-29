@@ -6212,5 +6212,14 @@
   "schede_nessun_ruolo": "Nessun ruolo.",
   "schede_ruolo_membri": "@{nome}: {n} membri",
   "schede_nessuno_punto": "Nessuno.",
-  "schede_permessi_titolo": "Permessi di {nome} in #{canale}"
+  "schede_permessi_titolo": "Permessi di {nome} in #{canale}",
+  "alertlive_r_solo": " · solo <@&{id}>",
+  "alertlive_r_parole": " · parole: {v}",
+  "alertlive_r_giochi": " · giochi: {v}",
+  "alertlive_r_conteggi": " · esclusi {esclusi} · eccezioni {eccezioni}",
+  "alertlive_r_annuncio": " · annuncio <#{id}>",
+  "livelli_negata": "Questa funzione è del livello {livello}. Guarda {comando}.",
+  "livellicom_info": "Le funzioni del livello {livelli} restano nel loro gruppo di comandi: quando le usi, il bot controlla il livello e ti dice se manca. Con `elenco` le vedi tutte, a pagine; con `area` scegli un gruppo di comandi.",
+  "livellicom_titolo": "Comandi {nome}",
+  "livelli_tutto_gratis": "Al momento tutte le funzioni del bot sono gratuite per tutti."
 }
