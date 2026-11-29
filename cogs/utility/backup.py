@@ -747,10 +747,11 @@ class BackupCog(CogConGruppi, commands.Cog):
         if not copie:
             await interaction.response.send_message(await testo_per(interaction, "backup_nessuna_copia_salvata_usa_backup"), ephemeral=True)
             return
+        lingua = await lingua_interazione(interaction)
         righe = [
             f"`#{c.id}` {'💬' if c.chat else '⏱️' if c.automatica else '🏗️'} **{discord.utils.escape_markdown(c.nome)}** · "
             f"{discord.utils.format_dt(c.creato_il, 'f')}"
-            + (f" · modello `{c.codice_modello}`" if c.codice_modello else "")
+            + (t("backup_lista_modello", lingua, codice=c.codice_modello) if c.codice_modello else "")
             for c in copie
         ]
         embed = discord.Embed(title=await testo_per(interaction, "backup_copie_salvate"), description="\n".join(righe)[:4000], color=discord.Color.blurple())
@@ -919,11 +920,11 @@ class BackupCog(CogConGruppi, commands.Cog):
     # ------------------------------------------------------------
     # Modelli (NF-39)
     # ------------------------------------------------------------
-    async def _leggi_modello(self, testo: str) -> tuple[str, dict, str] | None:
+    async def _leggi_modello(self, testo: str, lingua: str = "it") -> tuple[str, dict, str] | None:
         """BKP-020: (nome, dati, descrizione) da un modello pronto, un codice nostro o un modello di Discord."""
         pronto = modelli.trova_pronto(testo)
         if pronto is not None:
-            return pronto[1]["titolo"], pronto[1]["dati"], pronto[1]["descrizione"]
+            return t(f"backup_pronto_{pronto[0]}_titolo", lingua), pronto[1]["dati"], t(f"backup_pronto_{pronto[0]}_descrizione", lingua)
         nostro = await backup_struttura_repo.leggi_modello(testo.strip())
         if nostro is not None:
             return nostro[0], nostro[1], ""
@@ -961,9 +962,13 @@ class BackupCog(CogConGruppi, commands.Cog):
             return
         guild = interaction.guild
         if azione.value == "elenco":
-            righe = [f"🧩 **{m['titolo']}** (`{k}`): {m['descrizione']}" for k, m in modelli.MODELLI_PRONTI.items()]
+            lingua = await lingua_interazione(interaction)
+            righe = [
+                f"🧩 **{t('backup_pronto_' + k + '_titolo', lingua)}** (`{k}`): {t('backup_pronto_' + k + '_descrizione', lingua)}"
+                for k in modelli.MODELLI_PRONTI
+            ]
             miei = [c for c in await backup_struttura_repo.lista_strutture(guild.id) if c.codice_modello]
-            righe += [f"📎 `#{c.id}` {discord.utils.escape_markdown(c.nome)}: codice `{c.codice_modello}`" for c in miei]
+            righe += [t("backup_modello_mio", lingua, id=c.id, nome=discord.utils.escape_markdown(c.nome), codice=c.codice_modello) for c in miei]
             embed = discord.Embed(
                 title=await testo_per(interaction, "backup_modelli_titolo"), description="\n".join(righe)[:4000],
                 color=discord.Color.blurple(),
@@ -973,7 +978,7 @@ class BackupCog(CogConGruppi, commands.Cog):
             return
         if azione.value == "scheda":
             await interaction.response.defer(ephemeral=True)
-            letto = await self._leggi_modello(codice) if codice else None
+            letto = await self._leggi_modello(codice, await lingua_interazione(interaction)) if codice else None
             if letto is None:
                 await interaction.followup.send(await testo_per(interaction, "backup_modello_non_trovato_controlla_il"), ephemeral=True)
                 return
@@ -992,7 +997,7 @@ class BackupCog(CogConGruppi, commands.Cog):
         if azione.value == "usa":
             if codice:
                 await interaction.response.defer(ephemeral=True)
-            letto = await self._leggi_modello(codice) if codice else None
+            letto = await self._leggi_modello(codice, await lingua_interazione(interaction)) if codice else None
             if letto is None:
                 invia = interaction.followup.send if codice else interaction.response.send_message
                 await invia(await testo_per(interaction, "backup_modello_non_trovato_controlla_il"), ephemeral=True)

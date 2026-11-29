@@ -44,7 +44,8 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from core.i18n import lingua_interazione, lingua_risposta, t, testo_guild, testo_per
+from core.i18n import ErroreTesto, lingua_interazione, lingua_risposta, t, testo_errore, testo_guild, testo_per
+from core.testo_con_chiave import TestoConChiave, in_lingua
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.moderation_shadowban import ruoli_negati
 from core.database import db
@@ -141,18 +142,23 @@ _STILE_DA_SCELTA = {"blu": "primary", "grigio": "secondary", "verde": "success",
 _SCELTE_COMPORTAMENTO = [app_commands.Choice(name=nome, value=nome) for nome in COMPORTAMENTI]
 
 
-def _errore_comportamento(mode: str, comportamento: str, durata_minuti: int | None) -> str | None:
-    """Il motivo per cui il comportamento non va con la modalità o manca la durata, altrimenti None."""
+def _errore_comportamento(mode: str, comportamento: str, durata_minuti: int | None) -> TestoConChiave | None:
+    """Il motivo per cui il comportamento non va con la modalità o manca la durata, altrimenti None.
+    È un testo con chiave: chi lo mostra lo traduce con `in_lingua`."""
     if not comportamento_ammesso(mode, comportamento):
-        solo = "reazioni" if comportamento == "reversed" else "reazioni e bottoni"
-        return f"Il comportamento «{comportamento}» non funziona con questa modalità: vale solo per le {solo}."
+        solo = TestoConChiave("rolemenus_solo_reazioni" if comportamento == "reversed" else "rolemenus_solo_reazioni_e_bottoni")
+        return TestoConChiave("rolemenus_comportamento_non_ammesso", comportamento=comportamento, solo=solo)
     if comportamento == "temp" and not durata_minuti:
-        return "Per il comportamento temp indica la durata del ruolo in minuti."
+        return TestoConChiave("rolemenus_serve_durata_temp")
     return None
 
 
-class MenuNonPubblicabile(Exception):
-    """Il messaggio del menu non si può pubblicare o aggiornare; il testo è per l'admin."""
+class MenuNonPubblicabile(ErroreTesto):
+    """Il messaggio del menu non si può pubblicare o aggiornare; il testo è per l'admin.
+    Porta la chiave del testo: `testo_errore(errore, lingua)` lo traduce, `str()` resta l'italiano."""
+
+    def __str__(self) -> str:
+        return self.testo("it")
 
 
 PAUSA_SVUOTA_SECONDI = 0.5
@@ -320,7 +326,7 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
         """
         channel = guild.get_channel(menu.channel_id)
         if not isinstance(channel, discord.TextChannel):
-            raise MenuNonPubblicabile("Il canale del menu non esiste più o non lo vedo.")
+            raise MenuNonPubblicabile("rolemenus_pub_canale")
 
         conteggi = (  # RUO-084: i membri di ogni ruolo, dalla memoria (nessuna richiesta a Discord)
             {o.role_id: len(r.members) for o in options if (r := guild.get_role(o.role_id)) is not None}
@@ -331,10 +337,7 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
         if immagine is not None:
             embed.set_image(url=f"attachment://{NOME_FILE_IMMAGINE}")
         if len(embed) > 6000:
-            raise MenuNonPubblicabile(
-                "Il menu supera i 6000 caratteri consentiti da Discord: accorcia titolo, "
-                "descrizione o etichette."
-            )
+            raise MenuNonPubblicabile("rolemenus_pub_troppo_lungo")
         view = await self._build_view_for_menu(menu, options, conteggi)
 
         message = None
@@ -348,12 +351,10 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
                     "Impossibile leggere il messaggio del role menu %s (server %s): %s",
                     menu.id, guild.id, errore,
                 )
-                raise MenuNonPubblicabile(
-                    "Non riesco a leggere il messaggio del menu (permessi mancanti)."
-                ) from errore
+                raise MenuNonPubblicabile("rolemenus_pub_lettura") from errore
         nuovo = message is None
         if nuovo and menu.external:  # RUO-072: un messaggio di altri non si ripubblica
-            raise MenuNonPubblicabile("Il messaggio a cui è agganciato il menu non esiste più.")
+            raise MenuNonPubblicabile("rolemenus_pub_messaggio_sparito")
         if nuovo:
             try:
                 if immagine is not None:
@@ -367,10 +368,7 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
                     "Impossibile pubblicare il role menu %s (server %s): %s",
                     menu.id, guild.id, errore,
                 )
-                raise MenuNonPubblicabile(
-                    "Non riesco a pubblicare il messaggio del menu nel canale "
-                    "(permessi mancanti o testo troppo lungo)."
-                ) from errore
+                raise MenuNonPubblicabile("rolemenus_pub_pubblicazione") from errore
 
         reazioni_aggiunte: list[str] = []
         if menu.mode == "reaction":
@@ -388,9 +386,7 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
                         await asyncio.sleep(PAUSA_REAZIONI_SECONDI)
             except discord.HTTPException as errore:
                 await self._annulla_pubblicazione(message, nuovo, reazioni_aggiunte)
-                raise MenuNonPubblicabile(
-                    "Discord non accetta una delle emoji del menu come reazione."
-                ) from errore
+                raise MenuNonPubblicabile("rolemenus_pub_emoji") from errore
 
         if not nuovo and not menu.external:
             try:
@@ -409,10 +405,7 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
                     "Impossibile aggiornare il messaggio del role menu %s (server %s): %s",
                     menu.id, guild.id, errore,
                 )
-                raise MenuNonPubblicabile(
-                    "Discord ha rifiutato la modifica del messaggio del menu "
-                    "(permessi mancanti o testo troppo lungo)."
-                ) from errore
+                raise MenuNonPubblicabile("rolemenus_pub_modifica") from errore
         else:
             await role_menu_repo.set_menu_message(menu.id, message.id)
 
@@ -472,12 +465,13 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
             return
         # fetch_member, add_roles e scheduler possono superare i 3 secondi: si prenota la risposta.
         await interaction.response.defer(ephemeral=True)
+        lingua = await lingua_interazione(interaction)
         async with self._blocchi_per(menu, interaction.user.id):
             utente = await self._membro_aggiornato(guild, interaction.user)
             ruoli_membro = {r.id for r in utente.roles}
             negato = membro_ammesso(list(menu.allowed_role_ids), list(menu.excluded_role_ids), ruoli_membro)
             if negato is not None:
-                await interaction.followup.send(negato, ephemeral=True)
+                await interaction.followup.send(in_lingua(negato, lingua), ephemeral=True)
                 return
             opzioni = await role_menu_repo.get_options(menu_id)
             decisione = decidi_azione(
@@ -496,10 +490,10 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
             if decisione.rifiuto is None:
                 decisione = await self._estendi(guild, menu, decisione, ruoli_membro)  # RUO-083, 069
             if decisione.rifiuto is not None:
-                await interaction.followup.send(decisione.rifiuto, ephemeral=True)
+                await interaction.followup.send(in_lingua(decisione.rifiuto, lingua), ephemeral=True)
                 return
 
-            errore = await self._applica(guild, utente, decisione, "Role menu", atomico=bool(menu.gruppo))
+            errore = await self._applica(guild, utente, decisione, "Role menu", atomico=bool(menu.gruppo), lingua=lingua)
             if errore is not None:
                 await interaction.followup.send(errore, ephemeral=True)
                 return
@@ -513,13 +507,13 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
         if decisione.aggiungi and menu.reply_text:  # RUO-082
             testo = risposta_personale(menu.reply_text, role.mention)
         elif decisione.aggiungi:
-            testo = f"Role {role.mention} added."
+            testo = t("rolemenus_ruolo_aggiunto", lingua, ruolo=role.mention)
             if decisione.temporaneo_secondi:
-                testo += f" Lo perderai tra {max(decisione.temporaneo_secondi // 60, 1)} minuti."
+                testo += t("rolemenus_lo_perderai", lingua, minuti=max(decisione.temporaneo_secondi // 60, 1))
         elif decisione.togli:
-            testo = f"Role {role.mention} removed."
+            testo = t("rolemenus_ruolo_tolto", lingua, ruolo=role.mention)
         else:
-            testo = "Nessun cambiamento."
+            testo = t("rolemenus_nessun_cambiamento", lingua)
         await interaction.followup.send(testo, ephemeral=True, allowed_mentions=discord.AllowedMentions.none())
 
     def _aggiorna_contatori_presto(self, guild: discord.Guild, menu: RoleMenu) -> None:
@@ -565,11 +559,12 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
             if rid in tetti and ruolo is not None and posti_finiti(
                 membri_con_ruolo=len(ruolo.members), max_membri=tetti[rid]
             ):
-                return "I posti per questo ruolo sono finiti."
+                return TestoConChiave("rolemenus_posti_finiti")
         return None
 
     async def _applica(
-        self, guild: discord.Guild, member: discord.Member, decisione: Decisione, motivo: str, *, atomico: bool = False
+        self, guild: discord.Guild, member: discord.Member, decisione: Decisione, motivo: str, *, atomico: bool = False,
+        lingua: str = "it",
     ) -> str | None:
         """
         Dà e toglie i ruoli di una decisione. SEC-4/SEC-17: ogni ruolo da DARE si ricontrolla
@@ -583,7 +578,7 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
             ruolo = guild.get_role(rid)
             if ruolo is None:
                 continue
-            rifiuto = check_role_assignable(guild, ruolo, guild.me, self_service=True)
+            rifiuto = check_role_assignable(guild, ruolo, guild.me, self_service=True, lingua=lingua)
             if rifiuto is not None:
                 if len(decisione.aggiungi) == 1:
                     return rifiuto
@@ -603,10 +598,10 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
                 if da_togliere:
                     await member.remove_roles(*da_togliere, reason=motivo)
         except discord.Forbidden:
-            return "I don't have permission to manage that role."
+            return t("rolemenus_nessun_permesso", lingua)
         except discord.HTTPException:
             logger.warning("Errore Discord con i ruoli del menu nel server %s.", guild.id)
-            return "Discord ha dato un errore: riprova tra poco."
+            return t("rolemenus_errore_discord", lingua)
         if decisione.temporaneo_secondi and da_dare:
             for ruolo in da_dare:
                 # Ruolo ripreso prima della scadenza: la vecchia rimozione lo toglierebbe subito.
@@ -647,13 +642,14 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(await testo_per(interaction, "rolemenus_questo_menu_non_esiste_piu"), ephemeral=True)
             return
         await interaction.response.defer(ephemeral=True)
+        lingua = await lingua_interazione(interaction)
         options = await role_menu_repo.get_options(menu_id)
         async with self._blocchi_per(menu, interaction.user.id):
             utente = await self._membro_aggiornato(guild, interaction.user)
             ruoli_membro = {r.id for r in utente.roles}
             negato = membro_ammesso(list(menu.allowed_role_ids), list(menu.excluded_role_ids), ruoli_membro)
             if negato is not None:
-                await interaction.followup.send(negato, ephemeral=True)
+                await interaction.followup.send(in_lingua(negato, lingua), ephemeral=True)
                 return
             decisione = decidi_selezione(
                 menu.behavior,
@@ -668,9 +664,9 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
             if decisione.rifiuto is None:
                 decisione = await self._estendi(guild, menu, decisione, ruoli_membro)  # RUO-083, 069
             if decisione.rifiuto is not None:
-                await interaction.followup.send(decisione.rifiuto, ephemeral=True)
+                await interaction.followup.send(in_lingua(decisione.rifiuto, lingua), ephemeral=True)
                 return
-            errore = await self._applica(guild, utente, decisione, "Role menu", atomico=bool(menu.gruppo))
+            errore = await self._applica(guild, utente, decisione, "Role menu", atomico=bool(menu.gruppo), lingua=lingua)
             if errore is not None:
                 await interaction.followup.send(errore, ephemeral=True)
                 return
@@ -840,7 +836,7 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
 
         errore = _errore_comportamento(mode.value, comportamento, durata_minuti)
         if errore is not None:
-            await interaction.response.send_message(errore, ephemeral=True)
+            await interaction.response.send_message(in_lingua(errore, await lingua_interazione(interaction)), ephemeral=True)
             return
         if mode.value == "select" and comportamento == "unique":
             max_selectable = 1
@@ -867,7 +863,7 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
             await role_menu_repo.update_menu(menu_id, min_roles=min_ruoli)
         if coppie is not None and isinstance(interaction.user, discord.Member):  # RUO-048
             await interaction.response.defer(ephemeral=True)
-            esito = await self._aggiungi_coppie(guild, interaction.user, menu_id, coppie)
+            esito = await self._aggiungi_coppie(guild, interaction.user, menu_id, coppie, lingua=await lingua_interazione(interaction))
             await interaction.followup.send(
                 await testo_per(interaction, "role_menus_menu_creato_id", menu_id=menu_id, esito=esito), ephemeral=True, allowed_mentions=discord.AllowedMentions.none()
             )
@@ -940,7 +936,7 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
         if not isinstance(interaction.user, discord.Member):
             return
 
-        motivo_rifiuto = check_role_assignable(guild, role, interaction.user, self_service=True)
+        motivo_rifiuto = check_role_assignable(guild, role, interaction.user, self_service=True, lingua=await lingua_interazione(interaction))
         if motivo_rifiuto is not None:
             await interaction.response.send_message(motivo_rifiuto, ephemeral=True)
             return
@@ -991,7 +987,7 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
                 await self._pubblica_menu(guild, menu, esistenti + [nuova])
             except MenuNonPubblicabile as errore:
                 await interaction.followup.send(
-                    await testo_per(interaction, "role_menus_l_opzione_non_e_stata_aggiunta", mention=role.mention, errore=errore), ephemeral=True
+                    await testo_per(interaction, "role_menus_l_opzione_non_e_stata_aggiunta", mention=role.mention, errore=testo_errore(errore, await lingua_interazione(interaction))), ephemeral=True
                 )
                 return
             await role_menu_repo.add_option(menu_id, role.id, emoji, label, max_membri, stile, descrizione)
@@ -999,12 +995,12 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
         testo_finale = await testo_per(interaction, "rolemenus_opzione_aggiunta", mention=role.mention)
         if emoji_esterna and menu.mode == "reaction" and emoji and id_emoji_personalizzata(emoji) is not None \
                 and self.bot.get_emoji(id_emoji_personalizzata(emoji)) is None:
-            testo_finale += " Il bot non vede quell'emoji: metti tu la reazione sul messaggio del menu."
+            testo_finale += await testo_per(interaction, "rolemenus_bot_non_vede_emoji")
         await interaction.followup.send(testo_finale, ephemeral=True)
 
     async def _aggiungi_coppie(
         self, guild: discord.Guild, attore: discord.Member, menu_id: int, testo: str,
-        predefinite: tuple[str, ...] = (), stile: str = "secondary",
+        predefinite: tuple[str, ...] = (), stile: str = "secondary", lingua: str = "it",
     ) -> str:
         """
         RUO-048, RUO-049: aggiunge a un menu tutte le coppie «emoji ruolo» in un colpo. Si controlla tutto prima
@@ -1015,32 +1011,32 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
             testo, lambda nome: next((r.id for r in guild.roles if r.name.lower() == nome.lower()), None)
         )
         if errore is not None:
-            return errore
+            return in_lingua(errore, lingua)
         async with self._blocco_menu(menu_id):
             menu = await role_menu_repo.get_menu(menu_id)
             if menu is None or menu.guild_id != guild.id:
-                return "Nessun menu con quell'ID."
+                return t("rolemenus_nessun_menu_con_id", lingua)
             esistenti = await role_menu_repo.get_options(menu_id)
             nuovi_ruoli = {rid for _, rid in coppie}
             tenuti = [o for o in esistenti if o.role_id not in nuovi_ruoli]
             if not can_add_option(len(tenuti) + len(coppie) - 1 + int(menu.reset_option), menu.mode):
-                return f"Il menu non ha posto per {len(coppie)} opzioni in più."
+                return t("rolemenus_menu_senza_posto", lingua, n=len(coppie))
             nuove = []
             for posto, (emoji, rid) in enumerate(coppie, start=len(tenuti)):
                 if emoji is None and predefinite and menu.mode in ("reaction", "button"):
                     emoji = predefinite[(posto - len(tenuti)) % len(predefinite)]  # RUO-089
                 ruolo = guild.get_role(rid)
                 if ruolo is None:
-                    return "Uno dei ruoli non esiste più."
-                rifiuto = check_role_assignable(guild, ruolo, attore, self_service=True)
+                    return t("rolemenus_ruolo_sparito", lingua)
+                rifiuto = check_role_assignable(guild, ruolo, attore, self_service=True, lingua=lingua)
                 if rifiuto is not None:
                     return f"{ruolo.name[:40]}: {rifiuto}"
                 if menu.mode in ("reaction", "button") and emoji is None:
-                    return f"Per «{ruolo.name[:40]}» serve un'emoji."
+                    return t("rolemenus_serve_emoji", lingua, nome=ruolo.name[:40])
                 if emoji is not None:
                     personalizzata = id_emoji_personalizzata(emoji)
                     if personalizzata is not None and self.bot.get_emoji(personalizzata) is None:
-                        return f"Non vedo l'emoji personalizzata di «{ruolo.name[:40]}»: il bot deve essere nel suo server."
+                        return t("rolemenus_emoji_non_vista", lingua, nome=ruolo.name[:40])
                 nuove.append(
                     RoleMenuOption(
                         id=0, menu_id=menu_id, role_id=rid, emoji=emoji, label=ruolo.name[:80],
@@ -1050,10 +1046,10 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
             try:
                 await self._pubblica_menu(guild, menu, tenuti + nuove)
             except MenuNonPubblicabile as errore_pubblicazione:
-                return f"Nessuna opzione aggiunta. {errore_pubblicazione}"
+                return t("rolemenus_nessuna_opzione_aggiunta", lingua, errore=testo_errore(errore_pubblicazione, lingua))
             for o in nuove:
                 await role_menu_repo.add_option(menu_id, o.role_id, o.emoji, o.label, None, o.button_style)
-        return f"Aggiunte {len(nuove)} opzioni."
+        return t("rolemenus_aggiunte_n", lingua, n=len(nuove))
 
     @comando_di_gruppo(
         "admin-ruoli-menu",
@@ -1073,7 +1069,7 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer(ephemeral=True)
         await interaction.followup.send(
-            await self._aggiungi_coppie(guild, interaction.user, menu_id, coppie), ephemeral=True,
+            await self._aggiungi_coppie(guild, interaction.user, menu_id, coppie, lingua=await lingua_interazione(interaction)), ephemeral=True,
             allowed_mentions=discord.AllowedMentions.none(),
         )
 
@@ -1130,7 +1126,7 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
                 await self._pubblica_menu(guild, menu, rimaste)
             except MenuNonPubblicabile as errore:
                 await interaction.followup.send(
-                    await testo_per(interaction, "role_menus_l_opzione_non_e_stata_rimossa", mention=role.mention, errore=errore),
+                    await testo_per(interaction, "role_menus_l_opzione_non_e_stata_rimossa", mention=role.mention, errore=testo_errore(errore, await lingua_interazione(interaction))),
                     ephemeral=True,
                 )
                 return
@@ -1174,10 +1170,11 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
             return
         menu = await role_menu_repo.list_menus_for_guild(guild.id)
         righe = []
+        lingua = await lingua_interazione(interaction)
         for m in menu:
             n = await role_menu_repo.count_options(m.id)
-            righe.append(f"`{m.id}` · {m.title[:60]} · {m.mode}/{m.behavior} · <#{m.channel_id}> · {n} opzioni")
-        testo, _ = righe_entro_limite(righe or ["Nessun menu di ruoli."], 3900)
+            righe.append(f"`{m.id}` · {m.title[:60]} · {m.mode}/{m.behavior} · <#{m.channel_id}> " + t("rolemenus_lista_opzioni", lingua, n=n))
+        testo, _ = righe_entro_limite(righe or [t("rolemenus_nessun_menu", lingua)], 3900)
         await interaction.response.send_message(
             embed=discord.Embed(title=await testo_per(interaction, "rolemenus_menu_di_ruoli", v1=len(menu)), description=testo),
             ephemeral=True,
@@ -1296,7 +1293,7 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
             durata = durata_minuti or (menu.temp_seconds // 60 if menu.temp_seconds else None)
             errore = _errore_comportamento(menu.mode, nuovo, durata)
             if errore is not None:
-                await interaction.response.send_message(errore, ephemeral=True)
+                await interaction.response.send_message(in_lingua(errore, await lingua_interazione(interaction)), ephemeral=True)
                 return
             if durata_minuti is not None and nuovo != "temp":
                 await interaction.response.send_message(
@@ -1323,7 +1320,7 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
                     await self._pubblica_menu(guild, dataclasses.replace(menu, **campi), opzioni)
                 except MenuNonPubblicabile as errore:
                     await interaction.followup.send(
-                        t("role_menus_il_menu_non_e_stato_modificato", lingua, errore=errore), ephemeral=True
+                        t("role_menus_il_menu_non_e_stato_modificato", lingua, errore=testo_errore(errore, lingua)), ephemeral=True
                     )
                     return
             await role_menu_repo.update_menu(menu_id, **campi)
@@ -1360,7 +1357,7 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
 
             convertite, errore = converti_opzioni([(o.role_id, o.emoji, o.label) for o in opzioni], tipo, nome_ruolo)
             if errore is not None:
-                await interaction.followup.send(errore, ephemeral=True)
+                await interaction.followup.send(in_lingua(errore, lingua), ephemeral=True)
                 return
             nuove = [dataclasses.replace(o, emoji=e, label=l) for o, (e, l) in zip(opzioni, convertite)]
             massimo = 1 if tipo == "select" and menu.behavior == "unique" else menu.max_selectable
@@ -1369,7 +1366,7 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
             try:
                 await self._pubblica_menu(guild, nuovo_menu, nuove)  # salva da solo l'ID del nuovo messaggio
             except MenuNonPubblicabile as errore_pubblicazione:
-                await interaction.followup.send(t("role_menus_il_tipo_non_e_cambiato", lingua, errore_pubblicazione=errore_pubblicazione), ephemeral=True)
+                await interaction.followup.send(t("role_menus_il_tipo_non_e_cambiato", lingua, errore_pubblicazione=testo_errore(errore_pubblicazione, lingua)), ephemeral=True)
                 return
             await role_menu_repo.update_menu(menu.id, mode=tipo, max_selectable=massimo)
             for o, (e, l) in zip(opzioni, convertite):
@@ -1532,7 +1529,7 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
             try:
                 await self._pubblica_menu(guild, menu, nuove)
             except MenuNonPubblicabile as errore:
-                await interaction.followup.send(await testo_per(interaction, "role_menus_il_menu_non_e_stato_modificato_2", errore=errore), ephemeral=True)
+                await interaction.followup.send(await testo_per(interaction, "role_menus_il_menu_non_e_stato_modificato_2", errore=testo_errore(errore, await lingua_interazione(interaction))), ephemeral=True)
                 return
             if campi:
                 await role_menu_repo.update_option(menu_id, ruolo.id, **campi)
@@ -1605,7 +1602,10 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
         guild = interaction.guild
         if guild is None or not isinstance(interaction.user, discord.Member) or modello not in MODELLI_MENU:
             return
-        modo, comportamento, titolo, descrizione, massimo, quante = MODELLI_MENU[modello]
+        modo, comportamento, _titolo_it, _descrizione_it, massimo, quante = MODELLI_MENU[modello]
+        lingua_pubblica = await lingua_risposta(guild.id, pubblica=True)  # titolo e descrizione finiscono nel messaggio del menu
+        titolo = t(f"rolemenus_modello_{modello}_titolo", lingua_pubblica)
+        descrizione = t(f"rolemenus_modello_{modello}_descrizione", lingua_pubblica)
         destinazione = canale or interaction.channel
         if not isinstance(destinazione, discord.TextChannel):
             await interaction.response.send_message(
@@ -1615,10 +1615,11 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
         coppie, errore = analizza_coppie(
             ruoli, lambda nome: next((r.id for r in guild.roles if r.name.lower() == nome.lower()), None)
         )
+        lingua = await lingua_interazione(interaction)
         if errore is None and len(coppie) > quante:
-            errore = f"Questo modello vuole al massimo {quante} ruoli." if quante > 1 else "Questo modello vuole un ruolo solo."
+            errore = TestoConChiave("rolemenus_modello_max_ruoli", n=quante) if quante > 1 else TestoConChiave("rolemenus_modello_un_ruolo")
         if errore is not None:
-            await interaction.response.send_message(errore, ephemeral=True)
+            await interaction.response.send_message(in_lingua(errore, lingua), ephemeral=True)
             return
         await interaction.response.defer(ephemeral=True)
         menu_id = await role_menu_repo.create_menu(
@@ -1626,7 +1627,7 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
             title=titolo, description=descrizione, behavior=comportamento, temp_seconds=None,
         )
         esito = await self._aggiungi_coppie(
-            guild, interaction.user, menu_id, ruoli, predefinite=EMOJI_PREDEFINITE,
+            guild, interaction.user, menu_id, ruoli, predefinite=EMOJI_PREDEFINITE, lingua=lingua,
             stile="success" if modello == "verifica" else "secondary",
         )
         if not await role_menu_repo.count_options(menu_id):
@@ -1754,7 +1755,7 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
             try:
                 await self._pubblica_menu(guild, spostato, opzioni)
             except MenuNonPubblicabile as errore:
-                await interaction.followup.send(t("role_menus_il_menu_non_e_stato_spostato", lingua, errore=errore), ephemeral=True)
+                await interaction.followup.send(t("role_menus_il_menu_non_e_stato_spostato", lingua, errore=testo_errore(errore, lingua)), ephemeral=True)
                 return
             await role_menu_repo.update_menu(menu_id, channel_id=destinazione.id, message_id=nuovo.id, external=esterno)
             if vecchio.message_id != nuovo.id:  # il vecchio messaggio perde le reazioni del bot (o si cancella se era suo)
@@ -1800,7 +1801,7 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
             try:
                 await self._pubblica_menu(guild, menu, await role_menu_repo.get_options(menu_id))
             except MenuNonPubblicabile as errore:
-                await interaction.followup.send(t("role_menus_non_riesco_a_ripararlo", lingua, errore=errore), ephemeral=True)
+                await interaction.followup.send(t("role_menus_non_riesco_a_ripararlo", lingua, errore=testo_errore(errore, lingua)), ephemeral=True)
                 return
         await interaction.followup.send(t("role_menus_reazioni_rimesse_a_posto", lingua), ephemeral=True)
 
