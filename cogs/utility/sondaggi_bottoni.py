@@ -154,7 +154,7 @@ class ConfermaModifica(BaseView):
             return False
         return True
 
-    @discord.ui.button(label="Conferma", style=discord.ButtonStyle.danger)
+    @discord.ui.button(style=discord.ButtonStyle.danger)
     async def conferma(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self.stop()  # anti-doppio-clic prima di ogni await
         await interaction.response.defer()
@@ -165,7 +165,7 @@ class ConfermaModifica(BaseView):
         esito = await self.cog.scrivi_modifica(self.sid, self.domanda, self.opzioni, self.scade_il)
         await interaction.edit_original_response(content=await _testo(interaction, esito), view=None)
 
-    @discord.ui.button(label="Annulla", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def annulla(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self.stop()
         await interaction.response.edit_message(content=await _testo(interaction, "sb_annullato"), view=None)
@@ -194,7 +194,7 @@ class GestioneSondaggio(BaseView):
             return None
         return s
 
-    @discord.ui.button(label="Chiudi ora", style=discord.ButtonStyle.danger, row=1)
+    @discord.ui.button(style=discord.ButtonStyle.danger, row=1)
     async def chiudi(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self.stop()  # anti-doppio-clic prima di ogni await
         await interaction.response.defer()

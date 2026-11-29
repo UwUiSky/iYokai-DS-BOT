@@ -21,7 +21,7 @@ from core import azioni_sicure as az
 from core.command_access import Livello, richiedi
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.duration_logic import parse_duration
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_errore, testo_per
 from core.role_safety import check_role_assignable
 from core.scheduler import scheduler
 
@@ -91,6 +91,7 @@ class AzioniProgrammateCog(CogConGruppi, commands.Cog):
             ok = numero is not None and await ap.togli(guild.id, numero)
             await interaction.response.send_message(await testo_per(interaction, "programma_tolta" if ok else "programma_non_trovata"), ephemeral=True)
             return
+        lingua = await lingua_interazione(interaction)
         try:
             azione = az.da_dict(
                 {"tipo": tipo.value if tipo else None, "ruolo_id": ruolo.id if ruolo else None, "canale_id": canale.id if canale else None,
@@ -98,10 +99,12 @@ class AzioniProgrammateCog(CogConGruppi, commands.Cog):
                 ammessi=az.TIPI_PROGRAMMATE,
             )
             if azione.tipo in ("dai_ruolo", "togli_ruolo") and utente is None:
-                raise az.AzioneNonValida("serve la persona")
+                raise az.AzioneNonValida("azsic_serve_persona")
             attesa = timedelta(seconds=parse_duration(tra)) if tra else None
         except (az.AzioneNonValida, ValueError) as errore:
-            await interaction.response.send_message(await testo_per(interaction, "tag_azione_non_valida", motivo=str(errore)), ephemeral=True)
+            await interaction.response.send_message(
+                await testo_per(interaction, "tag_azione_non_valida", motivo=testo_errore(errore, lingua)), ephemeral=True
+            )
             return
         if attesa is None:
             await interaction.response.send_message(await testo_per(interaction, "programma_serve_tra"), ephemeral=True)
@@ -110,11 +113,13 @@ class AzioniProgrammateCog(CogConGruppi, commands.Cog):
         permessi = interaction.user.guild_permissions
         motivo = None
         if ruolo is not None:
-            motivo = (None if permessi.manage_roles else "serve «Gestire i ruoli»") or check_role_assignable(guild, ruolo, interaction.user, self_service=False)
+            motivo = (None if permessi.manage_roles else t("azsic_serve_gestire_ruoli", lingua)) or check_role_assignable(
+                guild, ruolo, interaction.user, self_service=False, lingua=lingua
+            )
         elif azione.tipo == "sblocca_canale" and not permessi.manage_channels:
-            motivo = "serve «Gestire i canali»"
+            motivo = t("azsic_serve_gestire_canali", lingua)
         elif azione.tipo == "messaggio" and canale is not None and not canale.permissions_for(interaction.user).send_messages:
-            motivo = "non puoi scrivere in quel canale"
+            motivo = t("azsic_non_puoi_scrivere", lingua)
         if motivo is not None:
             await interaction.response.send_message(await testo_per(interaction, "tag_azione_non_valida", motivo=motivo), ephemeral=True)
             return

@@ -20,7 +20,7 @@ from core.command_access import Livello, autocomplete_protetto
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
 from core.feed_alert_gate import MODULE_FEED_ALERTS
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.repositories.alert_gestione_repo import alert_gestione_repo
 from core.repositories.alert_options_repo import alert_options_repo
 from core.repositories.saved_embed_repo import saved_embed_repo
@@ -34,8 +34,10 @@ PERMESSI_CANALE = ("view_channel", "send_messages", "embed_links")
 class _Conferma(BaseView):
     """Due bottoni: solo chi ha lanciato il comando può confermare (38)."""
 
-    def __init__(self, autore_id: int) -> None:
+    def __init__(self, autore_id: int, lingua: str = "it") -> None:
         super().__init__(timeout=60)
+        self.conferma.label = t("btn_conferma", lingua)
+        self.annulla.label = t("btn_annulla", lingua)
         self.autore_id = autore_id
         self.scelta: bool | None = None
 
@@ -45,13 +47,13 @@ class _Conferma(BaseView):
             return False
         return await super().interaction_check(interaction)
 
-    @discord.ui.button(label="Conferma", style=discord.ButtonStyle.danger)
+    @discord.ui.button(style=discord.ButtonStyle.danger)
     async def conferma(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self.scelta = True
         await interaction.response.defer()
         self.stop()
 
-    @discord.ui.button(label="Annulla", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def annulla(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self.scelta = False
         await interaction.response.defer()
@@ -211,7 +213,7 @@ class AlertGestioneCog(CogConGruppi, commands.Cog):
         if quanti == 0:
             await interaction.response.send_message(await testo_per(interaction, "feedalerts_nessuna_sottoscrizione_attiva_su_questo"), ephemeral=True)
             return
-        vista = _Conferma(interaction.user.id)
+        vista = _Conferma(interaction.user.id, await lingua_interazione(interaction))
         dove = canale.mention if canale else await testo_per(interaction, "alertgest_tutto_il_server")
         await interaction.response.send_message(await testo_per(interaction, "alertgest_confermi_ferma", v1=quanti, v2=dove), view=vista, ephemeral=True)
         await vista.wait()

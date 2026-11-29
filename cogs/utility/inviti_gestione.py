@@ -21,7 +21,7 @@ from cogs.utility.inviti_codici import inviti_del_server
 from core.command_access import Livello, richiedi
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.invite_tracker import invite_tracker
 from core.inviti_codici_logic import da_invito
 from core.inviti_export_logic import FORMATI, costruisci
@@ -41,8 +41,10 @@ COLONNE = {
 
 
 class ConfermaAzzera(BaseView):
-    def __init__(self, proprietario: int, guild_id: int) -> None:
+    def __init__(self, proprietario: int, guild_id: int, lingua: str = "it") -> None:
         super().__init__(timeout=SECONDI_CONFERMA)
+        self.conferma.label = t("inviti_btn_azzera_tutto", lingua)
+        self.annulla.label = t("btn_annulla", lingua)
         self.proprietario = proprietario
         self.guild_id = guild_id
 
@@ -54,7 +56,7 @@ class ConfermaAzzera(BaseView):
             return False
         return True
 
-    @discord.ui.button(label="Azzera tutto", style=discord.ButtonStyle.danger)
+    @discord.ui.button(style=discord.ButtonStyle.danger)
     async def conferma(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self.stop()
         ingressi, bonus = await invite_stats_repo.azzera(self.guild_id)
@@ -63,7 +65,7 @@ class ConfermaAzzera(BaseView):
             content=await testo_per(interaction, "invites_azzerati", ingressi=ingressi, bonus=bonus), view=None
         )
 
-    @discord.ui.button(label="Annulla", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def annulla(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self.stop()
         await interaction.response.edit_message(content=await testo_per(interaction, "invites_annullato"), view=None)
@@ -112,7 +114,7 @@ class InvitiGestioneCog(CogConGruppi, commands.Cog):
         if not await self._pronto(interaction):
             return
         await interaction.response.send_message(
-            await testo_per(interaction, "invites_conferma_azzera"), view=ConfermaAzzera(interaction.user.id, interaction.guild.id),
+            await testo_per(interaction, "invites_conferma_azzera"), view=ConfermaAzzera(interaction.user.id, interaction.guild.id, await lingua_interazione(interaction)),
             ephemeral=True,
         )
 

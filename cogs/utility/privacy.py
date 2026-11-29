@@ -53,7 +53,7 @@ class PrivacyCog(CogConGruppi, commands.Cog):
     @app_commands.checks.cooldown(1, 60.0, key=lambda i: i.user.id)
     async def privacy_esporta(self, interaction: discord.Interaction) -> None:
         await interaction.response.defer(ephemeral=True)
-        dati = await servizio.esporta_utente(db.pool, interaction.user.id)
+        dati = await servizio.esporta_utente(db.pool, interaction.user.id, lingua=await lingua_interazione(interaction))
         testo, accorciate = servizio.serializza_esportazione(dati)
         lingua = await lingua_interazione(interaction)
         messaggio = t("privacy_copia_pronta", lingua)

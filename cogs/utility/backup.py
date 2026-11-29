@@ -367,7 +367,7 @@ class BackupCog(CogConGruppi, commands.Cog):
                e_admin=interaction.user.guild_permissions.administrator):
             return True
         await interaction.response.send_message(
-            await testo_per(interaction, "backup_in_questo_server_si_cambia_con", p1=LIVELLI.get(livello, LIVELLI[LIVELLO_PREDEFINITO])),
+            await testo_per(interaction, "backup_in_questo_server_si_cambia_con", p1=await testo_per(interaction, f"backup_livello_{livello if livello in LIVELLI else LIVELLO_PREDEFINITO}")),
             ephemeral=True,
         )
         return False

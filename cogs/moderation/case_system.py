@@ -44,7 +44,7 @@ from core.config import config
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
 from core.moderation_casi_logic import errore_durata_caso, testo_esportazione
-from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_errore, testo_per
 from core.moderation_casi_esterni_logic import ACTION_TYPE_POSSIBILI, caso_da_voce
 
 from core.repositories.moderation_repo import moderation_repo, ModerationCase
@@ -92,7 +92,7 @@ async def _durata_del_motivo(interaction: discord.Interaction, durata: str | Non
     try:
         return parse_duration(durata)
     except ValueError as errore:
-        await interaction.response.send_message(str(errore), ephemeral=True)
+        await interaction.response.send_message(testo_errore(errore, await lingua_interazione(interaction)), ephemeral=True)
         return -1
 
 
@@ -856,7 +856,7 @@ class ModerationCaseSystemCog(CogConGruppi, commands.Cog):
         try:
             secondi = parse_duration(durata)
         except ValueError as exc:
-            await interaction.response.send_message(str(exc), ephemeral=True)
+            await interaction.response.send_message(testo_errore(exc, await lingua_interazione(interaction)), ephemeral=True)
             return
         caso = await moderation_repo.get_case(guild.id, case_number)
         if caso is None:
@@ -915,7 +915,7 @@ class ModerationCaseSystemCog(CogConGruppi, commands.Cog):
             )
         await moderation_repo.update_case_duration(guild.id, case_number, secondi)
         await interaction.followup.send(
-            await testo_per(interaction, "casesystem_durata_cambiata", case_number=case_number, durata=format_duration(secondi)),
+            await testo_per(interaction, "casesystem_durata_cambiata", case_number=case_number, durata=format_duration(secondi, await lingua_interazione(interaction))),
             ephemeral=True,
         )
         embed = discord.Embed(
@@ -923,7 +923,7 @@ class ModerationCaseSystemCog(CogConGruppi, commands.Cog):
             color=discord.Color.blurple(),
         )
         embed.add_field(name=await testo_per(interaction, "channelcontr_moderatore", pubblica=True), value=interaction.user.mention, inline=True)
-        embed.add_field(name=await testo_per(interaction, "casesystem_durata_nuova", pubblica=True), value=format_duration(secondi), inline=True)
+        embed.add_field(name=await testo_per(interaction, "casesystem_durata_nuova", pubblica=True), value=format_duration(secondi, await lingua_interazione(interaction, pubblica=True)), inline=True)
         await post_to_mod_log(guild, embed)
 
     @comando_di_gruppo(

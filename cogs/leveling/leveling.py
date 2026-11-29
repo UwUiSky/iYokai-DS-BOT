@@ -4610,7 +4610,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
         programmato = inizia_tra is not None
         if programmato:
             motivo = motivo_se_il_bot_non_puo(
-                interaction.channel, guild.me, PERMESSI_DI_SCRITTURA
+                interaction.channel, guild.me, PERMESSI_DI_SCRITTURA, await lingua_interazione(interaction)
             )
             if motivo is not None:
                 await interaction.response.send_message(
@@ -4624,7 +4624,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
                 await interaction.followup.send(await testo_per(interaction, errore), ephemeral=True)
                 return
             if not programmato:
-                motivo = motivo_se_il_bot_non_puo(interaction.channel, guild.me, PERMESSI_DI_SCRITTURA)
+                motivo = motivo_se_il_bot_non_puo(interaction.channel, guild.me, PERMESSI_DI_SCRITTURA, await lingua_interazione(interaction))
                 if motivo is not None:
                     await interaction.followup.send(await testo_per(interaction, "leveling_non_posso_far_partire_qui", motivo=motivo), ephemeral=True)
                     return

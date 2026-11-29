@@ -21,7 +21,7 @@ from core.custom_command_logic import (
     INVII, MAX_NOME, MAX_RISPOSTE_TAG, MAX_TESTO, MIN_CANCELLA_DOPO, PERMESSI_TAG, leggi_reazioni, leggi_risposta,
 )
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, testo_errore, testo_per
 from core.nome_logic import normalizza_nome
 from core.repositories.custom_command_repo import custom_command_repo
 from core.repositories.saved_embed_repo import saved_embed_repo
@@ -224,7 +224,7 @@ class TagOpzioniCog(CogConGruppi, commands.Cog):
                     ammessi=azioni_sicure.TIPI_TAG,
                 )
             except azioni_sicure.AzioneNonValida as errore:
-                await interaction.response.send_message(await testo_per(interaction, "tag_azione_non_valida", motivo=str(errore)), ephemeral=True)
+                await interaction.response.send_message(await testo_per(interaction, "tag_azione_non_valida", motivo=testo_errore(errore, await lingua_interazione(interaction))), ephemeral=True)
                 return
             if ruolo is not None:
                 motivo = motivo_ruolo_automatico_non_assegnabile(interaction.guild, ruolo.id)

@@ -47,7 +47,7 @@ async def _cog():
 def test_di_default_tutto_gratuito():
     assert lf.livello_di("finta") == lf.GRATUITO
     assert not lf.serve_premium() and not lf.serve_vip()
-    assert "gratuite" in lf.testo_elenco((lf.PREMIUM,))
+    assert "gratuite" in lf.testo_pagina(lf.righe_per_area((lf.PREMIUM,)), 0)
 
 
 async def test_livello_o_funzione_sconosciuti():
@@ -62,9 +62,9 @@ async def test_livello_o_funzione_sconosciuti():
 def test_elenco_per_livello():
     lf.applica_livello("finta", lf.PREMIUM)
     lf.applica_livello("finta2", lf.VIP20)
-    assert "`/fun dice`" in lf.testo_elenco((lf.PREMIUM,))
-    assert "fun joke" not in lf.testo_elenco((lf.PREMIUM,))
-    testo = lf.testo_elenco((lf.VIP5, lf.VIP20))
+    assert "`/fun dice`" in lf.testo_pagina(lf.righe_per_area((lf.PREMIUM,)), 0)
+    assert "fun joke" not in lf.testo_pagina(lf.righe_per_area((lf.PREMIUM,)), 0)
+    testo = lf.testo_pagina(lf.righe_per_area((lf.VIP5, lf.VIP20)), 0)
     assert "VIP" in testo and "`/fun joke`" in testo
     assert lf.aree_disponibili((lf.PREMIUM,), "fu") == ["fun"]
     assert lf.aree_disponibili((lf.PREMIUM,), "xx") == []

@@ -19,7 +19,7 @@ from core import moderation_motivi
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.command_access import Livello, puo_usare
 from core.duration_logic import parse_duration
-from core.i18n import lingua_interazione, testo_per
+from core.i18n import lingua_interazione, testo_errore, testo_per
 from core.ui_base import BaseModal, BaseView
 
 SECONDI_VISTA = 120
@@ -46,7 +46,7 @@ class ModuloDurata(BaseModal):
         try:
             secondi = parse_duration(self.durata.value)
         except ValueError as errore:
-            await interaction.response.send_message(str(errore), ephemeral=True)
+            await interaction.response.send_message(testo_errore(errore, await lingua_interazione(interaction)), ephemeral=True)
             return
         if secondi > moderation_motivi.MAX_TIMEOUT_S:
             await interaction.response.send_message(await testo_per(interaction, "motivopronto_durata_troppo_lunga"), ephemeral=True)
@@ -122,11 +122,11 @@ class VistaProposta(BaseView):
         self._aggiorna_bottoni()
         await interaction.response.edit_message(content=await self.testo(interaction), view=self)
 
-    @discord.ui.button(label="Durata", style=discord.ButtonStyle.secondary, row=1)
+    @discord.ui.button(style=discord.ButtonStyle.secondary, row=1)
     async def bottone_durata(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await interaction.response.send_modal(ModuloDurata(self, self.etichette["durata_titolo"], self.etichette["durata_campo"]))
 
-    @discord.ui.button(label="Conferma", style=discord.ButtonStyle.danger, row=1)
+    @discord.ui.button(style=discord.ButtonStyle.danger, row=1)
     async def conferma(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if self._partita:  # un doppio clic non deve ripetere la sanzione
             return
@@ -155,7 +155,7 @@ class VistaProposta(BaseView):
         except discord.HTTPException:
             pass
 
-    @discord.ui.button(label="Annulla", style=discord.ButtonStyle.secondary, row=1)
+    @discord.ui.button(style=discord.ButtonStyle.secondary, row=1)
     async def annulla(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self.stop()
         await interaction.response.edit_message(content=await testo_per(interaction, "motivopronto_annullato"), view=None)

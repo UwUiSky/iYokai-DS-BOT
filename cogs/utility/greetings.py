@@ -219,15 +219,15 @@ async def _invia_con_grafica(
         logger.warning("Impossibile inviare il messaggio %s nel server %s.", nome, guild_id)
 
 
-class UsciteModal(BaseModal, title="Ban e addio: cosa esce e la grafica"):
+class UsciteModal(BaseModal):
     """D37: quali messaggi escono e la grafica (file o link https) di ciascuno. Campo vuoto = non cambiare."""
 
     def __init__(self, config, lingua: str = "it") -> None:
-        super().__init__()
+        super().__init__(title=t("greetings_uscite_titolo", lingua))
         self.modo = discord.ui.Select(
             options=[
-                discord.SelectOption(label=etichetta, value=valore, default=valore == config.leave_mode)
-                for valore, etichetta in uscite.ETICHETTE_MODO.items()
+                discord.SelectOption(label=t(f"greetings_modo_{valore}", lingua), value=valore, default=valore == config.leave_mode)
+                for valore in uscite.MODI
             ],
             required=True,
         )
@@ -235,11 +235,11 @@ class UsciteModal(BaseModal, title="Ban e addio: cosa esce e la grafica"):
         self.link_ban = discord.ui.TextInput(required=False, max_length=uscite.MAX_LINK, placeholder=t("greetings_https_oppure_togli", lingua))
         self.file_addio = discord.ui.FileUpload(required=False, min_values=0, max_values=1)
         self.link_addio = discord.ui.TextInput(required=False, max_length=uscite.MAX_LINK, placeholder=t("greetings_https_oppure_togli", lingua))
-        self.add_item(discord.ui.Label(text="Quali messaggi escono", component=self.modo))
-        self.add_item(discord.ui.Label(text="Grafica ban: file (PNG, JPEG, GIF, WebP)", component=self.file_ban))
-        self.add_item(discord.ui.Label(text="Grafica ban: oppure link https", component=self.link_ban))
-        self.add_item(discord.ui.Label(text="Grafica addio: file (PNG, JPEG, GIF, WebP)", component=self.file_addio))
-        self.add_item(discord.ui.Label(text="Grafica addio: oppure link https", component=self.link_addio))
+        self.add_item(discord.ui.Label(text=t("greetings_uscite_lbl_modo", lingua), component=self.modo))
+        self.add_item(discord.ui.Label(text=t("greetings_uscite_lbl_file_ban", lingua), component=self.file_ban))
+        self.add_item(discord.ui.Label(text=t("greetings_uscite_lbl_link_ban", lingua), component=self.link_ban))
+        self.add_item(discord.ui.Label(text=t("greetings_uscite_lbl_file_addio", lingua), component=self.file_addio))
+        self.add_item(discord.ui.Label(text=t("greetings_uscite_lbl_link_addio", lingua), component=self.link_addio))
 
     async def _grafica(self, tipo, caricati, link: str, lingua: str = "it"):
         """(scrittura da fare, errore): scrittura = ('file', byte, nome) | ('link', url) | ('togli',) | None."""
@@ -294,22 +294,24 @@ class UsciteModal(BaseModal, title="Ban e addio: cosa esce e la grafica"):
         if modo != uscite.MODO_NESSUNO and (not config.goodbye_enabled or config.goodbye_channel_id is None):
             avviso = await testo_per(interaction, "greetings_addio_non_attivo")
         await interaction.followup.send(
-            await testo_per(interaction, "greetings_salvato_escono", modo=uscite.ETICHETTE_MODO[modo], avviso=avviso), ephemeral=True
+            await testo_per(interaction, "greetings_salvato_escono", modo=await testo_per(interaction, f"greetings_modo_{modo}"), avviso=avviso), ephemeral=True
         )
 
 
 class ExtraBenvenutoView(BaseView):
     """`/admin-benvenuto extra`: due finestre, i testi del benvenuto e quella di ban e addio (D37)."""
 
-    def __init__(self, config) -> None:
+    def __init__(self, config, lingua: str = "it") -> None:
         super().__init__(timeout=300)
+        self.testi.label = t("greetings_btn_testi_reazioni", lingua)
+        self.ban_addio.label = t("greetings_btn_ban_addio", lingua)
         self._config = config
 
-    @discord.ui.button(label="Testi e reazioni", style=discord.ButtonStyle.primary)
+    @discord.ui.button(style=discord.ButtonStyle.primary)
     async def testi(self, interaction: discord.Interaction, _bottone: discord.ui.Button) -> None:
         await interaction.response.send_modal(ExtraBenvenutoModal(self._config, await lingua_interazione(interaction)))
 
-    @discord.ui.button(label="Ban e addio", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def ban_addio(self, interaction: discord.Interaction, _bottone: discord.ui.Button) -> None:
         await interaction.response.send_modal(UsciteModal(self._config, lingua=await lingua_interazione(interaction, pubblica=True)))
 
@@ -464,7 +466,7 @@ class GreetingsCog(CogConGruppi, commands.Cog):
                     await router.invia_a(dest, member.guild, router.TIPO_BENVENUTO, content=testo, allowed_mentions=menzioni)
             elif channel is None:
                 await router.avvisa_proprietario(
-                    member.guild, router.TIPO_BENVENUTO, config.welcome_channel_id, "il canale non esiste più"
+                    member.guild, router.TIPO_BENVENUTO, config.welcome_channel_id, "channel_router_motivo_canale_sparito"
                 )
             elif isinstance(channel, discord.TextChannel):
                 # Durante un raid solo testo: disegnare un'immagine per ogni ingresso è lavoro sprecato.
@@ -729,7 +731,7 @@ class GreetingsCog(CogConGruppi, commands.Cog):
         config = await greetings_repo.get_config(interaction.guild.id)
         await interaction.response.send_message(
             await testo_per(interaction, "greetings_cosa_vuoi_cambiare_il_testo"),
-            view=ExtraBenvenutoView(config), ephemeral=True,
+            view=ExtraBenvenutoView(config, await lingua_interazione(interaction)), ephemeral=True,
         )
 
     @comando_di_gruppo(

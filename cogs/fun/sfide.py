@@ -20,7 +20,7 @@ from discord.ext import commands
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
 from core.database import db
 from core.duello_logic import ATTESA_RISPOSTA, POSTA_MASSIMA, POSTA_MINIMA, lancia_duello
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.repositories.duelli_repo import EsitoPosta, duelli_repo
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.repositories.sociale_repo import sociale_repo
@@ -35,8 +35,10 @@ SG_SFIDE = ("sfide", "Duelli e partite a più passi con le monete")
 class DuelloView(BaseView):
     """Accetta/Rifiuta per lo sfidato, Annulla per lo sfidante. Vale una sola volta."""
 
-    def __init__(self, guild_id: int, sfidante: discord.Member, sfidato: discord.Member, posta: int, moneta: str) -> None:
+    def __init__(self, guild_id: int, sfidante: discord.Member, sfidato: discord.Member, posta: int, moneta: str, lingua: str = "it") -> None:
         super().__init__(timeout=ATTESA_RISPOSTA)
+        self.accetta.label = t("btn_accetta", lingua)
+        self.rifiuta.label = t("btn_rifiuta", lingua)
         self.guild_id, self.sfidante, self.sfidato, self.posta, self.moneta = guild_id, sfidante, sfidato, posta, moneta
         self._chiusa = False
 
@@ -55,7 +57,7 @@ class DuelloView(BaseView):
             b.disabled = True
         await interaction.response.edit_message(content=testo, embed=embed, view=self, allowed_mentions=NESSUNA_MENZIONE)
 
-    @discord.ui.button(label="Accetta", style=discord.ButtonStyle.success)
+    @discord.ui.button(style=discord.ButtonStyle.success)
     async def accetta(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if interaction.user.id != self.sfidato.id:  # solo lo sfidato accetta
             await interaction.response.send_message(await testo_per(interaction, "sfd_solo_sfidato"), ephemeral=True)
@@ -79,7 +81,7 @@ class DuelloView(BaseView):
         )
         await self._chiudi(interaction, testo)
 
-    @discord.ui.button(label="Rifiuta", style=discord.ButtonStyle.danger)
+    @discord.ui.button(style=discord.ButtonStyle.danger)
     async def rifiuta(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if self._chiusa:
             await interaction.response.send_message(await testo_per(interaction, "leveling_gia_fatto"), ephemeral=True)
@@ -123,7 +125,7 @@ class SfideCog(CogConGruppi, commands.Cog):
         if chiave in self._in_attesa:
             await interaction.response.send_message(await testo_per(interaction, "sfd_gia_aperta"), ephemeral=True)
             return
-        view = DuelloView(interaction.guild.id, interaction.user, membro, posta, impostazioni.currency_name)
+        view = DuelloView(interaction.guild.id, interaction.user, membro, posta, impostazioni.currency_name, await lingua_interazione(interaction))
         self._in_attesa.add(chiave)
         try:
             await interaction.response.send_message(

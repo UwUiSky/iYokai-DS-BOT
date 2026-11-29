@@ -104,16 +104,8 @@ def valida_emoji(testo: str) -> bool:
 # ----------------------------------------------------------------------
 # NF-14 (M 10.8): comportamento di un menu (modello: Carl-bot)
 # ----------------------------------------------------------------------
-COMPORTAMENTI: dict[str, str] = {
-    "normal": "normale: si prende e (con toggle) si toglie",
-    "unique": "unique: un solo ruolo alla volta del menu",
-    "verify": "verify: si dà e non si toglie",
-    "drop": "drop: si toglie soltanto",
-    "reversed": "reversed: la reazione toglie il ruolo, toglierla lo dà",
-    "binding": "binding: una scelta per sempre",
-    "temp": "temp: il ruolo dura un tempo, poi si toglie da solo",
-    "lock": "lock: menu chiuso, nessuno cambia ruoli",
-}
+# Il testo di ogni comportamento e' la chiave `rolemenus_comportamento_<nome>` nei file delle lingue.
+COMPORTAMENTI: tuple[str, ...] = ("normal", "unique", "verify", "drop", "reversed", "binding", "temp", "lock")
 COMPORTAMENTO_DI_BASE = "normal"
 # Quali comportamenti hanno senso in quale modalità (reversed e drop sono cose da
 # reazione/bottone: una tendina descrive lo stato finale che si vuole avere).

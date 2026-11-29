@@ -27,16 +27,16 @@ from core.i18n import lingua_interazione, t
 VIP5 = ULTRA  # nomi di prima di D59 (VIP 5 è Ultra, VIP 20 è VIP)
 VIP20 = VIP
 
-# chiave: (nome leggibile, percorsi dei comandi della funzione)
+# chiave: (chiave del nome nei file delle lingue, percorsi dei comandi della funzione)
 FUNZIONI: dict[str, tuple[str, tuple[str, ...]]] = {
-    "ai_immagini": ("Immagini AI", ("ai immagina", "ai ingrandisci", "ai pacchetto")),
-    "ai_testo": ("Testo AI", ("ai riassumi", "ai spiega", "ai traduci", "ai stile")),
-    "ai_personaggi": ("Personaggi AI", ("ai crea-personaggio", "ai personaggio", "ai mistero")),
-    "ai_voce": ("Voce AI", ("ai parla",)),
+    "ai_immagini": ("livfun_ai_immagini", ("ai immagina", "ai ingrandisci", "ai pacchetto")),
+    "ai_testo": ("livfun_ai_testo", ("ai riassumi", "ai spiega", "ai traduci", "ai stile")),
+    "ai_personaggi": ("livfun_ai_personaggi", ("ai crea-personaggio", "ai personaggio", "ai mistero")),
+    "ai_voce": ("livfun_ai_voce", ("ai parla",)),
     # D71: il primo ruolo di un livello è libero; dal secondo il comando controlla il livello da dentro.
-    "livelli_piu_ruoli": ("Più ruoli per livello", ()),
+    "livelli_piu_ruoli": ("livfun_livelli_piu_ruoli", ()),
     # D71, LIV-072: importare i livelli da un file di un altro bot.
-    "livelli_importa": ("Importa i livelli da file", ("admin-livelli azzera importa",)),
+    "livelli_importa": ("livfun_livelli_importa", ("admin-livelli azzera importa",)),
 }
 
 _livelli: dict[str, str] = {}
@@ -131,14 +131,21 @@ def togli_ascoltatore(funzione: Callable[[], None]) -> None:
         _ascoltatori.remove(funzione)
 
 
-def funzioni_per_livello(livelli: tuple[str, ...], funzioni: dict | None = None) -> list[tuple[str, str, tuple[str, ...]]]:
+def nome_funzione(nome: str, lingua: str = "it") -> str:
+    """Il nome di una funzione: una chiave `livfun_...` si traduce, un altro testo resta com'e'."""
+    return t(nome, lingua) if nome.startswith("livfun_") else nome
+
+
+def funzioni_per_livello(
+    livelli: tuple[str, ...], funzioni: dict | None = None, lingua: str = "it"
+) -> list[tuple[str, str, tuple[str, ...]]]:
     """[(livello, nome, percorsi)] delle funzioni che stanno in uno dei `livelli`, in ordine di livello."""
     elenco = FUNZIONI if funzioni is None else funzioni
     righe = []
     for livello in livelli:
         for chiave, (nome, percorsi) in elenco.items():
             if livello_di(chiave) == livello:
-                righe.append((livello, nome, percorsi))
+                righe.append((livello, nome_funzione(nome, lingua), percorsi))
     return righe
 
 
@@ -152,22 +159,6 @@ def serve_vip(funzioni: dict | None = None) -> bool:
     return bool(funzioni_per_livello((VIP5, VIP20), funzioni))
 
 
-def testo_elenco(livelli: tuple[str, ...], funzioni: dict | None = None, lingua: str = "it") -> str:
-    """Il messaggio di `/premium` e `/vip`: i comandi per livello, o una frase chiara se non ce ne sono."""
-    righe = funzioni_per_livello(livelli, funzioni)
-    if not righe:
-        return t("livelli_tutto_gratis", lingua)
-    testo: list[str] = []
-    for livello in livelli:
-        scelte = [r for r in righe if r[0] == livello]
-        if not scelte:
-            continue
-        testo.append(f"**{ETICHETTE[livello]}**")
-        for _, nome, percorsi in scelte:
-            testo.append(f"- {nome}: " + ", ".join(f"`/{p}`" for p in percorsi))
-    return "\n".join(testo)
-
-
 # ----------------------------------------------------------------------
 # Elenco paginato (per /premium elenco e /vip elenco)
 # ----------------------------------------------------------------------
@@ -176,9 +167,9 @@ MAX_SUGGERIMENTI = 25
 _MAX_RIGA = 300
 
 
-def righe_per_area(livelli_scelti: tuple[str, ...], area: str | None = None, funzioni: dict | None = None):
+def righe_per_area(livelli_scelti: tuple[str, ...], area: str | None = None, funzioni: dict | None = None, lingua: str = "it"):
     """Le funzioni dei livelli scelti; con `area` solo quelle con almeno un comando in quel gruppo."""
-    righe = funzioni_per_livello(livelli_scelti, funzioni)
+    righe = funzioni_per_livello(livelli_scelti, funzioni, lingua)
     if area:
         righe = [r for r in righe if any(p.split()[0] == area for p in r[2])]
     return righe

@@ -412,7 +412,7 @@ def errore_ruoli_del_bot(guild: discord.Guild, settings: dict, lingua: str = "it
     return None
 
 
-async def errore_cambio_ruolo_admin(guild: discord.Guild, autore, settings: dict) -> str | None:
+async def errore_cambio_ruolo_admin(guild: discord.Guild, autore, settings: dict, lingua: str = "it") -> str | None:
     """
     D28 e blocco A: un ruolo admin, mod o ban del bot nuovo lo sceglie solo chi ha già il permesso che quel
     ruolo darebbe (o il proprietario). Un ruolo assente nel file si toglie, e toglierlo non apre nulla.
@@ -421,7 +421,7 @@ async def errore_cambio_ruolo_admin(guild: discord.Guild, autore, settings: dict
         nuovo = settings.get(tipo.value)
         if nuovo is None:
             continue
-        errore = errore_ruolo_bot(guild, tipo, autore, await leggi_ruolo(guild.id, tipo), nuovo)
+        errore = errore_ruolo_bot(guild, tipo, autore, await leggi_ruolo(guild.id, tipo), nuovo, lingua)
         if errore:
             return errore
     return None
@@ -594,7 +594,7 @@ class RollbackConfirmView(BaseView):
             return None
         return (
             errore_ruoli_del_bot(guild, da_ripristinare, lingua)
-            or await errore_cambio_ruolo_admin(guild, autore, da_ripristinare)
+            or await errore_cambio_ruolo_admin(guild, autore, da_ripristinare, lingua)
             or await errore_chiavi_solo_proprietario(guild, autore, da_ripristinare, lingua)
         )
 
@@ -990,7 +990,7 @@ class ConfigHistoryCog(CogConGruppi, commands.Cog):
 
         errore = (
             errore_ruoli_del_bot(guild, dati["settings"], lingua_imp)
-            or await errore_cambio_ruolo_admin(guild, interaction.user, dati["settings"])
+            or await errore_cambio_ruolo_admin(guild, interaction.user, dati["settings"], lingua_imp)
             or await errore_chiavi_solo_proprietario(guild, interaction.user, dati["settings"], lingua_imp)
         )
         if errore is not None:

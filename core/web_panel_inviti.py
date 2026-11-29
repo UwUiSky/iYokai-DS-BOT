@@ -175,7 +175,7 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
         per_tipo = await invite_stats_repo.per_tipo(guild.id)
         return pagina(
             request, "inviti_server.html", guild=guild, opzioni=opzioni, canali=canali, ruoli=ruoli,
-            classifica=classifica, ultimi=ultimi, modalita_link=list(logica.ETICHETTE_MODALITA.items()),
+            classifica=classifica, ultimi=ultimi, modalita_link=[(m, logica.etichetta_modalita(m)) for m in logica.MODALITA_LINK],
             per_tipo=[(logica.ETICHETTE_TIPO[t], per_tipo.get(t, 0)) for t in logica.TIPI_INGRESSO],
             sito_attivo=bool(invite_service.url_pubblico()),
         )

@@ -239,6 +239,7 @@ class CaptchaImmagineView(BaseView):
 
     def __init__(self, cog: "VerifyCog", guild_id: int, user_id: int, lingua: str = "it") -> None:
         super().__init__(timeout=captcha_image.TEMPO_MASSIMO_SECONDI)
+        self.nuovo.label = t("verify_btn_codice_nuovo", lingua)
         self.scrivi.label = t("verify_bottone_codice", lingua)[:80]
         self.cog = cog
         self.guild_id = guild_id
@@ -258,7 +259,7 @@ class CaptchaImmagineView(BaseView):
             CaptchaImmagineModal(self.cog, self.guild_id, self.user_id, await lingua_interazione(interaction))
         )
 
-    @discord.ui.button(label="Codice nuovo", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def nuovo(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         """VER-003: rifà l'immagine. I tentativi già usati restano usati e i rinnovi sono tre."""
         if interaction.user.id != self.user_id:
@@ -279,11 +280,12 @@ class CaptchaImmagineView(BaseView):
 class VerifyPanelView(BaseView):
     """Persistente — stesso motivo/pattern di TicketPanelView e CreateVoiceView."""
 
-    def __init__(self) -> None:
+    def __init__(self, lingua: str = "it") -> None:
         super().__init__(timeout=None)
+        self.verify_click.label = t("verify_btn_verifica", lingua)
 
     @discord.ui.button(
-        label="Verify",
+        
         style=discord.ButtonStyle.success,
         emoji="✅",
         custom_id=VERIFY_BUTTON_CUSTOM_ID,
@@ -943,7 +945,7 @@ class VerifyCog(CogConGruppi, commands.Cog):
             else await testo_per(interaction, "verify_react_with_to_verify_and", v1=VERIFY_REACTION_EMOJI, pubblica=True),
             color=discord.Color.blurple(),
         )
-        vista = VerifyPanelView()
+        vista = VerifyPanelView(await lingua_interazione(interaction, pubblica=True))
         if personale is not None:
             if personale.titolo:
                 embed.title = personale.titolo

@@ -25,7 +25,7 @@ from core.repositories.automod_advanced_repo import automod_advanced_repo
 from core.repositories.lockdown_repo import lockdown_repo
 from core.repositories.security_repo import security_repo
 from core.ui_base import BaseView
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 
 logger = logging.getLogger("iyokai.ai_staff")
 
@@ -59,8 +59,10 @@ async def riassunto_incidente(interaction, eventi: list[staff.EventoSicurezza], 
 class RegolaView(BaseView):
     """La proposta aspetta una persona: «Attiva» la applica, «Scarta» la butta."""
 
-    def __init__(self, autore_id: int, proposta: automod.Proposta) -> None:
+    def __init__(self, autore_id: int, proposta: automod.Proposta, lingua: str = "it") -> None:
         super().__init__(timeout=600)
+        self.attiva.label = t("ai_staff_btn_attiva", lingua)
+        self.scarta.label = t("ai_staff_btn_scarta", lingua)
         self.autore_id = autore_id
         self.proposta = proposta
 
@@ -72,7 +74,7 @@ class RegolaView(BaseView):
             return False
         return True
 
-    @discord.ui.button(label="Attiva", style=discord.ButtonStyle.success)
+    @discord.ui.button(style=discord.ButtonStyle.success)
     async def attiva(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         from cogs.moderation._shared import ensure_module_enabled
 
@@ -82,7 +84,7 @@ class RegolaView(BaseView):
         self.stop()
         await interaction.response.edit_message(content=await testo_per(interaction, "ai_staff_fatto", descrizione=automod.descrizione(self.proposta)), view=None)
 
-    @discord.ui.button(label="Scarta", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def scarta(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self.stop()
         await interaction.response.edit_message(content=await testo_per(interaction, "ai_staff_proposta_scartata_non_e_cambiato"), view=None)
@@ -154,7 +156,7 @@ class AiStaffCog(CogConGruppi, commands.Cog):
             return
         embed = discord.Embed(title=await testo_per(interaction, "ai_staff_regola_proposta"), description=automod.descrizione(proposta), color=discord.Color.blurple())
         embed.set_footer(text=await testo_per(interaction, "ai_staff_scritta_dall_ai_non_e_attiva") if proposta.dall_ai else await testo_per(interaction, "ai_staff_scelta_con_le_tue_parole_non_e"))
-        await interaction.followup.send(embed=embed, view=RegolaView(interaction.user.id, proposta), ephemeral=True)
+        await interaction.followup.send(embed=embed, view=RegolaView(interaction.user.id, proposta, await lingua_interazione(interaction)), ephemeral=True)
 
     @comando_di_gruppo("admin-ai", nome="cerca-log", descrizione="Cerca nei log con una domanda (chi, cosa, quando).", sottogruppo=SOTTO_STAFF)
     @app_commands.describe(domanda="Per esempio: cosa è successo a @Mario negli ultimi tre giorni?")

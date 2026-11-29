@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 import asyncpg
 
 from core.data_registry import REGISTRO, TabellaDati, tabelle_esportabili
+from core.i18n import t as traduci
 from core.message_log_logic import cancellati_recenti
 
 logger = logging.getLogger("iyokai.privacy")
@@ -205,7 +206,7 @@ def _riga_esportata(t: TabellaDati, riga, user_id: int) -> dict:
 
 
 async def esporta_utente(
-    pool: asyncpg.Pool, user_id: int, righe_max: int = RIGHE_MAX_PER_TABELLA
+    pool: asyncpg.Pool, user_id: int, righe_max: int = RIGHE_MAX_PER_TABELLA, lingua: str = "it"
 ) -> dict:
     """
     Le righe dove `user_id` è il SOGGETTO, tabella per tabella, senza i token: non quelle
@@ -230,15 +231,11 @@ async def esporta_utente(
                 "righe": [_riga_esportata(t, r, user_id) for r in righe],
             }
             if t.nome in troncate:
-                tabelle[t.nome]["troncata"] = f"Solo le prime {righe_max} righe su più."
+                tabelle[t.nome]["troncata"] = traduci("privacy_export_troncata", lingua, righe=righe_max)
     dati = {
         "generato_il": datetime.now(timezone.utc).isoformat(),
         "utente": user_id,
-        "nota": (
-            "Copia dei dati che iYokai conserva su di te. I token di accesso non sono inclusi. "
-            "Le note private dello staff e i registri di sicurezza possono comparire solo in parte; "
-            "gli id dello staff non compaiono."
-        ),
+        "nota": traduci("privacy_export_nota", lingua),
         "tabelle": tabelle,
     }
     if troncate:

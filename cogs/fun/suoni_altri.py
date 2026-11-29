@@ -23,7 +23,7 @@ from discord.ext import commands
 from core import suoni_altri_logic as logica
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.music_settings_logic import channel_not_allowed, load_music_settings
 from core.repositories.suoni_condivisi_repo import suoni_condivisi_repo
 from core.ui_base import BaseView
@@ -54,8 +54,10 @@ def raccogli(bot, guild: discord.Guild) -> tuple[list[logica.SuonoAltro], dict[s
 class SuoniAltriView(BaseView):
     """Menu dei suoni di altri server: scelta, anteprima testuale, «Ascolta in anteprima» e «Invia». Solo di chi l'ha aperto."""
 
-    def __init__(self, cog: "SuoniAltriCog", autore_id: int, guild_id: int, suoni: list[logica.SuonoAltro], oggetti: dict, testi: dict) -> None:
+    def __init__(self, cog: "SuoniAltriCog", autore_id: int, guild_id: int, suoni: list[logica.SuonoAltro], oggetti: dict, testi: dict, lingua: str = "it") -> None:
         super().__init__(timeout=SCADENZA_SECONDI)
+        self.anteprima.label = t("fun_suoni_btn_anteprima", lingua)
+        self.invia.label = t("fun_suoni_btn_invia", lingua)
         self.cog = cog
         self.autore_id = autore_id
         self.guild_id = guild_id
@@ -102,11 +104,11 @@ class SuoniAltriView(BaseView):
         self.anteprima.disabled = self.invia.disabled = self.scelto is None
         await interaction.response.edit_message(embed=self.embed(), view=self)
 
-    @discord.ui.button(label="Ascolta in anteprima", style=discord.ButtonStyle.secondary, emoji="🎧")
+    @discord.ui.button(style=discord.ButtonStyle.secondary, emoji="🎧")
     async def anteprima(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await self.cog.anteprima(interaction, self)
 
-    @discord.ui.button(label="Invia", style=discord.ButtonStyle.primary, emoji="🔊")
+    @discord.ui.button(style=discord.ButtonStyle.primary, emoji="🔊")
     async def invia(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await self.cog.invia(interaction, self)
 
@@ -149,7 +151,7 @@ class SuoniAltriCog(CogConGruppi, commands.Cog):
         if not suoni:
             await interaction.followup.send(await testo_per(interaction, "suoni_altri_nessuno"), ephemeral=True)
             return
-        vista = SuoniAltriView(self, interaction.user.id, interaction.guild.id, suoni, oggetti, await self._testi(interaction))
+        vista = SuoniAltriView(self, interaction.user.id, interaction.guild.id, suoni, oggetti, await self._testi(interaction), await lingua_interazione(interaction))
         vista.messaggio = interaction
         await interaction.followup.send(embed=vista.embed(), view=vista, ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 

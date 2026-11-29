@@ -175,7 +175,7 @@ async def crea_giveaway(interaction: discord.Interaction, dati: dict[str, Any]) 
     canale = guild.get_channel(dati["canale_id"])
     if not isinstance(canale, (discord.TextChannel, discord.abc.GuildChannel)) or not hasattr(canale, "send"):
         raise ValueError(t("giveaway_guidato_canale_sparito", lingua))
-    motivo = motivo_se_il_bot_non_puo(canale, guild.me, PERMESSI_DI_SCRITTURA)
+    motivo = motivo_se_il_bot_non_puo(canale, guild.me, PERMESSI_DI_SCRITTURA, lingua)
     if motivo is not None:
         raise ValueError(t("giveaway_guidato_non_posso", lingua, motivo=motivo))
     ruolo = guild.get_role(dati["ruolo_id"]) if dati.get("ruolo_id") else None

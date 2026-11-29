@@ -24,8 +24,18 @@ CLASSI_UI = {
     "SelectOption": ("label", "description"),
     "TextInput": ("label", "placeholder"),
     "Modal": ("title",),
+    "Label": ("text", "description"),  # discord.ui.Label di una finestra
     "Embed": ("title", "description"),
+    # Decoratori dei bottoni e delle tendine di una view: `@discord.ui.button(label=...)`, `@ui.select(placeholder=...)`.
+    "button": ("label",),
+    "select": ("placeholder",),
+    "user_select": ("placeholder",),
+    "role_select": ("placeholder",),
+    "channel_select": ("placeholder",),
+    "mentionable_select": ("placeholder",),
 }
+# Classi di errore il cui primo argomento e' una CHIAVE dei file delle lingue: mai una frase.
+ERRORI_CON_CHIAVE = {"ErroreTesto", "ErroreConfigurazione", "ErroreRegola"}
 # Testi che non sono frasi: nomi propri, sigle, unita'. Elenco stretto e motivato.
 ESENTI = {
     "RAM", "CPU", "Lavalink", "PostgreSQL", "Patreon", "YouTube", "Spotify", "Twitch", "Discord", "TikTok",
@@ -43,6 +53,7 @@ class Trovata:
     chiamata: ast.Call
     modello: str
     segnaposto: list  # [(nome, ast.expr, specifica)]
+    nome: str = ""  # per i dizionari: il nome a cui sono assegnati (serve a scrivere le eccezioni motivate)
 
     def breve(self) -> str:
         return f"{self.file}:{self.riga}: {self.modello[:60]!r}"
@@ -191,7 +202,62 @@ def trova_in_file(percorso: pathlib.Path, albero: ast.AST | None = None) -> list
                 modello, segnaposto = risultato
                 if e_frase(re.sub(r"\{[^{}]*\}", "", modello.replace("{{", "").replace("}}", ""))):
                     trovate.append(Trovata(rel, ramo.lineno, ramo, n, modello, segnaposto))
+    trovate += _trova_extra(albero, rel)
     return trovate
+
+
+def _e_finestra(classe: ast.ClassDef) -> bool:
+    """Vero se la classe e' una finestra (Modal): una delle basi ha `Modal` nel nome."""
+    return any("Modal" in (_nome(b) or "") for b in classe.bases)
+
+
+def _frase_in_dizionario(testo: str) -> bool:
+    """Vero se il valore di un dizionario e' una frase italiana (non una chiave tecnica senza spazi)."""
+    from tests.support.caccia_frasi import italiano
+
+    if re.fullmatch(r"[a-z0-9_.:/\-]+", testo or ""):
+        return False
+    if " " not in testo.strip() and testo.isascii():
+        return False
+    return e_frase(testo) and italiano(re.sub(r"\{[^}]*\}", "", testo))
+
+
+def _trova_extra(albero: ast.AST, rel: str) -> list[Trovata]:
+    """
+    Le frasi che le chiamate non mostrano: `title=` tra le keyword di una classe Modal o come attributo di classe,
+    e i valori stringa dei dizionari di etichette (ETICHETTE, MESSAGGI, VISTE...) assegnati a un nome.
+    """
+    fuori: list[Trovata] = []
+
+    def aggiungi(nodo, testo, nome=""):
+        modello = testo.replace("{", "{{").replace("}", "}}")
+        fuori.append(Trovata(rel, nodo.lineno, nodo, None, modello, [], nome))
+
+    for n in ast.walk(albero):
+        if isinstance(n, ast.ClassDef) and _e_finestra(n):
+            for k in n.keywords:
+                if k.arg == "title" and isinstance(k.value, ast.Constant) and isinstance(k.value.value, str):
+                    if e_frase(k.value.value):
+                        aggiungi(k.value, k.value.value)
+            for r in n.body:
+                if (
+                    isinstance(r, ast.Assign) and isinstance(r.value, ast.Constant) and isinstance(r.value.value, str)
+                    and any(getattr(t, "id", "") == "title" for t in r.targets) and e_frase(r.value.value)
+                ):
+                    aggiungi(r.value, r.value.value)
+        if isinstance(n, (ast.Assign, ast.AnnAssign)) and isinstance(n.value, ast.Dict):
+            bersaglio = n.targets[0] if isinstance(n, ast.Assign) else n.target
+            nome_dizionario = getattr(bersaglio, "id", None) or getattr(bersaglio, "attr", "") or ""
+            for v in n.value.values:
+                elementi = v.elts if isinstance(v, (ast.Tuple, ast.List)) else [v]
+                for e in elementi:
+                    if isinstance(e, ast.Constant) and isinstance(e.value, str) and _frase_in_dizionario(e.value):
+                        aggiungi(e, e.value, nome_dizionario)
+        if isinstance(n, ast.Raise) and isinstance(n.exc, ast.Call) and _nome(n.exc.func) in ERRORI_CON_CHIAVE:
+            primo = n.exc.args[0] if n.exc.args else None
+            if isinstance(primo, ast.Constant) and isinstance(primo.value, str) and " " in primo.value.strip():
+                aggiungi(primo, primo.value)
+    return fuori
 
 
 def trova_tutte() -> dict[str, list[Trovata]]:

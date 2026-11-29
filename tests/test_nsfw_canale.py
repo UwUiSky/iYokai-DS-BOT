@@ -178,14 +178,14 @@ async def test_autopost_pubblica_e_ricontrolla_il_canale(repo, fonti):
     bot.get_channel.return_value = canale
     adesso = datetime.now(timezone.utc)
     [voce] = await repo.autopost_scaduti(10)
-    assert await worker.esegui_uno(bot, voce, lambda: None, adesso) == "pubblicato"
+    assert await worker.esegui_uno(bot, voce, lambda _l: None, adesso) == "pubblicato"
     assert await repo.autopost_scaduti(10) == []
     # Il canale perde il segno NSFW: niente invio, e dopo 5 errori la pubblicazione si toglie.
     canale.is_nsfw.return_value = False
     canale.send.reset_mock()
     await repo.rimanda_autopost(GUILD, canale.id, adesso - timedelta(minutes=1), worker.MAX_ERRORI - 1)
     [voce] = await repo.autopost_scaduti(10)
-    assert await worker.esegui_uno(bot, voce, lambda: None, adesso) == "tolto"
+    assert await worker.esegui_uno(bot, voce, lambda _l: None, adesso) == "tolto"
     canale.send.assert_not_awaited()
     assert await servizio.elenco_autopost(GUILD) == []
 
@@ -306,7 +306,7 @@ async def test_autopost_si_toglie_subito_se_il_bot_non_e_piu_nel_server(repo, fo
     bot.get_guild.return_value = None
     bot.get_channel.return_value = canale
     [voce] = await repo.autopost_scaduti(10)
-    assert await worker.esegui_uno(bot, voce, lambda: None, datetime.now(timezone.utc)) == "tolto"
+    assert await worker.esegui_uno(bot, voce, lambda _l: None, datetime.now(timezone.utc)) == "tolto"
     assert fonti.scaricati == [] and await servizio.elenco_autopost(GUILD) == []
 
 
@@ -318,7 +318,7 @@ async def test_autopost_non_scarica_se_il_canale_non_e_ammesso(repo, fonti):
     bot = MagicMock()
     bot.get_channel.return_value = canale
     [voce] = await repo.autopost_scaduti(10)
-    await worker.esegui_uno(bot, voce, lambda: None, datetime.now(timezone.utc))
+    await worker.esegui_uno(bot, voce, lambda _l: None, datetime.now(timezone.utc))
     assert fonti.scaricati == []
     canale.send.assert_not_awaited()
 

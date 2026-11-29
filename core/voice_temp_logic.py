@@ -102,7 +102,7 @@ def is_category_full(current_channel_count: int, configured_cap: int | None) -> 
 
 
 # #127 VOC-011/012: nome dei nuovi canali da un modello del server.
-NOME_PREDEFINITO = "Canale di {utente}"
+# Il modello di base e' la chiave `voicetemp_nome_predefinito` (nella lingua del server).
 SEGNAPOSTO_NOME = ("utente", "numero")
 MAX_NOME_CANALE = 100  # limite di Discord (LIM-3)
 MAX_MODELLO_NOME = 90
@@ -149,7 +149,7 @@ def impostazioni_da_generatore(bitrate: int, limite_utenti: int, bitrate_massimo
     return {"bitrate": max(8000, min(bitrate, bitrate_massimo)), "user_limit": max(0, min(limite_utenti, 99))}
 
 
-def nome_da_modello(modello: str | None, utente: str, numero: int) -> str:
+def nome_da_modello(modello: str | None, utente: str, numero: int, lingua: str = "it") -> str:
     """Nome del canale: modello con i segnaposto sostituiti, al massimo 100 caratteri."""
     import string
 
@@ -157,7 +157,7 @@ def nome_da_modello(modello: str | None, utente: str, numero: int) -> str:
     parti: list[str] = []
     # Si sostituisce a mano: str.format applicherebbe le specifiche di
     # formato (anche annidate, prese dal nome dell'utente).
-    for testo, campo, _, _ in string.Formatter().parse(modello or NOME_PREDEFINITO):
+    for testo, campo, _, _ in string.Formatter().parse(modello or t("voicetemp_nome_predefinito", lingua)):
         parti.append(testo)
         if campo is not None:
             parti.append(valori.get(campo, ""))

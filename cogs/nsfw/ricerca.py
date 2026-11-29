@@ -19,7 +19,7 @@ from discord.ext import commands
 
 from core import nsfw_servizio as servizio
 from core.config import config
-from core.i18n import lingua_interazione, testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.nsfw_bot import e_istanza_nsfw
 from core.nsfw_filter_logic import MAX_TAG_PERMESSI, canale_ammesso
 from core.ui_base import BaseView
@@ -33,10 +33,11 @@ AVVISO_ATTIVA = "nsfw_ricerca_avviso_attiva"  # chiave del testo di conferma: si
 class VistaSegnala(BaseView):
     """Bottone persistente sotto ogni contenuto: lo toglie e lo blocca in tutti i server."""
 
-    def __init__(self) -> None:
+    def __init__(self, lingua: str = "it") -> None:
         super().__init__(timeout=None)
+        self.segnala.label = t("nsfw_btn_segnala", lingua)
 
-    @discord.ui.button(label="Segnala", style=discord.ButtonStyle.danger, custom_id=ID_SEGNALA)
+    @discord.ui.button(style=discord.ButtonStyle.danger, custom_id=ID_SEGNALA)
     async def segnala(self, interaction: discord.Interaction, _bottone: discord.ui.Button) -> None:
         # Database e cancellazione possono passare i 3 secondi di Discord: prima si risponde.
         await interaction.response.defer(ephemeral=True, thinking=True)
@@ -61,8 +62,8 @@ class VistaSegnala(BaseView):
             )
 
 
-def vista_pubblicazione() -> discord.ui.View:
-    return VistaSegnala()
+def vista_pubblicazione(lingua: str = "it") -> discord.ui.View:
+    return VistaSegnala(lingua)
 
 
 async def _avvisa_owner(client: discord.Client, testo: str) -> None:
@@ -114,7 +115,7 @@ class NsfwCog(commands.Cog):
             await interaction.followup.send(scelta, ephemeral=True)
             return
         esito = await servizio.pubblica(
-            interaction.channel, scelta, vista_pubblicazione(), await lingua_interazione(interaction, pubblica=True),
+            interaction.channel, scelta, vista_pubblicazione(await lingua_interazione(interaction, pubblica=True)), await lingua_interazione(interaction, pubblica=True),
         )
         await interaction.followup.send(await testo_per(interaction, "ricerca_pubblicato") if not isinstance(esito, str) else esito, ephemeral=True)
 

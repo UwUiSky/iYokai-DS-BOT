@@ -21,7 +21,7 @@ from cogs.fun.giochi_monete import PUNTATA_TETTO_ASSOLUTO
 from cogs.fun.sfide import SG_SFIDE
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import t, testo_per
 from core.leveling_logic import controlla_puntata
 from core.passi_logic import (
     TORRE_PROBABILITA, estrai_carta, incasso, indovinato, moltiplicatore_passo, passo_possibile,
@@ -111,8 +111,11 @@ def _carta(c: int) -> str:
 class AltoBassoView(PartitaView):
     nome_gioco = "alto-basso"
 
-    def __init__(self, *a) -> None:
+    def __init__(self, *a, lingua: str = "it") -> None:
         super().__init__(*a)
+        self.alto.label = t("fun_passi_btn_alta", lingua)
+        self.basso.label = t("fun_passi_btn_bassa", lingua)
+        self.incassa.label = t("fun_passi_btn_incassa", lingua)
         self.carta = estrai_carta(RNG)
         self.moltiplicatore = 1.0
         self.indovinate = 0
@@ -146,15 +149,15 @@ class AltoBassoView(PartitaView):
             return
         await interaction.response.edit_message(content=self.tavolo(), view=self)
 
-    @discord.ui.button(label="Più alta", style=discord.ButtonStyle.primary)
+    @discord.ui.button( style=discord.ButtonStyle.primary)
     async def alto(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await self._passo(interaction, "alto")
 
-    @discord.ui.button(label="Più bassa", style=discord.ButtonStyle.primary)
+    @discord.ui.button( style=discord.ButtonStyle.primary)
     async def basso(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await self._passo(interaction, "basso")
 
-    @discord.ui.button(label="Incassa", style=discord.ButtonStyle.success)
+    @discord.ui.button(style=discord.ButtonStyle.success)
     async def incassa(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if await self._gia_fatto(interaction):
             return
@@ -164,8 +167,10 @@ class AltoBassoView(PartitaView):
 class TorreView(PartitaView):
     nome_gioco = "torre"
 
-    def __init__(self, *a) -> None:
+    def __init__(self, *a, lingua: str = "it") -> None:
         super().__init__(*a)
+        self.sali.label = t("fun_passi_btn_sali", lingua)
+        self.incassa.label = t("fun_passi_btn_incassa", lingua)
         self.piani = 0
         self.incassa.disabled = True
 
@@ -175,7 +180,7 @@ class TorreView(PartitaView):
     def tavolo(self) -> str:
         return f"🗼 Piano **{self.piani}**/{len(TORRE_PROBABILITA)} · incasso: {self.ritorno_attuale()} {self.moneta}"
 
-    @discord.ui.button(label="Sali", style=discord.ButtonStyle.primary)
+    @discord.ui.button(style=discord.ButtonStyle.primary)
     async def sali(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if await self._gia_fatto(interaction):
             return
@@ -190,7 +195,7 @@ class TorreView(PartitaView):
             return
         await interaction.response.edit_message(content=self.tavolo(), view=self)
 
-    @discord.ui.button(label="Incassa", style=discord.ButtonStyle.success)
+    @discord.ui.button(style=discord.ButtonStyle.success)
     async def incassa(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if await self._gia_fatto(interaction):
             return

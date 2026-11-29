@@ -16,7 +16,7 @@ import cogs.utility.counters as modulo
 from cogs.utility.counters import CountersCog
 from core.channel_rename import RenameRateLimited
 from core.counter_logic import (
-    ETICHETTE_DI_BASE,
+    etichetta_di_base,
     MAX_CONTATORI,
     TIPI,
     Istantanea,
@@ -56,8 +56,8 @@ def test_valida_etichetta(etichetta, ok):
 
 
 def test_obiettivo_richiede_target_nell_etichetta_di_base():
-    assert "{target}" in ETICHETTE_DI_BASE["goal"]
-    assert set(TIPI) == set(ETICHETTE_DI_BASE)
+    assert "{target}" in etichetta_di_base("goal")
+    assert all("counters_base_" not in etichetta_di_base(tipo) for tipo in TIPI)
 
 
 # --------------------------------------------------------------------- archivio

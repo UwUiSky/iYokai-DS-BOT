@@ -41,12 +41,13 @@ RIPRISTINA_SORDO_DOPO = 6.0  # secondi
 class FermaSuonoView(BaseView):
     """Il bottone sotto «suono partito»: vale quanto dura il suono. Chi preme si controlla di nuovo ogni volta."""
 
-    def __init__(self, cog: "SoundboardCog", canale_id: int) -> None:
+    def __init__(self, cog: "SoundboardCog", canale_id: int, lingua: str = "it") -> None:
         super().__init__(timeout=ATTESA_USCITA)
+        self.ferma.label = t("fun_soundboard_btn_ferma", lingua)
         self.cog = cog
         self.canale_id = canale_id
 
-    @discord.ui.button(label="Ferma il suono", style=discord.ButtonStyle.secondary, emoji="⏹️")
+    @discord.ui.button(style=discord.ButtonStyle.secondary, emoji="⏹️")
     async def ferma(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         chiave = await self.cog.ferma_suono(interaction, self.canale_id)
         await interaction.response.send_message(await testo_per(interaction, chiave), ephemeral=True)
@@ -176,7 +177,7 @@ class SoundboardCog(CogConGruppi, commands.Cog):
         oggetto = disponibili[trovato.valore][1]
         self.pausa.segna(guild.id, interaction.user.id)
         testo = await self.suona(musica, interaction, canale_id, oggetto)
-        vista = FermaSuonoView(self, canale_id) if self._in_corso.attivo(guild.id, canale_id) else None
+        vista = FermaSuonoView(self, canale_id, await lingua_interazione(interaction)) if self._in_corso.attivo(guild.id, canale_id) else None
         if vista is not None:
             await interaction.followup.send(testo.replace("{nome}", trovato.nome), view=vista, ephemeral=True)
         else:

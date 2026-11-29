@@ -28,7 +28,7 @@ from core.safe_image import MAX_IMAGE_BYTES, run_image_task
 from core.repositories.ai_repo import ai_repo
 from core.repositories.leveling_repo import leveling_repo
 from core.ui_base import BaseView
-from core.i18n import testo_per
+from core.i18n import t, testo_per
 
 logger = logging.getLogger("iyokai.ai_images")
 
@@ -39,8 +39,10 @@ _TIPI_IMMAGINE = ("image/png", "image/jpeg", "image/webp", "image/gif")
 class _ImmagineView(BaseView):
     """Bottoni sotto l'immagine generata: solo chi l'ha chiesta li usa."""
 
-    def __init__(self, autore_id: int, prompt: str, dati: bytes, variante: int = 1) -> None:
+    def __init__(self, autore_id: int, prompt: str, dati: bytes, variante: int = 1, lingua: str = "it") -> None:
         super().__init__(timeout=600)
+        self.variazione.label = t("ai_images_btn_variazione", lingua)
+        self.ingrandisci.label = t("ai_images_btn_ingrandisci", lingua)
         self.autore_id = autore_id
         self.prompt = prompt
         self.dati = dati
@@ -52,12 +54,12 @@ class _ImmagineView(BaseView):
             return False
         return await super().interaction_check(interaction)
 
-    @discord.ui.button(label="Variazione", style=discord.ButtonStyle.primary)
+    @discord.ui.button(style=discord.ButtonStyle.primary)
     async def variazione(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await interaction.response.defer(thinking=True)
         await genera(interaction, self.prompt, variante=self.variante + 1)
 
-    @discord.ui.button(label="Ingrandisci", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def ingrandisci(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await interaction.response.defer(thinking=True)
         await _manda_ingrandita(interaction, self.dati)

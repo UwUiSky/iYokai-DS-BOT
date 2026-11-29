@@ -27,7 +27,10 @@ class _ScegliTema(discord.ui.Select):
     def __init__(self, lingua: str = "it") -> None:
         super().__init__(
             placeholder=t("ai_lore_setup_scegli_un_tema", lingua),
-            options=[discord.SelectOption(label=nome.capitalize(), value=nome, description=testo[:100]) for nome, testo in TEMI.items()],
+            options=[
+                discord.SelectOption(label=t(f"ai_tema_nome_{nome}", lingua), value=nome, description=t(f"ai_tema_desc_{nome}", lingua)[:100])
+                for nome in TEMI
+            ],
         )
 
     async def callback(self, interaction: discord.Interaction) -> None:

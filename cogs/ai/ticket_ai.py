@@ -106,10 +106,11 @@ async def rispondi_assistente(interaction: discord.Interaction) -> None:
 class AssistenteTicketView(BaseView):
     """Bottone persistente «Chiedi all'assistente» nel messaggio di apertura del ticket (AI-R-071)."""
 
-    def __init__(self) -> None:
+    def __init__(self, lingua: str = "it") -> None:
         super().__init__(timeout=None)
+        self.chiedi_assistente.label = t("ai_ticket_btn_chiedi", lingua)
 
-    @discord.ui.button(label="Chiedi all'assistente", style=discord.ButtonStyle.secondary, custom_id="aitk:chiedi")
+    @discord.ui.button(style=discord.ButtonStyle.secondary, custom_id="aitk:chiedi")
     async def chiedi_assistente(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await rispondi_assistente(interaction)
 

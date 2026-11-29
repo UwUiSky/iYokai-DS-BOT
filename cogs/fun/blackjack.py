@@ -24,7 +24,7 @@ from core.blackjack_logic import (
 )
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.leveling_logic import controlla_puntata
 from core.repositories.economia_repo import economia_repo
 from core.repositories.leveling_settings_repo import leveling_settings_repo
@@ -38,8 +38,12 @@ RNG = random.SystemRandom()
 
 
 class BlackjackView(BaseView):
-    def __init__(self, partita_id: int, guild_id: int, user_id: int, puntata: int, moneta: str) -> None:
+    def __init__(self, partita_id: int, guild_id: int, user_id: int, puntata: int, moneta: str, lingua: str = "it") -> None:
         super().__init__(timeout=120)
+        self.carta.label = t("fun_blackjack_btn_carta", lingua)
+        self.stai.label = t("fun_blackjack_btn_stai", lingua)
+        self.raddoppia.label = t("fun_blackjack_btn_raddoppia", lingua)
+        self.arrenditi.label = t("fun_blackjack_btn_arrenditi", lingua)
         self.partita_id, self.guild_id, self.user_id, self.puntata, self.moneta = partita_id, guild_id, user_id, puntata, moneta
         self.mazzo = nuovo_mazzo(RNG)
         self.giocatore = [self.mazzo.pop(), self.mazzo.pop()]
@@ -103,7 +107,7 @@ class BlackjackView(BaseView):
     async def on_timeout(self) -> None:
         await self._concludi(None)  # tempo scaduto: il giocatore sta
 
-    @discord.ui.button(label="Carta", style=discord.ButtonStyle.primary)
+    @discord.ui.button(style=discord.ButtonStyle.primary)
     async def carta(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if self.finito:
             await interaction.response.send_message(await testo_per(interaction, "leveling_gia_fatto"), ephemeral=True)
@@ -115,14 +119,14 @@ class BlackjackView(BaseView):
             return
         await interaction.response.edit_message(content=self.tavolo(), view=self)
 
-    @discord.ui.button(label="Stai", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def stai(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if self.finito:
             await interaction.response.send_message(await testo_per(interaction, "leveling_gia_fatto"), ephemeral=True)
             return
         await self._concludi(interaction)
 
-    @discord.ui.button(label="Raddoppia", style=discord.ButtonStyle.success)
+    @discord.ui.button(style=discord.ButtonStyle.success)
     async def raddoppia(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if self.finito or len(self.giocatore) != 2:
             await interaction.response.send_message(await testo_per(interaction, "leveling_gia_fatto"), ephemeral=True)
@@ -134,7 +138,7 @@ class BlackjackView(BaseView):
         self.giocatore.append(self.mazzo.pop())
         await self._concludi(interaction)
 
-    @discord.ui.button(label="Arrenditi", style=discord.ButtonStyle.danger)
+    @discord.ui.button(style=discord.ButtonStyle.danger)
     async def arrenditi(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if self.finito or len(self.giocatore) != 2:
             await interaction.response.send_message(await testo_per(interaction, "leveling_gia_fatto"), ephemeral=True)
@@ -190,7 +194,7 @@ class BlackjackCog(CogConGruppi, commands.Cog):
             chiave = {"gia_aperta": "bj_gia_aperta", "pausa": "coingames_piano_aspetta_ancora_secondi_tra", "poche": "bj_poche"}[ap.esito.value]
             await interaction.response.send_message(await testo_per(interaction, chiave, resto=i.attesa_gioco, coins_total=0, puntata=puntata), ephemeral=True)
             return
-        view = BlackjackView(ap.partita_id, guild.id, interaction.user.id, puntata, i.currency_name)
+        view = BlackjackView(ap.partita_id, guild.id, interaction.user.id, puntata, i.currency_name, await lingua_interazione(interaction))
         view.messaggio = interaction
         await interaction.response.send_message(view.tavolo(), view=view, allowed_mentions=NESSUNA_MENZIONE)
         if e_blackjack(view.giocatore) or e_blackjack(view.banco):

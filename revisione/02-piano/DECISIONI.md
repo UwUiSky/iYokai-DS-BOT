@@ -1935,3 +1935,17 @@ D149 dice che audit log di Discord e dati nel database restano in italiano. In p
 - I messaggi di `logger.*` restano in italiano.
 - Le funzioni di `core/` che restituiscono un testo per le persone (`can_moderate`, `aggiungi_fiducia`, `parse_duration`, `format_duration`, `testo_avviso`, `testo_carico`, `proponi_turni`, `compute_security_score`...) prendono `lingua: str = "it"`; chi le chiama passa la lingua.
 Cambia per l'owner: niente.
+
+## D152 — Cosa resta in italiano e quale lingua si usa, a lavoro finito (blocco D1-fine, #77), 29/11/2026, opzione consigliata, da confermare dall'owner
+
+Chiude D148-D151. Il cricchetto unico `tests/test_cricchetto_frasi_nel_codice.py` ora ha `KNOWN_FRASI` vuoto: ogni frase vista dallo scanner (anche bottoni a decoratore, `title=` delle finestre, `discord.ui.Label`, valori dei dizionari di etichette, `raise ErroreTesto("frase")`) passa dai file delle lingue, tranne queste eccezioni scritte nel test con il loro motivo:
+- **Comandi solo per il proprietario del bot** (`cogs/utility/owner_premium.py` e le descrizioni dei limiti di `/owner premium piano`): restano in italiano, perché li usa una persona sola.
+- **Pannello web**: le pagine e i messaggi di `core/web_panel_*.py` restano in italiano finché il pannello non avrà la lingua di chi legge. Le etichette delle impostazioni sono già nei file delle lingue (`cfgimp_<chiave>`, funzione `core.config_impostazioni.etichetta(chiave, lingua)`): il pannello usa l'italiano se non ha la lingua.
+- **Istruzioni date all'AI**, **storie del dungeon** (D148), **barzellette e curiosità** (giochi di parole che non si traducono, come JOKES, QUOTES e FACTS), **testo inglese per gli intent di Discord**, **percorsi di comandi**, **parole cercate in un testo**: non sono frasi per gli utenti.
+- **Nomi delle scelte dei comandi**: li traduce il traduttore dei comandi (D147). Il testo mostrato fuori dalla scelta passa da `t()` e un test controlla che dica come il codice.
+Quale lingua si usa:
+- Le risposte a chi usa il comando seguono la lingua di chi lo usa.
+- I DM e i messaggi pubblici fuori da un'interazione (o che li vede tutto il server, come i nomi dei canali dei contatori o dei vocali temporanei) seguono la lingua del server.
+- I motivi dell'audit log di Discord e i dati salvati nel database restano in italiano (D149).
+Ancora in italiano e da convertire in un blocco a parte: i messaggi di `ImpostazioneNonValida` (48 punti, sistema D16 dei comandi di impostazione e del pannello) e i `ValueError("frase")` fuori da ticket, log e vocali (circa 100, per lo più controlli interni e repository).
+Cambia per l'owner: niente di visibile oggi; i server con una lingua diversa dall'italiano vedono in lingua i bottoni di conferma, gli stati e i testi dei dizionari prima in italiano.

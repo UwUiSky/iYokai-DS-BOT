@@ -26,7 +26,7 @@ from core.command_groups import CogConGruppi, comando_di_gruppo
 
 from cogs.leveling._pagine import invia_lista
 from core import moderazione_canali_logic as logica
-from core.i18n import lingua_interazione, lingua_risposta, t, testo_guild, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_errore, testo_guild, testo_per
 from core.repositories.moderation_repo import moderation_repo
 from core.premium import PremiumModule, registry
 from core.scheduler import in_seconds, scheduler
@@ -141,7 +141,7 @@ class ModerationChannelControlCog(CogConGruppi, commands.Cog):
             try:
                 secondi = parse_duration(durata)
             except ValueError as exc:
-                await interaction.response.send_message(str(exc), ephemeral=True)
+                await interaction.response.send_message(testo_errore(exc, await lingua_interazione(interaction)), ephemeral=True)
                 return
             if secondi > MAX_LOCK_SECONDS:
                 await interaction.response.send_message(
@@ -180,7 +180,7 @@ class ModerationChannelControlCog(CogConGruppi, commands.Cog):
                 execute_at=fine,
                 payload={"prima": prima},
             )
-            descrizione += t("chctl_si_sblocca", lingua_c, fine=discord.utils.format_dt(fine, "R"), durata=format_duration(secondi))
+            descrizione += t("chctl_si_sblocca", lingua_c, fine=discord.utils.format_dt(fine, "R"), durata=format_duration(secondi, lingua_c))
 
         embed = discord.Embed(
             title=await testo_per(interaction, "channelcontr_canale_bloccato", pubblica=True),
@@ -329,7 +329,7 @@ class ModerationChannelControlCog(CogConGruppi, commands.Cog):
 
         luogo = canali[0].mention if len(canali) == 1 else await testo_per(interaction, "channelcontr_slowmode_n_canali", v1=fatti, pubblica=True)
         if secondi_lungo is not None:
-            messaggio = await testo_per(interaction, "channelcontr_slowmode_lungo_ok", durata=format_duration(secondi_lungo), luogo=luogo, pubblica=True)
+            messaggio = await testo_per(interaction, "channelcontr_slowmode_lungo_ok", durata=format_duration(secondi_lungo, await lingua_interazione(interaction, pubblica=True)), luogo=luogo, pubblica=True)
         elif seconds == 0:
             messaggio = await testo_per(interaction, "chctl_slowmode_off", pubblica=True, luogo=luogo)
         else:
@@ -342,9 +342,10 @@ class ModerationChannelControlCog(CogConGruppi, commands.Cog):
         """MOD-100: i canali con slowmode, nativo e lungo, a pagine."""
         guild = interaction.guild
         lunghi = dict(await moderation_repo.list_slowmode_lungo(guild.id))
-        righe = [f"<#{cid}>: {format_duration(sec)} ({await testo_per(interaction, 'channelcontr_slowmode_gestito_bot')})" for cid, sec in lunghi.items()]
+        lingua = await lingua_interazione(interaction)
+        righe = [f"<#{cid}>: {format_duration(sec, lingua)} ({await testo_per(interaction, 'channelcontr_slowmode_gestito_bot')})" for cid, sec in lunghi.items()]
         righe += [
-            f"{c.mention}: {format_duration(c.slowmode_delay)}"
+            f"{c.mention}: {format_duration(c.slowmode_delay, lingua)}"
             for c in guild.text_channels
             if c.slowmode_delay and c.id not in lunghi
         ]
@@ -397,7 +398,7 @@ class ModerationChannelControlCog(CogConGruppi, commands.Cog):
                     self._avvisi.clear()
                 try:
                     await message.author.send(
-                        await testo_guild(message.guild, "channelcontr_slowmode_avviso", canale=message.channel.mention, durata=format_duration(secondi))
+                        await testo_guild(message.guild, "channelcontr_slowmode_avviso", canale=message.channel.mention, durata=format_duration(secondi, await lingua_risposta(message.guild.id, pubblica=True)))
                     )
                 except discord.HTTPException:
                     pass

@@ -35,7 +35,7 @@ LIVELLI_VIP = (livelli.VIP5, livelli.VIP20)
 def _embed_pagina(
     titolo: str, livelli_scelti: tuple[str, ...], area: str | None, pagina: int, lingua: str = "it"
 ) -> tuple[discord.Embed, list, int]:
-    righe = livelli.righe_per_area(livelli_scelti, area)
+    righe = livelli.righe_per_area(livelli_scelti, area, lingua=lingua)
     n = livelli.numero_pagine(righe)
     pagina = min(max(pagina, 0), n - 1)
     embed = discord.Embed(title=titolo[:256], description=livelli.testo_pagina(righe, pagina, lingua=lingua))
@@ -54,6 +54,9 @@ class ElencoLivelliView(BaseView):
         lingua: str = "it",
     ) -> None:
         super().__init__(timeout=300)
+        self.indietro.label = t("btn_indietro", lingua)
+        self.avanti.label = t("btn_avanti", lingua)
+        self.menu.placeholder = t("livelli_cmd_menu_placeholder", lingua)
         self.lingua = lingua
         self.titolo, self.livelli_scelti, self.area, self.autore_id = titolo, livelli_scelti, area, autore_id
         self.embed, voci, self.pagina = _embed_pagina(titolo, livelli_scelti, area, pagina, lingua)
@@ -82,15 +85,15 @@ class ElencoLivelliView(BaseView):
         vista = ElencoLivelliView(self.titolo, self.livelli_scelti, self.area, self.autore_id, pagina, self.lingua)
         await interaction.response.edit_message(embed=vista.embed, view=vista)
 
-    @discord.ui.button(label="Indietro", style=discord.ButtonStyle.secondary, row=1)
+    @discord.ui.button(style=discord.ButtonStyle.secondary, row=1)
     async def indietro(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await self._vai(interaction, self.pagina - 1)
 
-    @discord.ui.button(label="Avanti", style=discord.ButtonStyle.secondary, row=1)
+    @discord.ui.button(style=discord.ButtonStyle.secondary, row=1)
     async def avanti(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await self._vai(interaction, self.pagina + 1)
 
-    @discord.ui.select(placeholder="Scegli una funzione", row=0, options=[discord.SelectOption(label="-", value="0")])
+    @discord.ui.select(row=0, options=[discord.SelectOption(label="-", value="0")])
     async def menu(self, interaction: discord.Interaction, select: discord.ui.Select) -> None:
         livello, nome, percorsi = self._voci[int(select.values[0])]
         testo = livelli.riga_voce(livello, nome, percorsi)

@@ -34,6 +34,7 @@ from discord import app_commands
 from core import moderation_permessi_azioni as permessi_azioni
 from core.config import config
 from core.database import db
+from core.i18n import t
 
 SETTING_ADMIN_ROLE = "admin_role_id"
 SETTING_MOD_ROLE = "mod_role_id"
@@ -198,16 +199,9 @@ def errore_ruolo_admin(
 # Voce 3 del blocco A: un ruolo mod o ban del bot lo sceglie solo chi ha GIÀ su Discord il permesso
 # che quel ruolo darebbe (come D28 per l'admin). Altrimenti un helper si darebbe il ban da solo.
 PERMESSO_PER_TIPO_RUOLO = {TipoRuolo.MOD: "moderate_members", TipoRuolo.MODBAN: "ban_members"}
-MESSAGGI_RUOLO_BOT = {
-    TipoRuolo.MOD: (
-        "Per scegliere il ruolo mod del bot serve il permesso «Metti in timeout i membri» "
-        "(o essere il proprietario del server): quel ruolo lo darebbe a chi lo riceve."
-    ),
-    TipoRuolo.MODBAN: (
-        "Per scegliere il ruolo ban del bot serve il permesso «Banna i membri» "
-        "(o essere il proprietario del server): quel ruolo lo darebbe a chi lo riceve."
-    ),
-}
+def chiave_messaggio_ruolo_bot(tipo: "TipoRuolo") -> str:
+    """La chiave del testo che spiega perché un ruolo mod o ban del bot non si può scegliere."""
+    return f"accesso_ruolo_bot_{tipo.name.lower()}"
 
 
 class RuoloBotNegato(ValueError):
@@ -215,11 +209,12 @@ class RuoloBotNegato(ValueError):
 
     def __init__(self, tipo: "TipoRuolo") -> None:
         self.tipo = tipo
-        super().__init__(MESSAGGI_RUOLO_BOT[tipo])
+        super().__init__(t(chiave_messaggio_ruolo_bot(tipo), "it"))
 
 
 def errore_ruolo_bot(
-    guild: discord.Guild, tipo: "TipoRuolo", autore: discord.Member | None, vecchio: int | None, nuovo
+    guild: discord.Guild, tipo: "TipoRuolo", autore: discord.Member | None, vecchio: int | None, nuovo,
+    lingua: str = "it",
 ) -> str | None:
     """
     Il motivo del rifiuto, o None. Vale per tutti e tre i ruoli: l'admin (D28) con «Amministratore», il mod con
@@ -237,7 +232,7 @@ def errore_ruolo_bot(
         or getattr(autore.guild_permissions, PERMESSO_PER_TIPO_RUOLO[tipo])
     ):
         return None
-    return MESSAGGI_RUOLO_BOT[tipo]
+    return t(chiave_messaggio_ruolo_bot(tipo), lingua)
 
 
 async def imposta_ruolo(

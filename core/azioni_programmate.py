@@ -17,6 +17,7 @@ from datetime import datetime, timedelta, timezone
 import discord
 
 from core import azioni_sicure
+from core.i18n import testo_errore
 from core.database import db
 from core.scheduler import scheduler
 
@@ -37,7 +38,7 @@ class AttesaNonValida(ValueError):
 
 async def programma(guild_id: int, user_id: int, azione: azioni_sicure.Azione, attesa: timedelta) -> int:
     if azione.tipo not in azioni_sicure.TIPI_PROGRAMMATE:
-        raise azioni_sicure.AzioneNonValida("tipo non ammesso")
+        raise azioni_sicure.AzioneNonValida("azsic_tipo_non_ammesso_semplice")
     if not MIN_ATTESA <= attesa <= MAX_ATTESA:
         raise AttesaNonValida()
     quando = datetime.now(timezone.utc) + attesa
@@ -79,7 +80,7 @@ async def alla_scadenza(bot: discord.Client, guild_id: int, user_id: int, payloa
     try:
         azione = azioni_sicure.da_dict(dati, ammessi=azioni_sicure.TIPI_PROGRAMMATE)
     except azioni_sicure.AzioneNonValida as errore:
-        return str(errore)
+        return testo_errore(errore, "it")  # il motivo va solo nel log dello scheduler
     esecutore = guild.get_member(riga["user_id"])
     bersaglio = guild.get_member(azione.utente_id) if azione.utente_id else None
     motivo = await azioni_sicure.esegui(guild, azione, esecutore=esecutore, bersaglio=bersaglio, autonomo=True)

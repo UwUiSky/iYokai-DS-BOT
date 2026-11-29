@@ -288,7 +288,10 @@ async def _create_temp_channel(
         numero = primo_numero_libero(await voice_temp_repo.numeri_usati(guild.id))
         try:
             channel = await category.create_voice_channel(
-                name=nome_da_modello(config.nome_modello, scorta_logic.NOME_NEL_MODELLO if scorta else owner.display_name, numero),
+                name=nome_da_modello(
+                    config.nome_modello, scorta_logic.NOME_NEL_MODELLO if scorta else owner.display_name, numero,
+                    await lingua_risposta(guild.id, pubblica=True),
+                ),
                 overwrites=overwrites,
                 reason=f"Vocale temporaneo per {owner}",
                 **extra,
@@ -947,6 +950,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
             actor_from_member(autore),
             actor_from_member(member),
             bot_top_role_position=guild.me.top_role.position,
+            lingua=lingua,
         )
         if not permesso:
             return False, motivo
@@ -1344,7 +1348,10 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
         try:
             await channel.set_permissions(member, reason="Ha preso la stanza di scorta", **OWNER_PERMISSIONS)
             numero = await voice_temp_repo.numero_di(channel.id)
-            await channel.edit(name=nome_da_modello(config.nome_modello, member.display_name, numero or 1), reason="Stanza di scorta presa")
+            await channel.edit(
+                name=nome_da_modello(config.nome_modello, member.display_name, numero or 1, await lingua_risposta(guild.id, pubblica=True)),
+                reason="Stanza di scorta presa",
+            )
         except discord.HTTPException:
             await voice_temp_repo.cambia_proprietario(channel.id, member.id, guild.me.id)  # torna di scorta
             logger.warning("Stanza di scorta %s non assegnata a %s.", channel.id, member.id)

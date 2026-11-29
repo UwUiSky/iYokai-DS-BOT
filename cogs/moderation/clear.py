@@ -40,7 +40,7 @@ from discord.ext import commands
 
 from core.command_groups import CogConGruppi, comando_di_gruppo
 
-from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_errore, testo_per
 from core.premium import PremiumModule, registry, requires_module
 from core.clear_filter_logic import (
     MAX_CLEAR_AMOUNT,
@@ -214,6 +214,8 @@ class ModerationClearCog(CogConGruppi, commands.Cog):
 
     async def _valida_nuovi(self, interaction, target, contains, modo, dopo, prima, piu_vecchi_di, piu_nuovi_di):
         """Controlla regex, riferimenti e durate. Ritorna (dopo, prima, vecchi_s, nuovi_s) o None dopo aver risposto."""
+        lingua = await lingua_interazione(interaction)
+
         async def rifiuta(chiave, **valori):
             await interaction.response.send_message(await testo_per(interaction, chiave, **valori), ephemeral=True)
 
@@ -221,7 +223,7 @@ class ModerationClearCog(CogConGruppi, commands.Cog):
             if not contains:
                 await rifiuta("clear_regex_serve_testo")
                 return None
-            motivo = regex_non_valida(contains)
+            motivo = regex_non_valida(contains, lingua)
             if motivo:
                 await rifiuta("clear_regex_non_valida", motivo=motivo)
                 return None
@@ -231,7 +233,7 @@ class ModerationClearCog(CogConGruppi, commands.Cog):
             vecchi_s = parse_duration(piu_vecchi_di) if piu_vecchi_di else None
             nuovi_s = parse_duration(piu_nuovi_di) if piu_nuovi_di else None
         except ValueError as errore:
-            await rifiuta("clear_valore_non_valido", motivo=str(errore))
+            await rifiuta("clear_valore_non_valido", motivo=testo_errore(errore, lingua))
             return None
         return dopo_id, prima_id, vecchi_s, nuovi_s
 

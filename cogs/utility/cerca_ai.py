@@ -63,7 +63,7 @@ class CercaAICog(CogConGruppi, commands.Cog):
             ))
         except AINonDisponibile as e:
             self.limite.restituisci(interaction.user.id)
-            testo = t("cerca_ai_nessun_servizio", lingua) if e.motivo == "non_configurata" else e.testo
+            testo = t("cerca_ai_nessun_servizio", lingua) if e.motivo == "non_configurata" else e.testo_in(lingua)
             await interaction.followup.send(testo[:2000], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
             return
         pulito, tolti = await logica.pulisci_risposta(risposta.testo)

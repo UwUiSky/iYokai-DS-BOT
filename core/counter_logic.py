@@ -13,6 +13,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from core.i18n import t
+
 MAX_CONTATORI = 20  # per server (D87: erano 5; una categoria di contatori ne usa fino a 8)
 MAX_ETICHETTA = 80
 MAX_NOME_CANALE = 100  # limite di Discord
@@ -26,30 +28,13 @@ TIPI = (
     "roles", "channels", "emojis", "role_with", "role_without", "last_member", "static", "clock",
     "countdown", "youtube", "twitch", "game", "multi",
 )
-ETICHETTE_DI_BASE = {
-    "members": "👥 Membri: {n}",
-    "users": "🙂 Utenti: {n}",
-    "bots": "🤖 Bot: {n}",
-    "online": "🟢 Online: {n}",
-    "offline": "⚫ Offline: {n}",
-    "boosts": "🚀 Boost: {n}",
-    "boost_tier": "💎 Livello boost: {n}",
-    "goal": "🎯 Obiettivo: {n}/{target}",
-    "tickets": "🎫 Ticket aperti: {n}",
-    "roles": "🏷️ Ruoli: {n}",
-    "channels": "💬 Canali: {n}",
-    "emojis": "😀 Emoji: {n}",
-    "role_with": "🎖️ Con il ruolo: {n}",
-    "role_without": "🚫 Senza il ruolo: {n}",
-    "last_member": "👋 Ultimo arrivato: {ultimo}",
-    "static": "📊 Statistiche",
-    "clock": "🕒 Ore {ora}",
-    "countdown": "⏳ Mancano {giorni} giorni",
-    "youtube": "▶️ Iscritti: {breve}",
-    "twitch": "📺 Spettatori live: {n}",
-    "game": "🎮 Giocatori: {n}",
-    "multi": "👥 {membri} · 🟢 {online}",
-}
+
+
+def etichetta_di_base(tipo: str, lingua: str = "it") -> str:
+    """Il nome di partenza di un contatore (con i segnaposto) nella lingua data: chiave `counters_base_<tipo>`."""
+    return t(f"counters_base_{tipo}", lingua)
+
+
 NOMI_TIPI = {
     "members": "membri",
     "users": "utenti (senza i bot)",
