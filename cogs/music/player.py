@@ -204,6 +204,17 @@ def crea_cartella_locale() -> None:
         logger.warning("Impossibile creare la cartella inediti della radio.", exc_info=True)
 
 
+
+def _link_spotify(testo: str) -> bool:
+    """Vero solo per un link https il cui host è davvero open.spotify.com (non basta che il testo lo contenga)."""
+    from urllib.parse import urlsplit
+
+    try:
+        parti = urlsplit(testo.strip())
+    except ValueError:
+        return False
+    return parti.scheme == "https" and (parti.hostname or "").lower() == "open.spotify.com"
+
 class MusicCog(CogConGruppi, commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
@@ -484,7 +495,8 @@ class MusicCog(CogConGruppi, commands.Cog):
                 raise fonti_musicali.FonteNonRisponde("deezer")
             tracce = await fonti_musicali.risolvi_deezer(link.tipo, id_, cerca_con_prefisso, paese)
             return MusicCog._come_playlist("Deezer", tracce)
-        fonte = "spotify" if tipo == QUERY_SPOTIFY else (link.fonte if link else "http")
+        spotify = tipo == QUERY_SPOTIFY or _link_spotify(testo)
+        fonte = "spotify" if spotify else (link.fonte if link else "http")
         if tipo != QUERY_SPOTIFY:
             # Lavalink (sources.http) scaricherebbe da dentro la rete del
             # server: niente 127.0.0.1, 10.x, metadati cloud (SSRF).
@@ -492,7 +504,8 @@ class MusicCog(CogConGruppi, commands.Cog):
             # dell'elenco chiuso: i redirect e un DNS che cambia risposta
             # aggirerebbero qualsiasi controllo fatto qui (blocco A, voce 9).
             # Prima di fonte_usabile: la prova di una fonte non resta appesa.
-            if link is None and not fonti_musicali.link_diretto_ammesso(testo):
+            # Un link di Spotify non è un link diretto: lo risolve il plugin LavaSrc, come gli URI `spotify:`.
+            if link is None and not spotify and not fonti_musicali.link_diretto_ammesso(testo):
                 logger.info("Link diretto rifiutato (host non in elenco): %s", testo[:80])
                 return None
             if not await url_e_sicuro(testo):

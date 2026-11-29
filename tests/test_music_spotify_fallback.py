@@ -101,3 +101,15 @@ async def test_una_query_local_scritta_da_un_utente_non_va_mai_al_filesystem(cog
     assert not risultato  # rifiutata: nessuna chiamata a Lavalink
     ricerca.assert_not_called()
     grezzo.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_un_testo_che_contiene_solo_il_nome_di_spotify_resta_un_link_diretto(cog):
+    """Il controllo dei link diretti (blocco A) non si salta mettendo «open.spotify.com» nel percorso."""
+    nodo = object()
+    with patch("cogs.music.player.url_e_sicuro", new=AsyncMock(return_value=True)), patch(
+        "wavelink.Playable.search", new=AsyncMock(return_value=["brano"])
+    ) as ricerca:
+        risultato, _ = await cog._cerca("https://esempio.invalid/a?x=open.spotify.com", nodo, None)
+    assert risultato is None
+    ricerca.assert_not_called()
