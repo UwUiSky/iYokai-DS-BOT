@@ -20,6 +20,8 @@ import unicodedata
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
+from core.i18n import ErroreTesto, t
+
 MAX_DOMANDE = 5
 MAX_ETICHETTA_DOMANDA = 45
 MAX_SEGNAPOSTO = 100
@@ -44,8 +46,8 @@ STELLE_MAX = 5
 _MAX_CARATTERI_EMBED = 4800
 
 
-class ErroreConfigurazione(ValueError):
-    """Un valore scelto da un amministratore non rispetta un limite: il testo è per lui."""
+class ErroreConfigurazione(ErroreTesto):
+    """Un valore scelto da un amministratore non rispetta un limite: porta la chiave del testo, che è per lui."""
 
 
 def _taglia(testo: str, massimo: int) -> str:
@@ -59,11 +61,11 @@ def nome_pannello_valido(nome: str) -> str:
     """Nome breve e senza spazi di troppo; è la chiave con cui lo staff sceglie il pannello."""
     pulito = " ".join(nome.split())
     if not pulito:
-        raise ErroreConfigurazione("Il nome del pannello non può essere vuoto.")
+        raise ErroreConfigurazione("ticket_form_nome_vuoto")
     if "," in pulito:
-        raise ErroreConfigurazione("Il nome del pannello non può contenere virgole.")
+        raise ErroreConfigurazione("ticket_form_nome_virgole")
     if len(pulito) > MAX_NOME_PANNELLO:
-        raise ErroreConfigurazione(f"Il nome del pannello può avere al massimo {MAX_NOME_PANNELLO} caratteri.")
+        raise ErroreConfigurazione("ticket_form_nome_lungo", massimo=MAX_NOME_PANNELLO)
     return pulito
 
 
@@ -76,15 +78,13 @@ def domanda_valida(etichetta: str, segnaposto: str | None) -> tuple[str, str | N
     """Controlla etichetta (45) e segnaposto (100) di una domanda del modulo."""
     pulita = " ".join(etichetta.split())
     if not pulita:
-        raise ErroreConfigurazione("La domanda non può essere vuota.")
+        raise ErroreConfigurazione("ticket_form_domanda_vuota")
     if len(pulita) > MAX_ETICHETTA_DOMANDA:
-        raise ErroreConfigurazione(
-            f"La domanda può avere al massimo {MAX_ETICHETTA_DOMANDA} caratteri (limite di Discord)."
-        )
+        raise ErroreConfigurazione("ticket_form_domanda_lunga", massimo=MAX_ETICHETTA_DOMANDA)
     if segnaposto is not None:
         segnaposto = segnaposto.strip() or None
     if segnaposto is not None and len(segnaposto) > MAX_SEGNAPOSTO:
-        raise ErroreConfigurazione(f"Il suggerimento può avere al massimo {MAX_SEGNAPOSTO} caratteri.")
+        raise ErroreConfigurazione("ticket_form_suggerimento_lungo", massimo=MAX_SEGNAPOSTO)
     return pulita, segnaposto
 
 
@@ -93,16 +93,13 @@ def minuti_chiusura_validi(minuti: int) -> int | None:
     if minuti == 0:
         return None
     if not MIN_MINUTI_CHIUSURA <= minuti <= MAX_MINUTI_CHIUSURA:
-        raise ErroreConfigurazione(
-            f"La chiusura automatica va da {MIN_MINUTI_CHIUSURA} minuti a {MAX_MINUTI_CHIUSURA} "
-            "(30 giorni); 0 la spegne."
-        )
+        raise ErroreConfigurazione("ticket_form_chiusura_auto", minimo=MIN_MINUTI_CHIUSURA, massimo=MAX_MINUTI_CHIUSURA)
     return minuti
 
 
-def titolo_modulo(nome_pannello: str) -> str:
+def titolo_modulo(nome_pannello: str, lingua: str = "it") -> str:
     """Titolo della finestra: massimo 45 caratteri."""
-    return _taglia(nome_pannello, MAX_TITOLO_MODULO) or "Apri un ticket"
+    return _taglia(nome_pannello, MAX_TITOLO_MODULO) or t("ticket_form_titolo_predefinito", lingua)
 
 
 def lunghezza_massima_risposta(lunga: bool) -> int:
@@ -152,18 +149,14 @@ def righe_di_bottoni(quanti: int, per_riga: int = 5) -> list[int]:
     solleva ErroreConfigurazione.
     """
     if not 1 <= per_riga <= 5:
-        raise ErroreConfigurazione("I bottoni per riga vanno da 1 a 5.")
+        raise ErroreConfigurazione("ticket_form_bottoni_riga")
     if quanti > MAX_BOTTONI_PER_MESSAGGIO:
-        raise ErroreConfigurazione(
-            f"Un messaggio può avere al massimo {MAX_BOTTONI_PER_MESSAGGIO} pannelli."
-        )
+        raise ErroreConfigurazione("ticket_form_pannelli_messaggio", massimo=MAX_BOTTONI_PER_MESSAGGIO)
     righe = [per_riga] * (quanti // per_riga)
     if quanti % per_riga:
         righe.append(quanti % per_riga)
     if len(righe) > 5:
-        raise ErroreConfigurazione(
-            f"Con {per_riga} bottoni per riga stanno al massimo {per_riga * 5} pannelli in un messaggio (5 righe)."
-        )
+        raise ErroreConfigurazione("ticket_form_pannelli_righe", per_riga=per_riga, massimo=per_riga * 5)
     return righe
 
 
@@ -176,7 +169,7 @@ def stile_bottone(nome: str) -> str:
     try:
         return STILI_BOTTONE[(nome or "").strip().lower()]
     except KeyError:
-        raise ErroreConfigurazione("Il colore del bottone è blu, grigio, verde o rosso.") from None
+        raise ErroreConfigurazione("ticket_form_colore_bottone") from None
 
 
 # ---------------------------------------------------------------- TKT-011, TKT-012: campi del modulo
@@ -189,11 +182,11 @@ MAX_OPZIONE = 100
 def limiti_testo(minimo: int | None, massimo: int | None) -> tuple[int | None, int | None]:
     """Minimo e massimo di caratteri di una risposta (0-4000); il minimo non supera il massimo."""
     if minimo is not None and not 0 <= minimo <= MAX_RISPOSTA_CAMPO:
-        raise ErroreConfigurazione(f"Il minimo va da 0 a {MAX_RISPOSTA_CAMPO} caratteri.")
+        raise ErroreConfigurazione("ticket_form_minimo", massimo=MAX_RISPOSTA_CAMPO)
     if massimo is not None and not 1 <= massimo <= MAX_RISPOSTA_CAMPO:
-        raise ErroreConfigurazione(f"Il massimo va da 1 a {MAX_RISPOSTA_CAMPO} caratteri.")
+        raise ErroreConfigurazione("ticket_form_massimo", massimo=MAX_RISPOSTA_CAMPO)
     if minimo is not None and massimo is not None and minimo > massimo:
-        raise ErroreConfigurazione("Il minimo non può superare il massimo.")
+        raise ErroreConfigurazione("ticket_form_minimo_massimo")
     return (minimo or None), massimo
 
 
@@ -206,11 +199,11 @@ def opzioni_scelta(testo: str | None) -> tuple[str, ...]:
             viste.setdefault(voce.casefold(), voce)
     voci = tuple(viste.values())
     if len(voci) < 2:
-        raise ErroreConfigurazione("Un campo a scelta ha almeno 2 voci, separate da punto e virgola.")
+        raise ErroreConfigurazione("ticket_form_scelta_minime")
     if len(voci) > MAX_OPZIONI_SCELTA:
-        raise ErroreConfigurazione(f"Un campo a scelta ha al massimo {MAX_OPZIONI_SCELTA} voci.")
+        raise ErroreConfigurazione("ticket_form_scelta_massime", massimo=MAX_OPZIONI_SCELTA)
     if any(len(v) > MAX_OPZIONE for v in voci):
-        raise ErroreConfigurazione(f"Ogni voce ha al massimo {MAX_OPZIONE} caratteri.")
+        raise ErroreConfigurazione("ticket_form_voce_lunga", massimo=MAX_OPZIONE)
     return voci
 
 
@@ -286,7 +279,7 @@ def prossimo_controllo(
 # ---------------------------------------------------------------- voto
 def voto_valido(stelle: int) -> int:
     if not STELLE_MIN <= stelle <= STELLE_MAX:
-        raise ErroreConfigurazione(f"Il voto va da {STELLE_MIN} a {STELLE_MAX}.")
+        raise ErroreConfigurazione("ticket_form_voto", minimo=STELLE_MIN, massimo=STELLE_MAX)
     return stelle
 
 
@@ -309,10 +302,10 @@ class Media:
     media: float | None
     voti: int
 
-    def testo(self) -> str:
+    def testo(self, lingua: str = "it") -> str:
         if self.media is None:
-            return "nessun voto"
-        return f"{self.media:.1f}/5 ({self.voti} voti)"
+            return t("ticket_form_nessun_voto", lingua)
+        return t("ticket_form_media_voti", lingua, media=f"{self.media:.1f}", voti=self.voti)
 
 
 # ----------------------------------------------------------------------
@@ -329,9 +322,9 @@ def motivo_valido(etichetta: str, testo: str | None) -> tuple[str, str | None]:
     etichetta = (etichetta or "").strip()
     testo = (testo or "").strip() or None
     if not 1 <= len(etichetta) <= MAX_ETICHETTA_MOTIVO:
-        raise ErroreConfigurazione(f"L'etichetta del motivo va da 1 a {MAX_ETICHETTA_MOTIVO} caratteri.")
+        raise ErroreConfigurazione("ticket_form_motivo_etichetta", massimo=MAX_ETICHETTA_MOTIVO)
     if testo is not None and len(testo) > MAX_TESTO_MOTIVO:
-        raise ErroreConfigurazione(f"Il testo del motivo è lungo al massimo {MAX_TESTO_MOTIVO} caratteri.")
+        raise ErroreConfigurazione("ticket_form_motivo_testo", massimo=MAX_TESTO_MOTIVO)
     return etichetta, testo
 
 

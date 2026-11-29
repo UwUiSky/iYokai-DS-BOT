@@ -24,7 +24,6 @@ KNOWN_FRASI = {
     "cogs/automod/automod.py": 14,
     "cogs/automod/escalation.py": 9,
     "cogs/automod/parole_odio.py": 5,
-    "cogs/logging/message_logs.py": 19,
     "cogs/moderation/actions.py": 14,
     "cogs/moderation/ban_appeal.py": 8,
     "cogs/moderation/case_system.py": 8,

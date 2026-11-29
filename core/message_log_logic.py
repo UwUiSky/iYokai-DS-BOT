@@ -20,6 +20,7 @@ import discord.utils
 import re2
 
 from core.allegati_tipo_logic import nome_pulito
+from core.i18n import t
 from core.testo_limiti import CAMPO_MAX, tronca
 
 # LIM-55: un allegato deve restare sotto i 10 MiB. Si lascia margine.
@@ -51,19 +52,19 @@ class Ignorati:
     regex: tuple[str, ...] = ()
 
 
-def regex_non_valida(schema: str) -> str | None:
+def regex_non_valida(schema: str, lingua: str = "it") -> str | None:
     """
     None se lo schema si può usare nel log, altrimenti il motivo (per chi lo ha scritto).
     Il motore è RE2 (tempo lineare, nessun backtracking): riferimenti all'indietro e
     lookaround non esistono e uno schema non può rallentare il bot, qualunque sia.
     """
     if not schema or len(schema) > REGEX_MAX_LUNGHEZZA:
-        return f"L'espressione deve avere da 1 a {REGEX_MAX_LUNGHEZZA} caratteri."
+        return t("log_msg_regex_lunghezza", lingua, massimo=REGEX_MAX_LUNGHEZZA)
     try:
         _compila(schema)
     except Exception as errore:  # noqa: BLE001 - re2.error non è una classe esportata in modo stabile
         dettaglio = str(errore).strip("b'\" ")
-        return f"Espressione non ammessa (niente riferimenti all'indietro né lookaround): {dettaglio[:80]}"
+        return t("log_msg_regex_non_ammessa", lingua, dettaglio=dettaglio[:80])
     return None
 
 
@@ -177,38 +178,37 @@ class MessaggioArchiviato:
     quando: str  # già formattato (UTC ISO breve)
 
 
-def riga_blocco(m: MessaggioArchiviato, massimo: int = RIGA_BLOCCO_MAX) -> str:
-    testo = tronca(m.testo.replace("\n", " ⏎ "), massimo) or "(senza testo)"
-    autore = f"{m.author_nome} ({m.author_id})" if m.author_id else "autore sconosciuto"
+def riga_blocco(m: MessaggioArchiviato, massimo: int = RIGA_BLOCCO_MAX, lingua: str = "it") -> str:
+    testo = tronca(m.testo.replace("\n", " ⏎ "), massimo) or t("log_msg_senza_testo_riga", lingua)
+    autore = f"{m.author_nome} ({m.author_id})" if m.author_id else t("log_msg_autore_sconosciuto", lingua)
     return f"[{m.quando}] {autore} #{m.message_id}: {testo}"
 
 
-def file_blocco(messaggi: list[MessaggioArchiviato], non_in_cache: int) -> bytes:
+def file_blocco(messaggi: list[MessaggioArchiviato], non_in_cache: int, lingua: str = "it") -> bytes:
     """
     Testo del file allegato a una cancellazione in blocco, sotto FILE_MAX_BYTE.
     Se non c'è posto per tutte le righe, ci si ferma e lo si scrive in fondo.
     """
-    intestazione = f"Messaggi cancellati: {len(messaggi) + non_in_cache} (in memoria: {len(messaggi)})\n\n"
+    intestazione = t("log_msg_blocco_intestazione", lingua, totale=len(messaggi) + non_in_cache, in_memoria=len(messaggi)) + "\n\n"
     corpo: list[str] = []
     usati = len(intestazione.encode("utf-8"))
     omessi = 0
     for m in sorted(messaggi, key=lambda x: x.message_id):
-        riga = riga_blocco(m) + "\n"
+        riga = riga_blocco(m, RIGA_BLOCCO_MAX, lingua) + "\n"
         peso = len(riga.encode("utf-8"))
         if usati + peso > FILE_MAX_BYTE - 200:
             omessi += 1
             continue
         usati += peso
         corpo.append(riga)
-    coda = f"\n[{omessi} righe omesse per il limite di peso]\n" if omessi else ""
+    coda = "\n" + t("log_msg_blocco_omesse", lingua, omessi=omessi) + "\n" if omessi else ""
     return (intestazione + "".join(corpo) + coda).encode("utf-8")
 
 
-def riepilogo_blocco(totale: int, in_memoria: int, channel_id: int) -> str:
-    testo = f"**{totale}** messaggi cancellati in <#{channel_id}>."
+def riepilogo_blocco(totale: int, in_memoria: int, channel_id: int, lingua: str = "it") -> str:
     if in_memoria < totale:
-        testo += f"\nDi {totale - in_memoria} non ho più il contenuto (troppo vecchi per la mia memoria)."
-    return testo
+        return t("log_msg_blocco_riepilogo_persi", lingua, totale=totale, canale=channel_id, persi=totale - in_memoria)
+    return t("log_msg_blocco_riepilogo", lingua, totale=totale, canale=channel_id)
 
 
 def scegli_bersaglio(
@@ -217,6 +217,7 @@ def scegli_bersaglio(
     prefisso: str | None,
     role_id: int | None = None,
     regex: str | None = None,
+    lingua: str = "it",
 ) -> tuple[str, str] | str:
     """
     Da cosa ha scelto chi usa /admin-log ignora ricava (genere, valore). Se la scelta
@@ -224,7 +225,7 @@ def scegli_bersaglio(
     """
     scelti = [x for x in (channel_id, user_id, prefisso, role_id, regex) if x is not None]
     if len(scelti) != 1:
-        return "Scegli una sola cosa: un canale, un utente, un ruolo, un prefisso oppure un'espressione."
+        return t("log_msg_una_sola_cosa", lingua)
     if channel_id is not None:
         return ("canale", str(channel_id))
     if user_id is not None:
@@ -232,28 +233,28 @@ def scegli_bersaglio(
     if role_id is not None:
         return ("ruolo", str(role_id))
     if regex is not None:
-        motivo = regex_non_valida(regex)
+        motivo = regex_non_valida(regex, lingua)
         return motivo if motivo else ("regex", regex)
     pulito = normalizza_prefisso(prefisso or "")
     if pulito is None:
-        return f"Il prefisso deve avere da 1 a {PREFISSO_MAX} caratteri."
+        return t("log_msg_prefisso_lunghezza", lingua, massimo=PREFISSO_MAX)
     return ("prefisso", pulito)
 
 
-def testo_elenco_ignorati(ig: Ignorati) -> str:
+def testo_elenco_ignorati(ig: Ignorati, lingua: str = "it") -> str:
     if not (ig.canali or ig.utenti or ig.prefissi or ig.ruoli or ig.regex):
-        return "Il log dei messaggi non ignora niente."
+        return t("log_msg_ignora_niente", lingua)
     righe = []
     if ig.canali:
-        righe.append("**Canali**: " + ", ".join(f"<#{c}>" for c in sorted(ig.canali)))
+        righe.append(f"**{t('log_msg_el_canali', lingua)}**: " + ", ".join(f"<#{c}>" for c in sorted(ig.canali)))
     if ig.utenti:
-        righe.append("**Utenti**: " + ", ".join(f"<@{u}>" for u in sorted(ig.utenti)))
+        righe.append(f"**{t('log_msg_el_utenti', lingua)}**: " + ", ".join(f"<@{u}>" for u in sorted(ig.utenti)))
     if ig.ruoli:
-        righe.append("**Ruoli**: " + ", ".join(f"<@&{r}>" for r in sorted(ig.ruoli)))
+        righe.append(f"**{t('log_msg_el_ruoli', lingua)}**: " + ", ".join(f"<@&{r}>" for r in sorted(ig.ruoli)))
     if ig.regex:
-        righe.append("**Espressioni**: " + ", ".join(f"`{x.replace('`', chr(39))}`" for x in ig.regex))
+        righe.append(f"**{t('log_msg_el_espressioni', lingua)}**: " + ", ".join(f"`{x.replace('`', chr(39))}`" for x in ig.regex))
     if ig.prefissi:
-        righe.append("**Prefissi**: " + ", ".join(f"`{p.replace('`', chr(39))}`" for p in ig.prefissi))
+        righe.append(f"**{t('log_msg_el_prefissi', lingua)}**: " + ", ".join(f"`{p.replace('`', chr(39))}`" for p in ig.prefissi))
     return tronca("\n".join(righe), 1900)
 
 
@@ -309,18 +310,18 @@ cancellati_recenti = CancellatiRecenti(time.monotonic)
 
 def file_archivio(
     nome_canale: str, messaggi: list[MessaggioArchiviato], cancellati: list[MessaggioArchiviato],
-    massimo: int = FILE_MAX_BYTE,
+    massimo: int = FILE_MAX_BYTE, lingua: str = "it",
 ) -> list[bytes]:
     """
     Archivio di un canale (LOG-030) in più file sotto `massimo` byte, in ordine
     di tempo; i cancellati di recente (LOG-027) sono segnati con [cancellato].
     """
-    righe = [(m.message_id, riga_blocco(m, RIGA_ARCHIVIO_MAX)) for m in messaggi]
-    righe += [(m.message_id, "[cancellato] " + riga_blocco(m, RIGA_ARCHIVIO_MAX)) for m in cancellati]
+    righe = [(m.message_id, riga_blocco(m, RIGA_ARCHIVIO_MAX, lingua)) for m in messaggi]
+    righe += [(m.message_id, t("log_msg_cancellato_tag", lingua) + " " + riga_blocco(m, RIGA_ARCHIVIO_MAX, lingua)) for m in cancellati]
     righe.sort(key=lambda r: r[0])
     intestazione = (
-        f"Archivio di #{nome_canale}: {len(messaggi)} messaggi"
-        + (f", più {len(cancellati)} cancellati di recente" if cancellati else "")
+        t("log_msg_archivio_titolo", lingua, canale=nome_canale, n=len(messaggi))
+        + (t("log_msg_archivio_cancellati", lingua, n=len(cancellati)) if cancellati else "")
         + "\n\n"
     )
     parti: list[bytes] = []

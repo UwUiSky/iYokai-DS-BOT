@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import json
 
+from core.i18n import t
+
 DIM_CANALI = "canali"
 DIM_CASI = "casi"
 DIMENSIONI = (DIM_CANALI, DIM_CASI)
@@ -61,17 +63,18 @@ def descrizione_evento(
     role_id: int | None = None,
     case_number: int | None = None,
     details: dict | None = None,
+    lingua: str = "it",
 ) -> str:
     """Una riga per l'evento: tipo, chi l'ha fatto, su chi, ruolo, caso e dettagli tagliati."""
     pezzi = [f"**{event_type}**"]
     if actor_id:
-        pezzi.append(f"da <@{actor_id}>")
+        pezzi.append(t("log_forum_da", lingua, id=actor_id))
     if target_user_id:
-        pezzi.append(f"su <@{target_user_id}>")
+        pezzi.append(t("log_forum_su", lingua, id=target_user_id))
     if role_id:
-        pezzi.append(f"ruolo <@&{role_id}>")
+        pezzi.append(t("log_forum_ruolo", lingua, id=role_id))
     if case_number:
-        pezzi.append(f"(caso #{case_number})")
+        pezzi.append(t("log_forum_caso", lingua, n=case_number))
     return (" ".join(pezzi) + _dettagli(details))[:MAX_DESCRIZIONE]
 
 
@@ -83,11 +86,12 @@ def descrizione_caso(
     moderator_id: int,
     motivo: str | None = None,
     revocato_da: int | None = None,
+    lingua: str = "it",
 ) -> str:
     """Il testo del post di un caso: apertura (con motivo) o revoca."""
     if revocato_da is not None:
-        return f"**Caso #{case_number}** revocato da <@{revocato_da}>."
-    testo = f"**Caso #{case_number}** · {azione}\nUtente: <@{user_id}> ({user_id})\nModeratore: <@{moderator_id}>"
+        return t("log_forum_caso_revocato", lingua, n=case_number, id=revocato_da)
+    testo = t("log_forum_caso_apertura", lingua, n=case_number, azione=azione, utente=user_id, moderatore=moderator_id)
     if motivo:
-        testo += f"\nMotivo: {motivo}"
+        testo += t("log_forum_motivo", lingua, motivo=motivo)
     return testo[:MAX_DESCRIZIONE]

@@ -37,7 +37,7 @@ from core.allegati_cancello import cancello
 from core.config import config
 from core.channel_router import SETTING_LOG_CHANNEL, TIPO_MESSAGGI
 from core.database import db
-from core.i18n import testo_guild
+from core.i18n import lingua_risposta, t, testo_guild
 from core.message_log_logic import (
     cancellati_recenti,
     MessaggioArchiviato,
@@ -261,32 +261,33 @@ class MessageLogsCog(commands.Cog):
             channel_id=payload.channel_id,
             details={"message_id": payload.message_id, "in_memoria": messaggio is not None},
         )
+        lingua = await lingua_risposta(guild.id, pubblica=True)  # il log lo leggono tutti: lingua del server
         embed = discord.Embed(
-            title="🗑️ Messaggio cancellato",
+            title=t("log_msg_titolo_cancellato", lingua),
             color=discord.Color.red(),
             timestamp=discord.utils.utcnow(),
         )
-        embed.add_field(name="Canale", value=f"<#{payload.channel_id}>", inline=True)
+        embed.add_field(name=t("log_msg_campo_canale", lingua), value=f"<#{payload.channel_id}>", inline=True)
         if messaggio is None:
-            embed.description = "*Contenuto non disponibile: il messaggio è troppo vecchio per la mia memoria.*"
-            embed.add_field(name="ID messaggio", value=str(payload.message_id), inline=True)
+            embed.description = t("log_msg_contenuto_non_disponibile", lingua)
+            embed.add_field(name=t("log_msg_campo_id_messaggio", lingua), value=str(payload.message_id), inline=True)
         else:
             embed.description = (
-                tronca(senza_accento_grave(messaggio.content), DESCRIZIONE_MAX) or "*(senza testo)*"
+                tronca(senza_accento_grave(messaggio.content), DESCRIZIONE_MAX) or t("log_msg_senza_testo", lingua)
             )
             embed.add_field(
-                name="Autore", value=f"{messaggio.author.mention} ({messaggio.author.id})", inline=True
+                name=t("log_msg_campo_autore", lingua), value=f"{messaggio.author.mention} ({messaggio.author.id})", inline=True
             )
             allegati = testo_allegati([a.filename for a in messaggio.attachments])
             if allegati:
-                embed.add_field(name="Allegati", value=allegati, inline=False)
+                embed.add_field(name=t("log_msg_campo_allegati", lingua), value=allegati, inline=False)
             testo_degli_embed = testo_embed((e.title, e.description) for e in messaggio.embeds)  # LOG-004
             if testo_degli_embed:
-                embed.add_field(name="Embed", value=testo_degli_embed, inline=False)
+                embed.add_field(name=t("log_msg_campo_embed", lingua), value=testo_degli_embed, inline=False)
         testo_copie, anteprime = await copie_per_il_log(guild.id, payload.message_id)
         contenuto: dict = {"embed": embed}
         if testo_copie:
-            embed.add_field(name="Copie salvate", value=tronca(testo_copie, CAMPO_MAX), inline=False)
+            embed.add_field(name=t("log_msg_campo_copie", lingua), value=tronca(testo_copie, CAMPO_MAX), inline=False)
         if anteprime:
             embed.set_image(url=f"attachment://{anteprime[0].filename}")
             contenuto["files"] = anteprime
@@ -322,15 +323,16 @@ class MessageLogsCog(commands.Cog):
             channel_id=payload.channel_id,
             details={"totale": totale, "in_memoria": len(archiviati)},
         )
+        lingua = await lingua_risposta(guild.id, pubblica=True)
         embed = discord.Embed(
-            title="🗑️ Cancellazione in blocco",
-            description=riepilogo_blocco(totale, len(payload.cached_messages), payload.channel_id),
+            title=t("log_msg_titolo_blocco", lingua),
+            description=riepilogo_blocco(totale, len(payload.cached_messages), payload.channel_id, lingua),
             color=discord.Color.dark_red(),
             timestamp=discord.utils.utcnow(),
         )
         contenuto: dict = {"embed": embed}
         if archiviati:
-            dati = file_blocco(archiviati, totale - len(archiviati))
+            dati = file_blocco(archiviati, totale - len(archiviati), lingua)
             contenuto["file"] = discord.File(io.BytesIO(dati), filename="messaggi_cancellati.txt")
         await self._scrivi(guild, "message_bulk_delete", **contenuto)
 
@@ -358,19 +360,20 @@ class MessageLogsCog(commands.Cog):
             channel_id=after.channel.id,
             details={"message_id": after.id},
         )
+        lingua = await lingua_risposta(after.guild.id, pubblica=True)
         embed = discord.Embed(
-            title="✏️ Messaggio modificato",
-            description=f"[Vai al messaggio]({after.jump_url})",
+            title=t("log_msg_titolo_modificato", lingua),
+            description=t("log_msg_vai_al_messaggio", lingua, url=after.jump_url),
             color=discord.Color.blurple(),
             timestamp=discord.utils.utcnow(),
         )
-        embed.add_field(name="Autore", value=f"{after.author.mention} ({after.author.id})", inline=True)
-        embed.add_field(name="Canale", value=f"<#{after.channel.id}>", inline=True)
+        embed.add_field(name=t("log_msg_campo_autore", lingua), value=f"{after.author.mention} ({after.author.id})", inline=True)
+        embed.add_field(name=t("log_msg_campo_canale", lingua), value=f"<#{after.channel.id}>", inline=True)
         embed.add_field(
-            name="Prima", value=tronca(senza_accento_grave(before.content), CAMPO_MAX) or "*(vuoto)*", inline=False
+            name=t("log_msg_campo_prima", lingua), value=tronca(senza_accento_grave(before.content), CAMPO_MAX) or t("log_msg_vuoto", lingua), inline=False
         )
         embed.add_field(
-            name="Dopo", value=tronca(senza_accento_grave(after.content), CAMPO_MAX) or "*(vuoto)*", inline=False
+            name=t("log_msg_campo_dopo", lingua), value=tronca(senza_accento_grave(after.content), CAMPO_MAX) or t("log_msg_vuoto", lingua), inline=False
         )
         await self._scrivi(after.guild, "message_edit", autore=after.author, embed=embed)
 
@@ -394,16 +397,17 @@ class MessageLogsCog(commands.Cog):
             channel_id=message.channel.id,
             details={"message_id": message.id, "codici": list(codici)},
         )
+        lingua = await lingua_risposta(message.guild.id, pubblica=True)
         embed = discord.Embed(
-            title="🔗 Invito scritto in un messaggio",
-            description=f"[Vai al messaggio]({message.jump_url})",
+            title=t("log_msg_titolo_invito", lingua),
+            description=t("log_msg_vai_al_messaggio", lingua, url=message.jump_url),
             color=discord.Color.blurple(),
             timestamp=discord.utils.utcnow(),
         )
-        embed.add_field(name="Autore", value=f"{message.author.mention} ({message.author.id})", inline=True)
-        embed.add_field(name="Canale", value=f"<#{message.channel.id}>", inline=True)
+        embed.add_field(name=t("log_msg_campo_autore", lingua), value=f"{message.author.mention} ({message.author.id})", inline=True)
+        embed.add_field(name=t("log_msg_campo_canale", lingua), value=f"<#{message.channel.id}>", inline=True)
         embed.add_field(
-            name="Inviti", value=tronca(" ".join(f"`discord.gg/{c}`" for c in codici), CAMPO_MAX), inline=False
+            name=t("log_msg_campo_inviti", lingua), value=tronca(" ".join(f"`discord.gg/{c}`" for c in codici), CAMPO_MAX), inline=False
         )
         await self._scrivi(message.guild, "invite_posted", embed=embed)
 

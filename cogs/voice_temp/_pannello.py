@@ -59,10 +59,10 @@ class _FinestraLimite(BaseModal):
 class _SceltaMembro(BaseView):
     """Il menu temporaneo per scegliere chi espellere o a chi cedere il canale; lo vede e lo usa solo chi l'ha aperto."""
 
-    def __init__(self, autore_id: int, azione: str) -> None:
+    def __init__(self, autore_id: int, azione: str, lingua: str = "it") -> None:
         super().__init__(timeout=60)
         self.autore_id, self.azione = autore_id, azione
-        scelta = discord.ui.UserSelect(placeholder="Scegli un utente", min_values=1, max_values=1)
+        scelta = discord.ui.UserSelect(placeholder=t("voicepanel_scegli_utente", lingua), min_values=1, max_values=1)
         scelta.callback = self._scelto
         self.add_item(scelta)
 
@@ -87,8 +87,13 @@ class _SceltaMembro(BaseView):
 class PannelloVocaleView(BaseView):
     """I bottoni del pannello (VOC-009). Nessun dato nella vista: il canale è quello di chi clicca."""
 
-    def __init__(self) -> None:
+    def __init__(self, lingua: str = "it") -> None:
         super().__init__(timeout=None)
+        for bottone, chiave in (
+            (self.rinomina, "rinomina"), (self.limite, "limite"), (self.blocca, "blocca"), (self.sblocca, "sblocca"),
+            (self.nascondi, "nascondi"), (self.mostra, "mostra"), (self.espelli, "espelli"), (self.cedi, "cedi"),
+        ):
+            bottone.label = t(f"voicepanel_btn_{chiave}", lingua)
 
     async def _comando(self, interaction: discord.Interaction, nome: str, *argomenti) -> None:
         cog = _cog(interaction)
@@ -96,34 +101,34 @@ class PannelloVocaleView(BaseView):
             return await _no_cog(interaction)
         await getattr(cog, nome).callback(cog, interaction, *argomenti)
 
-    @discord.ui.button(label="Rinomina", emoji="✏️", style=discord.ButtonStyle.secondary, custom_id="iyokai_voice_panel_rename", row=0)
+    @discord.ui.button(emoji="✏️", style=discord.ButtonStyle.secondary, custom_id="iyokai_voice_panel_rename", row=0)
     async def rinomina(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await interaction.response.send_modal(_FinestraNome(await lingua_interazione(interaction)))
 
-    @discord.ui.button(label="Limite", emoji="👥", style=discord.ButtonStyle.secondary, custom_id="iyokai_voice_panel_limit", row=0)
+    @discord.ui.button(emoji="👥", style=discord.ButtonStyle.secondary, custom_id="iyokai_voice_panel_limit", row=0)
     async def limite(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await interaction.response.send_modal(_FinestraLimite(await lingua_interazione(interaction)))
 
-    @discord.ui.button(label="Blocca", emoji="🔒", style=discord.ButtonStyle.secondary, custom_id="iyokai_voice_panel_lock", row=0)
+    @discord.ui.button(emoji="🔒", style=discord.ButtonStyle.secondary, custom_id="iyokai_voice_panel_lock", row=0)
     async def blocca(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await self._comando(interaction, "lock")
 
-    @discord.ui.button(label="Sblocca", emoji="🔓", style=discord.ButtonStyle.secondary, custom_id="iyokai_voice_panel_unlock", row=0)
+    @discord.ui.button(emoji="🔓", style=discord.ButtonStyle.secondary, custom_id="iyokai_voice_panel_unlock", row=0)
     async def sblocca(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await self._comando(interaction, "unlock")
 
-    @discord.ui.button(label="Nascondi", emoji="🙈", style=discord.ButtonStyle.secondary, custom_id="iyokai_voice_panel_hide", row=1)
+    @discord.ui.button(emoji="🙈", style=discord.ButtonStyle.secondary, custom_id="iyokai_voice_panel_hide", row=1)
     async def nascondi(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await self._comando(interaction, "nascondi", True)
 
-    @discord.ui.button(label="Mostra", emoji="👁️", style=discord.ButtonStyle.secondary, custom_id="iyokai_voice_panel_show", row=1)
+    @discord.ui.button(emoji="👁️", style=discord.ButtonStyle.secondary, custom_id="iyokai_voice_panel_show", row=1)
     async def mostra(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await self._comando(interaction, "nascondi", False)
 
-    @discord.ui.button(label="Espelli", emoji="🚪", style=discord.ButtonStyle.danger, custom_id="iyokai_voice_panel_kick", row=1)
+    @discord.ui.button(emoji="🚪", style=discord.ButtonStyle.danger, custom_id="iyokai_voice_panel_kick", row=1)
     async def espelli(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
-        await interaction.response.send_message(await testo_per(interaction, "voicepanel_scegli"), view=_SceltaMembro(interaction.user.id, "espelli"), ephemeral=True)
+        await interaction.response.send_message(await testo_per(interaction, "voicepanel_scegli"), view=_SceltaMembro(interaction.user.id, "espelli", await lingua_interazione(interaction)), ephemeral=True)
 
-    @discord.ui.button(label="Cedi", emoji="👑", style=discord.ButtonStyle.secondary, custom_id="iyokai_voice_panel_transfer", row=1)
+    @discord.ui.button(emoji="👑", style=discord.ButtonStyle.secondary, custom_id="iyokai_voice_panel_transfer", row=1)
     async def cedi(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
-        await interaction.response.send_message(await testo_per(interaction, "voicepanel_scegli"), view=_SceltaMembro(interaction.user.id, "cedi"), ephemeral=True)
+        await interaction.response.send_message(await testo_per(interaction, "voicepanel_scegli"), view=_SceltaMembro(interaction.user.id, "cedi", await lingua_interazione(interaction)), ephemeral=True)

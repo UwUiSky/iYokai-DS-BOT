@@ -71,6 +71,13 @@ Scheda: /home/user/consiglio/schede/D3_opzioni.md. DB iyokai_wopzioni. Decisione
 - Appunti: i nomi di opzioni di fr/es/de sono scritti con gli accenti (`tools` di scratchpad `accenti.py`); i nomi ja/ko/zh in minuscolo; ogni nuova opzione/scelta richiede le 9 traduzioni.
 - Prossimo: niente, blocco finito; smoke dopo il merge (albero comandi, `test_traduzioni_comandi_complete`).
 
+## Blocco D1-ter nascoste-ticket (frasi nascoste di ticket, log, vocali) — 29/11/2026, ramo feat/nascoste-ticket
+Scheda: /home/user/consiglio/schede/D1ter_nascoste.md. DB iyokai_wnascosteticket. Decisione D149. Nessuna migrazione.
+- FATTO: `ErroreTesto`/`testo_errore` in core/i18n.py; errori, esiti e riassunti di `ticket_opzioni_logic` (Esito.testo(lingua)), `ticket_form_logic`, `ticket_gestione_logic`, `ticket_autoclose_worker`, `ticket_standard_logic`, `ticket_thread_logic`; transcript (testo e HTML) e ModMail nella lingua del server; avvisi di chiusura (`avviso_di_chiusura`); bottoni e finestre dei ticket, dei vocali (`PannelloVocaleView(lingua)`) e di config_history; interruttori e tipi di log (`etichetta_interruttore`, `descrizione_tipo`, `nome_post`); message_logs/advanced_logs/log_config/basic_logs/logs_query; forum dei log; voce temporanea; config_history (`DescrizioneTipo` = stringa italiana + chiave).
+- Cricchetti: `test_cricchetto_nascoste.py` (elenco completo delle rimaste, chiavi degli errori esistono, niente `ValueError("frase")`), `test_nascoste_lingue.py`; message_logs tolto da KNOWN_FRASI.
+- Resta: `core/config_impostazioni.py` (98 etichette del catalogo impostazioni: pannello web), `core/log_testi_logic.py` (pagina HTML), `core/ticket_modelli_logic.py` (due lingue per scelta), `NOME_PREDEFINITO` del vocale temporaneo, `can_moderate` (motivo italiano, area moderazione), `embed_builder.valida` e `check_role_assignable` (motivi italiani di altre aree), `cogs/ai/voce.py` deve passare `lingua` a `frase_apertura`, `cogs/moderation/clear.py` a `regex_non_valida`.
+- Trappola: lo scratchpad è condiviso con altri agenti; script privati in scratchpad/ticket/. Un testo con `{{x}}` in un t() senza valori resta con le doppie graffe: passare un valore (`_=0`).
+
 ## Aperto
 - Chiavi proprie: `MotoreAI.esegui(guild_id, user_id)` le usa (fuori da quote e pause, costo 0). Da provare live.
 - `test_ticket_form::test_pubblica_due_pannelli_in_un_solo_messaggio` ha dato un `KeyError: 'view'` una volta sotto carico, passa da solo: da controllare.

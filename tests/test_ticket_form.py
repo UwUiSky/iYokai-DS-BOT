@@ -19,6 +19,7 @@ from discord.ext import commands
 import cogs.tickets.tickets as modulo
 from core import ticket_form_logic as form
 from core.database import db
+from core.i18n import t
 from core.repositories.ticket_form_repo import (
     PannelloGiaEsistente,
     TroppeDomande,
@@ -243,7 +244,7 @@ async def test_utente_con_ticket_aperto_non_vede_la_finestra(scheduler_di_test):
     i = s.interazione()
     await modulo.apri_da_pannello(i, p.id)
     i.response.send_modal.assert_not_awaited()
-    assert modulo.MESSAGGIO_TICKET_GIA_APERTO in i.response.send_message.await_args.args[0]
+    assert t("tickets_limite_uno", "it") in i.response.send_message.await_args.args[0]
 
 
 async def test_pannello_di_un_altro_server_o_cancellato_non_si_apre(scheduler_di_test):

@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 
 import discord
 
+from core.i18n import t
 from core.config_cleanup_logic import TIPO_CANALE, TIPO_RUOLO, tipo_della_chiave
 
 CHIAVE_RICHIESTI = "policy_ruoli_richiesti"
@@ -60,22 +61,22 @@ def raccogli_riferimenti(settings: dict, guild: discord.Guild) -> dict[str, dict
     return trovati
 
 
-def errore_riferimenti(riferimenti) -> str | None:
+def errore_riferimenti(riferimenti, lingua: str = "it") -> str | None:
     """Controlla il campo `riferimenti` di un file importato. None = valido (o assente)."""
     if riferimenti is None:
         return None
     if not isinstance(riferimenti, dict) or len(riferimenti) > MAX_RIFERIMENTI:
-        return "`riferimenti` deve essere un elenco ID → nome (al massimo 2000 voci)."
+        return t("cfg_rif_tipo", lingua, massimo=MAX_RIFERIMENTI)
     for chiave, voce in riferimenti.items():
         if not (isinstance(chiave, str) and chiave.isascii() and chiave.isdigit() and 0 < int(chiave) < 2**63):
-            return "`riferimenti` contiene un ID non valido."
+            return t("cfg_rif_id", lingua)
         if not (
             isinstance(voce, dict)
             and voce.get("tipo") in (TIPO_CANALE, TIPO_RUOLO)
             and isinstance(voce.get("nome"), str)
             and 0 < len(voce["nome"]) <= MAX_NOME
         ):
-            return "`riferimenti` contiene una voce non valida."
+            return t("cfg_rif_voce", lingua)
     return None
 
 

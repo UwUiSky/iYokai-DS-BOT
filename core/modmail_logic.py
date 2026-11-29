@@ -15,6 +15,8 @@ from collections import deque
 from dataclasses import dataclass
 from enum import Enum
 
+from core.i18n import t
+
 
 MAX_DESCRIZIONE_EMBED = 4096
 MAX_VALORE_CAMPO = 1024
@@ -97,10 +99,10 @@ def messaggio_vuoto(contenuto: str, quanti_allegati: int) -> bool:
     return not contenuto.strip() and quanti_allegati == 0
 
 
-def etichetta_firma(anonimo: bool, nome_staff: str, nome_server: str) -> str:
-    """Come si presenta lo staff all'utente."""
+def etichetta_firma(anonimo: bool, nome_staff: str, nome_server: str, lingua: str = "it") -> str:
+    """Come si presenta lo staff all'utente (in anonimo: «Staff di <server>», nella lingua di chi legge)."""
     if anonimo:
-        return taglia(f"Staff di {nome_server}", 256)
+        return taglia(t("modmail_firma_anonima", lingua, server=nome_server), 256)
     return taglia(f"{nome_staff} · {nome_server}", 256)
 
 

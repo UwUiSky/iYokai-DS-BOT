@@ -13,40 +13,48 @@ dai comandi e dallo scheduler, M 1.8; i timeout di Discord scadono senza evento 
 
 from __future__ import annotations
 
-# interruttore → (etichetta, eventi). Massimo 25: entrano in un solo menu.
+from core.i18n import t
+
+# interruttore → (chiave dell'etichetta nei testi, eventi). Massimo 25: entrano in un solo menu.
+# L'etichetta nella lingua di chi legge: `etichetta_interruttore(chiave, lingua)`.
 INTERRUTTORI: dict[str, tuple[str, tuple[str, ...]]] = {
-    "ingressi": ("Ingressi nel server", ("member_join",)),
-    "uscite": ("Uscite ed espulsioni", ("member_remove",)),
-    "ban": ("Ban e sban", ("member_ban", "member_unban")),
-    "ruoli_membri": ("Ruoli dati e tolti ai membri", ("role_update",)),
-    "nickname": ("Nickname", ("nickname_update",)),
-    "timeout": ("Timeout", ("timeout_update",)),
-    "profilo": ("Nome utente, nome visualizzato, avatar", ("username_update", "display_name_update", "avatar_update")),
-    "messaggi_cancellati": ("Messaggi cancellati", ("message_delete", "message_bulk_delete")),
-    "messaggi_modificati": ("Messaggi modificati", ("message_edit",)),
-    "inviti_scritti": ("Inviti scritti nei messaggi", ("invite_posted",)),
-    "fissati": ("Messaggi fissati e tolti", ("message_pin", "message_unpin")),
-    "ruoli": ("Ruoli creati, modificati, eliminati", ("role_create", "role_delete", "role_edit")),
-    "canali": ("Canali creati, modificati, spostati", ("channel_create", "channel_delete", "channel_update", "channel_move")),
-    "inviti": ("Inviti creati, eliminati, usati", ("invite_create", "invite_delete", "invite_use")),
-    "webhook": ("Webhook", ("webhook_create", "webhook_update", "webhook_delete")),
-    "emoji": ("Emoji e sticker", (
+    "ingressi": ("log_int_ingressi", ("member_join",)),
+    "uscite": ("log_int_uscite", ("member_remove",)),
+    "ban": ("log_int_ban", ("member_ban", "member_unban")),
+    "ruoli_membri": ("log_int_ruoli_membri", ("role_update",)),
+    "nickname": ("log_int_nickname", ("nickname_update",)),
+    "timeout": ("log_int_timeout", ("timeout_update",)),
+    "profilo": ("log_int_profilo", ("username_update", "display_name_update", "avatar_update")),
+    "messaggi_cancellati": ("log_int_messaggi_cancellati", ("message_delete", "message_bulk_delete")),
+    "messaggi_modificati": ("log_int_messaggi_modificati", ("message_edit",)),
+    "inviti_scritti": ("log_int_inviti_scritti", ("invite_posted",)),
+    "fissati": ("log_int_fissati", ("message_pin", "message_unpin")),
+    "ruoli": ("log_int_ruoli", ("role_create", "role_delete", "role_edit")),
+    "canali": ("log_int_canali", ("channel_create", "channel_delete", "channel_update", "channel_move")),
+    "inviti": ("log_int_inviti", ("invite_create", "invite_delete", "invite_use")),
+    "webhook": ("log_int_webhook", ("webhook_create", "webhook_update", "webhook_delete")),
+    "emoji": ("log_int_emoji", (
         "emoji_create", "emoji_delete", "emoji_update", "sticker_create", "sticker_delete", "sticker_update",
     )),
-    "thread": ("Thread", ("thread_create", "thread_delete", "thread_update")),
-    "soundboard": ("Suoni della soundboard", (
+    "thread": ("log_int_thread", ("thread_create", "thread_delete", "thread_update")),
+    "soundboard": ("log_int_soundboard", (
         "soundboard_sound_create", "soundboard_sound_update", "soundboard_sound_delete",
     )),
-    "server": ("Impostazioni del server", ("guild_update",)),
-    "palchi": ("Palchi (stage)", ("voice_stage_create", "voice_stage_update", "voice_stage_delete")),
-    "voce": ("Entrate, uscite e cambi di vocale", ("voice_join", "voice_leave", "voice_move")),
-    "voce_server": ("Mutati e assordati dal server", ("voice_mute", "voice_unmute", "voice_deafen", "voice_undeafen")),
-    "voce_propri": ("Microfono e audio spenti da soli", (
+    "server": ("log_int_server", ("guild_update",)),
+    "palchi": ("log_int_palchi", ("voice_stage_create", "voice_stage_update", "voice_stage_delete")),
+    "voce": ("log_int_voce", ("voice_join", "voice_leave", "voice_move")),
+    "voce_server": ("log_int_voce_server", ("voice_mute", "voice_unmute", "voice_deafen", "voice_undeafen")),
+    "voce_propri": ("log_int_voce_propri", (
         "voice_self_mute", "voice_self_unmute", "voice_self_deafen", "voice_self_undeafen",
     )),
-    "voce_forzati": ("Scollegati o spostati da un moderatore", ("voice_force_disconnect", "voice_force_move")),
-    "comandi_staff": ("Comandi dello staff usati", ("staff_command",)),
+    "voce_forzati": ("log_int_voce_forzati", ("voice_force_disconnect", "voice_force_move")),
+    "comandi_staff": ("log_int_comandi_staff", ("staff_command",)),
 }
+
+def etichetta_interruttore(chiave: str, lingua: str = "it") -> str:
+    """Il nome di un interruttore nella lingua richiesta."""
+    return t(INTERRUTTORI[chiave][0], lingua)
+
 
 PREDEFINITO_SPENTI: frozenset[str] = frozenset({"voce_propri"})
 

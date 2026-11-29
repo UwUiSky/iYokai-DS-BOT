@@ -43,6 +43,7 @@ from core import log_personalizza
 from core.channel_router import SETTING_LOG_CHANNEL, TIPO_MESSAGGI, TIPO_SERVER, TIPO_VOCE
 from core.bounded_cache import BoundedCache
 from core.database import db
+from core.i18n import lingua_risposta, t
 from core.premium_cache import registra_invalidatore
 from core.invite_tracker import invite_tracker
 from core.logging_advanced_logic import (
@@ -95,49 +96,50 @@ _WEBHOOK_ACTIONS = {
     discord.AuditLogAction.webhook_delete: "webhook_delete",
 }
 
+# evento -> (chiave del titolo nei testi, colore)
 EVENT_TITLES = {
-    "voice_stage_create": ("🎙️ Palco aperto", discord.Color.green()),
-    "voice_stage_update": ("🎙️ Palco modificato", discord.Color.blurple()),
-    "voice_stage_delete": ("🎙️ Palco chiuso", discord.Color.red()),
-    "role_edit": ("🎨 Ruolo modificato", discord.Color.blurple()),
-    "channel_create": ("➕ Canale creato", discord.Color.green()),
-    "channel_delete": ("➖ Canale eliminato", discord.Color.red()),
-    "channel_update": ("✏️ Canale modificato", discord.Color.blurple()),
-    "invite_create": ("🔗 Invito creato", discord.Color.green()),
-    "invite_delete": ("🔗 Invito eliminato", discord.Color.red()),
-    "invite_use": ("🔗 Invito usato", discord.Color.blurple()),
-    "webhook_create": ("🪝 Webhook creato", discord.Color.green()),
-    "webhook_update": ("🪝 Webhook modificato", discord.Color.blurple()),
-    "webhook_delete": ("🪝 Webhook eliminato", discord.Color.red()),
-    "emoji_create": ("😀 Emoji creata", discord.Color.green()),
-    "emoji_delete": ("😀 Emoji eliminata", discord.Color.red()),
-    "emoji_update": ("😀 Emoji rinominata", discord.Color.blurple()),
-    "sticker_create": ("🏷️ Sticker creato", discord.Color.green()),
-    "sticker_delete": ("🏷️ Sticker eliminato", discord.Color.red()),
-    "sticker_update": ("🏷️ Sticker rinominato", discord.Color.blurple()),
-    "thread_create": ("🧵 Thread creato", discord.Color.green()),
-    "thread_delete": ("🧵 Thread eliminato", discord.Color.red()),
-    "thread_update": ("🧵 Thread modificato", discord.Color.blurple()),
-    "guild_update": ("⚙️ Impostazioni server modificate", discord.Color.blurple()),
-    "voice_join": ("🔊 Entrato in un canale vocale", discord.Color.green()),
-    "voice_leave": ("🔈 Uscito da un canale vocale", discord.Color.orange()),
-    "voice_move": ("🔀 Spostato di canale vocale", discord.Color.blurple()),
-    "voice_mute": ("🔇 Mutato dal server", discord.Color.orange()),
-    "voice_unmute": ("🔊 Smutato dal server", discord.Color.green()),
-    "voice_deafen": ("🔇 Assordato dal server", discord.Color.orange()),
-    "voice_undeafen": ("🔊 Non più assordato dal server", discord.Color.green()),
-    "voice_self_mute": ("🎙️ Si è mutato da solo", discord.Color.light_grey()),
-    "voice_self_unmute": ("🎙️ Ha riattivato il microfono", discord.Color.light_grey()),
-    "voice_self_deafen": ("🎧 Si è assordato da solo", discord.Color.light_grey()),
-    "voice_self_undeafen": ("🎧 Ha riattivato l'audio", discord.Color.light_grey()),
-    "channel_move": ("↕️ Canali spostati", discord.Color.blurple()),
-    "message_pin": ("📌 Messaggio fissato", discord.Color.blurple()),
-    "message_unpin": ("📌 Messaggio tolto dai fissati", discord.Color.light_grey()),
-    "voice_force_move": ("🔀 Spostato da un moderatore", discord.Color.orange()),
-    "voice_force_disconnect": ("⏏️ Scollegato da un moderatore", discord.Color.orange()),
-    "soundboard_sound_create": ("🔔 Suono soundboard creato", discord.Color.green()),
-    "soundboard_sound_update": ("🔔 Suono soundboard modificato", discord.Color.blurple()),
-    "soundboard_sound_delete": ("🔔 Suono soundboard eliminato", discord.Color.red()),
+    "voice_stage_create": ("log_adv_t_voice_stage_create", discord.Color.green()),
+    "voice_stage_update": ("log_adv_t_voice_stage_update", discord.Color.blurple()),
+    "voice_stage_delete": ("log_adv_t_voice_stage_delete", discord.Color.red()),
+    "role_edit": ("log_adv_t_role_edit", discord.Color.blurple()),
+    "channel_create": ("log_adv_t_channel_create", discord.Color.green()),
+    "channel_delete": ("log_adv_t_channel_delete", discord.Color.red()),
+    "channel_update": ("log_adv_t_channel_update", discord.Color.blurple()),
+    "invite_create": ("log_adv_t_invite_create", discord.Color.green()),
+    "invite_delete": ("log_adv_t_invite_delete", discord.Color.red()),
+    "invite_use": ("log_adv_t_invite_use", discord.Color.blurple()),
+    "webhook_create": ("log_adv_t_webhook_create", discord.Color.green()),
+    "webhook_update": ("log_adv_t_webhook_update", discord.Color.blurple()),
+    "webhook_delete": ("log_adv_t_webhook_delete", discord.Color.red()),
+    "emoji_create": ("log_adv_t_emoji_create", discord.Color.green()),
+    "emoji_delete": ("log_adv_t_emoji_delete", discord.Color.red()),
+    "emoji_update": ("log_adv_t_emoji_update", discord.Color.blurple()),
+    "sticker_create": ("log_adv_t_sticker_create", discord.Color.green()),
+    "sticker_delete": ("log_adv_t_sticker_delete", discord.Color.red()),
+    "sticker_update": ("log_adv_t_sticker_update", discord.Color.blurple()),
+    "thread_create": ("log_adv_t_thread_create", discord.Color.green()),
+    "thread_delete": ("log_adv_t_thread_delete", discord.Color.red()),
+    "thread_update": ("log_adv_t_thread_update", discord.Color.blurple()),
+    "guild_update": ("log_adv_t_guild_update", discord.Color.blurple()),
+    "voice_join": ("log_adv_t_voice_join", discord.Color.green()),
+    "voice_leave": ("log_adv_t_voice_leave", discord.Color.orange()),
+    "voice_move": ("log_adv_t_voice_move", discord.Color.blurple()),
+    "voice_mute": ("log_adv_t_voice_mute", discord.Color.orange()),
+    "voice_unmute": ("log_adv_t_voice_unmute", discord.Color.green()),
+    "voice_deafen": ("log_adv_t_voice_deafen", discord.Color.orange()),
+    "voice_undeafen": ("log_adv_t_voice_undeafen", discord.Color.green()),
+    "voice_self_mute": ("log_adv_t_voice_self_mute", discord.Color.light_grey()),
+    "voice_self_unmute": ("log_adv_t_voice_self_unmute", discord.Color.light_grey()),
+    "voice_self_deafen": ("log_adv_t_voice_self_deafen", discord.Color.light_grey()),
+    "voice_self_undeafen": ("log_adv_t_voice_self_undeafen", discord.Color.light_grey()),
+    "channel_move": ("log_adv_t_channel_move", discord.Color.blurple()),
+    "message_pin": ("log_adv_t_message_pin", discord.Color.blurple()),
+    "message_unpin": ("log_adv_t_message_unpin", discord.Color.light_grey()),
+    "voice_force_move": ("log_adv_t_voice_force_move", discord.Color.orange()),
+    "voice_force_disconnect": ("log_adv_t_voice_force_disconnect", discord.Color.orange()),
+    "soundboard_sound_create": ("log_adv_t_soundboard_sound_create", discord.Color.green()),
+    "soundboard_sound_update": ("log_adv_t_soundboard_sound_update", discord.Color.blurple()),
+    "soundboard_sound_delete": ("log_adv_t_soundboard_sound_delete", discord.Color.red()),
 }
 
 _EVENTI_REGISTRO = {
@@ -280,7 +282,8 @@ async def send_event_embed(
     channel = await advanced_log_channel(guild, tipo)
     if channel is None:
         return
-    title, color = EVENT_TITLES.get(event_type, (event_type, discord.Color.default()))
+    chiave_titolo, color = EVENT_TITLES.get(event_type, (None, discord.Color.default()))
+    title = t(chiave_titolo, await lingua_risposta(guild.id, pubblica=True)) if chiave_titolo else event_type
     embed = discord.Embed(
         title=title,
         description=tronca(description, DESCRIZIONE_MAX),
@@ -343,8 +346,9 @@ class AdvancedLogsCog(commands.Cog):
         spostati = self._spostamenti.pop(guild.id, [])
         if not spostati:
             return
-        righe = [f"<#{c}>: posizione {da} → {a}" for c, da, a in spostati]
-        testo = f"**{len(spostati)}** canali spostati\n" + "\n".join(righe)
+        lingua = await lingua_risposta(guild.id, pubblica=True)
+        righe = [t("log_adv_canale_posizione", lingua, canale=c, da=da, a=a) for c, da, a in spostati]
+        testo = t("log_adv_canali_spostati", lingua, n=len(spostati), righe="\n".join(righe))
         await send_event_embed(guild, "channel_move", testo)
 
     # ================================================================
@@ -418,8 +422,9 @@ class AdvancedLogsCog(commands.Cog):
             )
             return
         testo = f"<#{after.id}>\n" + ", ".join(changes.keys())
-        for gruppo, voci in permessi.items():
-            testo += f"\nPermessi {gruppo}: " + ", ".join(menzione_bersaglio(v) for v in voci)
+        lingua = await lingua_risposta(after.guild.id, pubblica=True)
+        for gruppo, voci in permessi.items():  # gruppo: aggiunti, rimossi o modificati
+            testo += "\n" + t(f"log_adv_permessi_{gruppo}", lingua, elenco=", ".join(menzione_bersaglio(v) for v in voci))
         await send_event_embed(after.guild, "channel_update", testo)
 
     # ================================================================
@@ -441,9 +446,10 @@ class AdvancedLogsCog(commands.Cog):
             target_user_id=member.id,
             details={"code": codice},
         )
-        descrizione = f"{member.mention} tramite `{codice}`"
+        lingua = await lingua_risposta(member.guild.id, pubblica=True)
+        descrizione = t("log_adv_invito_tramite", lingua, membro=member.mention, codice=codice)
         if creator_id is not None:
-            descrizione += f" (creato da <@{creator_id}>)"
+            descrizione += t("log_adv_invito_creato_da", lingua, creatore=creator_id)
         await send_event_embed(member.guild, "invite_use", descrizione)
 
 
@@ -674,19 +680,20 @@ class AdvancedLogsCog(commands.Cog):
         if canale is not None and router.canale_nascosto(canale):
             return
         canale_id = getattr(canale, "id", None)
-        autore = f"<@{entry.user_id}>" if entry.user_id else "qualcuno"
+        lingua = await lingua_risposta(entry.guild.id, pubblica=True)
+        autore = f"<@{entry.user_id}>" if entry.user_id else t("log_adv_qualcuno", lingua)
         bersaglio = getattr(entry.target, "id", None)
         if evento in ("message_pin", "message_unpin"):
             descrizione = (
-                f"{autore} in <#{canale_id}>: messaggio `{getattr(entry.extra, 'message_id', '?')}`"
-                + (f" di <@{bersaglio}>" if bersaglio else "")
+                t("log_adv_pin_riga", lingua, autore=autore, canale=canale_id, id=getattr(entry.extra, "message_id", "?"))
+                + (t("log_adv_pin_di", lingua, utente=bersaglio) if bersaglio else "")
             )
             tipo = TIPO_MESSAGGI
         elif evento == "voice_force_move":
-            descrizione = f"{autore} ha spostato un membro in <#{canale_id}>"
+            descrizione = t("log_adv_voce_spostato", lingua, autore=autore, canale=canale_id)
             tipo = TIPO_VOCE
         else:
-            descrizione = f"{autore} ha scollegato un membro da un canale vocale"
+            descrizione = t("log_adv_voce_scollegato", lingua, autore=autore)
             tipo = TIPO_VOCE
         await event_log_repo.log_event(
             entry.guild.id, evento, actor_id=entry.user_id, target_user_id=bersaglio, channel_id=canale_id,

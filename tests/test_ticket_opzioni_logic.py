@@ -72,7 +72,7 @@ def test_decisione_ordine_dei_controlli():
 
     s = L.Situazione(sospesa_motivo="manutenzione", sospesa_fino=LUNEDI_10 + timedelta(hours=1))
     esito = L.decidi_apertura(_r(), s, LUNEDI_10)
-    assert not esito.permesso and "manutenzione" in esito.messaggio and "<t:" in esito.messaggio
+    assert not esito.permesso and "manutenzione" in esito.testo() and "<t:" in esito.testo()
     s.opzioni = L.Opzioni(ruoli_esenti=(7,))
     assert L.decidi_apertura(_r(7), s, LUNEDI_10).permesso
 
@@ -83,7 +83,7 @@ def test_decisione_ordine_dei_controlli():
 
     s = L.Situazione(opzioni=L.Opzioni(pausa_secondi=600), ultima_apertura=LUNEDI_10 - timedelta(minutes=5))
     esito = L.decidi_apertura(_r(), s, LUNEDI_10)
-    assert not esito.permesso and "5 minuti" in esito.messaggio
+    assert not esito.permesso and "5 minuti" in esito.testo()
 
     s = L.Situazione(regole_accesso=[(3, False)])
     assert not L.decidi_apertura(_r(3), s, LUNEDI_10).permesso
@@ -94,7 +94,7 @@ def test_fuori_orario_blocca_o_apre_con_avviso():
     sera = LUNEDI_10 + timedelta(hours=10)
     o = L.Opzioni(orari="lun-ven 09:00-18:00", fuori_orario_testo="Siamo chiusi, torna domani.")
     esito = L.decidi_apertura(_r(), L.Situazione(opzioni=o), sera)
-    assert not esito.permesso and esito.messaggio == "Siamo chiusi, torna domani."
+    assert not esito.permesso and esito.testo() == "Siamo chiusi, torna domani."
     o = L.Opzioni(orari="lun-ven 09:00-18:00", fuori_orario_apri=True)
     esito = L.decidi_apertura(_r(), L.Situazione(opzioni=o), sera)
     assert esito.permesso and esito.fuori_orario

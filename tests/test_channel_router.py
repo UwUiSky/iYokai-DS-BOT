@@ -139,7 +139,7 @@ async def test_forum_il_primo_invio_crea_il_post_poi_si_riusa(repo):
     dest = await router.destinazione(server, router.TIPO_MESSAGGI, None)
     assert await router.invia_a(dest, server, router.TIPO_MESSAGGI, embed=discord.Embed(title="a"))
     forum.create_thread.assert_awaited_once()
-    assert forum.create_thread.await_args.kwargs["name"] == router.NOME_POST[router.TIPO_MESSAGGI]
+    assert forum.create_thread.await_args.kwargs["name"] == router.nome_post(router.TIPO_MESSAGGI)
     assert (await repo.ottieni(900, router.TIPO_MESSAGGI)).post_id == 801
 
     server.get_thread.return_value = post

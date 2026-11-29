@@ -16,6 +16,8 @@ import unicodedata
 from collections import Counter
 from dataclasses import dataclass
 
+from core.i18n import ErroreTesto, t
+
 MAX_TITOLO = 100
 MAX_CORPO = 2000
 MAX_PAROLE_TESTO = 300
@@ -174,10 +176,10 @@ def scegli_coppia(messaggi: list[MessaggioStorico], aperto_da: int) -> Coppia | 
     return None
 
 
-def titolo_da(testo: str) -> str:
+def titolo_da(testo: str, lingua: str = "it") -> str:
     una_riga = " ".join(testo.split())
     if len(una_riga) <= 60:
-        return una_riga or "Risposta standard"
+        return una_riga or t("ticket_risp_titolo_predefinito", lingua)
     return una_riga[:59].rstrip() + "…"
 
 
@@ -205,9 +207,7 @@ def minuti_sollecito_validi(minuti: int) -> int | None:
     if minuti == 0:
         return None
     if not MIN_MINUTI_SOLLECITO <= minuti <= MAX_MINUTI_SOLLECITO:
-        raise ValueError(
-            f"Il sollecito va da {MIN_MINUTI_SOLLECITO} minuto a {MAX_MINUTI_SOLLECITO} minuti (24 ore); 0 lo spegne."
-        )
+        raise ErroreTesto("ticket_risp_sollecito_minuti", min=MIN_MINUTI_SOLLECITO, max=MAX_MINUTI_SOLLECITO)
     return minuti
 
 

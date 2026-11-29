@@ -10,23 +10,19 @@ from __future__ import annotations
 
 import random
 
+from core.i18n import t
 from core.voice_text_logic import nome_pronunciabile
 
 TONO_TICKET = "scherzosa"  # chi chiede aiuto deve prima di tutto capire la risposta
 
-_CON_NOME = (
-    "Ciao {nome}, sono Yokai. Scrivi pure qui cosa ti serve: lo staff ti risponde appena può.",
-    "Ehi {nome}, sono Yokai. Racconta con calma cosa è successo: lo staff arriva presto.",
-)
-_SENZA_NOME = (
-    "Ciao, sono Yokai. Scrivi pure qui cosa ti serve: lo staff ti risponde appena può.",
-    "Ehi, sono Yokai. Racconta con calma cosa è successo: lo staff arriva presto.",
-)
+# Chiavi delle frasi (nei testi delle 10 lingue).
+_CON_NOME = ("ticket_voce_con_nome_1", "ticket_voce_con_nome_2")
+_SENZA_NOME = ("ticket_voce_senza_nome_1", "ticket_voce_senza_nome_2")
 
 
-def frase_apertura(nome_grezzo: str | None, rng=random) -> tuple[str, bool]:
-    """(frase, fissa). Fissa quando non c'è un nome da pronunciare."""
+def frase_apertura(nome_grezzo: str | None, rng=random, lingua: str = "it") -> tuple[str, bool]:
+    """(frase nella lingua del server, fissa). Fissa quando non c'è un nome da pronunciare."""
     nome = nome_pronunciabile(nome_grezzo)
     if nome:
-        return rng.choice(_CON_NOME).format(nome=nome), False
-    return rng.choice(_SENZA_NOME), True
+        return t(rng.choice(_CON_NOME), lingua, nome=nome), False
+    return t(rng.choice(_SENZA_NOME), lingua), True
