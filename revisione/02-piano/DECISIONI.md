@@ -1893,3 +1893,13 @@ Se il servizio non risponde, il lavoro si rifiuta con un messaggio chiaro e una 
 avatar, sfondi dei benvenuti e level-up non si disegnano con un ripiego, si saltano. Il servizio lavora
 al massimo su 3 file insieme, con 2 GB di memoria. Il cancello dei download (4 insieme, 48 MiB in volo)
 vale per i log dei messaggi; per ticket, ModMail e backup è il prossimo passo.
+
+## D149 — Audit log di Discord e dati nel database restano in italiano (blocco D1-bis, #77), 28/11/2026, opzione consigliata, da confermare dall'owner
+
+Ogni testo che una persona legge (risposte, embed, DM, log di moderazione, bottoni, finestre) passa dai file delle lingue (D1, D58).
+Restano in italiano, scritti nel codice, solo due tipi di testo, perché non sono pensati per l'utente finale:
+- **Motivi dell'audit log di Discord** (`reason=` di `ban`, `kick`, `timeout`, `add_roles`, `set_permissions`...): li legge lo staff dal registro di Discord, che ha una lingua sola per server e non per persona. Lo stesso vale per il campo `reason` dei casi e per i dettagli dei casi Anti-Nuke e Anti-Raid scritti nel database (`dettaglio`, `punishment`), perché si confrontano, si cercano e si esportano.
+- **Dati salvati nel database** (nomi di stato come `aperto`/`accettato`, motivi automatici, righe di log interne): sono valori, non frasi. Chi li mostra li traduce al momento (esempio: `banappeal_stato_<stato>`).
+Eccezione: dove lo stesso testo è anche mostrato (per esempio il motivo dell'AutoMod nel DM), si usa la lingua del server.
+I log in `logger.*` restano in italiano (li legge chi gestisce il bot).
+Cambia per l'owner: niente; chi aggiunge un testo nuovo per le persone lo mette in `locales/<lingua>/testi.json`.

@@ -16,6 +16,8 @@ automatico: il bot avvisa lo staff.
 
 from __future__ import annotations
 
+from core.i18n import t
+
 import hashlib
 import hmac
 import ipaddress
@@ -176,16 +178,12 @@ def valuta_doppi(uguali: list[tuple[int, str]], user_id: int, *, ipv4: bool = Fa
     return sorted(doppi, key=lambda d: (_ORDINE_LIVELLI[d.livello], d.altro_user_id))
 
 
-def testo_avviso(member_mention: str, member_id: int, doppi: list[Doppio], limite: int = 10) -> str:
+def testo_avviso(member_mention: str, member_id: int, doppi: list[Doppio], limite: int = 10, lingua: str = "it") -> str:
     """Il messaggio per lo staff (≤ 4096 caratteri: al massimo `limite` righe)."""
     righe = [
-        f"- <@{d.altro_user_id}> (`{d.altro_user_id}`): somiglianza **{d.livello}**"
+        t("corealt_riga", lingua, altro=d.altro_user_id, livello=t(f"corealt_livello_{d.livello}", lingua))
         for d in doppi[:limite]
     ]
     if len(doppi) > limite:
-        righe.append(f"- … e altri {len(doppi) - limite}")
-    return (
-        f"{member_mention} (`{member_id}`) si è verificato dalla pagina web con la stessa connessione di:\n"
-        + "\n".join(righe)
-        + "\nNessuna azione automatica: controlla tu. Elenco completo con `/admin-sicurezza alt elenco`."
-    )
+        righe.append(t("corealt_altri", lingua, n=len(doppi) - limite))
+    return t("corealt_corpo", lingua, mention=member_mention, id=member_id, righe="\n".join(righe))

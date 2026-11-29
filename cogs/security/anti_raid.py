@@ -274,7 +274,7 @@ class AntiRaidCog(CogConGruppi, commands.Cog):
                 )
         # SIC-022: se i ruoli non mi lasciano lavorare, meglio saperlo adesso.
         aggiornate = await security_repo.get_settings(interaction.guild.id)
-        avvisi += problemi_ruoli_del_bot(interaction.guild, aggiornate.quarantine_role_id)
+        avvisi += problemi_ruoli_del_bot(interaction.guild, aggiornate.quarantine_role_id, await lingua_interazione(interaction))
         if avvisi:
             await interaction.followup.send("⚠️ " + "\n⚠️ ".join(avvisi), ephemeral=True)
 
@@ -424,7 +424,7 @@ class AntiRaidCog(CogConGruppi, commands.Cog):
             f"**Canale degli allarmi**: {f'<#{settings.alert_channel_id}>' if settings.alert_channel_id else 'nessuno (solo DM al proprietario)'}",
             f"**Ruolo di quarantena**: {f'<@&{settings.quarantine_role_id}>' if settings.quarantine_role_id else 'non ancora creato'}",
         ]
-        problemi = problemi_ruoli_del_bot(interaction.guild, settings.quarantine_role_id)
+        problemi = problemi_ruoli_del_bot(interaction.guild, settings.quarantine_role_id, await lingua_interazione(interaction))
         righe += [f"⚠️ {p}" for p in problemi]
         await interaction.response.send_message("\n".join(righe), ephemeral=True)
 

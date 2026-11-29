@@ -329,7 +329,7 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
             avviso = await testo_per(interaction, "anuke_ripiego_quarantena_fallita")
         else:
             settings = await security_repo.get_settings(guild.id)
-            problemi = problemi_ruoli_del_bot(guild, settings.quarantine_role_id)
+            problemi = problemi_ruoli_del_bot(guild, settings.quarantine_role_id, await lingua_interazione(interaction))
             if not problemi:
                 return
             avviso = "⚠️ " + "\n⚠️ ".join(problemi)
@@ -448,6 +448,7 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
             categories=(azione.value,) if azione else (),
             channel_category_id=categoria_canali.id if categoria_canali else None,
             max_voci=MAX_FIDATI,
+            lingua=await lingua_interazione(interaction),
         )
         if nuova is None:
             await interaction.response.send_message(errore, ephemeral=True)
@@ -491,6 +492,7 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
             chi_id=interaction.user.id,
             owner_id=interaction.guild.owner_id,
             target_id=id_utente,
+            lingua=await lingua_interazione(interaction),
         )
         if nuova is None:
             await interaction.response.send_message(errore, ephemeral=True)

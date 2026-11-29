@@ -14,6 +14,8 @@ dell'anti-raid).
 
 from __future__ import annotations
 
+from core.i18n import t
+
 import asyncio
 import dataclasses
 import logging
@@ -271,7 +273,7 @@ async def rilascia_utente(
     return EsitoRilascio(True, tuple(saltati), altri, tieni)
 
 
-def problemi_ruoli_del_bot(guild: discord.Guild, quarantine_role_id: int | None) -> tuple[str, ...]:
+def problemi_ruoli_del_bot(guild: discord.Guild, quarantine_role_id: int | None, lingua: str = "it") -> tuple[str, ...]:
     """
     SIC-022: cosa, nei ruoli del server, impedisce al bot di fermare un
     attacco (permesso mancante, ruolo di quarantena o ruoli pericolosi
@@ -293,4 +295,5 @@ def problemi_ruoli_del_bot(guild: discord.Guild, quarantine_role_id: int | None)
         bot_top_position=me.top_role.position,
         quarantine_role_position=quarantena.position if quarantena else None,
         highest_staff_position=sopra,
+        lingua=lingua,
     )

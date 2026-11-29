@@ -58,7 +58,7 @@ from core.command_groups import CogConGruppi, comando_di_gruppo
 from core import moderation_archivio_utente as archivio_utente
 from core import moderation_dm, moderation_opzioni, moderation_registro_chat as registro_chat
 from core.database import db
-from core.i18n import lingua_risposta, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.repositories.moderation_repo import moderation_repo
 from core.scheduler import scheduler, in_seconds
 from core.tempban_logic import (
@@ -1197,6 +1197,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
         consentito, motivo = can_moderate(
             actor_from_member(moderatore), actor_from_member(membro),
             bot_top_role_position=guild.me.top_role.position,
+            lingua=await lingua_interazione(interaction),
         )
         if not consentito:
             return motivo

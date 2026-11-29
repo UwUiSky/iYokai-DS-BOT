@@ -100,14 +100,15 @@ def _timeout_piu_lungo_in_corso(member: discord.Member, step) -> bool:
     return fine >= _adesso() + timedelta(seconds=step.duration_seconds or 600)
 
 
-def _motivo_non_permesso(moderatore: discord.Member, member: discord.Member, step) -> str | None:
+def _motivo_non_permesso(moderatore: discord.Member, member: discord.Member, step, lingua: str = "it") -> str | None:
     """D29: il gradino parte solo se il moderatore del warn potrebbe farlo da sé."""
     if moderatore.id != member.guild.owner_id:
         if not getattr(moderatore.guild_permissions, _PERMESSO_GRADINO[step.action_type]):
-            return "non hai il permesso di Discord per farlo"
+            return t("aescal_permesso_discord", lingua)
     consentito, motivo = can_moderate(
         actor_from_member(moderatore), actor_from_member(member),
         bot_top_role_position=member.guild.me.top_role.position,
+        lingua=lingua,
     )
     return None if consentito else motivo.rstrip(".").lower()
 
@@ -223,20 +224,21 @@ async def scala_per_warn_manuale(
     step = await scegli_gradino(config, member.guild.id, member.id, conteggio)
     if step is None or step.action_type == "warn":
         return None
-    azione = _descrivi(step)
-    richiesta = f"La scala chiedeva **{azione}** (infrazione #{conteggio}), ma"
+    lingua = await lingua_risposta(member.guild.id, pubblica=True)
+    azione = _descrivi(step, lingua)
+    richiesta = t("aescal_richiesta", lingua, azione=azione, conteggio=conteggio)
     if in_massa and step.action_type in ("kick", "ban", "tempban"):
-        return f"{richiesta} dai warn in massa kick e ban non partono: decidi tu."
-    non_permesso = _motivo_non_permesso(moderatore, member, step)
+        return t("aescal_in_massa", lingua, richiesta=richiesta)
+    non_permesso = _motivo_non_permesso(moderatore, member, step, lingua)
     if non_permesso:
-        return f"{richiesta} non l'ho applicato: {non_permesso}."
+        return t("aescal_non_applicato", lingua, richiesta=richiesta, motivo=non_permesso)
     if _timeout_piu_lungo_in_corso(member, step):
-        return f"{richiesta} c'è già un timeout più lungo: resta quello."
-    reason = f"Scala dei warn — infrazione #{conteggio} (warn manuale, caso #{caso_warn})"[:MAX_MOTIVO]
+        return t("aescal_timeout_piu_lungo", lingua, richiesta=richiesta)
+    reason = t("aescal_motivo_scala", "it", conteggio=conteggio, caso=caso_warn)[:MAX_MOTIVO]  # dato salvato: italiano (D149)
     caso = await _applica_passo(bot, member.guild.id, member, step, reason)
     if caso is None:
-        return f"{richiesta} non ci sono riuscito: controlla i miei permessi."
-    return f"La scala ha applicato **{azione}** (infrazione #{conteggio}, caso #{caso})."
+        return t("aescal_non_riuscito", lingua, richiesta=richiesta)
+    return t("aescal_applicato", lingua, azione=azione, conteggio=conteggio, caso=caso)
 
 
 class EscalationCog(CogConGruppi, commands.Cog):

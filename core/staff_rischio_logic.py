@@ -9,6 +9,8 @@ Funzioni coperte: SPEC §23.17 (NF-41, D50)
 
 from __future__ import annotations
 
+from core.i18n import t
+
 from dataclasses import dataclass
 
 FASCIA_BASSA = "basso"
@@ -94,7 +96,7 @@ class CaricoStaff:
         return self.casi + self.appelli + self.ticket
 
 
-def durata_breve(secondi: float) -> str:
+def durata_breve(secondi: float, lingua: str = "it") -> str:
     """«45 s», «12 min», «3 h 20», «2 g»."""
     s = int(secondi)
     if s < 60:
@@ -104,36 +106,36 @@ def durata_breve(secondi: float) -> str:
     if s < 86400:
         ore, resto = divmod(s // 60, 60)
         return f"{ore} h {resto:02d}" if resto else f"{ore} h"
-    return f"{s // 86400} g"
+    return t("corest_giorni", lingua, n=s // 86400)
 
 
-def _dettagli_riga(r: CaricoStaff) -> str:
-    pezzi = [f"casi {r.casi}", f"appelli {r.appelli}", f"ticket {r.ticket}"]
+def _dettagli_riga(r: CaricoStaff, lingua: str = "it") -> str:
+    pezzi = [t("corest_casi", lingua, n=r.casi), t("corest_appelli", lingua, n=r.appelli), t("corest_ticket", lingua, n=r.ticket)]
     if r.risposta_sec is not None:
-        pezzi.append(f"risposta {durata_breve(r.risposta_sec)}")
+        pezzi.append(t("corest_risposta", lingua, durata=durata_breve(r.risposta_sec, lingua)))
     if r.riaperti:
-        pezzi.append(f"riaperti {r.riaperti}")
+        pezzi.append(t("corest_riaperti", lingua, n=r.riaperti))
     if r.annullati:
-        pezzi.append(f"annullate in appello {r.annullati}")
+        pezzi.append(t("corest_annullati", lingua, n=r.annullati))
     if r.voto_medio is not None:
-        pezzi.append(f"voto {r.voto_medio:.1f}/5")
+        pezzi.append(t("corest_voto", lingua, voto=f"{r.voto_medio:.1f}"))
     return ", ".join(pezzi)
 
 
-def testo_carico(righe: list[CaricoStaff], giorni: int, massimo_righe: int = 20) -> str:
+def testo_carico(righe: list[CaricoStaff], giorni: int, massimo_righe: int = 20, lingua: str = "it") -> str:
     """Una riga per persona dello staff con la sua quota del lavoro. Senza classifica a premi."""
     if not righe:
-        return f"Nessuna attività dello staff negli ultimi {giorni} giorni."
+        return t("corest_nessuna", lingua, giorni=giorni)
     totale = sum(r.totale for r in righe) or 1
     ordinate = sorted(righe, key=lambda r: (-r.totale, r.staff_id))
-    testo = [f"Ultimi {giorni} giorni: {totale} attività."]
+    testo = [t("corest_intestazione", lingua, giorni=giorni, totale=totale)]
     for r in ordinate[:massimo_righe]:
         quota = round(100 * r.totale / totale)
-        testo.append(f"<@{r.staff_id}> · {r.totale} ({quota}%) — {_dettagli_riga(r)}")
+        testo.append(f"<@{r.staff_id}> · {r.totale} ({quota}%) — {_dettagli_riga(r, lingua)}")
     if len(ordinate) > massimo_righe:
-        testo.append(f"…e altre {len(ordinate) - massimo_righe} persone.")
+        testo.append(t("corest_altre", lingua, n=len(ordinate) - massimo_righe))
     if len(ordinate) >= 3 and 100 * ordinate[0].totale / totale >= 60:
-        testo.append("⚠️ Più della metà del lavoro è di una persona sola.")
+        testo.append(t("corest_concentrata", lingua))
     return "\n".join(testo)
 
 
@@ -142,15 +144,15 @@ FASCE_TURNO = ((0, 6), (6, 12), (12, 18), (18, 24))  # ore UTC
 PERSONE_PER_TURNO = 2
 
 
-def proponi_turni(ore_attivita: dict[int, list[int]]) -> str:
+def proponi_turni(ore_attivita: dict[int, list[int]], lingua: str = "it") -> str:
     """
     Una proposta di turni dalle ore in cui ognuno ha già lavorato: per ogni fascia di 6 ore (UTC) le
     due persone più attive, e l'avviso se nessuno la copre. `ore_attivita`: staff -> 24 conteggi.
     È un suggerimento sulle abitudini, non un obbligo.
     """
     if not ore_attivita:
-        return "Servono alcuni giorni di attività dello staff per proporre dei turni."
-    righe = ["**Turni proposti** (ore UTC, dalle abitudini di chi c'è già)"]
+        return t("coretur_vuoto", lingua)
+    righe = [t("coretur_intestazione", lingua)]
     for inizio, fine in FASCE_TURNO:
         per_persona = {
             staff: sum(ore[inizio:fine]) for staff, ore in ore_attivita.items() if sum(ore[inizio:fine]) > 0
@@ -158,6 +160,6 @@ def proponi_turni(ore_attivita: dict[int, list[int]]) -> str:
         scelti = sorted(per_persona, key=lambda st: (-per_persona[st], st))[:PERSONE_PER_TURNO]
         fascia = f"{inizio:02d}-{fine:02d}"
         righe.append(
-            f"{fascia}: " + (", ".join(f"<@{st}>" for st in scelti) if scelti else "⚠️ scoperta, nessuno ha lavorato a quest'ora")
+            f"{fascia}: " + (", ".join(f"<@{st}>" for st in scelti) if scelti else t("coretur_scoperta", lingua))
         )
     return "\n".join(righe)

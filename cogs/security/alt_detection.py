@@ -39,7 +39,7 @@ async def avvisa_staff(guild: discord.Guild, membro: discord.Member, doppi: list
     lingua = await lingua_risposta(guild.id, pubblica=True)
     embed = discord.Embed(
         title=t("alt_titolo_avviso", lingua),
-        description=testo_avviso(membro.mention, membro.id, doppi)[:4096],
+        description=testo_avviso(membro.mention, membro.id, doppi, lingua=lingua)[:4096],
         color=discord.Color.orange(),
     )
     try:

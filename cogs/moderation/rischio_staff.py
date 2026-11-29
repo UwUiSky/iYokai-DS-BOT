@@ -20,7 +20,7 @@ from discord.ext import commands
 from cogs.moderation._shared import MODULE_CASE_SYSTEM, ensure_module_enabled
 from core.command_access import Livello, richiedi
 from core.command_groups import CogConGruppi, comando_di_gruppo
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, testo_per
 from core.premium import requires_module
 from core.repositories.staff_carico_repo import staff_carico_repo
 from core.staff_rischio_logic import SegnaliRischio, calcola_rischio, proponi_turni, testo_carico, testo_rischio
@@ -89,10 +89,11 @@ class RischioStaffCog(CogConGruppi, commands.Cog):
         escludi = (self.bot.user.id,) if self.bot.user is not None else ()
         righe = await staff_carico_repo.carico(interaction.guild.id, giorni, escludi)
         ore = await staff_carico_repo.ore_attivita(interaction.guild.id, giorni, escludi)
+        lingua = await lingua_interazione(interaction)
         embed = discord.Embed(
-            title=await testo_per(interaction, "rischiostaff_carico_dello_staff"), description=testo_carico(righe, giorni)[:4000], color=discord.Color.blurple()
+            title=await testo_per(interaction, "rischiostaff_carico_dello_staff"), description=testo_carico(righe, giorni, lingua=lingua)[:4000], color=discord.Color.blurple()
         )
-        embed.add_field(name=await testo_per(interaction, "rischiostaff_turni"), value=proponi_turni(ore)[:1000], inline=False)
+        embed.add_field(name=await testo_per(interaction, "rischiostaff_turni"), value=proponi_turni(ore, lingua)[:1000], inline=False)
         embed.set_footer(text=await testo_per(interaction, "rischiostaff_footer"))
         await interaction.response.send_message(
             embed=embed, ephemeral=True, allowed_mentions=discord.AllowedMentions.none()

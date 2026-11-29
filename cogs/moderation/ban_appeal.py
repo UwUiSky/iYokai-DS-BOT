@@ -130,7 +130,7 @@ async def invia_appello(
         mancano = attesa_rimasta(ultimo, adesso)
         if mancano is None:  # l'orologio del test/del bot differisce da quello del database
             mancano = ATTESA_TRA_APPELLI
-        return t("banappeal_gia_fatto", lingua, attesa=attesa_a_parole(mancano))
+        return t("banappeal_gia_fatto", lingua, attesa=attesa_a_parole(mancano, lingua))
     lingua_staff = await lingua_risposta(guild_id, pubblica=True)
     embed = discord.Embed(
         title=t("banappeal_embed_titolo", lingua_staff, appello_id=appello_id, case_number=caso.case_number),

@@ -37,7 +37,7 @@ _VERIFICATION_LEVEL_NAMES = {
 }
 
 
-async def _collect_signals(guild: discord.Guild) -> ServerSecuritySignals:
+async def _collect_signals(guild: discord.Guild, lingua: str = "it") -> ServerSecuritySignals:
     security_settings = await security_repo.get_settings(guild.id)
     automod_active = await db.is_module_active_for_guild(guild.id, "automod")
 
@@ -68,7 +68,7 @@ async def _collect_signals(guild: discord.Guild) -> ServerSecuritySignals:
         anti_raid_enabled=security_settings.anti_raid.enabled,
         anti_nuke_enabled=security_settings.anti_nuke.enabled,
         automod_badwords_active=automod_active,
-        role_problems=problemi_ruoli_del_bot(guild, security_settings.quarantine_role_id),
+        role_problems=problemi_ruoli_del_bot(guild, security_settings.quarantine_role_id, lingua),
     )
 
 
@@ -117,12 +117,13 @@ class SecurityScoreCog(CogConGruppi, commands.Cog):
         if not interaction.guild.chunked:
             await interaction.response.defer(ephemeral=True)
 
-        segnali = await _collect_signals(interaction.guild)
-        punteggio, consigli = compute_security_score(segnali)
+        lingua = await lingua_interazione(interaction)
+        segnali = await _collect_signals(interaction.guild, lingua)
+        punteggio, consigli = compute_security_score(segnali, lingua)
 
         # Effimera: i punti deboli del server non vanno mostrati a tutto il canale.
         invio = interaction.followup.send if interaction.response.is_done() else interaction.response.send_message
-        await invio(embed=_build_embed(punteggio, consigli, await lingua_interazione(interaction)), ephemeral=True)
+        await invio(embed=_build_embed(punteggio, consigli, lingua), ephemeral=True)
 
 
 async def setup(bot: commands.Bot) -> None:

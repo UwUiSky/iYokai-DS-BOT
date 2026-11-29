@@ -23,7 +23,7 @@ from core import channel_router as router
 from core.moderazione_traduci import traducibile
 from core import lockdown_service
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, testo_per
 from core.lockdown_logic import puo_agire_in_panico
 from core.repositories.security_repo import security_repo
 from core.duration_logic import format_duration, parse_duration  # noqa: F401 — re-export
@@ -266,7 +266,9 @@ async def check_can_moderate(
     posizione_bot = guild.me.top_role.position
     if not azione_su_discord:
         posizione_bot = max(posizione_bot, target_actor.top_role_position + 1)
-    allowed, reason = can_moderate(actor, target_actor, bot_top_role_position=posizione_bot)
+    allowed, reason = can_moderate(
+        actor, target_actor, bot_top_role_position=posizione_bot, lingua=await lingua_interazione(interaction)
+    )
     if not allowed:
         await interaction.response.send_message(reason, ephemeral=True)
         return False
