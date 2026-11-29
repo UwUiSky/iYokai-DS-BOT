@@ -16,6 +16,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core.allegati_cancello import leggi_allegato
 from core.moderation_shadowban import add_roles_se_libero
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.i18n import lingua_interazione, t, testo_per
@@ -390,7 +391,7 @@ class RuoliExtraCog(CogConGruppi, commands.Cog):
             if allegato.size > MAX_IMAGE_BYTES:
                 return None
             try:
-                return await allegato.read()
+                return await leggi_allegato(allegato)
             except discord.HTTPException:
                 return None
         if not await url_e_sicuro(indirizzo):

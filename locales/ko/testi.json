@@ -7211,5 +7211,8 @@
   "antinuke_azione_titolo": "🛡️ 안티 뉴크 — {azione} (케이스 #{numero})",
   "antiraid_dm_ingresso": "{server} 입장",
   "amstat_phishing": "**피싱 차단**: {on} (단축기 {acc}, 성인 초대 {adulti})",
-  "amparole_nick_fallito": "실패 (권한 또는 계층)"
+  "amparole_nick_fallito": "실패 (권한 또는 계층)",
+  "err_allegati_sotto_carico": "지금 봇이 너무 많은 파일을 처리하고 있어 파일을 내려받지 못했습니다. 잠시 후 다시 시도해 주세요.",
+  "allegato_non_copiato_carico": "첨부 파일을 복사하지 않았습니다: 봇이 부하 상태입니다",
+  "allegato_non_copiato_carico_nome": "`{nome}`: 첨부 파일을 복사하지 않았습니다. 봇이 부하 상태입니다"
 }

@@ -892,12 +892,18 @@ async def scarica_file(url: str, massimo: int) -> bytes | None:
         return None
     import aiohttp
 
-    try:
-        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=15)) as sessione:
-            async with sessione.get(url, allow_redirects=False) as risposta:
-                if risposta.status != 200:
-                    return None
-                dati = await risposta.content.read(massimo + 1)
-                return dati if len(dati) <= massimo else None
-    except (aiohttp.ClientError, asyncio.TimeoutError):
-        return None
+    from core.allegati_cancello import cancello
+
+    # #69: anche il backup passa dal cancello comune dei download. Senza posto: niente byte, come un file non leggibile.
+    async with cancello.posto(massimo) as posto:
+        if not posto:
+            return None
+        try:
+            async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=15)) as sessione:
+                async with sessione.get(url, allow_redirects=False) as risposta:
+                    if risposta.status != 200:
+                        return None
+                    dati = await risposta.content.read(massimo + 1)
+                    return dati if len(dati) <= massimo else None
+        except (aiohttp.ClientError, asyncio.TimeoutError):
+            return None

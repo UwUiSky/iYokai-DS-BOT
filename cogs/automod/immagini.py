@@ -21,6 +21,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from cogs.moderation._shared import post_to_mod_log, try_dm
+from core.allegati_cancello import AllegatiSottoCarico, leggi_allegato
 from core import account_rubato, bot_roles
 from core import account_rubato_opzioni
 from core import automod_regole_service as regole_service
@@ -115,9 +116,9 @@ class ImmaginiCog(CogConGruppi, commands.Cog):
             if allegato.size > MAX_IMAGE_BYTES:
                 continue
             try:
-                dati = await allegato.read()
-            except discord.HTTPException:
-                continue
+                dati = await leggi_allegato(allegato)
+            except (discord.HTTPException, AllegatiSottoCarico):
+                continue  # cancello pieno (raid di file): l'immagine non si scarica, il filtro passa al prossimo
             esito = await analizza_immagine(dati, allegato.filename, allegato.content_type, guild.id)
             adesso = discord.utils.utcnow()
             nel_server = (adesso - membro.joined_at).total_seconds() / 86400 if membro.joined_at else None
@@ -266,7 +267,7 @@ class ImmaginiCog(CogConGruppi, commands.Cog):
         if immagine is not None:
             if immagine.size > MAX_IMAGE_BYTES:
                 return await testo_per(interaction, "amimg_owner_troppo_grande")
-            sha, dhash = await impronte(await immagine.read())
+            sha, dhash = await impronte(await leggi_allegato(immagine))
         else:
             sha, dhash = lg.sha_valido(impronta or ""), None
             if sha is None:

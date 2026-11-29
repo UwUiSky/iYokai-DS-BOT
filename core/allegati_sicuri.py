@@ -24,12 +24,13 @@ import re
 import secrets
 import tempfile
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from urllib.parse import quote
 
 from core import allegati_copia, allegati_tipo_logic, immagini_pipeline
+from core.allegati_cancello import cancello
 from core.database import db
 from core.immagini_byte_logic import PULITA, riconosci_tipo
 
@@ -63,6 +64,7 @@ class Copia:
     anteprima: str | None
     con_file: bool
     sha256: str = ""
+    sotto_carico: bool = False  # il cancello dei download era pieno: nessun byte scaricato, solo la scheda
 
 
 def tipo_dai_byte(dati: bytes) -> str:
@@ -178,17 +180,26 @@ async def conserva(
 ) -> Copia | None:
     """
     Conserva per 30 giorni la copia sicura di un allegato Discord di un ticket o di ModMail (come i log, D74).
-    Troppo grande da scaricare: solo scheda. Non solleva mai: un allegato che non si legge non ferma il transcript.
+    Troppo grande da scaricare: solo scheda. Il posto per scaricare si chiede PRIMA al cancello comune del bot
+    (`core/allegati_cancello.py`): senza posto non si scarica nulla, resta la scheda e `sotto_carico` e' vero.
+    Non solleva mai: un allegato che non si legge non ferma il transcript.
     """
     try:
         if (allegato.size or 0) > MAX_BYTE:
             return await salva_senza_byte(
                 guild_id, channel_id, message_id, user_id, origine, allegato.filename, allegato.content_type, allegato.size
             )
-        return await salva(
-            guild_id, channel_id, message_id, user_id, origine, allegato.filename, await allegato.read(),
-            content_type=allegato.content_type, con_video=con_video,
-        )
+        async with cancello.posto(allegato.size or 0) as posto:
+            if not posto:
+                scheda = await salva_senza_byte(
+                    guild_id, channel_id, message_id, user_id, origine, allegato.filename, allegato.content_type,
+                    allegato.size or 0,
+                )
+                return replace(scheda, sotto_carico=True)
+            return await salva(
+                guild_id, channel_id, message_id, user_id, origine, allegato.filename, await allegato.read(),
+                content_type=allegato.content_type, con_video=con_video,
+            )
     except Exception:  # noqa: BLE001
         logger.warning("Copia dell'allegato di %s non conservata", origine, exc_info=True)
         return None

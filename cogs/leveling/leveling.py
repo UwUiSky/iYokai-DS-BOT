@@ -29,6 +29,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core.allegati_cancello import leggi_allegato
 from core.moderation_shadowban import add_roles_se_libero
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo, togli_comandi_del_cog
 from core.database import db
@@ -239,7 +240,7 @@ async def _sfondo_pronto(allegato: discord.Attachment) -> tuple[bytes | None, st
     if not (allegato.content_type or "").startswith("image/"):
         return None, "leveling_sfondo_non_immagine"
     try:
-        originale = await allegato.read()
+        originale = await leggi_allegato(allegato)
         return await run_image_task(prepara_sfondo, originale), None
     except SfondoNonValido:
         return None, "leveling_sfondo_non_apribile"
@@ -741,7 +742,7 @@ async def _leggi_righe_shop(allegato: discord.Attachment) -> tuple[list[str], st
     if allegato.size > MAX_FILE_RIGHE_SHOP:
         return [], "leveling_shop_file_troppo_grande"
     try:
-        contenuto = (await allegato.read()).decode("utf-8")
+        contenuto = (await leggi_allegato(allegato)).decode("utf-8")
     except (UnicodeDecodeError, discord.HTTPException):
         return [], "leveling_shop_file_illeggibile"
     return contenuto.splitlines(), None
@@ -4330,7 +4331,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             await interaction.response.defer(ephemeral=True)
             differita = True
             try:
-                immagine = await run_image_task(prepara_moneta, await allegato.read())
+                immagine = await run_image_task(prepara_moneta, await leggi_allegato(allegato))
             except MonetaNonValida:
                 await interaction.followup.send(
                     await testo_per(interaction, "leveling_non_riesco_ad_aprire_questa"),

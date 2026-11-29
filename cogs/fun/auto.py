@@ -24,6 +24,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core.allegati_cancello import leggi_allegato
 from core import allegati_tipo_logic
 from core import auto_foto_controllo as controllo
 from core import auto_logic as al
@@ -451,7 +452,7 @@ class AutoCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer(ephemeral=True)
         try:
-            dati = await immagine.read()
+            dati = await leggi_allegato(immagine)
         except discord.HTTPException:
             await interaction.followup.send(await testo_per(interaction, "auto_foto_no"), ephemeral=True)
             return

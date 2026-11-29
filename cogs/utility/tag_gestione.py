@@ -16,6 +16,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core.allegati_cancello import leggi_allegato
 from core.command_access import Livello, autocomplete_protetto, puo_usare
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.config_impostazioni import imposta_impostazione
@@ -224,7 +225,7 @@ class TagGestioneCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer(ephemeral=True)
         try:
-            grezzo = await file.read() if file is not None else await custom_command_repo.leggi_pacchetto(codice)
+            grezzo = await leggi_allegato(file) if file is not None else await custom_command_repo.leggi_pacchetto(codice)
             if grezzo is None:
                 await interaction.followup.send(await testo_per(interaction, "tag_codice_scaduto"), ephemeral=True)
                 return

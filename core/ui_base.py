@@ -18,6 +18,7 @@ import discord
 
 from core.i18n import testo_per
 from core.repositories.blacklist_repo import blacklist_repo
+from core.allegati_cancello import AllegatiSottoCarico
 from core.safe_image import SandboxNonDisponibile
 
 logger = logging.getLogger("iyokai.ui_base")
@@ -53,9 +54,13 @@ async def _utente_o_server_in_blacklist(interaction: discord.Interaction) -> boo
 async def _rispondi_con_errore(interaction: discord.Interaction, errore: BaseException | None = None) -> None:
     """Risposta effimera a un errore di un componente. Se la sandbox non c'e' (blocco B) il messaggio lo dice chiaro."""
     messaggio = _MESSAGGIO_ERRORE
-    if isinstance(errore, SandboxNonDisponibile):
+    chiave = (
+        "err_sandbox_non_disponibile" if isinstance(errore, SandboxNonDisponibile)
+        else "err_allegati_sotto_carico" if isinstance(errore, AllegatiSottoCarico) else None
+    )
+    if chiave:
         try:
-            messaggio = await testo_per(interaction, "err_sandbox_non_disponibile")
+            messaggio = await testo_per(interaction, chiave)
         except Exception:  # noqa: BLE001 - se i testi non rispondono resta il messaggio di sempre
             pass
     try:

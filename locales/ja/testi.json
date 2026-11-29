@@ -7211,5 +7211,8 @@
   "antinuke_azione_titolo": "🛡️ Anti-Nuke — {azione}（ケース #{numero}）",
   "antiraid_dm_ingresso": "{server} への参加",
   "amstat_phishing": "**フィッシング対策**：{on}（短縮リンク {acc}、成人向け招待 {adulti}）",
-  "amparole_nick_fallito": "失敗（権限または階層）"
+  "amparole_nick_fallito": "失敗（権限または階層）",
+  "err_allegati_sotto_carico": "現在ボットが多くのファイルを処理しているため、あなたのファイルはダウンロードされませんでした。少し待ってからもう一度お試しください。",
+  "allegato_non_copiato_carico": "添付ファイルはコピーされませんでした：ボットの負荷が高い状態です",
+  "allegato_non_copiato_carico_nome": "`{nome}`：添付ファイルはコピーされませんでした（ボットの負荷が高い状態です）"
 }

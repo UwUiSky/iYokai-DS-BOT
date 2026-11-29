@@ -21,6 +21,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from cogs.ai._comune import MODULO_AI, SOTTO_AI, chiedi, registra_modulo_ai, richiesta_da
+from core.allegati_cancello import leggi_allegato
 from core.ai_immagini_logic import ImmagineNonValida, ingrandisci, ripulisci
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.premium import requires_module
@@ -112,7 +113,7 @@ class AiImmaginiCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer(thinking=True)
         try:
-            dati = await immagine.read()
+            dati = await leggi_allegato(immagine)
         except discord.HTTPException:
             await interaction.followup.send(await testo_per(interaction, "ai_images_non_riesco_a_scaricare_l_immagine"), ephemeral=True)
             return

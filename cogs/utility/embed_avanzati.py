@@ -17,6 +17,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core.allegati_cancello import leggi_allegato
 from core import embed_builder_logic as L
 from core.command_groups import SOTTOGRUPPI, CogConGruppi, comando_di_gruppo
 from core.embed_builder_logic import DatiEmbed, a_json, costruisci, valida
@@ -210,7 +211,7 @@ class EmbedAvanzatiCog(CogConGruppi, commands.Cog):
                 return
             await interaction.response.defer(ephemeral=True)
             try:
-                testo = (await file.read()).decode("utf-8")
+                testo = (await leggi_allegato(file)).decode("utf-8")
             except (discord.HTTPException, UnicodeDecodeError):
                 await interaction.followup.send(t("json_illeggibile", lingua), ephemeral=True)
                 return

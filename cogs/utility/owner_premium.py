@@ -25,6 +25,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from cogs.utility._owner_pagine import invia_a_pagine
+from core.allegati_cancello import leggi_allegato
 from core import bot_info, hot_patch, secondo_fattore
 from core import chiave_soccorso as chiave_soccorso_logic
 from core.blacklist_exit import esci_dettaglio
@@ -1380,7 +1381,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         nome = file.filename.lower()
         if not nome.endswith((".py", ".zip")):
             raise hot_patch.PatchRifiutata("Allega un file .py (con il modulo indicato) oppure uno .zip.")
-        dati = await file.read()
+        dati = await leggi_allegato(file)
         if nome.endswith(".zip"):
             return hot_patch.pacchetto_da_zip(dati)
         if extension is None:

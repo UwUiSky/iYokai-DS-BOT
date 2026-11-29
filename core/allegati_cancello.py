@@ -1,10 +1,11 @@
 """
 core/allegati_cancello.py
 =========================
-Cancello dei download degli allegati dei log (blocco B): PRIMA di scaricare i byte si controlla che ci sia posto.
+Cancello dei download dei file degli utenti (blocco B, #69): PRIMA di scaricare i byte si controlla che ci sia posto.
+Lo stesso cancello (stessi tetti) serve log dei messaggi, ticket, ModMail, backup, automod e i file dei comandi.
 Tetti: 4 download insieme in tutto il bot, al massimo 16 in attesa, 48 MiB di byte dichiarati in volo, e la coda
 della sandbox sotto la meta' (50 lavori su 100). Sopra soglia l'allegato non si scarica: resta solo la scheda,
-senza byte. Cosi' un raid di immagini non porta il processo in OOM e non riempie la coda della sandbox.
+senza byte (`leggi_allegato` solleva `AllegatiSottoCarico`, che il gestore degli errori mostra in chiaro). Cosi' un raid di immagini non porta il processo in OOM e non riempie la coda della sandbox.
 Funzioni coperte: SPEC §6 (D62), §8.16 (D74); SICUREZZA.md §7
 Dipende da: core/immagini_coda.py (la coda della sandbox)
 """
@@ -62,3 +63,18 @@ class CancelloDownload:
 
 
 cancello = CancelloDownload()
+
+
+class AllegatiSottoCarico(Exception):
+    """Il cancello non ha posto: il file non e' stato scaricato. Chi riceve l'errore dice all'utente di riprovare."""
+
+
+async def leggi_allegato(allegato) -> bytes:
+    """
+    I byte di un `discord.Attachment` (o di un oggetto con `size` e `read()`), passando dal cancello del bot.
+    Senza posto non scarica nulla e solleva `AllegatiSottoCarico`. Gli altri errori di `read()` restano quelli di discord.py.
+    """
+    async with cancello.posto(getattr(allegato, "size", 0) or 0) as posto:
+        if not posto:
+            raise AllegatiSottoCarico(getattr(allegato, "filename", "allegato"))
+        return await allegato.read()

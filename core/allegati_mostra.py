@@ -15,6 +15,7 @@ import logging
 
 import discord
 
+from core.allegati_cancello import AllegatiSottoCarico, leggi_allegato
 from core import allegati_tipo_logic as tipo
 from core.immagini_pipeline import esamina_allegato
 
@@ -64,8 +65,8 @@ async def prepara(
         dati = None
         if peso <= MAX_BYTE:
             try:
-                dati = await a.read()
-            except (discord.HTTPException, OSError):
+                dati = await leggi_allegato(a)
+            except (discord.HTTPException, OSError, AllegatiSottoCarico):
                 dati = None  # link scaduto o file sparito: resta la scheda dal nome
         if dati is None:
             righe.append(riga_per(tipo.decidi_senza_byte(nome, ct, peso), modello_scheda, modello_avviso))

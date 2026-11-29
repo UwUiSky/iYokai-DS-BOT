@@ -31,6 +31,8 @@ import discord
 
 from core.backup_mirror_logic import nome_sicuro_per_webhook
 from core import allegati_tipo_logic
+from core.allegati_cancello import AllegatiSottoCarico, leggi_allegato
+from core.i18n import t
 from core.allegati_mostra import MAX_TOTALE_COPIE
 from core.immagini_pipeline import esamina_allegato
 
@@ -99,7 +101,7 @@ async def _destinazione_vuota(canale) -> bool:
     return True
 
 
-async def preparare_allegati(allegati, guild_id: int = 0) -> tuple[list[discord.File], list[str]]:
+async def preparare_allegati(allegati, guild_id: int = 0, lingua: str = "it") -> tuple[list[discord.File], list[str]]:
     """
     Gli allegati da ricaricare e le righe per il resto. D61/D62/D74: il tipo lo dicono i byte, non il nome. Si
     ricarica solo la copia rifatta (PNG per le immagini; PDF, audio, video e testo convertiti); l'originale non si rimanda mai:
@@ -108,9 +110,13 @@ async def preparare_allegati(allegati, guild_id: int = 0) -> tuple[list[discord.
     file, righe, totale = [], [], 0
     for a in allegati:
         try:
-            dati = await a.read()
+            dati = await leggi_allegato(a)
         except discord.HTTPException:
             continue  # link scaduto o file sparito: resta fuori
+        except AllegatiSottoCarico:
+            # Cancello comune pieno (#69): non si scarica nulla, nel messaggio ricaricato resta una riga che lo dice.
+            righe.append(t("allegato_non_copiato_carico_nome", lingua, nome=getattr(a, "filename", "")))
+            continue
         copia, d = await esamina_allegato(dati, a.filename, getattr(a, "content_type", None), guild_id, con_video=True)
         if copia is not None and totale + len(copia[1]) <= MAX_TOTALE_COPIE:
             totale += len(copia[1])

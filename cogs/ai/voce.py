@@ -21,6 +21,7 @@ from discord.ext import commands
 
 from cogs.ai._comune import NESSUNA_MENZIONE, SOTTO_AI, chiedi, registra_modulo_ai, taglia
 from cogs.ai.traduzione import istruzioni_traduzione
+from core.allegati_cancello import leggi_allegato
 from core import voice_saluti_logic as saluti
 from core.ai_guardrail_logic import richiesta_vietata
 from core.ai_servizio import RichiestaAI
@@ -130,7 +131,7 @@ async def trascrivi_e_traduci(interaction: discord.Interaction, messaggio: disco
         await interaction.response.send_message(await testo_per(interaction, "ai_voce_la_trascrizione_dei_vocali_non_e"), ephemeral=True)
         return
     await interaction.response.defer(ephemeral=True)
-    testo = await trascrittore().trascrivi(await vocale.read(), vocale.filename)
+    testo = await trascrittore().trascrivi(await leggi_allegato(vocale), vocale.filename)
     if not testo:
         await interaction.followup.send(await testo_per(interaction, "ai_voce_non_sono_riuscita_a_trascrivere_il"), ephemeral=True)
         return

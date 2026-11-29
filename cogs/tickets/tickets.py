@@ -3683,7 +3683,10 @@ class TicketsCog(CogConGruppi, commands.Cog):
                     allegato, guild.id, messaggio.channel.id, messaggio.id, getattr(messaggio.author, "id", 0),
                     allegati_sicuri.ORIGINE_TICKET,
                 )
-                if copia is not None:
+                if copia is not None and copia.sotto_carico:
+                    # #69: il cancello dei download era pieno, il file non e' stato copiato: il transcript lo dice.
+                    tipo = t("allegato_non_copiato_carico", await lingua_risposta(guild.id, pubblica=True))
+                elif copia is not None:
                     sha = copia.sha256
                     if e_immagine and copia.con_file and conteggio[0] < tr_logic.MAX_IMMAGINI:
                         conteggio[0] += 1
