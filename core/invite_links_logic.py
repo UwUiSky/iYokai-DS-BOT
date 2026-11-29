@@ -24,6 +24,17 @@ ETICHETTE_TIPO = {
     TIPO_SCONOSCIUTO: "invito sconosciuto",
 }
 
+
+
+def etichetta_tipo(tipo: str, lingua: str = "it") -> str:
+    """Il tipo di ingresso nella lingua di chi legge; un tipo nuovo si mostra com'è."""
+    if tipo not in ETICHETTE_TIPO:
+        return tipo
+    from core.i18n import t
+
+    return t(f"invites_tipo_{tipo}", lingua)
+
+
 SETTING_CANALE_LOG = "inviti_log_channel_id"
 SETTING_RUOLO_LINK = "inviti_link_role_id"
 SETTING_MODALITA_LINK = "inviti_link_mode"

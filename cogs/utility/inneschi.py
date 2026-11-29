@@ -234,7 +234,7 @@ class InneschiCog(CogConGruppi, commands.Cog):
             await self._dire(interaction, "inn_elenco_vuoto")
             return
         voci = [f"`{r['id']}` · {r['tipo']} `{r['valore']}` → **{r['tag']}**"
-                + (f" · <#{r['canale_id']}>" if r["canale_id"] else "") + (f" · salta {r['escludi']}" if r["escludi"] else "") for r in righe]
+                + (f" · <#{r['canale_id']}>" if r["canale_id"] else "") + (await testo_per(interaction, "inn_elenco_salta", escludi=r["escludi"]) if r["escludi"] else "") for r in righe]
         testo = (await testo_per(interaction, "inn_elenco_titolo", n=len(righe), massimo=L.MAX_INNESCHI)) + "\n" + "\n".join(voci)
         await interaction.response.send_message(testo[:2000], ephemeral=True, allowed_mentions=_NESSUNA)
 
