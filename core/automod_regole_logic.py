@@ -15,6 +15,8 @@ from datetime import datetime, time
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from core.i18n import ErroreTesto
+
 VERSIONE = 1
 
 # Tetti (LIMITI: stessi numeri dei menu e dell'AutoMod nativo di Discord).
@@ -80,8 +82,11 @@ _SEGNAPOSTO_PEGGIORI = {"utente": "x" * 37, "canale": "x" * 22, "regola": "x" * 
 _SEGNAPOSTO = re.compile(r"\{(utente|canale|regola|server)\}")
 
 
-class RegolaNonValida(ValueError):
-    """Il JSON della regola ha una chiave sconosciuta o un valore fuori dai tetti."""
+class RegolaNonValida(ErroreTesto):
+    """
+    Il JSON della regola ha una chiave sconosciuta o un valore fuori dai tetti.
+    Porta una chiave dei file delle lingue (`regola_err_*`): chi la mostra usa `testo_errore(errore, lingua)`.
+    """
 
 
 def espandi_segnaposto(testo: str, valori: dict[str, str] | None = None) -> str:
@@ -94,16 +99,16 @@ def espandi_segnaposto(testo: str, valori: dict[str, str] | None = None) -> str:
 
 def _solo_chiavi(dati: Any, ammesse: set[str], dove: str) -> dict:
     if not isinstance(dati, dict):
-        raise RegolaNonValida(f"{dove}: serve un oggetto")
+        raise RegolaNonValida("regola_err_oggetto", dove=dove)
     sconosciute = set(dati) - ammesse
     if sconosciute:
-        raise RegolaNonValida(f"{dove}: chiave sconosciuta {sorted(sconosciute)[0]!r}")
+        raise RegolaNonValida("regola_err_chiave_sconosciuta", dove=dove, chiave=repr(sorted(sconosciute)[0]))
     return dati
 
 
 def _intero(valore: Any, dove: str, minimo: int, massimo: int) -> int:
     if isinstance(valore, bool) or not isinstance(valore, int) or not minimo <= valore <= massimo:
-        raise RegolaNonValida(f"{dove}: serve un intero tra {minimo} e {massimo}")
+        raise RegolaNonValida("regola_err_intero", dove=dove, minimo=minimo, massimo=massimo)
     return valore
 
 
@@ -113,21 +118,21 @@ def _intero_o_none(valore: Any, dove: str, minimo: int, massimo: int) -> int | N
 
 def _testo(valore: Any, dove: str, massimo: int, *, vuoto: bool = False) -> str:
     if not isinstance(valore, str) or (not vuoto and not valore.strip()):
-        raise RegolaNonValida(f"{dove}: serve un testo")
+        raise RegolaNonValida("regola_err_testo", dove=dove)
     if len(espandi_segnaposto(valore)) > massimo:
-        raise RegolaNonValida(f"{dove}: massimo {massimo} caratteri (segnaposto compresi)")
+        raise RegolaNonValida("regola_err_testo_lungo", dove=dove, massimo=massimo)
     return valore
 
 
 def _ids(valore: Any, dove: str, massimo: int = MAX_ID_PER_CONDIZIONE) -> tuple[int, ...]:
     if not isinstance(valore, (list, tuple)) or len(valore) > massimo:
-        raise RegolaNonValida(f"{dove}: al massimo {massimo} voci")
+        raise RegolaNonValida("regola_err_voci_max", dove=dove, massimo=massimo)
     return tuple(_intero(v, dove, 1, 2**63 - 1) for v in dict.fromkeys(valore))
 
 
 def _scelta(valore: Any, dove: str, ammessi: tuple[str, ...]) -> str:
     if valore not in ammessi:
-        raise RegolaNonValida(f"{dove}: ammessi {', '.join(ammessi)}")
+        raise RegolaNonValida("regola_err_ammessi", dove=dove, ammessi=", ".join(ammessi))
     return valore
 
 
@@ -136,7 +141,7 @@ def _intervallo(valore: Any, dove: str, massimo: int) -> tuple[int | None, int |
     minimo = _intero_o_none(dati.get("min"), f"{dove}.min", 0, massimo)
     alto = _intero_o_none(dati.get("max"), f"{dove}.max", 0, massimo)
     if minimo is not None and alto is not None and minimo > alto:
-        raise RegolaNonValida(f"{dove}: il minimo supera il massimo")
+        raise RegolaNonValida("regola_err_min_max", dove=dove)
     return minimo, alto
 
 
@@ -145,7 +150,7 @@ def _ora(valore: Any, dove: str) -> time:
         ore, minuti = str(valore).split(":")
         return time(int(ore), int(minuti))
     except (ValueError, TypeError):
-        raise RegolaNonValida(f"{dove}: serve un orario come 23:00") from None
+        raise RegolaNonValida("regola_err_orario", dove=dove) from None
 
 
 # ---------------------------------------------------------------- condizioni
@@ -185,7 +190,7 @@ _CHIAVI_CONDIZIONI = {
 def condizioni_da_json(dati: Any) -> Condizioni:
     d = _solo_chiavi(dati if dati is not None else {}, _CHIAVI_CONDIZIONI, "condizioni")
     if d.get("v", VERSIONE) != VERSIONE:
-        raise RegolaNonValida("condizioni: versione non supportata")
+        raise RegolaNonValida("regola_err_versione", dove="condizioni")
     orari = None
     if d.get("orari") is not None:
         o = _solo_chiavi(d["orari"], {"fuso", "dalle", "alle", "giorni"}, "orari")
@@ -193,15 +198,15 @@ def condizioni_da_json(dati: Any) -> Condizioni:
         try:
             ZoneInfo(fuso)
         except Exception:
-            raise RegolaNonValida("orari: fuso orario sconosciuto") from None
+            raise RegolaNonValida("regola_err_fuso", dove="orari") from None
         dalle, alle = _ora(o.get("dalle", "00:00"), "orari.dalle"), _ora(o.get("alle", "23:59"), "orari.alle")
         giorni = tuple(sorted({_intero(g, "orari.giorni", 1, 7) for g in o.get("giorni", range(1, 8))}))
         if not giorni:
-            raise RegolaNonValida("orari: serve almeno un giorno")
+            raise RegolaNonValida("regola_err_giorno_serve", dove="orari")
         orari = Orari(fuso, f"{dalle:%H:%M}", f"{alle:%H:%M}", giorni)
     autori = tuple(dict.fromkeys(_scelta(a, "autori", AUTORI) for a in d.get("autori", ["persone"])))
     if not autori:
-        raise RegolaNonValida("autori: serve almeno un tipo")
+        raise RegolaNonValida("regola_err_tipo_serve", dove="autori")
     return Condizioni(
         esenzioni_globali=bool(d.get("esenzioni_globali", True)),
         canali_inclusi=_ids(d.get("canali_inclusi", []), "canali_inclusi"),
@@ -401,14 +406,14 @@ def _p_log(d: dict) -> dict:
 def _p_dm_staff(d: dict) -> dict:
     utenti = _ids(d.get("utenti"), "dm_staff.utenti", MAX_STAFF_DM)
     if not utenti:
-        raise RegolaNonValida("dm_staff.utenti: serve almeno una persona")
+        raise RegolaNonValida("regola_err_persona_serve", dove="dm_staff.utenti")
     return {"utenti": list(utenti)}
 
 
 def _p_azzera(d: dict) -> dict:
     nomi = d.get("contatori", [])
     if not isinstance(nomi, list) or len(nomi) > MAX_AZIONI:
-        raise RegolaNonValida(f"azzera.contatori: al massimo {MAX_AZIONI} nomi")
+        raise RegolaNonValida("regola_err_nomi_max", dove="azzera.contatori", massimo=MAX_AZIONI)
     return {"contatori": [_testo(n, "azzera.contatori", MAX_NOME) for n in nomi], "scala": bool(d.get("scala", False))}
 
 
@@ -428,7 +433,7 @@ _PARAMETRI = {
 
 def azione_da_json(dati: Any) -> Azione:
     if not isinstance(dati, dict) or dati.get("t") not in _PARAMETRI:
-        raise RegolaNonValida(f"azione: tipo non valido ({dati.get('t') if isinstance(dati, dict) else dati!r})")
+        raise RegolaNonValida("regola_err_tipo_non_valido", dove="azione", tipo=dati.get("t") if isinstance(dati, dict) else repr(dati))
     leggi, ammessi = _PARAMETRI[dati["t"]]
     _solo_chiavi(dati, ammessi | {"t"}, f"azione {dati['t']}")
     return Azione(dati["t"], tuple(sorted(leggi(dati).items())))
@@ -440,7 +445,7 @@ def azione_a_json(a: Azione) -> dict:
 
 def azioni_da_json(dati: Any) -> tuple[Azione, ...]:
     if not isinstance(dati, (list, tuple)) or len(dati) > MAX_AZIONI:
-        raise RegolaNonValida(f"azioni: al massimo {MAX_AZIONI}")
+        raise RegolaNonValida("regola_err_max_dove", dove="azioni", massimo=MAX_AZIONI)
     return tuple(azione_da_json(a) for a in dati)
 
 
@@ -471,7 +476,7 @@ def contatore_da_json(dati: Any) -> Contatore | None:
     d = _solo_chiavi(dati, {"nome", "scadenza_giorni", "soglie"}, "contatore")
     soglie = d.get("soglie", [])
     if not isinstance(soglie, list) or len(soglie) > MAX_SOGLIE:
-        raise RegolaNonValida(f"contatore.soglie: al massimo {MAX_SOGLIE}")
+        raise RegolaNonValida("regola_err_max_dove", dove="contatore.soglie", massimo=MAX_SOGLIE)
     lette = []
     for s in soglie:
         s = _solo_chiavi(s, {"violazioni", "minuti", "azioni"}, "soglia")
@@ -508,23 +513,23 @@ def innesco_da_json(dati: Any) -> dict:
     if "regex" in d:
         lista = d["regex"]
         if not isinstance(lista, list) or len(lista) > MAX_REGEX:
-            raise RegolaNonValida(f"innesco.regex: al massimo {MAX_REGEX}")
+            raise RegolaNonValida("regola_err_max_dove", dove="innesco.regex", massimo=MAX_REGEX)
         for r in lista:
             controlla_regex(r)
         fuori["regex"] = list(lista)
     if "liste" in d:
         if not isinstance(d["liste"], list) or len(d["liste"]) > MAX_LISTE:
-            raise RegolaNonValida(f"innesco.liste: al massimo {MAX_LISTE}")
+            raise RegolaNonValida("regola_err_max_dove", dove="innesco.liste", massimo=MAX_LISTE)
         fuori["liste"] = [_testo(n, "innesco.liste", MAX_NOME) for n in d["liste"]]
     if "parole" in d:
         if not isinstance(d["parole"], list) or len(d["parole"]) > MAX_VOCI_LISTA:
-            raise RegolaNonValida(f"innesco.parole: al massimo {MAX_VOCI_LISTA}")
+            raise RegolaNonValida("regola_err_max_dove", dove="innesco.parole", massimo=MAX_VOCI_LISTA)
         fuori["parole"] = [_testo(p, "innesco.parole", MAX_LUNG_VOCE) for p in d["parole"]]
     if "ruoli" in d:  # ruolo_dato e ruolo_tolto: solo questi ruoli (vuoto = qualsiasi)
         fuori["ruoli"] = list(_ids(d["ruoli"], "innesco.ruoli"))
     if "casi" in d:  # evento caso: solo questi tipi (warn, mute, ban...; vuoto = qualsiasi)
         if not isinstance(d["casi"], list) or len(d["casi"]) > MAX_TIPI_CASO:
-            raise RegolaNonValida(f"innesco.casi: al massimo {MAX_TIPI_CASO}")
+            raise RegolaNonValida("regola_err_max_dove", dove="innesco.casi", massimo=MAX_TIPI_CASO)
         fuori["casi"] = [_testo(c, "innesco.casi", 20).lower() for c in d["casi"]]
     if "modo" in d:
         fuori["modo"] = _scelta(d["modo"], "innesco.modo", ("vietati", "permessi"))
@@ -537,13 +542,13 @@ def innesco_da_json(dati: Any) -> dict:
 def controlla_regex(modello: Any) -> None:
     """Una regex del server: ≤ 260 caratteri, sintassi RE2 (niente ReDoS)."""
     if not isinstance(modello, str) or not modello or len(modello) > MAX_LUNG_REGEX:
-        raise RegolaNonValida(f"regex: da 1 a {MAX_LUNG_REGEX} caratteri")
+        raise RegolaNonValida("regola_err_regex_lunga", dove="regex", massimo=MAX_LUNG_REGEX)
     import re2
 
     try:
         re2.compile(modello)
     except Exception as errore:
-        raise RegolaNonValida(f"regex non valida in RE2: {str(errore)[:80]}") from None
+        raise RegolaNonValida("regola_err_regex_re2", dettaglio=str(errore)[:80]) from None
 
 
 # ---------------------------------------------------------------- regola
@@ -572,7 +577,7 @@ def regola_da_json(dati: dict) -> Regola:
     tipo = _scelta(d.get("tipo"), "tipo", TIPI_REGOLA)
     chiave = _testo(d.get("chiave"), "chiave", 40)
     if tipo == "personale" and not re.fullmatch(r"p:\d+", chiave):
-        raise RegolaNonValida("chiave: una regola personale si chiama p:<numero>")
+        raise RegolaNonValida("regola_err_chiave_personale", dove="chiave")
     gruppo = d.get("gruppo")
     return Regola(
         chiave=chiave, tipo=tipo, nome=_testo(d.get("nome"), "nome", MAX_NOME), id=d.get("id"), guild_id=d.get("guild_id"),

@@ -18,11 +18,13 @@ from typing import Awaitable, Callable
 
 import discord
 
+from core.i18n import ErroreTesto
+
 FILE_MAX_BYTE = 8 * 1024 * 1024
 PARTI_MAX = 10  # un messaggio porta al massimo 10 allegati; qui uno per messaggio, ma basta così
 
 
-class FileTroppoGrande(ValueError):
+class FileTroppoGrande(ErroreTesto):
     """Il file supera il limite e non si può (o non si vuole) dividere."""
 
 
@@ -77,14 +79,10 @@ async def invia_file(
     il limite con `dividi=False`, o se servirebbero più di `max_parti` parti.
     """
     if not dividi and len(dati) > limite:
-        raise FileTroppoGrande(
-            f"Il file {nome} pesa {len(dati)} byte, oltre il limite di {limite}."
-        )
+        raise FileTroppoGrande("invio_file_err_pesa", nome=nome, byte=len(dati), limite=limite)
     parti = dividi_in_parti(dati, nome, limite)
     if len(parti) > max_parti:
-        raise FileTroppoGrande(
-            f"Il file {nome} servirebbe in {len(parti)} parti, oltre le {max_parti} consentite."
-        )
+        raise FileTroppoGrande("invio_file_err_parti", nome=nome, parti=len(parti), massimo=max_parti)
     for numero, (nome_parte, pezzo) in enumerate(parti):
         file = discord.File(io.BytesIO(pezzo), filename=nome_parte)
         await invia(contenuto if numero == 0 else None, file=file, **kwargs)

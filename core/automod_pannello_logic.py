@@ -23,7 +23,7 @@ from core.automod_regole_logic import (
     azione_a_json,
     azioni_da_json,
 )
-from core.duration_logic import MAX_DURATION_SECONDS, parse_duration
+from core.duration_logic import MAX_DURATION_SECONDS, ErroreDurata, parse_duration
 
 CATEGORIE = ("testo", "link", "spam", "allegati", "nomi", "vocali", "eventi", "personali")
 FILTRI_PER_CATEGORIA = {
@@ -97,12 +97,12 @@ def leggi_intervallo(testo: str, massimo: int = 36_500) -> tuple[int | None, int
     elif testo.isdigit():
         minimo = alto = int(testo)
     else:
-        raise RegolaNonValida("usa il formato 3-7, -7 oppure 3-")
+        raise RegolaNonValida("regola_err_intervallo_formato")
     for v in (minimo, alto):
         if v is not None and v > massimo:
-            raise RegolaNonValida(f"il numero massimo è {massimo}")
+            raise RegolaNonValida("regola_err_numero_massimo", massimo=massimo)
     if minimo is not None and alto is not None and minimo > alto:
-        raise RegolaNonValida("il primo numero supera il secondo")
+        raise RegolaNonValida("regola_err_primo_secondo")
     return minimo, alto
 
 
@@ -113,13 +113,13 @@ def leggi_orario(orario: str, giorni: str, fuso: str = "Europe/Rome") -> Orari |
         return None
     m = re.fullmatch(r"(\d{1,2}:\d{2})-(\d{1,2}:\d{2})", orario)
     if not m:
-        raise RegolaNonValida("l'orario si scrive 23:00-08:00")
+        raise RegolaNonValida("regola_err_orario_formato")
     try:
         elenco = tuple(sorted({int(g) for g in re.split(r"[,\s]+", giorni.strip()) if g})) if giorni and giorni.strip() else tuple(range(1, 8))
     except ValueError:
-        raise RegolaNonValida("i giorni sono numeri da 1 (lunedì) a 7") from None
+        raise RegolaNonValida("regola_err_giorni") from None
     if not elenco or any(g < 1 or g > 7 for g in elenco):
-        raise RegolaNonValida("i giorni sono numeri da 1 (lunedì) a 7")
+        raise RegolaNonValida("regola_err_giorni")
     return Orari(fuso, m.group(1).zfill(5), m.group(2).zfill(5), elenco)
 
 
@@ -130,10 +130,11 @@ def leggi_durata(testo: str, minimo: int = 1, massimo: int = MAX_DURATION_SECOND
         return None
     try:
         secondi = parse_duration(testo)
-    except ValueError as errore:
-        raise RegolaNonValida(str(errore)) from None
+    except ErroreDurata as errore:
+        # L'errore della durata porta già la sua chiave: si rilancia come errore della regola (stesso testo, stessa lingua).
+        raise RegolaNonValida(errore.chiave, **errore.valori) from None
     if not minimo <= secondi <= massimo:
-        raise RegolaNonValida("durata fuori dai limiti")
+        raise RegolaNonValida("regola_err_durata_limiti")
     return secondi
 
 
@@ -144,7 +145,7 @@ def leggi_id(testo: str) -> int | None:
         return None
     m = re.fullmatch(r"<[@#][&!]?(\d{15,20})>|(\d{15,20})", testo)
     if not m:
-        raise RegolaNonValida("scrivi un ID o una menzione")
+        raise RegolaNonValida("regola_err_serve_id")
     return int(m.group(1) or m.group(2))
 
 
@@ -152,7 +153,7 @@ def leggi_ids(testo: str, massimo: int) -> list[int]:
     voci = [v for v in re.split(r"[,\s]+", (testo or "").strip()) if v]
     ids = list(dict.fromkeys(leggi_id(v) for v in voci))
     if len(ids) > massimo:
-        raise RegolaNonValida(f"al massimo {massimo}")
+        raise RegolaNonValida("regola_err_massimo", massimo=massimo)
     return ids
 
 
@@ -160,7 +161,7 @@ def leggi_azione_soglia(testo: str) -> Azione:
     """Per il contatore: «timeout 10m», «kick», «ban», «ban_tempo 7»…"""
     parti = (testo or "").split()
     if not parti:
-        raise RegolaNonValida("scrivi l'azione, ad esempio timeout 10m")
+        raise RegolaNonValida("regola_err_serve_azione")
     tipo, resto = parti[0].lower(), parti[1:]
     if tipo == "timeout":
         return azione_da_json({"t": "timeout", "secondi": leggi_durata(" ".join(resto) or "10m")})
@@ -168,7 +169,7 @@ def leggi_azione_soglia(testo: str) -> Azione:
         return azione_da_json({"t": "ban_tempo", "giorni": int(resto[0]) if resto and resto[0].isdigit() else 7})
     if tipo in ("kick", "ban", "cancella", "warn"):
         return azione_da_json({"t": tipo})
-    raise RegolaNonValida("azioni ammesse: timeout, ban_tempo, kick, ban, cancella, warn")
+    raise RegolaNonValida("regola_err_azioni_ammesse")
 
 
 # ---------------------------------------------------------------- azioni nella bozza

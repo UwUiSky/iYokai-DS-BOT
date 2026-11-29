@@ -22,7 +22,7 @@ from collections.abc import Callable
 logger = logging.getLogger(__name__)
 
 from core.piani import ETICHETTE, GRATUITO, LIVELLI, PREMIUM, ULTRA, VIP
-from core.i18n import lingua_interazione, t
+from core.i18n import ErroreTesto, lingua_interazione, t
 
 VIP5 = ULTRA  # nomi di prima di D59 (VIP 5 è Ultra, VIP 20 è VIP)
 VIP20 = VIP
@@ -43,8 +43,8 @@ _livelli: dict[str, str] = {}
 _ascoltatori: list[Callable[[], None]] = []
 
 
-class LivelloNonValido(ValueError):
-    """Funzione o livello sconosciuti."""
+class LivelloNonValido(ErroreTesto):
+    """Funzione o livello sconosciuti (errore di programmazione: porta una chiave `livfun_err_*`)."""
 
 
 def livello_di(chiave: str, funzioni: dict | None = None) -> str:
@@ -60,9 +60,9 @@ def applica_livello(chiave: str, livello: str, funzioni: dict | None = None) -> 
     """
     elenco = FUNZIONI if funzioni is None else funzioni
     if chiave not in elenco:
-        raise LivelloNonValido(f"funzione sconosciuta: {chiave}")
+        raise LivelloNonValido("livfun_err_funzione", chiave=chiave)
     if livello not in LIVELLI:
-        raise LivelloNonValido(f"livello sconosciuto: {livello}")
+        raise LivelloNonValido("livfun_err_livello", livello=livello)
     if livello_di(chiave) == livello:
         return False
     if livello == GRATUITO:
@@ -84,9 +84,9 @@ async def imposta_livello(chiave: str, livello: str, funzioni: dict | None = Non
     """Il punto unico di scrittura (D16): controlla, salva nel database, poi applica. True se è cambiato."""
     elenco = FUNZIONI if funzioni is None else funzioni
     if chiave not in elenco:
-        raise LivelloNonValido(f"funzione sconosciuta: {chiave}")
+        raise LivelloNonValido("livfun_err_funzione", chiave=chiave)
     if livello not in LIVELLI:
-        raise LivelloNonValido(f"livello sconosciuto: {livello}")
+        raise LivelloNonValido("livfun_err_livello", livello=livello)
     from core.database import db
 
     if livello == GRATUITO:

@@ -80,9 +80,9 @@ def _leggi_ruoli(testo: str, ruolo_esiste) -> list[int]:
     for voce in (v for v in re.split(r"[\s,;]+", testo) if v):
         m = _ID_RUOLO.fullmatch(voce)
         if m is None:
-            raise RegolaNonValida(f"ruoli: «{voce[:40]}» non è un ID né una menzione di ruolo")
+            raise RegolaNonValida("regola_err_ruoli_non_id", voce=voce[:40])
         if ruolo_esiste is not None and not ruolo_esiste(int(m.group(1))):
-            raise RegolaNonValida(f"ruoli: {m.group(1)} non è un ruolo di questo server")
+            raise RegolaNonValida("regola_err_ruoli_non_nel_server", id=m.group(1))
         ruoli.append(int(m.group(1)))
     return list(dict.fromkeys(ruoli))
 
@@ -127,10 +127,10 @@ def leggi_soglia_canale(testo: str) -> dict:
         return {}
     pezzi = [p.strip() for p in testo.split("/")]
     if len(pezzi) != 2 or not all(p.isdigit() for p in pezzi):
-        raise RegolaNonValida("soglia: scrivi messaggi/secondi, per esempio 10/10")
+        raise RegolaNonValida("regola_err_soglia_formato")
     numero, secondi = int(pezzi[0]), int(pezzi[1])
     if not 1 <= numero <= 10_000 or not 1 <= secondi <= 86_400:
-        raise RegolaNonValida("soglia: da 1 a 10000 messaggi, da 1 a 86400 secondi")
+        raise RegolaNonValida("regola_err_soglia_limiti")
     return {"numero": numero, "secondi": secondi}
 
 

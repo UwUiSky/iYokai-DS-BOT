@@ -40,17 +40,17 @@ def leggi_voci(testo: str) -> tuple[str, ...]:
         if not v:
             continue
         if len(v) > MAX_LUNG_VOCE:
-            raise RegolaNonValida(f"ogni voce al massimo {MAX_LUNG_VOCE} caratteri")
+            raise RegolaNonValida("regola_err_liste_voce_lunga", massimo=MAX_LUNG_VOCE)
         viste.setdefault(v.casefold(), v)
     if len(viste) > MAX_VOCI_LISTA:
-        raise RegolaNonValida(f"al massimo {MAX_VOCI_LISTA} voci")
+        raise RegolaNonValida("regola_err_liste_voci_max", massimo=MAX_VOCI_LISTA)
     return tuple(viste.values())
 
 
 def controlla_nome(nome: str) -> str:
     nome = (nome or "").strip()
     if not nome or len(nome) > MAX_NOME or nome.startswith("@"):
-        raise RegolaNonValida(f"il nome è lungo al massimo {MAX_NOME} caratteri e non comincia con @")
+        raise RegolaNonValida("regola_err_liste_nome", massimo=MAX_NOME)
     return nome
 
 
@@ -80,12 +80,12 @@ async def salva_lista(guild_id: int, nome: str, tipo: str, voci: tuple[str, ...]
 
     nome = controlla_nome(nome)
     if tipo not in TIPI:
-        raise RegolaNonValida("il tipo è parole o domini")
+        raise RegolaNonValida("regola_err_liste_tipo")
     if len(voci) > MAX_VOCI_LISTA:
-        raise RegolaNonValida(f"al massimo {MAX_VOCI_LISTA} voci")
+        raise RegolaNonValida("regola_err_liste_voci_max", massimo=MAX_VOCI_LISTA)
     esistenti = await liste_del_server(guild_id)
     if nome not in esistenti and len(esistenti) >= MAX_LISTE:
-        raise RegolaNonValida(f"al massimo {MAX_LISTE} liste per server")
+        raise RegolaNonValida("regola_err_liste_max", massimo=MAX_LISTE)
     await automod_liste_repo.salva(guild_id, nome, tipo, voci)
     _cache.delete(guild_id)
 

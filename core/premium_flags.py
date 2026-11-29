@@ -12,11 +12,12 @@ Dipende da: core/premium.py, core/database.py
 from __future__ import annotations
 
 from core.database import db
+from core.i18n import ErroreTesto
 from core.premium import registry
 
 
-class ModuloNonCambiabile(ValueError):
-    """Il modulo non esiste o è sempre gratuito. Il testo è pronto per l'owner."""
+class ModuloNonCambiabile(ErroreTesto):
+    """Il modulo non esiste o è sempre gratuito. Porta una chiave `premium_modulo_err_*` per l'owner."""
 
 
 async def applica_cambio_premium(
@@ -27,9 +28,9 @@ async def applica_cambio_premium(
     database = database or db
     modulo = registro.get(module_name)
     if modulo is None:
-        raise ModuloNonCambiabile(f"Modulo `{module_name}` non trovato.")
+        raise ModuloNonCambiabile("premium_modulo_err_non_trovato", modulo=module_name)
     if not modulo.premium_capable:
-        raise ModuloNonCambiabile(f"`{module_name}` è marcato come sempre-gratuito e non può diventare premium.")
+        raise ModuloNonCambiabile("premium_modulo_err_sempre_gratis", modulo=module_name)
     registro.set_module_premium(module_name, active)
     await database.pool.execute(
         """

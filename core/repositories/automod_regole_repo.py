@@ -13,6 +13,7 @@ import json
 import logging
 
 from core.automod_regole_logic import Regola, RegolaNonValida, regola_a_json, regola_da_json
+from core.i18n import testo_errore
 
 logger = logging.getLogger(__name__)
 
@@ -46,7 +47,7 @@ class AutomodRegoleRepository:
             try:
                 lette.append(_regola(r))
             except RegolaNonValida as errore:
-                logger.warning("AutoMod: regola %s del server %s saltata: %s", r["chiave"], guild_id, errore)
+                logger.warning("AutoMod: regola %s del server %s saltata: %s", r["chiave"], guild_id, testo_errore(errore, "it"))
         return lette
 
     async def conta_personali(self, guild_id: int) -> int:

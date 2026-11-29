@@ -40,6 +40,7 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 from core.command_access import TipoRuolo
 from core.command_groups import nomi_gruppi
+from core.i18n import ErroreTesto
 from core.blocchi_deboli import BlocchiDeboli
 
 logger = logging.getLogger("iyokai.command_permissions")
@@ -78,7 +79,7 @@ class PermessiNonConfigurati(RuntimeError):
     """Manca OAUTH_ENCRYPTION_KEY: senza chiave niente state firmato né token salvati."""
 
 
-class TroppeRegole(ValueError):
+class TroppeRegole(ErroreTesto):
     """Il comando ha già 100 regole: Discord non ne accetta altre."""
 
 
@@ -242,7 +243,7 @@ def unisci_regole(
         else:
             regole.append(nostra)
     if len(regole) > MAX_REGOLE:
-        raise TroppeRegole(f"Il comando avrebbe {len(regole)} regole, il massimo è {MAX_REGOLE}.")
+        raise TroppeRegole("perm_comando_err_troppe_regole", regole=len(regole), massimo=MAX_REGOLE)
     return regole
 
 

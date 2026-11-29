@@ -3,8 +3,9 @@ tests/test_cricchetto_errori.py
 ===============================
 Cricchetto sui messaggi di errore (SPEC 21.1, #77): un errore che arriva a una persona porta una CHIAVE dei file
 delle lingue, non una frase. Tre controlli:
-1. In cogs/ e core/ nessun `raise ValueError(...)`, `raise ImpostazioneNonValida(...)` o `raise ErroreTesto(...)` con una
-   frase (tre lettere e uno spazio) come testo. `ESENTI_ERRORI` e' l'elenco COMPLETO di quelli che restano per scelta,
+1. In cogs/ e core/ nessun `raise` di ValueError o di una sua sottoclasse (ImpostazioneNonValida, ErroreTesto, RegolaNonValida,
+   ImportNonValido, ...; l'elenco si ricava dal codice) con una
+   frase (tre lettere e uno spazio) come testo. `ESENTI_CLASSI` (classi intere) e `ESENTI_ERRORI` sono l'elenco COMPLETO di quelli che restano per scelta,
    ognuno con il motivo (errori di programmazione: nessuna persona li legge).
 2. Ogni `ImpostazioneNonValida("chiave")` e `ErroreTesto("chiave")` usa una chiave che esiste nelle 10 lingue con gli
    stessi segnaposto (le chiavi composte `impval_ai_<campo>` si controllano per ogni campo).
@@ -24,10 +25,33 @@ from core.ai_impostazioni import INTERVALLI
 from core.i18n import LINGUE
 
 RADICE = pathlib.Path(__file__).resolve().parent.parent
-ERRORI_DA_CONTROLLARE = {"ValueError", "ImpostazioneNonValida", "ErroreTesto"}
-ERRORI_CON_CHIAVE = {"ImpostazioneNonValida", "ErroreTesto"}
 LETTERE = re.compile(r"[A-Za-zÀ-ÿ]{3,}")
 SEGNO_DI_FRASE = re.compile(r"[\s:.,;!?]")  # una chiave dei file delle lingue non ha mai spazi o punteggiatura
+
+
+def _nome(nodo: ast.AST) -> str:
+    if isinstance(nodo, ast.Name):
+        return nodo.id
+    if isinstance(nodo, ast.Attribute):
+        return nodo.attr
+    return ""
+
+
+def _classi_derivate(base: set[str]) -> set[str]:
+    """I nomi delle classi di cogs/ e core/ che derivano (anche da lontano) da una delle classi `base`."""
+    classi: list[ast.ClassDef] = []
+    for cartella in ("cogs", "core"):
+        for percorso in sorted((RADICE / cartella).rglob("*.py")):
+            classi += [n for n in ast.walk(ast.parse(percorso.read_text(encoding="utf-8"))) if isinstance(n, ast.ClassDef)]
+    trovate = set(base)
+    cambiato = True
+    while cambiato:
+        cambiato = False
+        for classe in classi:
+            if classe.name not in trovate and any(_nome(b) in trovate for b in classe.bases):
+                trovate.add(classe.name)
+                cambiato = True
+    return trovate
 
 
 class _Frase:
@@ -38,10 +62,19 @@ class _Frase:
 
 FRASE = _Frase()
 
+# Ogni sottoclasse di ValueError (anche indiretta) conta come ValueError: una frase scritta nel suo raise e' un errore.
+ERRORI_DA_CONTROLLARE = _classi_derivate({"ValueError"})
+# Le sottoclassi di ErroreTesto prendono una CHIAVE dei file delle lingue come primo argomento.
+ERRORI_CON_CHIAVE = _classi_derivate({"ErroreTesto"})
+
 # {(file, inizio del testo): motivo}. Errori di programmazione o di chi gestisce il bot: nessun utente li legge.
 _REPO = "controllo difensivo del repository: i comandi validano prima (Range, scelte) e nessun gestore mostra il testo"
 _PROGRAMMA = "errore di programmazione, di avvio o di chi gestisce il bot: nessun utente lo legge"
 _DIFESA = "controllo difensivo: il comando valida prima (Range, scelte) o il chiamante mostra un suo testo con chiave; nessun gestore mostra questo"
+# Classi intere che restano in italiano: {nome della classe: motivo}. Solo errori che legge il proprietario del bot.
+ESENTI_CLASSI: dict[str, str] = {
+    "PatchRifiutata": "aggiornamento a caldo (/owner): lo legge solo il proprietario del bot, che scrive in italiano (D7)",
+}
 ESENTI_ERRORI: dict[tuple[str, str], str] = {
     ("cogs/automod/automod.py", 'azione extra sconosciuta: '): _PROGRAMMA,
     ("cogs/logging/log_config.py", 'unsupported kind: '): _PROGRAMMA,
@@ -108,6 +141,7 @@ ESENTI_ERRORI: dict[tuple[str, str], str] = {
     ("core/passi_logic.py", 'Piani oltre la cima.'): _DIFESA,
     ("core/passi_logic.py", 'Scelta impossibile: non può vincere.'): _DIFESA,
     ("core/passi_logic.py", 'Scelta sconosciuta: '): _DIFESA,
+    ("core/ticket_log_logic.py", 'Azione sconosciuta: '): _DIFESA,  # il comando offre solo le scelte di AZIONI (Choice)
     ("core/premium.py", "Il modulo '' è marcato come sempre-gratu"): _PROGRAMMA,
     ("core/premium.py", "Modulo '' non registrato."): _PROGRAMMA,
     ("core/premium.py", "Modulo premium '' già registrato con una"): _PROGRAMMA,
@@ -234,14 +268,6 @@ ESENTI_ERRORI: dict[tuple[str, str], str] = {
 }
 
 
-def _nome(nodo: ast.AST) -> str:
-    if isinstance(nodo, ast.Name):
-        return nodo.id
-    if isinstance(nodo, ast.Attribute):
-        return nodo.attr
-    return ""
-
-
 def _testo_costante(nodo: ast.AST) -> str | None:
     """Il testo scritto nel codice: stringa, f-string (parti fisse) o somma di stringhe. None se non e' un testo."""
     if isinstance(nodo, ast.Constant) and isinstance(nodo.value, str):
@@ -275,12 +301,18 @@ def _errori_sollevati():
 def test_nessun_errore_con_una_frase_scritta_nel_codice():
     frasi = []
     for file, riga, classe, testo, _ in _errori_sollevati():
-        if testo is None or not FRASE.search(testo):
+        if testo is None or not FRASE.search(testo) or classe in ESENTI_CLASSI:
             continue
         if any(f == file and testo.startswith(inizio) for (f, inizio) in ESENTI_ERRORI):
             continue
         frasi.append(f"{file}:{riga}: {classe}({testo[:50]!r})")
     assert frasi == [], "Errori con una frase nel codice: usa ErroreTesto/ImpostazioneNonValida con una chiave: " + "; ".join(frasi[:40])
+
+
+def test_le_classi_esenti_esistono_ancora_e_hanno_un_motivo():
+    for classe, motivo in ESENTI_CLASSI.items():
+        assert motivo.strip(), classe
+        assert classe in ERRORI_DA_CONTROLLARE, f"{classe} non e' piu' una sottoclasse di ValueError: toglila"
 
 
 def test_gli_esenti_degli_errori_esistono_ancora():
@@ -346,10 +378,10 @@ ESENTI_GESTORI: dict[tuple[str, str], str] = {
     ("cogs/voice_temp/voice_temp.py", "voicetemp_opzioni"): _CODICE + " (testo_per)",
     ("core/bot_identita.py", "applica_identita"): _CODICE + " (idn_*)",
     ("core/procedura_guidata.py", "_conferma_premuto"): "i callback di conferma sollevano ValueError con un testo gia' tradotto con t(lingua)",
-    ("core/automod_pannello_logic.py", "leggi_durata"): "RegolaNonValida (JSON delle regole automod): famiglia di errori ancora con testo italiano, in Aperto",
-    ("core/automod_regole_pannello.py", "invio"): "RegolaNonValida (JSON delle regole automod): famiglia di errori ancora con testo italiano, in Aperto",
 }
-CLASSI_GESTITE = {"ValueError", "ErroreTesto", "ImpostazioneNonValida", "ErroreDurata", "AzioneNonValida"}
+# ValueError e ogni sottoclasse di ErroreTesto (RegolaNonValida, ImportNonValido, ...). Le altre sottoclassi di ValueError portano
+# una chiave nel testo (`t(str(errore), lingua)`) e il controllo 1 vieta di scriverci una frase.
+CLASSI_GESTITE = ({"ValueError"} | ERRORI_CON_CHIAVE) - set(ESENTI_CLASSI)
 USI_AMMESSI = {"testo_errore", "isinstance", "type", "getattr"}  # e i log (logger.*) e `raise ... from errore`
 
 

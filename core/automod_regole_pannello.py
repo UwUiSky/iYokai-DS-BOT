@@ -40,7 +40,7 @@ from core.automod_regole_logic import (
     azioni_dai_nomi_vecchi,
     condizioni_ok,
 )
-from core.i18n import lingua_interazione, t
+from core.i18n import lingua_interazione, t, testo_errore
 
 DURATA_PANNELLO_S = 14 * 60  # il token dell'interazione dura 15 minuti
 COSA_MODIFICARE = (
@@ -279,7 +279,7 @@ class PannelloRegole(BaseView):
                 regola_da_json(regola_a_json(servizio_valida))
             except RegolaNonValida as errore:
                 self.bozza = None
-                self.messaggio = self.tx("errore", testo=str(errore))
+                self.messaggio = self.tx("errore", testo=testo_errore(errore, self.lingua))
                 await i.response.edit_message(embed=self.schermata_elenco(), view=self)
                 return
             self.nuova, self.sezione, self.messaggio = True, None, ""
@@ -306,7 +306,7 @@ class PannelloRegole(BaseView):
             try:
                 self.bozza = replace(self.bozza, azioni=L.imposta_azioni(self.bozza.azioni, scelte, gruppo))
             except RegolaNonValida as errore:
-                self.messaggio = self.tx("errore", testo=str(errore))
+                self.messaggio = self.tx("errore", testo=testo_errore(errore, self.lingua))
             else:
                 mancano = [x for x in scelte if x in L.SOLO_DA_FINESTRA]
                 self.messaggio = self.tx("da_finestra") if mancano else ""
@@ -331,7 +331,7 @@ class PannelloRegole(BaseView):
             else:
                 salvata = await servizio.salva(self.guild.id, self.bozza, interaction.user.id)
         except RegolaNonValida as errore:
-            self.messaggio = self.tx("errore", testo=str(errore))
+            self.messaggio = self.tx("errore", testo=testo_errore(errore, self.lingua))
             await self._ridisegna(interaction)
             return
         self.bozza, self.nuova = salvata, False
@@ -356,7 +356,7 @@ class PannelloRegole(BaseView):
             try:
                 utente = L.leggi_id(v["utente"])
             except RegolaNonValida as errore:
-                self.messaggio = self.tx("errore", testo=str(errore))
+                self.messaggio = self.tx("errore", testo=testo_errore(errore, self.lingua))
                 await i.response.edit_message(embed=self.schermata_regola(), view=self)
                 return
             esiti = []
@@ -386,8 +386,9 @@ class PannelloRegole(BaseView):
                        "innesco": self._m_innesco}
         return costruttori[sezione]()
 
-    async def _chiudi_modale(self, i: discord.Interaction, errore: RegolaNonValida | None = None) -> None:
-        self.messaggio = self.tx("errore", testo=str(errore)) if errore else ""
+    async def _chiudi_modale(self, i: discord.Interaction, errore: str = "") -> None:
+        """Richiude la finestra; `errore` e' il testo gia' tradotto (vuoto = tutto bene)."""
+        self.messaggio = self.tx("errore", testo=errore) if errore else ""
         await i.response.edit_message(embed=self.schermata_regola(), view=self)
 
     def _m_chi(self) -> ModaleCampi:
@@ -401,7 +402,7 @@ class PannelloRegole(BaseView):
                     eta_account_giorni=L.leggi_intervallo(v["eta"]), nel_server_giorni=L.leggi_intervallo(v["server"]),
                     livello=L.leggi_intervallo(v["livello"], 1000), orari=L.leggi_orario(v["orario"], v["giorni"]))
             except RegolaNonValida as e:
-                return await self._chiudi_modale(i, e)
+                return await self._chiudi_modale(i, testo_errore(e, self.lingua))
             await self._chiudi_modale(i)
 
         return ModaleCampi(self.tx("cosa_chi"), [
@@ -431,7 +432,7 @@ class PannelloRegole(BaseView):
                     az = L.metti_azione(az, azione_da_json({"t": "cancella_ultimi", "n": int(v["ultimi"]), "minuti": 10}))
                 self.bozza = replace(self.bozza, azioni=az)
             except (RegolaNonValida, ValueError) as e:
-                return await self._chiudi_modale(i, e if isinstance(e, RegolaNonValida) else RegolaNonValida(self.tx("serve_numero")))
+                return await self._chiudi_modale(i, testo_errore(e, self.lingua) if isinstance(e, RegolaNonValida) else self.tx("serve_numero"))
             await self._chiudi_modale(i)
 
         return ModaleCampi(self.tx("cosa_sanzioni"), [
@@ -466,7 +467,7 @@ class PannelloRegole(BaseView):
                     az = L.togli_azione(az, "dm_staff")
                 self.bozza = replace(self.bozza, azioni=az)
             except RegolaNonValida as e:
-                return await self._chiudi_modale(i, e)
+                return await self._chiudi_modale(i, testo_errore(e, self.lingua))
             await self._chiudi_modale(i)
 
         return ModaleCampi(self.tx("cosa_messaggi"), [
@@ -506,7 +507,7 @@ class PannelloRegole(BaseView):
                     az = L.togli_azione(az, "ruolo")
                 self.bozza = replace(self.bozza, azioni=az)
             except RegolaNonValida as e:
-                return await self._chiudi_modale(i, e)
+                return await self._chiudi_modale(i, testo_errore(e, self.lingua))
             await self._chiudi_modale(i)
 
         return ModaleCampi(self.tx("cosa_canale"), [
@@ -534,9 +535,9 @@ class PannelloRegole(BaseView):
                 from core.automod_regole_logic import contatore_a_json, contatore_da_json
                 contatore_da_json(contatore_a_json(self.bozza.contatore))
             except ValueError:
-                return await self._chiudi_modale(i, RegolaNonValida(self.tx("serve_numero")))
+                return await self._chiudi_modale(i, self.tx("serve_numero"))
             except RegolaNonValida as e:
-                return await self._chiudi_modale(i, e)
+                return await self._chiudi_modale(i, testo_errore(e, self.lingua))
             await self._chiudi_modale(i)
 
         return ModaleCampi(self.tx("cosa_contatore"), [
@@ -570,7 +571,7 @@ class PannelloRegole(BaseView):
                     dati.update(leggi_soglia_canale(v.get("soglia", "")))
                 self.bozza = replace(self.bozza, innesco=innesco_da_json(dati))
             except RegolaNonValida as e:
-                return await self._chiudi_modale(i_, e)
+                return await self._chiudi_modale(i_, testo_errore(e, self.lingua))
             await self._chiudi_modale(i_)
 
         campi = [
@@ -595,9 +596,9 @@ class PannelloRegole(BaseView):
                 from core.automod_regole_logic import regola_a_json, regola_da_json
                 regola_da_json(regola_a_json(self.bozza))
             except ValueError:
-                return await self._chiudi_modale(i, RegolaNonValida(self.tx("serve_numero")))
+                return await self._chiudi_modale(i, self.tx("serve_numero"))
             except RegolaNonValida as e:
-                return await self._chiudi_modale(i, e)
+                return await self._chiudi_modale(i, testo_errore(e, self.lingua))
             await self._chiudi_modale(i)
 
         return ModaleCampi(self.tx("cosa_gruppo"), [

@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from datetime import datetime
 
+from core.i18n import t
+
 # Tipi di caso che hanno una fine e quindi una durata da cambiare.
 TIPI_CON_DURATA = ("tempban", "timeout", "mute_role")
 MAX_TIMEOUT_S = 28 * 86400  # limite di Discord per il timeout
@@ -23,14 +25,14 @@ def caso_puo_scadere(tipo: str) -> bool:
     return tipo not in TIPI_SENZA_SCADENZA
 
 
-def errore_durata_caso(tipo: str, attivo: bool, secondi: int) -> str | None:
-    """None se si può cambiare la durata, altrimenti il motivo (in italiano)."""
+def errore_durata_caso(tipo: str, attivo: bool, secondi: int, lingua: str = "it") -> str | None:
+    """None se si può cambiare la durata, altrimenti il motivo nella `lingua` di chi legge."""
     if tipo not in TIPI_CON_DURATA:
-        return "Questo tipo di caso non ha una durata: si cambia solo per tempban, timeout e mute."
+        return t("casi_durata_senza", lingua)
     if not attivo:
-        return "Il caso è già finito o è stato revocato."
+        return t("casi_durata_finito", lingua)
     if tipo == "timeout" and secondi > MAX_TIMEOUT_S:
-        return "Il timeout di Discord dura al massimo 28 giorni."
+        return t("casi_durata_timeout_max", lingua)
     return None
 
 

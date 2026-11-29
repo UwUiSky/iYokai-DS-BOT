@@ -14,14 +14,15 @@ import io
 
 from PIL import Image, ImageFilter, UnidentifiedImageError
 
+from core.i18n import ErroreTesto
 from core.safe_image import ImmagineTroppoGrande, apri_in_sandbox
 
 MAX_BYTES = 10 * 1024 * 1024
 MAX_LATO = 4096
 
 
-class ImmagineNonValida(ValueError):
-    pass
+class ImmagineNonValida(ErroreTesto):
+    """L'immagine non va bene. Porta una chiave `ai_img_err_*`: chi la mostra usa `testo_errore(errore, lingua)`."""
 
 
 MAX_BYTES_INVIO = int(9.5 * 1024 * 1024)  # D74: file inviati sotto 9,5 MiB
@@ -35,14 +36,14 @@ def ripulisci(dati: bytes) -> bytes:
     try:
         img = apri_in_sandbox(dati, max_side=MAX_LATO)
     except ImmagineTroppoGrande as exc:
-        raise ImmagineNonValida("Immagine troppo grande.") from exc
+        raise ImmagineNonValida("ai_img_err_troppo_grande") from exc
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
-        raise ImmagineNonValida("Il file non è un'immagine leggibile.") from exc
+        raise ImmagineNonValida("ai_img_err_illeggibile") from exc
     img = img.convert("RGBA" if "A" in img.getbands() else "RGB")
     uscita = io.BytesIO()
     img.save(uscita, format="PNG", optimize=True)
     if uscita.tell() > MAX_BYTES_INVIO:
-        raise ImmagineNonValida("Immagine troppo pesante da mandare.")
+        raise ImmagineNonValida("ai_img_err_pesante")
     return uscita.getvalue()
 
 
@@ -55,9 +56,9 @@ def ingrandisci(dati: bytes, fattore: int = 2) -> tuple[bytes, str]:
         # Punto unico (core/safe_image.py): formati ammessi, pixel controllati prima di decodificare.
         img = apri_in_sandbox(dati, max_side=MAX_LATO)
     except ImmagineTroppoGrande as exc:
-        raise ImmagineNonValida("Immagine troppo grande da ingrandire.") from exc
+        raise ImmagineNonValida("ai_img_err_ingrandire") from exc
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
-        raise ImmagineNonValida("Il file non è un'immagine leggibile.") from exc
+        raise ImmagineNonValida("ai_img_err_illeggibile") from exc
     img = img.convert("RGBA" if "A" in img.getbands() else "RGB")
     scala = max(1.0, min(fattore, MAX_LATO / img.width, MAX_LATO / img.height))
     nuova = img.resize((round(img.width * scala), round(img.height * scala)), Image.LANCZOS)
@@ -71,4 +72,4 @@ def ingrandisci(dati: bytes, fattore: int = 2) -> tuple[bytes, str]:
         nuova.convert("RGB").save(uscita, format="JPEG", quality=qualita)
         if uscita.tell() <= MAX_BYTES:
             return uscita.getvalue(), "jpg"
-    raise ImmagineNonValida("Il risultato supera i 10 MiB.")
+    raise ImmagineNonValida("ai_img_err_risultato")
