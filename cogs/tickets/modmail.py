@@ -112,7 +112,7 @@ class SceltaServerView(BaseView):
     """Menu a tendina nel DM: in quale server vuoi scrivere? Vive 2 minuti, non serve dopo un riavvio."""
 
     def __init__(self, cog: "ModMailCog", utente: discord.abc.User, messaggio: discord.Message, server: list[discord.Guild],
-                 motivi: dict[int, str] | None = None) -> None:
+                 motivi: dict[int, str] | None = None, lingua: str = "it") -> None:
         super().__init__(timeout=120)
         self._cog = cog
         self._utente = utente
@@ -120,7 +120,7 @@ class SceltaServerView(BaseView):
         self._server = {str(g.id): g for g in server}
         self._motivi = motivi or {}  # blocchi recenti (D65, D67): il motivo va nel ticket di quel server
         select = discord.ui.Select(
-            placeholder="Scegli il server...",
+            placeholder=t("modmail_scegli_il_server", lingua),
             options=[discord.SelectOption(label=g.name[:100], value=str(g.id)) for g in server[: logica.MAX_SERVER_NEL_MENU]],
         )
         select.callback = self._scelto
@@ -264,7 +264,8 @@ class ModMailCog(CogConGruppi, commands.Cog):
             files, primo_png = allegati_mostra.file_da(copie)
             if primo_png:
                 embed.set_image(url=f"attachment://{primo_png}")
-            righe = [f"`{nome}` (copia rifatta)" for nome, _ in copie] + righe
+            lingua = await lingua_risposta(guild.id, pubblica=True)
+            righe = [t("modmail_copia_rifatta", lingua, nome=nome) for nome, _ in copie] + righe
             embed.add_field(name=await testo_guild(guild, "modmail_allegato"), value=logica.elenco_righe_allegati(righe), inline=False)
             if not copie and not message.content.strip():
                 return False  # niente di inviabile: lo staff vede la ❌
@@ -301,7 +302,7 @@ class ModMailCog(CogConGruppi, commands.Cog):
                 await self._dm_in_arrivo(message, secondo_giro=True)
             return
         if utente.id in self._menu_aperti:
-            await self._rispondi_dm(message, "Rispondi prima alla domanda qui sopra (scegli o conferma): poi scrivimi di nuovo.")
+            await self._rispondi_dm(message, "modmail_rispondi_prima_alla_domanda")
             return
         # D65, D67: chi scrive dopo un blocco della verifica, o dopo essere stato limitato, apre il ticket con quel
         # server; se i server sono più di uno sceglie da un menu (una conversazione alla volta).
@@ -318,10 +319,10 @@ class ModMailCog(CogConGruppi, commands.Cog):
                 # TKT-084: il server ha tolto la conferma. Siamo già sotto la serratura dell'utente: si apre qui.
                 await self._apri_se_ancora_possibile(guild, utente, message)
                 return
+            lingua = await lingua_risposta(guild.id, utente.id)
             try:
                 await message.channel.send(
-                    f"Vuoi inviare questo messaggio allo staff di **{guild.name}**? "
-                    "Lo leggeranno persone e ti risponderanno qui.",
+                    t("modmail_vuoi_inviare_questo_messaggio_allo", lingua, server=guild.name),
                     view=ConfermaInvioView(self, utente, message, guild),
                 )
                 self._menu_aperti.add(utente.id)
@@ -329,10 +330,11 @@ class ModMailCog(CogConGruppi, commands.Cog):
                 logger.info("Conferma non consegnata all'utente %s", utente.id)
             return
         scelta = [g for g in candidati if g.id in decisione.guild_ids]
+        lingua = await lingua_risposta(None, utente.id)
         try:
             await message.channel.send(
-                "In quale server vuoi scrivere allo staff?",
-                view=SceltaServerView(self, utente, message, scelta),
+                t("modmail_in_quale_server_vuoi_scrivere", lingua),
+                view=SceltaServerView(self, utente, message, scelta, lingua=lingua),
             )
             self._menu_aperti.add(utente.id)
         except discord.HTTPException:
@@ -352,10 +354,11 @@ class ModMailCog(CogConGruppi, commands.Cog):
             await verify_blocchi_repo.cancella_del_server(utente.id, guild.id)
             await self._apri(guild, utente, message, motivo=motivo)
             return True
-        testo = t("modmail_scegli_server_blocco", await lingua_risposta(None, utente.id))
+        lingua = await lingua_risposta(None, utente.id)
+        testo = t("modmail_scegli_server_blocco", lingua)
         try:
             await message.channel.send(testo, view=SceltaServerView(
-                self, utente, message, [g for g, _ in blocchi], motivi={g.id: m for g, m in blocchi}))
+                self, utente, message, [g for g, _ in blocchi], motivi={g.id: m for g, m in blocchi}, lingua=lingua))
             self._menu_aperti.add(utente.id)
         except discord.HTTPException:
             logger.info("Menu dei server bloccati non consegnato all'utente %s", utente.id)
@@ -379,7 +382,7 @@ class ModMailCog(CogConGruppi, commands.Cog):
         self, guild: discord.Guild, utente: discord.abc.User, primo: discord.Message, motivo: str | None = None
     ) -> None:
         if not await self._server_ok(guild, utente):
-            await self._rispondi_dm(primo, "Questo server non accetta messaggi dal ModMail adesso.")
+            await self._rispondi_dm(primo, "modmail_server_non_accetta", guild.id)
             return
         if motivo is not None:  # scelto fra i server del blocco: quel blocco ha aperto il suo ticket
             await verify_blocchi_repo.cancella_del_server(utente.id, guild.id)
@@ -394,7 +397,7 @@ class ModMailCog(CogConGruppi, commands.Cog):
         categoria_id = await modmail_repo.categoria(guild.id)
         categoria = guild.get_channel(categoria_id) if categoria_id else None
         if not isinstance(categoria, discord.CategoryChannel):
-            await self._rispondi_dm(primo, "Il ModMail di questo server non è configurato: riprova più tardi.")
+            await self._rispondi_dm(primo, "modmail_non_configurato", guild.id)
             return
         esistente = await modmail_repo.aperta_dell_utente(utente.id)
         if esistente is not None:
@@ -420,7 +423,7 @@ class ModMailCog(CogConGruppi, commands.Cog):
             )
         except discord.HTTPException:
             logger.warning("Canale ModMail non creato nel server %s", guild.id)
-            await self._rispondi_dm(primo, "Non riesco ad aprire la conversazione adesso: riprova più tardi.")
+            await self._rispondi_dm(primo, "modmail_non_riesco_ad_aprire", guild.id)
             return
 
         try:
@@ -436,32 +439,32 @@ class ModMailCog(CogConGruppi, commands.Cog):
             return
 
         opzioni = await modmail_repo.opzioni(guild.id)
+        lingua = await lingua_risposta(guild.id, pubblica=True)
         intestazione = discord.Embed(
-            title="Nuova conversazione ModMail",
+            title=t("modmail_nuova_conversazione_modmail", lingua),
             description=(
-                f"{utente.mention} (`{utente.id}`) ha scritto in privato.\n"
-                + await testo_guild(guild, "modmail_intestazione_inoltra" if opzioni.inoltra_tutto else "modmail_intestazione")
+                t("modmail_ha_scritto_in_privato", lingua, mention=utente.mention, id=utente.id, istruzioni=await testo_guild(guild, "modmail_intestazione_inoltra" if opzioni.inoltra_tutto else "modmail_intestazione"))
             ),
             color=COLORE_STAFF,
         )
-        intestazione.add_field(name="Account creato", value=discord.utils.format_dt(utente.created_at, "R"))
+        intestazione.add_field(name=t("app_profilo_creato", lingua), value=discord.utils.format_dt(utente.created_at, "R"))
         if motivo:  # D65, D67: il blocco della verifica o la limitazione (account rubato) che l'ha portato qui
-            intestazione.add_field(name="Blocco o limitazione", value=motivo[:1024], inline=False)
+            intestazione.add_field(name=t("modmail_blocco_o_limitazione", lingua), value=motivo[:1024], inline=False)
         membro = guild.get_member(utente.id)
         if membro is not None and membro.joined_at is not None:
-            intestazione.add_field(name="Nel server dal", value=discord.utils.format_dt(membro.joined_at, "R"))
+            intestazione.add_field(name=t("modmail_nel_server_dal", lingua), value=discord.utils.format_dt(membro.joined_at, "R"))
         try:
             await canale.send(embed=intestazione, allowed_mentions=SENZA_MENZIONI)
         except discord.HTTPException:
             logger.warning("Intestazione ModMail non inviata in %s", canale.id)
         await self._inoltra_allo_staff(thread, primo, canale)
-        await self._rispondi_dm(
-            primo, f"Messaggio ricevuto da **{guild.name}**. Lo staff ti risponderà qui, in privato."
-        )
+        await self._rispondi_dm(primo, "modmail_messaggio_ricevuto", guild.id, server=guild.name)
 
-    async def _rispondi_dm(self, messaggio: discord.Message, testo: str) -> None:
+    async def _rispondi_dm(self, messaggio: discord.Message, chiave: str, guild_id: int | None = None, **valori) -> None:
+        """Una risposta di servizio nel DM, nella lingua della persona (o del server, se lo conosciamo)."""
         try:
-            await messaggio.channel.send(testo)
+            lingua = await lingua_risposta(guild_id, messaggio.author.id)
+            await messaggio.channel.send(t(chiave, lingua, **valori))
         except discord.HTTPException:
             logger.info("DM di servizio non consegnato (utente %s)", messaggio.author.id)
 
@@ -481,14 +484,15 @@ class ModMailCog(CogConGruppi, commands.Cog):
         )
         embed.set_author(name=str(message.author)[:256], icon_url=message.author.display_avatar.url)
         files: list[discord.File] = []
+        lingua = await lingua_risposta(thread.guild_id, pubblica=True)
         if message.attachments:
             # D74: mai il link all'originale. Immagini, PDF, audio, video e testo: copia rifatta dalla sandbox; il resto: riga di scheda o di avviso.
             copie, righe = await allegati_mostra.prepara(message.attachments, thread.guild_id, con_video=True)
             files, primo_png = allegati_mostra.file_da(copie)
             if primo_png:
                 embed.set_image(url=f"attachment://{primo_png}")
-            righe = [f"`{nome}` (copia rifatta)" for nome, _ in copie] + righe
-            embed.add_field(name="Allegati", value=logica.elenco_righe_allegati(righe), inline=False)
+            righe = [t("modmail_copia_rifatta", lingua, nome=nome) for nome, _ in copie] + righe
+            embed.add_field(name=t("modmail_allegati", lingua), value=logica.elenco_righe_allegati(righe), inline=False)
         try:
             await canale.send(embed=embed, files=files, allowed_mentions=SENZA_MENZIONI)
         except discord.NotFound:
@@ -496,7 +500,7 @@ class ModMailCog(CogConGruppi, commands.Cog):
             return False
         except discord.HTTPException:
             logger.warning("Inoltro ModMail non riuscito in %s", thread.channel_id)
-            await self._rispondi_dm(message, "Non sono riuscito a consegnare il messaggio allo staff: riprova.")
+            await self._rispondi_dm(message, "modmail_non_consegnato_allo_staff", thread.guild_id)
             return True
         try:
             await message.add_reaction("✅")
@@ -726,7 +730,7 @@ class ModMailCog(CogConGruppi, commands.Cog):
             else:
                 await self._canale_sparito(thread)
         await interaction.followup.send(
-            f"{utente.mention} non può più usare il ModMail." + (" Conversazione aperta chiusa." if chiusa else ""),
+            await testo_per(interaction, "modmail_non_puo_piu_usare_il", mention=utente.mention, chiusa=await testo_per(interaction, "modmail_conversazione_chiusa") if chiusa else ""),
             ephemeral=True,
             allowed_mentions=SENZA_MENZIONI,
         )
@@ -792,7 +796,7 @@ class ModMailCog(CogConGruppi, commands.Cog):
             else:
                 embed.add_field(
                     name=await testo_per(interaction, "modmail_allegato", pubblica=True),
-                    value=f"`{logica.taglia(copie[0][0], 60)}` (copia rifatta)",
+                    value=await testo_per(interaction, "modmail_copia_rifatta", pubblica=True, nome=logica.taglia(copie[0][0], 60)),
                 )
         try:
             utente = guild.get_member(thread.user_id) or await self.bot.fetch_user(thread.user_id)
@@ -807,7 +811,7 @@ class ModMailCog(CogConGruppi, commands.Cog):
             )
             return
         eco = discord.Embed(description=testo, color=COLORE_STAFF)
-        eco.set_author(name=f"{interaction.user.display_name} → utente" + (" (anonimo)" if anonimo else ""))
+        eco.set_author(name=await testo_per(interaction, "modmail_utente", display_name=interaction.user.display_name, anonimo=await testo_per(interaction, "modmail_anonimo") if anonimo else ""))
         await interaction.followup.send(embed=eco, allowed_mentions=SENZA_MENZIONI)
 
     @comando_di_gruppo("ticket", nome="dm-chiudi", descrizione="Chiudi questa conversazione ModMail.")

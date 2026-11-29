@@ -110,3 +110,12 @@ Prossimo passo: blocco finito e pubblicato; resta la prova su Discord (servizio 
 - FATTO: cricchetto AST `tests/test_cricchetto_frasi_nel_codice.py` (+ `tests/support/frasi_nel_codice.py`), `KNOWN_FRASI` per file (solo scende), owner_premium esente (motivato), Choice/opzioni esclusi (D3). `test_i18n_limiti` esteso (bottoni, tendine, campi, finestre, footer; chiavi `t(...)`/`testo_guild`). Cog `utility/` convertiti (91 chiavi, 10 lingue).
 - RESTA: ~600 frasi in ~100 file (elenco = KNOWN_FRASI). Strumenti nello scratchpad (conv.py = codemod, callers.py, merge.py): codemod per funzioni async con `interaction`/`guild`, funzioni sincrone prendono `lingua: str = "it"`; restano a mano: attributi di classe (TextInput/Modal title), frasi composte, variabili con testo italiano, dizionari di etichette.
 - Trappole: DM e `.send` fuori da interazione = `pubblica=True`; percorsi comandi sempre `{cmd:...}`; `t` come variabile nel file blocca il codemod.
+
+## Blocco D1-bis frasi-resto (ramo feat/frasi-resto, DB iyokai_wfrasiresto) — 28/11/2026
+Scheda: /home/user/consiglio/schede/D1bis_frasi.md. Area: logging, leveling, tickets, utility (owner_premium escluso), voice_temp, core vari.
+- FATTI (scanner a 0): leveling (tutti i file), logging/basic_logs, log_config, logs_query, tickets/modmail, opzioni, risposte, tickets.py. Test mirati verdi.
+- NON toccato: `cogs/logging/message_logs.py` (19 frasi, e' del blocco B: chiedere all'orchestratore).
+- RESTA: voice_temp (8), utility (41), core (16: alert_options_logic, backup_queue_worker, channel_router, economia_registro, monthly_winners_announcer, sondaggio_premio, starboard_logic, support_service, ui_base).
+- Strumenti (scratchpad /tmp/claude-0/s, si perdono): conv.py (piano/imposta/applica/trad/lingua), mancanti.py (chiavi usate e non nel catalogo), ratchet.py (abbassa KNOWN_FRASI). NON rilanciare `piano` dopo `applica`: perde i testi.
+- Frasi invisibili allo scanner rimaste (da fare nel passo dopo): avvisi di sistema dei ticket (`avviso=`), `titoli=` di Modal, dizionari (INTERRUTTORI di log_config, MENU/TITOLI di progressi, DESCRIZIONE_TIPO), `_NOMI_*` di leveling presi dalle Choice, `_etichetta_*`.
+- Trappola: in tickets.py `avviso.replace("Questo canale verra' eliminato a breve.", ...)` dipende dal testo italiano (avvisi ancora in italiano).
