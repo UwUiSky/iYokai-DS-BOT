@@ -89,7 +89,7 @@ class _Musica:
     async def rilascia_se_libero(self, *a):
         pass
 
-    async def entra_in_canale(self, canale, nodo, volume=None, sordo=True):
+    async def entra_in_canale(self, canale, nodo, volume=None, sordo=True, lingua="it"):
         self.ingressi.append(sordo)
         player = SimpleNamespace(channel=canale, playing=False, queue=SimpleNamespace(is_empty=True))
         self.worker_guild.voice_client = player
