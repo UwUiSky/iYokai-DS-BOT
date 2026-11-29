@@ -209,6 +209,7 @@ async def test_meme_modulo_genera_l_immagine(cog):
     Image.new("RGB", (200, 200), (10, 20, 30)).save(buffer, format="PNG")
     allegato = MagicMock(spec=discord.Attachment)
     allegato.read = AsyncMock(return_value=buffer.getvalue())
+    allegato.size = len(buffer.getvalue())
     modulo = msg.MemeModal(allegato)
     modulo.alto._value, modulo.basso._value = "ciao", ""
     i = _i()

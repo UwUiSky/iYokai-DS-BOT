@@ -18,6 +18,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from cogs.utility.premium_server import SOTTOGRUPPO_PREMIUM
+from core.allegati_cancello import leggi_allegato
 from core.bot_aspetto import MAX_BIO, MAX_IMMAGINE, applica_aspetto
 from core.bot_ready import attendi_bot_pronto
 from core.command_groups import CogConGruppi, comando_di_gruppo
@@ -238,7 +239,7 @@ class MarchioCog(CogConGruppi, commands.Cog):
                 await interaction.followup.send(await testo_per(interaction, "asp_immagine_grande"), ephemeral=True)
                 return
             try:
-                campi[nome] = await allegato.read()
+                campi[nome] = await leggi_allegato(allegato)
             except discord.HTTPException:  # allegato scaduto o Discord non risponde
                 await interaction.followup.send(await testo_per(interaction, "asp_allegato_errore"), ephemeral=True)
                 return

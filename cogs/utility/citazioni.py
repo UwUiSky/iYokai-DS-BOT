@@ -9,6 +9,7 @@ Funzioni coperte: catalogo #128 UTL-206, 207, 222, 229 (D69, B16); FUN-030 (`cas
 
 from __future__ import annotations
 
+from core.allegati_cancello import leggi_allegato
 from core.comandi_diretti import percorso_vero
 
 import io
@@ -212,7 +213,7 @@ class CitazioniCog(CogConGruppi, commands.Cog):
             await interaction.response.defer(ephemeral=True)
             posti = MAX_PER_SERVER - await citazioni_repo.conta(guild_id)
             try:
-                righe = leggi_importazione(await file.read(), max(posti, 0))
+                righe = leggi_importazione(await leggi_allegato(file), max(posti, 0))
             except ImportCitazioniErrato as errore:
                 await interaction.followup.send(await testo_per(interaction, f"citazioni_{errore}"), ephemeral=True)
                 return

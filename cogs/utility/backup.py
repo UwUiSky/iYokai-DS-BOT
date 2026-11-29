@@ -25,6 +25,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core.allegati_cancello import leggi_allegato
 from core.moderation_shadowban import add_roles_se_libero
 from core import backup_modelli_logic as modelli
 from core import backup_pulizia_logic as pulizia
@@ -1555,7 +1556,7 @@ class BackupCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer(ephemeral=True)
         try:
-            contenuto = await file.read()
+            contenuto = await leggi_allegato(file)
         except discord.HTTPException:
             await interaction.followup.send(await testo_per(interaction, "backup_non_riesco_leggere_il_file"), ephemeral=True)
             return

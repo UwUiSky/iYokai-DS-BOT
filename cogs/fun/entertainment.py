@@ -43,6 +43,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core.allegati_cancello import leggi_allegato
 from core.animal_fetcher import animal_fetcher
 from core.classic_entertainment_logic import (
     FACTS_ANIMALI,
@@ -137,7 +138,7 @@ class EntertainmentCog(CogConGruppi, commands.Cog):
         """
         try:
             if image is not None:
-                return await image.read()
+                return await leggi_allegato(image)
             soggetto = utente or interaction.user
             return await soggetto.display_avatar.read()
         except discord.HTTPException:

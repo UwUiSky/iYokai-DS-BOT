@@ -20,6 +20,7 @@ from discord.ext import commands
 
 from cogs.fun.entertainment import MODULE_FUN
 from cogs.leveling._pagine import invia_lista
+from core.allegati_cancello import leggi_allegato
 from core import fun_gare_logic as gare
 from core import quiz_logic as q
 from core.command_access import Livello, richiedi
@@ -224,7 +225,7 @@ class QuizCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer(ephemeral=True)
         try:
-            domande = q.leggi_file(await file.read(), file.filename or "")
+            domande = q.leggi_file(await leggi_allegato(file), file.filename or "")
         except q.FileErrato as errore:
             await interaction.followup.send(await testo_per(interaction, str(errore)))
             return

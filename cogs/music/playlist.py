@@ -20,6 +20,7 @@ import wavelink
 from discord import app_commands
 from discord.ext import commands
 
+from core.allegati_cancello import leggi_allegato
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.i18n import testo_per
 from core.music_playlist_logic import (
@@ -540,7 +541,7 @@ class MusicPlaylistCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer(ephemeral=True)
         try:
-            contenuto = await file.read()
+            contenuto = await leggi_allegato(file)
         except discord.HTTPException:
             await interaction.followup.send(await testo_per(interaction, "playlist_non_riesco_leggere_il_file"), ephemeral=True)
             return

@@ -38,6 +38,7 @@ from cogs.tickets.tickets import (
     _is_ticket_staff,
     _support_role_ids,
 )
+from core.allegati_cancello import AllegatiSottoCarico, leggi_allegato
 from core import channel_router as router
 from core import ticket_ai_logic as ai_logica
 from core import ticket_ai_parole_logic as ai_parole
@@ -436,9 +437,9 @@ class RisposteStandardCog(CogConGruppi, commands.Cog):
         totale = 0
         for i in logica.allegati_da_scaricare([a.size for a in allegati]):
             try:
-                contenuto = await allegati[i].read()
-            except discord.HTTPException:
-                continue
+                contenuto = await leggi_allegato(allegati[i])
+            except (discord.HTTPException, AllegatiSottoCarico):
+                continue  # file sparito o cancello pieno: l'allegato non si ricarica
             copia, d = await esamina_allegato(
                 contenuto, allegati[i].filename, getattr(allegati[i], "content_type", None),
                 messaggio.guild.id if getattr(messaggio, "guild", None) else 0, con_video=True,

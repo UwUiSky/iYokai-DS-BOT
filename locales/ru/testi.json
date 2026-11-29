@@ -7211,5 +7211,8 @@
   "antinuke_azione_titolo": "🛡️ Анти-Нюк — {azione} (случай #{numero})",
   "antiraid_dm_ingresso": "Вход на {server}",
   "amstat_phishing": "**Анти-фишинг**: {on} (сокращатели {acc}, приглашения для взрослых {adulti})",
-  "amparole_nick_fallito": "не удалось (права или иерархия)"
+  "amparole_nick_fallito": "не удалось (права или иерархия)",
+  "err_allegati_sotto_carico": "Бот сейчас обрабатывает слишком много файлов, поэтому ваш файл не был загружен. Повторите попытку чуть позже.",
+  "allegato_non_copiato_carico": "вложение не скопировано: бот перегружен",
+  "allegato_non_copiato_carico_nome": "`{nome}`: вложение не скопировано, бот перегружен"
 }

@@ -17,6 +17,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core.allegati_cancello import leggi_allegato
 from core.config import config
 from core.duration_logic import format_duration, parse_duration
 from core.i18n import lingua_interazione, t, testo_per
@@ -117,7 +118,7 @@ class MemeModal(BaseModal):
         privata = await risposta_privata(interaction.user.id)
         await interaction.response.defer(ephemeral=privata)
         try:
-            dati = await self.allegato.read()
+            dati = await leggi_allegato(self.allegato)
         except discord.HTTPException:
             await interaction.followup.send(await testo_per(interaction, "app_immagine_non_scaricata"), ephemeral=True)
             return

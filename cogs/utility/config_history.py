@@ -20,6 +20,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from cogs.utility.azzeramento_dati import ConfermaNomeModal, quando as quando_azz
+from core.allegati_cancello import leggi_allegato
 from core import azzeramento_dati_logic as azzeramento_logica
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.config import config as config_bot
@@ -955,7 +956,7 @@ class ConfigHistoryCog(CogConGruppi, commands.Cog):
             )
             return
 
-        grezzo = await file.read()
+        grezzo = await leggi_allegato(file)
         try:
             dati = leggi_json_import(grezzo)
         except (ValueError, RecursionError):

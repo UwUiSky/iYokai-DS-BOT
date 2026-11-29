@@ -60,6 +60,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from cogs.moderation.ban_appeal import offri_appello_in_dm
+from core.allegati_cancello import AllegatiSottoCarico, leggi_allegato
 from core.allegati_tipo_logic import nome_pulito
 from core import bot_roles
 from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
@@ -1122,9 +1123,9 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
                 )
                 continue
             try:
-                image_bytes = await attachment.read()
-            except discord.HTTPException:
-                continue
+                image_bytes = await leggi_allegato(attachment)
+            except (discord.HTTPException, AllegatiSottoCarico):
+                continue  # cancello pieno: niente miniatura di questo allegato
 
             thumbnail_bytes = await self._miniatura_sicura(
                 image_bytes, attachment.filename, attachment.content_type, guild_id

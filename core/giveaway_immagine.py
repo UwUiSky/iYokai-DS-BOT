@@ -16,6 +16,7 @@ import logging
 
 import discord
 
+from core.allegati_cancello import leggi_allegato
 from core.giveaway_logic import NOME_FILE_IMMAGINE
 from core.immagini_byte_logic import PULITA
 from core.immagini_pipeline import analizza_immagine
@@ -29,7 +30,7 @@ ERRORE_IMMAGINE = "giveaway_immagine_non_valida"
 async def conserva_allegato(allegato: discord.Attachment, guild_id: int) -> tuple[int | None, str | None]:
     """Ritorna (id della copia conservata, None) oppure (None, chiave del testo d'errore). Mai l'originale."""
     try:
-        dati = await allegato.read()
+        dati = await leggi_allegato(allegato)
     except discord.HTTPException:
         logger.warning("Immagine del giveaway non scaricata", exc_info=True)
         return None, ERRORE_IMMAGINE

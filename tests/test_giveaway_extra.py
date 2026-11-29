@@ -406,7 +406,7 @@ async def test_riestrai_senza_permesso(monkeypatch):
 def _allegato(dati=b"originale-non-controllato"):
     a = MagicMock()
     a.read = AsyncMock(return_value=dati)
-    a.filename, a.content_type = "x.png", "image/png"
+    a.filename, a.content_type, a.size = "x.png", "image/png", len(dati)
     return a
 
 

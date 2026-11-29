@@ -16,6 +16,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core.allegati_cancello import leggi_allegato
 from core import bot_identita
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.i18n import testo_per
@@ -79,7 +80,7 @@ class IdentitaBotCog(CogConGruppi, commands.Cog):
                     await interaction.followup.send(await testo_per(interaction, "idn_logo_grande"), ephemeral=True)
                     return
                 try:
-                    campi["logo"] = await logo.read()
+                    campi["logo"] = await leggi_allegato(logo)
                 except discord.HTTPException:
                     await interaction.followup.send(await testo_per(interaction, "idn_logo_non_valido"), ephemeral=True)
                     return

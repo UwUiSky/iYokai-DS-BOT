@@ -16,6 +16,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core.allegati_cancello import leggi_allegato
 from core.moderation_shadowban import add_roles_se_libero
 from core.channel_access import PERMESSI_DI_REAZIONE, motivo_se_il_bot_non_puo
 from core.command_access import Livello, puo_usare, richiedi
@@ -394,7 +395,7 @@ class ConteggioCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer(ephemeral=True)
         try:
-            righe = leggi_importazione(await file.read(), file.filename or "")
+            righe = leggi_importazione(await leggi_allegato(file), file.filename or "")
         except ImportErrato as errore:
             await interaction.followup.send(await testo_per(interaction, str(errore)))
             return

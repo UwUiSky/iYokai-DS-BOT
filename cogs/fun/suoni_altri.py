@@ -20,6 +20,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core.allegati_cancello import leggi_allegato
 from core import suoni_altri_logic as logica
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
@@ -183,7 +184,7 @@ class SuoniAltriCog(CogConGruppi, commands.Cog):
             return
         self.tetto.segna(interaction.user.id)
         try:
-            dati = await oggetto.read()
+            dati = await leggi_allegato(oggetto)
         except (discord.HTTPException, OSError):
             dati = None
         if not dati:

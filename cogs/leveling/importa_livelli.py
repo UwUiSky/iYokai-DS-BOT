@@ -18,6 +18,7 @@ from discord.ext import commands
 
 from cogs.leveling.azzeramenti import _avvia_sincronia
 from cogs.leveling.leveling import _comando_rifiutato
+from core.allegati_cancello import leggi_allegato
 from core.command_groups import SOTTOGRUPPI, CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
 from core.i18n import testo_per
 from core.livelli_import_logic import MAX_BYTE_FILE, MAX_RIGHE, ImportNonValido, leggi_file
@@ -47,7 +48,7 @@ class ImportaLivelliCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer(ephemeral=True)
         try:
-            righe = leggi_file(await file.read(), file.filename)
+            righe = leggi_file(await leggi_allegato(file), file.filename)
         except ImportNonValido as errore:
             await interaction.followup.send(await testo_per(interaction, "liv_import_errore", errore=str(errore)[:500]), ephemeral=True)
             return

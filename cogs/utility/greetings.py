@@ -19,6 +19,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core.allegati_cancello import leggi_allegato
 from core import channel_router as router
 from core.command_access import Livello, autocomplete_protetto
 from core.command_groups import CogConGruppi, comando_di_gruppo
@@ -247,7 +248,7 @@ class UsciteModal(BaseModal, title="Ban e addio: cosa esce e la grafica"):
             allegato = caricati[0]
             if allegato.size > uscite.MAX_BYTE_GRAFICA:
                 return None, t("greetings_grafica_file_pesa", lingua, tipo=tipo)
-            dati = await allegato.read()
+            dati = await leggi_allegato(allegato)
             estensione, errore = await run_image_task(uscite.valida_file, dati, lingua)
             if errore:
                 return None, t("greetings_grafica_errore", lingua, tipo=tipo, errore=errore)
@@ -925,7 +926,7 @@ class GreetingsCog(CogConGruppi, commands.Cog):
         pronto = None
         if sfondo is not None:
             try:
-                pronto = await run_image_task(prepara_sfondo, await sfondo.read())
+                pronto = await run_image_task(prepara_sfondo, await leggi_allegato(sfondo))
             except ImmagineTroppoGrande:
                 await interaction.followup.send(
                     await testo_per(interaction, "greetings_lo_sfondo_ha_troppi_pixel"), ephemeral=True

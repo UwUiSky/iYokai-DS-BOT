@@ -7211,5 +7211,8 @@
   "antinuke_azione_titolo": "🛡️ Anti-Nuke — {azione} (caso #{numero})",
   "antiraid_dm_ingresso": "Ingreso en {server}",
   "amstat_phishing": "**Anti-phishing**: {on} (acortadores {acc}, invitaciones para adultos {adulti})",
-  "amparole_nick_fallito": "fallido (permisos o jerarquía)"
+  "amparole_nick_fallito": "fallido (permisos o jerarquía)",
+  "err_allegati_sotto_carico": "El bot está procesando demasiados archivos ahora mismo y no se ha descargado el tuyo. Inténtalo de nuevo en un momento.",
+  "allegato_non_copiato_carico": "adjunto no copiado: el bot está bajo carga",
+  "allegato_non_copiato_carico_nome": "`{nome}`: adjunto no copiado, el bot está bajo carga"
 }
