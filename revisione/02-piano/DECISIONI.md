@@ -1901,3 +1901,18 @@ interfaccia: sono lunghe, hanno una trama e dipendono dal tema del server. Per o
 dedicato ai contenuti (una storia per tema, in 10 lingue). Le storie che scrive l'AI seguono già la lingua della richiesta
 (`riconosci_lingua`). Tutto il resto del dungeon (titoli, bottoni, esiti, errori) è nei file delle lingue.
 Stesso criterio per i prompt mandati all'AI («Base di conoscenza», `ISTRUZIONI`): non sono testi per gli utenti e restano in italiano.
+
+## D150 — Cosa resta in italiano nei testi nascosti (blocco D1-ter nascoste-livelli, #77), 29/11/2026, opzione consigliata, da confermare dall'owner
+
+Tre cose restano in italiano di proposito, perché non sono frasi di interfaccia per gli utenti:
+- **Nome e descrizione dei moduli premium** (`PremiumModule.display_name` e `description` nel registro, in tutti i cog): sono un registro
+  interno, mostrato solo dentro i messaggi sul livello di abbonamento. Si traducono quando il registro avrà una traduzione per modulo.
+- **Dati già salvati nel database e mostrati così come sono**: le causali del registro dei movimenti di `/level movimenti`, i nomi delle copie
+  di backup, i passi di avanzamento di un caricamento (`passo`), i motivi dell'audit log di Discord e i log (`logger.*`).
+- **Dati di gioco**: i nomi di colture, mobili e simboli di `/giochi-mondo` (sono anche valori delle scelte dei comandi).
+- **Scritte disegnate dentro un'immagine** (`core/rank_card_image.py`: «LIV», «XP totali», «Livello massimo», «Nessuna presentazione.»): il font
+  dell'immagine ha solo i caratteri latini; tradurle in giapponese, coreano, russo o cinese darebbe quadratini. Si traducono quando l'immagine
+  userà un font con tutti i caratteri.
+
+Tutte le altre frasi nascoste (errori restituiti da funzioni, etichette di bottoni, note di caricamenti, riepiloghi) passano dai file delle lingue:
+gli errori portano la chiave (`ErroreTesto`, `TestoConChiave`) e chi li mostra li traduce nella lingua di chi legge.

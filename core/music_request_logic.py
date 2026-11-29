@@ -12,6 +12,7 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass, field
 
+from core.i18n import t
 from core.music_logic import build_progress_bar, format_duration, truncate_title
 
 # LIM-21 e Parte 4: titolo dell'embed 256, descrizione 4096, campo 1024.
@@ -33,10 +34,11 @@ MODO_TRACCIA = "traccia"
 MODO_CODA = "coda"
 # Ordine del bottone "ripeti": normale -> traccia -> coda -> normale.
 _GIRO_RIPETI = {MODO_NORMALE: MODO_TRACCIA, MODO_TRACCIA: MODO_CODA, MODO_CODA: MODO_NORMALE}
+# Modo -> chiave del testo (si traduce dove si mostra).
 ETICHETTA_MODO = {
-    MODO_NORMALE: "spenta",
-    MODO_TRACCIA: "🔂 brano",
-    MODO_CODA: "🔁 coda",
+    MODO_NORMALE: "music_player_modo_spenta",
+    MODO_TRACCIA: "music_player_modo_brano",
+    MODO_CODA: "music_player_modo_coda",
 }
 
 
@@ -60,21 +62,18 @@ class StatoPlayer:
     canale_vocale: str | None = None
 
 
-def contenuto_player(stato: StatoPlayer | None) -> dict:
+def contenuto_player(stato: StatoPlayer | None, lingua: str = "it") -> dict:
     """
     Titolo, descrizione e campi dell'embed del player, entro i limiti di
     Discord. Senza stato (nessuna sessione) il player dice come si usa.
     """
     if stato is None or stato.titolo is None:
         return {
-            "titolo": "🎵 Nessun brano in riproduzione",
-            "descrizione": (
-                "Entra in un canale vocale e scrivi qui il titolo di un brano o un link: "
-                "finisce in coda. Puoi anche allegare un file audio."
-            ),
+            "titolo": t("music_player_nessun_brano", lingua),
+            "descrizione": t("music_player_come_si_usa", lingua),
             "campi": [],
         }
-    stato_testo = "⏸️ In pausa" if stato.in_pausa else "▶️ In riproduzione"
+    stato_testo = t("music_player_in_pausa" if stato.in_pausa else "music_player_in_riproduzione", lingua)
     barra = build_progress_bar(stato.posizione_ms, stato.durata_ms) if stato.durata_ms else ""
     descrizione = f"{stato_testo}"
     if stato.autore:
@@ -88,13 +87,13 @@ def contenuto_player(stato: StatoPlayer | None) -> dict:
     ]
     altri = stato.in_coda - len(righe)
     if altri > 0:
-        righe.append(f"… e altri {altri}")
+        righe.append(t("pagine_e_altri", lingua, fuori=altri))
     campi = [
-        ("In coda", truncate_title("\n".join(righe) or "Coda vuota", CAMPO_MAX)),
-        ("Ripetizione", ETICHETTA_MODO.get(stato.modo, ETICHETTA_MODO[MODO_NORMALE])),
+        (t("music_player_in_coda", lingua), truncate_title("\n".join(righe) or t("music_player_coda_vuota", lingua), CAMPO_MAX)),
+        (t("music_player_ripetizione", lingua), t(ETICHETTA_MODO.get(stato.modo, ETICHETTA_MODO[MODO_NORMALE]), lingua)),
     ]
     if stato.canale_vocale:
-        campi.append(("Canale", truncate_title(stato.canale_vocale, 100)))
+        campi.append((t("music_player_canale", lingua), truncate_title(stato.canale_vocale, 100)))
     return {
         "titolo": truncate_title(f"🎶 {stato.titolo}", TITOLO_MAX),
         "descrizione": descrizione,

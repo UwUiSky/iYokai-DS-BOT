@@ -23,6 +23,8 @@ import re
 from dataclasses import dataclass
 from urllib.parse import urlparse
 
+from core.i18n import t
+
 # Lavalink 4.2.0 o successivo: cifratura vocale DAVE, obbligatoria da
 # 01/03/2026 (D10, LIM-54).
 MIN_LAVALINK_VERSION = (4, 2, 0)
@@ -348,25 +350,20 @@ def paginate_lines(righe: list[str], max_chars: int = 3500, max_lines: int = 25)
     return pagine
 
 
-MSG_CANALE_PALCO = (
-    "Questo è un canale palco: i music bot non possono suonarci. "
-    "Usa un canale vocale normale."
-)
-MSG_TEMPO_SCADUTO = (
-    "Il music bot non è riuscito a entrare nel canale vocale in tempo "
-    "(Discord non ha risposto). Riprova tra poco."
-)
+def msg_canale_palco(lingua: str = "it") -> str:
+    return t("music_msg_canale_palco", lingua)
 
 
-def msg_canale_pieno(presenti: int, limite: int) -> str:
-    return (
-        f"Il canale vocale è pieno ({presenti}/{limite}): il music bot non può "
-        "entrare. Libera un posto o alza il limite del canale."
-    )
+def msg_tempo_scaduto(lingua: str = "it") -> str:
+    return t("music_msg_tempo_scaduto", lingua)
+
+
+def msg_canale_pieno(presenti: int, limite: int, lingua: str = "it") -> str:
+    return t("music_msg_canale_pieno", lingua, presenti=presenti, limite=limite)
 
 
 def voice_join_problem(
-    *, is_stage: bool, user_limit: int, presenti: int, puo_superare_limite: bool
+    *, is_stage: bool, user_limit: int, presenti: int, puo_superare_limite: bool, lingua: str = "it"
 ) -> str | None:
     """
     LIM-34: il messaggio da mostrare PRIMA di provare a entrare, o None
@@ -374,7 +371,7 @@ def voice_join_problem(
     abbia Muovi membri/Amministratore, che aggira il limite).
     """
     if is_stage:
-        return MSG_CANALE_PALCO
+        return msg_canale_palco(lingua)
     if user_limit and presenti >= user_limit and not puo_superare_limite:
-        return msg_canale_pieno(presenti, user_limit)
+        return msg_canale_pieno(presenti, user_limit, lingua)
     return None

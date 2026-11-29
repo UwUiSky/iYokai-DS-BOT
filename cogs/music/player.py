@@ -80,7 +80,7 @@ from core.music_logic import (
     EMBED_DESCRIPTION_LIMIT,
     MAX_PLAYLIST_TRACKS,
     MSG_QUERY_RIFIUTATA,
-    MSG_TEMPO_SCADUTO,
+    msg_tempo_scaduto,
     QUERY_RIFIUTATA,
     QUERY_SPOTIFY,
     QUERY_TESTO,
@@ -538,6 +538,7 @@ class MusicCog(CogConGruppi, commands.Cog):
             puo_superare_limite=bool(
                 permessi and (permessi.administrator or permessi.move_members)
             ),
+            lingua=lingua,
         )
         if problema:
             return None, problema
@@ -548,7 +549,7 @@ class MusicCog(CogConGruppi, commands.Cog):
                 cls=functools.partial(PlayerCapitoli, nodes=[nodo]), self_deaf=sordo
             )
         except (asyncio.TimeoutError, wavelink.exceptions.ChannelTimeoutException):
-            return None, MSG_TEMPO_SCADUTO
+            return None, msg_tempo_scaduto(lingua)
         except discord.Forbidden:
             return None, testo_tradotto("music_player_non_ho_il_permesso_di_entrare_in", lingua)
         except (discord.ClientException, discord.HTTPException):

@@ -4016,7 +4016,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             salto = {giveaway.bypass_role_id} if giveaway.bypass_role_id is not None else set()
             mancanti = requisiti_mancanti(
                 totali.level, ruoli_utente, giveaway.min_level, giveaway.required_role_id,
-                messaggi, giveaway.min_messages, salto,
+                messaggi, giveaway.min_messages, salto, await lingua_interazione(interaction),
             )
             if mancanti:
                 await interaction.response.send_message(

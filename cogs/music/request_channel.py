@@ -60,14 +60,14 @@ _MODO_WAVELINK = {
 
 
 def embed_player(stato, lingua: str = "it") -> discord.Embed:
-    contenuto = contenuto_player(stato)
+    contenuto = contenuto_player(stato, lingua)
     embed = discord.Embed(
         title=contenuto["titolo"],
         description=contenuto["descrizione"],
         color=discord.Color.blurple(),
     )
     for nome, valore in contenuto["campi"]:
-        embed.add_field(name=nome, value=valore, inline=nome != "In coda")
+        embed.add_field(name=nome, value=valore, inline=nome != t("music_player_in_coda", lingua))
     embed.set_footer(text=t("music_request_channel_scrivi_un_titolo_o_un_link_in", lingua))
     return embed
 
@@ -78,40 +78,46 @@ class PlayerRichiesteView(BaseView):
     i bottoni di un messaggio player vecchio funzionano anche dopo un riavvio.
     """
 
-    def __init__(self, cog: MusicRequestCog | None = None) -> None:
+    def __init__(self, cog: MusicRequestCog | None = None, lingua: str = "it") -> None:
         super().__init__(timeout=None)
         self.cog = cog
+        # La view registrata all'avvio riconosce i bottoni dal custom_id: l'etichetta conta solo quando si invia.
+        for bottone, chiave in (
+            (self.pausa, "pausa"), (self.salta, "salta"), (self.stop_, "stop"), (self.mescola, "mescola"),
+            (self.ripeti, "ripeti"), (self.preferito, "preferito"),
+        ):
+            bottone.label = t(f"music_player_btn_{chiave}", lingua)
 
     async def _premi(self, interaction: discord.Interaction, azione: str) -> None:
         if self.cog is not None:
             await self.cog.premi(interaction, azione)
 
-    @discord.ui.button(emoji="⏯️", label="Pausa", style=discord.ButtonStyle.secondary,
+    @discord.ui.button(emoji="⏯️", style=discord.ButtonStyle.secondary,
                        custom_id="iyokai_musreq_pausa", row=0)
     async def pausa(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
         await self._premi(interaction, "pausa")
 
-    @discord.ui.button(emoji="⏭️", label="Salta", style=discord.ButtonStyle.secondary,
+    @discord.ui.button(emoji="⏭️", style=discord.ButtonStyle.secondary,
                        custom_id="iyokai_musreq_salta", row=0)
     async def salta(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
         await self._premi(interaction, "salta")
 
-    @discord.ui.button(emoji="⏹️", label="Stop", style=discord.ButtonStyle.danger,
+    @discord.ui.button(emoji="⏹️", style=discord.ButtonStyle.danger,
                        custom_id="iyokai_musreq_stop", row=0)
     async def stop_(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
         await self._premi(interaction, "stop")
 
-    @discord.ui.button(emoji="🔀", label="Mescola", style=discord.ButtonStyle.secondary,
+    @discord.ui.button(emoji="🔀", style=discord.ButtonStyle.secondary,
                        custom_id="iyokai_musreq_mescola", row=0)
     async def mescola(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
         await self._premi(interaction, "mescola")
 
-    @discord.ui.button(emoji="🔁", label="Ripeti", style=discord.ButtonStyle.secondary,
+    @discord.ui.button(emoji="🔁", style=discord.ButtonStyle.secondary,
                        custom_id="iyokai_musreq_ripeti", row=0)
     async def ripeti(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
         await self._premi(interaction, "ripeti")
 
-    @discord.ui.button(emoji="❤️", label="Preferito", style=discord.ButtonStyle.secondary,
+    @discord.ui.button(emoji="❤️", style=discord.ButtonStyle.secondary,
                        custom_id="iyokai_musreq_preferito", row=1)
     async def preferito(self, interaction: discord.Interaction, _b: discord.ui.Button) -> None:
         await self._premi(interaction, "preferito")  # MUS-085
@@ -360,7 +366,7 @@ class MusicRequestCog(CogConGruppi, commands.Cog):
             logger.warning("Aggiornamento del player nel server %s non riuscito.", guild_id)
             return
         try:  # messaggio cancellato a mano: se ne manda uno nuovo
-            nuovo = await canale.send(embed=embed, view=PlayerRichiesteView(self))
+            nuovo = await canale.send(embed=embed, view=PlayerRichiesteView(self, await lingua_risposta(guild_id, pubblica=True)))
             await music_request_repo.set_message(guild_id, nuovo.id)
         except discord.HTTPException:
             logger.warning("Nuovo messaggio player nel server %s non riuscito.", guild_id)
