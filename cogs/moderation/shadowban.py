@@ -31,7 +31,7 @@ from cogs.moderation._tempban_modes import trova_membro
 from core import moderation_shadowban as sb
 from core.command_access import Livello
 from core.command_groups import CogConGruppi, comando_di_gruppo
-from core.i18n import testo_per
+from core.i18n import lingua_risposta, t, testo_per
 from core.moderation_conferma import ConfermaSanzione, conferma_sanzione, invia_esito
 from core.repositories.moderation_repo import moderation_repo
 from core.scheduler import scheduler
@@ -42,13 +42,14 @@ SOTTOGRUPPO = ("shadowban", "Shadowban: il membro vede solo due canali dedicati.
 MAX_RUOLI_NEL_LOG = 40
 
 
-def _embed(titolo: str, colore: discord.Color, member: discord.Member, moderatore, motivo: str, caso: int | None):
+def _embed(titolo: str, colore: discord.Color, member: discord.Member, moderatore, motivo: str, caso: int | None,
+           lingua: str = "it"):
     embed = discord.Embed(title=titolo, color=colore)
-    embed.add_field(name="Utente", value=f"{member.mention} ({member.id})", inline=False)
-    embed.add_field(name="Moderatore", value=moderatore.mention, inline=True)
+    embed.add_field(name=t("modact_utente", lingua), value=f"{member.mention} ({member.id})", inline=False)
+    embed.add_field(name=t("modact_moderatore", lingua), value=moderatore.mention, inline=True)
     if caso is not None:
-        embed.add_field(name="Caso", value=f"#{caso}", inline=True)
-    embed.add_field(name="Motivo", value=motivo[:1000], inline=False)
+        embed.add_field(name=t("modact_caso", lingua), value=f"#{caso}", inline=True)
+    embed.add_field(name=t("modact_motivo", lingua), value=motivo[:1000], inline=False)
     return embed
 
 
@@ -183,7 +184,8 @@ class ModerationShadowbanCog(CogConGruppi, commands.Cog):
             return
         if fine is not None:
             await scheduler.schedule(guild.id, member.id, sb.SCHEDULED_SHADOWBAN_FINE, fine, payload={"caso": esito.caso})
-        embed = _embed("👤 Shadowban", discord.Color.dark_grey(), member, interaction.user, reason, esito.caso)
+        lingua = await lingua_risposta(guild.id, pubblica=True)
+        embed = _embed(t("shadowban_titolo", lingua), discord.Color.dark_grey(), member, interaction.user, reason, esito.caso, lingua)
         if fine is not None:
             embed.add_field(name=await testo_per(interaction, "softbanmute_fine", pubblica=True), value=discord.utils.format_dt(fine, "R"), inline=True)
         if esito.ruoli_non_tolti:
@@ -219,7 +221,8 @@ class ModerationShadowbanCog(CogConGruppi, commands.Cog):
         if esito is False:
             await interaction.followup.send(await testo_per(interaction, "softbanmute_non_sono_riuscito_sistemare_ruoli"), ephemeral=True)
             return
-        embed = _embed("👁️ Shadowban tolto", discord.Color.green(), member, interaction.user, reason, None)
+        lingua = await lingua_risposta(interaction.guild.id, pubblica=True)
+        embed = _embed(t("shadowban_tolto_titolo", lingua), discord.Color.green(), member, interaction.user, reason, None, lingua)
         await interaction.followup.send(embed=embed, allowed_mentions=discord.AllowedMentions.none())
         await post_to_mod_log(interaction.guild, embed)
 

@@ -59,7 +59,7 @@ from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.bot_ready import attendi_bot_pronto
 from core.bounded_cache import BoundedCache
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.lockdown_service import panico_automatico
 from core.premium import PremiumModule, registry, requires_module
 from core.repositories.security_repo import SecuritySettings, security_repo
@@ -169,14 +169,14 @@ class _Avviso:
     recenti: deque = field(default_factory=lambda: deque(maxlen=MAX_INGRESSI_ELENCATI))
 
 
-def _embed_avviso(avviso: _Avviso) -> discord.Embed:
+def _embed_avviso(avviso: _Avviso, lingua: str = "it") -> discord.Embed:
     righe = "\n".join(f"• {voce}" for voce in avviso.recenti)
     embed = discord.Embed(
-        title=f"🚨 Anti-Raid — {avviso.conteggio} join sospetti",
-        description=f"Ultimi ingressi (dal più vecchio):\n{righe}"[:4096],
+        title=t("antiraid_avviso_titolo", lingua, conteggio=avviso.conteggio),
+        description=t("antiraid_avviso_descr", lingua, righe=righe)[:4096],
         color=discord.Color.red(),
     )
-    embed.set_footer(text="Elenco completo: /admin-sicurezza-antiraid elenco")
+    embed.set_footer(text=t("antiraid_avviso_footer", lingua))
     return embed
 
 
@@ -310,9 +310,10 @@ class AntiRaidCog(CogConGruppi, commands.Cog):
             cambi["conta_solo_sospetti"] = conta.value == "sospetti"
         nuove = _replace(settings, **cambi)
         await security_repo.save_settings(nuove)
-        chi = "account sospetti" if nuove.anti_raid.conta_solo_sospetti else "ingressi"
+        lingua = await lingua_interazione(interaction)
+        chi = t("antiraid_chi_sospetti" if nuove.anti_raid.conta_solo_sospetti else "antiraid_chi_ingressi", lingua)
         await interaction.response.send_message(
-            f"Raid se entrano più di {max_joins} {chi} ogni {seconds}s.", ephemeral=True
+            t("antiraid_soglia", lingua, max_joins=max_joins, chi=chi, seconds=seconds), ephemeral=True
         )
 
     @comando_di_gruppo(
@@ -480,13 +481,16 @@ class AntiRaidCog(CogConGruppi, commands.Cog):
             await security_repo.save_settings(_replace(settings, **cambi))
         r = (await security_repo.get_settings(interaction.guild.id)).anti_raid
         attivo = livello_attivo(r, discord.utils.utcnow().timestamp())
-        durata = f" fino a <t:{r.livello_fino}:f>" if r.livello_fino and attivo != "normale" else ""
+        lingua = await lingua_interazione(interaction)
+        durata = t("antiraid_livello_fino", lingua, fine=r.livello_fino) if r.livello_fino and attivo != "normale" else ""
         automatico = (
-            f"da solo a inizio raid: **{r.livello_al_raid}** per {r.livello_al_raid_ore} ore"
+            t("antiraid_auto_si", lingua, livello=r.livello_al_raid, ore=r.livello_al_raid_ore)
             if r.livello_al_raid != "niente"
-            else "da solo a inizio raid: nessuno"
+            else t("antiraid_auto_no", lingua)
         )
-        await interaction.response.send_message(f"Livello: **{attivo}**{durata}. {automatico.capitalize()}.", ephemeral=True)
+        await interaction.response.send_message(
+            t("antiraid_livello", lingua, attivo=attivo, durata=durata, automatico=automatico), ephemeral=True
+        )
 
     @comando_di_gruppo(
         "admin-sicurezza-antiraid",
@@ -687,11 +691,11 @@ class AntiRaidCog(CogConGruppi, commands.Cog):
             cambi["retroattivo"] = retroattivo
         r = _replace(settings, **cambi).anti_raid
         await security_repo.save_settings(_replace(settings, **cambi))
+        lingua = await lingua_interazione(interaction)
         await interaction.response.send_message(
-            f"Account creati vicini: {r.account_vicini_minimo or 'spento'} "
-            f"(entro {r.account_vicini_margine_secondi // 60} minuti). "
-            f"Nomi simili: {r.nomi_simili_minimo or 'spento'}. "
-            f"Azione su chi è entrato prima: {'sì' if r.retroattivo else 'no'}.",
+            t("antiraid_vicini", lingua, vicini=r.account_vicini_minimo or t("antiraid_spento", lingua),
+              minuti=r.account_vicini_margine_secondi // 60, simili=r.nomi_simili_minimo or t("antiraid_spento", lingua),
+              retro=t("antiraid_si" if r.retroattivo else "antiraid_no", lingua)),
             ephemeral=True,
         )
 
@@ -849,10 +853,11 @@ class AntiRaidCog(CogConGruppi, commands.Cog):
             esito = "annullamento fallito (il mio ruolo è più in basso?)"
         dettaglio = f"{after} ({after.id}) in quarantena: modificato da {autore} — {esito}"
         await security_repo.log_action(guild.id, "raid_quarantine_hold", autore, dettaglio)
+        lingua = await lingua_risposta(guild.id, pubblica=True)
         embed = discord.Embed(
-            title="🛡️ Anti-Raid — quarantena", description=dettaglio[:4096], color=discord.Color.orange()
+            title=t("antiraid_quarantena_titolo", lingua), description=dettaglio[:4096], color=discord.Color.orange()
         )
-        embed.set_footer(text="Per liberare un membro: /admin-sicurezza-antiraid rilascia")
+        embed.set_footer(text=t("antiraid_quarantena_footer", lingua))
         await _alert_staff(guild, settings, embed)
 
     @commands.Cog.listener()
@@ -1020,7 +1025,7 @@ class AntiRaidCog(CogConGruppi, commands.Cog):
         # SIC-024: il DM che spiega il requisito parte PRIMA dell'azione (dopo un kick non arriva più).
         if r.messaggio_eta and any(f == FILTRO_ETA for f, _ in scattati):
             embed = discord.Embed(
-                title=f"Ingresso in {guild_nome(member)}", description=r.messaggio_eta[:MAX_MESSAGGIO_DM]
+                title=t("antiraid_dm_ingresso", await lingua_risposta(member.guild.id, pubblica=True), server=guild_nome(member)), description=r.messaggio_eta[:MAX_MESSAGGIO_DM]
             )
             await try_dm(member, embed)
         riuscita = await self._esegui(member.guild, member, azione, f"Anti-Raid: filtro all'ingresso ({filtri})")
@@ -1028,10 +1033,11 @@ class AntiRaidCog(CogConGruppi, commands.Cog):
             member.guild.id, "filtro_ingresso", member.id, f"{member} — {filtri}: {azione}{'' if riuscita else ' (non riuscito)'}"
         )
         if not raid_in_corso(member.guild.id, now):
+            lingua = await lingua_risposta(member.guild.id, pubblica=True)
             embed = discord.Embed(
-                title="🛂 Anti-Raid — filtro all'ingresso",
-                description=f"{member.mention} ({member.id})\nFiltri: {filtri}\nAzione: {azione}"
-                + ("" if riuscita else " ⚠ non riuscita"),
+                title=t("antiraid_filtro_titolo", lingua),
+                description=t("antiraid_filtro_descr", lingua, mention=member.mention, id=member.id, filtri=filtri,
+                              azione=azione, esito="" if riuscita else t("antiraid_non_riuscita", lingua)),
                 color=discord.Color.orange(),
             )
             await self._al_canale(member.guild, settings, embed)
@@ -1048,12 +1054,11 @@ class AntiRaidCog(CogConGruppi, commands.Cog):
     async def _avviso_rete(self, guild: discord.Guild, settings: SecuritySettings, member: discord.Member) -> None:
         """SIC-037: solo un avviso allo staff, nessuna azione e nessun punteggio."""
         await security_repo.log_action(guild.id, "raid_rete", member.id, f"{member} in {SERVER_RETE_MINIMI}+ server")
+        lingua = await lingua_risposta(guild.id, pubblica=True)
         embed = discord.Embed(
-            title="🌐 Anti-Raid — ingresso in molti server",
-            description=(
-                f"{member.mention} ({member.id}) è entrato in almeno {SERVER_RETE_MINIMI} server "
-                "che usano iYokai negli ultimi minuti. Può essere un account da raid: controllalo."
-            ),
+            title=t("antiraid_rete_titolo", lingua),
+            description=t("antiraid_rete_descr", lingua, mention=member.mention, id=member.id,
+                          server_rete_minimi=SERVER_RETE_MINIMI),
             color=discord.Color.gold(),
         )
         await self._al_canale(guild, settings, embed)
@@ -1113,7 +1118,7 @@ class AntiRaidCog(CogConGruppi, commands.Cog):
             avviso.conteggio += 1
             avviso.recenti.append(voce)
             self._avvisi.set(guild.id, avviso)
-            embed = _embed_avviso(avviso)
+            embed = _embed_avviso(avviso, await lingua_risposta(guild.id, pubblica=True))
 
             if not episodio_in_corso:
                 # SIC-011: se il server l'ha scelto, il raid accende il panico (una volta per episodio).
@@ -1188,13 +1193,10 @@ class AntiRaidCog(CogConGruppi, commands.Cog):
                 "Ripristino del livello di verifica fallito nel server %s: %s", guild_id, errore
             )
             settings = await security_repo.get_settings(guild_id)
+            lingua = await lingua_risposta(guild.id, pubblica=True)
             embed = discord.Embed(
-                title="⚠️ Anti-Raid — livello di verifica da ripristinare a mano",
-                description=(
-                    "Il blocco anti-raid è scaduto ma non sono riuscito a riportare il "
-                    f"livello di verifica del server a **{livello_prima}**. "
-                    "Puoi farlo da Impostazioni server → Configurazione di sicurezza."
-                ),
+                title=t("antiraid_verifica_titolo", lingua),
+                description=t("antiraid_verifica_descr", lingua, livello_prima=livello_prima),
                 color=discord.Color.orange(),
             )
             await _alert_staff(guild, settings, embed)

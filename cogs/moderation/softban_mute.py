@@ -37,7 +37,7 @@ from discord.ext import commands
 from core.command_groups import CogConGruppi, comando_di_gruppo
 
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_risposta, t, testo_per
 from core import moderation_dm, moderation_quarantena
 from core.moderazione_vocale_logic import scelta_mute_valida
 from core.moderation_mute_logic import (
@@ -148,13 +148,14 @@ def _case_embed(
     moderator: discord.abc.User,
     reason: str,
     case_number: int | None,
+    lingua: str = "it",
 ) -> discord.Embed:
     embed = discord.Embed(title=title, color=color)
-    embed.add_field(name="Utente", value=f"{target.mention} ({target.id})", inline=False)
-    embed.add_field(name="Moderatore", value=moderator.mention, inline=True)
+    embed.add_field(name=t("modact_utente", lingua), value=f"{target.mention} ({target.id})", inline=False)
+    embed.add_field(name=t("modact_moderatore", lingua), value=moderator.mention, inline=True)
     if case_number is not None:
-        embed.add_field(name="Caso", value=f"#{case_number}", inline=True)
-    embed.add_field(name="Motivo", value=reason, inline=False)
+        embed.add_field(name=t("modact_caso", lingua), value=f"#{case_number}", inline=True)
+    embed.add_field(name=t("modact_motivo", lingua), value=reason, inline=False)
     return embed
 
 
@@ -329,16 +330,18 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
             action_type="softban",
             reason=reason,
         )
+        lingua = await lingua_risposta(interaction.guild.id, pubblica=True)
         embed = _case_embed(
-            "🧹 Softban", discord.Color.dark_orange(), member, interaction.user, reason, case_number
+            t("softbanmute_titolo_softban", lingua), discord.Color.dark_orange(), member, interaction.user, reason,
+            case_number, lingua,
         )
         await post_to_mod_log(interaction.guild, embed)
 
         avvisi = []
         if not sbloccato:
-            avvisi.append("Lo sblocco automatico è fallito: usa /mod-ban unban.")
+            avvisi.append(await testo_per(interaction, "softbanmute_sblocco_fallito", pubblica=True))
         if dm_inviato is None:
-            avvisi.append("Non è stato possibile notificare l'utente in DM.")
+            avvisi.append(await testo_per(interaction, "softbanmute_dm_non_inviato", pubblica=True))
         await invia_esito(interaction, embed, seguito=True, nota=" ".join(avvisi) or None)
 
     # ================================================================
@@ -397,8 +400,9 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
             return
         if not await self._rilascia_mute(guild, member, stato, "Mute scaduto", self.bot.user.id):
             raise RuntimeError("ruoli del mute non sistemati")  # lo scheduler riprova
-        embed = discord.Embed(title="🔊 Mute (ruolo) scaduto", color=discord.Color.green())
-        embed.add_field(name="Utente", value=f"{member.mention} ({member.id})", inline=False)
+        lingua = await lingua_risposta(guild.id, pubblica=True)
+        embed = discord.Embed(title=t("softbanmute_mute_scaduto", lingua), color=discord.Color.green())
+        embed.add_field(name=t("modact_utente", lingua), value=f"{member.mention} ({member.id})", inline=False)
         await post_to_mod_log(guild, embed)
 
     @commands.Cog.listener()
@@ -547,8 +551,9 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
                 payload={"caso": case_number},
             )
 
-        titolo = "🔇 Hardmute (ruolo)" if hardmute else "🔇 Mute (ruolo)"
-        embed = _case_embed(titolo, discord.Color.dark_grey(), member, interaction.user, reason, case_number)
+        lingua = await lingua_risposta(guild.id, pubblica=True)
+        titolo = t("softbanmute_titolo_hardmute" if hardmute else "softbanmute_titolo_mute", lingua)
+        embed = _case_embed(titolo, discord.Color.dark_grey(), member, interaction.user, reason, case_number, lingua)
         if fine is not None:
             embed.add_field(
                 name=await testo_per(interaction, "softbanmute_fine", pubblica=True),
@@ -685,7 +690,10 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
             await scheduler.schedule(
                 guild.id, member.id, moderation_quarantena.SCHEDULED_QUARANTENA_FINE, fine, payload={"caso": caso}
             )
-        embed = _case_embed("🔒 Quarantena", discord.Color.dark_orange(), member, interaction.user, reason, caso)
+        lingua = await lingua_risposta(guild.id, pubblica=True)
+        embed = _case_embed(
+            t("softbanmute_titolo_quarantena", lingua), discord.Color.dark_orange(), member, interaction.user, reason, caso, lingua
+        )
         if fine is not None:
             embed.add_field(name=await testo_per(interaction, "softbanmute_fine", pubblica=True), value=discord.utils.format_dt(fine, "R"), inline=True)
         if non_tolti:
@@ -719,10 +727,11 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
         if esito is False:
             await interaction.followup.send(await testo_per(interaction, "softbanmute_non_sono_riuscito_sistemare_ruoli"), ephemeral=True)
             return
-        embed = discord.Embed(title="🔓 Quarantena tolta", color=discord.Color.green())
-        embed.add_field(name="Utente", value=f"{member.mention} ({member.id})", inline=False)
-        embed.add_field(name="Moderatore", value=interaction.user.mention, inline=True)
-        embed.add_field(name="Motivo", value=reason, inline=False)
+        lingua = await lingua_risposta(interaction.guild.id, pubblica=True)
+        embed = discord.Embed(title=t("softbanmute_quarantena_tolta", lingua), color=discord.Color.green())
+        embed.add_field(name=t("modact_utente", lingua), value=f"{member.mention} ({member.id})", inline=False)
+        embed.add_field(name=t("modact_moderatore", lingua), value=interaction.user.mention, inline=True)
+        embed.add_field(name=t("modact_motivo", lingua), value=reason, inline=False)
         await interaction.followup.send(embed=embed, allowed_mentions=discord.AllowedMentions.none())
         await post_to_mod_log(interaction.guild, embed)
 

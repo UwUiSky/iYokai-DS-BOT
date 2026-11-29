@@ -19,6 +19,7 @@ from discord.ext import commands
 from core.command_groups import CogConGruppi, comando_di_gruppo
 
 from core.database import db
+from core.i18n import lingua_interazione, t
 from core.premium import PremiumModule, registry
 from core.repositories.security_repo import security_repo
 from core.security_logic import ServerSecuritySignals, compute_security_score
@@ -74,11 +75,11 @@ async def _collect_signals(guild: discord.Guild) -> ServerSecuritySignals:
 MAX_CAMPO_EMBED = 1024
 
 
-def _build_embed(punteggio: int, consigli: tuple[str, ...]) -> discord.Embed:
+def _build_embed(punteggio: int, consigli: tuple[str, ...], lingua: str = "it") -> discord.Embed:
     colore = discord.Color.green() if punteggio >= 80 else discord.Color.orange() if punteggio >= 50 else discord.Color.red()
-    embed = discord.Embed(title="🛡️ Security Score", description=f"**{punteggio}/100**", color=colore)
+    embed = discord.Embed(title=t("secscore_titolo", lingua), description=f"**{punteggio}/100**", color=colore)
     if not consigli:
-        embed.add_field(name="Consigli", value="Nessuno: la configurazione è già solida.", inline=False)
+        embed.add_field(name=t("secscore_consigli", lingua), value=t("secscore_nessuno", lingua), inline=False)
         return embed
     # Un campo tiene 1024 caratteri: i consigli lunghi vanno in piu' campi.
     gruppi: list[list[str]] = [[]]
@@ -92,7 +93,7 @@ def _build_embed(punteggio: int, consigli: tuple[str, ...]) -> discord.Embed:
         lunghezza += len(riga) + 1
     for numero, gruppo in enumerate(gruppi[:25], start=1):
         embed.add_field(
-            name="Consigli" if numero == 1 else f"Consigli ({numero})",
+            name=t("secscore_consigli", lingua) if numero == 1 else t("secscore_consigli_n", lingua, numero=numero),
             value="\n".join(gruppo),
             inline=False,
         )
@@ -121,7 +122,7 @@ class SecurityScoreCog(CogConGruppi, commands.Cog):
 
         # Effimera: i punti deboli del server non vanno mostrati a tutto il canale.
         invio = interaction.followup.send if interaction.response.is_done() else interaction.response.send_message
-        await invio(embed=_build_embed(punteggio, consigli), ephemeral=True)
+        await invio(embed=_build_embed(punteggio, consigli, await lingua_interazione(interaction)), ephemeral=True)
 
 
 async def setup(bot: commands.Bot) -> None:

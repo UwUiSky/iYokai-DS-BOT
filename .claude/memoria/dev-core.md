@@ -71,6 +71,13 @@ Scheda: /home/user/consiglio/schede/D3_opzioni.md. DB iyokai_wopzioni. Decisione
 - Appunti: i nomi di opzioni di fr/es/de sono scritti con gli accenti (`tools` di scratchpad `accenti.py`); i nomi ja/ko/zh in minuscolo; ogni nuova opzione/scelta richiede le 9 traduzioni.
 - Prossimo: niente, blocco finito; smoke dopo il merge (albero comandi, `test_traduzioni_comandi_complete`).
 
+## Blocco D1-bis frasi-mod (ramo feat/frasi-mod) — 28/11/2026
+Scheda: /home/user/consiglio/schede/D1bis_frasi.md. DB iyokai_wfrasimod. Area: cogs/moderation, security, automod, core/automod_*, security_access, blacklist_tree, economia_sospensioni_view.
+- FATTO: tutte le 188 frasi viste dallo scanner (KNOWN_FRASI senza righe della mia area), ~330 chiavi nuove in 10 lingue (prefissi modact_, banappeal_, casesys_, modopt_, antinuke_, antiraid_, traplog_, verify_, amviol_, amlog_, amphi_, amfil_, aescal_, amparole_, amodio_, amaz_, soslista_). Funzioni sincrone prendono `lingua: str = "it"`; Modal con titolo/etichetta costruiti in `__init__`.
+- Strumenti (scratchpad `fm/`): `agg.py` (unisce chiavi in 10 lingue, controlla segnaposto), `sub.py` (sostituzione esatta), `prune.py` (abbassa KNOWN_FRASI), `hid.py` (cerca frasi che lo scanner non vede).
+- Test: `test_spam_trap_punizione` ora confronta il titolo con `t("traplog_titolo","it")`. `test_moderation_actions_smoke::test_actions_cog_si_carica...` fallisce anche senza le mie modifiche (reason di /kick non obbligatorio): non mio.
+- APERTO (frasi nascoste, non toccate): ~250 stringhe in cogs/security/anti_nuke.py, automod.py, escalation.py, parole_odio.py, moderation/* (riepiloghi di massa in actions.py, motivi di audit, dettagli registrati nel database), testi che arrivano da core (`can_moderate`, `aggiungi_fiducia`, `testo_avviso`, `testo_carico`, `proponi_turni`, `attesa_a_parole`, `parse_duration`, consigli di security_score). Elenco: `python hid.py <file>`.
+
 ## Aperto
 - Chiavi proprie: `MotoreAI.esegui(guild_id, user_id)` le usa (fuori da quote e pause, costo 0). Da provare live.
 - `test_ticket_form::test_pubblica_due_pannelli_in_un_solo_messaggio` ha dato un `KeyError: 'view'` una volta sotto carico, passa da solo: da controllare.

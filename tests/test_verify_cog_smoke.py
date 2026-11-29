@@ -10,6 +10,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core.i18n import t
 from core.premium import registry
 from cogs.security.verify import (
     MODULE_VERIFY,
@@ -74,12 +75,12 @@ def test_captcha_modal_si_istanzia_correttamente():
     # senza eccezioni.
     modal = CaptchaModal(cog=None, guild_id=100, user_id=42)
 
-    assert modal.title == "Verification"
+    assert modal.title == t("verify_captcha_titolo", "it")
     assert modal.guild_id == 100
     assert modal.user_id == 42
     assert len(modal.children) == 1
     assert isinstance(modal.children[0], discord.ui.Label)
-    assert "What is" in modal.children[0].text
+    assert t("verify_captcha_somma", "it", a=0, b=0).split("0")[0] in modal.children[0].text
     # answer_input resta accessibile come attributo diretto (stesso
     # oggetto passato come component= al Label): è quello che
     # on_submit legge per il valore digitato dall'utente.

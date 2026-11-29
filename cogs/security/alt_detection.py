@@ -17,6 +17,7 @@ from discord.ext import commands
 
 from cogs.moderation._shared import ensure_module_enabled
 from core.database import db
+from core.i18n import lingua_interazione, lingua_risposta, t
 from core.alt_detection_logic import GIORNI_DOPPI, Doppio, testo_avviso
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.repositories.fingerprint_repo import MAX_ELENCO, fingerprint_repo
@@ -35,8 +36,9 @@ async def avvisa_staff(guild: discord.Guild, membro: discord.Member, doppi: list
     canale = guild.get_channel(config.log_channel_id) if config.log_channel_id else None
     if not isinstance(canale, discord.TextChannel):
         return False
+    lingua = await lingua_risposta(guild.id, pubblica=True)
     embed = discord.Embed(
-        title="Possibile account doppio",
+        title=t("alt_titolo_avviso", lingua),
         description=testo_avviso(membro.mention, membro.id, doppi)[:4096],
         color=discord.Color.orange(),
     )
@@ -58,20 +60,17 @@ async def avvisa_staff(guild: discord.Guild, membro: discord.Member, doppi: list
     return True
 
 
-def embed_elenco(righe) -> discord.Embed:
-    embed = discord.Embed(title="Account doppi (verifica web)", color=discord.Color.orange())
+def embed_elenco(righe, lingua: str = "it") -> discord.Embed:
+    embed = discord.Embed(title=t("alt_titolo_elenco", lingua), color=discord.Color.orange())
     if not righe:
-        embed.description = (
-            "Nessun doppio trovato. Le coppie si vedono qui solo se il server usa la "
-            "verifica dalla pagina web (`/admin-sicurezza-verifica setup`, modalità Pagina web)."
-        )
+        embed.description = t("alt_nessun_doppio", lingua)
         return embed
     embed.description = "\n".join(
         f"<t:{int(r['trovato_il'].timestamp())}:d> <@{r['user_id']}> ↔ <@{r['altro_user_id']}> "
         f"(`{r['user_id']}` · `{r['altro_user_id']}`): **{r['livello']}**"
         for r in righe
     )[:4096]
-    embed.set_footer(text=f"Ultimi {MAX_ELENCO} al massimo. Restano {GIORNI_DOPPI} giorni.")
+    embed.set_footer(text=t("alt_footer", lingua, max_elenco=MAX_ELENCO, giorni_doppi=GIORNI_DOPPI))
     return embed
 
 
@@ -87,7 +86,7 @@ class AltDetectionCog(CogConGruppi, commands.Cog):
             return
         righe = await fingerprint_repo.elenco_doppi(interaction.guild.id)
         await interaction.response.send_message(
-            embed=embed_elenco(righe), ephemeral=True, allowed_mentions=discord.AllowedMentions.none()
+            embed=embed_elenco(righe, await lingua_interazione(interaction)), ephemeral=True, allowed_mentions=discord.AllowedMentions.none()
         )
 
 

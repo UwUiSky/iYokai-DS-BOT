@@ -44,7 +44,7 @@ from core.global_ban_logic import (
     punteggio_affidabilita,
     should_propagate_ban,
 )
-from core.i18n import testo_guild, testo_per
+from core.i18n import lingua_interazione, t, testo_guild, testo_per
 from core.premium import PremiumModule, registry, requires_module
 from core.repositories.global_ban_repo import global_ban_repo
 from core.repositories.rete_repo import rete_repo
@@ -339,13 +339,14 @@ class GlobalBanCog(CogConGruppi, commands.Cog):
         await db.set_module_active_for_guild(
             interaction.guild.id, MODULE_GLOBAL_BAN, True, changed_by=interaction.user.id
         )
+        lingua = await lingua_interazione(interaction)
         cosa = []
         if invia:
-            cosa.append("i ban della Spam Trap di questo server verranno propagati verso ogni altro server aderente")
+            cosa.append(t("gban_invia", lingua))
         if ricevi:
-            cosa.append("questo server riceverà i ban degli altri")
+            cosa.append(t("gban_ricevi", lingua))
         await interaction.response.send_message(
-            "✅ Ban globale attivato: " + ", e ".join(cosa) + ".", ephemeral=True
+            t("gban_attivato", lingua, cosa=t("gban_e", lingua).join(cosa)), ephemeral=True
         )
 
     @comando_di_gruppo(

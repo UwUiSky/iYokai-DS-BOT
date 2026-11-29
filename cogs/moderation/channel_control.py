@@ -26,7 +26,7 @@ from core.command_groups import CogConGruppi, comando_di_gruppo
 
 from cogs.leveling._pagine import invia_lista
 from core import moderazione_canali_logic as logica
-from core.i18n import testo_guild, testo_per
+from core.i18n import lingua_risposta, t, testo_guild, testo_per
 from core.repositories.moderation_repo import moderation_repo
 from core.premium import PremiumModule, registry
 from core.scheduler import in_seconds, scheduler
@@ -101,9 +101,10 @@ class ModerationChannelControlCog(CogConGruppi, commands.Cog):
         # non si rimette, se no il canale resterebbe bloccato.
         overwrite.send_messages = _permesso_sbloccato(payload.get("prima"))
         await canale.set_permissions(everyone, overwrite=overwrite, reason="Fine del lock a tempo")
+        lingua = await lingua_risposta(guild.id, pubblica=True)
         embed = discord.Embed(
-            title="🔓 Canale sbloccato",
-            description=f"{canale.mention}: è finito il lock a tempo.",
+            title=t("chctl_sbloccato_titolo", lingua),
+            description=t("chctl_sbloccato_descr", lingua, mention=canale.mention),
             color=discord.Color.green(),
         )
         await post_to_mod_log(guild, embed)

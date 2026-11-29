@@ -50,7 +50,7 @@ from core.moderazione_traduci import traducibile
 from core.bounded_cache import BoundedCache
 from core import rete_protezione
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.lockdown_service import panico_automatico
 from core.permission_risk_logic import critical_permissions_of
 from core.premium import PremiumModule, registry, requires_module
@@ -134,7 +134,8 @@ MAX_IN_ATTESA = 100
 # nome finto (LIMITI.md, Parte 2).
 NOME_CANALE_NASCOSTO = "___hidden___"
 
-_NOMI_RIPIEGO = {"off": "solo l'avviso", "kick": "espulsione", "ban": "ban"}
+# Chiavi dei testi dei ripiego (il nome mostrato dipende dalla lingua).
+_NOMI_RIPIEGO = {"off": "anuke_ripiego_off", "kick": "anuke_ripiego_kick", "ban": "anuke_ripiego_ban"}
 
 
 def _replace(settings: SecuritySettings, **overrides) -> SecuritySettings:
@@ -325,10 +326,7 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
         guild = interaction.guild
         ruolo = await ruolo_quarantena(guild)
         if ruolo is None:
-            avviso = (
-                "⚠️ Non sono riuscito a creare il ruolo di quarantena (mi manca Gestire ruoli?): "
-                "durante un attacco userei il ripiego, togliere i ruoli."
-            )
+            avviso = await testo_per(interaction, "anuke_ripiego_quarantena_fallita")
         else:
             settings = await security_repo.get_settings(guild.id)
             problemi = problemi_ruoli_del_bot(guild, settings.quarantine_role_id)
@@ -378,9 +376,10 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
             campi[f"{prefisso}_hour_max"] = max_per_hour
         await security_repo.save_settings(_replace(settings, **campi))
         ora = category_hour_max(prefisso, _replace(settings, **campi).anti_nuke)
-        testo_ora = f", {ora} in un'ora" if ora else ", soglia oraria spenta"
+        lingua = await lingua_interazione(interaction)
+        testo_ora = t("antinuke_ora", lingua, ora=ora) if ora else t("antinuke_ora_spenta", lingua)
         await interaction.response.send_message(
-            f"Soglia **{category.name}** impostata a {max_actions} ogni {seconds}s{testo_ora}.",
+            t("antinuke_soglia", lingua, name=category.name, max_actions=max_actions, seconds=seconds, testo_ora=testo_ora),
             ephemeral=True,
         )
 
@@ -454,15 +453,17 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(errore, ephemeral=True)
             return
         await security_repo.save_settings(_replace(settings, **_campi_fiducia(nuova)))
-        cosa = "Webhook" if genere == TRUST_KIND_WEBHOOK else "Utente"
+        lingua = await lingua_interazione(interaction)
+        cosa = t("antinuke_cosa_webhook" if genere == TRUST_KIND_WEBHOOK else "antinuke_cosa_utente", lingua)
         limite = ""
         if azione:
-            limite += f" solo per: {azione.name}"
+            limite += t("antinuke_solo_per", lingua, azione=azione.name)
         if categoria_canali:
-            limite += f" solo nella categoria {categoria_canali.name}"
-        livello_testo = " come extra owner" if grado == TRUST_LEVEL_EXTRA_OWNER else ""
+            limite += t("antinuke_solo_categoria", lingua, nome=categoria_canali.name)
+        livello_testo = t("antinuke_come_extra_owner", lingua) if grado == TRUST_LEVEL_EXTRA_OWNER else ""
         await interaction.response.send_message(
-            f"{cosa} `{id_utente}` esentato dai controlli Anti-Nuke{livello_testo}{limite}.", ephemeral=True
+            t("antinuke_esentato", lingua, cosa=cosa, id_utente=id_utente, livello_testo=livello_testo, limite=limite),
+            ephemeral=True,
         )
 
     @comando_di_gruppo(
@@ -508,15 +509,17 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
             return
         settings = await security_repo.get_settings(interaction.guild.id)
         n = settings.anti_nuke
+        lingua = await lingua_interazione(interaction)
         righe = []
         for v in voci_fiducia(n):
-            soggetto = f"webhook `{v.target_id}`" if v.kind == TRUST_KIND_WEBHOOK else f"<@{v.target_id}> (`{v.target_id}`)"
-            grado = "extra owner" if v.level == TRUST_LEVEL_EXTRA_OWNER else "fidato"
-            ambito = ", ".join(v.categories) if v.categories else "tutte le azioni"
+            soggetto = (t("anuke_fidato_webhook", lingua, id=v.target_id) if v.kind == TRUST_KIND_WEBHOOK
+                        else f"<@{v.target_id}> (`{v.target_id}`)")
+            grado = t("anuke_grado_extra_owner" if v.level == TRUST_LEVEL_EXTRA_OWNER else "anuke_grado_fidato", lingua)
+            ambito = ", ".join(v.categories) if v.categories else t("anuke_tutte_azioni", lingua)
             if v.channel_category_id:
-                ambito += f", solo nella categoria <#{v.channel_category_id}>"
-            righe.append(f"{soggetto} — {grado}, {ambito}")
-        testo = "\n".join(righe) or "Nessuno: ogni amministratore è soggetto ai controlli."
+                ambito += t("anuke_ambito_categoria", lingua, id=v.channel_category_id)
+            righe.append(t("anuke_fidato_riga", lingua, soggetto=soggetto, grado=grado, ambito=ambito))
+        testo = "\n".join(righe) or t("anuke_nessun_esentato", lingua)
         if len(testo) > 4000:
             testo = testo[:3990].rsplit("\n", 1)[0] + "\n…"
         await interaction.response.send_message(
@@ -562,9 +565,11 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
             modifiche["ripiego_quarantena"] = ripiego.value
         await security_repo.save_settings(_replace(settings, **modifiche))
         scelto = modifiche.get("ripiego_quarantena", settings.anti_nuke.ripiego_quarantena)
-        testo = f"Azione punitiva impostata su **{action.name}**."
+        lingua = await lingua_interazione(interaction)
+        testo = t("anuke_punizione_impostata", lingua, nome=action.name)
         if action.value != "ban":
-            testo += f" Se non toglie il potere: **{_NOMI_RIPIEGO.get(scelto, scelto)}**."
+            chiave_ripiego = _NOMI_RIPIEGO.get(scelto)
+            testo += t("anuke_punizione_ripiego", lingua, nome=t(chiave_ripiego, lingua) if chiave_ripiego else scelto)
         await interaction.response.send_message(testo, ephemeral=True)
         if action.value == "quarantine" and settings.anti_nuke.enabled:
             await self._prepara_quarantena(interaction)
@@ -618,31 +623,35 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
         scelta = await output_channel_repo.ottieni(interaction.guild.id, router.TIPO_ALLARMI)
         id_allarmi = scelta.channel_id if scelta and scelta.esplicito else settings.alert_channel_id
 
-        def _riga(nome: str, categoria: str) -> str:
+        lingua = await lingua_interazione(interaction)
+
+        def _si_no(valore: bool) -> str:
+            return t("anuke_si" if valore else "anuke_no", lingua)
+
+        def _riga(chiave_nome: str, categoria: str) -> str:
             ora = category_hour_max(categoria, n)
-            testo_ora = f", {ora} all'ora" if ora else ", oraria spenta"
-            return (
-                f"**{nome}**: max {category_max_count(categoria, n)}/"
-                f"{category_window_seconds(categoria, n)}s{testo_ora}"
-            )
+            testo_ora = t("anuke_status_ora", lingua, ora=ora) if ora else t("anuke_status_ora_spenta", lingua)
+            return t("anuke_status_riga_soglia", lingua, nome=t(chiave_nome, lingua), max=category_max_count(categoria, n),
+                     finestra=category_window_seconds(categoria, n), ora=testo_ora)
 
         righe = [
-            f"**Attivo**: {'sì' if n.enabled else 'no'}",
-            _riga("Canali", NUKE_CATEGORY_CHANNEL),
-            _riga("Ruoli", NUKE_CATEGORY_ROLE),
-            _riga("Webhook", NUKE_CATEGORY_WEBHOOK),
-            _riga("Emoji/Sticker", NUKE_CATEGORY_EMOJI),
-            _riga("Ban/Kick", NUKE_CATEGORY_BAN_KICK),
-            _riga("Permessi dei canali", NUKE_CATEGORY_CHANNEL_PERMS),
-            f"**Azione punitiva**: {n.punish_action}",
-            f"**Canale degli allarmi**: {f'<#{id_allarmi}>' if id_allarmi else 'nessuno (solo DM al proprietario)'}",
-            f"**Recovery automatico**: {'sì' if n.recovery_enabled else 'no'}",
-            f"**Utenti fidati**: {sum(1 for v in voci_fiducia(n) if v.level != TRUST_LEVEL_EXTRA_OWNER)}",
-            f"**Extra owner**: {sum(1 for v in voci_fiducia(n) if v.level == TRUST_LEVEL_EXTRA_OWNER)}",
-            f"**Guardia permessi dei ruoli**: {n.role_perm_guard}",
-            f"**Guardia ruoli pericolosi ai membri**: {'sì' if n.member_role_guard else 'no'}",
-            f"**Guardia link personalizzato**: {'sì' if n.vanity_guard else 'no'}",
-            f"**Guardia aggiunta di bot**: {'sì' if n.bot_add_guard else 'no'}",
+            t("anuke_status_attivo", lingua, valore=_si_no(n.enabled)),
+            _riga("anuke_cat_canali", NUKE_CATEGORY_CHANNEL),
+            _riga("anuke_cat_ruoli", NUKE_CATEGORY_ROLE),
+            _riga("anuke_cat_webhook", NUKE_CATEGORY_WEBHOOK),
+            _riga("anuke_cat_emoji", NUKE_CATEGORY_EMOJI),
+            _riga("anuke_cat_ban_kick", NUKE_CATEGORY_BAN_KICK),
+            _riga("anuke_cat_permessi", NUKE_CATEGORY_CHANNEL_PERMS),
+            t("anuke_status_punizione", lingua, valore=n.punish_action),
+            t("anuke_status_allarmi", lingua,
+              valore=f"<#{id_allarmi}>" if id_allarmi else t("anuke_status_nessun_canale", lingua)),
+            t("anuke_status_recovery", lingua, valore=_si_no(n.recovery_enabled)),
+            t("anuke_status_fidati", lingua, valore=sum(1 for v in voci_fiducia(n) if v.level != TRUST_LEVEL_EXTRA_OWNER)),
+            t("anuke_status_extra", lingua, valore=sum(1 for v in voci_fiducia(n) if v.level == TRUST_LEVEL_EXTRA_OWNER)),
+            t("anuke_status_guardia_permessi", lingua, valore=n.role_perm_guard),
+            t("anuke_status_guardia_ruoli", lingua, valore=_si_no(n.member_role_guard)),
+            t("anuke_status_guardia_link", lingua, valore=_si_no(n.vanity_guard)),
+            t("anuke_status_guardia_bot", lingua, valore=_si_no(n.bot_add_guard)),
         ]
         await interaction.response.send_message("\n".join(righe), ephemeral=True)
 
@@ -726,7 +735,7 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
             embed.add_field(name=await testo_per(interaction, "antinuke_quando"), value=discord.utils.format_dt(caso.created_at, style="F"), inline=True)
             embed.add_field(name=await testo_per(interaction, "antinuke_cosa_successo"), value=(caso.detail or "—")[:1024], inline=False)
             embed.add_field(name=await testo_per(interaction, "antinuke_punizione"), value=(caso.punishment or "—")[:1024], inline=False)
-            ruoli = " ".join(f"<@&{r}>" for r in caso.removed_role_ids)[:1000] or "Nessuno"
+            ruoli = " ".join(f"<@&{r}>" for r in caso.removed_role_ids)[:1000] or await testo_per(interaction, "modopt_nessuno")
             embed.add_field(name=await testo_per(interaction, "softbanmute_ruoli_tolti"), value=ruoli, inline=False)
             embed.add_field(
                 name=await testo_per(interaction, "ricerca_stato"),
@@ -739,7 +748,8 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
             return
         elenco, totale = await security_repo.list_nuke_cases(guild_id, pagina, CASI_PER_PAGINA)
         if not elenco:
-            testo = "Nessun attacco registrato." if totale == 0 else f"La pagina {pagina} è vuota."
+            testo = (await testo_per(interaction, "anuke_nessun_attacco") if totale == 0
+                     else await testo_per(interaction, "anuke_pagina_vuota", pagina=pagina))
             await interaction.response.send_message(testo, ephemeral=True)
             return
         righe = [
@@ -801,14 +811,11 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
         azzera_contatori(guild.id, membro.id, security_rate_tracker)
         if esito.quarantena_tenuta:
             altri = ", ".join(f"#{n}" for n in esito.altri_casi)
-            testo = (
-                f"Caso #{caso} rilasciato: {membro.mention} ha di nuovo i ruoli di quel caso. "
-                f"Resta in quarantena: ha altri casi attivi ({altri}), da rilasciare uno per uno."
-            )
+            testo = await testo_per(interaction, "anuke_rilasciato_tenuta", caso=caso, mention=membro.mention, altri=altri)
         else:
-            testo = f"Caso #{caso} rilasciato: {membro.mention} è fuori dalla quarantena."
+            testo = await testo_per(interaction, "anuke_rilasciato", caso=caso, mention=membro.mention)
         if esito.saltati:
-            testo += f" Non ho potuto rimettere {len(esito.saltati)} ruolo/i (cancellati, gestiti o sopra al mio)."
+            testo += await testo_per(interaction, "anuke_rilasciato_saltati", n=len(esito.saltati))
         await interaction.followup.send(testo, ephemeral=True, allowed_mentions=discord.AllowedMentions.none())
 
     # ================================================================
@@ -1017,13 +1024,14 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
             guild.id, actor_id, category, dettaglio, esito, tuple(tolti)
         )
 
+        lingua = await lingua_risposta(guild.id, pubblica=True)
         embed = discord.Embed(
-            title=f"🚨 Anti-Nuke — {category} (caso #{numero})",
+            title=t("antinuke_caso_titolo", lingua, category=category, numero=numero),
             description=dettaglio[:4096],
             color=discord.Color.red(),
         )
         if tolti:
-            embed.set_footer(text=f"Per rilasciare e rimettere i ruoli: /admin-sicurezza-antinuke rilascia caso:{numero}")
+            embed.set_footer(text=t("antinuke_footer_rilascia", lingua, numero=numero))
         await _alert_staff(guild, settings, embed)
         # SIC-011: se il server l'ha scelto, un attacco riconosciuto accende il panico.
         await panico_automatico(guild, f"Anti-Nuke: {category}")
@@ -1255,8 +1263,9 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
         completo = f"{dettaglio} — {esito}"
         await security_repo.log_action(guild.id, f"nuke_{azione}", autore, completo)
         numero = await security_repo.create_nuke_case(guild.id, autore, azione, completo, esito)
+        lingua = await lingua_risposta(guild.id, pubblica=True)
         embed = discord.Embed(
-            title=f"🛡️ Anti-Nuke — {azione} (caso #{numero})",
+            title=t("antinuke_azione_titolo", lingua, azione=azione, numero=numero),
             description=completo[:4096],
             color=discord.Color.orange(),
         )

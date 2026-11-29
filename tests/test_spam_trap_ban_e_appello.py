@@ -22,6 +22,7 @@ import pytest
 from discord.ext import commands
 
 import core.ui_base as modulo_ui_base
+from core.i18n import t
 from cogs.security.spam_trap import MODULE_SPAM_TRAP, SpamTrapCog
 from core.repositories.spam_trap_repo import spam_trap_repo
 import core.spam_trap_logic as logica_spam_trap
@@ -187,8 +188,8 @@ async def test_log_del_ban_con_data_di_ingresso_e_data_del_ban(scenario):
 
     scenario.server.ban.assert_awaited_once()
     embed = scenario.embed_del_log()
-    assert _campo(embed, "Joined") == discord.utils.format_dt(INGRESSO, style="F")
-    data_ban = _campo(embed, "Banned")
+    assert _campo(embed, t("traplog_entrato", "it")) == discord.utils.format_dt(INGRESSO, style="F")
+    data_ban = _campo(embed, t("traplog_bannato", "it"))
     assert data_ban is not None
     secondi = int(data_ban.removeprefix("<t:").removesuffix(":F>"))
     assert int(prima.timestamp()) <= secondi <= int(datetime.now(timezone.utc).timestamp())
@@ -200,7 +201,7 @@ async def test_data_di_ingresso_sconosciuta_viene_detta(scenario):
 
     await scenario.scrive_nella_trappola()
 
-    assert _campo(scenario.embed_del_log(), "Joined") == "Unknown"
+    assert _campo(scenario.embed_del_log(), t("traplog_entrato", "it")) == t("traplog_sconosciuto", "it")
 
 
 # ====================================================================
@@ -216,7 +217,7 @@ async def test_sessanta_canali_ripuliti_il_log_resta_valido(scenario):
 
     embed = scenario.embed_del_log()
     assert_embed_valido(embed)
-    elenco = _campo(embed, "Deleted messages (7-30 days)")
+    elenco = _campo(embed, t("traplog_cancellati", "it"))
     assert "#canale-con-un-nome-abbastanza-lungo-00: 1" in elenco
     assert "more channel" in elenco
     # Il conto dei canali non mostrati è giusto.
@@ -293,7 +294,7 @@ async def test_transcript_troppo_pesante_non_viene_allegato(scenario):
 
     invio = scenario.thread.send.call_args.kwargs
     assert invio["files"] == []
-    assert "too large" in invio["embed"].description.lower()
+    assert "troppo grande" in invio["embed"].description.lower()
     assert_embed_valido(invio["embed"])
     assert await spam_trap_repo.get_last_appeal(GUILD_ID, UTENTE_ID) is not None
 

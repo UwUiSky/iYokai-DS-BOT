@@ -188,15 +188,8 @@ def _saved_text_channel(
     return canale if isinstance(canale, discord.TextChannel) else None
 
 
-def _ban_dm_description(guild_name: str) -> str:
-    return (
-        f"You have been banned from **{guild_name}** for using a restricted "
-        f"security channel.\n\n"
-        f"If you believe this was a mistake (for example, you posted in the "
-        f"wrong channel by accident), reply to this message to appeal. "
-        f"Staff will review your case within a reasonable time.\n\n"
-        f"You can only submit one appeal every 24 hours."
-    )
+def _ban_dm_description(guild_name: str, lingua: str = "it") -> str:
+    return t("traplog_ban_dm", lingua, guild_name=guild_name)
 
 
 # custom_id dei bottoni dell'appello: dentro ci sono l'azione, il
@@ -1021,8 +1014,7 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
                 dm = await try_dm_message(
                     membro,
                     discord.Embed(
-                        description=f"You have been kicked from **{guild.name}** for writing in a "
-                        "restricted security channel.",
+                        description=t("traplog_kick_dm", await lingua_risposta(guild.id, pubblica=True), name=guild.name),
                         color=discord.Color.orange(),
                     ),
                 )
@@ -1056,12 +1048,13 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
         canale = guild.get_channel(config.log_channel_id) if config.log_channel_id else None
         if not isinstance(canale, discord.TextChannel):
             return
-        embed = discord.Embed(title="🚨 Spam Trap Triggered", color=discord.Color.orange())
-        embed.add_field(name="User", value=f"{user.mention} ({user.id})", inline=False)
-        embed.add_field(name="Action", value=punizione[:1024], inline=True)
+        lingua = await lingua_risposta(guild.id, pubblica=True)
+        embed = discord.Embed(title=t("traplog_titolo", lingua), color=discord.Color.orange())
+        embed.add_field(name=t("traplog_utente", lingua), value=f"{user.mention} ({user.id})", inline=False)
+        embed.add_field(name=t("traplog_azione", lingua), value=punizione[:1024], inline=True)
         if numero is not None:
-            embed.add_field(name="Case", value=f"#{numero}", inline=True)
-        embed.add_field(name="Message", value=(testo or "(no text)")[:1024], inline=False)
+            embed.add_field(name=t("traplog_caso", lingua), value=f"#{numero}", inline=True)
+        embed.add_field(name=t("traplog_messaggio", lingua), value=(testo or t("traplog_nessun_testo", lingua))[:1024], inline=False)
         vista = StaffDecisionView(guild.id, user.id) if punizione == "staff" else None
         try:
             if vista is not None:
@@ -1072,9 +1065,10 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
             logger.warning("Spam Trap: log non inviato nel server %s.", guild.id)
 
     async def _send_ban_dm(self, guild: discord.Guild, user: discord.abc.User) -> bool:
+        lingua = await lingua_risposta(guild.id, pubblica=True)
         embed = discord.Embed(
-            title="You have been banned",
-            description=_ban_dm_description(guild.name),
+            title=t("traplog_ban_titolo", lingua),
+            description=_ban_dm_description(guild.name, lingua),
             color=discord.Color.red(),
         )
         try:
@@ -1324,35 +1318,38 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
         if not isinstance(log_channel, discord.TextChannel):
             return
 
-        embed = discord.Embed(title="🚨 Spam Trap Triggered", color=discord.Color.red())
-        embed.add_field(name="User", value=f"{user.mention} ({user.id})", inline=False)
+        lingua = await lingua_risposta(guild.id, pubblica=True)
+        embed = discord.Embed(title=t("traplog_titolo", lingua), color=discord.Color.red())
+        embed.add_field(name=t("traplog_utente", lingua), value=f"{user.mention} ({user.id})", inline=False)
         embed.add_field(
-            name="Account created",
+            name=t("traplog_account_creato", lingua),
             value=discord.utils.format_dt(user.created_at, style="F"),
             inline=True,
         )
         embed.add_field(
-            name="Joined",
-            value=discord.utils.format_dt(joined_at, style="F") if joined_at else "Unknown",
+            name=t("traplog_entrato", lingua),
+            value=discord.utils.format_dt(joined_at, style="F") if joined_at else t("traplog_sconosciuto", lingua),
             inline=True,
         )
         if banned_at is not None:
             embed.add_field(
-                name="Banned", value=discord.utils.format_dt(banned_at, style="F"), inline=True
+                name=t("traplog_bannato", lingua), value=discord.utils.format_dt(banned_at, style="F"), inline=True
             )
-        embed.add_field(name="Case", value=f"#{case_number}", inline=True)
+        embed.add_field(name=t("traplog_caso", lingua), value=f"#{case_number}", inline=True)
 
         if invite_code is not None:
-            creator_mention = f"<@{invite_creator_id}>" if invite_creator_id else "unknown"
+            creator_mention = f"<@{invite_creator_id}>" if invite_creator_id else t("traplog_sconosciuto_min", lingua)
             embed.add_field(
-                name="Invite used", value=f"`{invite_code}` (by {creator_mention})", inline=False
+                name=t("traplog_invito_usato", lingua),
+                value=t("traplog_invito_valore", lingua, codice=invite_code, creatore=creator_mention),
+                inline=False,
             )
         else:
-            embed.add_field(name="Invite used", value="Could not be determined", inline=False)
+            embed.add_field(name=t("traplog_invito_usato", lingua), value=t("traplog_invito_ignoto", lingua), inline=False)
 
         embed.add_field(
-            name="Trigger content",
-            value=trigger_content[:1000] if trigger_content else "(empty or unavailable)",
+            name=t("traplog_contenuto", lingua),
+            value=trigger_content[:1000] if trigger_content else t("traplog_contenuto_vuoto", lingua),
             inline=False,
         )
 
@@ -1360,17 +1357,19 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
             # Tagliato: un campo tiene 1024 caratteri (LIM-20).
             testo_canali = format_deleted_channels(deleted_by_channel)
         else:
-            testo_canali = "None (covered by native ban cleanup, or nothing to delete)"
-        embed.add_field(name="Deleted messages (7-30 days)", value=testo_canali, inline=False)
+            testo_canali = t("traplog_nessun_cancellato", lingua)
+        embed.add_field(name=t("traplog_cancellati", lingua), value=testo_canali, inline=False)
 
         embed.add_field(
-            name="DM notification", value="Sent" if dm_sent else "Failed (DMs closed)", inline=True
+            name=t("traplog_dm", lingua),
+            value=t("traplog_dm_inviato" if dm_sent else "traplog_dm_fallito", lingua),
+            inline=True,
         )
 
         if propagated_guild_ids:
             embed.add_field(
-                name="Global ban",
-                value=f"Propagated to {len(propagated_guild_ids)} other server(s) in the network.",
+                name=t("traplog_ban_globale", lingua),
+                value=t("traplog_propagato", lingua, n=len(propagated_guild_ids)),
                 inline=True,
             )
 
@@ -1463,10 +1462,9 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
             await message.channel.send(t("trap_appello_thread", await lingua_risposta(None, user.id)))
             return
 
-        testo_appello = (message.content or "(no text)")[:MAX_TESTO_APPELLO]
-        descrizione = (
-            f"**User:** {user.mention} ({user.id})\n\n**Appeal message:**\n{testo_appello}"
-        )
+        lingua_staff = await lingua_risposta(guild.id, pubblica=True)
+        testo_appello = (message.content or t("traplog_nessun_testo", lingua_staff))[:MAX_TESTO_APPELLO]
+        descrizione = t("traplog_appello_descr", lingua_staff, mention=user.mention, id=user.id, testo=testo_appello)
 
         files = []
         if incident is not None and incident.transcript_html:
@@ -1480,13 +1478,10 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
                     )
                 )
             else:
-                descrizione += (
-                    f"\n\n*Transcript not attached: too large "
-                    f"({len(contenuto) / 1024 / 1024:.1f} MB).*"
-                )
+                descrizione += t("traplog_transcript_grande", lingua_staff, mb=f"{len(contenuto) / 1024 / 1024:.1f}")
 
         appeal_embed = discord.Embed(
-            title=f"Ban Appeal — Case #{case.case_number}",
+            title=t("traplog_appello_titolo", lingua_staff, case_number=case.case_number),
             description=descrizione,
             color=discord.Color.gold(),
         )

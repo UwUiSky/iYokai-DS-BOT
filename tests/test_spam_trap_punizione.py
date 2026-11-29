@@ -13,6 +13,7 @@ import pytest
 
 from cogs.security.spam_trap import StaffDecisionButton, StaffDecisionView
 from core.database import db
+from core.i18n import t
 from core.repositories.moderation_repo import moderation_repo
 from core.spam_trap_logic import SETTING_PUNIZIONE
 from tests.support.discord_fakes import fake_interaction, fake_member, fake_role
@@ -51,7 +52,7 @@ async def test_kick_cancella_avvisa_prima_ed_espelle(scenario):
     scenario.utente.send.assert_awaited_once()
     scenario.utente.kick.assert_awaited_once()
     assert await _tipi() == ["spam_trap_kick"]
-    assert scenario.embed_del_log().title == "🚨 Spam Trap Triggered"
+    assert scenario.embed_del_log().title == t("traplog_titolo", "it")
 
 
 async def test_kick_fallito_cancella_il_dm_e_non_apre_casi(scenario):

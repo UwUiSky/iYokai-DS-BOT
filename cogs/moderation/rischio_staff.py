@@ -92,8 +92,8 @@ class RischioStaffCog(CogConGruppi, commands.Cog):
         embed = discord.Embed(
             title=await testo_per(interaction, "rischiostaff_carico_dello_staff"), description=testo_carico(righe, giorni)[:4000], color=discord.Color.blurple()
         )
-        embed.add_field(name="Turni", value=proponi_turni(ore)[:1000], inline=False)
-        embed.set_footer(text="Lo vedono solo gli amministratori. Non è una classifica.")
+        embed.add_field(name=await testo_per(interaction, "rischiostaff_turni"), value=proponi_turni(ore)[:1000], inline=False)
+        embed.set_footer(text=await testo_per(interaction, "rischiostaff_footer"))
         await interaction.response.send_message(
             embed=embed, ephemeral=True, allowed_mentions=discord.AllowedMentions.none()
         )

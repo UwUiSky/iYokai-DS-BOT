@@ -24,7 +24,7 @@ from core import moderation_permessi_azioni as permessi_azioni
 from core import moderation_opzioni as opzioni
 from core.command_groups import SOTTOGRUPPI, CogConGruppi, comando_di_gruppo
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.role_safety import check_role_assignable
 from core.ui_base import BaseModal
 
@@ -46,42 +46,64 @@ def _puo_gestire(interaction: discord.Interaction) -> bool:
     return permessi.administrator or permessi.manage_guild
 
 
-def _riepilogo(guild: discord.Guild, o: opzioni.OpzioniModerazione) -> discord.Embed:
-    dm = ", ".join(_NOMI_AZIONI[a] for a in opzioni.AZIONI_CON_DM if a not in o.dm_spenti) or "nessuna"
-    immuni = " ".join(f"<@&{r}>" for r in o.ruoli_immuni) or "nessuno"
-    embed = discord.Embed(title="Opzioni di moderazione", color=discord.Color.blurple())
+def _nome_azione(azione: str, lingua: str) -> str:
+    """Il nome di un'azione per l'elenco: «mute» ha il testo tradotto, gli altri sono termini uguali in ogni lingua."""
+    return t("modopt_azione_mute", lingua) if azione == "mute" else _NOMI_AZIONI[azione]
+
+
+def _si_no(valore: bool, lingua: str) -> str:
+    return t("modopt_si" if valore else "modopt_no", lingua)
+
+
+def _riepilogo(guild: discord.Guild, o: opzioni.OpzioniModerazione, lingua: str = "it") -> discord.Embed:
+    dm = ", ".join(_nome_azione(a, lingua) for a in opzioni.AZIONI_CON_DM if a not in o.dm_spenti) or t("modopt_nessuna", lingua)
+    immuni = " ".join(f"<@&{r}>" for r in o.ruoli_immuni) or t("modopt_nessuno", lingua)
+    embed = discord.Embed(title=t("modopt_titolo", lingua), color=discord.Color.blurple())
     embed.add_field(
-        name="Scadenza dei casi AutoMod",
-        value=f"{o.scadenza_automod} giorni" if o.scadenza_automod else "mai",
+        name=t("modopt_scadenza_automod", lingua),
+        value=t("modopt_giorni", lingua, n=o.scadenza_automod) if o.scadenza_automod else t("modopt_mai", lingua),
         inline=False,
     )
-    embed.add_field(name="Motivo delle sanzioni", value="obbligatorio" if o.motivo_obbligatorio else "facoltativo", inline=False)
-    embed.add_field(name="Giorni di messaggi cancellati al ban", value=str(o.giorni_ban), inline=False)
     embed.add_field(
-        name="Timeout senza durata",
-        value=format_duration(o.durata_timeout) if o.durata_timeout else "durata obbligatoria",
+        name=t("modopt_motivo", lingua),
+        value=t("modopt_obbligatorio" if o.motivo_obbligatorio else "modopt_facoltativo", lingua),
         inline=False,
     )
-    embed.add_field(name="DM all'utente per", value=dm[:1024], inline=False)
-    embed.add_field(name="Casi visibili a ogni utente", value="sì (/utility mie-sanzioni)" if o.utente_vede_casi else "no", inline=False)
-    embed.add_field(name="Conferma prima di sanzionare", value="sì" if o.conferma else "no", inline=False)
-    risposta = o.risposte if o.risposte != "cancella-dopo" else f"cancellata dopo {o.risposte_secondi} secondi"
-    embed.add_field(name="Risposte dopo una sanzione", value=risposta, inline=False)
-    embed.add_field(name="Moderatore nei DM", value="nascosto («Staff di <server>»)" if o.anonimo else "col nome", inline=False)
+    embed.add_field(name=t("modopt_giorni_ban", lingua), value=str(o.giorni_ban), inline=False)
+    embed.add_field(
+        name=t("modopt_timeout_senza_durata", lingua),
+        value=format_duration(o.durata_timeout) if o.durata_timeout else t("modopt_durata_obbligatoria", lingua),
+        inline=False,
+    )
+    embed.add_field(name=t("modopt_dm_per", lingua), value=dm[:1024], inline=False)
+    embed.add_field(
+        name=t("modopt_casi_visibili", lingua),
+        value=t("modopt_casi_visibili_si", lingua) if o.utente_vede_casi else t("modopt_no", lingua),
+        inline=False,
+    )
+    embed.add_field(name=t("modopt_conferma", lingua), value=_si_no(o.conferma, lingua), inline=False)
+    if o.risposte == "cancella-dopo":
+        risposta = t("modopt_risposte_cancella", lingua, secondi=o.risposte_secondi)
+    else:
+        risposta = t("modopt_risposte_compatta" if o.risposte == "compatta" else "modopt_risposte_normale", lingua)
+    embed.add_field(name=t("modopt_risposte", lingua), value=risposta, inline=False)
+    embed.add_field(
+        name=t("modopt_mod_nei_dm", lingua),
+        value=t("modopt_mod_nascosto" if o.anonimo else "modopt_mod_nome", lingua),
+        inline=False,
+    )
     if o.dm_testi:
-        embed.add_field(name="DM con testo del server", value=", ".join(_NOMI_AZIONI[a] for a in o.dm_testi)[:1024], inline=False)
-    embed.add_field(name="Ruoli immuni", value=immuni[:1024], inline=False)
+        embed.add_field(name=t("modopt_dm_testi", lingua), value=", ".join(_nome_azione(a, lingua) for a in o.dm_testi)[:1024], inline=False)
+    embed.add_field(name=t("modopt_ruoli_immuni", lingua), value=immuni[:1024], inline=False)
     embed.add_field(
-        name="Casi per le azioni fatte fuori da iYokai",
-        value="sì (ban, kick, timeout)" if o.casi_esterni else "no",
+        name=t("modopt_casi_esterni", lingua),
+        value=t("modopt_casi_esterni_si", lingua) if o.casi_esterni else t("modopt_no", lingua),
         inline=False,
     )
+    avviso_warn = t("modopt_avviso_warn", lingua, n=o.avviso_warn) if o.avviso_warn else t("modopt_avviso_warn_spento", lingua)
     embed.add_field(
-        name="Avvisi allo staff",
-        value=(
-            (f"warn oltre {o.avviso_warn}" if o.avviso_warn else "warn: spento")
-            + "; rientro di chi ha casi: " + ("sì" if o.avviso_rientro else "no")
-        ),
+        name=t("modopt_avvisi_staff", lingua),
+        value=t("modopt_avvisi_valore", lingua, warn=avviso_warn, rientro=_si_no(o.avviso_rientro, lingua)),
         inline=False,
     )
     return embed
@@ -216,7 +238,7 @@ class OpzioniModerazioneCog(CogConGruppi, commands.Cog):
             modo = risposte.value if risposte is not None else (await opzioni.leggi(guild.id)).risposte
             await opzioni.imposta_risposte(guild.id, modo, risposte_secondi, interaction.user.id)
         await interaction.response.send_message(
-            embed=_riepilogo(guild, await opzioni.leggi(guild.id)),
+            embed=_riepilogo(guild, await opzioni.leggi(guild.id), await lingua_interazione(interaction)),
             ephemeral=True,
             allowed_mentions=discord.AllowedMentions.none(),
         )
