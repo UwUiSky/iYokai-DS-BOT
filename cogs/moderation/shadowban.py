@@ -31,7 +31,7 @@ from cogs.moderation._tempban_modes import trova_membro
 from core import moderation_shadowban as sb
 from core.command_access import Livello
 from core.command_groups import CogConGruppi, comando_di_gruppo
-from core.i18n import lingua_risposta, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.moderation_conferma import ConfermaSanzione, conferma_sanzione, invia_esito
 from core.repositories.moderation_repo import moderation_repo
 from core.scheduler import scheduler
@@ -163,7 +163,7 @@ class ModerationShadowbanCog(CogConGruppi, commands.Cog):
         fine = None
         if durata is not None:
             try:
-                secondi = parse_duration(durata)
+                secondi = parse_duration(durata, await lingua_interazione(interaction))
             except ValueError as exc:
                 await interaction.response.send_message(str(exc), ephemeral=True)
                 return

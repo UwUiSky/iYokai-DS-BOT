@@ -19,7 +19,7 @@ from core import moderation_motivi
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.command_access import Livello, puo_usare
 from core.duration_logic import parse_duration
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, testo_per
 from core.ui_base import BaseModal, BaseView
 
 SECONDI_VISTA = 120
@@ -44,7 +44,7 @@ class ModuloDurata(BaseModal):
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
         try:
-            secondi = parse_duration(self.durata.value)
+            secondi = parse_duration(self.durata.value, await lingua_interazione(interaction))
         except ValueError as errore:
             await interaction.response.send_message(str(errore), ephemeral=True)
             return

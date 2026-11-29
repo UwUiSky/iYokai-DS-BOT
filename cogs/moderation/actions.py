@@ -566,7 +566,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             return
 
         try:
-            duration_seconds = parse_duration(duration)
+            duration_seconds = parse_duration(duration, await lingua_interazione(interaction))
         except ValueError as exc:
             await interaction.response.send_message(str(exc), ephemeral=True)
             return
@@ -608,7 +608,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
 
         lingua = await lingua_risposta(guild.id, pubblica=True)
         titolo = t("modact_titolo_isolamento" if isolamento else "modact_titolo_tempban", lingua)
-        durata = (t("modact_durata", lingua), format_duration(duration_seconds))
+        durata = (t("modact_durata", lingua), format_duration(duration_seconds, lingua))
 
         def _embed(caso: int | None) -> discord.Embed:
             e = _case_embed(
@@ -1035,7 +1035,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             duration_seconds = predefinita
         else:
             try:
-                duration_seconds = parse_duration(duration)
+                duration_seconds = parse_duration(duration, await lingua_interazione(interaction))
             except ValueError as exc:
                 await interaction.response.send_message(str(exc), ephemeral=True)
                 return
@@ -1079,7 +1079,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             interaction.user,
             reason,
             case_number,
-            extra_field=(t("modact_durata", lingua_t), format_duration(duration_seconds)),
+            extra_field=(t("modact_durata", lingua_t), format_duration(duration_seconds, lingua_t)),
             lingua=lingua_t,
         )
         await invia_esito(interaction, embed, seguito=False)
@@ -1165,7 +1165,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             )
         return ids, reason
 
-    async def _cerca_membro(self, guild: discord.Guild, uid: int) -> tuple[discord.Member | None, str | None]:
+    async def _cerca_membro(self, guild: discord.Guild, uid: int, lingua: str = "it") -> tuple[discord.Member | None, str | None]:
         """
         (membro, errore). Fuori dalla cache si chiede a Discord: senza il
         membro non si può controllare la gerarchia dei ruoli.
@@ -1178,26 +1178,27 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
         except discord.NotFound:
             return None, None
         except discord.HTTPException:
-            return None, "non riesco a leggere il membro da Discord"
+            return None, t("modmassa_non_leggo_membro", lingua)
 
     async def _non_moderabile(self, interaction: discord.Interaction, uid: int, membro) -> str | None:
         """Il motivo per cui `uid` va saltato, o None. Stesse regole di check_can_moderate."""
         guild = interaction.guild
+        lingua_n = await lingua_interazione(interaction)
         if uid == interaction.user.id:
-            return "sei tu"
+            return t("modmassa_sei_tu", lingua_n)
         if guild.me is not None and uid == guild.me.id:
-            return "sono io"
+            return t("modmassa_sono_io", lingua_n)
         if uid == guild.owner_id:
-            return "proprietario del server"
+            return t("modmassa_proprietario", lingua_n)
         if membro is None:
             return None
         moderatore = guild.get_member(interaction.user.id)
         if moderatore is None:
-            return "non riesco a verificare i tuoi permessi"
+            return t("modmassa_non_verifico", lingua_n)
         consentito, motivo = can_moderate(
             actor_from_member(moderatore), actor_from_member(membro),
             bot_top_role_position=guild.me.top_role.position,
-            lingua=await lingua_interazione(interaction),
+            lingua=lingua_n,
         )
         if not consentito:
             return motivo
@@ -1232,7 +1233,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
         self, interaction: discord.Interaction, titolo: str, colore: discord.Color,
         reason: str, fatti: list[str], saltati: list[str],
     ) -> None:
-        embed = discord.Embed(title=titolo, color=colore, description=riepilogo(fatti, saltati))
+        embed = discord.Embed(title=titolo, color=colore, description=riepilogo(fatti, saltati, lingua=await lingua_interazione(interaction, pubblica=True)))
         embed.add_field(name=await testo_per(interaction, "channelcontr_moderatore", pubblica=True), value=interaction.user.mention, inline=True)
         embed.add_field(name=await testo_per(interaction, "channelcontr_motivo", pubblica=True), value=reason, inline=False)
         await post_to_mod_log(interaction.guild, embed)
@@ -1264,13 +1265,14 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
         guild = interaction.guild
         if delete_message_days is None:  # MOD-010: valore del server
             delete_message_days = (await moderation_opzioni.leggi(guild.id)).giorni_ban
+        lingua_m = await lingua_interazione(interaction, pubblica=True)
         saltati: list[str] = []
         bersagli: list[tuple[int, discord.Message | None]] = []
         for uid in ids:
-            membro, errore = await self._cerca_membro(guild, uid)
+            membro, errore = await self._cerca_membro(guild, uid, lingua_m)
             motivo = errore or await self._non_moderabile(interaction, uid, membro)
             if motivo:
-                saltati.append(f"`{uid}`: {motivo}")
+                saltati.append(t("modmassa_con_errore", lingua_m, id=uid, errore=motivo))
                 continue
             dm = None
             if membro is not None:
@@ -1302,14 +1304,14 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
         for uid, dm in bersagli:
             if uid not in bannati:
                 await delete_dm(dm)
-                saltati.append(f"`{uid}`: Discord ha rifiutato")
+                saltati.append(t("modmassa_rifiutato", lingua_m, id=uid))
                 continue
             numero = await moderation_repo.create_case(
                 guild_id=guild.id, user_id=uid, moderator_id=interaction.user.id, action_type="ban", reason=reason
             )
             await self._chiudi_sanzioni_a_tempo(guild, uid, interaction.user.id)
-            fatti.append(f"<@{uid}> (`{uid}`) caso #{numero}")
-        await self._chiudi_massa(interaction, "🔨 Ban in massa", discord.Color.red(), reason, fatti, saltati)
+            fatti.append(t("modmassa_riga_fatta", lingua_m, chi=f"<@{uid}>", id=uid, numero=numero))
+        await self._chiudi_massa(interaction, t("modmassa_titolo_ban", lingua_m), discord.Color.red(), reason, fatti, saltati)
 
     @comando_di_gruppo(
         "mod-ban",
@@ -1409,6 +1411,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
         if interaction.user.id != guild.owner_id and not prenota_uso(guild.id, interaction.user.id, azione, time.monotonic()):
             await interaction.followup.send(await testo_per(interaction, "actions_hai_gia_usato_questo_comando", v1=MAX_USI_ORA), ephemeral=True)
             return
+        lingua_m = await lingua_interazione(interaction, pubblica=True)
         fatti: list[str] = []
         saltati: list[str] = []
         vivi = []
@@ -1436,14 +1439,14 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
                     bannati = set()
             for membro in vivi:
                 if membro.id not in bannati:
-                    saltati.append(f"`{membro.id}`: Discord ha rifiutato")
+                    saltati.append(t("modmassa_rifiutato", lingua_m, id=membro.id))
                     continue
                 numero = await moderation_repo.create_case(
                     guild_id=guild.id, user_id=membro.id, moderator_id=interaction.user.id, action_type="ban", reason=reason
                 )
                 await self._chiudi_sanzioni_a_tempo(guild, membro.id, interaction.user.id)
-                fatti.append(f"<@{membro.id}> (`{membro.id}`) caso #{numero}")
-            titolo, colore = "🔨 Ban degli ultimi entrati", discord.Color.red()
+                fatti.append(t("modmassa_riga_fatta", lingua_m, chi=f"<@{membro.id}>", id=membro.id, numero=numero))
+            titolo, colore = t("modmassa_titolo_entrati", lingua_m), discord.Color.red()
         else:
             di_fila = 0
             for membro in vivi:
@@ -1451,21 +1454,21 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
                     await membro.kick(reason=audit_reason(reason))
                     di_fila = 0
                 except discord.Forbidden:
-                    saltati.append(f"`{membro.id}`: Discord ha rifiutato")
+                    saltati.append(t("modmassa_rifiutato", lingua_m, id=membro.id))
                     di_fila += 1
                     if di_fila >= MAX_403_DI_FILA:  # tre 403 di fila: ci si ferma (rischio blocco IP)
                         break
                     continue
                 except discord.HTTPException:
-                    saltati.append(f"`{membro.id}`: Discord ha rifiutato")
+                    saltati.append(t("modmassa_rifiutato", lingua_m, id=membro.id))
                     continue
                 numero = await moderation_repo.create_case(
                     guild_id=guild.id, user_id=membro.id, moderator_id=interaction.user.id, action_type="kick", reason=reason
                 )
                 await self._chiudi_sanzioni_a_tempo(guild, membro.id, interaction.user.id)
-                fatti.append(f"{membro.mention} (`{membro.id}`) caso #{numero}")
+                fatti.append(t("modmassa_riga_fatta", lingua_m, chi=membro.mention, id=membro.id, numero=numero))
                 await asyncio.sleep(PAUSA_ENTRATI)
-            titolo, colore = "👢 Kick degli ultimi entrati", discord.Color.orange()
+            titolo, colore = t("modmassa_titolo_kick_entrati", lingua_m), discord.Color.orange()
         await self._chiudi_massa(interaction, titolo, colore, reason, fatti, saltati)
 
 
@@ -1487,20 +1490,21 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             return
         ids, reason = preparato
         guild = interaction.guild
+        lingua_m = await lingua_interazione(interaction, pubblica=True)
         fatti: list[str] = []
         saltati: list[str] = []
         for uid in ids:
             stato = await moderation_repo.get_tempban_state(guild.id, uid)
             if stato is not None and stato["modo"] == MODO_ISOLAMENTO:
-                saltati.append(f"`{uid}`: in isolamento, usa /mod-ban unban")
+                saltati.append(t("modmassa_isolamento", lingua_m, id=uid))
                 continue
             try:
                 await guild.unban(discord.Object(id=uid), reason=audit_reason(reason))
             except discord.NotFound:
-                saltati.append(f"`{uid}`: non è bannato")
+                saltati.append(t("modmassa_non_bannato", lingua_m, id=uid))
                 continue
             except discord.HTTPException:
-                saltati.append(f"`{uid}`: Discord ha rifiutato")
+                saltati.append(t("modmassa_rifiutato", lingua_m, id=uid))
                 continue
             await self._dopo_unban(interaction.client, guild.id, uid, interaction.user.id, stato)
             fatti.append(f"<@{uid}> (`{uid}`)")
@@ -1508,7 +1512,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
                 await revoca_ban_propagati(interaction.client, guild.id, uid)
             except Exception:
                 logger.exception("Revoca dei ban propagati fallita (server %s).", guild.id)
-        await self._chiudi_massa(interaction, "🔓 Unban in massa", discord.Color.green(), reason, fatti, saltati)
+        await self._chiudi_massa(interaction, t("modmassa_titolo_unban", lingua_m), discord.Color.green(), reason, fatti, saltati)
 
     @comando_di_gruppo(
         "mod-ban",
@@ -1528,16 +1532,17 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             return
         ids, reason = preparato
         guild = interaction.guild
+        lingua_m = await lingua_interazione(interaction, pubblica=True)
         fatti: list[str] = []
         saltati: list[str] = []
         for uid in ids:
-            membro, errore = await self._cerca_membro(guild, uid)
+            membro, errore = await self._cerca_membro(guild, uid, lingua_m)
             if membro is None:
-                saltati.append(f"`{uid}`: {errore or 'non è nel server'}")
+                saltati.append(t("modmassa_con_errore", lingua_m, id=uid, errore=errore or t("modmassa_non_nel_server", lingua_m)))
                 continue
             motivo = await self._non_moderabile(interaction, uid, membro)
             if motivo:
-                saltati.append(f"`{uid}`: {motivo}")
+                saltati.append(t("modmassa_con_errore", lingua_m, id=uid, errore=motivo))
                 continue
             dm = await try_dm_message(
                 membro,
@@ -1550,14 +1555,14 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
                 await membro.kick(reason=audit_reason(reason))
             except discord.HTTPException:
                 await delete_dm(dm)
-                saltati.append(f"`{uid}`: Discord ha rifiutato")
+                saltati.append(t("modmassa_rifiutato", lingua_m, id=uid))
                 continue
             numero = await moderation_repo.create_case(
                 guild_id=guild.id, user_id=uid, moderator_id=interaction.user.id, action_type="kick", reason=reason
             )
             await self._chiudi_sanzioni_a_tempo(guild, uid, interaction.user.id)
-            fatti.append(f"{membro.mention} (`{uid}`) caso #{numero}")
-        await self._chiudi_massa(interaction, "👢 Kick in massa", discord.Color.orange(), reason, fatti, saltati)
+            fatti.append(t("modmassa_riga_fatta", lingua_m, chi=membro.mention, id=uid, numero=numero))
+        await self._chiudi_massa(interaction, t("modmassa_titolo_kick", lingua_m), discord.Color.orange(), reason, fatti, saltati)
 
     @comando_di_gruppo(
         "mod-sanzioni",
@@ -1579,7 +1584,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
         reason: Reason | None = None,
     ) -> None:
         try:
-            secondi = parse_duration(duration)
+            secondi = parse_duration(duration, await lingua_interazione(interaction))
         except ValueError as exc:
             await interaction.response.send_message(str(exc), ephemeral=True)
             return
@@ -1593,21 +1598,22 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             return
         ids, reason = preparato
         guild = interaction.guild
+        lingua_m = await lingua_interazione(interaction, pubblica=True)
         fatti: list[str] = []
         saltati: list[str] = []
         for uid in ids:
-            membro, errore = await self._cerca_membro(guild, uid)
+            membro, errore = await self._cerca_membro(guild, uid, lingua_m)
             if membro is None:
-                saltati.append(f"`{uid}`: {errore or 'non è nel server'}")
+                saltati.append(t("modmassa_con_errore", lingua_m, id=uid, errore=errore or t("modmassa_non_nel_server", lingua_m)))
                 continue
             motivo = await self._non_moderabile(interaction, uid, membro)
             if motivo:
-                saltati.append(f"`{uid}`: {motivo}")
+                saltati.append(t("modmassa_con_errore", lingua_m, id=uid, errore=motivo))
                 continue
             try:
                 await membro.timeout(datetime.timedelta(seconds=secondi), reason=audit_reason(reason))
             except discord.HTTPException:
-                saltati.append(f"`{uid}`: Discord ha rifiutato")
+                saltati.append(t("modmassa_rifiutato", lingua_m, id=uid))
                 continue
             numero = await moderation_repo.create_case(
                 guild_id=guild.id, user_id=uid, moderator_id=interaction.user.id,
@@ -1616,16 +1622,16 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             lingua_t = await lingua_risposta(guild.id, pubblica=True)
             embed = _case_embed(
                 "🔇 Timeout", discord.Color.dark_orange(), membro, interaction.user, reason, numero,
-                extra_field=(t("modact_durata", lingua_t), format_duration(secondi)), lingua=lingua_t,
+                extra_field=(t("modact_durata", lingua_t), format_duration(secondi, lingua_t)), lingua=lingua_t,
             )
             dm_embed = await moderation_dm.costruisci(
                 guild, "timeout", titolo="🔇 Timeout", colore=discord.Color.dark_orange(), moderatore=interaction.user,
                 motivo=reason, caso=numero, durata_s=secondi,
             )
             await try_dm(membro, dm_embed, azione="timeout", guild_id=guild.id)
-            fatti.append(f"{membro.mention} (`{uid}`) caso #{numero}")
+            fatti.append(t("modmassa_riga_fatta", lingua_m, chi=membro.mention, id=uid, numero=numero))
         await self._chiudi_massa(
-            interaction, f"🔇 Timeout in massa ({format_duration(secondi)})", discord.Color.dark_orange(),
+            interaction, t("modmassa_titolo_timeout", lingua_m, durata=format_duration(secondi, lingua_m)), discord.Color.dark_orange(),
             reason, fatti, saltati,
         )
 
@@ -1647,16 +1653,17 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             return
         ids, reason = preparato
         guild = interaction.guild
+        lingua_m = await lingua_interazione(interaction, pubblica=True)
         fatti: list[str] = []
         saltati: list[str] = []
         for uid in ids:
-            membro, errore = await self._cerca_membro(guild, uid)
+            membro, errore = await self._cerca_membro(guild, uid, lingua_m)
             if membro is None:
-                saltati.append(f"`{uid}`: {errore or 'non è nel server'}")
+                saltati.append(t("modmassa_con_errore", lingua_m, id=uid, errore=errore or t("modmassa_non_nel_server", lingua_m)))
                 continue
             motivo = await self._non_moderabile(interaction, uid, membro)
             if motivo:
-                saltati.append(f"`{uid}`: {motivo}")
+                saltati.append(t("modmassa_con_errore", lingua_m, id=uid, errore=motivo))
                 continue
             numero = await moderation_repo.create_case(
                 guild_id=guild.id, user_id=uid, moderator_id=interaction.user.id, action_type="warn", reason=reason
@@ -1672,8 +1679,8 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             esito_scala = await scala_per_warn_manuale(
                 self.bot, membro, numero, moderatore=guild.get_member(interaction.user.id), in_massa=True
             )
-            fatti.append(f"{membro.mention} (`{uid}`) caso #{numero}" + (f" — {esito_scala}" if esito_scala else ""))
-        await self._chiudi_massa(interaction, "⚠️ Warn in massa", discord.Color.yellow(), reason, fatti, saltati)
+            fatti.append(t("modmassa_riga_fatta", lingua_m, chi=membro.mention, id=uid, numero=numero) + (f" — {esito_scala}" if esito_scala else ""))
+        await self._chiudi_massa(interaction, t("modmassa_titolo_warn", lingua_m), discord.Color.yellow(), reason, fatti, saltati)
 
 
 async def setup(bot: commands.Bot) -> None:

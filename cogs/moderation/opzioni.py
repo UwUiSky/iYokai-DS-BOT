@@ -72,7 +72,7 @@ def _riepilogo(guild: discord.Guild, o: opzioni.OpzioniModerazione, lingua: str 
     embed.add_field(name=t("modopt_giorni_ban", lingua), value=str(o.giorni_ban), inline=False)
     embed.add_field(
         name=t("modopt_timeout_senza_durata", lingua),
-        value=format_duration(o.durata_timeout) if o.durata_timeout else t("modopt_durata_obbligatoria", lingua),
+        value=format_duration(o.durata_timeout, lingua) if o.durata_timeout else t("modopt_durata_obbligatoria", lingua),
         inline=False,
     )
     embed.add_field(name=t("modopt_dm_per", lingua), value=dm[:1024], inline=False)
@@ -205,7 +205,7 @@ class OpzioniModerazioneCog(CogConGruppi, commands.Cog):
                 secondi = None
             else:
                 try:
-                    secondi = parse_duration(durata_timeout)
+                    secondi = parse_duration(durata_timeout, await lingua_interazione(interaction))
                 except ValueError as exc:
                     await interaction.response.send_message(str(exc), ephemeral=True)
                     return

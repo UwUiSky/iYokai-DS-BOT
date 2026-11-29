@@ -21,7 +21,7 @@ from core import moderation_opzioni, moderation_scheda
 from core.command_access import Livello, puo_usare
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.duration_logic import parse_duration
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, testo_per
 from core.repositories.moderation_repo import moderation_repo
 from core.ui_base import BaseModal, BaseView
 
@@ -90,7 +90,7 @@ class ModuloAzione(BaseModal):
         comando = {"warn": "warn", "timeout": "timeout", "kick": "kick", "ban": "ban"}[self.azione]
         if self.durata is not None and self.durata.value.strip():
             try:
-                secondi = parse_duration(self.durata.value)
+                secondi = parse_duration(self.durata.value, await lingua_interazione(interaction))
             except ValueError as errore:
                 await interaction.response.send_message(str(errore), ephemeral=True)
                 return
