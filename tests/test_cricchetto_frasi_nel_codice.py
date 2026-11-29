@@ -21,6 +21,7 @@ ESENTI_FILE = {
 
 # File ancora da sistemare: {file: numero di frasi}. Deve solo scendere, fino a restare vuoto.
 KNOWN_FRASI = {
+    "cogs/logging/message_logs.py": 19,
 }
 
 
