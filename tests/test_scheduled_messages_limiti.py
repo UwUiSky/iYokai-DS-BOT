@@ -18,6 +18,14 @@ from cogs.utility.scheduled_messages import ScheduledMessagesCog
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member, fake_text_channel
 
 
+@pytest.fixture(autouse=True)
+def _lingue_senza_database(monkeypatch):
+    """La lingua del server e della persona si leggono dal database: in questi test niente database, sempre italiano."""
+    monkeypatch.setattr(reminders_module, "lingua_server", AsyncMock(return_value="it"))
+    monkeypatch.setattr(sched_module, "lingua_utente", AsyncMock(return_value=None))
+
+
+
 def _errore_http(status=403):
     return discord.HTTPException(MagicMock(status=status, reason="x"), "errore")
 

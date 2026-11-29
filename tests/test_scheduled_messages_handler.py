@@ -8,8 +8,17 @@ verificata in test_scheduled_messages_cog_smoke.py.
 
 import discord
 import pytest
+import cogs.utility.scheduled_messages as modulo_programmati
+from unittest.mock import AsyncMock
 
 from cogs.utility.scheduled_messages import ScheduledMessagesCog
+
+
+@pytest.fixture(autouse=True)
+def _lingue_senza_database(monkeypatch):
+    """La lingua del server e della persona si leggono dal database: in questi test niente database, sempre italiano."""
+    monkeypatch.setattr(modulo_programmati, "lingua_utente", AsyncMock(return_value=None))
+
 
 
 class _FakeHTTPResponse:

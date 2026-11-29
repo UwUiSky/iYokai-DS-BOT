@@ -32,7 +32,7 @@ from core.counter_logic import (
 )
 from core.counter_worker import CounterWorker
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.premium import PremiumModule, registry
 from core.ui_base import BaseView
 from core.repositories.counter_repo import counter_repo
@@ -44,6 +44,11 @@ MODULE_COUNTERS = "counters"
 
 _SG_CONTATORI = ("contatori", "Canali che mostrano un numero")
 _NESSUNA_MENZIONE = discord.AllowedMentions.none()
+
+
+def nome_tipo(tipo: str, lingua: str = "it") -> str:
+    """Il nome di un tipo di contatore nella lingua di chi legge; un tipo nuovo si mostra com'è."""
+    return t(f"counters_tipo_{tipo}", lingua) if tipo in NOMI_TIPI else tipo
 
 
 class CountersCog(CogConGruppi, commands.Cog):
@@ -86,8 +91,9 @@ class CountersCog(CogConGruppi, commands.Cog):
 
     async def _tipo_autocompleta(self, interaction: discord.Interaction, corrente: str) -> list[app_commands.Choice[str]]:
         corrente = corrente.lower()
-        trovati = [t for t in TIPI if corrente in t or corrente in NOMI_TIPI[t]]
-        return [app_commands.Choice(name=f"{NOMI_TIPI[t]} ({t})"[:100], value=t) for t in trovati[:25]]
+        lingua = await lingua_interazione(interaction)
+        trovati = [k for k in TIPI if corrente in k or corrente in NOMI_TIPI[k] or corrente in nome_tipo(k, lingua).lower()]
+        return [app_commands.Choice(name=f"{nome_tipo(k, lingua)} ({k})"[:100], value=k) for k in trovati[:25]]
 
     @comando_di_gruppo("admin-moduli", nome="crea", descrizione="Crea un canale che mostra un numero.", sottogruppo=_SG_CONTATORI)
     @app_commands.describe(
@@ -177,8 +183,8 @@ class CountersCog(CogConGruppi, commands.Cog):
                 except discord.HTTPException:
                     pass
             messaggi = {
-                "esiste": "Quel canale è già un contatore.",
-                "pieno": f"Questo server ha già {MAX_CONTATORI} contatori: eliminane uno.",
+                "esiste": await testo_per(interaction, "counters_esiste"),
+                "pieno": await testo_per(interaction, "counters_pieno", massimo=MAX_CONTATORI),
             }
             await interaction.followup.send(messaggi[esito], ephemeral=True)
             return
@@ -315,10 +321,12 @@ class CountersCog(CogConGruppi, commands.Cog):
         if not await self._pronto(interaction):
             return
         contatori = await counter_repo.list_for_guild(interaction.guild.id)
+        lingua = await lingua_interazione(interaction)
         righe = [
-            f"`{c.id}` · {NOMI_TIPI.get(c.kind, c.kind)} · <#{c.channel_id}> · ultimo valore {c.last_value if c.last_value is not None else '—'}"
+            f"`{c.id}` · {nome_tipo(c.kind, lingua)} · <#{c.channel_id}> "
+            + t("counters_ultimo_valore", lingua, valore=c.last_value if c.last_value is not None else "—")
             for c in contatori
-        ] or ["Nessun contatore."]
+        ] or [t("counters_nessuno", lingua)]
         await interaction.response.send_message(
             embed=discord.Embed(title=await testo_per(interaction, "counters_contatori", v1=len(contatori), v2=MAX_CONTATORI), description="\n".join(righe)[:4000]),
             ephemeral=True, allowed_mentions=_NESSUNA_MENZIONE,
