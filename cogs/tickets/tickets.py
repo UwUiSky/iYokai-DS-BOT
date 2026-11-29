@@ -685,7 +685,7 @@ async def _crea_ticket(
         # TKT-017…024 (per lo staff che apre a nome di un utente decide lo staff).
         esito = await esito_apertura(guild, utente, panel_id)
         if not esito.permesso:
-            await interaction.followup.send(esito.messaggio[:2000], ephemeral=True)
+            await interaction.followup.send(esito.testo(await lingua_interazione(interaction))[:2000], ephemeral=True)
             return None
         fuori_orario = esito.fuori_orario
         tetto_pannello = esito.tetto_pannello
@@ -1178,7 +1178,7 @@ async def apri_da_pannello(interaction: discord.Interaction, panel_id: int) -> N
     # Prima della finestra: chi non può aprire non deve riempire il modulo per niente.
     esito = await esito_apertura(guild, interaction.user, panel.id)
     if not esito.permesso:
-        await interaction.response.send_message(esito.messaggio[:2000], ephemeral=True)
+        await interaction.response.send_message(esito.testo(await lingua_interazione(interaction))[:2000], ephemeral=True)
         return
     category = guild.get_channel(panel.category_id)
     if not isinstance(category, discord.CategoryChannel):

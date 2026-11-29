@@ -12,6 +12,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
+from core.i18n import ErroreTesto
+
 MAX_REGOLE_PANNELLO = 5
 MIN_MINUTI = 5
 MAX_MINUTI = 43200  # 30 giorni
@@ -24,8 +26,8 @@ CHI = ("utente", "staff", "chiunque")
 AZIONI = ("chiudi", "elimina", "messaggio")
 
 
-class ErroreRegola(ValueError):
-    """Regola o impostazione non valida (il testo si mostra all'admin)."""
+class ErroreRegola(ErroreTesto):
+    """Regola o impostazione non valida: porta la chiave del testo, che si mostra all'admin nella sua lingua."""
 
 
 @dataclass(frozen=True)
@@ -42,18 +44,18 @@ class Regola:
 def regola_valida(chi: str, minuti: int, azione: str, testo: str | None, ripeti: bool) -> tuple[str, int, str, str | None, bool]:
     """Controlla una regola nuova. Il messaggio ha bisogno del testo; ripetere ha senso solo con il messaggio."""
     if chi not in CHI:
-        raise ErroreRegola("«chi» deve essere utente, staff o chiunque.")
+        raise ErroreRegola("ticket_regola_chi")
     if azione not in AZIONI:
-        raise ErroreRegola("L'azione deve essere chiudi, elimina o messaggio.")
+        raise ErroreRegola("ticket_regola_azione")
     if not MIN_MINUTI <= minuti <= MAX_MINUTI:
-        raise ErroreRegola(f"I minuti vanno da {MIN_MINUTI} a {MAX_MINUTI}.")
+        raise ErroreRegola("ticket_regola_minuti", min_minuti=MIN_MINUTI, max_minuti=MAX_MINUTI)
     pulito = (testo or "").strip() or None
     if pulito is not None and len(pulito) > MAX_TESTO_REGOLA:
-        raise ErroreRegola(f"Il testo può avere al massimo {MAX_TESTO_REGOLA} caratteri.")
+        raise ErroreRegola("ticket_regola_testo_lungo", max_testo_regola=MAX_TESTO_REGOLA)
     if azione == "messaggio" and pulito is None:
-        raise ErroreRegola("Per l'azione «messaggio» serve il testo.")
+        raise ErroreRegola("ticket_regola_serve_testo")
     if ripeti and azione != "messaggio":
-        raise ErroreRegola("Solo il messaggio si può ripetere: chiudere o eliminare avviene una volta.")
+        raise ErroreRegola("ticket_regola_ripeti")
     return chi, minuti, azione, pulito, ripeti
 
 

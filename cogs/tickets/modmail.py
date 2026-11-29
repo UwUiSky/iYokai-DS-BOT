@@ -567,7 +567,7 @@ class ModMailCog(CogConGruppi, commands.Cog):
                 nome = f"modmail-{thread.id}" + (f"-parte-{numero}" if len(parti) > 1 else "") + ".txt"
                 await router.invia_a(
                     destinazione, guild, TIPO_EVENTI,
-                    content=f"Transcript ModMail #{thread.id}",
+                    content=await testo_guild(guild, "modmail_transcript_titolo", id=thread.id),
                     file=discord.File(io.BytesIO(parte.encode("utf-8")), filename=nome),
                 )
             return True
@@ -596,9 +596,12 @@ class ModMailCog(CogConGruppi, commands.Cog):
         if avvisa_utente:
             try:
                 utente = guild.get_member(thread.user_id) or await self.bot.fetch_user(thread.user_id)
-                testo = f"La conversazione con **{guild.name}** è stata chiusa."
+                lingua = await lingua_risposta(guild.id, thread.user_id)
                 if motivo:
-                    testo += f"\nMotivo: {logica.taglia(motivo, logica.MAX_MOTIVO_CHIUSURA)}"
+                    testo = t("modmail_chiusa_utente_motivo", lingua, server=guild.name,
+                              motivo=logica.taglia(motivo, logica.MAX_MOTIVO_CHIUSURA))
+                else:
+                    testo = t("modmail_chiusa_utente", lingua, server=guild.name)
                 await utente.send(testo)
             except discord.HTTPException:
                 logger.info("Avviso di chiusura ModMail non consegnato all'utente %s", thread.user_id)
@@ -832,10 +835,8 @@ class ModMailCog(CogConGruppi, commands.Cog):
         ):
             await interaction.followup.send(await testo_per(interaction, "modmail_questa_conversazione_era_gia_stata"), ephemeral=True)
             return
-        testo = "Conversazione chiusa. Questo canale verrà eliminato a breve."
-        if not esito.get("transcript"):
-            testo += "\nAttenzione: il transcript non è stato salvato (nessun canale dei log raggiungibile)."
-        await interaction.followup.send(testo)
+        chiave = "modmail_chiusa_staff" if esito.get("transcript") else "modmail_chiusa_staff_senza_transcript"
+        await interaction.followup.send(await testo_per(interaction, chiave, pubblica=True))
 
 
 async def setup(bot: commands.Bot) -> None:

@@ -157,7 +157,7 @@ async def test_lista_nera_blocca_l_apertura_ma_non_lo_staff():
     await _cog().lista_nera.callback(_cog(), s.inter(admin), app_commands.Choice(name="aggiungi", value="aggiungi"),
                                      utente, None, "spam")
     esito = await modulo.esito_apertura(s.guild, utente, None)
-    assert not esito.permesso and "Non puoi aprire" in esito.messaggio
+    assert not esito.permesso and "Non puoi aprire" in esito.testo()
     assert (await modulo.esito_apertura(s.guild, admin, None)).permesso
     await _cog().lista_nera.callback(_cog(), s.inter(admin), app_commands.Choice(name="togli", value="togli"),
                                      utente, None, None)
@@ -170,7 +170,7 @@ async def test_sospensione_con_motivo_e_ripresa():
     utente = s.membro(UTENTE)
     await _cog().sospendi.callback(_cog(), s.inter(admin), "Manutenzione", 2)
     esito = await modulo.esito_apertura(s.guild, utente, None)
-    assert not esito.permesso and "Manutenzione" in esito.messaggio
+    assert not esito.permesso and "Manutenzione" in esito.testo()
     await _cog().sospendi.callback(_cog(), s.inter(admin), None, None)
     assert (await modulo.esito_apertura(s.guild, utente, None)).permesso
 
@@ -182,7 +182,7 @@ async def test_la_pausa_si_azzera_dallo_staff():
     utente = s.membro(UTENTE)
     await ticket_repo.create_ticket(ID_SERVER, UTENTE, 50, ticket_number=1, panel_id=p.id)
     await ticket_repo.close_ticket(50, STAFF)
-    assert "riprova tra" in (await modulo.esito_apertura(s.guild, utente, p.id)).messaggio
+    assert "riprova tra" in (await modulo.esito_apertura(s.guild, utente, p.id)).testo()
     inter = s.inter(utente)
     await _cog().azzera_pausa.callback(_cog(), inter, utente)
     assert "Solo lo staff" in _risposta(inter)
