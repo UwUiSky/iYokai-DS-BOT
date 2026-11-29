@@ -25,7 +25,7 @@ from core.moderation_shadowban import add_roles_se_libero
 from core.command_access import Livello, autocomplete_protetto
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.duration_logic import format_duration, parse_duration
-from core.i18n import lingua_interazione, t, testo_per
+from core.i18n import ErroreTesto, lingua_interazione, lingua_server, t, testo_errore, testo_per
 from core.lista_limiti_logic import righe_entro_limite
 from core.moderation_bulk_logic import MAX_USI_ORA, prenota_uso
 from core.repositories.self_role_repo import self_role_repo
@@ -95,6 +95,7 @@ class OperazioneMassa:
     autore_id: int
     fatti: int = 0
     falliti: int = 0
+    lingua: str = "it"
     ferma: bool = False
     task: asyncio.Task | None = field(default=None, repr=False)
 
@@ -102,8 +103,10 @@ class OperazioneMassa:
 class ConfermaAzzera(BaseView):
     """Conferma prima di togliere tutti i ruoli; poi un bottone per ridarli (15 minuti)."""
 
-    def __init__(self, cog: "RuoliStrumentiCog", autore_id: int, membro: discord.Member, motivo: str | None) -> None:
+    def __init__(self, cog: "RuoliStrumentiCog", autore_id: int, membro: discord.Member, motivo: str | None, lingua: str = "it") -> None:
         super().__init__(timeout=900)
+        self.conferma.label = t("ruoli_strumenti_btn_togli_tutti", lingua)
+        self.ridai.label = t("ruoli_strumenti_btn_ridai", lingua)
         self.cog = cog
         self.autore_id = autore_id
         self.membro = membro
@@ -116,7 +119,7 @@ class ConfermaAzzera(BaseView):
             return False
         return await super().interaction_check(interaction)
 
-    @discord.ui.button(label="Togli tutti i ruoli", style=discord.ButtonStyle.danger)
+    @discord.ui.button(style=discord.ButtonStyle.danger)
     async def conferma(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         guild = interaction.guild
         # La gerarchia si ricontrolla al click: in 15 minuti i ruoli di entrambi possono cambiare.
@@ -137,18 +140,18 @@ class ConfermaAzzera(BaseView):
         try:
             await self.membro.remove_roles(*ruoli, reason=motivo_audit(interaction.user, self.motivo))
         except discord.HTTPException as errore:
-            await interaction.response.edit_message(content=f"Discord ha rifiutato: {errore.text or errore}"[:1900], view=None)
+            await interaction.response.edit_message(content=await testo_per(interaction, "ruoli_strumenti_discord_rifiuta", errore=errore.text or errore, pubblica=True), view=None)
             return
         self.tolti = ruoli
         button.disabled = True
         self.ridai.disabled = False
         elenco = ", ".join(r.mention for r in ruoli)
-        testo, _ = righe_entro_limite([f"Tolti a {self.membro.mention}: {elenco}"], 1800)
+        testo, _ = righe_entro_limite([await testo_per(interaction, "ruoli_strumenti_tolti_a", mention=self.membro.mention, elenco=elenco)], 1800)
         await interaction.response.edit_message(
             content=await testo_per(interaction, "ruoli_strumenti_puoi_ridarli_entro_15_minuti_con", testo=testo), view=self, allowed_mentions=NESSUNA_MENZIONE
         )
 
-    @discord.ui.button(label="Ridai i ruoli", style=discord.ButtonStyle.secondary, disabled=True)
+    @discord.ui.button(style=discord.ButtonStyle.secondary, disabled=True)
     async def ridai(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         guild = interaction.guild
         if pari_o_sopra(guild, interaction.user, self.membro):
@@ -161,7 +164,7 @@ class ConfermaAzzera(BaseView):
             if ruoli:
                 await self.membro.add_roles(*ruoli, reason=motivo_audit(interaction.user, "Ruoli ridati dopo l'azzeramento"))
         except discord.HTTPException as errore:
-            await interaction.response.edit_message(content=f"Discord ha rifiutato: {errore.text or errore}"[:1900], view=None)
+            await interaction.response.edit_message(content=await testo_per(interaction, "ruoli_strumenti_discord_rifiuta", errore=errore.text or errore, pubblica=True), view=None)
             return
         self.stop()
         await interaction.response.edit_message(
@@ -193,7 +196,7 @@ class SceltaRuoliView(BaseView):
             return
         scelti = {int(v) for v in self.menu.values}
         offerti = {int(o.value) for o in self.menu.options}
-        testo = await self.cog.applica_scelta(interaction.user, scelti, offerti - scelti)
+        testo = await self.cog.applica_scelta(interaction.user, scelti, offerti - scelti, await lingua_interazione(interaction))
         await interaction.response.edit_message(content=testo, view=None, allowed_mentions=NESSUNA_MENZIONE)
         self.stop()
 
@@ -219,21 +222,21 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(testo, ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
     @staticmethod
-    def _primo_problema(guild, ruoli, autore, *, self_service: bool = False) -> str | None:
+    def _primo_problema(guild, ruoli, autore, *, self_service: bool = False, lingua: str = "it") -> str | None:
         for ruolo in ruoli:
-            motivo = check_role_assignable(guild, ruolo, autore, self_service=self_service)
+            motivo = check_role_assignable(guild, ruolo, autore, self_service=self_service, lingua=lingua)
             if motivo is not None:
                 return f"{ruolo.mention}: {motivo}"
         return None
 
     @staticmethod
     def _durata(testo: str | None) -> int | None:
-        """Secondi della durata, None se non data. ValueError se scritta male o troppo lunga."""
+        """Secondi della durata, None se non data. ValueError (ErroreTesto se troppo lunga) se scritta male."""
         if testo is None or not testo.strip():
             return None
         secondi = parse_duration(testo)
         if secondi > MAX_DURATA_TEMPORANEO:
-            raise ValueError("Un cambio a tempo dura al massimo 30 giorni.")
+            raise ErroreTesto("ruoli_strumenti_durata_max")
         return secondi
 
     # ================================================================
@@ -249,13 +252,14 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
         motivo: str | None,
     ) -> None:
         guild = interaction.guild
+        lingua = await lingua_interazione(interaction)
         try:
             secondi = self._durata(durata)
         except ValueError as errore:
-            await self._rifiuta(interaction, str(errore))
+            await self._rifiuta(interaction, testo_errore(errore, lingua))
             return
         ruoli = ruoli_unici(ruoli)
-        problema = self._primo_problema(guild, ruoli, interaction.user)
+        problema = self._primo_problema(guild, ruoli, interaction.user, lingua=lingua)
         if problema is not None:
             await self._rifiuta(interaction, problema)
             return
@@ -265,7 +269,7 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
         else:
             da_cambiare = [r for r in ruoli if r.id in posseduti]
         if not da_cambiare:
-            await self._rifiuta(interaction, "Non c'è niente da cambiare: il membro è già così.")
+            await self._rifiuta(interaction, t("ruoli_strumenti_niente_da_cambiare", lingua))
             return
         await interaction.response.defer(ephemeral=True)
         try:
@@ -274,16 +278,15 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
             else:
                 await membro.remove_roles(*da_cambiare, reason=motivo_audit(interaction.user, motivo))
         except discord.HTTPException as errore:
-            await interaction.followup.send(f"Discord ha rifiutato: {errore.text or errore}"[:1900], ephemeral=True)
+            await interaction.followup.send(t("ruoli_strumenti_discord_rifiuta", lingua, errore=errore.text or errore), ephemeral=True)
             return
         ids = [r.id for r in da_cambiare]
         elenco = ", ".join(r.mention for r in da_cambiare)
-        verbo = "Dati" if azione == AZIONE_DAI else "Tolti"
-        testo = f"{verbo} a {membro.mention}: {elenco}."
+        testo = t("ruoli_strumenti_dati_a" if azione == AZIONE_DAI else "ruoli_strumenti_tolti_a_punto", lingua, mention=membro.mention, elenco=elenco)
         if secondi is not None:
             payload = {"dati": ids if azione == AZIONE_DAI else [], "tolti": ids if azione == AZIONE_TOGLI else []}
             await scheduler.schedule(guild.id, membro.id, RUOLI_TEMPORANEI_ACTION_TYPE, in_seconds(secondi), payload)
-            testo += f" Tra {format_duration(secondi)} torna tutto com'era."
+            testo += t("ruoli_strumenti_torna_com_era", lingua, durata=format_duration(secondi, lingua))
         await interaction.followup.send(testo[:1900], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
     async def handle_ruoli_temporanei(self, guild_id: int, user_id: int, payload: dict) -> None:
@@ -361,13 +364,13 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
     ) -> None:
         guild = interaction.guild
         if pari_o_sopra(guild, interaction.user, membro):
-            await self._rifiuta(interaction, "Questo membro è pari o sopra di te: non puoi togliergli i ruoli.")
+            await self._rifiuta(interaction, await testo_per(interaction, "ruoli_strumenti_membro_sopra"))
             return
         ruoli = ruoli_da_azzerare(membro.roles, guild.me.top_role)
         if not ruoli:
-            await self._rifiuta(interaction, "Non c'è nessun ruolo che il bot possa togliere a questo membro.")
+            await self._rifiuta(interaction, await testo_per(interaction, "ruoli_strumenti_nessun_ruolo_da_togliere"))
             return
-        vista = ConfermaAzzera(self, interaction.user.id, membro, motivo)
+        vista = ConfermaAzzera(self, interaction.user.id, membro, motivo, await lingua_interazione(interaction))
         await interaction.response.send_message(
             await testo_per(interaction, "ruolistrumen_togliere_ruoli", v1=len(ruoli), mention=membro.mention), view=vista, ephemeral=True, allowed_mentions=NESSUNA_MENZIONE
         )
@@ -414,7 +417,7 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
             await self._esporta(interaction, ruolo, chi, con_ruolo, senza_ruolo, entrati_dopo, entrati_prima, formato)
             return
         if guild.id in self.operazioni:
-            await self._rifiuta(interaction, "C'è già un'operazione di massa in corso: aspetta o fermala con /admin-ruoli massa-ferma.")
+            await self._rifiuta(interaction, await testo_per(interaction, "ruoli_strumenti_massa_in_corso"))
             return
         try:
             filtro = FiltroMassa(
@@ -425,10 +428,10 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
                 entrati_prima=leggi_data(entrati_prima),
             )
         except ValueError as errore:
-            await self._rifiuta(interaction, str(errore))
+            await self._rifiuta(interaction, testo_errore(errore, await lingua_interazione(interaction)))
             return
         # Dare a tutti un ruolo con permessi forti è un rischio: si accetta solo a mano, membro per membro.
-        problema = self._primo_problema(guild, [ruolo], interaction.user, self_service=azione == AZIONE_DAI)
+        problema = self._primo_problema(guild, [ruolo], interaction.user, self_service=azione == AZIONE_DAI, lingua=await lingua_interazione(interaction))
         if problema is not None:
             await self._rifiuta(interaction, problema)
             return
@@ -465,6 +468,7 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
             raise
         canale = canale_avviso or interaction.channel
         operazione.totale = len(membri)
+        operazione.lingua = await lingua_server(guild.id)  # l'avviso finale va nel canale: lingua del server
         operazione.task = asyncio.create_task(
             self._esegui_massa(guild, ruolo, membri, operazione, canale, motivo_audit(interaction.user, "Operazione di massa"))
         )
@@ -472,7 +476,7 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
         await interaction.followup.send(
             await testo_per(
                 interaction, "ruoli_strumenti_massa_avviata", verbo=verbo, mention=ruolo.mention, quanti=len(membri),
-                stima=stima_in_parole(stima_secondi(len(membri))),
+                stima=stima_in_parole(stima_secondi(len(membri)), await lingua_interazione(interaction)),
                 canale=getattr(canale, "mention", None) or await testo_per(interaction, "ruoli_strumenti_questo_canale"),
             ),
             ephemeral=True,
@@ -487,7 +491,7 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
                 entrati_dopo=leggi_data(entrati_dopo), entrati_prima=leggi_data(entrati_prima),
             )
         except ValueError as errore:
-            await self._rifiuta(interaction, str(errore))
+            await self._rifiuta(interaction, testo_errore(errore, await lingua_interazione(interaction)))
             return
         await interaction.response.defer(ephemeral=True)
         guild = interaction.guild
@@ -508,7 +512,7 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
         try:
             for membro in membri:
                 if operazione.ferma:
-                    interrotta = "fermata a mano"
+                    interrotta = t("ruoli_strumenti_stop_mano", operazione.lingua)
                     break
                 try:
                     if operazione.azione == AZIONE_DAI:
@@ -521,28 +525,27 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
                     operazione.falliti += 1
                     errori_di_fila += 1
                     if errori_di_fila >= MAX_ERRORI_DI_FILA:
-                        interrotta = f"troppi errori di fila (ultimo: {errore.text or errore})"[:300]
+                        interrotta = t("ruoli_strumenti_stop_errori", operazione.lingua, errore=errore.text or errore)[:300]
                         break
                 await asyncio.sleep(PAUSA_MASSA_SECONDI)
         except Exception:  # noqa: BLE001 — l'avviso finale deve partire comunque
             logger.exception("Operazione di massa interrotta nel server %s", guild.id)
-            interrotta = "errore inatteso"
+            interrotta = t("ruoli_strumenti_stop_inatteso", operazione.lingua)
         finally:
             self.operazioni.pop(guild.id, None)
             await self._avviso_finale(canale, ruolo, operazione, interrotta)
 
     @staticmethod
     async def _avviso_finale(canale, ruolo, operazione: OperazioneMassa, interrotta: str | None) -> None:
-        verbo = "dato" if operazione.azione == AZIONE_DAI else "tolto"
-        testo = (
-            f"Operazione di massa su {ruolo.mention} finita: {verbo} a {operazione.fatti} membri, "
-            f"{operazione.falliti} non riusciti, su {operazione.totale}."
-        )
+        lingua = operazione.lingua
+        verbo = t("ruoli_strumenti_verbo_dato" if operazione.azione == AZIONE_DAI else "ruoli_strumenti_verbo_tolto", lingua)
+        valori = dict(ruolo=ruolo.mention, verbo=verbo, fatti=operazione.fatti, falliti=operazione.falliti, totale=operazione.totale)
         if interrotta:
-            testo = f"Operazione di massa su {ruolo.mention} interrotta ({interrotta}): " \
-                    f"{verbo} a {operazione.fatti} membri, {operazione.falliti} non riusciti, su {operazione.totale}."
+            testo = t("ruoli_strumenti_massa_interrotta", lingua, motivo=interrotta, **valori)
+        else:
+            testo = t("ruoli_strumenti_massa_finita", lingua, **valori)
         if operazione.autore_id:
-            testo += f" Avviata da <@{operazione.autore_id}>."
+            testo += t("ruoli_strumenti_massa_avviata_da", lingua, utente=f"<@{operazione.autore_id}>")
         if canale is None:
             return
         try:
@@ -554,7 +557,7 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
     async def massa_ferma(self, interaction: discord.Interaction) -> None:
         operazione = self.operazioni.get(interaction.guild.id)
         if operazione is None:
-            await self._rifiuta(interaction, "Non c'è nessuna operazione di massa in corso.")
+            await self._rifiuta(interaction, await testo_per(interaction, "ruoli_strumenti_massa_nessuna"))
             return
         operazione.ferma = True
         await interaction.response.send_message(
@@ -582,12 +585,12 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
     ) -> None:
         guild = interaction.guild
         if len(guild.roles) >= MAX_RUOLI_SERVER:
-            await self._rifiuta(interaction, f"Il server ha già {MAX_RUOLI_SERVER} ruoli, il massimo di Discord.")
+            await self._rifiuta(interaction, await testo_per(interaction, "ruoli_strumenti_server_pieno", massimo=MAX_RUOLI_SERVER))
             return
         try:
             tinta = colore_ruolo(colore)
         except ValueError as errore:
-            await self._rifiuta(interaction, str(errore))
+            await self._rifiuta(interaction, testo_errore(errore, await lingua_interazione(interaction)))
             return
         try:
             nuovo = await guild.create_role(
@@ -598,7 +601,7 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
                 reason=motivo_audit(interaction.user, "Ruolo creato da comando"),
             )
         except discord.HTTPException as errore:
-            await self._rifiuta(interaction, f"Discord ha rifiutato: {errore.text or errore}"[:1900])
+            await self._rifiuta(interaction, await testo_per(interaction, "ruoli_strumenti_discord_rifiuta", errore=errore.text or errore))
             return
         await interaction.response.send_message(await testo_per(interaction, "ruolistrumen_creato", mention=nuovo.mention), ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
@@ -620,16 +623,17 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
         separato: bool | None = None,
     ) -> None:
         guild = interaction.guild
-        problemi = diagnosi_ruolo(ruolo, bot_gestisce_ruoli=True, ruolo_bot_piu_alto=guild.me.top_role)
+        lingua = await lingua_interazione(interaction)
+        problemi = diagnosi_ruolo(ruolo, bot_gestisce_ruoli=True, ruolo_bot_piu_alto=guild.me.top_role, lingua=lingua)
         if not problemi and interaction.user.id != guild.owner_id and ruolo >= interaction.user.top_role:
-            problemi = ["È pari o sopra il tuo ruolo più alto."]
+            problemi = [t("ruoli_strumenti_sopra_il_tuo", lingua)]
         if problemi:
-            await self._rifiuta(interaction, "Non posso cambiarlo: " + " ".join(problemi))
+            await self._rifiuta(interaction, t("ruoli_strumenti_non_posso_cambiarlo", lingua, problemi=" ".join(problemi)))
             return
         try:
             tinta = colore_ruolo(colore)
         except ValueError as errore:
-            await self._rifiuta(interaction, str(errore))
+            await self._rifiuta(interaction, testo_errore(errore, lingua))
             return
         modifiche: dict = {}
         if nome is not None:
@@ -641,12 +645,12 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
         if separato is not None:
             modifiche["hoist"] = separato
         if not modifiche:
-            await self._rifiuta(interaction, "Scegli almeno una cosa da cambiare.")
+            await self._rifiuta(interaction, t("ruoli_strumenti_scegli_qualcosa", lingua))
             return
         try:
             await ruolo.edit(**modifiche, reason=motivo_audit(interaction.user, "Ruolo modificato da comando"))
         except discord.HTTPException as errore:
-            await self._rifiuta(interaction, f"Discord ha rifiutato: {errore.text or errore}"[:1900])
+            await self._rifiuta(interaction, t("ruoli_strumenti_discord_rifiuta", lingua, errore=errore.text or errore))
             return
         await interaction.response.send_message(await testo_per(interaction, "ruolistrumen_aggiornato", mention=ruolo.mention), ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
@@ -654,15 +658,17 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
     @app_commands.describe(ruolo="Il ruolo da controllare")
     async def diagnosi(self, interaction: discord.Interaction, ruolo: discord.Role) -> None:
         guild = interaction.guild
+        lingua = await lingua_interazione(interaction)
         problemi = diagnosi_ruolo(
             ruolo,
             bot_gestisce_ruoli=guild.me.guild_permissions.manage_roles,
             ruolo_bot_piu_alto=guild.me.top_role,
+            lingua=lingua,
         )
         if problemi:
-            testo = f"Il bot **non** può dare {ruolo.mention}:\n" + "\n".join(f"- {p}" for p in problemi)
+            testo = t("ruoli_strumenti_bot_non_puo", lingua, ruolo=ruolo.mention) + "\n".join(f"- {p}" for p in problemi)
         else:
-            testo = f"Il bot può dare {ruolo.mention}."
+            testo = t("ruoli_strumenti_bot_puo", lingua, ruolo=ruolo.mention)
         await interaction.response.send_message(testo[:1900], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
     # ================================================================
@@ -680,27 +686,28 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
     )
     async def scelta(self, interaction: discord.Interaction, azione: str, ruolo: discord.Role | None = None) -> None:
         guild = interaction.guild
+        lingua = await lingua_interazione(interaction)
         if azione in ("aggiungi", "rimuovi") and ruolo is None:
-            await self._rifiuta(interaction, "Indica il ruolo.")
+            await self._rifiuta(interaction, t("ruoli_strumenti_indica_ruolo", lingua))
             return
         if azione == "aggiungi":
-            problema = self._primo_problema(guild, [ruolo], interaction.user, self_service=True)
+            problema = self._primo_problema(guild, [ruolo], interaction.user, self_service=True, lingua=lingua)
             if problema is not None:
                 await self._rifiuta(interaction, problema)
                 return
             if not await self_role_repo.add(guild.id, ruolo.id, interaction.user.id):
-                await self._rifiuta(interaction, f"Ci sono già {MAX_RUOLI_SCELTA} ruoli a scelta: togline uno prima.")
+                await self._rifiuta(interaction, t("ruoli_strumenti_scelta_piena", lingua, massimo=MAX_RUOLI_SCELTA))
                 return
-            testo = f"{ruolo.mention} ora si può prendere con /utility ruolo."
+            testo = t("ruoli_strumenti_scelta_aggiunto", lingua, ruolo=ruolo.mention)
         elif azione == "rimuovi":
             tolto = await self_role_repo.remove(guild.id, ruolo.id)
-            testo = f"{ruolo.mention} non è più a scelta." if tolto else f"{ruolo.mention} non era a scelta."
+            testo = t("ruoli_strumenti_scelta_tolto" if tolto else "ruoli_strumenti_scelta_non_era", lingua, ruolo=ruolo.mention)
         elif azione == "svuota":
             quanti = await self_role_repo.clear(guild.id)
-            testo = f"Tolti {quanti} ruoli a scelta."
+            testo = t("ruoli_strumenti_scelta_svuotata", lingua, n=quanti)
         else:
             ids = await self_role_repo.list_ids(guild.id)
-            testo = "Ruoli a scelta: " + (", ".join(f"<@&{i}>" for i in ids) or "nessuno.")
+            testo = t("ruoli_strumenti_scelta_elenco", lingua, elenco=", ".join(f"<@&{i}>" for i in ids) or t("ruoli_strumenti_nessuno", lingua))
         await interaction.response.send_message(testo[:1900], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
     async def _ruoli_a_scelta(self, guild: discord.Guild) -> list[discord.Role]:
@@ -712,7 +719,7 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
             if r is not None and check_role_assignable(guild, r, guild.me, self_service=True) is None
         ]
 
-    async def applica_scelta(self, membro: discord.Member, da_avere: set[int], da_lasciare: set[int]) -> str:
+    async def applica_scelta(self, membro: discord.Member, da_avere: set[int], da_lasciare: set[int], lingua: str = "it") -> str:
         """Dà i ruoli scelti che mancano e toglie quelli lasciati; solo tra i ruoli a scelta."""
         guild = membro.guild
         ammessi = {r.id: r for r in await self._ruoli_a_scelta(guild)}
@@ -725,15 +732,15 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
             if togli:
                 await membro.remove_roles(*togli, reason="Ruolo a scelta")
         except discord.HTTPException:
-            return "Discord ha rifiutato il cambio: avvisa lo staff (/admin-ruoli diagnosi)."
+            return t("ruoli_strumenti_scelta_rifiutato", lingua)
         if not dai and not togli:
-            return "Nessun cambio."
+            return t("ruoli_strumenti_scelta_nessun_cambio", lingua)
         parti = []
         if dai:
-            parti.append("presi " + ", ".join(r.mention for r in dai))
+            parti.append(t("ruoli_strumenti_scelta_presi", lingua, elenco=", ".join(r.mention for r in dai)))
         if togli:
-            parti.append("lasciati " + ", ".join(r.mention for r in togli))
-        return ("Fatto: " + "; ".join(parti) + ".")[:1900]
+            parti.append(t("ruoli_strumenti_scelta_lasciati", lingua, elenco=", ".join(r.mention for r in togli)))
+        return t("ruoli_strumenti_scelta_fatto", lingua, parti="; ".join(parti))[:1900]
 
     async def _suggerisci_scelta(self, interaction: discord.Interaction, corrente: str) -> list[app_commands.Choice[str]]:
         if interaction.guild is None:
@@ -770,9 +777,9 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(await testo_per(interaction, "ruolistrumen_questo_ruolo_non_scelta_sceglilo"), ephemeral=True)
             return
         if any(r.id == scelto.id for r in interaction.user.roles):
-            testo = await self.applica_scelta(interaction.user, set(), {scelto.id})
+            testo = await self.applica_scelta(interaction.user, set(), {scelto.id}, await lingua_interazione(interaction))
         else:
-            testo = await self.applica_scelta(interaction.user, {scelto.id}, set())
+            testo = await self.applica_scelta(interaction.user, {scelto.id}, set(), await lingua_interazione(interaction))
         await interaction.response.send_message(testo, ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
 

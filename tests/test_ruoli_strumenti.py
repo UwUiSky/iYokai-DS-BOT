@@ -149,6 +149,7 @@ def ambiente(monkeypatch):
     staff = fake_member(7, "staff", roles=[fake_role(800, "Admin", position=40)])
     sched = MagicMock(schedule=AsyncMock(return_value=1))
     monkeypatch.setattr(modulo, "scheduler", sched)
+    monkeypatch.setattr(modulo, "lingua_server", AsyncMock(return_value="it"))  # niente database in questi test
     repo = MagicMock(add=AsyncMock(return_value=True), remove=AsyncMock(return_value=True),
                      clear=AsyncMock(return_value=0), list_ids=AsyncMock(return_value=[10, 11]))
     monkeypatch.setattr(modulo, "self_role_repo", repo)

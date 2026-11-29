@@ -16,19 +16,20 @@ importavano da lì non hanno dovuto cambiare nulla.
 
 from __future__ import annotations
 
+from core.i18n import ErroreTesto, t
 
-def format_duration(seconds: int) -> str:
-    """Converte un numero di secondi in una stringa leggibile in italiano."""
+
+def format_duration(seconds: int, lingua: str = "it") -> str:
+    """Converte un numero di secondi in una stringa leggibile nella `lingua` (di base l'italiano)."""
     if seconds < 60:
-        return f"{seconds} secondi"
+        return t("durata_secondi", lingua, n=seconds)
     minutes = seconds // 60
     if minutes < 60:
-        return f"{minutes} minuti"
+        return t("durata_minuti", lingua, n=minutes)
     hours = minutes // 60
     if hours < 24:
-        return f"{hours} ore"
-    days = hours // 24
-    return f"{days} giorni"
+        return t("durata_ore", lingua, n=hours)
+    return t("durata_giorni", lingua, n=hours // 24)
 
 
 _DURATION_UNITS = {
@@ -43,6 +44,14 @@ _DURATION_UNITS = {
 # Tetto massimo di una durata: 5 anni. Oltre, il calcolo della data di
 # scadenza può andare fuori scala e una punizione "a tempo" non ha senso.
 MAX_DURATION_SECONDS = 5 * 365 * 86400
+
+
+class ErroreDurata(ErroreTesto):
+    """Durata scritta male. Chi non sa tradurre vede ancora il testo italiano (`str`); chi usa
+    `testo_errore(errore, lingua)` lo vede nella lingua giusta."""
+
+    def __str__(self) -> str:
+        return self.testo("it")
 
 
 def parse_duration(text: str) -> int:
@@ -60,30 +69,22 @@ def parse_duration(text: str) -> int:
     """
     text = text.strip().lower()
     if len(text) < 2:
-        raise ValueError(
-            "Formato durata non valido. Esempi validi: 30m, 12h, 7d, 2w"
-        )
+        raise ErroreDurata("durata_formato")
 
     unit = text[-1]
     number_part = text[:-1]
 
     if unit not in _DURATION_UNITS:
-        raise ValueError(
-            f"Unità di tempo '{unit}' non riconosciuta. "
-            f"Usa: s (secondi), m (minuti), h (ore), d (giorni), w (settimane)"
-        )
+        raise ErroreDurata("durata_unita", unita=unit)
 
     if not number_part.isdigit():
-        raise ValueError(
-            "La durata deve essere un numero intero positivo seguito "
-            "dall'unità, es. 30m, 12h, 7d"
-        )
+        raise ErroreDurata("durata_numero")
 
     value = int(number_part)
     if value <= 0:
-        raise ValueError("La durata deve essere maggiore di zero.")
+        raise ErroreDurata("durata_zero")
 
     seconds = value * _DURATION_UNITS[unit]
     if seconds > MAX_DURATION_SECONDS:
-        raise ValueError("La durata massima è 5 anni (1825d).")
+        raise ErroreDurata("durata_massima")
     return seconds
