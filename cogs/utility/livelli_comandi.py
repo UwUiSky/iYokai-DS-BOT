@@ -96,12 +96,12 @@ class ElencoLivelliView(BaseView):
     @discord.ui.select(row=0, options=[discord.SelectOption(label="-", value="0")])
     async def menu(self, interaction: discord.Interaction, select: discord.ui.Select) -> None:
         livello, nome, percorsi = self._voci[int(select.values[0])]
-        testo = livelli.riga_voce(livello, nome, percorsi)
+        testo = livelli.riga_voce(livello, nome, percorsi, self.lingua)
         await interaction.response.send_message(testo[:2000], ephemeral=True)
 
 
 def _testo_info(livelli_scelti: tuple[str, ...], lingua: str = "it") -> str:
-    etichette = ", ".join(livelli.ETICHETTE[x] for x in livelli_scelti)
+    etichette = ", ".join(livelli.etichetta_livello(x, lingua) for x in livelli_scelti)
     return t("livellicom_info", lingua, livelli=etichette)
 
 

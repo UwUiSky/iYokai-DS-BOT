@@ -48,9 +48,9 @@ async def imposta_preferenza(guild_id: int, user_id: int, categoria: str, canale
     from core.repositories.web_panel_avvisi_repo import web_panel_avvisi_repo
 
     if categoria not in CATEGORIE:
-        raise ImpostazioneNonValida("Categoria non valida.")
+        raise ImpostazioneNonValida("impval_categoria")
     if canale not in {c for c, _ in canali_disponibili()}:
-        raise ImpostazioneNonValida("Questo modo di ricevere gli avvisi non è disponibile.")
+        raise ImpostazioneNonValida("impval_avvisi_modo")
     await web_panel_avvisi_repo.imposta_preferenza(guild_id, user_id, categoria, None if canale == SPENTO else canale)
 
 

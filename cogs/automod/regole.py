@@ -22,7 +22,7 @@ from cogs.moderation._shared import ensure_module_enabled
 from core import automod_calore_opzioni as calore_opzioni, account_rubato_opzioni, immagini_opzioni, automod_liste_service as liste_service, automod_regole_service as regole_service
 from core.command_access import Livello, autocomplete_protetto
 from core.command_groups import CogConGruppi, comando_di_gruppo
-from core.i18n import lingua_interazione, t, testo_per
+from core.i18n import lingua_interazione, t, testo_errore, testo_per
 from core.repositories.automod_advanced_repo import automod_advanced_repo
 
 RIGHE_PER_PAGINA = 10
@@ -179,7 +179,7 @@ class RegoleCog(CogConGruppi, commands.Cog):
                     gid, interaction.user.id, attivo=filtro, azione=azione.value if azione else None,
                     timeout_minuti=timeout_minuti, canale_log_id=canale_log.id if canale_log else None)
             except ValueError as errore:
-                await interaction.response.send_message(await testo_per(interaction, "amregole_img_errore", errore=errore), ephemeral=True)
+                await interaction.response.send_message(await testo_per(interaction, "amregole_img_errore", errore=testo_errore(errore, await lingua_interazione(interaction))), ephemeral=True)
                 return
             await interaction.response.send_message(await testo_per(interaction, "amregole_img_fatto"), ephemeral=True)
             return

@@ -17,7 +17,7 @@ from discord.ext import commands
 
 from core.command_access import Livello, TipoRuolo, imposta_ruolo
 from core.command_groups import CogConGruppi, comando_di_gruppo
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, testo_errore, testo_per
 from core.permessi_vista import (
     livelli_del_membro,
     ruoli_dello_staff,
@@ -79,7 +79,7 @@ class ConfigPermessiCog(CogConGruppi, commands.Cog):
                     guild, tipo, guild.get_role(ruolo.id) if ruolo else None, interaction.user.id, autore=interaction.user
                 )
             except ValueError as errore:  # ruolo non valido, o ruolo admin senza «Amministratore»
-                await interaction.response.send_message(str(errore)[:500], ephemeral=True)
+                await interaction.response.send_message(testo_errore(errore, await lingua_interazione(interaction))[:500], ephemeral=True)
                 return
             cambiato = True
         righe = []

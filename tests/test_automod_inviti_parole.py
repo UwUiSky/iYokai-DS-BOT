@@ -25,6 +25,7 @@ from core.automod_native_logic import (
 )
 from core.automod_sync import DesiredRule, ExistingRule, SyncActionType, compute_sync_plan
 from core.database import Database
+from core.i18n import ErroreTesto
 from core.repositories.automod_repo import AutomodRepository
 from tests.support.discord_fakes import fake_guild, fake_interaction
 
@@ -48,8 +49,10 @@ def test_parola_con_modo_toglie_gli_asterischi_scritti_a_mano():
 
 def test_parola_con_modo_rifiuta_oltre_60_caratteri():
     assert len(parola_con_modo("a" * 60, "intera")) == 60
-    with pytest.raises(ValueError, match="60"):
+    with pytest.raises(ErroreTesto) as errore:
         parola_con_modo("a" * 59, "dentro")
+    assert errore.value.chiave == "errval_parola_asterischi" and errore.value.valori == {"lunga": 61, "massimo": 60}
+    assert "60" in errore.value.testo("it")
 
 
 def test_parola_vuota_rifiutata():

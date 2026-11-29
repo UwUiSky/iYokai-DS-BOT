@@ -21,6 +21,7 @@ from core.automod_parole_logic import (
     trova,
 )
 from core.database import db as _db
+from core.i18n import ErroreTesto
 from core.odio_libreria_service import libreria_odio
 
 # Chiave della violazione nei filtri lato bot (azioni, log, etichette).
@@ -89,7 +90,7 @@ async def filtro_sospette(guild_id: int, archivio=None) -> tuple[Filtro, Opzioni
 async def imposta_base(guild_id: int, attiva: bool, conferma: bool, autore_id: int) -> None:
     """Spegnere la lista di base chiede la conferma esplicita."""
     if not attiva and not conferma:
-        raise ValueError("Per spegnere la lista di base serve la conferma esplicita.")
+        raise ErroreTesto("errval_base_conferma")
     await _db.set_guild_setting(guild_id, SETTING_BASE, attiva, changed_by=autore_id)
 
 
@@ -109,14 +110,14 @@ async def aggiungi_voce(guild_id: int, lista: str, voce: str, autore_id: int) ->
     """True se aggiunta, False se c'era gia'. ValueError se la voce non va bene."""
     voce = voce.strip()
     if len(voce) > MAX_LUNGHEZZA_VOCE or pulisci_voce(voce) is None:
-        raise ValueError("La voce deve avere almeno 3 lettere e al massimo 60 caratteri.")
+        raise ErroreTesto("errval_voce_lunghezza", massimo=MAX_LUNGHEZZA_VOCE)
     if lista == LISTA_LECITE and e_voce_di_base(voce):
-        raise ValueError("È un insulto della lista di base: non può diventare lecito. Per spegnere la base usa `/admin-automod odio base`.")
+        raise ErroreTesto("errval_voce_di_base")
     attuali = list(getattr(await leggi(guild_id), lista))
     if voce.casefold() in (a.casefold() for a in attuali):
         return False
     if len(attuali) >= MAX_VOCI:
-        raise ValueError(f"La lista è piena: al massimo {MAX_VOCI} voci.")
+        raise ErroreTesto("errval_lista_piena", massimo=MAX_VOCI)
     attuali.append(voce)
     await _db.set_guild_setting(guild_id, _CHIAVI[lista], attuali, changed_by=autore_id)
     return True

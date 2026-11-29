@@ -14,6 +14,7 @@ from core import ai_impostazioni as imp
 from core.ai_testi_logic import MAX_LORE_BASE, MAX_LORE_PREMIUM, TEMI
 from core.ai_testi_logic import testo_lore as componi_lore
 from core.config_schema import ImpostazioneNonValida
+from core.i18n import testo_errore as frase_dell_errore
 from core.repositories.ai_repo import ai_repo
 from tests.test_web_panel_ai import ai  # noqa: F401
 from tests.test_web_panel_server import GUILD, _client, _csrf, _entra, ambiente  # noqa: F401
@@ -57,7 +58,8 @@ async def test_senza_premium_1000_si_1001_no_con_messaggio_chiaro(clean_db, monk
     assert (await ai_repo.get_config(G)).lore_testo == "a" * 1000
     with pytest.raises(ImpostazioneNonValida) as errore:
         await imp.imposta_lore(G, "pirati", "a" * 1001)
-    assert "1000" in str(errore.value) and "2000" in str(errore.value) and "Premium" in str(errore.value)
+    frase = frase_dell_errore(errore.value, "it")
+    assert "1000" in frase and "2000" in frase and "Premium" in frase
     assert (await ai_repo.get_config(G)).lore_testo == "a" * 1000  # niente è cambiato
 
 
@@ -69,7 +71,8 @@ async def test_con_premium_2000_si_2001_no(clean_db, monkeypatch):
     assert len((await ai_repo.get_config(G + 1)).lore_testo) == 2000
     with pytest.raises(ImpostazioneNonValida) as errore:
         await imp.imposta_lore(G + 1, None, "b" * 2001)
-    assert "2000" in str(errore.value) and "Premium" not in str(errore.value)
+    frase = frase_dell_errore(errore.value, "it")
+    assert "2000" in frase and "Premium" not in frase
 
 
 @pytest.mark.asyncio

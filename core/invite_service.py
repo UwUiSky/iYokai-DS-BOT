@@ -98,30 +98,30 @@ async def imposta_opzioni(
     cambi: list[tuple[str, int | str | None]] = []
     if modalita is not NON_CAMBIARE:
         if modalita not in logica.MODALITA_LINK:
-            raise ImpostazioneNonValida("Modalità non valida: scegli tutti, crea_invito, ruolo o spento.")
+            raise ImpostazioneNonValida("impval_inviti_modalita")
         if modalita == logica.MODO_RUOLO:
             ruolo_finale = (
                 await db.get_guild_setting(guild.id, logica.SETTING_RUOLO_LINK)
                 if ruolo_link is NON_CAMBIARE else ruolo_link
             )
             if ruolo_finale is None:
-                raise ImpostazioneNonValida("Per la modalità «ruolo» scegli anche il ruolo.")
+                raise ImpostazioneNonValida("impval_inviti_serve_ruolo")
         cambi.append((logica.SETTING_MODALITA_LINK, modalita))
     elif ruolo_link is None and await db.get_guild_setting(guild.id, logica.SETTING_MODALITA_LINK) == logica.MODO_RUOLO:
-        raise ImpostazioneNonValida("La modalità «ruolo» ha bisogno di un ruolo: cambia prima la modalità.")
+        raise ImpostazioneNonValida("impval_inviti_ruolo_manca")
     if canale_log is not NON_CAMBIARE:
         if canale_log is not None:
             canale = guild.get_channel(canale_log)
             if not isinstance(canale, discord.TextChannel):
-                raise ImpostazioneNonValida("Il canale del registro deve essere un canale di testo di questo server.")
+                raise ImpostazioneNonValida("impval_canale_registro")
         cambi.append((logica.SETTING_CANALE_LOG, canale_log))
     if ruolo_link is not NON_CAMBIARE:
         if ruolo_link is not None and (ruolo_link == guild.id or guild.get_role(ruolo_link) is None):
-            raise ImpostazioneNonValida("Il ruolo deve essere un ruolo di questo server (non @everyone).")
+            raise ImpostazioneNonValida("impval_ruolo_server")
         cambi.append((logica.SETTING_RUOLO_LINK, ruolo_link))
     if eta_minima is not NON_CAMBIARE:
         if not isinstance(eta_minima, int) or not 0 <= eta_minima <= logica.MAX_ETA_MINIMA_GIORNI:
-            raise ImpostazioneNonValida(f"L'età minima dell'account va da 0 a {logica.MAX_ETA_MINIMA_GIORNI} giorni.")
+            raise ImpostazioneNonValida("impval_inviti_eta", massimo=logica.MAX_ETA_MINIMA_GIORNI)
         cambi.append((logica.SETTING_ETA_MINIMA, eta_minima))
     if rientri_finti is not NON_CAMBIARE:
         cambi.append((logica.SETTING_RIENTRI_FINTI, bool(rientri_finti)))

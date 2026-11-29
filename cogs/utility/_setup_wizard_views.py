@@ -20,7 +20,7 @@ import discord
 from core.config_schema import ImpostazioneNonValida
 from core.command_access import TipoRuolo, imposta_ruolo
 from core.config_schema import imposta_modulo
-from core.i18n import t, testo_per
+from core.i18n import lingua_interazione, t, testo_errore, testo_per
 from core.premium import PremiumModule
 from core.setup_wizard_logic import (
     TIPO_RUOLI,
@@ -72,7 +72,7 @@ class SelezioneRuolo(discord.ui.RoleSelect):
         except ValueError as errore:  # ruolo non valido o admin senza «Amministratore»
             vista.ricostruisci()
             await interaction.response.edit_message(embed=vista.embed(), view=vista)
-            await interaction.followup.send(str(errore), ephemeral=True)
+            await interaction.followup.send(testo_errore(errore, await lingua_interazione(interaction)), ephemeral=True)
             return
         vista.ruoli[self.tipo] = guild.get_role(ruolo.id) if ruolo else None
         vista.ricostruisci()

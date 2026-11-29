@@ -16,7 +16,7 @@ import logging
 import discord
 
 from core.database import db
-from core.i18n import lingua_valida, lingue_disponibili, testo_guild
+from core.i18n import ErroreTesto, lingua_valida, lingue_disponibili, testo_guild
 from core.premium import registry
 
 logger = logging.getLogger("iyokai.config_schema")
@@ -26,21 +26,24 @@ logger = logging.getLogger("iyokai.config_schema")
 MODULI_SICUREZZA = frozenset({"anti_nuke", "anti_raid", "verify", "spam_trap", "global_ban", "lockdown"})
 
 
-class ImpostazioneNonValida(ValueError):
-    """Valore rifiutato. Il testo è pronto per l'utente (italiano)."""
+class ImpostazioneNonValida(ErroreTesto):
+    """
+    Valore rifiutato. Porta la chiave del testo (prefisso `impval_`) e i suoi valori: chi la mostra la traduce con
+    `testo_errore(errore, lingua)` (i comandi nella lingua di chi legge, il pannello web in italiano, D152).
+    """
 
 
 def valida_modulo(nome: str) -> str:
     """Il nome di un modulo registrato. Rifiuta i nomi sconosciuti."""
     if not isinstance(nome, str) or registry.get(nome) is None:
-        raise ImpostazioneNonValida("Questo modulo non esiste.")
+        raise ImpostazioneNonValida("impval_modulo_inesistente")
     return nome
 
 
 def valida_lingua(codice: str) -> str:
     """Una delle lingue del bot con testi tradotti."""
     if not lingua_valida(codice):
-        raise ImpostazioneNonValida("Lingua non valida: scegli tra " + ", ".join(lingue_disponibili()) + ".")
+        raise ImpostazioneNonValida("impval_lingua", elenco=", ".join(lingue_disponibili()))
     return codice
 
 
@@ -61,7 +64,7 @@ async def imposta_modulo(client, guild_id: int, nome: str, attivo: bool, changed
     if nome in MODULI_SICUREZZA and changed_by is not None:
         guild = client.get_guild(guild_id) if client is not None else None
         if guild is None or not await _ha_livello_sicurezza(guild, changed_by):
-            raise ImpostazioneNonValida("Per accendere o spegnere i moduli di sicurezza serve il permesso «Amministratore».")
+            raise ImpostazioneNonValida("impval_sicurezza_admin")
     await db.set_module_active_for_guild(guild_id, nome, attivo, changed_by=changed_by)
     if client is not None:
         client.dispatch("modules_updated", guild_id, nome, attivo, changed_by)

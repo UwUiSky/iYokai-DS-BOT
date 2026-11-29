@@ -22,7 +22,7 @@ from core import moderation_ricerca_logic as logica
 from core.command_access import Livello, autocomplete_protetto
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.duration_logic import parse_duration
-from core.i18n import lingua_interazione, testo_per
+from core.i18n import lingua_interazione, testo_errore, testo_per
 
 SECONDI_COMPLETAMENTO = 2.0
 _NESSUNA_MENZIONE = discord.AllowedMentions.none()
@@ -124,7 +124,7 @@ class RicercaModerazioneCog(CogConGruppi, commands.Cog):
             try:
                 logica.compila_nome(nome)  # prima di rimandare: un'espressione sbagliata si dice subito
             except ValueError as exc:
-                await interaction.response.send_message(str(exc), ephemeral=True)
+                await interaction.response.send_message(testo_errore(exc, await lingua_interazione(interaction)), ephemeral=True)
                 return
         await interaction.response.defer(ephemeral=True)
         guild = interaction.guild

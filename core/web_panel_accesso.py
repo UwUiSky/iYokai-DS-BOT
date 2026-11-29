@@ -179,14 +179,14 @@ async def imposta_ruoli(guild, livello: str, ruoli_ids: list[int], changed_by: i
     from core.repositories.web_panel_ruoli_repo import web_panel_ruoli_repo
 
     if livello not in LIVELLI_RUOLO:
-        raise ImpostazioneNonValida("Livello non valido.")
+        raise ImpostazioneNonValida("impval_livello")
     unici = list(dict.fromkeys(ruoli_ids))
     if len(unici) > MAX_RUOLI_PER_LIVELLO:
-        raise ImpostazioneNonValida(f"Al massimo {MAX_RUOLI_PER_LIVELLO} ruoli per livello.")
+        raise ImpostazioneNonValida("impval_ruoli_massimo", massimo=MAX_RUOLI_PER_LIVELLO)
     for ruolo_id in unici:
         ruolo = guild.get_role(ruolo_id)
         if ruolo is None or ruolo.id == guild.id or getattr(ruolo, "managed", False):
-            raise ImpostazioneNonValida("Ruolo non valido per questo server.")
+            raise ImpostazioneNonValida("impval_ruolo_livello")
     blocco = _blocchi.prendi(guild.id)
     async with blocco:
         prima = await web_panel_ruoli_repo.leggi(guild.id)

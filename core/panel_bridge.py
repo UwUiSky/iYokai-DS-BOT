@@ -42,6 +42,7 @@ from core.config_impostazioni import SCHEDE, campi_modulo, imposta_impostazione,
 from core.config_schema import ImpostazioneNonValida, imposta_lingua_server, imposta_modulo
 from core.data_registry import GIORNI_DOPO_USCITA, REGISTRO
 from core.database import db
+from core.i18n import ErroreTesto
 from core.premium import registry
 from core.repositories.fingerprint_repo import fingerprint_repo
 from core.web_panel_logic import pannello_configurato, voci_privacy
@@ -264,20 +265,20 @@ async def applica_ruolo(guild: discord.Guild, tipo_nome: str, ruolo_id: int | No
     try:
         tipo = TipoRuolo[tipo_nome.upper()]
     except KeyError:
-        raise ImpostazioneNonValida("Tipo di ruolo non valido.") from None
+        raise ImpostazioneNonValida("impval_tipo_ruolo") from None
     ruolo = None
     if ruolo_id is not None:
         ruolo = guild.get_role(ruolo_id)
         if ruolo is None or ruolo.managed:
-            raise ImpostazioneNonValida("Questo ruolo non esiste in questo server.")
+            raise ImpostazioneNonValida("impval_ruolo_inesistente")
     try:
         await imposta_ruolo(
             guild, tipo, ruolo, changed_by=user_id, autore=await _membro(guild, user_id, chiedi_a_discord=True)
         )
     except (RuoloAdminNegato, RuoloBotNegato):
         raise
-    except ValueError as errore:
-        raise ImpostazioneNonValida(str(errore)) from None
+    except ErroreTesto as errore:  # `imposta_ruolo`: stessa chiave e stessi valori, come errore del sistema delle impostazioni
+        raise ImpostazioneNonValida(errore.chiave, **errore.valori) from None
 
 
 # ------------------------------------------------------- verifica web (NF-21)

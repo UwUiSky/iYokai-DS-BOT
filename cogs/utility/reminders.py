@@ -28,7 +28,7 @@ from core.command_access import Livello, puo_usare
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
 from core.duration_logic import format_duration, parse_duration
-from core.i18n import lingua_interazione, lingua_server, t, testo_per
+from core.i18n import lingua_interazione, lingua_server, t, testo_errore, testo_per
 from core.lista_limiti_logic import righe_entro_limite
 from core.premium import PremiumModule, registry
 from core.repositories.promemoria_iscritti_repo import MAX_ISCRITTI, promemoria_iscritti_repo
@@ -195,7 +195,7 @@ class RemindersCog(CogConGruppi, commands.Cog):
             duration_seconds = parse_duration(duration)
             ripeti_secondi = parse_duration(ripeti) if ripeti else None
         except ValueError as exc:
-            await interaction.response.send_message(str(exc), ephemeral=True)
+            await interaction.response.send_message(testo_errore(exc, await lingua_interazione(interaction)), ephemeral=True)
             return
         if ripeti_secondi is not None and ripeti_secondi < MIN_RIPETIZIONE_SECONDI:
             await interaction.response.send_message(

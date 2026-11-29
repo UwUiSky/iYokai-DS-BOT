@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 
 from core.automod_sync import MAX_KEYWORD_LENGTH
+from core.i18n import ErroreTesto
 from core.phishing_logic import codici_invito
 
 # Come la parola vale nei messaggi (gli asterischi sono quelli dell'AutoMod nativo).
@@ -36,19 +37,16 @@ def parola_con_modo(parola: str, modo: str = "intera") -> str:
     """
     La voce da salvare per la parola, con gli asterischi del modo scelto.
     Gli asterischi scritti a mano si tolgono se il modo non è «intera».
-    Solleva ValueError se la voce supera i 60 caratteri di Discord.
+    Solleva ErroreTesto (è un ValueError) se la parola è vuota o la voce supera i 60 caratteri di Discord.
     """
     parola = parola.strip()
     if modo != "intera":
         parola = parola.strip("*")
     if not parola.strip("*"):
-        raise ValueError("La parola è vuota.")
+        raise ErroreTesto("errval_parola_vuota")
     voce = MODI_PAROLA[modo].format(p=parola)
     if len(voce) > MAX_KEYWORD_LENGTH:
-        raise ValueError(
-            f"Con gli asterischi la parola è lunga {len(voce)} caratteri: "
-            f"il massimo di Discord è {MAX_KEYWORD_LENGTH}."
-        )
+        raise ErroreTesto("errval_parola_asterischi", lunga=len(voce), massimo=MAX_KEYWORD_LENGTH)
     return voce
 
 

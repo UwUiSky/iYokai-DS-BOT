@@ -20,7 +20,7 @@ from core import sondaggi_logic as L
 from core.command_groups import CogConGruppi, comando_di_gruppo, SOTTOGRUPPI
 from core.database import db
 from core.duration_logic import parse_duration
-from core.i18n import lingua_interazione, lingua_risposta, t
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_errore
 from core.repositories.sondaggi_nativi_repo import sondaggi_nativi_repo
 from core.repositories.sondaggi_repo import sondaggi_repo
 from core.scheduler import scheduler
@@ -448,7 +448,7 @@ class SondaggiBottoniCog(CogConGruppi, commands.Cog):
         try:
             secondi = parse_duration(durata)
         except ValueError as exc:
-            await interaction.response.send_message(str(exc), ephemeral=True)
+            await interaction.response.send_message(testo_errore(exc, lingua), ephemeral=True)
             return
         if not DURATA_MINIMA <= secondi <= DURATA_MASSIMA:
             await interaction.response.send_message(t("sb_durata_fuori", lingua), ephemeral=True)
@@ -458,7 +458,7 @@ class SondaggiBottoniCog(CogConGruppi, commands.Cog):
             try:
                 attesa = parse_duration(inizia_tra)
             except ValueError as exc:
-                await interaction.response.send_message(str(exc), ephemeral=True)
+                await interaction.response.send_message(testo_errore(exc, lingua), ephemeral=True)
                 return
             if not L.inizio_valido(attesa):
                 await interaction.response.send_message(t("sb_inizio_fuori", lingua), ephemeral=True)
@@ -531,7 +531,7 @@ class SondaggiBottoniCog(CogConGruppi, commands.Cog):
             try:
                 secondi = parse_duration(durata)
             except ValueError as exc:
-                await interaction.response.send_message(str(exc), ephemeral=True)
+                await interaction.response.send_message(testo_errore(exc, lingua), ephemeral=True)
                 return
             if not DURATA_MINIMA <= secondi <= DURATA_MASSIMA:
                 await interaction.response.send_message(t("sb_durata_fuori", lingua), ephemeral=True)

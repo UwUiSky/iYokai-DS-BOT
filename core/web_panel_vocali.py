@@ -49,10 +49,11 @@ async def leggi(guild) -> dict:
     }
 
 
-def _testo(valore, massimo: int, nome: str) -> str | None:
+def _testo(valore, massimo: int, chiave_errore: str) -> str | None:
+    """Il testo senza spazi ai bordi (None se vuoto). Troppo lungo = ImpostazioneNonValida con `chiave_errore`."""
     pulito = str(valore or "").strip()
     if len(pulito) > massimo:
-        raise ImpostazioneNonValida(f"{nome}: al massimo {massimo} caratteri.")
+        raise ImpostazioneNonValida(chiave_errore, massimo=massimo)
     return pulito or None
 
 
@@ -66,37 +67,37 @@ async def applica(guild, campi: dict, changed_by: int | None) -> bool:
 
     prima = await voice_temp_repo.get_config(guild.id)
     if prima.category_id is None:
-        raise VocaliNonConfigurati("Prima scegli generatore e categoria con il comando di impianto dei vocali.")
+        raise VocaliNonConfigurati("impval_vocali_non_configurati")
 
-    modello = _testo(campi.get("nome"), MAX_MODELLO_NOME, "Nome")
+    modello = _testo(campi.get("nome"), MAX_MODELLO_NOME, "impval_vocali_nome_max")
     if modello is not None and (errore := errore_modello_nome(modello)):
-        raise ImpostazioneNonValida(errore)
+        raise ImpostazioneNonValida("impval_testo_pronto", testo=errore)
     for chiave in ("bloccati", "clona"):
         if campi.get(chiave) not in ("0", "1"):
-            raise ImpostazioneNonValida("Scegli sì o no.")
+            raise ImpostazioneNonValida("impval_sino")
     registro = None
     testo_registro = str(campi.get("registro") or "").strip()
     if testo_registro:
         if not testo_registro.isascii() or not testo_registro.isdigit() or len(testo_registro) > 20:
-            raise ImpostazioneNonValida("Canale non valido.")
+            raise ImpostazioneNonValida("impval_vocali_canale")
         canale = guild.get_channel(int(testo_registro))
         if canale is None or not hasattr(canale, "send"):
-            raise ImpostazioneNonValida("Il canale del registro deve essere un canale di testo di questo server.")
+            raise ImpostazioneNonValida("impval_canale_registro")
         registro = canale.id
     cap = None
     testo_cap = str(campi.get("cap") or "").strip()
     if testo_cap:
         if not testo_cap.isascii() or not testo_cap.isdigit() or not 1 <= int(testo_cap) <= CAP_MASSIMO:
-            raise ImpostazioneNonValida(f"Il tetto va da 1 a {CAP_MASSIMO} (vuoto = nessun tetto).")
+            raise ImpostazioneNonValida("impval_vocali_tetto", massimo=CAP_MASSIMO)
         cap = int(testo_cap)
-    titolo = _testo(campi.get("titolo"), MAX_PANNELLO_TITOLO, "Titolo")
-    testo = _testo(campi.get("testo"), MAX_PANNELLO_TESTO, "Testo")
+    titolo = _testo(campi.get("titolo"), MAX_PANNELLO_TITOLO, "impval_vocali_titolo_max")
+    testo = _testo(campi.get("testo"), MAX_PANNELLO_TESTO, "impval_vocali_testo_max")
     colore = None
     testo_colore = str(campi.get("colore") or "").strip()
     if testo_colore:
         colore = colore_da_testo(testo_colore)
         if colore is None:
-            raise ImpostazioneNonValida("Il colore va scritto in esadecimale a 6 cifre (es. 5865F2).")
+            raise ImpostazioneNonValida("impval_vocali_colore")
 
     bloccati = campi["bloccati"] == "1"
     clona = campi["clona"] == "1"

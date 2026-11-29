@@ -132,7 +132,9 @@ class ErroreTesto(ValueError):
         self.valori = valori
 
     def testo(self, lingua: str | None = None) -> str:
-        return t(self.chiave, lingua, **self.valori)
+        # Un valore con un suo `.testo(lingua)` (es. una descrizione di tipo) si traduce nella stessa lingua.
+        valori = {k: (v.testo(lingua) if callable(getattr(v, "testo", None)) else v) for k, v in self.valori.items()}
+        return t(self.chiave, lingua, **valori)
 
 
 def testo_errore(errore: BaseException, lingua: str | None = None) -> str:

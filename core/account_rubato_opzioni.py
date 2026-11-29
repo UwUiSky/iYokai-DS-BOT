@@ -10,6 +10,7 @@ Funzioni coperte: SPEC §6.20 (D67, #153)
 from __future__ import annotations
 
 from core.database import db as _db
+from core.i18n import ErroreTesto
 
 SETTING_ATTIVO = "account_rubato_attivo"
 SETTING_MINUTI_UGUALI = "account_rubato_minuti_uguali"
@@ -51,7 +52,7 @@ async def imposta_minuti(guild_id: int, autore_id: int, *, uguali: int | None = 
     """ValueError se un valore è fuori da 1–40.320; controlla tutto prima di scrivere, poi scrive solo ciò che è dato."""
     for valore in (uguali, malevole):
         if valore is not None and _minuti_validi(valore, 0) == 0:
-            raise ValueError(f"timeout: da 1 a {MAX_MINUTI} minuti.")
+            raise ErroreTesto("errval_timeout_minuti", massimo=MAX_MINUTI)
     for chiave, valore in ((SETTING_MINUTI_UGUALI, uguali), (SETTING_MINUTI_MALEVOLE, malevole)):
         if valore is not None:
             await _db.set_guild_setting(guild_id, chiave, valore, changed_by=autore_id)

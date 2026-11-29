@@ -192,8 +192,13 @@ def voci_pagina(righe: list, pagina: int, per_pagina: int = PER_PAGINA) -> list:
     return righe[pagina * per_pagina : (pagina + 1) * per_pagina]
 
 
-def riga_voce(livello: str, nome: str, percorsi: tuple[str, ...]) -> str:
-    riga = f"**{nome}** ({ETICHETTE[livello]}): " + ", ".join(f"`/{p}`" for p in percorsi)
+def etichetta_livello(livello: str, lingua: str = "it") -> str:
+    """Il nome di un livello per chi legge: Premium, Ultra e VIP sono nomi propri, «gratuito» si traduce."""
+    return t("piani_livello_gratuito", lingua) if livello == GRATUITO else ETICHETTE[livello]
+
+
+def riga_voce(livello: str, nome: str, percorsi: tuple[str, ...], lingua: str = "it") -> str:
+    riga = f"**{nome}** ({etichetta_livello(livello, lingua)}): " + ", ".join(f"`/{p}`" for p in percorsi)
     return riga if len(riga) <= _MAX_RIGA else riga[: _MAX_RIGA - 1] + "…"
 
 
@@ -202,7 +207,7 @@ def testo_pagina(righe: list, pagina: int, per_pagina: int = PER_PAGINA, lingua:
     voci = voci_pagina(righe, pagina, per_pagina)
     if not voci:
         return t("livelli_tutto_gratis", lingua)
-    return "\n".join(riga_voce(*v) for v in voci)[:4000]
+    return "\n".join(riga_voce(*v, lingua=lingua) for v in voci)[:4000]
 
 
 def funzione_del_comando(percorso: str, funzioni: dict | None = None) -> str | None:
@@ -248,4 +253,5 @@ async def motivo_negato(interaction, funzioni: dict | None = None) -> str | None
     if livello == GRATUITO or await ha_livello(interaction, livello, chiave):
         return None
     comando_elenco = "/vip elenco" if livello != PREMIUM else "/premium elenco"
-    return t("livelli_negata", await lingua_interazione(interaction), livello=ETICHETTE[livello], comando=comando_elenco)
+    lingua = await lingua_interazione(interaction)
+    return t("livelli_negata", lingua, livello=etichetta_livello(livello, lingua), comando=comando_elenco)

@@ -12,6 +12,8 @@ import re
 from datetime import datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from core.i18n import ErroreTesto
+
 MIN_RIPETI_SECONDI = 600  # almeno 10 minuti tra un messaggio e l'altro
 MAX_SERIE_PER_SERVER = 25
 SECONDI_GIORNO = 86400
@@ -22,10 +24,10 @@ _ORA = re.compile(r"^([01]?\d|2[0-3]):([0-5]\d)$")
 
 
 def leggi_ora(testo: str) -> time:
-    """«18:30» -> time(18, 30). ValueError con un messaggio per l'utente."""
+    """«18:30» -> time(18, 30). Storto = ErroreTesto (un ValueError con la chiave del testo per l'utente)."""
     m = _ORA.match(testo.strip())
     if not m:
-        raise ValueError("L'ora va scritta così: 18:30 (24 ore).")
+        raise ErroreTesto("errval_ora_formato")
     return time(int(m[1]), int(m[2]))
 
 

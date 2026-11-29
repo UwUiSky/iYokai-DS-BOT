@@ -22,6 +22,7 @@ from aiohttp import web
 
 from core import verify_vpn, verify_vpn_logic as vpn_logica, web_panel_logic as regole, web_panel_pubblico as pubblico
 from core.config_schema import ImpostazioneNonValida
+from core.i18n import testo_errore
 from core.repositories.web_panel_pubblico_repo import web_panel_pubblico_repo
 from core.restore_batch_logic import DEFAULT_RESTORE_MODE, MODE_CLASSIC_INVITE
 from core.restore_oauth_logic import RestoreStateSigningError, build_authorize_url
@@ -45,7 +46,7 @@ def valida_nome(testo: str) -> str:
     """Il nome breve pronto da salvare. Storto o riservato = ImpostazioneNonValida (stesse regole degli altri indirizzi brevi)."""
     nome = pubblico.valida_slug(testo)
     if nome in NOMI_RISERVATI_JOIN:
-        raise ImpostazioneNonValida("Questo indirizzo non è disponibile: sceglierne un altro.")
+        raise ImpostazioneNonValida("impval_indirizzo_non_disponibile")
     return nome
 
 
@@ -55,7 +56,7 @@ def valida_colore(testo: str) -> str | None:
     if not colore:
         return None
     if not colore.isascii() or not _COLORE.match(colore):
-        raise ImpostazioneNonValida("I colori si scrivono come #rrggbb (per esempio #c24a3a).")
+        raise ImpostazioneNonValida("impval_colori")
     return colore
 
 
@@ -68,7 +69,7 @@ async def imposta_pagina(
     slug = valida_nome(nome) if (nome or "").strip() else None
     a, s = valida_colore(accento), valida_colore(sfondo)
     if not await web_panel_pubblico_repo.imposta_join(guild_id, bool(attiva), slug, a, s, bool(controllo_rete)):
-        raise ImpostazioneNonValida("Questo indirizzo è già usato da un altro server.")
+        raise ImpostazioneNonValida("impval_indirizzo_usato")
     await db._record_config_change(guild_id, changed_by, "setting", "pagina_rientro", None, slug or ("id" if attiva else None))
     return slug
 
@@ -234,7 +235,7 @@ def registra_rotte(
         except ImpostazioneNonValida as exc:
             return pagina(
                 request, "join_impostazioni.html", 400, guild=guild, p=await web_panel_pubblico_repo.leggi(guild.id),
-                messaggio=str(exc), errore=True,
+                messaggio=testo_errore(exc, "it"), errore=True,
             )
         return vai(f"{indietro}?esito={'join_salvata' if form.get('attiva') == '1' else 'join_spenta'}")
 

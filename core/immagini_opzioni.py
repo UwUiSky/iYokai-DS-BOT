@@ -11,7 +11,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+
 from core.database import db as _db
+from core.i18n import ErroreTesto
 
 SETTING_ATTIVO = "immagini_filtro_attivo"
 SETTING_AZIONE = "immagini_azione"
@@ -63,13 +65,13 @@ async def imposta(
     canale_log_id: int | None = None,
     togli_canale: bool = False,
 ) -> None:
-    """ValueError se un valore e' fuori dai limiti. Scrive solo quello che e' dato."""
+    """ErroreTesto (un ValueError con la chiave del testo) se un valore e' fuori dai limiti. Scrive solo quello che e' dato."""
     if azione is not None and azione not in AZIONI:
-        raise ValueError(f"azione: {', '.join(AZIONI)}.")
+        raise ErroreTesto("errval_img_azione", azioni=", ".join(AZIONI))
     if timeout_minuti is not None and not 1 <= timeout_minuti <= MAX_TIMEOUT_MINUTI:
-        raise ValueError(f"timeout: da 1 a {MAX_TIMEOUT_MINUTI} minuti.")
+        raise ErroreTesto("errval_timeout_minuti", massimo=MAX_TIMEOUT_MINUTI)
     if canale_log_id is not None and not 0 < canale_log_id < 2**63:
-        raise ValueError("canale non valido.")
+        raise ErroreTesto("errval_img_canale")
     if attivo is not None:
         await _db.set_guild_setting(guild_id, SETTING_ATTIVO, attivo, changed_by=autore_id)
     if azione is not None:

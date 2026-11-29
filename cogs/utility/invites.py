@@ -27,7 +27,7 @@ from core.command_access import Livello, richiedi
 from core.command_groups import CogConGruppi, comando_di_gruppo, SOTTOGRUPPI
 from core.config_schema import ImpostazioneNonValida
 from core.database import db
-from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_errore, testo_per
 from core.invite_tracker import invite_tracker
 from core.premium import PremiumModule, registry
 from core.repositories.invite_stats_repo import invite_stats_repo
@@ -327,7 +327,7 @@ class InvitesCog(CogConGruppi, commands.Cog):
                 changed_by=interaction.user.id,
             )
         except ImpostazioneNonValida as errore:
-            await interaction.response.send_message(str(errore), ephemeral=True)
+            await interaction.response.send_message(testo_errore(errore, await lingua_interazione(interaction)), ephemeral=True)
             return
         o = await invite_service.leggi_opzioni(guild.id)
         await interaction.response.send_message(

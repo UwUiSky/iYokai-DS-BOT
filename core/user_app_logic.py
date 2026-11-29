@@ -13,6 +13,8 @@ import re
 from datetime import datetime, timedelta, timezone
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
+from core.i18n import t
+
 MAX_RISPOSTA = 2000
 # Parametri che servono solo a tracciare chi apre il link.
 _TRACCIAMENTO = re.compile(
@@ -58,11 +60,12 @@ DURATA_MINIMA = 60
 DURATA_MASSIMA = 365 * 24 * 3600
 
 
-def errore_durata(secondi: int) -> str | None:
+def errore_durata(secondi: int, lingua: str = "it") -> str | None:
+    """Il motivo (nella lingua di chi legge) per cui il promemoria non puo' partire fra tanto o cosi' poco, o None."""
     if secondi < DURATA_MINIMA:
-        return "Il promemoria deve partire tra almeno 1 minuto."
+        return t("userapp_promemoria_troppo_presto", lingua)
     if secondi > DURATA_MASSIMA:
-        return "Il promemoria può partire al massimo tra un anno."
+        return t("userapp_promemoria_troppo_tardi", lingua)
     return None
 
 

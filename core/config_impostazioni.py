@@ -225,12 +225,15 @@ async def valori_modulo(guild: discord.Guild, nome: str, lingua: str = "it") -> 
     return righe
 
 
-def _converti(campo: Campo, testo: str, guild: discord.Guild, changed_by: int | None):
-    """Dal testo del modulo al valore da salvare; None = togliere l'impostazione. Storto = ImpostazioneNonValida."""
+def _converti(campo: Campo, testo: str, guild: discord.Guild, changed_by: int | None, lingua: str = "it"):
+    """
+    Dal testo del modulo al valore da salvare; None = togliere l'impostazione. Storto = ImpostazioneNonValida.
+    `lingua` serve al motivo del rifiuto di un ruolo (arriva già scritto da `check_role_assignable`).
+    """
     testo = (testo or "").strip()
     if campo.tipo == BOOL:
         if testo not in ("0", "1"):
-            raise ImpostazioneNonValida("Scegli sì o no.")
+            raise ImpostazioneNonValida("impval_sino")
         return testo == "1"
     if testo == "" and campo.tipo in (TESTO, CANALE, CANALE_VOCE, RUOLO):
         return None
@@ -238,43 +241,45 @@ def _converti(campo: Campo, testo: str, guild: discord.Guild, changed_by: int | 
         try:
             return int(testo)
         except ValueError:
-            raise ImpostazioneNonValida("Scrivi un numero intero.") from None
+            raise ImpostazioneNonValida("impval_numero_intero") from None
     if campo.tipo in (CANALE, CANALE_VOCE, RUOLO):
         try:
             identificativo = int(testo)
         except ValueError:
-            raise ImpostazioneNonValida("Scelta non valida.") from None
+            raise ImpostazioneNonValida("impval_scelta") from None
         scelto = next((v for v in _candidati(guild, campo.tipo) if v.id == identificativo), None)
         if scelto is None:
-            raise ImpostazioneNonValida("Questo canale o ruolo non esiste in questo server (o è di un altro tipo).")
+            raise ImpostazioneNonValida("impval_canale_ruolo")
         if campo.chiave in RUOLI_DATI_DAL_BOT:
             autore = guild.get_member(changed_by) if changed_by else None
-            motivo = "Non ti trovo in questo server." if autore is None else check_role_assignable(
-                guild, scelto, autore, self_service=True
-            )
+            if autore is None:
+                raise ImpostazioneNonValida("impval_membro_assente")
+            motivo = check_role_assignable(guild, scelto, autore, self_service=True, lingua=lingua)
             if motivo is not None:
-                raise ImpostazioneNonValida(motivo)
+                raise ImpostazioneNonValida("impval_testo_pronto", testo=motivo)
         return identificativo
     return testo
 
 
-async def imposta_impostazione(guild: discord.Guild, nome: str, chiave: str, testo: str, changed_by: int | None) -> bool:
+async def imposta_impostazione(
+    guild: discord.Guild, nome: str, chiave: str, testo: str, changed_by: int | None, lingua: str = "it"
+) -> bool:
     """
     Scrive un'impostazione del modulo con gli stessi controlli dello schema e lo storico. True se è cambiata.
     Una chiave che non è nella scheda del modulo (o è riservata al proprietario) è rifiutata.
     """
     campo = next((c for c in campi_modulo(nome) if c.chiave == chiave), None)
     if campo is None:
-        raise ImpostazioneNonValida("Questa impostazione non esiste.")
-    nuovo = _converti(campo, testo, guild, changed_by)
+        raise ImpostazioneNonValida("impval_impostazione_inesistente")
+    nuovo = _converti(campo, testo, guild, changed_by, lingua)
     storia = _storia()
     if nuovo is not None:
         tipo_schema = storia.SETTINGS_SCHEMA[chiave]
         controllo, descrizione = storia.CONTROLLI_PER_TIPO[tipo_schema]
         if campo.tipo == SCELTA and nuovo not in _scelte(tipo_schema):
-            raise ImpostazioneNonValida("Scelta non valida.")
+            raise ImpostazioneNonValida("impval_scelta")
         if not controllo(nuovo):
-            raise ImpostazioneNonValida(f"Valore non valido: deve essere {descrizione}.")
+            raise ImpostazioneNonValida("impval_valore", descrizione=descrizione)
     attuale = await db.get_guild_setting(guild.id, chiave)
     if attuale == nuovo:
         return False
