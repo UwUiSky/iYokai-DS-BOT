@@ -46,6 +46,7 @@ from core.greetings_logic import (
 from core import greetings_uscite_logic as uscite
 from core import invite_service
 from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
+from core.testo_con_chiave import TestoConChiave, in_lingua
 from core.greetings_embed_logic import DOVE, TOGLI, embed_con_segnaposto
 from core.topic_avviso_logic import PAUSA_PER_CANALE_SECONDI, messaggio_avviso, va_annunciato
 from core.ui_base import BaseModal, BaseView
@@ -175,7 +176,7 @@ class ExtraBenvenutoModal(BaseModal):
             if errore is None:
                 errore = _errore_lunghezza(guild, testo)
         if errore is not None:
-            await interaction.response.send_message(errore, ephemeral=True)
+            await interaction.response.send_message(in_lingua(errore, await lingua_interazione(interaction)), ephemeral=True)
             return
         await greetings_repo.set_welcome_extra(guild.id, dm, varianti, reazioni, ban)
         await greetings_repo.set_first_reaction(guild.id, primo)
@@ -240,24 +241,24 @@ class UsciteModal(BaseModal, title="Ban e addio: cosa esce e la grafica"):
         self.add_item(discord.ui.Label(text="Grafica addio: file (PNG, JPEG, GIF, WebP)", component=self.file_addio))
         self.add_item(discord.ui.Label(text="Grafica addio: oppure link https", component=self.link_addio))
 
-    async def _grafica(self, tipo, caricati, link: str):
+    async def _grafica(self, tipo, caricati, link: str, lingua: str = "it"):
         """(scrittura da fare, errore): scrittura = ('file', byte, nome) | ('link', url) | ('togli',) | None."""
         if caricati:
             allegato = caricati[0]
             if allegato.size > uscite.MAX_BYTE_GRAFICA:
-                return None, f"Grafica del {tipo}: il file pesa troppo (limite 3 MB)."
+                return None, t("greetings_grafica_file_pesa", lingua, tipo=tipo)
             dati = await allegato.read()
-            estensione, errore = await run_image_task(uscite.valida_file, dati)
+            estensione, errore = await run_image_task(uscite.valida_file, dati, lingua)
             if errore:
-                return None, f"Grafica del {tipo}: {errore}"
+                return None, t("greetings_grafica_errore", lingua, tipo=tipo, errore=errore)
             return ("file", dati, f"{tipo}.{estensione}"), None
         link = link.strip()
         if not link:
             return None, None
         if link.lower() == uscite.TOGLI:
             return ("togli",), None
-        errore = await uscite.valida_link(link)
-        return (("link", link), None) if errore is None else (None, f"Grafica del {tipo}: {errore}")
+        errore = await uscite.valida_link(link, lingua)
+        return (("link", link), None) if errore is None else (None, t("greetings_grafica_errore", lingua, tipo=tipo, errore=errore))
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
         guild = interaction.guild
@@ -273,7 +274,7 @@ class UsciteModal(BaseModal, title="Ban e addio: cosa esce e la grafica"):
             (uscite.TIPO_BAN, self.file_ban.values, self.link_ban.value or ""),
             (uscite.TIPO_ADDIO, self.file_addio.values, self.link_addio.value or ""),
         ):
-            azione, errore = await self._grafica(tipo, caricati, link)
+            azione, errore = await self._grafica(tipo, caricati, link, await lingua_interazione(interaction))
             if errore:
                 await interaction.followup.send(errore, ephemeral=True)
                 return
@@ -386,15 +387,12 @@ async def _file_benvenuto(config, member: discord.Member) -> discord.File | None
 TestoMessaggio = app_commands.Range[str, 1, MAX_MESSAGE_LENGTH]
 
 
-def _errore_lunghezza(guild: discord.Guild, template: str) -> str | None:
+def _errore_lunghezza(guild: discord.Guild, template: str) -> TestoConChiave | None:
     """M 10.2 (LIM-10): None se il testo, a segnaposto espansi, sta in 2000 caratteri."""
     lunghezza = lunghezza_dopo_segnaposto(template, guild.name, guild.member_count or 0)
     if lunghezza <= MAX_MESSAGE_LENGTH:
         return None
-    return (
-        f"Con i segnaposto sostituiti il messaggio arriva a {lunghezza} caratteri: "
-        f"Discord ne accetta {MAX_MESSAGE_LENGTH}. Accorcialo."
-    )
+    return TestoConChiave("greetings_troppo_lungo", lunghezza=lunghezza, massimo=MAX_MESSAGE_LENGTH)
 
 
 def _ping_ruoli(interaction: discord.Interaction, message: str | None, precedente: bool) -> bool:
@@ -702,7 +700,7 @@ class GreetingsCog(CogConGruppi, commands.Cog):
         testo_finale = message or config_attuale.welcome_message
         errore = _errore_lunghezza(guild, testo_finale)
         if errore is not None:
-            await interaction.response.send_message(errore, ephemeral=True)
+            await interaction.response.send_message(in_lingua(errore, await lingua_interazione(interaction)), ephemeral=True)
             return
 
         await greetings_repo.set_welcome(
@@ -773,7 +771,7 @@ class GreetingsCog(CogConGruppi, commands.Cog):
         testo_finale = message or config_attuale.goodbye_message
         errore = _errore_lunghezza(guild, testo_finale)
         if errore is not None:
-            await interaction.response.send_message(errore, ephemeral=True)
+            await interaction.response.send_message(in_lingua(errore, await lingua_interazione(interaction)), ephemeral=True)
             return
 
         await greetings_repo.set_goodbye(
@@ -826,7 +824,7 @@ class GreetingsCog(CogConGruppi, commands.Cog):
         testo_finale = message or config_attuale.boost_message
         errore = _errore_lunghezza(guild, testo_finale)
         if errore is not None:
-            await interaction.response.send_message(errore, ephemeral=True)
+            await interaction.response.send_message(in_lingua(errore, await lingua_interazione(interaction)), ephemeral=True)
             return
 
         await greetings_repo.set_boost(
@@ -1081,14 +1079,14 @@ class GreetingsCog(CogConGruppi, commands.Cog):
             await interaction.response.defer(ephemeral=True)
             allegato = await _file_benvenuto(config, interaction.user)
             await interaction.followup.send(
-                taglia_messaggio(f"Anteprima:\n\n{testo}"),
+                taglia_messaggio(await testo_per(interaction, "greetings_anteprima", testo=testo)),
                 ephemeral=True,
                 allowed_mentions=menzioni_ammesse(False),
                 **({"file": allegato} if allegato is not None else {}),
             )
             return
         await interaction.response.send_message(
-            taglia_messaggio(f"Anteprima:\n\n{testo}"),
+            taglia_messaggio(await testo_per(interaction, "greetings_anteprima", testo=testo)),
             ephemeral=True,
             allowed_mentions=menzioni_ammesse(False),
         )
