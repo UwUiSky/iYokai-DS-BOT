@@ -12,6 +12,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core.i18n import t
 from core.premium import registry
 from cogs.security.spam_trap import (
     MODULE_SPAM_TRAP,
@@ -51,7 +52,7 @@ def test_appeal_actions_view_si_istanzia_correttamente():
 
     # Ogni bottone è un AppealButton (bottone con custom_id "parlante").
     etichette = {figlio.item.label for figlio in view.children}
-    assert etichette == {"Unban", "Reject", "Reply"}
+    assert etichette == {t("traplog_btn_unban", "it"), t("traplog_btn_reject", "it"), t("traplog_btn_reply", "it")}
     # SMOKE_RULES: una view che deve vivere oltre un riavvio è persistente.
     assert view.timeout is None
     assert view.is_persistent()
@@ -65,7 +66,7 @@ def test_staff_reply_modal_si_istanzia_correttamente():
     # nel contesto reale del modulo.
     modal = StaffReplyModal(user_id=42)
 
-    assert modal.title == "Reply to user"
+    assert modal.title == t("traplog_modulo_titolo", "it")
     assert modal.user_id == 42
     assert len(modal.children) == 1
     assert isinstance(modal.children[0], discord.ui.Label)

@@ -1894,6 +1894,16 @@ Ora (`core/command_translator.py`, `locales/<lingua>/comandi.json`, 9 lingue):
 - Il peso D137 conta anche questi nomi (il più lungo tra it ed en +30%, o la traduzione vera): il gruppo più pesante, `mod-sanzioni`, passa da 7.671 a 7.851 su 8.000.
 - Cricchetti in `tests/test_traduzioni_comandi_complete.py`: ogni opzione e scelta ha la traduzione valida in tutte le 9 lingue, nessun doppione dentro un comando o dentro un'opzione, nessuna voce orfana, peso sotto 8.000. `scripts/opzioni_comandi.py` estrae i nomi mancanti e aggiunge le righe tradotte.
 Cambia per l'owner: chi aggiunge un'opzione o una scelta nuova deve scrivere la traduzione nelle 9 lingue, o il cricchetto fallisce.
+## D151 — Completa D149: cosa resta in italiano e cosa segue la lingua del server (blocco D1-bis, #77), 28/11/2026, opzione consigliata, da confermare dall'owner
+
+D149 dice che audit log di Discord e dati nel database restano in italiano. In più, per i testi che mostrano le persone:
+- Un testo mostrato a chi usa il comando segue la sua lingua; un messaggio pubblico, un DM o una riga del log di moderazione segue la lingua del server.
+- Se lo stesso testo è salvato e anche mostrato (per esempio il motivo dell'AutoMod nel DM o nel log), si usa la lingua del server per ciò che si mostra. Il campo `reason` del caso e i `dettaglio` Anti-Nuke/Anti-Raid restano in italiano.
+- I valori come `aperto`/`accettato` si salvano in italiano e si traducono al momento di mostrarli (`banappeal_stato_<stato>`).
+- I messaggi di `logger.*` restano in italiano.
+- Le funzioni di `core/` che restituiscono un testo per le persone (`can_moderate`, `aggiungi_fiducia`, `parse_duration`, `format_duration`, `testo_avviso`, `testo_carico`, `proponi_turni`, `compute_security_score`...) prendono `lingua: str = "it"`; chi le chiama passa la lingua.
+Cambia per l'owner: niente.
+
 ## D148 — Le storie pronte del dungeon restano in italiano (blocco D1-bis, #77), 28/11/2026, opzione consigliata, da confermare dall'owner
 
 Le storie pronte di `core/dungeon_logic.py` (`storia_pronta`, nodi, scelte, finali) sono **contenuto di gioco**, non frasi di

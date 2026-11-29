@@ -83,7 +83,7 @@ class BlacklistAwareCommandTree(discord.app_commands.CommandTree):
         if await blacklist_repo.is_user_blacklisted(interaction.user.id):
             try:
                 await interaction.response.send_message(
-                    "Sei stato bloccato dall'uso di questo bot.", ephemeral=True
+                    await testo_per(interaction, "bltree_bloccato"), ephemeral=True
                 )
             except discord.HTTPException:
                 pass

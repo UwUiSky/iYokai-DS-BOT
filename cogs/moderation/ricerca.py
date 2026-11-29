@@ -22,7 +22,7 @@ from core import moderation_ricerca_logic as logica
 from core.command_access import Livello, autocomplete_protetto
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.duration_logic import parse_duration
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, testo_per
 
 SECONDI_COMPLETAMENTO = 2.0
 _NESSUNA_MENZIONE = discord.AllowedMentions.none()

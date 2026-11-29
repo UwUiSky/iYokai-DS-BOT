@@ -40,7 +40,7 @@ from discord.ext import commands
 
 from core.command_groups import CogConGruppi, comando_di_gruppo
 
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.premium import PremiumModule, registry, requires_module
 from core.clear_filter_logic import (
     MAX_CLEAR_AMOUNT,
@@ -281,10 +281,11 @@ class ModerationClearCog(CogConGruppi, commands.Cog):
         if tagliato:
             testo += " " + await testo_per(interaction, "esportachat_tagliato")
         await interaction.followup.send(testo, file=file, ephemeral=True, allowed_mentions=discord.AllowedMentions.none())
-        log = discord.Embed(title="📄 Chat esportata", color=discord.Color.blurple())
-        log.add_field(name="Canale", value=target.mention, inline=True)
-        log.add_field(name="Moderatore", value=interaction.user.mention, inline=True)
-        log.add_field(name="Messaggi", value=str(scritti), inline=True)
+        lingua = await lingua_risposta(interaction.guild.id, pubblica=True)
+        log = discord.Embed(title=t("clear_log_titolo", lingua), color=discord.Color.blurple())
+        log.add_field(name=t("clear_canale", lingua), value=target.mention, inline=True)
+        log.add_field(name=t("modact_moderatore", lingua), value=interaction.user.mention, inline=True)
+        log.add_field(name=t("amregole_cosa_messaggi", lingua), value=str(scritti), inline=True)
         await post_to_mod_log(interaction.guild, log)
 
     @comando_di_gruppo(

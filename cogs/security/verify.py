@@ -69,7 +69,7 @@ from discord.ext import commands
 
 from cogs.security.alt_detection import SETTING_RUOLO_AVVISO_ALT
 from core import captcha_image, verify_blocchi, verify_ip, verify_logic
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.bounded_cache import BoundedCache
 from core.panel_bridge import METODO_WEB, link_verifica_web
 from core.command_groups import CogConGruppi, comando_di_gruppo
@@ -139,7 +139,7 @@ VERIFY_BUTTON_CUSTOM_ID = "iyokai_verify_button"
 VERIFY_REACTION_EMOJI = "✅"
 
 
-class CaptchaModal(BaseModal, title="Verification"):
+class CaptchaModal(BaseModal):
     """
     Captcha testuale (nessuna immagine — evita di introdurre Pillow
     come dipendenza solo per questo). Una semplice domanda di somma,
@@ -147,8 +147,8 @@ class CaptchaModal(BaseModal, title="Verification"):
     di join automatico più semplici, che non elaborano Modal.
     """
 
-    def __init__(self, cog: "VerifyCog", guild_id: int, user_id: int) -> None:
-        super().__init__()
+    def __init__(self, cog: "VerifyCog", guild_id: int, user_id: int, lingua: str = "it") -> None:
+        super().__init__(title=t("verify_captcha_titolo", lingua)[:45])
         a, b = random.randint(1, 9), random.randint(1, 9)
         self._expected_answer = str(a + b)
         # discord.ui.Label che avvolge il TextInput è il pattern
@@ -161,7 +161,7 @@ class CaptchaModal(BaseModal, title="Verification"):
         # come component= al Label.
         self.answer_input = discord.ui.TextInput(max_length=5)
         self.add_item(
-            discord.ui.Label(text=f"What is {a} + {b}?", component=self.answer_input)
+            discord.ui.Label(text=t("verify_captcha_somma", lingua, a=a, b=b)[:45], component=self.answer_input)
         )
         self.cog = cog
         self.guild_id = guild_id
@@ -186,13 +186,13 @@ class CaptchaModal(BaseModal, title="Verification"):
         )
 
 
-class CaptchaImmagineModal(BaseModal, title="Verifica"):
+class CaptchaImmagineModal(BaseModal):
     """Campo per ricopiare le lettere dell'immagine (etichetta sotto i 45 caratteri)."""
 
-    def __init__(self, cog: "VerifyCog", guild_id: int, user_id: int) -> None:
-        super().__init__()
+    def __init__(self, cog: "VerifyCog", guild_id: int, user_id: int, lingua: str = "it") -> None:
+        super().__init__(title=t("verify_captcha_titolo", lingua)[:45])
         self.answer_input = discord.ui.TextInput(max_length=captcha_image.MAX_LUNGHEZZA_RISPOSTA)
-        self.add_item(discord.ui.Label(text="Scrivi le lettere dell'immagine", component=self.answer_input))
+        self.add_item(discord.ui.Label(text=t("verify_captcha_lettere", lingua)[:45], component=self.answer_input))
         self.cog = cog
         self.guild_id = guild_id
         self.user_id = user_id
@@ -225,11 +225,11 @@ class CaptchaImmagineModal(BaseModal, title="Verifica"):
                 guild, member, outcome,
             )
         else:
-            motivo = "i tentativi sono finiti" if esito == "esaurita" else "il tempo e' scaduto"
+            lingua = await lingua_interazione(interaction)
+            motivo = t("verify_fallita_motivo_esaurita" if esito == "esaurita" else "verify_fallita_motivo_tempo", lingua)
             invito = await verify_blocchi.invito(guild)
             await interaction.followup.send(
-                f"Verifica non riuscita: {motivo}. Premi di nuovo «Verify» per un codice nuovo."
-                + (f"\n{invito}" if invito else ""),
+                t("verify_fallita", lingua, motivo=motivo, invito=f"\n{invito}" if invito else ""),
                 ephemeral=True,
             )
 
@@ -237,13 +237,14 @@ class CaptchaImmagineModal(BaseModal, title="Verifica"):
 class CaptchaImmagineView(BaseView):
     """Il bottone sotto l'immagine: apre il modulo (deve essere la prima risposta)."""
 
-    def __init__(self, cog: "VerifyCog", guild_id: int, user_id: int) -> None:
+    def __init__(self, cog: "VerifyCog", guild_id: int, user_id: int, lingua: str = "it") -> None:
         super().__init__(timeout=captcha_image.TEMPO_MASSIMO_SECONDI)
+        self.scrivi.label = t("verify_bottone_codice", lingua)[:80]
         self.cog = cog
         self.guild_id = guild_id
         self.user_id = user_id
 
-    @discord.ui.button(label="Scrivi il codice", style=discord.ButtonStyle.primary)
+    @discord.ui.button(label="…", style=discord.ButtonStyle.primary)
     async def scrivi(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if interaction.user.id != self.user_id:
             await interaction.response.send_message(await testo_per(interaction, "verify_questo_codice_di_un_altro"), ephemeral=True)
@@ -253,7 +254,9 @@ class CaptchaImmagineView(BaseView):
             self.cog.sfide.delete((self.guild_id, self.user_id))
             await interaction.response.send_message(await testo_per(interaction, "verify_il_tempo_scaduto_premi_di"), ephemeral=True)
             return
-        await interaction.response.send_modal(CaptchaImmagineModal(self.cog, self.guild_id, self.user_id))
+        await interaction.response.send_modal(
+            CaptchaImmagineModal(self.cog, self.guild_id, self.user_id, await lingua_interazione(interaction))
+        )
 
     @discord.ui.button(label="Codice nuovo", style=discord.ButtonStyle.secondary)
     async def nuovo(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
@@ -294,9 +297,9 @@ class VerifyPanelView(BaseView):
 class LinkVerificaView(BaseView):
     """Un solo bottone-link verso la pagina di verifica (NF-21)."""
 
-    def __init__(self, link: str) -> None:
+    def __init__(self, link: str, lingua: str = "it") -> None:
         super().__init__(timeout=None)
-        self.add_item(discord.ui.Button(label="Verificami sul sito", url=link, style=discord.ButtonStyle.link))
+        self.add_item(discord.ui.Button(label=t("verify_bottone_sito", lingua)[:80], url=link, style=discord.ButtonStyle.link))
 
 
 async def proponi_consenso_restore(invia, guild: discord.Guild, member: discord.Member, outcome) -> None:
@@ -308,7 +311,7 @@ async def proponi_consenso_restore(invia, guild: discord.Guild, member: discord.
         return
     from cogs.utility.restore import proposta_consenso_restore
 
-    proposta = await proposta_consenso_restore(guild.id, member.id)
+    proposta = await proposta_consenso_restore(guild.id, member.id, await lingua_risposta(guild.id, pubblica=True))
     if proposta is None:
         return
     testo, view = proposta
@@ -373,7 +376,7 @@ async def avvia_verifica(interaction: discord.Interaction) -> None:
             return
         await interaction.response.send_message(
             await testo_per(interaction, "verify_apri_il_link_premi_verificami"),
-            view=LinkVerificaView(link),
+            view=LinkVerificaView(link, await lingua_interazione(interaction)),
             ephemeral=True,
         )
         return
@@ -385,7 +388,7 @@ async def avvia_verifica(interaction: discord.Interaction) -> None:
         return
     if config.captcha_enabled:
         await interaction.response.send_modal(
-            CaptchaModal(cog, guild.id, interaction.user.id)
+            CaptchaModal(cog, guild.id, interaction.user.id, await lingua_interazione(interaction))
         )
         await verify_repo.registra_evento(guild.id, interaction.user.id, "captcha_inviato")
         return
@@ -428,7 +431,7 @@ class VerifyCog(CogConGruppi, commands.Cog):
         await interaction.followup.send(
             await testo_per(interaction, "verify_ricopia_le_lettere_dell_immagine"),
             file=discord.File(io.BytesIO(png), filename="verifica.png"),
-            view=CaptchaImmagineView(self, guild_id, interaction.user.id),
+            view=CaptchaImmagineView(self, guild_id, interaction.user.id, await lingua_interazione(interaction)),
             ephemeral=True,
         )
 
@@ -551,7 +554,7 @@ class VerifyCog(CogConGruppi, commands.Cog):
             return
         # VER-007: un solo DM all'ingresso (chi aspetta l'età minima lo riceve dopo, da handle_eta); DM chiusi: niente.
         if attesa == 0 and await db.get_guild_setting(guild.id, SETTING_DM_INGRESSO, False):
-            await self._manda_dm(member, self._testo_invito(guild, config, "Per entrare in"))
+            await self._manda_dm(member, self._testo_invito(guild, config, "ingresso", await lingua_risposta(guild.id, pubblica=True)))
         for chiave, tipo in ((SETTING_PROMEMORIA_MINUTI, VERIFY_PROMEMORIA), (SETTING_SCADENZA_MINUTI, VERIFY_SCADENZA)):
             minuti = await db.get_guild_setting(guild.id, chiave, 0) or 0
             if minuti > 0:
@@ -617,13 +620,13 @@ class VerifyCog(CogConGruppi, commands.Cog):
         if trovato is None or raid_in_corso(guild_id):
             return  # durante un raid niente messaggi ai nuovi arrivati
         guild, member, config = trovato
-        if await self._manda_dm(member, self._testo_invito(guild, config, "Promemoria: per entrare in")):
+        if await self._manda_dm(member, self._testo_invito(guild, config, "promemoria", await lingua_risposta(guild.id, pubblica=True))):
             return
         canale = guild.get_channel(config.panel_channel_id) if config.panel_channel_id else None
         if isinstance(canale, discord.TextChannel):
             try:
                 await canale.send(
-                    f"{member.mention} hai i messaggi privati chiusi: completa la verifica qui.",
+                    t("verify_dm_chiusi", await lingua_risposta(guild.id, pubblica=True), mention=member.mention),
                     delete_after=SECONDI_AVVISO_CANALE,
                     allowed_mentions=discord.AllowedMentions(users=True, roles=False, everyone=False),
                 )
@@ -631,9 +634,10 @@ class VerifyCog(CogConGruppi, commands.Cog):
                 pass
 
     @staticmethod
-    def _testo_invito(guild: discord.Guild, config, inizio: str) -> str:
-        dove = f" in <#{config.panel_channel_id}>" if config.panel_channel_id else ""
-        return f"{inizio} **{guild.name}** devi ancora completare la verifica{dove}."
+    def _testo_invito(guild: discord.Guild, config, tipo: str, lingua: str = "it") -> str:
+        """Il DM che invita a completare la verifica. `tipo`: ingresso, promemoria o eta."""
+        dove = t("verify_invito_dove", lingua, canale=config.panel_channel_id) if config.panel_channel_id else ""
+        return t(f"verify_invito_{tipo}", lingua, server=guild.name, dove=dove)
 
     @staticmethod
     async def _manda_dm(member: discord.Member, testo: str) -> bool:
@@ -650,7 +654,7 @@ class VerifyCog(CogConGruppi, commands.Cog):
         if trovato is None or raid_in_corso(guild_id):
             return
         guild, member, config = trovato
-        await self._manda_dm(member, self._testo_invito(guild, config, "Il tuo account ora ha l'età richiesta: per entrare in"))
+        await self._manda_dm(member, self._testo_invito(guild, config, "eta", await lingua_risposta(guild.id, pubblica=True)))
 
     async def handle_scadenza(self, guild_id: int, user_id: int, payload: dict) -> None:
         """VER-011: tempo scaduto senza verifica: kick o ban."""
@@ -739,8 +743,7 @@ class VerifyCog(CogConGruppi, commands.Cog):
             if not await self.dai_ruoli_di_verifica(guild, member, config.verified_role_id):
                 outcome = VerifyOutcome(
                     True,
-                    "All checks passed, but I couldn't give you the role. "
-                    "Please contact the server staff.",
+                    t("verify_ruolo_non_dato", await lingua_risposta(guild.id, pubblica=True)),
                 )
 
         if outcome.success:  # VER-027: se ha collegato la verifica ai ruoli collegati di Discord, i valori si aggiornano
@@ -752,17 +755,18 @@ class VerifyCog(CogConGruppi, commands.Cog):
             log_channel = guild.get_channel(config.log_channel_id)
             if isinstance(log_channel, discord.TextChannel):
                 compatto = await db.get_guild_setting(guild.id, SETTING_LOG_COMPATTO, False)
+                lingua = await lingua_risposta(guild.id, pubblica=True)
                 embed = discord.Embed(
-                    title="Verify succeeded" if outcome.success else "Verify failed",
+                    title=t("verify_log_riuscita" if outcome.success else "verify_log_fallita", lingua),
                     color=discord.Color.green() if outcome.success else discord.Color.red(),
                 )
                 if compatto:
                     embed.description = f"{member.mention} ({member.id}): {outcome.reason}"[:400]
                 else:
                     embed.add_field(
-                        name="User", value=f"{member.mention} ({member.id})", inline=False
+                        name=t("verify_log_utente", lingua), value=f"{member.mention} ({member.id})", inline=False
                     )
-                    embed.add_field(name="Reason", value=outcome.reason, inline=False)
+                    embed.add_field(name=t("verify_log_motivo", lingua), value=outcome.reason, inline=False)
                 try:
                     await log_channel.send(embed=embed)
                 except discord.HTTPException:
@@ -788,7 +792,7 @@ class VerifyCog(CogConGruppi, commands.Cog):
     async def storico_vpn(self, interaction: discord.Interaction, utente: discord.User) -> None:
         """Il proprietario del bot vede sempre i nomi dei server; gli admin solo il numero (D65)."""
         if interaction.user.id != config_bot.OWNER_ID:
-            await interaction.response.send_message("Questo comando è solo del proprietario del bot.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "owner_solo_proprietario"), ephemeral=True)
             return
         from cogs.utility._owner_pagine import invia_a_pagine
         from core.verify_vpn_staff import righe_storico_owner, storico_owner
@@ -1168,16 +1172,21 @@ class VerifyCog(CogConGruppi, commands.Cog):
                 await db.set_guild_setting(gid, chiave, valore, changed_by=chi)
         promemoria = await db.get_guild_setting(gid, SETTING_PROMEMORIA_MINUTI, 0) or 0
         scadenza = await db.get_guild_setting(gid, SETTING_SCADENZA_MINUTI, 0) or 0
+        lingua = await lingua_interazione(interaction)
+        fino = await db.get_guild_setting(gid, SETTING_SOSPESA_FINO, 0)
+        azione_scadenza = await db.get_guild_setting(gid, SETTING_AZIONE_SCADENZA, "kick") or "kick"
         await interaction.response.send_message(
-            f"Promemoria: {f'dopo {promemoria} minuti' if promemoria else 'spento'}. "
-            f"Tempo massimo: {f'{scadenza} minuti, poi ' + (await db.get_guild_setting(gid, SETTING_AZIONE_SCADENZA, 'kick') or 'kick') if scadenza else 'nessuno'}. "
-            f"Chi non passa: {await db.get_guild_setting(gid, SETTING_AZIONE_FALLITA, 'niente') or 'niente'}. "
-            f"Solo account sospetti: {'sì' if await db.get_guild_setting(gid, SETTING_SOLO_SOSPETTI, False) else 'no'}. "
-            f"Account troppo giovane: {await db.get_guild_setting(gid, SETTING_AZIONE_ETA, 'attendi') or 'attendi'}. "
-            f"DM all'ingresso: {'sì' if await db.get_guild_setting(gid, SETTING_DM_INGRESSO, False) else 'no'}. "
-            f"Modalità cieca: "
-            f"{'attiva fino a <t:' + str(fino) + ':f>' if sospesa_adesso(fino := await db.get_guild_setting(gid, SETTING_SOSPESA_FINO, 0)) else 'spenta'}. "
-            "Valgono per chi entra da adesso.",
+            t(
+                "verify_impostazioni", lingua,
+                promemoria=t("verify_imp_dopo_minuti", lingua, n=promemoria) if promemoria else t("verify_imp_spento", lingua),
+                scadenza=(t("verify_imp_minuti_poi", lingua, n=scadenza, azione=azione_scadenza)
+                          if scadenza else t("verify_imp_nessuno", lingua)),
+                fallita=await db.get_guild_setting(gid, SETTING_AZIONE_FALLITA, "niente") or "niente",
+                sospetti=t("verify_imp_si" if await db.get_guild_setting(gid, SETTING_SOLO_SOSPETTI, False) else "verify_imp_no", lingua),
+                eta=await db.get_guild_setting(gid, SETTING_AZIONE_ETA, "attendi") or "attendi",
+                dm=t("verify_imp_si" if await db.get_guild_setting(gid, SETTING_DM_INGRESSO, False) else "verify_imp_no", lingua),
+                cieca=t("verify_imp_cieca_fino", lingua, fino=fino) if sospesa_adesso(fino) else t("verify_imp_spenta", lingua),
+            ),
             ephemeral=True,
         )
 
@@ -1224,7 +1233,7 @@ class VerifyCog(CogConGruppi, commands.Cog):
             )
             return
         guild, _, config = trovato
-        if await self._manda_dm(membro, self._testo_invito(guild, config, "Per entrare in")):
+        if await self._manda_dm(membro, self._testo_invito(guild, config, "ingresso", await lingua_risposta(guild.id, pubblica=True))):
             await interaction.response.send_message(await testo_per(interaction, "verify_invito_inviato", mention=membro.mention), ephemeral=True)
         else:
             await interaction.response.send_message(

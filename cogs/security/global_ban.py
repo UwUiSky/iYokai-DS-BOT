@@ -44,7 +44,7 @@ from core.global_ban_logic import (
     punteggio_affidabilita,
     should_propagate_ban,
 )
-from core.i18n import testo_guild, testo_per
+from core.i18n import lingua_interazione, t, testo_guild, testo_per
 from core.premium import PremiumModule, registry, requires_module
 from core.repositories.global_ban_repo import global_ban_repo
 from core.repositories.rete_repo import rete_repo
@@ -339,13 +339,14 @@ class GlobalBanCog(CogConGruppi, commands.Cog):
         await db.set_module_active_for_guild(
             interaction.guild.id, MODULE_GLOBAL_BAN, True, changed_by=interaction.user.id
         )
+        lingua = await lingua_interazione(interaction)
         cosa = []
         if invia:
-            cosa.append("i ban della Spam Trap di questo server verranno propagati verso ogni altro server aderente")
+            cosa.append(t("gban_invia", lingua))
         if ricevi:
-            cosa.append("questo server riceverà i ban degli altri")
+            cosa.append(t("gban_ricevi", lingua))
         await interaction.response.send_message(
-            "✅ Ban globale attivato: " + ", e ".join(cosa) + ".", ephemeral=True
+            t("gban_attivato", lingua, cosa=t("gban_e", lingua).join(cosa)), ephemeral=True
         )
 
     @comando_di_gruppo(
@@ -377,12 +378,11 @@ class GlobalBanCog(CogConGruppi, commands.Cog):
             return
         server, primo, ultimo = await global_ban_repo.network_summary(utente.id)
         if server == 0:
-            testo = f"Nessun server della rete ha bannato {utente.mention} con la Spam Trap."
+            testo = await testo_per(interaction, "gban_rete_nessuno", mention=utente.mention)
         else:
-            testo = (
-                f"{utente.mention} è stato bannato dalla Spam Trap da {server} server della rete "
-                f"(primo ban {discord.utils.format_dt(primo, 'd')}, ultimo {discord.utils.format_dt(ultimo, 'd')}). "
-                "Non mostro quali server: conta solo il numero."
+            testo = await testo_per(
+                interaction, "gban_rete_conteggio", mention=utente.mention, server=server,
+                primo=discord.utils.format_dt(primo, "d"), ultimo=discord.utils.format_dt(ultimo, "d"),
             )
         await interaction.response.send_message(
             testo, ephemeral=True, allowed_mentions=discord.AllowedMentions.none()

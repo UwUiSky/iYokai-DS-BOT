@@ -26,7 +26,7 @@ from core import automod_parole_opzioni as opzioni_parole
 from core import channel_router as router
 from core import automod_avviso, odio_opzioni
 from core.config import config
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.odio_libreria_logic import (
     STATI,
     STATO_APPROVATA,
@@ -109,16 +109,17 @@ async def controlla_nome(membro: discord.Member) -> str | None:
         cambia, motivo = nick is not None, "AutoMod: pulizia del nome"
     if not cambia or nick == membro.nick:  # stesso nome: niente cambio, niente giro di eventi
         return None
+    lingua_srv = await lingua_risposta(guild.id, pubblica=True)
     try:
         await membro.edit(nick=nick, reason=motivo)
-        esito = "nickname azzerato" if nick is None else f"nickname cambiato in «{nick}»"
+        esito = t("amparole_nick_azzerato", lingua_srv) if nick is None else t("amparole_nick_cambiato", lingua_srv, nick=nick)
     except (discord.Forbidden, discord.HTTPException):
-        esito = "non riuscito (permessi o gerarchia)"
+        esito = t("amparole_nick_fallito", lingua_srv)
     canale = await router.destinazione(guild, router.TIPO_AUTOMOD, impostazioni.log_channel_id)
     if canale is not None:
-        embed = discord.Embed(title="🛡️ AutoMod — Nome con parola vietata", color=discord.Color.orange())
-        embed.add_field(name="Utente", value=f"{membro.mention} ({membro.id})", inline=False)
-        embed.add_field(name="Azione", value=esito, inline=False)
+        embed = discord.Embed(title=t("amparole_nome_titolo", lingua_srv), color=discord.Color.orange())
+        embed.add_field(name=t("modact_utente", lingua_srv), value=f"{membro.mention} ({membro.id})", inline=False)
+        embed.add_field(name=t("traplog_azione", lingua_srv), value=esito, inline=False)
         await router.invia_a(canale, guild, router.TIPO_AUTOMOD, embed=embed)
     return esito
 
@@ -157,13 +158,14 @@ class ParoleOdioCog(CogConGruppi, commands.Cog):
             return
         o = await opzioni_parole.leggi(interaction.guild.id)
         od = await odio_opzioni.leggi(interaction.guild.id)
+        lingua_ui = await lingua_interazione(interaction)
         righe = [
-            f"**Lista di base** (insulti d'odio, italiano e inglese): {'accesa' if o.base else 'SPENTA'}",
-            f"**Parole proprie**: {len(o.proprie)}",
-            f"**Parole lecite**: {len(o.lecite)}",
-            f"**Controllo dei nomi**: {'acceso' if o.nick else 'spento'}",
-            f"**Blocco preventivo (AutoMod di Discord)**: {'acceso' if od.blocco else 'spento'}",
-            f"**Richiami**: {od.soglia} in {od.minuti} minuti, poi timeout di {od.timeout_minuti} minuti",
+            t("amparole_st_base", lingua_ui, valore=t("amparole_st_accesa" if o.base else "amparole_st_spenta", lingua_ui)),
+            t("amparole_st_proprie", lingua_ui, n=len(o.proprie)),
+            t("amparole_st_lecite", lingua_ui, n=len(o.lecite)),
+            t("amparole_st_nomi", lingua_ui, valore=t("amparole_st_acceso" if o.nick else "amparole_st_spento", lingua_ui)),
+            t("amparole_st_blocco", lingua_ui, valore=t("amparole_st_acceso" if od.blocco else "amparole_st_spento", lingua_ui)),
+            t("amparole_st_richiami", lingua_ui, soglia=od.soglia, minuti=od.minuti, timeout=od.timeout_minuti),
         ]
         await interaction.response.send_message("\n".join(righe), ephemeral=True)
 
@@ -178,7 +180,7 @@ class ParoleOdioCog(CogConGruppi, commands.Cog):
         try:
             await opzioni_parole.imposta_base(interaction.guild.id, attiva, conferma, interaction.user.id)
         except ValueError as errore:
-            await interaction.response.send_message(f"{errore} Rilancia il comando con `conferma: true`.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "amparole_conferma", errore=errore), ephemeral=True)
             return
         await interaction.response.send_message(
             await testo_per(interaction, "paroleodio_lista_di_base_accesa") if attiva else await testo_per(interaction, "paroleodio_lista_di_base_spenta_gli"),
@@ -207,10 +209,10 @@ class ParoleOdioCog(CogConGruppi, commands.Cog):
         try:
             if azione.value == "aggiungi":
                 fatto = await opzioni_parole.aggiungi_voce(guild_id, lista.value, testo, autore)
-                messaggio = "Parola aggiunta." if fatto else "C'era già."
+                messaggio = await testo_per(interaction, "amparole_aggiunta" if fatto else "amparole_gia_c_era")
             else:
                 fatto = await opzioni_parole.rimuovi_voce(guild_id, lista.value, testo, autore)
-                messaggio = "Parola rimossa." if fatto else "Non c'era in lista."
+                messaggio = await testo_per(interaction, "amparole_rimossa" if fatto else "amparole_non_in_lista")
         except ValueError as errore:
             messaggio = str(errore)
         await interaction.response.send_message(messaggio, ephemeral=True)
@@ -334,8 +336,12 @@ class ParoleOdioCog(CogConGruppi, commands.Cog):
         if attivo and not riuscito:  # su Discord la regola non c'e': l'impostazione non resta accesa
             await odio_opzioni.imposta_blocco(interaction.guild.id, False, None, interaction.user.id)
             opz = await odio_opzioni.leggi(interaction.guild.id)
-        stato = "NON acceso" if attivo and not riuscito else ("acceso" if opz.blocco else "spento")
-        riga = f"Blocco preventivo {stato}. Testo: «{opz.messaggio}»"
+        lingua_ui = await lingua_interazione(interaction)
+        stato = t(
+            "amparole_blocco_non_acceso" if attivo and not riuscito
+            else ("amparole_st_acceso" if opz.blocco else "amparole_st_spento"), lingua_ui,
+        )
+        riga = t("amparole_blocco_riga", lingua_ui, stato=stato, testo=opz.messaggio)
         await interaction.followup.send(f"{riga}\n{avviso}" if avviso else riga, ephemeral=True)
 
     @comando_di_gruppo(
@@ -418,10 +424,10 @@ class ParoleOdioCog(CogConGruppi, commands.Cog):
         trovato = await opzioni_parole.trova_nel_testo(interaction.guild.id, testo)
         letto = normalizza(testo).replace("`", "")[:300]
         if trovato is None:
-            esito = "Nessuna parola vietata."
+            esito = await testo_per(interaction, "amparole_nessuna")
         else:
-            esito = f"Scatterebbe: voce `{trovato.voce.replace('`', '')}` (modo: {trovato.modo})."
-        await interaction.response.send_message(f"{esito}\nTesto letto dal filtro: `{letto}`", ephemeral=True)
+            esito = await testo_per(interaction, "amparole_scatterebbe", voce=trovato.voce.replace("`", ""), modo=trovato.modo)
+        await interaction.response.send_message(await testo_per(interaction, "amparole_letto", esito=esito, letto=letto), ephemeral=True)
 
 
 async def setup(bot: commands.Bot) -> None:

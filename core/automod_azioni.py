@@ -30,6 +30,7 @@ from core.automod_regole_logic import (
 )
 from core import automod_eventi_logic as eventi_logica
 from core.bounded_cache import BoundedCache
+from core.i18n import lingua_risposta, t
 from core.scheduler import scheduler
 
 logger = logging.getLogger("iyokai.automod.azioni")
@@ -179,17 +180,17 @@ async def _cancella_ultimi(a: Azione, b: Bersaglio) -> bool:
     return fatto
 
 
-def _testo_dm(b: Bersaglio, testo: str | None) -> discord.Embed:
+def _testo_dm(b: Bersaglio, testo: str | None, lingua: str = "it") -> discord.Embed:
     valori = {"utente": b.membro.display_name if b.membro else "", "canale": getattr(b.canale, "mention", ""),
               "regola": b.regola_nome, "server": b.guild.name}
     corpo = espandi_segnaposto(testo, valori) if testo else f"{b.guild.name}: {b.motivo}"
-    return discord.Embed(title="Avviso dall'AutoMod", description=corpo[:1000], color=discord.Color.orange())
+    return discord.Embed(title=t("amaz_dm_titolo", lingua), description=corpo[:1000], color=discord.Color.orange())
 
 
 async def _dm(a: Azione, b: Bersaglio) -> bool:
     from cogs.moderation._shared import try_dm
 
-    return b.membro is not None and await try_dm(b.membro, _testo_dm(b, a.get("testo")), guild_id=b.guild.id)
+    return b.membro is not None and await try_dm(b.membro, _testo_dm(b, a.get("testo"), await lingua_risposta(b.guild.id, pubblica=True)), guild_id=b.guild.id)
 
 
 async def _warn(a: Azione, b: Bersaglio) -> bool:
@@ -204,12 +205,13 @@ async def _warn(a: Azione, b: Bersaglio) -> bool:
         moderator_id=b.guild.me.id if b.guild.me else b.membro.id, action_type="warn", reason=motivo,
         origine="automod",
     )
-    embed = discord.Embed(title="⚠️ Warn automatico (AutoMod)", description=f"Caso #{numero} — {motivo}",
+    lingua = await lingua_risposta(b.guild.id, pubblica=True)
+    embed = discord.Embed(title=t("amaz_warn_titolo", lingua), description=t("amaz_warn_descrizione", lingua, numero=numero, motivo=motivo),
                           color=discord.Color.yellow())
     from core import moderation_dm
 
     dm = await moderation_dm.costruisci(
-        b.guild, "warn", titolo="⚠️ Warn automatico (AutoMod)", colore=discord.Color.yellow(), moderatore=None,
+        b.guild, "warn", titolo=t("amaz_warn_titolo", lingua), colore=discord.Color.yellow(), moderatore=None,
         motivo=motivo, caso=numero,
     )
     await try_dm(b.membro, dm, azione="warn", guild_id=b.guild.id)
@@ -392,7 +394,8 @@ async def _log(a: Azione, b: Bersaglio) -> bool:
         return False
     if not _pausa_scaduta(("ping", b.guild.id, b.regola_chiave, getattr(b.canale, "id", 0)), PAUSA_PING_S):
         return False
-    await b.avvisa_staff(f"<@&{ruolo}> AutoMod: {b.regola_nome}", ruolo)
+    lingua = await lingua_risposta(b.guild.id, pubblica=True)
+    await b.avvisa_staff(f"<@&{ruolo}> " + t("amaz_log_ping", lingua, regola=b.regola_nome), ruolo)
     return True
 
 
@@ -401,10 +404,11 @@ async def _dm_staff(a: Azione, b: Bersaglio) -> bool:
 
     if not _pausa_scaduta(("dmstaff", b.guild.id, b.regola_chiave), PAUSA_DM_STAFF_S):
         return False
-    embed = discord.Embed(title=f"AutoMod: {b.regola_nome}", color=discord.Color.orange(),
+    lingua = await lingua_risposta(b.guild.id, pubblica=True)
+    embed = discord.Embed(title=t("amaz_log_ping", lingua, regola=b.regola_nome), color=discord.Color.orange(),
                           description=f"{b.guild.name}: {b.motivo}"[:1000])
     if b.membro is not None:
-        embed.add_field(name="Utente", value=f"{b.membro.mention} ({b.membro.id})")
+        embed.add_field(name=t("amaz_dm_staff_utente", lingua), value=f"{b.membro.mention} ({b.membro.id})")
     staff = [m for m in (b.guild.get_member(u) for u in a.get("utenti", ())) if m is not None]  # chi ha lasciato il server si salta
     inviati = [await try_dm(m, embed, guild_id=b.guild.id) for m in staff]
     return any(inviati)

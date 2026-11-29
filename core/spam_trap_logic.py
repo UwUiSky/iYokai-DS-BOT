@@ -23,6 +23,8 @@ test, non solo dedotta — annotato anche nel cog.
 
 from __future__ import annotations
 
+from core.i18n import t
+
 from datetime import datetime, timedelta, timezone
 
 # action_type dei casi creati dalla trappola in moderation_cases.
@@ -51,15 +53,15 @@ def canali_trappola(trap_id: int | None, extra: list[int] | tuple[int, ...]) -> 
 
 
 def controlla_canale_extra(
-    extra: list[int], nuovo_id: int, trap_id: int | None, log_id: int | None
+    extra: list[int], nuovo_id: int, trap_id: int | None, log_id: int | None, lingua: str = "it"
 ) -> str | None:
     """Il motivo per cui un canale non può diventare trappola in più; None se va bene."""
     if nuovo_id == trap_id or nuovo_id in extra:
-        return "Quel canale è già una trappola."
+        return t("corespam_gia_trappola", lingua)
     if nuovo_id == log_id:
-        return "Il canale dei log non può essere anche una trappola: lo staff deve poterci scrivere."
+        return t("corespam_log_no", lingua)
     if len(canali_trappola(trap_id, extra)) >= MAX_CANALI_TRAPPOLA:
-        return f"Un server può avere al massimo {MAX_CANALI_TRAPPOLA} canali trappola in tutto."
+        return t("corespam_massimo", lingua, max=MAX_CANALI_TRAPPOLA)
     return None
 
 

@@ -8,6 +8,8 @@ Funzioni coperte: SPEC §23 (NF-30, issue #101), MOD-008, MOD-063
 
 from __future__ import annotations
 
+from core.i18n import t
+
 from datetime import datetime, timedelta
 
 from core.spam_trap_logic import APPEAL_COOLDOWN_SECONDS
@@ -44,7 +46,7 @@ def lunghezza_valida(testo: str) -> bool:
     return MIN_TESTO_APPELLO <= len(testo.strip()) <= MAX_TESTO_APPELLO
 
 
-def attesa_a_parole(mancano: timedelta) -> str:
+def attesa_a_parole(mancano: timedelta, lingua: str = "it") -> str:
     ore = int(mancano.total_seconds() // 3600)
     minuti = int(mancano.total_seconds() % 3600 // 60)
-    return f"{ore} ore e {minuti} minuti"
+    return t("coreappello_attesa", lingua, ore=ore, minuti=minuti)

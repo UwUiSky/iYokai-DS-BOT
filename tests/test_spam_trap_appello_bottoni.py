@@ -15,6 +15,8 @@ from unittest.mock import MagicMock, create_autospec
 
 import discord
 import pytest
+
+from core.i18n import t
 from discord.components import _component_factory
 from discord.ext import commands
 
@@ -132,7 +134,7 @@ async def test_dopo_un_riavvio_il_bottone_unban_risponde(monkeypatch):
     bot = _bot_vero()
     await modulo.setup(bot)
     server = _server_con_bot(bot, monkeypatch)
-    interazione = _clic(vista_prima_del_riavvio, "Unban", server)
+    interazione = _clic(vista_prima_del_riavvio, t("traplog_btn_unban", "it"), server)
 
     await _consegna(bot, interazione)
 
@@ -148,7 +150,7 @@ async def test_dopo_un_riavvio_il_bottone_reply_apre_il_modulo(monkeypatch):
     bot = _bot_vero()
     await modulo.setup(bot)
     server = _server_con_bot(bot, monkeypatch)
-    interazione = _clic(vista, "Reply", server)
+    interazione = _clic(vista, t("traplog_btn_reply", "it"), server)
 
     await _consegna(bot, interazione)
 
@@ -164,7 +166,7 @@ async def test_dopo_un_riavvio_chi_non_puo_bannare_viene_rifiutato(monkeypatch):
     bot = _bot_vero()
     await modulo.setup(bot)
     server = _server_con_bot(bot, monkeypatch)
-    interazione = _clic(vista, "Unban", server)
+    interazione = _clic(vista, t("traplog_btn_unban", "it"), server)
     interazione.user = fake_member(user_id=8, guild_permissions=discord.Permissions.none())
 
     await _consegna(bot, interazione)
@@ -217,7 +219,7 @@ async def test_unban_chiama_defer_per_primo_e_poi_aggiorna_il_messaggio():
 
     assert ordine == ["defer", "unban", "fetch_user", "dm", "edit_original_response"]
     aggiornamento = interazione.edit_original_response.call_args.kwargs
-    assert "Unbanned" in aggiornamento["content"]
+    assert "Sbannato" in aggiornamento["content"]
     assert all(figlio.item.disabled for figlio in aggiornamento["view"].children)
     assert await _casi_attivi() == []
 
@@ -231,7 +233,7 @@ async def test_reject_chiama_defer_per_primo():
     await AppealActionsView(GUILD_ID, caso, UTENTE_ID).reject(interazione)
 
     assert ordine == ["defer", "fetch_user", "dm", "edit_original_response"]
-    assert "rejected" in interazione.edit_original_response.call_args.kwargs["content"]
+    assert "rifiutato" in interazione.edit_original_response.call_args.kwargs["content"]
     # Il rifiuto non toglie il ban: il caso resta attivo.
     assert await _casi_attivi() == [caso]
 

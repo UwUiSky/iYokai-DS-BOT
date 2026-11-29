@@ -21,30 +21,6 @@ ESENTI_FILE = {
 
 # File ancora da sistemare: {file: numero di frasi}. Deve solo scendere, fino a restare vuoto.
 KNOWN_FRASI = {
-    "cogs/automod/automod.py": 14,
-    "cogs/automod/escalation.py": 9,
-    "cogs/automod/parole_odio.py": 5,
-    "cogs/moderation/actions.py": 14,
-    "cogs/moderation/ban_appeal.py": 8,
-    "cogs/moderation/case_system.py": 8,
-    "cogs/moderation/channel_control.py": 2,
-    "cogs/moderation/clear.py": 4,
-    "cogs/moderation/opzioni.py": 24,
-    "cogs/moderation/rischio_staff.py": 2,
-    "cogs/moderation/shadowban.py": 4,
-    "cogs/moderation/softban_mute.py": 10,
-    "cogs/security/alt_detection.py": 3,
-    "cogs/security/anti_nuke.py": 5,
-    "cogs/security/anti_raid.py": 14,
-    "cogs/security/global_ban.py": 1,
-    "cogs/security/security_score.py": 5,
-    "cogs/security/spam_trap.py": 26,
-    "cogs/security/verify.py": 9,
-    "core/automod_azioni.py": 5,
-    "core/automod_odio_azioni.py": 9,
-    "core/blacklist_tree.py": 1,
-    "core/economia_sospensioni_view.py": 5,
-    "core/security_access.py": 1,
 }
 
 

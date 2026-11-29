@@ -117,7 +117,7 @@ async def test_ruolo_di_verifica_sopra_il_bot_non_completa_e_tiene_il_non_verifi
     scenario.utente.add_roles.assert_not_awaited()
     scenario.utente.remove_roles.assert_not_awaited()
     esito = await scenario.cog.run_checks_and_finalize(scenario.server, scenario.utente, True)
-    assert "couldn't give you the role" in esito.reason
+    assert "non sono riuscito a darti il ruolo" in esito.reason
 
 
 async def test_non_verificato_sopra_il_bot_non_si_prova_a_togliere(scenario):

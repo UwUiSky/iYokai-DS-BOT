@@ -21,7 +21,7 @@ from core import moderation_opzioni, moderation_scheda
 from core.command_access import Livello, puo_usare
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.duration_logic import parse_duration
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, testo_per
 from core.repositories.moderation_repo import moderation_repo
 from core.ui_base import BaseModal, BaseView
 

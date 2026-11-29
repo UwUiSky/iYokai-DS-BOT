@@ -22,6 +22,8 @@ la LOGICA di decisione sta qui ed è quella verificata dai test.
 
 from __future__ import annotations
 
+from core.i18n import t
+
 from dataclasses import dataclass
 
 
@@ -42,6 +44,7 @@ def can_moderate(
     actor: ModerationActor,
     target: ModerationActor,
     bot_top_role_position: int,
+    lingua: str = "it",
 ) -> tuple[bool, str]:
     """
     Decide se `actor` può eseguire un'azione di moderazione su
@@ -72,13 +75,13 @@ def can_moderate(
        chiamata API con un errore criptico.
     """
     if actor.user_id == target.user_id:
-        return False, "Non puoi eseguire questa azione su te stesso."
+        return False, t("coremod_se_stesso", lingua)
 
     if target.is_bot_itself:
-        return False, "Non puoi eseguire questa azione sul bot."
+        return False, t("coremod_il_bot", lingua)
 
     if target.is_guild_owner:
-        return False, "Non puoi moderare il proprietario del server."
+        return False, t("coremod_proprietario", lingua)
 
     if actor.is_guild_owner:
         # Il proprietario del server può sempre agire, a prescindere
@@ -86,19 +89,10 @@ def can_moderate(
         # si è assegnato ruoli).
         pass
     elif actor.top_role_position <= target.top_role_position:
-        return (
-            False,
-            "Non puoi moderare un utente con un ruolo pari o superiore "
-            "al tuo.",
-        )
+        return False, t("coremod_ruolo_pari", lingua)
 
     if bot_top_role_position <= target.top_role_position:
-        return (
-            False,
-            "Il mio ruolo è troppo basso per moderare questo utente: "
-            "sposta il ruolo del bot più in alto nelle impostazioni "
-            "del server.",
-        )
+        return False, t("coremod_bot_basso", lingua)
 
     return True, ""
 

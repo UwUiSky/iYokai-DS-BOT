@@ -44,7 +44,7 @@ from core.config import config
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
 from core.moderation_casi_logic import errore_durata_caso, testo_esportazione
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.moderation_casi_esterni_logic import ACTION_TYPE_POSSIBILI, caso_da_voce
 
 from core.repositories.moderation_repo import moderation_repo, ModerationCase
@@ -170,11 +170,11 @@ _ACTION_ICONS: dict[str, str] = {
 }
 
 
-def _format_case_line(case: ModerationCase) -> str:
+def _format_case_line(case: ModerationCase, lingua: str = "it") -> str:
     icon = _ACTION_ICONS.get(case.action_type, "•")
-    stato = "" if case.active else " *(revocato)*"
+    stato = "" if case.active else t("casesys_revocato_riga", lingua)
     data = case.created_at.strftime("%d/%m/%Y %H:%M")
-    motivo = truncate_text(case.reason or "Nessun motivo fornito", MAX_LINE_TEXT_LENGTH)
+    motivo = truncate_text(case.reason or t("casesys_nessun_motivo", lingua), MAX_LINE_TEXT_LENGTH)
     return f"{icon} **#{case.case_number}** — {case.action_type} — {data}{stato}\n> {motivo}"
 
 
@@ -182,37 +182,33 @@ def _format_case_line(case: ModerationCase) -> str:
 MAX_ATTIVE_PER_TIPO = 100
 
 
-async def righe_sanzioni_attive(guild: discord.Guild) -> list[str]:
+async def righe_sanzioni_attive(guild: discord.Guild, lingua: str = "it") -> list[str]:
     """MOD-013: tempban, timeout, mute e lock a tempo ancora in corso, dal primo che scade."""
     righe: list[str] = []
     for azione in await scheduler.list_pending_for_guild(guild.id, SCHEDULED_TEMPBAN_EXPIRE, MAX_ATTIVE_PER_TIPO):
         caso = azione["payload"].get("case_number")
-        righe.append(
-            f"⏳ **Tempban** <@{azione['user_id']}> (`{azione['user_id']}`) — fine "
-            f"{discord.utils.format_dt(azione['execute_at'], 'R')}" + (f" — caso #{caso}" if caso else "")
-        )
+        righe.append(t(
+            "casesys_att_tempban", lingua, id=azione["user_id"], fine=discord.utils.format_dt(azione["execute_at"], "R"),
+            caso=t("casesys_att_caso", lingua, caso=caso) if caso else "",
+        ))
     adesso = discord.utils.utcnow()
     in_timeout = sorted(
         (m for m in guild.members if m.timed_out_until is not None and m.timed_out_until > adesso),
         key=lambda m: m.timed_out_until,
     )[:MAX_ATTIVE_PER_TIPO]
     for membro in in_timeout:
-        righe.append(
-            f"🔇 **Timeout** {membro.mention} (`{membro.id}`) — fine "
-            f"{discord.utils.format_dt(membro.timed_out_until, 'R')}"
-        )
+        righe.append(t(
+            "casesys_att_timeout", lingua, mention=membro.mention, id=membro.id,
+            fine=discord.utils.format_dt(membro.timed_out_until, "R"),
+        ))
     for stato in await moderation_repo.list_mute_states(guild.id, MAX_ATTIVE_PER_TIPO):
-        tipo = "Hardmute" if stato["hard"] else "Mute"
         fine = (
-            f"fine {discord.utils.format_dt(stato['finisce_il'], 'R')}"
-            if stato["finisce_il"] is not None else "senza fine"
+            t("casesys_att_fine", lingua, fine=discord.utils.format_dt(stato["finisce_il"], "R"))
+            if stato["finisce_il"] is not None else t("casesys_att_senza_fine", lingua)
         )
-        righe.append(f"🔇 **{tipo}** <@{stato['user_id']}> (`{stato['user_id']}`) — {fine}")
+        righe.append(t("casesys_att_hardmute" if stato["hard"] else "casesys_att_mute", lingua, id=stato["user_id"], fine=fine))
     for azione in await scheduler.list_pending_for_guild(guild.id, SCHEDULED_CHANNEL_UNLOCK, MAX_ATTIVE_PER_TIPO):
-        righe.append(
-            f"🔒 **Lock** <#{azione['user_id']}> — si sblocca "
-            f"{discord.utils.format_dt(azione['execute_at'], 'R')}"
-        )
+        righe.append(t("casesys_att_lock", lingua, id=azione["user_id"], fine=discord.utils.format_dt(azione["execute_at"], "R")))
     return righe
 
 
@@ -247,10 +243,11 @@ class ModerationCaseSystemCog(CogConGruppi, commands.Cog):
         casi = await moderation_repo.list_cases_for_user(member.guild.id, member.id, 5)
         if not casi:
             return
+        lingua = await lingua_risposta(member.guild.id, pubblica=True)
         embed = discord.Embed(
-            title="👀 Rientra un utente con dei casi",
-            description=f"{member.mention} ({member.id}). Ultimi casi:\n"
-            + join_within_limit([_format_case_line(c) for c in casi], "…e altri {n}."),
+            title=t("casesys_rientra_titolo", lingua),
+            description=t("casesys_rientra_descr", lingua, mention=member.mention, id=member.id,
+                          casi=join_within_limit([_format_case_line(c, lingua) for c in casi], t("casesys_altri", lingua))),
             color=discord.Color.orange(),
         )
         await post_to_mod_log(member.guild, embed)
@@ -299,13 +296,14 @@ class ModerationCaseSystemCog(CogConGruppi, commands.Cog):
             duration_seconds=voce.durata_secondi,
             origine="esterno",
         )
+        lingua = await lingua_risposta(guild.id, pubblica=True)
         embed = discord.Embed(
-            title=f"{_ACTION_ICONS.get(voce.tipo, '•')} Caso #{numero} (fatto fuori da iYokai)",
+            title=t("casesys_esterno_titolo", lingua, icona=_ACTION_ICONS.get(voce.tipo, "•"), numero=numero),
             color=_ACTION_COLORS.get(voce.tipo, discord.Color.blurple()),
         )
-        embed.add_field(name="Utente", value=f"<@{entry.target.id}> ({entry.target.id})", inline=False)
-        embed.add_field(name="Moderatore", value=f"<@{entry.user_id}>", inline=True)
-        embed.add_field(name="Motivo", value=truncate_text(voce.motivo, MAX_FIELD_LENGTH), inline=False)
+        embed.add_field(name=t("banappeal_utente", lingua), value=f"<@{entry.target.id}> ({entry.target.id})", inline=False)
+        embed.add_field(name=t("channelcontr_moderatore", lingua), value=f"<@{entry.user_id}>", inline=True)
+        embed.add_field(name=t("channelcontr_motivo", lingua), value=truncate_text(voce.motivo, MAX_FIELD_LENGTH), inline=False)
         await post_to_mod_log(guild, embed)
 
     @comando_di_gruppo(
@@ -319,7 +317,7 @@ class ModerationCaseSystemCog(CogConGruppi, commands.Cog):
         if not await ensure_module_enabled(interaction, MODULE_CASE_SYSTEM):
             return
         await interaction.response.defer(ephemeral=True)
-        righe = await righe_sanzioni_attive(interaction.guild)
+        righe = await righe_sanzioni_attive(interaction.guild, await lingua_interazione(interaction, pubblica=True))
         embed = discord.Embed(
             title=await testo_per(interaction, "casesystem_sanzioni_tempo_in_corso"),
             color=discord.Color.blurple(),
@@ -360,11 +358,12 @@ class ModerationCaseSystemCog(CogConGruppi, commands.Cog):
             )
             return
 
+        lingua_s = await lingua_interazione(interaction, pubblica=True)
         embed = discord.Embed(
             title=await testo_per(interaction, "casesystem_storico_moderazione", display_name=member.display_name, pubblica=True),
             color=discord.Color.blurple(),
             description=join_within_limit(
-                [_format_case_line(c) for c in casi], "…e altri {n} casi."
+                [_format_case_line(c, lingua_s) for c in casi], await testo_per(interaction, "casesys_altri_casi", pubblica=True)
             ),
         )
         embed.set_thumbnail(url=member.display_avatar.url)
@@ -404,18 +403,20 @@ class ModerationCaseSystemCog(CogConGruppi, commands.Cog):
         )
         embed.add_field(
             name=await testo_per(interaction, "channelcontr_motivo", pubblica=True),
-            value=truncate_text(case.reason or "Nessun motivo fornito", MAX_FIELD_LENGTH),
+            value=truncate_text(case.reason or await testo_per(interaction, "casesys_nessun_motivo", pubblica=True), MAX_FIELD_LENGTH),
             inline=False,
         )
 
         if case.active:
             embed.add_field(name=await testo_per(interaction, "ricerca_stato", pubblica=True), value=await testo_per(interaction, "casesystem_attivo", pubblica=True), inline=True)
         else:
-            revocato_da = f"<@{case.revoked_by}>" if case.revoked_by else "sconosciuto"
+            revocato_da = f"<@{case.revoked_by}>" if case.revoked_by else await testo_per(interaction, "casesys_sconosciuto", pubblica=True)
             embed.add_field(
                 name=await testo_per(interaction, "ricerca_stato", pubblica=True),
-                value=f"Revocato da {revocato_da} il "
-                f"{case.revoked_at.strftime('%d/%m/%Y %H:%M') if case.revoked_at else '?'}",
+                value=await testo_per(
+                    interaction, "casesys_revocato_da", pubblica=True, revocato_da=revocato_da,
+                    data=case.revoked_at.strftime("%d/%m/%Y %H:%M") if case.revoked_at else "?",
+                ),
                 inline=True,
             )
 
@@ -711,7 +712,7 @@ class ModerationCaseSystemCog(CogConGruppi, commands.Cog):
             reason=reason,
         )
         embed = discord.Embed(
-            title=f"{_ACTION_ICONS.get(tipo.value, '•')} Caso #{numero} registrato a mano",
+            title=await testo_per(interaction, "casesys_manuale_titolo", pubblica=True, icona=_ACTION_ICONS.get(tipo.value, "•"), numero=numero),
             color=_ACTION_COLORS.get(tipo.value, discord.Color.blurple()),
         )
         embed.add_field(name=await testo_per(interaction, "banappeal_utente", pubblica=True), value=f"<@{utente.id}> ({utente.id})", inline=False)
@@ -753,10 +754,11 @@ class ModerationCaseSystemCog(CogConGruppi, commands.Cog):
                     await testo_per(interaction, "casesystem_nessun_caso_fatto_da", mention=moderatore.mention), ephemeral=True
                 )
                 return
-            testo = join_within_limit([_format_case_line(c) for c in casi], "…e altri {n} casi.")
-            titolo = f"Casi di {moderatore.display_name}"
+            lingua_s = await lingua_interazione(interaction)
+            testo = join_within_limit([_format_case_line(c, lingua_s) for c in casi], t("casesys_altri_casi", lingua_s))
+            titolo = t("casesys_casi_di", lingua_s, nome=moderatore.display_name)
             stat = await moderation_repo.statistiche_moderatore(interaction.guild.id, moderatore.id)  # MOD-040
-            tipi = ", ".join(f"{t} {n}" for t, n in list(stat["per_tipo"].items())[:12])
+            tipi = ", ".join(f"{tipo_caso} {n}" for tipo_caso, n in list(stat["per_tipo"].items())[:12])
             p = stat["periodi"]
             testo = (
                 await testo_per(interaction, "casesystem_statistiche_moderatore", tipi=tipi or "-", g7=p[7], g30=p[30], g90=p[90])
@@ -767,8 +769,9 @@ class ModerationCaseSystemCog(CogConGruppi, commands.Cog):
             if not classifica:
                 await interaction.response.send_message(await testo_per(interaction, "casesystem_ancora_nessun_caso_registrato"), ephemeral=True)
                 return
-            testo = "\n".join(f"{i}. <@{m}> — {n} azioni" for i, (m, n) in enumerate(classifica, 1))
-            titolo = "Moderatori più attivi"
+            lingua_s = await lingua_interazione(interaction)
+            testo = "\n".join(t("casesys_classifica_riga", lingua_s, pos=i, id=m, n=n) for i, (m, n) in enumerate(classifica, 1))
+            titolo = t("casesys_classifica_titolo", lingua_s)
         embed = discord.Embed(title=titolo, description=testo, color=discord.Color.blurple())
         await interaction.response.send_message(embed=embed, ephemeral=True)
 

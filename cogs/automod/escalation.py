@@ -45,7 +45,7 @@ from core import bot_roles
 from core.bounded_cache import BoundedCache
 from core.database import db
 from core.escalation_ladder_logic import finestre_della_scala, get_ladder_action
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.repositories.escalation_repo import escalation_repo
 from core.repositories.moderation_repo import moderation_repo
 from cogs.automod.automod import MODULE_AUTOMOD, _is_safe_from_automated_action
@@ -75,8 +75,10 @@ _PERMESSO_GRADINO = {"timeout": "moderate_members", "mute": "moderate_members", 
 _CON_DURATA = ("timeout", "tempban", "mute")
 
 
-def _descrivi(step) -> str:
-    return step.action_type + (f" {step.duration_seconds // 60} min" if step.action_type in _CON_DURATA and step.duration_seconds else "")
+def _descrivi(step, lingua: str = "it") -> str:
+    if step.action_type in _CON_DURATA and step.duration_seconds:
+        return t("aescal_minuti", lingua, azione=step.action_type, n=step.duration_seconds // 60)
+    return step.action_type
 
 
 async def scegli_gradino(config, guild_id: int, user_id: int, conteggio: int, adesso: datetime | None = None):
@@ -98,14 +100,15 @@ def _timeout_piu_lungo_in_corso(member: discord.Member, step) -> bool:
     return fine >= _adesso() + timedelta(seconds=step.duration_seconds or 600)
 
 
-def _motivo_non_permesso(moderatore: discord.Member, member: discord.Member, step) -> str | None:
+def _motivo_non_permesso(moderatore: discord.Member, member: discord.Member, step, lingua: str = "it") -> str | None:
     """D29: il gradino parte solo se il moderatore del warn potrebbe farlo da sé."""
     if moderatore.id != member.guild.owner_id:
         if not getattr(moderatore.guild_permissions, _PERMESSO_GRADINO[step.action_type]):
-            return "non hai il permesso di Discord per farlo"
+            return t("aescal_permesso_discord", lingua)
     consentito, motivo = can_moderate(
         actor_from_member(moderatore), actor_from_member(member),
         bot_top_role_position=member.guild.me.top_role.position,
+        lingua=lingua,
     )
     return None if consentito else motivo.rstrip(".").lower()
 
@@ -172,7 +175,7 @@ async def _applica_passo(
         await escalation_repo.reset_violations(guild_id, member.id)  # MOD-035: i casi restano
     if step.action_type == "warn":
         try:
-            await member.send(f"⚠️ {reason} (caso #{case_number})")
+            await member.send(t("aescal_dm_warn", await lingua_risposta(member.guild.id, pubblica=True), reason=reason, case_number=case_number))
         except discord.HTTPException:
             pass
     await _scrivi_nel_log(member, step, reason, case_number)
@@ -181,12 +184,13 @@ async def _applica_passo(
 
 async def _scrivi_nel_log(member: discord.Member, step, reason: str, case_number: int) -> None:
     """§18.7: ogni gradino applicato lascia una riga nel log di moderazione (mai solleva)."""
-    azione = _descrivi(step)
-    embed = discord.Embed(title="⚖️ Scala di escalation", color=discord.Color.orange())
-    embed.add_field(name="Utente", value=f"{member.mention} ({member.id})", inline=False)
-    embed.add_field(name="Azione", value=azione, inline=True)
-    embed.add_field(name="Caso", value=f"#{case_number}", inline=True)
-    embed.add_field(name="Motivo", value=reason[:1000], inline=False)
+    lingua = await lingua_risposta(member.guild.id, pubblica=True)
+    azione = _descrivi(step, lingua)
+    embed = discord.Embed(title=t("aescal_log_titolo", lingua), color=discord.Color.orange())
+    embed.add_field(name=t("modact_utente", lingua), value=f"{member.mention} ({member.id})", inline=False)
+    embed.add_field(name=t("traplog_azione", lingua), value=azione, inline=True)
+    embed.add_field(name=t("modact_caso", lingua), value=f"#{case_number}", inline=True)
+    embed.add_field(name=t("modact_motivo", lingua), value=reason[:1000], inline=False)
     try:
         await post_to_mod_log(member.guild, embed)
     except Exception:  # il log è un'aggiunta: non deve rompere la scala
@@ -220,20 +224,21 @@ async def scala_per_warn_manuale(
     step = await scegli_gradino(config, member.guild.id, member.id, conteggio)
     if step is None or step.action_type == "warn":
         return None
-    azione = _descrivi(step)
-    richiesta = f"La scala chiedeva **{azione}** (infrazione #{conteggio}), ma"
+    lingua = await lingua_risposta(member.guild.id, pubblica=True)
+    azione = _descrivi(step, lingua)
+    richiesta = t("aescal_richiesta", lingua, azione=azione, conteggio=conteggio)
     if in_massa and step.action_type in ("kick", "ban", "tempban"):
-        return f"{richiesta} dai warn in massa kick e ban non partono: decidi tu."
-    non_permesso = _motivo_non_permesso(moderatore, member, step)
+        return t("aescal_in_massa", lingua, richiesta=richiesta)
+    non_permesso = _motivo_non_permesso(moderatore, member, step, lingua)
     if non_permesso:
-        return f"{richiesta} non l'ho applicato: {non_permesso}."
+        return t("aescal_non_applicato", lingua, richiesta=richiesta, motivo=non_permesso)
     if _timeout_piu_lungo_in_corso(member, step):
-        return f"{richiesta} c'è già un timeout più lungo: resta quello."
-    reason = f"Scala dei warn — infrazione #{conteggio} (warn manuale, caso #{caso_warn})"[:MAX_MOTIVO]
+        return t("aescal_timeout_piu_lungo", lingua, richiesta=richiesta)
+    reason = t("aescal_motivo_scala", "it", conteggio=conteggio, caso=caso_warn)[:MAX_MOTIVO]  # dato salvato: italiano (D149)
     caso = await _applica_passo(bot, member.guild.id, member, step, reason)
     if caso is None:
-        return f"{richiesta} non ci sono riuscito: controlla i miei permessi."
-    return f"La scala ha applicato **{azione}** (infrazione #{conteggio}, caso #{caso})."
+        return t("aescal_non_riuscito", lingua, richiesta=richiesta)
+    return t("aescal_applicato", lingua, azione=azione, conteggio=conteggio, caso=caso)
 
 
 class EscalationCog(CogConGruppi, commands.Cog):
@@ -366,15 +371,15 @@ class EscalationCog(CogConGruppi, commands.Cog):
                 attuale.tetto_strike if tetto_strike is None else tetto_strike,
             )
         config = await escalation_repo.get_config(interaction.guild.id)
+        lingua = await lingua_interazione(interaction)
         crescita = (
-            f" Timeout oltre l'ultimo gradino: x{config.moltiplicatore:g} a ricaduta (fino a {config.tetto_strike})."
+            t("aescal_crescita", lingua, molt=f"{config.moltiplicatore:g}", tetto=config.tetto_strike)
             if config.moltiplicatore > 1
             else ""
         )
         await interaction.response.send_message(
-            "Escalation ladder attivata. Warn dati a mano: "
-            + ("contano." if config.conta_warn_manuali else "non contano.")
-            + crescita,
+            t("aescal_attivata", lingua,
+              warn=t("aescal_conta" if config.conta_warn_manuali else "aescal_non_conta", lingua), crescita=crescita),
             ephemeral=True,
         )
 
@@ -448,11 +453,11 @@ class EscalationCog(CogConGruppi, commands.Cog):
 
         durata_secondi = duration_minutes * 60 if duration_minutes and action.value in _CON_DURATA else None
         await escalation_repo.set_step(interaction.guild.id, level, action.value, durata_secondi, finestra_giorni)
+        lingua = await lingua_interazione(interaction)
         await interaction.response.send_message(
-            f"Livello {level} impostato su **{action.name}**"
-            + (f" ({duration_minutes} minuti)" if durata_secondi else "")
-            + (f", infrazioni degli ultimi {finestra_giorni} giorni" if finestra_giorni else "")
-            + ".",
+            t("aescal_livello", lingua, level=level, name=action.name,
+              durata=t("aescal_durata", lingua, n=duration_minutes) if durata_secondi else "",
+              finestra=t("aescal_finestra", lingua, n=finestra_giorni) if finestra_giorni else ""),
             ephemeral=True,
         )
 
@@ -500,6 +505,7 @@ class EscalationCog(CogConGruppi, commands.Cog):
             return
         config = await escalation_repo.get_config(interaction.guild.id)
 
+        lingua = await lingua_interazione(interaction)
         righe = []
         for step in config.ladder:
             testo_azione = step.action_type
@@ -509,17 +515,16 @@ class EscalationCog(CogConGruppi, commands.Cog):
 
         embed = discord.Embed(
             title=await testo_per(interaction, "escalation_escalation_ladder"),
-            description=(
-                f"Stato: {'attiva' if config.enabled else 'disattivata'}\n"
-                f"Reset dopo: {config.reset_after_days} giorni di buona condotta\n"
-                f"Warn dati a mano: {'contano' if config.conta_warn_manuali else 'non contano'}\n"
-                + (
-                    f"Timeout che cresce: x{config.moltiplicatore:g} (fino a {config.tetto_strike} ricadute)\n"
-                    if config.moltiplicatore > 1
-                    else ""
-                )
-                + "\n"
-                + "\n".join(righe)
+            description=t(
+                "aescal_stato", lingua,
+                stato=t("aescal_attiva" if config.enabled else "aescal_disattivata", lingua),
+                giorni=config.reset_after_days,
+                warn=t("aescal_warn_contano" if config.conta_warn_manuali else "aescal_warn_non_contano", lingua),
+                crescita=(
+                    t("aescal_cresce", lingua, molt=f"{config.moltiplicatore:g}", tetto=config.tetto_strike)
+                    if config.moltiplicatore > 1 else ""
+                ),
+                righe="\n".join(righe),
             ),
             color=discord.Color.blurple(),
         )

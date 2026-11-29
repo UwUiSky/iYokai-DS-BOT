@@ -17,6 +17,8 @@ chi puo' toccare un extra owner) fondono nel nuovo formato anche i
 
 from __future__ import annotations
 
+from core.i18n import t
+
 import dataclasses
 import re
 from dataclasses import dataclass
@@ -378,6 +380,7 @@ def aggiungi_fiducia(
     categories: tuple[str, ...] = (),
     channel_category_id: int | None = None,
     max_voci: int = 100,
+    lingua: str = "it",
 ) -> tuple[AntiNukeConfig | None, str | None]:
     """
     Aggiunge (o sostituisce) una fiducia. Restituisce (nuova config, None)
@@ -392,15 +395,15 @@ def aggiungi_fiducia(
     e_owner = chi_id == owner_id
     if level == TRUST_LEVEL_EXTRA_OWNER:
         if not e_owner:
-            return None, "Solo il proprietario del server può nominare un extra owner."
+            return None, t("corefid_extra_solo_owner", lingua)
         if kind != TRUST_KIND_USER or categories or channel_category_id is not None:
-            return None, "Un extra owner è un utente e vale per tutte le azioni: niente tipo, azione o categoria."
+            return None, t("corefid_extra_vincoli", lingua)
     if kind == TRUST_KIND_USER and not e_owner and is_extra_owner(target_id, config):
-        return None, "Solo il proprietario del server può cambiare un extra owner."
+        return None, t("corefid_cambia_extra_solo_owner", lingua)
     voci = voci_fiducia(config)
     altre = tuple(v for v in voci if not (v.target_id == target_id and v.kind == kind))
     if len(altre) >= max_voci:
-        return None, f"La lista dei fidati è piena ({max_voci}): toglierne qualcuno con /admin-sicurezza-antinuke trusted-remove."
+        return None, t("corefid_piena", lingua, max_voci=max_voci)
     nuova = TrustEntry(
         target_id=target_id,
         kind=kind,
@@ -412,11 +415,11 @@ def aggiungi_fiducia(
 
 
 def rimuovi_fiducia(
-    config: AntiNukeConfig, *, chi_id: int, owner_id: int, target_id: int
+    config: AntiNukeConfig, *, chi_id: int, owner_id: int, target_id: int, lingua: str = "it"
 ) -> tuple[AntiNukeConfig | None, str | None]:
     """Toglie ogni fiducia di `target_id`. Togliere un extra owner spetta solo al proprietario."""
     if is_extra_owner(target_id, config) and chi_id != owner_id:
-        return None, "Solo il proprietario del server può togliere un extra owner."
+        return None, t("corefid_toglie_extra_solo_owner", lingua)
     voci = tuple(v for v in voci_fiducia(config) if v.target_id != target_id)
     return dataclasses.replace(config, trusted_ids=(), trust_entries=voci), None
 
@@ -453,6 +456,7 @@ def bot_role_problems(
     bot_top_position: int,
     quarantine_role_position: int | None,
     highest_staff_position: int,
+    lingua: str = "it",
 ) -> tuple[str, ...]:
     """
     Cosa impedisce al bot di fare il suo lavoro per colpa dei ruoli.
@@ -462,18 +466,11 @@ def bot_role_problems(
     """
     problemi = []
     if not has_manage_roles:
-        problemi.append(
-            "Al mio ruolo manca il permesso Gestisci ruoli: non posso mettere in quarantena né togliere ruoli."
-        )
+        problemi.append(t("coresec_ruolo_manage", lingua))
     if quarantine_role_position is not None and quarantine_role_position >= bot_top_position:
-        problemi.append(
-            "Il ruolo di quarantena sta sopra al mio ruolo più alto: non posso assegnarlo. Sposta il mio ruolo più in alto."
-        )
+        problemi.append(t("coresec_ruolo_quarantena", lingua))
     if highest_staff_position >= bot_top_position:
-        problemi.append(
-            "C'è un ruolo con permessi pericolosi sopra al mio: chi lo ha non si può fermare. "
-            "Metti il mio ruolo subito sotto quello del proprietario."
-        )
+        problemi.append(t("coresec_ruolo_pericoloso", lingua))
     return tuple(problemi)
 
 
@@ -497,7 +494,7 @@ class ServerSecuritySignals:
 _LOW_VERIFICATION_LEVELS = ("none", "low")
 
 
-def compute_security_score(signals: ServerSecuritySignals) -> tuple[int, tuple[str, ...]]:
+def compute_security_score(signals: ServerSecuritySignals, lingua: str = "it") -> tuple[int, tuple[str, ...]]:
     """
     Restituisce (punteggio 0-100, consigli). Ogni controllo pesa un
     valore fisso, scelto per inferenza (nessuna formula "ufficiale"
@@ -510,11 +507,11 @@ def compute_security_score(signals: ServerSecuritySignals) -> tuple[int, tuple[s
 
     if signals.mfa_level == 0:
         punteggio -= 15
-        consigli.append("Attiva l'autenticazione a due fattori obbligatoria per lo staff (impostazioni del server).")
+        consigli.append(t("coresec_mfa", lingua))
 
     if signals.verification_level in _LOW_VERIFICATION_LEVELS:
         punteggio -= 10
-        consigli.append("Alza il livello di verifica del server (Impostazioni → Moderazione).")
+        consigli.append(t("coresec_verifica", lingua))
 
     # Due amministratori (oltre al proprietario) non sono "troppi" nemmeno
     # in un server piccolo, dove sarebbero comunque piu' del 5%.
@@ -522,21 +519,19 @@ def compute_security_score(signals: ServerSecuritySignals) -> tuple[int, tuple[s
         quota_admin = signals.admin_member_count / signals.total_member_count
         if quota_admin > 0.05:
             punteggio -= 15
-            consigli.append(
-                "Troppi membri hanno permessi di amministratore: valuta ruoli più mirati."
-            )
+            consigli.append(t("coresec_admin", lingua))
 
     if not signals.anti_raid_enabled:
         punteggio -= 15
-        consigli.append("Attiva l'Anti-Raid con /admin-sicurezza-antiraid enable.")
+        consigli.append(t("coresec_antiraid", lingua))
 
     if not signals.anti_nuke_enabled:
         punteggio -= 15
-        consigli.append("Attiva l'Anti-Nuke con /admin-sicurezza-antinuke enable.")
+        consigli.append(t("coresec_antinuke", lingua))
 
     if not signals.automod_badwords_active:
         punteggio -= 10
-        consigli.append("Attiva il modulo AutoMod per un filtro di base sui contenuti.")
+        consigli.append(t("coresec_automod", lingua))
 
     if signals.role_problems:
         punteggio -= 10

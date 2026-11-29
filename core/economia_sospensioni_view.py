@@ -15,16 +15,22 @@ from core.comandi_diretti import percorso_vero
 import discord
 
 from core import economia_sospensioni as es
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.ui_base import BaseModal, BaseView
 
 NESSUNA_MENZIONE = discord.AllowedMentions.none()
 
 
-class ModuloRevisione(BaseModal, title="Chiedi una revisione"):
-    testo = discord.ui.TextInput(
-        label="Perché la sospensione va tolta?", style=discord.TextStyle.paragraph, min_length=5, max_length=es.MAX_APPELLO
-    )
+class ModuloRevisione(BaseModal):
+    """Finestra del bottone «Chiedi una revisione»: titolo e domanda nella lingua di chi la apre."""
+
+    def __init__(self, lingua: str = "it") -> None:
+        super().__init__(title=t("soslista_modulo_titolo", lingua)[:45])
+        self.testo = discord.ui.TextInput(
+            label=t("soslista_modulo_etichetta", lingua)[:45], style=discord.TextStyle.paragraph,
+            min_length=5, max_length=es.MAX_APPELLO,
+        )
+        self.add_item(self.testo)
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
         await interaction.response.defer(ephemeral=True)
@@ -34,17 +40,14 @@ class ModuloRevisione(BaseModal, title="Chiedi una revisione"):
             return
         from cogs.moderation._shared import post_to_mod_log  # import tardivo: la moderazione non dipende da qui
 
+        lingua = await lingua_risposta(guild.id, pubblica=True)
         embed = discord.Embed(
-            title="Richiesta di revisione: sospensione dal gioco",
+            title=t("soslista_richiesta_titolo", lingua),
             description=discord.utils.escape_mentions(str(self.testo))[:3500],
             color=discord.Color.orange(),
         )
-        embed.add_field(name="Utente", value=f"<@{interaction.user.id}> ({interaction.user.id})", inline=False)
-        embed.add_field(
-            name="Per decidere",
-            value=f"`/admin-giochi sospensione azione:accogli utente:@{interaction.user.id}` o `azione:respingi`",
-            inline=False,
-        )
+        embed.add_field(name=t("soslista_utente", lingua), value=f"<@{interaction.user.id}> ({interaction.user.id})", inline=False)
+        embed.add_field(name=t("soslista_per_decidere", lingua), value=t("soslista_decidi", lingua, id=interaction.user.id), inline=False)
         await post_to_mod_log(guild, embed)
         await interaction.followup.send(await testo_per(interaction, "sospensione_appello_inviato"), ephemeral=True)
 
@@ -58,7 +61,7 @@ class VistaSospeso(BaseView):
             self.add_item(bottone)
 
     async def _premuto(self, interaction: discord.Interaction) -> None:
-        await interaction.response.send_modal(ModuloRevisione())
+        await interaction.response.send_modal(ModuloRevisione(await lingua_interazione(interaction)))
 
 
 async def rifiuta_se_sospeso(interaction: discord.Interaction) -> bool:

@@ -118,11 +118,11 @@ class BottoneConsensoRestore(
 class ConsensoRestoreView(BaseView):
     """I due bottoni persistenti del consenso (M 12.12)."""
 
-    def __init__(self, guild_id: int) -> None:
+    def __init__(self, guild_id: int, lingua: str = "it") -> None:
         super().__init__(timeout=None)
         self.guild_id = guild_id
-        self.add_item(BottoneConsensoRestore(guild_id, True))
-        self.add_item(BottoneConsensoRestore(guild_id, False))
+        self.add_item(BottoneConsensoRestore(guild_id, True, lingua))
+        self.add_item(BottoneConsensoRestore(guild_id, False, lingua))
 
 
 async def proposta_consenso_restore(
@@ -152,7 +152,7 @@ async def proposta_consenso_restore(
             testo += t("restore_proposta_oauth", lingua, url=url)
         except RestoreStateSigningError:
             logger.warning("Link OAuth di fine verifica non creato: OAUTH_ENCRYPTION_KEY non configurata.")
-    return testo, ConsensoRestoreView(guild_id)
+    return testo, ConsensoRestoreView(guild_id, lingua)
 
 
 class RestoreCog(CogConGruppi, commands.Cog):

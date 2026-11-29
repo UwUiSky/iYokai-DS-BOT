@@ -26,7 +26,7 @@ from core.command_groups import CogConGruppi, comando_di_gruppo
 
 from cogs.leveling._pagine import invia_lista
 from core import moderazione_canali_logic as logica
-from core.i18n import testo_guild, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_guild, testo_per
 from core.repositories.moderation_repo import moderation_repo
 from core.premium import PremiumModule, registry
 from core.scheduler import in_seconds, scheduler
@@ -101,9 +101,10 @@ class ModerationChannelControlCog(CogConGruppi, commands.Cog):
         # non si rimette, se no il canale resterebbe bloccato.
         overwrite.send_messages = _permesso_sbloccato(payload.get("prima"))
         await canale.set_permissions(everyone, overwrite=overwrite, reason="Fine del lock a tempo")
+        lingua = await lingua_risposta(guild.id, pubblica=True)
         embed = discord.Embed(
-            title="🔓 Canale sbloccato",
-            description=f"{canale.mention}: è finito il lock a tempo.",
+            title=t("chctl_sbloccato_titolo", lingua),
+            description=t("chctl_sbloccato_descr", lingua, mention=canale.mention),
             color=discord.Color.green(),
         )
         await post_to_mod_log(guild, embed)
@@ -168,7 +169,8 @@ class ModerationChannelControlCog(CogConGruppi, commands.Cog):
         await scheduler.cancel_for_user(interaction.guild.id, target.id, SCHEDULED_CHANNEL_UNLOCK)
         if attesa is not None:
             prima = attesa["payload"].get("prima")  # il permesso vero è quello di prima del primo lock
-        descrizione = f"{target.mention} è stato bloccato."
+        lingua_c = await lingua_interazione(interaction, pubblica=True)
+        descrizione = t("chctl_bloccato", lingua_c, mention=target.mention)
         if secondi is not None:
             fine = in_seconds(secondi)
             await scheduler.schedule(
@@ -178,9 +180,7 @@ class ModerationChannelControlCog(CogConGruppi, commands.Cog):
                 execute_at=fine,
                 payload={"prima": prima},
             )
-            descrizione += (
-                f" Si sblocca da solo {discord.utils.format_dt(fine, 'R')} ({format_duration(secondi)})."
-            )
+            descrizione += t("chctl_si_sblocca", lingua_c, fine=discord.utils.format_dt(fine, "R"), durata=format_duration(secondi))
 
         embed = discord.Embed(
             title=await testo_per(interaction, "channelcontr_canale_bloccato", pubblica=True),
@@ -331,9 +331,9 @@ class ModerationChannelControlCog(CogConGruppi, commands.Cog):
         if secondi_lungo is not None:
             messaggio = await testo_per(interaction, "channelcontr_slowmode_lungo_ok", durata=format_duration(secondi_lungo), luogo=luogo, pubblica=True)
         elif seconds == 0:
-            messaggio = f"Slowmode disattivato in {luogo}."
+            messaggio = await testo_per(interaction, "chctl_slowmode_off", pubblica=True, luogo=luogo)
         else:
-            messaggio = f"Slowmode impostato a {seconds}s in {luogo}."
+            messaggio = await testo_per(interaction, "chctl_slowmode_on", pubblica=True, seconds=seconds, luogo=luogo)
         await interaction.followup.send(messaggio)
         embed = discord.Embed(title=await testo_per(interaction, "channelcontr_slowmode", pubblica=True), description=messaggio, color=discord.Color.blurple())
         await _log(interaction, embed)

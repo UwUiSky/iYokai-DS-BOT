@@ -14,6 +14,7 @@ from __future__ import annotations
 import re
 
 from core.bounded_cache import BoundedCache
+from core.i18n import t
 
 # Utenti al massimo in un comando: ognuno costa una o due chiamate a Discord.
 MAX_UTENTI_MASSA = 50
@@ -42,11 +43,11 @@ def leggi_utenti(testo: str) -> tuple[list[int], bool]:
     return visti[:MAX_UTENTI_MASSA], len(visti) > MAX_UTENTI_MASSA
 
 
-def riepilogo(fatti: list[str], saltati: list[str], limite: int = 3900) -> str:
+def riepilogo(fatti: list[str], saltati: list[str], limite: int = 3900, lingua: str = "it") -> str:
     """Testo del riepilogo: chi è stato toccato e chi è stato saltato, con il motivo."""
-    righe = [f"✅ {len(fatti)} fatti"] + [f"• {r}" for r in fatti]
+    righe = [t("modmassa_fatti", lingua, n=len(fatti))] + [f"• {r}" for r in fatti]
     if saltati:
-        righe += [f"⏭️ {len(saltati)} saltati"] + [f"• {r}" for r in saltati]
+        righe += [t("modmassa_saltati", lingua, n=len(saltati))] + [f"• {r}" for r in saltati]
     testo = "\n".join(righe)
     return testo if len(testo) <= limite else testo[: limite - 1] + "…"
 
