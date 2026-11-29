@@ -116,7 +116,7 @@ class RicercaModerazioneCog(CogConGruppi, commands.Cog):
             if entrato_dopo:
                 dopo = datetime.strptime(entrato_dopo, "%Y-%m-%d").replace(tzinfo=timezone.utc)
             if account_piu_giovane_di:
-                giovane = timedelta(seconds=parse_duration(account_piu_giovane_di, await lingua_interazione(interaction)))
+                giovane = timedelta(seconds=parse_duration(account_piu_giovane_di))
         except ValueError:
             await interaction.response.send_message(await testo_per(interaction, "ricercamod_filtro_errato"), ephemeral=True)
             return

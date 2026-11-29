@@ -44,7 +44,7 @@ class ModuloDurata(BaseModal):
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
         try:
-            secondi = parse_duration(self.durata.value, await lingua_interazione(interaction))
+            secondi = parse_duration(self.durata.value)
         except ValueError as errore:
             await interaction.response.send_message(str(errore), ephemeral=True)
             return

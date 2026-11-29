@@ -566,7 +566,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             return
 
         try:
-            duration_seconds = parse_duration(duration, await lingua_interazione(interaction))
+            duration_seconds = parse_duration(duration)
         except ValueError as exc:
             await interaction.response.send_message(str(exc), ephemeral=True)
             return
@@ -608,7 +608,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
 
         lingua = await lingua_risposta(guild.id, pubblica=True)
         titolo = t("modact_titolo_isolamento" if isolamento else "modact_titolo_tempban", lingua)
-        durata = (t("modact_durata", lingua), format_duration(duration_seconds, lingua))
+        durata = (t("modact_durata", lingua), format_duration(duration_seconds))
 
         def _embed(caso: int | None) -> discord.Embed:
             e = _case_embed(
@@ -1035,7 +1035,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             duration_seconds = predefinita
         else:
             try:
-                duration_seconds = parse_duration(duration, await lingua_interazione(interaction))
+                duration_seconds = parse_duration(duration)
             except ValueError as exc:
                 await interaction.response.send_message(str(exc), ephemeral=True)
                 return
@@ -1079,7 +1079,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             interaction.user,
             reason,
             case_number,
-            extra_field=(t("modact_durata", lingua_t), format_duration(duration_seconds, lingua_t)),
+            extra_field=(t("modact_durata", lingua_t), format_duration(duration_seconds)),
             lingua=lingua_t,
         )
         await invia_esito(interaction, embed, seguito=False)
@@ -1584,7 +1584,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
         reason: Reason | None = None,
     ) -> None:
         try:
-            secondi = parse_duration(duration, await lingua_interazione(interaction))
+            secondi = parse_duration(duration)
         except ValueError as exc:
             await interaction.response.send_message(str(exc), ephemeral=True)
             return
@@ -1622,7 +1622,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             lingua_t = await lingua_risposta(guild.id, pubblica=True)
             embed = _case_embed(
                 "🔇 Timeout", discord.Color.dark_orange(), membro, interaction.user, reason, numero,
-                extra_field=(t("modact_durata", lingua_t), format_duration(secondi, lingua_t)), lingua=lingua_t,
+                extra_field=(t("modact_durata", lingua_t), format_duration(secondi)), lingua=lingua_t,
             )
             dm_embed = await moderation_dm.costruisci(
                 guild, "timeout", titolo="🔇 Timeout", colore=discord.Color.dark_orange(), moderatore=interaction.user,
@@ -1631,7 +1631,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             await try_dm(membro, dm_embed, azione="timeout", guild_id=guild.id)
             fatti.append(t("modmassa_riga_fatta", lingua_m, chi=membro.mention, id=uid, numero=numero))
         await self._chiudi_massa(
-            interaction, t("modmassa_titolo_timeout", lingua_m, durata=format_duration(secondi, lingua_m)), discord.Color.dark_orange(),
+            interaction, t("modmassa_titolo_timeout", lingua_m, durata=format_duration(secondi)), discord.Color.dark_orange(),
             reason, fatti, saltati,
         )
 

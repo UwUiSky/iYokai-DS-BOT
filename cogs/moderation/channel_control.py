@@ -139,7 +139,7 @@ class ModerationChannelControlCog(CogConGruppi, commands.Cog):
         secondi = None
         if durata is not None:
             try:
-                secondi = parse_duration(durata, await lingua_interazione(interaction))
+                secondi = parse_duration(durata)
             except ValueError as exc:
                 await interaction.response.send_message(str(exc), ephemeral=True)
                 return
@@ -180,7 +180,7 @@ class ModerationChannelControlCog(CogConGruppi, commands.Cog):
                 execute_at=fine,
                 payload={"prima": prima},
             )
-            descrizione += t("chctl_si_sblocca", lingua_c, fine=discord.utils.format_dt(fine, "R"), durata=format_duration(secondi, lingua_c))
+            descrizione += t("chctl_si_sblocca", lingua_c, fine=discord.utils.format_dt(fine, "R"), durata=format_duration(secondi))
 
         embed = discord.Embed(
             title=await testo_per(interaction, "channelcontr_canale_bloccato", pubblica=True),
@@ -329,7 +329,7 @@ class ModerationChannelControlCog(CogConGruppi, commands.Cog):
 
         luogo = canali[0].mention if len(canali) == 1 else await testo_per(interaction, "channelcontr_slowmode_n_canali", v1=fatti, pubblica=True)
         if secondi_lungo is not None:
-            messaggio = await testo_per(interaction, "channelcontr_slowmode_lungo_ok", durata=format_duration(secondi_lungo, await lingua_interazione(interaction)), luogo=luogo, pubblica=True)
+            messaggio = await testo_per(interaction, "channelcontr_slowmode_lungo_ok", durata=format_duration(secondi_lungo), luogo=luogo, pubblica=True)
         elif seconds == 0:
             messaggio = await testo_per(interaction, "chctl_slowmode_off", pubblica=True, luogo=luogo)
         else:
@@ -342,9 +342,9 @@ class ModerationChannelControlCog(CogConGruppi, commands.Cog):
         """MOD-100: i canali con slowmode, nativo e lungo, a pagine."""
         guild = interaction.guild
         lunghi = dict(await moderation_repo.list_slowmode_lungo(guild.id))
-        righe = [f"<#{cid}>: {format_duration(sec, await lingua_interazione(interaction))} ({await testo_per(interaction, 'channelcontr_slowmode_gestito_bot')})" for cid, sec in lunghi.items()]
+        righe = [f"<#{cid}>: {format_duration(sec)} ({await testo_per(interaction, 'channelcontr_slowmode_gestito_bot')})" for cid, sec in lunghi.items()]
         righe += [
-            f"{c.mention}: {format_duration(c.slowmode_delay, await lingua_interazione(interaction))}"
+            f"{c.mention}: {format_duration(c.slowmode_delay)}"
             for c in guild.text_channels
             if c.slowmode_delay and c.id not in lunghi
         ]

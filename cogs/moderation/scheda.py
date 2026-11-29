@@ -90,7 +90,7 @@ class ModuloAzione(BaseModal):
         comando = {"warn": "warn", "timeout": "timeout", "kick": "kick", "ban": "ban"}[self.azione]
         if self.durata is not None and self.durata.value.strip():
             try:
-                secondi = parse_duration(self.durata.value, await lingua_interazione(interaction))
+                secondi = parse_duration(self.durata.value)
             except ValueError as errore:
                 await interaction.response.send_message(str(errore), ephemeral=True)
                 return

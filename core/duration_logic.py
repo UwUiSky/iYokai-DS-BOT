@@ -16,21 +16,19 @@ importavano da lì non hanno dovuto cambiare nulla.
 
 from __future__ import annotations
 
-from core.i18n import t
 
-
-def format_duration(seconds: int, lingua: str = "it") -> str:
+def format_duration(seconds: int) -> str:
     """Converte un numero di secondi in una stringa leggibile in italiano."""
     if seconds < 60:
-        return t("coredur_secondi", lingua, n=seconds)
+        return f"{seconds} secondi"
     minutes = seconds // 60
     if minutes < 60:
-        return t("coredur_minuti", lingua, n=minutes)
+        return f"{minutes} minuti"
     hours = minutes // 60
     if hours < 24:
-        return t("coredur_ore", lingua, n=hours)
+        return f"{hours} ore"
     days = hours // 24
-    return t("coredur_giorni", lingua, n=days)
+    return f"{days} giorni"
 
 
 _DURATION_UNITS = {
@@ -47,7 +45,7 @@ _DURATION_UNITS = {
 MAX_DURATION_SECONDS = 5 * 365 * 86400
 
 
-def parse_duration(text: str, lingua: str = "it") -> int:
+def parse_duration(text: str) -> int:
     """
     Converte una durata scritta come "30m", "12h", "7d", "2w" in
     secondi. Solleva ValueError con un messaggio comprensibile se il
@@ -62,22 +60,30 @@ def parse_duration(text: str, lingua: str = "it") -> int:
     """
     text = text.strip().lower()
     if len(text) < 2:
-        raise ValueError(t("coredur_formato", lingua))
+        raise ValueError(
+            "Formato durata non valido. Esempi validi: 30m, 12h, 7d, 2w"
+        )
 
     unit = text[-1]
     number_part = text[:-1]
 
     if unit not in _DURATION_UNITS:
-        raise ValueError(t("coredur_unita", lingua, unita=unit))
+        raise ValueError(
+            f"Unità di tempo '{unit}' non riconosciuta. "
+            f"Usa: s (secondi), m (minuti), h (ore), d (giorni), w (settimane)"
+        )
 
     if not number_part.isdigit():
-        raise ValueError(t("coredur_numero", lingua))
+        raise ValueError(
+            "La durata deve essere un numero intero positivo seguito "
+            "dall'unità, es. 30m, 12h, 7d"
+        )
 
     value = int(number_part)
     if value <= 0:
-        raise ValueError(t("coredur_zero", lingua))
+        raise ValueError("La durata deve essere maggiore di zero.")
 
     seconds = value * _DURATION_UNITS[unit]
     if seconds > MAX_DURATION_SECONDS:
-        raise ValueError(t("coredur_massima", lingua))
+        raise ValueError("La durata massima è 5 anni (1825d).")
     return seconds

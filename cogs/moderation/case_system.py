@@ -854,7 +854,7 @@ class ModerationCaseSystemCog(CogConGruppi, commands.Cog):
             return
         guild = interaction.guild
         try:
-            secondi = parse_duration(durata, await lingua_interazione(interaction))
+            secondi = parse_duration(durata)
         except ValueError as exc:
             await interaction.response.send_message(str(exc), ephemeral=True)
             return
@@ -915,7 +915,7 @@ class ModerationCaseSystemCog(CogConGruppi, commands.Cog):
             )
         await moderation_repo.update_case_duration(guild.id, case_number, secondi)
         await interaction.followup.send(
-            await testo_per(interaction, "casesystem_durata_cambiata", case_number=case_number, durata=format_duration(secondi, await lingua_interazione(interaction))),
+            await testo_per(interaction, "casesystem_durata_cambiata", case_number=case_number, durata=format_duration(secondi)),
             ephemeral=True,
         )
         embed = discord.Embed(
@@ -923,7 +923,7 @@ class ModerationCaseSystemCog(CogConGruppi, commands.Cog):
             color=discord.Color.blurple(),
         )
         embed.add_field(name=await testo_per(interaction, "channelcontr_moderatore", pubblica=True), value=interaction.user.mention, inline=True)
-        embed.add_field(name=await testo_per(interaction, "casesystem_durata_nuova", pubblica=True), value=format_duration(secondi, await lingua_interazione(interaction, pubblica=True)), inline=True)
+        embed.add_field(name=await testo_per(interaction, "casesystem_durata_nuova", pubblica=True), value=format_duration(secondi), inline=True)
         await post_to_mod_log(guild, embed)
 
     @comando_di_gruppo(

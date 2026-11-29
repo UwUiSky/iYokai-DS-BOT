@@ -468,7 +468,7 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
         secondi = None
         if durata is not None:
             try:
-                secondi = parse_duration(durata, await lingua_interazione(interaction))
+                secondi = parse_duration(durata)
             except ValueError as exc:
                 await interaction.response.send_message(str(exc), ephemeral=True)
                 return
@@ -557,7 +557,7 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
         if fine is not None:
             embed.add_field(
                 name=await testo_per(interaction, "softbanmute_fine", pubblica=True),
-                value=f"{discord.utils.format_dt(fine, 'R')} ({format_duration(secondi, lingua)})",
+                value=f"{discord.utils.format_dt(fine, 'R')} ({format_duration(secondi)})",
                 inline=True,
             )
         if hardmute:
@@ -669,7 +669,7 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
         fine = None
         if durata is not None:
             try:
-                secondi = parse_duration(durata, await lingua_interazione(interaction))
+                secondi = parse_duration(durata)
             except ValueError as exc:
                 await interaction.response.send_message(str(exc), ephemeral=True)
                 return

@@ -311,7 +311,7 @@ async def proponi_consenso_restore(invia, guild: discord.Guild, member: discord.
         return
     from cogs.utility.restore import proposta_consenso_restore
 
-    proposta = await proposta_consenso_restore(guild.id, member.id)
+    proposta = await proposta_consenso_restore(guild.id, member.id, await lingua_risposta(guild.id, pubblica=True))
     if proposta is None:
         return
     testo, view = proposta

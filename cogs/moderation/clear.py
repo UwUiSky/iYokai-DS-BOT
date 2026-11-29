@@ -228,8 +228,8 @@ class ModerationClearCog(CogConGruppi, commands.Cog):
         try:
             dopo_id = leggi_riferimento_messaggio(dopo, target.id) if dopo else None
             prima_id = leggi_riferimento_messaggio(prima, target.id) if prima else None
-            vecchi_s = parse_duration(piu_vecchi_di, await lingua_interazione(interaction)) if piu_vecchi_di else None
-            nuovi_s = parse_duration(piu_nuovi_di, await lingua_interazione(interaction)) if piu_nuovi_di else None
+            vecchi_s = parse_duration(piu_vecchi_di) if piu_vecchi_di else None
+            nuovi_s = parse_duration(piu_nuovi_di) if piu_nuovi_di else None
         except ValueError as errore:
             await rifiuta("clear_valore_non_valido", motivo=str(errore))
             return None

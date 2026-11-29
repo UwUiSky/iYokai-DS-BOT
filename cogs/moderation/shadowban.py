@@ -163,7 +163,7 @@ class ModerationShadowbanCog(CogConGruppi, commands.Cog):
         fine = None
         if durata is not None:
             try:
-                secondi = parse_duration(durata, await lingua_interazione(interaction))
+                secondi = parse_duration(durata)
             except ValueError as exc:
                 await interaction.response.send_message(str(exc), ephemeral=True)
                 return
