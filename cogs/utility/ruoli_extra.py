@@ -68,28 +68,35 @@ async def _menu_del_server(interaction: discord.Interaction, menu_id: int):
 # ======================================================================
 # RUO-047: creazione guidata
 # ======================================================================
-class TestoMenuModal(BaseModal, title="Titolo e descrizione del menu"):
-    titolo = discord.ui.TextInput(label="Titolo", max_length=256)
-    descrizione = discord.ui.TextInput(label="Descrizione (facoltativa)", style=discord.TextStyle.paragraph, required=False, max_length=2000)
-
+class TestoMenuModal(BaseModal):
     def __init__(self, vista: "CreazioneGuidata") -> None:
-        super().__init__(timeout=TEMPO_MASSIMO_SECONDI)
+        super().__init__(title=t("ruoli_extra_titolo_e_descrizione_del_menu", vista.lingua), timeout=TEMPO_MASSIMO_SECONDI)
         self.vista = vista
+        self.titolo = discord.ui.TextInput(label=t("ruoli_extra_titolo", vista.lingua), max_length=256)
+        self.descrizione = discord.ui.TextInput(
+            label=t("ruoli_extra_descrizione_facoltativa", vista.lingua),
+            style=discord.TextStyle.paragraph, required=False, max_length=2000,
+        )
+        self.add_item(self.titolo)
+        self.add_item(self.descrizione)
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
         if not await self.vista.autorizza(interaction):
             return
-        self.vista.stato.titolo = str(self.titolo).strip()[:256] or "Ruoli"
+        self.vista.stato.titolo = str(self.titolo).strip()[:256] or t("ruoli_extra_ruoli", self.vista.lingua)
         self.vista.stato.descrizione = str(self.descrizione).strip()[:2000]
         await self.vista.avanti(interaction)
 
 
-class EmojiMenuModal(BaseModal, title="Emoji dei ruoli"):
-    emoji = discord.ui.TextInput(label="Un'emoji per riga, come i ruoli", style=discord.TextStyle.paragraph, required=False, max_length=1000)
-
+class EmojiMenuModal(BaseModal):
     def __init__(self, vista: "CreazioneGuidata") -> None:
-        super().__init__(timeout=TEMPO_MASSIMO_SECONDI)
+        super().__init__(title=t("ruoli_extra_emoji_dei_ruoli", vista.lingua), timeout=TEMPO_MASSIMO_SECONDI)
         self.vista = vista
+        self.emoji = discord.ui.TextInput(
+            label=t("ruoli_extra_un_emoji_per_riga", vista.lingua),
+            style=discord.TextStyle.paragraph, required=False, max_length=1000,
+        )
+        self.add_item(self.emoji)
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
         if not await self.vista.autorizza(interaction):

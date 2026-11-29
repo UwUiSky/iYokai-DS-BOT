@@ -1903,3 +1903,11 @@ Restano in italiano, scritti nel codice, solo due tipi di testo, perché non son
 Eccezione: dove lo stesso testo è anche mostrato (per esempio il motivo dell'AutoMod nel DM), si usa la lingua del server.
 I log in `logger.*` restano in italiano (li legge chi gestisce il bot).
 Cambia per l'owner: niente; chi aggiunge un testo nuovo per le persone lo mette in `locales/<lingua>/testi.json`.
+
+## D148 — Le storie pronte del dungeon restano in italiano (blocco D1-bis, #77), 28/11/2026, opzione consigliata, da confermare dall'owner
+
+Le storie pronte di `core/dungeon_logic.py` (`storia_pronta`, nodi, scelte, finali) sono **contenuto di gioco**, non frasi di
+interfaccia: sono lunghe, hanno una trama e dipendono dal tema del server. Per ora restano in italiano; le tradurrà un blocco
+dedicato ai contenuti (una storia per tema, in 10 lingue). Le storie che scrive l'AI seguono già la lingua della richiesta
+(`riconosci_lingua`). Tutto il resto del dungeon (titoli, bottoni, esiti, errori) è nei file delle lingue.
+Stesso criterio per i prompt mandati all'AI («Base di conoscenza», `ISTRUZIONI`): non sono testi per gli utenti e restano in italiano.

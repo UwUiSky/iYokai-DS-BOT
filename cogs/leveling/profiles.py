@@ -22,6 +22,7 @@ from cogs.leveling.leveling import _comando_rifiutato
 from core.automod_parole_logic import trova
 from core.automod_parole_opzioni import filtro_del_server
 from core.command_groups import CogConGruppi, comando_di_gruppo
+from core.i18n import testo_guild, testo_per
 from core.profile_logic import (
     CATALOGO,
     IN_VENDITA,
@@ -87,7 +88,7 @@ class ProfilesCog(CogConGruppi, commands.Cog):
         if presentazione is not None or cancella_presentazione:
             if membro is not None and membro.id != interaction.user.id:
                 await interaction.response.send_message(
-                    "La presentazione si cambia solo sul proprio profilo.", ephemeral=True
+                    await testo_per(interaction, "profiles_la_presentazione_si_cambia_solo"), ephemeral=True
                 )
                 return
             bio = None if cancella_presentazione else pulisci_bio(presentazione or "")
@@ -95,7 +96,7 @@ class ProfilesCog(CogConGruppi, commands.Cog):
                 filtro, _ = await filtro_del_server(guild.id)
                 if trova(bio, filtro) is not None:
                     await interaction.response.send_message(
-                        "❌ Questa presentazione contiene parole che il server non permette.", ephemeral=True
+                        await testo_per(interaction, "profiles_questa_presentazione_contiene_parole_che"), ephemeral=True
                     )
                     return
             await profile_repo.set_bio(guild.id, interaction.user.id, bio)
@@ -137,17 +138,17 @@ class ProfilesCog(CogConGruppi, commands.Cog):
             color=discord.Color(colore),
         )
         embed.set_thumbnail(url=target.display_avatar.url)
-        embed.add_field(name="Livello", value=str(totali.level), inline=True)
+        embed.add_field(name=await testo_guild(interaction.guild, "app_profilo_livello"), value=str(totali.level), inline=True)
         embed.add_field(name="XP", value=str(totali.xp_total), inline=True)
         embed.add_field(
-            name="Posizione", value=f"#{posizione}" if posizione else "—", inline=True
+            name=await testo_guild(interaction.guild, "profiles_posizione"), value=f"#{posizione}" if posizione else "—", inline=True
         )
-        embed.add_field(name="Coin", value=str(totali.coins_total), inline=True)
+        embed.add_field(name=await testo_guild(interaction.guild, "leveling_coin"), value=str(totali.coins_total), inline=True)
         embed.add_field(
-            name="Collezione", value=f"{len(profilo.posseduti)}/{len(CATALOGO)}", inline=True
+            name=await testo_guild(interaction.guild, "profiles_collezione"), value=f"{len(profilo.posseduti)}/{len(CATALOGO)}", inline=True
         )
         if emoji:
-            embed.add_field(name="Badge", value=" ".join(emoji), inline=False)
+            embed.add_field(name=await testo_guild(interaction.guild, "profiles_badge"), value=" ".join(emoji), inline=False)
         await interaction.followup.send(nota or None, embed=embed)
 
     async def _disegna(self, guild_id, target, profilo, totali, posizione, colore: int) -> bytes:
@@ -188,9 +189,9 @@ class ProfilesCog(CogConGruppi, commands.Cog):
         profilo = await profile_repo.get_profile(interaction.guild.id, interaction.user.id)
         righe = [riga_oggetto(o, o.id in profilo.posseduti) for o in CATALOGO]
         embed = discord.Embed(
-            title="Collezione", description="\n".join(righe), color=discord.Color(COLORE_DI_BASE)
+            title=await testo_per(interaction, "profiles_collezione"), description="\n".join(righe), color=discord.Color(COLORE_DI_BASE)
         )
-        embed.set_footer(text="Si comprano con /level collezione compra. Le coin non si comprano con soldi veri.")
+        embed.set_footer(text=await testo_per(interaction, "profiles_si_comprano_con_level_collezione"))
         await interaction.response.send_message(embed=embed, ephemeral=True)
 
     @comando_di_gruppo(

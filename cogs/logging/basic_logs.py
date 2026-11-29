@@ -47,7 +47,7 @@ from core.channel_router import (
 )
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_risposta, t, testo_per
 from core.log_ignora_filtro import evento_da_ignorare
 from core.log_eventi_logic import INTERRUTTORI
 from core.repositories.log_eventi_repo import log_eventi_repo
@@ -237,10 +237,12 @@ class BasicLogsCog(CogConGruppi, commands.Cog):
             # Il canale degli eventi è anche quello di riserva degli altri tipi.
             await db.set_guild_setting(interaction.guild.id, SETTING_LOG_CHANNEL, channel.id)
         await router.output_channel_repo.imposta(interaction.guild.id, tipo, channel.id)
-        dove = "nel forum (un post per tipo)" if isinstance(channel, discord.ForumChannel) else "in"
+        chiave = (
+            "basic_logs_log_inviati_nel_forum" if isinstance(channel, discord.ForumChannel)
+            else "basic_logs_log_inviati_nel_canale"
+        )
         await interaction.response.send_message(
-            f"I log «{DESCRIZIONE_TIPO[tipo]}» verranno inviati {dove} {channel.mention}. "
-            f"Ricorda di attivare il modulo con /admin-bot setup attiva se non l'hai già fatto.",
+            await testo_per(interaction, chiave, tipo=DESCRIZIONE_TIPO[tipo], canale=channel.mention),
             ephemeral=True,
         )
 
@@ -306,14 +308,15 @@ class BasicLogsCog(CogConGruppi, commands.Cog):
         if channel is None:
             return
 
+        lingua = await lingua_risposta(member.guild.id, pubblica=True)
         embed = discord.Embed(
-            title="📥 Membro entrato",
+            title=t("basic_logs_membro_entrato", lingua),
             color=discord.Color.green(),
             timestamp=discord.utils.utcnow(),
         )
-        embed.add_field(name="Utente", value=f"{member.mention} ({member.id})", inline=False)
+        embed.add_field(name=t("banappeal_utente", lingua), value=f"{member.mention} ({member.id})", inline=False)
         embed.add_field(
-            name="Account creato il",
+            name=t("basic_logs_account_creato_il", lingua),
             value=discord.utils.format_dt(member.created_at, style="F"),
             inline=False,
         )
@@ -343,15 +346,16 @@ class BasicLogsCog(CogConGruppi, commands.Cog):
         if channel is None:
             return
 
+        lingua = await lingua_risposta(member.guild.id, pubblica=True)
         embed = discord.Embed(
-            title="📤 Membro uscito",
+            title=t("basic_logs_membro_uscito", lingua),
             color=discord.Color.orange(),
             timestamp=discord.utils.utcnow(),
         )
-        embed.add_field(name="Utente", value=f"{member} ({member.id})", inline=False)
+        embed.add_field(name=t("banappeal_utente", lingua), value=f"{member} ({member.id})", inline=False)
         if member.joined_at is not None:
             embed.add_field(
-                name="Era nel server dal",
+                name=t("basic_logs_era_nel_server_dal", lingua),
                 value=discord.utils.format_dt(member.joined_at, style="F"),
                 inline=False,
             )
@@ -368,12 +372,13 @@ class BasicLogsCog(CogConGruppi, commands.Cog):
         if channel is None:
             return
 
+        lingua = await lingua_risposta(guild.id, pubblica=True)
         embed = discord.Embed(
-            title="🔨 Utente bannato",
+            title=t("basic_logs_utente_bannato", lingua),
             color=discord.Color.red(),
             timestamp=discord.utils.utcnow(),
         )
-        embed.add_field(name="Utente", value=f"{user} ({user.id})", inline=False)
+        embed.add_field(name=t("banappeal_utente", lingua), value=f"{user} ({user.id})", inline=False)
         await _send_log(channel, embed, "member_ban")
 
     @commands.Cog.listener()
@@ -387,12 +392,13 @@ class BasicLogsCog(CogConGruppi, commands.Cog):
         if channel is None:
             return
 
+        lingua = await lingua_risposta(guild.id, pubblica=True)
         embed = discord.Embed(
-            title="🔓 Utente sbannato",
+            title=t("basic_logs_utente_sbannato", lingua),
             color=discord.Color.green(),
             timestamp=discord.utils.utcnow(),
         )
-        embed.add_field(name="Utente", value=f"{user} ({user.id})", inline=False)
+        embed.add_field(name=t("banappeal_utente", lingua), value=f"{user} ({user.id})", inline=False)
         await _send_log(channel, embed, "member_unban")
 
     @commands.Cog.listener()
@@ -451,37 +457,41 @@ class BasicLogsCog(CogConGruppi, commands.Cog):
         if channel is None:
             return
 
+        lingua = await lingua_risposta(after.guild.id, pubblica=True)
         if timeout is not None:
             azione, fino_a = timeout
-            titoli = {"dato": "⏳ Timeout dato", "tolto": "✅ Timeout tolto", "cambiato": "⏳ Timeout modificato"}
+            titoli = {
+                "dato": "basic_logs_timeout_dato", "tolto": "basic_logs_timeout_tolto",
+                "cambiato": "basic_logs_timeout_modificato",
+            }
             embed = discord.Embed(
-                title=titoli[azione],
+                title=t(titoli[azione], lingua),
                 color=discord.Color.green() if azione == "tolto" else discord.Color.orange(),
                 timestamp=discord.utils.utcnow(),
             )
-            embed.add_field(name="Utente", value=f"{after.mention} ({after.id})", inline=False)
+            embed.add_field(name=t("banappeal_utente", lingua), value=f"{after.mention} ({after.id})", inline=False)
             if fino_a is not None:
-                embed.add_field(name="Fino a", value=discord.utils.format_dt(fino_a, "f"), inline=False)
+                embed.add_field(name=t("basic_logs_fino_a", lingua), value=discord.utils.format_dt(fino_a, "f"), inline=False)
             await _send_log(channel, embed, "timeout_update")
 
         if roles_changed:
             embed = discord.Embed(
-                title="🎭 Ruoli aggiornati",
+                title=t("basic_logs_ruoli_aggiornati", lingua),
                 color=discord.Color.blurple(),
                 timestamp=discord.utils.utcnow(),
             )
             embed.add_field(
-                name="Utente", value=f"{after.mention} ({after.id})", inline=False
+                name=t("banappeal_utente", lingua), value=f"{after.mention} ({after.id})", inline=False
             )
             if added_ids:
                 embed.add_field(
-                    name="Aggiunti",
+                    name=t("basic_logs_aggiunti", lingua),
                     value=elenco_ruoli(added_ids),
                     inline=False,
                 )
             if removed_ids:
                 embed.add_field(
-                    name="Rimossi",
+                    name=t("basic_logs_rimossi", lingua),
                     value=elenco_ruoli(removed_ids),
                     inline=False,
                 )
@@ -489,18 +499,18 @@ class BasicLogsCog(CogConGruppi, commands.Cog):
 
         if nick_changed:
             embed = discord.Embed(
-                title="📝 Nickname aggiornato",
+                title=t("basic_logs_nickname_aggiornato", lingua),
                 color=discord.Color.blurple(),
                 timestamp=discord.utils.utcnow(),
             )
             embed.add_field(
-                name="Utente", value=f"{after.mention} ({after.id})", inline=False
+                name=t("banappeal_utente", lingua), value=f"{after.mention} ({after.id})", inline=False
             )
             embed.add_field(
-                name="Prima", value=before.nick or "*(nessuno)*", inline=True
+                name=t("snipe_prima", lingua), value=before.nick or "*(nessuno)*", inline=True
             )
             embed.add_field(
-                name="Dopo", value=after.nick or "*(nessuno)*", inline=True
+                name=t("snipe_dopo", lingua), value=after.nick or "*(nessuno)*", inline=True
             )
             await _send_log(channel, embed, "nickname_update")
 
@@ -511,9 +521,9 @@ class BasicLogsCog(CogConGruppi, commands.Cog):
         if not cambi:
             return
         titoli = {
-            "username": "🧾 Nome utente cambiato",
-            "display_name": "🏷️ Nome visualizzato cambiato",
-            "avatar": "🖼️ Avatar cambiato",
+            "username": "basic_logs_nome_utente_cambiato",
+            "display_name": "basic_logs_nome_visualizzato_cambiato",
+            "avatar": "basic_logs_avatar_cambiato",
         }
         for guild in getattr(after, "mutual_guilds", None) or []:
             if not await db.is_module_active_for_guild(guild.id, MODULE_LOGGING):
@@ -528,14 +538,15 @@ class BasicLogsCog(CogConGruppi, commands.Cog):
             channel = await _get_log_channel(guild)
             if channel is None:
                 continue
+            lingua = await lingua_risposta(guild.id, pubblica=True)
             for tipo, prima, dopo in cambi:
-                embed = discord.Embed(title=titoli[tipo], color=discord.Color.blurple(), timestamp=discord.utils.utcnow())
-                embed.add_field(name="Utente", value=f"<@{after.id}> ({after.id})", inline=False)
+                embed = discord.Embed(title=t(titoli[tipo], lingua), color=discord.Color.blurple(), timestamp=discord.utils.utcnow())
+                embed.add_field(name=t("banappeal_utente", lingua), value=f"<@{after.id}> ({after.id})", inline=False)
                 if tipo == "avatar":
                     embed.set_thumbnail(url=after.display_avatar.url)
                 else:
-                    embed.add_field(name="Prima", value=(prima or "*(nessuno)*")[:1024], inline=True)
-                    embed.add_field(name="Dopo", value=(dopo or "*(nessuno)*")[:1024], inline=True)
+                    embed.add_field(name=t("snipe_prima", lingua), value=(prima or t("basic_logs_nessuno", lingua))[:1024], inline=True)
+                    embed.add_field(name=t("snipe_dopo", lingua), value=(dopo or t("basic_logs_nessuno", lingua))[:1024], inline=True)
                 await _send_log(channel, embed, f"{tipo}_update")
 
     # ================================================================
@@ -554,8 +565,9 @@ class BasicLogsCog(CogConGruppi, commands.Cog):
         if channel is None:
             return
 
+        lingua = await lingua_risposta(role.guild.id, pubblica=True)
         embed = discord.Embed(
-            title="➕ Ruolo creato",
+            title=t("basic_logs_ruolo_creato", lingua),
             description=f"{role.mention} (`{role.name}`)",
             color=discord.Color.green(),
             timestamp=discord.utils.utcnow(),
@@ -580,8 +592,9 @@ class BasicLogsCog(CogConGruppi, commands.Cog):
         if channel is None:
             return
 
+        lingua = await lingua_risposta(role.guild.id, pubblica=True)
         embed = discord.Embed(
-            title="➖ Ruolo eliminato",
+            title=t("basic_logs_ruolo_eliminato", lingua),
             description=f"`{role.name}`",
             color=discord.Color.red(),
             timestamp=discord.utils.utcnow(),

@@ -164,7 +164,7 @@ class DropCog(CogConGruppi, commands.Cog):
             importo = random.SystemRandom().randint(i.drop_min, max(i.drop_min, i.drop_max))
             try:
                 await canale.send(
-                    f"🎁 Un forziere da **{importo}** {i.currency_name}! Clicca per aprirlo.",
+                    await testo_per(interaction, "drop_un_forziere_da_clicca_per", pubblica=True, importo=importo, currency_name=i.currency_name),
                     view=LevelingCog.DropClaimView(interaction.guild.id, importo),
                     allowed_mentions=NESSUNA_MENZIONE,
                 )

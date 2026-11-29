@@ -21,7 +21,7 @@ from cogs.leveling.rischio import _SG_CONTO
 from core import voto_server
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
 from core.config import config
-from core.i18n import testo_per
+from core.i18n import testo_guild, testo_per
 from core.premium_code_service import applica_sblocco
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.repositories.voto_repo import voto_repo
@@ -85,7 +85,7 @@ class VotoCog(CogConGruppi, commands.Cog):
         utente = self.bot.get_user(user_id)
         if utente is not None:
             try:
-                await utente.send(f"🗳️ Grazie per il voto! Il premio di **{guild.name[:60]}** è già tuo.")
+                await utente.send(await testo_guild(guild, "voto_grazie_per_il_voto_il", server=guild.name[:60]))
             except discord.HTTPException:
                 pass
 

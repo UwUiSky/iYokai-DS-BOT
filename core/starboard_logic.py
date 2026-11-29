@@ -12,6 +12,8 @@ from typing import Iterable
 
 import discord
 
+from core.i18n import t
+
 SOGLIA_MIN = 1
 SOGLIA_MAX = 25
 SOGLIA_PREDEFINITA = 3
@@ -67,6 +69,7 @@ def costruisci_embed(
     link: str,
     immagine_url: str | None,
     allegati: list[str],
+    lingua: str = "it",
 ) -> discord.Embed:
     """L'embed della bacheca: testo, autore, immagine, allegati non immagine, link all'originale."""
     embed = discord.Embed(description=_taglia(testo, _MAX_DESCRIZIONE) if testo else None, color=0xFFAC33)
@@ -83,6 +86,8 @@ def costruisci_embed(
             righe.append(riga)
             totale += len(riga) + 1
         if righe:
-            embed.add_field(name="Allegati", value="\n".join(righe), inline=False)
-    embed.add_field(name="Originale", value=f"[Vai al messaggio]({link})", inline=False)
+            embed.add_field(name=t("starboard_logic_allegati", lingua), value="\n".join(righe), inline=False)
+    embed.add_field(
+        name=t("starboard_logic_originale", lingua), value=t("starboard_logic_vai_al_messaggio", lingua, link=link), inline=False
+    )
     return embed

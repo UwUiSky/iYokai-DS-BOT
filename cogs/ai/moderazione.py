@@ -23,6 +23,7 @@ from core.ai_servizio import AINonDisponibile, RichiestaAI, servizio_ai
 from core.ai_testi_logic import ISTRUZIONI, leggi_giudizio
 from core.database import db
 from core.repositories.ai_repo import ConfigAI, ai_repo
+from core.i18n import testo_guild
 
 logger = logging.getLogger("iyokai.ai_moderazione")
 
@@ -85,14 +86,14 @@ class AiModerazioneCog(commands.Cog):
         if dest is None:
             return
         embed = discord.Embed(
-            title=f"Messaggio segnalato dall'AI (gravità {giudizio.gravita}/5)",
+            title=await testo_guild(message.guild, "ai_moderazione_messaggio_segnalato_dall_ai", gravita=giudizio.gravita),
             description=taglia(message.content, 1000), color=discord.Color.orange(),
         )
-        embed.add_field(name="Autore", value=f"{message.author.mention} ({message.author.id})")
-        embed.add_field(name="Canale", value=message.channel.mention)
-        embed.add_field(name="Motivo", value=taglia(giudizio.motivo or "-", 300), inline=False)
-        embed.add_field(name="Messaggio", value=f"[Vai al messaggio]({message.jump_url})", inline=False)
-        embed.set_footer(text="L'AI propone, lo staff decide: nessuna azione è stata presa.")
+        embed.add_field(name=await testo_guild(message.guild, "antinuke_autore"), value=f"{message.author.mention} ({message.author.id})")
+        embed.add_field(name=await testo_guild(message.guild, "clear_canale"), value=message.channel.mention)
+        embed.add_field(name=await testo_guild(message.guild, "channelcontr_motivo"), value=taglia(giudizio.motivo or "-", 300), inline=False)
+        embed.add_field(name=await testo_guild(message.guild, "amdec_messaggio"), value=await testo_guild(message.guild, "snipe_vai_al_messaggio", jump_url=message.jump_url), inline=False)
+        embed.set_footer(text=await testo_guild(message.guild, "ai_moderazione_l_ai_propone_lo_staff_decide"))
         await router.invia_a(dest, message.guild, router.TIPO_AI, embed=embed, allowed_mentions=NESSUNA_MENZIONE)
 
 

@@ -29,7 +29,7 @@ from discord.ext import commands
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.config import config
 from core.database import db
-from core.i18n import lingua_interazione, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.repositories.custom_command_request_repo import (
     CustomCommandRequest,
     custom_command_request_repo,
@@ -73,26 +73,28 @@ def _build_embed(request: CustomCommandRequest, lingua: str = "it") -> discord.E
     return embed
 
 
-class CustomCommandRequestModal(BaseModal, title="Richiedi un nuovo comando"):
-    # discord.ui.Label che avvolge il TextInput — pattern corretto e
-    # non deprecato, stesso schema già verificato e in uso in
-    # StaffReplyModal (cogs/security/spam_trap.py).
-    command_name_label = discord.ui.Label(
-        text="Nome del comando",
-        component=discord.ui.TextInput(placeholder="/esempio", max_length=100),
-    )
-    description_label = discord.ui.Label(
-        text="Descrizione",
-        component=discord.ui.TextInput(style=discord.TextStyle.paragraph, max_length=500),
-    )
-    example_label = discord.ui.Label(
-        text="Esempio d'uso",
-        component=discord.ui.TextInput(placeholder="/esempio parametro", max_length=200),
-    )
+class CustomCommandRequestModal(BaseModal):
+    """La finestra per chiedere un nuovo comando. I testi dei campi sono nella lingua di chi la apre."""
 
-    def __init__(self, cog: "CustomCommandRequestsCog") -> None:
-        super().__init__()
+    def __init__(self, cog: "CustomCommandRequestsCog", lingua: str = "it") -> None:
+        super().__init__(title=t("custom_command_requests_richiedi_un_nuovo_comando", lingua))
         self.cog = cog
+        # discord.ui.Label che avvolge il TextInput — pattern corretto e non deprecato,
+        # stesso schema già verificato e in uso in StaffReplyModal (cogs/security/spam_trap.py).
+        self.command_name_label = discord.ui.Label(
+            text=t("custom_command_requests_nome_del_comando", lingua),
+            component=discord.ui.TextInput(placeholder=t("custom_command_requests_esempio", lingua), max_length=100),
+        )
+        self.description_label = discord.ui.Label(
+            text=t("custom_command_requests_descrizione", lingua),
+            component=discord.ui.TextInput(style=discord.TextStyle.paragraph, max_length=500),
+        )
+        self.example_label = discord.ui.Label(
+            text=t("custom_command_requests_esempio_d_uso", lingua),
+            component=discord.ui.TextInput(placeholder=t("custom_command_requests_esempio_parametro", lingua), max_length=200),
+        )
+        for etichetta in (self.command_name_label, self.description_label, self.example_label):
+            self.add_item(etichetta)
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
         await self.cog.handle_modal_submit(
@@ -186,9 +188,10 @@ class CustomCommandRequestsCog(CogConGruppi, commands.Cog):
             richiedente = self.bot.get_user(request.user_id) or await self.bot.fetch_user(
                 request.user_id
             )
-            esito = "approvata ✅" if new_status == APPROVED else "rifiutata ❌"
+            lingua = await lingua_risposta(interaction.guild.id if interaction.guild else None, request.user_id)
+            esito = t("custom_command_requests_approvata" if new_status == APPROVED else "custom_command_requests_rifiutata", lingua)
             await richiedente.send(
-                f"La tua richiesta per il comando `{request.command_name}` è stata {esito}.",
+                t("custom_command_requests_richiesta_decisa", lingua, command_name=request.command_name, esito=esito),
                 allowed_mentions=discord.AllowedMentions.none(),
             )
         except discord.HTTPException:
@@ -263,7 +266,7 @@ class CustomCommandRequestsCog(CogConGruppi, commands.Cog):
         "utility", nome="richiedi-comando", descrizione="Proponi un nuovo comando per il bot."
     )
     async def request_custom_command(self, interaction: discord.Interaction) -> None:
-        await interaction.response.send_modal(CustomCommandRequestModal(self))
+        await interaction.response.send_modal(CustomCommandRequestModal(self, await lingua_interazione(interaction)))
 
     @comando_di_gruppo(
         "owner",

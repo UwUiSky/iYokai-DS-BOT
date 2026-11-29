@@ -28,6 +28,7 @@ from core.safe_image import MAX_IMAGE_BYTES, run_image_task
 from core.repositories.ai_repo import ai_repo
 from core.repositories.leveling_repo import leveling_repo
 from core.ui_base import BaseView
+from core.i18n import testo_per
 
 logger = logging.getLogger("iyokai.ai_images")
 
@@ -47,7 +48,7 @@ class _ImmagineView(BaseView):
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         if interaction.user.id != self.autore_id:
-            await interaction.response.send_message("Solo chi ha chiesto l'immagine usa questi bottoni.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_images_solo_chi_ha_chiesto_l_immagine_usa"), ephemeral=True)
             return False
         return await super().interaction_check(interaction)
 
@@ -76,16 +77,16 @@ async def genera(interaction: discord.Interaction, prompt: str, variante: int = 
     testo = prompt if variante == 1 else f"{prompt} (variante {variante}, composizione diversa)"
     risposta, locale = await chiedi(richiesta_da(interaction, "immagina", "immagine", testo, riusa=False))
     if risposta is None or not risposta.immagine:
-        await interaction.followup.send(locale or "Il servizio non ha restituito un'immagine.", ephemeral=True)
+        await interaction.followup.send(locale or await testo_per(interaction, "ai_images_il_servizio_non_ha_restituito_un_2"), ephemeral=True)
         return
     try:
         immagine = await run_image_task(ripulisci, risposta.immagine)  # AI-004: controllo dopo la generazione
     except ImmagineNonValida:
-        await interaction.followup.send("Il servizio non ha restituito un'immagine valida.", ephemeral=True)
+        await interaction.followup.send(await testo_per(interaction, "ai_images_il_servizio_non_ha_restituito_un"), ephemeral=True)
         return
     embed = discord.Embed(description=prompt[:300], color=discord.Color.blurple())
     embed.set_image(url="attachment://immagine.png")
-    embed.set_footer(text="Immagine generata dall'AI")
+    embed.set_footer(text=await testo_per(interaction, "ai_images_immagine_generata_dall_ai", pubblica=True))
     await interaction.followup.send(
         embed=embed, file=discord.File(io.BytesIO(immagine), filename="immagine.png"),
         view=_ImmagineView(interaction.user.id, prompt, immagine, variante),
@@ -107,13 +108,13 @@ class AiImmaginiCog(CogConGruppi, commands.Cog):
     @app_commands.describe(immagine="PNG, JPEG, WEBP o GIF (fino a 8 MB)")
     async def ingrandisci(self, interaction: discord.Interaction, immagine: discord.Attachment) -> None:
         if (immagine.content_type or "").split(";")[0] not in _TIPI_IMMAGINE or immagine.size > MAX_IMAGE_BYTES:
-            await interaction.response.send_message("Serve un'immagine PNG, JPEG, WEBP o GIF fino a 8 MB.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_images_serve_un_immagine_png_jpeg_webp_o"), ephemeral=True)
             return
         await interaction.response.defer(thinking=True)
         try:
             dati = await immagine.read()
         except discord.HTTPException:
-            await interaction.followup.send("Non riesco a scaricare l'immagine.", ephemeral=True)
+            await interaction.followup.send(await testo_per(interaction, "ai_images_non_riesco_a_scaricare_l_immagine"), ephemeral=True)
             return
         await _manda_ingrandita(interaction, dati)
 
@@ -123,15 +124,14 @@ class AiImmaginiCog(CogConGruppi, commands.Cog):
         cfg = await ai_repo.get_config(interaction.guild_id)
         prezzo = cfg.prezzo_pacchetto_immagini
         if prezzo <= 0:
-            await interaction.response.send_message("In questo server i pacchetti di immagini non sono in vendita.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_images_in_questo_server_i_pacchetti_di"), ephemeral=True)
             return
         if not await leveling_repo.spend_coins(interaction.guild_id, interaction.user.id, prezzo):
-            await interaction.response.send_message(f"Servono {prezzo} monete.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_images_servono_monete", prezzo=prezzo), ephemeral=True)
             return
         totale = await ai_repo.crediti_aggiungi(interaction.guild_id, interaction.user.id, IMMAGINI_PER_PACCHETTO)
         await interaction.response.send_message(
-            f"Fatto: {IMMAGINI_PER_PACCHETTO} immagini in più per {prezzo} monete. Ne hai {totale} da usare "
-            "quando finisce la quota della settimana.", ephemeral=True,
+            await testo_per(interaction, "ai_images_fatto_immagini_in_piu_per_monete", immagini_per_pacchetto=IMMAGINI_PER_PACCHETTO, prezzo=prezzo, totale=totale), ephemeral=True,
         )
 
 

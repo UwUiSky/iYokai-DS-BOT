@@ -32,6 +32,7 @@ from core.database import db
 from core.premium import guild_has_premium_access, registry
 from core.repositories.ai_repo import ai_repo
 from core.ui_base import BaseView
+from core.i18n import t, testo_per
 
 logger = logging.getLogger("iyokai.ai_ricerca")
 
@@ -80,9 +81,9 @@ async def risposta_locale(
     decisione = logica.scegli_strada(domanda, comandi, voci)
     if decisione.strada is logica.Strada.SCOPERTA:
         testo = logica.elenco_scoperta(comandi, await eventi_in_corso(guild_id))
-        titolo = "Cosa puoi fare qui"
+        titolo = await testo_per(interaction, "ai_assistente_cosa_puoi_fare_qui")
     elif decisione.strada is logica.Strada.FAQ:
-        testo, titolo = decisione.testo, "Dalla guida del server"
+        testo, titolo = decisione.testo, await testo_per(interaction, "ai_assistente_dalla_guida_del_server")
     else:
         return False
     await interaction.response.defer(ephemeral=True)
@@ -144,35 +145,35 @@ async def moduli_spenti_per_ai(
 
 # ---------------------------------------------------------------- bottoni
 class _AttivaModulo(discord.ui.Button):
-    def __init__(self, modulo: str) -> None:
+    def __init__(self, modulo: str, lingua: str = "it") -> None:
         voce = registry.get(modulo)
         nome = getattr(voce, "display_name", modulo)
-        super().__init__(label=f"Attiva «{nome}»"[:80], style=discord.ButtonStyle.success)
+        super().__init__(label=t("ai_assistente_attiva_modulo", lingua, nome=nome)[:80], style=discord.ButtonStyle.success)
         self.modulo = modulo
 
     async def callback(self, interaction: discord.Interaction) -> None:
         if interaction.guild_id is None or not await puo_usare(interaction, Livello.ADMIN):
-            await interaction.response.send_message("Solo chi amministra il server può accendere un modulo.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_assistente_solo_chi_amministra_il_server_puo"), ephemeral=True)
             return
         try:
             await imposta_modulo(interaction.client, interaction.guild_id, self.modulo, True, interaction.user.id)
         except ImpostazioneNonValida:  # modulo di sicurezza senza il livello SECURITY
-            await interaction.response.send_message("Per i moduli di sicurezza serve il permesso «Amministratore».", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_assistente_per_i_moduli_di_sicurezza_serve_il"), ephemeral=True)
             return
         self.disabled = True
         await interaction.response.edit_message(view=self.view)
-        await interaction.followup.send(f"Modulo «{self.modulo}» acceso.", ephemeral=True)
+        await interaction.followup.send(await testo_per(interaction, "ai_assistente_modulo_acceso", modulo=self.modulo), ephemeral=True)
 
 
 class _ConfiguraTutto(discord.ui.Button):
-    def __init__(self, moduli: list[str], testo_passi: str) -> None:
-        super().__init__(label="Configura tutto", style=discord.ButtonStyle.primary)
+    def __init__(self, moduli: list[str], testo_passi: str, lingua: str = "it") -> None:
+        super().__init__(label=t("ai_assistente_configura_tutto", lingua), style=discord.ButtonStyle.primary)
         self.moduli = moduli
         self.testo_passi = testo_passi
 
     async def callback(self, interaction: discord.Interaction) -> None:
         if interaction.guild_id is None or not await puo_usare(interaction, Livello.ADMIN):
-            await interaction.response.send_message("Solo chi amministra il server può configurare.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_assistente_solo_chi_amministra_il_server_puo_2"), ephemeral=True)
             return
         acceso = []
         for modulo in self.moduli:
@@ -183,8 +184,12 @@ class _ConfiguraTutto(discord.ui.Button):
                 continue  # modulo di sicurezza senza il livello SECURITY
         self.disabled = True
         await interaction.response.edit_message(view=self.view)
-        intro = f"Moduli accesi: {', '.join(acceso)}.\n" if acceso else "I moduli necessari sono già accesi.\n"
-        await interaction.followup.send(taglia(intro + "Ora lancia i passi, uno alla volta:\n" + self.testo_passi, 1900), ephemeral=True)
+        intro = (
+            await testo_per(interaction, "ai_assistente_moduli_accesi", moduli=", ".join(acceso)) if acceso
+            else await testo_per(interaction, "ai_assistente_i_moduli_necessari_sono_gia_accesi")
+        )
+        passi = await testo_per(interaction, "ai_assistente_ora_lancia_i_passi")
+        await interaction.followup.send(taglia(f"{intro}\n{passi}\n{self.testo_passi}", 1900), ephemeral=True)
 
 
 class AssistenteView(BaseView):
@@ -236,22 +241,22 @@ async def arricchisci(
         return ricerca.menzione(c.percorso, ids)
 
     if citati and stati:
-        esito.campi.append(("Stato", "\n".join(logica.riga_con_stato(menzione(c), stati[c.percorso]) for c in citati)))
+        esito.campi.append((t("ai_assistente_stato", lingua), "\n".join(logica.riga_con_stato(menzione(c), stati[c.percorso]) for c in citati)))
     if vicini:
-        esito.campi.append(("Alternative", logica.testo_vicini(
+        esito.campi.append((t("ai_assistente_alternative", lingua), logica.testo_vicini(
             [(f"{menzione(v)} ({stati[v.percorso].etichetta})" if stati else menzione(v), f) for v, f in vicini]
         )))
     if guild_id is not None and stati:
         for modulo in logica.moduli_da_proporre(stati[c.percorso] for c in citati):
-            esito.bottoni.append(_AttivaModulo(modulo))
+            esito.bottoni.append(_AttivaModulo(modulo, lingua))
     if guild_id is not None and logica.richiesta_composta(domanda):
         passi = await piano_in_passi(interaction, domanda, comandi_livelli, guild_id)
         if passi:
             menzioni = {p.comando.percorso: menzione(p.comando) for p in passi}
             testo = logica.testo_piano(passi, menzioni)
-            esito.campi.append(("Passi", taglia(testo, 1000)))
+            esito.campi.append((t("ai_assistente_passi", lingua), taglia(testo, 1000)))
             moduli = logica.moduli_del_piano(passi, [m.name for m in registry.all_modules()])
-            esito.bottoni.append(_ConfiguraTutto(moduli, testo))
+            esito.bottoni.append(_ConfiguraTutto(moduli, testo, lingua))
     if citati:
         try:
             if await ai_repo.traguardo_assegna(interaction.user.id, CODICE_TRAGUARDO):

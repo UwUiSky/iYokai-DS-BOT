@@ -33,6 +33,7 @@ from core.music_settings_logic import load_music_settings, title_blocked, track_
 from core.music_sound_logic import PausaUtente
 from cogs.music.player import SG_CODA
 
+FONTE_TESTI = "LRCLIB"  # nome del servizio dei testi: un nome proprio, uguale in ogni lingua
 logger = logging.getLogger("iyokai.music.controllo")
 
 SG_BRANO = ("brano", "Posizione nel brano e ricerca con scelta.")
@@ -351,7 +352,7 @@ class MusicControlloCog(CogConGruppi, commands.Cog):
             description=tronca_testo(grezzo),
             color=discord.Color.blurple(),
         )
-        embed.set_footer(text="LRCLIB")
+        embed.set_footer(text=FONTE_TESTI)
         await interaction.followup.send(embed=embed, ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
     @comando_di_gruppo(

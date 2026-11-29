@@ -36,7 +36,7 @@ async def _utente_o_server_in_blacklist(interaction: discord.Interaction) -> boo
     if await blacklist_repo.is_user_blacklisted(interaction.user.id):
         try:
             await interaction.response.send_message(
-                "Sei stato bloccato dall'uso di questo bot.", ephemeral=True
+                await testo_per(interaction, "ui_base_sei_stato_bloccato"), ephemeral=True
             )
         except discord.HTTPException:
             pass

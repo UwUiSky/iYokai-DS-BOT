@@ -26,6 +26,7 @@ from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.premium import requires_module
 from core.repositories.ai_repo import Personaggio, ai_repo
 from core.ui_base import BaseModal
+from core.i18n import lingua_interazione, t, testo_per
 
 MAX_PERSONAGGI = 25
 
@@ -35,16 +36,21 @@ def scheda_personaggio(p: Personaggio) -> str:
     return "\n".join(x for x in parti if not x.endswith(": "))
 
 
-class _PersonaggioModal(BaseModal, title="Nuovo personaggio AI"):
-    nome = discord.ui.TextInput(label="Nome", max_length=40)
-    biografia = discord.ui.TextInput(label="Biografia", style=discord.TextStyle.paragraph, max_length=800)
-    tratti = discord.ui.TextInput(label="Carattere", required=False, max_length=300)
-    gusti = discord.ui.TextInput(label="Cosa ama e cosa odia", required=False, max_length=300)
-    fatti = discord.ui.TextInput(label="Fatti da ricordare", style=discord.TextStyle.paragraph, required=False, max_length=600)
+class _PersonaggioModal(BaseModal):
+    nome = discord.ui.TextInput(label="-", max_length=40)
+    biografia = discord.ui.TextInput(label="-", style=discord.TextStyle.paragraph, max_length=800)
+    tratti = discord.ui.TextInput(label="-", required=False, max_length=300)
+    gusti = discord.ui.TextInput(label="-", required=False, max_length=300)
+    fatti = discord.ui.TextInput(label="-", style=discord.TextStyle.paragraph, required=False, max_length=600)
+
+    def __init__(self, lingua: str = "it") -> None:
+        super().__init__(title=t("ai_lore_modale_titolo", lingua))
+        for campo in ("nome", "biografia", "tratti", "gusti", "fatti"):
+            getattr(self, campo).label = t(f"ai_lore_modale_{campo}", lingua)
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
         if len(await ai_repo.personaggi(interaction.guild_id)) >= MAX_PERSONAGGI:
-            await interaction.response.send_message(f"Il server ha già {MAX_PERSONAGGI} personaggi.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_lore_il_server_ha_gia_personaggi", max_personaggi=MAX_PERSONAGGI), ephemeral=True)
             return
         creato = await ai_repo.personaggio_crea(
             interaction.guild_id, interaction.user.id, self.nome.value.strip(),
@@ -52,10 +58,10 @@ class _PersonaggioModal(BaseModal, title="Nuovo personaggio AI"):
             gusti=self.gusti.value.strip(), fatti=self.fatti.value.strip(),
         )
         if creato is None:
-            await interaction.response.send_message("Esiste già un personaggio con questo nome.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_lore_esiste_gia_un_personaggio_con"), ephemeral=True)
             return
         await interaction.response.send_message(
-            f"Personaggio «{creato.nome}» creato. Un amministratore lo rende disponibile con `/admin-ai personaggio`.",
+            await testo_per(interaction, "ai_lore_personaggio_creato_un", nome=creato.nome),
             ephemeral=True, allowed_mentions=NESSUNA_MENZIONE,
         )
 
@@ -83,12 +89,14 @@ class AiLoreCog(CogConGruppi, commands.Cog):
             lore = await lore_del_server(interaction.guild_id, cfg)
             await interaction.followup.send(f"{locale}\n\n{taglia(lore, 1500)}" if lore else locale, ephemeral=True)
             return
-        await interaction.followup.send(embed=embed_risposta(argomento, risposta.testo, da_cache=risposta.da_cache), ephemeral=True)
+        await interaction.followup.send(embed=embed_risposta(argomento, risposta.testo, da_cache=risposta.da_cache, lingua=await lingua_interazione(interaction)),
+            ephemeral=True,
+        )
 
     @comando_di_gruppo("ai", nome="crea-personaggio", descrizione="Crea un personaggio AI con cui chattare.")
     @requires_module(MODULO_AI)
     async def crea_personaggio(self, interaction: discord.Interaction) -> None:
-        await interaction.response.send_modal(_PersonaggioModal())
+        await interaction.response.send_modal(_PersonaggioModal(await lingua_interazione(interaction)))
 
     @comando_di_gruppo("ai", nome="personaggio", descrizione="Parla con un personaggio AI del server.")
     @app_commands.describe(nome="Il personaggio", messaggio="Cosa gli dici")
@@ -99,7 +107,7 @@ class AiLoreCog(CogConGruppi, commands.Cog):
     ) -> None:
         p = await ai_repo.personaggio(interaction.guild_id, nome)
         if p is None or not p.installato:
-            await interaction.response.send_message("Personaggio non disponibile in questo server.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_lore_personaggio_non_disponibile_in"), ephemeral=True)
             return
         await interaction.response.defer()
         risposta, locale = await chiedi(richiesta_da(

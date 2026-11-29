@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import discord
 
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.ui_base import BaseModal, BaseView
 
 NOME_COG = "VoiceTempCog"
@@ -28,9 +28,9 @@ async def _no_cog(interaction: discord.Interaction) -> None:
 
 
 class _FinestraNome(BaseModal):
-    def __init__(self) -> None:
-        super().__init__(title="Nuovo nome del canale", timeout=300)
-        self.nome = discord.ui.TextInput(label="Nome", min_length=1, max_length=MAX_NOME)
+    def __init__(self, lingua: str = "it") -> None:
+        super().__init__(title=t("pannello_voce_nuovo_nome_del_canale", lingua), timeout=300)
+        self.nome = discord.ui.TextInput(label=t("pannello_voce_nome", lingua), min_length=1, max_length=MAX_NOME)
         self.add_item(self.nome)
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
@@ -41,9 +41,9 @@ class _FinestraNome(BaseModal):
 
 
 class _FinestraLimite(BaseModal):
-    def __init__(self) -> None:
-        super().__init__(title="Limite di utenti", timeout=300)
-        self.limite = discord.ui.TextInput(label="Numero da 0 a 99 (0 = nessun limite)", min_length=1, max_length=2)
+    def __init__(self, lingua: str = "it") -> None:
+        super().__init__(title=t("pannello_voce_limite_di_utenti", lingua), timeout=300)
+        self.limite = discord.ui.TextInput(label=t("pannello_voce_numero_da_0_a_99", lingua), min_length=1, max_length=2)
         self.add_item(self.limite)
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
@@ -98,11 +98,11 @@ class PannelloVocaleView(BaseView):
 
     @discord.ui.button(label="Rinomina", emoji="✏️", style=discord.ButtonStyle.secondary, custom_id="iyokai_voice_panel_rename", row=0)
     async def rinomina(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
-        await interaction.response.send_modal(_FinestraNome())
+        await interaction.response.send_modal(_FinestraNome(await lingua_interazione(interaction)))
 
     @discord.ui.button(label="Limite", emoji="👥", style=discord.ButtonStyle.secondary, custom_id="iyokai_voice_panel_limit", row=0)
     async def limite(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
-        await interaction.response.send_modal(_FinestraLimite())
+        await interaction.response.send_modal(_FinestraLimite(await lingua_interazione(interaction)))
 
     @discord.ui.button(label="Blocca", emoji="🔒", style=discord.ButtonStyle.secondary, custom_id="iyokai_voice_panel_lock", row=0)
     async def blocca(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:

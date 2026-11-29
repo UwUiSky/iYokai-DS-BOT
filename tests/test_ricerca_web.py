@@ -98,7 +98,10 @@ async def test_spenta_dice_che_serve_la_configurazione(repo):
     imposta_ricerca_web(RicercaWeb(None))
     i = _inter()
     await cog.risposta_con_ricerca(i, "capitale", G)
-    assert cog.NON_ATTIVA == i.response.send_message.call_args.args[0]
+    from core.i18n import t
+
+    # NON_ATTIVA è la chiave del testo: chi risponde la traduce nella lingua di chi legge (qui l'italiano).
+    assert i.response.send_message.call_args.args[0] == t(cog.NON_ATTIVA, "it")
 
 
 async def test_con_ai_ferma_restano_i_risultati_e_con_ai_c_e_il_riassunto(repo):

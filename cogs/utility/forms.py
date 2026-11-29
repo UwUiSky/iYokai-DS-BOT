@@ -21,7 +21,7 @@ from discord.ext import commands
 from core.command_access import Livello, autocomplete_protetto
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
-from core.i18n import lingua_interazione, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.nome_logic import normalizza_nome
 from core.form_logic import (
     ACCEPTED, MAX_MODULI, MAX_NOME, MAX_RISPOSTA, MAX_TITOLO, REJECTED,
@@ -144,9 +144,10 @@ class FormsCog(CogConGruppi, commands.Cog):
         membro = guild.get_member(user_id) if guild is not None else None
         if membro is None:
             return
-        esito = "accettata" if stato == ACCEPTED else "rifiutata"
+        lingua = await lingua_risposta(guild.id, membro.id)
+        esito = t("forms_accettata" if stato == ACCEPTED else "forms_rifiutata", lingua)
         try:
-            await membro.send(f"La tua candidatura «{form.title}» su {guild.name} è stata {esito}.")
+            await membro.send(t("forms_candidatura_decisa", lingua, title=form.title, name=guild.name, esito=esito))
         except discord.HTTPException:
             pass  # DM chiusi: non è un errore
 

@@ -16,6 +16,7 @@ import logging
 import discord
 from discord.ext import commands, tasks
 
+from core.i18n import testo_guild
 from core.bot_ready import attendi_bot_pronto
 from core.database import db
 from core.giro_periodico import giro_periodico
@@ -82,7 +83,7 @@ async def _giro(bot: commands.Bot, guild_id: int, channel_id: int, ultimo_id: in
     if not (permessi.view_channel and permessi.send_messages and permessi.embed_links):
         return  # il lotto resta: si riprova al giro dopo
     lotto = [(r["id"], r["user_id"], r["delta"], r["motivo"]) for r in righe]
-    embed = discord.Embed(title="Registro dei movimenti di monete", description=riepilogo(lotto), color=discord.Color.dark_gold())
+    embed = discord.Embed(title=await testo_guild(guild, "economia_registro_registro_dei_movimenti"), description=riepilogo(lotto), color=discord.Color.dark_gold())
     try:
         await canale.send(embed=embed, allowed_mentions=discord.AllowedMentions.none())
     except discord.HTTPException:

@@ -18,6 +18,7 @@ from urllib.parse import urlsplit
 
 import discord
 
+from core.i18n import lingua_risposta, t
 from core.alert_messaggio_logic import embed_da_modello, embed_predefinito
 from core.embed_builder_logic import da_json
 from core.ui_base import BaseView
@@ -133,11 +134,11 @@ def testo_con_menzione(testo: str, opz: AlertOptions) -> str:
     return testo[:MAX_MESSAGGIO]
 
 
-def vista_guarda(url: str | None, opz: AlertOptions) -> discord.ui.View | None:
+def vista_guarda(url: str | None, opz: AlertOptions, lingua: str = "it") -> discord.ui.View | None:
     if not opz.watch_button or not url or not url.startswith(("https://", "http://")) or len(url) > MAX_URL_BOTTONE:
         return None
     vista = BaseView(timeout=None)
-    vista.add_item(discord.ui.Button(label="Guarda", style=discord.ButtonStyle.link, url=url))
+    vista.add_item(discord.ui.Button(label=t("alert_options_guarda", lingua), style=discord.ButtonStyle.link, url=url))
     return vista
 
 
@@ -160,7 +161,7 @@ async def invia_alert(canale, testo: str, opz: AlertOptions, url: str | None = N
     Con `valori` e formato «embed» (o un embed salvato) il testo diventa un embed: nel messaggio resta solo il ruolo.
     """
     kwargs = {"allowed_mentions": menzioni_avviso(opz)}
-    vista = vista_guarda(url, opz)
+    vista = vista_guarda(url, opz, await lingua_risposta(getattr(getattr(canale, "guild", None), "id", None), pubblica=True))
     if vista is not None:
         kwargs["view"] = vista
     contenuto = testo_con_menzione(testo, opz)

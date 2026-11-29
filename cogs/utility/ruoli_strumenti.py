@@ -468,10 +468,13 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
         operazione.task = asyncio.create_task(
             self._esegui_massa(guild, ruolo, membri, operazione, canale, motivo_audit(interaction.user, "Operazione di massa"))
         )
-        verbo = "dare" if azione == AZIONE_DAI else "togliere"
+        verbo = await testo_per(interaction, "ruoli_strumenti_verbo_dare" if azione == AZIONE_DAI else "ruoli_strumenti_verbo_togliere")
         await interaction.followup.send(
-            f"Avviata: {verbo} {ruolo.mention} a {len(membri)} membri, {stima_in_parole(stima_secondi(len(membri)))}. "
-            f"Avviso finale in {getattr(canale, 'mention', 'questo canale')}. Per fermarla: /admin-ruoli massa-ferma.",
+            await testo_per(
+                interaction, "ruoli_strumenti_massa_avviata", verbo=verbo, mention=ruolo.mention, quanti=len(membri),
+                stima=stima_in_parole(stima_secondi(len(membri))),
+                canale=getattr(canale, "mention", None) or await testo_per(interaction, "ruoli_strumenti_questo_canale"),
+            ),
             ephemeral=True,
             allowed_mentions=NESSUNA_MENZIONE,
         )

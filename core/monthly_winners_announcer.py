@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 import discord
 from discord.ext import commands, tasks
 
+from core.i18n import lingua_risposta, t, testo_guild
 from core.bot_ready import attendi_bot_pronto
 from core.monthly_winners_logic import (
     PODIUM_SIZE,
@@ -78,8 +79,9 @@ class MonthlyWinnersAnnouncer:
             )
 
             embed = discord.Embed(title=titolo, color=discord.Color.gold())
-            embed.add_field(name="✨ Più XP", value=podio_xp, inline=False)
-            embed.add_field(name="💰 Più coin", value=podio_coin, inline=False)
+            lingua = await lingua_risposta(config.guild_id, pubblica=True)
+            embed.add_field(name=t("monthly_winners_piu_xp", lingua), value=podio_xp, inline=False)
+            embed.add_field(name=t("monthly_winners_piu_coin", lingua), value=podio_coin, inline=False)
 
             try:
                 await canale.send(embed=embed)
@@ -109,7 +111,7 @@ class MonthlyWinnersAnnouncer:
                 continue
             top_xp = await leveling_repo.top_xp_period(conf.guild_id, limit=POSIZIONI, period=settimana)
             embed = discord.Embed(
-                title=f"🏆 Top {POSIZIONI} della settimana {settimana}",
+                title=await testo_guild(guild, "monthly_winners_top_della_settimana", posizioni=POSIZIONI, settimana=settimana),
                 description=testo_top([(v.user_id, v.amount) for v in top_xp], "XP"),
                 color=discord.Color.gold(),
             )

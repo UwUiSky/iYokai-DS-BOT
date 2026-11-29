@@ -65,6 +65,7 @@ from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.safe_image import MAX_IMAGE_BYTES, run_image_task
 from core.xkcd_fetcher import xkcd_service
 
+FONTE_FOTO = "Pixabay"  # nome della fonte delle foto: un nome proprio, uguale in ogni lingua
 MODULE_FUN = "fun"
 PAUSA_RICERCA_IMMAGINI_SECONDI = 10
 MAX_UTENTI_NELLA_PAUSA = 1000
@@ -260,15 +261,14 @@ class EntertainmentCog(CogConGruppi, commands.Cog):
         scelta_bot, esito = play_rps(scelta.value, self._rng)
 
         if esito == "vittoria":
-            titolo = "🎉 Hai vinto!"
+            titolo = await testo_per(interaction, "fun_entertainment_rps_vinto", pubblica=True)
         elif esito == "sconfitta":
-            titolo = "😔 Hai perso."
+            titolo = await testo_per(interaction, "fun_entertainment_rps_perso", pubblica=True)
         else:
-            titolo = "🤝 Pareggio!"
+            titolo = await testo_per(interaction, "fun_entertainment_rps_pareggio", pubblica=True)
 
         await interaction.response.send_message(
-            f"{titolo}\nTu: {_RPS_CHOICE_DISPLAY[scelta.value]} — "
-            f"Bot: {_RPS_CHOICE_DISPLAY[scelta_bot]}"
+            await testo_per(interaction, "fun_entertainment_tu_bot", pubblica=True, titolo=titolo, tu=_RPS_CHOICE_DISPLAY[scelta.value], bot=_RPS_CHOICE_DISPLAY[scelta_bot])
         )
 
     @comando_di_gruppo("fun", nome="8ball", descrizione="Fai una domanda alla palla magica 8.")
@@ -282,7 +282,7 @@ class EntertainmentCog(CogConGruppi, commands.Cog):
         risposta = answer_8ball(self._rng)
         embed = discord.Embed(
             title=await testo_per(interaction, "entertainmen_palla_magica", pubblica=True),
-            description=f"**Domanda:** {domanda}\n**Risposta:** {risposta}",
+            description=await testo_per(interaction, "fun_entertainment_domanda_risposta", pubblica=True, domanda=domanda, risposta=risposta),
             color=discord.Color.dark_purple(),
         )
         await interaction.response.send_message(
@@ -481,7 +481,7 @@ class EntertainmentCog(CogConGruppi, commands.Cog):
             nome_file = f"uccello{i}.{foto.estensione}"
             embed = discord.Embed(title=titolo if not embeds else None, url=foto.pagina, color=discord.Color.orange())
             embed.set_image(url=f"attachment://{nome_file}")
-            embed.set_footer(text="Pixabay")
+            embed.set_footer(text=FONTE_FOTO)
             embeds.append(embed)
             file.append(discord.File(io.BytesIO(foto.dati), filename=nome_file))
         if not embeds:

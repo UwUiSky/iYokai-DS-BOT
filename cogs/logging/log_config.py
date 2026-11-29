@@ -28,7 +28,7 @@ from core import channel_router as router
 from core.channel_router import DESCRIZIONE_TIPO, SETTING_LOG_CHANNEL, TIPI_LOG, TIPO_EVENTI
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.message_log_logic import (
     GENERI_IGNORA,
     IGNORATI_MAX_PER_SERVER,
@@ -75,12 +75,13 @@ def _riservato(guild: discord.Guild) -> dict:
 class VistaEventi(BaseView):
     """LOG-017: un menu con gli interruttori (24, entrano in uno) e le scelte rapide."""
 
-    def __init__(self, autore_id: int, guild_id: int, spenti: frozenset[str]) -> None:
+    def __init__(self, autore_id: int, guild_id: int, spenti: frozenset[str], lingua: str = "it") -> None:
         super().__init__(timeout=300)
         self.autore_id = autore_id
         self.guild_id = guild_id
+        self.lingua = lingua
         self.menu = discord.ui.Select(
-            placeholder="Eventi accesi",
+            placeholder=t("log_config_eventi_accesi", lingua),
             min_values=0,
             max_values=len(INTERRUTTORI),
             options=[
@@ -103,7 +104,7 @@ class VistaEventi(BaseView):
     async def _salva(self, interaction: discord.Interaction, spenti: frozenset[str]) -> None:
         await log_eventi_repo.imposta(self.guild_id, spenti)
         await interaction.response.edit_message(
-            content=testo_eventi(spenti), view=VistaEventi(self.autore_id, self.guild_id, spenti)
+            content=testo_eventi(spenti), view=VistaEventi(self.autore_id, self.guild_id, spenti, self.lingua)
         )
 
     async def _scelti(self, interaction: discord.Interaction) -> None:
@@ -182,15 +183,16 @@ class LogConfigCog(CogConGruppi, commands.Cog):
         mancano = permessi_mancanti(forum.permissions_for(guild.me), log_forum_service.PERMESSI_FORUM)
         if mancano:
             await interaction.response.send_message(
-                f"Nel forum {forum.mention} mi mancano dei permessi: " + ", ".join(mancano), ephemeral=True
+                await testo_per(interaction, "log_config_nel_forum_mi_mancano_dei", mention=forum.mention, permessi=", ".join(mancano)), ephemeral=True
             )
             return
         await repo.imposta_forum(guild.id, dimensione, forum.id)
         log_forum_service.invalida(guild.id)
-        cosa = "ogni canale" if dimensione == DIM_CANALI else "ogni caso di moderazione"
+        cosa = await testo_per(
+            interaction, "log_config_cosa_canale" if dimensione == DIM_CANALI else "log_config_cosa_caso"
+        )
         await interaction.response.send_message(
-            f"Fatto: in {forum.mention} nasce un post per {cosa} (al massimo {MAX_POST_PER_DIMENSIONE}), "
-            "al primo evento. I log di sempre non cambiano. Il modulo dei log deve essere attivo.",
+            await testo_per(interaction, "log_config_fatto_in_nasce_un_post", mention=forum.mention, cosa=cosa, massimo=MAX_POST_PER_DIMENSIONE),
             ephemeral=True,
         )
 
@@ -206,7 +208,7 @@ class LogConfigCog(CogConGruppi, commands.Cog):
         mancano = permessi_mancanti(guild.me.guild_permissions, PERMESSI_CANALI)
         if mancano:
             await interaction.response.send_message(
-                "Mi mancano dei permessi nel server: " + ", ".join(mancano), ephemeral=True
+                await testo_per(interaction, "log_config_mi_mancano_dei_permessi_nel", permessi=", ".join(mancano)), ephemeral=True
             )
             return
         if len(guild.channels) + 1 + len(TIPI_LOG) > MAX_CANALI_SERVER:
@@ -232,14 +234,13 @@ class LogConfigCog(CogConGruppi, commands.Cog):
                 creati.append(f"{canale.mention}: {DESCRIZIONE_TIPO[tipo]}")
         except discord.HTTPException as errore:
             logger.warning("crea-canali non completato (server %s): %s", guild.id, errore)
-            testo = "Non sono riuscito a creare tutti i canali (controlla i miei permessi)."
+            testo = await testo_per(interaction, "log_config_canali_non_creati")
             if creati:
-                testo += "\nCreati:\n" + "\n".join(creati)
+                testo += await testo_per(interaction, "log_config_canali_creati", canali="\n".join(creati))
             await interaction.followup.send(testo, ephemeral=True)
             return
         await interaction.followup.send(
-            "Fatto. Ho creato la categoria privata e questi canali:\n" + "\n".join(creati)
-            + "\nRicorda di attivare il modulo con /admin-bot setup attiva se non l'hai già fatto.",
+            await testo_per(interaction, "log_config_fatto_ho_creato_la_categoria", canali="\n".join(creati)),
             ephemeral=True,
         )
 
@@ -255,7 +256,7 @@ class LogConfigCog(CogConGruppi, commands.Cog):
         mancano = permessi_mancanti(guild.me.guild_permissions, PERMESSI_FORUM)
         if mancano:
             await interaction.response.send_message(
-                "Mi mancano dei permessi nel server: " + ", ".join(mancano), ephemeral=True
+                await testo_per(interaction, "log_config_mi_mancano_dei_permessi_nel", permessi=", ".join(mancano)), ephemeral=True
             )
             return
         if len(guild.channels) + 1 > MAX_CANALI_SERVER:
@@ -449,7 +450,7 @@ class LogConfigCog(CogConGruppi, commands.Cog):
             return
         spenti = await log_eventi_repo.spenti(interaction.guild.id)
         await interaction.response.send_message(
-            testo_eventi(spenti), view=VistaEventi(interaction.user.id, interaction.guild.id, spenti), ephemeral=True
+            testo_eventi(spenti), view=VistaEventi(interaction.user.id, interaction.guild.id, spenti, await lingua_interazione(interaction)), ephemeral=True
         )
 
 

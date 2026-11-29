@@ -30,6 +30,7 @@ from core.nsfw_filter_logic import (
 )
 from core.nsfw_fonti import fonti_nsfw
 from core.repositories.nsfw_repo import NsfwAutopost, NsfwConfig, NsfwInvio, nsfw_repo
+from core.i18n import t
 
 logger = logging.getLogger("iyokai.nsfw")
 
@@ -39,7 +40,7 @@ MINUTI_AUTOPOST = (30, 24 * 60)
 MAX_TENTATIVI = 6
 # Blocchi in tutti i server che un server può causare in 24 ore («Segnala» usato come arma).
 MAX_BLOCCHI_SERVER_GIORNO = 10
-CANALE_NON_AMMESSO = "Questo canale non è segnato come vietato ai minori (NSFW): qui non pubblico nulla."
+CANALE_NON_AMMESSO = "nsfw_servizio_canale_non_ammesso"  # chiave del testo: si traduce con `t(CANALE_NON_AMMESSO, lingua)`
 
 
 @dataclass(frozen=True)
@@ -61,46 +62,46 @@ async def imposta_attivo(guild_id: int, attivo: bool, da: int) -> None:
         await nsfw_repo.togli_autopost(guild_id)
 
 
-async def aggiungi_tag(guild_id: int, testo: str) -> tuple[bool, str]:
+async def aggiungi_tag(guild_id: int, testo: str, lingua: str = "it") -> tuple[bool, str]:
     tag, errore = valida_tag(testo)
     if tag is None:
         return False, errore
     attuali = list((await leggi(guild_id)).tag_permessi)
     if tag in attuali:
-        return False, f"`{tag}` è già nella lista permessa."
+        return False, t("nsfw_servizio_e_gia_nella_lista_permessa", lingua, tag=tag)
     if len(attuali) >= MAX_TAG_PERMESSI:
-        return False, f"La lista permessa ha già {MAX_TAG_PERMESSI} tag: togline uno prima."
+        return False, t("nsfw_servizio_la_lista_permessa_ha_gia_tag", lingua, max_tag_permessi=MAX_TAG_PERMESSI)
     await nsfw_repo.imposta_tag(guild_id, [*attuali, tag])
-    return True, f"`{tag}` aggiunto alla lista permessa."
+    return True, t("nsfw_servizio_aggiunto_alla_lista_permessa", lingua, tag=tag)
 
 
-async def togli_tag(guild_id: int, testo: str) -> tuple[bool, str]:
+async def togli_tag(guild_id: int, testo: str, lingua: str = "it") -> tuple[bool, str]:
     tag = " ".join(testo.lower().split())
     attuali = list((await leggi(guild_id)).tag_permessi)
     if tag not in attuali:
-        return False, f"`{tag[:32]}` non è nella lista permessa."
+        return False, t("nsfw_servizio_non_e_nella_lista_permessa", lingua, tag=tag[:32])
     await nsfw_repo.imposta_tag(guild_id, [t for t in attuali if t != tag])
-    return True, f"`{tag}` tolto dalla lista permessa. Le pubblicazioni automatiche con questo tag si fermano da sole."
+    return True, t("nsfw_servizio_tolto_dalla_lista_permessa_le", lingua, tag=tag)
 
 
-async def imposta_autopost(guild_id: int, canale: object, tag: str, minuti: int, da: int) -> tuple[bool, str]:
+async def imposta_autopost(guild_id: int, canale: object, tag: str, minuti: int, da: int, lingua: str = "it") -> tuple[bool, str]:
     config = await leggi(guild_id)
     if not config.attivo:
-        return False, "L'istanza NSFW non è attiva in questo server."
+        return False, t("nsfw_servizio_l_istanza_nsfw_non_e_attiva_in_2", lingua)
     if not canale_ammesso(canale):
-        return False, CANALE_NON_AMMESSO
+        return False, t(CANALE_NON_AMMESSO, lingua)
     tag = " ".join((tag or "").lower().split())
     if tag and tag not in config.tag_permessi:
-        return False, "Il tag deve essere nella lista permessa del server."
+        return False, t("nsfw_servizio_il_tag_deve_essere_nella_lista", lingua)
     minimo, massimo = MINUTI_AUTOPOST
     if not minimo <= minuti <= massimo:
-        return False, f"L'intervallo va da {minimo} a {massimo} minuti."
+        return False, t("nsfw_servizio_l_intervallo_va_da_a_minuti", lingua, minimo=minimo, massimo=massimo)
     esistenti = await nsfw_repo.elenco_autopost(guild_id)
     if len(esistenti) >= MAX_AUTOPOST_PER_SERVER and all(a.channel_id != canale.id for a in esistenti):
-        return False, f"Al massimo {MAX_AUTOPOST_PER_SERVER} canali con la pubblicazione automatica."
+        return False, t("nsfw_servizio_al_massimo_canali_con_la", lingua, max_autopost_per_server=MAX_AUTOPOST_PER_SERVER)
     await nsfw_repo.salva_autopost(guild_id, canale.id, tag, minuti, da)
-    cosa = f"`{tag}`" if tag else "un tag a caso della lista permessa"
-    return True, f"Pubblicazione automatica in {canale.mention}: {cosa} ogni {minuti} minuti."
+    cosa = f"`{tag}`" if tag else t("nsfw_servizio_un_tag_a_caso_della_lista_permessa", lingua)
+    return True, t("nsfw_servizio_pubblicazione_automatica_in_ogni", lingua, mention=canale.mention, cosa=cosa, minuti=minuti)
 
 
 async def ferma_autopost(guild_id: int, channel_id: int | None) -> int:
@@ -112,7 +113,7 @@ async def elenco_autopost(guild_id: int) -> list[NsfwAutopost]:
 
 
 # ---- scelta, pubblicazione, segnalazione ----
-async def scegli(guild_id: int, tag: str, rng: random.Random | None = None) -> Scelta | str:
+async def scegli(guild_id: int, tag: str, rng: random.Random | None = None, lingua: str = "it") -> Scelta | str:
     """
     Un contenuto che passa tutti i filtri e non è mai uscito nel server; altrimenti il motivo.
     `tag` vuoto: un tag a caso della lista permessa.
@@ -120,15 +121,15 @@ async def scegli(guild_id: int, tag: str, rng: random.Random | None = None) -> S
     rng = rng or random.Random()
     config = await leggi(guild_id)
     if not config.attivo:
-        return "L'istanza NSFW non è attiva in questo server: un admin la accende con /nsfw-admin attiva."
+        return t("nsfw_servizio_l_istanza_nsfw_non_e_attiva_in", lingua)
     tag = " ".join(tag.lower().split())
     if not tag and config.tag_permessi:
         tag = rng.choice(config.tag_permessi)
     if tag not in config.tag_permessi or motivo_vietato(tag) is not None:
-        return "Questo tag non è nella lista permessa del server."
+        return t("nsfw_servizio_questo_tag_non_e_nella_lista", lingua)
     elementi = await fonti_nsfw.cerca(tag)
     if elementi is None:
-        return "La fonte non risponde: riprova tra qualche minuto."
+        return t("nsfw_servizio_la_fonte_non_risponde_riprova_tra", lingua)
     candidati = filtra(elementi, set(config.tag_permessi))
     rng.shuffle(candidati)
     for elemento in candidati[:MAX_TENTATIVI]:
@@ -143,31 +144,31 @@ async def scegli(guild_id: int, tag: str, rng: random.Random | None = None) -> S
         if await nsfw_repo.gia_inviato(guild_id, hash_):
             continue
         return Scelta(elemento, hash_, dati)
-    return "Nessun contenuto nuovo che passi i filtri per questo tag."
+    return t("nsfw_servizio_nessun_contenuto_nuovo_che_passi_i", lingua)
 
 
-def _embed(scelta: Scelta) -> discord.Embed:
+def _embed(scelta: Scelta, lingua: str = "it") -> discord.Embed:
     fonte = FONTI[scelta.elemento.fonte]
-    embed = discord.Embed(title=f"Apri su {fonte.nome}", url=scelta.elemento.url_pagina, color=discord.Color.dark_red())
+    embed = discord.Embed(title=t("nsfw_servizio_apri_su", lingua, nome=fonte.nome), url=scelta.elemento.url_pagina, color=discord.Color.dark_red())
     embed.set_image(url="attachment://anteprima.jpg")
-    embed.set_footer(text=f"{fonte.dichiarazione[:200]} Qualcosa non va? Usa «Segnala».")
+    embed.set_footer(text=t("nsfw_servizio_qualcosa_non_va_usa_segnala", lingua, dichiarazione=fonte.dichiarazione[:200]))
     return embed
 
 
-async def pubblica(canale: object, scelta: Scelta, vista: discord.ui.View | None) -> discord.Message | str:
+async def pubblica(canale: object, scelta: Scelta, vista: discord.ui.View | None, lingua: str = "it") -> discord.Message | str:
     """Invia nel canale. Il canale si ricontrolla QUI, subito prima dell'invio."""
     if not canale_ammesso(canale):
-        return CANALE_NON_AMMESSO
+        return t(CANALE_NON_AMMESSO, lingua)
     try:
         messaggio = await canale.send(
-            embed=_embed(scelta),
+            embed=_embed(scelta, lingua),
             file=discord.File(io.BytesIO(scelta.dati), filename="anteprima.jpg", spoiler=True),
             view=vista,
             allowed_mentions=discord.AllowedMentions.none(),
         )
     except discord.HTTPException as exc:
         logger.warning("Invio NSFW fallito nel canale %s: %s", getattr(canale, "id", "?"), exc.status)
-        return "Non riesco a scrivere in questo canale."
+        return t("nsfw_servizio_non_riesco_a_scrivere_in_questo", lingua)
     e = scelta.elemento
     await nsfw_repo.registra_invio(canale.guild.id, canale.id, messaggio.id, e.fonte, e.id_fonte, scelta.impronta)
     return messaggio

@@ -23,6 +23,7 @@ from core.repositories.activity_stats_repo import activity_stats_repo
 from core.repositories.ai_gioco_repo import ai_gioco_repo
 from core.repositories.ai_repo import ai_repo
 from core.repositories.leveling_repo import leveling_repo
+from core.i18n import lingua_interazione, t, testo_per
 
 GIORNI = 30
 TRAGUARDO_FINALE = "tutti_i_frammenti"
@@ -39,18 +40,18 @@ async def misure_di(guild_id: int, user_id: int, oggi: date | None = None) -> lo
     )
 
 
-def embed_spirito(nome_persona: str, tema: str, aff: dict[str, float], indice: int | None, scelto: bool) -> discord.Embed:
+def embed_spirito(nome_persona: str, tema: str, aff: dict[str, float], indice: int | None, scelto: bool, lingua: str = "it") -> discord.Embed:
     spiriti = logica.spiriti_del_tema(tema)
-    embed = discord.Embed(title=taglia(f"Lo spirito di {nome_persona}", 256), color=discord.Color.teal())
+    embed = discord.Embed(title=taglia(t("ai_spiriti_lo_spirito_di", lingua, nome=nome_persona), 256), color=discord.Color.teal())
     if indice is None:
-        embed.description = "Il tuo spirito non si è ancora svegliato. Scrivi, parla in vocale, torna ogni giorno: lo vedrai arrivare."
+        embed.description = t("ai_spiriti_non_ancora_sveglio", lingua)
     else:
         nome, tratto = spiriti[indice]
         livello = logica.livello_legame(aff)
-        embed.description = f"**{nome}**, {tratto}.\n{logica.titolo(nome, livello)}" + (" (scelto da te)" if scelto else "")
+        embed.description = f"**{nome}**, {tratto}.\n{logica.titolo(nome, livello)}" + (t("ai_spiriti_scelto_da_te", lingua) if scelto else "")
     for i, asse in enumerate(logica.ASSI):
         embed.add_field(name=f"{spiriti[i][0]} ({asse})", value=f"{logica.barra(aff[asse])} {round(aff[asse] * 100)}%", inline=False)
-    embed.set_footer(text="Si conta l'attività degli ultimi 30 giorni. Solo numeri, mai i tuoi messaggi.")
+    embed.set_footer(text=t("ai_spiriti_si_conta_l_attivita_degli_ultimi", lingua))
     return embed
 
 
@@ -79,7 +80,7 @@ class AiSpiritiCog(CogConGruppi, commands.Cog):
         scelto = await ai_gioco_repo.spirito_scelto(g, u)
         indice = logica.ASSI.index(scelto) if scelto in logica.ASSI else logica.spirito_dominante(aff)
         tema, _ = await tema_del_server(g)
-        await interaction.followup.send(embed=embed_spirito(interaction.user.display_name, tema, aff, indice, scelto in logica.ASSI), ephemeral=True)
+        await interaction.followup.send(embed=embed_spirito(interaction.user.display_name, tema, aff, indice, scelto in logica.ASSI, await lingua_interazione(interaction)), ephemeral=True)
 
     @comando_di_gruppo("ai", nome="frammenti", descrizione="I frammenti di lore che hai raccolto.")
     async def frammenti(self, interaction: discord.Interaction) -> None:
@@ -94,7 +95,7 @@ class AiSpiritiCog(CogConGruppi, commands.Cog):
             (f"[x] {f.nome}: {logica.testo_frammento(f, luogo)}" if f.codice in avuti else f"[ ] {f.nome}: {f.come}")
             for f in logica.FRAMMENTI
         ]
-        embed = discord.Embed(title=f"Frammenti: {len(avuti)} su {len(logica.FRAMMENTI)}", description=taglia("\n".join(righe), 3800), color=discord.Color.gold())
+        embed = discord.Embed(title=await testo_per(interaction, "ai_spiriti_frammenti_su", avuti=len(avuti), totali=len(logica.FRAMMENTI)), description=taglia("\n".join(righe), 3800), color=discord.Color.gold())
         if len(avuti) == len(logica.FRAMMENTI):
             await ai_repo.traguardo_assegna(u, TRAGUARDO_FINALE)
             embed.add_field(name=logica.titolo_raro(tema), value=await storia_finale(g, u, tema, luogo), inline=False)

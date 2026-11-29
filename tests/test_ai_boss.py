@@ -190,7 +190,9 @@ async def test_avvia_evento_scrive_il_messaggio_con_immagine_e_bottoni(repo):
     assert kw["embed"].image.url == "attachment://boss.png"
     assert (await repo.boss_per_messaggio(4242)).id == ev_id
     again, motivo = await boss.avvia_evento(MagicMock(), guild, canale, cfg, random.Random(3))
-    assert again is None and "già un boss" in motivo
+    assert again is None and motivo == "ai_boss_canale_occupato"  # chiave: la traduce chi risponde
+    from core.i18n import t
+    assert "già un boss" in t(motivo, "it") and "already a boss" in t(motivo, "en-US")
 
 
 async def test_comparsa_programmata_una_volta_per_giorno(repo, monkeypatch):

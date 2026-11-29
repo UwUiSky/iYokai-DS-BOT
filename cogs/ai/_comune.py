@@ -18,6 +18,7 @@ from core.ai_servizio import AINonDisponibile, RichiestaAI, RispostaAI, ai_sbloc
 from core.ai_testi_logic import LINGUE
 from core.premium import ModuleNotUnlockedError, PremiumCheckOutsideGuildError, PremiumModule, registry
 from core.repositories.ai_repo import ai_repo
+from core.i18n import t
 
 logger = logging.getLogger("iyokai.ai_comune")
 
@@ -77,9 +78,9 @@ def taglia(testo: str, limite: int = 4000) -> str:
     return testo if len(testo) <= limite else testo[: limite - 1] + "…"
 
 
-def embed_risposta(titolo: str, testo: str, *, colore: discord.Color | None = None, da_cache: bool = False) -> discord.Embed:
+def embed_risposta(titolo: str, testo: str, *, colore: discord.Color | None = None, da_cache: bool = False, lingua: str = "it") -> discord.Embed:
     embed = discord.Embed(title=taglia(titolo, 256), description=taglia(testo), color=colore or discord.Color.blurple())
-    embed.set_footer(text="Risposta salvata" if da_cache else "Scritto dall'AI: controlla prima di usarlo")
+    embed.set_footer(text=t("ai_comune_risposta_salvata", lingua) if da_cache else t("ai_comune_scritto_dall_ai_controlla_prima_di", lingua))
     return embed
 
 

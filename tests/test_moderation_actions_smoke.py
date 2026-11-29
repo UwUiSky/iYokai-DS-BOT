@@ -60,20 +60,22 @@ async def test_actions_cog_si_carica_e_si_registra_correttamente():
     # invece di scoprirlo mesi dopo con un tempban che non scade mai.
     assert SCHEDULED_TEMPBAN_EXPIRE in scheduler._handlers
 
-    # "Reason obbligatorio" (SPEC.md §5.9): verificato esplicitamente
-    # sui comandi che lo richiedono, non solo a occhio sul codice —
-    # se in futuro qualcuno reintroduce reason: str | None = None per
-    # errore, questo test lo blocca subito. /untimeout non ha reason
-    # (è una revoca, non un'azione punitiva) e resta fuori apposta.
-    comandi_con_reason_obbligatorio = {
-        "warn", "kick", "ban", "tempban", "unban", "timeout"
-    }
-    for command in bot.tree.get_commands():
-        if not isinstance(command, app_commands.Command):
+    # Motivo (SPEC.md §5.9, MOD-065): nel comando è facoltativo, perché l'obbligo lo decide il server
+    # (`mod_motivo_obbligatorio`, di base sì). Per questo ogni azione punitiva deve passare da
+    # `risolvi_motivo`, che rifiuta il comando senza motivo quando il server lo vuole. Se qualcuno
+    # usa `reason` senza quel passaggio, l'obbligo del server salterebbe: questo test lo blocca.
+    # /untimeout non ha reason (è una revoca, non un'azione punitiva) e resta fuori apposta.
+    import inspect
+
+    comandi_con_motivo = {"warn", "kick", "ban", "tempban", "unban", "timeout"}
+    for command in bot.tree.walk_commands():
+        if not isinstance(command, app_commands.Command) or command.name not in comandi_con_motivo:
             continue
-        if command.name not in comandi_con_reason_obbligatorio:
-            continue
-        reason_param = next(p for p in command.parameters if p.name == "reason")
-        assert reason_param.required is True, (
-            f"/{command.name}: reason deve essere obbligatorio"
+        assert any(p.name == "reason" for p in command.parameters), f"/{command.qualified_name}: manca reason"
+        sorgente = inspect.getsource(command.callback)
+        assert "risolvi_motivo(" in sorgente or "self._prepara_massa(" in sorgente, (
+            f"/{command.qualified_name}: il motivo deve passare da risolvi_motivo (obbligo deciso dal server)"
         )
+    from cogs.moderation.actions import ModerationActionsCog
+
+    assert "risolvi_motivo(" in inspect.getsource(ModerationActionsCog._prepara_massa)

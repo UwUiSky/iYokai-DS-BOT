@@ -83,7 +83,7 @@ from core.command_access import Livello, autocomplete_protetto
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.database import db
 from core.allegati_tipo_logic import nome_pulito
-from core.i18n import lingua_interazione, testo_guild, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_guild, testo_per
 from core.repositories.ticket_standard_repo import ticket_standard_repo
 from core import ticket_roblox
 from core.repositories.ticket_form_repo import (
@@ -175,7 +175,6 @@ OPEN_TICKET_CUSTOM_ID = "iyokai_ticket_open"
 # Azione dello scheduler che elimina il canale di un ticket chiuso.
 TICKET_DELETE_ACTION_TYPE = "ticket_delete_channel"
 RITARDO_ELIMINAZIONE_SECONDI = 10
-TESTO_CANALE_RESTA = "Il canale resta qui, chiuso: lo staff può riaprirlo o eliminarlo."
 
 PRIORITY_EMOJI = {"normal": "🟢", "high": "🟠", "urgent": "🔴"}
 
@@ -509,6 +508,7 @@ async def _vista_assistente(guild_id: int):
 
 async def _profilo_roblox(channel, guild, utente) -> None:
     """TKT-088: il profilo Roblox di chi apre il ticket, se il server lo vuole e l'owner ha messo la chiave di Bloxlink. Mai blocca il ticket."""
+    lingua = await lingua_risposta(guild.id, pubblica=True)
     try:
         if not ticket_roblox.disponibile() or not await db.get_guild_setting(guild.id, ticket_roblox.SETTING_ACCESO, False):
             return
@@ -516,7 +516,7 @@ async def _profilo_roblox(channel, guild, utente) -> None:
         if trovato is None:
             return
         await channel.send(
-            embed=discord.Embed(title="Profilo Roblox", description=ticket_roblox.come_testo(trovato), color=discord.Color.blurple()),
+            embed=discord.Embed(title=t("tickets_profilo_roblox", lingua), description=ticket_roblox.come_testo(trovato), color=discord.Color.blurple()),
             allowed_mentions=discord.AllowedMentions.none(),
         )
     except Exception:  # noqa: BLE001 - il ticket esiste già
@@ -934,11 +934,11 @@ class TicketCategorySelectView(BaseView):
     pannello pubblico sempre visibile).
     """
 
-    def __init__(self, guild: discord.Guild, categorie, with_emoji: bool = True) -> None:
+    def __init__(self, guild: discord.Guild, categorie, with_emoji: bool = True, lingua: str = "it") -> None:
         super().__init__(timeout=180)
         self._guild = guild
         select = discord.ui.Select(
-            placeholder="Scegli una categoria...",
+            placeholder=t("tickets_scegli_una_categoria", lingua),
             options=_category_options(categorie, with_emoji),
         )
         select.callback = self._on_select
@@ -1010,7 +1010,7 @@ class TicketPanelView(BaseView):
             testo = "Scegli la categoria del tuo ticket:"
             try:
                 await interaction.response.send_message(
-                    testo, view=TicketCategorySelectView(guild, categorie), ephemeral=True
+                    testo, view=TicketCategorySelectView(guild, categorie, lingua=await lingua_interazione(interaction)), ephemeral=True
                 )
             except discord.HTTPException:
                 # Discord ha rifiutato il menu: quasi sempre un'emoji
@@ -1022,7 +1022,7 @@ class TicketPanelView(BaseView):
                 )
                 await interaction.response.send_message(
                     testo,
-                    view=TicketCategorySelectView(guild, categorie, with_emoji=False),
+                    view=TicketCategorySelectView(guild, categorie, with_emoji=False, lingua=await lingua_interazione(interaction)),
                     ephemeral=True,
                 )
             return
@@ -1123,7 +1123,7 @@ class ModuloTicket(BaseModal):
         mancanti = form.risposte_mancanti(self._domande, risposte)
         if mancanti:
             await interaction.response.send_message(
-                "Rispondi a tutte le domande obbligatorie: " + ", ".join(mancanti), ephemeral=True
+                await testo_per(interaction, "tickets_rispondi_a_tutte_le_domande", mancanti=", ".join(mancanti)), ephemeral=True
             )
             return
         # TKT-011, TKT-012: Discord controlla già misura e voci, ma un invio manipolato non deve passare.
@@ -1448,7 +1448,7 @@ class BottoneVoto(
             )
             return
         await interaction.response.edit_message(
-            content=f"Grazie per il voto: {form.testo_stelle(self.stelle)}", view=None
+            content=await testo_per(interaction, "tickets_grazie_per_il_voto", stelle=form.testo_stelle(self.stelle)), view=None
         )
 
 
@@ -1885,11 +1885,11 @@ class BottoneRichiestaChiusura(
 ):
     """TKT-055: Accetta (chiude) o Rifiuta (resta aperto). Solo chi ha aperto il ticket."""
 
-    def __init__(self, ticket_id: int, scelta: str) -> None:
+    def __init__(self, ticket_id: int, scelta: str, lingua: str = "it") -> None:
         accetta = scelta == "a"
         super().__init__(
             discord.ui.Button(
-                label="Sì, chiudi" if accetta else "No, ho ancora bisogno",
+                label=t("tickets_si_chiudi", lingua) if accetta else t("tickets_no_ho_ancora_bisogno", lingua),
                 style=discord.ButtonStyle.success if accetta else discord.ButtonStyle.secondary,
                 custom_id=f"tkt:chc:{ticket_id}:{scelta}",
             )
@@ -1965,10 +1965,10 @@ def link_inizio(channel) -> str:
     return f"https://discord.com/channels/{channel.guild.id}/{channel.id}/{channel.id}"
 
 
-def vista_inizio(channel, vista: discord.ui.View | None = None) -> discord.ui.View:
+def vista_inizio(channel, vista: discord.ui.View | None = None, lingua: str = "it") -> discord.ui.View:
     """TKT-040: aggiunge il bottone «Torna all'inizio» (link, nessun clic da gestire)."""
     vista = vista or BaseView(timeout=None)
-    vista.add_item(discord.ui.Button(label="Torna all'inizio", style=discord.ButtonStyle.link, url=link_inizio(channel)))
+    vista.add_item(discord.ui.Button(label=t("tickets_torna_all_inizio", lingua), style=discord.ButtonStyle.link, url=link_inizio(channel)))
     return vista
 
 
@@ -3128,7 +3128,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
             interaction.guild, interaction.channel, ticket, interaction.user, precedente=ticket.claimed_by
         )
         await registra_azione(interaction.guild, "preso", ticket, staff_id=interaction.user.id)
-        await interaction.followup.send(testo, view=vista_inizio(interaction.channel))
+        await interaction.followup.send(testo, view=vista_inizio(interaction.channel, lingua=await lingua_interazione(interaction, pubblica=True)))
 
     async def _dopo_presa(self, guild: discord.Guild, channel, ticket, staff, *, precedente: int | None = None) -> str:
         """
@@ -3433,11 +3433,12 @@ class TicketsCog(CogConGruppi, commands.Cog):
             {"channel_id": interaction.channel.id, "richiesta": richiesta.isoformat()},
         )
         vista = BaseView(timeout=None)
-        vista.add_item(BottoneRichiestaChiusura(ticket.id, "a"))
-        vista.add_item(BottoneRichiestaChiusura(ticket.id, "r"))
+        lingua = await lingua_interazione(interaction, pubblica=True)
+        vista.add_item(BottoneRichiestaChiusura(ticket.id, "a", lingua))
+        vista.add_item(BottoneRichiestaChiusura(ticket.id, "r", lingua))
         await interaction.followup.send(
             await testo_per(interaction, "tickets_chiede_se_il_tuo_problema", pubblica=True, user_id=ticket.user_id, mention=interaction.user.mention, ore=ore),
-            view=vista_inizio(interaction.channel, vista),
+            view=vista_inizio(interaction.channel, vista, await lingua_interazione(interaction, pubblica=True)),
             allowed_mentions=discord.AllowedMentions(everyone=False, roles=False, users=[discord.Object(id=ticket.user_id)]),
         )
 
@@ -3541,7 +3542,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
         await registra_azione(interaction.guild, "priorita", ticket, staff_id=interaction.user.id, dettaglio=level.value)
         emoji = PRIORITY_EMOJI.get(level.value, "")
         await interaction.response.send_message(
-            f"Priorità impostata su {emoji} **{level.value}**."
+            await testo_guild(interaction.guild, "tickets_priorita_impostata_su", emoji=emoji, livello=level.value)
         )
 
     @comando_di_gruppo("ticket", nome="tieni-aperto", descrizione="Escludi questo ticket dalla chiusura automatica (o rimettilo).")
@@ -3784,11 +3785,12 @@ class TicketsCog(CogConGruppi, commands.Cog):
 
         if not dm:
             return
+        lingua = await lingua_risposta(guild.id, ticket.user_id)
         try:
             utente = guild.get_member(ticket.user_id) or await self.bot.fetch_user(ticket.user_id)
             for nome_file, contenuto in file_del_transcript:
                 await utente.send(
-                    content=f"Ecco il transcript del tuo ticket #{ticket.ticket_number:04d}.",
+                    content=t("tickets_ecco_il_transcript_del_tuo", lingua, numero=ticket.ticket_number),
                     file=discord.File(io.BytesIO(contenuto), filename=nome_file),
                 )
         except discord.HTTPException:
@@ -3889,14 +3891,14 @@ class TicketsCog(CogConGruppi, commands.Cog):
         """Se il pannello del ticket ha il voto acceso, manda le 5 stelle in DM a chi lo ha aperto."""
         if ticket.panel_id is None:
             return
+        lingua = await lingua_risposta(guild.id, ticket.user_id)
         try:
             panel = await ticket_form_repo.pannello_per_id(ticket.panel_id)
             if panel is None or not panel.rating_enabled:
                 return
             utente = guild.get_member(ticket.user_id) or await self.bot.fetch_user(ticket.user_id)
             await utente.send(
-                f"Com'è andato il tuo ticket #{ticket.ticket_number:04d} su **{guild.name}**? "
-                "Dai un voto da 1 a 5 stelle.",
+                t("tickets_com_e_andato_il_tuo", lingua, numero=ticket.ticket_number, server=guild.name),
                 view=vista_voto(ticket.id),
             )
         except discord.HTTPException:
@@ -4002,7 +4004,8 @@ class TicketsCog(CogConGruppi, commands.Cog):
         ticket = await ticket_repo.get_ticket_by_channel(channel.id) or ticket
         due_passi = (await _opzioni_pannello(ticket.panel_id)).chiusura_due_passi
         if due_passi and not avviso_pronto:
-            avviso = avviso.replace("Questo canale verrà eliminato a breve.", TESTO_CANALE_RESTA)
+            # Gli avvisi di sistema sono ancora in italiano (vedi la memoria, «Aperto»): si sostituisce nella stessa lingua.
+            avviso = avviso.replace("Questo canale verrà eliminato a breve.", t("tickets_canale_resta", "it"))
         try:
             await channel.send(avviso, allowed_mentions=discord.AllowedMentions.none())
         except discord.HTTPException:
@@ -4120,15 +4123,15 @@ class TicketsCog(CogConGruppi, commands.Cog):
             await self._rinomina_con_prefisso(
                 channel, opzioni.prefisso_chiuso, (opzioni.prefisso_preso, opzioni.prefisso_chiuso), "Ticket chiuso"
             )
+        lingua = await lingua_risposta(guild.id, pubblica=True)
         scadenza = (
-            f" Il canale sparirà da solo tra {opzioni.elimina_dopo_ore} ore." if opzioni.elimina_dopo_ore else ""
+            t("tickets_canale_sparira_da_solo", lingua, ore=opzioni.elimina_dopo_ore) if opzioni.elimina_dopo_ore else ""
         )
         if aggiunti:
-            scadenza += " Chi era stato aggiunto non lo vede più: se riapri, aggiungilo di nuovo con /ticket add."
+            scadenza += t("tickets_aggiunti_non_lo_vedono_piu", lingua)
         try:
             await channel.send(
-                f"Ticket chiuso: il canale resta, ma chi lo ha aperto non lo vede più.{scadenza}\n"
-                "Lo staff può riaprirlo, avere il transcript o eliminare il canale.",
+                t("tickets_ticket_chiuso_il_canale_resta", lingua, scadenza=scadenza),
                 view=vista_ticket_chiuso(ticket.id),
                 allowed_mentions=discord.AllowedMentions.none(),
             )
@@ -4204,8 +4207,9 @@ class TicketsCog(CogConGruppi, commands.Cog):
                 (opzioni.prefisso_preso, opzioni.prefisso_chiuso),
                 "Ticket riaperto",
             )
+        lingua = await lingua_risposta(guild.id, pubblica=True)
         try:
-            await channel.send(f"Ticket riaperto da {da.mention}. <@{ticket.user_id}>, puoi scrivere di nuovo.")
+            await channel.send(t("tickets_ticket_riaperto_da_puoi_scrivere", lingua, mention=da.mention, utente_id=ticket.user_id))
         except discord.HTTPException:
             logger.warning("Avviso di riapertura non inviato nel ticket %s.", channel.id)
         await registra_azione(guild, "riaperto", ticket, staff_id=getattr(da, "id", None))
@@ -4329,8 +4333,11 @@ class TicketsCog(CogConGruppi, commands.Cog):
         ticket = await ticket_repo.get_ticket_by_channel(interaction.channel.id) or ticket
         due_passi = (await _opzioni_pannello(ticket.panel_id)).chiusura_due_passi
         await interaction.response.send_message(
-            "Ticket chiuso. " + (TESTO_CANALE_RESTA if due_passi else "Questo canale verrà eliminato entro un minuto.")
-            + (f"\nMotivo: {motivo}" if motivo else ""),
+            await testo_guild(
+                interaction.guild, "tickets_ticket_chiuso_esito",
+                canale=await testo_guild(interaction.guild, "tickets_canale_resta" if due_passi else "tickets_canale_eliminato_entro_un_minuto"),
+                motivo=await testo_guild(interaction.guild, "tickets_motivo_riga", motivo=motivo) if motivo else "",
+            ),
             allowed_mentions=discord.AllowedMentions.none(),
         )
         await self._transcript_senza_bloccare(interaction.guild, interaction.channel, ticket)
@@ -4487,7 +4494,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
             return
         testo = await self._dopo_presa(message.guild, message.channel, ticket, message.author)
         try:
-            await message.channel.send(testo, view=vista_inizio(message.channel))
+            await message.channel.send(testo, view=vista_inizio(message.channel, lingua=await lingua_risposta(message.guild.id, pubblica=True)))
         except discord.HTTPException:
             logger.warning("Avviso di presa automatica non inviato nel ticket %s.", message.channel.id)
 

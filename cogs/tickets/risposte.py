@@ -51,7 +51,7 @@ from core.database import db
 from core import allegati_tipo_logic
 from core.allegati_mostra import MAX_TOTALE_COPIE
 from core.immagini_pipeline import esamina_allegato
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.repositories.ai_ticket_repo import ai_ticket_repo
 from core.repositories.ticket_form_repo import PannelloTicket, ticket_form_repo
 from core.repositories.ticket_repo import ticket_repo
@@ -66,6 +66,9 @@ logger = logging.getLogger("iyokai.tickets.risposte")
 
 _ESTENSIONI_IMMAGINE = (".png", ".jpg", ".jpeg", ".gif", ".webp")
 MENZIONI_MASSIME = 5
+_CHIAVI_STATO = {
+    "proposta": "risposte_stato_proposta", "approvata": "risposte_stato_approvata", "scartata": "risposte_stato_scartata",
+}
 
 
 def _candidate(risposte: list[RispostaStandard]) -> list[logica.Candidata]:
@@ -75,31 +78,32 @@ def _candidate(risposte: list[RispostaStandard]) -> list[logica.Candidata]:
     ]
 
 
-def embed_proposta(r: RispostaStandard, stato: str = "proposta") -> discord.Embed:
+def embed_proposta(r: RispostaStandard, stato: str = "proposta", lingua: str = "it") -> discord.Embed:
+    """L'embed della proposta di risposta standard per lo staff, nella lingua `lingua`."""
     colori = {"proposta": discord.Color.orange(), "approvata": discord.Color.green(), "scartata": discord.Color.dark_grey()}
     embed = discord.Embed(
-        title=f"Risposta standard #{r.id} ({stato})",
+        title=t("risposte_risposta_standard", lingua, id=r.id, stato=t(_CHIAVI_STATO.get(stato, "risposte_stato_proposta"), lingua)),
         description=logica.taglia(r.body, 3500),
         color=colori.get(stato, discord.Color.orange()),
     )
-    embed.add_field(name="Titolo", value=logica.taglia(r.title, 256), inline=False)
-    embed.add_field(name="Parole chiave", value=logica.taglia(r.keywords, 1000) or "—", inline=False)
+    embed.add_field(name=t("tickets_articolo_campo_titolo", lingua), value=logica.taglia(r.title, 256), inline=False)
+    embed.add_field(name=t("risposte_parole_chiave", lingua), value=logica.taglia(r.keywords, 1000) or "—", inline=False)
     if r.source_ticket_number is not None:
-        embed.add_field(name="Nata dal ticket", value=f"#{r.source_ticket_number:04d}")
+        embed.add_field(name=t("risposte_nata_dal_ticket", lingua), value=f"#{r.source_ticket_number:04d}")
     if r.attachments:
         embed.add_field(
-            name="Allegati",
+            name=t("modmail_allegati", lingua),
             value=logica.taglia("\n".join(f"[{a['filename'][:60]}]({a['url']})" for a in r.attachments), 1000),
             inline=False,
         )
     return embed
 
 
-def embed_risposta_automatica(r: RispostaStandard, user_id: int | None = None) -> discord.Embed:
+def embed_risposta_automatica(r: RispostaStandard, user_id: int | None = None, lingua: str = "it") -> discord.Embed:
     embed = discord.Embed(
-        title="Forse ti serve questo",
+        title=t("risposte_forse_ti_serve_questo", lingua),
         description=logica.taglia(
-            logica.corpo_per_utente(r.body, user_id) if user_id is not None else r.body.replace(logica.SEGNAPOSTO_UTENTE, "te"),
+            logica.corpo_per_utente(r.body, user_id) if user_id is not None else r.body.replace(logica.SEGNAPOSTO_UTENTE, t("risposte_te", lingua)),
             3800,
         ),
         color=discord.Color.blurple(),
@@ -110,11 +114,11 @@ def embed_risposta_automatica(r: RispostaStandard, user_id: int | None = None) -
     altri = [a for a in r.attachments if a is not immagine]
     if altri:
         embed.add_field(
-            name="Allegati",
+            name=t("risposte_allegati", lingua),
             value=logica.taglia("\n".join(f"[{a['filename'][:60]}]({a['url']})" for a in altri), 1000),
             inline=False,
         )
-    embed.set_footer(text="Risposta preparata dallo staff. Se non basta, scrivi ancora qui: avviso una persona.")
+    embed.set_footer(text=t("risposte_risposta_preparata_dallo_staff_se", lingua))
     return embed
 
 
@@ -122,18 +126,18 @@ def embed_risposta_automatica(r: RispostaStandard, user_id: int | None = None) -
 # Bottoni e finestra (persistenti: DynamicItem)
 # ====================================================================
 class ModuloRispostaStandard(BaseModal):
-    def __init__(self, r: RispostaStandard) -> None:
-        super().__init__(title=f"Risposta standard #{r.id}"[:45], timeout=600)
+    def __init__(self, r: RispostaStandard, lingua: str = "it") -> None:
+        super().__init__(title=t("risposte_titolo_modale", lingua, id=r.id)[:45], timeout=600)
         self._id = r.id
         self.titolo = discord.ui.TextInput(
-            label="Titolo", default=r.title, max_length=logica.MAX_TITOLO, custom_id="titolo"
+            label=t("tickets_articolo_campo_titolo", lingua), default=r.title, max_length=logica.MAX_TITOLO, custom_id="titolo"
         )
         self.parole = discord.ui.TextInput(
-            label="Parole chiave (separate da virgola)", default=r.keywords,
+            label=t("risposte_parole_chiave_separate_da_virgola", lingua), default=r.keywords,
             max_length=logica.MAX_PAROLE_TESTO, custom_id="parole",
         )
         self.corpo = discord.ui.TextInput(
-            label="Risposta", default=r.body, style=discord.TextStyle.paragraph,
+            label=t("tag_risposta_etichetta", lingua), default=r.body, style=discord.TextStyle.paragraph,
             max_length=logica.MAX_CORPO, custom_id="corpo",
         )
         for item in (self.titolo, self.parole, self.corpo):
@@ -158,7 +162,7 @@ class ModuloRispostaStandard(BaseModal):
             return
         r = await ticket_standard_repo.per_id(self._id)
         await interaction.response.send_message(
-            "Salvata." + (" Premi **Approva** per attivarla." if r and r.status == "proposed" else ""),
+            await testo_per(interaction, "risposte_salvata", da_approvare=await testo_per(interaction, "risposte_premi_approva") if r and r.status == "proposed" else ""),
             ephemeral=True,
         )
 
@@ -168,15 +172,15 @@ class BottoneRispostaStandard(
     template=r"tkt:std:(?P<a>ok|mod|no):(?P<id>[0-9]+)",
 ):
     _ETICHETTE = {
-        "ok": ("Approva", discord.ButtonStyle.success),
-        "mod": ("Modifica", discord.ButtonStyle.secondary),
-        "no": ("Scarta", discord.ButtonStyle.danger),
+        "ok": ("risposte_bottone_approva", discord.ButtonStyle.success),
+        "mod": ("risposte_bottone_modifica", discord.ButtonStyle.secondary),
+        "no": ("risposte_bottone_scarta", discord.ButtonStyle.danger),
     }
 
-    def __init__(self, azione: str, reply_id: int) -> None:
-        etichetta, stile = self._ETICHETTE[azione]
+    def __init__(self, azione: str, reply_id: int, lingua: str = "it") -> None:
+        chiave, stile = self._ETICHETTE[azione]
         super().__init__(
-            discord.ui.Button(label=etichetta, style=stile, custom_id=logica.custom_id_bottone(azione, reply_id))
+            discord.ui.Button(label=t(chiave, lingua), style=stile, custom_id=logica.custom_id_bottone(azione, reply_id))
         )
         self.azione = azione
         self.reply_id = reply_id
@@ -208,7 +212,7 @@ class BottoneRispostaStandard(
             await interaction.response.send_message(await testo_per(interaction, "risposte_questa_proposta_non_esiste_piu"), ephemeral=True)
             return
         if self.azione == "mod":
-            await interaction.response.send_modal(ModuloRispostaStandard(r))
+            await interaction.response.send_modal(ModuloRispostaStandard(r, await lingua_interazione(interaction)))
             return
         if self.azione == "no":
             if r.status == "approved":
@@ -221,25 +225,25 @@ class BottoneRispostaStandard(
                     await testo_per(interaction, "risposte_era_gia_stata_decisa_se"), ephemeral=True
                 )
                 return
-            await interaction.response.edit_message(embed=embed_proposta(r, "scartata"), view=None)
+            await interaction.response.edit_message(embed=embed_proposta(r, "scartata", await lingua_interazione(interaction)), view=None)
             return
         if not await ticket_standard_repo.approva(r.id, interaction.user.id):
             await interaction.response.send_message(await testo_per(interaction, "risposte_era_gia_stata_decisa"), ephemeral=True)
             return
         r = await ticket_standard_repo.per_id(r.id)
-        await interaction.response.edit_message(embed=embed_proposta(r, "approvata"), view=_vista_approvata(r.id))
+        await interaction.response.edit_message(embed=embed_proposta(r, "approvata", await lingua_interazione(interaction)), view=_vista_approvata(r.id, await lingua_interazione(interaction)))
 
 
-def _vista_proposta(reply_id: int) -> discord.ui.View:
+def _vista_proposta(reply_id: int, lingua: str = "it") -> discord.ui.View:
     vista = BaseView(timeout=None)
     for azione in ("ok", "mod", "no"):
-        vista.add_item(BottoneRispostaStandard(azione, reply_id))
+        vista.add_item(BottoneRispostaStandard(azione, reply_id, lingua))
     return vista
 
 
-def _vista_approvata(reply_id: int) -> discord.ui.View:
+def _vista_approvata(reply_id: int, lingua: str = "it") -> discord.ui.View:
     vista = BaseView(timeout=None)
-    vista.add_item(BottoneRispostaStandard("mod", reply_id))
+    vista.add_item(BottoneRispostaStandard("mod", reply_id, lingua))
     return vista
 
 
@@ -402,8 +406,9 @@ class RisposteStandardCog(CogConGruppi, commands.Cog):
         if durevoli:  # archivio durevole: i file restano nel database anche se il canale dei log sparisce
             await ai_ticket_repo.salva_allegati(guild.id, proposta.id, durevoli)
         try:
+            lingua = await lingua_risposta(guild.id, pubblica=True)
             messaggio = await dest.send(
-                embed=embed_proposta(proposta), view=_vista_proposta(proposta.id), files=files,
+                embed=embed_proposta(proposta, lingua=lingua), view=_vista_proposta(proposta.id, lingua), files=files,
                 allowed_mentions=discord.AllowedMentions.none(),
             )
         except discord.HTTPException:
@@ -415,7 +420,7 @@ class RisposteStandardCog(CogConGruppi, commands.Cog):
         if allegati:
             aggiornata = await ticket_standard_repo.per_id(proposta.id)
             try:
-                await messaggio.edit(embed=embed_proposta(aggiornata))
+                await messaggio.edit(embed=embed_proposta(aggiornata, lingua=lingua))
             except discord.HTTPException:
                 pass
 
@@ -469,7 +474,7 @@ class RisposteStandardCog(CogConGruppi, commands.Cog):
                 await ticket_standard_repo.usata(risposta.id)
                 try:
                     await message.channel.send(
-                        embed=embed_risposta_automatica(risposta, ticket.user_id), reference=message,
+                        embed=embed_risposta_automatica(risposta, ticket.user_id, await lingua_risposta(ticket.guild_id, pubblica=True)), reference=message,
                         allowed_mentions=discord.AllowedMentions.none(), files=await self._file_della_risposta(risposta.guild_id, risposta.id),
                     )
                 except discord.HTTPException:
@@ -481,7 +486,7 @@ class RisposteStandardCog(CogConGruppi, commands.Cog):
                 await ticket_standard_repo.usata(risposta.id)
                 try:
                     await message.channel.send(
-                        embed=embed_risposta_automatica(risposta, ticket.user_id), reference=message,
+                        embed=embed_risposta_automatica(risposta, ticket.user_id, await lingua_risposta(ticket.guild_id, pubblica=True)), reference=message,
                         allowed_mentions=discord.AllowedMentions.none(), files=await self._file_della_risposta(risposta.guild_id, risposta.id),
                     )
                 except discord.HTTPException:
@@ -749,7 +754,7 @@ class RisposteStandardCog(CogConGruppi, commands.Cog):
         if r is None or interaction.guild is None or r.guild_id != interaction.guild.id:
             await interaction.response.send_message(await testo_per(interaction, "risposte_nessuna_risposta_con_questo_numero"), ephemeral=True)
             return
-        await interaction.response.send_modal(ModuloRispostaStandard(r))
+        await interaction.response.send_modal(ModuloRispostaStandard(r, await lingua_interazione(interaction)))
 
     @comando_di_gruppo(
         "admin-ticket",

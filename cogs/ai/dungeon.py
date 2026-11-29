@@ -33,6 +33,7 @@ from core.repositories.leveling_repo import leveling_repo
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.ui_base import BaseView
 from core.giro_periodico import giro_periodico
+from core.i18n import lingua_risposta, t, testo_per
 
 logger = logging.getLogger("iyokai.ai_dungeon")
 
@@ -87,24 +88,24 @@ async def scrivi_nodo(guild_id: int, user_id: int, lore: str, cronologia: list[s
 
 
 # ---------------------------------------------------------------- aspetto
-def embed_stanza(p: Partita, storia: logica.Storia, nodo: logica.Nodo, voti: list[int] | None = None, giocatori: int = 0) -> discord.Embed:
+def embed_stanza(p: Partita, storia: logica.Storia, nodo: logica.Nodo, voti: list[int] | None = None, giocatori: int = 0, lingua: str = "it") -> discord.Embed:
     embed = discord.Embed(title=taglia(storia.titolo, 256), description=taglia(nodo.testo, 3000), color=discord.Color.dark_purple())
     if not nodo.finale:
-        righe = [f"{i + 1}. {s.testo}" + (f" ({voti[i]} voti)" if voti else "") for i, s in enumerate(nodo.scelte)]
-        embed.add_field(name="Cosa fate?", value="\n".join(righe), inline=False)
-        embed.set_footer(text=f"Votate entro {logica.SECONDI_VOTO} secondi. Giocatori: {giocatori}. Stanza {len(p.cronologia) + 1}.")
+        righe = [f"{i + 1}. {s.testo}" + (t("ai_dungeon_voti_della_scelta", lingua, voti=voti[i]) if voti else "") for i, s in enumerate(nodo.scelte)]
+        embed.add_field(name=t("ai_dungeon_cosa_fate", lingua), value="\n".join(righe), inline=False)
+        embed.set_footer(text=t("ai_dungeon_votate_entro_secondi_giocatori", lingua, secondi_voto=logica.SECONDI_VOTO, giocatori=giocatori, stanza=len(p.cronologia) + 1))
     return embed
 
 
-def embed_lobby(storia: logica.Storia, tema: str, giocatori: dict[str, int]) -> discord.Embed:
+def embed_lobby(storia: logica.Storia, tema: str, giocatori: dict[str, int], lingua: str = "it") -> discord.Embed:
     embed = discord.Embed(
-        title=taglia(f"Dungeon: {storia.titolo}", 256), color=discord.Color.dark_purple(),
-        description=f"Si parte tra {logica.SECONDI_LOBBY} secondi. Scegli la tua classe con un bottone.",
+        title=taglia(t("ai_dungeon_titolo", lingua, titolo=storia.titolo), 256), color=discord.Color.dark_purple(),
+        description=t("ai_dungeon_si_parte_tra_secondi_scegli_la_tua", lingua, secondi_lobby=logica.SECONDI_LOBBY),
     )
     classi = ", ".join(f"{nome} ({prova})" for nome, prova in logica.classi_del_tema(tema))
-    embed.add_field(name="Classi", value=classi, inline=False)
+    embed.add_field(name=t("ai_dungeon_classi", lingua), value=classi, inline=False)
     if giocatori:
-        embed.add_field(name="Nel gruppo", value=", ".join(f"{c}: {n}" for c, n in giocatori.items()), inline=False)
+        embed.add_field(name=t("ai_dungeon_nel_gruppo", lingua), value=", ".join(f"{c}: {n}" for c, n in giocatori.items()), inline=False)
     return embed
 
 
@@ -141,28 +142,28 @@ class DungeonView(BaseView):
 async def scelta_classe(interaction: discord.Interaction, indice: int) -> None:
     p = await ai_gioco_repo.partita_per_messaggio(interaction.message.id) if interaction.message else None
     if p is None or p.stato != "lobby":
-        await interaction.response.send_message("La partita è già cominciata o è finita.", ephemeral=True)
+        await interaction.response.send_message(await testo_per(interaction, "ai_dungeon_la_partita_e_gia_cominciata_o_e"), ephemeral=True)
         return
     tema, _ = await tema_del_server(p.guild_id)
     classi = logica.classi_del_tema(tema)
     if not 0 <= indice < len(classi):
-        await interaction.response.send_message("Classe sconosciuta.", ephemeral=True)
+        await interaction.response.send_message(await testo_per(interaction, "ai_dungeon_classe_sconosciuta"), ephemeral=True)
         return
     await ai_gioco_repo.partita_giocatore(p.id, interaction.user.id, classi[indice][0])
-    await interaction.response.send_message(f"Sei nel gruppo come {classi[indice][0]}.", ephemeral=True)
+    await interaction.response.send_message(await testo_per(interaction, "ai_dungeon_sei_nel_gruppo_come", classe=classi[indice][0]), ephemeral=True)
     AGGIORNA.add(p.id)
 
 
 async def voto(interaction: discord.Interaction, indice: int) -> None:
     p = await ai_gioco_repo.partita_per_messaggio(interaction.message.id) if interaction.message else None
     if p is None or p.stato != "in_corso":
-        await interaction.response.send_message("Il voto non è aperto.", ephemeral=True)
+        await interaction.response.send_message(await testo_per(interaction, "ai_dungeon_il_voto_non_e_aperto"), ephemeral=True)
         return
     if not await ai_gioco_repo.partita_voto(p.id, interaction.user.id, indice):
         tema, _ = await tema_del_server(p.guild_id)
         await ai_gioco_repo.partita_giocatore(p.id, interaction.user.id, logica.classi_del_tema(tema)[0][0])  # arriva in corsa
         await ai_gioco_repo.partita_voto(p.id, interaction.user.id, indice)
-    await interaction.response.send_message("Voto registrato: puoi cambiarlo finché il tempo non scade.", ephemeral=True)
+    await interaction.response.send_message(await testo_per(interaction, "ai_dungeon_voto_registrato_puoi_cambiarlo"), ephemeral=True)
     AGGIORNA.add(p.id)
 
 
@@ -193,16 +194,17 @@ async def aggiorna_messaggio(bot: commands.Bot, partita_id: int) -> None:
         return
     giocatori = await ai_gioco_repo.partita_giocatori(p.id)
     tema, _ = await tema_del_server(p.guild_id)
+    lingua = await lingua_risposta(p.guild_id, pubblica=True)  # il messaggio lo leggono tutti
     if p.stato == "lobby":
         conta: dict[str, int] = {}
         for _, classe, _ in giocatori:
             conta[classe] = conta.get(classe, 0) + 1
-        await messaggio.edit(embed=embed_lobby(storia, tema, conta))
+        await messaggio.edit(embed=embed_lobby(storia, tema, conta, lingua))
         return
     nodo = storia.nodo(p.nodo)
     voti = [sum(1 for _, _, v in giocatori if v == i) for i in range(len(nodo.scelte))] if nodo else None
     if nodo:
-        await messaggio.edit(embed=embed_stanza(p, storia, nodo, voti, len(giocatori)))
+        await messaggio.edit(embed=embed_stanza(p, storia, nodo, voti, len(giocatori), lingua))
 
 
 async def _mostra_stanza(bot: commands.Bot, p: Partita, storia: logica.Storia, nodo: logica.Nodo, giocatori: int) -> None:
@@ -210,7 +212,8 @@ async def _mostra_stanza(bot: commands.Bot, p: Partita, storia: logica.Storia, n
     if messaggio is None:
         return
     vista = None if nodo.finale else DungeonView(scelte=[s.testo for s in nodo.scelte])
-    await messaggio.edit(embed=embed_stanza(p, storia, nodo, None, giocatori), view=vista)
+    lingua = await lingua_risposta(p.guild_id, pubblica=True)
+    await messaggio.edit(embed=embed_stanza(p, storia, nodo, None, giocatori, lingua), view=vista)
 
 
 async def premia_gruppo(guild_id: int, user_ids: list[int]) -> int:
@@ -241,7 +244,10 @@ async def avanza(bot: commands.Bot, p: Partita, rng=None) -> None:
             await ai_gioco_repo.partita_chiudi(p.id, "annullata")
             messaggio = await _messaggio(bot, p)
             if messaggio is not None:
-                await messaggio.edit(content="Nessuno si è unito: il dungeon è annullato.", embed=None, view=None)
+                await messaggio.edit(
+                    content=t("ai_dungeon_nessuno_si_e_unito_il_dungeon_e", await lingua_risposta(p.guild_id, pubblica=True)),
+                    embed=None, view=None,
+                )
             return
         await ai_gioco_repo.partita_avanza(p.id, storia.inizio, adesso + timedelta(seconds=logica.SECONDI_VOTO), None)
         p = await ai_gioco_repo.partita(p.id)
@@ -276,9 +282,14 @@ async def avanza(bot: commands.Bot, p: Partita, rng=None) -> None:
         premiati = await premia_gruppo(p.guild_id, [u for u, _, _ in giocatori]) if prossimo.esito == "vittoria" else 0
         messaggio = await _messaggio(bot, p)
         if messaggio is not None:
-            embed = embed_stanza(p, storia, prossimo)
-            embed.add_field(name="Fine", value={"vittoria": "Vittoria!", "sconfitta": "Sconfitta.", "neutro": "Il gruppo torna a casa."}[prossimo.esito]
-                            + (f" Premio a {premiati} giocatori." if premiati else ""), inline=False)
+            lingua = await lingua_risposta(p.guild_id, pubblica=True)
+            embed = embed_stanza(p, storia, prossimo, lingua=lingua)
+            embed.add_field(
+                name=t("ai_dungeon_fine", lingua),
+                value=t({"vittoria": "ai_dungeon_vittoria", "sconfitta": "ai_dungeon_sconfitta", "neutro": "ai_dungeon_neutro"}[prossimo.esito], lingua)
+                + (t("ai_dungeon_premio_a_giocatori", lingua, giocatori=premiati) if premiati else ""),
+                inline=False,
+            )
             await messaggio.edit(embed=embed, view=None)
         return
     await ai_gioco_repo.partita_avanza(p.id, prossimo.id, adesso + timedelta(seconds=logica.SECONDI_VOTO), traccia)
@@ -287,22 +298,23 @@ async def avanza(bot: commands.Bot, p: Partita, rng=None) -> None:
 
 
 async def avvia_partita(bot: commands.Bot, guild: discord.Guild, canale: discord.TextChannel, user_id: int) -> tuple[int | None, str]:
+    """(id, "") oppure (None, chiave del motivo): la traduce chi risponde alla persona."""
     tema, lore = await tema_del_server(guild.id)
     storia_id, storia = await scegli_storia(guild.id, user_id, tema, lore)
     if storia_id is None:
-        return None, "Non riesco a preparare una storia."
+        return None, "ai_dungeon_storia_non_pronta"
     scade = datetime.now(timezone.utc) + timedelta(seconds=logica.SECONDI_LOBBY)
     partita_id = await ai_gioco_repo.partita_crea(guild.id, canale.id, storia_id, storia.inizio, scade)
     if partita_id is None:
-        return None, "In questo canale c'è già un dungeon."
+        return None, "ai_dungeon_canale_occupato"
     try:
         messaggio = await canale.send(
-            embed=embed_lobby(storia, tema, {}), view=DungeonView(classi=[c for c, _ in logica.classi_del_tema(tema)], scelte=[]),
+            embed=embed_lobby(storia, tema, {}, await lingua_risposta(guild.id, pubblica=True)), view=DungeonView(classi=[c for c, _ in logica.classi_del_tema(tema)], scelte=[]),
             allowed_mentions=NESSUNA_MENZIONE,
         )
     except discord.HTTPException:
         await ai_gioco_repo.partita_chiudi(partita_id, "annullata")
-        return None, "Non riesco a scrivere in quel canale."
+        return None, "ai_boss_canale_non_scrivibile"
     await ai_gioco_repo.partita_imposta_messaggio(partita_id, messaggio.id)
     return partita_id, ""
 
@@ -341,19 +353,20 @@ class AiDungeonCog(CogConGruppi, commands.Cog):
     async def dungeon_avvia(self, interaction: discord.Interaction, canale: discord.TextChannel | None = None) -> None:
         destinazione = canale or interaction.channel
         if not isinstance(destinazione, discord.TextChannel):
-            await interaction.response.send_message("Scegli un canale di testo.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "embedbuilder_scegli_un_canale_di_testo"), ephemeral=True)
             return
         await interaction.response.defer(ephemeral=True)
         partita_id, motivo = await avvia_partita(self.bot, interaction.guild, destinazione, interaction.user.id)
-        await interaction.followup.send(f"Dungeon aperto in {destinazione.mention}." if partita_id else motivo, ephemeral=True)
+        await interaction.followup.send(
+            await testo_per(interaction, "ai_dungeon_dungeon_aperto_in", mention=destinazione.mention) if partita_id else await testo_per(interaction, motivo), ephemeral=True,
+        )
 
     @comando_di_gruppo("admin-ai", nome="storie", descrizione="Quante storie di dungeon ci sono pronte per il tema del server.", sottogruppo=SOTTO_DUNGEON)
     async def dungeon_storie(self, interaction: discord.Interaction) -> None:
         tema, _ = await tema_del_server(interaction.guild_id)
         n = await ai_gioco_repo.storie_conta(tema)
         await interaction.response.send_message(
-            f"Per il tema «{tema}» ci sono {n} storie pronte, valide in ogni server con lo stesso tema. "
-            "Se le hai già giocate tutte, l'AI ne scrive una nuova.", ephemeral=True,
+            await testo_per(interaction, "ai_dungeon_per_il_tema_ci_sono_storie_pronte", tema=tema, n=n), ephemeral=True,
         )
 
 

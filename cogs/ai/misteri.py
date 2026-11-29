@@ -27,6 +27,7 @@ from core.repositories.leveling_repo import leveling_repo
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.scheduler import scheduler
 from core.ui_base import BaseModal
+from core.i18n import lingua_interazione, t, testo_guild, testo_per
 
 logger = logging.getLogger("iyokai.ai_misteri")
 
@@ -51,42 +52,45 @@ async def premia_server(guild: discord.Guild, m: Mistero) -> str:
         return f"{min(m.premio_valore, logica.MAX_XP_PREMIO)} XP a {dati} membri attivi."
     canale = guild.get_channel(m.premio_valore)
     if canale is None:
-        return "Il canale segreto non esiste più: nessun premio da aprire."
+        return await testo_guild(guild, "ai_misteri_il_canale_segreto_non_esiste_piu")
     precedente = canale.overwrites_for(guild.default_role).view_channel
     try:
-        await canale.set_permissions(guild.default_role, view_channel=True, reason="Premio del mistero")
+        await canale.set_permissions(guild.default_role, view_channel=True, reason=await testo_guild(guild, "ai_misteri_motivo_premio"))
     except discord.HTTPException:
-        return "Non ho il permesso di aprire il canale segreto."
+        return await testo_guild(guild, "ai_misteri_non_ho_il_permesso_di_aprire_il")
     await scheduler.schedule(
         guild.id, 0, AZIONE_CANALE, datetime.now(timezone.utc) + timedelta(hours=m.durata_ore),
         {"channel_id": canale.id, "prima": precedente},
     )
-    return f"Il canale {canale.mention} è aperto a tutti per {m.durata_ore} ore."
+    return await testo_guild(guild, "ai_misteri_il_canale_e_aperto_a_tutti_per_ore", mention=canale.mention, durata_ore=m.durata_ore)
 
 
-class _MisteroModal(BaseModal, title="Nuovo mistero"):
-    titolo = discord.ui.TextInput(label="Titolo", max_length=80)
-    indizio = discord.ui.TextInput(label="Indizio per i giocatori", style=discord.TextStyle.paragraph, max_length=800)
-    codice = discord.ui.TextInput(label="Codice da trovare (segreto)", min_length=3, max_length=60)
+class _MisteroModal(BaseModal):
+    titolo = discord.ui.TextInput(label="-", max_length=80)
+    indizio = discord.ui.TextInput(label="-", style=discord.TextStyle.paragraph, max_length=800)
+    codice = discord.ui.TextInput(label="-", min_length=3, max_length=60)
 
-    def __init__(self, premio: str, valore: int, ore: int) -> None:
-        super().__init__()
+    def __init__(self, premio: str, valore: int, ore: int, lingua: str = "it") -> None:
+        super().__init__(title=t("ai_misteri_modale_titolo", lingua))
+        self.titolo.label = t("ai_misteri_modale_titolo_campo", lingua)
+        self.indizio.label = t("ai_misteri_modale_indizio", lingua)
+        self.codice.label = t("ai_misteri_modale_codice", lingua)
         self.premio, self.valore, self.ore = premio, valore, ore
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
         impronta = logica.impronta_codice(interaction.guild_id, self.codice.value)
         if impronta is None:
-            await interaction.response.send_message("Il codice deve avere almeno 3 lettere o cifre.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_misteri_il_codice_deve_avere_almeno_3"), ephemeral=True)
             return
         if len(await ai_gioco_repo.misteri(interaction.guild_id, solo_aperti=True)) >= 10:
-            await interaction.response.send_message("Ci sono già 10 misteri aperti.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_misteri_ci_sono_gia_10_misteri_aperti"), ephemeral=True)
             return
         mistero_id = await ai_gioco_repo.mistero_crea(
             interaction.guild_id, self.titolo.value.strip(), self.indizio.value.strip(), impronta, self.premio, self.valore, self.ore,
             interaction.user.id,
         )
         await interaction.response.send_message(
-            f"Mistero n. {mistero_id} creato. Il codice non si può rileggere: l'indizio lo pubblichi tu dove vuoi.", ephemeral=True
+            await testo_per(interaction, "ai_misteri_mistero_n_creato_il_codice_non_si", mistero_id=mistero_id), ephemeral=True
         )
 
 
@@ -98,7 +102,7 @@ class AiMisteriCog(CogConGruppi, commands.Cog):
         guild = self.bot.get_guild(guild_id)
         canale = guild.get_channel(int(payload.get("channel_id", 0))) if guild else None
         if canale is not None:
-            await canale.set_permissions(guild.default_role, view_channel=payload.get("prima"), reason="Fine del premio del mistero")
+            await canale.set_permissions(guild.default_role, view_channel=payload.get("prima"), reason=await testo_guild(guild, "ai_misteri_motivo_fine_premio"))
 
     @comando_di_gruppo("admin-ai", nome="crea", descrizione="Nasconde un mistero con un codice e un premio per il server.", sottogruppo=SOTTO_MISTERO)
     @app_commands.describe(
@@ -111,19 +115,19 @@ class AiMisteriCog(CogConGruppi, commands.Cog):
         canale: discord.TextChannel | None = None, ore: app_commands.Range[int, 1, 168] = 24,
     ) -> None:
         if premio.value == "canale" and canale is None:
-            await interaction.response.send_message("Per il canale segreto scegli quale canale aprire.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_misteri_per_il_canale_segreto_scegli_quale"), ephemeral=True)
             return
-        await interaction.response.send_modal(_MisteroModal(premio.value, canale.id if premio.value == "canale" else xp, ore))
+        await interaction.response.send_modal(_MisteroModal(premio.value, canale.id if premio.value == "canale" else xp, ore, await lingua_interazione(interaction)))
 
     @comando_di_gruppo("admin-ai", nome="elenco", descrizione="I misteri del server (il codice resta segreto).", sottogruppo=SOTTO_MISTERO)
     async def mistero_elenco(self, interaction: discord.Interaction) -> None:
         misteri = await ai_gioco_repo.misteri(interaction.guild_id)
         if not misteri:
-            await interaction.response.send_message("Nessun mistero.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_misteri_nessun_mistero"), ephemeral=True)
             return
         righe = [
             f"{m.id}. {m.titolo} — {'aperto' if m.stato == 'aperto' else 'risolto da <@%d>' % (m.risolto_da or 0)} — premio: "
-            + (f"{m.premio_valore} XP" if m.premio == "xp" else f"canale <#{m.premio_valore}> per {m.durata_ore} ore")
+            + (f"{m.premio_valore} XP" if m.premio == "xp" else await testo_per(interaction, "ai_misteri_canale_per_ore", premio_valore=m.premio_valore, durata_ore=m.durata_ore))
             for m in misteri
         ]
         await interaction.response.send_message(taglia("\n".join(righe), 1900), ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
@@ -132,7 +136,7 @@ class AiMisteriCog(CogConGruppi, commands.Cog):
     @app_commands.describe(numero="Il numero nell'elenco")
     async def mistero_togli(self, interaction: discord.Interaction, numero: app_commands.Range[int, 1, 2_000_000_000]) -> None:
         tolto = await ai_gioco_repo.mistero_togli(interaction.guild_id, numero)
-        await interaction.response.send_message("Mistero tolto." if tolto else "Non trovo quel mistero.", ephemeral=True)
+        await interaction.response.send_message(await testo_per(interaction, "ai_misteri_mistero_tolto") if tolto else await testo_per(interaction, "ai_misteri_non_trovo_quel_mistero"), ephemeral=True)
 
     @comando_di_gruppo("ai", nome="mistero", descrizione="Rispondi a un mistero del server con il codice.")
     @app_commands.describe(codice="Il codice che hai trovato")
@@ -140,18 +144,18 @@ class AiMisteriCog(CogConGruppi, commands.Cog):
         motivo = TENTATIVI.consenti(interaction.guild_id, interaction.user.id)
         if motivo:
             await interaction.response.send_message(
-                "Piano: un tentativo ogni pochi secondi." if motivo == "attesa" else "Troppi tentativi: riprova tra un po'.", ephemeral=True
+                await testo_per(interaction, "ai_misteri_piano_un_tentativo_ogni_pochi") if motivo == "attesa" else await testo_per(interaction, "ai_misteri_troppi_tentativi_riprova_tra_un_po"), ephemeral=True
             )
             return
         impronta = logica.impronta_codice(interaction.guild_id, codice)
         trovato = await ai_gioco_repo.mistero_risolvi(interaction.guild_id, impronta, interaction.user.id) if impronta else None
         if trovato is None:
-            await interaction.response.send_message("Non è il codice giusto.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_misteri_non_e_il_codice_giusto"), ephemeral=True)
             return
         await interaction.response.defer()
         premio = await premia_server(interaction.guild, trovato)
         await interaction.followup.send(
-            f"{interaction.user.mention} ha risolto il mistero «{trovato.titolo}»! Premio per tutti: {premio}", allowed_mentions=NESSUNA_MENZIONE
+            await testo_per(interaction, "ai_misteri_ha_risolto_il_mistero_premio_per", pubblica=True, mention=interaction.user.mention, titolo=trovato.titolo, premio=premio), allowed_mentions=NESSUNA_MENZIONE
         )
 
 

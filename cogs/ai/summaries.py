@@ -27,17 +27,18 @@ from cogs.ai._comune import (
 from core.ai_testi_logic import ISTRUZIONI, riconosci_lingua
 from core.repositories.ai_repo import ai_repo
 from core.command_groups import CogConGruppi, comando_di_gruppo
+from core.i18n import lingua_interazione, t, testo_per
 
 _LINK = re.compile(r"discord(?:app)?\.com/channels/(\d+)/(\d+)/(\d+)")
 
 
-def numeri_del_canale(autori: list[str]) -> str:
+def numeri_del_canale(autori: list[str], lingua: str = "it") -> str:
     """Il riepilogo senza AI: quanti messaggi, quante persone, le 5 più attive."""
     if not autori:
-        return "Nessun messaggio da riassumere."
+        return t("ai_summaries_nessun_messaggio_da_riassumere", lingua)
     conta = Counter(autori)
     piu = ", ".join(f"{nome} ({n})" for nome, n in conta.most_common(5))
-    return f"{len(autori)} messaggi da {len(conta)} persone. Più attive: {piu}."
+    return t("ai_summaries_messaggi_da_persone_piu_attive", lingua, autori=len(autori), persone=len(conta), piu=piu)
 
 
 async def _vede_thread_privato(canale, membro) -> bool:
@@ -70,27 +71,30 @@ class AiRiassuntiCog(CogConGruppi, commands.Cog):
         canale = canale or interaction.channel
         permessi = canale.permissions_for(interaction.user)
         if not (permessi.view_channel and permessi.read_message_history):
-            await interaction.response.send_message("Non puoi leggere quel canale.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_summaries_non_puoi_leggere_quel_canale"), ephemeral=True)
             return
         await interaction.response.defer(ephemeral=True)
         try:
             testo = await testo_canale(canale, messaggi)
             autori = [m.author.display_name async for m in canale.history(limit=messaggi) if not m.author.bot]
         except discord.Forbidden:
-            await interaction.followup.send("Non riesco a leggere quel canale.", ephemeral=True)
+            await interaction.followup.send(await testo_per(interaction, "ai_summaries_non_riesco_a_leggere_quel_canale"), ephemeral=True)
             return
         if not testo:
-            await interaction.followup.send(numeri_del_canale(autori), ephemeral=True)
+            await interaction.followup.send(numeri_del_canale(autori, await lingua_interazione(interaction)), ephemeral=True)
             return
         risposta, locale = await chiedi(richiesta_da(
             interaction, "riassumi", "testo", testo, fascia="media", istruzioni=ISTRUZIONI["riassumi"],
             messaggi_utenti=True, lingua=riconosci_lingua(testo),
         ))
         if risposta is None:
-            await interaction.followup.send(f"{locale}\n\n{numeri_del_canale(autori)}", ephemeral=True)
+            await interaction.followup.send(f"{locale}\n\n{numeri_del_canale(autori, await lingua_interazione(interaction))}", ephemeral=True)
             return
         await interaction.followup.send(
-            embed=embed_risposta(f"Riassunto di #{canale.name}", risposta.testo, da_cache=risposta.da_cache),
+            embed=embed_risposta(
+                await testo_per(interaction, "ai_summaries_riassunto_di_canale", canale=canale.name),
+                risposta.testo, da_cache=risposta.da_cache, lingua=await lingua_interazione(interaction),
+            ),
             ephemeral=True,
         )
 
@@ -110,7 +114,10 @@ class AiRiassuntiCog(CogConGruppi, commands.Cog):
             await interaction.followup.send(locale, ephemeral=True)
             return
         await interaction.followup.send(
-            embed=embed_risposta(richiesta[:100], risposta.testo, da_cache=risposta.da_cache),
+            embed=embed_risposta(
+                richiesta[:100], risposta.testo, da_cache=risposta.da_cache,
+                lingua=await lingua_interazione(interaction, pubblica=not privato),
+            ),
             ephemeral=privato, allowed_mentions=NESSUNA_MENZIONE,
         )
 
@@ -120,23 +127,23 @@ class AiRiassuntiCog(CogConGruppi, commands.Cog):
     async def spiega(self, interaction: discord.Interaction, link: app_commands.Range[str, 20, 200]) -> None:
         trovato = _LINK.search(link)
         if trovato is None or int(trovato.group(1)) != interaction.guild_id:
-            await interaction.response.send_message("Serve il link di un messaggio di questo server.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_summaries_serve_il_link_di_un_messaggio_di"), ephemeral=True)
             return
         canale = interaction.guild.get_channel_or_thread(int(trovato.group(2)))
         if canale is None or not canale.permissions_for(interaction.user).read_message_history:
-            await interaction.response.send_message("Non puoi leggere quel messaggio.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_summaries_non_puoi_leggere_quel_messaggio"), ephemeral=True)
             return
         await interaction.response.defer(ephemeral=True)
         if not await _vede_thread_privato(canale, interaction.user):
-            await interaction.followup.send("Non puoi leggere quel messaggio.", ephemeral=True)
+            await interaction.followup.send(await testo_per(interaction, "ai_summaries_non_puoi_leggere_quel_messaggio"), ephemeral=True)
             return
         try:
             messaggio = await canale.fetch_message(int(trovato.group(3)))
         except discord.HTTPException:
-            await interaction.followup.send("Messaggio non trovato.", ephemeral=True)
+            await interaction.followup.send(await testo_per(interaction, "ai_summaries_messaggio_non_trovato"), ephemeral=True)
             return
         if not messaggio.content:
-            await interaction.followup.send("Il messaggio non ha testo da spiegare.", ephemeral=True)
+            await interaction.followup.send(await testo_per(interaction, "ai_summaries_il_messaggio_non_ha_testo_da"), ephemeral=True)
             return
         risposta, locale = await chiedi(richiesta_da(
             interaction, "spiega", "testo", messaggio.content[:3000], istruzioni=ISTRUZIONI["spiega"],
@@ -145,7 +152,12 @@ class AiRiassuntiCog(CogConGruppi, commands.Cog):
         if risposta is None:
             await interaction.followup.send(locale, ephemeral=True)
             return
-        await interaction.followup.send(embed=embed_risposta("Spiegazione", risposta.testo, da_cache=risposta.da_cache), ephemeral=True)
+        await interaction.followup.send(embed=embed_risposta(
+                await testo_per(interaction, "ai_summaries_spiegazione"), risposta.testo, da_cache=risposta.da_cache,
+                lingua=await lingua_interazione(interaction),
+            ),
+            ephemeral=True,
+        )
 
     @comando_di_gruppo("ai", nome="stile", descrizione="Un messaggio nuovo scritto come scrivi tu (o come chi lo permette).")
     @app_commands.describe(argomento="Di cosa deve parlare il messaggio", di="Un'altra persona che ha permesso il suo stile (vuoto: tu)")
@@ -158,7 +170,7 @@ class AiRiassuntiCog(CogConGruppi, commands.Cog):
             # Imitare un'altra persona solo se l'ha permesso lei (AI-R-038, D19).
             if di.bot or not await ai_repo.stile_consentito(di.id):
                 await interaction.response.send_message(
-                    "Questa persona non ha permesso il suo stile: si accende con `/ai preferenza stile:Sì`.", ephemeral=True
+                    await testo_per(interaction, "ai_summaries_questa_persona_non_ha_permesso_il"), ephemeral=True
                 )
                 return
         await interaction.response.defer(ephemeral=True)
@@ -167,7 +179,7 @@ class AiRiassuntiCog(CogConGruppi, commands.Cog):
         except discord.Forbidden:
             esempi = ""
         if not esempi:
-            await interaction.followup.send("Non trovo messaggi recenti di questa persona in questo canale da usare come esempio.", ephemeral=True)
+            await interaction.followup.send(await testo_per(interaction, "ai_summaries_non_trovo_messaggi_recenti_di"), ephemeral=True)
             return
         risposta, locale = await chiedi(richiesta_da(
             interaction, "stile", "testo", f"Argomento: {argomento}\n\nEsempi:\n{esempi}",
@@ -175,7 +187,7 @@ class AiRiassuntiCog(CogConGruppi, commands.Cog):
         ))
         testo = risposta.testo[:1900] if risposta else locale
         if risposta and modello.id != interaction.user.id:
-            testo += f"\n\n_Scritto dall'AI nello stile di {modello.display_name}: non l'ha scritto lui._"
+            testo += await testo_per(interaction, "ai_summaries_scritto_dall_ai_nello_stile_di_non", display_name=modello.display_name)
         await interaction.followup.send(testo[:2000], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
 async def setup(bot: commands.Bot) -> None:

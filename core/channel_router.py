@@ -19,6 +19,7 @@ import logging
 import discord
 
 from core import bot_roles, log_webhook
+from core.i18n import testo_guild
 from core.bounded_cache import BoundedCache
 from core.repositories.output_channel_repo import output_channel_repo
 from core.blocchi_deboli import BlocchiDeboli
@@ -173,10 +174,10 @@ async def avvisa_proprietario(guild: discord.Guild, tipo: str, channel_id: int, 
             return  # non in memoria adesso: si riprova al prossimo evento
         try:
             await proprietario.send(
-                f"Non riesco a scrivere i log «{DESCRIZIONE_TIPO.get(tipo, tipo)}» "
-                f"in <#{channel_id}> su **{guild.name}**: {motivo}. "
-                f"Controlla i permessi o scegli un altro canale con /admin-log canale. "
-                f"Questo avviso non si ripete finché il problema resta."
+                await testo_guild(
+                    guild, "channel_router_non_riesco_a_scrivere_i_log",
+                    tipo=DESCRIZIONE_TIPO.get(tipo, tipo), canale_id=channel_id, server=guild.name, motivo=motivo,
+                )
             )
         except discord.Forbidden:
             logger.info("DM di avviso log non consegnato, DM chiusi (server %s)", guild.id)

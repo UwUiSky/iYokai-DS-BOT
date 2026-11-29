@@ -28,6 +28,7 @@ from core.repositories.activity_stats_repo import activity_stats_repo
 from core.repositories.ai_repo import ai_repo
 from core.repositories.ai_riepilogo_repo import ConfigRiepilogo, ai_riepilogo_repo
 from core.giro_periodico import giro_periodico
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_guild, testo_per
 
 logger = logging.getLogger("iyokai.ai_riepilogo")
 
@@ -91,14 +92,16 @@ async def componi_riepilogo(guild: discord.Guild, cfg: ConfigRiepilogo, adesso: 
     return taglia(testo, 3500), await discussioni(guild, cfg)
 
 
-def embed_riepilogo(guild: discord.Guild, testo: str, parte: str | None, frequenza: str) -> discord.Embed:
+def embed_riepilogo(guild: discord.Guild, testo: str, parte: str | None, frequenza: str, lingua: str = "it") -> discord.Embed:
     embed = discord.Embed(
-        title=taglia(f"{'Settimana' if frequenza == 'settimana' else 'Giornata'} su {guild.name}", 256),
+        title=taglia(
+            t("ai_riepilogo_titolo_settimana" if frequenza == "settimana" else "ai_riepilogo_titolo_giornata", lingua, server=guild.name), 256,
+        ),
         description=testo, color=discord.Color.teal(),
     )
     if parte:
-        embed.add_field(name="Di cosa si è parlato", value=parte, inline=False)
-    embed.set_footer(text="Numeri dalle statistiche del server. Il tono può essere scritto dall'AI.")
+        embed.add_field(name=t("ai_riepilogo_di_cosa_si_e_parlato", lingua), value=parte, inline=False)
+    embed.set_footer(text=t("ai_riepilogo_numeri_dalle_statistiche_del", lingua))
     return embed
 
 
@@ -107,12 +110,13 @@ async def pubblica(guild: discord.Guild, cfg: ConfigRiepilogo) -> bool:
     if canale is None:
         return False
     testo, parte = await componi_riepilogo(guild, cfg)
+    lingua = await lingua_risposta(guild.id, pubblica=True)  # lo leggono tutti nel canale
     try:
-        await canale.send(embed=embed_riepilogo(guild, testo, parte, cfg.frequenza), allowed_mentions=NESSUNA_MENZIONE)
+        await canale.send(embed=embed_riepilogo(guild, testo, parte, cfg.frequenza, lingua), allowed_mentions=NESSUNA_MENZIONE)
     except discord.HTTPException:
         logger.warning("Riepilogo non inviato nel server %s.", guild.id, exc_info=True)
         return False
-    await ai_riepilogo_repo.salva_testo(guild.id, testo + (f"\n\nDi cosa si è parlato:\n{parte}" if parte else ""))
+    await ai_riepilogo_repo.salva_testo(guild.id, testo + (f"\n\n{t('ai_riepilogo_di_cosa_si_e_parlato_elenco', lingua)}\n{parte}" if parte else ""))
     return True
 
 
@@ -182,7 +186,7 @@ class AiRiepilogoCog(CogConGruppi, commands.Cog):
                     continue  # mai per canali che la persona non vede
                 if self.contatore.da_avvisare(message.channel.id, parola, user_id, adesso):
                     try:
-                        await membro.send(f"Si parla molto di «{parola}» in {message.channel.mention} ({message.guild.name}): {message.jump_url}", allowed_mentions=NESSUNA_MENZIONE)
+                        await membro.send(await testo_guild(message.guild, "ai_riepilogo_si_parla_molto_di_in", parola=parola, mention=message.channel.mention, name=message.guild.name, jump_url=message.jump_url), allowed_mentions=NESSUNA_MENZIONE)
                     except discord.HTTPException:
                         pass
 
@@ -203,7 +207,7 @@ class AiRiepilogoCog(CogConGruppi, commands.Cog):
             if leggi_canale.id in attuali:
                 attuali.remove(leggi_canale.id)
             elif len(attuali) >= logica.MAX_CANALI_TESTO:
-                await interaction.response.send_message(f"Al massimo {logica.MAX_CANALI_TESTO} canali.", ephemeral=True)
+                await interaction.response.send_message(await testo_per(interaction, "ai_riepilogo_al_massimo_canali", max_canali_testo=logica.MAX_CANALI_TESTO), ephemeral=True)
                 return
             else:
                 attuali.append(leggi_canale.id)
@@ -211,10 +215,13 @@ class AiRiepilogoCog(CogConGruppi, commands.Cog):
         if campi:
             await ai_riepilogo_repo.imposta(interaction.guild_id, **campi)
         c = await ai_riepilogo_repo.config(interaction.guild_id)
-        testo = (
-            f"Riepilogo {'acceso' if c.attivo else 'spento'}: {c.frequenza}, alle {c.ora}:00, "
-            f"{f'in <#{c.canale_id}>' if c.canale_id else 'canale non scelto'}."
-            + (f" L'AI legge i messaggi di: {', '.join(f'<#{x}>' for x in c.canali_testo)}." if c.canali_testo else " Solo numeri: nessun messaggio viene letto.")
+        testo = await testo_per(
+            interaction, "ai_riepilogo_stato_acceso" if c.attivo else "ai_riepilogo_stato_spento",
+            frequenza=c.frequenza, ora=c.ora,
+            canale=f"<#{c.canale_id}>" if c.canale_id else await testo_per(interaction, "ai_riepilogo_canale_non_scelto"),
+        ) + (
+            await testo_per(interaction, "ai_riepilogo_legge_canali", canali=", ".join(f"<#{x}>" for x in c.canali_testo))
+            if c.canali_testo else await testo_per(interaction, "ai_riepilogo_solo_numeri")
         )
         await interaction.response.send_message(testo, ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
@@ -223,7 +230,7 @@ class AiRiepilogoCog(CogConGruppi, commands.Cog):
         await interaction.response.defer(ephemeral=True)
         cfg = await ai_riepilogo_repo.config(interaction.guild_id)
         testo, parte = await componi_riepilogo(interaction.guild, cfg)
-        await interaction.followup.send(embed=embed_riepilogo(interaction.guild, testo, parte, cfg.frequenza), ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
+        await interaction.followup.send(embed=embed_riepilogo(interaction.guild, testo, parte, cfg.frequenza, await lingua_interazione(interaction)), ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
     @comando_di_gruppo("ai", nome="avviso", descrizione="Segui fino a 3 parole: ti avviso quando se ne parla molto.")
     @app_commands.describe(azione="Cosa fare", parola="La parola (per aggiungi e togli)")
@@ -231,23 +238,25 @@ class AiRiepilogoCog(CogConGruppi, commands.Cog):
     async def avviso(self, interaction: discord.Interaction, azione: str, parola: app_commands.Range[str, 2, 30] | None = None) -> None:
         g, u = interaction.guild_id, interaction.user.id
         if g is None:
-            await interaction.response.send_message("Si usa dentro un server.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_riepilogo_si_usa_dentro_un_server"), ephemeral=True)
             return
         if azione == "elenco" or parola is None:
             elenco = await ai_riepilogo_repo.parole_di(g, u)
-            await interaction.response.send_message("Segui: " + (", ".join(elenco) if elenco else "nessuna parola."), ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_riepilogo_segui", parole=", ".join(elenco) if elenco else await testo_per(interaction, "ai_riepilogo_nessuna_parola")), ephemeral=True)
             return
         pulita = logica.parola_valida(parola)
         if pulita is None:
-            await interaction.response.send_message("Scrivi una parola o due, senza simboli.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_riepilogo_scrivi_una_parola_o_due_senza"), ephemeral=True)
             return
         if azione == "togli":
             fatto = await ai_riepilogo_repo.parole_togli(g, u, pulita)
-            esito = "Parola tolta." if fatto else "Non la stavi seguendo."
+            esito = await testo_per(interaction, "ai_riepilogo_parola_tolta" if fatto else "ai_riepilogo_non_la_seguivi")
         else:
             r = await ai_riepilogo_repo.parole_aggiungi(g, u, pulita, logica.MAX_PAROLE)
-            esito = {"ok": f"Ti avviserò in privato quando se ne parla molto in un canale che vedi. Solo se l'AI è accesa nel server.",
-                     "gia": "La segui già.", "piene": f"Puoi seguire al massimo {logica.MAX_PAROLE} parole: toglie prima una."}[r]
+            esito = await testo_per(
+                interaction, {"ok": "ai_riepilogo_avviso_ok", "gia": "ai_riepilogo_gia_seguita", "piene": "ai_riepilogo_parole_piene"}[r],
+                max_parole=logica.MAX_PAROLE,
+            )
         self._cache.pop(g, None)
         await interaction.response.send_message(esito, ephemeral=True)
 

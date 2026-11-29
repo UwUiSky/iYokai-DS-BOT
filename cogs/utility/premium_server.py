@@ -18,7 +18,7 @@ from core.bot_ready import attendi_bot_pronto
 from core.command_access import Livello, autocomplete_protetto
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.config import config
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from discord import app_commands
 
 from core.premium import get_guild_premium_breakdown, registry
@@ -245,7 +245,9 @@ class PremiumServerCog(CogConGruppi, commands.Cog):
     ) -> None:
         ambito_id = interaction.guild.id if ambito.value == "server" else interaction.user.id
         if azione.value == "imposta":
-            await interaction.response.send_modal(ModaleChiave(ambito.value, ambito_id, (servizio or "").strip().lower()))
+            await interaction.response.send_modal(
+                ModaleChiave(ambito.value, ambito_id, (servizio or "").strip().lower(), await lingua_interazione(interaction))
+            )
             return
         testo = await esegui_chiave(
             azione.value, ambito=ambito.value, ambito_id=ambito_id,
@@ -255,15 +257,16 @@ class PremiumServerCog(CogConGruppi, commands.Cog):
         await interaction.response.send_message(testo, ephemeral=True)
 
 
-class ModaleChiave(BaseModal, title="Chiave API del servizio AI"):
+class ModaleChiave(BaseModal):
     """La chiave si scrive qui e non nel comando: non resta nei suggerimenti né nella cronologia dei comandi."""
 
-    servizio = discord.ui.TextInput(label="Servizio (es. gemini)", min_length=1, max_length=40)
-    chiave = discord.ui.TextInput(label="Chiave API", min_length=8, max_length=400)
-
-    def __init__(self, ambito: str, ambito_id: int, servizio: str) -> None:
-        super().__init__()
+    def __init__(self, ambito: str, ambito_id: int, servizio: str, lingua: str = "it") -> None:
+        super().__init__(title=t("premium_server_chiave_api_del_servizio_ai", lingua))
         self.ambito, self.ambito_id = ambito, ambito_id
+        self.servizio = discord.ui.TextInput(label=t("premium_server_servizio_es_gemini", lingua), min_length=1, max_length=40)
+        self.chiave = discord.ui.TextInput(label=t("premium_server_chiave_api", lingua), min_length=8, max_length=400)
+        self.add_item(self.servizio)
+        self.add_item(self.chiave)
         self.servizio.default = servizio or None
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
