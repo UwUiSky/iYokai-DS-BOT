@@ -15,7 +15,7 @@ from core.ui_base import BaseView
 from core import automod_liste_service as servizio
 from core.automod_regole_logic import MAX_LUNG_VOCE, MAX_NOME, MAX_TESTO_PROVA, RegolaNonValida
 from core.automod_regole_pannello import DURATA_PANNELLO_S, ModaleCampi, campo, opz
-from core.i18n import lingua_interazione, t
+from core.i18n import lingua_interazione, t, testo_errore
 
 VOCI_PER_PAGINA = 50
 
@@ -102,7 +102,7 @@ class PannelloListe(BaseView):
         try:
             self.messaggio = await azione()
         except RegolaNonValida as errore:
-            self.messaggio = self.tx("errore", testo=str(errore))
+            self.messaggio = self.tx("errore", testo=testo_errore(errore, self.lingua))
         await self.carica()
         await self._ridisegna(interaction)
 

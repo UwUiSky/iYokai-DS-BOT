@@ -864,7 +864,7 @@ class ModerationCaseSystemCog(CogConGruppi, commands.Cog):
                 await testo_per(interaction, "casesystem_nessun_caso_trovato_su_questo", case_number=case_number), ephemeral=True
             )
             return
-        errore = errore_durata_caso(caso.action_type, caso.active, secondi)
+        errore = errore_durata_caso(caso.action_type, caso.active, secondi, await lingua_interazione(interaction))
         if errore:
             await interaction.response.send_message(errore, ephemeral=True)
             return

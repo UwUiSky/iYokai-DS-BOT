@@ -75,7 +75,7 @@ async def salva(guild_id: int, regola: Regola, autore_id: int | None, *, premium
         if esistente is None:
             tetto = MAX_REGOLE_PERSONALI_PREMIUM if premium else MAX_REGOLE_PERSONALI
             if await automod_regole_repo.conta_personali(guild_id) >= tetto:
-                raise RegolaNonValida(f"al massimo {tetto} regole personali per server")
+                raise RegolaNonValida("regola_err_tetto_regole", tetto=tetto)
     await automod_regole_repo.salva(guild_id, pulita, autore_id, nuovo_id)
     svuota_cache(guild_id)
     return replace(pulita, guild_id=guild_id)
@@ -88,7 +88,7 @@ async def crea_personale(guild_id: int, regola: Regola, autore_id: int | None, *
     pulita = regola_da_json({**regola_a_json(nuova), "guild_id": guild_id})
     tetto = MAX_REGOLE_PERSONALI_PREMIUM if premium else MAX_REGOLE_PERSONALI
     if await automod_regole_repo.conta_personali(guild_id) >= tetto:
-        raise RegolaNonValida(f"al massimo {tetto} regole personali per server")
+        raise RegolaNonValida("regola_err_tetto_regole", tetto=tetto)
     await automod_regole_repo.salva(guild_id, pulita, autore_id, numero)
     svuota_cache(guild_id)
     return pulita

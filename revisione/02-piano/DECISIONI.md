@@ -1949,3 +1949,11 @@ Quale lingua si usa:
 - I motivi dell'audit log di Discord e i dati salvati nel database restano in italiano (D149).
 Ancora in italiano e da convertire in un blocco a parte: i messaggi di `ImpostazioneNonValida` (48 punti, sistema D16 dei comandi di impostazione e del pannello) e i `ValueError("frase")` fuori da ticket, log e vocali (circa 100, per lo più controlli interni e repository).
 Cambia per l'owner: niente di visibile oggi; i server con una lingua diversa dall'italiano vedono in lingua i bottoni di conferma, gli stati e i testi dei dizionari prima in italiano.
+
+## D153 — Gli errori delle sottoclassi di ValueError portano una chiave (blocco D1-sottoclassi, #77), 29/11/2026, opzione consigliata, da confermare dall'owner
+
+Chiude la parte aperta di D152 sulle sottoclassi di `ValueError`. `RegolaNonValida` (regole e liste AutoMod), `ImportNonValido` (import dei livelli), `ImmagineNonValida`, `LivelloNonValido`, `FileTroppoGrande`, `ModuloNonCambiabile` e `TroppeRegole` (permessi dei comandi) sono ora sottoclassi di `ErroreTesto`: portano una chiave dei file delle lingue e chi li mostra usa `testo_errore(errore, lingua)`. Anche `errore_durata_caso` (durata di un caso) prende la lingua.
+- `tests/test_cricchetto_errori.py` ora guarda ogni sottoclasse di `ValueError` di `cogs/` e `core/` (cercata nel codice, anche da lontano): una frase nel `raise` è un errore. Un gestore di una sottoclasse di `ErroreTesto` non può mostrare `str(errore)`.
+- Restano in italiano per scelta, scritto nel test: `PatchRifiutata` (aggiornamento a caldo di `/owner`, lo legge solo il proprietario) e `ErroreLog` (errore di programmazione: il comando offre solo le scelte valide).
+- Il primo argomento di `ErroreTesto` è solo posizionale: un segnaposto può chiamarsi `chiave`.
+Cambia per l'owner: le liste e le regole dell'AutoMod, l'import dei livelli, l'immagine ingrandita e il cambio di durata di un caso mostrano l'errore nella lingua di chi usa il comando (prima sempre in italiano).

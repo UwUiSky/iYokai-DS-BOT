@@ -126,7 +126,8 @@ class ErroreTesto(ValueError):
     `str(errore)` è la chiave: se qualcuno lo mostra senza tradurre si vede la chiave, mai una frase sbagliata.
     """
 
-    def __init__(self, chiave: str, **valori: Any) -> None:
+    def __init__(self, chiave: str, /, **valori: Any) -> None:
+        # `chiave` e' solo posizionale: un segnaposto del testo puo' chiamarsi anche `chiave` (es. «{chiave}»).
         super().__init__(chiave)
         self.chiave = chiave
         self.valori = valori

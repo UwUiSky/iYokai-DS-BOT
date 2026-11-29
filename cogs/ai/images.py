@@ -29,7 +29,7 @@ from core.safe_image import MAX_IMAGE_BYTES, run_image_task
 from core.repositories.ai_repo import ai_repo
 from core.repositories.leveling_repo import leveling_repo
 from core.ui_base import BaseView
-from core.i18n import t, testo_per
+from core.i18n import lingua_interazione, t, testo_errore, testo_per
 
 logger = logging.getLogger("iyokai.ai_images")
 
@@ -70,7 +70,7 @@ async def _manda_ingrandita(interaction: discord.Interaction, dati: bytes) -> No
     try:
         grande, estensione = await run_image_task(ingrandisci, dati)
     except ImmagineNonValida as exc:
-        await interaction.followup.send(str(exc), ephemeral=True)
+        await interaction.followup.send(testo_errore(exc, await lingua_interazione(interaction)), ephemeral=True)
         return
     await interaction.followup.send(file=discord.File(io.BytesIO(grande), filename=f"ingrandita.{estensione}"))
 
