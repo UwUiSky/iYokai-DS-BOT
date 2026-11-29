@@ -5097,5 +5097,17 @@
   "modmassa_titolo_kick": "👢 一括キック",
   "modmassa_titolo_timeout": "🔇 一括タイムアウト（{durata}）",
   "modmassa_titolo_warn": "⚠️ 一括警告",
-  "modmassa_titolo_kick_entrati": "👢 最近参加した人のキック"
+  "modmassa_titolo_kick_entrati": "👢 最近参加した人のキック",
+  "casesys_att_tempban": "⏳ **一時BAN** <@{id}>（`{id}`）— 終了 {fine}{caso}",
+  "casesys_att_caso": "— ケース #{caso}",
+  "casesys_att_timeout": "🔇 **タイムアウト** {mention}（`{id}`）— 終了 {fine}",
+  "casesys_att_mute": "🔇 **ミュート** <@{id}>（`{id}`）— {fine}",
+  "casesys_att_hardmute": "🔇 **ハードミュート** <@{id}>（`{id}`）— {fine}",
+  "casesys_att_fine": "終了 {fine}",
+  "casesys_att_senza_fine": "終了なし",
+  "casesys_att_lock": "🔒 **ロック** <#{id}> — 解除 {fine}",
+  "chctl_bloccato": "{mention} をロックしました。",
+  "chctl_si_sblocca": " {fine}（{durata}）に自動で解除されます。",
+  "chctl_slowmode_off": "{luogo} のスローモードをオフにしました。",
+  "chctl_slowmode_on": "{luogo} のスローモードを{seconds}秒に設定しました。"
 }

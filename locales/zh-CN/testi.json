@@ -5097,5 +5097,17 @@
   "modmassa_titolo_kick": "👢 批量踢出",
   "modmassa_titolo_timeout": "🔇 批量禁言（{durata}）",
   "modmassa_titolo_warn": "⚠️ 批量警告",
-  "modmassa_titolo_kick_entrati": "👢 踢出最近加入者"
+  "modmassa_titolo_kick_entrati": "👢 踢出最近加入者",
+  "casesys_att_tempban": "⏳ **临时封禁** <@{id}>（`{id}`）— 结束 {fine}{caso}",
+  "casesys_att_caso": " — 案件 #{caso}",
+  "casesys_att_timeout": "🔇 **禁言** {mention}（`{id}`）— 结束 {fine}",
+  "casesys_att_mute": "🔇 **禁言** <@{id}>（`{id}`）— {fine}",
+  "casesys_att_hardmute": "🔇 **强制禁言** <@{id}>（`{id}`）— {fine}",
+  "casesys_att_fine": "结束 {fine}",
+  "casesys_att_senza_fine": "无结束时间",
+  "casesys_att_lock": "🔒 **锁定** <#{id}> — 解锁 {fine}",
+  "chctl_bloccato": "{mention} 已锁定。",
+  "chctl_si_sblocca": " 将在 {fine}（{durata}）自动解锁。",
+  "chctl_slowmode_off": "已关闭 {luogo} 的慢速模式。",
+  "chctl_slowmode_on": "已将 {luogo} 的慢速模式设为 {seconds} 秒。"
 }

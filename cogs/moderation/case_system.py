@@ -182,37 +182,33 @@ def _format_case_line(case: ModerationCase, lingua: str = "it") -> str:
 MAX_ATTIVE_PER_TIPO = 100
 
 
-async def righe_sanzioni_attive(guild: discord.Guild) -> list[str]:
+async def righe_sanzioni_attive(guild: discord.Guild, lingua: str = "it") -> list[str]:
     """MOD-013: tempban, timeout, mute e lock a tempo ancora in corso, dal primo che scade."""
     righe: list[str] = []
     for azione in await scheduler.list_pending_for_guild(guild.id, SCHEDULED_TEMPBAN_EXPIRE, MAX_ATTIVE_PER_TIPO):
         caso = azione["payload"].get("case_number")
-        righe.append(
-            f"⏳ **Tempban** <@{azione['user_id']}> (`{azione['user_id']}`) — fine "
-            f"{discord.utils.format_dt(azione['execute_at'], 'R')}" + (f" — caso #{caso}" if caso else "")
-        )
+        righe.append(t(
+            "casesys_att_tempban", lingua, id=azione["user_id"], fine=discord.utils.format_dt(azione["execute_at"], "R"),
+            caso=t("casesys_att_caso", lingua, caso=caso) if caso else "",
+        ))
     adesso = discord.utils.utcnow()
     in_timeout = sorted(
         (m for m in guild.members if m.timed_out_until is not None and m.timed_out_until > adesso),
         key=lambda m: m.timed_out_until,
     )[:MAX_ATTIVE_PER_TIPO]
     for membro in in_timeout:
-        righe.append(
-            f"🔇 **Timeout** {membro.mention} (`{membro.id}`) — fine "
-            f"{discord.utils.format_dt(membro.timed_out_until, 'R')}"
-        )
+        righe.append(t(
+            "casesys_att_timeout", lingua, mention=membro.mention, id=membro.id,
+            fine=discord.utils.format_dt(membro.timed_out_until, "R"),
+        ))
     for stato in await moderation_repo.list_mute_states(guild.id, MAX_ATTIVE_PER_TIPO):
-        tipo = "Hardmute" if stato["hard"] else "Mute"
         fine = (
-            f"fine {discord.utils.format_dt(stato['finisce_il'], 'R')}"
-            if stato["finisce_il"] is not None else "senza fine"
+            t("casesys_att_fine", lingua, fine=discord.utils.format_dt(stato["finisce_il"], "R"))
+            if stato["finisce_il"] is not None else t("casesys_att_senza_fine", lingua)
         )
-        righe.append(f"🔇 **{tipo}** <@{stato['user_id']}> (`{stato['user_id']}`) — {fine}")
+        righe.append(t("casesys_att_hardmute" if stato["hard"] else "casesys_att_mute", lingua, id=stato["user_id"], fine=fine))
     for azione in await scheduler.list_pending_for_guild(guild.id, SCHEDULED_CHANNEL_UNLOCK, MAX_ATTIVE_PER_TIPO):
-        righe.append(
-            f"🔒 **Lock** <#{azione['user_id']}> — si sblocca "
-            f"{discord.utils.format_dt(azione['execute_at'], 'R')}"
-        )
+        righe.append(t("casesys_att_lock", lingua, id=azione["user_id"], fine=discord.utils.format_dt(azione["execute_at"], "R")))
     return righe
 
 
@@ -321,7 +317,7 @@ class ModerationCaseSystemCog(CogConGruppi, commands.Cog):
         if not await ensure_module_enabled(interaction, MODULE_CASE_SYSTEM):
             return
         await interaction.response.defer(ephemeral=True)
-        righe = await righe_sanzioni_attive(interaction.guild)
+        righe = await righe_sanzioni_attive(interaction.guild, await lingua_interazione(interaction, pubblica=True))
         embed = discord.Embed(
             title=await testo_per(interaction, "casesystem_sanzioni_tempo_in_corso"),
             color=discord.Color.blurple(),

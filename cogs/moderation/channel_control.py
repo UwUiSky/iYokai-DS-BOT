@@ -169,7 +169,8 @@ class ModerationChannelControlCog(CogConGruppi, commands.Cog):
         await scheduler.cancel_for_user(interaction.guild.id, target.id, SCHEDULED_CHANNEL_UNLOCK)
         if attesa is not None:
             prima = attesa["payload"].get("prima")  # il permesso vero è quello di prima del primo lock
-        descrizione = f"{target.mention} è stato bloccato."
+        lingua_c = await lingua_interazione(interaction, pubblica=True)
+        descrizione = t("chctl_bloccato", lingua_c, mention=target.mention)
         if secondi is not None:
             fine = in_seconds(secondi)
             await scheduler.schedule(
@@ -179,9 +180,7 @@ class ModerationChannelControlCog(CogConGruppi, commands.Cog):
                 execute_at=fine,
                 payload={"prima": prima},
             )
-            descrizione += (
-                f" Si sblocca da solo {discord.utils.format_dt(fine, 'R')} ({format_duration(secondi)})."
-            )
+            descrizione += t("chctl_si_sblocca", lingua_c, fine=discord.utils.format_dt(fine, "R"), durata=format_duration(secondi, lingua_c))
 
         embed = discord.Embed(
             title=await testo_per(interaction, "channelcontr_canale_bloccato", pubblica=True),
@@ -332,9 +331,9 @@ class ModerationChannelControlCog(CogConGruppi, commands.Cog):
         if secondi_lungo is not None:
             messaggio = await testo_per(interaction, "channelcontr_slowmode_lungo_ok", durata=format_duration(secondi_lungo, await lingua_interazione(interaction)), luogo=luogo, pubblica=True)
         elif seconds == 0:
-            messaggio = f"Slowmode disattivato in {luogo}."
+            messaggio = await testo_per(interaction, "chctl_slowmode_off", pubblica=True, luogo=luogo)
         else:
-            messaggio = f"Slowmode impostato a {seconds}s in {luogo}."
+            messaggio = await testo_per(interaction, "chctl_slowmode_on", pubblica=True, seconds=seconds, luogo=luogo)
         await interaction.followup.send(messaggio)
         embed = discord.Embed(title=await testo_per(interaction, "channelcontr_slowmode", pubblica=True), description=messaggio, color=discord.Color.blurple())
         await _log(interaction, embed)

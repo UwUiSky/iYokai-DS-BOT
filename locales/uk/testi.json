@@ -5097,5 +5097,17 @@
   "modmassa_titolo_kick": "👢 Масовий кік",
   "modmassa_titolo_timeout": "🔇 Масовий тайм-аут ({durata})",
   "modmassa_titolo_warn": "⚠️ Масове попередження",
-  "modmassa_titolo_kick_entrati": "👢 Кік тих, хто нещодавно зайшов"
+  "modmassa_titolo_kick_entrati": "👢 Кік тих, хто нещодавно зайшов",
+  "casesys_att_tempban": "⏳ **Темпбан** <@{id}> (`{id}`) — до {fine}{caso}",
+  "casesys_att_caso": " — випадок #{caso}",
+  "casesys_att_timeout": "🔇 **Тайм-аут** {mention} (`{id}`) — до {fine}",
+  "casesys_att_mute": "🔇 **Мут** <@{id}> (`{id}`) — {fine}",
+  "casesys_att_hardmute": "🔇 **Хардмут** <@{id}> (`{id}`) — {fine}",
+  "casesys_att_fine": "до {fine}",
+  "casesys_att_senza_fine": "без закінчення",
+  "casesys_att_lock": "🔒 **Блокування** <#{id}> — розблокується {fine}",
+  "chctl_bloccato": "{mention} заблоковано.",
+  "chctl_si_sblocca": " Розблокується сам {fine} ({durata}).",
+  "chctl_slowmode_off": "Повільний режим у {luogo} вимкнено.",
+  "chctl_slowmode_on": "Повільний режим у {luogo}: {seconds} с."
 }

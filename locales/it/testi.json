@@ -5097,5 +5097,17 @@
   "modmassa_titolo_kick": "👢 Kick in massa",
   "modmassa_titolo_timeout": "🔇 Timeout in massa ({durata})",
   "modmassa_titolo_warn": "⚠️ Warn in massa",
-  "modmassa_titolo_kick_entrati": "👢 Kick degli ultimi entrati"
+  "modmassa_titolo_kick_entrati": "👢 Kick degli ultimi entrati",
+  "casesys_att_tempban": "⏳ **Tempban** <@{id}> (`{id}`) — fine {fine}{caso}",
+  "casesys_att_caso": " — caso #{caso}",
+  "casesys_att_timeout": "🔇 **Timeout** {mention} (`{id}`) — fine {fine}",
+  "casesys_att_mute": "🔇 **Mute** <@{id}> (`{id}`) — {fine}",
+  "casesys_att_hardmute": "🔇 **Hardmute** <@{id}> (`{id}`) — {fine}",
+  "casesys_att_fine": "fine {fine}",
+  "casesys_att_senza_fine": "senza fine",
+  "casesys_att_lock": "🔒 **Lock** <#{id}> — si sblocca {fine}",
+  "chctl_bloccato": "{mention} è stato bloccato.",
+  "chctl_si_sblocca": " Si sblocca da solo {fine} ({durata}).",
+  "chctl_slowmode_off": "Slowmode disattivato in {luogo}.",
+  "chctl_slowmode_on": "Slowmode impostato a {seconds}s in {luogo}."
 }

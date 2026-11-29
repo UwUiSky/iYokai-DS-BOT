@@ -5097,5 +5097,17 @@
   "modmassa_titolo_kick": "👢 Kick masivo",
   "modmassa_titolo_timeout": "🔇 Aislamiento masivo ({durata})",
   "modmassa_titolo_warn": "⚠️ Warn masivo",
-  "modmassa_titolo_kick_entrati": "👢 Kick de los últimos en entrar"
+  "modmassa_titolo_kick_entrati": "👢 Kick de los últimos en entrar",
+  "casesys_att_tempban": "⏳ **Tempban** <@{id}> (`{id}`) — termina {fine}{caso}",
+  "casesys_att_caso": " — caso #{caso}",
+  "casesys_att_timeout": "🔇 **Aislamiento** {mention} (`{id}`) — termina {fine}",
+  "casesys_att_mute": "🔇 **Mute** <@{id}> (`{id}`) — {fine}",
+  "casesys_att_hardmute": "🔇 **Hardmute** <@{id}> (`{id}`) — {fine}",
+  "casesys_att_fine": "termina {fine}",
+  "casesys_att_senza_fine": "sin fin",
+  "casesys_att_lock": "🔒 **Bloqueo** <#{id}> — se desbloquea {fine}",
+  "chctl_bloccato": "{mention} ha sido bloqueado.",
+  "chctl_si_sblocca": " Se desbloquea solo {fine} ({durata}).",
+  "chctl_slowmode_off": "Modo lento desactivado en {luogo}.",
+  "chctl_slowmode_on": "Modo lento fijado en {seconds}s en {luogo}."
 }

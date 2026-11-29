@@ -5097,5 +5097,17 @@
   "modmassa_titolo_kick": "👢 Expulsion en masse",
   "modmassa_titolo_timeout": "🔇 Exclusion temporaire en masse ({durata})",
   "modmassa_titolo_warn": "⚠️ Avertissement en masse",
-  "modmassa_titolo_kick_entrati": "👢 Expulsion des derniers arrivés"
+  "modmassa_titolo_kick_entrati": "👢 Expulsion des derniers arrivés",
+  "casesys_att_tempban": "⏳ **Tempban** <@{id}> (`{id}`) — fin {fine}{caso}",
+  "casesys_att_caso": " — dossier #{caso}",
+  "casesys_att_timeout": "🔇 **Exclusion** {mention} (`{id}`) — fin {fine}",
+  "casesys_att_mute": "🔇 **Mute** <@{id}> (`{id}`) — {fine}",
+  "casesys_att_hardmute": "🔇 **Hardmute** <@{id}> (`{id}`) — {fine}",
+  "casesys_att_fine": "fin {fine}",
+  "casesys_att_senza_fine": "sans fin",
+  "casesys_att_lock": "🔒 **Verrou** <#{id}> — se déverrouille {fine}",
+  "chctl_bloccato": "{mention} a été verrouillé.",
+  "chctl_si_sblocca": " Il se déverrouille tout seul {fine} ({durata}).",
+  "chctl_slowmode_off": "Mode lent désactivé dans {luogo}.",
+  "chctl_slowmode_on": "Mode lent réglé à {seconds}s dans {luogo}."
 }

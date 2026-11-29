@@ -5097,5 +5097,17 @@
   "modmassa_titolo_kick": "👢 Massen-Kick",
   "modmassa_titolo_timeout": "🔇 Massen-Timeout ({durata})",
   "modmassa_titolo_warn": "⚠️ Massen-Verwarnung",
-  "modmassa_titolo_kick_entrati": "👢 Kick der zuletzt Beigetretenen"
+  "modmassa_titolo_kick_entrati": "👢 Kick der zuletzt Beigetretenen",
+  "casesys_att_tempban": "⏳ **Tempban** <@{id}> (`{id}`) — Ende {fine}{caso}",
+  "casesys_att_caso": " — Fall #{caso}",
+  "casesys_att_timeout": "🔇 **Timeout** {mention} (`{id}`) — Ende {fine}",
+  "casesys_att_mute": "🔇 **Mute** <@{id}> (`{id}`) — {fine}",
+  "casesys_att_hardmute": "🔇 **Hardmute** <@{id}> (`{id}`) — {fine}",
+  "casesys_att_fine": "Ende {fine}",
+  "casesys_att_senza_fine": "ohne Ende",
+  "casesys_att_lock": "🔒 **Sperre** <#{id}> — wird entsperrt {fine}",
+  "chctl_bloccato": "{mention} wurde gesperrt.",
+  "chctl_si_sblocca": " Die Sperre endet von selbst {fine} ({durata}).",
+  "chctl_slowmode_off": "Langsammodus in {luogo} ausgeschaltet.",
+  "chctl_slowmode_on": "Langsammodus in {luogo} auf {seconds}s gesetzt."
 }

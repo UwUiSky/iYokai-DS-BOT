@@ -5097,5 +5097,17 @@
   "modmassa_titolo_kick": "👢 일괄 추방",
   "modmassa_titolo_timeout": "🔇 일괄 타임아웃 ({durata})",
   "modmassa_titolo_warn": "⚠️ 일괄 경고",
-  "modmassa_titolo_kick_entrati": "👢 최근 입장자 추방"
+  "modmassa_titolo_kick_entrati": "👢 최근 입장자 추방",
+  "casesys_att_tempban": "⏳ **임시 차단** <@{id}> (`{id}`) — 종료 {fine}{caso}",
+  "casesys_att_caso": " — 케이스 #{caso}",
+  "casesys_att_timeout": "🔇 **타임아웃** {mention} (`{id}`) — 종료 {fine}",
+  "casesys_att_mute": "🔇 **뮤트** <@{id}> (`{id}`) — {fine}",
+  "casesys_att_hardmute": "🔇 **하드 뮤트** <@{id}> (`{id}`) — {fine}",
+  "casesys_att_fine": "종료 {fine}",
+  "casesys_att_senza_fine": "종료 없음",
+  "casesys_att_lock": "🔒 **잠금** <#{id}> — 해제 {fine}",
+  "chctl_bloccato": "{mention}이(가) 잠겼습니다.",
+  "chctl_si_sblocca": " {fine}({durata})에 자동으로 해제됩니다.",
+  "chctl_slowmode_off": "{luogo}의 슬로우 모드를 껐습니다.",
+  "chctl_slowmode_on": "{luogo}의 슬로우 모드를 {seconds}초로 설정했습니다."
 }
