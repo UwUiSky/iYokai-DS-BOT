@@ -1893,3 +1893,11 @@ Se il servizio non risponde, il lavoro si rifiuta con un messaggio chiaro e una 
 avatar, sfondi dei benvenuti e level-up non si disegnano con un ripiego, si saltano. Il servizio lavora
 al massimo su 3 file insieme, con 2 GB di memoria. Il cancello dei download (4 insieme, 48 MiB in volo)
 vale per i log dei messaggi; per ticket, ModMail e backup è il prossimo passo.
+
+## D148 — Le storie pronte del dungeon restano in italiano (blocco D1-bis, #77), 28/11/2026, opzione consigliata, da confermare dall'owner
+
+Le storie pronte di `core/dungeon_logic.py` (`storia_pronta`, nodi, scelte, finali) sono **contenuto di gioco**, non frasi di
+interfaccia: sono lunghe, hanno una trama e dipendono dal tema del server. Per ora restano in italiano; le tradurrà un blocco
+dedicato ai contenuti (una storia per tema, in 10 lingue). Le storie che scrive l'AI seguono già la lingua della richiesta
+(`riconosci_lingua`). Tutto il resto del dungeon (titoli, bottoni, esiti, errori) è nei file delle lingue.
+Stesso criterio per i prompt mandati all'AI («Base di conoscenza», `ISTRUZIONI`): non sono testi per gli utenti e restano in italiano.
