@@ -15,6 +15,7 @@ from dataclasses import dataclass
 
 import discord
 
+from core.i18n import lingua_risposta, t
 from core.desktop_eventi import avvisa_utente
 from core.repositories.user_app_repo import user_app_repo
 
@@ -72,8 +73,9 @@ async def apri_richiesta(
     try:
         thread = await canale.create_thread(name=titolo_thread(numero, oggetto), type=discord.ChannelType.public_thread)
         await thread.send(
-            f"**Richiesta #{numero}** di {nome[:80]} (ID {user_id})\n**{oggetto[:MAX_OGGETTO]}**\n{testo[:MAX_TESTO]}\n\n"
-            "Le risposte scritte qui arrivano all'utente in DM. Chiudi la richiesta archiviando il thread.",
+            # Il thread lo legge lo staff di iYokai (italiano), non la persona che ha scritto.
+            t("support_service_richiesta_staff", "it", numero=numero, nome=nome[:80], user_id=user_id,
+              oggetto=oggetto[:MAX_OGGETTO], testo=testo[:MAX_TESTO]),
             allowed_mentions=NESSUNA_MENZIONE,
         )
     except discord.HTTPException as exc:
@@ -95,7 +97,9 @@ async def risposta_dell_utente(client: discord.Client, user_id: int, numero: int
         except discord.HTTPException as exc:
             raise SupportoNonAttivo() from exc
     try:
-        await thread.send(f"**Risposta dell'utente:**\n{testo[:MAX_TESTO]}", allowed_mentions=NESSUNA_MENZIONE)
+        await thread.send(
+            t("support_service_risposta_dell_utente", "it", testo=testo[:MAX_TESTO]), allowed_mentions=NESSUNA_MENZIONE
+        )
     except discord.HTTPException as exc:
         raise SupportoNonAttivo() from exc
 
@@ -111,7 +115,9 @@ async def inoltra_risposta_staff(client: discord.Client, message: discord.Messag
     try:
         utente = await client.fetch_user(riga["user_id"])
         await utente.send(
-            f"**Assistenza iYokai, richiesta #{riga['id']}:**\n{message.content[:1800]}", allowed_mentions=NESSUNA_MENZIONE
+            t("support_service_assistenza_richiesta", await lingua_risposta(None, utente.id), numero=riga["id"],
+              testo=message.content[:1800]),
+            allowed_mentions=NESSUNA_MENZIONE,
         )
     except discord.HTTPException:
         logger.info("DM per la richiesta %s non consegnato.", riga["id"])
@@ -127,7 +133,7 @@ async def chiudi_se_archiviato(client: discord.Client, thread: discord.Thread) -
     await user_app_repo.chiudi_richiesta(riga["id"])
     try:
         utente = await client.fetch_user(riga["user_id"])
-        await utente.send(f"La richiesta #{riga['id']} all'assistenza iYokai è stata chiusa.")
+        await utente.send(t("support_service_richiesta_chiusa", await lingua_risposta(None, utente.id), numero=riga["id"]))
     except discord.HTTPException:
         pass
     return True
