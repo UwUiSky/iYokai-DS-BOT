@@ -16,20 +16,20 @@ from core.ai_servizio import AINonDisponibile, RichiestaAI, servizio_ai
 from core.ricerca_web import ricerca_web
 from core.i18n import testo_per
 
-NON_ATTIVA = "La ricerca sul web non è attiva su questo bot: la deve configurare il proprietario."
-NIENTE = "Non ho trovato risultati sicuri, oppure la ricerca ha finito la quota di oggi. Riprova più tardi."
+NON_ATTIVA = "ai_ricerca_web_non_attiva"  # chiavi dei testi: si traducono al momento dell'uso
+NIENTE = "ai_ricerca_web_niente"
 
 
 async def risposta_con_ricerca(interaction: discord.Interaction, domanda: str, guild_id: int | None) -> None:
     """Risponde alla persona (ephemeral). Presuppone che l'interazione non abbia ancora risposto."""
     servizio = ricerca_web()
     if not servizio.attiva:
-        await interaction.response.send_message(NON_ATTIVA, ephemeral=True)
+        await interaction.response.send_message(await testo_per(interaction, NON_ATTIVA), ephemeral=True)
         return
     await interaction.response.defer(ephemeral=True)
     risultati = await servizio.cerca(domanda)
     if not risultati:
-        await interaction.followup.send(NIENTE, ephemeral=True)
+        await interaction.followup.send(await testo_per(interaction, NIENTE), ephemeral=True)
         return
     testo = None
     try:
@@ -44,7 +44,7 @@ async def risposta_con_ricerca(interaction: discord.Interaction, domanda: str, g
         testo = None
     embed = discord.Embed(
         title=await testo_per(interaction, "ai_ricerca_web_ricerca_sul_web"), color=discord.Color.blurple(),
-        description=taglia(testo or "L'AI è ferma: ecco i risultati trovati.", 3500),
+        description=taglia(testo or await testo_per(interaction, "ai_ricerca_web_l_ai_e_ferma_ecco_i_risultati"), 3500),
     )
     embed.add_field(name=await testo_per(interaction, "ai_ricerca_web_fonti"), value=taglia(logica.elenco_fonti(risultati), 1000), inline=False)
     embed.set_footer(text=await testo_per(interaction, "ai_ricerca_web_riassunto_dell_ai_su_pagine") if testo else await testo_per(interaction, "ai_ricerca_web_risultati_della_ricerca_senza"))

@@ -47,7 +47,7 @@ async def riassunto_incidente(interaction, eventi: list[staff.EventoSicurezza], 
     """Il riassunto dell'AI; senza AI l'elenco in ordine di tempo."""
     if not eventi:
         return staff.testo_incidente_locale(eventi, blocco)
-    testo = "\n".join(staff.righe_incidente(eventi)) + (f"\nBlocco del server: {blocco}" if blocco else "")
+    testo = "\n".join(staff.righe_incidente(eventi) + ([await testo_per(interaction, "ai_staff_blocco_del_server", blocco=blocco)] if blocco else []))
     risposta, _ = await chiedi(richiesta_da(
         interaction, "incidente_riassunto", "testo", testo, fascia="media", istruzioni=staff.ISTRUZIONI_INCIDENTE,
         messaggi_utenti=True, riusa=False, max_token=600,
@@ -135,7 +135,7 @@ class AiStaffCog(CogConGruppi, commands.Cog):
         await interaction.response.defer(ephemeral=True)
         eventi = await eventi_recenti(interaction.guild_id, ore)
         stato = await lockdown_repo.get_stato(interaction.guild_id)
-        blocco = f"{stato.tipo} ({stato.stato}), avviato da <@{stato.avviato_da}>" if stato else None
+        blocco = await testo_per(interaction, "ai_staff_avviato_da", tipo=stato.tipo, stato=stato.stato, avviato_da=stato.avviato_da) if stato else None
         testo = await riassunto_incidente(interaction, eventi, blocco)
         embed = discord.Embed(title=await testo_per(interaction, "ai_staff_incidente_ultime_ore", ore=ore), description=taglia(testo, 4000), color=discord.Color.orange())
         embed.set_footer(text=await testo_per(interaction, "ai_staff_solo_gli_eventi_gia_salvati"))
@@ -168,11 +168,11 @@ class AiStaffCog(CogConGruppi, commands.Cog):
         )
         righe = [staff.riga_evento(e["created_at"], e["event_type"], e["actor_id"], e["target_user_id"], e["channel_id"]) for e in reversed(eventi)]
         usati = staff.FiltriLog(utenti=utenti, gruppi=filtri.gruppi, ore=filtri.ore)
-        testo = "\n".join(righe) if righe else "Nessun evento con questi filtri."
+        testo = "\n".join(righe) if righe else await testo_per(interaction, "ai_staff_nessun_evento_con_questi_filtri")
         if mancanti:
-            testo += "\nNon ho trovato nel server: " + ", ".join(mancanti) + ". Usa la menzione."
+            testo += "\n" + await testo_per(interaction, "ai_staff_non_ho_trovato_nel_server", mancanti=", ".join(mancanti))
         embed = discord.Embed(title=await testo_per(interaction, "ai_staff_risultati_dal_log"), description=taglia(testo, 4000), color=discord.Color.dark_teal())
-        embed.set_footer(text=taglia("Filtri: " + usati.descrizione() + ". Il contenuto dei messaggi non si mostra qui.", 200))
+        embed.set_footer(text=taglia(await testo_per(interaction, "ai_staff_filtri", filtri=usati.descrizione()), 200))
         await interaction.followup.send(embed=embed, ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
 

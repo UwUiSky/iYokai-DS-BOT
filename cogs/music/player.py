@@ -66,7 +66,7 @@ from core import music_sources as fonti_musicali
 from core.command_groups import CogConGruppi, comando_di_gruppo, SOTTOGRUPPI
 from core.config import config
 from core.database import db
-from core.i18n import lingua_interazione, lingua_risposta, t as testo_tradotto, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, t as testo_tradotto, testo_guild, testo_per
 from core.main_radio_logic import (
     RadioTrackInfo,
     compute_current_position,
@@ -163,14 +163,9 @@ SCELTE_FONTE = [
     for nome in fonti_musicali.FONTI_DI_RICERCA
 ]
 
-MSG_ALTRO_CANALE = (
-    "Il music bot è in un altro canale vocale: devi essere nel suo stesso canale "
-    "per usare questo comando."
-)
-MSG_NESSUN_NODO = (
-    "Nessun nodo Lavalink è collegato in questo momento per questo music bot. "
-    "Riprova tra poco; se continua, avvisa lo staff del bot."
-)
+# Chiavi dei due messaggi: si traducono dove si mostrano (nella lingua di chi ha usato il comando).
+MSG_ALTRO_CANALE = "music_player_il_music_bot_e_in_un_altro_canale"
+MSG_NESSUN_NODO = "music_player_nessun_nodo_lavalink"
 
 
 def crea_gestore_nodi() -> MusicNodeManager:
@@ -356,8 +351,8 @@ class MusicCog(CogConGruppi, commands.Cog):
             assegnazione = await fleet.get_worker_for_channel(guild_id, canale_id)
             if assegnazione is None:
                 if await fleet.guild_has_session(guild_id):
-                    return None, None, MSG_ALTRO_CANALE
-                return None, None, "Non c'è nessuna sessione musicale attiva su questo server."
+                    return None, None, await testo_per(interaction, MSG_ALTRO_CANALE)
+                return None, None, await testo_per(interaction, "music_player_non_c_e_nessuna_sessione_musicale")
 
         _worker_index, worker_bot = assegnazione
         worker_guild = worker_bot.get_guild(guild_id)
@@ -368,8 +363,7 @@ class MusicCog(CogConGruppi, commands.Cog):
             if auto_assign:
                 await fleet.release_session(guild_id, canale_id)
             return None, None, (
-                "Il music bot assegnato a questo server non risulta invitato qui. "
-                "Contatta lo staff del bot."
+                await testo_per(interaction, "music_player_il_music_bot_assegnato_a_questo")
             )
         return worker_bot, worker_guild, None
 
@@ -409,31 +403,18 @@ class MusicCog(CogConGruppi, commands.Cog):
                     for i in sorted(non_presenti)[:8]  # tetto: il messaggio resta sotto i 2000 caratteri
                 )
                 return (
-                    "Nessuna istanza musicale libera in questo server in questo "
-                    f"momento — questo server non ha ancora invitato tutte le "
-                    f"{fleet.total_workers} istanze disponibili. Puoi invitarne altre:\n"
-                    f"{link}\n"
-                    f"Se in futuro vi servissero più di {fleet.total_workers} istanze contemporanee, "
-                    "apri un ticket nel server ufficiale iYokai per richiedere "
-                    "l'estensione del limite."
+                    await testo_per(interaction, "music_player_nessuna_istanza_musicale_libera_in_2", total_workers=fleet.total_workers, link=link)
                 )
             return (
-                "Nessuna istanza musicale libera in questo server in questo "
-                "momento. Chiedi a un admin di invitare le altre istanze del "
-                "bot musicale disponibili per questo server."
+                await testo_per(interaction, "music_player_nessuna_istanza_musicale_libera_in")
             )
 
         if è_admin:
             return (
-                f"Tutte le {fleet.total_workers} istanze musicali di questo server sono "
-                "al momento occupate su altri server. Se capita spesso, apri un "
-                "ticket nel server ufficiale iYokai per richiedere un'estensione "
-                "del limite di istanze."
+                await testo_per(interaction, "music_player_tutte_le_istanze_musicali_di", total_workers=fleet.total_workers)
             )
         return (
-            "Tutte le istanze musicali disponibili sono al momento occupate "
-            "altrove. Se capita spesso, chiedi a un admin di aprire un ticket "
-            "con lo staff del bot per richiedere più istanze."
+            await testo_per(interaction, "music_player_tutte_le_istanze_musicali")
         )
 
     async def _cerca(
@@ -528,7 +509,7 @@ class MusicCog(CogConGruppi, commands.Cog):
         )
 
     async def entra_in_canale(
-        self, canale, nodo: wavelink.Node, volume: int | None = None, sordo: bool = True
+        self, canale, nodo: wavelink.Node, volume: int | None = None, sordo: bool = True, lingua: str = "it",
     ) -> tuple[wavelink.Player | None, str | None]:
         """
         Entra in un canale vocale con un player sul nodo scelto. LIM-34:
@@ -556,10 +537,10 @@ class MusicCog(CogConGruppi, commands.Cog):
         except (asyncio.TimeoutError, wavelink.exceptions.ChannelTimeoutException):
             return None, MSG_TEMPO_SCADUTO
         except discord.Forbidden:
-            return None, "Non ho il permesso di entrare in questo canale vocale."
+            return None, testo_tradotto("music_player_non_ho_il_permesso_di_entrare_in", lingua)
         except (discord.ClientException, discord.HTTPException):
             logger.exception("Ingresso nel canale vocale %s non riuscito.", canale.id)
-            return None, "Non riesco a entrare nel canale vocale. Riprova tra poco."
+            return None, testo_tradotto("music_player_non_riesco_a_entrare_nel_canale", lingua)
         player.autoplay = wavelink.AutoPlayMode.partial
         if volume is not None:  # volume massimo del server anche all'ingresso (MUS-047)
             await player.set_volume(volume)
@@ -782,6 +763,7 @@ class MusicCog(CogConGruppi, commands.Cog):
         self, guild_id, utente_id, query, in_cima, impostazioni, worker_bot, worker_guild,
         canale_id, rispondi, cerca=None, fonte=None, aggiunto=None,
     ) -> bool:
+        lingua = await lingua_risposta(guild_id, utente_id)  # la risposta va a chi ha chiesto il brano
         player: wavelink.Player | None = worker_guild.voice_client  # type: ignore[assignment]
         nuova_sessione = player is None
         gestore: MusicNodeManager | None = getattr(self.bot, "music_nodes", None)
@@ -852,15 +834,13 @@ class MusicCog(CogConGruppi, commands.Cog):
                 return False
             if not tracce_playlist:
                 await rispondi(
-                    "Nessun brano della playlist rispetta le regole del server "
-                    "(durata massima o parole non ammesse)."
+                    testo_tradotto("music_player_nessun_brano_della_playlist", lingua)
                     if impostazioni.banned_words
-                    else f"Nessun brano della playlist rispetta la durata massima di "
-                    f"{impostazioni.max_track_minutes} minuti."
+                    else testo_tradotto("music_player_nessun_brano_della_playlist_2", lingua, max_track_minutes=impostazioni.max_track_minutes)
                 )
                 return False
         elif title_blocked(risultati[0].title, impostazioni):  # MUS-062
-            await rispondi("Questo brano contiene parole non ammesse da questo server.")
+            await rispondi(testo_tradotto("music_player_questo_brano_contiene_parole_non", lingua))
             return False
         elif video_troppo_lungo(risultati[0].length, getattr(risultati[0], "is_stream", False)):  # MUS-017 (D111)
             await rispondi(testo_tradotto(
@@ -877,13 +857,10 @@ class MusicCog(CogConGruppi, commands.Cog):
         if player is None:
             canale_worker = worker_guild.get_channel(canale_id)
             if canale_worker is None:
-                await rispondi(
-                    "Non riesco a raggiungere il tuo canale vocale dall'istanza assegnata "
-                    "— il music bot potrebbe non avere accesso a questo canale."
-                )
+                await rispondi(testo_tradotto("music_player_non_riesco_a_raggiungere_il_tuo", lingua))
                 return False
             player, errore = await self.entra_in_canale(
-                canale_worker, nodo, volume=min(100, impostazioni.max_volume)
+                canale_worker, nodo, volume=min(100, impostazioni.max_volume), lingua=lingua
             )
             if errore:
                 await rispondi(errore)
@@ -903,18 +880,17 @@ class MusicCog(CogConGruppi, commands.Cog):
             else:
                 await self._aggiungi_in_fondo(player, tracce_da_aggiungere, impostazioni)
             if tracce_totali > MAX_PLAYLIST_TRACKS:
-                await rispondi(
-                    f"📃 Aggiunta la playlist **{truncate_title(risultati.name, 200)}** — "
-                    f"{MAX_PLAYLIST_TRACKS} tracce su {tracce_totali} totali "
-                    f"(limite massimo per singola playlist)."
-                )
+                await rispondi(testo_tradotto(
+                    "music_player_aggiunta_la_playlist_tracce_su", lingua, nome=truncate_title(risultati.name, 200),
+                    max_playlist_tracks=MAX_PLAYLIST_TRACKS, tracce_totali=tracce_totali,
+                ))
             else:
                 await rispondi(
-                    f"📃 Aggiunta la playlist **{truncate_title(risultati.name, 200)}** ({tracce_totali} tracce) alla coda."
+                    testo_tradotto("music_player_aggiunta_la_playlist_tracce_alla", lingua, nome=truncate_title(risultati.name, 200), tracce_totali=tracce_totali)
                     + (
-                        f" ({scartate_lunghe} oltre la durata massima non aggiunte.)"
+                        testo_tradotto("music_player_oltre_la_durata_massima_non", lingua, scartate_lunghe=scartate_lunghe)
                         if scartate_lunghe and not impostazioni.banned_words
-                        else f" ({scartate_lunghe} non ammesse dalle regole del server.)"
+                        else testo_tradotto("music_player_non_ammesse_dalle_regole_del", lingua, scartate_lunghe=scartate_lunghe)
                         if scartate_lunghe
                         else ""
                     )
@@ -926,10 +902,9 @@ class MusicCog(CogConGruppi, commands.Cog):
                 player.queue.put_at(0, traccia)
             else:
                 await self._aggiungi_in_fondo(player, [traccia], impostazioni)
-            await rispondi(
-                f"➕ Aggiunta **{truncate_title(traccia.title, 200)}** "
-                f"({format_duration(traccia.length)}) alla coda."
-            )
+            await rispondi(testo_tradotto(
+                "music_player_aggiunta_alla_coda", lingua, titolo=truncate_title(traccia.title, 200), durata=format_duration(traccia.length),
+            ))
             if aggiunto is not None:  # MUS-017: forse il video ha l'elenco dei brani
                 try:
                     await aggiunto(player, traccia)
@@ -1333,7 +1308,7 @@ class MusicCog(CogConGruppi, commands.Cog):
             return await decodifica_brani(nodo, "Coda salvata", brani), nodo
 
         await self.accoda(
-            interaction.guild, interaction.user, "Coda salvata", interaction.followup.send,
+            interaction.guild, interaction.user, await testo_per(interaction, "music_player_coda_salvata"), interaction.followup.send,
             interaction=interaction, cerca=cerca,
         )
 
@@ -1671,7 +1646,7 @@ class MusicCog(CogConGruppi, commands.Cog):
                 await testo_per(interaction, "player_non_riesco_raggiungere_il_tuo", pubblica=True)
             )
             return
-        player, errore = await self.entra_in_canale(canale_worker, nodo)
+        player, errore = await self.entra_in_canale(canale_worker, nodo, lingua=await lingua_interazione(interaction, pubblica=True))
         if errore:
             await self.bot.music_fleet.release_session(interaction.guild.id, canale_id)
             await interaction.followup.send(errore)
@@ -1835,7 +1810,7 @@ class MusicCog(CogConGruppi, commands.Cog):
     # rende possibile questo senza coordinare i player tra loro in
     # tempo reale.
     # ================================================================
-    def _nodo_della_radio(self, locale_richiesto: bool) -> tuple[wavelink.Node | None, str | None]:
+    def _nodo_della_radio(self, locale_richiesto: bool, lingua: str = "it") -> tuple[wavelink.Node | None, str | None]:
         """
         Il nodo del bot principale per la radio. I brani locali si
         leggono SOLO dal nodo locale (nessun nodo pubblico vede il
@@ -1844,17 +1819,16 @@ class MusicCog(CogConGruppi, commands.Cog):
         """
         gestore: MusicNodeManager | None = getattr(self.bot, "music_nodes", None)
         if gestore is None:
-            return None, MSG_NESSUN_NODO
+            return None, t(MSG_NESSUN_NODO, lingua)
         if locale_richiesto:
             nodo = gestore.locale_di(MAIN_KEY)
             if nodo is None:
                 return None, (
-                    "La playlist ha brani locali ma il nodo Lavalink locale non è collegato "
-                    "(o è sotto la versione 4.2.0). Vedi deploy/lavalink/README.md."
+                    t("music_player_la_playlist_ha_brani_locali_ma_il", lingua)
                 )
             return nodo, None
         nodo = gestore.node_for(MAIN_KEY)
-        return (nodo, None) if nodo is not None else (None, MSG_NESSUN_NODO)
+        return (nodo, None) if nodo is not None else (None, t(MSG_NESSUN_NODO, lingua))
 
     async def _resolve_radio_track(
         self, identifier: str, nodo: wavelink.Node | None = None
@@ -2081,7 +2055,7 @@ class MusicCog(CogConGruppi, commands.Cog):
         dall'ingresso del bot principale in vocale (M 8.8, #45).
         """
         if guild.id in self._radio_in_avvio:
-            return "La radio si sta già avviando su questo server."
+            return await testo_guild(guild, "music_player_la_radio_si_sta_gia_avviando_su")
         self._radio_in_avvio.add(guild.id)
         try:
             return await self._avvia_radio_interna(guild, canale)
@@ -2089,9 +2063,10 @@ class MusicCog(CogConGruppi, commands.Cog):
             self._radio_in_avvio.discard(guild.id)
 
     async def _avvia_radio_interna(self, guild: discord.Guild, canale) -> str:
+        lingua = await lingua_risposta(guild.id, pubblica=True)
         tracce_db = await main_radio_repo.list_tracks()
         if not tracce_db:
-            return "La playlist della radio è vuota. Usa /owner-radio add-track o add-local prima."
+            return testo_tradotto("music_player_la_playlist_della_radio_e_vuota_2", lingua)
 
         adesso = datetime.now(timezone.utc)
         stato = await main_radio_repo.get_state()
@@ -2112,10 +2087,10 @@ class MusicCog(CogConGruppi, commands.Cog):
         ]
         posizione = compute_current_position(tracce_info, indice_riferimento, inizio_riferimento, adesso)
         if posizione is None:
-            return "Stato della radio incoerente (playlist cambiata nel frattempo?). Riprova."
+            return await testo_guild(guild, "music_player_stato_della_radio_incoerente")
 
         nodo, errore_nodo = self._nodo_della_radio(
-            any(local_path_from_identifier(t.identifier) is not None for t in tracce_db)
+            any(local_path_from_identifier(t.identifier) is not None for t in tracce_db), lingua,
         )
         if nodo is None:
             return errore_nodo
@@ -2124,12 +2099,10 @@ class MusicCog(CogConGruppi, commands.Cog):
         traccia_corrente = await self._resolve_radio_track(traccia_corrente_db.identifier, nodo)
         if traccia_corrente is None:
             return (
-                f"Impossibile risolvere la traccia attuale della radio "
-                f"(**{truncate_title(traccia_corrente_db.label, 150)}**) — "
-                "verifica che sia ancora disponibile."
+                await testo_guild(guild, "music_player_impossibile_risolvere_la_traccia", titolo=truncate_title(traccia_corrente_db.label, 150))
             )
 
-        player, errore = await self.entra_in_canale(canale, nodo)
+        player, errore = await self.entra_in_canale(canale, nodo, lingua=lingua)
         if errore:
             return errore
         # M 8.5 / LIM-44: la radio 24/7 non lascia il canale se resta vuoto
@@ -2151,9 +2124,9 @@ class MusicCog(CogConGruppi, commands.Cog):
 
         await player.play(traccia_corrente, start=posizione.elapsed_ms_in_track)
 
-        return (
-            f"🔴 Radio avviata: **{truncate_title(traccia_corrente_db.label, 150)}**, "
-            f"a {format_duration(posizione.elapsed_ms_in_track)}."
+        return testo_tradotto(
+            "music_player_radio_avviata", lingua,
+            titolo=truncate_title(traccia_corrente_db.label, 150), posizione=format_duration(posizione.elapsed_ms_in_track),
         )
 
     @commands.Cog.listener()

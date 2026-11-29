@@ -27,18 +27,18 @@ from cogs.ai._comune import (
 from core.ai_testi_logic import ISTRUZIONI, riconosci_lingua
 from core.repositories.ai_repo import ai_repo
 from core.command_groups import CogConGruppi, comando_di_gruppo
-from core.i18n import lingua_interazione, testo_per
+from core.i18n import lingua_interazione, t, testo_per
 
 _LINK = re.compile(r"discord(?:app)?\.com/channels/(\d+)/(\d+)/(\d+)")
 
 
-def numeri_del_canale(autori: list[str]) -> str:
+def numeri_del_canale(autori: list[str], lingua: str = "it") -> str:
     """Il riepilogo senza AI: quanti messaggi, quante persone, le 5 più attive."""
     if not autori:
-        return "Nessun messaggio da riassumere."
+        return t("ai_summaries_nessun_messaggio_da_riassumere", lingua)
     conta = Counter(autori)
     piu = ", ".join(f"{nome} ({n})" for nome, n in conta.most_common(5))
-    return f"{len(autori)} messaggi da {len(conta)} persone. Più attive: {piu}."
+    return t("ai_summaries_messaggi_da_persone_piu_attive", lingua, autori=len(autori), persone=len(conta), piu=piu)
 
 
 async def _vede_thread_privato(canale, membro) -> bool:
@@ -81,14 +81,14 @@ class AiRiassuntiCog(CogConGruppi, commands.Cog):
             await interaction.followup.send(await testo_per(interaction, "ai_summaries_non_riesco_a_leggere_quel_canale"), ephemeral=True)
             return
         if not testo:
-            await interaction.followup.send(numeri_del_canale(autori), ephemeral=True)
+            await interaction.followup.send(numeri_del_canale(autori, await lingua_interazione(interaction)), ephemeral=True)
             return
         risposta, locale = await chiedi(richiesta_da(
             interaction, "riassumi", "testo", testo, fascia="media", istruzioni=ISTRUZIONI["riassumi"],
             messaggi_utenti=True, lingua=riconosci_lingua(testo),
         ))
         if risposta is None:
-            await interaction.followup.send(f"{locale}\n\n{numeri_del_canale(autori)}", ephemeral=True)
+            await interaction.followup.send(f"{locale}\n\n{numeri_del_canale(autori, await lingua_interazione(interaction))}", ephemeral=True)
             return
         await interaction.followup.send(
             embed=embed_risposta(
@@ -187,7 +187,7 @@ class AiRiassuntiCog(CogConGruppi, commands.Cog):
         ))
         testo = risposta.testo[:1900] if risposta else locale
         if risposta and modello.id != interaction.user.id:
-            testo += f"\n\n_Scritto dall'AI nello stile di {modello.display_name}: non l'ha scritto lui._"
+            testo += await testo_per(interaction, "ai_summaries_scritto_dall_ai_nello_stile_di_non", display_name=modello.display_name)
         await interaction.followup.send(testo[:2000], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
 async def setup(bot: commands.Bot) -> None:

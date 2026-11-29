@@ -63,10 +63,9 @@ PAUSA_CODICE = 5.0  # secondi tra due codici provati (per utente): chi indovina 
 PAUSA_RICERCA = 3.0  # secondi tra due ricerche di brani da aggiungere a una playlist (per utente)
 
 SG_PLAYLIST = ("playlist", "Le tue playlist salvate: valgono in ogni server.")
-MSG_NOME = (
-    f"Nome non valido: da 1 a {NOME_MAX} caratteri, lettere, numeri, spazi e punteggiatura semplice."
-)
-MSG_TETTO = f"Hai già {MAX_PLAYLIST_PER_UTENTE} playlist: cancellane una prima di salvarne un'altra."
+# Chiavi dei due messaggi: si traducono dove si mostrano (con i limiti come segnaposto).
+MSG_NOME = "music_playlist_nome_non_valido"
+MSG_TETTO = "music_playlist_tetto_raggiunto"
 
 
 METODO_HTTP = "POST"  # metodo della richiesta a Lavalink, non un testo per gli utenti
@@ -133,7 +132,7 @@ class MusicPlaylistCog(CogConGruppi, commands.Cog):
     ) -> None:
         pulito = nome_valido(nome)
         if pulito is None:
-            await interaction.response.send_message(MSG_NOME, ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, MSG_NOME, nome_max=NOME_MAX), ephemeral=True)
             return
         if link is not None:  # MUS-072: si salva da un link, senza bisogno di una coda
             await self._salva_da_link(interaction, pulito, link)
@@ -154,11 +153,11 @@ class MusicPlaylistCog(CogConGruppi, commands.Cog):
         try:
             nuova = await music_playlist_repo.save(interaction.user.id, pulito, brani)
         except LimitePlaylistRaggiunto:
-            await interaction.followup.send(MSG_TETTO, ephemeral=True)
+            await interaction.followup.send(await testo_per(interaction, MSG_TETTO, max_playlist_per_utente=MAX_PLAYLIST_PER_UTENTE), ephemeral=True)
             return
-        testo = f"💾 Playlist **{pulito}** {'salvata' if nuova else 'aggiornata'}: {len(brani)} brani."
+        testo = await testo_per(interaction, "music_playlist_salvata" if nuova else "music_playlist_aggiornata", nome=pulito, brani=len(brani))
         if fuori:
-            testo += f" ({fuori} oltre il massimo di {MAX_BRANI_PER_PLAYLIST} non salvati.)"
+            testo += await testo_per(interaction, "music_playlist_oltre_il_massimo_di_non_salvati", fuori=fuori, max_brani_per_playlist=MAX_BRANI_PER_PLAYLIST)
         if doppioni:
             testo += f" ({doppioni} doppioni tolti.)"
         await interaction.followup.send(testo, ephemeral=True)
@@ -201,7 +200,7 @@ class MusicPlaylistCog(CogConGruppi, commands.Cog):
         try:
             nuova = await music_playlist_repo.save(interaction.user.id, nome, brani, origine)
         except LimitePlaylistRaggiunto:
-            await interaction.followup.send(MSG_TETTO, ephemeral=True)
+            await interaction.followup.send(await testo_per(interaction, MSG_TETTO, max_playlist_per_utente=MAX_PLAYLIST_PER_UTENTE), ephemeral=True)
             return
         await interaction.followup.send(
             await testo_per(interaction, "playlist_salvata_da_link", nome=nome, v1=len(brani), v2=doppioni),
@@ -275,7 +274,7 @@ class MusicPlaylistCog(CogConGruppi, commands.Cog):
         try:
             await music_playlist_repo.save(interaction.user.id, nome_copia, brani)
         except LimitePlaylistRaggiunto:
-            await interaction.response.send_message(MSG_TETTO, ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, MSG_TETTO, max_playlist_per_utente=MAX_PLAYLIST_PER_UTENTE), ephemeral=True)
             return
         await interaction.response.send_message(
             await testo_per(interaction, "playlist_copia_ricevuta", nome=nome_copia, v1=len(brani)), ephemeral=True
@@ -373,12 +372,12 @@ class MusicPlaylistCog(CogConGruppi, commands.Cog):
     async def crea(self, interaction: discord.Interaction, nome: app_commands.Range[str, 1, NOME_MAX]) -> None:
         pulito = nome_valido(nome)  # MUS-073
         if pulito is None:
-            await interaction.response.send_message(MSG_NOME, ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, MSG_NOME, nome_max=NOME_MAX), ephemeral=True)
             return
         try:
             creata = await music_playlist_repo.crea_vuota(interaction.user.id, pulito)
         except LimitePlaylistRaggiunto:
-            await interaction.response.send_message(MSG_TETTO, ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, MSG_TETTO, max_playlist_per_utente=MAX_PLAYLIST_PER_UTENTE), ephemeral=True)
             return
         chiave = "playlist_creata" if creata else "playlist_esiste_gia"
         await interaction.response.send_message(await testo_per(interaction, chiave, nome=pulito), ephemeral=True)
@@ -484,7 +483,7 @@ class MusicPlaylistCog(CogConGruppi, commands.Cog):
     ) -> None:
         pulito = nome_valido(nuovo)  # MUS-077
         if pulito is None:
-            await interaction.response.send_message(MSG_NOME, ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, MSG_NOME, nome_max=NOME_MAX), ephemeral=True)
             return
         esito = await music_playlist_repo.rinomina(interaction.user.id, nome, pulito)
         chiave = {"ok": "playlist_rinominata", "esiste": "playlist_esiste_gia"}.get(esito, "playlist_non_hai_una_playlist_con")
@@ -532,7 +531,7 @@ class MusicPlaylistCog(CogConGruppi, commands.Cog):
     ) -> None:
         pulito = nome_valido(nome)
         if pulito is None:
-            await interaction.response.send_message(MSG_NOME, ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, MSG_NOME, nome_max=NOME_MAX), ephemeral=True)
             return
         if file.size > FILE_MAX_BYTE:
             await interaction.response.send_message(
@@ -552,7 +551,7 @@ class MusicPlaylistCog(CogConGruppi, commands.Cog):
         try:
             await music_playlist_repo.save(interaction.user.id, pulito, brani)
         except LimitePlaylistRaggiunto:
-            await interaction.followup.send(MSG_TETTO, ephemeral=True)
+            await interaction.followup.send(await testo_per(interaction, MSG_TETTO, max_playlist_per_utente=MAX_PLAYLIST_PER_UTENTE), ephemeral=True)
             return
         await interaction.followup.send(
             await testo_per(interaction, "playlist_playlist_importata_brani", pulito=pulito, v2=len(brani)), ephemeral=True
@@ -620,7 +619,7 @@ class MusicPlaylistCog(CogConGruppi, commands.Cog):
             return
         pulito = nome_valido(nome)
         if pulito is None:
-            await interaction.response.send_message(MSG_NOME, ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, MSG_NOME, nome_max=NOME_MAX), ephemeral=True)
             return
         musica = self._musica()
         if musica is None:

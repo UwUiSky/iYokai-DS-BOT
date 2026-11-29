@@ -18,6 +18,7 @@ import pytest
 import wavelink
 
 import cogs.music.player as player_module
+from core.i18n import t
 from cogs.music.player import MSG_ALTRO_CANALE, MusicCog, chiave_del_bot
 from core.music_logic import (
     LavalinkNodeConfig,
@@ -600,7 +601,7 @@ async def test_utente_in_un_altro_canale_viene_rifiutato(modulo_attivo):
     for comando in (cog.skip, cog.stop, cog.pause, cog.disconnect):
         i = _Interazione(canale_id=99)
         await comando.callback(cog, i)
-        assert i.response.inviati == [MSG_ALTRO_CANALE]
+        assert i.response.inviati == [t(MSG_ALTRO_CANALE, "it")]  # la chiave tradotta
 
 
 # ---------------------------------------------------------------------------

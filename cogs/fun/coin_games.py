@@ -51,7 +51,7 @@ _SCELTE_LATO = [
     app_commands.Choice(name="Croce", value="croce"),
 ]
 
-_AVVISO = "Le coin del bot non si comprano con soldi veri."
+_AVVISO = "fun_coin_games_avviso"  # chiave del testo: si traduce al momento dell'uso
 
 
 def _barra(percentuale: int, lunghezza: int = 10) -> str:
@@ -169,7 +169,7 @@ class CoinGamesCog(CogConGruppi, commands.Cog):
             description=await testo_per(interaction, "fun_coin_games_saldo_coin", pubblica=True, descrizione=esito.descrizione, verdetto=verdetto, saldo=saldo),
             color=colore,
         )
-        embed.set_footer(text=_AVVISO)
+        embed.set_footer(text=await testo_per(interaction, _AVVISO, pubblica=True))
         try:
             immagine = await leveling_settings_repo.get_immagine_moneta(interaction.guild.id)
         except Exception:

@@ -35,12 +35,12 @@ class AiPersonaleCog(CogConGruppi, commands.Cog):
         if acceso is not None:
             await ai_repo.imposta_assistente(interaction.user.id, acceso)
             servizio_ai().dimentica_preferenza(interaction.user.id)
-            righe.append("Assistente acceso per te." if acceso else "Assistente spento per te: non ti risponderà più. Vale in ogni server.")
+            righe.append(await testo_per(interaction, "ai_personale_assistente_acceso_per_te") if acceso else await testo_per(interaction, "ai_personale_assistente_spento_per_te_non_ti"))
         if stile is not None:
             await ai_repo.imposta_stile_consentito(interaction.user.id, stile)
             righe.append(
-                "Gli altri possono chiedere un messaggio nel tuo stile: l'AI legge tuoi messaggi recenti del canale. Puoi toglierlo quando vuoi."
-                if stile else "Nessuno può chiedere un messaggio nel tuo stile."
+                await testo_per(interaction, "ai_personale_gli_altri_possono_chiedere_un")
+                if stile else await testo_per(interaction, "ai_personale_nessuno_puo_chiedere_un_messaggio")
             )
         await interaction.response.send_message("\n".join(righe), ephemeral=True)
 

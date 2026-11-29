@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from typing import Mapping
 
 import aiohttp
+from core.i18n import t
 
 logger = logging.getLogger("iyokai.trascrizione")
 
@@ -40,12 +41,12 @@ def leggi_config(env: Mapping[str, str] | None = None) -> ConfigTrascrizione | N
     return ConfigTrascrizione(url, chiave, (env.get("VOCE_TRASCRIZIONE_MODELLO") or "whisper-1").strip())
 
 
-def vocale_accettabile(durata: float | None, byte: int) -> str | None:
+def vocale_accettabile(durata: float | None, byte: int, lingua: str = "it") -> str | None:
     """None se va bene, altrimenti il motivo (detto alla persona)."""
     if durata is not None and durata > MAX_SECONDI:
-        return f"Il vocale è troppo lungo: al massimo {MAX_SECONDI} secondi."
+        return t("trascrizione_il_vocale_e_troppo_lungo_al", lingua, max_secondi=MAX_SECONDI)
     if byte > MAX_BYTE:
-        return "Il vocale pesa troppo."
+        return t("trascrizione_il_vocale_pesa_troppo", lingua)
     return None
 
 

@@ -27,7 +27,7 @@ from core.repositories.leveling_repo import leveling_repo
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.scheduler import scheduler
 from core.ui_base import BaseModal
-from core.i18n import lingua_interazione, t, testo_per
+from core.i18n import lingua_interazione, t, testo_guild, testo_per
 
 logger = logging.getLogger("iyokai.ai_misteri")
 
@@ -52,17 +52,17 @@ async def premia_server(guild: discord.Guild, m: Mistero) -> str:
         return f"{min(m.premio_valore, logica.MAX_XP_PREMIO)} XP a {dati} membri attivi."
     canale = guild.get_channel(m.premio_valore)
     if canale is None:
-        return "Il canale segreto non esiste più: nessun premio da aprire."
+        return await testo_guild(guild, "ai_misteri_il_canale_segreto_non_esiste_piu")
     precedente = canale.overwrites_for(guild.default_role).view_channel
     try:
-        await canale.set_permissions(guild.default_role, view_channel=True, reason="Premio del mistero")
+        await canale.set_permissions(guild.default_role, view_channel=True, reason=await testo_guild(guild, "ai_misteri_motivo_premio"))
     except discord.HTTPException:
-        return "Non ho il permesso di aprire il canale segreto."
+        return await testo_guild(guild, "ai_misteri_non_ho_il_permesso_di_aprire_il")
     await scheduler.schedule(
         guild.id, 0, AZIONE_CANALE, datetime.now(timezone.utc) + timedelta(hours=m.durata_ore),
         {"channel_id": canale.id, "prima": precedente},
     )
-    return f"Il canale {canale.mention} è aperto a tutti per {m.durata_ore} ore."
+    return await testo_guild(guild, "ai_misteri_il_canale_e_aperto_a_tutti_per_ore", mention=canale.mention, durata_ore=m.durata_ore)
 
 
 class _MisteroModal(BaseModal):
@@ -102,7 +102,7 @@ class AiMisteriCog(CogConGruppi, commands.Cog):
         guild = self.bot.get_guild(guild_id)
         canale = guild.get_channel(int(payload.get("channel_id", 0))) if guild else None
         if canale is not None:
-            await canale.set_permissions(guild.default_role, view_channel=payload.get("prima"), reason="Fine del premio del mistero")
+            await canale.set_permissions(guild.default_role, view_channel=payload.get("prima"), reason=await testo_guild(guild, "ai_misteri_motivo_fine_premio"))
 
     @comando_di_gruppo("admin-ai", nome="crea", descrizione="Nasconde un mistero con un codice e un premio per il server.", sottogruppo=SOTTO_MISTERO)
     @app_commands.describe(
@@ -127,7 +127,7 @@ class AiMisteriCog(CogConGruppi, commands.Cog):
             return
         righe = [
             f"{m.id}. {m.titolo} — {'aperto' if m.stato == 'aperto' else 'risolto da <@%d>' % (m.risolto_da or 0)} — premio: "
-            + (f"{m.premio_valore} XP" if m.premio == "xp" else f"canale <#{m.premio_valore}> per {m.durata_ore} ore")
+            + (f"{m.premio_valore} XP" if m.premio == "xp" else await testo_per(interaction, "ai_misteri_canale_per_ore", premio_valore=m.premio_valore, durata_ore=m.durata_ore))
             for m in misteri
         ]
         await interaction.response.send_message(taglia("\n".join(righe), 1900), ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)

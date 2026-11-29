@@ -41,7 +41,7 @@ from core.repositories.ai_repo import ai_repo
 from core.repositories.output_channel_repo import output_channel_repo
 from core.ui_base import BaseModal, BaseView
 from core.giro_periodico import giro_periodico
-from core.i18n import lingua_interazione, t, testo_per
+from core.i18n import lingua_interazione, t, testo_guild, testo_per
 
 logger = logging.getLogger("iyokai.ai_config")
 
@@ -55,9 +55,10 @@ def _euro(millesimi: int | None) -> str:
 
 
 class _ConsensoView(BaseView):
-    def __init__(self, autore_id: int) -> None:
+    def __init__(self, autore_id: int, lingua: str = "it") -> None:
         super().__init__(timeout=120)
         self.autore_id = autore_id
+        self.conferma.label = t("ai_config_acconsento_e_accendo", lingua)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         if interaction.user.id != self.autore_id:
@@ -65,7 +66,7 @@ class _ConsensoView(BaseView):
             return False
         return await super().interaction_check(interaction)
 
-    @discord.ui.button(label="Acconsento e accendo", style=discord.ButtonStyle.success)
+    @discord.ui.button(style=discord.ButtonStyle.success)
     async def conferma(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         testo = await accendi_ai(interaction.guild_id, interaction.user.id)
         await interaction.response.edit_message(content=testo, embed=None, view=None)
@@ -91,8 +92,9 @@ class _ConoscenzaModal(BaseModal):
 
 
 class _CostruisciView(BaseView):
-    def __init__(self, autore_id: int, proposta) -> None:
+    def __init__(self, autore_id: int, proposta, lingua: str = "it") -> None:
         super().__init__(timeout=300)
+        self.crea.label = t("ai_config_crea_tutto", lingua)
         self.autore_id = autore_id
         self.proposta = proposta
 
@@ -102,10 +104,10 @@ class _CostruisciView(BaseView):
             return False
         return await super().interaction_check(interaction)
 
-    @discord.ui.button(label="Crea tutto", style=discord.ButtonStyle.success)
+    @discord.ui.button(style=discord.ButtonStyle.success)
     async def crea(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await interaction.response.edit_message(content=await testo_per(interaction, "ai_config_creo_ruoli_e_canali"), view=None)
-        motivo = f"Costruzione con l'AI chiesta da {interaction.user} ({interaction.user.id})"
+        motivo = await testo_guild(interaction.guild, "ai_config_motivo_costruzione", utente=interaction.user, user_id=interaction.user.id)
         creati, falliti = 0, 0
         guild = interaction.guild
         for nome in self.proposta.ruoli:
@@ -200,8 +202,11 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         embed.add_field(
             name=await testo_per(interaction, "ai_config_uso_del_mese"),
             value=taglia("\n".join(
-                f"{r['fornitore']}: {r['richieste']} richieste, {r['token'] or 0} token, {_euro(r['spesa'])}" for r in righe
-            ) or "nessuna richiesta", 1000),
+                await testo_per(
+                    interaction, "ai_config_riga_uso", fornitore=r["fornitore"], richieste=r["richieste"],
+                    token=r["token"] or 0, spesa=_euro(r["spesa"]),
+                ) for r in righe
+            ) or await testo_per(interaction, "ai_config_nessuna_richiesta"), 1000),
             inline=False,
         )
         if interaction.user.id == config.OWNER_ID:
@@ -210,8 +215,11 @@ class AiConfigCog(CogConGruppi, commands.Cog):
             embed.add_field(
                 name=await testo_per(interaction, "ai_config_tutti_i_server_solo_owner"),
                 value=taglia("\n".join(
-                    f"{r['fornitore']}: {r['richieste']} richieste, {_euro(r['spesa'])}" for r in tutte
-                ) or "nessuna richiesta", 1000),
+                    await testo_per(
+                        interaction, "ai_config_riga_uso_breve", fornitore=r["fornitore"], richieste=r["richieste"],
+                        spesa=_euro(r["spesa"]),
+                    ) for r in tutte
+                ) or await testo_per(interaction, "ai_config_nessuna_richiesta"), 1000),
                 inline=False,
             )
             embed.add_field(
@@ -233,7 +241,7 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         embed = discord.Embed(title=await testo_per(interaction, "ai_config_consenso_all_uso_dell_ai"), description=TESTO_CONSENSO, color=discord.Color.orange())
         if not servizio_ai().configurato:
             embed.add_field(name=await testo_per(interaction, "scheda_azione_nota"), value=await testo_per(interaction, "ai_config_il_proprietario_del_bot_non_ha"))
-        await interaction.response.send_message(embed=embed, view=_ConsensoView(interaction.user.id), ephemeral=True)
+        await interaction.response.send_message(embed=embed, view=_ConsensoView(interaction.user.id, await lingua_interazione(interaction)), ephemeral=True)
 
     @comando_di_gruppo("owner", nome="manutenzione", descrizione="Mette l'AI in manutenzione ovunque.", sottogruppo=SOTTOGRUPPI["owner ai"])
     @app_commands.describe(acceso="Sì: l'AI si ferma; no: riparte", messaggio="Cosa vedranno gli utenti")
@@ -280,8 +288,11 @@ class AiConfigCog(CogConGruppi, commands.Cog):
                 return
         servizio = servizio_ai()
         await servizio._leggi_scelte_owner()
-        righe = [ov.riga_fornitore(f) for f in servizio.motore.fornitori] or ["Nessun fornitore nel `.env`."]
-        righe.append(f"Tetto di lunghezza: {servizio.tetto_token or 'nessuno (vale la scelta di ogni server)'}")
+        righe = [ov.riga_fornitore(f) for f in servizio.motore.fornitori] or [await testo_per(interaction, "ai_config_nessun_fornitore_nel_env")]
+        righe.append(await testo_per(
+            interaction, "ai_config_tetto_di_lunghezza",
+            tetto=servizio.tetto_token or await testo_per(interaction, "ai_config_nessun_tetto"),
+        ))
         await interaction.response.send_message("\n".join(righe), ephemeral=True)
 
     @comando_di_gruppo("admin-ai", nome="canale", descrizione="Spegne o riaccende l'AI in un canale.")
@@ -297,7 +308,7 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         validi = {c.id for c in interaction.guild.text_channels} | {canale.id}
         await imposta_canali_spenti(interaction.guild_id, spenti, validi)
         await interaction.response.send_message(
-            f"AI {'accesa' if acceso else 'spenta'} in {canale.mention}.", ephemeral=True
+            await testo_per(interaction, "ai_config_ai_accesa_in" if acceso else "ai_config_ai_spenta_in", mention=canale.mention), ephemeral=True
         )
 
     # ------------------------------------------------------------ limiti, privacy, lore
@@ -370,7 +381,7 @@ class AiConfigCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(str(errore), ephemeral=True)
             return
         lore = testo_lore(scelto, testo, MAX_LORE_PREMIUM)
-        risposta = f"Lore salvata:\n> {taglia(lore, 1500)}" if lore else "Lore tolta."
+        risposta = await testo_per(interaction, "ai_config_lore_salvata", lore=taglia(lore, 1500)) if lore else await testo_per(interaction, "ai_config_lore_tolta")
         if nomi:
             risposta += f"\nNomi a tema: moneta «{nomi['moneta']}», punti «{nomi['punti']}», titoli «{nomi['titoli']}»."
         await interaction.response.send_message(risposta, ephemeral=True)
@@ -492,7 +503,7 @@ class AiConfigCog(CogConGruppi, commands.Cog):
             righe.append(f"**{nome_cat}**: " + ", ".join(f"{'🔊' if t == 'voce' else '#'}{n}" for n, t in canali))
         embed = discord.Embed(title=await testo_per(interaction, "ai_config_proposta_per_il_server"), description=taglia("\n".join(righe)), color=discord.Color.blurple())
         embed.set_footer(text=await testo_per(interaction, "ai_config_ruoli_categorie_canali_niente_si", ruoli=len(proposta.ruoli), categorie=len(proposta.categorie), canali_totali=proposta.canali_totali))
-        await interaction.followup.send(embed=embed, view=_CostruisciView(interaction.user.id, proposta), ephemeral=True)
+        await interaction.followup.send(embed=embed, view=_CostruisciView(interaction.user.id, proposta, await lingua_interazione(interaction)), ephemeral=True)
 
     # ------------------------------------------------------------ base di conoscenza
     @comando_di_gruppo("admin-ai", nome="aggiungi", descrizione="Aggiunge una voce alla base di conoscenza.", sottogruppo=SOTTO_CONOSCENZA)
@@ -504,7 +515,7 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         voci = await ai_repo.conoscenza_elenco(interaction.guild_id)
         testo = "\n".join(f"#{v['id']} **{v['titolo']}** — {taglia(v['testo'], 80)}" for v in voci)
         await interaction.response.send_message(
-            taglia(testo or "Nessuna voce.", 2000), ephemeral=True, allowed_mentions=NESSUNA_MENZIONE
+            taglia(testo or await testo_per(interaction, "ai_config_nessuna_voce"), 2000), ephemeral=True, allowed_mentions=NESSUNA_MENZIONE
         )
 
     @comando_di_gruppo("admin-ai", nome="togli", descrizione="Toglie una voce dalla base di conoscenza.", sottogruppo=SOTTO_CONOSCENZA)

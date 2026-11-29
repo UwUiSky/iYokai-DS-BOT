@@ -77,7 +77,7 @@ async def genera(interaction: discord.Interaction, prompt: str, variante: int = 
     testo = prompt if variante == 1 else f"{prompt} (variante {variante}, composizione diversa)"
     risposta, locale = await chiedi(richiesta_da(interaction, "immagina", "immagine", testo, riusa=False))
     if risposta is None or not risposta.immagine:
-        await interaction.followup.send(locale or "Il servizio non ha restituito un'immagine.", ephemeral=True)
+        await interaction.followup.send(locale or await testo_per(interaction, "ai_images_il_servizio_non_ha_restituito_un_2"), ephemeral=True)
         return
     try:
         immagine = await run_image_task(ripulisci, risposta.immagine)  # AI-004: controllo dopo la generazione

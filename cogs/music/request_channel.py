@@ -23,7 +23,7 @@ from discord.ext import commands
 
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
-from core.i18n import lingua_risposta, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_guild, testo_per
 from core.music_request_logic import (
     MODO_CODA,
     PAUSA_RICHIESTE,
@@ -269,11 +269,11 @@ class MusicRequestCog(CogConGruppi, commands.Cog):
                     pass
 
             if not await db.is_module_active_for_guild(message.guild.id, MODULE_MUSIC):
-                await rispondi("Il modulo musica non è attivo su questo server.")
+                await rispondi(await testo_guild(message.guild, "music_request_channel_il_modulo_musica_non_e_attivo_su"))
                 return
             membro = message.author
             if not isinstance(membro, discord.Member) or membro.voice is None:
-                await rispondi("Entra in un canale vocale, poi scrivi qui il titolo.")
+                await rispondi(await testo_guild(message.guild, "music_request_channel_entra_in_un_canale_vocale_poi"))
                 return
             musica = self._musica()
             if musica is None:
@@ -303,7 +303,7 @@ class MusicRequestCog(CogConGruppi, commands.Cog):
         if azione == "preferito":  # MUS-085: tocca la playlist di chi preme, non il player
             await interaction.followup.send(await self.salva_preferito(interaction, player), ephemeral=True)
             return
-        testo = await esegui_azione(player, azione)
+        testo = await esegui_azione(player, azione, await lingua_interazione(interaction))
         await interaction.followup.send(testo, ephemeral=True)
         canale_vocale = getattr(getattr(player, "channel", None), "id", None)
         if canale_vocale:
@@ -401,34 +401,34 @@ class MusicRequestCog(CogConGruppi, commands.Cog):
         return getattr(worker_guild, "voice_client", None)
 
 
-async def esegui_azione(player, azione: str) -> str:
+async def esegui_azione(player, azione: str, lingua: str = "it") -> str:
     """Un bottone del player sul player wavelink. Restituisce il testo per l'utente."""
     if azione == "pausa":
         nuova = not player.paused
         await player.pause(nuova)
-        return "⏸️ Messo in pausa." if nuova else "▶️ Ripreso."
+        return t("music_request_channel_in_pausa" if nuova else "music_request_channel_ripreso", lingua)
     if azione == "salta":
         if not player.playing:
-            return "Non c'è nessun brano in riproduzione."
+            return t("music_request_channel_non_c_e_nessun_brano_in", lingua)
         await player.skip(force=True)
-        return "⏭️ Brano saltato."
+        return t("music_request_channel_brano_saltato", lingua)
     if azione == "stop":
         player.queue.clear()
         await player.stop()
-        return "⏹️ Riproduzione fermata, coda svuotata."
+        return t("music_request_channel_fermata", lingua)
     if azione == "mescola":
         if player.queue.is_empty:
-            return "La coda è vuota."
+            return t("music_request_channel_la_coda_e_vuota", lingua)
         player.queue.shuffle()
-        return "🔀 Coda mescolata."
+        return t("music_request_channel_mescolata", lingua)
     if azione == "ripeti":
         nuovo = prossimo_modo_ripeti(modo_da_player(player.queue.mode))
         player.queue.mode = _MODO_WAVELINK.get(nuovo, wavelink.QueueMode.normal)
         return {
-            MODO_TRACCIA: "🔂 Ripeto il brano.",
-            MODO_CODA: "🔁 Ripeto la coda.",
-        }.get(nuovo, "Ripetizione spenta.")
-    return "Azione sconosciuta."
+            MODO_TRACCIA: t("music_request_channel_ripeto_brano", lingua),
+            MODO_CODA: t("music_request_channel_ripeto_coda", lingua),
+        }.get(nuovo) or t("music_request_channel_ripetizione_spenta", lingua)
+    return t("music_request_channel_azione_sconosciuta", lingua)
 
 
 async def setup(bot: commands.Bot) -> None:
