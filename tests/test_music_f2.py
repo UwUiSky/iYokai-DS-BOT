@@ -798,7 +798,7 @@ async def test_radio_avviata_resta_in_un_canale_vuoto_e_usa_il_nodo_giusto(monke
     scelto = []
     player = _PlayerRadio()
 
-    async def _entra(canale, nodo):
+    async def _entra(canale, nodo, **_):
         scelto.append(nodo)
         return player, None
 
