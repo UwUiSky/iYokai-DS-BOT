@@ -87,7 +87,7 @@ async def test_il_transcript_ha_un_tetto_di_messaggi_e_lo_dichiara(scenario):
 
     assert scenario.trappola.fetch_message.await_count == modulo.MAX_MESSAGGI_TRANSCRIPT
     assert len(voci) == modulo.MAX_MESSAGGI_TRANSCRIPT + 1
-    assert "30 older message" in voci[0].content
+    assert "30 messaggi più vecchi" in voci[0].content
 
 
 async def test_appello_accolto_toglie_anche_i_ban_propagati(scenario, monkeypatch):
@@ -115,7 +115,7 @@ async def test_una_revoca_che_fallisce_non_blocca_lo_unban(scenario, monkeypatch
     interazione.client = scenario.bot
     interazione.edit_original_response = AsyncMock()
     await vista.unban(interazione)
-    assert "Unbanned" in interazione.edit_original_response.call_args.kwargs["content"]
+    assert "Sbannato" in interazione.edit_original_response.call_args.kwargs["content"]
 
 
 async def test_pulizia_dopo_il_ban_regge_un_errore_del_registro(scenario):

@@ -268,10 +268,7 @@ class AntiRaidCog(CogConGruppi, commands.Cog):
         if settings.anti_raid.lockdown_action in ("quarantine", "both"):
             # Il ruolo e i permessi sui canali si preparano adesso, non durante il raid.
             if await self._ruolo_quarantena(interaction.guild) is None:
-                avvisi.append(
-                    "Non sono riuscito a creare il ruolo di quarantena (mi manca Gestire ruoli?): "
-                    "durante un raid i nuovi arrivati non verrebbero messi in quarantena."
-                )
+                avvisi.append(await testo_per(interaction, "arraid_quarantena_fallita"))
         # SIC-022: se i ruoli non mi lasciano lavorare, meglio saperlo adesso.
         aggiornate = await security_repo.get_settings(interaction.guild.id)
         avvisi += problemi_ruoli_del_bot(interaction.guild, aggiornate.quarantine_role_id, await lingua_interazione(interaction))
@@ -404,25 +401,33 @@ class AntiRaidCog(CogConGruppi, commands.Cog):
             return
         settings = await security_repo.get_settings(interaction.guild.id)
         r = settings.anti_raid
+        lingua = await lingua_interazione(interaction)
+
+        def _si_no(valore: bool) -> str:
+            return t("anuke_si" if valore else "anuke_no", lingua)
+
+        spento = t("antiraid_spento", lingua)
         righe = [
-            f"**Attivo**: {'sì' if r.enabled else 'no'}",
-            f"**Livello di allerta**: {livello_attivo(r, discord.utils.utcnow().timestamp())}",
-            f"**Join rate**: max {r.join_rate_max} ogni {r.join_rate_window_seconds}s",
-            f"**Età minima account**: {r.min_account_age_seconds}s",
-            f"**Controllo username**: {'sì' if r.check_username_pattern else 'no'}",
-            f"**Controllo avatar**: {'sì' if r.check_avatar_pattern else 'no'}",
-            f"**Azione di lockdown**: {r.lockdown_action}",
-            f"**Blocco della quarantena**: {'sì' if r.quarantine_hold else 'no'}",
-            f"**Filtri all'ingresso**: età {r.azione_eta}, bot non verificati {r.azione_bot_non_verificato}, "
-            f"nomi pubblicitari {r.azione_nome_pubblicitario}, nomi vietati {r.azione_nome_vietato} "
-            f"({len(r.nomi_vietati)} schemi)",
-            f"**Soglia contata su**: {'solo account sospetti' if r.conta_solo_sospetti else 'tutti gli ingressi'}",
-            f"**Account creati vicini**: {r.account_vicini_minimo or 'spento'} "
-            f"(margine {r.account_vicini_margine_secondi // 60} min) · **Nomi simili**: {r.nomi_simili_minimo or 'spento'}",
-            f"**Azione anche su chi è entrato prima**: {'sì' if r.retroattivo else 'no'}",
-            f"**Ruoli avvisati**: {' '.join(f'<@&{i}>' for i in r.ruoli_ping) or 'nessuno'}",
-            f"**Canale degli allarmi**: {f'<#{settings.alert_channel_id}>' if settings.alert_channel_id else 'nessuno (solo DM al proprietario)'}",
-            f"**Ruolo di quarantena**: {f'<@&{settings.quarantine_role_id}>' if settings.quarantine_role_id else 'non ancora creato'}",
+            t("anuke_status_attivo", lingua, valore=_si_no(r.enabled)),
+            t("arraid_st_livello", lingua, valore=livello_attivo(r, discord.utils.utcnow().timestamp())),
+            t("arraid_st_join_rate", lingua, max=r.join_rate_max, finestra=r.join_rate_window_seconds),
+            t("arraid_st_eta", lingua, valore=r.min_account_age_seconds),
+            t("arraid_st_username", lingua, valore=_si_no(r.check_username_pattern)),
+            t("arraid_st_avatar", lingua, valore=_si_no(r.check_avatar_pattern)),
+            t("arraid_st_lockdown", lingua, valore=r.lockdown_action),
+            t("arraid_st_hold", lingua, valore=_si_no(r.quarantine_hold)),
+            t("arraid_st_filtri", lingua, eta=r.azione_eta, bot=r.azione_bot_non_verificato,
+              pubb=r.azione_nome_pubblicitario, vietati=r.azione_nome_vietato, n=len(r.nomi_vietati)),
+            t("arraid_st_soglia_su", lingua,
+              valore=t("arraid_st_solo_sospetti" if r.conta_solo_sospetti else "arraid_st_tutti", lingua)),
+            t("arraid_st_vicini", lingua, vicini=r.account_vicini_minimo or spento,
+              minuti=r.account_vicini_margine_secondi // 60, simili=r.nomi_simili_minimo or spento),
+            t("arraid_st_retroattivo", lingua, valore=_si_no(r.retroattivo)),
+            t("arraid_st_ping", lingua, valore=" ".join(f"<@&{i}>" for i in r.ruoli_ping) or t("modopt_nessuno", lingua)),
+            t("anuke_status_allarmi", lingua,
+              valore=f"<#{settings.alert_channel_id}>" if settings.alert_channel_id else t("anuke_status_nessun_canale", lingua)),
+            t("arraid_st_quarantena", lingua,
+              valore=f"<@&{settings.quarantine_role_id}>" if settings.quarantine_role_id else t("arraid_st_non_creato", lingua)),
         ]
         problemi = problemi_ruoli_del_bot(interaction.guild, settings.quarantine_role_id, await lingua_interazione(interaction))
         righe += [f"⚠️ {p}" for p in problemi]
@@ -550,12 +555,9 @@ class AntiRaidCog(CogConGruppi, commands.Cog):
         )
         if esito.quarantena_tenuta:
             altri = ", ".join(f"#{n}" for n in esito.altri_casi)
-            testo = (
-                f"{membro.mention} resta in quarantena: ha casi anti-nuke attivi ({altri}). "
-                "Si rilasciano con /admin-sicurezza-antinuke rilascia."
-            )
+            testo = await testo_per(interaction, "arraid_rilascio_tenuta", mention=membro.mention, altri=altri)
         else:
-            testo = f"{membro.mention} è fuori dalla quarantena."
+            testo = await testo_per(interaction, "arraid_rilasciato", mention=membro.mention)
         await interaction.followup.send(
             testo, ephemeral=True, allowed_mentions=discord.AllowedMentions.none()
         )
@@ -597,11 +599,12 @@ class AntiRaidCog(CogConGruppi, commands.Cog):
         if messaggio_dm is not None and filtro.value == FILTRO_ETA:
             cambi["messaggio_eta"] = messaggio_dm.strip()
         await security_repo.save_settings(_replace(settings, **cambi))
-        testo = f"Filtro **{filtro.name}**: {azione.name.lower()}."
+        lingua = await lingua_interazione(interaction)
+        testo = t("arraid_filtro_impostato", lingua, filtro=filtro.name, azione=azione.name.lower())
         if filtro.value == FILTRO_NOME_VIETATO and not settings.anti_raid.nomi_vietati:
-            testo += " La lista è vuota: aggiungi gli schemi con /admin-sicurezza-antiraid nomi-vietati."
+            testo += t("arraid_filtro_lista_vuota", lingua)
         if filtro.value == FILTRO_ETA:
-            testo += f" Età minima: {settings.anti_raid.min_account_age_seconds} secondi (/admin-sicurezza-antiraid account-age)."
+            testo += t("arraid_filtro_eta", lingua, secondi=settings.anti_raid.min_account_age_seconds)
         await interaction.response.send_message(testo, ephemeral=True)
 
     @comando_di_gruppo(
@@ -631,7 +634,7 @@ class AntiRaidCog(CogConGruppi, commands.Cog):
         lista = list(settings.anti_raid.nomi_vietati)
         voce = pulisci_schema(schema or "")
         if operazione.value == "mostra":
-            testo = ", ".join(f"`{v}`" for v in lista) or "La lista è vuota."
+            testo = ", ".join(f"`{v}`" for v in lista) or await testo_per(interaction, "arraid_lista_vuota")
             await interaction.response.send_message(testo[:1900], ephemeral=True)
             return
         if operazione.value == "svuota":
@@ -745,7 +748,7 @@ class AntiRaidCog(CogConGruppi, commands.Cog):
             interaction,
             elenco_testo(righe).encode(),
             f"raid-{interaction.guild.id}.txt",
-            contenuto=f"{len(righe)} account di raid nelle ultime {ore} ore.",
+            contenuto=await testo_per(interaction, "arraid_elenco_raid", n=len(righe), ore=ore),
             ephemeral=True,
         )
 
