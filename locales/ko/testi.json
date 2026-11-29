@@ -7533,5 +7533,18 @@
   "impval_vocali_canale": "잘못된 채널입니다.",
   "impval_vocali_tetto": "한도는 1에서 {massimo}까지입니다(비워 두면 한도 없음).",
   "impval_vocali_colore": "색상은 6자리 16진수로 써야 합니다(예: 5865F2).",
-  "impval_ruolo_admin": "봇의 관리자 역할을 고르려면 «관리자» 권한(또는 서버 소유자)이 필요합니다. 이 역할은 보안 명령도 열어 줍니다."
+  "impval_ruolo_admin": "봇의 관리자 역할을 고르려면 «관리자» 권한(또는 서버 소유자)이 필요합니다. 이 역할은 보안 명령도 열어 줍니다.",
+  "errval_parola_vuota": "단어가 비어 있습니다.",
+  "errval_parola_asterischi": "별표를 포함하면 단어가 {lunga}자입니다. Discord의 최대치는 {massimo}자입니다.",
+  "errval_base_conferma": "기본 목록을 끄려면 명시적인 확인이 필요합니다.",
+  "errval_voce_lunghezza": "항목은 3자 이상 {massimo}자 이하여야 합니다.",
+  "errval_voce_di_base": "기본 목록에 있는 욕설이라 허용 목록으로 옮길 수 없습니다. 기본 목록을 끄려면 {cmd:admin-automod odio base}을(를) 사용하세요.",
+  "errval_lista_piena": "목록이 가득 찼습니다. 최대 {massimo}개입니다.",
+  "errval_img_azione": "동작: {azioni}.",
+  "errval_timeout_minuti": "타임아웃: 1~{massimo}분.",
+  "errval_img_canale": "잘못된 채널입니다.",
+  "errval_animale_nome": "이름은 1~{massimo}자여야 하며 서식 기호나 멘션은 쓸 수 없습니다.",
+  "errval_ricerca_espressione_lunga": "표현식은 1~{massimo}자여야 합니다.",
+  "errval_ricerca_espressione": "표현식이 올바르지 않습니다.",
+  "errval_ora_formato": "시간은 18:30 형식(24시간제)으로 쓰세요."
 }

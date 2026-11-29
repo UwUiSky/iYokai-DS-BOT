@@ -7533,5 +7533,18 @@
   "impval_vocali_canale": "Canal no válido.",
   "impval_vocali_tetto": "El tope va de 1 a {massimo} (vacío = sin tope).",
   "impval_vocali_colore": "El color se escribe en hexadecimal de 6 cifras (p. ej. 5865F2).",
-  "impval_ruolo_admin": "Para elegir el rol admin del bot hace falta el permiso «Administrador» (o ser el propietario del servidor): ese rol también abre los comandos de seguridad."
+  "impval_ruolo_admin": "Para elegir el rol admin del bot hace falta el permiso «Administrador» (o ser el propietario del servidor): ese rol también abre los comandos de seguridad.",
+  "errval_parola_vuota": "La palabra está vacía.",
+  "errval_parola_asterischi": "Con los asteriscos la palabra mide {lunga} caracteres: el máximo de Discord es {massimo}.",
+  "errval_base_conferma": "Para apagar la lista base hace falta una confirmación explícita.",
+  "errval_voce_lunghezza": "La entrada debe tener al menos 3 letras y como máximo {massimo} caracteres.",
+  "errval_voce_di_base": "Es un insulto de la lista base: no puede pasar a ser permitido. Para apagar la base usa {cmd:admin-automod odio base}.",
+  "errval_lista_piena": "La lista está llena: como máximo {massimo} entradas.",
+  "errval_img_azione": "acción: {azioni}.",
+  "errval_timeout_minuti": "timeout: de 1 a {massimo} minutos.",
+  "errval_img_canale": "canal no válido.",
+  "errval_animale_nome": "El nombre debe tener de 1 a {massimo} caracteres, sin símbolos de formato ni menciones.",
+  "errval_ricerca_espressione_lunga": "La expresión debe tener de 1 a {massimo} caracteres.",
+  "errval_ricerca_espressione": "La expresión no es válida.",
+  "errval_ora_formato": "La hora se escribe así: 18:30 (24 horas)."
 }

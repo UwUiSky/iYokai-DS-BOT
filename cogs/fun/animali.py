@@ -22,7 +22,7 @@ from core.animali_logic import (
     premio_attivita, salute, valore_pesci, valore_stato,
 )
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog, SOTTOGRUPPI
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, testo_errore, testo_per
 from core.animali_avanzati_logic import bonus_vendita, capienza, pausa_pesca, pesca_con
 from core.repositories.animali_repo import animali_repo
 from core.repositories.pesca_repo import pesca_repo
@@ -61,7 +61,7 @@ class AnimaliCog(CogConGruppi, commands.Cog):
         try:
             nome = nome_valido(nome)
         except ValueError as e:
-            await interaction.response.send_message(f"❌ {e}", ephemeral=True)
+            await interaction.response.send_message(f"❌ {testo_errore(e, await lingua_interazione(interaction))}", ephemeral=True)
             return
         esito = await animali_repo.compra(interaction.guild.id, interaction.user.id, specie.value, nome)
         await interaction.response.send_message(

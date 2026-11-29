@@ -7533,5 +7533,18 @@
   "impval_vocali_canale": "無効なチャンネルです。",
   "impval_vocali_tetto": "上限は 1 〜 {massimo} です(空欄 = 上限なし)。",
   "impval_vocali_colore": "色は 6 桁の 16 進数で入力してください(例: 5865F2)。",
-  "impval_ruolo_admin": "ボットの管理者ロールを選ぶには「管理者」権限(またはサーバーの所有者であること)が必要です。このロールはセキュリティ関連コマンドも開放します。"
+  "impval_ruolo_admin": "ボットの管理者ロールを選ぶには「管理者」権限(またはサーバーの所有者であること)が必要です。このロールはセキュリティ関連コマンドも開放します。",
+  "errval_parola_vuota": "単語が空です。",
+  "errval_parola_asterischi": "アスタリスクを含めると単語は {lunga} 文字になります。Discord の上限は {massimo} 文字です。",
+  "errval_base_conferma": "基本リストをオフにするには、明示的な確認が必要です。",
+  "errval_voce_lunghezza": "項目は 3 文字以上 {massimo} 文字以下にしてください。",
+  "errval_voce_di_base": "基本リストの侮辱語なので、許可リストには入れられません。基本リストをオフにするには {cmd:admin-automod odio base} を使ってください。",
+  "errval_lista_piena": "リストがいっぱいです。最大 {massimo} 件までです。",
+  "errval_img_azione": "アクション: {azioni}。",
+  "errval_timeout_minuti": "タイムアウト: 1 〜 {massimo} 分。",
+  "errval_img_canale": "無効なチャンネルです。",
+  "errval_animale_nome": "名前は 1 〜 {massimo} 文字で、書式記号やメンションは使えません。",
+  "errval_ricerca_espressione_lunga": "式は 1 〜 {massimo} 文字にしてください。",
+  "errval_ricerca_espressione": "式が無効です。",
+  "errval_ora_formato": "時刻は 18:30 の形式(24 時間表記)で入力してください。"
 }

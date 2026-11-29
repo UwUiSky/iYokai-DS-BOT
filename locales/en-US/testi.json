@@ -7533,5 +7533,18 @@
   "impval_vocali_canale": "Invalid channel.",
   "impval_vocali_tetto": "The cap goes from 1 to {massimo} (empty = no cap).",
   "impval_vocali_colore": "The color must be written in 6-digit hexadecimal (e.g. 5865F2).",
-  "impval_ruolo_admin": "To choose the bot's admin role you need the «Administrator» permission (or to be the server owner): that role also opens the security commands."
+  "impval_ruolo_admin": "To choose the bot's admin role you need the «Administrator» permission (or to be the server owner): that role also opens the security commands.",
+  "errval_parola_vuota": "The word is empty.",
+  "errval_parola_asterischi": "With the asterisks the word is {lunga} characters long: Discord's maximum is {massimo}.",
+  "errval_base_conferma": "To turn off the base list you need to confirm explicitly.",
+  "errval_voce_lunghezza": "The entry must have at least 3 letters and at most {massimo} characters.",
+  "errval_voce_di_base": "It is an insult from the base list: it cannot become allowed. To turn the base off use {cmd:admin-automod odio base}.",
+  "errval_lista_piena": "The list is full: at most {massimo} entries.",
+  "errval_img_azione": "action: {azioni}.",
+  "errval_timeout_minuti": "timeout: from 1 to {massimo} minutes.",
+  "errval_img_canale": "invalid channel.",
+  "errval_animale_nome": "The name must be 1 to {massimo} characters, without formatting symbols or mentions.",
+  "errval_ricerca_espressione_lunga": "The expression must be 1 to {massimo} characters.",
+  "errval_ricerca_espressione": "The expression is not valid.",
+  "errval_ora_formato": "Write the time like this: 18:30 (24-hour clock)."
 }

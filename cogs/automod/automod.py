@@ -59,7 +59,7 @@ from core.command_groups import CogConGruppi, comando_di_gruppo
 from core import bot_roles
 from core import channel_router as router
 from core.moderazione_traduci import traducibile
-from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_errore, testo_per
 from core.phishing_list_fetcher import lista_phishing
 from core.phishing_azione_logic import SCELTE as SCELTE_PHISHING_EXTRA, aggiungi_extra, motivo_extra
 from core.phishing_logic import CATEGORIE_SITI, codici_invito, server_per_adulti
@@ -799,7 +799,7 @@ class AutomodCog(CogConGruppi, commands.Cog):
         try:
             voce = parola_con_modo(word, modo.value if modo else "intera")
         except ValueError as errore:
-            await interaction.response.send_message(str(errore), ephemeral=True)
+            await interaction.response.send_message(testo_errore(errore, await lingua_interazione(interaction)), ephemeral=True)
             return
 
         await interaction.response.defer(ephemeral=True)

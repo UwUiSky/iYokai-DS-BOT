@@ -11,6 +11,8 @@ from __future__ import annotations
 import random
 from datetime import datetime
 
+from core.i18n import ErroreTesto
+
 # specie -> (prezzo, bonus % al lavoro, bonus % al premio periodico)
 SPECIE = {
     "gatto": (300, 5, 0),
@@ -51,7 +53,7 @@ def livello(xp: int) -> int:
 def nome_valido(nome: str) -> str:
     pulito = " ".join(nome.split())
     if not 1 <= len(pulito) <= MAX_NOME or any(c in pulito for c in "@#`*_~|<>[]"):
-        raise ValueError(f"Il nome deve avere da 1 a {MAX_NOME} caratteri, senza simboli di formattazione o menzioni.")
+        raise ErroreTesto("errval_animale_nome", massimo=MAX_NOME)
     return pulito
 
 

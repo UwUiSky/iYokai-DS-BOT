@@ -7533,5 +7533,18 @@
   "impval_vocali_canale": "Ungültiger Kanal.",
   "impval_vocali_tetto": "Das Limit liegt zwischen 1 und {massimo} (leer = kein Limit).",
   "impval_vocali_colore": "Die Farbe muss als sechsstelliger Hexwert geschrieben werden (z. B. 5865F2).",
-  "impval_ruolo_admin": "Um die Admin-Rolle des Bots zu wählen, brauchst du die Berechtigung «Administrator» (oder musst Serverbesitzer sein): Diese Rolle öffnet auch die Sicherheitsbefehle."
+  "impval_ruolo_admin": "Um die Admin-Rolle des Bots zu wählen, brauchst du die Berechtigung «Administrator» (oder musst Serverbesitzer sein): Diese Rolle öffnet auch die Sicherheitsbefehle.",
+  "errval_parola_vuota": "Das Wort ist leer.",
+  "errval_parola_asterischi": "Mit den Sternchen ist das Wort {lunga} Zeichen lang: Das Maximum von Discord ist {massimo}.",
+  "errval_base_conferma": "Zum Ausschalten der Basisliste ist eine ausdrückliche Bestätigung nötig.",
+  "errval_voce_lunghezza": "Der Eintrag muss mindestens 3 Buchstaben und höchstens {massimo} Zeichen haben.",
+  "errval_voce_di_base": "Das ist eine Beleidigung aus der Basisliste: Sie kann nicht erlaubt werden. Zum Ausschalten der Basis nutze {cmd:admin-automod odio base}.",
+  "errval_lista_piena": "Die Liste ist voll: höchstens {massimo} Einträge.",
+  "errval_img_azione": "Aktion: {azioni}.",
+  "errval_timeout_minuti": "Timeout: von 1 bis {massimo} Minuten.",
+  "errval_img_canale": "Ungültiger Kanal.",
+  "errval_animale_nome": "Der Name muss 1 bis {massimo} Zeichen haben, ohne Formatierungszeichen oder Erwähnungen.",
+  "errval_ricerca_espressione_lunga": "Der Ausdruck muss 1 bis {massimo} Zeichen lang sein.",
+  "errval_ricerca_espressione": "Der Ausdruck ist ungültig.",
+  "errval_ora_formato": "Die Uhrzeit wird so geschrieben: 18:30 (24 Stunden)."
 }

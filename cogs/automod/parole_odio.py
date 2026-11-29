@@ -26,7 +26,7 @@ from core import automod_parole_opzioni as opzioni_parole
 from core import channel_router as router
 from core import automod_avviso, odio_opzioni
 from core.config import config
-from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_errore, testo_per
 from core.odio_libreria_logic import (
     STATI,
     STATO_APPROVATA,
@@ -180,7 +180,7 @@ class ParoleOdioCog(CogConGruppi, commands.Cog):
         try:
             await opzioni_parole.imposta_base(interaction.guild.id, attiva, conferma, interaction.user.id)
         except ValueError as errore:
-            await interaction.response.send_message(await testo_per(interaction, "amparole_conferma", errore=errore), ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "amparole_conferma", errore=testo_errore(errore, await lingua_interazione(interaction))), ephemeral=True)
             return
         await interaction.response.send_message(
             await testo_per(interaction, "paroleodio_lista_di_base_accesa") if attiva else await testo_per(interaction, "paroleodio_lista_di_base_spenta_gli"),
@@ -214,7 +214,7 @@ class ParoleOdioCog(CogConGruppi, commands.Cog):
                 fatto = await opzioni_parole.rimuovi_voce(guild_id, lista.value, testo, autore)
                 messaggio = await testo_per(interaction, "amparole_rimossa" if fatto else "amparole_non_in_lista")
         except ValueError as errore:
-            messaggio = str(errore)
+            messaggio = testo_errore(errore, await lingua_interazione(interaction))
         await interaction.response.send_message(messaggio, ephemeral=True)
 
     @comando_di_gruppo(

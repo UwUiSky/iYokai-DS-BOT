@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
 from core.bounded_cache import BoundedCache
+from core.i18n import ErroreTesto
 
 MAX_BAN_LETTI = 10_000
 SECONDI_CACHE_BAN = 300
@@ -86,18 +87,18 @@ def suggerimenti_unban(voci, current: str) -> list[VoceBan]:
 
 
 def compila_nome(nome: str):
-    """Il filtro sul nome: testo che contiene, oppure `re:<espressione>` (re2). ValueError se l'espressione non va."""
+    """Il filtro sul nome: testo che contiene, oppure `re:<espressione>` (re2). ErroreTesto (un ValueError con la chiave del testo) se l'espressione non va."""
     nome = nome.strip()
     if nome.casefold().startswith(PREFISSO_REGEX):
         schema = nome[len(PREFISSO_REGEX):]
         if not schema or len(schema) > MAX_REGEX:
-            raise ValueError(f"L'espressione va da 1 a {MAX_REGEX} caratteri.")
+            raise ErroreTesto("errval_ricerca_espressione_lunga", massimo=MAX_REGEX)
         import re2
 
         try:
             compilata = re2.compile("(?i)" + schema)
         except Exception as exc:  # re2.error non ha una base comune
-            raise ValueError("L'espressione non è valida.") from exc
+            raise ErroreTesto("errval_ricerca_espressione") from exc
         return lambda testo: compilata.search(testo) is not None
     ago = nome.casefold()
     return lambda testo: ago in testo.casefold()

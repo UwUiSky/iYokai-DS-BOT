@@ -7533,5 +7533,18 @@
   "impval_vocali_canale": "频道无效。",
   "impval_vocali_tetto": "上限为 1 到 {massimo}(留空 = 不限)。",
   "impval_vocali_colore": "颜色须用 6 位十六进制书写(例如 5865F2)。",
-  "impval_ruolo_admin": "选择机器人的管理员身份组需要「管理员」权限(或是服务器所有者):该身份组同时开放安全相关命令。"
+  "impval_ruolo_admin": "选择机器人的管理员身份组需要「管理员」权限(或是服务器所有者):该身份组同时开放安全相关命令。",
+  "errval_parola_vuota": "词语为空。",
+  "errval_parola_asterischi": "加上星号后词语长 {lunga} 个字符:Discord 的上限是 {massimo}。",
+  "errval_base_conferma": "关闭基础列表需要明确确认。",
+  "errval_voce_lunghezza": "条目至少 3 个字母,最多 {massimo} 个字符。",
+  "errval_voce_di_base": "这是基础列表中的辱骂用语,不能设为允许。要关闭基础列表,请使用 {cmd:admin-automod odio base}。",
+  "errval_lista_piena": "列表已满:最多 {massimo} 条。",
+  "errval_img_azione": "动作:{azioni}。",
+  "errval_timeout_minuti": "超时:1 到 {massimo} 分钟。",
+  "errval_img_canale": "频道无效。",
+  "errval_animale_nome": "名称须为 1 到 {massimo} 个字符,不能包含格式符号或提及。",
+  "errval_ricerca_espressione_lunga": "表达式须为 1 到 {massimo} 个字符。",
+  "errval_ricerca_espressione": "表达式无效。",
+  "errval_ora_formato": "时间格式如下:18:30(24 小时制)。"
 }
