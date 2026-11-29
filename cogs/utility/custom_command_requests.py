@@ -50,7 +50,7 @@ def _build_embed(request: CustomCommandRequest, lingua: str = "it") -> discord.E
         APPROVED: discord.Color.green(),
         REJECTED: discord.Color.red(),
     }
-    etichette = {PENDING: "In attesa", APPROVED: "✅ Approvata", REJECTED: "❌ Rifiutata"}
+    etichette = {stato: t(f"custom_command_requests_stato_{stato}", lingua) for stato in (PENDING, APPROVED, REJECTED)}
 
     embed = discord.Embed(
         title=t("custom_command_requests_richiesta_comando", lingua, command_name=request.command_name),

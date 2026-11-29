@@ -65,7 +65,7 @@ class _MusicaVoce(_Musica):
     async def privilegi(self, interazione, impostazioni=None):
         return self.privilegiato
 
-    async def entra_in_canale(self, canale, nodo, volume=None, sordo=True):
+    async def entra_in_canale(self, canale, nodo, volume=None, sordo=True, lingua="it"):
         self.ingressi.append(sordo)
 
         async def _disconnetti():

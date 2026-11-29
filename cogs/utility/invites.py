@@ -268,7 +268,7 @@ class InvitesCog(CogConGruppi, commands.Cog):
             return
         esito, link = await invite_service.ottieni_link(interaction.guild, interaction.user)
         if link is None:
-            await interaction.response.send_message(logica.testo_esito(esito), ephemeral=True)
+            await interaction.response.send_message(logica.testo_esito(esito, await lingua_interazione(interaction)), ephemeral=True)
             return
         indirizzo = invite_service.indirizzo(link)
         if indirizzo is None:
@@ -335,7 +335,7 @@ class InvitesCog(CogConGruppi, commands.Cog):
                 interaction, "invites_opzioni_riepilogo",
                 modulo=await testo_per(interaction, "invites_acceso" if o.attivo else "invites_spento"),
                 registro=f"<#{o.canale_log_id}>" if o.canale_log_id else await testo_per(interaction, "invites_nessun_canale"),
-                link=logica.ETICHETTE_MODALITA[o.modalita],
+                link=logica.etichetta_modalita(o.modalita, await lingua_interazione(interaction)),
                 ruolo=f" (<@&{o.ruolo_link_id}>)" if o.modalita == "ruolo" and o.ruolo_link_id else "",
             )
             + await testo_per(

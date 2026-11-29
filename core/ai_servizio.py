@@ -30,34 +30,19 @@ from core.ai_providers import TrasportoHTTP, env_con_file, leggi_fornitori, usa_
 from core.ai_router import MotoreAI, NessunFornitore
 from core.ai_impostazioni import lore_del_server
 from core.ai_testi_logic import interruttore_di
+from core.i18n import t
 
 logger = logging.getLogger("iyokai.ai_servizio")
 
 TOKEN_PER_LUNGHEZZA = {"corta": 250, "media": 600, "lunga": 1200}
 MAX_STORIA = 6
 
-MESSAGGI_LOCALI: dict[str, str] = {
-    "non_configurata": "L'AI non è configurata su questo bot: il proprietario deve aggiungere almeno un "
-    "fornitore nel file `.env`. Nel frattempo rispondo senza AI.",
-    "premium": "L'AI è una funzione premium: questo server non l'ha sbloccata. Accendendola con `/admin-ai attiva` parte una prova gratuita.",
-    "prova_finita": "La prova gratuita dell'AI è finita: per continuare serve il premium.",
-    "manutenzione": "L'AI è in manutenzione: riprova più tardi. Il resto del bot funziona.",
-    "coda_piena": "Ci sono troppe richieste AI in fila: riprova tra poco.",
-    "coda_scaduta": "L'AI ci mette troppo a rispondere: riprova tra poco.",
-    "spenta": "L'AI è spenta in questo server. Un amministratore può accenderla con `/admin-ai attiva`.",
-    "canale": "L'AI è spenta in questo canale.",
-    "funzione_spenta": "Questa funzione dell'AI è spenta in questo server. Un amministratore può accenderla con `/admin-ai interruttore`.",
-    "privacy": "Il server ha scelto di non mandare messaggi degli utenti all'AI.",
-    "utente_spento": "Hai spento l'assistente AI per te: puoi riaccenderlo con `/ai preferenza`.",
-    "vietata": "Questa richiesta non è permessa.",
-    "troppe": "Troppe richieste in poco tempo: riprova tra un minuto.",
-    "tetto": "Il server ha raggiunto il tetto di spesa del mese per l'AI.",
-    "quota_utente": "Hai finito le richieste AI di oggi in questo server.",
-    "quota_utente_30": "Hai finito le richieste AI gratuite di questo periodo: si rinnovano ogni 30 giorni.",
-    "quota_funzione": "Questa funzione ha finito le richieste AI di oggi in questo server.",
-    "quota_immagini": "Hai finito le immagini della settimana.",
-    "fornitori_fermi": "I servizi AI sono occupati o fermi in questo momento. Riprova più tardi.",
-}
+# I motivi per cui l'AI non risponde: il testo di ognuno e' la chiave `aiserv_<motivo>` nei file delle lingue.
+MOTIVI_NON_DISPONIBILE = (
+    "non_configurata", "premium", "prova_finita", "manutenzione", "coda_piena", "coda_scaduta", "spenta", "canale",
+    "funzione_spenta", "privacy", "utente_spento", "vietata", "troppe", "tetto", "quota_utente", "quota_utente_30",
+    "quota_funzione", "quota_immagini", "fornitori_fermi",
+)
 
 
 async def ai_sbloccata(guild_id: int, prova_inizio, bot=None) -> bool:
@@ -78,9 +63,10 @@ class AINonDisponibile(Exception):
         self.motivo = motivo
         self.dettaglio = dettaglio
 
-    @property
-    def testo(self) -> str:
-        base = MESSAGGI_LOCALI.get(self.motivo, MESSAGGI_LOCALI["fornitori_fermi"])
+    def testo_in(self, lingua: str = "it") -> str:
+        """Il testo da mostrare a chi ha chiesto, nella sua lingua (un motivo sconosciuto vale «fornitori fermi»)."""
+        motivo = self.motivo if self.motivo in MOTIVI_NON_DISPONIBILE else "fornitori_fermi"
+        base = t(f"aiserv_{motivo}", lingua)
         return f"{base}\n{self.dettaglio}" if self.dettaglio else base
 
 

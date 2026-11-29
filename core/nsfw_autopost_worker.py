@@ -38,7 +38,7 @@ GIRI_PER_PULIZIA = 72
 
 
 async def esegui_uno(
-    bot: discord.Client, voce: NsfwAutopost, vista: Callable[[], discord.ui.View | None], adesso: datetime
+    bot: discord.Client, voce: NsfwAutopost, vista: Callable[[str], discord.ui.View | None], adesso: datetime
 ) -> str:
     """Una pubblicazione. Restituisce l'esito ('pubblicato', 'tolto' o il motivo del rinvio)."""
     if bot.get_guild(voce.guild_id) is None:
@@ -51,7 +51,8 @@ async def esegui_uno(
     else:
         esito = await servizio.scegli(voce.guild_id, voce.tag)
     if not isinstance(esito, str):
-        esito = await servizio.pubblica(canale, esito, vista(), await lingua_risposta(voce.guild_id, pubblica=True))
+        lingua = await lingua_risposta(voce.guild_id, pubblica=True)
+        esito = await servizio.pubblica(canale, esito, vista(lingua), lingua)
     if not isinstance(esito, str):
         await nsfw_repo.rimanda_autopost(
             voce.guild_id, voce.channel_id, adesso + timedelta(minutes=voce.intervallo_minuti), 0
@@ -82,7 +83,7 @@ class NsfwAutopostWorker:
             logger.info("Dati NSFW cancellati per %d server usciti da %d giorni.", len(cancellati), GIORNI_DOPO_USCITA)
         return cancellati
 
-    async def tick(self, bot: discord.Client, vista: Callable[[], discord.ui.View | None]) -> None:
+    async def tick(self, bot: discord.Client, vista: Callable[[str], discord.ui.View | None]) -> None:
         for voce in await nsfw_repo.autopost_scaduti(MAX_PER_GIRO):
             try:
                 await esegui_uno(bot, voce, vista, datetime.now(timezone.utc))
@@ -90,7 +91,7 @@ class NsfwAutopostWorker:
                 logger.exception("Errore nella pubblicazione NSFW (server %s)", voce.guild_id)
             await asyncio.sleep(PAUSA_TRA_INVII)
 
-    def start(self, bot: discord.Client, vista: Callable[[], discord.ui.View | None]) -> None:
+    def start(self, bot: discord.Client, vista: Callable[[str], discord.ui.View | None]) -> None:
         if self._loop_task is not None:
             return
 

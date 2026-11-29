@@ -506,7 +506,7 @@ async def _vista_assistente(guild_id: int):
         from cogs.ai.ticket_ai import AssistenteTicketView
         from core.repositories.ai_repo import ai_repo
 
-        return AssistenteTicketView() if (await ai_repo.get_config(guild_id)).attivo else None
+        return AssistenteTicketView(await lingua_risposta(guild_id, pubblica=True)) if (await ai_repo.get_config(guild_id)).attivo else None
     except Exception:  # noqa: BLE001
         logger.warning("Bottone dell'assistente non aggiunto al ticket.", exc_info=True)
         return None

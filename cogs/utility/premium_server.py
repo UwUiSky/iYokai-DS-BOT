@@ -47,12 +47,14 @@ def url_negozio(application_id: int | None) -> str | None:
 class ConfermaSblocco(BaseView):
     """Due passaggi: lo sblocco spende 1.000.000 di coin della cassa, non si fa con un clic solo."""
 
-    def __init__(self, guild_id: int, user_id: int, modulo: str) -> None:
+    def __init__(self, guild_id: int, user_id: int, modulo: str, lingua: str = "it") -> None:
         super().__init__(timeout=60)
+        self.conferma.label = t("premium_btn_conferma_spendi", lingua)
+        self.annulla.label = t("btn_annulla", lingua)
         self.guild_id, self.user_id, self.modulo = guild_id, user_id, modulo
         self._usata = False
 
-    @discord.ui.button(label="Conferma e spendi", style=discord.ButtonStyle.success)
+    @discord.ui.button(style=discord.ButtonStyle.success)
     async def conferma(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         # Due clic veloci arrivano entrambi qui (la vista prima attende il controllo della lista nera):
         # il segno si mette prima di ogni await, così si spende una volta sola.
@@ -70,7 +72,7 @@ class ConfermaSblocco(BaseView):
             testo = await testo_per(interaction, f"prem_sblocca_{r.esito.value}", costo=f"{r.costo:,}".replace(",", "."))
         await interaction.response.edit_message(content=testo, view=None)
 
-    @discord.ui.button(label="Annulla", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def annulla(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if self._usata:  # la conferma è già partita: «annullato» sarebbe falso
             await interaction.response.defer()
@@ -219,7 +221,7 @@ class PremiumServerCog(CogConGruppi, commands.Cog):
     @app_commands.autocomplete(modulo=_moduli_premium)
     async def sblocca(self, interaction: discord.Interaction, modulo: app_commands.Range[str, 1, 100]) -> None:
         costo = f"{COSTO_MODULO_IN_COIN:,}".replace(",", ".")
-        vista = ConfermaSblocco(interaction.guild.id, interaction.user.id, modulo)
+        vista = ConfermaSblocco(interaction.guild.id, interaction.user.id, modulo, await lingua_interazione(interaction))
         await interaction.response.send_message(
             await testo_per(interaction, "prem_sblocca_chiedi", modulo=modulo, costo=costo, giorni=GIORNI_MODULO_IN_COIN),
             view=vista, ephemeral=True,

@@ -18,6 +18,7 @@ from dataclasses import dataclass
 
 from core import command_search_logic as ricerca
 from core.ai_testi_logic import estrai_json
+from core.i18n import t
 
 MAX_PASSI = 5
 MAX_ATTIVAZIONI = 3
@@ -114,17 +115,18 @@ class StatoComando:
     modulo_da_attivare: str | None = None
 
 
-ETICHETTE_STATO = {
-    "permesso": "serve un permesso che non hai",
-    "manca_modulo": "manca un modulo",
-    "premium": "serve il premium",
-    "spento": "spento in questo server",
-    "configurato": "già configurato",
-    "disponibile": "disponibile",
+# codice dello stato -> chiave del testo nei file delle lingue
+CHIAVI_STATO = {
+    "permesso": "airic_stato_permesso",
+    "manca_modulo": "airic_stato_manca_modulo",
+    "premium": "airic_stato_premium",
+    "spento": "airic_stato_spento",
+    "configurato": "airic_stato_configurato",
+    "disponibile": "airic_stato_disponibile",
 }
 
 
-def stato_comando(ctx: ContestoComando) -> StatoComando:
+def stato_comando(ctx: ContestoComando, lingua: str = "it") -> StatoComando:
     """Dal più grave al meno grave: permesso, modulo mancante, premium, spento, già configurato, disponibile."""
     if not ctx.permesso:
         codice = "permesso"
@@ -133,12 +135,12 @@ def stato_comando(ctx: ContestoComando) -> StatoComando:
     elif ctx.premium_bloccato:
         codice = "premium"
     elif ctx.moduli_spenti:
-        return StatoComando("spento", ETICHETTE_STATO["spento"], ctx.moduli_spenti[0])
+        return StatoComando("spento", t(CHIAVI_STATO["spento"], lingua), ctx.moduli_spenti[0])
     elif ctx.configurato:
         codice = "configurato"
     else:
         codice = "disponibile"
-    return StatoComando(codice, ETICHETTE_STATO[codice])
+    return StatoComando(codice, t(CHIAVI_STATO[codice], lingua))
 
 
 def riga_con_stato(menzione: str, stato: StatoComando) -> str:

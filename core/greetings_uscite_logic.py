@@ -26,12 +26,7 @@ MODO_SOLO_BAN = "solo_ban"
 MODO_SOLO_ADDIO = "solo_addio"
 MODO_NESSUNO = "nessuno"
 MODI = (MODO_ENTRAMBI, MODO_SOLO_BAN, MODO_SOLO_ADDIO, MODO_NESSUNO)
-ETICHETTE_MODO = {
-    MODO_ENTRAMBI: "ban e addio",
-    MODO_SOLO_BAN: "solo il messaggio di ban",
-    MODO_SOLO_ADDIO: "solo l'addio",
-    MODO_NESSUNO: "nessuno dei due",
-}
+# Il testo di ogni modo e' la chiave `greetings_modo_<modo>` nei file delle lingue.
 
 TIPO_BAN = "ban"
 TIPO_ADDIO = "addio"

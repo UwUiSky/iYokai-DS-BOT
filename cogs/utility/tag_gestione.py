@@ -59,7 +59,7 @@ class ConfermaSostituisci(BaseView):
             return False
         return True
 
-    @discord.ui.button(label="Conferma", style=discord.ButtonStyle.danger)
+    @discord.ui.button(style=discord.ButtonStyle.danger)
     async def conferma(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self.stop()  # anti-doppio-clic prima di ogni await
         if not await puo_usare(interaction, Livello.ADMIN):
@@ -68,7 +68,7 @@ class ConfermaSostituisci(BaseView):
         quanti = await custom_command_repo.sostituisci(self.guild_id, self.da, self.a, True)
         await interaction.response.edit_message(content=await testo_per(interaction, "tag_sostituiti", quanti=quanti), view=None)
 
-    @discord.ui.button(label="Annulla", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def annulla(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self.stop()
         await interaction.response.edit_message(content=await testo_per(interaction, "conteggio_togli_annullato"), view=None)

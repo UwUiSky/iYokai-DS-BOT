@@ -17,6 +17,7 @@ from discord.ext import commands
 
 from core.ai_servizio import AINonDisponibile, RichiestaAI, servizio_ai
 from core.ai_testi_logic import riconosci_lingua
+from core.i18n import lingua_interazione
 from core.command_search_logic import raccogli_comandi
 from core.user_app_assistente_logic import ISTRUZIONI, elenco_per_ai, trova
 from core.user_app_bot import e_istanza_app
@@ -69,7 +70,7 @@ class AssistenteAppCog(commands.Cog):
             ))
             testo = risposta.testo
         except AINonDisponibile as exc:
-            testo = (trova(domanda, comandi, menu, await self._ids()) or VUOTO) + f"\n\n{exc.testo}"
+            testo = (trova(domanda, comandi, menu, await self._ids()) or VUOTO) + f"\n\n{exc.testo_in(await lingua_interazione(interaction))}"
         except Exception:  # noqa: BLE001 - database o fornitori in errore: si risponde senza AI
             logger.warning("Assistente dell'app non riuscito.", exc_info=True)
             testo = trova(domanda, comandi, menu, await self._ids()) or VUOTO

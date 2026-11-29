@@ -24,7 +24,7 @@ from core import fun_gare_logic as gare
 from core.command_access import Livello, puo_usare, richiedi
 from core.command_groups import SOTTOGRUPPI, CogConGruppi, comando_di_gruppo
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.repositories.fun_gare_repo import fun_gare_repo
 from core.ui_base import BaseView
 
@@ -53,7 +53,7 @@ class VistaSpinner(BaseView):
             return False
         return True
 
-    @discord.ui.button(label="Gira", style=discord.ButtonStyle.primary, emoji="🌀")
+    @discord.ui.button(style=discord.ButtonStyle.primary, emoji="🌀")
     async def gira(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if self._partito:  # segnato prima di ogni await: un doppio clic non fa due giri
             return
@@ -91,8 +91,10 @@ class VistaSpinner(BaseView):
 class ConfermaAzzera(BaseView):
     """Due tasti, un solo clic valido, solo per chi ha dato il comando; il livello si ricontrolla al clic."""
 
-    def __init__(self, autore_id: int, guild_id: int, gara: str | None) -> None:
+    def __init__(self, autore_id: int, guild_id: int, gara: str | None, lingua: str = "it") -> None:
         super().__init__(timeout=60)
+        self.conferma.label = t("btn_conferma", lingua)
+        self.annulla.label = t("btn_annulla", lingua)
         self.autore_id, self.guild_id, self.gara = autore_id, guild_id, gara
         self._chiuso = False
 
@@ -104,7 +106,7 @@ class ConfermaAzzera(BaseView):
             return False
         return True
 
-    @discord.ui.button(label="Conferma", style=discord.ButtonStyle.danger)
+    @discord.ui.button(style=discord.ButtonStyle.danger)
     async def conferma(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if self._chiuso:
             return
@@ -119,7 +121,7 @@ class ConfermaAzzera(BaseView):
             content=await testo_per(interaction, "fun_punteggi_azzerati", righe=righe), view=None
         )
 
-    @discord.ui.button(label="Annulla", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def annulla(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if self._chiuso:
             return
@@ -249,7 +251,7 @@ class GiochiExtraCog(CogConGruppi, commands.Cog):
     async def punteggi_azzera(self, interaction: discord.Interaction, gara: app_commands.Choice[str]) -> None:
         if not await self._modulo_attivo(interaction):
             return
-        vista = ConfermaAzzera(interaction.user.id, interaction.guild.id, None if gara.value == "tutte" else gara.value)
+        vista = ConfermaAzzera(interaction.user.id, interaction.guild.id, None if gara.value == "tutte" else gara.value, await lingua_interazione(interaction))
         await interaction.response.send_message(
             await testo_per(interaction, "fun_punteggi_domanda", gara=gara.name), view=vista, ephemeral=True
         )

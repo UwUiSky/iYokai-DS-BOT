@@ -147,8 +147,10 @@ class SceltaServerView(BaseView):
 class ConfermaInvioView(BaseView):
     """Con un solo server: il primo messaggio parte solo se l'utente lo conferma. Vive 2 minuti."""
 
-    def __init__(self, cog: "ModMailCog", utente: discord.abc.User, messaggio: discord.Message, guild: discord.Guild) -> None:
+    def __init__(self, cog: "ModMailCog", utente: discord.abc.User, messaggio: discord.Message, guild: discord.Guild, lingua: str = "it") -> None:
         super().__init__(timeout=120)
+        self.invia.label = t("modmail_btn_invia_staff", lingua)
+        self.annulla.label = t("btn_annulla", lingua)
         self._cog = cog
         self._utente = utente
         self._messaggio = messaggio
@@ -163,7 +165,7 @@ class ConfermaInvioView(BaseView):
             return False
         return True
 
-    @discord.ui.button(label="Invia allo staff", style=discord.ButtonStyle.success)
+    @discord.ui.button(style=discord.ButtonStyle.success)
     async def invia(self, interaction: discord.Interaction, _button: discord.ui.Button) -> None:
         if not await self._solo_lui(interaction):
             return
@@ -175,7 +177,7 @@ class ConfermaInvioView(BaseView):
             raise
         await self._cog.apri_da_menu(self._guild, self._utente, self._messaggio)
 
-    @discord.ui.button(label="Annulla", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def annulla(self, interaction: discord.Interaction, _button: discord.ui.Button) -> None:
         if not await self._solo_lui(interaction):
             return
@@ -323,7 +325,7 @@ class ModMailCog(CogConGruppi, commands.Cog):
             try:
                 await message.channel.send(
                     t("modmail_vuoi_inviare_questo_messaggio_allo", lingua, server=guild.name),
-                    view=ConfermaInvioView(self, utente, message, guild),
+                    view=ConfermaInvioView(self, utente, message, guild, lingua),
                 )
                 self._menu_aperti.add(utente.id)
             except discord.HTTPException:

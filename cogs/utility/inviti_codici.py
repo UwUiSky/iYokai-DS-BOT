@@ -21,7 +21,7 @@ from core import invite_service
 from core.command_access import Livello, richiedi
 from core.command_groups import CogConGruppi, comando_di_gruppo, SOTTOGRUPPI
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.invite_tracker import invite_tracker
 from core.inviti_codici_logic import (
     CODICI_PER_PAGINA, MAX_CANCELLAZIONI_PER_GIRO, MAX_ETICHETTA, MAX_INVITI_SERVER, MAX_USI_INVITO,
@@ -63,8 +63,10 @@ async def motivo_ruolo_non_dato(interaction: discord.Interaction, ruolo: discord
 class ConfermaCancellazione(BaseView):
     """Mostra quanti inviti si cancellano e aspetta il sì di chi ha dato il comando."""
 
-    def __init__(self, cog: "InvitiCodiciCog", proprietario: int, guild: discord.Guild, codici: list[str]) -> None:
+    def __init__(self, cog: "InvitiCodiciCog", proprietario: int, guild: discord.Guild, codici: list[str], lingua: str = "it") -> None:
         super().__init__(timeout=SECONDI_CONFERMA)
+        self.conferma.label = t("inviti_btn_cancella", lingua)
+        self.annulla.label = t("btn_annulla", lingua)
         self.cog = cog
         self.proprietario = proprietario
         self.guild = guild
@@ -78,7 +80,7 @@ class ConfermaCancellazione(BaseView):
             return False
         return True
 
-    @discord.ui.button(label="Cancella", style=discord.ButtonStyle.danger)
+    @discord.ui.button(style=discord.ButtonStyle.danger)
     async def conferma(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if self.guild.id in self.cog.in_corso:
             await interaction.response.send_message(await testo_per(interaction, "invites_cancellazione_in_corso"), ephemeral=True)
@@ -95,7 +97,7 @@ class ConfermaCancellazione(BaseView):
         chiave = "invites_cancellazione_fermata" if fermato else "invites_cancellazione_finita"
         await interaction.followup.send(await testo_per(interaction, chiave, fatti=fatti, totale=len(self.codici)), ephemeral=True)
 
-    @discord.ui.button(label="Annulla", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def annulla(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self.stop()
         await interaction.response.edit_message(content=await testo_per(interaction, "invites_annullato"), view=None)
@@ -271,7 +273,7 @@ class InvitiCodiciCog(CogConGruppi, commands.Cog):
         questo_giro = [i.codice for i in scelti[:MAX_CANCELLAZIONI_PER_GIRO]]
         testo = await testo_per(interaction, "invites_conferma_cancella", n=len(scelti), giro=len(questo_giro))
         await interaction.followup.send(
-            testo, view=ConfermaCancellazione(self, interaction.user.id, interaction.guild, questo_giro)
+            testo, view=ConfermaCancellazione(self, interaction.user.id, interaction.guild, questo_giro, await lingua_interazione(interaction))
         )
 
     async def cancella_a_uno_al_secondo(self, guild: discord.Guild, codici: list[str], chi: int) -> tuple[int, bool]:

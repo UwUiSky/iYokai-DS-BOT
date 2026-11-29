@@ -349,6 +349,7 @@ class StaffDecisionView(BaseView):
             consentito, motivo = can_moderate(
                 actor_from_member(interaction.user), actor_from_member(membro),
                 bot_top_role_position=guild.me.top_role.position,
+                lingua=await lingua_interazione(interaction),
             )
             if consentito:
                 # MOD-068: anche questa è moderazione a mano.

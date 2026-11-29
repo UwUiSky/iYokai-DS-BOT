@@ -9,7 +9,7 @@ import pytest
 import cogs.utility.counters as modulo
 from cogs.utility.counters import CountersCog, MODELLI_CATEGORIA
 from core.counter_logic import (
-    ETICHETTE_DI_BASE,
+    etichetta_di_base,
     MAX_CONTATORI,
     TIPI,
     Istantanea,
@@ -31,7 +31,7 @@ ADESSO = datetime(2026, 12, 20, 14, 37, tzinfo=timezone.utc)  # a Roma sono le 1
 
 
 def _c(kind, label=None, target=None, param=None, targets=None):
-    return SimpleNamespace(id=1, guild_id=1, channel_id=10, kind=kind, label=label or ETICHETTE_DI_BASE[kind],
+    return SimpleNamespace(id=1, guild_id=1, channel_id=10, kind=kind, label=label or etichetta_di_base(kind),
                            target=target, last_value=None, param=param, targets=targets)
 
 

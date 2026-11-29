@@ -254,12 +254,12 @@ class PannelloOpzioni(BaseView):
             return False
         return True
 
-    @discord.ui.button(label="Aspetto", style=discord.ButtonStyle.secondary, row=1)
+    @discord.ui.button(style=discord.ButtonStyle.secondary, row=1)
     async def aspetto(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         opzioni = await giveaway_repo.get_opzioni(interaction.guild.id)
         await interaction.response.send_modal(FinestraAspetto(opzioni, self.testi["titolo_aspetto"], self.testi))
 
-    @discord.ui.button(label="Messaggi", style=discord.ButtonStyle.secondary, row=1)
+    @discord.ui.button(style=discord.ButtonStyle.secondary, row=1)
     async def messaggi(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         opzioni = await giveaway_repo.get_opzioni(interaction.guild.id)
         await interaction.response.send_modal(FinestraMessaggi(opzioni, self.testi["titolo_messaggi"], self.testi))

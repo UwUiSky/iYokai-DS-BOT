@@ -23,7 +23,7 @@ from core import creature_logic as cl
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
 from core.database import db
 from core.duello_logic import ATTESA_RISPOSTA, POSTA_MASSIMA, POSTA_MINIMA
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.repositories.creature_repo import EsitoScontro, creature_repo
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.repositories.sociale_repo import sociale_repo
@@ -45,8 +45,10 @@ class ScontroView(BaseView):
     def __init__(
         self, guild_id: int, sfidante: discord.Member, creatura_sfidante: int, sfidato: discord.Member, posta: int, moneta: str,
         opzioni: list[tuple[int, str]],
+        lingua: str = "it",
     ) -> None:
         super().__init__(timeout=ATTESA_RISPOSTA)
+        self.rifiuta.label = t("btn_rifiuta", lingua)
         self.guild_id, self.sfidante, self.creatura_sfidante, self.sfidato = guild_id, sfidante, creatura_sfidante, sfidato
         self.posta, self.moneta = posta, moneta
         self._chiusa = False
@@ -104,7 +106,7 @@ class ScontroView(BaseView):
             testo += "\n" + await testo_per(interaction, "crt_fuggita", perdente=perdente.mention, pubblica=True)
         await self._chiudi(interaction, testo)
 
-    @discord.ui.button(label="Rifiuta", style=discord.ButtonStyle.danger)
+    @discord.ui.button(style=discord.ButtonStyle.danger)
     async def rifiuta(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if self._chiusa:
             await interaction.response.send_message(await testo_per(interaction, "leveling_gia_fatto"), ephemeral=True)
@@ -181,7 +183,7 @@ class CreatureCog(CogConGruppi, commands.Cog):
         for r in loro:
             nome = await nome_creatura(interaction, r["specie"], pubblica=True)
             opzioni.append((r["id"], await testo_per(interaction, "crt_opzione", nome=nome, forza=r["forza"], pubblica=True)))
-        view = ScontroView(guild_id, interaction.user, sua["id"], membro, posta, impostazioni.currency_name, opzioni)
+        view = ScontroView(guild_id, interaction.user, sua["id"], membro, posta, impostazioni.currency_name, opzioni, await lingua_interazione(interaction))
         view.scegli.placeholder = (await testo_per(interaction, "crt_scegli", pubblica=True))[:150]
         view.rifiuta.label = (await testo_per(interaction, "crt_rifiuta", pubblica=True))[:80]
         nome_mia = await nome_creatura(interaction, sua["specie"], pubblica=True)

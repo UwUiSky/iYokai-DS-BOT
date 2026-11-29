@@ -18,6 +18,7 @@ import discord
 
 from core.config_schema import ImpostazioneNonValida
 from core.database import db
+from core.i18n import t
 from core.music_sources import FONTI_DI_RICERCA
 from core.role_safety import check_role_assignable
 
@@ -40,133 +41,142 @@ SCELTE = {
 VALORI_DI_BASE = {"verify_blocca_vpn": True}
 
 
+def etichetta(chiave: str, lingua: str = "it") -> str:
+    """Il nome di un'impostazione per chi la legge (pannello web, comandi): chiave `cfgimp_<chiave>` nei file delle lingue."""
+    return t(f"cfgimp_{chiave}", lingua)
+
+
 @dataclass(frozen=True)
 class Campo:
     chiave: str
-    etichetta: str
     tipo: str  # BOOL, NUMERO, TESTO, SCELTA, CANALE, CANALE_VOCE, RUOLO
 
+    @property
+    def etichetta(self) -> str:
+        """Il nome in italiano (il pannello web usa questo finche' non ha la lingua di chi legge)."""
+        return etichetta(self.chiave)
 
-def _c(chiave: str, etichetta: str, tipo: str) -> Campo:
-    return Campo(chiave, etichetta, tipo)
+
+def _c(chiave: str, tipo: str) -> Campo:
+    return Campo(chiave, tipo)
 
 
 SCHEDE: dict[str, tuple[Campo, ...]] = {
     "verify": (
-        _c("verify_unverified_role_id", "Ruolo dei non verificati", RUOLO),
-        _c("verify_captcha_tipo", "Tipo di captcha", SCELTA),
-        _c("verify_log_compatto", "Registro compatto", BOOL),
-        _c("verify_promemoria_minuti", "Promemoria dopo (minuti, 0 = mai)", NUMERO),
-        _c("verify_scadenza_minuti", "Scadenza (minuti, 0 = mai)", NUMERO),
-        _c("verify_azione_scadenza", "Se scade il tempo", SCELTA),
-        _c("verify_azione_fallita", "Se sbaglia il captcha", SCELTA),
-        _c("verify_solo_sospetti", "Verifica solo gli account sospetti", BOOL),
-        _c("verify_azione_eta", "Account troppo nuovo", SCELTA),
-        _c("verify_blocca_vpn", "Blocca chi si verifica con VPN o proxy", BOOL),
-        _c("verify_paesi", "Paesi del server (codici di 2 lettere, es. IT, CH)", TESTO),
-        _c("verify_paesi_soglia", "Verifiche da fuori paese prima dell'attesa (0 = spento)", NUMERO),
-        _c("verify_paesi_minuti", "Finestra della soglia (minuti, 1-1440)", NUMERO),
-        _c("verify_paesi_canale_id", "Canale dove lo staff approva o rifiuta", CANALE),
+        _c("verify_unverified_role_id", RUOLO),
+        _c("verify_captcha_tipo", SCELTA),
+        _c("verify_log_compatto", BOOL),
+        _c("verify_promemoria_minuti", NUMERO),
+        _c("verify_scadenza_minuti", NUMERO),
+        _c("verify_azione_scadenza", SCELTA),
+        _c("verify_azione_fallita", SCELTA),
+        _c("verify_solo_sospetti", BOOL),
+        _c("verify_azione_eta", SCELTA),
+        _c("verify_blocca_vpn", BOOL),
+        _c("verify_paesi", TESTO),
+        _c("verify_paesi_soglia", NUMERO),
+        _c("verify_paesi_minuti", NUMERO),
+        _c("verify_paesi_canale_id", CANALE),
     ),
     "music": (
-        _c("music_max_volume", "Volume massimo (0-200)", NUMERO),
-        _c("music_max_track_minutes", "Durata massima di un brano (minuti, 0 = senza limite)", NUMERO),
-        _c("music_stay_when_queue_ends", "Resta nel canale a coda finita", BOOL),
-        _c("music_allowed_voice_channel_id", "Canale vocale consentito", CANALE_VOCE),
-        _c("music_banned_words", "Parole vietate nei titoli", TESTO),
-        _c("music_idle_minutes", "Esci dopo (minuti di silenzio, 0 = mai)", NUMERO),
-        _c("music_known_sites_only", "Solo siti conosciuti", BOOL),
-        _c("music_queue_mode", "Ordine della coda (normale = come arrivano, equa = a giro tra gli utenti)", SCELTA),
-        _c("music_fallback_playlist", "Playlist del server che parte a coda finita (nome, vuoto = nessuna)", TESTO),
-        _c("music_daily_playlist", "Playlist automatica «Oggi» con i brani suonati nel giorno", BOOL),
-        _c("music_persist_queue", "Salva la coda per ritrovarla dopo un riavvio (/music coda ripristina)", BOOL),
-        _c("music_announce", "Annuncia il brano in riproduzione (serve il canale degli annunci)", BOOL),
-        _c("music_announce_channel_id", "Canale degli annunci «ora in riproduzione»", CANALE),
-        _c("music_default_search", "Dove cercare un titolo senza link (youtube, soundcloud, spotify, applemusic, deezer, tidal)", SCELTA),
-        _c("music_dj_mode", "Modalità DJ: solo DJ, staff o chi è solo nel canale comandano la musica", BOOL),
-        _c("music_dj_role_id", "Ruolo DJ", RUOLO),
-        _c("music_skip_vote_percent", "Voto per saltare: percentuale degli ascoltatori (1-100)", NUMERO),
-        _c("music_empty_pause", "Pausa automatica quando nel canale non resta nessuno", BOOL),
-        _c("music_bot_status", "Titolo del brano come stato dei music bot", BOOL),
-        _c("music_search_country", "Paese delle ricerche (codice di 2 lettere, es. TR; vuoto = ascoltabili in tutto il mondo)", TESTO),
-        _c("music_jukebox_price", "Prezzo in monete per mettere un brano in coda (0 = gratis, jukebox spento)", NUMERO),
+        _c("music_max_volume", NUMERO),
+        _c("music_max_track_minutes", NUMERO),
+        _c("music_stay_when_queue_ends", BOOL),
+        _c("music_allowed_voice_channel_id", CANALE_VOCE),
+        _c("music_banned_words", TESTO),
+        _c("music_idle_minutes", NUMERO),
+        _c("music_known_sites_only", BOOL),
+        _c("music_queue_mode", SCELTA),
+        _c("music_fallback_playlist", TESTO),
+        _c("music_daily_playlist", BOOL),
+        _c("music_persist_queue", BOOL),
+        _c("music_announce", BOOL),
+        _c("music_announce_channel_id", CANALE),
+        _c("music_default_search", SCELTA),
+        _c("music_dj_mode", BOOL),
+        _c("music_dj_role_id", RUOLO),
+        _c("music_skip_vote_percent", NUMERO),
+        _c("music_empty_pause", BOOL),
+        _c("music_bot_status", BOOL),
+        _c("music_search_country", TESTO),
+        _c("music_jukebox_price", NUMERO),
     ),
     "fun": (
-        _c("fun_immagini_post", "Immagini dalle comunità Lemmy (/immagini post)", BOOL),
-        _c("fun_gif_cerca", "Ricerca libera di GIF (/immagini gif cerca, serve una chiave del bot)", BOOL),
-        _c("fun_telefono", "Telefono tra server (/fun telefono, ogni chiamata va accettata)", BOOL),
+        _c("fun_immagini_post", BOOL),
+        _c("fun_gif_cerca", BOOL),
+        _c("fun_telefono", BOOL),
     ),
     "tickets": (
-        _c("ticket_support_role_id", "Ruolo del supporto", RUOLO),
-        _c("ticket_max_per_utente", "Ticket aperti per persona (1-5)", NUMERO),
+        _c("ticket_support_role_id", RUOLO),
+        _c("ticket_max_per_utente", NUMERO),
     ),
     "moderation_actions": (
-        _c("mod_log_channel_id", "Canale del registro di moderazione", CANALE),
-        _c("mod_ban_giorni_messaggi", "Giorni di messaggi cancellati con un ban (0-7)", NUMERO),
-        _c("mod_timeout_predefinito", "Timeout di base (secondi, da 60 a 2419200)", NUMERO),
-        _c("mod_casi_esterni", "Registra anche le azioni fatte fuori dal bot", BOOL),
-        _c("mod_avviso_warn_soglia", "Avvisi prima della sanzione automatica (0 = spenta)", NUMERO),
-        _c("mod_avviso_rientro", "Avvisa chi rientra con avvisi attivi", BOOL),
-        _c("mod_motivo_obbligatorio", "Il motivo delle sanzioni è obbligatorio (altrimenti si può omettere)", BOOL),
-        _c("mod_scadenza_automod_giorni", "Giorni dopo i quali i casi AutoMod non contano più (0 = mai)", NUMERO),
-        _c("mod_utente_vede_casi", "Ogni utente vede i propri casi con /utility mie-sanzioni", BOOL),
-        _c("mod_conferma", "Chiede «Conferma» o «Annulla» prima di ogni sanzione", BOOL),
-        _c("mod_risposte", "Come risponde il bot dopo una sanzione (normale, compatta, cancella-dopo)", SCELTA),
-        _c("mod_risposte_secondi", "Secondi prima di cancellare la risposta (5-300, solo cancella-dopo)", NUMERO),
-        _c("mod_anonimo", "Nei DM delle sanzioni non nominare il moderatore (Staff di <server>)", BOOL),
-        _c("mod_dm_testo_warn", "Testo del DM per il warn", TESTO),
-        _c("mod_dm_testo_kick", "Testo del DM per il kick", TESTO),
-        _c("mod_dm_testo_ban", "Testo del DM per il ban", TESTO),
-        _c("mod_dm_testo_tempban", "Testo del DM per il tempban", TESTO),
-        _c("mod_dm_testo_softban", "Testo del DM per il softban", TESTO),
-        _c("mod_dm_testo_timeout", "Testo del DM per il timeout", TESTO),
-        _c("mod_dm_testo_mute", "Testo del DM per il mute", TESTO),
+        _c("mod_log_channel_id", CANALE),
+        _c("mod_ban_giorni_messaggi", NUMERO),
+        _c("mod_timeout_predefinito", NUMERO),
+        _c("mod_casi_esterni", BOOL),
+        _c("mod_avviso_warn_soglia", NUMERO),
+        _c("mod_avviso_rientro", BOOL),
+        _c("mod_motivo_obbligatorio", BOOL),
+        _c("mod_scadenza_automod_giorni", NUMERO),
+        _c("mod_utente_vede_casi", BOOL),
+        _c("mod_conferma", BOOL),
+        _c("mod_risposte", SCELTA),
+        _c("mod_risposte_secondi", NUMERO),
+        _c("mod_anonimo", BOOL),
+        _c("mod_dm_testo_warn", TESTO),
+        _c("mod_dm_testo_kick", TESTO),
+        _c("mod_dm_testo_ban", TESTO),
+        _c("mod_dm_testo_tempban", TESTO),
+        _c("mod_dm_testo_softban", TESTO),
+        _c("mod_dm_testo_timeout", TESTO),
+        _c("mod_dm_testo_mute", TESTO),
     ),
-    "moderation_report": (_c("report_channel_id", "Canale delle segnalazioni", CANALE),),
+    "moderation_report": (_c("report_channel_id", CANALE),),
     "custom_commands": (
-        _c("custom_command_requests_channel_id", "Canale delle richieste di comandi", CANALE),
-        _c("tag_ruolo_creatori", "Ruolo di chi può creare tag propri", RUOLO),
+        _c("custom_command_requests_channel_id", CANALE),
+        _c("tag_ruolo_creatori", RUOLO),
     ),
     "suggestions": (
-        _c("suggestions_channel_id", "Canale dei suggerimenti", CANALE),
-        _c("suggestions_decided_channel_id", "Canale dei suggerimenti decisi", CANALE),
+        _c("suggestions_channel_id", CANALE),
+        _c("suggestions_decided_channel_id", CANALE),
     ),
-    "spam_trap": (_c("spam_trap_punizione", "Punizione", SCELTA),),
+    "spam_trap": (_c("spam_trap_punizione", SCELTA),),
     "automod": (
-        _c("automod_parole_nick", "Controlla anche i soprannomi", BOOL),
-        _c("automod_nomi_dehoist", "Toglie i simboli all'inizio dei nomi (dehoist)", BOOL),
-        _c("automod_nomi_simboli", "Ripulisce lettere decorative, testo impilato e caratteri invisibili nei nomi", BOOL),
-        _c("automod_avviso_attivo", "Avvisa chi si vede cancellare un messaggio dall'AutoMod (DM con le regole)", BOOL),
-        _c("automod_avviso_testo", "Testo dell'avviso ({server} {canale} {regole} {utente})", TESTO),
-        _c("odio_blocco_attivo", "Blocca le parole d'odio", BOOL),
-        _c("odio_blocco_messaggio", "Messaggio di blocco", TESTO),
-        _c("odio_richiami_soglia", "Richiami prima del timeout (1-20)", NUMERO),
-        _c("odio_richiami_minuti", "Finestra dei richiami (minuti, 1-1440)", NUMERO),
-        _c("odio_timeout_minuti", "Durata del timeout (minuti, 1-40320)", NUMERO),
-        _c("immagini_filtro_attivo", "Filtro immagini sospette", BOOL),
-        _c("immagini_azione", "Azione sulle immagini sospette", SCELTA),
-        _c("immagini_timeout_minuti", "Timeout per le immagini sospette (minuti, 1-40320)", NUMERO),
-        _c("immagini_canale_log_id", "Canale del registro delle immagini sospette", CANALE),
-        _c("sandbox_secondi_giorno", "Tempo al giorno per convertire PDF, audio, video e testo (secondi, 0-3600, 0 = mai)", NUMERO),
-        _c("account_rubato_attivo", "Difesa dagli account rubati", BOOL),
-        _c("account_rubato_minuti_uguali", "Account rubato: timeout per i messaggi uguali (minuti, 1-40320)", NUMERO),
-        _c("account_rubato_minuti_malevole", "Account rubato: timeout per le immagini malevole (minuti, 1-40320)", NUMERO),
+        _c("automod_parole_nick", BOOL),
+        _c("automod_nomi_dehoist", BOOL),
+        _c("automod_nomi_simboli", BOOL),
+        _c("automod_avviso_attivo", BOOL),
+        _c("automod_avviso_testo", TESTO),
+        _c("odio_blocco_attivo", BOOL),
+        _c("odio_blocco_messaggio", TESTO),
+        _c("odio_richiami_soglia", NUMERO),
+        _c("odio_richiami_minuti", NUMERO),
+        _c("odio_timeout_minuti", NUMERO),
+        _c("immagini_filtro_attivo", BOOL),
+        _c("immagini_azione", SCELTA),
+        _c("immagini_timeout_minuti", NUMERO),
+        _c("immagini_canale_log_id", CANALE),
+        _c("sandbox_secondi_giorno", NUMERO),
+        _c("account_rubato_attivo", BOOL),
+        _c("account_rubato_minuti_uguali", NUMERO),
+        _c("account_rubato_minuti_malevole", NUMERO),
     ),
     "logging_basic": (
-        _c("log_channel_id", "Canale dei log", CANALE),
-        _c("log_webhook", "Scrivi i log con un webhook (più veloce, un solo messaggio alla volta per canale)", BOOL),
+        _c("log_channel_id", CANALE),
+        _c("log_webhook", BOOL),
     ),
     "logging_advanced": (
-        _c("log_webhook", "Scrivi i log con un webhook (più veloce, un solo messaggio alla volta per canale)", BOOL),
-        _c("log_webhook_utente", "Nei log di messaggi modificati e cancellati mostra il nome e l'immagine di chi li ha scritti", BOOL),
+        _c("log_webhook", BOOL),
+        _c("log_webhook_utente", BOOL),
     ),
     "leveling": (
-        _c("progressi_attivi", "Progressi del server (obiettivo comune)", BOOL),
-        _c("progressi_obiettivo_server", "Obiettivo di base del server (50-100000)", NUMERO),
+        _c("progressi_attivi", BOOL),
+        _c("progressi_obiettivo_server", NUMERO),
     ),
     "invites": (
-        _c("inviti_log_channel_id", "Canale del registro degli inviti", CANALE),
-        _c("inviti_link_mode", "Chi può creare un link", SCELTA),
+        _c("inviti_log_channel_id", CANALE),
+        _c("inviti_link_mode", SCELTA),
     ),
 }
 
@@ -200,12 +210,12 @@ def _opzioni(guild: discord.Guild, tipo: str) -> list[tuple[int, str]]:
     return [(v.id, v.name) for v in _candidati(guild, tipo)]
 
 
-async def valori_modulo(guild: discord.Guild, nome: str) -> list[dict]:
+async def valori_modulo(guild: discord.Guild, nome: str, lingua: str = "it") -> list[dict]:
     """Per la pagina: ogni campo con il valore attuale e le opzioni possibili."""
     schema = _storia().SETTINGS_SCHEMA
     righe = []
     for campo in campi_modulo(nome):
-        riga = {"chiave": campo.chiave, "etichetta": campo.etichetta, "tipo": campo.tipo,
+        riga = {"chiave": campo.chiave, "etichetta": etichetta(campo.chiave, lingua), "tipo": campo.tipo,
                 "valore": await db.get_guild_setting(guild.id, campo.chiave, VALORI_DI_BASE.get(campo.chiave))}
         if campo.tipo == SCELTA:
             riga["scelte"] = _scelte(schema[campo.chiave])

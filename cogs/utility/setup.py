@@ -112,9 +112,12 @@ class ModuleSelect(discord.ui.Select):
 
 class SetupView(BaseView):
     def __init__(
-        self, guild_id: int, modules_with_state: list[tuple[PremiumModule, bool]]
+        self, guild_id: int, modules_with_state: list[tuple[PremiumModule, bool]],
+        lingua: str = "it",
     ) -> None:
         super().__init__(timeout=180)
+        self.save.label = t("setup_btn_salva", lingua)
+        self.cancel.label = t("btn_annulla", lingua)
         self.guild_id = guild_id
         self.all_module_names = [m.name for m, _ in modules_with_state]
         # Stato iniziale della selezione: quello che risulta già
@@ -138,7 +141,7 @@ class SetupView(BaseView):
         self.lingua = "it"  # la imposta il comando prima di mandare il pannello
         self.add_item(ModuleSelect(modules_with_state))
 
-    @discord.ui.button(label="Salva configurazione", style=discord.ButtonStyle.success, row=1)
+    @discord.ui.button(style=discord.ButtonStyle.success, row=1)
     async def save(
         self, interaction: discord.Interaction, button: discord.ui.Button
     ) -> None:
@@ -161,7 +164,7 @@ class SetupView(BaseView):
             view=None,
         )
 
-    @discord.ui.button(label="Annulla", style=discord.ButtonStyle.danger, row=1)
+    @discord.ui.button(style=discord.ButtonStyle.danger, row=1)
     async def cancel(
         self, interaction: discord.Interaction, button: discord.ui.Button
     ) -> None:
@@ -286,7 +289,7 @@ class SetupCog(CogConGruppi, commands.Cog):
             for module in modules
         ]
 
-        view = SetupView(interaction.guild.id, modules_with_state)
+        view = SetupView(interaction.guild.id, modules_with_state, await lingua_interazione(interaction))
         view.lingua = await lingua_interazione(interaction)
         view.message = await interaction.followup.send(
             await testo_per(interaction, "setup_intestazione", categoria=ETICHETTE_CATEGORIE[categoria]),

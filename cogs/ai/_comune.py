@@ -18,7 +18,7 @@ from core.ai_servizio import AINonDisponibile, RichiestaAI, RispostaAI, ai_sbloc
 from core.ai_testi_logic import LINGUE
 from core.premium import ModuleNotUnlockedError, PremiumCheckOutsideGuildError, PremiumModule, registry
 from core.repositories.ai_repo import ai_repo
-from core.i18n import t
+from core.i18n import lingua_risposta, t
 
 logger = logging.getLogger("iyokai.ai_comune")
 
@@ -68,10 +68,10 @@ async def chiedi(richiesta: RichiestaAI) -> tuple[RispostaAI | None, str | None]
     try:
         return await servizio_ai().richiedi(richiesta), None
     except AINonDisponibile as exc:
-        return None, exc.testo
+        return None, exc.testo_in(await lingua_risposta(richiesta.guild_id, richiesta.user_id))
     except Exception:  # database o motore in errore: la funzione risponde comunque, senza AI
         logger.warning("Richiesta AI %s non riuscita.", richiesta.funzione, exc_info=True)
-        return None, AINonDisponibile("fornitori_fermi").testo
+        return None, AINonDisponibile("fornitori_fermi").testo_in(await lingua_risposta(richiesta.guild_id, richiesta.user_id))
 
 
 def taglia(testo: str, limite: int = 4000) -> str:

@@ -70,12 +70,14 @@ def elenco_ritardato(righe) -> str:
 class PulisciSubitoView(BaseView):
     """Conferma della pulizia immediata: solo chi l'ha chiesta, e ancora proprietario del server."""
 
-    def __init__(self, guild, user_id: int) -> None:
+    def __init__(self, guild, user_id: int, lingua: str = "it") -> None:
         super().__init__(timeout=60)
+        self.conferma.label = t("cfgstr_btn_pulisci_ora", lingua)
+        self.annulla.label = t("btn_annulla", lingua)
         self.guild = guild
         self.user_id = user_id
 
-    @discord.ui.button(label="Pulisci ora", style=discord.ButtonStyle.danger)
+    @discord.ui.button(style=discord.ButtonStyle.danger)
     async def conferma(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if interaction.user.id != self.user_id or not e_proprietario(interaction.user.id, self.guild):
             await interaction.response.send_message(await testo_per(interaction, "cfg_pulisci_solo_proprietario"), ephemeral=True)
@@ -88,7 +90,7 @@ class PulisciSubitoView(BaseView):
             content=await testo_per(interaction, "cfg_pulizia_fatta", n=esito.totale), view=None
         )
 
-    @discord.ui.button(label="Annulla", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def annulla(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if interaction.user.id != self.user_id:
             await interaction.response.send_message(await testo_per(interaction, "cfg_pulisci_solo_proprietario"), ephemeral=True)
@@ -143,7 +145,7 @@ class ConfigStrumentiCog(CogConGruppi, commands.Cog):
         if not subito:
             await interaction.followup.send(testo[:1900], ephemeral=True)
             return
-        vista = PulisciSubitoView(guild, interaction.user.id)
+        vista = PulisciSubitoView(guild, interaction.user.id, await lingua_interazione(interaction))
         await interaction.followup.send(
             (testo + "\n\n" + await testo_per(interaction, "cfg_pulisci_chiedi"))[:1900], view=vista, ephemeral=True
         )

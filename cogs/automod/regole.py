@@ -22,7 +22,7 @@ from cogs.moderation._shared import ensure_module_enabled
 from core import automod_calore_opzioni as calore_opzioni, account_rubato_opzioni, immagini_opzioni, automod_liste_service as liste_service, automod_regole_service as regole_service
 from core.command_access import Livello, autocomplete_protetto
 from core.command_groups import CogConGruppi, comando_di_gruppo
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.repositories.automod_advanced_repo import automod_advanced_repo
 
 RIGHE_PER_PAGINA = 10
@@ -72,7 +72,8 @@ class RegoleCog(CogConGruppi, commands.Cog):
 
     @autocomplete_protetto(Livello.ADMIN)
     async def _completa_regola(self, interaction: discord.Interaction, scritto: str) -> list[app_commands.Choice[str]]:
-        scelte = [(chiave, etichetta) for chiave, etichetta in _VIOLATION_LABELS.items()]
+        lingua = await lingua_interazione(interaction)
+        scelte = [(chiave, t(f"amviol_{chiave}", lingua)) for chiave in _VIOLATION_LABELS]
         scelte += [(r.chiave, r.nome) for r in await regole_service.regole_del_server(interaction.guild.id) if r.tipo == "personale"]
         return [app_commands.Choice(name=n[:100], value=k) for k, n in scelte if scritto.lower() in n.lower()][:25]
 
@@ -87,7 +88,8 @@ class RegoleCog(CogConGruppi, commands.Cog):
         if regola and regola not in _VIOLATION_LABELS and not regola.startswith("p:"):
             await interaction.response.send_message(await testo_per(interaction, "amregole_cmd_nessuna"), ephemeral=True)
             return
-        await apri_pannello(interaction, dict(_VIOLATION_LABELS), regola)
+        lingua = await lingua_interazione(interaction)
+        await apri_pannello(interaction, {chiave: t(f"amviol_{chiave}", lingua) for chiave in _VIOLATION_LABELS}, regola)
 
     @autocomplete_protetto(Livello.ADMIN)
     async def _completa_lista(self, interaction: discord.Interaction, scritto: str) -> list[app_commands.Choice[str]]:

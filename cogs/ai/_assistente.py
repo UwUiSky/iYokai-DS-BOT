@@ -117,10 +117,12 @@ async def contesto_comando(
 
 
 async def stati_dei_comandi(
-    infos: Sequence[ricerca.ComandoInfo], guild_id: int | None, percorsi_ok: set[str], bot=None
+    infos: Sequence[ricerca.ComandoInfo], guild_id: int | None, percorsi_ok: set[str], bot=None, lingua: str = "it"
 ) -> dict[str, logica.StatoComando]:
     return {
-        c.percorso: logica.stato_comando(await contesto_comando(c, guild_id, permesso=c.percorso in percorsi_ok, bot=bot))
+        c.percorso: logica.stato_comando(
+            await contesto_comando(c, guild_id, permesso=c.percorso in percorsi_ok, bot=bot), lingua
+        )
         for c in infos
     }
 
@@ -231,7 +233,7 @@ async def arricchisci(
     vicini = vicini[:3]
     infos = list(citati) + [v for v, _ in vicini]
     try:
-        stati = await stati_dei_comandi(infos, guild_id, percorsi_ok, bot=interaction.client)
+        stati = await stati_dei_comandi(infos, guild_id, percorsi_ok, bot=interaction.client, lingua=lingua)
         ids = await ids_di({c.gruppo for c in infos})
     except Exception:
         logger.warning("Stato dei comandi non letto.", exc_info=True)

@@ -94,6 +94,7 @@ class _ConoscenzaModal(BaseModal):
 class _CostruisciView(BaseView):
     def __init__(self, autore_id: int, proposta, lingua: str = "it") -> None:
         super().__init__(timeout=300)
+        self.annulla.label = t("btn_annulla", lingua)
         self.crea.label = t("ai_config_crea_tutto", lingua)
         self.autore_id = autore_id
         self.proposta = proposta
@@ -136,7 +137,7 @@ class _CostruisciView(BaseView):
             content=await testo_per(interaction, "ai_config_fatto_creati_con_errori" if falliti else "ai_config_fatto_creati", creati=creati, falliti=falliti)
         )
 
-    @discord.ui.button(label="Annulla", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def annulla(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await interaction.response.edit_message(content=await testo_per(interaction, "ai_config_annullato_non_ho_creato_niente"), embed=None, view=None)
 

@@ -17,7 +17,7 @@ from discord.ext import commands
 
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.counter_logic import (
-    ETICHETTE_DI_BASE,
+    etichetta_di_base,
     INTERVALLO_SECONDI,
     MAX_CONTATORI,
     MAX_ETICHETTA,
@@ -138,7 +138,7 @@ class CountersCog(CogConGruppi, commands.Cog):
                 await interaction.response.send_message(await testo_per(interaction, "counters_traguardi_non_validi"), ephemeral=True)
                 return
             obiettivo = obiettivo or elenco[0]
-        testo = etichetta or ETICHETTE_DI_BASE[tipo]
+        testo = etichetta or etichetta_di_base(tipo, await lingua_interazione(interaction, pubblica=True))
         errore = valida_etichetta(testo, tipo)
         if errore is not None:
             await interaction.response.send_message(errore, ephemeral=True)
@@ -254,7 +254,7 @@ class CountersCog(CogConGruppi, commands.Cog):
         if totale == 0:
             await interaction.response.send_message(await testo_per(interaction, "counters_nessun_contatore"), ephemeral=True)
             return
-        vista = _ConfermaAzzera(interaction.user.id, interaction.guild.id)
+        vista = _ConfermaAzzera(interaction.user.id, interaction.guild.id, await lingua_interazione(interaction))
         await interaction.response.send_message(
             await testo_per(interaction, "counters_conferma_azzera", n=totale), view=vista, ephemeral=True
         )
@@ -290,16 +290,17 @@ class CountersCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer(ephemeral=True)
         chiuso = {guild.default_role: discord.PermissionOverwrite(connect=False)}
+        lingua_server = await lingua_interazione(interaction, pubblica=True)  # i nomi dei canali li vede tutto il server
         creati: list = []
         try:
             cat = await guild.create_category(nome, overwrites=chiuso, reason="Contatori")
             creati.append(cat)
             for tipo in tipi:
                 canale = await guild.create_voice_channel(
-                    nome_canale(ETICHETTE_DI_BASE[tipo], guild.member_count or 0, None), category=cat, overwrites=chiuso, reason="Contatori"
+                    nome_canale(etichetta_di_base(tipo, lingua_server), guild.member_count or 0, None), category=cat, overwrites=chiuso, reason="Contatori"
                 )
                 creati.append(canale)
-                esito = await counter_repo.create(guild.id, canale.id, tipo, ETICHETTE_DI_BASE[tipo], None, interaction.user.id)
+                esito = await counter_repo.create(guild.id, canale.id, tipo, etichetta_di_base(tipo, lingua_server), None, interaction.user.id)
                 if esito != "ok":
                     raise _NonRiuscito()
         except (discord.HTTPException, _NonRiuscito):
@@ -356,8 +357,10 @@ class _NonRiuscito(Exception):
 
 
 class _ConfermaAzzera(BaseView):
-    def __init__(self, autore_id: int, guild_id: int) -> None:
+    def __init__(self, autore_id: int, guild_id: int, lingua: str = "it") -> None:
         super().__init__(timeout=60)
+        self.conferma.label = t("counters_btn_si_azzera", lingua)
+        self.annulla.label = t("btn_annulla", lingua)
         self._autore_id = autore_id
         self._guild_id = guild_id
 
@@ -369,13 +372,13 @@ class _ConfermaAzzera(BaseView):
             return False
         return True
 
-    @discord.ui.button(label="Sì, azzera", style=discord.ButtonStyle.danger)
+    @discord.ui.button( style=discord.ButtonStyle.danger)
     async def conferma(self, interaction: discord.Interaction, _bottone: discord.ui.Button) -> None:
         n = await counter_repo.delete_all(self._guild_id)
         self.stop()
         await interaction.response.edit_message(content=await testo_per(interaction, "counters_azzerati", n=n), view=None)
 
-    @discord.ui.button(label="Annulla", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def annulla(self, interaction: discord.Interaction, _bottone: discord.ui.Button) -> None:
         self.stop()
         await interaction.response.edit_message(content=await testo_per(interaction, "counters_annullato"), view=None)

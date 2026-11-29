@@ -47,11 +47,13 @@ CATEGORIA_BASE = "generali"  # i comandi di primo livello che non stanno in un g
 
 
 class _NoResultsView(BaseView):
-    def __init__(self, bot: commands.Bot) -> None:
+    def __init__(self, bot: commands.Bot, lingua: str = "it") -> None:
         super().__init__(timeout=60)
+        self.apri_richiesta.label = t("cmdsearch_btn_proponi", lingua)
+        self.annulla.label = t("cmdsearch_btn_no_grazie", lingua)
         self.bot = bot
 
-    @discord.ui.button(label="Sì, proponi al developer", style=discord.ButtonStyle.primary)
+    @discord.ui.button( style=discord.ButtonStyle.primary)
     async def apri_richiesta(
         self, interaction: discord.Interaction, button: discord.ui.Button
     ) -> None:
@@ -66,7 +68,7 @@ class _NoResultsView(BaseView):
 
         await interaction.response.send_modal(CustomCommandRequestModal(cog_richieste))
 
-    @discord.ui.button(label="No, grazie", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def annulla(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         embed = discord.Embed(title=await testo_per(interaction, "commandsearc_va_bene", pubblica=True), color=discord.Color.greyple())
         await interaction.response.edit_message(embed=embed, view=None)
@@ -205,7 +207,7 @@ class CommandSearchCog(commands.Cog):
             color=discord.Color.orange(),
         )
         extra = {"content": nota} if nota else {}
-        await interaction.followup.send(embed=embed, view=_NoResultsView(self.bot), ephemeral=True, **extra)
+        await interaction.followup.send(embed=embed, view=_NoResultsView(self.bot, await lingua_interazione(interaction)), ephemeral=True, **extra)
 
     # ------------------------------------------------------------------
     # Comandi

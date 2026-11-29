@@ -12,6 +12,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
+from core.i18n import ErroreTesto
 from core.message_log_logic import corrisponde_regex
 
 _LINK = re.compile(r"https?://\S+", re.IGNORECASE)
@@ -215,13 +216,13 @@ def crea_controllo(filtri: FiltriClear, *, ora: datetime | None = None, tetto_ve
 
 
 def leggi_riferimento_messaggio(testo: str, canale_id: int) -> int:
-    """ID o link di un messaggio del canale `canale_id`. ValueError con il motivo, in italiano."""
+    """ID o link di un messaggio del canale `canale_id`. `ErroreTesto` con la chiave del motivo (si traduce con `testo_errore`)."""
     testo = testo.strip()
     if testo.isdigit() and len(testo) <= 21:
         return int(testo)
     trovato = _RIF_LINK.match(testo)
     if not trovato:
-        raise ValueError("Scrivi l'ID del messaggio o il suo link.")
+        raise ErroreTesto("clear_rif_formato")
     if int(trovato.group(2)) != canale_id:
-        raise ValueError("Il messaggio è di un altro canale: usa un messaggio del canale da pulire.")
+        raise ErroreTesto("clear_rif_altro_canale")
     return int(trovato.group(3))

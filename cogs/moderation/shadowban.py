@@ -31,7 +31,7 @@ from cogs.moderation._tempban_modes import trova_membro
 from core import moderation_shadowban as sb
 from core.command_access import Livello
 from core.command_groups import CogConGruppi, comando_di_gruppo
-from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_errore, testo_per
 from core.moderation_conferma import ConfermaSanzione, conferma_sanzione, invia_esito
 from core.repositories.moderation_repo import moderation_repo
 from core.scheduler import scheduler
@@ -67,7 +67,7 @@ def canali_senza_permesso(utente, canali) -> list:
 
 async def chiedi_conferma_canali(interaction: discord.Interaction, canali) -> discord.Interaction | None:
     """Riepilogo prima di nascondere a @everyone canali che oggi vede. L'interazione del tasto, o None se annulla/scade."""
-    vista = ConfermaSanzione(interaction.user.id)
+    vista = ConfermaSanzione(interaction.user.id, await lingua_interazione(interaction))
     domanda = await testo_per(interaction, "shadowban_canali_conferma", canali=" ".join(c.mention for c in canali)[:1500])
     await interaction.response.send_message(
         domanda[:2000], view=vista, ephemeral=True, allowed_mentions=discord.AllowedMentions.none()
@@ -165,7 +165,7 @@ class ModerationShadowbanCog(CogConGruppi, commands.Cog):
             try:
                 secondi = parse_duration(durata)
             except ValueError as exc:
-                await interaction.response.send_message(str(exc), ephemeral=True)
+                await interaction.response.send_message(testo_errore(exc, await lingua_interazione(interaction)), ephemeral=True)
                 return
             if not 60 <= secondi <= sb.MAX_DURATA_SECONDI:
                 await interaction.response.send_message(await testo_per(interaction, "shadowban_durata_non_valida"), ephemeral=True)

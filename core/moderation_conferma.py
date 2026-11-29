@@ -18,7 +18,7 @@ import discord
 from cogs.moderation._shared import check_can_moderate
 from core import moderation_opzioni, moderation_risposte as risposte
 from core.command_access import Livello, puo_usare
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.moderazione_traduci import traducibile
 from core.ui_base import BaseView
 
@@ -32,8 +32,10 @@ _cancellazioni: set[asyncio.Task] = set()
 class ConfermaSanzione(BaseView):
     """Due tasti, un solo clic valido, solo per chi ha dato il comando; scade in 60 secondi."""
 
-    def __init__(self, autore_id: int) -> None:
+    def __init__(self, autore_id: int, lingua: str = "it") -> None:
         super().__init__(timeout=risposte.SECONDI_CONFERMA)
+        self.conferma.label = t("btn_conferma", lingua)
+        self.annulla.label = t("btn_annulla", lingua)
         self.autore_id = autore_id
         self.esito: bool | None = None  # None = scaduta
         self.interazione: discord.Interaction | None = None
@@ -47,7 +49,7 @@ class ConfermaSanzione(BaseView):
             return False
         return True
 
-    @discord.ui.button(label="Conferma", style=discord.ButtonStyle.danger)
+    @discord.ui.button(style=discord.ButtonStyle.danger)
     async def conferma(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if self._partita:  # segnato prima di ogni await: un doppio clic dà una sola sanzione
             return
@@ -55,7 +57,7 @@ class ConfermaSanzione(BaseView):
         self.esito, self.interazione = True, interaction
         self.stop()
 
-    @discord.ui.button(label="Annulla", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def annulla(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if self._partita:
             return
@@ -75,7 +77,7 @@ async def conferma_sanzione(
     """
     if GIA_CONFERMATA.get() or not (await moderation_opzioni.leggi(interaction.guild.id)).conferma:
         return interaction
-    vista = ConfermaSanzione(interaction.user.id)
+    vista = ConfermaSanzione(interaction.user.id, await lingua_interazione(interaction))
     domanda = await testo_per(
         interaction, "conferma_domanda", azione=azione, utente=membro.mention, motivo=(motivo or "-")[:300]
     )

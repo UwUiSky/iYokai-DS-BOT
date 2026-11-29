@@ -22,7 +22,7 @@ from core import moderazione_canali_logic as logica
 from core.database import db
 from core.repositories.moderation_repo import moderation_repo
 from core.command_groups import CogConGruppi, comando_di_gruppo
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, testo_per
 
 
 logger = logging.getLogger("iyokai.moderation.nomi")
@@ -74,9 +74,10 @@ class ModerationNicknameCog(CogConGruppi, commands.Cog):
         if not voci:
             await interaction.response.send_message(await testo_per(interaction, "nomi_nessun_cambio"), ephemeral=True)
             return
+        lingua = await lingua_interazione(interaction)
         embed = discord.Embed(
             title=await testo_per(interaction, "nomi_titolo", nome=nomi.pulisci(utente.display_name)),
-            description="\n".join(nomi.riga(v) for v in voci)[:4000], color=discord.Color.blurple(),
+            description="\n".join(nomi.riga(v, lingua) for v in voci)[:4000], color=discord.Color.blurple(),
         )
         await interaction.response.send_message(embed=embed, ephemeral=True, allowed_mentions=discord.AllowedMentions.none())
 

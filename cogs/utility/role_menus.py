@@ -113,7 +113,7 @@ def _build_embed(
         color=discord.Color(menu.color) if menu.color is not None else discord.Color.blurple(),  # RUO-052
     )
     if menu.behavior != COMPORTAMENTO_DI_BASE:
-        embed.set_footer(text=COMPORTAMENTI.get(menu.behavior, menu.behavior)[:2048])
+        embed.set_footer(text=(t(f"rolemenus_comportamento_{menu.behavior}", lingua) if menu.behavior in COMPORTAMENTI else menu.behavior)[:2048])
     if not options:
         embed.add_field(name="—", value=t("role_menus_no_roles_configured_yet", lingua), inline=False)
         return embed

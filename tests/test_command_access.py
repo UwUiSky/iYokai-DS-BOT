@@ -17,6 +17,7 @@ from discord import app_commands
 
 from core import command_access as ca
 from core.command_access import Livello, decidi_accesso
+from core.i18n import t
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member, fake_role
 
 OWNER_BOT = 1
@@ -410,9 +411,9 @@ def test_errore_ruolo_bot_mod_e_modban():
         (ca.TipoRuolo.MODBAN, bannatore, moderatore),
     ):
         assert ca.errore_ruolo_bot(guild, tipo, giusto, None, RUOLO) is None
-        assert ca.errore_ruolo_bot(guild, tipo, sbagliato, None, RUOLO) == ca.MESSAGGI_RUOLO_BOT[tipo]
-        assert ca.errore_ruolo_bot(guild, tipo, gestore, None, RUOLO) == ca.MESSAGGI_RUOLO_BOT[tipo]
-        assert ca.errore_ruolo_bot(guild, tipo, None, None, RUOLO) == ca.MESSAGGI_RUOLO_BOT[tipo]
+        assert ca.errore_ruolo_bot(guild, tipo, sbagliato, None, RUOLO) == t(ca.chiave_messaggio_ruolo_bot(tipo), "it")
+        assert ca.errore_ruolo_bot(guild, tipo, gestore, None, RUOLO) == t(ca.chiave_messaggio_ruolo_bot(tipo), "it")
+        assert ca.errore_ruolo_bot(guild, tipo, None, None, RUOLO) == t(ca.chiave_messaggio_ruolo_bot(tipo), "it")
         assert ca.errore_ruolo_bot(guild, tipo, amministratore, None, RUOLO) is None
         assert ca.errore_ruolo_bot(guild, tipo, proprietario, None, RUOLO) is None
         assert ca.errore_ruolo_bot(guild, tipo, gestore, RUOLO, RUOLO) is None  # invariato

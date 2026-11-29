@@ -39,7 +39,7 @@ async def _motivo(servizio, richiesta):
 async def test_senza_fornitori_non_configurata(repo):
     servizio, _ = servizio_finto(repo, fornitori=[])
     errore = AINonDisponibile(await _motivo(servizio, _r()))
-    assert errore.motivo == "non_configurata" and ".env" in errore.testo
+    assert errore.motivo == "non_configurata" and ".env" in errore.testo_in("it")
 
 
 # AI-017

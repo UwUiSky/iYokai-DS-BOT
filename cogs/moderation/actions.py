@@ -58,7 +58,7 @@ from core.command_groups import CogConGruppi, comando_di_gruppo
 from core import moderation_archivio_utente as archivio_utente
 from core import moderation_dm, moderation_opzioni, moderation_registro_chat as registro_chat
 from core.database import db
-from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_errore, testo_per
 from core.repositories.moderation_repo import moderation_repo
 from core.scheduler import scheduler, in_seconds
 from core.tempban_logic import (
@@ -178,8 +178,10 @@ AZIONI_ENTRATI = {"ban": "ban_members", "kick": "kick_members"}
 class ConfermaEntrati(BaseView):
     """MOD-007: mostra quanti sono e aspetta «Conferma» di chi ha dato il comando (60 secondi)."""
 
-    def __init__(self, cog, autore_id: int, membri: list, azione: str, reason: str, minuti: int) -> None:
+    def __init__(self, cog, autore_id: int, membri: list, azione: str, reason: str, minuti: int, lingua: str = "it") -> None:
         super().__init__(timeout=SECONDI_CONFERMA_ENTRATI)
+        self.conferma.label = t("btn_conferma", lingua)
+        self.annulla.label = t("btn_annulla", lingua)
         self.cog = cog
         self.autore_id = autore_id
         self.membri = membri
@@ -199,11 +201,11 @@ class ConfermaEntrati(BaseView):
     async def on_timeout(self) -> None:
         self.stop()
 
-    @discord.ui.button(label="Conferma", style=discord.ButtonStyle.danger)
+    @discord.ui.button(style=discord.ButtonStyle.danger)
     async def conferma(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await self.esegui(interaction)
 
-    @discord.ui.button(label="Annulla", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def annulla(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self.stop()
         await interaction.response.edit_message(content=await testo_per(interaction, "actions_entrati_annullato"), view=None)
@@ -568,7 +570,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
         try:
             duration_seconds = parse_duration(duration)
         except ValueError as exc:
-            await interaction.response.send_message(str(exc), ephemeral=True)
+            await interaction.response.send_message(testo_errore(exc, await lingua_interazione(interaction)), ephemeral=True)
             return
 
         await interaction.response.defer()
@@ -608,7 +610,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
 
         lingua = await lingua_risposta(guild.id, pubblica=True)
         titolo = t("modact_titolo_isolamento" if isolamento else "modact_titolo_tempban", lingua)
-        durata = (t("modact_durata", lingua), format_duration(duration_seconds))
+        durata = (t("modact_durata", lingua), format_duration(duration_seconds, lingua))
 
         def _embed(caso: int | None) -> discord.Embed:
             e = _case_embed(
@@ -1037,7 +1039,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             try:
                 duration_seconds = parse_duration(duration)
             except ValueError as exc:
-                await interaction.response.send_message(str(exc), ephemeral=True)
+                await interaction.response.send_message(testo_errore(exc, await lingua_interazione(interaction)), ephemeral=True)
                 return
 
         if duration_seconds > MAX_TIMEOUT_SECONDS:
@@ -1079,7 +1081,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             interaction.user,
             reason,
             case_number,
-            extra_field=(t("modact_durata", lingua_t), format_duration(duration_seconds)),
+            extra_field=(t("modact_durata", lingua_t), format_duration(duration_seconds, lingua_t)),
             lingua=lingua_t,
         )
         await invia_esito(interaction, embed, seguito=False)
@@ -1354,7 +1356,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(await testo_per(interaction, "actions_entrati_nessuno", v1=minuti), ephemeral=True)
             return
         resto = await testo_per(interaction, "actions_entrati_resto", v1=restano) if restano else ""
-        vista = ConfermaEntrati(self, interaction.user.id, candidati, azione, reason, minuti)
+        vista = ConfermaEntrati(self, interaction.user.id, candidati, azione, reason, minuti, await lingua_interazione(interaction))
         await interaction.response.send_message(
             await testo_per(interaction, "actions_entrati_conferma", v1=len(candidati), v2=minuti, azione=azione, resto=resto),
             view=vista, ephemeral=True,
@@ -1399,7 +1401,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
         if not candidati:
             await interaction.response.send_message(await testo_per(interaction, "actions_invito_nessuno", codice=codice[:40]), ephemeral=True)
             return
-        vista = ConfermaEntrati(self, interaction.user.id, candidati, azione, reason, 0)
+        vista = ConfermaEntrati(self, interaction.user.id, candidati, azione, reason, 0, await lingua_interazione(interaction))
         await interaction.response.send_message(
             await testo_per(interaction, "actions_invito_conferma", quanti=len(candidati), codice=codice[:40], azione=azione),
             view=vista, ephemeral=True, allowed_mentions=discord.AllowedMentions.none(),
@@ -1586,7 +1588,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
         try:
             secondi = parse_duration(duration)
         except ValueError as exc:
-            await interaction.response.send_message(str(exc), ephemeral=True)
+            await interaction.response.send_message(testo_errore(exc, await lingua_interazione(interaction)), ephemeral=True)
             return
         if secondi > MAX_TIMEOUT_SECONDS:
             await interaction.response.send_message(
@@ -1622,7 +1624,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             lingua_t = await lingua_risposta(guild.id, pubblica=True)
             embed = _case_embed(
                 "🔇 Timeout", discord.Color.dark_orange(), membro, interaction.user, reason, numero,
-                extra_field=(t("modact_durata", lingua_t), format_duration(secondi)), lingua=lingua_t,
+                extra_field=(t("modact_durata", lingua_t), format_duration(secondi, lingua_t)), lingua=lingua_t,
             )
             dm_embed = await moderation_dm.costruisci(
                 guild, "timeout", titolo="🔇 Timeout", colore=discord.Color.dark_orange(), moderatore=interaction.user,
@@ -1631,7 +1633,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             await try_dm(membro, dm_embed, azione="timeout", guild_id=guild.id)
             fatti.append(t("modmassa_riga_fatta", lingua_m, chi=membro.mention, id=uid, numero=numero))
         await self._chiudi_massa(
-            interaction, t("modmassa_titolo_timeout", lingua_m, durata=format_duration(secondi)), discord.Color.dark_orange(),
+            interaction, t("modmassa_titolo_timeout", lingua_m, durata=format_duration(secondi, lingua_m)), discord.Color.dark_orange(),
             reason, fatti, saltati,
         )
 

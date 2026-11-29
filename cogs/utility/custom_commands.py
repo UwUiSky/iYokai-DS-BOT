@@ -47,7 +47,7 @@ from core.custom_command_logic import (
 from core.database import db
 from core.repositories.blacklist_repo import blacklist_repo
 from core import tag_script_logic as tag_script
-from core.i18n import lingua_interazione, lingua_server, t, testo_guild, testo_per
+from core.i18n import lingua_interazione, lingua_server, t, testo_errore, testo_guild, testo_per
 from core.repositories.tag_inneschi_repo import tag_inneschi_repo
 from core.repositories.tag_script_repo import massimo_chiavi, tag_script_repo
 from core.tag_script_logic import ha_script
@@ -236,7 +236,7 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
             return t("customcomman_ruolo_non_cambiato", lingua)
         return None
 
-    async def _azioni_extra(self, tag, guild: discord.Guild, membro: discord.Member, messaggio) -> list[str]:
+    async def _azioni_extra(self, tag, guild: discord.Guild, membro: discord.Member, messaggio, lingua: str = "it") -> list[str]:
         """UTL-024: le azioni sicure del tag (fino a 3), fatte per chi lo usa e con i suoi permessi. Una che non va
         non ferma le altre; restituisce i motivi dei rifiuti. Mai solleva."""
         note: list[str] = []
@@ -245,9 +245,9 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
                 try:
                     azione = azioni_sicure.da_dict(dati, ammessi=azioni_sicure.TIPI_TAG)
                 except azioni_sicure.AzioneNonValida as errore:
-                    note.append(str(errore))
+                    note.append(testo_errore(errore, lingua))
                     continue
-                motivo = await azioni_sicure.esegui(guild, azione, esecutore=membro, bersaglio=membro, messaggio=messaggio, autonomo=False)
+                motivo = await azioni_sicure.esegui(guild, azione, esecutore=membro, bersaglio=membro, messaggio=messaggio, autonomo=False, lingua=lingua)
                 if motivo:
                     note.append(motivo)
         except Exception:
@@ -308,7 +308,7 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
         except discord.HTTPException:
             logger.warning("Tag %s: invio fallito nel canale %s", nome, message.channel.id)
             return
-        await self._azioni_extra(tag, message.guild, message.author, message)  # UTL-024
+        await self._azioni_extra(tag, message.guild, message.author, message, await lingua_server(message.guild.id))  # UTL-024
         if tag.cancella_innesco:
             try:
                 await message.delete()
@@ -427,7 +427,7 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
             await interaction.followup.send(await testo_per(interaction, "tag_inviato_privato" if tag.invio == "privato" or dest is interaction.user else "tag_inviato_altro"), ephemeral=True)
         if nota:
             await interaction.followup.send(nota, ephemeral=True)
-        note_azioni = await self._azioni_extra(tag, guild, interaction.user, None)  # UTL-024
+        note_azioni = await self._azioni_extra(tag, guild, interaction.user, None, await lingua_interazione(interaction))  # UTL-024
         if note_azioni:
             await interaction.followup.send(
                 await testo_per(interaction, "tag_azioni_rifiutate", motivi="; ".join(note_azioni)[:500]), ephemeral=True)

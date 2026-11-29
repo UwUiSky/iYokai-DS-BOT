@@ -27,7 +27,7 @@ from core.conteggio_logic import (
 )
 from core.database import db
 from core.giveaway_logic import motivo_ruolo_non_assegnabile
-from core.i18n import lingua_risposta, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.ui_base import BaseView
 from core.repositories.counting_game_repo import NON_CAMBIA, TroppiAvvisi, TroppiCanali, TroppiTraguardi, counting_game_repo
 
@@ -64,7 +64,7 @@ class ConfermaTogliCanale(BaseView):
             return False
         return True
 
-    @discord.ui.button(label="Conferma", style=discord.ButtonStyle.danger)
+    @discord.ui.button(style=discord.ButtonStyle.danger)
     async def conferma(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self.stop()
         if not await puo_usare(interaction, Livello.ADMIN):  # il livello si ricontrolla: il tasto non è il comando
@@ -75,7 +75,7 @@ class ConfermaTogliCanale(BaseView):
             content=await testo_per(interaction, "conteggio_canale_tolto" if tolto else "conteggio_canale_non_attivo"), view=None
         )
 
-    @discord.ui.button(label="Annulla", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def annulla(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self.stop()
         await interaction.response.edit_message(content=await testo_per(interaction, "conteggio_togli_annullato"), view=None)
@@ -262,7 +262,7 @@ class ConteggioCog(CogConGruppi, commands.Cog):
                 allowed_mentions=_NESSUNA_MENZIONE, view=ConfermaTogliCanale(interaction.user.id, guild_id, canale.id, etichette),
             )
             return
-        motivo = motivo_se_il_bot_non_puo(canale, interaction.guild.me, PERMESSI_DI_REAZIONE)
+        motivo = motivo_se_il_bot_non_puo(canale, interaction.guild.me, PERMESSI_DI_REAZIONE, await lingua_interazione(interaction))
         if motivo is not None:
             await interaction.response.send_message(
                 await testo_per(interaction, "conteggio_bot_non_puo", canale=canale.mention, motivo=motivo), ephemeral=True,

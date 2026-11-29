@@ -11,7 +11,7 @@ import discord
 import pytest
 
 from core.counter_logic import (
-    ETICHETTE_DI_BASE,
+    etichetta_di_base,
     TIPI,
     Istantanea,
     abbrevia,
@@ -41,7 +41,7 @@ def test_breve_nel_nome_e_nella_validazione():
 
 def test_nuovi_tipi_hanno_etichetta_di_base_e_valore():
     for tipo in ("tickets", "roles", "channels", "emojis"):
-        assert tipo in TIPI and tipo in ETICHETTE_DI_BASE
+        assert tipo in TIPI and "counters_base_" not in etichetta_di_base(tipo)
     snap = Istantanea(10, None, 0, ticket_aperti=4, ruoli=12, canali=30, emoji=8)
     assert valore_del_contatore("tickets", snap) == 4
     assert valore_del_contatore("roles", snap) == 12

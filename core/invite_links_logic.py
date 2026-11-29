@@ -50,12 +50,14 @@ MODO_CREA_INVITO = "crea_invito"
 MODO_RUOLO = "ruolo"
 MODO_SPENTO = "spento"
 MODALITA_LINK = (MODO_TUTTI, MODO_CREA_INVITO, MODO_RUOLO, MODO_SPENTO)
-ETICHETTE_MODALITA = {
-    MODO_TUTTI: "tutti i membri",
-    MODO_CREA_INVITO: "solo chi ha il permesso «Crea invito»",
-    MODO_RUOLO: "solo chi ha il ruolo scelto",
-    MODO_SPENTO: "nessuno (link personali spenti)",
-}
+
+
+def etichetta_modalita(modo: str, lingua: str = "it") -> str:
+    """Chi può avere il link personale, nella lingua di chi legge (chiave `invites_modalita_<modo>`)."""
+    from core.i18n import t
+
+    return t(f"invites_modalita_{modo}", lingua)
+
 
 MAX_PARTE = 30  # lettere per il nome del server e per quello dell'utente
 MAX_SLUG = 80
@@ -78,24 +80,19 @@ TROPPI_INVITI = "troppi_inviti"
 NESSUN_CANALE = "nessun_canale"
 ERRORE_DISCORD = "errore_discord"
 
-_TESTI_ESITO = {
-    MODULO_SPENTO: "Il modulo inviti non è attivo su questo server.",
-    LINK_SPENTI: "Su questo server i link personali sono spenti.",
-    RUOLO_MANCANTE: "Su questo server il link personale è riservato a un ruolo che non hai.",
-    NON_NEL_SERVER: "Non risulti membro di questo server.",
-    INVITI_DISABILITATI: "Questo server ha messo in pausa gli inviti: i link personali non funzionano finché non li riattiva.",
-    SENZA_PERMESSO: "Il bot non ha il permesso «Crea invito» in nessun canale: un amministratore deve darglielo.",
-    NESSUN_CANALE: "Il bot non trova un canale dove creare l'invito.",
-    MEMBRO_SENZA_PERMESSO: "Non hai il permesso «Crea invito» in un canale dove il bot può crearne: "
-    "il link personale non può fare per te ciò che non puoi fare tu.",
-    TROPPI_INVITI: f"Il server ha già {MAX_INVITI_PERSONALI} link personali attivi (Discord tiene al massimo "
-    "1000 inviti per server): avvisa un amministratore.",
-    ERRORE_DISCORD: "Discord non ha creato l'invito: riprova tra poco.",
-}
+ESITI_CON_TESTO = (
+    MODULO_SPENTO, LINK_SPENTI, RUOLO_MANCANTE, NON_NEL_SERVER, INVITI_DISABILITATI, SENZA_PERMESSO, NESSUN_CANALE,
+    MEMBRO_SENZA_PERMESSO, TROPPI_INVITI, ERRORE_DISCORD,
+)
 
 
-def testo_esito(esito: str) -> str:
-    return _TESTI_ESITO.get(esito, "Non è stato possibile.")
+def testo_esito(esito: str, lingua: str = "it") -> str:
+    """Il testo per chi chiede il link, nella sua lingua (chiave `invites_esito_<esito>`)."""
+    from core.i18n import t
+
+    if esito not in ESITI_CON_TESTO:
+        return t("invites_esito_sconosciuto", lingua)
+    return t(f"invites_esito_{esito}", lingua, massimo=MAX_INVITI_PERSONALI)
 
 
 def slugifica(testo: str, massimo: int = MAX_PARTE) -> str:

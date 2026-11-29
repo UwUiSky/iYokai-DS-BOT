@@ -37,7 +37,7 @@ from discord.ext import commands
 from core.command_groups import CogConGruppi, comando_di_gruppo
 
 from core.database import db
-from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_errore, testo_per
 from core import moderation_dm, moderation_quarantena
 from core.moderazione_vocale_logic import scelta_mute_valida
 from core.moderation_mute_logic import (
@@ -470,7 +470,7 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
             try:
                 secondi = parse_duration(durata)
             except ValueError as exc:
-                await interaction.response.send_message(str(exc), ephemeral=True)
+                await interaction.response.send_message(testo_errore(exc, await lingua_interazione(interaction)), ephemeral=True)
                 return
             if secondi > MAX_MUTE_SECONDI:
                 await interaction.response.send_message(
@@ -557,7 +557,7 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
         if fine is not None:
             embed.add_field(
                 name=await testo_per(interaction, "softbanmute_fine", pubblica=True),
-                value=f"{discord.utils.format_dt(fine, 'R')} ({format_duration(secondi)})",
+                value=f"{discord.utils.format_dt(fine, 'R')} ({format_duration(secondi, lingua)})",
                 inline=True,
             )
         if hardmute:
@@ -671,7 +671,7 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
             try:
                 secondi = parse_duration(durata)
             except ValueError as exc:
-                await interaction.response.send_message(str(exc), ephemeral=True)
+                await interaction.response.send_message(testo_errore(exc, await lingua_interazione(interaction)), ephemeral=True)
                 return
             if not 60 <= secondi <= moderation_quarantena.MAX_DURATA_SECONDI:
                 await interaction.response.send_message(await testo_per(interaction, "quarantena_durata_non_valida"), ephemeral=True)

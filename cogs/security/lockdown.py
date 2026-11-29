@@ -29,7 +29,7 @@ from core.bot_ready import attendi_bot_pronto
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core import bot_roles
 from core.automod_azioni import e_protetto
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.ui_base import BaseView
 from core.lockdown_logic import (
     MAX_CANALI_SCELTI,
@@ -103,8 +103,10 @@ async def _manca_il_permesso(interaction: discord.Interaction, ingressi: str | N
 class SceltaCanali(BaseView):
     """Il menu dei canali da bloccare (fino a 25) con «Blocca» e «Salva come gruppo»."""
 
-    def __init__(self, cog, user_id: int, motivo, minuti, nascondi: bool) -> None:
+    def __init__(self, cog, user_id: int, motivo, minuti, nascondi: bool, lingua: str = "it") -> None:
         super().__init__(timeout=300)
+        self.blocca.label = t("lockdown_btn_blocca", lingua)
+        self.salva.label = t("lockdown_btn_salva_gruppo", lingua)
         self.cog, self.user_id, self.motivo, self.minuti, self.nascondi = cog, user_id, motivo, minuti, nascondi
         self.menu = discord.ui.ChannelSelect(
             channel_types=[discord.ChannelType.text, discord.ChannelType.voice, discord.ChannelType.forum, discord.ChannelType.stage_voice],
@@ -127,7 +129,7 @@ class SceltaCanali(BaseView):
     def _canali(self, guild: discord.Guild) -> list:
         return [c for c in (guild.get_channel(i) for i in self.scelti) if c is not None]
 
-    @discord.ui.button(label="Blocca", style=discord.ButtonStyle.danger, row=1)
+    @discord.ui.button(style=discord.ButtonStyle.danger, row=1)
     async def blocca(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         canali = self._canali(interaction.guild)
         if not canali:
@@ -136,7 +138,7 @@ class SceltaCanali(BaseView):
         self.stop()
         await self.cog._attiva(interaction, TIPO_BLOCCO, self.motivo, self.minuti, canali=canali, nascondi=self.nascondi)
 
-    @discord.ui.button(label="Salva come gruppo", style=discord.ButtonStyle.secondary, row=1)
+    @discord.ui.button(style=discord.ButtonStyle.secondary, row=1)
     async def salva(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         canali = self._canali(interaction.guild)
         if not canali:
@@ -256,7 +258,7 @@ class LockdownCog(CogConGruppi, commands.Cog):
                 return
             await self._attiva(interaction, TIPO_BLOCCO, motivo, minuti, canali=canali, nascondi=nascondi)
             return
-        vista = SceltaCanali(self, interaction.user.id, motivo, minuti, nascondi)
+        vista = SceltaCanali(self, interaction.user.id, motivo, minuti, nascondi, await lingua_interazione(interaction))
         await interaction.response.send_message(
             await testo_per(interaction, "lockdown_scegli_i_canali", massimo=MAX_CANALI_SCELTI), view=vista, ephemeral=True
         )

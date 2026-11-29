@@ -50,7 +50,7 @@ class ConfermaEliminaThread(BaseView):
             return False
         return True
 
-    @discord.ui.button(label="Conferma", style=discord.ButtonStyle.danger)
+    @discord.ui.button(style=discord.ButtonStyle.danger)
     async def conferma(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self.stop()  # anti-doppio-clic prima di ogni await
         if not self.thread.permissions_for(interaction.user).manage_threads:
@@ -63,7 +63,7 @@ class ConfermaEliminaThread(BaseView):
             return
         await interaction.response.edit_message(content=await testo_per(interaction, "strumenti_thread_eliminato"), view=None)
 
-    @discord.ui.button(label="Annulla", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def annulla(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self.stop()
         await interaction.response.edit_message(content=await testo_per(interaction, "conteggio_togli_annullato"), view=None)
