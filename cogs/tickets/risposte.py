@@ -51,7 +51,7 @@ from core.database import db
 from core import allegati_tipo_logic
 from core.allegati_mostra import MAX_TOTALE_COPIE
 from core.immagini_pipeline import esamina_allegato
-from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_errore, testo_guild, testo_per
 from core.repositories.ai_ticket_repo import ai_ticket_repo
 from core.repositories.ticket_form_repo import PannelloTicket, ticket_form_repo
 from core.repositories.ticket_repo import ticket_repo
@@ -288,7 +288,7 @@ class ModuloArticolo(BaseModal):
         try:
             titolo, testo = gestione.articolo_valido(self.titolo.value, self.testo.value)
         except gestione.ErroreConfigurazione as errore:
-            await interaction.response.send_message(str(errore), ephemeral=True)
+            await interaction.response.send_message(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
             return
         try:
             salvato = await ticket_gestione_repo.salva_articolo(
@@ -395,10 +395,10 @@ class RisposteStandardCog(CogConGruppi, commands.Cog):
             return  # nessun posto dove chiedere allo staff
 
         corpo = logica.taglia(
-            logica.corpo_con_segnaposto(risposta_staff.content or "(solo allegati)", nomi), logica.MAX_CORPO
+            logica.corpo_con_segnaposto(risposta_staff.content or await testo_guild(guild, "ticket_risp_solo_allegati"), nomi), logica.MAX_CORPO
         )
         proposta = await ticket_standard_repo.crea_proposta(
-            guild.id, panel.id, logica.titolo_da(richiesta_pulita), logica.parole_come_testo(parole), corpo,
+            guild.id, panel.id, logica.titolo_da(richiesta_pulita, await lingua_risposta(guild.id, pubblica=True)), logica.parole_come_testo(parole), corpo,
             ticket.ticket_number, ticket.user_id,
         )
         files = await self._copie_allegati(risposta_staff)
@@ -597,10 +597,12 @@ class RisposteStandardCog(CogConGruppi, commands.Cog):
         ruoli = [scelto] if scelto else (await _support_role_ids(ticket.guild_id))[:MENZIONI_MASSIME]
         ruoli = [r for r in ruoli if r != ticket.guild_id]
         menzioni = " ".join(f"<@&{r}>" for r in ruoli)
-        testo = f"{menzioni} <@{ticket.user_id}> aspetta una risposta" if menzioni else f"<@{ticket.user_id}> aspetta una risposta"
+        chi = f"{menzioni} <@{ticket.user_id}>" if menzioni else f"<@{ticket.user_id}>"
         try:
             await channel.send(
-                testo + (" e la risposta pronta non è bastata." if dopo_standard else " e per questa richiesta non c'è una risposta pronta."),
+                await testo_guild(
+                    ticket.guild_id, "ticket_risp_chiama_pronta" if dopo_standard else "ticket_risp_chiama_nessuna", chi=chi
+                ),
                 allowed_mentions=discord.AllowedMentions(everyone=False, roles=[discord.Object(id=r) for r in ruoli], users=False),
             )
         except discord.HTTPException:
@@ -666,11 +668,8 @@ class RisposteStandardCog(CogConGruppi, commands.Cog):
         if panel is None:
             return
         await ticket_form_repo.imposta_standard(panel.id, attive)
-        testo = (
-            f"Risposte standard accese per **{panel.name}**: alla chiusura di un ticket con risposta dello staff "
-            "trovi la proposta nel canale dei log. Nulla si usa senza la tua approvazione."
-            if attive
-            else f"Risposte standard spente per **{panel.name}** (quelle già salvate restano)."
+        testo = await testo_per(
+            interaction, "ticket_risp_standard_accese" if attive else "ticket_risp_standard_spente", nome=panel.name
         )
         await interaction.response.send_message(testo, ephemeral=True)
 
@@ -703,17 +702,14 @@ class RisposteStandardCog(CogConGruppi, commands.Cog):
         try:
             valore = logica.minuti_sollecito_validi(minuti)
         except ValueError as errore:
-            await interaction.response.send_message(str(errore), ephemeral=True)
+            await interaction.response.send_message(testo_errore(errore, await lingua_interazione(interaction)), ephemeral=True)
             return
         await ticket_form_repo.imposta_sollecito(panel.id, valore, ruolo.id if (ruolo and valore) else None)
         if valore is None:
-            testo = f"Sollecito spento per **{panel.name}**."
+            testo = await testo_per(interaction, "ticket_risp_sollecito_spento", nome=panel.name)
         else:
-            chi = ruolo.mention if ruolo else "i ruoli di supporto"
-            testo = (
-                f"Nei ticket di **{panel.name}** senza risposta dello staff dopo {valore} minuti il bot chiede all'utente "
-                f"di cosa ha bisogno; se non ha una risposta pronta chiama {chi} (vale per i ticket aperti da ora in poi)."
-            )
+            chi = ruolo.mention if ruolo else await testo_per(interaction, "ticket_opz_ruoli_supporto")
+            testo = await testo_per(interaction, "ticket_risp_sollecito_acceso", nome=panel.name, valore=valore, chi=chi)
         await interaction.response.send_message(testo, ephemeral=True, allowed_mentions=discord.AllowedMentions.none())
 
     @comando_di_gruppo(

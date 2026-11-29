@@ -36,7 +36,7 @@ from core import ticket_thread_logic as thread_logic
 from core.command_access import Livello, richiedi
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import ErroreTesto, lingua_interazione, t, testo_errore, testo_per
 from core.repositories.ticket_automazioni_repo import TroppeRegole as TroppeRegoleInattivita
 from core.repositories.ticket_automazioni_repo import ticket_automazioni_repo
 from core.repositories.ticket_form_repo import PannelloTicket, ticket_form_repo
@@ -46,7 +46,6 @@ from core.ui_base import BaseView
 
 logger = logging.getLogger("iyokai.tickets.opzioni")
 
-OPZIONI = ("opzioni", "Opzioni dei pannelli dei ticket (admin)")
 MAX_ORE_SOSPENSIONE = 720
 MAX_TESTO_COMANDO = logica.MAX_TESTO
 NIENTE = discord.AllowedMentions.none()
@@ -69,7 +68,7 @@ def _ruoli_del_server(guild: discord.Guild, testo: str) -> tuple[int, ...]:
     ids = logica.leggi_ids(testo)
     mancanti = [i for i in ids if i == guild.id or guild.get_role(i) is None]
     if mancanti:
-        raise ValueError(f"Il ruolo {mancanti[0]} non esiste in questo server (o è @everyone).")
+        raise ErroreTesto("ticket_opz_ruolo_inesistente", ruolo=mancanti[0])
     return ids
 
 
@@ -77,13 +76,13 @@ def _categorie_del_server(guild: discord.Guild, testo: str) -> tuple[int, ...]:
     ids = logica.leggi_ids(testo, massimo=5)
     for i in ids:
         if not isinstance(guild.get_channel(i), discord.CategoryChannel):
-            raise ValueError(f"{i} non è una categoria di questo server.")
+            raise ErroreTesto("ticket_opz_non_categoria", id=i)
     return ids
 
 
-def embed_opzioni(panel: PannelloTicket, o: logica.Opzioni) -> discord.Embed:
-    embed = discord.Embed(title=f"Opzioni del pannello {panel.name}"[:256], color=discord.Color.blurple())
-    for nome, valore in logica.riassunto(o):
+def embed_opzioni(panel: PannelloTicket, o: logica.Opzioni, lingua: str = "it") -> discord.Embed:
+    embed = discord.Embed(title=t("ticket_opz_titolo_embed", lingua, nome=panel.name)[:256], color=discord.Color.blurple())
+    for nome, valore in logica.riassunto(o, lingua):
         embed.add_field(name=nome, value=valore, inline=False)
     return embed
 
@@ -185,12 +184,14 @@ class TicketOpzioniCog(CogConGruppi, commands.Cog):
         try:
             valori = prepara(interaction.guild)
         except ValueError as errore:
-            await interaction.response.send_message(str(errore)[:2000], ephemeral=True, allowed_mentions=NIENTE)
+            lingua = await lingua_interazione(interaction)
+            await interaction.response.send_message(testo_errore(errore, lingua)[:2000], ephemeral=True, allowed_mentions=NIENTE)
             return
         opzioni = await ticket_opzioni_repo.imposta(panel.id, **valori)
-        testo = "Opzioni salvate." if valori else "Nessuna opzione cambiata: ecco quelle attuali."
+        lingua = await lingua_interazione(interaction)
+        testo = t("ticket_opz_salvate" if valori else "ticket_opz_nessuna_modifica", lingua)
         await interaction.response.send_message(
-            testo, embed=embed_opzioni(panel, opzioni), ephemeral=True, allowed_mentions=NIENTE
+            testo, embed=embed_opzioni(panel, opzioni, lingua), ephemeral=True, allowed_mentions=NIENTE
         )
 
     # ================================================================ /admin-ticket-opzioni …
@@ -545,7 +546,7 @@ class TicketOpzioniCog(CogConGruppi, commands.Cog):
             if elimina_dopo_ore is not None:
                 valori["elimina_dopo_ore"] = elimina_dopo_ore
             if categoria_chiusi is not None and senza_categoria_chiusi:
-                raise ValueError("Scegli una categoria dei chiusi oppure toglila, non tutte e due.")
+                raise ErroreTesto("ticket_opz_chiusi_doppia")
             if categoria_chiusi is not None:
                 valori["categoria_chiusi"] = categoria_chiusi.id
             elif senza_categoria_chiusi:
@@ -558,7 +559,7 @@ class TicketOpzioniCog(CogConGruppi, commands.Cog):
                     elif logica.prefisso_valido(pulito):
                         valori[chiave] = pulito
                     else:
-                        raise ValueError("Il prefisso deve avere almeno una lettera o un numero.")
+                        raise ErroreTesto("ticket_opz_prefisso")
             return valori
 
         await self._salva(interaction, pannello, prepara)
@@ -629,7 +630,7 @@ class TicketOpzioniCog(CogConGruppi, commands.Cog):
                 dati = regole.regola_valida(chi.value, minuti, azione.value, testo, ripeti)
                 nuova = await ticket_automazioni_repo.aggiungi_regola(panel.id, *dati)
             except regole.ErroreRegola as errore:
-                await interaction.response.send_message(str(errore), ephemeral=True)
+                await interaction.response.send_message(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
                 return
             except TroppeRegoleInattivita:
                 await interaction.response.send_message(
@@ -648,13 +649,14 @@ class TicketOpzioniCog(CogConGruppi, commands.Cog):
             )
             return
         elenco = await ticket_automazioni_repo.regole(panel.id)
+        lingua = await lingua_interazione(interaction)
         righe = [
-            f"**#{r.id}** · se {r.chi} non scrive da {r.minuti} min → {r.azione}"
-            + (f" «{r.testo[:60]}»" if r.testo else "") + (" (ripetuta)" if r.ripeti else "")
+            t("ticket_opz_regola_riga", lingua, id=r.id, chi=r.chi, minuti=r.minuti, azione=r.azione)
+            + (f" «{r.testo[:60]}»" if r.testo else "") + (t("ticket_opz_regola_ripetuta", lingua) if r.ripeti else "")
             for r in elenco
         ]
         await interaction.response.send_message(
-            ("\n".join(righe) or "Nessuna regola in questo pannello.")[:2000], ephemeral=True, allowed_mentions=NIENTE
+            ("\n".join(righe) or t("ticket_opz_nessuna_regola", lingua))[:2000], ephemeral=True, allowed_mentions=NIENTE
         )
 
     @comando_di_gruppo("admin-ticket-opzioni", nome="mostra", descrizione="Tutte le opzioni di un pannello.")
@@ -689,7 +691,7 @@ class TicketOpzioniCog(CogConGruppi, commands.Cog):
                 for tid, is_role, m in await ticket_opzioni_repo.lista_nera(guild.id)
             ]
             await interaction.response.send_message(
-                ("Lista nera dei ticket (le 25 più recenti):\n" + "\n".join(righe))[:2000] if righe else await testo_per(interaction, "opzioni_la_lista_nera_vuota"),
+                t("ticket_opz_lista_nera_elenco", await lingua_interazione(interaction), elenco="\n".join(righe))[:2000] if righe else await testo_per(interaction, "opzioni_la_lista_nera_vuota"),
                 ephemeral=True, allowed_mentions=NIENTE,
             )
             return
@@ -699,7 +701,7 @@ class TicketOpzioniCog(CogConGruppi, commands.Cog):
         bersaglio = utente or ruolo
         if azione.value == "togli":
             tolto = await ticket_opzioni_repo.sblocca(guild.id, bersaglio.id)
-            testo = f"{bersaglio.mention} può di nuovo aprire ticket." if tolto else f"{bersaglio.mention} non era in lista nera."
+            testo = await testo_per(interaction, "ticket_opz_sbloccato" if tolto else "ticket_opz_non_in_lista", mention=bersaglio.mention)
         else:
             if utente is not None and (utente.id == interaction.user.id or utente.bot):
                 await interaction.response.send_message(await testo_per(interaction, "opzioni_non_puoi_mettere_in_lista"), ephemeral=True)
@@ -711,7 +713,7 @@ class TicketOpzioniCog(CogConGruppi, commands.Cog):
                     await testo_per(interaction, "opzioni_la_lista_nera_ha_gia", v1=logica.MAX_LISTA_NERA), ephemeral=True
                 )
                 return
-            testo = f"{bersaglio.mention} non può più aprire ticket. Lo staff resta escluso dal blocco."
+            testo = await testo_per(interaction, "ticket_opz_bloccato", mention=bersaglio.mention)
         await interaction.response.send_message(testo, ephemeral=True, allowed_mentions=NIENTE)
 
     @comando_di_gruppo("admin-ticket", nome="sospendi", descrizione="Sospendi l'apertura dei ticket (senza motivo: riprendi).")
@@ -757,11 +759,11 @@ class TicketOpzioniCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(await testo_per(interaction, "opzioni_solo_lo_staff_dei_ticket"), ephemeral=True)
             return
         esito = await ticket_opzioni_repo.cambia_reperibile(interaction.guild.id, interaction.user.id)
-        testo = {
-            True: "Sei reperibile: ti aggiungo e ti avviso a ogni nuovo ticket. Rilancia il comando per smettere.",
-            False: "Non sei più reperibile.",
-            None: f"Ci sono già {logica.MAX_REPERIBILI} reperibili in questo server.",
-        }[esito]
+        testo = await testo_per(
+            interaction,
+            {True: "ticket_opz_reperibile_si", False: "ticket_opz_reperibile_no", None: "ticket_opz_reperibile_tetto"}[esito],
+            massimo=logica.MAX_REPERIBILI,
+        )
         await interaction.response.send_message(testo, ephemeral=True)
 
     # ================================================================ apertura da comando

@@ -20,6 +20,8 @@ from dataclasses import dataclass
 
 import discord
 
+from core.i18n import t
+
 from core import safe_http
 from core.bounded_cache import BoundedCache
 from core.config import config
@@ -88,12 +90,12 @@ async def _scarica(guild_id: int, user_id: int) -> Profilo | None:
         return None
 
 
-def come_testo(p: Profilo) -> str:
+def come_testo(p: Profilo, lingua: str = "it") -> str:
     """Il campo per l'embed del ticket: nome, nome visto (senza menzioni né markdown), data e collegamento."""
     visto = discord.utils.escape_mentions(discord.utils.escape_markdown(p.nome_visto))
     righe = [
         f"**{p.nome}** ({visto})",
-        f"Creato il {p.creato}" + (" · **account sospeso**" if p.bannato else ""),
+        t("ticket_roblox_creato", lingua, data=p.creato) + (f" · **{t('ticket_roblox_sospeso', lingua)}**" if p.bannato else ""),
         URL_PROFILO.format(id=p.id),
     ]
     return "\n".join(righe)[:1000]

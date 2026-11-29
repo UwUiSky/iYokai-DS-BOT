@@ -8,23 +8,25 @@ Funzioni coperte: SPEC §13.25
 
 from __future__ import annotations
 
+from core.i18n import ErroreTesto, t
+
 MAX_THREAD_ATTIVI = 1000  # Discord: thread attivi per server
 MAX_NOME_THREAD = 100
 ARCHIVIO_MINUTI = 10080  # 7 giorni: il massimo di Discord senza livello del server
 TIPI = ("canale", "thread")
-# Permesso -> nome in italiano, per dire all'admin cosa manca al bot nel canale padre.
+# Permesso -> chiave del suo nome nei testi, per dire all'admin cosa manca al bot nel canale padre.
 PERMESSI_BOT: dict[str, str] = {
-    "view_channel": "Vedere il canale",
-    "create_private_threads": "Creare thread privati",
-    "send_messages_in_threads": "Scrivere nei thread",
-    "manage_threads": "Gestire i thread",
+    "view_channel": "ticket_thread_perm_view_channel",
+    "create_private_threads": "ticket_thread_perm_create_private_threads",
+    "send_messages_in_threads": "ticket_thread_perm_send_messages_in_threads",
+    "manage_threads": "ticket_thread_perm_manage_threads",
 }
 
 
 def controlla_thread(attivo: bool | None, canale_padre_id: int | None) -> None:
-    """Accendere i ticket a thread senza un canale padre non ha senso: ValueError col testo per l'admin."""
+    """Accendere i ticket a thread senza un canale padre non ha senso: ErroreTesto (è un ValueError) per l'admin."""
     if attivo and canale_padre_id is None:
-        raise ValueError("Per i ticket come thread scegli anche `canale_thread` (il canale dove nascono).")
+        raise ErroreTesto("ticket_thread_serve_canale")
 
 
 def nome_thread(nome: str) -> str:
@@ -37,9 +39,9 @@ def tetto_raggiunto(attivi: int) -> bool:
     return attivi >= MAX_THREAD_ATTIVI
 
 
-def permessi_mancanti(permessi) -> list[str]:
-    """I permessi del bot che mancano nel canale padre (nomi in italiano)."""
-    return [nome for chiave, nome in PERMESSI_BOT.items() if not getattr(permessi, chiave, False)]
+def permessi_mancanti(permessi, lingua: str = "it") -> list[str]:
+    """I permessi del bot che mancano nel canale padre (i nomi nella lingua di chi legge)."""
+    return [t(nome, lingua) for chiave, nome in PERMESSI_BOT.items() if not getattr(permessi, chiave, False)]
 
 
 def chi_aggiungere(user_id: int, reperibili: list[int], massimo: int = 10) -> list[int]:

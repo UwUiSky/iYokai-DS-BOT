@@ -34,7 +34,7 @@ from discord.ext import commands
 from cogs.logging import message_logs
 from core import channel_router as router
 from core.command_groups import CogConGruppi, comando_di_gruppo
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.message_log_logic import ARCHIVIO_BYTE_MAX, ARCHIVIO_MESSAGGI_MAX, file_archivio
 from core.repositories.event_log_repo import EventLogEntry, event_log_repo
 from core.repositories.log_eventi_repo import log_eventi_repo
@@ -87,7 +87,7 @@ def _format_entry(entry: EventLogEntry) -> str:
     return " ".join(pezzi)
 
 
-def _format_entries(entries: list[EventLogEntry]) -> str:
+def _format_entries(entries: list[EventLogEntry], lingua: str = "it") -> str:
     """Una voce per riga, finché stanno nella descrizione di un embed."""
     mostrate: list[str] = []
     lunghezza = 0
@@ -101,7 +101,7 @@ def _format_entries(entries: list[EventLogEntry]) -> str:
     testo = "\n".join(mostrate)
     escluse = len(entries) - len(mostrate)
     if escluse:
-        testo += f"\n…e altre {escluse} voci: usa /admin-log esporta per vederle tutte."
+        testo += t("log_query_altre_voci", lingua, n=escluse)
     return testo
 
 
@@ -173,7 +173,7 @@ class LogsQueryCog(CogConGruppi, commands.Cog):
 
         embed = discord.Embed(
             title=await testo_per(interaction, "logsquery_storico_eventi", member=member),
-            description=_format_entries(eventi),
+            description=_format_entries(eventi, await lingua_interazione(interaction)),
             color=discord.Color.blurple(),
         )
         await interaction.response.send_message(embed=embed, ephemeral=True)
@@ -214,7 +214,7 @@ class LogsQueryCog(CogConGruppi, commands.Cog):
 
         embed = discord.Embed(
             title=await testo_per(interaction, "logsquery_storico_eventi_2", name=channel.name),
-            description=_format_entries(eventi),
+            description=_format_entries(eventi, await lingua_interazione(interaction)),
             color=discord.Color.blurple(),
         )
         await interaction.response.send_message(embed=embed, ephemeral=True)
@@ -257,7 +257,7 @@ class LogsQueryCog(CogConGruppi, commands.Cog):
 
         embed = discord.Embed(
             title=f"📜 Storico eventi — @{ruolo.name}"[:256],
-            description=_format_entries(eventi),
+            description=_format_entries(eventi, await lingua_interazione(interaction)),
             color=discord.Color.blurple(),
         )
         await interaction.response.send_message(embed=embed, ephemeral=True)
@@ -376,7 +376,7 @@ class LogsQueryCog(CogConGruppi, commands.Cog):
             if await log_eventi_repo.evento_acceso(canale.guild.id, "message_delete")
             else []
         )
-        parti = file_archivio(canale.name, letti, cancellati, MAX_EXPORT_FILE_BYTES)
+        parti = file_archivio(canale.name, letti, cancellati, MAX_EXPORT_FILE_BYTES, await lingua_interazione(interaction))
         if troncato:
             limite = ARCHIVIO_BYTE_MAX // (1024 * 1024)
             await interaction.followup.send(

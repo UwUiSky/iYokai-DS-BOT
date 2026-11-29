@@ -19,6 +19,8 @@ import time
 
 import discord
 
+from core.i18n import lingua_risposta
+
 from core.bot_ready import attendi_bot_pronto
 from core.bounded_cache import BoundedCache
 from core.log_forum_logic import (
@@ -125,7 +127,7 @@ async def notifica_evento(
             return  # evento spento con `/admin-log eventi`: il server non lo vuole, neanche nel forum
         testo = descrizione_evento(
             event_type, actor_id=actor_id, target_user_id=target_user_id, role_id=role_id,
-            case_number=case_number, details=details,
+            case_number=case_number, details=details, lingua=await lingua_risposta(guild_id, pubblica=True),
         )
         if channel_id and DIM_CANALI in scelti:
             _accoda(guild_id, DIM_CANALI, channel_id, testo)
@@ -155,7 +157,7 @@ async def notifica_caso(
             guild_id, DIM_CASI, case_number,
             descrizione_caso(
                 case_number, azione, user_id=user_id, moderator_id=moderator_id,
-                motivo=motivo, revocato_da=revocato_da,
+                motivo=motivo, revocato_da=revocato_da, lingua=await lingua_risposta(guild_id, pubblica=True),
             ),
         )
     except Exception:

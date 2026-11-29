@@ -49,7 +49,7 @@ def _tutti_accesi(monkeypatch):
 # ====================================================================
 def test_ogni_evento_dei_log_ha_un_interruttore_e_stanno_in_un_menu():
     assert len(eventi.INTERRUTTORI) <= 25
-    assert all(len(etichetta) <= 100 for etichetta, _ in eventi.INTERRUTTORI.values())
+    assert all(len(eventi.etichetta_interruttore(chiave)) <= 100 for chiave in eventi.INTERRUTTORI)
     for evento in advanced.EVENT_TITLES:
         assert eventi.interruttore_di(evento) is not None, evento
     for evento in ("member_join", "member_remove", "member_ban", "member_unban", "role_update",

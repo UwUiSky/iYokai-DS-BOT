@@ -19,7 +19,7 @@ import logging
 import discord
 
 from core import bot_roles, log_webhook
-from core.i18n import testo_guild
+from core.i18n import lingua_risposta, t, testo_guild
 from core.bounded_cache import BoundedCache
 from core.repositories.output_channel_repo import output_channel_repo
 from core.blocchi_deboli import BlocchiDeboli
@@ -43,32 +43,46 @@ TIPO_AUTOMOD = "automod"  # violazioni dell'AutoMod (§18.1)
 TIPO_BENVENUTO = "benvenuto"  # messaggio di benvenuto (§18.1)
 TIPO_TICKET = "ticket"  # azioni sui ticket (TKT-076)
 
+# tipo -> chiave dei testi (la descrizione nella lingua di chi legge: `descrizione_tipo`)
 DESCRIZIONE_TIPO = {
-    TIPO_EVENTI: "Eventi dei membri e dei ruoli",
-    TIPO_MESSAGGI: "Messaggi cancellati e modificati",
-    TIPO_VOCE: "Entrate e uscite dai vocali",
-    TIPO_SERVER: "Canali, inviti, webhook, emoji e impostazioni del server",
-    TIPO_ALLARMI: "Allarmi dell'anti-nuke",
-    TIPO_PHISHING: "Link di phishing cancellati",
-    TIPO_AI: "Messaggi segnalati dall'AI allo staff",
-    TIPO_MODERAZIONE: "Casi di moderazione",
-    TIPO_AUTOMOD: "Violazioni dell'AutoMod",
-    TIPO_BENVENUTO: "Messaggi di benvenuto",
-    TIPO_TICKET: "Azioni sui ticket",
+    TIPO_EVENTI: "log_tipo_eventi",
+    TIPO_MESSAGGI: "log_tipo_messaggi",
+    TIPO_VOCE: "log_tipo_voce",
+    TIPO_SERVER: "log_tipo_server",
+    TIPO_ALLARMI: "log_tipo_allarmi",
+    TIPO_PHISHING: "log_tipo_phishing",
+    TIPO_AI: "log_tipo_ai",
+    TIPO_MODERAZIONE: "log_tipo_moderazione",
+    TIPO_AUTOMOD: "log_tipo_automod",
+    TIPO_BENVENUTO: "log_tipo_benvenuto",
+    TIPO_TICKET: "log_tipo_ticket",
 }
+# tipo -> chiave dei testi del titolo del post nel forum
 NOME_POST = {
-    TIPO_EVENTI: "Log eventi",
-    TIPO_MESSAGGI: "Log messaggi",
-    TIPO_VOCE: "Log voce",
-    TIPO_SERVER: "Log server",
-    TIPO_ALLARMI: "Allarmi anti-nuke",
-    TIPO_PHISHING: "Log phishing",
-    TIPO_AI: "Segnalazioni AI",
-    TIPO_MODERAZIONE: "Casi di moderazione",
-    TIPO_AUTOMOD: "Log AutoMod",
-    TIPO_BENVENUTO: "Benvenuti",
-    TIPO_TICKET: "Log ticket",
+    TIPO_EVENTI: "log_post_eventi",
+    TIPO_MESSAGGI: "log_post_messaggi",
+    TIPO_VOCE: "log_post_voce",
+    TIPO_SERVER: "log_post_server",
+    TIPO_ALLARMI: "log_post_allarmi",
+    TIPO_PHISHING: "log_post_phishing",
+    TIPO_AI: "log_post_ai",
+    TIPO_MODERAZIONE: "log_post_moderazione",
+    TIPO_AUTOMOD: "log_post_automod",
+    TIPO_BENVENUTO: "log_post_benvenuto",
+    TIPO_TICKET: "log_post_ticket",
 }
+
+
+def descrizione_tipo(tipo: str, lingua: str = "it") -> str:
+    """La descrizione di un tipo di log nella lingua richiesta (un tipo sconosciuto resta com'è)."""
+    chiave = DESCRIZIONE_TIPO.get(tipo)
+    return t(chiave, lingua) if chiave else tipo
+
+
+def nome_post(tipo: str, lingua: str = "it") -> str:
+    """Il titolo del post nel forum per un tipo di log, nella lingua richiesta."""
+    return t(NOME_POST[tipo], lingua)
+
 
 # LIM-38: dal 16/11/2026 Discord mostra così i canali che il bot non vede.
 NOME_CANALE_NASCOSTO = "___hidden___"
@@ -145,7 +159,9 @@ class PostForum:
                 except discord.NotFound:
                     _post_noti.delete(chiave)
                     _riarma_file(kw)
-            creato = await self.forum.create_thread(name=NOME_POST[self.tipo], **kw)
+            creato = await self.forum.create_thread(
+                name=nome_post(self.tipo, await lingua_risposta(self.guild.id, pubblica=True)), **kw
+            )
             self.post_id = creato.thread.id
             _post_noti.set(chiave, creato.thread)
             _post_noti.delete((*chiave[:2], not chiave[2]))  # l'altro bot ritrova il post nuovo dal database
@@ -176,7 +192,7 @@ async def avvisa_proprietario(guild: discord.Guild, tipo: str, channel_id: int, 
             await proprietario.send(
                 await testo_guild(
                     guild, "channel_router_non_riesco_a_scrivere_i_log",
-                    tipo=DESCRIZIONE_TIPO.get(tipo, tipo), canale_id=channel_id, server=guild.name, motivo=motivo,
+                    tipo=descrizione_tipo(tipo, await lingua_risposta(guild.id, pubblica=True)), canale_id=channel_id, server=guild.name, motivo=t(motivo, await lingua_risposta(guild.id, pubblica=True)),
                 )
             )
         except discord.Forbidden:
@@ -210,7 +226,7 @@ async def destinazione(guild: discord.Guild, tipo: str, predefinito_id: int | No
         _avvisati.add((guild.id, tipo))
     canale = guild.get_channel(channel_id)
     if canale is None:
-        await avvisa_proprietario(guild, tipo, channel_id, "il canale non esiste più")
+        await avvisa_proprietario(guild, tipo, channel_id, "channel_router_motivo_canale_sparito")
         return None
     if canale_nascosto(canale):
         return None
@@ -267,7 +283,7 @@ async def invia_a(dest, guild: discord.Guild, tipo: str, **kw) -> bool:
         if altro is not None:
             _riarma_file(kw)
             return await invia_a(altro, guild, tipo, **kw)
-        await avvisa_proprietario(guild, tipo, dest.id, "mi manca il permesso o il canale non c'è più")
+        await avvisa_proprietario(guild, tipo, dest.id, "channel_router_motivo_permesso")
         logger.warning("Log %s non inviato nel canale %s (server %s): %s", tipo, dest.id, guild.id, errore)
         return False
     except discord.HTTPException as errore:

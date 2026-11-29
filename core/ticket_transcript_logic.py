@@ -19,6 +19,8 @@ from datetime import datetime
 
 from jinja2 import Environment
 
+from core.i18n import t
+
 FORMATI = ("testo", "html", "entrambi")
 MAX_BYTE_FILE = 8 * 1024 * 1024  # sotto i 10 MiB di Discord (LIM-55) con margine
 MAX_BYTE_IMMAGINE = 2 * 1024 * 1024  # una PNG ricodificata più grande resta solo nome (D111)
@@ -90,7 +92,7 @@ _ambiente.filters["uri"] = _data_uri
 _MESSAGGIO = _ambiente.from_string(
     """<div class="m{% if m.bot %} b{% endif %}"><div class="a">{{ m.autore|iniziali }}</div><div class="c">
 <div class="h"><b>{{ m.autore }}</b> <span>{{ m.ora }}</span></div>
-<div class="t">{{ m.testo if m.testo else "(nessun testo)" }}</div>
+<div class="t">{{ m.testo if m.testo else nessun_testo }}</div>
 {% for a in m.allegati %}<div class="f">{% if a.png and immagini %}<img alt="{{ a.nome }}" src="{{ a.png|uri }}">{% endif %}
 <small>{{ a.nome }}{% if a.tipo %} · {{ a.tipo }}{% endif %}{% if a.peso %} · {{ a.peso }} byte{% endif %}{% if a.sha256 %} · SHA-256 {{ a.sha256 }}{% endif %}</small></div>{% endfor %}
 </div></div>"""
@@ -98,10 +100,10 @@ _MESSAGGIO = _ambiente.from_string(
 
 _PAGINA = _ambiente.from_string(
     """<!doctype html>
-<html lang="it"><head><meta charset="utf-8">
+<html lang="{{ lang }}"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="{{ csp }}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Transcript ticket #{{ '%04d'|format(h.numero) }}{% if parte %} (parte {{ parte[0] }} di {{ parte[1] }}){% endif %}</title>
+<title>{{ titolo }}{% if parte %} ({{ parte_testo }}){% endif %}</title>
 <style>
 :root{--bg:#fff;--fg:#1f2328;--sub:#59636e;--card:#f3f4f6}
 @media (prefers-color-scheme:dark){:root{--bg:#1e1f22;--fg:#dbdee1;--sub:#949ba4;--card:#2b2d31}}
@@ -112,7 +114,7 @@ display:flex;align-items:center;justify-content:center;font-weight:700}.b .a{bac
 .f img{display:block;max-width:100%;max-height:360px;border-radius:6px;margin-top:6px}
 .i{background:var(--card);border-radius:8px;padding:12px;margin-bottom:12px}.w{border-left:4px solid #f0b232;padding-left:8px}
 </style></head><body>
-<div class="i"><h1>Ticket #{{ '%04d'|format(h.numero) }}{% if parte %} · parte {{ parte[0] }} di {{ parte[1] }}{% endif %}</h1>
+<div class="i"><h1>{{ h1 }}{% if parte %} · {{ parte_testo }}{% endif %}</h1>
 {% for k, v in h.righe %}<div><b>{{ k }}:</b> {{ v }}</div>{% endfor %}
 {% if h.avviso %}<p class="w">{{ h.avviso }}</p>{% endif %}</div>
 {{ corpo|safe }}
@@ -139,14 +141,20 @@ def limita_immagini(messaggi: list[MessaggioT], budget: int) -> list[MessaggioT]
     return fuori
 
 
-def _corpo(messaggi, immagini: bool) -> str:
+def _corpo(messaggi, immagini: bool, lingua: str = "it") -> str:
     if not messaggi:
-        return '<div class="m"><div class="t">(nessun messaggio nel canale)</div></div>'
-    return "\n".join(_MESSAGGIO.render(m=m, immagini=immagini) for m in messaggi)
+        return '<div class="m"><div class="t">' + _ambiente.from_string("{{ x }}").render(x=t("ticket_tr_nessun_messaggio", lingua)) + "</div></div>"
+    nessun_testo = t("ticket_tr_nessun_testo_html", lingua)
+    return "\n".join(_MESSAGGIO.render(m=m, immagini=immagini, nessun_testo=nessun_testo) for m in messaggi)
 
 
-def _pagina(h: IntestazioneT, corpo: str, parte: tuple[int, int] | None) -> str:
-    return _PAGINA.render(h=h, corpo=corpo, csp=CSP, parte=parte)
+def _pagina(h: IntestazioneT, corpo: str, parte: tuple[int, int] | None, lingua: str = "it") -> str:
+    numero = f"{h.numero:04d}"
+    return _PAGINA.render(
+        h=h, corpo=corpo, csp=CSP, parte=parte, lang=lingua,
+        titolo=t("ticket_tr_titolo", lingua, numero=numero), h1=t("ticket_tr_html_titolo", lingua, numero=numero),
+        parte_testo=t("ticket_tr_parte", lingua, n=parte[0], tot=parte[1]) if parte else "",
+    )
 
 
 def _pesa(testo: str) -> int:
@@ -154,27 +162,28 @@ def _pesa(testo: str) -> int:
 
 
 def html_in_parti(
-    h: IntestazioneT, messaggi: list[MessaggioT], max_byte: int = MAX_BYTE_FILE
+    h: IntestazioneT, messaggi: list[MessaggioT], max_byte: int = MAX_BYTE_FILE, lingua: str = "it"
 ) -> list[str]:
     """
     Le pagine HTML del transcript. Prima con le immagini; se il file supera `max_byte` si
     tolgono le immagini; se ancora troppo grande si divide in parti (a fine messaggio).
     """
     messaggi = limita_immagini(messaggi, max(0, (max_byte - 512 * 1024) * 3 // 4))
-    con_immagini = _pagina(h, _corpo(messaggi, True), None)
+    con_immagini = _pagina(h, _corpo(messaggi, True, lingua), None, lingua)
     if _pesa(con_immagini) <= max_byte:
         return [con_immagini]
-    senza = _pagina(h, _corpo(messaggi, False), None)
+    senza = _pagina(h, _corpo(messaggi, False, lingua), None, lingua)
     if _pesa(senza) <= max_byte:
         return [senza]
-    margine = _pesa(_pagina(h, "", (99, 99))) + 64
+    margine = _pesa(_pagina(h, "", (99, 99), lingua)) + 64
+    nessun_testo = t("ticket_tr_nessun_testo_html", lingua)
     gruppi: list[list[str]] = [[]]
     peso = margine
     for m in messaggi:
-        pezzo = _MESSAGGIO.render(m=m, immagini=False)
+        pezzo = _MESSAGGIO.render(m=m, immagini=False, nessun_testo=nessun_testo)
         if len(pezzo.encode("utf-8")) > max_byte - margine:
             pezzo = _MESSAGGIO.render(
-                m=MessaggioT(m.ora, m.autore, m.testo[: max(0, (max_byte - margine) // 8)] + " […]", (), m.bot), immagini=False
+                m=MessaggioT(m.ora, m.autore, m.testo[: max(0, (max_byte - margine) // 8)] + " […]", (), m.bot), immagini=False, nessun_testo=nessun_testo
             )
         p = _pesa(pezzo) + 1
         if peso + p > max_byte and gruppi[-1]:
@@ -183,7 +192,7 @@ def html_in_parti(
         gruppi[-1].append(pezzo)
         peso += p
     totale = len(gruppi)
-    return [_pagina(h, "\n".join(g), (i, totale)) for i, g in enumerate(gruppi, start=1)]
+    return [_pagina(h, "\n".join(g), (i, totale), lingua) for i, g in enumerate(gruppi, start=1)]
 
 
 def nomi_immagini(allegati: list[AllegatoT]) -> list[tuple[str, AllegatoT]]:
@@ -191,7 +200,7 @@ def nomi_immagini(allegati: list[AllegatoT]) -> list[tuple[str, AllegatoT]]:
     return [(f"immagine-{i:03d}-{(a.sha256 or 'x')[:8]}.png", a) for i, a in enumerate(allegati, start=1) if a.png]
 
 
-def zip_allegati(allegati: list[AllegatoT]) -> bytes | None:
+def zip_allegati(allegati: list[AllegatoT], lingua: str = "it") -> bytes | None:
     """
     ZIP con le sole immagini ricodificate e un elenco di tutti gli allegati (nome, peso, impronta, se inclusa).
     Mai i file originali. None se non c'è niente da mettere.
@@ -211,7 +220,7 @@ def zip_allegati(allegati: list[AllegatoT]) -> bytes | None:
             peso += len(a.png)
             dentro[id(a)] = nome_zip
         for a in allegati:
-            stato = f"nel file {dentro[id(a)]}" if id(a) in dentro else "non incluso (solo immagini controllate)"
-            righe.append(f"{a.nome}\t{a.peso} byte\tSHA-256 {a.sha256 or 'n/d'}\t{stato}")
+            stato = t("ticket_tr_nel_file", lingua, nome=dentro[id(a)]) if id(a) in dentro else t("ticket_tr_non_incluso", lingua)
+            righe.append(f"{a.nome}\t{a.peso} byte\tSHA-256 {a.sha256 or t('ticket_tr_nd', lingua)}\t{stato}")
         z.writestr("elenco-allegati.txt", "\n".join(righe) + "\n")
     return buffer.getvalue()

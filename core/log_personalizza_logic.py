@@ -15,20 +15,20 @@ import unicodedata
 
 import discord
 
+from core.i18n import t
+
 from core.template_renderer import render_template
 from core.testo_limiti import DESCRIZIONE_MAX, tronca
 
 FORMATO_MAX = 300
-# Stili di data di Discord: lettera -> etichetta (l'ordine è quello del comando).
-FORMATI_DATA: dict[str, str] = {
-    "f": "Data e ora breve",
-    "F": "Data e ora lunga",
-    "d": "Solo data breve",
-    "D": "Solo data lunga",
-    "t": "Solo ora breve",
-    "T": "Solo ora lunga",
-    "R": "Relativa (3 ore fa)",
-}
+# Stili di data di Discord: lettera -> chiave dell'etichetta nei testi (l'ordine è quello del comando).
+# L'etichetta nella lingua di chi legge: `etichetta_formato(lettera, lingua)`.
+FORMATI_DATA: dict[str, str] = {lettera: f"log_pers_data_{lettera}" for lettera in "fFdDtTR"}
+
+
+def etichetta_formato(lettera: str, lingua: str = "it") -> str:
+    """Il nome di uno stile di data nella lingua richiesta."""
+    return t(FORMATI_DATA[lettera], lingua)
 FORMATO_DATA_BASE = "f"
 RIFERIMENTO_ROTTA = "rotta_"  # prefisso del «tipo» con cui i log di una rotta avvisano il proprietario
 MAX_SEGNAPOSTO = 30
@@ -68,9 +68,6 @@ def applica_formato(embed: discord.Embed, testo: str, formato_data: str = FORMAT
     return True
 
 
-def testo_segnaposto() -> str:
-    """L'aiuto per chi scrive un formato."""
-    return (
-        "{titolo}, {descrizione}, {data}, più una parola per ogni riga dell'evento, in minuscolo "
-        "(per esempio {autore}, {canale}, {prima}, {dopo}, {utente})."
-    )
+def testo_segnaposto(lingua: str = "it") -> str:
+    """L'aiuto per chi scrive un formato (con un valore passato, le doppie graffe del testo diventano singole)."""
+    return t("log_pers_aiuto_segnaposto", lingua, _=0)

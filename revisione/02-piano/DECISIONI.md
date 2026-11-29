@@ -1911,3 +1911,13 @@ interfaccia: sono lunghe, hanno una trama e dipendono dal tema del server. Per o
 dedicato ai contenuti (una storia per tema, in 10 lingue). Le storie che scrive l'AI seguono già la lingua della richiesta
 (`riconosci_lingua`). Tutto il resto del dungeon (titoli, bottoni, esiti, errori) è nei file delle lingue.
 Stesso criterio per i prompt mandati all'AI («Base di conoscenza», `ISTRUZIONI`): non sono testi per gli utenti e restano in italiano.
+
+## D149 — Frasi nascoste di ticket, log e vocali: errori con chiave, motivi in italiano, modelli in due lingue (blocco D1-ter, #77), 29/11/2026, opzione consigliata, da confermare dall'owner
+
+- Un errore per l'utente è un `ErroreTesto` (core/i18n.py): porta la **chiave** del testo e i segnaposto, non la frase. Chi lo
+  cattura lo scrive nella lingua di chi legge (`errore.testo(lingua)`). È un `ValueError`, quindi i vecchi `except ValueError` reggono.
+- I motivi del registro di controllo di Discord (`reason=...`) e quelli salvati nel database (motivo di chiusura, casi) restano in
+  italiano: non sono testi per gli utenti. Il testo di un transcript, i log nel canale e gli avvisi nei ticket escono nella lingua del **server**.
+- `core/ticket_modelli_logic.py` (modelli di pannello) resta in italiano e inglese, come progettato (TKT-080); la pagina HTML
+  dell'archivio (`core/log_testi_logic.py`) è una pagina web, non un messaggio del bot.
+- Cricchetto `tests/test_cricchetto_nascoste.py`: elenco completo di ciò che resta; può solo scendere.
