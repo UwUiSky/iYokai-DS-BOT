@@ -179,6 +179,7 @@ def scena(monkeypatch):
     db_finto = MagicMock()
     db_finto.is_module_active_for_guild = AsyncMock(return_value=True)
     monkeypatch.setattr(modulo, "db", db_finto)
+    monkeypatch.setattr(modulo, "lingua_server", AsyncMock(return_value="it"))  # niente database in questi test
     modulo._ultimo_uso.__init__(100)  # cache vuota
     alias_servizio.svuota_cache()
     monkeypatch.setattr(alias_servizio, "custom_command_repo", repo)
