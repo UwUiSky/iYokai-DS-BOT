@@ -39,6 +39,7 @@ from core.repositories.ai_ticket_repo import ai_ticket_repo
 from core.repositories.ticket_form_repo import ticket_form_repo
 from core.repositories.ticket_repo import ticket_repo
 from core.ui_base import BaseView
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 
 logger = logging.getLogger("iyokai.ai_ticket")
 
@@ -47,38 +48,42 @@ MESSAGGI_RIASSUNTO = 80  # TKT-086: gli ultimi messaggi letti per il riassunto
 CARATTERI_RIASSUNTO = 8000  # tetto di testo mandato all'AI (e quindi di costo)
 
 
-def testo_smistamento(dati: dict | None) -> str:
+def testo_smistamento(dati: dict | None, lingua: str = "it") -> str:
+    """Il testo dello smistamento (categoria, urgenza, chi chiamare) nella lingua di chi lo legge."""
     if not dati:
-        return "Smistamento non riuscito."
-    return (
-        f"Categoria: {taglia(str(dati.get('categoria') or '-'), 80)} · "
-        f"urgenza {taglia(str(dati.get('urgenza') or '?'), 5)}/5 · "
-        f"chiamare: {taglia(str(dati.get('ruolo') or 'staff'), 80)}"
+        return t("ai_ticket_ai_smistamento_non_riuscito", lingua)
+    return t(
+        "ai_ticket_ai_smistamento_dati", lingua,
+        categoria=taglia(str(dati.get("categoria") or "-"), 80),
+        urgenza=taglia(str(dati.get("urgenza") or "?"), 5),
+        ruolo=taglia(str(dati.get("ruolo") or "staff"), 80),
     )
 
 
 async def rispondi_assistente(interaction: discord.Interaction) -> None:
     ticket = await ticket_repo.get_ticket_by_channel(interaction.channel_id)
     if ticket is None or ticket.status != "open":
-        await interaction.response.send_message("Questo comando si usa dentro un ticket aperto.", ephemeral=True)
+        await interaction.response.send_message(await testo_per(interaction, "ai_ticket_ai_questo_comando_si_usa_dentro_un"), ephemeral=True)
         return
     staff = interaction.user.id != ticket.user_id
     await interaction.response.defer(ephemeral=staff)
     conversazione = await testo_canale(interaction.channel, MESSAGGI_LETTI, max_caratteri=6000)
     if not conversazione:
-        await interaction.followup.send("Nel ticket non c'è ancora testo da leggere.", ephemeral=True)
+        await interaction.followup.send(await testo_per(interaction, "ai_ticket_ai_nel_ticket_non_c_e_ancora_testo_da"), ephemeral=True)
         return
     conoscenza = await conoscenza_del_server(interaction.guild_id)
     base = f"\n\nBase di conoscenza:\n{conoscenza}" if conoscenza else "\n\nBase di conoscenza: vuota."
     lingua = riconosci_lingua(conversazione)
+    # Il ticket lo vede tutto lo staff e chi lo ha aperto: se la risposta non è privata decide la lingua del server.
+    lingua_ui = await lingua_interazione(interaction, pubblica=not staff)
     if not staff:
         risposta, locale = await chiedi(richiesta_da(
             interaction, "ticket_utente", "testo", conversazione, fascia="media",
             istruzioni=ISTRUZIONI["ticket_utente"] + base, messaggi_utenti=True, lingua=lingua, riusa=False,
         ))
-        testo = risposta.testo if risposta else f"{locale}\nLo staff ti risponderà a breve."
-        embed = embed_risposta("Assistente", testo)
-        embed.set_footer(text="Risposta automatica: lo staff la controllerà")
+        testo = risposta.testo if risposta else f"{locale}\n{t('ai_ticket_ai_staff_rispondera_a_breve', lingua_ui)}"
+        embed = embed_risposta(t("ai_ticket_ai_assistente", lingua_ui), testo, lingua=lingua_ui)
+        embed.set_footer(text=t("ai_ticket_ai_risposta_automatica_lo_staff_la", lingua_ui))
         await interaction.followup.send(embed=embed, allowed_mentions=NESSUNA_MENZIONE)
         return
     bozza, locale = await chiedi(richiesta_da(
@@ -92,8 +97,8 @@ async def rispondi_assistente(interaction: discord.Interaction) -> None:
         interaction, "ticket_smista", "giudizio", conversazione, fascia="media",
         istruzioni=ISTRUZIONI["ticket_smista"], messaggi_utenti=True, riusa=False,
     ))
-    embed = embed_risposta("Bozza di risposta", bozza.testo)
-    embed.add_field(name="Smistamento", value=testo_smistamento(estrai_json(smista.testo) if smista else None), inline=False)
+    embed = embed_risposta(t("ai_ticket_ai_bozza_di_risposta", lingua_ui), bozza.testo, lingua=lingua_ui)
+    embed.add_field(name=t("ai_ticket_ai_smistamento", lingua_ui), value=testo_smistamento(estrai_json(smista.testo) if smista else None, lingua_ui), inline=False)
     await interaction.followup.send(embed=embed, ephemeral=True)
 
 
@@ -134,8 +139,9 @@ class AiTicketCog(CogConGruppi, commands.Cog):
         if risposta is None or not risposta.testo.strip():
             await ai_ticket_repo.rilascia_risposta(channel.id)  # AI ferma: si riprova al prossimo messaggio
             return False
-        embed = embed_risposta("Assistente", risposta.testo)
-        embed.set_footer(text="Risposta automatica: lo staff la controllerà e ti risponderà di persona")
+        lingua_ui = await lingua_risposta(ticket.guild_id, pubblica=True)  # lo leggono tutti nel ticket
+        embed = embed_risposta(t("ai_ticket_ai_assistente", lingua_ui), risposta.testo, lingua=lingua_ui)
+        embed.set_footer(text=t("ai_ticket_ai_risposta_automatica_lo_staff_la_2", lingua_ui))
         try:
             await channel.send(embed=embed, allowed_mentions=NESSUNA_MENZIONE)
         except discord.HTTPException:
@@ -172,7 +178,11 @@ class AiTicketCog(CogConGruppi, commands.Cog):
         destinazione = await router.destinazione(guild, router.TIPO_EVENTI, predefinito)
         if destinazione is None:
             return
-        embed = embed_risposta(f"Riassunto del ticket #{(ticket.ticket_number or 0):04d}", pulisci_uscita(risposta.testo, 3500))
+        lingua_ui = await lingua_risposta(guild.id, pubblica=True)  # va nel canale dei log: decide il server
+        embed = embed_risposta(
+            t("ai_ticket_ai_riassunto_del_ticket", lingua_ui, numero=f"{(ticket.ticket_number or 0):04d}"),
+            pulisci_uscita(risposta.testo, 3500), lingua=lingua_ui,
+        )
         await router.invia_a(destinazione, guild, router.TIPO_EVENTI, embed=embed, allowed_mentions=NESSUNA_MENZIONE)
 
     @comando_di_gruppo("admin-ai", nome="riassunto-ticket", descrizione="Accende o spegne il riassunto AI nel log alla chiusura di un ticket.", sottogruppo=SOTTO_STAFF)
@@ -181,11 +191,13 @@ class AiTicketCog(CogConGruppi, commands.Cog):
     async def riassunto_cmd(self, interaction: discord.Interaction, pannello: app_commands.Range[str, 1, 50], attiva: bool) -> None:
         panel = await ticket_form_repo.pannello_per_nome(interaction.guild_id, pannello.strip())
         if panel is None:
-            await interaction.response.send_message(f"Nessun pannello chiamato **{pannello.strip()[:100]}**.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_ticket_ai_nessun_pannello_chiamato", pannello=pannello.strip()[:100]), ephemeral=True)
             return
         await ai_ticket_repo.imposta_riassunto(interaction.guild_id, panel.id, attiva)
         await interaction.response.send_message(
-            f"Riassunto AI alla chiusura {'acceso' if attiva else 'spento'} per **{panel.name[:100]}**. Serve l'AI accesa nel server.", ephemeral=True,
+            await testo_per(
+                interaction, "ai_ticket_ai_riassunto_acceso" if attiva else "ai_ticket_ai_riassunto_spento", pannello=panel.name[:100],
+            ), ephemeral=True,
         )
 
     @commands.Cog.listener()
@@ -213,11 +225,14 @@ class AiTicketCog(CogConGruppi, commands.Cog):
     async def prima_risposta_cmd(self, interaction: discord.Interaction, pannello: app_commands.Range[str, 1, 50], attiva: bool) -> None:
         panel = await ticket_form_repo.pannello_per_nome(interaction.guild_id, pannello.strip())
         if panel is None:
-            await interaction.response.send_message(f"Nessun pannello chiamato **{pannello.strip()[:100]}**.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "ai_ticket_ai_nessun_pannello_chiamato", pannello=pannello.strip()[:100]), ephemeral=True)
             return
         await ai_ticket_repo.imposta_prima_risposta(interaction.guild_id, panel.id, attiva)
         await interaction.response.send_message(
-            f"Prima risposta automatica {'accesa' if attiva else 'spenta'} per **{panel.name[:100]}**. Serve l'AI accesa nel server.", ephemeral=True,
+            await testo_per(
+                interaction, "ai_ticket_ai_prima_risposta_accesa" if attiva else "ai_ticket_ai_prima_risposta_spenta",
+                pannello=panel.name[:100],
+            ), ephemeral=True,
         )
 
     @comando_di_gruppo("ticket", nome="assistente", descrizione="Risposta dell'assistente AI (per lo staff: bozza e smistamento).")

@@ -25,6 +25,7 @@ from core.data_registry import GIORNI_DOPO_USCITA
 from core.nsfw_filter_logic import canale_ammesso
 from core.repositories.nsfw_repo import NsfwAutopost, nsfw_repo
 from core.giro_periodico import giro_periodico
+from core.i18n import lingua_risposta
 
 logger = logging.getLogger("iyokai.nsfw_autopost")
 
@@ -50,7 +51,7 @@ async def esegui_uno(
     else:
         esito = await servizio.scegli(voce.guild_id, voce.tag)
     if not isinstance(esito, str):
-        esito = await servizio.pubblica(canale, esito, vista())
+        esito = await servizio.pubblica(canale, esito, vista(), await lingua_risposta(voce.guild_id, pubblica=True))
     if not isinstance(esito, str):
         await nsfw_repo.rimanda_autopost(
             voce.guild_id, voce.channel_id, adesso + timedelta(minutes=voce.intervallo_minuti), 0

@@ -312,7 +312,7 @@ class CommandSearchCog(commands.Cog):
         if view is None and extra_ai.bottoni:
             view = assistente.AssistenteView([])
         if view is not None:
-            apri = bottone_configurazione(config.WEB_PANEL_PUBLIC_URL, guild_id, citati)
+            apri = bottone_configurazione(config.WEB_PANEL_PUBLIC_URL, guild_id, citati, await lingua_interazione(interaction))
             if apri is not None:
                 view.add_item(apri)
             for b in extra_ai.bottoni:

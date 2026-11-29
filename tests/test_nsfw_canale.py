@@ -7,6 +7,7 @@ segnalazione che blocca in tutti i server, pubblicazione automatica, albero
 separato e nessun effetto sul bot principale.
 """
 
+from core.i18n import t
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
@@ -121,7 +122,7 @@ async def test_invio_rifiutato_se_il_canale_non_e_nsfw(repo, fonti):
     scelta = await servizio.scegli(GUILD, "amateur")
     canale = _canale(nsfw=False)
     esito = await servizio.pubblica(canale, scelta, None)
-    assert esito == servizio.CANALE_NON_AMMESSO
+    assert esito == t(servizio.CANALE_NON_AMMESSO, "it")  # il servizio traduce la chiave
     canale.send.assert_not_awaited()
 
 
@@ -225,7 +226,7 @@ async def test_cerca_rifiuta_un_canale_non_nsfw_senza_lavorare(repo, fonti):
     interazione = fake_interaction(channel=_canale(nsfw=False))
     await cog.cerca.callback(cog, interazione, "amateur")
     interazione.response.send_message.assert_awaited_once()
-    assert interazione.response.send_message.await_args.args[0] == servizio.CANALE_NON_AMMESSO
+    assert interazione.response.send_message.await_args.args[0] == t(servizio.CANALE_NON_AMMESSO, "it")
     interazione.response.defer.assert_not_awaited()
     assert fonti.scaricati == []
 

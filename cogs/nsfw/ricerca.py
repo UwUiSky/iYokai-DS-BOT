@@ -19,7 +19,7 @@ from discord.ext import commands
 
 from core import nsfw_servizio as servizio
 from core.config import config
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, testo_per
 from core.nsfw_bot import e_istanza_nsfw
 from core.nsfw_filter_logic import MAX_TAG_PERMESSI, canale_ammesso
 from core.ui_base import BaseView
@@ -27,11 +27,7 @@ from core.ui_base import BaseView
 logger = logging.getLogger("iyokai.nsfw")
 
 ID_SEGNALA = "nsfw:segnala"
-AVVISO_ATTIVA = (
-    "Accendendo l'istanza confermi che questo server segue le regole di Discord sui contenuti per adulti: "
-    "solo canali vietati ai minori, nessun minore tra i membri che li vedono. I contenuti arrivano solo da "
-    "fonti che dichiarano età e consenso, e passano la lista vietata fissa e la lista permessa del server."
-)
+AVVISO_ATTIVA = "nsfw_ricerca_avviso_attiva"  # chiave del testo di conferma: si traduce al momento dell'uso
 
 
 class VistaSegnala(BaseView):
@@ -54,10 +50,9 @@ class VistaSegnala(BaseView):
         except discord.HTTPException:
             pass
         invio, ovunque = esito
-        dove = "in tutti i server" if ovunque else "in questo server"
+        dove = await testo_per(interaction, "nsfw_ricerca_dove_tutti" if ovunque else "nsfw_ricerca_dove_questo")
         await interaction.followup.send(
-            f"Contenuto tolto e bloccato {dove}. Se pensi che sia illegale, segnalalo anche a Discord: "
-            "https://dis.gd/request",
+            await testo_per(interaction, "nsfw_ricerca_contenuto_tolto_e_bloccato_se", dove=dove),
             ephemeral=True,
         )
         if ovunque:  # oltre il tetto niente DM all'owner: il bottone non diventa un modo per riempirgli i DM
@@ -111,14 +106,16 @@ class NsfwCog(commands.Cog):
     @app_commands.checks.cooldown(1, 15, key=lambda i: i.user.id)
     async def cerca(self, interaction: discord.Interaction, tag: app_commands.Range[str, 2, 32]) -> None:
         if not canale_ammesso(interaction.channel):
-            await interaction.response.send_message(servizio.CANALE_NON_AMMESSO, ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, servizio.CANALE_NON_AMMESSO), ephemeral=True)
             return
         await interaction.response.defer(ephemeral=True, thinking=True)
-        scelta = await servizio.scegli(interaction.guild.id, tag)
+        scelta = await servizio.scegli(interaction.guild.id, tag, lingua=await lingua_interazione(interaction))
         if isinstance(scelta, str):
             await interaction.followup.send(scelta, ephemeral=True)
             return
-        esito = await servizio.pubblica(interaction.channel, scelta, vista_pubblicazione())
+        esito = await servizio.pubblica(
+            interaction.channel, scelta, vista_pubblicazione(), await lingua_interazione(interaction, pubblica=True),
+        )
         await interaction.followup.send(await testo_per(interaction, "ricerca_pubblicato") if not isinstance(esito, str) else esito, ephemeral=True)
 
     cerca.autocomplete("tag")(_tag_permessi)
@@ -136,10 +133,10 @@ class NsfwCog(commands.Cog):
         if not await self._solo_staff(interaction):
             return
         if accesa and not conferma:
-            await interaction.response.send_message(AVVISO_ATTIVA + "\nRipeti il comando con `conferma: True`.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "nsfw_ricerca_ripeti_il_comando_con_conferma", avviso_attiva=await testo_per(interaction, AVVISO_ATTIVA)), ephemeral=True)
             return
         await servizio.imposta_attivo(interaction.guild.id, accesa, interaction.user.id)
-        testo = "Istanza NSFW accesa." if accesa else "Istanza NSFW spenta: anche le pubblicazioni automatiche sono ferme."
+        testo = "Istanza NSFW accesa." if accesa else await testo_per(interaction, "nsfw_ricerca_istanza_nsfw_spenta_anche_le")
         await interaction.response.send_message(testo, ephemeral=True)
 
     @admin.command(name="tag-aggiungi", description="Aggiunge un tag alla lista permessa del server.")
@@ -147,7 +144,7 @@ class NsfwCog(commands.Cog):
     async def tag_aggiungi(self, interaction: discord.Interaction, tag: app_commands.Range[str, 2, 32]) -> None:
         if not await self._solo_staff(interaction):
             return
-        _ok, testo = await servizio.aggiungi_tag(interaction.guild.id, tag)
+        _ok, testo = await servizio.aggiungi_tag(interaction.guild.id, tag, await lingua_interazione(interaction))
         await interaction.response.send_message(testo, ephemeral=True)
 
     @admin.command(name="tag-togli", description="Toglie un tag dalla lista permessa del server.")
@@ -155,7 +152,7 @@ class NsfwCog(commands.Cog):
     async def tag_togli(self, interaction: discord.Interaction, tag: app_commands.Range[str, 2, 32]) -> None:
         if not await self._solo_staff(interaction):
             return
-        _ok, testo = await servizio.togli_tag(interaction.guild.id, tag)
+        _ok, testo = await servizio.togli_tag(interaction.guild.id, tag, await lingua_interazione(interaction))
         await interaction.response.send_message(testo, ephemeral=True)
 
     tag_togli.autocomplete("tag")(_tag_permessi)
@@ -173,7 +170,7 @@ class NsfwCog(commands.Cog):
     ) -> None:
         if not await self._solo_staff(interaction):
             return
-        _ok, testo = await servizio.imposta_autopost(interaction.guild.id, canale, tag, minuti, interaction.user.id)
+        _ok, testo = await servizio.imposta_autopost(interaction.guild.id, canale, tag, minuti, interaction.user.id, await lingua_interazione(interaction))
         await interaction.response.send_message(testo, ephemeral=True)
 
     autopost.autocomplete("tag")(_tag_permessi)
@@ -198,8 +195,8 @@ class NsfwCog(commands.Cog):
         embed.add_field(
             name=await testo_per(interaction, "ricerca_lista_permessa", v1=len(config_server.tag_permessi), v2=MAX_TAG_PERMESSI), value=tag[:1024], inline=False
         )
-        righe = [f"<#{a.channel_id}>: `{a.tag or 'a caso'}` ogni {a.intervallo_minuti} min" for a in autopost]
-        embed.add_field(name=await testo_per(interaction, "ricerca_pubblicazione_automatica"), value="\n".join(righe)[:1024] or "nessuna", inline=False)
+        righe = [await testo_per(interaction, "nsfw_ricerca_ogni_min", channel_id=a.channel_id, tag=a.tag or await testo_per(interaction, "nsfw_ricerca_tag_a_caso"), intervallo_minuti=a.intervallo_minuti) for a in autopost]
+        embed.add_field(name=await testo_per(interaction, "ricerca_pubblicazione_automatica"), value="\n".join(righe)[:1024] or await testo_per(interaction, "nsfw_ricerca_nessuna"), inline=False)
         embed.set_footer(text=await testo_per(interaction, "ricerca_la_lista_vietata_fissa_nel"))
         await interaction.response.send_message(embed=embed, ephemeral=True)
 
