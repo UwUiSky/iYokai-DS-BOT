@@ -20,7 +20,7 @@ from cogs.leveling._pagine import invia_lista
 from cogs.leveling.leveling import _comando_rifiutato
 from core.moderation_shadowban import add_roles_se_libero
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog, SOTTOGRUPPI
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, testo_per
 from core.reputazione_logic import bersaglio_del_grazie, puo_agire, puo_togliere
 from core.repositories.reputazione_repo import MAX_PREMI, reputazione_repo
 from core.role_safety import check_role_assignable
@@ -269,7 +269,7 @@ class ReputazioneCog(CogConGruppi, commands.Cog):
         if ruolo is None:
             await interaction.response.send_message(await testo_per(interaction, "rep_serve_ruolo"), ephemeral=True)
             return
-        motivo = check_role_assignable(interaction.guild, ruolo, interaction.user, self_service=True)
+        motivo = check_role_assignable(interaction.guild, ruolo, interaction.user, self_service=True, lingua=await lingua_interazione(interaction))
         if motivo:
             await interaction.response.send_message(motivo[:1900], ephemeral=True)
             return

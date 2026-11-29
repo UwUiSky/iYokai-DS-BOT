@@ -15,6 +15,7 @@ from enum import Enum
 
 import asyncpg
 
+from core.i18n import ErroreTesto
 from core.repositories.guild_chest_repo import REASON_STIPENDIO_TASSA, deposit_in
 from core.repositories.leveling_repo import add_coins_in
 
@@ -48,7 +49,7 @@ class StipendiRepository:
     async def imposta(self, guild_id: int, role_id: int, importo: int, in_banca: bool) -> bool:
         """Imposta lo stipendio di un ruolo (massimo 10 per server). False se il server è pieno."""
         if importo == 0 or abs(importo) > 100_000:
-            raise ValueError("Importo non valido.")
+            raise ErroreTesto("eco_importo_non_valido")
         async with self._pool.acquire() as conn:
             async with conn.transaction():
                 await conn.execute("SELECT pg_advisory_xact_lock($1)", guild_id)

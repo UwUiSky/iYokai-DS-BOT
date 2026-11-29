@@ -20,7 +20,7 @@ from discord.ext import commands
 
 from cogs.leveling.leveling import LevelingCog, _comando_rifiutato
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
-from core.i18n import lingua_risposta, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_errore, testo_per
 from core.repositories.lasciti_repo import DURATA_SECONDI, MAX_LASCITO, lasciti_repo
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.ui_base import BaseView
@@ -141,7 +141,7 @@ class DropCog(CogConGruppi, commands.Cog):
         try:
             await leveling_settings_repo.set_options(interaction.guild.id, **campi)
         except ValueError as errore:
-            await interaction.response.send_message(f"❌ {errore}", ephemeral=True)
+            await interaction.response.send_message(f"❌ {testo_errore(errore, await lingua_interazione(interaction))}", ephemeral=True)
             return
         await interaction.response.send_message(await testo_per(interaction, "eco_salvato"), ephemeral=True)
 

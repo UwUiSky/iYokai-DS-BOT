@@ -19,7 +19,7 @@ from discord.ext import commands
 from cogs.leveling.leveling import IdOggetto, _comando_rifiutato
 from core.moderation_shadowban import add_roles_se_libero
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
-from core.i18n import testo_guild, testo_per
+from core.i18n import lingua_interazione, t, testo_errore, testo_guild, testo_per
 from core.creature_logic import MAX_CREATURE
 from core.leveling_azzera_logic import nome_confermato
 from datetime import datetime, timezone
@@ -77,7 +77,8 @@ class InventarioCog(CogConGruppi, commands.Cog):
             extra = await testo_guild(guild, "inv_azione_monete", monete=item.azione_valore, saldo=saldo)
         elif item.azione in ("ruolo_dai", "ruolo_togli"):
             ruolo = guild.get_role(item.azione_valore)
-            motivo = "ruolo non trovato" if ruolo is None else check_role_assignable(guild, ruolo, interaction.user, self_service=True)
+            lingua = await lingua_interazione(interaction)
+            motivo = t("rolesafety_ruolo_non_trovato", lingua) if ruolo is None else check_role_assignable(guild, ruolo, interaction.user, self_service=True, lingua=lingua)
             if motivo is not None:  # prima di consumare: se il ruolo non si può dare il pezzo resta
                 await interaction.response.send_message(f"❌ {motivo}", ephemeral=True)
                 return
@@ -128,14 +129,14 @@ class InventarioCog(CogConGruppi, commands.Cog):
         else:
             valore = monete if azione.value == "monete" else (ruolo.id if ruolo else None)
         if ruolo is not None and azione.value in ("ruolo_dai", "ruolo_togli"):
-            motivo = check_role_assignable(interaction.guild, ruolo, interaction.user, self_service=True)
+            motivo = check_role_assignable(interaction.guild, ruolo, interaction.user, self_service=True, lingua=await lingua_interazione(interaction))
             if motivo is not None:
                 await interaction.response.send_message(f"❌ {motivo}", ephemeral=True)
                 return
         try:
             trovato = await shop_repo.imposta_azione(item_id, interaction.guild.id, azione.value, valore)
         except ValueError as errore:
-            await interaction.response.send_message(f"❌ {errore}", ephemeral=True)
+            await interaction.response.send_message(f"❌ {testo_errore(errore, await lingua_interazione(interaction))}", ephemeral=True)
             return
         await interaction.response.send_message(await testo_per(interaction, "eco_salvato" if trovato else "inv_oggetto_inesistente"), ephemeral=True)
 

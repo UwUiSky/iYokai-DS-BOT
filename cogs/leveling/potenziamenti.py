@@ -18,7 +18,7 @@ from discord.ext import commands
 from cogs.leveling.leveling import _comando_rifiutato
 from cogs.leveling.rischio import _SG_CONTO, _SG_RISCHIO
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.leveling_logic import BONUS_PER_LIVELLO, LIVELLI_POTENZIAMENTO, costo_potenziamento, tasso_del_giorno
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.repositories.potenziamenti_repo import potenziamenti_repo
@@ -79,19 +79,21 @@ class PotenziamentiCog(CogConGruppi, commands.Cog):
             return
         i = (await leveling_settings_repo.get_config(interaction.guild.id)).impostazioni
         tasso = tasso_del_giorno(interaction.guild.id, datetime.now(timezone.utc).date())
+        lingua = await lingua_interazione(interaction)
+        bonus = t("pot_guad_bonus_serie", lingua, n=i.daily_bonus_serie) if i.daily_bonus_serie else ""
         righe = [
-            f"`/monete daily` {i.daily_coins} ogni {i.daily_ore} h" + (f" (+{i.daily_bonus_serie} per giorno di fila)" if i.daily_bonus_serie else ""),
-            f"`/monete work` {i.work_min}-{i.work_max} ogni {i.work_attesa_min} min",
+            t("pot_guad_daily", lingua, monete=i.daily_coins, ore=i.daily_ore, bonus=bonus),
+            t("pot_guad_work", lingua, minimo=i.work_min, massimo=i.work_max, attesa=i.work_attesa_min),
         ]
         if i.settimanale_coins:
-            righe.append(f"`/monete settimanale` {i.settimanale_coins}")
+            righe.append(t("pot_guad_settimanale", lingua, monete=i.settimanale_coins))
         if i.mensile_coins:
-            righe.append(f"`/monete mensile` {i.mensile_coins}")
-        righe.append("`/monete rischio cerca`: " + ", ".join(f"{n} {v[1]}-{v[2]} ({v[0]}%)" for n, v in LUOGHI.items()))
-        righe.append("`/monete rischio elemosina`: 1-10 · `colpo`, `avventura`: premio da un multiplo della paga del lavoro")
+            righe.append(t("pot_guad_mensile", lingua, monete=i.mensile_coins))
+        righe.append(t("pot_guad_cerca", lingua, luoghi=", ".join(f"{n} {v[1]}-{v[2]} ({v[0]}%)" for n, v in LUOGHI.items())))
+        righe.append(t("pot_guad_elemosina", lingua))
         if i.msg_coins:
-            righe.append(f"Messaggi nei canali scelti: {i.msg_coins} ogni {i.msg_coins_pausa}s (massimo {i.msg_coins_tetto} al giorno)")
-        righe.append(f"Rivendita di oggi: {tasso}% del prezzo")
+            righe.append(t("pot_guad_messaggi", lingua, monete=i.msg_coins, pausa=i.msg_coins_pausa, tetto=i.msg_coins_tetto))
+        righe.append(t("pot_guad_rivendita", lingua, tasso=tasso))
         await interaction.response.send_message("\n".join(righe)[:3900], ephemeral=True)
 
 

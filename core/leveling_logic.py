@@ -30,6 +30,8 @@ import unicodedata
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
+from core.i18n import ErroreTesto
+
 
 def period_key(when: datetime | None = None) -> str:
     """
@@ -795,11 +797,11 @@ def nome_moneta_valido(nome: str) -> str:
     """ECO-001: il nome ripulito, o ValueError. Niente a capo né menzioni: finisce in tanti messaggi."""
     pulito = " ".join(nome.split())
     if not 1 <= len(pulito) <= MAX_NOME_MONETA:
-        raise ValueError(f"Il nome della moneta deve avere da 1 a {MAX_NOME_MONETA} caratteri.")
+        raise ErroreTesto("lset_moneta_lunghezza", massimo=MAX_NOME_MONETA)
     if any(c in pulito for c in "@#`*_~|<>[]"):
-        raise ValueError("Il nome della moneta non può contenere simboli di formattazione o menzioni.")
+        raise ErroreTesto("lset_moneta_simboli")
     if contiene_emoji(pulito):
-        raise ValueError("Il nome della moneta è solo testo: niente emoji. L'immagine si carica a parte.")
+        raise ErroreTesto("lset_moneta_emoji")
     return pulito
 
 

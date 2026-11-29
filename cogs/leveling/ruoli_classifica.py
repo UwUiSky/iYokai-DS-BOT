@@ -21,7 +21,7 @@ from cogs.leveling.leveling import MODULE_LEVELING, _comando_rifiutato
 from core.moderation_shadowban import add_roles_se_libero
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, testo_per
 from core.leveling_ruoli_classifica_logic import FASCE, differenze, fasce_degli_utenti
 from core.repositories.leveling_repo import leveling_repo
 from core.repositories.leveling_ruoli_classifica_repo import leveling_ruoli_classifica_repo
@@ -75,7 +75,7 @@ class RuoliClassificaCog(CogConGruppi, commands.Cog):
         if interaction.user.id != guild.owner_id and ruolo.position >= interaction.user.top_role.position:
             await interaction.response.send_message(await testo_per(interaction, "rcl_sopra_di_te"), ephemeral=True)
             return
-        motivo = check_role_assignable(guild, ruolo, guild.me, self_service=True)
+        motivo = check_role_assignable(guild, ruolo, guild.me, self_service=True, lingua=await lingua_interazione(interaction))
         if motivo is not None:
             await interaction.response.send_message(
                 await testo_per(interaction, "rcl_non_assegnabile", motivo=motivo), ephemeral=True,

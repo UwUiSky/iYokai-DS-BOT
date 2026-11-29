@@ -19,6 +19,7 @@ from enum import Enum
 
 import asyncpg
 
+from core.i18n import ErroreTesto
 from core.repositories.leveling_repo import refund_coins_in, spend_coins_in
 
 
@@ -178,7 +179,7 @@ class ShopRepository:
     ) -> int:
         name = name.strip()
         if not name:
-            raise ValueError("Il nome non può essere vuoto né di soli spazi.")
+            raise ErroreTesto("shop_nome_vuoto")
         _controlla_campi_catalogo(
             sort_order=sort_order, category=category, reply_text=reply_text,
             role_duration_hours=role_duration_hours,
@@ -215,16 +216,16 @@ class ShopRepository:
         """
         for nome, valore in campi.items():
             if nome not in _CAMPI_MODIFICABILI:
-                raise ValueError(f"Campo non modificabile: {nome}")
+                raise ErroreTesto("shop_campo_non_modificabile", nome=nome)
             if nome == "name":
                 valore = valore.strip() if valore else ""
                 if not (valore and len(valore) <= MAX_NOME):
-                    raise ValueError(f"Il nome deve avere da 1 a {MAX_NOME} caratteri (non solo spazi).")
+                    raise ErroreTesto("shop_nome_lunghezza", massimo=MAX_NOME)
                 campi[nome] = valore
             if nome == "price" and not (1 <= valore <= MAX_PREZZO):
-                raise ValueError(f"Il prezzo deve stare tra 1 e {MAX_PREZZO}.")
+                raise ErroreTesto("shop_prezzo", massimo=MAX_PREZZO)
             if nome == "stock" and valore is not None and valore < 0:
-                raise ValueError("Le scorte non possono essere negative.")
+                raise ErroreTesto("shop_scorte_negative")
             if nome in ("sort_order", "category", "reply_text", "role_duration_hours"):
                 _controlla_campi_catalogo(**{nome: valore})
                 if nome in ("category", "reply_text"):
@@ -248,15 +249,15 @@ class ShopRepository:
         False se l'oggetto non esiste in quel server; ValueError per valori non validi.
         """
         if azione not in ("nessuna", "monete", "ruolo_dai", "ruolo_togli", "creatura"):
-            raise ValueError("Azione sconosciuta.")
+            raise ErroreTesto("shop_azione_sconosciuta")
         if azione == "nessuna":
             valore = None
         elif azione == "monete" and not (valore and 1 <= valore <= 100_000):
-            raise ValueError("Le monete devono stare tra 1 e 100000.")
+            raise ErroreTesto("shop_monete_range")
         elif azione == "creatura" and not (valore and 1 <= valore <= 8):
-            raise ValueError("Serve una specie di creatura (1-8).")
+            raise ErroreTesto("shop_serve_creatura")
         elif azione not in ("monete", "creatura") and not valore:
-            raise ValueError("Serve un ruolo.")
+            raise ErroreTesto("shop_serve_ruolo")
         if not 1 <= item_id <= MAX_ID_OGGETTO:
             return False
         esito = await self._pool.execute(
@@ -341,9 +342,7 @@ class ShopRepository:
                     item_id,
                 )
                 if libere + len(pulite) > MAX_RIGHE_PER_OGGETTO:
-                    raise ValueError(
-                        f"Un oggetto può avere al massimo {MAX_RIGHE_PER_OGGETTO} righe da consegnare."
-                    )
+                    raise ErroreTesto("shop_max_righe", massimo=MAX_RIGHE_PER_OGGETTO)
                 await conn.executemany(
                     "INSERT INTO shop_item_lines (guild_id, item_id, line) VALUES ($1, $2, $3)",
                     [(guild_id, item_id, r) for r in pulite],
@@ -539,11 +538,11 @@ def righe_valide(righe: list[str]) -> list[str]:
     """
     pulite = [r.strip() for r in righe if r.strip()]
     if not pulite:
-        raise ValueError("Il file non ha righe da consegnare.")
+        raise ErroreTesto("shop_file_senza_righe")
     if len(pulite) > MAX_RIGHE_PER_OGGETTO:
-        raise ValueError(f"Un oggetto può avere al massimo {MAX_RIGHE_PER_OGGETTO} righe da consegnare.")
+        raise ErroreTesto("shop_max_righe", massimo=MAX_RIGHE_PER_OGGETTO)
     if any(len(r) > MAX_LUNGHEZZA_RIGA for r in pulite):
-        raise ValueError(f"Ogni riga può avere al massimo {MAX_LUNGHEZZA_RIGA} caratteri.")
+        raise ErroreTesto("shop_riga_lunga", massimo=MAX_LUNGHEZZA_RIGA)
     return pulite
 
 
@@ -551,13 +550,13 @@ def _controlla_campi_catalogo(
     sort_order=None, category=None, reply_text=None, role_duration_hours=None
 ) -> None:
     if sort_order is not None and not 0 <= sort_order <= MAX_POSIZIONE:
-        raise ValueError(f"La posizione deve stare tra 0 e {MAX_POSIZIONE}.")
+        raise ErroreTesto("shop_posizione", massimo=MAX_POSIZIONE)
     if category is not None and len(category.strip()) > MAX_CATEGORIA:
-        raise ValueError(f"La categoria può avere al massimo {MAX_CATEGORIA} caratteri.")
+        raise ErroreTesto("shop_categoria", massimo=MAX_CATEGORIA)
     if reply_text is not None and len(reply_text.strip()) > MAX_RISPOSTA:
-        raise ValueError(f"Il testo di risposta può avere al massimo {MAX_RISPOSTA} caratteri.")
+        raise ErroreTesto("shop_risposta", massimo=MAX_RISPOSTA)
     if role_duration_hours is not None and not 1 <= role_duration_hours <= MAX_ORE_RUOLO:
-        raise ValueError(f"La durata del ruolo deve stare tra 1 e {MAX_ORE_RUOLO} ore.")
+        raise ErroreTesto("shop_durata_ruolo", massimo=MAX_ORE_RUOLO)
 
 
 def _get_pool():

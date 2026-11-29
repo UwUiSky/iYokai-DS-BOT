@@ -16,6 +16,7 @@ from dataclasses import fields
 import asyncpg
 
 from core.bounded_cache import BoundedCache
+from core.i18n import ErroreTesto
 from core.leveling_logic import (
     FATTORE_MASSIMO,
     FATTORE_MINIMO,
@@ -143,19 +144,19 @@ class LevelingSettingsRepository:
         """
         for nome, valore in campi.items():
             if nome not in _CAMPI_NOTI:
-                raise ValueError(f"Impostazione sconosciuta: {nome}")
+                raise ErroreTesto("lset_sconosciuta", nome=nome)
             if nome in LIMITI_IMPOSTAZIONI:
                 minimo, massimo = LIMITI_IMPOSTAZIONI[nome]
                 if not minimo <= valore <= massimo:
-                    raise ValueError(f"{nome} deve stare tra {minimo} e {massimo}.")
+                    raise ErroreTesto("lset_fuori_limiti", nome=nome, minimo=minimo, massimo=massimo)
             if nome in _MODI and valore not in _MODI[nome]:
-                raise ValueError(f"Valore non valido per {nome}: {valore}")
+                raise ErroreTesto("lset_valore_non_valido", nome=nome, valore=valore)
             if nome == "levelup_testo" and (not isinstance(valore, str) or len(valore) > MAX_TESTO_ANNUNCIO):
-                raise ValueError(f"Il testo dell'annuncio può avere al massimo {MAX_TESTO_ANNUNCIO} caratteri.")
+                raise ErroreTesto("lset_annuncio_lungo", massimo=MAX_TESTO_ANNUNCIO)
             if nome == "card_colore" and valore not in ("", "auto") and colore_valido(valore) != valore:
-                raise ValueError("Il colore deve essere #RRGGBB oppure «auto».")
+                raise ErroreTesto("lset_colore")
             if nome == "prefissi_ignorati":
-                raise ValueError("I prefissi si cambiano con aggiungi_prefisso e togli_prefisso.")
+                raise ErroreTesto("lset_prefissi")
             if nome == "currency_name":
                 campi[nome] = nome_moneta_valido(valore)
 
@@ -164,36 +165,36 @@ class LevelingSettingsRepository:
             minimo = campi.get("work_min", attuale.work_min)
             massimo = campi.get("work_max", attuale.work_max)
             if minimo > massimo:
-                raise ValueError("Il minimo del lavoro non può superare il massimo.")
+                raise ErroreTesto("lset_lavoro_min_max")
 
         if "text_xp_max" in campi or "text_xp" in campi:
             attuale = (await self.get_config(guild_id, fresco=True)).impostazioni
             minimo = campi.get("text_xp", attuale.text_xp)
             massimo = campi.get("text_xp_max", attuale.text_xp_max)
             if massimo and massimo < minimo:
-                raise ValueError("Il massimo di XP per messaggio non può essere sotto il minimo.")
+                raise ErroreTesto("lset_xp_max_sotto_min")
 
         if "pay_min" in campi or "pay_max" in campi:
             attuale = (await self.get_config(guild_id)).impostazioni
             minimo = campi.get("pay_min", attuale.pay_min)
             massimo = campi.get("pay_max", attuale.pay_max)
             if minimo and massimo and minimo > massimo:
-                raise ValueError("Il minimo di /monete pay non può superare il massimo.")
+                raise ErroreTesto("lset_pay_min_max")
 
         if "drop_min" in campi or "drop_max" in campi:
             attuale = (await self.get_config(guild_id, fresco=True)).impostazioni
             if campi.get("drop_min", attuale.drop_min) > campi.get("drop_max", attuale.drop_max):
-                raise ValueError("L'importo minimo del drop non può superare il massimo.")
+                raise ErroreTesto("lset_drop_min_max")
 
         if "puntata_min" in campi or "puntata_max" in campi:
             attuale = (await self.get_config(guild_id, fresco=True)).impostazioni
             if campi.get("puntata_min", attuale.puntata_min) > campi.get("puntata_max", attuale.puntata_max):
-                raise ValueError("La puntata minima non può superare la massima.")
+                raise ErroreTesto("lset_puntata_min_max")
 
         if campi.get("levelup_mode") == "canale_scelto" and not campi.get("levelup_channel_id"):
             attuale = (await self.get_config(guild_id)).impostazioni.levelup_channel_id
             if attuale is None:
-                raise ValueError("Per annunciare in un canale scelto serve il canale.")
+                raise ErroreTesto("lset_canale_scelto")
             campi["levelup_channel_id"] = attuale
 
         if campi:
@@ -211,9 +212,9 @@ class LevelingSettingsRepository:
             except asyncpg.CheckViolationError as errore:
                 # Ultima parola al database: due modifiche insieme non rompono min <= max.
                 if "work_ordine" in str(errore):
-                    raise ValueError("Il minimo del lavoro non può superare il massimo.") from errore
+                    raise ErroreTesto("lset_lavoro_min_max") from errore
                 if "puntata_ordine" in str(errore):
-                    raise ValueError("La puntata minima non può superare la massima.") from errore
+                    raise ErroreTesto("lset_puntata_min_max") from errore
                 raise
             self._invalida(guild_id)
         return (await self.get_config(guild_id)).impostazioni
@@ -266,7 +267,7 @@ class LevelingSettingsRepository:
         transazione (due cambi insieme si mettono in fila). Restituisce quante righe sono cambiate.
         """
         if formula not in FORMULE:
-            raise ValueError(f"Formula sconosciuta: {formula}")
+            raise ErroreTesto("lset_formula", formula=formula)
         cambiate = 0
         async with self._pool.acquire() as conn:
             async with conn.transaction():
@@ -312,12 +313,12 @@ class LevelingSettingsRepository:
         possibile.
         """
         if kind not in TIPI_REGOLA:
-            raise ValueError(f"Tipo di regola sconosciuto: {kind}")
+            raise ErroreTesto("lset_regola_sconosciuta", kind=kind)
         if kind in TIPI_REGOLA_CON_FATTORE:
             if factor is None or not FATTORE_MINIMO <= factor <= FATTORE_MASSIMO:
-                raise ValueError(f"Il fattore deve stare tra {FATTORE_MINIMO} e {FATTORE_MASSIMO}.")
+                raise ErroreTesto("lset_fattore", minimo=FATTORE_MINIMO, massimo=FATTORE_MASSIMO)
         elif factor is not None:
-            raise ValueError("Questo tipo di regola non ha un fattore.")
+            raise ErroreTesto("lset_senza_fattore")
 
         async with self._pool.acquire() as conn:
             async with conn.transaction():

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncpg
 
+from core.i18n import ErroreTesto
 from core.repositories.leveling_repo import add_coins_in, refund_coins_in, spend_coins_in
 
 MAX_LASCITO = 1_000_000
@@ -28,7 +29,7 @@ class LascitiRepository:
     async def lascia(self, guild_id: int, user_id: int, importo: int) -> int | None:
         """Toglie `importo` a chi lascia e scrive il lascito. Restituisce l'id, o None se il saldo non basta."""
         if not 1 <= importo <= MAX_LASCITO:
-            raise ValueError("Importo non valido.")
+            raise ErroreTesto("eco_importo_non_valido")
         async with self._pool.acquire() as conn:
             async with conn.transaction():
                 if not await spend_coins_in(conn, guild_id, user_id, importo):

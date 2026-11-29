@@ -119,6 +119,29 @@ def t(key: str, language: str | None = None, **valori: Any) -> str:
     return testo
 
 
+class ErroreTesto(ValueError):
+    """
+    Un errore da dire a chi ha scritto il comando: porta la CHIAVE del testo e i suoi segnaposto, non la frase.
+    Chi lo cattura lo traduce con `errore.testo(lingua)` (o `testo_errore(errore, lingua)`).
+    `str(errore)` è la chiave: se qualcuno lo mostra senza tradurre si vede la chiave, mai una frase sbagliata.
+    """
+
+    def __init__(self, chiave: str, **valori: Any) -> None:
+        super().__init__(chiave)
+        self.chiave = chiave
+        self.valori = valori
+
+    def testo(self, lingua: str | None = None) -> str:
+        return t(self.chiave, lingua, **self.valori)
+
+
+def testo_errore(errore: BaseException, lingua: str | None = None) -> str:
+    """Il testo di un errore nella lingua richiesta: tradotto se è un `ErroreTesto`, altrimenti com'è."""
+    if isinstance(errore, ErroreTesto):
+        return errore.testo(lingua)
+    return str(errore)
+
+
 def lingua_valida(codice: Any) -> bool:
     """Una lingua che si può salvare: ha testi tradotti (it, en, e le nuove quando avranno testi)."""
     return isinstance(codice, str) and codice in lingue_disponibili()

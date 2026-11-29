@@ -34,7 +34,7 @@ from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo, to
 from core.database import db
 from core import livelli_funzione
 from core.bounded_cache import BoundedCache
-from core.i18n import lingua_interazione, lingua_risposta, lingua_server, t, testo_guild, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, lingua_server, t, testo_errore, testo_guild, testo_per
 from core.role_safety import check_role_assignable
 from core.lore_nomi_logic import titolo_livello
 from core.repositories.ai_repo import ai_repo
@@ -2143,7 +2143,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
         if not isinstance(interaction.user, discord.Member):
             return
 
-        motivo_rifiuto = check_role_assignable(guild, role, interaction.user, self_service=True)
+        motivo_rifiuto = check_role_assignable(guild, role, interaction.user, self_service=True, lingua=await lingua_interazione(interaction))
         if motivo_rifiuto is not None:
             await interaction.response.send_message(motivo_rifiuto, ephemeral=True)
             return
@@ -2441,7 +2441,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
                     ephemeral=True,
                 )
                 return
-            motivo_rifiuto = check_role_assignable(guild, ruolo_shop, guild.me, self_service=True)
+            motivo_rifiuto = check_role_assignable(guild, ruolo_shop, guild.me, self_service=True, lingua=await lingua_interazione(interaction))
             if motivo_rifiuto is not None:
                 await interaction.response.send_message(
                     await testo_per(interaction, "leveling_questo_oggetto_non_e_piu", motivo_rifiuto=motivo_rifiuto),
@@ -2566,7 +2566,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             return
 
         if role is not None and isinstance(interaction.user, discord.Member):
-            motivo_rifiuto = check_role_assignable(guild, role, interaction.user, self_service=True)
+            motivo_rifiuto = check_role_assignable(guild, role, interaction.user, self_service=True, lingua=await lingua_interazione(interaction))
             if motivo_rifiuto is not None:
                 await interaction.response.send_message(motivo_rifiuto, ephemeral=True)
                 return
@@ -2595,7 +2595,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             )
             aggiunte = await shop_repo.add_lines(item_id, guild.id, righe_file) if righe_file else None
         except ValueError as errore:
-            await _rispondi_shop(interaction, str(errore), righe is not None)
+            await _rispondi_shop(interaction, testo_errore(errore, await lingua_interazione(interaction)), righe is not None)
             return
         testo = await testo_per(interaction, "leveling_shop_aggiunto", nome=name, id=item_id)
         if aggiunte:
@@ -2712,7 +2712,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             if oggetto is not None and righe_file:
                 aggiunte = await shop_repo.add_lines(item_id, guild_id, righe_file)
         except ValueError as errore:
-            await _rispondi_shop(interaction, str(errore), righe is not None)
+            await _rispondi_shop(interaction, testo_errore(errore, await lingua_interazione(interaction)), righe is not None)
             return
         if oggetto is None:
             await _rispondi_shop(interaction, await testo_per(interaction, "leveling_shop_oggetto_non_trovato"), righe is not None)
@@ -4145,7 +4145,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             try:
                 await leveling_settings_repo.set_options(guild.id, **campi)
             except ValueError as errore:
-                await interaction.response.send_message(f"❌ {errore}", ephemeral=True)
+                await interaction.response.send_message(f"❌ {testo_errore(errore, await lingua_interazione(interaction))}", ephemeral=True)
                 return
         i = (await leveling_settings_repo.get_config(guild.id, fresco=True)).impostazioni
         if i.levelup_mode == "spento":
@@ -4351,7 +4351,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             if campi:
                 await leveling_settings_repo.set_options(guild_id, **campi)
         except ValueError as errore:
-            testo = f"❌ {errore}"
+            testo = f"❌ {testo_errore(errore, await lingua_interazione(interaction))}"
             if differita:
                 await interaction.followup.send(testo, ephemeral=True)
             else:
@@ -4458,7 +4458,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             try:
                 await leveling_settings_repo.set_options(interaction.guild.id, **campi)
             except ValueError as errore:
-                await self._rispondi_card(interaction, f"❌ {errore}")
+                await self._rispondi_card(interaction, f"❌ {testo_errore(errore, await lingua_interazione(interaction))}")
                 return
         await self._rispondi_card(interaction, await testo_per(interaction, "leveling_impostazioni_salvate"))
 
@@ -4478,7 +4478,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
         try:
             await leveling_settings_repo.set_options(interaction.guild.id, **campi)
         except ValueError as errore:
-            await interaction.response.send_message(f"❌ {errore}", ephemeral=True)
+            await interaction.response.send_message(f"❌ {testo_errore(errore, await lingua_interazione(interaction))}", ephemeral=True)
             return
         config = await leveling_settings_repo.get_config(interaction.guild.id)
         await interaction.response.send_message(

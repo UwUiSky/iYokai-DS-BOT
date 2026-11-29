@@ -19,6 +19,7 @@ from datetime import date, datetime, timezone
 import discord
 
 from core.bot_ready import attendi_bot_pronto
+from core.i18n import lingua_server, t
 from core.progressi_logic import (
     EVENTI,
     EVENTO_DAILY,
@@ -233,8 +234,11 @@ async def manda_promemoria(bot) -> int:
             except discord.HTTPException:
                 continue
         guild = bot.get_guild(guild_id)
+        lingua = await lingua_server(guild_id)  # messaggio privato fuori da un comando: lingua del server
         try:
-            await utente.send(testo_promemoria(serie, ultima, scudi, adesso, guild.name if guild else "un server"))
+            await utente.send(testo_promemoria(
+                serie, ultima, scudi, adesso, guild.name if guild else t("progressi_un_server", lingua), lingua,
+            ))
             mandati += 1
         except discord.HTTPException:
             continue  # messaggi privati chiusi
