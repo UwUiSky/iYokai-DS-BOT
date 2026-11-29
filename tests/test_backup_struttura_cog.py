@@ -12,6 +12,7 @@ import asyncio
 from types import SimpleNamespace
 
 import pytest
+from unittest.mock import AsyncMock
 
 import cogs.utility.backup as backup_module
 from cogs.utility.backup import BackupCog, ScegliPartiView
@@ -64,6 +65,7 @@ async def ambiente(monkeypatch):
     await database.run_migrations()
     repo = BackupStrutturaRepository(pool_provider=lambda: database.pool)
     monkeypatch.setattr(backup_module, "backup_struttura_repo", repo)
+    monkeypatch.setattr(backup_module, "lingua_server", AsyncMock(return_value="it"))  # niente database in questi test
     monkeypatch.setattr(backup_module, "db", database)
     yield database, repo
     for tabella in ("backup_strutture", "backup_caricamenti", "backup_registro"):
@@ -124,7 +126,7 @@ async def test_menu_delle_parti_e_caricamento_con_riepilogo_nel_canale(ambiente,
 
         async def esegui(self):
             assert await self.avanza("ruoli", 1, 1) is False
-            return SimpleNamespace(annullato=False, testo=lambda: "Creati: 1")
+            return SimpleNamespace(annullato=False, testo=lambda lingua="it": "Creati: 1")
 
     monkeypatch.setattr(backup_module.struttura, "Caricatore", _Caricatore)
     i = _interazione(owner=True)

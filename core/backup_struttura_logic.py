@@ -25,6 +25,8 @@ from typing import Awaitable, Callable
 
 import discord
 
+from core.i18n import t
+from core.testo_con_chiave import TestoConChiave, in_lingua
 from core.backup_clone_logic import _overwrite_consentito, _permessi_consentiti
 from core import backup_messages_logic as messaggi_logic
 from core.backup_mirror_logic import NOME_CANALE_OFFUSCATO
@@ -377,14 +379,14 @@ class RiepilogoCaricamento:
     annullato: bool = False
     note: list[str] = field(default_factory=list)
 
-    def testo(self) -> str:
+    def testo(self, lingua: str = "it") -> str:
         righe = [
-            f"✅ Creati: {self.creati}", f"♻️ Riusati o aggiornati: {self.riusati}",
-            f"⏭️ Saltati (limiti o permessi): {self.saltati}", f"⚠️ Non riusciti: {self.falliti}",
+            t("backup_riep_creati", lingua, n=self.creati), t("backup_riep_riusati", lingua, n=self.riusati),
+            t("backup_riep_saltati", lingua, n=self.saltati), t("backup_riep_falliti", lingua, n=self.falliti),
         ]
         if self.annullato:
-            righe.insert(0, "⏹️ Caricamento annullato: ciò che era già fatto resta.")
-        righe += [f"• {n}" for n in self.note[:10]]
+            righe.insert(0, t("backup_riep_annullato", lingua))
+        righe += [f"• {in_lingua(n, lingua)}" for n in self.note[:10]]
         return "\n".join(righe)[:4000]
 
 
@@ -532,7 +534,7 @@ class Caricatore:
         """I permessi pericolosi restano solo se il ruolo li aveva già."""
         tolti = voluti.value & PERMESSI_PERICOLOSI & ~attuali.value
         if tolti:
-            self._nota("permessi pericolosi (admin, gestione, ban…) non aggiunti a @everyone né a ruoli esistenti")
+            self._nota(TestoConChiave("backup_nota_pericolosi"))
         return discord.Permissions(voluti.value & ~tolti)
 
     async def _ruoli(self) -> None:
@@ -556,7 +558,7 @@ class Caricatore:
             try:
                 if esistente is not None and self._sopra_il_tetto(esistente):
                     self.r.saltati += 1
-                    self._nota("ruoli pari o sopra il tuo ruolo più alto: non toccati")
+                    self._nota(TestoConChiave("backup_nota_ruoli_sopra"))
                     continue
                 if esistente is not None and self._solo_mancanti:
                     self.r.riusati += 1  # c'è già: non si tocca
@@ -590,12 +592,12 @@ class Caricatore:
             for r in alti:
                 del ordine[r]
             if alti:
-                self._nota("alcuni ruoli lasciati sotto il tuo ruolo più alto")
+                self._nota(TestoConChiave("backup_nota_ruoli_sotto"))
         if ordine:
             try:
                 await self.guild.edit_role_positions(ordine, reason=MOTIVO)
             except discord.HTTPException:
-                self.r.note.append("ordine dei ruoli non impostato: sposta in alto il ruolo del bot")
+                self.r.note.append(TestoConChiave("backup_nota_ordine_ruoli"))
 
     # canali -----------------------------------------------------------
     def _overwrites(self, righe: list[dict]) -> dict:
@@ -696,7 +698,7 @@ class Caricatore:
             if "explicit_content_filter" in imp:
                 kw["explicit_content_filter"] = discord.ContentFilter(imp["explicit_content_filter"])
         except ValueError:
-            self.r.note.append("impostazioni con valori sconosciuti: saltate")
+            self.r.note.append(TestoConChiave("backup_nota_impostazioni"))
             return
         if imp.get("afk_timeout") in (60, 300, 900, 1800, 3600):
             kw["afk_timeout"] = imp["afk_timeout"]
