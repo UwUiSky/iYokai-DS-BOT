@@ -743,8 +743,7 @@ class VerifyCog(CogConGruppi, commands.Cog):
             if not await self.dai_ruoli_di_verifica(guild, member, config.verified_role_id):
                 outcome = VerifyOutcome(
                     True,
-                    "All checks passed, but I couldn't give you the role. "
-                    "Please contact the server staff.",
+                    t("verify_ruolo_non_dato", await lingua_risposta(guild.id, pubblica=True)),
                 )
 
         if outcome.success:  # VER-027: se ha collegato la verifica ai ruoli collegati di Discord, i valori si aggiornano

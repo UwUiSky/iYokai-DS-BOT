@@ -378,12 +378,11 @@ class GlobalBanCog(CogConGruppi, commands.Cog):
             return
         server, primo, ultimo = await global_ban_repo.network_summary(utente.id)
         if server == 0:
-            testo = f"Nessun server della rete ha bannato {utente.mention} con la Spam Trap."
+            testo = await testo_per(interaction, "gban_rete_nessuno", mention=utente.mention)
         else:
-            testo = (
-                f"{utente.mention} è stato bannato dalla Spam Trap da {server} server della rete "
-                f"(primo ban {discord.utils.format_dt(primo, 'd')}, ultimo {discord.utils.format_dt(ultimo, 'd')}). "
-                "Non mostro quali server: conta solo il numero."
+            testo = await testo_per(
+                interaction, "gban_rete_conteggio", mention=utente.mention, server=server,
+                primo=discord.utils.format_dt(primo, "d"), ultimo=discord.utils.format_dt(ultimo, "d"),
             )
         await interaction.response.send_message(
             testo, ephemeral=True, allowed_mentions=discord.AllowedMentions.none()

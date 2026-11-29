@@ -622,18 +622,7 @@ def _build_desired_rules(
     ]
 
 
-AVVISO_TRONCATO = (
-    "Attenzione: una o più regole hanno superato il limite di "
-    "Discord (1000 parole o 10 pattern regex per regola) e "
-    "sono state troncate. Le voci in eccesso non sono state "
-    "applicate."
-)
-AVVISO_TROPPE_REGOLE = (
-    f"Questo server ha già {MAX_KEYWORD_RULES} regole AutoMod a parole "
-    f"chiave, il massimo di Discord: non posso crearne un'altra. "
-    f"Elimina una regola dal pannello di Discord (Impostazioni server → "
-    f"AutoMod) e poi usa `/admin-automod sync`."
-)
+# I testi di avviso della sincronizzazione stanno nei file delle lingue: `amsync_troncato` e `amsync_troppe_regole`.
 
 
 def _regola_esistente(rule: discord.AutoModRule) -> ExistingRule:
@@ -659,7 +648,7 @@ def _trigger_completo(action: SyncAction) -> discord.AutoModTrigger:
     )
 
 
-async def _sync_guild(guild: discord.Guild) -> str | None:
+async def _sync_guild(guild: discord.Guild, lingua: str = "it") -> str | None:
     """
     Allinea le regole AutoMod di Discord alla configurazione salvata:
     legge le regole, calcola il piano (core/automod_sync.py) ed esegue
@@ -673,12 +662,9 @@ async def _sync_guild(guild: discord.Guild) -> str | None:
     try:
         rules = await guild.fetch_automod_rules()
     except discord.Forbidden:
-        return (
-            "Non ho i permessi per leggere/gestire le regole AutoMod "
-            "di questo server (serve Manage Server)."
-        )
+        return t("amsync_no_permessi", lingua)
     except discord.HTTPException as errore:
-        return f"Discord non mi ha fatto leggere le regole AutoMod: {str(errore)[:200]}"
+        return t("amsync_errore_lettura", lingua, errore=str(errore)[:200])
 
     # Indicizzato per nome, serve per recuperare l'oggetto AutoModRule
     # vero su cui chiamare .edit()/.delete() quando il piano lo richiede.
@@ -704,18 +690,12 @@ async def _sync_guild(guild: discord.Guild) -> str | None:
             # Un errore di Discord non deve togliere le eccezioni di prima:
             # si tengono quelle dell'ultimo sync riuscito.
             propri = codici_da_voci(last_synced_invite_allow)
-            avvisi_inviti.append(
-                "Non riesco a leggere gli inviti del server (serve Gestire server): "
-                "restano le eccezioni dell'ultimo aggiornamento riuscito."
-            )
+            avvisi_inviti.append(t("amsync_inviti_illeggibili", lingua))
         if isinstance(personalizzato, str) and personalizzato:
             propri = (personalizzato, *propri)
     inviti_ammessi, troppi_inviti = codici_ammessi(config.invite_allowed, propri)
     if troppi_inviti:
-        avvisi_inviti.append(
-            f"Gli inviti da lasciar passare sono più di {MAX_CODICI_INVITO}: "
-            f"quelli in più non sono nelle eccezioni."
-        )
+        avvisi_inviti.append(t("amsync_troppi_inviti", lingua, max=MAX_CODICI_INVITO))
 
     # Una parola oltre il limite farebbe rifiutare a Discord tutta la
     # regola: la si lascia fuori e lo si dice.
@@ -734,12 +714,9 @@ async def _sync_guild(guild: discord.Guild) -> str | None:
 
     avvisi: list[str] = list(avvisi_inviti)
     if parole_troppo_lunghe:
-        avvisi.append(
-            f"{parole_troppo_lunghe} parole superano i {MAX_KEYWORD_LENGTH} caratteri "
-            f"ammessi da Discord e non sono state applicate."
-        )
+        avvisi.append(t("amsync_parole_lunghe", lingua, n=parole_troppo_lunghe, max=MAX_KEYWORD_LENGTH))
     if any(action.truncated for action in plan):
-        avvisi.append(AVVISO_TRONCATO)
+        avvisi.append(t("amsync_troncato", lingua))
 
     for action in plan:
         if action.action == SyncActionType.SKIP:
@@ -756,7 +733,7 @@ async def _sync_guild(guild: discord.Guild) -> str | None:
 
             if action.action == SyncActionType.CREATE:
                 if regole_a_parole >= MAX_KEYWORD_RULES:
-                    avvisi.append(AVVISO_TROPPE_REGOLE)
+                    avvisi.append(t("amsync_troppe_regole", lingua, max=MAX_KEYWORD_RULES))
                     continue
                 await guild.create_automod_rule(
                     name=action.name,
@@ -776,9 +753,7 @@ async def _sync_guild(guild: discord.Guild) -> str | None:
                 )
         except discord.HTTPException as errore:
             # last_synced resta quello vecchio: al prossimo giro si riprova.
-            avvisi.append(
-                f"Discord ha rifiutato la regola «{action.name}»: {str(errore)[:200]}"
-            )
+            avvisi.append(t("amsync_rifiutata", lingua, nome=action.name, errore=str(errore)[:200]))
             continue
 
         await automod_repo.set_last_synced(
@@ -829,7 +804,7 @@ class AutomodCog(CogConGruppi, commands.Cog):
 
         await interaction.response.defer(ephemeral=True)
         await automod_repo.add_badword(interaction.guild.id, voce)
-        avviso = await _sync_guild(interaction.guild)
+        avviso = await _sync_guild(interaction.guild, await lingua_interazione(interaction))
 
         messaggio = f"Parola `{voce}` aggiunta alla lista vietata."
         if avviso:
@@ -853,7 +828,7 @@ class AutomodCog(CogConGruppi, commands.Cog):
 
         await interaction.response.defer(ephemeral=True)
         await automod_repo.remove_badword(interaction.guild.id, word)
-        avviso = await _sync_guild(interaction.guild)
+        avviso = await _sync_guild(interaction.guild, await lingua_interazione(interaction))
 
         messaggio = (
             f"Parola `{word}` rimossa: la regola AutoMod su Discord è "
@@ -884,7 +859,7 @@ class AutomodCog(CogConGruppi, commands.Cog):
 
         totale = len(config.custom_badwords)
         lista = ", ".join(f"`{w}`" for w in config.custom_badwords)
-        testo = f"Parole vietate configurate ({totale}): {lista}"
+        testo = await testo_per(interaction, "amfil_lista_parole", totale=totale, lista=lista)
         if len(testo) <= MAX_ELENCO_IN_CHAT:
             await interaction.response.send_message(testo, ephemeral=True)
             return
@@ -895,7 +870,7 @@ class AutomodCog(CogConGruppi, commands.Cog):
             interaction,
             contenuto,
             "parole_vietate.txt",
-            contenuto=f"Parole vietate configurate ({totale}): l'elenco è lungo, lo trovi nel file allegato.",
+            contenuto=await testo_per(interaction, "amfil_lista_file", totale=totale),
             ephemeral=True,
         )
 
@@ -935,10 +910,10 @@ class AutomodCog(CogConGruppi, commands.Cog):
                 continue
             codice = codice_da_testo(testo)
             if codice is None:
-                errori.append(f"`{testo[:50]}` non è un invito Discord.")
+                errori.append(await testo_per(interaction, "aminv_non_invito", testo=testo[:50]))
             elif aggiungi and codice.lower() not in {c.lower() for c in codici}:
                 if len(codici) >= MAX_CODICI_INVITO:
-                    errori.append(f"Puoi lasciar passare al massimo {MAX_CODICI_INVITO} inviti.")
+                    errori.append(await testo_per(interaction, "aminv_massimo", max=MAX_CODICI_INVITO))
                 else:
                     codici.append(codice)
             elif not aggiungi:
@@ -954,22 +929,16 @@ class AutomodCog(CogConGruppi, commands.Cog):
             await automod_repo.set_invite_own(guild_id, propri)
         if enabled is not None:
             await automod_repo.set_block_invites(guild_id, enabled)
-        avviso = await _sync_guild(interaction.guild)
+        avviso = await _sync_guild(interaction.guild, await lingua_interazione(interaction))
 
+        lingua = await lingua_interazione(interaction)
         parti = []
         if enabled is not None:
-            parti.append(f"Blocco automatico degli inviti Discord {'attivato' if enabled else 'disattivato'}.")
+            parti.append(t("aminv_blocco", lingua, stato=t("aminv_attivato" if enabled else "aminv_disattivato", lingua)))
         if permetti is not None or togli is not None:
-            parti.append(
-                "Inviti lasciati passare: "
-                + (", ".join(f"`{c}`" for c in codici) if codici else "nessuno")
-                + "."
-            )
+            parti.append(t("aminv_lasciati", lingua, elenco=", ".join(f"`{c}`" for c in codici) if codici else t("aminv_nessuno", lingua)))
         if propri is not None:
-            parti.append(
-                "Gli inviti di questo server "
-                + ("passano." if propri else "non passano più.")
-            )
+            parti.append(t("aminv_propri_passano" if propri else "aminv_propri_bloccati", lingua))
         messaggio = " ".join(parti)
         if errori:
             messaggio += "\n" + "\n".join(errori)
@@ -987,8 +956,8 @@ class AutomodCog(CogConGruppi, commands.Cog):
             return
 
         await interaction.response.defer(ephemeral=True)
-        avviso = await _sync_guild(interaction.guild)
-        await interaction.followup.send(avviso or "Sincronizzazione completata.", ephemeral=True)
+        avviso = await _sync_guild(interaction.guild, await lingua_interazione(interaction))
+        await interaction.followup.send(avviso or await testo_per(interaction, "amstat_sync_ok"), ephemeral=True)
 
     # ================================================================
     # Filtri avanzati lato bot (SPEC.md §6.3-§6.10)
@@ -1733,28 +1702,34 @@ class AutomodCog(CogConGruppi, commands.Cog):
             return
         settings = await automod_advanced_repo.get_settings(interaction.guild.id)
         c = settings.config
+        lingua = await lingua_interazione(interaction)
+
+        def on(valore: bool) -> str:  # ON/OFF resta uguale in ogni lingua
+            return "ON" if valore else "OFF"
+
+        spento = t("amfil_spento", lingua)
+        sino = lambda v: t("anuke_si" if v else "anuke_no", lingua)  # noqa: E731
+        lt, mt = c.link_nel_tempo, c.menzioni_nel_tempo
         righe = [
-            f"**Anti-Link**: {c.anti_link.mode}",
-            f"**Anti-Spam Messaggi**: {'ON' if c.anti_spam_messages.enabled else 'OFF'} (max {c.anti_spam_messages.max_count}/{c.anti_spam_messages.window_seconds}s)",
-            f"**Anti-Spam Emoji**: {'ON' if c.anti_spam_emoji.enabled else 'OFF'} (max {c.anti_spam_emoji.max_count})",
-            f"**Anti-Spam Sticker**: {'ON' if c.anti_spam_sticker.enabled else 'OFF'} (max {c.anti_spam_sticker.max_count}/{c.anti_spam_sticker.window_seconds}s)",
-            f"**Anti-Caps**: {'ON' if c.anti_caps.enabled else 'OFF'} (soglia {c.anti_caps.threshold_percent}%)",
-            f"**Anti-Zalgo**: {'ON' if c.anti_zalgo_enabled else 'OFF'}",
-            f"**Anti-Phishing**: {'ON' if c.anti_phishing_enabled else 'OFF'} (accorciatori "
-            f"{'ON' if c.phishing_accorciatori else 'OFF'}, inviti per adulti {'ON' if c.phishing_inviti_adulti else 'OFF'})",
-            f"**Forma del testo**: a-capo {c.max_a_capo or 'spento'}, caratteri {c.max_lunghezza or 'spento'}, "
-            f"spoiler {c.max_spoiler or 'spento'}",
-            f"**Anti-Mass-Mention**: {'ON' if c.anti_mass_mention.enabled else 'OFF'} (max {c.anti_mass_mention.max_count})",
-            f"**Anti-Attachment-Spam**: {'ON' if c.anti_attachment_spam.enabled else 'OFF'} (max {c.anti_attachment_spam.max_count}/{c.anti_attachment_spam.window_seconds}s)",
-            f"**Ripetuti**: {c.max_ripetuti or 'spento'} · **Minimo caratteri**: {c.min_caratteri or 'spento'}",
-            f"**Link nel tempo**: {'ON' if c.link_nel_tempo.enabled else 'OFF'} (max {c.link_nel_tempo.max_count}/{c.link_nel_tempo.window_seconds}s) · "
-            f"**Menzioni nel tempo**: {'ON' if c.menzioni_nel_tempo.enabled else 'OFF'} (max {c.menzioni_nel_tempo.max_count}/{c.menzioni_nel_tempo.window_seconds}s)",
-            f"**Embed**: {'sì' if c.controlla_embed else 'no'} · **Inoltrati**: {'sì' if c.controlla_inoltrati else 'no'} · "
-            f"**Estensioni vietate**: {', '.join(c.estensioni_vietate) or 'nessuna'}",
-            f"**Canali solo media**: {len(c.canali_solo_media)} · **Canali senza allegati**: {len(c.canali_senza_allegati)}",
-            f"**Canali esenti**: {len(settings.exempt_channel_ids)}",
-            f"**Ruoli esenti**: {len(settings.exempt_role_ids)}",
-            f"**Canale di log**: {'<#' + str(settings.log_channel_id) + '>' if settings.log_channel_id else 'non impostato'}",
+            t("amstat_link", lingua, mode=c.anti_link.mode),
+            t("amstat_spam_msg", lingua, on=on(c.anti_spam_messages.enabled), max=c.anti_spam_messages.max_count, sec=c.anti_spam_messages.window_seconds),
+            t("amstat_spam_emoji", lingua, on=on(c.anti_spam_emoji.enabled), max=c.anti_spam_emoji.max_count),
+            t("amstat_spam_sticker", lingua, on=on(c.anti_spam_sticker.enabled), max=c.anti_spam_sticker.max_count, sec=c.anti_spam_sticker.window_seconds),
+            t("amstat_caps", lingua, on=on(c.anti_caps.enabled), p=c.anti_caps.threshold_percent),
+            t("amstat_zalgo", lingua, on=on(c.anti_zalgo_enabled)),
+            t("amstat_phishing", lingua, on=on(c.anti_phishing_enabled), acc=on(c.phishing_accorciatori), adulti=on(c.phishing_inviti_adulti)),
+            t("amstat_forma", lingua, a_capo=c.max_a_capo or spento, car=c.max_lunghezza or spento, spoiler=c.max_spoiler or spento),
+            t("amstat_mention", lingua, on=on(c.anti_mass_mention.enabled), max=c.anti_mass_mention.max_count),
+            t("amstat_allegati", lingua, on=on(c.anti_attachment_spam.enabled), max=c.anti_attachment_spam.max_count, sec=c.anti_attachment_spam.window_seconds),
+            t("amstat_ripetuti", lingua, rip=c.max_ripetuti or spento, min=c.min_caratteri or spento),
+            t("amstat_tempo", lingua, on_l=on(lt.enabled), max_l=lt.max_count, sec_l=lt.window_seconds,
+              on_m=on(mt.enabled), max_m=mt.max_count, sec_m=mt.window_seconds),
+            t("amstat_embed", lingua, embed=sino(c.controlla_embed), inoltri=sino(c.controlla_inoltrati),
+              est=", ".join(c.estensioni_vietate) or t("amfil_nessuna", lingua)),
+            t("amstat_canali", lingua, media=len(c.canali_solo_media), senza=len(c.canali_senza_allegati)),
+            t("amstat_canali_esenti", lingua, n=len(settings.exempt_channel_ids)),
+            t("amstat_ruoli_esenti", lingua, n=len(settings.exempt_role_ids)),
+            t("amstat_log", lingua, valore=f"<#{settings.log_channel_id}>" if settings.log_channel_id else t("amstat_non_impostato", lingua)),
         ]
         await interaction.response.send_message("\n".join(righe), ephemeral=True)
 
