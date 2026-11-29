@@ -41,7 +41,7 @@ from core.repositories.ai_repo import ai_repo
 from core.repositories.output_channel_repo import output_channel_repo
 from core.ui_base import BaseModal, BaseView
 from core.giro_periodico import giro_periodico
-from core.i18n import lingua_interazione, t, testo_guild, testo_per
+from core.i18n import lingua_interazione, t, testo_errore, testo_guild, testo_per
 
 logger = logging.getLogger("iyokai.ai_config")
 
@@ -379,7 +379,7 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         try:
             nomi = await imposta_lore(interaction.guild_id, scelto, testo, nomi_a_tema=nomi_a_tema)
         except (ImpostazioneNonValida, ValueError) as errore:
-            await interaction.response.send_message(str(errore), ephemeral=True)
+            await interaction.response.send_message(testo_errore(errore, await lingua_interazione(interaction)), ephemeral=True)
             return
         lore = testo_lore(scelto, testo, MAX_LORE_PREMIUM)
         risposta = await testo_per(interaction, "ai_config_lore_salvata", lore=taglia(lore, 1500)) if lore else await testo_per(interaction, "ai_config_lore_tolta")
@@ -428,7 +428,7 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         try:
             spente = await imposta_interruttore(interaction.guild_id, funzione, acceso)
         except ImpostazioneNonValida as errore:
-            await interaction.response.send_message(str(errore), ephemeral=True)
+            await interaction.response.send_message(testo_errore(errore, await lingua_interazione(interaction)), ephemeral=True)
             return
         elenco = ", ".join(spente) or "nessuna"
         await interaction.response.send_message(

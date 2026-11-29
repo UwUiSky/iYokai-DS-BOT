@@ -44,9 +44,9 @@ def valida_slug(testo: str) -> str:
     """L'indirizzo breve pronto da salvare (minuscolo). Storto = ImpostazioneNonValida."""
     slug = (testo or "").strip().lower()
     if not slug.isascii() or not _SLUG.match(slug) or "--" in slug:
-        raise ImpostazioneNonValida("L'indirizzo ha da 3 a 32 caratteri: lettere, numeri e trattini (non all'inizio, non alla fine, non doppi).")
+        raise ImpostazioneNonValida("impval_indirizzo_regole")
     if slug in NOMI_RISERVATI or slug.startswith(("iyokai", "discord")) or slug.isdigit():
-        raise ImpostazioneNonValida("Questo indirizzo non è disponibile: sceglierne un altro.")
+        raise ImpostazioneNonValida("impval_indirizzo_non_disponibile")
     return slug
 
 
@@ -61,7 +61,7 @@ async def imposta_slug(guild_id: int, testo: str, changed_by: int | None) -> str
         return None
     slug = valida_slug(testo)
     if not await web_panel_pubblico_repo.imposta_slug(guild_id, slug):
-        raise ImpostazioneNonValida("Questo indirizzo è già usato da un altro server.")
+        raise ImpostazioneNonValida("impval_indirizzo_usato")
     await db._record_config_change(guild_id, changed_by, "setting", "classifica_web", None, slug)
     return slug
 

@@ -21,7 +21,7 @@ from core import economia_sospensioni as es
 from core.command_access import Livello, richiedi
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.duration_logic import parse_duration
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, testo_errore, testo_per
 
 NESSUNA_MENZIONE = discord.AllowedMentions.none()
 AZIONI = ("sospendi", "riabilita", "accogli", "respingi", "elenco")
@@ -85,7 +85,7 @@ class GiochiSospensioniCog(CogConGruppi, commands.Cog):
                 try:
                     tempo = timedelta(seconds=parse_duration(durata))
                 except ValueError as errore:
-                    await interaction.response.send_message(str(errore), ephemeral=True)
+                    await interaction.response.send_message(testo_errore(errore, await lingua_interazione(interaction)), ephemeral=True)
                     return
             await es.sospendi(guild.id, utente.id, motivo or "-", tempo, interaction.user.id)
             scade = f" fino a {discord.utils.format_dt(discord.utils.utcnow() + min(tempo, es.MAX_DURATA), 'f')}" if tempo else ""

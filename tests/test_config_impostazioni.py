@@ -14,6 +14,7 @@ import core.database as database_module
 from core import config_impostazioni as ci
 from core.config_schema import ImpostazioneNonValida
 from core.database import db
+from core import i18n
 
 G = 4400
 
@@ -122,14 +123,15 @@ async def test_ruolo_non_verificato_con_il_controllo_del_comando(guild, monkeypa
     guild.get_member = lambda i: autore if i == 9 else None
     visti = []
 
-    def controllo(g, ruolo, attore, *, self_service):
-        visti.append((ruolo.id, attore, self_service))
+    def controllo(g, ruolo, attore, *, self_service, lingua):
+        visti.append((ruolo.id, attore, self_service, lingua))
         return "Questo ruolo è pari o sopra il tuo ruolo più alto: non puoi usarlo qui."
 
     monkeypatch.setattr(ci, "check_role_assignable", controllo)
-    with pytest.raises(ImpostazioneNonValida, match="sopra il tuo ruolo"):
-        await ci.imposta_impostazione(guild, "verify", "verify_unverified_role_id", "11", 9)
-    assert visti == [(11, autore, True)]
+    with pytest.raises(ImpostazioneNonValida) as rifiuto:
+        await ci.imposta_impostazione(guild, "verify", "verify_unverified_role_id", "11", 9, "en")
+    assert "sopra il tuo ruolo" in i18n.testo_errore(rifiuto.value, "en")  # il motivo arriva già scritto da check_role_assignable
+    assert visti == [(11, autore, True, "en")]
     with pytest.raises(ImpostazioneNonValida):
         await ci.imposta_impostazione(guild, "verify", "verify_unverified_role_id", "11", 777)  # non è nel server
     assert await db.get_guild_setting(G, "verify_unverified_role_id") is None

@@ -26,7 +26,7 @@ from core import sondaggi_logic, sondaggio_premio
 from core.command_groups import CogConGruppi, comando_di_gruppo, SOTTOGRUPPI
 from core.database import db
 from core.duration_logic import parse_duration
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, testo_errore, testo_per
 from core.premium import PremiumModule, registry
 from core.repositories.sondaggi_nativi_repo import sondaggi_nativi_repo
 from core.scheduler import scheduler
@@ -182,7 +182,7 @@ class PollCog(CogConGruppi, commands.Cog):
         try:
             attesa = parse_duration(inizia_tra)
         except ValueError as exc:
-            await interaction.response.send_message(str(exc), ephemeral=True)
+            await interaction.response.send_message(testo_errore(exc, await lingua_interazione(interaction)), ephemeral=True)
             return
         if not sondaggi_logic.inizio_valido(attesa):
             await interaction.response.send_message(await testo_per(interaction, "sb_inizio_fuori"), ephemeral=True)

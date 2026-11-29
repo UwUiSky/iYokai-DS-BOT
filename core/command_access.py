@@ -34,7 +34,7 @@ from discord import app_commands
 from core import moderation_permessi_azioni as permessi_azioni
 from core.config import config
 from core.database import db
-from core.i18n import t
+from core.i18n import ErroreTesto, t
 
 SETTING_ADMIN_ROLE = "admin_role_id"
 SETTING_MOD_ROLE = "mod_role_id"
@@ -166,21 +166,15 @@ def registra_dopo_imposta_ruolo(callback) -> None:
     _dopo_imposta_ruolo = callback
 
 
-MESSAGGIO_RUOLO_ADMIN = (
-    "Per scegliere il ruolo admin del bot serve il permesso «Amministratore» "
-    "(o essere il proprietario del server): quel ruolo apre anche i comandi di sicurezza."
-)
-
-
-class RuoloAdminNegato(ValueError):
-    """Chi scrive non può scegliere il ruolo admin del bot (D28)."""
+class RuoloAdminNegato(ErroreTesto):
+    """Chi scrive non può scegliere il ruolo admin del bot (D28). Il testo è la chiave `impval_ruolo_admin`."""
 
     def __init__(self) -> None:
-        super().__init__(MESSAGGIO_RUOLO_ADMIN)
+        super().__init__("impval_ruolo_admin")
 
 
 def errore_ruolo_admin(
-    guild: discord.Guild, autore: discord.Member | None, vecchio: int | None, nuovo
+    guild: discord.Guild, autore: discord.Member | None, vecchio: int | None, nuovo, lingua: str = "it"
 ) -> str | None:
     """
     D28: il ruolo admin del bot vale anche per il livello SECURITY
@@ -193,7 +187,7 @@ def errore_ruolo_admin(
         return None
     if autore is not None and (autore.id == guild.owner_id or autore.guild_permissions.administrator):
         return None
-    return MESSAGGIO_RUOLO_ADMIN
+    return t("impval_ruolo_admin", lingua)
 
 
 # Voce 3 del blocco A: un ruolo mod o ban del bot lo sceglie solo chi ha GIÀ su Discord il permesso
@@ -204,12 +198,12 @@ def chiave_messaggio_ruolo_bot(tipo: "TipoRuolo") -> str:
     return f"accesso_ruolo_bot_{tipo.name.lower()}"
 
 
-class RuoloBotNegato(ValueError):
+class RuoloBotNegato(ErroreTesto):
     """Chi scrive non ha su Discord il permesso che il ruolo mod o ban del bot darebbe ad altri."""
 
     def __init__(self, tipo: "TipoRuolo") -> None:
         self.tipo = tipo
-        super().__init__(t(chiave_messaggio_ruolo_bot(tipo), "it"))
+        super().__init__(chiave_messaggio_ruolo_bot(tipo))
 
 
 def errore_ruolo_bot(
@@ -223,7 +217,7 @@ def errore_ruolo_bot(
     Punto unico per comandi, pannello, procedura guidata, import e rollback.
     """
     if tipo is TipoRuolo.ADMIN:
-        return errore_ruolo_admin(guild, autore, vecchio, nuovo)
+        return errore_ruolo_admin(guild, autore, vecchio, nuovo, lingua)
     if nuovo is None or nuovo == vecchio:
         return None
     if autore is not None and (
@@ -250,9 +244,9 @@ async def imposta_ruolo(
     """
     if ruolo is not None:
         if ruolo.id == guild.id:
-            raise ValueError("Non puoi usare @everyone come ruolo del bot.")
+            raise ErroreTesto("impval_everyone_bot")
         if not ruolo_valido_per_server(guild, ruolo.id):
-            raise ValueError("Questo ruolo non esiste in questo server.")
+            raise ErroreTesto("impval_ruolo_inesistente")
     vecchio = await leggi_ruolo(guild.id, tipo)
     nuovo = ruolo.id if ruolo is not None else None
     if errore_ruolo_bot(guild, tipo, autore, vecchio, nuovo) is not None:

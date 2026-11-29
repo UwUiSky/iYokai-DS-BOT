@@ -24,15 +24,15 @@ TESTO_CONSENSO = (
 
 PRIVACY = ("completa", "senza_messaggi")
 LUNGHEZZE = ("corta", "media", "lunga")
-# campo del database -> (minimo, massimo, nome per l'utente)
+# campo del database -> (minimo, massimo). Il testo dell'errore è la chiave `impval_ai_<campo>` nei file delle lingue.
 INTERVALLI = {
-    "conservazione_minuti": (0, 1440, "La memoria della conversazione (minuti)"),
-    "tetto_mensile_cent": (0, 1_000_000, "Il tetto di spesa (centesimi)"),
-    "quota_utente_giorno": (0, 10_000, "Le richieste al giorno per persona"),
-    "quota_utente_30g": (0, 100_000, "Le richieste ogni 30 giorni per persona"),
-    "quota_funzione_giorno": (0, 100_000, "Le richieste al giorno per funzione"),
-    "quota_immagini_settimana": (0, 1000, "Le immagini a settimana per persona"),
-    "prezzo_pacchetto_immagini": (0, 100_000_000, "Il prezzo del pacchetto di immagini"),
+    "conservazione_minuti": (0, 1440),
+    "tetto_mensile_cent": (0, 1_000_000),
+    "quota_utente_giorno": (0, 10_000),
+    "quota_utente_30g": (0, 100_000),
+    "quota_funzione_giorno": (0, 100_000),
+    "quota_immagini_settimana": (0, 1000),
+    "prezzo_pacchetto_immagini": (0, 100_000_000),
 }
 
 
@@ -42,19 +42,19 @@ def valida_scelte(campi: dict) -> dict:
     for nome, valore in campi.items():
         if nome == "privacy":
             if valore not in PRIVACY:
-                raise ImpostazioneNonValida("Privacy non valida: scegli " + " o ".join(PRIVACY) + ".")
+                raise ImpostazioneNonValida("impval_ai_privacy", scelte=" o ".join(PRIVACY))
         elif nome == "lunghezza":
             if valore not in LUNGHEZZE:
-                raise ImpostazioneNonValida("Lunghezza non valida: scegli " + ", ".join(LUNGHEZZE) + ".")
+                raise ImpostazioneNonValida("impval_ai_lunghezza", scelte=", ".join(LUNGHEZZE))
         elif nome in INTERVALLI:
-            minimo, massimo, titolo = INTERVALLI[nome]
+            minimo, massimo = INTERVALLI[nome]
             if isinstance(valore, bool) or not isinstance(valore, int) or not minimo <= valore <= massimo:
-                raise ImpostazioneNonValida(f"{titolo} deve essere un numero da {minimo} a {massimo}.")
+                raise ImpostazioneNonValida(f"impval_ai_{nome}", minimo=minimo, massimo=massimo)
         else:
-            raise ImpostazioneNonValida("Scelta sconosciuta.")
+            raise ImpostazioneNonValida("impval_ai_sconosciuta")
         puliti[nome] = valore
     if not puliti:
-        raise ImpostazioneNonValida("Indica almeno un valore.")
+        raise ImpostazioneNonValida("impval_ai_almeno_uno")
     return puliti
 
 
@@ -96,14 +96,13 @@ async def imposta_lore(guild_id: int, tema: str | None, testo: str | None = None
     from core.repositories.ai_repo import ai_repo
 
     if tema is not None and tema not in TEMI:
-        raise ImpostazioneNonValida(f"Il tema «{tema}» non esiste.")
+        raise ImpostazioneNonValida("impval_ai_tema", tema=tema)
     pulito = (testo or "").strip()
     massimo = await lore_massima(guild_id)
     if len(pulito) > massimo:
-        raise ImpostazioneNonValida(
-            f"La lore può avere al massimo {massimo} caratteri (hai scritto {len(pulito)})."
-            + ("" if massimo >= MAX_LORE_PREMIUM else f" Con Premium arriva a {MAX_LORE_PREMIUM}.")
-        )
+        if massimo >= MAX_LORE_PREMIUM:
+            raise ImpostazioneNonValida("impval_ai_lore_max", massimo=massimo, scritti=len(pulito))
+        raise ImpostazioneNonValida("impval_ai_lore_max_premium", massimo=massimo, scritti=len(pulito), premium=MAX_LORE_PREMIUM)
     campi: dict = {"lore_tema": tema, "lore_testo": pulito or None}
     nomi = nomi_del_tema(tema)
     if tema is None:
@@ -192,7 +191,7 @@ async def imposta_interruttore(guild_id: int, nome: str, acceso: bool) -> tuple[
     from core.repositories.ai_repo import ai_repo
 
     if nome not in INTERRUTTORI:
-        raise ImpostazioneNonValida(f"La funzione «{nome}» non ha un interruttore.")
+        raise ImpostazioneNonValida("impval_ai_funzione", nome=nome)
     spente = set((await ai_repo.get_config(guild_id)).funzioni_spente)
     spente.discard(nome) if acceso else spente.add(nome)
     scelte = tuple(sorted(spente))

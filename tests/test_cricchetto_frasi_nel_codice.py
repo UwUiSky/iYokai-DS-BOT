@@ -63,7 +63,6 @@ ESENTI_DIZIONARI: dict[tuple[str, str], str] = {
     ("cogs/moderation/opzioni.py", "_NOMI_AZIONI"): _SCELTE,
     ("cogs/utility/ruoli_extra.py", "campi"): "motivo dell'audit log di Discord (D149)",
     ("cogs/utility/server_stats.py", "VISTE"): _SCELTE + " (chiavi stv_vista_*)",
-    ("core/ai_impostazioni.py", "INTERVALLI"): "frammento dei messaggi ImpostazioneNonValida (italiano, sistema D16 ancora da convertire)",
     ("core/ai_testi_logic.py", "ISTRUZIONI"): _PROMPT,
     ("core/ai_testi_logic.py", "TEMI"): _PROMPT + "; la scelta del tema mostra ai_tema_*",
     ("core/alert_piattaforme_logic.py", "FEED_NOTI"): _SCELTE + "; il titolo si salva come nome del feed",

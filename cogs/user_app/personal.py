@@ -22,7 +22,7 @@ from discord.ext import commands
 
 from core.desktop_eventi import avvisa_utente
 from core.duration_logic import format_duration, parse_duration
-from core.i18n import lingua_interazione, t, testo_per
+from core.i18n import lingua_interazione, t, testo_errore, testo_per
 from core.repositories.guild_clan_repo import guild_clan_repo
 from core.repositories.leveling_repo import leveling_repo
 from core.safe_image import run_image_task
@@ -151,7 +151,7 @@ class PersonaleCog(commands.Cog):
         try:
             secondi = parse_duration(durata)
         except ValueError as exc:
-            await interaction.response.send_message(str(exc), ephemeral=True)
+            await interaction.response.send_message(testo_errore(exc, await lingua_interazione(interaction)), ephemeral=True)
             return
         errore = errore_durata(secondi)
         if errore:

@@ -20,7 +20,7 @@ from discord.ext import commands
 from core.allegati_cancello import leggi_allegato
 from core.config import config
 from core.duration_logic import format_duration, parse_duration
-from core.i18n import lingua_interazione, t, testo_per
+from core.i18n import lingua_interazione, t, testo_errore, testo_per
 from core.meme_logic import render_meme
 from core.phishing_list_fetcher import lista_phishing
 from core.repositories.user_app_repo import MAX_SEGNALIBRI, user_app_repo
@@ -86,7 +86,7 @@ class RicordamiModal(BaseModal):
         try:
             secondi = parse_duration(self.durata.value)
         except ValueError as exc:
-            await interaction.response.send_message(str(exc), ephemeral=True)
+            await interaction.response.send_message(testo_errore(exc, await lingua_interazione(interaction)), ephemeral=True)
             return
         errore = errore_durata(secondi)
         if errore:

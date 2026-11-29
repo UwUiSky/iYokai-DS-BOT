@@ -194,7 +194,7 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
             if not testo:
                 return None
             if not testo.isascii() or not testo.isdigit() or len(testo) > 20:
-                raise ImpostazioneNonValida("Valore non valido.")
+                raise ImpostazioneNonValida("impval_valore_generico")
             return int(testo)
 
         try:

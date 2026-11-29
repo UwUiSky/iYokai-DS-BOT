@@ -342,8 +342,8 @@ def test_errore_ruolo_admin():
     gestore = fake_member(5, guild_permissions=discord.Permissions(manage_guild=True))
     amministratore = fake_member(6, guild_permissions=discord.Permissions(administrator=True))
     proprietario = fake_member(1)
-    assert ca.errore_ruolo_admin(guild, gestore, None, RUOLO) == ca.MESSAGGIO_RUOLO_ADMIN
-    assert ca.errore_ruolo_admin(guild, None, None, RUOLO) == ca.MESSAGGIO_RUOLO_ADMIN
+    assert ca.errore_ruolo_admin(guild, gestore, None, RUOLO) == t("impval_ruolo_admin", "it")
+    assert ca.errore_ruolo_admin(guild, None, None, RUOLO) == t("impval_ruolo_admin", "it")
     assert ca.errore_ruolo_admin(guild, gestore, RUOLO, RUOLO) is None  # invariato
     assert ca.errore_ruolo_admin(guild, gestore, RUOLO, None) is None  # toglierlo non apre nulla
     assert ca.errore_ruolo_admin(guild, amministratore, None, RUOLO) is None

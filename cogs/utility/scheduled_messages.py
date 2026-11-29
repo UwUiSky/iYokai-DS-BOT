@@ -21,7 +21,7 @@ from core.admin_mentions_logic import menzioni_ammesse, utente_puo_pingare_ruoli
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.database import db
 from core.duration_logic import format_duration, parse_duration
-from core.i18n import lingua_interazione, lingua_utente, t, testo_guild, testo_per
+from core.i18n import lingua_interazione, lingua_utente, t, testo_errore, testo_guild, testo_per
 from core import everyone_programmati as everyone
 from core import piani
 from core import channel_router as router
@@ -230,7 +230,7 @@ class ScheduledMessagesCog(CogConGruppi, commands.Cog):
         try:
             duration_seconds = parse_duration(duration)
         except ValueError as exc:
-            await interaction.response.send_message(str(exc), ephemeral=True)
+            await interaction.response.send_message(testo_errore(exc, await lingua_interazione(interaction)), ephemeral=True)
             return
 
         if everyone.contiene_menzione_di_massa(message) and not everyone.puo_usare_everyone(guild, interaction.user.id):
@@ -278,7 +278,7 @@ class ScheduledMessagesCog(CogConGruppi, commands.Cog):
                 secondi = parse_duration(ripeti)
                 orario = prog.leggi_ora(ora) if ora else None
             except ValueError as exc:
-                return {}, str(exc)
+                return {}, testo_errore(exc, await lingua_interazione(interaction))
             errore = prog.errore_ripetizione(secondi, orario)
             if errore:
                 return {}, errore
