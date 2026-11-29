@@ -17,6 +17,8 @@ import unicodedata
 from dataclasses import dataclass
 from typing import Literal
 
+from core.testo_con_chiave import TestoConChiave
+
 # Limiti pratici per modalità — non tutti sono limiti hard dell'API
 # Discord (i bottoni sì: 25 per messaggio, 5 per riga; il select
 # menu sì: 25 opzioni), la reazione è un limite di usabilità nostro
@@ -139,9 +141,9 @@ class Decisione:
 def membro_ammesso(ruoli_ammessi: list[int], ruoli_esclusi: list[int], ruoli_membro: set[int]) -> str | None:
     """None se il membro può usare il menu, altrimenti il motivo. L'esclusione vince sempre."""
     if ruoli_esclusi and ruoli_membro & set(ruoli_esclusi):
-        return "Hai un ruolo che non può usare questo menu."
+        return TestoConChiave("rolemenus_escluso")
     if ruoli_ammessi and not ruoli_membro & set(ruoli_ammessi):
-        return "Questo menu è riservato a chi ha certi ruoli."
+        return TestoConChiave("rolemenus_riservato")
     return None
 
 
@@ -170,7 +172,7 @@ def decidi_azione(
         if ha and toggle:
             return Decisione(togli=(ruolo_id,))
         if ha:
-            return Decisione(rifiuto="Hai già questo ruolo: da questo menu non si può togliere.")
+            return Decisione(rifiuto=TestoConChiave("rolemenus_gia_ruolo_fisso"))
         return Decisione()
 
     if comportamento == "reversed":
@@ -187,10 +189,10 @@ def decidi_azione(
     if comportamento == "drop":
         if ha:
             return Decisione(togli=(ruolo_id,))
-        return Decisione(rifiuto="Non hai questo ruolo.")
+        return Decisione(rifiuto=TestoConChiave("rolemenus_non_hai_ruolo"))
     if comportamento == "verify":
         if ha:
-            return Decisione() if via_reazione else Decisione(rifiuto="Hai già questo ruolo: da questo menu non si toglie.")
+            return Decisione() if via_reazione else Decisione(rifiuto=TestoConChiave("rolemenus_gia_ruolo_no_toglie"))
         return Decisione(aggiungi=(ruolo_id,))
     if comportamento == "binding":
         if ha or ruoli_membro & ruoli_menu:
@@ -259,9 +261,9 @@ def controlla_limiti(
     dopo = (ruoli_membro | set(decisione.aggiungi)) - set(decisione.togli)
     n = len(dopo & ruoli_menu)
     if massimo and decisione.aggiungi and n > massimo:
-        return f"Da questo menu puoi avere al massimo {massimo} ruoli: togline uno prima."
+        return TestoConChiave("rolemenus_max_ruoli", massimo=massimo)
     if minimo and decisione.togli and n < minimo:
-        return f"Da questo menu devi tenere almeno {minimo} ruoli."
+        return TestoConChiave("rolemenus_min_ruoli", minimo=minimo)
     return None
 
 
@@ -301,7 +303,7 @@ def analizza_coppie(testo: str, trova_per_nome) -> tuple[list[tuple[str | None, 
     e il ruolo: una menzione, un ID o il nome esatto (`trova_per_nome(nome) -> id | None`).
     """
     if len(testo) > MAX_TESTO_COPPIE:
-        return [], "Il testo delle coppie è troppo lungo."
+        return [], TestoConChiave("rolemenus_coppie_lungo")
     coppie: list[tuple[str | None, int]] = []
     viste: set[int] = set()
     for pezzo in re.split(r"[;\n]", testo):
@@ -321,15 +323,15 @@ def analizza_coppie(testo: str, trova_per_nome) -> tuple[list[tuple[str | None, 
         else:
             ruolo_id = trova_per_nome(riferimento.lstrip("@"))
         if ruolo_id is None:
-            return [], f"Non trovo il ruolo «{riferimento[:40]}»."
+            return [], TestoConChiave("rolemenus_coppie_non_trovo", rif=riferimento[:40])
         if ruolo_id in viste:
-            return [], f"Il ruolo «{riferimento[:40]}» è scritto due volte."
+            return [], TestoConChiave("rolemenus_coppie_doppio", rif=riferimento[:40])
         viste.add(ruolo_id)
         coppie.append((emoji, ruolo_id))
     if not coppie:
-        return [], "Scrivi almeno una coppia, per esempio «🎮 @Gamer; 🎨 @Artista»."
+        return [], TestoConChiave("rolemenus_coppie_vuote")
     if len(coppie) > MAX_COPPIE:
-        return [], f"Al massimo {MAX_COPPIE} coppie."
+        return [], TestoConChiave("rolemenus_coppie_max", n=MAX_COPPIE)
     return coppie, None
 
 
@@ -352,11 +354,11 @@ def converti_opzioni(
     vogliono un'emoji (non si inventa: se manca, errore).
     """
     if len(opzioni) > MODE_MAX_OPTIONS.get(nuova_modalita, 25):
-        return [], f"Il nuovo tipo regge al massimo {MODE_MAX_OPTIONS[nuova_modalita]} opzioni: ne togli prima qualcuna."
+        return [], TestoConChiave("rolemenus_conv_max", n=MODE_MAX_OPTIONS[nuova_modalita])
     convertite: list[tuple[str | None, str | None]] = []
     for ruolo_id, emoji, etichetta in opzioni:
         if nuova_modalita in ("reaction", "button") and not emoji:
-            return [], f"All'opzione «{(etichetta or nome_ruolo(ruolo_id) or '?')[:40]}» manca l'emoji."
+            return [], TestoConChiave("rolemenus_conv_manca_emoji", nome=(etichetta or nome_ruolo(ruolo_id) or "?")[:40])
         nuova_etichetta = etichetta
         if nuova_modalita in ("button", "select") and not etichetta:
             nuova_etichetta = (nome_ruolo(ruolo_id) or "Ruolo")[:80]

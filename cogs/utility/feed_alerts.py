@@ -31,7 +31,7 @@ from core.config import config
 from core.custom_webhook_logic import build_webhook_url
 from core.database import db
 from core.feed_alert_gate import MODULE_FEED_ALERTS
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.kick_api_logic import normalizza_slug
 from core.repositories.alert_options_repo import alert_options_repo
 from core.repositories.custom_webhook_repo import custom_webhook_repo
@@ -62,7 +62,7 @@ async def _tetto_raggiunto(interaction: discord.Interaction, servizio: str, tett
     )
 
 
-def _elenco_tagliato(righe: list[str]) -> str:
+def _elenco_tagliato(righe: list[str], lingua: str = "it") -> str:
     """Righe intere fino al tetto, poi 'e altre N' (la descrizione di un embed arriva a 4096)."""
     usate: list[str] = []
     lunghezza = 0
@@ -77,7 +77,7 @@ def _elenco_tagliato(righe: list[str]) -> str:
         lunghezza += len(riga) + 1
     mancanti = len(righe) - len(usate)
     if mancanti:
-        usate.append(f"… e altre {mancanti} sottoscrizioni.")
+        usate.append(t("feedalerts_e_altre", lingua, n=mancanti))
     return "\n".join(usate)
 
 
@@ -206,20 +206,9 @@ class FeedAlertsCog(CogConGruppi, commands.Cog):
 
         if config.ALERTS_WEBHOOK_PUBLIC_BASE_URL:
             url = build_webhook_url(config.ALERTS_WEBHOOK_PUBLIC_BASE_URL, webhook.token)
-            corpo_url = (
-                f"URL: `{url}`\n\n"
-                f"Manda una richiesta POST con un corpo JSON a questo URL "
-                f"(es. `{{\"message\": \"testo\"}}`, campi opzionali: `title`, `url`) "
-                f"e pubblicherò il messaggio in {channel.mention}."
-            )
+            corpo_url = await testo_per(interaction, "feedalerts_webhook_con_url", url=url, canale=channel.mention, esempio='{"message": "..."}')
         else:
-            corpo_url = (
-                f"Token: `{webhook.token}`\n\n"
-                f"⚠️ Nessun dominio configurato su questa istanza "
-                f"(ALERTS_WEBHOOK_PUBLIC_BASE_URL) — chiedi all'amministratore del bot di "
-                f"configurarne uno. Il percorso da esporre dietro quel dominio è "
-                f"`/webhook/{webhook.token}`."
-            )
+            corpo_url = await testo_per(interaction, "feedalerts_webhook_senza_dominio", token=webhook.token, percorso=f"/webhook/{webhook.token}")
 
         # SEC-14: il server webhook parte solo se ne esiste già almeno
         # uno all'avvio del bot — se questo è il primo mai creato, il
@@ -532,7 +521,7 @@ class FeedAlertsCog(CogConGruppi, commands.Cog):
 
         campi: dict = {}
         if ruolo is not None:
-            errore = self._errore_ruolo_avviso(ruolo, guild)
+            errore = self._errore_ruolo_avviso(ruolo, guild, await lingua_interazione(interaction))
             if errore:
                 await interaction.response.send_message(errore, ephemeral=True)
                 return
@@ -565,18 +554,18 @@ class FeedAlertsCog(CogConGruppi, commands.Cog):
             campi["crosspost"] = annunci
         if not campi:
             opz = await alert_options_repo.get(sigla, numero)
-            await interaction.response.send_message(self._riepilogo(subscription_id, opz), ephemeral=True)
+            await interaction.response.send_message(self._riepilogo(subscription_id, opz, await lingua_interazione(interaction)), ephemeral=True)
             return
 
         await alert_options_repo.set_fields(sigla, numero, guild.id, **campi)
         opz = await alert_options_repo.get(sigla, numero)
         extra = ""
         if campi.get("crosspost"):
-            extra += "\nLa pubblicazione funziona solo se l'avviso va in un canale di annunci."
+            extra += await testo_per(interaction, "feedalerts_crosspost_solo_annunci")
         if campi.get("live_member_id") and not await alert_options_repo.get_live_role(guild.id):
-            extra += "\nImposta anche il ruolo con /admin-alert piattaforme ruolo-live."
+            extra += await testo_per(interaction, "feedalerts_imposta_ruolo_live")
         await interaction.response.send_message(
-            await testo_per(interaction, "feed_alerts_opzioni_aggiornate", p1=self._riepilogo(subscription_id, opz), extra=extra), ephemeral=True
+            await testo_per(interaction, "feed_alerts_opzioni_aggiornate", p1=self._riepilogo(subscription_id, opz, await lingua_interazione(interaction)), extra=extra), ephemeral=True
         )
 
     @staticmethod
@@ -590,34 +579,28 @@ class FeedAlertsCog(CogConGruppi, commands.Cog):
         return any(s.id == numero for s in await repo.list_subscriptions(guild_id))
 
     @staticmethod
-    def _errore_ruolo_avviso(ruolo: discord.Role, guild: discord.Guild) -> str | None:
+    def _errore_ruolo_avviso(ruolo: discord.Role, guild: discord.Guild, lingua: str = "it") -> str | None:
         if ruolo.is_default():
-            return "Il ruolo @everyone non si può usare: gli avvisi non fanno mai @everyone."
+            return t("feedalerts_ruolo_everyone", lingua)
         if ruolo.managed:
-            return "Questo ruolo è gestito da un'integrazione e non si può usare."
+            return t("feedalerts_ruolo_gestito", lingua)
         return None
 
     @staticmethod
-    def _riepilogo(subscription_id: str, opz: AlertOptions) -> str:
+    def _riepilogo(subscription_id: str, opz: AlertOptions, lingua: str = "it") -> str:
         def sn(v: bool) -> str:
-            return "sì" if v else "no"
+            return t("lvl_imp_si" if v else "lvl_imp_no", lingua)
 
-        ruolo = f"<@&{opz.mention_role_id}>" if opz.mention_role_id else "nessuno"
+        nessuno = t("activitystat_nessuno", lingua)
+        ruolo = f"<@&{opz.mention_role_id}>" if opz.mention_role_id else nessuno
         if opz.mention_role_id and not opz.ping_allowed:
-            ruolo += " (non avvisato: il ruolo non è menzionabile)"
-        membro = f"<@{opz.live_member_id}>" if opz.live_member_id else "nessuno"
-        return (
-            f"Opzioni di `{subscription_id.upper()}`:\n"
-            f"• Ruolo da avvisare: {ruolo}\n"
-            f"• Messaggio di fine diretta: {sn(opz.notify_end)}\n"
-            f"• Cancella l'avviso a fine diretta: {sn(opz.delete_on_end)}\n"
-            f"• Bottone «Guarda»: {sn(opz.watch_button)}\n"
-            f"• Pubblica nei canali annunci: {sn(opz.crosspost)}\n"
-            f"• Membro per il ruolo «in diretta»: {membro}\n"
-            f"• In pausa: {sn(opz.paused)}\n"
-            f"• Parole del titolo: {opz.title_words or 'nessun filtro'}\n"
-            f"• Giochi: {opz.game_filter or 'tutti'}\n"
-            f"• Pausa minima tra due avvisi: {opz.min_gap_minutes} min"
+            ruolo += t("feedalerts_non_avvisato", lingua)
+        membro = f"<@{opz.live_member_id}>" if opz.live_member_id else nessuno
+        return t(
+            "feedalerts_riepilogo", lingua, id=subscription_id.upper(), ruolo=ruolo, fine=sn(opz.notify_end),
+            elimina=sn(opz.delete_on_end), bottone=sn(opz.watch_button), annunci=sn(opz.crosspost), membro=membro,
+            pausa=sn(opz.paused), parole=opz.title_words or t("feedalerts_nessun_filtro", lingua),
+            giochi=opz.game_filter or t("activitystat_tutti", lingua), minuti=opz.min_gap_minutes,
         )
 
     @comando_di_gruppo(
@@ -702,28 +685,30 @@ class FeedAlertsCog(CogConGruppi, commands.Cog):
             )
             return
 
+        lingua = await lingua_interazione(interaction)
+        in_diretta = t("feedalerts_in_diretta", lingua)
         righe = [
             f"`RSS-{s.id}` **{s.label}** → <#{s.channel_id}>\n  {s.feed_url}"
             for s in feed_subs
         ]
         righe += [
             f"`TW-{s.id}` **{s.label}** (Twitch: {s.twitch_login}) → <#{s.channel_id}>"
-            f"{' 🔴 in diretta' if s.last_known_live else ''}"  # ALR-039
+            f"{in_diretta if s.last_known_live else ''}"  # ALR-039
             for s in twitch_subs
         ]
         righe += [
             f"`YT-{s.id}` **{s.label}** (YouTube live: {s.youtube_channel_id}) → <#{s.channel_id}>"
-            f"{' 🔴 in diretta' if s.last_known_live else ''}"  # ALR-039
+            f"{in_diretta if s.last_known_live else ''}"  # ALR-039
             for s in youtube_subs
         ]
         righe += [
             f"`KK-{s.id}` **{s.label}** (Kick: {s.kick_slug}) → <#{s.channel_id}>"
-            f"{' 🔴 in diretta' if s.last_known_live else ''}"
+            f"{in_diretta if s.last_known_live else ''}"
             for s in kick_subs
         ]
         righe += [
             f"`PC-{s.id}` **{s.label}** (Picarto: {s.picarto_name}) → <#{s.channel_id}>"
-            f"{' 🔴 in diretta' if s.last_known_live else ''}"
+            f"{in_diretta if s.last_known_live else ''}"
             for s in picarto_subs
         ]
         righe += [
@@ -735,7 +720,7 @@ class FeedAlertsCog(CogConGruppi, commands.Cog):
         ]
         embed = discord.Embed(
             title=await testo_per(interaction, "feedalerts_sottoscrizioni_attive"),
-            description=_elenco_tagliato(righe),
+            description=_elenco_tagliato(righe, lingua),
             color=discord.Color.blurple(),
         )
         await interaction.response.send_message(embed=embed, ephemeral=True)

@@ -108,10 +108,10 @@ class BottoneConsensoRestore(
     async def callback(self, interaction: discord.Interaction) -> None:
         if self.accetta:
             await restore_oauth_repo.salva_consenso(self.guild_id, interaction.user.id)
-            testo = "✅ Se il server dovrà essere ripristinato riceverai un DM con il link per rientrare."
+            testo = await testo_per(interaction, "restore_consenso_si")
         else:
             await restore_oauth_repo.ritira_consenso(self.guild_id, interaction.user.id)
-            testo = "Va bene: in caso di ripristino non riceverai DM da questo server."
+            testo = await testo_per(interaction, "restore_consenso_no")
         await interaction.response.edit_message(content=testo, view=None)
 
 
@@ -126,7 +126,7 @@ class ConsensoRestoreView(BaseView):
 
 
 async def proposta_consenso_restore(
-    guild_id: int, user_id: int
+    guild_id: int, user_id: int, lingua: str = "it"
 ) -> tuple[str, ConsensoRestoreView] | None:
     """
     M 12.12/12.14: testo e bottoni da mostrare a fine verifica. None se il server
@@ -138,10 +138,7 @@ async def proposta_consenso_restore(
         return None
     if await restore_oauth_repo.ha_consenso(guild_id, user_id):
         return None
-    testo = (
-        "📦 Questo server ha un backup. Se un giorno dovrà essere ripristinato, "
-        "vuoi ricevere un DM con il link per rientrare?"
-    )
+    testo = t("restore_proposta", lingua)
     if modalita == MODE_VERIFY_OAUTH:
         try:
             url = build_authorize_url(
@@ -152,10 +149,7 @@ async def proposta_consenso_restore(
                 user_id=user_id,
                 signing_key_b64=config.OAUTH_ENCRYPTION_KEY,
             )
-            testo += (
-                f"\nOppure [autorizza il rientro automatico]({url}): in caso di ripristino "
-                "sarai aggiunto da solo, senza DM."
-            )
+            testo += t("restore_proposta_oauth", lingua, url=url)
         except RestoreStateSigningError:
             logger.warning("Link OAuth di fine verifica non creato: OAUTH_ENCRYPTION_KEY non configurata.")
     return testo, ConsensoRestoreView(guild_id)
@@ -407,31 +401,16 @@ class RestoreCog(CogConGruppi, commands.Cog):
                 await _pausa(PAUSA_TRA_DM_SECONDI)
                 continue
 
-        riepilogo = (
-            "**Restore completato.**\n"
-            f"✅ Aggiunti automaticamente (token già autorizzato): {contatori[ACTION_AUTO_JOIN]}\n"
-            f"✉️ DM di autorizzazione inviati: {contatori[ACTION_REQUEST_CONSENT]}\n"
-            f"📨 Inviti classici inviati: {contatori[ACTION_CLASSIC_INVITE]}\n"
-            f"🚫 Saltati (in blacklist da un ban): {contatori[ACTION_SKIP_BLACKLISTED]}\n"
-            f"⚠️ DM non consegnati (privacy/bloccati): {contatori['dm_falliti']}\n"
-            f"⚠️ Aggiunta non riuscita: {contatori['join_falliti']}\n"
-            f"🔒 Token illeggibili (da rifare): {contatori['illeggibili']}\n"
-            f"⏱️ Rimandati (limite di frequenza): {contatori['rimandati']}\n"
-            f"🔁 Già contattati di recente: {contatori['gia_contattati']}\n"
-            f"🤐 Non contattati (nessun consenso ai DM): {contatori['senza_consenso']}"
-            + (
-                f"\n⚠️ Invito non creato, utenti non contattati: {contatori['invito_mancante']} "
-                "(Discord rifiuta: troppi inviti nel server o permesso «Crea invito» mancante)"
-                if contatori["invito_mancante"]
-                else ""
-            )
-            + (
-                f"\n⚠️ Ruolo verificato non assegnato (controlla il ruolo scelto in "
-                f"/admin-sicurezza-verifica setup): {contatori['ruolo_non_assegnato']}"
-                if contatori["ruolo_non_assegnato"]
-                else ""
-            )
+        riepilogo = await testo_per(
+            interaction, "restore_riepilogo", auto=contatori[ACTION_AUTO_JOIN], consenso=contatori[ACTION_REQUEST_CONSENT],
+            classici=contatori[ACTION_CLASSIC_INVITE], blacklist=contatori[ACTION_SKIP_BLACKLISTED],
+            dm_falliti=contatori["dm_falliti"], join_falliti=contatori["join_falliti"], illeggibili=contatori["illeggibili"],
+            rimandati=contatori["rimandati"], contattati=contatori["gia_contattati"], senza_consenso=contatori["senza_consenso"],
         )
+        if contatori["invito_mancante"]:
+            riepilogo += await testo_per(interaction, "restore_riepilogo_invito_mancante", n=contatori["invito_mancante"])
+        if contatori["ruolo_non_assegnato"]:
+            riepilogo += await testo_per(interaction, "restore_riepilogo_ruolo", n=contatori["ruolo_non_assegnato"])
         await self._manda_riepilogo(interaction, riepilogo)
 
     async def _manda_riepilogo(self, interaction: discord.Interaction, testo: str) -> None:

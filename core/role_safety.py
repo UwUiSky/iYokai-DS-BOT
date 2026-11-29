@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import discord
 
+from core.i18n import t
+
 # Permessi che rendono un ruolo pericoloso da lasciar prendere a un
 # utente DA SOLO (self_service=True): shop, level-roles, role menu,
 # verify, ruolo piattaforma dei vocali temporanei. Un admin può
@@ -38,10 +40,12 @@ def check_role_assignable(
     actor: discord.Member,
     *,
     self_service: bool,
+    lingua: str = "it",
 ) -> str | None:
     """
     Restituisce None se il ruolo può essere assegnato, altrimenti il
-    motivo del rifiuto in italiano (pronto da mostrare all'utente).
+    motivo del rifiuto nella `lingua` di chi legge (di base l'italiano),
+    pronto da mostrare all'utente.
 
     self_service=True per un ruolo che un utente ottiene da solo senza
     passare da un moderatore (acquisto shop, level-roles automatico,
@@ -53,31 +57,27 @@ def check_role_assignable(
     mano un ruolo "forte" a un altro membro fidato.
     """
     if role.is_default():
-        return "Non puoi usare @everyone come ruolo."
+        return t("rolesafety_everyone", lingua)
 
     if role.managed:
-        return "Questo ruolo è gestito da un'integrazione (bot, boost, ecc.) e non può essere assegnato manualmente."
+        return t("rolesafety_gestito", lingua)
 
     if role >= guild.me.top_role:
-        return "Questo ruolo è pari o sopra il ruolo più alto del bot: il bot non può assegnarlo."
+        return t("rolesafety_sopra_bot", lingua)
 
     if actor.id != guild.owner_id and role >= actor.top_role:
-        return "Questo ruolo è pari o sopra il tuo ruolo più alto: non puoi usarlo qui."
+        return t("rolesafety_sopra_tuo", lingua)
 
     if self_service:
         permessi = role.permissions
         for nome_permesso in _PERMESSI_PERICOLOSI_SELF_SERVICE:
             if getattr(permessi, nome_permesso):
-                return (
-                    f"Il ruolo '{role.name}' ha il permesso '{nome_permesso}': "
-                    "non può essere auto-assegnabile. Un admin può assegnarlo "
-                    "a mano dagli strumenti di moderazione."
-                )
+                return t("rolesafety_pericoloso", lingua, ruolo=role.name, permesso=nome_permesso)
 
     return None
 
 
-def motivo_ruolo_automatico_non_assegnabile(guild: discord.Guild | None, role_id: int) -> str | None:
+def motivo_ruolo_automatico_non_assegnabile(guild: discord.Guild | None, role_id: int, lingua: str = "it") -> str | None:
     """
     Per i ruoli che il bot assegna da solo passando dall'API REST,
     partendo dal solo ID (restore utenti): cerca il ruolo nel server e
@@ -87,8 +87,8 @@ def motivo_ruolo_automatico_non_assegnabile(guild: discord.Guild | None, role_id
     non si può fare, quindi vale come rifiuto.
     """
     if guild is None:
-        return "server non trovato tra quelli del bot, impossibile controllare il ruolo."
+        return t("rolesafety_server_non_trovato", lingua)
     role = guild.get_role(role_id)
     if role is None:
-        return "ruolo non trovato nel server."
-    return check_role_assignable(guild, role, guild.me, self_service=True)
+        return t("rolesafety_ruolo_non_trovato", lingua)
+    return check_role_assignable(guild, role, guild.me, self_service=True, lingua=lingua)

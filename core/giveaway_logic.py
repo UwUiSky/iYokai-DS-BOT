@@ -63,17 +63,18 @@ def requisiti_mancanti(
     messages: int = 0,
     min_messages: int = 0,
     bypass_role_ids: set[int] | frozenset[int] = frozenset(),
+    lingua: str = "it",
 ) -> list[str]:
     """I requisiti che all'utente mancano, già scritti per il messaggio di rifiuto."""
     if user_role_ids & set(bypass_role_ids):
         return []
     mancanti = []
     if user_level < min_level:
-        mancanti.append(f"livello {min_level}")
+        mancanti.append(t("giveaway_manca_livello", lingua, n=min_level))
     if required_role_id is not None and required_role_id not in user_role_ids:
-        mancanti.append(f"il ruolo <@&{required_role_id}>")
+        mancanti.append(t("giveaway_manca_ruolo", lingua, ruolo=f"<@&{required_role_id}>"))
     if messages < min_messages:
-        mancanti.append(f"{min_messages} messaggi (ne hai {messages})")
+        mancanti.append(t("giveaway_manca_messaggi", lingua, n=min_messages, hai=messages))
     return mancanti
 
 
@@ -81,20 +82,18 @@ def righe_requisiti(giveaway, lingua: str = "it") -> list[str]:
     """Le righe dell'annuncio sui requisiti e sui biglietti (giveaway: oggetto con i campi dell'archivio)."""
     requisiti = []
     if giveaway.min_level > 0:
-        requisiti.append(f"livello **{giveaway.min_level}**")
+        requisiti.append(t("giveaway_req_livello", lingua, n=giveaway.min_level))
     if giveaway.required_role_id is not None:
-        requisiti.append(f"ruolo <@&{giveaway.required_role_id}>")
+        requisiti.append(t("giveaway_req_ruolo", lingua, ruolo=f"<@&{giveaway.required_role_id}>"))
     if giveaway.min_messages > 0:
-        requisiti.append(f"**{giveaway.min_messages}** messaggi da quando parte")
+        requisiti.append(t("giveaway_req_messaggi", lingua, n=giveaway.min_messages))
     righe = []
     if requisiti:
-        righe.append(f"Requisiti: {', '.join(requisiti)}")
+        righe.append(t("giveaway_req_titolo", lingua, elenco=", ".join(requisiti)))
     if giveaway.bypass_role_id is not None:
-        righe.append(f"Salta i requisiti: <@&{giveaway.bypass_role_id}>")
+        righe.append(t("giveaway_req_salta", lingua, ruolo=f"<@&{giveaway.bypass_role_id}>"))
     if giveaway.bonus_role_id is not None and giveaway.bonus_entries > 0:
-        righe.append(
-            f"<@&{giveaway.bonus_role_id}>: **{1 + giveaway.bonus_entries}** ingressi invece di 1"
-        )
+        righe.append(t("giveaway_req_bonus", lingua, ruolo=f"<@&{giveaway.bonus_role_id}>", n=1 + giveaway.bonus_entries))
     escluso = getattr(giveaway, "ruolo_escluso", None)
     if escluso is not None:
         righe.append(t("giveaway_riga_escluso", lingua, ruolo=f"<@&{escluso}>"))
@@ -106,17 +105,14 @@ def righe_requisiti(giveaway, lingua: str = "it") -> list[str]:
 
 def descrizione_giveaway(giveaway, lingua: str = "it") -> str:
     """Il testo sotto il titolo dell'annuncio, uguale per il comando e per il worker."""
-    testo = (
-        f"Vincitori: **{giveaway.winners_count}**\n"
-        f"Termina: <t:{int(giveaway.ends_at.timestamp())}:R>"
-    )
+    testo = t("giveaway_vincitori_termina", lingua, n=giveaway.winners_count, termina=int(giveaway.ends_at.timestamp()))
     righe = righe_requisiti(giveaway, lingua)
     return testo + ("\n" + "\n".join(righe) if righe else "")
 
 
-def titolo_giveaway(premio: str) -> str:
+def titolo_giveaway(premio: str, lingua: str = "it") -> str:
     """Il titolo dell'annuncio, entro i 256 caratteri di un titolo di embed."""
-    return f"🎉 Giveaway: {premio}"[:256]
+    return t("giveaway_titolo", lingua, premio=premio)[:256]
 
 
 def parse_colore(testo: str) -> int | None:
@@ -136,7 +132,7 @@ def colore_annuncio(giveaway, opzioni) -> int:
 def embed_annuncio(giveaway, opzioni, lingua: str = "it") -> discord.Embed:
     """L'embed dell'annuncio, uguale per il comando, il worker e la modifica."""
     embed = discord.Embed(
-        title=titolo_giveaway(giveaway.prize),
+        title=titolo_giveaway(giveaway.prize, lingua),
         description=descrizione_giveaway(giveaway, lingua),
         color=colore_annuncio(giveaway, opzioni),
     )

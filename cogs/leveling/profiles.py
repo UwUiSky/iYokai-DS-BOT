@@ -22,7 +22,7 @@ from cogs.leveling.leveling import _comando_rifiutato
 from core.automod_parole_logic import trova
 from core.automod_parole_opzioni import filtro_del_server
 from core.command_groups import CogConGruppi, comando_di_gruppo
-from core.i18n import testo_guild, testo_per
+from core.i18n import lingua_interazione, testo_guild, testo_per
 from core.profile_logic import (
     CATALOGO,
     IN_VENDITA,
@@ -30,6 +30,7 @@ from core.profile_logic import (
     MAX_BIO,
     TIPO_BADGE,
     TIPO_SFONDO,
+    nome_oggetto,
     oggetto,
     pulisci_bio,
     riga_oggetto,
@@ -100,7 +101,7 @@ class ProfilesCog(CogConGruppi, commands.Cog):
                     )
                     return
             await profile_repo.set_bio(guild.id, interaction.user.id, bio)
-            nota = "✅ Presentazione salvata." if bio else "✅ Presentazione tolta."
+            nota = await testo_per(interaction, "profiles_bio_salvata" if bio else "profiles_bio_tolta", pubblica=True)
 
         # Avatar, sfondo e disegno possono superare i 3 secondi.
         await interaction.response.defer()
@@ -124,7 +125,7 @@ class ProfilesCog(CogConGruppi, commands.Cog):
             # I badge sono emoji: il font della card non le disegna, vanno nel testo.
             righe = [nota] if nota else []
             if emoji:
-                righe.append(f"Badge: {simbolo}" + " ".join(e for e in emoji if f"{e} " != simbolo))
+                righe.append(await testo_per(interaction, "profiles_badge_riga", pubblica=True, simboli=simbolo + " ".join(e for e in emoji if f"{e} " != simbolo)))
             await interaction.followup.send(
                 "\n".join(righe)[:2000] or None,
                 file=discord.File(io.BytesIO(png), filename="profilo.png"),
@@ -134,7 +135,7 @@ class ProfilesCog(CogConGruppi, commands.Cog):
 
         embed = discord.Embed(
             title=taglia(f"{simbolo}{target.display_name}", 256),
-            description=profilo.bio or "*Nessuna presentazione.*",
+            description=profilo.bio or await testo_per(interaction, "profiles_nessuna_presentazione", pubblica=True),
             color=discord.Color(colore),
         )
         embed.set_thumbnail(url=target.display_avatar.url)
@@ -187,7 +188,8 @@ class ProfilesCog(CogConGruppi, commands.Cog):
         if await _comando_rifiutato(interaction):
             return
         profilo = await profile_repo.get_profile(interaction.guild.id, interaction.user.id)
-        righe = [riga_oggetto(o, o.id in profilo.posseduti) for o in CATALOGO]
+        lingua = await lingua_interazione(interaction)
+        righe = [riga_oggetto(o, o.id in profilo.posseduti, lingua) for o in CATALOGO]
         embed = discord.Embed(
             title=await testo_per(interaction, "profiles_collezione"), description="\n".join(righe), color=discord.Color(COLORE_DI_BASE)
         )
@@ -209,19 +211,17 @@ class ProfilesCog(CogConGruppi, commands.Cog):
         if await _comando_rifiutato(interaction):
             return
         scelto = oggetto(oggetto_scelto.value)
+        lingua = await lingua_interazione(interaction)
         esito = await profile_repo.buy(interaction.guild.id, interaction.user.id, oggetto_scelto.value)
         if esito is EsitoAcquisto.COMPRATO:
-            testo = (
-                f"✅ Hai comprato **{scelto.nome}** per {scelto.prezzo} coin. "
-                "Mettilo con `/level collezione equipaggia`."
-            )
+            testo = await testo_per(interaction, "profiles_comprato", nome=nome_oggetto(scelto, lingua), prezzo=scelto.prezzo)
         elif esito is EsitoAcquisto.GIA_POSSEDUTO:
-            testo = "Ce l'hai già."
+            testo = await testo_per(interaction, "profiles_gia_posseduto")
         elif esito is EsitoAcquisto.SALDO_INSUFFICIENTE:
             totali = await leveling_repo.get_totals(interaction.guild.id, interaction.user.id)
-            testo = f"Non hai abbastanza coin: ne hai **{totali.coins_total}**, ne servono **{scelto.prezzo}**."
+            testo = await testo_per(interaction, "profiles_saldo_insufficiente", saldo=totali.coins_total, prezzo=scelto.prezzo)
         else:
-            testo = "Questo oggetto non esiste."
+            testo = await testo_per(interaction, "profiles_oggetto_inesistente")
         await interaction.response.send_message(testo, ephemeral=True)
 
     @comando_di_gruppo(
@@ -246,11 +246,11 @@ class ProfilesCog(CogConGruppi, commands.Cog):
             interaction.guild.id, interaction.user.id, tipo.value, id_scelto
         )
         if not riuscito:
-            testo = "Non puoi: o non l'hai comprato, o non è un oggetto di quel tipo."
+            testo = await testo_per(interaction, "profiles_non_puoi_equipaggiare")
         elif id_scelto is None:
-            testo = f"✅ {tipo.name} tolto."
+            testo = await testo_per(interaction, "profiles_tolto_" + tipo.value)
         else:
-            testo = f"✅ {oggetto(id_scelto).nome} messo sul tuo profilo."
+            testo = await testo_per(interaction, "profiles_messo", nome=nome_oggetto(oggetto(id_scelto), await lingua_interazione(interaction)))
         await interaction.response.send_message(testo, ephemeral=True)
 
 

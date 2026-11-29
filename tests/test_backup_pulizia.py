@@ -13,6 +13,7 @@ from types import SimpleNamespace
 
 import discord
 import pytest
+from unittest.mock import AsyncMock
 
 import cogs.utility.backup as backup_module
 from cogs.utility.backup import BackupCog, ScegliPartiView
@@ -187,6 +188,7 @@ def cog(monkeypatch):
             pass
 
     monkeypatch.setattr(backup_module, "backup_struttura_repo", _Repo())
+    monkeypatch.setattr(backup_module, "lingua_server", AsyncMock(return_value="it"))  # niente database in questi test
     c = BackupCog(bot=None)
     c.chiusure = registrati
     return c
@@ -234,7 +236,7 @@ async def test_due_passi_e_prima_si_cancella_poi_si_carica(cog, monkeypatch):
 
         async def esegui(self):
             ordine.append(("carica", altro.cancellato, ruolo.cancellato))
-            return SimpleNamespace(annullato=False, testo=lambda: "Creati: 1")
+            return SimpleNamespace(annullato=False, testo=lambda lingua="it": "Creati: 1")
 
     monkeypatch.setattr(backup_module.struttura, "Caricatore", _Caricatore)
     view = _vista(cog, g, 1)
@@ -277,7 +279,7 @@ async def test_cancellazione_interrotta_non_carica(cog, monkeypatch):
             partito.append(1)
 
         async def esegui(self):
-            return SimpleNamespace(annullato=False, testo=lambda: "x")
+            return SimpleNamespace(annullato=False, testo=lambda lingua="it": "x")
 
     monkeypatch.setattr(backup_module.struttura, "Caricatore", _Caricatore)
     view = _vista(cog, g, 1)

@@ -12,6 +12,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from core.i18n import t
+
 TIPO_BADGE = "badge"
 TIPO_SFONDO = "sfondo"
 TIPI = (TIPO_BADGE, TIPO_SFONDO)
@@ -28,7 +30,7 @@ class Oggetto:
     prezzo: int
     emoji: str = ""  # dei badge
     colore: int = 0  # degli sfondi (RGB)
-    premio: str = ""  # se c'è, l'oggetto non si compra: lo dà un premio (serie, pass) e dice quale
+    premio: str = ""  # se c'è, l'oggetto non si compra: lo dà un premio e dice quale: «serie:7» (giorni) o «pass:10» (livello)
 
 
 CATALOGO: tuple[Oggetto, ...] = (
@@ -47,14 +49,14 @@ CATALOGO: tuple[Oggetto, ...] = (
     Oggetto("aurora", "Aurora", TIPO_SFONDO, "raro", 900, colore=0x7DF9C2),
     Oggetto("oro", "Oro", TIPO_SFONDO, "leggendario", 4000, colore=0xFFD700),
     # Premi solo estetici (SPEC 23.17): non si comprano, li danno la serie di giorni e il pass.
-    Oggetto("scintilla", "Scintilla", TIPO_BADGE, "raro", 0, emoji="✨", premio="7 giorni di serie"),
-    Oggetto("cometa", "Cometa", TIPO_BADGE, "raro", 0, emoji="☄️", premio="14 giorni di serie"),
-    Oggetto("alba", "Alba", TIPO_SFONDO, "raro", 0, colore=0xFFB347, premio="30 giorni di serie"),
-    Oggetto("aquila", "Aquila", TIPO_BADGE, "leggendario", 0, emoji="🦅", premio="60 giorni di serie"),
-    Oggetto("cosmo", "Cosmo", TIPO_SFONDO, "leggendario", 0, colore=0x4B0082, premio="100 giorni di serie"),
-    Oggetto("sigillo", "Sigillo del pass", TIPO_BADGE, "raro", 0, emoji="🏵️", premio="livello 10 del pass premium"),
-    Oggetto("zenit", "Zenit", TIPO_SFONDO, "raro", 0, colore=0x00CED1, premio="livello 25 del pass premium"),
-    Oggetto("trofeo", "Trofeo del pass", TIPO_BADGE, "leggendario", 0, emoji="🏆", premio="livello 50 del pass premium"),
+    Oggetto("scintilla", "Scintilla", TIPO_BADGE, "raro", 0, emoji="✨", premio="serie:7"),
+    Oggetto("cometa", "Cometa", TIPO_BADGE, "raro", 0, emoji="☄️", premio="serie:14"),
+    Oggetto("alba", "Alba", TIPO_SFONDO, "raro", 0, colore=0xFFB347, premio="serie:30"),
+    Oggetto("aquila", "Aquila", TIPO_BADGE, "leggendario", 0, emoji="🦅", premio="serie:60"),
+    Oggetto("cosmo", "Cosmo", TIPO_SFONDO, "leggendario", 0, colore=0x4B0082, premio="serie:100"),
+    Oggetto("sigillo", "Sigillo del pass", TIPO_BADGE, "raro", 0, emoji="🏵️", premio="pass:10"),
+    Oggetto("zenit", "Zenit", TIPO_SFONDO, "raro", 0, colore=0x00CED1, premio="pass:25"),
+    Oggetto("trofeo", "Trofeo del pass", TIPO_BADGE, "leggendario", 0, emoji="🏆", premio="pass:50"),
 )
 IN_VENDITA = tuple(o for o in CATALOGO if not o.premio)
 PER_ID = {o.id: o for o in CATALOGO}
@@ -71,7 +73,23 @@ def pulisci_bio(testo: str) -> str:
     return una_riga[:MAX_BIO]
 
 
-def riga_oggetto(o: Oggetto, posseduto: bool) -> str:
-    segno = "✅" if posseduto else (f"premio: {o.premio}" if o.premio else f"{o.prezzo} coin")
+def nome_oggetto(o: Oggetto, lingua: str = "it") -> str:
+    """Il nome dell'oggetto nella lingua di chi legge (`o.nome` resta l'italiano, per le scelte dei comandi)."""
+    return t(f"profili_oggetto_{o.id}", lingua)
+
+
+def testo_premio(o: Oggetto, lingua: str = "it") -> str:
+    """Come si ottiene un oggetto-premio («7 giorni di serie», «livello 10 del pass premium»)."""
+    tipo, _, numero = o.premio.partition(":")
+    return t(f"profili_premio_{tipo}", lingua, n=numero)
+
+
+def riga_oggetto(o: Oggetto, posseduto: bool, lingua: str = "it") -> str:
+    if posseduto:
+        segno = "✅"
+    elif o.premio:
+        segno = t("profili_riga_premio", lingua, premio=testo_premio(o, lingua))
+    else:
+        segno = t("profili_riga_prezzo", lingua, prezzo=o.prezzo)
     simbolo = o.emoji or "🎨"
-    return f"{simbolo} **{o.nome}** ({o.rarita}) — {segno}"
+    return f"{simbolo} **{nome_oggetto(o, lingua)}** ({t(f'profili_rarita_{o.rarita}', lingua)}) — {segno}"

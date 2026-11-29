@@ -193,7 +193,7 @@ async def crea_giveaway(interaction: discord.Interaction, dati: dict[str, Any]) 
     try:
         messaggio = await canale.send(
             embed=embed_annuncio(await giveaway_repo.get_giveaway(giveaway_id), opzioni, pubblica),
-            view=LevelingCog.GiveawayEnterView(giveaway_id, opzioni), allowed_mentions=NESSUNA_MENZIONE,
+            view=LevelingCog.GiveawayEnterView(giveaway_id, opzioni, pubblica), allowed_mentions=NESSUNA_MENZIONE,
         )
     except discord.HTTPException:
         await giveaway_repo.mark_ended(giveaway_id)  # senza annuncio nessuno può partecipare

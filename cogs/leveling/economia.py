@@ -22,7 +22,7 @@ from cogs.leveling.leveling import MODULE_LEVELING, _comando_rifiutato, _format_
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
 from core import web_panel_pubblico as pubblico
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_errore, testo_per
 from core.leveling_azzera_logic import nome_confermato
 from core.leveling_logic import ATTESA_PERIODICI, LevelingSettings, MODI_SALDO_USCITA, seconds_until_next_claim
 from core.repositories.leveling_repo import leveling_repo
@@ -42,23 +42,26 @@ _SCELTE_AZIONE_RUOLO = [
 ]
 
 
-def righe_stato(i: LevelingSettings) -> list[tuple[str, str]]:
-    """ECO-023: (chiave del testo, valore) di tutte le regole dell'economia. Funzione pura."""
-    def zero(v: int, spento: str = "no") -> str:
-        return str(v) if v else spento
+def righe_stato(i: LevelingSettings, lingua: str = "it") -> list[tuple[str, str]]:
+    """ECO-023: (chiave del testo, valore) di tutte le regole dell'economia, nella `lingua` di chi legge. Funzione pura."""
+    def sn(v) -> str:
+        return t("lvl_imp_si" if v else "lvl_imp_no", lingua)
+
+    def zero(v: int, spento: str | None = None) -> str:
+        return str(v) if v else (spento if spento is not None else sn(False))
 
     return [
         ("eco_stato_moneta", i.currency_name),
         ("eco_stato_daily", f"{i.daily_coins} / {i.daily_ore} h"),
-        ("eco_stato_serie", f"+{i.daily_bonus_serie} x max {i.daily_serie_max}" if i.daily_bonus_serie else "no"),
+        ("eco_stato_serie", f"+{i.daily_bonus_serie} x max {i.daily_serie_max}" if i.daily_bonus_serie else sn(False)),
         ("eco_stato_lavoro", f"{i.work_min}-{i.work_max} / {i.work_attesa_min} min"),
         ("eco_stato_periodici", f"{zero(i.settimanale_coins)} / {zero(i.mensile_coins)}"),
         ("eco_stato_iniziale", zero(i.saldo_iniziale)),
-        ("eco_stato_tetto", zero(i.tetto_saldo, "nessuno")),
+        ("eco_stato_tetto", zero(i.tetto_saldo, t("lvl_imp_nessuno", lingua))),
         ("eco_stato_uscita", i.saldo_uscita),
         ("eco_stato_pay", f"{zero(i.pay_min, '-')} / {zero(i.pay_max, '-')} / {i.pay_tax_pct}%"),
         ("eco_stato_puntate", f"{i.puntata_min}-{i.puntata_max} / {i.attesa_gioco} s"),
-        ("eco_stato_rischio", f"furto {'sì' if i.furto_attivo else 'no'} {i.furto_percentuale}%/{i.furto_successo}% · colpo {i.colpo_successo}%"),
+        ("eco_stato_rischio", t("eco_stato_rischio_valore", lingua, furto=sn(i.furto_attivo), quota=i.furto_percentuale, successo=i.furto_successo, colpo=i.colpo_successo)),
     ]
 
 
@@ -151,7 +154,7 @@ class EconomiaCog(CogConGruppi, commands.Cog):
         try:
             await leveling_settings_repo.set_options(interaction.guild.id, **campi)
         except ValueError as errore:
-            await interaction.response.send_message(f"❌ {errore}", ephemeral=True)
+            await interaction.response.send_message(f"❌ {testo_errore(errore, await lingua_interazione(interaction))}", ephemeral=True)
             return
         await interaction.response.send_message(await testo_per(interaction, "eco_salvato"), ephemeral=True)
 
@@ -255,7 +258,7 @@ class EconomiaCog(CogConGruppi, commands.Cog):
             return
         impostazioni = (await leveling_settings_repo.get_config(interaction.guild.id)).impostazioni
         embed = discord.Embed(title=await testo_per(interaction, "eco_stato_titolo"), color=discord.Color.gold())
-        for chiave, valore in righe_stato(impostazioni):
+        for chiave, valore in righe_stato(impostazioni, await lingua_interazione(interaction)):
             embed.add_field(name=await testo_per(interaction, chiave), value=f"`{valore}`"[:1024], inline=True)
         await interaction.response.send_message(embed=embed, ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 

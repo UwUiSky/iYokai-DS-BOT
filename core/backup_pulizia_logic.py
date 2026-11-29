@@ -16,6 +16,9 @@ from typing import Awaitable, Callable
 
 import discord
 
+from core.i18n import t
+from core.testo_con_chiave import TestoConChiave, in_lingua
+
 MAX_MOTIVO = 512
 GRUPPO = 5  # cancellazioni tra una pausa e l'altra
 PAUSA = 1.0
@@ -47,7 +50,7 @@ def pianifica(guild, canale_id: int | None, genitore_id: int | None, canali: boo
     """Cosa verrebbe cancellato adesso e cosa si risparmia (con il motivo)."""
     piano = Piano()
 
-    def risparmia(motivo: str) -> None:
+    def risparmia(motivo: TestoConChiave) -> None:
         piano.risparmiati[motivo] = piano.risparmiati.get(motivo, 0) + 1
 
     if canali:
@@ -58,9 +61,9 @@ def pianifica(guild, canale_id: int | None, genitore_id: int | None, canali: boo
                 protetti.add(speciale.id)
         for canale in guild.channels:
             if canale.id in (canale_id, genitore_id):
-                risparmia("canale in cui lavori")
+                risparmia(TestoConChiave("backup_risp_canale_corrente"))
             elif canale.id in protetti:
-                risparmia("canale richiesto dalla community")
+                risparmia(TestoConChiave("backup_risp_community"))
             else:
                 piano.canali.append(canale)
     if ruoli:
@@ -70,18 +73,18 @@ def pianifica(guild, canale_id: int | None, genitore_id: int | None, canali: boo
             if ruolo.is_default():
                 continue  # @everyone non conta: non si cancella e non si elenca
             if ruolo.managed:
-                risparmia("ruolo gestito (bot, booster, integrazioni)")
+                risparmia(TestoConChiave("backup_risp_ruolo_gestito"))
             elif massimo is None or ruolo >= massimo:
-                risparmia("ruolo pari o sopra il bot")
+                risparmia(TestoConChiave("backup_risp_ruolo_sopra_bot"))
             else:
                 piano.ruoli.append(ruolo)
     return piano
 
 
-def riepilogo_prima(piano: Piano) -> str:
+def riepilogo_prima(piano: Piano, lingua: str = "it") -> str:
     """Il testo del passo di conferma: quanti, e cosa resta."""
-    righe = [f"🗑️ Verranno cancellati **{len(piano.canali)}** canali e **{len(piano.ruoli)}** ruoli."]
-    righe += [f"• Non toccati ({n}): {m}" for m, n in piano.risparmiati.items()]
+    righe = [t("backup_pulizia_verranno", lingua, canali=len(piano.canali), ruoli=len(piano.ruoli))]
+    righe += [t("backup_pulizia_non_toccati_riga", lingua, n=n, motivo=in_lingua(m, lingua)) for m, n in piano.risparmiati.items()]
     return "\n".join(righe)
 
 
@@ -97,9 +100,9 @@ class RiepilogoPulizia:
     interrotta: bool = False
     note: list[str] = field(default_factory=list)
 
-    def testo(self) -> str:
-        righe = [f"🗑️ Cancellati: {self.canali} canali, {self.ruoli} ruoli. Saltati: {self.saltati}."]
-        righe += [f"• {n}" for n in self.note[:10]]
+    def testo(self, lingua: str = "it") -> str:
+        righe = [t("backup_pulizia_riep", lingua, canali=self.canali, ruoli=self.ruoli, saltati=self.saltati)]
+        righe += [f"• {in_lingua(n, lingua)}" for n in self.note[:10]]
         return "\n".join(righe)[:1500]
 
 
@@ -116,7 +119,7 @@ async def esegui(
         raise PuliziaNegata
     piano = pianifica(guild, canale_id, genitore_id, canali, ruoli)
     r = RiepilogoPulizia(saltati=sum(piano.risparmiati.values()))
-    r.note += [f"{m}: {n} non toccati" for m, n in piano.risparmiati.items()]
+    r.note += [TestoConChiave("backup_pulizia_non_toccati", motivo=m, n=n) for m, n in piano.risparmiati.items()]
     motivo = motivo_audit(autore_id)
     fatti = 0
     for tipo, elementi in (("canali", piano.canali), ("ruoli", piano.ruoli)):
@@ -124,7 +127,7 @@ async def esegui(
             fatti += 1
             if await avanza(f"cancella {tipo}", fatti, piano.totale):
                 r.interrotta = True
-                r.note.append("Cancellazione annullata.")
+                r.note.append(TestoConChiave("backup_pulizia_annullata"))
                 return r
             try:
                 await elemento.delete(reason=motivo)
@@ -136,14 +139,14 @@ async def esegui(
                 pass  # già sparito
             except discord.Forbidden:
                 r.saltati += 1
-                r.note.append("Discord non permette di cancellarne alcuni: saltati")
+                r.note.append(TestoConChiave("backup_pulizia_non_permesso"))
             except discord.HTTPException as errore:
                 if errore.status == 400:  # es. canali richiesti dalla community
                     r.saltati += 1
-                    r.note.append("Discord non permette di cancellarne alcuni: saltati")
+                    r.note.append(TestoConChiave("backup_pulizia_non_permesso"))
                     continue
                 r.interrotta = True
-                r.note.append(f"Cancellazione interrotta da Discord (errore {errore.status}).")
+                r.note.append(TestoConChiave("backup_pulizia_interrotta", status=errore.status))
                 return r
             if fatti % GRUPPO == 0:
                 await pausa(PAUSA)

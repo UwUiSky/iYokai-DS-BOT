@@ -29,10 +29,10 @@ def taglia(testo: str, limite: int) -> str:
     return testo[: limite - 1] + "…"
 
 
-def elenco_entro_2000(righe: list[str]) -> str:
+def elenco_entro_2000(righe: list[str], lingua: str = "it") -> str:
     """
     Le righe in un solo messaggio normale (limite 2000 caratteri): si
-    prendono finché ci stanno, poi una riga "… e altri N".
+    prendono finché ci stanno, poi una riga "… e altri N" (nella `lingua` di chi legge).
     """
     fuori = 0
     usate: list[str] = []
@@ -45,7 +45,7 @@ def elenco_entro_2000(righe: list[str]) -> str:
         usate.append(riga)
         lunghezza += len(riga) + 1
     if fuori:
-        usate.append(f"… e altri {fuori}")
+        usate.append(t("pagine_e_altri", lingua, fuori=fuori))
     return "\n".join(usate)
 
 

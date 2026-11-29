@@ -20,7 +20,7 @@ from discord.ext import commands
 from cogs.leveling.leveling import MODULE_LEVELING, _comando_rifiutato, _format_seconds
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog, SOTTOGRUPPI
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_errore, testo_per
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.repositories.stipendi_repo import EsitoRiscossione, PAUSA_STIPENDIO, stipendi_repo
 from core.giro_periodico import giro_periodico
@@ -159,9 +159,13 @@ class StipendiCog(CogConGruppi, commands.Cog):
         voci = await stipendi_repo.elenco(interaction.guild.id)
         canali = await stipendi_repo.canali_monete(interaction.guild.id)
         i = (await leveling_settings_repo.get_config(interaction.guild.id)).impostazioni
-        righe = [f"<@&{v['role_id']}> {v['importo']:+d} {'(banca)' if v['in_banca'] else ''}" for v in voci] or ["-"]
-        righe.append(f"Auto: {'sì' if i.stipendio_auto else 'no'} alle {i.stipendio_ora}:00 UTC")
-        righe.append(f"Messaggi: {i.msg_coins} ogni {i.msg_coins_pausa}s, tetto {i.msg_coins_tetto} al giorno; canali: " + (" ".join(f"<#{c}>" for c in sorted(canali)) or "-"))
+        lingua = await lingua_interazione(interaction)
+        righe = [f"<@&{v['role_id']}> {v['importo']:+d} {t('stp_in_banca', lingua) if v['in_banca'] else ''}" for v in voci] or ["-"]
+        righe.append(t("stp_riga_auto", lingua, auto=t("lvl_imp_si" if i.stipendio_auto else "lvl_imp_no", lingua), ora=i.stipendio_ora))
+        righe.append(t(
+            "stp_riga_messaggi", lingua, monete=i.msg_coins, pausa=i.msg_coins_pausa, tetto=i.msg_coins_tetto,
+            canali=" ".join(f"<#{c}>" for c in sorted(canali)) or "-",
+        ))
         await interaction.response.send_message("\n".join(righe)[:3900], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
     @comando_di_gruppo("admin-economia-negozio", nome="auto", descrizione="Paga gli stipendi da solo a un'ora (UTC) e scegli le monete per messaggio.", sottogruppo=SOTTOGRUPPI["admin-economia-negozio stipendi"])
@@ -195,7 +199,7 @@ class StipendiCog(CogConGruppi, commands.Cog):
             if togli_canale is not None:
                 await stipendi_repo.togli_canale(interaction.guild.id, togli_canale.id)
         except ValueError as errore:
-            await interaction.response.send_message(f"❌ {errore}", ephemeral=True)
+            await interaction.response.send_message(f"❌ {testo_errore(errore, await lingua_interazione(interaction))}", ephemeral=True)
             return
         self._canali.pop(interaction.guild.id, None)
         await interaction.response.send_message(await testo_per(interaction, "eco_salvato"), ephemeral=True)

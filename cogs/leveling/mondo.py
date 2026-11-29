@@ -24,7 +24,7 @@ from cogs.leveling.leveling import _comando_rifiutato
 from core import mondo_logic as ml
 from core.casa_image import render_casa
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog, SOTTOGRUPPI
-from core.i18n import testo_guild, testo_per
+from core.i18n import lingua_interazione, t, testo_guild, testo_per
 from core.leveling_logic import tasso_del_giorno
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.repositories.mondo_repo import COSTO_VACANZA_GIORNO, VACANZA_GIORNI_MAX, mondo_repo
@@ -252,7 +252,8 @@ class MondoCog(CogConGruppi, commands.Cog):
             f"{r['posto']}. {r['coltura']} — " + ("✅" if ml.pronto(r["piantato_at"], adesso, r["coltura"]) else f"<t:{int(r['piantato_at'].timestamp()) + ml.COLTURE[r['coltura']][1] * 3600}:R>")
             for r in await mondo_repo.orto(g, u)
         ]
-        listino = ", ".join(f"{n}: {c} → {y} in {h} h" for n, (c, h, y) in ml.COLTURE.items())
+        lingua = await lingua_interazione(interaction)
+        listino = ", ".join(t("mon_listino_voce", lingua, nome=n, costo=c, resa=y, ore=h) for n, (c, h, y) in ml.COLTURE.items())
         await interaction.response.send_message(await testo_per(interaction, "mon_fattoria", orto="\n".join(righe) or "-", listino=listino, moneta=moneta), ephemeral=True)
 
     @comando_di_gruppo("giochi-mondo", nome="personaggio", descrizione="Parla con un personaggio: una domanda al giorno, un regalo se rispondi bene.")
@@ -308,7 +309,8 @@ class MondoCog(CogConGruppi, commands.Cog):
             return
         prezzi = await mondo_repo.prezzi()
         mio = await mondo_repo.portafoglio(interaction.guild.id, interaction.user.id)
-        righe = [f"**{s}** {p} (base {ml.SIMBOLI[s]}) · tuoi: {mio.get(s, 0)}" for s, p in prezzi.items()]
+        lingua = await lingua_interazione(interaction)
+        righe = [t("mon_borsa_riga", lingua, simbolo=s, prezzo=p, base=ml.SIMBOLI[s], tuoi=mio.get(s, 0)) for s, p in prezzi.items()]
         await interaction.response.send_message(await testo_per(interaction, "mon_borsa", righe="\n".join(righe), comm=ml.COMMISSIONE_PCT), ephemeral=True)
 
     @comando_di_gruppo("giochi-mondo", nome="scambia", descrizione="Compra o vendi titoli della borsa finta al prezzo di adesso.", sottogruppo=SOTTOGRUPPI["giochi-mondo borsa"])

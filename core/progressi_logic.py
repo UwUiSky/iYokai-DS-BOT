@@ -5,6 +5,8 @@ Missioni (del giorno, della settimana, di tutto il server), serie di giorni con 
 (a categorie, anche nascosti), pass di 90 giorni con 50 livelli e traccia premium, profilo globale con
 soli dati positivi. Funzioni pure, senza Discord né database.
 Funzioni coperte: SPEC §23.17 (NF-41, D49, D51)
+I testi per chi legge stanno in locales/<lingua>/testi.json (chiavi `progressi_*`): le funzioni che li scrivono
+prendono `lingua` (di base l'italiano). I campi `testo` e `categoria` di missioni e traguardi sono l'italiano di riferimento.
 """
 
 from __future__ import annotations
@@ -12,6 +14,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+
+from core.i18n import t
 
 # ---------------------------------------------------------------- eventi contati
 EVENTO_MESSAGGI = "messaggi"  # un messaggio che ha dato XP
@@ -65,11 +69,14 @@ def giorno_del_periodo(missione: Missione, giorno: date) -> date:
     return lunedi_di(giorno) if missione.periodo == PERIODO_SETTIMANA else giorno
 
 
-def stato_missione(missione: Missione, progresso: int, riscattata: bool) -> str:
+def stato_missione(missione: Missione, progresso: int, riscattata: bool, lingua: str = "it") -> str:
     """Una riga: casella, testo, avanzamento. Il progresso non supera mai l'obiettivo."""
     fatto = min(progresso, missione.obiettivo)
     casella = "✅" if riscattata else ("🎁" if fatto >= missione.obiettivo else "⬜")
-    return f"{casella} {missione.testo} ({fatto}/{missione.obiettivo}, premio {missione.premio})"
+    return t(
+        "progressi_missione_riga", lingua, casella=casella, testo=t(f"progressi_missione_{missione.chiave}", lingua),
+        fatto=fatto, obiettivo=missione.obiettivo, premio=missione.premio,
+    )
 
 
 # ---------------------------------------------------------------- missioni di tutto il server
@@ -108,20 +115,20 @@ def minimo_partecipazione(missione: MissioneServer) -> int:
 
 
 def stato_missione_server(
-    missione: MissioneServer, base: int, totale: int, mio: int, riscattata: bool
+    missione: MissioneServer, base: int, totale: int, mio: int, riscattata: bool, lingua: str = "it"
 ) -> str:
     """Il totale del server conta ciò che ognuno ha fatto fino alla sua missione della settimana: nessuno vince da solo."""
     obiettivo = obiettivo_server(missione, base)
     fatto = min(totale, obiettivo)
-    testo = missione.testo.format(n=obiettivo)
+    testo = t(f"progressi_missione_{missione.chiave}", lingua, n=obiettivo)
     if riscattata:
         return f"✅ {testo} ({fatto}/{obiettivo})"
     minimo = minimo_partecipazione(missione)
     if totale >= obiettivo:
         casella = "🎁" if mio >= minimo else "⬜"
-        resto = "" if mio >= minimo else f", ti mancano {minimo - mio} per partecipare"
-        return f"{casella} {testo} (fatto!, premio {missione.premio}{resto})"
-    return f"⬜ {testo} ({fatto}/{obiettivo}, premio {missione.premio} se dai almeno {minimo})"
+        resto = "" if mio >= minimo else t("progressi_srv_mancano", lingua, n=minimo - mio)
+        return t("progressi_srv_fatto", lingua, casella=casella, testo=testo, premio=missione.premio, resto=resto)
+    return t("progressi_srv_in_corso", lingua, testo=testo, fatto=fatto, obiettivo=obiettivo, premio=missione.premio, minimo=minimo)
 
 
 # ---------------------------------------------------------------- serie
@@ -190,17 +197,17 @@ def serve_promemoria(serie: int, ultima: datetime | None, scudi: int, adesso: da
     return SERIE_PROMEMORIA_ORE <= _ore(ultima, adesso) <= SERIE_LIMITE_ORE + 24 * scudi
 
 
-def testo_promemoria(serie: int, ultima: datetime, scudi: int, adesso: datetime, nome_server: str) -> str:
+def testo_promemoria(
+    serie: int, ultima: datetime, scudi: int, adesso: datetime, nome_server: str, lingua: str = "it"
+) -> str:
     """Il messaggio privato: quanto manca per riscuotere e quanto resta prima di perdere la serie."""
     ore_dopo = _ore(ultima, adesso)
     puoi = max(0.0, 24 - ore_dopo)
     resta = scade_tra_ore(ultima, scudi, adesso) or 0.0
-    quando = "Puoi riscuotere adesso" if puoi <= 0 else f"Potrai riscuotere tra circa {math.ceil(puoi)} ore"
-    return (
-        f"🔥 Hai una serie di **{serie}** giorni su **{nome_server}**. {quando} con `/monete daily`; "
-        f"la serie si azzera tra circa {math.ceil(resta)} ore"
-        + (f" (scudi: {scudi})." if scudi else ".")
-        + "\nPer non ricevere più questo avviso: `/level progressi`, sezione Serie."
+    quando = t("progressi_promemoria_adesso", lingua) if puoi <= 0 else t("progressi_promemoria_tra", lingua, ore=math.ceil(puoi))
+    return t(
+        "progressi_promemoria_testo", lingua, serie=serie, server=nome_server, quando=quando, resta=math.ceil(resta),
+        scudi=t("progressi_promemoria_scudi", lingua, n=scudi) if scudi else ".",
     )
 
 
@@ -262,22 +269,24 @@ def traguardi_raggiunti(stat: Statistiche) -> set[str]:
     return {t.chiave for t in TRAGUARDI if getattr(stat, t.statistica) >= t.soglia}
 
 
-def testo_traguardi(ottenuti: set[str]) -> str:
+def testo_traguardi(ottenuti: set[str], lingua: str = "it") -> str:
     """
     Per categoria: quelli presi con la loro emoji, gli altri in grigio. I nascosti compaiono solo da
     ottenuti; di quelli ancora da scoprire si dice quanti sono.
     """
     righe: list[str] = []
     for categoria in CATEGORIE:
-        voci = [t for t in TRAGUARDI if t.categoria == categoria]
-        visibili = [t for t in voci if not t.nascosto or t.chiave in ottenuti]
+        voci = [g for g in TRAGUARDI if g.categoria == categoria]
+        visibili = [g for g in voci if not g.nascosto or g.chiave in ottenuti]
         if not visibili:
             continue
-        righe.append(f"**{categoria}**")
-        righe += [f"{t.emoji} {t.testo}" if t.chiave in ottenuti else f"▫️ ~~{t.testo}~~" for t in visibili]
-    nascosti = sum(1 for t in TRAGUARDI if t.nascosto and t.chiave not in ottenuti)
+        righe.append(f"**{t(f'progressi_categoria_{categoria.lower()}', lingua)}**")
+        for g in visibili:
+            nome = t(f"progressi_traguardo_{g.chiave}", lingua)
+            righe.append(f"{g.emoji} {nome}" if g.chiave in ottenuti else f"▫️ ~~{nome}~~")
+    nascosti = sum(1 for g in TRAGUARDI if g.nascosto and g.chiave not in ottenuti)
     if nascosti:
-        righe.append(f"\n❓ {nascosti} traguardi nascosti da scoprire")
+        righe.append(t("progressi_nascosti", lingua, n=nascosti))
     return "\n".join(righe)
 
 
@@ -318,31 +327,32 @@ def oggetti_livelli(da_escluso: int, a_incluso: int) -> list[str]:
 
 
 def testo_pass(
-    xp: int, liberi: int, premium_riscossi: int, premium: bool, fine: date, booster: bool = False
+    xp: int, liberi: int, premium_riscossi: int, premium: bool, fine: date, booster: bool = False, lingua: str = "it"
 ) -> str:
     raggiunti = livelli_raggiunti(xp)
     righe = [
-        f"**Livello {raggiunti}/{PASS_LIVELLI}** · {xp} XP · la stagione finisce il {fine:%d/%m/%Y}",
-        f"Traccia libera: {liberi} livelli riscossi"
-        + (f", {raggiunti - liberi} da riscuotere ({monete_livelli(liberi, raggiunti, False)} coin)" if raggiunti > liberi else ""),
+        t("progressi_pass_intestazione", lingua, livello=raggiunti, massimo=PASS_LIVELLI, xp=xp, fine=f"{fine:%d/%m/%Y}"),
+        t("progressi_pass_libera", lingua, riscossi=liberi)
+        + (
+            t("progressi_pass_da_riscuotere", lingua, n=raggiunti - liberi, monete=monete_livelli(liberi, raggiunti, False))
+            if raggiunti > liberi else ""
+        ),
     ]
     if premium:
         righe.append(
-            f"Traccia premium: {premium_riscossi} livelli riscossi"
+            t("progressi_pass_premium", lingua, riscossi=premium_riscossi)
             + (
-                f", {raggiunti - premium_riscossi} da riscuotere ({monete_livelli(premium_riscossi, raggiunti, True)} coin)"
+                t("progressi_pass_da_riscuotere", lingua, n=raggiunti - premium_riscossi, monete=monete_livelli(premium_riscossi, raggiunti, True))
                 if raggiunti > premium_riscossi else ""
             )
         )
     else:
-        ce_l_hai = "ce l'hai" if booster else "non ce l'hai"
-        righe.append(
-            f"Traccia premium: spenta. Si apre con il boost del server ({ce_l_hai}) "
-            f"o con {PASS_PREZZO_PREMIUM:,} coin. Ha il doppio delle coin e premi estetici ai livelli "
-            + ", ".join(str(n) for n in sorted(PREMI_PASS_PREMIUM)) + "."
-        )
+        righe.append(t(
+            "progressi_pass_premium_spenta", lingua, ce_l_hai=t("progressi_pass_ce_l_hai" if booster else "progressi_pass_non_ce_l_hai", lingua),
+            prezzo=f"{PASS_PREZZO_PREMIUM:,}", livelli=", ".join(str(n) for n in sorted(PREMI_PASS_PREMIUM)),
+        ))
     if raggiunti < PASS_LIVELLI:
-        righe.append(f"Al livello {raggiunti + 1} mancano {(raggiunti + 1) * PASS_XP_PER_LIVELLO - xp} XP.")
+        righe.append(t("progressi_pass_mancano", lingua, livello=raggiunti + 1, xp=(raggiunti + 1) * PASS_XP_PER_LIVELLO - xp))
     return "\n".join(righe)
 
 
@@ -357,15 +367,15 @@ class ProfiloGlobale:
     livello_globale: int = 0
 
 
-def testo_profilo_globale(p: ProfiloGlobale) -> str:
+def testo_profilo_globale(p: ProfiloGlobale, lingua: str = "it") -> str:
     """Solo cose belle e solo numeri: niente nomi di server, niente sanzioni, niente monete."""
     globale = (
-        f"XP globali: **{p.xp_totale}** (livello globale **{p.livello_globale}**)\n" if p.xp_totale > 0 else ""
+        t("progressi_globale_xp", lingua, xp=p.xp_totale, livello=p.livello_globale) + "\n" if p.xp_totale > 0 else ""
     )
     return (
-        f"Server in cui giochi: **{p.server}**\n"
-        f"Livello più alto: **{p.livello_massimo}**\n"
+        t("progressi_globale_server", lingua, n=p.server) + "\n"
+        + t("progressi_globale_livello", lingua, n=p.livello_massimo) + "\n"
         + globale
-        + f"Serie più lunga: **{p.record_serie}** giorni\n"
-        f"Traguardi diversi ottenuti: **{p.traguardi}** su {len(TRAGUARDI)}"
+        + t("progressi_globale_serie", lingua, n=p.record_serie) + "\n"
+        + t("progressi_globale_traguardi", lingua, n=p.traguardi, totale=len(TRAGUARDI))
     )

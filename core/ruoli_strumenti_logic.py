@@ -15,6 +15,8 @@ from typing import Iterable, Sequence
 
 import discord
 
+from core.i18n import ErroreTesto, t
+
 # Una richiesta ogni secondo: Discord accetta circa 10 cambi di ruolo ogni
 # 10 secondi per server; così resta spazio per il resto del bot.
 PAUSA_MASSA_SECONDI = 1.0
@@ -58,7 +60,7 @@ def leggi_data(testo: str | None) -> datetime | None:
     try:
         giorno = datetime.strptime(testo.strip(), "%Y-%m-%d")
     except ValueError:
-        raise ValueError("La data va scritta come AAAA-MM-GG, per esempio 2026-01-31.") from None
+        raise ErroreTesto("ruoli_strumenti_data_formato") from None
     return giorno.replace(tzinfo=timezone.utc)
 
 
@@ -98,14 +100,14 @@ def stima_secondi(quanti: int) -> int:
     return int(quanti * PAUSA_MASSA_SECONDI)
 
 
-def stima_in_parole(secondi: int) -> str:
+def stima_in_parole(secondi: int, lingua: str = "it") -> str:
     """'circa 3 min' / 'meno di un minuto' / 'circa 1 h 20 min'."""
     if secondi < 60:
-        return "meno di un minuto"
+        return t("ruoli_strumenti_stima_meno_di_un_minuto", lingua)
     minuti = round(secondi / 60)
     if minuti < 60:
-        return f"circa {minuti} min"
-    return f"circa {minuti // 60} h {minuti % 60} min"
+        return t("ruoli_strumenti_stima_minuti", lingua, min=minuti)
+    return t("ruoli_strumenti_stima_ore", lingua, h=minuti // 60, min=minuti % 60)
 
 
 def ruoli_unici(ruoli: Sequence) -> list:
@@ -137,23 +139,21 @@ def diagnosi_ruolo(
     *,
     bot_gestisce_ruoli: bool,
     ruolo_bot_piu_alto,
+    lingua: str = "it",
 ) -> list[str]:
     """
     Perché il bot non può dare il ruolo. Lista vuota = può darlo.
     """
     problemi: list[str] = []
     if ruolo.is_default():
-        problemi.append("È @everyone: ce l'hanno tutti, non si dà.")
+        problemi.append(t("ruoli_strumenti_diag_everyone", lingua))
         return problemi
     if ruolo.managed:
-        problemi.append("È gestito da un'integrazione (un bot, i boost, un abbonamento): solo Discord lo dà.")
+        problemi.append(t("ruoli_strumenti_diag_gestito", lingua))
     if not bot_gestisce_ruoli:
-        problemi.append("Al bot manca il permesso «Gestire i ruoli».")
+        problemi.append(t("ruoli_strumenti_diag_permesso", lingua))
     if ruolo >= ruolo_bot_piu_alto:
-        problemi.append(
-            f"È pari o sopra il ruolo più alto del bot ({ruolo_bot_piu_alto.name}): "
-            "sposta il ruolo del bot più in alto in Impostazioni server → Ruoli."
-        )
+        problemi.append(t("ruoli_strumenti_diag_sopra_bot", lingua, ruolo=ruolo_bot_piu_alto.name))
     return problemi
 
 
@@ -165,7 +165,7 @@ def colore_ruolo(testo: str | None) -> discord.Colour | None:
         return None
     valore = colore_valido(testo.strip())
     if valore is None:
-        raise ValueError("Il colore va scritto come #RRGGBB, per esempio #FF8800.")
+        raise ErroreTesto("ruoli_strumenti_colore_formato")
     return discord.Colour(int(valore[1:], 16))
 
 

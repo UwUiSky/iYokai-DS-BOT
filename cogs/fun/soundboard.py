@@ -26,7 +26,7 @@ from discord.ext import commands
 from core.command_access import Livello, autocomplete_protetto, richiedi
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.ui_base import BaseView
 from core.music_settings_logic import channel_not_allowed, load_music_settings
 from core.music_sound_logic import ATTESA_USCITA, PausaUtente, Suono, SuoniInCorso, puo_fermare_suono, scelte, trova
@@ -35,7 +35,6 @@ from core.suoni_ruoli_logic import MAX_RUOLI_PER_SUONO, MODI, RUOLO_BLOCCO, puo_
 
 logger = logging.getLogger("iyokai.music.suoni")
 
-MSG_NESSUN_NODO = "Nessun nodo audio è collegato per il music bot libero. Riprova tra poco."
 RIPRISTINA_SORDO_DOPO = 6.0  # secondi
 
 
@@ -308,6 +307,7 @@ class SoundboardCog(CogConGruppi, commands.Cog):
     async def suona(self, musica, interaction: discord.Interaction, canale_id: int, oggetto) -> str:
         """Manda il suono dal bot musicale del canale (o dal primo libero). Restituisce il testo."""
         guild_id = interaction.guild.id
+        lingua = await lingua_interazione(interaction)
         flotta = self.bot.music_fleet
         worker_bot, worker_guild, errore = await musica.trova_worker(
             guild_id, auto_assign=True, interaction=interaction
@@ -322,9 +322,9 @@ class SoundboardCog(CogConGruppi, commands.Cog):
                 canale_worker = worker_guild.get_channel(canale_id)
                 if nodo is None or canale_worker is None:
                     await musica.rilascia_se_libero(worker_guild, guild_id, canale_id)
-                    return MSG_NESSUN_NODO if nodo is None else "Il music bot non vede il tuo canale."
+                    return t("soundboard_nessun_nodo" if nodo is None else "soundboard_non_vede_canale", lingua)
                 # Un bot "sordo" non può mandare suoni: qui si entra con l'audio acceso.
-                player, errore = await musica.entra_in_canale(canale_worker, nodo, sordo=False)
+                player, errore = await musica.entra_in_canale(canale_worker, nodo, sordo=False, lingua=lingua)
                 if errore:
                     await musica.rilascia_se_libero(worker_guild, guild_id, canale_id)
                     return errore
@@ -346,16 +346,16 @@ class SoundboardCog(CogConGruppi, commands.Cog):
                 self._in_corso.segna(guild_id, canale_id, interaction.user.id, da_solo)
                 self._worker_suono[chiave] = worker_guild
             except discord.Forbidden:
-                return "Il music bot non ha il permesso di usare la soundboard in questo canale."
+                return t("soundboard_nessun_permesso", lingua)
             except discord.HTTPException:
                 logger.warning("Invio del suono non riuscito nel server %s.", guild_id)
-                return "Non sono riuscito a far partire il suono. Riprova tra poco."
+                return t("soundboard_non_partito", lingua)
             finally:
                 if riassorda:
                     self._programma_sordo(worker_guild, chiave)
                 if temporaneo or (guild_id, canale_id) in self._uscite:
                     self._programma_uscita(musica, flotta, worker_guild, guild_id, canale_id)
-        return "🔊 Suono **{nome}** partito."
+        return t("soundboard_suono_partito", lingua)  # {nome} lo mette chi mostra il testo
 
 
 def _nodo_del_bot(bot, worker_bot):

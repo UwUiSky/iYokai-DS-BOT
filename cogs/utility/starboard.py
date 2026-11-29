@@ -298,8 +298,10 @@ class StarboardCog(CogConGruppi, commands.Cog):
         self._cache_auto.pop(interaction.guild.id, None)
         salvata = await starboard_repo.get_config(interaction.guild.id)
         righe = [
-            f"Bacheca attiva in {canale.mention}: servono {soglia} {emoji}. "
-            + ("I canali vietati ai minori sono inclusi." if salvata.allow_nsfw else "I canali vietati ai minori sono esclusi.")
+            await testo_per(
+                interaction, "starboard_attiva_in", canale=canale.mention, soglia=soglia, emoji=emoji,
+                nsfw=await testo_per(interaction, "starboard_nsfw_inclusi" if salvata.allow_nsfw else "starboard_nsfw_esclusi"),
+            )
         ]
         # Cambio canale: il vecchio, se era bloccato, torna libero; il nuovo eredita il blocco se non si dice altro.
         era_bloccata = prima is not None and prima.blocca
@@ -348,9 +350,9 @@ class StarboardCog(CogConGruppi, commands.Cog):
         if not await self._modulo_attivo(interaction):
             return
         if await starboard_repo.set_threshold(interaction.guild.id, numero):
-            testo = f"Ora servono {numero} stelle."
+            testo = await testo_per(interaction, "starboard_soglia_ok", n=numero)
         else:
-            testo = "La bacheca non è ancora impostata: usa prima `/admin-moduli starboard imposta`."
+            testo = await testo_per(interaction, "starboard_non_impostata")
         await interaction.response.send_message(testo, ephemeral=True)
 
     @comando_di_gruppo(

@@ -25,7 +25,7 @@ from cogs.leveling.leveling import MODULE_LEVELING, _comando_rifiutato
 from core.bounded_cache import BoundedCache
 from core.command_groups import SOTTOGRUPPI, CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.leveling_azzera_logic import (
     MAX_MOTIVO,
     MAX_NOME_SERVER,
@@ -145,11 +145,13 @@ class ModaleAzzeraServer(BaseModal):
 class ConfermaRipristinoView(BaseView):
     """«Ripristinare?»: solo chi ha dato il comando; vale una volta sola; ricontrolla al clic."""
 
-    def __init__(self, autore_id: int, copia_id: int) -> None:
+    def __init__(self, autore_id: int, copia_id: int, lingua: str = "it") -> None:
         super().__init__(timeout=120)
         self.autore_id = autore_id
         self.copia_id = copia_id
         self._usata = False
+        self.conferma.label = t("azz_btn_ripristina", lingua)
+        self.annulla.label = t("azz_btn_annulla", lingua)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         if not await super().interaction_check(interaction):
@@ -161,7 +163,7 @@ class ConfermaRipristinoView(BaseView):
             return False
         return True
 
-    @discord.ui.button(label="Ripristina", style=discord.ButtonStyle.danger)
+    @discord.ui.button(style=discord.ButtonStyle.danger)
     async def conferma(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if self._usata:
             await interaction.response.send_message(await testo_per(interaction, "leveling_gia_fatto"), ephemeral=True)
@@ -189,7 +191,7 @@ class ConfermaRipristinoView(BaseView):
         except discord.HTTPException:
             pass
 
-    @discord.ui.button(label="Annulla", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def annulla(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self._usata = True
         self.stop()
@@ -257,7 +259,7 @@ class AzzeramentiCog(CogConGruppi, commands.Cog):
                 interaction, "azz_ripristina_chiedi", copia=trovata.id, tipo=trovata.tipo,
                 utenti=trovata.righe, data=_data(trovata.creata_il),
             ),
-            view=ConfermaRipristinoView(interaction.user.id, trovata.id),
+            view=ConfermaRipristinoView(interaction.user.id, trovata.id, await lingua_interazione(interaction)),
             ephemeral=True,
         )
 

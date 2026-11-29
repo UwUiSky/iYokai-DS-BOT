@@ -42,7 +42,8 @@ from core.backup_permessi_logic import (
 )
 from core import server_sync_logic as sync
 from core.database import db
-from core.i18n import lingua_interazione, t, testo_per
+from core.i18n import lingua_interazione, lingua_server, t, testo_per
+from core.testo_con_chiave import TestoConChiave, in_lingua
 from core.repositories.backup_sincronia_canali_repo import MAX_DIREZIONI_PER_SERVER, backup_sincronia_canali_repo
 from core.repositories.backup_sincronia_repo import backup_sincronia_repo
 from core.repositories.backup_raccolta_repo import backup_raccolta_repo
@@ -108,11 +109,11 @@ class _Interrotto:
 
     annullato = True
 
-    def __init__(self, messaggio: str, pulizia_fatta) -> None:
+    def __init__(self, messaggio: TestoConChiave, pulizia_fatta) -> None:
         self._messaggio, self._pulizia = messaggio, pulizia_fatta
 
-    def testo(self) -> str:
-        return ((self._pulizia.testo() + "\n") if self._pulizia else "") + self._messaggio
+    def testo(self, lingua: str = "it") -> str:
+        return ((self._pulizia.testo(lingua) + "\n") if self._pulizia else "") + in_lingua(self._messaggio, lingua)
 
 
 class _Unito:
@@ -122,8 +123,8 @@ class _Unito:
         self._pulizia, self._caricamento = pulizia_fatta, caricamento
         self.annullato = caricamento.annullato
 
-    def testo(self) -> str:
-        return self._pulizia.testo() + "\n" + self._caricamento.testo()
+    def testo(self, lingua: str = "it") -> str:
+        return self._pulizia.testo(lingua) + "\n" + self._caricamento.testo(lingua)
 
 
 class ScegliPartiView(BaseView):
@@ -140,6 +141,9 @@ class ScegliPartiView(BaseView):
         # BKP-004 (D133): spente di base; le offre solo il proprietario del server.
         self.cancella_canali = False
         self.cancella_ruoli = False
+        self.alterna_canali.label = self._etichetta_cancella("canali", False)
+        self.alterna_ruoli.label = self._etichetta_cancella("ruoli", False)
+        self.conferma.label = t("backup_btn_carica", lingua)
         if not self._e_proprietario():
             self.remove_item(self.alterna_canali)
             self.remove_item(self.alterna_ruoli)
@@ -169,6 +173,12 @@ class ScegliPartiView(BaseView):
         """Letto dal server ogni volta: la proprietà può passare ad altri."""
         return self.guild is not None and self.autore_id == self.guild.owner_id
 
+    def _etichetta_cancella(self, nome: str, acceso: bool) -> str:
+        return t(
+            "backup_btn_cancella", self.lingua, cosa=t(f"backup_cosa_{nome}", self.lingua),
+            stato=t("lvl_imp_si" if acceso else "lvl_imp_no", self.lingua),
+        )
+
     async def _alterna(self, interaction: discord.Interaction, button: discord.ui.Button, nome: str, attributo: str) -> None:
         if not self._e_proprietario():
             setattr(self, attributo, False)
@@ -176,19 +186,19 @@ class ScegliPartiView(BaseView):
             return
         acceso = not getattr(self, attributo)
         setattr(self, attributo, acceso)
-        button.label = f"Cancella prima i {nome} già presenti: {'sì' if acceso else 'no'}"
+        button.label = self._etichetta_cancella(nome, acceso)
         button.style = discord.ButtonStyle.danger if acceso else discord.ButtonStyle.secondary
         await interaction.response.edit_message(view=self)
 
-    @discord.ui.button(label="Cancella prima i canali già presenti: no", style=discord.ButtonStyle.secondary, row=2)
+    @discord.ui.button(style=discord.ButtonStyle.secondary, row=2)
     async def alterna_canali(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await self._alterna(interaction, button, "canali", "cancella_canali")
 
-    @discord.ui.button(label="Cancella prima i ruoli già presenti: no", style=discord.ButtonStyle.secondary, row=2)
+    @discord.ui.button(style=discord.ButtonStyle.secondary, row=2)
     async def alterna_ruoli(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await self._alterna(interaction, button, "ruoli", "cancella_ruoli")
 
-    @discord.ui.button(label="Carica", style=discord.ButtonStyle.danger, row=1)
+    @discord.ui.button(style=discord.ButtonStyle.danger, row=1)
     async def conferma(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if not self.scelte:
             await interaction.response.send_message(await testo_per(interaction, "backup_scegli_almeno_una_parte"), ephemeral=True)
@@ -215,11 +225,11 @@ class ScegliPartiView(BaseView):
         )
         self.stop()
         testo = await testo_per(interaction, "backup_cancella_riepilogo", canali=len(piano.canali), ruoli=len(piano.ruoli))
-        testo += "".join(f"\n• {m}: {n}" for m, n in piano.risparmiati.items())
+        testo += "".join(f"\n• {in_lingua(m, self.lingua)}: {n}" for m, n in piano.risparmiati.items())
         await interaction.response.edit_message(
             content=testo[:2000],
             view=ConfermaPuliziaView(self.cog, self.autore_id, self.dati, self.scelte, self.fonte,
-                                     self.cancella_canali, self.cancella_ruoli),
+                                     self.cancella_canali, self.cancella_ruoli, self.lingua),
         )
 
 
@@ -227,15 +237,17 @@ class ConfermaPuliziaView(BaseView):
     """BKP-004, passo due: la conferma esplicita prima di cancellare canali e ruoli."""
 
     def __init__(self, cog: "BackupCog", autore_id: int, dati: dict, scelte: set[str], fonte: str,
-                 canali: bool, ruoli: bool) -> None:
+                 canali: bool, ruoli: bool, lingua: str = "it") -> None:
         super().__init__(timeout=120)
+        self.si.label = t("backup_btn_si_cancella", lingua)
+        self.no.label = t("backup_btn_no_annulla", lingua)
         self.cog, self.autore_id, self.dati, self.scelte, self.fonte = cog, autore_id, dati, set(scelte), fonte
         self.canali, self.ruoli = canali, ruoli
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         return interaction.user.id == self.autore_id and await super().interaction_check(interaction)
 
-    @discord.ui.button(label="Sì, cancella e poi carica", style=discord.ButtonStyle.danger)
+    @discord.ui.button(style=discord.ButtonStyle.danger)
     async def si(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         guild = interaction.guild
         if guild is None or interaction.user.id != guild.owner_id:
@@ -247,7 +259,7 @@ class ConfermaPuliziaView(BaseView):
         )
         await interaction.response.edit_message(content=testo, view=None)
 
-    @discord.ui.button(label="No, annulla", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def no(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self.stop()
         await interaction.response.edit_message(content=await testo_per(interaction, "backup_cancella_annullata"), view=None)
@@ -256,8 +268,12 @@ class ConfermaPuliziaView(BaseView):
 class UsaRaccoltaView(BaseView):
     """BKP-022 (D127): usa un modello della raccolta. Ruoli pericolosi e ripristino dei mancanti solo con il proprietario."""
 
-    def __init__(self, cog: "BackupCog", interaction: discord.Interaction, dati: dict, modello_id: int) -> None:
+    def __init__(self, cog: "BackupCog", interaction: discord.Interaction, dati: dict, modello_id: int, lingua: str = "it") -> None:
         super().__init__(timeout=300)
+        self.lingua = lingua
+        self.conferma_pericolosi.label = self._etichetta_pericolosi(False)
+        self.crea.label = t("backup_btn_crea_struttura", lingua)
+        self.mancanti.label = t("backup_btn_solo_mancanti", lingua)
         self.cog, self.autore_id, self.dati, self.modello_id = cog, interaction.user.id, dati, modello_id
         self.e_proprietario = interaction.user.id == interaction.guild.owner_id
         self.pericolosi_ok = False
@@ -267,10 +283,13 @@ class UsaRaccoltaView(BaseView):
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         return interaction.user.id == self.autore_id and await super().interaction_check(interaction)
 
-    @discord.ui.button(label="Confermo i ruoli con permessi pericolosi: no", style=discord.ButtonStyle.secondary, row=0)
+    def _etichetta_pericolosi(self, acceso: bool) -> str:
+        return t("backup_btn_pericolosi", self.lingua, stato=t("lvl_imp_si" if acceso else "lvl_imp_no", self.lingua))
+
+    @discord.ui.button(style=discord.ButtonStyle.secondary, row=0)
     async def conferma_pericolosi(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self.pericolosi_ok = not self.pericolosi_ok
-        button.label = f"Confermo i ruoli con permessi pericolosi: {'sì' if self.pericolosi_ok else 'no'}"
+        button.label = self._etichetta_pericolosi(self.pericolosi_ok)
         button.style = discord.ButtonStyle.danger if self.pericolosi_ok else discord.ButtonStyle.secondary
         await interaction.response.edit_message(view=self)
 
@@ -285,11 +304,11 @@ class UsaRaccoltaView(BaseView):
         )
         await interaction.response.edit_message(content=testo, view=None)
 
-    @discord.ui.button(label="Crea la struttura", style=discord.ButtonStyle.danger, row=1)
+    @discord.ui.button(style=discord.ButtonStyle.danger, row=1)
     async def crea(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await self._avvia(interaction, False)
 
-    @discord.ui.button(label="Solo ciò che manca (proprietario)", style=discord.ButtonStyle.primary, row=1)
+    @discord.ui.button(style=discord.ButtonStyle.primary, row=1)
     async def mancanti(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await self._avvia(interaction, True)
 
@@ -297,14 +316,16 @@ class UsaRaccoltaView(BaseView):
 class ConfermaEliminaView(BaseView):
     """BKP-007: nessuna copia sparisce senza un clic di conferma di chi l'ha chiesto."""
 
-    def __init__(self, autore_id: int, guild_id: int, copia: int | None) -> None:
+    def __init__(self, autore_id: int, guild_id: int, copia: int | None, lingua: str = "it") -> None:
         super().__init__(timeout=60)
+        self.conferma.label = t("backup_btn_elimina", lingua)
+        self.annulla.label = t("backup_btn_annulla", lingua)
         self.autore_id, self.guild_id, self.copia = autore_id, guild_id, copia
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         return interaction.user.id == self.autore_id and await super().interaction_check(interaction)
 
-    @discord.ui.button(label="Elimina", style=discord.ButtonStyle.danger)
+    @discord.ui.button(style=discord.ButtonStyle.danger)
     async def conferma(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self.stop()
         if self.copia is None:
@@ -318,7 +339,7 @@ class ConfermaEliminaView(BaseView):
             testo = await testo_per(interaction, "backup_copia_non_trovata")
         await interaction.response.edit_message(content=testo, view=None)
 
-    @discord.ui.button(label="Annulla", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def annulla(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self.stop()
         await interaction.response.edit_message(content=await testo_per(interaction, "backup_elimina_annullata"), view=None)
@@ -379,9 +400,9 @@ class BackupCog(CogConGruppi, commands.Cog):
                         guild, autore, canale_id, genitore_id, cancella_canali, cancella_ruoli, avanza=avanza
                     )
                 except pulizia.PuliziaNegata:
-                    return _Interrotto("⛔ Solo il proprietario del server può cancellare canali e ruoli.", None)
+                    return _Interrotto(TestoConChiave("backup_cancella_solo_proprietario_ico"), None)
                 if testa.interrotta:
-                    return _Interrotto("⏹️ La cancellazione si è fermata: **il caricamento non è partito**. Ciò che era già fatto resta.", testa)
+                    return _Interrotto(TestoConChiave("backup_cancellazione_ferma"), testa)
 
             async def avanza_dopo(passo: str, fatti: int, totale: int) -> bool:
                 return await avanza(passo, fatti + da_cancellare, totale + da_cancellare)
@@ -393,7 +414,7 @@ class BackupCog(CogConGruppi, commands.Cog):
             riepilogo = await caricatore.esegui()
             return _Unito(testa, riepilogo) if testa else riepilogo
 
-        dettaglio = ", ".join(sorted(parti))
+        dettaglio = ", ".join(sorted(parti))  # va nel registro d'uso (dati in italiano)
         if cancella:
             cosa = " e ".join(n for n, v in (("canali", cancella_canali), ("ruoli", cancella_ruoli)) if v)
             dettaglio += f" (prima cancella: {cosa})"
@@ -409,25 +430,25 @@ class BackupCog(CogConGruppi, commands.Cog):
         guild = interaction.guild
         caricamento_id = await backup_struttura_repo.avvia_caricamento(guild.id, interaction.user.id, fonte, totale)
         if caricamento_id is None:
-            return "⏳ C'è già un caricamento in corso: guarda /admin-backup stato o fermalo con /admin-backup annulla."
+            return await testo_per(interaction, "backup_caricamento_in_corso")
 
         async def avanza(passo: str, fatti: int, totale: int) -> bool:
             return await backup_struttura_repo.aggiorna_caricamento(caricamento_id, passo, fatti, totale)
 
         await registra_uso(guild.id, interaction.user.id, "carica", f"{fonte}: {dettaglio}")
-        compito = asyncio.create_task(self._esegui(lavoro, avanza, caricamento_id, interaction.channel))
+        compito = asyncio.create_task(self._esegui(lavoro, avanza, caricamento_id, interaction.channel, await lingua_server(guild.id)))
         self._lavori.add(compito)
         compito.add_done_callback(self._lavori.discard)
-        return "▶️ Caricamento avviato. Avanzamento: /admin-backup stato · per fermarlo: /admin-backup annulla."
+        return await testo_per(interaction, "backup_caricamento_avviato")
 
-    async def _esegui(self, lavoro, avanza, caricamento_id: int, canale) -> None:
-        """Il riepilogo va nel canale: il lavoro può durare più di 15 minuti."""
+    async def _esegui(self, lavoro, avanza, caricamento_id: int, canale, lingua: str = "it") -> None:
+        """Il riepilogo va nel canale (lingua del server): il lavoro può durare più di 15 minuti."""
         stato = "fallito"
-        testo = "❌ Caricamento interrotto da un errore: ciò che era già fatto resta."
+        testo = t("backup_caricamento_errore", lingua)
         try:
             riepilogo = await lavoro(avanza)
             stato = "annullato" if riepilogo.annullato else "finito"
-            testo = "📦 **Caricamento del backup finito.**\n" + riepilogo.testo()
+            testo = t("backup_caricamento_finito", lingua) + "\n" + riepilogo.testo(lingua)
         except Exception:
             logger.exception("Caricamento del backup %s fallito", caricamento_id)
         finally:
@@ -519,16 +540,17 @@ class BackupCog(CogConGruppi, commands.Cog):
         link_main = link_invito(self.bot.user.id, permessi_invito_main())
         url_modello = await self._link_modello(guild) if modello else None
 
+        lingua = await lingua_interazione(interaction)
         passi = [
-            "1. Crea un server nuovo (anche da un modello).",
-            f"2. Invita **iYokai** con [questo link]({link_main})."
-            + (f" Invita anche **iYokai Creator** con [questo link]({link_creator})." if link_creator else " (Il Creator non è attivo: avvisa l'owner del bot.)"),
-            f"3. Nel server nuovo lancia `/admin-backup collega` con il codice `{codice}`.",
+            t("backup_passo_1", lingua),
+            t("backup_passo_2", lingua, link=link_main)
+            + (t("backup_passo_2_creator", lingua, link=link_creator) if link_creator else t("backup_passo_2_senza_creator", lingua)),
+            t("backup_passo_3", lingua, codice=codice),
         ]
         if modello:
             passi.insert(
                 1,
-                f"   Modello: {url_modello}" if url_modello else "   Modello non creato: Discord ha rifiutato.",
+                t("backup_passo_modello", lingua, url=url_modello) if url_modello else t("backup_passo_modello_no", lingua),
             )
         embed = discord.Embed(
             title=await testo_per(interaction, "backup_collegamento_del_backup"),
@@ -586,21 +608,15 @@ class BackupCog(CogConGruppi, commands.Cog):
                 ephemeral=True,
             )
             return
-        messaggi = {
-            ESITO_SCADUTO: "⌛ Il codice è scaduto: creane uno nuovo con /admin-backup crea.",
-            ESITO_GIA_USATO: "⚠️ Il codice è già stato usato: creane uno nuovo con /admin-backup crea.",
-            ESITO_GIA_COLLEGATO: (
-                "⚠️ Collegamento non possibile: o questo server fa già parte di un'altra coppia, "
-                "o il server principale ha già un backup o una copia in corso."
-            ),
-            ESITO_NON_AUTORIZZATO: (
-                "⛔ Il codice lo può usare solo chi lo ha creato, e deve essere ancora "
-                "amministratore del server principale."
-            ),
-            ESITO_STESSO_SERVER: "⚠️ Il server principale non può essere il proprio backup.",
+        chiavi = {
+            ESITO_SCADUTO: "backup_collega_scaduto",
+            ESITO_GIA_USATO: "backup_collega_gia_usato",
+            ESITO_GIA_COLLEGATO: "backup_collega_gia_collegato",
+            ESITO_NON_AUTORIZZATO: "backup_collega_non_autorizzato",
+            ESITO_STESSO_SERVER: "backup_collega_stesso_server",
         }
         await interaction.followup.send(
-            messaggi.get(esito.esito, "❌ Codice non valido."), ephemeral=True
+            await testo_per(interaction, chiavi.get(esito.esito, "backup_collega_non_valido")), ephemeral=True
         )
 
     @comando_di_gruppo(
@@ -731,10 +747,11 @@ class BackupCog(CogConGruppi, commands.Cog):
         if not copie:
             await interaction.response.send_message(await testo_per(interaction, "backup_nessuna_copia_salvata_usa_backup"), ephemeral=True)
             return
+        lingua = await lingua_interazione(interaction)
         righe = [
             f"`#{c.id}` {'💬' if c.chat else '⏱️' if c.automatica else '🏗️'} **{discord.utils.escape_markdown(c.nome)}** · "
             f"{discord.utils.format_dt(c.creato_il, 'f')}"
-            + (f" · modello `{c.codice_modello}`" if c.codice_modello else "")
+            + (t("backup_lista_modello", lingua, codice=c.codice_modello) if c.codice_modello else "")
             for c in copie
         ]
         embed = discord.Embed(title=await testo_per(interaction, "backup_copie_salvate"), description="\n".join(righe)[:4000], color=discord.Color.blurple())
@@ -750,11 +767,7 @@ class BackupCog(CogConGruppi, commands.Cog):
             return
         nome, creato_il, dati = trovata
         conteggi = struttura.riassunto(dati)
-        etichette = {
-            "ruoli": "ruoli", "categorie": "categorie", "canali": "canali", "emoji": "emoji", "sticker": "sticker",
-            "ban": "ban", "membri": "membri", "messaggi": "messaggi", "thread": "thread",
-        }
-        righe = [f"**{etichette[k]}**: {v}" for k, v in conteggi.items()] or [await testo_per(interaction, "backup_copia_vuota")]
+        righe = [f"**{await testo_per(interaction, 'backup_conta_' + k)}**: {v}" for k, v in conteggi.items()] or [await testo_per(interaction, "backup_copia_vuota")]
         embed = discord.Embed(
             title=f"#{copia} · {nome}"[:256], description="\n".join(righe)[:4000], color=discord.Color.blurple(),
         )
@@ -856,7 +869,7 @@ class BackupCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.send_message(
             await testo_per(interaction, "backup_elimina_conferma_tutte" if tutte else "backup_elimina_conferma", copia=copia),
-            view=ConfermaEliminaView(interaction.user.id, interaction.guild.id, copia),
+            view=ConfermaEliminaView(interaction.user.id, interaction.guild.id, copia, await lingua_interazione(interaction)),
             ephemeral=True,
         )
 
@@ -866,13 +879,16 @@ class BackupCog(CogConGruppi, commands.Cog):
             return
         c = await backup_struttura_repo.ultimo_caricamento(interaction.guild.id)
         righe = []
+        lingua = await lingua_interazione(interaction)
         if c is not None:
-            nomi = {"in_corso": "⏳ in corso", "finito": "✅ finito", "annullato": "⏹️ annullato", "fallito": "❌ fallito"}
+            stato = t(f"backup_stato_{c.stato}", lingua) if c.stato in ("in_corso", "finito", "annullato", "fallito") else c.stato
             percentuale = f" ({c.fatti * 100 // c.totale}%)" if c.totale else ""
             righe.append(
-                f"Caricamento da {c.fonte}, avviato {discord.utils.format_dt(c.creato_il, 'R')}: "
-                f"**{nomi.get(c.stato, c.stato)}**. Passo: {c.passo or '—'} · {c.fatti}/{c.totale}{percentuale}"
-                + (" · annullo chiesto" if c.annulla and c.stato == "in_corso" else "")
+                t(
+                    "backup_stato_riga", lingua, fonte=c.fonte, quando=discord.utils.format_dt(c.creato_il, "R"),
+                    stato=stato, passo=c.passo or "—", fatti=c.fatti, totale=c.totale, percentuale=percentuale,
+                )
+                + (t("backup_stato_annullo", lingua) if c.annulla and c.stato == "in_corso" else "")
             )
         # 11.17: ora ed esito dell'ultimo aggiornamento automatico del server di backup.
         coppia = await backup_repo.get_pair(interaction.guild.id)
@@ -880,13 +896,12 @@ class BackupCog(CogConGruppi, commands.Cog):
             coppia = await backup_repo.get_pair_by_backup_guild_id(interaction.guild.id)
         if coppia is not None and coppia.backup_guild_id is not None:
             if coppia.ultimo_allineamento is None:
-                righe.append("Aggiornamento automatico del backup: non ancora eseguito (ogni 6 ore).")
+                righe.append(t("backup_allineamento_mai", lingua))
             else:
-                righe.append(
-                    "Aggiornamento automatico del backup: "
-                    f"{discord.utils.format_dt(coppia.ultimo_allineamento, 'R')} · "
-                    f"{coppia.esito_allineamento or '—'}"
-                )
+                righe.append(t(
+                    "backup_allineamento_fatto", lingua, quando=discord.utils.format_dt(coppia.ultimo_allineamento, "R"),
+                    esito=coppia.esito_allineamento or "—",
+                ))
         if not righe:
             await interaction.response.send_message(await testo_per(interaction, "backup_nessun_caricamento_in_questo_server"), ephemeral=True)
             return
@@ -905,11 +920,11 @@ class BackupCog(CogConGruppi, commands.Cog):
     # ------------------------------------------------------------
     # Modelli (NF-39)
     # ------------------------------------------------------------
-    async def _leggi_modello(self, testo: str) -> tuple[str, dict, str] | None:
+    async def _leggi_modello(self, testo: str, lingua: str = "it") -> tuple[str, dict, str] | None:
         """BKP-020: (nome, dati, descrizione) da un modello pronto, un codice nostro o un modello di Discord."""
         pronto = modelli.trova_pronto(testo)
         if pronto is not None:
-            return pronto[1]["titolo"], pronto[1]["dati"], pronto[1]["descrizione"]
+            return t(f"backup_pronto_{pronto[0]}_titolo", lingua), pronto[1]["dati"], t(f"backup_pronto_{pronto[0]}_descrizione", lingua)
         nostro = await backup_struttura_repo.leggi_modello(testo.strip())
         if nostro is not None:
             return nostro[0], nostro[1], ""
@@ -947,9 +962,13 @@ class BackupCog(CogConGruppi, commands.Cog):
             return
         guild = interaction.guild
         if azione.value == "elenco":
-            righe = [f"🧩 **{m['titolo']}** (`{k}`): {m['descrizione']}" for k, m in modelli.MODELLI_PRONTI.items()]
+            lingua = await lingua_interazione(interaction)
+            righe = [
+                f"🧩 **{t('backup_pronto_' + k + '_titolo', lingua)}** (`{k}`): {t('backup_pronto_' + k + '_descrizione', lingua)}"
+                for k in modelli.MODELLI_PRONTI
+            ]
             miei = [c for c in await backup_struttura_repo.lista_strutture(guild.id) if c.codice_modello]
-            righe += [f"📎 `#{c.id}` {discord.utils.escape_markdown(c.nome)}: codice `{c.codice_modello}`" for c in miei]
+            righe += [t("backup_modello_mio", lingua, id=c.id, nome=discord.utils.escape_markdown(c.nome), codice=c.codice_modello) for c in miei]
             embed = discord.Embed(
                 title=await testo_per(interaction, "backup_modelli_titolo"), description="\n".join(righe)[:4000],
                 color=discord.Color.blurple(),
@@ -959,7 +978,7 @@ class BackupCog(CogConGruppi, commands.Cog):
             return
         if azione.value == "scheda":
             await interaction.response.defer(ephemeral=True)
-            letto = await self._leggi_modello(codice) if codice else None
+            letto = await self._leggi_modello(codice, await lingua_interazione(interaction)) if codice else None
             if letto is None:
                 await interaction.followup.send(await testo_per(interaction, "backup_modello_non_trovato_controlla_il"), ephemeral=True)
                 return
@@ -978,7 +997,7 @@ class BackupCog(CogConGruppi, commands.Cog):
         if azione.value == "usa":
             if codice:
                 await interaction.response.defer(ephemeral=True)
-            letto = await self._leggi_modello(codice) if codice else None
+            letto = await self._leggi_modello(codice, await lingua_interazione(interaction)) if codice else None
             if letto is None:
                 invia = interaction.followup.send if codice else interaction.response.send_message
                 await invia(await testo_per(interaction, "backup_modello_non_trovato_controlla_il"), ephemeral=True)
@@ -996,12 +1015,12 @@ class BackupCog(CogConGruppi, commands.Cog):
         if azione.value == "pubblica":
             nuovo = await backup_struttura_repo.pubblica_modello(guild.id, copia)
             testo = (
-                f"🧩 Modello pronto: codice `{nuovo}`. Chi lo ha può caricarlo con /admin-backup modello "
-                "(ban, membri e permessi dei singoli non passano)." if nuovo else "Copia non trovata (le chat salvate non diventano modelli)."
+                await testo_per(interaction, "backup_modello_pronto", codice=nuovo) if nuovo
+                else await testo_per(interaction, "backup_modello_copia_non_trovata")
             )
         else:
             nuovo = await backup_struttura_repo.ritira_modello(guild.id, copia)
-            testo = "Codice ritirato: il modello non si può più usare." if nuovo else "Quella copia non è un modello."
+            testo = await testo_per(interaction, "backup_modello_ritirato" if nuovo else "backup_modello_non_e_un_modello")
         if nuovo:
             await registra_uso(guild.id, interaction.user.id, f"modello {azione.value}", f"#{copia}")
         await interaction.response.send_message(testo, ephemeral=True)
@@ -1094,7 +1113,7 @@ class BackupCog(CogConGruppi, commands.Cog):
             interaction, "raccolta_usa", nome=discord.utils.escape_markdown(scheda.nome), mancano=manca.totale(),
             pericolosi=discord.utils.escape_markdown(", ".join(pericolosi)) or "-",
         )
-        await interaction.response.send_message(testo[:1900], view=UsaRaccoltaView(self, interaction, dati, modello), ephemeral=True)
+        await interaction.response.send_message(testo[:1900], view=UsaRaccoltaView(self, interaction, dati, modello, await lingua_interazione(interaction)), ephemeral=True)
 
     # ------------------------------------------------------------
     # Sincronia di ban e ruoli (NF-39)
@@ -1123,12 +1142,13 @@ class BackupCog(CogConGruppi, commands.Cog):
             return
         if azione.value == "elenco":
             elenco = await backup_sincronia_repo.sincronie_di(guild.id)
+            lingua = await lingua_interazione(interaction)
             righe = [
                 f"`{s.altro}` {discord.utils.escape_markdown(getattr(self.bot.get_guild(s.altro), 'name', '?'))}"
-                f" · ban {'sì' if s.ban else 'no'} · ruoli {'sì' if s.ruoli else 'no'}"
+                + t("backup_sincronia_riga", lingua, ban=t("lvl_imp_si" if s.ban else "lvl_imp_no", lingua), ruoli=t("lvl_imp_si" if s.ruoli else "lvl_imp_no", lingua))
                 for s in elenco
             ]
-            await interaction.response.send_message("\n".join(righe) or "Nessuna sincronia.", ephemeral=True)
+            await interaction.response.send_message("\n".join(righe) or t("backup_nessuna_sincronia", lingua), ephemeral=True)
             return
         if server is None or not server.isdigit() or int(server) == guild.id:
             await interaction.response.send_message(await testo_per(interaction, "backup_scrivi_id_dell_altro_server"), ephemeral=True)
@@ -1136,7 +1156,7 @@ class BackupCog(CogConGruppi, commands.Cog):
         altro_id = int(server)
         if azione.value == "disattiva":
             fatto = await backup_sincronia_repo.disattiva(guild.id, altro_id)
-            testo = "Sincronia disattivata." if fatto else "Nessuna sincronia con quel server."
+            testo = await testo_per(interaction, "backup_sincronia_disattivata" if fatto else "backup_nessuna_sincronia_con_server")
         else:
             altro = self.bot.get_guild(altro_id)
             if altro is None:
@@ -1146,10 +1166,11 @@ class BackupCog(CogConGruppi, commands.Cog):
                 await interaction.response.send_message(await testo_per(interaction, "backup_devi_essere_owner_di_entrambi"), ephemeral=True)
                 return
             fatto = await backup_sincronia_repo.attiva(guild.id, altro_id, ban, ruoli, interaction.user.id)
+            lingua = await lingua_interazione(interaction)
             testo = (
-                f"🔗 Sincronia con **{discord.utils.escape_markdown(altro.name)}**: ban {'sì' if ban else 'no'}, "
-                f"ruoli {'sì' if ruoli else 'no'}. Vale da adesso in poi, nei due sensi."
-                if fatto else f"⚠️ Uno dei due server ha già {sync.MAX_SINCRONIE_PER_SERVER} sincronie."
+                t("backup_sincronia_attiva", lingua, nome=discord.utils.escape_markdown(altro.name),
+                  ban=t("lvl_imp_si" if ban else "lvl_imp_no", lingua), ruoli=t("lvl_imp_si" if ruoli else "lvl_imp_no", lingua))
+                if fatto else t("backup_sincronia_massimo", lingua, n=sync.MAX_SINCRONIE_PER_SERVER)
             )
         if fatto:
             self._sincronie.pop(guild.id, None)
@@ -1504,24 +1525,24 @@ class BackupCog(CogConGruppi, commands.Cog):
             return struttura.leggi_struttura(guild)["ruoli"]
         if tipo == "canale":
             if canale is None or canale.type not in struttura._TIPI:
-                return "Scegli un canale di testo, vocale, annunci, palco o forum nell'opzione «canale»."
+                return await testo_per(interaction, "backup_esporta_scegli_canale")
             return [struttura.leggi_canale(canale)]
         if tipo == "ruolo":
             if ruolo is None:
-                return "Scegli il ruolo nell'opzione «ruolo»."
+                return await testo_per(interaction, "backup_esporta_scegli_ruolo")
             return [struttura.leggi_ruolo(ruolo)]
         if tipo == "ban":
             return await struttura.leggi_ban(guild)
         trovato = _LINK_MESSAGGIO.search((messaggio or "").strip())
         if trovato is None:
-            return "Scrivi nell'opzione «messaggio» il link o l'ID del messaggio."
+            return await testo_per(interaction, "backup_esporta_scegli_messaggio")
         dove = guild.get_channel(int(trovato.group(1))) if trovato.group(1) else interaction.channel
         if dove is None or not hasattr(dove, "fetch_message"):
-            return "Canale del messaggio non trovato in questo server."
+            return await testo_per(interaction, "backup_esporta_canale_non_trovato")
         try:
             msg = await dove.fetch_message(int(trovato.group(2)))
         except discord.NotFound:
-            return "Messaggio non trovato."
+            return await testo_per(interaction, "backup_esporta_messaggio_non_trovato")
         return await struttura.leggi_reazioni(msg)
 
     @comando_di_gruppo("admin-backup", nome="importa", descrizione="Importa la struttura da un file JSON, scegliendo cosa applicare.")

@@ -13,7 +13,7 @@ from discord.ext import commands
 
 import cogs.utility.invites as modulo
 from core import invite_service
-from cogs.utility.invites import AVVISO_ATTRIBUZIONE, InvitesCog
+from cogs.utility.invites import InvitesCog, avviso_attribuzione
 from core.repositories.invite_stats_repo import InviteStatsRepository
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member
 from tests.support.percorsi import comando_nel_gruppo
@@ -135,7 +135,7 @@ async def test_i_comandi_avvisano_sull_attribuzione():
     with patch.object(modulo.db, "is_module_active_for_guild", AsyncMock(return_value=True)):
         with patch.object(modulo.invite_stats_repo, "top", AsyncMock(return_value=[])):
             await cog.classifica.callback(cog, inter)
-        assert AVVISO_ATTRIBUZIONE in inter.response.send_message.call_args.args[0]
+        assert avviso_attribuzione() in inter.response.send_message.call_args.args[0]
 
 
 @pytest.mark.asyncio
@@ -207,7 +207,7 @@ async def test_comando_storico_e_utente_dicono_da_chi_e_stato_invitato():
         testo = inter.response.send_message.call_args.args[0]
         assert "Invitato da <@77>" in testo and "link personale dal sito" in testo
         assert "<@5>" in testo and "è ancora qui" in testo and "<@6>" in testo and "uscito il" in testo
-        assert AVVISO_ATTRIBUZIONE in testo
+        assert avviso_attribuzione() in testo
         await cog.utente.callback(cog, inter)
         assert "Invitato da <@77>" in inter.response.send_message.call_args.args[0]
 

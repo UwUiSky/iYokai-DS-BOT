@@ -37,7 +37,7 @@ from core.database import db
 from core.invio_file import FileTroppoGrande, invia_file
 from core.repositories.counter_repo import counter_repo
 from core.server_stats_logic import tabella_in_csv
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.repositories.activity_stats_repo import ActivitySettings, activity_stats_repo
 from core.giro_periodico import giro_periodico
 
@@ -48,7 +48,6 @@ SECONDI_CACHE_IMPOSTAZIONI = 60
 _SG = ("statistiche", "Statistiche di attività e ruoli per attività")
 _SG_PRIVACY = ("privacy", "I tuoi dati personali: copia e cancellazione")  # lo stesso sotto-gruppo di cogs/utility/privacy.py
 _NESSUNA_MENZIONE = discord.AllowedMentions.none()
-_NOMI_METRICA = {"messages": "messaggi", "voice_minutes": "minuti in vocale"}
 _SCELTE_METRICA = [
     app_commands.Choice(name="Messaggi", value="messages"),
     app_commands.Choice(name="Minuti in vocale", value="voice_minutes"),
@@ -60,28 +59,33 @@ def _zip_di_tabelle(tabelle: dict[str, list[dict]]) -> bytes:
     uscita = io.BytesIO()
     with zipfile.ZipFile(uscita, "w", zipfile.ZIP_DEFLATED) as z:
         for nome, righe in tabelle.items():
-            intestazione = list(righe[0]) if righe else ["(vuota)"]
+            intestazione = list(righe[0]) if righe else ["(vuota)"]  # nome di una colonna del file esportato (dati)
             z.writestr(f"{nome}.csv", tabella_in_csv(intestazione, [[r.get(c, "") for c in intestazione] for r in righe]))
     return uscita.getvalue()
 
 
-def _seconda(r) -> str:
+def _nome_metrica(metrica: str, lingua: str = "it") -> str:
+    return t(f"activitystat_metrica_{metrica}", lingua)
+
+
+def _seconda(r, lingua: str = "it") -> str:
     if not r.metric2:
         return ""
-    return f" {'e' if r.combine == 'e' else 'oppure'} {r.threshold2} {_NOMI_METRICA[r.metric2]}"
+    unione = t("activitystat_unione_e" if r.combine == "e" else "activitystat_unione_oppure", lingua)
+    return f" {unione} {r.threshold2} {_nome_metrica(r.metric2, lingua)}"
 
 
-def _righe_filtri(imp: ActivitySettings) -> list[str]:
+def _righe_filtri(imp: ActivitySettings, lingua: str = "it") -> list[str]:
     """Il riepilogo dei filtri (STA-025..027, 013, 008), per i comandi e per «elenco»."""
     def elenco(prefisso: str, ids) -> str:
-        return ", ".join(f"<{prefisso}{i}>" for i in ids[:20]) or "nessuno"
+        return ", ".join(f"<{prefisso}{i}>" for i in ids[:20]) or t("activitystat_nessuno", lingua)
 
     return [
-        f"Canali ({imp.channel_mode}): {elenco('#', imp.ignored_channels)}",
-        f"Ruoli ({imp.role_mode}): {elenco('@&', imp.ignored_roles)}",
-        f"Membri esclusi: {elenco('@', imp.ignored_members)}",
-        f"Possono guardare le statistiche: {elenco('@&', imp.view_roles) if imp.view_roles else 'tutti'}",
-        f"Campioni dei membri online: {'sì' if imp.track_online else 'no'}",
+        t("activitystat_filtro_canali", lingua, modo=imp.channel_mode, elenco=elenco("#", imp.ignored_channels)),
+        t("activitystat_filtro_ruoli", lingua, modo=imp.role_mode, elenco=elenco("@&", imp.ignored_roles)),
+        t("activitystat_filtro_membri", lingua, elenco=elenco("@", imp.ignored_members)),
+        t("activitystat_filtro_vista", lingua, elenco=elenco("@&", imp.view_roles) if imp.view_roles else t("activitystat_tutti", lingua)),
+        t("activitystat_filtro_online", lingua, stato=t("lvl_imp_si" if imp.track_online else "lvl_imp_no", lingua)),
     ]
 
 
@@ -277,7 +281,7 @@ class ActivityStatsCog(CogConGruppi, commands.Cog):
         dare, togliere = ruoli_da_aggiornare(
             eleggibili, possessori, regola.remove_when_below, giro=self._giro_ruoli
         )
-        motivo = f"Ruolo per attività ({_NOMI_METRICA[regola.metric]} >= {regola.threshold} in {regola.period_days} giorni)"
+        motivo = f"Ruolo per attività ({_nome_metrica(regola.metric)} >= {regola.threshold} in {regola.period_days} giorni)"  # registro di Discord
         for uid in dare | togliere:
             membro = guild.get_member(uid)
             if membro is None:
@@ -335,16 +339,17 @@ class ActivityStatsCog(CogConGruppi, commands.Cog):
         if not await self._pronto(interaction):
             return
         gid = interaction.guild.id
+        lingua = await lingua_interazione(interaction)
         righe = []
         if canale is not None:
             ora = await self._repo.toggle_ignored_channel(gid, canale.id)
-            righe.append(f"{canale.mention}: {'nella lista' if ora else 'tolto dalla lista'}.")
+            righe.append(f"{canale.mention}: " + t("activitystat_nella_lista" if ora else "activitystat_tolto_dalla_lista", lingua))
         if ruolo is not None:
             ora = await self._repo.toggle_ignored_role(gid, ruolo.id)
-            righe.append(f"{ruolo.mention}: {'nella lista' if ora else 'tolto dalla lista'}.")
+            righe.append(f"{ruolo.mention}: " + t("activitystat_nella_lista" if ora else "activitystat_tolto_dalla_lista", lingua))
         if membro is not None:
             ora = await self._repo.toggle_ignored_member(gid, membro.id)
-            righe.append(f"{membro.mention}: {'escluso' if ora else 'di nuovo contato'}.")
+            righe.append(f"{membro.mention}: " + t("activitystat_escluso" if ora else "activitystat_di_nuovo_contato", lingua))
         if modo_canali is not None:
             await self._repo.set_mode(gid, "canali", modo_canali.value)
         if modo_ruoli is not None:
@@ -354,12 +359,12 @@ class ActivityStatsCog(CogConGruppi, commands.Cog):
                 await interaction.response.send_message(await testo_per(interaction, "statistiche_ruolo_vista_everyone"), ephemeral=True)
                 return
             ora = await self._repo.toggle_view_role(gid, ruolo_vista.id)
-            righe.append(f"{ruolo_vista.mention}: {'può vedere' if ora else 'tolto da chi può vedere'}.")
+            righe.append(f"{ruolo_vista.mention}: " + t("activitystat_puo_vedere" if ora else "activitystat_non_vede_piu", lingua))
         if online is not None:
             await self._repo.set_track_online(gid, online)
         self._impostazioni.pop(gid, None)
         imp = await self._repo.get_settings(gid)
-        righe += _righe_filtri(imp)
+        righe += _righe_filtri(imp, lingua)
         await interaction.response.send_message("\n".join(righe)[:2000], ephemeral=True, allowed_mentions=_NESSUNA_MENZIONE)
 
     @comando_di_gruppo("admin-moduli", nome="ruolo-aggiungi", descrizione="Dai un ruolo a chi è attivo e toglilo a chi smette.", sottogruppo=_SG)
@@ -412,10 +417,11 @@ class ActivityStatsCog(CogConGruppi, commands.Cog):
                 await testo_per(interaction, "activitystat_hai_gia_regole_eliminane_una", v1=MAX_REGOLE_PER_SERVER), ephemeral=True
             )
             return
-        condizione = f"{soglia} {_NOMI_METRICA[metrica.value]}"
+        lingua = await lingua_interazione(interaction)
+        condizione = f"{soglia} {_nome_metrica(metrica.value, lingua)}"
         if metrica2 is not None:
-            congiunzione = "e" if (unione is None or unione.value == "e") else "oppure"
-            condizione += f" {congiunzione} {soglia2} {_NOMI_METRICA[metrica2.value]}"
+            congiunzione = t("activitystat_unione_e" if (unione is None or unione.value == "e") else "activitystat_unione_oppure", lingua)
+            condizione += f" {congiunzione} {soglia2} {_nome_metrica(metrica2.value, lingua)}"
         await interaction.response.send_message(
             await testo_per(interaction, "activity_stats_regola_salvata_a_chi_ha_almeno", mention=ruolo.mention, condizione=condizione, giorni=giorni),
             ephemeral=True, allowed_mentions=_NESSUNA_MENZIONE,
@@ -438,13 +444,15 @@ class ActivityStatsCog(CogConGruppi, commands.Cog):
         gid = interaction.guild.id
         regole = await self._repo.list_rules(gid)
         imp = await self._repo.get_settings(gid)
+        lingua = await lingua_interazione(interaction)
         righe = [
-            f"`{r.id}` · <@&{r.role_id}> · {r.threshold} {_NOMI_METRICA[r.metric]} in {r.period_days} giorni"
-            f"{_seconda(r)}{'' if r.remove_when_below else ' · non lo tolgo'}"
+            f"`{r.id}` · <@&{r.role_id}> · "
+            + t("activitystat_regola_riga", lingua, soglia=r.threshold, metrica=_nome_metrica(r.metric, lingua), giorni=r.period_days)
+            + f"{_seconda(r, lingua)}{'' if r.remove_when_below else t('activitystat_non_lo_tolgo', lingua)}"
             for r in regole
-        ] or ["Nessuna regola."]
+        ] or [t("activitystat_nessuna_regola", lingua)]
         righe.append("")
-        righe += _righe_filtri(imp)
+        righe += _righe_filtri(imp, lingua)
         embed = discord.Embed(title=await testo_per(interaction, "activitystat_statistiche_di_attivita"), description="\n".join(righe)[:4000], color=discord.Color.blurple())
         await interaction.response.send_message(embed=embed, ephemeral=True, allowed_mentions=_NESSUNA_MENZIONE)
 
@@ -487,20 +495,26 @@ class ActivityStatsCog(CogConGruppi, commands.Cog):
         me = guild.me
         # STA-029: perché le statistiche non si contano: canali illeggibili, filtri, scrittura, permessi
         ciechi = [c for c in guild.text_channels if me is not None and not c.permissions_for(me).view_channel]
+        lingua = await lingua_interazione(interaction)
+        ok, avviso = "✅", "⚠️"
         righe = [
-            "✅ Modulo Server Stats attivo.",
-            f"{'✅' if self._ultimo_errore is None else '❌'} Scrittura dei dati: "
-            + ("ok" if self._ultimo_errore is None else f"ultimo errore {self._ultimo_errore}"),
-            f"{'✅' if self._scrivi.is_running() else '❌'} Conteggio in funzione.",
-            f"{'✅' if recenti else '⚠️'} Messaggi contati ieri e oggi: {recenti} (ultimo giorno con dati: {ultimo or 'mai'}).",
-            f"Canali nell'elenco: {len(imp.ignored_channels)} ({imp.channel_mode}) · ruoli: {len(imp.ignored_roles)} ({imp.role_mode}) · membri esclusi: {len(imp.ignored_members)}.",
-            f"{'✅' if not ciechi else '⚠️'} Canali di testo che non posso leggere: {len(ciechi)}"
-            + (f" ({', '.join(c.mention for c in ciechi[:8])})" if ciechi else "") + " (lì i messaggi non arrivano).",
-            f"{'✅' if not imp.ignored_channels or imp.channel_mode == 'escludi' else '⚠️'} Filtro dei canali: modo «{imp.channel_mode}»"
-            + (" (conto solo i canali dell'elenco)." if imp.channel_mode == "solo" and imp.ignored_channels else "."),
-            f"{'✅' if me is not None and me.guild_permissions.manage_roles else '⚠️'} Permesso «Gestisci ruoli» (serve ai ruoli per attività).",
-            f"Persone in vocale seguite adesso: {len(self._voce)} (in tutti i server).",
-            "I dati si tengono 90 giorni. Bot, webhook e messaggi di sistema non si contano.",
+            t("activitystat_diag_attivo", lingua),
+            f"{ok if self._ultimo_errore is None else '❌'} "
+            + t("activitystat_diag_scrittura", lingua, esito=t("activitystat_diag_ok", lingua) if self._ultimo_errore is None else t("activitystat_diag_errore", lingua, errore=self._ultimo_errore)),
+            f"{ok if self._scrivi.is_running() else '❌'} " + t("activitystat_diag_conteggio", lingua),
+            f"{ok if recenti else avviso} " + t("activitystat_diag_recenti", lingua, n=recenti, ultimo=ultimo or t("activitystat_diag_mai", lingua)),
+            t(
+                "activitystat_diag_elenco", lingua, canali=len(imp.ignored_channels), modo_canali=imp.channel_mode,
+                ruoli=len(imp.ignored_roles), modo_ruoli=imp.role_mode, membri=len(imp.ignored_members),
+            ),
+            f"{ok if not ciechi else avviso} "
+            + t("activitystat_diag_ciechi", lingua, n=len(ciechi), elenco=f" ({', '.join(c.mention for c in ciechi[:8])})" if ciechi else ""),
+            f"{ok if not imp.ignored_channels or imp.channel_mode == 'escludi' else avviso} "
+            + t("activitystat_diag_filtro", lingua, modo=imp.channel_mode)
+            + (t("activitystat_diag_solo_elenco", lingua) if imp.channel_mode == "solo" and imp.ignored_channels else "."),
+            f"{ok if me is not None and me.guild_permissions.manage_roles else avviso} " + t("activitystat_diag_gestisci_ruoli", lingua),
+            t("activitystat_diag_vocale", lingua, n=len(self._voce)),
+            t("activitystat_diag_conservazione", lingua),
         ]
         await interaction.response.send_message("\n".join(righe), ephemeral=True)
 

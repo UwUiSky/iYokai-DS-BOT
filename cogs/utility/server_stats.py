@@ -63,8 +63,6 @@ VISTE = {
     "online": "Membri online nel tempo",
     "giochi": "A cosa giocano i membri",
 }
-_NOMI_GIORNI = ("Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom")
-_UNITA = {"messages": "messaggi", "voice_minutes": "minuti in vocale", "comandi": "usi"}
 RIGHE_CLASSIFICA = 10
 PERIODI_BOTTONI = (7, 30, 90)
 _NESSUNA_MENZIONE = discord.AllowedMentions.none()
@@ -152,7 +150,8 @@ async def costruisci_vista(
     dal = (adesso - timedelta(days=giorni - 1)).date()
     embed = discord.Embed(title=f"📊 {_('vista_' + vista)} — {guild.name}"[:256], color=discord.Color.blurple())
     risultato = Vista(embed)
-    unita = _UNITA[metrica]
+    unita = _(f"unita_{metrica}")
+    nomi_giorni = [_(f"giorno_{n}") for n in range(7)]
     embed.set_footer(text=_("ultimi_giorni", giorni=giorni))
 
     if metrica == "comandi":  # comandi più usati (D69 B16): la classifica vale per tutte le viste
@@ -184,7 +183,7 @@ async def costruisci_vista(
             segno = 1 if vista == "ingressi" else -1
             grezze = {g: segno * n for g, n in (await _eventi_giornalieri(guild.id, since, tipo)).items()}
         serie = fill_missing_days(grezze, start=since.date(), end=adesso.date())
-        risultato.png = await run_image_task(render_growth_chart, serie, f"{VISTE[vista]} — ultimi {giorni} giorni")
+        risultato.png = await run_image_task(render_growth_chart, serie, _("grafico_ultimi_giorni", vista=_("vista_" + vista), giorni=giorni))
         risultato.intestazione, risultato.righe = ["giorno", "variazione"], [[g.isoformat(), v] for g, v in sorted(serie.items())]
         _campi_server(embed, guild, ruolo, _, lingua=await lingua_risposta(guild.id, pubblica=True))
     elif vista == "panoramica":  # STA-001
@@ -208,11 +207,11 @@ async def costruisci_vista(
     elif vista in ("messaggi", "vocale"):  # STA-002, 003, 014, 015
         misura = "messages" if vista == "messaggi" else "voice_minutes"
         per_giorno = await activity_stats_repo.by_day(guild.id, dal, misura)
-        embed.description = _("totale_periodo", n=sum(per_giorno.values()), unita=_UNITA[misura])
+        embed.description = _("totale_periodo", n=sum(per_giorno.values()), unita=_("unita_" + misura))
         if vista == "vocale":
             stati = await activity_stats_repo.voice_states(guild.id, dal)
             embed.add_field(name=_("per_stato"), value=_("stati", **stati), inline=False)  # STA-006
-        await _grafico_giorni(per_giorno, f"{_UNITA[misura]} — {giorni}")
+        await _grafico_giorni(per_giorno, f"{_('unita_' + misura)} — {giorni}")
     elif vista == "canale":  # STA-004, 016
         if canale is None:
             embed.description = _("scegli_canale")
@@ -223,8 +222,8 @@ async def costruisci_vista(
             if misura == "messages" and isinstance(canale, (discord.VoiceChannel, discord.StageChannel)):
                 misura = "voice_minutes"
             per_giorno = await activity_stats_repo.by_day_for_channel(guild.id, canale.id, dal, misura)
-            embed.description = f"{canale.mention}: " + _("totale_periodo", n=sum(per_giorno.values()), unita=_UNITA[misura])
-            await _grafico_giorni(per_giorno, f"{_UNITA[misura]} — {getattr(canale, 'name', '')[:40]}")
+            embed.description = f"{canale.mention}: " + _("totale_periodo", n=sum(per_giorno.values()), unita=_("unita_" + misura))
+            await _grafico_giorni(per_giorno, _("unita_" + misura) + " — " + getattr(canale, "name", "")[:40])
     elif vista == "canali":
         top = await activity_stats_repo.top_channels(guild.id, dal, metrica, RIGHE_CLASSIFICA * 5)
         if visti_da is not None:  # chi guarda non vede nomi e numeri dei canali che non può aprire
@@ -245,14 +244,14 @@ async def costruisci_vista(
             embed.set_footer(text=_("solo_ruolo", nome=ruolo.name[:60]))
     elif vista == "ore":
         ore = await activity_stats_repo.by_hour(guild.id, dal, metrica)
-        risultato.png = await run_image_task(render_bar_chart, [str(h) for h in range(24)], ore, f"{unita} per ora (UTC)")
+        risultato.png = await run_image_task(render_bar_chart, [str(h) for h in range(24)], ore, _("grafico_per_ora", unita=unita))
         risultato.intestazione, risultato.righe = ["ora_utc", "valore"], [[h, v] for h, v in enumerate(ore)]
         embed.set_footer(text=_("ultimi_giorni_utc", giorni=giorni))
     elif vista == "giorni-settimana":
         per_giorno = await activity_stats_repo.by_day(guild.id, dal, metrica)
         totali = per_giorno_settimana(per_giorno)
-        risultato.png = await run_image_task(render_bar_chart, list(_NOMI_GIORNI), totali, f"{unita} per giorno della settimana")
-        risultato.intestazione, risultato.righe = ["giorno_settimana", "valore"], [[n, v] for n, v in zip(_NOMI_GIORNI, totali)]
+        risultato.png = await run_image_task(render_bar_chart, nomi_giorni, totali, _("grafico_per_giorno_settimana", unita=unita))
+        risultato.intestazione, risultato.righe = ["giorno_settimana", "valore"], [[n, v] for n, v in zip(nomi_giorni, totali)]
     elif vista == "membro":  # STA-005 (anche le proprie), 017
         bersaglio = utente or visti_da
         if bersaglio is None:
@@ -268,7 +267,7 @@ async def costruisci_vista(
                 embed.add_field(name=_("per_stato"), value=_("stati", **stati), inline=False)
             misura = metrica if metrica in ("messages", "voice_minutes") else "messages"
             per_giorno = await activity_stats_repo.by_day_for_member(guild.id, bersaglio.id, dal, misura)
-            await _grafico_giorni(per_giorno, f"{_UNITA[misura]} — {getattr(bersaglio, 'display_name', '')[:30]}")
+            await _grafico_giorni(per_giorno, _("unita_" + misura) + " — " + getattr(bersaglio, "display_name", "")[:30])
             risultato.intestazione = ["giorno", "valore"]
     elif vista in ("totale-membri", "ingressi-uscite"):  # STA-018, 019
         entrati = await _eventi_giornalieri(guild.id, since, "member_join")
@@ -385,9 +384,9 @@ class _BottoneStat(discord.ui.DynamicItem[discord.ui.Button], template=(
     """STA-010: bottone che sopravvive al riavvio del bot. Tutto lo stato sta nel custom_id (≤ 100 caratteri);
     gli oggetti (ruolo, membro, canale) si ritrovano nel server dell'interazione, mai in un altro."""
 
-    def __init__(self, dati: dict, azione: str, acceso: bool = False) -> None:
+    def __init__(self, dati: dict, azione: str, acceso: bool = False, lingua: str = "it") -> None:
         self.dati, self.azione = dati, azione
-        etichetta = "🔄 Aggiorna" if azione == "r" else f"{azione} giorni"
+        etichetta = t("stv_btn_aggiorna", lingua) if azione == "r" else t("stv_btn_giorni", lingua, n=azione)
         codice = ":".join(["stv", dati["v"], str(dati["g"]), _SIGLA_METRICA.get(dati["m"], "m"), _b36(dati["r"]),
                            _b36(dati["u"]), _b36(dati["c"]), _b36(dati["a"]), azione])
         super().__init__(discord.ui.Button(
@@ -399,7 +398,7 @@ class _BottoneStat(discord.ui.DynamicItem[discord.ui.Button], template=(
     async def from_custom_id(cls, interaction, item, match):
         n = lambda k: int(match[k], 36) or None  # noqa: E731
         dati = {"v": match["v"], "g": int(match["g"]), "m": _DA_SIGLA[match["m"]], "r": n("r"), "u": n("u"), "c": n("c"), "a": n("a")}
-        return cls(dati, match["x"])
+        return cls(dati, match["x"], lingua=await lingua_interazione(interaction))
 
     async def callback(self, interaction: discord.Interaction) -> None:
         d = self.dati
@@ -417,7 +416,7 @@ class _BottoneStat(discord.ui.DynamicItem[discord.ui.Button], template=(
         lingua = await lingua_interazione(interaction)
         presenze = bool(getattr(getattr(interaction.client, "intents", None), "presences", False))
         embed, file = await costruisci_statistiche(guild, d["v"], giorni, d["m"], ruolo, utente, interaction.user, canale, presenze, lingua)
-        nuova = _PeriodoView(d["a"], guild, d["v"], giorni, d["m"], ruolo, utente, interaction.user, canale)
+        nuova = _PeriodoView(d["a"], guild, d["v"], giorni, d["m"], ruolo, utente, interaction.user, canale, lingua=lingua)
         await interaction.edit_original_response(
             embed=embed, attachments=[file] if file else [], view=nuova, allowed_mentions=_NESSUNA_MENZIONE
         )
@@ -433,8 +432,8 @@ class _PeriodoView(BaseView):
                 "r": getattr(ruolo, "id", None), "u": getattr(utente, "id", None), "c": getattr(canale, "id", None), "a": autore_id}
         self.giorni = giorni
         for periodo in PERIODI_BOTTONI:
-            self.add_item(_BottoneStat(dati, str(periodo), periodo == giorni))
-        self.add_item(_BottoneStat(dati, "r"))
+            self.add_item(_BottoneStat(dati, str(periodo), periodo == giorni, lingua))
+        self.add_item(_BottoneStat(dati, "r", lingua=lingua))
 
 
 async def _consenti(interaction: discord.Interaction, rispondi_ok: bool = True) -> bool:

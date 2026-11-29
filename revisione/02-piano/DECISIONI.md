@@ -1867,16 +1867,6 @@ Ora:
 - `docs/comandi/<lingua>.md` (10 file) si genera con `scripts/elenco_comandi_per_lingua.py`; un test fallisce se è vecchio.
 Cambia per l'owner: i comandi nei messaggi diventano cliccabili; chi aggiunge un comando nuovo in un testo scrive il segnaposto, non il percorso.
 
-## D147 — Nomi delle opzioni e delle scelte tradotti in 9 lingue (blocco D3 del consiglio, #77), 25/11/2026, opzione consigliata, da confermare dall'owner
-
-Prima: Discord traduceva nomi e descrizioni dei comandi e le descrizioni delle opzioni, ma i NOMI delle opzioni (847) e delle scelte (854) restavano in italiano in ogni client.
-Ora (`core/command_translator.py`, `locales/<lingua>/comandi.json`, 9 lingue):
-- Sezione `opzioni`: nome italiano -> nome tradotto, valido per tutte le opzioni con quel nome. Per un solo comando si scrive la chiave `percorso:opzione`, che vince (oggi solo `owner system eval:codice`, il codice a due fattori, per non scontrarsi con `code`).
-- Sezione `scelte`: nome italiano -> nome tradotto. La chiave è il solo testo perché Discord manda al traduttore la scelta senza la sua opzione.
-- Scarti (resta l'italiano): nome opzione non valido (minuscolo, lettere/cifre/trattino/underscore, 1-32), uguale al nome di un'altra opzione dello stesso comando nella stessa lingua, scelta vuota o oltre 100 caratteri.
-- Il peso D137 conta anche questi nomi (il più lungo tra it ed en +30%, o la traduzione vera): il gruppo più pesante, `mod-sanzioni`, passa da 7.671 a 7.851 su 8.000.
-- Cricchetti in `tests/test_traduzioni_comandi_complete.py`: ogni opzione e scelta ha la traduzione valida in tutte le 9 lingue, nessun doppione dentro un comando o dentro un'opzione, nessuna voce orfana, peso sotto 8.000. `scripts/opzioni_comandi.py` estrae i nomi mancanti e aggiunge le righe tradotte.
-Cambia per l'owner: chi aggiunge un'opzione o una scelta nuova deve scrivere la traduzione nelle 9 lingue, o il cricchetto fallisce.
 ## D146 — Alias a prefisso per i comandi (blocco E, #167), 25/11/2026, opzione consigliata, da confermare dall'owner
 
 Oltre ai 10 comandi diretti (D137) i comandi si possono scrivere nel canale: `!p ciao` fa `/music play ciao`. I messaggi di testo non contano nei 100 comandi di Discord, quindi gli alias non hanno limite di numero.
@@ -1894,6 +1884,16 @@ avatar, sfondi dei benvenuti e level-up non si disegnano con un ripiego, si salt
 al massimo su 3 file insieme, con 2 GB di memoria. Il cancello dei download (4 insieme, 48 MiB in volo)
 vale per i log dei messaggi; per ticket, ModMail e backup è il prossimo passo.
 
+## D147 — Nomi delle opzioni e delle scelte tradotti in 9 lingue (blocco D3 del consiglio, #77), 25/11/2026, opzione consigliata, da confermare dall'owner
+
+Prima: Discord traduceva nomi e descrizioni dei comandi e le descrizioni delle opzioni, ma i NOMI delle opzioni (847) e delle scelte (854) restavano in italiano in ogni client.
+Ora (`core/command_translator.py`, `locales/<lingua>/comandi.json`, 9 lingue):
+- Sezione `opzioni`: nome italiano -> nome tradotto, valido per tutte le opzioni con quel nome. Per un solo comando si scrive la chiave `percorso:opzione`, che vince (oggi solo `owner system eval:codice`, il codice a due fattori, per non scontrarsi con `code`).
+- Sezione `scelte`: nome italiano -> nome tradotto. La chiave è il solo testo perché Discord manda al traduttore la scelta senza la sua opzione.
+- Scarti (resta l'italiano): nome opzione non valido (minuscolo, lettere/cifre/trattino/underscore, 1-32), uguale al nome di un'altra opzione dello stesso comando nella stessa lingua, scelta vuota o oltre 100 caratteri.
+- Il peso D137 conta anche questi nomi (il più lungo tra it ed en +30%, o la traduzione vera): il gruppo più pesante, `mod-sanzioni`, passa da 7.671 a 7.851 su 8.000.
+- Cricchetti in `tests/test_traduzioni_comandi_complete.py`: ogni opzione e scelta ha la traduzione valida in tutte le 9 lingue, nessun doppione dentro un comando o dentro un'opzione, nessuna voce orfana, peso sotto 8.000. `scripts/opzioni_comandi.py` estrae i nomi mancanti e aggiunge le righe tradotte.
+Cambia per l'owner: chi aggiunge un'opzione o una scelta nuova deve scrivere la traduzione nelle 9 lingue, o il cricchetto fallisce.
 ## D148 — Le storie pronte del dungeon restano in italiano (blocco D1-bis, #77), 28/11/2026, opzione consigliata, da confermare dall'owner
 
 Le storie pronte di `core/dungeon_logic.py` (`storia_pronta`, nodi, scelte, finali) sono **contenuto di gioco**, non frasi di
@@ -1911,3 +1911,17 @@ Stesso criterio per i prompt mandati all'AI («Base di conoscenza», `ISTRUZIONI
 - `core/ticket_modelli_logic.py` (modelli di pannello) resta in italiano e inglese, come progettato (TKT-080); la pagina HTML
   dell'archivio (`core/log_testi_logic.py`) è una pagina web, non un messaggio del bot.
 - Cricchetto `tests/test_cricchetto_nascoste.py`: elenco completo di ciò che resta; può solo scendere.
+## D150 — Cosa resta in italiano nei testi nascosti (blocco D1-ter nascoste-livelli, #77), 29/11/2026, opzione consigliata, da confermare dall'owner
+
+Tre cose restano in italiano di proposito, perché non sono frasi di interfaccia per gli utenti:
+- **Nome e descrizione dei moduli premium** (`PremiumModule.display_name` e `description` nel registro, in tutti i cog): sono un registro
+  interno, mostrato solo dentro i messaggi sul livello di abbonamento. Si traducono quando il registro avrà una traduzione per modulo.
+- **Dati già salvati nel database e mostrati così come sono**: le causali del registro dei movimenti di `/level movimenti`, i nomi delle copie
+  di backup, i passi di avanzamento di un caricamento (`passo`), i motivi dell'audit log di Discord e i log (`logger.*`).
+- **Dati di gioco**: i nomi di colture, mobili e simboli di `/giochi-mondo` (sono anche valori delle scelte dei comandi).
+- **Scritte disegnate dentro un'immagine** (`core/rank_card_image.py`: «LIV», «XP totali», «Livello massimo», «Nessuna presentazione.»): il font
+  dell'immagine ha solo i caratteri latini; tradurle in giapponese, coreano, russo o cinese darebbe quadratini. Si traducono quando l'immagine
+  userà un font con tutti i caratteri.
+
+Tutte le altre frasi nascoste (errori restituiti da funzioni, etichette di bottoni, note di caricamenti, riepiloghi) passano dai file delle lingue:
+gli errori portano la chiave (`ErroreTesto`, `TestoConChiave`) e chi li mostra li traduce nella lingua di chi legge.

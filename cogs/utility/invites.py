@@ -27,7 +27,7 @@ from core.command_access import Livello, richiedi
 from core.command_groups import CogConGruppi, comando_di_gruppo, SOTTOGRUPPI
 from core.config_schema import ImpostazioneNonValida
 from core.database import db
-from core.i18n import lingua_risposta, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.invite_tracker import invite_tracker
 from core.premium import PremiumModule, registry
 from core.repositories.invite_stats_repo import invite_stats_repo
@@ -38,23 +38,23 @@ logger = logging.getLogger("iyokai.invites")
 MODULE_INVITES = "invites"
 _SG_INVITI = ("inviti", "Quante persone ha invitato ognuno")
 _NESSUNA_MENZIONE = discord.AllowedMentions.none()
-AVVISO_ATTRIBUZIONE = (
-    "Nota: l'invito usato si riconosce con buona affidabilità, non al 100%. "
-    "Con ingressi simultanei o senza il permesso «Gestisci server» l'ingresso può non essere attribuito."
-)
+
+def avviso_attribuzione(lingua: str = "it") -> str:
+    """La nota sull'affidabilità dell'invito riconosciuto, nella lingua di chi legge."""
+    return t("invites_avviso_attribuzione", lingua)
 
 
 def _data(quando) -> str:
     return f"<t:{int(quando.timestamp())}:d>"
 
 
-def _righe_extra(s) -> str:
+def _righe_extra(s, lingua: str = "it") -> str:
     """Bonus dello staff e ingressi non contati (account giovani o rientri), solo se ce ne sono."""
     extra = ""
     if s.bonus:
-        extra += f"\nBonus dello staff: {s.bonus:+d} (totale {s.punti})."
+        extra += t("invites_extra_bonus", lingua, bonus=f"{s.bonus:+d}", punti=s.punti)
     if s.finti:
-        extra += f"\nIngressi non contati (account giovani o rientri): {s.finti}."
+        extra += t("invites_extra_finti", lingua, n=s.finti)
     return extra
 
 
@@ -74,12 +74,12 @@ async def _senza_esclusi(guild: discord.Guild, righe: list, limite: int) -> list
     return tenuti[:limite]
 
 
-def _riga_invitato_da(ingresso) -> str:
+def _riga_invitato_da(ingresso, lingua: str = "it") -> str:
     """Da chi è stato invitato un membro, in una riga."""
     if ingresso is None:
-        return "Non ho registrato con quale invito è entrato."
-    chi = f"<@{ingresso.inviter_id}>" if ingresso.inviter_id else "nessuno di riconosciuto"
-    return f"Invitato da {chi} il {_data(ingresso.joined_at)} ({logica.ETICHETTE_TIPO.get(ingresso.kind, ingresso.kind)})."
+        return t("invites_nessun_ingresso", lingua)
+    chi = f"<@{ingresso.inviter_id}>" if ingresso.inviter_id else t("invites_nessuno_di_riconosciuto", lingua)
+    return t("invites_invitato_da", lingua, chi=chi, data=_data(ingresso.joined_at), tipo=logica.etichetta_tipo(ingresso.kind, lingua))
 
 
 class InvitesCog(CogConGruppi, commands.Cog):
@@ -159,7 +159,7 @@ class InvitesCog(CogConGruppi, commands.Cog):
         chi = f"<@{ingresso.invitante_id}>" if ingresso.invitante_id else t("invites_nessuno_di_riconosciuto", lingua)
         try:
             await canale.send(
-                t("invites_e_entrato_con", lingua, mention=member.mention, tipo=logica.ETICHETTE_TIPO[ingresso.tipo], chi=chi),
+                t("invites_e_entrato_con", lingua, mention=member.mention, tipo=logica.etichetta_tipo(ingresso.tipo, lingua), chi=chi),
                 allowed_mentions=_NESSUNA_MENZIONE,
             )
         except (discord.Forbidden, discord.HTTPException):
@@ -185,10 +185,11 @@ class InvitesCog(CogConGruppi, commands.Cog):
         if not await self._pronto(interaction):
             return
         bersaglio = utente or interaction.user
+        lingua = await lingua_interazione(interaction)
         s = await invite_stats_repo.stats_for(interaction.guild.id, bersaglio.id)
         ingresso = await invite_stats_repo.ingresso_di(interaction.guild.id, bersaglio.id)
         await interaction.response.send_message(
-            await testo_per(interaction, "invites_ha_invitato_persone_sono_ancora_nel", mention=bersaglio.mention, totale=s.totale, presenti=s.presenti, p4=s.totale - s.presenti, p5=_righe_extra(s), p6=_riga_invitato_da(ingresso), avviso_attribuzione=AVVISO_ATTRIBUZIONE),
+            await testo_per(interaction, "invites_ha_invitato_persone_sono_ancora_nel", mention=bersaglio.mention, totale=s.totale, presenti=s.presenti, p4=s.totale - s.presenti, p5=_righe_extra(s, lingua), p6=_riga_invitato_da(ingresso, lingua), avviso_attribuzione=avviso_attribuzione(lingua)),
             ephemeral=True, allowed_mentions=_NESSUNA_MENZIONE,
         )
 
@@ -197,6 +198,7 @@ class InvitesCog(CogConGruppi, commands.Cog):
     async def classifica(self, interaction: discord.Interaction, giorni: app_commands.Range[int, 1, 365] | None = None) -> None:
         if not await self._pronto(interaction):
             return
+        lingua = await lingua_interazione(interaction)
         if giorni is not None:  # UTL-164: classifica per periodo (esclusi sempre nascosti)
             dal = datetime.now(timezone.utc) - timedelta(days=giorni)
             invitanti, _codici = await invite_stats_repo.top_nel_periodo(interaction.guild.id, dal, 25)
@@ -210,14 +212,14 @@ class InvitesCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(
                 await testo_per(
                     interaction, "invites_classifica_ultimi_giorni", giorni=giorni, corpo=corpo,
-                    avviso_attribuzione=AVVISO_ATTRIBUZIONE,
+                    avviso_attribuzione=avviso_attribuzione(lingua),
                 ),
                 ephemeral=True, allowed_mentions=_NESSUNA_MENZIONE)
             return
         righe = await _senza_esclusi(interaction.guild, await invite_stats_repo.top(interaction.guild.id, 100, tetto=100), 10)
         if not righe:
             await interaction.response.send_message(
-                await testo_per(interaction, "invites_nessun_invito_registrato_finora", avviso_attribuzione=AVVISO_ATTRIBUZIONE), ephemeral=True
+                await testo_per(interaction, "invites_nessun_invito_registrato_finora", avviso_attribuzione=avviso_attribuzione(lingua)), ephemeral=True
             )
             return
         testo = "\n".join([
@@ -228,7 +230,7 @@ class InvitesCog(CogConGruppi, commands.Cog):
             for i, (uid, s) in enumerate(righe, 1)
         ])
         await interaction.response.send_message(
-            await testo_per(interaction, "invites_classifica", testo=testo, avviso_attribuzione=AVVISO_ATTRIBUZIONE),
+            await testo_per(interaction, "invites_classifica", testo=testo, avviso_attribuzione=avviso_attribuzione(lingua)),
             ephemeral=True, allowed_mentions=_NESSUNA_MENZIONE,
         )
 
@@ -243,20 +245,21 @@ class InvitesCog(CogConGruppi, commands.Cog):
         s = await invite_stats_repo.stats_for(guild_id, bersaglio.id)
         ingresso = await invite_stats_repo.ingresso_di(guild_id, bersaglio.id)
         ultimi = await invite_stats_repo.invitati_da(guild_id, bersaglio.id)
+        lingua = await lingua_interazione(interaction)
         righe = [
             f"<@{r.user_id}> · {_data(r.joined_at)} · "
-            + ("è ancora qui" if r.left_at is None else f"uscito il {_data(r.left_at)}")
-            + f" · {logica.ETICHETTE_TIPO.get(r.kind, r.kind)}"
+            + (t("invites_ancora_qui", lingua) if r.left_at is None else t("invites_uscito_il", lingua, data=_data(r.left_at)))
+            + f" · {logica.etichetta_tipo(r.kind, lingua)}"
             for r in ultimi
         ]
-        testo = (
-            f"**Inviti di {bersaglio.mention}**\n{_riga_invitato_da(ingresso)}\n"
-            f"Ha portato {s.totale} persone: {s.presenti} presenti, {s.totale - s.presenti} uscite."
+        testo = t(
+            "invites_storico_testata", lingua, mention=bersaglio.mention, invitato_da=_riga_invitato_da(ingresso, lingua),
+            totale=s.totale, presenti=s.presenti, uscite=s.totale - s.presenti,
         )
         if righe:
-            testo += f"\nGli ultimi {len(righe)}:\n" + "\n".join(righe)
+            testo += t("invites_storico_ultimi", lingua, n=len(righe)) + "\n".join(righe)
         await interaction.response.send_message(
-            f"{testo}\n{AVVISO_ATTRIBUZIONE}", ephemeral=True, allowed_mentions=_NESSUNA_MENZIONE
+            f"{testo}\n{avviso_attribuzione(lingua)}", ephemeral=True, allowed_mentions=_NESSUNA_MENZIONE
         )
 
     @comando_di_gruppo("utility-server", nome="link", descrizione="Il tuo link d'invito personale, che passa dal sito del bot.", sottogruppo=SOTTOGRUPPI["utility-server inviti"])

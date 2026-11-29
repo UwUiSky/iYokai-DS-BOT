@@ -23,7 +23,7 @@ from cogs.leveling.leveling import _comando_rifiutato
 from core import progressi_service as servizio
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.i18n import lingua_interazione, t, testo_per
-from core.profile_logic import PER_ID
+from core.profile_logic import PER_ID, nome_oggetto
 from core.rank_card_image import DatiProfilo, render_profile_card
 from core.repositories.leveling_repo import leveling_repo
 from core.safe_image import run_image_task
@@ -55,38 +55,36 @@ from core.progressi_logic import (
 )
 from core.ui_base import BaseView
 
+# (sezione, chiave del suo nome): il nome si traduce dove si mostra.
 MENU = (
-    ("missioni", "Missioni"),
-    ("traguardi", "Traguardi"),
-    ("serie", "Serie di giorni"),
-    ("pass", "Pass di 90 giorni"),
-    ("globale", "Il mio profilo globale"),
+    ("missioni", "progressi_menu_missioni"),
+    ("traguardi", "progressi_menu_traguardi"),
+    ("serie", "progressi_menu_serie"),
+    ("pass", "progressi_menu_pass"),
+    ("globale", "progressi_menu_globale"),
 )
 TITOLI = dict(MENU)
-SPENTO = (
-    "Missioni, serie, traguardi e pass sono spenti su questo server. "
-    "Un amministratore li accende con `/admin-livelli progressi`."
-)
+CHIAVE_SPENTO = "progressi_spento"  # «Missioni, serie, traguardi e pass sono spenti su questo server...»
 
 
-def _testo_nuovi(nuovi: tuple[str, ...]) -> str:
+def _testo_nuovi(nuovi: tuple[str, ...], lingua: str = "it") -> str:
     if not nuovi:
         return ""
-    return "\nNuovi traguardi: " + ", ".join(
-        f"{TRAGUARDO_PER_CHIAVE[c].emoji} {TRAGUARDO_PER_CHIAVE[c].testo}" for c in nuovi if c in TRAGUARDO_PER_CHIAVE
-    )
+    return t("progressi_nuovi_traguardi", lingua, elenco=", ".join(
+        f"{TRAGUARDO_PER_CHIAVE[c].emoji} {t(f'progressi_traguardo_{c}', lingua)}" for c in nuovi if c in TRAGUARDO_PER_CHIAVE
+    ))
 
 
-def _testo_oggetti(oggetti: tuple[str, ...]) -> str:
+def _testo_oggetti(oggetti: tuple[str, ...], lingua: str = "it") -> str:
     if not oggetti:
         return ""
-    return "\nNuovi oggetti per il profilo: " + ", ".join(
-        f"{PER_ID[i].emoji or '🎨'} {PER_ID[i].nome}" for i in oggetti if i in PER_ID
-    ) + " (si mettono con `/level collezione equipaggia`)."
+    return t("progressi_nuovi_oggetti", lingua, elenco=", ".join(
+        f"{PER_ID[i].emoji or '🎨'} {nome_oggetto(PER_ID[i], lingua)}" for i in oggetti if i in PER_ID
+    ))
 
 
 # ---------------------------------------------------------------- le schede
-async def _scheda_missioni(guild_id: int, user_id: int) -> tuple[str, bool]:
+async def _scheda_missioni(guild_id: int, user_id: int, lingua: str = "it") -> tuple[str, bool]:
     """(testo, c'è qualcosa da riscuotere)."""
     repo = servizio.progressi_repo
     await servizio.svuota(guild_id, user_id)
@@ -107,44 +105,44 @@ async def _scheda_missioni(guild_id: int, user_id: int) -> tuple[str, bool]:
     for ms in MISSIONI_SERVER:
         totale, _ = await repo.totale_server(guild_id, lunedi, ms.personale, minimo_partecipazione(ms))
         mio = settimana.get(ms.personale, (0, False))[0]
-        righe_server.append(stato_missione_server(ms, base, totale, mio, ms.chiave in fatte))
+        righe_server.append(stato_missione_server(ms, base, totale, mio, ms.chiave in fatte, lingua))
         if "🎁" in righe_server[-1]:
             pronto = True
     testo = (
-        "**Di oggi** (si azzerano a mezzanotte UTC)\n"
-        + "\n".join(stato_missione(m, *giorno.get(m.chiave, (0, False))) for m in MISSIONI_GIORNO)
-        + "\n\n**Della settimana** (dal lunedì)\n"
-        + "\n".join(stato_missione(m, *settimana.get(m.chiave, (0, False))) for m in MISSIONI_SETTIMANA)
-        + "\n\n**Di tutto il server** (premio a chi ha partecipato)\n"
+        t("progressi_sezione_oggi", lingua) + "\n"
+        + "\n".join(stato_missione(m, *giorno.get(m.chiave, (0, False)), lingua) for m in MISSIONI_GIORNO)
+        + "\n\n" + t("progressi_sezione_settimana", lingua) + "\n"
+        + "\n".join(stato_missione(m, *settimana.get(m.chiave, (0, False)), lingua) for m in MISSIONI_SETTIMANA)
+        + "\n\n" + t("progressi_sezione_server", lingua) + "\n"
         + "\n".join(righe_server)
     )
     return testo, pronto
 
 
-async def _scheda_serie(guild_id: int, user_id: int) -> tuple[str, bool]:
+async def _scheda_serie(guild_id: int, user_id: int, lingua: str = "it") -> tuple[str, bool]:
     """(testo, promemoria acceso)."""
     serie, record, ultima, scudi, promemoria = await servizio.progressi_repo.serie_di(guild_id, user_id)
     adesso = servizio._adesso()
     attuale = serie_attuale(serie, ultima, scudi, adesso)
     righe = [
-        f"Serie attuale: **{attuale}** giorni di fila con `/monete daily`. Record: **{record}**.",
-        f"Se salti più di {SERIE_LIMITE_ORE} ore la serie si azzera. Ogni scudo copre un giorno saltato.",
-        f"Scudi: **{scudi}/{SCUDI_MAX}** (costano {SCUDO_PREZZO} coin l'uno).",
+        t("progressi_serie_attuale", lingua, attuale=attuale, record=record),
+        t("progressi_serie_regola", lingua, ore=SERIE_LIMITE_ORE),
+        t("progressi_serie_scudi", lingua, scudi=scudi, massimo=SCUDI_MAX, prezzo=SCUDO_PREZZO),
     ]
     resta = scade_tra_ore(ultima, scudi, adesso) if attuale else None
     if resta is not None:
-        righe.append(f"La serie si azzera tra circa {int(resta)} ore se non riscuoti.")
+        righe.append(t("progressi_serie_azzera", lingua, ore=int(resta)))
     tappa = prossima_tappa(attuale)
-    righe.append(
-        "Premi estetici: "
-        + ", ".join(f"{t} giorni {PER_ID[o].emoji or '🎨'}" for t, o in sorted(PREMI_SERIE.items()))
-        + (f". Prossimo tra {tappa - attuale} giorni." if tappa else ". Li hai presi tutti!")
-    )
-    righe.append("Promemoria privato 20 ore dopo la riscossione: **" + ("acceso" if promemoria else "spento") + "**.")
+    righe.append(t(
+        "progressi_serie_premi", lingua,
+        elenco=", ".join(f"{giorni} {PER_ID[o].emoji or '🎨'}" for giorni, o in sorted(PREMI_SERIE.items())),
+        seguito=t("progressi_serie_prossimo", lingua, n=tappa - attuale) if tappa else t("progressi_serie_tutti", lingua),
+    ))
+    righe.append(t("progressi_serie_promemoria_acceso" if promemoria else "progressi_serie_promemoria_spento", lingua))
     return "\n".join(righe), promemoria
 
 
-async def _scheda_pass(guild_id: int, user_id: int, booster: bool) -> tuple[str, int, bool]:
+async def _scheda_pass(guild_id: int, user_id: int, booster: bool, lingua: str = "it") -> tuple[str, int, bool]:
     """(testo, livelli da riscuotere, traccia premium aperta)."""
     chiave, _, fine = stagione_di(servizio._oggi())
     await servizio.svuota(guild_id, user_id)
@@ -154,7 +152,7 @@ async def _scheda_pass(guild_id: int, user_id: int, booster: bool) -> tuple[str,
     da_riscuotere = max(0, livelli_raggiunti(xp) - liberi) + (
         max(0, livelli_raggiunti(xp) - premium_riscossi) if premium else 0
     )
-    return testo_pass(xp, liberi, premium_riscossi, premium, fine, booster), da_riscuotere, premium
+    return testo_pass(xp, liberi, premium_riscossi, premium, fine, booster, lingua), da_riscuotere, premium
 
 
 # ---------------------------------------------------------------- la finestra
@@ -169,18 +167,18 @@ class VistaProgressi(BaseView):
         self.sezione = sezione
         menu = discord.ui.Select(
             placeholder=t("progressi_cosa_vuoi_vedere", lingua),
-            options=[discord.SelectOption(label=nome, value=chiave, default=chiave == sezione) for chiave, nome in MENU],
+            options=[discord.SelectOption(label=t(chiave_nome, lingua), value=chiave, default=chiave == sezione) for chiave, chiave_nome in MENU],
         )
         menu.callback = self._scelta
         self.add_item(menu)
         if sezione in ("missioni", "pass"):
-            self._bottone("Riscuoti", discord.ButtonStyle.success, self._riscuoti, disabled=not riscuotibile)
+            self._bottone(t("progressi_btn_riscuoti", lingua), discord.ButtonStyle.success, self._riscuoti, disabled=not riscuotibile)
         if sezione == "pass" and not premium:
-            self._bottone(f"Apri la traccia premium", discord.ButtonStyle.primary, self._apri_premium)
+            self._bottone(t("progressi_btn_apri_premium", lingua), discord.ButtonStyle.primary, self._apri_premium)
         if sezione == "serie":
-            self._bottone(f"Compra uno scudo ({SCUDO_PREZZO})", discord.ButtonStyle.primary, self._scudo)
+            self._bottone(t("progressi_btn_scudo", lingua, prezzo=SCUDO_PREZZO), discord.ButtonStyle.primary, self._scudo)
             self._bottone(
-                "Spegni il promemoria" if promemoria else "Accendi il promemoria",
+                t("progressi_btn_promemoria_spegni" if promemoria else "progressi_btn_promemoria_accendi", lingua),
                 discord.ButtonStyle.secondary,
                 self._promemoria,
             )
@@ -206,19 +204,20 @@ class VistaProgressi(BaseView):
 
     async def _riscuoti(self, interaction: discord.Interaction) -> None:
         guild, utente = interaction.guild, interaction.user
+        lingua = await lingua_interazione(interaction)
         if not await servizio.attivo(guild.id):
-            await interaction.response.send_message(SPENTO, ephemeral=True)
+            await interaction.response.send_message(t(CHIAVE_SPENTO, lingua), ephemeral=True)
             return
         if self.sezione == "missioni":
             esito = await servizio.riscatta_missioni(guild.id, utente.id)
-            testo = f"🎁 Riscossi **{esito.monete}** coin ({esito.quanti} missioni)." + _testo_nuovi(esito.traguardi_nuovi)
+            testo = t("progressi_riscossi_missioni", lingua, monete=esito.monete, n=esito.quanti) + _testo_nuovi(esito.traguardi_nuovi, lingua)
             vuoto = esito.quanti == 0
         else:
             esito, nuovi = await servizio.riscatta_pass(guild.id, utente.id)
             livelli = esito.livelli_liberi + esito.livelli_premium
             testo = (
-                f"🎁 Riscossi **{esito.monete}** coin ({livelli} premi del pass)."
-                + _testo_oggetti(esito.oggetti) + _testo_nuovi(nuovi)
+                t("progressi_riscossi_pass", lingua, monete=esito.monete, n=livelli)
+                + _testo_oggetti(esito.oggetti, lingua) + _testo_nuovi(nuovi, lingua)
             )
             vuoto = esito.vuoto
         if vuoto:
@@ -228,8 +227,9 @@ class VistaProgressi(BaseView):
 
     async def _apri_premium(self, interaction: discord.Interaction) -> None:
         guild, utente = interaction.guild, interaction.user
+        lingua = await lingua_interazione(interaction)
         if not await servizio.attivo(guild.id):
-            await interaction.response.send_message(SPENTO, ephemeral=True)
+            await interaction.response.send_message(t(CHIAVE_SPENTO, lingua), ephemeral=True)
             return
         booster = getattr(utente, "premium_since", None) is not None
         esito, nuovi = await servizio.sblocca_premium(guild.id, utente.id, booster)
@@ -242,13 +242,15 @@ class VistaProgressi(BaseView):
             await interaction.response.send_message(await testo_per(interaction, "progressi_la_traccia_premium_e_gia"), ephemeral=True)
             return
         await self._aggiorna(
-            interaction, "pass", "💎 Traccia premium aperta" + (" grazie al boost." if booster else ".") + _testo_nuovi(nuovi)
+            interaction, "pass",
+            t("progressi_premium_aperta_boost" if booster else "progressi_premium_aperta", lingua) + _testo_nuovi(nuovi, lingua),
         )
 
     async def _scudo(self, interaction: discord.Interaction) -> None:
         guild, utente = interaction.guild, interaction.user
+        lingua = await lingua_interazione(interaction)
         if not await servizio.attivo(guild.id):
-            await interaction.response.send_message(SPENTO, ephemeral=True)
+            await interaction.response.send_message(t(CHIAVE_SPENTO, lingua), ephemeral=True)
             return
         esito = await servizio.compra_scudo(guild.id, utente.id)
         if esito == "pieno":
@@ -256,7 +258,7 @@ class VistaProgressi(BaseView):
         elif esito == "saldo":
             await interaction.response.send_message(await testo_per(interaction, "progressi_servono_coin", prezzo=SCUDO_PREZZO), ephemeral=True)
         else:
-            await self._aggiorna(interaction, "serie", f"🛡️ Scudo comprato per {SCUDO_PREZZO} coin.")
+            await self._aggiorna(interaction, "serie", t("progressi_scudo_comprato", lingua, prezzo=SCUDO_PREZZO))
 
     async def _promemoria(self, interaction: discord.Interaction) -> None:
         guild, utente = interaction.guild, interaction.user
@@ -264,8 +266,7 @@ class VistaProgressi(BaseView):
         await servizio.imposta_promemoria(guild.id, utente.id, not acceso)
         await self._aggiorna(
             interaction, "serie",
-            "Ti scriverò in privato 20 ore dopo la riscossione, se hai una serie da difendere."
-            if not acceso else "Promemoria spento.",
+            await testo_per(interaction, "progressi_promemoria_acceso_ok" if not acceso else "progressi_promemoria_spento_ok"),
         )
 
 
@@ -275,29 +276,29 @@ async def costruisci(guild: discord.Guild, utente: discord.abc.User, sezione: st
     if sezione == "globale":
         server, massimo, record, traguardi = await servizio.progressi_repo.profilo_globale(utente.id)
         xp_totale, livello_globale = await servizio.progressi_repo.xp_globale(utente.id)
-        testo = testo_profilo_globale(ProfiloGlobale(server, massimo, record, traguardi, xp_totale, livello_globale))
-        return discord.Embed(title=TITOLI[sezione], description=testo, color=colore), VistaProgressi(utente.id, sezione, lingua=lingua)
+        testo = testo_profilo_globale(ProfiloGlobale(server, massimo, record, traguardi, xp_totale, livello_globale), lingua)
+        return discord.Embed(title=t(TITOLI[sezione], lingua), description=testo, color=colore), VistaProgressi(utente.id, sezione, lingua=lingua)
     if not await servizio.attivo(guild.id):
-        return discord.Embed(title=TITOLI[sezione], description=SPENTO, color=colore), VistaProgressi(utente.id, sezione, lingua=lingua)
+        return discord.Embed(title=t(TITOLI[sezione], lingua), description=t(CHIAVE_SPENTO, lingua), color=colore), VistaProgressi(utente.id, sezione, lingua=lingua)
     riscuotibile, premium, promemoria = False, True, False
     if sezione == "missioni":
-        testo, riscuotibile = await _scheda_missioni(guild.id, utente.id)
+        testo, riscuotibile = await _scheda_missioni(guild.id, utente.id, lingua)
     elif sezione == "traguardi":
         await servizio.valuta_traguardi(guild.id, utente.id)
-        testo = testo_traguardi(await servizio.progressi_repo.traguardi_di(guild.id, utente.id))
+        testo = testo_traguardi(await servizio.progressi_repo.traguardi_di(guild.id, utente.id), lingua)
     elif sezione == "serie":
-        testo, promemoria = await _scheda_serie(guild.id, utente.id)
+        testo, promemoria = await _scheda_serie(guild.id, utente.id, lingua)
     else:
         booster = getattr(utente, "premium_since", None) is not None
-        testo, da_riscuotere, premium = await _scheda_pass(guild.id, utente.id, booster)
+        testo, da_riscuotere, premium = await _scheda_pass(guild.id, utente.id, booster, lingua)
         riscuotibile = da_riscuotere > 0
-    embed = discord.Embed(title=TITOLI[sezione], description=testo[:4000], color=colore)
+    embed = discord.Embed(title=t(TITOLI[sezione], lingua), description=testo[:4000], color=colore)
     return embed, VistaProgressi(
         utente.id, sezione, riscuotibile=riscuotibile, premium=premium, promemoria=promemoria, lingua=lingua
     )
 
 
-async def carta_globale(utente: discord.abc.User) -> bytes:
+async def carta_globale(utente: discord.abc.User, lingua: str = "it") -> bytes:
     """LIV-089: la card del profilo con i dati di tutti i server (livello da XP sommati, monete, traguardi). Pillow fuori dal ciclo."""
     repo = servizio.progressi_repo
     server, massimo, record, traguardi = await repo.profilo_globale(utente.id)
@@ -307,7 +308,7 @@ async def carta_globale(utente: discord.abc.User) -> bytes:
     except Exception:  # anche errori di rete: la card esce senza avatar
         avatar = None
     dati = DatiProfilo(
-        nome=utente.display_name, presentazione=f"{server} server · livello più alto {massimo} · serie record {record}", livello=livello,
+        nome=utente.display_name, presentazione=t("progressi_carta_presentazione", lingua, server=server, massimo=massimo, record=record), livello=livello,
         xp_totale=xp_totale, posizione=None, coin=await repo.monete_globali(utente.id), collezione=traguardi, collezione_totale=len(TRAGUARDI),
     )
     return await run_image_task(render_profile_card, dati, avatar, await leveling_repo.get_sfondo_card(utente.id))
@@ -336,7 +337,7 @@ class ProgressiCog(CogConGruppi, commands.Cog):
             return
         if carta:  # LIV-089
             await interaction.response.defer(ephemeral=True)
-            png = await carta_globale(interaction.user)
+            png = await carta_globale(interaction.user, await lingua_interazione(interaction))
             await interaction.followup.send(file=discord.File(io.BytesIO(png), filename="profilo-globale.png"), ephemeral=True)
             return
         embed, vista = await costruisci(interaction.guild, interaction.user, "missioni", await lingua_interazione(interaction))
@@ -363,19 +364,15 @@ class ProgressiCog(CogConGruppi, commands.Cog):
         righe = []
         if attivo is not None:
             await servizio.imposta_attivo(guild.id, attivo, interaction.user.id)
-            righe.append(
-                "Missioni, serie, traguardi e pass sono **accesi**: si riscuotono con `/level progressi`."
-                if attivo
-                else "Missioni, serie, traguardi e pass sono **spenti**. I dati già raccolti restano."
-            )
+            righe.append(await testo_per(interaction, "progressi_staff_accesi" if attivo else "progressi_staff_spenti"))
         if obiettivo_server is not None:
             await servizio.imposta_obiettivo_server(guild.id, obiettivo_server, interaction.user.id)
-            righe.append(f"Missione di tutto il server: **{obiettivo_server}** messaggi a settimana.")
+            righe.append(await testo_per(interaction, "progressi_staff_obiettivo", n=obiettivo_server))
         if not righe:
-            stato = "accesi" if await servizio.attivo(guild.id) else "spenti"
-            righe.append(
-                f"Sono **{stato}**. Obiettivo del server: **{await servizio.obiettivo_server_base(guild.id)}** messaggi a settimana."
-            )
+            righe.append(await testo_per(
+                interaction, "progressi_staff_stato_acceso" if await servizio.attivo(guild.id) else "progressi_staff_stato_spento",
+                n=await servizio.obiettivo_server_base(guild.id),
+            ))
         await interaction.response.send_message("\n".join(righe), ephemeral=True)
 
 
