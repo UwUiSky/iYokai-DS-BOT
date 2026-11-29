@@ -21,6 +21,7 @@ from core import embed_builder_logic as L
 from core.command_groups import SOTTOGRUPPI, CogConGruppi, comando_di_gruppo
 from core.embed_builder_logic import DatiEmbed, a_json, costruisci, valida
 from core.i18n import lingua_interazione, t
+from core.testo_con_chiave import TestoConChiave, in_lingua
 from core.messaggi_auto_logic import link_ai_messaggi
 from core.nome_logic import normalizza_nome
 from core.phishing_logic import carica_lista_locale, e_phishing
@@ -135,10 +136,10 @@ async def contenuto_messaggio(guild_id: int, nome: str, dati: DatiEmbed, formato
     return contenuto
 
 
-async def indirizzi_non_ammessi(dati: DatiEmbed) -> str | None:
+async def indirizzi_non_ammessi(dati: DatiEmbed) -> TestoConChiave | None:
     for etichetta, url in (("immagine", dati.image_url), ("miniatura", dati.thumbnail_url)):
         if url and (not await url_e_sicuro(url) or await e_link_pericoloso(url)):
-            return f"L'indirizzo della {etichetta} non è ammesso (indirizzo interno o porta non consentita)."
+            return TestoConChiave("embedb_err_indirizzo_non_ammesso", cosa=TestoConChiave(f"embedb_cosa_{etichetta}"))
     return None
 
 
@@ -172,10 +173,10 @@ class EmbedAvanzatiCog(CogConGruppi, commands.Cog):
         lingua = await lingua_interazione(interaction)
         dati, errore = L.da_testo_json(testo)
         if dati is None:
-            return errore or t("json_illeggibile", lingua)
+            return in_lingua(errore, lingua) if errore else t("json_illeggibile", lingua)
         errori = valida(dati) or ([e for e in [await indirizzi_non_ammessi(dati)] if e])
         if errori:
-            return "L'embed non è valido:\n" + "\n".join(f"• {e}" for e in errori[:10])
+            return t("embedb_non_valido", lingua) + "\n".join(f"• {in_lingua(e, lingua)}" for e in errori[:10])
         esito = await saved_embed_repo.create(interaction.guild.id, nome, a_json(dati), interaction.user.id)
         return t({"ok": "json_importato", "esiste": "json_esiste", "pieno": "json_pieno"}[esito], lingua, nome=nome, massimo=L.MAX_EMBED)
 
@@ -288,7 +289,7 @@ class EmbedAvanzatiCog(CogConGruppi, commands.Cog):
             if errore is None and tipo == "tag" and await custom_command_repo.get_tag(gid, normalizza_nome(valore) or "") is None:
                 errore = t("bottoni_tag_non_esiste", lingua)
             if errore is not None:
-                await interaction.followup.send(errore, ephemeral=True)
+                await interaction.followup.send(in_lingua(errore, lingua), ephemeral=True)
                 return
             risultato = await embed_bottoni_repo.aggiungi(gid, nome, tipo, etichetta.strip(), valore.strip() if tipo == "link" else normalizza_nome(valore))
             if risultato != "ok":
@@ -298,7 +299,7 @@ class EmbedAvanzatiCog(CogConGruppi, commands.Cog):
         if salvato.formato == "v2":
             errori = L.valida_v2(L.da_json(salvato.data), len(await embed_bottoni_repo.elenco(gid, nome)))
             if errori:
-                esito += "\n" + errori[0]
+                esito += "\n" + in_lingua(errori[0], lingua)
         esito += await self._aggiorna_messaggio(interaction.guild, salvato, lingua)
         await interaction.followup.send(esito[:2000], ephemeral=True)
 

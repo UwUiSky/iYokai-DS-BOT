@@ -45,7 +45,8 @@ from core.embed_builder_logic import (
 )
 from cogs.utility.embed_avanzati import contenuto_messaggio
 from core.repositories.embed_bottoni_repo import embed_bottoni_repo
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
+from core.testo_con_chiave import TestoConChiave, in_lingua
 from core.lista_limiti_logic import righe_entro_limite
 from core.nome_logic import normalizza_nome
 from core.premium import PremiumModule, registry
@@ -92,16 +93,16 @@ class EmbedBuilderCog(CogConGruppi, commands.Cog):
         return True
 
     @staticmethod
-    async def _indirizzi_sicuri(dati: DatiEmbed) -> str | None:
+    async def _indirizzi_sicuri(dati: DatiEmbed) -> TestoConChiave | None:
         """Ogni indirizzo scritto da un utente passa da safe_http (SEC): None se tutti ammessi."""
         for etichetta, url in (("immagine", dati.image_url), ("miniatura", dati.thumbnail_url)):
             if url and (not await url_e_sicuro(url) or await e_link_pericoloso(url)):
-                return f"L'indirizzo della {etichetta} non è ammesso (indirizzo interno o porta non consentita)."
+                return TestoConChiave("embedb_err_indirizzo_non_ammesso", cosa=TestoConChiave(f"embedb_cosa_{etichetta}"))
         return None
 
     @staticmethod
-    def _errori_testo(errori: list[str]) -> str:
-        return "L'embed non è valido:\n" + "\n".join(f"• {e}" for e in errori[:10])
+    def _errori_testo(errori: list, lingua: str = "it") -> str:
+        return t("embedb_non_valido", lingua) + "\n".join(f"• {in_lingua(e, lingua)}" for e in errori[:10])
 
     # ================================================================
     # Crea
@@ -148,11 +149,11 @@ class EmbedBuilderCog(CogConGruppi, commands.Cog):
         )
         errori = valida(dati)
         if errori:
-            await interaction.followup.send(self._errori_testo(errori), ephemeral=True)
+            await interaction.followup.send(self._errori_testo(errori, await lingua_interazione(interaction)), ephemeral=True)
             return
         non_sicuro = await self._indirizzi_sicuri(dati)
         if non_sicuro is not None:
-            await interaction.followup.send(non_sicuro, ephemeral=True)
+            await interaction.followup.send(in_lingua(non_sicuro, await lingua_interazione(interaction)), ephemeral=True)
             return
         esito = await saved_embed_repo.create(interaction.guild.id, normalizzato, a_json(dati), interaction.user.id)
         if esito == "esiste":
@@ -264,11 +265,11 @@ class EmbedBuilderCog(CogConGruppi, commands.Cog):
         )
         errori = valida(dati)
         if errori:
-            await interaction.followup.send(self._errori_testo(errori), ephemeral=True)
+            await interaction.followup.send(self._errori_testo(errori, await lingua_interazione(interaction)), ephemeral=True)
             return
         non_sicuro = await self._indirizzi_sicuri(dati)
         if non_sicuro is not None:
-            await interaction.followup.send(non_sicuro, ephemeral=True)
+            await interaction.followup.send(in_lingua(non_sicuro, await lingua_interazione(interaction)), ephemeral=True)
             return
         embed = costruisci(dati)
 
@@ -292,10 +293,10 @@ class EmbedBuilderCog(CogConGruppi, commands.Cog):
                     )
                     return
             if aggiornato:
-                nota = " Il messaggio pubblicato è stato aggiornato."
+                nota = await testo_per(interaction, "embedbuilder_nota_aggiornato")
             else:
                 await saved_embed_repo.set_published(interaction.guild.id, nome, None, None)
-                nota = " Il messaggio pubblicato non c'era più: ripubblicalo con `/admin-messaggi embed pubblica`."
+                nota = await testo_per(interaction, "embedbuilder_nota_ripubblica")
         await saved_embed_repo.update_data(interaction.guild.id, nome, a_json(dati))
         await interaction.followup.send(await testo_per(interaction, "embedbuilder_embed_aggiornato", nota=nota), embed=embed, ephemeral=True)
 
@@ -361,7 +362,7 @@ class EmbedBuilderCog(CogConGruppi, commands.Cog):
         if formato == "v2":
             errori += valida_v2(dati, len(await embed_bottoni_repo.elenco(interaction.guild.id, salvato.name)))
         if errori:
-            await interaction.response.send_message(self._errori_testo(errori), ephemeral=True)
+            await interaction.response.send_message(self._errori_testo(errori, await lingua_interazione(interaction)), ephemeral=True)
             return
         await interaction.response.defer(ephemeral=True)
         _ultima_pubblicazione.set(interaction.guild.id, time.monotonic())
@@ -398,10 +399,11 @@ class EmbedBuilderCog(CogConGruppi, commands.Cog):
         if not await self._pronto(interaction):
             return
         salvati = await saved_embed_repo.list(interaction.guild.id)
+        lingua = await lingua_interazione(interaction)
         righe = [
-            f"`{s.name}`" + (f" · pubblicato in <#{s.channel_id}>" if s.message_id else "")
+            f"`{s.name}`" + (t("embedbuilder_pubblicato_in", lingua, canale=f"<#{s.channel_id}>") if s.message_id else "")
             for s in salvati
-        ] or ["Nessun embed salvato."]
+        ] or [t("embedbuilder_nessuno", lingua)]
         testo, _ = righe_entro_limite(righe, 3900)
         await interaction.response.send_message(
             embed=discord.Embed(title=await testo_per(interaction, "embedbuilder_embed_salvati", v1=len(salvati), v2=MAX_EMBED), description=testo),
