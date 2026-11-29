@@ -16,6 +16,7 @@ import time
 from dataclasses import dataclass
 
 from core.bounded_cache import BoundedCache
+from core.i18n import t
 from core.controllo_link import e_link_pericoloso
 from core.safe_http import url_e_sicuro
 from core.safe_image import apri_in_sandbox
@@ -62,36 +63,36 @@ def testo_ban(personalizzato: str) -> str:
     return personalizzato or TESTO_BAN_DI_BASE
 
 
-async def valida_link(testo: str) -> str | None:
+async def valida_link(testo: str, lingua: str = "it") -> str | None:
     """Il motivo del rifiuto, oppure None se il link https è accettabile (passa da safe_http)."""
     testo = testo.strip()
     if len(testo) > MAX_LINK:
-        return f"Il link è troppo lungo (massimo {MAX_LINK} caratteri)."
+        return t("greetings_link_lungo", lingua, massimo=MAX_LINK)
     if not testo.lower().startswith("https://"):
-        return "Il link deve cominciare con https://"
+        return t("greetings_link_https", lingua)
     if not await url_e_sicuro(testo) or await e_link_pericoloso(testo):
-        return "Questo link non è raggiungibile in sicurezza."
+        return t("greetings_link_non_sicuro", lingua)
     return None
 
 
-def valida_file(dati: bytes) -> tuple[str | None, str | None]:
+def valida_file(dati: bytes, lingua: str = "it") -> tuple[str | None, str | None]:
     """(estensione, errore) di un file caricato: formato e pixel controllati da safe_image (16 MP)."""
     from PIL import UnidentifiedImageError
 
     from core.safe_image import ImmagineTroppoGrande
 
     if len(dati) > MAX_BYTE_GRAFICA:
-        return None, "Il file pesa troppo: il limite è 3 MB."
+        return None, t("greetings_file_pesa", lingua)
     try:
         # Il formato lo legge la sandbox dal file e lo riporta sull'immagine ricostruita.
         formato = apri_in_sandbox(dati).format
     except ImmagineTroppoGrande:
-        return None, "L'immagine ha troppi pixel: riducila (WebP fino a 4 megapixel, gli altri fino a 16)."
+        return None, t("greetings_file_pixel", lingua)
     except (UnidentifiedImageError, OSError):
-        return None, "Non riesco ad aprire il file: usa un PNG, JPEG, GIF o WebP."
+        return None, t("greetings_file_non_apribile", lingua)
     estensione = FORMATI_GRAFICA.get(formato or "")
     if estensione is None:
-        return None, "Formato non ammesso: usa PNG, JPEG, GIF o WebP."
+        return None, t("greetings_file_formato", lingua)
     return estensione, None
 
 

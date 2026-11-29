@@ -21,7 +21,7 @@ from core.admin_mentions_logic import menzioni_ammesse, utente_puo_pingare_ruoli
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.database import db
 from core.duration_logic import format_duration, parse_duration
-from core.i18n import testo_guild, testo_per
+from core.i18n import lingua_interazione, lingua_utente, t, testo_guild, testo_per
 from core import everyone_programmati as everyone
 from core import piani
 from core import channel_router as router
@@ -88,11 +88,8 @@ class ScheduledMessagesCog(CogConGruppi, commands.Cog):
                 guild_id,
                 channel_id,
             )
-            await self._avvisa_autore(
-                user_id,
-                f"Il messaggio che avevi programmato non è stato pubblicato: il canale "
-                f"<#{channel_id}> non esiste più o non lo vedo.\n> {anteprima}",
-            )
+            lingua = await lingua_utente(user_id) or "it"  # avviso privato alla persona: la sua lingua, se l'ha scelta
+            await self._avvisa_autore(user_id, t("scheduledmes_canale_sparito", lingua, canale=f"<#{channel_id}>", anteprima=anteprima))
             return
 
         if payload.get("salta_se_ultimo"):
@@ -123,11 +120,8 @@ class ScheduledMessagesCog(CogConGruppi, commands.Cog):
                 guild_id,
                 errore,
             )
-            await self._avvisa_autore(
-                user_id,
-                f"Il messaggio che avevi programmato non è stato pubblicato in "
-                f"{channel.mention}: permessi insufficienti o errore di Discord.\n> {anteprima}",
-            )
+            lingua = await lingua_utente(user_id) or "it"
+            await self._avvisa_autore(user_id, t("scheduledmes_non_pubblicato", lingua, canale=channel.mention, anteprima=anteprima))
             return
         if esito is everyone.Esito.AMMESSA:
             await self._scrivi_nel_log(guild, user_id, channel, inviato)
@@ -368,12 +362,13 @@ class ScheduledMessagesCog(CogConGruppi, commands.Cog):
             return
 
         righe = []
+        lingua = await lingua_interazione(interaction)
         for azione in azioni:
             quando = discord.utils.format_dt(azione["execute_at"], style="R")
             channel_id = azione["payload"].get("channel_id")
-            testo = azione["payload"].get("message", "(nessun testo)")
+            testo = azione["payload"].get("message", t("reminders_nessun_testo", lingua))
             giro = prog.giro_di(azione["payload"])
-            segno = f" 🔁 ogni {format_duration(giro)}" if giro else ""
+            segno = t("scheduledmes_ogni", lingua, durata=format_duration(giro, lingua)) if giro else ""
             righe.append(f"`#{azione['id']}` {quando}{segno} in <#{channel_id}> — {testo[:80]}")
 
         descrizione, _ = righe_entro_limite(righe, 4000)  # LIM-13: 4096 al massimo

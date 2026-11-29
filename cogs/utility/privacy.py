@@ -20,7 +20,7 @@ from discord.ext import commands
 
 from cogs.utility._owner_pagine import invia_a_pagine
 from core import forget_user_service as servizio
-from core.i18n import lingua_risposta, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, lingua_utente, t, testo_per
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
 from core.invio_file import invia_file
@@ -36,14 +36,7 @@ logger = logging.getLogger("iyokai.privacy")
 SOTTOGRUPPO_UTENTE = ("privacy", "I tuoi dati personali: copia e cancellazione")
 SOTTOGRUPPO_OWNER = ("privacy", "Richieste di cancellazione dei dati")
 
-TESTO_CANCELLA = (
-    "Richiesta ricevuta (numero {numero}). Il proprietario del bot la esamina e ti scrive in privato.\n"
-    "Cosa succede: cancello o rendo anonimi i tuoi dati (livelli, monete, clan, preferenze, ticket, "
-    "suggerimenti, token di ripristino).\n"
-    "Cosa resta: ban, kick, registri di sicurezza e ban globali, per proteggere i server, e gli sban programmati. "
-    "La richiesta stessa, con il motivo che scrivi, resta 24 mesi come prova di ciò che è stato fatto. Se sei titolare di un clan, passa al co-titolare o al membro più anziano; "
-    "se sei solo, il clan viene sciolto."
-)
+CHIAVE_CANCELLA = "privacy_richiesta_ricevuta"  # «Richiesta ricevuta (numero {numero})...»
 
 
 class PrivacyCog(CogConGruppi, commands.Cog):
@@ -62,17 +55,14 @@ class PrivacyCog(CogConGruppi, commands.Cog):
         await interaction.response.defer(ephemeral=True)
         dati = await servizio.esporta_utente(db.pool, interaction.user.id)
         testo, accorciate = servizio.serializza_esportazione(dati)
-        messaggio = "Ecco la copia dei tuoi dati. Solo tu la vedi."
+        lingua = await lingua_interazione(interaction)
+        messaggio = t("privacy_copia_pronta", lingua)
         if not dati["tabelle"]:
-            messaggio = "Non conservo dati su di te. Il file contiene solo l'intestazione."
+            messaggio = t("privacy_nessun_dato", lingua)
         if accorciate:
-            messaggio += " Alcune tabelle erano troppo grandi e sono state accorciate: " + ", ".join(accorciate) + "."
+            messaggio += t("privacy_accorciate", lingua, tabelle=", ".join(accorciate))
         if dati.get("troncate"):
-            messaggio += (
-                f" Ho esportato al massimo {servizio.RIGHE_MAX_PER_TABELLA} righe per tabella; ce ne sono di più in: "
-                + ", ".join(dati["troncate"])
-                + ". Scrivi al proprietario per il resto."
-            )
+            messaggio += t("privacy_troncate", lingua, righe=servizio.RIGHE_MAX_PER_TABELLA, tabelle=", ".join(dati["troncate"]))
         await invia_file(
             interaction.followup.send,
             testo,
@@ -101,7 +91,7 @@ class PrivacyCog(CogConGruppi, commands.Cog):
                 ephemeral=True,
             )
             return
-        await interaction.followup.send(TESTO_CANCELLA.format(numero=numero), ephemeral=True)
+        await interaction.followup.send(await testo_per(interaction, CHIAVE_CANCELLA, numero=numero), ephemeral=True)
 
     # ------------------------------------------------------------ proprietario
     @comando_di_gruppo(
@@ -142,7 +132,8 @@ class PrivacyCog(CogConGruppi, commands.Cog):
             )
             return
         testo = servizio.testo_rapporto(esito["rapporto"])
-        avvisato = await self._avvisa(esito["user_id"], "I tuoi dati sono stati cancellati.\n" + testo)
+        lingua_dm = await lingua_utente(esito["user_id"]) or "it"  # il DM va alla persona: la sua lingua, se l'ha scelta
+        avvisato = await self._avvisa(esito["user_id"], t("privacy_dati_cancellati", lingua_dm) + "\n" + testo)
         chiusura = "" if avvisato else "\nL'utente ha i messaggi privati chiusi: non è stato avvisato."
         await interaction.followup.send(
             await testo_per(interaction, "privacy_richiesta_eseguita_per", richiesta=richiesta, v2=esito['user_id'], testo=testo, chiusura=chiusura), ephemeral=True

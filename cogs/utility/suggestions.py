@@ -25,7 +25,7 @@ from core import channel_router as router
 from core.command_access import Livello, puo_usare
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
-from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, lingua_server, t, testo_per
 from core.premium import PremiumModule, registry
 from core.leveling_logic import colore_valido
 from core.repositories.suggestion_repo import Suggestion, suggestion_repo
@@ -58,18 +58,25 @@ BUTTON_CUSTOM_ID_PREFIX = "iyokai_suggestion"
 
 # (stato, etichetta del bottone, stile, parte del custom_id)
 BOTTONI = (
-    (APPROVED, "Approva", discord.ButtonStyle.success, "approve"),
-    (REJECTED, "Rifiuta", discord.ButtonStyle.danger, "reject"),
-    (CONSIDERING, "In valutazione", discord.ButtonStyle.secondary, "consider"),
-    (IMPLEMENTED, "Realizzato", discord.ButtonStyle.primary, "implement"),
+    (APPROVED, "suggestions_btn_approva", discord.ButtonStyle.success, "approve"),
+    (REJECTED, "suggestions_btn_rifiuta", discord.ButtonStyle.danger, "reject"),
+    (CONSIDERING, "suggestions_btn_valutazione", discord.ButtonStyle.secondary, "consider"),
+    (IMPLEMENTED, "suggestions_btn_realizzato", discord.ButtonStyle.primary, "implement"),
 )
+# stato -> chiave dell'etichetta (si traduce dove si mostra)
 ETICHETTE = {
-    PENDING: "In attesa",
-    CONSIDERING: "🔎 In valutazione",
-    APPROVED: "✅ Approvata",
-    REJECTED: "❌ Rifiutata",
-    IMPLEMENTED: "🚀 Realizzata",
+    PENDING: "suggestions_stato_attesa",
+    CONSIDERING: "suggestions_stato_valutazione",
+    APPROVED: "suggestions_stato_approvata",
+    REJECTED: "suggestions_stato_rifiutata",
+    IMPLEMENTED: "suggestions_stato_realizzata",
 }
+
+
+def _etichetta_stato(stato: str, lingua: str = "it") -> str:
+    """L'etichetta di uno stato nella lingua di chi legge; uno stato nuovo si mostra com'è."""
+    chiave = ETICHETTE.get(stato)
+    return t(chiave, lingua) if chiave else stato
 
 
 def _build_embed(suggestion: Suggestion, lingua: str = "it") -> discord.Embed:
@@ -89,7 +96,7 @@ def _build_embed(suggestion: Suggestion, lingua: str = "it") -> discord.Embed:
     embed.add_field(
         name=t("suggestions_proposto_da", lingua), value=t("suggestions_anonimo", lingua) if suggestion.anonimo else f"<@{suggestion.user_id}>", inline=True
     )
-    embed.add_field(name=t("ricerca_stato", lingua), value=ETICHETTE.get(suggestion.status, suggestion.status), inline=True)
+    embed.add_field(name=t("ricerca_stato", lingua), value=_etichetta_stato(suggestion.status, lingua), inline=True)
     if suggestion.decided_by is not None:
         embed.add_field(name=t("forms_deciso_da", lingua), value=f"<@{suggestion.decided_by}>", inline=True)
     if suggestion.decision_reason:
@@ -179,7 +186,7 @@ class SuggestionsCog(CogConGruppi, commands.Cog):
             view.add_item(BottoneChiScrisse(suggestion_id, lingua))
         for stato, etichetta, stile, chiave in BOTTONI:
             bottone: discord.ui.Button = discord.ui.Button(
-                label=etichetta,
+                label=t(etichetta, lingua),
                 style=stile,
                 custom_id=f"{BUTTON_CUSTOM_ID_PREFIX}:{chiave}:{suggestion_id}",
             )
@@ -273,12 +280,10 @@ class SuggestionsCog(CogConGruppi, commands.Cog):
         membro = guild.get_member(suggestion.user_id)
         if membro is None:
             return
-        testo = (
-            f"Il tuo suggerimento #{suggestion.id} in **{guild.name}** è ora: "
-            f"{ETICHETTE.get(suggestion.status, suggestion.status)}."
-        )
+        lingua = await lingua_server(guild.id)  # messaggio privato fuori da un comando: lingua del server
+        testo = t("suggestions_dm_stato", lingua, id=suggestion.id, server=guild.name, stato=_etichetta_stato(suggestion.status, lingua))
         if suggestion.decision_reason:
-            testo += f"\nMotivo: {suggestion.decision_reason}"
+            testo += t("suggestions_dm_motivo", lingua, motivo=suggestion.decision_reason)
         try:
             await membro.send(testo[:2000], allowed_mentions=discord.AllowedMentions.none())
         except discord.HTTPException:
@@ -373,10 +378,10 @@ class SuggestionsCog(CogConGruppi, commands.Cog):
         if guild is None:
             return
         await db.set_guild_setting(guild.id, SETTING_SUGGESTIONS_CHANNEL, channel.id)
-        testo = f"I suggerimenti verranno pubblicati in {channel.mention}."
+        testo = await testo_per(interaction, "suggestions_pubblicati_in", canale=channel.mention)
         if decisi is not None:
             await db.set_guild_setting(guild.id, SETTING_SUGGESTIONS_DECIDED_CHANNEL, decisi.id)
-            testo += f" Quelli decisi saranno copiati in {decisi.mention}."
+            testo += await testo_per(interaction, "suggestions_decisi_in", canale=decisi.mention)
         cambi: dict = {}
         if anonimi is not None:
             cambi["anonimi"] = anonimi
@@ -465,10 +470,8 @@ class SuggestionsCog(CogConGruppi, commands.Cog):
         except discord.HTTPException as errore:
             # Mai lasciare una riga senza messaggio: nessuno la vedrebbe.
             await suggestion_repo.delete_suggestion(suggestion_id)
-            motivo = (
-                "Non ho i permessi per pubblicare nel canale dei suggerimenti."
-                if isinstance(errore, discord.Forbidden)
-                else "Discord ha rifiutato il messaggio."
+            motivo = await testo_per(
+                interaction, "suggestions_pub_senza_permessi" if isinstance(errore, discord.Forbidden) else "suggestions_pub_rifiutato"
             )
             await interaction.followup.send(
                 await testo_per(interaction, "suggestions_il_suggerimento_non_stato_inviato", motivo=motivo), ephemeral=True

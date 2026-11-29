@@ -47,7 +47,7 @@ from core.custom_command_logic import (
 from core.database import db
 from core.repositories.blacklist_repo import blacklist_repo
 from core import tag_script_logic as tag_script
-from core.i18n import testo_guild, testo_per
+from core.i18n import lingua_interazione, lingua_server, t, testo_guild, testo_per
 from core.repositories.tag_inneschi_repo import tag_inneschi_repo
 from core.repositories.tag_script_repo import massimo_chiavi, tag_script_repo
 from core.tag_script_logic import ha_script
@@ -68,7 +68,7 @@ logger = logging.getLogger("iyokai.custom_commands")
 MODULE_CUSTOM_COMMANDS = "custom_commands"
 
 _SG_COMANDI = ("comandi", "Comandi personalizzati e risposte automatiche")
-TESTO_VUOTO = "(il comando non ha prodotto nessun testo)"
+TESTO_VUOTO = t("customcomman_vuoto", "it")  # in italiano, per i test; chi risponde usa la lingua del server
 
 # (server, nome, utente) -> ultimo uso
 _ultimo_uso: BoundedCache[tuple[int, str, int], datetime] = BoundedCache(max_size=20_000)
@@ -95,7 +95,8 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
     async def _prepara(self, tag, membro: discord.Member, canale, argomenti: str, bersaglio: discord.abc.User | None = None,
                        ruolo: bool = True):
         """(testo, nota sul ruolo): applica il ruolo del tag (se `ruolo`) e costruisce la risposta (una a caso se ce ne sono con peso)."""
-        nota = await self._applica_ruolo(tag, membro) if ruolo else None
+        lingua = await lingua_server(membro.guild.id)  # la risposta del tag è un messaggio pubblico
+        nota = await self._applica_ruolo(tag, membro, lingua) if ruolo else None
         base = scegli_pesata(await custom_command_repo.get_risposte(tag.guild_id, tag.name)) or tag.response
         valori = {
             "user": membro.mention,
@@ -120,7 +121,7 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
                     logger.warning("Errore dello script del tag %s non registrato.", tag.name, exc_info=True)
                 return await testo_guild(membro.guild, "tag_script_fermato", nome=tag.name), nota
             base = esito.testo
-        return costruisci_risposta(base, valori).strip() or TESTO_VUOTO, nota
+        return costruisci_risposta(base, valori).strip() or t("customcomman_vuoto", lingua), nota
 
     @staticmethod
     def _rifiuto(tag, membro: discord.Member, canale, bersaglio) -> str | None:
@@ -217,13 +218,13 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
         except discord.HTTPException:
             logger.warning("Tag %s: pulizia del canale %s non riuscita.", tag.name, getattr(canale, "id", None))
 
-    async def _applica_ruolo(self, tag, membro: discord.Member) -> str | None:
+    async def _applica_ruolo(self, tag, membro: discord.Member, lingua: str = "it") -> str | None:
         if tag.role_id is None or tag.role_action == "nessuna":
             return None
-        motivo = motivo_ruolo_automatico_non_assegnabile(membro.guild, tag.role_id)
+        motivo = motivo_ruolo_automatico_non_assegnabile(membro.guild, tag.role_id, lingua)
         if motivo is not None:
             logger.warning("Tag %s: ruolo %s non assegnabile: %s", tag.name, tag.role_id, motivo)
-            return "Il ruolo di questo comando non può essere assegnato: avvisa lo staff."
+            return t("customcomman_ruolo_non_assegnabile", lingua)
         ruolo = membro.guild.get_role(tag.role_id)
         mossa = azione_ruolo(tag.role_action, ruolo in membro.roles)
         try:
@@ -232,7 +233,7 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
             elif mossa == "togli":
                 await membro.remove_roles(ruolo, reason=f"Comando personalizzato {tag.name}")
         except discord.HTTPException:
-            return "Non sono riuscito a cambiare il ruolo."
+            return t("customcomman_ruolo_non_cambiato", lingua)
         return None
 
     async def _azioni_extra(self, tag, guild: discord.Guild, membro: discord.Member, messaggio) -> list[str]:
@@ -506,9 +507,9 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
             created_by=interaction.user.id,
         )
         messaggi = {
-            "ok": f"Comando `{normalizzato}` creato. Si usa con `/utility-server tag usa`.",
-            "esiste": f"Esiste già un comando `{normalizzato}`: usa `/admin-messaggi-tag modifica`.",
-            "pieno": f"Questo server ha già {MAX_TAG} comandi personalizzati: eliminane uno.",
+            "ok": await testo_per(interaction, "customcomman_creato", nome=normalizzato),
+            "esiste": await testo_per(interaction, "customcomman_esiste", nome=normalizzato),
+            "pieno": await testo_per(interaction, "customcomman_pieno", massimo=MAX_TAG),
         }
         await interaction.response.send_message(messaggi[esito], ephemeral=True)
 
@@ -591,9 +592,10 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
             return
         tag = await custom_command_repo.list_tags(interaction.guild.id)
         prefisso = await alias_servizio.prefisso_server(interaction.guild.id)
-        righe = [f"`{t.name}` — {t.uses} usi" for t in tag] or ["Nessun comando personalizzato."]
+        lingua = await lingua_interazione(interaction)
+        righe = [t("customcomman_riga_uso", lingua, nome=c.name, usi=c.uses) for c in tag] or [t("customcomman_nessuno", lingua)]
         testo, _ = righe_entro_limite(righe, 3800)
-        piede = f"\n\nPrefisso: `{prefisso}`" if prefisso else "\n\nPrefisso: nessuno (solo `/utility-server tag usa`)."
+        piede = t("customcomman_prefisso", lingua, prefisso=prefisso) if prefisso else t("customcomman_prefisso_nessuno", lingua)
         embed = discord.Embed(title=await testo_per(interaction, "customcomman_comandi_personalizzati", v1=len(tag), v2=MAX_TAG), description=testo + piede)
         await interaction.response.send_message(embed=embed, ephemeral=True)
 

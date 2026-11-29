@@ -8,8 +8,17 @@ già verificata in test_reminders_cog_smoke.py.
 
 import discord
 import pytest
+import cogs.utility.reminders as modulo_promemoria
+from unittest.mock import AsyncMock
 
 from cogs.utility.reminders import RemindersCog
+
+
+@pytest.fixture(autouse=True)
+def _lingue_senza_database(monkeypatch):
+    """La lingua del server e della persona si leggono dal database: in questi test niente database, sempre italiano."""
+    monkeypatch.setattr(modulo_promemoria, "lingua_server", AsyncMock(return_value="it"))
+
 
 
 class _FakeHTTPResponse:

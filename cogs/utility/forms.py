@@ -22,6 +22,7 @@ from core.command_access import Livello, autocomplete_protetto
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
 from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
+from core.testo_con_chiave import in_lingua
 from core.nome_logic import normalizza_nome
 from core.form_logic import (
     ACCEPTED, MAX_MODULI, MAX_NOME, MAX_RISPOSTA, MAX_TITOLO, REJECTED,
@@ -39,14 +40,12 @@ MODULE_FORMS = "forms"
 BUTTON_PREFIX = "iyokai_form"
 _SG_MODULI = ("candidature", "Moduli e candidature")
 _NESSUNA_MENZIONE = discord.AllowedMentions.none()
-_NON_ATTIVO = (
-    "Questo modulo non è attivo su questo server. Un amministratore può attivarlo con /admin-bot setup attiva."
-)
+_CHIAVE_NON_ATTIVO = "forms_non_attivo"  # «Questo modulo non è attivo su questo server...»
 
 
 def embed_risposta(form: Form, risposta: FormResponse, lingua: str = "it") -> discord.Embed:
     colori = {"pending": discord.Color.blurple(), ACCEPTED: discord.Color.green(), REJECTED: discord.Color.red()}
-    etichette = {"pending": "In attesa", ACCEPTED: "✅ Accettata", REJECTED: "❌ Rifiutata"}
+    etichette = {"pending": t("forms_stato_attesa", lingua), ACCEPTED: t("forms_stato_accettata", lingua), REJECTED: t("forms_stato_rifiutata", lingua)}
     embed = discord.Embed(
         title=f"📝 {form.title}"[:256], description=t("forms_candidato", lingua, user_id=risposta.user_id), color=colori[risposta.status]
     )
@@ -119,26 +118,27 @@ class FormsCog(CogConGruppi, commands.Cog):
             logger.warning("Messaggio della candidatura %s non aggiornabile", response_id)
         note = []
         guild = interaction.guild
+        lingua = await lingua_interazione(interaction)
         if stato == ACCEPTED and form.accept_role_id is not None and guild is not None:
-            note.append(await self._dai_ruolo(guild, form, risposta.user_id))
+            note.append(await self._dai_ruolo(guild, form, risposta.user_id, lingua))
         await self._avvisa_candidato(guild, form, risposta.user_id, stato)
         await interaction.followup.send(
-            ("Accettata." if stato == ACCEPTED else "Rifiutata.") + (" " + " ".join(n for n in note if n)).rstrip(),
+            t("forms_decisione_accettata" if stato == ACCEPTED else "forms_decisione_rifiutata", lingua) + (" " + " ".join(n for n in note if n)).rstrip(),
             ephemeral=True,
         )
 
-    async def _dai_ruolo(self, guild: discord.Guild, form: Form, user_id: int) -> str:
-        motivo = motivo_ruolo_automatico_non_assegnabile(guild, form.accept_role_id)
+    async def _dai_ruolo(self, guild: discord.Guild, form: Form, user_id: int, lingua: str = "it") -> str:
+        motivo = motivo_ruolo_automatico_non_assegnabile(guild, form.accept_role_id, lingua)
         if motivo is not None:
-            return f"Il ruolo non è stato dato: {motivo}"
+            return t("forms_ruolo_non_dato", lingua, motivo=motivo)
         membro, ruolo = guild.get_member(user_id), guild.get_role(form.accept_role_id)
         if membro is None or ruolo is None:
-            return "Il ruolo non è stato dato: il candidato ha lasciato il server."
+            return t("forms_ruolo_non_dato_uscito", lingua)
         try:
             await membro.add_roles(ruolo, reason=f"Candidatura accettata: {form.name}")
         except discord.HTTPException:
-            return "Il ruolo non è stato dato: Discord ha rifiutato."
-        return "Ruolo dato."
+            return t("forms_ruolo_non_dato_discord", lingua)
+        return t("forms_ruolo_dato", lingua)
 
     async def _avvisa_candidato(self, guild, form: Form, user_id: int, stato: str) -> None:
         membro = guild.get_member(user_id) if guild is not None else None
@@ -196,7 +196,7 @@ class FormsCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(await testo_per(interaction, "guild_only_command"), ephemeral=True)
             return False
         if not await db.is_module_active_for_guild(interaction.guild.id, MODULE_FORMS):
-            await interaction.response.send_message(_NON_ATTIVO, ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, _CHIAVE_NON_ATTIVO), ephemeral=True)
             return False
         return True
 
@@ -253,7 +253,7 @@ class FormsCog(CogConGruppi, commands.Cog):
         nome = normalizzato
         elenco, errore = leggi_domande(domande)
         if errore:
-            await interaction.response.send_message(errore, ephemeral=True)
+            await interaction.response.send_message(in_lingua(errore, await lingua_interazione(interaction)), ephemeral=True)
             return
         permessi = canale.permissions_for(interaction.guild.me)
         if not (permessi.view_channel and permessi.send_messages and permessi.embed_links):
@@ -263,7 +263,7 @@ class FormsCog(CogConGruppi, commands.Cog):
             )
             return
         if ruolo is not None:
-            motivo = check_role_assignable(interaction.guild, ruolo, interaction.user, self_service=True)
+            motivo = check_role_assignable(interaction.guild, ruolo, interaction.user, self_service=True, lingua=await lingua_interazione(interaction))
             if motivo is not None:
                 await interaction.response.send_message(motivo, ephemeral=True)
                 return
@@ -271,9 +271,9 @@ class FormsCog(CogConGruppi, commands.Cog):
             interaction.guild.id, nome, titolo, canale.id, ruolo.id if ruolo else None, elenco, interaction.user.id
         )
         messaggi = {
-            "ok": f"Modulo `{nome}` creato con {len(elenco)} domande. Chi vuole compilarlo usa `/utility modulo`.",
-            "esiste": f"Esiste già un modulo `{nome}`: eliminalo prima con `/admin-moduli candidature elimina`.",
-            "pieno": f"Questo server ha già {MAX_MODULI} moduli: eliminane uno.",
+            "ok": await testo_per(interaction, "forms_creato", nome=nome, n=len(elenco)),
+            "esiste": await testo_per(interaction, "forms_esiste", nome=nome),
+            "pieno": await testo_per(interaction, "forms_pieno", massimo=MAX_MODULI),
         }
         await interaction.response.send_message(messaggi[esito], ephemeral=True)
 
@@ -297,7 +297,8 @@ class FormsCog(CogConGruppi, commands.Cog):
         if not moduli:
             await interaction.response.send_message(await testo_per(interaction, "forms_nessun_modulo_creane_uno_con"), ephemeral=True)
             return
-        righe = [f"`{f.name}`: {f.title} ({len(f.domande)} domande) → <#{f.review_channel_id}>" for f in moduli]
+        lingua = await lingua_interazione(interaction)
+        righe = [t("forms_riga_elenco", lingua, nome=f.name, titolo=f.title, n=len(f.domande), canale=f"<#{f.review_channel_id}>") for f in moduli]
         await interaction.response.send_message("\n".join(righe), ephemeral=True, allowed_mentions=_NESSUNA_MENZIONE)
 
 

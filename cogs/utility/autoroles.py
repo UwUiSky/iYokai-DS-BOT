@@ -38,7 +38,7 @@ from cogs.utility.role_menus import ROLEMENU_TEMP_ACTION_TYPE
 from core.birthday_worker import BIRTHDAY_ROLE_ACTION_TYPE
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.database import db
-from core.i18n import testo_guild, testo_per
+from core.i18n import lingua_interazione, t, testo_guild, testo_per
 from core.premium import PremiumModule, registry
 from core.moderation_shadowban import in_shadowban as shadowban_in_corso
 from core.repositories.autorole_repo import autorole_repo
@@ -64,14 +64,14 @@ FINESTRA_RIDAI_SECONDI = 600
 _SG_RUOLI = ("ruoli", "Ruoli: ruoli-premio per livello e menu di ruoli")
 
 
-def _riga_regola(regola) -> str:
-    riga = f"<@&{regola.role_id}> — {_testo_ritardo(regola.delay_seconds)}"
+def _riga_regola(regola, lingua: str = "it") -> str:
+    riga = f"<@&{regola.role_id}> — {_testo_ritardo(regola.delay_seconds, lingua)}"
     if regola.richiesti:
-        riga += " — solo con " + " ".join(f"<@&{r}>" for r in regola.richiesti)
+        riga += t("autoroles_solo_con", lingua) + " ".join(f"<@&{r}>" for r in regola.richiesti)
     if regola.esclusi:
-        riga += " — non con " + " ".join(f"<@&{r}>" for r in regola.esclusi)
+        riga += t("autoroles_non_con", lingua) + " ".join(f"<@&{r}>" for r in regola.esclusi)
     if regola.ridai:
-        riga += " — ridato se tolto"
+        riga += t("autoroles_ridato", lingua)
     return riga
 
 
@@ -81,14 +81,14 @@ def _ruoli_a_tempo(azione: dict) -> set:
     return {payload.get("role_id"), *payload.get("dati", [])}
 
 
-def _testo_ritardo(secondi: int) -> str:
+def _testo_ritardo(secondi: int, lingua: str = "it") -> str:
     if secondi <= 0:
-        return "subito"
+        return t("autoroles_subito", lingua)
     if secondi % 86400 == 0:
-        return f"dopo {secondi // 86400} g"
+        return t("autoroles_dopo_giorni", lingua, n=secondi // 86400)
     if secondi % 3600 == 0:
-        return f"dopo {secondi // 3600} h"
-    return f"dopo {max(secondi // 60, 1)} min"
+        return t("autoroles_dopo_ore", lingua, n=secondi // 3600)
+    return t("autoroles_dopo_minuti", lingua, n=max(secondi // 60, 1))
 
 
 class AutorolesCog(CogConGruppi, commands.Cog):
@@ -399,11 +399,7 @@ class AutorolesCog(CogConGruppi, commands.Cog):
         if not await self._modulo_attivo(interaction):
             return
         tolto = await autorole_repo.remove_rule(interaction.guild.id, ruolo.id)
-        testo = (
-            f"{ruolo.mention} non sarà più dato a chi entra."
-            if tolto
-            else f"{ruolo.mention} non era tra i ruoli automatici."
-        )
+        testo = await testo_per(interaction, "autoroles_tolto" if tolto else "autoroles_non_era", ruolo=ruolo.mention)
         await interaction.response.send_message(
             testo, ephemeral=True, allowed_mentions=discord.AllowedMentions.none()
         )
@@ -419,13 +415,12 @@ class AutorolesCog(CogConGruppi, commands.Cog):
             return
         regole = await autorole_repo.list_rules(interaction.guild.id)
         config = await autorole_repo.get_config(interaction.guild.id)
-        righe = [_riga_regola(r) for r in regole] or [
-            "Nessun ruolo automatico."
-        ]
+        lingua = await lingua_interazione(interaction)
+        righe = [_riga_regola(r, lingua) for r in regole] or [t("autoroles_nessuno", lingua)]
         ricorda = (
-            f"Ruoli ridati a chi rientra entro {config.remember_days} giorni: attivo."
+            t("autoroles_ricorda_attivo", lingua, giorni=config.remember_days)
             if config.remember_enabled
-            else "Ruoli ridati a chi rientra: spento."
+            else t("autoroles_ricorda_spento", lingua)
         )
         embed = discord.Embed(
             title=await testo_per(interaction, "autoroles_ruoli_automatici"), description="\n".join(righe)[:4000] + f"\n\n{ricorda}"
@@ -453,11 +448,7 @@ class AutorolesCog(CogConGruppi, commands.Cog):
         if not await self._modulo_attivo(interaction):
             return
         await autorole_repo.set_remember(interaction.guild.id, attivo, giorni)
-        testo = (
-            f"D'ora in poi chi esce e rientra entro {giorni} giorni riprende i suoi ruoli."
-            if attivo
-            else "Ruoli di chi esce non più ricordati; quelli già salvati sono stati cancellati."
-        )
+        testo = await testo_per(interaction, "autoroles_ricorda_on" if attivo else "autoroles_ricorda_off", giorni=giorni)
         await interaction.response.send_message(testo, ephemeral=True)
 
     @comando_di_gruppo(

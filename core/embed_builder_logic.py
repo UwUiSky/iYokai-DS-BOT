@@ -16,6 +16,7 @@ from urllib.parse import urlparse
 import discord
 
 from core.leveling_logic import colore_valido
+from core.testo_con_chiave import TestoConChiave
 
 MAX_EMBED = 50  # embed salvati per server
 MAX_NOME = 32
@@ -68,37 +69,37 @@ def _url_valido(url: str) -> bool:
     return analizzato.scheme in ("http", "https") and bool(analizzato.hostname) and not analizzato.username
 
 
-def valida(dati: DatiEmbed) -> list[str]:
-    """Gli errori (in italiano) che impedirebbero a Discord di accettare l'embed; vuoto = va bene."""
-    errori: list[str] = []
+def valida(dati: DatiEmbed) -> list[TestoConChiave]:
+    """Gli errori (testi con chiave: in italiano come stringa, `in_lingua` li traduce) che impedirebbero a Discord di accettare l'embed; vuoto = va bene."""
+    errori: list[TestoConChiave] = []
     if not (dati.title or dati.description or dati.fields or dati.image_url or dati.thumbnail_url):
-        errori.append("L'embed è vuoto: metti almeno un titolo, un testo, un campo o un'immagine.")
+        errori.append(TestoConChiave("embedb_err_vuoto"))
     if dati.title and len(dati.title) > MAX_TITOLO:
-        errori.append(f"Il titolo supera {MAX_TITOLO} caratteri.")
+        errori.append(TestoConChiave("embedb_err_titolo", massimo=MAX_TITOLO))
     if dati.description and len(dati.description) > MAX_DESCRIZIONE:
-        errori.append(f"La descrizione supera {MAX_DESCRIZIONE} caratteri.")
+        errori.append(TestoConChiave("embedb_err_descrizione", massimo=MAX_DESCRIZIONE))
     if dati.footer and len(dati.footer) > MAX_PIEDE:
-        errori.append(f"Il piede supera {MAX_PIEDE} caratteri.")
+        errori.append(TestoConChiave("embedb_err_piede", massimo=MAX_PIEDE))
     if dati.author and len(dati.author) > MAX_AUTORE:
-        errori.append(f"L'autore supera {MAX_AUTORE} caratteri.")
+        errori.append(TestoConChiave("embedb_err_autore", massimo=MAX_AUTORE))
     if dati.url and not _url_valido(dati.url):
-        errori.append(f"Il link del titolo deve cominciare con http:// o https:// ed essere più corto di {MAX_URL} caratteri.")
+        errori.append(TestoConChiave("embedb_err_link_titolo", massimo=MAX_URL))
     if len(dati.fields) > MAX_CAMPI:
-        errori.append(f"Un embed ha al massimo {MAX_CAMPI} campi.")
+        errori.append(TestoConChiave("embedb_err_campi", massimo=MAX_CAMPI))
     for numero, (nome, valore, _) in enumerate(dati.fields, start=1):
         if not nome.strip() or not valore.strip():
-            errori.append(f"Il campo {numero} ha il nome o il valore vuoto.")
+            errori.append(TestoConChiave("embedb_err_campo_vuoto", n=numero))
         if len(nome) > MAX_NOME_CAMPO:
-            errori.append(f"Il nome del campo {numero} supera {MAX_NOME_CAMPO} caratteri.")
+            errori.append(TestoConChiave("embedb_err_campo_nome", n=numero, massimo=MAX_NOME_CAMPO))
         if len(valore) > MAX_VALORE_CAMPO:
-            errori.append(f"Il valore del campo {numero} supera {MAX_VALORE_CAMPO} caratteri.")
+            errori.append(TestoConChiave("embedb_err_campo_valore", n=numero, massimo=MAX_VALORE_CAMPO))
     if dati.color is not None and colore_valido(dati.color) is None:
-        errori.append("Il colore va scritto come #RRGGBB, per esempio #FF8800.")
+        errori.append(TestoConChiave("ruoli_strumenti_colore_formato"))
     for etichetta, url in (("immagine", dati.image_url), ("miniatura", dati.thumbnail_url)):
         if url and not _url_valido(url):
-            errori.append(f"L'indirizzo della {etichetta} deve cominciare con http:// o https:// ed essere più corto di {MAX_URL} caratteri.")
+            errori.append(TestoConChiave("embedb_err_indirizzo", cosa=TestoConChiave(f"embedb_cosa_{etichetta}"), massimo=MAX_URL))
     if lunghezza_totale(dati) > MAX_TOTALE:
-        errori.append(f"In tutto l'embed supera {MAX_TOTALE} caratteri (titolo, testo, campi e piede insieme).")
+        errori.append(TestoConChiave("embedb_err_totale", massimo=MAX_TOTALE))
     return errori
 
 
@@ -183,37 +184,37 @@ def da_json_discord(d: dict) -> DatiEmbed:
     )
 
 
-def da_testo_json(testo: str) -> tuple[DatiEmbed | None, str | None]:
+def da_testo_json(testo: str) -> tuple[DatiEmbed | None, TestoConChiave | None]:
     """(dati, errore). Accetta il formato di iYokai e quello di Discord, anche dentro «embeds»: [...]."""
     if len(testo.encode("utf-8")) > MAX_JSON_BYTE:
-        return None, "Il file è troppo grande (massimo 1 MiB)."
+        return None, TestoConChiave("embedb_err_json_grande")
     try:
         d = json.loads(testo)
     except ValueError:
-        return None, "Il testo non è un JSON valido."
+        return None, TestoConChiave("embedb_err_json_non_valido")
     if isinstance(d, dict) and isinstance(d.get("embeds"), list) and d["embeds"]:
         d = d["embeds"][0]
     if not isinstance(d, dict):
-        return None, "Il JSON deve descrivere un embed (un oggetto)."
+        return None, TestoConChiave("embedb_err_json_oggetto")
     try:
         if "fields" in d and d["fields"] and isinstance(d["fields"][0], (list, tuple)):
             return da_json(d), None
         return da_json_discord(d), None
     except (TypeError, ValueError, AttributeError):
-        return None, "Non riesco a leggere i campi dell'embed."
+        return None, TestoConChiave("embedb_err_json_campi")
 
 
 def embed_di_discord_a_dati(embed: discord.Embed) -> DatiEmbed:
     return da_json_discord(embed.to_dict())
 
 
-def valida_gruppo(gruppo: list[DatiEmbed]) -> list[str]:
+def valida_gruppo(gruppo: list[DatiEmbed]) -> list[TestoConChiave]:
     """Più embed in un messaggio: al massimo 10, e 6.000 caratteri IN TUTTO (non per embed)."""
     errori: list[str] = []
     if len(gruppo) > MAX_EMBED_MESSAGGIO:
-        errori.append(f"Un messaggio ha al massimo {MAX_EMBED_MESSAGGIO} embed.")
+        errori.append(TestoConChiave("embedb_err_messaggio_embed", massimo=MAX_EMBED_MESSAGGIO))
     if sum(lunghezza_totale(d) for d in gruppo) > MAX_TOTALE:
-        errori.append(f"In tutto gli embed del messaggio superano {MAX_TOTALE} caratteri.")
+        errori.append(TestoConChiave("embedb_err_messaggio_totale", massimo=MAX_TOTALE))
     return errori
 
 
@@ -239,24 +240,24 @@ def componenti_v2(dati: DatiEmbed, bottoni: int) -> tuple[int, int]:
     return n, testo
 
 
-def valida_v2(dati: DatiEmbed, bottoni: int) -> list[str]:
+def valida_v2(dati: DatiEmbed, bottoni: int) -> list[TestoConChiave]:
     n, testo = componenti_v2(dati, bottoni)
     errori = []
     if n > MAX_COMPONENTI_V2:
-        errori.append(f"Il formato V2 ha al massimo {MAX_COMPONENTI_V2} componenti (qui {n}): togli campi o bottoni.")
+        errori.append(TestoConChiave("embedb_err_v2_componenti", massimo=MAX_COMPONENTI_V2, n=n))
     if testo > MAX_TESTO_V2:
-        errori.append(f"Il formato V2 ha al massimo {MAX_TESTO_V2} caratteri di testo in tutto (qui {testo}).")
+        errori.append(TestoConChiave("embedb_err_v2_testo", massimo=MAX_TESTO_V2, n=testo))
     return errori
 
 
-def errore_bottone(tipo: str, etichetta: str | None, valore: str | None) -> str | None:
+def errore_bottone(tipo: str, etichetta: str | None, valore: str | None) -> TestoConChiave | None:
     """Il motivo per cui il bottone non va bene, oppure None."""
     if tipo not in ("link", "tag"):
-        return "Il tipo è «link» o «tag»."
+        return TestoConChiave("embedb_err_bottone_tipo")
     if not etichetta or not etichetta.strip() or len(etichetta) > MAX_TESTO_BOTTONE:
-        return f"Serve un'etichetta di al massimo {MAX_TESTO_BOTTONE} caratteri."
+        return TestoConChiave("embedb_err_bottone_etichetta", massimo=MAX_TESTO_BOTTONE)
     if not valore or not valore.strip():
-        return "Serve il valore: l'indirizzo per un link, il nome del tag per «tag»."
+        return TestoConChiave("embedb_err_bottone_valore")
     if tipo == "link" and (len(valore) > 512 or not _url_valido(valore)):
-        return "Il link deve cominciare con http:// o https:// ed essere lungo al massimo 512 caratteri."
+        return TestoConChiave("embedb_err_bottone_link")
     return None

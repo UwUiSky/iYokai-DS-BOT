@@ -16,6 +16,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta
 
 from core.role_menu_logic import Decisione
+from core.testo_con_chiave import TestoConChiave
 
 TETTO_RUOLI_PERSONALI = 250  # per server (anche il tetto di ruoli di Discord)
 MAX_NOME_RUOLO = 100
@@ -59,12 +60,12 @@ def secondi_di_pausa(ultima_modifica: datetime | None, ora: datetime, pausa: int
     return max(int((ultima_modifica + timedelta(seconds=pausa) - ora).total_seconds()), 0)
 
 
-def puo_creare_ruolo_personale(ruoli_personali_nel_server: int, ruoli_del_server: int) -> str | None:
+def puo_creare_ruolo_personale(ruoli_personali_nel_server: int, ruoli_del_server: int) -> TestoConChiave | None:
     """Motivo del rifiuto, o None. Tetto 250 ruoli personali e mai oltre il tetto dei ruoli di Discord."""
     if ruoli_personali_nel_server >= TETTO_RUOLI_PERSONALI:
-        return "Il server ha già il massimo di ruoli personali."
+        return TestoConChiave("ruoli_extra_max_personali")
     if ruoli_del_server >= TETTO_RUOLI_PERSONALI:
-        return "Il server ha raggiunto il massimo di ruoli di Discord."
+        return TestoConChiave("ruoli_extra_max_ruoli_discord")
     return None
 
 
@@ -75,9 +76,9 @@ def posizione_sotto_il_bot(posizione_ruolo_bot: int) -> int:
 
 # ---------------------------------------------------------------- più ruoli da una opzione (RUO-083)
 
-def puo_aggiungere_extra(ruoli_in_extra: int, e_gia_presente: bool) -> str | None:
+def puo_aggiungere_extra(ruoli_in_extra: int, e_gia_presente: bool) -> TestoConChiave | None:
     if not e_gia_presente and 1 + ruoli_in_extra >= MAX_RUOLI_PER_OPZIONE:
-        return f"Una opzione dà al massimo {MAX_RUOLI_PER_OPZIONE} ruoli, compreso il suo."
+        return TestoConChiave("ruoli_extra_max_extra", massimo=MAX_RUOLI_PER_OPZIONE)
     return None
 
 

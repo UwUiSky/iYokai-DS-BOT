@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from core.testo_con_chiave import TestoConChiave
+
 MAX_DOMANDE = 5
 MAX_ETICHETTA = 45
 MAX_TITOLO = 45
@@ -38,23 +40,23 @@ class Domanda:
         return Domanda(str(d["label"]), bool(d.get("long", False)))
 
 
-def leggi_domande(testo: str) -> tuple[list[Domanda], str | None]:
+def leggi_domande(testo: str) -> tuple[list[Domanda], TestoConChiave | None]:
     """'Nome|+Perché vuoi entrare?' -> domande; il '+' davanti vuol dire risposta lunga.
-    Restituisce (domande, errore): se c'è un errore non si salva nulla."""
+    Restituisce (domande, errore): se c'è un errore (un TestoConChiave: si traduce con `in_lingua`) non si salva nulla."""
     pezzi = [p.strip() for p in testo.split(SEPARATORE)]
     pezzi = [p for p in pezzi if p]
     if not pezzi:
-        return [], "Scrivi almeno una domanda."
+        return [], TestoConChiave("forms_err_nessuna_domanda")
     if len(pezzi) > MAX_DOMANDE:
-        return [], f"Un modulo ha al massimo {MAX_DOMANDE} domande (Discord ne mostra al massimo 5 per finestra)."
+        return [], TestoConChiave("forms_err_troppe_domande", massimo=MAX_DOMANDE)
     domande = []
     for p in pezzi:
         lunga = p.startswith(PREFISSO_LUNGA)
         etichetta = p[len(PREFISSO_LUNGA):].strip() if lunga else p
         if not etichetta:
-            return [], "Una domanda è vuota."
+            return [], TestoConChiave("forms_err_domanda_vuota")
         if len(etichetta) > MAX_ETICHETTA:
-            return [], f"La domanda «{etichetta[:20]}…» supera i {MAX_ETICHETTA} caratteri."
+            return [], TestoConChiave("forms_err_domanda_lunga", testo=etichetta[:20], massimo=MAX_ETICHETTA)
         domande.append(Domanda(etichetta, lunga))
     return domande, None
 

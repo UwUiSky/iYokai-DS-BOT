@@ -19,7 +19,7 @@ from discord.ext import commands
 
 from cogs.utility._owner_pagine import invia_a_pagine
 from core.command_groups import CogConGruppi, comando_di_gruppo
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.invio_file import invia_file
 from core.server_stats_logic import tabella_in_csv
 from core.schede_logic import (
@@ -35,6 +35,7 @@ from core.schede_logic import (
     classifica_anzianita,
     righe_permessi,
     righe_ruoli,
+    titolo_anzianita,
 )
 
 SOTTOGRUPPO = ("scheda", "Schede di utenti, server, canali e ruoli")
@@ -63,34 +64,39 @@ class SchedeCog(CogConGruppi, commands.Cog):
     @app_commands.describe(membro="Di chi (vuoto = tu)")
     async def utente(self, interaction: discord.Interaction, membro: discord.Member | None = None) -> None:
         membro = membro or interaction.user
-        embed = embed_da_campi(str(membro), campi_utente(membro), membro.display_avatar.url)
+        lingua = await lingua_interazione(interaction)
+        embed = embed_da_campi(str(membro), campi_utente(membro, lingua), membro.display_avatar.url)
         await interaction.response.send_message(embed=embed, ephemeral=True)
 
     @comando_di_gruppo("utility", nome="server", descrizione="Scheda del server: proprietario, data, numeri, boost.", sottogruppo=SOTTOGRUPPO)
     async def server(self, interaction: discord.Interaction) -> None:
         guild = interaction.guild
         icona = guild.icon.url if guild.icon else None
-        await interaction.response.send_message(embed=embed_da_campi(guild.name, campi_server(guild), icona), ephemeral=True)
+        lingua = await lingua_interazione(interaction)
+        await interaction.response.send_message(embed=embed_da_campi(guild.name, campi_server(guild, lingua), icona), ephemeral=True)
 
     @comando_di_gruppo("utility", nome="canale", descrizione="Scheda di un canale.", sottogruppo=SOTTOGRUPPO)
     @app_commands.describe(canale="Quale canale (vuoto = questo)")
     async def canale(self, interaction: discord.Interaction, canale: discord.abc.GuildChannel | None = None) -> None:
         canale = canale or interaction.channel
-        await interaction.response.send_message(embed=embed_da_campi(f"#{canale.name}", campi_canale(canale)), ephemeral=True)
+        lingua = await lingua_interazione(interaction)
+        await interaction.response.send_message(embed=embed_da_campi(f"#{canale.name}", campi_canale(canale, lingua)), ephemeral=True)
 
     @comando_di_gruppo("utility", nome="ruolo", descrizione="Scheda di un ruolo: membri, colore, data, permessi.", sottogruppo=SOTTOGRUPPO)
     @app_commands.describe(ruolo="Quale ruolo")
     async def ruolo(self, interaction: discord.Interaction, ruolo: discord.Role) -> None:
         await interaction.response.defer(ephemeral=True)
         await self._membri_pronti(interaction.guild)
-        await interaction.followup.send(embed=embed_da_campi(f"@{ruolo.name}", campi_ruolo(ruolo)), ephemeral=True)
+        lingua = await lingua_interazione(interaction)
+        await interaction.followup.send(embed=embed_da_campi(f"@{ruolo.name}", campi_ruolo(ruolo, lingua)), ephemeral=True)
 
     @comando_di_gruppo("utility", nome="ruoli", descrizione="Tutti i ruoli con ID, membri e colore.", sottogruppo=SOTTOGRUPPO)
     async def ruoli(self, interaction: discord.Interaction) -> None:
         await interaction.response.defer(ephemeral=True)
         await self._membri_pronti(interaction.guild)
-        righe = righe_ruoli(interaction.guild.roles) or ["Nessun ruolo."]
-        await invia_a_pagine(interaction, f"Ruoli ({len(righe)})", righe, dopo_defer=True)
+        lingua = await lingua_interazione(interaction)
+        righe = righe_ruoli(interaction.guild.roles, lingua) or [t("schede_nessun_ruolo", lingua)]
+        await invia_a_pagine(interaction, t("schede_ruoli_n", lingua, n=len(righe)), righe, dopo_defer=True)
 
     @comando_di_gruppo("utility", nome="membri", descrizione="I membri che hanno un ruolo, o tutti in un file.", sottogruppo=SOTTOGRUPPO)
     @app_commands.describe(ruolo="Quale ruolo (vuoto: tutti, solo con il file)", file="Mandalo come file CSV (serve «Gestisci server»)")
@@ -113,7 +119,11 @@ class SchedeCog(CogConGruppi, commands.Cog):
             await invia_file(interaction.followup.send, dati, "membri.csv", ephemeral=True, dividi=True)
             return
         righe = [f"{m.mention} — `{m.id}`" for m in sorted(elenco, key=lambda m: m.display_name.lower())]
-        await invia_a_pagine(interaction, f"@{ruolo.name}: {len(righe)} membri", righe or ["Nessuno."], dopo_defer=True)
+        lingua = await lingua_interazione(interaction)
+        await invia_a_pagine(
+            interaction, t("schede_ruolo_membri", lingua, nome=ruolo.name, n=len(righe)),
+            righe or [t("schede_nessuno_punto", lingua)], dopo_defer=True,
+        )
 
     @comando_di_gruppo("utility", nome="invito", descrizione="Scheda di un invito: server, canale, membri, scadenza.", sottogruppo=SOTTOGRUPPO)
     @app_commands.describe(codice="Il codice o il link dell'invito")
@@ -137,7 +147,7 @@ class SchedeCog(CogConGruppi, commands.Cog):
             await interaction.followup.send(await testo_per(interaction, "schede_invito_errore"), ephemeral=True)
             return
         await interaction.followup.send(
-            embed=embed_da_campi(await testo_per(interaction, "schede_titolo_invito"), campi_invito(invito)),
+            embed=embed_da_campi(await testo_per(interaction, "schede_titolo_invito"), campi_invito(invito, await lingua_interazione(interaction))),
             ephemeral=True, allowed_mentions=discord.AllowedMentions.none(),
         )
 
@@ -151,7 +161,7 @@ class SchedeCog(CogConGruppi, commands.Cog):
             return
         trovata = self.bot.get_emoji(emoji_id) if emoji_id else None
         await interaction.response.send_message(
-            embed=embed_da_campi(await testo_per(interaction, "schede_titolo_emoji"), campi_emoji(emoji, trovata, interaction.guild.id if interaction.guild else None)),
+            embed=embed_da_campi(await testo_per(interaction, "schede_titolo_emoji"), campi_emoji(emoji, trovata, interaction.guild.id if interaction.guild else None, await lingua_interazione(interaction))),
             ephemeral=True, allowed_mentions=discord.AllowedMentions.none(),
         )
 
@@ -161,8 +171,9 @@ class SchedeCog(CogConGruppi, commands.Cog):
     async def anzianita(self, interaction: discord.Interaction, tipo: str) -> None:
         await interaction.response.defer(ephemeral=True)
         await self._membri_pronti(interaction.guild)
-        righe = classifica_anzianita(interaction.guild.members, tipo) or ["Nessuno."]
-        await invia_a_pagine(interaction, ANZIANITA[tipo][0], righe, dopo_defer=True)
+        lingua = await lingua_interazione(interaction)
+        righe = classifica_anzianita(interaction.guild.members, tipo) or [t("schede_nessuno_punto", lingua)]
+        await invia_a_pagine(interaction, titolo_anzianita(tipo, lingua), righe, dopo_defer=True)
 
     @comando_di_gruppo("utility", nome="permessi", descrizione="Permessi di un membro o del bot in un canale.", sottogruppo=SOTTOGRUPPO)
     @app_commands.describe(membro="Di chi (vuoto = il bot)", canale="Dove (vuoto = questo canale)")
@@ -174,10 +185,11 @@ class SchedeCog(CogConGruppi, commands.Cog):
     ) -> None:
         membro = membro or interaction.guild.me
         canale = canale or interaction.channel
-        concessi, mancanti = righe_permessi(canale.permissions_for(membro))
+        lingua = await lingua_interazione(interaction)
+        concessi, mancanti = righe_permessi(canale.permissions_for(membro), lingua)
         embed = embed_da_campi(
-            f"Permessi di {membro.display_name} in #{canale.name}",
-            [("Concessi", concessi), ("Mancanti", mancanti)],
+            t("schede_permessi_titolo", lingua, nome=membro.display_name, canale=canale.name),
+            [(t("schede_concessi", lingua), concessi), (t("schede_mancanti", lingua), mancanti)],
         )
         await interaction.response.send_message(embed=embed, ephemeral=True)
 

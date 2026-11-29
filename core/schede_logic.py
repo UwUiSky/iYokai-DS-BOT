@@ -16,6 +16,8 @@ from typing import Iterable
 
 import discord
 
+from core.i18n import t
+
 MAX_CAMPO = 1024
 # Le classifiche di anzianità mostrano al massimo 100 righe (a pagine).
 MAX_CLASSIFICA = 100
@@ -60,86 +62,92 @@ def elenco_menzioni(voci: list[str], limite: int = MAX_CAMPO) -> str:
     return " ".join(usate) or "—"
 
 
-def campi_utente(membro) -> list[tuple[str, str]]:
+def campi_utente(membro, lingua: str = "it") -> list[tuple[str, str]]:
     ruoli = [r for r in reversed(membro.roles) if not r.is_default()]
     campi = [
         ("ID", f"`{membro.id}`"),
-        ("Account creato", f"{data_discord(membro.created_at)} ({data_discord(membro.created_at, 'R')})"),
-        ("Entrato nel server", f"{data_discord(membro.joined_at)} ({data_discord(membro.joined_at, 'R')})"),
-        (f"Ruoli ({len(ruoli)})", elenco_menzioni([r.mention for r in ruoli])),
+        (t("schede_account_creato", lingua), f"{data_discord(membro.created_at)} ({data_discord(membro.created_at, 'R')})"),
+        (t("schede_entrato", lingua), f"{data_discord(membro.joined_at)} ({data_discord(membro.joined_at, 'R')})"),
+        (t("schede_ruoli_n", lingua, n=len(ruoli)), elenco_menzioni([r.mention for r in ruoli])),
     ]
     if getattr(membro, "premium_since", None):
-        campi.append(("Booster dal", data_discord(membro.premium_since)))
+        campi.append((t("schede_booster_dal", lingua), data_discord(membro.premium_since)))
     if membro.bot:
-        campi.append(("Tipo", "Bot"))
+        campi.append((t("schede_tipo", lingua), t("schede_tipo_bot", lingua)))
     return campi
 
 
-def campi_server(guild) -> list[tuple[str, str]]:
+def campi_server(guild, lingua: str = "it") -> list[tuple[str, str]]:
     umani = sum(1 for m in guild.members if not m.bot)
     bot = len(guild.members) - umani
     conteggio = f"{guild.member_count or len(guild.members)}"
     if guild.members:
-        conteggio += f" ({umani} umani, {bot} bot)"
+        conteggio = t("schede_membri_dettaglio", lingua, n=conteggio, umani=umani, bot=bot)
     return [
         ("ID", f"`{guild.id}`"),
-        ("Proprietario", f"<@{guild.owner_id}>"),
-        ("Creato", f"{data_discord(guild.created_at)} ({data_discord(guild.created_at, 'R')})"),
-        ("Membri", conteggio),
-        ("Canali", f"{len(guild.text_channels)} testo, {len(guild.voice_channels)} vocali, {len(guild.categories)} categorie"),
-        ("Ruoli", str(len(guild.roles))),
-        ("Emoji e sticker", f"{len(guild.emojis)} emoji, {len(guild.stickers)} sticker"),
-        ("Boost", f"livello {guild.premium_tier}, {guild.premium_subscription_count or 0} boost"),
-        ("Verifica", str(guild.verification_level)),
+        (t("schede_proprietario", lingua), f"<@{guild.owner_id}>"),
+        (t("schede_creato", lingua), f"{data_discord(guild.created_at)} ({data_discord(guild.created_at, 'R')})"),
+        (t("schede_membri", lingua), conteggio),
+        (t("schede_canali", lingua), t("schede_canali_valore", lingua, testo=len(guild.text_channels), vocali=len(guild.voice_channels), categorie=len(guild.categories))),
+        (t("schede_ruoli", lingua), str(len(guild.roles))),
+        (t("schede_emoji_sticker", lingua), t("schede_emoji_sticker_valore", lingua, emoji=len(guild.emojis), sticker=len(guild.stickers))),
+        ("Boost", t("schede_boost_valore", lingua, livello=guild.premium_tier, n=guild.premium_subscription_count or 0)),
+        (t("schede_verifica", lingua), str(guild.verification_level)),
     ]
 
 
-def campi_canale(canale) -> list[tuple[str, str]]:
+def campi_canale(canale, lingua: str = "it") -> list[tuple[str, str]]:
     campi = [
         ("ID", f"`{canale.id}`"),
-        ("Tipo", str(canale.type)),
-        ("Creato", data_discord(canale.created_at)),
-        ("Categoria", canale.category.name if getattr(canale, "category", None) else "—"),
+        (t("schede_tipo", lingua), str(canale.type)),
+        (t("schede_creato", lingua), data_discord(canale.created_at)),
+        (t("schede_categoria", lingua), canale.category.name if getattr(canale, "category", None) else "—"),
     ]
     argomento = getattr(canale, "topic", None)
     if argomento:
-        campi.append(("Argomento", taglia(argomento)))
+        campi.append((t("schede_argomento", lingua), taglia(argomento)))
     lento = getattr(canale, "slowmode_delay", 0)
     if lento:
-        campi.append(("Modalità lenta", f"{lento} s"))
+        campi.append((t("schede_modalita_lenta", lingua), f"{lento} s"))
     if getattr(canale, "nsfw", False):
-        campi.append(("NSFW", "sì"))
+        campi.append(("NSFW", t("schede_si", lingua)))
     if isinstance(canale, discord.VoiceChannel):
-        campi.append(("Vocale", f"{len(canale.members)} dentro, limite {canale.user_limit or '—'}, {canale.bitrate // 1000} kbps"))
+        campi.append((t("schede_vocale", lingua), t("schede_vocale_valore", lingua, dentro=len(canale.members), limite=canale.user_limit or "—", kbps=canale.bitrate // 1000)))
     return campi
 
 
-def campi_ruolo(ruolo) -> list[tuple[str, str]]:
+def campi_ruolo(ruolo, lingua: str = "it") -> list[tuple[str, str]]:
     attivi = [nome for nome in PERMESSI_CHIAVE if getattr(ruolo.permissions, nome, False)]
+    si, no = t("schede_si", lingua), t("schede_no", lingua)
     return [
         ("ID", f"`{ruolo.id}`"),
-        ("Colore", str(ruolo.colour)),
-        ("Membri", str(len(ruolo.members))),
-        ("Creato", data_discord(ruolo.created_at)),
-        ("Posizione", str(ruolo.position)),
-        ("Menzionabile", "sì" if ruolo.mentionable else "no"),
-        ("Separato", "sì" if ruolo.hoist else "no"),
-        ("Gestito da un'integrazione", "sì" if ruolo.managed else "no"),
-        ("Permessi principali", taglia(", ".join(attivi) or "nessuno")),
+        (t("schede_colore", lingua), str(ruolo.colour)),
+        (t("schede_membri", lingua), str(len(ruolo.members))),
+        (t("schede_creato", lingua), data_discord(ruolo.created_at)),
+        (t("schede_posizione", lingua), str(ruolo.position)),
+        (t("schede_menzionabile", lingua), si if ruolo.mentionable else no),
+        (t("schede_separato", lingua), si if ruolo.hoist else no),
+        (t("schede_gestito", lingua), si if ruolo.managed else no),
+        (t("schede_permessi_principali", lingua), taglia(", ".join(attivi) or t("schede_nessuno", lingua))),
     ]
 
 
-def righe_ruoli(ruoli: Iterable) -> list[str]:
+def righe_ruoli(ruoli: Iterable, lingua: str = "it") -> list[str]:
     """Una riga per ruolo, dal più alto: ID, menzione, membri, colore; avviso su @everyone."""
     righe = []
     for ruolo in sorted(ruoli, key=lambda r: r.position, reverse=True):
         if ruolo.is_default():
             continue
-        riga = f"`{ruolo.id}` {ruolo.mention} — {len(ruolo.members)} membri — {ruolo.colour}"
+        riga = t("schede_riga_ruolo", lingua, id=ruolo.id, menzione=ruolo.mention, n=len(ruolo.members), colore=ruolo.colour)
         if ruolo.permissions.mention_everyone:
-            riga += " — può menzionare @everyone"
+            riga += t("schede_riga_everyone", lingua)
         righe.append(riga)
     return righe
+
+
+def titolo_anzianita(tipo: str, lingua: str = "it") -> str:
+    """Il titolo della classifica di anzianità nella lingua di chi legge."""
+    return t("schede_anz_" + tipo.replace("-", "_"), lingua)
 
 
 def classifica_anzianita(membri: Iterable, tipo: str) -> list[str]:
@@ -153,11 +161,12 @@ def classifica_anzianita(membri: Iterable, tipo: str) -> list[str]:
     ]
 
 
-def righe_permessi(permessi: discord.Permissions) -> tuple[str, str]:
+def righe_permessi(permessi: discord.Permissions, lingua: str = "it") -> tuple[str, str]:
     """(permessi chiave concessi, permessi chiave mancanti)."""
     si = [nome for nome in PERMESSI_CHIAVE if getattr(permessi, nome)]
     no = [nome for nome in PERMESSI_CHIAVE if not getattr(permessi, nome)]
-    return taglia(", ".join(si) or "nessuno"), taglia(", ".join(no) or "nessuno")
+    nessuno = t("schede_nessuno", lingua)
+    return taglia(", ".join(si) or nessuno), taglia(", ".join(no) or nessuno)
 
 
 MAX_RIGHE_MEMBRI_FILE = 100_000  # STA-058: tetto alle righe del file
@@ -178,7 +187,7 @@ def leggi_emoji(testo: str) -> tuple[str, str | None, int | None, bool]:
     return "niente", None, None, False
 
 
-def campi_emoji(testo: str, trovata=None, server_corrente_id: int | None = None) -> list[tuple[str, str]]:
+def campi_emoji(testo: str, trovata=None, server_corrente_id: int | None = None, lingua: str = "it") -> list[tuple[str, str]]:
     """STA-059: la scheda di un'emoji. `trovata` è l'emoji che il bot conosce (server dove sta il bot).
 
     Il nome di un altro server non si mostra: l'emoji può stare in un server dove chi chiede non è.
@@ -187,44 +196,45 @@ def campi_emoji(testo: str, trovata=None, server_corrente_id: int | None = None)
     if tipo == "unicode":
         punti = " ".join(f"U+{ord(c):04X}" for c in nome)
         nomi = ", ".join(unicodedata.name(c, "?").title() for c in nome[:4])
-        return [("Tipo", "Emoji standard"), ("Carattere", nome), ("Punti Unicode", punti), ("Nome", nomi)]
+        return [(t("schede_tipo", lingua), t("schede_emoji_standard", lingua)), (t("schede_carattere", lingua), nome),
+                (t("schede_punti_unicode", lingua), punti), (t("schede_nome", lingua), nomi)]
     if tipo == "niente":
         return []
-    campi = [("Tipo", "Emoji personalizzata"), ("ID", f"`{emoji_id}`"),
-             ("Creata", data_discord(discord.utils.snowflake_time(emoji_id)))]
+    campi = [(t("schede_tipo", lingua), t("schede_emoji_personalizzata", lingua)), ("ID", f"`{emoji_id}`"),
+             (t("schede_creata", lingua), data_discord(discord.utils.snowflake_time(emoji_id)))]
     nome = getattr(trovata, "name", None) or nome
     if nome:
-        campi.append(("Nome", f"`{nome}`"))
+        campi.append((t("schede_nome", lingua), f"`{nome}`"))
     animata = bool(getattr(trovata, "animated", animata))
-    campi.append(("Animata", "sì" if animata else "no"))
+    campi.append((t("schede_animata", lingua), t("schede_si" if animata else "schede_no", lingua)))
     if trovata is not None and getattr(trovata, "guild_id", None) == server_corrente_id and server_corrente_id is not None:
-        campi.append(("Server", "questo"))
-    campi.append(("Immagine", f"https://cdn.discordapp.com/emojis/{emoji_id}.{'gif' if animata else 'png'}"))
+        campi.append((t("schede_server", lingua), t("schede_questo", lingua)))
+    campi.append((t("schede_immagine", lingua), f"https://cdn.discordapp.com/emojis/{emoji_id}.{'gif' if animata else 'png'}"))
     return campi
 
 
-def campi_invito(invito) -> list[tuple[str, str]]:
+def campi_invito(invito, lingua: str = "it") -> list[tuple[str, str]]:
     """STA-059: la scheda di un invito (le informazioni che Discord dà a chiunque abbia il codice)."""
     server = getattr(invito, "guild", None)
-    campi = [("Codice", f"`{invito.code}`")]
+    campi = [(t("schede_codice", lingua), f"`{invito.code}`")]
     if server is not None:
-        campi.append(("Server", taglia(str(server.name), 200)))
+        campi.append((t("schede_server", lingua), taglia(str(server.name), 200)))
     canale = getattr(invito, "channel", None)
     if canale is not None and getattr(canale, "name", None):
-        campi.append(("Canale", taglia(f"#{canale.name}", 200)))
+        campi.append((t("schede_canale", lingua), taglia(f"#{canale.name}", 200)))
     chi = getattr(invito, "inviter", None)
     if chi is not None:
-        campi.append(("Creato da", f"{taglia(chi.name, 100)} (`{chi.id}`)"))
+        campi.append((t("schede_creato_da", lingua), f"{taglia(chi.name, 100)} (`{chi.id}`)"))
     if getattr(invito, "approximate_member_count", None) is not None:
-        campi.append(("Membri", str(invito.approximate_member_count)))
+        campi.append((t("schede_membri", lingua), str(invito.approximate_member_count)))
     if getattr(invito, "approximate_presence_count", None) is not None:
         campi.append(("Online", str(invito.approximate_presence_count)))
     scade = getattr(invito, "expires_at", None)
-    campi.append(("Scade", data_discord(scade) if scade else "mai"))
+    campi.append((t("schede_scade", lingua), data_discord(scade) if scade else t("schede_mai", lingua)))
     usi = getattr(invito, "uses", None)
     if usi is not None:
         massimo = getattr(invito, "max_uses", 0)
-        campi.append(("Usi", f"{usi}/{massimo}" if massimo else str(usi)))
+        campi.append((t("schede_usi", lingua), f"{usi}/{massimo}" if massimo else str(usi)))
     return campi
 
 

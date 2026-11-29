@@ -28,7 +28,7 @@ from core.command_access import Livello, puo_usare
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
 from core.duration_logic import format_duration, parse_duration
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, lingua_server, t, testo_per
 from core.lista_limiti_logic import righe_entro_limite
 from core.premium import PremiumModule, registry
 from core.repositories.promemoria_iscritti_repo import MAX_ISCRITTI, promemoria_iscritti_repo
@@ -90,8 +90,9 @@ class RemindersCog(CogConGruppi, commands.Cog):
         self, guild_id: int, user_id: int, payload: dict
     ) -> None:
         """Handler chiamato dallo scheduler quando un reminder scade."""
-        testo_promemoria = payload.get("message", "(nessun testo)")
-        testo = f"⏰ **Promemoria:** {testo_promemoria}"
+        lingua = await lingua_server(guild_id)  # consegna fuori da un comando: lingua del server
+        testo_promemoria = payload.get("message", t("reminders_nessun_testo", lingua))
+        testo = t("reminders_promemoria", lingua, testo=testo_promemoria)
         ripeti = payload.get("ripeti")
         if ripeti or payload.get("nel_canale"):
             # Chi è uscito dal server non riceve più ripetuti né messaggi nel canale.
@@ -232,10 +233,11 @@ class RemindersCog(CogConGruppi, commands.Cog):
             payload=payload,
         )
 
-        testo = f"⏰ Promemoria impostato tra **{format_duration(duration_seconds)}**"
+        lingua = await lingua_interazione(interaction, pubblica=bool(nel_canale))
+        testo = t("reminders_impostato", lingua, durata=format_duration(duration_seconds, lingua))
         if ripeti_secondi is not None:
-            testo += f", poi ogni **{format_duration(ripeti_secondi)}**"
-        testo += f" (ID `{action_id}`, usa `/utility reminder cancel` per annullarlo)."
+            testo += t("reminders_poi_ogni", lingua, durata=format_duration(ripeti_secondi, lingua))
+        testo += t("reminders_id_annulla", lingua, id=action_id)
         if nel_canale:
             # Pubblico, con il bottone per ricordarlo anche agli altri. Il testo l'ha scritto l'utente: nessuna menzione.
             vista = BaseView(timeout=None)
@@ -267,9 +269,10 @@ class RemindersCog(CogConGruppi, commands.Cog):
             return
 
         righe = []
+        lingua = await lingua_interazione(interaction)
         for azione in azioni:
             quando = f'{discord.utils.format_dt(azione["execute_at"], style="f")} ({discord.utils.format_dt(azione["execute_at"], style="R")})'
-            testo = azione["payload"].get("message", "(nessun testo)")
+            testo = azione["payload"].get("message", t("reminders_nessun_testo", lingua))
             righe.append(f"`#{azione['id']}` {quando} — {testo}")  # UTL-101: giorno e ora esatti, nel fuso di chi guarda
 
         descrizione, _ = righe_entro_limite(righe, 4000)  # LIM-13: 4096 al massimo

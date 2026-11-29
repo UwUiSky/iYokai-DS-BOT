@@ -37,7 +37,7 @@ from core.controllo_link import togli_link_pericolosi
 from core.command_access import Livello, puo_usare
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.lista_limiti_logic import righe_entro_limite
 from core.premium import PremiumModule, registry
 from core.repositories.autoresponder_repo import autoresponder_repo
@@ -253,9 +253,9 @@ class AutoresponderCog(CogConGruppi, commands.Cog):
         )
         _cache_regole.delete(interaction.guild.id)
         messaggi = {
-            "ok": f"Risposta automatica n. {nuovo_id} creata.",
-            "esiste": "Esiste già una risposta con quella parola: eliminala prima con `/admin-automazioni risposte elimina`.",
-            "pieno": f"Questo server ha già {MAX_RISPOSTE} risposte automatiche: eliminane una.",
+            "ok": await testo_per(interaction, "autoresponde_creata", n=nuovo_id),
+            "esiste": await testo_per(interaction, "autoresponde_esiste"),
+            "pieno": await testo_per(interaction, "autoresponde_pieno", massimo=MAX_RISPOSTE),
         }
         await interaction.response.send_message(messaggi[esito], ephemeral=True)
 
@@ -280,7 +280,7 @@ class AutoresponderCog(CogConGruppi, commands.Cog):
             + (f" · <#{r.channel_id}>" if r.channel_id else "")
             + (f" · <@&{r.role_id}>" if r.role_id else "")
             for r in regole
-        ] or ["Nessuna risposta automatica."]
+        ] or [await testo_per(interaction, "autoresponde_nessuna")]
         testo, _ = righe_entro_limite(righe, 3900)
         await interaction.response.send_message(
             embed=discord.Embed(title=await testo_per(interaction, "autoresponde_risposte_automatiche", v1=len(regole), v2=MAX_RISPOSTE), description=testo),
