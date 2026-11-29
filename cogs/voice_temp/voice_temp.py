@@ -60,7 +60,7 @@ from core.command_groups import CogConGruppi, comando_di_gruppo
 from core import voice_azioni_ruoli as azioni_ruoli
 from core import voice_scorta as scorta_logic
 from core.database import db
-from core.i18n import lingua_risposta, t, testo_guild, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_guild, testo_per
 from core.permissions import can_moderate
 from core.repositories.blacklist_repo import blacklist_repo
 from core.repositories.voice_temp_repo import voice_temp_repo
@@ -106,9 +106,6 @@ MAX_CHANNEL_NAME_LENGTH = 100
 # sposta al nuovo proprietario.
 OWNER_PERMISSIONS = {"manage_channels": True, "move_members": True, "mute_members": True}
 
-MESSAGGIO_ERRORE_DISCORD = (
-    "Non sono riuscito a farlo: controlla i miei permessi sul canale e riprova."
-)
 
 # SPEC.md §12.5: selezione piattaforma, SOLO informativa (nessun
 # filtro di visibilità — decisione già presa in fase di progettazione,
@@ -334,7 +331,7 @@ async def _annuncia_canale(guild: discord.Guild, owner: discord.Member, channel:
             await channel.send(embed=embed, view=view)
         else:
             await channel.send(embed=embed)
-        pannello = PannelloVocaleView()
+        pannello = PannelloVocaleView(lingua)
         await channel.send(t("voice_temp_pannello_del_canale_lo_usa", lingua), view=pannello)  # VOC-009
         pannello.stop()  # i clic li riceve la vista registrata all'avvio
     except discord.HTTPException:
@@ -343,17 +340,17 @@ async def _annuncia_canale(guild: discord.Guild, owner: discord.Member, channel:
     # questa, legata al singolo messaggio, si ferma subito, altrimenti
     # ne resterebbe una in memoria per ogni canale creato.
     view.stop()
-    await _registra(guild, f"🔊 {owner.mention} ha creato {channel.mention}.", config)
+    await _registra(guild, t("voicetemp_log_creato", lingua, utente=owner.mention, canale=channel.mention), config)
 
 
 class CreateVoiceView(BaseView):
     """Persistente — stesso motivo di TicketPanelView (vedi cogs/tickets/tickets.py)."""
 
-    def __init__(self) -> None:
+    def __init__(self, lingua: str = "it") -> None:
         super().__init__(timeout=None)
+        self.create_voice.label = t("voicetemp_btn_crea", lingua)
 
     @discord.ui.button(
-        label="Crea canale vocale",
         style=discord.ButtonStyle.primary,
         emoji="🔊",
         custom_id=CREATE_VOICE_CUSTOM_ID,
@@ -455,8 +452,8 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
     async def voicetemp_crea(
         self,
         interaction: discord.Interaction,
-        nome_categoria: app_commands.Range[str, 1, 100] = "Vocali temporanei",
-        nome_generatore: app_commands.Range[str, 1, 100] = "➕ Crea il tuo vocale",
+        nome_categoria: app_commands.Range[str, 1, 100] | None = None,
+        nome_generatore: app_commands.Range[str, 1, 100] | None = None,
     ) -> None:
         """VOC-019: come /admin-vocali setup, ma i canali li crea il bot (serve «Gestisci canali»)."""
         guild = interaction.guild
@@ -469,10 +466,13 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer(ephemeral=True)
         try:
+            lingua_srv = await lingua_risposta(guild.id, pubblica=True)  # i nomi dei canali li leggono tutti
+            nome_categoria = nome_categoria or t("voicetemp_nome_categoria", lingua_srv)
+            nome_generatore = nome_generatore or t("voicetemp_nome_generatore", lingua_srv)
             categoria = await guild.create_category(nome_categoria, reason=f"Vocali temporanei: avvio guidato di {interaction.user}")
             generatore = await categoria.create_voice_channel(nome_generatore, reason="Vocali temporanei: canale generatore")
         except discord.HTTPException:
-            await interaction.followup.send(MESSAGGIO_ERRORE_DISCORD, ephemeral=True)
+            await interaction.followup.send(await testo_per(interaction, "voicetemp_errore_discord"), ephemeral=True)
             return
         await voice_temp_repo.set_config(guild.id, generatore.id, categoria.id)
         await interaction.followup.send(
@@ -551,7 +551,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
                 await testo_per(interaction, "voicetemp_quello_gia_il_generatore_principale"), ephemeral=True
             )
             return
-        if nome is not None and (errore := errore_modello_nome(nome)):
+        if nome is not None and (errore := errore_modello_nome(nome, await lingua_interazione(interaction))):
             await interaction.response.send_message(errore, ephemeral=True)
             return
         if not await voice_temp_repo.aggiungi_generatore(
@@ -578,19 +578,15 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
             return
         config = await voice_temp_repo.get_config(interaction.guild.id)
         embed = discord.Embed(
-            title=config.pannello_titolo or "🔊 Vocali temporanei",
-            description=config.pannello_testo
-            or (
-                "Premi il bottone per crearti un canale vocale personale "
-                "senza essere spostato automaticamente."
-            ),
+            title=config.pannello_titolo or await testo_per(interaction, "voicetemp_pannello_titolo", pubblica=True),
+            description=config.pannello_testo or await testo_per(interaction, "voicetemp_pannello_testo", pubblica=True),
             color=(
                 discord.Color(config.pannello_colore)
                 if config.pannello_colore is not None
                 else discord.Color.blurple()
             ),
         )
-        await interaction.response.send_message(embed=embed, view=CreateVoiceView())
+        await interaction.response.send_message(embed=embed, view=CreateVoiceView(await lingua_interazione(interaction, pubblica=True)))
 
     @comando_di_gruppo(
         "admin-vocali",
@@ -749,7 +745,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
                 ephemeral=True, allowed_mentions=discord.AllowedMentions.none(),
             )
             return
-        if nome is not None and (errore := errore_modello_nome(nome)):
+        if nome is not None and (errore := errore_modello_nome(nome, await lingua_interazione(interaction))):
             await interaction.response.send_message(errore, ephemeral=True)
             return
         colore = config.pannello_colore
@@ -882,7 +878,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
         try:
             await channel.edit(user_limit=limit)
         except discord.HTTPException:
-            await interaction.response.send_message(MESSAGGIO_ERRORE_DISCORD, ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "voicetemp_errore_discord"), ephemeral=True)
             return
         testo = (
             await testo_guild(interaction.guild, "voicetemp_nessun_limite") if limit == 0
@@ -907,10 +903,10 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
                 interaction.guild.default_role, overwrite=overwrite
             )
         except discord.HTTPException:
-            await interaction.response.send_message(MESSAGGIO_ERRORE_DISCORD, ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "voicetemp_errore_discord"), ephemeral=True)
             return
         await interaction.response.send_message(await testo_per(interaction, "voicetemp_canale_bloccato", pubblica=True))
-        await _registra(interaction.guild, f"🔒 {interaction.user.mention} ha bloccato {channel.mention}.")
+        await _registra(interaction.guild, await testo_guild(interaction.guild, "voicetemp_log_bloccato", utente=interaction.user.mention, canale=channel.mention))
 
     @comando_di_gruppo("vocali", nome="unlock", descrizione="Sblocca il canale.")
     async def unlock(self, interaction: discord.Interaction) -> None:
@@ -931,14 +927,14 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
             # (un lock dopo deve salvare il valore vero).
             if era_bloccato:
                 await voice_temp_repo.segna_bloccato(channel.id, prima)
-            await interaction.response.send_message(MESSAGGIO_ERRORE_DISCORD, ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "voicetemp_errore_discord"), ephemeral=True)
             return
         await interaction.response.send_message(await testo_per(interaction, "voicetemp_canale_sbloccato", pubblica=True))
-        await _registra(interaction.guild, f"🔓 {interaction.user.mention} ha sbloccato {channel.mention}.")
+        await _registra(interaction.guild, await testo_guild(interaction.guild, "voicetemp_log_sbloccato", utente=interaction.user.mention, canale=channel.mention))
 
     @staticmethod
     def _puo_espellere(
-        interaction: discord.Interaction, member: discord.Member
+        interaction: discord.Interaction, member: discord.Member, lingua: str = "it"
     ) -> tuple[bool, str]:
         """
         Gerarchia dei ruoli (stessa regola della moderazione) più una
@@ -959,7 +955,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
         if not e_staff and (
             perm.administrator or perm.moderate_members or perm.kick_members or perm.ban_members
         ):
-            return False, "Non puoi espellere un amministratore o un moderatore dal tuo canale."
+            return False, t("voicetemp_non_espellere_admin", lingua)
         return True, ""
 
     @comando_di_gruppo("vocali", nome="kick", descrizione="Espelli un utente dal tuo canale.")
@@ -974,18 +970,19 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
                 ephemeral=True,
             )
             return
-        permesso, motivo = self._puo_espellere(interaction, member)
+        permesso, motivo = self._puo_espellere(interaction, member, await lingua_interazione(interaction))
         if not permesso:
             await interaction.response.send_message(motivo, ephemeral=True)
             return
         try:
             await member.move_to(None, reason="Espulso dal proprietario del canale")
         except discord.HTTPException:
-            await interaction.response.send_message(MESSAGGIO_ERRORE_DISCORD, ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "voicetemp_errore_discord"), ephemeral=True)
             return
         await interaction.response.send_message(await testo_per(interaction, "voicetemp_espulso_dal_canale", pubblica=True, mention=member.mention))
         await _registra(
-            interaction.guild, f"👢 {interaction.user.mention} ha espulso {member.mention} da {channel.mention}."
+            interaction.guild,
+            await testo_guild(interaction.guild, "voicetemp_log_espulso", utente=interaction.user.mention, membro=member.mention, canale=channel.mention),
         )
 
     async def _assegna_proprieta(
@@ -1009,7 +1006,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
             )
         except discord.HTTPException:
             await voice_temp_repo.cambia_proprietario(channel.id, member.id, vecchio_id)
-            await interaction.response.send_message(MESSAGGIO_ERRORE_DISCORD, ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "voicetemp_errore_discord"), ephemeral=True)
             return False
 
         # Al vecchio proprietario i permessi vanno tolti. Se è uscito
@@ -1059,7 +1056,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
             await testo_per(interaction, "voicetemp_il_nuovo_proprietario_del_canale", pubblica=True, mention=interaction.user.mention),
             allowed_mentions=discord.AllowedMentions.none(),
         )
-        await _registra(interaction.guild, f"👑 {interaction.user.mention} ha preso {channel.mention}.")
+        await _registra(interaction.guild, await testo_guild(interaction.guild, "voicetemp_log_preso", utente=interaction.user.mention, canale=channel.mention))
 
     @comando_di_gruppo("vocali", nome="permit", descrizione="Permetti a un utente o a un ruolo di entrare anche se il canale è bloccato.")
     @app_commands.describe(member="L'utente o il ruolo da ammettere")
@@ -1076,7 +1073,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
             overwrite.update(connect=True, view_channel=True)
             await channel.set_permissions(member, overwrite=overwrite, reason="Ammesso dal proprietario del vocale")
         except discord.HTTPException:
-            await interaction.response.send_message(MESSAGGIO_ERRORE_DISCORD, ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "voicetemp_errore_discord"), ephemeral=True)
             return
         await interaction.response.send_message(
             await testo_per(interaction, "voicetemp_puo_entrare_nel_canale", pubblica=True, mention=member.mention), allowed_mentions=discord.AllowedMentions.none()
@@ -1108,7 +1105,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
             )
             return
         else:
-            permesso, motivo = self._puo_espellere(interaction, member)
+            permesso, motivo = self._puo_espellere(interaction, member, await lingua_interazione(interaction))
             if not permesso:
                 await interaction.response.send_message(motivo, ephemeral=True)
                 return
@@ -1121,13 +1118,14 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
                 if m.voice is not None and m.voice.channel is not None and m.voice.channel.id == channel.id and m.id != interaction.user.id:
                     await m.move_to(None, reason="Escluso dal proprietario del canale")
         except discord.HTTPException:
-            await interaction.response.send_message(MESSAGGIO_ERRORE_DISCORD, ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "voicetemp_errore_discord"), ephemeral=True)
             return
         await interaction.response.send_message(
             await testo_per(interaction, "voicetemp_non_puo_piu_entrare_nel", pubblica=True, mention=member.mention), allowed_mentions=discord.AllowedMentions.none()
         )
         await _registra(
-            interaction.guild, f"⛔ {interaction.user.mention} ha escluso {member.mention} da {channel.mention}."
+            interaction.guild,
+            await testo_guild(interaction.guild, "voicetemp_log_escluso", utente=interaction.user.mention, membro=member.mention, canale=channel.mention),
         )
 
     @comando_di_gruppo("vocali", nome="bitrate", descrizione="Imposta la qualità audio del canale (kbps).")
@@ -1147,7 +1145,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
         try:
             await channel.edit(bitrate=kbps * 1000)
         except discord.HTTPException:
-            await interaction.response.send_message(MESSAGGIO_ERRORE_DISCORD, ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "voicetemp_errore_discord"), ephemeral=True)
             return
         await interaction.response.send_message(await testo_per(interaction, "voicetemp_qualita_audio_impostata_kbps", pubblica=True, kbps=kbps))
 
@@ -1174,7 +1172,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
                 overwrite=None if overwrite.is_empty() else overwrite,
             )
         except discord.HTTPException:
-            await interaction.followup.send(MESSAGGIO_ERRORE_DISCORD, ephemeral=True)
+            await interaction.followup.send(await testo_per(interaction, "voicetemp_errore_discord"), ephemeral=True)
             return
         await interaction.followup.send(await testo_per(interaction, "voicetemp_canale_nascosto", pubblica=True) if nascosto else await testo_per(interaction, "voicetemp_canale_di_nuovo_visibile", pubblica=True))
 
@@ -1205,12 +1203,14 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
                 max_age=86_400, max_uses=1, unique=True, reason="Invito al vocale temporaneo"
             )
         except discord.HTTPException:
-            await interaction.followup.send(MESSAGGIO_ERRORE_DISCORD, ephemeral=True)
+            await interaction.followup.send(await testo_per(interaction, "voicetemp_errore_discord"), ephemeral=True)
             return
         try:
             await member.send(
-                f"{interaction.user.display_name} ti invita nel canale vocale "
-                f"**{channel.name}** di **{interaction.guild.name}**: {invito.url}"[:2000]
+                t(
+                    "voicetemp_invito_dm", await lingua_risposta(interaction.guild.id, member.id),
+                    nome=interaction.user.display_name, canale=channel.name, server=interaction.guild.name, url=invito.url,
+                )[:2000]
             )
         except discord.HTTPException:
             await interaction.followup.send(
@@ -1278,7 +1278,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
         )
         await _registra(
             interaction.guild,
-            f"👑 {interaction.user.mention} ha passato {channel.mention} a {member.mention}.",
+            await testo_guild(interaction.guild, "voicetemp_log_passato", utente=interaction.user.mention, canale=channel.mention, membro=member.mention),
         )
 
     # ================================================================
@@ -1350,7 +1350,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
             logger.warning("Stanza di scorta %s non assegnata a %s.", channel.id, member.id)
             return False
         await _annuncia_canale(guild, member, channel, config)
-        await _registra(guild, f"🔊 {member.mention} ha preso {channel.mention}.", config)
+        await _registra(guild, await testo_guild(guild, "voicetemp_log_scorta", utente=member.mention, canale=channel.mention), config)
         return True
 
     async def _cleanup_tracked_channel(self, guild: discord.Guild, channel_id: int) -> None:
@@ -1449,7 +1449,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
                     )
                     return
                 await voice_temp_repo.unregister_channel(before_channel_id)
-                await _registra(guild, f"🗑️ Vocale **{before.channel.name}** eliminato: era vuoto.")
+                await _registra(guild, await testo_guild(guild, "voicetemp_log_eliminato", nome=before.channel.name))
                 await self._assicura_scorta(guild)
 
 

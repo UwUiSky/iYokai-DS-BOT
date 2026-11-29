@@ -13,6 +13,8 @@ valori semplici prima di chiamare queste funzioni.
 
 from __future__ import annotations
 
+from core.i18n import t
+
 
 def is_generator_join(
     after_channel_id: int | None, generator_channel_id: int | None
@@ -106,24 +108,24 @@ MAX_NOME_CANALE = 100  # limite di Discord (LIM-3)
 MAX_MODELLO_NOME = 90
 
 
-def errore_modello_nome(modello: str) -> str | None:
-    """Messaggio d'errore se il modello non si può usare, altrimenti None."""
+def errore_modello_nome(modello: str, lingua: str = "it") -> str | None:
+    """Messaggio d'errore (nella lingua richiesta) se il modello non si può usare, altrimenti None."""
     import string
 
     try:
         pezzi = [(campo, spec, conv) for _, campo, spec, conv in string.Formatter().parse(modello) if campo is not None]
     except ValueError:
-        return "Il modello ha una graffa non chiusa."
+        return t("voicetemp_modello_graffa", lingua)
     # Niente specifiche di formato ({numero:>999999}) né conversioni:
     # una larghezza enorme bloccherebbe il bot per costruire il nome.
     if any(spec or conv for _, spec, conv in pezzi):
-        return "Nei segnaposto scrivi solo {utente} o {numero}, senza «:» o «!»."
+        return t("voicetemp_modello_formato", lingua, _=0)  # con un valore le doppie graffe diventano singole
     campi = [campo for campo, _, _ in pezzi]
     sconosciuti = sorted({c for c in campi if c not in SEGNAPOSTO_NOME})
     if sconosciuti:
-        return "Segnaposto non validi: " + ", ".join(sconosciuti) + ". Usa {utente} e {numero}."
+        return t("voicetemp_modello_sconosciuti", lingua, elenco=", ".join(sconosciuti))
     if not nome_da_modello(modello, "x", 1).strip():
-        return "Il nome risultante è vuoto."
+        return t("voicetemp_modello_vuoto", lingua)
     return None
 
 

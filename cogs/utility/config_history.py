@@ -263,15 +263,36 @@ def _intero_tra(minimo: int, massimo: int):
     )
 
 
+class DescrizioneTipo(str):
+    """
+    Come si descrive il valore giusto di un tipo. È una stringa (il testo italiano, come prima) che porta
+    anche la chiave: `testo(lingua)` la scrive nella lingua di chi legge.
+    """
+
+    chiave: str
+    valori: dict
+
+    def __new__(cls, chiave: str, **valori):
+        oggetto = super().__new__(cls, tr(chiave, "it", **valori))
+        oggetto.chiave, oggetto.valori = chiave, valori
+        return oggetto
+
+    def testo(self, lingua: str | None = None) -> str:
+        return tr(self.chiave, lingua, **self.valori)
+
+
+_d = DescrizioneTipo
+
+
 # Per ogni tipo di SETTINGS_SCHEMA: il controllo e come descriverlo.
 CONTROLLI_PER_TIPO = {
-    "id": (_e_un_id, "un ID numerico"),
-    "lista_id": (_e_una_lista_di_id, "un elenco di ID numerici"),
+    "id": (_e_un_id, _d("cfg_desc_id")),
+    "lista_id": (_e_una_lista_di_id, _d("cfg_desc_lista_id")),
     "lista_comandi": (
         lambda valore: isinstance(valore, list)
         and len(valore) <= MAX_ID_IN_LISTA
         and all(isinstance(v, str) and 0 < len(v) <= 100 for v in valore),
-        "un elenco di percorsi di comandi",
+        _d("cfg_desc_lista_comandi"),
     ),
     "mappa_ruoli": (
         lambda valore: isinstance(valore, dict)
@@ -280,83 +301,83 @@ CONTROLLI_PER_TIPO = {
             isinstance(k, str) and 0 < len(k) <= 100 and _e_una_lista_di_id(v) and 0 < len(v) <= 10
             for k, v in valore.items()
         ),
-        "un elenco comando → al massimo 10 ID di ruolo (fino a 100 comandi)",
+        _d("cfg_desc_mappa_ruoli"),
     ),
-    "bool": (lambda valore: isinstance(valore, bool), "true oppure false"),
+    "bool": (lambda valore: isinstance(valore, bool), _d("cfg_desc_scelte", prime="true", ultima="false")),
     "modalita_link_inviti": (
         lambda valore: valore in ("tutti", "crea_invito", "ruolo", "spento"),
-        "tutti, crea_invito, ruolo oppure spento",
+        _d("cfg_desc_scelte", prime="tutti, crea_invito, ruolo", ultima="spento"),
     ),
     "modalita_restore": (
         lambda valore: valore in (MODE_VERIFY_OAUTH, MODE_ON_DEMAND_OAUTH, MODE_CLASSIC_INVITE),
-        "una modalità di restore valida",
+        _d("cfg_desc_modalita_restore"),
     ),
-    "livello_backup": (lambda valore: valore in LIVELLI_BACKUP, "admin_tutto, admin_crea oppure solo_owner"),
-    "captcha_tipo": (lambda valore: valore in ("testo", "immagine"), "«testo» oppure «immagine»"),
+    "livello_backup": (lambda valore: valore in LIVELLI_BACKUP, _d("cfg_desc_scelte", prime="admin_tutto, admin_crea", ultima="solo_owner")),
+    "captcha_tipo": (lambda valore: valore in ("testo", "immagine"), _d("cfg_desc_scelte", prime="«testo»", ultima="«immagine»")),
     "azione_verifica": (
-        lambda valore: valore in ("niente", "quarantena", "kick", "ban"), "niente, quarantena, kick oppure ban"
+        lambda valore: valore in ("niente", "quarantena", "kick", "ban"), _d("cfg_desc_scelte", prime="niente, quarantena, kick", ultima="ban")
     ),
-    "paesi_iso": (paesi_validi, "fino a 10 codici paese di 2 lettere separati da virgola (es. IT, CH), o vuoto"),
-    "azione_immagini": (lambda valore: valore in ("cancella", "avvisa", "timeout"), "cancella, avvisa oppure timeout"),
-    "azione_eta": (lambda valore: valore in ("attendi", "kick"), "attendi oppure kick"),
-    "epoch": (_intero_tra(0, 4_102_444_800), "un istante in secondi, tra 0 e il 2100"),
-    "data_iso": (_e_una_data_iso, "una data in formato ISO"),
+    "paesi_iso": (paesi_validi, _d("cfg_desc_paesi_iso")),
+    "azione_immagini": (lambda valore: valore in ("cancella", "avvisa", "timeout"), _d("cfg_desc_scelte", prime="cancella, avvisa", ultima="timeout")),
+    "azione_eta": (lambda valore: valore in ("attendi", "kick"), _d("cfg_desc_scelte", prime="attendi", ultima="kick")),
+    "epoch": (_intero_tra(0, 4_102_444_800), _d("cfg_desc_epoch")),
+    "data_iso": (_e_una_data_iso, _d("cfg_desc_data_iso")),
     "automod_emergenza": (
         lambda valore: isinstance(valore, dict)
         and set(valore) <= {"menzioni_soglia", "menzioni_secondi", "menzioni_minuti", "panico", "panico_utenti"}
         and all(isinstance(v, (int, bool)) for v in valore.values()),
-        "le scelte di emergenza dell'AutoMod (soglie in numeri, panico true o false)",
+        _d("cfg_desc_automod_emergenza"),
     ),
     "aspetto_casi": (
         lambda valore: isinstance(valore, dict)
         and len(valore) <= 12
         and all(isinstance(k, str) and isinstance(v, dict) and len(v) <= 2 for k, v in valore.items()),
-        "colore e icona per tipo di caso",
+        _d("cfg_desc_aspetto_casi"),
     ),
-    "int_4_8": (_intero_tra(4, 8), "un intero tra 4 e 8"),
-    "captcha_misura": (lambda valore: valore in ("piccola", "media", "grande"), "piccola, media oppure grande"),
-    "int_0_200": (_intero_tra(0, 200), "un intero tra 0 e 200"),
-    "int_0_365": (_intero_tra(0, 365), "un intero tra 0 e 365"),
-    "int_0_3600": (_intero_tra(0, 3600), "un intero tra 0 e 3600"),
-    "int_0_600": (_intero_tra(0, 600), "un intero tra 0 e 600"),
-    "colore": (_intero_tra(0, 0xFFFFFF), "un colore come numero tra 0 e 16777215"),
-    "int_1_5": (_intero_tra(1, 5), "un intero tra 1 e 5"),
-    "int_0_60": (_intero_tra(0, 60), "un intero tra 0 e 60"),
-    "testo_300": (lambda valore: isinstance(valore, str) and len(valore) <= 300, "un testo fino a 300 caratteri"),
-    "testo_1500": (lambda valore: valore is None or (isinstance(valore, str) and len(valore) <= 1500), "un testo fino a 1500 caratteri"),
-    "testo_500": (lambda valore: valore is None or (isinstance(valore, str) and len(valore) <= 500), "un testo fino a 500 caratteri"),
-    "testo_150": (lambda valore: isinstance(valore, str) and len(valore) <= 150, "un testo fino a 150 caratteri"),
-    "int_1_100": (_intero_tra(1, 100), "un intero tra 1 e 100"),
-    "int_1_20": (_intero_tra(1, 20), "un intero tra 1 e 20"),
-    "int_1_1440": (_intero_tra(1, 1440), "un intero tra 1 e 1440"),
-    "int_1_40320": (_intero_tra(1, 40320), "un intero tra 1 e 40320"),
-    "int_0_1440": (_intero_tra(0, 1440), "un intero tra 0 e 1440"),
+    "int_4_8": (_intero_tra(4, 8), _d("cfg_desc_intero", minimo=4, massimo=8)),
+    "captcha_misura": (lambda valore: valore in ("piccola", "media", "grande"), _d("cfg_desc_scelte", prime="piccola, media", ultima="grande")),
+    "int_0_200": (_intero_tra(0, 200), _d("cfg_desc_intero", minimo=0, massimo=200)),
+    "int_0_365": (_intero_tra(0, 365), _d("cfg_desc_intero", minimo=0, massimo=365)),
+    "int_0_3600": (_intero_tra(0, 3600), _d("cfg_desc_intero", minimo=0, massimo=3600)),
+    "int_0_600": (_intero_tra(0, 600), _d("cfg_desc_intero", minimo=0, massimo=600)),
+    "colore": (_intero_tra(0, 0xFFFFFF), _d("cfg_desc_colore")),
+    "int_1_5": (_intero_tra(1, 5), _d("cfg_desc_intero", minimo=1, massimo=5)),
+    "int_0_60": (_intero_tra(0, 60), _d("cfg_desc_intero", minimo=0, massimo=60)),
+    "testo_300": (lambda valore: isinstance(valore, str) and len(valore) <= 300, _d("cfg_desc_testo", n=300)),
+    "testo_1500": (lambda valore: valore is None or (isinstance(valore, str) and len(valore) <= 1500), _d("cfg_desc_testo", n=1500)),
+    "testo_500": (lambda valore: valore is None or (isinstance(valore, str) and len(valore) <= 500), _d("cfg_desc_testo", n=500)),
+    "testo_150": (lambda valore: isinstance(valore, str) and len(valore) <= 150, _d("cfg_desc_testo", n=150)),
+    "int_1_100": (_intero_tra(1, 100), _d("cfg_desc_intero", minimo=1, massimo=100)),
+    "int_1_20": (_intero_tra(1, 20), _d("cfg_desc_intero", minimo=1, massimo=20)),
+    "int_1_1440": (_intero_tra(1, 1440), _d("cfg_desc_intero", minimo=1, massimo=1440)),
+    "int_1_40320": (_intero_tra(1, 40320), _d("cfg_desc_intero", minimo=1, massimo=40320)),
+    "int_0_1440": (_intero_tra(0, 1440), _d("cfg_desc_intero", minimo=0, massimo=1440)),
     "modalita_risposte_mod": (
-        lambda valore: valore in ("normale", "compatta", "cancella-dopo"), "normale, compatta oppure cancella-dopo"
+        lambda valore: valore in ("normale", "compatta", "cancella-dopo"), _d("cfg_desc_scelte", prime="normale, compatta", ultima="cancella-dopo")
     ),
-    "paese_iso": (lambda valore: paese_valido(valore) is not None, "un codice paese di 2 lettere (es. TR)"),
-    "modo_coda": (lambda valore: valore in ("normale", "equa"), "normale oppure equa"),
+    "paese_iso": (lambda valore: paese_valido(valore) is not None, _d("cfg_desc_paese_iso")),
+    "modo_coda": (lambda valore: valore in ("normale", "equa"), _d("cfg_desc_scelte", prime="normale", ultima="equa")),
     "fonte_ricerca": (lambda valore: valore in FONTI_DI_RICERCA, ", ".join(FONTI_DI_RICERCA)),
-    "int_5_300": (_intero_tra(5, 300), "un intero tra 5 e 300"),
-    "int_0_7": (_intero_tra(0, 7), "un intero tra 0 e 7"),
-    "int_0_100000": (_intero_tra(0, 100_000), "un intero tra 0 e 100000"),
-    "int_50_100000": (_intero_tra(50, 100_000), "un intero tra 50 e 100000"),
+    "int_5_300": (_intero_tra(5, 300), _d("cfg_desc_intero", minimo=5, massimo=300)),
+    "int_0_7": (_intero_tra(0, 7), _d("cfg_desc_intero", minimo=0, massimo=7)),
+    "int_0_100000": (_intero_tra(0, 100_000), _d("cfg_desc_intero", minimo=0, massimo=100000)),
+    "int_50_100000": (_intero_tra(50, 100_000), _d("cfg_desc_intero", minimo=50, massimo=100000)),
     "punizione_trappola": (lambda valore: valore in PUNIZIONI_TRAPPOLA, ", ".join(PUNIZIONI_TRAPPOLA)),
-    "durata_timeout": (_intero_tra(MIN_TIMEOUT, MAX_TIMEOUT), "secondi tra 60 e 2419200 (28 giorni)"),
+    "durata_timeout": (_intero_tra(MIN_TIMEOUT, MAX_TIMEOUT), _d("cfg_desc_durata_timeout", minimo=60, massimo=2419200, giorni=28)),
     "lista_parole": (
         lambda valore: isinstance(valore, list)
         and len(valore) <= 100
         and all(isinstance(v, str) and 0 < len(v) <= 60 for v in valore),
-        "un elenco di al massimo 100 parole (60 caratteri l'una)",
+        _d("cfg_desc_lista_parole", n=100, lunghezza=60),
     ),
     "azioni_dm": (
         lambda valore: isinstance(valore, list) and all(v in AZIONI_CON_DM for v in valore),
-        "un elenco di azioni tra " + ", ".join(AZIONI_CON_DM),
+        _d("cfg_desc_azioni_dm", elenco=", ".join(AZIONI_CON_DM)),
     ),
 }
 
 
-def _elenco_nomi(nomi) -> str:
+def _elenco_nomi(nomi, lingua: str = "it") -> str:
     """
     Primi nomi di un elenco, resi innocui per un messaggio Discord: solo
     ASCII (niente \\u0000 o surrogati isolati), accorciati, senza backtick.
@@ -366,31 +387,28 @@ def _elenco_nomi(nomi) -> str:
         ascii(str(nome)[:40]).replace("`", "'") for nome in nomi[:MAX_NOMI_NEL_MESSAGGIO]
     ]
     altri = len(nomi) - len(mostrati)
-    return ", ".join(mostrati) + (f" e altri {altri}" if altri > 0 else "")
+    return ", ".join(mostrati) + (tr("cfg_e_altri", lingua, n=altri) if altri > 0 else "")
 
 
-def _errore_settings(settings: dict) -> str | None:
+def _errore_settings(settings: dict, lingua: str = "it") -> str | None:
     sconosciute = [chiave for chiave in settings if chiave not in SETTINGS_SCHEMA]
     if sconosciute:
-        return f"`settings` contiene chiavi sconosciute: {_elenco_nomi(sconosciute)}."
+        return tr("cfg_err_chiavi_sconosciute", lingua, elenco=_elenco_nomi(sconosciute, lingua))
     for chiave, valore in settings.items():
         controllo, descrizione = CONTROLLI_PER_TIPO[SETTINGS_SCHEMA[chiave]]
         if not controllo(valore):
-            return f"Il valore di `{chiave}` non è valido: deve essere {descrizione}."
+            return tr("cfg_err_valore", lingua, chiave=chiave, descrizione=descrizione.testo(lingua) if isinstance(descrizione, DescrizioneTipo) else descrizione)
     return None
 
 
-def errore_ruoli_del_bot(guild: discord.Guild, settings: dict) -> str | None:
+def errore_ruoli_del_bot(guild: discord.Guild, settings: dict, lingua: str = "it") -> str | None:
     """
     Le chiavi dei ruoli admin/mod/modban devono essere ruoli veri di
     QUESTO server: l'id del server (@everyone) farebbe passare tutti.
     """
     for chiave in CHIAVI_RUOLI:
         if chiave in settings and not ruolo_valido_per_server(guild, settings[chiave]):
-            return (
-                f"Il valore di `{chiave}` non è valido: deve essere "
-                f"un ruolo esistente di questo server."
-            )
+            return tr("cfg_err_ruolo", lingua, chiave=chiave)
     return None
 
 
@@ -414,17 +432,17 @@ async def errore_cambio_ruolo_admin(guild: discord.Guild, autore, settings: dict
 CHIAVI_SOLO_PROPRIETARIO = (SETTING_LIVELLO_BACKUP, SETTING_RUOLI_IMMUNI, "automod_parole_base")
 
 
-async def errore_chiavi_solo_proprietario(guild: discord.Guild, autore, settings: dict) -> str | None:
+async def errore_chiavi_solo_proprietario(guild: discord.Guild, autore, settings: dict, lingua: str = "it") -> str | None:
     """Rifiuta il cambio di una chiave riservata al proprietario se chi lo chiede non lo è."""
     if getattr(autore, "id", None) == guild.owner_id:
         return None
     for chiave in CHIAVI_SOLO_PROPRIETARIO:
         if chiave in settings and settings[chiave] != await db.get_guild_setting(guild.id, chiave):
-            return f"`{chiave}` lo può cambiare solo il proprietario del server."
+            return tr("cfg_err_proprietario", lingua, chiave=chiave)
     return None
 
 
-def errore_schema_import(dati) -> str | None:
+def errore_schema_import(dati, lingua: str = "it") -> str | None:
     """
     Controlla lo schema di un file per /admin-bot-config import PRIMA di scrivere.
     Restituisce il motivo del rifiuto in italiano, oppure None se valido.
@@ -432,25 +450,25 @@ def errore_schema_import(dati) -> str | None:
     vengono ignorati): meglio nessuna modifica che un import a metà.
     """
     if not isinstance(dati, dict) or not {"modules", "settings", "language"} <= dati.keys():
-        return "Il file non ha il formato atteso (mancano modules/settings/language)."
+        return tr("cfg_err_formato", lingua)
     modules, settings, language = dati["modules"], dati["settings"], dati["language"]
     if not isinstance(modules, dict) or not all(
         isinstance(attivo, bool) for attivo in modules.values()
     ):
-        return "`modules` deve essere un elenco nome → true/false."
+        return tr("cfg_err_modules_tipo", lingua)
     sconosciuti = [nome for nome in modules if registry.get(nome) is None]
     if sconosciuti:
-        return f"`modules` contiene moduli sconosciuti: {_elenco_nomi(sconosciuti)}."
+        return tr("cfg_err_modules_sconosciuti", lingua, elenco=_elenco_nomi(sconosciuti, lingua))
     if not isinstance(settings, dict):
-        return "`settings` deve essere un elenco chiave → valore."
+        return tr("cfg_err_settings_tipo", lingua)
     if not isinstance(language, str) or language not in lingue_disponibili():
-        return f"Lingua non supportata. Ammesse: {', '.join(lingue_disponibili())}."
-    return _errore_settings(settings)
+        return tr("cfg_err_lingua", lingua, elenco=", ".join(lingue_disponibili()))
+    return _errore_settings(settings, lingua)
 
 
 def _rifiuta_costante(nome: str):
     """json.loads accetta NaN e Infinity, che non sono JSON e PostgreSQL rifiuta."""
-    raise ValueError(f"costante non ammessa: {nome}")
+    raise ValueError(f"unsupported constant: {nome}")  # il file non è JSON: chi lo importa vede un testo generico
 
 
 def leggi_json_import(grezzo: bytes):
@@ -497,49 +515,47 @@ def _chiavi_diverse(prima: dict, dopo: dict) -> list[str]:
     return sorted(chiave for chiave in tutte if prima.get(chiave) != dopo.get(chiave))
 
 
-def _riassunto_cambi(nome: str, prima: dict, dopo: dict) -> str:
-    """Es. "32 moduli ('anti_nuke', 'automod' e altri 30)"."""
+def _riassunto_cambi(nome: str, prima: dict, dopo: dict, lingua: str = "it") -> str:
+    """Es. "32 moduli ('anti_nuke', 'automod' e altri 30)". `nome` è «moduli» o «impostazioni»."""
     diverse = _chiavi_diverse(prima, dopo)
     if not diverse:
-        return f"0 {nome}"
-    return f"{len(diverse)} {nome} ({_elenco_nomi(diverse)})"
+        return tr(f"cfg_cambi_{nome}_zero", lingua)
+    return tr(f"cfg_cambi_{nome}", lingua, n=len(diverse), elenco=_elenco_nomi(diverse, lingua))
 
 
-def testo_conferma_rollback(entry) -> str:
+def testo_conferma_rollback(entry, lingua: str = "it") -> str:
     """Domanda di conferma di /admin-bot-config rollback, sempre sotto il limite di Discord."""
     vecchio, nuovo = entry.old_value, entry.new_value
     if _e_una_configurazione_intera(vecchio) and _e_una_configurazione_intera(nuovo):
-        testo = (
-            f"Confermi di voler ripristinare l'intera configurazione a com'era prima di "
-            f"questo `{entry.change_type}`? Cambiano "
-            f"{_riassunto_cambi('moduli', nuovo['modules'], vecchio['modules'])} e "
-            f"{_riassunto_cambi('impostazioni', nuovo['settings'], vecchio['settings'])}; "
-            f"lingua: {_format_value(nuovo.get('language'))} → "
-            f"{_format_value(vecchio.get('language'))}."
+        testo = tr(
+            "cfg_conferma_intera", lingua, tipo=entry.change_type,
+            moduli=_riassunto_cambi("moduli", nuovo["modules"], vecchio["modules"], lingua),
+            impostazioni=_riassunto_cambi("impostazioni", nuovo["settings"], vecchio["settings"], lingua),
+            lingua_nuova=_format_value(nuovo.get("language")), lingua_vecchia=_format_value(vecchio.get("language")),
         )
     else:
-        testo = (
-            f"Confermi di voler ripristinare `{_tronca(entry.key_name, MAX_CARATTERI_VALORE)}` a "
-            f"{_format_value(vecchio)} (era {_format_value(nuovo)})?"
+        testo = tr(
+            "cfg_conferma_voce", lingua, chiave=_tronca(entry.key_name, MAX_CARATTERI_VALORE),
+            nuovo=_format_value(vecchio), vecchio=_format_value(nuovo),
         )
     return _tronca(testo, MAX_CARATTERI_CONFERMA)
 
 
-def righe_storico(voci) -> str:
+def righe_storico(voci, lingua: str = "it") -> str:
     """
     Una riga per voce, dalla più recente. Se non stanno tutte nella
     descrizione di un embed ci si ferma prima e lo si dice.
     """
     righe, lunghezza = [], 0
     for voce in voci:
-        autore = f"<@{voce.changed_by}>" if voce.changed_by else "sconosciuto"
+        autore = f"<@{voce.changed_by}>" if voce.changed_by else tr("cfg_storico_sconosciuto", lingua)
         riga = (
             f"`#{voce.id}` **{voce.change_type}** "
             f"`{_tronca(voce.key_name, MAX_CARATTERI_VALORE)}`: "
             f"{_format_value(voce.old_value)} → {_format_value(voce.new_value)} — {autore}"
         )
         if lunghezza + len(riga) + 1 > MAX_CARATTERI_STORICO:
-            righe.append(f"… e altre {len(voci) - len(righe)} voci più vecchie.")
+            righe.append(tr("cfg_storico_altre", lingua, n=len(voci) - len(righe)))
             break
         righe.append(riga)
         lunghezza += len(riga) + 1
@@ -554,12 +570,14 @@ class RollbackConfirmView(BaseView):
     AppealActionsView in cogs/security/spam_trap.py).
     """
 
-    def __init__(self, entry_id: int, requested_by_id: int) -> None:
+    def __init__(self, entry_id: int, requested_by_id: int, lingua: str = "it") -> None:
         super().__init__(timeout=60)
         self.entry_id = entry_id
         self.requested_by_id = requested_by_id
+        self.confirm.label = tr("cfg_btn_conferma_rollback", lingua)
+        self.cancel.label = tr("cfg_btn_annulla", lingua)
 
-    async def _errore_ruoli_da_ripristinare(self, guild, autore) -> str | None:
+    async def _errore_ruoli_da_ripristinare(self, guild, autore, lingua: str = "it") -> str | None:
         """
         Il rollback non deve rimettere un ruolo del bot non valido (vedi
         errore_ruoli_del_bot), né un ruolo admin scelto da chi non può (D28).
@@ -575,12 +593,12 @@ class RollbackConfirmView(BaseView):
         else:
             return None
         return (
-            errore_ruoli_del_bot(guild, da_ripristinare)
+            errore_ruoli_del_bot(guild, da_ripristinare, lingua)
             or await errore_cambio_ruolo_admin(guild, autore, da_ripristinare)
-            or await errore_chiavi_solo_proprietario(guild, autore, da_ripristinare)
+            or await errore_chiavi_solo_proprietario(guild, autore, da_ripristinare, lingua)
         )
 
-    @discord.ui.button(label="Conferma rollback", style=discord.ButtonStyle.danger)
+    @discord.ui.button(style=discord.ButtonStyle.danger)
     async def confirm(
         self, interaction: discord.Interaction, button: discord.ui.Button
     ) -> None:
@@ -590,7 +608,7 @@ class RollbackConfirmView(BaseView):
             )
             return
 
-        errore = await self._errore_ruoli_da_ripristinare(interaction.guild, interaction.user)
+        errore = await self._errore_ruoli_da_ripristinare(interaction.guild, interaction.user, await lingua_interazione(interaction))
         if errore is not None:
             for child in self.children:
                 child.disabled = True
@@ -623,7 +641,7 @@ class RollbackConfirmView(BaseView):
                 content=await testo_per(interaction, "cfg_rollback_impossibile"), view=self
             )
 
-    @discord.ui.button(label="Annulla", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def cancel(
         self, interaction: discord.Interaction, button: discord.ui.Button
     ) -> None:
@@ -646,12 +664,14 @@ class ResetConfirmView(BaseView):
     con un solo click.
     """
 
-    def __init__(self, guild_id: int, requested_by_id: int) -> None:
+    def __init__(self, guild_id: int, requested_by_id: int, lingua: str = "it") -> None:
         super().__init__(timeout=60)
         self.guild_id = guild_id
         self.requested_by_id = requested_by_id
+        self.confirm.label = tr("cfg_btn_conferma_reset", lingua)
+        self.cancel.label = tr("cfg_btn_annulla", lingua)
 
-    @discord.ui.button(label="Conferma reset", style=discord.ButtonStyle.danger)
+    @discord.ui.button(style=discord.ButtonStyle.danger)
     async def confirm(
         self, interaction: discord.Interaction, button: discord.ui.Button
     ) -> None:
@@ -675,7 +695,7 @@ class ResetConfirmView(BaseView):
             view=self,
         )
 
-    @discord.ui.button(label="Annulla", style=discord.ButtonStyle.secondary)
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def cancel(
         self, interaction: discord.Interaction, button: discord.ui.Button
     ) -> None:
@@ -773,7 +793,7 @@ class ConfigHistoryCog(CogConGruppi, commands.Cog):
 
         embed = discord.Embed(
             title=await testo_per(interaction, "confighistor_storico_configurazione"),
-            description=righe_storico(voci),
+            description=righe_storico(voci, await lingua_interazione(interaction)),
             color=discord.Color.blurple(),
         )
         embed.set_footer(text=await testo_per(interaction, "confighistor_admin_config_rollback_id_annulla"))
@@ -801,9 +821,9 @@ class ConfigHistoryCog(CogConGruppi, commands.Cog):
             )
             return
 
-        view = RollbackConfirmView(entry_id, interaction.user.id)
+        view = RollbackConfirmView(entry_id, interaction.user.id, await lingua_interazione(interaction))
         await interaction.response.send_message(
-            testo_conferma_rollback(entry),
+            testo_conferma_rollback(entry, await lingua_interazione(interaction)),
             view=view,
             ephemeral=True,
         )
@@ -831,7 +851,7 @@ class ConfigHistoryCog(CogConGruppi, commands.Cog):
             await self._reset_dati(interaction, guild, annulla=annulla_dati)
             return
 
-        view = ResetConfirmView(guild.id, interaction.user.id)
+        view = ResetConfirmView(guild.id, interaction.user.id, await lingua_interazione(interaction))
         await interaction.response.send_message(
             await testo_per(interaction, "cfg_reset_chiedi"),
             view=view,
@@ -902,10 +922,7 @@ class ConfigHistoryCog(CogConGruppi, commands.Cog):
                 interaction,
                 contenuto.encode("utf-8"),
                 f"iyokai-config-{guild.id}.json",
-                contenuto=(
-                    "Configurazione esportata. Usa /admin-bot-config import su un altro server "
-                    "per applicarla (SOVRASCRIVE tutto ciò che c'è già)."
-                ),
+                contenuto=await testo_per(interaction, "cfg_export_fatto"),
                 dividi=False,
                 ephemeral=True,
             )
@@ -948,7 +965,8 @@ class ConfigHistoryCog(CogConGruppi, commands.Cog):
             )
             return
 
-        errore = errore_schema_import(dati) or errore_riferimenti(dati.get("riferimenti"))
+        lingua_imp = await lingua_interazione(interaction)
+        errore = errore_schema_import(dati, lingua_imp) or errore_riferimenti(dati.get("riferimenti"), lingua_imp)
         if errore is not None:
             await interaction.response.send_message(f"❌ {errore}", ephemeral=True)
             return
@@ -964,16 +982,16 @@ class ConfigHistoryCog(CogConGruppi, commands.Cog):
         da_controllare = {
             k: rimappa.settings.get(k, v) for k, v in dati["settings"].items() if k in CHIAVI_RUOLI
         }
-        errore = errore_ruoli_del_bot(guild, da_controllare)
+        errore = errore_ruoli_del_bot(guild, da_controllare, lingua_imp)
         if errore is not None:
             await interaction.response.send_message(f"❌ {errore}", ephemeral=True)
             return
         dati["settings"] = rimappa.settings
 
         errore = (
-            errore_ruoli_del_bot(guild, dati["settings"])
+            errore_ruoli_del_bot(guild, dati["settings"], lingua_imp)
             or await errore_cambio_ruolo_admin(guild, interaction.user, dati["settings"])
-            or await errore_chiavi_solo_proprietario(guild, interaction.user, dati["settings"])
+            or await errore_chiavi_solo_proprietario(guild, interaction.user, dati["settings"], lingua_imp)
         )
         if errore is not None:
             await interaction.response.send_message(f"❌ {errore}", ephemeral=True)

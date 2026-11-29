@@ -25,10 +25,10 @@ from discord.ext import commands
 
 from core import bot_roles
 from core import channel_router as router
-from core.channel_router import DESCRIZIONE_TIPO, SETTING_LOG_CHANNEL, TIPI_LOG, TIPO_EVENTI
+from core.channel_router import SETTING_LOG_CHANNEL, descrizione_tipo, TIPI_LOG, TIPO_EVENTI
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
-from core.i18n import lingua_interazione, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.message_log_logic import (
     GENERI_IGNORA,
     IGNORATI_MAX_PER_SERVER,
@@ -40,8 +40,8 @@ from core.message_log_logic import (
 )
 from core import log_forum_service
 from core.log_forum_logic import DIM_CANALI, DIM_CASI, MAX_POST_PER_DIMENSIONE
-from core.log_eventi_logic import INTERRUTTORI, spenti_da_scelta
-from core.log_personalizza_logic import FORMATI_DATA, FORMATO_DATA_BASE, FORMATO_MAX, testo_segnaposto
+from core.log_eventi_logic import INTERRUTTORI, etichetta_interruttore, spenti_da_scelta
+from core.log_personalizza_logic import FORMATI_DATA, FORMATO_DATA_BASE, FORMATO_MAX, etichetta_formato, testo_segnaposto
 from core.repositories.log_eventi_repo import log_eventi_repo
 from core.repositories.log_personalizza_repo import log_personalizza_repo
 from core.repositories.log_ignora_repo import log_ignora_repo
@@ -85,14 +85,14 @@ class VistaEventi(BaseView):
             min_values=0,
             max_values=len(INTERRUTTORI),
             options=[
-                discord.SelectOption(label=etichetta[:100], value=chiave, default=chiave not in spenti)
-                for chiave, (etichetta, _) in INTERRUTTORI.items()
+                discord.SelectOption(label=etichetta_interruttore(chiave, lingua)[:100], value=chiave, default=chiave not in spenti)
+                for chiave in INTERRUTTORI
             ],
         )
         self.menu.callback = self._scelti
         self.add_item(self.menu)
-        for etichetta, scelta in (("Tutto", "tutto"), ("Niente", "niente"), ("Predefinito", "predefinito")):
-            bottone = discord.ui.Button(label=etichetta, style=discord.ButtonStyle.secondary)
+        for chiave_btn, scelta in (("log_config_btn_tutto", "tutto"), ("log_config_btn_niente", "niente"), ("log_config_btn_predefinito", "predefinito")):
+            bottone = discord.ui.Button(label=t(chiave_btn, lingua), style=discord.ButtonStyle.secondary)
             bottone.callback = self._rapida(scelta)
             self.add_item(bottone)
 
@@ -104,7 +104,7 @@ class VistaEventi(BaseView):
     async def _salva(self, interaction: discord.Interaction, spenti: frozenset[str]) -> None:
         await log_eventi_repo.imposta(self.guild_id, spenti)
         await interaction.response.edit_message(
-            content=testo_eventi(spenti), view=VistaEventi(self.autore_id, self.guild_id, spenti, self.lingua)
+            content=testo_eventi(spenti, self.lingua), view=VistaEventi(self.autore_id, self.guild_id, spenti, self.lingua)
         )
 
     async def _scelti(self, interaction: discord.Interaction) -> None:
@@ -116,16 +116,16 @@ class VistaEventi(BaseView):
         return callback
 
 
-def testo_eventi(spenti: frozenset[str]) -> str:
+def testo_eventi(spenti: frozenset[str], lingua: str = "it") -> str:
     if not spenti:
-        return "Tutti gli eventi dei log sono accesi. Scegli nel menu quelli da tenere."
-    nomi = ", ".join(INTERRUTTORI[c][0] for c in INTERRUTTORI if c in spenti)
-    return f"Eventi spenti ({len(spenti)}): {nomi}."[:2000]
+        return t("log_config_tutti_accesi", lingua)
+    nomi = ", ".join(etichetta_interruttore(c, lingua) for c in INTERRUTTORI if c in spenti)
+    return t("log_config_eventi_spenti", lingua, n=len(spenti), nomi=nomi)[:2000]
 
 
 # Un'opzione di comando ammette al massimo 25 scelte: INTERRUTTORI ne ha al massimo 25 (log_eventi_logic).
-SCELTE_EVENTO = [app_commands.Choice(name=etichetta[:100], value=chiave) for chiave, (etichetta, _) in INTERRUTTORI.items()]
-SCELTE_DATA = [app_commands.Choice(name=etichetta, value=chiave) for chiave, etichetta in FORMATI_DATA.items()]
+SCELTE_EVENTO = [app_commands.Choice(name=etichetta_interruttore(chiave)[:100], value=chiave) for chiave in INTERRUTTORI]
+SCELTE_DATA = [app_commands.Choice(name=etichetta_formato(chiave), value=chiave) for chiave in FORMATI_DATA]
 PERMESSI_ROTTA = ("view_channel", "send_messages", "embed_links")
 
 PERMESSI_CANALI = ("manage_channels", "view_channel", "send_messages", "embed_links",
@@ -223,15 +223,16 @@ class LogConfigCog(CogConGruppi, commands.Cog):
             categoria = await guild.create_category(
                 NOME_CATEGORIA, overwrites=_riservato(guild), reason="/admin-log crea-canali"
             )
+            lingua_srv = await lingua_risposta(guild.id, pubblica=True)  # l'argomento del canale lo leggono tutti
             for tipo in TIPI_LOG:
                 canale = await guild.create_text_channel(
                     NOME_CANALE[tipo], category=categoria, overwrites=_riservato(guild),
-                    topic=DESCRIZIONE_TIPO[tipo][:1024], reason="/admin-log crea-canali",
+                    topic=descrizione_tipo(tipo, lingua_srv)[:1024], reason="/admin-log crea-canali",
                 )
                 await router.output_channel_repo.imposta(guild.id, tipo, canale.id)
                 if tipo == TIPO_EVENTI:
                     await db.set_guild_setting(guild.id, SETTING_LOG_CHANNEL, canale.id)
-                creati.append(f"{canale.mention}: {DESCRIZIONE_TIPO[tipo]}")
+                creati.append(f"{canale.mention}: {descrizione_tipo(tipo, lingua_srv)}")
         except discord.HTTPException as errore:
             logger.warning("crea-canali non completato (server %s): %s", guild.id, errore)
             testo = await testo_per(interaction, "log_config_canali_non_creati")
@@ -319,37 +320,34 @@ class LogConfigCog(CogConGruppi, commands.Cog):
         guild_id = interaction.guild.id
         if azione == "elenco":
             ig = await log_ignora_repo.carica(guild_id)
-            await interaction.response.send_message(testo_elenco_ignorati(ig), ephemeral=True)
+            await interaction.response.send_message(testo_elenco_ignorati(ig, await lingua_interazione(interaction)), ephemeral=True)
             return
         scelta = scegli_bersaglio(
             canale.id if canale else None, utente.id if utente else None, prefisso,
-            ruolo.id if ruolo else None, espressione,
+            ruolo.id if ruolo else None, espressione, await lingua_interazione(interaction),
         )
         if isinstance(scelta, str):
             await interaction.response.send_message(scelta, ephemeral=True)
             return
         genere, valore = scelta
         if genere not in GENERI_IGNORA:
-            raise ValueError(f"genere non ammesso: {genere}")
+            raise ValueError(f"unsupported kind: {genere}")  # errore di programma, non di chi usa il comando
         if azione == "aggiungi":
             if not await log_ignora_repo.aggiungi(guild_id, genere, valore, IGNORATI_MAX_PER_SERVER):
                 limite = (
-                    f"Hai già {REGEX_MAX_PER_SERVER} espressioni: toglierne una prima."
+                    await testo_per(interaction, "log_config_limite_regex", massimo=REGEX_MAX_PER_SERVER)
                     if genere == "regex"
-                    else f"Hai già {IGNORATI_MAX_PER_SERVER} voci: toglierne qualcuna prima."
+                    else await testo_per(interaction, "log_config_limite_voci", massimo=IGNORATI_MAX_PER_SERVER)
                 )
                 await interaction.response.send_message(limite, ephemeral=True)
                 return
-            testo = (
-                "Ora il log dei messaggi lo ignora."
-                if genere in ("prefisso", "regex")
-                else "Ora i log lo ignorano (messaggi, voce, canali, thread, membri). Ruoli, timeout, permessi e canali cancellati restano nel log."
+            testo = await testo_per(
+                interaction, "log_config_ignora_msg" if genere in ("prefisso", "regex") else "log_config_ignora_tutti"
             )
         else:
-            testo = (
-                "Tolto dall'elenco."
-                if await log_ignora_repo.rimuovi(guild_id, genere, valore)
-                else "Non era nell'elenco."
+            testo = await testo_per(
+                interaction,
+                "log_config_ignora_tolto" if await log_ignora_repo.rimuovi(guild_id, genere, valore) else "log_config_ignora_non_c_era",
             )
         await interaction.response.send_message(testo, ephemeral=True)
 
@@ -373,7 +371,7 @@ class LogConfigCog(CogConGruppi, commands.Cog):
         if evento not in INTERRUTTORI:
             await interaction.response.send_message(await testo_per(interaction, "logpers_evento_sconosciuto"), ephemeral=True)
             return
-        etichetta = INTERRUTTORI[evento][0]
+        etichetta = etichetta_interruttore(evento, await lingua_interazione(interaction))
         if canale is None:
             tolta = await log_personalizza_repo.togli_rotta(guild.id, evento)
             await interaction.response.send_message(
@@ -426,7 +424,7 @@ class LogConfigCog(CogConGruppi, commands.Cog):
         if evento not in INTERRUTTORI or data not in FORMATI_DATA:
             await interaction.response.send_message(await testo_per(interaction, "logpers_evento_sconosciuto"), ephemeral=True)
             return
-        etichetta = INTERRUTTORI[evento][0]
+        etichetta = etichetta_interruttore(evento, await lingua_interazione(interaction))
         if testo is None:
             tolto = await log_personalizza_repo.togli_formato(guild.id, evento)
             await interaction.response.send_message(
@@ -436,7 +434,7 @@ class LogConfigCog(CogConGruppi, commands.Cog):
             return
         await log_personalizza_repo.imposta_formato(guild.id, evento, testo, data)
         await interaction.response.send_message(
-            await testo_per(interaction, "logpers_formato_impostato", evento=etichetta, segnaposto=testo_segnaposto()),
+            await testo_per(interaction, "logpers_formato_impostato", evento=etichetta, segnaposto=testo_segnaposto(await lingua_interazione(interaction))),
             ephemeral=True,
         )
 
@@ -450,7 +448,7 @@ class LogConfigCog(CogConGruppi, commands.Cog):
             return
         spenti = await log_eventi_repo.spenti(interaction.guild.id)
         await interaction.response.send_message(
-            testo_eventi(spenti), view=VistaEventi(interaction.user.id, interaction.guild.id, spenti, await lingua_interazione(interaction)), ephemeral=True
+            testo_eventi(spenti, await lingua_interazione(interaction)), view=VistaEventi(interaction.user.id, interaction.guild.id, spenti, await lingua_interazione(interaction)), ephemeral=True
         )
 
 

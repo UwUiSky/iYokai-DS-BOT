@@ -178,8 +178,9 @@ async def test_conferma_del_rollback_di_un_import_sta_nel_limite_e_ha_il_bottone
 
     assert len(testo) <= LIMITE_MESSAGGIO
     assert isinstance(view, RollbackConfirmView)
-    assert f"{len(prima['modules'])} moduli" in testo  # riassunto, non l'elenco intero
-    assert f"{len(SETTINGS_PIENE)} impostazioni" in testo
+    # Riassunto, non l'elenco intero. Il testo esce nella lingua del server (qui l'inglese, scelta dall'import).
+    assert f"{len(prima['modules'])} modules" in testo or f"{len(prima['modules'])} moduli" in testo
+    assert f"{len(SETTINGS_PIENE)} settings" in testo or f"{len(SETTINGS_PIENE)} impostazioni" in testo
     view.stop()
 
 

@@ -522,7 +522,7 @@ async def _profilo_roblox(channel, guild, utente) -> None:
         if trovato is None:
             return
         await channel.send(
-            embed=discord.Embed(title=t("tickets_profilo_roblox", lingua), description=ticket_roblox.come_testo(trovato), color=discord.Color.blurple()),
+            embed=discord.Embed(title=t("tickets_profilo_roblox", lingua), description=ticket_roblox.come_testo(trovato, lingua), color=discord.Color.blurple()),
             allowed_mentions=discord.AllowedMentions.none(),
         )
     except Exception:  # noqa: BLE001 - il ticket esiste già

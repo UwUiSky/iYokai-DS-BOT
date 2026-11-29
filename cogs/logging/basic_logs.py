@@ -40,16 +40,16 @@ from cogs.moderation._shared import MODULE_ACTIONS, SETTING_MOD_LOG_CHANNEL, ens
 from core import channel_router as router
 from core import log_personalizza
 from core.channel_router import (
-    DESCRIZIONE_TIPO,
+    descrizione_tipo,
     SETTING_LOG_CHANNEL,
     TIPI_LOG,
     TIPO_EVENTI,
 )
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
-from core.i18n import lingua_risposta, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.log_ignora_filtro import evento_da_ignorare
-from core.log_eventi_logic import INTERRUTTORI
+from core.log_eventi_logic import etichetta_interruttore
 from core.repositories.log_eventi_repo import log_eventi_repo
 from core.repositories.log_personalizza_repo import log_personalizza_repo
 from core.repositories.event_log_repo import event_log_repo
@@ -242,7 +242,7 @@ class BasicLogsCog(CogConGruppi, commands.Cog):
             else "basic_logs_log_inviati_nel_canale"
         )
         await interaction.response.send_message(
-            await testo_per(interaction, chiave, tipo=DESCRIZIONE_TIPO[tipo], canale=channel.mention),
+            await testo_per(interaction, chiave, tipo=descrizione_tipo(tipo, await lingua_interazione(interaction)), canale=channel.mention),
             ephemeral=True,
         )
 
@@ -267,6 +267,7 @@ class BasicLogsCog(CogConGruppi, commands.Cog):
             return
 
         scelte = {r.tipo: r for r in await router.output_channel_repo.elenco(guild.id)}
+        lingua = await lingua_interazione(interaction)
         righe = []
         for tipo in TIPI_LOG:
             riga = scelte.get(tipo)
@@ -275,21 +276,21 @@ class BasicLogsCog(CogConGruppi, commands.Cog):
             esplicito = riga is not None and riga.esplicito
             channel_id = riga.channel_id if esplicito else generale
             if channel_id is None:
-                righe.append(f"**{DESCRIZIONE_TIPO[tipo]}**: non impostato")
+                righe.append(f"**{descrizione_tipo(tipo, lingua)}**: {t('log_basic_non_impostato', lingua)}")
                 continue
             canale = guild.get_channel(channel_id)
-            testo = canale.mention if canale is not None else f"canale eliminato (ID {channel_id})"
-            extra = "" if esplicito else " (riserva)"
+            testo = canale.mention if canale is not None else t("log_basic_canale_eliminato", lingua, id=channel_id)
+            extra = "" if esplicito else t("log_basic_riserva", lingua)
             if riga is not None and riga.avvisato:
-                extra = " (non riesco a scrivere: controlla i permessi)"
-            righe.append(f"**{DESCRIZIONE_TIPO[tipo]}**: {testo}{extra}")
+                extra = t("log_basic_non_riesco", lingua)
+            righe.append(f"**{descrizione_tipo(tipo, lingua)}**: {testo}{extra}")
         scelte_evento = await log_personalizza_repo.carica(guild.id)  # LOG-016, LOG-026
         for chiave, canale_id in sorted(scelte_evento.rotte.items()):
-            nome_evento = INTERRUTTORI[chiave][0]
+            nome_evento = etichetta_interruttore(chiave, lingua)
             canale = guild.get_channel(canale_id)
-            righe.append(f"**{nome_evento}**: {canale.mention if canale is not None else f'canale eliminato (ID {canale_id})'}")
+            righe.append(f"**{nome_evento}**: {canale.mention if canale is not None else t('log_basic_canale_eliminato', lingua, id=canale_id)}")
         if scelte_evento.formati:
-            righe.append("Testo scritto da te: " + ", ".join(INTERRUTTORI[c][0] for c in sorted(scelte_evento.formati)))
+            righe.append(t("log_basic_testo_tuo", lingua, eventi=", ".join(etichetta_interruttore(c, lingua) for c in sorted(scelte_evento.formati))))
         await interaction.response.send_message("\n".join(righe)[:2000], ephemeral=True)
 
     # ================================================================
