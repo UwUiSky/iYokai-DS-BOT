@@ -226,16 +226,18 @@ async def test_ban_globale_non_si_propaga_se_il_modulo_e_premium_e_non_sbloccato
 
 async def test_ban_globale_si_propaga_se_il_modulo_non_e_premium(ambiente):
     import cogs.security.global_ban as global_ban
+    from tests.test_global_ban_117 import MOTIVO, _bot, _server, automatico
 
-    sorgente = fake_guild(GUILD_ID, "Alpha")
-    bersaglio = fake_guild(200, "Beta")
+    # Con la scala di affidabilità (D140) il ban parte solo da un server grande e vecchio che ha acceso
+    # «invia», verso chi ha acceso «ricevi»: i server di prova lo sono, e lo staff ha scelto il ban automatico.
+    # ID propri: altri test di questo file segnano un raid in corso su GUILD_ID (stato in memoria), e
+    # sotto raid il ban globale si rifiuta apposta.
+    sorgente, bersaglio = _server(7100), _server(200)
     for server in (sorgente, bersaglio):
         await ambiente.set_module_active_for_guild(server.id, global_ban.MODULE_GLOBAL_BAN, True)
-    bot = create_autospec(commands.Bot, instance=True)
-    bot.guilds = [sorgente, bersaglio]
-    bot.get_guild.return_value = None
+    await automatico(7100, 200)
 
-    propagati = await global_ban.propagate_ban(bot, sorgente, 42, "Spam trap triggered")
+    propagati = await global_ban.propagate_ban(_bot(sorgente, bersaglio), sorgente, 42, MOTIVO, con_prova=True)
 
     assert propagati == [200]
     bersaglio.ban.assert_awaited_once()
