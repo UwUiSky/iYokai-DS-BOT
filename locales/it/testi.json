@@ -7546,5 +7546,6 @@
   "errval_animale_nome": "Il nome deve avere da 1 a {massimo} caratteri, senza simboli di formattazione o menzioni.",
   "errval_ricerca_espressione_lunga": "L'espressione va da 1 a {massimo} caratteri.",
   "errval_ricerca_espressione": "L'espressione non è valida.",
-  "errval_ora_formato": "L'ora va scritta così: 18:30 (24 ore)."
+  "errval_ora_formato": "L'ora va scritta così: 18:30 (24 ore).",
+  "piani_livello_gratuito": "gratuito"
 }

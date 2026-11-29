@@ -7546,5 +7546,6 @@
   "errval_animale_nome": "The name must be 1 to {massimo} characters, without formatting symbols or mentions.",
   "errval_ricerca_espressione_lunga": "The expression must be 1 to {massimo} characters.",
   "errval_ricerca_espressione": "The expression is not valid.",
-  "errval_ora_formato": "Write the time like this: 18:30 (24-hour clock)."
+  "errval_ora_formato": "Write the time like this: 18:30 (24-hour clock).",
+  "piani_livello_gratuito": "free"
 }

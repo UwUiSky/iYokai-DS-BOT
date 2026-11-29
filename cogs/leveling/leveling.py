@@ -2156,7 +2156,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             if not await livelli_funzione.ha_livello(interaction, livello_abb, "livelli_piu_ruoli"):
                 await interaction.response.send_message(
                     await testo_per(interaction, "premi_piu_ruoli_livello_abbonamento",
-                                    livello=livelli_funzione.ETICHETTE[livello_abb]),
+                                    livello=livelli_funzione.etichetta_livello(livello_abb, await lingua_interazione(interaction))),
                     ephemeral=True,
                 )
                 return

@@ -7546,5 +7546,6 @@
   "errval_animale_nome": "Ім'я має містити від 1 до {massimo} символів, без символів форматування й згадок.",
   "errval_ricerca_espressione_lunga": "Вираз має містити від 1 до {massimo} символів.",
   "errval_ricerca_espressione": "Вираз недійсний.",
-  "errval_ora_formato": "Час пишеться так: 18:30 (24 години)."
+  "errval_ora_formato": "Час пишеться так: 18:30 (24 години).",
+  "piani_livello_gratuito": "безкоштовний"
 }

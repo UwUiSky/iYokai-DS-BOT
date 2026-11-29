@@ -92,3 +92,34 @@ def _errore_durata(testo):
         return errore
     raise AssertionError("la durata doveva essere sbagliata")
 
+
+
+def test_il_livello_gratuito_si_traduce_e_i_nomi_dei_piani_no():
+    from core import livelli_funzione as lf, piani
+
+    assert lf.etichetta_livello(piani.GRATUITO, "it") == "gratuito"
+    assert lf.etichetta_livello(piani.GRATUITO, "en") == "free"
+    assert lf.etichetta_livello(piani.VIP, "en") == "VIP"
+    assert "(free)" in lf.riga_voce(piani.GRATUITO, "Giochi", ("giochi-sala",), "en")
+
+
+def test_i_nomi_dei_livelli_per_gli_utenti_passano_da_etichetta_livello():
+    """`ETICHETTE` dei piani e' italiano (owner e pannello, D152): in cogs/ e nel resto di core/ si usa etichetta_livello."""
+    import ast
+    import pathlib
+
+    radice = pathlib.Path(__file__).resolve().parent.parent
+    ammessi = {"core/piani.py", "core/piani_comandi.py", "core/web_panel_patreon.py", "core/livelli_funzione.py"}
+    male = []
+    for cartella in ("cogs", "core"):
+        for percorso in sorted((radice / cartella).rglob("*.py")):
+            file = str(percorso.relative_to(radice))
+            if file in ammessi:
+                continue
+            for n in ast.walk(ast.parse(percorso.read_text(encoding="utf-8"))):
+                if (
+                    isinstance(n, ast.Subscript) and isinstance(n.value, ast.Attribute) and n.value.attr == "ETICHETTE"
+                    and isinstance(n.value.value, ast.Name) and n.value.value.id in {"piani", "livelli", "livelli_funzione"}
+                ):
+                    male.append(f"{file}:{n.lineno}")
+    assert male == [], "Usa livelli_funzione.etichetta_livello(livello, lingua): " + "; ".join(male)

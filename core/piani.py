@@ -22,6 +22,8 @@ ULTRA = "ultra"
 VIP = "vip"
 LIVELLI = (GRATUITO, PREMIUM, ULTRA, VIP)
 LIVELLI_A_PAGAMENTO = (PREMIUM, ULTRA, VIP)
+# Nomi dei livelli in italiano: li usano solo i comandi dell'owner e il pannello web (D152). Chi risponde a un utente
+# usa `livelli_funzione.etichetta_livello(livello, lingua)`, che traduce «gratuito».
 ETICHETTE = {GRATUITO: "gratuito", PREMIUM: "Premium", ULTRA: "Ultra", VIP: "VIP"}
 PERIODI = ("mensile", "annuale", "a_vita")
 FONTI = ("mensile", "annuale", "a_vita", "boost", "patreon", "manuale")

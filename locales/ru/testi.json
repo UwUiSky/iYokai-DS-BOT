@@ -7546,5 +7546,6 @@
   "errval_animale_nome": "Имя должно содержать от 1 до {massimo} символов, без символов форматирования и упоминаний.",
   "errval_ricerca_espressione_lunga": "Выражение должно содержать от 1 до {massimo} символов.",
   "errval_ricerca_espressione": "Выражение недопустимо.",
-  "errval_ora_formato": "Время пишется так: 18:30 (24 часа)."
+  "errval_ora_formato": "Время пишется так: 18:30 (24 часа).",
+  "piani_livello_gratuito": "бесплатный"
 }

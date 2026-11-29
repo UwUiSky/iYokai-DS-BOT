@@ -7546,5 +7546,6 @@
   "errval_animale_nome": "Der Name muss 1 bis {massimo} Zeichen haben, ohne Formatierungszeichen oder Erwähnungen.",
   "errval_ricerca_espressione_lunga": "Der Ausdruck muss 1 bis {massimo} Zeichen lang sein.",
   "errval_ricerca_espressione": "Der Ausdruck ist ungültig.",
-  "errval_ora_formato": "Die Uhrzeit wird so geschrieben: 18:30 (24 Stunden)."
+  "errval_ora_formato": "Die Uhrzeit wird so geschrieben: 18:30 (24 Stunden).",
+  "piani_livello_gratuito": "kostenlos"
 }

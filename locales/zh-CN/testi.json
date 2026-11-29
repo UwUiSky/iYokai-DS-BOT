@@ -7546,5 +7546,6 @@
   "errval_animale_nome": "名称须为 1 到 {massimo} 个字符,不能包含格式符号或提及。",
   "errval_ricerca_espressione_lunga": "表达式须为 1 到 {massimo} 个字符。",
   "errval_ricerca_espressione": "表达式无效。",
-  "errval_ora_formato": "时间格式如下:18:30(24 小时制)。"
+  "errval_ora_formato": "时间格式如下:18:30(24 小时制)。",
+  "piani_livello_gratuito": "免费"
 }

@@ -7546,5 +7546,6 @@
   "errval_animale_nome": "이름은 1~{massimo}자여야 하며 서식 기호나 멘션은 쓸 수 없습니다.",
   "errval_ricerca_espressione_lunga": "표현식은 1~{massimo}자여야 합니다.",
   "errval_ricerca_espressione": "표현식이 올바르지 않습니다.",
-  "errval_ora_formato": "시간은 18:30 형식(24시간제)으로 쓰세요."
+  "errval_ora_formato": "시간은 18:30 형식(24시간제)으로 쓰세요.",
+  "piani_livello_gratuito": "무료"
 }
