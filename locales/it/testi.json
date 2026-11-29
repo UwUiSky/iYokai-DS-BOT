@@ -6073,5 +6073,19 @@
   "suggestions_pubblicati_in": "I suggerimenti verranno pubblicati in {canale}.",
   "suggestions_decisi_in": " Quelli decisi saranno copiati in {canale}.",
   "suggestions_pub_senza_permessi": "Non ho i permessi per pubblicare nel canale dei suggerimenti.",
-  "suggestions_pub_rifiutato": "Discord ha rifiutato il messaggio."
+  "suggestions_pub_rifiutato": "Discord ha rifiutato il messaggio.",
+  "privacy_richiesta_ricevuta": "Richiesta ricevuta (numero {numero}). Il proprietario del bot la esamina e ti scrive in privato.\nCosa succede: cancello o rendo anonimi i tuoi dati (livelli, monete, clan, preferenze, ticket, suggerimenti, token di ripristino).\nCosa resta: ban, kick, registri di sicurezza e ban globali, per proteggere i server, e gli sban programmati. La richiesta stessa, con il motivo che scrivi, resta 24 mesi come prova di ciò che è stato fatto. Se sei titolare di un clan, passa al co-titolare o al membro più anziano; se sei solo, il clan viene sciolto.",
+  "privacy_copia_pronta": "Ecco la copia dei tuoi dati. Solo tu la vedi.",
+  "privacy_nessun_dato": "Non conservo dati su di te. Il file contiene solo l'intestazione.",
+  "privacy_accorciate": " Alcune tabelle erano troppo grandi e sono state accorciate: {tabelle}.",
+  "privacy_troncate": " Ho esportato al massimo {righe} righe per tabella; ce ne sono di più in: {tabelle}. Scrivi al proprietario per il resto.",
+  "privacy_dati_cancellati": "I tuoi dati sono stati cancellati.",
+  "ruoli_extra_menu_non_creabile": "Non posso creare il menu adesso.",
+  "ruoli_extra_canale_sparito": "Il canale non esiste più.",
+  "ruoli_extra_menu_creato": "Menu creato (ID {id}) in {canale}. {esito}",
+  "ruoli_extra_sopra_il_mio": "Non posso modificare quel ruolo: sta sopra il mio.",
+  "ruoli_extra_max_personali": "Il server ha già il massimo di ruoli personali.",
+  "ruoli_extra_max_ruoli_discord": "Il server ha raggiunto il massimo di ruoli di Discord.",
+  "ruoli_extra_max_extra": "Una opzione dà al massimo {massimo} ruoli, compreso il suo.",
+  "ruoli_extra_max_gruppo": "Un gruppo ha al massimo {massimo} menu."
 }

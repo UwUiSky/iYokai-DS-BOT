@@ -6073,5 +6073,19 @@
   "suggestions_pubblicati_in": "Suggestions will be posted in {canale}.",
   "suggestions_decisi_in": " Decided ones will be copied to {canale}.",
   "suggestions_pub_senza_permessi": "I don't have permission to post in the suggestions channel.",
-  "suggestions_pub_rifiutato": "Discord refused the message."
+  "suggestions_pub_rifiutato": "Discord refused the message.",
+  "privacy_richiesta_ricevuta": "Request received (number {numero}). The bot's owner will review it and write to you privately.\nWhat happens: I delete or anonymise your data (levels, coins, clan, preferences, tickets, suggestions, restore tokens).\nWhat stays: bans, kicks, security logs and global bans, to protect the servers, and scheduled unbans. The request itself, with the reason you write, is kept for 24 months as proof of what was done. If you own a clan, it passes to the co-owner or the longest-standing member; if you're alone, the clan is dissolved.",
+  "privacy_copia_pronta": "Here's a copy of your data. Only you can see it.",
+  "privacy_nessun_dato": "I don't keep any data about you. The file contains only the header.",
+  "privacy_accorciate": " Some tables were too big and were shortened: {tabelle}.",
+  "privacy_troncate": " I exported at most {righe} rows per table; there are more in: {tabelle}. Write to the owner for the rest.",
+  "privacy_dati_cancellati": "Your data has been deleted.",
+  "ruoli_extra_menu_non_creabile": "I can't create the menu right now.",
+  "ruoli_extra_canale_sparito": "The channel no longer exists.",
+  "ruoli_extra_menu_creato": "Menu created (ID {id}) in {canale}. {esito}",
+  "ruoli_extra_sopra_il_mio": "I can't edit that role: it's above mine.",
+  "ruoli_extra_max_personali": "The server already has the maximum number of personal roles.",
+  "ruoli_extra_max_ruoli_discord": "The server has reached Discord's maximum number of roles.",
+  "ruoli_extra_max_extra": "An option gives at most {massimo} roles, including its own.",
+  "ruoli_extra_max_gruppo": "A group has at most {massimo} menus."
 }

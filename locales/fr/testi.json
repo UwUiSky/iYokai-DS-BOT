@@ -6073,5 +6073,19 @@
   "suggestions_pubblicati_in": "Les suggestions seront publiées dans {canale}.",
   "suggestions_decisi_in": " Celles qui sont tranchées seront copiées dans {canale}.",
   "suggestions_pub_senza_permessi": "Je n'ai pas la permission de publier dans le salon des suggestions.",
-  "suggestions_pub_rifiutato": "Discord a refusé le message."
+  "suggestions_pub_rifiutato": "Discord a refusé le message.",
+  "privacy_richiesta_ricevuta": "Demande reçue (numéro {numero}). Le propriétaire du bot l'examine et t'écrit en privé.\nCe qui se passe : je supprime ou j'anonymise tes données (niveaux, pièces, clan, préférences, tickets, suggestions, jetons de restauration).\nCe qui reste : bannissements, expulsions, journaux de sécurité et bannissements globaux, pour protéger les serveurs, et les débannissements programmés. La demande elle-même, avec le motif que tu écris, est conservée 24 mois comme preuve de ce qui a été fait. Si tu diriges un clan, il passe au co-chef ou au membre le plus ancien ; si tu es seul, le clan est dissous.",
+  "privacy_copia_pronta": "Voici la copie de tes données. Toi seul la vois.",
+  "privacy_nessun_dato": "Je ne conserve aucune donnée sur toi. Le fichier ne contient que l'en-tête.",
+  "privacy_accorciate": " Certaines tables étaient trop grandes et ont été raccourcies : {tabelle}.",
+  "privacy_troncate": " J'ai exporté au maximum {righe} lignes par table ; il y en a davantage dans : {tabelle}. Écris au propriétaire pour le reste.",
+  "privacy_dati_cancellati": "Tes données ont été supprimées.",
+  "ruoli_extra_menu_non_creabile": "Je ne peux pas créer le menu maintenant.",
+  "ruoli_extra_canale_sparito": "Le salon n'existe plus.",
+  "ruoli_extra_menu_creato": "Menu créé (ID {id}) dans {canale}. {esito}",
+  "ruoli_extra_sopra_il_mio": "Je ne peux pas modifier ce rôle : il est au-dessus du mien.",
+  "ruoli_extra_max_personali": "Le serveur a déjà le maximum de rôles personnels.",
+  "ruoli_extra_max_ruoli_discord": "Le serveur a atteint le maximum de rôles de Discord.",
+  "ruoli_extra_max_extra": "Une option donne au maximum {massimo} rôles, le sien compris.",
+  "ruoli_extra_max_gruppo": "Un groupe a au maximum {massimo} menus."
 }

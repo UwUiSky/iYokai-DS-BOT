@@ -6073,5 +6073,19 @@
   "suggestions_pubblicati_in": "Las sugerencias se publicarán en {canale}.",
   "suggestions_decisi_in": " Las decididas se copiarán en {canale}.",
   "suggestions_pub_senza_permessi": "No tengo permisos para publicar en el canal de sugerencias.",
-  "suggestions_pub_rifiutato": "Discord rechazó el mensaje."
+  "suggestions_pub_rifiutato": "Discord rechazó el mensaje.",
+  "privacy_richiesta_ricevuta": "Solicitud recibida (número {numero}). El propietario del bot la revisa y te escribe en privado.\nQué pasa: borro o anonimizo tus datos (niveles, monedas, clan, preferencias, tickets, sugerencias, tokens de restauración).\nQué se queda: baneos, expulsiones, registros de seguridad y baneos globales, para proteger los servidores, y los desbaneos programados. La solicitud en sí, con el motivo que escribas, se conserva 24 meses como prueba de lo hecho. Si eres titular de un clan, pasa al colíder o al miembro más antiguo; si estás solo, el clan se disuelve.",
+  "privacy_copia_pronta": "Aquí tienes la copia de tus datos. Solo tú la ves.",
+  "privacy_nessun_dato": "No conservo datos sobre ti. El archivo solo contiene el encabezado.",
+  "privacy_accorciate": " Algunas tablas eran demasiado grandes y se acortaron: {tabelle}.",
+  "privacy_troncate": " He exportado como máximo {righe} filas por tabla; hay más en: {tabelle}. Escribe al propietario para el resto.",
+  "privacy_dati_cancellati": "Tus datos se han borrado.",
+  "ruoli_extra_menu_non_creabile": "No puedo crear el menú ahora.",
+  "ruoli_extra_canale_sparito": "El canal ya no existe.",
+  "ruoli_extra_menu_creato": "Menú creado (ID {id}) en {canale}. {esito}",
+  "ruoli_extra_sopra_il_mio": "No puedo modificar ese rol: está por encima del mío.",
+  "ruoli_extra_max_personali": "El servidor ya tiene el máximo de roles personales.",
+  "ruoli_extra_max_ruoli_discord": "El servidor ha alcanzado el máximo de roles de Discord.",
+  "ruoli_extra_max_extra": "Una opción da como máximo {massimo} roles, incluido el suyo.",
+  "ruoli_extra_max_gruppo": "Un grupo tiene como máximo {massimo} menús."
 }

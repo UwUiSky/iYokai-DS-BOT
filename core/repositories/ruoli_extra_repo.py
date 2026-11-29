@@ -12,6 +12,7 @@ from datetime import datetime
 
 import asyncpg
 
+from core.testo_con_chiave import TestoConChiave
 from core.ruoli_extra_logic import MAX_IMMAGINI_BENVENUTO, MAX_MENU_PER_GRUPPO, TETTO_RUOLI_PERSONALI
 
 
@@ -56,7 +57,7 @@ class RuoliExtraRepository:
                     "SELECT count(*) FROM role_menus WHERE guild_id = $1 AND gruppo = $2 AND id <> $3", guild_id, nome, menu_id
                 )
                 if gia >= MAX_MENU_PER_GRUPPO:
-                    return f"Un gruppo ha al massimo {MAX_MENU_PER_GRUPPO} menu."
+                    return TestoConChiave("ruoli_extra_max_gruppo", massimo=MAX_MENU_PER_GRUPPO)
             await conn.execute("UPDATE role_menus SET gruppo = $2 WHERE id = $1 AND guild_id = $3", menu_id, nome, guild_id)
         return None
 
@@ -116,7 +117,7 @@ class RuoliExtraRepository:
                 return None
             totale = await conn.fetchval("SELECT count(*) FROM ruoli_personali WHERE guild_id = $1", guild_id)
             if totale >= TETTO_RUOLI_PERSONALI:
-                return "Il server ha già il massimo di ruoli personali."
+                return TestoConChiave("ruoli_extra_max_personali")
             await conn.execute(
                 "INSERT INTO ruoli_personali (guild_id, user_id, concesso_da) VALUES ($1, $2, $3)", guild_id, user_id, concesso_da
             )

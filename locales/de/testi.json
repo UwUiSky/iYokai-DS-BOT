@@ -6073,5 +6073,19 @@
   "suggestions_pubblicati_in": "Vorschläge werden in {canale} veröffentlicht.",
   "suggestions_decisi_in": " Entschiedene werden nach {canale} kopiert.",
   "suggestions_pub_senza_permessi": "Ich habe keine Berechtigung, im Vorschlagskanal zu posten.",
-  "suggestions_pub_rifiutato": "Discord hat die Nachricht abgelehnt."
+  "suggestions_pub_rifiutato": "Discord hat die Nachricht abgelehnt.",
+  "privacy_richiesta_ricevuta": "Anfrage erhalten (Nummer {numero}). Der Besitzer des Bots prüft sie und schreibt dir privat.\nWas passiert: Ich lösche oder anonymisiere deine Daten (Level, Coins, Clan, Einstellungen, Tickets, Vorschläge, Wiederherstellungs-Tokens).\nWas bleibt: Banns, Kicks, Sicherheitsprotokolle und globale Banns zum Schutz der Server sowie geplante Entbannungen. Die Anfrage selbst bleibt mit dem von dir angegebenen Grund 24 Monate als Nachweis des Geschehenen erhalten. Wenn du einen Clan besitzt, geht er an den Co-Anführer oder das dienstälteste Mitglied; wenn du allein bist, wird der Clan aufgelöst.",
+  "privacy_copia_pronta": "Hier ist die Kopie deiner Daten. Nur du siehst sie.",
+  "privacy_nessun_dato": "Ich speichere keine Daten über dich. Die Datei enthält nur die Kopfzeile.",
+  "privacy_accorciate": " Einige Tabellen waren zu groß und wurden gekürzt: {tabelle}.",
+  "privacy_troncate": " Ich habe höchstens {righe} Zeilen pro Tabelle exportiert; es gibt mehr in: {tabelle}. Schreib dem Besitzer für den Rest.",
+  "privacy_dati_cancellati": "Deine Daten wurden gelöscht.",
+  "ruoli_extra_menu_non_creabile": "Ich kann das Menü gerade nicht erstellen.",
+  "ruoli_extra_canale_sparito": "Der Kanal existiert nicht mehr.",
+  "ruoli_extra_menu_creato": "Menü erstellt (ID {id}) in {canale}. {esito}",
+  "ruoli_extra_sopra_il_mio": "Ich kann diese Rolle nicht ändern: Sie steht über meiner.",
+  "ruoli_extra_max_personali": "Der Server hat bereits die maximale Anzahl persönlicher Rollen.",
+  "ruoli_extra_max_ruoli_discord": "Der Server hat das Rollenmaximum von Discord erreicht.",
+  "ruoli_extra_max_extra": "Eine Option vergibt höchstens {massimo} Rollen, ihre eigene eingeschlossen.",
+  "ruoli_extra_max_gruppo": "Eine Gruppe hat höchstens {massimo} Menüs."
 }

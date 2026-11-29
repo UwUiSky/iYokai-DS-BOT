@@ -19,6 +19,7 @@ from discord.ext import commands
 from core.moderation_shadowban import add_roles_se_libero
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.i18n import lingua_interazione, t, testo_per
+from core.testo_con_chiave import in_lingua
 from core.repositories.role_menu_repo import role_menu_repo
 from core.repositories.ruoli_extra_repo import RuoliExtraRepository
 from core.role_menu_logic import EMOJI_PREDEFINITE, Decisione, membro_ammesso
@@ -225,7 +226,7 @@ class CreazioneGuidata(BaseView):
         await interaction.response.defer()
         self.concluso = True
         self.stop()
-        esito = await self.cog.crea_menu_guidato(guild, interaction.user, s)
+        esito = await self.cog.crea_menu_guidato(guild, interaction.user, s, await lingua_interazione(interaction))
         await interaction.edit_original_response(content=esito, view=None)
 
     async def on_timeout(self) -> None:
@@ -294,7 +295,7 @@ class RuoliExtraCog(CogConGruppi, commands.Cog):
                 attuali = (await repo.extra_del_menu(menu_id)).get(ruolo.id, ())
                 rifiuto = puo_aggiungere_extra(len(attuali), extra.id in attuali)
             if rifiuto is not None:
-                await interaction.response.send_message(rifiuto, ephemeral=True)
+                await interaction.response.send_message(in_lingua(rifiuto, await lingua_interazione(interaction)), ephemeral=True)
                 return
             await repo.aggiungi_extra(menu_id, ruolo.id, extra.id)
             chiave = "ruoli_extra_extra_aggiunto"
@@ -319,7 +320,7 @@ class RuoliExtraCog(CogConGruppi, commands.Cog):
             return
         rifiuto = await _repo().imposta_gruppo(menu_id, interaction.guild.id, pulito)
         if rifiuto is not None:
-            await interaction.response.send_message(rifiuto, ephemeral=True)
+            await interaction.response.send_message(in_lingua(rifiuto, await lingua_interazione(interaction)), ephemeral=True)
             return
         chiave = "ruoli_extra_gruppo_impostato" if pulito else "ruoli_extra_gruppo_tolto"
         await interaction.response.send_message(
@@ -447,11 +448,11 @@ class RuoliExtraCog(CogConGruppi, commands.Cog):
             if not togli:
                 negato = membro_ammesso(list(menu_blocco[2]), list(menu_blocco[3]), ruoli_membro)
                 if negato is not None:
-                    await interaction.followup.send(negato, ephemeral=True)
+                    await interaction.followup.send(in_lingua(negato, await lingua_interazione(interaction)), ephemeral=True)
                     return
             vecchi = tuple(sorted((tavolozza & ruoli_membro) - ({scelto[0]} if scelto and not togli else set())))
             decisione = Decisione(aggiungi=() if togli or scelto[0] in ruoli_membro else (scelto[0],), togli=vecchi)
-            errore = await cog._applica(guild, membro, decisione, "Colore del nome", atomico=bool(decisione.aggiungi and vecchi))
+            errore = await cog._applica(guild, membro, decisione, "Colore del nome", atomico=bool(decisione.aggiungi and vecchi), lingua=await lingua_interazione(interaction))
         if errore is not None:
             await interaction.followup.send(errore, ephemeral=True)
             return
@@ -476,26 +477,26 @@ class RuoliExtraCog(CogConGruppi, commands.Cog):
         await interaction.response.send_message(vista._testo_passo(), view=vista, ephemeral=True)
         vista.interazione_iniziale = interaction
 
-    async def crea_menu_guidato(self, guild: discord.Guild, attore: discord.Member, s: StatoGuidato) -> str:
+    async def crea_menu_guidato(self, guild: discord.Guild, attore: discord.Member, s: StatoGuidato, lingua: str = "it") -> str:
         """Crea il menu con le scelte della procedura. Se i ruoli non passano i controlli il menu non resta."""
         cog = self._cog_menu()
         if cog is None or not attore.guild_permissions.manage_guild:
-            return "Non posso creare il menu adesso."
+            return t("ruoli_extra_menu_non_creabile", lingua)
         canale = guild.get_channel(s.canale_id) if s.canale_id else None
         if not isinstance(canale, discord.TextChannel):
-            return "Il canale non esiste più."
+            return t("ruoli_extra_canale_sparito", lingua)
         menu_id = await role_menu_repo.create_menu(
             guild_id=guild.id, channel_id=canale.id, mode=s.modalita, toggle=True,
             max_selectable=None, title=s.titolo or "Ruoli", description=s.descrizione,
         )
         esito = await cog._aggiungi_coppie(
             guild, attore, menu_id, coppie_in_testo(s.ruoli, s.emoji),
-            predefinite=EMOJI_PREDEFINITE if s.modalita == "button" else (),  # i bottoni senza emoji ne ricevono una pronta
+            predefinite=EMOJI_PREDEFINITE if s.modalita == "button" else (), lingua=lingua,  # i bottoni senza emoji ne ricevono una pronta
         )
-        if not esito.startswith("Aggiunte"):
+        if not await role_menu_repo.count_options(menu_id):  # nessuna opzione salvata: il menu non resta
             await role_menu_repo.delete_menu(menu_id)
             return esito
-        return f"Menu creato (ID {menu_id}) in {canale.mention}. {esito}"
+        return t("ruoli_extra_menu_creato", lingua, id=menu_id, canale=canale.mention, esito=esito)
 
     # ------------------------------------------------------------ RUO-045
     @comando_di_gruppo(
@@ -517,7 +518,7 @@ class RuoliExtraCog(CogConGruppi, commands.Cog):
         else:
             rifiuto = await repo.concedi_ruolo_personale(guild.id, membro.id, interaction.user.id)
             if rifiuto is not None:
-                await interaction.response.send_message(rifiuto, ephemeral=True)
+                await interaction.response.send_message(in_lingua(rifiuto, await lingua_interazione(interaction)), ephemeral=True)
                 return
             chiave = "ruoli_extra_pers_concesso"
         await interaction.response.send_message(
@@ -587,7 +588,7 @@ class RuoliExtraCog(CogConGruppi, commands.Cog):
         if ruolo is None:
             rifiuto = puo_creare_ruolo_personale(await repo.conta_ruoli_personali(guild.id), len(guild.roles))
             if rifiuto is not None:
-                await interaction.response.send_message(rifiuto, ephemeral=True)
+                await interaction.response.send_message(in_lingua(rifiuto, await lingua_interazione(interaction)), ephemeral=True)
                 return
         # Un solo passaggio alla volta per persona e una pausa tra le modifiche: i ruoli hanno limiti stretti su Discord.
         ora = discord.utils.utcnow()
@@ -596,14 +597,14 @@ class RuoliExtraCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(await testo_per(interaction, "ruoli_extra_pers_pausa", secondi=max(attesa, 1)), ephemeral=True)
             return
         await interaction.response.defer(ephemeral=True)
-        errore = await self._crea_o_aggiorna(guild, utente, ruolo, nome_pulito, valore_colore, ora)
+        errore = await self._crea_o_aggiorna(guild, utente, ruolo, nome_pulito, valore_colore, ora, await lingua_interazione(interaction))
         await interaction.followup.send(
             errore or await testo_per(interaction, "ruoli_extra_pers_fatto"), ephemeral=True, allowed_mentions=NESSUNA_MENZIONE
         )
 
     async def _crea_o_aggiorna(
         self, guild: discord.Guild, utente: discord.Member, ruolo: discord.Role | None,
-        nome: str | None, colore: int | None, ora,
+        nome: str | None, colore: int | None, ora, lingua: str = "it",
     ) -> str | None:
         """Il ruolo personale ha SEMPRE permessi vuoti, sta sotto il ruolo del bot ed è usato solo dal suo padrone."""
         me = guild.me
@@ -617,23 +618,23 @@ class RuoliExtraCog(CogConGruppi, commands.Cog):
                 await ruolo.edit(position=posizione_sotto_il_bot(me.top_role.position), reason="Ruolo personale")
             else:
                 if ruolo >= me.top_role or ruolo.managed or ruolo.is_default():
-                    return "Non posso modificare quel ruolo: sta sopra il mio."
+                    return t("ruoli_extra_sopra_il_mio", lingua)
                 campi = {"permissions": vuoti, "reason": "Ruolo personale"}
                 if nome is not None:
                     campi["name"] = nome
                 if colore is not None:
                     campi["colour"] = discord.Colour(colore)
                 await ruolo.edit(**campi)
-            rifiuto = check_role_assignable(guild, ruolo, me, self_service=True)
+            rifiuto = check_role_assignable(guild, ruolo, me, self_service=True, lingua=lingua)
             if rifiuto is not None:
                 return rifiuto
             if ruolo not in utente.roles:
                 await add_roles_se_libero(utente, ruolo, reason="Ruolo personale")
         except discord.Forbidden:
-            return "Non ho il permesso di gestire quel ruolo."
+            return t("rolemenus_nessun_permesso", lingua)
         except discord.HTTPException:
             logger.warning("Ruolo personale non gestito nel server %s.", guild.id)
-            return "Discord ha dato un errore: riprova tra poco."
+            return t("rolemenus_errore_discord", lingua)
         await _repo().segna_ruolo_personale(guild.id, utente.id, ruolo.id, ora)
         return None
 

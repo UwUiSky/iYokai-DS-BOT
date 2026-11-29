@@ -6073,5 +6073,19 @@
   "suggestions_pubblicati_in": "建议将发布在 {canale}。",
   "suggestions_decisi_in": " 已决定的会复制到 {canale}。",
   "suggestions_pub_senza_permessi": "我没有在建议频道发布的权限。",
-  "suggestions_pub_rifiutato": "Discord 拒绝了该消息。"
+  "suggestions_pub_rifiutato": "Discord 拒绝了该消息。",
+  "privacy_richiesta_ricevuta": "已收到请求（编号 {numero}）。机器人所有者会审核并私下联系你。\n将会发生：我会删除或匿名化你的数据（等级、金币、战队、偏好、工单、建议、恢复令牌）。\n会保留：为保护服务器而保留的封禁、踢出、安全记录和全局封禁，以及已计划的解封。请求本身连同你写的原因会保留 24 个月，作为已执行操作的证明。若你是战队负责人，将转给副负责人或最资深的成员；若只有你一人，战队将被解散。",
+  "privacy_copia_pronta": "这是你的数据副本，只有你能看到。",
+  "privacy_nessun_dato": "我没有保存你的任何数据。文件中只有表头。",
+  "privacy_accorciate": " 部分表格过大，已被截短：{tabelle}。",
+  "privacy_troncate": " 每个表最多导出 {righe} 行；更多数据在：{tabelle}。其余请联系所有者。",
+  "privacy_dati_cancellati": "你的数据已被删除。",
+  "ruoli_extra_menu_non_creabile": "现在无法创建菜单。",
+  "ruoli_extra_canale_sparito": "该频道已不存在。",
+  "ruoli_extra_menu_creato": "已在 {canale} 创建菜单（ID {id}）。{esito}",
+  "ruoli_extra_sopra_il_mio": "无法修改该身份组：它高于我的身份组。",
+  "ruoli_extra_max_personali": "服务器的个人身份组已达上限。",
+  "ruoli_extra_max_ruoli_discord": "服务器已达 Discord 的身份组上限。",
+  "ruoli_extra_max_extra": "一个选项最多授予 {massimo} 个身份组（含它自己的）。",
+  "ruoli_extra_max_gruppo": "一个组最多有 {massimo} 个菜单。"
 }

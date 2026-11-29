@@ -6073,5 +6073,19 @@
   "suggestions_pubblicati_in": "提案は {canale} に投稿されます。",
   "suggestions_decisi_in": " 決定済みのものは {canale} にコピーされます。",
   "suggestions_pub_senza_permessi": "提案チャンネルに投稿する権限がありません。",
-  "suggestions_pub_rifiutato": "Discord がメッセージを拒否しました。"
+  "suggestions_pub_rifiutato": "Discord がメッセージを拒否しました。",
+  "privacy_richiesta_ricevuta": "リクエストを受け付けました（番号 {numero}）。ボットのオーナーが確認し、個別に連絡します。\n実施内容：あなたのデータ（レベル、コイン、クラン、設定、チケット、提案、復元トークン）を削除または匿名化します。\n残るもの：サーバー保護のための BAN、キック、セキュリティ記録、グローバル BAN、予約済みの BAN 解除。リクエスト自体は、あなたが書いた理由とともに、実施内容の証拠として 24 か月保管されます。クランの代表者の場合は副代表または最古参のメンバーに引き継がれ、一人だけの場合はクランが解散します。",
+  "privacy_copia_pronta": "あなたのデータのコピーです。あなただけが見られます。",
+  "privacy_nessun_dato": "あなたに関するデータは保存していません。ファイルにはヘッダーだけが入っています。",
+  "privacy_accorciate": " 一部のテーブルは大きすぎたため短縮されました：{tabelle}。",
+  "privacy_troncate": " テーブルごとに最大 {righe} 行をエクスポートしました。さらに多くの行があるテーブル：{tabelle}。残りはオーナーに連絡してください。",
+  "privacy_dati_cancellati": "あなたのデータは削除されました。",
+  "ruoli_extra_menu_non_creabile": "今はメニューを作成できません。",
+  "ruoli_extra_canale_sparito": "チャンネルは存在しません。",
+  "ruoli_extra_menu_creato": "メニューを作成しました（ID {id}、{canale}）。{esito}",
+  "ruoli_extra_sopra_il_mio": "そのロールは編集できません。私のロールより上にあります。",
+  "ruoli_extra_max_personali": "サーバーの個人ロールがすでに上限です。",
+  "ruoli_extra_max_ruoli_discord": "サーバーが Discord のロール数上限に達しました。",
+  "ruoli_extra_max_extra": "1 つのオプションが付与するロールは、自身を含めて最大 {massimo} 個です。",
+  "ruoli_extra_max_gruppo": "グループのメニューは最大 {massimo} 個です。"
 }
