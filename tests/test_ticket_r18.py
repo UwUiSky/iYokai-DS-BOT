@@ -394,7 +394,6 @@ async def test_avviso_di_chiusura_della_regola_dice_il_vero_nella_lingua_del_ser
     cog, _ = _scena(_canale_ticket(), tickets_cog=tickets_cog)
     await cog.controlla_ticket(NOW)
     kwargs = chiudi.await_args.kwargs
-    assert kwargs["avviso_pronto"] is True
     assert "panel rule" in kwargs["avviso"]
     assert ("deleted" in kwargs["avviso"]) is not resta
     assert ("stays" in kwargs["avviso"]) is resta

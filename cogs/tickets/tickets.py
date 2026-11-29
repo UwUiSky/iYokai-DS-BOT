@@ -116,7 +116,7 @@ from core.ticket_logic import (
     MAX_CATEGORY_LABEL_LENGTH,
     MAX_EMOJI_LENGTH,
     MAX_TICKET_CATEGORIES,
-    MESSAGE_CONTENT_WARNING,
+    avviso_message_content,
     build_transcript_text,
     format_duration_seconds,
     format_transcript_line,
@@ -209,18 +209,24 @@ MAX_COPIE_TRANSCRIPT = 30  # allegati conservati 30 giorni per ogni transcript (
 # vera resta il controllo sotto blocco in ticket_repo.create_ticket.
 _aperture_in_corso: set[tuple[int, int]] = set()
 
-MESSAGGIO_TICKET_GIA_APERTO = (
-    "Hai già un ticket aperto su questo server. Chiudilo prima di aprirne uno nuovo."
-)
-
-
-def _messaggio_limite(limite: int) -> str:
+def _messaggio_limite(limite: int, lingua: str = "it") -> str:
+    """Il rifiuto per chi ha già troppi ticket aperti, nella lingua di chi legge."""
     if limite <= 1:
-        return MESSAGGIO_TICKET_GIA_APERTO
-    return (
-        f"Hai già {limite} ticket aperti su questo server, il massimo consentito. "
-        "Chiudine uno prima di aprirne un altro."
-    )
+        return t("tickets_limite_uno", lingua)
+    return t("tickets_limite_piu", lingua, limite=limite)
+
+
+async def avviso_di_chiusura(guild, panel_id, chiave: str, *, canale_resta: bool | None = None, **valori) -> str:
+    """
+    L'avviso che il bot scrive nel ticket quando lo chiude da solo, nella lingua del server: il testo di `chiave`
+    e, in fondo, cosa succede al canale (resta chiuso con la chiusura in due passi, altrimenti si elimina).
+    `canale_resta=None`: lo decide il pannello.
+    """
+    lingua = await lingua_risposta(getattr(guild, "id", guild), pubblica=True)
+    if canale_resta is None:
+        canale_resta = (await _opzioni_pannello(panel_id)).chiusura_due_passi
+    coda = t("tickets_canale_resta" if canale_resta else "tickets_canale_eliminato_presto", lingua)
+    return f"{t(chiave, lingua, **valori)} {coda}"
 
 
 async def _limite_per_utente(guild_id: int) -> int:
@@ -564,9 +570,9 @@ async def _saluto_vocale(client, channel, utente, guild_id: int) -> None:
     compito.add_done_callback(_COMPITI_AI.discard)
 
 
-def _dati_errore_thread(guild, opzioni) -> dict:
+def _dati_errore_thread(guild, opzioni, lingua: str = "it") -> dict:
     padre = guild.get_channel(opzioni.canale_padre_id) if opzioni.canale_padre_id else None
-    mancanti = thread_logic.permessi_mancanti(padre.permissions_for(guild.me)) if isinstance(padre, discord.TextChannel) else []
+    mancanti = thread_logic.permessi_mancanti(padre.permissions_for(guild.me), lingua) if isinstance(padre, discord.TextChannel) else []
     return {"canale": padre.mention if padre is not None else "", "permessi": ", ".join(mancanti)}
 
 
@@ -695,7 +701,7 @@ async def _crea_ticket(
     already_open = await ticket_repo.count_open_tickets_for_user(guild.id, utente.id)
     if already_open >= limite:
         await interaction.followup.send(
-            _messaggio_limite(limite) if not per_conto else await testo_per(interaction, "tickets_ha_gia_il_massimo_di", mention=utente.mention),
+            _messaggio_limite(limite, await lingua_interazione(interaction)) if not per_conto else await testo_per(interaction, "tickets_ha_gia_il_massimo_di", mention=utente.mention),
             ephemeral=True,
         )
         return None
@@ -738,7 +744,7 @@ async def _crea_ticket(
         if come_thread:
             channel, errore_thread = await _crea_thread_privato(guild, opzioni, nome, motivo_canale, utente=utente)
             if channel is None:
-                await interaction.followup.send(await testo_per(interaction, errore_thread, **_dati_errore_thread(guild, opzioni)), ephemeral=True)
+                await interaction.followup.send(await testo_per(interaction, errore_thread, **_dati_errore_thread(guild, opzioni, await lingua_interazione(interaction))), ephemeral=True)
                 return None
         else:
             channel = await _canale_dalla_riserva(guild, categoria_pannello, panel_id, nome, overwrites, motivo_canale)
@@ -782,7 +788,7 @@ async def _crea_ticket(
             logger.warning("Canale del ticket doppio %s non eliminato.", channel.id)
         pieno = isinstance(errore, PannelloPienoError)
         await interaction.followup.send(
-            await testo_per(interaction, "tickets_questo_pannello_ha_gia_il") if pieno else _messaggio_limite(limite),
+            await testo_per(interaction, "tickets_questo_pannello_ha_gia_il") if pieno else _messaggio_limite(limite, await lingua_interazione(interaction)),
             ephemeral=True,
         )
         return None
@@ -805,11 +811,7 @@ async def _crea_ticket(
         if panel is not None and panel.welcome_text:
             descrizione = form.testo_benvenuto(panel.welcome_text, valori)
         else:
-            descrizione = (
-                f"Ciao {utente.mention}, grazie per averci "
-                f"contattato. Descrivi il tuo problema e lo staff ti "
-                f"risponderà a breve."
-            )
+            descrizione = await testo_per(interaction, "tickets_benvenuto_predefinito", pubblica=True, mention=utente.mention)
         embed = discord.Embed(
             title=await testo_per(interaction, "tickets_ticket", ticket_number=ticket_number, pubblica=True),
             description=descrizione,
@@ -823,17 +825,19 @@ async def _crea_ticket(
     if motivo:
         embed.add_field(name=await testo_per(interaction, "channelcontr_motivo", pubblica=True), value=motivo[:1024], inline=False)
     if citato is not None:
-        testo_citato = (citato.content or "(senza testo)")[:900]
+        testo_citato = (citato.content or await testo_per(interaction, "tickets_apertura_senza_testo", pubblica=True))[:900]
         embed.add_field(
-            name=f"Messaggio di {citato.author}"[:256],
-            value=f"{testo_citato}\n[Vai al messaggio]({citato.jump_url})"[:1024],
+            name=(await testo_per(interaction, "tickets_apertura_messaggio_di", pubblica=True, autore=citato.author))[:256],
+            value=(await testo_per(interaction, "tickets_apertura_vai_al_messaggio", pubblica=True, testo=testo_citato, url=citato.jump_url))[:1024],
             inline=False,
         )
     if fuori_orario:
         embed.add_field(
             name=await testo_per(interaction, "tickets_fuori_orario", pubblica=True),
-            value=(opzioni.fuori_orario_testo or "Lo staff risponde negli orari di apertura: "
-                   + opz_logic.orari_come_testo(opzioni.orari, opzioni.fuso))[:1024],
+            value=(opzioni.fuori_orario_testo or await testo_per(
+                interaction, "tickets_staff_negli_orari", pubblica=True,
+                orari=opz_logic.orari_come_testo(opzioni.orari, opzioni.fuso, await lingua_interazione(interaction, pubblica=True)),
+            ))[:1024],
             inline=False,
         )
     for nome_campo, valore_campo in (campi or [])[: 25 - len(embed.fields)]:
@@ -978,11 +982,11 @@ class TicketPanelView(BaseView):
     pubblicati nei server.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, lingua: str = "it") -> None:
         super().__init__(timeout=None)
+        self.open_ticket.label = t("tickets_apri_ticket", lingua)
 
     @discord.ui.button(
-        label="Apri Ticket",
         style=discord.ButtonStyle.primary,
         emoji="🎫",
         custom_id=OPEN_TICKET_CUSTOM_ID,
@@ -1007,7 +1011,7 @@ class TicketPanelView(BaseView):
         # configurata nessuna.
         categorie = await ticket_repo.list_categories(guild.id)
         if _category_options(categorie):
-            testo = "Scegli la categoria del tuo ticket:"
+            testo = await testo_per(interaction, "tickets_scegli_categoria")
             try:
                 await interaction.response.send_message(
                     testo, view=TicketCategorySelectView(guild, categorie, lingua=await lingua_interazione(interaction)), ephemeral=True
@@ -1173,7 +1177,7 @@ async def apri_da_pannello(interaction: discord.Interaction, panel_id: int) -> N
         return
     limite = await _limite_per_utente(guild.id)
     if await ticket_repo.count_open_tickets_for_user(guild.id, interaction.user.id) >= limite:
-        await interaction.response.send_message(_messaggio_limite(limite), ephemeral=True)
+        await interaction.response.send_message(_messaggio_limite(limite, await lingua_interazione(interaction)), ephemeral=True)
         return
     # Prima della finestra: chi non può aprire non deve riempire il modulo per niente.
     esito = await esito_apertura(guild, interaction.user, panel.id)
@@ -1312,20 +1316,21 @@ async def _puo_leggere(canale, membro) -> bool:
 
 
 async def _messaggio_citato(interaction: discord.Interaction, link: str | None, titolare=None):
-    """TKT-009: il messaggio del link, se è di questo server e chi apre (e chi riceve il ticket) può leggerlo."""
+    """TKT-009: il messaggio del link, se è di questo server e chi apre (e chi riceve il ticket) può leggerlo.
+    Se non si può, il secondo valore è la CHIAVE del testo d'errore da mostrare."""
     if not link:
         return None, None
     parti = opz_logic.leggi_link_messaggio(link)
     if parti is None or parti[0] != interaction.guild.id:
-        return None, "Il link non è di un messaggio di questo server (usa «Copia link del messaggio»)."
+        return None, "tickets_link_non_del_server"
     canale = interaction.guild.get_channel_or_thread(parti[1])
     lettori = [interaction.user] + ([titolare] if titolare is not None and titolare.id != interaction.user.id else [])
     if canale is None or not all([await _puo_leggere(canale, m) for m in lettori]):
-        return None, "Non trovo quel canale, oppure non puoi leggerlo (tu o chi riceve il ticket)."
+        return None, "tickets_canale_non_leggibile"
     try:
         return await canale.fetch_message(parti[2]), None
     except discord.HTTPException:
-        return None, "Non trovo quel messaggio: forse è stato cancellato."
+        return None, "tickets_messaggio_non_trovato"
 
 
 async def apri_da_comando(
@@ -1343,7 +1348,7 @@ async def apri_da_comando(
     """TKT-007/008/009: apertura da /ticket apri (interazione già deferred)."""
     citato, errore = await _messaggio_citato(interaction, link, utente)
     if errore:
-        await interaction.followup.send(errore, ephemeral=True)
+        await interaction.followup.send(await testo_per(interaction, errore), ephemeral=True)
         return
     channel = await _open_ticket_channel(
         interaction, guild, category, panel.name if panel else None,
@@ -1692,8 +1697,9 @@ class MenuGestisci(
 
     def __init__(self, ticket_id: int, etichette: dict[str, str] | None = None) -> None:
         e = etichette or {
-            "segnaposto": "Gestisci", "solo_admin": "Solo admin", "tutti": "Tutto lo staff",
-            "etichette": "Etichette", "sposta": "Sposta in un altro pannello",
+            "segnaposto": t("tickets_gestisci_segnaposto"), "solo_admin": t("tickets_gestisci_solo_admin"),
+            "tutti": t("tickets_gestisci_tutto_lo_staff"), "etichette": t("tickets_gestisci_etichette"),
+            "sposta": t("tickets_gestisci_sposta"),
         }
         super().__init__(
             discord.ui.Select(
@@ -1828,16 +1834,17 @@ class BottoneChiuso(
 ):
     """TKT-051: Riapri, Elimina e Transcript di un ticket chiuso il cui canale è rimasto. Solo staff."""
 
+    # azione -> (chiave dell'etichetta, stile)
     _ETICHETTE = {
-        "r": ("Riapri", discord.ButtonStyle.success),
-        "e": ("Elimina", discord.ButtonStyle.danger),
-        "t": ("Transcript", discord.ButtonStyle.secondary),
+        "r": ("tickets_btn_riapri", discord.ButtonStyle.success),
+        "e": ("tickets_btn_elimina", discord.ButtonStyle.danger),
+        "t": ("tickets_btn_transcript", discord.ButtonStyle.secondary),
     }
 
-    def __init__(self, ticket_id: int, azione: str) -> None:
-        etichetta, stile = self._ETICHETTE.get(azione, ("Riapri", discord.ButtonStyle.success))
+    def __init__(self, ticket_id: int, azione: str, lingua: str = "it") -> None:
+        chiave, stile = self._ETICHETTE.get(azione, ("tickets_btn_riapri", discord.ButtonStyle.success))
         super().__init__(
-            discord.ui.Button(label=etichetta, style=stile, custom_id=f"tkt:cls:{ticket_id}:{azione}")
+            discord.ui.Button(label=t(chiave, lingua), style=stile, custom_id=f"tkt:cls:{ticket_id}:{azione}")
         )
         self.ticket_id = ticket_id
         self.azione = azione
@@ -1873,10 +1880,10 @@ class BottoneChiuso(
         await cog.azione_ticket_chiuso(interaction, ticket, self.azione)
 
 
-def vista_ticket_chiuso(ticket_id: int) -> discord.ui.View:
+def vista_ticket_chiuso(ticket_id: int, lingua: str = "it") -> discord.ui.View:
     vista = BaseView(timeout=None)
     for azione in ("r", "t", "e"):
-        vista.add_item(BottoneChiuso(ticket_id, azione))
+        vista.add_item(BottoneChiuso(ticket_id, azione, lingua))
     return vista
 
 
@@ -1935,16 +1942,17 @@ class BottoneRichiestaChiusura(
 class ConfermaChiusura(BaseView):
     """TKT-054: conferma prima di chiudere (solo chi ha lanciato /ticket close, un minuto)."""
 
-    def __init__(self, cog, user_id: int, motivo: str | None) -> None:
+    def __init__(self, cog, user_id: int, motivo: str | None, lingua: str = "it") -> None:
         super().__init__(timeout=60)
         self._cog = cog
         self._user_id = user_id
         self._motivo = motivo
+        self.conferma.label = t("tickets_bottone_chiudi", lingua)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         return await super().interaction_check(interaction) and interaction.user.id == self._user_id
 
-    @discord.ui.button(label="Chiudi il ticket", style=discord.ButtonStyle.danger)
+    @discord.ui.button(style=discord.ButtonStyle.danger)
     async def conferma(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         ticket = await ticket_repo.get_ticket_by_channel(interaction.channel.id)
         if ticket is None or ticket.status != "open":
@@ -2025,9 +2033,9 @@ class TicketsCog(CogConGruppi, commands.Cog):
                 await interaction.response.send_message(await testo_per(interaction, "tickets_roblox_senza_chiave"), ephemeral=True)
                 return
             await db.set_guild_setting(interaction.guild.id, ticket_roblox.SETTING_ACCESO, roblox, changed_by=interaction.user.id)
-        messaggio = f"Categoria dei ticket impostata su **{category.name}**."
+        messaggio = await testo_per(interaction, "tickets_setup_categoria", nome=category.name)
         if support_role is not None:
-            messaggio += f" Ruolo di supporto: {support_role.mention}."
+            messaggio += await testo_per(interaction, "tickets_setup_ruolo_supporto", ruolo=support_role.mention)
         await interaction.response.send_message(messaggio, ephemeral=True)
 
     @comando_di_gruppo(
@@ -2066,7 +2074,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
             description=await testo_per(interaction, "tickets_premi_il_bottone_qui_sotto", pubblica=True),
             color=discord.Color.blurple(),
         )
-        await interaction.response.send_message(embed=embed, view=TicketPanelView())
+        await interaction.response.send_message(embed=embed, view=TicketPanelView(await lingua_interazione(interaction, pubblica=True)))
 
     # ================================================================
     # NF-13 — pannelli, modulo, chiusura automatica, voto
@@ -2124,7 +2132,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
         try:
             nome_pulito = form.nome_pannello_valido(nome)
         except form.ErroreConfigurazione as errore:
-            await interaction.response.send_message(str(errore), ephemeral=True)
+            await interaction.response.send_message(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
             return
         if emoji is not None and not looks_like_emoji(emoji):
             await interaction.response.send_message(
@@ -2222,8 +2230,8 @@ class TicketsCog(CogConGruppi, commands.Cog):
         self,
         interaction: discord.Interaction,
         pannelli: app_commands.Range[str, 1, 500],
-        titolo: app_commands.Range[str, 1, 256] = "🎫 Supporto",
-        testo: app_commands.Range[str, 1, 2000] = "Premi un bottone per aprire un ticket privato con lo staff.",
+        titolo: app_commands.Range[str, 1, 256] | None = None,
+        testo: app_commands.Range[str, 1, 2000] | None = None,
         per_riga: app_commands.Range[int, 1, 5] = 5,
         colore: app_commands.Range[str, 1, 7] | None = None,
         miniatura: app_commands.Range[str, 1, 2000] | None = None,
@@ -2245,8 +2253,11 @@ class TicketsCog(CogConGruppi, commands.Cog):
         try:
             vista = vista_pannelli(trovati, per_riga)
         except form.ErroreConfigurazione as errore:
-            await interaction.response.send_message(str(errore), ephemeral=True)
+            await interaction.response.send_message(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
             return
+        # Senza titolo o testo scelti si usano quelli predefiniti, nella lingua del server (il pannello lo vedono tutti).
+        titolo = titolo or await testo_per(interaction, "tickets_pannello_titolo_predefinito", pubblica=True)
+        testo = testo or await testo_per(interaction, "tickets_pannello_testo_predefinito", pubblica=True)
         # TKT-003: titolo, testo, colore, miniatura, immagine, oppure un embed salvato; tutto controllato prima dell'invio.
         dati = embed_builder.DatiEmbed(title=titolo, description=testo, color=colore, thumbnail_url=miniatura, image_url=immagine)
         if embed is not None:
@@ -2303,9 +2314,9 @@ class TicketsCog(CogConGruppi, commands.Cog):
             minimo_ok, massimo_ok = form.limiti_testo(minimo, massimo) if genere == "testo" else (None, None)
             opzioni = form.opzioni_scelta(voci) if genere == "scelta" else ()
             if genere == "scelta" and scelte_max > len(opzioni):
-                raise form.ErroreConfigurazione("Non si possono scegliere più voci di quelle che ci sono.")
+                raise form.ErroreConfigurazione("ticket_form_scelta_troppe")
         except form.ErroreConfigurazione as errore:
-            await interaction.response.send_message(str(errore), ephemeral=True)
+            await interaction.response.send_message(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
             return
         try:
             nuova = await ticket_form_repo.aggiungi_domanda(
@@ -2416,7 +2427,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
                 interaction.guild.id, origine.id, nome_pulito, categoria.id if categoria else None
             )
         except form.ErroreConfigurazione as errore:
-            await interaction.response.send_message(str(errore), ephemeral=True)
+            await interaction.response.send_message(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
             return
         except PannelloGiaEsistente:
             await interaction.response.send_message(
@@ -2469,7 +2480,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
                 interaction.guild.id, nome_pulito, categoria.id, form.etichetta_bottone(scelto.nome), None, scelto.benvenuto
             )
         except form.ErroreConfigurazione as errore:
-            await interaction.response.send_message(str(errore), ephemeral=True)
+            await interaction.response.send_message(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
             return
         except PannelloGiaEsistente:
             await interaction.response.send_message(
@@ -2541,7 +2552,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
         try:
             stile = form.stile_bottone(colore_bottone.value) if colore_bottone is not None else None
         except form.ErroreConfigurazione as errore:
-            await interaction.response.send_message(str(errore), ephemeral=True)
+            await interaction.response.send_message(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
             return
         await ticket_form_repo.imposta_aspetto(
             panel.id, button_style=stile, menu_segnaposto=(segnaposto_menu or "").strip() or None,
@@ -2627,7 +2638,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
         try:
             etichetta, testo = form.motivo_valido(etichetta, testo)
         except form.ErroreConfigurazione as errore:
-            await interaction.response.send_message(str(errore), ephemeral=True)
+            await interaction.response.send_message(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
             return
         if emoji is not None and not looks_like_emoji(emoji):
             emoji = None
@@ -2699,7 +2710,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
             nome = gestione.etichetta_valida(nome)
             valore = gestione.colore_valido(colore)
         except form.ErroreConfigurazione as errore:
-            await interaction.response.send_message(str(errore), ephemeral=True)
+            await interaction.response.send_message(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
             return
         try:
             await ticket_gestione_repo.aggiungi_etichetta(
@@ -2767,16 +2778,13 @@ class TicketsCog(CogConGruppi, commands.Cog):
         try:
             valore = form.minuti_chiusura_validi(minuti)
         except form.ErroreConfigurazione as errore:
-            await interaction.response.send_message(str(errore), ephemeral=True)
+            await interaction.response.send_message(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
             return
         await ticket_form_repo.imposta_chiusura_automatica(panel.id, valore)
         if valore is None:
-            testo = f"Chiusura automatica spenta per **{panel.name}**."
+            testo = await testo_per(interaction, "tickets_chiusura_auto_spenta", nome=panel.name)
         else:
-            testo = (
-                f"I ticket di **{panel.name}** senza messaggi da {valore} minuti si chiudono da soli "
-                "(vale per i ticket aperti da ora in poi)."
-            )
+            testo = await testo_per(interaction, "tickets_chiusura_auto_accesa", nome=panel.name, valore=valore)
         await interaction.response.send_message(testo, ephemeral=True)
 
     @comando_di_gruppo(
@@ -2914,7 +2922,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
                 break
             mostrate.append(riga)
         if len(mostrate) < len(categorie):
-            mostrate.append(f"…e altre {len(categorie) - len(mostrate)}.")
+            mostrate.append(await testo_per(interaction, "tickets_categorie_altre", n=len(categorie) - len(mostrate)))
         embed = discord.Embed(
             title=await testo_per(interaction, "tickets_categorie_dei_ticket"),
             description="\n".join(mostrate),
@@ -3057,7 +3065,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
                 value=format_duration_seconds(stats.avg_response_seconds),
             )
             media, voti = await ticket_repo.get_rating_summary(interaction.guild.id)
-            embed.add_field(name=await testo_per(interaction, "tickets_voto_medio"), value=form.Media(media, voti).testo())
+            embed.add_field(name=await testo_per(interaction, "tickets_voto_medio"), value=form.Media(media, voti).testo(await lingua_interazione(interaction)))
 
         await interaction.response.send_message(embed=embed, ephemeral=True)
 
@@ -3160,7 +3168,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
                 opzioni.testo_presa, utente=f"<@{ticket.user_id}>", server=guild.name,
                 numero=ticket.ticket_number or 0, staff=staff.mention,
             )
-        return f"Ticket preso in carico da {staff.mention}."
+        return await testo_guild(guild, "tickets_preso_in_carico_da", mention=staff.mention)
 
     @staticmethod
     async def _togli_permessi_personali(guild: discord.Guild, channel, user_id: int) -> None:
@@ -3324,7 +3332,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
                 numero=ticket.ticket_number or 0, staff=interaction.user.mention,
             )
             if opzioni.testo_rilascio
-            else f"{interaction.user.mention} ha lasciato il ticket: può prenderlo un altro con `/ticket claim`."
+            else await testo_guild(interaction.guild, "tickets_rilasciato_da", mention=interaction.user.mention)
         )
         await interaction.followup.send(testo, allowed_mentions=discord.AllowedMentions.none())
 
@@ -3460,7 +3468,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
         await self._chiudi_da_sistema(
             channel.guild, channel, ticket,
             motivo="Nessuna risposta alla richiesta di chiusura",
-            avviso="Nessuna risposta alla richiesta di chiusura: ticket chiuso. Il canale verrà eliminato a breve.",
+            avviso=await avviso_di_chiusura(channel.guild, ticket.panel_id, "tickets_chiusura_senza_risposta"),
             chiedi_voto=True,
             ragione="Nessuna risposta alla richiesta di chiusura",
         )
@@ -3602,27 +3610,30 @@ class TicketsCog(CogConGruppi, commands.Cog):
         vuoti (BUG-5): in quel caso l'intestazione lo dice.
         """
         messaggi = await self._leggi_messaggi(channel)
-        return await asyncio.to_thread(self._testo_da_messaggi, ticket, messaggi)
+        lingua = await lingua_risposta(getattr(getattr(channel, "guild", None), "id", None), pubblica=True)
+        return await asyncio.to_thread(self._testo_da_messaggi, ticket, messaggi, lingua)
 
     @staticmethod
     async def _leggi_messaggi(channel) -> list:
         """La history del ticket, UNA sola lettura, dai più vecchi e con un tetto (TETTO_MESSAGGI_TRANSCRIPT)."""
         return [m async for m in channel.history(limit=TETTO_MESSAGGI_TRANSCRIPT, oldest_first=True)]
 
-    def _testo_da_messaggi(self, ticket, messaggi) -> str:
+    def _testo_da_messaggi(self, ticket, messaggi, lingua: str = "it") -> str:
+        """Il transcript in testo, scritto nella lingua del server (`lingua`)."""
+        nd = t("ticket_tr_nd", lingua)
         header = [
-            f"Transcript ticket #{ticket.ticket_number:04d}",
-            f"Aperto da: {ticket.user_id} il {ticket.created_at.isoformat()}",
-            f"Categoria: {ticket.category_label or 'n/d'}",
-            f"Priorità: {ticket.priority}",
-            f"Preso in carico da: {ticket.claimed_by or 'nessuno'}",
+            t("ticket_tr_titolo", lingua, numero=f"{ticket.ticket_number:04d}"),
+            t("ticket_tr_aperto_da_il", lingua, utente=ticket.user_id, data=ticket.created_at.isoformat()),
+            f"{t('ticket_tr_l_categoria', lingua)}: {ticket.category_label or nd}",
+            f"{t('ticket_tr_l_priorita', lingua)}: {ticket.priority}",
+            f"{t('ticket_tr_l_preso_da', lingua)}: {ticket.claimed_by or t('ticket_opz_nessuno', lingua)}",
         ]
         if ticket.close_reason:
-            header.append(f"Motivo di chiusura: {ticket.close_reason}")
+            header.append(f"{t('ticket_tr_l_motivo_chiusura', lingua)}: {ticket.close_reason}")
         if not self.bot.intents.message_content:
-            header.append(MESSAGE_CONTENT_WARNING)
+            header.append(avviso_message_content(lingua))
         if len(messaggi) >= TETTO_MESSAGGI_TRANSCRIPT:
-            header.append(f"Transcript troncato ai primi {TETTO_MESSAGGI_TRANSCRIPT} messaggi.")
+            header.append(t("ticket_tr_troncato", lingua, n=TETTO_MESSAGGI_TRANSCRIPT))
         righe = []
         for messaggio in messaggi:
             righe.append(
@@ -3631,9 +3642,10 @@ class TicketsCog(CogConGruppi, commands.Cog):
                     str(messaggio.author),
                     messaggio.content,
                     [allegato.filename for allegato in messaggio.attachments],
+                    lingua,
                 )
             )
-        return build_transcript_text(header, righe)
+        return build_transcript_text(header, righe, lingua)
 
     @staticmethod
     def _transcript_files(testo: str, ticket_number: int) -> list[tuple[str, bytes]]:
@@ -3708,14 +3720,15 @@ class TicketsCog(CogConGruppi, commands.Cog):
         opzioni = await _opzioni_pannello(ticket.panel_id)
         formato = tr_logic.formato_valido(opzioni.transcript_formato)
         messaggi = await self._leggi_messaggi(channel)  # una sola lettura per tutti i formati
+        lingua = await lingua_risposta(guild.id, pubblica=True)  # il transcript è scritto nella lingua del server
         if formato == "testo" and not opzioni.allegati_zip and parti_out is None:
             await self._conserva_copie_canale(guild, channel, messaggi)
-            testo = await asyncio.to_thread(self._testo_da_messaggi, ticket, messaggi)
+            testo = await asyncio.to_thread(self._testo_da_messaggi, ticket, messaggi, lingua)
             return await asyncio.to_thread(self._transcript_files, testo, ticket.ticket_number)
         base = f"ticket-{ticket.ticket_number:04d}"
         file_pronti: list[tuple[str, bytes]] = []
         if formato in ("testo", "entrambi"):
-            testo = await asyncio.to_thread(self._testo_da_messaggi, ticket, messaggi)
+            testo = await asyncio.to_thread(self._testo_da_messaggi, ticket, messaggi, lingua)
             file_pronti += await asyncio.to_thread(self._transcript_files, testo, ticket.ticket_number)
         conteggio = [0]
         convertiti = []
@@ -3735,13 +3748,15 @@ class TicketsCog(CogConGruppi, commands.Cog):
             testata = tr_logic.IntestazioneT(
                 ticket.ticket_number,
                 tuple(riga(k, v) for k, v in (
-                    ("Aperto da", ticket.user_id), ("Aperto il", ticket.created_at.isoformat()),
-                    ("Categoria", ticket.category_label or "n/d"), ("Priorità", ticket.priority),
-                    ("Preso in carico da", ticket.claimed_by or "nessuno"),
-                ) + ((("Motivo di chiusura", ticket.close_reason),) if ticket.close_reason else ())),
-                None if self.bot.intents.message_content else MESSAGE_CONTENT_WARNING,
+                    (t("ticket_tr_l_aperto_da", lingua), ticket.user_id),
+                    (t("ticket_tr_l_aperto_il", lingua), ticket.created_at.isoformat()),
+                    (t("ticket_tr_l_categoria", lingua), ticket.category_label or t("ticket_tr_nd", lingua)),
+                    (t("ticket_tr_l_priorita", lingua), ticket.priority),
+                    (t("ticket_tr_l_preso_da", lingua), ticket.claimed_by or t("ticket_opz_nessuno", lingua)),
+                ) + (((t("ticket_tr_l_motivo_chiusura", lingua), ticket.close_reason),) if ticket.close_reason else ())),
+                None if self.bot.intents.message_content else avviso_message_content(lingua),
             )
-            parti = await asyncio.to_thread(tr_logic.html_in_parti, testata, convertiti)  # fuori dal ciclo principale
+            parti = await asyncio.to_thread(tr_logic.html_in_parti, testata, convertiti, tr_logic.MAX_BYTE_FILE, lingua)  # fuori dal ciclo principale
             if parti_out is not None:
                 parti_out.extend(parti)
             for numero, pagina in enumerate(parti, start=1):
@@ -3750,7 +3765,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
                 nome = f"{base}-transcript.html" if len(parti) == 1 else f"{base}-transcript-parte-{numero}-di-{len(parti)}.html"
                 file_pronti.append((nome, pagina.encode("utf-8")))
         if opzioni.allegati_zip:
-            archivio = await asyncio.to_thread(tr_logic.zip_allegati, tutti)
+            archivio = await asyncio.to_thread(tr_logic.zip_allegati, tutti, lingua)
             if archivio:
                 file_pronti.append((f"{base}-allegati.zip", archivio))
         return file_pronti
@@ -3779,7 +3794,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
                     destinazione,
                     guild,
                     TIPO_EVENTI,
-                    content=f"Transcript ticket #{ticket.ticket_number:04d}{nota}",
+                    content=await testo_guild(guild, "ticket_tr_transcript_log", numero=f"{ticket.ticket_number:04d}") + nota,
                     file=discord.File(io.BytesIO(contenuto), filename=nome_file),
                 )
 
@@ -3939,9 +3954,8 @@ class TicketsCog(CogConGruppi, commands.Cog):
             channel,
             ticket,
             motivo="Ticket chiuso per inattività",
-            avviso=(
-                f"Ticket chiuso automaticamente: nessun messaggio da {panel.autoclose_minutes} minuti. "
-                "Questo canale verrà eliminato a breve."
+            avviso=await avviso_di_chiusura(
+                channel.guild, ticket.panel_id, "tickets_chiusura_automatica", minuti=panel.autoclose_minutes
             ),
             chiedi_voto=True,
             ragione="Chiuso per inattività",
@@ -3990,22 +4004,18 @@ class TicketsCog(CogConGruppi, commands.Cog):
         chiedi_voto: bool,
         chiuso_da: int | None = None,
         ragione: str | None = None,
-        avviso_pronto: bool = False,
     ) -> bool:
         """
         Chiusura fatta dal bot (inattività, utente uscito) o per conto dello staff (chiusura di
         massa): stesso ordine di /ticket close. `ragione` è il motivo salvato col ticket.
-        `avviso_pronto`: il testo dice già se il canale resta (lingua del server), non si cambia.
+        `avviso` è già scritto nella lingua del server, con la frase finale su cosa succede al canale
+        (la compone `avviso_di_chiusura`).
         """
         if not await self._chiudi_e_pianifica(
             guild.id, channel.id, chiuso_da or guild.me.id, ragione, ticket.user_id, motivo
         ):
             return False
         ticket = await ticket_repo.get_ticket_by_channel(channel.id) or ticket
-        due_passi = (await _opzioni_pannello(ticket.panel_id)).chiusura_due_passi
-        if due_passi and not avviso_pronto:
-            # Gli avvisi di sistema sono ancora in italiano (vedi la memoria, «Aperto»): si sostituisce nella stessa lingua.
-            avviso = avviso.replace("Questo canale verrà eliminato a breve.", t("tickets_canale_resta", "it"))
         try:
             await channel.send(avviso, allowed_mentions=discord.AllowedMentions.none())
         except discord.HTTPException:
@@ -4044,9 +4054,11 @@ class TicketsCog(CogConGruppi, commands.Cog):
                     channel,
                     ticket,
                     motivo=f"Chiusura di massa di {interaction.user}",
-                    avviso=f"Ticket chiuso da {interaction.user.mention} (chiusura di tutti i ticket)."
-                    + (f"\nMotivo: {motivo}" if motivo else "")
-                    + " Questo canale verrà eliminato a breve.",
+                    avviso=await avviso_di_chiusura(
+                        guild, ticket.panel_id,
+                        "tickets_chiusura_di_massa_motivo" if motivo else "tickets_chiusura_di_massa",
+                        mention=interaction.user.mention, motivo=motivo,
+                    ),
                     chiedi_voto=True,
                     chiuso_da=interaction.user.id,
                     ragione=motivo or "Chiusura di massa",
@@ -4062,11 +4074,11 @@ class TicketsCog(CogConGruppi, commands.Cog):
                     # Ogni transcript richiede tempo: un messaggio ogni 5 tiene informato chi ha lanciato il comando.
                     await interaction.followup.send(await testo_per(interaction, "tickets_chiusi_finora_ticket", chiusi=chiusi), ephemeral=True)
         restanti = await ticket_repo.count_open_tickets(guild.id)
-        testo = f"Chiusi {chiusi} ticket."
+        testo = await testo_per(interaction, "tickets_chiusi_n", chiusi=chiusi)
         if falliti:
-            testo += f" {falliti} non si sono chiusi (errore nei log): restano aperti."
+            testo += await testo_per(interaction, "tickets_chiusi_falliti", falliti=falliti)
         if restanti:
-            testo += f" Ne restano {restanti} aperti: rilancia il comando."
+            testo += await testo_per(interaction, "tickets_chiusi_restanti", restanti=restanti)
         await interaction.followup.send(testo, ephemeral=True)
 
     @commands.Cog.listener()
@@ -4081,7 +4093,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
                 channel,
                 ticket,
                 motivo="Ticket chiuso: l'utente ha lasciato il server",
-                avviso=f"{member} ha lasciato il server: ticket chiuso. Questo canale verrà eliminato a breve.",
+                avviso=await avviso_di_chiusura(member.guild, ticket.panel_id, "tickets_chiusura_utente_uscito", utente=member),
                 chiedi_voto=False,
                 ragione="L'utente ha lasciato il server",
             )
@@ -4132,7 +4144,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
         try:
             await channel.send(
                 t("tickets_ticket_chiuso_il_canale_resta", lingua, scadenza=scadenza),
-                view=vista_ticket_chiuso(ticket.id),
+                view=vista_ticket_chiuso(ticket.id, lingua),
                 allowed_mentions=discord.AllowedMentions.none(),
             )
         except discord.HTTPException:
@@ -4170,15 +4182,16 @@ class TicketsCog(CogConGruppi, commands.Cog):
                 logger.warning("Accesso di %s al ticket chiuso %s non tolto.", bersaglio.id, channel.id)
         return len(aggiunti)
 
-    async def _riapri(self, guild: discord.Guild, channel, ticket, da) -> str:
+    async def _riapri(self, guild: discord.Guild, channel, ticket, da, lingua: str | None = None) -> str:
         """TKT-051: riapre un ticket chiuso. Restituisce il messaggio per chi lo ha chiesto."""
+        lingua = lingua or await lingua_risposta(guild.id, pubblica=True)
         if ticket.status != "closed":
-            return "Questo ticket è già aperto."
+            return t("tickets_riapri_gia_aperto", lingua)
         limite = await _limite_per_utente(guild.id)
         if await ticket_repo.count_open_tickets_for_user(guild.id, ticket.user_id) >= limite:
-            return "Chi lo aveva aperto ha già il massimo di ticket aperti: riaprire questo li supererebbe."
+            return t("tickets_riapri_massimo", lingua)
         if not await ticket_repo.riapri(channel.id):
-            return "Questo ticket è già stato riaperto."
+            return t("tickets_riapri_gia_riaperto", lingua)
         # Un'eliminazione già pianificata resterebbe e, a una nuova chiusura, cancellerebbe prima del tempo.
         await scheduler.cancel_for_channel(guild.id, TICKET_DELETE_ACTION_TYPE, channel.id)
         opzioni = await _opzioni_pannello(ticket.panel_id)
@@ -4207,13 +4220,13 @@ class TicketsCog(CogConGruppi, commands.Cog):
                 (opzioni.prefisso_preso, opzioni.prefisso_chiuso),
                 "Ticket riaperto",
             )
-        lingua = await lingua_risposta(guild.id, pubblica=True)
+        lingua_server = await lingua_risposta(guild.id, pubblica=True)
         try:
-            await channel.send(t("tickets_ticket_riaperto_da_puoi_scrivere", lingua, mention=da.mention, utente_id=ticket.user_id))
+            await channel.send(t("tickets_ticket_riaperto_da_puoi_scrivere", lingua_server, mention=da.mention, utente_id=ticket.user_id))
         except discord.HTTPException:
             logger.warning("Avviso di riapertura non inviato nel ticket %s.", channel.id)
         await registra_azione(guild, "riaperto", ticket, staff_id=getattr(da, "id", None))
-        return "Ticket riaperto."
+        return t("tickets_riapri_fatto", lingua)
 
     async def azione_ticket_chiuso(self, interaction: discord.Interaction, ticket, azione: str) -> None:
         """I tre bottoni del ticket chiuso (solo staff, già controllato da chi chiama)."""
@@ -4230,7 +4243,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
                 )
         elif azione == "r":
             await interaction.response.defer(ephemeral=True)
-            esito = await self._riapri(interaction.guild, interaction.channel, ticket, interaction.user)
+            esito = await self._riapri(interaction.guild, interaction.channel, ticket, interaction.user, await lingua_interazione(interaction))
             await interaction.followup.send(esito, ephemeral=True)
             if esito == "Ticket riaperto." and interaction.message is not None:
                 try:
@@ -4260,7 +4273,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer(ephemeral=True)
         await interaction.followup.send(
-            await self._riapri(interaction.guild, interaction.channel, ticket, interaction.user), ephemeral=True
+            await self._riapri(interaction.guild, interaction.channel, ticket, interaction.user, await lingua_interazione(interaction)), ephemeral=True
         )
 
     async def handle_ticket_delete_channel(self, guild_id: int, user_id: int, payload: dict) -> None:
@@ -4316,7 +4329,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
             return
         if opzioni.conferma_chiusura:
             await interaction.response.send_message(
-                await testo_per(interaction, "tickets_vuoi_davvero_chiudere_questo_ticket"), view=ConfermaChiusura(self, interaction.user.id, motivo),
+                await testo_per(interaction, "tickets_vuoi_davvero_chiudere_questo_ticket"), view=ConfermaChiusura(self, interaction.user.id, motivo, await lingua_interazione(interaction)),
                 ephemeral=True,
             )
             return

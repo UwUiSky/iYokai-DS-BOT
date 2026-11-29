@@ -252,7 +252,7 @@ class ModMailCog(CogConGruppi, commands.Cog):
     async def _manda_all_utente(self, message: discord.Message, thread: ModmailThread, anonimo: bool) -> bool:
         """Inoltra un messaggio dello staff come `/ticket rispondi`: testo troncato, allegati rifatti, mai menzioni."""
         guild = message.guild
-        firma = logica.etichetta_firma(anonimo, message.author.display_name, guild.name)
+        firma = logica.etichetta_firma(anonimo, message.author.display_name, guild.name, await lingua_risposta(guild.id, thread.user_id))
         embed = discord.Embed(
             description=logica.testo_inoltrato(message.content)[: logica.MAX_RISPOSTA] or None,
             color=COLORE_STAFF, timestamp=datetime.now(timezone.utc),
@@ -535,6 +535,7 @@ class ModMailCog(CogConGruppi, commands.Cog):
     async def _transcript_al_log(self, guild: discord.Guild, canale, thread: ModmailThread) -> bool:
         """Solo nel canale dei log: contiene anche le note interne dello staff."""
         try:
+            lingua_srv = await lingua_risposta(guild.id, pubblica=True)
             righe = []
             conservate = 0
             async for m in canale.history(limit=None, oldest_first=True):
@@ -552,11 +553,17 @@ class ModMailCog(CogConGruppi, commands.Cog):
                         _autore_riga(m),
                         m.content or " / ".join(e.description or "" for e in m.embeds),
                         [a.filename for a in m.attachments],
+                        lingua_srv,
                     )
                 )
             testo = build_transcript_text(
-                [f"Transcript ModMail {thread.id}", f"Utente: {thread.user_id}", f"Aperto: {thread.created_at.isoformat()}"],
+                [
+                    t("ticket_tr_modmail_titolo", lingua_srv, id=thread.id),
+                    t("ticket_tr_modmail_utente", lingua_srv, id=thread.user_id),
+                    t("ticket_tr_modmail_aperto", lingua_srv, data=thread.created_at.isoformat()),
+                ],
                 righe,
+                lingua_srv,
             )
             predefinito = await db.get_guild_setting(guild.id, SETTING_LOG_CHANNEL)
             destinazione = await router.destinazione(guild, TIPO_EVENTI, predefinito)
@@ -778,7 +785,7 @@ class ModMailCog(CogConGruppi, commands.Cog):
             return
         # fetch_user + invio del DM + risposta: più di una chiamata a Discord, quindi defer per primo.
         await interaction.response.defer()
-        firma = logica.etichetta_firma(anonimo, interaction.user.display_name, guild.name)
+        firma = logica.etichetta_firma(anonimo, interaction.user.display_name, guild.name, await lingua_risposta(guild.id, thread.user_id))
         embed = discord.Embed(description=testo, color=COLORE_STAFF, timestamp=datetime.now(timezone.utc))
         embed.set_author(name=firma)
         files: list[discord.File] = []

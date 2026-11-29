@@ -19,6 +19,7 @@ from __future__ import annotations
 import re
 
 from core.allegati_tipo_logic import nome_pulito
+from core.i18n import t
 
 # Limiti di un menu a tendina di Discord (LIM-6): 25 opzioni, etichetta
 # di 100 caratteri. Una voce fuori limite blocca il menu per tutti.
@@ -60,10 +61,9 @@ def truncate_label(label: str, limit: int = MAX_CATEGORY_LABEL_LENGTH) -> str:
     return label[: limit - 1] + "…"
 
 
-MESSAGE_CONTENT_WARNING = (
-    "ATTENZIONE: il bot non ha l'intent Message Content, quindi Discord "
-    "non gli consegna il testo dei messaggi. Questo transcript è incompleto."
-)
+def avviso_message_content(lingua: str = "it") -> str:
+    """L'avviso in testa a un transcript fatto senza l'intent Message Content (i messaggi arrivano vuoti)."""
+    return t("ticket_tr_attenzione_intent", lingua)
 
 
 def format_transcript_line(
@@ -71,12 +71,13 @@ def format_transcript_line(
     author_display: str,
     content: str,
     attachment_names: list[str] | None = None,
+    lingua: str = "it",
 ) -> str:
     """Una singola riga del transcript testuale di un ticket."""
-    testo = content if content else "*(nessun testo — solo allegati/embed)*"
+    testo = content if content else t("ticket_tr_nessun_testo_riga", lingua)
     riga = f"[{timestamp_str}] {author_display}: {testo}"
     if attachment_names:
-        riga += f" [allegati: {', '.join(nome_pulito(n) for n in attachment_names)}]"
+        riga += " " + t("ticket_tr_allegati", lingua, elenco=", ".join(nome_pulito(n) for n in attachment_names))
     return riga
 
 
@@ -118,7 +119,7 @@ def _split_long_line(line: str, max_bytes: int) -> list[str]:
 
 
 def build_transcript_text(
-    header_lines: list[str], body_lines: list[str]
+    header_lines: list[str], body_lines: list[str], lingua: str = "it"
 ) -> str:
     """
     Assembla il transcript completo: intestazione (numero ticket,
@@ -126,7 +127,7 @@ def build_transcript_text(
     cronologico. Nessun messaggio nel canale -> corpo con un avviso
     esplicito, non una lista vuota silenziosa.
     """
-    corpo = "\n".join(body_lines) if body_lines else "(nessun messaggio nel canale)"
+    corpo = "\n".join(body_lines) if body_lines else t("ticket_tr_nessun_messaggio", lingua)
     return "\n".join(header_lines) + "\n\n" + corpo + "\n"
 
 

@@ -28,7 +28,7 @@ _VALORE_ARTICOLO = re.compile(r"^a:(\d{1,10})$")
 def etichetta_valida(nome: str) -> str:
     nome = (nome or "").strip()
     if not 1 <= len(nome) <= MAX_NOME_ETICHETTA:
-        raise ErroreConfigurazione(f"Il nome dell'etichetta va da 1 a {MAX_NOME_ETICHETTA} caratteri.")
+        raise ErroreConfigurazione("ticket_gest_etichetta_nome", massimo=MAX_NOME_ETICHETTA)
     return nome
 
 
@@ -38,16 +38,16 @@ def colore_valido(testo: str | None) -> int:
         return COLORE_BASE
     trovato = _ESADECIMALE.match(testo.strip())
     if not trovato:
-        raise ErroreConfigurazione("Il colore va scritto come #RRGGBB, per esempio #E67E22.")
+        raise ErroreConfigurazione("ticket_gest_colore")
     return int(trovato.group(1), 16)
 
 
 def articolo_valido(titolo: str, testo: str) -> tuple[str, str]:
     titolo, testo = (titolo or "").strip(), (testo or "").strip()
     if not 1 <= len(titolo) <= MAX_TITOLO_ARTICOLO:
-        raise ErroreConfigurazione(f"Il titolo va da 1 a {MAX_TITOLO_ARTICOLO} caratteri.")
+        raise ErroreConfigurazione("ticket_gest_titolo", massimo=MAX_TITOLO_ARTICOLO)
     if not 1 <= len(testo) <= MAX_TESTO_ARTICOLO:
-        raise ErroreConfigurazione(f"Il testo va da 1 a {MAX_TESTO_ARTICOLO} caratteri.")
+        raise ErroreConfigurazione("ticket_gest_testo", massimo=MAX_TESTO_ARTICOLO)
     return titolo, testo
 
 
