@@ -11,6 +11,7 @@ import pathlib
 import pytest
 
 from core.i18n import LINGUE, t
+from core import profile_logic
 from core.profile_logic import CATALOGO, nome_oggetto
 from core.progressi_logic import CATEGORIE, MISSIONI, MISSIONI_SERVER, TRAGUARDI
 
