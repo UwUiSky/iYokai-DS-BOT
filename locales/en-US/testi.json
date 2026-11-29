@@ -7547,5 +7547,7 @@
   "errval_ricerca_espressione_lunga": "The expression must be 1 to {massimo} characters.",
   "errval_ricerca_espressione": "The expression is not valid.",
   "errval_ora_formato": "Write the time like this: 18:30 (24-hour clock).",
-  "piani_livello_gratuito": "free"
+  "piani_livello_gratuito": "free",
+  "userapp_promemoria_troppo_presto": "The reminder must go off in at least 1 minute.",
+  "userapp_promemoria_troppo_tardi": "The reminder can go off in one year at most."
 }

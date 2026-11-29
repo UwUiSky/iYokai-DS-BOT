@@ -7547,5 +7547,7 @@
   "errval_ricerca_espressione_lunga": "L'espressione va da 1 a {massimo} caratteri.",
   "errval_ricerca_espressione": "L'espressione non è valida.",
   "errval_ora_formato": "L'ora va scritta così: 18:30 (24 ore).",
-  "piani_livello_gratuito": "gratuito"
+  "piani_livello_gratuito": "gratuito",
+  "userapp_promemoria_troppo_presto": "Il promemoria deve partire tra almeno 1 minuto.",
+  "userapp_promemoria_troppo_tardi": "Il promemoria può partire al massimo tra un anno."
 }

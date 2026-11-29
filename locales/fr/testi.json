@@ -7547,5 +7547,7 @@
   "errval_ricerca_espressione_lunga": "L'expression doit faire de 1 à {massimo} caractères.",
   "errval_ricerca_espressione": "L'expression n'est pas valide.",
   "errval_ora_formato": "L'heure s'écrit ainsi : 18:30 (24 heures).",
-  "piani_livello_gratuito": "gratuit"
+  "piani_livello_gratuito": "gratuit",
+  "userapp_promemoria_troppo_presto": "Le rappel doit se déclencher dans au moins 1 minute.",
+  "userapp_promemoria_troppo_tardi": "Le rappel peut se déclencher dans un an au maximum."
 }

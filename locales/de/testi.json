@@ -7547,5 +7547,7 @@
   "errval_ricerca_espressione_lunga": "Der Ausdruck muss 1 bis {massimo} Zeichen lang sein.",
   "errval_ricerca_espressione": "Der Ausdruck ist ungültig.",
   "errval_ora_formato": "Die Uhrzeit wird so geschrieben: 18:30 (24 Stunden).",
-  "piani_livello_gratuito": "kostenlos"
+  "piani_livello_gratuito": "kostenlos",
+  "userapp_promemoria_troppo_presto": "Die Erinnerung muss frühestens in 1 Minute auslösen.",
+  "userapp_promemoria_troppo_tardi": "Die Erinnerung kann höchstens in einem Jahr auslösen."
 }

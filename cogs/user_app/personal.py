@@ -153,7 +153,7 @@ class PersonaleCog(commands.Cog):
         except ValueError as exc:
             await interaction.response.send_message(testo_errore(exc, await lingua_interazione(interaction)), ephemeral=True)
             return
-        errore = errore_durata(secondi)
+        errore = errore_durata(secondi, await lingua_interazione(interaction))
         if errore:
             await interaction.response.send_message(errore, ephemeral=True)
             return

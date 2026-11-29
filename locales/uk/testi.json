@@ -7547,5 +7547,7 @@
   "errval_ricerca_espressione_lunga": "Вираз має містити від 1 до {massimo} символів.",
   "errval_ricerca_espressione": "Вираз недійсний.",
   "errval_ora_formato": "Час пишеться так: 18:30 (24 години).",
-  "piani_livello_gratuito": "безкоштовний"
+  "piani_livello_gratuito": "безкоштовний",
+  "userapp_promemoria_troppo_presto": "Нагадування має спрацювати не раніше ніж за 1 хвилину.",
+  "userapp_promemoria_troppo_tardi": "Нагадування може спрацювати не пізніше ніж за рік."
 }

@@ -7547,5 +7547,7 @@
   "errval_ricerca_espressione_lunga": "La expresión debe tener de 1 a {massimo} caracteres.",
   "errval_ricerca_espressione": "La expresión no es válida.",
   "errval_ora_formato": "La hora se escribe así: 18:30 (24 horas).",
-  "piani_livello_gratuito": "gratuito"
+  "piani_livello_gratuito": "gratuito",
+  "userapp_promemoria_troppo_presto": "El recordatorio debe saltar dentro de al menos 1 minuto.",
+  "userapp_promemoria_troppo_tardi": "El recordatorio puede saltar como máximo dentro de un año."
 }

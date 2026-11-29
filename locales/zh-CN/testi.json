@@ -7547,5 +7547,7 @@
   "errval_ricerca_espressione_lunga": "表达式须为 1 到 {massimo} 个字符。",
   "errval_ricerca_espressione": "表达式无效。",
   "errval_ora_formato": "时间格式如下:18:30(24 小时制)。",
-  "piani_livello_gratuito": "免费"
+  "piani_livello_gratuito": "免费",
+  "userapp_promemoria_troppo_presto": "提醒至少要在 1 分钟后触发。",
+  "userapp_promemoria_troppo_tardi": "提醒最晚可设为一年后触发。"
 }

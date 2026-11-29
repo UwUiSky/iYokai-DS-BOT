@@ -7547,5 +7547,7 @@
   "errval_ricerca_espressione_lunga": "Выражение должно содержать от 1 до {massimo} символов.",
   "errval_ricerca_espressione": "Выражение недопустимо.",
   "errval_ora_formato": "Время пишется так: 18:30 (24 часа).",
-  "piani_livello_gratuito": "бесплатный"
+  "piani_livello_gratuito": "бесплатный",
+  "userapp_promemoria_troppo_presto": "Напоминание должно сработать не раньше чем через 1 минуту.",
+  "userapp_promemoria_troppo_tardi": "Напоминание может сработать не позже чем через год."
 }

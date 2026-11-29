@@ -7547,5 +7547,7 @@
   "errval_ricerca_espressione_lunga": "式は 1 〜 {massimo} 文字にしてください。",
   "errval_ricerca_espressione": "式が無効です。",
   "errval_ora_formato": "時刻は 18:30 の形式(24 時間表記)で入力してください。",
-  "piani_livello_gratuito": "無料"
+  "piani_livello_gratuito": "無料",
+  "userapp_promemoria_troppo_presto": "リマインダーは最低でも 1 分後に設定してください。",
+  "userapp_promemoria_troppo_tardi": "リマインダーは最大でも 1 年後までです。"
 }

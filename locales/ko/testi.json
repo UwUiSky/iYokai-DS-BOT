@@ -7547,5 +7547,7 @@
   "errval_ricerca_espressione_lunga": "표현식은 1~{massimo}자여야 합니다.",
   "errval_ricerca_espressione": "표현식이 올바르지 않습니다.",
   "errval_ora_formato": "시간은 18:30 형식(24시간제)으로 쓰세요.",
-  "piani_livello_gratuito": "무료"
+  "piani_livello_gratuito": "무료",
+  "userapp_promemoria_troppo_presto": "알림은 최소 1분 뒤로 설정해야 합니다.",
+  "userapp_promemoria_troppo_tardi": "알림은 최대 1년 뒤까지 설정할 수 있습니다."
 }
