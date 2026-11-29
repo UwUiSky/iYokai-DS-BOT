@@ -17,6 +17,7 @@ from core.backup_modelli_logic import MODELLI_PRONTI
 from core.invite_links_logic import ETICHETTE_TIPO
 from core.progressi_logic import CATEGORIE, MISSIONI, MISSIONI_SERVER, TRAGUARDI
 from core.role_menu_logic import MODELLI_MENU
+from core.schede_logic import ANZIANITA
 
 RADICE = pathlib.Path(__file__).resolve().parent.parent
 
@@ -37,6 +38,7 @@ def _chiavi_dinamiche() -> list[str]:
     chiavi += [f"invites_tipo_{k}" for k in ETICHETTE_TIPO]
     chiavi += [f"stv_unita_{m}" for m in ("messages", "voice_minutes", "comandi")] + [f"stv_giorno_{n}" for n in range(7)]
     chiavi += [f"backup_conta_{k}" for k in ("ruoli", "categorie", "canali", "emoji", "sticker", "ban", "membri", "messaggi", "thread")]
+    chiavi += [f"schede_anz_{k.replace('-', '_')}" for k in ANZIANITA]
     return chiavi
 
 
