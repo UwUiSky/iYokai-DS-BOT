@@ -115,40 +115,41 @@ async def _metti_reazioni(messaggio: discord.Message, reazioni: list[str]) -> No
             logger.info("Reazione %s non messa sul benvenuto.", emoji[:40])
 
 
-class ExtraBenvenutoModal(BaseModal, title="Benvenuto: DM, varianti, reazioni"):
-    """RUO-013, 017, 023, 025: tre campi, tutti facoltativi (vuoto = spento)."""
+class ExtraBenvenutoModal(BaseModal):
+    """RUO-013, 017, 023, 025: tre campi, tutti facoltativi (vuoto = spento). I testi sono nella lingua di chi la apre."""
 
-    dm = discord.ui.TextInput(
-        label="Testo del DM (vuoto = come nel canale)",
-        style=discord.TextStyle.paragraph,
-        required=False,
-        max_length=MAX_MESSAGE_LENGTH,
-    )
-    varianti = discord.ui.TextInput(
-        label="Altre versioni del testo, una per riga",
-        style=discord.TextStyle.paragraph,
-        required=False,
-        max_length=4000,
-    )
-    reazioni = discord.ui.TextInput(
-        label="Reazioni sul benvenuto (max 5, con spazi)",
-        required=False,
-        max_length=120,
-    )
-    ban = discord.ui.TextInput(
-        label="Messaggio per i ban (vuoto = quello di base)",
-        style=discord.TextStyle.paragraph,
-        required=False,
-        max_length=MAX_MESSAGE_LENGTH,
-    )
-    primo = discord.ui.TextInput(
-        label="Emoji sul primo messaggio (vuoto = no)",
-        required=False,
-        max_length=60,
-    )
-
-    def __init__(self, config) -> None:
-        super().__init__()
+    def __init__(self, config, lingua: str = "it") -> None:
+        super().__init__(title=t("greetings_benvenuto_dm_varianti_reazioni", lingua))
+        self.dm = discord.ui.TextInput(
+            label=t("greetings_testo_del_dm", lingua),
+            style=discord.TextStyle.paragraph,
+            required=False,
+            max_length=MAX_MESSAGE_LENGTH,
+        )
+        self.varianti = discord.ui.TextInput(
+            label=t("greetings_altre_versioni_del_testo", lingua),
+            style=discord.TextStyle.paragraph,
+            required=False,
+            max_length=4000,
+        )
+        self.reazioni = discord.ui.TextInput(
+            label=t("greetings_reazioni_sul_benvenuto", lingua),
+            required=False,
+            max_length=120,
+        )
+        self.ban = discord.ui.TextInput(
+            label=t("greetings_messaggio_per_i_ban", lingua),
+            style=discord.TextStyle.paragraph,
+            required=False,
+            max_length=MAX_MESSAGE_LENGTH,
+        )
+        self.primo = discord.ui.TextInput(
+            label=t("greetings_emoji_sul_primo_messaggio", lingua),
+            required=False,
+            max_length=60,
+        )
+        for campo in (self.dm, self.varianti, self.reazioni, self.ban, self.primo):
+            self.add_item(campo)
         self.dm.default = config.welcome_dm_message or None
         self.varianti.default = "\n".join(config.welcome_variants)[:4000] or None
         self.reazioni.default = " ".join(config.welcome_reactions) or None
@@ -167,10 +168,10 @@ class ExtraBenvenutoModal(BaseModal, title="Benvenuto: DM, varianti, reazioni"):
         ban = (self.ban.value or "").strip()
         primo = (self.primo.value or "").strip()
         if errore is None and primo and not valida_emoji(primo):  # RUO-024
-            errore = f"«{primo[:30]}» non è un'emoji."
+            errore = await testo_per(interaction, "greetings_non_e_un_emoji", testo=primo[:30])
         for testo in ([dm] if dm else []) + varianti + ([ban] if ban else []):
             if errore is None and "<@&" in testo and not utente_puo_pingare_ruoli(interaction.user):
-                errore = "Per citare un ruolo serve il permesso «Menziona tutti»."
+                errore = await testo_per(interaction, "greetings_serve_menziona_tutti")
             if errore is None:
                 errore = _errore_lunghezza(guild, testo)
         if errore is not None:
@@ -290,8 +291,10 @@ class UsciteModal(BaseModal, title="Ban e addio: cosa esce e la grafica"):
         config = await greetings_repo.get_config(guild.id)
         avviso = ""
         if modo != uscite.MODO_NESSUNO and (not config.goodbye_enabled or config.goodbye_channel_id is None):
-            avviso = " Il canale dell'addio però non è attivo: configuralo con `/admin-benvenuto addio`."
-        await interaction.followup.send(f"Salvato: escono {uscite.ETICHETTE_MODO[modo]}.{avviso}", ephemeral=True)
+            avviso = await testo_per(interaction, "greetings_addio_non_attivo")
+        await interaction.followup.send(
+            await testo_per(interaction, "greetings_salvato_escono", modo=uscite.ETICHETTE_MODO[modo], avviso=avviso), ephemeral=True
+        )
 
 
 class ExtraBenvenutoView(BaseView):
@@ -303,7 +306,7 @@ class ExtraBenvenutoView(BaseView):
 
     @discord.ui.button(label="Testi e reazioni", style=discord.ButtonStyle.primary)
     async def testi(self, interaction: discord.Interaction, _bottone: discord.ui.Button) -> None:
-        await interaction.response.send_modal(ExtraBenvenutoModal(self._config))
+        await interaction.response.send_modal(ExtraBenvenutoModal(self._config, await lingua_interazione(interaction)))
 
     @discord.ui.button(label="Ban e addio", style=discord.ButtonStyle.secondary)
     async def ban_addio(self, interaction: discord.Interaction, _bottone: discord.ui.Button) -> None:
@@ -970,9 +973,12 @@ class GreetingsCog(CogConGruppi, commands.Cog):
             await greetings_repo.clear_welcome_background(guild.id)
         avviso = ""
         if attiva and not attuale.welcome_enabled:
-            avviso = " Il benvenuto però è spento: attivalo con `/admin-benvenuto messaggio`."
+            avviso = await testo_per(interaction, "greetings_benvenuto_spento")
         await interaction.followup.send(
-            f"Immagine di benvenuto {'attivata' if attiva else 'disattivata'}.{avviso}", ephemeral=True
+            await testo_per(
+                interaction, "greetings_immagine_attivata" if attiva else "greetings_immagine_disattivata", avviso=avviso
+            ),
+            ephemeral=True,
         )
 
     @comando_di_gruppo(
@@ -1008,8 +1014,10 @@ class GreetingsCog(CogConGruppi, commands.Cog):
             )
             return
         await greetings_repo.set_embed(guild.id, dove, nome)
-        avviso = " Il DM esce solo se è acceso con `/admin-benvenuto messaggio`." if dove == "dm" else ""
-        await interaction.response.send_message(f"Fatto: l'embed «{nome}» sarà usato.{avviso}", ephemeral=True)
+        avviso = await testo_per(interaction, "greetings_dm_solo_se_acceso") if dove == "dm" else ""
+        await interaction.response.send_message(
+            await testo_per(interaction, "greetings_embed_sara_usato", nome=nome, avviso=avviso), ephemeral=True
+        )
 
     @comando_di_gruppo(
         "admin-benvenuto",

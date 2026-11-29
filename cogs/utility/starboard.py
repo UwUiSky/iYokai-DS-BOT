@@ -20,7 +20,7 @@ from discord.ext import commands
 from core import allegati_mostra
 from core.command_groups import CogConGruppi, comando_di_gruppo, SOTTOGRUPPI
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_risposta, t, testo_per
 from core.premium import PremiumModule, registry
 from core.repositories.starboard_repo import MAX_ESCLUSI, starboard_repo
 from core.role_menu_logic import valida_emoji
@@ -208,7 +208,8 @@ class StarboardCog(CogConGruppi, commands.Cog):
         """D74: mai il link all'originale. La prima immagine vera torna come copia rifatta, il resto come riga di scheda."""
         copie, righe = await allegati_mostra.prepara(messaggio.attachments, messaggio.guild.id if messaggio.guild else 0)
         files, primo_png = allegati_mostra.file_da(copie)
-        righe = [f"`{nome}` (copia rifatta, in allegato)" for nome, _ in copie if not nome.endswith(".png")] + righe
+        lingua = await lingua_risposta(messaggio.guild.id if messaggio.guild else None, pubblica=True)
+        righe = [t("starboard_copia_rifatta_in_allegato", lingua, nome=nome) for nome, _ in copie if not nome.endswith(".png")] + righe
         embed = costruisci_embed(
             testo=messaggio.content or "",
             nome_autore=messaggio.author.display_name,
@@ -216,6 +217,7 @@ class StarboardCog(CogConGruppi, commands.Cog):
             link=messaggio.jump_url,
             immagine_url=f"attachment://{primo_png}" if primo_png else None,
             allegati=righe,
+            lingua=lingua,
         )
         return embed, files
 

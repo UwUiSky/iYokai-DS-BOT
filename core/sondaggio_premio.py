@@ -15,6 +15,7 @@ import random
 
 import discord
 
+from core.i18n import testo_guild
 from core.repositories.leveling_repo import leveling_repo
 from core.repositories.sondaggi_nativi_repo import sondaggi_nativi_repo
 
@@ -51,7 +52,7 @@ async def premia(guild_id: int, riga, messaggio, rng: random.Random | None = Non
         if vincitori:
             elenco = ", ".join(u.mention for u in vincitori)
             await messaggio.channel.send(
-                f"🎁 Premio del sondaggio: **{riga['premio']}** monete a testa a {elenco}. Grazie a tutti per aver votato!",
+                await testo_guild(messaggio.guild, "sondaggio_premio_premio_del_sondaggio", premio=riga["premio"], elenco=elenco),
                 allowed_mentions=discord.AllowedMentions(users=vincitori, everyone=False, roles=False),
             )
         return vincitori

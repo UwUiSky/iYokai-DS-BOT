@@ -303,10 +303,12 @@ class TicketOpzioniCog(CogConGruppi, commands.Cog):
                 await testo_per(interaction, "opzioni_il_pannello_ha_gia_regole", v1=logica.MAX_REGOLE_ACCESSO), ephemeral=True
             )
             return
-        righe = [f"{i + 1}. <@&{rid}> → {'permetti' if p else 'nega'}" for i, (rid, p) in enumerate(regole)]
+        righe = [
+            f"{i + 1}. <@&{rid}> → " + await testo_per(interaction, "opzioni_permetti" if p else "opzioni_nega")
+            for i, (rid, p) in enumerate(regole)
+        ]
         await interaction.response.send_message(
-            "Regole di accesso (la prima che tocca un ruolo dell'utente decide; nessuna = tutti possono aprire):\n"
-            + ("\n".join(righe) or "nessuna"),
+            await testo_per(interaction, "opzioni_regole_di_accesso_la_prima", regole="\n".join(righe) or await testo_per(interaction, "opzioni_nessuna")),
             ephemeral=True,
             allowed_mentions=NIENTE,
         )
@@ -621,7 +623,7 @@ class TicketOpzioniCog(CogConGruppi, commands.Cog):
             return
         if operazione.value == "aggiungi":
             if chi is None or minuti is None or azione is None:
-                await interaction.response.send_message("Per aggiungere servono «chi», «minuti» e «azione».", ephemeral=True)
+                await interaction.response.send_message(await testo_per(interaction, "opzioni_per_aggiungere_servono_chi_minuti"), ephemeral=True)
                 return
             try:
                 dati = regole.regola_valida(chi.value, minuti, azione.value, testo, ripeti)
@@ -631,18 +633,18 @@ class TicketOpzioniCog(CogConGruppi, commands.Cog):
                 return
             except TroppeRegoleInattivita:
                 await interaction.response.send_message(
-                    f"Un pannello può avere al massimo {regole.MAX_REGOLE_PANNELLO} regole: toglierne una.", ephemeral=True
+                    await testo_per(interaction, "opzioni_un_pannello_puo_avere_al", massimo=regole.MAX_REGOLE_PANNELLO), ephemeral=True
                 )
                 return
-            await interaction.response.send_message(f"Regola #{nuova.id} aggiunta.", ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "opzioni_regola_aggiunta", id=nuova.id), ephemeral=True)
             return
         if operazione.value == "togli":
             if numero is None:
-                await interaction.response.send_message("Per togliere serve il «numero» della regola.", ephemeral=True)
+                await interaction.response.send_message(await testo_per(interaction, "opzioni_per_togliere_serve_il_numero"), ephemeral=True)
                 return
             tolta = await ticket_automazioni_repo.togli_regola(panel.id, numero)
             await interaction.response.send_message(
-                f"Regola #{numero} tolta." if tolta else "Nessuna regola con questo numero in questo pannello.", ephemeral=True
+                await testo_per(interaction, "opzioni_regola_tolta", numero=numero) if tolta else await testo_per(interaction, "opzioni_nessuna_regola_con_questo_numero"), ephemeral=True
             )
             return
         elenco = await ticket_automazioni_repo.regole(panel.id)
@@ -730,9 +732,12 @@ class TicketOpzioniCog(CogConGruppi, commands.Cog):
             return
         fino = datetime.now(timezone.utc) + timedelta(hours=ore) if ore else None
         await ticket_opzioni_repo.sospendi(guild.id, motivo, fino, interaction.user.id)
-        quando = f" fino al <t:{int(fino.timestamp())}:f>" if fino else " finché non usi di nuovo questo comando senza motivo"
+        quando = (
+            await testo_per(interaction, "opzioni_fino_al", data=int(fino.timestamp())) if fino
+            else await testo_per(interaction, "opzioni_finche_non_usi")
+        )
         await interaction.response.send_message(
-            f"Apertura dei ticket sospesa{quando}. I ruoli esenti e lo staff possono aprire.", ephemeral=True
+            await testo_per(interaction, "opzioni_apertura_dei_ticket_sospesa_i", quando=quando), ephemeral=True
         )
 
     @comando_di_gruppo("ticket", nome="azzera-pausa", descrizione="Togli la pausa tra due ticket a un utente.")

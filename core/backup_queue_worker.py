@@ -15,6 +15,7 @@ import logging
 import discord
 from discord.ext import commands, tasks
 
+from core.i18n import lingua_risposta, t
 from core.bot_ready import attendi_bot_pronto
 from core.backup_orchestrator import popola_server_backup, riassunto_copia
 from core.backup_automatico_logic import fai_copia_automatica
@@ -69,11 +70,12 @@ class BackupQueueWorker:
         self, main_guild: discord.Guild, backup_guild: discord.Guild, riepilogo: str
     ) -> None:
         """DM al proprietario: la copia è finita. Se il DM fallisce il job resta completato."""
-        testo = f"La copia di **{main_guild.name}** in **{backup_guild.name}** è finita. Da ora il Creator la tiene aggiornata."
+        lingua = await lingua_risposta(main_guild.id, pubblica=True)
+        testo = t("backup_queue_copia_finita", lingua, principale=main_guild.name, backup=backup_guild.name)
         if riepilogo:
             testo += f"\n\n{riepilogo}"
         embed = discord.Embed(
-            title="📦 Backup pronto", description=testo[:4000], color=discord.Color.blurple()
+            title=t("backup_queue_backup_pronto", lingua), description=testo[:4000], color=discord.Color.blurple()
         )
         await self._manda_dm(main_guild, embed, contesto="il backup pronto")
 

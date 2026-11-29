@@ -19,7 +19,7 @@ from discord.ext import commands
 
 from cogs.leveling.leveling import _comando_rifiutato, _format_seconds
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
-from core.i18n import testo_per
+from core.i18n import testo_guild, testo_per
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.repositories.rischio_repo import EsitoFurto, rischio_repo
 from core.rischio_logic import (
@@ -190,7 +190,7 @@ class RischioCog(CogConGruppi, commands.Cog):
         )
         try:  # ECO-156: la vittima lo sa
             if f.esito is EsitoFurto.RIUSCITO:
-                await membro.send(f"💸 In **{interaction.guild.name[:60]}** ti hanno rubato {f.importo} {i.currency_name}.")
+                await membro.send(await testo_guild(interaction.guild, "rischio_in_ti_hanno_rubato", server=interaction.guild.name[:60], importo=f.importo, currency_name=i.currency_name))
         except (discord.HTTPException, AttributeError):
             pass
 

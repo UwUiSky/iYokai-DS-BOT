@@ -42,7 +42,7 @@ from core.backup_permessi_logic import (
 )
 from core import server_sync_logic as sync
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.repositories.backup_sincronia_canali_repo import MAX_DIREZIONI_PER_SERVER, backup_sincronia_canali_repo
 from core.repositories.backup_sincronia_repo import backup_sincronia_repo
 from core.repositories.backup_raccolta_repo import backup_raccolta_repo
@@ -70,15 +70,16 @@ from core.repositories.backup_repo import backup_repo
 
 logger = logging.getLogger("iyokai.backup")
 
+# Le etichette delle parti da caricare stanno in locales/<lingua>/testi.json: qui solo la chiave.
 _ETICHETTE_PARTI = {
-    "impostazioni": "Impostazioni del server",
-    "ruoli": "Ruoli e permessi",
-    "canali": "Categorie e canali con i permessi",
-    "emoji": "Emoji e sticker",
-    "thread": "Thread e post dei forum (nomi e primo messaggio)",
-    "messaggi": "Ultimi messaggi nei canali ancora vuoti",
-    "ban": "Lista dei ban",
-    "membri": "Nickname e ruoli dei membri presenti",
+    "impostazioni": "backup_parte_impostazioni",
+    "ruoli": "backup_parte_ruoli",
+    "canali": "backup_parte_canali",
+    "emoji": "backup_parte_emoji",
+    "thread": "backup_parte_thread",
+    "messaggi": "backup_parte_messaggi",
+    "ban": "backup_parte_ban",
+    "membri": "backup_parte_membri",
 }
 _LINK_MESSAGGIO = re.compile(r"(?:channels/\d+/(\d+)/)?(\d{15,21})$")
 
@@ -128,8 +129,9 @@ class _Unito:
 class ScegliPartiView(BaseView):
     """BKP-037: chi carica sceglie le parti da applicare (menu con al massimo 6 voci)."""
 
-    def __init__(self, cog: "BackupCog", autore_id: int, dati: dict, fonte: str, guild=None) -> None:
+    def __init__(self, cog: "BackupCog", autore_id: int, dati: dict, fonte: str, guild=None, lingua: str = "it") -> None:
         super().__init__(timeout=300)
+        self.lingua = lingua
         self.cog = cog
         self.autore_id = autore_id
         self.dati = dati
@@ -144,13 +146,13 @@ class ScegliPartiView(BaseView):
         presenti = struttura.parti_presenti(dati)
         self.scelte: set[str] = {p for p in presenti if p in ("ruoli", "canali")}
         menu = discord.ui.Select(
-            placeholder="Cosa caricare",
+            placeholder=t("backup_cosa_caricare", lingua),
             min_values=1,
             max_values=max(1, len(presenti)),
             options=[
-                discord.SelectOption(label=_ETICHETTE_PARTI[p], value=p, default=p in self.scelte)
+                discord.SelectOption(label=t(_ETICHETTE_PARTI[p], lingua), value=p, default=p in self.scelte)
                 for p in presenti
-            ] or [discord.SelectOption(label="Niente da caricare", value="niente")],
+            ] or [discord.SelectOption(label=t("backup_niente_da_caricare", lingua), value="niente")],
         )
         menu.callback = self._scelto
         self.menu = menu
@@ -690,11 +692,16 @@ class BackupCog(CogConGruppi, commands.Cog):
             return
         await registra_uso(guild.id, interaction.user.id, "salva", f"#{copia_id} {nome}")
         await interaction.followup.send(
-            f"✅ Copia `#{copia_id}` salvata: {len(dati['ruoli'])} ruoli, {len(dati['canali'])} canali"
-            + (f", {len(dati['ban'])} ban" if ban else "")
-            + (f", {len(dati['membri'])} membri" if membri else "")
-            + (f", {sum(len(m) for m in dati['messaggi'].values())} messaggi" if messaggi else "")
-            + (f", {len(dati['thread'])} thread" if thread else "") + ".",
+            await testo_per(
+                interaction, "backup_copia_salvata", copia_id=copia_id, ruoli=len(dati["ruoli"]), canali=len(dati["canali"]),
+                ban=await testo_per(interaction, "backup_salvata_ban", n=len(dati["ban"])) if ban else "",
+                membri=await testo_per(interaction, "backup_salvata_membri", n=len(dati["membri"])) if membri else "",
+                messaggi=(
+                    await testo_per(interaction, "backup_salvata_messaggi", n=sum(len(m) for m in dati["messaggi"].values()))
+                    if messaggi else ""
+                ),
+                thread=await testo_per(interaction, "backup_salvata_thread", n=len(dati["thread"])) if thread else "",
+            ),
             ephemeral=True,
         )
 
@@ -793,7 +800,7 @@ class BackupCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.send_message(
             await testo_per(interaction, "backup_copia_scegli_cosa_caricare_cio", copia=copia),
-            view=ScegliPartiView(self, interaction.user.id, dati, fonte, guild=interaction.guild),
+            view=ScegliPartiView(self, interaction.user.id, dati, fonte, guild=interaction.guild, lingua=await lingua_interazione(interaction)),
             ephemeral=True,
         )
 
@@ -979,7 +986,7 @@ class BackupCog(CogConGruppi, commands.Cog):
             nome, dati, _desc = letto
             await interaction.followup.send(
                 await testo_per(interaction, "backup_modello_senza_ban_membri_permessi", v1=discord.utils.escape_markdown(nome)),
-                view=ScegliPartiView(self, interaction.user.id, struttura.senza_dati_personali(dati), f"modello {codice[:60]}", guild=interaction.guild),
+                view=ScegliPartiView(self, interaction.user.id, struttura.senza_dati_personali(dati), f"modello {codice[:60]}", guild=interaction.guild, lingua=await lingua_interazione(interaction)),
                 ephemeral=True,
             )
             return
@@ -1317,9 +1324,11 @@ class BackupCog(CogConGruppi, commands.Cog):
             return
         await registra_uso(interaction.guild.id, interaction.user.id, "copia-canale", canale.name)
         await interaction.followup.send(
-            f"✅ Copia creata: {esito.nuovo.mention}. Canali copiati: {esito.copiati}"
-            + (f" · saltati: {esito.saltati}" if esito.saltati else "")
-            + (f" · non riusciti: {esito.falliti}" if esito.falliti else ""),
+            await testo_per(
+                interaction, "backup_copia_canale_creata", mention=esito.nuovo.mention, copiati=esito.copiati,
+                saltati=await testo_per(interaction, "backup_copia_saltati", n=esito.saltati) if esito.saltati else "",
+                falliti=await testo_per(interaction, "backup_copia_falliti", n=esito.falliti) if esito.falliti else "",
+            ),
             ephemeral=True,
         )
 
@@ -1345,10 +1354,12 @@ class BackupCog(CogConGruppi, commands.Cog):
             return
         await registra_uso(interaction.guild.id, interaction.user.id, "copia-ruolo", ruolo.name)
         await interaction.followup.send(
-            f"✅ Copia creata: {esito.nuovo.mention}"
-            + (f" · permessi nei canali: {esito.copiati - 1}" if permessi_canali else "")
-            + (" · alcuni permessi tolti (non li ho)" if esito.saltati else "")
-            + (f" · non riusciti: {esito.falliti}" if esito.falliti else ""),
+            await testo_per(
+                interaction, "backup_copia_ruolo_creata", mention=esito.nuovo.mention,
+                permessi=await testo_per(interaction, "backup_copia_permessi_canali", n=esito.copiati - 1) if permessi_canali else "",
+                tolti=await testo_per(interaction, "backup_copia_permessi_tolti") if esito.saltati else "",
+                falliti=await testo_per(interaction, "backup_copia_falliti", n=esito.falliti) if esito.falliti else "",
+            ),
             ephemeral=True,
         )
 
@@ -1539,7 +1550,7 @@ class BackupCog(CogConGruppi, commands.Cog):
         dati.pop("membri", None)
         await interaction.followup.send(
             await testo_per(interaction, "backup_file_valido_scegli_cosa_caricare"),
-            view=ScegliPartiView(self, interaction.user.id, dati, f"file {file.filename[:60]}", guild=interaction.guild),
+            view=ScegliPartiView(self, interaction.user.id, dati, f"file {file.filename[:60]}", guild=interaction.guild, lingua=await lingua_interazione(interaction)),
             ephemeral=True,
         )
 

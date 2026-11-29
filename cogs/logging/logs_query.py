@@ -59,8 +59,9 @@ def _da_quando(giorni: int | None) -> datetime | None:
     return datetime.now(timezone.utc) - timedelta(days=giorni)
 
 
-def _etichetta_periodo(giorni: int | None) -> str:
-    return "" if giorni is None else f" negli ultimi {giorni} giorni"
+async def _etichetta_periodo(interaction: discord.Interaction, giorni: int | None) -> str:
+    """Il periodo da aggiungere alla frase («negli ultimi N giorni»), vuoto se non c'è un limite."""
+    return "" if giorni is None else await testo_per(interaction, "logs_query_ultimi_giorni", giorni=giorni)
 
 
 # Un file allegato deve restare sotto i 10 MiB (LIM-55). Ci fermiamo a
@@ -166,7 +167,7 @@ class LogsQueryCog(CogConGruppi, commands.Cog):
         )
         if not eventi:
             await interaction.response.send_message(
-                f"Nessun evento registrato per {member.mention}{_etichetta_periodo(giorni)}.", ephemeral=True
+                await testo_per(interaction, "logs_query_nessun_evento_registrato_per", mention=member.mention, periodo=await _etichetta_periodo(interaction, giorni)), ephemeral=True
             )
             return
 
@@ -207,7 +208,7 @@ class LogsQueryCog(CogConGruppi, commands.Cog):
         )
         if not eventi:
             await interaction.response.send_message(
-                f"Nessun evento registrato per {channel.mention}{_etichetta_periodo(giorni)}.", ephemeral=True
+                await testo_per(interaction, "logs_query_nessun_evento_registrato_per", mention=channel.mention, periodo=await _etichetta_periodo(interaction, giorni)), ephemeral=True
             )
             return
 
@@ -248,7 +249,7 @@ class LogsQueryCog(CogConGruppi, commands.Cog):
         )
         if not eventi:
             await interaction.response.send_message(
-                f"Nessun evento registrato per {ruolo.mention}{_etichetta_periodo(giorni)}.",
+                await testo_per(interaction, "logs_query_nessun_evento_registrato_per", mention=ruolo.mention, periodo=await _etichetta_periodo(interaction, giorni)),
                 ephemeral=True,
                 allowed_mentions=discord.AllowedMentions.none(),
             )
@@ -386,8 +387,7 @@ class LogsQueryCog(CogConGruppi, commands.Cog):
             for numero, parte in enumerate(parti, start=1):
                 nome = f"archivio_{canale.name}.txt" if len(parti) == 1 else f"archivio_{canale.name}_{numero}.txt"
                 await interaction.followup.send(
-                    f"Archivio di {canale.mention}: {len(letti)} messaggi, {len(cancellati)} cancellati di recente."
-                    + (f" File {numero} di {len(parti)}." if len(parti) > 1 else ""),
+                    await testo_per(interaction, "logs_query_archivio_di_messaggi_cancellati_di", canale=canale.mention, ricevuti=len(letti), cancellati=len(cancellati), parte_file=await testo_per(interaction, "logs_query_file_numero", numero=numero, totale=len(parti)) if len(parti) > 1 else ""),
                     file=discord.File(io.BytesIO(parte), filename=nome),
                     ephemeral=True,
                 )

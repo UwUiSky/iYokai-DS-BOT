@@ -204,8 +204,10 @@ class RestoreCog(CogConGruppi, commands.Cog):
         await registra_uso(interaction.guild.id, interaction.user.id, "restore-modo", modalita.value)
 
         await interaction.response.send_message(
-            f"✅ Modalità restore impostata: **{modalita.name}**"
-            + (" (auto-invito nuovi membri attivo)" if auto_invito_nuovi_membri else ""),
+            await testo_per(
+                interaction, "restore_modalita_impostata", name=modalita.name,
+                auto=await testo_per(interaction, "restore_auto_invito_attivo") if auto_invito_nuovi_membri else "",
+            ),
             ephemeral=True,
         )
 

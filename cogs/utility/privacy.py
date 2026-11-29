@@ -20,7 +20,7 @@ from discord.ext import commands
 
 from cogs.utility._owner_pagine import invia_a_pagine
 from core import forget_user_service as servizio
-from core.i18n import testo_per
+from core.i18n import lingua_risposta, t, testo_per
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
 from core.invio_file import invia_file
@@ -171,10 +171,14 @@ class PrivacyCog(CogConGruppi, commands.Cog):
                 await testo_per(interaction, "privacy_richiesta_non_trovata_gia_chiusa", richiesta=richiesta), ephemeral=True
             )
             return
-        avvisato = await self._avvisa(riga["user_id"], f"La tua richiesta di cancellazione è stata rifiutata: {motivo}")
+        avvisato = await self._avvisa(
+            riga["user_id"], t("privacy_richiesta_rifiutata_utente", await lingua_risposta(None, riga["user_id"]), motivo=motivo)
+        )
         await interaction.followup.send(
-            f"Richiesta {richiesta} rifiutata."
-            + ("" if avvisato else " L'utente ha i messaggi privati chiusi: non è stato avvisato."),
+            await testo_per(
+                interaction, "privacy_richiesta_rifiutata", richiesta=richiesta,
+                avviso="" if avvisato else await testo_per(interaction, "privacy_dm_chiusi_non_avvisato"),
+            ),
             ephemeral=True,
         )
 

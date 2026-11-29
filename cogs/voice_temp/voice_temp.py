@@ -60,7 +60,7 @@ from core.command_groups import CogConGruppi, comando_di_gruppo
 from core import voice_azioni_ruoli as azioni_ruoli
 from core import voice_scorta as scorta_logic
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_risposta, t, testo_guild, testo_per
 from core.permissions import can_moderate
 from core.repositories.blacklist_repo import blacklist_repo
 from core.repositories.voice_temp_repo import voice_temp_repo
@@ -322,9 +322,10 @@ async def _annuncia_canale(guild: discord.Guild, owner: discord.Member, channel:
     # richiesta esplicitamente perché la modalità automatica sposta
     # l'utente in totale silenzio. Un canale vocale è Messageable
     # (ha una sua chat testuale), quindi il messaggio va dritto lì.
+    lingua = await lingua_risposta(guild.id, pubblica=True)
     embed = discord.Embed(
-        title="🔊 Canale vocale creato",
-        description=f"{owner.mention}, il tuo canale **{channel.name}** è pronto.",
+        title=t("voice_temp_canale_vocale_creato", lingua),
+        description=t("voice_temp_il_tuo_canale_e_pronto", lingua, mention=owner.mention, canale=channel.name),
         color=discord.Color.blurple(),
     )
     view = PlatformRoleView(config)
@@ -334,7 +335,7 @@ async def _annuncia_canale(guild: discord.Guild, owner: discord.Member, channel:
         else:
             await channel.send(embed=embed)
         pannello = PannelloVocaleView()
-        await channel.send("🎛️ **Pannello del canale** · lo usa solo il proprietario.", view=pannello)  # VOC-009
+        await channel.send(t("voice_temp_pannello_del_canale_lo_usa", lingua), view=pannello)  # VOC-009
         pannello.stop()  # i clic li riceve la vista registrata all'avvio
     except discord.HTTPException:
         logger.warning("Impossibile inviare la notifica di creazione nel canale %s", channel.id)
@@ -619,9 +620,12 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
             return
 
         await voice_temp_repo.set_category_cap(interaction.guild.id, cap)
-        testo = f"massimo **{cap}** canali" if cap is not None else "nessun limite (oltre a quello di Discord, 50)"
+        testo = (
+            await testo_per(interaction, "voicetemp_cap_massimo", cap=cap) if cap is not None
+            else await testo_per(interaction, "voicetemp_cap_nessun_limite")
+        )
         await interaction.response.send_message(
-            f"Cap per categoria impostato: {testo}.", ephemeral=True
+            await testo_per(interaction, "voice_temp_cap_per_categoria_impostato", limite=testo), ephemeral=True
         )
 
     @comando_di_gruppo(
@@ -771,11 +775,16 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
             if scorta:
                 await self._assicura_scorta(interaction.guild)
         await interaction.response.send_message(
-            f"Nome dei nuovi canali: **{discord.utils.escape_markdown(modello or 'Canale di {utente}')}**\n"
-            f"Nascono bloccati: **{'sì' if bloccati else 'no'}**\n"
-            f"Copiano il generatore: **{'sì' if clona else 'no'}**\n"
-            f"Registro: {f'<#{canale_registro}>' if canale_registro else 'nessuno'}\n"
-            f"Pannello: {'personalizzato' if (titolo or testo or colore is not None) else 'di serie'}",
+            await testo_per(
+                interaction, "voice_temp_nome_dei_nuovi_canali_nascono",
+                nome=discord.utils.escape_markdown(modello or "Canale di {utente}"),
+                bloccati=await testo_per(interaction, "voicetemp_si" if bloccati else "voicetemp_no"),
+                clona=await testo_per(interaction, "voicetemp_si" if clona else "voicetemp_no"),
+                registro=f"<#{canale_registro}>" if canale_registro else await testo_per(interaction, "voicetemp_nessuno"),
+                pannello=await testo_per(
+                    interaction, "voicetemp_pannello_personalizzato" if (titolo or testo or colore is not None) else "voicetemp_pannello_di_serie"
+                ),
+            ),
             ephemeral=True,
         )
 
@@ -875,8 +884,11 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
         except discord.HTTPException:
             await interaction.response.send_message(MESSAGGIO_ERRORE_DISCORD, ephemeral=True)
             return
-        testo = "nessun limite" if limit == 0 else f"{limit} utenti"
-        await interaction.response.send_message(f"Limite impostato: {testo}.")
+        testo = (
+            await testo_guild(interaction.guild, "voicetemp_nessun_limite") if limit == 0
+            else await testo_guild(interaction.guild, "voicetemp_n_utenti", limit=limit)
+        )
+        await interaction.response.send_message(await testo_guild(interaction.guild, "voice_temp_limite_impostato", limite=testo))
 
     @comando_di_gruppo("vocali", nome="lock", descrizione="Blocca il canale (nessun nuovo ingresso).")
     async def lock(self, interaction: discord.Interaction) -> None:

@@ -21,7 +21,7 @@ from cogs.leveling.leveling import _comando_rifiutato
 from cogs.leveling.rischio import _SG_CONTO
 from cogs.leveling.stipendi import _SG as _SG_ADMIN
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog, SOTTOGRUPPI
-from core.i18n import testo_per
+from core.i18n import testo_guild, testo_per
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.repositories.lotteria_repo import MAX_BIGLIETTI_AL_GIORNO, lotteria_repo
 from core.giro_periodico import giro_periodico
@@ -58,7 +58,7 @@ class LotteriaCog(CogConGruppi, commands.Cog):
                     utente = guild.get_member(e.vincitore) if guild else None
                     if utente is not None:
                         try:
-                            await utente.send(f"🎟️ Hai vinto la lotteria di **{guild.name[:60]}**: {e.premio} monete!")
+                            await utente.send(await testo_guild(guild, "lotteria_hai_vinto_la_lotteria_di", server=guild.name[:60], premio=e.premio))
                         except discord.HTTPException:
                             pass
             except Exception:

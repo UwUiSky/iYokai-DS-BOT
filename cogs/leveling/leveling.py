@@ -34,7 +34,7 @@ from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo, to
 from core.database import db
 from core import livelli_funzione
 from core.bounded_cache import BoundedCache
-from core.i18n import lingua_risposta, testo_guild, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_guild, testo_per
 from core.role_safety import check_role_assignable
 from core.lore_nomi_logic import titolo_livello
 from core.repositories.ai_repo import ai_repo
@@ -421,11 +421,11 @@ class BottoneInvitoClan(
     L'invito non scrive nulla: nella gilda si entra solo accettando.
     """
 
-    def __init__(self, azione: str, clan_id: int, user_id: int, scadenza: int) -> None:
+    def __init__(self, azione: str, clan_id: int, user_id: int, scadenza: int, lingua: str = "it") -> None:
         accetta = azione == "accetta"
         super().__init__(
             discord.ui.Button(
-                label="Accetta" if accetta else "Rifiuta",
+                label=t("telefono_accetta", lingua) if accetta else t("verify_paese_bottone_rifiuta", lingua),
                 style=discord.ButtonStyle.success if accetta else discord.ButtonStyle.secondary,
                 custom_id=f"clan_invito:{azione}:{clan_id}:{user_id}:{scadenza}",
             )
@@ -560,87 +560,103 @@ _NOMI_PREMI = {c.value: c.name for c in _SCELTE_PREMI}
 _NOMI_MOLTIPLICATORI = {c.value: c.name for c in _SCELTE_MOLTIPLICATORI}
 
 
-_NOMI_AZZERA_SU = {
-    "nessuno": "nessuno", "uscita": "esce o viene espulso", "ban": "viene bannato", "entrambi": "esce o viene bannato",
+# Le parole dei riepiloghi stanno in locales/<lingua>/testi.json: qui solo la chiave di ogni valore.
+_CHIAVI_AZZERA_SU = {
+    "nessuno": "lvl_imp_azzera_nessuno", "uscita": "lvl_imp_azzera_uscita", "ban": "lvl_imp_azzera_ban",
+    "entrambi": "lvl_imp_azzera_entrambi",
 }
+_CHIAVI_ANNUNCIO = {
+    "spento": "lvl_imp_annuncio_spento", "canale_corrente": "lvl_imp_annuncio_canale_corrente",
+    "dm": "lvl_imp_annuncio_dm", "canale_scelto": "lvl_imp_annuncio_canale_scelto",
+}
+_CHIAVI_PREMI = {"accumula": "lvl_imp_premi_accumula", "sostituisci": "lvl_imp_premi_sostituisci"}
+_CHIAVI_MOLTIPLICATORI = {"somma": "lvl_imp_molt_somma", "massimo": "lvl_imp_molt_massimo"}
 
 
-def _embed_impostazioni(config: ConfigLivelli) -> discord.Embed:
-    """Riepilogo delle impostazioni dei livelli (entra nei limiti degli embed)."""
+def _embed_impostazioni(config: ConfigLivelli, lingua: str = "it") -> discord.Embed:
+    """Il riepilogo delle impostazioni dei livelli, nella lingua di chi legge."""
     i = config.impostazioni
-    annuncio = _NOMI_ANNUNCIO[i.levelup_mode]
+
+    def sn(v) -> str:
+        return t("lvl_imp_si" if v else "lvl_imp_no", lingua)
+
+    def tetto(v, chiave: str) -> str:
+        return str(v) if v else t(chiave, lingua)
+
+    annuncio = t(_CHIAVI_ANNUNCIO[i.levelup_mode], lingua)
     if i.levelup_mode == "canale_scelto" and i.levelup_channel_id:
         annuncio += f" (<#{i.levelup_channel_id}>)"
     filtri = []
     if i.levelup_min_level:
-        filtri.append(f"dal livello {i.levelup_min_level}")
+        filtri.append(t("lvl_imp_dal_livello", lingua, livello=i.levelup_min_level))
     if i.levelup_every > 1:
-        filtri.append(f"ogni {i.levelup_every} livelli")
+        filtri.append(t("lvl_imp_ogni_livelli", lingua, quanti=i.levelup_every))
     if i.levelup_only_rewards:
-        filtri.append("solo con ruolo-premio")
-    embed = discord.Embed(title="Impostazioni dei livelli", color=discord.Color.blurple())
+        filtri.append(t("lvl_imp_solo_ruolo_premio", lingua))
+    embed = discord.Embed(title=t("lvl_imp_titolo", lingua), color=discord.Color.blurple())
     embed.add_field(
-        name="XP e coin",
-        value=(
-            f"Messaggio: **{i.text_xp}{'-' + str(i.text_xp_max) if i.text_xp_max > i.text_xp else ''}** XP, "
-            f"ogni **{i.text_cooldown_seconds}** s · velocità **{i.xp_percentuale}%**\n"
-            f"Vocale: **{i.voice_xp_per_minute}** XP e **{i.voice_coins_per_minute}** coin al minuto\n"
-            f"Daily: **{i.daily_coins}** coin · Work: **{i.work_min}-{i.work_max}** coin\n"
-            f"Nome della moneta: **{i.currency_name}**\n"
-            f"Pagamenti tra utenti: tassa **{i.pay_tax_pct}%**, "
-            f"minimo **{i.pay_min or 'nessuno'}**, massimo **{i.pay_max or 'nessun tetto'}**\n"
-            f"Livello massimo: **{i.max_level or 'nessun tetto'}**\n"
-            f"Conferma negli acquisti: **{'sì' if i.shop_confirm else 'no'}**\n"
-            f"Sfondi con immagine su card e profili: **{'sì' if i.card_images else 'no'}**\n"
-            f"Azzera gli XP di chi: **{_NOMI_AZZERA_SU[i.azzera_su]}**"
-            f"{' (con copia di 30 giorni)' if i.copia_su_uscita else ''}\n"
-            f"Solo il proprietario: XP a mano **{'sì' if i.blocca_xp else 'no'}**, "
-            f"azzeramenti **{'sì' if i.blocca_azzeramento else 'no'}**"
+        name=t("lvl_imp_xp_coin", lingua),
+        value=t(
+            "lvl_imp_xp_coin_testo", lingua,
+            xp=f"{i.text_xp}{'-' + str(i.text_xp_max) if i.text_xp_max > i.text_xp else ''}",
+            cooldown=i.text_cooldown_seconds, velocita=i.xp_percentuale,
+            voce_xp=i.voice_xp_per_minute, voce_coin=i.voice_coins_per_minute,
+            daily=i.daily_coins, work_min=i.work_min, work_max=i.work_max, moneta=i.currency_name,
+            tassa=i.pay_tax_pct, minimo=tetto(i.pay_min, "lvl_imp_nessuno_m"),
+            massimo=tetto(i.pay_max, "lvl_imp_nessun_tetto"), livello_max=tetto(i.max_level, "lvl_imp_nessun_tetto"),
+            conferma=sn(i.shop_confirm), sfondi=sn(i.card_images),
+            azzera=t(_CHIAVI_AZZERA_SU[i.azzera_su], lingua),
+            copia=t("lvl_imp_con_copia", lingua) if i.copia_su_uscita else "",
+            blocca_xp=sn(i.blocca_xp), blocca_azzera=sn(i.blocca_azzeramento),
         ),
         inline=False,
     )
     # LIV-073: il riepilogo comprende anche come si guadagna XP (/admin-livelli-guadagno).
-    sn = lambda v: "sì" if v else "no"  # noqa: E731
-    canali_modo = "solo quelli dell'elenco" if i.canali_modo == "solo_questi" else "tutti tranne gli esclusi"
+    canali_modo = t("lvl_imp_canali_elenco" if i.canali_modo == "solo_questi" else "lvl_imp_canali_tutti", lingua)
     prefissi = " ".join("`" + p.replace("`", "") + "`" for p in i.prefissi_ignorati)
+    messaggi = (
+        t("lvl_imp_messaggi_parola", lingua, xp=i.xp_per_parola, massimo=i.parole_max)
+        if i.xp_modo == "parola" else t("lvl_imp_messaggi_fisso", lingua)
+    )
+    impegno = (
+        t("lvl_imp_impegno_si", lingua, xp=i.bonus_impegno, caratteri=i.impegno_caratteri)
+        if i.bonus_impegno else t("lvl_imp_impegno_no", lingua)
+    )
     embed.add_field(
-        name="Come si guadagna XP",
-        value=(
-            f"Formula dei livelli: **{i.formula}**\n"
-            + (f"Messaggi: **a parola** ({i.xp_per_parola} XP per parola, al massimo {i.parole_max})\n"
-               if i.xp_modo == "parola" else "Messaggi: **fisso**\n")
-            + (f"Bonus impegno: **{i.bonus_impegno}** XP (da {i.impegno_caratteri} caratteri o con immagine)\n"
-               if i.bonus_impegno else "Bonus impegno: **spento**\n")
-            + f"Comandi slash: **{sn(i.xp_comandi)}** · Thread: **{sn(i.xp_thread)}** · "
-            f"Forum: **{sn(i.xp_forum)}** · Chat vocale: **{sn(i.xp_chat_vocale)}**\n"
-            f"Vocale: almeno **{i.voce_min_persone}** persone, anti-farm **{sn(i.anti_farm)}**\n"
-            f"Canali: **{canali_modo}**"
-            + (f"\nPrefissi ignorati: {prefissi}" if prefissi else "")
+        name=t("lvl_imp_guadagno_titolo", lingua),
+        value=t(
+            "lvl_imp_guadagno_testo", lingua,
+            formula=i.formula, messaggi=messaggi, impegno=impegno,
+            comandi=sn(i.xp_comandi), thread=sn(i.xp_thread), forum=sn(i.xp_forum), vocale_chat=sn(i.xp_chat_vocale),
+            persone=i.voce_min_persone, antifarm=sn(i.anti_farm), canali=canali_modo,
+            prefissi=t("lvl_imp_prefissi", lingua, prefissi=prefissi) if prefissi else "",
         ),
         inline=False,
     )
     embed.add_field(
-        name="Annuncio level-up",
+        name=t("lvl_imp_annuncio_titolo", lingua),
         value=annuncio + (f" — {', '.join(filtri)}" if filtri else ""),
         inline=False,
     )
-    embed.add_field(name="Ruoli-premio", value=_NOMI_PREMI[i.reward_mode], inline=True)
-    embed.add_field(name="Moltiplicatori", value=_NOMI_MOLTIPLICATORI[i.multiplier_mode], inline=True)
+    embed.add_field(name=t("lvl_imp_ruoli_premio", lingua), value=t(_CHIAVI_PREMI[i.reward_mode], lingua), inline=True)
+    embed.add_field(
+        name=t("lvl_imp_moltiplicatori", lingua), value=t(_CHIAVI_MOLTIPLICATORI[i.multiplier_mode], lingua), inline=True
+    )
 
     def elenco(righe: list[str]) -> str:
         if not righe:
-            return "nessuno"
+            return t("lvl_imp_nessuno", lingua)
         testo = ", ".join(righe[:15])
-        return testo + (f" e altri {len(righe) - 15}" if len(righe) > 15 else "")
+        return testo + (t("lvl_imp_e_altri", lingua, quanti=len(righe) - 15) if len(righe) > 15 else "")
 
     embed.add_field(
-        name="Senza XP",
+        name=t("lvl_imp_senza_xp", lingua),
         value=elenco([f"<#{c}>" for c in sorted(config.canali_esclusi)]
                      + [f"<@&{r}>" for r in sorted(config.ruoli_esclusi)]),
         inline=False,
     )
     embed.add_field(
-        name="Moltiplicatori attivi",
+        name=t("lvl_imp_moltiplicatori_attivi", lingua),
         value=elenco([f"<#{c}> ×{f:g}" for c, f in sorted(config.mult_canali.items())]
                      + [f"<@&{r}> ×{f:g}" for r, f in sorted(config.mult_ruoli.items())]),
         inline=False,
@@ -689,7 +705,7 @@ class ConfermaAcquistoView(BaseView):
         self._usata = True
         self.stop()
         try:
-            await self.interazione_comando.edit_original_response(content="Acquisto in corso…", view=None)
+            await self.interazione_comando.edit_original_response(content=await testo_per(interaction, "leveling_acquisto_in_corso"), view=None)
         except discord.HTTPException:
             pass
         await self.cog._acquista(interaction, self.item_id, prezzo_atteso=self.prezzo)
@@ -740,7 +756,7 @@ async def _codice_in_privato(
     if riga is None:
         return
     try:
-        await utente.send(f"Il tuo codice per **{nome}** (server {taglia(server.name, 100)}): `{riga}`")
+        await utente.send(await testo_guild(server, "leveling_il_tuo_codice_per_server", nome=nome, server_nome=taglia(server.name, 100), riga=riga))
     except discord.HTTPException:
         logger.info("Codice dello shop non mandato in DM a %s: DM chiusi.", utente.id)
 
@@ -1340,7 +1356,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
         view = self.DropClaimView(message.guild.id, importo)
         try:
             await message.channel.send(
-                f"💰 È apparso un drop di **{importo}** {getattr(impostazioni, 'currency_name', 'coin')}! Clicca per raccoglierlo.",
+                await testo_guild(message.guild, "leveling_e_apparso_un_drop_di", importo=importo, moneta=getattr(impostazioni, 'currency_name', 'coin')),
                 view=view,
                 allowed_mentions=discord.AllowedMentions.none(),
             )
@@ -1773,15 +1789,17 @@ class LevelingCog(CogConGruppi, commands.Cog):
             totali = await leveling_repo.get_totals(interaction.guild.id, interaction.user.id)
             attesa = seconds_until_next_claim(totali.last_daily_at, attesa_totale)
             await interaction.response.send_message(
-                f"Hai già riscosso la ricompensa di oggi. Riprova tra {_format_seconds(attesa)}.",
+                await testo_per(interaction, "leveling_hai_gia_riscosso_la_ricompensa", attesa=_format_seconds(attesa)),
                 ephemeral=True,
             )
             return
 
-        testo = f"Hai riscosso **{importo}** {await self._moneta(interaction.guild.id)}!"
-        if extra:
-            testo += f" (di cui **{extra}** per la serie di giorni)"
-        await interaction.response.send_message(testo + " Torna domani per altri.")
+        await interaction.response.send_message(
+            await testo_guild(
+                interaction.guild, "leveling_daily_riscosso", importo=importo, moneta=await self._moneta(interaction.guild.id),
+                extra=await testo_guild(interaction.guild, "leveling_daily_extra", extra=extra) if extra else "",
+            )
+        )
 
     async def _bonus_serie_daily(self, interaction, impostazioni, adesso: datetime) -> int:
         """ECO-025: monete in più per i giorni di fila, se il server le ha scelte e la serie è attiva."""
@@ -1837,7 +1855,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             totali = await leveling_repo.get_totals(interaction.guild.id, interaction.user.id)
             attesa = seconds_until_next_claim(totali.last_work_at, attesa_work_secondi(impostazioni))
             await interaction.response.send_message(
-                f"Sei stanco, riposati un po'. Riprova tra {_format_seconds(attesa)}.",
+                await testo_per(interaction, "leveling_sei_stanco_riposati_un_po", attesa=_format_seconds(attesa)),
                 ephemeral=True,
             )
             return
@@ -2391,7 +2409,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             motivo_rifiuto = check_role_assignable(guild, ruolo_shop, guild.me, self_service=True)
             if motivo_rifiuto is not None:
                 await interaction.response.send_message(
-                    f"Questo oggetto non è più acquistabile: {motivo_rifiuto}",
+                    await testo_per(interaction, "leveling_questo_oggetto_non_e_piu", motivo_rifiuto=motivo_rifiuto),
                     ephemeral=True,
                 )
                 return
@@ -2918,13 +2936,8 @@ class LevelingCog(CogConGruppi, commands.Cog):
             esito.xp_prima, esito.xp_dopo,
         )
         await interaction.followup.send(
-            f"✅ {membro.mention}: livello **{esito.livello_prima} → {esito.livello_dopo}**, "
-            f"XP **{esito.xp_prima} → {esito.xp_dopo}**."
-            + (
-                ""
-                if ruoli_a_posto is not False
-                else "\n⚠️ I ruoli-premio non si sono aggiornati: controlla i permessi del bot."
-            ),
+            await testo_per(interaction, "leveling_livello_xp", mention=membro.mention, livello_prima=esito.livello_prima, livello_dopo=esito.livello_dopo, xp_prima=esito.xp_prima, xp_dopo=esito.xp_dopo,
+                avviso_ruoli="" if ruoli_a_posto is not False else await testo_per(interaction, "leveling_livello_xp_ruoli")),
             ephemeral=True,
             allowed_mentions=discord.AllowedMentions.none(),
         )
@@ -3307,7 +3320,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             return
         if clan.owner_id != interaction.user.id:
             await interaction.followup.send(
-                "Solo il Capo Clan può sciogliere la gilda.", ephemeral=True
+                await testo_per(interaction, "leveling_solo_il_capo_clan_puo"), ephemeral=True
             )
             return
 
@@ -3392,9 +3405,10 @@ class LevelingCog(CogConGruppi, commands.Cog):
         scadenza = int(
             (datetime.now(timezone.utc) + timedelta(hours=VALIDITA_INVITO_ORE)).timestamp()
         )
+        lingua = await lingua_interazione(interaction, pubblica=True)
         view = BaseView(timeout=None)
-        view.add_item(BottoneInvitoClan("accetta", clan.id, membro.id, scadenza))
-        view.add_item(BottoneInvitoClan("rifiuta", clan.id, membro.id, scadenza))
+        view.add_item(BottoneInvitoClan("accetta", clan.id, membro.id, scadenza, lingua))
+        view.add_item(BottoneInvitoClan("rifiuta", clan.id, membro.id, scadenza, lingua))
         await interaction.followup.send(
             await testo_per(interaction, "leveling_ti_invita_nella_gilda_invito", pubblica=True, mention=membro.mention, mention_2=interaction.user.mention, v3=taglia(clan.name, MAX_NOME_CLAN), tag=clan.tag, scadenza=scadenza),
             view=view,
@@ -3539,13 +3553,13 @@ class LevelingCog(CogConGruppi, commands.Cog):
             return
 
         tetti = {ROLE_ADMIN: MAX_ADMINS_PER_CLAN, ROLE_MOD: MAX_MODS_PER_CLAN}
-        nomi_tetto = {ROLE_ADMIN: "Admin Clan", ROLE_MOD: "Mod Clan"}
+        nomi_tetto = {ROLE_ADMIN: "leveling_ruolo_admin_clan", ROLE_MOD: "leveling_ruolo_mod_clan"}
         esito = await guild_clan_repo.set_member_role(
             clan.id, membro.id, ruolo, max_with_role=tetti.get(ruolo)
         )
         if esito == EsitoRuolo.TETTO_RAGGIUNTO:
             await interaction.followup.send(
-                f"La gilda ha già raggiunto il limite di **{tetti[ruolo]}** {nomi_tetto[ruolo]}.",
+                await testo_per(interaction, "leveling_la_gilda_ha_gia_raggiunto_2", massimo=tetti[ruolo], ruolo=await testo_per(interaction, nomi_tetto[ruolo])),
                 ephemeral=True,
             )
             return
@@ -3565,7 +3579,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
         await sync_member_clan_role(guild, categoria, membro, ruolo)
 
         await interaction.followup.send(
-            f"✅ {membro.mention} è ora **{ruolo}** in **{clan.name}**."
+            await testo_guild(interaction.guild, "leveling_e_ora_in", mention=membro.mention, ruolo=ruolo, name=clan.name)
         )
 
     @comando_di_gruppo(
@@ -3658,12 +3672,10 @@ class LevelingCog(CogConGruppi, commands.Cog):
             # Il canale non è nato: la spesa si annulla.
             await guild_clan_repo.refund_channel_unlock(clan.id, costo)
             if isinstance(errore, discord.Forbidden):
-                testo = "Non ho i permessi per creare un canale in questa categoria."
+                chiave = "leveling_canale_senza_permessi_rimborso"
             else:
-                testo = "Creazione del canale fallita — riprova più tardi."
-            await interaction.followup.send(
-                f"{testo} I **{costo}** coin sono tornati in tesoreria.", ephemeral=True
-            )
+                chiave = "leveling_canale_fallito_rimborso"
+            await interaction.followup.send(await testo_per(interaction, chiave, costo=costo), ephemeral=True)
             return
 
         await interaction.followup.send(
@@ -3842,8 +3854,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             return
 
         await interaction.response.send_message(
-            f"✅ Boost personale {tipo_boost.value} ×{BOOST_MULTIPLIER} attivo sul tuo tick vocale "
-            f"in **{clan.name}** fino a <t:{int(esito.scadenza.timestamp())}:f>."
+            await testo_guild(interaction.guild, "leveling_boost_personale_attivo_sul_tuo", value=tipo_boost.value, boost_multiplier=BOOST_MULTIPLIER, name=clan.name, scadenza=int(esito.scadenza.timestamp()))
         )
 
     @comando_di_gruppo(
@@ -3905,8 +3916,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             return
 
         await interaction.response.send_message(
-            f"✅ Boost di gilda {tipo_boost.value} ×{BOOST_MULTIPLIER} attivo per TUTTI i membri "
-            f"di **{clan.name}** fino a <t:{int(esito.scadenza.timestamp())}:f>."
+            await testo_guild(interaction.guild, "leveling_boost_di_gilda_attivo_per", value=tipo_boost.value, boost_multiplier=BOOST_MULTIPLIER, name=clan.name, scadenza=int(esito.scadenza.timestamp()))
         )
 
     # ================================================================
@@ -3969,7 +3979,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             )
             if mancanti:
                 await interaction.response.send_message(
-                    f"Non soddisfi i requisiti per partecipare (richiesto: {', '.join(mancanti)}).",
+                    await testo_per(interaction, "leveling_non_soddisfi_i_requisiti_per", requisiti=', '.join(mancanti)),
                     ephemeral=True,
                 )
                 return
@@ -4012,7 +4022,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             return
         config = await leveling_settings_repo.get_config(interaction.guild.id)
         await interaction.response.send_message(
-            embed=_embed_impostazioni(config), ephemeral=True
+            embed=_embed_impostazioni(config, await lingua_interazione(interaction)), ephemeral=True
         )
 
     @comando_di_gruppo(
@@ -4316,7 +4326,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
                     "\nVuoi anche un'immagine per la moneta? Rifai il comando con `immagine_moneta`. "
                     "Senza immagine uso la moneta di iYokai."
                 )
-        embed = _embed_impostazioni(config)
+        embed = _embed_impostazioni(config, await lingua_interazione(interaction))
         file = aggiungi_moneta(embed, await leveling_settings_repo.get_immagine_moneta(guild_id))
         if differita:
             await interaction.followup.send(nota, embed=embed, file=file, ephemeral=True)
@@ -4434,7 +4444,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             return
         config = await leveling_settings_repo.get_config(interaction.guild.id)
         await interaction.response.send_message(
-            await testo_per(interaction, "leveling_impostazioni_salvate"), embed=_embed_impostazioni(config), ephemeral=True
+            await testo_per(interaction, "leveling_impostazioni_salvate"), embed=_embed_impostazioni(config, await lingua_interazione(interaction)), ephemeral=True
         )
 
     @comando_di_gruppo(
@@ -4566,7 +4576,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             )
             if motivo is not None:
                 await interaction.response.send_message(
-                    f"Non posso far partire qui il giveaway: {motivo}.", ephemeral=True
+                    await testo_per(interaction, "leveling_non_posso_far_partire_qui", motivo=motivo), ephemeral=True
                 )
                 return
         if immagine is not None:  # lavoro lento: prima si risponde «un momento», poi si annuncia nel canale
@@ -4578,7 +4588,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             if not programmato:
                 motivo = motivo_se_il_bot_non_puo(interaction.channel, guild.me, PERMESSI_DI_SCRITTURA)
                 if motivo is not None:
-                    await interaction.followup.send(f"Non posso far partire qui il giveaway: {motivo}.", ephemeral=True)
+                    await interaction.followup.send(await testo_per(interaction, "leveling_non_posso_far_partire_qui", motivo=motivo), ephemeral=True)
                     return
         adesso = datetime.now(timezone.utc)
         inizio = adesso + timedelta(minutes=inizia_tra) if programmato else adesso

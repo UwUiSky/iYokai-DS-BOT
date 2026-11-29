@@ -243,7 +243,7 @@ class SetupCog(CogConGruppi, commands.Cog):
         await db.ensure_guild_exists(interaction.guild.id)
 
         if categoria is None:
-            embed = await self._embed_stato_moduli(interaction.guild.id)
+            embed = await self._embed_stato_moduli(interaction.guild.id, await lingua_interazione(interaction))
             extra = {}
             vista = vista_autorizzazione(interaction.guild.id, interaction.user.id, lingua=await lingua_interazione(interaction, pubblica=True))
             if vista is not discord.utils.MISSING:
@@ -316,11 +316,11 @@ class SetupCog(CogConGruppi, commands.Cog):
         righe.append(await testo_per(interaction, "setup_bot_identita"))  # MUS-090: nome e logo scelti dal server
         return ("**" + await testo_per(interaction, "setup_bot_titolo") + "**\n" + "\n".join(righe))[:2000]
 
-    async def _embed_stato_moduli(self, guild_id: int) -> discord.Embed:
+    async def _embed_stato_moduli(self, guild_id: int, lingua: str = "it") -> discord.Embed:
         """Elenco di sola lettura: stato di tutti i moduli, per categoria."""
         embed = discord.Embed(
-            title="Stato dei moduli",
-            description="Scegli una categoria in `/admin-bot setup attiva categoria:` per modificarla.",
+            title=t("setup_stato_dei_moduli", lingua),
+            description=t("setup_scegli_una_categoria", lingua),
         )
         for valore, etichetta in ETICHETTE_CATEGORIE.items():
             righe = []

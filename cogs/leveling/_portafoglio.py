@@ -12,6 +12,7 @@ import logging
 
 import discord
 
+from core.i18n import testo_guild, testo_per
 from core.repositories.leveling_repo import leveling_repo
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.repositories.rischio_repo import rischio_repo
@@ -34,6 +35,6 @@ async def invia_portafoglio(interaction: discord.Interaction, target: discord.ab
         png = await run_image_task(render_wallet_card, target.display_name, totali.coins_total, banca, posizione, moneta, immagine)
     except (SandboxNonDisponibile, Exception):
         logger.warning("Portafoglio non disegnato", exc_info=True)
-        await interaction.followup.send(f"**{totali.coins_total}** {moneta} · banca **{banca}**")
+        await interaction.followup.send(await testo_guild(interaction.guild, "portafoglio_banca", coins_total=totali.coins_total, moneta=moneta, banca=banca))
         return
     await interaction.followup.send(file=discord.File(io.BytesIO(png), filename="portafoglio.png"))
