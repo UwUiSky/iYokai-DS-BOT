@@ -2,7 +2,7 @@
 
 `scripts/elenco_comandi_per_lingua.py`가 실제 명령어 트리에서 만든 파일입니다. 이름과 설명은 이 언어의 클라이언트에서 디스코드가 보여 주는 것입니다. 직접 고치지 말고 명령어를 바꿀 때마다 다시 생성하세요.
 
-**합계: 61개 그룹, 명령어 1193개.**
+**합계: 61개 그룹, 명령어 1197개.**
 
 ## admin-ai
 
@@ -1349,6 +1349,10 @@
 - **`/지원 목록`** — 내 최근 지원 요청.
 - **`/지원 열기`** — iYokai 스태프와의 지원 요청을 엽니다.
 - **`/찾기`** — iYokai App 기능 검색: 명령어와 메시지 메뉴.
+- **`/채널 검색`** — Cerca un testo negli ultimi messaggi del canale.
+- **`/채널 리마인더`** — Il bot scrive un promemoria in questo canale tra il tempo che scegli.
+- **`/채널 번역`** — Traduce gli ultimi messaggi del canale nella tua lingua.
+- **`/채널 요약`** — Riassume gli ultimi messaggi del canale.
 - **`/프로필`** — 유저의 정보 카드. 내 전역 프로필과 랭크 카드.
 - **`/플레이리스트 만들기`** — 빈 플레이리스트를 만듭니다.
 - **`/플레이리스트 목록`** — 내 플레이리스트.

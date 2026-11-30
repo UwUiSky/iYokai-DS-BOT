@@ -50,29 +50,34 @@ async def _membro(guild: discord.Guild, user_id: int) -> discord.Member | None:
         return None
 
 
-async def bot_nel_server(interaction: discord.Interaction) -> Ponte | None:
-    """Il ponte per questa interazione, o None se manca anche una sola condizione:
-    bot principale nel server e nel canale, con i permessi per vedere, leggere la storia e scrivere;
-    utente nel server e con il permesso di vedere il canale e leggerne la storia."""
-    principale = getattr(interaction.client, "bot_principale", None)
-    if principale is None or interaction.guild_id is None or interaction.channel_id is None:
+async def ponte_per(principale, guild_id: int | None, channel_id: int | None, user_id: int) -> Ponte | None:
+    """Il ponte per un server, un canale e una persona (serve anche alla consegna dei promemoria, senza interazione).
+    None se manca anche una sola condizione: bot principale nel server e nel canale, con i permessi per vedere,
+    leggere la storia e scrivere; persona nel server e con il permesso di vedere il canale e leggerne la storia."""
+    if principale is None or guild_id is None or channel_id is None:
         return None
-    guild = principale.get_guild(interaction.guild_id)
+    guild = principale.get_guild(guild_id)
     if guild is None or guild.me is None:
         return None
-    canale = guild.get_channel_or_thread(interaction.channel_id)
+    canale = guild.get_channel_or_thread(channel_id)
     if canale is None or not hasattr(canale, "history"):
         return None
     mie = canale.permissions_for(guild.me)
     if not (mie.view_channel and mie.read_message_history and mie.send_messages):
         return None
-    membro = await _membro(guild, interaction.user.id)
+    membro = await _membro(guild, user_id)
     if membro is None:
         return None
     sue = canale.permissions_for(membro)
     if not (sue.view_channel and sue.read_message_history):
         return None
     return Ponte(principale, guild, canale, membro, bool(sue.send_messages))
+
+
+async def bot_nel_server(interaction: discord.Interaction) -> Ponte | None:
+    """Il ponte per l'interazione dell'app (vedi `ponte_per`); None senza bot principale o fuori da un server."""
+    principale = getattr(interaction.client, "bot_principale", None)
+    return await ponte_per(principale, interaction.guild_id, interaction.channel_id, interaction.user.id)
 
 
 def _id_canali(canale) -> list[int]:
@@ -126,10 +131,21 @@ async def leggi_storia(ponte: Ponte, limite: int, **come) -> list[discord.Messag
     return await leggi_canale(ponte.canale, limite, **come)
 
 
-async def pubblica(ponte: Ponte, testo: str) -> bool:
-    """Scrive nel canale come bot, senza menzioni. False se Discord rifiuta."""
+async def leggi_ultimi(ponte: Ponte, quanti: int) -> list[discord.Message]:
+    """Gli ultimi `quanti` messaggi (al massimo 2 richieste), dal più recente: chi chiama li ordina come serve."""
+    letti = await leggi_storia(ponte, min(quanti, MAX_LETTURA))
+    if quanti > MAX_LETTURA and len(letti) == MAX_LETTURA:
+        letti += await leggi_storia(ponte, quanti - MAX_LETTURA, prima=letti[-1])
+    return letti
+
+
+async def pubblica(ponte: Ponte, testo: str, *, menziona: int | None = None) -> bool:
+    """Scrive nel canale come bot. Nessuna menzione, tranne `menziona` (l'utente che l'ha chiesto). False se Discord rifiuta."""
+    menzioni = NESSUNA_MENZIONE if menziona is None else discord.AllowedMentions(
+        users=[discord.Object(id=menziona)], everyone=False, roles=False, replied_user=False
+    )
     try:
-        await ponte.canale.send(testo[:2000], allowed_mentions=NESSUNA_MENZIONE)
+        await ponte.canale.send(testo[:2000], allowed_mentions=menzioni)
     except discord.HTTPException:
         return False
     return True

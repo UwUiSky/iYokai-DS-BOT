@@ -2,7 +2,7 @@
 
 此文件由 `scripts/elenco_comandi_per_lingua.py` 根据真实命令树生成。名称和说明与 Discord 客户端在此语言下显示的一致。请勿手动修改:每次更改命令后重新生成。
 
-**共 1193 个命令,61 个分组。**
+**共 1197 个命令,61 个分组。**
 
 ## admin-ai
 
@@ -1356,6 +1356,10 @@
 - **`/设置 显示`** — 你当前的设置。
 - **`/设置 答复列表`** — 命令的回复只有你能看到，还是所有人都能看到。
 - **`/设置 语言`** — 仅你可见的回复使用意大利语还是英语。
+- **`/频道 备忘提醒`** — Il bot scrive un promemoria in questo canale tra il tempo che scegli.
+- **`/频道 搜索`** — Cerca un testo negli ultimi messaggi del canale.
+- **`/频道 概括`** — Riassume gli ultimi messaggi del canale.
+- **`/频道 翻译`** — Traduce gli ultimi messaggi del canale nella tua lingua.
 - **iYokai网络状态**
 - **个人资料**
 - **保存为预设回复**
