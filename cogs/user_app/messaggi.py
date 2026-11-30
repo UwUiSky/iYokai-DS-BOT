@@ -194,7 +194,9 @@ class MessaggiCog(commands.Cog):
         if funzione == "spiega" and len(testo) > SOGLIA_RIASSUNTO:
             funzione = "riassumi"
         await interaction.response.defer(ephemeral=True)
-        if funzione == "traduci":
+        # L'app non entra nei server: la storia del canale si legge solo nel DM con l'app (altrove sarebbe un 403
+        # a ogni «Traduci», che conta nel blocco per indirizzo di Discord).
+        if funzione == "traduci" and interaction.context.dm_channel:
             testo = await self._con_successivi(messaggio, testo)
         risposta, motivo = await chiedi_ai_app(
             interaction.user.id, f"app_{funzione}", tipo, testo, istruzioni_ai(funzione, lingua), lingua

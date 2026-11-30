@@ -104,5 +104,18 @@ async def test_il_menu_traduci_manda_all_ai_anche_i_messaggi_successivi(monkeypa
     io.response = MagicMock(defer=AsyncMock(), send_message=AsyncMock())
     io.followup = MagicMock(send=AsyncMock())
     io.user = MagicMock(id=9)
+    io.context = discord.app_commands.AppCommandContext(dm_channel=True)  # nel DM con l'app la storia si legge
     await cog.menu_traduci(io, primo)
     assert inviato["testo"] == "primo\nsecondo"
+
+    # In un server l'app non è membro: niente lettura della storia (sarebbe un 403 a ogni «Traduci»).
+    letta = []
+
+    async def storia_vietata(**kw):
+        letta.append(True)
+        yield msg(1, "secondo")
+
+    primo.channel.history = storia_vietata
+    io.context = discord.app_commands.AppCommandContext(guild=True)
+    await cog.menu_traduci(io, primo)
+    assert inviato["testo"] == "primo" and not letta
