@@ -1,10 +1,12 @@
 """
 desktop/iyokai_desktop/cli.py
 =============================
-Il programma a righe di comando di iYokai Desktop: collegamento, rich presence (stato, profili, rotazione), avvisi
+Il programma a righe di comando di iYokai Desktop: legge gli argomenti, chiama la libreria (libreria.py) e scrive
+i risultati. Collegamento con codice breve, dispositivi, riepilogo, rich presence (stato, profili, rotazione), avvisi
 e storico delle menzioni, storico dei comandi, traduzione rapida, testi pronti, i miei server, pannello rapido dello
 staff, funzioni che aspettano l'approvazione di Discord.
 Funzioni coperte: SPEC D.1-D.11
+Dipende da: libreria.py
 """
 
 from __future__ import annotations
@@ -14,9 +16,10 @@ import getpass
 import sys
 from threading import Event
 
-from . import appunti, notifiche, presenza, rpc_avanzato
+from . import appunti, notifiche, presenza
 from .impostazioni import ErroreImpostazioni, Impostazioni, cartella_config
 from .ipc import ClienteIPC, ErroreIPC
+from .libreria import Programma
 from .servizio import ErroreServizio, Servizio
 
 MESSAGGI = {
@@ -31,6 +34,17 @@ MESSAGGI = {
         "gerarchia": "Non puoi agire su quella persona.", "bot_senza_permessi": "Al bot mancano i permessi.",
         "azione_sconosciuta": "Azione sconosciuta.", "discord_non_trovato": "Discord non è aperto sul PC.",
         "da_attivare": "Da attivare: serve l'approvazione di Discord.", "nessun_testo": "Niente da fare.",
+        "codice_breve": "Nell'app iYokai usa il comando collega del gruppo desktop e scrivi il codice {breve} (vale {minuti} minuti). Aspetto…",
+        "collegato_come": "Collegato come «{nome}».", "accoppiamento_scaduto": "Il codice è scaduto: rilancia `collega`.",
+        "accoppiamento_sconosciuto": "Collegamento non trovato: rilancia `collega`.", "annullato": "Annullato.",
+        "troppi_accoppiamenti": "Il servizio ha troppe richieste di collegamento: riprova tra poco.",
+        "ambito_mancante": "Questo dispositivo non ha il permesso staff: accendilo dall'app iYokai (comando staff del gruppo desktop).",
+        "dispositivo_sconosciuto": "Dispositivo non trovato.", "nome_non_valido": "Nome non valido: da 1 a 40 lettere, cifre, spazi e . ( ) - _",
+        "token_revocato": "Non sei più in nessun server con iYokai: il collegamento è stato tolto.",
+        "nessun_dispositivo": "Nessun dispositivo.", "questo_dispositivo": "(questo PC)",
+        "riepilogo": "Server: {server} (staff in {staff}) · Dispositivi: {dispositivi} · Avvisi: {avvisi} · Ultimo avviso: {ultimo}",
+        "si": "sì", "no": "no", "codice_nel": "Il codice è nel {dove}.", "deposito_sistema": "deposito delle credenziali del sistema",
+        "deposito_file": "file della cartella delle impostazioni",
     },
     "en": {
         "token_non_valido": "Code invalid or revoked: create it again with the iYokai app command.",
@@ -43,6 +57,17 @@ MESSAGGI = {
         "gerarchia": "You cannot act on that person.", "bot_senza_permessi": "The bot lacks permissions.",
         "azione_sconosciuta": "Unknown action.", "discord_non_trovato": "Discord is not open on this PC.",
         "da_attivare": "To be enabled: needs Discord approval.", "nessun_testo": "Nothing to do.",
+        "codice_breve": "In the iYokai app use the collega command of the desktop group and type the code {breve} (valid {minuti} minutes). Waiting…",
+        "collegato_come": "Connected as \"{nome}\".", "accoppiamento_scaduto": "The code expired: run `collega` again.",
+        "accoppiamento_sconosciuto": "Connection not found: run `collega` again.", "annullato": "Cancelled.",
+        "troppi_accoppiamenti": "The service has too many connection requests: try again shortly.",
+        "ambito_mancante": "This device lacks the staff permission: turn it on from the iYokai app (staff command of the desktop group).",
+        "dispositivo_sconosciuto": "Device not found.", "nome_non_valido": "Invalid name: 1 to 40 letters, digits, spaces and . ( ) - _",
+        "token_revocato": "You are no longer in any server with iYokai: the connection was removed.",
+        "nessun_dispositivo": "No devices.", "questo_dispositivo": "(this PC)",
+        "riepilogo": "Servers: {server} (staff in {staff}) · Devices: {dispositivi} · Alerts: {avvisi} · Last alert: {ultimo}",
+        "si": "yes", "no": "no", "codice_nel": "The code is in the {dove}.", "deposito_sistema": "system credential store",
+        "deposito_file": "file in the settings folder",
     },
 }
 
@@ -54,8 +79,13 @@ def _parser() -> argparse.ArgumentParser:
     c.add_argument("--servizio")
     c.add_argument("--app-id")
     c.add_argument("--lingua")
-    sub.add_parser("collega")
+    co = sub.add_parser("collega")
+    co.add_argument("--nome", help="il nome di questo PC nell'elenco dei dispositivi (predefinito: il nome del computer)")
+    co.add_argument("--manuale", action="store_true", help="incolla il codice lungo creato dall'app (collegamento a mano)")
     sub.add_parser("scollega")
+    dv = sub.add_parser("dispositivi")
+    dv.add_argument("--revoca", type=int, help="scollega il dispositivo con questo numero")
+    sub.add_parser("riepilogo")
     pr = sub.add_parser("presenza")
     pr.add_argument("--details")
     pr.add_argument("--state")
@@ -117,19 +147,16 @@ def main(argv=None, *, uscita=print, impostazioni: Impostazioni | None = None, s
     lingua = imp.leggi("lingua", "it")
     testi = MESSAGGI.get(lingua, MESSAGGI["it"])
 
-    def dire(codice: str) -> None:
-        uscita(testi.get(codice, codice))
+    def testo(codice: str, **valori) -> str:
+        modello = testi.get(codice, codice)
+        return modello.format(**valori) if valori else modello
 
-    def servizio() -> Servizio:
-        base, codice = imp.leggi("servizio"), imp.codice()
-        if not base:
-            raise ErroreServizio("nessun_servizio")
-        if not codice:
-            raise ErroreServizio("nessun_codice")
-        return servizio_di(base, codice)
+    def dire(codice: str, **valori) -> None:
+        uscita(testo(codice, **valori))
 
+    programma = Programma(imp, servizio_di, cliente_di)
     try:
-        return _esegui(a, imp, servizio, servizio_di, cliente_di, uscita, dire, lingua, chiedi_codice, fermati or Event())
+        return _esegui(a, programma, uscita, dire, testo, lingua, chiedi_codice, fermati or Event())
     except ErroreServizio as e:
         dire(e.codice)
     except (ErroreIPC, presenza.ErrorePresenza, ErroreImpostazioni, appunti.ErroreAppunti) as e:
@@ -137,71 +164,54 @@ def main(argv=None, *, uscita=print, impostazioni: Impostazioni | None = None, s
     return 1
 
 
-def _cliente(imp, cliente_di) -> ClienteIPC:
-    app_id = imp.leggi("app_id")
-    if not app_id:
-        raise ErroreServizio("nessun_app_id")
-    cliente = cliente_di(app_id)
-    cliente.connetti()
-    return cliente
-
-
-def _esegui(a, imp, servizio, servizio_di, cliente_di, uscita, dire, lingua, chiedi_codice, fermati) -> int:
+def _esegui(a, programma: Programma, uscita, dire, testo, lingua, chiedi_codice, fermati) -> int:
     c = a.comando
-    archivio = presenza.ArchivioProfili(imp.cartella / "profili.json")
     if c == "configura":
-        if a.servizio:
-            imp.imposta_servizio(a.servizio)
-        if a.app_id:
-            imp.imposta_app_id(a.app_id)
-        if a.lingua:
-            imp.imposta_lingua(a.lingua)
+        programma.configura(a.servizio, a.app_id, a.lingua)
         dire("ok")
     elif c == "collega":
-        base = imp.leggi("servizio")
-        if not base:
-            raise ErroreServizio("nessun_servizio")
-        codice = chiedi_codice("Codice (dal comando dell'app iYokai): ").strip()
-        servizio_di(base, codice).io()  # il codice si prova prima di salvarlo
-        imp.salva_codice(codice)
-        dire("ok")
-    elif c == "scollega":
-        imp.dimentica_codice()
-        dire("ok")
-    elif c == "presenza":
-        cliente = _cliente(imp, cliente_di)
-        if a.ferma:
-            cliente.imposta_attivita(None)
+        if a.manuale:
+            programma.collega_a_mano(chiedi_codice("Codice (dal comando dell'app iYokai): "))
+            dire("ok")
         else:
-            campi = archivio.carica(a.profilo) if a.profilo else _campi(a)
-            if campi is None:
-                raise presenza.ErrorePresenza("profilo_inesistente")
-            cliente.imposta_attivita(presenza.costruisci(campi))
+            nome = programma.accoppia(a.nome, lambda codice, secondi: dire("codice_breve", breve=codice, minuti=secondi // 60), fermati)
+            dire("collegato_come", nome=nome)
+        dove = programma.imp.dove_e_il_codice()
+        dire("codice_nel", dove=testo("deposito_sistema" if dove == "sistema" else "deposito_file"))
+    elif c == "scollega":
+        programma.scollega()
+        dire("ok")
+    elif c == "dispositivi":
+        return _dispositivi(a, programma, uscita, dire, testo)
+    elif c == "riepilogo":
+        r = programma.riepilogo()
+        server = r.get("server", [])
+        dire("riepilogo", server=len(server), staff=sum(1 for s in server if s.get("staff")), dispositivi=r.get("dispositivi", 0),
+             avvisi=testo("si" if r.get("avvisi") else "no"), ultimo=r.get("ultimo_evento", 0))
+    elif c == "presenza":
+        programma.presenza(None if a.ferma or a.profilo else _campi(a), a.profilo, a.ferma)
         dire("ok")
     elif c == "profilo":
         if a.azione == "elenco":
-            uscita("\n".join(archivio.nomi()) or "-")
+            uscita("\n".join(programma.archivio.nomi()) or "-")
         elif a.azione == "salva":
-            archivio.salva(a.nome or "", _campi(a))
+            programma.archivio.salva(a.nome or "", _campi(a))
             dire("ok")
         else:
-            uscita("ok" if archivio.elimina(a.nome or "") else "-")
+            uscita("ok" if programma.archivio.elimina(a.nome or "") else "-")
     elif c == "rotazione":
-        elenco = [archivio.carica(n) for n in a.profili]
-        if any(e is None for e in elenco):
-            raise presenza.ErrorePresenza("profilo_inesistente")
-        presenza.ruota(_cliente(imp, cliente_di), elenco, a.ogni, fermati)
+        programma.rotazione(a.profili, a.ogni, fermati)
     elif c == "avvisi":
-        notifiche.avvisi_in_ascolto(servizio(), imp, fermati)
+        programma.avvisi(fermati)
     elif c == "menzioni":
-        eventi = servizio().eventi(tipo=a.tipo, limite=50)
+        eventi = programma.eventi(a.tipo)
         if a.apri:
-            if not 1 <= a.apri <= len(eventi) or not notifiche.salta_al_messaggio(eventi[a.apri - 1]):
+            if not 1 <= a.apri <= len(eventi) or not programma.apri_messaggio(eventi[a.apri - 1]):
                 dire("nessun_testo")
         else:
             uscita("\n".join(notifiche.riga_storico(e, n, lingua) for n, e in enumerate(eventi, 1)) or "-")
     elif c == "storico":
-        dati = servizio().storico()
+        dati = programma.storico()
         uscita("\n".join(f"{x['quando'][:16]}  {x['comando']}" for x in dati.get("comandi", [])) or "-")
         uscita("\n".join(f"{x['quando'][:16]}  {x['azione']} {x['dettaglio']} -> {x['esito']}" for x in dati.get("azioni", [])) or "-")
     elif c == "traduci":
@@ -209,41 +219,54 @@ def _esegui(a, imp, servizio, servizio_di, cliente_di, uscita, dire, lingua, chi
         if not testo:
             dire("nessun_testo")
             return 1
-        uscita(servizio().traduci(testo, a.lingua))
+        uscita(programma.traduci(testo, a.lingua))
     elif c == "traduci-appunti":
-        uscita(appunti.traduci_appunti(servizio(), a.lingua))
+        uscita(programma.traduci_appunti(a.lingua))
     elif c == "risposte":
-        uscita("\n".join(f"{r['nome']}: {r['testo'][:60]}" for r in servizio().risposte()) or "-")
+        uscita("\n".join(f"{r['nome']}: {r['testo'][:60]}" for r in programma.risposte()) or "-")
     elif c == "incolla":
-        appunti.copia_risposta(servizio(), a.nome)
+        programma.incolla(a.nome)
         dire("ok")
     elif c == "server":
-        for s in servizio().server():
+        for s in programma.server():
             uscita(f"{s['nome']}  iYokai" + ("  staff" if s["staff"] else "") + (f"  {s['pannello']}" if s.get("pannello") else ""))
     elif c == "radio":
-        r = servizio().radio()
+        r = programma.radio()
         uscita(f"{r['titolo']} ({r['numero']}/{r['totale']})" if r.get("attiva") else "-")
     elif c == "staff":
-        return _staff(a, servizio(), uscita, dire)
+        return _staff(a, programma, uscita, dire)
     elif c == "avanzate":
-        for nome, scope, descrizione in rpc_avanzato.elenco():
+        for nome, scope, descrizione in programma.funzioni_da_attivare():
             uscita(f"{nome}  [{scope}]  {descrizione}")
         dire("da_attivare")
     return 0
 
 
-def _staff(a, servizio: Servizio, uscita, dire) -> int:
+def _dispositivi(a, programma: Programma, uscita, dire, testo) -> int:
+    if a.revoca is not None:
+        programma.revoca_dispositivo(a.revoca)
+        dire("ok")
+        return 0
+    elenco = programma.dispositivi()
+    for d in elenco:
+        uscita(f"{d['id']}  {d['nome']}  [{', '.join(d['ambiti'])}]" + (f"  {testo('questo_dispositivo')}" if d.get("questo") else ""))
+    if not elenco:
+        dire("nessun_dispositivo")
+    return 0
+
+
+def _staff(a, programma: Programma, uscita, dire) -> int:
     if a.azione == "azioni":
-        for x in servizio.staff_azioni(a.server):
+        for x in programma.staff_azioni(a.server):
             uscita(f"{x['quando'][:16]}  {x['azione']} {x['dettaglio']} -> {x['esito']}")
         return 0
     try:
         if a.azione in ("blocca", "sblocca"):
-            esito = servizio.staff_azione(a.server, a.azione + "_canale", channel_id=int(a.a))
+            esito = programma.staff_azione(a.server, a.azione + "_canale", channel_id=int(a.a))
         elif a.azione == "timeout":
-            esito = servizio.staff_azione(a.server, "timeout", target_id=int(a.a), minuti=int(a.b), motivo=a.motivo)
+            esito = programma.staff_azione(a.server, "timeout", target_id=int(a.a), minuti=int(a.b), motivo=a.motivo)
         else:
-            esito = servizio.staff_azione(a.server, "annuncio", channel_id=int(a.a), testo=a.b or "")
+            esito = programma.staff_azione(a.server, "annuncio", channel_id=int(a.a), testo=a.b or "")
     except (TypeError, ValueError):
         dire("dati_non_validi")
         return 1

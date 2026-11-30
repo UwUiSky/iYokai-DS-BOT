@@ -2,7 +2,7 @@
 
 File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero dei comandi. Nomi e descrizioni sono quelli che Discord mostra con il client in questa lingua. Non si modifica a mano: si rigenera dopo ogni modifica ai comandi.
 
-**Totale: 1197 comandi in 61 gruppi.**
+**Totale: 1199 comandi in 61 gruppi.**
 
 ## admin-ai
 
@@ -1315,9 +1315,11 @@ File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero d
 - **`/canale riassumi`** — Riassume gli ultimi messaggi del canale.
 - **`/canale traduci`** — Traduce gli ultimi messaggi del canale nella tua lingua.
 - **`/desktop avvisi`** — Accendi o spegni gli avvisi per menzioni e risposte sul programma.
-- **`/desktop collega`** — Crea il codice personale per il programma iYokai Desktop.
+- **`/desktop collega`** — Collega iYokai Desktop: scrivi il codice breve che mostra il programma.
+- **`/desktop dispositivi`** — I dispositivi collegati a iYokai Desktop: guardali e scollegali.
 - **`/desktop parole`** — Le parole chiave che ti avvisano (separate da virgole; vuoto le toglie).
 - **`/desktop scollega`** — Revoca il codice: il programma non entra più.
+- **`/desktop staff`** — Dai o togli a un dispositivo il permesso di agire sui server dove sei staff.
 - **`/desktop stato`** — Come è collegato iYokai Desktop e quali avvisi hai.
 - **`/divertimento animale`** — Mostra l'immagine di un animale a caso.
 - **`/divertimento barzelletta`** — Racconta una barzelletta a caso.

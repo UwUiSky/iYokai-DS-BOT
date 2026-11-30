@@ -841,7 +841,8 @@
   "music": "музика",
   "music-playlist": "музика-плейлисти",
   "previous": "попередній",
-  "settimanale": "щотижня"
+  "settimanale": "щотижня",
+  "dispositivi": "пристрої"
  },
  "descrizioni": {
   "admin-ai": "ШІ сервера (адмін): згода, ліміти, лор, знання, функції, команда",
@@ -2183,7 +2184,7 @@
   "radio": "Радіо iYokai: що грає зараз.",
   "radio ora": "Що грає зараз на радіо iYokai, з посиланням для пошуку тексту.",
   "desktop": "Зв'язує програму iYokai Desktop і обирає сповіщення.",
-  "desktop collega": "Створює особистий код для програми iYokai Desktop.",
+  "desktop collega": "Підключає iYokai Desktop: введи короткий код із програми.",
   "desktop scollega": "Відкликає код: програма більше не зайде.",
   "desktop avvisi": "Вмикає чи вимикає сповіщення про згадки та відповіді в програмі.",
   "desktop parole": "Ключові слова, про які вас сповіщати (через кому; порожньо — прибрати).",
@@ -2194,7 +2195,9 @@
   "admin-bot alias aggiungi": "Створює або змінює псевдонім: коротку назву команди.",
   "admin-bot alias togli": "Видаляє псевдонім (базовий лише вимикається тут).",
   "admin-bot alias elenco": "Показує псевдоніми сервера.",
-  "admin-bot alias prefisso": "Показує або додає префікс поруч із «!» для псевдонімів і користувацьких команд."
+  "admin-bot alias prefisso": "Показує або додає префікс поруч із «!» для псевдонімів і користувацьких команд.",
+  "desktop dispositivi": "Пристрої, підключені до iYokai Desktop: перегляд і відключення.",
+  "desktop staff": "Дає або знімає пристрою право діяти на серверах, де ти модератор."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Де з'являється бос",
@@ -4618,7 +4621,11 @@
   "admin-bot alias togli:alias": "Псевдонім для видалення (якщо був вимкнений, увімкнеться знову)",
   "admin-bot alias elenco:pagina": "Сторінка списку",
   "admin-bot alias prefisso:simbolo": "Додатковий префікс (1–5 символів, наприклад //). Порожньо = показати поточні",
-  "admin-bot alias prefisso:spegni": "Так = прибрати додатковий префікс («!» залишається)"
+  "admin-bot alias prefisso:spegni": "Так = прибрати додатковий префікс («!» залишається)",
+  "desktop collega:codice": "Короткий код із програми (ABC-DEF); порожньо: створює довгий код для вставки вручну",
+  "desktop collega:nome": "Лише без коду: назва пристрою (типово: Programma)",
+  "desktop staff:dispositivo": "Пристрій",
+  "desktop staff:acceso": "Так: може діяти (з підтвердженням); ні: лише сповіщення"
  },
  "menu": {
   "Apri ticket": "Відкрити тікет",
@@ -5492,7 +5499,8 @@
   "xp_parola": "xp_слова",
   "y": "y",
   "youtube_channel_id": "id_каналу_youtube",
-  "zoom": "зум"
+  "zoom": "зум",
+  "dispositivo": "пристрій"
  },
  "scelte": {
   "1-18 (x2)": "1-18 (x2)",

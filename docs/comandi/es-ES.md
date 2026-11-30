@@ -2,7 +2,7 @@
 
 Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol real de comandos. Los nombres y las descripciones son los que Discord muestra con el cliente en este idioma. No se edita a mano: se regenera tras cada cambio en los comandos.
 
-**Total: 1197 comandos en 61 grupos.**
+**Total: 1199 comandos en 61 grupos.**
 
 ## admin-ia
 
@@ -1340,9 +1340,11 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 - **`/encontrar`** — Busca una función de iYokai App: comandos y menús del mensaje.
 - **`/escritorio avisos`** — Enciende o apaga los avisos de menciones y respuestas en el programa.
 - **`/escritorio desvincular`** — Revoca el código: el programa ya no entra.
+- **`/escritorio dispositivos`** — Los dispositivos conectados a iYokai Desktop: míralos y desconéctalos.
+- **`/escritorio equipo`** — Da o quita a un dispositivo el permiso de actuar en los servidores donde eres staff.
 - **`/escritorio estado`** — Cómo está vinculado iYokai Desktop y qué avisos tienes.
 - **`/escritorio palabras`** — Las palabras clave que te avisan (separadas por comas; vacío las quita).
-- **`/escritorio vincular`** — Crea el código personal para el programa iYokai Desktop.
+- **`/escritorio vincular`** — Conecta iYokai Desktop: escribe el código corto que muestra el programa.
 - **`/herramientas calcular`** — Calcula una expresión, p. ej. (2+3)*4 o sqrt(16).
 - **`/herramientas color`** — Muestra un color en HEX, RGB y HSL.
 - **`/herramientas convertir`** — Convierte longitudes, pesos, volúmenes, velocidades, datos y temperaturas.

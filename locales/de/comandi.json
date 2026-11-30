@@ -841,7 +841,8 @@
   "music": "musik",
   "music-playlist": "musik-playlists",
   "previous": "zurück",
-  "settimanale": "wöchentlich"
+  "settimanale": "wöchentlich",
+  "dispositivi": "geräte"
  },
  "descrizioni": {
   "admin-ai": "Server-KI (Admin): Zustimmung, Limits, Lore, Wissen, Funktionen, Team",
@@ -2183,7 +2184,7 @@
   "radio": "Das iYokai-Radio: was gerade läuft.",
   "radio ora": "Was gerade im iYokai-Radio läuft, mit Link zur Textsuche.",
   "desktop": "Verbindet das Programm iYokai Desktop und wähle die Hinweise.",
-  "desktop collega": "Erstellt den persönlichen Code für das Programm iYokai Desktop.",
+  "desktop collega": "Verbindet iYokai Desktop: gib den kurzen Code ein, den das Programm zeigt.",
   "desktop scollega": "Widerruft den Code: das Programm kommt nicht mehr rein.",
   "desktop avvisi": "Schaltet Hinweise für Erwähnungen und Antworten im Programm ein oder aus.",
   "desktop parole": "Die Schlüsselwörter, die dich benachrichtigen (kommagetrennt; leer entfernt sie).",
@@ -2194,7 +2195,9 @@
   "admin-bot alias aggiungi": "Erstellt oder ändert einen Alias: ein Kurzname für einen Befehl.",
   "admin-bot alias togli": "Entfernt einen Alias (ein Standard-Alias wird nur hier ausgeschaltet).",
   "admin-bot alias elenco": "Zeigt die Aliasse des Servers.",
-  "admin-bot alias prefisso": "Zeigt oder fügt ein Präfix neben «!» für Aliasse und eigene Befehle hinzu."
+  "admin-bot alias prefisso": "Zeigt oder fügt ein Präfix neben «!» für Aliasse und eigene Befehle hinzu.",
+  "desktop dispositivi": "Die mit iYokai Desktop verbundenen Geräte: ansehen und trennen.",
+  "desktop staff": "Erlaubt einem Gerät, auf Servern zu handeln, auf denen du im Team bist, oder nimmt es zurück."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Wo der Boss erscheint",
@@ -4618,7 +4621,11 @@
   "admin-bot alias togli:alias": "Der Alias zum Entfernen (war er aus, wird er wieder eingeschaltet)",
   "admin-bot alias elenco:pagina": "Die Seite der Liste",
   "admin-bot alias prefisso:simbolo": "Das zusätzliche Präfix (1-5 Symbole, z. B. //). Leer = aktuelle anzeigen",
-  "admin-bot alias prefisso:spegni": "Ja = zusätzliches Präfix entfernen («!» bleibt)"
+  "admin-bot alias prefisso:spegni": "Ja = zusätzliches Präfix entfernen («!» bleibt)",
+  "desktop collega:codice": "Der kurze Code des Programms (ABC-DEF); leer: erzeugt einen langen Code zum Einfügen",
+  "desktop collega:nome": "Nur ohne Code: der Gerätename (Standard: Programma)",
+  "desktop staff:dispositivo": "Das Gerät",
+  "desktop staff:acceso": "Ja: darf handeln (mit Bestätigung); nein: nur deine Hinweise"
  },
  "menu": {
   "Apri ticket": "Ticket öffnen",
@@ -5492,7 +5499,8 @@
   "xp_parola": "xp_wort",
   "y": "y",
   "youtube_channel_id": "youtube_kanal_id",
-  "zoom": "zoom"
+  "zoom": "zoom",
+  "dispositivo": "gerät"
  },
  "scelte": {
   "1-18 (x2)": "1-18 (x2)",

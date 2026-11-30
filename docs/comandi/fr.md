@@ -2,7 +2,7 @@
 
 Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbre réel des commandes. Les noms et les descriptions sont ceux que Discord affiche avec le client dans cette langue. Ne pas modifier à la main : le régénérer après chaque changement des commandes.
 
-**Total : 1197 commandes dans 61 groupes.**
+**Total : 1199 commandes dans 61 groupes.**
 
 ## admin-ia
 
@@ -1329,11 +1329,13 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 - **`/assistance ouvrir`** — Ouvre une demande d'assistance avec l'équipe iYokai.
 - **`/assistance répondre`** — Écris à l'équipe dans ta demande ouverte.
 - **`/assistant`** — Ton assistant personnel : demande comment faire quelque chose.
+- **`/bureau appareils`** — Les appareils connectés à iYokai Desktop : les voir et les déconnecter.
 - **`/bureau avis`** — Active ou désactive les alertes de mentions et réponses sur le programme.
 - **`/bureau dissocier`** — Révoque le code : le programme n'entre plus.
 - **`/bureau mots`** — Les mots-clés qui te préviennent (séparés par des virgules ; vide les retire).
-- **`/bureau relier`** — Crée le code personnel pour le programme iYokai Desktop.
+- **`/bureau relier`** — Relie iYokai Desktop : saisis le code court affiché par le programme.
 - **`/bureau statut`** — Comment iYokai Desktop est relié et quelles alertes tu as.
+- **`/bureau équipe`** — Donne ou retire à un appareil le droit d'agir sur les serveurs où tu es staff.
 - **`/favoris enlever`** — Retire un favori.
 - **`/favoris liste`** — Affiche tes favoris, les plus récents d'abord.
 - **`/historique-complet liste`** — Tes dernières commandes.

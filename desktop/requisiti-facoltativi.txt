@@ -1,0 +1,2 @@
+# Facoltativo: il codice del dispositivo nel deposito delle credenziali di Windows e macOS.
+keyring>=25; sys_platform == 'win32' or sys_platform == 'darwin'

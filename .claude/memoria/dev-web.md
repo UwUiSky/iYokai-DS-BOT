@@ -9,12 +9,16 @@
 - Giro r4web chiuso (4 voci su 4). Ramo `feat/r4web`, nessun push. Smoke da fare (lo lancia l'orchestratore).
 - Prossimo passo: Kick nei ruoli collegati solo se l'owner sceglie il metadato da togliere (D131); pannello web per l'identità dei bot; avatar periodico nella verifica; produttori di avvisi per Desktop.
 - Migrazioni usate: 0960. Libere: 0961-0969.
+30/11/2026 · ramo `feat/desktop-basi` (DK0, #108, D155) · 6 voci su 6 chiuse, smoke da fare (lo lancia l'orchestratore)
+
+## In corso
+- DK0 chiuso. Prossimo passo: F1 (finestra QML con `Programma` di `libreria.py`, tray, toast, editor stato) e WebSocket al posto del long-poll; i produttori di avvisi per Desktop (`core/desktop_eventi.avvisa_utente`) non sono ancora collegati.
+- Migrazioni usate: 0987 (desktop_dispositivi). Prima: 0960.
 
 ## Fatto
+- DK0 (D155): 0987 (`desktop_tokens` con id, nome, ambiti; `desktop_accoppiamenti`); `core/desktop_dispositivi.py` (DM); `desktop_api.py` (ambito per rotta, accoppia, dispositivi, riepilogo ETag, `api: 2`); cog `/desktop collega codice|dispositivi|staff`; programma: `libreria.py`, keyring in `impostazioni.py`, `collega` con codice breve. Test: `test_desktop_dispositivi_api|dispositivi|prog_dk0|prog_e2e` + repo/logic/cog.
 - r4web: ALR-049 giro 12 ore `core/ruoli_collegati_giro.py` + invito `connections` (0960, `ruoli_collegati_connessioni_repo`); TKT-085 stato con ETag `/ticket/<n>/stato`, `ticket_live.js`, webhook anonimo; MUS-015 Spotify `core/music_spotify_mercati.py`; AI-010 `lore_massima` 1000/2000. Test: `test_panel_ruoli_collegati_giro|invito`, `test_panel_ticket_live`, `test_music_spotify_mercati`, `test_ai_lore_limite`. Scelte: D131.
-- r3web: MUS-090 `core/bot_identita.py`, `cogs/utility/identita_bot.py` (c233a487); VER-027 14d8d3f9; VER-027 `core/ruoli_collegati_verifica.py`, repo, 0754; BKP-039 `core/web_panel_join.py`, 0755. Test: `tests/test_bot_identita.py`, `test_panel_ruoli_collegati_verifica.py`, `test_panel_join.py`. Scelte: D118.
-- r2web: AI-017 `/ai/interruttori`; BKP-041 `core/web_panel_backup.py`; TKT-085 `core/web_panel_ticket.py`; ALR-049 `core/web_panel_ruoli_collegati.py`, `ruoli_collegati_logic/rete`, repo, 0753; 24.2 schede log e livelli. Test: `tests/test_panel_backup|ticket|ruoli_collegati.py`.
-- r1web: CFG-001/002/003/027, VOC-020 (commit 4eca075c); STA-012, LIV-062, STA-061 (5e768769); CFG-006 e carte. File: `core/web_panel_accesso.py`, `web_panel_panoramica.py`, `web_panel_vocali.py`, `web_panel_pubblico.py`, `web_panel_avvisi.py`, `web_panel_pagine.py`, repo `web_panel_ruoli_repo`, `web_panel_pubblico_repo`, `web_panel_avvisi_repo`.
+- r1web-r3web: pannello `web_panel_*` (accesso, panoramica, vocali, pubblico, avvisi, backup, ticket, ruoli collegati, join), `core/bot_identita.py`, `cogs/utility/identita_bot.py`. Test `tests/test_panel_*`, `test_bot_identita`. Scelte D118.
 - r12: A) 0450, intent_usage, privacy; B) `cogs/user_app/*`, `core/user_app_*`, `AlberoApp`; Activity radio; D) `desktop/iyokai_desktop` + `core/desktop_*`; 24.2 `core/config_impostazioni.py`; 24.5 `core/web_editor.py`; #147 wiki statica; 21.6 chiavi `rm_*`, `verify_*`, `trap_*`, `greet_base_*`.
 - r10 AI/manutenzione; r8 NF-21, #148, marchio, aspetto, «I miei dati»; r6 pannello (`web_panel_server.py`, `panel_bridge.py`, `config_schema.py`), D27.
 
@@ -46,7 +50,15 @@
 - Pagina con script (tempo reale): CSP a parte per percorso (`CSP_TICKET`), script solo in `/static/*.js` elencati in `file_radio` e nella rotta.
 - Un nome di test che comincia per `test` (anche importato, es. `testo_lore`) viene raccolto da pytest: importarlo con un alias.
 
+- Discord `Interaction.data` nei test dei menu: `i.data = {"values": [...]}` e si chiama `vista._revoca(i)` direttamente; i bottoni di una View si provano con `vista._conferma(i)`.
+- Il pannello ha un limite generale per IP (120/min) in `web_panel_server.py`: un test non può mandare più di ~100 richieste a una rotta.
+- Ogni rotta nuova di `/api/desktop/` va anche in `DESKTOP` di `core/web_panel_accesso.py` (altrimenti 403 «fuori dalla tabella»).
+- Un `raise ValueError("frase")` in `core/` fa fallire `test_cricchetto_errori`: per errori di programmazione usare `assert`.
+- File JSON delle lingue: `comandi.json` indent=1 + riga finale; `testi.json` indent=2.
+
 ## Aperto
+- Accoppiamento: chi convince una persona a scrivere un suo codice breve ottiene un dispositivo `base` (mitigato: nome mostrato e conferma, DM, elenco, limite 5 tentativi/min). Un token `base` rubato può scollegare gli altri dispositivi (accettato).
+- Il DM «nuovo dispositivo» parte dal bot principale (`bot.get_user`): dalla prova live va verificato con DM chiusi.
 - Kick: nessun ruolo collegato (D131: niente campo affiliato o partner, 5 metadati già usati).
 - Il tempo reale della scheda mostra solo lo stato, non il testo (D74): se l'owner vuole la chat dal vivo serve una scelta su cosa leggere da Discord.
 - I metadati dei ruoli collegati sono al massimo 5 (2 Twitch + 3 verifica): per aggiungerne uno se ne toglie uno.
