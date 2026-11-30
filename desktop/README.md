@@ -18,6 +18,21 @@ Programma per PC di iYokai (SPEC D.1-D.11, #108). Python 3.11 o più nuovo, ness
 | D.10 I miei server | `server` | I server dove c'è iYokai, quelli dove sei staff, link al pannello. |
 | D.11 Approvazione di Discord | `avanzate` | Notifiche del client e controllo della voce: spente, «da attivare». |
 
+## La finestra (`gui`)
+
+`python -m iyokai_desktop gui` apre la finestra (serve `pip install -r desktop/requisiti-gui.txt`; la riga di comando resta
+senza librerie). Pagine: Home (riepilogo con ETag, server, avvisi non letti), Avvisi (filtri, «Apri messaggio», «Segna
+letto»), Stato (editor con anteprima, profili, rotazione), Strumenti (traduzione, risposte pronte), Dispositivi,
+Impostazioni (lingua tra le 10, tema chiaro/scuro/sistema, avvio con Windows, tasti rapidi, non disturbare). Alla prima
+apertura chiede l'indirizzo del servizio e mostra il codice breve. `--nascosto` parte solo con l'icona nella barra,
+`--autotest` costruisce ogni pagina ed esce con 0 (lo usa la costruzione su Windows).
+Solo su Windows: notifiche native con «Apri» e «Segna letto», tasti globali (RegisterHotKey, mai hook della tastiera),
+avvio con Windows (chiave HKCU Run, spento di base). Altrove le notifiche passano dalla barra e gli altri tre sono spenti.
+I testi stanno in `iyokai_desktop/lingue/<lingua>.json` (le 10 del bot); il programma non importa il bot.
+Costruzione: `costruzione/costruisci.ps1` (Nuitka + Inno Setup per utente, senza amministratore); firma spenta, vedi
+`costruzione/FIRMA.md`. Prove: `pip install -r desktop/requisiti-prove-gui.txt`, poi
+`QT_QPA_PLATFORM=offscreen python3 -m pytest -q tests/test_desktop_gui_*.py`.
+
 ## Primo avvio
 
 1. `python -m iyokai_desktop configura --servizio https://INDIRIZZO_DEL_PANNELLO --app-id ID_APPLICAZIONE`
@@ -33,7 +48,7 @@ Programma per PC di iYokai (SPEC D.1-D.11, #108). Python 3.11 o più nuovo, ness
    90 giorni scade da solo.
 
 Si avvia dalla cartella `desktop/`. La logica sta in `iyokai_desktop/libreria.py` (nessuna stampa): la riga di comando la
-usa, una finestra futura la riuserà.
+usa, la finestra la usa allo stesso modo.
 
 ## Tasto rapido per la traduzione
 

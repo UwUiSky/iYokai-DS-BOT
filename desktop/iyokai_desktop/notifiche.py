@@ -14,6 +14,7 @@ import subprocess
 import sys
 import webbrowser
 
+from .impostazioni import lingua_base
 from .servizio import ErroreServizio, Servizio
 
 MAX_TITOLO = 80
@@ -35,7 +36,7 @@ TESTI = {
 
 
 def titolo_evento(evento: dict, lingua: str = "it") -> str:
-    modello = TESTI.get(lingua, TESTI["it"]).get(evento.get("tipo"), evento.get("tipo") or "iYokai")
+    modello = TESTI.get(lingua_base(lingua), TESTI["it"]).get(evento.get("tipo"), evento.get("tipo") or "iYokai")
     return modello.format(autore=evento.get("autore") or "?", canale=evento.get("canale") or "?")[:MAX_TITOLO]
 
 

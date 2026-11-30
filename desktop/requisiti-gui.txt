@@ -1,0 +1,4 @@
+# Per la finestra di iYokai Desktop (non fa parte dei requisiti del bot).
+PySide6-Essentials>=6.7,<7
+windows-toasts>=1.1; sys_platform == 'win32'
+keyring>=25; sys_platform == 'win32' or sys_platform == 'darwin'

@@ -1,8 +1,8 @@
 """
 desktop/iyokai_desktop/impostazioni.py
 ======================================
-Le impostazioni sul PC: indirizzo del servizio iYokai, ID dell'applicazione della rich presence, lingua, ultimo
-avviso visto. Il codice personale sta nel deposito delle credenziali del sistema (Windows, macOS) se la libreria
+Le impostazioni sul PC: indirizzo del servizio iYokai, ID dell'applicazione della rich presence, lingua, tema,
+tasti rapidi, avvisi già letti, ultimo avviso visto. Il codice personale sta nel deposito delle credenziali del sistema (Windows, macOS) se la libreria
 `keyring` c'è; se non c'è, o se il deposito non risponde, in un file a parte leggibile solo dalla persona: un codice
 trovato nel file viene spostato nel deposito alla prima lettura. Nessun segreto nel programma.
 Funzioni coperte: SPEC D.1
@@ -21,7 +21,16 @@ NOME_CARTELLA = "iyokai-desktop"
 SERVIZIO_CREDENZIALI = "iyokai-desktop"  # nome della voce nel deposito delle credenziali
 UTENTE_CREDENZIALI = "codice"
 _ID = re.compile(r"^\d{15,25}$")
-LINGUE = ("it", "en")
+LINGUE = ("it", "en-US", "de", "es-ES", "fr", "ja", "ko", "ru", "uk", "zh-CN")  # le 10 lingue del bot
+TEMI = ("sistema", "chiaro", "scuro")
+MAX_LETTI = 500  # quanti avvisi letti si ricordano (i più recenti)
+TASTI_PREDEFINITI = {"apri": "Ctrl+Alt+I", "traduci": "Ctrl+Alt+T"}
+_TASTO = re.compile(r"^[A-Za-z0-9+_ ]{1,40}$")
+
+
+def lingua_base(lingua: str | None) -> str:
+    """Il codice corto usato dai testi della riga di comando: «en-US» -> «en», «it» -> «it»."""
+    return (lingua or "it").split("-")[0]
 
 
 class ErroreImpostazioni(Exception):
@@ -100,9 +109,54 @@ class Impostazioni:
         self._salva({**self._dati(), "app_id": app_id})
 
     def imposta_lingua(self, lingua: str) -> None:
-        if lingua not in LINGUE:
+        if lingua not in LINGUE and lingua != "en":  # «en» è il vecchio codice della riga di comando
             raise ErroreImpostazioni("lingua_non_valida")
         self._salva({**self._dati(), "lingua": lingua})
+
+    def lingua(self) -> str:
+        """La lingua scelta tra le 10; un valore vecchio o storto vale «it»."""
+        valore = self._dati().get("lingua", "it")
+        valore = "en-US" if valore == "en" else valore
+        return valore if valore in LINGUE else "it"
+
+    def tema(self) -> str:
+        valore = self._dati().get("tema", "sistema")
+        return valore if valore in TEMI else "sistema"
+
+    def imposta_tema(self, tema: str) -> None:
+        if tema not in TEMI:
+            raise ErroreImpostazioni("tema_non_valido")
+        self._salva({**self._dati(), "tema": tema})
+
+    def flag(self, chiave: str) -> bool:
+        """Un interruttore (`non_disturbare`, `avvio_con_windows`): spento se manca o è storto."""
+        return self._dati().get(chiave) is True
+
+    def imposta_flag(self, chiave: str, valore: bool) -> None:
+        assert chiave in ("non_disturbare", "avvio_con_windows"), chiave
+        self._salva({**self._dati(), chiave: bool(valore)})
+
+    def tasti(self) -> dict[str, str]:
+        """I tasti rapidi (`apri`, `traduci`) come testo («Ctrl+Alt+T»); quelli mancanti o storti tornano predefiniti."""
+        salvati = self._dati().get("tasti")
+        salvati = salvati if isinstance(salvati, dict) else {}
+        return {n: (salvati[n] if isinstance(salvati.get(n), str) and _TASTO.match(salvati[n]) else d) for n, d in TASTI_PREDEFINITI.items()}
+
+    def imposta_tasto(self, nome: str, tasto: str) -> None:
+        """Il controllo vero (almeno un modificatore e un tasto) lo fa `gui.tasti`: qui solo forma e lunghezza."""
+        if nome not in TASTI_PREDEFINITI or not _TASTO.match(tasto or ""):
+            raise ErroreImpostazioni("tasto_non_valido")
+        self._salva({**self._dati(), "tasti": {**self.tasti(), nome: tasto}})
+
+    def letti(self) -> set[int]:
+        """I numeri degli avvisi segnati come letti su questo PC."""
+        valore = self._dati().get("letti")
+        return {n for n in valore if isinstance(n, int)} if isinstance(valore, list) else set()
+
+    def segna_letti(self, numeri) -> None:
+        """Aggiunge avvisi ai letti; se sono più di MAX_LETTI si tengono i più recenti (numero più alto)."""
+        tutti = sorted(self.letti() | {int(n) for n in numeri})[-MAX_LETTI:]
+        self._salva({**self._dati(), "letti": tutti})
 
     def ultimo_evento(self) -> int:
         valore = self._dati().get("ultimo_evento", 0)

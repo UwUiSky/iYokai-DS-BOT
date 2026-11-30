@@ -1,0 +1,3 @@
+# Per provare la finestra: pip install -r desktop/requisiti-prove-gui.txt, poi QT_QPA_PLATFORM=offscreen pytest tests/test_desktop_gui_*.py
+-r requisiti-gui.txt
+pytest-qt>=4.4
