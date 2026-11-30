@@ -1,19 +1,19 @@
 {% extends "base.html" %}
-{% block titolo %}Modelli di server · iYokai{% endblock %}
+{% block titolo %}{{ t('pw_modelli_modelli_di_server_iyokai') }}{% endblock %}
 {% block corpo %}
-<h1>Modelli di server</h1>
-<p class="tenue">I modelli approvati dalla raccolta: solo ruoli, categorie, canali e permessi, senza membri, messaggi né ID. Si usano da Discord con <code>/admin-backup raccolta</code>, dove si vota anche.</p>
+<h1>{{ t('pw_modelli_modelli_di_server') }}</h1>
+<p class="tenue">{{ th('pw_modelli_i_modelli_approvati_dalla_raccolta') }}</p>
 <form method="get" action="/modelli">
-  <input type="text" name="cerca" maxlength="40" value="{{ cerca }}" placeholder="Cerca">
-  <select name="lingua"><option value="">Tutte le lingue</option>{% for l in lingue %}<option value="{{ l }}"{% if l == lingua %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
-  <button type="submit">Cerca</button>
+  <input type="text" name="cerca" maxlength="40" value="{{ cerca }}" placeholder="{{ t('pw_modelli_cerca') }}">
+  <select name="lingua"><option value="">{{ t('pw_modelli_tutte_le_lingue') }}</option>{% for l in lingue %}<option value="{{ l }}"{% if l == lingua %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <button type="submit">{{ t('pw_modelli_cerca') }}</button>
 </form>
 {% if voci %}
 <table>
-<tr><th>#</th><th>Nome</th><th>Descrizione</th><th>Lingua</th><th>Ruoli</th><th>Canali</th><th>Voti</th></tr>
+<tr><th>#</th><th>{{ t('pw_backup_nome') }}</th><th>{{ t('pw_aspetto_descrizione') }}</th><th>{{ t('pw_modelli_lingua') }}</th><th>{{ t('pw_modelli_ruoli') }}</th><th>{{ t('pw_modelli_canali') }}</th><th>{{ t('pw_modelli_voti') }}</th></tr>
 {% for m in voci %}
 <tr><td>{{ m.id }}</td><td>{{ m.nome }}</td><td>{{ m.descrizione }}</td><td>{{ m.lingua }}</td><td>{{ m.ruoli }}</td><td>{{ m.canali }}</td><td>{{ m.voti }}</td></tr>
 {% endfor %}
 </table>
-{% else %}<p>Nessun modello approvato.</p>{% endif %}
+{% else %}<p>{{ t('pw_modelli_nessun_modello_approvato') }}</p>{% endif %}
 {% endblock %}

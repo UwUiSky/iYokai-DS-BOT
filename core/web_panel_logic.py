@@ -17,6 +17,8 @@ import time
 from collections import OrderedDict, deque
 from urllib.parse import urlencode, urlparse
 
+from core.i18n import t
+
 LUNGHEZZA_MINIMA_CHIAVE = 32
 DURATA_SESSIONE_SECONDI = 12 * 3600
 DURATA_STATE_SECONDI = 600
@@ -200,25 +202,24 @@ def intestazioni_sicurezza(https: bool) -> dict[str, str]:
 
 
 # ----------------------------------------------------------------- informativa privacy
-def voci_privacy(registro, giorni_dopo_uscita: int) -> list[dict]:
+def voci_privacy(registro, giorni_dopo_uscita: int, lingua: str = "it") -> list[dict]:
     """
     Le categorie di dati personali dichiarate nel registro dei dati (la stessa fonte della
     cancellazione e della copia dei dati): così la pagina privacy non resta indietro.
     Ogni voce: cosa si conserva, cosa succede se chiedi la cancellazione, per quanto tempo.
     """
-    effetto = {
-        "cancella": "cancellato se lo chiedi",
-        "anonimizza": "reso anonimo se lo chiedi (restano solo i numeri)",
-        "conserva": "resta per la sicurezza dei server",
-    }
+    effetto = {codice: t(f"pw_privacy_effetto_{codice}", lingua) for codice in ("cancella", "anonimizza", "conserva")}
     voci = []
-    for t in registro:
-        if not t.colonne_utente:
+    for riga in registro:
+        if not riga.colonne_utente:
             continue
-        durata = f"tolto dopo {t.scadenza.giorni} giorni" if t.scadenza else "finché serve alla funzione"
+        durata = (
+            t("pw_privacy_durata_giorni", lingua, giorni=riga.scadenza.giorni) if riga.scadenza
+            else t("pw_privacy_durata_funzione", lingua)
+        )
         voci.append({
-            "cosa": t.descrizione, "se_chiedi": effetto.get(t.utente, "non riguarda la tua cancellazione"),
-            "durata": durata, "copia": bool(t.esporta),
+            "cosa": riga.descrizione, "se_chiedi": effetto.get(riga.utente, t("pw_privacy_effetto_altro", lingua)),
+            "durata": durata, "copia": bool(riga.esporta),
         })
     voci.sort(key=lambda v: v["cosa"].lower())
     return voci

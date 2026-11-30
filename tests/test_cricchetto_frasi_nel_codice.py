@@ -39,18 +39,8 @@ from tests.support import caccia_frasi as caccia
 from tests.support.frasi_nel_codice import ERRORI_CON_CHIAVE, RADICE, trova_in_file, trova_tutte
 
 # File fuori regola per scelta, con il motivo.
-_PANNELLO = "pannello web: pagine e messaggi in italiano, senza lingue (D152)"
 ESENTI_FILE = {
     "cogs/utility/owner_premium.py": "comandi solo per il proprietario del bot (italiano, D152)",
-    "core/web_panel_accesso.py": _PANNELLO,
-    "core/web_panel_ai.py": _PANNELLO,
-    "core/web_panel_avvisi.py": _PANNELLO,
-    "core/web_panel_inviti.py": _PANNELLO,
-    "core/web_panel_join.py": _PANNELLO,
-    "core/web_panel_logic.py": _PANNELLO,
-    "core/web_panel_patreon.py": _PANNELLO,
-    "core/web_panel_ruoli_collegati.py": _PANNELLO,
-    "core/web_panel_server.py": _PANNELLO,
 }
 
 # Dizionari fuori regola per scelta: {(file, nome del dizionario): motivo}.
@@ -79,7 +69,7 @@ ESENTI_DIZIONARI: dict[tuple[str, str], str] = {
     ("core/dungeon_logic.py", "LUOGHI"): "storie pronte del dungeon in italiano (D148)",
     ("core/intent_usage.py", "MOTIVAZIONE"): "testo inglese per la richiesta degli intent a Discord, non per gli utenti",
     ("core/invite_links_logic.py", "ETICHETTE_TIPO"): "italiano di base: il testo mostrato e' invites_tipo_*, provato nella sezione 3",
-    ("core/panel_bridge.py", "ETICHETTE_RUOLI"): _PANNELLO,
+    ("core/web_panel_accesso.py", "_VOCI"): "tabella delle rotte del pannello (metodo e percorso), non testo per gli utenti",
     ("core/piani.py", "LIMITI"): "descrizioni dei limiti: le mostra solo /owner premium piano (italiano, D152)",
     ("core/piani.py", "_TESTI_LISTINO"): "ripiego italiano per l'owner; " + _BASE,
     ("core/role_menu_logic.py", "MODELLI_MENU"): "italiano di base dei modelli: il testo mostrato e' rolemenus_modello_*, provato nella sezione 3",

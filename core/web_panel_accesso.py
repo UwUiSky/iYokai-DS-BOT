@@ -42,7 +42,7 @@ LIVELLI_SERVER = (LETTURA, SCRITTURA, ADMIN)  # per le rotte /server/<id>/...: l
 _SERVER = "/server/{guild_id}"
 _VOCI: dict[str, tuple[str, ...]] = {
     PUBBLICA: (
-        "GET /", "GET /accedi", "GET /callback", "POST /esci", "GET /allegato/{token}", "GET /static/pannello.css",
+        "GET /", "GET /accedi", "GET /callback", "POST /esci", "POST /lingua", "GET /allegato/{token}", "GET /static/pannello.css",
         "GET /static/{nome}", "GET /privacy", "GET /termini", "GET /wiki", "GET /wiki/{percorso}", "GET /api/v1/stats",
         "GET /invito/{slug}", "GET /stats/{guild_id}", "GET /n/{guild_id}", "GET /c/{slug}", "GET /tela/{guild_id}",
         "GET /tela/{guild_id}/immagine.png", "GET /attivita/radio", "GET /attivita/radio/stato", "GET /modelli",

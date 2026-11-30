@@ -8,6 +8,7 @@ rotte spente (stessa 404) senza le chiavi di Patreon. Sessioni e database veri.
 from types import SimpleNamespace
 from urllib.parse import parse_qs, urlparse
 
+import html
 import pytest
 
 from core import patreon_service, piani
@@ -100,7 +101,7 @@ async def test_conferma_dello_spostamento_dal_pannello(con_patreon):
     client = await _client(con_patreon.app)
     try:
         await _entra(client)
-        testo = await (await client.get("/premium")).text()
+        testo = html.unescape(await (await client.get("/premium")).text())  # l'escape dell'HTML dei testi delle lingue
         assert "già collegato a un'altra persona" in testo and "Sì, sposta qui" in testo
         csrf = await _csrf(client, "/premium")
         assert (await client.post("/premium/patreon/sposta", data={"azione": "conferma"}, allow_redirects=False)).status == 403  # senza CSRF

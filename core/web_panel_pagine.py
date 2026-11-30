@@ -15,6 +15,7 @@ import logging
 
 from aiohttp import web
 
+from core.i18n import testo_guild
 from core import web_panel_avvisi as avvisi, web_panel_logic as regole, web_panel_pubblico as pubblico, web_panel_vocali
 from core.config_schema import ImpostazioneNonValida
 from core.database import db
@@ -60,11 +61,15 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
     app.router.add_get(r"/server/{guild_id:\d{1,20}}/vocali", pagina_vocali)
     app.router.add_post(r"/server/{guild_id:\d{1,20}}/vocali", salva_vocali)
 
-    async def _avvisa_sicurezza(guild, request, testo: str) -> None:
-        """Un avviso di sicurezza a chi l'ha chiesto (mai alla persona che ha fatto l'azione)."""
+    async def _avvisa_sicurezza(guild, request, chiave_testo: str) -> None:
+        """
+        Un avviso di sicurezza a chi l'ha chiesto (mai alla persona che ha fatto l'azione). Il testo si salva nella
+        lingua del server, come gli altri avvisi (marchio): chi lo legge nel DM o nel sito lo vede cosi'.
+        """
         autore = guild.get_member(request[chiave_utente])
-        nome = autore.display_name[:50] if autore is not None else f"utente {request[chiave_utente]}"
-        await avvisi.avvisa(bot, guild, "sicurezza", f"{testo} ({nome})", escludi_user=request[chiave_utente])
+        nome = autore.display_name[:50] if autore is not None else await testo_guild(guild, "pw_avviso_utente", utente=request[chiave_utente])
+        testo = await testo_guild(guild, chiave_testo, nome=nome)
+        await avvisi.avvisa(bot, guild, "sicurezza", testo, escludi_user=request[chiave_utente])
 
     # ------------------------------------------- pagine di impostazione (solo admin)
     async def pagina_statistiche(request: web.Request) -> web.StreamResponse:
@@ -87,7 +92,7 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
             guild.id, form["pubbliche"] == "1", form["membri"] == "1", request[chiave_utente]
         )
         if cambiato:
-            await _avvisa_sicurezza(guild, request, "Le statistiche pubbliche sono cambiate")
+            await _avvisa_sicurezza(guild, request, "pw_avviso_stat_pubbliche")
         return vai(indietro + ("salvato" if cambiato else "invariato"))
 
     async def pagina_classifica(request: web.Request) -> web.StreamResponse:
@@ -108,7 +113,7 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
             await pubblico.imposta_slug(guild.id, str(form.get("indirizzo", ""))[:64], request[chiave_utente])
         except ImpostazioneNonValida:
             return vai(indietro + "non_valido")
-        await _avvisa_sicurezza(guild, request, "L'indirizzo pubblico della classifica è cambiato")
+        await _avvisa_sicurezza(guild, request, "pw_avviso_classifica")
         return vai(indietro + "salvato")
 
     async def pagina_api(request: web.Request) -> web.StreamResponse:
@@ -128,11 +133,11 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
         if azione == "crea":
             # La chiave si vede SOLO in questa risposta (mai in un indirizzo, mai di nuovo): `no-store` è già negli header.
             nuova = await pubblico.crea_chiave(guild.id, request[chiave_utente])
-            await _avvisa_sicurezza(guild, request, "È stata creata una nuova chiave API")
+            await _avvisa_sicurezza(guild, request, "pw_avviso_chiave_creata")
             return pagina(request, "api_chiave.html", guild=guild, p=await web_panel_pubblico_repo.leggi(guild.id), nuova=nuova)
         if azione == "revoca":
             await pubblico.revoca_chiave(guild.id, request[chiave_utente])
-            await _avvisa_sicurezza(guild, request, "La chiave API è stata revocata")
+            await _avvisa_sicurezza(guild, request, "pw_avviso_chiave_revocata")
             return vai(f"/server/{guild.id}/api?esito=salvato")
         return vai(f"/server/{guild.id}/api?esito=non_valido")
 
@@ -170,11 +175,11 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
 
     # ------------------------------------------------------- pagine pubbliche
     def _non_trovata(request: web.Request) -> web.Response:
-        return errore(request, 404, "Pagina non trovata", "Questa pagina non esiste o non è pubblica.")
+        return errore(request, 404, "pw_err_pagina_non_trovata", "pw_err_questa_pagina_non_esiste_o_non")
 
     async def statistiche_pubbliche(request: web.Request) -> web.StreamResponse:
         if not limite_pubbliche.consenti(ip(request)):
-            return errore(request, 429, "Troppe richieste", "Aspetta un minuto e riprova.")
+            return errore(request, 429, "pw_err_troppe_richieste", "pw_err_aspetta_un_minuto_e_riprova")
         guild_id = int(request.match_info["guild_id"])
         guild = bot.get_guild(guild_id)
         scelte = await web_panel_pubblico_repo.leggi(guild_id) if guild is not None else None
@@ -185,7 +190,7 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
 
     async def classifica_pubblica(request: web.Request) -> web.StreamResponse:
         if not limite_pubbliche.consenti(ip(request)):
-            return errore(request, 429, "Troppe richieste", "Aspetta un minuto e riprova.")
+            return errore(request, 429, "pw_err_troppe_richieste", "pw_err_aspetta_un_minuto_e_riprova")
         guild_id = await web_panel_pubblico_repo.guild_da_slug(request.match_info["slug"])
         guild = bot.get_guild(guild_id) if guild_id is not None else None
         if guild is None or not await db.is_module_active_for_guild(guild_id, "leveling"):
@@ -195,7 +200,7 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
     async def negozio_pubblico(request: web.Request) -> web.StreamResponse:
         """ECO-080: il negozio del server in sola lettura. Acceso dallo staff; stesso 404 per «non esiste» e «spento»."""
         if not limite_pubbliche.consenti(ip(request)):
-            return errore(request, 429, "Troppe richieste", "Aspetta un minuto e riprova.")
+            return errore(request, 429, "pw_err_troppe_richieste", "pw_err_aspetta_un_minuto_e_riprova")
         guild_id = int(request.match_info["guild_id"])
         guild = bot.get_guild(guild_id)
         if (

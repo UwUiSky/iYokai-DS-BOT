@@ -14,12 +14,17 @@ from __future__ import annotations
 from aiohttp import web
 
 from core import patreon_service, piani, web_panel_logic as regole
+from core.i18n import t
+from core.web_panel_lingua import lingua_di
 
-ESITI = {
-    "ok": "Account Patreon collegato.", "scollegato": "Account Patreon scollegato.",
-    "spostato": "Account Patreon spostato su di te: l'altra persona non lo ha più.", "annullato": "Collegamento annullato: non è cambiato niente.",
-    "scaduto": "La conferma è scaduta: ricomincia da «Collega Patreon».",
-}
+# codice nell'URL -> chiave del messaggio (la pagina lo mostra nella lingua di chi guarda)
+ESITI = {codice: f"pw_patreon_{codice}" for codice in ("ok", "scollegato", "spostato", "annullato", "scaduto")}
+
+
+def _nome_livello(livello: str, lingua: str) -> str:
+    """Il nome del livello: «gratuito» si traduce, Premium, Ultra e VIP sono nomi propri."""
+    nome = piani.ETICHETTE.get(livello, "")
+    return t("pw_livello_gratuito", lingua) if livello == piani.GRATUITO else nome
 
 
 def registra_rotte(app: web.Application, *, pagina, errore, scrittura, chiave_utente, chiave_token) -> None:
@@ -41,9 +46,9 @@ def registra_rotte(app: web.Application, *, pagina, errore, scrittura, chiave_ut
             return vai("/accedi")
         return pagina(
             request, "premium_utente.html", collegato=await patreon_service.collegato(utente),
-            livello=piani.ETICHETTE.get(await piani.livello_utente(utente), ""),
+            livello=_nome_livello(await piani.livello_utente(utente), lingua_di(request)),
             da_confermare=await patreon_service.spostamento_in_attesa(utente),
-            esito=ESITI.get(request.query.get("patreon", ""), ""),
+            esito=t(ESITI[request.query.get("patreon", "")], lingua_di(request)) if request.query.get("patreon", "") in ESITI else "",
         )
 
     async def collega(request: web.Request) -> web.StreamResponse:
@@ -55,7 +60,7 @@ def registra_rotte(app: web.Application, *, pagina, errore, scrittura, chiave_ut
         if rifiuto is not None:
             return rifiuto
         if not limite.consenti(f"patreon:{utente}"):
-            return errore(request, 429, "Troppi tentativi", "Aspetta un minuto e riprova.")
+            return errore(request, 429, "pw_err_troppi_tentativi", "pw_err_aspetta_un_minuto_e_riprova")
         return vai(patreon_service.url_collegamento(await patreon_service.crea_stato(utente, regole.impronta(request[chiave_token]))))
 
     async def scollega(request: web.Request) -> web.StreamResponse:

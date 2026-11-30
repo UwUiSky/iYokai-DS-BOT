@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titolo %}Terms · iYokai{% endblock %}
+{% block corpo %}
+{% if lingua_pagina != 'en-US' %}<p class="avviso">{{ t('pw_legale_nota') }}</p>{% endif %}
+<h1>Terms of service</h1>
+<p class="tenue">By using iYokai you accept these simple rules.</p>
+<ul>
+  <li>The bot is used in line with the <a href="https://discord.com/terms" rel="noopener noreferrer">Discord Terms</a> and its community guidelines.</li>
+  <li>Whoever manages a server is responsible for how the bot is set up and for the people who use it there.</li>
+  <li>Premium features depend on the subscription or the unlock chosen; they can change or stop with notice.</li>
+  <li>The AI can be wrong: its answers must be checked and no moderation decision starts by itself.</li>
+  <li>Abuse, attempts to get around the limits or to damage the service can lead to the account or the server being blocked.</li>
+  <li>The service is offered as it is, with no guarantee that it is always available.</li>
+  <li>How data is handled is written in the <a href="/privacy">privacy policy</a>.</li>
+</ul>
+<p>For questions: {% if supporto %}<a href="{{ supporto }}" rel="noopener noreferrer">support server</a>{% else %}the support server listed on the bot's profile{% endif %}.</p>
+{% endblock %}

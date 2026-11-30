@@ -1,31 +1,31 @@
 {% extends "base.html" %}
-{% block titolo %}Il tuo premium · iYokai Panel{% endblock %}
+{% block titolo %}{{ t('pw_premium_utente_il_tuo_premium_iyokai_panel') }}{% endblock %}
 {% block corpo %}
-<h1>Il tuo premium</h1>
-<p><a href="/">&larr; Home</a></p>
+<h1>{{ t('pw_premium_utente_il_tuo_premium') }}</h1>
+<p><a href="/">{{ t('pw_premium_utente_home') }}</a></p>
 {% if esito %}<p class="avviso">{{ esito }}</p>{% endif %}
 <div class="carta">
-  <p>Il tuo livello: <strong>{{ livello }}</strong>.</p>
+  <p>{{ th('pw_premium_utente_il_tuo_livello_strong_livello', livello=livello) }}</p>
 </div>
-<h2>Patreon</h2>
-<p class="tenue">Se sostieni iYokai su Patreon, collega il tuo account: il livello si applica da solo e si toglie se disdici. Il bot non vede la tua password e puoi scollegare quando vuoi.</p>
+<h2>{{ t('pw_premium_utente_patreon') }}</h2>
+<p class="tenue">{{ t('pw_premium_utente_se_sostieni_iyokai_su_patreon') }}</p>
 {% if da_confermare %}
 <form class="carta" method="post" action="/premium/patreon/sposta">
   <input type="hidden" name="csrf" value="{{ csrf }}">
-  <p class="avviso errore">Questo account Patreon è già collegato a un'altra persona. Se lo sposti qui, l'altra persona perde il livello che ne arriva. Lo spostamento vale solo se sei tu il proprietario dell'account Patreon.</p>
-  <button type="submit" name="azione" value="conferma">Sì, sposta qui</button>
-  <button class="secondario" type="submit" name="azione" value="annulla">No, annulla</button>
+  <p class="avviso errore">{{ t('pw_premium_utente_questo_account_patreon_e_gia') }}</p>
+  <button type="submit" name="azione" value="conferma">{{ t('pw_premium_utente_si_sposta_qui') }}</button>
+  <button class="secondario" type="submit" name="azione" value="annulla">{{ t('pw_premium_utente_no_annulla') }}</button>
 </form>
 {% elif collegato %}
 <form class="carta" method="post" action="/premium/patreon/scollega">
   <input type="hidden" name="csrf" value="{{ csrf }}">
-  <p>Il tuo account Patreon è collegato.</p>
-  <button type="submit">Scollega</button>
+  <p>{{ t('pw_premium_utente_il_tuo_account_patreon_e') }}</p>
+  <button type="submit">{{ t('pw_premium_utente_scollega') }}</button>
 </form>
 {% else %}
 <form class="carta" method="post" action="/premium/patreon/collega">
   <input type="hidden" name="csrf" value="{{ csrf }}">
-  <button type="submit">Collega Patreon</button>
+  <button type="submit">{{ t('pw_premium_utente_collega_patreon') }}</button>
 </form>
 {% endif %}
 {% endblock %}

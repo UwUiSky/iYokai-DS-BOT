@@ -1,19 +1,18 @@
 {% extends "base.html" %}
-{% block titolo %}Istantanea · #{{ istantanea.nome_canale }}{% endblock %}
+{% block titolo %}{{ t('pw_istantanea_istantanea_istantanea_nome_canale', istantanea_nome_canale=istantanea.nome_canale) }}{% endblock %}
 {% block corpo %}
-<h1>Istantanea di #{{ istantanea.nome_canale }}</h1>
-<p class="tenue">{{ server }} · creata il {{ istantanea.creata_il.strftime('%Y-%m-%d %H:%M') }} UTC · scade il {{ istantanea.scade_il.strftime('%Y-%m-%d %H:%M') }} UTC ·
-{% if istantanea.accesso == 'gestori' %}la vede solo chi gestisce il server{% elif istantanea.accesso == 'ruolo' %}la vede chi gestisce il server e chi ha il ruolo scelto{% else %}la vedono i membri del server che hanno il link{% endif %}.
-I file allegati non ci sono: solo i loro nomi.</p>
+<h1>{{ t('pw_istantanea_istantanea_di_istantanea_nome_cana', istantanea_nome_canale=istantanea.nome_canale) }}</h1>
+<p class="tenue">{{ t('pw_istantanea_server_creata_il_v2_utc', server=server, v2=istantanea.creata_il.strftime('%Y-%m-%d %H:%M'), v3=istantanea.scade_il.strftime('%Y-%m-%d %H:%M')) }} ·
+{% if istantanea.accesso == 'gestori' %}{{ t('pw_istantanea_la_vede_solo_chi_gestisce') }}{% elif istantanea.accesso == 'ruolo' %}{{ t('pw_istantanea_la_vede_chi_gestisce_il') }}{% else %}{{ t('pw_istantanea_la_vedono_i_membri_del') }}{% endif %}. {{ t('pw_istantanea_i_file_allegati_non_ci') }}</p>
 {% if righe %}
 <table>
-<tr><th>Quando (UTC)</th><th>Autore</th><th>Messaggio</th></tr>
+<tr><th>{{ t('pw_istantanea_quando_utc') }}</th><th>{{ t('pw_istantanea_autore') }}</th><th>{{ t('pw_istantanea_messaggio') }}</th></tr>
 {% for r in righe %}
 <tr><td>{{ r.quando }}</td><td>{{ r.autore_nome }}</td>
-<td class="msg">{% if r.cancellato %}<span class="cancellato">[cancellato]</span> {% endif %}{{ r.testo or '(senza testo)' }}</td></tr>
+<td class="msg">{% if r.cancellato %}<span class="cancellato">{{ t('pw_istantanea_cancellato') }}</span> {% endif %}{{ r.testo or t('pw_istantanea_senza_testo') }}</td></tr>
 {% endfor %}
 </table>
 {% else %}
-<p>Nessun messaggio.</p>
+<p>{{ t('pw_istantanea_nessun_messaggio') }}</p>
 {% endif %}
 {% endblock %}

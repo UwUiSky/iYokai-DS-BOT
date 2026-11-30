@@ -24,3 +24,4 @@ code{font-size:.9em}
 footer{max-width:960px;margin:2rem auto 1rem;padding:0 1rem;font-size:.85rem;color:var(--tenue,#888)}
 .msg{white-space:pre-wrap;overflow-wrap:anywhere}
 .cancellato{color:var(--errore)}
+header nav form.lingua{display:inline-flex;gap:.4rem;align-items:center;margin:0}

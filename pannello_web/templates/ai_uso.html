@@ -1,20 +1,18 @@
 {% extends "base.html" %}
-{% block titolo %}Uso dell'AI · {{ guild.name }}{% endblock %}
+{% block titolo %}{{ t('pw_ai_uso_uso_dell_ai_guild_name', guild_name=guild.name) }}{% endblock %}
 {% block corpo %}
-<h1>Uso dell'AI · {{ guild.name }}</h1>
-<p><a href="/server/{{ guild.id }}/ai">Torna all'AI</a> · <a href="/privacy">Privacy policy</a></p>
+<h1>{{ t('pw_ai_uso_uso_dell_ai_guild_name', guild_name=guild.name) }}</h1>
+<p><a href="/server/{{ guild.id }}/ai">{{ t('pw_link_ai_torna') }}</a> · <a href="/privacy">{{ t('pw_link_privacy_policy') }}</a></p>
 <div class="carta">
-  <p>L'AI è <strong>{{ "accesa" if cfg.attivo else "spenta" }}</strong> in questo server. Livello dei messaggi: <strong>{{ cfg.privacy|replace("_", " ") }}</strong>
-  ({{ "anche riassunti, ticket e moderazione" if cfg.privacy == "completa" else "solo le richieste fatte direttamente al bot" }}).
-  Memoria della conversazione: {{ cfg.conservazione_minuti }} minuti, solo in memoria del bot.</p>
-  <p>Servizi esterni che il bot può chiamare:
-  {% if fornitori %}<strong>{{ fornitori|join(", ") }}</strong>. Il testo di una richiesta va a questi servizi senza nomi né contatti; iYokai non addestra modelli e non usa servizi che addestrano sui messaggi.
-  {% else %}nessuno: il proprietario non ne ha configurati, le funzioni rispondono senza AI.{% endif %}</p>
+  <p>{{ th('pw_ai_uso_riga', stato=t('pw_stato_accesa') if cfg.attivo else t('pw_stato_spenta'), livello=t('pw_ai_privacy_' + cfg.privacy), dettaglio=(t('pw_ai_uso_dettaglio_completa') if cfg.privacy == "completa" else t('pw_ai_uso_dettaglio_solo_bot')), minuti=cfg.conservazione_minuti) }}</p>
+  <p>{{ t('pw_ai_uso_servizi_esterni_che_il_bot') }}
+  {% if fornitori %}{{ th('pw_ai_uso_strong_v1_strong_il_testo', v1=fornitori|join(", ")) }}
+  {% else %}{{ t('pw_ai_uso_nessuno_il_proprietario_non_ne') }}{% endif %}</p>
 </div>
-<h2>Cosa conserva l'AI</h2>
+<h2>{{ t('pw_ai_uso_cosa_conserva_l_ai') }}</h2>
 <table class="carta">
-  <tr><th>Dato</th><th>Per quanto</th><th>Di chi</th></tr>
+  <tr><th>{{ t('pw_ai_uso_dato') }}</th><th>{{ t('pw_ai_uso_per_quanto') }}</th><th>{{ t('pw_ai_uso_di_chi') }}</th></tr>
   {% for r in righe %}<tr><td>{{ r.cosa }}</td><td>{{ r.quanto }}</td><td>{{ r.chi }}</td></tr>{% endfor %}
 </table>
-<p class="tenue">L'elenco viene dal registro dei dati del bot: è lo stesso della privacy policy.</p>
+<p class="tenue">{{ t('pw_ai_uso_l_elenco_viene_dal_registro') }}</p>
 {% endblock %}

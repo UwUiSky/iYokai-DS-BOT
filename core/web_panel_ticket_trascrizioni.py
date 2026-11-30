@@ -68,7 +68,7 @@ def registra_rotte(app: web.Application, *, pagina, errore, server, scrittura, c
         return web.Response(status=302, headers={"Location": url})
 
     def non_trovata(request: web.Request) -> web.Response:
-        return errore(request, 404, "Trascrizione non trovata", "Questa trascrizione non esiste, è scaduta o non puoi vederla.")
+        return errore(request, 404, "pw_err_trascrizione_non_trovata", "pw_err_questa_trascrizione_non_esiste_e_scaduta")
 
     async def elenco(request: web.Request) -> web.StreamResponse:
         guild, rifiuto = await server(request)

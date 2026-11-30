@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block titolo %}Negozio · {{ guild.name }}{% endblock %}
+{% block titolo %}{{ t('pw_negozio_pubblico_negozio_guild_name', guild_name=guild.name) }}{% endblock %}
 {% block corpo %}
-<h1>Negozio · {{ guild.name }}</h1>
+<h1>{{ t('pw_negozio_pubblico_negozio_guild_name', guild_name=guild.name) }}</h1>
 <table>
-<tr><th>Oggetto</th><th>Categoria</th><th>Prezzo</th><th></th></tr>
-{% for v in voci %}<tr><td><strong>{{ v.nome }}</strong>{% if v.descrizione %}<br><span class="tenue">{{ v.descrizione }}</span>{% endif %}</td><td>{{ v.categoria }}</td><td>{{ v.prezzo }}</td><td>{% if v.esaurito %}<span class="tenue">esaurito</span>{% endif %}</td></tr>{% else %}<tr><td colspan="4" class="tenue">Il negozio è vuoto.</td></tr>{% endfor %}
+<tr><th>{{ t('pw_negozio_pubblico_oggetto') }}</th><th>{{ t('pw_negozio_pubblico_categoria') }}</th><th>{{ t('pw_negozio_pubblico_prezzo') }}</th><th></th></tr>
+{% for v in voci %}<tr><td><strong>{{ v.nome }}</strong>{% if v.descrizione %}<br><span class="tenue">{{ v.descrizione }}</span>{% endif %}</td><td>{{ v.categoria }}</td><td>{{ v.prezzo }}</td><td>{% if v.esaurito %}<span class="tenue">{{ t('pw_negozio_pubblico_esaurito') }}</span>{% endif %}</td></tr>{% else %}<tr><td colspan="4" class="tenue">{{ t('pw_negozio_pubblico_il_negozio_e_vuoto') }}</td></tr>{% endfor %}
 </table>
-<p class="tenue">Si compra su Discord, con il comando del negozio.</p>
+<p class="tenue">{{ t('pw_negozio_pubblico_si_compra_su_discord_con') }}</p>
 {% endblock %}

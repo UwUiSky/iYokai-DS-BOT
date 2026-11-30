@@ -1,41 +1,41 @@
 {% extends "base.html" %}
-{% block titolo %}Editor embed · {{ guild.name }} · iYokai Panel{% endblock %}
+{% block titolo %}{{ t('pw_editor_embed_editor_embed_guild_name_iyokai', guild_name=guild.name) }}{% endblock %}
 {% block corpo %}
-<h1>Editor embed</h1>
-<p><a href="/server/{{ guild.id }}">&larr; {{ guild.name }}</a> · <a href="/server/{{ guild.id }}/editor/benvenuto">Messaggio di benvenuto</a></p>
-{% if salvato %}<p class="avviso ok">Embed {{ salvato }}.</p>{% endif %}
+<h1>{{ t('pw_editor_embed_editor_embed') }}</h1>
+<p><a href="/server/{{ guild.id }}">{{ t('pw_accesso_guild_name', guild_name=guild.name) }}</a> · <a href="/server/{{ guild.id }}/editor/benvenuto">{{ t('pw_link_benvenuto') }}</a></p>
+{% if salvato %}<p class="avviso ok">{{ t('pw_editor_embed_stato_' + salvato) }}</p>{% endif %}
 {% if errori %}<div class="avviso errore"><ul>{% for e in errori %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
-{% if elenco %}<p>Salvati: {% for n in elenco %}<a href="/server/{{ guild.id }}/editor/embed?modifica={{ n }}">{{ n }}</a> {% endfor %}</p>{% endif %}
+{% if elenco %}<p>{{ t('pw_editor_embed_salvati') }} {% for n in elenco %}<a href="/server/{{ guild.id }}/editor/embed?modifica={{ n }}">{{ n }}</a> {% endfor %}</p>{% endif %}
 <form class="carta" method="post" action="/server/{{ guild.id }}/editor/embed">
   <input type="hidden" name="csrf" value="{{ csrf }}">
-  <p><label>Nome (a-z, cifre, - e _)<br><input name="nome" maxlength="32" value="{{ form.nome }}"></label></p>
-  <p><label>Titolo<br><input name="titolo" maxlength="256" value="{{ form.titolo }}"></label></p>
-  <p><label>Testo<br><textarea name="descrizione" maxlength="4096" rows="5">{{ form.descrizione }}</textarea></label></p>
-  <p><label>Colore (#RRGGBB)<br><input name="colore" maxlength="7" value="{{ form.colore }}"></label></p>
-  <p><label>Immagine (indirizzo https)<br><input name="immagine" maxlength="2000" value="{{ form.immagine }}"></label></p>
-  <p><label>Miniatura (indirizzo https)<br><input name="miniatura" maxlength="2000" value="{{ form.miniatura }}"></label></p>
-  <p><label>Piede<br><input name="piede" maxlength="2048" value="{{ form.piede }}"></label></p>
+  <p><label>{{ th('pw_editor_embed_nome_a_z_cifre_e') }}<input name="nome" maxlength="32" value="{{ form.nome }}"></label></p>
+  <p><label>{{ th('pw_editor_embed_titolo_br') }}<input name="titolo" maxlength="256" value="{{ form.titolo }}"></label></p>
+  <p><label>{{ th('pw_editor_embed_testo_br') }}<textarea name="descrizione" maxlength="4096" rows="5">{{ form.descrizione }}</textarea></label></p>
+  <p><label>{{ th('pw_editor_embed_colore_rrggbb_br') }}<input name="colore" maxlength="7" value="{{ form.colore }}"></label></p>
+  <p><label>{{ th('pw_editor_embed_immagine_indirizzo_https_br') }}<input name="immagine" maxlength="2000" value="{{ form.immagine }}"></label></p>
+  <p><label>{{ th('pw_editor_embed_miniatura_indirizzo_https_br') }}<input name="miniatura" maxlength="2000" value="{{ form.miniatura }}"></label></p>
+  <p><label>{{ th('pw_editor_embed_piede_br') }}<input name="piede" maxlength="2048" value="{{ form.piede }}"></label></p>
   {% for n, v, i in form.campi %}
-  <p class="riga"><label>Campo {{ loop.index }}<br><input name="campo{{ loop.index }}_nome" maxlength="256" value="{{ n }}"></label>
-    <input name="campo{{ loop.index }}_valore" maxlength="1024" value="{{ v }}" aria-label="Valore del campo {{ loop.index }}">
-    <label><input type="checkbox" name="campo{{ loop.index }}_inline" value="1" {{ 'checked' if i }}> affiancato</label></p>
+  <p class="riga"><label>{{ th('pw_editor_embed_campo_loop_index_br', loop_index=loop.index) }}<input name="campo{{ loop.index }}_nome" maxlength="256" value="{{ n }}"></label>
+    <input name="campo{{ loop.index }}_valore" maxlength="1024" value="{{ v }}" aria-label="{{ t('pw_editor_embed_valore_del_campo_loop_index', loop_index=loop.index) }}">
+    <label><input type="checkbox" name="campo{{ loop.index }}_inline" value="1" {{ 'checked' if i }}> {{ t('pw_editor_embed_affiancato') }}</label></p>
   {% endfor %}
   <div class="riga">
-    <button type="submit" name="azione" value="anteprima" class="secondario">Anteprima</button>
-    <button type="submit" name="azione" value="salva">Salva</button>
-    <button type="submit" name="azione" value="elimina" class="secondario">Elimina</button>
+    <button type="submit" name="azione" value="anteprima" class="secondario">{{ t('pw_editor_benvenuto_anteprima_2') }}</button>
+    <button type="submit" name="azione" value="salva">{{ t('pw_accesso_salva') }}</button>
+    <button type="submit" name="azione" value="elimina" class="secondario">{{ t('pw_editor_embed_elimina_2') }}</button>
   </div>
 </form>
 {% if anteprima %}
-<h2>Anteprima</h2>
+<h2>{{ t('pw_editor_benvenuto_anteprima_2') }}</h2>
 <div class="carta" style="border-left:4px solid {{ anteprima.colore }}">
   {% if anteprima.titolo %}<strong>{{ anteprima.titolo }}</strong>{% endif %}
   {% if anteprima.descrizione %}<p style="white-space:pre-wrap">{{ anteprima.descrizione }}</p>{% endif %}
   {% for n, v, i in anteprima.campi %}<p><strong>{{ n }}</strong><br>{{ v }}</p>{% endfor %}
-  {% if anteprima.immagine %}<p class="tenue">Immagine: {{ anteprima.immagine }}</p>{% endif %}
-  {% if anteprima.miniatura %}<p class="tenue">Miniatura: {{ anteprima.miniatura }}</p>{% endif %}
+  {% if anteprima.immagine %}<p class="tenue">{{ t('pw_editor_embed_immagine_anteprima_immagine', anteprima_immagine=anteprima.immagine) }}</p>{% endif %}
+  {% if anteprima.miniatura %}<p class="tenue">{{ t('pw_editor_embed_miniatura_anteprima_miniatura', anteprima_miniatura=anteprima.miniatura) }}</p>{% endif %}
   {% if anteprima.piede %}<p class="tenue">{{ anteprima.piede }}</p>{% endif %}
 </div>
-<p class="tenue">Per mandarlo in un canale usa il comando di pubblicazione degli embed.</p>
+<p class="tenue">{{ t('pw_editor_embed_per_mandarlo_in_un_canale') }}</p>
 {% endif %}
 {% endblock %}

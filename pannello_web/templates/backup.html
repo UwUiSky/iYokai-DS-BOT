@@ -1,18 +1,18 @@
 {% extends "base.html" %}
-{% block titolo %}Backup · {{ guild.name }} · iYokai Panel{% endblock %}
+{% block titolo %}{{ t('pw_backup_backup_guild_name_iyokai_panel', guild_name=guild.name) }}{% endblock %}
 {% block corpo %}
-<h1>Backup · {{ guild.name }}</h1>
-<p><a href="/server/{{ guild.id }}">&larr; {{ guild.name }}</a></p>
-<p class="tenue">Le stesse copie di <code>/admin-backup lista</code>: vedi cosa contengono ed elimini quelle che non servono. Caricare una copia non si fa da qui: resta al comando, nel server.</p>
+<h1>{{ t('pw_backup_backup_guild_name', guild_name=guild.name) }}</h1>
+<p><a href="/server/{{ guild.id }}">{{ t('pw_accesso_guild_name', guild_name=guild.name) }}</a></p>
+<p class="tenue">{{ th('pw_backup_le_stesse_copie_di_code') }}</p>
 {% if righe %}
 <table>
-<tr><th>#</th><th>Nome</th><th>Tipo</th><th>Creata (UTC)</th><th></th></tr>
+<tr><th>#</th><th>{{ t('pw_backup_nome') }}</th><th>{{ t('pw_backup_tipo') }}</th><th>{{ t('pw_backup_creata_utc') }}</th><th></th></tr>
 {% for c, tipo in righe %}
-<tr><td>{{ c.id }}</td><td>{{ c.nome }}</td><td>{{ tipo }}</td><td>{{ c.creato_il.strftime('%Y-%m-%d %H:%M') }}</td>
-<td><a href="/server/{{ guild.id }}/backup/{{ c.id }}">Scheda</a> · <a href="/server/{{ guild.id }}/backup/{{ c.id }}/elimina">Elimina</a></td></tr>
+<tr><td>{{ c.id }}</td><td>{{ c.nome }}</td><td>{{ t('pw_backup_tipo_' + tipo) }}</td><td>{{ c.creato_il.strftime('%Y-%m-%d %H:%M') }}</td>
+<td><a href="/server/{{ guild.id }}/backup/{{ c.id }}">{{ t('pw_link_scheda') }}</a> · <a href="/server/{{ guild.id }}/backup/{{ c.id }}/elimina">{{ t('pw_link_elimina') }}</a></td></tr>
 {% endfor %}
 </table>
 {% else %}
-<p>Nessuna copia salvata: si crea con il comando di salvataggio dei backup.</p>
+<p>{{ t('pw_backup_nessuna_copia_salvata_si_crea') }}</p>
 {% endif %}
 {% endblock %}

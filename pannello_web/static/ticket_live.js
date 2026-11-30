@@ -9,10 +9,12 @@
     var e = document.getElementById(id);
     if (e) e.textContent = valore;
   }
+  // I testi arrivano dalla pagina (nella lingua di chi guarda): qui nessuna frase.
+  function testo(nome) { return radice.getAttribute("data-" + nome) || ""; }
   function mostra(d) {
-    scrivi("live-stato", d.stato === "open" ? "aperto" : "chiuso");
-    scrivi("live-presa", d.presa_da || "nessuno");
-    scrivi("live-utente", d.utente_scritto ? d.utente_scritto.replace("T", " ").replace("Z", " UTC") : "mai");
+    scrivi("live-stato", d.stato === "open" ? testo("aperto") : testo("chiuso"));
+    scrivi("live-presa", d.presa_da || testo("nessuno"));
+    scrivi("live-utente", d.utente_scritto ? d.utente_scritto.replace("T", " ").replace("Z", " UTC") : testo("mai"));
     scrivi("live-attivita", d.attivita ? d.attivita.replace("T", " ").replace("Z", " UTC") : "—");
     if (prima === null) prima = d.utente_scritto || "";
     var nuovo = document.getElementById("live-nuovo");
@@ -36,7 +38,7 @@
       if (r.status === 304) { attesa = Math.min(attesa * 1.5, 30000); return null; }
       if (r.status === 200) { etag = r.headers.get("ETag"); attesa = 5000; return r.json(); }
       if (r.status === 429) { attesa = 30000; return null; }
-      ferma("Il ticket non è più disponibile o non puoi più rispondere: ricarica la pagina.");
+      ferma(testo("non-disponibile"));
       attesa = 0;
       return null;
     }).then(function (d) {

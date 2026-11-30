@@ -1,45 +1,45 @@
 {% extends "base.html" %}
-{% block titolo %}Proprietario · iYokai Panel{% endblock %}
+{% block titolo %}{{ t('pw_proprietario_proprietario_iyokai_panel') }}{% endblock %}
 {% block corpo %}
-<h1>Pagina del proprietario</h1>
-<p class="tenue">Le stesse azioni di <code>/owner premium toggle</code> e <code>/owner ai manutenzione</code>. Solo tu la vedi.</p>
+<h1>{{ t('pw_proprietario_pagina_del_proprietario') }}</h1>
+<p class="tenue">{{ th('pw_proprietario_le_stesse_azioni_di_code') }}</p>
 
-<h2>Moduli premium</h2>
-{% if stato.alpha %}<p class="tenue">Fase alpha: tutti i moduli premium sono sbloccati per tutti.</p>{% endif %}
+<h2>{{ t('pw_proprietario_moduli_premium') }}</h2>
+{% if stato.alpha %}<p class="tenue">{{ t('pw_proprietario_fase_alpha_tutti_i_moduli') }}</p>{% endif %}
 <table>
 {% for m in stato.moduli %}
 <tr>
   <td><code>{{ m.nome }}</code> · {{ m.titolo }}</td>
-  <td>{% if not m.capace %}sempre gratuito{% elif m.premium %}<strong>premium</strong>{% else %}gratuito (predisposto){% endif %}</td>
+  <td>{% if not m.capace %}{{ t('pw_proprietario_sempre_gratuito') }}{% elif m.premium %}<strong>{{ t('pw_proprietario_premium') }}</strong>{% else %}{{ t('pw_proprietario_gratuito_predisposto') }}{% endif %}</td>
   <td>{% if m.capace %}
     <form method="post" action="/proprietario/premium" class="riga">
       <input type="hidden" name="csrf" value="{{ csrf }}">
       <input type="hidden" name="nome" value="{{ m.nome }}">
       <input type="hidden" name="attivo" value="{{ '0' if m.premium else '1' }}">
-      <button type="submit">{{ "Rendi gratuito" if m.premium else "Rendi premium" }}</button>
+      <button type="submit">{{ t('pw_prop_rendi_gratuito') if m.premium else t('pw_prop_rendi_premium') }}</button>
     </form>{% endif %}</td>
 </tr>
 {% endfor %}
 </table>
 
-<h2>Server ({{ stato.n_server }})</h2>
-{% if stato.troncato %}<p class="tenue">Sono mostrati i più grandi. L'elenco completo è in <code>/owner premium status-all</code>.</p>{% endif %}
-<ul>{% for r in stato.server %}<li>{{ r }}</li>{% else %}<li>Nessun server.</li>{% endfor %}</ul>
+<h2>{{ t('pw_proprietario_server_stato_n_server', stato_n_server=stato.n_server) }}</h2>
+{% if stato.troncato %}<p class="tenue">{{ th('pw_proprietario_sono_mostrati_i_piu_grandi') }}</p>{% endif %}
+<ul>{% for r in stato.server %}<li>{{ r }}</li>{% else %}<li>{{ t('pw_proprietario_nessun_server') }}</li>{% endfor %}</ul>
 
-<h2>Intelligenza artificiale</h2>
-<p>Servizi configurati: {{ stato.ai_fornitori|join(", ") if stato.ai_fornitori else "nessuno" }}.</p>
+<h2>{{ t('pw_proprietario_intelligenza_artificiale') }}</h2>
+<p>{{ t('pw_prop_servizi', elenco=stato.ai_fornitori|join(", ") if stato.ai_fornitori else t('pw_nessuno_min')) }}</p>
 <form class="carta" method="post" action="/proprietario/ai">
   <input type="hidden" name="csrf" value="{{ csrf }}">
-  <p>{% if stato.ai_manutenzione is not none %}<strong>In manutenzione</strong>{% if stato.ai_manutenzione %}: {{ stato.ai_manutenzione }}{% endif %}{% else %}In servizio.{% endif %}</p>
-  <label>Messaggio per gli utenti <input type="text" name="messaggio" maxlength="300" value="{{ stato.ai_manutenzione or '' }}"></label>
+  <p>{% if stato.ai_manutenzione is not none %}<strong>{{ t('pw_proprietario_in_manutenzione') }}</strong>{% if stato.ai_manutenzione %}: {{ stato.ai_manutenzione }}{% endif %}{% else %}{{ t('pw_proprietario_in_servizio') }}{% endif %}</p>
+  <label>{{ t('pw_proprietario_messaggio_per_gli_utenti') }} <input type="text" name="messaggio" maxlength="300" value="{{ stato.ai_manutenzione or '' }}"></label>
   <input type="hidden" name="attivo" value="{{ '0' if stato.ai_manutenzione is not none else '1' }}">
-  <button type="submit">{{ "Rimetti in servizio" if stato.ai_manutenzione is not none else "Metti in manutenzione" }}</button>
+  <button type="submit">{{ t('pw_prop_rimetti') if stato.ai_manutenzione is not none else t('pw_prop_metti') }}</button>
 </form>
 
-<h2>Storico VPN/proxy</h2>
-<p class="tenue">I server che hanno lasciato passare una persona segnalata come VPN/proxy, con i nomi (lo stesso di <code>/owner system storico-vpn</code>).</p>
+<h2>{{ t('pw_proprietario_storico_vpn_proxy') }}</h2>
+<p class="tenue">{{ th('pw_proprietario_i_server_che_hanno_lasciato') }}</p>
 <form class="riga" method="get" action="/proprietario/storico-vpn">
-  <label>ID Discord <input type="text" name="utente" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20" required></label>
-  <button type="submit">Mostra</button>
+  <label>{{ t('pw_proprietario_id_discord') }} <input type="text" name="utente" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20" required></label>
+  <button type="submit">{{ t('pw_proprietario_mostra') }}</button>
 </form>
 {% endblock %}

@@ -21,17 +21,18 @@ from core.ai_pannello_logic import numeri, righe_uso
 from core.ai_servizio import servizio_ai
 from core.ai_testi_logic import INTERRUTTORI, TEMI
 from core.config_schema import ImpostazioneNonValida
+from core.i18n import t
+from core.web_panel_lingua import lingua_di
 from core.repositories.ai_repo import ai_repo
 from core.repositories.ai_riepilogo_repo import ai_riepilogo_repo
 
 logger = logging.getLogger("iyokai.web_panel_ai")
 
-ESITI = {"salvato": ("Salvato.", False), "non_valido": ("Valore non valido: controlla i campi.", True)}
-ETICHETTE_FUNZIONI = {
-    "scrivi": "Scrivi testi", "chiedi": "Assistente dei comandi", "traduci": "Traduzioni", "riassumi": "Riassunti",
-    "spiega": "Spiega un messaggio", "stile": "Cambia stile", "immagina": "Immagini", "ricerca": "Ricerca sul web",
-    "ticket": "Ticket e segnalazioni", "giochi": "Giochi con l'AI",
-}
+ESITI = {"salvato": ("pw_ai_esito_salvato", False), "non_valido": ("pw_ai_esito_non_valido", True)}
+# funzione -> chiave del nome mostrato (la pagina lo traduce)
+ETICHETTE_FUNZIONI = {n: f"pw_ai_funzione_{n}" for n in (
+    "scrivi", "chiedi", "traduci", "riassumi", "spiega", "stile", "immagina", "ricerca", "ticket", "giochi",
+)}
 CAMPI_LIMITI = (
     "tetto_mensile_cent", "quota_utente_giorno", "quota_utente_30g", "quota_funzione_giorno", "quota_immagini_settimana",
 )
@@ -43,7 +44,7 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
 
     def esito_di(request: web.Request) -> dict:
         voce = ESITI.get(request.query.get("esito", ""))
-        return {"messaggio": voce[0], "errore": voce[1]} if voce else {}
+        return {"messaggio": t(voce[0], lingua_di(request)), "errore": voce[1]} if voce else {}
 
     async def altro(request: web.Request) -> web.StreamResponse:
         guild, rifiuto = await server(request)
@@ -98,7 +99,7 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
             return rifiuto
         cfg = await ai_repo.get_config(guild.id)
         fornitori = sorted({f.nome for f in servizio_ai().motore.fornitori})
-        return pagina(request, "ai_uso.html", guild=guild, cfg=cfg, righe=righe_uso(), fornitori=fornitori)
+        return pagina(request, "ai_uso.html", guild=guild, cfg=cfg, righe=righe_uso(lingua_di(request)), fornitori=fornitori)
 
     async def interruttori(request: web.Request) -> web.StreamResponse:
         guild, rifiuto = await server(request)

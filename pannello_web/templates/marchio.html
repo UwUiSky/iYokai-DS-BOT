@@ -1,49 +1,47 @@
 {% extends "base.html" %}
-{% block titolo %}Bot con marchio · {{ guild.name }}{% endblock %}
+{% block titolo %}{{ t('pw_marchio_bot_con_marchio_guild_name', guild_name=guild.name) }}{% endblock %}
 {% block corpo %}
-<h1>Bot con marchio · {{ guild.name }}</h1>
-<p><a href="/server/{{ guild.id }}">Torna al server</a></p>
-<p class="tenue">Un bot tuo, con il tuo nome e il tuo avatar, online in questo server. I comandi restano quelli di iYokai.</p>
-{% if not marchio.disponibile %}<p class="avviso errore">Il bot con marchio non è attivo su questo bot: avvisa il proprietario.</p>{% endif %}
-{% if not marchio.premium %}<p class="avviso errore">È una funzione premium: questo server non l'ha sbloccata (<a href="/server/{{ guild.id }}/premium">come sbloccarla</a>).</p>{% endif %}
+<h1>{{ t('pw_marchio_bot_con_marchio_guild_name', guild_name=guild.name) }}</h1>
+<p><a href="/server/{{ guild.id }}">{{ t('pw_ai_torna_al_server') }}</a></p>
+<p class="tenue">{{ t('pw_marchio_un_bot_tuo_con_il') }}</p>
+{% if not marchio.disponibile %}<p class="avviso errore">{{ t('pw_marchio_il_bot_con_marchio_non') }}</p>{% endif %}
+{% if not marchio.premium %}<p class="avviso errore">{{ th('pw_marchio_e_una_funzione_premium_questo', href='/server/' ~ guild.id ~ '/premium') }}</p>{% endif %}
 {% set m = marchio.marchio %}
 {% if m %}
 <div class="carta">
-  <p><strong>Bot:</strong> {{ m.nome }}</p>
-  <p><strong>Stato:</strong> {{ m.stato }}</p>
-  <p><strong>Acceso:</strong> {{ 'sì' if m.acceso else 'no' }}</p>
-  <p><strong>Testo di stato:</strong> {{ m.testo or 'nessuno' }}</p>
-  {% if m.invito %}<p><a class="bottone" href="{{ m.invito }}" rel="noopener noreferrer">Invita il bot nel server</a></p>{% endif %}
+  <p>{{ th('pw_marchio_strong_bot_strong_m_nome', m_nome=m.nome) }}</p>
+  <p>{{ th('pw_marchio_strong_stato_strong_m_stato', m_stato=m.stato) }}</p>
+  <p>{{ th('pw_marchio_acceso', valore=t('pw_si_min') if m.acceso else t('pw_no_min')) }}</p>
+  <p>{{ th('pw_marchio_testo_stato', valore=m.testo or t('pw_nessuno_min')) }}</p>
+  {% if m.invito %}<p><a class="bottone" href="{{ m.invito }}" rel="noopener noreferrer">{{ t('pw_marchio_invita_il_bot_nel_server') }}</a></p>{% endif %}
 </div>
 <form class="carta riga" method="post" action="/server/{{ guild.id }}/marchio">
   <input type="hidden" name="csrf" value="{{ csrf }}">
   <input type="hidden" name="azione" value="testo">
-  <label>Testo di stato <input type="text" name="testo" maxlength="{{ marchio.max_testo }}" value="{{ m.testo or '' }}"></label>
-  <button type="submit">Salva</button>
+  <label>{{ t('pw_marchio_testo_di_stato') }} <input type="text" name="testo" maxlength="{{ marchio.max_testo }}" value="{{ m.testo or '' }}"></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
 </form>
 <div class="carta riga">
   <form method="post" action="/server/{{ guild.id }}/marchio"><input type="hidden" name="csrf" value="{{ csrf }}">
     <input type="hidden" name="azione" value="{{ 'ferma' if m.acceso else 'avvia' }}">
-    <button type="submit">{{ 'Spegni' if m.acceso else 'Accendi' }}</button></form>
+    <button type="submit">{{ t('pw_spegni') if m.acceso else t('pw_accendi') }}</button></form>
   <form method="post" action="/server/{{ guild.id }}/marchio"><input type="hidden" name="csrf" value="{{ csrf }}">
     <input type="hidden" name="azione" value="rimuovi">
-    <button class="secondario" type="submit">Scollega e cancella il token</button></form>
+    <button class="secondario" type="submit">{{ t('pw_marchio_scollega_e_cancella_il_token') }}</button></form>
 </div>
-<p class="tenue">Scollegare cancella il token dal bot, ma Discord non permette di revocarlo da qui: se pensi che altri
-l'abbiano visto, rigeneralo nel <a href="https://discord.com/developers/applications" rel="noopener noreferrer">Developer Portal</a>
-(la tua applicazione → Bot → Reset Token).</p>
+<p class="tenue">{{ th('pw_marchio_scollegare_cancella_il_token_dal') }}</p>
 {% else %}
-<p>Nessun bot con marchio collegato.</p>
+<p>{{ t('pw_marchio_nessun_bot_con_marchio_collegato') }}</p>
 {% endif %}
-<h2>{{ 'Cambia bot' if m else 'Collega il tuo bot' }}</h2>
+<h2>{{ t('pw_marchio_cambia') if m else t('pw_marchio_collega') }}</h2>
 <ol>
-  <li>Crea un'applicazione su <a href="https://discord.com/developers/applications" rel="noopener noreferrer">discord.com/developers</a> e scegli nome e avatar.</li>
-  <li>Nella sezione «Bot» copia il token (non l'ID) e incollalo qui. Il token si salva cifrato e non si mostra più.</li>
+  <li>{{ th('pw_marchio_crea_un_applicazione_su_a') }}</li>
+  <li>{{ t('pw_marchio_nella_sezione_bot_copia_il') }}</li>
 </ol>
 <form class="carta riga" method="post" action="/server/{{ guild.id }}/marchio" autocomplete="off">
   <input type="hidden" name="csrf" value="{{ csrf }}">
   <input type="hidden" name="azione" value="collega">
-  <label>Token del bot <input type="password" name="token" minlength="20" maxlength="120" required autocomplete="off"></label>
-  <button type="submit">Collega</button>
+  <label>{{ t('pw_marchio_token_del_bot') }} <input type="password" name="token" minlength="20" maxlength="120" required autocomplete="off"></label>
+  <button type="submit">{{ t('pw_marchio_collega') }}</button>
 </form>
 {% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titolo %}Privacy · iYokai{% endblock %}
+{% block corpo %}
+{% if lingua_pagina != 'en-US' %}<p class="avviso">{{ t('pw_legale_nota') }}</p>{% endif %}
+<h1>Privacy policy</h1>
+<p class="tenue">iYokai is a Discord bot. This page says which data it keeps, why, for how long, and how to ask for a copy or for deletion.</p>
+
+<h2>Who handles the data</h2>
+<p>The owner of the bot, who runs it personally. For questions or requests:
+{% if supporto %}<a href="{{ supporto }}" rel="noopener noreferrer">support server</a>{% else %}the support server listed on the bot's profile{% endif %}.</p>
+
+<h2>What it keeps</h2>
+<p>Only what the features a server turns on need. It does not sell data and <strong>does not train models</strong>. This list is generated from the bot's data register, the same one that drives the copy and the deletion: it is always up to date. The descriptions of the data come from the register and are in Italian.</p>
+<table>
+<tr><th>Data</th><th>If you ask for deletion</th><th>For how long</th><th>In the copy</th></tr>
+{% for v in voci %}
+<tr><td>{{ v.cosa }}</td><td>{{ v.se_chiedi }}</td><td>{{ v.durata }}</td><td>{{ t('pw_si_min') if v.copia else t('pw_no_min') }}</td></tr>
+{% endfor %}
+</table>
+<p>When the bot leaves a server, the data of that server is deleted after {{ giorni_dopo_uscita }} days.</p>
+
+<h2>Artificial intelligence</h2>
+<p>AI features are off until a server administrator gives consent, and they can be turned off at any time. The text of a request (and, only if the server allows it, the messages used for summaries, tickets and moderation) goes to an external service. Before sending, mentions, IDs, e-mail addresses and invites are removed. Only services that declare they do not use what they receive to train models are used. The AI proposes, a person decides.</p>
+{% if fornitori_ai %}<p>AI services configured now: {{ fornitori_ai|join(", ") }}.</p>
+{% else %}<p>No AI service is configured now.</p>{% endif %}
+
+<h2>Your rights</h2>
+<ul>
+  <li>A copy of your data and a deletion request: <a href="/miei-dati">My data</a>, or <code>/utility privacy esporta</code> and <code>/utility privacy cancella</code>.</li>
+  <li>Bans, kicks and security logs stay, to protect the servers.</li>
+  <li>You can ask for your data to be corrected by writing to the contact above.</li>
+</ul>
+
+<h2>Ticket transcripts</h2>
+<p>When a ticket is closed the bot sends the transcript (messages with time, author and text; images only as a re-encoded copy) to the log channel or in private, as the server chooses. If the server has not turned it off, it also keeps an <strong>encrypted</strong> copy (AES-256-GCM, key kept outside the database) for <strong>at most 90 days</strong>, which the server can shorten. Only the staff of that ticket can see it, from the panel; then it deletes itself. Other attachments (archives, videos, documents) appear only by name. Whoever opened the ticket can ask for deletion with <code>/utility privacy cancella</code>.</p>
+
+<h2>Verification from the web page</h2>
+<p>If a server uses verification from the web page, the bot keeps for 30 days two encrypted fingerprints (network and browser) to recognise duplicate accounts. If the server has turned it on, it also works out the <strong>country</strong> from the address with a local database and keeps only the country code (for example «IT») and the language of the Discord client: in this table never the IP address, never the city, never the provider (the IP has its own rule, below). It serves to notice raids; it never leads to an automatic block, the staff decides. It is deleted with <code>/utility privacy cancella</code>. The country database is from DB-IP.com (licence CC BY 4.0).</p>
+<p>Still in the verification from the web page, if the server has turned it on (it is on by default), the bot checks whether the address comes from a VPN, a proxy, Tor or a data-centre network, with local lists and databases (ASN from DB-IP.com, CC BY 4.0; public lists of VPNs, data centres and Tor exits), the proxy headers and the browser time zone. If the bot owner has set a key, the address can be sent to an external service (proxycheck.io) only at that moment. Of the result, the method and the date are kept (30 days). For the security of the web verification the <strong>IP address</strong> is also kept, <strong>encrypted</strong> (AES-256-GCM) and tied to the server and to you: only <strong>the owner of the bot</strong> can see it, never server admins and never the logs. It is deleted with <code>/utility privacy cancella</code>, or 30 days after you leave the server or the bot leaves the server. After a <em>kick</em> it stays 180 days; after a <em>ban</em> it stays as long as the ban is active and 30 days after it is lifted (legitimate security interest: a deletion request from someone who is banned or expelled is assessed by hand). If an admin lets you through, the server, the method, the date, the server owner and the admin who pressed go into a shared history (180 days): it counts in other servers only with at least 3 approvals from different servers, owners and admins, given at different times; other servers see only how many servers accepted you, not which (unless one chooses to be named); the bot owner also sees the names. After a verification block the server and the reason are remembered for one day, to open the ticket if you write to the bot in private. It is deleted with <code>/utility privacy cancella</code>.</p>
+
+<h2>Signing in to this site</h2>
+<p>Signing in uses Discord (only the identifier and the name). The session cookie is technical, it only keeps you signed in for 12 hours. Only a fingerprint of the session is kept in the database. The language you choose for the site is kept in a cookie and, if you are signed in, in your personal language setting.</p>
+{% endblock %}

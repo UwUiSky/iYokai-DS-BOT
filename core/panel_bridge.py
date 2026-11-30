@@ -42,7 +42,7 @@ from core.config_impostazioni import SCHEDE, campi_modulo, imposta_impostazione,
 from core.config_schema import ImpostazioneNonValida, imposta_lingua_server, imposta_modulo
 from core.data_registry import GIORNI_DOPO_USCITA, REGISTRO
 from core.database import db
-from core.i18n import ErroreTesto
+from core.i18n import ErroreTesto, t
 from core.premium import registry
 from core.repositories.fingerprint_repo import fingerprint_repo
 from core.web_panel_logic import pannello_configurato, voci_privacy
@@ -58,10 +58,11 @@ DURATA_CACHE_MEMBRI = 30.0
 MAX_CACHE_MEMBRI = 1000
 _cache_membri: OrderedDict[tuple[int, int], tuple[float, discord.Member | None]] = OrderedDict()
 
+# Le chiavi dei testi dei tre ruoli del bot (la pagina li traduce nella lingua di chi guarda).
 ETICHETTE_RUOLI = {
-    TipoRuolo.ADMIN: "Ruolo admin del bot",
-    TipoRuolo.MOD: "Ruolo mod del bot",
-    TipoRuolo.MODBAN: "Ruolo ban del bot",
+    TipoRuolo.ADMIN: "pw_ruolo_admin",
+    TipoRuolo.MOD: "pw_ruolo_mod",
+    TipoRuolo.MODBAN: "pw_ruolo_ban",
 }
 
 
@@ -245,8 +246,8 @@ def moduli_con_impostazioni() -> set[str]:
     return {nome for nome in SCHEDE if campi_modulo(nome)}
 
 
-async def stato_modulo(guild: discord.Guild, nome: str) -> list[dict]:
-    return await valori_modulo(guild, nome)
+async def stato_modulo(guild: discord.Guild, nome: str, lingua: str = "it") -> list[dict]:
+    return await valori_modulo(guild, nome, lingua)
 
 
 async def applica_impostazione(guild: discord.Guild, nome: str, chiave: str, testo: str, user_id: int) -> bool:
@@ -296,20 +297,20 @@ def link_verifica_web(guild_id: int, user_id: int) -> str | None:
     return doppi_logica.url_verifica(config.WEB_PANEL_PUBLIC_URL, token)
 
 
-async def _verifica_aperta(bot, guild_id: int, user_id: int):
-    """(server, membro) se il server usa la verifica web e il membro c'è; altrimenti (None, motivo)."""
+async def _verifica_aperta(bot, guild_id: int, user_id: int, lingua: str = "it"):
+    """(server, membro) se il server usa la verifica web e il membro c'è; altrimenti (None, motivo nella lingua della pagina)."""
     from core.repositories.verify_repo import verify_repo
 
     guild = bot.get_guild(guild_id)
     if guild is None:
-        return None, "Il bot non è più in questo server."
+        return None, t("pw_verifica_bot_assente", lingua)
     if not await db.is_module_active_for_guild(guild_id, MODULO_VERIFY):
-        return None, "La verifica non è attiva in questo server."
+        return None, t("pw_verifica_non_attiva", lingua)
     if (await verify_repo.get_config(guild_id)).method != METODO_WEB:
-        return None, "Questo server non usa più la verifica dalla pagina web: torna su Discord."
+        return None, t("pw_verifica_non_piu_web", lingua)
     membro = await _membro(guild, user_id, chiedi_a_discord=True)
     if membro is None:
-        return None, "Non sei (più) in questo server."
+        return None, t("pw_verifica_non_nel_server", lingua)
     return (guild, membro), None
 
 
@@ -323,28 +324,28 @@ async def testo_pagina_verifica(guild_id: int) -> list[str]:
         return []
 
 
-async def pagina_verifica(bot, guild_id: int, user_id: int) -> tuple[str | None, str | None]:
-    """(nome del server, None) se la verifica si può fare, altrimenti (None, motivo)."""
-    trovato, motivo = await _verifica_aperta(bot, guild_id, user_id)
+async def pagina_verifica(bot, guild_id: int, user_id: int, lingua: str = "it") -> tuple[str | None, str | None]:
+    """(nome del server, None) se la verifica si può fare, altrimenti (None, motivo nella lingua della pagina)."""
+    trovato, motivo = await _verifica_aperta(bot, guild_id, user_id, lingua)
     return (trovato[0].name, None) if trovato else (None, motivo)
 
 
 async def verifica_web(
     bot, chiave: str, guild_id: int, user_id: int, ip: str, user_agent: str | None, lingua: str | None,
-    *, segnali_intestazioni: tuple[str, ...] = (), fuso: str | None = None,
+    *, segnali_intestazioni: tuple[str, ...] = (), fuso: str | None = None, lingua_pagina: str = "it",
 ) -> tuple[bool, str]:
     """
     La verifica dalla pagina: salva le impronte (mai l'IP), cerca i doppi nello
     stesso server e li segnala allo staff (nessun ban automatico), poi gli
     stessi controlli e ruoli del bottone di verifica. (riuscita, testo).
     """
-    trovato, motivo = await _verifica_aperta(bot, guild_id, user_id)
+    trovato, motivo = await _verifica_aperta(bot, guild_id, user_id, lingua_pagina)
     if trovato is None:
         return False, motivo
     guild, membro = trovato
     cog = bot.get_cog("VerifyCog")
     if cog is None:
-        return False, "La verifica non è disponibile in questo momento. Riprova tra poco."
+        return False, t("pw_verifica_non_disponibile", lingua_pagina)
     from core import verify_blocchi
     from core.verify_vpn_staff import controlla as controlla_vpn
 
@@ -434,10 +435,9 @@ def _gestore_marchio(bot):
     return getattr(bot.get_cog("MarchioCog"), "gestore", None)
 
 
-async def stato_marchio(bot, guild: discord.Guild) -> dict:
-    """Cosa mostra la pagina del marchio. Mai il token: solo nome, stato, testo e link d'invito."""
+async def stato_marchio(bot, guild: discord.Guild, lingua: str = "it") -> dict:
+    """Cosa mostra la pagina del marchio, nella lingua della pagina. Mai il token: solo nome, stato, testo e link d'invito."""
     from core import whitelabel_bot as wl
-    from core.i18n import t
     from core.repositories.whitelabel_repo import whitelabel_repo
 
     marchio = await whitelabel_repo.get(guild.id)
@@ -447,7 +447,7 @@ async def stato_marchio(bot, guild: discord.Guild) -> dict:
         "max_testo": wl.MAX_TESTO_STATO,
         "marchio": None if marchio is None else {
             "nome": marchio.bot_name,
-            "stato": t(f"mar_stato_{marchio.last_state}", "it"),
+            "stato": t(f"mar_stato_{marchio.last_state}", lingua),
             "acceso": marchio.enabled,
             "testo": marchio.status_text,
             "invito": wl.link_invito(marchio),
@@ -535,21 +535,20 @@ async def chiedi_cancellazione(user_id: int, motivo: str | None) -> tuple[int, b
     return numero, nuova
 
 
-async def testo_richiesta(user_id: int, numero: int) -> str | None:
+async def testo_richiesta(user_id: int, numero: int, lingua: str = "it") -> str | None:
     """Cosa succede e cosa resta (lo stesso testo del comando), solo per una richiesta dell'utente stesso."""
     from cogs.utility.privacy import CHIAVE_CANCELLA
-    from core.i18n import t
     from core.repositories.data_deletion_request_repo import data_deletion_request_repo
 
     richiesta = await data_deletion_request_repo.get(numero)
     if richiesta is None or richiesta["user_id"] != user_id:
         return None
-    return t(CHIAVE_CANCELLA, "it", numero=numero)  # il pannello web è in italiano (D152)
+    return t(CHIAVE_CANCELLA, lingua, numero=numero)
 
 
 # ---------------------------------------------------------------- pagine legali e dell'owner
-def info_legali() -> dict:
-    """Dati per privacy e termini: categorie di dati dal registro, fornitori AI configurati, contatto."""
+def info_legali(lingua: str = "it") -> dict:
+    """Dati per privacy e termini: categorie di dati dal registro (nella lingua della pagina), fornitori AI configurati, contatto."""
     from core.ai_servizio import servizio_ai
 
     try:
@@ -558,7 +557,7 @@ def info_legali() -> dict:
         logger.warning("Fornitori AI non letti per la pagina privacy.", exc_info=True)
         fornitori = []
     return {
-        "voci": voci_privacy(REGISTRO, GIORNI_DOPO_USCITA),
+        "voci": voci_privacy(REGISTRO, GIORNI_DOPO_USCITA, lingua),
         "giorni_dopo_uscita": GIORNI_DOPO_USCITA,
         "fornitori_ai": fornitori,
         "supporto": config.SUPPORT_SERVER_URL,
@@ -641,9 +640,9 @@ async def stato_ai(guild: discord.Guild) -> dict:
     return {
         "cfg": cfg, "consenso": TESTO_CONSENSO.replace("**", ""), "privacy": PRIVACY, "lunghezze": LUNGHEZZE,
         "configurata": servizio_ai().configurato,
-        "prova": None if cfg.prova_inizio is None else (
-            f"attiva, {GIORNI_PROVA} giorni dal primo consenso" if prova_attiva(cfg.prova_inizio) else "finita"
-        ),
+        # La prova gratuita: None (mai partita), "attiva" (con i giorni) o "finita": la pagina sceglie il testo.
+        "prova": None if cfg.prova_inizio is None else ("attiva" if prova_attiva(cfg.prova_inizio) else "finita"),
+        "prova_giorni": GIORNI_PROVA,
     }
 
 
@@ -656,4 +655,4 @@ async def applica_ai(guild: discord.Guild, user_id: int, azione: str, campi: dic
     if azione == "spegni":
         return await spegni_ai(guild.id, user_id)
     await imposta_scelte(guild.id, **campi)
-    return "Scelte salvate."
+    return "salvato"

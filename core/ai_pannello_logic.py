@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from core.data_registry import REGISTRO
+from core.i18n import t
 
 
 @dataclass(frozen=True)
@@ -21,23 +22,23 @@ class RigaUso:
     chi: str
 
 
-def _quanto(t) -> str:
-    if t.scadenza is not None:
-        return f"{t.scadenza.giorni} giorni"
-    return "finché serve alla funzione" if t.server == "cancella" else "conservato"
+def _quanto(voce, lingua: str) -> str:
+    if voce.scadenza is not None:
+        return t("pw_uso_giorni", lingua, giorni=voce.scadenza.giorni)
+    return t("pw_uso_funzione", lingua) if voce.server == "cancella" else t("pw_uso_conservato", lingua)
 
 
-def _chi(t) -> str:
-    if t.utente == "cancella":
-        return "della persona, si cancella a richiesta"
-    if t.utente == "anonimizza":
-        return "della persona, resa anonima a richiesta"
-    return "del server" if t.colonna_server else "non personale"
+def _chi(voce, lingua: str) -> str:
+    if voce.utente == "cancella":
+        return t("pw_uso_persona_cancella", lingua)
+    if voce.utente == "anonimizza":
+        return t("pw_uso_persona_anonima", lingua)
+    return t("pw_uso_server", lingua) if voce.colonna_server else t("pw_uso_non_personale", lingua)
 
 
-def righe_uso() -> list[RigaUso]:
-    """Le tabelle dell'AI (nome che inizia con `ai_`) con cosa tengono, per quanto e di chi sono."""
-    return [RigaUso(t.nome, t.descrizione, _quanto(t), _chi(t)) for t in REGISTRO if t.nome.startswith("ai_")]
+def righe_uso(lingua: str = "it") -> list[RigaUso]:
+    """Le tabelle dell'AI (nome che inizia con `ai_`) con cosa tengono, per quanto e di chi sono, nella lingua della pagina."""
+    return [RigaUso(v.nome, v.descrizione, _quanto(v, lingua), _chi(v, lingua)) for v in REGISTRO if v.nome.startswith("ai_")]
 
 
 def numeri(testo: object) -> list[int]:

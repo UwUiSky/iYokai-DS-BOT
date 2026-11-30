@@ -23,6 +23,7 @@ from aiohttp import web
 from core import verify_vpn, verify_vpn_logic as vpn_logica, web_panel_logic as regole, web_panel_pubblico as pubblico
 from core.config_schema import ImpostazioneNonValida
 from core.i18n import testo_errore
+from core.web_panel_lingua import lingua_di
 from core.repositories.web_panel_pubblico_repo import web_panel_pubblico_repo
 from core.restore_batch_logic import DEFAULT_RESTORE_MODE, MODE_CLASSIC_INVITE
 from core.restore_oauth_logic import RestoreStateSigningError, build_authorize_url
@@ -36,10 +37,9 @@ NOMI_RISERVATI_JOIN = pubblico.NOMI_RISERVATI | frozenset({
 })
 _COLORE = re.compile(r"^#[0-9a-f]{6}$")
 ICONA_CDN = "https://cdn.discordapp.com/"
-NON_DISPONIBILE = (404, "Pagina non disponibile", "Questa pagina non esiste o non è disponibile in questo momento.")
+NON_DISPONIBILE = (404, "pw_err_pagina_non_disponibile", "pw_err_pagina_non_disponibile_testo")
 PERCORSO_RITORNO = re.compile(r"^/join/[a-z0-9-]{1,32}$")  # le sole destinazioni dopo l'accesso (nessun redirect libero)
-RETE_NON_AMMESSA = "Questo server chiede di non usare una VPN o un proxy. Spegnili e riprova."
-RISPOSTE = {"join_salvata": "Pagina di rientro salvata.", "join_spenta": "Pagina di rientro spenta."}
+RETE_NON_AMMESSA = "pw_err_rete_non_ammessa_testo"  # chiave del testo (non e' una frase)
 
 
 def valida_nome(testo: str) -> str:
@@ -148,7 +148,7 @@ def registra_rotte(
 
     async def mostra(request: web.Request) -> web.StreamResponse:
         if not limite_pubbliche.consenti(ip(request)):
-            return errore(request, 429, "Troppe richieste", "Aspetta un minuto e riprova.")
+            return errore(request, 429, "pw_err_troppe_richieste", "pw_err_aspetta_un_minuto_e_riprova")
         trovato = await trova(request)
         if trovato is None:
             return non_disponibile(request)
@@ -170,7 +170,7 @@ def registra_rotte(
 
     async def accedi(request: web.Request) -> web.StreamResponse:
         if not limite_pubbliche.consenti(ip(request)):
-            return errore(request, 429, "Troppe richieste", "Aspetta un minuto e riprova.")
+            return errore(request, 429, "pw_err_troppe_richieste", "pw_err_aspetta_un_minuto_e_riprova")
         if await trova(request) is None:
             return non_disponibile(request)
         percorso = f"/join/{request.match_info['nome']}"
@@ -187,13 +187,13 @@ def registra_rotte(
         if rifiuto is not None:
             return rifiuto
         if not limite_avvio.consenti(f"j:{utente}"):
-            return errore(request, 429, "Troppi tentativi", "Aspetta un minuto e riprova.")
+            return errore(request, 429, "pw_err_troppi_tentativi", "pw_err_aspetta_un_minuto_e_riprova")
         trovato = await trova(request)
         if trovato is None:
             return non_disponibile(request)
         guild, scelte = trovato
         if scelte.join_controllo_rete and await rete_bloccata(request):
-            return errore(request, 403, "Rete non ammessa", RETE_NON_AMMESSA)
+            return errore(request, 403, "pw_err_rete_non_ammessa", RETE_NON_AMMESSA)
         try:  # lo stesso `state` del ripristino: per chi l'ha chiesto, a scadenza, monouso
             url = build_authorize_url(
                 client_id=client_id, redirect_uri=restore_redirect_uri, source_guild_id=guild.id,
@@ -210,7 +210,7 @@ def registra_rotte(
         if rifiuto is not None:
             return None, rifiuto
         if not await puo_gestire(guild, request[chiave_utente]):  # come i backup: chi può ripristinare
-            return None, errore(request, 403, "Accesso negato", "Non puoi gestire il ripristino di questo server.")
+            return None, errore(request, 403, "pw_err_accesso_negato", "pw_err_non_puoi_gestire_il_ripristino_di")
         return guild, None
 
     async def impostazioni(request: web.Request) -> web.StreamResponse:
@@ -235,7 +235,7 @@ def registra_rotte(
         except ImpostazioneNonValida as exc:
             return pagina(
                 request, "join_impostazioni.html", 400, guild=guild, p=await web_panel_pubblico_repo.leggi(guild.id),
-                messaggio=testo_errore(exc, "it"), errore=True,
+                messaggio=testo_errore(exc, lingua_di(request)), errore=True,
             )
         return vai(f"{indietro}?esito={'join_salvata' if form.get('attiva') == '1' else 'join_spenta'}")
 

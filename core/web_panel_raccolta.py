@@ -24,6 +24,8 @@ STRUTTURA_MAX_BYTE = 200_000
 
 def registra_rotte(app: web.Application, *, pagina, errore, scrittura, chiave_utente, ip, e_proprietario) -> None:
     from core import web_panel_logic as regole
+    from core.i18n import t
+    from core.web_panel_lingua import lingua_di
 
     limite = regole.LimiteFrequenza(30, 60)  # l'elenco pubblico interroga il database
 
@@ -39,12 +41,12 @@ def registra_rotte(app: web.Application, *, pagina, errore, scrittura, chiave_ut
         if utente is None:
             return vai("/accedi")
         if not e_proprietario(utente):
-            return errore(request, 403, "Accesso negato", "Questa pagina è solo del proprietario del bot.")
+            return errore(request, 403, "pw_err_accesso_negato", "pw_err_questa_pagina_e_solo_del_proprietario")
         return None
 
     async def elenco_pubblico(request: web.Request) -> web.StreamResponse:
         if not limite.consenti(ip(request)):
-            return errore(request, 429, "Troppe richieste", "Aspetta un minuto e riprova.")
+            return errore(request, 429, "pw_err_troppe_richieste", "pw_err_aspetta_un_minuto_e_riprova")
         cerca = raccolta.ricerca_pulita(request.query.get("cerca", ""))
         lingua = raccolta.lingua_valida(request.query.get("lingua", ""))
         voci = await backup_raccolta_repo.elenco_pubblico(lingua=lingua, ricerca=cerca, limite=50)
@@ -67,7 +69,7 @@ def registra_rotte(app: web.Application, *, pagina, errore, scrittura, chiave_ut
         mid = id_modello(request)
         trovato = await backup_raccolta_repo.leggi_per_owner(mid) if mid else None
         if trovato is None:
-            return errore(request, 404, "Modello non trovato", "Questo modello non esiste (più).")
+            return errore(request, 404, "pw_err_modello_non_trovato", "pw_err_questo_modello_non_esiste_piu")
         m, dati = trovato
         return pagina(
             request, "modelli_scheda.html", status, m=m, pericolosi=raccolta.ruoli_pericolosi(dati),
@@ -84,9 +86,9 @@ def registra_rotte(app: web.Application, *, pagina, errore, scrittura, chiave_ut
         mid = id_modello(request)
         scelta = form.get("scelta")
         if not mid or scelta not in ("approva", "rifiuta"):
-            return errore(request, 400, "Richiesta non valida", "Scelta non valida.")
+            return errore(request, 400, "pw_err_richiesta_non_valida", "pw_err_scelta_non_valida")
         if not await backup_raccolta_repo.decidi(mid, scelta == "approva", request[chiave_utente]):
-            return errore(request, 404, "Modello non trovato", "Il modello non esiste o è già in quello stato.")
+            return errore(request, 404, "pw_err_modello_non_trovato", "pw_err_il_modello_non_esiste_o_e")
         return vai("/proprietario/modelli")
 
     async def modifica(request: web.Request) -> web.StreamResponse:
@@ -102,18 +104,18 @@ def registra_rotte(app: web.Application, *, pagina, errore, scrittura, chiave_ut
         errori = []
         pulita = None
         if len(testo.encode()) > STRUTTURA_MAX_BYTE:
-            errori.append("struttura troppo grande")
+            errori.append(t("pw_modelli_struttura_grande", lingua_di(request)))
         else:
             try:
                 pulita, errori = raccolta.prepara_struttura(json.loads(testo))
             except ValueError:
-                errori = ["la struttura non è un JSON valido"]
+                errori = [t("pw_modelli_struttura_json", lingua_di(request))]
         if nome is None:
-            errori = [*errori, "nome da 3 a 60 caratteri"]
+            errori = [*errori, t("pw_modelli_nome_lungo", lingua_di(request))]
         if errori or pulita is None or not mid:
-            return await scheda(request, "; ".join(errori[:5]) or "modello non valido", 400)
+            return await scheda(request, "; ".join(errori[:5]) or t("pw_modelli_non_valido", lingua_di(request)), 400)
         if not await backup_raccolta_repo.modifica(mid, nome, raccolta.descrizione_modello(str(form.get("descrizione", ""))[:600]), pulita):
-            return errore(request, 404, "Modello non trovato", "Questo modello non esiste (più).")
+            return errore(request, 404, "pw_err_modello_non_trovato", "pw_err_questo_modello_non_esiste_piu")
         return vai(f"/proprietario/modelli/{mid}")
 
     app.router.add_get("/" + "modelli", elenco_pubblico)

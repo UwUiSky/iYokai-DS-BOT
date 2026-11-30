@@ -1,30 +1,36 @@
 <!doctype html>
-<html lang="it">
+<html lang="{{ lingua_pagina }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block titolo %}iYokai Panel{% endblock %}</title>
+<title>{% block titolo %}{{ t('pw_base_iyokai_panel') }}{% endblock %}</title>
 <link rel="stylesheet" href="/static/pannello.css">
 {% block testa %}{% endblock %}
 </head>
 <body>
 <header>
-  <strong><a href="/">iYokai Panel</a></strong>
+  <strong><a href="/">{{ t('pw_base_iyokai_panel') }}</a></strong>
   <nav>
-    <a href="/wiki">Comandi</a>
-    {% if utente_id %}<a href="/miei-inviti">I miei inviti</a> <a href="/miei-dati">I miei dati</a> <a href="/ruoli-collegati">Ruoli collegati</a>{% endif %}
+    <a href="/wiki">{{ t('pw_base_comandi') }}</a>
+    {% if utente_id %}<a href="/miei-inviti">{{ t('pw_base_miei_inviti') }}</a> <a href="/miei-dati">{{ t('pw_base_miei_dati') }}</a> <a href="/ruoli-collegati">{{ t('pw_base_ruoli_collegati') }}</a>{% endif %}
+    <form class="lingua" method="post" action="/lingua">
+      <select name="lingua" aria-label="{{ t('pw_lingua_etichetta') }}">
+        {% for codice, nome in lingue_sito %}<option value="{{ codice }}" lang="{{ codice }}" {{ 'selected' if codice == lingua_pagina }}>{{ nome }}</option>{% endfor %}
+      </select>
+      <button class="secondario" type="submit">{{ t('pw_lingua_cambia') }}</button>
+    </form>
     {% if utente_id %}
-    <form method="post" action="/esci"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondario" type="submit">Esci</button></form>
+    <form method="post" action="/esci"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="secondario" type="submit">{{ t('pw_base_esci') }}</button></form>
     {% elif not statica %}
-    <a class="bottone" href="/accedi">Accedi con Discord</a>
+    <a class="bottone" href="/accedi">{{ t('pw_base_accedi_con_discord') }}</a>
     {% endif %}
   </nav>
 </header>
 <main>
-{% if sola_lettura %}<p class="avviso">Hai il livello «sola lettura»: puoi guardare le pagine ma non salvare modifiche.</p>{% endif %}
+{% if sola_lettura %}<p class="avviso">{{ t('pw_base_hai_il_livello_sola_lettura') }}</p>{% endif %}
 {% if messaggio %}<p class="avviso {{ 'errore' if errore else 'ok' }}">{{ messaggio }}</p>{% endif %}
 {% block corpo %}{% endblock %}
 </main>
-<footer><a href="/privacy">Privacy</a> · <a href="/termini">Termini</a>{% if proprietario %} · <a href="/proprietario">Proprietario</a>{% endif %}</footer>
+<footer><a href="/privacy">{{ t('pw_base_privacy') }}</a> · <a href="/termini">{{ t('pw_base_termini') }}</a>{% if proprietario %} · <a href="/proprietario">{{ t('pw_base_proprietario') }}</a>{% endif %}</footer>
 </body>
 </html>

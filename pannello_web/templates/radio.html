@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="it">
+<html lang="{{ lingua_pagina }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Radio iYokai</title>
+<title>{{ t('pw_radio_radio_iyokai') }}</title>
 <link rel="stylesheet" href="/static/pannello.css">
 </head>
 <body>
-<main id="radio" data-client="{{ client_id }}" data-base="/attivita/radio/" data-flusso="{{ flusso }}" data-spenta="{{ testo_spenta }}">
-  <h1>Radio iYokai</h1>
-  <p id="brano" aria-live="polite">{{ testo_spenta }}</p>
+<main id="radio" data-client="{{ client_id }}" data-base="/attivita/radio/" data-flusso="{{ flusso }}" data-spenta="{{ t('pw_radio_spenta') }}">
+  <h1>{{ t('pw_radio_radio_iyokai') }}</h1>
+  <p id="brano" aria-live="polite">{{ t('pw_radio_spenta') }}</p>
   <progress id="avanzamento" value="0" max="1"></progress>
   {% if flusso %}<audio id="audio" controls hidden></audio>{% endif %}
 </main>

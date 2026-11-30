@@ -22,7 +22,7 @@ from core.repositories.log_istantanee_repo import log_istantanee_repo
 
 logger = logging.getLogger("iyokai.web_panel_istantanee")
 
-NON_TROVATA = (404, "Pagina non trovata", "Questo link non esiste, è scaduto o non puoi aprirlo.")
+NON_TROVATA = (404, "pw_err_pagina_non_trovata", "pw_err_istantanea_non_trovata")
 
 
 async def puo_aprire(bot, ponte, riga, utente_id: int) -> discord.Guild | None:
@@ -61,7 +61,7 @@ def registra_rotte(app: web.Application, *, bot, ponte, pagina, errore, chiave_u
         if utente_id is None:
             return web.Response(status=302, headers={"Location": "/accedi"})
         if not limite.consenti(f"u:{utente_id}"):
-            return errore(request, 429, "Troppe richieste", "Aspetta un minuto e riprova.")
+            return errore(request, 429, "pw_err_troppe_richieste", "pw_err_aspetta_un_minuto_e_riprova")
         segreto = request.match_info["segreto"]
         if not logica.segreto_valido(segreto):
             return errore(request, *NON_TROVATA)

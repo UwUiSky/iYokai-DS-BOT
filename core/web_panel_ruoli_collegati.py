@@ -23,7 +23,9 @@ from aiohttp import web
 from cryptography.exceptions import InvalidTag
 
 from core import ruoli_collegati_logic as logica, web_panel_logic as regole
+from core.i18n import t
 from core.oauth_crypto import OAuthEncryptionNotConfigured
+from core.web_panel_lingua import lingua_di
 from core.repositories.ruoli_collegati_connessioni_repo import ruoli_collegati_connessioni_repo
 from core.repositories.ruoli_collegati_repo import ruoli_collegati_repo
 from core.repositories.ruoli_collegati_verifica_repo import CollegamentoVerifica, ruoli_collegati_verifica_repo
@@ -33,7 +35,8 @@ from core.ruoli_collegati_rete import ReteRuoliCollegati
 
 logger = logging.getLogger("iyokai.web_panel_ruoli_collegati")
 
-ETICHETTE_TIPO = {"affiliate": "affiliato", "partner": "partner", "": "nessun tipo (né affiliato né partner)"}
+# tipo di canale Twitch -> chiave del testo mostrato
+ETICHETTE_TIPO = {"affiliate": "pw_rc_tipo_affiliate", "partner": "pw_rc_tipo_partner", "": "pw_rc_tipo_nessuno"}
 PAUSA_METADATI = 600  # secondi tra due tentativi di registrare i metadati
 
 
@@ -56,7 +59,7 @@ def registra_rotte(
         return web.Response(status=302, headers={"Location": url})
 
     def riprova(request: web.Request) -> web.Response:
-        return errore(request, 400, "Collegamento non riuscito", "Il collegamento è scaduto o non è valido: riparti da «Collega Twitch».")
+        return errore(request, 400, "pw_err_collegamento_non_riuscito", "pw_err_il_collegamento_e_scaduto_o_non")
 
     async def registra_metadati(cfg: logica.Configurazione, rete) -> None:
         """Una volta per avvio, e se non va si riprova dopo dieci minuti; un errore non rompe la pagina."""
@@ -88,7 +91,7 @@ def registra_rotte(
         connessioni = await ruoli_collegati_connessioni_repo.leggi(utente) if cfg.verifica_pronta else None
         return pagina(
             request, "ruoli_collegati.html", pronta=cfg.pronta, mancanti=cfg.mancanti(), c=collegamento,
-            etichetta=ETICHETTE_TIPO.get(collegamento.tipo if collegamento else "", ""),
+            etichetta=t(ETICHETTE_TIPO.get(collegamento.tipo if collegamento else "", "pw_rc_tipo_nessuno"), lingua_di(request)),
             verifica_pronta=cfg.verifica_pronta, v=verifica, eta=logica.eta_giorni(utente),
             connessioni=connessioni, server_comuni=logica.server_con_ruoli_collegati(getattr(bot, "guilds", ()), utente),
         )
@@ -104,7 +107,7 @@ def registra_rotte(
         if not cfg.pronta:
             return vai(base_url + "?esito=rc_non_configurato")
         if not limite.consenti(f"rc:{utente}"):
-            return errore(request, 429, "Troppi tentativi", "Aspetta un minuto e riprova.")
+            return errore(request, 429, "pw_err_troppi_tentativi", "pw_err_aspetta_un_minuto_e_riprova")
         state = logica.crea_state(cfg.chiave_cifratura, utente, logica.SCOPO_TWITCH)
         return vai(logica.url_twitch(cfg.twitch_id, uri_twitch, state))
 
@@ -119,7 +122,7 @@ def registra_rotte(
         if not cfg.verifica_pronta:
             return vai(base_url + "?esito=rc_verifica_non_configurata")
         if not limite.consenti(f"rc:{utente}"):
-            return errore(request, 429, "Troppi tentativi", "Aspetta un minuto e riprova.")
+            return errore(request, 429, "pw_err_troppi_tentativi", "pw_err_aspetta_un_minuto_e_riprova")
         state = logica.crea_state(cfg.chiave_cifratura, utente, logica.SCOPO_VERIFICA)
         return vai(logica.url_discord(client_id, uri_discord, state))
 
@@ -135,7 +138,7 @@ def registra_rotte(
         if not cfg.verifica_pronta:
             return vai(base_url + "?esito=rc_verifica_non_configurata")
         if not limite.consenti(f"rc:{utente}"):
-            return errore(request, 429, "Troppi tentativi", "Aspetta un minuto e riprova.")
+            return errore(request, 429, "pw_err_troppi_tentativi", "pw_err_aspetta_un_minuto_e_riprova")
         state = logica.crea_state(cfg.chiave_cifratura, utente, logica.SCOPO_CONNESSIONI)
         return vai(logica.url_discord(client_id, uri_discord, state, logica.SCOPE_CONNESSIONI))
 
@@ -155,7 +158,7 @@ def registra_rotte(
         if rifiuto is not None:
             return None, None, rifiuto
         if not limite.consenti(f"rc:{utente}"):
-            return None, None, errore(request, 429, "Troppi tentativi", "Aspetta un minuto e riprova.")
+            return None, None, errore(request, 429, "pw_err_troppi_tentativi", "pw_err_aspetta_un_minuto_e_riprova")
         cfg = leggi_configurazione()
         code = request.query.get("code", "")
         pronta = cfg.verifica_pronta if scopo in (logica.SCOPO_VERIFICA, logica.SCOPO_CONNESSIONI) else cfg.pronta

@@ -1,16 +1,16 @@
 {% extends "base.html" %}
-{% block titolo %}Ticket · {{ guild.name }} · iYokai Panel{% endblock %}
+{% block titolo %}{{ t('pw_ticket_elenco_ticket_guild_name_iyokai_panel', guild_name=guild.name) }}{% endblock %}
 {% block corpo %}
-<h1>Ticket aperti · {{ guild.name }}</h1>
-<p><a href="/server/{{ guild.id }}">&larr; {{ guild.name }}</a> · <a href="/server/{{ guild.id }}/ticket/trascrizioni">Trascrizioni dei ticket chiusi</a></p>
-<p class="tenue">Vedi solo i ticket dove fai parte dello staff. Da qui si risponde; la conversazione resta su Discord. Dopo la chiusura, la trascrizione si conserva cifrata (vedi «Trascrizioni»).</p>
+<h1>{{ t('pw_ticket_elenco_ticket_aperti_guild_name', guild_name=guild.name) }}</h1>
+<p><a href="/server/{{ guild.id }}">{{ t('pw_accesso_guild_name', guild_name=guild.name) }}</a> · <a href="/server/{{ guild.id }}/ticket/trascrizioni">{{ t('pw_link_trascrizioni') }}</a></p>
+<p class="tenue">{{ t('pw_ticket_elenco_vedi_solo_i_ticket_dove') }}</p>
 {% if ticket %}
 <table>
-<tr><th>#</th><th>Categoria</th><th>Aperto (UTC)</th><th></th></tr>
-{% for t in ticket %}
-<tr><td>{{ t.ticket_number }}</td><td>{{ t.category_label or "—" }}</td><td>{{ t.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
-<td><a href="/server/{{ guild.id }}/ticket/{{ t.id }}">Rispondi</a></td></tr>
+<tr><th>#</th><th>{{ t('pw_negozio_pubblico_categoria') }}</th><th>{{ t('pw_ticket_elenco_aperto_utc') }}</th><th></th></tr>
+{% for tk in ticket %}
+<tr><td>{{ tk.ticket_number }}</td><td>{{ tk.category_label or "—" }}</td><td>{{ tk.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+<td><a href="/server/{{ guild.id }}/ticket/{{ tk.id }}">{{ t('pw_ticket_elenco_rispondi') }}</a></td></tr>
 {% endfor %}
 </table>
-{% else %}<p>Nessun ticket aperto dove puoi rispondere.</p>{% endif %}
+{% else %}<p>{{ t('pw_ticket_elenco_nessun_ticket_aperto_dove_puoi') }}</p>{% endif %}
 {% endblock %}

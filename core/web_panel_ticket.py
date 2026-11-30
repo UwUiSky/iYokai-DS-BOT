@@ -27,6 +27,8 @@ from aiohttp import web
 
 from core import panel_bridge, web_panel_logic as regole
 from core.database import db
+from core.i18n import lingua_server, t
+from core.web_panel_lingua import lingua_di
 from core.ticket_logic import e_admin_ticket, merge_support_role_ids
 from core.repositories.ticket_opzioni_repo import ticket_opzioni_repo
 from core.repositories.ticket_repo import ticket_repo
@@ -59,15 +61,16 @@ def testo_valido(testo: object) -> str | None:
     return pulito if pulito and len(pulito) <= MAX_TESTO else None
 
 
-def messaggio(nome: str, testo: str) -> str:
-    return f"**{nome_pulito(nome)}** (dal sito):\n{testo}"
+def messaggio(nome: str, testo: str, lingua: str = "it") -> str:
+    """La risposta come messaggio del bot nel canale del ticket: lo leggono tutti, quindi nella lingua del server."""
+    return f"**{nome_pulito(nome)}** ({t('pw_ticket_dal_sito', lingua)}):\n{testo}"
 
 
-def nome_webhook(nome: str, anonimo: bool) -> str:
-    """Il nome con cui esce il webhook: «Staff» se anonimo; altrimenti il nome pulito e «dal sito»."""
+def nome_webhook(nome: str, anonimo: bool, lingua: str = "it") -> str:
+    """Il nome con cui esce il webhook: «Staff» se anonimo; altrimenti il nome pulito e «dal sito» (nella lingua del server)."""
     if anonimo:
         return NOME_ANONIMO
-    return f"{nome_pulito(nome)} (dal sito)"[:MAX_USERNAME_WEBHOOK]
+    return f"{nome_pulito(nome)} ({t('pw_ticket_dal_sito', lingua)})"[:MAX_USERNAME_WEBHOOK]
 
 
 def corpo_stato(ticket, nome_staff: str | None) -> dict:
@@ -114,7 +117,7 @@ async def webhook_del_ticket(canale, bot_user_id: int) -> discord.Webhook | None
     return nuovo
 
 
-async def invia_risposta(guild, canale, membro, testo: str, anonimo: bool, bot_user_id: int) -> str:
+async def invia_risposta(guild, canale, membro, testo: str, anonimo: bool, bot_user_id: int, lingua: str = "it") -> str:
     """Manda la risposta nel canale del ticket. «webhook» o «messaggio»; solleva `discord.HTTPException` se non parte."""
     senza_menzioni = discord.AllowedMentions.none()
     for _ in range(2):
@@ -125,7 +128,7 @@ async def invia_risposta(guild, canale, membro, testo: str, anonimo: bool, bot_u
         extra = {"thread": canale} if isinstance(canale, discord.Thread) else {}
         try:
             await webhook.send(
-                testo, username=nome_webhook(membro.display_name, anonimo), avatar_url=avatar,
+                testo, username=nome_webhook(membro.display_name, anonimo, lingua), avatar_url=avatar,
                 allowed_mentions=senza_menzioni, **extra,
             )
             return "webhook"
@@ -135,7 +138,7 @@ async def invia_risposta(guild, canale, membro, testo: str, anonimo: bool, bot_u
             if errore.status == 400:  # nome non accettato da Discord: ripiega sul messaggio del bot
                 break
             raise
-    contenuto = f"**{NOME_ANONIMO}** (dal sito):\n{testo}" if anonimo else messaggio(membro.display_name, testo)
+    contenuto = messaggio(NOME_ANONIMO if anonimo else membro.display_name, testo, lingua)
     await canale.send(content=contenuto, allowed_mentions=senza_menzioni)
     return "messaggio"
 
@@ -174,7 +177,7 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
         return web.Response(status=302, headers={"Location": url})
 
     def non_trovato(request: web.Request) -> web.Response:
-        return errore(request, 404, "Ticket non trovato", "Questo ticket non esiste, è chiuso o non puoi rispondere.")
+        return errore(request, 404, "pw_err_ticket_non_trovato", "pw_err_questo_ticket_non_esiste_e_chiuso")
 
     async def ticket_di(request: web.Request, guild, anche_chiuso: bool = False):
         """Il ticket aperto di questo server e il permesso di rispondere; altrimenti None."""
@@ -194,9 +197,9 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
         if rifiuto is not None:
             return rifiuto
         visibili = []
-        for t in await ticket_repo.list_open_tickets(guild.id, RIGHE_ELENCO):
-            if await e_staff_del_ticket(guild, request[chiave_utente], t):
-                visibili.append(t)
+        for aperto in await ticket_repo.list_open_tickets(guild.id, RIGHE_ELENCO):
+            if await e_staff_del_ticket(guild, request[chiave_utente], aperto):
+                visibili.append(aperto)
         return pagina(request, "ticket_elenco.html", guild=guild, ticket=visibili)
 
     async def scheda(request: web.Request) -> web.StreamResponse:
@@ -206,7 +209,7 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
         ticket = await ticket_di(request, guild)
         if ticket is None:
             return non_trovato(request)
-        return pagina(request, "ticket_scheda.html", guild=guild, t=ticket, massimo=MAX_TESTO)
+        return pagina(request, "ticket_scheda.html", guild=guild, tk=ticket, massimo=MAX_TESTO)
 
     async def stato(request: web.Request) -> web.StreamResponse:
         """Tempo reale: JSON piccolo con ETag. 304 se non è cambiato niente. Non esiste e non puoi: la stessa 404."""
@@ -214,7 +217,7 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
         if rifiuto is not None:
             return rifiuto
         if not limite_stato.consenti(f"st:{request[chiave_utente]}"):
-            return web.Response(status=429, text="Troppe richieste.", headers={"Retry-After": "30"})
+            return web.Response(status=429, text=t("pw_semplice_troppe_richieste", lingua_di(request)), headers={"Retry-After": "30"})
         ticket = await ticket_di(request, guild, anche_chiuso=True)
         if ticket is None:
             return web.json_response({"stato": "assente"}, status=404)
@@ -240,14 +243,14 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
         if testo is None:
             return vai(indietro + "non_valido")
         if not limite_risposte.consenti(f"tk:{request[chiave_utente]}"):
-            return errore(request, 429, "Troppe risposte", "Aspetta un minuto e riprova.")
+            return errore(request, 429, "pw_err_troppe_risposte", "pw_err_aspetta_un_minuto_e_riprova")
         canale = guild.get_channel_or_thread(ticket.channel_id)
         membro = await panel_bridge.membro_del_server(guild, request[chiave_utente])
         if canale is None or membro is None:
             return vai(indietro + "ticket_non_inviato")
         anonimo = str(form.get("anonimo", "")) in ("1", "on", "si")
         try:
-            come = await invia_risposta(guild, canale, membro, testo, anonimo, bot.user.id)
+            come = await invia_risposta(guild, canale, membro, testo, anonimo, bot.user.id, await lingua_server(guild.id))
         except (discord.Forbidden, discord.NotFound, discord.HTTPException):
             logger.warning("Risposta dal sito non inviata (server %s, ticket %s).", guild.id, ticket.id)
             return vai(indietro + "ticket_non_inviato")
