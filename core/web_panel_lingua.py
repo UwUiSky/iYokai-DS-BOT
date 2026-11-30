@@ -135,7 +135,7 @@ class _Sicuro(dict):
 def testo_pagina(chiave: str, lingua: str | None = None, **valori: Any) -> str:
     """
     Il testo `chiave` nella lingua della pagina, con i segnaposto riempiti. Come `core.i18n.t`, ma un comando citato
-    con `{cmd:percorso}` diventa il semplice `/percorso` nella lingua (mai la menzione di Discord, che su una pagina web
+    con il segnaposto dei comandi diventa il percorso semplice nella lingua (mai la menzione di Discord, che su una pagina web
     non si legge). Mai un errore: chiave sconosciuta = la chiave stessa.
     """
     catalogo = carica_catalogo()

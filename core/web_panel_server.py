@@ -189,7 +189,7 @@ def build_app(
         # Un dato della pagina con il nome di una funzione del contesto la nasconderebbe: e' un errore di chi scrive la rotta.
         riservati = web_panel_lingua.NOMI_RISERVATI & dati.keys()
         if riservati:
-            raise ValueError(f"nome riservato nei dati della pagina: {sorted(riservati)}")
+            raise TypeError(f"nome riservato nei dati della pagina: {sorted(riservati)}")  # argomento sbagliato di chi scrive la rotta
         testo = ambiente.get_template(modello).render(**contesto)
         return web.Response(text=testo, content_type="text/html", status=codice_http)
 
