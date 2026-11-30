@@ -1957,3 +1957,16 @@ Chiude la parte aperta di D152 sulle sottoclassi di `ValueError`. `RegolaNonVali
 - Restano in italiano per scelta, scritto nel test: `PatchRifiutata` (aggiornamento a caldo di `/owner`, lo legge solo il proprietario) e `ErroreLog` (errore di programmazione: il comando offre solo le scelte valide).
 - Il primo argomento di `ErroreTesto` è solo posizionale: un segnaposto può chiamarsi `chiave`.
 Cambia per l'owner: le liste e le regole dell'AutoMod, l'import dei livelli, l'immagine ingrandita e il cambio di durata di un caso mostrano l'errore nella lingua di chi usa il comando (prima sempre in italiano).
+
+## D156 — Mod del client «Yokai Client» (dopo il bot e il Desktop), 30/11/2026, decisa dall'owner
+Una mod nostra del client ufficiale di Discord (senza BetterDiscord o Vencord): interfaccia nuova, impostazioni
+sfoltite e riorganizzate, menu del tasto destro con funzioni in più, pannelli iYokai. Condizioni vincolanti:
+1. nessuna azione automatica a nome dell'utente (niente messaggi, reazioni, ingressi nei server fatti dalla mod);
+   le funzioni che agiscono passano dal bot iYokai tramite l'API (come iYokai Desktop);
+2. la mod non legge, non salva e non invia mai il token dell'account: si collega a iYokai con il codice del Desktop;
+3. marchio separato dal bot («Yokai Client»), con l'avviso che le mod del client sono contro i termini di Discord:
+   un eventuale provvedimento non deve toccare l'applicazione del bot né l'account sviluppatore;
+4. se un aggiornamento di Discord la rompe si spegne da sola e il client torna originale;
+5. si fa dopo il bot e la base di iYokai Desktop; prima del codice, il disegno (interfaccia, impostazioni tolte,
+   menu) va approvato dall'owner. Nota: gira dentro il client (Chromium), quindi non è più leggera; il programma
+   leggero resta iYokai Desktop.
