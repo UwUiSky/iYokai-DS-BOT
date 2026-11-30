@@ -40,7 +40,7 @@ def test_cartelle_per_sistema():
 
 
 def test_impostazioni_e_codice_privato(tmp_path):
-    i = imp.Impostazioni(tmp_path / "c")
+    i = imp.Impostazioni(tmp_path / "c", None)
     assert i.codice() is None and i.ultimo_evento() == 0
     i.imposta_servizio("https://p.example/")
     i.imposta_app_id("123456789012345678")
@@ -194,7 +194,7 @@ def test_ciclo_avvisi_mostra_i_nuovi_e_ricorda_l_ultimo():
 
 
 def test_ascolto_si_ferma_riprova_e_non_nasconde_il_token(tmp_path):
-    i = imp.Impostazioni(tmp_path)
+    i = imp.Impostazioni(tmp_path, None)
     ferma = Event()
 
     class Instabile:

@@ -1,12 +1,12 @@
 # iYokai Desktop
 
-Programma per PC di iYokai (SPEC D.1-D.11, #108). Solo Python 3.11 o più nuovo, nessuna libreria da installare.
+Programma per PC di iYokai (SPEC D.1-D.11, #108). Python 3.11 o più nuovo, nessuna libreria obbligatoria. Su Windows e macOS, con `pip install keyring`, il codice personale sta nel deposito delle credenziali del sistema (Gestore credenziali, Portachiavi); senza `keyring` resta in un file.
 
 ## Cosa fa
 
 | Voce | Comando | Come |
 |---|---|---|
-| D.1 Collegamento | `collega` | Codice personale creato dal comando dell'app iYokai (`/desktop collega`). Il servizio conserva solo l'impronta. |
+| D.1 Collegamento | `collega`, `dispositivi`, `riepilogo` | Il programma mostra un codice breve: lo scrivi nell'app iYokai e confermi. Il codice del dispositivo lo crea il programma e non lascia il PC (il servizio conserva solo l'impronta). `dispositivi` elenca e scollega (`--revoca N`), `riepilogo` mostra server, avvisi e dispositivi in una chiamata. |
 | D.2 Stato (rich presence) | `presenza` | Canale locale (IPC) del client Discord. Testi, immagini, 2 bottoni, timer. |
 | D.3 Rotazione | `rotazione a b c --ogni 30` | Minimo 20 secondi (limite di Discord). |
 | D.4 Profili | `profilo salva\|elenco\|elimina` | File sul PC. |
@@ -23,10 +23,17 @@ Programma per PC di iYokai (SPEC D.1-D.11, #108). Solo Python 3.11 o più nuovo,
 1. `python -m iyokai_desktop configura --servizio https://INDIRIZZO_DEL_PANNELLO --app-id ID_APPLICAZIONE`
    L'ID è quello dell'applicazione Discord della rich presence (Developer Portal). Le immagini dello stato si
    caricano lì in «Rich Presence > Art Assets».
-2. Nell'app iYokai: `/desktop collega` (il codice si vede una volta). Poi `python -m iyokai_desktop collega`.
+2. `python -m iyokai_desktop collega` (con `--nome "Il mio PC"` se vuoi un nome diverso da quello del computer): il
+   programma mostra un codice come `ABC-DEF`. Nell'app iYokai scrivi `/desktop collega codice:ABC-DEF`, controlla il
+   nome del dispositivo e premi Conferma. Il codice vale 5 minuti.
+   Collegamento a mano (codice lungo): `/desktop collega` senza codice, poi `collega --manuale` e incolla.
 3. Per le notifiche: `/desktop avvisi` con acceso, `/desktop parole` per le parole chiave.
+4. Le azioni sui server (`staff …`) servono dell'ambito staff: `/desktop staff` sul dispositivo, con conferma.
+   `/desktop dispositivi` (o `dispositivi` nel programma) mostra e scollega i dispositivi; un dispositivo senza uso per
+   90 giorni scade da solo.
 
-Si avvia dalla cartella `desktop/`.
+Si avvia dalla cartella `desktop/`. La logica sta in `iyokai_desktop/libreria.py` (nessuna stampa): la riga di comando la
+usa, una finestra futura la riuserà.
 
 ## Tasto rapido per la traduzione
 
@@ -37,7 +44,7 @@ Copi il testo, premi il tasto, incolli la traduzione.
 ## Regole
 
 - Nessun uso del token dell'account Discord e nessuna azione a nome tuo (Discord lo vieta).
-- Il codice personale sta in `codice.txt` nella cartella delle impostazioni (accesso solo tuo); nessun segreto nel programma.
+- Il codice del dispositivo sta nel deposito delle credenziali del sistema (con `keyring`), altrimenti in `codice.txt` nella cartella delle impostazioni (accesso solo tuo); un `codice.txt` vecchio passa al deposito alla prima lettura. Nessun segreto nel programma.
 - Il servizio si raggiunge solo in https (http solo su localhost).
 - Il salto al messaggio apre solo link `https://discord.com/channels/...`.
 

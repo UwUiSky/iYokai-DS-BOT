@@ -1,8 +1,9 @@
 """
 desktop/iyokai_desktop/servizio.py
 ==================================
-Chiamate al servizio iYokai con il codice personale (`Authorization: Bearer`). Solo https (http sul proprio PC),
-risposte al massimo di 1 MB, nessun reindirizzamento seguito, nessun invio del codice altrove.
+Chiamate al servizio iYokai con il codice del dispositivo (`Authorization: Bearer`; solo l'accoppiamento non ne ha).
+Solo https (http sul proprio PC), risposte al massimo di 1 MB, nessun reindirizzamento seguito, nessun invio del codice
+altrove.
 Funzioni coperte: SPEC D.1, D.5-D.10
 """
 
@@ -42,9 +43,14 @@ class Servizio:
         self._codice = codice
         self._apri = apri
 
-    def _chiama(self, metodo: str, percorso: str, query: dict | None = None, corpo: dict | None = None, pubblico: bool = False):
+    def _chiama(
+        self, metodo: str, percorso: str, query: dict | None = None, corpo: dict | None = None, pubblico: bool = False,
+        extra: dict | None = None, ricevute: dict | None = None,
+    ):
+        """`extra`: intestazioni in più. `ricevute`: se c'è, ci si scrive l'ETag della risposta."""
         url = self.base + percorso + ("?" + urllib.parse.urlencode({k: v for k, v in query.items() if v is not None}) if query else "")
         intestazioni = {"Accept": "application/json", "User-Agent": "iyokai-desktop"}
+        intestazioni.update(extra or {})
         if not pubblico:
             intestazioni["Authorization"] = f"Bearer {self._codice}"
         dati = None
@@ -55,6 +61,8 @@ class Servizio:
         try:
             with self._apri(richiesta, TEMPO_MASSIMO + float(query.get("attesa", 0) if query else 0)) as risposta:
                 grezzo = risposta.read(MAX_RISPOSTA + 1)
+                if ricevute is not None:
+                    ricevute["etag"] = risposta.headers.get("ETag") if getattr(risposta, "headers", None) else None
         except urllib.error.HTTPError as errore:
             grezzo, stato = errore.read(MAX_RISPOSTA + 1), errore.code
             try:
@@ -74,6 +82,36 @@ class Servizio:
         if not isinstance(risultato, dict):
             raise ErroreServizio("risposta_non_valida")
         return risultato
+
+    # ------------------------------------------------ accoppiamento (senza codice) e dispositivi
+    def accoppia(self, impronta: str, nome: str) -> dict:
+        """Chiede il codice breve. Il servizio riceve solo l'impronta del codice del dispositivo, mai il codice."""
+        return self._chiama("POST", "/api/desktop/accoppia", corpo={"impronta": impronta, "nome": nome}, pubblico=True)
+
+    def ritira_accoppiamento(self, id_: str, attesa: int = 0) -> dict:
+        """`{"stato": "in_attesa"}` o `{"stato": "collegato", "nome": …}` (una volta sola)."""
+        percorso = "/api/desktop/accoppia/" + urllib.parse.quote(id_, safe="")
+        return self._chiama("GET", percorso, {"attesa": attesa}, pubblico=True)
+
+    def dispositivi(self) -> list[dict]:
+        return self._chiama("GET", "/api/desktop/dispositivi").get("dispositivi", [])
+
+    def revoca_dispositivo(self, numero: int) -> None:
+        self._chiama("DELETE", f"/api/desktop/dispositivi/{int(numero)}")
+
+    def riepilogo(self, etag: str | None = None) -> tuple[dict | None, str | None]:
+        """
+        (riepilogo, etag). Con l'ETag dell'ultima volta il servizio risponde «non cambiato»: il riepilogo è None e
+        va tenuto quello di prima. Costa meno e non conta nel limite di richieste.
+        """
+        ricevute: dict = {}
+        try:
+            dati = self._chiama("GET", "/api/desktop/riepilogo", extra={"If-None-Match": etag} if etag else None, ricevute=ricevute)
+        except ErroreServizio as errore:
+            if errore.stato == 304:
+                return None, etag
+            raise
+        return dati, ricevute.get("etag")
 
     def io(self) -> dict:
         return self._chiama("GET", "/api/desktop/io")

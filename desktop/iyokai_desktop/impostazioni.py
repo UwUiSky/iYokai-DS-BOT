@@ -2,7 +2,9 @@
 desktop/iyokai_desktop/impostazioni.py
 ======================================
 Le impostazioni sul PC: indirizzo del servizio iYokai, ID dell'applicazione della rich presence, lingua, ultimo
-avviso visto. Il codice personale sta in un file a parte, leggibile solo dalla persona. Nessun segreto nel programma.
+avviso visto. Il codice personale sta nel deposito delle credenziali del sistema (Windows, macOS) se la libreria
+`keyring` c'è; se non c'è, o se il deposito non risponde, in un file a parte leggibile solo dalla persona: un codice
+trovato nel file viene spostato nel deposito alla prima lettura. Nessun segreto nel programma.
 Funzioni coperte: SPEC D.1
 """
 
@@ -16,6 +18,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 NOME_CARTELLA = "iyokai-desktop"
+SERVIZIO_CREDENZIALI = "iyokai-desktop"  # nome della voce nel deposito delle credenziali
+UTENTE_CREDENZIALI = "codice"
 _ID = re.compile(r"^\d{15,25}$")
 LINGUE = ("it", "en")
 
@@ -48,11 +52,30 @@ def indirizzo_valido(url: str) -> str:
     return f"{parti.scheme}://{parti.netloc}{parti.path.rstrip('/')}"
 
 
+def deposito_di_sistema(piattaforma: str | None = None):
+    """
+    Il modulo `keyring` se si può usare davvero (Windows, macOS, con una libreria che parla col sistema), altrimenti
+    None. Su Linux non si usa: spesso manca un servizio di chiavi e il file resta il ripiego più prevedibile.
+    """
+    piattaforma = piattaforma or sys.platform
+    if not (piattaforma.startswith("win") or piattaforma == "darwin"):
+        return None
+    try:
+        import keyring
+        from keyring.backends import fail
+
+        return None if isinstance(keyring.get_keyring(), fail.Keyring) else keyring
+    except Exception:  # noqa: BLE001 - libreria assente o rotta: si usa il file
+        return None
+
+
 class Impostazioni:
-    def __init__(self, cartella: Path) -> None:
+    def __init__(self, cartella: Path, deposito="sistema") -> None:
+        """`deposito`: un oggetto con get_password/set_password/delete_password (come `keyring`), None per non usarlo."""
         self.cartella = Path(cartella)
         self._file = self.cartella / "impostazioni.json"
         self._file_token = self.cartella / "codice.txt"
+        self._deposito = deposito_di_sistema() if deposito == "sistema" else deposito
 
     def _dati(self) -> dict:
         try:
@@ -89,7 +112,27 @@ class Impostazioni:
         self._salva({**self._dati(), "ultimo_evento": int(numero)})
 
     # ------------------------------------------------ il codice personale
-    def salva_codice(self, codice: str) -> None:
+    def dove_e_il_codice(self) -> str | None:
+        """`sistema` (deposito delle credenziali), `file`, o None se non c'è un codice."""
+        if self._da_deposito():
+            return "sistema"
+        return "file" if self._da_file() else None
+
+    def _da_deposito(self) -> str | None:
+        if self._deposito is None:
+            return None
+        try:
+            return (self._deposito.get_password(SERVIZIO_CREDENZIALI, UTENTE_CREDENZIALI) or "").strip() or None
+        except Exception:  # noqa: BLE001 - il deposito non risponde: si guarda il file
+            return None
+
+    def _da_file(self) -> str | None:
+        try:
+            return self._file_token.read_text(encoding="utf-8").strip() or None
+        except OSError:
+            return None
+
+    def _scrivi_file(self, codice: str) -> None:
         self.cartella.mkdir(parents=True, exist_ok=True)
         descrittore = os.open(self._file_token, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
         with os.fdopen(descrittore, "w", encoding="utf-8") as f:
@@ -99,15 +142,51 @@ class Impostazioni:
         except OSError:
             pass  # Windows: i permessi del file seguono la cartella dell'utente
 
-    def codice(self) -> str | None:
+    def _togli_file(self) -> bool:
+        """Cancella il file del codice, dopo averne coperto il contenuto (non resta nel disco com'era)."""
         try:
-            return self._file_token.read_text(encoding="utf-8").strip() or None
-        except OSError:
-            return None
-
-    def dimentica_codice(self) -> bool:
-        try:
+            lunghezza = self._file_token.stat().st_size
+            self._file_token.write_bytes(b"0" * lunghezza)
             self._file_token.unlink()
             return True
         except OSError:
             return False
+
+    def _metti_in_deposito(self, codice: str) -> bool:
+        """True solo se il codice è stato scritto E riletto uguale: altrimenti il file non si tocca."""
+        if self._deposito is None:
+            return False
+        try:
+            self._deposito.set_password(SERVIZIO_CREDENZIALI, UTENTE_CREDENZIALI, codice)
+            return self._deposito.get_password(SERVIZIO_CREDENZIALI, UTENTE_CREDENZIALI) == codice
+        except Exception:  # noqa: BLE001
+            return False
+
+    def salva_codice(self, codice: str) -> None:
+        codice = codice.strip()
+        if self._metti_in_deposito(codice):
+            self._togli_file()  # un codice vecchio in chiaro non deve restare accanto a quello nuovo
+        else:
+            self._scrivi_file(codice)
+
+    def codice(self) -> str | None:
+        """Il codice. Se sta ancora nel file e il deposito c'è, lo sposta nel deposito (migrazione) e toglie il file."""
+        dal_deposito = self._da_deposito()
+        if dal_deposito:
+            if self._file_token.exists():
+                self._togli_file()
+            return dal_deposito
+        dal_file = self._da_file()
+        if dal_file and self._metti_in_deposito(dal_file):
+            self._togli_file()
+        return dal_file
+
+    def dimentica_codice(self) -> bool:
+        fatto = False
+        if self._deposito is not None:
+            try:
+                self._deposito.delete_password(SERVIZIO_CREDENZIALI, UTENTE_CREDENZIALI)
+                fatto = True
+            except Exception:  # noqa: BLE001 - non c'era, o il deposito non risponde
+                pass
+        return self._togli_file() or fatto

@@ -67,7 +67,7 @@ class _Cliente:
 
 @pytest.fixture
 def ambiente(tmp_path):
-    imp = Impostazioni(tmp_path)
+    imp = Impostazioni(tmp_path, None)
     imp.imposta_servizio("https://p.example")
     imp.imposta_app_id(APP)
     imp.salva_codice("buono")
@@ -81,22 +81,22 @@ def ambiente(tmp_path):
 
 
 def test_configura_e_collega(tmp_path):
-    imp, out = Impostazioni(tmp_path), []
+    imp, out = Impostazioni(tmp_path, None), []
 
     def run(*argv, codice="buono"):
         return cli.main(list(argv), uscita=out.append, impostazioni=imp, servizio_di=_Servizio, cliente_di=_Cliente, chiedi_codice=lambda _: codice)
 
-    assert run("collega") == 1 and "Manca l'indirizzo" in out[-1]
+    assert run("collega", "--manuale") == 1 and "Manca l'indirizzo" in out[-1]
     assert run("configura", "--servizio", "https://p.example", "--app-id", APP, "--lingua", "en") == 0
-    assert run("collega", codice="cattivo") == 1 and "invalid or revoked" in out[-1] and imp.codice() is None
-    assert run("collega") == 0 and imp.codice() == "buono"
+    assert run("collega", "--manuale", codice="cattivo") == 1 and "invalid or revoked" in out[-1] and imp.codice() is None
+    assert run("collega", "--manuale") == 0 and imp.codice() == "buono"
     assert run("scollega") == 0 and imp.codice() is None
     assert run("configura", "--servizio", "http://p.example") == 1
 
 
 def test_senza_collegamento(tmp_path):
     out = []
-    imp = Impostazioni(tmp_path)
+    imp = Impostazioni(tmp_path, None)
     imp.imposta_servizio("https://p.example")
     assert cli.main(["server"], uscita=out.append, impostazioni=imp, servizio_di=_Servizio) == 1 and "Non sei collegato" in out[-1]
 
@@ -121,7 +121,7 @@ def test_presenza_profili_rotazione(ambiente):
 
 def test_presenza_senza_app_id(tmp_path):
     out = []
-    imp = Impostazioni(tmp_path)
+    imp = Impostazioni(tmp_path, None)
     assert cli.main(["presenza", "--details", "Ciao"], uscita=out.append, impostazioni=imp, cliente_di=_Cliente) == 1
     assert "ID dell'applicazione" in out[-1]
 
