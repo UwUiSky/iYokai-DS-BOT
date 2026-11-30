@@ -1,0 +1,225 @@
+"""
+desktop/iyokai_desktop/gui/finestra.py
+======================================
+La finestra principale: barra laterale con le pagine (Home, Avvisi, Stato, Strumenti, Dispositivi, Impostazioni),
+pagina di collegamento alla prima apertura, icona nella barra delle notifiche, avvisi in tempo reale con notifiche
+(native su Windows, messaggi della barra altrove) e tasti rapidi. Chiudere la finestra la nasconde nella barra; «Esci»
+dal menu chiude il programma. Nessuna logica propria: tutto passa da `Programma`.
+Funzioni coperte: SPEC D.1-D.10
+Dipende da: contesto.py, pagine/, tray.py, windows.py, ascolto.py
+"""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QTimer, Signal
+from PySide6.QtGui import QCloseEvent
+from PySide6.QtWidgets import QApplication, QHBoxLayout, QListWidget, QMainWindow, QStackedWidget, QWidget
+
+from . import windows
+from .ascolto import AscoltoAvvisi
+from .pagine.avvisi import PaginaAvvisi
+from .pagine.collegamento import PaginaCollegamento
+from .pagine.dispositivi import PaginaDispositivi
+from .pagine.home import PaginaHome
+from .pagine.impostazioni import PaginaImpostazioni
+from .pagine.stato import PaginaStato
+from .pagine.strumenti import PaginaStrumenti
+from .tray import Tray, icona
+
+PAGINE = ("home", "avvisi", "stato", "strumenti", "dispositivi", "impostazioni")
+INTERVALLO_RIEPILOGO_MS = 60_000
+
+
+class FinestraPrincipale(QMainWindow):
+    _toast_clic = Signal(str, int)  # dal filo di Windows alla finestra: (azione, numero dell'avviso)
+
+    def __init__(self, ctx, con_tray: bool = True, ascolta: bool = True, tasti: windows.TastiGlobali | None = None, toast=None) -> None:
+        super().__init__()
+        self.ctx = ctx
+        self.setWindowIcon(icona(0))
+        self._esco = False
+        self.tray = Tray(ctx, self) if con_tray and Tray.disponibile() else None
+        self.tasti = tasti or windows.TastiGlobali()
+        self.toast = toast or windows.ToastWindows(lambda azione, numero: self._toast_clic.emit(azione, numero))
+        self.ascolto = AscoltoAvvisi(ctx.programma) if ascolta else None
+
+        self.collegamento = PaginaCollegamento(ctx)
+        self.pagine = {
+            "home": PaginaHome(ctx), "avvisi": PaginaAvvisi(ctx), "stato": PaginaStato(ctx), "strumenti": PaginaStrumenti(ctx),
+            "dispositivi": PaginaDispositivi(ctx), "impostazioni": PaginaImpostazioni(ctx),
+        }
+        self.navigazione = QListWidget()
+        self.navigazione.setObjectName("navigazione")
+        self.navigazione.setFixedWidth(190)
+        self.corpo = QStackedWidget()
+        for nome in PAGINE:
+            self.navigazione.addItem("")
+            self.corpo.addWidget(self.pagine[nome])
+        guscio = QWidget()
+        riga = QHBoxLayout(guscio)
+        riga.setContentsMargins(0, 0, 0, 0)
+        riga.setSpacing(0)
+        riga.addWidget(self.navigazione)
+        riga.addWidget(self.corpo, 1)
+        self.radice = QStackedWidget()
+        self.radice.addWidget(self.collegamento)  # 0
+        self.radice.addWidget(guscio)  # 1
+        self.setCentralWidget(self.radice)
+        self.resize(980, 640)
+        self.timer_riepilogo = QTimer(self)
+        self.timer_riepilogo.setInterval(INTERVALLO_RIEPILOGO_MS)
+        self.timer_riepilogo.timeout.connect(self.pagine["home"].mostra)
+
+        self.navigazione.currentRowChanged.connect(self._cambia_pagina)
+        self.collegamento.collegato.connect(self._collegato)
+        self.pagine["dispositivi"].scollegato.connect(lambda: self._collegamento_cambiato(False))
+        self.pagine["impostazioni"].tasto_cambiato.connect(lambda nome, testo: self.registra_tasto(nome, testo))
+        self.pagine["impostazioni"].servizio_cambiato.connect(self.collegamento.mostra)
+        self.pagine["avvisi"].cambiati.connect(lambda _n, titoli: self.pagine["home"].mostra_ultimi(titoli))
+        ctx.collegamento_cambiato.connect(self._collegamento_cambiato)
+        ctx.messaggio.connect(lambda testo: self.statusBar().showMessage(testo, 8000))
+        ctx.lingua_cambiata.connect(self.ritraduci)
+        ctx.nuovo_avviso.connect(self.nuovo_avviso)
+        self._toast_clic.connect(self._azione_toast)
+        if self.tray:
+            self.tray.apri_richiesto.connect(self.mostra_finestra)
+            self.tray.esci_richiesto.connect(self.esci)
+            self.tray.messageClicked.connect(lambda: self.mostra_finestra("avvisi"))
+            self.tray.show()
+        if self.ascolto:
+            self.ascolto.arrivato.connect(ctx.nuovo_avviso.emit)
+            self.ascolto.fallito.connect(ctx.mostra_errore)
+        self.ritraduci()
+        self.aggiorna_collegamento()
+
+    # ------------------------------------------------ testi e pagine
+    def ritraduci(self) -> None:
+        t = self.ctx.t
+        self.setWindowTitle(t("app_nome"))
+        for i, nome in enumerate(PAGINE):
+            self.navigazione.item(i).setText(t(f"nav_{nome}"))
+
+    def _cambia_pagina(self, riga: int) -> None:
+        if 0 <= riga < len(PAGINE):
+            self.corpo.setCurrentIndex(riga)
+            self.pagine[PAGINE[riga]].mostra()
+
+    def vai(self, nome: str) -> None:
+        self.navigazione.setCurrentRow(PAGINE.index(nome))
+
+    def mostra_finestra(self, pagina: str | None = None) -> None:
+        if pagina in PAGINE and self.ctx.e_collegato():
+            self.vai(pagina)
+        self.showNormal()
+        self.raise_()
+        self.activateWindow()
+
+    # ------------------------------------------------ collegamento
+    def aggiorna_collegamento(self) -> None:
+        """Pagina di collegamento se manca il codice, altrimenti le pagine; accende o spegne ascolto, riepilogo e tasti."""
+        if self.ctx.e_collegato():
+            self.radice.setCurrentIndex(1)
+            if self.navigazione.currentRow() < 0:
+                self.navigazione.setCurrentRow(0)
+            else:
+                self._cambia_pagina(self.navigazione.currentRow())
+            self.pagine["avvisi"].mostra()
+            self.timer_riepilogo.start()
+            if self.ascolto:
+                self.ascolto.avvia()
+            self.registra_tutti_i_tasti()
+        else:
+            self.radice.setCurrentIndex(0)
+            self.collegamento.mostra()
+            self.timer_riepilogo.stop()
+            if self.ascolto:
+                self.ascolto.ferma()
+            self.tasti.libera_tutti()
+
+    def _collegato(self, nome: str) -> None:
+        self.ctx.messaggio.emit(self.ctx.t("coll_collegato", nome=nome))
+        self.aggiorna_collegamento()
+
+    def _collegamento_cambiato(self, collegato: bool) -> None:
+        if not collegato:
+            self.ctx.programma.scollega()  # un codice che non vale più non serve a niente: via dal PC
+        self.aggiorna_collegamento()
+
+    # ------------------------------------------------ avvisi e notifiche
+    def nuovo_avviso(self, evento: dict) -> None:
+        self.pagine["avvisi"].aggiungi(evento)
+        if self.ctx.imp.flag("non_disturbare"):
+            return
+        self.notifica(evento)
+
+    def notifica(self, evento: dict) -> None:
+        titolo, testo = self.ctx.titolo_avviso(evento), (evento.get("testo") or "")[:200]
+        t = self.ctx.t
+        if self.toast.mostra(titolo, testo, int(evento.get("id", 0)), t("toast_apri"), t("toast_letto")):
+            return
+        if self.tray:
+            self.tray.showMessage(titolo, testo, icona(0), 8000)
+
+    def _azione_toast(self, azione: str, numero: int) -> None:
+        avvisi = self.pagine["avvisi"]
+        if azione == "letto":
+            avvisi.segna_per_numero(numero)
+            return
+        evento = next((e for e in avvisi.eventi if int(e.get("id", 0)) == numero), None)
+        if azione == "apri" and evento is not None and avvisi.apri_avviso(evento):
+            return
+        self.mostra_finestra("avvisi")
+
+    # ------------------------------------------------ tasti rapidi
+    def registra_tutti_i_tasti(self) -> None:
+        for nome, testo in self.ctx.imp.tasti().items():
+            self.registra_tasto(nome, testo)
+
+    def registra_tasto(self, nome: str, testo: str) -> bool:
+        azioni = {"apri": self.mostra_finestra, "traduci": self.traduci_appunti}
+        ok = self.tasti.registra(nome, testo, azioni[nome])
+        if not ok and windows.e_windows():
+            self.ctx.messaggio.emit(self.ctx.t("tasto_occupato", tasto=testo))
+        return ok
+
+    def traduci_appunti(self) -> None:
+        """Tasto rapido: traduce il testo degli appunti nella lingua scelta in Strumenti e rimette il risultato negli appunti."""
+        testo = self.ctx.appunti.testo().strip()
+        if not testo:
+            self.ctx.messaggio.emit(self.ctx.t("err_appunti_vuoti"))
+            return
+        lingua = self.pagine["strumenti"].lingua.currentData()
+        self.ctx.esecutore.esegui(lambda: self.ctx.programma.traduci(testo, lingua), self._tradotto_dai_tasti, self.ctx.mostra_errore)
+
+    def _tradotto_dai_tasti(self, testo: str) -> None:
+        self.ctx.appunti.imposta(testo)
+        titolo = self.ctx.t("tradotto_negli_appunti")
+        if self.tray:
+            self.tray.showMessage(titolo, testo[:200], icona(0), 5000)
+        self.ctx.messaggio.emit(titolo)
+
+    # ------------------------------------------------ chiusura
+    def closeEvent(self, evento: QCloseEvent) -> None:  # noqa: N802
+        """Con la barra delle notifiche la X nasconde la finestra; senza barra chiude il programma."""
+        if self.tray and self.tray.isVisible() and not self._esco:
+            evento.ignore()
+            self.hide()
+            return
+        self._ferma_tutto()
+        evento.accept()
+
+    def esci(self) -> None:
+        self._esco = True
+        self._ferma_tutto()
+        self.close()
+        QApplication.quit()
+
+    def _ferma_tutto(self) -> None:
+        self.timer_riepilogo.stop()
+        if self.ascolto:
+            self.ascolto.ferma()
+        self.pagine["stato"].ferma_la_rotazione()
+        self.collegamento.ferma()
+        self.tasti.libera_tutti()
+        if self.tray:
+            self.tray.hide()

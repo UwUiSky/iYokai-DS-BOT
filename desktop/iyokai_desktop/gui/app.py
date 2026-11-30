@@ -1,0 +1,83 @@
+"""
+desktop/iyokai_desktop/gui/app.py
+=================================
+Avvio della finestra (`python -m iyokai_desktop gui`): crea l'applicazione Qt, controlla l'istanza unica, applica
+lingua e tema, apre la finestra (o solo l'icona nella barra con `--nascosto`). `--autotest` costruisce ogni pagina con
+impostazioni temporanee, la mostra e esce con 0: lo lancia la costruzione su Windows per vedere che l'exe parte.
+Funzioni coperte: SPEC D.1
+Dipende da: finestra.py, contesto.py, istanza.py
+"""
+
+from __future__ import annotations
+
+import sys
+import tempfile
+from pathlib import Path
+
+from PySide6.QtCore import QTimer
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtWidgets import QApplication
+
+from ..impostazioni import Impostazioni, cartella_config
+from ..libreria import Programma
+from .contesto import Contesto
+from .esecutore import Esecutore
+from .finestra import PAGINE, FinestraPrincipale
+from .istanza import IstanzaUnica
+from .tema import foglio_di_stile, tema_effettivo
+
+
+def applica_tema(app: QApplication, ctx: Contesto) -> None:
+    app.setStyleSheet(foglio_di_stile(tema_effettivo(ctx.imp.tema())))
+
+
+def costruisci(app: QApplication, imp: Impostazioni, esecutore=None, **opzioni) -> tuple[Contesto, FinestraPrincipale]:
+    """Contesto e finestra, con il tema già applicato e il seguito del tema di sistema. `opzioni` va alla finestra."""
+    ctx = Contesto(Programma(imp), esecutore or Esecutore())
+    applica_tema(app, ctx)
+    ctx.tema_cambiato.connect(lambda: applica_tema(app, ctx))
+    try:
+        QGuiApplication.styleHints().colorSchemeChanged.connect(lambda _s: applica_tema(app, ctx) if imp.tema() == "sistema" else None)
+    except AttributeError:
+        pass  # Qt più vecchio di 6.5: il tema di sistema si legge solo all'avvio
+    return ctx, FinestraPrincipale(ctx, **opzioni)
+
+
+def autotest() -> int:
+    """Costruisce e mostra ogni pagina senza rete e senza toccare le impostazioni vere. 0 = tutto è partito."""
+    app = QApplication.instance() or QApplication(["iyokai-desktop"])
+    with tempfile.TemporaryDirectory() as cartella:
+        imp = Impostazioni(Path(cartella), None)
+        ctx, finestra = costruisci(app, imp, con_tray=False, ascolta=False)
+        finestra.show()
+        for nome in PAGINE:  # le pagine dopo il collegamento si guardano a finestra "collegata" finta
+            finestra.corpo.setCurrentWidget(finestra.pagine[nome])
+            finestra.pagine[nome].show()
+        for lingua in ("it", "en-US", "ja"):
+            ctx.cambia_lingua(lingua)
+        app.processEvents()
+        finestra.close()
+    print("autotest ok")
+    return 0
+
+
+def avvia(nascosto: bool = False, prova: bool = False) -> int:
+    if prova:
+        return autotest()
+    app = QApplication(sys.argv[:1])
+    app.setApplicationName("iYokai Desktop")
+    app.setQuitOnLastWindowClosed(False)
+    istanza = IstanzaUnica()
+    if not istanza.sono_la_prima():
+        return 0
+    imp = Impostazioni(cartella_config())
+    ctx, finestra = costruisci(app, imp)
+    app.installNativeEventFilter(finestra.tasti)
+    istanza.apri_richiesto.connect(finestra.mostra_finestra)
+    if not (nascosto and finestra.tray and ctx.e_collegato()):
+        finestra.show()
+    if finestra.tray is None:
+        app.setQuitOnLastWindowClosed(True)  # senza barra la finestra è l'unico modo di usarlo
+    codice = app.exec()
+    istanza.chiudi()
+    return codice
