@@ -266,7 +266,6 @@
   "app_segnalibri_nessuno": "You have no bookmarks. Use \"Salva nei segnalibri\" from a message's menu.",
   "app_segnalibri_vai": "open",
   "app_segnalibri_titolo": "Your bookmarks",
-  "app_segnalibri_altri": "There are more: use {cmd:segnalibri elenco} with dopo:{ultimo}",
   "app_segnalibro_tolto": "Bookmark `{numero}` removed.",
   "app_segnalibro_non_trovato": "I can't find a bookmark of yours with number {numero}.",
   "app_link_nessuno": "There are no links in this message.",
@@ -7621,5 +7620,18 @@
   "casi_durata_senza": "This type of case has no duration: it can only be changed for tempban, timeout and mute.",
   "casi_durata_finito": "The case has already ended or been revoked.",
   "casi_durata_timeout_max": "A Discord timeout lasts at most 28 days.",
-  "alias_prefisso_slash": "A lone «/» gets mixed up with slash commands: pick another symbol (for example `//`, `?` or `.`)."
+  "alias_prefisso_slash": "A lone «/» gets mixed up with slash commands: pick another symbol (for example `//`, `?` or `.`).",
+  "app_pagina_precedente": "Previous",
+  "app_pagina_successiva": "Next",
+  "app_pagina_numero": "Page {n}",
+  "app_pagina_non_tua": "This list belongs to someone else.",
+  "app_pagina_vuota": "There is nothing left to show.",
+  "app_ponte_troncato": "[…the rest does not fit in private: choose \"publish\" and the bot writes it in the channel]",
+  "app_ponte_serve": "This needs the iYokai bot in this server, allowed to read and write in this channel, and you must be able to read this channel. It is not possible here.",
+  "app_ponte_vuoto": "There are no messages to use here.",
+  "app_ponte_cerca_titolo": "Messages with \"{testo}\" (last {n} in the channel)",
+  "app_ponte_cerca_nessuno": "I did not find \"{testo}\" in the last {n} messages of the channel.",
+  "app_ponte_promemoria_creato": "Reminder {numero} in the channel in {durata}: the bot writes it, and you can see the details with the reminders command.",
+  "app_ponte_promemoria_consegna": "⏰ <@{utente}> reminder: {testo}",
+  "app_ponte_scrivere_no": "You cannot write in this channel, so the bot will not write there for you."
 }

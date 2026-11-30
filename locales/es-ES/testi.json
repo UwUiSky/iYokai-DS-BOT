@@ -266,7 +266,6 @@
   "app_segnalibri_nessuno": "No tienes marcadores. Usa «Guardar en marcadores» desde el menú de un mensaje.",
   "app_segnalibri_vai": "ir",
   "app_segnalibri_titolo": "Tus marcadores",
-  "app_segnalibri_altri": "Hay más: usa {cmd:segnalibri elenco} con dopo:{ultimo}",
   "app_segnalibro_tolto": "Marcador `{numero}` eliminado.",
   "app_segnalibro_non_trovato": "No encuentro ningún marcador tuyo con el número {numero}.",
   "app_link_nessuno": "Este mensaje no contiene enlaces.",
@@ -7621,5 +7620,18 @@
   "casi_durata_senza": "Este tipo de caso no tiene duración: solo se cambia en tempban, timeout y mute.",
   "casi_durata_finito": "El caso ya ha terminado o ha sido revocado.",
   "casi_durata_timeout_max": "El timeout de Discord dura como máximo 28 días.",
-  "alias_prefisso_slash": "Un «/» solo se confunde con los comandos slash: elige otro símbolo (por ejemplo `//`, `?` o `.`)."
+  "alias_prefisso_slash": "Un «/» solo se confunde con los comandos slash: elige otro símbolo (por ejemplo `//`, `?` o `.`).",
+  "app_pagina_precedente": "Anterior",
+  "app_pagina_successiva": "Siguiente",
+  "app_pagina_numero": "Página {n}",
+  "app_pagina_non_tua": "Esta lista es de otra persona.",
+  "app_pagina_vuota": "Ya no queda nada que mostrar.",
+  "app_ponte_troncato": "[…el resto no cabe en privado: elige «publicar» y el bot lo escribe en el canal]",
+  "app_ponte_serve": "Esto necesita el bot iYokai en este servidor, con permiso para leer y escribir en este canal, y tú debes poder leer este canal. Aquí no es posible.",
+  "app_ponte_vuoto": "No hay mensajes que usar aquí.",
+  "app_ponte_cerca_titolo": "Mensajes con «{testo}» (últimos {n} del canal)",
+  "app_ponte_cerca_nessuno": "No encontré «{testo}» en los últimos {n} mensajes del canal.",
+  "app_ponte_promemoria_creato": "Recordatorio {numero} en el canal dentro de {durata}: lo escribe el bot, y ves los detalles con el comando de recordatorios.",
+  "app_ponte_promemoria_consegna": "⏰ <@{utente}> recordatorio: {testo}",
+  "app_ponte_scrivere_no": "No puedes escribir en este canal, así que el bot no escribirá aquí por ti."
 }

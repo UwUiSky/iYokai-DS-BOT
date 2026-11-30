@@ -266,7 +266,6 @@
   "app_segnalibri_nessuno": "Du hast keine Lesezeichen. Nutze „In Lesezeichen speichern“ im Menü einer Nachricht.",
   "app_segnalibri_vai": "öffnen",
   "app_segnalibri_titolo": "Deine Lesezeichen",
-  "app_segnalibri_altri": "Es gibt weitere: Nutze {cmd:segnalibri elenco} mit dopo:{ultimo}",
   "app_segnalibro_tolto": "Lesezeichen `{numero}` entfernt.",
   "app_segnalibro_non_trovato": "Ich finde kein Lesezeichen von dir mit der Nummer {numero}.",
   "app_link_nessuno": "In dieser Nachricht sind keine Links.",
@@ -7621,5 +7620,18 @@
   "casi_durata_senza": "Dieser Falltyp hat keine Dauer: Sie lässt sich nur bei Tempban, Timeout und Mute ändern.",
   "casi_durata_finito": "Der Fall ist bereits beendet oder wurde widerrufen.",
   "casi_durata_timeout_max": "Ein Discord-Timeout dauert höchstens 28 Tage.",
-  "alias_prefisso_slash": "Ein einzelnes «/» wird mit Slash-Befehlen verwechselt: Wähle ein anderes Symbol (zum Beispiel `//`, `?` oder `.`)."
+  "alias_prefisso_slash": "Ein einzelnes «/» wird mit Slash-Befehlen verwechselt: Wähle ein anderes Symbol (zum Beispiel `//`, `?` oder `.`).",
+  "app_pagina_precedente": "Zurück",
+  "app_pagina_successiva": "Weiter",
+  "app_pagina_numero": "Seite {n}",
+  "app_pagina_non_tua": "Diese Liste gehört jemand anderem.",
+  "app_pagina_vuota": "Es gibt nichts mehr anzuzeigen.",
+  "app_ponte_troncato": "[…der Rest passt privat nicht hinein: wähle „veröffentlichen“, dann schreibt der Bot ihn in den Kanal]",
+  "app_ponte_serve": "Dafür muss der iYokai-Bot auf diesem Server sein und in diesem Kanal lesen und schreiben dürfen, und du musst den Kanal lesen können. Hier ist das nicht möglich.",
+  "app_ponte_vuoto": "Hier gibt es keine Nachrichten, die verwendet werden können.",
+  "app_ponte_cerca_titolo": "Nachrichten mit „{testo}“ (letzte {n} im Kanal)",
+  "app_ponte_cerca_nessuno": "„{testo}“ wurde in den letzten {n} Nachrichten des Kanals nicht gefunden.",
+  "app_ponte_promemoria_creato": "Erinnerung {numero} im Kanal in {durata}: Der Bot schreibt sie, die Details siehst du mit dem Erinnerungsbefehl.",
+  "app_ponte_promemoria_consegna": "⏰ <@{utente}> Erinnerung: {testo}",
+  "app_ponte_scrivere_no": "Du kannst in diesem Kanal nicht schreiben, deshalb schreibt der Bot dort nicht für dich."
 }

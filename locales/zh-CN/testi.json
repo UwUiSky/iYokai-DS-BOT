@@ -266,7 +266,6 @@
   "app_segnalibri_nessuno": "你没有书签。请使用消息菜单中的「保存到书签」。",
   "app_segnalibri_vai": "前往",
   "app_segnalibri_titolo": "你的书签",
-  "app_segnalibri_altri": "还有更多：请使用 {cmd:segnalibri elenco} 并加上 dopo:{ultimo}",
   "app_segnalibro_tolto": "书签 `{numero}` 已删除。",
   "app_segnalibro_non_trovato": "找不到你编号为 {numero} 的书签。",
   "app_link_nessuno": "这条消息中没有链接。",
@@ -7621,5 +7620,18 @@
   "casi_durata_senza": "此类型的案例没有时长：仅 tempban、timeout 和 mute 可以修改。",
   "casi_durata_finito": "该案例已结束或已被撤销。",
   "casi_durata_timeout_max": "Discord 的超时最长为 28 天。",
-  "alias_prefisso_slash": "单独的「/」会和斜杠命令混淆：请换一个符号（例如 `//`、`?` 或 `.`）。"
+  "alias_prefisso_slash": "单独的「/」会和斜杠命令混淆：请换一个符号（例如 `//`、`?` 或 `.`）。",
+  "app_pagina_precedente": "上一页",
+  "app_pagina_successiva": "下一页",
+  "app_pagina_numero": "第 {n} 页",
+  "app_pagina_non_tua": "这个列表属于其他人。",
+  "app_pagina_vuota": "没有更多内容可显示了。",
+  "app_ponte_troncato": "[…其余内容无法在私密回复中容纳：选择“公开”，机器人会把它发到频道里]",
+  "app_ponte_serve": "此功能需要 iYokai 机器人在本服务器中，并有权在此频道读写，同时你也要能读取此频道。这里无法使用。",
+  "app_ponte_vuoto": "这里没有可用的消息。",
+  "app_ponte_cerca_titolo": "包含“{testo}”的消息(频道最近 {n} 条)",
+  "app_ponte_cerca_nessuno": "在频道最近 {n} 条消息中没有找到“{testo}”。",
+  "app_ponte_promemoria_creato": "提醒 {numero} 将在 {durata} 后发到频道：由机器人发送，详情可用提醒命令查看。",
+  "app_ponte_promemoria_consegna": "⏰ <@{utente}> 提醒：{testo}",
+  "app_ponte_scrivere_no": "你无法在此频道发言，因此机器人也不会代你发言。"
 }

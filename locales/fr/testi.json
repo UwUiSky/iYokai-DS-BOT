@@ -266,7 +266,6 @@
   "app_segnalibri_nessuno": "Tu n'as aucun marque-page. Utilise « Enregistrer dans les marque-pages » depuis le menu d'un message.",
   "app_segnalibri_vai": "aller",
   "app_segnalibri_titolo": "Tes marque-pages",
-  "app_segnalibri_altri": "Il y en a d'autres : utilise {cmd:segnalibri elenco} avec dopo:{ultimo}",
   "app_segnalibro_tolto": "Marque-page `{numero}` supprimé.",
   "app_segnalibro_non_trovato": "Je ne trouve aucun marque-page de toi avec le numéro {numero}.",
   "app_link_nessuno": "Il n'y a aucun lien dans ce message.",
@@ -7621,5 +7620,18 @@
   "casi_durata_senza": "Ce type de cas n'a pas de durée : elle ne se change que pour tempban, timeout et mute.",
   "casi_durata_finito": "Le cas est déjà terminé ou a été révoqué.",
   "casi_durata_timeout_max": "Un timeout Discord dure 28 jours au maximum.",
-  "alias_prefisso_slash": "Un «/» seul se confond avec les commandes slash : choisis un autre symbole (par exemple `//`, `?` ou `.`)."
+  "alias_prefisso_slash": "Un «/» seul se confond avec les commandes slash : choisis un autre symbole (par exemple `//`, `?` ou `.`).",
+  "app_pagina_precedente": "Précédent",
+  "app_pagina_successiva": "Suivante",
+  "app_pagina_numero": "Page {n}",
+  "app_pagina_non_tua": "Cette liste appartient à quelqu'un d'autre.",
+  "app_pagina_vuota": "Il n'y a plus rien à afficher.",
+  "app_ponte_troncato": "[…le reste ne tient pas en privé : choisis « publier » et le bot l'écrit dans le salon]",
+  "app_ponte_serve": "Il faut le bot iYokai sur ce serveur, avec le droit de lire et d'écrire dans ce salon, et tu dois pouvoir lire ce salon. Ce n'est pas possible ici.",
+  "app_ponte_vuoto": "Il n'y a aucun message à utiliser ici.",
+  "app_ponte_cerca_titolo": "Messages avec « {testo} » ({n} derniers du salon)",
+  "app_ponte_cerca_nessuno": "Je n'ai pas trouvé « {testo} » dans les {n} derniers messages du salon.",
+  "app_ponte_promemoria_creato": "Rappel {numero} dans le salon dans {durata} : c'est le bot qui l'écrit, et tu vois les détails avec la commande des rappels.",
+  "app_ponte_promemoria_consegna": "⏰ <@{utente}> rappel : {testo}",
+  "app_ponte_scrivere_no": "Tu ne peux pas écrire dans ce salon, donc le bot n'y écrira pas pour toi."
 }

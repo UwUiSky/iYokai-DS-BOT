@@ -43,7 +43,7 @@ async def salva(
     interaction: discord.Interaction, nome: str, testo: str, titolo: str | None = None, colore: str | None = None,
     immagine: str | None = None,
 ) -> None:
-    """Controlla, salva e risponde (una volta sola, in privato)."""
+    """Controlla, salva e risponde (in privato)."""
     try:
         nome = normalizza_nome(nome)
         colore_n = colore_intero(colore)

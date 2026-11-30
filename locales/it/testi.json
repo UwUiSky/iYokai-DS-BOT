@@ -266,7 +266,6 @@
   "app_segnalibri_nessuno": "Non hai segnalibri. Usa «Salva nei segnalibri» dal menu di un messaggio.",
   "app_segnalibri_vai": "vai",
   "app_segnalibri_titolo": "I tuoi segnalibri",
-  "app_segnalibri_altri": "Ce ne sono altri: usa {cmd:segnalibri elenco} con dopo:{ultimo}",
   "app_segnalibro_tolto": "Segnalibro `{numero}` tolto.",
   "app_segnalibro_non_trovato": "Non trovo un tuo segnalibro con il numero {numero}.",
   "app_link_nessuno": "In questo messaggio non ci sono link.",
@@ -7621,5 +7620,18 @@
   "casi_durata_senza": "Questo tipo di caso non ha una durata: si cambia solo per tempban, timeout e mute.",
   "casi_durata_finito": "Il caso è già finito o è stato revocato.",
   "casi_durata_timeout_max": "Il timeout di Discord dura al massimo 28 giorni.",
-  "alias_prefisso_slash": "«/» da solo si confonde con i comandi slash: scegli un altro simbolo (per esempio `//`, `?` o `.`)."
+  "alias_prefisso_slash": "«/» da solo si confonde con i comandi slash: scegli un altro simbolo (per esempio `//`, `?` o `.`).",
+  "app_pagina_precedente": "Precedente",
+  "app_pagina_successiva": "Successiva",
+  "app_pagina_numero": "Pagina {n}",
+  "app_pagina_non_tua": "Questa lista è di un'altra persona.",
+  "app_pagina_vuota": "Non c'è più niente da mostrare.",
+  "app_ponte_troncato": "[…il resto non entra in privato: scegli «pubblica» e lo scrive il bot nel canale]",
+  "app_ponte_serve": "Questa funzione serve il bot iYokai in questo server, con il permesso di leggere e scrivere in questo canale, e tu devi poter leggere questo canale. Qui non è possibile.",
+  "app_ponte_vuoto": "Non ci sono messaggi da usare qui.",
+  "app_ponte_cerca_titolo": "Messaggi con «{testo}» (ultimi {n} del canale)",
+  "app_ponte_cerca_nessuno": "Non ho trovato «{testo}» negli ultimi {n} messaggi del canale.",
+  "app_ponte_promemoria_creato": "Promemoria {numero} nel canale tra {durata}: lo scrive il bot, e tu vedi i dettagli con il comando dei promemoria.",
+  "app_ponte_promemoria_consegna": "⏰ <@{utente}> promemoria: {testo}",
+  "app_ponte_scrivere_no": "Non puoi scrivere in questo canale, quindi il bot non ci scrive per te."
 }

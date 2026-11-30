@@ -60,11 +60,11 @@ async def test_segnalibro_salva_e_l_elenco_lo_mostra(cog, db):
     await cog.menu_segnalibro(i, _m("un messaggio importante"))
     assert "numero" in _testo(i)
     i = _i()
-    await cog.elenco.callback(cog, i, 0)
+    await cog.elenco.callback(cog, i)
     corpo = i.response.send_message.await_args.kwargs["embed"].description
     assert "un messaggio importante" in corpo and "channels/5/6/123" in corpo
     i = _i(8)  # un altro utente non vede i miei
-    await cog.elenco.callback(cog, i, 0)
+    await cog.elenco.callback(cog, i)
     assert "non hai" in _testo(i).lower() or "Non hai" in _testo(i)
 
 
@@ -86,17 +86,38 @@ async def test_rimuovi_segnalibro_solo_il_proprio(cog, db):
     assert "tolto" in _testo(i)
 
 
-async def test_elenco_segnalibri_con_pagina_successiva(cog, db):
+async def test_elenco_segnalibri_a_pagine_con_i_bottoni(cog, db):
+    """12 segnalibri = 2 pagine: Successiva e Precedente sono clic nuovi (edit_message), nessun «dopo» da scrivere."""
     for n in range(12):
         await db.salva_segnalibro(7, 5, 6, 100 + n, "Anna", f"messaggio {n}")
     i = _i()
-    await cog.elenco.callback(cog, i, 0)
+    await cog.elenco.callback(cog, i)
     embed = i.response.send_message.await_args.kwargs["embed"]
-    assert embed.description.count("\n") == 9 and "dopo:" in embed.footer.text
-    ultimo = int(embed.footer.text.split("dopo:")[1])
+    vista = i.response.send_message.await_args.kwargs["view"]
+    assert embed.description.count("messaggio") == 10
+    assert vista.indietro.disabled and not vista.avanti.disabled
+    clic = _i()
+    await vista._vai(clic, +1)
+    seconda = clic.response.edit_message.await_args.kwargs["embed"]
+    assert seconda.description.count("messaggio") == 2 and vista.avanti.disabled and not vista.indietro.disabled
+    clic = _i()
+    await vista._vai(clic, -1)
+    assert clic.response.edit_message.await_args.kwargs["embed"].description.count("messaggio") == 10
+
+
+async def test_un_altro_utente_non_gira_le_pagine_e_con_una_pagina_sola_non_ci_sono_bottoni(cog, db):
+    for n in range(12):
+        await db.salva_segnalibro(7, 5, 6, 100 + n, "Anna", f"m{n}")
     i = _i()
-    await cog.elenco.callback(cog, i, ultimo)
-    assert i.response.send_message.await_args.kwargs["embed"].description.count("messaggio") == 2
+    await cog.elenco.callback(cog, i)
+    vista = i.response.send_message.await_args.kwargs["view"]
+    estraneo = _i(8)
+    assert await vista.interaction_check(estraneo) is False
+    assert await vista.interaction_check(_i(7)) is True
+    await db.salva_segnalibro(9, 5, 6, 1, "Anna", "uno")
+    i = _i(9)
+    await cog.elenco.callback(cog, i)
+    assert "view" not in i.response.send_message.await_args.kwargs
 
 
 async def test_traduci_usa_l_ai_fuori_dal_server_e_non_salva_in_cache(cog):

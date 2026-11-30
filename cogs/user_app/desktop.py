@@ -2,7 +2,7 @@
 cogs/user_app/desktop.py
 ========================
 Il collegamento di iYokai Desktop dall'app (SPEC D.1, D.5): `/desktop collega` crea il token personale (si vede
-una volta sola, in privato), `scollega` lo revoca, `avvisi` accende o spegne menzioni e risposte, `parole` sceglie
+nella risposta privata che lo crea), `scollega` lo revoca, `avvisi` accende o spegne menzioni e risposte, `parole` sceglie
 le parole chiave, `stato` riassume. Si carica solo sul client dell'app (core/user_app_bot.py).
 Funzioni coperte: SPEC D.1, D.5 (#108)
 Dipende da: core/desktop_logic.py, core/repositories/desktop_repo.py

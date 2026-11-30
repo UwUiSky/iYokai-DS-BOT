@@ -4,9 +4,8 @@ cogs/user_app/personal.py
 Comandi di iYokai App (NF-36), installabile dall'utente e usabile in ogni
 server, in DM e nei gruppi: `/promemoria crea|elenco|annulla` (consegna in
 DM), `/profilo`, e nel menu «App» del tasto destro «Profilo» (su un utente)
-e «Testo pulito» (su un messaggio). Ogni comando risponde una volta sola,
-in privato: niente risposte successive (dove l'app non è nel server Discord
-ne ammette al massimo 5). Si carica solo sul client dell'app
+e «Testo pulito» (su un messaggio). Risponde in privato. Dove l'app non è nel server Discord ogni
+interazione ha 1 risposta + 5 messaggi successivi. Si carica solo sul client dell'app
 (core/user_app_bot.py): sul bot principale `setup` non fa nulla.
 Funzioni coperte: SPEC §B, §B.3 (NF-36)
 """

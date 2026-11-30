@@ -3,10 +3,12 @@ cogs/user_app/messaggi.py
 =========================
 Menu «App» sul messaggio (tasto destro) di iYokai App (SPEC §B.2): Traduci, Salva nei segnalibri, Ricordamelo,
 Citazione come immagine, Meme da questa immagine, Controlla i link, Segnala alla rete iYokai, Spiega o riassumi;
-più `/segnalibri elenco|rimuovi`. Ogni comando risponde una volta sola (dove l'app non è nel server Discord ne
-ammette 5 in tutto). Si carica solo sul client dell'app (core/user_app_bot.py).
+più `/segnalibri elenco|rimuovi` (pagine con i bottoni Precedente e Successiva). Dove l'app non è nel server Discord
+ogni interazione ha 1 risposta + 5 messaggi successivi, e ogni clic su un bottone è un'interazione nuova. «Traduci»
+legge i messaggi di fila solo nel DM con l'app o, in un server, tramite il bot principale (core/app_ponte.py).
+Si carica solo sul client dell'app (core/user_app_bot.py).
 Funzioni coperte: SPEC §B.2 (NF-36, #107); AI-022 (Traduci unisce i messaggi di fila)
-Dipende da: core/user_app_messaggi.py, core/user_app_ai.py, core/support_service.py
+Dipende da: core/user_app_messaggi.py, core/user_app_ai.py, core/support_service.py, core/app_ponte.py
 """
 
 from __future__ import annotations
@@ -18,6 +20,8 @@ from discord import app_commands
 from discord.ext import commands
 
 from core.allegati_cancello import leggi_allegato
+from core.app_pagine import PaginaView
+from core.app_ponte import bot_nel_server, leggi_canale, leggi_storia, motivo_politica
 from core.config import config
 from core.duration_logic import format_duration, parse_duration
 from core.i18n import lingua_interazione, t, testo_errore, testo_per
@@ -196,23 +200,29 @@ class MessaggiCog(commands.Cog):
         await interaction.response.defer(ephemeral=True)
         # L'app non entra nei server: la storia del canale si legge solo nel DM con l'app (altrove sarebbe un 403
         # a ogni «Traduci», che conta nel blocco per indirizzo di Discord).
-        if funzione == "traduci" and interaction.context.dm_channel:
-            testo = await self._con_successivi(messaggio, testo)
+        server = None
+        if funzione == "traduci":
+            testo, server = await self._con_successivi(interaction, messaggio, testo)
         risposta, motivo = await chiedi_ai_app(
-            interaction.user.id, f"app_{funzione}", tipo, testo, istruzioni_ai(funzione, lingua), lingua
+            interaction.user.id, f"app_{funzione}", tipo, testo, istruzioni_ai(funzione, lingua), lingua,
+            guild_id=server.guild.id if server else None, channel_id=server.canale.id if server else None,
         )
         await interaction.followup.send((risposta or motivo or "")[:2000], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
-    async def _con_successivi(self, messaggio: discord.Message, testo: str) -> str:
-        """AI-022: accoda al testo i messaggi di fila dello stesso autore, se il canale si può leggere."""
-        try:
-            dopo = [
-                (m.author.id, testo_del_messaggio(m))
-                async for m in messaggio.channel.history(limit=MAX_MESSAGGI, after=messaggio, oldest_first=True)
-            ]
-        except (discord.HTTPException, AttributeError, TypeError):
-            return testo
-        return unisci_successivi(testo, messaggio.author.id, dopo)
+    async def _con_successivi(self, interaction: discord.Interaction, messaggio: discord.Message, testo: str):
+        """AI-022: accoda al testo i messaggi di fila dello stesso autore. Nel DM con l'app li legge l'app; in un
+        server li legge il bot principale (ponte) se può e se la politica del server lo ammette; altrimenti no.
+        Ritorna (testo, ponte usato o None)."""
+        ponte = None
+        if interaction.context.dm_channel:
+            letti = await leggi_canale(messaggio.channel, MAX_MESSAGGI, dopo=messaggio, dal_piu_vecchio=True)
+        else:
+            ponte = await bot_nel_server(interaction)
+            if ponte is None or await motivo_politica(ponte, "Traduci"):
+                return testo, None
+            letti = await leggi_storia(ponte, MAX_MESSAGGI, dopo=messaggio, dal_piu_vecchio=True)
+        dopo = [(m.author.id, testo_del_messaggio(m)) for m in letti]
+        return unisci_successivi(testo, messaggio.author.id, dopo), ponte
 
     async def menu_traduci(self, interaction: discord.Interaction, messaggio: discord.Message) -> None:
         await self._con_ai(interaction, messaggio, "traduci", "traduzione")
@@ -235,24 +245,24 @@ class MessaggiCog(commands.Cog):
         await interaction.response.send_message(await testo_per(interaction, "app_segnalibro_salvato", numero=numero), ephemeral=True)
 
     @segnalibri.command(name="elenco", description="Mostra i tuoi segnalibri, i più recenti prima.")
-    @app_commands.describe(dopo="Il numero dell'ultimo che hai già visto (per la pagina dopo)")
-    async def elenco(self, interaction: discord.Interaction, dopo: app_commands.Range[int, 0, 2_147_483_647] = 0) -> None:
-        righe = await user_app_repo.segnalibri(interaction.user.id, RIGHE_PER_PAGINA + 1, dopo)
+    async def elenco(self, interaction: discord.Interaction) -> None:
         lingua = await lingua_interazione(interaction)
-        if not righe:
-            await interaction.response.send_message(t("app_segnalibri_nessuno", lingua), ephemeral=True)
-            return
-        altre = len(righe) > RIGHE_PER_PAGINA
-        righe = righe[:RIGHE_PER_PAGINA]
-        corpo = "\n".join(
-            f"`{r['id']}` · **{r['autore'][:40]}**: {r['testo'][:90]} · "
-            f"[{t('app_segnalibri_vai', lingua)}]({link_messaggio(r['guild_id'], r['channel_id'], r['message_id'])})"
-            for r in righe
-        )
-        embed = discord.Embed(title=t("app_segnalibri_titolo", lingua), description=corpo[:4000], color=discord.Color.blurple())
-        if altre:
-            embed.set_footer(text=t("app_segnalibri_altri", lingua, ultimo=righe[-1]["id"]))
-        await interaction.response.send_message(embed=embed, ephemeral=True)
+
+        async def carica(dopo: int):
+            righe = await user_app_repo.segnalibri(interaction.user.id, RIGHE_PER_PAGINA + 1, dopo)
+            altre = len(righe) > RIGHE_PER_PAGINA
+            righe = righe[:RIGHE_PER_PAGINA]
+            if not righe:
+                return None, None
+            corpo = "\n".join(
+                f"`{r['id']}` · **{r['autore'][:40]}**: {r['testo'][:90]} · "
+                f"[{t('app_segnalibri_vai', lingua)}]({link_messaggio(r['guild_id'], r['channel_id'], r['message_id'])})"
+                for r in righe
+            )
+            embed = discord.Embed(title=t("app_segnalibri_titolo", lingua), description=corpo[:4000], color=discord.Color.blurple())
+            return embed, (righe[-1]["id"] if altre else None)
+
+        await PaginaView(interaction.user.id, carica, lingua).invia(interaction, t("app_segnalibri_nessuno", lingua))
 
     @segnalibri.command(name="rimuovi", description="Toglie un segnalibro.")
     @app_commands.describe(numero="Il numero del segnalibro (da /segnalibri elenco)")
