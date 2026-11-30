@@ -2197,7 +2197,12 @@
   "admin-bot alias elenco": "Zeigt die Aliasse des Servers.",
   "admin-bot alias prefisso": "Zeigt oder fügt ein Präfix neben «!» für Aliasse und eigene Befehle hinzu.",
   "desktop dispositivi": "Die mit iYokai Desktop verbundenen Geräte: ansehen und trennen.",
-  "desktop staff": "Erlaubt einem Gerät, auf Servern zu handeln, auf denen du im Team bist, oder nimmt es zurück."
+  "desktop staff": "Erlaubt einem Gerät, auf Servern zu handeln, auf denen du im Team bist, oder nimmt es zurück.",
+  "canale": "Der iYokai-Bot liest oder schreibt für dich im Kanal (wo er im Server ist).",
+  "canale riassumi": "Fasst die letzten Nachrichten des Kanals zusammen.",
+  "canale traduci": "Übersetzt die letzten Nachrichten des Kanals in deine Sprache.",
+  "canale cerca": "Sucht einen Text in den letzten Nachrichten des Kanals.",
+  "canale promemoria": "Der Bot schreibt nach der gewählten Zeit eine Erinnerung in diesen Kanal."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Wo der Boss erscheint",
@@ -4540,7 +4545,6 @@
   "note aggiungi:lista": "Der Listenname (leer: die Notizen)",
   "note elenco:lista": "Der Listenname (leer: die Notizen und die Liste der Listen)",
   "note rimuovi:numero": "Die Nummer (aus {cmd:note elenco})",
-  "segnalibri elenco:dopo": "Die Nummer des letzten, den du schon gesehen hast (für die nächste Seite)",
   "segnalibri rimuovi:numero": "Die Lesezeichennummer (aus {cmd:segnalibri elenco})",
   "supporto apri:oggetto": "Worum es geht, kurz",
   "supporto apri:testo": "Erkläre das Problem",
@@ -4625,7 +4629,16 @@
   "desktop collega:codice": "Der kurze Code des Programms (ABC-DEF); leer: erzeugt einen langen Code zum Einfügen",
   "desktop collega:nome": "Nur ohne Code: der Gerätename (Standard: Programma)",
   "desktop staff:dispositivo": "Das Gerät",
-  "desktop staff:acceso": "Ja: darf handeln (mit Bestätigung); nein: nur deine Hinweise"
+  "desktop staff:acceso": "Ja: darf handeln (mit Bestätigung); nein: nur deine Hinweise",
+  "canale riassumi:messaggi": "Wie viele Nachrichten lesen (5-100)",
+  "canale riassumi:pubblica": "Antwort allen im Kanal zeigen",
+  "canale traduci:messaggi": "Wie viele Nachrichten übersetzen (2-20)",
+  "canale traduci:pubblica": "Antwort allen im Kanal zeigen",
+  "canale cerca:testo": "Wonach suchen",
+  "canale cerca:messaggi": "Wie viele Nachrichten prüfen (10-200)",
+  "canale cerca:pubblica": "Antwort allen im Kanal zeigen",
+  "canale promemoria:durata": "In wie viel Zeit, z. B. 30m, 2h, 7d",
+  "canale promemoria:testo": "Woran erinnern"
  },
  "menu": {
   "Apri ticket": "Ticket öffnen",

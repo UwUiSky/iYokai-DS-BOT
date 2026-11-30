@@ -2197,7 +2197,12 @@
   "admin-bot alias elenco": "Muestra los alias del servidor.",
   "admin-bot alias prefisso": "Muestra o añade un prefijo junto a «!» para alias y comandos personalizados.",
   "desktop dispositivi": "Los dispositivos conectados a iYokai Desktop: míralos y desconéctalos.",
-  "desktop staff": "Da o quita a un dispositivo el permiso de actuar en los servidores donde eres staff."
+  "desktop staff": "Da o quita a un dispositivo el permiso de actuar en los servidores donde eres staff.",
+  "canale": "El bot iYokai lee o escribe en el canal por ti (donde está en el servidor).",
+  "canale riassumi": "Resume los últimos mensajes del canal.",
+  "canale traduci": "Traduce los últimos mensajes del canal a tu idioma.",
+  "canale cerca": "Busca un texto en los últimos mensajes del canal.",
+  "canale promemoria": "El bot escribe un recordatorio en este canal tras el tiempo que elijas."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Dónde aparece el boss",
@@ -4540,7 +4545,6 @@
   "note aggiungi:lista": "El nombre de la lista (vacío: las notas)",
   "note elenco:lista": "El nombre de la lista (vacío: las notas y la lista de listas)",
   "note rimuovi:numero": "El número (de {cmd:note elenco})",
-  "segnalibri elenco:dopo": "El número del último que ya has visto (para la página siguiente)",
   "segnalibri rimuovi:numero": "El número del marcador (de {cmd:segnalibri elenco})",
   "supporto apri:oggetto": "De qué se trata, en breve",
   "supporto apri:testo": "Explica el problema",
@@ -4625,7 +4629,16 @@
   "desktop collega:codice": "El código corto del programa (ABC-DEF); vacío: crea un código largo para pegar a mano",
   "desktop collega:nome": "Solo sin código: el nombre del dispositivo (por defecto: Programma)",
   "desktop staff:dispositivo": "El dispositivo",
-  "desktop staff:acceso": "Sí: puede actuar (con confirmación); no: solo tus avisos"
+  "desktop staff:acceso": "Sí: puede actuar (con confirmación); no: solo tus avisos",
+  "canale riassumi:messaggi": "Cuántos mensajes leer (5-100)",
+  "canale riassumi:pubblica": "Mostrar la respuesta a todos en el canal",
+  "canale traduci:messaggi": "Cuántos mensajes traducir (2-20)",
+  "canale traduci:pubblica": "Mostrar la respuesta a todos en el canal",
+  "canale cerca:testo": "Qué buscar",
+  "canale cerca:messaggi": "Cuántos mensajes revisar (10-200)",
+  "canale cerca:pubblica": "Mostrar la respuesta a todos en el canal",
+  "canale promemoria:durata": "Dentro de cuánto, p. ej. 30m, 2h, 7d",
+  "canale promemoria:testo": "Qué recordar"
  },
  "menu": {
   "Apri ticket": "Abrir ticket",

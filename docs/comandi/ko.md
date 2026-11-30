@@ -1351,10 +1351,10 @@
 - **`/지원 목록`** — 내 최근 지원 요청.
 - **`/지원 열기`** — iYokai 스태프와의 지원 요청을 엽니다.
 - **`/찾기`** — iYokai App 기능 검색: 명령어와 메시지 메뉴.
-- **`/채널 검색`** — Cerca un testo negli ultimi messaggi del canale.
-- **`/채널 리마인더`** — Il bot scrive un promemoria in questo canale tra il tempo che scegli.
-- **`/채널 번역`** — Traduce gli ultimi messaggi del canale nella tua lingua.
-- **`/채널 요약`** — Riassume gli ultimi messaggi del canale.
+- **`/채널 검색`** — 채널의 최근 메시지에서 텍스트를 검색합니다.
+- **`/채널 리마인더`** — 선택한 시간 후 봇이 이 채널에 알림을 씁니다.
+- **`/채널 번역`** — 채널의 최근 메시지를 내 언어로 번역합니다.
+- **`/채널 요약`** — 채널의 최근 메시지를 요약합니다.
 - **`/프로필`** — 유저의 정보 카드. 내 전역 프로필과 랭크 카드.
 - **`/플레이리스트 만들기`** — 빈 플레이리스트를 만듭니다.
 - **`/플레이리스트 목록`** — 내 플레이리스트.

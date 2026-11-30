@@ -1369,10 +1369,10 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 - **`/réponse liste`** — Tes réponses prêtes.
 - **`/réponse sauvegarder`** — Enregistre une réponse prête (texte, ou embed avec titre, couleur et image).
 - **`/réponse utiliser`** — Écrit une de tes réponses prêtes comme réponse de l'app.
-- **`/salon chercher`** — Cerca un testo negli ultimi messaggi del canale.
-- **`/salon rappel`** — Il bot scrive un promemoria in questo canale tra il tempo che scegli.
-- **`/salon résumer`** — Riassume gli ultimi messaggi del canale.
-- **`/salon traduire`** — Traduce gli ultimi messaggi del canale nella tua lingua.
+- **`/salon chercher`** — Cherche un texte dans les derniers messages du salon.
+- **`/salon rappel`** — Le bot écrit un rappel dans ce salon après le délai choisi.
+- **`/salon résumer`** — Résume les derniers messages du salon.
+- **`/salon traduire`** — Traduit les derniers messages du salon dans ta langue.
 - **`/trouver`** — Cherche une fonction d'iYokai App : commandes et menus sur le message.
 - **État du réseau iYokai**
 

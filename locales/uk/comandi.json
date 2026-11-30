@@ -2197,7 +2197,12 @@
   "admin-bot alias elenco": "Показує псевдоніми сервера.",
   "admin-bot alias prefisso": "Показує або додає префікс поруч із «!» для псевдонімів і користувацьких команд.",
   "desktop dispositivi": "Пристрої, підключені до iYokai Desktop: перегляд і відключення.",
-  "desktop staff": "Дає або знімає пристрою право діяти на серверах, де ти модератор."
+  "desktop staff": "Дає або знімає пристрою право діяти на серверах, де ти модератор.",
+  "canale": "Бот iYokai читає або пише в каналі за вас (якщо він є на сервері).",
+  "canale riassumi": "Стисло переказує останні повідомлення каналу.",
+  "canale traduci": "Перекладає останні повідомлення каналу вашою мовою.",
+  "canale cerca": "Шукає текст в останніх повідомленнях каналу.",
+  "canale promemoria": "Бот напише нагадування в цьому каналі через обраний час."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Де з'являється бос",
@@ -4540,7 +4545,6 @@
   "note aggiungi:lista": "Назва списку (порожньо: нотатки)",
   "note elenco:lista": "Назва списку (порожньо: нотатки й перелік списків)",
   "note rimuovi:numero": "Номер (з {cmd:note elenco})",
-  "segnalibri elenco:dopo": "Номер останнього з уже побачених (для наступної сторінки)",
   "segnalibri rimuovi:numero": "Номер закладки (з {cmd:segnalibri elenco})",
   "supporto apri:oggetto": "Про що, коротко",
   "supporto apri:testo": "Поясніть проблему",
@@ -4625,7 +4629,16 @@
   "desktop collega:codice": "Короткий код із програми (ABC-DEF); порожньо: створює довгий код для вставки вручну",
   "desktop collega:nome": "Лише без коду: назва пристрою (типово: Programma)",
   "desktop staff:dispositivo": "Пристрій",
-  "desktop staff:acceso": "Так: може діяти (з підтвердженням); ні: лише сповіщення"
+  "desktop staff:acceso": "Так: може діяти (з підтвердженням); ні: лише сповіщення",
+  "canale riassumi:messaggi": "Скільки повідомлень прочитати (5-100)",
+  "canale riassumi:pubblica": "Показати відповідь усім у каналі",
+  "canale traduci:messaggi": "Скільки повідомлень перекласти (2-20)",
+  "canale traduci:pubblica": "Показати відповідь усім у каналі",
+  "canale cerca:testo": "Що шукати",
+  "canale cerca:messaggi": "Скільки повідомлень переглянути (10-200)",
+  "canale cerca:pubblica": "Показати відповідь усім у каналі",
+  "canale promemoria:durata": "Через скільки, напр. 30m, 2h, 7d",
+  "canale promemoria:testo": "Про що нагадати"
  },
  "menu": {
   "Apri ticket": "Відкрити тікет",

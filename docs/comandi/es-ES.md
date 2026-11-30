@@ -1316,10 +1316,10 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 - **`/ajustes perfil`** — Los demás ven tu perfil global (nivel, clan, medallas).
 - **`/ajustes respuestas`** — Las respuestas de los comandos las ves solo tú, o las ven todos.
 - **`/asistente`** — Tu asistente personal: pregunta cómo hacer algo.
-- **`/canal buscar`** — Cerca un testo negli ultimi messaggi del canale.
-- **`/canal recordatorio`** — Il bot scrive un promemoria in questo canale tra il tempo che scegli.
-- **`/canal resumir`** — Riassume gli ultimi messaggi del canale.
-- **`/canal traducir`** — Traduce gli ultimi messaggi del canale nella tua lingua.
+- **`/canal buscar`** — Busca un texto en los últimos mensajes del canal.
+- **`/canal recordatorio`** — El bot escribe un recordatorio en este canal tras el tiempo que elijas.
+- **`/canal resumir`** — Resume los últimos mensajes del canal.
+- **`/canal traducir`** — Traduce los últimos mensajes del canal a tu idioma.
 - **`/diversión aleatorio`** — ¿Qué preferirías?, tema, consejo, objeto mágico.
 - **`/diversión bola-ocho`** — Hazle una pregunta a la bola mágica 8.
 - **`/diversión chiste`** — Cuenta un chiste al azar.

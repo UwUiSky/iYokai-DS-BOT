@@ -2197,7 +2197,12 @@
   "admin-bot alias elenco": "서버의 별칭을 보여 줍니다.",
   "admin-bot alias prefisso": "별칭과 사용자 지정 명령어용으로 「!」에 더할 접두사를 보거나 추가합니다.",
   "desktop dispositivi": "iYokai Desktop에 연결된 기기를 확인하고 해제합니다.",
-  "desktop staff": "내가 스태프인 서버에서 기기가 동작할 수 있는 권한을 주거나 뺍니다."
+  "desktop staff": "내가 스태프인 서버에서 기기가 동작할 수 있는 권한을 주거나 뺍니다.",
+  "canale": "iYokai 봇이 대신 채널을 읽거나 씁니다(서버에 있는 경우).",
+  "canale riassumi": "채널의 최근 메시지를 요약합니다.",
+  "canale traduci": "채널의 최근 메시지를 내 언어로 번역합니다.",
+  "canale cerca": "채널의 최근 메시지에서 텍스트를 검색합니다.",
+  "canale promemoria": "선택한 시간 후 봇이 이 채널에 알림을 씁니다."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "보스가 나타나는 곳",
@@ -4540,7 +4545,6 @@
   "note aggiungi:lista": "목록 이름(비우면: 노트)",
   "note elenco:lista": "목록 이름(비우면: 노트와 목록의 목록)",
   "note rimuovi:numero": "번호({cmd:note elenco}에서)",
-  "segnalibri elenco:dopo": "이미 본 마지막 항목의 번호(다음 페이지용)",
   "segnalibri rimuovi:numero": "북마크 번호({cmd:segnalibri elenco}에서)",
   "supporto apri:oggetto": "무엇에 관한 건지, 간단히",
   "supporto apri:testo": "문제를 설명하세요",
@@ -4625,7 +4629,16 @@
   "desktop collega:codice": "프로그램에 표시된 짧은 코드(ABC-DEF). 비우면 직접 붙여 넣을 긴 코드를 만듭니다",
   "desktop collega:nome": "코드 없이 쓸 때만: 기기 이름(기본: Programma)",
   "desktop staff:dispositivo": "기기",
-  "desktop staff:acceso": "예: 동작 가능(확인 필요), 아니요: 알림만"
+  "desktop staff:acceso": "예: 동작 가능(확인 필요), 아니요: 알림만",
+  "canale riassumi:messaggi": "읽을 메시지 수 (5-100)",
+  "canale riassumi:pubblica": "채널의 모두에게 답변 표시",
+  "canale traduci:messaggi": "번역할 메시지 수 (2-20)",
+  "canale traduci:pubblica": "채널의 모두에게 답변 표시",
+  "canale cerca:testo": "검색할 내용",
+  "canale cerca:messaggi": "확인할 메시지 수 (10-200)",
+  "canale cerca:pubblica": "채널의 모두에게 답변 표시",
+  "canale promemoria:durata": "얼마 후에, 예: 30m, 2h, 7d",
+  "canale promemoria:testo": "알릴 내용"
  },
  "menu": {
   "Apri ticket": "티켓 열기",

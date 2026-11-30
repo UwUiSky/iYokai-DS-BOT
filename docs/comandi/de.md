@@ -1331,10 +1331,10 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 - **`/erinnerung erstellen`** — Ich schreibe dir per DM nach der gewählten Zeit.
 - **`/erinnerung liste`** — Zeigt deine ausstehenden Erinnerungen.
 - **`/finden`** — Sucht eine Funktion der iYokai-App: Befehle und Nachrichtenmenüs.
-- **`/kanal erinnerung`** — Il bot scrive un promemoria in questo canale tra il tempo che scegli.
-- **`/kanal suchen`** — Cerca un testo negli ultimi messaggi del canale.
-- **`/kanal zusammenfassen`** — Riassume gli ultimi messaggi del canale.
-- **`/kanal übersetzen`** — Traduce gli ultimi messaggi del canale nella tua lingua.
+- **`/kanal erinnerung`** — Der Bot schreibt nach der gewählten Zeit eine Erinnerung in diesen Kanal.
+- **`/kanal suchen`** — Sucht einen Text in den letzten Nachrichten des Kanals.
+- **`/kanal zusammenfassen`** — Fasst die letzten Nachrichten des Kanals zusammen.
+- **`/kanal übersetzen`** — Übersetzt die letzten Nachrichten des Kanals in deine Sprache.
 - **`/lesezeichen entfernen`** — Entfernt ein Lesezeichen.
 - **`/lesezeichen liste`** — Zeigt deine Lesezeichen, die neuesten zuerst.
 - **`/notizen entfernen`** — Entfernt eine Notiz oder einen Listeneintrag.

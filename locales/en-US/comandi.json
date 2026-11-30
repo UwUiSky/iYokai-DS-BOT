@@ -2197,7 +2197,12 @@
   "admin-bot alias elenco": "Shows the server's aliases.",
   "admin-bot alias prefisso": "Shows or adds a prefix next to «!» for aliases and custom commands.",
   "desktop dispositivi": "The devices connected to iYokai Desktop: view and disconnect them.",
-  "desktop staff": "Gives or removes a device's permission to act on servers where you are staff."
+  "desktop staff": "Gives or removes a device's permission to act on servers where you are staff.",
+  "canale": "The iYokai bot reads or writes in the channel for you (where it is in the server).",
+  "canale riassumi": "Summarizes the latest messages in the channel.",
+  "canale traduci": "Translates the latest messages in the channel into your language.",
+  "canale cerca": "Searches for text in the latest messages of the channel.",
+  "canale promemoria": "The bot posts a reminder in this channel after the time you choose."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Where the boss appears",
@@ -4540,7 +4545,6 @@
   "note aggiungi:lista": "The list name (empty: the notes)",
   "note elenco:lista": "The list name (empty: the notes and the list of lists)",
   "note rimuovi:numero": "The number (from {cmd:note elenco})",
-  "segnalibri elenco:dopo": "The number of the last one you already saw (for the next page)",
   "segnalibri rimuovi:numero": "The bookmark number (from {cmd:segnalibri elenco})",
   "supporto apri:oggetto": "What it is about, in brief",
   "supporto apri:testo": "Explain the problem",
@@ -4625,7 +4629,16 @@
   "desktop collega:codice": "The short code shown by the program (ABC-DEF); empty: creates a long code to paste by hand",
   "desktop collega:nome": "Only without a code: the device name (default: Programma)",
   "desktop staff:dispositivo": "The device",
-  "desktop staff:acceso": "Yes: it can act (with confirmation); no: only your alerts"
+  "desktop staff:acceso": "Yes: it can act (with confirmation); no: only your alerts",
+  "canale riassumi:messaggi": "How many messages to read (5-100)",
+  "canale riassumi:pubblica": "Show the answer to everyone in the channel",
+  "canale traduci:messaggi": "How many messages to translate (2-20)",
+  "canale traduci:pubblica": "Show the answer to everyone in the channel",
+  "canale cerca:testo": "What to search for",
+  "canale cerca:messaggi": "How many messages to look at (10-200)",
+  "canale cerca:pubblica": "Show the answer to everyone in the channel",
+  "canale promemoria:durata": "In how long, e.g. 30m, 2h, 7d",
+  "canale promemoria:testo": "What to remind"
  },
  "menu": {
   "Profilo": "Profile",

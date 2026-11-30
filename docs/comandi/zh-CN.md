@@ -1358,10 +1358,10 @@
 - **`/设置 显示`** — 你当前的设置。
 - **`/设置 答复列表`** — 命令的回复只有你能看到，还是所有人都能看到。
 - **`/设置 语言`** — 仅你可见的回复使用意大利语还是英语。
-- **`/频道 备忘提醒`** — Il bot scrive un promemoria in questo canale tra il tempo che scegli.
-- **`/频道 搜索`** — Cerca un testo negli ultimi messaggi del canale.
-- **`/频道 概括`** — Riassume gli ultimi messaggi del canale.
-- **`/频道 翻译`** — Traduce gli ultimi messaggi del canale nella tua lingua.
+- **`/频道 备忘提醒`** — 机器人将在你选择的时间后在此频道发送提醒。
+- **`/频道 搜索`** — 在频道的最新消息中搜索文字。
+- **`/频道 概括`** — 总结频道中的最新消息。
+- **`/频道 翻译`** — 将频道中的最新消息翻译成你的语言。
 - **iYokai网络状态**
 - **个人资料**
 - **保存为预设回复**

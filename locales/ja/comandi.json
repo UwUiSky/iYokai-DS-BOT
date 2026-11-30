@@ -2197,7 +2197,12 @@
   "admin-bot alias elenco": "サーバーのエイリアスを表示します。",
   "admin-bot alias prefisso": "エイリアスとカスタムコマンド用に、「!」に加えるプレフィックスを表示・追加します。",
   "desktop dispositivi": "iYokai Desktop に接続中のデバイスを確認し、切断します。",
-  "desktop staff": "あなたがスタッフのサーバーでデバイスが操作できる権限を与えたり外したりします。"
+  "desktop staff": "あなたがスタッフのサーバーでデバイスが操作できる権限を与えたり外したりします。",
+  "canale": "iYokai ボットがあなたの代わりにチャンネルを読み書きします（サーバーにいる場合）。",
+  "canale riassumi": "チャンネルの最新メッセージを要約します。",
+  "canale traduci": "チャンネルの最新メッセージをあなたの言語に翻訳します。",
+  "canale cerca": "チャンネルの最新メッセージからテキストを検索します。",
+  "canale promemoria": "指定した時間後にボットがこのチャンネルにリマインダーを書きます。"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "ボスが現れる場所",
@@ -4540,7 +4545,6 @@
   "note aggiungi:lista": "リスト名(空欄: ノート)",
   "note elenco:lista": "リスト名(空欄: ノートとリスト一覧)",
   "note rimuovi:numero": "番号({cmd:note elenco}から)",
-  "segnalibri elenco:dopo": "すでに見た最後の項目の番号(次のページ用)",
   "segnalibri rimuovi:numero": "ブックマークの番号({cmd:segnalibri elenco}から)",
   "supporto apri:oggetto": "簡潔な内容",
   "supporto apri:testo": "問題を説明",
@@ -4625,7 +4629,16 @@
   "desktop collega:codice": "プログラムに表示される短いコード(ABC-DEF)。空欄: 手動で貼る長いコードを作成",
   "desktop collega:nome": "コードなしの場合のみ: デバイス名(既定: Programma)",
   "desktop staff:dispositivo": "デバイス",
-  "desktop staff:acceso": "はい: 操作可能(確認あり)、いいえ: 通知のみ"
+  "desktop staff:acceso": "はい: 操作可能(確認あり)、いいえ: 通知のみ",
+  "canale riassumi:messaggi": "読むメッセージ数（5〜100）",
+  "canale riassumi:pubblica": "チャンネルの全員に回答を表示",
+  "canale traduci:messaggi": "翻訳するメッセージ数（2〜20）",
+  "canale traduci:pubblica": "チャンネルの全員に回答を表示",
+  "canale cerca:testo": "検索する内容",
+  "canale cerca:messaggi": "確認するメッセージ数（10〜200）",
+  "canale cerca:pubblica": "チャンネルの全員に回答を表示",
+  "canale promemoria:durata": "どれくらい後か（例: 30m, 2h, 7d）",
+  "canale promemoria:testo": "リマインドする内容"
  },
  "menu": {
   "Apri ticket": "チケットを開く",
