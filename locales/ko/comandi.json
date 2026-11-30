@@ -1946,7 +1946,7 @@
   "admin-messaggi-tag modifica": "사용자 지정 명령어를 변경합니다.",
   "admin-messaggi-tag elimina": "사용자 지정 명령어를 삭제합니다.",
   "admin-messaggi-tag elenco": "서버의 사용자 지정 명령어를 보여줍니다.",
-  "admin-messaggi-tag prefisso": "채널에 입력해 명령어를 쓸 접두사를 고릅니다.",
+  "admin-messaggi-tag prefisso": "채널에 입력해 명령어를 쓸 수 있도록 「!」에 더할 접두사를 추가합니다.",
   "admin-messaggi-tag info": "태그 정보 카드: 작성자, 사용 횟수, 대체 이름, 원문.",
   "admin-messaggi-tag alias": "태그의 대체 이름(최대 3개).",
   "admin-messaggi-tag divieti": "역할, 채널, 유저에게 태그를 금지합니다(목록당 최대 10개).",
@@ -2194,7 +2194,7 @@
   "admin-bot alias aggiungi": "별칭(명령어의 짧은 이름)을 만들거나 바꿉니다.",
   "admin-bot alias togli": "별칭을 삭제합니다(기본 별칭은 여기서만 꺼집니다).",
   "admin-bot alias elenco": "서버의 별칭을 보여 줍니다.",
-  "admin-bot alias prefisso": "별칭과 사용자 지정 명령어의 접두사를 보거나 바꿉니다."
+  "admin-bot alias prefisso": "별칭과 사용자 지정 명령어용으로 「!」에 더할 접두사를 보거나 추가합니다."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "보스가 나타나는 곳",
@@ -4155,7 +4155,7 @@
   "admin-messaggi-tag modifica:pausa_secondi": "두 사용 사이의 새 대기",
   "admin-messaggi-tag modifica:in_coda": "답변 끝에 덧붙일 텍스트(다시 쓰지 않고)",
   "admin-messaggi-tag elimina:nome": "삭제할 명령어",
-  "admin-messaggi-tag prefisso:simbolo": "기호 1~3개, 예: ! — 접두사를 끄려면 비워 두세요",
+  "admin-messaggi-tag prefisso:simbolo": "추가 접두사, 기호 1~5개(예: //) — 비우면 제거(「!」는 유지)",
   "admin-messaggi-tag info:nome": "태그",
   "admin-messaggi-tag info:grezzo": "자리표시자를 풀지 않은 텍스트 그대로도 표시",
   "admin-messaggi-tag alias:nome": "태그",
@@ -4617,8 +4617,8 @@
   "admin-bot alias aggiungi:comando": "실제 명령어, 예: «music play»",
   "admin-bot alias togli:alias": "삭제할 별칭(꺼져 있었다면 다시 켜집니다)",
   "admin-bot alias elenco:pagina": "목록 페이지",
-  "admin-bot alias prefisso:simbolo": "새 접두사(기호 1~3개, 예: !). 비우면 현재 값을 표시",
-  "admin-bot alias prefisso:spegni": "예 = 접두사 없음"
+  "admin-bot alias prefisso:simbolo": "추가 접두사(기호 1~5개, 예: //). 비우면 현재 값을 표시",
+  "admin-bot alias prefisso:spegni": "예 = 추가 접두사 제거(「!」는 유지)"
  },
  "menu": {
   "Apri ticket": "티켓 열기",

@@ -36,7 +36,7 @@ logger = logging.getLogger("iyokai.setup_guidato")
 TESTI_RUOLI = {TipoRuolo.ADMIN: "setup_ruolo_admin", TipoRuolo.MOD: "setup_ruolo_mod", TipoRuolo.MODBAN: "setup_ruolo_modban"}
 PASSO_RUOLI = "setup_guidato_ruoli"
 PASSO_PREFISSO = "setup_guidato_prefisso"
-PREFISSI_PROPOSTI = ("!", "?", ".", "$", "-", "%", "&", "+")  # altri si scrivono con `/admin-bot alias prefisso`
+PREFISSI_PROPOSTI = ("//", "?", ".", "$", "-", "%", "&", "+")  # extra che si aggiungono a «!»; altri con `/admin-bot alias prefisso`
 VALORE_NESSUNO = "nessuno"
 
 
@@ -87,7 +87,7 @@ def _costruisci_ruoli(vista: VistaGuidata) -> list[discord.ui.Item]:
 
 
 def _costruisci_prefisso(vista: VistaGuidata) -> list[discord.ui.Item]:
-    """Un menu con i prefissi più comuni (e quello attuale, se è un altro) e «nessuno»."""
+    """Un menu con i prefissi in più più comuni (e quello attuale, se è un altro) e «nessuno in più»: «!» vale sempre."""
     attuale = vista.stato.dati["prefisso"]
     simboli = list(PREFISSI_PROPOSTI)
     if attuale and attuale not in simboli:
@@ -108,7 +108,7 @@ def _costruisci_prefisso(vista: VistaGuidata) -> list[discord.ui.Item]:
 def _testo_prefisso(vista: VistaGuidata) -> str:
     attuale = vista.stato.dati["prefisso"]
     comando = nome_slash("admin-bot alias aggiungi", vista.lingua).rsplit(" ", 1)[0]
-    return t("setup_guidato_prefisso_testo", vista.lingua, simbolo=attuale or PREFISSO_PREDEFINITO,
+    return t("setup_guidato_prefisso_testo", vista.lingua, simbolo=PREFISSO_PREDEFINITO,
              attuale=f"`{attuale}`" if attuale else t("setup_guidato_prefisso_nessuno", vista.lingua), alias_cmd=f"`{comando}`")
 
 
@@ -212,7 +212,7 @@ class SetupGuidatoCog(CogConGruppi, commands.Cog):
             return
         ruoli = {tipo.value: await leggi_ruolo(guild.id, tipo) for tipo in TipoRuolo}
         modo = logica.modo_setup(ruoli, attuali)
-        prefisso = await alias_servizio.prefisso_server(guild.id) or ""
+        prefisso = await alias_servizio.prefisso_extra(guild.id) or ""  # solo l'extra: «!» non si sceglie
         dati = {
             "ruoli": dict(ruoli), "moduli": dict(attuali), "iniziali_ruoli": dict(ruoli), "iniziali_moduli": dict(attuali),
             "prefisso": prefisso, "iniziale_prefisso": prefisso,

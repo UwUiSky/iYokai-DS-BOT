@@ -1946,7 +1946,7 @@
   "admin-messaggi-tag modifica": "Edits a custom command.",
   "admin-messaggi-tag elimina": "Deletes a custom command.",
   "admin-messaggi-tag elenco": "Shows the server's custom commands.",
-  "admin-messaggi-tag prefisso": "Picks the prefix to use commands by typing in the channel.",
+  "admin-messaggi-tag prefisso": "Adds a prefix next to «!» to use commands by typing in the channel.",
   "admin-messaggi-tag info": "Card of a tag: author, uses, alternative names and raw text.",
   "admin-messaggi-tag alias": "Alternative names of a tag (up to 3).",
   "admin-messaggi-tag divieti": "Block a tag for a role, a channel or a user (up to 10 per list).",
@@ -2194,7 +2194,7 @@
   "admin-bot alias aggiungi": "Creates or changes an alias: a short name for a command.",
   "admin-bot alias togli": "Removes an alias (a built-in one is only turned off here).",
   "admin-bot alias elenco": "Shows the server's aliases.",
-  "admin-bot alias prefisso": "Shows or changes the prefix of aliases and custom commands."
+  "admin-bot alias prefisso": "Shows or adds a prefix next to «!» for aliases and custom commands."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Where the boss appears",
@@ -4155,7 +4155,7 @@
   "admin-messaggi-tag modifica:pausa_secondi": "New pause between uses",
   "admin-messaggi-tag modifica:in_coda": "Text to add at the end of the reply, without rewriting it",
   "admin-messaggi-tag elimina:nome": "The command to delete",
-  "admin-messaggi-tag prefisso:simbolo": "1-3 symbols, for example ! — leave empty to turn off the prefix",
+  "admin-messaggi-tag prefisso:simbolo": "The extra prefix, 1-5 symbols (e.g. //) — empty = remove it («!» stays)",
   "admin-messaggi-tag info:nome": "The tag",
   "admin-messaggi-tag info:grezzo": "Also show the text as is, without resolved placeholders",
   "admin-messaggi-tag alias:nome": "The tag",
@@ -4617,8 +4617,8 @@
   "admin-bot alias aggiungi:comando": "The real command, e.g. «music play»",
   "admin-bot alias togli:alias": "The alias to remove (if it was off, it turns on again)",
   "admin-bot alias elenco:pagina": "The list page",
-  "admin-bot alias prefisso:simbolo": "The new prefix (1-3 symbols, e.g. !). Empty = show the current one",
-  "admin-bot alias prefisso:spegni": "Yes = no prefix anymore"
+  "admin-bot alias prefisso:simbolo": "The extra prefix (1-5 symbols, e.g. //). Empty = show the current ones",
+  "admin-bot alias prefisso:spegni": "Yes = remove the extra prefix («!» stays)"
  },
  "menu": {
   "Profilo": "Profile",

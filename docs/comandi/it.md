@@ -184,7 +184,7 @@ File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero d
 
 - **`/admin-bot alias aggiungi`** — Crea o cambia un alias: un nome breve per un comando.
 - **`/admin-bot alias elenco`** — Mostra gli alias del server.
-- **`/admin-bot alias prefisso`** — Mostra o cambia il prefisso degli alias e dei comandi personalizzati.
+- **`/admin-bot alias prefisso`** — Mostra o aggiunge un prefisso a «!» per alias e comandi personalizzati.
 - **`/admin-bot alias togli`** — Toglie un alias (uno di base si spegne soltanto qui).
 - **`/admin-bot lingua set`** — Imposta la lingua di questo server.
 - **`/admin-bot lingua show`** — Mostra la lingua impostata per questo server.
@@ -424,7 +424,7 @@ File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero d
 - **`/admin-messaggi-tag info`** — Scheda di un tag: autore, usi, nomi alternativi e testo grezzo.
 - **`/admin-messaggi-tag modifica`** — Cambia un comando personalizzato.
 - **`/admin-messaggi-tag opzioni`** — Come si comporta un tag: permesso, bersaglio, dove risponde.
-- **`/admin-messaggi-tag prefisso`** — Scegli il prefisso per usare i comandi scrivendo nel canale.
+- **`/admin-messaggi-tag prefisso`** — Aggiunge un prefisso a «!» per usare i comandi scrivendo nel canale.
 - **`/admin-messaggi-tag risposte`** — Dai a un tag fino a 5 risposte, ognuna con il suo peso.
 - **`/admin-messaggi-tag sostituisci`** — Cambia un testo in tutti i tag, dopo l'anteprima.
 

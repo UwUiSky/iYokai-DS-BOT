@@ -1946,7 +1946,7 @@
   "admin-messaggi-tag modifica": "Ändert einen benutzerdefinierten Befehl.",
   "admin-messaggi-tag elimina": "Löscht einen benutzerdefinierten Befehl.",
   "admin-messaggi-tag elenco": "Zeigt die benutzerdefinierten Befehle des Servers.",
-  "admin-messaggi-tag prefisso": "Wähle das Präfix, um Befehle durch Schreiben im Kanal zu nutzen.",
+  "admin-messaggi-tag prefisso": "Fügt neben «!» ein Präfix hinzu, um Befehle durch Schreiben im Kanal zu nutzen.",
   "admin-messaggi-tag info": "Steckbrief eines Tags: Autor, Nutzungen, alternative Namen und Rohtext.",
   "admin-messaggi-tag alias": "Alternative Namen eines Tags (höchstens 3).",
   "admin-messaggi-tag divieti": "Verbietet ein Tag für eine Rolle, einen Kanal oder Nutzer (höchstens 10 pro Liste).",
@@ -2194,7 +2194,7 @@
   "admin-bot alias aggiungi": "Erstellt oder ändert einen Alias: ein Kurzname für einen Befehl.",
   "admin-bot alias togli": "Entfernt einen Alias (ein Standard-Alias wird nur hier ausgeschaltet).",
   "admin-bot alias elenco": "Zeigt die Aliasse des Servers.",
-  "admin-bot alias prefisso": "Zeigt oder ändert das Präfix von Aliassen und eigenen Befehlen."
+  "admin-bot alias prefisso": "Zeigt oder fügt ein Präfix neben «!» für Aliasse und eigene Befehle hinzu."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Wo der Boss erscheint",
@@ -4155,7 +4155,7 @@
   "admin-messaggi-tag modifica:pausa_secondi": "Neue Pause zwischen zwei Nutzungen",
   "admin-messaggi-tag modifica:in_coda": "Text, der am Ende der Antwort angehängt wird, ohne sie neu zu schreiben",
   "admin-messaggi-tag elimina:nome": "Der zu löschende Befehl",
-  "admin-messaggi-tag prefisso:simbolo": "1-3 Symbole, zum Beispiel ! — leer lassen, um das Präfix auszuschalten",
+  "admin-messaggi-tag prefisso:simbolo": "Das zusätzliche Präfix, 1-5 Symbole (z. B. //) — leer = entfernen («!» bleibt)",
   "admin-messaggi-tag info:nome": "Das Tag",
   "admin-messaggi-tag info:grezzo": "Zeigt den Text auch so, wie er ist, ohne aufgelöste Platzhalter",
   "admin-messaggi-tag alias:nome": "Das Tag",
@@ -4617,8 +4617,8 @@
   "admin-bot alias aggiungi:comando": "Der echte Befehl, z. B. «music play»",
   "admin-bot alias togli:alias": "Der Alias zum Entfernen (war er aus, wird er wieder eingeschaltet)",
   "admin-bot alias elenco:pagina": "Die Seite der Liste",
-  "admin-bot alias prefisso:simbolo": "Das neue Präfix (1-3 Symbole, z. B. !). Leer = aktuelles anzeigen",
-  "admin-bot alias prefisso:spegni": "Ja = kein Präfix mehr"
+  "admin-bot alias prefisso:simbolo": "Das zusätzliche Präfix (1-5 Symbole, z. B. //). Leer = aktuelle anzeigen",
+  "admin-bot alias prefisso:spegni": "Ja = zusätzliches Präfix entfernen («!» bleibt)"
  },
  "menu": {
   "Apri ticket": "Ticket öffnen",

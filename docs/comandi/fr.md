@@ -184,7 +184,7 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 
 - **`/admin-bot alias ajouter-un`** — Crée ou modifie un alias : un nom court pour une commande.
 - **`/admin-bot alias liste`** — Affiche les alias du serveur.
-- **`/admin-bot alias préfixe`** — Affiche ou modifie le préfixe des alias et des commandes personnalisées.
+- **`/admin-bot alias préfixe`** — Affiche ou ajoute un préfixe à côté de «!» pour les alias et commandes personnalisées.
 - **`/admin-bot alias retirer-un`** — Retire un alias (un alias de base n'est désactivé qu'ici).
 - **`/admin-bot installation activer-module`** — Active ou désactive les modules du bot, par catégorie.
 - **`/admin-bot installation assistant-config`** — Configure pas à pas rôles et modules du bot, une catégorie à la fois.
@@ -423,7 +423,7 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 - **`/admin-messages-tags liste`** — Affiche les commandes personnalisées du serveur.
 - **`/admin-messages-tags modifier`** — Change une commande personnalisée.
 - **`/admin-messages-tags options`** — Comment se comporte un tag : permission, cible, où il répond.
-- **`/admin-messages-tags préfixe`** — Choisis le préfixe pour utiliser les commandes en écrivant dans le salon.
+- **`/admin-messages-tags préfixe`** — Ajoute un préfixe à côté de «!» pour utiliser les commandes en écrivant dans le salon.
 - **`/admin-messages-tags remplacer`** — Change un texte dans tous les tags, après l'aperçu.
 - **`/admin-messages-tags réponses`** — Donne à un tag jusqu'à 5 réponses, chacune avec son poids.
 - **`/admin-messages-tags supprimer`** — Supprime une commande personnalisée.

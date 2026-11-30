@@ -1,9 +1,12 @@
 # Memoria di dev-core
 
 ## Aggiornata
-24/11/2026 · ramo `feat/riordino` (pubblicato) · riordino dei comandi per famiglie e 10 comandi diretti (D137, #122). Prima: r1infra, r1premium.
+30/11/2026 · ramo `feat/prefissi` · più prefissi per server (#167). Prima, 24/11: `feat/riordino` · riordino dei comandi per famiglie e 10 comandi diretti (D137, #122). Prima: r1infra, r1premium.
 
-## In corso
+## In corso (30/11/2026, ramo `feat/prefissi`, blocco E2, #167)
+- FATTO: più prefissi per server. `!` vale sempre; un solo extra in `guild_config.prefix` (1-5 simboli, `/` da solo no). Punto unico `prefissi_server` / `prefisso_extra` / `imposta_prefisso` in `core/alias_servizio.py`; logica in `core/alias_comandi.py` (`trova_prefisso` = vince il più lungo). Alias, tag, `/admin-bot alias prefisso`, `/admin-messaggi-tag prefisso`, setup guidato aggiornati; 10 lingue; D146 e VERIFICA_LIVE (`D146-PREFISSI`); cricchetto `tests/test_prefissi_cricchetto.py`.
+- Resta: unione dall'orchestratore + prova live.
+
 - Blocco E finito (vedi sotto): da unire dall'orchestratore.
 - Riordino finito nel codice: migrazione 0972, `core/comandi_diretti.py`, `/help`, `/owner-radio`, `/monete balance immagine`, traduzioni en-US, elenchi dei comandi, D137, CLAUDE.md. Test dei cog toccati (512 file) girati e sistemati (resolver D137 in `tests/support/percorsi.py`). Resta la prova su Discord (`VERIFICA_LIVE.md`, voce D137). Da unire dall'orchestratore.
 - Scheda successiva (NON fatta): alias a prefisso.

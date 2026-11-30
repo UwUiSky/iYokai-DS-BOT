@@ -2,7 +2,7 @@
 core/custom_command_logic.py
 ============================
 Logica pura dei comandi personalizzati (tag, NF-09, SPEC §22.5): nomi,
-prefisso, testo con segnaposto, pausa, azione sul ruolo.
+prefissi (quelli del server, D146), testo con segnaposto, pausa, azione sul ruolo.
 Funzioni coperte: SPEC §22 (NF-09)
 """
 
@@ -14,6 +14,7 @@ from datetime import datetime
 
 import discord
 
+from core.alias_comandi import trova_prefisso
 from core.nome_logic import NOME_RE
 from core.template_renderer import render_template
 
@@ -26,11 +27,6 @@ MAX_ARGOMENTI = 200
 MAX_PAUSA = 3600
 AZIONI_RUOLO = ("nessuna", "dai", "togli", "alterna")
 
-# Il prefisso: da 1 a 3 simboli, mai lettere o cifre, mai caratteri che Discord legge come
-# comando o menzione.
-_PREFISSO_VIETATI = set("/@#<>*_`~|\\")
-
-
 def vietato_a(tag, membro, canale) -> str | None:
     """UTL-014: la chiave del testo se il tag è vietato a questo membro, ruolo o canale (anche il canale padre di un thread)."""
     if membro.id in (tag.utenti_vietati or ()):
@@ -42,21 +38,10 @@ def vietato_a(tag, membro, canale) -> str | None:
     return None
 
 
-def valida_prefisso(prefisso: str) -> str | None:
-    """None se il prefisso va bene, altrimenti il motivo in italiano."""
-    if not 1 <= len(prefisso) <= 3:
-        return "Il prefisso deve avere da 1 a 3 caratteri."
-    for c in prefisso:
-        if c.isalnum() or c.isspace():
-            return "Il prefisso non può contenere lettere, cifre o spazi."
-        if c in _PREFISSO_VIETATI:
-            return "Quel simbolo ha un significato per Discord: scegline un altro (per esempio ! ? . $)."
-    return None
-
-
-def nome_da_messaggio(contenuto: str, prefisso: str | None) -> tuple[str, str] | None:
-    """Da `!regole uno due` a ("regole", "uno due"); None se non è un tag col prefisso."""
-    if not prefisso or not contenuto.startswith(prefisso):
+def nome_da_messaggio(contenuto: str, prefissi: tuple[str, ...]) -> tuple[str, str] | None:
+    """Da `!regole uno due` a ("regole", "uno due"); None se non è un tag con uno dei prefissi del server."""
+    prefisso = trova_prefisso(contenuto, prefissi)
+    if prefisso is None:
         return None
     resto = contenuto[len(prefisso):]
     if not resto or resto[0].isspace():
@@ -168,10 +153,10 @@ def leggi_reazioni(testo: str) -> list[str] | None:
     return list(dict.fromkeys(pezzi))
 
 
-def e_nuovo_innesco(prima: str | None, dopo: str, prefisso: str | None) -> bool:
+def e_nuovo_innesco(prima: str | None, dopo: str, prefissi: tuple[str, ...]) -> bool:
     """Una modifica fa scattare il tag solo se prima non era già quel comando (una correzione non lo ripete)."""
-    nuovo = nome_da_messaggio(dopo, prefisso)
+    nuovo = nome_da_messaggio(dopo, prefissi)
     if nuovo is None:
         return False
-    vecchio = nome_da_messaggio(prima or "", prefisso)
+    vecchio = nome_da_messaggio(prima or "", prefissi)
     return vecchio is None or vecchio[0] != nuovo[0]

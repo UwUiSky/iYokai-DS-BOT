@@ -184,7 +184,7 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 
 - **`/admin-bot alias añadir`** — Crea o cambia un alias: un nombre corto para un comando.
 - **`/admin-bot alias lista`** — Muestra los alias del servidor.
-- **`/admin-bot alias prefijo`** — Muestra o cambia el prefijo de los alias y los comandos personalizados.
+- **`/admin-bot alias prefijo`** — Muestra o añade un prefijo junto a «!» para alias y comandos personalizados.
 - **`/admin-bot alias quitar`** — Quita un alias (uno base solo se apaga aquí).
 - **`/admin-bot configuración activar`** — Activa o desactiva los módulos del bot, por categoría.
 - **`/admin-bot configuración asistente-config`** — Configura paso a paso roles y módulos del bot, una categoría cada vez.
@@ -423,7 +423,7 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 - **`/admin-mensajes-tags info`** — Ficha de un tag: autor, usos, nombres alternativos y texto en bruto.
 - **`/admin-mensajes-tags lista`** — Muestra los comandos personalizados del servidor.
 - **`/admin-mensajes-tags opciones`** — Cómo se comporta un tag: permiso, objetivo, dónde responde.
-- **`/admin-mensajes-tags prefijo`** — Elige el prefijo para usar comandos escribiendo en el canal.
+- **`/admin-mensajes-tags prefijo`** — Añade un prefijo junto a «!» para usar comandos escribiendo en el canal.
 - **`/admin-mensajes-tags prohibiciones`** — Prohíbe un tag a un rol, un canal o un usuario (como máximo 10 por lista).
 - **`/admin-mensajes-tags reemplazar`** — Cambia un texto en todos los tags, tras la vista previa.
 - **`/admin-mensajes-tags respuestas`** — Dale a un tag hasta 5 respuestas, cada una con su peso.

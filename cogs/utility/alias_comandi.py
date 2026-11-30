@@ -17,7 +17,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from core import alias_servizio as servizio
-from core.alias_comandi import ELENCO_PER_PAGINA, MAX_SCELTE, ErroreAlias, estrai_alias
+from core.alias_comandi import ELENCO_PER_PAGINA, MAX_SCELTE, MAX_LUNGHEZZA_PREFISSO, PREFISSO_PREDEFINITO, ErroreAlias, estrai_alias
 from core.alias_esecuzione import esegui_alias
 from core.command_access import Livello, autocomplete_protetto, richiedi
 from core.command_groups import SOTTOGRUPPI, CogConGruppi, comando_di_gruppo
@@ -42,7 +42,7 @@ class AliasCog(CogConGruppi, commands.Cog):
             return
         if not isinstance(message.author, discord.Member):
             return
-        trovato = estrai_alias(message.content, await servizio.prefisso_server(message.guild.id))
+        trovato = estrai_alias(message.content, await servizio.prefissi_server(message.guild.id))
         if trovato is None:
             return
         nome, argomenti = trovato
@@ -87,10 +87,9 @@ class AliasCog(CogConGruppi, commands.Cog):
         except ErroreAlias as errore:
             await self._errore(interaction, errore)
             return
-        prefisso = await servizio.prefisso_server(interaction.guild.id) or ""
         percorso = (await servizio.risolvi(interaction.guild.id, nome)) or comando
         await interaction.response.send_message(
-            await testo_per(interaction, "alias_aggiunto", alias=f"{prefisso}{nome}", comando=percorso[:100]), ephemeral=True
+            await testo_per(interaction, "alias_aggiunto", alias=f"{PREFISSO_PREDEFINITO}{nome}", comando=percorso[:100]), ephemeral=True
         )
 
     @comando_di_gruppo("admin-bot", nome="togli", descrizione="Toglie un alias (uno di base si spegne soltanto qui).", sottogruppo=SOTTOGRUPPI["admin-bot alias"])
@@ -112,7 +111,6 @@ class AliasCog(CogConGruppi, commands.Cog):
     @app_commands.describe(pagina="La pagina dell'elenco")
     async def elenco(self, interaction: discord.Interaction, pagina: app_commands.Range[int, 1, MAX_PAGINE] = 1) -> None:
         righe = await servizio.elenco(interaction.guild.id)
-        prefisso = await servizio.prefisso_server(interaction.guild.id)
         pagine = max(1, -(-len(righe) // ELENCO_PER_PAGINA))
         pagina = min(pagina, pagine)
         pezzo = righe[(pagina - 1) * ELENCO_PER_PAGINA: pagina * ELENCO_PER_PAGINA]
@@ -122,7 +120,7 @@ class AliasCog(CogConGruppi, commands.Cog):
             "spento": await testo_per(interaction, "alias_origine_spento"),
         }
         linee = [
-            f"`{prefisso or ''}{a}` → `{p or '—'}` {etichette[o]}".rstrip() for a, p, o in pezzo
+            f"`{PREFISSO_PREDEFINITO}{a}` → `{p or '—'}` {etichette[o]}".rstrip() for a, p, o in pezzo
         ]
         embed = discord.Embed(
             title=(await testo_per(interaction, "alias_elenco_titolo"))[:256],
@@ -131,22 +129,23 @@ class AliasCog(CogConGruppi, commands.Cog):
         embed.set_footer(text=(await testo_per(interaction, "alias_elenco_piede", pagina=pagina, pagine=pagine, totale=len(righe)))[:2048])
         await interaction.response.send_message(embed=embed, ephemeral=True)
 
-    @comando_di_gruppo("admin-bot", nome="prefisso", descrizione="Mostra o cambia il prefisso degli alias e dei comandi personalizzati.", sottogruppo=SOTTOGRUPPI["admin-bot alias"])
+    @comando_di_gruppo("admin-bot", nome="prefisso", descrizione="Mostra o aggiunge un prefisso a «!» per alias e comandi personalizzati.", sottogruppo=SOTTOGRUPPI["admin-bot alias"])
     @richiedi(Livello.ADMIN)
-    @app_commands.describe(simbolo="Il nuovo prefisso (1-3 simboli, es. !). Vuoto = mostra quello attuale", spegni="Sì = niente più prefisso")
-    async def prefisso(self, interaction: discord.Interaction, simbolo: app_commands.Range[str, 0, 3] = "", spegni: bool = False) -> None:
+    @app_commands.describe(simbolo="Il prefisso in più (1-5 simboli, es. //). Vuoto = mostra quelli attuali", spegni="Sì = togli il prefisso in più (resta «!»)")
+    async def prefisso(self, interaction: discord.Interaction, simbolo: app_commands.Range[str, 0, MAX_LUNGHEZZA_PREFISSO] = "", spegni: bool = False) -> None:
+        """«!» vale sempre; qui si vede, si cambia o si toglie l'unico prefisso in più."""
         guild_id = interaction.guild.id
         if not simbolo and not spegni:
-            attuale = await servizio.prefisso_server(guild_id)
-            chiave = "alias_prefisso_attuale" if attuale else "alias_prefisso_spento"
-            await interaction.response.send_message(await testo_per(interaction, chiave, simbolo=attuale or ""), ephemeral=True)
+            extra = await servizio.prefisso_extra(guild_id)
+            chiave = "alias_prefisso_attuale" if extra else "alias_prefisso_nessun_extra"
+            await interaction.response.send_message(await testo_per(interaction, chiave, simbolo=extra or ""), ephemeral=True)
             return
         try:
             nuovo = await servizio.imposta_prefisso(guild_id, "" if spegni else simbolo)
         except ErroreAlias as errore:
             await self._errore(interaction, errore)
             return
-        chiave = "alias_prefisso_salvato" if nuovo else "alias_prefisso_spento_ora"
+        chiave = "alias_prefisso_salvato" if nuovo else "alias_prefisso_extra_tolto"
         await interaction.response.send_message(await testo_per(interaction, chiave, simbolo=nuovo or ""), ephemeral=True)
 
 

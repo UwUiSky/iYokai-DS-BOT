@@ -3,8 +3,8 @@ cogs/utility/custom_commands.py
 ===============================
 Comandi personalizzati del server, detti tag (NF-09, SPEC §22.5): un nome,
 un testo o un embed, un ruolo da dare o togliere, una pausa. Si usano con
-`/utility-server tag usa` e, se l'admin sceglie un prefisso, anche scrivendo
-`<prefisso>nome` (usa guild_config.prefix, M 10.15). Si gestiscono con
+`/utility-server tag usa` e anche scrivendo `!nome` (o `<extra>nome`, se l'admin ha
+aggiunto un prefisso in più: guild_config.prefix, M 10.15, D146). Si gestiscono con
 `/admin-messaggi-tag crea|modifica|elimina|elenco|prefisso`.
 Funzioni coperte: SPEC §22 (NF-09), catalogo #128 UTL-003, 012, 038 (r2utl)
 """
@@ -20,7 +20,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from core import alias_servizio
-from core.alias_comandi import ErroreAlias
+from core.alias_comandi import MAX_LUNGHEZZA_PREFISSO, ErroreAlias
 from core.moderation_shadowban import add_roles_se_libero
 from core.admin_mentions_logic import menzioni_ammesse, utente_puo_pingare_ruoli
 from core.bounded_cache import BoundedCache
@@ -88,9 +88,9 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
     # ================================================================
     # Uso
     # ================================================================
-    async def _prefisso(self, guild_id: int) -> str | None:
-        """Il prefisso del server: lo stesso degli alias (`core/alias_servizio.py`), predefinito `!`, None se spento."""
-        return await alias_servizio.prefisso_server(guild_id)
+    async def _prefissi(self, guild_id: int) -> tuple[str, ...]:
+        """I prefissi del server: gli stessi degli alias (`core/alias_servizio.py`), sempre `!` più l'extra."""
+        return await alias_servizio.prefissi_server(guild_id)
 
     async def _prepara(self, tag, membro: discord.Member, canale, argomenti: str, bersaglio: discord.abc.User | None = None,
                        ruolo: bool = True):
@@ -274,8 +274,7 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
             return
         if datetime.now(timezone.utc) - dopo.created_at > timedelta(minutes=10):
             return
-        prefisso = await self._prefisso(dopo.guild.id)
-        if not e_nuovo_innesco(prima.content, dopo.content, prefisso):
+        if not e_nuovo_innesco(prima.content, dopo.content, await self._prefissi(dopo.guild.id)):
             return
         await self.on_message(dopo, dalla_modifica=True)
 
@@ -285,8 +284,7 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
             return
         if not await db.is_module_active_for_guild(message.guild.id, MODULE_CUSTOM_COMMANDS):
             return
-        prefisso = await self._prefisso(message.guild.id)
-        trovato = nome_da_messaggio(message.content, prefisso)
+        trovato = nome_da_messaggio(message.content, await self._prefissi(message.guild.id))
         if trovato is None:
             return
         nome, argomenti = trovato
@@ -591,26 +589,26 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
         if not await self._pronto(interaction):
             return
         tag = await custom_command_repo.list_tags(interaction.guild.id)
-        prefisso = await alias_servizio.prefisso_server(interaction.guild.id)
+        prefissi = ", ".join(f"`{p}`" for p in await alias_servizio.prefissi_server(interaction.guild.id))
         lingua = await lingua_interazione(interaction)
         righe = [t("customcomman_riga_uso", lingua, nome=c.name, usi=c.uses) for c in tag] or [t("customcomman_nessuno", lingua)]
         testo, _ = righe_entro_limite(righe, 3800)
-        piede = t("customcomman_prefisso", lingua, prefisso=prefisso) if prefisso else t("customcomman_prefisso_nessuno", lingua)
+        piede = t("customcomman_prefisso", lingua, prefisso=prefissi)
         embed = discord.Embed(title=await testo_per(interaction, "customcomman_comandi_personalizzati", v1=len(tag), v2=MAX_TAG), description=testo + piede)
         await interaction.response.send_message(embed=embed, ephemeral=True)
 
-    @comando_di_gruppo("admin-messaggi-tag", nome="prefisso", descrizione="Scegli il prefisso per usare i comandi scrivendo nel canale.")
-    @app_commands.describe(simbolo="1-3 simboli, per esempio ! — lascia vuoto per spegnere il prefisso")
-    async def prefisso(self, interaction: discord.Interaction, simbolo: app_commands.Range[str, 0, 3] = "") -> None:
+    @comando_di_gruppo("admin-messaggi-tag", nome="prefisso", descrizione="Aggiunge un prefisso a «!» per usare i comandi scrivendo nel canale.")
+    @app_commands.describe(simbolo="Il prefisso in più, 1-5 simboli (es. //) — vuoto = toglilo (resta «!»)")
+    async def prefisso(self, interaction: discord.Interaction, simbolo: app_commands.Range[str, 0, MAX_LUNGHEZZA_PREFISSO] = "") -> None:
         if not await self._pronto(interaction):
             return
         try:
-            nuovo = await alias_servizio.imposta_prefisso(interaction.guild.id, simbolo)  # vuoto = spento
+            nuovo = await alias_servizio.imposta_prefisso(interaction.guild.id, simbolo)  # vuoto = nessun extra
         except ErroreAlias as errore:
             await interaction.response.send_message(await testo_per(interaction, errore.chiave, **errore.valori), ephemeral=True)
             return
         if nuovo is None:
-            await interaction.response.send_message(await testo_per(interaction, "customcomman_prefisso_spento_comandi_si_usano"), ephemeral=True)
+            await interaction.response.send_message(await testo_per(interaction, "customcomman_prefisso_extra_tolto"), ephemeral=True)
             return
         await interaction.response.send_message(
             await testo_per(interaction, "customcomman_prefisso_attivo_scrivendo_nome_parte", simbolo=nuovo), ephemeral=True

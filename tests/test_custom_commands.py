@@ -24,7 +24,6 @@ from core.custom_command_logic import (
     costruisci_risposta,
     nome_da_messaggio,
     pausa_residua,
-    valida_prefisso,
 )
 from core.repositories.custom_command_repo import CustomCommandRepository
 from tests.support.discord_fakes import (
@@ -47,21 +46,15 @@ def test_normalizza_nome(grezzo, atteso):
     assert normalizza_nome(grezzo) == atteso
 
 
-@pytest.mark.parametrize("prefisso, valido", [("!", True), ("?!", True), (".", True), ("", False), ("abcd", False),
-                                                ("a", False), ("1", False), (" ", False), ("/", False), ("@", False),
-                                                ("#", False), ("<", False), ("!!!!", False)])
-# CFG-017
-def test_valida_prefisso(prefisso, valido):
-    assert (valida_prefisso(prefisso) is None) is valido
-
-
 def test_nome_da_messaggio():
-    assert nome_da_messaggio("!regole", "!") == ("regole", "")
-    assert nome_da_messaggio("!Regole  uno due", "!") == ("regole", "uno due")
-    assert nome_da_messaggio("regole", "!") is None
-    assert nome_da_messaggio("!", "!") is None
-    assert nome_da_messaggio("!!x", "!") is None
-    assert nome_da_messaggio("!regole", None) is None
+    assert nome_da_messaggio("!regole", ("!",)) == ("regole", "")
+    assert nome_da_messaggio("!Regole  uno due", ("!",)) == ("regole", "uno due")
+    assert nome_da_messaggio("regole", ("!",)) is None
+    assert nome_da_messaggio("!", ("!",)) is None
+    assert nome_da_messaggio("!!x", ("!",)) is None
+    assert nome_da_messaggio("!regole", ()) is None
+    assert nome_da_messaggio("//regole x", ("!", "//")) == ("regole", "x")  # prefisso extra
+    assert nome_da_messaggio("!regole", ("!", "//")) == ("regole", "")  # «!» vale sempre
 
 
 def test_costruisci_risposta_senza_str_format_e_con_menzioni_neutre():
@@ -326,8 +319,10 @@ async def test_prefisso_comando_valida(scena):
     i, *_ = _interazione()
     await scena.prefisso.callback(scena, i, "abc")
     scena.repo.set_prefix.assert_not_awaited()
-    await scena.prefisso.callback(scena, i, "!")
-    scena.repo.set_prefix.assert_awaited_once_with(i.guild.id, "!")
+    await scena.prefisso.callback(scena, i, "/")  # «/» da solo si confonde con gli slash
+    scena.repo.set_prefix.assert_not_awaited()
+    await scena.prefisso.callback(scena, i, "//")
+    scena.repo.set_prefix.assert_awaited_once_with(i.guild.id, "//")
 
 
 @pytest.mark.asyncio
@@ -368,9 +363,9 @@ async def test_search_names_tratta_percento_e_trattino_basso_come_testo(repo):
 
 
 def test_il_prefisso_seguito_da_uno_spazio_non_e_un_comando():
-    assert nome_da_messaggio("! regole", "!") is None
-    assert nome_da_messaggio("!", "!") is None
-    assert nome_da_messaggio("!regole uno due", "!") == ("regole", "uno due")
+    assert nome_da_messaggio("! regole", ("!",)) is None
+    assert nome_da_messaggio("!", ("!",)) is None
+    assert nome_da_messaggio("!regole uno due", ("!",)) == ("regole", "uno due")
 
 
 @pytest.mark.asyncio
@@ -469,8 +464,8 @@ def test_reazioni_e_nuovo_innesco():
     assert leggi_reazioni("👍 🎉") == ["👍", "🎉"] and leggi_reazioni("") == [] and leggi_reazioni("👍 👍") == ["👍"]
     assert leggi_reazioni("ciao") is None and leggi_reazioni("1 2 3 4 5 6") is None and leggi_reazioni("👍 x") is None
     assert leggi_reazioni("<:ok:123456789012345678>") == ["<:ok:123456789012345678>"] and leggi_reazioni("<:ok:1>") is None
-    assert e_nuovo_innesco("ciao", "!regole", "!") and not e_nuovo_innesco("!regole", "!regole ora", "!")
-    assert e_nuovo_innesco("!regole", "!altro", "!") and not e_nuovo_innesco("ciao", "ciao a tutti", "!") and not e_nuovo_innesco(None, "x", None)
+    assert e_nuovo_innesco("ciao", "!regole", ("!",)) and not e_nuovo_innesco("!regole", "!regole ora", ("!",))
+    assert e_nuovo_innesco("!regole", "!altro", ("!",)) and not e_nuovo_innesco("ciao", "ciao a tutti", ("!",)) and not e_nuovo_innesco(None, "x", ())
 
 
 # UTL-022: reazioni sulla risposta; UTL-023: risposta che si cancella da sola
