@@ -1969,18 +1969,6 @@ L'app resta un'applicazione a parte (token `YOKAI_APP_TOKEN`, albero comandi suo
 - Ogni lettura del bot è una chiamata REST: attesa di 15 secondi per persona sui comandi che leggono.
 Cambia per l'owner: nei server dove c'è il bot principale l'app riassume, traduce, cerca e ricorda nel canale; altrove nulla cambia. Da provare dal vivo (VERIFICA_LIVE `APP-PONTE`).
 
-## D156 — Mod del client «Yokai Client» (dopo il bot e il Desktop), 30/11/2026, decisa dall'owner
-Una mod nostra del client ufficiale di Discord (senza BetterDiscord o Vencord): interfaccia nuova, impostazioni
-sfoltite e riorganizzate, menu del tasto destro con funzioni in più, pannelli iYokai. Condizioni vincolanti:
-1. nessuna azione automatica a nome dell'utente (niente messaggi, reazioni, ingressi nei server fatti dalla mod);
-   le funzioni che agiscono passano dal bot iYokai tramite l'API (come iYokai Desktop);
-2. la mod non legge, non salva e non invia mai il token dell'account: si collega a iYokai con il codice del Desktop;
-3. marchio separato dal bot («Yokai Client»), con l'avviso che le mod del client sono contro i termini di Discord:
-   un eventuale provvedimento non deve toccare l'applicazione del bot né l'account sviluppatore;
-4. se un aggiornamento di Discord la rompe si spegne da sola e il client torna originale;
-5. si fa dopo il bot e la base di iYokai Desktop; prima del codice, il disegno (interfaccia, impostazioni tolte,
-   menu) va approvato dall'owner. Nota: gira dentro il client (Chromium), quindi non è più leggera; il programma
-   leggero resta iYokai Desktop.
 ## D152 (aggiornata) — Il pannello web segue la lingua del sito (blocco W, #122), 30/11/2026, decisione dell'owner
 
 Sostituisce la parte «pannello in italiano» di D152. La lingua di ogni pagina del pannello è quella scelta da chi la usa, in quest'ordine: scelta esplicita (cookie `iyokai_lingua`, vale anche senza accesso) -> lingua personale salvata (la stessa del bot, `imposta_lingua_utente`: un solo punto, D16) -> `Accept-Language` del browser -> italiano. Il selettore con le 10 lingue è in alto su ogni pagina (`POST /lingua`, si torna alla pagina di partenza dal `Referer`, solo se è di questo sito); `<html lang>` è giusto.
@@ -1999,3 +1987,16 @@ Regola assoluta, invariata: il programma non usa mai il token dell'account Disco
 - **`GET /api/desktop/riepilogo` con ETag**: `304` se non è cambiato, e il `304` non consuma il limite di 60 richieste al minuto del token (ha un tetto suo di 300 al minuto). `/io` dice `api: 2`.
 - **Programma:** il codice sta nel deposito delle credenziali del sistema (Windows, macOS) con `keyring` se c'è; altrimenti nel file di prima, e un codice trovato nel file passa al deposito alla prima lettura. La logica sta in `desktop/iyokai_desktop/libreria.py`, senza stampe: la riga di comando la usa, una finestra futura la riuserà.
 Cambia per l'owner: `/desktop` ha due comandi in più (`dispositivi`, `staff`) e `collega` accetta il codice breve; chi usava lo staff dal programma deve riaccenderlo una volta.
+
+## D156 — Mod del client «Yokai Client» (dopo il bot e il Desktop), 30/11/2026, decisa dall'owner
+Una mod nostra del client ufficiale di Discord (senza BetterDiscord o Vencord): interfaccia nuova, impostazioni
+sfoltite e riorganizzate, menu del tasto destro con funzioni in più, pannelli iYokai. Condizioni vincolanti:
+1. nessuna azione automatica a nome dell'utente (niente messaggi, reazioni, ingressi nei server fatti dalla mod);
+   le funzioni che agiscono passano dal bot iYokai tramite l'API (come iYokai Desktop);
+2. la mod non legge, non salva e non invia mai il token dell'account: si collega a iYokai con il codice del Desktop;
+3. marchio separato dal bot («Yokai Client»), con l'avviso che le mod del client sono contro i termini di Discord:
+   un eventuale provvedimento non deve toccare l'applicazione del bot né l'account sviluppatore;
+4. se un aggiornamento di Discord la rompe si spegne da sola e il client torna originale;
+5. si fa dopo il bot e la base di iYokai Desktop; prima del codice, il disegno (interfaccia, impostazioni tolte,
+   menu) va approvato dall'owner. Nota: gira dentro il client (Chromium), quindi non è più leggera; il programma
+   leggero resta iYokai Desktop.
