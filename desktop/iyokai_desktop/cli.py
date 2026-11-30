@@ -17,7 +17,7 @@ import sys
 from threading import Event
 
 from . import appunti, notifiche, presenza
-from .impostazioni import ErroreImpostazioni, Impostazioni, cartella_config
+from .impostazioni import ErroreImpostazioni, Impostazioni, cartella_config, lingua_base
 from .ipc import ClienteIPC, ErroreIPC
 from .libreria import Programma
 from .servizio import ErroreServizio, Servizio
@@ -45,6 +45,7 @@ MESSAGGI = {
         "riepilogo": "Server: {server} (staff in {staff}) · Dispositivi: {dispositivi} · Avvisi: {avvisi} · Ultimo avviso: {ultimo}",
         "si": "sì", "no": "no", "codice_nel": "Il codice è nel {dove}.", "deposito_sistema": "deposito delle credenziali del sistema",
         "deposito_file": "file della cartella delle impostazioni",
+        "gui_mancante": "La finestra richiede PySide6: pip install -r desktop/requisiti-gui.txt",
     },
     "en": {
         "token_non_valido": "Code invalid or revoked: create it again with the iYokai app command.",
@@ -68,6 +69,7 @@ MESSAGGI = {
         "riepilogo": "Servers: {server} (staff in {staff}) · Devices: {dispositivi} · Alerts: {avvisi} · Last alert: {ultimo}",
         "si": "yes", "no": "no", "codice_nel": "The code is in the {dove}.", "deposito_sistema": "system credential store",
         "deposito_file": "file in the settings folder",
+        "gui_mancante": "The window needs PySide6: pip install -r desktop/requisiti-gui.txt",
     },
 }
 
@@ -131,6 +133,9 @@ def _parser() -> argparse.ArgumentParser:
     st.add_argument("b", nargs="?", help="minuti o testo")
     st.add_argument("--motivo", default="")
     sub.add_parser("avanzate")
+    gu = sub.add_parser("gui", help="apre la finestra")
+    gu.add_argument("--nascosto", action="store_true", help="parte nella barra delle notifiche, senza aprire la finestra")
+    gu.add_argument("--autotest", action="store_true", help="prova che la finestra parte e esce (per la costruzione)")
     return p
 
 
@@ -144,7 +149,7 @@ def main(argv=None, *, uscita=print, impostazioni: Impostazioni | None = None, s
          chiedi_codice=getpass.getpass, fermati: Event | None = None) -> int:
     a = _parser().parse_args(argv)
     imp = impostazioni or Impostazioni(cartella_config())
-    lingua = imp.leggi("lingua", "it")
+    lingua = lingua_base(imp.leggi("lingua", "it"))
     testi = MESSAGGI.get(lingua, MESSAGGI["it"])
 
     def testo(codice: str, **valori) -> str:
@@ -235,11 +240,23 @@ def _esegui(a, programma: Programma, uscita, dire, testo, lingua, chiedi_codice,
         uscita(f"{r['titolo']} ({r['numero']}/{r['totale']})" if r.get("attiva") else "-")
     elif c == "staff":
         return _staff(a, programma, uscita, dire)
+    elif c == "gui":
+        return _gui(a, dire)
     elif c == "avanzate":
         for nome, scope, descrizione in programma.funzioni_da_attivare():
             uscita(f"{nome}  [{scope}]  {descrizione}")
         dire("da_attivare")
     return 0
+
+
+def _gui(a, dire) -> int:
+    """La finestra sta in un pacchetto a parte (serve PySide6): senza, il resto del programma funziona lo stesso."""
+    try:
+        from .gui.app import avvia
+    except ImportError:
+        dire("gui_mancante")
+        return 1
+    return avvia(nascosto=a.nascosto, prova=a.autotest)
 
 
 def _dispositivi(a, programma: Programma, uscita, dire, testo) -> int:
