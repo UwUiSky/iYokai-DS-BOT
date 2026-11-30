@@ -117,7 +117,13 @@ async def test_la_ripresa_ricarica_il_cog_poi_sincronizza_e_avvisa(monkeypatch):
         sync_viste.append(list(falliti))
         return {"global": cs.SALTATA_COG_FALLITI if falliti else cs.SINCRONIZZATA}
 
-    giro = avvio_sicuro.avvia_ripresa_avvio(MagicMock(), ["cogs.x"], sincronizza)
+    from core import percorsi_comandi
+
+    riletti = AsyncMock(return_value=3)
+    monkeypatch.setattr(percorsi_comandi, "carica_id_comandi", riletti)
+    bot = MagicMock()
+    bot.is_ready.return_value = True  # la sync riesce dopo il primo collegamento: gli ID si rileggono
+    giro = avvio_sicuro.avvia_ripresa_avvio(bot, ["cogs.x"], sincronizza)
     for _ in range(300):
         if not giro.is_running():
             break
@@ -128,6 +134,7 @@ async def test_la_ripresa_ricarica_il_cog_poi_sincronizza_e_avvisa(monkeypatch):
     assert all(v for v in sync_viste[:-1])  # prima, sempre con il cog mancante
     avvisi.assert_awaited_once()
     assert avvisi.await_args.args[1] == "owner_avvio_completato"
+    riletti.assert_awaited_once()  # menzioni cliccabili con gli ID nuovi
     assert gp.giri_in_difficolta() == []  # fermato di proposito: non è un guasto
 
 

@@ -44,6 +44,19 @@ async def avvisa_avvio_incompleto(bot: Any, cog_falliti: list[str], esiti: dict[
     return await avvisa_owner_chiave(bot, "owner_avvio_incompleto", moduli=moduli, sync=_testo_sync(esiti))
 
 
+async def _rileggi_id_comandi(bot: Any) -> None:
+    """Dopo una sync riuscita più tardi gli ID dei comandi possono essere nuovi: le menzioni cliccabili li rileggono."""
+    if not getattr(bot, "is_ready", lambda: False)():
+        return  # al primo collegamento li legge on_ready
+    try:
+        from core.config import config
+        from core.percorsi_comandi import carica_id_comandi
+
+        await carica_id_comandi(bot, config.MAIN_GUILD_ID if config.is_development else None)
+    except Exception:  # noqa: BLE001 - le menzioni restano quelle di prima, il bot va avanti
+        logger.warning("ID dei comandi non riletti dopo la ripresa dell'avvio.", exc_info=True)
+
+
 def avvia_ripresa_avvio(bot: Any, cog_falliti: list[str], sincronizza: Sincronizza):
     """
     Un giro che ogni minuto (con pause crescenti se continua a fallire) ricarica i cog
@@ -60,6 +73,7 @@ def avvia_ripresa_avvio(bot: Any, cog_falliti: list[str], sincronizza: Sincroniz
         if avvio_incompleto(mancanti, esiti):
             raise RuntimeError(f"avvio ancora incompleto: cog {mancanti}, sync {_testo_sync(esiti)}")
         _riprova_avvio.stop()
+        await _rileggi_id_comandi(bot)
         await avvisa_owner_chiave(bot, "owner_avvio_completato")
 
     _riprova_avvio.start()
