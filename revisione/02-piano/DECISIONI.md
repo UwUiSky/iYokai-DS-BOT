@@ -2000,3 +2000,15 @@ sfoltite e riorganizzate, menu del tasto destro con funzioni in più, pannelli i
 5. si fa dopo il bot e la base di iYokai Desktop; prima del codice, il disegno (interfaccia, impostazioni tolte,
    menu) va approvato dall'owner. Nota: gira dentro il client (Chromium), quindi non è più leggera; il programma
    leggero resta iYokai Desktop.
+
+## D157 — iYokai Desktop: la finestra (blocco DK1, #108), 30/11/2026, approvata dall'owner
+
+Regola assoluta, invariata (D155): mai il token dell'account Discord, mai selfbot, mai azioni a nome della persona; il programma parla solo con l'API del bot e con il canale locale ufficiale del client. Scelte:
+- **PySide6 con Qt Widgets, non QML.** Una sola lingua (Python), nessun motore QML da impacchettare (l'exe è più piccolo e Nuitka più semplice), le pagine si provano con pytest-qt come oggetti normali. La proposta diceva «QML»: si passa ai Widgets perché la finestra è fatta di elenchi, moduli e bottoni; QML si riconsidera solo per widget e overlay (fase 4). Tema con i colori del marchio, mai bianco puro.
+- **La finestra non ha logica sua**: usa `Programma` di `libreria.py`. Il lavoro di rete gira in un filo a parte e l'esito torna alla finestra; gli avvisi si ascoltano con l'attesa lunga (3 richieste al minuto), il riepilogo con l'ETag ogni minuto.
+- **Pagine:** Home, Avvisi, Stato, Strumenti, Dispositivi, Impostazioni; alla prima apertura la pagina di collegamento con il codice breve. Gli avvisi «letti» si ricordano solo su questo PC (ultimi 500); «Non disturbare» tiene gli avvisi nell'elenco ma spegne le notifiche.
+- **Solo Windows, dietro un controllo della piattaforma:** notifiche native con «Apri» e «Segna letto» (windows-toasts, ripiego sui messaggi della barra), tasti globali con `RegisterHotKey` (servono Ctrl, Alt o Win più un tasto: col solo Maiusc si ruberebbe la digitazione; mai hook della tastiera), avvio con Windows con `HKCU\...\Run` (spento di base, solo per l'utente). Istanza unica con un canale locale per persona. Chiudere la finestra la nasconde nella barra; senza barra chiude.
+- **Testi del programma nelle 10 lingue del bot** in `desktop/iyokai_desktop/lingue/*.json`, separati dai locales del bot (il programma non importa `core/` né `cogs/`). La lingua si sceglie nelle impostazioni (prima solo it/en). La riga di comando resta in it/en.
+- **Costruzione:** Nuitka standalone + installatore Inno Setup per utente (senza amministratore), flusso GitHub Actions su Windows con `gui --autotest`. **Firma spenta**: l'owner per ora non firma. SignPath Foundation (gratuita) vuole che tutto il progetto sia open source, quindi oggi non è adatta; il Microsoft Store firma per te ma cambia installazione e aggiornamenti. Dettagli in `desktop/costruzione/FIRMA.md`.
+Cambia per l'owner: nuovo comando `python -m iyokai_desktop gui` e una nuova cartella `desktop/costruzione/`; l'exe non firmato mostra l'avviso di SmartScreen al primo avvio.
+

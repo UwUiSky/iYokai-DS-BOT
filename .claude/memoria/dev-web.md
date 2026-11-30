@@ -1,5 +1,11 @@
 # Memoria di dev-web
 
+## Aggiornata (ultima)
+30/11/2026 · ramo `feat/desktop-finestra` (DK1, #108, D157) · finestra PySide6 (Widgets) fatta, smoke da fare, prova su Windows in `DSK-DK1`.
+- Fatto: `desktop/iyokai_desktop/gui/` (app, finestra, contesto, esecutore, tray, windows, ascolto, istanza, tema, pagine/*), `testi.py` + `lingue/*.json` (150 chiavi x 10 lingue, generate da uno script nello scratchpad: ora si modificano a mano), `costruzione/` (Nuitka, Inno, firma spenta, FIRMA.md), workflow `.github/workflows/desktop-windows.yml`, `requisiti-gui|prove-gui|costruzione.txt`. Test: `test_desktop_gui_finestra` (richiede PySide6 e pytest-qt: si salta senza), `test_desktop_gui_impostazioni`, `test_desktop_gui_cricchetti`.
+- Prossimo passo: popup di traduzione al posto del messaggio nella barra, produttori di avvisi per Desktop, WebSocket al posto del long-poll, aggiornamenti firmati, icona .ico per l'exe.
+- Cose imparate: PySide6 sta nella `.venv` della copia (`.venv/bin/python -m pip install PySide6-Essentials pytest-qt`), su Linux servono `libegl1 libgl1`; test Qt con `QT_QPA_PLATFORM=offscreen` e `EsecutoreSincrono`; un `SimpleNamespace` messo al posto del tray va rimesso a None prima della fine del test (closeEvent).
+
 ## Aggiornata
 30/11/2026 · ramo `feat/app-ponte` · blocco B-ponte (#107, D154)
 
