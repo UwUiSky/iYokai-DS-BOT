@@ -841,7 +841,8 @@
   "music": "음악",
   "music-playlist": "음악-플레이리스트",
   "previous": "이전곡",
-  "settimanale": "주간"
+  "settimanale": "주간",
+  "dispositivi": "기기"
  },
  "descrizioni": {
   "admin-ai": "서버 AI(관리): 동의, 제한, 설정집, 지식, 기능, 스태프",
@@ -2183,7 +2184,7 @@
   "radio": "iYokai 라디오: 지금 재생 중인 곡.",
   "radio ora": "iYokai 라디오에서 지금 나오는 곡과 가사 검색 링크.",
   "desktop": "iYokai Desktop 프로그램을 연결하고 알림을 고릅니다.",
-  "desktop collega": "iYokai Desktop 프로그램용 개인 코드를 만듭니다.",
+  "desktop collega": "iYokai Desktop을 연결합니다. 프로그램에 표시된 짧은 코드를 입력하세요.",
   "desktop scollega": "코드를 철회합니다: 프로그램이 더 이상 들어올 수 없습니다.",
   "desktop avvisi": "프로그램에서 멘션과 답장 알림을 켜거나 끕니다.",
   "desktop parole": "알려주는 키워드(쉼표로 구분. 비우면 제거).",
@@ -2194,7 +2195,9 @@
   "admin-bot alias aggiungi": "별칭(명령어의 짧은 이름)을 만들거나 바꿉니다.",
   "admin-bot alias togli": "별칭을 삭제합니다(기본 별칭은 여기서만 꺼집니다).",
   "admin-bot alias elenco": "서버의 별칭을 보여 줍니다.",
-  "admin-bot alias prefisso": "별칭과 사용자 지정 명령어용으로 「!」에 더할 접두사를 보거나 추가합니다."
+  "admin-bot alias prefisso": "별칭과 사용자 지정 명령어용으로 「!」에 더할 접두사를 보거나 추가합니다.",
+  "desktop dispositivi": "iYokai Desktop에 연결된 기기를 확인하고 해제합니다.",
+  "desktop staff": "내가 스태프인 서버에서 기기가 동작할 수 있는 권한을 주거나 뺍니다."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "보스가 나타나는 곳",
@@ -4618,7 +4621,11 @@
   "admin-bot alias togli:alias": "삭제할 별칭(꺼져 있었다면 다시 켜집니다)",
   "admin-bot alias elenco:pagina": "목록 페이지",
   "admin-bot alias prefisso:simbolo": "추가 접두사(기호 1~5개, 예: //). 비우면 현재 값을 표시",
-  "admin-bot alias prefisso:spegni": "예 = 추가 접두사 제거(「!」는 유지)"
+  "admin-bot alias prefisso:spegni": "예 = 추가 접두사 제거(「!」는 유지)",
+  "desktop collega:codice": "프로그램에 표시된 짧은 코드(ABC-DEF). 비우면 직접 붙여 넣을 긴 코드를 만듭니다",
+  "desktop collega:nome": "코드 없이 쓸 때만: 기기 이름(기본: Programma)",
+  "desktop staff:dispositivo": "기기",
+  "desktop staff:acceso": "예: 동작 가능(확인 필요), 아니요: 알림만"
  },
  "menu": {
   "Apri ticket": "티켓 열기",
@@ -5492,7 +5499,8 @@
   "xp_parola": "단어xp",
   "y": "y",
   "youtube_channel_id": "유튜브채널id",
-  "zoom": "줌"
+  "zoom": "줌",
+  "dispositivo": "기기"
  },
  "scelte": {
   "1-18 (x2)": "1-18 (x2)",

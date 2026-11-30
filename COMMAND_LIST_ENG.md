@@ -1,8 +1,8 @@
 # Command list (English) — iYokai
 
-Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:03 UTC from the REAL command tree. English names and descriptions are the ones Discord shows to users with the client in English (`locales/en-US/comandi.json`); the base names in the code are Italian. Regenerate after every commit that adds, removes or renames a command.
+Generated automatically by `scripts/generate_command_list.py` on 2026-11-30 11:27 UTC from the REAL command tree. English names and descriptions are the ones Discord shows to users with the client in English (`locales/en-US/comandi.json`); the base names in the code are Italian. Regenerate after every commit that adds, removes or renames a command.
 
-**Total: 1189 commands in 60 categories.**
+**Total: 1195 commands in 60 categories.**
 
 ## Admin: AI
 
@@ -16,7 +16,6 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/admin-ai dungeon stories`** — How many dungeon stories are ready for the server theme.
 - **`/admin-ai enable`** — Turns the AI on or off in the server (consent required).
 - **`/admin-ai features`** — Turns on automatic features: reply to mentions, flags.
-- **`/admin-ai interruttore`** — Turns one AI feature off or on, one by one.
 - **`/admin-ai knowledge add`** — Adds an entry to the knowledge base.
 - **`/admin-ai knowledge list`** — The knowledge base entries.
 - **`/admin-ai knowledge remove`** — Removes an entry from the knowledge base.
@@ -35,6 +34,7 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/admin-ai status`** — AI status in the server: providers, settings and monthly usage.
 - **`/admin-ai summary preview`** — Shows you the digest as of now, without publishing it.
 - **`/admin-ai summary set`** — Server digest: channel, hour, frequency and channels to read.
+- **`/admin-ai switch`** — Turns one AI feature off or on, one by one.
 - **`/admin-ai translation`** — Automatically translates every message of a channel.
 - **`/admin-ai voice set`** — Voice: on or off, tone and greeting channels.
 - **`/admin-ai voice speak`** — Yokai says an announcement out loud in a channel.
@@ -73,53 +73,53 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 
 ## Admin: automations
 
-- **`/admin-automazioni inneschi add`** — Make a tag run by itself: reaction, interval, schedule, button, role.
-- **`/admin-automazioni inneschi avvia-ora`** — Run a trigger right now, to test it.
-- **`/admin-automazioni inneschi list`** — The triggers of the server.
-- **`/admin-automazioni inneschi remove`** — Remove a trigger.
-- **`/admin-automazioni programma`** — Schedule a safe action for later (role, message, channel unlock): up to 5.
-- **`/admin-automazioni replies clear`** — Delete all the automatic replies of the server.
-- **`/admin-automazioni replies create`** — Creates an automatic reply.
-- **`/admin-automazioni replies delete`** — Deletes an automatic reply.
-- **`/admin-automazioni replies edit`** — Change the reply, mode or limits of an automatic reply.
-- **`/admin-automazioni replies exclude`** — Users, channels and roles that do not trigger a reply (10 per list).
-- **`/admin-automazioni replies global`** — Turn the owner's shared automatic replies on or off in this server.
-- **`/admin-automazioni replies list`** — Shows the server's automatic replies.
-- **`/admin-automazioni replies show`** — Detail of an automatic reply, with the raw text.
-- **`/admin-automazioni script errori`** — The latest 10 errors of a tag's script.
-- **`/admin-automazioni slash list`** — The server's commands and menu entries.
-- **`/admin-automazioni slash menu`** — Right-click menu entries (on a user or a message) that answer with a tag.
-- **`/admin-automazioni slash publish`** — Create a server command that answers with a tag.
-- **`/admin-automazioni slash remove`** — Remove a server command.
+- **`/admin-automations replies clear`** — Delete all the automatic replies of the server.
+- **`/admin-automations replies create`** — Creates an automatic reply.
+- **`/admin-automations replies delete`** — Deletes an automatic reply.
+- **`/admin-automations replies edit`** — Change the reply, mode or limits of an automatic reply.
+- **`/admin-automations replies exclude`** — Users, channels and roles that do not trigger a reply (10 per list).
+- **`/admin-automations replies global`** — Turn the owner's shared automatic replies on or off in this server.
+- **`/admin-automations replies list`** — Shows the server's automatic replies.
+- **`/admin-automations replies show`** — Detail of an automatic reply, with the raw text.
+- **`/admin-automations schedule`** — Schedule a safe action for later (role, message, channel unlock): up to 5.
+- **`/admin-automations script errors`** — The latest 10 errors of a tag's script.
+- **`/admin-automations slash list`** — The server's commands and menu entries.
+- **`/admin-automations slash menu`** — Right-click menu entries (on a user or a message) that answer with a tag.
+- **`/admin-automations slash publish`** — Create a server command that answers with a tag.
+- **`/admin-automations slash remove`** — Remove a server command.
+- **`/admin-automations triggers add`** — Make a tag run by itself: reaction, interval, schedule, button, role.
+- **`/admin-automations triggers list`** — The triggers of the server.
+- **`/admin-automations triggers remove`** — Remove a trigger.
+- **`/admin-automations triggers start-now`** — Run a trigger right now, to test it.
 
 ## Admin: AutoMod
 
 - **`/admin-automod alert`** — Tells people when AutoMod deletes their message.
-- **`/admin-automod calore`** — Heat: rules add points that fade over time; a penalty fires at the threshold.
 - **`/admin-automod cleanup`** — Cleans a channel now and then, by message type.
 - **`/admin-automod exemptions channel-add`** — Exempts a channel from all advanced AutoMod filters.
 - **`/admin-automod exemptions channel-remove`** — Removes a channel's exemption.
 - **`/admin-automod exemptions role-add`** — Exempts a role from all advanced AutoMod filters.
 - **`/admin-automod exemptions role-remove`** — Removes a role's exemption.
 - **`/admin-automod group`** — Turns all rules of a group on or off.
+- **`/admin-automod hate basic`** — Turns the base list of hate slurs on or off.
+- **`/admin-automod hate lockdown`** — Preventive block of hateful phrases.
+- **`/admin-automod hate names`** — Checks nicknames and display names on join and on change.
+- **`/admin-automod hate proof`** — Tests a text against the banned words without acting.
+- **`/admin-automod hate status`** — Shows how the banned words are set up.
+- **`/admin-automod hate warnings`** — How many warnings for hate words lead to a timeout.
+- **`/admin-automod hate word`** — Adds or removes a custom word or an allowed word.
+- **`/admin-automod heat`** — Heat: rules add points that fade over time; a penalty fires at the threshold.
 - **`/admin-automod images`** — Settings for the suspicious image filter.
-- **`/admin-automod liste`** — Opens the AutoMod named lists panel: words and domains.
+- **`/admin-automod lists`** — Opens the AutoMod named lists panel: words and domains.
 - **`/admin-automod log-channel`** — Sets the channel for the advanced AutoMod action log.
 - **`/admin-automod mute-duration`** — Sets the timeout length used by the AutoMod 'mute' action.
-- **`/admin-automod odio base`** — Turns the base list of hate slurs on or off.
-- **`/admin-automod odio lockdown`** — Preventive block of hateful phrases.
-- **`/admin-automod odio names`** — Checks nicknames and display names on join and on change.
-- **`/admin-automod odio proof`** — Tests a text against the banned words without acting.
-- **`/admin-automod odio richiami`** — How many warnings for hate words lead to a timeout.
-- **`/admin-automod odio status`** — Shows how the banned words are set up.
-- **`/admin-automod odio word`** — Adds or removes a custom word or an allowed word.
 - **`/admin-automod reset`** — Resets an AutoMod rule counter.
 - **`/admin-automod rules`** — Opens the AutoMod rules panel: conditions and actions.
 - **`/admin-automod status`** — Shows the current advanced AutoMod filter setup.
 - **`/admin-automod summary`** — AutoMod violations summary for the server, in pages.
 - **`/admin-automod sync`** — Forces a manual sync of the AutoMod rules.
-- **`/admin-automod violazione-togli`** — Removes one violation from the AutoMod log.
-- **`/admin-automod violazioni`** — Shows a user's AutoMod violations, in pages.
+- **`/admin-automod violation-remove`** — Removes one violation from the AutoMod log.
+- **`/admin-automod violations`** — Shows a user's AutoMod violations, in pages.
 - **`/admin-automod words add`** — Adds a banned word.
 - **`/admin-automod words list`** — Shows the configured banned words.
 - **`/admin-automod words remove`** — Removes a banned word.
@@ -182,10 +182,14 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 
 ## Admin: bot setup
 
+- **`/admin-bot alias add`** — Creates or changes an alias: a short name for a command.
+- **`/admin-bot alias list`** — Shows the server's aliases.
+- **`/admin-bot alias prefix`** — Shows or adds a prefix next to «!» for aliases and custom commands.
+- **`/admin-bot alias remove`** — Removes an alias (a built-in one is only turned off here).
 - **`/admin-bot language set`** — Sets this server's language.
 - **`/admin-bot language show`** — Shows the language set for this server.
 - **`/admin-bot policy channels`** — Where the bot answers commands.
-- **`/admin-bot policy comando`** — Turns a single command off or on again.
+- **`/admin-bot policy command`** — Turns a single command off or on again.
 - **`/admin-bot policy diagnosis`** — Finds out why a command does not work here.
 - **`/admin-bot policy ignore`** — The bot ignores a role or a user.
 - **`/admin-bot policy list`** — Shows the command policy and, if you want, clears a list.
@@ -193,7 +197,7 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/admin-bot premium appearance`** — The bot's avatar, banner and description in this server (premium).
 - **`/admin-bot premium assign`** — Puts one of your premium seats on this server.
 - **`/admin-bot premium branding`** — Use a bot with your own name and avatar (premium).
-- **`/admin-bot premium chiave`** — Use your own AI API key: it gives the VIP level.
+- **`/admin-bot premium key`** — Use your own AI API key: it gives the VIP level.
 - **`/admin-bot premium redeem`** — Redeems a premium code for this server.
 - **`/admin-bot premium remove-seat`** — Removes your premium seat from this server.
 - **`/admin-bot premium status`** — Shows how premium is unlocked in this server.
@@ -209,7 +213,7 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/admin-bot-config clean-up`** — Deleted channels and roles: what will be cleaned from the settings and when (after 7 days).
 - **`/admin-bot-config export`** — Exports this server's configuration to a file.
 - **`/admin-bot-config history`** — Shows the latest configuration changes.
-- **`/admin-bot-config import`** — Imports a configuration from a file exported with /admin-bot config export.
+- **`/admin-bot-config import`** — Imports a configuration from a file exported with /admin-bot-config export.
 - **`/admin-bot-config permissions`** — Shows a member's permission level and why.
 - **`/admin-bot-config replies`** — Bot replies: private, deleted after a while, colours.
 - **`/admin-bot-config report-channel`** — Sets the reports channel.
@@ -272,30 +276,30 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 ## Admin: games
 
 - **`/admin-games auto remove-photo`** — Remove the photo of a member's car (one or all).
-- **`/admin-games battitura add`** — Add a typing text (window).
-- **`/admin-games battitura list`** — The server's typing texts.
-- **`/admin-games battitura remove`** — Remove a typing text.
 - **`/admin-games canvas block`** — Block a person from the pixel canvas.
 - **`/admin-games canvas remove-user`** — Remove from the canvas all pixels placed by a person.
 - **`/admin-games canvas reset`** — Empty the whole server pixel canvas.
 - **`/admin-games canvas settings`** — Wait, cost to skip it and public page of the canvas.
 - **`/admin-games canvas unblock`** — Unblock a person from the pixel canvas.
-- **`/admin-games cards pacchetti`** — Which card packs are turned on in the server.
+- **`/admin-games cards packs`** — Which card packs are turned on in the server.
 - **`/admin-games counting channel`** — Pick the channels where people count (up to 10) and how.
 - **`/admin-games counting import`** — Bring scores from a CSV or JSON file into a channel.
 - **`/admin-games counting milestone`** — Role or message when the count hits a number.
 - **`/admin-games counting rules`** — Punishment after a mistake and role of the last counter.
-- **`/admin-games punteggi reset`** — Reset the scores of a game (with confirmation).
+- **`/admin-games phone block`** — Block or unblock a person or another server from the phone.
+- **`/admin-games phone channel`** — The server's phone channel.
+- **`/admin-games phone consent`** — Turn the phone on or off: off by default.
+- **`/admin-games phone log`** — The server's latest calls: only servers, time and length.
 - **`/admin-games quiz list`** — The quiz questions uploaded by the server.
 - **`/admin-games quiz load`** — Upload quiz questions from a CSV or JSON file.
 - **`/admin-games quiz remove`** — Remove a question uploaded by the server.
 - **`/admin-games quiz rules`** — Quiz rules: points, time, answer shown, bot plays.
-- **`/admin-games servizi`** — Turn the external services on or off: Lemmy images and GIF search.
-- **`/admin-games sospensione`** — Suspend a person from the games, restore them or rule on their appeal.
-- **`/admin-games telefono block`** — Block or unblock a person or another server from the phone.
-- **`/admin-games telefono channel`** — The server's phone channel.
-- **`/admin-games telefono consenso`** — Turn the phone on or off: off by default.
-- **`/admin-games telefono log`** — The server's latest calls: only servers, time and length.
+- **`/admin-games scores reset`** — Reset the scores of a game (with confirmation).
+- **`/admin-games services`** — Turn the external services on or off: Lemmy images and GIF search.
+- **`/admin-games suspension`** — Suspend a person from the games, restore them or rule on their appeal.
+- **`/admin-games typing add`** — Add a typing text (window).
+- **`/admin-games typing list`** — The server's typing texts.
+- **`/admin-games typing remove`** — Remove a typing text.
 
 ## Admin: giveaways
 
@@ -348,22 +352,22 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 
 ## Admin: XP gain
 
-- **`/admin-livelli-guadagno channels`** — XP everywhere except excluded channels, or only in the channels of the list.
-- **`/admin-livelli-guadagno commands`** — Turns XP for using slash commands on or off (off by default).
-- **`/admin-livelli-guadagno contexts`** — Whether threads, forum posts and voice channel chat give XP.
-- **`/admin-livelli-guadagno formula`** — Picks the level curve and recalculates everyone's levels.
-- **`/admin-livelli-guadagno messages`** — XP per message: fixed or per word, plus a bonus for long messages or images.
-- **`/admin-livelli-guadagno prefixes`** — Other bots' prefixes: messages starting with them give no XP.
-- **`/admin-livelli-guadagno reactions`** — XP for reactions added and received (off by default).
-- **`/admin-livelli-guadagno voice`** — Voice XP: minimum people in the channel and anti-farm check.
+- **`/admin-levels-earnings channels`** — XP everywhere except excluded channels, or only in the channels of the list.
+- **`/admin-levels-earnings commands`** — Turns XP for using slash commands on or off (off by default).
+- **`/admin-levels-earnings contexts`** — Whether threads, forum posts and voice channel chat give XP.
+- **`/admin-levels-earnings formula`** — Picks the level curve and recalculates everyone's levels.
+- **`/admin-levels-earnings messages`** — XP per message: fixed or per word, plus a bonus for long messages or images.
+- **`/admin-levels-earnings prefixes`** — Other bots' prefixes: messages starting with them give no XP.
+- **`/admin-levels-earnings reactions`** — XP for reactions added and received (off by default).
+- **`/admin-levels-earnings voice`** — Voice XP: minimum people in the channel and anti-farm check.
 
 ## Admin: reputation
 
-- **`/admin-livelli-rep delete`** — Reset the reputation of a member to zero.
-- **`/admin-livelli-rep reset`** — Reset the reputation of the whole server (needs the confirmation word).
-- **`/admin-livelli-rep reward`** — Roles given at a reputation threshold (no threshold: the list).
-- **`/admin-livelli-rep set`** — Set the reputation points of a member.
-- **`/admin-livelli-rep settings`** — Turn reputation on and choose name, pause, limits, roles and "thanks".
+- **`/admin-levels-rep delete`** — Reset the reputation of a member to zero.
+- **`/admin-levels-rep reset`** — Reset the reputation of the whole server (needs the confirmation word).
+- **`/admin-levels-rep reward`** — Roles given at a reputation threshold (no threshold: the list).
+- **`/admin-levels-rep set`** — Set the reputation points of a member.
+- **`/admin-levels-rep settings`** — Turn reputation on and choose name, pause, limits, roles and "thanks".
 
 ## Admin: log
 
@@ -407,22 +411,22 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 
 ## Admin: tags
 
-- **`/admin-messaggi-tag actions`** — Safe actions of a tag: role, message, reaction (up to 3).
-- **`/admin-messaggi-tag alias`** — Alternative names of a tag (up to 3).
-- **`/admin-messaggi-tag blocks`** — Block a tag for a role, a channel or a user (up to 10 per list).
-- **`/admin-messaggi-tag create`** — Creates a custom command.
-- **`/admin-messaggi-tag creators`** — Pick the role of who can create their own tags with /tag crea.
-- **`/admin-messaggi-tag delete`** — Deletes a custom command.
-- **`/admin-messaggi-tag edit`** — Edits a custom command.
-- **`/admin-messaggi-tag export`** — Export the server's tags to a code or a file.
-- **`/admin-messaggi-tag groups`** — Rules per tag group: one channel and/or a required role.
-- **`/admin-messaggi-tag import`** — Import tags from a code or a JSON file.
-- **`/admin-messaggi-tag info`** — Card of a tag: author, uses, alternative names and raw text.
-- **`/admin-messaggi-tag list`** — Shows the server's custom commands.
-- **`/admin-messaggi-tag options`** — How a tag behaves: permission, target, where it replies.
-- **`/admin-messaggi-tag prefix`** — Picks the prefix to use commands by typing in the channel.
-- **`/admin-messaggi-tag replace`** — Change a text in all tags, after a preview.
-- **`/admin-messaggi-tag replies`** — Give a tag up to 5 replies, each with its weight.
+- **`/admin-messages-tag actions`** — Safe actions of a tag: role, message, reaction (up to 3).
+- **`/admin-messages-tag alias`** — Alternative names of a tag (up to 3).
+- **`/admin-messages-tag blocks`** — Block a tag for a role, a channel or a user (up to 10 per list).
+- **`/admin-messages-tag create`** — Creates a custom command.
+- **`/admin-messages-tag creators`** — Pick the role of who can create their own tags with /utility-server tag create.
+- **`/admin-messages-tag delete`** — Deletes a custom command.
+- **`/admin-messages-tag edit`** — Edits a custom command.
+- **`/admin-messages-tag export`** — Export the server's tags to a code or a file.
+- **`/admin-messages-tag groups`** — Rules per tag group: one channel and/or a required role.
+- **`/admin-messages-tag import`** — Import tags from a code or a JSON file.
+- **`/admin-messages-tag info`** — Card of a tag: author, uses, alternative names and raw text.
+- **`/admin-messages-tag list`** — Shows the server's custom commands.
+- **`/admin-messages-tag options`** — How a tag behaves: permission, target, where it replies.
+- **`/admin-messages-tag prefix`** — Adds a prefix next to «!» to use commands by typing in the channel.
+- **`/admin-messages-tag replace`** — Change a text in all tags, after a preview.
+- **`/admin-messages-tag replies`** — Give a tag up to 5 replies, each with its weight.
 
 ## Admin: modules
 
@@ -441,7 +445,7 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/admin-modules counters reset`** — Stops updating all counters (the channels stay).
 - **`/admin-modules polls weights`** — Give a weight to the vote of a role in polls (max 25 roles).
 - **`/admin-modules quotes action`** — Export, import or delete the quotes (JSON).
-- **`/admin-modules starboard disattiva`** — Turns the board off.
+- **`/admin-modules starboard disable`** — Turns the board off.
 - **`/admin-modules starboard excluded`** — Channels that never reach the board (up to 25).
 - **`/admin-modules starboard set`** — Picks the board channel and the star threshold.
 - **`/admin-modules starboard status`** — How the board is set up.
@@ -449,8 +453,8 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/admin-modules statistics diagnosis`** — Why are the statistics not counting?
 - **`/admin-modules statistics export`** — Exports statistics, counters and rules to a ZIP file.
 - **`/admin-modules statistics list`** — Show the statistics rules and exclusions.
-- **`/admin-modules statistics ruolo-aggiungi`** — Give a role to active members and remove it when they stop.
-- **`/admin-modules statistics ruolo-elimina`** — Delete an activity role rule.
+- **`/admin-modules statistics role-assign`** — Give a role to active members and remove it when they stop.
+- **`/admin-modules statistics role-delete`** — Delete an activity role rule.
 - **`/admin-modules statistics settings`** — Statistics filters: channels, members, roles, who can view them.
 
 ## Admin: music
@@ -458,16 +462,16 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/admin-music request-channel`** — Channel where typing a title queues it, with the player.
 - **`/admin-music settings`** — Changes the server's music settings.
 - **`/admin-music share-sound`** — Choose whether this server's sounds can be used elsewhere and vice versa.
+- **`/admin-music sound-roles`** — Who can use a sound: allowed or banned roles.
 - **`/admin-music summary`** — Shows all the server's music settings.
-- **`/admin-music suono-ruoli`** — Who can use a sound: allowed or banned roles.
 
 ## Admin: roles
 
 - **`/admin-roles auto add`** — Adds a role given automatically to new members.
 - **`/admin-roles auto list`** — Shows the server's automatic roles.
 - **`/admin-roles auto remember-roles`** — Choose which roles are given back to returning members and which never are.
+- **`/admin-roles auto remind`** — Gives roles back to people who leave and rejoin within a set time.
 - **`/admin-roles auto remove`** — Removes a role given automatically to new members.
-- **`/admin-roles auto ricorda`** — Gives roles back to people who leave and rejoin within a set time.
 - **`/admin-roles auto sync`** — Give the automatic roles to members already in the server too.
 - **`/admin-roles bulk`** — Give or remove a role to many members at once, with filters.
 - **`/admin-roles bulk-stop`** — Stop the bulk operation in progress.
@@ -520,8 +524,8 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/admin-security heatmap`** — Shows which roles have critical permissions and who holds them.
 - **`/admin-security net ban`** — Optional ban network: join, choose proposal or automatic, undo.
 - **`/admin-security net settings`** — Protection network: alerts from other servers and safety timeout.
-- **`/admin-security net timeout-togli`** — Removes the timeout the network put on a compromised account.
-- **`/admin-security panic configura`** — Panic settings: notified roles, excluded categories, unlock, rules.
+- **`/admin-security net timeout-remove`** — Removes the timeout the network put on a compromised account.
+- **`/admin-security panic configure`** — Panic settings: notified roles, excluded categories, unlock, rules.
 - **`/admin-security panic enable`** — Turn panic on: full lockdown with the emergency rules.
 - **`/admin-security panic remove`** — Turn panic off and reopen the server as it was.
 - **`/admin-security panic status`** — Show whether the server is locked and the panic settings.
@@ -530,53 +534,53 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 
 ## Admin: anti-nuke
 
-- **`/admin-sicurezza-antinuke canale-allarmi`** — Choose where Anti-Nuke alarms are sent (channel or forum).
-- **`/admin-sicurezza-antinuke cases`** — Log of stopped attacks: list or detail of a case.
-- **`/admin-sicurezza-antinuke enable`** — Turns Anti-Nuke on or off.
-- **`/admin-sicurezza-antinuke guards`** — Guards on single actions: role permissions, roles to members, links, bots.
-- **`/admin-sicurezza-antinuke limits`** — Sets the detection threshold for a category.
-- **`/admin-sicurezza-antinuke punish-action`** — What to do to the author of a mass destructive action.
-- **`/admin-sicurezza-antinuke recovery`** — Turns automatic re-creation of channels/roles deleted during an attack on or off.
-- **`/admin-sicurezza-antinuke release`** — Lifts the quarantine of a case's author and gives their roles back.
-- **`/admin-sicurezza-antinuke status`** — Shows the current Anti-Nuke setup.
-- **`/admin-sicurezza-antinuke trusted-add`** — Exempts a user, bot or webhook from Anti-Nuke checks.
-- **`/admin-sicurezza-antinuke trusted-list`** — Lists who is exempt from Anti-Nuke checks and with which limits.
-- **`/admin-sicurezza-antinuke trusted-remove`** — Removes a user, bot or webhook from the Anti-Nuke trusted list.
+- **`/admin-security-antinuke alarm-channel`** — Choose where Anti-Nuke alarms are sent (channel or forum).
+- **`/admin-security-antinuke cases`** — Log of stopped attacks: list or detail of a case.
+- **`/admin-security-antinuke enable`** — Turns Anti-Nuke on or off.
+- **`/admin-security-antinuke guards`** — Guards on single actions: role permissions, roles to members, links, bots.
+- **`/admin-security-antinuke limits`** — Sets the detection threshold for a category.
+- **`/admin-security-antinuke punish-action`** — What to do to the author of a mass destructive action.
+- **`/admin-security-antinuke recovery`** — Turns automatic re-creation of channels/roles deleted during an attack on or off.
+- **`/admin-security-antinuke release`** — Lifts the quarantine of a case's author and gives their roles back.
+- **`/admin-security-antinuke status`** — Shows the current Anti-Nuke setup.
+- **`/admin-security-antinuke trusted-add`** — Exempts a user, bot or webhook from Anti-Nuke checks.
+- **`/admin-security-antinuke trusted-list`** — Lists who is exempt from Anti-Nuke checks and with which limits.
+- **`/admin-security-antinuke trusted-remove`** — Removes a user, bot or webhook from the Anti-Nuke trusted list.
 
 ## Admin: anti-raid
 
-- **`/admin-sicurezza-antiraid account-age`** — Minimum account age to not be considered suspicious.
-- **`/admin-sicurezza-antiraid alert-channel`** — Channel for security alerts (Anti-Raid + Anti-Nuke).
-- **`/admin-sicurezza-antiraid avatar-check`** — Turns missing-avatar detection on or off.
-- **`/admin-sicurezza-antiraid banned-names`** — Words or patterns (with *) banned in the names of new members.
-- **`/admin-sicurezza-antiraid enable`** — Turns Anti-Raid on or off.
-- **`/admin-sicurezza-antiraid join-filter`** — Action for a join filter (works outside a raid too).
-- **`/admin-sicurezza-antiraid join-rate`** — Sets the join limit in a time window.
-- **`/admin-sicurezza-antiraid level`** — Alert levels: normal, alert, high, lockdown.
-- **`/admin-sicurezza-antiraid list`** — File with every raid account from the last hours.
-- **`/admin-sicurezza-antiraid lockdown-action`** — What to do when a raid is detected.
-- **`/admin-sicurezza-antiraid ping-roles`** — Staff roles pinged on the first raid alert (empty: none).
-- **`/admin-sicurezza-antiraid quarantine-hold`** — Stops untrusted people from lifting quarantine by hand.
-- **`/admin-sicurezza-antiraid release`** — Lifts a member's quarantine (the right way, with the lock on).
-- **`/admin-sicurezza-antiraid report`** — Report an undetected raid to the bot team.
-- **`/admin-sicurezza-antiraid signals`** — Raid signals on the latest joins and action on earlier joiners.
-- **`/admin-sicurezza-antiraid status`** — Shows the current Anti-Raid setup.
-- **`/admin-sicurezza-antiraid username-check`** — Turns suspicious username pattern detection on or off.
+- **`/admin-security-antiraid account-age`** — Minimum account age to not be considered suspicious.
+- **`/admin-security-antiraid alert-channel`** — Channel for security alerts (Anti-Raid + Anti-Nuke).
+- **`/admin-security-antiraid avatar-check`** — Turns missing-avatar detection on or off.
+- **`/admin-security-antiraid banned-names`** — Words or patterns (with *) banned in the names of new members.
+- **`/admin-security-antiraid enable`** — Turns Anti-Raid on or off.
+- **`/admin-security-antiraid join-filter`** — Action for a join filter (works outside a raid too).
+- **`/admin-security-antiraid join-rate`** — Sets the join limit in a time window.
+- **`/admin-security-antiraid level`** — Alert levels: normal, alert, high, lockdown.
+- **`/admin-security-antiraid list`** — File with every raid account from the last hours.
+- **`/admin-security-antiraid lockdown-action`** — What to do when a raid is detected.
+- **`/admin-security-antiraid ping-roles`** — Staff roles pinged on the first raid alert (empty: none).
+- **`/admin-security-antiraid quarantine-hold`** — Stops untrusted people from lifting quarantine by hand.
+- **`/admin-security-antiraid release`** — Lifts a member's quarantine (the right way, with the lock on).
+- **`/admin-security-antiraid report`** — Report an undetected raid to the bot team.
+- **`/admin-security-antiraid signals`** — Raid signals on the latest joins and action on earlier joiners.
+- **`/admin-security-antiraid status`** — Shows the current Anti-Raid setup.
+- **`/admin-security-antiraid username-check`** — Turns suspicious username pattern detection on or off.
 
 ## Admin: verification
 
-- **`/admin-sicurezza-verifica attempts`** — A user's verification attempts.
-- **`/admin-sicurezza-verifica blacklist-add`** — Adds a user to the blacklist.
-- **`/admin-sicurezza-verifica blacklist-remove`** — Removes a user from the blacklist.
-- **`/admin-sicurezza-verifica manual`** — Verifies a member by hand, with no checks.
-- **`/admin-sicurezza-verifica options`** — "Unverified" role and extra roles.
-- **`/admin-sicurezza-verifica panel`** — Publishes the verification panel.
-- **`/admin-sicurezza-verifica send`** — Sends a member the message to verify again.
-- **`/admin-sicurezza-verifica setup`** — Sets up Verify.
-- **`/admin-sicurezza-verifica statistics`** — Joins, leaves, captchas and verifications.
-- **`/admin-sicurezza-verifica timing`** — Reminder, time limit, action on failures, verification only for suspicious accounts.
-- **`/admin-sicurezza-verifica whitelist-add`** — Adds a user to the whitelist.
-- **`/admin-sicurezza-verifica whitelist-remove`** — Removes a user from the whitelist.
+- **`/admin-security-verification attempts`** — A user's verification attempts.
+- **`/admin-security-verification blacklist-add`** — Adds a user to the blacklist.
+- **`/admin-security-verification blacklist-remove`** — Removes a user from the blacklist.
+- **`/admin-security-verification manual`** — Verifies a member by hand, with no checks.
+- **`/admin-security-verification options`** — "Unverified" role and extra roles.
+- **`/admin-security-verification panel`** — Publishes the verification panel.
+- **`/admin-security-verification send`** — Sends a member the message to verify again.
+- **`/admin-security-verification setup`** — Sets up Verify.
+- **`/admin-security-verification statistics`** — Joins, leaves, captchas and verifications.
+- **`/admin-security-verification timing`** — Reminder, time limit, action on failures, verification only for suspicious accounts.
+- **`/admin-security-verification whitelist-add`** — Adds a user to the whitelist.
+- **`/admin-security-verification whitelist-remove`** — Removes a user from the whitelist.
 
 ## Admin: tickets
 
@@ -589,7 +593,7 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/admin-tickets labels add`** — Creates a colored label for tickets (max 25).
 - **`/admin-tickets labels list`** — Lists the ticket labels.
 - **`/admin-tickets labels remove`** — Removes a label (it disappears from tickets that have it).
-- **`/admin-tickets limite`** — How many open tickets each user can have at once (default 1).
+- **`/admin-tickets limit`** — How many open tickets each user can have at once (default 1).
 - **`/admin-tickets log`** — Which ticket actions go to the log, and in which channel.
 - **`/admin-tickets modmail block`** — Blocks or unblocks a user from ModMail.
 - **`/admin-tickets modmail enable`** — Turns ModMail (tickets in DM) on or off.
@@ -613,7 +617,6 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 
 - **`/admin-ticket-options access`** — Who can open: per-role rules, read from the top.
 - **`/admin-ticket-options alerts`** — Who to ping on opening and pinned first message.
-- **`/admin-ticket-options attesa`** — Moves tickets waiting for the user to a category.
 - **`/admin-ticket-options channel`** — Channel name, fallback categories and tickets as private threads.
 - **`/admin-ticket-options claiming`** — Claiming: category, exclusivity, auto-assignment.
 - **`/admin-ticket-options closing`** — Confirmation before closing and who can close.
@@ -623,22 +626,23 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/admin-ticket-options permissions`** — User permissions, observers, roles while open, staff team.
 - **`/admin-ticket-options rules`** — Rules: if nobody writes for N minutes, close, delete or send a message.
 - **`/admin-ticket-options show`** — All the options of a panel.
+- **`/admin-ticket-options waiting`** — Moves tickets waiting for the user to a category.
 
 ## Admin: ticket panels
 
-- **`/admin-ticket-pannelli appearance`** — Button colour, menu text and opening message of a panel.
-- **`/admin-ticket-pannelli create`** — Creates a ticket panel.
-- **`/admin-ticket-pannelli duplica`** — Duplicate a configured panel, or copy a canned reply to another panel.
-- **`/admin-ticket-pannelli form-add`** — Adds a question to the form (max 5).
-- **`/admin-ticket-pannelli form-copy`** — Copies a panel's form to another (replaces its questions).
-- **`/admin-ticket-pannelli form-remove`** — Removes a question from the form.
-- **`/admin-ticket-pannelli form-show`** — Shows the questions of a panel's form.
-- **`/admin-ticket-pannelli list`** — Lists the server's ticket panels.
-- **`/admin-ticket-pannelli publish`** — Publishes the buttons of one or more panels here.
-- **`/admin-ticket-pannelli reason-add`** — Adds a ready-made reason to the panel (max 24).
-- **`/admin-ticket-pannelli reason-remove`** — Removes a ready-made reason (no number: lists them).
-- **`/admin-ticket-pannelli remove`** — Deletes a panel and its form.
-- **`/admin-ticket-pannelli template`** — Imports a ready-made panel template (form, reasons, answers).
+- **`/admin-ticket-panels appearance`** — Button colour, menu text and opening message of a panel.
+- **`/admin-ticket-panels create`** — Creates a ticket panel.
+- **`/admin-ticket-panels duplicate`** — Duplicate a configured panel, or copy a canned reply to another panel.
+- **`/admin-ticket-panels form-add`** — Adds a question to the form (max 5).
+- **`/admin-ticket-panels form-copy`** — Copies a panel's form to another (replaces its questions).
+- **`/admin-ticket-panels form-remove`** — Removes a question from the form.
+- **`/admin-ticket-panels form-show`** — Shows the questions of a panel's form.
+- **`/admin-ticket-panels list`** — Lists the server's ticket panels.
+- **`/admin-ticket-panels publish`** — Publishes the buttons of one or more panels here.
+- **`/admin-ticket-panels reason-add`** — Adds a ready-made reason to the panel (max 24).
+- **`/admin-ticket-panels reason-remove`** — Removes a ready-made reason (no number: lists them).
+- **`/admin-ticket-panels remove`** — Deletes a panel and its form.
+- **`/admin-ticket-panels template`** — Imports a ready-made panel template (form, reasons, answers).
 
 ## Admin: temporary voice
 
@@ -688,8 +692,10 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/bookmarks list`** — Shows your bookmarks, newest first.
 - **`/bookmarks remove`** — Removes a bookmark.
 - **`/desktop alerts`** — Turns mention and reply alerts on or off.
-- **`/desktop connect`** — Creates the personal code for the iYokai Desktop program.
+- **`/desktop connect`** — Connects iYokai Desktop: type the short code the program shows.
+- **`/desktop devices`** — The devices connected to iYokai Desktop: view and disconnect them.
 - **`/desktop disconnect`** — Revokes the code: the program can no longer sign in.
+- **`/desktop staff`** — Gives or removes a device's permission to act on servers where you are staff.
 - **`/desktop status`** — How iYokai Desktop is connected and which alerts you have.
 - **`/desktop words`** — The keywords that alert you (comma separated; empty removes them).
 - **`/find`** — Find an iYokai App feature: commands and message menus.
@@ -737,14 +743,14 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/settings profile`** — Others see your global profile (level, clans, medals).
 - **`/settings replies`** — Command replies are seen only by you, or by everyone.
 - **`/settings show`** — Your current settings.
-- **`/strumenti calcola`** — Calculates an expression, e.g. (2+3)*4 or sqrt(16).
-- **`/strumenti color`** — Shows a colour in HEX, RGB and HSL.
-- **`/strumenti converti`** — Converts lengths, weights, volumes, speeds, data and temperatures.
-- **`/strumenti fuso`** — What time it is in another time zone.
-- **`/strumenti qr`** — Makes a QR code from a text or link.
 - **`/support list`** — Your latest support requests.
 - **`/support open`** — Open a support request with the iYokai staff.
 - **`/support reply`** — Write to the staff in your open request.
+- **`/tools calculate`** — Calculates an expression, e.g. (2+3)*4 or sqrt(16).
+- **`/tools color`** — Shows a colour in HEX, RGB and HSL.
+- **`/tools convert`** — Converts lengths, weights, volumes, speeds, data and temperatures.
+- **`/tools qr`** — Makes a QR code from a text or link.
+- **`/tools timezone`** — What time it is in another time zone.
 
 ## iYokai NSFW (separate app, age-restricted channels only)
 
@@ -771,9 +777,9 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 
 ## Founder (server owner)
 
-- **`/founder backup automatico`** — Automatic copies of the structure at intervals.
+- **`/founder backup automatic`** — Automatic copies of the structure at intervals.
+- **`/founder backup channel-sync`** — Copies messages between two channels of yours, one way or both.
 - **`/founder backup permissions`** — Who can create and who can load backups (owner only).
-- **`/founder backup sincronia-canali`** — Copies messages between two channels of yours, one way or both.
 - **`/founder backup sync`** — Keeps bans and roles equal with another server of yours.
 - **`/founder moderation immune`** — Roles manual moderation can't touch (owner only).
 
@@ -787,6 +793,9 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/fun joke`** — Tells a random joke.
 - **`/fun measure`** — Measures from 0 to 100% how much of something you choose.
 - **`/fun number`** — A random number in a range.
+- **`/fun phone call`** — Call another random server (off by default).
+- **`/fun phone reattach`** — End the call in progress.
+- **`/fun phone report`** — Report the call, block the other server and hang up.
 - **`/fun prank`** — A harmless prank on a user.
 - **`/fun quotes add`** — Save a quote of the server.
 - **`/fun quotes case`** — Show a random quote: from the server or a famous one.
@@ -795,15 +804,11 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/fun random`** — Would you rather, topic, advice, magic item.
 - **`/fun rate`** — Rates something from 0 to 10.
 - **`/fun ship`** — Computes the compatibility between two users.
-- **`/fun telefono chiama`** — Call another random server (off by default).
-- **`/fun telefono report`** — Report the call, block the other server and hang up.
-- **`/fun telefono riaggancia`** — End the call in progress.
 - **`/fun text`** — Write a text in a special style.
 
 ## Games
 
-- **`/games acronimi`** — Invent phrases that follow the given letters and vote for the best.
-- **`/games battitura`** — Typing race: copy the text shown in the image.
+- **`/games acronyms`** — Invent phrases that follow the given letters and vote for the best.
 - **`/games canvas paint`** — Paint a pixel of the canvas (there is a wait between pixels).
 - **`/games canvas pixel`** — Who painted a pixel and when.
 - **`/games canvas status`** — Your wait, your pixels and what skipping the wait costs.
@@ -824,10 +829,10 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/games counting leaderboard`** — Who counted the most correct numbers.
 - **`/games counting notifyme`** — Get pinged in the channel when the count reaches a number.
 - **`/games daily-dice`** — One roll a day from 1 to 100 and the server board.
+- **`/games deck`** — A 52-card deck for the server: draw, shuffle, check.
 - **`/games guess-the-song`** — Guess the song from a short excerpt, in voice.
 - **`/games ladder`** — Lucky ladder: the higher you climb, the more it pays.
-- **`/games mazzo`** — A 52-card deck for the server: draw, shuffle, check.
-- **`/games minato`** — Minesweeper: open the spoilers and avoid the mines.
+- **`/games minesweeper`** — Minesweeper: open the spoilers and avoid the mines.
 - **`/games play`** — Play your coins: coin flip, dice or slots.
 - **`/games quiz leaderboard`** — Quiz ranking: this week or all-time.
 - **`/games quiz start`** — Start a quiz in the channel.
@@ -837,6 +842,7 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/games smash`** — Smash or pass: an adult AniList character (age-restricted channels only).
 - **`/games spinner`** — Spin the spinner: the longest spin wins.
 - **`/games statistics`** — Your games, wins and losses per game.
+- **`/games typing`** — Typing race: copy the text shown in the image.
 
 ## Pets and fishing
 
@@ -890,12 +896,12 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/games-room bingo`** — Bingo among members: complete a row of your card to win the pot.
 - **`/games-room bomb`** — Cut the right wire: who blows up the bomb is out, the last one wins.
 - **`/games-room cards`** — Turn-based cards: same colour or same number, who runs out of cards wins.
+- **`/games-room drum`** — A drum with a red ball: whoever finds it leaves, the last one takes the pot.
 - **`/games-room fight`** — Fight with up to 6 with your pet: the last one standing takes the pot.
 - **`/games-room hangman`** — Group hangman: guess the word together and win a prize.
 - **`/games-room quiz`** — Timed quiz with a coin prize: five questions, four answers.
 - **`/games-room race`** — Animal race: whoever arrives first takes the pot.
 - **`/games-room roulette`** — Multiplayer roulette: the same stake for everyone, a single spin.
-- **`/games-room tamburo`** — A drum with a red ball: whoever finds it leaves, the last one takes the pot.
 
 ## Help
 
@@ -915,7 +921,7 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/images animal`** — Shows random animal pictures (up to 5).
 - **`/images blur`** — Blurs an image.
 - **`/images effect`** — Avatar effect: rainbow, R.I.P., wanted, pinged, sepia, neon...
-- **`/images fusione`** — Two Pokémon: the fused name and their official images side by side.
+- **`/images fusion`** — Two Pokémon: the fused name and their official images side by side.
 - **`/images gif action`** — An action GIF aimed at a user: hug, kiss, slap...
 - **`/images gif preferences`** — Your GIF preferences: character gender, favourite characters, anime or not.
 - **`/images gif privacy`** — Choose who can send you GIF actions.
@@ -932,7 +938,7 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 
 ## Levels
 
-- **`/level calcola`** — How many messages or voice minutes are missing to reach a level.
+- **`/level calculate`** — How many messages or voice minutes are missing to reach a level.
 - **`/level collection buy`** — Buys a badge or background with your coins.
 - **`/level collection equip`** — Puts a badge or background on your profile (no item removes it).
 - **`/level collection shop`** — Shows badges and backgrounds on sale and the ones you own.
@@ -965,8 +971,8 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/mod-ban appeals timeout`** — Turns appeals on or off for timeouts too.
 - **`/mod-ban ban`** — Permanently bans a member.
 - **`/mod-ban bulk ban`** — Bans several users at once, even outside the server (IDs or mentions).
-- **`/mod-ban bulk entrati`** — Bans or kicks whoever joined in the last minutes (after a confirmation).
 - **`/mod-ban bulk invite`** — Ban or kick everyone who joined with a certain invite (after a confirmation).
+- **`/mod-ban bulk joined`** — Bans or kicks whoever joined in the last minutes (after a confirmation).
 - **`/mod-ban bulk kick`** — Kicks several members at once (IDs or mentions).
 - **`/mod-ban bulk unban`** — Unbans several users at once (IDs).
 - **`/mod-ban kick`** — Kicks a member from the server.
@@ -989,24 +995,24 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/mod-channels slowmode`** — Sets slowmode on a channel or category. With no values: lists channels with slowmode.
 - **`/mod-channels thread`** — Create, archive or delete a thread.
 - **`/mod-channels unlock`** — Unblocks the ability to write in a channel.
+- **`/mod-channels voice deafen`** — Deafens or undeafens a member in voice.
 - **`/mod-channels voice disconnect`** — Disconnects a member from voice.
-- **`/mod-channels voice dove`** — Shows which voice channel a member is in, and asks for an alert when they join.
 - **`/mod-channels voice move`** — Moves a member to another voice channel.
-- **`/mod-channels voice muta`** — Mutes or unmutes a member's microphone in voice.
-- **`/mod-channels voice sordina`** — Deafens or undeafens a member in voice.
-- **`/mod-channels voice sposta-tutti`** — Moves everyone in a voice channel to another one.
+- **`/mod-channels voice move-all`** — Moves everyone in a voice channel to another one.
+- **`/mod-channels voice mute`** — Mutes or unmutes a member's microphone in voice.
+- **`/mod-channels voice where`** — Shows which voice channel a member is in, and asks for an alert when they join.
 
 ## Mod: cases and notes
 
-- **`/mod-cases alerts azzera-tutti`** — Removes the active warns of the whole server (needs Manage Server).
 - **`/mod-cases alerts leaderboard`** — Members with the most active warnings.
 - **`/mod-cases alerts list`** — All active warns in the server, in pages.
 - **`/mod-cases alerts remove`** — Removes a single warning (by case number).
 - **`/mod-cases alerts reset`** — Removes all of a member's active warnings (needs "Manage Server").
+- **`/mod-cases alerts reset-all`** — Removes the active warns of the whole server (needs Manage Server).
 - **`/mod-cases case active`** — Sanctions still running: tempbans, timeouts, mutes, timed locks.
 - **`/mod-cases case chat`** — Sends the log of the channel's last messages saved with a case.
 - **`/mod-cases case delete`** — Deletes a case (needs "Manage Server").
-- **`/mod-cases case durata`** — Changes the duration of a tempban, timeout or mute still in progress.
+- **`/mod-cases case duration`** — Changes the duration of a tempban, timeout or mute still in progress.
 - **`/mod-cases case export`** — Sends a member's cases and notes in a text file.
 - **`/mod-cases case hide`** — Hides a case (it stops counting in rankings and alerts) or restores it.
 - **`/mod-cases case history`** — Shows a member's case history.
@@ -1018,22 +1024,22 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/mod-cases invite`** — Shows what is behind an invite: server, channel, who created it.
 - **`/mod-cases lookup`** — A user's card: dates, cases, notes and risk (even outside the server).
 - **`/mod-cases members`** — Searches the server's members with filters (and can export a CSV).
-- **`/mod-cases motivi add`** — Adds a saved reason, to pick in the "reason" field (needs "Manage Server").
-- **`/mod-cases motivi edit`** — Changes text, severity or sanction of a saved reason (needs "Manage Server").
-- **`/mod-cases motivi list`** — Shows the server's saved reasons.
-- **`/mod-cases motivi remove`** — Removes a saved reason (needs "Manage Server").
 - **`/mod-cases names`** — Shows the names and nicknames a member has had.
 - **`/mod-cases note add`** — Adds a note on a user.
 - **`/mod-cases note clear`** — Deletes all of a member's notes (needs "Manage Server").
 - **`/mod-cases note edit`** — Changes a note's text.
 - **`/mod-cases note list`** — Lists the notes on a user.
 - **`/mod-cases note remove`** — Removes a note (the number is in the notes list).
+- **`/mod-cases reasons add`** — Adds a saved reason, to pick in the "reason" field (needs "Manage Server").
+- **`/mod-cases reasons edit`** — Changes text, severity or sanction of a saved reason (needs "Manage Server").
+- **`/mod-cases reasons list`** — Shows the server's saved reasons.
+- **`/mod-cases reasons remove`** — Removes a saved reason (needs "Manage Server").
 - **`/mod-cases risk`** — A member's risk score, with the reasons. Only an aid to decide.
 - **`/mod-cases workload`** — Staff workload and proposed shifts. Admins only, never public.
 
 ## Mod: sanctions
 
-- **`/mod-sanctions applica`** — Applies the sanction of a saved reason, which you can change before confirming.
+- **`/mod-sanctions apply`** — Applies the sanction of a saved reason, which you can change before confirming.
 - **`/mod-sanctions bulk timeout`** — Times out several members at once (max 28 days).
 - **`/mod-sanctions bulk warn`** — Warns several members at once.
 - **`/mod-sanctions mute`** — Mutes a member with a dedicated role (alternative to timeout).
@@ -1126,20 +1132,6 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 
 ## Music
 
-- **`/music coda clean-up`** — Removes from the queue the tracks of people who left the voice channel.
-- **`/music coda clear`** — Clears the queue without touching the track that is playing.
-- **`/music coda last`** — Removes the last track you added.
-- **`/music coda mine`** — Removes all your tracks from the queue.
-- **`/music coda move`** — Moves a queue track to another position.
-- **`/music coda now`** — Plays a queue track right now, skipping the current one.
-- **`/music coda previews`** — Queues the owner's preview tracks.
-- **`/music coda remove`** — Removes a track from the queue.
-- **`/music coda restore`** — Puts the saved tracks of your voice channel back in the queue (after a restart).
-- **`/music coda search`** — Searches the queue for a track by title.
-- **`/music coda show`** — Shows the playback queue.
-- **`/music coda skip`** — Removes a range of positions and/or one user's tracks from the queue.
-- **`/music coda skip-to`** — Jumps straight to track number N of the queue.
-- **`/music coda top`** — Moves a queue track to the top, right after the current one.
 - **`/music disconnect`** — Disconnects the music bot from the voice channel.
 - **`/music genre`** — Pick a playlist by genre from the menu.
 - **`/music history`** — Shows the latest tracks already played.
@@ -1152,6 +1144,20 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/music pause`** — Pauses playback.
 - **`/music play`** — Plays a song or playlist.
 - **`/music previous`** — Goes back to the previous track.
+- **`/music queue clean-up`** — Removes from the queue the tracks of people who left the voice channel.
+- **`/music queue clear`** — Clears the queue without touching the track that is playing.
+- **`/music queue last`** — Removes the last track you added.
+- **`/music queue mine`** — Removes all your tracks from the queue.
+- **`/music queue move`** — Moves a queue track to another position.
+- **`/music queue now`** — Plays a queue track right now, skipping the current one.
+- **`/music queue previews`** — Queues the owner's preview tracks.
+- **`/music queue remove`** — Removes a track from the queue.
+- **`/music queue restore`** — Puts the saved tracks of your voice channel back in the queue (after a restart).
+- **`/music queue search`** — Searches the queue for a track by title.
+- **`/music queue show`** — Shows the playback queue.
+- **`/music queue skip`** — Removes a range of positions and/or one user's tracks from the queue.
+- **`/music queue skip-to`** — Jumps straight to track number N of the queue.
+- **`/music queue top`** — Moves a queue track to the top, right after the current one.
 - **`/music radio`** — Searches a radio from all over the world and queues it.
 - **`/music resume`** — Resumes paused playback.
 - **`/music shuffle`** — Shuffles the order of the queued tracks.
@@ -1198,19 +1204,18 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/owner blacklist server-add`** — Blocks a server (the bot leaves).
 - **`/owner blacklist server-list`** — Blocked servers.
 - **`/owner blacklist server-remove`** — Removes a server from the blacklist.
-- **`/owner blacklist utente-add`** — Blocks a user from the bot.
-- **`/owner blacklist utente-list`** — Blocked users.
-- **`/owner blacklist utente-remove`** — Removes a user from the blacklist.
+- **`/owner blacklist user-add`** — Blocks a user from the bot.
+- **`/owner blacklist user-list`** — Blocked users.
+- **`/owner blacklist user-remove`** — Removes a user from the blacklist.
 - **`/owner cog load`** — Loads an extension (e.g. cogs.moderation.actions).
 - **`/owner cog reload`** — Reloads an extension, optionally updating it from GitHub or a file.
 - **`/owner cog unload`** — Unloads an extension.
 - **`/owner hate-words`** — Library of hate words.
-- **`/owner immagini-trappola`** — Library of trap images.
 - **`/owner net`** — Blocks servers that report wrongly.
 - **`/owner premium grant`** — Grants premium to a server, or creates a code to redeem.
 - **`/owner premium list`** — Shows the premium status of all modules.
 - **`/owner premium panel`** — Interactive panel to turn premium modules on or off.
-- **`/owner premium piano`** — Plans: limits, prices, discounts, levels given.
+- **`/owner premium plan`** — Plans: limits, prices, discounts, levels given.
 - **`/owner premium revoke`** — Revokes a module's subscription.
 - **`/owner premium status-all`** — Premium status of all the bot's servers.
 - **`/owner premium subscriptions`** — A server's active subscriptions.
@@ -1218,19 +1223,20 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/owner premium whitelist-add`** — Adds a server to the premium whitelist.
 - **`/owner premium whitelist-list`** — Lists the servers in the premium whitelist.
 - **`/owner premium whitelist-remove`** — Removes a server from the premium whitelist.
-- **`/owner privacy approva`** — Runs a deletion request and notifies the user.
-- **`/owner privacy richieste`** — Lists the pending data deletion requests.
-- **`/owner privacy rifiuta`** — Rejects a request and says why.
+- **`/owner privacy approve`** — Runs a deletion request and notifies the user.
+- **`/owner privacy decline`** — Rejects a request and says why.
+- **`/owner privacy requests`** — Lists the pending data deletion requests.
 - **`/owner system announce`** — Sends an announcement to all servers.
-- **`/owner system chiave-soccorso`** — Rescue key to regain control if you lose your account.
 - **`/owner system eval`** — Runs Python code (with confirmation).
 - **`/owner system global-replies`** — Global automatic replies (up to 20).
 - **`/owner system leave-guild`** — The bot leaves a server (no block).
 - **`/owner system memory-status`** — Shows the process's current RAM use.
-- **`/owner system richieste-canale`** — Sets the requests channel (main server only).
+- **`/owner system requests-channel`** — Sets the requests channel (main server only).
+- **`/owner system rescue-key`** — Rescue key to regain control if you lose your account.
 - **`/owner system shell`** — Runs a shell command (with confirmation).
 - **`/owner system stats`** — Global bot statistics.
-- **`/owner system storico-vpn`** — Servers that let a person through, and their IPs (VPN).
+- **`/owner system vpn-history`** — Servers that let a person through, and their IPs (VPN).
+- **`/owner trap-images`** — Library of trap images.
 
 ## Owner: radio
 
@@ -1239,14 +1245,14 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/owner-radio ban-word`** — Words banned in track titles across the whole bot.
 - **`/owner-radio country`** — Country for music searches (default: none).
 - **`/owner-radio folder`** — Owner track folder: list, reread, previews.
-- **`/owner-radio fonti`** — Shows the state of the music sources (on, keys yes/no, paused).
-- **`/owner-radio genre`** — Genre playlists for the /music genere menu.
+- **`/owner-radio genre`** — Genre playlists for the /music genre menu.
 - **`/owner-radio list-tracks`** — Shows the radio playlist.
 - **`/owner-radio log`** — Local Lavalink log tail (no keys).
 - **`/owner-radio nodes`** — Shows each music bot's Lavalink nodes (no passwords).
 - **`/owner-radio reconnect`** — Reconnects the downed Lavalink nodes.
 - **`/owner-radio remove-track`** — Removes a track from the radio playlist.
 - **`/owner-radio source`** — Turns a music source on or off while the bot runs.
+- **`/owner-radio sources`** — Shows the state of the music sources (on, keys yes/no, paused).
 - **`/owner-radio start`** — Joins the shared radio at the point where it is now.
 - **`/owner-radio status`** — How many music players are playing now.
 - **`/owner-radio stop`** — Leaves the radio on this server.
@@ -1270,9 +1276,9 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/ticket release`** — Gives up taking charge of this ticket.
 - **`/ticket remove`** — Removes a user or role from this ticket.
 - **`/ticket rename`** — Renames this ticket.
+- **`/ticket reopen`** — Reopens this closed ticket (if the panel keeps the channel).
 - **`/ticket reply`** — Replies to the user of this ModMail conversation.
 - **`/ticket reset-cooldown`** — Remove a user's cooldown between tickets.
-- **`/ticket riapri`** — Reopens this closed ticket (if the panel keeps the channel).
 - **`/ticket transcript`** — Get the transcript without closing the ticket.
 
 ## Utility
@@ -1292,7 +1298,7 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/utility lookup seniority`** — Oldest or newest accounts, first or last to join.
 - **`/utility lookup server`** — Server card: owner, date, numbers, boosts.
 - **`/utility lookup user`** — Member card: ID, dates and roles.
-- **`/utility mie-sanzioni`** — The sanctions you received in this server (only you see them).
+- **`/utility my-sanctions`** — The sanctions you received in this server (only you see them).
 - **`/utility news`** — The latest news about the bot.
 - **`/utility ping`** — Checks whether iYokai Main is online and its latency.
 - **`/utility privacy delete`** — Request the deletion of your personal data.
@@ -1308,10 +1314,10 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/utility snipe edit`** — Shows the last edited message in this channel.
 - **`/utility snipe message`** — Shows the last deleted message in this channel.
 - **`/utility snipe reaction`** — Shows the last removed reaction in this channel.
-- **`/utility strumenti avatar`** — A member's avatar in large size, of the server or global.
-- **`/utility strumenti characters`** — Unicode name, code and category of the characters in a text.
-- **`/utility strumenti stopwatch`** — A stopwatch with Lap and Stop buttons.
 - **`/utility suggest`** — Suggest an idea for this server.
+- **`/utility tools avatar`** — A member's avatar in large size, of the server or global.
+- **`/utility tools characters`** — Unicode name, code and category of the characters in a text.
+- **`/utility tools stopwatch`** — A stopwatch with Lap and Stop buttons.
 - **`/utility verify`** — Verify yourself in this server (same as the panel button).
 
 ## Your server
@@ -1350,9 +1356,9 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-24 09:0
 - **`/utility-web lookup`** — The card of a Pokémon, anime, card or player.
 - **`/utility-web movie`** — Information on a movie or a TV series.
 - **`/utility-web price`** — The price of a cryptocurrency.
+- **`/utility-web rotations`** — Splatoon 3 rotations and the World of Warcraft weekly reset.
 - **`/utility-web search`** — Search anything: a quick answer, the web or videos.
 - **`/utility-web shorten`** — Shorten a link (if the server turned the command on).
-- **`/utility-web turni`** — Splatoon 3 rotations and the World of Warcraft weekly reset.
 - **`/utility-web weather`** — Weather of a city: now and the next days.
 - **`/utility-web wiki`** — The summary of a Wikipedia entry.
 

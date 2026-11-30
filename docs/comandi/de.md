@@ -2,7 +2,7 @@
 
 Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehlsbaum. Namen und Beschreibungen sind die, die Discord im Client in dieser Sprache zeigt. Nicht von Hand ändern: nach jeder Änderung an den Befehlen neu erzeugen.
 
-**Gesamt: 1193 Befehle in 61 Gruppen.**
+**Gesamt: 1195 Befehle in 61 Gruppen.**
 
 ## admin-ki
 
@@ -1314,10 +1314,12 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 - **`/assistent`** — Dein persönlicher Assistent: frag, wie etwas geht.
 - **`/chronik liste`** — Deine letzten Befehle.
 - **`/chronik zurücksetzen`** — Löscht deinen Befehlsverlauf.
+- **`/desktop geräte`** — Die mit iYokai Desktop verbundenen Geräte: ansehen und trennen.
 - **`/desktop hinweise`** — Schaltet Hinweise für Erwähnungen und Antworten im Programm ein oder aus.
 - **`/desktop status`** — Wie iYokai Desktop verbunden ist und welche Hinweise du hast.
+- **`/desktop team`** — Erlaubt einem Gerät, auf Servern zu handeln, auf denen du im Team bist, oder nimmt es zurück.
 - **`/desktop trennen`** — Widerruft den Code: das Programm kommt nicht mehr rein.
-- **`/desktop verbinden`** — Erstellt den persönlichen Code für das Programm iYokai Desktop.
+- **`/desktop verbinden`** — Verbindet iYokai Desktop: gib den kurzen Code ein, den das Programm zeigt.
 - **`/desktop wörter`** — Die Schlüsselwörter, die dich benachrichtigen (kommagetrennt; leer entfernt sie).
 - **`/einstellungen antworten`** — Befehlsantworten sieht nur du, oder alle sehen sie.
 - **`/einstellungen anzeigen`** — Deine aktuellen Einstellungen.

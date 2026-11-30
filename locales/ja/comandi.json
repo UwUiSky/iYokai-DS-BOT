@@ -841,7 +841,8 @@
   "music": "音楽",
   "music-playlist": "音楽-プレイリスト",
   "previous": "前の曲",
-  "settimanale": "週間"
+  "settimanale": "週間",
+  "dispositivi": "デバイス"
  },
  "descrizioni": {
   "admin-ai": "サーバーAI(管理): 同意、制限、ロア、ナレッジ、機能、スタッフ",
@@ -2183,7 +2184,7 @@
   "radio": "iYokaiラジオ: 今流れている曲。",
   "radio ora": "iYokaiラジオで今流れている曲と、歌詞検索のリンク。",
   "desktop": "iYokai Desktopプログラムを連携し、通知を選びます。",
-  "desktop collega": "iYokai Desktopプログラム用の個人コードを作成します。",
+  "desktop collega": "iYokai Desktop を接続します。プログラムに表示される短いコードを入力します。",
   "desktop scollega": "コードを取り消します: プログラムは入れなくなります。",
   "desktop avvisi": "プログラムでのメンションと返信の通知をオン/オフします。",
   "desktop parole": "通知するキーワード(カンマ区切り。空欄で解除)。",
@@ -2194,7 +2195,9 @@
   "admin-bot alias aggiungi": "エイリアス（コマンドの短い名前）を作成または変更します。",
   "admin-bot alias togli": "エイリアスを削除します（標準のものはここでオフになるだけです）。",
   "admin-bot alias elenco": "サーバーのエイリアスを表示します。",
-  "admin-bot alias prefisso": "エイリアスとカスタムコマンド用に、「!」に加えるプレフィックスを表示・追加します。"
+  "admin-bot alias prefisso": "エイリアスとカスタムコマンド用に、「!」に加えるプレフィックスを表示・追加します。",
+  "desktop dispositivi": "iYokai Desktop に接続中のデバイスを確認し、切断します。",
+  "desktop staff": "あなたがスタッフのサーバーでデバイスが操作できる権限を与えたり外したりします。"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "ボスが現れる場所",
@@ -4618,7 +4621,11 @@
   "admin-bot alias togli:alias": "削除するエイリアス（オフだった場合はオンに戻ります）",
   "admin-bot alias elenco:pagina": "リストのページ",
   "admin-bot alias prefisso:simbolo": "追加のプレフィックス(1〜5個の記号、例: //)。空欄なら現在のものを表示",
-  "admin-bot alias prefisso:spegni": "はい = 追加のプレフィックスを外す(「!」は残る)"
+  "admin-bot alias prefisso:spegni": "はい = 追加のプレフィックスを外す(「!」は残る)",
+  "desktop collega:codice": "プログラムに表示される短いコード(ABC-DEF)。空欄: 手動で貼る長いコードを作成",
+  "desktop collega:nome": "コードなしの場合のみ: デバイス名(既定: Programma)",
+  "desktop staff:dispositivo": "デバイス",
+  "desktop staff:acceso": "はい: 操作可能(確認あり)、いいえ: 通知のみ"
  },
  "menu": {
   "Apri ticket": "チケットを開く",
@@ -5492,7 +5499,8 @@
   "xp_parola": "単語xp",
   "y": "y",
   "youtube_channel_id": "youtubeチャンネルid",
-  "zoom": "ズーム"
+  "zoom": "ズーム",
+  "dispositivo": "デバイス"
  },
  "scelte": {
   "1-18 (x2)": "1-18 (x2)",

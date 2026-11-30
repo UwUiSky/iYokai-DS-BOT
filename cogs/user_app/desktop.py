@@ -1,11 +1,13 @@
 """
 cogs/user_app/desktop.py
 ========================
-Il collegamento di iYokai Desktop dall'app (SPEC D.1, D.5): `/desktop collega` crea il token personale (si vede
-una volta sola, in privato), `scollega` lo revoca, `avvisi` accende o spegne menzioni e risposte, `parole` sceglie
-le parole chiave, `stato` riassume. Si carica solo sul client dell'app (core/user_app_bot.py).
+Il collegamento di iYokai Desktop dall'app (SPEC D.1, D.5): `/desktop collega` con il codice breve mostrato dal
+programma (con conferma) collega un dispositivo; senza codice crea un token da incollare a mano (si vede una volta sola,
+in privato). `dispositivi` elenca e scollega, `staff` accende o spegne l'ambito staff di un dispositivo (con conferma),
+`scollega` toglie tutto, `avvisi` e `parole` scelgono gli avvisi, `stato` riassume. Si carica solo sul client dell'app
+(core/user_app_bot.py).
 Funzioni coperte: SPEC D.1, D.5 (#108)
-Dipende da: core/desktop_logic.py, core/repositories/desktop_repo.py
+Dipende da: core/desktop_logic.py, core/desktop_dispositivi.py, core/repositories/desktop_repo.py
 """
 
 from __future__ import annotations
@@ -14,13 +16,90 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core import desktop_logic as logica
+from core.desktop_dispositivi import avvisa_nuovo_dispositivo
 from core.desktop_logic import MAX_PAROLE, ErroreDesktop, impronta, normalizza_parole, nuovo_token
 from core.i18n import lingua_interazione, t, testo_per
 from core.repositories.desktop_repo import desktop_repo
 from core.user_app_bot import e_istanza_app
+from core.web_panel_logic import LimiteFrequenza
+
+TEMPO_VISTA = 120.0  # secondi: poi i bottoni non rispondono più
 
 INSTALLAZIONE = app_commands.AppInstallationType(guild=False, user=True)
 OVUNQUE = app_commands.AppCommandContext(guild=True, dm_channel=True, private_channel=True)
+
+
+_LIMITE_CODICI = LimiteFrequenza(5, 60)  # codici scritti per persona al minuto: il codice breve non si indovina a tentativi
+
+
+class _Conferma(discord.ui.View):
+    """Conferma o annulla, solo per chi ha lanciato il comando. `alla_conferma(interaction)` fa il lavoro e risponde."""
+
+    def __init__(self, utente_id: int, lingua: str, alla_conferma, chiave_annullato: str) -> None:
+        super().__init__(timeout=TEMPO_VISTA)
+        self.utente_id, self.lingua, self._alla_conferma, self._annullato = utente_id, lingua, alla_conferma, chiave_annullato
+        conferma = discord.ui.Button(label=t("app_desktop_conferma", lingua)[:80], style=discord.ButtonStyle.danger)
+        annulla = discord.ui.Button(label=t("app_desktop_annulla", lingua)[:80], style=discord.ButtonStyle.secondary)
+        conferma.callback, annulla.callback = self._conferma, self._annulla
+        self.add_item(conferma)
+        self.add_item(annulla)
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if interaction.user.id == self.utente_id:
+            return True
+        await interaction.response.send_message(t("app_desktop_non_tuo", self.lingua), ephemeral=True)
+        return False
+
+    async def _conferma(self, interaction: discord.Interaction) -> None:
+        self.stop()
+        await self._alla_conferma(interaction)
+
+    async def _annulla(self, interaction: discord.Interaction) -> None:
+        self.stop()
+        await interaction.response.edit_message(content=t(self._annullato, self.lingua), view=None)
+
+
+class _Dispositivi(discord.ui.View):
+    """L'elenco dei dispositivi con un menu per scollegarne uno. Al massimo 5 voci: ci stanno tutte."""
+
+    def __init__(self, utente_id: int, lingua: str, righe) -> None:
+        super().__init__(timeout=TEMPO_VISTA)
+        self.utente_id, self.lingua = utente_id, lingua
+        if righe:
+            menu = discord.ui.Select(
+                placeholder=t("app_desktop_revoca_segnaposto", lingua)[:150],
+                options=[discord.SelectOption(label=r["nome"][:100], value=str(r["id"])) for r in righe[: logica.MAX_DISPOSITIVI]],
+            )
+            menu.callback = self._revoca
+            self.add_item(menu)
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if interaction.user.id == self.utente_id:
+            return True
+        await interaction.response.send_message(t("app_desktop_non_tuo", self.lingua), ephemeral=True)
+        return False
+
+    async def _revoca(self, interaction: discord.Interaction) -> None:
+        scelto = int(interaction.data["values"][0])
+        nome = next((r["nome"] for r in await desktop_repo.dispositivi(self.utente_id) if r["id"] == scelto), None)
+        fatto = nome is not None and await desktop_repo.revoca_dispositivo(self.utente_id, scelto)
+        intro = t("app_desktop_revocato", self.lingua, nome=nome) if fatto else t("app_desktop_dispositivo_sconosciuto", self.lingua)
+        testo, vista = await _elenco(self.utente_id, self.lingua)
+        await interaction.response.edit_message(content=f"{intro}\n\n{testo}", view=vista)
+
+
+async def _elenco(utente_id: int, lingua: str) -> tuple[str, discord.ui.View | None]:
+    """Il testo dell'elenco dei dispositivi e il menu per scollegarli (None se non ce ne sono)."""
+    righe = await desktop_repo.dispositivi(utente_id)
+    if not righe:
+        return t("app_desktop_dispositivi_vuoto", lingua), None
+    linee = [t("app_desktop_dispositivi_intro", lingua, massimo=logica.MAX_DISPOSITIVI)]
+    for r in righe:
+        ambiti = ", ".join(t(f"app_desktop_ambito_{a}", lingua) for a in r["ambiti"])
+        uso = f"<t:{int(r['last_used_at'].timestamp())}:R>" if r["last_used_at"] else t("app_desktop_mai_usato", lingua)
+        linee.append(t("app_desktop_dispositivo_riga", lingua, nome=r["nome"], ambiti=ambiti, uso=uso))
+    return "\n".join(linee), _Dispositivi(utente_id, lingua, righe)
 
 
 class DesktopCog(commands.Cog):
@@ -32,13 +111,96 @@ class DesktopCog(commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
 
-    @desktop.command(name="collega", description="Crea il codice personale per il programma iYokai Desktop.")
-    async def collega(self, interaction: discord.Interaction) -> None:
+    @desktop.command(name="collega", description="Collega iYokai Desktop: scrivi il codice breve che mostra il programma.")
+    @app_commands.describe(
+        codice="Il codice breve mostrato dal programma (ABC-DEF); vuoto: crea un codice lungo da incollare a mano",
+        nome="Solo senza codice: il nome del dispositivo (predefinito: Programma)",
+    )
+    async def collega(
+        self, interaction: discord.Interaction, codice: app_commands.Range[str, 0, 12] = "",
+        nome: app_commands.Range[str, 0, 40] = "",
+    ) -> None:
+        if codice.strip():
+            await self._collega_con_codice(interaction, codice)
+            return
+        nome_dispositivo = logica.nome_dispositivo(nome) if nome.strip() else logica.NOME_PREDEFINITO
+        if nome_dispositivo is None:
+            await interaction.response.send_message(await testo_per(interaction, "app_desktop_nome_non_valido"), ephemeral=True)
+            return
         token = nuovo_token()
-        await desktop_repo.imposta_token(interaction.user.id, impronta(token))
+        if await desktop_repo.imposta_token(interaction.user.id, impronta(token), nome_dispositivo) is None:
+            await interaction.response.send_message(
+                await testo_per(interaction, "app_desktop_troppi_dispositivi", massimo=logica.MAX_DISPOSITIVI), ephemeral=True
+            )
+            return
         await interaction.response.send_message(
-            await testo_per(interaction, "app_desktop_collegato", token=token), ephemeral=True
+            await testo_per(interaction, "app_desktop_collegato", token=token, nome=nome_dispositivo), ephemeral=True
         )
+        await avvisa_nuovo_dispositivo(self.bot, interaction.user.id, nome_dispositivo)
+
+    async def _collega_con_codice(self, interaction: discord.Interaction, codice: str) -> None:
+        """Il codice breve: si controlla, si mostra il nome del dispositivo e si collega solo dopo la conferma."""
+        lingua = await lingua_interazione(interaction)
+        utente = interaction.user.id
+        normalizzato = logica.normalizza_codice(codice)
+        if not _LIMITE_CODICI.consenti(str(utente)):
+            await interaction.response.send_message(t("app_desktop_codice_troppi_tentativi", lingua), ephemeral=True)
+            return
+        nome = await desktop_repo.nome_dell_accoppiamento(logica.impronta_codice(normalizzato)) if normalizzato else None
+        if nome is None:
+            await interaction.response.send_message(t("app_desktop_codice_non_valido", lingua), ephemeral=True)
+            return
+
+        async def conferma(i: discord.Interaction) -> None:
+            esito, nome_vero, _ = await desktop_repo.completa_accoppiamento(utente, logica.impronta_codice(normalizzato))
+            if esito == "ok":
+                await i.response.edit_message(content=t("app_desktop_collega_ok", lingua, nome=nome_vero), view=None)
+            elif esito == "troppi":
+                await i.response.edit_message(content=t("app_desktop_troppi_dispositivi", lingua, massimo=logica.MAX_DISPOSITIVI), view=None)
+            else:
+                await i.response.edit_message(content=t("app_desktop_codice_non_valido", lingua), view=None)
+
+        vista = _Conferma(utente, lingua, conferma, "app_desktop_collega_annullato")
+        await interaction.response.send_message(t("app_desktop_collega_chiede", lingua, nome=nome), view=vista, ephemeral=True)
+
+    @desktop.command(name="dispositivi", description="I dispositivi collegati a iYokai Desktop: guardali e scollegali.")
+    async def dispositivi(self, interaction: discord.Interaction) -> None:
+        lingua = await lingua_interazione(interaction)
+        testo, vista = await _elenco(interaction.user.id, lingua)
+        await interaction.response.send_message(testo, view=vista or discord.utils.MISSING, ephemeral=True)
+
+    @desktop.command(name="staff", description="Dai o togli a un dispositivo il permesso di agire sui server dove sei staff.")
+    @app_commands.describe(dispositivo="Il dispositivo", acceso="Sì: può agire (con conferma); no: solo i tuoi avvisi")
+    async def staff(self, interaction: discord.Interaction, dispositivo: str, acceso: bool) -> None:
+        lingua = await lingua_interazione(interaction)
+        utente = interaction.user.id
+        scelto = next((r for r in await desktop_repo.dispositivi(utente) if str(r["id"]) == dispositivo), None)
+        if scelto is None:
+            await interaction.response.send_message(t("app_desktop_dispositivo_sconosciuto", lingua), ephemeral=True)
+            return
+        ambiti = (logica.AMBITO_BASE, logica.AMBITO_STAFF) if acceso else (logica.AMBITO_BASE,)
+
+        async def applica() -> str:
+            fatto = await desktop_repo.imposta_ambiti(utente, scelto["id"], ambiti)
+            chiave = ("app_desktop_staff_acceso" if acceso else "app_desktop_staff_spento") if fatto else "app_desktop_dispositivo_sconosciuto"
+            return t(chiave, lingua, nome=scelto["nome"])
+
+        if not acceso:  # togliere un permesso non ha bisogno di conferma
+            await interaction.response.send_message(await applica(), ephemeral=True)
+            return
+
+        async def conferma(i: discord.Interaction) -> None:
+            await i.response.edit_message(content=await applica(), view=None)
+
+        vista = _Conferma(utente, lingua, conferma, "app_desktop_staff_annullato")
+        await interaction.response.send_message(t("app_desktop_staff_chiede", lingua, nome=scelto["nome"]), view=vista, ephemeral=True)
+
+    @staff.autocomplete("dispositivo")
+    async def _scegli_dispositivo(self, interaction: discord.Interaction, corrente: str) -> list[app_commands.Choice[str]]:
+        righe = await desktop_repo.dispositivi(interaction.user.id)
+        return [
+            app_commands.Choice(name=r["nome"][:100], value=str(r["id"])) for r in righe if corrente.lower() in r["nome"].lower()
+        ][:25]
 
     @desktop.command(name="scollega", description="Revoca il codice: il programma non entra più.")
     async def scollega(self, interaction: discord.Interaction) -> None:
@@ -73,6 +235,7 @@ class DesktopCog(commands.Cog):
         lingua = await lingua_interazione(interaction)
         righe = [
             t("app_desktop_stato_collegato" if await desktop_repo.collegato(interaction.user.id) else "app_desktop_stato_non_collegato", lingua),
+            t("app_desktop_stato_dispositivi", lingua, numero=len(await desktop_repo.dispositivi(interaction.user.id))),
             t("app_desktop_stato_avvisi_si" if pref.menzioni else "app_desktop_stato_avvisi_no", lingua),
             t("app_desktop_stato_parole", lingua, parole=", ".join(pref.parole) or "-"),
         ]

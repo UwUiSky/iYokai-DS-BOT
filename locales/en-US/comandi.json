@@ -841,7 +841,8 @@
   "xkcd": "xkcd",
   "xp": "xp",
   "youtube": "youtube",
-  "youtube-live": "youtube-live"
+  "youtube-live": "youtube-live",
+  "dispositivi": "devices"
  },
  "descrizioni": {
   "admin-ai": "Server AI (admin): consent, limits, lore, knowledge, features, staff",
@@ -2183,7 +2184,7 @@
   "radio": "The iYokai radio: what is playing now.",
   "radio ora": "What plays now on the iYokai radio, with a lyrics search link.",
   "desktop": "Connect the iYokai Desktop program and choose alerts.",
-  "desktop collega": "Creates the personal code for the iYokai Desktop program.",
+  "desktop collega": "Connects iYokai Desktop: type the short code the program shows.",
   "desktop scollega": "Revokes the code: the program can no longer sign in.",
   "desktop avvisi": "Turns mention and reply alerts on or off.",
   "desktop parole": "The keywords that alert you (comma separated; empty removes them).",
@@ -2194,7 +2195,9 @@
   "admin-bot alias aggiungi": "Creates or changes an alias: a short name for a command.",
   "admin-bot alias togli": "Removes an alias (a built-in one is only turned off here).",
   "admin-bot alias elenco": "Shows the server's aliases.",
-  "admin-bot alias prefisso": "Shows or adds a prefix next to «!» for aliases and custom commands."
+  "admin-bot alias prefisso": "Shows or adds a prefix next to «!» for aliases and custom commands.",
+  "desktop dispositivi": "The devices connected to iYokai Desktop: view and disconnect them.",
+  "desktop staff": "Gives or removes a device's permission to act on servers where you are staff."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Where the boss appears",
@@ -4618,7 +4621,11 @@
   "admin-bot alias togli:alias": "The alias to remove (if it was off, it turns on again)",
   "admin-bot alias elenco:pagina": "The list page",
   "admin-bot alias prefisso:simbolo": "The extra prefix (1-5 symbols, e.g. //). Empty = show the current ones",
-  "admin-bot alias prefisso:spegni": "Yes = remove the extra prefix («!» stays)"
+  "admin-bot alias prefisso:spegni": "Yes = remove the extra prefix («!» stays)",
+  "desktop collega:codice": "The short code shown by the program (ABC-DEF); empty: creates a long code to paste by hand",
+  "desktop collega:nome": "Only without a code: the device name (default: Programma)",
+  "desktop staff:dispositivo": "The device",
+  "desktop staff:acceso": "Yes: it can act (with confirmation); no: only your alerts"
  },
  "menu": {
   "Profilo": "Profile",
@@ -5492,7 +5499,8 @@
   "xp_parola": "xp_word",
   "y": "y",
   "youtube_channel_id": "youtube_channel_id",
-  "zoom": "zoom"
+  "zoom": "zoom",
+  "dispositivo": "device"
  },
  "scelte": {
   "1-18 (x2)": "1-18 (x2)",

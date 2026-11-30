@@ -1,8 +1,8 @@
 # Elenco comandi — iYokai
 
-Generato automaticamente da `scripts/generate_command_list.py` il 2026-11-28 19:04 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
+Generato automaticamente da `scripts/generate_command_list.py` il 2026-11-30 11:27 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
 
-**Totale: 1193 comandi in 60 categorie.**
+**Totale: 1195 comandi in 60 categorie.**
 
 ## Admin: AI
 
@@ -691,9 +691,11 @@ Generato automaticamente da `scripts/generate_command_list.py` il 2026-11-28 19:
 - **`/Trascrivi vocale`** — Menu «App» (tasto destro)
 - **`/assistente`** — Il tuo assistente personale: chiedi come fare una cosa.
 - **`/desktop avvisi`** — Accendi o spegni gli avvisi per menzioni e risposte sul programma.
-- **`/desktop collega`** — Crea il codice personale per il programma iYokai Desktop.
+- **`/desktop collega`** — Collega iYokai Desktop: scrivi il codice breve che mostra il programma.
+- **`/desktop dispositivi`** — I dispositivi collegati a iYokai Desktop: guardali e scollegali.
 - **`/desktop parole`** — Le parole chiave che ti avvisano (separate da virgole; vuoto le toglie).
 - **`/desktop scollega`** — Revoca il codice: il programma non entra più.
+- **`/desktop staff`** — Dai o togli a un dispositivo il permesso di agire sui server dove sei staff.
 - **`/desktop stato`** — Come è collegato iYokai Desktop e quali avvisi hai.
 - **`/divertimento animale`** — Mostra l'immagine di un animale a caso.
 - **`/divertimento barzelletta`** — Racconta una barzelletta a caso.

@@ -841,7 +841,8 @@
   "music-playlist": "音乐-播放列表",
   "previous": "上一首",
   "settimanale": "每周",
-  "rete": "网络"
+  "rete": "网络",
+  "dispositivi": "设备"
  },
  "descrizioni": {
   "admin-ai": "服务器AI（管理员）：同意、限制、背景设定、知识库、功能、管理组",
@@ -2183,7 +2184,7 @@
   "radio": "iYokai电台：现在正在播放什么。",
   "radio ora": "iYokai电台现在播放什么，附搜索歌词的链接。",
   "desktop": "关联iYokai Desktop程序并选择提醒。",
-  "desktop collega": "为iYokai Desktop程序创建个人代码。",
+  "desktop collega": "连接 iYokai Desktop:输入程序显示的短代码。",
   "desktop scollega": "撤销代码：程序不能再登录。",
   "desktop avvisi": "开启或关闭程序上的提及和回复提醒。",
   "desktop parole": "会提醒你的关键词（用逗号分隔；留空则清除）。",
@@ -2194,7 +2195,9 @@
   "admin-bot alias aggiungi": "创建或修改别名：命令的简短名称。",
   "admin-bot alias togli": "删除别名（内置别名只会在此处关闭）。",
   "admin-bot alias elenco": "显示服务器的别名。",
-  "admin-bot alias prefisso": "查看或添加与「!」并用的别名和自定义命令前缀。"
+  "admin-bot alias prefisso": "查看或添加与「!」并用的别名和自定义命令前缀。",
+  "desktop dispositivi": "查看并断开已连接到 iYokai Desktop 的设备。",
+  "desktop staff": "授予或收回设备在你担任管理员的服务器上操作的权限。"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "首领出现的位置",
@@ -4618,7 +4621,11 @@
   "admin-bot alias togli:alias": "要删除的别名（若已关闭则重新开启）",
   "admin-bot alias elenco:pagina": "列表页码",
   "admin-bot alias prefisso:simbolo": "额外前缀（1 到 5 个符号，例如 //）。留空则显示当前前缀",
-  "admin-bot alias prefisso:spegni": "是 = 移除额外前缀（保留「!」）"
+  "admin-bot alias prefisso:spegni": "是 = 移除额外前缀（保留「!」）",
+  "desktop collega:codice": "程序显示的短代码(ABC-DEF);留空则生成可手动粘贴的长代码",
+  "desktop collega:nome": "仅在不带代码时:设备名称(默认:Programma)",
+  "desktop staff:dispositivo": "设备",
+  "desktop staff:acceso": "是:可以操作(需确认);否:仅提醒"
  },
  "menu": {
   "Apri ticket": "开启工单",
@@ -5492,7 +5499,8 @@
   "xp_parola": "词语经验",
   "y": "y",
   "youtube_channel_id": "youtube频道id",
-  "zoom": "缩放"
+  "zoom": "缩放",
+  "dispositivo": "设备"
  },
  "scelte": {
   "1-18 (x2)": "1-18 (x2)",
