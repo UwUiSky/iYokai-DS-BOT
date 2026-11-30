@@ -1,12 +1,13 @@
 # Memoria di guardiano-limiti
 
 ## Aggiornata
-30/11/2026 · ricerca app utente (rapporto `/home/user/consiglio/rapporto_app_limiti.md`)
+30/11/2026 · ricerca hub streamer (`/home/user/consiglio/rapporto_hub_streamer.md`)
 
 ## In corso
 - Niente a metà.
 
 ## Fatto
+- 30/11: hub streamer Twitch/Kick: REGGE CON MODIFICHE. Embed Twitch = CSP `frame-ancestors https://<parent>` → pagina sul pannello, mai file/localhost; vietato far pagare per guardare (DA 12/04/2024 Sch.1 D.1); cache ≤24 h. EventSub webhook 10.000 costo (online+offline=2 per canale non autorizzato), websocket costo max 10. Kick v2 livestreams ordinate per età (no spettatori), limit 1000, nessun rate limit pubblicato, niente ricerca canali; player.kick.com non documentato. PySide6 6.12 Addons ha `qtwebview_webview2.dll`.
 - 30/11: ricerca iYokai App (solo-utente): 5 followup per interazione confermati (errore 40094); menu 12/15 messaggio, 2/15 utente; errore `messaggi.py:204` history = 403 a ogni Traduci; 18 funzioni proposte.
 - 09/11: disegno #131 Divertimento: REGGE CON MODIFICHE. 0 radici nuove (47/60); /giochi 2→11, /immagini 8→11, /gif 4, /fun 15; migrazioni 0570-0580. Tenor chiuso 30/06/2026; nekos.best vieta uso commerciale; Foodish sospeso.
 - 09/11: disegno #128 Utility: REGGE CON MODIFICHE. Radici 40→47 (`/web`,`/tag`,`/eventi`,`/admin-tag`,`/admin-automazioni`,`/admin-inviti`,`/admin-giochi`); 28 blocchi; migrazioni 0540-0563.
@@ -39,6 +40,7 @@
 - `/config language set` è già a 3 livelli: sotto un gruppo va appiattito.
 
 ## Aperto
+- LIM-46: con `user_login` Get Streams dà tutti i canali (niente tetto `first` 20): aggiornare `LIMITI.md`. Watcher Twitch/Kick senza gestione 429.
 - `LIMITI.md:97`: togliere «i comandi dell'app rispondono una volta sola» (scelta, non limite); aggiungere USE_EXTERNAL_APPS, 20 MiB (03/09/2026), stringhe multiriga.
 - #131: decisione owner sulla fonte GIF (DF1) prima di B1; quiz base FUN-001 fuori issue.
 - Menu `admin-log eventi`: INTERRUTTORI 24/25; dopo UTL-229 pieno: dividere prima del 26°.
