@@ -14,9 +14,9 @@ from tests.test_web_panel_server import ADMIN, GUILD, _client, _csrf, _entra, am
 @pytest.fixture
 def con_scheda(monkeypatch, ambiente):  # noqa: F811
     monkeypatch.setitem(ci.SCHEDE, "modulo_web", (
-        ci.Campo("music_max_volume", "Volume massimo", ci.NUMERO),
-        ci.Campo("music_known_sites_only", "Solo siti conosciuti", ci.BOOL),
-        ci.Campo("report_channel_id", "Canale", ci.CANALE),
+        ci.Campo("music_max_volume", ci.NUMERO),
+        ci.Campo("music_known_sites_only", ci.BOOL),
+        ci.Campo("report_channel_id", ci.CANALE),
     ))
     ambiente.bot.guilds[0].text_channels = []
     return ambiente
