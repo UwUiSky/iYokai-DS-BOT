@@ -1,11 +1,12 @@
 """
 core/desktop_api.py
 ===================
-L'interfaccia che iYokai Desktop chiama (SPEC D.1, D.5-D.10): `Authorization: Bearer <token personale>` (il token
-si crea con il comando dell'app e si conserva solo come impronta), limite di richieste per token e per indirizzo,
-corpo al massimo di 8 KB. Ciò che il programma vede passa dai permessi veri della persona nel server.
+L'interfaccia che iYokai Desktop chiama (SPEC D.1, D.5-D.10): `Authorization: Bearer <token del dispositivo>` (il
+token è del programma e si conserva solo come impronta), limite di richieste per token e per indirizzo, corpo al
+massimo di 8 KB. Ogni rotta dichiara l'ambito che serve (`base`, `staff`) e le uniche rotte senza token sono quelle
+dell'accoppiamento con codice breve. Ciò che il programma vede passa dai permessi veri della persona nel server.
 Funzioni coperte: SPEC D.1, D.5-D.10 (#108)
-Dipende da: core/desktop_logic.py, core/desktop_staff.py, core/repositories/desktop_repo.py, core/panel_bridge.py
+Dipende da: core/desktop_logic.py, core/desktop_staff.py, core/desktop_dispositivi.py, core/repositories/desktop_repo.py, core/panel_bridge.py
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ from aiohttp import web
 
 from core import desktop_logic as logica
 from core import desktop_staff as staff
+from core.desktop_dispositivi import avvisa_nuovo_dispositivo
 from core.desktop_eventi import vede_il_canale
 from core.ai_testi_logic import LINGUE
 from core.repositories.desktop_repo import desktop_repo
@@ -33,7 +35,11 @@ from core.web_panel_logic import LimiteFrequenza
 MAX_CORPO = 8192
 MAX_ATTESA = 20
 MAX_EVENTI = 100
+MAX_ACCOPPIAMENTI_APERTI = 500
+VERSIONE_API = 2
 CHIAVE_UTENTE = web.RequestKey("desktop_utente", int)
+CHIAVE_DISPOSITIVO = web.RequestKey("desktop_dispositivo", int)
+CHIAVE_AMBITI = web.RequestKey("desktop_ambiti", tuple)
 
 
 def _json(dati, stato: int = 200) -> web.Response:
@@ -68,29 +74,49 @@ async def _corpo_json(request: web.Request) -> dict | None:
 def registra_rotte(app: web.Application, *, bot, ip, url_pannello: str, ponte, attesa_passo: float = 2.0, ora=time.monotonic) -> None:
     """`ip(request)`: l'aiuto di `build_app`. `ponte`: `core/panel_bridge.py`. `attesa_passo`: pausa tra due letture."""
     limite_token = LimiteFrequenza(60, 60)
-    limite_errori = LimiteFrequenza(10, 60)  # richieste con token sbagliato, per indirizzo
+    limite_304 = LimiteFrequenza(300, 60)  # il riepilogo non cambiato costa poco: non conta come una richiesta vera
+    limite_errori = LimiteFrequenza(10, 60)  # richieste con token o id sbagliato, per indirizzo
     limite_ai = LimiteFrequenza(10, 60)
     limite_staff = LimiteFrequenza(20, 60)
+    limite_accoppia = LimiteFrequenza(10, 600)  # nuovi codici, per indirizzo
+    limite_ritiro = LimiteFrequenza(30, 60)  # letture dell'esito, per indirizzo
 
-    def protetta(gestore):
+    def protetta(gestore, ambito: str = logica.AMBITO_BASE, *, conta_limite: bool = True):
+        """
+        La rotta con il token del dispositivo. `ambito`: quello che serve (il token deve averlo). `conta_limite=False`:
+        il gestore consuma il limite da sé (solo il riepilogo, che può rispondere 304 senza contarlo).
+        """
+        assert ambito in logica.AMBITI  # errore di chi scrive la rotta, non di chi la usa
+
         async def avvolto(request: web.Request) -> web.StreamResponse:
             indirizzo = ip(request)
             token = logica.token_dall_intestazione(request.headers.get("Authorization"))
-            utente = await desktop_repo.utente_del_token(logica.impronta(token)) if token else None
-            if utente is None:
+            riga = await desktop_repo.token_valido(logica.impronta(token)) if token else None
+            if riga is None:
                 if not limite_errori.consenti(indirizzo):
                     return _errore(429, "troppe_richieste")
                 return _errore(401, "token_non_valido")
+            utente = riga["user_id"]
             if not any(g.get_member(utente) is not None for g in bot.guilds):
                 # La persona non è più in nessun server con il bot (uscita, espulsa, bannata): il token non serve più.
                 await desktop_repo.revoca_token(utente)
                 return _errore(401, "token_revocato")
-            if not limite_token.consenti(str(utente)):
+            if conta_limite and not limite_token.consenti(str(utente)):
                 return _errore(429, "troppe_richieste")
+            if ambito not in riga["ambiti"]:
+                return _errore(403, "ambito_mancante")
             request[CHIAVE_UTENTE] = utente
+            request[CHIAVE_DISPOSITIVO] = riga["id"]
+            request[CHIAVE_AMBITI] = tuple(riga["ambiti"])
             return await gestore(request)
 
+        avvolto.ambito = ambito
         return avvolto
+
+    def pubblica(gestore):
+        """Rotta senza token: solo l'accoppiamento. Ha i suoi limiti per indirizzo."""
+        gestore.ambito = None
+        return gestore
 
     def _membro_in(guild: discord.Guild, utente: int):
         return guild.get_member(utente)
@@ -117,10 +143,12 @@ def registra_rotte(app: web.Application, *, bot, ip, url_pannello: str, ponte, a
     async def io(request: web.Request) -> web.Response:
         utente = request[CHIAVE_UTENTE]
         pref = await desktop_repo.preferenze(utente)
-        return _json({"utente": str(utente), "avvisi": pref.menzioni, "parole": list(pref.parole), "api": 1})
+        return _json({
+            "utente": str(utente), "avvisi": pref.menzioni, "parole": list(pref.parole), "api": VERSIONE_API,
+            "ambiti": list(request[CHIAVE_AMBITI]),
+        })
 
-    async def server(request: web.Request) -> web.Response:
-        utente = request[CHIAVE_UTENTE]
+    async def _elenco_server(utente: int) -> list[dict]:
         gestibili = {g.id for g in await ponte.server_gestibili(bot, utente)}
         elenco = []
         for guild in sorted(bot.guilds, key=lambda g: g.name.lower()):
@@ -131,7 +159,31 @@ def registra_rotte(app: web.Application, *, bot, ip, url_pannello: str, ponte, a
                 "iyokai": True, "staff": guild.id in gestibili,
                 "pannello": f"{url_pannello}/server/{guild.id}" if guild.id in gestibili and url_pannello else None,
             })
-        return _json({"server": elenco})
+        return elenco
+
+    async def server(request: web.Request) -> web.Response:
+        return _json({"server": await _elenco_server(request[CHIAVE_UTENTE])})
+
+    async def riepilogo(request: web.Request) -> web.Response:
+        """
+        Tutto ciò che serve a una finestra in una chiamata sola. Con `If-None-Match` uguale all'ETag risponde 304 senza
+        corpo e senza consumare il limite di richieste del token (ha un tetto più largo a parte).
+        """
+        utente = request[CHIAVE_UTENTE]
+        pref = await desktop_repo.preferenze(utente)
+        dati = {
+            "api": VERSIONE_API, "utente": str(utente), "avvisi": pref.menzioni, "parole": len(pref.parole),
+            "ultimo_evento": await desktop_repo.ultimo_evento_id(utente), "server": await _elenco_server(utente),
+            "dispositivi": len(await desktop_repo.dispositivi(utente)), "ambiti": list(request[CHIAVE_AMBITI]),
+        }
+        etag = logica.etag_di(dati)
+        intestazioni = {"ETag": etag, "Cache-Control": "private, no-cache"}
+        invariato = logica.etag_coincide(request.headers.get("If-None-Match"), etag)
+        if not (limite_304 if invariato else limite_token).consenti(str(utente)):
+            return _errore(429, "troppe_richieste")
+        if invariato:
+            return web.Response(status=304, headers=intestazioni)
+        return web.json_response(dati, headers=intestazioni, dumps=lambda d: json.dumps(d, ensure_ascii=False))
 
     # ------------------------------------------------------------ eventi
     async def eventi(request: web.Request) -> web.Response:
@@ -202,17 +254,81 @@ def registra_rotte(app: web.Application, *, bot, ip, url_pannello: str, ponte, a
         esito = await staff.esegui(bot, utente, dati.get("server"), dati.get("azione"), dati)
         return _json({"esito": esito}, 200 if esito == staff.OK else 403 if esito == staff.NESSUN_PERMESSO else 400)
 
+    # ------------------------------------------------------------ dispositivi
+    async def dispositivi(request: web.Request) -> web.Response:
+        righe = await desktop_repo.dispositivi(request[CHIAVE_UTENTE])
+        return _json({"dispositivi": [{
+            "id": r["id"], "nome": r["nome"], "ambiti": list(r["ambiti"]), "creato": r["created_at"].isoformat(),
+            "ultimo_uso": r["last_used_at"].isoformat() if r["last_used_at"] else None,
+            "scade": r["scade_il"].isoformat(), "questo": r["id"] == request[CHIAVE_DISPOSITIVO],
+        } for r in righe]})
+
+    async def revoca_dispositivo(request: web.Request) -> web.Response:
+        try:
+            numero = int(request.match_info["id"])
+        except ValueError:
+            return _errore(400, "dati_non_validi")
+        if not await desktop_repo.revoca_dispositivo(request[CHIAVE_UTENTE], numero):
+            return _errore(404, "dispositivo_sconosciuto")
+        return _json({"esito": "ok"})
+
+    # ------------------------------------------------------------ accoppiamento (senza token)
+    async def accoppia(request: web.Request) -> web.Response:
+        """Il programma crea il suo token, manda solo l'impronta e ottiene il codice breve da scrivere nell'app."""
+        if not limite_accoppia.consenti(ip(request)):
+            return _errore(429, "troppe_richieste")
+        dati = await _corpo_json(request)
+        if dati is None:
+            return _errore(413, "corpo_non_valido")
+        impronta = dati.get("impronta")
+        nome = logica.nome_dispositivo(dati.get("nome", logica.NOME_PREDEFINITO))
+        if not logica.impronta_ben_formata(impronta) or nome is None:
+            return _errore(400, "dati_non_validi")
+        if await desktop_repo.accoppiamenti_aperti() >= MAX_ACCOPPIAMENTI_APERTI:
+            return _errore(503, "troppi_accoppiamenti")
+        for _ in range(5):  # un codice uguale a uno ancora valido è quasi impossibile: si riprova
+            codice, id_ = logica.nuovo_codice_accoppiamento(), logica.nuovo_id_accoppiamento()
+            if await desktop_repo.crea_accoppiamento(id_, logica.impronta_codice(codice.replace("-", "")), impronta, nome):
+                return _json({"id": id_, "codice": codice, "scade_tra": logica.ACCOPPIAMENTO_MINUTI * 60})
+        return _errore(503, "troppi_accoppiamenti")
+
+    async def ritira_accoppiamento(request: web.Request) -> web.Response:
+        """Il programma chiede se la persona ha scritto il codice (attesa breve). L'esito si legge una volta sola."""
+        indirizzo = ip(request)
+        if not limite_ritiro.consenti(indirizzo):
+            return _errore(429, "troppe_richieste")
+        id_ = request.match_info["id"]
+        fine = ora() + _intero(request.query.get("attesa"), 0, 0, MAX_ATTESA)
+        while True:
+            riga = await desktop_repo.ritira_accoppiamento(id_)
+            if riga is not None:
+                await avvisa_nuovo_dispositivo(bot, riga["user_id"], riga["nome"])
+                return _json({"stato": "collegato", "nome": riga["nome"]})
+            stato = await desktop_repo.stato_accoppiamento(id_)
+            if stato is None or stato["scaduto"]:
+                if not limite_errori.consenti(indirizzo):
+                    return _errore(429, "troppe_richieste")
+                return _errore(410 if stato else 404, "accoppiamento_scaduto" if stato else "accoppiamento_sconosciuto")
+            if ora() >= fine:
+                return _json({"stato": "in_attesa"})
+            await asyncio.sleep(attesa_passo)
+
     # ------------------------------------------------------------ radio (pubblica)
     async def radio(request: web.Request) -> web.Response:
         tracce, stato = await main_radio_repo.list_tracks(), await main_radio_repo.get_state()
         return _json(stato_radio(tracce, stato, datetime.now(timezone.utc)))
 
+    app.router.add_post("/api/desktop/accoppia", pubblica(accoppia))
+    app.router.add_get("/api/desktop/accoppia/{id}", pubblica(ritira_accoppiamento))
     app.router.add_get("/api/desktop/io", protetta(io))
+    app.router.add_get("/api/desktop/riepilogo", protetta(riepilogo, conta_limite=False))
+    app.router.add_get("/api/desktop/dispositivi", protetta(dispositivi))
+    app.router.add_delete("/api/desktop/dispositivi/{id}", protetta(revoca_dispositivo))
     app.router.add_get("/api/desktop/server", protetta(server))
     app.router.add_get("/api/desktop/eventi", protetta(eventi))
     app.router.add_get("/api/desktop/storico", protetta(storico))
     app.router.add_get("/api/desktop/risposte", protetta(risposte))
     app.router.add_post("/api/desktop/traduci", protetta(traduci))
-    app.router.add_get("/api/desktop/staff/azioni", protetta(staff_azioni))
-    app.router.add_post("/api/desktop/staff/azione", protetta(staff_azione))
+    app.router.add_get("/api/desktop/staff/azioni", protetta(staff_azioni, logica.AMBITO_STAFF))
+    app.router.add_post("/api/desktop/staff/azione", protetta(staff_azione, logica.AMBITO_STAFF))
     app.router.add_get("/api/desktop/radio", protetta(radio))

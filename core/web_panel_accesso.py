@@ -65,7 +65,9 @@ _VOCI: dict[str, tuple[str, ...]] = {
     DESKTOP: (
         "GET /api/desktop/io", "GET /api/desktop/server", "GET /api/desktop/eventi", "GET /api/desktop/storico",
         "GET /api/desktop/risposte", "POST /api/desktop/traduci", "GET /api/desktop/staff/azioni",
-        "POST /api/desktop/staff/azione", "GET /api/desktop/radio",
+        "POST /api/desktop/staff/azione", "GET /api/desktop/radio", "GET /api/desktop/riepilogo",
+        "GET /api/desktop/dispositivi", "DELETE /api/desktop/dispositivi/{id}",
+        "POST /api/desktop/accoppia", "GET /api/desktop/accoppia/{id}",  # senza token: ognuna ha i limiti per indirizzo
     ),
     # Solo admin: ruoli del bot, moduli (accendere e spegnere), marchio, aspetto, permessi, lingua, chi usa il
     # pannello, backup e ripristino, impostazioni che toccano dati e chiavi del server.

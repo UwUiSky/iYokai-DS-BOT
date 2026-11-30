@@ -61,6 +61,11 @@ async def mondo(monkeypatch, clean_db):
         yield SimpleNamespace(client=client, repo=repo, app_repo=app_repo, token=token, guild=guild, bot=bot, ponte=ponte)
 
 
+async def _con_staff(m):
+    """Il dispositivo della fixture riceve anche l'ambito staff (di base ha solo `base`)."""
+    await m.repo.imposta_ambiti(ME, (await m.repo.dispositivi(ME))[0]["id"], ("base", "staff"))
+
+
 def _auth(m, token=None):
     return {"Authorization": f"Bearer {token or m.token}"}
 
@@ -80,7 +85,7 @@ async def test_io_mostra_chi_sei_e_gli_avvisi(mondo):
     await mondo.repo.imposta_menzioni(ME, True)
     await mondo.repo.imposta_parole(ME, ["ciao"])
     dati = await (await mondo.client.get("/api/desktop/io", headers=_auth(mondo))).json()
-    assert dati == {"utente": "10", "avvisi": True, "parole": ["ciao"], "api": 1}
+    assert dati == {"utente": "10", "avvisi": True, "parole": ["ciao"], "api": 2, "ambiti": ["base"]}
 
 
 async def test_revoca_chiude_subito(mondo):
@@ -170,6 +175,7 @@ async def test_corpo_troppo_grande_o_storto(mondo):
 
 
 async def test_staff_azione_e_registro(mondo, monkeypatch):
+    await _con_staff(mondo)
     finto = AsyncMock(return_value=staff.OK)
     monkeypatch.setattr(api.staff, "esegui", finto)
     r = await mondo.client.post("/api/desktop/staff/azione", json={"server": G, "azione": "blocca_canale", "channel_id": 7}, headers=_auth(mondo))
@@ -184,6 +190,7 @@ async def test_staff_azione_e_registro(mondo, monkeypatch):
 
 
 async def test_staff_azioni_del_server_solo_se_gestisci(mondo):
+    await _con_staff(mondo)
     await mondo.repo.registra_azione(99, G, "timeout", "target_id=1", "ok")
     r = await mondo.client.get(f"/api/desktop/staff/azioni?server={G}", headers=_auth(mondo))
     assert [a["azione"] for a in (await r.json())["azioni"]] == ["timeout"]
@@ -192,6 +199,7 @@ async def test_staff_azioni_del_server_solo_se_gestisci(mondo):
 
 
 async def test_staff_limite_di_azioni_al_minuto(mondo, monkeypatch):
+    await _con_staff(mondo)
     monkeypatch.setattr(api.staff, "esegui", AsyncMock(return_value=staff.OK))
     stati = [
         (await mondo.client.post("/api/desktop/staff/azione", json={"server": G, "azione": "annuncio"}, headers=_auth(mondo))).status

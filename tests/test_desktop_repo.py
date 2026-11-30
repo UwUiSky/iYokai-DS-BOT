@@ -59,3 +59,77 @@ async def test_azioni_per_server_e_per_utente(repo):
     assert [a["azione"] for a in await repo.azioni_server(100)] == ["timeout", "blocca_canale"]
     assert len((await repo.azioni_server(100))[1]["dettaglio"]) == 300
     assert [a["guild_id"] for a in await repo.azioni_utente(5)] == [200, 100]
+
+
+# ---------------------------------------------------------------- DK0: dispositivi, ambiti, scadenza, accoppiamento
+async def test_piu_dispositivi_ognuno_con_nome_e_ambiti(repo):
+    uno = await repo.aggiungi_dispositivo(5, "a" * 64, "PC di casa")
+    due = await repo.aggiungi_dispositivo(5, "b" * 64, "Portatile", ("base", "staff"))
+    assert uno != due
+    riga = await repo.token_valido("b" * 64)
+    assert riga["user_id"] == 5 and riga["id"] == due and list(riga["ambiti"]) == ["base", "staff"]
+    assert list((await repo.token_valido("a" * 64))["ambiti"]) == ["base"]
+    assert [(d["nome"]) for d in await repo.dispositivi(5)] == ["PC di casa", "Portatile"]
+    assert not await repo.revoca_dispositivo(6, uno)  # di un'altra persona: no
+    assert await repo.revoca_dispositivo(5, uno) and await repo.utente_del_token("a" * 64) is None
+    assert await repo.utente_del_token("b" * 64) == 5
+    assert await repo.imposta_ambiti(5, due, ("base",)) and list((await repo.token_valido("b" * 64))["ambiti"]) == ["base"]
+    assert not await repo.imposta_ambiti(6, due, ("base", "staff"))
+
+
+async def test_al_massimo_cinque_dispositivi_e_quelli_scaduti_non_contano(repo, clean_db):
+    for n in range(5):
+        assert await repo.aggiungi_dispositivo(5, f"{n:064x}", f"D{n}") is not None
+    assert await repo.aggiungi_dispositivo(5, "f" * 64, "Sesto") is None
+    assert await repo.imposta_token(5, "e" * 64, "Nuovo") is None  # il collegamento a mano non scavalca il tetto
+    await clean_db.execute("UPDATE desktop_tokens SET scade_il = now() - interval '1 day' WHERE nome = 'D0'")
+    assert await repo.aggiungi_dispositivo(5, "f" * 64, "Sesto") is not None
+    assert await repo.aggiungi_dispositivo(6, "d" * 64, "Altro") is not None  # il tetto è per persona
+
+
+async def test_il_collegamento_a_mano_sostituisce_il_dispositivo_con_lo_stesso_nome(repo):
+    await repo.aggiungi_dispositivo(5, "a" * 64, "Altro")
+    await repo.imposta_token(5, "b" * 64)
+    await repo.imposta_token(5, "c" * 64)
+    assert await repo.utente_del_token("b" * 64) is None and await repo.utente_del_token("c" * 64) == 5
+    assert await repo.utente_del_token("a" * 64) == 5  # l'altro dispositivo resta
+
+
+async def test_scade_dopo_90_giorni_senza_uso_e_ogni_uso_la_sposta(repo, clean_db):
+    await repo.aggiungi_dispositivo(5, "a" * 64)
+    await clean_db.execute("UPDATE desktop_tokens SET scade_il = now() + interval '1 day', last_used_at = now() - interval '1 hour'")
+    assert await repo.utente_del_token("a" * 64) == 5
+    giorni = await clean_db.fetchval("SELECT extract(day FROM scade_il - now()) FROM desktop_tokens")
+    assert giorni >= 89  # usato: ricomincia da 90 giorni
+    await clean_db.execute("UPDATE desktop_tokens SET scade_il = now() - interval '1 second'")
+    assert await repo.utente_del_token("a" * 64) is None
+    scaduto = await clean_db.fetchval("SELECT scade_il FROM desktop_tokens")
+    assert await repo.utente_del_token("a" * 64) is None
+    assert scaduto == await clean_db.fetchval("SELECT scade_il FROM desktop_tokens")  # un token scaduto non risorge usandolo
+
+
+async def test_la_migrazione_lascia_i_token_vecchi_con_solo_l_ambito_base(clean_db):
+    colonne = {r["column_name"]: r for r in await clean_db.fetch(
+        "SELECT column_name, column_default FROM information_schema.columns WHERE table_name = 'desktop_tokens'")}
+    assert {"id", "nome", "ambiti", "scade_il"} <= set(colonne)
+    assert "base" in colonne["ambiti"]["column_default"] and "staff" not in colonne["ambiti"]["column_default"]
+    assert await clean_db.fetchval("SELECT count(*) FROM pg_constraint WHERE conrelid = 'desktop_tokens'::regclass AND contype = 'p'") == 1
+
+
+async def test_accoppiamento_scrive_una_volta_e_si_ritira_una_volta(repo):
+    assert await repo.crea_accoppiamento("id1", "c1", "a" * 64, "PC")
+    assert not await repo.crea_accoppiamento("id2", "c1", "b" * 64, "PC")  # stesso codice: se ne prova un altro
+    assert await repo.ritira_accoppiamento("id1") is None  # nessuno l'ha ancora collegato
+    assert (await repo.stato_accoppiamento("id1"))["user_id"] is None
+    assert await repo.completa_accoppiamento(5, "c1") == ("ok", "PC", await repo._pool.fetchval("SELECT id FROM desktop_tokens"))
+    assert (await repo.ritira_accoppiamento("id1"))["user_id"] == 5
+    assert await repo.ritira_accoppiamento("id1") is None and await repo.stato_accoppiamento("id1") is None
+    assert await repo.utente_del_token("a" * 64) == 5
+
+
+async def test_i_accoppiamenti_scaduti_si_ripuliscono_alla_prossima_richiesta(repo, clean_db):
+    await repo.crea_accoppiamento("vecchio", "c1", "a" * 64, "PC")
+    await clean_db.execute("UPDATE desktop_accoppiamenti SET scade_il = now() - interval '1 minute'")
+    assert await repo.accoppiamenti_aperti() == 0
+    await repo.crea_accoppiamento("nuovo", "c2", "b" * 64, "PC")
+    assert [r["id"] for r in await clean_db.fetch("SELECT id FROM desktop_accoppiamenti")] == ["nuovo"]

@@ -66,3 +66,35 @@ def test_chi_avvisare_mai_se_stessi_e_solo_chi_vede():
     assert _chi(autore_id=10, menzionati=(10,)) == {}
     assert _chi(menzionati=(10, 11), vede=lambda u: u == 11) == {11: "menzione"}
     assert _chi(attivi={}, menzionati=(10,)) == {}
+
+
+# ---------------------------------------------------------------- DK0
+def test_codice_di_accoppiamento_alfabeto_e_normalizzazione():
+    for _ in range(50):
+        codice = dl.nuovo_codice_accoppiamento()
+        assert len(codice) == 7 and codice[3] == "-" and not set("IO01") & set(codice)
+        assert dl.normalizza_codice(codice.lower()) == codice.replace("-", "") == dl.normalizza_codice(f" {codice} ")
+    for no in (None, 5, "", "ABC", "ABC-DEF-G", "ABC-DE0", "ABC-DEI", "abc_def"):
+        assert dl.normalizza_codice(no) is None
+    assert dl.impronta_codice("ABCDEF") != dl.impronta_codice("ABCDEG") and dl.impronta_codice("ABCDEF") != dl.impronta("ABCDEF")
+
+
+@pytest.mark.parametrize("nome,atteso", [
+    ("PC di casa", "PC di casa"), ("  Portatile   (lavoro) ", "Portatile (lavoro)"), ("日本語 PC", "日本語 PC"), ("a" * 40, "a" * 40),
+    ("", None), ("   ", None), ("a" * 41, None), ("*x*", None), ("@everyone", None), ("a`b", None), ("a\nb", "a b"), (None, None), (5, None), ("_x", None),
+])
+def test_nome_del_dispositivo(nome, atteso):
+    assert dl.nome_dispositivo(nome) == atteso
+
+
+def test_ambiti_validi_base_c_e_sempre():
+    assert dl.ambiti_validi(["staff"]) == ("base", "staff") and dl.ambiti_validi([]) == ("base",)
+    assert dl.ambiti_validi(("staff", "base", "staff")) == ("base", "staff")
+    assert dl.ambiti_validi(["admin"]) is None and dl.ambiti_validi("base") is None and dl.ambiti_validi(None) is None
+
+
+def test_etag_cambia_con_i_dati_e_if_none_match():
+    a, b = dl.etag_di({"x": 1, "y": [1, 2]}), dl.etag_di({"y": [1, 2], "x": 1})
+    assert a == b and a != dl.etag_di({"x": 2, "y": [1, 2]}) and a.startswith('"') and a.endswith('"')
+    assert dl.etag_coincide(a, a) and dl.etag_coincide(f'"zzz", W/{a}', a)
+    assert not dl.etag_coincide(None, a) and not dl.etag_coincide('"altro"', a) and not dl.etag_coincide("*", a)

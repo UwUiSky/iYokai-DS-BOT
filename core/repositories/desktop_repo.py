@@ -1,8 +1,8 @@
 """
 core/repositories/desktop_repo.py
 =================================
-Dati di iYokai Desktop (migrazione 0452, SPEC D.1, D.5-D.7, D.9): token (solo impronta), scelte di avviso,
-eventi per l'utente e azioni dello staff. Ogni riga è dell'utente; cancellazione ed esportazione passano
+Dati di iYokai Desktop (migrazioni 0452 e 0987, SPEC D.1, D.5-D.7, D.9): token per dispositivo (solo impronta, con nome
+e ambiti), accoppiamento con codice breve, scelte di avviso, eventi per l'utente e azioni dello staff. Ogni riga è dell'utente; cancellazione ed esportazione passano
 dal registro dei dati.
 Funzioni coperte: SPEC D.1, D.5-D.7, D.9 (#108)
 """
@@ -13,10 +13,10 @@ from dataclasses import dataclass
 
 import asyncpg
 
-from core.desktop_logic import MAX_EVENTI_PER_UTENTE
+from core.desktop_logic import AMBITO_BASE, MAX_DISPOSITIVI, MAX_EVENTI_PER_UTENTE, NOME_PREDEFINITO, ACCOPPIAMENTO_MINUTI
 
 
-VALIDITA_TOKEN_GIORNI = 90  # poi la persona rifà `/desktop collega`
+VALIDITA_TOKEN_GIORNI = 90  # senza uso: ogni uso sposta la scadenza avanti; poi la persona rifà `/desktop collega`
 USO_OGNI_MINUTI = 10  # `last_used_at` si scrive al massimo una volta ogni 10 minuti per token (non a ogni richiesta)
 
 
@@ -34,41 +34,152 @@ class DesktopRepository:
     def _pool(self) -> asyncpg.Pool:
         return self._pool_provider()
 
-    # ---------------------------------------------------------------- token
-    async def imposta_token(self, user_id: int, impronta: str) -> None:
-        """Un solo collegamento a persona: un token nuovo sostituisce il vecchio."""
-        await self._pool.execute(
-            """INSERT INTO desktop_tokens (user_id, token_hash, scade_il) VALUES ($1, $2, now() + make_interval(days => $3))
-               ON CONFLICT (user_id) DO UPDATE SET token_hash = EXCLUDED.token_hash, created_at = now(), last_used_at = NULL,
-                   scade_il = EXCLUDED.scade_il""",
-            user_id, impronta, VALIDITA_TOKEN_GIORNI,
+    # ---------------------------------------------------------------- token (uno per dispositivo)
+    async def _inserisci_dispositivo(self, conn, user_id: int, impronta: str, nome: str, ambiti: tuple[str, ...]) -> int | None:
+        """Dentro una transazione già aperta: None se la persona ha già il massimo di dispositivi."""
+        await conn.execute("SELECT pg_advisory_xact_lock(hashtextextended('desktop_tokens:' || ($1::bigint)::text, 0))", user_id)
+        await conn.execute("DELETE FROM desktop_tokens WHERE user_id = $1 AND scade_il <= now()", user_id)
+        presenti = await conn.fetchval("SELECT count(*) FROM desktop_tokens WHERE user_id = $1", user_id)
+        if presenti >= MAX_DISPOSITIVI:
+            return None
+        return await conn.fetchval(
+            """INSERT INTO desktop_tokens (user_id, token_hash, nome, ambiti, scade_il)
+               VALUES ($1, $2, $3, $4, now() + make_interval(days => $5)) RETURNING id""",
+            user_id, impronta, nome, list(ambiti), VALIDITA_TOKEN_GIORNI,
         )
 
+    async def aggiungi_dispositivo(
+        self, user_id: int, impronta: str, nome: str = NOME_PREDEFINITO, ambiti: tuple[str, ...] = (AMBITO_BASE,)
+    ) -> int | None:
+        """Un dispositivo in più (al massimo `MAX_DISPOSITIVI`): il suo id, o None se sono già troppi."""
+        async with self._pool.acquire() as conn, conn.transaction():
+            return await self._inserisci_dispositivo(conn, user_id, impronta, nome, ambiti)
+
+    async def imposta_token(
+        self, user_id: int, impronta: str, nome: str = NOME_PREDEFINITO, ambiti: tuple[str, ...] = (AMBITO_BASE,)
+    ) -> int | None:
+        """
+        Il collegamento a mano (`/desktop collega` senza codice): un token nuovo sostituisce quello dello stesso nome.
+        Id del dispositivo, o None se ne ha già il massimo (e questo non sostituisce nulla).
+        """
+        async with self._pool.acquire() as conn, conn.transaction():
+            await conn.execute("DELETE FROM desktop_tokens WHERE user_id = $1 AND nome = $2", user_id, nome)
+            return await self._inserisci_dispositivo(conn, user_id, impronta, nome, ambiti)
+
     async def revoca_token(self, user_id: int) -> bool:
+        """Scollega tutto: ogni dispositivo della persona."""
         esito = await self._pool.execute("DELETE FROM desktop_tokens WHERE user_id = $1", user_id)
+        return not esito.endswith(" 0")
+
+    async def revoca_dispositivo(self, user_id: int, dispositivo_id: int) -> bool:
+        """Un dispositivo solo, e solo se è della persona."""
+        esito = await self._pool.execute("DELETE FROM desktop_tokens WHERE user_id = $1 AND id = $2", user_id, dispositivo_id)
         return esito.endswith(" 1")
 
-    async def utente_del_token(self, impronta: str) -> int | None:
+    async def dispositivi(self, user_id: int) -> list[asyncpg.Record]:
+        """I dispositivi con un token ancora valido, dal più vecchio."""
+        return await self._pool.fetch(
+            "SELECT id, nome, ambiti, created_at, last_used_at, scade_il FROM desktop_tokens "
+            "WHERE user_id = $1 AND scade_il > now() ORDER BY id",
+            user_id,
+        )
+
+    async def imposta_ambiti(self, user_id: int, dispositivo_id: int, ambiti: tuple[str, ...]) -> bool:
+        esito = await self._pool.execute(
+            "UPDATE desktop_tokens SET ambiti = $3 WHERE user_id = $1 AND id = $2 AND scade_il > now()",
+            user_id, dispositivo_id, list(ambiti),
+        )
+        return esito.endswith(" 1")
+
+    async def token_valido(self, impronta: str) -> asyncpg.Record | None:
         """
-        Di chi è il token, se esiste e non è scaduto. L'ultimo uso si scrive al massimo ogni `USO_OGNI_MINUTI`
-        minuti: una richiesta normale è una lettura sola, non una scrittura sul database.
+        `id`, `user_id`, `ambiti` del token, se esiste e non è scaduto. L'ultimo uso si scrive al massimo ogni
+        `USO_OGNI_MINUTI` minuti e sposta la scadenza avanti: il token scade dopo 90 giorni SENZA uso.
         """
-        return await self._pool.fetchval(
+        return await self._pool.fetchrow(
             """
             WITH valido AS (
-                SELECT user_id FROM desktop_tokens WHERE token_hash = $1 AND scade_il > now()
+                SELECT id, user_id, ambiti FROM desktop_tokens WHERE token_hash = $1 AND scade_il > now()
             ), segna AS (
-                UPDATE desktop_tokens SET last_used_at = now()
+                UPDATE desktop_tokens SET last_used_at = now(), scade_il = now() + make_interval(days => $3)
                 WHERE token_hash = $1 AND scade_il > now()
                   AND (last_used_at IS NULL OR last_used_at < now() - make_interval(mins => $2))
             )
-            SELECT user_id FROM valido
+            SELECT id, user_id, ambiti FROM valido
             """,
-            impronta, USO_OGNI_MINUTI,
+            impronta, USO_OGNI_MINUTI, VALIDITA_TOKEN_GIORNI,
         )
+
+    async def utente_del_token(self, impronta: str) -> int | None:
+        riga = await self.token_valido(impronta)
+        return None if riga is None else riga["user_id"]
 
     async def collegato(self, user_id: int) -> bool:
         return bool(await self._pool.fetchval("SELECT 1 FROM desktop_tokens WHERE user_id = $1 AND scade_il > now()", user_id))
+
+    # ---------------------------------------------------------------- accoppiamento con codice breve
+    async def crea_accoppiamento(self, id_: str, codice_hash: str, token_hash: str, nome: str) -> bool:
+        """Falso se il codice esiste già (si riprova con un altro). Prima toglie quelli scaduti."""
+        async with self._pool.acquire() as conn, conn.transaction():
+            await conn.execute("DELETE FROM desktop_accoppiamenti WHERE scade_il <= now()")
+            try:
+                async with conn.transaction():
+                    await conn.execute(
+                        "INSERT INTO desktop_accoppiamenti (id, codice_hash, token_hash, nome, scade_il) "
+                        "VALUES ($1, $2, $3, $4, now() + make_interval(mins => $5))",
+                        id_, codice_hash, token_hash, nome, ACCOPPIAMENTO_MINUTI,
+                    )
+            except asyncpg.UniqueViolationError:
+                return False
+        return True
+
+    async def accoppiamenti_aperti(self) -> int:
+        return await self._pool.fetchval("SELECT count(*) FROM desktop_accoppiamenti WHERE scade_il > now() AND user_id IS NULL")
+
+    async def nome_dell_accoppiamento(self, codice_hash: str) -> str | None:
+        """Il nome che il programma ha dato al dispositivo, se il codice è valido e libero (non lo consuma)."""
+        return await self._pool.fetchval(
+            "SELECT nome FROM desktop_accoppiamenti WHERE codice_hash = $1 AND user_id IS NULL AND scade_il > now()", codice_hash
+        )
+
+    async def completa_accoppiamento(self, user_id: int, codice_hash: str) -> tuple[str, str | None, int | None]:
+        """
+        La persona ha scritto il codice nell'app: crea il dispositivo con l'impronta del programma.
+        Ritorna (esito, nome del dispositivo, id del dispositivo): esito `ok`, `non_trovato` (codice sbagliato,
+        scaduto o già usato), `troppi` (ha già il massimo di dispositivi) o `duplicato` (impronta già in uso).
+        """
+        async with self._pool.acquire() as conn, conn.transaction():
+            riga = await conn.fetchrow(
+                "SELECT id, token_hash, nome FROM desktop_accoppiamenti "
+                "WHERE codice_hash = $1 AND user_id IS NULL AND scade_il > now() FOR UPDATE",
+                codice_hash,
+            )
+            if riga is None:
+                return "non_trovato", None, None
+            try:
+                async with conn.transaction():
+                    dispositivo = await self._inserisci_dispositivo(conn, user_id, riga["token_hash"], riga["nome"], (AMBITO_BASE,))
+            except asyncpg.UniqueViolationError:
+                return "duplicato", None, None
+            if dispositivo is None:
+                return "troppi", None, None
+            await conn.execute("UPDATE desktop_accoppiamenti SET user_id = $2 WHERE id = $1", riga["id"], user_id)
+            return "ok", riga["nome"], dispositivo
+
+    async def stato_accoppiamento(self, id_: str) -> asyncpg.Record | None:
+        """`user_id` (vuoto finché in attesa), `nome`, `scaduto`. None se non c'è (mai esistito, già ritirato, ripulito)."""
+        return await self._pool.fetchrow(
+            "SELECT user_id, nome, scade_il <= now() AS scaduto FROM desktop_accoppiamenti WHERE id = $1", id_
+        )
+
+    async def ritira_accoppiamento(self, id_: str) -> asyncpg.Record | None:
+        """Il programma ritira l'esito, una volta sola: la riga sparisce. None se non è ancora collegato (o già ritirato)."""
+        return await self._pool.fetchrow(
+            "DELETE FROM desktop_accoppiamenti WHERE id = $1 AND user_id IS NOT NULL RETURNING user_id, nome", id_
+        )
+
+    async def ultimo_evento_id(self, user_id: int) -> int:
+        return await self._pool.fetchval("SELECT COALESCE(max(id), 0) FROM desktop_eventi WHERE user_id = $1", user_id)
 
     # ---------------------------------------------------------------- avvisi
     async def preferenze(self, user_id: int) -> PreferenzeDesktop:
