@@ -7,6 +7,10 @@ on:
   push:
     paths: ["desktop/**", ".github/workflows/desktop-windows.yml"]
 
+# Solo lettura: il lavoro costruisce e carica l'artefatto, non scrive nel repository.
+permissions:
+  contents: read
+
 jobs:
   costruzione:
     runs-on: windows-latest
