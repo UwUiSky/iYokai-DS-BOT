@@ -266,7 +266,6 @@
   "app_segnalibri_nessuno": "ブックマークはありません。メッセージのメニューから「ブックマークに保存」を使ってください。",
   "app_segnalibri_vai": "移動",
   "app_segnalibri_titolo": "あなたのブックマーク",
-  "app_segnalibri_altri": "まだあります。{cmd:segnalibri elenco} に dopo:{ultimo} を付けて使ってください。",
   "app_segnalibro_tolto": "ブックマーク `{numero}` を削除しました。",
   "app_segnalibro_non_trovato": "番号{numero}のあなたのブックマークは見つかりません。",
   "app_link_nessuno": "このメッセージにはリンクがありません。",
@@ -7621,5 +7620,18 @@
   "casi_durata_senza": "この種類のケースには期間がありません。変更できるのは tempban、timeout、mute のみです。",
   "casi_durata_finito": "このケースはすでに終了したか、取り消されています。",
   "casi_durata_timeout_max": "Discord のタイムアウトは最大 28 日間です。",
-  "alias_prefisso_slash": "「/」だけではスラッシュコマンドと区別がつきません。別の記号を選んでください(例: `//`、`?`、`.`)。"
+  "alias_prefisso_slash": "「/」だけではスラッシュコマンドと区別がつきません。別の記号を選んでください(例: `//`、`?`、`.`)。",
+  "app_pagina_precedente": "前へ",
+  "app_pagina_successiva": "次へ",
+  "app_pagina_numero": "{n}ページ",
+  "app_pagina_non_tua": "このリストは他の人のものです。",
+  "app_pagina_vuota": "表示するものはもうありません。",
+  "app_ponte_troncato": "[…残りは非公開では入りきりません。「公開」を選ぶとボットがチャンネルに書きます]",
+  "app_ponte_serve": "この機能には、このサーバーにiYokaiボットがいて、このチャンネルを読み書きできる権限があり、あなたもこのチャンネルを読めることが必要です。ここでは使えません。",
+  "app_ponte_vuoto": "ここで使えるメッセージはありません。",
+  "app_ponte_cerca_titolo": "「{testo}」を含むメッセージ(チャンネルの直近{n}件)",
+  "app_ponte_cerca_nessuno": "チャンネルの直近{n}件に「{testo}」は見つかりませんでした。",
+  "app_ponte_promemoria_creato": "リマインダー{numero}を{durata}後にチャンネルへ投稿します。投稿はボットが行い、詳細はリマインダーのコマンドで確認できます。",
+  "app_ponte_promemoria_consegna": "⏰ <@{utente}> リマインダー: {testo}",
+  "app_ponte_scrivere_no": "このチャンネルには書き込めないため、ボットもあなたの代わりには書き込みません。"
 }

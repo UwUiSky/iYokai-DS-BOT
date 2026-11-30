@@ -690,6 +690,10 @@ Generato automaticamente da `scripts/generate_command_list.py` il 2026-11-28 19:
 - **`/Traduci`** — Menu «App» (tasto destro)
 - **`/Trascrivi vocale`** — Menu «App» (tasto destro)
 - **`/assistente`** — Il tuo assistente personale: chiedi come fare una cosa.
+- **`/canale cerca`** — Cerca un testo negli ultimi messaggi del canale.
+- **`/canale promemoria`** — Il bot scrive un promemoria in questo canale tra il tempo che scegli.
+- **`/canale riassumi`** — Riassume gli ultimi messaggi del canale.
+- **`/canale traduci`** — Traduce gli ultimi messaggi del canale nella tua lingua.
 - **`/desktop avvisi`** — Accendi o spegni gli avvisi per menzioni e risposte sul programma.
 - **`/desktop collega`** — Crea il codice personale per il programma iYokai Desktop.
 - **`/desktop parole`** — Le parole chiave che ti avvisano (separate da virgole; vuoto le toglie).

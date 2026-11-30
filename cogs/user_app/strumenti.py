@@ -3,7 +3,7 @@ cogs/user_app/strumenti.py
 ==========================
 Strumenti personali di iYokai App (SPEC §B.3, §B.4): `/strumenti calcola|converti|fuso|colore|qr`,
 `/note aggiungi|elenco|rimuovi` (note e liste) e, sul menu «App» di un utente, «Stato rete iYokai»
-(solo per se stessi, risposta privata). Ogni comando risponde una volta sola, in privato. Si carica solo
+(solo per se stessi, risposta privata). Risposte private (1 risposta + 5 messaggi successivi per interazione). Si carica solo
 sul client dell'app (core/user_app_bot.py): sul bot principale `setup` non fa nulla.
 Funzioni coperte: SPEC §B.3, §B.4 (NF-36, #107)
 Dipende da: core/user_app_strumenti.py, core/repositories/user_app_note_repo.py

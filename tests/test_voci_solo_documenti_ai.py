@@ -5,6 +5,7 @@ Voci AI del catalogo che esistevano senza una prova con il suo codice (giro r1do
 Funzioni coperte: AI-022, AI-023, AI-025
 """
 
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
 import discord
@@ -82,7 +83,7 @@ async def test_il_menu_traduci_manda_all_ai_anche_i_messaggi_successivi(monkeypa
 
     inviato = {}
 
-    async def finto(utente, funzione, tipo, testo, istruzioni, lingua):
+    async def finto(utente, funzione, tipo, testo, istruzioni, lingua, **altro):
         inviato["testo"] = testo
         return "ok", None
 
@@ -104,6 +105,7 @@ async def test_il_menu_traduci_manda_all_ai_anche_i_messaggi_successivi(monkeypa
     io.response = MagicMock(defer=AsyncMock(), send_message=AsyncMock())
     io.followup = MagicMock(send=AsyncMock())
     io.user = MagicMock(id=9)
+    io.client = SimpleNamespace(bot_principale=None)
     io.context = discord.app_commands.AppCommandContext(dm_channel=True)  # nel DM con l'app la storia si legge
     await cog.menu_traduci(io, primo)
     assert inviato["testo"] == "primo\nsecondo"

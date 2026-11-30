@@ -181,7 +181,7 @@ def prefissi_effettivi(extra: str | None) -> tuple[str, ...]:
 
 
 def trova_prefisso(contenuto: str, prefissi: tuple[str, ...]) -> str | None:
-    """Il prefisso con cui comincia il messaggio; se ne combaciano due vince il più lungo («//p» non è «/» + «/p»)."""
+    """Il prefisso con cui comincia il messaggio; se ne combaciano due vince il più lungo («//p» non si spezza in due prefissi)."""
     combacianti = [p for p in prefissi if p and contenuto.startswith(p)]
     return max(combacianti, key=len) if combacianti else None
 

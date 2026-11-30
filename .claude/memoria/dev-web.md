@@ -1,9 +1,10 @@
 # Memoria di dev-web
 
 ## Aggiornata
-23/11/2026 · ramo `feat/r4web` · giro r4web (ALR-049, TKT-085, MUS-015, AI-010; previste 4 voci)
+30/11/2026 · ramo `feat/app-ponte` · blocco B-ponte (#107, D154)
 
 ## In corso
+- B-ponte chiuso: `core/app_ponte.py` (ponte_per, bot_nel_server, motivo_politica, leggi_*, pubblica, rispondi_lungo), `cogs/user_app/ponte.py` (`/canale riassumi|traduci|cerca|promemoria`), `core/app_pagine.py` (Precedente/Successiva), Traduci col ponte. Test: `test_app_ponte`, `test_user_app_ponte_cog`. Smoke da fare. Restano: liste note/playlist/risposte/storico senza pagine (hanno tetto, non `dopo`); menu e comandi che superano 5 followup solo in `/canale`.
 - Giro r4web chiuso (4 voci su 4). Ramo `feat/r4web`, nessun push. Smoke da fare (lo lancia l'orchestratore).
 - Prossimo passo: Kick nei ruoli collegati solo se l'owner sceglie il metadato da togliere (D131); pannello web per l'identità dei bot; avatar periodico nella verifica; produttori di avvisi per Desktop.
 - Migrazioni usate: 0960. Libere: 0961-0969.

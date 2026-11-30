@@ -50,7 +50,7 @@ async def test_albero_dell_app_solo_installazione_utente_e_ovunque():
         slash = {c.name for c in bot.tree.get_commands(type=discord.AppCommandType.chat_input)}
         assert slash == {
             "promemoria", "profilo", "strumenti", "note", "segnalibri", "supporto", "risposta", "impostazioni", "storico",
-            "divertimento", "playlist", "radio", "desktop", "trova", "assistente",
+            "divertimento", "playlist", "radio", "desktop", "trova", "assistente", "canale",
         }
         menu = {c.name for c in tutti if isinstance(c, app_commands.ContextMenu)}
         assert menu == {
@@ -63,8 +63,11 @@ async def test_albero_dell_app_solo_installazione_utente_e_ovunque():
         for c in tutti:
             assert c.allowed_installs is not None and c.allowed_installs.user and not c.allowed_installs.guild, c.name
             contesti = c.allowed_contexts
-            assert contesti.guild and contesti.dm_channel and contesti.private_channel, c.name
+            assert contesti.guild, c.name
+            if c.name != "canale":  # i comandi del ponte (D154) servono il bot nel server: solo nei server
+                assert contesti.dm_channel and contesti.private_channel, c.name
         assert personale.AZIONE_PROMEMORIA in personale.scheduler._handlers
+        assert logica.AZIONE_PROMEMORIA_CANALE in personale.scheduler._handlers
     finally:
         await bot.close()
 

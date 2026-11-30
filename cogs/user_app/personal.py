@@ -4,9 +4,8 @@ cogs/user_app/personal.py
 Comandi di iYokai App (NF-36), installabile dall'utente e usabile in ogni
 server, in DM e nei gruppi: `/promemoria crea|elenco|annulla` (consegna in
 DM), `/profilo`, e nel menu «App» del tasto destro «Profilo» (su un utente)
-e «Testo pulito» (su un messaggio). Ogni comando risponde una volta sola,
-in privato: niente risposte successive (dove l'app non è nel server Discord
-ne ammette al massimo 5). Si carica solo sul client dell'app
+e «Testo pulito» (su un messaggio). Risponde in privato. Dove l'app non è nel server Discord ogni
+interazione ha 1 risposta + 5 messaggi successivi. Si carica solo sul client dell'app
 (core/user_app_bot.py): sul bot principale `setup` non fa nulla.
 Funzioni coperte: SPEC §B, §B.3 (NF-36)
 """
@@ -31,6 +30,7 @@ from core.user_app_bot import e_istanza_app
 from core.user_app_impostazioni import impostazioni_di, risposta_privata
 from core.user_app_logic import (
     AZIONE_PROMEMORIA,
+    AZIONI_PROMEMORIA,
     MAX_PROMEMORIA,
     errore_durata,
     programma_promemoria,
@@ -97,6 +97,22 @@ async def _lingua_di(user_id: int) -> str:
     return await lingua_risposta(None, user_id)
 
 
+async def consegna_in_dm(bot, user_id: int, messaggio: str) -> None:
+    """Il promemoria in DM dall'app e, se non può, dal bot principale. Se nessuno dei due può, resta nel log."""
+    testo = t("app_promemoria_consegna", await _lingua_di(user_id), testo=messaggio)[:2000]
+    await avvisa_utente(user_id, "promemoria", messaggio)
+    for client in (bot, getattr(bot, "bot_principale", None)):
+        if client is None:
+            continue
+        try:
+            utente = await client.fetch_user(user_id)
+            await utente.send(testo, allowed_mentions=discord.AllowedMentions.none())
+            return
+        except discord.HTTPException:
+            continue
+    logger.warning("Promemoria dell'app per %s non consegnato: DM chiusi.", user_id)
+
+
 class PersonaleCog(commands.Cog):
     promemoria = app_commands.Group(
         name="promemoria",
@@ -126,18 +142,7 @@ class PersonaleCog(commands.Cog):
     # ---------------------------------------------------------------- consegna
     async def consegna(self, guild_id: int, user_id: int, payload: dict) -> None:
         """Handler dello scheduler: DM dall'app, se non va dal bot principale. Se nessuno dei due può, resta nel log."""
-        testo = t("app_promemoria_consegna", await _lingua_di(user_id), testo=payload.get("message", "…"))[:2000]
-        await avvisa_utente(user_id, "promemoria", payload.get("message", "…"))
-        for client in (self.bot, getattr(self.bot, "bot_principale", None)):
-            if client is None:
-                continue
-            try:
-                utente = await client.fetch_user(user_id)
-                await utente.send(testo, allowed_mentions=discord.AllowedMentions.none())
-                return
-            except discord.HTTPException:
-                continue
-        logger.warning("Promemoria dell'app per %s non consegnato: DM chiusi.", user_id)
+        await consegna_in_dm(self.bot, user_id, payload.get("message", "…"))
 
     # ---------------------------------------------------------------- promemoria
     @promemoria.command(name="crea", description="Ti scrivo in DM tra il tempo che scegli.")
@@ -173,7 +178,10 @@ class PersonaleCog(commands.Cog):
 
     @promemoria.command(name="elenco", description="Mostra i tuoi promemoria in sospeso.")
     async def elenco(self, interaction: discord.Interaction) -> None:
-        azioni = await scheduler.list_pending_for_user(interaction.user.id, AZIONE_PROMEMORIA, MAX_PROMEMORIA)
+        azioni = []
+        for tipo in AZIONI_PROMEMORIA:
+            azioni += await scheduler.list_pending_for_user(interaction.user.id, tipo, MAX_PROMEMORIA)
+        azioni.sort(key=lambda a: a["execute_at"])
         if not azioni:
             await interaction.response.send_message(await testo_per(interaction, "app_promemoria_nessuno"), ephemeral=True)
             return
@@ -192,7 +200,7 @@ class PersonaleCog(commands.Cog):
     async def annulla(self, interaction: discord.Interaction, numero: app_commands.Range[int, 1, 2_147_483_647]) -> None:
         azione = await scheduler.get_pending_action(numero)
         if azione is None or azione["executed"] or azione["user_id"] != interaction.user.id \
-                or azione["action_type"] != AZIONE_PROMEMORIA:
+                or azione["action_type"] not in AZIONI_PROMEMORIA:
             await interaction.response.send_message(await testo_per(interaction, "app_promemoria_non_trovato"), ephemeral=True)
             return
         await scheduler.cancel(numero)

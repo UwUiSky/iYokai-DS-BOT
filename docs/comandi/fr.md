@@ -2,7 +2,7 @@
 
 Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbre réel des commandes. Les noms et les descriptions sont ceux que Discord affiche avec le client dans cette langue. Ne pas modifier à la main : le régénérer après chaque changement des commandes.
 
-**Total : 1193 commandes dans 61 groupes.**
+**Total : 1197 commandes dans 61 groupes.**
 
 ## admin-ia
 
@@ -1367,6 +1367,10 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 - **`/réponse liste`** — Tes réponses prêtes.
 - **`/réponse sauvegarder`** — Enregistre une réponse prête (texte, ou embed avec titre, couleur et image).
 - **`/réponse utiliser`** — Écrit une de tes réponses prêtes comme réponse de l'app.
+- **`/salon chercher`** — Cerca un testo negli ultimi messaggi del canale.
+- **`/salon rappel`** — Il bot scrive un promemoria in questo canale tra il tempo che scegli.
+- **`/salon résumer`** — Riassume gli ultimi messaggi del canale.
+- **`/salon traduire`** — Traduce gli ultimi messaggi del canale nella tua lingua.
 - **`/trouver`** — Cherche une fonction d'iYokai App : commandes et menus sur le message.
 - **État du réseau iYokai**
 

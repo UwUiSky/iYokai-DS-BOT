@@ -266,7 +266,6 @@
   "app_segnalibri_nessuno": "북마크가 없어요. 메시지 메뉴에서 「북마크에 저장」을 사용해 주세요.",
   "app_segnalibri_vai": "이동",
   "app_segnalibri_titolo": "내 북마크",
-  "app_segnalibri_altri": "더 있어요. {cmd:segnalibri elenco}에 dopo:{ultimo}를 붙여서 사용해 주세요.",
   "app_segnalibro_tolto": "북마크 `{numero}`을(를) 삭제했어요.",
   "app_segnalibro_non_trovato": "{numero}번 내 북마크를 찾을 수 없어요.",
   "app_link_nessuno": "이 메시지에는 링크가 없어요.",
@@ -7621,5 +7620,18 @@
   "casi_durata_senza": "이 유형의 케이스에는 기간이 없습니다. tempban, timeout, mute만 변경할 수 있습니다.",
   "casi_durata_finito": "이 케이스는 이미 끝났거나 취소되었습니다.",
   "casi_durata_timeout_max": "Discord 타임아웃은 최대 28일입니다.",
-  "alias_prefisso_slash": "「/」 하나만 쓰면 슬래시 명령어와 헷갈립니다. 다른 기호를 고르세요(예: `//`, `?`, `.`)."
+  "alias_prefisso_slash": "「/」 하나만 쓰면 슬래시 명령어와 헷갈립니다. 다른 기호를 고르세요(예: `//`, `?`, `.`).",
+  "app_pagina_precedente": "이전",
+  "app_pagina_successiva": "다음",
+  "app_pagina_numero": "{n}페이지",
+  "app_pagina_non_tua": "이 목록은 다른 사람의 것입니다.",
+  "app_pagina_vuota": "더 이상 표시할 것이 없습니다.",
+  "app_ponte_troncato": "[…나머지는 비공개로 다 담을 수 없어요. '공개'를 고르면 봇이 채널에 씁니다]",
+  "app_ponte_serve": "이 기능은 이 서버에 iYokai 봇이 있고 이 채널을 읽고 쓸 수 있어야 하며, 당신도 이 채널을 읽을 수 있어야 합니다. 여기서는 사용할 수 없어요.",
+  "app_ponte_vuoto": "여기에는 사용할 메시지가 없습니다.",
+  "app_ponte_cerca_titolo": "'{testo}'가 들어간 메시지(채널 최근 {n}개)",
+  "app_ponte_cerca_nessuno": "채널 최근 {n}개 메시지에서 '{testo}'를 찾지 못했습니다.",
+  "app_ponte_promemoria_creato": "알림 {numero}번이 {durata} 뒤 채널에 올라갑니다. 봇이 쓰며, 자세한 내용은 알림 명령어로 볼 수 있어요.",
+  "app_ponte_promemoria_consegna": "⏰ <@{utente}> 알림: {testo}",
+  "app_ponte_scrivere_no": "이 채널에 글을 쓸 수 없으므로 봇도 대신 쓰지 않습니다."
 }

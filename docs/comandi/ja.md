@@ -2,7 +2,7 @@
 
 `scripts/elenco_comandi_per_lingua.py` が実際のコマンドツリーから生成したファイルです。名前と説明は、この言語のクライアントでDiscordが表示するものです。手で編集せず、コマンドを変更するたびに再生成してください。
 
-**合計: 61グループ、1193コマンド。**
+**合計: 61グループ、1197コマンド。**
 
 ## admin-ai
 
@@ -1317,6 +1317,10 @@
 - **`/サポート リスト`** — あなたの直近のサポートリクエスト。
 - **`/サポート 返信`** — 開いているリクエストでスタッフに書き込みます。
 - **`/サポート 開く`** — iYokaiスタッフへのサポートリクエストを開きます。
+- **`/チャンネル リマインダー`** — Il bot scrive un promemoria in questo canale tra il tempo che scegli.
+- **`/チャンネル 検索`** — Cerca un testo negli ultimi messaggi del canale.
+- **`/チャンネル 翻訳`** — Traduce gli ultimi messaggi del canale nella tua lingua.
+- **`/チャンネル 要約`** — Riassume gli ultimi messaggi del canale.
 - **`/ツール qr`** — テキストまたはリンクからQRコードを作成します。
 - **`/ツール タイムゾーン`** — 別のタイムゾーンでの時刻。
 - **`/ツール 変換`** — 長さ、重さ、体積、速度、データ、温度を変換します。

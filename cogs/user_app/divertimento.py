@@ -4,7 +4,7 @@ cogs/user_app/divertimento.py
 Divertimento e immagini ovunque (SPEC §B.7): `/divertimento` di iYokai App con gli stessi giochi e le stesse
 immagini di `/fun` (moneta, dado, forbici, palla8, barzelletta, citazione, curiosita, animale, immagine, meme,
 effetto, ship, valuta, scegli, numero, testo, casuale). Le risposte le vedono tutti nel canale (servono a essere
-condivise); `privata: sì` le tiene per te. Ogni comando risponde una volta sola. Tutto SFW. Si carica solo sul
+condivise); `privata: sì` le tiene per te. Ogni comando ha 1 risposta + 5 messaggi successivi al massimo. Tutto SFW. Si carica solo sul
 client dell'app (core/user_app_bot.py).
 Funzioni coperte: SPEC §B.7 (NF-36, #107)
 Dipende da: core/minigames_logic.py, core/fun_logic.py, core/fun_extra_logic.py, core/image_effects_logic.py

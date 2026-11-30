@@ -2,7 +2,7 @@
 
 File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero dei comandi. Nomi e descrizioni sono quelli che Discord mostra con il client in questa lingua. Non si modifica a mano: si rigenera dopo ogni modifica ai comandi.
 
-**Totale: 1193 comandi in 61 gruppi.**
+**Totale: 1197 comandi in 61 gruppi.**
 
 ## admin-ai
 
@@ -1310,6 +1310,10 @@ File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero d
 - **Traduci**
 - **Trascrivi vocale**
 - **`/assistente`** — Il tuo assistente personale: chiedi come fare una cosa.
+- **`/canale cerca`** — Cerca un testo negli ultimi messaggi del canale.
+- **`/canale promemoria`** — Il bot scrive un promemoria in questo canale tra il tempo che scegli.
+- **`/canale riassumi`** — Riassume gli ultimi messaggi del canale.
+- **`/canale traduci`** — Traduce gli ultimi messaggi del canale nella tua lingua.
 - **`/desktop avvisi`** — Accendi o spegni gli avvisi per menzioni e risposte sul programma.
 - **`/desktop collega`** — Crea il codice personale per il programma iYokai Desktop.
 - **`/desktop parole`** — Le parole chiave che ti avvisano (separate da virgole; vuoto le toglie).

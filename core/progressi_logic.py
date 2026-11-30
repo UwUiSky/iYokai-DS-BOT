@@ -5,7 +5,7 @@ Missioni (del giorno, della settimana, di tutto il server), serie di giorni con 
 (a categorie, anche nascosti), pass di 90 giorni con 50 livelli e traccia premium, profilo globale con
 soli dati positivi. Funzioni pure, senza Discord né database.
 Funzioni coperte: SPEC §23.17 (NF-41, D49, D51)
-I testi per chi legge stanno in locales/<lingua>/testi.json (chiavi `progressi_*`): le funzioni che li scrivono
+I testi per chi legge stanno in i file delle lingue (locales, testi.json) (chiavi `progressi_*`): le funzioni che li scrivono
 prendono `lingua` (di base l'italiano). I campi `testo` e `categoria` di missioni e traguardi sono l'italiano di riferimento.
 """
 

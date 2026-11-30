@@ -26,7 +26,7 @@ ISTANZA_APP = "app"
 SCOPE_SYNC = "app:global"
 MODULI_COG = (
     "cogs.user_app.personal", "cogs.user_app.strumenti", "cogs.user_app.messaggi", "cogs.user_app.supporto", "cogs.user_app.risposte", "cogs.user_app.impostazioni", "cogs.user_app.divertimento", "cogs.user_app.radio", "cogs.user_app.desktop",
-    "cogs.user_app.voce_app", "cogs.user_app.assistente_app",
+    "cogs.user_app.voce_app", "cogs.user_app.assistente_app", "cogs.user_app.ponte",
 )
 
 

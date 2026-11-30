@@ -19,11 +19,13 @@ logger = logging.getLogger("iyokai.user_app_ai")
 
 
 async def chiedi_ai_app(
-    user_id: int, funzione: str, tipo: str, testo: str, istruzioni: str, lingua: str
+    user_id: int, funzione: str, tipo: str, testo: str, istruzioni: str, lingua: str,
+    guild_id: int | None = None, channel_id: int | None = None,
 ) -> tuple[str | None, str | None]:
-    """(testo dell'AI, None) oppure (None, motivo da mostrare): ogni funzione risponde sempre."""
+    """(testo dell'AI, None) oppure (None, motivo da mostrare): ogni funzione risponde sempre.
+    Con `guild_id` (testo letto da un server tramite il ponte) valgono le regole AI di quel server."""
     richiesta = RichiestaAI(
-        user_id=user_id, funzione=funzione, tipo=tipo, testo=testo[:MAX_TESTO_AI], guild_id=None,
+        user_id=user_id, funzione=funzione, tipo=tipo, testo=testo[:MAX_TESTO_AI], guild_id=guild_id, channel_id=channel_id,
         istruzioni=istruzioni, messaggi_utenti=True, lingua=lingua, riusa=False,
     )
     try:

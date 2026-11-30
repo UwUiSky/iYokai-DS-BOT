@@ -266,7 +266,6 @@
   "app_segnalibri_nessuno": "У тебе немає закладок. Використай «Зберегти в закладки» в меню повідомлення.",
   "app_segnalibri_vai": "перейти",
   "app_segnalibri_titolo": "Твої закладки",
-  "app_segnalibri_altri": "Є й інші: використай {cmd:segnalibri elenco} з параметром dopo:{ultimo}",
   "app_segnalibro_tolto": "Закладку `{numero}` видалено.",
   "app_segnalibro_non_trovato": "Я не знайшов твою закладку з номером {numero}.",
   "app_link_nessuno": "У цьому повідомленні немає посилань.",
@@ -7621,5 +7620,18 @@
   "casi_durata_senza": "У цього типу випадку немає тривалості: її можна змінювати лише для tempban, timeout і mute.",
   "casi_durata_finito": "Випадок уже завершено або скасовано.",
   "casi_durata_timeout_max": "Тайм-аут Discord триває не більше 28 днів.",
-  "alias_prefisso_slash": "Одинокий «/» плутається зі слеш-командами: оберіть інший символ (наприклад, `//`, `?` або `.`)."
+  "alias_prefisso_slash": "Одинокий «/» плутається зі слеш-командами: оберіть інший символ (наприклад, `//`, `?` або `.`).",
+  "app_pagina_precedente": "Назад",
+  "app_pagina_successiva": "Далі",
+  "app_pagina_numero": "Сторінка {n}",
+  "app_pagina_non_tua": "Цей список належить іншій людині.",
+  "app_pagina_vuota": "Більше нічого показувати.",
+  "app_ponte_troncato": "[…решта не вміщується в приватній відповіді: обери «опублікувати», і бот напише це в каналі]",
+  "app_ponte_serve": "Для цього потрібен бот iYokai на цьому сервері з правом читати й писати в цьому каналі, а ти маєш бачити цей канал. Тут це неможливо.",
+  "app_ponte_vuoto": "Тут немає повідомлень для використання.",
+  "app_ponte_cerca_titolo": "Повідомлення з «{testo}» (останні {n} у каналі)",
+  "app_ponte_cerca_nessuno": "«{testo}» не знайдено в останніх {n} повідомленнях каналу.",
+  "app_ponte_promemoria_creato": "Нагадування {numero} з'явиться в каналі через {durata}: його напише бот, а подробиці видно в команді нагадувань.",
+  "app_ponte_promemoria_consegna": "⏰ <@{utente}> нагадування: {testo}",
+  "app_ponte_scrivere_no": "Ти не можеш писати в цьому каналі, тому бот не писатиме там за тебе."
 }

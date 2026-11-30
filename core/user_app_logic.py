@@ -70,15 +70,28 @@ def errore_durata(secondi: int, lingua: str = "it") -> str | None:
 
 
 AZIONE_PROMEMORIA = "app_promemoria"
+AZIONE_PROMEMORIA_CANALE = "app_promemoria_canale"  # lo scrive il bot principale nel canale (ponte, D154)
+AZIONI_PROMEMORIA = (AZIONE_PROMEMORIA, AZIONE_PROMEMORIA_CANALE)
 SENZA_SERVER = 0  # i promemoria dell'app non appartengono a un server
 
 
-async def programma_promemoria(user_id: int, secondi: int, testo: str, pianificatore=None) -> int | None:
-    """Il numero del promemoria nuovo, o None se la persona ne ha già `MAX_PROMEMORIA` in sospeso."""
+async def programma_promemoria(
+    user_id: int, secondi: int, testo: str, pianificatore=None, *, canale: tuple[int, int] | None = None
+) -> int | None:
+    """Il numero del promemoria nuovo, o None se la persona ne ha già `MAX_PROMEMORIA` in sospeso (DM e canale insieme).
+    Con `canale=(id del server, id del canale)` il promemoria si scrive lì dal bot principale invece che in DM."""
     if pianificatore is None:
         from core.scheduler import scheduler as pianificatore
 
-    if len(await pianificatore.list_pending_for_user(user_id, AZIONE_PROMEMORIA, MAX_PROMEMORIA)) >= MAX_PROMEMORIA:
+    in_sospeso = 0
+    for azione in AZIONI_PROMEMORIA:
+        in_sospeso += len(await pianificatore.list_pending_for_user(user_id, azione, MAX_PROMEMORIA))
+    if in_sospeso >= MAX_PROMEMORIA:
         return None
     quando = datetime.now(timezone.utc) + timedelta(seconds=secondi)
-    return await pianificatore.schedule(SENZA_SERVER, user_id, AZIONE_PROMEMORIA, quando, {"message": testo[:1500]})
+    if canale is None:
+        return await pianificatore.schedule(SENZA_SERVER, user_id, AZIONE_PROMEMORIA, quando, {"message": testo[:1500]})
+    return await pianificatore.schedule(
+        canale[0], user_id, AZIONE_PROMEMORIA_CANALE, quando,
+        {"message": testo[:1500], "guild_id": canale[0], "channel_id": canale[1]},
+    )
