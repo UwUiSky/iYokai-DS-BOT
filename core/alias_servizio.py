@@ -1,9 +1,9 @@
 """
 core/alias_servizio.py
 ======================
-Il punto unico (D16) per il prefisso e gli alias di un server: lo usano i comandi
+Il punto unico (D16) per i prefissi (sempre «!» più un extra scelto dal server) e gli alias di un server: lo usano i comandi
 (`/admin-bot alias`, `/admin-bot setup wizard`, `/admin-messaggi-tag prefisso`) e lo userà il pannello web.
-Legge e scrive `guild_config.prefix` e la tabella `alias_comandi`, con i controlli (nome, percorso,
+Legge e scrive `guild_config.prefix` (l'extra) e la tabella `alias_comandi`, con i controlli (nome, percorso,
 collisioni, tetto per server, niente comandi dell'owner) e una piccola cache.
 Funzioni coperte: #167, D146
 Dipende da: core/alias_comandi.py, core/repositories/alias_repo.py
@@ -26,7 +26,8 @@ from core.alias_comandi import (
     errore_prefisso,
     normalizza_nome_alias,
     normalizza_percorso,
-    prefisso_effettivo,
+    prefissi_effettivi,
+    prefisso_extra_effettivo,
 )
 from core.bounded_cache import BoundedCache
 from core.comandi_diretti import percorso_vero
@@ -46,31 +47,37 @@ def svuota_cache() -> None:
 # ---------------------------------------------------------------------------
 # prefisso
 # ---------------------------------------------------------------------------
-async def prefisso_server(guild_id: int) -> str | None:
-    """Il prefisso in uso nel server: `!` se non è mai stato scelto, None se è spento."""
+async def prefisso_extra(guild_id: int) -> str | None:
+    """Il prefisso in più scelto dal server (uno solo), o None. «!» non è qui: vale sempre."""
     voce = _cache_prefissi.get(guild_id)
     ora = time.monotonic()
     if voce is not None and voce[1] > ora:
         return voce[0]
-    prefisso = prefisso_effettivo(await custom_command_repo.get_prefix(guild_id))
-    _cache_prefissi.set(guild_id, (prefisso, ora + _TTL))
-    return prefisso
+    extra = prefisso_extra_effettivo(await custom_command_repo.get_prefix(guild_id))
+    _cache_prefissi.set(guild_id, (extra, ora + _TTL))
+    return extra
+
+
+async def prefissi_server(guild_id: int) -> tuple[str, ...]:
+    """Tutti i prefissi del server: sempre «!», più l'extra se c'è. Li usano alias e comandi personalizzati."""
+    return prefissi_effettivi(await prefisso_extra(guild_id))
 
 
 async def imposta_prefisso(guild_id: int, simbolo: str) -> str | None:
     """
-    Cambia il prefisso del server. `simbolo` vuoto = prefisso spento (niente alias e niente tag a testo).
-    Restituisce il prefisso salvato (None se spento). ErroreAlias se il simbolo non va.
+    Sceglie il prefisso in più del server (uno solo; sostituisce l'extra di prima). «!» vale sempre e non si
+    toglie: `simbolo` vuoto o «!» = nessun extra. Restituisce l'extra salvato (None se non c'è).
+    ErroreAlias se il simbolo non va.
     """
     simbolo = simbolo.strip()
     if simbolo:
         chiave = errore_prefisso(simbolo)
         if chiave is not None:
             raise ErroreAlias(chiave)
-    await custom_command_repo.set_prefix(guild_id, simbolo)
-    prefisso = simbolo or None
-    _cache_prefissi.set(guild_id, (prefisso, time.monotonic() + _TTL))
-    return prefisso
+    extra = prefisso_extra_effettivo(simbolo)
+    await custom_command_repo.set_prefix(guild_id, extra)
+    _cache_prefissi.set(guild_id, (extra, time.monotonic() + _TTL))
+    return extra
 
 
 # ---------------------------------------------------------------------------

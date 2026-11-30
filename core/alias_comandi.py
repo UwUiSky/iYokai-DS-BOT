@@ -16,7 +16,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-PREFISSO_PREDEFINITO = "!"
+PREFISSO_PREDEFINITO = "!"  # vale sempre in ogni server, non si può togliere (D146)
+MAX_LUNGHEZZA_PREFISSO = 5  # del prefisso extra scelto dal server
 MAX_ALIAS_SERVER = 200  # alias propri di un server (tetto del database)
 MAX_LUNGHEZZA_ALIAS = 16
 MAX_LUNGHEZZA_PERCORSO = 100
@@ -26,7 +27,7 @@ MAX_SCELTE = 25  # un autocompletamento di Discord ha al massimo 25 voci
 
 # Lettere (anche non latine), cifre, - e _: da 1 a 16 caratteri, senza spazi.
 NOME_ALIAS_RE = re.compile(r"^[\w-]{1,%d}$" % MAX_LUNGHEZZA_ALIAS)
-_PREFISSO_VIETATI = set("/@#<>*_`~|\\")
+_PREFISSO_VIETATI = set("@#<>*_`~|\\")  # «/» a parte: da solo si confonde con gli slash, ma «//» va bene
 
 # alias di base -> percorso vero del comando. Ogni server può cambiarli o spegnerli. Un test controlla
 # che ogni percorso esista nell'albero dei comandi e che nessuno sia un comando dell'owner.
@@ -152,30 +153,46 @@ def normalizza_percorso(grezzo: str) -> str:
 
 
 def errore_prefisso(prefisso: str) -> str | None:
-    """None se il prefisso va bene, altrimenti la chiave del testo con il motivo (1-3 simboli, mai lettere o spazi)."""
-    if not 1 <= len(prefisso) <= 3:
+    """
+    None se il prefisso extra va bene, altrimenti la chiave del testo con il motivo: da 1 a 5 simboli,
+    niente lettere, cifre o spazi, niente menzioni o emoji personalizzate, e «/» da solo no (come gli slash).
+    """
+    if not 1 <= len(prefisso) <= MAX_LUNGHEZZA_PREFISSO:
         return "alias_prefisso_lunghezza"
     for c in prefisso:
         if c.isalnum() or c.isspace():
             return "alias_prefisso_lettere"
         if c in _PREFISSO_VIETATI:
             return "alias_prefisso_vietato"
+    if prefisso == "/":
+        return "alias_prefisso_slash"
     return None
 
 
-def prefisso_effettivo(salvato: str | None) -> str | None:
-    """Il prefisso in uso: NULL nel database = il predefinito, stringa vuota = prefisso spento (None)."""
-    if salvato is None:
-        return PREFISSO_PREDEFINITO
-    return salvato or None
+def prefisso_extra_effettivo(salvato: str | None) -> str | None:
+    """Il prefisso in più scelto dal server: vuoto o NULL = nessuno. «!» c'è già, quindi non conta come extra."""
+    extra = (salvato or "").strip()
+    return None if not extra or extra == PREFISSO_PREDEFINITO else extra
 
 
-def estrai_alias(contenuto: str, prefisso: str | None) -> tuple[str, str] | None:
+def prefissi_effettivi(extra: str | None) -> tuple[str, ...]:
+    """Tutti i prefissi che valgono in un server: sempre «!», poi l'extra (uno solo, senza doppioni)."""
+    return (PREFISSO_PREDEFINITO,) + ((extra,) if extra and extra != PREFISSO_PREDEFINITO else ())
+
+
+def trova_prefisso(contenuto: str, prefissi: tuple[str, ...]) -> str | None:
+    """Il prefisso con cui comincia il messaggio; se ne combaciano due vince il più lungo («//p» non è «/» + «/p»)."""
+    combacianti = [p for p in prefissi if p and contenuto.startswith(p)]
+    return max(combacianti, key=len) if combacianti else None
+
+
+def estrai_alias(contenuto: str, prefissi: tuple[str, ...]) -> tuple[str, str] | None:
     """
-    Da `!B @utente spam` a ("b", "@utente spam"). None se il messaggio non comincia con il prefisso,
+    Da `!B @utente spam` a ("b", "@utente spam"). None se il messaggio non comincia con uno dei prefissi,
     se dopo il prefisso c'è uno spazio o niente, o se il primo pezzo non è un nome ammesso.
     """
-    if not prefisso or not contenuto.startswith(prefisso):
+    prefisso = trova_prefisso(contenuto, prefissi)
+    if prefisso is None:
         return None
     resto = contenuto[len(prefisso):]
     if not resto or resto[0].isspace():

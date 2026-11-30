@@ -1946,7 +1946,7 @@
   "admin-messaggi-tag modifica": "Змінює власну команду.",
   "admin-messaggi-tag elimina": "Видаляє власну команду.",
   "admin-messaggi-tag elenco": "Показує власні команди сервера.",
-  "admin-messaggi-tag prefisso": "Оберіть префікс для команд, що пишуться в каналі.",
+  "admin-messaggi-tag prefisso": "Додає префікс поруч із «!» для команд, що пишуться в каналі.",
   "admin-messaggi-tag info": "Досьє тега: автор, використання, альтернативні імена й сирий текст.",
   "admin-messaggi-tag alias": "Альтернативні імена тега (не більше 3).",
   "admin-messaggi-tag divieti": "Забороняє тег ролі, каналу чи користувачу (не більше 10 на список).",
@@ -2194,7 +2194,7 @@
   "admin-bot alias aggiungi": "Створює або змінює псевдонім: коротку назву команди.",
   "admin-bot alias togli": "Видаляє псевдонім (базовий лише вимикається тут).",
   "admin-bot alias elenco": "Показує псевдоніми сервера.",
-  "admin-bot alias prefisso": "Показує або змінює префікс псевдонімів і користувацьких команд."
+  "admin-bot alias prefisso": "Показує або додає префікс поруч із «!» для псевдонімів і користувацьких команд."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Де з'являється бос",
@@ -4155,7 +4155,7 @@
   "admin-messaggi-tag modifica:pausa_secondi": "Нова пауза між використаннями",
   "admin-messaggi-tag modifica:in_coda": "Текст у кінець відповіді, без переписування",
   "admin-messaggi-tag elimina:nome": "Команда для видалення",
-  "admin-messaggi-tag prefisso:simbolo": "1-3 символи, наприклад ! — залиште порожнім, щоб вимкнути префікс",
+  "admin-messaggi-tag prefisso:simbolo": "Додатковий префікс, 1–5 символів (наприклад //) — порожньо = прибрати («!» залишається)",
   "admin-messaggi-tag info:nome": "Тег",
   "admin-messaggi-tag info:grezzo": "Показує й текст як є, без розв'язаних змінних",
   "admin-messaggi-tag alias:nome": "Тег",
@@ -4617,8 +4617,8 @@
   "admin-bot alias aggiungi:comando": "Справжня команда, наприклад «music play»",
   "admin-bot alias togli:alias": "Псевдонім для видалення (якщо був вимкнений, увімкнеться знову)",
   "admin-bot alias elenco:pagina": "Сторінка списку",
-  "admin-bot alias prefisso:simbolo": "Новий префікс (1–3 символи, наприклад !). Порожньо = показати поточний",
-  "admin-bot alias prefisso:spegni": "Так = без префікса"
+  "admin-bot alias prefisso:simbolo": "Додатковий префікс (1–5 символів, наприклад //). Порожньо = показати поточні",
+  "admin-bot alias prefisso:spegni": "Так = прибрати додатковий префікс («!» залишається)"
  },
  "menu": {
   "Apri ticket": "Відкрити тікет",

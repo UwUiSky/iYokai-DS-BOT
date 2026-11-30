@@ -202,19 +202,31 @@ async def test_gli_alias_di_un_server_non_si_vedono_negli_altri(base, albero):
 
 
 # ---- prefisso ----
-async def test_prefisso_predefinito_cambio_e_spento(base):
-    assert await servizio.prefisso_server(G) == "!"
-    assert await servizio.imposta_prefisso(G, "?") == "?"
-    assert await servizio.prefisso_server(G) == "?"
-    assert await custom_command_repo.get_prefix(G) == "?"
-    assert await servizio.imposta_prefisso(G, "") is None
-    assert await servizio.prefisso_server(G) is None
+async def test_prefissi_il_punto_esclamativo_resta_sempre_e_l_extra_si_aggiunge(base):
+    assert await servizio.prefissi_server(G) == ("!",)
+    assert await servizio.imposta_prefisso(G, "//") == "//"
+    assert await servizio.prefissi_server(G) == ("!", "//")
+    assert await custom_command_repo.get_prefix(G) == "//"
+    assert await servizio.imposta_prefisso(G, "?") == "?"  # uno solo extra: sostituisce il precedente
+    assert await servizio.prefissi_server(G) == ("!", "?")
+    assert await servizio.imposta_prefisso(G, "") is None  # tolto l'extra: resta «!»
+    assert await servizio.prefissi_server(G) == ("!",)
     servizio.svuota_cache()
-    assert await servizio.prefisso_server(G) is None  # dal database, non dalla cache
+    assert await servizio.prefissi_server(G) == ("!",)  # dal database, non dalla cache
+    assert await servizio.imposta_prefisso(G, "!") is None  # «!» come extra = niente extra, nessun doppione
+    assert await servizio.prefissi_server(G) == ("!",)
+
+
+async def test_vecchio_prefisso_spento_o_cambiato_ora_ha_sempre_il_punto_esclamativo(base):
+    await custom_command_repo.set_prefix(G, "")  # un tempo = prefisso spento
+    assert await servizio.prefissi_server(G) == ("!",)
+    servizio.svuota_cache()
+    await custom_command_repo.set_prefix(G, "?")  # un tempo = «?» al posto di «!»
+    assert await servizio.prefissi_server(G) == ("!", "?")
 
 
 async def test_prefisso_non_valido_non_si_scrive(base):
-    for simbolo in ("a", "abcd", "/", "1"):
+    for simbolo in ("a", "abcdef", "/", "1", "a b"):
         with pytest.raises(ErroreAlias):
             await servizio.imposta_prefisso(G, simbolo)
     assert await custom_command_repo.get_prefix(G) is None
@@ -244,6 +256,9 @@ async def test_cog_esegue_solo_con_prefisso_e_alias_e_lascia_il_posto_ai_tag(bas
     await custom_command_repo.create_tag(G, "p", response="testo", use_embed=False, role_id=None, role_action="nessuna", cooldown_seconds=0, ping_ruoli=False, created_by=1)  # un comando personalizzato vince
     await cog.on_message(msg("!p ancora"))
     assert len(chiamate) == 1
-    await servizio.imposta_prefisso(G, "")  # prefisso spento: niente alias
-    await cog.on_message(msg("!b x"))
+    await cog.on_message(msg("//b x"))  # senza prefisso extra «//» non è un prefisso
     assert len(chiamate) == 1
+    await servizio.imposta_prefisso(G, "//")  # il server aggiunge «//»: «!» resta
+    await cog.on_message(msg("//b x"))
+    await cog.on_message(msg("!b y"))
+    assert chiamate[1:] == [("mod-ban ban", "x"), ("mod-ban ban", "y")]

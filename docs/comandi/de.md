@@ -185,7 +185,7 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 - **`/admin-bot alias entfernen`** — Entfernt einen Alias (ein Standard-Alias wird nur hier ausgeschaltet).
 - **`/admin-bot alias hinzufügen`** — Erstellt oder ändert einen Alias: ein Kurzname für einen Befehl.
 - **`/admin-bot alias liste`** — Zeigt die Aliasse des Servers.
-- **`/admin-bot alias präfix`** — Zeigt oder ändert das Präfix von Aliassen und eigenen Befehlen.
+- **`/admin-bot alias präfix`** — Zeigt oder fügt ein Präfix neben «!» für Aliasse und eigene Befehle hinzu.
 - **`/admin-bot einrichtung aktivieren`** — Schaltet die Bot-Module nach Kategorie ein oder aus.
 - **`/admin-bot einrichtung bot-identität`** — Name und Logo der anderen iYokai-Bots in diesem Server.
 - **`/admin-bot einrichtung einrichtungsassistent`** — Konfiguriert Rollen und Bot-Module Schritt für Schritt, eine Kategorie nach der anderen.
@@ -425,7 +425,7 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 - **`/admin-nachrichten-tags liste`** — Zeigt die benutzerdefinierten Befehle des Servers.
 - **`/admin-nachrichten-tags löschen`** — Löscht einen benutzerdefinierten Befehl.
 - **`/admin-nachrichten-tags optionen`** — Wie sich ein Tag verhält: Recht, Ziel, wo es antwortet.
-- **`/admin-nachrichten-tags präfix`** — Wähle das Präfix, um Befehle durch Schreiben im Kanal zu nutzen.
+- **`/admin-nachrichten-tags präfix`** — Fügt neben «!» ein Präfix hinzu, um Befehle durch Schreiben im Kanal zu nutzen.
 - **`/admin-nachrichten-tags verbote`** — Verbietet ein Tag für eine Rolle, einen Kanal oder Nutzer (höchstens 10 pro Liste).
 
 ## admin-module

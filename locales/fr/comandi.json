@@ -1946,7 +1946,7 @@
   "admin-messaggi-tag modifica": "Change une commande personnalisée.",
   "admin-messaggi-tag elimina": "Supprime une commande personnalisée.",
   "admin-messaggi-tag elenco": "Affiche les commandes personnalisées du serveur.",
-  "admin-messaggi-tag prefisso": "Choisis le préfixe pour utiliser les commandes en écrivant dans le salon.",
+  "admin-messaggi-tag prefisso": "Ajoute un préfixe à côté de «!» pour utiliser les commandes en écrivant dans le salon.",
   "admin-messaggi-tag info": "Fiche d'un tag : auteur, usages, noms alternatifs et texte brut.",
   "admin-messaggi-tag alias": "Noms alternatifs d'un tag (3 au maximum).",
   "admin-messaggi-tag divieti": "Interdit un tag à un rôle, un salon ou un utilisateur (10 au maximum par liste).",
@@ -2194,7 +2194,7 @@
   "admin-bot alias aggiungi": "Crée ou modifie un alias : un nom court pour une commande.",
   "admin-bot alias togli": "Retire un alias (un alias de base n'est désactivé qu'ici).",
   "admin-bot alias elenco": "Affiche les alias du serveur.",
-  "admin-bot alias prefisso": "Affiche ou modifie le préfixe des alias et des commandes personnalisées."
+  "admin-bot alias prefisso": "Affiche ou ajoute un préfixe à côté de «!» pour les alias et commandes personnalisées."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Où apparaît le boss",
@@ -4155,7 +4155,7 @@
   "admin-messaggi-tag modifica:pausa_secondi": "Nouvelle pause entre deux usages",
   "admin-messaggi-tag modifica:in_coda": "Texte à ajouter à la fin de la réponse, sans la réécrire",
   "admin-messaggi-tag elimina:nome": "La commande à supprimer",
-  "admin-messaggi-tag prefisso:simbolo": "1-3 symboles, par exemple ! — laisse vide pour désactiver le préfixe",
+  "admin-messaggi-tag prefisso:simbolo": "Le préfixe supplémentaire, 1 à 5 symboles (p. ex. //) — vide = le retirer («!» reste)",
   "admin-messaggi-tag info:nome": "Le tag",
   "admin-messaggi-tag info:grezzo": "Affiche aussi le texte tel quel, sans variables résolues",
   "admin-messaggi-tag alias:nome": "Le tag",
@@ -4617,8 +4617,8 @@
   "admin-bot alias aggiungi:comando": "La vraie commande, p. ex. «music play»",
   "admin-bot alias togli:alias": "L'alias à retirer (s'il était désactivé, il est réactivé)",
   "admin-bot alias elenco:pagina": "La page de la liste",
-  "admin-bot alias prefisso:simbolo": "Le nouveau préfixe (1 à 3 symboles, p. ex. !). Vide = afficher l'actuel",
-  "admin-bot alias prefisso:spegni": "Oui = plus de préfixe"
+  "admin-bot alias prefisso:simbolo": "Le préfixe supplémentaire (1 à 5 symboles, p. ex. //). Vide = afficher les actuels",
+  "admin-bot alias prefisso:spegni": "Oui = retirer le préfixe supplémentaire («!» reste)"
  },
  "menu": {
   "Apri ticket": "Ouvrir un ticket",

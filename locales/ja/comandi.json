@@ -1946,7 +1946,7 @@
   "admin-messaggi-tag modifica": "カスタムコマンドを変更します。",
   "admin-messaggi-tag elimina": "カスタムコマンドを削除します。",
   "admin-messaggi-tag elenco": "サーバーのカスタムコマンドを表示します。",
-  "admin-messaggi-tag prefisso": "チャンネルに書き込んでコマンドを使うための接頭辞を選びます。",
+  "admin-messaggi-tag prefisso": "「!」に加えるプレフィックスを追加し、チャンネルに書き込んでコマンドを使えるようにします。",
   "admin-messaggi-tag info": "タグの情報カード: 作者、使用回数、別名、生テキスト。",
   "admin-messaggi-tag alias": "タグの別名(最大3)。",
   "admin-messaggi-tag divieti": "ロール、チャンネル、ユーザーにタグの使用を禁止します(1リスト最大10)。",
@@ -2194,7 +2194,7 @@
   "admin-bot alias aggiungi": "エイリアス（コマンドの短い名前）を作成または変更します。",
   "admin-bot alias togli": "エイリアスを削除します（標準のものはここでオフになるだけです）。",
   "admin-bot alias elenco": "サーバーのエイリアスを表示します。",
-  "admin-bot alias prefisso": "エイリアスとカスタムコマンドのプレフィックスを表示・変更します。"
+  "admin-bot alias prefisso": "エイリアスとカスタムコマンド用に、「!」に加えるプレフィックスを表示・追加します。"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "ボスが現れる場所",
@@ -4155,7 +4155,7 @@
   "admin-messaggi-tag modifica:pausa_secondi": "2回の使用の間の新しい待機",
   "admin-messaggi-tag modifica:in_coda": "返答を書き直さずに末尾に追加するテキスト",
   "admin-messaggi-tag elimina:nome": "削除するコマンド",
-  "admin-messaggi-tag prefisso:simbolo": "1〜3個の記号(例: !)。空欄で接頭辞をオフ",
+  "admin-messaggi-tag prefisso:simbolo": "追加のプレフィックス、1〜5個の記号(例: //)。空欄で外す(「!」は残る)",
   "admin-messaggi-tag info:nome": "タグ",
   "admin-messaggi-tag info:grezzo": "プレースホルダーを解決しないままのテキストも表示",
   "admin-messaggi-tag alias:nome": "タグ",
@@ -4617,8 +4617,8 @@
   "admin-bot alias aggiungi:comando": "実際のコマンド（例: «music play»）",
   "admin-bot alias togli:alias": "削除するエイリアス（オフだった場合はオンに戻ります）",
   "admin-bot alias elenco:pagina": "リストのページ",
-  "admin-bot alias prefisso:simbolo": "新しいプレフィックス（1〜3 個の記号、例: !）。空欄なら現在のものを表示",
-  "admin-bot alias prefisso:spegni": "はい = プレフィックスなし"
+  "admin-bot alias prefisso:simbolo": "追加のプレフィックス(1〜5個の記号、例: //)。空欄なら現在のものを表示",
+  "admin-bot alias prefisso:spegni": "はい = 追加のプレフィックスを外す(「!」は残る)"
  },
  "menu": {
   "Apri ticket": "チケットを開く",

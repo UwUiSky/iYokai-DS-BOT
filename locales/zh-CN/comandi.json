@@ -1946,7 +1946,7 @@
   "admin-messaggi-tag modifica": "更改一个自定义命令。",
   "admin-messaggi-tag elimina": "删除一个自定义命令。",
   "admin-messaggi-tag elenco": "显示服务器的自定义命令。",
-  "admin-messaggi-tag prefisso": "选择在频道中直接输入来使用命令的前缀。",
+  "admin-messaggi-tag prefisso": "添加与「!」并用的前缀，以便在频道中直接输入命令。",
   "admin-messaggi-tag info": "标签档案：作者、使用次数、别名和原始文本。",
   "admin-messaggi-tag alias": "标签的别名（最多3个）。",
   "admin-messaggi-tag divieti": "禁止某身份组、频道或用户使用标签（每个列表最多10个）。",
@@ -2194,7 +2194,7 @@
   "admin-bot alias aggiungi": "创建或修改别名：命令的简短名称。",
   "admin-bot alias togli": "删除别名（内置别名只会在此处关闭）。",
   "admin-bot alias elenco": "显示服务器的别名。",
-  "admin-bot alias prefisso": "查看或修改别名和自定义命令的前缀。"
+  "admin-bot alias prefisso": "查看或添加与「!」并用的别名和自定义命令前缀。"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "首领出现的位置",
@@ -4155,7 +4155,7 @@
   "admin-messaggi-tag modifica:pausa_secondi": "两次使用之间的新暂停",
   "admin-messaggi-tag modifica:in_coda": "添加到回复末尾的文本，无需重写",
   "admin-messaggi-tag elimina:nome": "要删除的命令",
-  "admin-messaggi-tag prefisso:simbolo": "1-3个符号，如 ! — 留空则关闭前缀",
+  "admin-messaggi-tag prefisso:simbolo": "额外前缀，1 到 5 个符号（例如 //）— 留空则移除（保留「!」）",
   "admin-messaggi-tag info:nome": "标签",
   "admin-messaggi-tag info:grezzo": "同时显示原样文本，不解析占位符",
   "admin-messaggi-tag alias:nome": "标签",
@@ -4617,8 +4617,8 @@
   "admin-bot alias aggiungi:comando": "实际命令，例如 «music play»",
   "admin-bot alias togli:alias": "要删除的别名（若已关闭则重新开启）",
   "admin-bot alias elenco:pagina": "列表页码",
-  "admin-bot alias prefisso:simbolo": "新前缀（1 到 3 个符号，例如 !）。留空则显示当前前缀",
-  "admin-bot alias prefisso:spegni": "是 = 不再使用前缀"
+  "admin-bot alias prefisso:simbolo": "额外前缀（1 到 5 个符号，例如 //）。留空则显示当前前缀",
+  "admin-bot alias prefisso:spegni": "是 = 移除额外前缀（保留「!」）"
  },
  "menu": {
   "Apri ticket": "开启工单",

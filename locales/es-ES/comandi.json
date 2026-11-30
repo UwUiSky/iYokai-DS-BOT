@@ -1946,7 +1946,7 @@
   "admin-messaggi-tag modifica": "Cambia un comando personalizado.",
   "admin-messaggi-tag elimina": "Elimina un comando personalizado.",
   "admin-messaggi-tag elenco": "Muestra los comandos personalizados del servidor.",
-  "admin-messaggi-tag prefisso": "Elige el prefijo para usar comandos escribiendo en el canal.",
+  "admin-messaggi-tag prefisso": "Añade un prefijo junto a «!» para usar comandos escribiendo en el canal.",
   "admin-messaggi-tag info": "Ficha de un tag: autor, usos, nombres alternativos y texto en bruto.",
   "admin-messaggi-tag alias": "Nombres alternativos de un tag (como máximo 3).",
   "admin-messaggi-tag divieti": "Prohíbe un tag a un rol, un canal o un usuario (como máximo 10 por lista).",
@@ -2194,7 +2194,7 @@
   "admin-bot alias aggiungi": "Crea o cambia un alias: un nombre corto para un comando.",
   "admin-bot alias togli": "Quita un alias (uno base solo se apaga aquí).",
   "admin-bot alias elenco": "Muestra los alias del servidor.",
-  "admin-bot alias prefisso": "Muestra o cambia el prefijo de los alias y los comandos personalizados."
+  "admin-bot alias prefisso": "Muestra o añade un prefijo junto a «!» para alias y comandos personalizados."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Dónde aparece el boss",
@@ -4155,7 +4155,7 @@
   "admin-messaggi-tag modifica:pausa_secondi": "Nueva pausa entre un uso y otro",
   "admin-messaggi-tag modifica:in_coda": "Texto a añadir al final de la respuesta, sin reescribirla",
   "admin-messaggi-tag elimina:nome": "El comando a eliminar",
-  "admin-messaggi-tag prefisso:simbolo": "1-3 símbolos, por ejemplo ! — déjalo vacío para apagar el prefijo",
+  "admin-messaggi-tag prefisso:simbolo": "El prefijo extra, 1-5 símbolos (p. ej. //) — vacío = quitarlo («!» se queda)",
   "admin-messaggi-tag info:nome": "El tag",
   "admin-messaggi-tag info:grezzo": "Muestra también el texto tal cual, sin marcadores resueltos",
   "admin-messaggi-tag alias:nome": "El tag",
@@ -4617,8 +4617,8 @@
   "admin-bot alias aggiungi:comando": "El comando real, p. ej. «music play»",
   "admin-bot alias togli:alias": "El alias a quitar (si estaba apagado, vuelve a encenderse)",
   "admin-bot alias elenco:pagina": "La página de la lista",
-  "admin-bot alias prefisso:simbolo": "El nuevo prefijo (1-3 símbolos, p. ej. !). Vacío = mostrar el actual",
-  "admin-bot alias prefisso:spegni": "Sí = sin prefijo"
+  "admin-bot alias prefisso:simbolo": "El prefijo extra (1-5 símbolos, p. ej. //). Vacío = mostrar los actuales",
+  "admin-bot alias prefisso:spegni": "Sí = quitar el prefijo extra («!» se queda)"
  },
  "menu": {
   "Apri ticket": "Abrir ticket",

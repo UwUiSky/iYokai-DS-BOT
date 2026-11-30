@@ -19,7 +19,9 @@ from core.alias_comandi import (
     negato_dalle_integrazioni,
     normalizza_nome_alias,
     normalizza_percorso,
-    prefisso_effettivo,
+    prefisso_extra_effettivo,
+    prefissi_effettivi,
+    trova_prefisso,
     taglia,
 )
 
@@ -47,15 +49,28 @@ def test_nome_alias_non_valido(nome, chiave):
     assert e.value.chiave == chiave
 
 
-def test_prefisso_spento_o_predefinito():
-    assert prefisso_effettivo(None) == "!"  # mai scelto
-    assert prefisso_effettivo("") is None  # spento
-    assert prefisso_effettivo("?") == "?"
+def test_prefisso_extra_e_prefissi_del_server():
+    assert prefisso_extra_effettivo(None) is None  # mai scelto: solo «!»
+    assert prefisso_extra_effettivo("") is None
+    assert prefisso_extra_effettivo("!") is None  # «!» c'è già
+    assert prefisso_extra_effettivo(" // ") == "//"
+    assert prefissi_effettivi(None) == ("!",)
+    assert prefissi_effettivi("//") == ("!", "//")  # «!» non si toglie mai, mai doppioni
+    assert prefissi_effettivi("!") == ("!",)
+
+
+def test_vince_il_prefisso_piu_lungo():
+    assert trova_prefisso("//p ciao", ("!", "//")) == "//"
+    assert trova_prefisso("!!p", ("!", "!!")) == "!!"
+    assert trova_prefisso("!p", ("!", "!!")) == "!"
+    assert trova_prefisso("ciao", ("!",)) is None
 
 
 @pytest.mark.parametrize("prefisso,chiave", [
-    ("!", None), ("?!", None), ("", "alias_prefisso_lunghezza"), ("!!!!", "alias_prefisso_lunghezza"),
-    ("a", "alias_prefisso_lettere"), ("1", "alias_prefisso_lettere"), ("/", "alias_prefisso_vietato"), ("@", "alias_prefisso_vietato"),
+    ("!", None), ("?!", None), ("//", None), ("!!!!!", None), ("", "alias_prefisso_lunghezza"), ("!!!!!!", "alias_prefisso_lunghezza"),
+    ("a", "alias_prefisso_lettere"), ("1", "alias_prefisso_lettere"), ("? ?", "alias_prefisso_lettere"),
+    ("/", "alias_prefisso_slash"), ("@", "alias_prefisso_vietato"), ("<@1>", "alias_prefisso_vietato"),
+    ("<:a>", "alias_prefisso_vietato"), ("/@", "alias_prefisso_vietato"),
 ])
 def test_errore_prefisso(prefisso, chiave):
     assert errore_prefisso(prefisso) == chiave
@@ -67,18 +82,26 @@ def test_percorso_normalizzato():
 
 # ---- taglio del messaggio ----
 def test_estrai_alias():
-    assert estrai_alias("!B @u spam", "!") == ("b", "@u spam")
-    assert estrai_alias("!p", "!") == ("p", "")
-    assert estrai_alias("?p x", "?") == ("p", "x")
+    assert estrai_alias("!B @u spam", ("!",)) == ("b", "@u spam")
+    assert estrai_alias("!p", ("!",)) == ("p", "")
+    assert estrai_alias("?p x", ("!", "?")) == ("p", "x")
+    assert estrai_alias("!p x", ("!", "?")) == ("p", "x")  # «!» vale sempre
 
 
-@pytest.mark.parametrize("testo,prefisso", [("ciao", "!"), ("! p", "!"), ("!", "!"), ("!p", None), ("!p", ""), ("!!!", "!"), ("!a/b", "!")])
+def test_estrai_alias_col_prefisso_piu_lungo():
+    assert estrai_alias("//p ciao", ("!", "//")) == ("p", "ciao")  # non «/» + «/p»
+    assert estrai_alias("!!p ciao", ("!", "!!")) == ("p", "ciao")
+    assert estrai_alias("!p ciao", ("!", "!!")) == ("p", "ciao")
+    assert estrai_alias("//p", ("!",)) is None  # senza extra «//» non è un prefisso
+
+
+@pytest.mark.parametrize("testo,prefisso", [("ciao", ("!",)), ("! p", ("!",)), ("!", ("!",)), ("!p", ()), ("?p", ("!",)), ("!!!", ("!",)), ("!a/b", ("!",))])
 def test_estrai_alias_non_scatta(testo, prefisso):
     assert estrai_alias(testo, prefisso) is None
 
 
 def test_estrai_alias_taglia_gli_argomenti_lunghi():
-    assert len(estrai_alias("!p " + "x" * 5000, "!")[1]) <= 1500
+    assert len(estrai_alias("!p " + "x" * 5000, ("!",))[1]) <= 1500
 
 
 def test_taglia_virgolette():
