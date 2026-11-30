@@ -25,7 +25,7 @@ from core.repositories.backup_struttura_repo import backup_struttura_repo
 logger = logging.getLogger("iyokai.web_panel_backup")
 
 ID_MASSIMO = 2**31 - 1  # l'id della copia è un intero a 32 bit: oltre, di certo non esiste
-RIFIUTO = ("Accesso negato", "Non puoi gestire i backup di questo server (o la copia non esiste).")
+RIFIUTO = ("pw_err_accesso_negato", "pw_err_non_puoi_gestire_i_backup_di")
 
 
 async def puo_gestire_backup(guild: discord.Guild, user_id: int) -> bool:
@@ -62,7 +62,7 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
         return valore if 0 < valore <= ID_MASSIMO else None
 
     def non_trovata(request: web.Request) -> web.Response:
-        return errore(request, 404, "Copia non trovata", "Questa copia non esiste (più).")
+        return errore(request, 404, "pw_err_copia_non_trovata", "pw_err_questa_copia_non_esiste_piu")
 
     async def elenco(request: web.Request) -> web.StreamResponse:
         guild, rifiuto = await ammesso(request)

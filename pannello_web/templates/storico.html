@@ -1,16 +1,16 @@
 {% extends "base.html" %}
-{% block titolo %}Storico · {{ guild.name }}{% endblock %}
+{% block titolo %}{{ t('pw_storico_storico_guild_name', guild_name=guild.name) }}{% endblock %}
 {% block corpo %}
-<h1>Storico delle modifiche · {{ guild.name }}</h1>
-<p><a href="/server/{{ guild.id }}">Torna al server</a></p>
+<h1>{{ t('pw_storico_storico_delle_modifiche_guild_name', guild_name=guild.name) }}</h1>
+<p><a href="/server/{{ guild.id }}">{{ t('pw_ai_torna_al_server') }}</a></p>
 <form class="riga" method="get">
-  <select name="tipo" aria-label="Tipo"><option value="">Tutti i tipi</option>
-  {% for t in tipi %}<option value="{{ t }}" {{ 'selected' if t == tipo }}>{{ t }}</option>{% endfor %}</select>
-  <button type="submit">Filtra</button>
+  <select name="tipo" aria-label="{{ t('pw_backup_tipo') }}"><option value="">{{ t('pw_storico_tutti_i_tipi') }}</option>
+  {% for tipo_mod in tipi %}<option value="{{ tipo_mod }}" {{ 'selected' if tipo_mod == tipo }}>{{ t('pw_tipo_mod_' + tipo_mod) }}</option>{% endfor %}</select>
+  <button type="submit">{{ t('pw_storico_filtra') }}</button>
 </form>
-<p class="tenue">Le stesse voci di <code>/admin-bot-config history</code>: comandi e pannello scrivono nello stesso storico. Ultime {{ voci|length }}.</p>
+<p class="tenue">{{ th('pw_storico_le_stesse_voci_di_code', v1=voci|length) }}</p>
 <table>
-<tr><th>#</th><th>Quando (UTC)</th><th>Chi</th><th>Tipo</th><th>Chiave</th><th>Prima</th><th>Dopo</th></tr>
+<tr><th>#</th><th>{{ t('pw_istantanea_quando_utc') }}</th><th>{{ t('pw_classifica_pubblica_chi') }}</th><th>{{ t('pw_backup_tipo') }}</th><th>{{ t('pw_storico_chiave') }}</th><th>{{ t('pw_storico_prima') }}</th><th>{{ t('pw_storico_dopo') }}</th></tr>
 {% for v in voci %}
 <tr><td>{{ v.id }}</td><td>{{ v.created_at.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ v.changed_by or '—' }}</td>
 <td>{{ v.change_type }}</td><td><code>{{ v.key_name }}</code></td><td><code>{{ v.old_value|tojson }}</code></td><td><code>{{ v.new_value|tojson }}</code></td></tr>

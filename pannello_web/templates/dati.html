@@ -1,22 +1,22 @@
 {% extends "base.html" %}
-{% block titolo %}I miei dati · iYokai Panel{% endblock %}
+{% block titolo %}{{ t('pw_dati_i_miei_dati_iyokai_panel') }}{% endblock %}
 {% block corpo %}
-<h1>I miei dati</h1>
-<p class="tenue">Gli stessi strumenti di <code>/utility privacy esporta</code> e <code>/utility privacy cancella</code>, per l'account con cui sei entrato.</p>
+<h1>{{ t('pw_dati_i_miei_dati') }}</h1>
+<p class="tenue">{{ th('pw_dati_gli_stessi_strumenti_di_code') }}</p>
 {% if testo_richiesta %}<div class="avviso ok">{% for riga in testo_richiesta.split("\n") %}<p>{{ riga }}</p>{% endfor %}</div>{% endif %}
-<h2>Una copia dei miei dati</h2>
+<h2>{{ t('pw_dati_una_copia_dei_miei_dati') }}</h2>
 <form class="carta riga" method="post" action="/miei-dati">
   <input type="hidden" name="csrf" value="{{ csrf }}">
   <input type="hidden" name="azione" value="esporta">
-  <span>Un file JSON con ciò che il bot conserva su di te (senza token).</span>
-  <button type="submit">Scarica</button>
+  <span>{{ t('pw_dati_un_file_json_con_cio') }}</span>
+  <button type="submit">{{ t('pw_dati_scarica') }}</button>
 </form>
-<h2>Cancellare i miei dati</h2>
-<p>Il proprietario del bot esamina la richiesta e ti scrive in privato. Ban, kick e registri di sicurezza restano, per proteggere i server.</p>
+<h2>{{ t('pw_dati_cancellare_i_miei_dati') }}</h2>
+<p>{{ t('pw_dati_il_proprietario_del_bot_esamina') }}</p>
 <form class="carta" method="post" action="/miei-dati">
   <input type="hidden" name="csrf" value="{{ csrf }}">
   <input type="hidden" name="azione" value="cancella">
-  <label>Motivo (facoltativo) <textarea name="motivo" maxlength="{{ motivo_max }}" rows="3"></textarea></label>
-  <button type="submit">Chiedi la cancellazione</button>
+  <label>{{ t('pw_dati_motivo_facoltativo') }} <textarea name="motivo" maxlength="{{ motivo_max }}" rows="3"></textarea></label>
+  <button type="submit">{{ t('pw_dati_chiedi_la_cancellazione') }}</button>
 </form>
 {% endblock %}

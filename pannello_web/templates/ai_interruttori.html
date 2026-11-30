@@ -1,16 +1,16 @@
 {% extends "base.html" %}
-{% block titolo %}AI, interruttori · {{ guild.name }}{% endblock %}
+{% block titolo %}{{ t('pw_ai_interruttori_ai_interruttori_guild_name', guild_name=guild.name) }}{% endblock %}
 {% block corpo %}
-<h1>AI, interruttori per funzione · {{ guild.name }}</h1>
-<p><a href="/server/{{ guild.id }}/ai">Torna all'AI</a> · <a href="/server/{{ guild.id }}/ai/altro">Altre scelte</a> · <a href="/server/{{ guild.id }}/ai/uso">Uso dell'AI</a></p>
-{% if not cfg.attivo %}<p class="nota">L'AI del server è spenta: gli interruttori valgono quando la accendi.</p>{% endif %}
-<p>Ogni funzione si spegne da sola, come con il comando dell'AI per gli interruttori.</p>
+<h1>{{ t('pw_ai_interruttori_ai_interruttori_per_funzione_guild', guild_name=guild.name) }}</h1>
+<p><a href="/server/{{ guild.id }}/ai">{{ t('pw_link_ai_torna') }}</a> · <a href="/server/{{ guild.id }}/ai/altro">{{ t('pw_link_ai_altro') }}</a> · <a href="/server/{{ guild.id }}/ai/uso">{{ t('pw_link_ai_uso') }}</a></p>
+{% if not cfg.attivo %}<p class="nota">{{ t('pw_ai_interruttori_l_ai_del_server_e') }}</p>{% endif %}
+<p>{{ t('pw_ai_interruttori_ogni_funzione_si_spegne_da') }}</p>
 {% for nome, etichetta, accesa in funzioni %}
 <form class="carta" method="post" action="/server/{{ guild.id }}/ai/interruttori">
   <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="funzione" value="{{ nome }}">
-  <strong>{{ etichetta }}</strong> · {{ "accesa" if accesa else "spenta" }}
+  <strong>{{ t(etichetta) }}</strong> · {{ t('pw_stato_accesa') if accesa else t('pw_stato_spenta') }}
   <input type="hidden" name="acceso" value="{{ 0 if accesa else 1 }}">
-  <button type="submit">{{ "Spegni" if accesa else "Accendi" }}</button>
+  <button type="submit">{{ t('pw_spegni') if accesa else t('pw_accendi') }}</button>
 </form>
 {% endfor %}
 {% endblock %}

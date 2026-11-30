@@ -1,44 +1,44 @@
 {% extends "base.html" %}
-{% block titolo %}AI, altre scelte · {{ guild.name }}{% endblock %}
+{% block titolo %}{{ t('pw_ai_altro_ai_altre_scelte_guild_name', guild_name=guild.name) }}{% endblock %}
 {% block corpo %}
-<h1>AI, altre scelte · {{ guild.name }}</h1>
-<p><a href="/server/{{ guild.id }}/ai">Torna all'AI</a> · <a href="/server/{{ guild.id }}/ai/riepilogo">Riepilogo</a> · <a href="/server/{{ guild.id }}/ai/uso">Uso dell'AI</a></p>
-<h2>Tono e ambientazione</h2>
+<h1>{{ t('pw_ai_altro_ai_altre_scelte_guild_name', guild_name=guild.name) }}</h1>
+<p><a href="/server/{{ guild.id }}/ai">{{ t('pw_link_ai_torna') }}</a> · <a href="/server/{{ guild.id }}/ai/riepilogo">{{ t('pw_link_ai_riepilogo') }}</a> · <a href="/server/{{ guild.id }}/ai/uso">{{ t('pw_link_ai_uso') }}</a></p>
+<h2>{{ t('pw_ai_altro_tono_e_ambientazione') }}</h2>
 <form class="carta" method="post" action="/server/{{ guild.id }}/ai/altro">
   <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="lore">
-  <label>Tema
-    <select name="tema"><option value="nessuno">nessuno</option>{% for t in temi %}<option value="{{ t }}" {{ "selected" if t == cfg.lore_tema }}>{{ t }}</option>{% endfor %}</select></label>
-  <label>Le tue parole (al massimo {{ lore_max }} caratteri{% if lore_max < lore_premium %}; {{ lore_premium }} con Premium{% endif %})
+  <label>{{ t('pw_ai_altro_tema') }}
+    <select name="tema"><option value="nessuno">{{ t('pw_ai_altro_nessuno') }}</option>{% for tema in temi %}<option value="{{ tema }}" {{ "selected" if tema == cfg.lore_tema }}>{{ t('pw_ai_tema_' + tema) }}</option>{% endfor %}</select></label>
+  <label>{% if lore_max < lore_premium %}{{ t('pw_ai_altro_parole_premium', lore_max=lore_max, lore_premium=lore_premium) }}{% else %}{{ t('pw_ai_altro_parole', lore_max=lore_max) }}{% endif %}
     <textarea name="testo" maxlength="{{ lore_max }}" rows="3">{{ cfg.lore_testo or "" }}</textarea></label>
-  <label><input type="checkbox" name="nomi_a_tema" value="1"> Il tema dà il nome a moneta, punti e titoli dei livelli</label>
-  <button type="submit">Salva</button>
+  <label><input type="checkbox" name="nomi_a_tema" value="1"> {{ t('pw_ai_altro_il_tema_da_il_nome') }}</label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
 </form>
-<h2>Tetto di spesa e quote</h2>
+<h2>{{ t('pw_ai_altro_tetto_di_spesa_e_quote') }}</h2>
 <form class="carta" method="post" action="/server/{{ guild.id }}/ai/altro">
   <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="limiti">
-  <label>Spesa massima al mese, in centesimi (0 = solo servizi gratuiti)
+  <label>{{ t('pw_ai_altro_spesa_massima_al_mese_in') }}
     <input type="number" name="tetto_mensile_cent" min="0" max="1000000" value="{{ cfg.tetto_mensile_cent }}"></label>
-  <label>Richieste al giorno per persona (0 = senza tetto)
+  <label>{{ t('pw_ai_altro_richieste_al_giorno_per_persona') }}
     <input type="number" name="quota_utente_giorno" min="0" max="10000" value="{{ cfg.quota_utente_giorno }}"></label>
-  <label>Richieste ogni 30 giorni per persona (0 = senza tetto)
+  <label>{{ t('pw_ai_altro_richieste_ogni_30_giorni_per') }}
     <input type="number" name="quota_utente_30g" min="0" max="100000" value="{{ cfg.quota_utente_30g }}"></label>
-  <label>Richieste al giorno per ogni funzione (0 = senza tetto)
+  <label>{{ t('pw_ai_altro_richieste_al_giorno_per_ogni') }}
     <input type="number" name="quota_funzione_giorno" min="0" max="100000" value="{{ cfg.quota_funzione_giorno }}"></label>
-  <label>Immagini a settimana per persona (0 = senza tetto)
+  <label>{{ t('pw_ai_altro_immagini_a_settimana_per_persona') }}
     <input type="number" name="quota_immagini_settimana" min="0" max="1000" value="{{ cfg.quota_immagini_settimana }}"></label>
-  <button type="submit">Salva</button>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
 </form>
-<h2>Parole vietate</h2>
+<h2>{{ t('pw_ai_altro_parole_vietate') }}</h2>
 <form class="carta" method="post" action="/server/{{ guild.id }}/ai/altro">
   <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="vietate">
-  <label>Una per riga (al massimo 50): l'AI le rifiuta
+  <label>{{ t('pw_ai_altro_una_per_riga_al_massimo') }}
     <textarea name="parole" maxlength="4000" rows="5">{{ vietate }}</textarea></label>
-  <button type="submit">Salva</button>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
 </form>
-<h2>Canali dove l'AI resta spenta</h2>
+<h2>{{ t('pw_ai_altro_canali_dove_l_ai_resta') }}</h2>
 <form class="carta" method="post" action="/server/{{ guild.id }}/ai/altro">
   <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="canali">
   {% for id, nome in canali %}<label><input type="checkbox" name="spenti" value="{{ id }}" {{ "checked" if id in spenti }}> #{{ nome }}</label>{% endfor %}
-  <button type="submit">Salva</button>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
 </form>
 {% endblock %}

@@ -42,7 +42,8 @@ from core.command_access import RuoloAdminNegato, RuoloBotNegato
 from core.command_search_logic import cerca
 from core.config_history_logic import TIPI_MODIFICA
 from core.config_schema import ImpostazioneNonValida
-from core.i18n import t
+from core import web_panel_lingua
+from core.i18n import DEFAULT_LANGUAGE, imposta_lingua_utente, t
 from core.premium_flags import ModuloNonCambiabile
 from core.redacted_access_log import RedactedAccessLogger
 from core.repositories.data_deletion_request_repo import MOTIVO_MAX
@@ -59,67 +60,38 @@ CHIAVE_TOKEN = web.RequestKey("token", str)
 CHIAVE_DOWNLOAD = web.RequestKey("intestazioni_download", dict)
 CHIAVE_LIVELLO = web.RequestKey("livello_pannello", str)
 CHIAVE_RICHIESTO = web.RequestKey("livello_richiesto", str)  # dalla tabella delle rotte (core/web_panel_accesso.py)
-LINGUE = (("it", "Italiano"), ("en", "English"))
-ETICHETTE_CATEGORIE = {
-    "moderation": "Moderazione", "security": "Sicurezza", "automod": "AutoMod", "logging": "Log",
-    "utility": "Utility", "community": "Community", "tickets": "Ticket", "voice": "Vocali",
-    "music": "Musica", "leveling": "Livelli ed economia", "fun": "Fun",
-}
-# Messaggi dopo un salvataggio: si passa solo il codice nell'URL, mai un testo.
-ESITI = {
-    "salvato": ("Salvato. Il bot usa già la nuova impostazione.", False),
-    "invariato": ("Nessun cambiamento: era già così.", False),
-    "non_valido": ("Valore non valido: niente è stato salvato.", True),
-    "serve_amministratore": (
-        "Per scegliere il ruolo admin del bot serve il permesso «Amministratore» "
-        "(o essere il proprietario del server): niente è stato salvato.",
-        True,
-    ),
-    "serve_permesso_ruolo": (
-        "Per scegliere il ruolo mod o ban del bot serve avere già, su Discord, il permesso che quel ruolo darebbe "
-        "(«Metti in timeout i membri» o «Banna i membri») o essere il proprietario del server: niente è stato salvato.",
-        True,
-    ),
-    "permessi_ok": ("Permessi dei gruppi di comandi riscritti su Discord.", False),
-    "permessi_nessun_ruolo": ("Nessun ruolo del bot scelto: non c'è niente da scrivere.", True),
-    "permessi_non_autorizzato": ("Il bot non è autorizzato (o l'autorizzazione è scaduta): premi «Autorizza».", True),
-    "permessi_parziale": ("Discord ha rifiutato una parte dei permessi: riprova tra poco.", True),
-    "permessi_attendi": ("Una risincronizzazione al minuto per server: aspetta e riprova.", True),
-    "permessi_revocati": (
-        "Autorizzazione tolta: il bot non scrive più i permessi dei comandi. Per annullarla anche su "
-        "Discord, chi l'ha data la toglie da Impostazioni utente → App autorizzate.",
-        False,
-    ),
-    "marchio_collegato": ("Bot collegato. Se non è ancora nel server, usa il link d'invito qui sotto.", False),
-    "marchio_non_disponibile": ("Il bot con marchio non è attivo su questo bot: avvisa il proprietario.", True),
-    "marchio_attendi": ("Tre collegamenti al minuto per server: aspetta e riprova.", True),
-    "ai_consenso": ("Per accendere l'AI devi leggere e accettare il consenso: niente è stato salvato.", True),
-    "backup_eliminato": ("Copia eliminata.", False),
-    "ticket_inviato": ("Risposta inviata nel canale del ticket.", False),
-    "trascrizioni_salvate": ("Opzioni delle trascrizioni salvate.", False),
-    "trascrizioni_giorni": ("I giorni di conservazione vanno da 1 a 90: niente è stato salvato.", True),
-    "ticket_non_inviato": ("Discord non ha accettato il messaggio: controlla che il canale ci sia ancora e riprova.", True),
-    "join_salvata": (web_panel_join.RISPOSTE["join_salvata"], False),
-    "join_spenta": (web_panel_join.RISPOSTE["join_spenta"], False),
-    "rc_collegato": ("Twitch collegato: il tuo ruolo collegato è aggiornato su Discord.", False),
-    "rc_non_riuscito": ("Discord non ha accettato il collegamento: riprova tra poco.", True),
-    "rc_scollegato": ("Collegamento tolto.", False),
-    "rc_non_configurato": ("Il collegamento con Twitch non è configurato su questo bot.", True),
-    "rc_connessioni_ok": ("Fatto: ho controllato i collegamenti del tuo profilo. Non ho salvato nomi né ID.", False),
-    "rc_connessioni_dimenticate": ("Ho cancellato il risultato del controllo dei collegamenti.", False),
-    "rc_verifica_collegata": ("Verifica collegata: i tuoi valori sono aggiornati su Discord.", False),
-    "rc_verifica_scollegata": ("Verifica scollegata: i valori sono stati tolti.", False),
-    "rc_verifica_non_configurata": ("Il collegamento della verifica non è configurato su questo bot.", True),
-    "dati_attendi": ("Una copia dei dati al minuto: aspetta e riprova.", True),
-}
+CHIAVE_LINGUA = web_panel_lingua.CHIAVE_LINGUA  # la lingua di questa richiesta (core/web_panel_lingua.py)
+# Le categorie dei moduli: il nome mostrato e' la chiave `pw_categoria_<nome>` (altre categorie: il nome com'e').
+CATEGORIE_NOTE = frozenset({"moderation", "security", "automod", "logging", "utility", "community", "tickets", "voice", "music", "leveling", "fun"})
+# Messaggi dopo un salvataggio: nell'URL va solo il codice, mai un testo. Il testo e' la chiave `pw_esito_<codice>` (True = errore).
+CODICI_ESITO_OK = (
+    "salvato", "invariato", "permessi_ok", "permessi_revocati", "marchio_collegato", "backup_eliminato", "ticket_inviato",
+    "trascrizioni_salvate", "join_salvata", "join_spenta", "rc_collegato", "rc_scollegato", "rc_connessioni_ok",
+    "rc_connessioni_dimenticate", "rc_verifica_collegata", "rc_verifica_scollegata",
+)
+CODICI_ESITO_ERRORE = (
+    "non_valido", "serve_amministratore", "serve_permesso_ruolo", "permessi_nessun_ruolo", "permessi_non_autorizzato",
+    "permessi_parziale", "permessi_attendi", "marchio_non_disponibile", "marchio_attendi", "ai_consenso",
+    "trascrizioni_giorni", "ticket_non_inviato", "rc_non_riuscito", "rc_non_configurato", "rc_verifica_non_configurata",
+    "dati_attendi",
+)
+ESITI = {**{c: ("pw_esito_" + c, False) for c in CODICI_ESITO_OK}, **{c: ("pw_esito_" + c, True) for c in CODICI_ESITO_ERRORE}}
 
 
-def _esito(codice: str) -> tuple[str, bool] | None:
-    """Il messaggio di un codice d'esito: quelli del pannello o i testi del bot (gli stessi dei comandi)."""
+def _nome_categoria(nome: str, lingua: str) -> str:
+    """Il nome di una categoria di moduli nella lingua della pagina (una categoria nuova si mostra com'e')."""
+    if nome in CATEGORIE_NOTE:
+        return t("pw_categoria_" + nome, lingua)
+    return nome or t("pw_categoria_altro", lingua)
+
+
+def _esito(codice: str, lingua: str) -> tuple[str, bool] | None:
+    """Il messaggio di un codice d'esito nella lingua della pagina: quelli del pannello o i testi del bot (gli stessi dei comandi)."""
     if codice in ESITI:
-        return ESITI[codice]
+        chiave, errore = ESITI[codice]
+        return web_panel_lingua.testo_pagina(chiave, lingua), errore
     if codice in panel_bridge.ESITI_TESTI:
-        return t(codice, "it"), codice not in panel_bridge.ESITI_TESTI_OK
+        return web_panel_lingua.testo_pagina(codice, lingua), codice not in panel_bridge.ESITI_TESTI_OK
     return None
 
 
@@ -152,6 +124,7 @@ def build_app(
     prefisso = "__Host-" if https else ""
     cookie_sessione = regole.nome_cookie_sessione(url_pubblico)
     cookie_state = prefisso + "iyokai_state"
+    cookie_lingua = prefisso + web_panel_lingua.NOME_COOKIE  # la lingua scelta per il sito: vale anche senza accesso
     cookie_ritorno = prefisso + "iyokai_ritorno"  # solo `/join/<nome>`: dopo l'accesso si torna alla pagina di consenso
     redirect_uri = regole.url_redirect(url_pubblico)
     origine_ammessa = regole.origine(url_pubblico)
@@ -190,8 +163,16 @@ def build_app(
         risposta.del_cookie(nome, path="/", secure=https, httponly=True, samesite="Lax")
 
     def _pagina(request: web.Request, modello: str, codice_http: int = 200, **dati) -> web.Response:
-        esito = _esito(request.query.get("esito", ""))
+        lingua = request.get(CHIAVE_LINGUA, DEFAULT_LANGUAGE)
+        esito = _esito(request.query.get("esito", ""), lingua)
+        testo_pagina, testo_html = web_panel_lingua.funzioni_testo(lingua)
         contesto = {
+            "lingua_pagina": lingua,
+            "t": testo_pagina,
+            "th": testo_html,
+            "descrizione_comando": lambda comando: web_panel_lingua.descrizione_comando(comando, lingua),
+            "percorso_comando": lambda comando: web_panel_lingua.percorso_comando(comando, lingua),
+            "lingue_sito": web_panel_lingua.NOMI_LINGUE,
             "utente_id": request.get(CHIAVE_UTENTE),
             "proprietario": ponte.e_proprietario(request.get(CHIAVE_UTENTE)),
             "sola_lettura": request.get(CHIAVE_LIVELLO) == regole_accesso.LETTURA,
@@ -205,11 +186,26 @@ def build_app(
             "errore": esito[1] if esito else False,
             **dati,
         }
+        # Un dato della pagina con il nome di una funzione del contesto la nasconderebbe: e' un errore di chi scrive la rotta.
+        riservati = web_panel_lingua.NOMI_RISERVATI & dati.keys()
+        if riservati:
+            raise ValueError(f"nome riservato nei dati della pagina: {sorted(riservati)}")
         testo = ambiente.get_template(modello).render(**contesto)
         return web.Response(text=testo, content_type="text/html", status=codice_http)
 
-    def _errore(request: web.Request, codice_http: int, titolo: str, testo: str) -> web.Response:
-        return _pagina(request, "errore.html", codice_http, titolo=titolo, testo=testo)
+    def _errore(request: web.Request, codice_http: int, titolo: str, testo: str, **valori) -> web.Response:
+        """Una pagina d'errore. `titolo` e `testo` sono CHIAVI dei file delle lingue (un test controlla che esistano)."""
+        lingua = request.get(CHIAVE_LINGUA, DEFAULT_LANGUAGE)
+        return _pagina(
+            request, "errore.html", codice_http, titolo=web_panel_lingua.testo_pagina(titolo, lingua),
+            testo=web_panel_lingua.testo_pagina(testo, lingua, **valori),
+        )
+
+    def _lingua_semplice(request: web.Request) -> str:
+        """La lingua per le risposte date prima di conoscere l'utente (limite, origine, errore interno): cookie e browser."""
+        return web_panel_lingua.lingua_senza_database(
+            cookie=request.cookies.get(cookie_lingua), intestazione=request.headers.get("Accept-Language")
+        )
 
     def _ip(request: web.Request) -> str:
         # Stessa regola di voto, Patreon e webhook custom (`ip_cliente`); qui l'elenco dei proxy arriva da `build_app`.
@@ -228,13 +224,13 @@ def build_app(
         try:
             guild_id = int(request.match_info["guild_id"])
         except ValueError:
-            return None, _errore(request, 404, "Server non trovato", "Indirizzo non valido.")
+            return None, _errore(request, 404, "pw_err_server_non_trovato", "pw_err_indirizzo_non_valido")
         scrive = request.method not in ("GET", "HEAD") and not personale
         richiesto = regole_accesso.ADMIN if solo_admin else (regole_accesso.SCRITTURA if scrive else regole_accesso.LETTURA)
         # La tabella delle rotte decide il minimo; l'handler può solo alzarlo, mai abbassarlo.
         dalla_tabella = request.get(CHIAVE_RICHIESTO)
         if dalla_tabella not in regole_accesso.LIVELLI_SERVER:
-            return None, _errore(request, 403, "Accesso negato", "Questa pagina non è disponibile.")
+            return None, _errore(request, 403, "pw_err_accesso_negato", "pw_err_questa_pagina_non_e_disponibile")
         if not regole_accesso.basta(richiesto, dalla_tabella):
             richiesto = dalla_tabella
         guild = await ponte.server_gestibile(
@@ -242,9 +238,8 @@ def build_app(
         )
         if guild is None:
             return None, _errore(
-                request, 403, "Accesso negato",
-                "Non puoi gestire questo server: servono il permesso «Gestisci server» o il ruolo admin del bot "
-                "(o un ruolo del pannello con il livello giusto), e il bot deve essere nel server.",
+                request, 403, "pw_err_accesso_negato",
+                "pw_err_non_puoi_gestire_questo_server_servono",
             )
         request[CHIAVE_LIVELLO] = await ponte.livello_accesso(guild, utente_id) or ""
         return guild, None
@@ -253,9 +248,9 @@ def build_app(
         """Legge il modulo HTML di una scrittura dopo i controlli: CSRF e limite per utente."""
         form = await request.post()
         if not regole.csrf_valido(chiave, request.get(CHIAVE_TOKEN) or "", form.get("csrf")):
-            return None, _errore(request, 403, "Richiesta rifiutata", "Il modulo è scaduto: ricarica la pagina.")
+            return None, _errore(request, 403, "pw_err_richiesta_rifiutata", "pw_err_il_modulo_e_scaduto_ricarica_la")
         if not limite_scritture.consenti(f"u:{request[CHIAVE_UTENTE]}"):
-            return None, _errore(request, 429, "Troppe modifiche", "Aspetta un minuto e riprova.")
+            return None, _errore(request, 429, "pw_err_troppe_modifiche", "pw_err_aspetta_un_minuto_e_riprova")
         return form, None
 
     def _vai(url: str) -> web.Response:
@@ -269,9 +264,9 @@ def build_app(
     async def sicurezza(request: web.Request, handler):
         try:
             if not limite_generale.consenti(_ip(request)):
-                risposta = web.Response(text="Troppe richieste.", status=429)
+                risposta = web.Response(text=t("pw_semplice_troppe_richieste", _lingua_semplice(request)), status=429)
             elif request.method == "POST" and request.headers.get("Origin") not in (None, origine_ammessa):
-                risposta = web.Response(text="Origine non ammessa.", status=403)
+                risposta = web.Response(text=t("pw_semplice_origine", _lingua_semplice(request)), status=403)
             else:
                 risposta = await handler(request)
         except web.HTTPException as eccezione:  # 404, 405, 413 di aiohttp
@@ -279,7 +274,7 @@ def build_app(
             raise
         except Exception:  # noqa: BLE001 - una pagina d'errore, mai il dettaglio all'utente
             logger.exception("Errore nel pannello web su %s %s", request.method, request.path)
-            risposta = web.Response(text="Errore interno.", status=500)
+            risposta = web.Response(text=t("pw_semplice_errore_interno", _lingua_semplice(request)), status=500)
         in_discord = web_panel_attivita.e_apertura_attivita(request.path, request.query)
         if in_discord:  # solo qui la pagina può stare in un riquadro di Discord
             risposta.headers.pop("X-Frame-Options", None)
@@ -305,12 +300,12 @@ def build_app(
         livello = regole_accesso.livello_rotta(request.method, risorsa.canonical)
         if livello is None:
             logger.error("Rotta del pannello fuori dalla tabella: %s %s", request.method, risorsa.canonical)
-            return _errore(request, 403, "Accesso negato", "Questa pagina non è disponibile.")
+            return _errore(request, 403, "pw_err_accesso_negato", "pw_err_questa_pagina_non_e_disponibile")
         request[CHIAVE_RICHIESTO] = livello
         if livello in (regole_accesso.PROPRIETARIO, regole_accesso.SESSIONE) and request.get(CHIAVE_UTENTE) is None:
             return _vai("/accedi")
         if livello == regole_accesso.PROPRIETARIO and not ponte.e_proprietario(request[CHIAVE_UTENTE]):
-            return _errore(request, 403, "Accesso negato", "Questa pagina è solo del proprietario del bot.")
+            return _errore(request, 403, "pw_err_accesso_negato", "pw_err_questa_pagina_e_solo_del_proprietario")
         return await handler(request)
 
     @web.middleware
@@ -325,17 +320,26 @@ def build_app(
                 request[CHIAVE_TOKEN] = token
         return await handler(request)
 
+    @web.middleware
+    async def lingua_pannello(request: web.Request, handler):
+        """La lingua della richiesta: cookie, poi lingua personale, poi browser, poi italiano (core/web_panel_lingua.py)."""
+        request[CHIAVE_LINGUA] = await web_panel_lingua.scegli_lingua(
+            cookie=request.cookies.get(cookie_lingua), utente_id=request.get(CHIAVE_UTENTE),
+            intestazione=request.headers.get("Accept-Language"),
+        )
+        return await handler(request)
+
     # ------------------------------------------- download allegati (D61)
     host_allegati = urlsplit(allegati_url).netloc.lower() if allegati_url else ""
 
     async def scarica_allegato(request: web.Request) -> web.StreamResponse:
         """Solo dal sotto-dominio degli allegati (senza cookie), con link firmato; mai in linea."""
         if not host_allegati or request.host.lower() != host_allegati:
-            return web.Response(text="Non trovato.", status=404)
+            return web.Response(text=t("pw_semplice_non_trovato", _lingua_semplice(request)), status=404)
         letto = allegati_sicuri.leggi_token(chiave, request.match_info["token"])
         copia = await allegati_sicuri.leggi(letto[0], anteprima=letto[1]) if letto else None
         if copia is None:
-            return web.Response(text="Non trovato.", status=404)
+            return web.Response(text=t("pw_semplice_non_trovato", _lingua_semplice(request)), status=404)
         nome, dati = copia
         proprie = allegati_sicuri.intestazioni_download(nome)
         request[CHIAVE_DOWNLOAD] = proprie
@@ -351,13 +355,13 @@ def build_app(
 
     async def home(request: web.Request) -> web.Response:
         if web_panel_attivita.e_apertura_attivita(request.path, request.query):
-            return pagina_radio()
+            return pagina_radio(request[CHIAVE_LINGUA])
         server = await ponte.server_gestibili(bot, request[CHIAVE_UTENTE], minimo=regole_accesso.LETTURA) if request.get(CHIAVE_UTENTE) else []
         return _pagina(request, "home.html", server=server, patreon=patreon_service.acceso())
 
     async def accedi(request: web.Request) -> web.StreamResponse:
         if not limite_accesso.consenti(_ip(request)):
-            return _errore(request, 429, "Troppi tentativi", "Aspetta un minuto e riprova.")
+            return _errore(request, 429, "pw_err_troppi_tentativi", "pw_err_aspetta_un_minuto_e_riprova")
         state, valore_cookie = regole.nuovo_state(chiave)
         risposta = _vai(regole.url_autorizzazione(client_id, redirect_uri, state))
         _cookie(risposta, cookie_state, valore_cookie, regole.DURATA_STATE_SECONDI)
@@ -365,11 +369,11 @@ def build_app(
 
     async def callback(request: web.Request) -> web.StreamResponse:
         if not limite_accesso.consenti(_ip(request)):
-            return _errore(request, 429, "Troppi tentativi", "Aspetta un minuto e riprova.")
+            return _errore(request, 429, "pw_err_troppi_tentativi", "pw_err_aspetta_un_minuto_e_riprova")
         state_ok = regole.state_valido(chiave, request.cookies.get(cookie_state), request.query.get("state"))
         code = request.query.get("code")
         if not state_ok or not code or len(code) > 256:
-            risposta = _errore(request, 400, "Accesso non riuscito", "Link scaduto o non valido: riprova da «Accedi».")
+            risposta = _errore(request, 400, "pw_err_accesso_non_riuscito", "pw_err_link_scaduto_o_non_valido_riprova")
             _cancella_cookie(risposta, cookie_state)
             return risposta
         token = await oauth.exchange_code_for_token(
@@ -378,7 +382,7 @@ def build_app(
         utente_id = await oauth.fetch_current_user(token.access_token) if token is not None else None
         del token  # il token di Discord non si salva: serve solo a sapere chi sei
         if utente_id is None:
-            return _errore(request, 400, "Accesso non riuscito", "Discord non ha confermato chi sei: riprova.")
+            return _errore(request, 400, "pw_err_accesso_non_riuscito", "pw_err_discord_non_ha_confermato_chi_sei")
         vecchio = request.cookies.get(cookie_sessione)
         if vecchio:
             await sessioni.elimina(regole.impronta(vecchio))
@@ -391,6 +395,26 @@ def build_app(
         _cookie(risposta, cookie_sessione, nuovo, regole.DURATA_SESSIONE_SECONDI)
         _cancella_cookie(risposta, cookie_state)
         _cancella_cookie(risposta, cookie_ritorno)
+        return risposta
+
+    async def scegli_lingua(request: web.Request) -> web.StreamResponse:
+        """
+        Il selettore della lingua del sito, su ogni pagina. Salva la scelta nel cookie (vale anche senza accesso) e, con
+        l'accesso, nella lingua personale del bot (lo stesso punto dei comandi, D16). Si torna solo a una pagina di questo sito.
+        """
+        form = await request.post()
+        ritorno = web_panel_lingua.ritorno_da_referer(request.headers.get("Referer"), origine_ammessa)
+        scelta = web_panel_lingua.lingua_da_scelta(form.get("lingua"))
+        risposta = _vai(ritorno)
+        if scelta is None:
+            return risposta
+        _cookie(risposta, cookie_lingua, scelta, web_panel_lingua.DURATA_COOKIE_SECONDI)
+        utente_id = request.get(CHIAVE_UTENTE)
+        if utente_id is not None:
+            try:
+                await imposta_lingua_utente(utente_id, scelta)
+            except Exception:  # noqa: BLE001 - il cookie basta: senza database la lingua personale resta com'era
+                logger.warning("Lingua personale non salvata dal pannello (utente %s).", utente_id, exc_info=True)
         return risposta
 
     async def esci(request: web.Request) -> web.StreamResponse:
@@ -410,12 +434,12 @@ def build_app(
         stato = await ponte.stato_server(guild)
         ordinati = sorted(stato["moduli"], key=lambda m: (m["categoria"], m["titolo"].lower()))
         categorie = [
-            (ETICHETTE_CATEGORIE.get(nome, nome or "Altro"), list(moduli))
+            (_nome_categoria(nome, request[CHIAVE_LINGUA]), list(moduli))
             for nome, moduli in groupby(ordinati, key=lambda m: m["categoria"])
         ]
         permessi = await ponte.stato_permessi_comandi(guild, request[CHIAVE_UTENTE])
         return _pagina(
-            request, "server.html", guild=guild, stato=stato, categorie=categorie, lingue=LINGUE, permessi=permessi,
+            request, "server.html", guild=guild, stato=stato, categorie=categorie, lingue=web_panel_lingua.lingue_del_server(), permessi=permessi,
             con_impostazioni=ponte.moduli_con_impostazioni(),
         )
 
@@ -426,8 +450,8 @@ def build_app(
         nome = request.match_info["nome"]
         modulo = next((m for m in (await ponte.stato_server(guild))["moduli"] if m["nome"] == nome), None)
         if modulo is None or nome not in ponte.moduli_con_impostazioni():
-            return _errore(request, 404, "Modulo non trovato", "Questo modulo non ha impostazioni da qui.")
-        return _pagina(request, "modulo.html", guild=guild, m=modulo, campi=await ponte.stato_modulo(guild, nome))
+            return _errore(request, 404, "pw_err_modulo_non_trovato", "pw_err_questo_modulo_non_ha_impostazioni_da")
+        return _pagina(request, "modulo.html", guild=guild, m=modulo, campi=await ponte.stato_modulo(guild, nome, request[CHIAVE_LINGUA]))
 
     async def salva_impostazione(request: web.Request) -> web.StreamResponse:
         guild, rifiuto = await _server(request)
@@ -520,7 +544,7 @@ def build_app(
         if rifiuto is not None:
             return rifiuto
         riepilogo = panoramica.riassumi_moduli((await ponte.stato_server(guild))["moduli"])
-        punteggio, consigli = await panoramica.problemi_trovati(guild)
+        punteggio, consigli = await panoramica.problemi_trovati(guild, request[CHIAVE_LINGUA])
         return _pagina(
             request, "panoramica.html", guild=guild, riepilogo=riepilogo, punteggio=punteggio, consigli=consigli,
             azioni=panoramica.AZIONI_RAPIDE, ultime=(await ponte.storico(guild.id))[:5],
@@ -538,7 +562,10 @@ def build_app(
         ][:ponte.MAX_RUOLI_MOSTRATI]
         return _pagina(
             request, "accesso.html", guild=guild, ruoli=ruoli, scelti=scelti, massimo=regole_accesso.MAX_RUOLI_PER_LIVELLO,
-            livelli=((regole_accesso.LETTURA, "Sola lettura"), (regole_accesso.SCRITTURA, "Lettura e scrittura")),
+            livelli=(
+                (regole_accesso.LETTURA, t("pw_livello_lettura", request[CHIAVE_LINGUA])),
+                (regole_accesso.SCRITTURA, t("pw_livello_scrittura", request[CHIAVE_LINGUA])),
+            ),
         )
 
     async def salva_accesso(request: web.Request) -> web.StreamResponse:
@@ -579,7 +606,7 @@ def build_app(
         guild, rifiuto = await _server(request)
         if rifiuto is not None:
             return rifiuto
-        return _pagina(request, "marchio.html", guild=guild, marchio=await ponte.stato_marchio(bot, guild))
+        return _pagina(request, "marchio.html", guild=guild, marchio=await ponte.stato_marchio(bot, guild, request[CHIAVE_LINGUA]))
 
     async def salva_marchio(request: web.Request) -> web.StreamResponse:
         guild, rifiuto = await _server(request)
@@ -645,15 +672,15 @@ def build_app(
         if rifiuto is not None:
             return rifiuto
         if request.content_length is None or request.content_length > DIMENSIONE_MASSIMA_CARICAMENTO:
-            return _errore(request, 413, "File troppo grande", "L'immagine può essere al massimo di 8 MB.")
+            return _errore(request, 413, "pw_err_file_troppo_grande", "pw_err_l_immagine_puo_essere_al_massimo")
         try:
             campi = await _leggi_caricamento(request)
         except (ValueError, AssertionError, KeyError):
-            return _errore(request, 400, "Richiesta non valida", "Il modulo non è valido: ricarica la pagina.")
+            return _errore(request, 400, "pw_err_richiesta_non_valida", "pw_err_il_modulo_non_e_valido_ricarica")
         if not regole.csrf_valido(chiave, request.get(CHIAVE_TOKEN) or "", campi.get("csrf")):
-            return _errore(request, 403, "Richiesta rifiutata", "Il modulo è scaduto: ricarica la pagina.")
+            return _errore(request, 403, "pw_err_richiesta_rifiutata", "pw_err_il_modulo_e_scaduto_ricarica_la")
         if not limite_scritture.consenti(f"u:{request[CHIAVE_UTENTE]}"):
-            return _errore(request, 429, "Troppe modifiche", "Aspetta un minuto e riprova.")
+            return _errore(request, 429, "pw_err_troppe_modifiche", "pw_err_aspetta_un_minuto_e_riprova")
         tipo, dati = campi.get("tipo"), campi.get("immagine")
         if tipo not in ("avatar", "banner") or not dati:
             return _vai(f"/server/{guild.id}/aspetto?esito=non_valido")
@@ -667,7 +694,7 @@ def build_app(
         numero = request.query.get("richiesta", "")
         testo = None
         if numero.isascii() and numero.isdigit() and len(numero) <= 9:  # sta in un INTEGER
-            testo = await ponte.testo_richiesta(request[CHIAVE_UTENTE], int(numero))
+            testo = await ponte.testo_richiesta(request[CHIAVE_UTENTE], int(numero), request[CHIAVE_LINGUA])
         return _pagina(request, "dati.html", motivo_max=MOTIVO_MAX, testo_richiesta=testo)
 
     async def azione_dati(request: web.Request) -> web.StreamResponse:
@@ -701,13 +728,13 @@ def build_app(
 
     async def pagina_verifica(request: web.Request) -> web.Response:
         if not limite_verifica.consenti(_ip(request)):
-            return _errore(request, 429, "Troppi tentativi", "Aspetta un minuto e riprova.")
+            return _errore(request, 429, "pw_err_troppi_tentativi", "pw_err_aspetta_un_minuto_e_riprova")
         token, chi = _token_verifica(request)
         if chi is None:
-            return _errore(request, 400, "Link scaduto", "Il link vale 15 minuti: chiedine uno nuovo su Discord.")
-        nome, motivo = await ponte.pagina_verifica(bot, *chi)
+            return _errore(request, 400, "pw_err_link_scaduto", "pw_err_il_link_vale_15_minuti_chiedine")
+        nome, motivo = await ponte.pagina_verifica(bot, *chi, request[CHIAVE_LINGUA])
         if nome is None:
-            return _errore(request, 400, "Verifica non disponibile", motivo)
+            return _errore(request, 400, "pw_err_verifica_non_disponibile", "pw_err_motivo", motivo=motivo)
         return _pagina(
             request, "verifica.html", server_nome=nome, token=token, testo_server=await ponte.testo_pagina_verifica(chi[0]),
             campo=verifica.csrf_verifica(chiave, token), giorni=verifica.GIORNI_IMPRONTE,
@@ -715,18 +742,18 @@ def build_app(
 
     async def conferma_verifica(request: web.Request) -> web.Response:
         if not limite_verifica.consenti(_ip(request)):
-            return _errore(request, 429, "Troppi tentativi", "Aspetta un minuto e riprova.")
+            return _errore(request, 429, "pw_err_troppi_tentativi", "pw_err_aspetta_un_minuto_e_riprova")
         token, chi = _token_verifica(request)
         form = await request.post()
         if chi is None or not hmac.compare_digest(
             verifica.csrf_verifica(chiave, token), str(form.get("campo", ""))
         ):
-            return _errore(request, 400, "Link scaduto", "Il link vale 15 minuti: chiedine uno nuovo su Discord.")
+            return _errore(request, 400, "pw_err_link_scaduto", "pw_err_il_link_vale_15_minuti_chiedine")
         riuscita, testo = await ponte.verifica_web(
             bot, chiave, *chi, _ip(request),
             request.headers.get("User-Agent"), request.headers.get("Accept-Language"),
             segnali_intestazioni=vpn_logica.segnali_intestazioni(request.remote, request.headers, proxy_fidati),
-            fuso=vpn_logica.fuso_pulito(str(form.get("fuso", ""))),
+            fuso=vpn_logica.fuso_pulito(str(form.get("fuso", ""))), lingua_pagina=request[CHIAVE_LINGUA],
         )
         return _pagina(
             request, "verifica_esito.html", riuscita=riuscita, testo=testo,
@@ -767,10 +794,12 @@ def build_app(
 
     # ------------------------------------------------ pagine legali e dell'owner
     async def privacy(request: web.Request) -> web.Response:
-        return _pagina(request, "privacy.html", **ponte.info_legali())
+        lingua = "it" if request[CHIAVE_LINGUA] == "it" else "en-US"  # i documenti legali: solo italiano e inglese
+        return _pagina(request, f"privacy_{'it' if lingua == 'it' else 'en'}.html", **ponte.info_legali(lingua))
 
     async def termini(request: web.Request) -> web.Response:
-        return _pagina(request, "termini.html", supporto=ponte.info_legali()["supporto"])
+        versione = "it" if request[CHIAVE_LINGUA] == "it" else "en"  # i documenti legali: solo italiano e inglese
+        return _pagina(request, f"termini_{versione}.html", supporto=ponte.info_legali()["supporto"])
 
     def _solo_proprietario(request: web.Request):
         """Una risposta di rifiuto se chi chiede non è il proprietario del bot (controllo a ogni richiesta)."""
@@ -778,7 +807,7 @@ def build_app(
         if utente_id is None:
             return _vai("/accedi")
         if not ponte.e_proprietario(utente_id):
-            return _errore(request, 403, "Accesso negato", "Questa pagina è solo del proprietario del bot.")
+            return _errore(request, 403, "pw_err_accesso_negato", "pw_err_questa_pagina_e_solo_del_proprietario")
         return None
 
     async def pagina_proprietario(request: web.Request) -> web.StreamResponse:
@@ -794,7 +823,7 @@ def build_app(
             return rifiuto
         utente = request.query.get("utente", "").strip()[:20]
         if not (utente.isascii() and utente.isdigit()) or int(utente) >= 2**63:
-            return _errore(request, 400, "ID non valido", "Scrivi l'ID Discord della persona (solo cifre).")
+            return _errore(request, 400, "pw_err_id_non_valido", "pw_err_scrivi_l_id_discord_della_persona")
         voci = await ponte.storico_vpn_proprietario(bot, int(utente))
         ip = await ponte.ip_vpn_proprietario(bot, int(utente))  # D67: solo qui, solo al proprietario
         return _pagina(request, "proprietario_storico_vpn.html", utente=utente, voci=voci, ip=ip)
@@ -839,19 +868,20 @@ def build_app(
         for comando in ponte.comandi_del_bot(bot):
             if comando.percorso == percorso:
                 return _pagina(request, "comando.html", c=comando)
-        return _errore(request, 404, "Comando non trovato", "Questo comando non esiste (più).")
+        return _errore(request, 404, "pw_err_comando_non_trovato", "pw_err_questo_comando_non_esiste_piu")
 
-    app = web.Application(middlewares=[sicurezza, sessione, controllo_rotta], client_max_size=DIMENSIONE_MASSIMA_RICHIESTA)
+    app = web.Application(middlewares=[sicurezza, sessione, lingua_pannello, controllo_rotta], client_max_size=DIMENSIONE_MASSIMA_RICHIESTA)
     app.router.add_get("/static/pannello.css", stile)
     app.router.add_get(r"/static/{nome:discord-sdk\.js|radio\.js|verifica\.js|ticket_live\.js}", file_statico)
     pagina_radio = web_panel_attivita.registra_rotte(
-        app, ambiente=ambiente, client_id=client_id, flusso=radio_flusso, testo_spenta="La radio è spenta."
+        app, ambiente=ambiente, client_id=client_id, flusso=radio_flusso
     )
     app.router.add_get(r"/allegato/{token:[0-9a-z.]{1,120}}", scarica_allegato)
     app.router.add_get("/", home)
     app.router.add_get("/accedi", accedi)
     app.router.add_get("/callback", callback)
     app.router.add_post("/esci", esci)
+    app.router.add_post("/lingua", scegli_lingua)
     app.router.add_get(r"/server/{guild_id:\d{1,20}}", pagina_server)
     app.router.add_post(r"/server/{guild_id:\d{1,20}}/modulo", salva_modulo)
     app.router.add_get(r"/server/{guild_id:\d{1,20}}/modulo/{nome:[a-z0-9_]{1,60}}", pagina_modulo)

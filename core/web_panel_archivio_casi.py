@@ -32,7 +32,7 @@ async def e_staff_di_moderazione(guild, utente_id: int) -> bool:
 
 def registra_rotte(app: web.Application, *, errore, server, chiave_utente, chiave_intestazioni) -> None:
     def non_trovata(request: web.Request) -> web.Response:
-        return errore(request, 404, "Archivio non trovato", "Questo archivio non esiste, non ha testo o non puoi vederlo.")
+        return errore(request, 404, "pw_err_archivio_non_trovato", "pw_err_questo_archivio_non_esiste_non_ha")
 
     async def apri(request: web.Request) -> web.StreamResponse:
         guild, rifiuto = await server(request)

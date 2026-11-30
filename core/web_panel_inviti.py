@@ -21,6 +21,8 @@ from aiohttp import web
 
 from core import invite_links_logic as logica, invite_service, web_panel_logic as regole
 from core.config_schema import ImpostazioneNonValida
+from core.i18n import t
+from core.web_panel_lingua import lingua_di
 from core.repositories.invite_links_repo import invite_links_repo
 from core.repositories.invite_stats_repo import invite_stats_repo
 
@@ -30,36 +32,30 @@ MAX_SERVER_ELENCATI = 25
 MAX_VOCI_SELECT = 250
 CODICE_DISCORD = re.compile(r"^[A-Za-z0-9-]{2,32}$")
 
-# Messaggi della pagina «I miei inviti» (nell'URL c'è solo il codice).
+# Esiti della pagina «I miei inviti» (nell'URL c'è solo il codice): il testo e' `testo_esito` nella lingua della pagina.
 ESITI_LINK = {
-    "link_creato": ("Il tuo link è pronto.", False),
-    logica.MODULO_SPENTO: (logica.testo_esito(logica.MODULO_SPENTO), True),
-    logica.RUOLO_MANCANTE: (logica.testo_esito(logica.RUOLO_MANCANTE), True),
-    logica.NON_NEL_SERVER: (logica.testo_esito(logica.NON_NEL_SERVER), True),
-    logica.INVITI_DISABILITATI: (logica.testo_esito(logica.INVITI_DISABILITATI), True),
-    logica.SENZA_PERMESSO: (logica.testo_esito(logica.SENZA_PERMESSO), True),
-    logica.NESSUN_CANALE: (logica.testo_esito(logica.NESSUN_CANALE), True),
-    logica.MEMBRO_SENZA_PERMESSO: (logica.testo_esito(logica.MEMBRO_SENZA_PERMESSO), True),
+    logica.MODULO_SPENTO: True, logica.RUOLO_MANCANTE: True, logica.NON_NEL_SERVER: True, logica.INVITI_DISABILITATI: True,
+    logica.SENZA_PERMESSO: True, logica.NESSUN_CANALE: True, logica.MEMBRO_SENZA_PERMESSO: True,
 }
-# Cosa dice il sito a chi apre un link che non può usare (mai nomi di persone).
+# Cosa dice il sito a chi apre un link che non può usare (mai nomi di persone): (codice, chiave titolo, chiave testo).
 PAGINE_LINK = {
-    logica.INVITI_DISABILITATI: (503, "Inviti in pausa", "Questo server ha messo in pausa gli inviti: riprova più tardi."),
-    logica.SENZA_PERMESSO: (503, "Link non disponibile", "Il bot di questo server non ha il permesso «Crea invito»: avvisa un amministratore."),
-    logica.NESSUN_CANALE: (503, "Link non disponibile", "Il bot non trova un canale dove creare l'invito."),
-    logica.ERRORE_DISCORD: (503, "Riprova tra poco", "Discord non ha creato l'invito in questo momento."),
-    logica.TROPPI_INVITI: (503, "Link non disponibile", "Il server ha raggiunto il numero massimo di link personali: avvisa un amministratore."),
+    logica.INVITI_DISABILITATI: (503, "pw_err_inviti_in_pausa", "pw_err_inviti_in_pausa_testo"),
+    logica.SENZA_PERMESSO: (503, "pw_err_link_non_disponibile", "pw_err_link_senza_permesso"),
+    logica.NESSUN_CANALE: (503, "pw_err_link_non_disponibile", "pw_err_link_nessun_canale"),
+    logica.ERRORE_DISCORD: (503, "pw_err_riprova_tra_poco", "pw_err_link_errore_discord"),
+    logica.TROPPI_INVITI: (503, "pw_err_link_non_disponibile", "pw_err_link_troppi"),
 }
-PAGINA_NON_ATTIVO = (404, "Link non attivo", "Questo link non esiste o non è attivo in questo momento.")
+PAGINA_NON_ATTIVO = (404, "pw_err_link_non_attivo", "pw_err_link_non_attivo_testo")
 
 
-def _nome(guild: discord.Guild, user_id: int | None) -> str:
+def _nome(guild: discord.Guild, user_id: int | None, lingua: str) -> str:
     if not user_id:
-        return "nessuno di riconosciuto"
+        return t("pw_inviti_nessuno_riconosciuto", lingua)
     membro = guild.get_member(user_id)
-    return membro.display_name if membro is not None else f"utente {user_id}"
+    return membro.display_name if membro is not None else t("pw_avviso_utente", lingua, utente=user_id)
 
 
-async def _riga_server(guild: discord.Guild, user_id: int, link) -> dict | None:
+async def _riga_server(guild: discord.Guild, user_id: int, link, lingua: str) -> dict | None:
     """Cosa mostrare di un server in «I miei inviti»: link, esito se può averlo, numeri."""
     opzioni = await invite_service.leggi_opzioni(guild.id)
     if not opzioni.attivo:
@@ -73,12 +69,12 @@ async def _riga_server(guild: discord.Guild, user_id: int, link) -> dict | None:
         "nome": guild.name,
         "indirizzo": invite_service.indirizzo(link) if link else None,
         "puo_crearlo": puo == logica.OK,
-        "motivo": None if puo == logica.OK else logica.testo_esito(puo),
+        "motivo": None if puo == logica.OK else logica.testo_esito(puo, lingua),
         "totale": statistiche.totale,
         "presenti": statistiche.presenti,
         "usciti": statistiche.totale - statistiche.presenti,
-        "invitato_da": _nome(guild, ingresso.inviter_id) if ingresso else None,
-        "tipo": logica.ETICHETTE_TIPO.get(ingresso.kind) if ingresso else None,
+        "invitato_da": _nome(guild, ingresso.inviter_id, lingua) if ingresso else None,
+        "tipo": logica.etichetta_tipo(ingresso.kind, lingua) if ingresso else None,
     }
 
 
@@ -96,7 +92,7 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
     # ------------------------------------------------ il link (pubblico)
     async def apri(request: web.Request) -> web.Response:
         if not limite_link.consenti(ip(request)):
-            return errore(request, 429, "Troppe richieste", "Aspetta un minuto e riprova.")
+            return errore(request, 429, "pw_err_troppe_richieste", "pw_err_aspetta_un_minuto_e_riprova")
         esito, codice = await invite_service.apri_link(bot, request.match_info["slug"])
         if codice is None or not CODICE_DISCORD.fullmatch(codice):
             return errore(request, *PAGINE_LINK.get(esito, PAGINA_NON_ATTIVO))
@@ -119,13 +115,18 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
             guild = bot.get_guild(guild_id)
             if guild is None:
                 continue
-            riga = await _riga_server(guild, utente_id, link_per_server.get(guild_id))
+            riga = await _riga_server(guild, utente_id, link_per_server.get(guild_id), lingua_di(request))
             if riga is not None:
                 righe.append(riga)
             if len(righe) >= MAX_SERVER_ELENCATI:
                 break
-        esito = ESITI_LINK.get(request.query.get("esito", ""))
-        extra = {"messaggio": esito[0], "errore": esito[1]} if esito else {}
+        codice = request.query.get("esito", "")
+        if codice == "link_creato":
+            extra = {"messaggio": t("pw_inviti_link_pronto", lingua_di(request)), "errore": False}
+        elif codice in ESITI_LINK:
+            extra = {"messaggio": logica.testo_esito(codice, lingua_di(request)), "errore": True}
+        else:
+            extra = {}
         return pagina(request, "inviti_miei.html", server=righe, sito_attivo=bool(invite_service.url_pubblico()), **extra)
 
     async def crea_link(request: web.Request) -> web.Response:
@@ -153,20 +154,21 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
         guild, rifiuto = await server(request)
         if rifiuto is not None:
             return rifiuto
+        lingua = lingua_di(request)
         opzioni = await invite_service.leggi_opzioni(guild.id)
         canali = sorted(guild.text_channels, key=lambda c: c.position)[:MAX_VOCI_SELECT]
         ruoli = sorted(
             (r for r in guild.roles if r.id != guild.id and not r.managed), key=lambda r: -r.position
         )[:MAX_VOCI_SELECT]
         classifica = [
-            {"nome": _nome(guild, uid), "presenti": s.presenti, "totale": s.totale}
+            {"nome": _nome(guild, uid, lingua), "presenti": s.presenti, "totale": s.totale}
             for uid, s in await invite_stats_repo.top(guild.id)
         ]
         ultimi = [
             {
-                "chi": _nome(guild, uid),
-                "invitante": _nome(guild, ing.inviter_id),
-                "tipo": logica.ETICHETTE_TIPO.get(ing.kind, ing.kind),
+                "chi": _nome(guild, uid, lingua),
+                "invitante": _nome(guild, ing.inviter_id, lingua),
+                "tipo": logica.etichetta_tipo(ing.kind, lingua),
                 "quando": ing.joined_at,
                 "uscito": ing.left_at,
             }
@@ -175,8 +177,8 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
         per_tipo = await invite_stats_repo.per_tipo(guild.id)
         return pagina(
             request, "inviti_server.html", guild=guild, opzioni=opzioni, canali=canali, ruoli=ruoli,
-            classifica=classifica, ultimi=ultimi, modalita_link=[(m, logica.etichetta_modalita(m)) for m in logica.MODALITA_LINK],
-            per_tipo=[(logica.ETICHETTE_TIPO[t], per_tipo.get(t, 0)) for t in logica.TIPI_INGRESSO],
+            classifica=classifica, ultimi=ultimi, modalita_link=[(m, logica.etichetta_modalita(m, lingua)) for m in logica.MODALITA_LINK],
+            per_tipo=[(logica.etichetta_tipo(tipo, lingua), per_tipo.get(tipo, 0)) for tipo in logica.TIPI_INGRESSO],
             sito_attivo=bool(invite_service.url_pubblico()),
         )
 

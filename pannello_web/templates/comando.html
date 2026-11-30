@@ -1,14 +1,14 @@
 {% extends "base.html" %}
-{% block titolo %}/{{ c.percorso }} · iYokai{% endblock %}
+{% block titolo %}/{{ percorso_comando(c) }} · iYokai{% endblock %}
 {% block corpo %}
-<p><a href="/wiki">Tutti i comandi</a></p>
-<h1><code>/{{ c.percorso }}</code></h1>
-<p>{{ c.descrizione }}</p>
-{% if c.percorso_en and c.percorso_en != c.percorso %}<p class="tenue">In inglese: <code>/{{ c.percorso_en }}</code>{% if c.descrizione_en %} — {{ c.descrizione_en }}{% endif %}</p>{% endif %}
-{% if c.livelli %}<p>Chi può usarlo: {% for l in c.livelli %}<span class="etichetta">{{ l.value }}</span> {% endfor %}</p>{% endif %}
-{% if c.moduli %}<p>Modulo da accendere: {% for m in c.moduli %}<code>{{ m }}</code> {% endfor %}</p>{% endif %}
+<p><a href="/wiki">{{ t('pw_comando_tutti_i_comandi') }}</a></p>
+<h1><code>/{{ percorso_comando(c) }}</code></h1>
+<p>{{ descrizione_comando(c) }}</p>
+{% if c.percorso_en and c.percorso_en != c.percorso %}<p class="tenue">{{ th('pw_comando_in_inglese_code_c_percorso', c_percorso_en=c.percorso_en) }}{% if c.descrizione_en %} — {{ c.descrizione_en }}{% endif %}</p>{% endif %}
+{% if c.livelli %}<p>{{ t('pw_comando_chi_puo_usarlo') }} {% for l in c.livelli %}<span class="etichetta">{{ l.value }}</span> {% endfor %}</p>{% endif %}
+{% if c.moduli %}<p>{{ t('pw_comando_modulo_da_accendere') }} {% for m in c.moduli %}<code>{{ m }}</code> {% endfor %}</p>{% endif %}
 {% if c.opzioni %}
-<h2>Opzioni</h2>
+<h2>{{ t('pw_comando_opzioni') }}</h2>
 <table>{% for o in c.opzioni %}<tr><td><code>{{ o.nome }}</code>{% if o.obbligatoria %} *{% endif %}</td><td>{{ o.descrizione }}</td></tr>{% endfor %}</table>
 {% endif %}
 {% endblock %}

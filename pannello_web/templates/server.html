@@ -1,61 +1,57 @@
 {% extends "base.html" %}
-{% block titolo %}{{ guild.name }} · iYokai Panel{% endblock %}
+{% block titolo %}{{ guild.name }} · {{ t('pw_base_iyokai_panel') }}{% endblock %}
 {% block corpo %}
 <h1>{{ guild.name }}</h1>
-<p>{% if puo_aprire('/server/{guild_id}/panoramica') %}<a href="/server/{{ guild.id }}/panoramica">Panoramica</a>{% endif %} {% if puo_aprire('/server/{guild_id}/storico') %}<a href="/server/{{ guild.id }}/storico">Storico delle modifiche</a>{% endif %} {% if puo_aprire('/server/{guild_id}/accesso') %}<a href="/server/{{ guild.id }}/accesso">Chi usa il pannello</a>{% endif %} {% if puo_aprire('/server/{guild_id}/premium') %}<a href="/server/{{ guild.id }}/premium">Premium</a>{% endif %} {% if puo_aprire('/server/{guild_id}/marchio') %}<a href="/server/{{ guild.id }}/marchio">Bot con marchio</a>{% endif %} {% if puo_aprire('/server/{guild_id}/aspetto') %}<a href="/server/{{ guild.id }}/aspetto">Aspetto del bot</a>{% endif %} {% if puo_aprire('/server/{guild_id}/inviti') %}<a href="/server/{{ guild.id }}/inviti">Inviti</a>{% endif %} {% if puo_aprire('/server/{guild_id}/ai') %}<a href="/server/{{ guild.id }}/ai">Intelligenza artificiale</a>{% endif %} {% if puo_aprire('/server/{guild_id}/backup') %}<a href="/server/{{ guild.id }}/backup">Backup</a>{% endif %} {% if puo_aprire('/server/{guild_id}/join') %}<a href="/server/{{ guild.id }}/join">Pagina di rientro</a>{% endif %} {% if puo_aprire('/server/{guild_id}/ticket') %}<a href="/server/{{ guild.id }}/ticket">Ticket</a>{% endif %} {% if puo_aprire('/server/{guild_id}/editor/embed') %}<a href="/server/{{ guild.id }}/editor/embed">Editor embed</a>{% endif %} {% if puo_aprire('/server/{guild_id}/editor/benvenuto') %}<a href="/server/{{ guild.id }}/editor/benvenuto">Benvenuto</a>{% endif %}</p>
+<p>{% if puo_aprire('/server/{guild_id}/panoramica') %}<a href="/server/{{ guild.id }}/panoramica">{{ t('pw_server_panoramica') }}</a>{% endif %} {% if puo_aprire('/server/{guild_id}/storico') %}<a href="/server/{{ guild.id }}/storico">{{ t('pw_server_storico_delle_modifiche') }}</a>{% endif %} {% if puo_aprire('/server/{guild_id}/accesso') %}<a href="/server/{{ guild.id }}/accesso">{{ t('pw_accesso_chi_usa_il_pannello') }}</a>{% endif %} {% if puo_aprire('/server/{guild_id}/premium') %}<a href="/server/{{ guild.id }}/premium">{{ t('pw_server_premium') }}</a>{% endif %} {% if puo_aprire('/server/{guild_id}/marchio') %}<a href="/server/{{ guild.id }}/marchio">{{ t('pw_server_bot_con_marchio') }}</a>{% endif %} {% if puo_aprire('/server/{guild_id}/aspetto') %}<a href="/server/{{ guild.id }}/aspetto">{{ t('pw_server_aspetto_del_bot') }}</a>{% endif %} {% if puo_aprire('/server/{guild_id}/inviti') %}<a href="/server/{{ guild.id }}/inviti">{{ t('pw_server_inviti') }}</a>{% endif %} {% if puo_aprire('/server/{guild_id}/ai') %}<a href="/server/{{ guild.id }}/ai">{{ t('pw_proprietario_intelligenza_artificiale') }}</a>{% endif %} {% if puo_aprire('/server/{guild_id}/backup') %}<a href="/server/{{ guild.id }}/backup">{{ t('pw_server_backup') }}</a>{% endif %} {% if puo_aprire('/server/{guild_id}/join') %}<a href="/server/{{ guild.id }}/join">{{ t('pw_join_impostazioni_pagina_di_rientro') }}</a>{% endif %} {% if puo_aprire('/server/{guild_id}/ticket') %}<a href="/server/{{ guild.id }}/ticket">{{ t('pw_server_ticket') }}</a>{% endif %} {% if puo_aprire('/server/{guild_id}/editor/embed') %}<a href="/server/{{ guild.id }}/editor/embed">{{ t('pw_editor_embed_editor_embed') }}</a>{% endif %} {% if puo_aprire('/server/{guild_id}/editor/benvenuto') %}<a href="/server/{{ guild.id }}/editor/benvenuto">{{ t('pw_server_benvenuto') }}</a>{% endif %}</p>
 
 {% if puo_admin %}
-<h2>Lingua del server</h2>
+<h2>{{ t('pw_server_lingua_del_server') }}</h2>
 <form class="carta riga" method="post" action="/server/{{ guild.id }}/lingua">
   <input type="hidden" name="csrf" value="{{ csrf }}">
-  <select name="lingua" aria-label="Lingua">
+  <select name="lingua" aria-label="{{ t('pw_modelli_lingua') }}">
     {% for codice, nome in lingue %}<option value="{{ codice }}" {{ 'selected' if codice == stato.lingua }}>{{ nome }}</option>{% endfor %}
   </select>
-  <button type="submit">Salva</button>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
 </form>
 
-<h2>Ruoli del bot</h2>
-<p>Il ruolo admin apre anche i comandi di sicurezza: per sceglierlo serve il permesso «Amministratore» (o essere il proprietario del server).</p>
+<h2>{{ t('pw_server_ruoli_del_bot') }}</h2>
+<p>{{ t('pw_server_il_ruolo_admin_apre_anche') }}</p>
 {% for r in stato.ruoli_bot %}
 <form class="carta riga" method="post" action="/server/{{ guild.id }}/ruolo">
   <input type="hidden" name="csrf" value="{{ csrf }}">
   <input type="hidden" name="tipo" value="{{ r.tipo }}">
-  <label>{{ r.etichetta }}</label>
-  <select name="ruolo_id" aria-label="{{ r.etichetta }}">
-    <option value="">— nessuno (bastano i permessi di Discord) —</option>
+  <label>{{ t(r.etichetta) }}</label>
+  <select name="ruolo_id" aria-label="{{ t(r.etichetta) }}">
+    <option value="">{{ t('pw_server_nessuno_bastano_i_permessi_di') }}</option>
     {% for ruolo in stato.ruoli_server %}<option value="{{ ruolo.id }}" {{ 'selected' if ruolo.id == r.attuale }}>{{ ruolo.nome }}</option>{% endfor %}
   </select>
-  <button type="submit">Salva</button>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
 </form>
 {% endfor %}
 
 {% endif %}
 {% if puo_admin %}
-<h2>Comandi nascosti a chi non può usarli</h2>
+<h2>{{ t('pw_server_comandi_nascosti_a_chi_non') }}</h2>
 <div class="carta">
-<p>Discord mostra un gruppo di comandi solo a chi ha il ruolo del bot giusto: ruolo admin per
-<code>admin</code>, <code>gestione</code>, <code>moduli</code>, <code>security</code>, <code>automod</code>, <code>log</code>;
-ruolo mod per <code>mod</code>; ruolo ban per <code>modban</code>. Per scrivere queste regole Discord vuole
-l'autorizzazione di un admin del server (vale circa 7 giorni e si rinnova da sola). Senza, i comandi si vedono
-ma il bot li blocca lo stesso.</p>
+<p>{{ th('pw_server_discord_mostra_un_gruppo_di') }}</p>
 {% if permessi.autorizzato %}
-<p class="avviso ok">Autorizzato da <code>{{ permessi.da }}</code>, valido fino al {{ permessi.scade }}.</p>
+<p class="avviso ok">{{ th('pw_server_autorizzato_da_code_permessi_da', permessi_da=permessi.da, permessi_scade=permessi.scade) }}</p>
 {% else %}
-<p class="avviso errore">Non autorizzato.</p>
+<p class="avviso errore">{{ t('pw_server_non_autorizzato') }}</p>
 {% endif %}
 <div class="riga">
-{% if permessi.link %}<a class="bottone" href="{{ permessi.link }}" rel="noopener noreferrer">Autorizza con Discord</a>
-{% else %}<span class="tenue">Il proprietario del bot non ha configurato questa funzione.</span>{% endif %}
+{% if permessi.link %}<a class="bottone" href="{{ permessi.link }}" rel="noopener noreferrer">{{ t('pw_server_autorizza_con_discord') }}</a>
+{% else %}<span class="tenue">{{ t('pw_server_il_proprietario_del_bot_non') }}</span>{% endif %}
 {% if permessi.autorizzato %}
-<form method="post" action="/server/{{ guild.id }}/permessi"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="sincronizza"><button type="submit">Riscrivi adesso</button></form>
-<form method="post" action="/server/{{ guild.id }}/permessi"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="revoca"><button class="secondario" type="submit">Togli l'autorizzazione</button></form>
+<form method="post" action="/server/{{ guild.id }}/permessi"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="sincronizza"><button type="submit">{{ t('pw_server_riscrivi_adesso') }}</button></form>
+<form method="post" action="/server/{{ guild.id }}/permessi"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="revoca"><button class="secondario" type="submit">{{ t('pw_server_togli_l_autorizzazione') }}</button></form>
 {% endif %}
 </div>
 </div>
 
 {% endif %}
 
-<h2>Moduli</h2>
+<h2>{{ t('pw_server_moduli') }}</h2>
 {% for categoria, moduli in categorie %}
 <h3>{{ categoria }}</h3>
 <div class="griglia">
@@ -65,11 +61,11 @@ ma il bot li blocca lo stesso.</p>
     <input type="hidden" name="nome" value="{{ m.nome }}">
     <input type="hidden" name="attivo" value="{{ '0' if m.attivo else '1' }}">
     <div class="riga"><strong>{{ m.titolo }}</strong>
-      {% if m.premium %}<span class="etichetta">premium</span>{% endif %}
-      <span class="etichetta">{{ 'acceso' if m.attivo else 'spento' }}</span></div>
+      {% if m.premium %}<span class="etichetta">{{ t('pw_proprietario_premium') }}</span>{% endif %}
+      <span class="etichetta">{{ t('pw_stato_acceso') if m.attivo else t('pw_stato_spento') }}</span></div>
     <p class="tenue">{{ m.descrizione }}</p>
-    {% if puo_admin %}<button type="submit" class="{{ 'secondario' if m.attivo }}">{{ 'Spegni' if m.attivo else 'Accendi' }}</button>{% endif %}
-    {% if m.nome in con_impostazioni and puo_aprire('/server/{guild_id}/modulo/{nome}') %}<a class="bottone secondario" href="/server/{{ guild.id }}/modulo/{{ m.nome }}">Impostazioni</a>{% endif %}
+    {% if puo_admin %}<button type="submit" class="{{ 'secondario' if m.attivo }}">{{ t('pw_spegni') if m.attivo else t('pw_accendi') }}</button>{% endif %}
+    {% if m.nome in con_impostazioni and puo_aprire('/server/{guild_id}/modulo/{nome}') %}<a class="bottone secondario" href="/server/{{ guild.id }}/modulo/{{ m.nome }}">{{ t('pw_modulo_impostazioni') }}</a>{% endif %}
   </form>
 {% endfor %}
 </div>

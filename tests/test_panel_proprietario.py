@@ -49,7 +49,7 @@ def test_voci_privacy_solo_dati_di_persone_e_dichiarano_la_cancellazione():
 
 @pytest.mark.asyncio
 async def test_privacy_elenca_i_fornitori_ai(ambiente, monkeypatch):  # noqa: F811
-    monkeypatch.setattr(panel_bridge, "info_legali", lambda: {
+    monkeypatch.setattr(panel_bridge, "info_legali", lambda lingua="it": {
         "voci": [], "giorni_dopo_uscita": 90, "fornitori_ai": ["alfa", "beta"], "supporto": "https://discord.gg/x",
     })
     client = await _client(ambiente.app)

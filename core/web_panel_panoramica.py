@@ -20,16 +20,16 @@ TEMPO_MASSIMO_SEGNALI = 5.0
 MAX_CONSIGLI = 15
 MAX_SPENTI = 40
 
-# (titolo, percorso relativo al server, serve la scrittura)
+# (chiave del titolo, percorso relativo al server, serve la scrittura)
 AZIONI_RAPIDE = (
-    ("Impostazioni dei moduli", "", False),
-    ("Chi usa il pannello", "/accesso", False),
-    ("Vocali temporanei", "/vocali", False),
-    ("Statistiche pubbliche", "/statistiche", False),
-    ("Classifica web", "/classifica", False),
-    ("Chiave API", "/api", False),
-    ("Avvisi del pannello", "/avvisi", False),
-    ("Storico delle modifiche", "/storico", False),
+    ("pw_azione_moduli", "", False),
+    ("pw_azione_accesso", "/accesso", False),
+    ("pw_azione_vocali", "/vocali", False),
+    ("pw_azione_statistiche", "/statistiche", False),
+    ("pw_azione_classifica", "/classifica", False),
+    ("pw_azione_api", "/api", False),
+    ("pw_azione_avvisi", "/avvisi", False),
+    ("pw_azione_storico", "/storico", False),
 )
 
 
@@ -43,13 +43,13 @@ def riassumi_moduli(moduli: list[dict]) -> dict:
     }
 
 
-async def problemi_trovati(guild) -> tuple[int | None, tuple[str, ...]]:
-    """(punteggio, consigli). Se i segnali non arrivano in tempo (server grande) il punteggio manca: mai un errore."""
+async def problemi_trovati(guild, lingua: str = "it") -> tuple[int | None, tuple[str, ...]]:
+    """(punteggio, consigli nella lingua della pagina). Se i segnali non arrivano in tempo (server grande) il punteggio manca: mai un errore."""
     from cogs.security.security_score import _collect_signals
 
     try:
         segnali = await asyncio.wait_for(_collect_signals(guild), TEMPO_MASSIMO_SEGNALI)
-        punteggio, consigli = compute_security_score(segnali)
+        punteggio, consigli = compute_security_score(segnali, lingua)
     except Exception:  # noqa: BLE001 - la pagina iniziale deve aprirsi comunque
         logger.warning("Punteggio di sicurezza non calcolato per il server %s.", guild.id, exc_info=True)
         return None, ()

@@ -23,9 +23,10 @@ logger = logging.getLogger("iyokai.web_panel_avvisi")
 SITO = "sito"
 DM = "dm"
 SPENTO = "spento"
+# categoria -> chiave del testo mostrato (la pagina lo traduce nella lingua di chi guarda)
 CATEGORIE = {
-    "sicurezza": "Sicurezza (chiavi, accessi, cose rese pubbliche)",
-    "modifiche": "Modifiche alla configurazione",
+    "sicurezza": "pw_avvisi_cat_sicurezza",
+    "modifiche": "pw_avvisi_cat_modifiche",
 }
 MAX_TESTO = 300
 # Tre DM all'ora per persona e per server: un produttore impazzito non riempie la posta di nessuno.
@@ -38,9 +39,10 @@ def email_disponibile() -> bool:
 
 
 def canali_disponibili() -> tuple[tuple[str, str], ...]:
-    scelte = [(SPENTO, "Nessun avviso"), (SITO, "Nel sito"), (DM, "In DM")]
+    """I modi di ricevere gli avvisi: (codice, chiave del testo mostrato)."""
+    scelte = [(SPENTO, "pw_avvisi_can_spento"), (SITO, "pw_avvisi_can_sito"), (DM, "pw_avvisi_can_dm")]
     if email_disponibile():  # pragma: no cover - finché non c'è un servizio di posta
-        scelte.append(("email", "Per email"))
+        scelte.append(("email", "pw_avvisi_can_email"))
     return tuple(scelte)
 
 

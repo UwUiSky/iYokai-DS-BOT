@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block titolo %}Elimina la copia #{{ copia }} · {{ guild.name }} · iYokai Panel{% endblock %}
+{% block titolo %}{{ t('pw_backup_elimina_elimina_la_copia_copia_guild', copia=copia, guild_name=guild.name) }}{% endblock %}
 {% block corpo %}
-<h1>Eliminare la copia #{{ copia }}?</h1>
-<p><a href="/server/{{ guild.id }}/backup">&larr; Backup</a></p>
+<h1>{{ t('pw_backup_elimina_eliminare_la_copia_copia', copia=copia) }}</h1>
+<p><a href="/server/{{ guild.id }}/backup">{{ t('pw_backup_elimina_backup') }}</a></p>
 <form class="carta" method="post" action="/server/{{ guild.id }}/backup/{{ copia }}/elimina">
   <input type="hidden" name="csrf" value="{{ csrf }}">
-  <p>«{{ nome }}», creata il {{ creato_il.strftime('%Y-%m-%d %H:%M') }} UTC. Non si può annullare.</p>
-  <button type="submit">Elimina per sempre</button> <a href="/server/{{ guild.id }}/backup/{{ copia }}">Annulla</a>
+  <p>{{ t('pw_backup_elimina_nome_creata_il_v2_utc', nome=nome, v2=creato_il.strftime('%Y-%m-%d %H:%M')) }}</p>
+  <button type="submit">{{ t('pw_backup_elimina_elimina_per_sempre') }}</button> <a href="/server/{{ guild.id }}/backup/{{ copia }}">{{ t('pw_backup_elimina_annulla') }}</a>
 </form>
 {% endblock %}

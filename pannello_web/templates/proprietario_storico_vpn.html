@@ -1,23 +1,23 @@
 {% extends "base.html" %}
-{% block titolo %}Storico VPN/proxy · iYokai Panel{% endblock %}
+{% block titolo %}{{ t('pw_proprietario_storico_vpn_storico_vpn_proxy_iyokai_panel') }}{% endblock %}
 {% block corpo %}
-<h1>Storico VPN/proxy di {{ utente }}</h1>
-<p class="tenue">Solo tu vedi i nomi dei server (D65). Gli admin dei server vedono il numero e i nomi solo dei server che lo consentono.</p>
+<h1>{{ t('pw_proprietario_storico_vpn_storico_vpn_proxy_di_utente', utente=utente) }}</h1>
+<p class="tenue">{{ t('pw_proprietario_storico_vpn_solo_tu_vedi_i_nomi') }}</p>
 <table>
 {% for v in voci %}
-<tr><td>{{ v.data }}</td><td><strong>{{ v.nome }}</strong> (<code>{{ v.guild_id }}</code>)</td><td>{{ v.metodo }}</td><td>lasciato passare</td></tr>
+<tr><td>{{ v.data }}</td><td><strong>{{ v.nome }}</strong> (<code>{{ v.guild_id }}</code>)</td><td>{{ v.metodo }}</td><td>{{ t('pw_proprietario_storico_vpn_lasciato_passare') }}</td></tr>
 {% else %}
-<tr><td>Nessun server l'ha lasciato passare.</td></tr>
+<tr><td>{{ t('pw_proprietario_storico_vpn_nessun_server_l_ha_lasciato') }}</td></tr>
 {% endfor %}
 </table>
-<h2>IP della verifica web</h2>
-<p class="tenue">Cifrati nel database (D67). Solo tu li vedi: mai gli admin dei server, mai i log. Si cancellano con <code>/utility privacy cancella</code> o 30 giorni dopo l'uscita della persona o del bot dal server; dopo un kick o un ban restano.</p>
+<h2>{{ t('pw_proprietario_storico_vpn_ip_della_verifica_web') }}</h2>
+<p class="tenue">{{ th('pw_proprietario_storico_vpn_cifrati_nel_database_d67_solo') }}</p>
 <table>
 {% for v in ip %}
 <tr><td>{{ v.data }}</td><td><strong>{{ v.nome }}</strong> (<code>{{ v.guild_id }}</code>)</td><td><code>{{ v.ip }}</code></td><td>{{ v.esito }}</td></tr>
 {% else %}
-<tr><td>Nessun IP salvato.</td></tr>
+<tr><td>{{ t('pw_proprietario_storico_vpn_nessun_ip_salvato') }}</td></tr>
 {% endfor %}
 </table>
-<p><a href="/proprietario">Torna alla pagina del proprietario</a></p>
+<p><a href="/proprietario">{{ t('pw_proprietario_storico_vpn_torna_alla_pagina_del_proprietario') }}</a></p>
 {% endblock %}

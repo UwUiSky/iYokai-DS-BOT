@@ -1,36 +1,36 @@
 {% extends "base.html" %}
-{% block titolo %}Aspetto del bot · {{ guild.name }}{% endblock %}
+{% block titolo %}{{ t('pw_aspetto_aspetto_del_bot_guild_name', guild_name=guild.name) }}{% endblock %}
 {% block corpo %}
-<h1>Aspetto del bot · {{ guild.name }}</h1>
-<p><a href="/server/{{ guild.id }}">Torna al server</a></p>
-<p class="tenue">Nome, avatar, banner e descrizione di iYokai solo in questo server. Negli altri server resta com'è.</p>
-{% if not aspetto.premium %}<p class="avviso errore">Avatar, banner e descrizione sono premium: questo server non li ha sbloccati (<a href="/server/{{ guild.id }}/premium">come sbloccarli</a>). Il nome si cambia anche senza.</p>{% endif %}
+<h1>{{ t('pw_aspetto_aspetto_del_bot_guild_name', guild_name=guild.name) }}</h1>
+<p><a href="/server/{{ guild.id }}">{{ t('pw_ai_torna_al_server') }}</a></p>
+<p class="tenue">{{ t('pw_aspetto_nome_avatar_banner_e_descrizione') }}</p>
+{% if not aspetto.premium %}<p class="avviso errore">{{ th('pw_aspetto_avatar_banner_e_descrizione_sono', href='/server/' ~ guild.id ~ '/premium') }}</p>{% endif %}
 <form class="carta riga" method="post" action="/server/{{ guild.id }}/aspetto">
   <input type="hidden" name="csrf" value="{{ csrf }}">
   <input type="hidden" name="azione" value="nick">
-  <label>Nome nel server <input type="text" name="valore" maxlength="{{ aspetto.max_nick }}" value="{{ aspetto.nick or '' }}"></label>
-  <button type="submit">Salva</button>
+  <label>{{ t('pw_aspetto_nome_nel_server') }} <input type="text" name="valore" maxlength="{{ aspetto.max_nick }}" value="{{ aspetto.nick or '' }}"></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
 </form>
-<p class="tenue">Vuoto = il bot torna al suo nome.</p>
+<p class="tenue">{{ t('pw_aspetto_vuoto_il_bot_torna_al') }}</p>
 <form class="carta riga" method="post" action="/server/{{ guild.id }}/aspetto">
   <input type="hidden" name="csrf" value="{{ csrf }}">
   <input type="hidden" name="azione" value="bio">
-  <label>Descrizione <textarea name="valore" maxlength="{{ aspetto.max_bio }}" rows="3"></textarea></label>
-  <button type="submit">Salva</button>
+  <label>{{ t('pw_aspetto_descrizione') }} <textarea name="valore" maxlength="{{ aspetto.max_bio }}" rows="3"></textarea></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
 </form>
-<p class="tenue">Discord non dice qual è la descrizione attuale: scrivi quella nuova. Vuoto = la toglie.</p>
-{% for tipo, titolo, url in (("avatar", "Avatar", aspetto.avatar), ("banner", "Banner", aspetto.banner)) %}
+<p class="tenue">{{ t('pw_aspetto_discord_non_dice_qual_e') }}</p>
+{% for tipo, titolo, url in (("avatar", t('pw_aspetto_avatar'), aspetto.avatar), ("banner", t('pw_aspetto_banner'), aspetto.banner)) %}
 <h2>{{ titolo }}</h2>
 <div class="carta">
-  {% if url %}<p><img src="{{ url }}" alt="{{ titolo }} attuale" width="128"></p>{% else %}<p>Quello normale del bot.</p>{% endif %}
+  {% if url %}<p><img src="{{ url }}" alt="{{ t('pw_aspetto_titolo_attuale', titolo=titolo) }}" width="128"></p>{% else %}<p>{{ t('pw_aspetto_quello_normale_del_bot') }}</p>{% endif %}
   <form class="riga" method="post" action="/server/{{ guild.id }}/aspetto/immagine" enctype="multipart/form-data">
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <input type="hidden" name="tipo" value="{{ tipo }}">
     <input type="file" name="immagine" accept="image/png,image/jpeg,image/gif,image/webp" required>
-    <button type="submit">Carica</button>
+    <button type="submit">{{ t('pw_aspetto_carica') }}</button>
   </form>
-  {% if url %}<form method="post" action="/server/{{ guild.id }}/aspetto"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="togli_{{ tipo }}"><button class="secondario" type="submit">Togli</button></form>{% endif %}
+  {% if url %}<form method="post" action="/server/{{ guild.id }}/aspetto"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="togli_{{ tipo }}"><button class="secondario" type="submit">{{ t('pw_aspetto_togli') }}</button></form>{% endif %}
 </div>
 {% endfor %}
-<p class="tenue">PNG, JPEG, GIF o WEBP, al massimo 8 MB. Quattro immagini ogni dieci minuti per server.</p>
+<p class="tenue">{{ t('pw_aspetto_png_jpeg_gif_o_webp') }}</p>
 {% endblock %}

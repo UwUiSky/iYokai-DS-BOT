@@ -14,12 +14,18 @@ from __future__ import annotations
 from aiohttp import web
 
 from core import web_editor as editor
+from core.testo_con_chiave import TestoConChiave, in_lingua
+from core.web_panel_lingua import lingua_di
 
 MAX_NOME_EMBED = 40
 
 
 def registra_rotte(app: web.Application, *, pagina, server, scrittura, chiave_utente) -> None:
     """`pagina(request, modello, codice_http, **dati)`, `server(request)` -> (guild, rifiuto), `scrittura(request)` -> (modulo, rifiuto)."""
+
+    def _testi(request: web.Request, errori) -> list[str]:
+        """Gli errori nella lingua della pagina (quelli con una chiave si traducono, gli altri restano come sono)."""
+        return [in_lingua(e, lingua_di(request)) for e in errori]
 
     def vuoto() -> dict:
         return {"nome": "", "titolo": "", "descrizione": "", "colore": "", "immagine": "", "miniatura": "", "piede": "",
@@ -33,7 +39,7 @@ def registra_rotte(app: web.Application, *, pagina, server, scrittura, chiave_ut
 
     async def disegna_embed(request, guild, *, form: dict, anteprima=None, errori=(), salvato=None, codice=200):
         elenco = await editor.embed_salvati(guild.id)
-        return pagina(request, "editor_embed.html", codice, guild=guild, form=form, anteprima=anteprima, errori=list(errori),
+        return pagina(request, "editor_embed.html", codice, guild=guild, form=form, anteprima=anteprima, errori=_testi(request, errori),
                       salvato=salvato, elenco=[n for n, _ in elenco])
 
     async def pagina_embed(request: web.Request) -> web.StreamResponse:
@@ -59,7 +65,7 @@ def registra_rotte(app: web.Application, *, pagina, server, scrittura, chiave_ut
         if azione == "elimina":
             cancellato = await editor.elimina_embed(guild.id, nome)
             return await disegna_embed(request, guild, form=vuoto(), salvato="eliminato" if cancellato else None,
-                                       errori=[] if cancellato else ["Non trovo questo embed."])
+                                       errori=[] if cancellato else [TestoConChiave("pw_editor_embed_assente")])
         dati = editor.dati_da_modulo(modulo)
         form = valori(nome, dati)
         if azione == "salva":
@@ -108,7 +114,7 @@ def registra_rotte(app: web.Application, *, pagina, server, scrittura, chiave_ut
             if errore:
                 errori, codice = [errore], 400
         return pagina(request, "editor_benvenuto.html", codice, guild=guild, stato=stato, canali=_canali(guild),
-                      anteprima=editor.anteprima_benvenuto(guild, testo) if not errori else "", errori=errori, salvato=salvato)
+                      anteprima=editor.anteprima_benvenuto(guild, testo) if not errori else "", errori=_testi(request, errori), salvato=salvato)
 
     app.router.add_get(r"/server/{guild_id:\d{1,20}}/editor/embed", pagina_embed)
     app.router.add_post(r"/server/{guild_id:\d{1,20}}/editor/embed", azione_embed)

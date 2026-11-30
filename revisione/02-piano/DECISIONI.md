@@ -1957,3 +1957,12 @@ Chiude la parte aperta di D152 sulle sottoclassi di `ValueError`. `RegolaNonVali
 - Restano in italiano per scelta, scritto nel test: `PatchRifiutata` (aggiornamento a caldo di `/owner`, lo legge solo il proprietario) e `ErroreLog` (errore di programmazione: il comando offre solo le scelte valide).
 - Il primo argomento di `ErroreTesto` è solo posizionale: un segnaposto può chiamarsi `chiave`.
 Cambia per l'owner: le liste e le regole dell'AutoMod, l'import dei livelli, l'immagine ingrandita e il cambio di durata di un caso mostrano l'errore nella lingua di chi usa il comando (prima sempre in italiano).
+
+## D152 (aggiornata) — Il pannello web segue la lingua del sito (blocco W, #122), 30/11/2026, decisione dell'owner
+
+Sostituisce la parte «pannello in italiano» di D152. La lingua di ogni pagina del pannello è quella scelta da chi la usa, in quest'ordine: scelta esplicita (cookie `iyokai_lingua`, vale anche senza accesso) -> lingua personale salvata (la stessa del bot, `imposta_lingua_utente`: un solo punto, D16) -> `Accept-Language` del browser -> italiano. Il selettore con le 10 lingue è in alto su ogni pagina (`POST /lingua`, si torna alla pagina di partenza dal `Referer`, solo se è di questo sito); `<html lang>` è giusto.
+- Tutti i testi stanno in `locales/<lingua>/testi.json` con prefisso `pw_` (template jinja e `core/web_panel_*.py`); i template usano `t()` e `th()` (`th` per i testi con tag nostri: i valori si proteggono). Un comando citato è `{cmd:percorso}` e sulla pagina diventa `/percorso` nella lingua. Le pagine d'errore ricevono chiavi.
+- Informativa privacy e termini: scritti una volta per lingua in italiano e inglese (`privacy_it|en.html`, `termini_it|en.html`); le altre 8 lingue mostrano l'inglese con una nota tradotta.
+- Restano in italiano per scelta: le descrizioni del registro dei dati (tabelle di privacy, «I miei dati», uso dell'AI), titoli e descrizioni dei moduli registrati nei cog, le descrizioni delle opzioni dei comandi nella wiki, i motivi dell'audit log (D149). Gli avvisi del pannello si salvano nella lingua del server (come quelli del marchio).
+- `tests/test_cricchetto_pannello_lingue.py`: nessun testo a mano nei template, chiavi `pw_*` in tutte le lingue con segnaposto e tag uguali, nessuna chiave senza uso, errori con chiavi. Il pannello non è più tra le esenzioni di `test_cricchetto_frasi_nel_codice.py`.
+Cambia per l'owner: chi apre il pannello in inglese, tedesco ecc. lo vede nella sua lingua; prima era sempre italiano.

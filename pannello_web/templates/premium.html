@@ -1,17 +1,17 @@
 {% extends "base.html" %}
-{% block titolo %}Premium · {{ guild.name }}{% endblock %}
+{% block titolo %}{{ t('pw_premium_premium_guild_name', guild_name=guild.name) }}{% endblock %}
 {% block corpo %}
-<h1>Premium · {{ guild.name }}</h1>
-<p><a href="/server/{{ guild.id }}">Torna al server</a></p>
+<h1>{{ t('pw_premium_premium_guild_name', guild_name=guild.name) }}</h1>
+<p><a href="/server/{{ guild.id }}">{{ t('pw_ai_torna_al_server') }}</a></p>
 <div class="carta">
 {% if premium.righe %}<ul>{% for r in premium.righe %}<li>{{ r }}</li>{% endfor %}</ul>
-{% else %}<p>Nessuno sblocco premium attivo in questo server.</p>{% endif %}
-{% if premium.alpha %}<p class="tenue">Fase alpha: per ora tutti i moduli premium sono sbloccati per tutti.</p>{% endif %}
+{% else %}<p>{{ t('pw_premium_nessuno_sblocco_premium_attivo_in') }}</p>{% endif %}
+{% if premium.alpha %}<p class="tenue">{{ t('pw_premium_fase_alpha_per_ora_tutti') }}</p>{% endif %}
 </div>
-<h2>Come sbloccarlo</h2>
+<h2>{{ t('pw_premium_come_sbloccarlo') }}</h2>
 <ul>
-  <li>Abbonamento dentro Discord{% if premium.negozio %}: <a href="{{ premium.negozio }}" rel="noopener noreferrer">apri il negozio</a>{% else %} (il negozio non è ancora disponibile){% endif %}.</li>
-  <li>Un codice premium: <code>/admin-bot premium riscatta</code>.</li>
-  <li>Le monete o la cassa del server, dai comandi del bot.</li>
+  <li>{{ t('pw_premium_abbonamento_dentro_discord') }}{% if premium.negozio %}{{ th('pw_premium_a_href_premium_negozio_rel', premium_negozio=premium.negozio) }}{% else %} {{ t('pw_premium_il_negozio_non_e_ancora') }}{% endif %}.</li>
+  <li>{{ th('pw_premium_un_codice_premium_code_admin') }}</li>
+  <li>{{ t('pw_premium_le_monete_o_la_cassa') }}</li>
 </ul>
 {% endblock %}

@@ -21,6 +21,8 @@ from aiohttp import web
 from core import tela_logic as tl
 from core import web_panel_logic as regole
 from core.database import db
+from core.i18n import t
+from core.web_panel_lingua import lingua_di
 from core.repositories.tela_repo import tela_repo
 from core.safe_image import run_image_task
 from core.tela_image import disegna
@@ -47,7 +49,7 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, ip) -> None:
     memoria: dict[tuple[int, int, int, int], tuple[float, bytes]] = {}
 
     def _non_trovata(request: web.Request) -> web.Response:
-        return errore(request, 404, "Pagina non trovata", "Questa pagina non esiste o non è pubblica.")
+        return errore(request, 404, "pw_err_pagina_non_trovata", "pw_err_questa_pagina_non_esiste_o_non")
 
     async def _server_pubblico(guild_id: int):
         guild = bot.get_guild(guild_id)
@@ -57,7 +59,7 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, ip) -> None:
 
     async def pagina_tela(request: web.Request) -> web.StreamResponse:
         if not limite_pagina.consenti(ip(request)):
-            return errore(request, 429, "Troppe richieste", "Aspetta un minuto e riprova.")
+            return errore(request, 429, "pw_err_troppe_richieste", "pw_err_aspetta_un_minuto_e_riprova")
         guild_id = int(request.match_info["guild_id"])
         guild = await _server_pubblico(guild_id)
         if guild is None:
@@ -69,10 +71,10 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, ip) -> None:
 
     async def immagine_tela(request: web.Request) -> web.StreamResponse:
         if not limite_immagine.consenti(ip(request)):
-            return web.Response(text="Troppe richieste.", status=429)
+            return web.Response(text=t("pw_semplice_troppe_richieste", lingua_di(request)), status=429)
         guild_id = int(request.match_info["guild_id"])
         if await _server_pubblico(guild_id) is None:
-            return web.Response(text="Non trovata.", status=404)
+            return web.Response(text=t("pw_semplice_non_trovato", lingua_di(request)), status=404)
         x, y, zoom = parametri(request.query)
         x0, y0, lato = tl.finestra(x, y, zoom)
         chiave = (guild_id, x0, y0, lato)

@@ -16,6 +16,7 @@ from aiohttp import web
 
 from core import main_radio_logic as radio
 from core.repositories.main_radio_repo import main_radio_repo
+from core.web_panel_lingua import funzioni_testo, lingua_di
 
 MAX_TITOLO = 120
 FLUSSO_VALIDO = re.compile(r"https://[^\s\"'<>]{1,300}")
@@ -76,17 +77,18 @@ def stato_radio(tracce, stato, adesso: datetime) -> dict:
     }
 
 
-def registra_rotte(app: web.Application, *, ambiente, client_id: str, flusso: str, testo_spenta: str):
-    """Le due rotte pubbliche. `ambiente`: Jinja2 del pannello. Ritorna la funzione che disegna la pagina."""
+def registra_rotte(app: web.Application, *, ambiente, client_id: str, flusso: str):
+    """Le due rotte pubbliche. `ambiente`: Jinja2 del pannello. Ritorna la funzione che disegna la pagina (con la lingua)."""
 
-    def pagina() -> web.Response:
+    def pagina(lingua: str = "it") -> web.Response:
+        testo_pagina, _ = funzioni_testo(lingua)
         testo = ambiente.get_template("radio.html").render(
-            client_id=client_id, flusso=flusso_valido(flusso), testo_spenta=testo_spenta
+            client_id=client_id, flusso=flusso_valido(flusso), t=testo_pagina, lingua_pagina=lingua
         )
         return web.Response(text=testo, content_type="text/html")
 
     async def pagina_radio(request: web.Request) -> web.Response:
-        return pagina()
+        return pagina(lingua_di(request))
 
     async def stato_json(request: web.Request) -> web.Response:
         tracce = await main_radio_repo.list_tracks()

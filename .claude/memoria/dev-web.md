@@ -4,6 +4,7 @@
 23/11/2026 · ramo `feat/r4web` · giro r4web (ALR-049, TKT-085, MUS-015, AI-010; previste 4 voci)
 
 ## In corso
+- 30/11/2026 blocco W (ramo `feat/pannello-lingue`): pannello nella lingua del sito fatto (D152 aggiornata). Resta: titoli/descrizioni dei moduli e registro dati in italiano; wiki: opzioni dei comandi solo italiano; `tests/test_web_panel_moduli.py` ha 2 errori già presenti (firma di `Campo`). Smoke da fare.
 - Giro r4web chiuso (4 voci su 4). Ramo `feat/r4web`, nessun push. Smoke da fare (lo lancia l'orchestratore).
 - Prossimo passo: Kick nei ruoli collegati solo se l'owner sceglie il metadato da togliere (D131); pannello web per l'identità dei bot; avatar periodico nella verifica; produttori di avvisi per Desktop.
 - Migrazioni usate: 0960. Libere: 0961-0969.
@@ -17,6 +18,8 @@
 - r10 AI/manutenzione; r8 NF-21, #148, marchio, aspetto, «I miei dati»; r6 pannello (`web_panel_server.py`, `panel_bridge.py`, `config_schema.py`), D27.
 
 ## Cose imparate
+- Pannello: `t`/`th` nel contesto jinja (`web_panel_lingua.py`); un dato di pagina non può chiamarsi `t`, `th`, `lingua_pagina`, `lingue_sito`. Mai scrivere l'indirizzo della richiesta dentro la pagina (le 403 devono restare uguali): il ritorno dal cambio lingua usa il `Referer`.
+- I testi con `{cmd:...}` sul web passano da `testo_pagina` (mai la menzione di Discord).
 - Discord tiene UN collegamento di ruolo per persona e applicazione: ogni PUT lo sostituisce tutto, quindi Twitch e verifica scrivono insieme (`corpo_unico`).
 - `Member.edit(nick=, avatar=)` di discord.py 2.7.1 cambia il profilo del bot nel server; ogni bot secondario lo fa con il suo client (`core/bot_identita.py`).
 - Pagine che mettono colori scelti dal server: foglio di stile servito a parte (la CSP non ammette `style=`), solo `#rrggbb`.

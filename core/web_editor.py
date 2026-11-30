@@ -20,6 +20,7 @@ from core.greetings_logic import (
     render_template,
 )
 from core.i18n import lingua_server, t
+from core.testo_con_chiave import TestoConChiave
 from core.leveling_logic import colore_valido
 from core.nome_logic import normalizza_nome
 from core.repositories.greetings_repo import greetings_repo
@@ -31,7 +32,7 @@ CAMPI_NEL_MODULO = 3  # il modulo ha 3 campi; per averne di più si usa il coman
 
 
 class ErroreEditor(Exception):
-    """Un elenco di frasi pronte per la pagina."""
+    """Un elenco di frasi per la pagina (`TestoConChiave`: la pagina le mostra nella lingua di chi legge)."""
 
     def __init__(self, messaggi: list[str]) -> None:
         super().__init__("; ".join(messaggi))
@@ -79,7 +80,7 @@ async def errori_embed(dati: DatiEmbed) -> list[str]:
     errori = valida(dati)
     for etichetta, url in (("immagine", dati.image_url), ("miniatura", dati.thumbnail_url)):
         if url and not errori and (not await url_e_sicuro(url) or await e_link_pericoloso(url)):
-            errori.append(f"L'indirizzo della {etichetta} non è ammesso (indirizzo interno o porta non consentita).")
+            errori.append(TestoConChiave("pw_editor_url_non_ammesso", cosa=TestoConChiave(f"embedb_cosa_{etichetta}")))
     return errori
 
 
@@ -87,13 +88,13 @@ async def salva_embed(guild_id: int, nome: str, dati: DatiEmbed, user_id: int) -
     """'creato' o 'aggiornato'. Nome, limiti o tetto per server non rispettati = ErroreEditor."""
     normalizzato = normalizza_nome(nome)
     if normalizzato is None:
-        raise ErroreEditor(["Il nome può avere solo lettere minuscole (a-z), cifre, - e _, senza spazi."])
+        raise ErroreEditor([TestoConChiave("pw_editor_nome_non_valido")])
     errori = await errori_embed(dati)
     if errori:
         raise ErroreEditor(errori)
     esito = await saved_embed_repo.create(guild_id, normalizzato, a_json(dati), user_id)
     if esito == "pieno":
-        raise ErroreEditor(["Questo server ha già il massimo di embed salvati: eliminane uno."])
+        raise ErroreEditor([TestoConChiave("pw_editor_embed_pieno")])
     if esito == "esiste":
         await saved_embed_repo.update_data(guild_id, normalizzato, a_json(dati))
         return "aggiornato"
@@ -109,12 +110,12 @@ async def embed_salvati(guild_id: int) -> list[tuple[str, DatiEmbed]]:
 
 
 # ------------------------------------------------------------------ benvenuto
-def errore_benvenuto(guild, testo: str) -> str | None:
+def errore_benvenuto(guild, testo: str) -> TestoConChiave | None:
     """Lo stesso controllo del comando: il messaggio, a segnaposto espansi, sta in 2000 caratteri."""
     lunghezza = lunghezza_dopo_segnaposto(testo, guild.name, guild.member_count or 0)
     if lunghezza <= MAX_MESSAGE_LENGTH:
         return None
-    return f"Con i segnaposto sostituiti il messaggio arriva a {lunghezza} caratteri: Discord ne accetta {MAX_MESSAGE_LENGTH}. Accorcialo."
+    return TestoConChiave("pw_editor_benvenuto_lungo", lunghezza=lunghezza, massimo=MAX_MESSAGE_LENGTH)
 
 
 def anteprima_benvenuto(guild, testo: str) -> str:
@@ -136,13 +137,13 @@ async def salva_benvenuto(guild, attivo: bool, canale_id: int | None, testo: str
     """Scrive come il comando. Acceso senza un canale vero, o testo troppo lungo = ErroreEditor."""
     testo = testo.strip()
     if not testo:
-        raise ErroreEditor(["Scrivi il messaggio di benvenuto."])
+        raise ErroreEditor([TestoConChiave("pw_editor_benvenuto_vuoto")])
     errore = errore_benvenuto(guild, testo)
     if errore:
         raise ErroreEditor([errore])
     canale = next((c for c in guild.text_channels if c.id == canale_id), None) if canale_id else None
     if attivo and canale is None:
-        raise ErroreEditor(["Scegli il canale di testo dove mandare il benvenuto."])
+        raise ErroreEditor([TestoConChiave("pw_editor_benvenuto_canale")])
     precedente = await greetings_repo.get_config(guild.id)
     # D12, come il comando: il ping dei ruoli lo decide chi scrive il testo. Dal pannello non si sa se chi
     # scrive ha «Menziona tutti»: un testo nuovo lo spegne, lo stesso testo lo lascia com'era.

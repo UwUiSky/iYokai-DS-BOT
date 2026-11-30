@@ -5,6 +5,7 @@ Pagina AI del server nel pannello (SPEC §24.2): consenso letto prima di accende
 spegnimento, privacy, lunghezza e memoria dagli stessi punti dei comandi `/admin-ai`.
 """
 
+import html
 import pytest
 
 from core.ai_impostazioni import ImpostazioneNonValida, valida_scelte
@@ -28,7 +29,7 @@ async def test_accende_solo_col_consenso_e_poi_cambia_le_scelte(ambiente):  # no
     client = await _client(ambiente.app)
     try:
         await _entra(client)
-        pagina = await (await client.get(PAGINA)).text()
+        pagina = html.unescape(await (await client.get(PAGINA)).text())  # il testo dei file delle lingue esce con l'escape dell'HTML
         assert "non addestrare" in pagina and "**" not in pagina and "Accendi l'AI" in pagina
         csrf = await _csrf(client, PAGINA)
         r = await client.post(PAGINA, data={"csrf": csrf, "azione": "accendi"}, allow_redirects=False)
