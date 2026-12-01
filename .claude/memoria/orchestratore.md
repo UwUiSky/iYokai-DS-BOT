@@ -229,3 +229,4 @@ Dopo il bot: app utente (non ancora fatta), programma desktop .exe, poi il sito.
 - 30/11 17:40: owner approva piano Desktop (fasi 1-5 + catalogo con approvazione + hub streamer Twitch/Kick). In corso: desktop-finestra (a0fef5e163a66b0ba, wt-desktop-finestra, scheda DK1_finestra.md) e ricerca API hub (a0a8baf56ffc48820 → /home/user/consiglio/rapporto_hub_streamer.md).
 - 30/11 19:00: unito feat/desktop-finestra (D157, Qt Widgets, build Nuitka+Inno, workflow con permessi in lettura): 536 test verdi (servono PySide6/pytest-qt: usare la .venv di wt-desktop-finestra e QT_QPA_PLATFORM=offscreen). Hub streamer: rapporto in /home/user/consiglio/rapporto_hub_streamer.md, in attesa dell'owner sulle 3 decisioni (hub gratis, consenso sezione iYokai, Kick con «Apri su Kick» + mail a Kick).
 - 30/11 21:00: revisione: avvio OK, corretta la rilettura degli ID dopo la ripresa. Prossimo: database.py.
+- 01/12 01:00: revisione: database e migrazioni OK. Prossimo: cog di moderazione.
