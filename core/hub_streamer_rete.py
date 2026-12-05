@@ -48,6 +48,10 @@ class HubStreamer:
         self._cache.metti(chiave, elenco, h.CACHE_DIRETTE_SECONDI)
         return elenco
 
+    async def kick_canale(self, slug: str) -> dict | None:
+        """La risposta grezza di Kick per un canale (serve solo a verificare che esista). None se Kick non risponde."""
+        return await self._kick.richiesta(f"{KICK_BASE}/v1/channels", [("slug", slug)])
+
     async def categorie(self, piattaforma: str) -> list[h.CategoriaHub] | None:
         chiave = ("categorie", piattaforma)
         if (nota := self._cache.prendi(chiave)) is not None:

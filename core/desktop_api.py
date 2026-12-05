@@ -21,6 +21,7 @@ from aiohttp import web
 
 from core import desktop_logic as logica
 from core import desktop_staff as staff
+from core import hub_streamer_servizio as hub_streamer
 from core.desktop_dispositivi import avvisa_nuovo_dispositivo
 from core.desktop_eventi import vede_il_canale
 from core.ai_testi_logic import LINGUE
@@ -79,6 +80,8 @@ def registra_rotte(app: web.Application, *, bot, ip, url_pannello: str, ponte, a
     limite_ai = LimiteFrequenza(10, 60)
     limite_staff = LimiteFrequenza(20, 60)
     limite_accoppia = LimiteFrequenza(10, 600)  # nuovi codici, per indirizzo
+    limite_streamer = LimiteFrequenza(30, 60)  # hub degli streamer (D158): per persona
+    limite_cerca = LimiteFrequenza(1, 2)  # la ricerca: una ogni 2 secondi per persona
     limite_ritiro = LimiteFrequenza(30, 60)  # letture dell'esito, per indirizzo
 
     def protetta(gestore, ambito: str = logica.AMBITO_BASE, *, conta_limite: bool = True):
@@ -313,6 +316,60 @@ def registra_rotte(app: web.Application, *, bot, ip, url_pannello: str, ponte, a
                 return _json({"stato": "in_attesa"})
             await asyncio.sleep(attesa_passo)
 
+    # ------------------------------------------------------------ hub degli streamer (D158)
+    def _esito_hub(dati) -> web.Response:
+        if dati is None:
+            return _errore(503, "piattaforma_non_disponibile")
+        if "errore" in dati:
+            return _errore(400, dati["errore"])
+        return _json(dati)
+
+    def _consenti_hub(request: web.Request) -> web.Response | None:
+        return None if limite_streamer.consenti(str(request[CHIAVE_UTENTE])) else _errore(429, "troppe_richieste")
+
+    async def streamer(request: web.Request) -> web.Response:
+        if (rifiuto := _consenti_hub(request)) is not None:
+            return rifiuto
+        piattaforma = request.query.get("piattaforma", "twitch")
+        return _esito_hub(await hub_streamer.elenco(
+            piattaforma, request.query.get("categoria", ""), _intero(request.query.get("pagina"), 1, 1, 5)
+        ))
+
+    async def streamer_categorie(request: web.Request) -> web.Response:
+        if (rifiuto := _consenti_hub(request)) is not None:
+            return rifiuto
+        return _esito_hub(await hub_streamer.categorie(request.query.get("piattaforma", "twitch")))
+
+    async def streamer_cerca(request: web.Request) -> web.Response:
+        if not limite_cerca.consenti(str(request[CHIAVE_UTENTE])):
+            return _errore(429, "troppe_richieste")
+        return _esito_hub(await hub_streamer.cerca(request.query.get("q", "")))
+
+    async def streamer_preferiti(request: web.Request) -> web.Response:
+        if (rifiuto := _consenti_hub(request)) is not None:
+            return rifiuto
+        utente = request[CHIAVE_UTENTE]
+        if request.method == "GET":
+            return _json(await hub_streamer.preferiti(utente))
+        dati = await _corpo_json(request)
+        if dati is None:
+            return _errore(413, "corpo_non_valido")
+        piattaforma, canale = str(dati.get("piattaforma", "")), str(dati.get("canale", ""))
+        if request.method == "POST":
+            esito = await hub_streamer.aggiungi_preferito(utente, piattaforma, canale)
+            if esito in ("ok", "gia"):
+                return _json({"esito": esito})
+            return _errore(409 if esito == "pieno" else 400, "preferiti_pieni" if esito == "pieno" else "dati_non_validi")
+        if not await hub_streamer.togli_preferito(utente, piattaforma, canale):
+            return _errore(404, "preferito_sconosciuto")
+        return _json({"esito": "ok"})
+
+    async def streamer_guarda(request: web.Request) -> web.Response:
+        if (rifiuto := _consenti_hub(request)) is not None:
+            return rifiuto
+        dati = hub_streamer.guarda(request.query.get("piattaforma", ""), request.query.get("canale", ""), url_pannello)
+        return _json(dati) if dati else _errore(400, "dati_non_validi")
+
     # ------------------------------------------------------------ radio (pubblica)
     async def radio(request: web.Request) -> web.Response:
         tracce, stato = await main_radio_repo.list_tracks(), await main_radio_repo.get_state()
@@ -332,3 +389,10 @@ def registra_rotte(app: web.Application, *, bot, ip, url_pannello: str, ponte, a
     app.router.add_get("/api/desktop/staff/azioni", protetta(staff_azioni, logica.AMBITO_STAFF))
     app.router.add_post("/api/desktop/staff/azione", protetta(staff_azione, logica.AMBITO_STAFF))
     app.router.add_get("/api/desktop/radio", protetta(radio))
+    app.router.add_get("/api/desktop/streamer", protetta(streamer))
+    app.router.add_get("/api/desktop/streamer/categorie", protetta(streamer_categorie))
+    app.router.add_get("/api/desktop/streamer/cerca", protetta(streamer_cerca))
+    app.router.add_get("/api/desktop/streamer/preferiti", protetta(streamer_preferiti))
+    app.router.add_post("/api/desktop/streamer/preferiti", protetta(streamer_preferiti))
+    app.router.add_delete("/api/desktop/streamer/preferiti", protetta(streamer_preferiti))
+    app.router.add_get("/api/desktop/streamer/guarda", protetta(streamer_guarda))

@@ -108,7 +108,8 @@ async def test_matrice_limite_per_token_su_ogni_rotta(mondo):
 
 async def test_il_limite_e_di_tutte_le_rotte_insieme(mondo):
     stati = []
-    rotte = [r for r in await _rotte_con_token(mondo) if r[0] == "GET" and "staff" not in r[1] and "riepilogo" not in r[1]]
+    rotte = [r for r in await _rotte_con_token(mondo) if r[0] == "GET" and "staff" not in r[1] and "riepilogo" not in r[1]
+             and "/streamer" not in r[1]]  # l'hub ha i suoi limiti (test_desktop_streamer_api.py)
     for n in range(61):
         metodo, percorso = rotte[n % len(rotte)]
         stati.append((await mondo.client.request(metodo, percorso, headers=_auth(mondo))).status)
