@@ -5,7 +5,7 @@ Le pagine dell'hub degli streamer nel pannello (D158, #108): `/hub` (dirette di 
 preferiti, il proprio canale e il consenso), `/hub/guarda/<piattaforma>/<canale>` (lettore ufficiale e chat, Twitch con
 `parent` = dominio del pannello) e `/hub/griglia` (4 canali, mai più di 6, audio su uno). Serve aver fatto l'accesso.
 Solo queste pagine hanno una CSP con `frame-src` (`web_panel_logic.CSP_HUB`). Le operazioni stanno in `hub_streamer_servizio`.
-Funzioni coperte: SPEC D.11 (#108, D158)
+Funzioni coperte: SPEC D.13 (#108, D158)
 Dipende da: core/hub_streamer_servizio.py, core/web_panel_logic.py
 """
 

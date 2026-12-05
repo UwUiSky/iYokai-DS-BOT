@@ -202,3 +202,4 @@ Segnalazioni del revisore automatico iYokai Advisor Bot, con come sono state sis
 - #160 parziale (17/11, rami `feat/r160-allegati` e `feat/r160-allegati-2`, D74): tipo dai byte e decisione unica, mai l'originale su disco, BMP/TIFF/ICO/AVIF/HEIC in sandbox, copie sicure di PDF, audio, video e testo, via i link al CDN. Restano: log a nome utente, copie a 30 giorni, ripiego PDF a immagini, ModMail staff→utente, «Richiedi copia».
 - #126 parziale (17/11, ramo `feat/r3mus-coda`): B3 coda (MUS-027, 030, 035, 037, 038).
 - #150/#143 (17/11, ramo `fix/sicurezza-rapida`): aiohttp 3.14.4; `.env.example` in production.
+- Blocco H hub streamer (ramo `feat/hub-streamer`, migrazione 0988, D158, #108): parte bot e pannello (rotte `/api/desktop/streamer…`, `/hub`, avvisi dei preferiti). Restano per #108: pagina nella finestra Desktop, clip e trasmissione. Issue aperta (Parziali).

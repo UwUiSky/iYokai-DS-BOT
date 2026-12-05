@@ -4,7 +4,7 @@ core/hub_streamer_servizio.py
 Hub degli streamer (D158, #108): le operazioni che usano insieme l'interfaccia di iYokai Desktop e il pannello web (un
 solo punto, D16): elenco delle dirette con la sezione «iYokai», categorie, ricerca, preferiti, collegamento del canale Kick,
 indirizzi dei lettori ufficiali. Ogni risultato è un dizionario pronto per il JSON o per la pagina.
-Funzioni coperte: SPEC D.11 (#108)
+Funzioni coperte: SPEC D.13 (#108)
 Dipende da: core/hub_streamer_logic.py, core/hub_streamer_rete.py, core/repositories/hub_streamer_repo.py
 """
 

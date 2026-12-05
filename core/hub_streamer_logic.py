@@ -5,7 +5,7 @@ Hub degli streamer (D158, #108): regole pure, senza rete. Legge le risposte di T
 le porta a un solo formato (`DirettaHub`, `CategoriaHub`), tiene la cache condivisa in memoria (mai oltre 24 ore:
 Developer Agreement di Twitch), calcola l'attesa dopo un 429 dalle intestazioni `Ratelimit-*` e decide chi compare
 nella sezione «iYokai» (solo con consenso). Nessuna copia dei video: si danno solo dati e l'indirizzo del lettore ufficiale.
-Funzioni coperte: SPEC D.11 (#108, D158)
+Funzioni coperte: SPEC D.13 (#108, D158)
 Dipende da: nulla (solo libreria standard)
 """
 

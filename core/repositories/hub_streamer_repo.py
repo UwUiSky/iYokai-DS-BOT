@@ -3,7 +3,7 @@ core/repositories/hub_streamer_repo.py
 ======================================
 Dati dell'hub degli streamer (migrazione 0988, D158, #108): canale collegato e consenso a comparire, preferiti. La sezione
 «iYokai» legge i canali collegati (Twitch dai ruoli collegati, Kick dichiarato) e quelli seguiti dagli avvisi live.
-Funzioni coperte: SPEC D.11 (#108)
+Funzioni coperte: SPEC D.13 (#108)
 """
 
 from __future__ import annotations

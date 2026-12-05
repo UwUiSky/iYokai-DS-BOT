@@ -5,7 +5,7 @@ Avvisi dei preferiti dell'hub (D158, #108): quando un canale preferito passa da 
 tra i preferiti e ha collegato iYokai Desktop riceve un avviso di tipo `streamer`. Si appoggia sui giri degli avvisi live
 (Twitch 90 s, Kick 120 s): quei giri controllano anche i preferiti, senza richieste in più per lo stesso canale. La prima
 volta che si vede un canale si prende solo nota (dopo un riavvio nessuna valanga di avvisi). Non solleva mai.
-Funzioni coperte: SPEC D.5, D.11 (#108)
+Funzioni coperte: SPEC D.5, D.13 (#108)
 Dipende da: core/desktop_eventi.py, core/repositories/hub_streamer_repo.py
 """
 
