@@ -10,6 +10,7 @@ Funzioni coperte: SPEC §10.13 (NF-32)
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 import time
@@ -31,6 +32,8 @@ from core.repositories.kick_subscription_repo import kick_subscription_repo
 from core.alert_messaggio_logic import pulisci_esterno
 from core.template_renderer import render_template
 from core.giro_periodico import giro_periodico
+from core.hub_streamer_avvisi import avvisa_preferiti, preferiti_da_seguire
+from core.hub_streamer_logic import KICK_PAUSA_SECONDI, attesa_dopo_429
 
 logger = logging.getLogger("iyokai.kick_watcher")
 
@@ -54,6 +57,9 @@ class KickWatcherService:
         self._oauth_url, self._channels_url = oauth_url, channels_url
         self._access_token: str | None = None
         self._token_expires_at: float | None = None
+        self._pausa_fino = 0.0  # dopo un 429 (D158)
+        self._ultima_richiesta = 0.0
+        self._serializza = asyncio.Lock()
 
     def _sessione(self) -> aiohttp.ClientSession:
         if self._http_session is None:
@@ -91,19 +97,37 @@ class KickWatcherService:
         return self._access_token
 
     async def _fetch_channels(self, slugs: list[str]):
+        return await self.richiesta(self._channels_url, [("slug", s) for s in slugs])
+
+    def in_pausa(self) -> bool:
+        return time.monotonic() < self._pausa_fino
+
+    async def richiesta(self, url: str, parametri: list[tuple[str, str]]):
+        """Una GET all'API Kick: al massimo 1 al secondo in tutto il bot, ferma dopo un 429 (D158). None se non risponde."""
+        if self.in_pausa():
+            return None
         token = await self._token()
         if token is None:
             return None
+        async with self._serializza:
+            attesa = self._ultima_richiesta + KICK_PAUSA_SECONDI - time.monotonic()
+            if attesa > 0:
+                await asyncio.sleep(attesa)
+            self._ultima_richiesta = time.monotonic()
         try:
             async with self._sessione().get(
-                self._channels_url,
-                params=[("slug", s) for s in slugs],
+                url,
+                params=parametri,
                 headers={"Authorization": f"Bearer {token}"},
                 timeout=aiohttp.ClientTimeout(total=REQUEST_TIMEOUT_SECONDS),
             ) as r:
                 if r.status == 401:
                     self._access_token = self._token_expires_at = None
                     logger.warning("Token Kick scaduto (401): ne chiedo uno nuovo al prossimo giro.")
+                    return None
+                if r.status == 429:
+                    self._pausa_fino = time.monotonic() + attesa_dopo_429(r.headers)
+                    logger.warning("Kick ha risposto 429: pausa di %.0f secondi.", self._pausa_fino - time.monotonic())
                     return None
                 if r.status != 200:
                     logger.warning("Richiesta ai canali Kick fallita (status %d), salto il giro.", r.status)
@@ -115,9 +139,10 @@ class KickWatcherService:
 
     async def tick(self, bot: commands.Bot) -> None:
         sottoscrizioni = await filtra_attive(await kick_subscription_repo.get_all_subscriptions())
-        if not sottoscrizioni:
+        preferiti = await preferiti_da_seguire("kick")  # D158: gli avvisi dei preferiti dell'hub
+        if not sottoscrizioni and not preferiti:
             return
-        slugs = list(dict.fromkeys(s.kick_slug.lower() for s in sottoscrizioni))
+        slugs = list(dict.fromkeys([s.kick_slug.lower() for s in sottoscrizioni] + preferiti))
         stati = {}
         for i in range(0, len(slugs), MAX_SLUG_PER_RICHIESTA):
             blocco = slugs[i : i + MAX_SLUG_PER_RICHIESTA]
@@ -127,6 +152,10 @@ class KickWatcherService:
             for stato in parse_channels_response(payload, blocco):
                 stati[stato.slug] = stato
 
+        if preferiti:
+            await avvisa_preferiti("kick", {
+                p: (stati[p].is_live, stati[p].title or "", stati[p].category or "") for p in preferiti if p in stati
+            })
         opzioni, ruoli = await carica_contesto(KIND, sottoscrizioni)
         for sub in sottoscrizioni:
             stato = stati.get(sub.kick_slug.lower())

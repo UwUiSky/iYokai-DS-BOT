@@ -54,6 +54,7 @@ _VOCI: dict[str, tuple[str, ...]] = {
         "GET /istantanea/{segreto}", "POST /join/{nome}/avvia", "GET /ruoli-collegati", "POST /ruoli-collegati/avvia",
         "POST /ruoli-collegati/verifica/avvia", "POST /ruoli-collegati/verifica/scollega",
         "POST /ruoli-collegati/connessioni/avvia", "POST /ruoli-collegati/connessioni/dimentica",
+        "GET /hub", "POST /hub/preferiti", "POST /hub/canale", "GET /hub/guarda/{piattaforma}/{canale}", "GET /hub/griglia",
         "GET /ruoli-collegati/twitch", "GET /ruoli-collegati/discord", "POST /ruoli-collegati/scollega",
         "GET /premium", "POST /premium/patreon/collega", "POST /premium/patreon/scollega", "POST /premium/patreon/sposta",
     ),
@@ -67,6 +68,9 @@ _VOCI: dict[str, tuple[str, ...]] = {
         "GET /api/desktop/risposte", "POST /api/desktop/traduci", "GET /api/desktop/staff/azioni",
         "POST /api/desktop/staff/azione", "GET /api/desktop/radio", "GET /api/desktop/riepilogo",
         "GET /api/desktop/dispositivi", "DELETE /api/desktop/dispositivi/{id}",
+        "GET /api/desktop/streamer", "GET /api/desktop/streamer/categorie", "GET /api/desktop/streamer/cerca",
+        "GET /api/desktop/streamer/preferiti", "POST /api/desktop/streamer/preferiti", "DELETE /api/desktop/streamer/preferiti",
+        "GET /api/desktop/streamer/guarda",
         "POST /api/desktop/accoppia", "GET /api/desktop/accoppia/{id}",  # senza token: ognuna ha i limiti per indirizzo
     ),
     # Solo admin: ruoli del bot, moduli (accendere e spegnere), marchio, aspetto, permessi, lingua, chi usa il

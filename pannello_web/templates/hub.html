@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block titolo %}{{ t('pw_hub_titolo') }}{% endblock %}
+{% macro scheda(d, ids_preferiti) %}
+<div class="carta hub-scheda">
+  {% if d.anteprima %}<img class="hub-anteprima" src="{{ d.anteprima }}" alt="" loading="lazy" width="440" height="248">{% endif %}
+  <h3>{{ d.nome }}</h3>
+  {% if d.titolo %}<p>{{ d.titolo }}</p>{% endif %}
+  <p class="tenue">{% if d.id_diretta or d.titolo %}{{ t('pw_hub_in_diretta') }}{% if d.categoria %} · {{ d.categoria }}{% endif %}{% if d.spettatori %} · {{ t('pw_hub_spettatori', s_numero=d.spettatori) }}{% endif %}{% else %}{{ t('pw_hub_non_in_onda') }}{% endif %}</p>
+  <div class="riga">
+    <a class="bottone" href="/hub/guarda/{{ d.piattaforma }}/{{ d.canale }}">{{ t('pw_hub_guarda') }}</a>
+    <a class="bottone secondario" href="{{ d.link }}" rel="noopener noreferrer" target="_blank">{{ t('pw_hub_apri_twitch') if d.piattaforma == 'twitch' else t('pw_hub_apri_kick') }}</a>
+    <form method="post" action="/hub/preferiti">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="piattaforma" value="{{ d.piattaforma }}">
+      <input type="hidden" name="canale" value="{{ d.canale }}">
+      {% if (d.piattaforma, d.canale) in ids_preferiti %}
+      <input type="hidden" name="azione" value="togli"><button class="secondario" type="submit">{{ t('pw_hub_togli_preferito') }}</button>
+      {% else %}
+      <input type="hidden" name="azione" value="aggiungi"><button class="secondario" type="submit">{{ t('pw_hub_aggiungi_preferito') }}</button>
+      {% endif %}
+    </form>
+  </div>
+</div>
+{% endmacro %}
+{% block corpo %}
+<h1>{{ t('pw_hub_titolo') }}</h1>
+<p class="tenue">{{ t('pw_hub_intro') }}</p>
+<nav class="riga">
+  <span>
+    <a class="bottone {{ '' if piattaforma == 'twitch' else 'secondario' }}" href="/hub?p=twitch">Twitch</a>
+    <a class="bottone {{ '' if piattaforma == 'kick' else 'secondario' }}" href="/hub?p=kick">Kick</a>
+    <a class="bottone secondario" href="/hub/griglia">{{ t('pw_hub_griglia') }}</a>
+  </span>
+  <form method="get" action="/hub" class="riga">
+    <input type="hidden" name="p" value="{{ piattaforma }}">
+    <input type="search" name="q" value="{{ testo_cerca }}" minlength="3" maxlength="50" aria-label="{{ t('pw_hub_cerca_etichetta') }}" placeholder="{{ t('pw_hub_cerca_etichetta') }}">
+    <button type="submit">{{ t('pw_hub_cerca_bottone') }}</button>
+  </form>
+</nav>
+
+{% if risultati is not none %}
+<h2>{{ t('pw_hub_risultati') }}</h2>
+<div class="griglia">{% for d in risultati %}{{ scheda(d, ids_preferiti) }}{% else %}<p class="carta">{{ t('pw_hub_nessun_risultato') }}</p>{% endfor %}</div>
+{% elif elenco %}
+{% if categorie %}
+<form method="get" action="/hub" class="riga">
+  <input type="hidden" name="p" value="{{ piattaforma }}">
+  <label>{{ t('pw_hub_categoria') }}
+    <select name="categoria">
+      <option value="">{{ t('pw_hub_tutte') }}</option>
+      {% for c in categorie %}<option value="{{ c.id }}" {{ 'selected' if c.id == categoria }}>{{ c.nome }}</option>{% endfor %}
+    </select>
+  </label>
+  <button type="submit">{{ t('pw_hub_filtra') }}</button>
+</form>
+{% endif %}
+{% if elenco.iyokai %}
+<h2>{{ t('pw_hub_iyokai') }}</h2>
+<p class="tenue">{{ t('pw_hub_iyokai_nota') }}</p>
+<div class="griglia">{% for d in elenco.iyokai %}{{ scheda(d, ids_preferiti) }}{% endfor %}</div>
+{% endif %}
+<h2>{{ t('pw_hub_in_diretta') }}</h2>
+<div class="griglia">{% for d in elenco.dirette %}{{ scheda(d, ids_preferiti) }}{% else %}<p class="carta">{{ t('pw_hub_nessun_risultato') }}</p>{% endfor %}</div>
+<p class="riga">
+  {% if numero > 1 %}<a class="bottone secondario" href="/hub?p={{ piattaforma }}&amp;categoria={{ categoria }}&amp;pagina={{ numero - 1 }}">{{ t('pw_hub_pagina_prima') }}</a>{% endif %}
+  {% if elenco.altre %}<a class="bottone secondario" href="/hub?p={{ piattaforma }}&amp;categoria={{ categoria }}&amp;pagina={{ numero + 1 }}">{{ t('pw_hub_pagina_dopo') }}</a>{% endif %}
+</p>
+{% endif %}
+
+<h2>{{ t('pw_hub_preferiti') }}</h2>
+{% for d in preferiti %}
+<div class="carta riga">
+  <span><strong>{{ d.canale }}</strong> · {{ d.piattaforma|capitalize }} · {{ t('pw_hub_in_diretta') if d.in_diretta else t('pw_hub_non_in_onda') }}</span>
+  <span>
+    <a class="bottone" href="/hub/guarda/{{ d.piattaforma }}/{{ d.canale }}">{{ t('pw_hub_guarda') }}</a>
+    <a class="bottone secondario" href="{{ d.link }}" rel="noopener noreferrer" target="_blank">{{ t('pw_hub_apri_twitch') if d.piattaforma == 'twitch' else t('pw_hub_apri_kick') }}</a>
+  </span>
+</div>
+{% else %}
+<p class="carta">{{ t('pw_hub_nessun_preferito') }}</p>
+{% endfor %}
+
+<h2>{{ t('pw_hub_il_tuo_canale') }}</h2>
+<div class="carta">
+  <p class="tenue">{{ t('pw_hub_canale_nota') }}</p>
+  {% if mio.get('twitch') %}
+  <p>Twitch: <strong>{{ mio['twitch'][0] }}</strong> · {{ t('pw_hub_compari_si') if mio['twitch'][1] else t('pw_hub_compari_no') }}</p>
+  <form method="post" action="/hub/canale" class="riga">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="piattaforma" value="twitch">
+    <input type="hidden" name="azione" value="{{ 'mostra_no' if mio['twitch'][1] else 'mostra_si' }}">
+    <button class="secondario" type="submit">{{ t('pw_hub_nascondimi') if mio['twitch'][1] else t('pw_hub_mostrami') }}</button>
+  </form>
+  {% else %}
+  <p class="tenue">{{ t('pw_hub_twitch_da_ruoli') }}</p>
+  {% endif %}
+  {% if mio.get('kick') %}
+  <p>Kick: <strong>{{ mio['kick'][0] }}</strong> · {{ t('pw_hub_compari_si') if mio['kick'][1] else t('pw_hub_compari_no') }}</p>
+  <form method="post" action="/hub/canale" class="riga">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="piattaforma" value="kick">
+    <button class="secondario" type="submit" name="azione" value="{{ 'mostra_no' if mio['kick'][1] else 'mostra_si' }}">{{ t('pw_hub_nascondimi') if mio['kick'][1] else t('pw_hub_mostrami') }}</button>
+    <button class="secondario" type="submit" name="azione" value="kick_scollega">{{ t('pw_hub_scollega_kick') }}</button>
+  </form>
+  {% else %}
+  <form method="post" action="/hub/canale" class="riga">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="kick_collega">
+    <input type="text" name="canale" maxlength="100" required aria-label="{{ t('pw_hub_kick_etichetta') }}" placeholder="{{ t('pw_hub_kick_etichetta') }}">
+    <button type="submit">{{ t('pw_hub_collega_kick') }}</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

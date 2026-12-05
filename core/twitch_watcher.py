@@ -38,6 +38,9 @@ from core.twitch_api_logic import (
 )
 from core.repositories.twitch_subscription_repo import twitch_subscription_repo
 from core.giro_periodico import giro_periodico
+from core.hub_streamer_logic import attesa_dopo_429
+from core.hub_streamer_avvisi import avvisa_preferiti, preferiti_da_seguire
+from core.hub_streamer_rete import registra_dirette_twitch
 
 logger = logging.getLogger("iyokai.twitch_watcher")
 
@@ -70,6 +73,7 @@ class TwitchWatcherService:
         self._access_token: str | None = None
         self._token_expires_at: float | None = None  # time.monotonic()
         self._ids: dict[str, str] = {}
+        self._pausa_fino = 0.0  # dopo un 429 (D158): nessuna richiesta fino a questo istante
 
     def _get_session(self) -> aiohttp.ClientSession:
         if self._http_session is None:
@@ -127,6 +131,8 @@ class TwitchWatcherService:
         return token
 
     async def _fetch_streams(self, logins: list[str]) -> dict | None:
+        if self.in_pausa():
+            return None
         token = await self._ensure_access_token()
         if token is None:
             return None
@@ -151,6 +157,9 @@ class TwitchWatcherService:
                     self._token_expires_at = None
                     logger.warning("Token Twitch rifiutato (401): ne chiedo uno nuovo al prossimo giro.")
                     return None
+                if risposta.status == 429:
+                    self.segna_429(risposta.headers)
+                    return None
                 if risposta.status != 200:
                     logger.warning(
                         "Richiesta a Get Streams fallita con status %d, salto questo giro.",
@@ -167,8 +176,22 @@ class TwitchWatcherService:
             )
             return None
 
+    def in_pausa(self) -> bool:
+        return time.monotonic() < self._pausa_fino
+
+    def segna_429(self, intestazioni) -> None:
+        """Dopo un 429 si aspetta quanto dicono `Ratelimit-*` (D158)."""
+        self._pausa_fino = time.monotonic() + attesa_dopo_429(intestazioni)
+        logger.warning("Twitch ha risposto 429: pausa di %.0f secondi.", self._pausa_fino - time.monotonic())
+
+    async def richiesta(self, percorso: str, parametri: list[tuple[str, str]]) -> dict | None:
+        """Una GET Helix per l'hub degli streamer (stesso token, stessa pausa del 429)."""
+        return await self._helix(percorso, parametri)
+
     async def _helix(self, percorso: str, parametri: list[tuple[str, str]]) -> dict | None:
         """Una richiesta GET a un altro punto dell'API (utenti, registrazioni, calendario). None se non risponde."""
+        if self.in_pausa():
+            return None
         token = await self._ensure_access_token()
         if token is None:
             return None
@@ -182,6 +205,9 @@ class TwitchWatcherService:
                 if risposta.status == 401:
                     self._access_token = None
                     self._token_expires_at = None
+                    return None
+                if risposta.status == 429:
+                    self.segna_429(risposta.headers)
                     return None
                 if risposta.status != 200:
                     return None
@@ -242,21 +268,28 @@ class TwitchWatcherService:
         sottoscrizioni = await twitch_subscription_repo.get_all_subscriptions()
         # LC-7: server con il modulo spento = nessuna richiesta, nessun messaggio.
         sottoscrizioni = await filtra_attive(sottoscrizioni)
-        if not sottoscrizioni:
+        preferiti = await preferiti_da_seguire("twitch")  # D158: gli avvisi dei preferiti dell'hub
+        if not sottoscrizioni and not preferiti:
             return
 
         # Login unici (lo stesso streamer può essere seguito da più
         # server), in blocchi da 100: una richiesta per blocco.
-        logins = list(dict.fromkeys(s.twitch_login.lower() for s in sottoscrizioni))
+        logins = list(dict.fromkeys([s.twitch_login.lower() for s in sottoscrizioni] + preferiti))
         stato_per_login = {}
         for i in range(0, len(logins), MAX_LOGIN_PER_RICHIESTA):
             blocco = logins[i : i + MAX_LOGIN_PER_RICHIESTA]
             payload = await self._fetch_streams(blocco)
             if payload is None:
                 continue  # le sottoscrizioni di questo blocco restano com'erano
+            registra_dirette_twitch(payload)  # l'hub degli streamer riusa questi dati (D158)
             for stato in parse_get_streams_response(payload, blocco):
                 stato_per_login[stato.login] = stato
 
+        if preferiti:
+            await avvisa_preferiti("twitch", {
+                p: (stato_per_login[p].is_live, stato_per_login[p].title or "", stato_per_login[p].game_name or "")
+                for p in preferiti if p in stato_per_login
+            })
         opzioni, ruoli = await carica_contesto("TW", sottoscrizioni)
         for sottoscrizione in sottoscrizioni:
             stato = stato_per_login.get(sottoscrizione.twitch_login.lower())

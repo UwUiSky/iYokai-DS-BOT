@@ -16,6 +16,8 @@ from aiohttp.test_utils import TestClient, TestServer
 import core.desktop_api as api
 import core.desktop_staff as staff
 from core import desktop_logic as dl
+from core import hub_streamer_servizio as hub_streamer
+from core.repositories.hub_streamer_repo import HubStreamerRepository
 from core.repositories.desktop_repo import DesktopRepository
 from core.repositories.user_app_repo import UserAppRepository
 from core.web_panel_server import build_app
@@ -41,6 +43,7 @@ async def mondo(monkeypatch, clean_db):
     for modulo in (api, staff):
         monkeypatch.setattr(modulo, "desktop_repo", repo)
     monkeypatch.setattr(api, "user_app_repo", app_repo)
+    monkeypatch.setattr(hub_streamer, "hub_streamer_repo", HubStreamerRepository(pool_provider=lambda: clean_db))
     token = dl.nuovo_token()
     await repo.imposta_token(ME, dl.impronta(token))
     guild = _guild()

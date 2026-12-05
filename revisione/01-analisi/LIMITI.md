@@ -331,7 +331,7 @@ Ogni `LIM-n` è assegnato a una fase in
 | Codice | Dove | Limite | Come succede | Stato |
 |---|---|---|---|---|
 | LIM-45 | `core/youtube_watcher.py:41-106` | 100 `search.list` al giorno | 288 chiamate al giorno **per canale**. Un canale finisce la quota in 8 ore e 20 minuti; tre canali in meno di 3 ore. È BUG-16. | 🔴 |
-| LIM-46 | `core/twitch_watcher.py:118-129` | 100 nomi; `first` 20 | Oltre 100 iscrizioni: errore 400, alert fermi per tutti. Con più di 20 streamer in diretta gli altri risultano "offline". Un 401 non svuota il token. | 🔴 |
+| LIM-46 | `core/twitch_watcher.py:118-129` | 100 nomi; `first` 20 | Oltre 100 iscrizioni: errore 400, alert fermi per tutti. Con più di 20 streamer in diretta gli altri risultano "offline". Un 401 non svuota il token. **01/12/2026 (D158):** un 429 ferma le richieste per il tempo di `Ratelimit-*`/`Retry-After`; l'hub riusa gli stessi token e una cache condivisa (massimo 24 ore, regola Twitch); verso Kick 1 richiesta al secondo; i parser leggono spettatori, anteprima, id e ora di inizio. | 🔴 |
 | LIM-47 | `core/scheduler.py:275-292` | una connessione e un blocco di riga tenuti durante chiamate a Discord | Dopo BUG-27 è una transazione per azione, ma la chiamata a Discord avviene ancora **dentro** la transazione. | 🔴 |
 | LIM-48 | `core/image_search_fetcher.py:56-62`, `cogs/fun/entertainment.py:392-413` | condizioni d'uso Pixabay | Nessuna cache, immagine collegata direttamente (sparisce dopo 24 ore), nessun credito, ricerca oltre 100 caratteri data come "nessun risultato". | 🔴 |
 | LIM-49 | `core/music_worker_bot.py:22`, `core/backup_creator_bot.py:27` | memoria e CPU | Sei bot secondari con `Intents.default()`: leggono ogni messaggio e tengono 1000 messaggi in memoria ciascuno, senza motivo. | 🔴 |

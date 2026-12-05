@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titolo %}{{ canale }} · {{ t('pw_hub_titolo') }}{% endblock %}
+{% block corpo %}
+<h1>{{ canale }}</h1>
+<p class="riga">
+  <span>
+    <a class="bottone secondario" href="/hub?p={{ piattaforma }}">{{ t('pw_hub_torna') }}</a>
+    <a class="bottone secondario" href="{{ griglia }}">{{ t('pw_hub_aggiungi_griglia') }}</a>
+  </span>
+  <a class="bottone" href="{{ apri }}" rel="noopener noreferrer" target="_blank">{{ t('pw_hub_apri_twitch') if piattaforma == 'twitch' else t('pw_hub_apri_kick') }}</a>
+</p>
+<div class="hub-visione">
+  <iframe class="hub-lettore" src="{{ lettore }}" title="{{ t('pw_hub_lettore_titolo', s_canale=canale) }}" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  {% if chat %}<iframe class="hub-chat" src="{{ chat }}" title="{{ t('pw_hub_chat_titolo') }}" referrerpolicy="strict-origin-when-cross-origin"></iframe>{% endif %}
+</div>
+<p class="tenue">{{ t('pw_hub_ufficiale_nota') }}</p>
+{% endblock %}

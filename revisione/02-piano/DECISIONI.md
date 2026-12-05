@@ -2012,3 +2012,14 @@ Regola assoluta, invariata (D155): mai il token dell'account Discord, mai selfbo
 - **Costruzione:** Nuitka standalone + installatore Inno Setup per utente (senza amministratore), flusso GitHub Actions su Windows con `gui --autotest`. **Firma spenta**: l'owner per ora non firma. SignPath Foundation (gratuita) vuole che tutto il progetto sia open source, quindi oggi non è adatta; il Microsoft Store firma per te ma cambia installazione e aggiornamenti. Dettagli in `desktop/costruzione/FIRMA.md`.
 Cambia per l'owner: nuovo comando `python -m iyokai_desktop gui` e una nuova cartella `desktop/costruzione/`; l'exe non firmato mostra l'avviso di SmartScreen al primo avvio.
 
+
+## D158 — Hub degli streamer di iYokai Desktop e del pannello (blocco H, #108), 01/12/2026, scelta dell'owner
+
+Regole ufficiali: solo il lettore ufficiale (iframe di Twitch e Kick), pubblicità mai tolte né coperte, nessuna copia dei video, nessuno scraping, dati in cache al massimo 24 ore, niente visione a pagamento. Scelte:
+- **L'hub è gratis per tutti** (per ora). Il premium non può allargare la visione (regola di Twitch): al massimo più preferiti o avvisi, mai più live in griglia.
+- **Sezione «iYokai» solo con consenso**: compare un canale solo se la persona l'ha collegato (Twitch con i ruoli collegati; Kick con slug dichiarato e verificato) o se lo segue l'avviso live di un server. Chi collega può scegliere di non comparire: vale anche contro l'avviso del server.
+- **Twitch e Kick allo stesso modo**: anteprima della diretta e SEMPRE i bottoni «Apri su Twitch» / «Apri su Kick».
+- Dati da Helix e dall'API pubblica di Kick con i token già usati dagli avvisi; una cache condivisa in memoria (90 s le dirette, 10 min le categorie); dopo un 429 si aspetta quanto dicono le intestazioni `Ratelimit-*`; verso Kick al massimo 1 richiesta al secondo.
+- Lettore nel pannello: pagine `/hub`, `/hub/guarda/<piattaforma>/<canale>`, `/hub/griglia` (4 canali, mai più di 6, audio su uno). Solo queste pagine hanno una CSP con `frame-src` (player.twitch.tv, www.twitch.tv, player.kick.com, kick.com); il resto del pannello resta senza frame. Twitch `parent` = dominio del pannello.
+- Non si fa: clip e trasmissione dal Desktop (blocchi successivi).
+Cambia per l'owner: nulla da configurare (usa TWITCH_* e KICK_* già presenti). Da chiedere a developers@kick.com la conferma dell'uso di player.kick.com in iframe.

@@ -176,6 +176,16 @@ CSP = (
 )
 
 
+# Le pagine dell'hub degli streamer (D158): solo qui si permettono i riquadri dei lettori ufficiali di Twitch e Kick
+# (e le anteprime dei loro siti); niente script. Il resto del pannello resta senza frame.
+CSP_HUB = (
+    "default-src 'none'; style-src 'self'; "
+    "img-src 'self' https://cdn.discordapp.com https://*.jtvnw.net https://*.kick.com; "
+    "frame-src https://player.twitch.tv https://www.twitch.tv https://player.kick.com https://kick.com; "
+    "form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
+)
+
+
 # La scheda di un ticket carica un solo script dello stesso sito (tempo reale, TKT-085) e parla solo con il sito (D127).
 CSP_TICKET = CSP.replace("default-src 'none';", "default-src 'none'; script-src 'self'; connect-src 'self';", 1)
 SCHEDA_TICKET = re.compile(r"^/server/\d{1,20}/ticket/\d{1,10}$")

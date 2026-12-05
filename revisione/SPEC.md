@@ -2836,6 +2836,8 @@ funzione, è in `revisione/01-analisi/APP_UTENTE_E_DESKTOP.md`.
   rotazione, temi del client — **impossibile senza user token**.
   Alternativa: D.2, il profilo globale B.6 e i "Game Stats Widget" del
   profilo Discord, se l'app viene ammessa.
+- `[x]` D.13 Hub degli streamer (D158, #108, 01/12/2026): dirette di Twitch e Kick, sezione «Con iYokai» con consenso, categorie, ricerca, preferiti, lettore ufficiale con chat, griglia fino a 6, avvisi dei preferiti
+  → **Stato 01/12 (blocco H):** bot e pannello. `core/hub_streamer_logic.py` (parser, cache 24 ore, attesa 429, consenso), `hub_streamer_rete.py` (richieste con i token dei watcher, Kick 1 al secondo), `hub_streamer_servizio.py` (un solo punto per Desktop e pannello), `hub_streamer_avvisi.py` (avviso `streamer` al passaggio a live), `web_panel_hub.py` (`/hub`, `/hub/guarda/…`, `/hub/griglia`, CSP propria); rotte `/api/desktop/streamer…` (ambito base); migrazione 0988. Tab Desktop (finestra) non ancora fatta: blocco successivo. Test: tests/test_hub_streamer_*.py, test_desktop_streamer_api.py, test_web_panel_hub.py.
 
 ---
 
