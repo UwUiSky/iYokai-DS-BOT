@@ -39,6 +39,7 @@ from core.twitch_api_logic import (
 from core.repositories.twitch_subscription_repo import twitch_subscription_repo
 from core.giro_periodico import giro_periodico
 from core.hub_streamer_logic import attesa_dopo_429
+from core.hub_streamer_avvisi import avvisa_preferiti, preferiti_da_seguire
 from core.hub_streamer_rete import registra_dirette_twitch
 
 logger = logging.getLogger("iyokai.twitch_watcher")
@@ -267,12 +268,13 @@ class TwitchWatcherService:
         sottoscrizioni = await twitch_subscription_repo.get_all_subscriptions()
         # LC-7: server con il modulo spento = nessuna richiesta, nessun messaggio.
         sottoscrizioni = await filtra_attive(sottoscrizioni)
-        if not sottoscrizioni:
+        preferiti = await preferiti_da_seguire("twitch")  # D158: gli avvisi dei preferiti dell'hub
+        if not sottoscrizioni and not preferiti:
             return
 
         # Login unici (lo stesso streamer può essere seguito da più
         # server), in blocchi da 100: una richiesta per blocco.
-        logins = list(dict.fromkeys(s.twitch_login.lower() for s in sottoscrizioni))
+        logins = list(dict.fromkeys([s.twitch_login.lower() for s in sottoscrizioni] + preferiti))
         stato_per_login = {}
         for i in range(0, len(logins), MAX_LOGIN_PER_RICHIESTA):
             blocco = logins[i : i + MAX_LOGIN_PER_RICHIESTA]
@@ -283,6 +285,11 @@ class TwitchWatcherService:
             for stato in parse_get_streams_response(payload, blocco):
                 stato_per_login[stato.login] = stato
 
+        if preferiti:
+            await avvisa_preferiti("twitch", {
+                p: (stato_per_login[p].is_live, stato_per_login[p].title or "", stato_per_login[p].game_name or "")
+                for p in preferiti if p in stato_per_login
+            })
         opzioni, ruoli = await carica_contesto("TW", sottoscrizioni)
         for sottoscrizione in sottoscrizioni:
             stato = stato_per_login.get(sottoscrizione.twitch_login.lower())

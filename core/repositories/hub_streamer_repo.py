@@ -90,6 +90,14 @@ class HubStreamerRepository:
         )
         return esito.endswith(" 1")
 
+    async def preferiti_da_seguire(self, piattaforma: str, limite: int) -> list[str]:
+        """I canali preferiti (distinti, solo di chi ha collegato Desktop) che il giro degli avvisi controlla in più."""
+        righe = await self._pool.fetch(
+            """SELECT p.canale FROM hub_preferiti p JOIN desktop_tokens d ON d.user_id = p.user_id AND d.scade_il > now()
+               WHERE p.piattaforma = $1 GROUP BY p.canale ORDER BY count(*) DESC, p.canale LIMIT $2""", piattaforma, limite,
+        )
+        return [r["canale"] for r in righe]
+
     async def chi_ha_come_preferito(self, piattaforma: str, canale: str) -> list[int]:
         righe = await self._pool.fetch(
             "SELECT user_id FROM hub_preferiti WHERE piattaforma = $1 AND canale = $2", piattaforma, canale
