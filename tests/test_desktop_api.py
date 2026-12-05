@@ -5,6 +5,7 @@ SPEC D.1, D.5-D.10 (#108): l'interfaccia di iYokai Desktop. Token personale (sol
 limiti, corpo piccolo, nessun evento di canali che la persona non vede più.
 """
 
+from tests.support import desktop_aiuti as _aiuti
 from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
@@ -236,7 +237,7 @@ async def test_eventi_di_un_thread_privato_solo_se_ne_fai_parte(mondo):
 
 # ---------------------------------------------------------------- blocco A, voce 7
 async def test_il_token_scade_dopo_90_giorni(mondo, clean_db):
-    assert await mondo.repo.utente_del_token(dl.impronta(mondo.token)) == ME
+    assert await _aiuti.utente_del_token(mondo.repo, dl.impronta(mondo.token)) == ME
     assert await clean_db.fetchval("SELECT scade_il - created_at > interval '89 days' FROM desktop_tokens")
     await clean_db.execute("UPDATE desktop_tokens SET scade_il = now() - interval '1 second'")
     r = await mondo.client.get("/api/desktop/io", headers=_auth(mondo))

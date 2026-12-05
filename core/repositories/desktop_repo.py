@@ -48,13 +48,6 @@ class DesktopRepository:
             user_id, impronta, nome, list(ambiti), VALIDITA_TOKEN_GIORNI,
         )
 
-    async def aggiungi_dispositivo(
-        self, user_id: int, impronta: str, nome: str = NOME_PREDEFINITO, ambiti: tuple[str, ...] = (AMBITO_BASE,)
-    ) -> int | None:
-        """Un dispositivo in più (al massimo `MAX_DISPOSITIVI`): il suo id, o None se sono già troppi."""
-        async with self._pool.acquire() as conn, conn.transaction():
-            return await self._inserisci_dispositivo(conn, user_id, impronta, nome, ambiti)
-
     async def imposta_token(
         self, user_id: int, impronta: str, nome: str = NOME_PREDEFINITO, ambiti: tuple[str, ...] = (AMBITO_BASE,)
     ) -> int | None:
@@ -109,10 +102,6 @@ class DesktopRepository:
             """,
             impronta, USO_OGNI_MINUTI, VALIDITA_TOKEN_GIORNI,
         )
-
-    async def utente_del_token(self, impronta: str) -> int | None:
-        riga = await self.token_valido(impronta)
-        return None if riga is None else riga["user_id"]
 
     async def collegato(self, user_id: int) -> bool:
         return bool(await self._pool.fetchval("SELECT 1 FROM desktop_tokens WHERE user_id = $1 AND scade_il > now()", user_id))

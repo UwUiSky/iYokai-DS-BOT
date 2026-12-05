@@ -36,6 +36,9 @@ ECCEZIONI: frozenset[str] = frozenset(
         # segnaposto del modulo "richiedi comando": il nome che l'utente vorrebbe, non un comando vero
         "/esempio",
         "/esempio parametro",
+        # hub degli streamer del pannello (core/web_panel_hub.py) e chat incorporata di Twitch: indirizzi web, non comandi
+        "/hub",
+        "/chat",
         # rotte del pannello nella tabella dei livelli di accesso (core/web_panel_accesso.py), non comandi
         "/modelli",
         "/modulo",

@@ -6,6 +6,7 @@ per OGNI rotta di iYokai Desktop (token sbagliato, scaduto, revocato, ambito man
 rotta dichiara il suo ambito, e le uniche senza token sono due, dell'accoppiamento.
 """
 
+from tests.support import desktop_aiuti as _aiuti
 import re
 from unittest.mock import AsyncMock
 
@@ -195,7 +196,7 @@ async def test_troppi_accoppiamenti_aperti(mondo, monkeypatch):
 
 async def test_dispositivi_al_massimo_e_impronta_gia_usata(mondo):
     for n in range(dl.MAX_DISPOSITIVI - 1):  # ne ha già uno dalla fixture
-        assert await mondo.repo.aggiungi_dispositivo(ME, f"{n:064x}", f"Altro {n}") is not None
+        assert await _aiuti.aggiungi_dispositivo(mondo.repo, ME, f"{n:064x}", f"Altro {n}") is not None
     token, r = await _avvia(mondo)
     codice = dl.impronta_codice(dl.normalizza_codice((await r.json())["codice"]))
     assert (await mondo.repo.completa_accoppiamento(ME, codice))[0] == "troppi"
@@ -210,8 +211,8 @@ async def test_dispositivi_al_massimo_e_impronta_gia_usata(mondo):
 # ---------------------------------------------------------------- dispositivi
 async def test_elenco_e_revoca_dei_dispositivi(mondo):
     secondo = dl.nuovo_token()
-    altro = await mondo.repo.aggiungi_dispositivo(ME, dl.impronta(secondo), "Portatile")
-    estraneo = await mondo.repo.aggiungi_dispositivo(ME + 1, "e" * 64, "Altrui")
+    altro = await _aiuti.aggiungi_dispositivo(mondo.repo, ME, dl.impronta(secondo), "Portatile")
+    estraneo = await _aiuti.aggiungi_dispositivo(mondo.repo, ME + 1, "e" * 64, "Altrui")
     r = await mondo.client.get("/api/desktop/dispositivi", headers=_auth(mondo))
     elenco = (await r.json())["dispositivi"]
     assert [(d["nome"], d["questo"], d["ambiti"]) for d in elenco] == [("Programma", True, ["base"]), ("Portatile", False, ["base"])]

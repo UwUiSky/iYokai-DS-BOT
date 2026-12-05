@@ -4,6 +4,7 @@ tests/test_user_app_desktop.py
 SPEC D.1, D.5 (#108): i comandi dell'app che collegano iYokai Desktop. Il token si mostra una volta e non si salva.
 """
 
+from tests.support import desktop_aiuti as _aiuti
 import re
 from unittest.mock import AsyncMock, MagicMock
 
@@ -39,7 +40,7 @@ async def test_collega_mostra_il_token_in_privato_e_salva_solo_l_impronta(cog, c
     assert i.response.send_message.await_args.kwargs["ephemeral"] is True
     righe = await clean_db.fetch("SELECT * FROM desktop_tokens")
     assert len(righe) == 1 and righe[0]["token_hash"] == dl.impronta(token) and token not in str(dict(righe[0]))
-    assert await cog.repo.utente_del_token(dl.impronta(token)) == 7
+    assert await _aiuti.utente_del_token(cog.repo, dl.impronta(token)) == 7
 
 
 async def test_nuovo_codice_sostituisce_il_vecchio_e_scollega_lo_revoca(cog):
@@ -48,8 +49,8 @@ async def test_nuovo_codice_sostituisce_il_vecchio_e_scollega_lo_revoca(cog):
     await cog.collega.callback(cog, secondo)
     vecchio = re.search(r"dsk_\S{43}", _testo(primo)).group(0)
     nuovo = re.search(r"dsk_\S{43}", _testo(secondo)).group(0)
-    assert await cog.repo.utente_del_token(dl.impronta(vecchio)) is None
-    assert await cog.repo.utente_del_token(dl.impronta(nuovo)) == 7
+    assert await _aiuti.utente_del_token(cog.repo, dl.impronta(vecchio)) is None
+    assert await _aiuti.utente_del_token(cog.repo, dl.impronta(nuovo)) == 7
     i = _i()
     await cog.scollega.callback(cog, i)
     assert "non vale più" in _testo(i)
@@ -118,7 +119,7 @@ async def test_collega_con_codice_chiede_conferma_e_collega_solo_dopo(cog):
     await _vista(i)._conferma(i2)
     assert "PC di casa" in i2.response.edit_message.await_args.kwargs["content"]
     assert [d["nome"] for d in await cog.repo.dispositivi(7)] == ["PC di casa"]
-    assert await cog.repo.utente_del_token("a" * 64) == 7
+    assert await _aiuti.utente_del_token(cog.repo, "a" * 64) == 7
 
 
 async def test_codice_sbagliato_scaduto_o_gia_usato_dice_sempre_lo_stesso(cog, clean_db):
@@ -162,14 +163,14 @@ async def test_annulla_e_bottoni_di_un_altro(cog):
 
 async def test_conferma_con_troppi_dispositivi_non_collega(cog):
     for n in range(dl.MAX_DISPOSITIVI):
-        await cog.repo.aggiungi_dispositivo(7, f"{n:064x}", f"D{n}")
+        await _aiuti.aggiungi_dispositivo(cog.repo, 7, f"{n:064x}", f"D{n}")
     await _accoppiamento(cog)
     i = _i()
     await cog.collega.callback(cog, i, "ABC-DEF")
     i2 = _i()
     await _vista(i)._conferma(i2)
     assert "già 5 dispositivi" in i2.response.edit_message.await_args.kwargs["content"]
-    assert len(await cog.repo.dispositivi(7)) == 5 and await cog.repo.utente_del_token("a" * 64) is None
+    assert len(await cog.repo.dispositivi(7)) == 5 and await _aiuti.utente_del_token(cog.repo, "a" * 64) is None
 
 
 async def test_collega_a_mano_con_nome_avvisa_e_rispetta_il_tetto(cog, _senza_dm_e_con_limite_nuovo):
@@ -182,7 +183,7 @@ async def test_collega_a_mano_con_nome_avvisa_e_rispetta_il_tetto(cog, _senza_dm
     await cog.collega.callback(cog, i, "", "*brutto*")
     assert "da 1 a 40" in _testo(i)
     for n in range(dl.MAX_DISPOSITIVI - 1):
-        await cog.repo.aggiungi_dispositivo(7, f"{n:064x}", f"D{n}")
+        await _aiuti.aggiungi_dispositivo(cog.repo, 7, f"{n:064x}", f"D{n}")
     i = _i()
     await cog.collega.callback(cog, i, "", "Sesto")
     assert "già 5 dispositivi" in _testo(i) and len(await cog.repo.dispositivi(7)) == 5
@@ -192,9 +193,9 @@ async def test_elenco_dispositivi_e_revoca_dal_menu(cog):
     i = _i()
     await cog.dispositivi.callback(cog, i)
     assert "Nessun dispositivo" in _testo(i)
-    uno = await cog.repo.aggiungi_dispositivo(7, "a" * 64, "PC di casa")
-    due = await cog.repo.aggiungi_dispositivo(7, "b" * 64, "Portatile", ("base", "staff"))
-    await cog.repo.aggiungi_dispositivo(8, "c" * 64, "Di un altro")
+    uno = await _aiuti.aggiungi_dispositivo(cog.repo, 7, "a" * 64, "PC di casa")
+    due = await _aiuti.aggiungi_dispositivo(cog.repo, 7, "b" * 64, "Portatile", ("base", "staff"))
+    await _aiuti.aggiungi_dispositivo(cog.repo, 8, "c" * 64, "Di un altro")
     i = _i()
     await cog.dispositivi.callback(cog, i)
     testo = _testo(i)
@@ -207,18 +208,18 @@ async def test_elenco_dispositivi_e_revoca_dal_menu(cog):
     await vista._revoca(i2)
     contenuto = i2.response.edit_message.await_args.kwargs["content"]
     assert "scollegato" in contenuto and "Portatile" in contenuto
-    assert await cog.repo.utente_del_token("a" * 64) is None and await cog.repo.utente_del_token("b" * 64) == 7
+    assert await _aiuti.utente_del_token(cog.repo, "a" * 64) is None and await _aiuti.utente_del_token(cog.repo, "b" * 64) == 7
     # il dispositivo di un altro non si scollega nemmeno forzando il valore
     altro = (await cog.repo.dispositivi(8))[0]["id"]
     i3 = _i()
     i3.data = {"values": [str(altro)]}
     await vista._revoca(i3)
     assert "non trovato" in i3.response.edit_message.await_args.kwargs["content"]
-    assert await cog.repo.utente_del_token("c" * 64) == 8
+    assert await _aiuti.utente_del_token(cog.repo, "c" * 64) == 8
 
 
 async def test_staff_si_accende_con_conferma_e_si_spegne_subito(cog):
-    uno = await cog.repo.aggiungi_dispositivo(7, "a" * 64, "PC di casa")
+    uno = await _aiuti.aggiungi_dispositivo(cog.repo, 7, "a" * 64, "PC di casa")
     i = _i()
     await cog.staff.callback(cog, i, str(uno), True)
     assert "PC di casa" in _testo(i) and "agire per te" in _testo(i)
@@ -236,7 +237,7 @@ async def test_staff_si_accende_con_conferma_e_si_spegne_subito(cog):
 
 
 async def test_staff_su_un_dispositivo_non_tuo_o_inventato(cog):
-    altro = await cog.repo.aggiungi_dispositivo(8, "c" * 64, "Altrui")
+    altro = await _aiuti.aggiungi_dispositivo(cog.repo, 8, "c" * 64, "Altrui")
     for valore in (str(altro), "999999", "x"):
         i = _i()
         await cog.staff.callback(cog, i, valore, True)
@@ -245,16 +246,16 @@ async def test_staff_su_un_dispositivo_non_tuo_o_inventato(cog):
 
 
 async def test_autocompletamento_dei_dispositivi(cog):
-    await cog.repo.aggiungi_dispositivo(7, "a" * 64, "PC di casa")
-    await cog.repo.aggiungi_dispositivo(7, "b" * 64, "Portatile")
-    await cog.repo.aggiungi_dispositivo(8, "c" * 64, "Portale altrui")
+    await _aiuti.aggiungi_dispositivo(cog.repo, 7, "a" * 64, "PC di casa")
+    await _aiuti.aggiungi_dispositivo(cog.repo, 7, "b" * 64, "Portatile")
+    await _aiuti.aggiungi_dispositivo(cog.repo, 8, "c" * 64, "Portale altrui")
     scelte = await cog._scegli_dispositivo(_i(), "port")
     assert [s.name for s in scelte] == ["Portatile"]
     assert len(await cog._scegli_dispositivo(_i(), "")) == 2
 
 
 async def test_stato_mostra_quanti_dispositivi(cog):
-    await cog.repo.aggiungi_dispositivo(7, "a" * 64, "PC")
+    await _aiuti.aggiungi_dispositivo(cog.repo, 7, "a" * 64, "PC")
     i = _i()
     await cog.stato.callback(cog, i)
     assert "Dispositivi collegati: 1" in _testo(i)
