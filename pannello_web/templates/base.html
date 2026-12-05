@@ -12,7 +12,7 @@
   <strong><a href="/">{{ t('pw_base_iyokai_panel') }}</a></strong>
   <nav>
     <a href="/wiki">{{ t('pw_base_comandi') }}</a>
-    {% if utente_id %}<a href="/miei-inviti">{{ t('pw_base_miei_inviti') }}</a> <a href="/miei-dati">{{ t('pw_base_miei_dati') }}</a> <a href="/ruoli-collegati">{{ t('pw_base_ruoli_collegati') }}</a>{% endif %}
+    {% if utente_id %}<a href="/miei-inviti">{{ t('pw_base_miei_inviti') }}</a> <a href="/miei-dati">{{ t('pw_base_miei_dati') }}</a> <a href="/hub">{{ t('pw_hub_titolo') }}</a> <a href="/ruoli-collegati">{{ t('pw_base_ruoli_collegati') }}</a>{% endif %}
     <form class="lingua" method="post" action="/lingua">
       <select name="lingua" aria-label="{{ t('pw_lingua_etichetta') }}">
         {% for codice, nome in lingue_sito %}<option value="{{ codice }}" lang="{{ codice }}" {{ 'selected' if codice == lingua_pagina }}>{{ nome }}</option>{% endfor %}

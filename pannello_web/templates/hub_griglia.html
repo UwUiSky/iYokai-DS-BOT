@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titolo %}{{ t('pw_hub_griglia') }} · {{ t('pw_hub_titolo') }}{% endblock %}
+{% block corpo %}
+<h1>{{ t('pw_hub_griglia') }}</h1>
+<p class="riga">
+  <a class="bottone secondario" href="/hub">{{ t('pw_hub_torna') }}</a>
+  {% if not pieno %}
+  <form method="get" action="/hub/griglia" class="riga">
+    {% for c in celle %}<input type="hidden" name="c" value="{{ c.piattaforma }}:{{ c.canale }}">{% endfor %}
+    <select name="p" aria-label="{{ t('pw_hub_piattaforma') }}"><option value="twitch">Twitch</option><option value="kick">Kick</option></select>
+    <input type="text" name="n" maxlength="50" pattern="[A-Za-z0-9_\-]{1,50}" required aria-label="{{ t('pw_hub_canale_etichetta') }}" placeholder="{{ t('pw_hub_canale_etichetta') }}">
+    <button type="submit">{{ t('pw_hub_griglia_aggiungi') }}</button>
+  </form>
+  {% else %}<span class="tenue">{{ t('pw_hub_griglia_piena', s_massimo=massimo) }}</span>{% endif %}
+</p>
+{% if celle %}
+<div class="hub-griglia hub-colonne-{{ colonne }}">
+  {% for c in celle %}
+  <section class="hub-cella">
+    <iframe class="hub-lettore" src="{{ c.lettore }}" title="{{ t('pw_hub_lettore_titolo', s_canale=c.canale) }}" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <p class="riga">
+      <strong>{{ c.canale }}</strong>
+      <span>
+        {% if c.audio %}<span class="tenue">{{ t('pw_hub_audio_attivo') }}</span>{% else %}<a class="bottone secondario" href="{{ c.con_audio }}">{{ t('pw_hub_audio_qui') }}</a>{% endif %}
+        <a class="bottone secondario" href="{{ c.senza }}">{{ t('pw_hub_togli_griglia') }}</a>
+        <a class="bottone secondario" href="{{ c.apri }}" rel="noopener noreferrer" target="_blank">{{ t('pw_hub_apri_twitch') if c.piattaforma == 'twitch' else t('pw_hub_apri_kick') }}</a>
+      </span>
+    </p>
+  </section>
+  {% endfor %}
+</div>
+{% else %}<p class="carta">{{ t('pw_hub_griglia_vuota', s_massimo=massimo) }}</p>{% endif %}
+{% endblock %}
