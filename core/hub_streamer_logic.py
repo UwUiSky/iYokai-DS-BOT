@@ -155,6 +155,26 @@ def parse_kick_dirette(payload) -> list[DirettaHub]:
     return risultato
 
 
+def parse_kick_canali(payload) -> list[DirettaHub]:
+    """`channels` di Kick (v1): solo i canali ora in diretta."""
+    dati = payload.get("data") if isinstance(payload, dict) else None
+    risultato: list[DirettaHub] = []
+    for v in dati if isinstance(dati, list) else []:
+        flusso = v.get("stream") if isinstance(v, dict) and isinstance(v.get("stream"), dict) else {}
+        slug = canale_valido(KICK, v.get("slug", "")) if isinstance(v, dict) else None
+        if slug is None or not flusso.get("is_live"):
+            continue
+        categoria = v.get("category") if isinstance(v.get("category"), dict) else {}
+        risultato.append(DirettaHub(
+            piattaforma=KICK, canale=slug, nome=slug, titolo=_testo(v.get("stream_title"), 140),
+            categoria=_testo(categoria.get("name"), 100), categoria_id=_testo(str(categoria.get("id", "")), 30),
+            spettatori=_intero(flusso.get("viewer_count")), anteprima=anteprima_valida(flusso.get("thumbnail")),
+            id_diretta=_testo(str(v.get("broadcaster_user_id", "")), 40), iniziata=_testo(flusso.get("start_time"), 40),
+            lingua=_testo(flusso.get("language"), 10),
+        ))
+    return risultato
+
+
 def ordina(dirette: list[DirettaHub]) -> list[DirettaHub]:
     """Per spettatori, dal più seguito; a parità per nome (ordine stabile)."""
     return sorted(dirette, key=lambda d: (-d.spettatori, d.canale))
