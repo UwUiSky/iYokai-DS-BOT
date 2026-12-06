@@ -10,6 +10,9 @@ Funzioni coperte: SPEC D.1, D.5-D.10, D.13
 from __future__ import annotations
 
 import json
+import os
+import re
+import secrets
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -20,6 +23,43 @@ MAX_RISPOSTA = 1024 * 1024
 TEMPO_MASSIMO = 30
 MAX_ANTEPRIMA = 512 * 1024  # un'immagine d'anteprima di una diretta
 SITI_ANTEPRIMA = ("jtvnw.net", "twitch.tv", "kick.com")
+
+
+MAX_CLIP_BYTE = 100 * 1024 * 1024  # il limite del bot per una clip
+TEMPO_CARICAMENTO = 600  # secondi senza dati da un lato o dall'altro prima di rinunciare al caricamento
+_CODICE_CLIP = re.compile(r"^[A-Za-z0-9_-]{4,40}$")
+
+
+class _CorpoMultipart:
+    """Il corpo di un caricamento: intestazione, file letto a pezzi dal disco (mai tutto in memoria), chiusura. `avanzamento(inviati, totale)`."""
+
+    def __init__(self, campi: dict[str, str], nome_campo: str, nome_file: str, tipo: str, file, dimensione: int, avanzamento=None) -> None:
+        self.confine = "iyokai" + secrets.token_hex(16)
+        testa = "".join(f'--{self.confine}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n' for k, v in campi.items())
+        testa += f'--{self.confine}\r\nContent-Disposition: form-data; name="{nome_campo}"; filename="{nome_file}"\r\nContent-Type: {tipo}\r\n\r\n'
+        self._testa, self._coda = testa.encode("utf-8"), f"\r\n--{self.confine}--\r\n".encode()
+        self._file, self._dimensione, self._avanzamento = file, dimensione, avanzamento
+        self._letti, self._posizione, self._inviata_coda = 0, 0, 0
+        self.lunghezza = len(self._testa) + dimensione + len(self._coda)
+        self.tipo = f"multipart/form-data; boundary={self.confine}"
+
+    def read(self, n: int = -1) -> bytes:
+        n = 65536 if n is None or n < 0 else min(n, 1024 * 1024)
+        if self._posizione < len(self._testa):
+            pezzo = self._testa[self._posizione:self._posizione + n]
+            self._posizione += len(pezzo)
+            return pezzo
+        if self._letti < self._dimensione:
+            pezzo = self._file.read(min(n, self._dimensione - self._letti))
+            if not pezzo:
+                raise OSError("file_accorciato")
+            self._letti += len(pezzo)
+            if self._avanzamento:
+                self._avanzamento(self._letti, self._dimensione)
+            return pezzo
+        pezzo = self._coda[self._inviata_coda:self._inviata_coda + n]
+        self._inviata_coda += len(pezzo)
+        return pezzo
 
 
 class ErroreServizio(Exception):
@@ -66,7 +106,7 @@ class Servizio:
 
     def _chiama(
         self, metodo: str, percorso: str, query: dict | None = None, corpo: dict | None = None, pubblico: bool = False,
-        extra: dict | None = None, ricevute: dict | None = None,
+        extra: dict | None = None, ricevute: dict | None = None, grezzo_in: _CorpoMultipart | None = None,
     ):
         """`extra`: intestazioni in più. `ricevute`: se c'è, ci si scrive l'ETag della risposta."""
         url = self.base + percorso + ("?" + urllib.parse.urlencode({k: v for k, v in query.items() if v is not None}) if query else "")
@@ -78,9 +118,13 @@ class Servizio:
         if corpo is not None:
             dati = json.dumps(corpo).encode("utf-8")
             intestazioni["Content-Type"] = "application/json"
+        tempo = TEMPO_MASSIMO + float(query.get("attesa", 0) if query else 0)
+        if grezzo_in is not None:
+            dati, tempo = grezzo_in, TEMPO_CARICAMENTO
+            intestazioni["Content-Type"], intestazioni["Content-Length"] = grezzo_in.tipo, str(grezzo_in.lunghezza)
         richiesta = urllib.request.Request(url, data=dati, method=metodo, headers=intestazioni)
         try:
-            with self._apri(richiesta, TEMPO_MASSIMO + float(query.get("attesa", 0) if query else 0)) as risposta:
+            with self._apri(richiesta, tempo) as risposta:
                 grezzo = risposta.read(MAX_RISPOSTA + 1)
                 if ricevute is not None:
                     ricevute["etag"] = risposta.headers.get("ETag") if getattr(risposta, "headers", None) else None
@@ -192,3 +236,41 @@ class Servizio:
     def streamer_guarda(self, piattaforma: str, canale: str) -> dict:
         """`pagina` (la pagina nostra del pannello da aprire) e `apri` (il canale sul sito della piattaforma)."""
         return self._chiama("GET", "/api/desktop/streamer/guarda", {"piattaforma": piattaforma, "canale": canale})
+
+    # ------------------------------------------------ clip (blocco CL2 del bot)
+    def clip_destinazioni(self) -> list[dict]:
+        """I server dove c'è il bot e dove si può scrivere, con i canali: `[{id, nome, canali: [{id, nome}]}]`."""
+        return self._chiama("GET", "/api/desktop/clip/destinazioni").get("server", [])
+
+    def clip_carica(self, percorso: str, titolo: str, gioco: str, durata: float, avanzamento=None) -> dict:
+        """
+        Carica una clip nell'archivio del bot (multipart, letta a pezzi dal disco). Prima del caricamento: dimensione (al massimo
+        100 MB) e tipo dai byte (mp4 o webm). Ritorna `{"codice": …}`. Errori: `clip_troppo_grande`, `clip_formato_non_valido`,
+        `file_mancante`; quelli del servizio (`clip_spenta`, `clip_limite`…) arrivano com'è.
+        """
+        from .clip import tipo_video_dai_byte
+
+        try:
+            dimensione = os.path.getsize(percorso)
+            with open(percorso, "rb") as f:
+                tipo = tipo_video_dai_byte(f.read(16))
+                f.seek(0)
+                if dimensione > MAX_CLIP_BYTE:
+                    raise ErroreServizio("clip_troppo_grande")
+                if tipo is None:
+                    raise ErroreServizio("clip_formato_non_valido")
+                corpo = _CorpoMultipart(
+                    {"titolo": titolo[:100], "gioco": gioco[:60], "durata": str(int(durata))}, "clip", "clip." + tipo, "video/" + tipo, f, dimensione, avanzamento
+                )
+                risposta = self._chiama("POST", "/api/desktop/clip", grezzo_in=corpo)
+        except FileNotFoundError:
+            raise ErroreServizio("file_mancante") from None
+        codice = str(risposta.get("codice") or "")
+        if not _CODICE_CLIP.match(codice):
+            raise ErroreServizio("risposta_non_valida")
+        return {"codice": codice}
+
+    def clip_condividi(self, codice: str, server: int, canale: int) -> dict:
+        """Il bot inoltra la clip nel canale scelto (solo se l'utente può scriverci davvero). Ritorna `{"esito": "ok", …}`."""
+        assert _CODICE_CLIP.match(codice), codice
+        return self._chiama("POST", f"/api/desktop/clip/{codice}/condividi", corpo={"server": int(server), "canale": int(canale)})

@@ -11,6 +11,12 @@ python -m nuitka --mode=standalone --enable-plugin=pyside6 --windows-console-mod
   --company-name="iYokai" --product-name="iYokai Desktop" --file-version="$Versione.0" --product-version="$Versione" `
   avvio_exe.py
 if ($LASTEXITCODE -ne 0) { throw "Nuitka non è riuscito" }
+# ffmpeg (registrazione delle clip): una build di ffmpeg con ddagrab, NVENC/AMF/QSV e x264 va messa in costruzione\ffmpeg\ (ffmpeg.exe e il suo file di
+# licenza; non sta nel repository). Finisce accanto al programma, in ffmpeg\ffmpeg.exe, ed entra anche nell'installatore.
+$ffmpeg = Join-Path $PSScriptRoot "ffmpeg\ffmpeg.exe"
+if (-not (Test-Path $ffmpeg)) { throw "Manca costruzione\ffmpeg\ffmpeg.exe: serve per le clip (vedi README, sezione Clip)" }
+New-Item -ItemType Directory -Force "build\avvio_exe.dist\ffmpeg" | Out-Null
+Copy-Item "$PSScriptRoot\ffmpeg\*" "build\avvio_exe.dist\ffmpeg\" -Force
 if ($Firma) { & "$PSScriptRoot\firma.ps1" "build\avvio_exe.dist\iYokaiDesktop.exe" }
 # Prova che l'exe parte (ogni pagina si costruisce) senza rete e senza toccare le impostazioni vere.
 $env:QT_QPA_PLATFORM = "offscreen"

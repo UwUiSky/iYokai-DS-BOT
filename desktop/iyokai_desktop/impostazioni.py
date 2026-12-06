@@ -24,13 +24,38 @@ _ID = re.compile(r"^\d{15,25}$")
 LINGUE = ("it", "en-US", "de", "es-ES", "fr", "ja", "ko", "ru", "uk", "zh-CN")  # le 10 lingue del bot
 TEMI = ("sistema", "chiaro", "scuro")
 MAX_LETTI = 500  # quanti avvisi letti si ricordano (i più recenti)
-TASTI_PREDEFINITI = {"apri": "Ctrl+Alt+I", "traduci": "Ctrl+Alt+T"}
+TASTI_PREDEFINITI = {"apri": "Ctrl+Alt+I", "traduci": "Ctrl+Alt+T", "clip": "Ctrl+Alt+C"}
+CODIFICATORI_CLIP = ("auto", "h264_nvenc", "h264_amf", "h264_qsv", "libx264")
+CLIP_PREDEFINITE = {
+    "attiva": False, "durata": 60, "fps": 60, "fonte": "schermo", "monitor": 0, "codificatore": "auto", "audio_pc": "", "microfono": "", "cartella": "",
+}
 _TASTO = re.compile(r"^[A-Za-z0-9+_ ]{1,40}$")
 
 
 def lingua_base(lingua: str | None) -> str:
     """Il codice corto usato dai testi della riga di comando: «en-US» -> «en», «it» -> «it»."""
     return (lingua or "it").split("-")[0]
+
+
+def _clip_valido(chiave: str, valore) -> bool:
+    if type(valore) is not type(CLIP_PREDEFINITE[chiave]):
+        return False
+    if chiave == "durata":
+        return valore in (30, 60, 120)
+    if chiave == "fps":
+        return valore in (30, 60)
+    if chiave == "fonte":
+        return valore in ("schermo", "finestra")
+    if chiave == "codificatore":
+        return valore in CODIFICATORI_CLIP
+    if chiave == "monitor":
+        return 0 <= valore <= 7
+    return not isinstance(valore, str) or len(valore) <= 200 and not any(c in valore for c in '"\x00\n\r')
+
+
+def pulisci_clip(salvate: dict) -> dict:
+    """Le impostazioni delle clip: ogni valore storto, di tipo sbagliato o mancante torna predefinito."""
+    return {c: (salvate[c] if c in salvate and _clip_valido(c, salvate[c]) else d) for c, d in CLIP_PREDEFINITE.items()}
 
 
 class ErroreImpostazioni(Exception):
@@ -147,6 +172,19 @@ class Impostazioni:
         if nome not in TASTI_PREDEFINITI or not _TASTO.match(tasto or ""):
             raise ErroreImpostazioni("tasto_non_valido")
         self._salva({**self._dati(), "tasti": {**self.tasti(), nome: tasto}})
+
+    # ------------------------------------------------ clip
+    def clip(self) -> dict:
+        """Le impostazioni della registrazione delle clip; ogni valore storto o mancante torna predefinito."""
+        salvate = self._dati().get("clip")
+        return pulisci_clip(salvate if isinstance(salvate, dict) else {})
+
+    def imposta_clip(self, **campi) -> None:
+        """Cambia alcune impostazioni delle clip. Errore: `impostazione_clip_non_valida` (nome, tipo o valore)."""
+        nuove = {**self.clip(), **campi}
+        if any(c not in CLIP_PREDEFINITE for c in campi) or pulisci_clip(nuove) != nuove:
+            raise ErroreImpostazioni("impostazione_clip_non_valida")
+        self._salva({**self._dati(), "clip": nuove})
 
     def letti(self) -> set[int]:
         """I numeri degli avvisi segnati come letti su questo PC."""

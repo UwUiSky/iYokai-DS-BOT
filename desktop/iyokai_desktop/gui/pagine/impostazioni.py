@@ -19,7 +19,7 @@ from ...testi import NOMI_LINGUE
 from .. import windows
 from . import Pagina, etichetta
 
-NOMI_TASTI = ("apri", "traduci")
+NOMI_TASTI = ("apri", "traduci", "clip")
 
 
 class PaginaImpostazioni(Pagina):

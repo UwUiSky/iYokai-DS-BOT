@@ -5,9 +5,10 @@ La logica del programma, senza righe di comando e senza stampe: chi la usa (oggi
 finestra) riceve dati e codici di errore e li mostra come vuole. Collegamento con codice breve (il codice del
 dispositivo lo crea il programma e non lascia mai il PC: il servizio riceve solo la sua impronta), collegamento a
 mano, dispositivi, riepilogo con ETag, rich presence, avvisi, traduzione, testi pronti, pannello rapido dello staff,
-hub degli streamer (elenchi, ricerca, preferiti, pagina del pannello da aprire, griglia, anteprime).
-Funzioni coperte: SPEC D.1-D.11, D.13
-Dipende da: impostazioni.py, servizio.py, ipc.py, presenza.py, notifiche.py, appunti.py
+hub degli streamer (elenchi, ricerca, preferiti, pagina del pannello da aprire, griglia, anteprime), clip (buffer, salvataggio,
+taglio, galleria, compressione sotto 100 MB e condivisione tramite il bot).
+Funzioni coperte: SPEC D.1-D.11, D.13, D.14
+Dipende da: impostazioni.py, servizio.py, ipc.py, presenza.py, notifiche.py, appunti.py, clip.py, clip_registratore.py
 """
 
 from __future__ import annotations
@@ -15,14 +16,20 @@ from __future__ import annotations
 import hashlib
 import re
 import secrets
+import shutil
 import socket
+import sys
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 import urllib.parse
 import webbrowser
 from threading import Event
 
-from . import appunti, notifiche, presenza, rpc_avanzato
+from . import appunti, clip, clip_windows, notifiche, presenza, rpc_avanzato
+from .clip import ErroreClip
+from .clip_galleria import Galleria, titolo_valido
+from .clip_registratore import Registratore, Strumenti, trova_ffmpeg
 from .impostazioni import ErroreImpostazioni, Impostazioni
 from .ipc import ClienteIPC
 from .servizio import MAX_ANTEPRIMA, ErroreServizio, Servizio, scarica_anteprima
@@ -152,6 +159,12 @@ class Programma:
         self._riepilogo: dict | None = None
         self._anteprime: dict[str, bytes] = {}
         self._scarica_anteprima = scarica_anteprima
+        self._clip_strumenti: Strumenti | None = None
+        self._clip_registratore: Registratore | None = None
+        self._processo_in_primo_piano = clip_windows.processo_in_primo_piano
+        self._finestra_in_primo_piano = clip_windows.finestra_in_primo_piano
+        self._cartelle_ffmpeg = [Path(sys.executable).parent, Path(__file__).resolve().parent.parent]
+        self._ora = datetime.now
 
     # ------------------------------------------------ impostazioni e collegamento
     def configura(self, servizio: str | None = None, app_id: str | None = None, lingua: str | None = None) -> None:
@@ -330,6 +343,163 @@ class Programma:
                 self._anteprime.pop(next(iter(self._anteprime)))
             self._anteprime[url] = self._scarica_anteprima(url)
         return self._anteprime[url]
+
+    # ------------------------------------------------ clip
+    def clip_cartella(self) -> Path:
+        scelta = self.imp.clip()["cartella"]
+        return Path(scelta) if scelta else Path.home() / "Videos" / "iYokai Clip"
+
+    def clip_galleria(self) -> Galleria:
+        return Galleria(self.clip_cartella())
+
+    def clip_strumenti(self) -> Strumenti:
+        """ffmpeg accanto al programma o nel PATH. Errore: `ffmpeg_mancante`."""
+        if self._clip_strumenti is None:
+            self._clip_strumenti = Strumenti(trova_ffmpeg(self._cartelle_ffmpeg))
+        return self._clip_strumenti
+
+    def _registratore(self) -> Registratore:
+        if self._clip_registratore is None:
+            self._clip_registratore = Registratore(self.imp.cartella / "clip_buffer", self.clip_strumenti().ffmpeg)
+        return self._clip_registratore
+
+    def clip_attiva(self) -> bool:
+        return self._clip_registratore is not None and self._clip_registratore.attivo()
+
+    def clip_avvia(self) -> None:
+        """Accende il buffer con le impostazioni salvate. Errori: `solo_windows`, `ffmpeg_mancante`."""
+        i = self.imp.clip()
+        strumenti = self.clip_strumenti()
+        codificatore = clip.scegli_codificatore(strumenti.codificatori(), i["codificatore"])
+        finestra = self._finestra_in_primo_piano() if i["fonte"] == "finestra" else None
+        self._registratore().avvia(i["durata"], codificatore, i["fps"], i["fonte"], i["monitor"], i["audio_pc"] or None, i["microfono"] or None, finestra)
+
+    def clip_ferma(self) -> None:
+        if self._clip_registratore is not None:
+            self._clip_registratore.ferma()
+
+    def clip_ruota(self) -> int:
+        return self._clip_registratore.ruota() if self.clip_attiva() else 0
+
+    def clip_salva(self, secondi: int | None = None) -> dict:
+        """
+        «Salva clip»: gli ultimi secondi (di base la durata scelta) in una cartella col nome del gioco in primo piano, con
+        miniatura. Il gioco non si ferma. Ritorna i dati della clip. Errori: `non_attivo`, `buffer_vuoto`, `codifica_fallita`.
+        """
+        if not self.clip_attiva():
+            raise ErroreClip("non_attivo")
+        gioco = clip.nome_cartella_gioco(self._processo_in_primo_piano())
+        galleria = self.clip_galleria()
+        ora = self._ora()
+        percorso = galleria.percorso_nuovo(gioco, None, ora)
+        esito = self._clip_registratore.salva(secondi or self.imp.clip()["durata"], percorso)
+        try:
+            self.clip_strumenti().miniatura(percorso, galleria.miniatura(percorso), min(1.0, esito["durata"] / 2))
+        except ErroreClip:
+            pass  # la miniatura è un di più
+        return galleria.scrivi(percorso, titolo=percorso.stem, gioco=gioco, durata=float(esito["durata"]), creata=ora.isoformat())
+
+    def clip_elenco(self) -> list[dict]:
+        return self.clip_galleria().elenco()
+
+    def clip_titolo(self, percorso: str, titolo: str) -> dict:
+        return self.clip_galleria().scrivi(percorso, titolo=titolo)
+
+    def clip_elimina(self, percorso: str) -> None:
+        self.clip_galleria().elimina(percorso)
+
+    def clip_taglia(self, percorso: str, inizio: float, fine: float, titolo: str | None = None) -> dict:
+        """Il taglio è una clip nuova (l'originale resta). Errori: `taglio_non_valido`, `codifica_fallita`."""
+        galleria = self.clip_galleria()
+        dati = galleria.leggi(percorso)
+        nuovo = galleria.percorso_nuovo(dati["gioco"], "taglio", self._ora())
+        self.clip_strumenti().taglia(Path(dati["percorso"]), nuovo, inizio, fine)
+        durata = self.clip_strumenti().info(nuovo)["durata"]
+        self.clip_miniatura_di(nuovo, 0.0)
+        return galleria.scrivi(nuovo, titolo=titolo_valido(titolo or dati["titolo"]), gioco=dati["gioco"], durata=durata, creata=self._ora().isoformat())
+
+    def clip_miniatura_di(self, percorso: Path | str, secondo: float) -> None:
+        galleria = self.clip_galleria()
+        p = Path(galleria.leggi(percorso)["percorso"])
+        self.clip_strumenti().miniatura(p, galleria.miniatura(p), secondo)
+
+    def clip_decisione(self, percorso: str) -> clip.Decisione:
+        """Cosa serve per mandare questa clip a Discord (`invia`, `comprimi` o `oltre_limite`)."""
+        dati = self.clip_galleria().leggi(percorso)
+        info = self.clip_strumenti().info(dati["percorso"])
+        return clip.decidi(dati["byte"], info["durata"], info["altezza"], info["fps"], info["tracce_audio"])
+
+    def clip_destinazioni(self) -> list[dict]:
+        return self.servizio().clip_destinazioni()
+
+    def clip_dispositivi_audio(self) -> list[str]:
+        return self.clip_strumenti().dispositivi_audio()
+
+    def clip_codificatori(self) -> list[str]:
+        return ["auto", *(c for c in clip.CODIFICATORI if c in self.clip_strumenti().codificatori())]
+
+    def link_clip(self, codice: str) -> str:
+        """L'indirizzo pubblico di una clip (pagina del pannello): lo compone il programma, non si fida di quello del servizio."""
+        return f"{self._base()}/clip/{codice}"
+
+    def _prepara_invio(self, percorso: str, dati: dict) -> tuple[Path, Path | None]:
+        """(file da inviare, cartella temporanea da togliere). Comprime solo se serve; oltre il limite spiega e non carica."""
+        strumenti = self.clip_strumenti()
+        info = strumenti.info(dati["percorso"])
+        decisione = clip.decidi(dati["byte"], info["durata"], info["altezza"], info["fps"], info["tracce_audio"])
+        if decisione.azione == "invia":
+            return Path(dati["percorso"]), None
+        if decisione.azione == "oltre_limite":
+            raise ErroreClip("oltre_limite", {"durata_massima": decisione.durata_massima, "alternative": list(decisione.alternative)})
+        lavoro = self.clip_cartella() / "_per_discord"
+        lavoro.mkdir(parents=True, exist_ok=True)
+        uscita, scartati, tentativo = lavoro / "invio.mp4", set(), 0
+        try:
+            while True:
+                codificatore = clip.scegli_codificatore(strumenti.codificatori(), self.imp.clip()["codificatore"], scartati)
+                try:
+                    dimensione = strumenti.comprimi(Path(dati["percorso"]), uscita, decisione, codificatore, info, lavoro)
+                except ErroreClip as errore:
+                    if errore.codice != "codifica_fallita" or codificatore == "libx264":
+                        raise
+                    scartati.add(codificatore)  # l'hardware non ce l'ha fatta: si ripiega su x264
+                    continue
+                decisione_nuova = clip.prossimo_tentativo(decisione, dimensione, tentativo)
+                if dimensione <= clip.INVIO_BYTE:
+                    return uscita, lavoro
+                if decisione_nuova is None:
+                    raise ErroreClip("oltre_limite", {"durata_massima": 0, "alternative": list(clip.ALTERNATIVE)})
+                decisione, tentativo = decisione_nuova, tentativo + 1
+        except BaseException:
+            shutil.rmtree(lavoro, ignore_errors=True)
+            raise
+
+    def clip_condividi(self, percorso: str, titolo: str | None = None, server: int | None = None, canale: int | None = None, avanzamento=None) -> dict:
+        """
+        Manda la clip al bot (comprimendola sotto 100 MB se serve) e, se c'è una destinazione, la fa inoltrare nel canale scelto.
+        Ritorna `{"codice", "link", "condivisa", "errore"}`. Oltre il limite non carica: `oltre_limite` con le alternative.
+        Se il caricamento riesce ma l'inoltro no, il link resta valido e `errore` dice perché.
+        """
+        galleria = self.clip_galleria()
+        dati = galleria.leggi(percorso)
+        titolo = titolo_valido(titolo or dati["titolo"])
+        servizio = self.servizio()
+        da_inviare, lavoro = self._prepara_invio(percorso, dati)
+        try:
+            codice = servizio.clip_carica(str(da_inviare), titolo, dati["gioco"], dati["durata"], avanzamento)["codice"]
+        finally:
+            if lavoro is not None:
+                shutil.rmtree(lavoro, ignore_errors=True)  # il file compresso non resta sul disco
+        link = self.link_clip(codice)
+        galleria.scrivi(percorso, link=link, titolo=titolo)
+        esito = {"codice": codice, "link": link, "condivisa": False, "errore": ""}
+        if server and canale:
+            try:
+                servizio.clip_condividi(codice, server, canale)
+                esito["condivisa"] = True
+            except ErroreServizio as errore:
+                esito["errore"] = errore.codice
+        return esito
 
     # ------------------------------------------------ pannello rapido dello staff
     def staff_azioni(self, server: int) -> list[dict]:
