@@ -1,12 +1,11 @@
 # Memoria di cacciatore-bug
 
 ## Aggiornata
+06/12/2026 · `main` 0668f43b, caccia pannello web/Desktop (solo lettura): 7 confermati, 5 plausibili; rapporto `rapporti/caccia_pannello.md`, righe in `rapporti/bug.md`, prove nella scratchpad `pannello/`.
 06/12/2026 · `main` 0e4a4c23, caccia utilità/NSFW (solo lettura): 7 confermati, 6 plausibili; rapporto `rapporti/caccia_utilita.md`, righe in `rapporti/bug.md`, prove nella scratchpad `utilita/`.
 06/12/2026 · `main` 02ed2e2d, caccia economia/XP/clan/giochi (solo lettura): 5 confermati, 4 plausibili; rapporto `rapporti/caccia_economia.md`, righe in `rapporti/bug.md`, prove nella scratchpad `economia/`.
 06/12/2026 · `main` 16587570, caccia backup/ripristino/OAuth/marchio (solo lettura): 10 confermati, 6 plausibili; rapporto `rapporti/caccia_backup.md`, righe in `rapporti/bug.md`, prove nella scratchpad `backup/`.
-06/12/2026 · `main` 9b01a42f, caccia musica (solo lettura): 9 confermati, 6 plausibili; rapporto `rapporti/caccia_musica.md`, righe in `rapporti/bug.md`, prove nella scratchpad `musica/`.
-
-Cacce 06/12 moderazione (078a391b) e ticket/log (31ef128d): `rapporti/caccia_moderazione.md`, `caccia_ticket_log.md`.
+Cacce 06/12 musica (9b01a42f), moderazione (078a391b), ticket/log (31ef128d): `rapporti/caccia_musica.md`, `caccia_moderazione.md`, `caccia_ticket_log.md`.
 Giri 16/10–01/11 (r7*, r8*, r9*, r10*, r12*): righe in `rapporti/bug.md`.
 
 ## In corso
@@ -34,7 +33,7 @@ Giri 16/10–01/11 (r7*, r8*, r9*, r10*, r12*): righe in `rapporti/bug.md`.
 - Ordine blocchi: due cicli in parallelo, righe in ordine inverso. Migrazioni: confrontare i numeri con main e gli altri rami.
 - Ogni tabella nuova: `tests/test_data_registry.py`; nell'export guardare le colonne di TERZI. Query nuove su event_log: serve l'indice (0001 ne aveva tolti).
 - Regex degli admin con timeout; modelli str.format senza spec/conversioni. Ogni `on_message` con `guild is None` vede lo STESSO DM.
-- Web: `no-referrer` → `Origin: null`; `del_cookie` senza `secure=` non cancella `__Host-`; aiohttp ≥3.12 multipart limita ogni parte; `isdigit()` accetta «²»; dietro proxy tutti hanno lo stesso IP.
+- Web: CSP `form-action` vale anche sul 302 dopo un POST (OAuth verso Twitch/Patreon). `request.content.read(n)` dà solo ciò che è arrivato: serve `read()`. Il pannello parte PRIMA di `bot.start`: niente decisioni distruttive su `bot.guilds`/`get_member`. `no-referrer` → `Origin: null`; `del_cookie` senza `secure=` non cancella `__Host-`; aiohttp ≥3.12 multipart limita ogni parte; `isdigit()` accetta «²»; dietro proxy tutti hanno lo stesso IP.
 - Filtri di parole: NFKD non basta; App utente fuori server = DM. Ambiente: DB condiviso tra worktree; permessi veri con `discord.Guild/Member(data=..., state=ConnectionState(...))`.
 
 - Musica: comandi «gemelli» (bottoni del canale richieste, nonstop) saltano il gate DJ: confrontare con D102. Indice letto prima di `defer()` = brano sbagliato. Lavalink riavviato: wavelink svuota `node._players` e nessuno scollega. Script di prova fuori da tests: copiare le variabili d'ambiente di `tests/conftest.py` righe 20-36.
@@ -46,6 +45,7 @@ Giri 16/10–01/11 (r7*, r8*, r9*, r10*, r12*): righe in `rapporti/bug.md`.
 - Comandi nuovi: lanciare `tests/test_command_translator.py` (descrizioni en-US). Prove fuori da `tests/`: `PYTHONPATH=. pytest -p tests.conftest -c pytest.ini <file>`.
 
 ## Aperto
+- caccia 06/12 pannello: revoca Desktop al riavvio, corpo troncato, CSP form-action, id enormi, archivio in italiano, blacklist nel pannello: aspettano issue e fix.
 - caccia 06/12 utilità: ruolo premio giveaway, compleanno ripetuto, promemoria in canale vietato, serie doppia, dati script senza proprietario, menzioni dei tag: aspettano issue e fix.
 - caccia 06/12 economia: offerta+rivendita, azzera senza banca, evento bloccato, partite >15 min rimborsate, frasi fisse: aspettano issue e fix.
 - caccia 06/12 backup: ban aggirato col ripristino, utenti/modo senza BKP-018, riepilogo chat, job running dopo riavvio, invito da thread, rotazione chiave: aspettano issue e fix.

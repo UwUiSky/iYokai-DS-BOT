@@ -405,3 +405,9 @@
 - 06/12 · `main` tag_gestione.py:127 + tag_script_logic.py:415 + custom_commands.py:172 · `sostituisci` rifà `<@id>` dopo escape_mentions: il tag di un utente menziona chiunque · bassa · confermato → aperto
 - 06/12 · `main` nsfw/ricerca.py:140,195, starboard.py:392, giveaway_extra.py:284, reminders.py:247/250, scheduled_messages.py:264 · frasi fisse in italiano · bassa · confermato → aperto
 - 06/12 · `main` giveaway_extra.py:486 riestrazione in corsa; giveaway_repo.py:348 vincitori usciti; embed_builder.py:331, scheduled_messages.py:226, sticky_messages.py:157 senza permessi dell'utente nel canale; scheduled_messages.py:69 serie dopo l'uscita; greetings_logic.py:128 {displayname}→{invitante} · bassa · plausibile
+- 06/12 · `main` 0668f43b core/desktop_api.py:132-135 + main.py:874 · pannello avviato prima del bot: a ogni riavvio `bot.guilds` vuoto → revoca_token cancella tutti i dispositivi Desktop · alta · confermato → aperto
+- 06/12 · `main` core/desktop_api.py:87 · `_corpo_json` legge solo il primo pezzo: corpo in due segmenti TCP → 413 su traduci, staff, accoppia, clip, tutte le /api/ac/ · media · confermato → aperto
+- 06/12 · `main` core/web_panel_logic.py:173 · CSP form-action senza id.twitch.tv e patreon: «Collega Twitch» e «Collega Patreon» (POST→302) bloccati in Chrome/Safari · alta · confermato (codice) → aperto
+- 06/12 · `main` desktop_api.py:310, iyokai_ac_api.py:76,146,162,188 · id enorme nel percorso → 500 · bassa · confermato → aperto
+- 06/12 · `main` log_testi_logic.py:157-170 archivio caso in italiano; editor_embed.html:31, clip.html:23 style in linea bloccato dalla CSP; web_panel_server.py:281 no-store sui rilasci · bassa · confermato → aperto
+- 06/12 · `main` pannello senza controllo blacklist (media); token Desktop di chi è solo con bot marchio; tetto 500 accoppiamenti; menu 250 voci che cancellano; AI/benvenuto senza storico · bassa · plausibile
