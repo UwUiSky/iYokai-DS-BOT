@@ -235,6 +235,15 @@ class MusicCog(CogConGruppi, commands.Cog):
 
     async def cog_unload(self) -> None:
         await super().cog_unload()
+        # Dopo una ricarica non devono restare né i giri né gli ascoltatori del vecchio gestore (niente doppio gestore).
+        task_connessione = getattr(self, "task_connessione", None)
+        if task_connessione is not None:
+            task_connessione.cancel()
+        for giro in getattr(self.bot, "music_giri", []):
+            giro.cancel()
+        for bersaglio, funzione, evento in getattr(self.bot, "music_ascolti", []):
+            bersaglio.remove_listener(funzione, evento)
+        self.bot.music_giri, self.bot.music_ascolti = [], []
         gestore: MusicNodeManager | None = getattr(self.bot, "music_nodes", None)
         if gestore is not None:
             await gestore.close()  # M 8.2: chiusura del Pool allo spegnimento
@@ -2249,7 +2258,7 @@ async def setup(bot: commands.Bot) -> None:
     # M 8.2): setup() ritorna subito anche se Lavalink è irraggiungibile.
     bot.music_nodes = crea_gestore_nodi()
     await bot.add_cog(cog)
-    cog.avvia_in_background(_connetti_lavalink_in_background(bot))
+    cog.task_connessione = cog.avvia_in_background(_connetti_lavalink_in_background(bot))
 
 
 async def _connetti_lavalink_in_background(bot: commands.Bot) -> None:
@@ -2260,19 +2269,23 @@ async def _connetti_lavalink_in_background(bot: commands.Bot) -> None:
     ferma `cog_unload`.
     """
     gestore: MusicNodeManager = bot.music_nodes
+    bot.music_ascolti = []  # (bot, funzione, evento): li toglie cog_unload
+
+    def ascolta(bersaglio, funzione, evento: str) -> None:
+        bersaglio.add_listener(funzione, evento)
+        bot.music_ascolti.append((bersaglio, funzione, evento))
+
     try:
         task_principale = gestore.avvia(bot, MAIN_KEY)
         flotta = getattr(bot, "music_fleet", None)
         # Lavalink caduto o riavviato: wavelink smette dopo i suoi tentativi e questo evento
         # lo fa ripartire da solo (C7). Il controllo periodico fa da rete di sicurezza.
-        bot.add_listener(gestore.su_nodo_disconnesso, "on_wavelink_node_disconnected")
+        ascolta(bot, gestore.su_nodo_disconnesso, "on_wavelink_node_disconnected")
         for worker in getattr(flotta, "worker_bots", []):
             gestore.avvia(worker, chiave_del_bot(worker))
-            worker.add_listener(
-                functools.partial(_su_voce_del_worker, flotta, worker), "on_voice_state_update"
-            )
-            worker.add_listener(gestore.su_nodo_disconnesso, "on_wavelink_node_disconnected")
-        avvia_sorveglianza(bot, gestore, flotta)
+            ascolta(worker, functools.partial(_su_voce_del_worker, flotta, worker), "on_voice_state_update")
+            ascolta(worker, gestore.su_nodo_disconnesso, "on_wavelink_node_disconnected")
+        bot.music_giri = avvia_sorveglianza(bot, gestore, flotta)
         await avvisa_se_manca_il_nodo_locale(gestore, task_principale)
     except Exception:
         logger.exception(

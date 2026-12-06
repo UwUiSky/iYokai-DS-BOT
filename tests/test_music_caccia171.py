@@ -336,3 +336,53 @@ async def test_previous_legge_lo_storico_dopo_il_defer(monkeypatch):
     await musica.previous.callback(musica, i)  # prima: IndexError; ora: messaggio, nessuna riproduzione
     player.play.assert_not_called()
     assert i.followup.inviati
+
+
+# ---------------------------------------------------------------- voce 8
+@pytest.mark.asyncio
+async def test_cog_unload_ferma_giri_e_ascoltatori(monkeypatch):
+    import cogs.music.player as modulo
+
+    class _Gestore:
+        def __init__(self):
+            self.chiuso = False
+
+        def avvia(self, bot, chiave):
+            return None
+
+        async def su_nodo_disconnesso(self, *a):
+            pass
+
+        async def close(self):
+            self.chiuso = True
+
+    class _Bot:
+        def __init__(self):
+            self.ascoltatori = []
+            self.music_nodes = _Gestore()
+            self.music_fleet = None
+
+        def add_listener(self, f, ev):
+            self.ascoltatori.append((f, ev))
+
+        def remove_listener(self, f, ev):
+            self.ascoltatori.remove((f, ev))
+
+    class _Giro:
+        cancellato = False
+
+        def cancel(self):
+            self.cancellato = True
+
+    giro = _Giro()
+    monkeypatch.setattr(modulo, "avvia_sorveglianza", lambda bot, gestore, flotta: [giro])
+    monkeypatch.setattr(modulo, "avvisa_se_manca_il_nodo_locale", AsyncMock())
+    bot = _Bot()
+    await modulo._connetti_lavalink_in_background(bot)
+    assert bot.ascoltatori and bot.music_giri == [giro]
+
+    cog = modulo.MusicCog.__new__(modulo.MusicCog)
+    cog.bot, cog.task_connessione = bot, None
+    monkeypatch.setattr(modulo.CogConGruppi, "cog_unload", AsyncMock(), raising=False)
+    await modulo.MusicCog.cog_unload(cog)
+    assert giro.cancellato and bot.ascoltatori == [] and bot.music_nodes.chiuso
