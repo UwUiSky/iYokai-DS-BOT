@@ -169,6 +169,17 @@ def ip_del_client(request) -> str:
     return ip_cliente(request.remote, request.headers.get("X-Forwarded-For"), proxy_fidati(config.WEB_PANEL_TRUSTED_PROXY))
 
 
+def id_nel_percorso(valore: str | None) -> int | None:
+    """
+    L'UNICO controllo per un numero preso dal percorso di una rotta: solo cifre ASCII e dentro il BIGINT del database
+    (1 .. 2**63-1). Altrimenti None: la rotta risponde 400 o 404, mai 500.
+    """
+    if not valore or not valore.isascii() or not valore.isdigit():
+        return None
+    numero = int(valore)
+    return numero if 0 < numero < 2**63 else None
+
+
 # ------------------------------------------------- intestazioni di sicurezza
 # Gli host verso cui un modulo del pannello può rimandare (accesso con Discord, ruoli collegati con Twitch, Patreon):
 # i browser controllano `form-action` anche sui redirect. L'elenco è uno solo.

@@ -41,7 +41,7 @@ from core.repositories.user_app_repo import user_app_repo
 from core.user_app_ai import chiedi_ai_app
 from core.user_app_messaggi import MAX_TESTO_AI, istruzioni_ai
 from core.web_panel_attivita import stato_radio
-from core.web_panel_logic import LimiteFrequenza
+from core.web_panel_logic import LimiteFrequenza, id_nel_percorso
 
 MAX_CORPO = 8192
 MAX_ATTESA = 20
@@ -351,9 +351,8 @@ def registra_rotte(
         } for r in righe]})
 
     async def revoca_dispositivo(request: web.Request) -> web.Response:
-        try:
-            numero = int(request.match_info["id"])
-        except ValueError:
+        numero = id_nel_percorso(request.match_info["id"])
+        if numero is None:
             return _errore(400, "dati_non_validi")
         if not await desktop_repo.revoca_dispositivo(request[CHIAVE_UTENTE], numero):
             return _errore(404, "dispositivo_sconosciuto")

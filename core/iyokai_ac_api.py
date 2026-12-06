@@ -24,7 +24,7 @@ from core.i18n import lingua_risposta, t
 from core import iyokai_ac_logic as logica
 from core.iyokai_ac_logic import ErroreAC
 from core.repositories.tornei_repo import tornei_repo as repo
-from core.web_panel_logic import LimiteFrequenza
+from core.web_panel_logic import LimiteFrequenza, id_nel_percorso
 
 
 def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, json_ris, errore, ip, url_pannello: str = "") -> None:
@@ -75,9 +75,8 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
         utente = request[chiave_utente]
         if not limite_consenso.consenti(str(utente)):
             return errore(429, "troppe_richieste")
-        try:
-            torneo_id = int(request.match_info["torneo"])
-        except ValueError:
+        torneo_id = id_nel_percorso(request.match_info["torneo"])
+        if torneo_id is None:
             return errore(400, "dati_non_validi")
         modulo = request.query.get("modulo", logica.MODULO_TORNEI)
         if modulo not in logica.MODULI:
@@ -142,9 +141,8 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
         utente = request[chiave_utente]
         if not limite_risultato.consenti(str(utente)):
             return errore(429, "troppe_richieste")
-        try:
-            match_id = int(request.match_info["match"])
-        except ValueError:
+        match_id = id_nel_percorso(request.match_info["match"])
+        if match_id is None:
             return errore(400, "dati_non_validi")
         try:
             if azione == "conferma":
@@ -159,9 +157,8 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
     async def _torneo_visibile(request: web.Request):
         """Il torneo se la persona è iscritta o lo organizza; per tutti gli altri la stessa 404."""
         utente = request[chiave_utente]
-        try:
-            torneo_id = int(request.match_info["torneo"])
-        except ValueError:
+        torneo_id = id_nel_percorso(request.match_info["torneo"])
+        if torneo_id is None:
             return None
         torneo = await repo.torneo(torneo_id)
         if torneo is None or not (await _iscritto_al_torneo(utente, torneo_id) or torneo["organizzatore_id"] == utente):
@@ -188,11 +185,11 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
         utente = request[chiave_utente]
         if not limite_lettura.consenti(str(utente)):
             return errore(429, "troppe_richieste")
-        try:
-            match_id = int(request.match_info["match"])
-            return json_ris(await dettagli.dettagli_match(bot, utente, match_id))
-        except ValueError:
+        match_id = id_nel_percorso(request.match_info["match"])
+        if match_id is None:
             return errore(400, "dati_non_validi")
+        try:
+            return json_ris(await dettagli.dettagli_match(bot, utente, match_id))
         except ErroreAC as e:
             return _errore_ac(e)
 
@@ -282,9 +279,8 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
         utente = request[chiave_utente]
         if not limite_lettura.consenti(str(utente)):
             return errore(429, "troppe_richieste")
-        try:
-            match_id = int(request.match_info["match"])
-        except ValueError:
+        match_id = id_nel_percorso(request.match_info["match"])
+        if match_id is None:
             return errore(400, "dati_non_validi")
         stato = await registrazioni.stato_richiesta(match_id, utente)
         return json_ris(stato) if stato else errore(404, "ac_nessuna_richiesta")

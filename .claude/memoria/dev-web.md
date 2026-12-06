@@ -1,7 +1,7 @@
 # Memoria di dev-web
 
 ## In corso (WB1, #177, ramo `fix/pannello-caccia`, db `iyokai_wweb`, scheda `.claude/schede/WB1_caccia_pannello.md`)
-Fatte: voce 1+9 (ebbacd67), voce 2 (7cbd3de6), voce 3. Prossimo passo: voce 4 (id fuori BIGINT: `core/desktop_api.py` dispositivi/{id}, `core/iyokai_ac_api.py` consenso, risultato, match, classifica).
+Fatte: voce 1+9 (ebbacd67), 2 (7cbd3de6), 3 (69dbcb67), 4 (`id_nel_percorso` in web_panel_logic). Prossimo passo: voce 5 (archivio del caso nella lingua, `core/log_testi_logic.py:157`).
 
 ## Aggiornata (ultima)
 06/12/2026 · ramo `feat/tornei-completa` (TC, #108, D167, db `iyokai_wtornei2`, migrazione 0998) · fatto e pubblicato, smoke da fare, prova in `AC-TORNEO` e `DSK-TORNEI`.
