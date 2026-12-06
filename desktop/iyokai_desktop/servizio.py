@@ -441,7 +441,7 @@ class Servizio:
 
     @staticmethod
     def _allegato_discord(url) -> str:
-        """Solo l'indirizzo di un allegato di Discord (https, cdn.discordapp.com o media.discordapp.net): il programma non carica niente su Discord."""
+        """Solo l'indirizzo di un allegato di Discord (https, uno dei due host in `_HOST_ALLEGATI`): il programma non carica niente su Discord."""
         parti = urllib.parse.urlsplit(url.strip() if isinstance(url, str) else "")
         if not isinstance(url, str) or len(url) > 500 or parti.scheme != "https" or parti.hostname not in _HOST_ALLEGATI or parti.username or parti.password:
             raise ErroreServizio("screenshot_non_valido")
