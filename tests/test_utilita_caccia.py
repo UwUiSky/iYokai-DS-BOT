@@ -245,3 +245,22 @@ async def test_creatore_non_staff_tocca_solo_le_sue_chiavi(clean_db):
     assert r.testo.strip() == "1"
     r = await ts.esegui("{dati:get|mio}", ts.Contesto(archivio=staff))
     assert r.testo.strip() == "1"
+
+
+# ------------------------------------------------------------------ 6. menzioni dei tag
+def test_tag_di_un_creatore_non_staff_menziona_solo_chi_lo_usa_e_il_bersaglio():
+    from cogs.utility.custom_commands import CustomCommandsCog
+
+    guild = fake_guild(1)
+    staff = fake_member(10, guild_permissions=discord.Permissions(manage_guild=True))
+    semplice = fake_member(20)
+    guild.get_member = MagicMock(side_effect=lambda uid: {10: staff, 20: semplice}.get(uid))
+    invoca, bersaglio = fake_member(30), fake_member(31)
+
+    da_utente = CustomCommandsCog._menzioni(SimpleNamespace(created_by=20, ping_ruoli=False), guild, invoca, bersaglio)
+    assert da_utente.everyone is False and da_utente.roles is False
+    assert [u.id for u in da_utente.users] == [30, 31]
+    da_staff = CustomCommandsCog._menzioni(SimpleNamespace(created_by=10, ping_ruoli=False), guild, invoca, bersaglio)
+    assert da_staff.users is True  # il tag dello staff può citare chi vuole (D12)
+    creatore_uscito = CustomCommandsCog._menzioni(SimpleNamespace(created_by=99, ping_ruoli=False), guild, invoca, None)
+    assert [u.id for u in creatore_uscito.users] == [30]
