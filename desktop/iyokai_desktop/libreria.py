@@ -4,8 +4,9 @@ desktop/iyokai_desktop/libreria.py
 La logica del programma, senza righe di comando e senza stampe: chi la usa (oggi la riga di comando, domani una
 finestra) riceve dati e codici di errore e li mostra come vuole. Collegamento con codice breve (il codice del
 dispositivo lo crea il programma e non lascia mai il PC: il servizio riceve solo la sua impronta), collegamento a
-mano, dispositivi, riepilogo con ETag, rich presence, avvisi, traduzione, testi pronti, pannello rapido dello staff.
-Funzioni coperte: SPEC D.1-D.11
+mano, dispositivi, riepilogo con ETag, rich presence, avvisi, traduzione, testi pronti, pannello rapido dello staff,
+hub degli streamer (elenchi, ricerca, preferiti, pagina del pannello da aprire, griglia, anteprime).
+Funzioni coperte: SPEC D.1-D.11, D.13
 Dipende da: impostazioni.py, servizio.py, ipc.py, presenza.py, notifiche.py, appunti.py
 """
 
@@ -16,17 +17,25 @@ import re
 import secrets
 import socket
 import time
+import urllib.parse
+import webbrowser
 from threading import Event
 
 from . import appunti, notifiche, presenza, rpc_avanzato
 from .impostazioni import ErroreImpostazioni, Impostazioni
 from .ipc import ClienteIPC
-from .servizio import ErroreServizio, Servizio
+from .servizio import MAX_ANTEPRIMA, ErroreServizio, Servizio, scarica_anteprima
 
 PREFISSO_CODICE = "dsk_"
 NOME_PREDEFINITO = "Programma"
 MAX_NOME = 40
 _NOME = re.compile(r"^[^\W_][\w .()\-]*$")
+MAX_ANTEPRIME_IN_CACHE = 100  # in memoria, mai su disco: i dati di Twitch non si tengono oltre 24 ore
+MAX_GRIGLIA = 6
+PIATTAFORME_STREAMER = ("twitch", "kick")
+RICERCA_MIN, RICERCA_MAX = 3, 50
+PAUSA_RICERCA = 2.0  # il servizio accetta una ricerca ogni 2 secondi
+_SITI_STREAMER = ("twitch.tv", "kick.com")
 ATTESA_ACCOPPIAMENTO = 15  # secondi per ogni richiesta d'attesa all'esito (il servizio ne accetta fino a 20)
 
 
@@ -60,6 +69,60 @@ def nome_del_computer() -> str:
         return NOME_PREDEFINITO
 
 
+def pagina_del_pannello(base: str, url: str) -> str:
+    """
+    La pagina del pannello da caricare nel lettore: solo https, lo stesso sito del servizio (nessuna porta o utente in
+    più) e solo `/hub/guarda/...` o `/hub/griglia`. Mai file:// né localhost: Twitch accetta il lettore solo da una
+    pagina https del nostro dominio. Errore: `indirizzo_pannello_non_valido`.
+    """
+    errore = ErroreServizio("indirizzo_pannello_non_valido")
+    parti, origine = urllib.parse.urlsplit(url or ""), urllib.parse.urlsplit(base or "")
+    if parti.scheme != "https" or origine.scheme != "https" or parti.netloc.lower() != origine.netloc.lower() or parti.username or parti.fragment:
+        raise errore
+    percorso = urllib.parse.unquote(parti.path)
+    if ".." in percorso or not (percorso.startswith("/hub/guarda/") or percorso == "/hub/griglia"):
+        raise errore
+    return url
+
+
+def url_griglia(base: str, canali: list[tuple[str, str]]) -> str:
+    """L'indirizzo della griglia con i canali scelti (da 1 a 6, senza doppioni). Errori: `griglia_piena`, `dati_non_validi`."""
+    scelti: list[tuple[str, str]] = []
+    for piattaforma, canale in canali:
+        if piattaforma not in PIATTAFORME_STREAMER or not canale:
+            raise ErroreServizio("dati_non_validi")
+        if (piattaforma, canale) not in scelti:
+            scelti.append((piattaforma, canale))
+    if not scelti:
+        raise ErroreServizio("dati_non_validi")
+    if len(scelti) > MAX_GRIGLIA:
+        raise ErroreServizio("griglia_piena")
+    return pagina_del_pannello(base, f"{base.rstrip('/')}/hub/griglia?" + urllib.parse.urlencode([("c", f"{p}:{c}") for p, c in scelti]))
+
+
+def link_piattaforma_valido(link) -> str | None:
+    """Il link «Apri su Twitch» / «Apri su Kick»: solo https dei due siti, altrimenti None."""
+    parti = urllib.parse.urlsplit(link) if isinstance(link, str) else None
+    host = (parti.hostname or "").lower() if parti else ""
+    if not parti or parti.scheme != "https" or parti.username or not any(host == s or host == "www." + s for s in _SITI_STREAMER):
+        return None
+    return link
+
+
+class LimiteRicerca:
+    """Una ricerca ogni `PAUSA_RICERCA` secondi (come il servizio): `manca()` dice quanto aspettare, `segna()` conta una ricerca."""
+
+    def __init__(self, ora=time.monotonic) -> None:
+        self._ora = ora
+        self._ultima: float | None = None
+
+    def manca(self) -> float:
+        return 0.0 if self._ultima is None else max(0.0, self._ultima + PAUSA_RICERCA - self._ora())
+
+    def segna(self) -> None:
+        self._ultima = self._ora()
+
+
 class Programma:
     """Tutto ciò che il programma sa fare. `servizio_di` e `cliente_di` si sostituiscono nelle prove."""
 
@@ -70,6 +133,8 @@ class Programma:
         self.archivio = presenza.ArchivioProfili(impostazioni.cartella / "profili.json")
         self._etag: str | None = None
         self._riepilogo: dict | None = None
+        self._anteprime: dict[str, bytes] = {}
+        self._scarica_anteprima = scarica_anteprima
 
     # ------------------------------------------------ impostazioni e collegamento
     def configura(self, servizio: str | None = None, app_id: str | None = None, lingua: str | None = None) -> None:
@@ -195,6 +260,55 @@ class Programma:
 
     def radio(self) -> dict:
         return self.servizio().radio()
+
+    # ------------------------------------------------ hub degli streamer
+    def streamer_elenco(self, piattaforma: str, categoria: str = "", pagina: int = 1) -> dict:
+        return self.servizio().streamer(piattaforma, categoria, pagina)
+
+    def streamer_categorie(self, piattaforma: str) -> list[dict]:
+        return self.servizio().streamer_categorie(piattaforma)
+
+    def streamer_cerca(self, testo: str) -> list[dict]:
+        """Cerca un canale (da 3 a 50 caratteri). Errore `ricerca_non_valida` senza chiamare il servizio."""
+        pulito = " ".join((testo or "").split())
+        if not RICERCA_MIN <= len(pulito) <= RICERCA_MAX:
+            raise ErroreServizio("ricerca_non_valida")
+        return self.servizio().streamer_cerca(pulito)
+
+    def streamer_preferiti(self) -> list[dict]:
+        return self.servizio().streamer_preferiti()
+
+    def streamer_aggiungi_preferito(self, piattaforma: str, canale: str) -> str:
+        return self.servizio().streamer_aggiungi_preferito(piattaforma, canale)
+
+    def streamer_togli_preferito(self, piattaforma: str, canale: str) -> None:
+        self.servizio().streamer_togli_preferito(piattaforma, canale)
+
+    def streamer_guarda(self, piattaforma: str, canale: str) -> dict:
+        """`pagina` (verificata: solo il nostro pannello in https) e `apri` (solo Twitch o Kick; altrimenti vuoto)."""
+        dati = self.servizio().streamer_guarda(piattaforma, canale)
+        return {"piattaforma": piattaforma, "canale": canale, "pagina": pagina_del_pannello(self._base(), dati.get("pagina")),
+                "apri": link_piattaforma_valido(dati.get("apri")) or ""}
+
+    def streamer_url_griglia(self, canali: list[tuple[str, str]]) -> str:
+        return url_griglia(self._base(), canali)
+
+    def apri_pagina_nel_browser(self, url: str, apri=None) -> bool:
+        """Ripiego se il lettore integrato manca: la stessa pagina del pannello nel browser (stesse regole di `pagina_del_pannello`)."""
+        return bool((apri or webbrowser.open)(pagina_del_pannello(self._base(), url)))
+
+    def apri_link_piattaforma(self, link: str | None, apri=None) -> bool:
+        """«Apri su Twitch» / «Apri su Kick»: apre solo il sito della piattaforma. False se il link non è valido."""
+        valido = link_piattaforma_valido(link)
+        return bool(valido) and bool((apri or webbrowser.open)(valido))
+
+    def anteprima(self, url: str) -> bytes:
+        """L'immagine d'anteprima, tenuta in memoria (al massimo 100) e mai su disco. Solo https dei siti delle piattaforme."""
+        if url not in self._anteprime:
+            if len(self._anteprime) >= MAX_ANTEPRIME_IN_CACHE:
+                self._anteprime.pop(next(iter(self._anteprime)))
+            self._anteprime[url] = self._scarica_anteprima(url)
+        return self._anteprime[url]
 
     # ------------------------------------------------ pannello rapido dello staff
     def staff_azioni(self, server: int) -> list[dict]:
