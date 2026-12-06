@@ -2102,3 +2102,42 @@ alzano solo il costo di chi vuole imbrogliare. Scelte:
 - **Nuitka**: l'exe è compilato (non un semplice zip di `.py`): rende più lento il lavoro, non lo impedisce.
 Limiti noti: un client modificato può mandare le intestazioni giuste; il tetto di scaricamenti in parallelo si regge sul
 limite per indirizzo. Da provare su Windows (`DSK-AGGIORNA`).
+
+## D166 — Modulo Tornei di iYokai Desktop: moduli spenti, consenso a ogni accensione, registrazione sul PC (blocco TM, #108), 06/12/2026, richiesta dell'owner
+
+Il Desktop parte normale (EULA del Desktop alla prima apertura). I **tornei sono un modulo**: niente di nascosto.
+- **Moduli** (`tornei`, `registrazione`, `anticheat`): **spenti di base**, mai accesi all'avvio e mai ricordati (lo stato non si
+  salva, nemmeno la scadenza). Ogni accensione mostra i **documenti del modulo** (EULA e privacy, con la versione scelta dal
+  servizio): si scorrono fino in fondo, poi «Accetto» e la **durata** (30 minuti, 1, 2, 4 o 8 ore). Il servizio registra id,
+  documenti e versioni e dà `{consenso_id, scadenza}`; ogni chiamata dei moduli porta `X-Iyokai-Consenso`. Alla scadenza il modulo
+  **si spegne da solo** (e con lui la registrazione); per riaccenderlo si accettano di nuovo i documenti. Indicatori **sempre
+  visibili**: riga nella barra della finestra e testo del tray («Modulo Tornei attivo, si spegne alle …», «Registrazione in corso»).
+- **Codice del torneo** (lo generano gli admin del server ospitante, lo danno al briefing): il servizio dà torneo, documenti del
+  server e del torneo (EULA, contratti, privacy, regolamento) da accettare con un secondo consenso legato al torneo; poi dashboard
+  (match, avversari, orari), regolamento e classifica (di base interrogazione con ETag ogni 10 secondi).
+- **Registrazione integrale** (modulo `registrazione`, richiede `tornei`): le partite si registrano **sul PC del giocatore**, a
+  pezzi continui da 2 minuti (720p a 30 fotogrammi, ~4 Mbit/s, una traccia audio del gioco; il microfono solo se il regolamento lo
+  chiede **e** il giocatore l'ha accettato). Parte quando il match inizia, si ferma alla fine. **Non si carica niente da sola**:
+  - durante la partita ogni pezzo appena chiuso ha la sua **impronta SHA-256**, mandata subito al servizio (dati minuscoli): il
+    file caricato dopo deve coincidere pezzo per pezzo (un pezzo cambiato non parte: `pezzo_modificato`);
+  - i pezzi stanno in una **cartella dedicata** (`tornei_registrazioni/<match>/`) fino alla **fine della finestra di revisione** del
+    torneo (data scelta dal servizio): prima, l'interfaccia non li cancella (nemmeno con una richiesta aperta dopo quella data);
+  - **tetto di spazio** (di base 20 GB, scelta 10/20/50/100) e spazio libero (il doppio della stima) controllati **prima** di iniziare;
+  - il caricamento parte **solo se un moderatore lo chiede** (o per le fasi che il regolamento indica, es. le finali): a pezzi,
+    verso **indirizzi firmati a tempo** dal servizio (le credenziali del deposito non arrivano mai al programma; mai il codice del
+    dispositivo né le intestazioni del programma verso il deposito). Coda persistente (`manifesto.json`): se il PC si spegne si
+    riprende dal primo pezzo mancante. Se il moderatore chiede e il giocatore non carica entro la scadenza del regolamento, **lo
+    segna il servizio**;
+  - la richiesta e il caricamento valgono finché il modulo `registrazione` è acceso (serve il consenso per parlare col servizio).
+- **Punteggio**: fonte ufficiale se il servizio la indica (CS2: Game State Integration verso `127.0.0.1` con token, il giocatore
+  copia il file nella cartella cfg del gioco; mai la memoria del gioco); il punteggio parte una volta sola a `gameover` e solo
+  per chi gioca (non per chi guarda). Altrimenti punteggio e schermata (png/jpeg, 5 MB, tipo dai byte) del capitano e conferma
+  o contestazione dell'avversario.
+- **Anticheat**: resta spento, non si può attivare e **non installa niente**; mostra «in arrivo». Il punto è `ANTICHEAT_DISPONIBILE`
+  in `moduli.py` (sarà vero col driver firmato di D165, con EULA e privacy suoi).
+- **Sincronia audio/video** (clip e registrazioni): fotogrammi a ritmo costante (`-fps_mode:v cfr`), ora del PC sugli ingressi audio
+  (`-use_wallclock_as_timestamps 1`), `aresample=async=1:first_pts=0`, GOP fisso (`-keyint_min`, `-sc_threshold 0`).
+Limiti noti: il programma è sul PC del giocatore, quindi chi lo manomette può non registrare: la difesa è lato servizio (impronte
+mancanti, richiesta non evasa, revisione dei moderatori). Il pezzo si carica intero (non a blocchi dentro il pezzo). La classifica
+si interroga con ETag, senza SSE. Da provare su Windows (`DSK-TORNEI`).
+

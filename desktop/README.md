@@ -131,6 +131,18 @@ servizio risponde 426 e il programma si aggiorna prima di continuare. All'avvio 
 (`integrita.json`, firmato). La licenza è legata all'account Discord: al massimo 3 dispositivi; se l'owner la revoca o
 l'account è in blacklist, i dispositivi si spengono. Come si firma un rilascio: `costruzione/FIRMA.md`.
 
+## Tornei (pagina `Tornei`, D166)
+
+Moduli **spenti di base**: `Tornei`, `Registrazione delle partite` e `Anticheat` (questo resta «in arrivo»: non si attiva e non
+installa niente). Ogni accensione mostra i documenti del modulo (da scorrere fino in fondo), chiede la durata e si spegne da sola
+alla scadenza; in basso, sempre, si vede cosa è acceso e fino a quando (e «Registrazione in corso»). Col codice del torneo
+(dato al briefing) arrivano i documenti del server e del torneo, poi match, regolamento e classifica. Le partite si registrano
+**sul tuo PC** (cartella `tornei_registrazioni/` nella cartella dei dati o del buffer): a ogni pezzo chiuso il servizio riceve la
+sua impronta SHA-256, i pezzi restano fino alla fine della revisione del torneo e si caricano **solo se un moderatore lo chiede**
+(o per le fasi che il regolamento indica), verso indirizzi firmati; senza rete si riprende dal pezzo mancante. Il punteggio arriva
+dal gioco (CS2: copia il file di configurazione mostrato nella pagina nella cartella `cfg`; il programma ascolta solo su
+`127.0.0.1` con un token) oppure dal capitano con la schermata.
+
 ## Regole
 
 - Nessun uso del token dell'account Discord e nessuna azione a nome tuo (Discord lo vieta).
