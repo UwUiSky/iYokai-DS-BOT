@@ -207,3 +207,5 @@ Segnalazioni del revisore automatico iYokai Advisor Bot, con come sono state sis
 - #126 parziale (17/11, ramo `feat/r3mus-coda`): B3 coda (MUS-027, 030, 035, 037, 038).
 - #150/#143 (17/11, ramo `fix/sicurezza-rapida`): aiohttp 3.14.4; `.env.example` in production.
 - Blocco H hub streamer (ramo `feat/hub-streamer`, migrazione 0988, D158, #108): parte bot e pannello (rotte `/api/desktop/streamer…`, `/hub`, avvisi dei preferiti). Restano per #108: pagina nella finestra Desktop, clip e trasmissione. Issue aperta (Parziali).
+
+- #173 parziale (06/12, ramo `fix/backup-caccia`, D169, migrazione 0999): voci 1-11 della caccia a backup e ripristino (ban che resiste, livelli sui comandi del ripristino, riepilogo chat, job interrotti, invito da thread, rotazione chiave, 429 della callback, frasi in 10 lingue, intent del Creator, dati personali delle copie). Restano i plausibili 12-16.

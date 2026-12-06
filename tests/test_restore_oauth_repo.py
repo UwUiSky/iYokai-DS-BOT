@@ -102,13 +102,12 @@ async def test_mark_kicked_cambia_lo_stato_senza_scadenza(repo):
 
 
 @pytest.mark.asyncio
-async def test_mark_banned_cambia_lo_stato_senza_scadenza(repo):
+async def test_mark_banned_segna_il_ban_e_toglie_il_token(repo):
     await repo.save_token(100, 1, "a", "r", _scadenza())
     await repo.mark_banned(100, 1)
 
-    token = await repo.get_token(100, 1)
-    assert token.status == STATUS_BANNED_BLACKLISTED
-    assert token.left_at is None
+    assert await repo.e_bannato(100, 1) is True  # D169: resta il segno, non il token
+    assert await repo.get_token(100, 1) is None
 
 
 @pytest.mark.asyncio
@@ -149,7 +148,9 @@ async def test_la_pulizia_non_tocca_kickati_o_bannati_anche_se_vecchi(repo, clea
     await repo.save_token(100, 1, "a", "r", _scadenza())
     await repo.mark_kicked(100, 1)
     await repo.save_token(100, 2, "b", "r", _scadenza())
-    await repo.mark_banned(100, 2)
+    await clean_db.execute(  # riga di prima di D169: stato «banned_blacklisted» sul token
+        "UPDATE restore_oauth_tokens SET status = 'banned_blacklisted' WHERE source_guild_id = 100 AND user_id = 2"
+    )
     # Anche forzando una left_at vecchissima (caso limite), la condizione status='active' li esclude.
     await clean_db.execute(
         "UPDATE restore_oauth_tokens SET left_at = now() - interval '9999 days' WHERE source_guild_id = 100"
@@ -201,9 +202,8 @@ async def test_save_token_su_utente_bannato_non_scrive_e_restituisce_false(repo)
     salvato = await repo.save_token(100, 1, "nuovo", "r2", _scadenza())
 
     assert salvato is False
-    token = await repo.get_token(100, 1)
-    assert token.status == STATUS_BANNED_BLACKLISTED
-    assert token.access_token == "vecchio"
+    assert await repo.get_token(100, 1) is None  # D169: il token del bannato non esiste più
+    assert await repo.e_bannato(100, 1) is True
 
 
 @pytest.mark.asyncio
@@ -226,3 +226,17 @@ async def test_il_ripristino_non_raccoglie_indirizzi_ip(clean_db):
     sospette = [(r["table_name"], r["column_name"]) for r in colonne
                 if r["column_name"] in ("ip", "ip_address", "ip_hash", "paese", "country", "asn")]
     assert sospette == []
+
+
+@pytest.mark.asyncio
+async def test_la_migrazione_porta_i_vecchi_bannati_nel_segno_di_ban(repo, clean_db):
+    """#173: i token con stato «banned_blacklisted» di prima di D169 diventano segno di ban (e il token si toglie)."""
+    from core.migrations import MIGRATIONS_DIR
+
+    await repo.save_token(100, 5, "a", "r", _scadenza())
+    await clean_db.execute(
+        "UPDATE restore_oauth_tokens SET status = 'banned_blacklisted' WHERE source_guild_id = 100 AND user_id = 5"
+    )
+    await clean_db.execute((MIGRATIONS_DIR / "0999_restore_ban_server.sql").read_text(encoding="utf-8"))
+    assert await repo.e_bannato(100, 5) is True
+    assert await clean_db.fetchval("SELECT count(*) FROM restore_oauth_tokens WHERE user_id = 5") == 0

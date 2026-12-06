@@ -346,6 +346,25 @@ class ConfermaEliminaView(BaseView):
         await interaction.response.edit_message(content=await testo_per(interaction, "backup_elimina_annullata"), view=None)
 
 
+async def controlla_livello(interaction: discord.Interaction, azione: str, base_dati=None) -> bool:
+    """BKP-018: controlla il livello del server e risponde se non si può."""
+    guild = interaction.guild
+    if guild is None:
+        await interaction.response.send_message(
+            await testo_per(interaction, "guild_only_command"), ephemeral=True
+        )
+        return False
+    livello = await (base_dati or db).get_guild_setting(guild.id, SETTING_LIVELLO, LIVELLO_PREDEFINITO)
+    if puo(livello, azione, e_owner=interaction.user.id == guild.owner_id,
+           e_admin=interaction.user.guild_permissions.administrator):
+        return True
+    await interaction.response.send_message(
+        await testo_per(interaction, "backup_in_questo_server_si_cambia_con", p1=await testo_per(interaction, f"backup_livello_{livello if livello in LIVELLI else LIVELLO_PREDEFINITO}")),
+        ephemeral=True,
+    )
+    return False
+
+
 class BackupCog(CogConGruppi, commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
@@ -356,22 +375,7 @@ class BackupCog(CogConGruppi, commands.Cog):
         self._eco: dict[tuple[int, int, str], float] = {}
 
     async def _puo(self, interaction: discord.Interaction, azione: str) -> bool:
-        """BKP-018: controlla il livello del server e risponde se non si può."""
-        guild = interaction.guild
-        if guild is None:
-            await interaction.response.send_message(
-                await testo_per(interaction, "guild_only_command"), ephemeral=True
-            )
-            return False
-        livello = await db.get_guild_setting(guild.id, SETTING_LIVELLO, LIVELLO_PREDEFINITO)
-        if puo(livello, azione, e_owner=interaction.user.id == guild.owner_id,
-               e_admin=interaction.user.guild_permissions.administrator):
-            return True
-        await interaction.response.send_message(
-            await testo_per(interaction, "backup_in_questo_server_si_cambia_con", p1=await testo_per(interaction, f"backup_livello_{livello if livello in LIVELLI else LIVELLO_PREDEFINITO}")),
-            ephemeral=True,
-        )
-        return False
+        return await controlla_livello(interaction, azione)
 
     async def avvia_caricamento(
         self, interaction: discord.Interaction, dati: dict, parti: set[str], fonte: str,
@@ -1337,7 +1341,7 @@ class BackupCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer(ephemeral=True)
         try:
-            esito = await copia_canale(interaction.guild, canale, nome)
+            esito = await copia_canale(interaction.guild, canale, nome, await lingua_interazione(interaction))
         except discord.HTTPException:
             await interaction.followup.send(await testo_per(interaction, "backup_discord_ha_rifiutato_la_copia"), ephemeral=True)
             return
@@ -1367,7 +1371,7 @@ class BackupCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer(ephemeral=True)
         try:
-            esito = await copia_ruolo(interaction.guild, ruolo, nome, permessi_canali)
+            esito = await copia_ruolo(interaction.guild, ruolo, nome, permessi_canali, await lingua_interazione(interaction))
         except discord.HTTPException:
             await interaction.followup.send(await testo_per(interaction, "backup_discord_ha_rifiutato_la_copia"), ephemeral=True)
             return

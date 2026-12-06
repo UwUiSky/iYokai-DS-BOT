@@ -225,7 +225,7 @@ def voci_privacy(registro, giorni_dopo_uscita: int, lingua: str = "it") -> list[
     effetto = {codice: t(f"pw_privacy_effetto_{codice}", lingua) for codice in ("cancella", "anonimizza", "conserva")}
     voci = []
     for riga in registro:
-        if not riga.colonne_utente:
+        if not riga.colonne_utente and not riga.anonimizza_json:
             continue
         durata = (
             t("pw_privacy_durata_giorni", lingua, giorni=riga.scadenza.giorni) if riga.scadenza

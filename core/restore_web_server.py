@@ -16,18 +16,21 @@ Dipende da: core/redacted_access_log.py (SEC-9), core/role_safety.py (SEC-4/SEC-
 
 from __future__ import annotations
 
+import html
 import logging
 
 from aiohttp import web
 
+from core.i18n import lingua_server, t
 from core.redacted_access_log import RedactedAccessLogger
+from core.web_panel_lingua import lingua_da_intestazione
 from core.restore_oauth_logic import (
     RestoreState,
     decode_and_verify_state,
     rilascia_nonce,
     riserva_nonce,
 )
-from core.restore_orchestrator import RestoreOrchestrator
+from core.restore_orchestrator import LimiteDiFrequenza, RestoreOrchestrator
 from core.role_safety import motivo_ruolo_automatico_non_assegnabile
 
 logger = logging.getLogger("iyokai.restore_web_server")
@@ -40,21 +43,49 @@ logger = logging.getLogger("iyokai.restore_web_server")
 # token per un eventuale restore futuro.
 CONSENT_ONLY_TARGET = 0
 
-PAGINA_OK = """<!doctype html><html><body style="font-family:sans-serif;text-align:center;padding:3em">
-<h2>✅ Fatto!</h2><p>{messaggio}</p><p>Puoi chiudere questa pagina.</p></body></html>"""
+PAGINA_OK = """<!doctype html><html lang="{lingua}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="font-family:sans-serif;text-align:center;padding:3em">
+<h2>{titolo}</h2><p>{messaggio}</p><p>{chiudi}</p></body></html>"""
 
-PAGINA_ERRORE = """<!doctype html><html><body style="font-family:sans-serif;text-align:center;padding:3em">
-<h2>⚠️ Qualcosa è andato storto</h2><p>{messaggio}</p></body></html>"""
+PAGINA_ERRORE = """<!doctype html><html lang="{lingua}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="font-family:sans-serif;text-align:center;padding:3em">
+<h2>{titolo}</h2><p>{messaggio}</p></body></html>"""
 
 
-def _pagina_errore(messaggio: str, status: int) -> web.Response:
-    return web.Response(
-        text=PAGINA_ERRORE.format(messaggio=messaggio), content_type="text/html", status=status
+def _pagina_errore(chiave: str, status: int, lingua: str = "it") -> web.Response:
+    testo = PAGINA_ERRORE.format(
+        lingua=lingua, titolo=html.escape(t("restore_web_titolo_errore", lingua)),
+        messaggio=html.escape(t(chiave, lingua)),
     )
+    return web.Response(text=testo, content_type="text/html", status=status)
 
 
-def _pagina_ok(messaggio: str) -> web.Response:
-    return web.Response(text=PAGINA_OK.format(messaggio=messaggio), content_type="text/html")
+def _pagina_ok(chiave: str, lingua: str = "it") -> web.Response:
+    testo = PAGINA_OK.format(
+        lingua=lingua, titolo=html.escape(t("restore_web_titolo_ok", lingua)),
+        messaggio=html.escape(t(chiave, lingua)), chiudi=html.escape(t("restore_web_chiudi", lingua)),
+    )
+    return web.Response(text=testo, content_type="text/html")
+
+
+def _pagina_testo(messaggio: str, status: int, lingua: str = "it") -> web.Response:
+    """Per i messaggi che arrivano già scritti (permessi dei comandi, #148)."""
+    if status == 200:
+        testo = PAGINA_OK.format(
+            lingua=lingua, titolo=html.escape(t("restore_web_titolo_ok", lingua)),
+            messaggio=html.escape(messaggio), chiudi=html.escape(t("restore_web_chiudi", lingua)),
+        )
+        return web.Response(text=testo, content_type="text/html")
+    testo = PAGINA_ERRORE.format(
+        lingua=lingua, titolo=html.escape(t("restore_web_titolo_errore", lingua)), messaggio=html.escape(messaggio)
+    )
+    return web.Response(text=testo, content_type="text/html", status=status)
+
+
+async def _lingua_del_server(stato: RestoreState) -> str:
+    """Se il browser non dice la lingua: quella del server dove si rientra (o di origine). Mai un errore."""
+    try:
+        return await lingua_server(stato.target_guild_id or stato.source_guild_id)
+    except Exception:
+        return "it"
 
 
 def build_app(
@@ -84,34 +115,39 @@ def build_app(
     async def handler_callback(request: web.Request) -> web.Response:
         code = request.query.get("code")
         raw_state = request.query.get("state")
+        lingua = lingua_da_intestazione(request.headers.get("Accept-Language"))
         if not code or not raw_state:
-            return _pagina_errore("Link incompleto o scaduto.", 400)
+            return _pagina_errore("restore_web_link_incompleto", 400, lingua or "it")
 
         if permessi_callback is not None:
             esito = await permessi_callback(code, raw_state)
             if esito is not None:
                 stato_http, messaggio = esito
-                return _pagina_ok(messaggio) if stato_http == 200 else _pagina_errore(messaggio, stato_http)
+                return _pagina_testo(messaggio, stato_http, lingua or "it")
 
         # SEC-3: state firmato e con scadenza — vedi
         # core/restore_oauth_logic.py.
         stato = decode_and_verify_state(raw_state, oauth_encryption_key)
+        if stato is not None and lingua is None:
+            lingua = await _lingua_del_server(stato)
+        lingua = lingua or "it"
         if stato is None or not await riserva_nonce(stato):
-            return _pagina_errore(
-                "Link non valido, scaduto o già usato — richiedine uno nuovo.", 400
-            )
+            return _pagina_errore("restore_web_link_non_valido", 400, lingua)
 
         # BUG-21: il link si consuma solo se tutto è riuscito. Un
         # errore temporaneo (o un account sbagliato) lo lascia valido.
         riuscito = False
         try:
-            risposta = await _completa_restore(stato, code)
+            risposta = await _completa_restore(stato, code, lingua)
             riuscito = risposta.status == 200
             return risposta
+        except LimiteDiFrequenza:
+            # Discord dice di rallentare: il link non si consuma e si può riprovare.
+            return _pagina_errore("restore_web_riprova_tra_poco", 503, lingua)
         finally:
             await rilascia_nonce(stato, consumato=riuscito)
 
-    async def _completa_restore(stato: RestoreState, code: str) -> web.Response:
+    async def _completa_restore(stato: RestoreState, code: str, lingua: str) -> web.Response:
         token = await orchestrator.exchange_code_for_token(
             client_id=client_id,
             client_secret=client_secret,
@@ -119,18 +155,13 @@ def build_app(
             code=code,
         )
         if token is None:
-            return _pagina_errore(
-                "L'autorizzazione con Discord non è riuscita — riprova dal link che hai ricevuto.",
-                400,
-            )
+            return _pagina_errore("restore_web_auth_fallita", 400, lingua)
 
         # SEC-3: l'identità si scopre SOLO ora, chiedendola a Discord
         # con l'access_token appena ottenuto.
         user_id = await orchestrator.fetch_current_user(token.access_token)
         if user_id is None:
-            return _pagina_errore(
-                "Non sono riuscito a verificare la tua identità con Discord — riprova.", 400
-            )
+            return _pagina_errore("restore_web_identita", 400, lingua)
 
         # SEC-19: lo state dice a chi era destinato il link; se ha
         # autorizzato un altro account, non entra nessuno.
@@ -140,11 +171,7 @@ def build_app(
                 stato.user_id,
                 user_id,
             )
-            return _pagina_errore(
-                "Questo link è stato inviato a un altro account Discord. "
-                "Aprilo con l'account che ha ricevuto il messaggio.",
-                403,
-            )
+            return _pagina_errore("restore_web_altro_account", 403, lingua)
 
         # SEC-19: save_token non tocca un utente in blacklist da ban e
         # restituisce False — non entra e non torna "active".
@@ -157,14 +184,10 @@ def build_app(
                 user_id,
                 stato.source_guild_id,
             )
-            return _pagina_errore(
-                "Non puoi essere ripristinato in questo server — contatta un amministratore.", 403
-            )
+            return _pagina_errore("restore_web_non_ripristinabile", 403, lingua)
 
         if stato.target_guild_id == CONSENT_ONLY_TARGET:
-            return _pagina_ok(
-                "Autorizzazione salvata: se un giorno servirà un restore, sarai aggiunto automaticamente."
-            )
+            return _pagina_ok("restore_web_consenso_salvato", lingua)
 
         aggiunto = await orchestrator.join_user_via_oauth(
             bot_token=bot_token,
@@ -173,14 +196,10 @@ def build_app(
             access_token=token.access_token,
         )
         if not aggiunto:
-            return _pagina_errore(
-                "Non sono riuscito ad aggiungerti al nuovo server — riprova tra poco dallo "
-                "stesso link, e se non funziona contatta un amministratore.",
-                502,
-            )
+            return _pagina_errore("restore_web_join_fallito", 502, lingua)
 
         await _assegna_ruolo_verificato(stato.target_guild_id, user_id)
-        return _pagina_ok("Sei stato aggiunto al nuovo server!")
+        return _pagina_ok("restore_web_aggiunto", lingua)
 
     async def _assegna_ruolo_verificato(guild_id: int, user_id: int) -> None:
         config_verifica = await verify_repo_.get_config(guild_id)

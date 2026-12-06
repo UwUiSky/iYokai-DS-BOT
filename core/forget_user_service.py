@@ -96,10 +96,12 @@ async def _dimentica_in(conn, user_id: int) -> dict[str, dict[str, int]]:
             }
     for t in REGISTRO:
         if t.nome not in esistenti or t.nome in FUORI_DAL_RAPPORTO or not (
-            t.colonne_utente or t.colonne_attore
+            t.colonne_utente or t.colonne_attore or t.anonimizza_json
         ):
             continue
         voce = {"cancellate": 0, "anonimizzate": 0, "conservate": 0}
+        for istruzione in t.anonimizza_json:  # dati della persona dentro un campo JSON (copie di backup)
+            voce["anonimizzate"] += righe_toccate(await conn.execute(istruzione, user_id))
         if t.colonne_utente:
             if t.utente == "cancella":
                 voce["cancellate"] = righe_toccate(await conn.execute(t.sql_cancella_utente(), user_id))

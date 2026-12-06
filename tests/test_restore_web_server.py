@@ -529,7 +529,8 @@ async def test_utente_in_blacklist_viene_rifiutato_e_resta_in_blacklist(ambiente
 
     assert risposta.status == 403
     assert discord_finto.membri_aggiunti == []
-    assert (await oauth_repo.get_token(100, DESTINATARIO)).status == STATUS_BANNED_BLACKLISTED
+    assert await oauth_repo.e_bannato(100, DESTINATARIO) is True  # D169: resta il segno
+    assert await oauth_repo.get_token(100, DESTINATARIO) is None
 
 
 @pytest.mark.asyncio

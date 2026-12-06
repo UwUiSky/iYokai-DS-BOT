@@ -127,6 +127,8 @@ class RestoreOAuthRepository:
         nuovo consenso non cancella un ban. True in tutti gli altri
         casi.
         """
+        if await self.e_bannato(source_guild_id, user_id):
+            return False  # D169: il ban nel server principale vale anche senza una riga di token
         aad = self._aad(source_guild_id, user_id)
         cifrato_access = encrypt_token(access_token, self._key, aad=aad)
         cifrato_refresh = encrypt_token(refresh_token, self._key, aad=aad)
@@ -297,12 +299,39 @@ class RestoreOAuthRepository:
         )
 
     async def mark_banned(self, source_guild_id: int, user_id: int) -> None:
-        await self._pool.execute(
-            "UPDATE restore_oauth_tokens SET status = $3 "
-            "WHERE source_guild_id = $1 AND user_id = $2",
+        """
+        D169: scrive il segno di ban (anche senza token) e cancella i token cifrati:
+        resta solo il segno, che non va via con la cancellazione dei dati dell'utente.
+        """
+        async with self._pool.acquire() as conn:
+            async with conn.transaction():
+                await conn.execute(
+                    "INSERT INTO restore_ban_server (source_guild_id, user_id) VALUES ($1, $2) "
+                    "ON CONFLICT DO NOTHING",
+                    source_guild_id,
+                    user_id,
+                )
+                await conn.execute(
+                    "DELETE FROM restore_oauth_tokens WHERE source_guild_id = $1 AND user_id = $2",
+                    source_guild_id,
+                    user_id,
+                )
+
+    async def e_bannato(self, source_guild_id: int, user_id: int) -> bool:
+        """True se l'utente è bannato dal server principale (segno di ban, D169)."""
+        riga = await self._pool.fetchval(
+            "SELECT 1 FROM restore_ban_server WHERE source_guild_id = $1 AND user_id = $2",
             source_guild_id,
             user_id,
-            STATUS_BANNED_BLACKLISTED,
+        )
+        return riga is not None
+
+    async def togli_ban(self, source_guild_id: int, user_id: int) -> None:
+        """Il ban è stato tolto nel server principale: cade anche il segno."""
+        await self._pool.execute(
+            "DELETE FROM restore_ban_server WHERE source_guild_id = $1 AND user_id = $2",
+            source_guild_id,
+            user_id,
         )
 
     async def delete_token(self, source_guild_id: int, user_id: int) -> None:

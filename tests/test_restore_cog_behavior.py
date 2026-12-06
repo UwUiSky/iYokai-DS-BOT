@@ -7,6 +7,7 @@ oggetti discord.py e l'orchestrator OAuth (nessuna vera rete).
 """
 
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 
 import pytest
 
@@ -45,6 +46,8 @@ class _FakeGuild:
     def __init__(self, guild_id: int, name: str = "Server") -> None:
         self.id = guild_id
         self.name = name
+        self.owner_id = 1  # l'utente finto delle interazioni (id 1) è il proprietario
+        self.guild_permissions = SimpleNamespace(administrator=False)
 
 
 class _FakeInteraction:
@@ -104,6 +107,7 @@ async def database():
     yield db_instance
     await db_instance.pool.execute("DELETE FROM backup_user_snapshots")
     await db_instance.pool.execute("DELETE FROM restore_oauth_tokens")
+    await db_instance.pool.execute("DELETE FROM restore_ban_server")
     await db_instance.pool.execute("DELETE FROM restore_contacts")
     await db_instance.pool.execute("DELETE FROM restore_consensi")
     await db_instance.pool.execute("DELETE FROM backup_pair_history")

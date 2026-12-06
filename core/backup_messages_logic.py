@@ -221,6 +221,7 @@ async def leggi_chat(canale, quanti: int) -> list[dict]:
             continue
         righe.append({
             "autore": m.author.display_name[:80],
+            "autore_id": m.author.id,  # D169: serve a riconoscere i suoi messaggi alla richiesta di cancellazione
             "avatar": str(m.author.display_avatar.url),
             "contenuto": (m.content or "")[:MAX_CONTENUTO],
             "allegati": [
@@ -253,16 +254,16 @@ class RiepilogoChat:
     allegati_come_scheda: int = 0
     annullato: bool = False
 
-    def testo(self) -> str:
-        righe = [f"✅ Messaggi ricaricati: {self.copiati}"]
+    def testo(self, lingua: str = "it") -> str:
+        righe = [t("backup_chat_riep_ricaricati", lingua, n=self.copiati)]
         if self.annullato:
-            righe.insert(0, "⏹️ Ricarica annullata: i messaggi già inviati restano.")
+            righe.insert(0, t("backup_chat_riep_annullata", lingua))
         if self.saltati:
-            righe.append(f"⏭️ Vuoti, saltati: {self.saltati}")
+            righe.append(t("backup_chat_riep_saltati", lingua, n=self.saltati))
         if self.falliti:
-            righe.append(f"⚠️ Non inviati: {self.falliti}")
+            righe.append(t("backup_chat_riep_falliti", lingua, n=self.falliti))
         if self.allegati_come_scheda:
-            righe.append(f"📎 Allegati scaduti o troppo grandi, rimasti solo come scheda: {self.allegati_come_scheda}")
+            righe.append(t("backup_chat_riep_allegati", lingua, n=self.allegati_come_scheda))
         return "\n".join(righe)
 
 

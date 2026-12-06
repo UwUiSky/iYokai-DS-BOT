@@ -32,8 +32,9 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from cogs.utility.backup import registra_uso
+from cogs.utility.backup import controlla_livello, registra_uso
 from core.command_groups import SOTTOGRUPPI, CogConGruppi, comando_di_gruppo
+from core.backup_permessi_logic import AZIONE_CARICA
 from core.config import config
 from core.database import db
 from core.i18n import t, testo_guild, testo_per
@@ -185,11 +186,9 @@ class RestoreCog(CogConGruppi, commands.Cog):
         modalita: app_commands.Choice[str],
         auto_invito_nuovi_membri: bool = False,
     ) -> None:
-        if interaction.guild is None:
-            await interaction.response.send_message(
-                await testo_per(interaction, "guild_only_command"), ephemeral=True
-            )
-            return
+        if not await controlla_livello(interaction, AZIONE_CARICA, db):
+            return  # BKP-018 (#173): come promuovi, il modo di rientro lo cambia chi può caricare
+
 
         await db.set_guild_setting(interaction.guild.id, SETTING_RESTORE_MODE, modalita.value)
         await db.set_guild_setting(
@@ -220,11 +219,8 @@ class RestoreCog(CogConGruppi, commands.Cog):
     async def restore_users(
         self, interaction: discord.Interaction, server_di_origine: app_commands.Range[str, 1, 20]
     ) -> None:
-        if interaction.guild is None:
-            await interaction.response.send_message(
-                await testo_per(interaction, "guild_only_command"), ephemeral=True
-            )
-            return
+        if not await controlla_livello(interaction, AZIONE_CARICA, db):
+            return  # BKP-018 (#173): i DM e gli ingressi a forza li fa chi può caricare
 
         try:
             source_guild_id = int(server_di_origine)
@@ -295,8 +291,9 @@ class RestoreCog(CogConGruppi, commands.Cog):
 
         for entry in snapshot:
             stato_riga = await restore_oauth_repo.get_stato(source_guild_id, entry.user_id)
+            bannato = await restore_oauth_repo.e_bannato(source_guild_id, entry.user_id)
             token = await restore_oauth_repo.get_token(source_guild_id, entry.user_id)
-            if stato_riga is not None and token is None:
+            if stato_riga is not None and token is None and not bannato:
                 # Riga che non si legge (chiave cambiata, dato rovinato): errore già nel log.
                 # Mai un permesso a rientrare: un bannato resta saltato, gli altri si trattano
                 # come senza token (nuovo consenso).
@@ -307,7 +304,7 @@ class RestoreCog(CogConGruppi, commands.Cog):
                 contatori["rimandati"] += 1  # il token non è scaduto: niente DM, si riprova dopo
                 continue
             token_status = token.status if token is not None else None
-            if stato_riga == STATUS_BANNED_BLACKLISTED:
+            if bannato or stato_riga == STATUS_BANNED_BLACKLISTED:
                 token_status = STATUS_BANNED_BLACKLISTED
             token_scaduto = (
                 token is not None and token.expires_at < datetime.now(timezone.utc)
@@ -469,17 +466,34 @@ class RestoreCog(CogConGruppi, commands.Cog):
             role_id=role_id,
         )
 
+    @staticmethod
+    def _canali_per_invito(interaction: discord.Interaction) -> list:
+        """Dove provare a creare l'invito: il canale del comando (o il padre di un thread), poi i testuali del server."""
+        canale = interaction.channel
+        if isinstance(canale, discord.Thread):
+            canale = canale.parent  # un thread non ha inviti: si usa il canale padre
+        candidati = [canale] if canale is not None and hasattr(canale, "create_invite") else []
+        me = getattr(interaction.guild, "me", None)
+        for altro in getattr(interaction.guild, "text_channels", []):
+            if altro in candidati:
+                continue
+            if me is not None and not altro.permissions_for(me).create_instant_invite:
+                continue
+            candidati.append(altro)
+        return candidati[:3]  # pochi tentativi: niente raffica di richieste a Discord
+
     async def _crea_invito_classico(self, interaction: discord.Interaction) -> str:
         """L'invito per i DM; stringa vuota se Discord rifiuta (M 12.16: tetto di 1000 inviti, LIM-36)."""
-        canale = interaction.channel
-        try:
-            invito = await canale.create_invite(
-                max_age=7 * 24 * 60 * 60, reason="Restore utenti (SPEC.md §11.11, invito classico)"
-            )
-        except discord.HTTPException:
-            logger.warning("Invito classico non creato nel server %s", interaction.guild.id)
-            return ""
-        return invito.url
+        for canale in self._canali_per_invito(interaction):
+            try:
+                invito = await canale.create_invite(
+                    max_age=7 * 24 * 60 * 60, reason="Restore utenti (SPEC.md §11.11, invito classico)"
+                )
+            except (discord.HTTPException, AttributeError):
+                continue
+            return invito.url
+        logger.warning("Invito classico non creato nel server %s", interaction.guild.id)
+        return ""
 
     # ------------------------------------------------------------
     # Listener: retention (SPEC.md §11.11)
@@ -490,6 +504,13 @@ class RestoreCog(CogConGruppi, commands.Cog):
             await restore_oauth_repo.mark_banned(guild.id, user.id)
         except OAuthEncryptionNotConfigured:
             pass  # nessun token salvato per nessuno: nulla da marcare
+
+    @commands.Cog.listener()
+    async def on_member_unban(self, guild: discord.Guild, user: discord.abc.User) -> None:
+        try:
+            await restore_oauth_repo.togli_ban(guild.id, user.id)
+        except OAuthEncryptionNotConfigured:
+            pass
 
     @commands.Cog.listener()
     async def on_member_remove(self, member: discord.Member) -> None:

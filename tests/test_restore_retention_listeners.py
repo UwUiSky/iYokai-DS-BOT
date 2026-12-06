@@ -75,6 +75,7 @@ async def database():
     await db_instance.run_migrations()
     yield db_instance
     await db_instance.pool.execute("DELETE FROM restore_oauth_tokens")
+    await db_instance.pool.execute("DELETE FROM restore_ban_server")
     await db_instance.pool.execute("DELETE FROM guild_config")
     await db_instance.close()
 
@@ -90,15 +91,15 @@ def _patch_oauth_repo(monkeypatch, database):
 
 
 @pytest.mark.asyncio
-async def test_on_member_ban_marca_il_token_come_bannato(database, monkeypatch):
+async def test_on_member_ban_segna_il_ban_e_toglie_il_token(database, monkeypatch):
     repo = _patch_oauth_repo(monkeypatch, database)
     await repo.save_token(100, 1, "a", "r", datetime.now(timezone.utc) + timedelta(days=7))
 
     cog = RestoreCog(bot=None)
     await cog.on_member_ban(_FakeGuild(100), _FakeMember(1, _FakeGuild(100)))
 
-    token = await repo.get_token(100, 1)
-    assert token.status == STATUS_BANNED_BLACKLISTED
+    assert await repo.e_bannato(100, 1) is True
+    assert await repo.get_token(100, 1) is None  # D169: resta solo il segno
 
 
 @pytest.mark.asyncio
