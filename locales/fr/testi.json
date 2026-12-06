@@ -8638,5 +8638,12 @@
   "ac_raccolta_video_pc": "la vidéo de ton match, enregistrée et gardée sur TON PC (elle ne nous parvient pas)",
   "ac_raccolta_impronte_pezzi": "pendant le match, seulement l'empreinte (SHA-256) de chaque morceau de vidéo, jamais la vidéo",
   "ac_raccolta_video_su_richiesta": "la vidéo, seulement si un modérateur ou le règlement la demande : tu la téléverses dans l'espace du serveur, après un nouveau consentement",
-  "channelcontr_non_hai_il_permesso_nel_canale": "Tu n'as pas la permission « Gérer les salons » dans {mention}."
+  "channelcontr_non_hai_il_permesso_nel_canale": "Tu n'as pas la permission « Gérer les salons » dans {mention}.",
+  "verify_esito_blacklist": "Tu es sur la liste noire de ce serveur.",
+  "verify_esito_whitelist": "Tu es sur la liste blanche : les contrôles ont été ignorés.",
+  "verify_esito_eta": "Ton compte n'a pas l'ancienneté minimale requise.",
+  "verify_esito_eta_dal": "Ton compte n'a pas l'ancienneté minimale requise. Tu pourras te vérifier à partir du {data}.",
+  "verify_esito_mutui": "Ton compte n'a pas assez de serveurs en commun avec le bot.",
+  "verify_esito_captcha": "La vérification par captcha a échoué.",
+  "verify_esito_ok": "Tous les contrôles ont été réussis."
 }

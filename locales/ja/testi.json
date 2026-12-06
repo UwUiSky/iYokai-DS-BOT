@@ -8638,5 +8638,12 @@
   "ac_raccolta_video_pc": "試合の動画。あなたのPCで録画・保存され、こちらには送られません",
   "ac_raccolta_impronte_pezzi": "試合中は動画の各パートの指紋（SHA-256）のみで、動画自体は送りません",
   "ac_raccolta_video_su_richiesta": "動画は、モデレーターまたはルールが求めた場合のみ。新たな同意の後、あなたがサーバーの保存先にアップロードします",
-  "channelcontr_non_hai_il_permesso_nel_canale": "{mention} で「チャンネルの管理」権限がありません。"
+  "channelcontr_non_hai_il_permesso_nel_canale": "{mention} で「チャンネルの管理」権限がありません。",
+  "verify_esito_blacklist": "あなたはこのサーバーのブラックリストに登録されています。",
+  "verify_esito_whitelist": "ホワイトリストに登録されているため、確認はスキップされました。",
+  "verify_esito_eta": "アカウントが必要な最低期間に達していません。",
+  "verify_esito_eta_dal": "アカウントが必要な最低期間に達していません。{data} から認証できます。",
+  "verify_esito_mutui": "ボットとの共通サーバーの数が足りません。",
+  "verify_esito_captcha": "CAPTCHA による認証に失敗しました。",
+  "verify_esito_ok": "すべての確認に合格しました。"
 }

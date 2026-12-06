@@ -406,6 +406,14 @@ async def avvia_verifica(interaction: discord.Interaction) -> None:
     )
 
 
+def testo_esito(outcome: VerifyOutcome, lingua: str) -> str:
+    """Il testo dell'esito nella lingua data; senza chiave (testo già pronto) si dà `reason`."""
+    if not outcome.chiave:
+        return outcome.reason
+    data = f"<t:{outcome.dal}:D>" if outcome.dal is not None else ""
+    return t(outcome.chiave, lingua, data=data)
+
+
 class VerifyCog(CogConGruppi, commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
@@ -706,7 +714,7 @@ class VerifyCog(CogConGruppi, commands.Cog):
         if config.verified_role_id is not None and any(
             r.id == config.verified_role_id for r in member.roles
         ):
-            return VerifyOutcome(True, "You are already verified.")
+            return VerifyOutcome(True, t("verify_gia_verificato", await lingua_risposta(guild.id, member.id)))
 
         is_whitelisted = await verify_repo.is_whitelisted(guild.id, member.id)
         is_blacklisted = await verify_repo.is_blacklisted(guild.id, member.id)
@@ -720,7 +728,9 @@ class VerifyCog(CogConGruppi, commands.Cog):
 
         if not outcome.success and not age_ok and not is_blacklisted:
             fino = int(quando_maggiorenne(member.created_at, config.min_account_age_days).timestamp())
-            outcome = VerifyOutcome(False, f"{outcome.reason} You can verify from <t:{fino}:D>.")
+            outcome = VerifyOutcome(
+                False, f"{outcome.reason} You can verify from <t:{fino}:D>.", "verify_esito_eta_dal", fino
+            )
 
         await verify_repo.log_attempt(guild.id, member.id, outcome.success, outcome.reason)
 
@@ -763,12 +773,12 @@ class VerifyCog(CogConGruppi, commands.Cog):
                     color=discord.Color.green() if outcome.success else discord.Color.red(),
                 )
                 if compatto:
-                    embed.description = f"{member.mention} ({member.id}): {outcome.reason}"[:400]
+                    embed.description = f"{member.mention} ({member.id}): {testo_esito(outcome, lingua)}"[:400]
                 else:
                     embed.add_field(
                         name=t("verify_log_utente", lingua), value=f"{member.mention} ({member.id})", inline=False
                     )
-                    embed.add_field(name=t("verify_log_motivo", lingua), value=outcome.reason, inline=False)
+                    embed.add_field(name=t("verify_log_motivo", lingua), value=testo_esito(outcome, lingua)[:1024], inline=False)
                 try:
                     await log_channel.send(embed=embed)
                 except discord.HTTPException:
@@ -778,8 +788,12 @@ class VerifyCog(CogConGruppi, commands.Cog):
             if outcome.success:
                 await verify_blocchi.dopo_riuscita(guild, member.id)
             else:  # D67: ogni blocco invita a scrivere in privato; il motivo resta per il ticket
-                outcome = VerifyOutcome(False, await verify_blocchi.dopo_blocco(guild, member.id, outcome.reason))
-        return outcome
+                testo = testo_esito(outcome, await lingua_risposta(guild.id, member.id))
+                return VerifyOutcome(False, await verify_blocchi.dopo_blocco(guild, member.id, testo))
+        # L'esito esce nella lingua di chi si verifica (nel database resta il testo stabile).
+        return VerifyOutcome(
+            outcome.success, testo_esito(outcome, await lingua_risposta(guild.id, member.id))
+        )
 
     # ================================================================
     # Comandi

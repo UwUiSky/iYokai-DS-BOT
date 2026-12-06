@@ -53,7 +53,9 @@ def meets_mutual_servers(mutual_count: int, min_required: int) -> bool:
 @dataclass(frozen=True)
 class VerifyOutcome:
     success: bool
-    reason: str  # sempre valorizzato, anche in caso di successo (per il log)
+    reason: str  # sempre valorizzato, anche in caso di successo: è il testo stabile salvato nel database
+    chiave: str = ""  # chiave del testo tradotto da mostrare (vuoto: si mostra `reason` così com'è)
+    dal: int | None = None  # per «verify_esito_eta_dal»: quando si potrà verificare (timestamp)
 
 
 def decide_verify_outcome(
@@ -79,21 +81,21 @@ def decide_verify_outcome(
        controllare che nessuno dei tre sia `False`.
     """
     if is_blacklisted:
-        return VerifyOutcome(False, "User is blacklisted on this server.")
+        return VerifyOutcome(False, "User is blacklisted on this server.", "verify_esito_blacklist")
 
     if is_whitelisted:
-        return VerifyOutcome(True, "Whitelisted user — checks bypassed.")
+        return VerifyOutcome(True, "Whitelisted user — checks bypassed.", "verify_esito_whitelist")
 
     if not age_ok:
-        return VerifyOutcome(False, "Account does not meet the minimum age requirement.")
+        return VerifyOutcome(False, "Account does not meet the minimum age requirement.", "verify_esito_eta")
 
     if not mutual_ok:
-        return VerifyOutcome(False, "Account does not share enough mutual servers.")
+        return VerifyOutcome(False, "Account does not share enough mutual servers.", "verify_esito_mutui")
 
     if not captcha_ok:
-        return VerifyOutcome(False, MOTIVO_CAPTCHA)
+        return VerifyOutcome(False, MOTIVO_CAPTCHA, "verify_esito_captcha")
 
-    return VerifyOutcome(True, "All checks passed.")
+    return VerifyOutcome(True, "All checks passed.", "verify_esito_ok")
 
 
 # ---------------------------------------------------------------- VER-008…013

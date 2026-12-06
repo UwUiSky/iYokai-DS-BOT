@@ -174,4 +174,4 @@ async def test_comando_verifica_per_il_membro_anche_durante_il_panico(scenario, 
     interazione = scenario.clic()
     await scenario.cog.verifica_cmd.callback(scenario.cog, interazione)
     assert "ruolo" in scenario.ordine
-    assert interazione.followup.send.await_args.args[0] == "All checks passed."
+    assert interazione.followup.send.await_args.args[0] == "Tutti i controlli sono stati superati."

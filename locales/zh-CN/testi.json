@@ -8638,5 +8638,12 @@
   "ac_raccolta_video_pc": "你的比赛视频，录制并保存在你的电脑上（不会发送给我们）",
   "ac_raccolta_impronte_pezzi": "比赛中只发送每个视频片段的指纹（SHA-256），绝不发送视频",
   "ac_raccolta_video_su_richiesta": "视频仅在管理员或规则要求时提供：经新的同意后由你上传到服务器的存储空间",
-  "channelcontr_non_hai_il_permesso_nel_canale": "你在 {mention} 没有「管理频道」权限。"
+  "channelcontr_non_hai_il_permesso_nel_canale": "你在 {mention} 没有「管理频道」权限。",
+  "verify_esito_blacklist": "你在此服务器的黑名单中。",
+  "verify_esito_whitelist": "你在白名单中：已跳过检查。",
+  "verify_esito_eta": "你的账号未达到最低账龄要求。",
+  "verify_esito_eta_dal": "你的账号未达到最低账龄要求。可从 {data} 起进行验证。",
+  "verify_esito_mutui": "你与机器人的共同服务器数量不足。",
+  "verify_esito_captcha": "验证码验证失败。",
+  "verify_esito_ok": "已通过所有检查。"
 }

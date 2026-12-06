@@ -8638,5 +8638,12 @@
   "ac_raccolta_video_pc": "il video della tua partita, registrato e tenuto sul TUO PC (non arriva a noi)",
   "ac_raccolta_impronte_pezzi": "durante il match, solo l'impronta (SHA-256) di ogni pezzo del video, mai il video",
   "ac_raccolta_video_su_richiesta": "il video, solo se un moderatore o il regolamento lo chiede: lo carichi tu nello spazio del server, dopo un nuovo consenso",
-  "channelcontr_non_hai_il_permesso_nel_canale": "Non hai il permesso «Gestire i canali» in {mention}."
+  "channelcontr_non_hai_il_permesso_nel_canale": "Non hai il permesso «Gestire i canali» in {mention}.",
+  "verify_esito_blacklist": "Sei nella lista nera di questo server.",
+  "verify_esito_whitelist": "Sei nella lista bianca: i controlli sono stati saltati.",
+  "verify_esito_eta": "Il tuo account non ha l'età minima richiesta.",
+  "verify_esito_eta_dal": "Il tuo account non ha l'età minima richiesta. Potrai verificarti dal {data}.",
+  "verify_esito_mutui": "Il tuo account non ha abbastanza server in comune con il bot.",
+  "verify_esito_captcha": "La verifica con il captcha non è riuscita.",
+  "verify_esito_ok": "Tutti i controlli sono stati superati."
 }

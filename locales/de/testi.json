@@ -8638,5 +8638,12 @@
   "ac_raccolta_video_pc": "das Video deines Matches, auf DEINEM PC aufgenommen und gespeichert (es kommt nicht zu uns)",
   "ac_raccolta_impronte_pezzi": "während des Matches nur den Fingerabdruck (SHA-256) jedes Videostücks, nie das Video",
   "ac_raccolta_video_su_richiesta": "das Video, nur wenn ein Moderator oder das Regelwerk es verlangt: du lädst es nach neuer Zustimmung in den Speicher des Servers hoch",
-  "channelcontr_non_hai_il_permesso_nel_canale": "Du hast die Berechtigung „Kanäle verwalten“ in {mention} nicht."
+  "channelcontr_non_hai_il_permesso_nel_canale": "Du hast die Berechtigung „Kanäle verwalten“ in {mention} nicht.",
+  "verify_esito_blacklist": "Du stehst auf der Sperrliste dieses Servers.",
+  "verify_esito_whitelist": "Du stehst auf der Whitelist: Die Prüfungen wurden übersprungen.",
+  "verify_esito_eta": "Dein Konto hat das erforderliche Mindestalter nicht.",
+  "verify_esito_eta_dal": "Dein Konto hat das erforderliche Mindestalter nicht. Du kannst dich ab dem {data} verifizieren.",
+  "verify_esito_mutui": "Dein Konto teilt nicht genug gemeinsame Server mit dem Bot.",
+  "verify_esito_captcha": "Die Captcha-Prüfung ist fehlgeschlagen.",
+  "verify_esito_ok": "Alle Prüfungen wurden bestanden."
 }

@@ -8638,5 +8638,12 @@
   "ac_raccolta_video_pc": "el vídeo de tu partida, grabado y guardado en TU PC (no nos llega)",
   "ac_raccolta_impronte_pezzi": "durante la partida, solo la huella (SHA-256) de cada trozo del vídeo, nunca el vídeo",
   "ac_raccolta_video_su_richiesta": "el vídeo, solo si lo pide un moderador o el reglamento: lo subes tú al espacio del servidor, tras un nuevo consentimiento",
-  "channelcontr_non_hai_il_permesso_nel_canale": "No tienes el permiso «Gestionar canales» en {mention}."
+  "channelcontr_non_hai_il_permesso_nel_canale": "No tienes el permiso «Gestionar canales» en {mention}.",
+  "verify_esito_blacklist": "Estás en la lista negra de este servidor.",
+  "verify_esito_whitelist": "Estás en la lista blanca: se omitieron los controles.",
+  "verify_esito_eta": "Tu cuenta no tiene la antigüedad mínima requerida.",
+  "verify_esito_eta_dal": "Tu cuenta no tiene la antigüedad mínima requerida. Podrás verificarte desde el {data}.",
+  "verify_esito_mutui": "Tu cuenta no comparte suficientes servidores con el bot.",
+  "verify_esito_captcha": "La verificación con el captcha ha fallado.",
+  "verify_esito_ok": "Se superaron todos los controles."
 }

@@ -8638,5 +8638,12 @@
   "ac_raccolta_video_pc": "the video of your match, recorded and kept on YOUR PC (it does not reach us)",
   "ac_raccolta_impronte_pezzi": "during the match, only the fingerprint (SHA-256) of each video piece, never the video",
   "ac_raccolta_video_su_richiesta": "the video, only if a moderator or the rules ask for it: you upload it to the server's storage, after a new consent",
-  "channelcontr_non_hai_il_permesso_nel_canale": "You don't have the \"Manage Channels\" permission in {mention}."
+  "channelcontr_non_hai_il_permesso_nel_canale": "You don't have the \"Manage Channels\" permission in {mention}.",
+  "verify_esito_blacklist": "You are blacklisted on this server.",
+  "verify_esito_whitelist": "You are whitelisted: checks were skipped.",
+  "verify_esito_eta": "Your account does not meet the minimum age requirement.",
+  "verify_esito_eta_dal": "Your account does not meet the minimum age requirement. You can verify from {data}.",
+  "verify_esito_mutui": "Your account does not share enough mutual servers with the bot.",
+  "verify_esito_captcha": "The captcha verification failed.",
+  "verify_esito_ok": "All checks passed."
 }
