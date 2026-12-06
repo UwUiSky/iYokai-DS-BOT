@@ -30,19 +30,29 @@ def _chiamate(attributo: str) -> list[tuple[str, int]]:
     return trovate
 
 
+def _funzione(testo: str, nome: str) -> str:
+    return ast.get_source_segment(testo, next(n for n in ast.walk(ast.parse(testo)) if isinstance(n, ast.FunctionDef) and n.name == nome))
+
+
 def test_i_moduli_si_accendono_in_un_solo_punto_e_mai_da_soli():
     gestore = [(f, n) for f, n in _chiamate("accendi") if f not in ("tornei.py", "gui/pagine/tornei.py")]
     assert gestore == []  # il gestore dei moduli lo accende solo `Tornei` (e la pagina chiama `Tornei`)
     sorgente = (PACCHETTO / "tornei.py").read_text(encoding="utf-8")
     sul_gestore = [n for n in ast.walk(ast.parse(sorgente)) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "accendi"
                    and ast.get_source_segment(sorgente, n.func.value) == "self.moduli"]
-    assert len(sul_gestore) == 1  # in `Tornei.accendi`, dopo documenti accettati e consenso del servizio
-    funzione = ast.get_source_segment(sorgente, next(n for n in ast.walk(ast.parse(sorgente)) if isinstance(n, ast.FunctionDef) and n.name == "accendi"))
-    assert funzione.index("documenti_non_accettati") < funzione.index("moduli_consenso") < funzione.index("self.moduli.accendi")
+    assert len(sul_gestore) == 1  # solo in `_accendi_modulo`
+    assert "self.moduli.accendi" in _funzione(sorgente, "_accendi_modulo")
+    # il consenso del servizio viene PRIMA dell'accensione (e la versione dei documenti letti è controllata prima del consenso)
+    for nome in ("conferma_torneo", "accendi_registrazione"):
+        f = _funzione(sorgente, nome)
+        assert f.index("_consenso_server(") < f.index("self._accendi_modulo(")
+    assert _funzione(sorgente, "_consenso_server").index("documenti_non_accettati") < _funzione(sorgente, "_consenso_server").index("ac_consenso")
+    # il consenso al servizio non dice mai sì al posto della persona agli invii ai partner
+    assert ".ac_consenso(torneo[\"id\"], versione, modulo, minuti, False)" in sorgente
     pagina = (PACCHETTO / "gui/pagine/tornei.py").read_text(encoding="utf-8")
-    accetta = ast.get_source_segment(pagina, next(n for n in ast.walk(ast.parse(pagina)) if isinstance(n, ast.FunctionDef) and n.name == "_accetta"))
-    assert "self.tornei.accendi" in accetta and "letti" in accetta  # solo dopo «Accetto» e dopo aver letto tutto
-    assert pagina.count(".accendi(") == 1
+    accetta = _funzione(pagina, "_accetta")
+    assert "self.tornei.accendi(" in accetta and "conferma_torneo" in accetta and "accendi_registrazione" in accetta and "letti" in accetta  # solo dopo «Accetto» e la lettura
+    assert pagina.count(".accendi(") == 1 and pagina.count("accendi_registrazione(") == 1 and pagina.count("conferma_torneo(") == 1
 
 
 def test_all_avvio_niente_si_accende_ne_si_ricorda():
@@ -53,16 +63,28 @@ def test_all_avvio_niente_si_accende_ne_si_ricorda():
     assert not re.search(r"acceso|scadenza|consenso", impostazioni.split("# ------------------------------------------------ tornei")[1].split("# ------------------------------------------------ aggiornamenti")[0].replace("Mai lo stato dei moduli", ""))
 
 
-def test_ogni_chiamata_dei_moduli_al_servizio_porta_il_consenso():
+def test_le_chiamate_ai_tornei_sono_solo_le_rotte_ac_e_il_consenso_non_viaggia_in_un_intestazione():
     sorgente = (PACCHETTO / "servizio.py").read_text(encoding="utf-8")
+    assert "X-Iyokai-Consenso" not in sorgente and "Consenso" not in sorgente.replace("ac_consenso", "").replace("/api/ac/consenso", "")
     classe = next(n for n in ast.walk(ast.parse(sorgente)) if isinstance(n, ast.ClassDef) and n.name == "Servizio")
     metodi = {n.name: ast.get_source_segment(sorgente, n) for n in classe.body if isinstance(n, ast.FunctionDef)}
-    con_consenso = [m for m in metodi if m.startswith(("torneo_", "registrazione_", "punteggio_")) and m != "registrazione_url_pezzo"]
-    assert len(con_consenso) >= 8
-    for nome in [*con_consenso, "registrazione_url_pezzo"]:
-        assert "self._consenso(consenso)" in metodi[nome], f"{nome} non manda X-Iyokai-Consenso"
-    # il consenso è solo un id controllato, mai testo libero in un'intestazione
-    assert "_ID_TORNEO" in metodi["_id"] or "regola" in metodi["_id"]
+    ac = [m for m in metodi if m.startswith("ac_")]
+    assert len(ac) >= 13
+    for nome in ac:
+        assert ("/api/ac/" in metodi[nome]) or nome == "ac_destinazione" or "self._chiama(" in metodi[nome], nome
+    for nome, corpo in metodi.items():
+        if nome not in ac and not nome.startswith("_") and "/api/ac/" in corpo:
+            raise AssertionError(f"{nome}: una rotta ac fuori dai metodi ac_")
+    # id e numeri negli indirizzi passano da `_numero`: mai testo libero in un percorso
+    for nome in ("ac_classifica", "ac_risultato_conferma", "ac_risultato_contesta", "ac_richiesta", "ac_revoca"):
+        assert "self._numero(" in metodi[nome], nome
+
+
+def test_la_schermata_del_punteggio_e_un_indirizzo_non_un_file_e_il_programma_non_scrive_su_discord():
+    pagina = (PACCHETTO / "gui/pagine/tornei.py").read_text(encoding="utf-8")
+    assert "QFileDialog" not in pagina and "link_schermata" in pagina
+    sorgente = (PACCHETTO / "servizio.py").read_text(encoding="utf-8")
+    assert "discord.com/api" not in sorgente and "_allegato_discord(screenshot)" in sorgente
 
 
 def test_i_pezzi_vanno_solo_a_indirizzi_firmati_senza_il_codice_del_dispositivo():

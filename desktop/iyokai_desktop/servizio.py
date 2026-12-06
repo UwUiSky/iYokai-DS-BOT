@@ -4,8 +4,8 @@ desktop/iyokai_desktop/servizio.py
 Chiamate al servizio iYokai con il codice del dispositivo (`Authorization: Bearer`; solo l'accoppiamento non ne ha).
 Solo https (http sul proprio PC), risposte al massimo di 1 MB, nessun reindirizzamento seguito, nessun invio del codice
 altrove.
-Anche i moduli e i tornei (D166): ogni chiamata dei moduli porta `X-Iyokai-Consenso`; i pezzi delle registrazioni vanno solo
-a indirizzi firmati dal servizio (https, senza il codice del dispositivo).
+Anche iYokai AC e i tornei (D164, D166, rotte `/api/ac/`): il consenso lo tiene il servizio per torneo e modulo; i pezzi delle
+registrazioni vanno solo a indirizzi firmati dal servizio (https, senza il codice del dispositivo).
 Funzioni coperte: SPEC D.1, D.5-D.10, D.13, D.14, D.15, D.17
 """
 
@@ -35,10 +35,9 @@ SITI_ANTEPRIMA = ("jtvnw.net", "twitch.tv", "kick.com")
 MAX_CLIP_BYTE = 100 * 1024 * 1024  # il limite del bot per una clip
 TEMPO_CARICAMENTO = 600  # secondi senza dati da un lato o dall'altro prima di rinunciare al caricamento
 _CODICE_CLIP = re.compile(r"^[A-Za-z0-9_-]{4,40}$")
-_ID_TORNEO = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 _CODICE_TORNEO = re.compile(r"^[A-Za-z0-9-]{4,40}$")
+_HOST_ALLEGATI = ("cdn.discordapp.com", "media.discordapp.net")
 _MODULI = ("tornei", "registrazione", "anticheat")
-MAX_SCREENSHOT = 5 * 1024 * 1024
 TEMPO_PEZZO = 1800  # secondi senza dati prima di rinunciare a un pezzo di registrazione
 _PERCORSO_RILASCIO = re.compile(r"^[A-Za-z0-9._\-]{1,120}(/[A-Za-z0-9._\-]{1,120}){1,2}$")
 
@@ -393,78 +392,98 @@ class Servizio:
         """Le pagine della wiki nella lingua (una per comando)."""
         return self._con_etag("/api/desktop/wiki", {"lingua": lingua}, etag)
 
-    # ------------------------------------------------ moduli e tornei (D166)
+    # ------------------------------------------------ iYokai AC: tornei, consensi, registrazioni, punteggi (D164, D166)
+    # Rotte `/api/ac/` del bot (contratto: revisione/02-piano/CONTRATTO_API_AC.md). Il consenso lo registra e lo controlla il
+    # servizio per torneo e modulo: qui non c'è nessuna intestazione in più, solo il codice del dispositivo di sempre.
     @staticmethod
-    def _id(valore, regola=_ID_TORNEO) -> str:
+    def _id(valore, regola=_CODICE_TORNEO) -> str:
         testo = str(valore)
         assert regola.match(testo), testo
         return testo
 
     @staticmethod
-    def _consenso(consenso: str | None) -> dict | None:
-        """L'intestazione del consenso (solo l'id che ci ha dato il servizio)."""
-        if consenso is None:
-            return None
-        return {"X-Iyokai-Consenso": Servizio._id(consenso)}
+    def _numero(valore) -> int:
+        assert isinstance(valore, int) and not isinstance(valore, bool) and 0 <= valore < 2 ** 53, valore
+        return valore
 
-    def moduli_documenti(self, modulo: str) -> list[dict]:
-        """I documenti da leggere e accettare per accendere il modulo: `[{tipo, versione, titolo, testo}]` (versione scelta dal servizio)."""
+    def ac_tornei(self) -> list[dict]:
+        """I tornei della persona: `id, nome, gioco, regole, consenso{modulo: {stato, scade_il}}, match_attivo, dichiarazione`."""
+        return self._chiama("GET", "/api/ac/tornei").get("tornei", [])
+
+    def ac_codice(self, codice: str) -> dict:
+        """Il codice del briefing: iscrive e dà `torneo{id, nome, gioco, privato}` e la `dichiarazione` (documenti da accettare)."""
+        return self._chiama("POST", "/api/ac/codice", corpo={"codice": self._id(codice, _CODICE_TORNEO)})
+
+    def ac_consenso(self, torneo: int, versione: str, modulo: str, durata_minuti: int, invio_partner: bool = False) -> dict:
+        """Accende un modulo per quel torneo: `{cosa, scade_il}`. La `versione` è quella della dichiarazione letta (altrimenti 409)."""
         assert modulo in _MODULI, modulo
-        return self._chiama("GET", f"/api/moduli/{modulo}/documenti").get("documenti", [])
+        corpo = {"torneo": self._numero(torneo), "versione": str(versione)[:80], "invio_partner": bool(invio_partner), "modulo": modulo, "durata_minuti": int(durata_minuti)}
+        return self._chiama("POST", "/api/ac/consenso", corpo=corpo)
 
-    def moduli_consenso(self, modulo: str, documenti: list[dict], durata_s: int, torneo_id: str | None = None) -> dict:
-        """Registra il consenso (documenti e versioni accettati) per la durata scelta. Ritorna `{consenso_id, scadenza}` (scadenza in secondi Unix)."""
+    def ac_revoca(self, torneo: int, modulo: str) -> bool:
+        """Spegne subito il modulo anche per il servizio."""
         assert modulo in _MODULI, modulo
-        corpo = {"modulo": modulo, "documenti": [{"tipo": str(d["tipo"]), "versione": str(d["versione"])} for d in documenti], "durata_s": int(durata_s)}
-        if torneo_id is not None:
-            corpo["torneo_id"] = self._id(torneo_id)
-        return self._chiama("POST", "/api/moduli/consenso", corpo=corpo)
+        return bool(self._chiama("DELETE", f"/api/ac/consenso/{self._numero(torneo)}", {"modulo": modulo}).get("revocato"))
 
-    def torneo_codice(self, codice: str, consenso: str) -> dict:
-        """Il torneo dal codice del briefing: dati, `documenti` del server e del torneo, `regolamento`, `dashboard`."""
-        return self._chiama("POST", "/api/tornei/codice", corpo={"codice": self._id(codice, _CODICE_TORNEO)}, extra=self._consenso(consenso))
+    def ac_classifica(self, torneo: int) -> dict:
+        return self._chiama("GET", f"/api/ac/classifica/{self._numero(torneo)}")
 
-    def torneo_match(self, torneo_id: str, consenso: str) -> dict:
-        """Il match corrente: avversari, orari, stato, regolamento della registrazione e del punteggio."""
-        return self._chiama("GET", f"/api/tornei/{self._id(torneo_id)}/match/corrente", extra=self._consenso(consenso))
+    def ac_risultato_ufficiale(self, match: int, nome_fonte: str, payload: dict, squadre: dict) -> dict:
+        """Il punteggio dalla fonte ufficiale del gioco (es. `cs2_gsi`): `{stato, fonte}`. Corpo al massimo 8 KB."""
+        corpo = {"match": self._numero(match), "fonte": "ufficiale", "nome_fonte": str(nome_fonte)[:30], "payload": payload, "squadre": squadre}
+        assert len(json.dumps(corpo)) < 8000
+        return self._chiama("POST", "/api/ac/risultato", corpo=corpo)
 
-    def torneo_classifica(self, torneo_id: str, consenso: str, etag: str | None = None) -> tuple[dict | None, str | None]:
-        """Risultati e classifica (polling con ETag: se non cambia, i dati sono None)."""
-        extra = {**self._consenso(consenso), **({"If-None-Match": etag} if etag else {})}
-        ricevute: dict = {}
-        try:
-            dati = self._chiama("GET", f"/api/tornei/{self._id(torneo_id)}/classifica", extra=extra, ricevute=ricevute)
-        except ErroreServizio as errore:
-            if errore.stato == 304:
-                return None, etag
-            raise
-        return dati, ricevute.get("etag")
+    def ac_risultato_capitano(self, match: int, punteggi: dict, screenshot: str) -> dict:
+        """Punteggio del capitano `{id: punti}` con l'indirizzo della schermata (un allegato di Discord): l'avversario poi conferma."""
+        corpo = {"match": self._numero(match), "fonte": "capitano", "punteggi": {str(k): int(v) for k, v in punteggi.items()}, "screenshot": self._allegato_discord(screenshot)}
+        return self._chiama("POST", "/api/ac/risultato", corpo=corpo)
 
-    def _match(self, match_id: str, coda: str) -> str:
-        return f"/api/tornei/match/{self._id(match_id)}/{coda}"
+    @staticmethod
+    def _allegato_discord(url) -> str:
+        """Solo l'indirizzo di un allegato di Discord (https, cdn.discordapp.com o media.discordapp.net): il programma non carica niente su Discord."""
+        parti = urllib.parse.urlsplit(url.strip() if isinstance(url, str) else "")
+        if not isinstance(url, str) or len(url) > 500 or parti.scheme != "https" or parti.hostname not in _HOST_ALLEGATI or parti.username or parti.password:
+            raise ErroreServizio("screenshot_non_valido")
+        return url.strip()
 
-    def registrazione_avvia(self, match_id: str, consenso: str, dati: dict) -> dict:
-        """Dice al servizio che la registrazione parte (qualità, tracce). Ritorna `{finestra_fino, carica_entro?, ...}` se il servizio le conosce."""
-        return self._chiama("POST", self._match(match_id, "registrazione/avvia"), corpo=dati, extra=self._consenso(consenso))
+    def ac_risultato_conferma(self, match: int) -> dict:
+        return self._chiama("POST", f"/api/ac/risultato/{self._numero(match)}/conferma", corpo={})
 
-    def registrazione_impronta(self, match_id: str, consenso: str, indice: int, sha256: str, byte: int) -> dict:
-        """L'impronta SHA-256 di un pezzo appena chiuso (dati minuscoli): il file caricato dopo deve coincidere."""
+    def ac_risultato_contesta(self, match: int, motivo: str) -> dict:
+        return self._chiama("POST", f"/api/ac/risultato/{self._numero(match)}/contesta", corpo={"motivo": str(motivo)[:200]})
+
+    def ac_impronta(self, match: int, numero: int, sha256: str) -> str:
+        """L'impronta SHA-256 di un pezzo appena chiuso (dati minuscoli). Ritorna `nuova` o `uguale`."""
         assert re.fullmatch(r"[0-9a-f]{64}", sha256), sha256
-        return self._chiama("POST", self._match(match_id, "registrazione/impronta"), corpo={"indice": int(indice), "sha256": sha256, "byte": int(byte)}, extra=self._consenso(consenso))
+        return str(self._chiama("POST", "/api/ac/registrazione/impronta", corpo={"match": self._numero(match), "numero": self._numero(numero), "sha256": sha256}).get("esito"))
 
-    def registrazione_richiesta(self, match_id: str, consenso: str) -> dict:
-        """C'è una richiesta di un moderatore (o una fase che il regolamento vuole sempre)? `{richiesta: {id, scadenza, motivo} | null}`."""
-        return self._chiama("GET", self._match(match_id, "registrazione/richiesta"), extra=self._consenso(consenso))
+    def ac_richiesta(self, match: int) -> dict | None:
+        """La richiesta di registrazione per questo match (di un moderatore o del regolamento), o None se non c'è."""
+        try:
+            return self._chiama("GET", f"/api/ac/registrazione/richiesta/{self._numero(match)}")
+        except ErroreServizio as errore:
+            if errore.stato == 404 and errore.codice == "ac_nessuna_richiesta":
+                return None
+            raise
 
-    def registrazione_url_pezzo(self, match_id: str, consenso: str, indice: int) -> str:
-        """L'indirizzo firmato (a tempo) dove caricare un pezzo: le credenziali del deposito non arrivano mai al programma."""
-        url = self._chiama("POST", self._match(match_id, "registrazione/parte"), corpo={"indice": int(indice)}, extra=self._consenso(consenso)).get("url")
-        return self._url_firmato(url)
+    def ac_destinazione(self, match: int, numero: int) -> str:
+        """
+        L'indirizzo firmato (a tempo) dove caricare un pezzo: le credenziali del deposito non arrivano mai al programma. Questa rotta non è
+        ancora nel servizio (D164: «URL firmati: da fare»): finché manca risponde 404/405 e l'errore è `destinazione_non_disponibile`.
+        """
+        try:
+            risposta = self._chiama("POST", "/api/ac/registrazione/destinazione", corpo={"match": self._numero(match), "numero": self._numero(numero)})
+        except ErroreServizio as errore:
+            if errore.stato in (404, 405) and errore.codice.startswith("http_"):
+                raise ErroreServizio("destinazione_non_disponibile", errore.stato) from None
+            raise
+        return self._url_firmato(risposta.get("url"))
 
-    def registrazione_completa(self, match_id: str, consenso: str, pezzi: list[dict]) -> dict:
-        """Tutti i pezzi sono stati caricati: `[{indice, sha256, byte}]`. Il servizio confronta con le impronte avute durante la partita."""
-        corpo = {"pezzi": [{"indice": int(p["indice"]), "sha256": str(p["sha256"]), "byte": int(p["byte"])} for p in pezzi]}
-        return self._chiama("POST", self._match(match_id, "registrazione/completa"), corpo=corpo, extra=self._consenso(consenso))
+    def ac_caricamento(self, match: int, numero: int, sha256: str) -> str:
+        """Il pezzo è stato caricato: il servizio lo confronta con l'impronta di partita. Ritorna `in_corso`, `completata` o `diverso`."""
+        assert re.fullmatch(r"[0-9a-f]{64}", sha256), sha256
+        return str(self._chiama("POST", "/api/ac/registrazione/caricamento", corpo={"match": self._numero(match), "numero": self._numero(numero), "sha256": sha256}).get("esito"))
 
     @staticmethod
     def _url_firmato(url) -> str:
@@ -494,30 +513,3 @@ class Servizio:
             raise ErroreServizio("caricamento_fallito", errore.code) from None
         except (urllib.error.URLError, OSError, TimeoutError):
             raise ErroreServizio("rete_non_raggiungibile") from None
-
-    def punteggio_ufficiale(self, match_id: str, consenso: str, dati: dict) -> dict:
-        """Il punteggio dalla fonte ufficiale (es. lo stato del gioco): `{fonte, mio, avversario}`."""
-        corpo = {"fonte": str(dati["fonte"])[:20], "mio": int(dati["mio"]), "avversario": int(dati["avversario"])}
-        return self._chiama("POST", self._match(match_id, "punteggio"), corpo=corpo, extra=self._consenso(consenso))
-
-    def punteggio_manuale(self, match_id: str, consenso: str, mio: int, avversario: int, screenshot: str) -> dict:
-        """Punteggio e schermata del capitano (png o jpeg, al massimo 5 MB, tipo dai byte); l'avversario poi conferma."""
-        try:
-            dimensione = os.path.getsize(screenshot)
-            with open(screenshot, "rb") as f:
-                testa = f.read(16)
-                tipo = "png" if testa.startswith(b"\x89PNG\r\n\x1a\n") else "jpeg" if testa.startswith(b"\xff\xd8\xff") else None
-                if tipo is None:
-                    raise ErroreServizio("screenshot_non_valido")
-                if dimensione > MAX_SCREENSHOT:
-                    raise ErroreServizio("screenshot_troppo_grande")
-                f.seek(0)
-                corpo = _CorpoMultipart({"fonte": "manuale", "mio": str(int(mio)), "avversario": str(int(avversario))}, "screenshot", "schermata." + tipo, "image/" + tipo, f, dimensione)
-                return self._chiama("POST", self._match(match_id, "punteggio"), grezzo_in=corpo, extra=self._consenso(consenso))
-        except FileNotFoundError:
-            raise ErroreServizio("file_mancante") from None
-
-    def punteggio_conferma(self, match_id: str, consenso: str, esito: str) -> dict:
-        """L'avversario conferma («conferma») o contesta («contesta») il punteggio proposto."""
-        assert esito in ("conferma", "contesta"), esito
-        return self._chiama("POST", self._match(match_id, "punteggio/conferma"), corpo={"esito": esito}, extra=self._consenso(consenso))

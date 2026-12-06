@@ -1,12 +1,12 @@
 """
 desktop/iyokai_desktop/tornei_registrazione.py
 ==============================================
-La registrazione integrale delle partite di un torneo (D166). ffmpeg (lo stesso delle clip) scrive file continui a pezzi
-(720p a 30 fotogrammi, ~4 Mbit/s, una traccia audio del gioco; il microfono solo se il regolamento lo chiede e la persona
-l'ha accettato). I pezzi RESTANO su questo PC in una cartella dedicata: appena un pezzo si chiude se ne calcola l'impronta
-SHA-256 e la si manda al servizio (dati minuscoli), così il file che si caricherà dopo deve coincidere pezzo per pezzo. I
-pezzi non si cancellano prima della fine della finestra di revisione del torneo. Il caricamento parte solo se un moderatore lo
-chiede (o per le fasi che il regolamento indica), a pezzi, verso indirizzi firmati a tempo; l'elenco dei pezzi su disco
+La registrazione integrale delle partite di un torneo (D166). ffmpeg (lo stesso delle clip) scrive file continui a pezzi (720p a
+30 fotogrammi, ~4 Mbit/s, una traccia audio del gioco; il microfono solo se la persona lo sceglie). I pezzi RESTANO su questo PC
+in una cartella dedicata: appena un pezzo si chiude se ne calcola l'impronta SHA-256 e la si manda al servizio (dati minuscoli,
+`/api/ac/registrazione/impronta`), così il file caricato dopo deve coincidere pezzo per pezzo. I pezzi non si cancellano prima
+della fine della finestra di conservazione né con una richiesta aperta. Il caricamento parte solo se il servizio ha una richiesta
+(un moderatore o il regolamento del torneo), a pezzi, verso indirizzi firmati a tempo; l'elenco dei pezzi su disco
 (`manifesto.json`) è la coda persistente: se il PC si spegne si riprende da dove si era.
 Funzioni coperte: SPEC D.17
 Dipende da: clip.py, clip_registratore.py
@@ -95,7 +95,7 @@ class Archivio:
             return True
         richiesta = manifesto.get("richiesta")
         da_caricare = any(not p.get("caricato") for p in manifesto["pezzi"])
-        return bool(richiesta and da_caricare and ora < float(richiesta.get("scadenza") or 0))
+        return bool(richiesta and richiesta.get("stato", "in_attesa") == "in_attesa" and da_caricare and ora < float(richiesta.get("scadenza") or 0))
 
     def elimina(self, match_id: str) -> None:
         """Errori: `registrazione_protetta` (finestra di revisione aperta o richiesta in corso), `registrazione_in_corso`."""
@@ -223,10 +223,10 @@ class Registrazione:
 
 
 # ---------------------------------------------------------------- impronte e caricamento (coda persistente)
-def invia_impronte(archivio: Archivio, match_id: str, servizio, consenso: str) -> int:
+def invia_impronte(archivio: Archivio, match_id, servizio) -> int:
     """
-    Manda al servizio le impronte dei pezzi chiusi che non sono ancora partite. Senza rete si riprova alla prossima volta (il
-    manifesto ricorda cosa manca). Ritorna quante ne sono partite.
+    Manda al servizio le impronte dei pezzi chiusi che non sono ancora partite (dati minuscoli: numero e SHA-256). Senza rete si
+    riprova alla prossima volta (il manifesto ricorda cosa manca). Ritorna quante ne sono partite.
     """
     from .servizio import ErroreServizio
 
@@ -238,7 +238,7 @@ def invia_impronte(archivio: Archivio, match_id: str, servizio, consenso: str) -
         if pezzo.get("impronta_inviata"):
             continue
         try:
-            servizio.registrazione_impronta(match_id, consenso, pezzo["indice"], pezzo["sha256"], pezzo["byte"])
+            servizio.ac_impronta(int(match_id), pezzo["indice"], pezzo["sha256"])
         except ErroreServizio as errore:
             if errore.codice == "rete_non_raggiungibile":
                 break
@@ -249,12 +249,13 @@ def invia_impronte(archivio: Archivio, match_id: str, servizio, consenso: str) -
     return partite
 
 
-def carica(archivio: Archivio, match_id: str, servizio, consenso: str, avanzamento=None, fermati=None) -> dict:
+def carica(archivio: Archivio, match_id, servizio, avanzamento=None, fermati=None) -> dict:
     """
     Carica i pezzi non ancora caricati (solo se è stato chiesto), uno alla volta, ognuno verso il suo indirizzo firmato. Prima si
-    ricalcola l'impronta: un pezzo diverso da quello registrato durante la partita NON parte (`pezzo_modificato`). Ogni pezzo caricato
-    si segna subito: se il PC si spegne si riprende dal primo mancante. Alla fine `completa`. `avanzamento(fatti, totali)`.
-    Errori: `registrazione_in_corso`, `pezzo_modificato`, `file_mancante`, `caricamento_interrotto`; quelli del servizio.
+    ricalcola l'impronta: un pezzo diverso da quello registrato durante la partita NON parte (`pezzo_modificato`). Dopo ogni pezzo
+    si dichiara al servizio (`ac_caricamento`) e si segna: se il PC si spegne si riprende dal primo mancante. `avanzamento(fatti,
+    totali)`. Ritorna `{esito}` (`completata` o `in_corso`). Errori: `registrazione_in_corso`, `pezzo_modificato`, `file_mancante`,
+    `caricamento_interrotto`, `caricamento_diverso` (il servizio dice che il pezzo non è quello della partita); quelli del servizio.
     """
     manifesto = archivio.leggi(match_id)
     if manifesto is None or not manifesto["pezzi"]:
@@ -263,6 +264,7 @@ def carica(archivio: Archivio, match_id: str, servizio, consenso: str, avanzamen
         raise ErroreClip("registrazione_in_corso")
     cartella = archivio.cartella(match_id)
     totali = len(manifesto["pezzi"])
+    esito = "in_corso"
     for pezzo in manifesto["pezzi"]:
         if fermati is not None and fermati.is_set():
             raise ErroreClip("caricamento_interrotto")
@@ -273,12 +275,14 @@ def carica(archivio: Archivio, match_id: str, servizio, consenso: str, avanzamen
             raise ErroreClip("file_mancante")
         if percorso.stat().st_size != pezzo["byte"] or sha256_file(percorso) != pezzo["sha256"]:
             raise ErroreClip("pezzo_modificato", {"indice": pezzo["indice"]})
-        url = servizio.registrazione_url_pezzo(match_id, consenso, pezzo["indice"])
+        url = servizio.ac_destinazione(int(match_id), pezzo["indice"])
         servizio.carica_a_url_firmato(url, str(percorso))
+        esito = servizio.ac_caricamento(int(match_id), pezzo["indice"], pezzo["sha256"])
+        if esito == "diverso":
+            raise ErroreClip("caricamento_diverso", {"indice": pezzo["indice"]})
         pezzo["caricato"] = True
         archivio.scrivi(match_id, manifesto)
         if avanzamento:
             avanzamento(sum(1 for p in manifesto["pezzi"] if p.get("caricato")), totali)
-    esito = servizio.registrazione_completa(match_id, consenso, [{"indice": p["indice"], "sha256": p["sha256"], "byte": p["byte"]} for p in manifesto["pezzi"]])
-    archivio.segna(match_id, completata=True)
-    return esito
+    archivio.segna(match_id, completata=esito == "completata" or all(p.get("caricato") for p in manifesto["pezzi"]))
+    return {"esito": esito}

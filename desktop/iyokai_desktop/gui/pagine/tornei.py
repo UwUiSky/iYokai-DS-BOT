@@ -2,10 +2,12 @@
 desktop/iyokai_desktop/gui/pagine/tornei.py
 ===========================================
 Pagina «Tornei» (D166): i tre moduli (Tornei, Registrazione delle partite, Anticheat) tutti spenti di base; ogni accensione mostra
-i documenti da leggere (si scorre fino in fondo, poi «Accetto») e chiede per quanto tempo; poi il codice del torneo, i documenti
-del server e del torneo, il regolamento, il match corrente, la classifica, le registrazioni su questo PC (si caricano solo su
-richiesta di un moderatore; prima della fine della finestra di revisione non si cancellano) e il punteggio. In basso, sempre
-visibile, l'indicatore dei moduli accesi e della registrazione in corso. Niente rete qui: tutto passa da `Programma.tornei`.
+i documenti da leggere (si scorre fino in fondo, poi «Accetto») e chiede per quanto tempo. Prima il modulo Tornei (documenti del
+programma), poi la scelta del torneo (codice o elenco) con i documenti del torneo, poi, se si vuole, la registrazione. Poi il
+regolamento, il match attivo, la classifica, le registrazioni su questo PC (si caricano solo su richiesta del servizio; prima
+della fine della finestra di revisione non si cancellano) e il punteggio (dal gioco, o scritto dal capitano con l'indirizzo della
+schermata su Discord). In basso, sempre visibile, l'indicatore dei moduli accesi e della registrazione in corso. Niente rete
+qui: tutto passa da `Programma.tornei`.
 Funzioni coperte: SPEC D.17
 Dipende da: tornei.py, moduli.py
 """
@@ -16,10 +18,10 @@ from datetime import datetime
 
 from PySide6.QtCore import QTimer, Signal
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QListWidget, QPlainTextEdit, QPushButton, QSpinBox, QVBoxLayout, QWidget,
+    QCheckBox, QComboBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QPlainTextEdit, QPushButton, QSpinBox, QVBoxLayout, QWidget,
 )
 
-from ...moduli import DURATE_S, MODULI
+from ...moduli import DURATE_S, MODULI, ErroreModulo
 from . import Pagina, etichetta
 
 GIRO_SECONDO_MS = 1000
@@ -72,9 +74,8 @@ class PaginaTornei(Pagina):
         self.tornei = ctx.programma.tornei
         self.indicatore = IndicatoreModuli(ctx)
         self._ultimo_testo = ""
-        self._consenso: dict | None = None  # il consenso in corso: modulo, documenti, letti, se è del torneo
+        self._consenso: dict | None = None  # il consenso in corso: fase, modulo, documenti, letti, versione
         self._registrazioni: list[dict] = []
-        self.scegli_screenshot = self._scegli_screenshot
         self.timer_secondo, self.timer_registrazione, self.timer_match = QTimer(self), QTimer(self), QTimer(self)
         for timer, ms, azione in ((self.timer_secondo, GIRO_SECONDO_MS, self.giro_secondo), (self.timer_registrazione, GIRO_REGISTRAZIONE_MS, self.giro_registrazione),
                                   (self.timer_match, GIRO_MATCH_MS, self.giro_match)):
@@ -123,7 +124,12 @@ class PaginaTornei(Pagina):
         self.codice = QLineEdit()
         self.codice.setMaxLength(40)
         self.btn_codice = QPushButton()
-        for w in (self.codice_titolo, self.codice_aiuto, self.codice, self.btn_codice):
+        self.elenco_titolo, self.elenco_vuoto = etichetta("sezione"), etichetta("secondario")
+        self.elenco_tornei = QListWidget()
+        self.elenco_tornei.setMaximumHeight(110)
+        self.btn_scegli = QPushButton()
+        self._elenco: list[dict] = []
+        for w in (self.codice_titolo, self.codice_aiuto, self.codice, self.btn_codice, self.elenco_titolo, self.elenco_vuoto, self.elenco_tornei, self.btn_scegli):
             lk.addWidget(w)
         self.pannello_codice.setVisible(False)
         # ---- torneo: match, regolamento, classifica, registrazioni, punteggio
@@ -149,10 +155,13 @@ class PaginaTornei(Pagina):
         for c in (self.mio, self.loro):
             c.setRange(0, 999)
         self.l_mio, self.l_loro = etichetta("secondario"), etichetta("secondario")
-        self.btn_schermata, self.btn_invia_punteggio = QPushButton(), QPushButton()
+        self.btn_invia_punteggio = QPushButton()
         self.btn_conferma, self.btn_contesta = QPushButton(), QPushButton()
-        self.schermata: str | None = None
-        self.nome_schermata = etichetta("secondario")
+        self.link_schermata, self.avversario, self.motivo = QLineEdit(), QLineEdit(), QLineEdit()
+        self.link_schermata.setMaxLength(500)
+        self.avversario.setMaxLength(20)
+        self.motivo.setMaxLength(200)
+        self.btn_avversario = QPushButton()
         for w in (self.torneo_nome, self.match_titolo, self.match_testo, self.regolamento_titolo, self.regolamento, self.classifica_titolo, self.classifica,
                   self.chk_microfono, self.registrazioni_titolo, self.registrazioni_vuote, self.elenco_registrazioni, self.stato_caricamento):
             lt.addWidget(w)
@@ -163,11 +172,16 @@ class PaginaTornei(Pagina):
         lt.addLayout(rr)
         for w in (self.punteggio_titolo, self.punteggio_testo, self.btn_gsi):
             lt.addWidget(w)
+        ra = QHBoxLayout()
+        ra.addWidget(self.avversario)
+        ra.addWidget(self.btn_avversario)
+        lt.addLayout(ra)
         rp = QHBoxLayout()
-        for w in (self.l_mio, self.mio, self.l_loro, self.loro, self.btn_schermata, self.btn_invia_punteggio):
+        for w in (self.l_mio, self.mio, self.l_loro, self.loro, self.btn_invia_punteggio):
             rp.addWidget(w)
         lt.addLayout(rp)
-        lt.addWidget(self.nome_schermata)
+        lt.addWidget(self.link_schermata)
+        lt.addWidget(self.motivo)
         rc = QHBoxLayout()
         rc.addWidget(self.btn_conferma)
         rc.addWidget(self.btn_contesta)
@@ -194,10 +208,11 @@ class PaginaTornei(Pagina):
         self.btn_elimina.clicked.connect(self._elimina)
         self.elenco_registrazioni.currentRowChanged.connect(lambda _r: self._abilita_registrazione())
         self.btn_gsi.clicked.connect(self._copia_gsi)
-        self.btn_schermata.clicked.connect(self._scelta_schermata)
+        self.btn_scegli.clicked.connect(self._scelto_dall_elenco)
+        self.btn_avversario.clicked.connect(self._imposta_avversario)
         self.btn_invia_punteggio.clicked.connect(self._invia_punteggio)
-        self.btn_conferma.clicked.connect(lambda: self._conferma("conferma"))
-        self.btn_contesta.clicked.connect(lambda: self._conferma("contesta"))
+        self.btn_conferma.clicked.connect(self._conferma)
+        self.btn_contesta.clicked.connect(self._contesta)
         self.avanzato.connect(lambda fatti, tot: self.stato_caricamento.setText(self.ctx.t("tornei_caricamento", fatti=fatti, tot=tot)))
         self.tornei.moduli.osserva(self._modulo_spento)
         self.ritraduci()
@@ -262,7 +277,13 @@ class PaginaTornei(Pagina):
         self.punteggio_titolo.setText(t("tornei_punteggio_titolo"))
         self.l_mio.setText(t("tornei_mio"))
         self.l_loro.setText(t("tornei_loro"))
-        self.btn_schermata.setText(t("tornei_schermata"))
+        self.link_schermata.setPlaceholderText(t("tornei_schermata_link"))
+        self.avversario.setPlaceholderText(t("tornei_avversario"))
+        self.motivo.setPlaceholderText(t("tornei_motivo"))
+        self.btn_avversario.setText(t("tornei_avversario_imposta"))
+        self.elenco_titolo.setText(t("tornei_elenco_titolo"))
+        self.elenco_vuoto.setText(t("tornei_elenco_vuoto"))
+        self.btn_scegli.setText(t("tornei_scegli"))
         self.btn_invia_punteggio.setText(t("tornei_punteggio_invia"))
         self.btn_conferma.setText(t("tornei_conferma"))
         self.btn_contesta.setText(t("tornei_contesta"))
@@ -285,9 +306,9 @@ class PaginaTornei(Pagina):
                 continue
             riga["stato"].setText(t("tornei_stato_acceso", ora=ora_locale(ind[nome]["scadenza"])) if stato == "acceso" else t(f"tornei_stato_{stato}"))
             riga["bottone"].setText(t("tornei_spegni") if stato == "acceso" else t("tornei_accendi"))
-            riga["bottone"].setEnabled(nome != "registrazione" or ind["tornei"]["stato"] == "acceso" or stato == "acceso")
+            riga["bottone"].setEnabled(nome != "registrazione" or (ind["tornei"]["stato"] == "acceso" and self.tornei.torneo is not None) or stato == "acceso")
         tornei_acceso = ind["tornei"]["stato"] == "acceso"
-        self.pannello_codice.setVisible(tornei_acceso and self.tornei.torneo is None and not (self._consenso and self._consenso["torneo"]))
+        self.pannello_codice.setVisible(tornei_acceso and self.tornei.torneo is None and self._consenso is None)
         self.pannello_torneo.setVisible(tornei_acceso and self.tornei.torneo is not None)
         self.aggiorna_indicatore()
 
@@ -300,27 +321,49 @@ class PaginaTornei(Pagina):
     def _premuto(self, nome: str) -> None:
         if self.tornei.moduli.acceso(nome):
             self.tornei.spegni(nome)  # l'osservatore aggiorna e avvisa
+            self.ctx.esecutore.esegui(self.tornei.revoca_pendenti, None, self.ctx.mostra_errore)  # anche il servizio lo deve sapere
             return
         self.tornei.moduli.visto(nome)
-        self.ctx.esecutore.esegui(lambda: self.tornei.documenti_modulo(nome), lambda docs: self._mostra_consenso(nome, docs, False), self._errore)
+        if nome == "tornei":
+            self._mostra_consenso("locale", nome, self._documenti_locali(nome), None)
+        else:
+            torneo = self.tornei.torneo
+            self._mostra_consenso("registrazione", nome, self._documenti_locali(nome) + self._documenti_torneo(torneo), torneo["dichiarazione"]["versione"])
 
     def _errore(self, errore: Exception) -> None:
         self.esito.setText(self.ctx.testo_errore(errore))
         self.ctx.mostra_errore(errore)
         self.aggiorna()
 
-    # ------------------------------------------------ consenso: documenti da leggere fino in fondo
-    def _mostra_consenso(self, modulo: str, documenti: list[dict], torneo: bool) -> None:
+    # ------------------------------------------------ documenti da leggere
+    def _documenti_locali(self, modulo: str) -> list[dict]:
         t = self.ctx.t
-        self._consenso = {"modulo": modulo, "documenti": documenti, "letti": set(), "torneo": torneo}
+        return [{"titolo": t(f"tornei_modulo_{modulo}"), "testo": t(f"tornei_doc_{modulo}")}]
+
+    def _documenti_torneo(self, torneo: dict) -> list[dict]:
+        """I documenti del torneo come li dà il servizio, più l'informativa su chi riceve i dati e per quanto tempo."""
+        t, d = self.ctx.t, torneo["dichiarazione"]
+        docs = []
+        for doc in d["documenti"]:
+            chiave = f"tornei_doc_{doc['tipo']}"
+            titolo = t(chiave)
+            docs.append({"titolo": doc["tipo"].capitalize() if titolo == chiave else titolo, "testo": doc["testo"]})
+        partner = ", ".join(d["partner"]) or t("tornei_partner_nessuno")
+        docs.append({"titolo": t("tornei_doc_informativa"), "testo": t("tornei_informativa", partner=partner, giorni=d["giorni"] or "-")})
+        return docs
+
+    def _mostra_consenso(self, fase: str, modulo: str, documenti: list[dict], versione: str | None) -> None:
+        t = self.ctx.t
+        self._consenso = {"fase": fase, "modulo": modulo, "documenti": documenti, "letti": set(), "versione": versione}
         self.consenso_titolo.setText(t("tornei_consenso_titolo", modulo=t(f"tornei_modulo_{modulo}")))
         self.elenco_documenti.blockSignals(True)
         self.elenco_documenti.clear()
         for d in documenti:
-            self.elenco_documenti.addItem(f"{d['titolo']} ({d['versione']})")
+            self.elenco_documenti.addItem(d["titolo"])
         self.elenco_documenti.blockSignals(False)
-        self.l_durata.setVisible(not torneo)
-        self.durata.setVisible(not torneo)
+        con_durata = fase != "torneo"
+        self.l_durata.setVisible(con_durata)
+        self.durata.setVisible(con_durata)
         self.pannello_consenso.setVisible(True)
         self.btn_accetto.setEnabled(False)
         self.elenco_documenti.setCurrentRow(0)
@@ -356,32 +399,49 @@ class PaginaTornei(Pagina):
         c = self._consenso
         if not c or len(c["letti"]) != len(c["documenti"]):
             return
-        accettati = [(d["tipo"], d["versione"]) for d in c["documenti"]]
-        durata = self.durata.currentData()
-        if c["torneo"]:
-            lavoro = lambda: self.tornei.conferma_torneo(accettati)  # noqa: E731
+        durata, versione = self.durata.currentData(), c["versione"]
+        if c["fase"] == "locale":
+            lavoro = lambda: self.tornei.accendi(c["modulo"], durata)  # noqa: E731
+        elif c["fase"] == "torneo":
+            lavoro = lambda: self.tornei.conferma_torneo(versione)  # noqa: E731
         else:
-            lavoro = lambda: self.tornei.accendi(c["modulo"], c["documenti"], accettati, durata)  # noqa: E731
+            lavoro = lambda: self.tornei.accendi_registrazione(versione, durata)  # noqa: E731
         self.btn_accetto.setEnabled(False)
-        self.ctx.esecutore.esegui(lavoro, lambda _r: self._consenso_dato(), self._errore)
+        self.ctx.esecutore.esegui(lavoro, lambda _r: self._consenso_dato(c["fase"]), self._errore)
 
-    def _consenso_dato(self) -> None:
+    def _consenso_dato(self, fase: str) -> None:
         self._consenso = None
         self.pannello_consenso.setVisible(False)
         self.esito.setText("")
         self.aggiorna()
+        if fase == "locale":
+            self.ctx.esecutore.esegui(self.tornei.tornei_della_persona, self._disegna_elenco, self._errore)
         self.giro_match()
 
-    # ------------------------------------------------ codice del torneo
+    # ------------------------------------------------ codice del torneo e tornei della persona
     def _cerca_codice(self) -> None:
         codice = self.codice.text()
-        self.ctx.esecutore.esegui(lambda: self.tornei.entra_con_codice(codice), self._torneo_trovato, self._errore)
+        self.ctx.esecutore.esegui(lambda: self.tornei.entra_con_codice(codice), self._torneo_scelto, self._errore)
 
-    def _torneo_trovato(self, proposto: dict) -> None:
-        t = self.ctx.t
-        self.regolamento.setPlainText(proposto["regolamento"])
-        self._mostra_consenso("tornei", proposto["documenti"], True)
-        self.consenso_titolo.setText(t("tornei_torneo_trovato", nome=proposto["torneo"]["nome"], gioco=proposto["torneo"]["gioco"]))
+    def _disegna_elenco(self, elenco: list[dict]) -> None:
+        self._elenco = elenco
+        self.elenco_tornei.clear()
+        for torneo in elenco:
+            self.elenco_tornei.addItem(self.ctx.t("tornei_torneo_trovato", nome=torneo["nome"], gioco=torneo["gioco"]))
+        self.elenco_vuoto.setVisible(not elenco)
+        self.btn_scegli.setEnabled(bool(elenco))
+        self.aggiorna()
+
+    def _scelto_dall_elenco(self) -> None:
+        riga = self.elenco_tornei.currentRow()
+        if 0 <= riga < len(self._elenco):
+            torneo_id = self._elenco[riga]["id"]
+            self.ctx.esecutore.esegui(lambda: self.tornei.scegli_torneo(torneo_id), self._torneo_scelto, self._errore)
+
+    def _torneo_scelto(self, torneo: dict) -> None:
+        """Il torneo c'è (dal codice o dall'elenco): si leggono i suoi documenti, poi «Accetto» dà il consenso al servizio."""
+        self._mostra_consenso("torneo", "tornei", self._documenti_torneo(torneo), torneo["dichiarazione"]["versione"])
+        self.consenso_titolo.setText(self.ctx.t("tornei_torneo_trovato", nome=torneo["nome"], gioco=torneo["gioco"]))
 
     # ------------------------------------------------ dashboard
     def _disegna_torneo(self, dati) -> None:
@@ -389,21 +449,16 @@ class PaginaTornei(Pagina):
         torneo = self.tornei.torneo
         if torneo is None:
             return
-        self.torneo_nome.setText(t("tornei_torneo_trovato", nome=torneo["torneo"]["nome"], gioco=torneo["torneo"]["gioco"]))
-        self.regolamento.setPlainText(torneo["regolamento"])
-        if match:
-            testo = t("tornei_match_riga", turno=match["turno"] or "-", avversari=", ".join(match["avversari"]) or "-") + "\n" + t(f"tornei_match_{match['stato']}")
-            if match["inizio"]:
-                testo += "\n" + t("tornei_match_inizio", ora=data_locale(match["inizio"]))
-        else:
-            testo = t("tornei_match_nessuno")
-        self.match_testo.setText(testo)
-        self.chk_microfono.setVisible(bool(match and match["registrazione"]["microfono"]))
+        self.torneo_nome.setText(t("tornei_torneo_trovato", nome=torneo["nome"], gioco=torneo["gioco"]))
+        self.regolamento.setPlainText(self.tornei.regolamento())
+        self.match_testo.setText(t("tornei_match_attivo", id=match["id"]) if match else t("tornei_match_nessuno"))
+        self.chk_microfono.setVisible(True)
         self.classifica.clear()
         righe = (dati[1] or {}).get("righe") if isinstance(dati[1], dict) else None
-        for r in (righe if isinstance(righe, list) else [])[:50]:
+        for posto, r in enumerate((righe if isinstance(righe, list) else [])[:50], 1):
             if isinstance(r, dict):
-                self.classifica.addItem(f"{str(r.get('posizione', ''))[:4]}  {str(r.get('nome', ''))[:60]}  {str(r.get('punti', ''))[:10]}")
+                self.classifica.addItem(t("tornei_class_riga", pos=posto, giocatore=str(r.get("giocatore", ""))[:24], punti=str(r.get("punti", ""))[:10],
+                                          giocati=str(r.get("giocati", ""))[:6], diff=str(r.get("differenza", ""))[:8]))
         if not self.classifica.count():
             self.classifica.addItem(t("tornei_classifica_vuota"))
         self._registrazioni = dati[2]
@@ -419,7 +474,7 @@ class PaginaTornei(Pagina):
             if r["protetta"]:
                 riga += " | " + t("tornei_reg_protetta", data=data_locale(r["finestra_fino"]))
             if r["richiesta"]:
-                riga += " | " + t("tornei_reg_richiesta", data=data_locale(r["richiesta"]["scadenza"]))
+                riga += " | " + t(f"tornei_reg_{r['richiesta']['stato']}", data=data_locale(r["richiesta"]["scadenza"]))
             self.elenco_registrazioni.addItem(riga)
         self.registrazioni_vuote.setVisible(not self._registrazioni)
         self._abilita_registrazione()
@@ -430,7 +485,7 @@ class PaginaTornei(Pagina):
 
     def _abilita_registrazione(self) -> None:
         r = self._selezionata()
-        self.btn_carica.setEnabled(bool(r and r["richiesta"] and r["caricati"] < r["pezzi"] and r["stato"] == "chiusa" and self.tornei.moduli.acceso("registrazione")))
+        self.btn_carica.setEnabled(bool(r and r["richiesta"] and r["richiesta"]["stato"] == "in_attesa" and r["caricati"] < r["pezzi"] and r["stato"] == "chiusa" and self.tornei.moduli.acceso("registrazione")))
         self.btn_elimina.setEnabled(bool(r and not r["protetta"] and r["stato"] != "in_corso"))  # prima della fine della finestra di revisione: mai
 
     def _carica(self) -> None:
@@ -450,22 +505,21 @@ class PaginaTornei(Pagina):
 
     # ------------------------------------------------ punteggio
     def _disegna_punteggio(self, match: dict) -> None:
-        t = self.ctx.t
-        gsi = bool(match and match["punteggio"]["fonte"] == "gsi_cs2")
-        manuale = bool(match) and not gsi and match["stato"] != "in_attesa"
+        t, tornei = self.ctx.t, self.tornei
+        gsi = tornei.fonte_ufficiale()
+        conosciuto = tornei.ultimo_match is not None
         self.punteggio_testo.setText(t("tornei_punteggio_gsi") if gsi else t("tornei_punteggio_manuale"))
-        self.btn_gsi.setText(t("tornei_gsi_copia", nome=self.tornei.configurazione_gsi()[0] if gsi else ""))
+        self.btn_gsi.setText(t("tornei_gsi_copia", nome=tornei.configurazione_gsi()[0] if gsi else ""))
         self.btn_gsi.setVisible(gsi)
-        for w in (self.mio, self.loro, self.l_mio, self.l_loro, self.btn_schermata, self.btn_invia_punteggio, self.nome_schermata):
-            w.setVisible(manuale)
-        proposto = match["punteggio"]["proposto"] if match else None
-        da_confermare = bool(match and match["punteggio"]["da_confermare"] and proposto)
-        self.btn_conferma.setVisible(da_confermare)
-        self.btn_contesta.setVisible(da_confermare)
-        if proposto:
-            self.punteggio_testo.setText(t("tornei_punteggio_proposto", mio=proposto[0], loro=proposto[1]))
-        elif self.tornei.punteggio_inviato:
-            p = self.tornei.punteggio_inviato
+        for w in (self.mio, self.loro, self.l_mio, self.l_loro, self.link_schermata, self.btn_invia_punteggio, self.avversario, self.btn_avversario, self.motivo,
+                  self.btn_conferma, self.btn_contesta):
+            w.setVisible(conosciuto)
+        for w in (self.mio, self.loro, self.l_mio, self.l_loro, self.link_schermata, self.btn_invia_punteggio):
+            w.setVisible(conosciuto and not (gsi and bool(match)))  # col gioco che manda il punteggio, quello scritto a mano non serve
+        if tornei.errore_punteggio:
+            self.punteggio_testo.setText(self.ctx.testo_errore(ErroreModulo(tornei.errore_punteggio)))
+        elif tornei.punteggio_inviato:
+            p = tornei.punteggio_inviato
             self.punteggio_testo.setText(t("tornei_punteggio_inviato", mio=p["mio"], loro=p["avversario"]))
 
     def _copia_gsi(self) -> None:
@@ -473,22 +527,23 @@ class PaginaTornei(Pagina):
         self.ctx.appunti.imposta(testo)
         self.ctx.messaggio.emit(self.ctx.t("tornei_gsi_copiata"))
 
-    def _scegli_screenshot(self) -> str:
-        percorso, _filtro = QFileDialog.getOpenFileName(self, self.ctx.t("tornei_schermata"), "", "*.png *.jpg *.jpeg")
-        return percorso
-
-    def _scelta_schermata(self) -> None:
-        percorso = self.scegli_screenshot()
-        if percorso:
-            self.schermata = percorso
-            self.nome_schermata.setText(percorso.replace("\\", "/").rsplit("/", 1)[-1])
+    def _imposta_avversario(self) -> None:
+        testo = self.avversario.text()
+        self.ctx.esecutore.esegui(lambda: self.tornei.imposta_avversario(testo), lambda _e: self.giro_match(), self._errore)
 
     def _invia_punteggio(self) -> None:
-        mio, loro, schermata = self.mio.value(), self.loro.value(), self.schermata
-        if not schermata:
-            self.esito.setText(self.ctx.t("tornei_schermata_manca"))
-            return
-        self.ctx.esecutore.esegui(lambda: self.tornei.punteggio_manuale(mio, loro, schermata), lambda _e: (self.giro_match(), self.ctx.messaggio.emit(self.ctx.t("tornei_punteggio_partito"))), self._errore)
+        mio, loro, link, avversario = self.mio.value(), self.loro.value(), self.link_schermata.text(), self.avversario.text()
 
-    def _conferma(self, esito: str) -> None:
-        self.ctx.esecutore.esegui(lambda: self.tornei.punteggio_conferma(esito), lambda _e: self.giro_match(), self._errore)
+        def lavoro():
+            if avversario.strip():
+                self.tornei.imposta_avversario(avversario)
+            return self.tornei.punteggio_manuale(mio, loro, link)
+
+        self.ctx.esecutore.esegui(lavoro, lambda _e: (self.giro_match(), self.ctx.messaggio.emit(self.ctx.t("tornei_punteggio_partito"))), self._errore)
+
+    def _conferma(self) -> None:
+        self.ctx.esecutore.esegui(self.tornei.punteggio_conferma, lambda _e: self.ctx.messaggio.emit(self.ctx.t("tornei_punteggio_confermato")), self._errore)
+
+    def _contesta(self) -> None:
+        motivo = self.motivo.text()
+        self.ctx.esecutore.esegui(lambda: self.tornei.punteggio_contesta(motivo), lambda _e: self.ctx.messaggio.emit(self.ctx.t("tornei_punteggio_contestato")), self._errore)

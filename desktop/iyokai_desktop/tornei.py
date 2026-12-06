@@ -1,10 +1,12 @@
 """
 desktop/iyokai_desktop/tornei.py
 ================================
-Il modulo Tornei del Desktop (D166): accensione con consenso (documenti da leggere e accettare a ogni volta), codice del torneo,
-match corrente, classifica, registrazione integrale della partita (pezzi che restano sul PC, impronte al servizio, caricamento
-solo a richiesta) e punteggio (fonte ufficiale o capitano). Tutto spento di base, spento da solo alla scadenza, niente di
-nascosto: lo stato per gli indicatori sempre visibili è `indicatori()`. L'anticheat non fa niente (in arrivo).
+Il modulo Tornei del Desktop (D166), sulle rotte `/api/ac/` del bot (D164). Si accende prima qui (documenti del programma letti,
+«Accetto», durata), poi per ogni torneo col consenso del servizio (documenti del torneo letti, «Accetto»); lo stesso per la
+registrazione. Codice del torneo, match attivo, classifica, registrazione integrale (i pezzi restano sul PC, al servizio vanno
+solo le impronte SHA-256; il caricamento parte solo se il servizio ne ha una richiesta) e punteggio (fonte ufficiale o capitano).
+Tutto spento di base, spento da solo alla scadenza, niente di nascosto: lo stato per gli indicatori sempre visibili è `indicatori()`.
+L'anticheat non fa niente (in arrivo).
 Funzioni coperte: SPEC D.17
 Dipende da: moduli.py, tornei_registrazione.py, tornei_punteggio.py, servizio.py
 """
@@ -13,24 +15,35 @@ from __future__ import annotations
 
 import re
 import time
-from pathlib import Path
+from datetime import datetime, timezone
 
 from . import clip, moduli as _moduli, tornei_punteggio, tornei_registrazione
 from .clip import ErroreClip
-from .moduli import DURATE_S, GestoreModuli, ErroreModulo
+from .moduli import DURATE_S, ErroreModulo, GestoreModuli
 from .servizio import ErroreServizio
 from .tornei_registrazione import Archivio, Registrazione
 
-_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+_VERSIONE = re.compile(r"^[A-Za-z0-9_.:-]{1,80}$")
 _TIPO = re.compile(r"^[a-z0-9_.-]{1,40}$")
-_VERSIONE = re.compile(r"^[A-Za-z0-9_.-]{1,40}$")
-MAX_DOCUMENTI, MAX_TESTO_DOCUMENTO, MAX_REGOLAMENTO = 10, 300_000, 100_000
-STATI_MATCH = ("in_attesa", "in_corso", "finito")
-INTERVALLO_RICHIESTA_S = 30  # ogni quanto si chiede al servizio se un moderatore vuole la registrazione
+_MODULI_SERVER = ("tornei", "registrazione")
+MAX_DOCUMENTI, MAX_TESTO_DOCUMENTO = 10, 300_000
+CONSENSO_MIN, CONSENSO_MAX = 10, 480  # minuti che il servizio accetta per un consenso
+RETENZIONE_GIORNI = 30  # i pezzi restano sul PC almeno fin qui (il servizio non dà una data di fine revisione)
+DURATA_STIMATA_S = 2 * 3600  # per controllare lo spazio prima di partire
+INTERVALLO_RICHIESTE_S = 60  # ogni quanto si chiede se il servizio vuole una registrazione
+INTERVALLO_CLASSIFICA_S = 30
+MAX_RICHIESTE_PER_GIRO = 20
+_GIOCO_CS2 = re.compile(r"cs2|counter.?strike|csgo", re.I)
 
 
 def _non_valida() -> ErroreServizio:
     return ErroreServizio("risposta_non_valida")
+
+
+def _intero(valore) -> int:
+    if isinstance(valore, bool) or not isinstance(valore, int) or not 0 <= valore < 2 ** 53:
+        raise _non_valida()
+    return valore
 
 
 def _testo(valore, massimo: int, obbligatorio: bool = True) -> str:
@@ -39,47 +52,47 @@ def _testo(valore, massimo: int, obbligatorio: bool = True) -> str:
     return valore[:massimo]
 
 
-def documenti_validi(grezzi) -> list[dict]:
-    """I documenti dal servizio, puliti: `[{tipo, versione, titolo, testo}]`. Testo solo semplice (si mostra come testo, mai come HTML)."""
-    if not isinstance(grezzi, list) or not 0 < len(grezzi) <= MAX_DOCUMENTI:
+def epoca(testo) -> float:
+    """Una data ISO del servizio (`scade_il`) in secondi di orologio. Senza fuso si intende UTC."""
+    try:
+        data = datetime.fromisoformat(str(testo).replace("Z", "+00:00"))
+    except ValueError:
+        raise _non_valida() from None
+    return (data if data.tzinfo else data.replace(tzinfo=timezone.utc)).timestamp()
+
+
+def dichiarazione_valida(grezza) -> dict:
+    """La dichiarazione del servizio, pulita: `{versione, documenti: [{tipo, testo}], partner, giorni}`. Testo semplice, mai HTML."""
+    if not isinstance(grezza, dict) or not _VERSIONE.match(str(grezza.get("versione", ""))):
         raise _non_valida()
-    puliti = []
-    for d in grezzi:
-        if not isinstance(d, dict) or not _TIPO.match(str(d.get("tipo", ""))) or not _VERSIONE.match(str(d.get("versione", ""))):
+    doc = grezza.get("documenti") if isinstance(grezza.get("documenti"), dict) else {}
+    if len(doc) > MAX_DOCUMENTI:
+        raise _non_valida()
+    documenti = []
+    for tipo, testo in doc.items():
+        if not _TIPO.match(str(tipo)) or not isinstance(testo, str):
             raise _non_valida()
-        puliti.append({"tipo": d["tipo"], "versione": str(d["versione"]), "titolo": _testo(d.get("titolo"), 200), "testo": _testo(d.get("testo"), MAX_TESTO_DOCUMENTO)})
-    return puliti
+        if testo.strip():
+            documenti.append({"tipo": str(tipo), "testo": testo[:MAX_TESTO_DOCUMENTO]})
+    partner = grezza.get("partner") if isinstance(grezza.get("partner"), list) else []
+    giorni = grezza.get("giorni")
+    return {
+        "versione": str(grezza["versione"]), "documenti": documenti, "partner": [str(p)[:60] for p in partner[:20]],
+        "giorni": giorni if isinstance(giorni, int) and not isinstance(giorni, bool) and 0 < giorni <= 3650 else 0,
+    }
 
 
-def match_valido(grezzo) -> dict:
-    """Il match corrente dal servizio, pulito."""
+def torneo_valido(grezzo) -> dict:
+    """Un torneo di `/api/ac/tornei` (o del codice), pulito: `{id, nome, gioco, regole, match_attivo, dichiarazione}`."""
     if not isinstance(grezzo, dict):
         raise _non_valida()
-    m = grezzo.get("match") if isinstance(grezzo.get("match"), dict) else None
-    if m is None:
-        return {}
-    if not _ID.match(str(m.get("id", ""))) or m.get("stato") not in STATI_MATCH:
-        raise _non_valida()
-    reg = m.get("registrazione") if isinstance(m.get("registrazione"), dict) else {}
-    pun = m.get("punteggio") if isinstance(m.get("punteggio"), dict) else {}
-
-    def numero(v):
-        return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 else None
-
-    avversari = m.get("avversari")
+    match = grezzo.get("match_attivo")
+    if isinstance(match, dict):
+        match = match.get("id")
     return {
-        "id": str(m["id"]), "stato": m["stato"], "turno": str(m.get("turno") or "")[:60], "inizio": numero(m.get("inizio")),
-        "avversari": [str(a)[:60] for a in avversari[:20]] if isinstance(avversari, list) else [],
-        "registrazione": {
-            "attiva": bool(reg.get("attiva")), "microfono": bool(reg.get("microfono")), "carica_sempre": bool(reg.get("carica_sempre")),
-            "durata_massima_s": min(max(int(reg.get("durata_massima_s") or 3600), 600), 4 * 3600) if isinstance(reg.get("durata_massima_s", 3600), (int, float)) else 3600,
-            "finestra_fino": numero(reg.get("finestra_fino")), "carica_entro": numero(reg.get("carica_entro")),
-        },
-        "punteggio": {
-            "fonte": pun.get("fonte") if pun.get("fonte") in tornei_punteggio.FONTI else "manuale",
-            "proposto": [int(x) for x in pun["proposto"][:2]] if isinstance(pun.get("proposto"), list) and len(pun["proposto"]) == 2 and all(isinstance(x, int) for x in pun["proposto"]) else None,
-            "da_confermare": bool(pun.get("da_confermare")),
-        },
+        "id": _intero(grezzo.get("id")), "nome": _testo(grezzo.get("nome"), 100), "gioco": _testo(grezzo.get("gioco"), 60),
+        "regole": _testo(grezzo.get("regole") or "", 100_000, False), "match_attivo": _intero(match) if match is not None else None,
+        "dichiarazione": dichiarazione_valida(grezzo.get("dichiarazione")),
     }
 
 
@@ -92,14 +105,20 @@ class Tornei:
         self.moduli = gestore or GestoreModuli(ora)
         self.moduli.osserva(self._spento)
         self._ricevitore_di = ricevitore_di
-        self.proposto: dict | None = None  # il torneo trovato col codice, in attesa di documenti accettati
+        self.elenco: list[dict] = []  # i tornei della persona (dall'ultima lettura)
+        self.proposto: dict | None = None  # il torneo scelto, in attesa dei documenti accettati
         self.torneo: dict | None = None
-        self.match: dict = {}
+        self.match: dict = {}  # `{id}` del match attivo, o vuoto
+        self.ultimo_match: int | None = None  # per confermare o contestare un punteggio anche a match chiuso
         self._registrazione: Registrazione | None = None
         self._ricevitore = None
-        self._classifica: tuple[dict | None, str | None] = (None, None)
-        self._ultima_richiesta = 0.0
-        self.microfono_accettato = False  # la persona ha accettato il microfono chiesto dal regolamento (di base no)
+        self._classifica: dict | None = None
+        self._ultima_classifica = self._ultime_richieste = 0.0
+        self._consensi_server: dict[str, int] = {}  # modulo -> torneo con il consenso dato al servizio
+        self._da_revocare: list[tuple[int, str]] = []
+        self.microfono_accettato = False  # di base no: solo se la persona lo sceglie
+        self.avversario_id: int | None = None
+        self.finale_in_attesa: dict | None = None  # punteggio del gioco arrivato senza sapere chi è l'avversario
         self.punteggio_inviato: dict | None = None
         self.errore_punteggio: str | None = None
 
@@ -111,27 +130,19 @@ class Tornei:
         return Archivio(self.p.clip_base_buffer(), self._ora)
 
     # ------------------------------------------------ moduli: accendere, spegnere
-    def documenti_modulo(self, modulo: str) -> list[dict]:
-        """I documenti del modulo da mostrare PRIMA di accenderlo. L'anticheat non ne ha ancora: errore `anticheat_in_arrivo`."""
-        if modulo == "anticheat" and not _moduli.ANTICHEAT_DISPONIBILE:
-            raise ErroreModulo("anticheat_in_arrivo")
-        return documenti_validi(self._servizio().moduli_documenti(modulo))
+    def _accendi_modulo(self, modulo: str, scadenza: float, durata_s: int) -> None:
+        self.moduli.accendi(modulo, scadenza, durata_s)
 
-    def accendi(self, modulo: str, documenti: list[dict], accettati: list[tuple[str, str]], durata_s: int, torneo_id: str | None = None) -> None:
+    def accendi(self, modulo: str, durata_s: int) -> None:
         """
-        Accende il modulo per `durata_s`. `accettati`: (tipo, versione) di OGNI documento mostrato (la persona li ha letti in fondo
-        e ha scelto «Accetto»). Errori: `anticheat_in_arrivo`, `registrazione_senza_tornei`, `durata_non_valida`, `documenti_non_accettati`.
+        Primo passo: la persona ha letto i documenti del programma e ha scelto «Accetto» e la durata. Il modulo Tornei si accende qui,
+        la registrazione subito dopo aver scelto un torneo (`accendi_registrazione`). Errori: `anticheat_in_arrivo`, `durata_non_valida`.
         """
-        if modulo == "anticheat" and not _moduli.ANTICHEAT_DISPONIBILE:
-            raise ErroreModulo("anticheat_in_arrivo")
-        if modulo == "registrazione" and not self.moduli.acceso("tornei"):
+        if modulo == "registrazione":
             raise ErroreModulo("registrazione_senza_tornei")
-        if durata_s not in DURATE_S and not (torneo_id and 60 <= durata_s <= _moduli.DURATA_MASSIMA_S):
+        if durata_s not in DURATE_S:
             raise ErroreModulo("durata_non_valida")
-        if {(d["tipo"], d["versione"]) for d in documenti} != {tuple(a) for a in accettati} or not documenti:
-            raise ErroreModulo("documenti_non_accettati")
-        consenso = self._servizio().moduli_consenso(modulo, documenti, durata_s, torneo_id)
-        self.moduli.accendi(modulo, consenso, durata_s)
+        self._accendi_modulo(modulo, self._ora() + durata_s, durata_s)
 
     def spegni(self, modulo: str) -> None:
         self.moduli.spegni(modulo)
@@ -141,12 +152,29 @@ class Tornei:
         self.moduli.spegni_tutto()
 
     def _spento(self, modulo: str, motivo: str) -> None:
+        torneo = self._consensi_server.pop(modulo, None)
+        if torneo is not None and motivo != "scaduto":
+            self._da_revocare.append((torneo, modulo))  # la persona ha spento: anche il servizio lo deve sapere (`revoca_pendenti`)
         if modulo == "registrazione":
             self.registrazione_ferma()
         if modulo == "tornei":
             self._ferma_ricevitore()
             self.proposto = self.torneo = None
-            self.match, self._classifica = {}, (None, None)
+            self.match, self._classifica, self.avversario_id = {}, None, None
+
+    def revoca_pendenti(self) -> int:
+        """Dice al servizio che la persona ha spento (rete: da un filo di lavoro). Ritorna quante revoche sono partite."""
+        fatte = 0
+        while self._da_revocare:
+            torneo, modulo = self._da_revocare[0]
+            try:
+                self._servizio().ac_revoca(torneo, modulo)
+            except ErroreServizio as errore:
+                if errore.codice == "rete_non_raggiungibile":
+                    break  # si riprova al prossimo giro; il consenso scade comunque da solo
+            self._da_revocare.pop(0)
+            fatte += 1
+        return fatte
 
     def controlla(self) -> list[str]:
         """Ogni secondo o due: spegne i moduli scaduti. Ritorna quali si sono spenti ora."""
@@ -159,99 +187,152 @@ class Tornei:
         fuori["anticheat"]["disponibile"] = _moduli.ANTICHEAT_DISPONIBILE
         return fuori
 
-    # ------------------------------------------------ codice e torneo
+    # ------------------------------------------------ torneo: elenco, codice, consenso del servizio
+    def tornei_della_persona(self) -> list[dict]:
+        """I tornei a cui la persona è iscritta (`GET /api/ac/tornei`)."""
+        grezzi = self._servizio().ac_tornei()
+        if not isinstance(grezzi, list) or len(grezzi) > 200:
+            raise _non_valida()
+        self.elenco = [torneo_valido(t) for t in grezzi]
+        return self.elenco
+
+    def scegli_torneo(self, torneo_id: int) -> dict:
+        """Sceglie uno dei tornei dell'elenco: ritorna i suoi documenti da leggere. Errore: `nessun_torneo`."""
+        if not self.moduli.acceso("tornei"):
+            raise ErroreModulo("modulo_spento")
+        trovato = next((t for t in self.elenco if t["id"] == torneo_id), None)
+        if trovato is None:
+            raise ErroreModulo("nessun_torneo")
+        self.proposto = trovato
+        return trovato
+
     def entra_con_codice(self, codice: str) -> dict:
-        """Cerca il torneo dal codice del briefing. Si diventa «dentro» solo con `conferma_torneo`. Errori del servizio: codice non valido o scaduto."""
+        """Il codice del briefing: iscrive e dà i documenti del torneo. Errori: `codice_non_valido`, quelli del servizio (404, 429)."""
+        if not self.moduli.acceso("tornei"):
+            raise ErroreModulo("modulo_spento")
         pulito = (codice or "").strip()
         if not re.fullmatch(r"[A-Za-z0-9-]{4,40}", pulito):
             raise ErroreModulo("codice_non_valido")
-        r = self._servizio().torneo_codice(pulito, self.moduli.intestazione("tornei"))
+        r = self._servizio().ac_codice(pulito)
         t = r.get("torneo") if isinstance(r, dict) else None
-        if not isinstance(t, dict) or not _ID.match(str(t.get("id", ""))):
+        if not isinstance(t, dict):
             raise _non_valida()
-        self.proposto = {
-            "torneo": {"id": str(t["id"]), "nome": _testo(t.get("nome"), 100), "gioco": _testo(t.get("gioco"), 60), "pubblico": bool(t.get("pubblico")), "stato": str(t.get("stato") or "")[:30]},
-            "documenti": documenti_validi(r.get("documenti")), "regolamento": _testo(r.get("regolamento") or "", MAX_REGOLAMENTO, False),
-            "dashboard": _testo(r.get("dashboard") or "", 300, False),
-        }
-        return self.proposto
+        trovato = torneo_valido({"id": t.get("id"), "nome": t.get("nome"), "gioco": t.get("gioco"), "dichiarazione": r.get("dichiarazione")})
+        self.elenco = [x for x in self.elenco if x["id"] != trovato["id"]] + [trovato]
+        self.proposto = trovato
+        return trovato
 
-    def conferma_torneo(self, accettati: list[tuple[str, str]]) -> dict:
-        """La persona ha accettato i documenti del server e del torneo: nuovo consenso legato al torneo (resta la scadenza scelta)."""
+    def _consenso_server(self, modulo: str, torneo: dict, versione: str, scadenza_massima: float) -> float:
+        """Dà il consenso al servizio per quel torneo e modulo. Ritorna la scadenza (la più vicina tra la nostra e la sua)."""
+        if versione != torneo["dichiarazione"]["versione"]:
+            raise ErroreModulo("documenti_non_accettati")
+        minuti = int((scadenza_massima - self._ora()) // 60)
+        if minuti < CONSENSO_MIN:
+            raise ErroreModulo("durata_non_valida")
+        minuti = min(minuti, CONSENSO_MAX)
+        risposta = self._servizio().ac_consenso(torneo["id"], versione, modulo, minuti, False)
+        server = epoca(risposta.get("scade_il") if isinstance(risposta, dict) else None)
+        self._consensi_server[modulo] = torneo["id"]
+        return min(scadenza_massima, server)
+
+    def conferma_torneo(self, versione: str) -> dict:
+        """La persona ha letto e accettato i documenti del torneo (di quella `versione`): consenso al servizio per il modulo Tornei."""
         if self.proposto is None:
             raise ErroreModulo("nessun_torneo")
-        restante = self.moduli.restante("tornei")
-        if restante < 60:
+        scadenza = self.moduli.scadenza("tornei")
+        if scadenza is None:
             raise ErroreModulo("modulo_spento")
-        self.accendi("tornei", self.proposto["documenti"], accettati, restante, self.proposto["torneo"]["id"])
+        fine = self._consenso_server("tornei", self.proposto, versione, scadenza)
+        self._accendi_modulo("tornei", fine, int(fine - self._ora()) + 1)
         self.torneo, self.proposto = self.proposto, None
+        self.match, self._classifica, self.avversario_id = {}, None, None
         return self.torneo
+
+    def accendi_registrazione(self, versione: str, durata_s: int) -> None:
+        """
+        Accende la registrazione (documenti del programma e del torneo letti, «Accetto», durata). Serve il modulo Tornei con un torneo.
+        Errori: `registrazione_senza_tornei`, `nessun_torneo`, `durata_non_valida`, `documenti_non_accettati`.
+        """
+        if not self.moduli.acceso("tornei"):
+            raise ErroreModulo("registrazione_senza_tornei")
+        if self.torneo is None:
+            raise ErroreModulo("nessun_torneo")
+        if durata_s not in DURATE_S:
+            raise ErroreModulo("durata_non_valida")
+        limite = min(self._ora() + durata_s, self.moduli.scadenza("tornei") or 0)
+        fine = self._consenso_server("registrazione", self.torneo, versione, limite)
+        self._accendi_modulo("registrazione", fine, durata_s)
 
     # ------------------------------------------------ match e classifica
     def match_corrente(self) -> dict:
-        """Il match di adesso (o `{}`), e subito si agisce: registrazione che parte e si ferma, punteggio ufficiale."""
+        """Il match attivo del torneo scelto (o `{}`), e subito si agisce: la registrazione parte e si ferma, si cerca il punteggio."""
         if self.torneo is None:
             raise ErroreModulo("nessun_torneo")
-        self.match = match_valido(self._servizio().torneo_match(self.torneo["torneo"]["id"], self.moduli.intestazione("tornei")))
+        self.tornei_della_persona()
+        mio = next((t for t in self.elenco if t["id"] == self.torneo["id"]), None)
+        attivo = mio["match_attivo"] if mio else None
+        self.match = {"id": attivo} if attivo is not None else {}
+        if attivo is not None:
+            if attivo != self.ultimo_match:  # un match nuovo: il punteggio e l'avversario di prima non valgono più
+                self.punteggio_inviato = self.finale_in_attesa = self.errore_punteggio = self.avversario_id = None
+            self.ultimo_match = attivo
         self._segui()
         return self.match
 
-    def classifica(self) -> dict | None:
-        """Risultati e classifica. Con l'ETag di prima il servizio può dire «non cambiato»: ritorna la copia che si ha."""
+    def classifica(self, forza: bool = False) -> dict | None:
+        """La classifica del torneo (righe con id, giocati, vittorie, pareggi, sconfitte, punti, differenza), al massimo ogni 30 secondi."""
         if self.torneo is None:
             raise ErroreModulo("nessun_torneo")
-        dati, etag = self._servizio().torneo_classifica(self.torneo["torneo"]["id"], self.moduli.intestazione("tornei"), self._classifica[1])
-        if dati is not None:
-            if not isinstance(dati, dict):
+        if forza or self._classifica is None or self._ora() - self._ultima_classifica >= INTERVALLO_CLASSIFICA_S:
+            dati = self._servizio().ac_classifica(self.torneo["id"])
+            if not isinstance(dati, dict) or not isinstance(dati.get("righe"), list):
                 raise _non_valida()
-            self._classifica = (dati, etag)
-        return self._classifica[0]
+            self._classifica, self._ultima_classifica = dati, self._ora()
+        return self._classifica
+
+    def regolamento(self) -> str:
+        """Il testo del regolamento: il documento «regolamento» del torneo, altrimenti le sue regole."""
+        if self.torneo is None:
+            return ""
+        for d in self.torneo["dichiarazione"]["documenti"]:
+            if d["tipo"] == "regolamento":
+                return d["testo"]
+        return self.torneo["regole"]
+
+    def fonte_ufficiale(self) -> bool:
+        """Il gioco del torneo manda il punteggio da solo (oggi: CS2)."""
+        return bool(self.torneo and _GIOCO_CS2.search(self.torneo["gioco"]))
 
     def _segui(self) -> None:
-        m = self.match
-        if not m:
-            return
-        if m["stato"] == "in_corso" and m["registrazione"]["attiva"] and self.moduli.acceso("registrazione") and not self.registrazione_in_corso():
-            if self.archivio().leggi(m["id"]) is None:
-                self.registrazione_avvia(m, self.microfono_accettato)
-        if m["stato"] == "finito" and self.registrazione_in_corso():
+        if self.match and self.moduli.acceso("registrazione") and not self.registrazione_in_corso() and self.archivio().leggi(str(self.match["id"])) is None:
+            self.registrazione_avvia(self.match["id"], self.microfono_accettato)
+        if not self.match and self.registrazione_in_corso():
             self.registrazione_ferma()
-        if m["stato"] == "in_corso" and m["punteggio"]["fonte"] == "gsi_cs2" and self._ricevitore is None:
+        if self.match and self.fonte_ufficiale() and self._ricevitore is None and self.punteggio_inviato is None:
             self._avvia_ricevitore()
-        if m["stato"] == "finito":
-            self._ferma_ricevitore()
+        if not self.match or self.punteggio_inviato is not None:
+            self._ferma_ricevitore()  # il punteggio è partito (o il match è chiuso): non si ascolta più
 
     # ------------------------------------------------ registrazione
     def registrazione_in_corso(self) -> bool:
         return self._registrazione is not None and self._registrazione.attiva()
 
-    def registrazione_avvia(self, match: dict, microfono_accettato: bool = False) -> None:
+    def registrazione_avvia(self, match_id: int, microfono_accettato: bool = False) -> None:
         """
-        Parte la registrazione del match: prima lo dice al servizio (che dà le date), poi ffmpeg. Il microfono solo se il regolamento
-        lo chiede E la persona l'ha accettato. Errori: `registrazione_spenta`, `ffmpeg_mancante`, `solo_windows`, `spazio_insufficiente`,
-        `tetto_registrazioni`.
+        Parte la registrazione del match (ffmpeg, pezzi sul PC). Il microfono solo se la persona l'ha scelto e l'ha impostato nelle
+        clip. Errori: `registrazione_spenta`, `ffmpeg_mancante`, `solo_windows`, `spazio_insufficiente`, `tetto_registrazioni`.
         """
         if not self.moduli.acceso("registrazione"):
             raise ErroreModulo("registrazione_spenta")
-        reg, i = match["registrazione"], self.p.imp.clip()
-        usa_microfono = bool(reg["microfono"] and microfono_accettato and i["microfono"])
+        i = self.p.imp.clip()
+        usa_microfono = bool(microfono_accettato and i["microfono"])
         strumenti = self.p.clip_strumenti()
         codificatore = clip.scegli_codificatore(strumenti.codificatori(), i["codificatore"])
         audio_pc = i["audio_pc"] or None
-        consenso = self.moduli.intestazione("registrazione")
-        risposta = self._servizio().registrazione_avvia(match["id"], consenso, {
-            "qualita": f"{tornei_registrazione.ALTEZZA}p{tornei_registrazione.FPS}", "kbps": tornei_registrazione.KBPS,
-            "tracce": [t for t, usata in (("gioco", bool(audio_pc)), ("microfono", usa_microfono)) if usata],
-        })
-        riga = risposta if isinstance(risposta, dict) else {}
-        finestra = riga.get("finestra_fino") if isinstance(riga.get("finestra_fino"), (int, float)) else reg["finestra_fino"]
-        entro = riga.get("carica_entro") if isinstance(riga.get("carica_entro"), (int, float)) else reg["carica_entro"]
-        if finestra is None:
-            raise _non_valida()  # senza la fine della finestra di revisione non si sa quanto tenere i pezzi
         if self._registrazione is None:
             self._registrazione = Registrazione(self.archivio(), strumenti.ffmpeg, spazio=self.p._spazio_libero, ora=self._ora)
         self._registrazione.avvia(
-            match["id"], self.torneo["torneo"]["id"] if self.torneo else "", codificatore, reg["durata_massima_s"], float(finestra), entro,
+            str(match_id), str(self.torneo["id"]) if self.torneo else "", codificatore, DURATA_STIMATA_S, self._ora() + RETENZIONE_GIORNI * 86400, None,
             audio_pc, i["microfono"] or None if usa_microfono else None, i["fonte"], i["monitor"], None, self.p.imp.tornei()["tetto_gb"],
         )
 
@@ -262,44 +343,52 @@ class Tornei:
             self._manda_impronte(match_id)
 
     def _manda_impronte(self, match_id: str) -> None:
-        consenso = self.moduli.consenso_id("registrazione")
-        if consenso:
-            tornei_registrazione.invia_impronte(self.archivio(), match_id, self._servizio(), consenso)
+        tornei_registrazione.invia_impronte(self.archivio(), match_id, self._servizio())
 
     def tick(self) -> None:
-        """Ogni pochi secondi: chiude i pezzi finiti, ne manda le impronte, chiede se un moderatore vuole la registrazione."""
+        """Ogni pochi secondi: chiude i pezzi finiti e ne manda le impronte; ogni minuto chiede se il servizio vuole una registrazione."""
         if self._registrazione is not None and self._registrazione.match_id:
             self._registrazione.tick()
             self._manda_impronte(self._registrazione.match_id)
-        if self.match and self.moduli.acceso("registrazione") and self._ora() - self._ultima_richiesta >= INTERVALLO_RICHIESTA_S:
-            self._ultima_richiesta = self._ora()
-            self.controlla_richiesta(self.match["id"])
+        if self._da_revocare:
+            self.revoca_pendenti()
+        if self.moduli.acceso("registrazione") and self._ora() - self._ultime_richieste >= INTERVALLO_RICHIESTE_S:
+            self._ultime_richieste = self._ora()
+            self.controlla_richieste()
 
-    def controlla_richiesta(self, match_id: str) -> dict | None:
-        """Un moderatore ha chiesto la registrazione? Si ricorda nel manifesto (con la scadenza di caricamento). Ritorna la richiesta."""
-        archivio = self.archivio()
+    def controlla_richieste(self) -> int:
+        """Per ogni registrazione chiusa e non ancora caricata: c'è una richiesta del servizio? Si ricorda nel manifesto. Ritorna quante."""
+        archivio, trovate = self.archivio(), 0
+        for m in [m for m in archivio.elenco() if m.get("stato") == "chiusa" and not m.get("completata")][:MAX_RICHIESTE_PER_GIRO]:
+            if self.controlla_richiesta(m["match_id"], archivio):
+                trovate += 1
+        return trovate
+
+    def controlla_richiesta(self, match_id: str, archivio: Archivio | None = None) -> dict | None:
+        """La richiesta del servizio per quel match (di un moderatore o del regolamento), salvata nel manifesto. `None` se non c'è."""
+        archivio = archivio or self.archivio()
         manifesto = archivio.leggi(match_id)
         if manifesto is None:
             return None
-        r = self._servizio().registrazione_richiesta(match_id, self.moduli.intestazione("registrazione")).get("richiesta")
-        if isinstance(r, dict) and _ID.match(str(r.get("id", ""))) and isinstance(r.get("scadenza"), (int, float)):
-            richiesta = {"id": str(r["id"]), "scadenza": float(r["scadenza"]), "motivo": str(r.get("motivo") or "")[:200]}
-            if not manifesto.get("richiesta") or manifesto["richiesta"].get("id") != richiesta["id"]:
-                archivio.segna(match_id, richiesta=richiesta)
-            return richiesta
-        if manifesto.get("richiesta") is None and self.match.get("registrazione", {}).get("carica_sempre") and manifesto.get("stato") == "chiusa":
-            fine = manifesto.get("carica_entro") or self._ora() + 24 * 3600
-            archivio.segna(match_id, richiesta={"id": "fase", "scadenza": float(fine), "motivo": ""})  # la fase lo vuole sempre
-            return archivio.leggi(match_id)["richiesta"]
-        return manifesto.get("richiesta")
+        r = self._servizio().ac_richiesta(int(match_id))
+        if r is None:
+            return manifesto.get("richiesta")
+        if r.get("stato") not in ("in_attesa", "completata", "segnalata"):
+            raise _non_valida()
+        richiesta = {"stato": r["stato"], "scadenza": epoca(r.get("scade_il")), "motivo": str(r.get("motivo") or "")[:200], "problema": str(r.get("problema") or "")[:20]}
+        archivio.segna(match_id, richiesta=richiesta, **({"completata": True} if r["stato"] == "completata" else {}))
+        return richiesta
 
     def carica(self, match_id: str, avanzamento=None, fermati=None) -> dict:
-        """Carica i pezzi della registrazione (solo con una richiesta aperta). Errori: `registrazione_spenta`, `nessuna_richiesta`, quelli di `carica`."""
+        """Carica i pezzi della registrazione (solo con una richiesta in attesa). Errori: `registrazione_spenta`, `nessuna_richiesta`, quelli di `carica`."""
+        if not self.moduli.acceso("registrazione"):
+            raise ErroreClip("registrazione_spenta")
         archivio = self.archivio()
         manifesto = archivio.leggi(match_id)
-        if manifesto is None or not manifesto.get("richiesta"):
+        richiesta = manifesto.get("richiesta") if manifesto else None
+        if not richiesta or richiesta.get("stato") != "in_attesa":
             raise ErroreClip("nessuna_richiesta")
-        return tornei_registrazione.carica(archivio, match_id, self._servizio(), self.moduli.intestazione("registrazione"), avanzamento, fermati)
+        return tornei_registrazione.carica(archivio, match_id, self._servizio(), avanzamento, fermati)
 
     def registrazioni(self) -> list[dict]:
         """Le registrazioni su questo PC: `{match_id, stato, pezzi, caricati, byte, finestra_fino, protetta, richiesta}` (per la pagina)."""
@@ -314,7 +403,7 @@ class Tornei:
         ]
 
     def elimina_registrazione(self, match_id: str) -> None:
-        """Errori: `registrazione_protetta` (prima della fine della finestra di revisione)."""
+        """Errori: `registrazione_protetta` (prima della fine della finestra di revisione o con una richiesta aperta)."""
         self.archivio().elimina(match_id)
 
     def ripulisci(self) -> list[str]:
@@ -348,26 +437,56 @@ class Tornei:
         if ricevitore is not None:
             ricevitore.ferma()
 
+    def _mio_id(self) -> int:
+        return int(self._servizio().io()["utente"])
+
+    def imposta_avversario(self, avversario: str) -> None:
+        """L'id Discord dell'avversario (il servizio non lo dà ancora al programma). Se un punteggio del gioco aspettava, parte ora."""
+        testo = str(avversario).strip()
+        if not re.fullmatch(r"\d{15,20}", testo):
+            raise ErroreModulo("avversario_non_valido")
+        self.avversario_id = int(testo)
+        if self.finale_in_attesa is not None:
+            dati, self.finale_in_attesa = self.finale_in_attesa, None
+            self._punteggio_ufficiale(dati)
+
     def _punteggio_ufficiale(self, dati: dict) -> None:
-        """Dal ricevitore (un altro filo): il gioco dice che la partita è finita; il servizio riceve il punteggio."""
+        """Dal ricevitore (un altro filo): il gioco dice che la partita è finita; il servizio riceve il punteggio con le due squadre."""
         if not self.match or not self.moduli.acceso("tornei"):
             return
+        if self.avversario_id is None:
+            self.finale_in_attesa, self.errore_punteggio = dati, "avversario_sconosciuto"
+            return
         try:
-            self._servizio().punteggio_ufficiale(self.match["id"], self.moduli.intestazione("tornei"), dati)
-            self.punteggio_inviato = dati
+            mio, loro = self._mio_id(), self.avversario_id
+            squadre = {dati["lato"]: mio, ("t" if dati["lato"] == "ct" else "ct"): loro}
+            self._servizio().ac_risultato_ufficiale(self.match["id"], dati["nome_fonte"], dati["payload"], squadre)
+            self.punteggio_inviato, self.errore_punteggio = {"fonte": "ufficiale", "mio": dati["mio"], "avversario": dati["avversario"]}, None
         except (ErroreServizio, ErroreModulo) as errore:
             self.errore_punteggio = errore.codice
 
     def punteggio_manuale(self, mio, avversario, screenshot: str) -> dict:
-        """Il capitano scrive il punteggio e allega la schermata; l'avversario poi conferma. Errori: `punteggio_non_valido`, `nessun_match`."""
-        if not self.match:
+        """
+        Il capitano scrive il punteggio e incolla l'indirizzo della schermata (un allegato di Discord); l'avversario poi conferma.
+        Errori: `punteggio_non_valido`, `nessun_match`, `avversario_sconosciuto`, `screenshot_non_valido`.
+        """
+        if not self.ultimo_match:
             raise ErroreModulo("nessun_match")
+        if self.avversario_id is None:
+            raise ErroreModulo("avversario_sconosciuto")
         a, b = tornei_punteggio.punteggio_valido(mio, avversario)
-        esito = self._servizio().punteggio_manuale(self.match["id"], self.moduli.intestazione("tornei"), a, b, screenshot)
-        self.punteggio_inviato = {"fonte": "manuale", "mio": a, "avversario": b}
+        esito = self._servizio().ac_risultato_capitano(self.ultimo_match, {str(self._mio_id()): a, str(self.avversario_id): b}, screenshot)
+        self.punteggio_inviato = {"fonte": "capitano", "mio": a, "avversario": b}
         return esito
 
-    def punteggio_conferma(self, esito: str) -> dict:
-        if not self.match:
+    def punteggio_conferma(self) -> dict:
+        if not self.ultimo_match:
             raise ErroreModulo("nessun_match")
-        return self._servizio().punteggio_conferma(self.match["id"], self.moduli.intestazione("tornei"), esito)
+        return self._servizio().ac_risultato_conferma(self.ultimo_match)
+
+    def punteggio_contesta(self, motivo: str) -> dict:
+        if not self.ultimo_match:
+            raise ErroreModulo("nessun_match")
+        if not motivo.strip():
+            raise ErroreModulo("motivo_mancante")
+        return self._servizio().ac_risultato_contesta(self.ultimo_match, motivo.strip())

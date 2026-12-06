@@ -4,7 +4,7 @@ desktop/iyokai_desktop/tornei_punteggio.py
 Il punteggio di fine partita (D166). Fonte ufficiale: lo stato che il gioco stesso manda (es. Game State Integration di CS2) a
 un ricevitore locale su 127.0.0.1, con un token segreto scelto dal programma e scritto nel file di configurazione del gioco
 (lo mette il giocatore). Mai la memoria del gioco, mai file del gioco letti di nascosto. Senza fonte ufficiale: punteggio e
-schermata del capitano, poi conferma dell'avversario (lo fa il servizio).
+l'indirizzo di una schermata (allegato di Discord) scritti dal capitano, poi conferma dell'avversario (lo fa il servizio).
 Funzioni coperte: SPEC D.17
 Dipende da: niente (solo libreria standard)
 """
@@ -19,7 +19,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 MAX_CORPO = 256 * 1024
 PUNTEGGIO_MASSIMO = 999
-FONTI = ("gsi_cs2",)
+FONTI = ("cs2_gsi",)  # i nomi delle fonti ufficiali che il servizio conosce
 
 
 def token_nuovo() -> str:
@@ -41,7 +41,7 @@ def testo_configurazione_gsi(porta: int, token: str) -> str:
 
 def estrai_cs2(dati: dict) -> dict | None:
     """
-    Dal JSON di CS2: `{fase, mappa, mio, avversario}` per la persona che gioca (non per chi guarda). `None` se manca qualcosa o se
+    Dal JSON di CS2: `{fase, mappa, lato, mio, avversario, payload}` (`lato`: `ct` o `t`; `payload`: solo `map` ridotto, quello che serve al servizio) per la persona che gioca (non per chi guarda). `None` se manca qualcosa o se
     il giocatore dello stato non è chi ha acceso il programma. Il lato è quello di adesso: il punteggio è già di chi sta da quel lato.
     """
     mappa = dati.get("map")
@@ -61,7 +61,9 @@ def estrai_cs2(dati: dict) -> dict | None:
         return None
     if not (0 <= mio <= PUNTEGGIO_MASSIMO and 0 <= avversario <= PUNTEGGIO_MASSIMO):
         return None
-    return {"fase": str(mappa.get("phase") or ""), "mappa": str(mappa.get("name") or "")[:60], "mio": mio, "avversario": avversario}
+    fase, nome = str(mappa.get("phase") or "")[:30], str(mappa.get("name") or "")[:60]
+    payload = {"map": {"phase": fase, "name": nome, "team_ct": {"score": int(mappa["team_ct"]["score"])}, "team_t": {"score": int(mappa["team_t"]["score"])}}}
+    return {"fase": fase, "mappa": nome, "lato": "ct" if squadra == "CT" else "t", "mio": mio, "avversario": avversario, "payload": payload}
 
 
 class RicevitoreGsi:
@@ -113,7 +115,7 @@ class RicevitoreGsi:
         stato = estrai_cs2(dati)
         if stato and stato["fase"] == "gameover" and not self._finito:
             self._finito = True
-            self._su_finale({"fonte": "gsi_cs2", "mio": stato["mio"], "avversario": stato["avversario"]})
+            self._su_finale({"nome_fonte": "cs2_gsi", "lato": stato["lato"], "payload": stato["payload"], "mio": stato["mio"], "avversario": stato["avversario"]})
         return True
 
     def avvia(self) -> None:

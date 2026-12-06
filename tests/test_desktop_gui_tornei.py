@@ -2,9 +2,10 @@
 tests/test_desktop_gui_tornei.py
 ================================
 TM voce 2 (#108, D166): la pagina «Tornei» di iYokai Desktop (PySide6, offscreen) contro il servizio finto. Moduli spenti di base;
-i documenti si leggono fino in fondo prima di «Accetto»; scelta della durata; codice del torneo, documenti del torneo, regolamento,
-match, classifica; indicatore sempre visibile (anche nel tray) con scadenza e «Registrazione in corso»; spegnimento automatico;
-registrazioni su questo PC (si caricano solo su richiesta, non si cancellano prima della fine della revisione); punteggio.
+i documenti si leggono fino in fondo prima di «Accetto»; scelta della durata; elenco dei tornei o codice, documenti del torneo (con
+il consenso al servizio), regolamento, match attivo, classifica; indicatore sempre visibile (anche nel tray) con scadenza e «Registrazione in corso»; spegnimento automatico;
+registrazioni su questo PC (si caricano solo se il servizio le chiede, non si cancellano prima della fine della revisione); punteggio
+(dal gioco, o scritto dal capitano con l'indirizzo della schermata su Discord), conferma e contestazione.
 """
 
 import os
@@ -27,20 +28,17 @@ from desktop.iyokai_desktop.impostazioni import LINGUE, Impostazioni  # noqa: E4
 from desktop.iyokai_desktop.libreria import Programma  # noqa: E402
 from desktop.iyokai_desktop.moduli import GestoreModuli  # noqa: E402
 from desktop.iyokai_desktop.testi import Testi  # noqa: E402
+from desktop.iyokai_desktop.servizio import ErroreServizio  # noqa: E402
 from desktop.iyokai_desktop.tornei import Tornei  # noqa: E402
 from desktop.iyokai_desktop.tornei_registrazione import Registrazione  # noqa: E402
-from tests.support.tornei_finto import ServizioTorneiFinto  # noqa: E402
+from tests.support.tornei_finto import AVVERSARIO, IO, ServizioTorneiFinto, iso, torneo  # noqa: E402
 
 T0 = 1_000_000.0
 
 
-class Lunga:
+def lunghi() -> dict:
     """Documenti lunghi: serve scorrere davvero."""
-
-    DOCUMENTI = [
-        {"tipo": "eula", "versione": "3", "titolo": "EULA del modulo", "testo": "\n".join(f"Riga {i} dell'EULA" for i in range(400))},
-        {"tipo": "privacy", "versione": "2", "titolo": "Privacy del modulo", "testo": "\n".join(f"Riga {i} della privacy" for i in range(400))},
-    ]
+    return {"regolamento": "\n".join(f"Riga {i} del regolamento" for i in range(400)), "privacy": "\n".join(f"Riga {i} della privacy" for i in range(400))}
 
 
 class Processo:
@@ -57,7 +55,7 @@ class Processo:
 @pytest.fixture
 def amb(tmp_path, qtbot):
     ora = [T0]
-    servizio = ServizioTorneiFinto(lambda: ora[0], documenti_modulo=Lunga.DOCUMENTI)
+    servizio = ServizioTorneiFinto(lambda: ora[0], tornei=[torneo(documenti=lunghi())])
     imp = Impostazioni(tmp_path / "cfg", None)
     imp.imposta_servizio("https://p.example")
     imp.salva_codice("dsk_prova")
@@ -89,19 +87,31 @@ def _leggi_tutto(amb):
         amb.qtbot.wait(20)
 
 
-def _accendi(amb, nome="tornei", durata=3600):
-    amb.p.righe[nome]["bottone"].click()
+def _accendi_tornei(amb, durata=3600):
+    amb.p.righe["tornei"]["bottone"].click()
     amb.p.durata.setCurrentIndex(amb.p.durata.findData(durata))
     _leggi_tutto(amb)
     amb.p.btn_accetto.click()
 
 
-def _dentro(amb):
-    _accendi(amb)
-    amb.p.codice.setText("VOLPE-2026")
-    amb.p.btn_codice.click()
+def _dentro(amb, durata=3600):
+    """Modulo acceso, torneo scelto dall'elenco, documenti del torneo accettati."""
+    _accendi_tornei(amb, durata)
+    amb.p.elenco_tornei.setCurrentRow(0)
+    amb.p.btn_scegli.click()
     _leggi_tutto(amb)
     amb.p.btn_accetto.click()
+
+
+def _accendi_registrazione(amb, durata=3600):
+    amb.p.righe["registrazione"]["bottone"].click()
+    amb.p.durata.setCurrentIndex(amb.p.durata.findData(durata))
+    _leggi_tutto(amb)
+    amb.p.btn_accetto.click()
+
+
+def _match(amb, id=42):
+    amb.servizio.tornei[0]["match_attivo"] = id
 
 
 # ------------------------------------------------------------ la pagina e i moduli spenti di base
@@ -115,51 +125,87 @@ def test_la_pagina_c_e_e_i_tre_moduli_sono_spenti(amb):
     assert amb.p.righe["anticheat"]["bottone"].text() == "In arrivo" and not amb.p.righe["anticheat"]["bottone"].isEnabled()
     assert amb.p.indicatore.isHidden() and not amb.p.pannello_codice.isVisible() and not amb.p.pannello_consenso.isVisible()
     assert not amb.p.timer_secondo.isActive()  # i timer partono solo nel programma vero
+    assert amb.servizio.chiamate == []
 
 
-def test_i_documenti_si_mostrano_come_testo_semplice(amb):
-    amb.servizio.documenti_modulo = [{"tipo": "eula", "versione": "1", "titolo": "E", "testo": "<b>grassetto</b><script>x</script>"}]
+def test_il_documento_del_programma_dice_cosa_fa_e_cosa_non_fa(amb):
     amb.p.righe["tornei"]["bottone"].click()
+    assert amb.p.elenco_documenti.count() == 1 and amb.p.consenso_titolo.text() == "Documenti da leggere: Tornei"
+    assert "NON fa" in amb.p.testo.toPlainText() and "non legge la memoria del gioco" in amb.p.testo.toPlainText()
+    amb.p.btn_annulla.click()
+    amb.p.righe["tornei"]["bottone"].click()
+    amb.p.btn_annulla.click()
+    assert amb.servizio.chiamate == [] and amb.t.moduli.attivi() == []  # leggere non accende e non chiama il servizio
+
+
+def test_i_documenti_del_torneo_si_mostrano_come_testo_semplice(amb):
+    amb.servizio.tornei[0]["dichiarazione"]["documenti"] = {"regolamento": "<b>grassetto</b><script>x</script>"}
+    _accendi_tornei(amb)
+    amb.p.elenco_tornei.setCurrentRow(0)
+    amb.p.btn_scegli.click()
     assert isinstance(amb.p.testo, QPlainTextEdit) and amb.p.testo.toPlainText() == "<b>grassetto</b><script>x</script>" and amb.p.testo.isReadOnly()
+    assert amb.p.elenco_documenti.item(0).text() == "Regolamento" and amb.p.elenco_documenti.item(1).text() == "Chi riceve i dati"
+    amb.p.elenco_documenti.setCurrentRow(1)
+    assert "Partner che ricevono dati: Acme." in amb.p.testo.toPlainText() and "90 giorni" in amb.p.testo.toPlainText()
 
 
 # ------------------------------------------------------------ consenso: leggere fino in fondo
 def test_accetto_si_sblocca_solo_dopo_aver_scorso_ogni_documento(amb):
-    amb.p.righe["tornei"]["bottone"].click()
-    assert amb.p.pannello_consenso.isVisible() and amb.p.elenco_documenti.count() == 2 and not amb.p.btn_accetto.isEnabled()
+    _accendi_tornei(amb)
+    amb.p.elenco_tornei.setCurrentRow(0)
+    amb.p.btn_scegli.click()
+    assert amb.p.pannello_consenso.isVisible() and amb.p.elenco_documenti.count() == 3 and not amb.p.btn_accetto.isEnabled()
     amb.p.btn_accetto.click()
-    assert not amb.t.moduli.acceso("tornei")  # nemmeno forzando il clic
+    assert amb.t.torneo is None  # nemmeno forzando il clic
     amb.qtbot.wait(20)
     barra = amb.p.testo.verticalScrollBar()
     assert barra.maximum() > 0 and not amb.p.btn_accetto.isEnabled()
     barra.setValue(barra.maximum())
-    assert not amb.p.btn_accetto.isEnabled()  # il primo letto, manca il secondo
+    assert not amb.p.btn_accetto.isEnabled()  # il primo letto, mancano gli altri
     amb.p.elenco_documenti.setCurrentRow(1)
     amb.qtbot.wait(20)
     barra = amb.p.testo.verticalScrollBar()
     barra.setValue(barra.maximum() // 2)
     assert not amb.p.btn_accetto.isEnabled()
     barra.setValue(barra.maximum())
+    assert not amb.p.btn_accetto.isEnabled()  # manca l'informativa
+    amb.p.elenco_documenti.setCurrentRow(2)
+    amb.qtbot.wait(20)
+    amb.p.testo.verticalScrollBar().setValue(amb.p.testo.verticalScrollBar().maximum())
     assert amb.p.btn_accetto.isEnabled()
 
 
-def test_accendere_chiede_la_durata_e_registra_le_versioni(amb):
-    _accendi(amb, durata=7200)
+def test_il_modulo_si_accende_con_la_durata_scelta_e_poi_si_sceglie_il_torneo(amb):
+    _accendi_tornei(amb, durata=7200)
     assert amb.t.moduli.acceso("tornei") and amb.t.moduli.restante("tornei") == 7200
-    assert ("consenso", "tornei", (("eula", "3"), ("privacy", "2")), 7200, None) in amb.servizio.chiamate
+    assert amb.servizio.chiamate[0] == ("tornei",) and not [c for c in amb.servizio.chiamate if c[0] == "consenso"]  # il consenso del servizio è col torneo
     assert amb.p.righe["tornei"]["stato"].text() == f"Acceso, si spegne alle {ora_locale(T0 + 7200)}" and amb.p.righe["tornei"]["bottone"].text() == "Spegni"
-    assert amb.p.pannello_codice.isVisible() and amb.p.righe["registrazione"]["bottone"].isEnabled() and not amb.p.pannello_consenso.isVisible()
+    assert amb.p.pannello_codice.isVisible() and amb.p.elenco_tornei.count() == 1 and "Coppa Volpe (CS2)" in amb.p.elenco_tornei.item(0).text()
+    assert not amb.p.righe["registrazione"]["bottone"].isEnabled() and not amb.p.pannello_consenso.isVisible()
+
+
+def test_scelto_il_torneo_il_servizio_riceve_la_versione_dei_documenti_letti(amb):
+    _dentro(amb)
+    assert [c for c in amb.servizio.chiamate if c[0] == "consenso"] == [("consenso", 5, "v7", "tornei", 60, False)]
+    assert amb.t.torneo["id"] == 5 and amb.p.pannello_torneo.isVisible() and not amb.p.pannello_codice.isVisible()
+    assert amb.p.righe["registrazione"]["bottone"].isEnabled()
 
 
 def test_annullare_non_accende_niente_e_ogni_accensione_richiede_di_nuovo_i_documenti(amb):
     amb.p.righe["tornei"]["bottone"].click()
     amb.p.btn_annulla.click()
     assert not amb.t.moduli.acceso("tornei") and not amb.p.pannello_consenso.isVisible()
-    _accendi(amb)
+    _dentro(amb)
     amb.p.righe["tornei"]["bottone"].click()  # spegne
     assert not amb.t.moduli.acceso("tornei")
-    _accendi(amb)
+    _dentro(amb)
     assert [c[0] for c in amb.servizio.chiamate].count("consenso") == 2
+
+
+def test_spegnere_dalla_pagina_avvisa_anche_il_servizio(amb):
+    _dentro(amb)
+    amb.p.righe["tornei"]["bottone"].click()
+    assert amb.servizio.revocati == [(5, "tornei")] and amb.t.torneo is None and not amb.p.pannello_torneo.isVisible()
 
 
 def test_l_anticheat_non_si_accende_dalla_pagina(amb):
@@ -167,10 +213,22 @@ def test_l_anticheat_non_si_accende_dalla_pagina(amb):
     assert not amb.p.pannello_consenso.isVisible() and amb.t.moduli.attivi() == [] and amb.servizio.chiamate == []
 
 
+# ------------------------------------------------------------ registrazione: consenso proprio
+def test_la_registrazione_ha_i_suoi_documenti_e_il_suo_consenso(amb):
+    _dentro(amb, 7200)
+    amb.p.righe["registrazione"]["bottone"].click()
+    assert amb.p.elenco_documenti.count() == 4 and amb.p.elenco_documenti.item(0).text() == "Registrazione delle partite"  # programma, regolamento, privacy, informativa
+    assert "restano SUL TUO PC" in amb.p.testo.toPlainText() and amb.p.durata.isVisible() and not amb.p.btn_accetto.isEnabled()
+    amb.p.btn_annulla.click()
+    _accendi_registrazione(amb, 3600)
+    assert amb.t.moduli.acceso("registrazione") and amb.t.moduli.restante("registrazione") == 3600
+    assert ("consenso", 5, "v7", "registrazione", 60, False) in amb.servizio.chiamate
+
+
 # ------------------------------------------------------------ indicatori sempre visibili
 def test_l_indicatore_e_nella_barra_della_finestra_e_dice_quando_si_spegne(amb):
     assert amb.p.indicatore.parent() is not None and amb.f.statusBar().isAncestorOf(amb.p.indicatore)
-    _accendi(amb, durata=1800)
+    _accendi_tornei(amb, durata=1800)
     assert amb.p.indicatore.isVisible() and amb.p.indicatore.text() == f"Modulo Tornei attivo — si spegne alle {ora_locale(T0 + 1800)}"
     amb.f.vai("home")  # visibile su ogni pagina
     assert amb.p.indicatore.isVisible()
@@ -178,9 +236,9 @@ def test_l_indicatore_e_nella_barra_della_finestra_e_dice_quando_si_spegne(amb):
 
 def test_registrazione_in_corso_si_vede(amb):
     _dentro(amb)
-    _accendi(amb, "registrazione", 3600)
+    _accendi_registrazione(amb)
     assert amb.p.indicatore.text().endswith(f"Registrazione attiva — si spegne alle {ora_locale(T0 + 3600)}")
-    amb.servizio.match = {"match": {"id": "m1", "stato": "in_corso", "registrazione": {"attiva": True}, "punteggio": {"fonte": "manuale"}}}
+    _match(amb)
     amb.p.giro_match()
     assert amb.t.registrazione_in_corso() and "Registrazione in corso" in amb.p.indicatore.text() and "Registrazione attiva" not in amb.p.indicatore.text()
 
@@ -188,7 +246,7 @@ def test_registrazione_in_corso_si_vede(amb):
 def test_il_tray_mostra_gli_stessi_moduli_anche_a_finestra_chiusa(amb):
     tray = Tray(amb.ctx)
     amb.p.indicatori_cambiati.connect(tray.imposta_moduli)
-    _accendi(amb, durata=1800)
+    _accendi_tornei(amb, durata=1800)
     assert f"Modulo Tornei attivo — si spegne alle {ora_locale(T0 + 1800)}" in tray.toolTip()
     amb.ora[0] += 1800
     amb.p.giro_secondo()
@@ -212,109 +270,138 @@ def test_alla_scadenza_si_spegne_da_solo_avvisa_e_la_dashboard_sparisce(amb):
 
 
 def test_il_programma_che_si_chiude_spegne_tutto(amb):
-    _accendi(amb)
+    _accendi_tornei(amb)
     amb.p.ferma()
     assert amb.t.moduli.attivi() == []
 
 
 # ------------------------------------------------------------ codice, documenti del torneo, dashboard
 def test_codice_sbagliato_mostra_l_errore_e_resta_fuori(amb):
-    _accendi(amb)
+    _accendi_tornei(amb)
     amb.p.codice.setText("ZZZZ-9999")
     amb.p.btn_codice.click()
-    assert "Nessun torneo con questo codice" in amb.p.esito.text() and amb.t.torneo is None and not amb.p.pannello_consenso.isVisible()
+    assert "Il codice non è valido, è scaduto o il torneo è chiuso" in amb.p.esito.text() and amb.t.torneo is None and not amb.p.pannello_consenso.isVisible()
     amb.p.codice.setText("a b")
     amb.p.btn_codice.click()
     assert "codice del torneo non è scritto bene" in amb.p.esito.text()
 
 
 def test_codice_giusto_documenti_del_torneo_poi_dashboard(amb):
-    _accendi(amb)
+    _accendi_tornei(amb)
     amb.p.codice.setText("VOLPE-2026")
     amb.p.btn_codice.click()
     assert amb.p.pannello_consenso.isVisible() and amb.p.consenso_titolo.text() == "Torneo: Coppa Volpe (CS2)" and not amb.p.durata.isVisible()
-    assert amb.p.elenco_documenti.count() == 1 and "Regolamento del torneo" in amb.p.elenco_documenti.item(0).text() and not amb.p.pannello_torneo.isVisible()
+    assert amb.p.elenco_documenti.count() == 3 and not amb.p.pannello_torneo.isVisible()
     _leggi_tutto(amb)
     amb.p.btn_accetto.click()
     assert amb.t.torneo is not None and amb.p.pannello_torneo.isVisible() and not amb.p.pannello_codice.isVisible()
-    assert amb.p.torneo_nome.text() == "Torneo: Coppa Volpe (CS2)" and "Regola uno" in amb.p.regolamento.toPlainText()
-    assert "Quarti — contro Volpi" in amb.p.match_testo.text() and amb.p.classifica.item(0).text().startswith("1  Volpi")
+    assert amb.p.torneo_nome.text() == "Torneo: Coppa Volpe (CS2)" and "Riga 3 del regolamento" in amb.p.regolamento.toPlainText()
+    assert amb.p.match_testo.text() == "Nessun match per ora." and amb.p.classifica.item(0).text() == f"1. {IO} — 6 punti (2 giocate, differenza 4)"
 
 
-def test_match_nessuno_e_classifica_vuota(amb):
+def test_il_match_attivo_si_vede_e_si_aggiorna(amb):
     _dentro(amb)
-    amb.servizio.match = {"match": None}
-    amb.servizio.classifica_dati = {"righe": []}
-    amb.t._classifica = (None, None)
+    _match(amb, 42)
     amb.p.btn_aggiorna.click()
-    assert amb.p.match_testo.text() == "Nessun match per ora." and amb.p.classifica.item(0).text() == "Ancora niente."
+    assert amb.p.match_testo.text() == "Match in corso: n. 42"
+    _match(amb, None)
+    amb.p.btn_aggiorna.click()
+    assert amb.p.match_testo.text() == "Nessun match per ora."
+
+
+def test_classifica_vuota(amb):
+    _dentro(amb)
+    amb.servizio.classifica_dati = {"righe": []}
+    amb.ora[0] += 31  # la classifica non si chiede più di ogni 30 secondi
+    amb.p.btn_aggiorna.click()
+    assert amb.p.classifica.count() == 1 and amb.p.classifica.item(0).text() == "Ancora niente."
 
 
 # ------------------------------------------------------------ registrazioni su questo PC
 def _una_registrazione(amb, richiesta=None):
     _dentro(amb)
-    _accendi(amb, "registrazione", 3600)
-    amb.servizio.match = {"match": {"id": "m1", "stato": "in_corso", "registrazione": {"attiva": True}, "punteggio": {"fonte": "manuale"}}}
+    _accendi_registrazione(amb)
+    _match(amb, 1)
     amb.p.giro_match()
-    cartella = amb.t.archivio().cartella("m1")
+    cartella = amb.t.archivio().cartella("1")
     for n in range(2):
         (cartella / f"pezzo_{n:06d}.ts").write_bytes(b"x" * 2000)
-    amb.servizio.match = {"match": {"id": "m1", "stato": "finito", "registrazione": {"attiva": True}, "punteggio": {"fonte": "manuale"}}}
+    _match(amb, None)
     amb.servizio.richiesta = richiesta
     amb.p.giro_match()
 
 
 def test_le_registrazioni_si_vedono_non_si_cancellano_e_non_si_caricano_senza_richiesta(amb):
     _una_registrazione(amb)
-    assert amb.p.elenco_registrazioni.count() == 1 and "m1: 0/2 pezzi caricati" in amb.p.elenco_registrazioni.item(0).text()
+    assert amb.p.elenco_registrazioni.count() == 1 and "1: 0/2 pezzi caricati" in amb.p.elenco_registrazioni.item(0).text()
     assert "protetta fino al" in amb.p.elenco_registrazioni.item(0).text()
     amb.p.elenco_registrazioni.setCurrentRow(0)
     assert not amb.p.btn_elimina.isEnabled() and not amb.p.btn_carica.isEnabled()
     amb.p._elimina()  # anche forzando il clic
-    assert "resta qui fino alla fine della revisione" in amb.p.esito.text() and amb.t.archivio().cartella("m1").exists()
+    assert "resta qui fino alla fine della revisione" in amb.p.esito.text() and amb.t.archivio().cartella("1").exists()
 
 
-def test_se_un_moderatore_chiede_si_carica_dalla_pagina(amb):
-    _una_registrazione(amb, richiesta={"id": "r1", "scadenza": T0 + 7200, "motivo": "Controllo"})
-    amb.t.controlla_richiesta("m1")
+def test_se_il_servizio_chiede_si_carica_dalla_pagina(amb):
+    _una_registrazione(amb, richiesta={"match": 1, "stato": "in_attesa", "problema": "", "scade_il": iso(T0 + 7200), "motivo": "Controllo"})
+    amb.t.controlla_richiesta("1")
     amb.p.giro_match()
     amb.p.elenco_registrazioni.setCurrentRow(0)
-    assert "un moderatore l'ha chiesta" in amb.p.elenco_registrazioni.item(0).text() and amb.p.btn_carica.isEnabled()
+    assert "il servizio chiede la registrazione" in amb.p.elenco_registrazioni.item(0).text() and amb.p.btn_carica.isEnabled()
     amb.p.btn_carica.click()
     assert len(amb.servizio.caricati) == 2 and "2/2 pezzi caricati" in amb.p.elenco_registrazioni.item(0).text()
     assert any("Registrazione caricata" in m for m in amb.messaggi)
 
 
-def test_il_microfono_chiesto_dal_regolamento_serve_il_consenso_della_persona(amb):
-    _dentro(amb)
-    amb.servizio.match = {"match": {"id": "m1", "stato": "in_attesa", "registrazione": {"attiva": True, "microfono": True}, "punteggio": {"fonte": "manuale"}}}
+def test_una_registrazione_segnalata_si_vede_e_non_si_carica(amb):
+    _una_registrazione(amb, richiesta={"match": 1, "stato": "segnalata", "problema": "scaduta", "scade_il": iso(T0 - 5), "motivo": "x"})
+    amb.t.controlla_richiesta("1")
     amb.p.giro_match()
+    amb.p.elenco_registrazioni.setCurrentRow(0)
+    assert "segnalata ai moderatori" in amb.p.elenco_registrazioni.item(0).text() and not amb.p.btn_carica.isEnabled()
+
+
+def test_il_caricamento_senza_destinazione_dice_chiaro_che_i_pezzi_restano(amb):
+    _una_registrazione(amb, richiesta={"match": 1, "stato": "in_attesa", "problema": "", "scade_il": iso(T0 + 7200), "motivo": "Controllo"})
+    amb.t.controlla_richiesta("1")
+    amb.p.giro_match()
+    amb.p.elenco_registrazioni.setCurrentRow(0)
+    amb.servizio.ac_destinazione = lambda *a: (_ for _ in ()).throw(ErroreServizio("destinazione_non_disponibile", 404))
+    amb.p.btn_carica.click()
+    assert "non ha ancora un indirizzo" in amb.p.esito.text() and "i pezzi restano sul tuo PC" in amb.p.esito.text() and amb.t.archivio().cartella("1").exists()
+
+
+def test_il_microfono_si_registra_solo_se_la_persona_lo_spunta(amb):
+    _dentro(amb)
     assert amb.p.chk_microfono.isVisible() and not amb.p.chk_microfono.isChecked() and amb.t.microfono_accettato is False
     amb.p.chk_microfono.setChecked(True)
     assert amb.t.microfono_accettato is True
+    amb.p.chk_microfono.setChecked(False)
+    assert amb.t.microfono_accettato is False
 
 
 # ------------------------------------------------------------ punteggio
-def test_punteggio_a_mano_serve_la_schermata_e_poi_si_invia(amb, tmp_path):
+def test_punteggio_a_mano_serve_l_avversario_e_l_indirizzo_della_schermata(amb):
     _dentro(amb)
-    amb.servizio.match = {"match": {"id": "m1", "stato": "finito", "registrazione": {"attiva": False}, "punteggio": {"fonte": "manuale"}}}
+    assert not amb.p.btn_invia_punteggio.isVisible()  # senza un match mai visto non c'è niente da inviare
+    _match(amb)
+    amb.servizio.tornei[0]["gioco"] = "Valorant"
+    amb.t.tornei_della_persona()
+    amb.t.torneo["gioco"] = "Valorant"
     amb.p.giro_match()
     assert amb.p.btn_invia_punteggio.isVisible() and not amb.p.btn_gsi.isVisible()
     amb.p.mio.setValue(13)
     amb.p.loro.setValue(9)
     amb.p.btn_invia_punteggio.click()
-    assert "scegli la schermata" in amb.p.esito.text().lower() and amb.servizio.punteggi == []
-    png = tmp_path / "s.png"
-    png.write_bytes(b"\x89PNG\r\n\x1a\n")
-    amb.p.scegli_screenshot = lambda: str(png)
-    amb.p.btn_schermata.click()
+    assert "Scrivi l'ID Discord dell'avversario" in amb.p.esito.text() and amb.servizio.risultati == []
+    amb.p.avversario.setText(str(AVVERSARIO))
+    amb.p.link_schermata.setText("https://cdn.discordapp.com/attachments/1/2/s.png")
     amb.p.btn_invia_punteggio.click()
-    assert amb.servizio.punteggi[0]["mio"] == 13 and amb.servizio.punteggi[0]["avversario"] == 9
+    assert amb.servizio.risultati[0]["punteggi"] == {str(IO): 13, str(AVVERSARIO): 9} and amb.servizio.risultati[0]["screenshot"].endswith("s.png")
 
 
-def test_punteggio_dal_gioco_mostra_il_file_da_copiare(amb):
+def test_punteggio_dal_gioco_mostra_il_file_da_copiare_e_chiede_l_avversario(amb):
     _dentro(amb)
-    amb.servizio.match = {"match": {"id": "m1", "stato": "in_attesa", "registrazione": {"attiva": False}, "punteggio": {"fonte": "gsi_cs2"}}}
+    _match(amb)
     amb.p.giro_match()
     try:
         assert amb.p.btn_gsi.isVisible() and not amb.p.btn_invia_punteggio.isVisible() and "gamestate_integration_iyokai.cfg" in amb.p.btn_gsi.text()
@@ -322,17 +409,28 @@ def test_punteggio_dal_gioco_mostra_il_file_da_copiare(amb):
         amb.ctx.appunti = SimpleNamespace(testo=lambda: "", imposta=copiati.append)
         amb.p.btn_gsi.click()
         assert copiati and "127.0.0.1" in copiati[0] and amb.imp.tornei()["gsi_token"] in copiati[0]
+        assert amb.p.avversario.isVisible() and amb.p.btn_avversario.isVisible()
+        amb.t._punteggio_ufficiale({"nome_fonte": "cs2_gsi", "lato": "ct", "mio": 13, "avversario": 9, "payload": {"map": {}}})
+        amb.p.giro_match()
+        assert "Scrivi l'ID Discord dell'avversario" in amb.p.punteggio_testo.text()
+        amb.p.avversario.setText(str(AVVERSARIO))
+        amb.p.btn_avversario.click()
+        assert amb.servizio.risultati[0]["squadre"] == {"ct": IO, "t": AVVERSARIO}
     finally:
         amb.t._ferma_ricevitore()
 
 
 def test_l_avversario_conferma_o_contesta(amb):
     _dentro(amb)
-    amb.servizio.match = {"match": {"id": "m1", "stato": "finito", "registrazione": {"attiva": False}, "punteggio": {"fonte": "manuale", "proposto": [13, 9], "da_confermare": True}}}
+    _match(amb)
     amb.p.giro_match()
-    assert amb.p.btn_conferma.isVisible() and "Punteggio proposto: 13 a 9" in amb.p.punteggio_testo.text()
+    amb.p.btn_conferma.click()
+    assert ("conferma", 42) in amb.servizio.chiamate and any("Punteggio confermato" in m for m in amb.messaggi)
     amb.p.btn_contesta.click()
-    assert ("conferma", "m1", "contesta") in amb.servizio.chiamate
+    assert "Scrivi il motivo della contestazione" in amb.p.esito.text()
+    amb.p.motivo.setText("Non era 13 a 9")
+    amb.p.btn_contesta.click()
+    assert ("contesta", 42, "Non era 13 a 9") in amb.servizio.chiamate and any("Contestazione inviata" in m for m in amb.messaggi)
 
 
 # ------------------------------------------------------------ lingue

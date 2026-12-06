@@ -1,18 +1,15 @@
 # Memoria di dev-web
 
 ## Aggiornata (ultima)
-06/12/2026 · ramo `feat/desktop-tornei` (TM, #108, D166) · fatto, smoke da fare, prova su Windows in `DSK-TORNEI`.
-- Fatto: `moduli.py` (3 moduli spenti, mai salvati, consenso `{consenso_id, scadenza}`, spegnimento da soli, anticheat `ANTICHEAT_DISPONIBILE=False`),
-  `tornei.py` (accendi con documenti accettati, codice, match, classifica ETag, registrazione, punteggio), `tornei_registrazione.py` (pezzi da 2 min
-  720p30 4 Mbit/s in `tornei_registrazioni/<match>/`, `manifesto.json` = coda persistente, impronta SHA-256 per pezzo, `carica` solo a richiesta,
-  protezione fino a `finestra_fino`), `tornei_punteggio.py` (ricevitore GSI su 127.0.0.1 con token), `Servizio.torneo_*|registrazione_*|punteggio_*|moduli_*`
-  + `carica_a_url_firmato`, `clip.comando_a_segmenti` (cfr, wallclock, aresample, GOP fisso), pagina `gui/pagine/tornei.py` + indicatore in barra e tray, 92 chiavi x 10 lingue.
-- Test: `test_desktop_tornei_{sincronia,moduli,registrazione,servizio,punteggio,cricchetti}`, `test_desktop_gui_tornei`; servizio finto `tests/support/tornei_finto.py`.
-- Contratto con il backend (`feat/iyokai-ac`, NON ancora su origin: c'è solo `feat/ac-driver`): bozza della scheda + aggiunte mie da allineare: `GET /api/moduli/<m>/documenti`,
-  `POST registrazione/impronta {indice,sha256,byte}`, `GET registrazione/richiesta` -> `{richiesta:{id,scadenza,motivo}|null}`, `POST registrazione/parte {indice}` -> `{url}`,
-  `POST punteggio/conferma {esito}`, `match.registrazione.{attiva,microfono,carica_sempre,durata_massima_s,finestra_fino,carica_entro}`, `match.punteggio.{fonte,proposto,da_confermare}`.
-  Errori nuovi attesi: `consenso_scaduto`, `codice_scaduto`, `torneo_non_trovato`.
-- Prossimo passo: allineare al backend appena pubblicato; prova su Windows (`DSK-TORNEI`). Poi: SSE della classifica, caricamento a blocchi dentro il pezzo, popup di traduzione, WebSocket, icona .ico.
+06/12/2026 · ramo `feat/desktop-tornei` (TM, #108, D166) · fatto e allineato a `origin/feat/iyokai-ac` (`/api/ac/`), smoke da fare, prova su Windows in `DSK-TORNEI`.
+- Fatto: `moduli.py` (3 moduli spenti, mai salvati, `accendi(modulo, scadenza, durata_s)`, anticheat `ANTICHEAT_DISPONIBILE=False`), `tornei.py` (modulo in locale,
+  poi consenso del servizio per torneo e modulo, codice o elenco, match_attivo, classifica, registrazione, richieste, punteggio, revoche), `tornei_registrazione.py`
+  (pezzi da 2 min 720p30, `manifesto.json` = coda, SHA-256, `carica` con `ac_destinazione`+`ac_caricamento`), `tornei_punteggio.py` (GSI su 127.0.0.1),
+  `Servizio.ac_*`, `clip.comando_a_segmenti` (cfr, wallclock, aresample, GOP fisso), pagina `gui/pagine/tornei.py` + indicatore in barra e tray, chiavi x 10 lingue.
+- Test: `test_desktop_tornei_{sincronia,moduli,registrazione,servizio,punteggio,cricchetti}`, `test_desktop_gui_tornei`; finto `tests/support/tornei_finto.py` (rotte `ac_*`).
+- Lacune del backend (scritte in D166): rotta degli URL firmati (assunta `/api/ac/registrazione/destinazione`), nessun dettaglio del match (avversario, orari, regole), nessuna fine
+  della finestra di revisione (il client tiene 30 giorni), classifica senza nomi, avversario scritto a mano, SSE non usato. Se il backend cambia: allineare `Servizio.ac_*`.
+- Prossimo passo: prova su Windows (`DSK-TORNEI`); poi SSE classifica, caricamento a blocchi, popup di traduzione, WebSocket, icona .ico.
 - Altri rami miei con smoke da fare: CL1/CL3 clip, IC indice comandi, AG aggiornamenti (`DSK-AGGIORNA`), DK0-DK2. Migrazioni usate: 0987, 0991.
 
 ## Cose imparate
@@ -39,7 +36,7 @@
 - `DesktopRepository.motivo_di_blocco`: blacklist e licenza con il pool del repo (il pool globale di `blacklist_repo` non è aperto nei test). Migrazione 0991 = `desktop_licenze`.
 - Sezione nuova del pannello: testi `pw_*` in 10 lingue, `th()` per HTML, `{cmd:percorso}` per i comandi (mai `/owner ...` a mano), mai testo fuori da `t()` nei template.
 - Moduli del Desktop: lo stato NON si salva mai (nemmeno la scadenza); osservatori su `GestoreModuli` fermano registrazione e ricevitore; scadendo `tornei` scade `registrazione`.
-- Servizio dei tornei: ogni metodo prende `consenso` e lo manda come `X-Iyokai-Consenso` (solo id validato); i pezzi vanno a URL firmati con una richiesta SENZA Bearer né `X-Iyokai-*`.
+- Servizio dei tornei: il consenso lo tiene il bot (per torneo e modulo), il client non manda intestazioni in più; i pezzi vanno a URL firmati SENZA Bearer né `X-Iyokai-*`; la schermata del punteggio è un link Discord (mai upload: selfbot).
 - Un `rangeChanged` di QPlainTextEdit dopo `setPlainText` fa credere «letto» il documento nuovo: bloccare i segnali della barra mentre si cambia testo.
 - Test GUI delle pagine con tempo: orologio iniettato (`Tornei(programma, GestoreModuli(ora), ora)`) e `giro_secondo()` a mano; i timer partono solo con `avvia_timer()` (Finestra con `ascolta=True`).
 - SPEC D.16 era già AG: tornei = D.17. Cricchetto lingue: nessuna chiave uguale all'italiano oltre 12 caratteri (anche es-ES).
@@ -57,4 +54,4 @@
 - Giveaway non esiste come cog: il pannello rapido dello staff non lo include.
 - #109: il bot del marchio non risponde ai comandi (secondo albero per applicazione: da decidere).
 - AG: un client modificato può mandare build e versione giuste (la protezione vera è il codice dispositivo legato all'account); nessuna prova su Windows/Inno; SHA del sorgente ffmpeg fissato al primo scaricamento (github era bloccato).
-- TM: la registrazione e la richiesta del moderatore valgono solo a modulo `registrazione` acceso (senza consenso non si parla col servizio): a modulo scaduto le ultime impronte restano da mandare. La registrazione vera (ddagrab, dshow) non gira qui: solo comandi e ffmpeg con ingressi di prova.
+- TM: la richiesta si legge e si carica solo a modulo `registrazione` acceso; le impronte partono anche dopo (non danno dati). A modulo scaduto le ultime restano da mandare. La registrazione vera (ddagrab, dshow) non gira qui: solo comandi e ffmpeg con ingressi di prova.

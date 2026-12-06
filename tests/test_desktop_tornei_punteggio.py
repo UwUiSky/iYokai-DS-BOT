@@ -3,7 +3,7 @@ tests/test_desktop_tornei_punteggio.py
 ======================================
 TM voce 4 (#108, D166): il punteggio di fine partita. Ricevitore locale dello stato del gioco (CS2) su 127.0.0.1 con token e
 tetto sul corpo; il punteggio parte una volta sola a `gameover` e solo per chi gioca (non per chi guarda); senza fonte ufficiale
-punteggio e schermata del capitano. Mai la memoria del gioco.
+punteggio e indirizzo della schermata (su Discord) del capitano. Mai la memoria del gioco.
 """
 
 import ast
@@ -20,8 +20,9 @@ from desktop.iyokai_desktop.clip import ErroreClip
 from desktop.iyokai_desktop.impostazioni import Impostazioni
 from desktop.iyokai_desktop.libreria import Programma
 from desktop.iyokai_desktop.moduli import ErroreModulo, GestoreModuli
+from desktop.iyokai_desktop.servizio import ErroreServizio
 from desktop.iyokai_desktop.tornei import Tornei
-from tests.support.tornei_finto import ServizioTorneiFinto
+from tests.support.tornei_finto import AVVERSARIO, IO, ORA, ServizioTorneiFinto
 
 PACCHETTO = Path(__file__).resolve().parent.parent / "desktop" / "iyokai_desktop"
 TOKEN = "token-segreto-di-prova-1234"
@@ -45,8 +46,18 @@ def manda(porta, dati, metodo="POST", corpo=None, intestazioni=None):
 
 # ------------------------------------------------------------ lo stato del gioco
 def test_il_punteggio_e_di_chi_gioca_dal_lato_in_cui_sta():
-    assert tp.estrai_cs2(stato(ct=13, t=9, squadra="CT")) == {"fase": "live", "mappa": "de_dust2", "mio": 13, "avversario": 9}
-    assert tp.estrai_cs2(stato(ct=13, t=9, squadra="T")) == {"fase": "live", "mappa": "de_dust2", "mio": 9, "avversario": 13}
+    assert tp.estrai_cs2(stato(ct=13, t=9, squadra="CT")) == {
+        "fase": "live", "mappa": "de_dust2", "lato": "ct", "mio": 13, "avversario": 9,
+        "payload": {"map": {"phase": "live", "name": "de_dust2", "team_ct": {"score": 13}, "team_t": {"score": 9}}},
+    }
+    t = tp.estrai_cs2(stato(ct=13, t=9, squadra="T"))
+    assert (t["lato"], t["mio"], t["avversario"]) == ("t", 9, 13)
+    assert t["payload"]["map"]["team_ct"] == {"score": 13}  # al servizio vanno i punti per squadra, come li dà il gioco
+
+
+def test_al_servizio_va_solo_la_mappa_senza_steamid_ne_token():
+    payload = tp.estrai_cs2(stato(ct=13, t=9))["payload"]
+    assert set(payload) == {"map"} and "76561" not in json.dumps(payload) and TOKEN not in json.dumps(payload)
 
 
 def test_chi_guarda_un_altro_o_manda_dati_storti_non_da_un_punteggio():
@@ -81,7 +92,9 @@ def test_il_punteggio_parte_una_volta_sola_a_fine_partita(ricevitore):
     assert manda(ricevitore.porta, stato("live", 5, 7)) == 200 and ricevitore.finali == []
     assert manda(ricevitore.porta, stato("gameover", 13, 9)) == 200
     assert manda(ricevitore.porta, stato("gameover", 13, 9)) == 200
-    assert ricevitore.finali == [{"fonte": "gsi_cs2", "mio": 13, "avversario": 9}]
+    assert len(ricevitore.finali) == 1
+    f = ricevitore.finali[0]
+    assert (f["nome_fonte"], f["lato"], f["mio"], f["avversario"]) == ("cs2_gsi", "ct", 13, 9) and f["payload"]["map"]["phase"] == "gameover"
 
 
 def test_token_sbagliato_o_assente_non_vale_niente(ricevitore):
@@ -129,7 +142,7 @@ class RicevitoreFinto:
 
 @pytest.fixture
 def modulo(tmp_path):
-    ora = [1_000_000.0]
+    ora = [ORA]
     servizio = ServizioTorneiFinto(lambda: ora[0])
     imp = Impostazioni(tmp_path / "cfg", None)
     imp.imposta_servizio("https://p.example")
@@ -137,70 +150,147 @@ def modulo(tmp_path):
     programma = Programma(imp, lambda base, codice: servizio)
     creati = []
     tornei = Tornei(programma, GestoreModuli(lambda: ora[0]), lambda: ora[0], ricevitore_di=lambda *a: creati.append(RicevitoreFinto(*a)) or creati[-1])
-    docs = tornei.documenti_modulo("tornei")
-    tornei.accendi("tornei", docs, [(d["tipo"], d["versione"]) for d in docs], 3600)
-    tornei.entra_con_codice("VOLPE-2026")
-    tornei.conferma_torneo([("regolamento", "7")])
+    tornei.accendi("tornei", 3600)
+    tornei.tornei_della_persona()
+    tornei.scegli_torneo(5)
+    tornei.conferma_torneo("v7")
     return SimpleNamespace(ora=ora, servizio=servizio, tornei=tornei, creati=creati, imp=imp, tmp=tmp_path)
 
 
-def _match(stato_, fonte):
-    return {"match": {"id": "m1", "stato": stato_, "registrazione": {"attiva": False}, "punteggio": {"fonte": fonte}}}
+def _match(modulo, id=42):
+    modulo.servizio.tornei[0]["match_attivo"] = id
+
+
+FINALE = {"nome_fonte": "cs2_gsi", "lato": "ct", "mio": 13, "avversario": 9, "payload": {"map": {"phase": "gameover", "team_ct": {"score": 13}, "team_t": {"score": 9}}}}
 
 
 def test_il_ricevitore_parte_col_match_e_si_ferma_alla_fine_e_porta_e_token_restano(modulo):
     t = modulo.tornei
-    modulo.servizio.match = _match("in_attesa", "gsi_cs2")
     t.match_corrente()
     assert modulo.creati == []
-    modulo.servizio.match = _match("in_corso", "gsi_cs2")
+    _match(modulo)
     t.match_corrente(), t.match_corrente()
     assert len(modulo.creati) == 1 and modulo.creati[0].attivo
     i = modulo.imp.tornei()
     assert 49152 <= i["gsi_porta"] <= 65000 and len(i["gsi_token"]) >= 16 and modulo.creati[0].token == i["gsi_token"] and modulo.creati[0].porta == i["gsi_porta"]
     nome, testo = t.configurazione_gsi()
     assert nome == "gamestate_integration_iyokai.cfg" and i["gsi_token"] in testo and modulo.imp.tornei() == i  # sempre gli stessi
-    modulo.servizio.match = _match("finito", "gsi_cs2")
+    _match(modulo, None)
     t.match_corrente()
     assert not modulo.creati[0].attivo
 
 
-def test_la_fine_partita_dal_gioco_arriva_al_servizio_con_il_consenso(modulo):
-    modulo.servizio.match = _match("in_corso", "gsi_cs2")
+def test_per_un_gioco_senza_fonte_ufficiale_non_si_apre_nessuna_porta(modulo):
+    modulo.servizio.tornei[0]["gioco"] = "Valorant"
+    modulo.tornei.tornei_della_persona()
+    modulo.tornei.torneo["gioco"] = "Valorant"
+    _match(modulo)
     modulo.tornei.match_corrente()
-    modulo.creati[0].su_finale({"fonte": "gsi_cs2", "mio": 13, "avversario": 9})
-    assert modulo.servizio.punteggi == [{"match": "m1", "fonte": "gsi_cs2", "mio": 13, "avversario": 9}]
-    assert modulo.tornei.punteggio_inviato["mio"] == 13
+    assert modulo.creati == [] and modulo.tornei.fonte_ufficiale() is False
+
+
+def test_la_fine_partita_dal_gioco_arriva_al_servizio_con_le_due_squadre(modulo):
+    t = modulo.tornei
+    _match(modulo)
+    t.match_corrente()
+    t.imposta_avversario(str(AVVERSARIO))
+    modulo.creati[0].su_finale(FINALE)
+    assert modulo.servizio.risultati == [{"match": 42, "fonte": "ufficiale", "nome_fonte": "cs2_gsi", "payload": FINALE["payload"], "squadre": {"ct": IO, "t": AVVERSARIO}}]
+    assert t.punteggio_inviato == {"fonte": "ufficiale", "mio": 13, "avversario": 9}
+    t.match_corrente()
+    assert not modulo.creati[0].attivo  # inviato: non si ascolta più
+    t.match_corrente()
+    assert len(modulo.creati) == 1
+
+
+def test_dal_lato_dei_terroristi_le_squadre_si_scambiano(modulo):
+    _match(modulo)
+    modulo.tornei.match_corrente()
+    modulo.tornei.imposta_avversario(str(AVVERSARIO))
+    modulo.creati[0].su_finale({**FINALE, "lato": "t"})
+    assert modulo.servizio.risultati[0]["squadre"] == {"t": IO, "ct": AVVERSARIO}
+
+
+def test_senza_l_avversario_il_punteggio_aspetta_e_parte_appena_lo_si_scrive(modulo):
+    t = modulo.tornei
+    _match(modulo)
+    t.match_corrente()
+    modulo.creati[0].su_finale(FINALE)
+    assert modulo.servizio.risultati == [] and t.errore_punteggio == "avversario_sconosciuto" and t.finale_in_attesa is not None
+    for storto in ("abc", "123", "1" * 21, ""):
+        with pytest.raises(ErroreModulo) as e:
+            t.imposta_avversario(storto)
+        assert e.value.codice == "avversario_non_valido"
+    t.imposta_avversario(str(AVVERSARIO))
+    assert len(modulo.servizio.risultati) == 1 and t.finale_in_attesa is None and t.errore_punteggio is None
+
+
+def test_un_match_nuovo_dimentica_avversario_e_punteggio_di_prima(modulo):
+    t = modulo.tornei
+    _match(modulo, 42)
+    t.match_corrente()
+    t.imposta_avversario(str(AVVERSARIO))
+    modulo.creati[0].su_finale(FINALE)
+    _match(modulo, 43)
+    t.match_corrente()
+    assert t.avversario_id is None and t.punteggio_inviato is None and t.ultimo_match == 43
 
 
 def test_a_modulo_spento_il_punteggio_dal_gioco_non_parte(modulo):
-    modulo.servizio.match = _match("in_corso", "gsi_cs2")
+    _match(modulo)
     modulo.tornei.match_corrente()
+    modulo.tornei.imposta_avversario(str(AVVERSARIO))
     modulo.tornei.spegni("tornei")
     assert not modulo.creati[0].attivo  # lo spegnimento ferma anche il ricevitore
-    modulo.creati[0].su_finale({"fonte": "gsi_cs2", "mio": 1, "avversario": 0})
-    assert modulo.servizio.punteggi == []
+    modulo.creati[0].su_finale(FINALE)
+    assert modulo.servizio.risultati == []
 
 
-def test_senza_fonte_ufficiale_il_capitano_manda_punteggio_e_schermata(modulo, tmp_path):
+def test_il_servizio_che_rifiuta_il_punteggio_si_vede(modulo):
+    _match(modulo)
+    modulo.tornei.match_corrente()
+    modulo.tornei.imposta_avversario(str(AVVERSARIO))
+    modulo.servizio.ac_risultato_ufficiale = lambda *a: (_ for _ in ()).throw(ErroreServizio("ac_risultato_gia_chiuso", 409))
+    modulo.creati[0].su_finale(FINALE)
+    assert modulo.tornei.errore_punteggio == "ac_risultato_gia_chiuso" and modulo.tornei.punteggio_inviato is None
+
+
+def test_il_capitano_manda_punteggio_e_indirizzo_della_schermata(modulo):
     t = modulo.tornei
-    modulo.servizio.match = _match("finito", "manuale")
+    _match(modulo)
     t.match_corrente()
-    assert modulo.creati == []
-    png = tmp_path / "s.png"
-    png.write_bytes(b"\x89PNG\r\n\x1a\n")
-    assert t.punteggio_manuale(13, 9, str(png)) == {"esito": "da_confermare"}
-    assert modulo.servizio.punteggi[0]["mio"] == 13 and t.punteggio_inviato == {"fonte": "manuale", "mio": 13, "avversario": 9}
+    link = "https://cdn.discordapp.com/attachments/1/2/s.png"
+    with pytest.raises(ErroreModulo) as e:
+        t.punteggio_manuale(13, 9, link)
+    assert e.value.codice == "avversario_sconosciuto"
+    t.imposta_avversario(str(AVVERSARIO))
+    assert t.punteggio_manuale(13, 9, link) == {"stato": "da_confermare", "fonte": "capitano"}
+    assert modulo.servizio.risultati[0] == {"match": 42, "fonte": "capitano", "punteggi": {str(IO): 13, str(AVVERSARIO): 9}, "screenshot": link}
+    assert t.punteggio_inviato == {"fonte": "capitano", "mio": 13, "avversario": 9}
     with pytest.raises(ErroreClip):
-        t.punteggio_manuale(1000, 0, str(png))
-    assert t.punteggio_conferma("conferma") == {"esito": "ok"}
-    assert ("conferma", "m1", "conferma") in modulo.servizio.chiamate
+        t.punteggio_manuale(1000, 0, link)
+
+
+def test_il_punteggio_si_conferma_e_si_contesta_anche_a_match_chiuso(modulo):
+    t = modulo.tornei
+    _match(modulo)
+    t.match_corrente()
+    _match(modulo, None)
+    t.match_corrente()
+    assert t.match == {} and t.ultimo_match == 42
+    assert t.punteggio_conferma() == {"ok": True} and ("conferma", 42) in modulo.servizio.chiamate
+    for vuoto in ("", "   "):
+        with pytest.raises(ErroreModulo) as e:
+            t.punteggio_contesta(vuoto)
+        assert e.value.codice == "motivo_mancante"
+    assert t.punteggio_contesta("  punteggio sbagliato ") == {"ok": True} and ("contesta", 42, "punteggio sbagliato") in modulo.servizio.chiamate
 
 
 def test_senza_match_niente_punteggio(modulo):
-    with pytest.raises(ErroreModulo) as e:
-        modulo.tornei.punteggio_manuale(1, 2, "x")
-    assert e.value.codice == "nessun_match"
+    for chiamata in (lambda: modulo.tornei.punteggio_manuale(1, 2, "x"), modulo.tornei.punteggio_conferma, lambda: modulo.tornei.punteggio_contesta("x")):
+        with pytest.raises(ErroreModulo) as e:
+            chiamata()
+        assert e.value.codice == "nessun_match"
 
 
 def test_il_punteggio_non_legge_la_memoria_del_gioco():
