@@ -1,10 +1,10 @@
 # Memoria di cacciatore-bug
 
 ## Aggiornata
+06/12/2026 · `main` 16587570, caccia backup/ripristino/OAuth/marchio (solo lettura): 10 confermati, 6 plausibili; rapporto `rapporti/caccia_backup.md`, righe in `rapporti/bug.md`, prove nella scratchpad `backup/`.
 06/12/2026 · `main` 9b01a42f, caccia musica (solo lettura): 9 confermati, 6 plausibili; rapporto `rapporti/caccia_musica.md`, righe in `rapporti/bug.md`, prove nella scratchpad `musica/`.
 06/12/2026 · `main` 31ef128d, caccia ticket/ModMail/log/vocali (solo lettura): 7 confermati, 5 plausibili; rapporto `rapporti/caccia_ticket_log.md`, righe in `rapporti/bug.md`, prove nella scratchpad `caccia/`.
 06/12/2026 · `main` 078a391b, caccia moderazione/automod/sicurezza (solo lettura): 7 confermati, 2 plausibili; rapporto `rapporti/caccia_moderazione.md`, righe in `rapporti/bug.md`, prove in /tmp/caccia_mod.
-16/11/2026 · `feat/r3mus-coda` (#126 B3 coda): 6 confermati (1 test rosso per le descrizioni inglesi), nessun fix (solo rilievi); righe in `rapporti/bug.md`.
 
 Giri 16/10–01/11 (r7*, r8*, r9*, r10*, r12*): righe in `rapporti/bug.md`.
 
@@ -39,9 +39,11 @@ Giri 16/10–01/11 (r7*, r8*, r9*, r10*, r12*): righe in `rapporti/bug.md`.
 - Musica: comandi «gemelli» (bottoni del canale richieste, nonstop) saltano il gate DJ: confrontare con D102. Indice letto prima di `defer()` = brano sbagliato. Lavalink riavviato: wavelink svuota `node._players` e nessuno scollega. Script di prova fuori da tests: copiare le variabili d'ambiente di `tests/conftest.py` righe 20-36.
 - Musica: wavelink `loop_all` ricarica la coda dallo STORICO (lo riempie `Player.play`, non `queue.get`): chi toglie brani deve guardare anche lì. Stato sul player: cambiarlo DOPO i controlli. `normalizza_per_filtro` è solo ASCII: non usarlo per cercare.
 - Esiti confrontati con un testo (`== "Ticket riaperto."`): rotti nelle altre lingue. Azioni su un ruolo intero: rifare per ogni membro i controlli dell'azione singola.
+- Backup/ripristino: un «blocco» (ban, blacklist) tenuto solo su righe facoltative (token) non copre chi non ce l'ha. Riepiloghi con `testo(lingua)`: controllare TUTTE le classi passate a `_esegui`.
 - Comandi nuovi: lanciare `tests/test_command_translator.py` (descrizioni en-US). Prove fuori da `tests/`: `PYTHONPATH=. pytest -p tests.conftest -c pytest.ini <file>`.
 
 ## Aperto
+- caccia 06/12 backup: ban aggirato col ripristino, utenti/modo senza BKP-018, riepilogo chat, job running dopo riavvio, invito da thread, rotazione chiave: aspettano issue e fix.
 - caccia 06/12 musica: bottoni richieste/nonstop senza DJ, radio mondo mai suonata, identifier http, testo durante indovina, move_session, sorveglianza mai fermata: aspettano issue e fix.
 - caccia 06/12 ticket/log/vocali: bottone vocali senza tetto, vocale orfano dopo move fallito, /ticket remove sul bot, deny ruolo, Elimina senza admin: aspettano issue e fix.
 - caccia 06/12: untimeout/unmute senza gerarchia, unlock/lock/slowmode senza permessi nel canale, verify in inglese: aspettano issue e fix.

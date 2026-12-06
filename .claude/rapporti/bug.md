@@ -379,3 +379,15 @@
 - 06/12 · `main` player.py:1628 join senza blocco né sessione: rilascia lo slot sotto un player che suona · media · plausibile
 - 06/12 · `main` player.py:758 nessun tetto sulla coda (solo 750 per playlist) · media · plausibile
 - 06/12 · `main` player.py:696 MUS-064 saltato per playlist salvate; controllo.py:369 karaoke doppio; player.py:2125 radio in ritardo · bassa · plausibile
+- 06/12 · `main` 16587570 cogs/utility/restore.py:488 + restore_oauth_repo.py:299/133 · ban segnato solo su righe di token: bannato con solo consenso ai DM riceve il link e rientra nel backup (anche invito classico; la cancellazione dati toglie il segno) · alta · confermato → aperto
+- 06/12 · `main` cogs/utility/restore.py:220,182 ripristino utenti/modo · nessun `_puo` BKP-018: un admin non owner del backup lancia DM e ingressi di massa · alta · confermato → aperto
+- 06/12 · `main` core/backup_messages_logic.py:256 + backup.py:452 · `RiepilogoChat.testo()` senza lingua: chat carica chiude «finito» ma scrive «errore» · media · confermato → aperto
+- 06/12 · `main` core/backup_queue_worker.py:112 + backup_repo.py:377 · job «running» dopo un riavvio mai ripreso: crea/collega/allineamento bloccati 24 h, poi coppia a metà · media · confermato (lettura) → aperto
+- 06/12 · `main` cogs/utility/restore.py:476 · invito classico da un thread: AttributeError, ripristino fermo senza riepilogo · media · confermato → aperto
+- 06/12 · `main` core/restore_oauth_logic.py:208 · firma dello state con «nuova,vecchia»: rotazione della chiave uccide tutti i link (e niente nuovo DM per 7 giorni) · media · confermato → aperto
+- 06/12 · `main` core/restore_web_server.py:108 · `LimiteDiFrequenza` non presa: 500 Internal Server Error · bassa · confermato → aperto
+- 06/12 · `main` restore_web_server.py:43-183, backup_orchestrator.py:347-382, backup_queue_worker.py:116-187, backup_copia_logic.py:37-65, backup_messages_logic.py:257 · frasi fisse in italiano · bassa · confermato → aperto
+- 06/12 · `main` core/backup_creator_bot.py:250 · Creator con Intents.default (LIM-49 aperto) · bassa · confermato → aperto
+- 06/12 · `main` core/data_registry.py:1008 backup_strutture · messaggi/membri senza cancellazione per utente né scadenza · media · confermato (lettura) → aperto
+- 06/12 · `main` restore_oauth_repo.py:290 token vivi di espulsi/bannati per sempre; backup_mirror.py:33 cancellazioni non propagate; snapshot sostituito per intero (nuke) · media · plausibile
+- 06/12 · `main` backup.py:645 promuovi senza «main perso»; restore.py:321 auto-join di chi è uscito; restore.py:262 blocco solo sulla destinazione · bassa · plausibile
