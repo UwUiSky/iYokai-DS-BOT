@@ -179,7 +179,7 @@ async def test_coda_salta_non_ha_await_tra_lettura_e_scrittura(monkeypatch):
 
 
 def _con_canale(player, presenti):
-    player.channel = SimpleNamespace(members=[SimpleNamespace(id=p) for p in presenti])
+    player.channel = SimpleNamespace(id=11, members=[SimpleNamespace(id=p) for p in presenti])  # stesso canale di chi scrive
     return player
 
 

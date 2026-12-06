@@ -9,6 +9,8 @@ sono in tests/test_music_fleet.py — qui si verifica che il COG usi
 la flotta correttamente, non che la flotta funzioni).
 """
 
+from types import SimpleNamespace
+
 import discord
 import pytest
 
@@ -43,6 +45,7 @@ class _FakeGuild:
 class _FakeRealMember(discord.Member):
     def __init__(self, voice) -> None:
         self._voice_finta = voice
+        self._user = SimpleNamespace(id=4242)  # `Member.id` legge `_user.id` (la lingua di chi scrive)
 
     @property
     def voice(self):

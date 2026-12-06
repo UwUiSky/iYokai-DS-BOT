@@ -56,6 +56,9 @@ class _FakeQueue:
     async def put_wait(self, item) -> None:
         self.put_wait_chiamato_con = item
 
+    def __len__(self) -> int:  # il tetto della coda intera legge quanti brani ci sono già
+        return 0
+
 
 class _FakePlayer:
     def __init__(self) -> None:

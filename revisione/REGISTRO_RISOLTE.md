@@ -134,6 +134,7 @@ Segnalazioni del revisore automatico iYokai Advisor Bot, con come sono state sis
 
 - D35 / parole d'odio a livelli (giro r11, ramo `feat/r11odio`, migrazione 0390): blocco nativo con testo del server (`/automod odio blocco`), parole sospette giudicate dall'AI con richiami e timeout (`/automod odio richiami`, lato sicuro con l'AI ferma, cache per frase), libreria mondiale con candidate (3 server o approvazione del proprietario, `/automod odio libreria`), `docs/parole_bandite.md`, limiti in LIMITI.md. Commit: vedi il rapporto del giro.
 | #170 | Caccia ai bug ticket, log e vocali (7 confermati) | Un vocale per persona dal bottone e pulizia dei vuoti, vocale tolto se lo spostamento fallisce, /ticket remove senza il bot, Elimina da admin, riapertura senza confronto di testo, deny senza scollegare i mod, log dopo la risposta, uscita utente robusta, frasi tradotte; in più blacklist su 6 finestre | 74912735 | 06/12 |
+| #171 | Caccia ai bug musica (9 confermati) | Bottoni del canale richieste e /music nonstop con le regole DJ e il voto, radio del mondo che suona (D168), identifier delle playlist importate, indovina senza titoli, worker spostato scollegato, coda subito e previous dopo il defer, giri dei nodi fermati alla ricarica, tetto alla coda (MUSIC_QUEUE_MAX), join sotto il blocco, frasi tradotte | 6a4cd008 | 06/12 |
 
 ## Parziali (issue ancora aperte, voci già fatte)
 
