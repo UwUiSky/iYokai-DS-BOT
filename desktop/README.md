@@ -22,7 +22,7 @@ Programma per PC di iYokai (SPEC D.1-D.11, #108). Python 3.11 o più nuovo, ness
 
 `python -m iyokai_desktop gui` apre la finestra (serve `pip install -r desktop/requisiti-gui.txt`; la riga di comando resta
 senza librerie). Pagine: Home (riepilogo con ETag, server, avvisi non letti), Avvisi (filtri, «Apri messaggio», «Segna
-letto»), Streamer (dirette di Twitch e Kick, vedi sotto), Stato (editor con anteprima, profili, rotazione), Strumenti (traduzione, risposte pronte), Dispositivi,
+letto»), Streamer (dirette di Twitch e Kick, vedi sotto), Comandi e Wiki (vedi sotto), Stato (editor con anteprima, profili, rotazione), Strumenti (traduzione, risposte pronte), Dispositivi,
 Impostazioni (lingua tra le 10, tema chiaro/scuro/sistema, avvio con Windows, tasti rapidi, non disturbare). Alla prima
 apertura chiede l'indirizzo del servizio e mostra il codice breve. `--nascosto` parte solo con l'icona nella barra,
 `--autotest` costruisce ogni pagina ed esce con 0 (lo usa la costruzione su Windows).
@@ -43,6 +43,17 @@ non c'è niente). Se QtWebView manca (serve `PySide6-Addons`) la stessa pagina s
 «Apri su Kick» c'è sempre. «In griglia» sceglie fino a 6 canali e «Griglia» apre `/hub/griglia`. Il pannello chiede
 l'accesso con Discord la prima volta, dentro il lettore. Gli avvisi `streamer` (un preferito va in diretta) compaiono nel
 centro avvisi e come notifica di Windows con «Guarda» e «Apri su…». Le anteprime si tengono solo in memoria.
+
+## Comandi e Wiki (pagine `Comandi` e `Wiki`)
+
+«Comandi» mostra l'indice dei comandi di iYokai per un server (e per un canale, se scrivi l'ID): per ognuno «puoi usarlo» o il
+motivo per cui no (lo calcola il bot con i controlli veri: permessi, ruoli, politica del server, moduli, premium). Di base si
+vedono solo i comandi che puoi usare; «Mostra anche quelli che non posso usare» li mette in grigio con il motivo. La scheda
+ha descrizione, opzioni, alias del server e un modulo che costruisce il testo («/gruppo comando opzione:valore»): «Copia» lo
+mette negli appunti. «Incolla in Discord» è spento di base (lo accendi in Impostazioni): porta Discord in primo piano e preme
+solo Ctrl+V, mai Invio: lo rileggi e lo invii tu (solo Windows, con l'app Discord). Preferiti (stella) e Recenti restano su
+questo PC. «Wiki» ha una pagina per comando nella lingua del programma e ne tiene una copia su questo PC (`wiki-<lingua>.json`):
+si legge anche senza rete.
 
 ## Primo avvio
 

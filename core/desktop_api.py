@@ -5,7 +5,7 @@ L'interfaccia che iYokai Desktop chiama (SPEC D.1, D.5-D.10): `Authorization: Be
 token è del programma e si conserva solo come impronta), limite di richieste per token e per indirizzo, corpo al
 massimo di 8 KB. Ogni rotta dichiara l'ambito che serve (`base`, `staff`) e le uniche rotte senza token sono quelle
 dell'accoppiamento con codice breve. Ciò che il programma vede passa dai permessi veri della persona nel server.
-Funzioni coperte: SPEC D.1, D.5-D.10, D.14 (#108)
+Funzioni coperte: SPEC D.1, D.5-D.10, D.15 (#108)
 Dipende da: core/desktop_logic.py, core/desktop_comandi.py, core/desktop_staff.py, core/desktop_dispositivi.py, core/repositories/desktop_repo.py, core/panel_bridge.py
 """
 

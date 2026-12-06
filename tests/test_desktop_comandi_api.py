@@ -1,7 +1,7 @@
 """
 tests/test_desktop_comandi_api.py
 =================================
-Indice dei comandi di iYokai Desktop (#108, D159): `/api/desktop/comandi` e `/api/desktop/wiki`. Matrice dei permessi con
+Indice dei comandi di iYokai Desktop (#108, D160): `/api/desktop/comandi` e `/api/desktop/wiki`. Matrice dei permessi con
 l'albero vero: persona senza permesso, ruolo richiesto, modulo spento, premium, canale vietato, divieto delle
 Integrazioni, livello della funzione, alias del server, lingua, cache ed ETag.
 """

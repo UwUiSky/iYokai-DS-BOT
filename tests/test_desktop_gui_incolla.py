@@ -1,7 +1,7 @@
 """
 tests/test_desktop_gui_incolla.py
 =================================
-«Incolla in Discord» (#108, D159): si preme solo Ctrl+V, mai Invio; solo con Discord davvero in primo piano; solo su
+«Incolla in Discord» (#108, D160): si preme solo Ctrl+V, mai Invio; solo con Discord davvero in primo piano; solo su
 Windows. I cricchetti leggono il codice: nessun Invio/Return, nessun tasto scritto a caratteri, `SendInput` solo in
 `gui/incolla.py`. Non serve PySide6 (`incolla.py` importa solo `windows.py`, che lo vuole: si salta senza).
 """

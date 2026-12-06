@@ -4,7 +4,7 @@ desktop/iyokai_desktop/gui/pagine/wiki.py
 Pagina «Wiki»: le pagine della wiki dei comandi nella lingua del programma (descrizione, spiegazione, opzioni), con
 ricerca. Si apre subito con la copia salvata su questo PC (si legge anche senza rete) e poi si aggiorna dal servizio.
 «Apri nel pannello» porta alla stessa pagina nel browser. Nessuna rete qui: tutto passa da `Programma`.
-Funzioni coperte: SPEC D.14
+Funzioni coperte: SPEC D.15
 Dipende da: libreria.py
 """
 

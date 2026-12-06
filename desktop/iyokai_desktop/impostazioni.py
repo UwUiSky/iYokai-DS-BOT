@@ -5,7 +5,7 @@ Le impostazioni sul PC: indirizzo del servizio iYokai, ID dell'applicazione dell
 tasti rapidi, avvisi già letti, ultimo avviso visto. Il codice personale sta nel deposito delle credenziali del sistema (Windows, macOS) se la libreria
 `keyring` c'è; se non c'è, o se il deposito non risponde, in un file a parte leggibile solo dalla persona: un codice
 trovato nel file viene spostato nel deposito alla prima lettura. Nessun segreto nel programma.
-Funzioni coperte: SPEC D.1, D.14
+Funzioni coperte: SPEC D.1, D.15
 """
 
 from __future__ import annotations

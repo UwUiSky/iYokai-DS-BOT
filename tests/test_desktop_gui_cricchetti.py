@@ -93,7 +93,7 @@ HOOK_VIETATI = re.compile(
 )
 
 
-# D159: `SendInput` è ammesso in UN file, `gui/incolla.py` («Incolla in Discord», solo Ctrl+V: lo guarda test_desktop_gui_incolla).
+# D160: `SendInput` è ammesso in UN file, `gui/incolla.py` («Incolla in Discord», solo Ctrl+V: lo guarda test_desktop_gui_incolla).
 HOOK_VIETATI_ANCHE_QUI = re.compile(HOOK_VIETATI.pattern.replace("SendInput|", ""), re.IGNORECASE)
 
 

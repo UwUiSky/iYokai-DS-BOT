@@ -4,7 +4,7 @@ desktop/iyokai_desktop/servizio.py
 Chiamate al servizio iYokai con il codice del dispositivo (`Authorization: Bearer`; solo l'accoppiamento non ne ha).
 Solo https (http sul proprio PC), risposte al massimo di 1 MB, nessun reindirizzamento seguito, nessun invio del codice
 altrove.
-Funzioni coperte: SPEC D.1, D.5-D.10, D.13, D.14
+Funzioni coperte: SPEC D.1, D.5-D.10, D.13, D.15
 """
 
 from __future__ import annotations
@@ -194,7 +194,7 @@ class Servizio:
         """`pagina` (la pagina nostra del pannello da aprire) e `apri` (il canale sul sito della piattaforma)."""
         return self._chiama("GET", "/api/desktop/streamer/guarda", {"piattaforma": piattaforma, "canale": canale})
 
-    # ------------------------------------------------ indice dei comandi e wiki (D159)
+    # ------------------------------------------------ indice dei comandi e wiki (D160)
     def _con_etag(self, percorso: str, query: dict, etag: str | None) -> tuple[dict | None, str | None]:
         """(dati, etag). Con l'ETag di prima il servizio può dire «non cambiato»: i dati sono None e si tiene la copia in mano."""
         ricevute: dict = {}

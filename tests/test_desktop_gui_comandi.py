@@ -1,7 +1,7 @@
 """
 tests/test_desktop_gui_comandi.py
 =================================
-Pagine «Comandi» e «Wiki» di iYokai Desktop (#108, D159), PySide6 con QT_QPA_PLATFORM=offscreen e un servizio finto:
+Pagine «Comandi» e «Wiki» di iYokai Desktop (#108, D160), PySide6 con QT_QPA_PLATFORM=offscreen e un servizio finto:
 scelta del server e del canale, ricerca, famiglie, interruttore «anche quelli che non posso usare» (grigi, con il motivo),
 Tutti/Preferiti/Recenti, modulo che costruisce il testo, Copia, «Incolla in Discord» spento di base, wiki con copia sul PC.
 """

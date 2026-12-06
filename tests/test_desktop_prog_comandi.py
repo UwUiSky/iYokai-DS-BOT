@@ -1,7 +1,7 @@
 """
 tests/test_desktop_prog_comandi.py
 ==================================
-Indice dei comandi e wiki di iYokai Desktop (#108, D159), lato programma e senza Qt: rotte nel servizio (con ETag e
+Indice dei comandi e wiki di iYokai Desktop (#108, D160), lato programma e senza Qt: rotte nel servizio (con ETag e
 304), testo del comando (una riga sola, mai un a capo, valori controllati), ricerca e interruttore «anche quelli che non
 posso usare», preferiti e recenti, copia sul PC della wiki (rete assente, non cambiata) e «Incolla in Discord»
 (spento di base, solo con la scelta della persona).

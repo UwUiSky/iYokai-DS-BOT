@@ -6,7 +6,7 @@ Tutti/Preferiti/Recenti e l'interruttore «mostra anche quelli che non posso usa
 di un comando mostra descrizione, opzioni, alias del server e un modulo che costruisce il testo («/gruppo comando
 opzione:valore»), con «Copia», «Incolla in Discord» (spento di base: preme solo Ctrl+V, mai Invio) e il link alla wiki.
 Nessuna rete e nessuna regola qui: tutto passa da `Programma`.
-Funzioni coperte: SPEC D.14
+Funzioni coperte: SPEC D.15
 Dipende da: libreria.py, incolla.py
 """
 

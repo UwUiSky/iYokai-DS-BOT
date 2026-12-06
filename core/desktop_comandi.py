@@ -6,7 +6,7 @@ lingua della persona, le opzioni (tipo, scelte, obbligatorie), gli alias del ser
 o i motivi per cui no. I motivi si calcolano con gli stessi controlli dei comandi (livello dei gruppi e `@richiedi`,
 permesso predefinito e Integrazioni di Discord, politica del server con il canale, moduli accesi, premium, livello
 della funzione): niente regole copiate. Il programma traduce i codici dei motivi con i suoi testi.
-Funzioni coperte: SPEC D.14 (#108)
+Funzioni coperte: SPEC D.15 (#108)
 Dipende da: core/command_access.py, core/command_policy.py, core/alias_esecuzione.py, core/command_search_logic.py
 """
 

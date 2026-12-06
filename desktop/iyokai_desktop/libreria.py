@@ -7,7 +7,7 @@ dispositivo lo crea il programma e non lascia mai il PC: il servizio riceve solo
 mano, dispositivi, riepilogo con ETag, rich presence, avvisi, traduzione, testi pronti, pannello rapido dello staff,
 hub degli streamer (elenchi, ricerca, preferiti, pagina del pannello da aprire, griglia, anteprime), indice dei comandi
 con il testo da copiare o incollare e wiki con copia sul PC.
-Funzioni coperte: SPEC D.1-D.11, D.13, D.14
+Funzioni coperte: SPEC D.1-D.11, D.13, D.15
 Dipende da: impostazioni.py, servizio.py, ipc.py, presenza.py, notifiche.py, appunti.py
 """
 
@@ -437,7 +437,7 @@ class Programma:
             self._anteprime[url] = self._scarica_anteprima(url)
         return self._anteprime[url]
 
-    # ------------------------------------------------ indice dei comandi e wiki (D159)
+    # ------------------------------------------------ indice dei comandi e wiki (D160)
     def comandi(self, server: str, canale: str | None = None) -> dict:
         """
         L'indice dei comandi per la persona nel server (e nel canale), nella lingua del programma: per ognuno `puoi` o i

@@ -5,7 +5,7 @@ La finestra principale: barra laterale con le pagine (Home, Avvisi, Streamer, Co
 pagina di collegamento alla prima apertura, icona nella barra delle notifiche, avvisi in tempo reale con notifiche
 (native su Windows, messaggi della barra altrove) e tasti rapidi. Chiudere la finestra la nasconde nella barra; «Esci»
 dal menu chiude il programma. Nessuna logica propria: tutto passa da `Programma`.
-Funzioni coperte: SPEC D.1-D.10, D.13, D.14
+Funzioni coperte: SPEC D.1-D.10, D.13, D.15
 Dipende da: contesto.py, pagine/, tray.py, windows.py, ascolto.py
 """
 

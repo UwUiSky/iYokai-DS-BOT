@@ -6,7 +6,7 @@ preme Ctrl+V con l'input di Windows. Il testo è già negli appunti (lo mette `P
 si preme SOLO Ctrl+V (mai Invio, mai testo scritto tasto per tasto: la persona rilegge e invia da sé), e solo se Discord
 è davvero in primo piano; se non lo è, non si preme niente. Nessun accesso all'account: si guarda solo quali finestre ci sono.
 Solo Windows: altrove `porta_e_incolla` dice `solo_windows`.
-Funzioni coperte: SPEC D.14
+Funzioni coperte: SPEC D.15
 Dipende da: windows.py (e_windows)
 """
 
