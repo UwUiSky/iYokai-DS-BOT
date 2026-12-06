@@ -1,26 +1,22 @@
 # Memoria di dev-web
 
 ## Aggiornata (ultima)
-06/12/2026 · ramo `feat/clip-desktop` (CL1, #108) · clip «come Medal» in Desktop fatte e pubblicate, smoke da fare, prova su Windows in `DSK-CLIP`.
-- Fatto: `clip.py` (logica pura: codificatori, comandi ffmpeg a liste, buffer a segmenti da 2 s, bitrate, `decidi` invia/comprimi/oltre_limite), `clip_registratore.py` (`Registratore`, `Strumenti`), `clip_galleria.py`, `clip_windows.py` (processo in primo piano, solo il nome), rotte `/api/desktop/clip*` in `servizio.py` (multipart a pezzi), `Programma.clip_*`, `gui/pagine/clip.py`, tasto `clip` (Ctrl+Alt+C), 81 chiavi x 10 lingue, `Impostazioni.clip()`. Test: `test_desktop_clip_{logica,registratore,servizio,cricchetti}`, `test_desktop_gui_clip` (ffmpeg vero per taglio, miniatura, compressione, unione).
-- Contratto con il bot (CL2, da allineare): `GET /api/desktop/clip/destinazioni` -> `{server:[{id,nome,canali:[{id,nome}]}]}`; `POST /api/desktop/clip` multipart (campi titolo, gioco, durata; file `clip` mp4/webm) -> `{codice}` (4-40 caratteri `[A-Za-z0-9_-]`); `POST /api/desktop/clip/<codice>/condividi` JSON `{server, canale}` -> `{esito:"ok"}`; errori con `{"errore": parola}`: `clip_spenta`, `clip_limite`, `permesso_negato` (i testi esistono). Il link `/clip/<codice>` lo compone il programma.
-- Prossimo passo: provare su Windows (`DSK-CLIP`): nomi delle opzioni di `gfxcapture` e `ddagrab`, audio del PC (ffmpeg non ha WASAPI loopback: serve Stereo Mix o cavo virtuale), sincronia, peso sul gioco; mettere `costruzione/ffmpeg/ffmpeg.exe`. Poi: YouTube nelle alternative quando c'è, anteprima video nell'editor (manca QtMultimedia), popup di traduzione, WebSocket, aggiornamenti firmati, icona .ico.
-- Cose imparate: ffmpeg vero in test trova errori che i finti nascondono (pass 1 con `[a]` non collegato; `-encoders` scrive su stdout, `-i` su stderr); un file letto 16 byte per il tipo va riavvolto prima del caricamento; una chiave di lingua con testo uguale all'italiano in 3+ lingue va composta nel codice (`clip_riga` -> parti).
+06/12/2026 · ramo `feat/clip-editor` (CL3, #108, D162) · buffer lungo, due tasti, editor dei momenti salienti fatti e pubblicati, smoke da fare, prova su Windows in `DSK-CLIP` (passi 10-16).
+- Fatto: `clip.py` (DURATE fino a 900 s, `BITRATE_QUALITA`, `stima_buffer`, `controlla_spazio` = doppio libero, `apri_editor`, `sessioni_da_cancellare`), `clip_editor.py` (parti, intervalli di segmenti, comando preciso), `clip_sessioni.py` (hard link, segnalibri, estendi, pulizia), `Strumenti.taglia_segmenti/unisci_selezioni`, `Programma.clip_saliente/clip_sessione_*`, `clip_windows.gioco_a_schermo_intero`, `gui/pagine/editor_clip.py` (finestra a parte, miniature, linea del tempo), scheda «Momenti salienti» in Clip, tasti `clip`=F10 e `salienti`=F11 (F da soli solo per `windows.TASTI_CLIP`, registrati solo a buffer acceso), 48 chiavi x 10 lingue. Test: `test_desktop_clip_buffer_lungo` (ffmpeg vero per i tagli), `test_desktop_gui_editor_clip` + cricchetti.
+- Scelte: disco del buffer = base con due sottocartelle nostre (`clip_buffer`, `clip_sessioni`) perché `rmtree` non tocchi altro; sessione aperta finché l'editor non la apre o il buffer si spegne; «auto» = segna soltanto sopra un programma a schermo intero (non il desktop).
+- Prossimo passo: provare su Windows (`DSK-CLIP` 10-16: `gioco_a_schermo_intero`/ctypes, F10/F11 reali, hard link su NTFS, scrittura continua sull'SSD). Poi: video nell'editor (QtMultimedia manca), popup di traduzione, WebSocket, aggiornamenti firmati, icona .ico.
+- Cose imparate: `QListWidget` emette `currentRowChanged` al primo focus (usare `itemClicked` per scelte della persona); `galleria.percorso_nuovo` ora non sovrascrive un nome già preso (`-2`); le prove dei tasti partono da buffer spento (`ed.reg.vivo=False`); un segmento «in scrittura» diventa finito alla pressione dopo (le durate crescono di 2 s in più).
+- Contratto con il bot (CL2): invariato (vedi sotto in Fatto, CL1).
 
 ## In corso
-- CL1 chiuso (vedi sopra). DK2 chiuso. DK1 `feat/desktop-finestra` e DK0 `feat/desktop-basi` (0987 `desktop_dispositivi`): smoke da fare. Mancano per Desktop: popup di traduzione, produttori di avvisi (giveaway, dirette dei server), WebSocket, aggiornamenti firmati, icona .ico.
-06/12/2026 · ramo `feat/indice-comandi` (IC, #108, D160) · indice dei comandi e wiki in Desktop fatti e pubblicati, smoke da fare, prova su Windows in `DSK-COMANDI`.
-- Fatto: `core/desktop_comandi.py` (`elenco`, `wiki`, `motivi_del_comando` con i controlli veri; `negato_da_discord` estratto da `alias_esecuzione`; `ComandoInfo.comando`), rotte `/api/desktop/comandi` e `/wiki` (ETag, cache 30 s, 20/min), Desktop: `gui/pagine/comandi.py`, `wiki.py`, `gui/incolla.py` (SendInput solo Ctrl+V, flag `incolla_discord` spento), `libreria` (testo_del_comando, cerca_comandi, wiki con copia sul PC), 73 chiavi x 10 lingue. Test: `test_desktop_comandi_api`, `test_desktop_prog_comandi`, `test_desktop_gui_comandi`, `test_desktop_gui_incolla` + cricchetti.
-- Prossimo passo: provare su Windows (`DSK-COMANDI`: Discord in primo piano e Ctrl+V reali, `ApiWindows` non è provata su Windows); poi popup di traduzione, WebSocket, aggiornamenti firmati, icona .ico (e QtWebView di DK2).
-- Cose imparate: l'indice di ~1000 comandi pesa ~700 KB: niente valori «di solito», aiuto solo nella wiki, JSON compatto, tetto client 4 MB; D159/D.14 sono di clip-bot: io D160/D.15.
-
-- IC chiuso (vedi sopra). DK2 `feat/desktop-streamer` chiuso. DK1 `feat/desktop-finestra` e DK0 `feat/desktop-basi` (0987 `desktop_dispositivi`): smoke da fare. Mancano per Desktop: popup di traduzione, produttori di avvisi (giveaway, dirette dei server), WebSocket, aggiornamenti firmati, icona .ico.
+- IC (`feat/indice-comandi`, D160): fatto e pubblicato, smoke da fare, prova su Windows `DSK-COMANDI` (`ApiWindows`, Ctrl+V reali). L'indice di ~1000 comandi pesa ~700 KB: niente valori «di solito», JSON compatto, tetto client 4 MB. D159/D.14 sono di clip-bot, D160 mio, D162 CL3.
+- DK2 chiuso. DK1 `feat/desktop-finestra` e DK0 `feat/desktop-basi` (0987 `desktop_dispositivi`): smoke da fare. Mancano per Desktop: popup di traduzione, produttori di avvisi (giveaway, dirette dei server), WebSocket, aggiornamenti firmati, icona .ico.
 - B-ponte (`feat/app-ponte`, #107, D154): `core/app_ponte.py`, `cogs/user_app/ponte.py` (`/canale riassumi|traduci|cerca|promemoria`), `core/app_pagine.py`. Restano liste note/playlist/risposte/storico senza pagine; menu oltre 5 followup solo in `/canale`.
 - Blocco W (`feat/pannello-lingue`): pannello nella lingua del sito. Restano titoli/descrizioni dei moduli e registro dati in italiano; wiki: opzioni dei comandi solo italiano; `tests/test_web_panel_moduli.py` ha 2 errori già presenti (firma di `Campo`).
 - Prossimo (pannello): Kick nei ruoli collegati solo se l'owner sceglie il metadato da togliere (D131); pannello web per l'identità dei bot; avatar periodico nella verifica. Migrazioni usate: 0987. Libere: 0961-0969 (0960 usata).
 
 ## Fatto
-- CL1 (#108): clip in Desktop, vedi Aggiornata; commit su `feat/clip-desktop` (logica, registratore, servizio, pagina, documenti).
+- CL1 (#108): clip in Desktop (`clip*.py`, rotte `/api/desktop/clip*`; contratto con il bot: `GET clip/destinazioni` -> `{server:[{id,nome,canali}]}`, `POST clip` multipart -> `{codice}`, `POST clip/<codice>/condividi` `{server,canale}`; errori `clip_spenta`, `clip_limite`, `permesso_negato`); commit su `feat/clip-desktop` (logica, registratore, servizio, pagina, documenti).
 - IC (D160): rotte comandi/wiki, pagine Comandi e Wiki, Incolla in Discord (SendInput solo in `gui/incolla.py`, cricchetto).
 - DK0 (D155): 0987 (`desktop_tokens` con id, nome, ambiti; `desktop_accoppiamenti`); `core/desktop_dispositivi.py` (DM); `desktop_api.py` (ambito per rotta, accoppia, dispositivi, riepilogo ETag, `api: 2`); cog `/desktop collega codice|dispositivi|staff`; programma: `libreria.py`, keyring in `impostazioni.py`, `collega` con codice breve. Test: `test_desktop_dispositivi_api|dispositivi|prog_dk0|prog_e2e` + repo/logic/cog.
 - r1-r12 (giri vecchi): pannello `web_panel_*` e `core/bot_identita.py` (D118), r4web (ALR-049 giro 12 ore, TKT-085 stato con ETag, MUS-015, AI-010; D131), app utente `cogs/user_app/*`, `core/user_app_*`, `config_impostazioni.py`, `web_editor.py`, wiki statica, Activity radio. Test `tests/test_panel_*`, `test_user_app_*`.
@@ -32,15 +28,11 @@
 - `Member.edit(nick=, avatar=)` di discord.py 2.7.1 cambia il profilo del bot nel server; ogni bot secondario lo fa con il suo client (`core/bot_identita.py`).
 - Pagine che mettono colori scelti dal server: foglio di stile servito a parte (la CSP non ammette `style=`), solo `#rrggbb`.
 - `OWNER_ID` e `config` sono congelati: nei test si sostituisce `panel_bridge.e_proprietario`.
-- Percorsi di pagine (`/privacy`...) vanno in ECCEZIONI di test_riferimenti_comandi; niente stringhe `/parola` nel codice.
-- aiohttp: chiavi della richiesta con `web.RequestKey`; redirect come `web.Response(status=302)`; TestClient su 127.0.0.1 vuole `CookieJar(unsafe=True)`.
-- `_pagina(..., **dati)`: nessun parametro chiamato come una variabile del template.
-- Le migrazioni numerate girano DOPO le `run_migrations` dei repository.
-- discord.py 2.7.1 conta 5 menu per tipo e non crea il comando d'ingresso delle Activity.
-- `lingua_utente` solleva senza database: nei cog usare `lingua_risposta(None, user_id)` (tollerante).
+- Percorsi di pagine (`/privacy`...) vanno in ECCEZIONI di test_riferimenti_comandi; niente stringhe `/parola` nel codice. aiohttp: chiavi della richiesta con `web.RequestKey`; redirect come `web.Response(status=302)`; TestClient su 127.0.0.1 vuole `CookieJar(unsafe=True)`.
+- `_pagina(..., **dati)`: nessun parametro chiamato come una variabile del template. Le migrazioni numerate girano DOPO le `run_migrations` dei repository.
+- discord.py 2.7.1 conta 5 menu per tipo e non crea il comando d'ingresso delle Activity. `lingua_utente` solleva senza database: nei cog usare `lingua_risposta(None, user_id)` (tollerante).
 - Funzioni passate come argomento predefinito (`apri=webbrowser.open`) non si sostituiscono con monkeypatch: risolvere alla chiamata.
-- Mai due pytest insieme sullo stesso database di test: i fallimenti sono falsi.
-- `_server(request, solo_admin=, personale=)`: GET = lettura, POST = scrittura (+ politica dei comandi); pagine che rendono pubblico qualcosa = solo_admin; preferenze personali = personale.
+- Mai due pytest insieme sullo stesso database di test: i fallimenti sono falsi. `_server(request, solo_admin=, personale=)`: GET = lettura, POST = scrittura (+ politica dei comandi); pagine che rendono pubblico qualcosa = solo_admin; preferenze personali = personale.
 - Pagine pubbliche e API: limite per IP proprio, 404/401 uguali per «non esiste» e «non puoi»; CSP senza `style=` in linea (barre con `<progress>`).
 - Test dei moduli nuovi: importare `ambiente`, `_come`, `_imposta` da `tests/test_panel_accesso.py` (fixture con ruoli e membri finti).
 - Pagine che portano un `guild_id`: la scheda del ticket e della copia si cerca per id e si confronta con `guild.id` (stessa 404 per «non esiste» e «non puoi»).
@@ -51,11 +43,10 @@
 - Il pannello ha un limite generale per IP (120/min) in `web_panel_server.py`: un test non può mandare più di ~100 richieste a una rotta.
 - Ogni rotta nuova di `/api/desktop/` va anche in `DESKTOP` di `core/web_panel_accesso.py` (altrimenti 403 «fuori dalla tabella»).
 - Un `raise ValueError("frase")` in `core/` fa fallire `test_cricchetto_errori`: per errori di programmazione usare `assert`.
-- File JSON delle lingue: `comandi.json` indent=1 + riga finale; `testi.json` indent=2.
-- Un oggetto con `.command` finto basta ai controlli veri (`puo_usare`, `valuta_percorso`, `ha_livello`): `_richiesta()` in `desktop_comandi.py`; nei test i comandi di un file prendono i `MODULE_*` del file (`cmd.module = "builtins"` per neutralizzarli).
+- File JSON delle lingue: `comandi.json` indent=1 + riga finale; `testi.json` indent=2. Un oggetto con `.command` finto basta ai controlli veri (`puo_usare`, `valuta_percorso`, `ha_livello`): `_richiesta()` in `desktop_comandi.py`; nei test i comandi di un file prendono i `MODULE_*` del file (`cmd.module = "builtins"` per neutralizzarli).
 - Cricchetto «niente tastiera» di DK1: `SendInput` ammesso solo in `gui/incolla.py`; un nome di metodo `incolla` è preso da `cli.py` (usare `porta_e_incolla`).
 ## Aperto
-- Clip: la cattura vera (ddagrab, gfxcapture, NVENC/AMF/QSV, dshow) non gira qui: solo comandi provati come stringhe e con ffmpeg di prova. Nessun lettore video nell'editor (taglio a secondi, parte dal fotogramma chiave).
+- Clip: la cattura vera (ddagrab, gfxcapture, NVENC/AMF/QSV, dshow) non gira qui: solo comandi provati come stringhe e con ffmpeg di prova. Nessun lettore video nell'editor (solo miniature). Se il disco si riempie a buffer acceso ffmpeg si ferma senza avviso (il controllo è solo prima di accendere).
 - `ApiWindows` (EnumWindows, OpenProcess, SendInput) è provata solo con finti: da vedere su Windows. Discord nel browser non è supportato (solo l'app).
 - Accoppiamento: chi convince una persona a scrivere un suo codice breve ottiene un dispositivo `base` (mitigato: nome mostrato e conferma, DM, elenco, limite 5 tentativi/min). Un token `base` rubato può scollegare gli altri dispositivi (accettato).
 - Il DM «nuovo dispositivo» parte dal bot principale (`bot.get_user`): dalla prova live va verificato con DM chiusi.
