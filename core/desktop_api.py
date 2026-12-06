@@ -27,7 +27,6 @@ from core.desktop_dispositivi import avvisa_nuovo_dispositivo
 from core.desktop_eventi import vede_il_canale
 from core.ai_testi_logic import LINGUE
 from core.bounded_cache import BoundedCache
-from core.config import config
 from core.i18n import lingua_risposta, normalizza_lingua
 from core.repositories.desktop_repo import desktop_repo
 from core.repositories.main_radio_repo import main_radio_repo
@@ -394,7 +393,7 @@ def registra_rotte(app: web.Application, *, bot, ip, url_pannello: str, ponte, a
         intestazioni = {"ETag": etag, "Cache-Control": "private, no-cache"}
         if logica.etag_coincide(request.headers.get("If-None-Match"), etag):
             return web.Response(status=304, headers=intestazioni)
-        return web.json_response(dati, headers=intestazioni, dumps=lambda d: json.dumps(d, ensure_ascii=False))
+        return web.json_response(dati, headers=intestazioni, dumps=lambda d: json.dumps(d, ensure_ascii=False, separators=(",", ":")))
 
     async def comandi(request: web.Request) -> web.Response:
         utente = request[CHIAVE_UTENTE]
@@ -417,7 +416,7 @@ def registra_rotte(app: web.Application, *, bot, ip, url_pannello: str, ponte, a
         e_owner = bool(ponte.e_proprietario(utente))
         return await _con_cache(
             request, ("c", guild.id, utente, canale_id, lingua, e_owner), DURATA_CACHE_COMANDI,
-            lambda: desktop_comandi.elenco(bot, guild, membro, canale, lingua, e_owner=e_owner, wiki_base=config.WIKI_BASE_URL),
+            lambda: desktop_comandi.elenco(bot, guild, membro, canale, lingua, e_owner=e_owner),
         )
 
     async def wiki(request: web.Request) -> web.Response:

@@ -38,6 +38,7 @@ from core.repositories.blacklist_repo import blacklist_repo
 logger = logging.getLogger("iyokai.desktop_comandi")
 
 MAX_AIUTO = 1500
+MAX_RISPOSTA = 4 * 1024 * 1024  # indice e wiki sono ~1000 comandi: il programma accetta fino a qui, il test lo controlla
 MAX_SCELTE = 25
 
 # Codici dei motivi (il programma ha il testo di ciascuno nelle sue lingue).
@@ -81,10 +82,16 @@ def _opzioni(info: ricerca.ComandoInfo, lingua: str) -> list[dict]:
             {"nome": (scelta_tradotta(str(c.name), lingua) if lingua != DEFAULT_LANGUAGE else None) or str(c.name), "valore": c.value}
             for c in list(p.choices or [])[:MAX_SCELTE]
         ]
-        voce = {
-            "nome": nomi.get(p.name, p.name), "nome_it": p.name, "descrizione": descrizione, "tipo": _tipo(p),
-            "obbligatoria": bool(p.required), "scelte": scelte, "ricerca": bool(getattr(p, "autocomplete", False)),
-        }
+        # Ciò che è come di solito (nessuna scelta, nome non tradotto, non facoltativa a ricerca) non si manda: sono ~1000 comandi.
+        voce = {"nome": nomi.get(p.name, p.name), "tipo": _tipo(p), "obbligatoria": bool(p.required)}
+        if voce["nome"] != p.name:
+            voce["nome_it"] = p.name
+        if descrizione:
+            voce["descrizione"] = descrizione
+        if scelte:
+            voce["scelte"] = scelte
+        if getattr(p, "autocomplete", False):
+            voce["ricerca"] = True
         for chiave in ("min_value", "max_value"):
             valore = getattr(p, chiave, None)
             if valore is not None:
@@ -177,21 +184,21 @@ async def motivi_del_comando(ctx: _Contesto, info: ricerca.ComandoInfo) -> list[
     return motivi
 
 
-def _scheda(info: ricerca.ComandoInfo, lingua: str, alias: list[str], motivi: list[dict], wiki: str | None) -> dict:
+def _scheda(info: ricerca.ComandoInfo, lingua: str, *, con_aiuto: bool) -> dict:
+    """Ciò che è uguale per tutti: nome, descrizione, opzioni (e la spiegazione lunga, solo per la wiki)."""
     percorso = percorso_vero(info.comando)
     tradotta = lingua != DEFAULT_LANGUAGE
-    descrizione = (descrizione_tradotta(percorso, lingua) if tradotta else None) or info.descrizione
-    aiuto = aiuto_comando(percorso, lingua) or ""
-    return {
-        "percorso": percorso, "nome": percorso_localizzato(percorso, lingua), "descrizione": descrizione,
-        "aiuto": aiuto[:MAX_AIUTO], "opzioni": _opzioni(info, lingua), "alias": alias,
-        "wiki": ricerca.url_wiki(wiki, percorso), "puoi": not motivi, "motivi": motivi,
+    scheda = {
+        "percorso": percorso, "nome": percorso_localizzato(percorso, lingua),
+        "descrizione": (descrizione_tradotta(percorso, lingua) if tradotta else None) or info.descrizione,
+        "opzioni": _opzioni(info, lingua),
     }
+    if con_aiuto and (aiuto := aiuto_comando(percorso, lingua)):
+        scheda["aiuto"] = aiuto[:MAX_AIUTO]
+    return scheda
 
 
-async def elenco(
-    bot, guild: discord.Guild, membro: discord.Member, canale, lingua: str, *, e_owner: bool, wiki_base: str | None = None
-) -> dict:
+async def elenco(bot, guild: discord.Guild, membro: discord.Member, canale, lingua: str, *, e_owner: bool) -> dict:
     """L'indice dei comandi per `membro` nel server (e nel canale, se dato), nella lingua."""
     albero = bot.tree
     info = ricerca.raccogli_comandi(albero.get_commands())
@@ -207,7 +214,8 @@ async def elenco(
     famiglie: dict[str, list[dict]] = {}
     for i in sorted(info, key=lambda c: c.percorso):
         motivi = await motivi_del_comando(ctx, i)
-        scheda = _scheda(i, lingua, alias_per_percorso.get(i.percorso, []), motivi, wiki_base)
+        scheda = _scheda(i, lingua, con_aiuto=False)
+        scheda.update(alias=alias_per_percorso.get(i.percorso, []), puoi=not motivi, motivi=motivi)
         famiglie.setdefault(i.gruppo, []).append(scheda)
     return {
         "lingua": lingua, "server": str(guild.id), "canale": str(canale.id) if canale is not None else None,
@@ -223,8 +231,7 @@ def wiki(bot, lingua: str, url_pannello: str | None) -> dict:
     """Le pagine della wiki (una per comando, senza i permessi di nessuno) nella lingua, con l'indirizzo di quella del pannello."""
     famiglie: dict[str, list[dict]] = {}
     for i in sorted((i for i in ricerca.raccogli_comandi(bot.tree.get_commands()) if not e_gruppo_owner(i.percorso)), key=lambda c: c.percorso):
-        scheda = _scheda(i, lingua, [], [], None)
-        del scheda["puoi"], scheda["motivi"], scheda["wiki"], scheda["alias"]
+        scheda = _scheda(i, lingua, con_aiuto=True)
         scheda["pagina"] = f"{url_pannello}/wiki/{scheda['percorso'].replace(' ', '/')}" if url_pannello else None
         famiglie.setdefault(i.gruppo, []).append(scheda)
     return {

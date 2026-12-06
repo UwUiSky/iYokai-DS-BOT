@@ -103,6 +103,7 @@ async def test_elenco_per_famiglia_con_opzioni_scelte_e_motivi(indice):
     facce, tipo = dado["opzioni"]
     assert (facce["nome"], facce["tipo"], facce["obbligatoria"], facce["minimo"], facce["massimo"]) == ("facce", "integer", True, 2, 100)
     assert tipo["obbligatoria"] is False and tipo["scelte"] == [{"nome": "classico", "valore": "d6"}, {"nome": "grande", "valore": "d20"}]
+    assert "scelte" not in facce and "ricerca" not in facce and "aiuto" not in dado  # niente che sia come di solito: ~1000 comandi
     assert dati["prefissi"] == ["!"] and dati["canale"] is None and dati["lingua"] == "it"
 
 
@@ -263,3 +264,26 @@ async def test_wiki_pagine_nella_lingua_senza_permessi(indice):
     assert dado["opzioni"][0]["nome"] == "facce"
     r2 = await indice.m.client.get("/api/desktop/wiki?lingua=it", headers={**_auth(indice.m), "If-None-Match": r.headers["ETag"]})
     assert r2.status == 304
+
+
+async def test_l_albero_vero_sta_dentro_il_limite_del_programma_in_ogni_lingua():
+    """~1000 comandi: il programma accetta fino a `MAX_RISPOSTA`; qui si tiene un margine del 40 per cento."""
+    import json
+
+    from core.i18n import LINGUE
+    from tests.support.full_tree import build_full_bot, close_full_bot, connect_db_if_needed
+
+    creato = await connect_db_if_needed()
+    bot, falliti = await build_full_bot()
+    try:
+        assert falliti == []
+        for lingua in LINGUE:
+            dati = dc.wiki(bot, lingua, "https://pannello.example")
+            byte = len(json.dumps(dati, ensure_ascii=False, separators=(",", ":")).encode())
+            assert byte < dc.MAX_RISPOSTA * 0.6, (lingua, byte)
+    finally:
+        await close_full_bot(bot)
+        if creato:
+            from core.database import db
+
+            await db.close()
