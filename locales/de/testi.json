@@ -8791,5 +8791,10 @@
   "lockdown_riep_ruoli": "Rollen, denen ich gefährliche Berechtigungen entzogen habe: {n}.",
   "lockdown_riep_canale_avviso": "Kanal für die Mitglieder: <#{canale}>.",
   "lockdown_riep_entra_kick": "Wer beitritt, wird während der Sperre gekickt.",
-  "lockdown_riep_entra_ban": "Wer beitritt, wird während der Sperre gebannt."
+  "lockdown_riep_entra_ban": "Wer beitritt, wird während der Sperre gebannt.",
+  "backup_chat_riep_ricaricati": "✅ Wiederhergestellte Nachrichten: {n}",
+  "backup_chat_riep_annullata": "⏹️ Wiederherstellung abgebrochen: bereits gesendete Nachrichten bleiben.",
+  "backup_chat_riep_saltati": "⏭️ Leer, übersprungen: {n}",
+  "backup_chat_riep_falliti": "⚠️ Nicht gesendet: {n}",
+  "backup_chat_riep_allegati": "📎 Abgelaufene oder zu große Anhänge, nur als Karte erhalten: {n}"
 }

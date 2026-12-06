@@ -8791,5 +8791,10 @@
   "lockdown_riep_ruoli": "Roles I removed dangerous permissions from: {n}.",
   "lockdown_riep_canale_avviso": "Channel for members: <#{canale}>.",
   "lockdown_riep_entra_kick": "Anyone who joins is kicked while the lockdown lasts.",
-  "lockdown_riep_entra_ban": "Anyone who joins is banned while the lockdown lasts."
+  "lockdown_riep_entra_ban": "Anyone who joins is banned while the lockdown lasts.",
+  "backup_chat_riep_ricaricati": "✅ Messages restored: {n}",
+  "backup_chat_riep_annullata": "⏹️ Restore cancelled: the messages already sent stay.",
+  "backup_chat_riep_saltati": "⏭️ Empty, skipped: {n}",
+  "backup_chat_riep_falliti": "⚠️ Not sent: {n}",
+  "backup_chat_riep_allegati": "📎 Attachments expired or too large, kept only as a card: {n}"
 }

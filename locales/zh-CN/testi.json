@@ -8791,5 +8791,10 @@
   "lockdown_riep_ruoli": "已移除危险权限的角色:{n}。",
   "lockdown_riep_canale_avviso": "成员专用频道:<#{canale}>。",
   "lockdown_riep_entra_kick": "锁定期间加入的人会被踢出。",
-  "lockdown_riep_entra_ban": "锁定期间加入的人会被封禁。"
+  "lockdown_riep_entra_ban": "锁定期间加入的人会被封禁。",
+  "backup_chat_riep_ricaricati": "✅ 已恢复的消息：{n}",
+  "backup_chat_riep_annullata": "⏹️ 恢复已取消：已发送的消息会保留。",
+  "backup_chat_riep_saltati": "⏭️ 内容为空，已跳过：{n}",
+  "backup_chat_riep_falliti": "⚠️ 未发送：{n}",
+  "backup_chat_riep_allegati": "📎 附件已过期或过大，仅保留为卡片：{n}"
 }

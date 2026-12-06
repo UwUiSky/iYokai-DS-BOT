@@ -8791,5 +8791,10 @@
   "lockdown_riep_ruoli": "Ruoli a cui ho tolto i permessi pericolosi: {n}.",
   "lockdown_riep_canale_avviso": "Canale per i membri: <#{canale}>.",
   "lockdown_riep_entra_kick": "Chi entra viene espulso finché dura il blocco.",
-  "lockdown_riep_entra_ban": "Chi entra viene bannato finché dura il blocco."
+  "lockdown_riep_entra_ban": "Chi entra viene bannato finché dura il blocco.",
+  "backup_chat_riep_ricaricati": "✅ Messaggi ricaricati: {n}",
+  "backup_chat_riep_annullata": "⏹️ Ricarica annullata: i messaggi già inviati restano.",
+  "backup_chat_riep_saltati": "⏭️ Vuoti, saltati: {n}",
+  "backup_chat_riep_falliti": "⚠️ Non inviati: {n}",
+  "backup_chat_riep_allegati": "📎 Allegati scaduti o troppo grandi, rimasti solo come scheda: {n}"
 }

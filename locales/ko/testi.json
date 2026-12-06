@@ -8791,5 +8791,10 @@
   "lockdown_riep_ruoli": "위험한 권한을 제거한 역할: {n}개.",
   "lockdown_riep_canale_avviso": "멤버용 채널: <#{canale}>.",
   "lockdown_riep_entra_kick": "잠금 중에 들어오는 사람은 추방됩니다.",
-  "lockdown_riep_entra_ban": "잠금 중에 들어오는 사람은 차단됩니다."
+  "lockdown_riep_entra_ban": "잠금 중에 들어오는 사람은 차단됩니다.",
+  "backup_chat_riep_ricaricati": "✅ 복원한 메시지: {n}",
+  "backup_chat_riep_annullata": "⏹️ 복원이 취소되었습니다. 이미 보낸 메시지는 남습니다.",
+  "backup_chat_riep_saltati": "⏭️ 비어 있어 건너뜀: {n}",
+  "backup_chat_riep_falliti": "⚠️ 보내지 못함: {n}",
+  "backup_chat_riep_allegati": "📎 만료되었거나 너무 큰 첨부 파일, 카드로만 남김: {n}"
 }

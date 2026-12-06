@@ -4,7 +4,7 @@
 24/11/2026 · ramo `feat/r5bkp4` · DB `iyokai_wbkp4` · migrazioni 0950–0951 usate (0952–0959 libere)
 
 ## In corso
-GIRO BK1 (#173, ramo fix/backup-caccia, DB iyokai_wbak, migrazione 0999 usata): fatte voci 1 e 2. PROSSIMO: voce 3 (RiepilogoChat.testo(lingua), test via _esegui), poi 4-10 della scheda `.claude/schede/BK1_caccia_backup.md`. Commit+push dopo ogni voce.
+GIRO BK1 (#173, ramo fix/backup-caccia, DB iyokai_wbak, migrazione 0999 usata): fatte voci 1, 2, 3. PROSSIMO: voce 4 (job «running» dopo riavvio, core/backup_queue_worker.py), poi 5-10 della scheda `.claude/schede/BK1_caccia_backup.md`. Commit+push dopo ogni voce.
 Giro r3bkp chiuso (BKP-022/023/040, D130): restano la prova live (VERIFICA_LIVE «giro r3bkp») e la revisione del cacciatore-bug.
 Giro r10 chiuso: tutte le voci SPEC §11 `[x]` (11.1–11.17). Da fare dopo, in quest'ordine:
 1. Prove su Discord (VERIFICA_LIVE «Backup — giro r10» e «giro r7»).

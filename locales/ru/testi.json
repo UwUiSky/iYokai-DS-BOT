@@ -8791,5 +8791,10 @@
   "lockdown_riep_ruoli": "Роли, у которых я убрал опасные права: {n}.",
   "lockdown_riep_canale_avviso": "Канал для участников: <#{canale}>.",
   "lockdown_riep_entra_kick": "Пока действует блокировка, вошедшие исключаются.",
-  "lockdown_riep_entra_ban": "Пока действует блокировка, вошедшие банятся."
+  "lockdown_riep_entra_ban": "Пока действует блокировка, вошедшие банятся.",
+  "backup_chat_riep_ricaricati": "✅ Восстановлено сообщений: {n}",
+  "backup_chat_riep_annullata": "⏹️ Восстановление отменено: уже отправленные сообщения остаются.",
+  "backup_chat_riep_saltati": "⏭️ Пустые, пропущено: {n}",
+  "backup_chat_riep_falliti": "⚠️ Не отправлено: {n}",
+  "backup_chat_riep_allegati": "📎 Вложения устарели или слишком велики, остались только карточкой: {n}"
 }

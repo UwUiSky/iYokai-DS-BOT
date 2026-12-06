@@ -8791,5 +8791,10 @@
   "lockdown_riep_ruoli": "危険な権限を外したロール: {n}。",
   "lockdown_riep_canale_avviso": "メンバー向けチャンネル: <#{canale}>。",
   "lockdown_riep_entra_kick": "ロック中に参加した人はキックされます。",
-  "lockdown_riep_entra_ban": "ロック中に参加した人はBANされます。"
+  "lockdown_riep_entra_ban": "ロック中に参加した人はBANされます。",
+  "backup_chat_riep_ricaricati": "✅ 復元したメッセージ: {n}",
+  "backup_chat_riep_annullata": "⏹️ 復元を中止しました。送信済みのメッセージは残ります。",
+  "backup_chat_riep_saltati": "⏭️ 空のためスキップ: {n}",
+  "backup_chat_riep_falliti": "⚠️ 送信できなかったメッセージ: {n}",
+  "backup_chat_riep_allegati": "📎 期限切れまたは大きすぎる添付ファイル（カードのみ残しました）: {n}"
 }

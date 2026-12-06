@@ -8791,5 +8791,10 @@
   "lockdown_riep_ruoli": "Rôles dont j'ai retiré les permissions dangereuses : {n}.",
   "lockdown_riep_canale_avviso": "Salon pour les membres : <#{canale}>.",
   "lockdown_riep_entra_kick": "Toute personne qui arrive est expulsée tant que le verrouillage dure.",
-  "lockdown_riep_entra_ban": "Toute personne qui arrive est bannie tant que le verrouillage dure."
+  "lockdown_riep_entra_ban": "Toute personne qui arrive est bannie tant que le verrouillage dure.",
+  "backup_chat_riep_ricaricati": "✅ Messages restaurés : {n}",
+  "backup_chat_riep_annullata": "⏹️ Restauration annulée : les messages déjà envoyés restent.",
+  "backup_chat_riep_saltati": "⏭️ Vides, ignorés : {n}",
+  "backup_chat_riep_falliti": "⚠️ Non envoyés : {n}",
+  "backup_chat_riep_allegati": "📎 Pièces jointes expirées ou trop lourdes, gardées seulement comme fiche : {n}"
 }
