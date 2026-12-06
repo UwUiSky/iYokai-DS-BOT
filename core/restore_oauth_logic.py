@@ -74,19 +74,34 @@ class RestoreState:
 
 
 def _derive_signing_key(oauth_encryption_key_b64: str) -> bytes:
+    """La chiave che firma i link nuovi: la prima dell'elenco (la più recente)."""
     if not oauth_encryption_key_b64:
         raise RestoreStateSigningError(
             "OAUTH_ENCRYPTION_KEY non è impostata: il restore utenti via "
             "OAuth2 (SPEC.md §11.11) resta disattivato finché non viene "
             "configurata."
         )
+    prima = next((p.strip() for p in oauth_encryption_key_b64.split(",") if p.strip()), "")
     try:
-        chiave_base = base64.urlsafe_b64decode(oauth_encryption_key_b64)
+        chiave_base = base64.urlsafe_b64decode(prima)
     except Exception as exc:
         raise RestoreStateSigningError("OAUTH_ENCRYPTION_KEY non è una stringa base64 valida.") from exc
 
     hkdf = HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=_HKDF_INFO)
     return hkdf.derive(chiave_base)
+
+
+def _chiavi_di_verifica(oauth_encryption_key_b64: str) -> list[bytes]:
+    """Tutte le chiavi dell'elenco (come oauth_crypto): i link mandati prima di una rotazione restano validi."""
+    chiavi = []
+    for parte in (oauth_encryption_key_b64 or "").split(","):
+        if not parte.strip():
+            continue
+        try:
+            chiavi.append(_derive_signing_key(parte))
+        except RestoreStateSigningError:
+            continue  # una parte rovinata non ferma le altre
+    return chiavi
 
 
 async def riserva_nonce(state: RestoreState, *, now: float | None = None) -> bool:
@@ -177,15 +192,18 @@ def decode_and_verify_state(
     except Exception:
         return None
 
-    try:
-        chiave = _derive_signing_key(signing_key_b64)
-    except RestoreStateSigningError:
+    chiavi = _chiavi_di_verifica(signing_key_b64)
+    if not chiavi:
         return None
 
-    firma_attesa = hmac.new(chiave, payload_bytes, hashlib.sha256).hexdigest()
     # Confronto su bytes: su str, compare_digest solleva TypeError se
     # la firma ricevuta contiene caratteri non ASCII (era un HTTP 500).
-    if not hmac.compare_digest(firma_attesa.encode(), firma_ricevuta.encode()):
+    firma_valida = False
+    for chiave in chiavi:  # senza uscita anticipata: stesso lavoro a prescindere dalla chiave giusta
+        firma_attesa = hmac.new(chiave, payload_bytes, hashlib.sha256).hexdigest()
+        if hmac.compare_digest(firma_attesa.encode(), firma_ricevuta.encode()):
+            firma_valida = True
+    if not firma_valida:
         return None
 
     try:
