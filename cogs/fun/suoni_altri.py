@@ -212,7 +212,9 @@ class SuoniAltriCog(CogConGruppi, commands.Cog):
         if not (permessi.speak and permessi.use_soundboard and permessi.use_external_sounds):
             await interaction.response.send_message(await testo_per(interaction, "suoni_altri_permesso"), ephemeral=True)
             return
-        rifiuto = channel_not_allowed(canale.id, await load_music_settings(db, interaction.guild.id))
+        rifiuto = channel_not_allowed(
+            canale.id, await load_music_settings(db, interaction.guild.id), await lingua_interazione(interaction)
+        )
         if rifiuto:
             await interaction.response.send_message(rifiuto, ephemeral=True)
             return

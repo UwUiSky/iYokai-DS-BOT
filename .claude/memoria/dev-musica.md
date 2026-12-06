@@ -1,14 +1,14 @@
 # Memoria di dev-musica
 
 ## Aggiornata
-23/11/2026 · ramo `feat/r7mus` · migrazione 0731 (giro r7mus, issue #126)
+06/12/2026 · ramo `fix/musica-caccia` · nessuna migrazione (giro MU1, issue #171)
 
 ## In corso
-- Giro r7mus FATTO (non unito, nessun push): MUS-018, 015, 017 (D111, D115; migrazione 0731). Prossimo: prove live (VERIFICA_LIVE «r7mus»);
-  smoke dall'orchestratore. `/owner` pesa vicino a 7,5k: niente altri comandi owner senza controllare.
-- Giro r6mus FATTO (non unito): MUS-013, 022-026, 028, 033, 034, 046, 051, 052, 053, 061.
+- Giro MU1 (issue #171, ramo fix/musica-caccia) FATTO: voci 1-9 + tetto coda + join (non unito). Prossimo: smoke dall'orchestratore, prova live `MUS-CACCIA`. Resta nel rapporto: plausibili 10, 13, 14, 15. Test: `tests/test_music_caccia171.py`.
+- r7mus e r6mus fatti (non uniti): prove live in VERIFICA_LIVE; `/owner` pesa vicino a 7,5k: niente altri comandi owner senza controllare.
 
 ## Fatto
+- MU1 (#171): voci 1-9 + tetto coda + join, un commit per voce su `fix/musica-caccia`.
 - r7mus: MUS-017 video lunghi (D115): max 8 ore, elenco da `pluginInfo.chapters` o descrizione (`YOUTUBE_API_KEY`), voci con start/end (`PlayerCapitoli`).
 - r7mus: MUS-015 paese delle ricerche (D115): `music_paese_logic`, `/owner radio paese`, `/admin-musica impostazioni paese:`; filtro solo se la fonte dice i paesi.
 - r7mus: MUS-018 cartella dell'owner (D115): scansione ogni 5 min, `/owner radio cartella`, `/music coda anteprime` (nel gruppo `coda`: `playlist` e' a 18 figli).
@@ -20,6 +20,8 @@
 - Migrazioni: 0170 `music_request_channels`, 0171 `music_playlists`. Cacciatore r6: tracce decodificate filtrate, import robusto, pausa 3 s per utente, uscita del bot dei suoni col lock (`6b8faaf`, `b4a5cd1`, `3d93028`).
 
 ## Cose imparate
+- MU1: i bottoni del canale richieste usano `_giocatore_attivo(dj=...)` e `voto_per_saltare`; le stazioni di `/music mondo radio` passano da `accoda(cerca=...)` con `cerca_stazione` (D168); `MusicSessionRepository.move_session` dà False se la destinazione e' occupata (il worker va scollegato).
+- MU1: i giri e gli ascoltatori dei nodi stanno su `bot.music_giri`/`bot.music_ascolti` e `cog_unload` li toglie; funzioni pure con frasi: parametro `lingua="it"` + chiave in locales.
 - r7mus: il player e' `PlayerCapitoli` (sottoclasse di wavelink.Player): inizio/fine di una voce in `extras`; i test confrontano `canale.cls.func`.
 - r7mus: un brano `local` suona solo su un player del nodo locale; i dati mostrati agli utenti passano da `dati_traccia_pulita` (niente uri/percorso/copertina); `brano_da_traccia` rifiuta `source == local`.
 - r7mus: `.env`/locales: `locales/*/testi.json` = indent 2 + a capo; `en-US/comandi.json` = indent 1 + a capo (scrivere con json.dumps, mai a mano).

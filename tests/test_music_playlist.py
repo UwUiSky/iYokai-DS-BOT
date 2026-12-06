@@ -44,7 +44,7 @@ def _payload_traccia(i: int) -> dict:
     return {
         "encoded": f"QAAA{i}",
         "info": {
-            "identifier": f"id{i}", "isSeekable": True, "author": "a", "length": 1000,
+            "identifier": f"https://cdn.discordapp.com/a{i}.mp3", "isSeekable": True, "author": "a", "length": 1000,
             "isStream": False, "position": 0, "title": f"Brano {i}", "uri": f"https://cdn.discordapp.com/a{i}.mp3",
             "artworkUrl": None, "isrc": None, "sourceName": "http",
         },

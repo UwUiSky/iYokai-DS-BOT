@@ -53,6 +53,7 @@ import asyncio
 import functools
 import logging
 import random
+from urllib.parse import urlparse
 from collections.abc import Coroutine
 from datetime import datetime, timezone
 from pathlib import Path
@@ -87,6 +88,8 @@ from core.music_logic import (
     LavalinkNodeConfig,
     build_progress_bar,
     build_queue_display,
+    posti_in_coda,
+    tetto_coda,
     classify_query,
     format_duration,
     is_safe_local_filename,
@@ -234,6 +237,15 @@ class MusicCog(CogConGruppi, commands.Cog):
 
     async def cog_unload(self) -> None:
         await super().cog_unload()
+        # Dopo una ricarica non devono restare né i giri né gli ascoltatori del vecchio gestore (niente doppio gestore).
+        task_connessione = getattr(self, "task_connessione", None)
+        if task_connessione is not None:
+            task_connessione.cancel()
+        for giro in getattr(self.bot, "music_giri", []):
+            giro.cancel()
+        for bersaglio, funzione, evento in getattr(self.bot, "music_ascolti", []):
+            bersaglio.remove_listener(funzione, evento)
+        self.bot.music_giri, self.bot.music_ascolti = [], []
         gestore: MusicNodeManager | None = getattr(self.bot, "music_nodes", None)
         if gestore is not None:
             await gestore.close()  # M 8.2: chiusura del Pool allo spegnimento
@@ -447,6 +459,18 @@ class MusicCog(CogConGruppi, commands.Cog):
         if nodo_locale is None or nodo_locale is nodo:
             return risultati, nodo
         return await self._cerca_su(query, nodo_locale, None, paese), nodo_locale
+
+    @staticmethod
+    async def cerca_stazione(url: str, nodo: wavelink.Node) -> wavelink.Search | None:
+        """D168: l'indirizzo di una stazione del catalogo radio (mai scritto dall'utente) va a Lavalink
+        se è http/https su porta standard e il nome risolve solo a IP pubblici (`url_e_sicuro`).
+        Fuori dall'elenco chiuso dei link diretti: la rete di Lavalink è isolata (docs/music-lavalink.md)."""
+        if urlparse(url).scheme not in ("http", "https") or not await url_e_sicuro(url):
+            logger.info("Stazione radio rifiutata (non pubblica): %s", url[:80])
+            return None
+        if not fonti_musicali.fonte_usabile("http"):
+            raise fonti_musicali.FonteNonRisponde("http")
+        return await fonti_musicali.cerca_link("http", lambda: wavelink.Playable.search(url, node=nodo))
 
     @staticmethod
     def _come_playlist(nome: str, tracce: list) -> wavelink.Search:
@@ -685,15 +709,16 @@ class MusicCog(CogConGruppi, commands.Cog):
         """
         impostazioni = await load_music_settings(db, guild.id)
         canale_id = getattr(getattr(membro.voice, "channel", None), "id", 0)
-        rifiuto = channel_not_allowed(canale_id, impostazioni)  # MUS-059
+        lingua_chi = await lingua_risposta(guild.id, membro.id)
+        rifiuto = channel_not_allowed(canale_id, impostazioni, lingua_chi)  # MUS-059
         if rifiuto:
             await rispondi(rifiuto)
             return None
 
         if cerca is None and classify_query(query) == QUERY_RIFIUTATA:
-            await rispondi(MSG_QUERY_RIFIUTATA)
+            await rispondi(testo_tradotto(MSG_QUERY_RIFIUTATA, lingua_chi))
             return None
-        sito_no = site_not_allowed(query, impostazioni) if cerca is None else None  # MUS-064
+        sito_no = site_not_allowed(query, impostazioni, lingua_chi) if cerca is None else None  # MUS-064
         if sito_no:
             await rispondi(sito_no)
             return None
@@ -779,6 +804,11 @@ class MusicCog(CogConGruppi, commands.Cog):
     ) -> bool:
         lingua = await lingua_risposta(guild_id, utente_id)  # la risposta va a chi ha chiesto il brano
         player: wavelink.Player | None = worker_guild.voice_client  # type: ignore[assignment]
+        canale_player = getattr(player, "channel", None)
+        if canale_player is not None and canale_player.id != canale_id:
+            # Il worker è stato spostato altrove: i brani non vanno nella coda dell'altro canale.
+            await rispondi(testo_tradotto(MSG_ALTRO_CANALE, lingua))
+            return False
         nuova_sessione = player is None
         gestore: MusicNodeManager | None = getattr(self.bot, "music_nodes", None)
         chiave = chiave_del_bot(worker_bot)
@@ -864,7 +894,7 @@ class MusicCog(CogConGruppi, commands.Cog):
             return False
         elif _troppo_lungo(risultati[0], impostazioni):
             await rispondi(
-                msg_brano_troppo_lungo(risultati[0].title, risultati[0].length, impostazioni)
+                msg_brano_troppo_lungo(risultati[0].title, risultati[0].length, impostazioni, lingua)
             )
             return False
 
@@ -883,9 +913,15 @@ class MusicCog(CogConGruppi, commands.Cog):
             if attesa is not None:
                 player.inactive_timeout = attesa
 
+        posti = posti_in_coda(len(player.queue))  # tetto alla coda intera, oltre a quello della singola playlist
+        if posti <= 0:
+            await rispondi(testo_tradotto("music_coda_piena", lingua, max=tetto_coda()))
+            return False
+        tagliate_tetto = 0
         if isinstance(risultati, wavelink.Playlist):
             tracce_totali = len(risultati)
-            tracce_da_aggiungere = tracce_playlist
+            tagliate_tetto = max(0, len(tracce_playlist) - posti)
+            tracce_da_aggiungere = tracce_playlist[:posti]
             for t in tracce_da_aggiungere:
                 t.extras = {"requester_id": utente_id}  # MUS-036/027/030
             if in_cima:  # MUS-021
@@ -925,6 +961,8 @@ class MusicCog(CogConGruppi, commands.Cog):
                 except Exception:
                     logger.exception("Proposta dell'elenco dei brani non riuscita.")
 
+        if tagliate_tetto:
+            await rispondi(testo_tradotto("music_coda_tagliata", lingua, max=tetto_coda(), n=tagliate_tetto))
         if scartati_8_ore:
             await rispondi(testo_tradotto(
                 "music_video_scartati", await lingua_risposta(guild_id, utente_id), v1=scartati_8_ore
@@ -936,6 +974,29 @@ class MusicCog(CogConGruppi, commands.Cog):
         if not player.playing and not player.queue.is_empty:
             prossima = await player.queue.get_wait()
             await player.play(prossima)
+        return True
+
+    async def voto_per_saltare(self, interaction: discord.Interaction, player) -> bool:
+        """MUS-052: vero se si può saltare subito; se serve il voto lo registra, risponde e dà False.
+        Condiviso da `/music skip` e dal bottone «Salta» del canale richieste (D102)."""
+        # MUS-052: chi ha messo il brano, i DJ e lo staff saltano subito; gli altri votano
+        impostazioni = await load_music_settings(db, interaction.guild.id)
+        corrente = getattr(player, "current", None)
+        if requester_of(corrente) != interaction.user.id and not await self.privilegi(interaction, impostazioni):
+            canale = getattr(player, "channel", None) or getattr(interaction.user.voice, "channel", None)
+            chiave_voti = (interaction.guild.id, getattr(canale, "id", 0))
+            voti = self.voti_salto.setdefault(chiave_voti, VotiSalto())
+            esito = voti.vota(
+                id(corrente), interaction.user.id, self.ascoltatori_umani(canale), impostazioni.skip_vote_percent
+            )
+            if not esito.raggiunto:
+                chiave = "music_voto_gia_dato" if esito.gia_votato else "music_voto_registrato"
+                await interaction.response.send_message(
+                    await testo_per(interaction, chiave, pubblica=True, voti=esito.voti, necessari=esito.necessari),
+                    allowed_mentions=discord.AllowedMentions.none(),
+                )
+                return False
+            voti.azzera()
         return True
 
     @comando_di_gruppo("music", nome="skip", descrizione="Salta la traccia in riproduzione.")
@@ -957,24 +1018,8 @@ class MusicCog(CogConGruppi, commands.Cog):
             )
             return
 
-        # MUS-052: chi ha messo il brano, i DJ e lo staff saltano subito; gli altri votano
-        impostazioni = await load_music_settings(db, interaction.guild.id)
-        corrente = getattr(player, "current", None)
-        if requester_of(corrente) != interaction.user.id and not await self.privilegi(interaction, impostazioni):
-            canale = getattr(player, "channel", None) or getattr(interaction.user.voice, "channel", None)
-            chiave_voti = (interaction.guild.id, getattr(canale, "id", 0))
-            voti = self.voti_salto.setdefault(chiave_voti, VotiSalto())
-            esito = voti.vota(
-                id(corrente), interaction.user.id, self.ascoltatori_umani(canale), impostazioni.skip_vote_percent
-            )
-            if not esito.raggiunto:
-                chiave = "music_voto_gia_dato" if esito.gia_votato else "music_voto_registrato"
-                await interaction.response.send_message(
-                    await testo_per(interaction, chiave, pubblica=True, voti=esito.voti, necessari=esito.necessari),
-                    allowed_mentions=discord.AllowedMentions.none(),
-                )
-                return
-            voti.azzera()
+        if not await self.voto_per_saltare(interaction, player):
+            return
 
         await interaction.response.defer()  # M 8.16: Lavalink puo' metterci piu' di 3 secondi
         await player.skip()
@@ -1073,7 +1118,7 @@ class MusicCog(CogConGruppi, commands.Cog):
 
         embed = discord.Embed(
             title=await testo_per(interaction, "player_coda_di_riproduzione", pubblica=True),
-            description=build_queue_display(titolo_attuale, titoli_in_coda)[
+            description=build_queue_display(titolo_attuale, titoli_in_coda, lingua=await lingua_interazione(interaction))[
                 :EMBED_DESCRIPTION_LIMIT
             ],
             color=discord.Color.blurple(),
@@ -1081,7 +1126,7 @@ class MusicCog(CogConGruppi, commands.Cog):
         if player and len(player.queue) > 0:  # MUS-036
             quote = share_by_user([requester_of(t) for t in player.queue])
             if quote:
-                embed.add_field(name=await testo_per(interaction, "player_chi_ha_messo_cosa", pubblica=True), value=format_share(quote), inline=False)
+                embed.add_field(name=await testo_per(interaction, "player_chi_ha_messo_cosa", pubblica=True), value=format_share(quote, lingua=await lingua_interazione(interaction)), inline=False)
         if player and getattr(player, "mescola_fisso", False):  # MUS-038
             embed.set_footer(text=await testo_per(interaction, "player_mescola_fisso_acceso_riga", pubblica=True))
         if file:  # MUS-043
@@ -1091,6 +1136,7 @@ class MusicCog(CogConGruppi, commands.Cog):
             testo_file = coda_come_testo(
                 voce(player.current) if player and player.current else None,
                 [voce(t) for t in player.queue] if player else [],
+                await lingua_interazione(interaction),
             )
             await interaction.response.send_message(
                 embed=embed, file=discord.File(io.BytesIO(testo_file.encode("utf-8")), filename="coda.txt")
@@ -1450,13 +1496,13 @@ class MusicCog(CogConGruppi, commands.Cog):
             f"{format_duration(player.position)} / {format_duration(traccia.length)}",
         ]
         if player.queue.mode == wavelink.QueueMode.loop:
-            righe.append("🔂 Loop traccia attivo")
+            righe.append(await testo_per(interaction, "music_np_loop_traccia"))
         elif player.queue.mode == wavelink.QueueMode.loop_all:
-            righe.append("🔁 Loop coda attivo")
+            righe.append(await testo_per(interaction, "music_np_loop_coda"))
 
         tracce_in_coda = len(player.queue)
         if tracce_in_coda > 0:
-            righe.append(f"📃 {tracce_in_coda} altre tracce in coda")
+            righe.append(await testo_per(interaction, "music_np_altre_in_coda", n=tracce_in_coda))
 
         embed = discord.Embed(
             title=truncate_title(f"🎵 {traccia.title}"),
@@ -1620,6 +1666,11 @@ class MusicCog(CogConGruppi, commands.Cog):
                 await testo_per(interaction, "player_non_sono_connesso_nessun_canale"), ephemeral=True
             )
             return None
+        canale_player = getattr(player, "channel", None)
+        canale_utente = getattr(getattr(interaction.user, "voice", None), "channel", None)
+        if canale_player is not None and canale_utente is not None and canale_player.id != canale_utente.id:
+            await interaction.response.send_message(await testo_per(interaction, MSG_ALTRO_CANALE), ephemeral=True)
+            return None
         return player
 
     @comando_di_gruppo(
@@ -1632,7 +1683,7 @@ class MusicCog(CogConGruppi, commands.Cog):
         await interaction.response.defer()
         impostazioni = await load_music_settings(db, interaction.guild.id)
         rifiuto = channel_not_allowed(
-            getattr(getattr(interaction.user.voice, "channel", None), "id", 0), impostazioni
+            getattr(getattr(interaction.user.voice, "channel", None), "id", 0), impostazioni, await lingua_interazione(interaction)
         )  # MUS-059
         if rifiuto:
             await interaction.followup.send(rifiuto)
@@ -1644,28 +1695,29 @@ class MusicCog(CogConGruppi, commands.Cog):
             await interaction.followup.send(errore)
             return
         canale_id = interaction.user.voice.channel.id
-        if worker_guild.voice_client is not None:
-            await interaction.followup.send(await testo_per(interaction, "player_il_music_bot_gia_nel", pubblica=True))
-            return
-        gestore: MusicNodeManager | None = getattr(self.bot, "music_nodes", None)
-        nodo = gestore.node_for(chiave_del_bot(worker_bot)) if gestore else None
-        if nodo is None:
-            await self.bot.music_fleet.release_session(interaction.guild.id, canale_id)
-            await interaction.followup.send(await testo_per(interaction, "music_nessun_nodo", pubblica=True))
-            return
-        canale_worker = worker_guild.get_channel(canale_id)
-        if canale_worker is None:
-            await self.bot.music_fleet.release_session(interaction.guild.id, canale_id)
-            await interaction.followup.send(
-                await testo_per(interaction, "player_non_riesco_raggiungere_il_tuo", pubblica=True)
-            )
-            return
-        player, errore = await self.entra_in_canale(canale_worker, nodo, lingua=await lingua_interazione(interaction, pubblica=True))
-        if errore:
-            await self.bot.music_fleet.release_session(interaction.guild.id, canale_id)
-            await interaction.followup.send(errore)
-            return
-        await interaction.followup.send(await testo_per(interaction, "player_sono_entrato_nel_canale_usa", pubblica=True))
+        # Stesso blocco e stessa sessione di `accoda`: un `/music play` insieme a `/music join` non fa due connect,
+        # e lo slot si libera solo se il worker non è in vocale (mai sotto un player che suona).
+        async with self.bot.music_fleet.sessione(interaction.guild.id, canale_id, worker_bot, worker_guild), \
+                self.blocco_canale(interaction.guild.id, canale_id):
+            if worker_guild.voice_client is not None:
+                await interaction.followup.send(await testo_per(interaction, "player_il_music_bot_gia_nel", pubblica=True))
+                return
+            gestore: MusicNodeManager | None = getattr(self.bot, "music_nodes", None)
+            nodo = gestore.node_for(chiave_del_bot(worker_bot)) if gestore else None
+            if nodo is None:
+                await interaction.followup.send(await testo_per(interaction, "music_nessun_nodo", pubblica=True))
+                return
+            canale_worker = worker_guild.get_channel(canale_id)
+            if canale_worker is None:
+                await interaction.followup.send(
+                    await testo_per(interaction, "player_non_riesco_raggiungere_il_tuo", pubblica=True)
+                )
+                return
+            player, errore = await self.entra_in_canale(canale_worker, nodo, lingua=await lingua_interazione(interaction, pubblica=True))
+            if errore:
+                await interaction.followup.send(errore)
+                return
+            await interaction.followup.send(await testo_per(interaction, "player_sono_entrato_nel_canale_usa", pubblica=True))
 
     @comando_di_gruppo("music", nome="salta-a", descrizione="Salta direttamente al brano numero N della coda.", sottogruppo=SOTTOGRUPPI["music coda"])
     @app_commands.describe(numero="Posizione nella coda (1 = il prossimo brano)")
@@ -1697,26 +1749,28 @@ class MusicCog(CogConGruppi, commands.Cog):
         player = await self._giocatore_attivo(interaction, dj=True)
         if player is None:
             return
-        storico = player.queue.history
-        posizione = (
-            previous_track_position(len(storico), player.current is not None)
-            if storico is not None
-            else None
-        )
-        if posizione is None:
-            await interaction.response.send_message(
-                await testo_per(interaction, "player_non_un_brano_precedente"), ephemeral=True
+        await interaction.response.defer()  # la posizione si legge dopo: nel frattempo la coda può cambiare
+        canale_id = getattr(getattr(player, "channel", None), "id", 0)
+        async with self.blocco_canale(interaction.guild.id, canale_id):
+            storico = player.queue.history
+            posizione = (
+                previous_track_position(len(storico), player.current is not None)
+                if storico is not None
+                else None
             )
-            return
-        precedente = storico[posizione]
-        await interaction.response.defer()
-        if player.current is not None:
-            # il brano in corso torna in cima alla coda e lascia lo storico: cosi' il
-            # precedente di "precedente" e' ancora il brano prima, senza avanti-indietro
-            player.queue.put_at(0, player.current)
-            storico.delete(len(storico) - 1)
-        # add_history=False: il brano ripreso e' gia' (o torna a essere) l'ultimo dello storico
-        await player.play(precedente, add_history=False)
+            if posizione is None:
+                await interaction.followup.send(
+                    await testo_per(interaction, "player_non_un_brano_precedente"), ephemeral=True
+                )
+                return
+            precedente = storico[posizione]
+            if player.current is not None:
+                # il brano in corso torna in cima alla coda e lascia lo storico: cosi' il
+                # precedente di "precedente" e' ancora il brano prima, senza avanti-indietro
+                player.queue.put_at(0, player.current)
+                storico.delete(len(storico) - 1)
+            # add_history=False: il brano ripreso e' gia' (o torna a essere) l'ultimo dello storico
+            await player.play(precedente, add_history=False)
         await interaction.followup.send(await testo_per(interaction, "player_torno", pubblica=True, v1=truncate_title(precedente.title, 150)))
 
     @comando_di_gruppo("music", nome="history", descrizione="Mostra gli ultimi brani già suonati.")
@@ -1755,7 +1809,7 @@ class MusicCog(CogConGruppi, commands.Cog):
         sottogruppo=SG_NONSTOP,
     )
     async def nonstop_on(self, interaction: discord.Interaction) -> None:
-        if not await self.controlli_base(interaction):
+        if not await self.controlli_base(interaction, dj=True):
             return
 
         worker_guild, errore = await self._get_worker_guild(
@@ -1792,7 +1846,7 @@ class MusicCog(CogConGruppi, commands.Cog):
         sottogruppo=SG_NONSTOP,
     )
     async def nonstop_off(self, interaction: discord.Interaction) -> None:
-        if not await self.controlli_base(interaction):
+        if not await self.controlli_base(interaction, dj=True):
             return
 
         worker_guild, errore = await self._get_worker_guild(
@@ -2217,7 +2271,7 @@ async def setup(bot: commands.Bot) -> None:
     # M 8.2): setup() ritorna subito anche se Lavalink è irraggiungibile.
     bot.music_nodes = crea_gestore_nodi()
     await bot.add_cog(cog)
-    cog.avvia_in_background(_connetti_lavalink_in_background(bot))
+    cog.task_connessione = cog.avvia_in_background(_connetti_lavalink_in_background(bot))
 
 
 async def _connetti_lavalink_in_background(bot: commands.Bot) -> None:
@@ -2228,19 +2282,23 @@ async def _connetti_lavalink_in_background(bot: commands.Bot) -> None:
     ferma `cog_unload`.
     """
     gestore: MusicNodeManager = bot.music_nodes
+    bot.music_ascolti = []  # (bot, funzione, evento): li toglie cog_unload
+
+    def ascolta(bersaglio, funzione, evento: str) -> None:
+        bersaglio.add_listener(funzione, evento)
+        bot.music_ascolti.append((bersaglio, funzione, evento))
+
     try:
         task_principale = gestore.avvia(bot, MAIN_KEY)
         flotta = getattr(bot, "music_fleet", None)
         # Lavalink caduto o riavviato: wavelink smette dopo i suoi tentativi e questo evento
         # lo fa ripartire da solo (C7). Il controllo periodico fa da rete di sicurezza.
-        bot.add_listener(gestore.su_nodo_disconnesso, "on_wavelink_node_disconnected")
+        ascolta(bot, gestore.su_nodo_disconnesso, "on_wavelink_node_disconnected")
         for worker in getattr(flotta, "worker_bots", []):
             gestore.avvia(worker, chiave_del_bot(worker))
-            worker.add_listener(
-                functools.partial(_su_voce_del_worker, flotta, worker), "on_voice_state_update"
-            )
-            worker.add_listener(gestore.su_nodo_disconnesso, "on_wavelink_node_disconnected")
-        avvia_sorveglianza(bot, gestore, flotta)
+            ascolta(worker, functools.partial(_su_voce_del_worker, flotta, worker), "on_voice_state_update")
+            ascolta(worker, gestore.su_nodo_disconnesso, "on_wavelink_node_disconnected")
+        bot.music_giri = avvia_sorveglianza(bot, gestore, flotta)
         await avvisa_se_manca_il_nodo_locale(gestore, task_principale)
     except Exception:
         logger.exception(

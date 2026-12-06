@@ -74,8 +74,10 @@ class MusicMondoCog(CogConGruppi, commands.Cog):
             if not await musica.controlli_base(inter):
                 return
             await inter.response.defer(ephemeral=True)
+            # D168: l'indirizzo viene dal catalogo radio, non dall'utente: strada propria (`cerca_stazione`).
             await musica.accoda(
                 inter.guild, inter.user, stazione.url, inter.followup.send, interaction=inter,
+                cerca=lambda nodo, _locale: _cerca_stazione(musica, stazione.url, nodo),
             )
 
         vista = RadioMondoView(interaction.user.id, pulito, 0, dati, lingua, cerca, avvia)
@@ -101,6 +103,11 @@ class MusicMondoCog(CogConGruppi, commands.Cog):
 
         vista = GenereView(interaction.user.id, gruppi, lingua, avvia)
         await interaction.followup.send(vista.intestazione(), view=vista, ephemeral=True)
+
+
+async def _cerca_stazione(musica, url: str, nodo):
+    """Forma attesa da `accoda(cerca=...)`: (risultati, nodo)."""
+    return await musica.cerca_stazione(url, nodo), nodo
 
 
 async def _solo_memoria(url: str, *, max_bytes: int):

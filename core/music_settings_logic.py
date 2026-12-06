@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from urllib.parse import urlparse
 
 from core.fun_logic import normalizza_per_filtro
+from core.i18n import t
 from core.music_jukebox_logic import prezzo_valido
 from core.music_logic import format_duration, truncate_title
 from core.music_paese_logic import paese_effettivo, paese_valido
@@ -142,7 +143,7 @@ def preferisci_solo_audio(tracce):
     return [t for t in tracce if not e_video(t)] + [t for t in tracce if e_video(t)]
 
 
-def site_not_allowed(query: str, settings: MusicSettings) -> str | None:
+def site_not_allowed(query: str, settings: MusicSettings, lingua: str = "it") -> str | None:
     """MUS-064: il messaggio di rifiuto se il link è di un sito non ammesso; None altrimenti."""
     if not settings.known_sites_only:
         return None
@@ -152,7 +153,7 @@ def site_not_allowed(query: str, settings: MusicSettings) -> str | None:
     host = (urlparse(testo).hostname or "").lower()
     if any(host == s or host.endswith("." + s) for s in SITI_CONOSCIUTI):
         return None
-    return "Questo server accetta solo link di siti conosciuti (YouTube, SoundCloud, Spotify, Bandcamp…)."
+    return t("music_sito_non_ammesso", lingua)
 
 
 def idle_seconds(settings: MusicSettings) -> int | None:
@@ -172,19 +173,19 @@ def track_too_long(length_ms: int, settings: MusicSettings, is_stream: bool = Fa
     return length_ms > settings.max_track_minutes * 60_000
 
 
-def msg_brano_troppo_lungo(titolo: str, length_ms: int, settings: MusicSettings) -> str:
-    return (
-        f"**{truncate_title(titolo, 150)}** dura {format_duration(length_ms)}: "
-        f"questo server accetta brani fino a {settings.max_track_minutes} minuti."
+def msg_brano_troppo_lungo(titolo: str, length_ms: int, settings: MusicSettings, lingua: str = "it") -> str:
+    return t(
+        "music_brano_troppo_lungo_server", lingua,
+        titolo=truncate_title(titolo, 150), durata=format_duration(length_ms), minuti=settings.max_track_minutes,
     )
 
 
-def channel_not_allowed(channel_id: int, settings: MusicSettings) -> str | None:
+def channel_not_allowed(channel_id: int, settings: MusicSettings, lingua: str = "it") -> str | None:
     """Il messaggio da mostrare se la musica è permessa in un solo canale e non è questo."""
     permesso = settings.allowed_voice_channel_id
     if permesso is None or permesso == channel_id:
         return None
-    return f"La musica su questo server è permessa solo nel canale vocale <#{permesso}>."
+    return t("music_canale_non_permesso", lingua, canale=permesso)
 
 
 def summary_lines(settings: MusicSettings) -> list[str]:

@@ -101,7 +101,7 @@ def _cog(musica, monkeypatch):
         return SimpleNamespace(allowed_channel_id=None)
 
     monkeypatch.setattr(modulo, "load_music_settings", _impostazioni)
-    monkeypatch.setattr(modulo, "channel_not_allowed", lambda cid, imp: None)
+    monkeypatch.setattr(modulo, "channel_not_allowed", lambda cid, imp, lingua="it": None)
     monkeypatch.setattr(modulo, "_nodo_del_bot", lambda bot, w: "nodo")
 
     async def _nessuna_regola(g, s):
