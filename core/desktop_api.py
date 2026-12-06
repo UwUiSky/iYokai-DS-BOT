@@ -438,7 +438,7 @@ def registra_rotte(app: web.Application, *, bot, ip, url_pannello: str, ponte, a
             return rifiuto
         righe = await clip_repo.elenco_utente(request[CHIAVE_UTENTE])
         return _json({
-            "clip": [_clip_json(r) for r in righe], "attiva": bool(config_bot.CLIP_ARCHIVIO_CHANNEL_ID),
+            "clip": [_clip_json(r) for r in righe], "attiva": bool(clip.id_archivio()),
             "massimo": clip_logic.MAX_BYTE, "limiti": {"al_giorno": clip_logic.LIMITE_UTENTE_GIORNO, "tenute": clip_logic.MAX_CLIP_UTENTE},
         })
 
@@ -446,7 +446,7 @@ def registra_rotte(app: web.Application, *, bot, ip, url_pannello: str, ponte, a
         utente = request[CHIAVE_UTENTE]
         if (rifiuto := _consenti_clip(request)) is not None:
             return rifiuto
-        archivio_id = config_bot.CLIP_ARCHIVIO_CHANNEL_ID
+        archivio_id = clip.id_archivio()
         canale = clip.canale_archivio(bot, archivio_id)
         if canale is None:
             return _errore_clip(clip.ARCHIVIO_SPENTO if not archivio_id else clip.ARCHIVIO_NON_RAGGIUNGIBILE)
@@ -478,7 +478,7 @@ def registra_rotte(app: web.Application, *, bot, ip, url_pannello: str, ponte, a
     async def clip_destinazioni(request: web.Request) -> web.Response:
         if (rifiuto := _consenti_clip(request)) is not None:
             return rifiuto
-        return _json({"server": await clip.destinazioni(bot, request[CHIAVE_UTENTE], config_bot.CLIP_ARCHIVIO_CHANNEL_ID)})
+        return _json({"server": await clip.destinazioni(bot, request[CHIAVE_UTENTE], clip.id_archivio())})
 
     async def clip_condividi(request: web.Request) -> web.Response:
         if (rifiuto := _consenti_clip(request)) is not None:
@@ -494,7 +494,7 @@ def registra_rotte(app: web.Application, *, bot, ip, url_pannello: str, ponte, a
         didascalia = clip_bottone.didascalia(riga, f"<@{request[CHIAVE_UTENTE]}>", clip.pagina_clip(url_pannello, riga["codice"]), lingua)
         try:
             esito = await clip.condividi(
-                bot, riga, request[CHIAVE_UTENTE], server_id, canale_id, archivio_id=config_bot.CLIP_ARCHIVIO_CHANNEL_ID,
+                bot, riga, request[CHIAVE_UTENTE], server_id, canale_id, archivio_id=clip.id_archivio(),
                 didascalia=didascalia, vista=clip_bottone.vista_clip(riga["id"], lingua),
             )
         except clip.ErroreClip as exc:

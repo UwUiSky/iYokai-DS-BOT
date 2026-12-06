@@ -2048,3 +2048,13 @@ Regola assoluta, invariata (D155): mai il token dell'account Discord, mai selfbo
 Non si fa: scrivere o inviare il comando a nome della persona, leggere i messaggi o i canali dal client, usare il token dell'account.
 Cambia per l'owner: nulla da configurare. Da provare su Windows con Discord aperto (`DSK-COMANDI`).
 
+
+## D161 — Installazione e preparazione automatiche (blocco AU, #108), 06/12/2026, richiesta dell'owner
+
+L'owner non deve più fare a mano ciò che il codice può fare. Restano a lui solo le cose che solo lui ha: token del bot, `MAIN_GUILD_ID`, `OWNER_ID`, chiavi di servizi esterni. Scelte:
+- **Canale archivio clip**: se `CLIP_ARCHIVIO_CHANNEL_ID` è 0 il bot, dopo l'avvio e solo dal processo leader, ritrova (ID salvato nella tabella `bot_valori`, migrazione 0990) o crea nel server `MAIN_GUILD_ID` il canale `archivio-clip`: `@everyone` non lo vede, il bot sì (scrivere, allegare, leggere la cronologia). Il valore del `.env` vince. Un solo punto: `clip_servizio.id_archivio()`. Senza il permesso «Gestire i canali» o con il server non raggiungibile: avviso nel log, clip spente, riprova al prossimo avvio.
+- **Cartelle**: create da un punto solo all'avvio del bot (`core/cartelle.py`).
+- **Installatore del server**: `scripts/installa.sh` (Debian/Ubuntu, idempotente, `--prova`, `--senza-domande`); mai sovrascrive un `.env`, aggiunge solo le righe mancanti; genera da solo i segreti che sono solo nostri; non stampa mai un segreto.
+- **ffmpeg del Desktop**: scaricato dalla build di costruzione, versione e SHA-256 fissati nello script (BtbN FFmpeg-Builds, rilascio datato, GPL, non `latest`); se lo SHA non coincide la costruzione si ferma.
+- **Windows**: `avvia.ps1 -Installa` propone i `winget install` esatti; senza `-Installa` dice solo il comando.
+Cambia per l'owner: meno passi a mano. Da provare su un server Debian pulito (`AU-INSTALLA`) e sul canale creato (`AU-ARCHIVIO`).

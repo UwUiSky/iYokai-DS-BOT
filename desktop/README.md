@@ -49,8 +49,11 @@ centro avvisi e come notifica di Windows con «Guarda» e «Apri su…». Le ant
 Registrazione continua in memoria, come Medal: un buffer a segmenti di 2 secondi (30, 60 o 120 secondi da ricordare) del
 gioco o dello schermo, con audio del PC e microfono su due tracce separate. Su Windows: cattura con `ddagrab` (schermo) o
 `gfxcapture` (finestra in primo piano) di ffmpeg, codifica hardware NVENC, AMF o QSV con ripiego su x264. ffmpeg è un
-processo esterno incluso nella build (`ffmpeg\ffmpeg.exe` accanto al programma; per costruire, `costruzione\ffmpeg\` con
-una build di ffmpeg che ha ddagrab e i codificatori hardware: non sta nel repository). Il buffer sta in una cartella a parte
+processo esterno incluso nella build (`ffmpeg\ffmpeg.exe` accanto al programma, già nell'installatore: chi installa non fa niente).
+Per costruire non serve metterlo a mano: `costruisci.ps1` scarica da solo, se manca in `costruzione\ffmpeg\`, la build fissata
+(BtbN FFmpeg-Builds, rilascio datato, Windows x64 GPL, con ddagrab, gfxcapture, NVENC, AMF, QSV e x264) e la usa solo se lo SHA-256
+coincide con quello scritto nello script; copia anche la licenza (`LICENSE-ffmpeg.txt`). Una `ffmpeg.exe` già in quella cartella vince
+(non sta nel repository). Per cambiare versione si cambiano insieme rilascio, nome dello zip e SHA-256. Il buffer sta in una cartella a parte
 e si cancella allo spegnimento. Il tasto rapido «salva clip» (`Ctrl+Alt+C`, RegisterHotKey) unisce gli ultimi secondi senza
 fermare il gioco; la cartella è quella del gioco in primo piano (solo il nome del processo, mai il titolo né il percorso).
 Galleria locale con editor semplice: titolo, taglio (clip nuova, l'originale resta), miniatura.
