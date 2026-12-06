@@ -170,9 +170,13 @@ def ip_del_client(request) -> str:
 
 
 # ------------------------------------------------- intestazioni di sicurezza
+# Gli host verso cui un modulo del pannello può rimandare (accesso con Discord, ruoli collegati con Twitch, Patreon):
+# i browser controllano `form-action` anche sui redirect. L'elenco è uno solo.
+HOST_MODULI_ESTERNI = ("https://discord.com", "https://id.twitch.tv", "https://www.patreon.com")
+
 CSP = (
     "default-src 'none'; style-src 'self'; img-src 'self' https://cdn.discordapp.com; "
-    "form-action 'self' https://discord.com; frame-ancestors 'none'; base-uri 'none'"
+    f"form-action 'self' {' '.join(HOST_MODULI_ESTERNI)}; frame-ancestors 'none'; base-uri 'none'"
 )
 
 
