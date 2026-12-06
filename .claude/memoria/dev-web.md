@@ -1,16 +1,16 @@
 # Memoria di dev-web
 
 ## Aggiornata (ultima)
-06/12/2026 · ramo `feat/desktop-tornei` (TM, #108, D166) · fatto e allineato a `origin/feat/iyokai-ac` (`/api/ac/`), smoke da fare, prova su Windows in `DSK-TORNEI`.
-- Fatto: `moduli.py` (3 moduli spenti, mai salvati, `accendi(modulo, scadenza, durata_s)`, anticheat `ANTICHEAT_DISPONIBILE=False`), `tornei.py` (modulo in locale,
-  poi consenso del servizio per torneo e modulo, codice o elenco, match_attivo, classifica, registrazione, richieste, punteggio, revoche), `tornei_registrazione.py`
-  (pezzi da 2 min 720p30, `manifesto.json` = coda, SHA-256, `carica` con `ac_destinazione`+`ac_caricamento`), `tornei_punteggio.py` (GSI su 127.0.0.1),
-  `Servizio.ac_*`, `clip.comando_a_segmenti` (cfr, wallclock, aresample, GOP fisso), pagina `gui/pagine/tornei.py` + indicatore in barra e tray, chiavi x 10 lingue.
-- Test: `test_desktop_tornei_{sincronia,moduli,registrazione,servizio,punteggio,cricchetti}`, `test_desktop_gui_tornei`; finto `tests/support/tornei_finto.py` (rotte `ac_*`).
-- Lacune del backend (scritte in D166): rotta degli URL firmati (assunta `/api/ac/registrazione/destinazione`), nessun dettaglio del match (avversario, orari, regole), nessuna fine
-  della finestra di revisione (il client tiene 30 giorni), classifica senza nomi, avversario scritto a mano, SSE non usato. Se il backend cambia: allineare `Servizio.ac_*`.
-- Prossimo passo: prova su Windows (`DSK-TORNEI`); poi SSE classifica, caricamento a blocchi, popup di traduzione, WebSocket, icona .ico.
-- Altri rami miei con smoke da fare: CL1/CL3 clip, IC indice comandi, AG aggiornamenti (`DSK-AGGIORNA`), DK0-DK2. Migrazioni usate: 0987, 0991.
+06/12/2026 · ramo `feat/tornei-completa` (TC, #108, D167, db `iyokai_wtornei2`, migrazione 0998) · fatto e pubblicato, smoke da fare, prova in `AC-TORNEO` e `DSK-TORNEI`.
+- Bot: `core/s3_firma.py` (SigV4 a mano, vettori AWS), `core/ac_spazio.py` (SSRF, prova, HEAD/streaming), `core/ac_spazio_servizio.py` (destinazioni, ripiego con token HMAC e quota
+  `AC_RIPIEGO_MB`/`AC_RIPIEGO_DIR`, visione, pulizia, `togli_spazio` rifiutato con oggetti dentro), `core/ac_dettagli_servizio.py` (match, classifica con nomi, ETag), SSE con limite per utente,
+  `/admin-torneo spazio|impostazioni|match visione`, pagina pannello `/server/<id>/tornei`, 49 chiavi x 10 lingue. Modificato anche `core/safe_http.py` (non mio: `safe_richiesta_grezza`).
+- Client: `Servizio.ac_destinazione(match, numero, byte, sha)` -> `{url, intestazioni}`, `ac_match`, `ac_classifica(etag)`, `ac_diretta` (SSE); `Tornei` legge i dettagli (avversario, microfono,
+  fine vera della finestra, rilettura ogni 5 min) e usa la diretta con ripiego a ETag; la pagina mostra nomi e nasconde l'ID a mano.
+- Test: `test_s3_firma`, `test_ac_spazio*`, `test_ac_dettagli`, `test_panel_tornei`, `test_tornei_spazio_cog`, `test_desktop_tornei_*`, `test_desktop_gui_tornei`.
+- Aperto: nessuna prova con un S3 vero; con team l'avversario del punteggio ufficiale è il primo dell'altra squadra; la scheda TC è stata committata dall'orchestratore (ff9472a4), non da me.
+- Prossimo passo: prova su Windows e su un bucket di prova; poi caricamento a blocchi, popup di traduzione, WebSocket.
+- Altri rami miei con smoke da fare: CL1/CL3 clip, IC indice comandi, AG aggiornamenti (`DSK-AGGIORNA`), DK0-DK2, TM. Migrazioni usate: 0987, 0991, 0998.
 
 ## Cose imparate
 - Pannello: `t`/`th` nel contesto jinja (`web_panel_lingua.py`); un dato di pagina non può chiamarsi `t`, `th`, `lingua_pagina`, `lingue_sito`. Mai scrivere l'indirizzo della richiesta dentro la pagina (le 403 devono restare uguali): il ritorno dal cambio lingua usa il `Referer`.
@@ -28,10 +28,10 @@
 - Pagina con script (tempo reale): CSP a parte per percorso (`CSP_TICKET`), script solo in `/static/*.js` elencati in `file_radio` e nella rotta.
 - Un nome di test che comincia per `test` (anche importato, es. `testo_lore`) viene raccolto da pytest: importarlo con un alias.
 - Ogni rotta nuova di `/api/desktop/` va anche in `DESKTOP` di `core/web_panel_accesso.py` (altrimenti 403 «fuori dalla tabella»).
-- Un `raise ValueError("frase")` in `core/` fa fallire `test_cricchetto_errori`: per errori di programmazione usare `assert`.
+- Un `raise ValueError("frase")` in `core/` fa fallire `test_cricchetto_errori`, e un `assert` nel codice di produzione pure: usare un controllo esplicito (clamp o `ErroreAC`).
 - File JSON delle lingue: `comandi.json` indent=1 + riga finale; `testi.json` indent=2. Un oggetto con `.command` finto basta ai controlli veri (`puo_usare`, `valuta_percorso`, `ha_livello`): `_richiesta()` in `desktop_comandi.py`; nei test i comandi di un file prendono i `MODULE_*` del file (`cmd.module = "builtins"` per neutralizzarli).
 - Cricchetto «niente tastiera» di DK1: `SendInput` ammesso solo in `gui/incolla.py`; un nome di metodo `incolla` è preso da `cli.py` (usare `porta_e_incolla`).
-- iYokai AC (blocco AC, #108, D164, ramo `feat/iyokai-ac`, db `iyokai_wac`): FATTO backend (migrazioni 0995-0997, tornei, consenso per modulo con scadenza, verdetto, coda partner dal .env, punteggi e classifiche con SSE, registrazioni con impronte SHA-256; contratto per il client in `revisione/02-piano/CONTRATTO_API_AC.md`). Test: `tests/test_iyokai_ac*.py`, `test_tornei_*`, `test_ac_registrazioni.py`. Prossimo: destinazione S3 del server con URL firmati e credenziali cifrate (`core/oauth_crypto`), ripiego con quota piccola, controllo diretto del file caricato; client come modulo del Desktop (altro blocco).
+- iYokai AC (blocco AC, #108, D164, ramo `feat/iyokai-ac`, db `iyokai_wac`): FATTO backend (migrazioni 0995-0997, tornei, consenso per modulo con scadenza, verdetto, coda partner dal .env, punteggi e classifiche con SSE, registrazioni con impronte SHA-256; contratto per il client in `revisione/02-piano/CONTRATTO_API_AC.md`). Test: `tests/test_iyokai_ac*.py`, `test_tornei_*`, `test_ac_registrazioni.py`. Destinazione S3, ripiego e controllo del file: fatti in D167.
 - Test AC: sempre `export DATABASE_URL=...iyokai_wac`; dopo una migrazione modificata ripulire le tabelle e le righe di `schema_migrations`. Ogni rotta `/api/ac/` nuova va anche in `DESKTOP` di `web_panel_accesso.py`; un metodo di repository senza chiamante in produzione fa fallire `test_repository_callers`.
 - Mai due pytest insieme sullo stesso database di test: i fallimenti sono falsi.
 

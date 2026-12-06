@@ -2185,3 +2185,20 @@ servizio**, e il programma lo dice chiaro: la rotta degli indirizzi firmati (`/a
 senza, `destinazione_non_disponibile` e i pezzi restano sul PC), i dettagli del match (avversari, id, orari, regole del
 microfono), la fine della finestra di revisione, i nomi nella classifica. Da provare su Windows (`DSK-TORNEI`).
 
+## D167 — Tornei completi: spazio S3 del server, dettagli del match, classifica con nomi e in diretta (blocco TC, #108), 06/12/2026, richiesta dell'owner
+Chiude le lacune lasciate da D164 e D166.
+- **Spazio S3 del server che ospita**: endpoint, regione, bucket, chiave e segreto da `/admin-torneo spazio` e dal pannello (`/server/<id>/tornei`,
+  stessa funzione di `core/`, D16). Cifrati con `oauth_crypto` (AAD `tornei-spazio:<server>`), mai nei log, mai rimandati. SSRF: solo https, nome
+  con punto, niente IP, porta, percorso, utente né nomi locali; richieste con le difese di `safe_http` (https, niente reindirizzamenti, tetto di byte).
+  Prova di collegamento: scrive con l'impronta giusta, con una sbagliata (se la rifiuta lo spazio «vincola» peso e impronta nella firma), legge, cancella.
+- **SigV4 scritta a mano** (`core/s3_firma.py`, solo libreria standard) con i vettori ufficiali AWS nei test. URL a 15 minuti, tetto di AWS (7 giorni) mai superato.
+- **Verifica dell'oggetto vero**: `HEAD` e `x-amz-checksum-sha256`, altrimenti streaming con SHA e tetto. Il servizio non si fida più di ciò che dichiara il client.
+- **Ripiego sul nostro server**: token HMAC (chiave derivata da `OAUTH_ENCRYPTION_KEY`), quota per torneo `AC_RIPIEGO_MB` (200; 0 = spento), cartella `AC_RIPIEGO_DIR`, scadenza.
+- **Pulizia**: giro orario cancella gli oggetti a fine finestra di revisione (`tornei.revisione_giorni`, di base 30; `chiuso_il` dal momento della chiusura).
+- **Togliere lo spazio** (scelta più semplice): **rifiutato** con `ac_spazio_oggetti_presenti` se restano oggetti S3 non cancellati; si aspetta il giro di pulizia
+  o li si cancella a mano. Così non restano file orfani senza credenziali per toglierli.
+- **Dettagli del match** (`GET /api/ac/match/{id}`): avversari (solo l'altra squadra, se ci sono squadre), orario previsto, regola del microfono, fine vera della finestra.
+  Il client non chiede più l'ID dell'avversario a mano (resta solo se il servizio non risponde) e tiene i pezzi fino alla fine vera, rileggendola.
+- **Classifica**: nomi visibili con ripiego, ETag con 304, SSE con `Last-Event-ID`, 3 connessioni per persona (200 in tutto). Il client usa la diretta e ripiega sul polling con ETag.
+- Migrazione 0998; `tornei_spazi` (credenziali escluse dall'esportazione dei dati) e `ac_oggetti`. Comando `/admin-torneo spazio` e `/admin-torneo match visione`, testi in 10 lingue.
+Limiti noti: gli spazi S3 che non rifiutano un'impronta sbagliata non vincolano la firma, ma il controllo diretto dell'oggetto resta. Da provare dal vivo (`AC-TORNEO`, `DSK-TORNEI`).
