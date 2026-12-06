@@ -391,3 +391,9 @@
 - 06/12 · `main` core/data_registry.py:1008 backup_strutture · messaggi/membri senza cancellazione per utente né scadenza · media · confermato (lettura) → aperto
 - 06/12 · `main` restore_oauth_repo.py:290 token vivi di espulsi/bannati per sempre; backup_mirror.py:33 cancellazioni non propagate; snapshot sostituito per intero (nuke) · media · plausibile
 - 06/12 · `main` backup.py:645 promuovi senza «main perso»; restore.py:321 auto-join di chi è uscito; restore.py:262 blocco solo sulla destinazione · bassa · plausibile
+- 06/12 · `main` 02ed2e2d inventario_repo.py:134 + shop_repo.py:511 · offerta lampo + rivendita al prezzo pieno = monete dal nulla (500→2100 in 20 giri) · alta · confermato → aperto
+- 06/12 · `main` economia_repo.py:149,167 · azzera economia / cancella all'uscita lasciano banca e deposito · media · confermato → aperto
+- 06/12 · `main` economia_repo.py:281 · evento monete resta attivo se il tetto non è multiplo: /avvia bloccato · media · confermato → aperto
+- 06/12 · `main` partite_repo.py:19,175 · partite >15 min (tris, forza4, combattimento) rimborsate a metà: chi perde non perde, chi vince non incassa · media · confermato → aperto
+- 06/12 · `main` leveling_logic.py:835, coin_games_logic.py:52-216, blackjack.py:61, giochi_passi.py:128,181,231, tavolo.py:52-186 · frasi fisse in italiano · bassa · confermato → aperto
+- 06/12 · `main` tavolo.py:108 rimborso di uno solo tra due aperture = +puntata; riffa.py:80 edit dopo 15 min; rischio_repo.py:122 deposito senza tetto; blackjack.py:151 etichetta tradotta · bassa · plausibile
