@@ -13,7 +13,7 @@
 
 BOOL IyacSha256(const void *data, size_t len, BYTE digest[32])
 {
-    if (len > MAXULONG) {
+    if (len > (size_t)0xFFFFFFFFu) {
         return FALSE;
     }
     /* BCRYPT_SHA256_ALG_HANDLE: provider già aperto da Windows (Windows 10+). */
