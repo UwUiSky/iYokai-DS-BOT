@@ -236,3 +236,8 @@ Dopo il bot: app utente (non ancora fatta), programma desktop .exe, poi il sito.
 - 06/12: unito feat/desktop-streamer (629 test verdi con Qt). Da provare su Windows: QtWebView (PySide6-Addons) e build Nuitka con QtWebView/QML (DSK-STREAMER punto 8). In attesa owner: clip come Medal (archiviazione); disegno dell'indice dei comandi da presentare.
 - 06/12: owner decide clip: compressione sotto 100 MB, caricamento nel canale archivio del server del bot (livello 3), inoltro nel server scelto, pagina /clip/<codice> con link rinnovato; oltre 100 MB: spiegare i limiti e proporre alternative; bottone «qualità troppo bassa» con consigli; predisporre invio automatico a YouTube/Instagram/TikTok/X (Twitch e Kick: niente API di caricamento, da verificare Kick). Avviati: clip-desktop (ab17df7fb675d7f79), clip-bot (ae5d9d7df0d0c0cb1), indice-comandi (a3e52b9ac1efaff1e). Schede in .claude/schede/CL1, CL2, IC.
 - 06/12: unito feat/clip-desktop (711 test verdi). Contratto delle rotte inoltrato a clip-bot. Da procurare: ffmpeg.exe in desktop/costruzione/ffmpeg/ per la build; audio del PC richiede Stereo Mix o cavo virtuale.
+
+06/12/2026 06:00 · main 55727e29 pubblicato: uniti feat/clip-bot (D159) e feat/indice-comandi (D160); test mirati verdi (940).
+- In corso: dev-core su feat/auto-installazione (/home/user/wt-auto, scheda AU: canale clip creato dal bot, cartelle, scripts/installa.sh, ffmpeg scaricato con SHA, avvia.ps1). Ripreso dopo il limite delle 5 ore.
+- In corso: dev-web su feat/clip-editor (/home/user/wt-clip-editor, scheda CL3: buffer 10-15 min su disco, F10 clip rapida, F11 momenti salienti + editor; usa D162).
+- Prossimo: rivedere e unire i due rami; poi revisione a mano dei cog di moderazione, ticket, musica.
