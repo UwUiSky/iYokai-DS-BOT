@@ -27,3 +27,18 @@ lavoro e usare `-Firma`.
 
 `costruisci.ps1` scarica ffmpeg da solo (versione e SHA-256 fissati nello script, GPL, licenza copiata accanto). Va firmato solo
 `iYokaiDesktop.exe` e l'installatore: `ffmpeg.exe` è di terzi e resta com'è. Se lo SHA non coincide la costruzione si ferma.
+
+## Aggiornamenti firmati (AG, D163)
+
+Sono due firme diverse. **Authenticode** (sopra) dice a Windows chi ha fatto il programma ed è facoltativa. La **firma Ed25519**
+dell'owner firma il manifesto del rilascio e l'elenco dei file installati: il programma e il bot si fidano solo di quella.
+1. Una volta, sul PC dell'owner, in una cartella **fuori** da ogni repository:
+   `python3 scripts/firma_rilascio.py genera-chiavi --privata ~/chiavi/iyokai-rilasci.key --scrivi-pubblica desktop/iyokai_desktop/chiave_rilasci.py`
+   Stampa la chiave pubblica: mettila anche in `RILASCI_CHIAVE_PUBBLICA` nel `.env` del bot. Copia la privata in un posto sicuro
+   (gestore di password o chiavetta): se la perdi, i programmi già installati non accettano più rilasci nuovi.
+2. Per ogni versione: costruisci con `costruisci.ps1`, poi `firma_rilascio.py integrita <cartella dist> --versione X.Y.Z`
+   (prima di fare l'installatore) e `firma_rilascio.py rilascio --versione X.Y.Z --canale stabile --installatore <setup.exe>
+   --integrita <integrita.json> --uscita <cartella> [--minima X.Y.Z] [--nota it=testo] [--authenticode]`.
+3. Copia la cartella di uscita in `data/rilasci/` del server. Il bot la rilegge da solo entro 30 secondi.
+La chiave privata si legge da `--privata FILE` o dalla variabile `IYOKAI_CHIAVE_PRIVATA`; non va mai nel repository né sul server.
+

@@ -38,3 +38,12 @@ degli ultimi 5 minuti), stato di Lavalink e dei bot musicali. Nessun segreto. Og
 
 Il bot scrive all'owner in DM quando un servizio cade (un giro che sbaglia 3 volte di fila, un bot secondario, Lavalink che
 resta giù più di 2 minuti) e quando torna. I messaggi sono raggruppati e distanziati di almeno 5 minuti.
+
+## Rilasci di iYokai Desktop (AG, D163)
+
+I rilasci stanno in `data/rilasci/` (creata all'avvio) e li serve il pannello. Il bot non firma: serve ciò che l'owner ha
+firmato sul suo PC (`scripts/firma_rilascio.py`, vedi `desktop/costruzione/FIRMA.md`) e lo accetta solo con la chiave pubblica
+in `RILASCI_CHIAVE_PUBBLICA` nel `.env`. Senza chiave il servizio non rifiuta nessuna versione. Per ospitare anche ffmpeg:
+`sudo scripts/installa.sh --ospita-ffmpeg` (scarica una volta e scrive `data/rilasci/ffmpeg/`). Le licenze dei dispositivi si
+gestiscono con `/owner desktop licenza` o dalla pagina `/proprietario` del pannello.
+
