@@ -304,11 +304,12 @@ class EconomiaRepository:
         """
         async with self._pool.acquire() as conn:
             async with conn.transaction():
+                # Ultimo resto: se il tetto non è multiplo si dà quel che manca e l'evento si chiude da solo.
                 riga = await conn.fetchrow(
-                    "UPDATE economia_eventi SET distribuito = distribuito + per_messaggio, "
-                    "attivo = (distribuito + per_messaggio < tetto) "
-                    "WHERE guild_id = $1 AND channel_id = $2 AND attivo AND distribuito + per_messaggio <= tetto "
-                    "RETURNING per_messaggio",
+                    "WITH v AS (SELECT id, LEAST(per_messaggio, tetto - distribuito) AS dare FROM economia_eventi "
+                    "WHERE guild_id = $1 AND channel_id = $2 AND attivo AND distribuito < tetto FOR UPDATE) "
+                    "UPDATE economia_eventi e SET distribuito = e.distribuito + v.dare, "
+                    "attivo = (e.distribuito + v.dare < e.tetto) FROM v WHERE e.id = v.id RETURNING v.dare AS per_messaggio",
                     guild_id, channel_id,
                 )
                 if riga is None:

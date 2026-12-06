@@ -10,7 +10,7 @@
 24/11/2026 · fix finale-c (#125), ramo `fix/finale-c`, wt `/home/user/wt-fixc`, db `iyokai_wfixc`: ECO-105 senza Annulla a partita iniziata, flag `finita`. Smoke da fare.
 
 ## In corso
-- 06/12 giro EC1 (#174), ramo `fix/economia-caccia`, wt `/home/user/wt-economia-caccia`, db `iyokai_weco`, migrazione 1000. Voci 1-2 fatte (`pagato_min`; azzera/cancella_saldo con banca, deposito, partite, offerte). PROSSIMA: voce 3 (`economia_repo.py` premia_messaggio, ultimo resto). Smoke da fare.
+- 06/12 giro EC1 (#174), ramo `fix/economia-caccia`, wt `/home/user/wt-economia-caccia`, db `iyokai_weco`, migrazione 1000. Voci 1-3 fatte (`pagato_min`; azzera/cancella_saldo con banca, deposito, partite, offerte; evento con ultimo resto). PROSSIMA: voce 4 (`partite_repo.py` scadenza rinnovata a ogni mossa). Smoke da fare.
 - Previsione r1fun: 3 voci (FUN-019, FUN-017, FUN-013/014 fatte: giro chiuso). Decisioni in D117 (DECISIONI.md): aggiungere un punto per ogni voce.
 - Strumenti scratchpad `fun/`: `pesi.py <gruppi>`, `loc.py file.json` (it, en, nomi, desc) per wt-fun.
 - Dopo: restano solo le ECO con motivo in D86.

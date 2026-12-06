@@ -43,11 +43,11 @@ async def test_un_solo_evento_attivo_e_valori_validi(r):
 
 @pytest.mark.asyncio
 async def test_il_tetto_non_si_supera_con_messaggi_insieme(r):
-    await r.eco.avvia_evento(G, 5, 30, 100, 1)  # 3 messaggi pagano 90, il 4° no (120 > 100)
+    await r.eco.avvia_evento(G, 5, 30, 100, 1)  # 3 messaggi pagano 90, il 4° prende l'ultimo resto (10), gli altri niente
     await apri_connessioni(r.pool, 8)
     dati = await asyncio.gather(*[r.eco.premia_messaggio(G, 5, u) for u in range(10, 18)])
-    assert sorted(dati) == [0] * 5 + [30] * 3
-    assert sum([(await r.lev.get_totals(G, u)).coins_total for u in range(10, 18)]) == 90
+    assert sorted(dati) == [0] * 4 + [10] + [30] * 3
+    assert sum([(await r.lev.get_totals(G, u)).coins_total for u in range(10, 18)]) == 100
     assert await r.eco.premia_messaggio(G, 6, 99) == 0  # altro canale
     assert await r.eco.premia_messaggio(G + 1, 5, 99) == 0  # altro server
 

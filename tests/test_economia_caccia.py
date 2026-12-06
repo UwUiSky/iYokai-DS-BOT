@@ -152,3 +152,22 @@ async def test_partita_chiusa_dopo_azzeramento_non_paga(e):
     await e.eco.azzera_economia(g)
     assert await e.par.chiudi(a.partita_id, g, 1, 1000) is None
     assert (await e.lev.get_totals(g, 1)).coins_total == 0
+
+
+# ---------------------------------------------------------------- voce 3: evento con tetto non multiplo
+@pytest.mark.asyncio
+async def test_evento_con_tetto_non_multiplo_da_l_ultimo_resto_e_si_chiude(e):
+    g, canale = 20, 555
+    assert await e.eco.avvia_evento(g, canale, 300, 1000, 9) is not None
+    dati = [await e.eco.premia_messaggio(g, canale, u) for u in (1, 2, 3, 4, 5)]
+    assert dati == [300, 300, 300, 100, 0]  # l'ultimo prende il resto
+    assert await e.eco.evento_attivo(g) is None
+    assert await e.eco.avvia_evento(g, canale, 10, 100, 9) is not None  # si può avviare un altro evento
+
+
+@pytest.mark.asyncio
+async def test_evento_con_tetto_multiplo_si_chiude_all_ultimo(e):
+    g, canale = 21, 556
+    assert await e.eco.avvia_evento(g, canale, 500, 1000, 9) is not None
+    assert [await e.eco.premia_messaggio(g, canale, u) for u in (1, 2, 3)] == [500, 500, 0]
+    assert await e.eco.evento_attivo(g) is None
