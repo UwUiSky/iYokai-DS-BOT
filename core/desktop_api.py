@@ -116,7 +116,8 @@ def registra_rotte(app: web.Application, *, bot, ip, url_pannello: str, ponte, a
         La rotta con il token del dispositivo. `ambito`: quello che serve (il token deve averlo). `conta_limite=False`:
         il gestore consuma il limite da sé (solo il riepilogo, che può rispondere 304 senza contarlo).
         """
-        assert ambito in logica.AMBITI  # errore di chi scrive la rotta, non di chi la usa
+        if ambito not in logica.AMBITI:  # errore di chi scrive la rotta, non di chi la usa
+            raise RuntimeError(f"Ambito sconosciuto: {ambito}")
 
         async def avvolto(request: web.Request) -> web.StreamResponse:
             indirizzo = ip(request)
