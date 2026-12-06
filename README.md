@@ -122,6 +122,21 @@ di frequenza di Discord e isola i problemi.
 
 ## Installazione
 
+### Su un server Debian o Ubuntu: un comando
+
+```bash
+git clone https://github.com/UwUiSky/iYokai-DS-BOT.git /opt/iyokai
+cd /opt/iyokai
+sudo scripts/installa.sh          # --prova mostra cosa farebbe; --senza-domande non chiede nulla
+```
+
+Lo script installa da solo Python 3.11, PostgreSQL (utente e database con una password casuale scritta solo nel `.env`), ffmpeg,
+Docker e Lavalink, crea le cartelle, il `.env` (con i segreti che sono solo nostri già generati; un `.env` che c'è non si
+sovrascrive mai), l'ambiente Python e il servizio di sistema. Chiede solo il token del bot, `OWNER_ID` e `MAIN_GUILD_ID`;
+alla fine dice cosa resta a te. Il canale d'archivio delle clip lo crea il bot da solo (`CLIP_ARCHIVIO_CHANNEL_ID=0`).
+
+### A mano (o su Linux/macOS/Windows per sviluppare)
+
 Serve: Python 3.11, PostgreSQL locale (consigliata la 19, guida in `deploy/postgres/`), e per la musica un
 server Lavalink 4.2.0 o successivo (`deploy/lavalink/`).
 

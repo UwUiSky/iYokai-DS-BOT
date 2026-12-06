@@ -4,6 +4,9 @@ Il bot parte all'avvio della macchina e si rialza da solo se cade (Debian e Ubun
 
 ## Installazione
 
+Il modo più semplice: `sudo scripts/installa.sh` prepara tutto (pacchetti, PostgreSQL, `.env`, ambiente Python) e poi lancia da solo
+`scripts/installa_servizio.sh`. I passi sotto servono se vuoi fare a mano.
+
 1. Prepara il bot in `/opt/iyokai` (clone, `.env`, `.venv`), come in `avvia.sh`.
 2. Lancia come amministratore: `sudo scripts/installa_servizio.sh` (con `--prova` mostra cosa farebbe senza toccare niente).
    Lo script crea l'utente `iyokai`, le cartelle `logs/` e `data/`, copia `iyokai-bot.service` in `/etc/systemd/system/`,
