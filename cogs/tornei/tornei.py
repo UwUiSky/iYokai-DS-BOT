@@ -132,8 +132,8 @@ class _ModuloSpazio(discord.ui.Modal):
     def __init__(self, lingua: str) -> None:
         super().__init__(title=t("ac_spazio_titolo", lingua)[:45], timeout=600)
         self.lingua = lingua
-        self.endpoint = discord.ui.TextInput(label=t("ac_spazio_campo_endpoint", lingua)[:45], placeholder="s3.esempio.org", max_length=253)
-        self.regione = discord.ui.TextInput(label=t("ac_spazio_campo_regione", lingua)[:45], placeholder="auto", max_length=30)
+        self.endpoint = discord.ui.TextInput(label=t("ac_spazio_campo_endpoint", lingua)[:45], placeholder=t("ac_spazio_esempio_endpoint", lingua), max_length=253)
+        self.regione = discord.ui.TextInput(label=t("ac_spazio_campo_regione", lingua)[:45], placeholder=t("ac_spazio_esempio_regione", lingua), max_length=30)
         self.bucket = discord.ui.TextInput(label=t("ac_spazio_campo_bucket", lingua)[:45], max_length=63)
         self.chiave = discord.ui.TextInput(label=t("ac_spazio_campo_chiave", lingua)[:45], max_length=128)
         self.segreto = discord.ui.TextInput(label=t("ac_spazio_campo_segreto", lingua)[:45], max_length=128)

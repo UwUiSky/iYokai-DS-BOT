@@ -8655,6 +8655,8 @@
   "ac_spazio_titolo": "録画用スペース",
   "ac_spazio_campo_endpoint": "アドレス (https)",
   "ac_spazio_campo_regione": "リージョン",
+  "ac_spazio_esempio_endpoint": "s3.example.jp",
+  "ac_spazio_esempio_regione": "auto",
   "ac_spazio_campo_bucket": "バケット",
   "ac_spazio_campo_chiave": "アクセスキー",
   "ac_spazio_campo_segreto": "シークレット",

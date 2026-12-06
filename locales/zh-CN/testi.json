@@ -8655,6 +8655,8 @@
   "ac_spazio_titolo": "录像存储空间",
   "ac_spazio_campo_endpoint": "地址 (https)",
   "ac_spazio_campo_regione": "区域",
+  "ac_spazio_esempio_endpoint": "s3.example.cn",
+  "ac_spazio_esempio_regione": "auto",
   "ac_spazio_campo_bucket": "存储桶",
   "ac_spazio_campo_chiave": "访问密钥",
   "ac_spazio_campo_segreto": "密钥",

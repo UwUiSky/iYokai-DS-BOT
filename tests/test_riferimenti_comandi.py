@@ -35,6 +35,9 @@ ECCEZIONI: frozenset[str] = frozenset(
     {
         # segnaposto del modulo "richiedi comando": il nome che l'utente vorrebbe, non un comando vero
         "/esempio",
+        # D167: ambito della firma S3 e pagina tornei del pannello (/server/<id>/tornei)
+        "/aws4_request",
+        "/tornei",
         "/esempio parametro",
         # hub degli streamer del pannello (core/web_panel_hub.py) e chat incorporata di Twitch: indirizzi web, non comandi
         "/hub",

@@ -8655,6 +8655,8 @@
   "ac_spazio_titolo": "녹화용 스페이스",
   "ac_spazio_campo_endpoint": "주소 (https)",
   "ac_spazio_campo_regione": "리전",
+  "ac_spazio_esempio_endpoint": "s3.example.kr",
+  "ac_spazio_esempio_regione": "auto",
   "ac_spazio_campo_bucket": "버킷",
   "ac_spazio_campo_chiave": "액세스 키",
   "ac_spazio_campo_segreto": "시크릿",

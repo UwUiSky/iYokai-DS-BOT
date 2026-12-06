@@ -8655,6 +8655,8 @@
   "ac_spazio_titolo": "Сховище для записів",
   "ac_spazio_campo_endpoint": "Адреса (https)",
   "ac_spazio_campo_regione": "Регіон",
+  "ac_spazio_esempio_endpoint": "s3.example.ua",
+  "ac_spazio_esempio_regione": "auto",
   "ac_spazio_campo_bucket": "Бакет",
   "ac_spazio_campo_chiave": "Ключ доступу",
   "ac_spazio_campo_segreto": "Секрет",

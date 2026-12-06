@@ -8655,6 +8655,8 @@
   "ac_spazio_titolo": "Хранилище для записей",
   "ac_spazio_campo_endpoint": "Адрес (https)",
   "ac_spazio_campo_regione": "Регион",
+  "ac_spazio_esempio_endpoint": "s3.example.ru",
+  "ac_spazio_esempio_regione": "auto",
   "ac_spazio_campo_bucket": "Бакет",
   "ac_spazio_campo_chiave": "Ключ доступа",
   "ac_spazio_campo_segreto": "Секрет",

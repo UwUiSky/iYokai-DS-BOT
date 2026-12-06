@@ -8655,6 +8655,8 @@
   "ac_spazio_titolo": "Espace pour les enregistrements",
   "ac_spazio_campo_endpoint": "Adresse (https)",
   "ac_spazio_campo_regione": "Région",
+  "ac_spazio_esempio_endpoint": "s3.exemple.fr",
+  "ac_spazio_esempio_regione": "auto",
   "ac_spazio_campo_bucket": "Bucket",
   "ac_spazio_campo_chiave": "Clé d'accès",
   "ac_spazio_campo_segreto": "Secret",

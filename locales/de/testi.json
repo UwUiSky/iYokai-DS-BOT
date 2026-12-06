@@ -8655,6 +8655,8 @@
   "ac_spazio_titolo": "Speicher für Aufzeichnungen",
   "ac_spazio_campo_endpoint": "Adresse (https)",
   "ac_spazio_campo_regione": "Region",
+  "ac_spazio_esempio_endpoint": "s3.beispiel.de",
+  "ac_spazio_esempio_regione": "auto",
   "ac_spazio_campo_bucket": "Bucket",
   "ac_spazio_campo_chiave": "Zugriffsschlüssel",
   "ac_spazio_campo_segreto": "Geheimnis",
