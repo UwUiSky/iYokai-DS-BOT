@@ -2,7 +2,7 @@
  * ac_driver/driver/iyac.h
  * =======================
  * Dichiarazioni interne del driver KMDF di iYokai AC: stato globale e funzioni dei singoli moduli.
- * Funzioni coperte: SPEC D.16, D165.
+ * Funzioni coperte: SPEC D.18, D165.
  */
 #pragma once
 

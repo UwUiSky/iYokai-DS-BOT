@@ -3,7 +3,7 @@
  * ==============================
  * Canale tra il servizio e il driver: avvia e ferma il servizio del driver (avvio su richiesta),
  * apre il device e manda gli IOCTL controllando dimensione e intestazione di ogni risposta.
- * Funzioni coperte: SPEC D.16, D165.
+ * Funzioni coperte: SPEC D.18, D165.
  */
 #include "iyac_servizio.h"
 

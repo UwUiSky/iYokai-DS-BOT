@@ -4,7 +4,7 @@ ac_driver/strumenti/verifica_rapporto.py
 Verifica lato server della risposta RAPPORTO del servizio iYokaiAC: formato a 4 righe, firma
 ECDSA P-256 sulla riga del rapporto, nonce uguale a quello dato dal server, chiave attesa.
 È il modello per la rotta del bot che riceverà i rapporti (non ancora scritta).
-Funzioni coperte: SPEC D.16, D165.
+Funzioni coperte: SPEC D.18, D165.
 """
 
 from __future__ import annotations

@@ -3,7 +3,7 @@
  * ===========================
  * Impronte SHA-256 (CNG) e firma ECDSA P-256 dei rapporti con una chiave della macchina non
  * esportabile: nel TPM se c'è (Microsoft Platform Crypto Provider), altrimenti nel provider software.
- * Funzioni coperte: SPEC D.16, D165.
+ * Funzioni coperte: SPEC D.18, D165.
  *
  * La chiave non esce mai dal provider; nel rapporto va solo la parte pubblica.
  */

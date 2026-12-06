@@ -3,7 +3,7 @@ ac_driver/tests/test_ac_driver.py
 =================================
 Test del driver di iYokai AC che si possono fare senza Windows: formato e firma dell'elenco,
 verifica dei rapporti firmati, e controlli statici sui sorgenti C (divieti di D165).
-Funzioni coperte: SPEC D.16, D165.
+Funzioni coperte: SPEC D.18, D165.
 """
 
 from __future__ import annotations

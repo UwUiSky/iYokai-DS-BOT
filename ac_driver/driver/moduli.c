@@ -4,7 +4,7 @@
  * Elenca i moduli del kernel caricati (percorso e dimensione) con AuxKlibQueryModuleInformation.
  * L'indirizzo di caricamento NON esce: non serve al controllo e rivelerebbe la disposizione del kernel.
  * Il confronto con l'elenco dei driver vulnerabili lo fa il servizio (impronta del file su disco).
- * Funzioni coperte: SPEC D.16, D165.
+ * Funzioni coperte: SPEC D.18, D165.
  */
 #include "iyac.h"
 

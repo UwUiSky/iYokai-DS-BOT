@@ -3,7 +3,7 @@
   ===================================
   Toglie iYokai AC: ferma e cancella i due servizi, toglie i file e la chiave di registro.
   Con -ChiaveFirma cancella anche la chiave di firma dei rapporti (il PC andrà registrato di nuovo).
-  Funzioni coperte: SPEC D.16, D165.
+  Funzioni coperte: SPEC D.18, D165.
 #>
 [CmdletBinding()]
 param([switch]$ChiaveFirma)

@@ -3,7 +3,7 @@
  * =========================
  * Ingresso del driver KMDF di iYokai AC: crea il device di controllo (solo SYSTEM, esclusivo),
  * la coda degli IOCTL e gestisce apertura e chiusura del device da parte del servizio.
- * Funzioni coperte: SPEC D.16, D165.
+ * Funzioni coperte: SPEC D.18, D165.
  *
  * Il driver non è PnP e non parte con Windows: lo avvia il servizio iYokaiAC all'inizio di una
  * sessione accesa dal giocatore e lo ferma alla fine (servizio a avvio su richiesta).

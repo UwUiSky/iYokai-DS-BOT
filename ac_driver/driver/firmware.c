@@ -4,7 +4,7 @@
  * Legge in sola lettura le tabelle del firmware che Windows conserva (SMBIOS e ACPI) e ne calcola
  * l'impronta SHA-256. Il confronto con i valori noti del modello di scheda madre lo fa il server.
  * Dalla DMAR (Intel VT-d) e dalla IVRS (AMD-Vi) legge solo il campo dei flag, con controllo dei limiti.
- * Funzioni coperte: SPEC D.16, D165.
+ * Funzioni coperte: SPEC D.18, D165.
  *
  * Mai scrittura sul firmware, mai variabili UEFI scritte, mai accesso alla flash.
  */

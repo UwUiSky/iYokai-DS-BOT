@@ -5,7 +5,7 @@
  * si fa proteggere, serve la pipe del Desktop, poi chiude tutto e scarica il driver.
  * `iyac_servizio.exe prova <nonce>` fa lo stesso una volta da riga di comando (serve SYSTEM) e
  * stampa il rapporto: è il modo di provarlo nella VM di test.
- * Funzioni coperte: SPEC D.16, D165.
+ * Funzioni coperte: SPEC D.18, D165.
  */
 #include "iyac_servizio.h"
 

@@ -5,7 +5,7 @@
  * rete negata, client remoti rifiutati, prima istanza obbligatoria (nessuno può occupare il nome prima).
  * Il client deve essere l'eseguibile del Desktop registrato dall'installatore (HKLM, solo admin).
  * Una richiesta per connessione, con tetti di byte e di tempo.
- * Funzioni coperte: SPEC D.16, D165.
+ * Funzioni coperte: SPEC D.18, D165.
  *
  * Comandi (testo ASCII):
  *   STATO                      -> {"stato":"attivo",...}

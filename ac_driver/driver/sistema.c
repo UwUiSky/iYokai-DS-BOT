@@ -4,7 +4,7 @@
  * Legge, in sola lettura, i segnali di protezione del sistema: integrità del codice
  * (test signing, HVCI), Kernel DMA Protection, Secure Boot e SetupMode UEFI, debugger del kernel.
  * Sono segnali, non prove: un sistema compromesso a livello di firmware o hypervisor può falsarli.
- * Funzioni coperte: SPEC D.16, D165.
+ * Funzioni coperte: SPEC D.18, D165.
  */
 #include "iyac.h"
 

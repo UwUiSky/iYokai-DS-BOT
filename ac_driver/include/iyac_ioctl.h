@@ -3,7 +3,7 @@
  * ==============================
  * Contratto tra il driver iYokai AC e il suo servizio: nomi del device, codici IOCTL e strutture.
  * Si include sia nel driver (ntifs.h prima) sia nel servizio (windows.h e winioctl.h prima).
- * Funzioni coperte: SPEC D.16 (driver di iYokai AC), D165.
+ * Funzioni coperte: SPEC D.18 (driver di iYokai AC), D165.
  *
  * Regole del contratto (vincolanti, vedi docs/PROGETTO.md e docs/MINACCE.md):
  * - tutti gli IOCTL sono METHOD_BUFFERED: nessun puntatore passa dallo spazio utente;

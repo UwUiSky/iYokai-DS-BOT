@@ -3,7 +3,7 @@
  * =============================
  * Raccoglie i dati dal driver, li confronta con l'elenco firmato e scrive il rapporto JSON con i
  * segnali trovati. Il rapporto RIFERISCE: non blocca nulla, non decide nulla. Decidono i moderatori.
- * Funzioni coperte: SPEC D.16, D165.
+ * Funzioni coperte: SPEC D.18, D165.
  */
 #include "iyac_servizio.h"
 

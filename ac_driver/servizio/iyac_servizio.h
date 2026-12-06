@@ -3,7 +3,7 @@
  * ==================================
  * Dichiarazioni del servizio iYokaiAC: parla col driver, verifica l'elenco firmato dei dispositivi,
  * costruisce e firma il rapporto, lo consegna al modulo AC del Desktop su una pipe con ACL ristretta.
- * Funzioni coperte: SPEC D.16, D165.
+ * Funzioni coperte: SPEC D.18, D165.
  */
 #pragma once
 

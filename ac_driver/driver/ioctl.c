@@ -3,7 +3,7 @@
  * ========================
  * Smistamento degli IOCTL del driver di iYokai AC con i controlli su ogni ingresso:
  * chiamante (solo il processo che ha aperto il device), lunghezze esatte, intestazione, valori.
- * Funzioni coperte: SPEC D.16, D165.
+ * Funzioni coperte: SPEC D.18, D165.
  *
  * Attenzione METHOD_BUFFERED: ingresso e uscita usano lo STESSO buffer di sistema.
  * Per questo l'ingresso si copia in una variabile locale PRIMA di toccare l'uscita.

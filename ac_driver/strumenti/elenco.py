@@ -3,7 +3,7 @@ ac_driver/strumenti/elenco.py
 =============================
 Costruisce, firma e verifica l'elenco dei dispositivi da DMA, dei produttori di FPGA e dei driver
 vulnerabili usato dal servizio iYokaiAC. Le regole sono le stesse di servizio/elenco.c.
-Funzioni coperte: SPEC D.16, D165.
+Funzioni coperte: SPEC D.18, D165.
 
 Uso (la chiave privata resta FUORI dal repository, su una macchina dell'owner):
     python elenco.py chiavi --privata C:\\chiavi\\elenco.pem

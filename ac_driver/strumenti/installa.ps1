@@ -4,7 +4,7 @@
   Installa iYokai AC: copia driver e servizio in "Programmi\iYokai AC", crea i due servizi
   A AVVIO SU RICHIESTA (mai all'avvio di Windows), permette agli utenti interattivi solo di
   avviare, fermare e interrogare il servizio iYokaiAC, registra l'eseguibile del Desktop ammesso sulla pipe.
-  Funzioni coperte: SPEC D.16, D165.
+  Funzioni coperte: SPEC D.18, D165.
 
   Uso (PowerShell da amministratore):
     .\installa.ps1 -Sorgente C:\percorso\out\Release -DesktopExe "C:\Program Files\iYokai Desktop\iYokaiDesktop.exe"

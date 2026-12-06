@@ -3,7 +3,7 @@
  * =========================
  * Costruttore di testo JSON a tetto fisso: ogni stringa viene resa sicura (virgolette, barre,
  * caratteri di controllo e byte non ASCII come \u00XX). Oltre il tetto segna overflow e smette di scrivere.
- * Funzioni coperte: SPEC D.16, D165.
+ * Funzioni coperte: SPEC D.18, D165.
  */
 #include "iyac_servizio.h"
 

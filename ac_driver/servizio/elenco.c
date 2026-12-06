@@ -4,7 +4,7 @@
  * Elenco firmato dei dispositivi da DMA, dei produttori di FPGA e dei driver vulnerabili noti.
  * Prima si controlla la firma (ECDSA P-256 su SHA-256), poi si legge il testo con regole strette:
  * un solo errore e l'elenco intero è scartato. Formato in docs/PROGETTO.md, costruttore in strumenti/elenco.py.
- * Funzioni coperte: SPEC D.16, D165.
+ * Funzioni coperte: SPEC D.18, D165.
  */
 #include "iyac_servizio.h"
 

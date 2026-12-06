@@ -4,7 +4,7 @@
  * Integrità propria: con ObRegisterCallbacks toglie i diritti pericolosi (terminare, scrivere o
  * leggere la memoria, creare thread, sospendere) alle aperture del SOLO processo del servizio AC
  * fatte da altri processi, e conta i tentativi per riferirli. Nessun altro processo è toccato.
- * Funzioni coperte: SPEC D.16, D165.
+ * Funzioni coperte: SPEC D.18, D165.
  *
  * Non blocca il PC e non impedisce di chiudere la sessione: il servizio si ferma dal Desktop o da
  * Gestione servizi (SCM), che non passano da un handle al processo.

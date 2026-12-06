@@ -4,7 +4,7 @@
  * Elenca i dispositivi PCI/PCIe enumerati dal bus driver di Windows (pci.sys) e ne legge, in sola
  * lettura, proprietà PnP e spazio di configurazione (256 byte) tramite IRP_MN_READ_CONFIG.
  * Il confronto con l'elenco delle schede da DMA lo fa il servizio, non il kernel.
- * Funzioni coperte: SPEC D.16, D165.
+ * Funzioni coperte: SPEC D.18, D165.
  *
  * Mai MmMapIoSpace, mai accesso diretto alle porte o alle BAR: la lettura passa dal bus driver.
  */
