@@ -8493,5 +8493,16 @@
   "pw_clip_gioco": "ゲーム: {s_gioco}",
   "pw_clip_browser": "お使いのブラウザではこの動画を再生できません。",
   "pw_clip_non_disponibile": "動画は現在利用できません。しばらくしてからもう一度お試しください。",
-  "pw_clip_rimuovi": "クリップを削除"
+  "pw_clip_rimuovi": "クリップを削除",
+  "desktop_licenza_riservato": "このコマンドはボットの所有者専用です。",
+  "desktop_licenza_stato": "{utente} の iYokai Desktop ライセンス：プラン {piano}、{stato}、デバイス {dispositivi}/{massimo}。理由：{motivo}",
+  "desktop_licenza_s_attiva": "有効",
+  "desktop_licenza_s_revocata": "取り消し済み",
+  "desktop_licenza_revocata": "{utente} のライセンスを取り消しました。すべてのデバイスが停止します。理由：{motivo}",
+  "desktop_licenza_ripristinata": "{utente} のライセンスを復元しました。デバイスを再度接続する必要があります。",
+  "desktop_licenza_limite_ok": "{utente} のデバイスは最大 {massimo} 台です（現在 {dispositivi} 台）。",
+  "desktop_licenza_piano_ok": "{utente} のプラン：{piano}。",
+  "desktop_licenza_limite_non_valido": "デバイスの上限は 1〜10 です。「numero」に入力してください。",
+  "desktop_licenza_serve_piano": "プランを選んでください：gratis または premium。",
+  "desktop_licenza_azione_non_valida": "無効な操作です。"
 }

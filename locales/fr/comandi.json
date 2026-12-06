@@ -842,7 +842,8 @@
   "music-playlist": "musique-playlists",
   "previous": "précédent",
   "settimanale": "hebdomadaire",
-  "dispositivi": "appareils"
+  "dispositivi": "appareils",
+  "licenza": "licence"
  },
  "descrizioni": {
   "admin-ai": "IA du serveur (admin) : consentement, limites, lore, connaissances, fonctions, équipe",
@@ -2202,7 +2203,9 @@
   "canale riassumi": "Résume les derniers messages du salon.",
   "canale traduci": "Traduit les derniers messages du salon dans ta langue.",
   "canale cerca": "Cherche un texte dans les derniers messages du salon.",
-  "canale promemoria": "Le bot écrit un rappel dans ce salon après le délai choisi."
+  "canale promemoria": "Le bot écrit un rappel dans ce salon après le délai choisi.",
+  "owner desktop": "iYokai Desktop : licences des appareils",
+  "owner desktop licenza": "Licence iYokai Desktop d'une personne : état, révocation, limite, offre."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Où apparaît le boss",
@@ -4638,7 +4641,12 @@
   "canale cerca:messaggi": "Combien de messages parcourir (10-200)",
   "canale cerca:pubblica": "Montrer la réponse à tous dans le salon",
   "canale promemoria:durata": "Dans combien de temps, ex. 30m, 2h, 7d",
-  "canale promemoria:testo": "Quoi rappeler"
+  "canale promemoria:testo": "Quoi rappeler",
+  "owner desktop licenza:azione": "Que faire",
+  "owner desktop licenza:utente": "La personne",
+  "owner desktop licenza:motivo": "Révocation seulement : le motif (reste dans le journal)",
+  "owner desktop licenza:numero": "Limite seulement : combien d'appareils (de 1 à 10)",
+  "owner desktop licenza:piano": "Offre seulement"
  },
  "menu": {
   "Apri ticket": "Ouvrir un ticket",
@@ -5513,7 +5521,8 @@
   "y": "y",
   "youtube_channel_id": "id_chaine_youtube",
   "zoom": "zoom",
-  "dispositivo": "appareil"
+  "dispositivo": "appareil",
+  "piano": "offre"
  },
  "scelte": {
   "1-18 (x2)": "1-18 (x2)",
@@ -6369,6 +6378,11 @@
   "👑 Corona (5000 coin)": "👑 Couronne (5000 pièces)",
   "💜 Cuore viola (600 coin)": "💜 Cœur violet (600 pièces)",
   "🔥 Fiamma (200 coin)": "🔥 Flamme (200 pièces)",
-  "🦅 Aquila (premio)": "🦅 Aigle (récompense)"
+  "🦅 Aquila (premio)": "🦅 Aigle (récompense)",
+  "ripristina": "rétablir",
+  "limite": "limite",
+  "piano": "offre",
+  "gratis": "gratuit",
+  "premium": "premium"
  }
 }

@@ -8493,5 +8493,16 @@
   "pw_clip_gioco": "游戏：{s_gioco}",
   "pw_clip_browser": "你的浏览器无法播放这个视频。",
   "pw_clip_non_disponibile": "视频暂时无法使用，请稍后再试。",
-  "pw_clip_rimuovi": "删除剪辑"
+  "pw_clip_rimuovi": "删除剪辑",
+  "desktop_licenza_riservato": "此命令仅限机器人所有者使用。",
+  "desktop_licenza_stato": "{utente} 的 iYokai Desktop 许可：套餐 {piano}，{stato}，设备 {dispositivi}/{massimo}。原因：{motivo}",
+  "desktop_licenza_s_attiva": "有效",
+  "desktop_licenza_s_revocata": "已撤销",
+  "desktop_licenza_revocata": "已撤销 {utente} 的许可：其所有设备均已关闭。原因：{motivo}",
+  "desktop_licenza_ripristinata": "已恢复 {utente} 的许可：需要重新连接其设备。",
+  "desktop_licenza_limite_ok": "{utente} 最多可有 {massimo} 台设备（当前 {dispositivi} 台）。",
+  "desktop_licenza_piano_ok": "{utente} 的套餐：{piano}。",
+  "desktop_licenza_limite_non_valido": "设备上限为 1 到 10：请填写在「numero」中。",
+  "desktop_licenza_serve_piano": "请选择套餐：gratis 或 premium。",
+  "desktop_licenza_azione_non_valida": "无效的操作。"
 }

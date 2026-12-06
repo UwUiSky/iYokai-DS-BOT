@@ -8493,5 +8493,16 @@
   "pw_clip_gioco": "Игра: {s_gioco}",
   "pw_clip_browser": "Твой браузер не может воспроизвести это видео.",
   "pw_clip_non_disponibile": "Сейчас видео недоступно. Попробуй ещё раз чуть позже.",
-  "pw_clip_rimuovi": "Удалить клип"
+  "pw_clip_rimuovi": "Удалить клип",
+  "desktop_licenza_riservato": "Команда только для владельца бота.",
+  "desktop_licenza_stato": "Лицензия iYokai Desktop у {utente}: план {piano}, {stato}, устройства {dispositivi}/{massimo}. Причина: {motivo}",
+  "desktop_licenza_s_attiva": "активна",
+  "desktop_licenza_s_revocata": "отозвана",
+  "desktop_licenza_revocata": "Лицензия {utente} отозвана: все устройства отключены. Причина: {motivo}",
+  "desktop_licenza_ripristinata": "Лицензия {utente} восстановлена: устройства придётся подключить заново.",
+  "desktop_licenza_limite_ok": "У {utente} может быть не больше {massimo} устройств (сейчас {dispositivi}).",
+  "desktop_licenza_piano_ok": "План {utente}: {piano}.",
+  "desktop_licenza_limite_non_valido": "Лимит устройств — от 1 до 10: укажи его в «numero».",
+  "desktop_licenza_serve_piano": "Выбери план: gratis или premium.",
+  "desktop_licenza_azione_non_valida": "Недопустимое действие."
 }

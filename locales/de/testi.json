@@ -8493,5 +8493,16 @@
   "pw_clip_gioco": "Spiel: {s_gioco}",
   "pw_clip_browser": "Dein Browser kann dieses Video nicht abspielen.",
   "pw_clip_non_disponibile": "Das Video ist gerade nicht verfügbar. Versuche es gleich noch einmal.",
-  "pw_clip_rimuovi": "Clip entfernen"
+  "pw_clip_rimuovi": "Clip entfernen",
+  "desktop_licenza_riservato": "Befehl nur für den Besitzer des Bots.",
+  "desktop_licenza_stato": "iYokai-Desktop-Lizenz von {utente}: Tarif {piano}, {stato}, Geräte {dispositivi}/{massimo}. Grund: {motivo}",
+  "desktop_licenza_s_attiva": "aktiv",
+  "desktop_licenza_s_revocata": "widerrufen",
+  "desktop_licenza_revocata": "Lizenz von {utente} widerrufen: Alle Geräte sind abgeschaltet. Grund: {motivo}",
+  "desktop_licenza_ripristinata": "Lizenz von {utente} wiederhergestellt: Die Geräte müssen erneut verbunden werden.",
+  "desktop_licenza_limite_ok": "{utente} darf höchstens {massimo} Geräte haben (hat {dispositivi}).",
+  "desktop_licenza_piano_ok": "Tarif von {utente}: {piano}.",
+  "desktop_licenza_limite_non_valido": "Das Geräte-Limit reicht von 1 bis 10: Gib es bei „numero“ an.",
+  "desktop_licenza_serve_piano": "Wähle den Tarif: gratis oder premium.",
+  "desktop_licenza_azione_non_valida": "Ungültige Aktion."
 }

@@ -47,3 +47,26 @@ async def imposta_piano(user_id: int, da: int, piano: str) -> dict:
     if piano not in PIANI:
         raise ErroreLicenza("piano_non_valido")
     return await desktop_repo.imposta_licenza(user_id, da, piano=piano)
+
+
+AZIONI = ("stato", "revoca", "ripristina", "limite", "piano")
+
+
+async def applica(azione: str, user_id: int, da: int, *, motivo: str | None = None, numero: int | None = None, piano: str | None = None) -> dict:
+    """
+    L'unico punto che il comando dell'owner e il pannello chiamano (D16). Torna la licenza (`piano`, `stato`, `max_dispositivi`,
+    `motivo`) con `dispositivi` (quanti ne ha adesso). Errori: `ErroreLicenza` (`azione_non_valida`, `limite_non_valido`, `piano_non_valido`).
+    """
+    if azione == "revoca":
+        lic = await revoca(user_id, da, motivo)
+    elif azione == "ripristina":
+        lic = await ripristina(user_id, da)
+    elif azione == "limite":
+        lic = await imposta_limite(user_id, da, numero if numero is not None else 0)
+    elif azione == "piano":
+        lic = await imposta_piano(user_id, da, piano or "")
+    elif azione == "stato":
+        lic = await desktop_repo.licenza(user_id)
+    else:
+        raise ErroreLicenza("azione_non_valida")
+    return {**lic, "dispositivi": len(await desktop_repo.dispositivi(user_id))}

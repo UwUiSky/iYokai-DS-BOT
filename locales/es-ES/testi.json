@@ -8493,5 +8493,16 @@
   "pw_clip_gioco": "Juego: {s_gioco}",
   "pw_clip_browser": "Tu navegador no puede reproducir este vídeo.",
   "pw_clip_non_disponibile": "El vídeo no está disponible ahora. Inténtalo de nuevo en un momento.",
-  "pw_clip_rimuovi": "Eliminar el clip"
+  "pw_clip_rimuovi": "Eliminar el clip",
+  "desktop_licenza_riservato": "Comando reservado al propietario del bot.",
+  "desktop_licenza_stato": "Licencia de iYokai Desktop de {utente}: plan {piano}, {stato}, dispositivos {dispositivi}/{massimo}. Motivo: {motivo}",
+  "desktop_licenza_s_attiva": "activa",
+  "desktop_licenza_s_revocata": "revocada",
+  "desktop_licenza_revocata": "Licencia de {utente} revocada: todos sus dispositivos están apagados. Motivo: {motivo}",
+  "desktop_licenza_ripristinata": "Licencia de {utente} restablecida: tendrá que volver a vincular sus dispositivos.",
+  "desktop_licenza_limite_ok": "{utente} puede tener como máximo {massimo} dispositivos (tiene {dispositivi}).",
+  "desktop_licenza_piano_ok": "Plan de {utente}: {piano}.",
+  "desktop_licenza_limite_non_valido": "El límite de dispositivos va de 1 a 10: escríbelo en «numero».",
+  "desktop_licenza_serve_piano": "Elige el plan: gratis o premium.",
+  "desktop_licenza_azione_non_valida": "Acción no válida."
 }

@@ -2,7 +2,7 @@
 
 File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero dei comandi. Nomi e descrizioni sono quelli che Discord mostra con il client in questa lingua. Non si modifica a mano: si rigenera dopo ogni modifica ai comandi.
 
-**Totale: 1199 comandi in 61 gruppi.**
+**Totale: 1200 comandi in 61 gruppi.**
 
 ## admin-ai
 
@@ -1100,6 +1100,7 @@ File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero d
 - **`/owner cog load`** — Carica un'estensione (es. cogs.moderation.actions).
 - **`/owner cog reload`** — Ricarica un'estensione, anche aggiornandola da GitHub o da un file.
 - **`/owner cog unload`** — Scarica un'estensione.
+- **`/owner desktop licenza`** — Licenza di iYokai Desktop di una persona: stato, revoca, limite, piano.
 - **`/owner immagini-trappola`** — Libreria delle immagini trappola.
 - **`/owner parole-odio`** — Libreria delle parole.
 - **`/owner premium grant`** — Concede il premium a un server, o crea un codice da riscattare.

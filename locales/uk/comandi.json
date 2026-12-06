@@ -842,7 +842,8 @@
   "music-playlist": "музика-плейлисти",
   "previous": "попередній",
   "settimanale": "щотижня",
-  "dispositivi": "пристрої"
+  "dispositivi": "пристрої",
+  "licenza": "ліцензія"
  },
  "descrizioni": {
   "admin-ai": "ШІ сервера (адмін): згода, ліміти, лор, знання, функції, команда",
@@ -2202,7 +2203,9 @@
   "canale riassumi": "Стисло переказує останні повідомлення каналу.",
   "canale traduci": "Перекладає останні повідомлення каналу вашою мовою.",
   "canale cerca": "Шукає текст в останніх повідомленнях каналу.",
-  "canale promemoria": "Бот напише нагадування в цьому каналі через обраний час."
+  "canale promemoria": "Бот напише нагадування в цьому каналі через обраний час.",
+  "owner desktop": "iYokai Desktop: ліцензії пристроїв",
+  "owner desktop licenza": "Ліцензія iYokai Desktop учасника: статус, відкликання, ліміт, тариф."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Де з'являється бос",
@@ -4638,7 +4641,12 @@
   "canale cerca:messaggi": "Скільки повідомлень переглянути (10-200)",
   "canale cerca:pubblica": "Показати відповідь усім у каналі",
   "canale promemoria:durata": "Через скільки, напр. 30m, 2h, 7d",
-  "canale promemoria:testo": "Про що нагадати"
+  "canale promemoria:testo": "Про що нагадати",
+  "owner desktop licenza:azione": "Що зробити",
+  "owner desktop licenza:utente": "Учасник",
+  "owner desktop licenza:motivo": "Лише для відкликання: причина (лишається в журналі)",
+  "owner desktop licenza:numero": "Лише для ліміту: скільки пристроїв (від 1 до 10)",
+  "owner desktop licenza:piano": "Лише для тарифу"
  },
  "menu": {
   "Apri ticket": "Відкрити тікет",
@@ -5513,7 +5521,8 @@
   "y": "y",
   "youtube_channel_id": "id_каналу_youtube",
   "zoom": "зум",
-  "dispositivo": "пристрій"
+  "dispositivo": "пристрій",
+  "piano": "тариф"
  },
  "scelte": {
   "1-18 (x2)": "1-18 (x2)",
@@ -6369,6 +6378,11 @@
   "👑 Corona (5000 coin)": "👑 Корона (5000 монет)",
   "💜 Cuore viola (600 coin)": "💜 Фіолетове серце (600 монет)",
   "🔥 Fiamma (200 coin)": "🔥 Полум'я (200 монет)",
-  "🦅 Aquila (premio)": "🦅 Орел (нагорода)"
+  "🦅 Aquila (premio)": "🦅 Орел (нагорода)",
+  "ripristina": "відновити",
+  "limite": "ліміт",
+  "piano": "тариф",
+  "gratis": "безкоштовний",
+  "premium": "преміум"
  }
 }
