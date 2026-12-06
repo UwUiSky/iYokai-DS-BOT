@@ -1,0 +1,165 @@
+/*
+ * ac_driver/servizio/main.c
+ * =========================
+ * Servizio Windows iYokaiAC (avvio su richiesta, LocalSystem). Una sessione: avvia il driver,
+ * si fa proteggere, serve la pipe del Desktop, poi chiude tutto e scarica il driver.
+ * `iyac_servizio.exe prova <nonce>` fa lo stesso una volta da riga di comando (serve SYSTEM) e
+ * stampa il rapporto: è il modo di provarlo nella VM di test.
+ * Funzioni coperte: SPEC D.18, D165.
+ */
+#include "iyac_servizio.h"
+
+static SERVICE_STATUS_HANDLE g_statusHandle;
+static SERVICE_STATUS g_status;
+static IYAC_CONTESTO g_contesto;
+
+static void IyacImpostaStato(DWORD state, DWORD exitCode, DWORD waitHint)
+{
+    static DWORD checkPoint = 1;
+    g_status.dwServiceType = SERVICE_WIN32_OWN_PROCESS;
+    g_status.dwCurrentState = state;
+    g_status.dwWin32ExitCode = exitCode;
+    g_status.dwWaitHint = waitHint;
+    g_status.dwControlsAccepted = (state == SERVICE_RUNNING) ? (SERVICE_ACCEPT_STOP | SERVICE_ACCEPT_SHUTDOWN) : 0;
+    g_status.dwCheckPoint = (state == SERVICE_RUNNING || state == SERVICE_STOPPED) ? 0 : checkPoint++;
+    if (g_statusHandle != NULL) {
+        SetServiceStatus(g_statusHandle, &g_status);
+    }
+}
+
+static DWORD WINAPI IyacControllo(DWORD control, DWORD eventType, LPVOID eventData, LPVOID context)
+{
+    UNREFERENCED_PARAMETER(eventType);
+    UNREFERENCED_PARAMETER(eventData);
+    UNREFERENCED_PARAMETER(context);
+
+    switch (control) {
+    case SERVICE_CONTROL_STOP:
+    case SERVICE_CONTROL_SHUTDOWN:
+        IyacImpostaStato(SERVICE_STOP_PENDING, NO_ERROR, 5000);
+        SetEvent(g_contesto.stopEvent);
+        return NO_ERROR;
+    case SERVICE_CONTROL_INTERROGATE:
+        return NO_ERROR;
+    default:
+        return ERROR_CALL_NOT_IMPLEMENTED;
+    }
+}
+
+/* Avvio comune a servizio e prova. FALSE = niente sessione (il driver resta fermo). */
+static BOOL IyacSessioneApri(IYAC_CONTESTO *c)
+{
+    ULONGLONG now = GetTickCount64();
+    c->startTick = now;
+    c->lastActivityTick = now;
+    c->elenco.stato = IYAC_ELENCO_ASSENTE;
+
+    if (!IyacDriverAvvia(&c->driver)) {
+        return FALSE;
+    }
+    /* Se la protezione non parte la sessione continua: il rapporto lo dirà. */
+    IyacDriverProteggi(&c->driver);
+    /* Senza chiave di firma i rapporti dicono "firma_non_disponibile". */
+    IyacFirmaApri(&c->firma);
+    return TRUE;
+}
+
+static void IyacSessioneChiudi(IYAC_CONTESTO *c)
+{
+    IyacDriverFerma(&c->driver);
+    IyacFirmaChiudi(&c->firma);
+    IyacElencoLibera(&c->elenco);
+}
+
+static void WINAPI IyacServiceMain(DWORD argc, LPWSTR *argv)
+{
+    DWORD result;
+
+    UNREFERENCED_PARAMETER(argc);
+    UNREFERENCED_PARAMETER(argv);
+
+    g_statusHandle = RegisterServiceCtrlHandlerExW(IYAC_SERVICE_NAME, IyacControllo, NULL);
+    if (g_statusHandle == NULL) {
+        return;
+    }
+    IyacImpostaStato(SERVICE_START_PENDING, NO_ERROR, 10000);
+
+    g_contesto.stopEvent = CreateEventW(NULL, TRUE, FALSE, NULL);
+    if (g_contesto.stopEvent == NULL) {
+        IyacImpostaStato(SERVICE_STOPPED, GetLastError(), 0);
+        return;
+    }
+
+    if (!IyacSessioneApri(&g_contesto)) {
+        IyacSessioneChiudi(&g_contesto);
+        CloseHandle(g_contesto.stopEvent);
+        IyacImpostaStato(SERVICE_STOPPED, ERROR_SERVICE_DEPENDENCY_FAIL, 0);
+        return;
+    }
+
+    IyacImpostaStato(SERVICE_RUNNING, NO_ERROR, 0);
+    result = IyacPipeServi(&g_contesto);
+
+    IyacImpostaStato(SERVICE_STOP_PENDING, NO_ERROR, 5000);
+    IyacSessioneChiudi(&g_contesto);
+    CloseHandle(g_contesto.stopEvent);
+    IyacImpostaStato(SERVICE_STOPPED, result, 0);
+}
+
+static int IyacProva(const WCHAR *nonceW)
+{
+    IYAC_CONTESTO c;
+    IYAC_JSON report;
+    char nonce[IYAC_NONCE_HEX_CHARS + 1];
+    size_t i;
+
+    ZeroMemory(&c, sizeof(c));
+    if (nonceW == NULL || wcslen(nonceW) != IYAC_NONCE_HEX_CHARS) {
+        fwprintf(stderr, L"uso: iyac_servizio.exe prova <nonce di 64 caratteri esadecimali minuscoli>\n");
+        return 2;
+    }
+    for (i = 0; i < IYAC_NONCE_HEX_CHARS; i++) {
+        WCHAR ch = nonceW[i];
+        if (!((ch >= L'0' && ch <= L'9') || (ch >= L'a' && ch <= L'f'))) {
+            fwprintf(stderr, L"nonce non valido\n");
+            return 2;
+        }
+        nonce[i] = (char)ch;
+    }
+    nonce[IYAC_NONCE_HEX_CHARS] = '\0';
+
+    if (!IyacSessioneApri(&c)) {
+        IyacSessioneChiudi(&c);
+        fwprintf(stderr, L"driver non disponibile (serve SYSTEM e il servizio %s installato)\n", IYAC_DRIVER_SERVICE_NAME);
+        return 1;
+    }
+    if (!IyacJsonInit(&report, IYAC_REPORT_MAX_BYTES)) {
+        IyacSessioneChiudi(&c);
+        return 1;
+    }
+    IyacRapportoCostruisci(&c.driver, &c.elenco, nonce, &report);
+    fwrite(report.data, 1, report.len, stdout);
+    fputc('\n', stdout);
+    IyacJsonFree(&report);
+    IyacSessioneChiudi(&c);
+    return 0;
+}
+
+int wmain(int argc, WCHAR **argv)
+{
+    SERVICE_TABLE_ENTRYW table[] = {
+        { (LPWSTR)IYAC_SERVICE_NAME, IyacServiceMain },
+        { NULL, NULL }
+    };
+
+    /* Niente DLL caricate dalla cartella corrente o dal PATH. */
+    SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32);
+
+    if (argc >= 2 && wcscmp(argv[1], L"prova") == 0) {
+        return IyacProva(argc >= 3 ? argv[2] : NULL);
+    }
+    if (!StartServiceCtrlDispatcherW(table)) {
+        return (int)GetLastError();
+    }
+    return 0;
+}

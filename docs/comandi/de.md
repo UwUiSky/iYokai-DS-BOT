@@ -2,7 +2,7 @@
 
 Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehlsbaum. Namen und Beschreibungen sind die, die Discord im Client in dieser Sprache zeigt. Nicht von Hand ändern: nach jeder Änderung an den Befehlen neu erzeugen.
 
-**Gesamt: 1223 Befehle in 63 Gruppen.**
+**Gesamt: 1224 Befehle in 63 Gruppen.**
 
 ## admin-ki
 
@@ -1107,6 +1107,7 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 - **`/owner datenschutz ablehnen`** — Lehnt einen Antrag ab und nennt den Grund.
 - **`/owner datenschutz anfragen`** — Ausstehende Anträge auf Datenlöschung.
 - **`/owner datenschutz genehmigen`** — Führt einen Löschantrag aus und benachrichtigt den Nutzer.
+- **`/owner desktop lizenz`** — iYokai-Desktop-Lizenz einer Person: Status, Entzug, Limit, Plan.
 - **`/owner fallenbilder`** — Bibliothek der Fallenbilder.
 - **`/owner hasswörter`** — Wörterbibliothek.
 - **`/owner ki netzwerk-boss`** — Veröffentlicht oder beendet den Netzwerk-Boss.

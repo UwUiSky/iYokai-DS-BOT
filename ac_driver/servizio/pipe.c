@@ -1,0 +1,278 @@
+/*
+ * ac_driver/servizio/pipe.c
+ * =========================
+ * Pipe locale tra il servizio e il modulo AC di iYokai Desktop. ACL: SYSTEM e utenti interattivi,
+ * rete negata, client remoti rifiutati, prima istanza obbligatoria (nessuno può occupare il nome prima).
+ * Il client deve essere l'eseguibile del Desktop registrato dall'installatore (HKLM, solo admin).
+ * Una richiesta per connessione, con tetti di byte e di tempo.
+ * Funzioni coperte: SPEC D.18, D165.
+ *
+ * Comandi (testo ASCII):
+ *   STATO                      -> {"stato":"attivo",...}
+ *   RAPPORTO <nonce 64 hex>    -> riga 1 rapporto JSON, riga 2 "FIRMA <hex>", riga 3 "CHIAVE <hex>", riga 4 "FORNITORE tpm|software"
+ *   ELENCO\n<elenco firmato>   -> {"elenco":"ok"|...}
+ *   FINE                       -> OK, poi la sessione si chiude e il driver si scarica
+ */
+#include "iyac_servizio.h"
+#include <sddl.h>
+
+#define IYAC_PIPE_SDDL L"D:P(D;;GA;;;NU)(A;;GA;;;SY)(A;;GRGW;;;IU)"
+#define IYAC_PIPE_IO_TIMEOUT_MS 10000u
+#define IYAC_PIPE_OUT_BUFFER (64u * 1024u)
+
+typedef enum _IYAC_ATTESA { IYAC_ATTESA_OK, IYAC_ATTESA_STOP, IYAC_ATTESA_TEMPO, IYAC_ATTESA_ERRORE } IYAC_ATTESA;
+
+/* Aspetta la fine di un'operazione overlapped, o lo stop del servizio, o il tempo massimo. */
+static IYAC_ATTESA IyacAttendi(HANDLE pipe, OVERLAPPED *ov, HANDLE stopEvent, DWORD timeoutMs, DWORD *bytes)
+{
+    HANDLE events[2] = { ov->hEvent, stopEvent };
+    DWORD wait = WaitForMultipleObjects(2, events, FALSE, timeoutMs);
+
+    if (wait == WAIT_OBJECT_0) {
+        if (GetOverlappedResult(pipe, ov, bytes, FALSE)) {
+            return IYAC_ATTESA_OK;
+        }
+        return IYAC_ATTESA_ERRORE;
+    }
+    CancelIoEx(pipe, ov);
+    GetOverlappedResult(pipe, ov, bytes, TRUE);
+    return (wait == WAIT_OBJECT_0 + 1) ? IYAC_ATTESA_STOP : IYAC_ATTESA_TEMPO;
+}
+
+/* Il client è l'eseguibile del Desktop registrato, in una sessione utente (non la sessione 0)? */
+static BOOL IyacClientAmmesso(HANDLE pipe)
+{
+    ULONG pid = 0;
+    DWORD session = 0;
+    HANDLE process;
+    WCHAR image[MAX_PATH * 2];
+    WCHAR expected[MAX_PATH * 2];
+    DWORD imageLen = ARRAYSIZE(image);
+    DWORD expectedBytes = sizeof(expected) - sizeof(WCHAR);
+    DWORD type = 0;
+    BOOL ok = FALSE;
+
+    if (!GetNamedPipeClientProcessId(pipe, &pid) || pid == 0) return FALSE;
+    if (!ProcessIdToSessionId(pid, &session) || session == 0) return FALSE;
+
+    ZeroMemory(expected, sizeof(expected));
+    if (RegGetValueW(HKEY_LOCAL_MACHINE, IYAC_REG_KEY, IYAC_REG_DESKTOP_EXE, RRF_RT_REG_SZ, &type, expected,
+                     &expectedBytes) != ERROR_SUCCESS || expected[0] == L'\0') {
+        return FALSE;  /* senza installazione registrata nessun client è ammesso */
+    }
+
+    process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+    if (process == NULL) return FALSE;
+    if (QueryFullProcessImageNameW(process, 0, image, &imageLen)) {
+        ok = CompareStringOrdinal(image, -1, expected, -1, TRUE) == CSTR_EQUAL;
+    }
+    CloseHandle(process);
+    return ok;
+}
+
+static BOOL IyacNonceValido(const char *text, size_t len)
+{
+    size_t i;
+    if (len != IYAC_NONCE_HEX_CHARS) return FALSE;
+    for (i = 0; i < len; i++) {
+        char c = text[i];
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return FALSE;
+    }
+    return TRUE;
+}
+
+/* Prepara la risposta in `out`. Restituisce FALSE se il comando non è valido. */
+static BOOL IyacGestisci(IYAC_CONTESTO *c, const char *req, size_t len, IYAC_JSON *out)
+{
+    if (len == 5 && memcmp(req, "STATO", 5) == 0) {
+        ULONGLONG now = GetTickCount64();
+        IyacJsonRaw(out, "{");
+        IyacJsonKey(out, "stato"); IyacJsonStr(out, "attivo", 16);
+        IyacJsonKey(out, "driver_abi"); IyacJsonUInt(out, c->driver.version.AbiVersion);
+        IyacJsonKey(out, "secondi_attivo"); IyacJsonUInt(out, (now - c->startTick) / 1000ull);
+        IyacJsonKey(out, "secondi_rimasti"); IyacJsonUInt(out, (IYAC_SESSION_MAX_MS - (now - c->startTick)) / 1000ull);
+        IyacJsonKey(out, "elenco"); IyacJsonStr(out, IyacElencoStatoTesto(c->elenco.stato), 32);
+        IyacJsonKey(out, "firma_tpm"); IyacJsonBool(out, c->firma.tpm);
+        IyacJsonRaw(out, "}");
+        return TRUE;
+    }
+
+    if (len == 9 + IYAC_NONCE_HEX_CHARS && memcmp(req, "RAPPORTO ", 9) == 0) {
+        char nonce[IYAC_NONCE_HEX_CHARS + 1];
+        IYAC_JSON report;
+        BYTE signature[64];
+        char hex[129];
+
+        if (!IyacNonceValido(req + 9, IYAC_NONCE_HEX_CHARS)) return FALSE;
+        if (!c->firma.ready) {
+            IyacJsonRaw(out, "{\"errore\":\"firma_non_disponibile\"}");
+            return TRUE;
+        }
+        CopyMemory(nonce, req + 9, IYAC_NONCE_HEX_CHARS);
+        nonce[IYAC_NONCE_HEX_CHARS] = '\0';
+        if (!IyacJsonInit(&report, IYAC_REPORT_MAX_BYTES - 1024)) return FALSE;
+        IyacRapportoCostruisci(&c->driver, &c->elenco, nonce, &report);
+        if (!IyacFirmaFirma(&c->firma, (const BYTE *)report.data, report.len, signature)) {
+            IyacJsonFree(&report);
+            IyacJsonRaw(out, "{\"errore\":\"firma_fallita\"}");
+            return TRUE;
+        }
+        IyacJsonRaw(out, report.data);
+        IyacJsonRaw(out, "\nFIRMA ");
+        IyacHexEncode(signature, 64, hex);
+        IyacJsonRaw(out, hex);
+        IyacJsonRaw(out, "\nCHIAVE ");
+        IyacHexEncode(c->firma.publicKey, 64, hex);
+        IyacJsonRaw(out, hex);
+        IyacJsonRaw(out, c->firma.tpm ? "\nFORNITORE tpm\n" : "\nFORNITORE software\n");
+        IyacJsonFree(&report);
+        return TRUE;
+    }
+
+    if (len >= 7 && memcmp(req, "ELENCO\n", 7) == 0) {
+        IYAC_ELENCO_STATO stato = IyacElencoCarica(&c->elenco, (const BYTE *)req + 7, len - 7);
+        IyacJsonRaw(out, "{");
+        IyacJsonKey(out, "elenco"); IyacJsonStr(out, IyacElencoStatoTesto(stato), 32);
+        IyacJsonRaw(out, "}");
+        return TRUE;
+    }
+
+    if (len == 4 && memcmp(req, "FINE", 4) == 0) {
+        c->endRequested = TRUE;
+        IyacJsonRaw(out, "OK");
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/* Tempo che resta prima della scadenza della sessione o del limite di inattività. */
+static DWORD IyacTempoRimasto(const IYAC_CONTESTO *c)
+{
+    ULONGLONG now = GetTickCount64();
+    ULONGLONG sessionEnd = c->startTick + IYAC_SESSION_MAX_MS;
+    ULONGLONG idleEnd = c->lastActivityTick + IYAC_IDLE_MAX_MS;
+    ULONGLONG end = (sessionEnd < idleEnd) ? sessionEnd : idleEnd;
+    if (now >= end) return 0;
+    return (DWORD)(end - now);
+}
+
+/* Serve le connessioni finché non arriva lo stop, FINE, la scadenza o un errore. 0 = fine normale. */
+DWORD IyacPipeServi(IYAC_CONTESTO *c)
+{
+    PSECURITY_DESCRIPTOR sd = NULL;
+    SECURITY_ATTRIBUTES sa;
+    OVERLAPPED ov;
+    char *request;
+    DWORD result = ERROR_SUCCESS;
+
+    if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(IYAC_PIPE_SDDL, SDDL_REVISION_1, &sd, NULL)) {
+        return GetLastError();
+    }
+    sa.nLength = sizeof(sa);
+    sa.lpSecurityDescriptor = sd;
+    sa.bInheritHandle = FALSE;
+
+    request = (char *)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, IYAC_REQUEST_MAX_BYTES + 1);
+    ZeroMemory(&ov, sizeof(ov));
+    ov.hEvent = CreateEventW(NULL, TRUE, FALSE, NULL);
+    if (request == NULL || ov.hEvent == NULL) {
+        result = ERROR_NOT_ENOUGH_MEMORY;
+        goto done;
+    }
+
+    while (!c->endRequested) {
+        HANDLE pipe;
+        DWORD bytes = 0;
+        DWORD remaining = IyacTempoRimasto(c);
+        IYAC_ATTESA wait;
+        IYAC_JSON response;
+        BOOL valid;
+
+        if (remaining == 0) {
+            break;  /* sessione scaduta o nessuna richiesta da troppo tempo */
+        }
+
+        pipe = CreateNamedPipeW(IYAC_PIPE_NAME,
+                                PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED | FILE_FLAG_FIRST_PIPE_INSTANCE,
+                                PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS,
+                                1, IYAC_PIPE_OUT_BUFFER, IYAC_REQUEST_MAX_BYTES, 0, &sa);
+        if (pipe == INVALID_HANDLE_VALUE) {
+            /* Nome già occupato da qualcun altro: ci si ferma (nel dubbio non si serve). */
+            result = GetLastError();
+            break;
+        }
+
+        ResetEvent(ov.hEvent);
+        if (!ConnectNamedPipe(pipe, &ov)) {
+            DWORD err = GetLastError();
+            if (err == ERROR_IO_PENDING) {
+                wait = IyacAttendi(pipe, &ov, c->stopEvent, remaining, &bytes);
+                if (wait != IYAC_ATTESA_OK) {
+                    CloseHandle(pipe);
+                    if (wait == IYAC_ATTESA_ERRORE) continue;
+                    break;  /* stop del servizio o tempo scaduto */
+                }
+            } else if (err != ERROR_PIPE_CONNECTED) {
+                CloseHandle(pipe);
+                continue;
+            }
+        }
+
+        if (!IyacClientAmmesso(pipe)) {
+            DisconnectNamedPipe(pipe);
+            CloseHandle(pipe);
+            continue;
+        }
+
+        /* Lettura della richiesta: un messaggio solo, entro il tetto. */
+        ResetEvent(ov.hEvent);
+        bytes = 0;
+        if (!ReadFile(pipe, request, IYAC_REQUEST_MAX_BYTES, &bytes, &ov)) {
+            DWORD err = GetLastError();
+            if (err != ERROR_IO_PENDING ||
+                IyacAttendi(pipe, &ov, c->stopEvent, IYAC_PIPE_IO_TIMEOUT_MS, &bytes) != IYAC_ATTESA_OK) {
+                DisconnectNamedPipe(pipe);
+                CloseHandle(pipe);
+                continue;   /* anche ERROR_MORE_DATA: messaggio troppo grande, rifiutato */
+            }
+        }
+        request[bytes] = '\0';
+
+        if (!IyacJsonInit(&response, IYAC_REPORT_MAX_BYTES)) {
+            DisconnectNamedPipe(pipe);
+            CloseHandle(pipe);
+            continue;
+        }
+        valid = IyacGestisci(c, request, bytes, &response);
+        if (!valid) {
+            response.len = 0;
+            response.data[0] = '\0';
+            IyacJsonRaw(&response, "{\"errore\":\"comando_non_valido\"}");
+        } else {
+            c->lastActivityTick = GetTickCount64();
+        }
+
+        ResetEvent(ov.hEvent);
+        if (!WriteFile(pipe, response.data, (DWORD)response.len, &bytes, &ov)) {
+            if (GetLastError() == ERROR_IO_PENDING) {
+                IyacAttendi(pipe, &ov, c->stopEvent, IYAC_PIPE_IO_TIMEOUT_MS, &bytes);
+            }
+        }
+        IyacJsonFree(&response);
+
+        /* Si aspetta che il client chiuda (così ha letto tutto), poi si scollega. */
+        ResetEvent(ov.hEvent);
+        if (!ReadFile(pipe, request, 1, &bytes, &ov) && GetLastError() == ERROR_IO_PENDING) {
+            IyacAttendi(pipe, &ov, c->stopEvent, IYAC_PIPE_IO_TIMEOUT_MS, &bytes);
+        }
+        SecureZeroMemory(request, IYAC_REQUEST_MAX_BYTES + 1);
+        DisconnectNamedPipe(pipe);
+        CloseHandle(pipe);
+    }
+
+done:
+    if (ov.hEvent != NULL) CloseHandle(ov.hEvent);
+    if (request != NULL) HeapFree(GetProcessHeap(), 0, request);
+    LocalFree(sd);
+    return result;
+}

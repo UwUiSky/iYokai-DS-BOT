@@ -628,6 +628,13 @@ async def applica_manutenzione_ai(acceso: bool, messaggio: str, user_id: int) ->
     await imposta_manutenzione_ai(acceso, messaggio, user_id)
 
 
+async def applica_licenza_desktop(azione: str, user_id: int, da: int, motivo: str | None = None, numero: int | None = None, piano: str | None = None) -> dict:
+    """Licenza di iYokai Desktop di una persona (stesso punto di `/owner desktop licenza`). `ErroreLicenza` se i dati non vanno."""
+    from core import desktop_licenze
+
+    return await desktop_licenze.applica(azione, user_id, da, motivo=motivo, numero=numero, piano=piano)
+
+
 # ---------------------------------------------------------------- AI del server
 async def stato_ai(guild: discord.Guild) -> dict:
     """Le scelte AI del server (le stesse di `/admin-ai stato`) e il testo del consenso."""

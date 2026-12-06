@@ -2,7 +2,7 @@
 
 Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol real de comandos. Los nombres y las descripciones son los que Discord muestra con el cliente en este idioma. No se edita a mano: se regenera tras cada cambio en los comandos.
 
-**Total: 1223 comandos en 63 grupos.**
+**Total: 1224 comandos en 63 grupos.**
 
 ## admin-ia
 
@@ -1104,6 +1104,7 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 
 ## owner
 
+- **`/owner escritorio licencia`** — Licencia de iYokai Desktop de una persona: estado, revocar, límite, plan.
 - **`/owner ia jefe-red`** — Publica o cierra el boss de red.
 - **`/owner ia mantenimiento`** — Pone la IA en mantenimiento en todas partes.
 - **`/owner ia plantilla`** — Modelo, franja y tipos de un proveedor; tope.

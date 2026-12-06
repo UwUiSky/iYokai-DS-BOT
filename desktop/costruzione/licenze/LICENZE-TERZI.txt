@@ -1,0 +1,22 @@
+Software di terzi in iYokai Desktop / Third-party software in iYokai Desktop
+
+1. FFmpeg (ffmpeg\ffmpeg.exe) - GNU General Public License v3 o successiva
+   Build "win64-gpl" di BtbN/FFmpeg-Builds (https://github.com/BtbN/FFmpeg-Builds), basata su FFmpeg (https://ffmpeg.org).
+   La licenza completa e' in ffmpeg\LICENSE-ffmpeg.txt. ffmpeg e' un programma a parte che iYokai Desktop lancia per
+   registrare e convertire le clip; non e' collegato al codice di iYokai Desktop.
+   IL SORGENTE CORRISPONDENTE alla build inclusa si puo' scaricare dal servizio iYokai, all'indirizzo che hai scelto
+   nel programma seguito da /scarica/ffmpeg/ (file ffmpeg-sorgente-<commit>.tar.gz), e dal progetto ufficiale:
+   https://github.com/FFmpeg/FFmpeg (stesso commit indicato nel nome del file della build). Offerta scritta: per almeno
+   tre anni puoi chiedere a iYokai una copia del sorgente corrispondente.
+   FFmpeg is a trademark of Fabrice Bellard. / This product includes software from the FFmpeg project under the GPL.
+
+2. Qt per Python (PySide6) - GNU Lesser General Public License v3 (LGPL-3.0)
+   https://doc.qt.io/qtforpython-6/ . Le librerie Qt sono incluse come file separati (DLL) e si possono sostituire con
+   una versione modificata della stessa libreria. Testo della licenza: https://www.gnu.org/licenses/lgpl-3.0.html
+   Qt libraries are included as separate DLL files and can be replaced with a modified version of the same library.
+
+3. Python e le sue librerie standard - Python Software Foundation License (https://docs.python.org/3/license.html).
+
+4. cryptography - Apache-2.0 o BSD (https://github.com/pyca/cryptography). keyring - MIT. windows-toasts - Apache-2.0.
+
+5. Nuitka (compilatore usato per costruire il programma) - Apache-2.0 (https://nuitka.net).

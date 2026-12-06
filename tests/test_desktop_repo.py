@@ -78,8 +78,8 @@ async def test_piu_dispositivi_ognuno_con_nome_e_ambiti(repo):
     assert not await repo.imposta_ambiti(6, due, ("base", "staff"))
 
 
-async def test_al_massimo_cinque_dispositivi_e_quelli_scaduti_non_contano(repo, clean_db):
-    for n in range(5):
+async def test_al_massimo_tre_dispositivi_e_quelli_scaduti_non_contano(repo, clean_db):
+    for n in range(3):  # il limite di base della licenza (AG, D163)
         assert await _aiuti.aggiungi_dispositivo(repo, 5, f"{n:064x}", f"D{n}") is not None
     assert await _aiuti.aggiungi_dispositivo(repo, 5, "f" * 64, "Sesto") is None
     assert await repo.imposta_token(5, "e" * 64, "Nuovo") is None  # il collegamento a mano non scavalca il tetto

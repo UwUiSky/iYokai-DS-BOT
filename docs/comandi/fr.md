@@ -2,7 +2,7 @@
 
 Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbre réel des commandes. Les noms et les descriptions sont ceux que Discord affiche avec le client dans cette langue. Ne pas modifier à la main : le régénérer après chaque changement des commandes.
 
-**Total : 1223 commandes dans 63 groupes.**
+**Total : 1224 commandes dans 63 groupes.**
 
 ## admin-ia
 
@@ -1104,6 +1104,7 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 
 ## owner
 
+- **`/owner bureau licence`** — Licence iYokai Desktop d'une personne : état, révocation, limite, offre.
 - **`/owner confidentialité approuver`** — Exécute une demande de suppression et prévient l'utilisateur.
 - **`/owner confidentialité demandes`** — Demandes de suppression de données en attente.
 - **`/owner confidentialité refuser-demande`** — Refuse une demande et dit pourquoi.

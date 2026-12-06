@@ -2083,3 +2083,49 @@ Regole assolute (non derogabili, valgono per ogni riga di questo blocco e dei pr
 8. **Moduli e disponibilità (correzione del 06/12/2026).** Il modulo di base è `tornei` (iscrizione, punteggi, screenshot del punteggio): il match parte col consenso `tornei` di ogni giocatore. Il verdetto resta legato al consenso `anticheat`. Il modulo `anticheat` non si può accendere finché l'owner non mette `AC_MODULO_DISPONIBILE=1` nel `.env` (di base 0; da mettere a 1 solo quando il driver è firmato): prima, `ac_modulo_non_disponibile`. «Cosa si raccoglie» è per modulo (`DATI_PER_MODULO`): tornei = iscrizione, punteggi, screenshot del punteggio; registrazione = video della partita sul PC, impronte dei pezzi, video caricato su richiesta; anticheat = processi, moduli, overlay, firme, finestra del gioco. Il consenso e la dichiarazione elencano solo i dati del modulo acceso.
 Scelte del blocco: GDPR con base giuridica il consenso, minimizzazione, scadenza dei dati a 90 giorni (`ac_verdetti`, `ac_segnalazioni`), diritto di vedere (`/torneo dati` e l'esportazione dei dati) e di cancellare (`/torneo cancella`; la storia dei consensi si toglie con la cancellazione dei dati). **Codice del torneo**: lo generano gli admin del server (`/admin-torneo codice`), 10 simboli su 32 (50 bit), si conserva solo l'impronta, vale da 1 ora a 14 giorni, un codice sbagliato, scaduto o di un torneo chiuso dà la stessa risposta; 5 errori in 10 minuti per persona e 20 per indirizzo. Con il codice il programma riceve i documenti di quel torneo. Il client non è in questo blocco: sarà un modulo di iYokai Desktop (usa il suo token di dispositivo, rotte `/api/ac/`). Comandi: `/torneo` (per tutti) e `/admin-torneo` (admin).
 Cambia per l'owner: scrivere nel `.env` i partner con cui ha un contratto (`AC_PARTNER_*`) e, se vuole gli avvisi in un canale, `AC_ALERT_CHANNEL_ID`; far vedere a un avvocato il testo dell'informativa (`ac_dichiarazione` e documenti del server). Il driver kernel e il client restano da fare.
+
+## D163 — Aggiornamenti firmati, licenza e controllo di integrità di iYokai Desktop (blocco AG, #108), 06/12/2026, richiesta dell'owner
+
+Verità detta chiaramente: **nessun programma che gira sul PC di un utente è a prova di manomissione**. Chi ha il PC può
+cambiare il programma, finto o no. La protezione vera è che **tutto ciò che ha valore passa dal servizio** (il bot), che
+riconosce il dispositivo dal codice legato all'account Discord e può spegnerlo. La firma, il controllo dei file e Nuitka
+alzano solo il costo di chi vuole imbrogliare. Scelte:
+- **Rilasci ospitati dal pannello**: `data/rilasci/` (`<canale>/manifesto.json|sig`, `storico/`, `desktop/<versione>/`, `ffmpeg/`).
+  `GET /api/desktop/versione?canale=` serve il manifesto firmato; `GET /scarica/<percorso>` serve solo i file dell'elenco del
+  manifesto, con `Content-Length`, `ETag` (SHA-256), `Range` e un limite per indirizzo. `costruisci.ps1` scarica ffmpeg
+  prima dal nostro indirizzo e poi da BtbN, con lo stesso SHA; il sorgente GPL di ffmpeg è ospitato accanto. Il passo
+  `scripts/installa.sh --ospita-ffmpeg` (facoltativo) lo prepara; il suo SHA si fissa al primo scaricamento.
+- **Firma Ed25519 dell'owner**: la chiave privata resta sul PC dell'owner (mai nel repository né sul server); il bot ha solo la
+  pubblica (`RILASCI_CHIAVE_PUBBLICA` nel `.env`) e non firma mai; il programma ha la stessa chiave in `chiave_rilasci.py`.
+  Si firma la forma canonica del JSON (uguale in server, strumento e programma: un test lo controlla). Strumento:
+  `scripts/firma_rilascio.py` (`genera-chiavi`, `integrita`, `rilascio`, opzione `--authenticode`).
+- **Aggiornamento del programma**: controllo del manifesto, download con ripresa, SHA-256 e dimensione, Authenticode se il
+  rilascio lo dichiara, installatore Inno silenzioso lanciato con lista di argomenti (mai una shell), chiusura e riapertura
+  dal `.iss`. Impostazioni: canale (`stabile` o `prova`) e aggiornamento automatico.
+- **Versione minima e build**: ogni richiesta porta `X-Iyokai-Versione` e `X-Iyokai-Build` (SHA-256 dell'elenco dei file
+  installati, firmato in `integrita.json/.sig`). Versione sotto la minima del canale stabile: 426 `aggiornamento_richiesto`;
+  build non presente in nessun manifesto firmato: 403 `build_sconosciuta`. I controlli valgono solo se la chiave pubblica è
+  scritta e c'è un rilascio stabile firmato: senza, niente cambia.
+- **Licenza legata all'account**: tabella `desktop_licenze` (migrazione 0991): piano, stato (attiva o revocata), limite di
+  dispositivi (di base **3**), motivo. Revoca = token cancellati e 403 `licenza_revocata`; account in blacklist = 403
+  `account_bloccato` e dispositivi spenti; la cancellazione dei dati (oblio) tiene la riga. Un solo punto,
+  `core/desktop_licenze.applica`, usato dal comando `/owner desktop licenza` e dalla sezione del pannello (D16).
+- **Niente impronta invasiva del PC** (niente MachineGuid né seriali): il dispositivo è il codice casuale già esistente; la
+  privacy non cambia.
+- **Licenze**: licenza proprietaria del programma e licenze di terzi (ffmpeg GPL, Qt LGPL, ecc.) nell'installatore.
+- **Nuitka**: l'exe è compilato (non un semplice zip di `.py`): rende più lento il lavoro, non lo impedisce.
+Limiti noti: un client modificato può mandare le intestazioni giuste; il tetto di scaricamenti in parallelo si regge sul
+limite per indirizzo. Da provare su Windows (`DSK-AGGIORNA`).
+
+## D165 — Driver kernel di iYokai AC, da firmare dopo (blocco KD, #108), 06/12/2026, richiesta dell'owner
+
+Anti-cheat da torneo **dichiarato e a consenso** (D164): il driver si carica solo quando il giocatore accende il modulo AC per un match e si scarica alla fine. Rileva e riferisce; non blocca il PC, non chiude il gioco, non tocca altri programmi; decidono i moderatori. Codice in `ac_driver/`, documenti in `ac_driver/docs/`. Scelte:
+- **Driver KMDF in C** (Windows 10 22H2+ e 11, x64), non PnP, servizio del driver `iYokaiAcDrv` **a avvio su richiesta**. Device solo **SYSTEM** (`D:P(A;;GA;;;SY)`), esclusivo, `FILE_DEVICE_SECURE_OPEN`; ogni IOCTL deve venire dal processo che ha aperto il device.
+- **7 IOCTL, tutti `METHOD_BUFFERED`**, strutture a dimensione fissa con `Size`/`Version` controllati, lunghezze esatte, uscita azzerata. **Mai**: lettura/scrittura di memoria, mappature verso lo spazio utente, `MmMapIoSpace`, porte, MSR, caricamento di codice, scrittura sul firmware, PID o puntatori dal chiamante, indirizzi del kernel nelle risposte. Un test controlla i sorgenti.
+- **Cosa legge**: dispositivi PCI (proprietà PnP e 256 byte di configurazione via `IRP_MN_READ_CONFIG`), integrità del codice/HVCI, Kernel DMA Protection, Secure Boot e SetupMode, debugger, impronte SHA-256 di SMBIOS e tabelle ACPI (flag DMAR/IVRS), moduli del kernel (percorso e dimensione). `ObRegisterCallbacks` protegge **solo** il processo del servizio e conta i tentativi.
+- **Il confronto con l'elenco aggiornabile non entra nel kernel** (cambio rispetto alla scheda, per sicurezza): lo fa il servizio. Elenco firmato ECDSA P-256 (`dev`, `ven`, `drv`), verificato prima di leggerlo, tutto o niente; chiave pubblica nel codice, a zero finché l'owner non la genera (`strumenti/elenco.py`).
+- **Servizio in C** (stesso compilatore del driver, nessun runtime, poco codice da rivedere). Pipe `\\.\pipe\iyokai-ac` con ACL SYSTEM + utenti interattivi, rete negata, prima istanza, client = eseguibile del Desktop registrato in HKLM. Rapporto JSON firmato con chiave ECDSA della macchina **non esportabile** (TPM se c'è) e **nonce del server**. Sessione chiusa da `FINE`, stop, 15 minuti senza richieste o 8 ore.
+- **Workflow** `ac-driver-windows` su `windows-latest`: WDK e SDK NuGet della stessa versione (10.0.28000.3231), Release x64 con `/W4 /WX`, `/analyze`, CodeQL (SARIF negli artefatti), test Python, artefatti **non firmati**. Nessun segreto.
+- **Firma**: la procura l'owner (EV + attestazione Microsoft dal Partner Center; WHQL più avanti), passi in `FIRMA_DRIVER.md`. **Prima della firma di produzione**: verifica di sicurezza completa e revisione esterna (`VERIFICA_SICUREZZA.md`).
+Non si fa: leggere la memoria del gioco o di altri processi, bloccare o chiudere programmi, partire con Windows, raccogliere dati fuori dalla sessione. Limiti onesti in `MINACCE.md` (DMA con firmware falsificato bene, BIOS modificato, cheat nel kernel caricato prima, hypervisor: possono sfuggire).
+Cambia per l'owner: comprare il certificato EV, aprire l'account del Partner Center, generare la chiave dell'elenco, far fare la revisione esterna. Da provare in VM (`AC-DRIVER`).

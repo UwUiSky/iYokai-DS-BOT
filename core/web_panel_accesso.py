@@ -47,7 +47,7 @@ _VOCI: dict[str, tuple[str, ...]] = {
         "GET /invito/{slug}", "GET /stats/{guild_id}", "GET /n/{guild_id}", "GET /c/{slug}", "GET /tela/{guild_id}",
         "GET /tela/{guild_id}/immagine.png", "GET /attivita/radio", "GET /attivita/radio/stato", "GET /modelli",
         "GET /join/{nome}", "GET /join/{nome}/accedi", "GET /join/{nome}/colori.css", "GET /verifica/{token}",
-        "POST /verifica/{token}", "GET /clip/{codice}",
+        "POST /verifica/{token}", "GET /clip/{codice}", "GET /scarica/{percorso}",
     ),
     SESSIONE: (
         "GET /miei-dati", "POST /miei-dati", "GET /miei-inviti", "POST /miei-inviti",
@@ -59,7 +59,7 @@ _VOCI: dict[str, tuple[str, ...]] = {
         "GET /premium", "POST /premium/patreon/collega", "POST /premium/patreon/scollega", "POST /premium/patreon/sposta",
     ),
     PROPRIETARIO: (
-        "GET /proprietario", "POST /proprietario/ai", "POST /proprietario/premium", "GET /proprietario/storico-vpn",
+        "GET /proprietario", "POST /proprietario/ai", "POST /proprietario/premium", "POST /proprietario/desktop-licenza", "GET /proprietario/storico-vpn",
         "GET /proprietario/modelli", "GET /proprietario/modelli/{modello}",
         "POST /proprietario/modelli/{modello}/decidi", "POST /proprietario/modelli/{modello}/modifica",
     ),
@@ -78,7 +78,7 @@ _VOCI: dict[str, tuple[str, ...]] = {
         "POST /api/ac/risultato", "POST /api/ac/risultato/{match}/conferma", "POST /api/ac/risultato/{match}/contesta", "GET /api/ac/classifica/{torneo}",
         "GET /api/ac/classifica/{torneo}/diretta", "POST /api/ac/registrazione/impronta", "POST /api/ac/registrazione/richiesta",
         "POST /api/ac/registrazione/regola", "GET /api/ac/registrazione/richiesta/{match}", "POST /api/ac/registrazione/caricamento",
-        "GET /api/desktop/comandi", "GET /api/desktop/wiki",
+        "GET /api/desktop/comandi", "GET /api/desktop/wiki", "GET /api/desktop/versione",
         "POST /api/desktop/accoppia", "GET /api/desktop/accoppia/{id}",  # senza token: ognuna ha i limiti per indirizzo
     ),
     # Solo admin: ruoli del bot, moduli (accendere e spegnere), marchio, aspetto, permessi, lingua, chi usa il

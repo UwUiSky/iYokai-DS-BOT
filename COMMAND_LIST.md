@@ -1,8 +1,8 @@
 # Elenco comandi — iYokai
 
-Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-06 07:06 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
+Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-06 11:25 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
 
-**Totale: 1216 comandi in 62 categorie.**
+**Totale: 1224 comandi in 62 categorie.**
 
 ## Admin: AI
 
@@ -648,12 +648,15 @@ Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-06 07:
 
 - **`/admin-torneo apri`** — Apre il torneo: i giocatori possono iscriversi.
 - **`/admin-torneo chiudi`** — Chiude il torneo.
+- **`/admin-torneo classifica`** — Pubblica la classifica dal vivo in questo canale.
 - **`/admin-torneo codice`** — Genera il codice del torneo da dare ai giocatori al briefing.
 - **`/admin-torneo crea`** — Crea un torneo (resta in bozza finché non lo apri).
 - **`/admin-torneo documento`** — Imposta EULA, contratti, privacy o regolamento di questo torneo.
 - **`/admin-torneo elenco`** — Tutti i tornei del server.
 - **`/admin-torneo match crea`** — Crea un match con i giocatori attesi.
+- **`/admin-torneo match decidi`** — Decidi un risultato (con il motivo scritto).
 - **`/admin-torneo match fine`** — Chiude il match: iYokai AC si ferma.
+- **`/admin-torneo match genera`** — Crea i match dagli iscritti: girone o eliminazione.
 - **`/admin-torneo match inizia`** — Inizia il match: parte solo se tutti hanno dato il consenso.
 - **`/admin-torneo match verdetti`** — I verdetti di un match (prima i sospetti).
 
@@ -1227,6 +1230,7 @@ Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-06 07:
 - **`/owner cog load`** — Carica un'estensione (es. cogs.moderation.actions).
 - **`/owner cog reload`** — Ricarica un'estensione, anche aggiornandola da GitHub o da un file.
 - **`/owner cog unload`** — Scarica un'estensione.
+- **`/owner desktop licenza`** — Licenza di iYokai Desktop di una persona: stato, revoca, limite, piano.
 - **`/owner immagini-trappola`** — Libreria delle immagini trappola.
 - **`/owner parole-odio`** — Libreria delle parole.
 - **`/owner premium grant`** — Concede il premium a un server, o crea un codice da riscattare.
@@ -1301,11 +1305,15 @@ Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-06 07:
 ## Torneo
 
 - **`/torneo cancella`** — Cancelli i tuoi verdetti e segnalazioni di iYokai AC.
+- **`/torneo classifica`** — La classifica di un torneo.
+- **`/torneo conferma`** — Confermi il risultato dichiarato dal tuo avversario.
 - **`/torneo consenso`** — Leggi cosa raccoglie iYokai AC e decidi se accettare.
+- **`/torneo contesta`** — Contesti un risultato: decidono i moderatori.
 - **`/torneo dati`** — Vedi cosa iYokai AC ha di te: consensi, verdetti e segnalazioni.
 - **`/torneo elenco`** — I tornei aperti di questo server.
 - **`/torneo iscriviti`** — Ti iscrivi a un torneo aperto.
 - **`/torneo revoca`** — Revochi il consenso a iYokai AC per un torneo.
+- **`/torneo risultato`** — Dichiari il risultato del tuo match con uno screenshot.
 - **`/torneo ritirati`** — Ti ritiri da un torneo.
 
 ## Utility

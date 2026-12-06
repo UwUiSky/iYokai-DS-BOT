@@ -1,7 +1,7 @@
 """
 core/repositories/desktop_repo.py
 =================================
-Dati di iYokai Desktop (migrazioni 0452 e 0987, SPEC D.1, D.5-D.7, D.9): token per dispositivo (solo impronta, con nome
+Dati di iYokai Desktop (migrazioni 0452, 0987 e 0991, SPEC D.1, D.5-D.7, D.9): token per dispositivo (solo impronta, con nome
 e ambiti), accoppiamento con codice breve, scelte di avviso, eventi per l'utente e azioni dello staff. Ogni riga è dell'utente; cancellazione ed esportazione passano
 dal registro dei dati.
 Funzioni coperte: SPEC D.1, D.5-D.7, D.9 (#108)
@@ -40,7 +40,10 @@ class DesktopRepository:
         await conn.execute("SELECT pg_advisory_xact_lock(hashtextextended('desktop_tokens:' || ($1::bigint)::text, 0))", user_id)
         await conn.execute("DELETE FROM desktop_tokens WHERE user_id = $1 AND scade_il <= now()", user_id)
         presenti = await conn.fetchval("SELECT count(*) FROM desktop_tokens WHERE user_id = $1", user_id)
-        if presenti >= MAX_DISPOSITIVI:
+        licenza = await conn.fetchrow("SELECT stato, max_dispositivi FROM desktop_licenze WHERE user_id = $1", user_id)
+        if licenza is not None and licenza["stato"] == "revocata":
+            return None  # una licenza revocata non fa nascere dispositivi nuovi
+        if presenti >= (licenza["max_dispositivi"] if licenza else MAX_DISPOSITIVI):
             return None
         return await conn.fetchval(
             """INSERT INTO desktop_tokens (user_id, token_hash, nome, ambiti, scade_il)
@@ -121,6 +124,49 @@ class DesktopRepository:
             except asyncpg.UniqueViolationError:
                 return False
         return True
+
+    # ---------------------------------------------------------------- licenza (AG, D163)
+    async def licenza(self, user_id: int) -> dict:
+        """`piano`, `stato`, `max_dispositivi`, `motivo` della persona; senza riga, il predefinito (gratis, attiva, 3)."""
+        riga = await self._pool.fetchrow(
+            "SELECT piano, stato, max_dispositivi, motivo FROM desktop_licenze WHERE user_id = $1", user_id
+        )
+        return dict(riga) if riga else {"piano": "gratis", "stato": "attiva", "max_dispositivi": MAX_DISPOSITIVI, "motivo": None}
+
+    async def motivo_di_blocco(self, user_id: int) -> str | None:
+        """`account_bloccato` (blacklist del bot), `licenza_revocata`, o None. Una richiesta sola al database."""
+        riga = await self._pool.fetchrow(
+            "SELECT EXISTS (SELECT 1 FROM user_blacklist WHERE user_id = $1) AS bloccato, "
+            "(SELECT stato FROM desktop_licenze WHERE user_id = $1) AS stato",
+            user_id,
+        )
+        if riga["bloccato"]:
+            return "account_bloccato"
+        return "licenza_revocata" if riga["stato"] == "revocata" else None
+
+    async def imposta_licenza(
+        self, user_id: int, da: int, *, stato: str | None = None, piano: str | None = None,
+        max_dispositivi: int | None = None, motivo: str | None = None,
+    ) -> dict:
+        """Crea o cambia la licenza (solo i campi dati). Con `stato="revocata"` toglie anche tutti i dispositivi."""
+        assert stato in (None, "attiva", "revocata") and piano in (None, "gratis", "premium")
+        async with self._pool.acquire() as conn, conn.transaction():
+            await conn.execute(
+                """INSERT INTO desktop_licenze (user_id, aggiornata_da) VALUES ($1, $2)
+                   ON CONFLICT (user_id) DO NOTHING""", user_id, da,
+            )
+            await conn.execute(
+                """UPDATE desktop_licenze SET
+                       stato = COALESCE($3, stato), piano = COALESCE($4, piano),
+                       max_dispositivi = COALESCE($5, max_dispositivi),
+                       motivo = CASE WHEN $3 IS NULL THEN motivo ELSE $6 END,
+                       aggiornata_da = $2, updated_at = now()
+                   WHERE user_id = $1""",
+                user_id, da, stato, piano, max_dispositivi, motivo[:200] if motivo else None,
+            )
+            if stato == "revocata":
+                await conn.execute("DELETE FROM desktop_tokens WHERE user_id = $1", user_id)
+        return await self.licenza(user_id)
 
     async def accoppiamenti_aperti(self) -> int:
         return await self._pool.fetchval("SELECT count(*) FROM desktop_accoppiamenti WHERE scade_il > now() AND user_id IS NULL")

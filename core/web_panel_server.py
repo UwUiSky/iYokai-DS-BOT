@@ -35,7 +35,7 @@ import jinja2
 from aiohttp import BodyPartReader, MultipartReader, web
 
 from core import patreon_service
-from core import alt_detection_logic as verifica, allegati_sicuri, desktop_api, panel_bridge, web_panel_ai, web_panel_attivita, web_panel_backup, web_panel_editor, web_panel_clip, web_panel_hub, web_panel_inviti, web_panel_istantanee, web_panel_pagine, web_panel_patreon, web_panel_join, web_panel_raccolta, web_panel_ruoli_collegati, web_panel_tela, web_panel_ticket, web_panel_ticket_trascrizioni, web_panel_archivio_casi, web_panel_accesso as regole_accesso, web_panel_panoramica as panoramica, web_panel_logic as regole, verify_vpn_logic as vpn_logica, ruoli_collegati_giro
+from core import alt_detection_logic as verifica, allegati_sicuri, desktop_api, panel_bridge, web_panel_ai, web_panel_attivita, web_panel_backup, web_panel_editor, web_panel_clip, web_panel_hub, web_panel_inviti, web_panel_istantanee, web_panel_pagine, web_panel_patreon, web_panel_join, web_panel_raccolta, web_panel_rilasci, web_panel_ruoli_collegati, web_panel_tela, web_panel_ticket, web_panel_ticket_trascrizioni, web_panel_archivio_casi, web_panel_accesso as regole_accesso, web_panel_panoramica as panoramica, web_panel_logic as regole, verify_vpn_logic as vpn_logica, ruoli_collegati_giro
 from core.bot_aspetto import MAX_IMMAGINE
 from core.repositories.pannello_limiti_repo import LimitePersistente
 from core.command_access import RuoloAdminNegato, RuoloBotNegato
@@ -44,6 +44,7 @@ from core.config_history_logic import TIPI_MODIFICA
 from core.config_schema import ImpostazioneNonValida
 from core import web_panel_lingua
 from core.i18n import DEFAULT_LANGUAGE, imposta_lingua_utente, t
+from core.desktop_licenze import ErroreLicenza
 from core.premium_flags import ModuloNonCambiabile
 from core.redacted_access_log import RedactedAccessLogger
 from core.repositories.data_deletion_request_repo import MOTIVO_MAX
@@ -111,6 +112,7 @@ def build_app(
     restore_redirect_uri: str = "",
     chiave_ripristino: str = "",
     giro_ruoli_collegati: bool = False,
+    archivio_rilasci=None,
 ) -> web.Application:
     """
     `sessioni`: `WebPanelSessionRepository`. `oauth`: oggetto con
@@ -818,7 +820,12 @@ def build_app(
         rifiuto = _solo_proprietario(request)
         if rifiuto is not None:
             return rifiuto
-        return _pagina(request, "proprietario.html", stato=await ponte.stato_proprietario(bot))
+        licenza = None
+        cercata = request.query.get("licenza", "")[:20]
+        if cercata.isascii() and cercata.isdigit() and 0 < int(cercata) < 2**63:
+            licenza = {"utente": cercata, **await ponte.applica_licenza_desktop("stato", int(cercata), request[CHIAVE_UTENTE])}
+        return _pagina(request, "proprietario.html", stato=await ponte.stato_proprietario(bot), licenza=licenza,
+                        esito=request.query.get("esito") if request.query.get("esito") in ("salvato", "non_valido") else None)
 
     async def storico_vpn_proprietario(request: web.Request) -> web.StreamResponse:
         """D65: i server che hanno lasciato passare una persona segnalata come VPN/proxy, con i nomi."""
@@ -858,6 +865,27 @@ def build_app(
             return _vai("/proprietario?esito=non_valido")
         await ponte.applica_manutenzione_ai(form["attivo"] == "1", str(form.get("messaggio", ""))[:300], request[CHIAVE_UTENTE])
         return _vai("/proprietario?esito=salvato")
+
+    async def salva_licenza_desktop(request: web.Request) -> web.StreamResponse:
+        """Licenza di iYokai Desktop di una persona: lo stesso punto del comando `/owner desktop licenza` (D16)."""
+        rifiuto = _solo_proprietario(request)
+        if rifiuto is not None:
+            return rifiuto
+        form, rifiuto = await _modulo_scrittura(request)
+        if rifiuto is not None:
+            return rifiuto
+        utente = str(form.get("utente", "")).strip()[:20]
+        numero = str(form.get("numero", "")).strip()[:3]
+        if not (utente.isascii() and utente.isdigit()) or not 0 < int(utente) < 2**63 or (numero and not (numero.isascii() and numero.isdigit())):
+            return _vai("/proprietario?esito=non_valido")
+        try:
+            await ponte.applica_licenza_desktop(
+                str(form.get("azione", ""))[:20], int(utente), request[CHIAVE_UTENTE], str(form.get("motivo", "")).strip()[:200] or None,
+                int(numero) if numero else None, str(form.get("piano", ""))[:20] or None,
+            )
+        except ErroreLicenza:
+            return _vai("/proprietario?esito=non_valido")
+        return _vai(f"/proprietario?esito=salvato&licenza={utente}")
 
     # -------------------------------------------------------------- wiki
     async def wiki(request: web.Request) -> web.Response:
@@ -915,10 +943,16 @@ def build_app(
     app.router.add_get("/proprietario/storico-vpn", storico_vpn_proprietario)
     app.router.add_post("/proprietario/premium", salva_premium_proprietario)
     app.router.add_post("/proprietario/ai", salva_ai_proprietario)
+    app.router.add_post("/proprietario/desktop-licenza", salva_licenza_desktop)
     app.router.add_get("/wiki", wiki)
     app.router.add_get(r"/wiki/{percorso:[a-z0-9_\-/]{1,120}}", wiki_comando)
     web_panel_editor.registra_rotte(app, pagina=_pagina, server=_server, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE)
-    desktop_api.registra_rotte(app, bot=bot, ip=_ip, url_pannello=url_pubblico.rstrip("/"), ponte=ponte)
+    from core import rilasci as rilasci_desktop  # i rilasci di iYokai Desktop (AG, D163)
+    from core.config import config as config_rilasci
+
+    archivio_rilasci = archivio_rilasci or rilasci_desktop.Archivio(pathlib.Path("data/rilasci"), config_rilasci.RILASCI_CHIAVE_PUBBLICA)
+    web_panel_rilasci.registra_rotte(app, ip=_ip, archivio=archivio_rilasci)
+    desktop_api.registra_rotte(app, bot=bot, ip=_ip, url_pannello=url_pubblico.rstrip("/"), ponte=ponte, archivio_rilasci=archivio_rilasci)
     web_panel_hub.registra_rotte(
         app, pagina=_pagina, errore=_errore, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE,
         url_pannello=url_pubblico.rstrip("/"),

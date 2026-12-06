@@ -26,9 +26,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 import urllib.parse
 import webbrowser
-from threading import Event
+from threading import Event, Lock
 
-from . import appunti, clip, clip_editor, clip_windows, notifiche, presenza, rpc_avanzato
+from . import aggiornamenti, appunti, clip, clip_editor, clip_windows, integrita, notifiche, presenza, rpc_avanzato
 from .clip import ErroreClip
 from .clip_editor import Selezione
 from .clip_galleria import Galleria, titolo_valido
@@ -275,6 +275,8 @@ class Programma:
         self._sessione_aperta: str | None = None  # i momenti salienti premuti di seguito finiscono nella stessa sessione
         self._cartelle_ffmpeg = [Path(sys.executable).parent, Path(__file__).resolve().parent.parent]
         self._ora = datetime.now
+        self._integrita: integrita.Esito | None = None
+        self._blocco_integrita = Lock()
         self._indici: dict[tuple, tuple[str | None, dict]] = {}  # indice dei comandi: (server, canale, lingua) -> (etag, dati)
 
     # ------------------------------------------------ impostazioni e collegamento
@@ -292,8 +294,42 @@ class Programma:
             raise ErroreServizio("nessun_servizio")
         return base
 
+    # ------------------------------------------------ integrità e aggiornamenti (AG, D163)
+    def verifica_installazione(self, forza: bool = False) -> integrita.Esito:
+        """Controlla i file installati con la firma dell'owner (una volta; `forza` per rifarlo). Imposta la build da mandare al servizio."""
+        with self._blocco_integrita:
+            if self._integrita is None or forza:
+                self._integrita = integrita.controlla(integrita.cartella_installazione())
+                integrita.imposta_build(self._integrita.build if self._integrita.ok else None)
+            return self._integrita
+
+    def installazione_ok(self) -> bool:
+        return self.verifica_installazione().ok
+
+    def _ammesso(self) -> None:
+        """Con un'installazione modificata le funzioni del servizio si fermano: `installazione_modificata`."""
+        if not self.verifica_installazione().ok:
+            raise ErroreServizio("installazione_modificata")
+
+    def controlla_aggiornamento(self, reinstalla: bool = False) -> aggiornamenti.Esito:
+        """Chiede il manifesto firmato al servizio e lo valuta. Errori: `firma_non_valida`, `manifesto_non_valido`, `manifesto_vecchio`, `nessuna_chiave` e quelli del servizio."""
+        scelte = self.imp.aggiornamenti()
+        risposta = self._servizio_di(self._base(), "").versione(scelte["canale"])
+        manifesto = aggiornamenti.leggi_manifesto(risposta, scelte["canale"])
+        esito = aggiornamenti.valuta(manifesto, lingua=self.imp.lingua(), ultima_vista=self.imp.ultima_versione_vista(), reinstalla=reinstalla)
+        self.imp.segna_versione_vista(manifesto["versione"])
+        return esito
+
+    def scarica_aggiornamento(self, esito: aggiornamenti.Esito, avanzamento=None, fermati: Event | None = None) -> Path:
+        return aggiornamenti.prepara(self._servizio_di(self._base(), ""), esito, aggiornamenti.cartella_scarico(), avanzamento, fermati)
+
+    def installa_aggiornamento(self, percorso: Path, lancia=None) -> None:
+        """Lancia l'installatore già controllato; chi chiama chiude il programma subito dopo."""
+        aggiornamenti.avvia_installatore(percorso, *([lancia] if lancia else []))
+
     def servizio(self) -> Servizio:
-        """Il servizio con il codice di questo dispositivo. `nessun_servizio` o `nessun_codice` se mancano."""
+        """Il servizio con il codice di questo dispositivo. `nessun_servizio`, `nessun_codice` o `installazione_modificata`."""
+        self._ammesso()
         base, codice = self._base(), self.imp.codice()
         if not codice:
             raise ErroreServizio("nessun_codice")
@@ -301,6 +337,7 @@ class Programma:
 
     def collega_a_mano(self, codice: str) -> None:
         """Il codice lungo creato dall'app (collegamento a mano): si prova prima di salvarlo."""
+        self._ammesso()
         codice = codice.strip()
         self._servizio_di(self._base(), codice).io()
         self.imp.salva_codice(codice)
@@ -311,6 +348,7 @@ class Programma:
         scriva nell'app e salva il codice del dispositivo solo a collegamento fatto. Ritorna il nome del dispositivo.
         Errori: `accoppiamento_scaduto` (5 minuti), `annullato`.
         """
+        self._ammesso()
         nome = nome_valido(nome) if nome else nome_del_computer()
         servizio = self._servizio_di(self._base(), "")
         codice = nuovo_codice_dispositivo()
