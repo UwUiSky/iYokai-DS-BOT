@@ -60,7 +60,7 @@ def test_i_processi_solo_dal_registratore_e_senza_shell():
 
 def test_le_chiamate_di_windows_stanno_dove_devono():
     for p in sorted(PACCHETTO.rglob("*.py")):
-        if p.name in ("clip_windows.py", "windows.py"):
+        if p.name in ("clip_windows.py", "windows.py", "incolla.py"):  # incolla.py: SendInput (D160, cricchetto suo)
             continue
         testo = p.read_text(encoding="utf-8")
         assert "windll" not in testo and "winreg" not in testo, p.name
