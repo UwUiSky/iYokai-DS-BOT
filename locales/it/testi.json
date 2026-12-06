@@ -8877,5 +8877,6 @@
   "lockdown_err_interrotto": "Blocco interrotto da «togli»: i canali già toccati si riaprono adesso.",
   "lockdown_err_niente_da_togliere": "Non c'è nessun blocco da togliere.",
   "reminders_dm_chiusi_avviso": "avevo un promemoria per te ma i tuoi messaggi privati sono chiusi, quindi non ti scrivo il testo qui. Apri i messaggi privati per riceverlo.",
-  "reminders_dm_chiusi_serie_ferma": "I tuoi messaggi privati sono chiusi: ho fermato il promemoria che si ripete. Aprili e imposta di nuovo il promemoria."
+  "reminders_dm_chiusi_serie_ferma": "I tuoi messaggi privati sono chiusi: ho fermato il promemoria che si ripete. Aprili e imposta di nuovo il promemoria.",
+  "tag_script_dati_altrui": "Questa chiave di dati l'ha creata un altro tag: non puoi cambiarla."
 }

@@ -8877,5 +8877,6 @@
   "lockdown_err_interrotto": "锁定已被 «togli» 中止:已修改的频道现在重新开放。",
   "lockdown_err_niente_da_togliere": "没有需要解除的锁定。",
   "reminders_dm_chiusi_avviso": "我有一条给你的提醒，但你的私信已关闭，所以不在这里发送内容。请开启私信以接收。",
-  "reminders_dm_chiusi_serie_ferma": "你的私信已关闭：我已停止重复提醒。请开启私信后重新设置。"
+  "reminders_dm_chiusi_serie_ferma": "你的私信已关闭：我已停止重复提醒。请开启私信后重新设置。",
+  "tag_script_dati_altrui": "此数据键由其他标签创建，你无法修改。"
 }

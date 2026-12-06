@@ -8877,5 +8877,6 @@
   "lockdown_err_interrotto": "Bloqueo interrumpido por «togli»: los canales ya tocados se reabren ahora.",
   "lockdown_err_niente_da_togliere": "No hay ningún bloqueo que quitar.",
   "reminders_dm_chiusi_avviso": "Tenía un recordatorio para ti, pero tus mensajes privados están cerrados, así que no publico el texto aquí. Abre tus mensajes privados para recibirlo.",
-  "reminders_dm_chiusi_serie_ferma": "Tus mensajes privados están cerrados: he detenido el recordatorio que se repite. Ábrelos y vuelve a crear el recordatorio."
+  "reminders_dm_chiusi_serie_ferma": "Tus mensajes privados están cerrados: he detenido el recordatorio que se repite. Ábrelos y vuelve a crear el recordatorio.",
+  "tag_script_dati_altrui": "Esta clave de datos la creó otra etiqueta: no puedes cambiarla."
 }

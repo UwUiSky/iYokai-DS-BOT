@@ -221,3 +221,27 @@ async def test_messaggio_programmato_rifatto_dopo_lo_spegnimento_non_raddoppia(c
     await cog.handle_scheduled_message_fire(1, 2, payload)
     await cog.handle_scheduled_message_fire(1, 2, payload)  # rifatto dopo uno spegnimento a metà
     assert len(await scheduler.list_pending_for_guild(1, sm.SCHEDULED_MESSAGE_ACTION_TYPE)) == 1
+
+
+# ------------------------------------------------------------------ 5. dati degli script dei tag
+@pytest.mark.asyncio
+async def test_creatore_non_staff_tocca_solo_le_sue_chiavi(clean_db):
+    from core import tag_script_logic as ts
+    from core.repositories.tag_script_repo import TagScriptRepository
+
+    repo = TagScriptRepository(lambda: clean_db)
+    staff = repo.archivio(1, 1000, autore=10, massimo_autore=None)
+    await ts.esegui("{dati:set|premio_settimana|Nitro}", ts.Contesto(archivio=staff))
+    utente = repo.archivio(1, 1000, autore=20, massimo_autore=ts.MAX_CHIAVI_AUTORE)
+    r = await ts.esegui("[{dati:get|premio_settimana}]", ts.Contesto(archivio=utente))
+    assert "Nitro" not in r.testo  # non legge la chiave dello staff
+    r = await ts.esegui("{dati:set|premio_settimana|niente}", ts.Contesto(archivio=utente))
+    assert r.errore is not None and r.errore.chiave == "tag_script_dati_altrui"
+    await ts.esegui("{dati:del|premio_settimana}", ts.Contesto(archivio=utente))
+    assert await repo.leggi_dato(1, "premio_settimana") == "Nitro"  # intatta
+    # le proprie chiavi vanno, e lo staff le vede tutte
+    await ts.esegui("{dati:set|mio|1}", ts.Contesto(archivio=utente))
+    r = await ts.esegui("{dati:get|mio}", ts.Contesto(archivio=utente))
+    assert r.testo.strip() == "1"
+    r = await ts.esegui("{dati:get|mio}", ts.Contesto(archivio=staff))
+    assert r.testo.strip() == "1"

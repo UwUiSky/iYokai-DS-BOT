@@ -8877,5 +8877,6 @@
   "lockdown_err_interrotto": "Verrouillage interrompu par «togli» : les salons déjà modifiés se rouvrent maintenant.",
   "lockdown_err_niente_da_togliere": "Il n'y a aucun verrouillage à retirer.",
   "reminders_dm_chiusi_avviso": "J'avais un rappel pour toi, mais tes messages privés sont fermés, donc je n'écris pas le texte ici. Ouvre tes messages privés pour le recevoir.",
-  "reminders_dm_chiusi_serie_ferma": "Tes messages privés sont fermés : j'ai arrêté le rappel qui se répète. Ouvre-les et recrée le rappel."
+  "reminders_dm_chiusi_serie_ferma": "Tes messages privés sont fermés : j'ai arrêté le rappel qui se répète. Ouvre-les et recrée le rappel.",
+  "tag_script_dati_altrui": "Cette clé de données a été créée par un autre tag : tu ne peux pas la modifier."
 }

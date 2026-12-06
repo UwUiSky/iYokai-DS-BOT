@@ -8877,5 +8877,6 @@
   "lockdown_err_interrotto": "Sperre durch «togli» abgebrochen: die bereits geänderten Kanäle werden jetzt geöffnet.",
   "lockdown_err_niente_da_togliere": "Es gibt keine Sperre zum Aufheben.",
   "reminders_dm_chiusi_avviso": "Ich hatte eine Erinnerung für dich, aber deine Direktnachrichten sind geschlossen, deshalb schreibe ich den Text hier nicht. Öffne deine DMs, um sie zu erhalten.",
-  "reminders_dm_chiusi_serie_ferma": "Deine Direktnachrichten sind geschlossen: Ich habe die wiederkehrende Erinnerung gestoppt. Öffne sie und lege die Erinnerung neu an."
+  "reminders_dm_chiusi_serie_ferma": "Deine Direktnachrichten sind geschlossen: Ich habe die wiederkehrende Erinnerung gestoppt. Öffne sie und lege die Erinnerung neu an.",
+  "tag_script_dati_altrui": "Diesen Datenschlüssel hat ein anderer Tag angelegt: Du kannst ihn nicht ändern."
 }

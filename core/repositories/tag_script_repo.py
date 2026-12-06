@@ -38,20 +38,26 @@ class _ArchivioServer:
                  massimo_autore: int | None = None) -> None:
         self._repo, self._guild_id, self._massimo = repo, guild_id, massimo
         self._autore, self._massimo_autore = autore, massimo_autore
+        # Chi ha un tetto personale non è staff: legge e scrive solo le chiavi che ha creato lui.
+        self._solo_autore = autore if massimo_autore is not None else None
 
     async def get(self, chiave: str) -> str | None:
-        return await self._repo.leggi_dato(self._guild_id, chiave)
+        return await self._repo.leggi_dato(self._guild_id, chiave, solo_autore=self._solo_autore)
 
     async def set(self, chiave: str, valore: str) -> None:
         from core.tag_script_logic import ErroreScript
 
         massimo = self._massimo if isinstance(self._massimo, int) else await self._massimo()
-        if await self._repo.imposta_dato(
-                self._guild_id, chiave, valore, massimo=massimo, autore=self._autore, massimo_autore=self._massimo_autore) == "pieno":
+        esito = await self._repo.imposta_dato(
+            self._guild_id, chiave, valore, massimo=massimo, autore=self._autore, massimo_autore=self._massimo_autore,
+            solo_autore=self._solo_autore)
+        if esito == "pieno":
             raise ErroreScript("tag_script_dati_pieni")
+        if esito == "altrui":
+            raise ErroreScript("tag_script_dati_altrui")
 
     async def delete(self, chiave: str) -> None:
-        await self._repo.togli_dato(self._guild_id, chiave)
+        await self._repo.togli_dato(self._guild_id, chiave, solo_autore=self._solo_autore)
 
 
 class TagScriptRepository:
@@ -65,14 +71,21 @@ class TagScriptRepository:
     def archivio(self, guild_id: int, massimo, autore: int | None = None, massimo_autore: int | None = None) -> _ArchivioServer:
         return _ArchivioServer(self, guild_id, massimo, autore, massimo_autore)
 
-    async def leggi_dato(self, guild_id: int, chiave: str) -> str | None:
-        return await self._pool.fetchval("SELECT valore FROM tag_dati WHERE guild_id = $1 AND chiave = $2", guild_id, chiave)
+    async def leggi_dato(self, guild_id: int, chiave: str, *, solo_autore: int | None = None) -> str | None:
+        """`solo_autore`: chi non è staff vede solo le chiavi scritte da lui."""
+        return await self._pool.fetchval(
+            "SELECT valore FROM tag_dati WHERE guild_id = $1 AND chiave = $2 AND ($3::bigint IS NULL OR autore = $3)",
+            guild_id, chiave, solo_autore)
 
     async def imposta_dato(self, guild_id: int, chiave: str, valore: str, *, massimo: int, autore: int | None = None,
-                           massimo_autore: int | None = None) -> str:
-        """"ok" o "pieno" (chiavi nuove oltre il tetto del server o di chi scrive). Riscrivere una chiave che c'è non conta."""
+                           massimo_autore: int | None = None, solo_autore: int | None = None) -> str:
+        """"ok", "pieno" (chiavi nuove oltre il tetto del server o di chi scrive) o "altrui" (con `solo_autore`: la chiave è di
+        un altro). Riscrivere una chiave che c'è non conta."""
         async with tetto_per_server(self._pool, "tag_dati", guild_id) as conn:
-            esiste = await conn.fetchval("SELECT 1 FROM tag_dati WHERE guild_id = $1 AND chiave = $2", guild_id, chiave)
+            riga = await conn.fetchrow("SELECT autore FROM tag_dati WHERE guild_id = $1 AND chiave = $2", guild_id, chiave)
+            esiste = riga is not None
+            if esiste and solo_autore is not None and riga["autore"] != solo_autore:
+                return "altrui"
             if not esiste and await conn.fetchval("SELECT count(*) FROM tag_dati WHERE guild_id = $1", guild_id) >= massimo:
                 return "pieno"
             if (not esiste and autore is not None and massimo_autore is not None
@@ -84,8 +97,10 @@ class TagScriptRepository:
                 guild_id, chiave, valore, autore)
         return "ok"
 
-    async def togli_dato(self, guild_id: int, chiave: str) -> None:
-        await self._pool.execute("DELETE FROM tag_dati WHERE guild_id = $1 AND chiave = $2", guild_id, chiave)
+    async def togli_dato(self, guild_id: int, chiave: str, *, solo_autore: int | None = None) -> None:
+        await self._pool.execute(
+            "DELETE FROM tag_dati WHERE guild_id = $1 AND chiave = $2 AND ($3::bigint IS NULL OR autore = $3)",
+            guild_id, chiave, solo_autore)
 
     async def registra_errore(self, guild_id: int, tag: str, chiave: str, dettaglio: str) -> None:
         """Salva l'errore e tiene solo gli ultimi 10 di quel tag."""
