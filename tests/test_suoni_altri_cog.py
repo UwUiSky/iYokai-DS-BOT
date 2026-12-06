@@ -106,7 +106,7 @@ def cog(monkeypatch):
     monkeypatch.setattr(modulo, "suoni_condivisi_repo", repo)
     monkeypatch.setattr(modulo.db, "is_module_active_for_guild", _attivo, raising=False)
     monkeypatch.setattr(modulo, "load_music_settings", _imp)
-    monkeypatch.setattr(modulo, "channel_not_allowed", lambda c, i: None)
+    monkeypatch.setattr(modulo, "channel_not_allowed", lambda c, i, lingua="it": None)
     c = modulo.SuoniAltriCog(bot)
     c.t_repo, c.t_suono, c.t_sound = repo, suono_cog, (sotto, privato, chiuso, proprio, rimosso)
     return c

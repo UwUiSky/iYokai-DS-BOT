@@ -23,7 +23,7 @@ from discord.ext import commands
 from core.allegati_cancello import leggi_allegato
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.music_indovina_logic import in_gioco
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, testo_per
 from core.music_playlist_logic import (
     FILE_MAX_BYTE,
     MAX_BRANI_PER_PLAYLIST,
@@ -164,7 +164,7 @@ class MusicPlaylistCog(CogConGruppi, commands.Cog):
         if fuori:
             testo += await testo_per(interaction, "music_playlist_oltre_il_massimo_di_non_salvati", fuori=fuori, max_brani_per_playlist=MAX_BRANI_PER_PLAYLIST)
         if doppioni:
-            testo += f" ({doppioni} doppioni tolti.)"
+            testo += await testo_per(interaction, "music_playlist_doppioni_tolti", doppioni=doppioni)
         await interaction.followup.send(testo, ephemeral=True)
 
     async def _proprietario(self, interaction: discord.Interaction, di: discord.User | None, nome: str):
@@ -396,7 +396,7 @@ class MusicPlaylistCog(CogConGruppi, commands.Cog):
             await interaction.followup.send(await testo_per(interaction, "music_nessun_nodo"), ephemeral=True)
             return None
         if classify_query(query) == QUERY_RIFIUTATA:
-            await interaction.followup.send(MSG_QUERY_RIFIUTATA, ephemeral=True)
+            await interaction.followup.send(await testo_per(interaction, MSG_QUERY_RIFIUTATA), ephemeral=True)
             return None
         try:
             risultati = await musica._cerca_su(query, nodo)
@@ -549,7 +549,7 @@ class MusicPlaylistCog(CogConGruppi, commands.Cog):
         except discord.HTTPException:
             await interaction.followup.send(await testo_per(interaction, "playlist_non_riesco_leggere_il_file"), ephemeral=True)
             return
-        brani, errore = leggi_file_importazione(contenuto)
+        brani, errore = leggi_file_importazione(contenuto, await lingua_interazione(interaction))
         if errore:
             await interaction.followup.send(errore, ephemeral=True)
             return

@@ -90,6 +90,7 @@ def build_queue_display(
     current_title: str | None,
     queued_titles: list[str],
     max_shown: int = 10,
+    lingua: str = "it",
 ) -> str:
     """
     Testo pronto per un embed — non un oggetto discord.Embed qui
@@ -98,21 +99,21 @@ def build_queue_display(
     """
     righe = []
     if current_title is not None:
-        righe.append(f"▶️ **In riproduzione:** {current_title}")
+        righe.append(t("music_coda_in_riproduzione", lingua, titolo=current_title))
     else:
-        righe.append("Nessuna traccia in riproduzione.")
+        righe.append(t("music_coda_nessuna_traccia", lingua))
 
     if not queued_titles:
-        righe.append("\nLa coda è vuota.")
+        righe.append("\n" + t("music_coda_vuota_riga", lingua))
         return "\n".join(righe)
 
-    righe.append("\n**In coda:**")
+    righe.append("\n" + t("music_coda_in_coda", lingua))
     for indice, titolo in enumerate(queued_titles[:max_shown], start=1):
         righe.append(f"{indice}. {titolo}")
 
     rimanenti = len(queued_titles) - max_shown
     if rimanenti > 0:
-        righe.append(f"...e altre {rimanenti} tracce.")
+        righe.append(t("music_coda_altre_tracce", lingua, n=rimanenti))
 
     return "\n".join(righe)
 
@@ -276,10 +277,7 @@ QUERY_URL = "url"
 QUERY_SPOTIFY = "spotify"
 QUERY_TESTO = "testo"
 QUERY_RIFIUTATA = "rifiutata"
-MSG_QUERY_RIFIUTATA = (
-    "Questa ricerca non è valida: scrivi un titolo oppure un link http(s) "
-    "(non percorsi di file né indirizzi particolari)."
-)
+MSG_QUERY_RIFIUTATA = "music_query_rifiutata"  # chiave del testo: si mostra con `t(MSG_QUERY_RIFIUTATA, lingua)`
 _SPOTIFY_URI = re.compile(
     r"^spotify:(track|album|playlist|artist|show|episode):[A-Za-z0-9]+$", re.IGNORECASE
 )

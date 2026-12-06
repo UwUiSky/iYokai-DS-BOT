@@ -386,3 +386,26 @@ async def test_cog_unload_ferma_giri_e_ascoltatori(monkeypatch):
     monkeypatch.setattr(modulo.CogConGruppi, "cog_unload", AsyncMock(), raising=False)
     await modulo.MusicCog.cog_unload(cog)
     assert giro.cancellato and bot.ascoltatori == [] and bot.music_nodes.chiuso
+
+
+# ---------------------------------------------------------------- voce 9
+def test_frasi_fisse_della_musica_seguono_la_lingua():
+    from core.music_logic import MSG_QUERY_RIFIUTATA, build_queue_display
+    from core.music_playlist_logic import leggi_file_importazione
+    from core.music_queue_logic import coda_come_testo, format_share
+    from core.music_settings_logic import MusicSettings, channel_not_allowed, msg_brano_troppo_lungo, site_not_allowed
+    from core.i18n import t
+
+    en = build_queue_display("A", ["B"] * 12, 10, "en-US")
+    assert "Now playing" in en and "In the queue" in en and "more tracks" in en and "In riproduzione" not in en
+    assert "The queue is empty" in build_queue_display(None, [], 10, "en-US")
+    assert "In riproduzione" in build_queue_display("A", [], 10, "it")
+    assert "track" in format_share([(1, 1, 100)], lingua="en-US") and "brano" in format_share([(1, 1, 100)])
+    assert coda_come_testo(None, [], "en-US").startswith("The queue is empty")
+    assert coda_come_testo(("", "", ""), [], "en-US").startswith("Now playing: (untitled)")
+    assert leggi_file_importazione(b"xx", "en-US")[1] == "The file is not valid JSON."
+    assert "Il file" in leggi_file_importazione(b"xx")[1]
+    assert "voice channel" in channel_not_allowed(5, MusicSettings(allowed_voice_channel_id=9), "en-US")
+    assert "known sites" in site_not_allowed("https://evil.example.com/a", MusicSettings(known_sites_only=True), "en-US")
+    assert "minutes" in msg_brano_troppo_lungo("x", 9_000_000, MusicSettings(max_track_minutes=10), "en-US")
+    assert t(MSG_QUERY_RIFIUTATA, "en-US").startswith("This search is not valid")

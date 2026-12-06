@@ -16,6 +16,7 @@ import random
 import unicodedata
 from collections import Counter
 
+from core.i18n import t
 from core.music_logic import truncate_title
 
 MAX_SHARE_LINES = 5
@@ -47,10 +48,10 @@ def share_by_user(richiedenti: list[int | None]) -> list[tuple[int, int, int]]:
     return sorted(righe, key=lambda r: (-r[1], r[0]))
 
 
-def format_share(righe: list[tuple[int, int, int]], max_chars: int = 1024) -> str:
+def format_share(righe: list[tuple[int, int, int]], max_chars: int = 1024, lingua: str = "it") -> str:
     """Testo per un campo di embed (1024): al massimo 5 utenti, sempre entro il limite."""
     testo = "\n".join(
-        f"<@{uid}> — {n} {'brano' if n == 1 else 'brani'} ({pct}%)"
+        t("music_quota_riga_uno" if n == 1 else "music_quota_riga_piu", lingua, uid=uid, n=n, pct=pct)
         for uid, n, pct in righe[:MAX_SHARE_LINES]
     )
     return truncate_title(testo, max_chars)
@@ -149,7 +150,7 @@ def _riga_pulita(testo: str, massimo: int = 200) -> str:
     return " ".join((testo or "").split())[:massimo]
 
 
-def coda_come_testo(attuale: tuple[str, str, str] | None, coda: list[tuple[str, str, str]]) -> str:
+def coda_come_testo(attuale: tuple[str, str, str] | None, coda: list[tuple[str, str, str]], lingua: str = "it") -> str:
     """
     MUS-043: la coda come testo semplice, un brano per riga (titolo, autore, indirizzo). `attuale` e ogni voce sono
     (titolo, autore, indirizzo). Gli indirizzi che non cominciano con http(s) non entrano; i titoli su una riga sola.
@@ -157,16 +158,16 @@ def coda_come_testo(attuale: tuple[str, str, str] | None, coda: list[tuple[str, 
     """
     def pezzi(voce: tuple[str, str, str]) -> list[str]:
         titolo, autore, indirizzo = voce
-        valori = [_riga_pulita(titolo) or "(senza titolo)", _riga_pulita(autore, 100)]
+        valori = [_riga_pulita(titolo) or t("music_file_coda_senza_titolo", lingua), _riga_pulita(autore, 100)]
         if (indirizzo or "").lower().startswith(("http://", "https://")) and len(indirizzo) <= 500 and " " not in indirizzo:
             valori.append(indirizzo)
         return [v for v in valori if v]
 
     if attuale is None and not coda:
-        return "La coda è vuota.\n"
+        return t("music_coda_vuota_riga", lingua) + "\n"
     righe: list[str] = []
     if attuale is not None:
-        righe.append("In riproduzione: " + " — ".join(pezzi(attuale)))
+        righe.append(t("music_file_coda_in_riproduzione", lingua, voce=" — ".join(pezzi(attuale))))
     for numero, voce in enumerate(coda, start=1):
         righe.append(f"{numero}. " + " — ".join(pezzi(voce)))
     testo, usati = [], 0

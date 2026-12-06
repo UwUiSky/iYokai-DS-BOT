@@ -707,15 +707,16 @@ class MusicCog(CogConGruppi, commands.Cog):
         """
         impostazioni = await load_music_settings(db, guild.id)
         canale_id = getattr(getattr(membro.voice, "channel", None), "id", 0)
-        rifiuto = channel_not_allowed(canale_id, impostazioni)  # MUS-059
+        lingua_chi = await lingua_risposta(guild.id, membro.id)
+        rifiuto = channel_not_allowed(canale_id, impostazioni, lingua_chi)  # MUS-059
         if rifiuto:
             await rispondi(rifiuto)
             return None
 
         if cerca is None and classify_query(query) == QUERY_RIFIUTATA:
-            await rispondi(MSG_QUERY_RIFIUTATA)
+            await rispondi(testo_tradotto(MSG_QUERY_RIFIUTATA, lingua_chi))
             return None
-        sito_no = site_not_allowed(query, impostazioni) if cerca is None else None  # MUS-064
+        sito_no = site_not_allowed(query, impostazioni, lingua_chi) if cerca is None else None  # MUS-064
         if sito_no:
             await rispondi(sito_no)
             return None
@@ -891,7 +892,7 @@ class MusicCog(CogConGruppi, commands.Cog):
             return False
         elif _troppo_lungo(risultati[0], impostazioni):
             await rispondi(
-                msg_brano_troppo_lungo(risultati[0].title, risultati[0].length, impostazioni)
+                msg_brano_troppo_lungo(risultati[0].title, risultati[0].length, impostazioni, lingua)
             )
             return False
 
@@ -1107,7 +1108,7 @@ class MusicCog(CogConGruppi, commands.Cog):
 
         embed = discord.Embed(
             title=await testo_per(interaction, "player_coda_di_riproduzione", pubblica=True),
-            description=build_queue_display(titolo_attuale, titoli_in_coda)[
+            description=build_queue_display(titolo_attuale, titoli_in_coda, lingua=await lingua_interazione(interaction))[
                 :EMBED_DESCRIPTION_LIMIT
             ],
             color=discord.Color.blurple(),
@@ -1115,7 +1116,7 @@ class MusicCog(CogConGruppi, commands.Cog):
         if player and len(player.queue) > 0:  # MUS-036
             quote = share_by_user([requester_of(t) for t in player.queue])
             if quote:
-                embed.add_field(name=await testo_per(interaction, "player_chi_ha_messo_cosa", pubblica=True), value=format_share(quote), inline=False)
+                embed.add_field(name=await testo_per(interaction, "player_chi_ha_messo_cosa", pubblica=True), value=format_share(quote, lingua=await lingua_interazione(interaction)), inline=False)
         if player and getattr(player, "mescola_fisso", False):  # MUS-038
             embed.set_footer(text=await testo_per(interaction, "player_mescola_fisso_acceso_riga", pubblica=True))
         if file:  # MUS-043
@@ -1125,6 +1126,7 @@ class MusicCog(CogConGruppi, commands.Cog):
             testo_file = coda_come_testo(
                 voce(player.current) if player and player.current else None,
                 [voce(t) for t in player.queue] if player else [],
+                await lingua_interazione(interaction),
             )
             await interaction.response.send_message(
                 embed=embed, file=discord.File(io.BytesIO(testo_file.encode("utf-8")), filename="coda.txt")
@@ -1484,13 +1486,13 @@ class MusicCog(CogConGruppi, commands.Cog):
             f"{format_duration(player.position)} / {format_duration(traccia.length)}",
         ]
         if player.queue.mode == wavelink.QueueMode.loop:
-            righe.append("🔂 Loop traccia attivo")
+            righe.append(await testo_per(interaction, "music_np_loop_traccia"))
         elif player.queue.mode == wavelink.QueueMode.loop_all:
-            righe.append("🔁 Loop coda attivo")
+            righe.append(await testo_per(interaction, "music_np_loop_coda"))
 
         tracce_in_coda = len(player.queue)
         if tracce_in_coda > 0:
-            righe.append(f"📃 {tracce_in_coda} altre tracce in coda")
+            righe.append(await testo_per(interaction, "music_np_altre_in_coda", n=tracce_in_coda))
 
         embed = discord.Embed(
             title=truncate_title(f"🎵 {traccia.title}"),
@@ -1671,7 +1673,7 @@ class MusicCog(CogConGruppi, commands.Cog):
         await interaction.response.defer()
         impostazioni = await load_music_settings(db, interaction.guild.id)
         rifiuto = channel_not_allowed(
-            getattr(getattr(interaction.user.voice, "channel", None), "id", 0), impostazioni
+            getattr(getattr(interaction.user.voice, "channel", None), "id", 0), impostazioni, await lingua_interazione(interaction)
         )  # MUS-059
         if rifiuto:
             await interaction.followup.send(rifiuto)

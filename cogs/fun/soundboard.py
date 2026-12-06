@@ -156,7 +156,9 @@ class SoundboardCog(CogConGruppi, commands.Cog):
             )
             return
         canale_id = interaction.user.voice.channel.id
-        rifiuto = channel_not_allowed(canale_id, await load_music_settings(db, guild.id))
+        rifiuto = channel_not_allowed(
+            canale_id, await load_music_settings(db, guild.id), await lingua_interazione(interaction)
+        )
         if rifiuto:
             await interaction.response.send_message(rifiuto, ephemeral=True)
             return

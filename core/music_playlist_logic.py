@@ -16,6 +16,7 @@ import re
 import secrets
 from dataclasses import dataclass
 
+from core.i18n import t
 from core.music_sources import link_diretto_ammesso
 
 MAX_PLAYLIST_PER_UTENTE = 25  # un elenco e un autocompletamento senza pagine
@@ -121,22 +122,22 @@ def file_esportazione(nome: str, brani: list[BranoSalvato]) -> bytes:
     return json.dumps(dati, ensure_ascii=False, indent=1).encode("utf-8")
 
 
-def leggi_file_importazione(contenuto: bytes) -> tuple[list[BranoSalvato], str | None]:
+def leggi_file_importazione(contenuto: bytes, lingua: str = "it") -> tuple[list[BranoSalvato], str | None]:
     """
     MUS-082: brani da un file esportato. (brani, None) oppure ([], errore).
     Il file arriva da un utente: si controllano dimensione, formato e ogni voce.
     """
     if len(contenuto) > FILE_MAX_BYTE:
-        return [], f"Il file supera {FILE_MAX_BYTE // 1024} KB."
+        return [], t("music_import_file_grande", lingua, kb=FILE_MAX_BYTE // 1024)
     try:
         dati = json.loads(contenuto.decode("utf-8"))
     except (UnicodeDecodeError, ValueError, RecursionError):  # RecursionError: "[[[[…" annidato
-        return [], "Il file non è un JSON valido."
+        return [], t("music_import_json_non_valido", lingua)
     if not isinstance(dati, dict) or dati.get("formato") != FORMATO_FILE:
-        return [], "Il file non è una playlist esportata da iYokai."
+        return [], t("music_import_formato", lingua)
     brani = brani_da_json(dati.get("brani"))
     if not brani:
-        return [], "Il file non contiene brani validi."
+        return [], t("music_import_vuoto", lingua)
     return brani, None
 
 
