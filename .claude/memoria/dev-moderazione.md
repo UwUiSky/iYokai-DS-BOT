@@ -4,8 +4,9 @@
 (prima) 2026-11-23, r3mod (migr. 0930, restano 0931-0939) e r1rete (0820).
 
 ## In corso
-Giro MOD2 (ramo fix/mod-168-169, wt /home/user/wt-mod2, DB iyokai_wmod2, nessuna migrazione): voce 1 (#168) fatta; prossimo passo: voce 2 (#169), tests/test_verify_ruoli_extra.py order-dependent dopo test_verify_tempi*/r10. Smoke da fare dopo il merge.
+Giro MOD2 finito (2 voci su 2: #168, #169). Dopo il merge: smoke (test_security_esiti_tradotti_168, test_anti_nuke_guardie_117, test_lockdown, test_catalogo_r2mod_blocco_mirato, test_verify_*, test_cricchetto_frasi_nel_codice, test_i18n_completo), prova su Discord.
 ## Fatto
+- MOD2 #169: la cache di verify_repo (_config_cache, _versioni) non si svuotava tra i test con DB pulito: la fixture `scenario` (test_verify_risposta_subito) la svuota; test in test_verify_ruoli_extra
 - MOD2 #168: esiti anti-nuke (ruolo, membro, link, bot, prune) e riepilogo blocco/panico tradotti (chiavi antinuke_int_*, lockdown_riep_*); testo_riepilogo(lingua, canali_scelti); test_security_esiti_tradotti_168
 - MOD1: untimeout con check_can_moderate e test del log con gerarchia vera (voci 1,10); unmute con gerarchia/ruoli immuni (2); lock/unlock/slowmode: view_channel+manage_channels nel canale scelto, chiave channelcontr_non_hai_il_permesso_nel_canale (3); esiti verifica con `chiave` in VerifyOutcome, `testo_esito` in verify.py, reason stabile nel db (4); anti-nuke `EsitoPunizione(testo, ruoli_tolti, fermato)`, rete avvisata solo se fermato (5,6); testi panico/blocco tradotti (lockdown_*); warn/timeout con defer (7); warn togli non su se stessi (8); anti-raid primo_del_raid segnato prima dell'await (9)
 - r3mod: gradino `mute` della scala, shadowban (D127, D128); test_moderation_shadowban, test_moderation_mute_scala
@@ -58,4 +59,4 @@ Giro MOD2 (ramo fix/mod-168-169, wt /home/user/wt-mod2, DB iyokai_wmod2, nessuna
 - re2 non ha re2.IGNORECASE: usare il prefisso (?i). Comando che deve continuare dopo una conferma: ritorna l'interazione del tasto e il comando sostituisce `interaction` (la prima e` gia` risposta)
 - Mai lanciare pytest di altri file sullo stesso DB mentre ne gira uno in background: e anche modificare cog durante la run falsa i test dell'albero comandi
 - M5: _prepara_massa dà (ids, motivo); nel DM il nome locale del messaggio inviato è dm_inviato (il parametro dm del comando è un bool)
-- MOD2: restano italiani in lockdown_service gli Esito di errore («gia' bloccato», «Blocco interrotto», «Non c'e' nessun blocco») e i motivi dell'audit log; MOD1: tests/test_verify_ruoli_extra.py (2 test su on_member_join) falliscono se lanciati dopo test_verify_tempi/r10 (anche senza le mie modifiche): order-dependent, da indagare
+- MOD2: restano italiani in lockdown_service gli Esito di errore («gia' bloccato», «Blocco interrotto», «Non c'e' nessun blocco») e i motivi dell'audit log; test_verify_ruoli_extra order-dependent: risolto in MOD2 (cache config)
