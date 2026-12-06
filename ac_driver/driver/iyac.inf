@@ -1,0 +1,53 @@
+; ac_driver/driver/iyac.inf
+; Driver di iYokai AC (non PnP, avvio su richiesta). Lo installa strumenti/installa.ps1 oppure:
+;   pnputil non serve: rundll32 setupapi.dll,InstallHinfSection DefaultInstall.NTamd64 132 iyac.inf
+; Il driver NON parte con Windows (StartType = 3, SERVICE_DEMAND_START): lo avvia il servizio iYokaiAC
+; quando il giocatore accende una sessione e lo ferma alla fine.
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = System
+ClassGuid   = {4d36e97d-e325-11ce-bfc1-08002be10318}
+Provider    = %ManufacturerName%
+CatalogFile = iyac.cat
+DriverVer   = 12/06/2026,0.1.0.0
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %DiskName%,,,""
+
+[SourceDisksFiles]
+iyac.sys = 1,,
+
+[DefaultInstall.NTamd64]
+CopyFiles = Iyac.CopyFiles
+
+[DefaultInstall.NTamd64.Services]
+AddService = iYokaiAcDrv,,Iyac.Service
+
+[DefaultUninstall.NTamd64]
+LegacyUninstall = 1
+DelFiles = Iyac.CopyFiles
+
+[DefaultUninstall.NTamd64.Services]
+DelService = iYokaiAcDrv,0x200
+
+[Iyac.CopyFiles]
+iyac.sys
+
+[Iyac.Service]
+DisplayName   = %ServiceName%
+Description   = %ServiceDesc%
+ServiceType   = 1               ; SERVICE_KERNEL_DRIVER
+StartType     = 3               ; SERVICE_DEMAND_START: mai all'avvio di Windows
+ErrorControl  = 1               ; SERVICE_ERROR_NORMAL
+ServiceBinary = %13%\iyac.sys
+
+[Strings]
+ManufacturerName = "iYokai"
+DiskName         = "iYokai AC"
+ServiceName      = "iYokai AC (driver)"
+ServiceDesc      = "Driver dell'anti-cheat dichiarato di iYokai: si avvia solo durante una sessione accesa dal giocatore."

@@ -1,0 +1,19 @@
+<!--
+  ac_driver/Directory.Build.props
+  Collega i pacchetti NuGet del WDK e dell'SDK (stessa versione) a tutti i progetti di ac_driver.
+  I pacchetti si scaricano con: nuget restore packages.config -PackagesDirectory packages
+-->
+<Project>
+  <PropertyGroup>
+    <IyacKitVersion>10.0.28000.3231</IyacKitVersion>
+    <IyacPackages>$(MSBuildThisFileDirectory)packages\</IyacPackages>
+    <!-- Il WDK NuGet ha gli strumenti (WindowsPrefast per /analyze) solo per host x64. -->
+    <PreferredToolArchitecture>x64</PreferredToolArchitecture>
+  </PropertyGroup>
+  <Import Project="$(IyacPackages)Microsoft.Windows.WDK.x64.$(IyacKitVersion)\build\native\Microsoft.Windows.WDK.x64.props"
+          Condition="Exists('$(IyacPackages)Microsoft.Windows.WDK.x64.$(IyacKitVersion)\build\native\Microsoft.Windows.WDK.x64.props') and '$(Platform)' == 'x64'" />
+  <Import Project="$(IyacPackages)Microsoft.Windows.SDK.CPP.x64.$(IyacKitVersion)\build\native\Microsoft.Windows.SDK.cpp.x64.props"
+          Condition="Exists('$(IyacPackages)Microsoft.Windows.SDK.CPP.x64.$(IyacKitVersion)\build\native\Microsoft.Windows.SDK.cpp.x64.props') and '$(Platform)' == 'x64'" />
+  <Import Project="$(IyacPackages)Microsoft.Windows.SDK.CPP.$(IyacKitVersion)\build\native\Microsoft.Windows.SDK.cpp.props"
+          Condition="Exists('$(IyacPackages)Microsoft.Windows.SDK.CPP.$(IyacKitVersion)\build\native\Microsoft.Windows.SDK.cpp.props')" />
+</Project>

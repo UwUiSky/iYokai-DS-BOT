@@ -1,0 +1,111 @@
+# iYokai AC — piano di verifica di sicurezza (audit)
+
+Decisione D165, SPEC D.18. **Nessuna firma di produzione** (attestazione Microsoft o WHQL) prima che tutte le
+caselle delle sezioni 1-6 siano spuntate e la revisione esterna (sezione 7) sia chiusa senza problemi aperti
+di gravità alta o critica. Ogni prova scrive data, build (SHA del commit e impronte di `SHA256SUMS.txt`) e
+risultato. Un problema trovato diventa una issue con il test che lo dimostra.
+
+## 0. Ambiente
+
+- [ ] VM Hyper-V (o VMware) con Windows 11 24H2 e Windows 10 22H2, x64, aggiornate. Snapshot pulito.
+- [ ] Nella VM: `bcdedit /set testsigning on`, riavvio. Certificato di prova creato **nella VM** (mai nel
+      repository): `New-SelfSignedCertificate -Type CodeSigningCert`, firma di `iyac.sys` con `signtool`.
+- [ ] Debugger del kernel collegato (KDNET) per le prove con Driver Verifier.
+- [ ] Una seconda VM con **HVCI acceso** (Integrità della memoria) per controllare che il driver sia compatibile.
+- [ ] Un PC fisico di prova con Secure Boot, Kernel DMA Protection, porte Thunderbolt/USB4 e, se possibile, una
+      scheda FPGA da sviluppo (per i segnali PCI).
+
+## 1. Compilazione e analisi statica
+
+- [ ] Workflow `ac-driver-windows` verde: compilazione Release con `/W4 /WX`, `/analyze` senza avvisi.
+- [ ] SARIF di CodeQL (artefatto `iyokai-ac-codeql-sarif`) letto: nessun risultato aperto senza spiegazione.
+- [ ] **Static Driver Verifier** (`msbuild /t:sdv /p:Inputs="/check:default.sdv"` con WDK installato in locale):
+      nessuna violazione delle regole KMDF.
+- [ ] **CodeQL per driver** con le query di `microsoft/Windows-Driver-Developer-Supplemental-Tools`
+      (le stesse richieste dal programma WHCP): nessun risultato «must-fix».
+- [ ] `dumpbin /headers iyac.sys`: `/INTEGRITYCHECK`, NX, CFG presenti. `dumpbin /imports`: nessuna funzione
+      vietata (stesso elenco del test Python).
+- [ ] Test Python verdi (`ac_driver/tests`).
+
+## 2. Driver Verifier
+
+- [ ] `verifier /standard /driver iyac.sys` + riavvio, poi 20 sessioni complete (avvio, rapporto, fine) senza
+      bugcheck.
+- [ ] `verifier /flags 0x209BB /driver iyac.sys` (opzioni standard più I/O verification, DDI compliance,
+      low resources simulation): 20 sessioni senza bugcheck; con low resources il servizio riceve errori,
+      non dati a metà.
+- [ ] KMDF Verifier acceso (`HKLM\...\Services\iYokaiAcDrv\Parameters\Wdf\VerifierOn = 1`,
+      `VerboseOn = 1`, `DbgBreakOnError = 1`): nessuna interruzione.
+- [ ] `!poolused` con tag `caYi` dopo 100 sessioni: nessuna perdita di memoria. Il driver si scarica sempre.
+
+## 3. Fuzzing degli IOCTL
+
+Il device è solo per SYSTEM: il fuzzer gira come SYSTEM (`psexec -s`) con il servizio fermo, oppure come
+programma di prova che apre il device al posto del servizio.
+
+- [ ] Fuzzer nostro (da scrivere in `ac_driver/strumenti/`, C): per ogni codice IOCTL noto e per 10.000 codici
+      a caso nella fascia `0x8A1C`, lunghezze d'ingresso e d'uscita 0, 1, giusta-1, giusta, giusta+1, 64 KB;
+      contenuti a caso, `Size`/`Version`/`Reserved`/`StartIndex` sbagliati, `StartIndex` 0…5000. Atteso: solo
+      gli errori previsti, mai bugcheck, mai byte non azzerati nell'uscita.
+- [ ] `ioctlbf` (o `ioctlfuzzer`) sul device, 24 ore con Driver Verifier acceso.
+- [ ] Richieste in parallelo da più thread dello stesso processo, e chiusura dell'handle durante una richiesta.
+- [ ] Un secondo processo SYSTEM che prova ad aprire il device (deve fallire: esclusivo) e un handle duplicato in
+      un altro processo (gli IOCTL devono dare `STATUS_ACCESS_DENIED`).
+- [ ] Un amministratore NON SYSTEM che apre il device: deve fallire.
+
+## 4. Prove funzionali e di sicurezza in VM
+
+- [ ] Dopo l'installazione nessun servizio parte con Windows (`sc qc iYokaiAcDrv` e `sc qc iYokaiAC`:
+      `DEMAND_START`). Dopo un riavvio il driver non è caricato (`driverquery | findstr iyac`).
+- [ ] Sessione completa dal Desktop: il driver si carica, il rapporto arriva, alla fine driver e servizio sono
+      fermi. Con 15 minuti senza richieste la sessione si chiude da sola.
+- [ ] Protezione: da un amministratore `taskkill /f /pid <servizio>` fallisce e il rapporto conta il tentativo;
+      `sc stop iYokaiAC` funziona sempre. Nessun altro processo è toccato (Process Explorer su altri processi).
+- [ ] Pipe: un client da un altro eseguibile è rifiutato; un client da rete non si collega; un programma che crea
+      la pipe prima del servizio fa fermare il servizio; un messaggio di 71 KB è rifiutato.
+- [ ] Elenco: firma sbagliata, un byte cambiato, `\r`, righe doppie, 65 KB → rifiutato con il motivo giusto.
+- [ ] Rapporto: `strumenti/verifica_rapporto.py` lo accetta; nonce vecchio, rapporto cambiato, chiave diversa →
+      rifiutato.
+- [ ] Segnali: con test signing acceso compare `test_signing_attivo`; con debug del kernel
+      `debugger_kernel_attivo`; con HVCI spento `hvci_spento`; con Secure Boot spento `secure_boot_spento`.
+- [ ] SMBIOS: `smbios_coerente` è `true` sulle VM e sul PC fisico (altrimenti il confronto va tolto o corretto).
+- [ ] PCI: sul PC fisico tutti i dispositivi elencati coincidono con Gestione dispositivi; nessun falso allarme
+      grave su una configurazione pulita (annotare gli indizi che compaiono comunque).
+- [ ] Con una scheda FPGA da sviluppo: compare `produttore_fpga` (e `id_in_elenco_dma` se l'ID è nell'elenco).
+- [ ] Collegare e scollegare un dispositivo Thunderbolt **durante** `ENUM_PCI` per 50 volte: nessun bugcheck.
+- [ ] Driver vulnerabile noto (in VM isolata, da una raccolta pubblica): con la sua impronta nell'elenco compare
+      `driver_vulnerabile_caricato`.
+
+## 5. Revisione del codice (interna)
+
+Per ogni file del driver e del servizio, risposte scritte alle domande di `.claude/regole/SICUREZZA.md` §9:
+da dove entra un dato non fidato, chi può chiamare, cosa succede con input vuoto/enorme/ripetuto/in parallelo,
+cosa succede se una lettura fallisce, cosa esce nei log o nelle risposte, quale test lo dimostra.
+
+- [ ] `driver/ioctl.c` (lunghezze, buffer condiviso, completamento di ogni richiesta)
+- [ ] `driver/driver.c` (apertura, chiusura, scaricamento, riferimenti)
+- [ ] `driver/pci.c` (riferimenti ai device, IRP sincrono, stringhe MULTI_SZ)
+- [ ] `driver/firmware.c` (tetti, lettura dei flag DMAR/IVRS dentro i limiti)
+- [ ] `driver/moduli.c`, `driver/sistema.c`, `driver/protezione.c`
+- [ ] `servizio/elenco.c`, `servizio/pipe.c`, `servizio/json.c`, `servizio/rapporto.c`, `servizio/cripto.c`
+- [ ] `strumenti/installa.ps1` (ACL della cartella, SDDL del servizio, chiave di registro)
+
+## 6. Privacy
+
+- [ ] Il rapporto non contiene nomi utente, file dell'utente, elenchi di programmi, indirizzi IP locali.
+- [ ] Il Desktop mostra il rapporto al giocatore prima dell'invio e spiega cosa contiene.
+- [ ] Testo del consenso e informativa pronti (cosa si raccoglie, quando, per quanto tempo si tiene).
+
+## 7. Revisione esterna (prima della firma di produzione)
+
+- [ ] Ditta di sicurezza con esperienza di driver Windows (revisione del codice + fuzzing + prove di
+      sfruttamento). Ambito: tutto `ac_driver/`, l'installatore e il protocollo con il server.
+- [ ] Rapporto ricevuto; problemi alti e critici corretti e verificati di nuovo dalla ditta.
+- [ ] Problemi medi corretti o accettati per iscritto dall'owner con il motivo.
+- [ ] Riassunto pubblico della revisione (anti-cheat dichiarato: i giocatori devono potersi fidare).
+
+## 8. Dopo la firma
+
+- [ ] Ogni nuova versione ripete le sezioni 1-4 (e la 7 se cambia il contratto IOCTL o il codice del kernel).
+- [ ] Piano di ritiro: se si trova una falla in una versione firmata, si chiede a Microsoft di inserirla nella
+      blocklist dei driver vulnerabili e si pubblica subito la versione corretta.

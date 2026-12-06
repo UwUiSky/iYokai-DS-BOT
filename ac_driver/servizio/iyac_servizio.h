@@ -1,0 +1,134 @@
+/*
+ * ac_driver/servizio/iyac_servizio.h
+ * ==================================
+ * Dichiarazioni del servizio iYokaiAC: parla col driver, verifica l'elenco firmato dei dispositivi,
+ * costruisce e firma il rapporto, lo consegna al modulo AC del Desktop su una pipe con ACL ristretta.
+ * Funzioni coperte: SPEC D.16, D165.
+ */
+#pragma once
+
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#include <winioctl.h>
+#include <bcrypt.h>
+#include <ncrypt.h>
+#include <stdio.h>
+#include <string.h>
+#include <wchar.h>
+
+#include "..\include\iyac_ioctl.h"
+
+#define IYAC_SERVICE_NAME        L"iYokaiAC"
+#define IYAC_DRIVER_SERVICE_NAME L"iYokaiAcDrv"
+#define IYAC_PIPE_NAME           L"\\\\.\\pipe\\iyokai-ac"
+#define IYAC_REG_KEY             L"SOFTWARE\\iYokai\\AC"
+#define IYAC_REG_DESKTOP_EXE     L"DesktopExe"
+
+/* Tetti del servizio. */
+#define IYAC_SESSION_MAX_MS      (8u * 60u * 60u * 1000u)  /* una sessione dura al massimo 8 ore */
+#define IYAC_IDLE_MAX_MS         (15u * 60u * 1000u)       /* senza richieste per 15 minuti si chiude */
+#define IYAC_REQUEST_MAX_BYTES   (70u * 1024u)             /* il comando più grande è ELENCO */
+#define IYAC_REPORT_MAX_BYTES    (1024u * 1024u)
+#define IYAC_ELENCO_MAX_BYTES    (64u * 1024u)
+#define IYAC_NONCE_HEX_CHARS     64u
+#define IYAC_MODULE_FILE_MAX     (256ull * 1024ull * 1024ull)
+
+/* ---- json.c: costruttore di testo JSON con tetto e caratteri sempre resi sicuri ---- */
+typedef struct _IYAC_JSON {
+    char *data;
+    size_t len;
+    size_t cap;
+    BOOL overflow;
+} IYAC_JSON;
+
+BOOL IyacJsonInit(IYAC_JSON *j, size_t cap);
+void IyacJsonFree(IYAC_JSON *j);
+void IyacJsonRaw(IYAC_JSON *j, const char *text);
+void IyacJsonKey(IYAC_JSON *j, const char *key);   /* aggiunge la virgola se serve, poi "chiave": */
+void IyacJsonItem(IYAC_JSON *j);                   /* virgola tra gli elementi di un array */
+void IyacJsonStr(IYAC_JSON *j, const char *bytes, size_t maxBytes);
+void IyacJsonStrW(IYAC_JSON *j, const WCHAR *text, size_t maxChars);
+void IyacJsonUInt(IYAC_JSON *j, unsigned long long value);
+void IyacJsonInt(IYAC_JSON *j, long long value);
+void IyacJsonBool(IYAC_JSON *j, BOOL value);
+void IyacJsonNull(IYAC_JSON *j);
+void IyacJsonHex(IYAC_JSON *j, const BYTE *bytes, size_t count);
+void IyacHexEncode(const BYTE *bytes, size_t count, char *out); /* out: 2*count+1 */
+
+/* ---- cripto.c: impronte e firma del rapporto ---- */
+BOOL IyacSha256(const void *data, size_t len, BYTE digest[32]);
+
+typedef struct _IYAC_FIRMA {
+    NCRYPT_PROV_HANDLE provider;
+    NCRYPT_KEY_HANDLE key;
+    BYTE publicKey[64];     /* X || Y della curva P-256 */
+    BOOL tpm;               /* chiave nel TPM (TRUE) o nel provider software (FALSE) */
+    BOOL ready;
+} IYAC_FIRMA;
+
+BOOL IyacFirmaApri(IYAC_FIRMA *f);
+BOOL IyacFirmaFirma(IYAC_FIRMA *f, const BYTE *data, size_t len, BYTE signature[64]);
+void IyacFirmaChiudi(IYAC_FIRMA *f);
+
+/* ---- elenco.c: elenco firmato dei dispositivi e dei driver noti ---- */
+typedef enum _IYAC_ELENCO_STATO {
+    IYAC_ELENCO_ASSENTE = 0,
+    IYAC_ELENCO_OK,
+    IYAC_ELENCO_CHIAVE_NON_CONFIGURATA,
+    IYAC_ELENCO_FIRMA_NON_VALIDA,
+    IYAC_ELENCO_FORMATO_NON_VALIDO
+} IYAC_ELENCO_STATO;
+
+#define IYAC_LABEL_MAX 32u
+
+typedef struct _IYAC_DEV_ENTRY { USHORT ven; USHORT dev; char label[IYAC_LABEL_MAX + 1]; } IYAC_DEV_ENTRY;
+typedef struct _IYAC_VEN_ENTRY { USHORT ven; char label[IYAC_LABEL_MAX + 1]; } IYAC_VEN_ENTRY;
+typedef struct _IYAC_DRV_ENTRY { BYTE sha256[32]; char label[IYAC_LABEL_MAX + 1]; } IYAC_DRV_ENTRY;
+
+#define IYAC_ELENCO_MAX_DEV 2048u
+#define IYAC_ELENCO_MAX_VEN 256u
+#define IYAC_ELENCO_MAX_DRV 4096u
+
+typedef struct _IYAC_ELENCO {
+    IYAC_ELENCO_STATO stato;
+    char data[11];
+    BYTE sha256[32];          /* impronta del file intero, per il controllo lato server */
+    IYAC_DEV_ENTRY *dev; ULONG nDev;
+    IYAC_VEN_ENTRY *ven; ULONG nVen;
+    IYAC_DRV_ENTRY *drv; ULONG nDrv;
+} IYAC_ELENCO;
+
+IYAC_ELENCO_STATO IyacElencoCarica(IYAC_ELENCO *e, const BYTE *data, size_t len);
+void IyacElencoLibera(IYAC_ELENCO *e);
+const char *IyacElencoStatoTesto(IYAC_ELENCO_STATO stato);
+
+/* ---- driver_io.c: canale con il driver ---- */
+typedef struct _IYAC_DRIVER {
+    HANDLE handle;
+    BOOL serviceStarted;
+    IYAC_VERSION_OUT version;
+} IYAC_DRIVER;
+
+BOOL IyacDriverAvvia(IYAC_DRIVER *d);  /* avvia il servizio del driver, apre il device, controlla l'ABI */
+void IyacDriverFerma(IYAC_DRIVER *d);  /* chiude il device e ferma il driver */
+BOOL IyacDriverQuery(IYAC_DRIVER *d, DWORD code, const void *in, DWORD inLen, void *out, DWORD outLen);
+BOOL IyacDriverProteggi(IYAC_DRIVER *d);
+DWORD IyacDriverTipoAvvio(void);       /* StartType del servizio del driver, o MAXDWORD */
+
+/* ---- rapporto.c ---- */
+BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *nonceHex, IYAC_JSON *out);
+
+/* ---- pipe.c ---- */
+typedef struct _IYAC_CONTESTO {
+    IYAC_DRIVER driver;
+    IYAC_ELENCO elenco;
+    IYAC_FIRMA firma;
+    HANDLE stopEvent;
+    ULONGLONG startTick;
+    ULONGLONG lastActivityTick;
+    BOOL endRequested;
+} IYAC_CONTESTO;
+
+DWORD IyacPipeServi(IYAC_CONTESTO *c);

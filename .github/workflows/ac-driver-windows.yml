@@ -1,0 +1,94 @@
+# Compila il driver KMDF e il servizio di iYokai AC su Windows (x64, Release) con WDK e SDK della
+# stessa versione (pacchetti NuGet in ac_driver/packages.config), lancia l'analisi statica (/analyze
+# di MSVC e CodeQL per C) e i test Python, e carica gli artefatti NON FIRMATI.
+# Nessun segreto: la firma la fa l'owner fuori da qui (ac_driver/docs/FIRMA_DRIVER.md).
+name: ac-driver-windows
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ["ac_driver/**", ".github/workflows/ac-driver-windows.yml"]
+
+# Solo lettura: costruisce e carica gli artefatti, non scrive nel repository.
+permissions:
+  contents: read
+
+jobs:
+  costruzione:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: ac_driver
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: WDK e SDK (NuGet, stessa versione)
+        run: nuget restore packages.config -PackagesDirectory packages
+      - name: Driver (Release x64)
+        run: msbuild driver\iyac_driver.vcxproj /m /nologo /p:Configuration=Release /p:Platform=x64
+      - name: Servizio (Release x64)
+        run: msbuild servizio\iyac_servizio.vcxproj /m /nologo /p:Configuration=Release /p:Platform=x64
+      - name: Analisi statica /analyze (avvisi = errori)
+        run: |
+          msbuild driver\iyac_driver.vcxproj /t:Rebuild /nologo /p:Configuration=Release /p:Platform=x64 /p:RunCodeAnalysis=true /p:CodeAnalysisTreatWarningsAsErrors=true /p:IntDir=x64\Analisi\
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          msbuild servizio\iyac_servizio.vcxproj /t:Rebuild /nologo /p:Configuration=Release /p:Platform=x64 /p:RunCodeAnalysis=true /p:CodeAnalysisTreatWarningsAsErrors=true /p:IntDir=x64\Analisi\
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test Python (elenco firmato, rapporti, divieti nei sorgenti)
+        run: |
+          python -m pip install --disable-pip-version-check "cryptography>=42" "pytest>=8"
+          python -m pytest -q -p no:cacheprovider tests
+      - name: Impronte degli artefatti
+        shell: pwsh
+        run: |
+          Get-ChildItem out\Release -File -Include *.sys,*.exe,*.pdb -Recurse |
+            Get-FileHash -Algorithm SHA256 |
+            ForEach-Object { "{0}  {1}" -f $_.Hash.ToLowerInvariant(), (Split-Path $_.Path -Leaf) } |
+            Set-Content -Encoding ascii out\Release\SHA256SUMS.txt
+          Get-Content out\Release\SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iyokai-ac-non-firmato
+          path: |
+            ac_driver/out/Release/iyac.sys
+            ac_driver/out/Release/iyac.pdb
+            ac_driver/out/Release/iyac_servizio.exe
+            ac_driver/out/Release/iyac_servizio.pdb
+            ac_driver/out/Release/SHA256SUMS.txt
+            ac_driver/driver/iyac.inf
+            ac_driver/strumenti/*.ps1
+            ac_driver/docs/*.md
+          if-no-files-found: error
+
+  codeql:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: ac_driver
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: WDK e SDK (NuGet)
+        run: nuget restore packages.config -PackagesDirectory packages
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: c-cpp
+          build-mode: manual
+          queries: security-and-quality
+      - name: Compilazione per CodeQL
+        run: |
+          msbuild driver\iyac_driver.vcxproj /t:Rebuild /nologo /p:Configuration=Release /p:Platform=x64
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          msbuild servizio\iyac_servizio.vcxproj /t:Rebuild /nologo /p:Configuration=Release /p:Platform=x64
+      # Nessun caricamento su GitHub (servirebbe un permesso di scrittura): il SARIF va negli artefatti.
+      - uses: github/codeql-action/analyze@v3
+        with:
+          upload: never
+          output: codeql-sarif
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iyokai-ac-codeql-sarif
+          path: codeql-sarif
+          if-no-files-found: warn
