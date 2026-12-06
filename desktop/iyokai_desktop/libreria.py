@@ -6,14 +6,16 @@ finestra) riceve dati e codici di errore e li mostra come vuole. Collegamento co
 dispositivo lo crea il programma e non lascia mai il PC: il servizio riceve solo la sua impronta), collegamento a
 mano, dispositivi, riepilogo con ETag, rich presence, avvisi, traduzione, testi pronti, pannello rapido dello staff,
 hub degli streamer (elenchi, ricerca, preferiti, pagina del pannello da aprire, griglia, anteprime), clip (buffer, salvataggio,
-taglio, galleria, compressione sotto 100 MB e condivisione tramite il bot).
-Funzioni coperte: SPEC D.1-D.11, D.13, D.14
+taglio, galleria, compressione sotto 100 MB e condivisione tramite il bot), indice dei comandi con il testo da copiare
+o incollare e wiki con copia sul PC.
+Funzioni coperte: SPEC D.1-D.11, D.13, D.14, D.15
 Dipende da: impostazioni.py, servizio.py, ipc.py, presenza.py, notifiche.py, appunti.py, clip.py, clip_registratore.py
 """
 
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import secrets
 import shutil
@@ -30,7 +32,7 @@ from . import appunti, clip, clip_windows, notifiche, presenza, rpc_avanzato
 from .clip import ErroreClip
 from .clip_galleria import Galleria, titolo_valido
 from .clip_registratore import Registratore, Strumenti, trova_ffmpeg
-from .impostazioni import ErroreImpostazioni, Impostazioni
+from .impostazioni import ErroreImpostazioni, Impostazioni, indirizzo_valido
 from .ipc import ClienteIPC
 from .servizio import MAX_ANTEPRIMA, ErroreServizio, Servizio, scarica_anteprima
 
@@ -44,6 +46,17 @@ PIATTAFORME_STREAMER = ("twitch", "kick")
 RICERCA_MIN, RICERCA_MAX = 3, 50
 PAUSA_RICERCA = 2.0  # il servizio accetta una ricerca ogni 2 secondi
 _SITI_STREAMER = ("twitch.tv", "kick.com")
+MAX_VALORE_OPZIONE = 500  # un valore scritto nel modulo del comando
+MAX_TESTO_COMANDO = 2000  # un messaggio di Discord
+MAX_COPIE_IN_MEMORIA = 10  # indici dei comandi tenuti in mano (uno per server, canale e lingua)
+MAX_COPIA_WIKI = 4 * 1024 * 1024
+TIPI_NUMERICI = ("integer", "number")
+TIPI_OPZIONE = ("string", "integer", "number", "boolean", "user", "channel", "role", "mentionable", "attachment")
+# I codici dei motivi con cui il bot dice «non puoi usarlo» (core/desktop_comandi.py): la finestra ha un testo per ognuno.
+MOTIVI_CONOSCIUTI = (
+    "livello", "permesso_discord", "integrazioni", "modulo_spento", "premium", "livello_funzione", "bloccato",
+    "comando_spento", "utente_ignorato", "canale_vietato", "canale_non_permesso", "ruolo_richiesto",
+)
 ATTESA_ACCOPPIAMENTO = 15  # secondi per ogni richiesta d'attesa all'esito (il servizio ne accetta fino a 20)
 
 
@@ -93,6 +106,14 @@ def pagina_del_pannello(base: str, url: str) -> str:
     return url
 
 
+def url_wiki(base: str, percorso: str) -> str | None:
+    """La pagina della wiki di un comando nel pannello del servizio («gruppo comando» -> /wiki/gruppo/comando), o None se non è un percorso."""
+    parti = percorso.strip().lower().split(" ")
+    if not parti or not all(re.fullmatch(r"[\w\-]{1,60}", p) for p in parti):
+        return None
+    return f"{indirizzo_valido(base)}/wiki/{'/'.join(parti)}"
+
+
 def url_griglia(base: str, canali: list[tuple[str, str]]) -> str:
     """L'indirizzo della griglia con i canali scelti (da 1 a 6, senza doppioni). Errori: `griglia_piena`, `dati_non_validi`."""
     scelti: list[tuple[str, str]] = []
@@ -133,6 +154,90 @@ def minuti_in_onda(iniziata, ora: datetime | None = None) -> int | None:
     return max(0, int(((ora or datetime.now(timezone.utc)) - inizio).total_seconds() // 60))
 
 
+class ErroreComando(Exception):
+    """Un valore del modulo del comando che non va: `codice` (chiave `cmd_err_<codice>`) e il nome dell'opzione."""
+
+    def __init__(self, codice: str, opzione: str = "") -> None:
+        super().__init__(codice)
+        self.codice, self.opzione = codice, opzione
+
+
+def _valore_pulito(testo) -> str:
+    """Il valore su una riga sola: ogni a capo, tabulazione o carattere di controllo diventa uno spazio (mai un Invio nel testo)."""
+    pulito = "".join(" " if (c.isspace() or not c.isprintable()) else c for c in str(testo or ""))
+    return " ".join(pulito.split())[:MAX_VALORE_OPZIONE]
+
+
+def _valore_valido(opzione: dict, valore: str) -> str:
+    """Il valore controllato sul tipo dell'opzione (scelte, numeri nei limiti, vero/falso). Errore: `valore_non_valido`."""
+    nome, tipo = str(opzione.get("nome", "?")), opzione.get("tipo")
+    scelte = opzione.get("scelte") or []
+    if scelte:
+        for scelta in scelte:
+            if valore in (str(scelta.get("nome")), str(scelta.get("valore"))):
+                return str(scelta.get("nome"))
+        raise ErroreComando("valore_non_valido", nome)
+    if tipo in TIPI_NUMERICI:
+        try:
+            numero = int(valore) if tipo == "integer" else float(valore.replace(",", "."))
+        except ValueError:
+            raise ErroreComando("valore_non_valido", nome) from None
+        if not (opzione.get("minimo", numero) <= numero <= opzione.get("massimo", numero)):
+            raise ErroreComando("valore_non_valido", nome)
+        return str(numero)
+    if tipo == "boolean":
+        if valore.lower() not in ("true", "false"):
+            raise ErroreComando("valore_non_valido", nome)
+        return valore.lower()
+    return valore
+
+
+def testo_del_comando(scheda: dict, valori: dict[str, str]) -> tuple[str, list[str]]:
+    """
+    Il testo del comando da copiare: «/nome opzione:valore …» con i nomi della scheda (già nella lingua scelta).
+    Ritorna (testo, nomi delle opzioni obbligatorie ancora vuote: restano nel testo come «nome:»). Il testo è su una riga
+    sola e non contiene mai un a capo. Errori: `valore_non_valido` (con l'opzione), `testo_troppo_lungo`.
+    """
+    pezzi, mancanti = ["/" + str(scheda["nome"])], []
+    for opzione in scheda.get("opzioni", []):
+        nome = str(opzione["nome"])
+        valore = _valore_pulito(valori.get(nome, ""))
+        if not valore:
+            if opzione.get("obbligatoria"):
+                mancanti.append(nome)
+                pezzi.append(f"{nome}:")
+            continue
+        pezzi.append(f"{nome}:{_valore_valido(opzione, valore)}")
+    testo = " ".join(pezzi)
+    if len(testo) > MAX_TESTO_COMANDO:
+        raise ErroreComando("testo_troppo_lungo")
+    return testo, mancanti
+
+
+def cerca_comandi(famiglie: list[dict], testo: str = "", solo_utilizzabili: bool = True, preferiti=(), solo_preferiti: bool = False) -> list[dict]:
+    """
+    Le famiglie con i soli comandi che combaciano con `testo` (nome, descrizione, alias, opzioni) e, se serve, quelli che
+    la persona può usare o che ha tra i preferiti. Le famiglie rimaste vuote spariscono. Non cambia i dati in mano.
+    """
+    parole = [p for p in testo.lower().split() if p]
+    fissi = set(preferiti)
+    risultato = []
+    for famiglia in famiglie:
+        tenuti = []
+        for c in famiglia.get("comandi", []):
+            if solo_utilizzabili and not c.get("puoi", True):
+                continue
+            if solo_preferiti and c.get("percorso") not in fissi:
+                continue
+            campo = " ".join([str(c.get("nome", "")), str(c.get("percorso", "")), str(c.get("descrizione", "")), " ".join(c.get("alias", []))]
+                             + [str(o.get("nome", "")) for o in c.get("opzioni", [])]).lower()
+            if all(p in campo for p in parole):
+                tenuti.append(c)
+        if tenuti:
+            risultato.append({**famiglia, "comandi": tenuti})
+    return risultato
+
+
 class LimiteRicerca:
     """Una ricerca ogni `PAUSA_RICERCA` secondi (come il servizio): `manca()` dice quanto aspettare, `segna()` conta una ricerca."""
 
@@ -165,6 +270,7 @@ class Programma:
         self._finestra_in_primo_piano = clip_windows.finestra_in_primo_piano
         self._cartelle_ffmpeg = [Path(sys.executable).parent, Path(__file__).resolve().parent.parent]
         self._ora = datetime.now
+        self._indici: dict[tuple, tuple[str | None, dict]] = {}  # indice dei comandi: (server, canale, lingua) -> (etag, dati)
 
     # ------------------------------------------------ impostazioni e collegamento
     def configura(self, servizio: str | None = None, app_id: str | None = None, lingua: str | None = None) -> None:
@@ -500,6 +606,93 @@ class Programma:
             except ErroreServizio as errore:
                 esito["errore"] = errore.codice
         return esito
+    # ------------------------------------------------ indice dei comandi e wiki (D160)
+    def comandi(self, server: str, canale: str | None = None) -> dict:
+        """
+        L'indice dei comandi per la persona nel server (e nel canale), nella lingua del programma: per ognuno `puoi` o i
+        `motivi`. Con l'ETag di prima il servizio può dire «non cambiato» e si riusa l'indice in mano.
+        """
+        chiave = (str(server), str(canale or ""), self.imp.lingua())
+        etag, in_mano = self._indici.get(chiave, (None, None))
+        dati, nuovo = self.servizio().comandi(server, canale, chiave[2], etag if in_mano else None)
+        if dati is None:
+            return in_mano or {}
+        if len(self._indici) >= MAX_COPIE_IN_MEMORIA:
+            self._indici.pop(next(iter(self._indici)))
+        self._indici[chiave] = (nuovo, dati)
+        self.imp.imposta_ultimo_server_comandi(str(server))
+        return dati
+
+    def _file_wiki(self, lingua: str):
+        return self.imp.cartella / f"wiki-{lingua}.json"
+
+    def wiki_locale(self) -> dict | None:
+        """La copia della wiki sul PC per la lingua scelta (si legge senza rete), o None se non c'è o è rovinata."""
+        copia = self._leggi_copia_wiki(self.imp.lingua())
+        return copia[1] if copia else None
+
+    def _leggi_copia_wiki(self, lingua: str) -> tuple[str | None, dict] | None:
+        try:
+            file = self._file_wiki(lingua)
+            if file.stat().st_size > MAX_COPIA_WIKI:
+                return None
+            contenuto = json.loads(file.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        dati = contenuto.get("dati") if isinstance(contenuto, dict) else None
+        if not isinstance(dati, dict) or not isinstance(dati.get("famiglie"), list):
+            return None
+        etag = contenuto.get("etag")
+        return (etag if isinstance(etag, str) else None), dati
+
+    def _scrivi_copia_wiki(self, lingua: str, etag: str | None, dati: dict) -> None:
+        try:
+            self.imp.cartella.mkdir(parents=True, exist_ok=True)
+            file = self._file_wiki(lingua)
+            provvisorio = file.with_suffix(".tmp")
+            provvisorio.write_text(json.dumps({"etag": etag, "dati": dati}, ensure_ascii=False), encoding="utf-8")
+            provvisorio.replace(file)
+        except OSError:
+            pass  # la copia è un di più: senza disco si legge dalla rete
+
+    def wiki(self) -> tuple[dict, bool]:
+        """
+        (pagine della wiki, `da_copia`). Chiede al servizio con l'ETag della copia; se non è cambiata o la rete manca
+        (o il servizio è occupato) si legge la copia sul PC. Senza copia e senza rete l'errore sale.
+        """
+        lingua = self.imp.lingua()
+        copia = self._leggi_copia_wiki(lingua)
+        try:
+            dati, etag = self.servizio().wiki(lingua, copia[0] if copia else None)
+        except ErroreServizio as errore:
+            if copia and (errore.codice == "rete_non_raggiungibile" or errore.stato in (429, 500, 502, 503, 504)):
+                return copia[1], True
+            raise
+        if dati is None:
+            return (copia[1] if copia else {}), False
+        self._scrivi_copia_wiki(lingua, etag, dati)
+        return dati, False
+
+    def pagina_wiki_nel_browser(self, percorso: str, apri=None) -> bool:
+        """«Apri nella wiki»: la pagina del comando nel pannello (https del nostro servizio), nel browser."""
+        indirizzo = url_wiki(self._base(), percorso)
+        return bool(indirizzo) and bool((apri or webbrowser.open)(indirizzo))
+
+    def copia_comando(self, testo: str, scrivi_appunti, percorso: str | None = None) -> None:
+        """Mette il testo del comando negli appunti (la persona lo incolla da sé) e lo ricorda tra i recenti."""
+        scrivi_appunti(testo)
+        if percorso:
+            self.imp.segna_comando_recente(percorso)
+
+    def incolla_in_discord(self, testo: str, scrivi_appunti, incollatore, percorso: str | None = None) -> None:
+        """
+        Solo se la persona l'ha acceso nelle impostazioni (`incolla_discord`, spento di base): mette il testo negli appunti,
+        porta Discord in primo piano e preme Ctrl+V. MAI Invio: la persona rilegge e invia da sé. Errore `incolla_spento`.
+        """
+        if not self.imp.flag("incolla_discord"):
+            raise ErroreComando("incolla_spento")
+        self.copia_comando(testo, scrivi_appunti, percorso)
+        incollatore.porta_e_incolla()
 
     # ------------------------------------------------ pannello rapido dello staff
     def staff_azioni(self, server: int) -> list[dict]:

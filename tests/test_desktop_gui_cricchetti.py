@@ -93,8 +93,13 @@ HOOK_VIETATI = re.compile(
 )
 
 
+# D160: `SendInput` è ammesso in UN file, `gui/incolla.py` («Incolla in Discord», solo Ctrl+V: lo guarda test_desktop_gui_incolla).
+HOOK_VIETATI_ANCHE_QUI = re.compile(HOOK_VIETATI.pattern.replace("SendInput|", ""), re.IGNORECASE)
+
+
 @pytest.mark.parametrize("percorso", FILE_PROGRAMMA, ids=lambda p: str(p.relative_to(RADICE)))
 def test_niente_hook_della_tastiera(percorso):
+    vietati = HOOK_VIETATI_ANCHE_QUI if percorso.name == "incolla.py" else HOOK_VIETATI
     for nodo in ast.walk(_albero(percorso)):
         nomi = []
         if isinstance(nodo, ast.Import):
@@ -108,7 +113,7 @@ def test_niente_hook_della_tastiera(percorso):
         elif isinstance(nodo, ast.Constant) and isinstance(nodo.value, str):
             nomi = [nodo.value] if len(nodo.value) < 60 else []
         for nome in nomi:
-            assert not HOOK_VIETATI.search(nome), f"{percorso.name}:{getattr(nodo, 'lineno', 0)}: «{nome}» ascolta o simula la tastiera"
+            assert not vietati.search(nome), f"{percorso.name}:{getattr(nodo, 'lineno', 0)}: «{nome}» ascolta o simula la tastiera"
 
 
 def test_i_tasti_globali_usano_register_hot_key():
@@ -235,9 +240,9 @@ def test_ogni_codice_di_errore_dei_moduli_ha_il_suo_testo():
     it = _lingua("it")
     assert "err_generico" in it
     codici = set()
-    for nome in ("impostazioni.py", "presenza.py", "libreria.py", "appunti.py"):
+    for nome in ("impostazioni.py", "presenza.py", "libreria.py", "appunti.py", "gui/incolla.py"):
         for nodo in ast.walk(_albero(PACCHETTO / nome)):
-            if isinstance(nodo, ast.Call) and _nome_chiamata(nodo) in {"ErroreImpostazioni", "ErrorePresenza", "ErroreServizio", "ErroreAppunti"} and nodo.args:
+            if isinstance(nodo, ast.Call) and _nome_chiamata(nodo) in {"ErroreImpostazioni", "ErrorePresenza", "ErroreServizio", "ErroreAppunti", "ErroreComando", "ErroreIncolla"} and nodo.args:
                 if isinstance(nodo.args[0], ast.Constant) and isinstance(nodo.args[0].value, str):
                     codici.add(nodo.args[0].value)
     senza_testo = sorted(c for c in codici if f"err_{c}" not in it)

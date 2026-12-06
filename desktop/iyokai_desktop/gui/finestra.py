@@ -1,11 +1,11 @@
 """
 desktop/iyokai_desktop/gui/finestra.py
 ======================================
-La finestra principale: barra laterale con le pagine (Home, Avvisi, Streamer, Clip, Stato, Strumenti, Dispositivi, Impostazioni),
+La finestra principale: barra laterale con le pagine (Home, Avvisi, Streamer, Clip, Comandi, Wiki, Stato, Strumenti, Dispositivi, Impostazioni),
 pagina di collegamento alla prima apertura, icona nella barra delle notifiche, avvisi in tempo reale con notifiche
 (native su Windows, messaggi della barra altrove) e tasti rapidi. Chiudere la finestra la nasconde nella barra; «Esci»
 dal menu chiude il programma. Nessuna logica propria: tutto passa da `Programma`.
-Funzioni coperte: SPEC D.1-D.10, D.13, D.14
+Funzioni coperte: SPEC D.1-D.10, D.13-D.15
 Dipende da: contesto.py, pagine/, tray.py, windows.py, ascolto.py
 """
 
@@ -21,15 +21,17 @@ from .ascolto import AscoltoAvvisi
 from .pagine.avvisi import PaginaAvvisi
 from .pagine.clip import PaginaClip
 from .pagine.collegamento import PaginaCollegamento
+from .pagine.comandi import PaginaComandi
 from .pagine.dispositivi import PaginaDispositivi
 from .pagine.home import PaginaHome
 from .pagine.impostazioni import PaginaImpostazioni
 from .pagine.stato import PaginaStato
 from .pagine.streamer import SITI, PaginaStreamer
 from .pagine.strumenti import PaginaStrumenti
+from .pagine.wiki import PaginaWiki
 from .tray import Tray, icona
 
-PAGINE = ("home", "avvisi", "streamer", "clip", "stato", "strumenti", "dispositivi", "impostazioni")
+PAGINE = ("home", "avvisi", "streamer", "clip", "comandi", "wiki", "stato", "strumenti", "dispositivi", "impostazioni")
 INTERVALLO_RIEPILOGO_MS = 60_000
 
 
@@ -48,7 +50,8 @@ class FinestraPrincipale(QMainWindow):
 
         self.collegamento = PaginaCollegamento(ctx)
         self.pagine = {
-            "home": PaginaHome(ctx), "avvisi": PaginaAvvisi(ctx), "streamer": PaginaStreamer(ctx), "clip": PaginaClip(ctx), "stato": PaginaStato(ctx), "strumenti": PaginaStrumenti(ctx),
+            "home": PaginaHome(ctx), "avvisi": PaginaAvvisi(ctx), "streamer": PaginaStreamer(ctx), "clip": PaginaClip(ctx),
+            "comandi": PaginaComandi(ctx), "wiki": PaginaWiki(ctx), "stato": PaginaStato(ctx), "strumenti": PaginaStrumenti(ctx),
             "dispositivi": PaginaDispositivi(ctx), "impostazioni": PaginaImpostazioni(ctx),
         }
         self.navigazione = QListWidget()

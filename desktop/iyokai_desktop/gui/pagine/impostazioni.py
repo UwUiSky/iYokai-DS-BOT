@@ -37,6 +37,8 @@ class PaginaImpostazioni(Pagina):
             self.tema.addItem("", tema)
         self.avvio = QCheckBox()
         self.non_disturbare = QCheckBox()
+        self.incolla = QCheckBox()
+        self.nota_incolla = etichetta("secondario")
         self.tasti = {nome: QKeySequenceEdit() for nome in NOMI_TASTI}
         for edit in self.tasti.values():
             if hasattr(edit, "setMaximumSequenceLength"):
@@ -54,6 +56,8 @@ class PaginaImpostazioni(Pagina):
         form.addRow(self.l_tema, self.tema)
         form.addRow("", self.avvio)
         form.addRow("", self.non_disturbare)
+        form.addRow("", self.incolla)
+        form.addRow("", self.nota_incolla)
         for nome in NOMI_TASTI:
             form.addRow(self.l_tasti[nome], self.tasti[nome])
         form.addRow("", self.nota_tasti)
@@ -74,6 +78,7 @@ class PaginaImpostazioni(Pagina):
         self.tema.activated.connect(lambda _i: ctx.cambia_tema(self.tema.currentData()))
         self.avvio.toggled.connect(self._avvio)
         self.non_disturbare.toggled.connect(ctx.imposta_non_disturbare)
+        self.incolla.toggled.connect(self._incolla)
         ctx.non_disturbare_cambiato.connect(self._non_disturbare_fuori)
         for nome, edit in self.tasti.items():
             edit.editingFinished.connect(lambda n=nome: self._tasto(n))
@@ -91,6 +96,9 @@ class PaginaImpostazioni(Pagina):
         self.avvio.setText(t("imp_avvio") if windows.e_windows() else t("imp_avvio_solo_windows"))
         self.avvio.setEnabled(windows.e_windows())
         self.non_disturbare.setText(t("imp_non_disturbare"))
+        self.incolla.setText(t("imp_incolla") if windows.e_windows() else t("imp_incolla_solo_windows"))
+        self.incolla.setEnabled(windows.e_windows())
+        self.nota_incolla.setText(t("imp_incolla_nota"))
         for nome in NOMI_TASTI:
             self.l_tasti[nome].setText(t(f"imp_tasto_{nome}"))
         self.nota_tasti.setText(t("imp_nota_tasti") if windows.e_windows() else t("imp_tasti_solo_windows"))
@@ -101,13 +109,14 @@ class PaginaImpostazioni(Pagina):
     def mostra(self) -> None:
         """Rilegge i valori salvati nei controlli (senza riscriverli)."""
         imp = self.ctx.imp
-        widget = [self.lingua, self.tema, self.avvio, self.non_disturbare, *self.tasti.values()]
+        widget = [self.lingua, self.tema, self.avvio, self.non_disturbare, self.incolla, *self.tasti.values()]
         for w in widget:
             w.blockSignals(True)
         self.lingua.setCurrentIndex(max(0, self.lingua.findData(imp.lingua())))
         self.tema.setCurrentIndex(max(0, self.tema.findData(imp.tema())))
         self.avvio.setChecked(windows.avvio_attivo())
         self.non_disturbare.setChecked(imp.flag("non_disturbare"))
+        self.incolla.setChecked(imp.flag("incolla_discord"))
         for nome, edit in self.tasti.items():
             edit.setKeySequence(QKeySequence(imp.tasti()[nome]))
         for w in widget:
@@ -120,6 +129,10 @@ class PaginaImpostazioni(Pagina):
         self.non_disturbare.blockSignals(True)
         self.non_disturbare.setChecked(acceso)
         self.non_disturbare.blockSignals(False)
+
+    def _incolla(self, acceso: bool) -> None:
+        """«Incolla in Discord» (spento di base): lo accende solo la persona, qui."""
+        self.ctx.imp.imposta_flag("incolla_discord", acceso)
 
     def _avvio(self, acceso: bool) -> None:
         """Accende o spegne l'avvio con Windows; se il registro non risponde il controllo torna com'era."""
