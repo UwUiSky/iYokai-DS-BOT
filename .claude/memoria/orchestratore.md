@@ -241,3 +241,10 @@ Dopo il bot: app utente (non ancora fatta), programma desktop .exe, poi il sito.
 - Unito feat/auto-installazione (D161): test mirati verdi (307). Prove live AU-ARCHIVIO, AU-INSTALLA, AU-WINDOWS all owner.
 - In corso: dev-web su feat/clip-editor (/home/user/wt-clip-editor, scheda CL3: buffer 10-15 min su disco, F10 clip rapida, F11 momenti salienti + editor; usa D162).
 - Prossimo: rivedere e unire i due rami; poi revisione a mano dei cog di moderazione, ticket, musica.
+
+06/12/2026 · main 0e58228f (unito feat/clip-editor, D162). In corso 3 agenti:
+- feat/desktop-aggiornamenti (scheda AG, D163): rilasci ospitati, manifesto firmato, aggiornamento, licenze.
+- feat/iyokai-ac (schede AC + AC_aggiunta_1, D164): SOLO backend tornei (codice torneo, consenso per accensione con scadenza, partner per torneo pubblico/privato, S3 per registrazioni con quota e scadenza, punteggi e classifiche in diretta).
+- feat/ac-driver (scheda KD, D165): driver KMDF + servizio + documenti + workflow Windows non firmato. Firma: la procura l'owner.
+- DOPO l'unione di AG: blocco TM = modulo Tornei nel Desktop (moduli spenti di base, EULA a ogni accensione con scadenza, codice torneo -> documenti/regolamento/dashboard/risultati del server, registrazione integrale della partita a qualità da revisione 720p30 con caricamento S3 a pezzi, invio punteggio, modulo AC spento che installa il driver quando sarà firmato) + correzioni anti-desync delle clip (CFR, timestamp audio/video).
+- No alla DLL di Discord per la cattura (licenza, sembra un cheat, si rompe a ogni aggiornamento di Discord).
