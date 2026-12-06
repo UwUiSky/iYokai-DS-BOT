@@ -1,9 +1,9 @@
 """
 desktop/iyokai_desktop/gui/pagine/avvisi.py
 ===========================================
-Centro avvisi: l'elenco degli ultimi avvisi (menzioni, risposte, parole chiave, promemoria, assistenza, staff) con filtro
-per tipo, «Apri messaggio» (solo link di Discord) e «Segna letto». I letti si ricordano su questo PC.
-Funzioni coperte: SPEC D.5, D.6
+Centro avvisi: l'elenco degli ultimi avvisi (menzioni, risposte, parole chiave, promemoria, assistenza, staff, dirette dei
+preferiti) con filtro per tipo, «Apri messaggio» (solo link di Discord; per una diretta apre il lettore) e «Segna letto». I letti si ricordano su questo PC.
+Funzioni coperte: SPEC D.5, D.6, D.13
 Dipende da: libreria.py, impostazioni.py (letti)
 """
 
@@ -13,9 +13,10 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QListWidget, QListWidgetItem, QPushButton, QVBoxLayout
 
+from ...notifiche import canale_dall_avviso
 from . import Pagina, etichetta
 
-TIPI = ("menzione", "risposta", "parola", "promemoria", "assistenza", "staff")
+TIPI = ("menzione", "risposta", "parola", "promemoria", "assistenza", "staff", "streamer")
 RUOLO_EVENTO = Qt.ItemDataRole.UserRole
 
 
@@ -122,6 +123,11 @@ class PaginaAvvisi(Pagina):
 
     def apri_avviso(self, evento: dict) -> bool:
         """Apre il messaggio nel client Discord (solo link di Discord) e lo segna letto. False se il link non c'è."""
+        canale = canale_dall_avviso(evento)
+        if canale is not None:  # una diretta: si guarda nel lettore, non c'è un messaggio di Discord
+            self.segna([evento])
+            self.ctx.guarda_streamer.emit(*canale)
+            return True
         aperto = self.ctx.programma.apri_messaggio(evento)
         if aperto:
             self.segna([evento])

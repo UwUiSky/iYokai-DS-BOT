@@ -254,3 +254,25 @@ SEGRETI = re.compile(r"(?:[A-Za-z0-9_-]{24}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,
 @pytest.mark.parametrize("percorso", [*FILE_GUI, *(PACCHETTO / "lingue").glob("*.json")], ids=lambda p: p.name)
 def test_nessun_segreto_nel_programma(percorso):
     assert not SEGRETI.search(percorso.read_text(encoding="utf-8")), f"{percorso.name} contiene qualcosa che sembra un token"
+
+
+# ------------------------------------------------------------ 7. il lettore dell'hub degli streamer (DK2)
+def test_il_lettore_non_carica_file_localhost_ne_il_lettore_diretto_di_twitch():
+    """Twitch accetta il lettore solo da una pagina https del nostro dominio: il programma non scrive mai un indirizzo suo."""
+    vietati = re.compile(r"file://|localhost|127\.0\.0\.1|player\.twitch\.tv|player\.kick\.com|embed/|QWebEngine|QtWebEngine", re.IGNORECASE)
+    for percorso in FILE_GUI:
+        for nodo in ast.walk(_albero(percorso)):
+            if isinstance(nodo, ast.Constant) and isinstance(nodo.value, str) and percorso.name != "lettore.py":
+                assert not vietati.search(nodo.value), f"{percorso.name}:{nodo.lineno}: «{nodo.value[:40]}» non va nel codice della finestra"
+    testo = (GUI / "lettore.py").read_text(encoding="utf-8")
+    assert "pagina_del_pannello" in testo or "verifica_pagina" in testo, "il lettore deve far passare ogni indirizzo dal controllo"
+    assert not re.search(r"QtWebEngine|QWebEngine", testo), "Qt WebEngine è pesante e non ha H.264: si usa QtWebView"
+
+
+def test_le_anteprime_non_portano_il_codice_del_dispositivo():
+    """`scarica_anteprima` non è un metodo di `Servizio`: non può mandare l'intestazione Authorization."""
+    albero = _albero(PACCHETTO / "servizio.py")
+    funzione = next(n for n in ast.walk(albero) if isinstance(n, ast.FunctionDef) and n.name == "scarica_anteprima")
+    assert "Authorization" not in ast.get_source_segment((PACCHETTO / "servizio.py").read_text(encoding="utf-8"), funzione)
+    classe = next(n for n in ast.walk(albero) if isinstance(n, ast.ClassDef) and n.name == "Servizio")
+    assert funzione not in classe.body

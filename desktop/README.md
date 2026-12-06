@@ -22,7 +22,7 @@ Programma per PC di iYokai (SPEC D.1-D.11, #108). Python 3.11 o più nuovo, ness
 
 `python -m iyokai_desktop gui` apre la finestra (serve `pip install -r desktop/requisiti-gui.txt`; la riga di comando resta
 senza librerie). Pagine: Home (riepilogo con ETag, server, avvisi non letti), Avvisi (filtri, «Apri messaggio», «Segna
-letto»), Stato (editor con anteprima, profili, rotazione), Strumenti (traduzione, risposte pronte), Dispositivi,
+letto»), Streamer (dirette di Twitch e Kick, vedi sotto), Stato (editor con anteprima, profili, rotazione), Strumenti (traduzione, risposte pronte), Dispositivi,
 Impostazioni (lingua tra le 10, tema chiaro/scuro/sistema, avvio con Windows, tasti rapidi, non disturbare). Alla prima
 apertura chiede l'indirizzo del servizio e mostra il codice breve. `--nascosto` parte solo con l'icona nella barra,
 `--autotest` costruisce ogni pagina ed esce con 0 (lo usa la costruzione su Windows).
@@ -32,6 +32,17 @@ I testi stanno in `iyokai_desktop/lingue/<lingua>.json` (le 10 del bot); il prog
 Costruzione: `costruzione/costruisci.ps1` (Nuitka + Inno Setup per utente, senza amministratore); firma spenta, vedi
 `costruzione/FIRMA.md`. Prove: `pip install -r desktop/requisiti-prove-gui.txt`, poi
 `QT_QPA_PLATFORM=offscreen python3 -m pytest -q tests/test_desktop_gui_*.py`.
+
+## Streamer (pagina `Streamer`)
+
+Dirette di Twitch e Kick in schede (anteprima, titolo, categoria, spettatori, da quanto): sezioni iYokai, Popolari (con
+categorie), Preferiti (stella, al massimo 50) e Ricerca (3-50 caratteri, una ogni 2 secondi). «Guarda» apre il lettore:
+una finestra con QtWebView (su Windows WebView2) che carica la pagina del pannello `/hub/guarda/<piattaforma>/<canale>`
+in https (Twitch accetta il suo lettore solo da una pagina del nostro dominio: mai file:// né localhost; sopra il lettore
+non c'è niente). Se QtWebView manca (serve `PySide6-Addons`) la stessa pagina si apre nel browser. «Apri su Twitch» /
+«Apri su Kick» c'è sempre. «In griglia» sceglie fino a 6 canali e «Griglia» apre `/hub/griglia`. Il pannello chiede
+l'accesso con Discord la prima volta, dentro il lettore. Gli avvisi `streamer` (un preferito va in diretta) compaiono nel
+centro avvisi e come notifica di Windows con «Guarda» e «Apri su…». Le anteprime si tengono solo in memoria.
 
 ## Primo avvio
 

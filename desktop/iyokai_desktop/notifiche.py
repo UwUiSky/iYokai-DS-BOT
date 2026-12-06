@@ -25,19 +25,31 @@ TESTI = {
     "it": {
         "menzione": "{autore} ti ha menzionato in #{canale}", "risposta": "{autore} ti ha risposto in #{canale}",
         "parola": "{autore} ha scritto una tua parola chiave in #{canale}", "promemoria": "Promemoria",
-        "assistenza": "Assistenza iYokai", "staff": "Avviso per lo staff",
+        "assistenza": "Assistenza iYokai", "staff": "Avviso per lo staff", "streamer": "{canale} è in diretta",
     },
     "en": {
         "menzione": "{autore} mentioned you in #{canale}", "risposta": "{autore} replied to you in #{canale}",
         "parola": "{autore} wrote one of your keywords in #{canale}", "promemoria": "Reminder",
-        "assistenza": "iYokai support", "staff": "Staff alert",
+        "assistenza": "iYokai support", "staff": "Staff alert", "streamer": "{canale} is live",
     },
 }
 
 
+_LINK_STREAMER = re.compile(r"https://(?:www\.)?(twitch\.tv|kick\.com)/([A-Za-z0-9_\-]{1,50})(?![\w/-])")
+
+
+def canale_dall_avviso(evento: dict) -> tuple[str, str] | None:
+    """(piattaforma, canale) di un avviso `streamer`: il testo porta il link del canale. None se non c'è o non è nostro."""
+    if evento.get("tipo") != "streamer":
+        return None
+    trovato = _LINK_STREAMER.search(str(evento.get("testo") or ""))
+    return ("twitch" if trovato.group(1) == "twitch.tv" else "kick", trovato.group(2).lower()) if trovato else None
+
+
 def titolo_evento(evento: dict, lingua: str = "it") -> str:
     modello = TESTI.get(lingua_base(lingua), TESTI["it"]).get(evento.get("tipo"), evento.get("tipo") or "iYokai")
-    return modello.format(autore=evento.get("autore") or "?", canale=evento.get("canale") or "?")[:MAX_TITOLO]
+    canale = evento.get("canale") or (canale_dall_avviso(evento) or ("", "?"))[1]
+    return modello.format(autore=evento.get("autore") or "?", canale=canale)[:MAX_TITOLO]
 
 
 def link_valido(link: str | None) -> str | None:

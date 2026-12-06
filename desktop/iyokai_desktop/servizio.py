@@ -4,7 +4,7 @@ desktop/iyokai_desktop/servizio.py
 Chiamate al servizio iYokai con il codice del dispositivo (`Authorization: Bearer`; solo l'accoppiamento non ne ha).
 Solo https (http sul proprio PC), risposte al massimo di 1 MB, nessun reindirizzamento seguito, nessun invio del codice
 altrove.
-Funzioni coperte: SPEC D.1, D.5-D.10
+Funzioni coperte: SPEC D.1, D.5-D.10, D.13
 """
 
 from __future__ import annotations
@@ -18,6 +18,8 @@ from .impostazioni import indirizzo_valido
 
 MAX_RISPOSTA = 1024 * 1024
 TEMPO_MASSIMO = 30
+MAX_ANTEPRIMA = 512 * 1024  # un'immagine d'anteprima di una diretta
+SITI_ANTEPRIMA = ("jtvnw.net", "twitch.tv", "kick.com")
 
 
 class ErroreServizio(Exception):
@@ -35,6 +37,25 @@ class _NessunReindirizzamento(urllib.request.HTTPRedirectHandler):
 
 def _apri_normale(richiesta: urllib.request.Request, tempo: float):
     return urllib.request.build_opener(_NessunReindirizzamento).open(richiesta, timeout=tempo)
+
+
+def scarica_anteprima(url: str, apri=_apri_normale) -> bytes:
+    """
+    L'immagine d'anteprima di una diretta. Solo https dei siti delle due piattaforme, nessun reindirizzamento e MAI il
+    codice del dispositivo (non è una chiamata al servizio). Errori: `anteprima_non_valida`, `risposta_troppo_grande`.
+    """
+    parti = urllib.parse.urlsplit(url or "")
+    host = (parti.hostname or "").lower()
+    if parti.scheme != "https" or parti.username or not any(host == s or host.endswith("." + s) for s in SITI_ANTEPRIMA):
+        raise ErroreServizio("anteprima_non_valida")
+    try:
+        with apri(urllib.request.Request(url, headers={"User-Agent": "iyokai-desktop"}), 15) as risposta:
+            grezzo = risposta.read(MAX_ANTEPRIMA + 1)
+    except (urllib.error.URLError, OSError, TimeoutError):
+        raise ErroreServizio("rete_non_raggiungibile") from None
+    if len(grezzo) > MAX_ANTEPRIMA:
+        raise ErroreServizio("risposta_troppo_grande")
+    return grezzo
 
 
 class Servizio:
@@ -146,3 +167,28 @@ class Servizio:
             if "esito" in errore.extra:
                 return str(errore.extra["esito"])
             raise
+
+    # ------------------------------------------------ hub degli streamer (D158)
+    def streamer(self, piattaforma: str, categoria: str = "", pagina: int = 1) -> dict:
+        """Le dirette (a pagine da 24); alla prima pagina senza categoria anche `iyokai`."""
+        return self._chiama("GET", "/api/desktop/streamer", {"piattaforma": piattaforma, "categoria": categoria or None, "pagina": pagina})
+
+    def streamer_categorie(self, piattaforma: str) -> list[dict]:
+        return self._chiama("GET", "/api/desktop/streamer/categorie", {"piattaforma": piattaforma}).get("categorie", [])
+
+    def streamer_cerca(self, testo: str) -> list[dict]:
+        return self._chiama("GET", "/api/desktop/streamer/cerca", {"q": testo}).get("risultati", [])
+
+    def streamer_preferiti(self) -> list[dict]:
+        return self._chiama("GET", "/api/desktop/streamer/preferiti").get("preferiti", [])
+
+    def streamer_aggiungi_preferito(self, piattaforma: str, canale: str) -> str:
+        """«ok» o «gia». Con 50 preferiti il servizio risponde `preferiti_pieni`."""
+        return str(self._chiama("POST", "/api/desktop/streamer/preferiti", corpo={"piattaforma": piattaforma, "canale": canale}).get("esito"))
+
+    def streamer_togli_preferito(self, piattaforma: str, canale: str) -> None:
+        self._chiama("DELETE", "/api/desktop/streamer/preferiti", corpo={"piattaforma": piattaforma, "canale": canale})
+
+    def streamer_guarda(self, piattaforma: str, canale: str) -> dict:
+        """`pagina` (la pagina nostra del pannello da aprire) e `apri` (il canale sul sito della piattaforma)."""
+        return self._chiama("GET", "/api/desktop/streamer/guarda", {"piattaforma": piattaforma, "canale": canale})
