@@ -21,7 +21,7 @@ from discord.ext import commands
 from core.coin_games_logic import Esito, gioca_carta, gioca_roulette, gioca_scala, SEMI, VALORI
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.leveling_logic import controlla_puntata
 from core.moneta_server import aggiungi_moneta
 from core.repositories.economia_repo import economia_repo
@@ -51,7 +51,7 @@ async def esegui_partita(interaction: discord.Interaction, gioco: str, titolo: s
         await interaction.response.send_message(await testo_per(interaction, "ping_questo_modulo_non_attivo_su"), ephemeral=True)
         return
     impostazioni = (await leveling_settings_repo.get_config(guild.id)).impostazioni
-    motivo = controlla_puntata(puntata, impostazioni)
+    motivo = controlla_puntata(puntata, impostazioni, await lingua_interazione(interaction))
     if motivo is not None:
         await interaction.response.send_message(f"❌ {motivo}", ephemeral=True)
         return
@@ -81,9 +81,11 @@ async def esegui_partita(interaction: discord.Interaction, gioco: str, titolo: s
         verdetto, colore = "🤝 =", discord.Color.light_grey()
     else:
         verdetto, colore = f"💸 -**{puntata}** {moneta}", discord.Color.red()
+    lingua = await lingua_interazione(interaction, pubblica=True)  # il messaggio lo vedono tutti: decide il server
+    nome_gioco = t(f"eco_titolo_{gioco}", lingua)
     embed = discord.Embed(
-        title=f"{titolo} — {puntata}",
-        description=await testo_per(interaction, "fun_giochi_monete_saldo", pubblica=True, descrizione=esito.descrizione, verdetto=verdetto, saldo=saldo, moneta=moneta),
+        title=f"{titolo if nome_gioco.startswith('eco_titolo_') else nome_gioco} — {puntata}",
+        description=await testo_per(interaction, "fun_giochi_monete_saldo", pubblica=True, descrizione=esito.testo(lingua), verdetto=verdetto, saldo=saldo, moneta=moneta),
         color=colore,
     )
     embed.set_footer(text=await testo_per(interaction, "gm_avviso", pubblica=True))

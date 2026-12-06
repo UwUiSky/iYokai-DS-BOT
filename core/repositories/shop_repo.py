@@ -422,10 +422,11 @@ class ShopRepository:
                     # ECO-058: l'oggetto senza ruolo né riga resta all'utente, nella stessa transazione.
                     if item.role_id is None and not riga_oggetto["list_item"]:
                         await conn.execute(
-                            "INSERT INTO economia_inventario (guild_id, user_id, item_id, quantita) "
-                            "VALUES ($1, $2, $3, 1) ON CONFLICT (guild_id, user_id, item_id) "
-                            "DO UPDATE SET quantita = economia_inventario.quantita + 1",
-                            guild_id, user_id, item.id,
+                            "INSERT INTO economia_inventario (guild_id, user_id, item_id, quantita, pagato_min) "
+                            "VALUES ($1, $2, $3, 1, $4) ON CONFLICT (guild_id, user_id, item_id) "
+                            "DO UPDATE SET quantita = economia_inventario.quantita + 1, "
+                            "pagato_min = LEAST(economia_inventario.pagato_min, EXCLUDED.pagato_min)",
+                            guild_id, user_id, item.id, prezzo,
                         )
                     return Acquisto(EsitoAcquisto.RIUSCITO, purchase_id, riga, scade, prezzo, con_offerta)
         except _Esaurito:

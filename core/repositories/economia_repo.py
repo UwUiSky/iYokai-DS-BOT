@@ -155,27 +155,46 @@ class EconomiaRepository:
         async with self._pool.acquire() as conn:
             async with conn.transaction():
                 esito = await conn.execute(
-                    "UPDATE leveling_totals SET coins_total = 0, last_daily_at = NULL, last_work_at = NULL "
-                    "WHERE guild_id = $1 AND (coins_total <> 0 OR last_daily_at IS NOT NULL OR last_work_at IS NOT NULL)",
+                    "UPDATE leveling_totals SET coins_total = 0, banca_total = 0, last_daily_at = NULL, last_work_at = NULL "
+                    "WHERE guild_id = $1 AND (coins_total <> 0 OR banca_total <> 0 OR last_daily_at IS NOT NULL "
+                    "OR last_work_at IS NOT NULL)",
                     guild_id,
                 )
                 toccati = int(esito.split()[-1])
                 await conn.execute("UPDATE leveling_activity SET coins = 0 WHERE guild_id = $1 AND coins <> 0", guild_id)
                 await conn.execute("DELETE FROM economia_premi_periodici WHERE guild_id = $1", guild_id)
+                # Deposito, partite aperte e offerte del mercato: chiusi senza restituire monete (il reset non si aggira).
+                await conn.execute("DELETE FROM economia_depositi WHERE guild_id = $1", guild_id)
+                await conn.execute("DELETE FROM economia_partite_aperte WHERE guild_id = $1", guild_id)
+                await conn.execute(
+                    "DELETE FROM economia_mercato_offerte WHERE annuncio_id IN (SELECT id FROM economia_mercato WHERE guild_id = $1)",
+                    guild_id,
+                )
                 return toccati
 
     async def cancella_saldo(self, guild_id: int, user_id: int) -> int:
-        """ECO-014: chi esce perde il saldo (se il server lo ha scelto). Restituisce le monete tolte."""
-        return int(
-            await self._pool.fetchval(
-                "WITH v AS (SELECT coins_total FROM leveling_totals WHERE guild_id = $1 AND user_id = $2 FOR UPDATE), "
-                "u AS (UPDATE leveling_totals SET coins_total = 0 WHERE guild_id = $1 AND user_id = $2) "
-                "SELECT COALESCE((SELECT coins_total FROM v), 0)",
-                guild_id,
-                user_id,
-            )
-            or 0
-        )
+        """
+        ECO-014: chi esce perde il saldo (se il server lo ha scelto), con banca, deposito vincolato, partite aperte e
+        offerte del mercato: tutto nella stessa transazione, senza restituire monete. Restituisce le monete tolte.
+        """
+        async with self._pool.acquire() as conn:
+            async with conn.transaction():
+                tolte = await conn.fetchval(
+                    "WITH v AS (SELECT coins_total FROM leveling_totals WHERE guild_id = $1 AND user_id = $2 FOR UPDATE), "
+                    "u AS (UPDATE leveling_totals SET coins_total = 0, banca_total = 0 WHERE guild_id = $1 AND user_id = $2) "
+                    "SELECT COALESCE((SELECT coins_total FROM v), 0)",
+                    guild_id,
+                    user_id,
+                )
+                await conn.execute("DELETE FROM economia_depositi WHERE guild_id = $1 AND user_id = $2", guild_id, user_id)
+                await conn.execute("DELETE FROM economia_partite_aperte WHERE guild_id = $1 AND user_id = $2", guild_id, user_id)
+                await conn.execute(
+                    "DELETE FROM economia_mercato_offerte o USING economia_mercato m "
+                    "WHERE o.annuncio_id = m.id AND m.guild_id = $1 AND o.offerente = $2",
+                    guild_id,
+                    user_id,
+                )
+                return int(tolte or 0)
 
     async def statistiche(self, guild_id: int) -> StatisticheEconomia:
         """ECO-008: monete in giro, persone con monete, massimo, mediana, quota dei primi 10, cassa."""
@@ -285,11 +304,12 @@ class EconomiaRepository:
         """
         async with self._pool.acquire() as conn:
             async with conn.transaction():
+                # Ultimo resto: se il tetto non è multiplo si dà quel che manca e l'evento si chiude da solo.
                 riga = await conn.fetchrow(
-                    "UPDATE economia_eventi SET distribuito = distribuito + per_messaggio, "
-                    "attivo = (distribuito + per_messaggio < tetto) "
-                    "WHERE guild_id = $1 AND channel_id = $2 AND attivo AND distribuito + per_messaggio <= tetto "
-                    "RETURNING per_messaggio",
+                    "WITH v AS (SELECT id, LEAST(per_messaggio, tetto - distribuito) AS dare FROM economia_eventi "
+                    "WHERE guild_id = $1 AND channel_id = $2 AND attivo AND distribuito < tetto FOR UPDATE) "
+                    "UPDATE economia_eventi e SET distribuito = e.distribuito + v.dare, "
+                    "attivo = (e.distribuito + v.dare < e.tetto) FROM v WHERE e.id = v.id RETURNING v.dare AS per_messaggio",
                     guild_id, channel_id,
                 )
                 if riga is None:

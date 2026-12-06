@@ -22,7 +22,7 @@ from cogs.fun.sfide import SG_SFIDE
 from core import battaglia_logic as bl
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, testo_per
 from core.leveling_logic import controlla_puntata
 from core.repositories.battaglie_repo import battaglie_repo
 from core.repositories.leveling_settings_repo import leveling_settings_repo
@@ -269,7 +269,7 @@ class BattagliaCog(CogConGruppi, commands.Cog):
             if not await db.is_module_active_for_guild(guild.id, "leveling"):
                 await interaction.response.send_message(await testo_per(interaction, "ping_questo_modulo_non_attivo_su"), ephemeral=True)
                 return
-            motivo = controlla_puntata(puntata, i)
+            motivo = controlla_puntata(puntata, i, await lingua_interazione(interaction))
             if motivo is not None:
                 await interaction.response.send_message(f"❌ {motivo}", ephemeral=True)
                 return

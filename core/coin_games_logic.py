@@ -11,7 +11,7 @@ Funzioni coperte: SPEC §23.16 (NF-40)
 from __future__ import annotations
 
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from itertools import product
 
 LATI_MONETINA = ("testa", "croce")
@@ -22,6 +22,9 @@ PUNTATA_MASSIMA = 10_000
 ATTESA_TRA_PARTITE_SECONDI = 5
 
 
+_TERMINI = frozenset({"lato", "colore", "seme", "scelta", "bot", "esito"})  # valori tradotti con eco_term_*
+
+
 @dataclass(frozen=True)
 class Esito:
     """`restituzione`: le monete che tornano al giocatore (0 = persa, uguale alla puntata = pari)."""
@@ -29,6 +32,17 @@ class Esito:
     descrizione: str
     restituzione: int
     puntata: int
+    chiave: str = ""  # chiave in locales/ della frase dell'esito; `descrizione` è il ripiego in italiano
+    valori: dict = field(default_factory=dict, compare=False)
+
+    def testo(self, lingua: str = "it") -> str:
+        """La frase dell'esito nella lingua di chi legge (termini come «testa» o «rosso» tradotti a parte)."""
+        if not self.chiave:
+            return self.descrizione
+        from core.i18n import t
+
+        valori = {k: (t(f"eco_term_{v}", lingua) if k in _TERMINI and isinstance(v, str) else v) for k, v in self.valori.items()}
+        return t(self.chiave, lingua, **valori)
 
     @property
     def vinto(self) -> bool:
@@ -52,6 +66,8 @@ def gioca_monetina(scelta: str, puntata: int, rng: random.Random) -> Esito:
         descrizione=f"🪙 È uscita **{uscito}**.",
         restituzione=puntata * 2 if uscito == scelta else 0,
         puntata=puntata,
+        chiave="eco_esito_monetina",
+        valori={"lato": uscito},
     )
 
 
@@ -65,7 +81,8 @@ def gioca_dadi(puntata: int, rng: random.Random) -> Esito:
     else:
         restituzione = 0
     return Esito(
-        descrizione=f"🎲 Tu **{tuo}**, il bot **{suo}**.", restituzione=restituzione, puntata=puntata
+        descrizione=f"🎲 Tu **{tuo}**, il bot **{suo}**.", restituzione=restituzione, puntata=puntata,
+        chiave="eco_esito_dadi", valori={"tuo": tuo, "suo": suo},
     )
 
 
@@ -149,6 +166,8 @@ def gioca_roulette(scelta: str, puntata: int, rng: random.Random, numero: int | 
         descrizione=f"🎡 È uscito il **{uscito}** ({colore}).",
         restituzione=puntata * SCOMMESSE_ROULETTE[scelta] if vinto else 0,
         puntata=puntata,
+        chiave="eco_esito_roulette",
+        valori={"uscito": uscito, "colore": colore},
     )
 
 
@@ -172,6 +191,8 @@ def gioca_carta(tipo: str, scelta: str, puntata: int, rng: random.Random) -> Esi
         descrizione=f"🃏 È uscito **{valore} di {seme}** ({colore}).",
         restituzione=puntata * PAGAMENTI_CARTA[tipo] // 10 if uscito == scelta else 0,
         puntata=puntata,
+        chiave="eco_esito_carta",
+        valori={"valore": valore, "seme": seme, "colore": colore},
     )
 
 
@@ -190,6 +211,8 @@ def gioca_scala(puntata: int, rng: random.Random) -> Esito:
                 descrizione=f"🪜 Gradino **{indice + 1}** su {len(GRADINI_SCALA)}.",
                 restituzione=puntata * decimi // 10,
                 puntata=puntata,
+                chiave="eco_esito_scala",
+                valori={"n": indice + 1, "tot": len(GRADINI_SCALA)},
             )
     raise AssertionError("pesi della scala sbagliati")
 
@@ -213,4 +236,5 @@ def gioca_rps(scelta: str, puntata: int, rng: random.Random) -> Esito:
         restituzione, testo = puntata * 19 // 10, "vittoria"
     else:
         restituzione, testo = 0, "sconfitta"
-    return Esito(descrizione=f"✊ Tu **{scelta}**, il bot **{bot}**: {testo}.", restituzione=restituzione, puntata=puntata)
+    return Esito(descrizione=f"✊ Tu **{scelta}**, il bot **{bot}**: {testo}.", restituzione=restituzione, puntata=puntata,
+                 chiave="eco_esito_rps", valori={"scelta": scelta, "bot": bot, "esito": testo})

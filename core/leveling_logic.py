@@ -828,13 +828,15 @@ def bonus_serie(serie_dopo: int, per_giorno: int, massimo_giorni: int) -> int:
     return per_giorno * min(serie_dopo - 1, max(0, massimo_giorni))
 
 
-def controlla_puntata(puntata: int, impostazioni: "LevelingSettings") -> str | None:
-    """ECO-021: None se la puntata va bene, altrimenti il motivo (testo breve)."""
+def controlla_puntata(puntata: int, impostazioni: "LevelingSettings", lingua: str = "it") -> str | None:
+    """ECO-021: None se la puntata va bene, altrimenti il motivo (testo breve, nella lingua di chi legge)."""
+    from core.i18n import t
+
     minimo, massimo = impostazioni.puntata_min, impostazioni.puntata_max
     if puntata < max(1, minimo):
-        return f"La puntata minima è {max(1, minimo)}."
+        return t("eco_puntata_min", lingua, valore=max(1, minimo))
     if puntata > massimo:
-        return f"La puntata massima è {massimo}."
+        return t("eco_puntata_max", lingua, valore=massimo)
     return None
 
 

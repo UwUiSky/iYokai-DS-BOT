@@ -65,3 +65,31 @@ async def test_cassa_che_non_basta_e_nessun_partecipante_e_blacklist(r):
     bot = fake_interaction(guild=fake_guild(G), user=fake_member(7, bot=True))
     await RiffaView(G, 10, 5, "coin", 1).partecipa.callback(bot)
     assert bot.response.send_message.await_args.kwargs["ephemeral"] is True
+
+
+@pytest.mark.asyncio
+async def test_annuncio_del_vincitore_sul_messaggio_del_canale_non_sul_token_scaduto(r):
+    """EC1-6: oltre 15 minuti il token dell'interazione è scaduto: si modifica il messaggio nel canale."""
+    await r.cassa.deposit(G, 100, "test")
+    v = RiffaView(G, 60, 5, "coin", 1)
+    v.messaggio = fake_interaction(guild=fake_guild(G), user=fake_member(1))
+    v.messaggio.edit_original_response = AsyncMock(side_effect=AssertionError("token scaduto"))
+    v.annuncio = SimpleNamespace(edit=AsyncMock())
+    v.iscritti = {7}
+    await v.on_timeout()
+    v.annuncio.edit.assert_awaited_once()
+    assert "<@7>" in v.annuncio.edit.await_args.kwargs["content"]
+
+
+@pytest.mark.asyncio
+async def test_errore_nell_annuncio_finisce_nel_log(r, caplog):
+    import discord
+
+    await r.cassa.deposit(G, 100, "test")
+    v = RiffaView(G, 60, 5, "coin", 1)
+    v.messaggio = fake_interaction(guild=fake_guild(G), user=fake_member(1))
+    v.annuncio = SimpleNamespace(edit=AsyncMock(side_effect=discord.HTTPException(SimpleNamespace(status=500, reason="x"), "boom")))
+    v.iscritti = {7}
+    with caplog.at_level("WARNING", logger="iyokai.riffa"):
+        await v.on_timeout()
+    assert any("annuncio" in m.lower() for m in caplog.messages)

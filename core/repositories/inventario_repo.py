@@ -16,8 +16,13 @@ import asyncpg
 
 from datetime import datetime, timezone
 
+from core.negozio_logic import prezzo_con_sconto
 from core.leveling_logic import prezzo_rivendita, tasso_del_giorno
 from core.repositories.leveling_repo import add_coins_in
+
+
+class _NienteDaPagare(Exception):
+    pass
 
 
 class Esito(str, Enum):
@@ -49,6 +54,15 @@ _TOGLI_UNO = (
 _METTI_UNO = (
     "INSERT INTO economia_inventario (guild_id, user_id, item_id, quantita) VALUES ($1, $2, $3, 1) "
     "ON CONFLICT (guild_id, user_id, item_id) DO UPDATE SET quantita = economia_inventario.quantita + 1"
+)
+_TOGLI_UNO_PAGATO = (
+    "UPDATE economia_inventario SET quantita = quantita - 1 "
+    "WHERE guild_id = $1 AND user_id = $2 AND item_id = $3 AND quantita > 0 RETURNING quantita, pagato_min"
+)
+_METTI_UNO_PAGATO = (
+    "INSERT INTO economia_inventario (guild_id, user_id, item_id, quantita, pagato_min) VALUES ($1, $2, $3, 1, $4) "
+    "ON CONFLICT (guild_id, user_id, item_id) DO UPDATE SET quantita = economia_inventario.quantita + 1, "
+    "pagato_min = LEAST(economia_inventario.pagato_min, EXCLUDED.pagato_min)"
 )
 _PULISCI = "DELETE FROM economia_inventario WHERE guild_id = $1 AND user_id = $2 AND item_id = $3 AND quantita <= 0"
 
@@ -125,32 +139,45 @@ class InventarioRepository:
                     "AND user_id = ANY($3::bigint[]) ORDER BY user_id FOR UPDATE",
                     guild_id, item_id, [da, a],
                 )
-                if await conn.fetchval(_TOGLI_UNO, guild_id, da, item_id) is None:
+                riga = await conn.fetchrow(_TOGLI_UNO_PAGATO, guild_id, da, item_id)
+                if riga is None:
                     return Esito.NON_HAI
                 await conn.execute(_PULISCI, guild_id, da, item_id)
-                await conn.execute(_METTI_UNO, guild_id, a, item_id)
+                await conn.execute(_METTI_UNO_PAGATO, guild_id, a, item_id, riga["pagato_min"])  # il prezzo pagato segue il pezzo
                 return Esito.FATTO
 
     async def vendi(self, guild_id: int, user_id: int, item_id: int) -> Rivendita:
         """
-        ECO-072: rivende un pezzo per metà del prezzo di oggi. Pezzo tolto e monete date nella
+        ECO-072: rivende un pezzo sul prezzo davvero pagato (mai sopra il prezzo pieno). Pezzo tolto e monete date nella
         stessa transazione; senza pezzo nessuna moneta nasce. Non conta nella classifica.
         """
-        async with self._pool.acquire() as conn:
-            async with conn.transaction():
-                prezzo = await conn.fetchval(
-                    "SELECT price FROM shop_items WHERE id = $1 AND guild_id = $2 FOR SHARE", item_id, guild_id
-                )
-                if prezzo is None:
-                    return Rivendita(Esito.NON_HAI)
-                monete = prezzo_rivendita(prezzo, tasso_del_giorno(guild_id, datetime.now(timezone.utc).date()))  # ECO-082
-                if monete <= 0:
-                    return Rivendita(Esito.NIENTE_DA_PAGARE)
-                if await conn.fetchval(_TOGLI_UNO, guild_id, user_id, item_id) is None:
-                    return Rivendita(Esito.NON_HAI)
-                await conn.execute(_PULISCI, guild_id, user_id, item_id)
-                saldo = await add_coins_in(conn, guild_id, user_id, monete, classifica=False)
-                return Rivendita(Esito.FATTO, monete, saldo)
+        try:
+            async with self._pool.acquire() as conn:
+                async with conn.transaction():
+                    prezzo = await conn.fetchval(
+                        "SELECT price FROM shop_items WHERE id = $1 AND guild_id = $2 FOR SHARE", item_id, guild_id
+                    )
+                    if prezzo is None:
+                        return Rivendita(Esito.NON_HAI)
+                    riga = await conn.fetchrow(_TOGLI_UNO_PAGATO, guild_id, user_id, item_id)
+                    if riga is None:
+                        return Rivendita(Esito.NON_HAI)
+                    # Mai sopra quanto è stato pagato; senza prezzo noto, il minimo tra oggi (offerta attiva) e prezzo pieno.
+                    base = min(prezzo, riga["pagato_min"]) if riga["pagato_min"] is not None else prezzo
+                    if riga["pagato_min"] is None:
+                        sconto = await conn.fetchval(
+                            "SELECT max(sconto_pct) FROM economia_offerte WHERE guild_id = $1 AND item_id = $2 AND scade_at > now()",
+                            guild_id, item_id,
+                        )
+                        base = min(base, prezzo_con_sconto(prezzo, sconto))
+                    monete = prezzo_rivendita(base, tasso_del_giorno(guild_id, datetime.now(timezone.utc).date()))  # ECO-082
+                    if monete <= 0:
+                        raise _NienteDaPagare
+                    await conn.execute(_PULISCI, guild_id, user_id, item_id)
+                    saldo = await add_coins_in(conn, guild_id, user_id, monete, classifica=False)
+                    return Rivendita(Esito.FATTO, monete, saldo)
+        except _NienteDaPagare:
+            return Rivendita(Esito.NIENTE_DA_PAGARE)
 
     async def azzera_server(self, guild_id: int) -> int:
         """ECO-086: svuota tutti gli inventari del server. Restituisce le righe tolte."""

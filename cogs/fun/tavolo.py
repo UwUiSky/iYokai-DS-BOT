@@ -3,8 +3,8 @@ cogs/fun/tavolo.py
 ==================
 Tris e forza 4 tra due utenti, anche con una puntata (/giochi sfide tris, forza4). Lo sfidato accetta con un
 bottone che solo lui può premere; con la puntata le monete di entrambi vengono tolte all'accettazione
-(partite aperte in core/repositories/partite_repo.py) e chiuse una per una a fine partita: prima chi perde,
-poi chi vince, così un errore a metà non crea monete. Chi non muove entro 2 minuti perde.
+(partite aperte in core/repositories/partite_repo.py, `apri_gruppo`) e chiuse insieme a fine partita
+(`chiudi_gruppo`, una transazione sola: nessuna moneta nasce da un errore a metà). Chi non muove entro 2 minuti perde.
 Funzioni coperte: ECO-107, ECO-108, ECO-109
 Dipende da: core/tavolo_logic.py
 """
@@ -20,7 +20,7 @@ from discord.ext import commands
 from cogs.fun.sfide import SG_SFIDE
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.leveling_logic import controlla_puntata
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.repositories.sociale_repo import sociale_repo
@@ -37,20 +37,21 @@ POSTA_MASSIMA = 100_000
 
 
 class TavoloView(BaseView):
-    def __init__(self, gioco: str, guild_id: int, a: discord.Member, b: discord.Member, puntata: int, moneta: str) -> None:
+    def __init__(self, gioco: str, guild_id: int, a: discord.Member, b: discord.Member, puntata: int, moneta: str, lingua: str = "it") -> None:
         super().__init__(timeout=120)
+        self.lingua = lingua
         self.gioco, self.guild_id, self.giocatori, self.puntata, self.moneta = gioco, guild_id, {1: a, 2: b}, puntata, moneta
         self.turno = 1
         self.fase = "attesa"  # attesa -> in_corso -> fine
         self.griglia = nuova_griglia(3, 3) if gioco == "tris" else nuova_griglia(RIGHE_F4, COLONNE_F4)
-        self.partite: dict[int, int] = {}
+        self.aperte = False  # le due puntate sono nel database
         self.messaggio: discord.Interaction | None = None
         self._costruisci_attesa()
 
     # ---------------------------------------------------------------- schermate
     def _costruisci_attesa(self) -> None:
         self.clear_items()
-        for etichetta, stile, funzione in (("Accetta", discord.ButtonStyle.success, self._accetta), ("Rifiuta", discord.ButtonStyle.danger, self._rifiuta)):
+        for etichetta, stile, funzione in ((t("tav_btn_accetta", self.lingua), discord.ButtonStyle.success, self._accetta), (t("tav_btn_rifiuta", self.lingua), discord.ButtonStyle.danger, self._rifiuta)):
             b = discord.ui.Button(label=etichetta, style=stile)
             b.callback = funzione
             self.add_item(b)
@@ -74,8 +75,9 @@ class TavoloView(BaseView):
     def tavolo(self) -> str:
         segni = SEGNI_TRIS if self.gioco == "tris" else SEGNI
         a, b = self.giocatori[1], self.giocatori[2]
-        posta = f" · posta {self.puntata} {self.moneta}" if self.puntata else ""
-        return f"{segni[1]} {a.mention} contro {segni[2]} {b.mention}{posta}\n{testo_griglia(self.griglia, segni)}"
+        posta = t("tav_posta", self.lingua, puntata=self.puntata, moneta=self.moneta) if self.puntata else ""
+        riga = t("tav_titolo", self.lingua, sa=segni[1], a=a.mention, sb=segni[2], b=b.mention, posta=posta)
+        return f"{riga}\n{testo_griglia(self.griglia, segni)}"
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         if not await super().interaction_check(interaction):
@@ -104,20 +106,21 @@ class TavoloView(BaseView):
         self.fase = "apertura"
         if self.puntata:
             attesa = (await leveling_settings_repo.get_config(self.guild_id)).impostazioni.attesa_gioco
-            for n in (1, 2):
-                ap = await partite_repo.apri(self.guild_id, self.giocatori[n].id, self.gioco, self.puntata, attesa)
-                if ap.esito is not EsitoApertura.APERTA:
-                    for pid, utente in self.partite.items():  # restituisce quanto già tolto
-                        await partite_repo.chiudi(pid, self.guild_id, utente, self.puntata)
-                    self.fase = "fine"
-                    self.stop()
-                    chiave = "tav_non_puo" if ap.esito is not EsitoApertura.POCHE else "tav_poche"
-                    await interaction.response.edit_message(
-                        content=await testo_per(interaction, chiave, chi=self.giocatori[n].mention, moneta=self.moneta, pubblica=True),
-                        view=None, allowed_mentions=NESSUNA_MENZIONE,
-                    )
-                    return
-                self.partite[ap.partita_id] = self.giocatori[n].id
+            # Le due puntate si aprono nella stessa transazione: se una non si può, non si toglie niente a nessuno.
+            esito, chi = await partite_repo.apri_gruppo(
+                self.guild_id, [self.giocatori[1].id, self.giocatori[2].id], self.gioco, self.puntata, attesa
+            )
+            if esito is not EsitoApertura.APERTA:
+                self.fase = "fine"
+                self.stop()
+                nome = self.giocatori[1] if chi == self.giocatori[1].id else self.giocatori[2]
+                chiave = "tav_non_puo" if esito is not EsitoApertura.POCHE else "tav_poche"
+                await interaction.response.edit_message(
+                    content=await testo_per(interaction, chiave, chi=nome.mention, moneta=self.moneta, pubblica=True),
+                    view=None, allowed_mentions=NESSUNA_MENZIONE,
+                )
+                return
+            self.aperte = True
         self.fase = "in_corso"
         self._costruisci_gioco()
         await interaction.response.edit_message(content=await testo_per(interaction, "fun_tavolo_tocca_a", tavolo=self.tavolo(), mention=self.giocatori[self.turno].mention), view=self,
@@ -160,18 +163,19 @@ class TavoloView(BaseView):
             return
         self.fase = "fine"
         self.stop()
-        if self.puntata and self.partite:
-            ordine = sorted(self.partite.items(), key=lambda kv: kv[1] == (self.giocatori[vincitore].id if vincitore else 0))
-            for pid, utente in ordine:  # prima chi perde (0), poi chi vince (doppio); pari: ognuno la sua
-                ritorno = self.puntata if not vincitore else (self.puntata * 2 if utente == self.giocatori[vincitore].id else 0)
-                try:
-                    await partite_repo.chiudi(pid, self.guild_id, utente, ritorno)
-                except Exception:
-                    logger.exception("Chiusura della partita %s non riuscita", pid)
+        if self.puntata and self.aperte:
+            if vincitore:  # chi vince incassa il doppio, chi perde niente; pari: ognuno la sua puntata. Tutto insieme.
+                rest = {g.id: (self.puntata * 2 if g is self.giocatori[vincitore] else 0) for g in self.giocatori.values()}
+            else:
+                rest = {g.id: self.puntata for g in self.giocatori.values()}
+            try:
+                await partite_repo.chiudi_gruppo(self.guild_id, self.gioco, rest)
+            except Exception:
+                logger.exception("Chiusura delle partite di %s non riuscita", self.gioco)
         for b in self.children:
             b.disabled = True
         origine = interaction or self.messaggio
-        esito = f"🏆 Vince {self.giocatori[vincitore].mention}!" if vincitore else "🤝 Pareggio."
+        esito = t("tav_vince", self.lingua, vincitore=self.giocatori[vincitore].mention) if vincitore else t("tav_pareggio", self.lingua)
         testo = self.tavolo() + f"\n{esito} {motivo}"
         try:
             if interaction is not None:
@@ -183,7 +187,7 @@ class TavoloView(BaseView):
 
     async def on_timeout(self) -> None:
         if self.fase == "in_corso":
-            await self._fine(None, 3 - self.turno, "(tempo scaduto)")  # chi non muove perde
+            await self._fine(None, 3 - self.turno, t("tav_tempo_scaduto", self.lingua))  # chi non muove perde
         elif self.fase == "attesa":
             self.fase = "fine"
 
@@ -213,11 +217,11 @@ class TavoloCog(CogConGruppi, commands.Cog):
                     return
         i = (await leveling_settings_repo.get_config(guild.id)).impostazioni
         if puntata:
-            motivo = controlla_puntata(puntata, i)
+            motivo = controlla_puntata(puntata, i, await lingua_interazione(interaction))
             if motivo is not None:
                 await interaction.response.send_message(f"❌ {motivo}", ephemeral=True)
                 return
-        view = TavoloView(gioco, guild.id, interaction.user, membro, puntata, i.currency_name)
+        view = TavoloView(gioco, guild.id, interaction.user, membro, puntata, i.currency_name, await lingua_interazione(interaction, pubblica=True))
         view.messaggio = interaction
         await interaction.response.send_message(
             await testo_per(interaction, "tav_sfida", sfidante=interaction.user.mention, sfidato=membro.mention, gioco=gioco, posta=puntata, moneta=i.currency_name, pubblica=True),
