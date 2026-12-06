@@ -8796,5 +8796,6 @@
   "backup_chat_riep_annullata": "⏹️ 복원이 취소되었습니다. 이미 보낸 메시지는 남습니다.",
   "backup_chat_riep_saltati": "⏭️ 비어 있어 건너뜀: {n}",
   "backup_chat_riep_falliti": "⚠️ 보내지 못함: {n}",
-  "backup_chat_riep_allegati": "📎 만료되었거나 너무 큰 첨부 파일, 카드로만 남김: {n}"
+  "backup_chat_riep_allegati": "📎 만료되었거나 너무 큰 첨부 파일, 카드로만 남김: {n}",
+  "restore_web_riprova_tra_poco": "Discord에서 속도를 줄이라고 요청했습니다. 잠시 후 같은 링크로 다시 시도해 주세요."
 }

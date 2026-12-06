@@ -8796,5 +8796,6 @@
   "backup_chat_riep_annullata": "⏹️ Wiederherstellung abgebrochen: bereits gesendete Nachrichten bleiben.",
   "backup_chat_riep_saltati": "⏭️ Leer, übersprungen: {n}",
   "backup_chat_riep_falliti": "⚠️ Nicht gesendet: {n}",
-  "backup_chat_riep_allegati": "📎 Abgelaufene oder zu große Anhänge, nur als Karte erhalten: {n}"
+  "backup_chat_riep_allegati": "📎 Abgelaufene oder zu große Anhänge, nur als Karte erhalten: {n}",
+  "restore_web_riprova_tra_poco": "Discord bittet uns, langsamer zu machen: Versuche es gleich noch einmal mit demselben Link."
 }

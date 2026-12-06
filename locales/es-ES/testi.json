@@ -8796,5 +8796,6 @@
   "backup_chat_riep_annullata": "⏹️ Restauración cancelada: los mensajes ya enviados se quedan.",
   "backup_chat_riep_saltati": "⏭️ Vacíos, omitidos: {n}",
   "backup_chat_riep_falliti": "⚠️ No enviados: {n}",
-  "backup_chat_riep_allegati": "📎 Adjuntos caducados o demasiado grandes, solo como ficha: {n}"
+  "backup_chat_riep_allegati": "📎 Adjuntos caducados o demasiado grandes, solo como ficha: {n}",
+  "restore_web_riprova_tra_poco": "Discord nos pide ir más despacio: vuelve a intentarlo en un momento con el mismo enlace."
 }

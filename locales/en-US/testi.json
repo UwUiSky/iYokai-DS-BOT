@@ -8796,5 +8796,6 @@
   "backup_chat_riep_annullata": "⏹️ Restore cancelled: the messages already sent stay.",
   "backup_chat_riep_saltati": "⏭️ Empty, skipped: {n}",
   "backup_chat_riep_falliti": "⚠️ Not sent: {n}",
-  "backup_chat_riep_allegati": "📎 Attachments expired or too large, kept only as a card: {n}"
+  "backup_chat_riep_allegati": "📎 Attachments expired or too large, kept only as a card: {n}",
+  "restore_web_riprova_tra_poco": "Discord is asking us to slow down: try again shortly from the same link."
 }

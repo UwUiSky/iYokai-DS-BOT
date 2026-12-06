@@ -20,6 +20,7 @@ import logging
 
 from aiohttp import web
 
+from core.i18n import t
 from core.redacted_access_log import RedactedAccessLogger
 from core.restore_oauth_logic import (
     RestoreState,
@@ -27,7 +28,7 @@ from core.restore_oauth_logic import (
     rilascia_nonce,
     riserva_nonce,
 )
-from core.restore_orchestrator import RestoreOrchestrator
+from core.restore_orchestrator import LimiteDiFrequenza, RestoreOrchestrator
 from core.role_safety import motivo_ruolo_automatico_non_assegnabile
 
 logger = logging.getLogger("iyokai.restore_web_server")
@@ -108,6 +109,9 @@ def build_app(
             risposta = await _completa_restore(stato, code)
             riuscito = risposta.status == 200
             return risposta
+        except LimiteDiFrequenza:
+            # Discord dice di rallentare: il link non si consuma e si può riprovare.
+            return _pagina_errore(t("restore_web_riprova_tra_poco", "it"), 503)
         finally:
             await rilascia_nonce(stato, consumato=riuscito)
 

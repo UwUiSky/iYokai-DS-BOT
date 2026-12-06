@@ -8796,5 +8796,6 @@
   "backup_chat_riep_annullata": "⏹️ Ricarica annullata: i messaggi già inviati restano.",
   "backup_chat_riep_saltati": "⏭️ Vuoti, saltati: {n}",
   "backup_chat_riep_falliti": "⚠️ Non inviati: {n}",
-  "backup_chat_riep_allegati": "📎 Allegati scaduti o troppo grandi, rimasti solo come scheda: {n}"
+  "backup_chat_riep_allegati": "📎 Allegati scaduti o troppo grandi, rimasti solo come scheda: {n}",
+  "restore_web_riprova_tra_poco": "Discord ci chiede di rallentare: riprova tra poco dallo stesso link."
 }

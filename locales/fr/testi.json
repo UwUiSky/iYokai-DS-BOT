@@ -8796,5 +8796,6 @@
   "backup_chat_riep_annullata": "⏹️ Restauration annulée : les messages déjà envoyés restent.",
   "backup_chat_riep_saltati": "⏭️ Vides, ignorés : {n}",
   "backup_chat_riep_falliti": "⚠️ Non envoyés : {n}",
-  "backup_chat_riep_allegati": "📎 Pièces jointes expirées ou trop lourdes, gardées seulement comme fiche : {n}"
+  "backup_chat_riep_allegati": "📎 Pièces jointes expirées ou trop lourdes, gardées seulement comme fiche : {n}",
+  "restore_web_riprova_tra_poco": "Discord nous demande de ralentir : réessaie dans un instant avec le même lien."
 }

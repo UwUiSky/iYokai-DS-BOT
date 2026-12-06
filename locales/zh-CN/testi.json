@@ -8796,5 +8796,6 @@
   "backup_chat_riep_annullata": "⏹️ 恢复已取消：已发送的消息会保留。",
   "backup_chat_riep_saltati": "⏭️ 内容为空，已跳过：{n}",
   "backup_chat_riep_falliti": "⚠️ 未发送：{n}",
-  "backup_chat_riep_allegati": "📎 附件已过期或过大，仅保留为卡片：{n}"
+  "backup_chat_riep_allegati": "📎 附件已过期或过大，仅保留为卡片：{n}",
+  "restore_web_riprova_tra_poco": "Discord 要求我们放慢速度：请稍后再用同一个链接重试。"
 }
