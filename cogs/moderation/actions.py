@@ -1107,6 +1107,9 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
     ) -> None:
         if not await ensure_module_enabled(interaction, MODULE_ACTIONS):
             return
+        # Come gli altri comandi: chi sta sotto non toglie il timeout a chi sta sopra.
+        if not await check_can_moderate(interaction, member):
+            return
 
         try:
             await member.timeout(None, reason="Timeout rimosso manualmente")

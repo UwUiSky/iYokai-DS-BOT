@@ -19,7 +19,7 @@ from cogs.moderation.channel_control import (
 )
 from core.database import db
 from core.scheduler import scheduler
-from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member, fake_text_channel
+from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member, fake_role, fake_text_channel
 
 SERVER = 100
 CANALE = 5005
@@ -165,10 +165,16 @@ async def test_untimeout_lascia_una_riga_nel_log_di_moderazione(monkeypatch):
     await db.set_module_active_for_guild(SERVER, MODULE_ACTIONS, True)
     log = AsyncMock()
     monkeypatch.setattr(actions, "post_to_mod_log", log)
-    server = fake_guild(SERVER, owner_id=1)
-    membro = fake_member(55)
+    # Gerarchia vera: bot in 20, moderatore in 10, bersaglio in 3 (il controllo deve passare).
+    bot = fake_member(999, bot=True, roles=[fake_role(role_id=20, position=20)])
+    server = fake_guild(SERVER, owner_id=1, me=bot)
+    moderatore = fake_member(7, roles=[fake_role(role_id=10, position=10)])
+    membro = fake_member(55, roles=[fake_role(role_id=3, position=3)])
+    for m in (moderatore, membro):
+        m.guild = server
+    server.get_member = MagicMock(side_effect=lambda i: {7: moderatore, 55: membro, 999: bot}.get(i))
     membro.timeout = AsyncMock()
-    interazione = fake_interaction(guild=server, user=fake_member(7))
+    interazione = fake_interaction(guild=server, user=moderatore)
     cog = actions.ModerationActionsCog(MagicMock())
 
     await cog.untimeout.callback(cog, interazione, membro)
