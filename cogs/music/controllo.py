@@ -20,6 +20,7 @@ from discord.ext import commands
 
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
+from core.music_indovina_logic import in_gioco
 from core.i18n import lingua_interazione, t, testo_per
 from core.music_cerca_view import CercaView, Risultato, risultati_da_tracce
 from core.music_dj_logic import parse_posizione, puo_toccare_brano
@@ -317,6 +318,9 @@ class MusicControlloCog(CogConGruppi, commands.Cog):
         musica = self._musica()
         player = await musica._giocatore_attivo(interaction) if musica else None
         if player is None:
+            return None
+        if in_gioco(interaction.guild.id):  # MUS-019: niente titoli durante «indovina la canzone»
+            await interaction.response.send_message(await testo_per(interaction, "indovina_in_corso_no_titoli"), ephemeral=True)
             return None
         if getattr(player, "current", None) is None:
             await interaction.response.send_message(

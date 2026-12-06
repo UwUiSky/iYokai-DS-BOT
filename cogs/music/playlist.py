@@ -22,6 +22,7 @@ from discord.ext import commands
 
 from core.allegati_cancello import leggi_allegato
 from core.command_groups import CogConGruppi, comando_di_gruppo
+from core.music_indovina_logic import in_gioco
 from core.i18n import testo_per
 from core.music_playlist_logic import (
     FILE_MAX_BYTE,
@@ -144,6 +145,9 @@ class MusicPlaylistCog(CogConGruppi, commands.Cog):
             return
         player = await musica._giocatore_attivo(interaction)
         if player is None:
+            return
+        if in_gioco(interaction.guild.id):  # MUS-019: niente titoli durante «indovina la canzone»
+            await interaction.response.send_message(await testo_per(interaction, "indovina_in_corso_no_titoli"), ephemeral=True)
             return
         brani, fuori = brani_da_coda(player.current, player.queue)
         if not brani:
@@ -628,6 +632,9 @@ class MusicPlaylistCog(CogConGruppi, commands.Cog):
             return
         player = await musica._giocatore_attivo(interaction)
         if player is None:
+            return
+        if in_gioco(interaction.guild.id):  # MUS-019: niente titoli durante «indovina la canzone»
+            await interaction.response.send_message(await testo_per(interaction, "indovina_in_corso_no_titoli"), ephemeral=True)
             return
         brani, _fuori = brani_da_coda(player.current, player.queue)
         brani, _doppioni = togli_doppioni(brani)

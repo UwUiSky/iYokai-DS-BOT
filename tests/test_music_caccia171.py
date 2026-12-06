@@ -159,3 +159,57 @@ def test_brano_http_importato_con_identifier_fuori_elenco_rifiutato():
         info = dict(buono, identifier=identifier)
         assert riferimenti_traccia(info) is None, identifier
     assert riferimenti_traccia(dict(buono, uri="https://host-mio.example/x.mp3")) is None
+
+
+# ---------------------------------------------------------------- voce 5
+def _segreta():
+    return SimpleNamespace(title="Titolo Segreto", author="x", length=1000, encoded="QAAA1", uri=None, extras=SimpleNamespace())
+
+
+@pytest.fixture
+def partita_aperta():
+    from core.music_indovina_logic import segna_in_gioco, togli_in_gioco
+
+    segna_in_gioco(900)
+    yield
+    togli_in_gioco(900)
+
+
+@pytest.mark.asyncio
+async def test_testo_non_rivela_il_brano_durante_il_gioco(monkeypatch, partita_aperta):
+    player = _player_richieste([], corrente=_t("Titolo Segreto", 2))
+    c, _m, i = _prepara(player, monkeypatch)
+    assert await c._player_per_testi(i) is None
+    assert "titol" in i.response.inviati[0].lower() or i.response.inviati  # risposta di rifiuto, nessun titolo
+    assert "Titolo Segreto" not in " ".join(i.response.inviati)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("nome", ["salva", "server_salva"])
+async def test_salva_playlist_non_rivela_il_brano_durante_il_gioco(monkeypatch, partita_aperta, nome):
+    import cogs.music.playlist as playlist_module
+
+    player = _player_richieste([], corrente=_segreta())
+    _c, musica, i = _prepara(player, monkeypatch, utente=_Persona(1, staff=True))
+    i.guild_id = 900
+    cog = playlist_module.MusicPlaylistCog(SimpleNamespace(get_cog=lambda n: musica))
+    salvate = AsyncMock()
+    monkeypatch.setattr(playlist_module.music_playlist_repo, "save", salvate)
+    monkeypatch.setattr(playlist_module.music_guild_playlist_repo, "save", salvate)
+    argomenti = {"nome": "mia"} if nome == "server_salva" else {"nome": "mia", "link": None}
+    await getattr(cog, nome).callback(cog, i, **argomenti)
+    salvate.assert_not_called()
+    assert i.response.inviati and "Titolo Segreto" not in " ".join(i.response.inviati)
+
+
+@pytest.mark.asyncio
+async def test_cuore_non_salva_durante_il_gioco(monkeypatch, partita_aperta):
+    player = _player_richieste([], corrente=_segreta())
+    _c, musica, i = _prepara(player, monkeypatch)
+    i.guild_id = 900
+    cog = _cog_richieste(musica, monkeypatch)
+    crea = AsyncMock()
+    monkeypatch.setattr(request_module.music_playlist_repo, "crea_vuota", crea)
+    testo = await cog.salva_preferito(i, player)
+    crea.assert_not_called()
+    assert "Titolo Segreto" not in testo and "salvat" not in testo.lower()

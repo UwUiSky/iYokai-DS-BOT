@@ -23,6 +23,7 @@ from discord.ext import commands
 
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
+from core.music_indovina_logic import in_gioco
 from core.i18n import lingua_interazione, lingua_risposta, t, testo_guild, testo_per
 from core.music_request_logic import (
     MODO_CODA,
@@ -376,6 +377,8 @@ class MusicRequestCog(CogConGruppi, commands.Cog):
 
     async def salva_preferito(self, interaction: discord.Interaction, player) -> str:
         """MUS-085: il brano in ascolto va nella playlist «Preferiti» di chi ha premuto il cuore."""
+        if in_gioco(interaction.guild_id or 0):  # MUS-019: niente titoli durante «indovina la canzone»
+            return await testo_per(interaction, "indovina_in_corso_no_titoli")
         if self.pausa_preferiti.resta(interaction.guild_id or 0, interaction.user.id) > 0:
             return await testo_per(interaction, "playlist_piano_un_attimo")
         self.pausa_preferiti.segna(interaction.guild_id or 0, interaction.user.id)
