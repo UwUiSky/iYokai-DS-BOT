@@ -84,3 +84,71 @@ async def test_regalo_porta_con_se_il_prezzo_pagato(r):
     await r.shop.buy_item(g, 1, item, prezzo_atteso=prezzo)
     await r.inv.regala(g, 1, 2, item.id)
     assert (await r.inv.vendi(g, 2, item.id)).monete == 500 * tasso // 100
+
+
+# ---------------------------------------------------------------- voce 2: azzeramento e uscita
+@pytest.fixture
+def e(clean_db):
+    from core.repositories.economia_repo import EconomiaRepository
+    from core.repositories.mercato_repo import MercatoRepository
+    from core.repositories.partite_repo import PartiteRepository
+    from core.repositories.rischio_repo import RischioRepository
+
+    p = lambda: clean_db  # noqa: E731
+    return SimpleNamespace(
+        eco=EconomiaRepository(p), ris=RischioRepository(p), par=PartiteRepository(p), mer=MercatoRepository(p),
+        lev=LevelingRepository(p), shop=ShopRepository(p), pool=clean_db,
+    )
+
+
+async def _tutto_aperto(e, g, u=1):
+    """1000 monete: 400 in banca, 300 nel deposito, 100 in una partita, 100 in un'offerta del mercato."""
+    await e.lev.add_coins(g, u, 1000)
+    await e.lev.add_coins(g, 99, 5)
+    assert await e.ris.deposita(g, u, 400) is not None
+    assert await e.ris.blocca(g, u, 300) == "ok"
+    assert (await e.par.apri(g, u, "tris", 100, 0)).partita_id
+    ann = await e.pool.fetchval(
+        "INSERT INTO economia_mercato (guild_id, venditore, item_id, quantita, prezzo, scade_at) "
+        "VALUES ($1, 99, 1, 1, 500, now() + interval '1 day') RETURNING id", g)
+    await e.pool.execute("INSERT INTO economia_mercato_offerte (annuncio_id, offerente, importo) VALUES ($1, $2, 100)", ann, u)
+    return ann
+
+
+async def _resta(e, g, u=1):
+    return {
+        "banca": (await e.ris.banca(g, u)).banca,
+        "deposito": await e.ris.deposito_di(g, u),
+        "partite": await e.pool.fetchval("SELECT count(*) FROM economia_partite_aperte WHERE guild_id = $1 AND user_id = $2", g, u),
+        "offerte": await e.pool.fetchval("SELECT count(*) FROM economia_mercato_offerte WHERE offerente = $1", u),
+    }
+
+
+@pytest.mark.asyncio
+async def test_azzera_economia_toglie_banca_deposito_partite_e_offerte(e):
+    g = 10
+    await _tutto_aperto(e, g)
+    await e.eco.azzera_economia(g)
+    assert await _resta(e, g) == {"banca": 0, "deposito": None, "partite": 0, "offerte": 0}
+    assert (await e.lev.get_totals(g, 1)).coins_total == 0
+    assert (await e.lev.get_totals(g, 99)).coins_total == 0
+
+
+@pytest.mark.asyncio
+async def test_uscita_toglie_banca_deposito_partite_e_offerte_ma_non_degli_altri(e):
+    g = 11
+    await _tutto_aperto(e, g)
+    await e.lev.add_coins(g, 2, 50)
+    assert await e.eco.cancella_saldo(g, 1) == 500  # contanti rimasti (1000 - 400 in banca - 100 della partita)
+    assert await _resta(e, g) == {"banca": 0, "deposito": None, "partite": 0, "offerte": 0}
+    assert (await e.lev.get_totals(g, 2)).coins_total == 50
+
+
+@pytest.mark.asyncio
+async def test_partita_chiusa_dopo_azzeramento_non_paga(e):
+    g = 12
+    await e.lev.add_coins(g, 1, 1000)
+    a = await e.par.apri(g, 1, "tris", 500, 0)
+    await e.eco.azzera_economia(g)
+    assert await e.par.chiudi(a.partita_id, g, 1, 1000) is None
+    assert (await e.lev.get_totals(g, 1)).coins_total == 0
