@@ -8645,5 +8645,6 @@
   "verify_esito_eta_dal": "Ton compte n'a pas l'ancienneté minimale requise. Tu pourras te vérifier à partir du {data}.",
   "verify_esito_mutui": "Ton compte n'a pas assez de serveurs en commun avec le bot.",
   "verify_esito_captcha": "La vérification par captcha a échoué.",
-  "verify_esito_ok": "Tous les contrôles ont été réussis."
+  "verify_esito_ok": "Tous les contrôles ont été réussis.",
+  "casesystem_warn_tuoi_non_li_togli": "Tu ne peux pas retirer les avertissements qui te concernent : demande à un autre modérateur."
 }

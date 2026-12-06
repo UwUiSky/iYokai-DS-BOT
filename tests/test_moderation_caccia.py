@@ -161,3 +161,61 @@ async def test_lock_con_il_permesso_nel_canale_funziona():
     await cog.lock.callback(cog, interazione, annunci)
 
     annunci.set_permissions.assert_awaited_once()
+
+
+async def _warn_a(utente: int) -> int:
+    from core.repositories.moderation_repo import moderation_repo
+
+    return await moderation_repo.create_case(
+        guild_id=SERVER, user_id=utente, moderator_id=1, action_type="warn", reason="prova"
+    )
+
+
+async def test_un_moderatore_non_toglie_i_warn_dati_a_se_stesso():
+    from cogs.moderation._shared import MODULE_CASE_SYSTEM
+    from cogs.moderation.case_system import ModerationCaseSystemCog
+    from core.repositories.moderation_repo import moderation_repo
+
+    await db.set_module_active_for_guild(SERVER, MODULE_CASE_SYSTEM, True)
+    server, moderatore, _ = _scena()
+    numero = await _warn_a(moderatore.id)
+    interazione = fake_interaction(guild=server, user=moderatore)
+    cog = ModerationCaseSystemCog(MagicMock())
+
+    await cog.warn_remove.callback(cog, interazione, numero)
+
+    assert (await moderation_repo.get_case(SERVER, numero)).active is True
+    assert "a te stesso" in interazione.response.send_message.await_args.args[0]
+
+
+async def test_un_moderatore_toglie_i_warn_degli_altri():
+    from cogs.moderation._shared import MODULE_CASE_SYSTEM
+    from cogs.moderation.case_system import ModerationCaseSystemCog
+    from core.repositories.moderation_repo import moderation_repo
+
+    await db.set_module_active_for_guild(SERVER, MODULE_CASE_SYSTEM, True)
+    server, moderatore, admin = _scena()
+    numero = await _warn_a(admin.id)
+    interazione = fake_interaction(guild=server, user=moderatore)
+    cog = ModerationCaseSystemCog(MagicMock())
+
+    await cog.warn_remove.callback(cog, interazione, numero)
+
+    assert (await moderation_repo.get_case(SERVER, numero)).active is False
+
+
+async def test_il_proprietario_toglie_anche_i_suoi_warn():
+    from cogs.moderation._shared import MODULE_CASE_SYSTEM
+    from cogs.moderation.case_system import ModerationCaseSystemCog
+    from core.repositories.moderation_repo import moderation_repo
+
+    await db.set_module_active_for_guild(SERVER, MODULE_CASE_SYSTEM, True)
+    server, _, _ = _scena()
+    proprietario = fake_member(1)
+    numero = await _warn_a(proprietario.id)
+    interazione = fake_interaction(guild=server, user=proprietario)
+    cog = ModerationCaseSystemCog(MagicMock())
+
+    await cog.warn_remove.callback(cog, interazione, numero)
+
+    assert (await moderation_repo.get_case(SERVER, numero)).active is False

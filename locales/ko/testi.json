@@ -8645,5 +8645,6 @@
   "verify_esito_eta_dal": "계정이 최소 가입 기간을 충족하지 않습니다. {data}부터 인증할 수 있습니다.",
   "verify_esito_mutui": "봇과 함께 있는 공통 서버가 부족합니다.",
   "verify_esito_captcha": "캡차 인증에 실패했습니다.",
-  "verify_esito_ok": "모든 확인을 통과했습니다."
+  "verify_esito_ok": "모든 확인을 통과했습니다.",
+  "casesystem_warn_tuoi_non_li_togli": "본인에게 부여된 경고는 직접 제거할 수 없습니다. 다른 관리자에게 요청하세요."
 }

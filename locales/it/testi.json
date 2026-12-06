@@ -8645,5 +8645,6 @@
   "verify_esito_eta_dal": "Il tuo account non ha l'età minima richiesta. Potrai verificarti dal {data}.",
   "verify_esito_mutui": "Il tuo account non ha abbastanza server in comune con il bot.",
   "verify_esito_captcha": "La verifica con il captcha non è riuscita.",
-  "verify_esito_ok": "Tutti i controlli sono stati superati."
+  "verify_esito_ok": "Tutti i controlli sono stati superati.",
+  "casesystem_warn_tuoi_non_li_togli": "Non puoi togliere i warn dati a te stesso: chiedi a un altro moderatore."
 }

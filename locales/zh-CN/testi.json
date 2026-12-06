@@ -8645,5 +8645,6 @@
   "verify_esito_eta_dal": "你的账号未达到最低账龄要求。可从 {data} 起进行验证。",
   "verify_esito_mutui": "你与机器人的共同服务器数量不足。",
   "verify_esito_captcha": "验证码验证失败。",
-  "verify_esito_ok": "已通过所有检查。"
+  "verify_esito_ok": "已通过所有检查。",
+  "casesystem_warn_tuoi_non_li_togli": "你不能移除自己的警告：请让其他管理员处理。"
 }

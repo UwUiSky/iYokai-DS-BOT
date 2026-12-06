@@ -8645,5 +8645,6 @@
   "verify_esito_eta_dal": "アカウントが必要な最低期間に達していません。{data} から認証できます。",
   "verify_esito_mutui": "ボットとの共通サーバーの数が足りません。",
   "verify_esito_captcha": "CAPTCHA による認証に失敗しました。",
-  "verify_esito_ok": "すべての確認に合格しました。"
+  "verify_esito_ok": "すべての確認に合格しました。",
+  "casesystem_warn_tuoi_non_li_togli": "自分への警告は取り消せません。ほかのモデレーターに依頼してください。"
 }

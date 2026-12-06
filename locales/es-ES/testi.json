@@ -8645,5 +8645,6 @@
   "verify_esito_eta_dal": "Tu cuenta no tiene la antigüedad mínima requerida. Podrás verificarte desde el {data}.",
   "verify_esito_mutui": "Tu cuenta no comparte suficientes servidores con el bot.",
   "verify_esito_captcha": "La verificación con el captcha ha fallado.",
-  "verify_esito_ok": "Se superaron todos los controles."
+  "verify_esito_ok": "Se superaron todos los controles.",
+  "casesystem_warn_tuoi_non_li_togli": "No puedes quitar los avisos que te han puesto a ti mismo: pídeselo a otro moderador."
 }

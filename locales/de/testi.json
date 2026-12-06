@@ -8645,5 +8645,6 @@
   "verify_esito_eta_dal": "Dein Konto hat das erforderliche Mindestalter nicht. Du kannst dich ab dem {data} verifizieren.",
   "verify_esito_mutui": "Dein Konto teilt nicht genug gemeinsame Server mit dem Bot.",
   "verify_esito_captcha": "Die Captcha-Prüfung ist fehlgeschlagen.",
-  "verify_esito_ok": "Alle Prüfungen wurden bestanden."
+  "verify_esito_ok": "Alle Prüfungen wurden bestanden.",
+  "casesystem_warn_tuoi_non_li_togli": "Du kannst Verwarnungen an dich selbst nicht entfernen: Bitte einen anderen Moderator."
 }

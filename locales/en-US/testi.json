@@ -8645,5 +8645,6 @@
   "verify_esito_eta_dal": "Your account does not meet the minimum age requirement. You can verify from {data}.",
   "verify_esito_mutui": "Your account does not share enough mutual servers with the bot.",
   "verify_esito_captcha": "The captcha verification failed.",
-  "verify_esito_ok": "All checks passed."
+  "verify_esito_ok": "All checks passed.",
+  "casesystem_warn_tuoi_non_li_togli": "You can't remove warns given to yourself: ask another moderator."
 }
