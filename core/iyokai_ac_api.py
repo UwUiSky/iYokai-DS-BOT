@@ -4,7 +4,7 @@ core/iyokai_ac_api.py
 Le rotte `/api/ac/` del programma iYokai AC (D164). Usano il token del dispositivo di iYokai Desktop (stesso accoppiamento,
 stessi limiti di corpo): chi manda è sempre la persona del token. Tutto passa da `core/iyokai_ac_servizio.py` e `core/ac_registrazioni_servizio.py`. Il contratto per il client è in
 `revisione/02-piano/CONTRATTO_API_AC.md`.
-Funzioni coperte: SPEC D.16 (#108)
+Funzioni coperte: SPEC D.17 (#108)
 Dipende da: core/iyokai_ac_servizio.py, core/desktop_api.py (le registra)
 """
 
@@ -33,7 +33,7 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
     def _errore_ac(e: ErroreAC) -> web.Response:
         stato = 404 if e.chiave in ("ac_torneo_sconosciuto", "ac_match_sconosciuto") else 409 if e.chiave in (
             "ac_match_non_attivo", "ac_consenso_mancante", "ac_informativa_cambiata", "ac_risultato_gia_chiuso", "ac_niente_da_confermare",
-            "ac_niente_da_contestare", "ac_match_stato", "ac_impronta_diversa", "ac_richiesta_chiusa", "ac_richiesta_scaduta", "ac_nessuna_richiesta") else 400
+            "ac_niente_da_contestare", "ac_match_stato", "ac_impronta_diversa", "ac_modulo_non_disponibile", "ac_richiesta_chiusa", "ac_richiesta_scaduta", "ac_nessuna_richiesta") else 400
         return errore(stato, e.chiave)
 
     async def tornei(request: web.Request) -> web.Response:
@@ -61,7 +61,7 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
         try:
             esito = await servizio.accetta_consenso(
                 utente, dati["torneo"], dati["versione"], dati.get("invio_partner", False),
-                modulo=dati.get("modulo", logica.MODULO_ANTICHEAT), durata_minuti=dati.get("durata_minuti", logica.DURATA_PREDEFINITA))
+                modulo=dati.get("modulo", logica.MODULO_TORNEI), durata_minuti=dati.get("durata_minuti", logica.DURATA_PREDEFINITA))
         except ErroreAC as e:
             return _errore_ac(e)
         return json_ris({"cosa": esito["cosa"], "scade_il": esito["scade_il"].isoformat()})
@@ -74,7 +74,7 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
             torneo_id = int(request.match_info["torneo"])
         except ValueError:
             return errore(400, "dati_non_validi")
-        modulo = request.query.get("modulo", logica.MODULO_ANTICHEAT)
+        modulo = request.query.get("modulo", logica.MODULO_TORNEI)
         if modulo not in logica.MODULI:
             return errore(400, "dati_non_validi")
         return json_ris({"revocato": await servizio.revoca_consenso(utente, torneo_id, modulo)})

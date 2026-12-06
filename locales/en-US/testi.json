@@ -8522,7 +8522,7 @@
   "ac_non_rileva_driver_kernel": "cheats working in the Windows kernel: it has no driver and cannot see them",
   "ac_dich_partner": "Only if you accept below, a suspicious signal is also sent to **{partner}** (only the result and categories, no program names).",
   "ac_dich_nessun_partner": "No data goes to outside companies: it stays with the tournament organizer.",
-  "ac_dichiarazione": "**iYokai AC notice, version {versione}**\niYokai AC turns on ONLY during a registered match of this tournament, on your PC, with the program open and an always-visible indicator. When the match ends it stops. It does not run in the background.\n\n**What it collects:**\n{raccolta}\n\n**What it does NOT catch (stated plainly):**\n{non_rileva}\n\n{partner}\nData is deleted after {giorni} days. You can see it, delete it and revoke consent at any time with the tournament command group. Without your consent nothing is collected.",
+  "ac_dichiarazione": "**iYokai AC notice, version {versione}**\niYokai AC collects only the data listed below, for the module you turn on. The modules on your PC (recording and anti-cheat) work ONLY during a registered match of this tournament, with the program open and an indicator always visible, and stop when the match ends. They do not run in the background.\n\n**What it collects:**\n{raccolta}\n\n**What it does NOT catch (stated plainly):**\n{non_rileva}\n\n{partner}\nData is deleted after {giorni} days. You can see it, delete it and revoke consent at any time with the tournament command group. Without your consent nothing is collected.",
   "ac_bottone_accetto": "I accept (check only)",
   "ac_bottone_accetto_partner": "I accept and send to {partner}",
   "ac_bottone_rifiuto": "I do not accept",
@@ -8602,5 +8602,12 @@
   "ac_problema_scaduta": "the deadline has passed and pieces are missing",
   "ac_problema_mancanti": "no fingerprint arrived during the match",
   "ac_avviso_registrazione": "Recording to check — tournament \"{torneo}\", match \"{match}\", player <@{utente}>: {problema}. You decide: the system takes no decision.",
-  "ac_motivo_richiesta_mancante": "Write the reason for the request: it stays in the log."
+  "ac_motivo_richiesta_mancante": "Write the reason for the request: it stays in the log.",
+  "ac_modulo_non_disponibile": "This module is not available yet: it cannot be turned on.",
+  "ac_raccolta_iscrizione": "your sign-up to the tournament (your Discord ID) and your matches",
+  "ac_raccolta_punteggi": "the scores of your matches that you declare or confirm",
+  "ac_raccolta_screenshot_punteggio": "the score screenshot you attach to a result",
+  "ac_raccolta_video_pc": "the video of your match, recorded and kept on YOUR PC (it does not reach us)",
+  "ac_raccolta_impronte_pezzi": "during the match, only the fingerprint (SHA-256) of each video piece, never the video",
+  "ac_raccolta_video_su_richiesta": "the video, only if a moderator or the rules ask for it: you upload it to the server's storage, after a new consent"
 }

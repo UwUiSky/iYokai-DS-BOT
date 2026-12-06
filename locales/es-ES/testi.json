@@ -8522,7 +8522,7 @@
   "ac_non_rileva_driver_kernel": "trampas que actúan en el kernel de Windows: no tiene driver y no las ve",
   "ac_dich_partner": "Solo si aceptas abajo, una señal sospechosa también va a **{partner}** (solo resultado y categorías, sin nombres de programas).",
   "ac_dich_nessun_partner": "Ningún dato sale hacia empresas externas: se queda con el organizador del torneo.",
-  "ac_dichiarazione": "**Aviso de iYokai AC, versión {versione}**\niYokai AC se activa SOLO durante una partida registrada de este torneo, en tu PC, con el programa abierto y un indicador siempre visible. Al terminar la partida se detiene. No trabaja en segundo plano.\n\n**Qué recoge:**\n{raccolta}\n\n**Qué NO detecta (te lo decimos claro):**\n{non_rileva}\n\n{partner}\nLos datos se borran tras {giorni} días. Puedes verlos, borrarlos y revocar el consentimiento cuando quieras con los comandos del grupo torneo. Sin tu consentimiento no se recoge nada.",
+  "ac_dichiarazione": "**Informativa de iYokai AC, versión {versione}**\niYokai AC recoge solo los datos que se enumeran abajo, del módulo que activas. Los módulos de tu PC (grabación y anti-trampas) funcionan SOLO durante una partida registrada de este torneo, con el programa abierto y un indicador siempre visible, y se detienen al terminar. No trabajan en segundo plano.\n\n**Qué recoge:**\n{raccolta}\n\n**Qué NO detecta (te lo decimos claro):**\n{non_rileva}\n\n{partner}\nLos datos se borran tras {giorni} días. Puedes verlos, borrarlos y revocar el consentimiento cuando quieras con los comandos del grupo torneo. Sin tu consentimiento no se recoge nada.",
   "ac_bottone_accetto": "Acepto (solo control)",
   "ac_bottone_accetto_partner": "Acepto y envío a {partner}",
   "ac_bottone_rifiuto": "No acepto",
@@ -8602,5 +8602,12 @@
   "ac_problema_scaduta": "ha pasado el plazo y faltan piezas",
   "ac_problema_mancanti": "durante la partida no llegó ninguna huella",
   "ac_avviso_registrazione": "Grabación por revisar — torneo «{torneo}», partida «{match}», jugador <@{utente}>: {problema}. Decidís vosotros: el sistema no toma ninguna decisión.",
-  "ac_motivo_richiesta_mancante": "Escribe el motivo de la petición: queda en el registro."
+  "ac_motivo_richiesta_mancante": "Escribe el motivo de la petición: queda en el registro.",
+  "ac_modulo_non_disponibile": "Este módulo aún no está disponible: no se puede activar.",
+  "ac_raccolta_iscrizione": "tu inscripción al torneo (tu ID de Discord) y tus partidas",
+  "ac_raccolta_punteggi": "los resultados de tus partidas que declaras o confirmas",
+  "ac_raccolta_screenshot_punteggio": "la captura del resultado que adjuntas a un resultado",
+  "ac_raccolta_video_pc": "el vídeo de tu partida, grabado y guardado en TU PC (no nos llega)",
+  "ac_raccolta_impronte_pezzi": "durante la partida, solo la huella (SHA-256) de cada trozo del vídeo, nunca el vídeo",
+  "ac_raccolta_video_su_richiesta": "el vídeo, solo si lo pide un moderador o el reglamento: lo subes tú al espacio del servidor, tras un nuevo consentimiento"
 }

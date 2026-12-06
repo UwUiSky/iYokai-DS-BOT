@@ -4,7 +4,7 @@ core/iyokai_ac_logic.py
 Le regole pure di iYokai AC (D164), senza database né Discord: cosa si dichiara ai giocatori, come si controlla il
 verdetto che arriva dal programma, come si pulisce, quali dati minimi escono verso un partner, come si leggono i partner
 configurati dall'owner e come si firma l'invio. Niente nomi o indirizzi di partner qui dentro: stanno solo nel `.env`.
-Funzioni coperte: SPEC D.16 (#108, D164)
+Funzioni coperte: SPEC D.17 (#108, D164)
 """
 
 from __future__ import annotations
@@ -24,6 +24,12 @@ GIORNI_CONSERVAZIONE = 90
 
 # Cosa si raccoglie (chiavi dei testi): sempre e solo durante un match, solo sul computer del giocatore.
 DATI_RACCOLTI = ("processi", "moduli", "overlay", "firme", "finestra_gioco")
+# Cosa raccoglie ogni modulo (chiavi dei testi `ac_raccolta_<chiave>`): il consenso e la dichiarazione elencano solo i dati del modulo acceso.
+DATI_PER_MODULO = {
+    "tornei": ("iscrizione", "punteggi", "screenshot_punteggio"),
+    "registrazione": ("video_pc", "impronte_pezzi", "video_su_richiesta"),
+    "anticheat": DATI_RACCOLTI,
+}
 # Cosa NON si prende, dichiarato senza giri di parole (D164: niente driver kernel in questo blocco).
 NON_RILEVA = ("dma", "bios_flashato", "driver_kernel")
 
@@ -108,6 +114,11 @@ def impronte_documenti(documenti: dict) -> dict[str, str]:
     """Nome documento -> impronta breve, per scriverla nel consenso (la prova di cosa è stato accettato)."""
     return {nome: hashlib.sha256((documenti.get(nome) or "").encode("utf-8")).hexdigest()[:16] for nome in DOCUMENTI} | {
         "eula_modulo": VERSIONE_EULA_MODULO}
+
+
+def modulo_disponibile(modulo: str, ambiente) -> bool:
+    """Il modulo anti-cheat si accende solo quando l'owner lo dichiara disponibile (`AC_MODULO_DISPONIBILE=1`, cioè col driver firmato)."""
+    return modulo != MODULO_ANTICHEAT or ambiente.get("AC_MODULO_DISPONIBILE", "0") == "1"
 
 
 def durata_valida(minuti: object) -> int:

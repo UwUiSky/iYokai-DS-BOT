@@ -4,7 +4,7 @@ core/tornei_punteggi_logic.py
 Le regole pure dei punteggi dei tornei (D164): calendario del girone all'italiana, tabellone a eliminazione diretta, classifica
 (3 punti la vittoria, 1 il pareggio), controllo dei punteggi dichiarati, controllo dell'indirizzo di uno screenshot e le FONTI UFFICIALI
 dei giochi (un'interfaccia per fonte; la prima è lo stato di partita di CS2, che il gioco stesso manda). Mai lettura della memoria del gioco.
-Funzioni coperte: SPEC D.16 (#108)
+Funzioni coperte: SPEC D.17 (#108)
 """
 
 from __future__ import annotations

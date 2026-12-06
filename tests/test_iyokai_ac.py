@@ -20,7 +20,7 @@ from core.web_panel_logic import LimiteFrequenza
 
 G, ORG, A, B = 700, 1, 11, 12
 AMB = {"AC_PARTNER_ALFA_NOME": "Casa Alfa", "AC_PARTNER_ALFA_URL": "https://alfa.example/ac", "AC_PARTNER_ALFA_SEGRETO": "s3gr3t0",
-       "AC_PARTNER_BETA_NOME": "Casa Beta", "AC_PARTNER_BETA_URL": "https://beta.example/ac", "AC_PARTNER_BETA_SEGRETO": "altro"}
+       "AC_PARTNER_BETA_NOME": "Casa Beta", "AC_PARTNER_BETA_URL": "https://beta.example/ac", "AC_PARTNER_BETA_SEGRETO": "altro", "AC_MODULO_DISPONIBILE": "1"}
 
 
 @pytest.fixture
@@ -45,7 +45,8 @@ async def _pronto(consenso=True, invio=True, partner="ALFA"):
     for u in (A, B):
         await S.iscrivi(t["id"], G, u)
         if consenso:
-            await S.accetta_consenso(u, t["id"], t["versione_informativa"], invio, ambiente=AMB)
+            await S.accetta_consenso(u, t["id"], t["versione_informativa"], False, modulo="tornei", ambiente=AMB)
+            await S.accetta_consenso(u, t["id"], t["versione_informativa"], invio, modulo="anticheat", ambiente=AMB)
     m = await S.crea_match(t["id"], G, "Finale", [A, B])
     return t, m
 
@@ -184,7 +185,7 @@ async def test_consenso_rifiuta_versione_vecchia_non_iscritti_durata_e_modulo_st
         with pytest.raises(ErroreAC) as e:
             await S.accetta_consenso(A, t["id"], argomenti.pop("versione"), False, ambiente=AMB, **argomenti)
         assert e.value.chiave == chiave
-    assert await repo.ultimo_consenso(A, t["id"], "anticheat") is None  # niente scritto
+    assert await repo.ultimo_consenso(A, t["id"], "tornei") is None  # niente scritto
 
 
 async def test_cambiare_un_documento_invalida_il_consenso_dato(repo):
@@ -203,6 +204,39 @@ async def test_il_consenso_e_per_modulo(repo):
     await S.accetta_consenso(A, t["id"], t["versione_informativa"], False, modulo="registrazione", ambiente=AMB)
     assert (await S.stato_consenso(A, t, "registrazione"))["stato"] == "valido"
     assert (await S.stato_consenso(A, t, "anticheat"))["stato"] == "da_dare"
+    assert (await S.stato_consenso(A, t))["stato"] == "da_dare"  # di base si parla del modulo tornei
+
+
+async def test_di_base_il_consenso_e_del_modulo_tornei_e_cosa_si_raccoglie_dipende_dal_modulo(repo):
+    t = await _torneo()
+    await S.iscrivi(t["id"], G, A)
+    await S.accetta_consenso(A, t["id"], t["versione_informativa"], False, ambiente=AMB)
+    riga = await repo.ultimo_consenso(A, t["id"], "tornei")
+    assert "modulo:tornei" in riga["cosa"] and "raccolta:iscrizione" in riga["cosa"] and "raccolta:processi" not in riga["cosa"]
+    assert (await S.stato_consenso(A, t))["stato"] == "valido"
+    assert await S.revoca_consenso(A, t["id"]) is True and (await S.stato_consenso(A, t))["stato"] == "da_dare"
+    await S.accetta_consenso(A, t["id"], t["versione_informativa"], False, modulo="registrazione", ambiente=AMB)
+    assert {"raccolta:video_pc", "raccolta:impronte_pezzi", "raccolta:video_su_richiesta"} <= set((await repo.ultimo_consenso(A, t["id"], "registrazione"))["cosa"])
+    await S.accetta_consenso(A, t["id"], t["versione_informativa"], False, modulo="anticheat", ambiente=AMB)
+    assert {f"raccolta:{d}" for d in L.DATI_RACCOLTI} <= set((await repo.ultimo_consenso(A, t["id"], "anticheat"))["cosa"])
+
+
+async def test_il_modulo_anticheat_non_si_accende_finche_non_e_disponibile(repo):
+    t = await _torneo()
+    await S.iscrivi(t["id"], G, A)
+    for ambiente in ({}, {"AC_MODULO_DISPONIBILE": "0"}, {"AC_MODULO_DISPONIBILE": "si"}):
+        with pytest.raises(ErroreAC) as e:
+            await S.accetta_consenso(A, t["id"], t["versione_informativa"], False, modulo="anticheat", ambiente=ambiente)
+        assert e.value.chiave == "ac_modulo_non_disponibile"
+    assert await repo.ultimo_consenso(A, t["id"], "anticheat") is None
+    await S.accetta_consenso(A, t["id"], t["versione_informativa"], False, modulo="tornei", ambiente={})  # gli altri moduli sì
+    await S.accetta_consenso(A, t["id"], t["versione_informativa"], False, modulo="anticheat", ambiente={"AC_MODULO_DISPONIBILE": "1"})
+
+
+def test_la_dichiarazione_elenca_i_dati_del_modulo():
+    assert L.DATI_PER_MODULO["tornei"] == ("iscrizione", "punteggi", "screenshot_punteggio")
+    assert L.DATI_PER_MODULO["registrazione"] == ("video_pc", "impronte_pezzi", "video_su_richiesta")
+    assert L.DATI_PER_MODULO["anticheat"] == L.DATI_RACCOLTI and set(L.DATI_PER_MODULO) == set(L.MODULI)
 
 
 # ------------------------------------------------------------------ verdetto
@@ -226,7 +260,7 @@ async def test_il_verdetto_si_salva_solo_con_match_in_corso_e_consenso(repo):
 async def test_senza_consenso_valido_nulla_si_salva(repo, clean_db):
     t, m = await _pronto()
     await S.inizia_match(m["id"], G)
-    await S.revoca_consenso(A, t["id"])  # revocato
+    await S.revoca_consenso(A, t["id"], "anticheat")  # revocato
     with pytest.raises(ErroreAC) as e:
         await S.registra_verdetto(A, _v(SOSPETTO, m), AMB)
     assert e.value.chiave == "ac_consenso_mancante"
@@ -238,11 +272,23 @@ async def test_senza_consenso_valido_nulla_si_salva(repo, clean_db):
     assert await clean_db.fetchval("SELECT count(*) FROM ac_segnalazioni") == 0
 
 
-async def test_un_consenso_per_un_altro_modulo_non_basta(repo):
+async def test_il_match_parte_col_consenso_tornei_non_serve_l_anticheat(repo):
     t = await _torneo()
     for u in (A, B):
         await S.iscrivi(t["id"], G, u)
-        await S.accetta_consenso(u, t["id"], t["versione_informativa"], False, modulo="tornei", ambiente=AMB)
+        await S.accetta_consenso(u, t["id"], t["versione_informativa"], False, ambiente={})
+    m = await S.crea_match(t["id"], G, "M", [A, B])
+    assert (await S.inizia_match(m["id"], G))["stato"] == "in_corso"
+    with pytest.raises(ErroreAC) as e:  # ma il verdetto vuole il consenso anticheat
+        await S.registra_verdetto(A, _v(PULITO, m), AMB)
+    assert e.value.chiave == "ac_consenso_mancante"
+
+
+async def test_un_consenso_per_un_altro_modulo_non_fa_partire_il_match(repo):
+    t = await _torneo()
+    for u in (A, B):
+        await S.iscrivi(t["id"], G, u)
+        await S.accetta_consenso(u, t["id"], t["versione_informativa"], False, modulo="registrazione", ambiente=AMB)
     m = await S.crea_match(t["id"], G, "M", [A, B])
     with pytest.raises(ErroreAC) as e:
         await S.inizia_match(m["id"], G)
@@ -309,7 +355,7 @@ async def test_consenso_revocato_prima_dell_invio_annulla_e_svuota_il_payload(re
     t, m = await _pronto()
     await S.inizia_match(m["id"], G)
     await S.registra_verdetto(A, _v(SOSPETTO, m), AMB)
-    await S.revoca_consenso(A, t["id"])
+    await S.revoca_consenso(A, t["id"], "anticheat")
     inviati = []
 
     async def invia(*a):
@@ -387,8 +433,9 @@ async def test_cancella_miei_dati_toglie_verdetti_e_segnalazioni_e_revoca(repo, 
     assert await repo.verdetti_persona(A) == [] and await repo.segnalazioni_persona(A) == []
     assert len(await repo.verdetti_persona(B)) == 1  # gli altri restano
     assert (await S.stato_consenso(A, t))["stato"] == "da_dare"
-    assert (await repo.ultimo_consenso(A, t["id"], "anticheat"))["azione"] == "revoca"
-    assert await clean_db.fetchval("SELECT count(*) FROM ac_consensi WHERE user_id = $1", A) == 2  # la storia resta
+    for modulo in ("tornei", "anticheat"):
+        assert (await repo.ultimo_consenso(A, t["id"], modulo))["azione"] == "revoca"
+    assert await clean_db.fetchval("SELECT count(*) FROM ac_consensi WHERE user_id = $1", A) == 4  # la storia resta
 
 
 async def test_il_registro_dei_dati_conosce_le_tabelle_nuove():
@@ -398,3 +445,12 @@ async def test_il_registro_dei_dati_conosce_le_tabelle_nuove():
     assert {"tornei", "tornei_iscritti", "tornei_match", "tornei_match_giocatori", "ac_consensi", "ac_verdetti", "ac_segnalazioni"} <= nomi
     scaduti = {t.nome: t.scadenza.giorni for t in reg.REGISTRO if t.scadenza and t.nome.startswith("ac_")}
     assert scaduti == {"ac_verdetti": 90, "ac_segnalazioni": 90, "ac_impronte": 90, "ac_richieste_registrazione": 90, "ac_caricamenti": 90}
+
+
+async def test_la_dichiarazione_porta_i_dati_del_modulo_e_i_moduli_disponibili(repo):
+    t = await _torneo()
+    d = S.dichiarazione(t, AMB)
+    assert d["raccolta"] == list(L.DATI_PER_MODULO["tornei"]) and "processi" not in d["raccolta"]
+    assert set(d["raccolta_moduli"]) == set(L.MODULI) and d["moduli_disponibili"] == list(L.MODULI)
+    assert S.dichiarazione(t, {}, "anticheat")["raccolta"] == list(L.DATI_RACCOLTI)
+    assert "anticheat" not in S.dichiarazione(t, {})["moduli_disponibili"]

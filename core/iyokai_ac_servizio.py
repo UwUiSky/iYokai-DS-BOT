@@ -5,7 +5,7 @@ Il punto unico di iYokai AC (D164, D16): tornei, iscrizioni, consenso, ciclo del
 Usato dai comandi, dalle rotte `/api/ac/` e dal giro che svuota la coda. Regole: il verdetto si salva SOLO durante un
 match in corso, di un giocatore atteso e con un consenso valido in quel momento; la segnalazione al partner parte SOLO se
 la persona ha accettato anche l'invio e il partner è configurato dall'owner nel `.env` (mai nel codice); il payload ha i dati minimi.
-Funzioni coperte: SPEC D.16 (#108)
+Funzioni coperte: SPEC D.17 (#108)
 Dipende da: core/iyokai_ac_logic.py, core/repositories/tornei_repo.py
 """
 
@@ -146,11 +146,20 @@ def _documenti(torneo) -> dict:
     return json.loads(torneo["documenti"]) if isinstance(torneo["documenti"], str) else dict(torneo["documenti"])
 
 
-def dichiarazione(torneo, ambiente=None) -> dict:
-    """Tutto ciò che la persona legge PRIMA di accettare: i documenti di quel server/torneo, cosa si raccoglie, cosa NON si prende, chi riceve i dati."""
+def _ambiente(ambiente=None):
+    return os.environ if ambiente is None else ambiente
+
+
+def dichiarazione(torneo, ambiente=None, modulo: str = logica.MODULO_TORNEI) -> dict:
+    """
+    Tutto ciò che la persona legge PRIMA di accettare: i documenti di quel server/torneo, cosa si raccoglie (`raccolta`: i dati del `modulo`;
+    `raccolta_moduli`: quelli di ogni modulo), cosa NON si prende, chi riceve i dati e quali moduli sono disponibili.
+    """
     configurati = _partner(ambiente)
     return {
-        "versione": torneo["versione_informativa"], "raccolta": list(logica.DATI_RACCOLTI), "non_rileva": list(logica.NON_RILEVA),
+        "versione": torneo["versione_informativa"], "raccolta": list(logica.DATI_PER_MODULO[modulo]),
+        "raccolta_moduli": {m: list(d) for m, d in logica.DATI_PER_MODULO.items()},
+        "moduli_disponibili": [m for m in logica.MODULI if logica.modulo_disponibile(m, _ambiente(ambiente))], "non_rileva": list(logica.NON_RILEVA),
         "partner": [configurati[c].nome for c in torneo["partner"] if c in configurati], "privato": torneo["privato"],
         "giorni": logica.GIORNI_CONSERVAZIONE, "documenti": _documenti(torneo), "moduli": list(logica.MODULI),
         "durata": {"minima": logica.DURATA_MIN, "massima": logica.DURATA_MAX, "predefinita": logica.DURATA_PREDEFINITA},
@@ -158,7 +167,7 @@ def dichiarazione(torneo, ambiente=None) -> dict:
 
 
 async def accetta_consenso(user_id: int, torneo_id: int, versione: str, invio_partner: bool, guild_id: int | None = None,
-                           modulo: str = logica.MODULO_ANTICHEAT, durata_minuti: int = logica.DURATA_PREDEFINITA, ambiente=None):
+                           modulo: str = logica.MODULO_TORNEI, durata_minuti: int = logica.DURATA_PREDEFINITA, ambiente=None):
     """
     La persona ha letto i documenti di quella `versione` e accende il `modulo` per `durata_minuti`. Serve essere iscritti a un torneo
     aperto e la versione deve essere quella attuale (altrimenti ha visto un testo vecchio). Registra versione di ogni documento,
@@ -166,6 +175,8 @@ async def accetta_consenso(user_id: int, torneo_id: int, versione: str, invio_pa
     """
     if modulo not in logica.MODULI:
         raise ErroreAC("ac_modulo_sconosciuto")
+    if not logica.modulo_disponibile(modulo, _ambiente(ambiente)):
+        raise ErroreAC("ac_modulo_non_disponibile")
     durata_minuti = logica.durata_valida(durata_minuti)
     torneo = await repo.torneo(torneo_id)
     if torneo is None or (guild_id is not None and torneo["guild_id"] != guild_id):
@@ -180,11 +191,11 @@ async def accetta_consenso(user_id: int, torneo_id: int, versione: str, invio_pa
     if invio_partner and any(c in _partner(ambiente) for c in torneo["partner"]):
         cosa.append(logica.COSA_INVIO_PARTNER)
     riga = await repo.aggiungi_consenso(user_id, torneo_id, modulo, versione, logica.impronte_documenti(_documenti(torneo)), "accetta",
-                                        cosa + [f"modulo:{modulo}"] + [f"raccolta:{d}" for d in logica.DATI_RACCOLTI], durata_minuti)
+                                        cosa + [f"modulo:{modulo}"] + [f"raccolta:{d}" for d in logica.DATI_PER_MODULO[modulo]], durata_minuti)
     return {"cosa": cosa, "scade_il": riga["scade_il"]}
 
 
-async def revoca_consenso(user_id: int, torneo_id: int, modulo: str = logica.MODULO_ANTICHEAT) -> bool:
+async def revoca_consenso(user_id: int, torneo_id: int, modulo: str = logica.MODULO_TORNEI) -> bool:
     """Revoca (una riga in più): il modulo si spegne subito. False se non c'era un consenso da revocare."""
     torneo = await repo.torneo(torneo_id)
     ultimo = await repo.ultimo_consenso(user_id, torneo_id, modulo)
@@ -194,7 +205,7 @@ async def revoca_consenso(user_id: int, torneo_id: int, modulo: str = logica.MOD
     return True
 
 
-async def stato_consenso(user_id: int, torneo, modulo: str = logica.MODULO_ANTICHEAT) -> dict:
+async def stato_consenso(user_id: int, torneo, modulo: str = logica.MODULO_TORNEI) -> dict:
     """`valido` (con la scadenza) o `da_dare` (mai dato, revocato, scaduto o testo cambiato)."""
     ultimo = await repo.ultimo_consenso(user_id, torneo["id"], modulo)
     valido = logica.consenso_valido(ultimo, torneo["versione_informativa"])
@@ -227,12 +238,12 @@ async def _match_del_server(match_id: int, guild_id: int):
 
 
 async def inizia_match(match_id: int, guild_id: int):
-    """Il match parte solo se OGNI giocatore atteso ha un consenso valido adesso; altrimenti non parte e si dice chi manca."""
+    """Il match parte solo se OGNI giocatore atteso ha un consenso valido adesso del modulo `tornei` (l'anti-cheat è un altro modulo); altrimenti non parte e si dice chi manca."""
     match, torneo = await _match_del_server(match_id, guild_id)
     if torneo["stato"] != "aperto" or match["stato"] != "programmato":
         raise ErroreAC("ac_match_stato")
     mancanti = [str(g) for g in await repo.giocatori_match(match_id)
-                if not logica.consenso_valido(await repo.ultimo_consenso(g, torneo["id"], logica.MODULO_ANTICHEAT), torneo["versione_informativa"])]
+                if not logica.consenso_valido(await repo.ultimo_consenso(g, torneo["id"], logica.MODULO_TORNEI), torneo["versione_informativa"])]
     if mancanti:
         raise ErroreAC("ac_consensi_mancanti", elenco=", ".join(f"<@{m}>" for m in mancanti[:10]), n=len(mancanti))
     if not await repo.cambia_stato_match(match_id, "programmato", "in_corso"):

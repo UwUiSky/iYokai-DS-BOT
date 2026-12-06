@@ -8522,7 +8522,7 @@
   "ac_non_rileva_driver_kernel": "在 Windows 内核中运行的作弊：没有驱动，无法发现",
   "ac_dich_partner": "仅当你在下方同意时，可疑信号才会同时发给 **{partner}**（只含结果和类别，不含程序名称）。",
   "ac_dich_nessun_partner": "不会向外部公司发送数据：仅保留给锦标赛组织者。",
-  "ac_dichiarazione": "**iYokai AC 说明（版本 {versione}）**\niYokai AC 仅在本锦标赛已登记的比赛期间启动，在你的电脑上、程序打开时运行，并始终显示指示器。比赛结束即停止，不会在后台运行。\n\n**收集内容：**\n{raccolta}\n\n**无法发现的内容（明确告知）：**\n{non_rileva}\n\n{partner}\n数据在 {giorni} 天后删除。你可随时用锦标赛命令查看、删除并撤销同意。未经你同意，不会收集任何数据。",
+  "ac_dichiarazione": "**iYokai AC 说明，版本 {versione}**\niYokai AC 只收集下方列出的数据，对应你开启的模块。你电脑上的模块（录制和反作弊）只在本比赛已登记的对局期间运行，程序保持打开且指示器始终可见，对局结束即停止，不会在后台运行。\n\n**收集内容：**\n{raccolta}\n\n**无法发现的内容（明确告知）：**\n{non_rileva}\n\n{partner}\n数据在 {giorni} 天后删除。你可随时用锦标赛命令查看、删除并撤销同意。未经你同意，不会收集任何数据。",
   "ac_bottone_accetto": "同意（仅检查）",
   "ac_bottone_accetto_partner": "同意并发送给 {partner}",
   "ac_bottone_rifiuto": "不同意",
@@ -8602,5 +8602,12 @@
   "ac_problema_scaduta": "已超过期限，缺少片段",
   "ac_problema_mancanti": "比赛中没有收到任何指纹",
   "ac_avviso_registrazione": "待检查的录制 — 比赛“{torneo}”，对局“{match}”，玩家 <@{utente}>：{problema}。由你们决定：系统不做任何决定。",
-  "ac_motivo_richiesta_mancante": "请填写请求原因：将保留在记录中。"
+  "ac_motivo_richiesta_mancante": "请填写请求原因：将保留在记录中。",
+  "ac_modulo_non_disponibile": "此模块暂不可用，无法开启。",
+  "ac_raccolta_iscrizione": "你的参赛报名（你的 Discord ID）和比赛",
+  "ac_raccolta_punteggi": "你申报或确认的比赛比分",
+  "ac_raccolta_screenshot_punteggio": "你附在结果上的比分截图",
+  "ac_raccolta_video_pc": "你的比赛视频，录制并保存在你的电脑上（不会发送给我们）",
+  "ac_raccolta_impronte_pezzi": "比赛中只发送每个视频片段的指纹（SHA-256），绝不发送视频",
+  "ac_raccolta_video_su_richiesta": "视频仅在管理员或规则要求时提供：经新的同意后由你上传到服务器的存储空间"
 }

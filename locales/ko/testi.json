@@ -8522,7 +8522,7 @@
   "ac_non_rileva_driver_kernel": "Windows 커널에서 동작하는 치트: 드라이버가 없어 탐지하지 못합니다",
   "ac_dich_partner": "아래에서 동의한 경우에만 의심 신호가 **{partner}**에도 전달됩니다(결과와 범주만, 프로그램 이름 제외).",
   "ac_dich_nessun_partner": "외부 회사로 전송되는 데이터는 없습니다. 토너먼트 주최자에게만 남습니다.",
-  "ac_dichiarazione": "**iYokai AC 안내 (버전 {versione})**\niYokai AC는 이 토너먼트의 등록된 경기 중에만, 내 PC에서 프로그램이 열려 있을 때, 항상 보이는 표시와 함께 작동합니다. 경기가 끝나면 멈추며 백그라운드에서 동작하지 않습니다.\n\n**수집하는 것:**\n{raccolta}\n\n**탐지하지 못하는 것(분명히 알려 드립니다):**\n{non_rileva}\n\n{partner}\n데이터는 {giorni}일 후 삭제됩니다. 토너먼트 명령어로 언제든 확인, 삭제, 동의 철회를 할 수 있습니다. 동의 없이는 아무것도 수집하지 않습니다.",
+  "ac_dichiarazione": "**iYokai AC 안내, 버전 {versione}**\niYokai AC는 네가 켠 모듈에 대해 아래에 나열된 데이터만 수집합니다. PC의 모듈(녹화와 안티치트)은 이 토너먼트의 등록된 경기 중에만, 프로그램을 열고 표시등이 항상 보이는 상태에서 작동하며 경기가 끝나면 멈춥니다. 백그라운드에서는 작동하지 않습니다.\n\n**수집하는 것:**\n{raccolta}\n\n**탐지하지 못하는 것(분명히 알려 드립니다):**\n{non_rileva}\n\n{partner}\n데이터는 {giorni}일 후 삭제됩니다. 토너먼트 명령어로 언제든 확인, 삭제, 동의 철회를 할 수 있습니다. 동의 없이는 아무것도 수집하지 않습니다.",
   "ac_bottone_accetto": "동의(검사만)",
   "ac_bottone_accetto_partner": "동의 및 {partner}에 전송",
   "ac_bottone_rifiuto": "동의하지 않음",
@@ -8602,5 +8602,12 @@
   "ac_problema_scaduta": "기한이 지났고 조각이 빠져 있습니다",
   "ac_problema_mancanti": "경기 중 지문이 하나도 도착하지 않았습니다",
   "ac_avviso_registrazione": "확인할 녹화 — 토너먼트 「{torneo}」, 경기 「{match}」, 플레이어 <@{utente}>: {problema}. 결정은 여러분이 합니다. 시스템은 아무것도 결정하지 않습니다.",
-  "ac_motivo_richiesta_mancante": "요청 사유를 적어 주세요. 기록에 남습니다."
+  "ac_motivo_richiesta_mancante": "요청 사유를 적어 주세요. 기록에 남습니다.",
+  "ac_modulo_non_disponibile": "이 모듈은 아직 사용할 수 없어 켤 수 없습니다.",
+  "ac_raccolta_iscrizione": "토너먼트 참가 등록(Discord ID)과 경기",
+  "ac_raccolta_punteggi": "네가 신고하거나 확인한 경기 점수",
+  "ac_raccolta_screenshot_punteggio": "결과에 첨부하는 점수 스크린샷",
+  "ac_raccolta_video_pc": "경기 영상. 네 PC에 녹화·보관되며 우리에게 전송되지 않습니다",
+  "ac_raccolta_impronte_pezzi": "경기 중에는 영상 조각마다 지문(SHA-256)만 보내며 영상은 보내지 않습니다",
+  "ac_raccolta_video_su_richiesta": "영상은 관리자나 규정이 요청할 때만, 새로 동의한 뒤 네가 서버 저장소에 업로드합니다"
 }

@@ -67,12 +67,12 @@ async def test_il_consenso_si_da_solo_col_bottone_e_solo_chi_ha_chiesto(repo):
     await _cog().consenso.callback(_cog(), i, t["id"])
     vista = i.response.send_message.call_args.kwargs["view"]
     assert [b.label for b in vista.children][:2] == ["Accetto (solo controllo)", "Accetto e invio a Casa Alfa"]
-    assert i.response.send_message.call_args.kwargs["ephemeral"] is True and await repo.ultimo_consenso(U, t["id"], "anticheat") is None
+    assert i.response.send_message.call_args.kwargs["ephemeral"] is True and await repo.ultimo_consenso(U, t["id"], "tornei") is None
     altro = _i(uid=99)
-    assert await vista.interaction_check(altro) is False and await repo.ultimo_consenso(U, t["id"], "anticheat") is None
+    assert await vista.interaction_check(altro) is False and await repo.ultimo_consenso(U, t["id"], "tornei") is None
     risposta = _i()
     await vista._con_partner(risposta)
-    riga = await repo.ultimo_consenso(U, t["id"], "anticheat")
+    riga = await repo.ultimo_consenso(U, t["id"], "tornei")
     assert L.COSA_INVIO_PARTNER in riga["cosa"] and riga["durata_minuti"] == L.DURATA_PREDEFINITA
 
 
@@ -82,7 +82,7 @@ async def test_non_accetto_non_registra_nulla(repo):
     await _cog().consenso.callback(_cog(), i, t["id"])
     vista = i.response.send_message.call_args.kwargs["view"]
     await vista._rifiuto(_i())
-    assert await repo.ultimo_consenso(U, t["id"], "anticheat") is None
+    assert await repo.ultimo_consenso(U, t["id"], "tornei") is None
 
 
 async def test_consenso_senza_iscrizione_o_in_un_altro_server(repo):
@@ -137,4 +137,4 @@ async def test_dati_e_cancellazione_con_conferma(repo):
     vista = i.response.send_message.call_args.kwargs["view"]
     assert await vista.interaction_check(_i(uid=5)) is False
     await vista._si(_i())
-    assert (await repo.ultimo_consenso(U, t["id"], "anticheat"))["azione"] == "revoca"
+    assert (await repo.ultimo_consenso(U, t["id"], "tornei"))["azione"] == "revoca"

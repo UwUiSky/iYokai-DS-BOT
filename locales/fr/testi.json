@@ -8522,7 +8522,7 @@
   "ac_non_rileva_driver_kernel": "triche agissant dans le noyau Windows : pas de pilote, ne les voit pas",
   "ac_dich_partner": "Seulement si tu acceptes ci-dessous, un signal suspect est aussi envoyé à **{partner}** (résultat et catégories seulement, sans noms de programmes).",
   "ac_dich_nessun_partner": "Aucune donnée ne part vers des entreprises externes : elle reste à l'organisateur du tournoi.",
-  "ac_dichiarazione": "**Information iYokai AC, version {versione}**\niYokai AC s'active UNIQUEMENT pendant un match enregistré de ce tournoi, sur ton PC, programme ouvert et avec un indicateur toujours visible. À la fin du match, il s'arrête. Il ne tourne pas en arrière-plan.\n\n**Ce qu'il collecte :**\n{raccolta}\n\n**Ce qu'il NE détecte PAS (dit clairement) :**\n{non_rileva}\n\n{partner}\nLes données sont effacées après {giorni} jours. Tu peux les voir, les effacer et retirer ton consentement quand tu veux avec les commandes du groupe tournoi. Sans ton consentement, rien n'est collecté.",
+  "ac_dichiarazione": "**Notice iYokai AC, version {versione}**\niYokai AC ne collecte que les données listées ci-dessous, pour le module que tu actives. Les modules sur ton PC (enregistrement et anti-triche) ne fonctionnent QUE pendant un match enregistré de ce tournoi, programme ouvert et indicateur toujours visible, et s'arrêtent à la fin du match. Ils ne tournent pas en arrière-plan.\n\n**Ce qu'il collecte :**\n{raccolta}\n\n**Ce qu'il NE détecte PAS (dit clairement) :**\n{non_rileva}\n\n{partner}\nLes données sont effacées après {giorni} jours. Tu peux les voir, les effacer et retirer ton consentement quand tu veux avec les commandes du groupe tournoi. Sans ton consentement, rien n'est collecté.",
   "ac_bottone_accetto": "J'accepte (contrôle seul)",
   "ac_bottone_accetto_partner": "J'accepte et envoi à {partner}",
   "ac_bottone_rifiuto": "Je n'accepte pas",
@@ -8602,5 +8602,12 @@
   "ac_problema_scaduta": "le délai est dépassé et des morceaux manquent",
   "ac_problema_mancanti": "aucune empreinte n'est arrivée pendant le match",
   "ac_avviso_registrazione": "Enregistrement à vérifier — tournoi « {torneo} », match « {match} », joueur <@{utente}> : {problema}. C'est à vous de décider : le système ne décide rien.",
-  "ac_motivo_richiesta_mancante": "Écris le motif de la demande : il reste dans le journal."
+  "ac_motivo_richiesta_mancante": "Écris le motif de la demande : il reste dans le journal.",
+  "ac_modulo_non_disponibile": "Ce module n'est pas encore disponible : on ne peut pas l'activer.",
+  "ac_raccolta_iscrizione": "ton inscription au tournoi (ton ID Discord) et tes matchs",
+  "ac_raccolta_punteggi": "les scores de tes matchs que tu déclares ou confirmes",
+  "ac_raccolta_screenshot_punteggio": "la capture du score que tu joins à un résultat",
+  "ac_raccolta_video_pc": "la vidéo de ton match, enregistrée et gardée sur TON PC (elle ne nous parvient pas)",
+  "ac_raccolta_impronte_pezzi": "pendant le match, seulement l'empreinte (SHA-256) de chaque morceau de vidéo, jamais la vidéo",
+  "ac_raccolta_video_su_richiesta": "la vidéo, seulement si un modérateur ou le règlement la demande : tu la téléverses dans l'espace du serveur, après un nouveau consentement"
 }

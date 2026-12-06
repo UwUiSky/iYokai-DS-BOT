@@ -20,6 +20,7 @@ ALTRO = 77
 @pytest.fixture
 async def ac(mondo, monkeypatch):
     repo = TorneiRepository(pool_provider=lambda: mondo.repo._pool)
+    monkeypatch.setenv("AC_MODULO_DISPONIBILE", "1")
     for nome, valore in AMB.items():
         monkeypatch.setenv(nome, valore)
     monkeypatch.setattr(S, "repo", repo)
@@ -47,6 +48,7 @@ async def _post(m, percorso, dati, token=None):
 
 async def _consenso(m, durata=60, invio=True):
     await S.iscrivi(m.t["id"], G, ME)
+    await S.accetta_consenso(ME, m.t["id"], m.t["versione_informativa"], False)  # per far partire il match serve il modulo tornei
     return await _post(m, "/api/ac/consenso", {"torneo": m.t["id"], "versione": m.t["versione_informativa"], "invio_partner": invio,
                                                "modulo": "anticheat", "durata_minuti": durata})
 
@@ -86,7 +88,7 @@ async def test_consenso_con_dati_storti_o_versione_vecchia(ac):
 
 async def test_revoca_via_api_spegne_subito(ac):
     await _consenso(ac)
-    r = await ac.client.delete(f"/api/ac/consenso/{ac.t['id']}", headers=_auth(ac))
+    r = await ac.client.delete(f"/api/ac/consenso/{ac.t['id']}?modulo=anticheat", headers=_auth(ac))
     assert (await r.json()) == {"revocato": True}
     r = await ac.client.delete(f"/api/ac/consenso/{ac.t['id']}?modulo=boh", headers=_auth(ac))
     assert r.status == 400
@@ -113,7 +115,7 @@ async def test_verdetto_rifiutato_senza_match_in_corso_o_senza_consenso(ac):
     assert r.status == 409 and (await r.json())["errore"] == "ac_match_non_attivo"
     await _consenso(ac)
     await S.inizia_match(m["id"], G)
-    await S.revoca_consenso(ME, ac.t["id"])
+    await S.revoca_consenso(ME, ac.t["id"], "anticheat")
     r = await _post(ac, "/api/ac/verdetto", {"match": m["id"], "segnali": []})
     assert r.status == 409 and (await r.json())["errore"] == "ac_consenso_mancante"
     assert await ac.ac_repo.verdetti_match(m["id"]) == []
@@ -195,3 +197,14 @@ async def test_registrazione_regola_del_torneo(ac):
     riga = await ac.ac_repo.torneo(ac.t["id"])
     assert (riga["registrazione_da_turno"], riga["registrazione_giorni"]) == (2, 10)
     assert (await _post(ac, "/api/ac/registrazione/regola", {"torneo": ac.t["id"], "da_turno": 0})).status == 400
+
+
+async def test_modulo_anticheat_non_disponibile_409_e_di_base_il_modulo_tornei(ac, monkeypatch):
+    monkeypatch.delenv("AC_MODULO_DISPONIBILE")
+    await S.iscrivi(ac.t["id"], G, ME)
+    dati = {"torneo": ac.t["id"], "versione": ac.t["versione_informativa"], "invio_partner": False}
+    r = await _post(ac, "/api/ac/consenso", {**dati, "modulo": "anticheat"})
+    assert r.status == 409 and (await r.json())["errore"] == "ac_modulo_non_disponibile"
+    assert (await _post(ac, "/api/ac/consenso", dati)).status == 200  # senza modulo: tornei
+    assert await ac.ac_repo.ultimo_consenso(ME, ac.t["id"], "tornei") is not None
+    assert (await (await ac.client.delete(f"/api/ac/consenso/{ac.t['id']}", headers=_auth(ac))).json()) == {"revocato": True}

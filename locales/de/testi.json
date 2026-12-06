@@ -8522,7 +8522,7 @@
   "ac_non_rileva_driver_kernel": "Cheats im Windows-Kernel: es gibt keinen Treiber, sie bleiben unsichtbar",
   "ac_dich_partner": "Nur wenn du unten zustimmst, geht ein verdächtiges Signal auch an **{partner}** (nur Ergebnis und Kategorien, keine Programmnamen).",
   "ac_dich_nessun_partner": "Keine Daten gehen an externe Firmen: sie bleiben beim Turnierveranstalter.",
-  "ac_dichiarazione": "**iYokai-AC-Information, Version {versione}**\niYokai AC schaltet sich NUR während eines registrierten Spiels dieses Turniers ein, auf deinem PC, bei geöffnetem Programm und mit einer immer sichtbaren Anzeige. Nach dem Spiel hört es auf. Es läuft nicht im Hintergrund.\n\n**Was erfasst wird:**\n{raccolta}\n\n**Was NICHT erkannt wird (klar gesagt):**\n{non_rileva}\n\n{partner}\nDie Daten werden nach {giorni} Tagen gelöscht. Du kannst sie jederzeit ansehen, löschen und die Zustimmung widerrufen, mit den Befehlen der Turniergruppe. Ohne deine Zustimmung wird nichts erfasst.",
+  "ac_dichiarazione": "**iYokai-AC-Hinweis, Version {versione}**\niYokai AC erfasst nur die unten aufgeführten Daten, für das Modul, das du einschaltest. Die Module auf deinem PC (Aufzeichnung und Anti-Cheat) arbeiten NUR während eines registrierten Matches dieses Turniers, bei geöffnetem Programm und immer sichtbarer Anzeige, und enden mit dem Match. Sie laufen nicht im Hintergrund.\n\n**Was erfasst wird:**\n{raccolta}\n\n**Was NICHT erkannt wird (klar gesagt):**\n{non_rileva}\n\n{partner}\nDie Daten werden nach {giorni} Tagen gelöscht. Du kannst sie jederzeit ansehen, löschen und die Zustimmung widerrufen, mit den Befehlen der Turniergruppe. Ohne deine Zustimmung wird nichts erfasst.",
   "ac_bottone_accetto": "Ich stimme zu (nur Prüfung)",
   "ac_bottone_accetto_partner": "Ich stimme zu, Senden an {partner}",
   "ac_bottone_rifiuto": "Ich stimme nicht zu",
@@ -8602,5 +8602,12 @@
   "ac_problema_scaduta": "die Frist ist abgelaufen und es fehlen Stücke",
   "ac_problema_mancanti": "im Match ist kein Fingerabdruck angekommen",
   "ac_avviso_registrazione": "Aufzeichnung prüfen — Turnier „{torneo}“, Match „{match}“, Spieler <@{utente}>: {problema}. Ihr entscheidet: das System trifft keine Entscheidung.",
-  "ac_motivo_richiesta_mancante": "Schreibe den Grund der Anfrage: er bleibt im Protokoll."
+  "ac_motivo_richiesta_mancante": "Schreibe den Grund der Anfrage: er bleibt im Protokoll.",
+  "ac_modulo_non_disponibile": "Dieses Modul ist noch nicht verfügbar: es kann nicht eingeschaltet werden.",
+  "ac_raccolta_iscrizione": "deine Anmeldung zum Turnier (deine Discord-ID) und deine Matches",
+  "ac_raccolta_punteggi": "die Ergebnisse deiner Matches, die du meldest oder bestätigst",
+  "ac_raccolta_screenshot_punteggio": "den Screenshot des Ergebnisses, den du an ein Resultat anhängst",
+  "ac_raccolta_video_pc": "das Video deines Matches, auf DEINEM PC aufgenommen und gespeichert (es kommt nicht zu uns)",
+  "ac_raccolta_impronte_pezzi": "während des Matches nur den Fingerabdruck (SHA-256) jedes Videostücks, nie das Video",
+  "ac_raccolta_video_su_richiesta": "das Video, nur wenn ein Moderator oder das Regelwerk es verlangt: du lädst es nach neuer Zustimmung in den Speicher des Servers hoch"
 }

@@ -8522,7 +8522,7 @@
   "ac_non_rileva_driver_kernel": "cheat che lavorano nel kernel di Windows: non ha un driver e non li vede",
   "ac_dich_partner": "Solo se lo accetti qui sotto, un segnale sospetto va anche a **{partner}** (solo esito e categorie, senza nomi di programmi).",
   "ac_dich_nessun_partner": "Nessun dato esce verso aziende esterne: restano all'organizzatore del torneo.",
-  "ac_dichiarazione": "**Informativa iYokai AC, versione {versione}**\niYokai AC si attiva SOLO durante un match registrato di questo torneo, sul tuo PC, con il programma aperto e un indicatore sempre visibile. Finito il match si ferma. Non lavora in sottofondo.\n\n**Cosa raccoglie:**\n{raccolta}\n\n**Cosa NON prende (te lo diciamo chiaro):**\n{non_rileva}\n\n{partner}\nI dati si cancellano dopo {giorni} giorni. Puoi vederli, cancellarli e revocare il consenso quando vuoi con i comandi del gruppo torneo. Senza il tuo consenso non si raccoglie nulla.",
+  "ac_dichiarazione": "**Informativa iYokai AC, versione {versione}**\niYokai AC raccoglie solo i dati elencati qui sotto, per il modulo che accendi. I moduli sul tuo PC (registrazione e anti-cheat) lavorano SOLO durante un match registrato di questo torneo, con il programma aperto e un indicatore sempre visibile, e si fermano a fine match. Non lavorano in sottofondo.\n\n**Cosa raccoglie:**\n{raccolta}\n\n**Cosa NON prende (te lo diciamo chiaro):**\n{non_rileva}\n\n{partner}\nI dati si cancellano dopo {giorni} giorni. Puoi vederli, cancellarli e revocare il consenso quando vuoi con i comandi del gruppo torneo. Senza il tuo consenso non si raccoglie nulla.",
   "ac_bottone_accetto": "Accetto (solo controllo)",
   "ac_bottone_accetto_partner": "Accetto e invio a {partner}",
   "ac_bottone_rifiuto": "Non accetto",
@@ -8602,5 +8602,12 @@
   "ac_problema_scaduta": "la scadenza è passata e mancano dei pezzi",
   "ac_problema_mancanti": "in partita non è arrivata nessuna impronta",
   "ac_avviso_registrazione": "Registrazione da controllare — torneo «{torneo}», match «{match}», giocatore <@{utente}>: {problema}. Decidete voi: il sistema non prende nessuna decisione.",
-  "ac_motivo_richiesta_mancante": "Scrivi il motivo della richiesta: resta nel registro."
+  "ac_motivo_richiesta_mancante": "Scrivi il motivo della richiesta: resta nel registro.",
+  "ac_modulo_non_disponibile": "Questo modulo non è ancora disponibile: non si può accendere.",
+  "ac_raccolta_iscrizione": "la tua iscrizione al torneo (il tuo ID Discord) e i tuoi match",
+  "ac_raccolta_punteggi": "i punteggi dei tuoi match che dichiari o confermi",
+  "ac_raccolta_screenshot_punteggio": "lo screenshot del punteggio che alleghi a un risultato",
+  "ac_raccolta_video_pc": "il video della tua partita, registrato e tenuto sul TUO PC (non arriva a noi)",
+  "ac_raccolta_impronte_pezzi": "durante il match, solo l'impronta (SHA-256) di ogni pezzo del video, mai il video",
+  "ac_raccolta_video_su_richiesta": "il video, solo se un moderatore o il regolamento lo chiede: lo carichi tu nello spazio del server, dopo un nuovo consenso"
 }

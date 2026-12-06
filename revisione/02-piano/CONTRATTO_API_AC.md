@@ -11,9 +11,9 @@ Il client è trasparente: indicatore a schermo, solo durante un match registrato
 |---|---|---|
 | `GET /api/ac/tornei` | | tornei della persona: `id, nome, gioco, regole, consenso{modulo: {stato, scade_il}}, match_attivo, dichiarazione` |
 | `POST /api/ac/codice` | `{codice}` | iscrive e dà `torneo{id,nome,gioco,privato}` + `dichiarazione`. Codice sbagliato, scaduto o torneo chiuso: stessa `404`; troppi tentativi `429` |
-| `POST /api/ac/consenso` | `{torneo, versione, invio_partner, modulo, durata_minuti}` | `{cosa, scade_il}`. `modulo`: `tornei`, `registrazione`, `anticheat`; durata 10-480 minuti. `versione` deve essere quella della dichiarazione, altrimenti `409 ac_informativa_cambiata` |
-| `DELETE /api/ac/consenso/{torneo}?modulo=` | | `{revocato}`: spegne subito |
-| `POST /api/ac/verdetto` | `{match, versione_client, segnali[]}` | `{esito, segnalato}`. `409` se il match non è in corso o il consenso `anticheat` non vale |
+| `POST /api/ac/consenso` | `{torneo, versione, invio_partner, modulo, durata_minuti}` | `{cosa, scade_il}`. `modulo`: `tornei` (di base, se manca), `registrazione`, `anticheat`; durata 10-480 minuti. `anticheat` finché l'owner non lo rende disponibile (`AC_MODULO_DISPONIBILE=1`) risponde `409 ac_modulo_non_disponibile`. `versione` deve essere quella della dichiarazione, altrimenti `409 ac_informativa_cambiata` |
+| `DELETE /api/ac/consenso/{torneo}?modulo=` | | `{revocato}`: spegne subito; senza `modulo` è `tornei` |
+| `POST /api/ac/verdetto` | `{match, versione_client, segnali[]}` | `{esito, segnalato}`. `409` se il match non è in corso o il consenso `anticheat` non vale. Il match parte col consenso `tornei` di ogni giocatore |
 
 ## Punteggi e classifiche
 | Rotta | Corpo | Risposta |

@@ -3,7 +3,7 @@ core/repositories/tornei_repo.py
 ================================
 Dati dei tornei e di iYokai AC (migrazioni 0995-0997, D164, #108): tornei, iscritti, match, consensi (solo aggiunte), verdetti, impronte e richieste di registrazione
 e coda delle segnalazioni ai partner. Valori sempre come parametri.
-Funzioni coperte: SPEC D.16 (#108)
+Funzioni coperte: SPEC D.17 (#108)
 """
 
 from __future__ import annotations
@@ -11,6 +11,8 @@ from __future__ import annotations
 import json
 
 import asyncpg
+
+from core.iyokai_ac_logic import ErroreAC
 
 
 class TorneiRepository:
@@ -104,7 +106,7 @@ class TorneiRepository:
         """Passa da uno stato all'altro una volta sola (la condizione sta nella UPDATE)."""
         campo = {"in_corso": "inizio = now()", "chiuso": "fine = now()", "annullato": "fine = now()"}.get(a, "id = id")
         if a not in ("in_corso", "chiuso", "annullato") or da not in ("programmato", "in_corso"):
-            raise ValueError("Passaggio di stato non valido.")
+            raise ErroreAC("ac_stato_non_valido")
         esito = await self._pool.execute(
             f"UPDATE tornei_match SET stato = $3, {campo} WHERE id = $1 AND stato = $2", match_id, da, a)
         return esito.endswith(" 1")
@@ -160,7 +162,7 @@ class TorneiRepository:
 
     async def esito_segnalazione(self, segnalazione_id: int, stato: str, errore: str = "", attesa_s: int = 0) -> None:
         if stato not in ("inviata", "errore", "in_coda", "non_configurato", "annullata"):
-            raise ValueError("Stato non valido.")
+            raise ErroreAC("ac_stato_non_valido")
         await self._pool.execute(
             "UPDATE ac_segnalazioni SET stato = $2, tentativi = tentativi + 1, ultimo_errore = $3, "
             "prossimo_invio = now() + make_interval(secs => $4), inviata_il = CASE WHEN $2 = 'inviata' THEN now() ELSE inviata_il END, "
@@ -180,7 +182,7 @@ class TorneiRepository:
     # ------------------------------------------------------------ punteggi (0996)
     async def imposta_formato(self, torneo_id: int, formato: str) -> None:
         if formato not in ("girone", "eliminazione"):
-            raise ValueError("Formato non valido.")
+            raise ErroreAC("ac_formato_sconosciuto")
         await self._pool.execute("UPDATE tornei SET formato = $2 WHERE id = $1", torneo_id, formato)
 
     async def crea_match_turno(self, torneo_id: int, nome: str, turno: int, giocatori: list[int]):

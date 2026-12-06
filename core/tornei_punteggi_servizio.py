@@ -5,7 +5,7 @@ Punteggi e classifiche dei tornei (D164, D16): calendario (girone all'italiana, 
 fonti in quest'ordine (ufficiale del gioco; dichiarazione di un giocatore con screenshot, confermata dall'avversario; contestazione che
 decidono i moderatori), classifica dai soli risultati confermati o decisi e diretta (chi ascolta riceve ogni cambio). Nessuna decisione
 automatica su una persona: il sistema somma punti, non punisce.
-Funzioni coperte: SPEC D.16 (#108)
+Funzioni coperte: SPEC D.17 (#108)
 Dipende da: core/tornei_punteggi_logic.py, core/iyokai_ac_servizio.py
 """
 

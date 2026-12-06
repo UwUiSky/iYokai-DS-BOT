@@ -8522,7 +8522,7 @@
   "ac_non_rileva_driver_kernel": "Windowsカーネルで動くチート: ドライバーがなく検出できません",
   "ac_dich_partner": "下で同意した場合のみ、疑わしい検出は**{partner}**にも送られます(結果とカテゴリのみ。プログラム名は含みません)。",
   "ac_dich_nessun_partner": "外部企業にデータは送られません。トーナメント主催者のみが保持します。",
-  "ac_dichiarazione": "**iYokai AC のご案内(バージョン {versione})**\niYokai ACは、このトーナメントの登録済み試合の間だけ、あなたのPCでプログラムを開いている時に動作し、常に表示されるインジケーターが出ます。試合が終わると停止し、バックグラウンドでは動きません。\n\n**収集する内容:**\n{raccolta}\n\n**検出できないもの(はっきりお伝えします):**\n{non_rileva}\n\n{partner}\nデータは{giorni}日後に削除されます。トーナメントのコマンドでいつでも確認・削除・同意の撤回ができます。同意がなければ何も収集しません。",
+  "ac_dichiarazione": "**iYokai AC 通知 バージョン {versione}**\niYokai AC は、あなたがオンにしたモジュールについて、以下の一覧のデータだけを収集します。PC上のモジュール（録画とアンチチート）は、この大会の登録済みの試合中のみ、プログラムを開き常に表示されるインジケーターとともに動作し、試合終了で停止します。バックグラウンドでは動作しません。\n\n**収集する内容:**\n{raccolta}\n\n**検出できないもの(はっきりお伝えします):**\n{non_rileva}\n\n{partner}\nデータは{giorni}日後に削除されます。トーナメントのコマンドでいつでも確認・削除・同意の撤回ができます。同意がなければ何も収集しません。",
   "ac_bottone_accetto": "同意する(検査のみ)",
   "ac_bottone_accetto_partner": "同意し{partner}にも送る",
   "ac_bottone_rifiuto": "同意しない",
@@ -8602,5 +8602,12 @@
   "ac_problema_scaduta": "期限が過ぎ、足りないパートがあります",
   "ac_problema_mancanti": "試合中に指紋が一つも届きませんでした",
   "ac_avviso_registrazione": "要確認の録画 — 大会「{torneo}」、試合「{match}」、プレイヤー <@{utente}>：{problema}。判断はあなた方が行います。システムは何も決定しません。",
-  "ac_motivo_richiesta_mancante": "リクエストの理由を書いてください（記録に残ります）。"
+  "ac_motivo_richiesta_mancante": "リクエストの理由を書いてください（記録に残ります）。",
+  "ac_modulo_non_disponibile": "このモジュールはまだ利用できないため、オンにできません。",
+  "ac_raccolta_iscrizione": "大会への参加登録（あなたのDiscord ID）と試合",
+  "ac_raccolta_punteggi": "あなたが申告または確認した試合の得点",
+  "ac_raccolta_screenshot_punteggio": "結果に添付するスコアのスクリーンショット",
+  "ac_raccolta_video_pc": "試合の動画。あなたのPCで録画・保存され、こちらには送られません",
+  "ac_raccolta_impronte_pezzi": "試合中は動画の各パートの指紋（SHA-256）のみで、動画自体は送りません",
+  "ac_raccolta_video_su_richiesta": "動画は、モデレーターまたはルールが求めた場合のみ。新たな同意の後、あなたがサーバーの保存先にアップロードします"
 }

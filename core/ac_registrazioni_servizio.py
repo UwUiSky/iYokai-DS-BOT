@@ -5,7 +5,7 @@ Registrazioni integrali delle partite (D164, #108): il video resta sul PC del gi
 pezzo chiuso durante il match. Se un moderatore (o il regolamento) chiede la registrazione, il giocatore carica i pezzi e il servizio
 controlla che ognuno coincida con l'impronta ricevuta in partita; pezzo mancante, diverso o fuori tempo = segnalazione ai moderatori, che
 decidono. Nessuna decisione automatica sulla persona. Serve il consenso valido del modulo `registrazione`, anche per il caricamento.
-Funzioni coperte: SPEC D.16 (#108)
+Funzioni coperte: SPEC D.17 (#108)
 Dipende da: core/iyokai_ac_logic.py, core/repositories/tornei_repo.py
 """
 
