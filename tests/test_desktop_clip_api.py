@@ -36,7 +36,7 @@ def clip(mondo, monkeypatch):
     monkeypatch.setattr(servizio, "clip_repo", repo)
     monkeypatch.setattr(api, "clip_repo", repo)
     monkeypatch.setattr(clip_connettori, "clip_repo", repo)
-    monkeypatch.setattr(api, "config_bot", SimpleNamespace(CLIP_ARCHIVIO_CHANNEL_ID=ARCH))
+    monkeypatch.setattr(servizio, "config_bot", SimpleNamespace(CLIP_ARCHIVIO_CHANNEL_ID=ARCH))
     arch = fake_text_channel(ARCH)
     arch.guild = MagicMock()
     arch.guild.filesize_limit = 100_000_000
@@ -114,7 +114,7 @@ async def test_tetto_al_giorno_prima_di_leggere(clip):
 
 
 async def test_archivio_spento(clip, monkeypatch):
-    monkeypatch.setattr(api, "config_bot", SimpleNamespace(CLIP_ARCHIVIO_CHANNEL_ID=0))
+    monkeypatch.setattr(servizio, "config_bot", SimpleNamespace(CLIP_ARCHIVIO_CHANNEL_ID=0))
     r = await _carica(clip)
     assert r.status == 503 and (await r.json())["errore"] == "clip_spenta"
     r = await clip.m.client.get("/api/desktop/clip", headers=_auth(clip.m))

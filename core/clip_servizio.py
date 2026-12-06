@@ -8,10 +8,12 @@ grezzo), link fresco per la pagina pubblica, rimozione, segnalazione «qualità 
 Il link cdn.discordapp.com scade: si legge il messaggio d'archivio a ogni apertura e si usa il link che torna.
 Funzioni coperte: SPEC D.14 (#108, D159)
 Dipende da: core/clip_logic.py, core/repositories/clip_repo.py, core/allegati_cancello.py
+Il canale archivio lo dà `id_archivio()`: il .env vince, altrimenti quello che il bot trova o crea da solo (AU, D161).
 """
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 from urllib.parse import urlsplit
@@ -22,6 +24,8 @@ import discord
 from core import clip_logic as L
 from core.allegati_cancello import cancello
 from core.repositories.blacklist_repo import blacklist_repo
+from core.bot_ready import attendi_bot_pronto
+from core.config import config as config_bot
 from core.repositories.clip_repo import clip_repo
 
 logger = logging.getLogger("iyokai.clip")
@@ -54,6 +58,76 @@ class ErroreClip(Exception):
 
 def pagina_clip(url_pannello: str, codice: str) -> str:
     return f"{url_pannello.rstrip('/')}/clip/{codice}" if url_pannello else ""
+
+
+CHIAVE_ARCHIVIO = "clip_archivio_channel_id"
+NOME_ARCHIVIO = "archivio-clip"
+_creato_dal_bot = 0  # l'ID del canale trovato o creato all'avvio (se il .env non ne dà uno)
+_compito_preparazione: asyncio.Task | None = None
+
+
+def id_archivio() -> int:
+    """L'ID del canale archivio: il .env vince, altrimenti quello che il bot ha creato. 0 = clip spente."""
+    return int(config_bot.CLIP_ARCHIVIO_CHANNEL_ID or 0) or _creato_dal_bot
+
+
+def permessi_archivio(guild) -> dict:
+    """@everyone non vede il canale; il bot sì, con solo i permessi che servono."""
+    return {
+        guild.default_role: discord.PermissionOverwrite(view_channel=False),
+        guild.me: discord.PermissionOverwrite(view_channel=True, send_messages=True, attach_files=True, read_message_history=True),
+    }
+
+
+async def prepara_archivio(bot) -> int:
+    """Se il .env non dà il canale: ritrova quello salvato nel database o ne crea uno. Mai un errore verso chi chiama."""
+    global _creato_dal_bot
+    if config_bot.CLIP_ARCHIVIO_CHANNEL_ID:
+        return int(config_bot.CLIP_ARCHIVIO_CHANNEL_ID)
+    try:
+        guild = bot.get_guild(config_bot.MAIN_GUILD_ID)
+        if guild is None:
+            logger.warning("Archivio clip: il server principale non è raggiungibile, le clip restano spente fino al prossimo avvio.")
+            return 0
+        salvato = await clip_repo.valore_bot(CHIAVE_ARCHIVIO)
+        if salvato and salvato.isdigit():
+            canale = guild.get_channel(int(salvato))
+            if isinstance(canale, discord.TextChannel):
+                _creato_dal_bot = canale.id
+                return canale.id
+        if not guild.me.guild_permissions.manage_channels:
+            logger.warning("Archivio clip: manca il permesso «Gestire i canali» nel server principale, le clip restano spente.")
+            return 0
+        canale = await guild.create_text_channel(
+            NOME_ARCHIVIO, overwrites=permessi_archivio(guild), reason="Archivio delle clip di iYokai Desktop",
+            topic="Qui il bot tiene i video delle clip. Non scrivere e non cancellare.")
+        await clip_repo.salva_valore_bot(CHIAVE_ARCHIVIO, str(canale.id))
+        _creato_dal_bot = canale.id
+        logger.info("Archivio clip: creato il canale %s.", canale.id)
+        return canale.id
+    except Exception:
+        logger.warning("Archivio clip: preparazione non riuscita, le clip restano spente fino al prossimo avvio.", exc_info=True)
+        return 0
+
+
+async def _prepara_dopo_avvio(bot) -> None:
+    from core.giro_periodico import leadership
+
+    await attendi_bot_pronto(bot)
+    try:
+        if not await leadership.sono_leader(config_bot.DATABASE_URL):
+            return
+    except Exception:
+        logger.warning("Archivio clip: leadership non verificabile, salto la preparazione.")
+        return
+    await prepara_archivio(bot)
+
+
+def avvia_preparazione(bot) -> None:
+    """Una volta sola, dopo che il bot è pronto (e solo dal processo leader)."""
+    global _compito_preparazione
+    if _compito_preparazione is None or _compito_preparazione.done():
+        _compito_preparazione = asyncio.create_task(_prepara_dopo_avvio(bot))
 
 
 def canale_archivio(bot, canale_id: int):

@@ -91,6 +91,15 @@ class ClipRepository:
         esito = await self._pool.execute("DELETE FROM clip_connettori WHERE user_id = $1 AND piattaforma = $2", user_id, piattaforma)
         return esito.endswith(" 1")
 
+    # ------------------------------------------------------------ valori del bot (AU)
+    async def valore_bot(self, chiave: str) -> str | None:
+        return await self._pool.fetchval("SELECT valore FROM bot_valori WHERE chiave = $1", chiave)
+
+    async def salva_valore_bot(self, chiave: str, valore: str) -> None:
+        await self._pool.execute(
+            "INSERT INTO bot_valori (chiave, valore) VALUES ($1, $2) "
+            "ON CONFLICT (chiave) DO UPDATE SET valore = EXCLUDED.valore, updated_at = now()", chiave, valore)
+
 
 def _get_pool():
     from core.database import db

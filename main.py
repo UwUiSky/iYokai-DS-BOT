@@ -67,6 +67,7 @@ from core.premium import reload_premium_flags_from_database
 from core.scheduler import scheduler
 from core.memory_guard import memory_guard
 from core.event_log_retention import event_log_retention
+from core.clip_servizio import avvia_preparazione as avvia_archivio_clip
 from core.retention_worker import retention_worker
 from core.repositories.guild_presence_repo import guild_presence_repo
 from core.feed_watcher import feed_watcher
@@ -301,6 +302,9 @@ class iYokaiBot(commands.AutoShardedBot):
         # bot non c'è più da 90 giorni e le righe scadute delle tabelle che
         # crescono. Parte dopo attendi_bot_pronto, come gli altri.
         retention_worker.start(self)
+
+        # Canale archivio delle clip: se il .env non lo dà, lo trova o lo crea il bot (AU, D161).
+        avvia_archivio_clip(self)
 
         # Feed watcher (SPEC.md §10.3/10.7/10.8): polling ogni 5
         # minuti dei feed RSS/Atom sottoscritti (YouTube, Reddit,
