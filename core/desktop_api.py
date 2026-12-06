@@ -624,7 +624,7 @@ def registra_rotte(
     from core import iyokai_ac_api  # iYokai AC (D164): stesse regole del token, rotte a parte
 
     iyokai_ac_api.registra(app, bot=bot, protetta=protetta, chiave_utente=CHIAVE_UTENTE, corpo_json=_corpo_json,
-                           json_ris=_json, errore=_errore, ip=ip)
+                           json_ris=_json, errore=_errore, ip=ip, url_pannello=url_pannello)
     app.router.add_get("/api/desktop/clip", protetta(clip_elenco))
     app.router.add_post("/api/desktop/clip", protetta(clip_carica))
     app.router.add_get("/api/desktop/clip/destinazioni", protetta(clip_destinazioni))

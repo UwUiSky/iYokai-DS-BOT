@@ -213,7 +213,19 @@ async def stato_consenso(user_id: int, torneo, modulo: str = logica.MODULO_TORNE
 
 
 # ---------------------------------------------------------------- match
-async def crea_match(torneo_id: int, guild_id: int, nome: str, giocatori: list[int]):
+async def imposta_regole(torneo_id: int, guild_id: int, microfono: str | None, revisione_giorni: int | None):
+    """Regola del microfono (`richiesto`, `vietato`, `facoltativo`) e giorni della finestra di revisione: comando e pannello usano questa."""
+    torneo = await torneo_del_server(torneo_id, guild_id)
+    if microfono is not None and microfono not in logica.MICROFONI:
+        raise ErroreAC("ac_regola_non_valida")
+    if revisione_giorni is not None and (isinstance(revisione_giorni, bool) or not isinstance(revisione_giorni, int)
+                                         or not 1 <= revisione_giorni <= logica.MAX_REVISIONE_GIORNI):
+        raise ErroreAC("ac_regola_non_valida")
+    await repo.imposta_regole_match(torneo["id"], microfono, revisione_giorni)
+    return await repo.torneo(torneo["id"])
+
+
+async def crea_match(torneo_id: int, guild_id: int, nome: str, giocatori: list[int], squadre: dict[int, int] | None = None, previsto_il=None):
     torneo = await torneo_del_server(torneo_id, guild_id)
     if torneo["stato"] != "aperto":
         raise ErroreAC("ac_torneo_non_aperto")
@@ -226,7 +238,7 @@ async def crea_match(torneo_id: int, guild_id: int, nome: str, giocatori: list[i
     for g in giocatori:
         if not await repo.e_iscritto(torneo_id, g):
             raise ErroreAC("ac_giocatore_non_iscritto", utente=str(g))
-    return await repo.crea_match(torneo_id, nome, giocatori)
+    return await repo.crea_match(torneo_id, nome, giocatori, squadre, previsto_il)
 
 
 async def _match_del_server(match_id: int, guild_id: int):

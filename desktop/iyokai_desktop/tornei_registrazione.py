@@ -275,8 +275,8 @@ def carica(archivio: Archivio, match_id, servizio, avanzamento=None, fermati=Non
             raise ErroreClip("file_mancante")
         if percorso.stat().st_size != pezzo["byte"] or sha256_file(percorso) != pezzo["sha256"]:
             raise ErroreClip("pezzo_modificato", {"indice": pezzo["indice"]})
-        url = servizio.ac_destinazione(int(match_id), pezzo["indice"])
-        servizio.carica_a_url_firmato(url, str(percorso))
+        dove = servizio.ac_destinazione(int(match_id), pezzo["indice"], pezzo["byte"], pezzo["sha256"])
+        servizio.carica_a_url_firmato(dove["url"], str(percorso), None, dove["intestazioni"])
         esito = servizio.ac_caricamento(int(match_id), pezzo["indice"], pezzo["sha256"])
         if esito == "diverso":
             raise ErroreClip("caricamento_diverso", {"indice": pezzo["indice"]})

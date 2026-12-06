@@ -2,7 +2,7 @@
 
 Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehlsbaum. Namen und Beschreibungen sind die, die Discord im Client in dieser Sprache zeigt. Nicht von Hand ändern: nach jeder Änderung an den Befehlen neu erzeugen.
 
-**Gesamt: 1224 Befehle in 63 Gruppen.**
+**Gesamt: 1227 Befehle in 63 Gruppen.**
 
 ## admin-ki
 
@@ -648,8 +648,10 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 
 - **`/admin-turnier code`** — Erzeugt den Turniercode für die Spieler beim Briefing.
 - **`/admin-turnier dokument`** — Legt EULA, Verträge, Datenschutz oder Regeln dieses Turniers fest.
+- **`/admin-turnier einstellungen`** — Mikrofonregel und Prüftage der Aufzeichnungen.
 - **`/admin-turnier erstellen`** — Erstellt ein Turnier (Entwurf, bis du es öffnest).
 - **`/admin-turnier liste`** — Alle Turniere des Servers.
+- **`/admin-turnier partie ansicht`** — Zeitlich begrenzte Links (15 Minuten) zu den Teilen eines Spielers.
 - **`/admin-turnier partie beenden`** — Beendet das Spiel: iYokai AC hält an.
 - **`/admin-turnier partie entscheiden`** — Entscheidet ein Ergebnis als Moderator (mit schriftlicher Begründung).
 - **`/admin-turnier partie erstellen`** — Erstellt ein Spiel mit den erwarteten Spielern.
@@ -658,6 +660,7 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 - **`/admin-turnier partie urteile`** — Die Urteile eines Spiels (Verdächtige zuerst).
 - **`/admin-turnier rangliste`** — Veröffentlicht die Live-Rangliste in diesem Kanal (bei jedem Ergebnis aktualisiert).
 - **`/admin-turnier schließen`** — Schließt das Turnier.
+- **`/admin-turnier speicher`** — Der S3-Speicher des Servers für Aufzeichnungen: einrichten, Status oder entfernen.
 - **`/admin-turnier öffnen`** — Öffnet das Turnier: Spieler können sich anmelden.
 
 ## admin-sprachkanäle

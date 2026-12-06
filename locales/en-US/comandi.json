@@ -859,7 +859,9 @@
   "conferma": "confirm",
   "contesta": "dispute",
   "genera": "generate",
-  "decidi": "decide"
+  "decidi": "decide",
+  "spazio": "space",
+  "visione": "watch"
  },
  "descrizioni": {
   "admin-ai": "Server AI (admin): consent, limits, lore, knowledge, features, staff",
@@ -2248,7 +2250,10 @@
   "torneo contesta": "Dispute a result: the moderators decide.",
   "admin-torneo classifica": "Post the live standings in this channel (updated at every result).",
   "admin-torneo match genera": "Create the matches from the sign-ups: round robin or knockout.",
-  "admin-torneo match decidi": "Decide a result as moderator (with a written reason)."
+  "admin-torneo match decidi": "Decide a result as moderator (with a written reason).",
+  "admin-torneo spazio": "The server's S3 space for recordings: set, status or remove.",
+  "admin-torneo impostazioni": "Microphone rule and review days of the recordings.",
+  "admin-torneo match visione": "Time-limited links (15 minutes) to the pieces a player uploaded."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Where the boss appears",
@@ -4705,7 +4710,7 @@
   "admin-torneo crea:regole": "The rules in short",
   "admin-torneo crea:partner": "Key of the partner chosen by the owner (optional)",
   "admin-torneo match crea:nome": "The match name",
-  "admin-torneo match crea:giocatori": "Mentions or IDs of the players, separated by spaces (2 to 32)",
+  "admin-torneo match crea:giocatori": "Mentions or IDs of the players (2-32); separate teams with |",
   "admin-torneo codice:torneo": "The tournament number",
   "admin-torneo documento:torneo": "The tournament number",
   "admin-torneo codice:ore": "Hours the code is valid (1-336, default 24)",
@@ -4727,7 +4732,15 @@
   "admin-torneo match decidi:giocatore": "One of the two players",
   "admin-torneo match decidi:punti_giocatore": "His or her points",
   "admin-torneo match decidi:punti_avversario": "The other player's points",
-  "admin-torneo match decidi:motivo": "The reason for the decision (kept in the record)"
+  "admin-torneo match decidi:motivo": "The reason for the decision (kept in the record)",
+  "admin-torneo spazio:azione": "set (default: opens the form), status or remove",
+  "admin-torneo impostazioni:torneo": "The tournament number",
+  "admin-torneo impostazioni:microfono": "required, forbidden or optional (empty = unchanged)",
+  "admin-torneo impostazioni:revisione_giorni": "Days recordings are kept after closing (1-365, default 30)",
+  "admin-torneo match visione:match": "The match number",
+  "admin-torneo match visione:giocatore": "The player",
+  "admin-torneo match visione:da": "From piece number (default 0; 4 at a time)",
+  "admin-torneo match crea:orario": "Planned time in UTC, e.g. 2026-12-07 18:30 (optional)"
  },
  "menu": {
   "Profilo": "Profile",

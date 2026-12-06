@@ -2,10 +2,10 @@
 cogs/tornei/tornei.py
 =====================
 I tornei con iYokai AC (D164, D16): `/torneo` (elenco, iscriviti, ritirati, consenso, revoca, dati, cancella) per i giocatori e
-`/admin-torneo` (crea, apri, chiudi, elenco, match crea|inizia|fine|verdetti) per chi organizza. Qui si legge l'interazione e si
+`/admin-torneo` (crea, apri, chiudi, elenco, spazio, impostazioni, match crea|inizia|fine|verdetti|visione) per chi organizza. Qui si legge l'interazione e si
 risponde; le regole stanno in `core/iyokai_ac_servizio.py`. Il giro della coda verso i partner parte da qui.
-Funzioni coperte: SPEC D.17 (#108)
-Dipende da: core/iyokai_ac_servizio.py, core/iyokai_ac_logic.py
+Funzioni coperte: SPEC D.17 (#108, D167)
+Dipende da: core/iyokai_ac_servizio.py, core/iyokai_ac_logic.py, core/ac_spazio_servizio.py
 """
 
 from __future__ import annotations
@@ -19,9 +19,11 @@ from discord.ext import commands
 
 from core import iyokai_ac_logic as logica
 from core import ac_registrazioni_servizio as registrazioni
+from core import ac_spazio_servizio as spazio_servizio
 from core import iyokai_ac_servizio as servizio
 from core import tornei_punteggi_servizio as punteggi
 from core.bot_ready import attendi_bot_pronto
+from core.config import config
 from core.command_groups import SOTTOGRUPPI, CogConGruppi, comando_di_gruppo
 from core.giro_periodico import giro_periodico
 from core.i18n import lingua_interazione, t, testo_per
@@ -124,6 +126,42 @@ class _ConfermaCancella(discord.ui.View):
         await interaction.response.edit_message(content=t("ac_dati_cancellati", self.lingua, n=n), view=None)
 
 
+class _ModuloSpazio(discord.ui.Modal):
+    """Lo spazio S3 del server: cinque campi. Chiave e segreto non si mostrano più: restano cifrati e il programma non li vede mai."""
+
+    def __init__(self, lingua: str) -> None:
+        super().__init__(title=t("ac_spazio_titolo", lingua)[:45], timeout=600)
+        self.lingua = lingua
+        self.endpoint = discord.ui.TextInput(label=t("ac_spazio_campo_endpoint", lingua)[:45], placeholder="s3.esempio.org", max_length=253)
+        self.regione = discord.ui.TextInput(label=t("ac_spazio_campo_regione", lingua)[:45], placeholder="auto", max_length=30)
+        self.bucket = discord.ui.TextInput(label=t("ac_spazio_campo_bucket", lingua)[:45], max_length=63)
+        self.chiave = discord.ui.TextInput(label=t("ac_spazio_campo_chiave", lingua)[:45], max_length=128)
+        self.segreto = discord.ui.TextInput(label=t("ac_spazio_campo_segreto", lingua)[:45], max_length=128)
+        for campo in (self.endpoint, self.regione, self.bucket, self.chiave, self.segreto):
+            self.add_item(campo)
+
+    async def on_submit(self, interaction: discord.Interaction) -> None:
+        permessi = getattr(interaction.user, "guild_permissions", None)
+        if interaction.guild is None or permessi is None or not permessi.manage_guild:  # i permessi si guardano anche qui, adesso
+            return await interaction.response.send_message(t("ac_spazio_non_permesso", self.lingua), ephemeral=True)
+        await interaction.response.defer(ephemeral=True)  # la prova di collegamento scrive e cancella un oggetto: ci mette un po'
+        try:
+            stato = await spazio_servizio.imposta_spazio(
+                interaction.guild.id, interaction.user.id, self.endpoint.value, self.regione.value, self.bucket.value, self.chiave.value, self.segreto.value)
+        except ErroreAC as e:
+            return await interaction.followup.send(t(e.chiave, self.lingua, **e.valori), ephemeral=True)
+        await interaction.followup.send(testo_spazio(stato, self.lingua), ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
+
+
+def testo_spazio(stato: dict, lingua: str) -> str:
+    """Lo spazio come si può mostrare: dove sta e come è andata la prova. Mai chiave né segreto."""
+    if not stato.get("impostato"):
+        return t("ac_spazio_nessuno", lingua)
+    return t("ac_spazio_stato", lingua, endpoint=stato["endpoint"][:100], bucket=stato["bucket"], regione=stato["regione"],
+             prova=t("ac_spazio_prova_ok" if stato["provato_ok"] else "ac_spazio_prova_no", lingua),
+             vincolo=t("ac_spazio_vincolo_si" if stato["vincola"] else "ac_spazio_vincolo_no", lingua))[:1900]
+
+
 def testo_classifica(dati: dict, lingua: str) -> str:
     """La classifica come testo: al massimo 20 righe (sotto i 2.000 caratteri di un messaggio)."""
     righe = [t("ac_classifica_riga", lingua, pos=i, giocatore=r["giocatore"], punti=r["punti"], giocati=r["giocati"], diff=r["differenza"])
@@ -144,9 +182,11 @@ class TorneiCog(CogConGruppi, commands.Cog):
         await super().cog_load()
         punteggi.ascoltatori.append(self._aggiorna_messaggio)
         self._coda.start()
+        self._pulizia.start()
 
     async def cog_unload(self) -> None:
         self._coda.cancel()
+        self._pulizia.cancel()
         if self._aggiorna_messaggio in punteggi.ascoltatori:
             punteggi.ascoltatori.remove(self._aggiorna_messaggio)
         await super().cog_unload()
@@ -179,6 +219,18 @@ class TorneiCog(CogConGruppi, commands.Cog):
 
     @_coda.before_loop
     async def _prima(self) -> None:
+        await attendi_bot_pronto(self.bot)
+
+    @giro_periodico(hours=1)
+    async def _pulizia(self) -> None:
+        """Alla fine della finestra di revisione di un torneo chiuso si cancellano i pezzi dallo spazio del server (o dal nostro disco)."""
+        try:
+            await spazio_servizio.pulisci_oggetti()
+        except Exception:
+            logger.warning("Pulizia delle registrazioni dei tornei non riuscita.", exc_info=True)
+
+    @_pulizia.before_loop
+    async def _prima_pulizia(self) -> None:
         await attendi_bot_pronto(self.bot)
 
     async def _errore(self, interaction: discord.Interaction, e: ErroreAC) -> None:
@@ -314,6 +366,36 @@ class TorneiCog(CogConGruppi, commands.Cog):
         await interaction.response.send_message(await testo_per(interaction, "ac_documento_salvato", nome=riga["nome"], versione=riga["versione_informativa"]),
                                                 ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
+    @comando_di_gruppo("admin-torneo", nome="spazio", descrizione="Lo spazio S3 del server per le registrazioni: imposta, stato o togli.")
+    @app_commands.describe(azione="imposta (di base: si apre il modulo), stato o togli")
+    async def spazio(self, interaction: discord.Interaction, azione: app_commands.Range[str, 0, 10] = "imposta") -> None:
+        lingua = await lingua_interazione(interaction)
+        azione = azione.strip().lower() or "imposta"
+        if azione == "imposta":
+            return await interaction.response.send_modal(_ModuloSpazio(lingua))
+        if azione == "stato":
+            return await interaction.response.send_message(testo_spazio(await spazio_servizio.stato_spazio(interaction.guild.id), lingua), ephemeral=True)
+        if azione == "togli":
+            try:
+                fatto = await spazio_servizio.togli_spazio(interaction.guild.id)
+            except ErroreAC as e:
+                return await self._errore(interaction, e)
+            return await interaction.response.send_message(t("ac_spazio_tolto" if fatto else "ac_spazio_nessuno", lingua), ephemeral=True)
+        await self._errore(interaction, ErroreAC("ac_regola_non_valida"))
+
+    @comando_di_gruppo("admin-torneo", nome="impostazioni", descrizione="Regola del microfono e giorni di revisione delle registrazioni.")
+    @app_commands.describe(torneo="Il numero del torneo", microfono="richiesto, vietato o facoltativo (vuoto = invariato)",
+                           revisione_giorni="Giorni in cui si tengono le registrazioni dopo la chiusura (1-365, di base 30)")
+    async def impostazioni(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9],
+                           microfono: app_commands.Range[str, 0, 12] = "", revisione_giorni: app_commands.Range[int, 1, 365] | None = None) -> None:
+        try:
+            riga = await servizio.imposta_regole(torneo, interaction.guild.id, microfono.strip().lower() or None, revisione_giorni)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        lingua = await lingua_interazione(interaction)
+        await interaction.response.send_message(t("ac_impostazioni_salvate", lingua, nome=riga["nome"][:60], microfono=t(f"ac_microfono_{riga['microfono']}", lingua),
+                                                  giorni=riga["revisione_giorni"]), ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
+
     @comando_di_gruppo("admin-torneo", nome="elenco", descrizione="Tutti i tornei del server.")
     async def elenco_admin(self, interaction: discord.Interaction) -> None:
         lingua = await lingua_interazione(interaction)
@@ -322,11 +404,14 @@ class TorneiCog(CogConGruppi, commands.Cog):
         await interaction.response.send_message(testo[:2000], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
     @comando_di_gruppo("admin-torneo", nome="crea", descrizione="Crea un match con i giocatori attesi.", sottogruppo=SOTTOGRUPPI["admin-torneo match"])
-    @app_commands.describe(torneo="Il numero del torneo", nome="Il nome del match", giocatori="Menzioni o ID dei giocatori, separati da spazi (da 2 a 32)")
+    @app_commands.describe(torneo="Il numero del torneo", nome="Il nome del match", giocatori="Menzioni o ID dei giocatori (2-32); le squadre si separano con |",
+                           orario="Orario previsto in UTC, es. 2026-12-07 18:30 (facoltativo)")
     async def match_crea(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9],
-                         nome: app_commands.Range[str, 1, logica.MAX_NOME], giocatori: app_commands.Range[str, 1, 1000]) -> None:
+                         nome: app_commands.Range[str, 1, logica.MAX_NOME], giocatori: app_commands.Range[str, 1, 1000],
+                         orario: app_commands.Range[str, 0, 40] = "") -> None:
         try:
-            riga = await servizio.crea_match(torneo, interaction.guild.id, nome, logica.id_da_testo(giocatori))
+            elenco, squadre = logica.squadre_da_testo(giocatori)
+            riga = await servizio.crea_match(torneo, interaction.guild.id, nome, elenco, squadre or None, logica.orario_da_testo(orario))
         except ErroreAC as e:
             return await self._errore(interaction, e)
         await interaction.response.send_message(await testo_per(interaction, "ac_match_creato", id=riga["id"], nome=riga["nome"]),
@@ -365,6 +450,25 @@ class TorneiCog(CogConGruppi, commands.Cog):
                    n=len(json.loads(v["segnali"]) if isinstance(v["segnali"], str) else v["segnali"]),
                    quando=v["created_at"].strftime("%H:%M")) for v in await repo.verdetti_match(riga["id"], MAX_RIGHE)]
         await interaction.followup.send(("\n".join(righe) or t("ac_nessun_verdetto", lingua))[:1900], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
+
+    @comando_di_gruppo("admin-torneo", nome="visione", descrizione="Link a tempo (15 minuti) ai pezzi caricati da un giocatore.", sottogruppo=SOTTOGRUPPI["admin-torneo match"])
+    @app_commands.describe(match="Il numero del match", giocatore="Il giocatore", da="Dal pezzo numero (di base 0; ne escono 4 per volta)")
+    async def match_visione(self, interaction: discord.Interaction, match: app_commands.Range[int, 1, 10**9], giocatore: discord.Member,
+                            da: app_commands.Range[int, 0, 5000] = 0) -> None:
+        await interaction.response.defer(ephemeral=True)
+        lingua = await lingua_interazione(interaction)
+        try:
+            await servizio._match_del_server(match, interaction.guild.id)
+            voci = await spazio_servizio.visione(self.bot, interaction.user.id, match, giocatore.id, (config.WEB_PANEL_PUBLIC_URL or "").rstrip("/"))
+        except ErroreAC as e:
+            return await interaction.followup.send(t(e.chiave, lingua, **e.valori), ephemeral=True)
+        scelte = [v for v in voci if v["numero"] >= da][:4]
+        righe = [t("ac_visione_riga", lingua, numero=v["numero"], mb=f"{v['byte'] / 1_048_576:.1f}", url=f"<{v['url']}>") for v in scelte]
+        resto = len([v for v in voci if v["numero"] >= da]) - len(scelte)
+        corpo = "\n".join(righe) or t("ac_visione_vuota", lingua)
+        if resto > 0:
+            corpo += "\n" + t("ac_visione_altri", lingua, n=resto, da=scelte[-1]["numero"] + 1)
+        await interaction.followup.send(corpo[:1990], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
     # ---------------------------------------------------------------- punteggi
     @comando_di_gruppo("torneo", nome="classifica", descrizione="La classifica di un torneo.")

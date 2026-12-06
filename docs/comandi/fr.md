@@ -2,7 +2,7 @@
 
 Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbre réel des commandes. Les noms et les descriptions sont ceux que Discord affiche avec le client dans cette langue. Ne pas modifier à la main : le régénérer après chaque changement des commandes.
 
-**Total : 1224 commandes dans 63 groupes.**
+**Total : 1227 commandes dans 63 groupes.**
 
 ## admin-ia
 
@@ -650,6 +650,7 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 - **`/admin-tournoi code`** — Génère le code du tournoi à donner aux joueurs au briefing.
 - **`/admin-tournoi créer`** — Crée un tournoi (brouillon jusqu’à son ouverture).
 - **`/admin-tournoi document`** — Définit CLUF, contrats, confidentialité ou règlement de ce tournoi.
+- **`/admin-tournoi espace`** — L'espace S3 du serveur pour les enregistrements : configurer, statut ou retirer.
 - **`/admin-tournoi fermer`** — Ferme le tournoi.
 - **`/admin-tournoi liste`** — Tous les tournois du serveur.
 - **`/admin-tournoi match créer`** — Crée un match avec les joueurs attendus.
@@ -658,7 +659,9 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 - **`/admin-tournoi match générer`** — Crée les matchs depuis les inscriptions : championnat ou élimination.
 - **`/admin-tournoi match terminer`** — Termine le match : iYokai AC s’arrête.
 - **`/admin-tournoi match verdicts`** — Les verdicts d’un match (suspects d’abord).
+- **`/admin-tournoi match visionner`** — Liens temporaires (15 minutes) vers les morceaux envoyés par un joueur.
 - **`/admin-tournoi ouvrir`** — Ouvre le tournoi : les joueurs peuvent s’inscrire.
+- **`/admin-tournoi paramètres`** — Règle du micro et jours de révision des enregistrements.
 
 ## admin-vocaux
 

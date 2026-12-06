@@ -26,26 +26,32 @@ logger = logging.getLogger("iyokai.ac")
 
 MAX_MOTIVO = 500
 MAX_ASCOLTATORI = 200
+MAX_PER_UTENTE = 3  # connessioni in tempo reale per persona
 
 # Chi vuole sapere quando cambia la classifica di un torneo: `async def f(torneo_id)` (il messaggio del canale, la diretta).
 ascoltatori: list[Callable[[int], Awaitable[None]]] = []
 
 
 class Diretta:
-    """Le connessioni aperte per la classifica in tempo reale (SSE): una coda per ascoltatore, tetto sul numero."""
+    """Le connessioni aperte per la classifica in tempo reale (SSE): una coda per ascoltatore, tetto sul numero e per persona."""
 
     def __init__(self) -> None:
         self._code: dict[int, set[asyncio.Queue]] = {}
+        self._di: dict[asyncio.Queue, int | None] = {}
 
-    def iscriviti(self, torneo_id: int) -> asyncio.Queue | None:
-        if sum(len(c) for c in self._code.values()) >= MAX_ASCOLTATORI:
+    def iscriviti(self, torneo_id: int, utente: int | None = None) -> asyncio.Queue | None:
+        if len(self._di) >= MAX_ASCOLTATORI:
             return None
+        if utente is not None and sum(1 for u in self._di.values() if u == utente) >= MAX_PER_UTENTE:
+            return None  # chi apre troppe connessioni non toglie il posto agli altri
         coda: asyncio.Queue = asyncio.Queue(maxsize=8)
         self._code.setdefault(torneo_id, set()).add(coda)
+        self._di[coda] = utente
         return coda
 
     def togli(self, torneo_id: int, coda: asyncio.Queue) -> None:
         self._code.get(torneo_id, set()).discard(coda)
+        self._di.pop(coda, None)
 
     def pubblica(self, torneo_id: int, dati: dict) -> None:
         for coda in list(self._code.get(torneo_id, ())):

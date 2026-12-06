@@ -46,6 +46,30 @@ Il video **resta sul PC del giocatore**. Il servizio non lo riceve durante la pa
    (messaggio privato all'organizzatore, una sola volta); lo stesso se alla scadenza mancano pezzi. **Decidono i moderatori: il sistema non
    prende nessuna decisione sulla persona.** Senza consenso valido `409 ac_consenso_mancante`; richiesta chiusa `409 ac_richiesta_chiusa`.
 
-Non ancora nel servizio: gli URL firmati dello spazio S3 del server (la destinazione e le sue credenziali cifrate) e lo spazio di ripiego sul
-nostro server con quota piccola. Finché non ci sono, il client carica dove il server indica e il servizio controlla solo le impronte dichiarate;
-il controllo diretto del file caricato nello spazio S3 si aggiunge con la destinazione.
+## Destinazione dei pezzi, spazio S3, ripiego (D167)
+- `POST /api/ac/registrazione/destinazione` `{match, pezzi: [{numero, byte, sha256}]}` -> `{match, dove: "s3"|"ripiego", scade_il, pezzi: [{numero, url, metodo: "PUT", intestazioni}]}`.
+  Solo con una richiesta aperta per QUEL giocatore e match, consenso `registrazione` valido, e pezzi di cui il servizio ha già l'impronta di partita
+  (uguale a quella dichiarata: `409 ac_impronta_diversa`). Scadenza 15 minuti. Con lo spazio S3 del server (SigV4, `Content-Length` e
+  `x-amz-checksum-sha256` legati alla firma se lo spazio li regge) il client fa `PUT` all'`url` con le `intestazioni` `x-amz-*` date e **niente
+  Bearer**. Senza spazio e con quota (`AC_RIPIEGO_MB`, di base 200 per torneo, 0 = spento) l'`url` è relativo
+  (`/api/ac/registrazione/deposito/<token>`): il client lo completa con l'indirizzo del servizio. Errori: `409 ac_destinazione_assente`,
+  `409 ac_quota_ripiego`, `409 ac_pezzo_gia_verificato`, `409 ac_nessuna_richiesta`, `409 ac_richiesta_scaduta`, `409 ac_consenso_mancante`.
+- `PUT|GET /api/ac/registrazione/deposito/{token}` (senza Bearer: l'unica credenziale è il token firmato, 15 minuti, azione `put` o `get`). Il pezzo
+  arriva in streaming con peso e SHA-256 esatti; token falso o scaduto: `404`.
+- `POST /api/ac/registrazione/caricamento` ora **verifica l'oggetto vero**: `HEAD` (peso e `x-amz-checksum-sha256`), altrimenti scarica in
+  streaming con tetto e calcola lo SHA. `diverso` se non coincide con l'impronta di partita. Spazio che non risponde: `503 ac_verifica_non_riuscita`
+  (si riprova, niente è deciso).
+- `POST /api/ac/registrazione/visione` `{match, giocatore}` (moderatori, altrimenti `404`) -> `{pezzi: [{numero, url}]}` con URL di lettura a tempo.
+- Credenziali dello spazio: impostate da `/admin-torneo spazio` e dalla pagina `/server/<id>/tornei` del pannello, cifrate (AAD legato al server),
+  mai rimandate. `/admin-torneo spazio togli` è **rifiutato** (`ac_spazio_oggetti_presenti`) finché nello spazio restano oggetti non cancellati:
+  senza le credenziali il bot non potrebbe più toglierli. Il giro orario cancella gli oggetti a fine finestra di revisione.
+
+## Dettagli del match, classifica con nomi e in diretta (D167)
+- `GET /api/ac/match/{match}` (chi gioca, organizzatori e moderatori; altrimenti `404 ac_match_sconosciuto`) ->
+  `{match, nome, stato, turno, torneo{id,nome,gioco}, previsto_il, avversari[{id,nome}], squadre[{numero,giocatori[]}], microfono: richiesto|vietato|facoltativo,
+  revisione{giorni, fine, definitiva}}`. Con le squadre, gli `avversari` sono solo quelli di un'altra squadra; senza, tutti gli altri.
+  `revisione.fine` a torneo chiuso è la data vera (chiusura + giorni, `definitiva: true`); prima scorre in avanti: il client tiene i pezzi almeno fin lì.
+- `GET /api/ac/tornei` dà anche `microfono` e `revisione_giorni`. Il microfono: solo se la persona lo spunta (consenso) e l'ha scelto nelle clip; `vietato` lo spegne sempre; con `richiesto` e senza la spunta si registra senza microfono e decidono i moderatori.
+- `GET /api/ac/classifica/{torneo}` ha `nome` su ogni riga (nome visibile del server, poi nome utente, poi `#` e 4 cifre) e `etag`; con `If-None-Match` uguale `304`.
+- `GET /api/ac/classifica/{torneo}/diretta` (SSE): evento con `id: <etag>`; `Last-Event-ID` uguale all'ultimo non rimanda la stessa classifica;
+  battito ogni 25 secondi; al massimo 3 connessioni per persona (`429 troppe_connessioni`). Il client ripiega sul polling con ETag ogni 30 secondi e riprova la diretta dopo un minuto.

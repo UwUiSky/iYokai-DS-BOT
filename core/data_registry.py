@@ -573,6 +573,13 @@ REGISTRO: tuple[TabellaDati, ...] = (
     _t("clip_connettori", "Account social collegati per l'invio automatico delle clip (token cifrato)",
        colonne_utente=("user_id",), utente="cancella", esporta=False, escludi_dall_esportazione=("token_cifrato",)),
     # ---------------------------------------------------------------- tornei e iYokai AC (D164): i figli prima dei padri
+    _t("ac_oggetti", "iYokai AC: dove sta il video di un pezzo caricato su richiesta dei moderatori (chiave nello spazio S3, dimensione, impronte)",
+       colonne_utente=("user_id",), utente="cancella", esporta=True,
+       filtro_server="torneo_id IN (SELECT id FROM tornei WHERE guild_id = $1)",
+       nota="L'oggetto nello spazio del server lo cancella il giro dei tornei alla fine della revisione."),
+    _t("tornei_spazi", "Tornei: lo spazio S3 scelto dal server per le registrazioni (indirizzo, bucket; chiave e segreto cifrati)",
+       colonne_attore=("impostato_da",), colonna_server="guild_id", utente="nessuna", esporta=False,
+       escludi_dall_esportazione=("chiave_cifrata", "segreto_cifrato")),
     _t("ac_caricamenti", "iYokai AC: i pezzi di registrazione caricati su richiesta dei moderatori (solo impronta e se coincide, mai il video)",
        utente="nessuna", esporta=False, scadenza=Scadenza("created_at", 90),
        filtro_server="richiesta_id IN (SELECT r.id FROM ac_richieste_registrazione r JOIN tornei_match m ON m.id = r.match_id "

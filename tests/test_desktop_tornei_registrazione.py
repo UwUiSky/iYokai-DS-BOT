@@ -197,11 +197,11 @@ def test_il_caricamento_riprende_dal_primo_pezzo_mancante_e_il_servizio_confront
     chiamate = []
     vero = amb.servizio.carica_a_url_firmato
 
-    def instabile(url, percorso, avanzamento=None):
+    def instabile(url, percorso, avanzamento=None, intestazioni=None):
         chiamate.append(url)
         if len(chiamate) == 2:
             raise ErroreServizio("rete_non_raggiungibile")
-        return vero(url, percorso)
+        return vero(url, percorso, None, intestazioni)
 
     amb.servizio.carica_a_url_firmato = instabile
     with pytest.raises(ErroreServizio):
@@ -324,7 +324,7 @@ def test_un_pezzo_che_il_servizio_dice_diverso_non_si_segna_caricato(amb):
 def test_senza_destinazione_nel_servizio_i_pezzi_restano_e_si_dice_chiaro(amb):
     _registrazione_chiusa(amb)
 
-    def manca(match, numero):
+    def manca(match, numero, byte, sha256):
         raise ErroreServizio("destinazione_non_disponibile", 404)
 
     amb.servizio.ac_destinazione = manca
@@ -491,3 +491,189 @@ def test_i_pezzi_non_si_tolgono_con_una_richiesta_aperta_e_dopo_la_finestra_si_p
     modulo.ora.t += 3601
     t.elimina_registrazione("1")
     assert t.registrazioni() == []
+
+
+# ------------------------------------------------------------ dettagli del match, finestra vera, classifica in diretta (D167)
+AVV = "222222222222222222"
+COMP = "333333333333333333"
+
+
+def _dettagli(modulo, match=1, microfono="facoltativo", fine=None, definitiva=False, avversari=None):
+    modulo.servizio.dettagli = {
+        "match": match, "microfono": microfono, "previsto_il": None,
+        "avversari": [{"id": AVV, "nome": "Kitsune"}] if avversari is None else avversari,
+        "revisione": {"giorni": 30, "fine": iso(fine if fine is not None else modulo.ora.t + 30 * 86400), "definitiva": definitiva},
+    }
+
+
+def test_l_avversario_arriva_dal_servizio_e_il_punteggio_del_gioco_parte_senza_id_a_mano(modulo):
+    t, s = modulo.tornei, modulo.servizio
+    _dettagli(modulo)
+    _match(modulo)
+    t.match_corrente()
+    assert t.avversario_id == int(AVV) and t.nome_avversario() == "Kitsune"
+    t._punteggio_ufficiale({"nome_fonte": "cs2_gsi", "lato": "ct", "mio": 13, "avversario": 9, "payload": {"map": {}}})
+    assert t.errore_punteggio is None and s.risultati[0]["squadre"] == {"ct": 111111111111111111, "t": int(AVV)}
+
+
+def test_un_punteggio_arrivato_prima_dei_dettagli_parte_appena_si_sa_l_avversario(modulo):
+    t, s = modulo.tornei, modulo.servizio
+    _match(modulo)
+    t.match_corrente()  # il servizio non risponde (404): niente avversario
+    assert t.avversario_id is None
+    t._punteggio_ufficiale({"nome_fonte": "cs2_gsi", "lato": "t", "mio": 5, "avversario": 13, "payload": {"map": {}}})
+    assert t.errore_punteggio == "avversario_sconosciuto" and s.risultati == []
+    _dettagli(modulo)
+    modulo.ora.t += 301  # i dettagli si riprovano dopo qualche minuto, non a ogni giro
+    t.match_corrente()
+    assert s.risultati and s.risultati[0]["squadre"] == {"t": 111111111111111111, "ct": int(AVV)} and t.finale_in_attesa is None
+
+
+def test_i_dettagli_non_si_chiedono_a_ogni_giro_e_un_match_nuovo_li_butta(modulo):
+    t = modulo.tornei
+    _dettagli(modulo)
+    _match(modulo)
+    for _ in range(3):
+        t.match_corrente()
+    assert len([c for c in modulo.servizio.chiamate if c[0] == "match"]) == 1
+    modulo.ora.t += 301
+    t.match_corrente()
+    assert len([c for c in modulo.servizio.chiamate if c[0] == "match"]) == 2
+    _match(modulo, 2)
+    _dettagli(modulo, match=2, avversari=[{"id": COMP, "nome": "Tanuki"}])
+    t.match_corrente()
+    assert t.avversario_id == int(COMP) and t.dettagli["match"] == 2  # l'avversario di prima non vale più
+
+
+def test_dettagli_storti_si_scartano_senza_rompere_il_giro(modulo):
+    t = modulo.tornei
+    _match(modulo)
+    for storto in ({"match": 1, "microfono": "boh", "avversari": [], "revisione": {}}, {"match": 9, "microfono": "vietato", "avversari": [], "revisione": {"fine": iso(5)}},
+                   {"match": 1, "microfono": "vietato", "avversari": [{"id": "../x", "nome": "x"}], "revisione": {"fine": iso(5)}}, {"match": 1}):
+        modulo.servizio.dettagli = storto
+        modulo.ora.t += 301
+        t.match_corrente()
+        assert t.dettagli is None and t.avversario_id is None
+
+
+def test_la_regola_del_microfono_la_decide_il_torneo_ma_serve_sempre_la_scelta_della_persona(modulo):
+    t, lancia = modulo.tornei, modulo.lancia
+    modulo.imp.imposta_clip(audio_pc="Cuffie", microfono="Microfono USB")
+    # «richiesto» senza la scelta della persona: niente microfono (consenso); decidono i moderatori
+    for n, (regola, scelto, atteso) in enumerate([("richiesto", False, 1), ("richiesto", True, 2), ("vietato", True, 1), ("facoltativo", True, 2), ("facoltativo", False, 1)], 1):
+        _dettagli(modulo, match=n, microfono=regola)
+        t.dettagli = None
+        t._ultimi_dettagli = 0.0
+        _match(modulo, n)
+        t.microfono_accettato = scelto
+        t.match_corrente()
+        assert lancia.comandi[-1].count("dshow") == atteso, (regola, scelto)
+        t.registrazione_ferma()
+
+
+def test_senza_microfono_impostato_nemmeno_il_torneo_che_lo_vuole_lo_accende(modulo):
+    t, lancia = modulo.tornei, modulo.lancia
+    modulo.imp.imposta_clip(audio_pc="Cuffie", microfono="")
+    _dettagli(modulo, microfono="richiesto")
+    _match(modulo)
+    t.match_corrente()
+    assert lancia.comandi[0].count("dshow") == 1
+
+
+def test_i_pezzi_restano_fino_alla_fine_vera_della_finestra_e_questa_si_aggiorna(modulo):
+    t, s = modulo.tornei, modulo.servizio
+    fine = modulo.ora.t + 45 * 86400
+    _dettagli(modulo, fine=fine)
+    _match(modulo)
+    t.match_corrente()
+    assert t.archivio().leggi("1")["finestra_fino"] == fine  # non i 30 giorni fissi di prima
+    t.registrazione_ferma()
+    # il torneo non è chiuso: la data scorre in avanti, mai indietro
+    _dettagli(modulo, fine=fine + 86400)
+    s.richiesta = None
+    t.controlla_richiesta("1")
+    assert t.archivio().leggi("1")["finestra_fino"] == fine + 86400
+    _dettagli(modulo, fine=fine - 86400)
+    t.controlla_richiesta("1")
+    assert t.archivio().leggi("1")["finestra_fino"] == fine + 86400
+    # chiuso: la data vera, anche se più corta
+    _dettagli(modulo, fine=fine - 10 * 86400, definitiva=True)
+    t.controlla_richiesta("1")
+    assert t.archivio().leggi("1")["finestra_fino"] == fine - 10 * 86400
+
+
+def test_senza_dettagli_restano_i_trenta_giorni_di_prima(modulo):
+    from desktop.iyokai_desktop.tornei import RETENZIONE_GIORNI
+
+    t = modulo.tornei
+    _match(modulo)
+    t.match_corrente()
+    assert t.archivio().leggi("1")["finestra_fino"] == modulo.ora.t + RETENZIONE_GIORNI * 86400
+
+
+def test_il_pezzo_chiede_la_destinazione_con_peso_e_impronta_e_porta_le_intestazioni_firmate(amb):
+    _registrazione_chiusa(amb)
+    carica(amb.archivio, "1", amb.servizio)
+    dest = [c for c in amb.servizio.chiamate if c[0] == "destinazione"]
+    pezzi = amb.archivio.leggi("1")["pezzi"]
+    assert [(c[2], c[3], c[4]) for c in dest] == [(p["indice"], p["byte"], p["sha256"]) for p in pezzi]
+    assert all(c[2] == {"x-amz-checksum-sha256": "AAAA"} for c in amb.servizio.chiamate if c[0] == "carica")
+
+
+# ------------------------------------------------------------ classifica: diretta e ripiego con ETag
+def _classifica(etag, punti=6):
+    return {"torneo": "Coppa Volpe", "formato": "girone", "etag": etag, "righe": [{"giocatore": "111111111111111111", "nome": "Volpe", "giocati": 2, "vittorie": 2, "pareggi": 0, "sconfitte": 0, "punti": punti, "differenza": 4}]}
+
+
+def _aspetta(t):
+    if t._diretta is not None:
+        t._diretta.join(5)
+
+
+def test_la_classifica_arriva_in_diretta_e_senza_polling(modulo):
+    t, s = modulo.tornei, modulo.servizio
+    s.eventi_diretta = [_classifica("e1"), _classifica("e2", 9)]
+    t.classifica()
+    _aspetta(t)
+    assert t.classifica()["etag"] == "e2" and t.classifica()["righe"][0]["nome"] == "Volpe"
+    assert [c[0] for c in s.chiamate if c[0] in ("diretta", "classifica")].count("diretta") == 1
+
+
+def test_se_la_diretta_cade_si_va_a_polling_con_l_etag_e_si_riprova_dopo_un_minuto(modulo):
+    t, s = modulo.tornei, modulo.servizio
+    s.errore_diretta = ErroreServizio("troppe_connessioni", 429)
+    s.classifica_dati = _classifica("e1")
+    primo = t.classifica()
+    _aspetta(t)
+    assert primo["etag"] == "e1"
+    modulo.ora.t += 31
+    assert t.classifica() is primo  # 304: la stessa
+    ultima = [c for c in s.chiamate if c[0] == "classifica"][-1]
+    assert ultima[2] == "e1"
+    assert len([c for c in s.chiamate if c[0] == "diretta"]) == 1  # non si riprova subito
+    modulo.ora.t += 61
+    s.errore_diretta = None
+    s.eventi_diretta = [_classifica("e5", 12)]
+    t.classifica()
+    _aspetta(t)
+    assert t.classifica()["etag"] == "e5" and len([c for c in s.chiamate if c[0] == "diretta"]) == 2
+
+
+def test_un_evento_storto_o_di_un_altro_torneo_non_cambia_la_classifica(modulo):
+    t = modulo.tornei
+    modulo.servizio.classifica_dati = _classifica("e1")
+    t.classifica()
+    _aspetta(t)
+    t._evento_diretta(99, _classifica("zzz"))
+    with pytest.raises(ErroreServizio):
+        t._evento_diretta(5, {"righe": "no"})
+    assert t._classifica["etag"] == "e1"
+
+
+def test_spegnendo_il_modulo_la_diretta_si_ferma(modulo):
+    t = modulo.tornei
+    modulo.servizio.classifica_dati = _classifica("e1")
+    t.classifica()
+    fermati = t._diretta_ferma
+    t.spegni("tornei")
+    assert fermati.is_set() and t._diretta is None and t._classifica is None

@@ -137,23 +137,119 @@ def test_la_destinazione_del_pezzo_non_ancora_nel_servizio_si_dice_chiaro():
     for stato in (404, 405):
         s, _ = _servizio(lambda r, st=stato: (_ for _ in ()).throw(urllib.error.HTTPError("u", st, "x", {}, io.BytesIO(b""))))
         with pytest.raises(ErroreServizio) as e:
-            s.ac_destinazione(1, 0)
+            s.ac_destinazione(1, 0, 10, "a" * 64)
         assert e.value.codice == "destinazione_non_disponibile"
     s, _ = _servizio(lambda r: (_ for _ in ()).throw(urllib.error.HTTPError("u", 409, "x", {}, io.BytesIO(b'{"errore": "ac_richiesta_scaduta"}'))))
     with pytest.raises(ErroreServizio) as e:
-        s.ac_destinazione(1, 0)
+        s.ac_destinazione(1, 0, 10, "a" * 64)
     assert e.value.codice == "ac_richiesta_scaduta"
 
 
 # ------------------------------------------------------------ pezzi verso indirizzi firmati
+def _voce(url, **extra):
+    return json.dumps({"match": 1, "dove": "s3", "pezzi": [{"numero": 0, "url": url, "metodo": "PUT", **extra}]}).encode()
+
+
 def test_l_indirizzo_firmato_deve_essere_https_senza_credenziali():
     for url in ("http://d.example/x?f=1", "ftp://d.example/x", "https://u:p@d.example/x", "https:///x", None, 5, "https://d.example/" + "a" * 5000):
-        s, _ = _servizio(lambda r, u=url: _Risposta(json.dumps({"url": u}).encode()))
+        s, _ = _servizio(lambda r, u=url: _Risposta(_voce(u)))
         with pytest.raises(ErroreServizio) as e:
-            s.ac_destinazione(1, 0)
+            s.ac_destinazione(1, 0, 10, "a" * 64)
         assert e.value.codice == "risposta_non_valida"
-    s, _ = _servizio(lambda r: _Risposta(b'{"url": "https://deposito.example/1/0?firma=abc"}'))
-    assert s.ac_destinazione(1, 0) == "https://deposito.example/1/0?firma=abc"
+    s, visti = _servizio(lambda r: _Risposta(_voce("https://deposito.example/1/0?firma=abc", intestazioni={"x-amz-checksum-sha256": "QUJD", "cookie": "x", "Host": "evil"})))
+    dove = s.ac_destinazione(1, 0, 10, "a" * 64)
+    assert dove == {"url": "https://deposito.example/1/0?firma=abc", "intestazioni": {"x-amz-checksum-sha256": "QUJD"}}  # solo le x-amz-* firmate
+    assert json.loads(visti[0][1]) == {"match": 1, "pezzi": [{"numero": 0, "byte": 10, "sha256": "a" * 64}]}
+
+
+def test_il_ripiego_sul_nostro_server_ha_un_indirizzo_relativo_che_si_completa():
+    s, _ = _servizio(lambda r: _Risposta(_voce("/api/ac/registrazione/deposito/tok.en")))
+    assert s.ac_destinazione(1, 0, 10, "a" * 64)["url"] == "https://p.example/api/ac/registrazione/deposito/tok.en"
+    for storto in ({"pezzi": []}, {"pezzi": [{"numero": 9, "url": "https://d.example/x", "metodo": "PUT"}]}, {"pezzi": "x"},
+                   {"pezzi": [{"numero": 0, "url": "https://d.example/x", "metodo": "GET"}]}):
+        s, _ = _servizio(lambda r, c=storto: _Risposta(json.dumps(c).encode()))
+        with pytest.raises(ErroreServizio) as e:
+            s.ac_destinazione(1, 0, 10, "a" * 64)
+        assert e.value.codice == "risposta_non_valida"
+
+
+def test_il_pezzo_porta_le_intestazioni_firmate_e_nient_altro(tmp_path):
+    f = tmp_path / "p.ts"
+    f.write_bytes(b"abc")
+    s, visti = _servizio()
+    s.carica_a_url_firmato("https://d.example/x?f=1", str(f), None, {"x-amz-checksum-sha256": "QUJD"})
+    r, _ = visti[0]
+    assert r.get_header("X-amz-checksum-sha256") == "QUJD" and r.get_header("Authorization") is None and r.get_header("Content-length") == "3"
+
+
+def test_i_dettagli_del_match_hanno_la_loro_rotta():
+    s, visti = _servizio(lambda r: _Risposta(b'{"match": 42}'))
+    assert s.ac_match(42) == {"match": 42}
+    assert (visti[0][0].get_method(), visti[0][0].full_url) == ("GET", "https://p.example/api/ac/match/42")
+    for storto in ("../x", True, -1, None):
+        with pytest.raises(AssertionError):
+            s.ac_match(storto)
+
+
+def test_la_classifica_con_l_etag_vecchio_non_la_rimanda_304():
+    def r304(richiesta):
+        raise urllib.error.HTTPError("u", 304, "Not Modified", {}, io.BytesIO(b""))
+
+    s, visti = _servizio(r304)
+    assert s.ac_classifica(5, "abc123") is None
+    assert visti[0][0].get_header("If-none-match") == "abc123"
+    s, visti = _servizio(lambda r: _Risposta(b'{"righe": [], "etag": "x"}'))
+    assert s.ac_classifica(5)["etag"] == "x" and visti[0][0].get_header("If-none-match") is None
+    s, _ = _servizio(lambda r: (_ for _ in ()).throw(urllib.error.HTTPError("u", 404, "x", {}, io.BytesIO(b'{"errore": "ac_torneo_sconosciuto"}'))))
+    with pytest.raises(ErroreServizio) as e:
+        s.ac_classifica(5, "abc")
+    assert e.value.codice == "ac_torneo_sconosciuto"
+
+
+class _Flusso(io.BytesIO):
+    headers: dict = {}
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        self.close()
+
+
+def test_la_diretta_legge_gli_eventi_e_salta_i_battiti():
+    flusso = (b': uguale\n\n: battito\n\nid: e1\ndata: {"righe": [], "etag": "e1"}\n\n: battito\n\n'
+              b'id: e2\ndata: {"righe": [{"giocatore": "1"}],\ndata:  "etag": "e2"}\n\n')
+    s, visti = _servizio(lambda r: _Flusso(flusso))
+    eventi = []
+    s.ac_diretta(5, eventi.append, "e0")
+    assert [e["etag"] for e in eventi] == ["e1", "e2"]
+    r = visti[0][0]
+    assert r.full_url == "https://p.example/api/ac/classifica/5/diretta" and r.get_header("Last-event-id") == "e0"
+    assert r.get_header("Accept") == "text/event-stream" and r.get_header("Authorization") == f"Bearer {CODICE}"
+
+
+def test_la_diretta_si_ferma_e_dice_gli_errori():
+    import threading
+
+    fermati = threading.Event()
+    fermati.set()
+    s, _ = _servizio(lambda r: _Flusso(b'id: e1\ndata: {"righe": []}\n\n'))
+    eventi = []
+    s.ac_diretta(5, eventi.append, None, fermati)
+    assert eventi == []
+    s, _ = _servizio(lambda r: (_ for _ in ()).throw(urllib.error.HTTPError("u", 429, "x", {}, io.BytesIO(b""))))
+    with pytest.raises(ErroreServizio) as e:
+        s.ac_diretta(5, eventi.append)
+    assert (e.value.codice, e.value.stato) == ("troppe_connessioni", 429)
+    s, _ = _servizio(lambda r: (_ for _ in ()).throw(OSError("giù")))
+    with pytest.raises(ErroreServizio) as e:
+        s.ac_diretta(5, eventi.append)
+    assert e.value.codice == "rete_non_raggiungibile"
+    for brutto in (b"data: non-json\n\n", b"data: [1]\n\n"):
+        s, _ = _servizio(lambda r, b=brutto: _Flusso(b))
+        with pytest.raises(ErroreServizio) as e:
+            s.ac_diretta(5, eventi.append)
+        assert e.value.codice == "risposta_non_valida"
 
 
 def test_il_pezzo_va_a_l_indirizzo_firmato_senza_il_codice_del_dispositivo(tmp_path):

@@ -522,7 +522,7 @@
   "tornei_reg_completata": "업로드 및 확인됨 (기한 {data})",
   "tornei_punteggio_confermato": "점수를 확인했습니다.",
   "tornei_punteggio_contestato": "이의를 보냈습니다. 관리자가 결정합니다.",
-  "err_avversario_sconosciuto": "상대의 Discord ID를 입력하세요. 서비스가 아직 프로그램에 주지 않습니다.",
+  "err_avversario_sconosciuto": "서비스가 이 경기의 상대를 알려 주지 않았습니다. 상대의 Discord ID를 입력하세요.",
   "err_avversario_non_valido": "상대의 Discord ID는 15~20자리 숫자여야 합니다.",
   "err_motivo_mancante": "이의 사유를 쓰세요.",
   "err_destinazione_non_disponibile": "서비스에 아직 녹화를 올릴 주소가 없습니다. 나중에 다시 시도하세요. 조각은 PC에 남아 있습니다.",
@@ -552,5 +552,10 @@
   "err_ac_torneo_pieno": "대회 정원이 가득 찼습니다.",
   "err_ac_match_stato": "경기 상태가 이를 허용하지 않습니다.",
   "err_ac_contestazione_non_valida": "이의 제기가 올바르지 않습니다. 사유를 쓰세요.",
-  "err_ac_modulo_non_disponibile": "이 모듈은 아직 서비스에서 사용할 수 없습니다."
+  "err_ac_modulo_non_disponibile": "이 모듈은 아직 서비스에서 사용할 수 없습니다.",
+  "err_ac_destinazione_assente": "대회 서버에 아직 녹화를 올릴 곳이 없습니다. 나중에 다시 시도하세요. 조각은 PC에 그대로 남습니다.",
+  "err_ac_quota_ripiego": "이 대회의 녹화 공간이 가득 찼습니다. 주최자에게 알려 주세요. 조각은 PC에 남습니다.",
+  "err_ac_pezzo_gia_verificato": "이 조각은 이미 업로드되어 서비스가 확인했습니다.",
+  "err_ac_verifica_non_riuscita": "서비스가 업로드된 조각을 확인하지 못했습니다. 나중에 다시 시도하세요. 아무것도 결정되지 않았습니다.",
+  "tornei_match_contro": "경기 진행 중: {id}번, 상대 {nome}"
 }

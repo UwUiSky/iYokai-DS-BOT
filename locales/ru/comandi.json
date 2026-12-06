@@ -859,7 +859,9 @@
   "conferma": "подтвердить",
   "contesta": "оспорить",
   "genera": "сгенерировать",
-  "decidi": "решить"
+  "decidi": "решить",
+  "spazio": "хранилище",
+  "visione": "просмотр"
  },
  "descrizioni": {
   "admin-ai": "ИИ сервера (админ): согласие, лимиты, лор, знания, функции, команда",
@@ -2248,7 +2250,10 @@
   "torneo contesta": "Вы оспариваете результат: решают модераторы.",
   "admin-torneo classifica": "Публикует таблицу в реальном времени в этом канале (обновляется с каждым результатом).",
   "admin-torneo match genera": "Создаёт матчи из записей: круговой или на вылет.",
-  "admin-torneo match decidi": "Решает результат как модератор (с записанной причиной)."
+  "admin-torneo match decidi": "Решает результат как модератор (с записанной причиной).",
+  "admin-torneo spazio": "S3-хранилище сервера для записей: настроить, состояние или убрать.",
+  "admin-torneo impostazioni": "Правило микрофона и дни проверки записей.",
+  "admin-torneo match visione": "Временные ссылки (15 минут) на фрагменты, загруженные игроком."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Где появляется босс",
@@ -4705,7 +4710,7 @@
   "admin-torneo crea:regole": "Правила вкратце",
   "admin-torneo crea:partner": "Ключ партнёра, выбранного владельцем (необязательно)",
   "admin-torneo match crea:nome": "Название матча",
-  "admin-torneo match crea:giocatori": "Упоминания или ID игроков через пробел (от 2 до 32)",
+  "admin-torneo match crea:giocatori": "Упоминания или ID игроков (2–32); команды разделяйте символом |",
   "admin-torneo codice:torneo": "Номер турнира",
   "admin-torneo documento:torneo": "Номер турнира",
   "admin-torneo codice:ore": "Сколько часов действует код (1-336, по умолчанию 24)",
@@ -4727,7 +4732,15 @@
   "admin-torneo match decidi:giocatore": "Один из двух игроков",
   "admin-torneo match decidi:punti_giocatore": "Очки этого игрока",
   "admin-torneo match decidi:punti_avversario": "Очки другого игрока",
-  "admin-torneo match decidi:motivo": "Причина решения (сохраняется в журнале)"
+  "admin-torneo match decidi:motivo": "Причина решения (сохраняется в журнале)",
+  "admin-torneo spazio:azione": "imposta (по умолчанию открывает форму), состояние или убрать",
+  "admin-torneo impostazioni:torneo": "Номер турнира",
+  "admin-torneo impostazioni:microfono": "обязателен, запрещён или по желанию (пусто = без изменений)",
+  "admin-torneo impostazioni:revisione_giorni": "Сколько дней хранить записи после закрытия (1–365, по умолчанию 30)",
+  "admin-torneo match visione:match": "Номер матча",
+  "admin-torneo match visione:giocatore": "Игрок",
+  "admin-torneo match visione:da": "С фрагмента номер (по умолчанию 0; по 4 за раз)",
+  "admin-torneo match crea:orario": "Плановое время в UTC, напр. 2026-12-07 18:30 (необязательно)"
  },
  "menu": {
   "Apri ticket": "Открыть тикет",

@@ -522,7 +522,7 @@
   "tornei_reg_completata": "envoyée et vérifiée (échéance {data})",
   "tornei_punteggio_confermato": "Score confirmé.",
   "tornei_punteggio_contestato": "Contestation envoyée : les modérateurs décident.",
-  "err_avversario_sconosciuto": "Saisis l'ID Discord de l'adversaire : le service ne le donne pas encore au programme.",
+  "err_avversario_sconosciuto": "Le service n'a pas donné l'adversaire de ce match : écris son ID Discord.",
   "err_avversario_non_valido": "L'ID Discord de l'adversaire doit être composé de 15 à 20 chiffres.",
   "err_motivo_mancante": "Écris le motif de la contestation.",
   "err_destinazione_non_disponibile": "Le service n'a pas encore d'adresse pour envoyer l'enregistrement. Réessaie plus tard : les morceaux restent sur ton PC.",
@@ -552,5 +552,10 @@
   "err_ac_torneo_pieno": "Le tournoi est complet.",
   "err_ac_match_stato": "Le match n'est pas dans un état qui le permet.",
   "err_ac_contestazione_non_valida": "La contestation n'est pas valide : écris un motif.",
-  "err_ac_modulo_non_disponibile": "Ce module n'est pas encore disponible dans le service."
+  "err_ac_modulo_non_disponibile": "Ce module n'est pas encore disponible dans le service.",
+  "err_ac_destinazione_assente": "Le serveur du tournoi n'a pas encore d'endroit où envoyer les enregistrements. Réessaie plus tard : les morceaux restent sur ton PC.",
+  "err_ac_quota_ripiego": "L'espace de ce tournoi pour les enregistrements est plein : préviens les organisateurs. Les morceaux restent sur ton PC.",
+  "err_ac_pezzo_gia_verificato": "Ce morceau a déjà été envoyé et vérifié par le service.",
+  "err_ac_verifica_non_riuscita": "Le service n'a pas pu vérifier le morceau envoyé. Réessaie plus tard : rien n'est décidé.",
+  "tornei_match_contro": "Match en cours : n° {id}, contre {nome}"
 }
