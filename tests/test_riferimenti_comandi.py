@@ -87,6 +87,8 @@ ECCEZIONI: frozenset[str] = frozenset(
         "/media",
         "/media_publish",
         "/tweets",
+        # file del manifesto firmato dei rilasci del Desktop (core/rilasci.py), non un comando
+        "/manifesto",
     }
 )
 
