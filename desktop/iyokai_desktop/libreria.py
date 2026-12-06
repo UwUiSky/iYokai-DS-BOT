@@ -17,6 +17,7 @@ import re
 import secrets
 import socket
 import time
+from datetime import datetime, timezone
 import urllib.parse
 import webbrowser
 from threading import Event
@@ -107,6 +108,22 @@ def link_piattaforma_valido(link) -> str | None:
     if not parti or parti.scheme != "https" or parti.username or not any(host == s or host == "www." + s for s in _SITI_STREAMER):
         return None
     return link
+
+
+def link_canale(piattaforma: str, canale: str) -> str:
+    """Il canale sul sito della piattaforma (per «Apri su Twitch» / «Apri su Kick»)."""
+    return f"https://www.twitch.tv/{canale}" if piattaforma == "twitch" else f"https://kick.com/{canale}"
+
+
+def minuti_in_onda(iniziata, ora: datetime | None = None) -> int | None:
+    """Da quanti minuti è in onda una diretta (ISO 8601 con o senza «Z»). None se la data manca o non si legge."""
+    try:
+        inizio = datetime.fromisoformat(str(iniziata).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if inizio.tzinfo is None:
+        inizio = inizio.replace(tzinfo=timezone.utc)
+    return max(0, int(((ora or datetime.now(timezone.utc)) - inizio).total_seconds() // 60))
 
 
 class LimiteRicerca:
@@ -292,6 +309,10 @@ class Programma:
 
     def streamer_url_griglia(self, canali: list[tuple[str, str]]) -> str:
         return url_griglia(self._base(), canali)
+
+    def verifica_pagina(self, url: str) -> str:
+        """L'indirizzo se è una pagina del nostro pannello (vedi `pagina_del_pannello`), altrimenti solleva."""
+        return pagina_del_pannello(self._base(), url)
 
     def apri_pagina_nel_browser(self, url: str, apri=None) -> bool:
         """Ripiego se il lettore integrato manca: la stessa pagina del pannello nel browser (stesse regole di `pagina_del_pannello`)."""

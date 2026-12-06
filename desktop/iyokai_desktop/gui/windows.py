@@ -208,7 +208,8 @@ class ToastWindows:
     def disponibile(self) -> bool:
         return self._crea() is not None
 
-    def mostra(self, titolo: str, testo: str, numero: int, etichetta_apri: str, etichetta_letto: str) -> bool:
+    def mostra(self, titolo: str, testo: str, numero: int, etichetta_apri: str, etichetta_letto: str, extra=()) -> bool:
+        """`extra`: bottoni in più, come coppie (etichetta, azione), tra «Apri» e «Segna letto» (per le dirette: «Apri su…»)."""
         toaster = self._crea()
         if toaster is None:
             return False
@@ -217,6 +218,8 @@ class ToastWindows:
 
             toast = Toast([titolo, testo])
             toast.AddAction(ToastButton(etichetta_apri, "apri"))
+            for etichetta_extra, azione in extra:
+                toast.AddAction(ToastButton(etichetta_extra, azione))
             toast.AddAction(ToastButton(etichetta_letto, "letto"))
             toast.on_activated = lambda argomenti: self._al_clic(str(getattr(argomenti, "arguments", "") or "corpo"), numero)
             toaster.show_toast(toast)

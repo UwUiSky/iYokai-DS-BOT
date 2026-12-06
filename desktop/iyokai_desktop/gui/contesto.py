@@ -15,6 +15,7 @@ from PySide6.QtGui import QGuiApplication
 
 from ..impostazioni import lingua_base
 from ..libreria import Programma
+from ..notifiche import canale_dall_avviso
 from ..testi import Testi
 
 CODICI_DA_RICOLLEGARE = ("token_non_valido", "token_revocato")
@@ -38,6 +39,7 @@ class Contesto(QObject):
     messaggio = Signal(str)  # una riga per la barra di stato in basso
     non_disturbare_cambiato = Signal(bool)
     nuovo_avviso = Signal(object)  # un evento arrivato dal servizio mentre il programma è aperto
+    guarda_streamer = Signal(str, str)  # (piattaforma, canale): apri il lettore (dalla notifica o dagli avvisi)
 
     def __init__(self, programma: Programma, esecutore, appunti=None) -> None:
         super().__init__()
@@ -96,5 +98,6 @@ class Contesto(QObject):
         """Il titolo di un avviso nella lingua scelta («Ann ti ha menzionato in #generale»)."""
         tipo = str(evento.get("tipo") or "")
         chiave = f"avviso_{tipo}"
-        modello = self.t(chiave, autore=evento.get("autore") or "?", canale=evento.get("canale") or "?")
+        canale = evento.get("canale") or (canale_dall_avviso(evento) or ("", "?"))[1]
+        modello = self.t(chiave, autore=evento.get("autore") or "?", canale=canale)
         return (modello if modello != chiave else tipo or "iYokai")[:80]

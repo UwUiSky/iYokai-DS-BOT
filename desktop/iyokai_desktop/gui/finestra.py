@@ -1,11 +1,11 @@
 """
 desktop/iyokai_desktop/gui/finestra.py
 ======================================
-La finestra principale: barra laterale con le pagine (Home, Avvisi, Stato, Strumenti, Dispositivi, Impostazioni),
+La finestra principale: barra laterale con le pagine (Home, Avvisi, Streamer, Stato, Strumenti, Dispositivi, Impostazioni),
 pagina di collegamento alla prima apertura, icona nella barra delle notifiche, avvisi in tempo reale con notifiche
 (native su Windows, messaggi della barra altrove) e tasti rapidi. Chiudere la finestra la nasconde nella barra; «Esci»
 dal menu chiude il programma. Nessuna logica propria: tutto passa da `Programma`.
-Funzioni coperte: SPEC D.1-D.10
+Funzioni coperte: SPEC D.1-D.10, D.13
 Dipende da: contesto.py, pagine/, tray.py, windows.py, ascolto.py
 """
 
@@ -16,6 +16,7 @@ from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QApplication, QHBoxLayout, QListWidget, QMainWindow, QStackedWidget, QWidget
 
 from . import windows
+from ..notifiche import canale_dall_avviso
 from .ascolto import AscoltoAvvisi
 from .pagine.avvisi import PaginaAvvisi
 from .pagine.collegamento import PaginaCollegamento
@@ -23,10 +24,11 @@ from .pagine.dispositivi import PaginaDispositivi
 from .pagine.home import PaginaHome
 from .pagine.impostazioni import PaginaImpostazioni
 from .pagine.stato import PaginaStato
+from .pagine.streamer import SITI, PaginaStreamer
 from .pagine.strumenti import PaginaStrumenti
 from .tray import Tray, icona
 
-PAGINE = ("home", "avvisi", "stato", "strumenti", "dispositivi", "impostazioni")
+PAGINE = ("home", "avvisi", "streamer", "stato", "strumenti", "dispositivi", "impostazioni")
 INTERVALLO_RIEPILOGO_MS = 60_000
 
 
@@ -45,7 +47,7 @@ class FinestraPrincipale(QMainWindow):
 
         self.collegamento = PaginaCollegamento(ctx)
         self.pagine = {
-            "home": PaginaHome(ctx), "avvisi": PaginaAvvisi(ctx), "stato": PaginaStato(ctx), "strumenti": PaginaStrumenti(ctx),
+            "home": PaginaHome(ctx), "avvisi": PaginaAvvisi(ctx), "streamer": PaginaStreamer(ctx), "stato": PaginaStato(ctx), "strumenti": PaginaStrumenti(ctx),
             "dispositivi": PaginaDispositivi(ctx), "impostazioni": PaginaImpostazioni(ctx),
         }
         self.navigazione = QListWidget()
@@ -80,6 +82,7 @@ class FinestraPrincipale(QMainWindow):
         ctx.messaggio.connect(lambda testo: self.statusBar().showMessage(testo, 8000))
         ctx.lingua_cambiata.connect(self.ritraduci)
         ctx.nuovo_avviso.connect(self.nuovo_avviso)
+        ctx.guarda_streamer.connect(lambda _p, _c: self.mostra_finestra("streamer"))
         self._toast_clic.connect(self._azione_toast)
         if self.tray:
             self.tray.apri_richiesto.connect(self.mostra_finestra)
@@ -155,7 +158,12 @@ class FinestraPrincipale(QMainWindow):
     def notifica(self, evento: dict) -> None:
         titolo, testo = self.ctx.titolo_avviso(evento), (evento.get("testo") or "")[:200]
         t = self.ctx.t
-        if self.toast.mostra(titolo, testo, int(evento.get("id", 0)), t("toast_apri"), t("toast_letto")):
+        canale = canale_dall_avviso(evento)
+        if canale is None:
+            fatto = self.toast.mostra(titolo, testo, int(evento.get("id", 0)), t("toast_apri"), t("toast_letto"))
+        else:  # una diretta: «Guarda» e «Apri su Twitch/Kick» al posto di «Apri»
+            fatto = self.toast.mostra(titolo, testo, int(evento.get("id", 0)), t("toast_guarda"), t("toast_letto"), extra=[(t("toast_apri_su", sito=SITI[canale[0]]), "apri_sito")])
+        if fatto:
             return
         if self.tray:
             self.tray.showMessage(titolo, testo, icona(0), 8000)
@@ -166,6 +174,14 @@ class FinestraPrincipale(QMainWindow):
             avvisi.segna_per_numero(numero)
             return
         evento = next((e for e in avvisi.eventi if int(e.get("id", 0)) == numero), None)
+        canale = canale_dall_avviso(evento) if evento is not None else None
+        if canale is not None and azione in ("apri", "apri_sito"):
+            avvisi.segna([evento])
+            if azione == "apri":
+                self.ctx.guarda_streamer.emit(*canale)
+            else:
+                self.pagine["streamer"].apri_su(*canale)
+            return
         if azione == "apri" and evento is not None and avvisi.apri_avviso(evento):
             return
         self.mostra_finestra("avvisi")

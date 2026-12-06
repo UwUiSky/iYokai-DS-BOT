@@ -118,8 +118,8 @@ class ToastFinto:
     def __init__(self, ok=True):
         self.ok, self.mostrati = ok, []
 
-    def mostra(self, titolo, testo, numero, apri, letto):
-        self.mostrati.append((titolo, testo, numero, apri, letto))
+    def mostra(self, titolo, testo, numero, apri, letto, extra=()):
+        self.mostrati.append((titolo, testo, numero, apri, letto) + ((list(extra),) if extra else ()))
         return self.ok
 
 

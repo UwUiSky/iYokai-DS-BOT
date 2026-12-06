@@ -24,6 +24,7 @@ from .contesto import Contesto
 from .esecutore import Esecutore
 from .finestra import PAGINE, FinestraPrincipale
 from .istanza import IstanzaUnica
+from .lettore import prepara_webview
 from .tema import foglio_di_stile, tema_effettivo
 
 
@@ -45,6 +46,8 @@ def costruisci(app: QApplication, imp: Impostazioni, esecutore=None, **opzioni) 
 
 def autotest() -> int:
     """Costruisce e mostra ogni pagina senza rete e senza toccare le impostazioni vere. 0 = tutto è partito."""
+    if QApplication.instance() is None:
+        prepara_webview()
     app = QApplication.instance() or QApplication(["iyokai-desktop"])
     with tempfile.TemporaryDirectory() as cartella:
         imp = Impostazioni(Path(cartella), None)
@@ -64,6 +67,7 @@ def autotest() -> int:
 def avvia(nascosto: bool = False, prova: bool = False) -> int:
     if prova:
         return autotest()
+    prepara_webview()  # QtWebView va avviato prima dell'applicazione (se manca, il lettore ripiega sul browser)
     app = QApplication(sys.argv[:1])
     app.setApplicationName("iYokai Desktop")
     app.setQuitOnLastWindowClosed(False)

@@ -259,3 +259,15 @@ def test_il_canale_si_riconosce_nel_testo_dell_avviso():
 def test_il_titolo_della_riga_di_comando_per_streamer():
     assert "uno" in notifiche.titolo_evento({"tipo": "streamer", "testo": TESTO}, "it")
     assert "uno" in notifiche.titolo_evento({"tipo": "streamer", "testo": TESTO}, "en-US")
+
+
+def test_minuti_in_onda_e_link_del_canale():
+    from datetime import datetime, timezone
+
+    ora = datetime(2026, 12, 6, 12, 0, tzinfo=timezone.utc)
+    assert libreria.minuti_in_onda("2026-12-06T10:30:00Z", ora) == 90
+    assert libreria.minuti_in_onda("2026-12-06T11:59:30+00:00", ora) == 0
+    assert libreria.minuti_in_onda("2026-12-06T13:00:00Z", ora) == 0  # un orologio avanti non dà numeri negativi
+    assert libreria.minuti_in_onda("", ora) is None and libreria.minuti_in_onda(None, ora) is None
+    assert libreria.link_canale("twitch", "uno") == "https://www.twitch.tv/uno" and libreria.link_canale("kick", "due") == "https://kick.com/due"
+    assert libreria.link_piattaforma_valido(libreria.link_canale("kick", "due"))
