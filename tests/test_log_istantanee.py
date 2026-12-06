@@ -166,7 +166,11 @@ def _app(repo, monkeypatch, utente, gestibile=True, membro=None, fetch=None, gui
     ambiente = jinja2.Environment(loader=jinja2.FileSystemLoader("pannello_web/templates"), autoescape=True)
 
     def pagina(request, modello, codice_http=200, **dati):
-        return web.Response(text=ambiente.get_template(modello).render(utente_id=1, csrf="", **dati), content_type="text/html", status=codice_http)
+        from core import web_panel_lingua
+
+        testo_pagina, testo_html = web_panel_lingua.funzioni_testo("it")  # come _pagina del pannello vero
+        html = ambiente.get_template(modello).render(utente_id=1, csrf="", t=testo_pagina, th=testo_html, lingua_pagina="it", **dati)
+        return web.Response(text=html, content_type="text/html", status=codice_http)
 
     def errore(request, codice, titolo, testo):
         return web.Response(text=f"{titolo}|{testo}", status=codice)

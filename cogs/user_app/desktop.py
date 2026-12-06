@@ -21,6 +21,7 @@ from core.desktop_dispositivi import avvisa_nuovo_dispositivo
 from core.desktop_logic import MAX_PAROLE, ErroreDesktop, impronta, normalizza_parole, nuovo_token
 from core.i18n import lingua_interazione, t, testo_per
 from core.repositories.desktop_repo import desktop_repo
+from core.ui_base import BaseView
 from core.user_app_bot import e_istanza_app
 from core.web_panel_logic import LimiteFrequenza
 
@@ -33,7 +34,7 @@ OVUNQUE = app_commands.AppCommandContext(guild=True, dm_channel=True, private_ch
 _LIMITE_CODICI = LimiteFrequenza(5, 60)  # codici scritti per persona al minuto: il codice breve non si indovina a tentativi
 
 
-class _Conferma(discord.ui.View):
+class _Conferma(BaseView):
     """Conferma o annulla, solo per chi ha lanciato il comando. `alla_conferma(interaction)` fa il lavoro e risponde."""
 
     def __init__(self, utente_id: int, lingua: str, alla_conferma, chiave_annullato: str) -> None:
@@ -46,6 +47,8 @@ class _Conferma(discord.ui.View):
         self.add_item(annulla)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if not await super().interaction_check(interaction):  # blacklist (SEC-10)
+            return False
         if interaction.user.id == self.utente_id:
             return True
         await interaction.response.send_message(t("app_desktop_non_tuo", self.lingua), ephemeral=True)
@@ -60,7 +63,7 @@ class _Conferma(discord.ui.View):
         await interaction.response.edit_message(content=t(self._annullato, self.lingua), view=None)
 
 
-class _Dispositivi(discord.ui.View):
+class _Dispositivi(BaseView):
     """L'elenco dei dispositivi con un menu per scollegarne uno. Al massimo 5 voci: ci stanno tutte."""
 
     def __init__(self, utente_id: int, lingua: str, righe) -> None:
@@ -75,6 +78,8 @@ class _Dispositivi(discord.ui.View):
             self.add_item(menu)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if not await super().interaction_check(interaction):  # blacklist (SEC-10)
+            return False
         if interaction.user.id == self.utente_id:
             return True
         await interaction.response.send_message(t("app_desktop_non_tuo", self.lingua), ephemeral=True)

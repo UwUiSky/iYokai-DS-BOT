@@ -34,7 +34,7 @@ class BottoneQualita(discord.ui.DynamicItem[discord.ui.Button], template=r"clip:
         return cls(int(match["id"]))
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
-        return not await _utente_o_server_in_blacklist(interaction)
+        return await super().interaction_check(interaction) and not await _utente_o_server_in_blacklist(interaction)
 
     async def callback(self, interaction: discord.Interaction) -> None:
         lingua = await lingua_interazione(interaction)

@@ -29,6 +29,7 @@ from core.giro_periodico import giro_periodico
 from core.i18n import lingua_interazione, t, testo_per
 from core.iyokai_ac_logic import ErroreAC
 from core.repositories.tornei_repo import tornei_repo as repo
+from core.ui_base import BaseModal, BaseView
 
 logger = logging.getLogger("iyokai.ac")
 
@@ -59,7 +60,7 @@ def embed_documenti(dichiarazione: dict, lingua: str) -> discord.Embed | None:
     return embed
 
 
-class _Consenso(discord.ui.View):
+class _Consenso(BaseView):
     """I bottoni del consenso, solo per chi ha lanciato il comando. Niente è accettato finché non si preme «Accetto»."""
 
     def __init__(self, utente_id: int, torneo, dichiarazione: dict, lingua: str) -> None:
@@ -79,6 +80,8 @@ class _Consenso(discord.ui.View):
         self.add_item(no)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if not await super().interaction_check(interaction):  # blacklist (SEC-10)
+            return False
         if interaction.user.id == self.utente_id:
             return True
         await interaction.response.send_message(t("ac_non_tuo", self.lingua), ephemeral=True)
@@ -106,7 +109,7 @@ class _Consenso(discord.ui.View):
         await interaction.response.edit_message(content=t("ac_consenso_rifiutato", self.lingua), view=None)
 
 
-class _ConfermaCancella(discord.ui.View):
+class _ConfermaCancella(BaseView):
     def __init__(self, utente_id: int, lingua: str) -> None:
         super().__init__(timeout=TEMPO_VISTA)
         self.utente_id, self.lingua = utente_id, lingua
@@ -115,6 +118,8 @@ class _ConfermaCancella(discord.ui.View):
         self.add_item(si)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if not await super().interaction_check(interaction):  # blacklist (SEC-10)
+            return False
         if interaction.user.id == self.utente_id:
             return True
         await interaction.response.send_message(t("ac_non_tuo", self.lingua), ephemeral=True)
@@ -126,7 +131,7 @@ class _ConfermaCancella(discord.ui.View):
         await interaction.response.edit_message(content=t("ac_dati_cancellati", self.lingua, n=n), view=None)
 
 
-class _ModuloSpazio(discord.ui.Modal):
+class _ModuloSpazio(BaseModal):
     """Lo spazio S3 del server: cinque campi. Chiave e segreto non si mostrano più: restano cifrati e il programma non li vede mai."""
 
     def __init__(self, lingua: str) -> None:

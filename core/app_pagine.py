@@ -15,6 +15,7 @@ from collections.abc import Awaitable, Callable
 import discord
 
 from core.i18n import t, testo_per
+from core.ui_base import BaseView
 
 logger = logging.getLogger("iyokai.app_pagine")
 
@@ -24,7 +25,7 @@ TEMPO_BOTTONI = 14 * 60
 CaricaPagina = Callable[[int], Awaitable[tuple[discord.Embed | None, int | None]]]
 
 
-class PaginaView(discord.ui.View):
+class PaginaView(BaseView):
     def __init__(self, user_id: int, carica: CaricaPagina, lingua: str = "it") -> None:
         super().__init__(timeout=TEMPO_BOTTONI)
         self.user_id, self.carica, self.lingua = user_id, carica, lingua
@@ -56,6 +57,8 @@ class PaginaView(discord.ui.View):
         await interaction.response.send_message(embed=embed, view=self, ephemeral=True)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if not await super().interaction_check(interaction):  # blacklist (SEC-10)
+            return False
         if interaction.user.id == self.user_id:
             return True
         await interaction.response.send_message(await testo_per(interaction, "app_pagina_non_tua"), ephemeral=True)
