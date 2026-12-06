@@ -85,6 +85,13 @@ class BackupQueueWorker:
         if job.backup_guild_id is not None:
             await backup_repo.rimuovi_coppia(job.main_guild_id, job.backup_guild_id)
 
+    async def riprendi_interrotti(self) -> int:
+        """Alla partenza: i job «running» di un processo morto tornano in coda (niente blocco di 24 ore)."""
+        ripresi = await backup_repo.riprendi_job_interrotti()
+        if ripresi:
+            logger.warning("%d job di backup interrotti da un riavvio sono tornati in coda.", ripresi)
+        return ripresi
+
     async def _scadenza_job(self) -> None:
         """Un job bloccato da oltre 24 ore non deve fermare la coda."""
         scaduti = await backup_repo.expire_stale_jobs()
@@ -221,6 +228,10 @@ class BackupQueueWorker:
         async def _before():
             # Solo il bot principale: il Creator si controlla a ogni giro.
             await attendi_bot_pronto(main_bot)
+            try:
+                await self.riprendi_interrotti()
+            except Exception:
+                logger.exception("Ripresa dei job di backup interrotti fallita.")
 
         self._loop_task = _loop
         _loop.start()

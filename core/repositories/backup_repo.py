@@ -374,6 +374,19 @@ class BackupRepository:
         # "UPDATE N" -> N
         return int(risultato.split()[-1])
 
+    async def riprendi_job_interrotti(self) -> int:
+        """
+        Alla partenza del worker nessun job è davvero in corso: chi è «running» è rimasto a metà per
+        un riavvio. Lo rimette in coda (la copia è idempotente: riallinea il server di backup).
+        Restituisce quanti ne ha rimessi in coda.
+        """
+        risultato = await self._pool.execute(
+            "UPDATE backup_jobs SET status = $1, updated_at = now() WHERE status = $2",
+            STATUS_PENDING,
+            STATUS_RUNNING,
+        )
+        return int(risultato.split()[-1])
+
     async def get_next_pending_job(self) -> BackupJob | None:
         """Il job pending più vecchio (FIFO) — coda SERIALIZZATA, un
         solo job alla volta viene eseguito. Non marca nulla da solo:
