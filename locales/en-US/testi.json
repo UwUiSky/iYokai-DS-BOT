@@ -8797,5 +8797,17 @@
   "backup_chat_riep_saltati": "⏭️ Empty, skipped: {n}",
   "backup_chat_riep_falliti": "⚠️ Not sent: {n}",
   "backup_chat_riep_allegati": "📎 Attachments expired or too large, kept only as a card: {n}",
-  "restore_web_riprova_tra_poco": "Discord is asking us to slow down: try again shortly from the same link."
+  "restore_web_riprova_tra_poco": "Discord is asking us to slow down: try again shortly from the same link.",
+  "restore_web_titolo_ok": "✅ Done!",
+  "restore_web_chiudi": "You can close this page.",
+  "restore_web_titolo_errore": "⚠️ Something went wrong",
+  "restore_web_link_incompleto": "The link is incomplete or has expired.",
+  "restore_web_link_non_valido": "The link is invalid, expired or already used. Ask for a new one.",
+  "restore_web_auth_fallita": "Authorization with Discord failed. Try again from the link you received.",
+  "restore_web_identita": "I could not verify your identity with Discord. Try again.",
+  "restore_web_altro_account": "This link was sent to a different Discord account. Open it with the account that received the message.",
+  "restore_web_non_ripristinabile": "You cannot be restored to this server. Contact an administrator.",
+  "restore_web_consenso_salvato": "Authorization saved: if a restore is ever needed, you will be added automatically.",
+  "restore_web_join_fallito": "I could not add you to the new server. Try again shortly from the same link, and if it still fails contact an administrator.",
+  "restore_web_aggiunto": "You have been added to the new server!"
 }

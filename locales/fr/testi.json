@@ -8797,5 +8797,17 @@
   "backup_chat_riep_saltati": "⏭️ Vides, ignorés : {n}",
   "backup_chat_riep_falliti": "⚠️ Non envoyés : {n}",
   "backup_chat_riep_allegati": "📎 Pièces jointes expirées ou trop lourdes, gardées seulement comme fiche : {n}",
-  "restore_web_riprova_tra_poco": "Discord nous demande de ralentir : réessaie dans un instant avec le même lien."
+  "restore_web_riprova_tra_poco": "Discord nous demande de ralentir : réessaie dans un instant avec le même lien.",
+  "restore_web_titolo_ok": "✅ C'est fait !",
+  "restore_web_chiudi": "Tu peux fermer cette page.",
+  "restore_web_titolo_errore": "⚠️ Quelque chose s'est mal passé",
+  "restore_web_link_incompleto": "Le lien est incomplet ou a expiré.",
+  "restore_web_link_non_valido": "Le lien est invalide, expiré ou déjà utilisé. Demandes-en un nouveau.",
+  "restore_web_auth_fallita": "L'autorisation avec Discord a échoué. Réessaie avec le lien que tu as reçu.",
+  "restore_web_identita": "Je n'ai pas pu vérifier ton identité auprès de Discord. Réessaie.",
+  "restore_web_altro_account": "Ce lien a été envoyé à un autre compte Discord. Ouvre-le avec le compte qui a reçu le message.",
+  "restore_web_non_ripristinabile": "Tu ne peux pas être restauré sur ce serveur. Contacte un administrateur.",
+  "restore_web_consenso_salvato": "Autorisation enregistrée : si une restauration est un jour nécessaire, tu seras ajouté automatiquement.",
+  "restore_web_join_fallito": "Je n'ai pas pu t'ajouter au nouveau serveur. Réessaie dans un instant avec le même lien, et si cela échoue contacte un administrateur.",
+  "restore_web_aggiunto": "Tu as été ajouté au nouveau serveur !"
 }

@@ -8797,5 +8797,17 @@
   "backup_chat_riep_saltati": "⏭️ 空のためスキップ: {n}",
   "backup_chat_riep_falliti": "⚠️ 送信できなかったメッセージ: {n}",
   "backup_chat_riep_allegati": "📎 期限切れまたは大きすぎる添付ファイル（カードのみ残しました）: {n}",
-  "restore_web_riprova_tra_poco": "Discord から速度を落とすよう求められています。しばらくしてから同じリンクでもう一度お試しください。"
+  "restore_web_riprova_tra_poco": "Discord から速度を落とすよう求められています。しばらくしてから同じリンクでもう一度お試しください。",
+  "restore_web_titolo_ok": "✅ 完了しました！",
+  "restore_web_chiudi": "このページは閉じて大丈夫です。",
+  "restore_web_titolo_errore": "⚠️ 問題が発生しました",
+  "restore_web_link_incompleto": "リンクが不完全か、期限が切れています。",
+  "restore_web_link_non_valido": "リンクが無効、期限切れ、または使用済みです。新しいリンクを依頼してください。",
+  "restore_web_auth_fallita": "Discord での認可に失敗しました。受け取ったリンクからもう一度お試しください。",
+  "restore_web_identita": "Discord でご本人を確認できませんでした。もう一度お試しください。",
+  "restore_web_altro_account": "このリンクは別の Discord アカウントに送られたものです。メッセージを受け取ったアカウントで開いてください。",
+  "restore_web_non_ripristinabile": "このサーバーには復元できません。管理者に連絡してください。",
+  "restore_web_consenso_salvato": "認可を保存しました。将来復元が必要になった場合は、自動的に追加されます。",
+  "restore_web_join_fallito": "新しいサーバーに追加できませんでした。しばらくしてから同じリンクでもう一度お試しください。それでも解決しない場合は管理者に連絡してください。",
+  "restore_web_aggiunto": "新しいサーバーに追加されました！"
 }

@@ -8797,5 +8797,17 @@
   "backup_chat_riep_saltati": "⏭️ Vuoti, saltati: {n}",
   "backup_chat_riep_falliti": "⚠️ Non inviati: {n}",
   "backup_chat_riep_allegati": "📎 Allegati scaduti o troppo grandi, rimasti solo come scheda: {n}",
-  "restore_web_riprova_tra_poco": "Discord ci chiede di rallentare: riprova tra poco dallo stesso link."
+  "restore_web_riprova_tra_poco": "Discord ci chiede di rallentare: riprova tra poco dallo stesso link.",
+  "restore_web_titolo_ok": "✅ Fatto!",
+  "restore_web_chiudi": "Puoi chiudere questa pagina.",
+  "restore_web_titolo_errore": "⚠️ Qualcosa è andato storto",
+  "restore_web_link_incompleto": "Link incompleto o scaduto.",
+  "restore_web_link_non_valido": "Link non valido, scaduto o già usato — richiedine uno nuovo.",
+  "restore_web_auth_fallita": "L'autorizzazione con Discord non è riuscita — riprova dal link che hai ricevuto.",
+  "restore_web_identita": "Non sono riuscito a verificare la tua identità con Discord — riprova.",
+  "restore_web_altro_account": "Questo link è stato inviato a un altro account Discord. Aprilo con l'account che ha ricevuto il messaggio.",
+  "restore_web_non_ripristinabile": "Non puoi essere ripristinato in questo server — contatta un amministratore.",
+  "restore_web_consenso_salvato": "Autorizzazione salvata: se un giorno servirà un restore, sarai aggiunto automaticamente.",
+  "restore_web_join_fallito": "Non sono riuscito ad aggiungerti al nuovo server — riprova tra poco dallo stesso link, e se non funziona contatta un amministratore.",
+  "restore_web_aggiunto": "Sei stato aggiunto al nuovo server!"
 }

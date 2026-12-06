@@ -8797,5 +8797,17 @@
   "backup_chat_riep_saltati": "⏭️ 内容为空，已跳过：{n}",
   "backup_chat_riep_falliti": "⚠️ 未发送：{n}",
   "backup_chat_riep_allegati": "📎 附件已过期或过大，仅保留为卡片：{n}",
-  "restore_web_riprova_tra_poco": "Discord 要求我们放慢速度：请稍后再用同一个链接重试。"
+  "restore_web_riprova_tra_poco": "Discord 要求我们放慢速度：请稍后再用同一个链接重试。",
+  "restore_web_titolo_ok": "✅ 完成！",
+  "restore_web_chiudi": "你可以关闭此页面。",
+  "restore_web_titolo_errore": "⚠️ 出了点问题",
+  "restore_web_link_incompleto": "链接不完整或已过期。",
+  "restore_web_link_non_valido": "链接无效、已过期或已被使用，请重新申请。",
+  "restore_web_auth_fallita": "Discord 授权失败，请用你收到的链接重试。",
+  "restore_web_identita": "无法通过 Discord 验证你的身份，请重试。",
+  "restore_web_altro_account": "此链接发送给了另一个 Discord 账号，请用收到消息的账号打开。",
+  "restore_web_non_ripristinabile": "你无法在此服务器恢复，请联系管理员。",
+  "restore_web_consenso_salvato": "授权已保存：日后若需要恢复，你将被自动加入。",
+  "restore_web_join_fallito": "无法将你加入新服务器。请稍后用同一链接重试，若仍失败请联系管理员。",
+  "restore_web_aggiunto": "你已被加入新服务器！"
 }

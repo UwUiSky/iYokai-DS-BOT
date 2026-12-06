@@ -4,7 +4,7 @@
 24/11/2026 · ramo `feat/r5bkp4` · DB `iyokai_wbkp4` · migrazioni 0950–0951 usate (0952–0959 libere)
 
 ## In corso
-GIRO BK1 (#173, ramo fix/backup-caccia, DB iyokai_wbak, migrazione 0999 usata): fatte voci 1-7. PROSSIMO: voce 8 (frasi fisse → locales, 10 lingue; elenco file nella scheda; helper agg.py nella scratchpad), poi 9-10 della scheda `.claude/schede/BK1_caccia_backup.md`. Commit+push dopo ogni voce.
+GIRO BK1 (#173, ramo fix/backup-caccia, DB iyokai_wbak, migrazione 0999 usata): fatte voci 1-7; voce 8 a metà: FATTE le pagine della callback (core/restore_web_server.py, test_restore_web_lingua.py); RESTANO riassunto_copia (core/backup_orchestrator.py, lingua dal DM), esiti del worker (core/backup_queue_worker.py), errori di core/backup_copia_logic.py (+ chiamate in cogs/utility/backup.py ~1344,1380). Poi 9-10 della scheda `.claude/schede/BK1_caccia_backup.md`. Commit+push dopo ogni voce.
 Giro r3bkp chiuso (BKP-022/023/040, D130): restano la prova live (VERIFICA_LIVE «giro r3bkp») e la revisione del cacciatore-bug.
 Giro r10 chiuso: tutte le voci SPEC §11 `[x]` (11.1–11.17). Da fare dopo, in quest'ordine:
 1. Prove su Discord (VERIFICA_LIVE «Backup — giro r10» e «giro r7»).

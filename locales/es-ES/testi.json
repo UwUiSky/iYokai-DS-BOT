@@ -8797,5 +8797,17 @@
   "backup_chat_riep_saltati": "⏭️ Vacíos, omitidos: {n}",
   "backup_chat_riep_falliti": "⚠️ No enviados: {n}",
   "backup_chat_riep_allegati": "📎 Adjuntos caducados o demasiado grandes, solo como ficha: {n}",
-  "restore_web_riprova_tra_poco": "Discord nos pide ir más despacio: vuelve a intentarlo en un momento con el mismo enlace."
+  "restore_web_riprova_tra_poco": "Discord nos pide ir más despacio: vuelve a intentarlo en un momento con el mismo enlace.",
+  "restore_web_titolo_ok": "✅ ¡Hecho!",
+  "restore_web_chiudi": "Puedes cerrar esta página.",
+  "restore_web_titolo_errore": "⚠️ Algo salió mal",
+  "restore_web_link_incompleto": "El enlace está incompleto o ha caducado.",
+  "restore_web_link_non_valido": "El enlace no es válido, ha caducado o ya se usó. Pide uno nuevo.",
+  "restore_web_auth_fallita": "La autorización con Discord falló. Inténtalo de nuevo desde el enlace que recibiste.",
+  "restore_web_identita": "No pude verificar tu identidad con Discord. Inténtalo de nuevo.",
+  "restore_web_altro_account": "Este enlace se envió a otra cuenta de Discord. Ábrelo con la cuenta que recibió el mensaje.",
+  "restore_web_non_ripristinabile": "No se te puede restaurar en este servidor. Contacta con un administrador.",
+  "restore_web_consenso_salvato": "Autorización guardada: si algún día hace falta una restauración, se te añadirá automáticamente.",
+  "restore_web_join_fallito": "No pude añadirte al nuevo servidor. Inténtalo de nuevo en un momento con el mismo enlace y, si no funciona, contacta con un administrador.",
+  "restore_web_aggiunto": "¡Se te ha añadido al nuevo servidor!"
 }
