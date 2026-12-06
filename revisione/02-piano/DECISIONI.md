@@ -2069,3 +2069,36 @@ Regola assoluta, invariata (D155, D159): mai il token dell'account Discord, mai 
 - **Sessioni congelate**: elenco nella pagina Clip, «Elimina la sessione» (due clic), **cancellazione automatica** dopo 2, 3 (di base), 7, 14 o 30 giorni e **tetto di spazio** (10, 30 di base, 60 o 120 GB: si tolgono le più vecchie); la sessione aperta non si tocca. Pulizia all'accensione del buffer e all'apertura della pagina.
 Non si fa: riprodurre il video nell'editor (manca QtMultimedia), tagli sotto il segmento di 2 secondi senza ricodifica, scrivere su un disco senza spazio.
 Cambia per l'owner: nulla da configurare. Da provare su Windows (`DSK-CLIP`, passi 10-16).
+
+## D163 — Aggiornamenti firmati, licenza e controllo di integrità di iYokai Desktop (blocco AG, #108), 06/12/2026, richiesta dell'owner
+
+Verità detta chiaramente: **nessun programma che gira sul PC di un utente è a prova di manomissione**. Chi ha il PC può
+cambiare il programma, finto o no. La protezione vera è che **tutto ciò che ha valore passa dal servizio** (il bot), che
+riconosce il dispositivo dal codice legato all'account Discord e può spegnerlo. La firma, il controllo dei file e Nuitka
+alzano solo il costo di chi vuole imbrogliare. Scelte:
+- **Rilasci ospitati dal pannello**: `data/rilasci/` (`<canale>/manifesto.json|sig`, `storico/`, `desktop/<versione>/`, `ffmpeg/`).
+  `GET /api/desktop/versione?canale=` serve il manifesto firmato; `GET /scarica/<percorso>` serve solo i file dell'elenco del
+  manifesto, con `Content-Length`, `ETag` (SHA-256), `Range` e un limite per indirizzo. `costruisci.ps1` scarica ffmpeg
+  prima dal nostro indirizzo e poi da BtbN, con lo stesso SHA; il sorgente GPL di ffmpeg è ospitato accanto. Il passo
+  `scripts/installa.sh --ospita-ffmpeg` (facoltativo) lo prepara; il suo SHA si fissa al primo scaricamento.
+- **Firma Ed25519 dell'owner**: la chiave privata resta sul PC dell'owner (mai nel repository né sul server); il bot ha solo la
+  pubblica (`RILASCI_CHIAVE_PUBBLICA` nel `.env`) e non firma mai; il programma ha la stessa chiave in `chiave_rilasci.py`.
+  Si firma la forma canonica del JSON (uguale in server, strumento e programma: un test lo controlla). Strumento:
+  `scripts/firma_rilascio.py` (`genera-chiavi`, `integrita`, `rilascio`, opzione `--authenticode`).
+- **Aggiornamento del programma**: controllo del manifesto, download con ripresa, SHA-256 e dimensione, Authenticode se il
+  rilascio lo dichiara, installatore Inno silenzioso lanciato con lista di argomenti (mai una shell), chiusura e riapertura
+  dal `.iss`. Impostazioni: canale (`stabile` o `prova`) e aggiornamento automatico.
+- **Versione minima e build**: ogni richiesta porta `X-Iyokai-Versione` e `X-Iyokai-Build` (SHA-256 dell'elenco dei file
+  installati, firmato in `integrita.json/.sig`). Versione sotto la minima del canale stabile: 426 `aggiornamento_richiesto`;
+  build non presente in nessun manifesto firmato: 403 `build_sconosciuta`. I controlli valgono solo se la chiave pubblica è
+  scritta e c'è un rilascio stabile firmato: senza, niente cambia.
+- **Licenza legata all'account**: tabella `desktop_licenze` (migrazione 0991): piano, stato (attiva o revocata), limite di
+  dispositivi (di base **3**), motivo. Revoca = token cancellati e 403 `licenza_revocata`; account in blacklist = 403
+  `account_bloccato` e dispositivi spenti; la cancellazione dei dati (oblio) tiene la riga. Un solo punto,
+  `core/desktop_licenze.applica`, usato dal comando `/owner desktop licenza` e dalla sezione del pannello (D16).
+- **Niente impronta invasiva del PC** (niente MachineGuid né seriali): il dispositivo è il codice casuale già esistente; la
+  privacy non cambia.
+- **Licenze**: licenza proprietaria del programma e licenze di terzi (ffmpeg GPL, Qt LGPL, ecc.) nell'installatore.
+- **Nuitka**: l'exe è compilato (non un semplice zip di `.py`): rende più lento il lavoro, non lo impedisce.
+Limiti noti: un client modificato può mandare le intestazioni giuste; il tetto di scaricamenti in parallelo si regge sul
+limite per indirizzo. Da provare su Windows (`DSK-AGGIORNA`).

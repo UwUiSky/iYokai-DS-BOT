@@ -122,6 +122,15 @@ Il programma non ascolta la tastiera. Si assegna una scorciatoia del sistema al 
 Windows (collegamento con «Tasto di scelta rapida»), macOS (Automazioni rapide), Linux (scorciatoie del desktop).
 Copi il testo, premi il tasto, incolli la traduzione.
 
+## Aggiornamenti e licenza (AG, D163)
+
+Il programma controlla il manifesto firmato (`/api/desktop/versione`), scarica l'installatore con ripresa, ne verifica
+dimensione e SHA-256 (e Authenticode, se il rilascio è firmato) e lo lancia in silenzio: l'installatore chiude e riapre il
+programma. In Impostazioni si sceglie il canale (`stabile` o `prova`) e se aggiornare da soli. Sotto la versione minima il
+servizio risponde 426 e il programma si aggiorna prima di continuare. All'avvio controlla anche i file installati
+(`integrita.json`, firmato). La licenza è legata all'account Discord: al massimo 3 dispositivi; se l'owner la revoca o
+l'account è in blacklist, i dispositivi si spengono. Come si firma un rilascio: `costruzione/FIRMA.md`.
+
 ## Regole
 
 - Nessun uso del token dell'account Discord e nessuna azione a nome tuo (Discord lo vieta).

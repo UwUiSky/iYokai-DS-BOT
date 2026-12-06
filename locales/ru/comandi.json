@@ -842,7 +842,8 @@
   "music-playlist": "музыка-плейлисты",
   "previous": "предыдущий",
   "settimanale": "еженедельно",
-  "dispositivi": "устройства"
+  "dispositivi": "устройства",
+  "licenza": "лицензия"
  },
  "descrizioni": {
   "admin-ai": "ИИ сервера (админ): согласие, лимиты, лор, знания, функции, команда",
@@ -2202,7 +2203,9 @@
   "canale riassumi": "Кратко пересказывает последние сообщения канала.",
   "canale traduci": "Переводит последние сообщения канала на ваш язык.",
   "canale cerca": "Ищет текст в последних сообщениях канала.",
-  "canale promemoria": "Бот напишет напоминание в этом канале через выбранное время."
+  "canale promemoria": "Бот напишет напоминание в этом канале через выбранное время.",
+  "owner desktop": "iYokai Desktop: лицензии устройств",
+  "owner desktop licenza": "Лицензия iYokai Desktop участника: статус, отзыв, лимит, тариф."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Где появляется босс",
@@ -4638,7 +4641,12 @@
   "canale cerca:messaggi": "Сколько сообщений просмотреть (10-200)",
   "canale cerca:pubblica": "Показать ответ всем в канале",
   "canale promemoria:durata": "Через сколько, напр. 30m, 2h, 7d",
-  "canale promemoria:testo": "О чём напомнить"
+  "canale promemoria:testo": "О чём напомнить",
+  "owner desktop licenza:azione": "Что сделать",
+  "owner desktop licenza:utente": "Участник",
+  "owner desktop licenza:motivo": "Только для отзыва: причина (остаётся в журнале)",
+  "owner desktop licenza:numero": "Только для лимита: сколько устройств (от 1 до 10)",
+  "owner desktop licenza:piano": "Только для тарифа"
  },
  "menu": {
   "Apri ticket": "Открыть тикет",
@@ -5513,7 +5521,8 @@
   "y": "y",
   "youtube_channel_id": "id_канала_youtube",
   "zoom": "зум",
-  "dispositivo": "устройство"
+  "dispositivo": "устройство",
+  "piano": "тариф"
  },
  "scelte": {
   "1-18 (x2)": "1-18 (x2)",
@@ -6369,6 +6378,11 @@
   "👑 Corona (5000 coin)": "👑 Корона (5000 монет)",
   "💜 Cuore viola (600 coin)": "💜 Фиолетовое сердце (600 монет)",
   "🔥 Fiamma (200 coin)": "🔥 Пламя (200 монет)",
-  "🦅 Aquila (premio)": "🦅 Орёл (награда)"
+  "🦅 Aquila (premio)": "🦅 Орёл (награда)",
+  "ripristina": "восстановить",
+  "limite": "лимит",
+  "piano": "тариф",
+  "gratis": "бесплатный",
+  "premium": "премиум"
  }
 }

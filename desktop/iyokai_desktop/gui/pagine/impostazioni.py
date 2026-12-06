@@ -14,6 +14,7 @@ from PySide6.QtCore import Signal
 from PySide6.QtGui import QKeySequence
 from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QKeySequenceEdit, QLabel, QLineEdit, QPushButton, QVBoxLayout
 
+from ...aggiornamenti import CANALI
 from ...impostazioni import LINGUE, TEMI, ErroreImpostazioni
 from ...testi import NOMI_LINGUE
 from .. import windows
@@ -39,6 +40,12 @@ class PaginaImpostazioni(Pagina):
         self.non_disturbare = QCheckBox()
         self.incolla = QCheckBox()
         self.nota_incolla = etichetta("secondario")
+        self.canale = QComboBox()  # aggiornamenti (AG): canale e scarico automatico
+        for canale in CANALI:
+            self.canale.addItem("", canale)
+        self.agg_automatico = QCheckBox()
+        self.agg_controlla = QPushButton()
+        self.l_canale = QLabel()
         self.tasti = {nome: QKeySequenceEdit() for nome in NOMI_TASTI}
         for edit in self.tasti.values():
             if hasattr(edit, "setMaximumSequenceLength"):
@@ -58,6 +65,9 @@ class PaginaImpostazioni(Pagina):
         form.addRow("", self.non_disturbare)
         form.addRow("", self.incolla)
         form.addRow("", self.nota_incolla)
+        form.addRow(self.l_canale, self.canale)
+        form.addRow("", self.agg_automatico)
+        form.addRow("", self.agg_controlla)
         for nome in NOMI_TASTI:
             form.addRow(self.l_tasti[nome], self.tasti[nome])
         form.addRow("", self.nota_tasti)
@@ -79,6 +89,9 @@ class PaginaImpostazioni(Pagina):
         self.avvio.toggled.connect(self._avvio)
         self.non_disturbare.toggled.connect(ctx.imposta_non_disturbare)
         self.incolla.toggled.connect(self._incolla)
+        self.canale.activated.connect(lambda _i: self._aggiornamenti(canale=self.canale.currentData()))
+        self.agg_automatico.toggled.connect(lambda acceso: self._aggiornamenti(automatico=acceso))
+        self.agg_controlla.clicked.connect(self._controlla_ora)
         ctx.non_disturbare_cambiato.connect(self._non_disturbare_fuori)
         for nome, edit in self.tasti.items():
             edit.editingFinished.connect(lambda n=nome: self._tasto(n))
@@ -99,6 +112,11 @@ class PaginaImpostazioni(Pagina):
         self.incolla.setText(t("imp_incolla") if windows.e_windows() else t("imp_incolla_solo_windows"))
         self.incolla.setEnabled(windows.e_windows())
         self.nota_incolla.setText(t("imp_incolla_nota"))
+        self.l_canale.setText(t("imp_agg_canale"))
+        for i, canale in enumerate(CANALI):
+            self.canale.setItemText(i, t(f"canale_{canale}"))
+        self.agg_automatico.setText(t("imp_agg_automatico"))
+        self.agg_controlla.setText(t("imp_agg_controlla"))
         for nome in NOMI_TASTI:
             self.l_tasti[nome].setText(t(f"imp_tasto_{nome}"))
         self.nota_tasti.setText((t("imp_nota_tasti") + " " + t("imp_nota_tasti_clip")) if windows.e_windows() else t("imp_tasti_solo_windows"))
@@ -109,7 +127,7 @@ class PaginaImpostazioni(Pagina):
     def mostra(self) -> None:
         """Rilegge i valori salvati nei controlli (senza riscriverli)."""
         imp = self.ctx.imp
-        widget = [self.lingua, self.tema, self.avvio, self.non_disturbare, self.incolla, *self.tasti.values()]
+        widget = [self.lingua, self.tema, self.avvio, self.non_disturbare, self.incolla, self.canale, self.agg_automatico, *self.tasti.values()]
         for w in widget:
             w.blockSignals(True)
         self.lingua.setCurrentIndex(max(0, self.lingua.findData(imp.lingua())))
@@ -117,6 +135,8 @@ class PaginaImpostazioni(Pagina):
         self.avvio.setChecked(windows.avvio_attivo())
         self.non_disturbare.setChecked(imp.flag("non_disturbare"))
         self.incolla.setChecked(imp.flag("incolla_discord"))
+        self.canale.setCurrentIndex(max(0, self.canale.findData(imp.aggiornamenti()["canale"])))
+        self.agg_automatico.setChecked(imp.aggiornamenti()["automatico"])
         for nome, edit in self.tasti.items():
             edit.setKeySequence(QKeySequence(imp.tasti()[nome]))
         for w in widget:
@@ -125,6 +145,16 @@ class PaginaImpostazioni(Pagina):
         self.app_id.setText(imp.leggi("app_id") or "")
 
     # ------------------------------------------------ cambi
+    def _aggiornamenti(self, **campi) -> None:
+        """Canale e scarico automatico: si salvano subito. La versione minima vale comunque."""
+        try:
+            self.ctx.imp.imposta_aggiornamenti(**campi)
+        except ErroreImpostazioni as errore:
+            self.ctx.mostra_errore(errore)
+
+    def _controlla_ora(self) -> None:
+        self.ctx.controlla_aggiornamenti.emit()  # la barra in cima fa il controllo e mostra l'esito
+
     def _non_disturbare_fuori(self, acceso: bool) -> None:
         self.non_disturbare.blockSignals(True)
         self.non_disturbare.setChecked(acceso)

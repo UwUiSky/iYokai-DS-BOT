@@ -1,8 +1,8 @@
 # Command list (English) — iYokai
 
-Generated automatically by `scripts/generate_command_list.py` on 2026-11-30 11:27 UTC from the REAL command tree. English names and descriptions are the ones Discord shows to users with the client in English (`locales/en-US/comandi.json`); the base names in the code are Italian. Regenerate after every commit that adds, removes or renames a command.
+Generated automatically by `scripts/generate_command_list.py` on 2026-12-06 06:47 UTC from the REAL command tree. English names and descriptions are the ones Discord shows to users with the client in English (`locales/en-US/comandi.json`); the base names in the code are Italian. Regenerate after every commit that adds, removes or renames a command.
 
-**Total: 1195 commands in 60 categories.**
+**Total: 1200 commands in 60 categories.**
 
 ## Admin: AI
 
@@ -691,6 +691,10 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-30 11:2
 - **`/assistant`** — AI features for everyone: summaries, translations, images, characters
 - **`/bookmarks list`** — Shows your bookmarks, newest first.
 - **`/bookmarks remove`** — Removes a bookmark.
+- **`/channel reminders`** — The bot posts a reminder in this channel after the time you choose.
+- **`/channel search`** — Searches for text in the latest messages of the channel.
+- **`/channel summarize`** — Summarizes the latest messages in the channel.
+- **`/channel translate`** — Translates the latest messages in the channel into your language.
 - **`/desktop alerts`** — Turns mention and reply alerts on or off.
 - **`/desktop connect`** — Connects iYokai Desktop: type the short code the program shows.
 - **`/desktop devices`** — The devices connected to iYokai Desktop: view and disconnect them.
@@ -1210,6 +1214,7 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-30 11:2
 - **`/owner cog load`** — Loads an extension (e.g. cogs.moderation.actions).
 - **`/owner cog reload`** — Reloads an extension, optionally updating it from GitHub or a file.
 - **`/owner cog unload`** — Unloads an extension.
+- **`/owner desktop license`** — Someone's iYokai Desktop license: status, revoke, limit, plan.
 - **`/owner hate-words`** — Library of hate words.
 - **`/owner net`** — Blocks servers that report wrongly.
 - **`/owner premium grant`** — Grants premium to a server, or creates a code to redeem.

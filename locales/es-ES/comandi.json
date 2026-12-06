@@ -842,7 +842,8 @@
   "music-playlist": "música-listas",
   "previous": "anterior",
   "settimanale": "semanal",
-  "dispositivi": "dispositivos"
+  "dispositivi": "dispositivos",
+  "licenza": "licencia"
  },
  "descrizioni": {
   "admin-ai": "IA del servidor (admin): consentimiento, límites, lore, conocimiento, funciones, equipo",
@@ -2202,7 +2203,9 @@
   "canale riassumi": "Resume los últimos mensajes del canal.",
   "canale traduci": "Traduce los últimos mensajes del canal a tu idioma.",
   "canale cerca": "Busca un texto en los últimos mensajes del canal.",
-  "canale promemoria": "El bot escribe un recordatorio en este canal tras el tiempo que elijas."
+  "canale promemoria": "El bot escribe un recordatorio en este canal tras el tiempo que elijas.",
+  "owner desktop": "iYokai Desktop: licencias de dispositivos",
+  "owner desktop licenza": "Licencia de iYokai Desktop de una persona: estado, revocar, límite, plan."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Dónde aparece el boss",
@@ -4638,7 +4641,12 @@
   "canale cerca:messaggi": "Cuántos mensajes revisar (10-200)",
   "canale cerca:pubblica": "Mostrar la respuesta a todos en el canal",
   "canale promemoria:durata": "Dentro de cuánto, p. ej. 30m, 2h, 7d",
-  "canale promemoria:testo": "Qué recordar"
+  "canale promemoria:testo": "Qué recordar",
+  "owner desktop licenza:azione": "Qué hacer",
+  "owner desktop licenza:utente": "La persona",
+  "owner desktop licenza:motivo": "Solo para revocar: el motivo (queda en el registro)",
+  "owner desktop licenza:numero": "Solo para el límite: cuántos dispositivos (de 1 a 10)",
+  "owner desktop licenza:piano": "Solo para el plan"
  },
  "menu": {
   "Apri ticket": "Abrir ticket",
@@ -5513,7 +5521,8 @@
   "y": "y",
   "youtube_channel_id": "id_canal_youtube",
   "zoom": "zoom",
-  "dispositivo": "dispositivo"
+  "dispositivo": "dispositivo",
+  "piano": "plan"
  },
  "scelte": {
   "1-18 (x2)": "1-18 (x2)",
@@ -6369,6 +6378,11 @@
   "👑 Corona (5000 coin)": "👑 Corona (5000 monedas)",
   "💜 Cuore viola (600 coin)": "💜 Corazón morado (600 monedas)",
   "🔥 Fiamma (200 coin)": "🔥 Llama (200 monedas)",
-  "🦅 Aquila (premio)": "🦅 Águila (premio)"
+  "🦅 Aquila (premio)": "🦅 Águila (premio)",
+  "ripristina": "restaurar",
+  "limite": "limite",
+  "piano": "plan",
+  "gratis": "gratis",
+  "premium": "premium"
  }
 }

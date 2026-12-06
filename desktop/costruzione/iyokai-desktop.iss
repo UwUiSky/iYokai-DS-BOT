@@ -18,6 +18,12 @@ OutputDir=..\build\installatore
 OutputBaseFilename=iYokaiDesktop-Setup-{#Versione}
 Compression=lzma2
 SolidCompression=yes
+; Licenza del programma (pagina da accettare) e licenze di terzi (ffmpeg GPL con il sorgente, PySide6 LGPL) (AG, D163).
+LicenseFile=licenze\LICENZA-en.txt
+InfoBeforeFile=licenze\LICENZE-TERZI.txt
+; Aggiornamento automatico: il programma lancia questo installatore in silenzio e si chiude; Inno chiude ciò che resta aperto.
+CloseApplications=yes
+RestartApplications=no
 ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayName={#NomeApp}
 #ifdef Firma
@@ -26,7 +32,7 @@ SignedUninstaller=yes
 #endif
 
 [Languages]
-Name: "it"; MessagesFile: "compiler:Languages\Italian.isl"
+Name: "it"; MessagesFile: "compiler:Languages\Italian.isl"; LicenseFile: "licenze\LICENZA-it.txt"
 Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "de"; MessagesFile: "compiler:Languages\German.isl"
 Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
@@ -35,6 +41,14 @@ Name: "ja"; MessagesFile: "compiler:Languages\Japanese.isl"
 Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
 Name: "uk"; MessagesFile: "compiler:Languages\Ukrainian.isl"
 ; Coreano e cinese semplificato non sono nell'installazione ufficiale di Inno: l'installatore resta in inglese per loro.
+
+[InstallDelete]
+; Un aggiornamento non lascia librerie della versione vecchia: il controllo dei file le vedrebbe come programmi in più.
+Type: files; Name: "{app}\*.dll"
+Type: files; Name: "{app}\*.pyd"
+Type: files; Name: "{app}\ffmpeg\*.exe"
+Type: files; Name: "{app}\ffmpeg\*.dll"
+Type: files; Name: "{app}\integrita.*"
 
 [Files]
 Source: "..\build\avvio_exe.dist\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
@@ -49,3 +63,5 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: 
 
 [Run]
 Filename: "{app}\iYokaiDesktop.exe"; Parameters: "gui"; Description: "{#NomeApp}"; Flags: nowait postinstall skipifsilent
+; Dopo un aggiornamento in silenzio il programma riparte da solo, nella barra delle notifiche, con la persona di prima.
+Filename: "{app}\iYokaiDesktop.exe"; Parameters: "gui --nascosto"; Flags: nowait runasoriginaluser; Check: WizardSilent

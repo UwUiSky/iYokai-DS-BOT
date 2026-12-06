@@ -842,7 +842,8 @@
   "music-playlist": "musik-playlists",
   "previous": "zurück",
   "settimanale": "wöchentlich",
-  "dispositivi": "geräte"
+  "dispositivi": "geräte",
+  "licenza": "lizenz"
  },
  "descrizioni": {
   "admin-ai": "Server-KI (Admin): Zustimmung, Limits, Lore, Wissen, Funktionen, Team",
@@ -2202,7 +2203,9 @@
   "canale riassumi": "Fasst die letzten Nachrichten des Kanals zusammen.",
   "canale traduci": "Übersetzt die letzten Nachrichten des Kanals in deine Sprache.",
   "canale cerca": "Sucht einen Text in den letzten Nachrichten des Kanals.",
-  "canale promemoria": "Der Bot schreibt nach der gewählten Zeit eine Erinnerung in diesen Kanal."
+  "canale promemoria": "Der Bot schreibt nach der gewählten Zeit eine Erinnerung in diesen Kanal.",
+  "owner desktop": "iYokai Desktop: Lizenzen der Geräte",
+  "owner desktop licenza": "iYokai-Desktop-Lizenz einer Person: Status, Entzug, Limit, Plan."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Wo der Boss erscheint",
@@ -4638,7 +4641,12 @@
   "canale cerca:messaggi": "Wie viele Nachrichten prüfen (10-200)",
   "canale cerca:pubblica": "Antwort allen im Kanal zeigen",
   "canale promemoria:durata": "In wie viel Zeit, z. B. 30m, 2h, 7d",
-  "canale promemoria:testo": "Woran erinnern"
+  "canale promemoria:testo": "Woran erinnern",
+  "owner desktop licenza:azione": "Was tun",
+  "owner desktop licenza:utente": "Die Person",
+  "owner desktop licenza:motivo": "Nur für den Entzug: der Grund (bleibt im Protokoll)",
+  "owner desktop licenza:numero": "Nur für das Limit: wie viele Geräte (1 bis 10)",
+  "owner desktop licenza:piano": "Nur für den Plan"
  },
  "menu": {
   "Apri ticket": "Ticket öffnen",
@@ -5513,7 +5521,8 @@
   "y": "y",
   "youtube_channel_id": "youtube_kanal_id",
   "zoom": "zoom",
-  "dispositivo": "gerät"
+  "dispositivo": "gerät",
+  "piano": "Plan"
  },
  "scelte": {
   "1-18 (x2)": "1-18 (x2)",
@@ -6369,6 +6378,11 @@
   "👑 Corona (5000 coin)": "👑 Krone (5000 Coins)",
   "💜 Cuore viola (600 coin)": "💜 Lila Herz (600 Coins)",
   "🔥 Fiamma (200 coin)": "🔥 Flamme (200 Coins)",
-  "🦅 Aquila (premio)": "🦅 Adler (Belohnung)"
+  "🦅 Aquila (premio)": "🦅 Adler (Belohnung)",
+  "ripristina": "wiederherstellen",
+  "limite": "limit",
+  "piano": "plan",
+  "gratis": "gratis",
+  "premium": "premium"
  }
 }

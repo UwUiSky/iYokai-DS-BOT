@@ -16,7 +16,7 @@ import core.desktop_api as api
 from core import desktop_logic as dl
 from tests.test_desktop_api import ME, _auth, mondo  # noqa: F401 - `mondo` è una fixture
 
-PUBBLICHE = {("POST", "/api/desktop/accoppia"), ("GET", "/api/desktop/accoppia/{id}")}
+PUBBLICHE = {("POST", "/api/desktop/accoppia"), ("GET", "/api/desktop/accoppia/{id}"), ("GET", "/api/desktop/versione")}
 
 
 def _rotte(app):

@@ -1,0 +1,18 @@
+iYokai Desktop - Licence
+
+Copyright (c) iYokai. All rights reserved.
+
+iYokai Desktop is proprietary software. By installing it you receive a personal, non-exclusive, non-transferable right to
+use it with your own Discord account and the iYokai service.
+
+You may not: copy or distribute the program or its code; modify it, take it apart or bypass its checks (signature, file
+checks, licence); share your device code or use the program with another person's account; use it to automate your
+Discord account or act on your behalf: the program does not do this and must not be used to do it.
+
+The licence is tied to your Discord account and to a limited number of devices. It can be revoked if the account is blocked
+by the service or if the program is abused; revocation turns off every device.
+
+The program is provided "as is", without warranty, to the extent allowed by law. The program only uses the local link with
+the Discord client and the iYokai service interface; it never reads or uses your Discord account token.
+
+The program includes third-party software under its own licences (listed on the next page).

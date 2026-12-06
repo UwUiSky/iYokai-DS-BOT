@@ -22,7 +22,7 @@ from aiohttp import web
 
 from core import clip_bottone, clip_connettori, clip_logic
 from core import clip_servizio as clip
-from core import desktop_clip
+from core import desktop_clip, rilasci
 from core import desktop_comandi
 from core import desktop_logic as logica
 from core import desktop_staff as staff
@@ -94,8 +94,13 @@ async def _corpo_json(request: web.Request) -> dict | None:
     return dati if isinstance(dati, dict) else None
 
 
-def registra_rotte(app: web.Application, *, bot, ip, url_pannello: str, ponte, attesa_passo: float = 2.0, ora=time.monotonic) -> None:
-    """`ip(request)`: l'aiuto di `build_app`. `ponte`: `core/panel_bridge.py`. `attesa_passo`: pausa tra due letture."""
+def registra_rotte(
+    app: web.Application, *, bot, ip, url_pannello: str, ponte, attesa_passo: float = 2.0, ora=time.monotonic, archivio_rilasci=None,
+) -> None:
+    """
+    `ip(request)`: l'aiuto di `build_app`. `ponte`: `core/panel_bridge.py`. `attesa_passo`: pausa tra due letture.
+    `archivio_rilasci`: i rilasci firmati (core/rilasci.py): se c'è, versioni vecchie o build sconosciute si rifiutano (AG, D163).
+    """
     limite_token = LimiteFrequenza(60, 60)
     limite_304 = LimiteFrequenza(300, 60)  # il riepilogo non cambiato costa poco: non conta come una richiesta vera
     limite_errori = LimiteFrequenza(10, 60)  # richieste con token o id sbagliato, per indirizzo
@@ -119,6 +124,12 @@ def registra_rotte(app: web.Application, *, bot, ip, url_pannello: str, ponte, a
 
         async def avvolto(request: web.Request) -> web.StreamResponse:
             indirizzo = ip(request)
+            if archivio_rilasci is not None:  # versione sotto la minima: 426; build che nessun manifesto firmato conosce: 403
+                rifiuto = rilasci.controlla_versione(
+                    await archivio_rilasci.stato(), request.headers.get("X-Iyokai-Versione", "")[:20], request.headers.get("X-Iyokai-Build", "")[:80]
+                )
+                if rifiuto is not None:
+                    return _errore(*rifiuto)
             token = logica.token_dall_intestazione(request.headers.get("Authorization"))
             riga = await desktop_repo.token_valido(logica.impronta(token)) if token else None
             if riga is None:
@@ -130,6 +141,9 @@ def registra_rotte(app: web.Application, *, bot, ip, url_pannello: str, ponte, a
                 # La persona non è più in nessun server con il bot (uscita, espulsa, bannata): il token non serve più.
                 await desktop_repo.revoca_token(utente)
                 return _errore(401, "token_revocato")
+            blocco = await desktop_repo.motivo_di_blocco(utente)  # blacklist o licenza revocata: nessun dispositivo funziona
+            if blocco is not None:
+                return _errore(403, blocco)
             if conta_limite and not limite_token.consenti(str(utente)):
                 return _errore(429, "troppe_richieste")
             if ambito not in riga["ambiti"]:

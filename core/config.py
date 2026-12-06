@@ -387,6 +387,8 @@ class Config:
     SUPPORT_CHANNEL_ID: int = field(default=0)
     # Indirizzo https del flusso audio della radio, per l'Activity «radio iYokai» (B.8). Vuoto = solo il brano in onda.
     RADIO_STREAM_URL: str = field(default="")
+    # Chiave pubblica (base64, 32 byte) con cui si controllano i rilasci di iYokai Desktop (AG, D163). La privata non sta mai qui.
+    RILASCI_CHIAVE_PUBBLICA: str = field(default="")
 
     # --- Aggiornamento a caldo (#141, D21) ---------------------------
     # Spento se non c'è ENABLE_HOT_PATCH=1. `HOT_PATCH_REPO` è "proprietario/repository"; il token serve solo se il
@@ -550,6 +552,7 @@ def _load_config() -> Config:
         SUPPORT_SERVER_URL=_optional("SUPPORT_SERVER_URL", ""),
         SUPPORT_CHANNEL_ID=_optional_int("SUPPORT_CHANNEL_ID", 0),
         RADIO_STREAM_URL=_optional("RADIO_STREAM_URL", ""),
+        RILASCI_CHIAVE_PUBBLICA=_optional("RILASCI_CHIAVE_PUBBLICA", ""),
         ENABLE_HOT_PATCH=_optional_bool("ENABLE_HOT_PATCH", False),
         OWNER_TOTP_SECRET=_optional("OWNER_TOTP_SECRET", ""),
         HOT_PATCH_REPO=_optional("HOT_PATCH_REPO", "UwUiSky/iYokai-DS-BOT"),

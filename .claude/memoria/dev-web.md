@@ -21,6 +21,20 @@
 - DK0 (D155): 0987 (`desktop_tokens` con id, nome, ambiti; `desktop_accoppiamenti`); `core/desktop_dispositivi.py` (DM); `desktop_api.py` (ambito per rotta, accoppia, dispositivi, riepilogo ETag, `api: 2`); cog `/desktop collega codice|dispositivi|staff`; programma: `libreria.py`, keyring in `impostazioni.py`, `collega` con codice breve. Test: `test_desktop_dispositivi_api|dispositivi|prog_dk0|prog_e2e` + repo/logic/cog.
 - r1-r12 (giri vecchi): pannello `web_panel_*` e `core/bot_identita.py` (D118), r4web (ALR-049 giro 12 ore, TKT-085 stato con ETag, MUS-015, AI-010; D131), app utente `cogs/user_app/*`, `core/user_app_*`, `config_impostazioni.py`, `web_editor.py`, wiki statica, Activity radio. Test `tests/test_panel_*`, `test_user_app_*`.
 
+06/12/2026 · ramo `feat/desktop-aggiornamenti` (AG, #108, D163) · fatto e pubblicato, smoke da fare, prova su Windows in `DSK-AGGIORNA`.
+- Fatto: rilasci ospitati (`core/rilasci.py`, `web_panel_rilasci.py`: `/api/desktop/versione`, `/scarica/...`), firma Ed25519 (`scripts/firma_rilascio.py` con `--authenticode`, `ospita_ffmpeg.py`, `installa.sh --ospita-ffmpeg`), Desktop (`aggiornamenti.py`, `integrita.py`, `chiave_rilasci.py`, `gui/aggiornamento.py`, `.iss`, `costruisci.ps1`), 426/403, licenza (`desktop_licenze`, 3 dispositivi, revoca, blacklist), `/owner desktop licenza`, sezione in `/proprietario`.
+- Test: `test_desktop_rilasci`, `test_desktop_aggiornamenti*`, `test_desktop_gui_aggiornamento`, `test_desktop_licenze_owner`, `test_panel_proprietario` (+ cricchetti pannello, comandi, migrazioni, registro dati).
+- Prossimo passo: l'owner genera le chiavi (`FIRMA.md`), prova su Windows (`DSK-AGGIORNA`). Poi: popup di traduzione, WebSocket, icona .ico, produttori di avvisi.
+
+## In corso
+- Niente di aperto per AG. CL1 (`feat/clip-desktop`), IC (`feat/indice-comandi`), DK0/DK1/DK2: smoke da fare. Clip: prova su Windows in `DSK-CLIP` (gfxcapture/ddagrab, audio del PC, sincronia); IC: `DSK-COMANDI`.
+- B-ponte (`feat/app-ponte`, #107): restano liste note/playlist/risposte/storico senza pagine. Blocco W: restano titoli dei moduli e registro dati in italiano.
+- Prossimo (pannello): Kick nei ruoli collegati solo se l'owner sceglie il metadato (D131); pannello per l'identità dei bot. Migrazioni usate: 0987, 0991.
+
+## Fatto
+- AG (D163): vedi Aggiornata. CL1: clip in Desktop (logica, registratore, galleria, `/api/desktop/clip*`, 81 chiavi x 10 lingue; contratto con CL2 del bot: `clip/destinazioni`, `POST clip`, `clip/<codice>/condividi`). IC (D160): comandi e wiki, `gui/incolla.py`.
+- DK0 (D155): token con id e ambiti, accoppiamento, `/desktop collega|dispositivi|staff`. r1-r12: pannello `web_panel_*`, `bot_identita.py`, app utente `cogs/user_app/*`, wiki, Activity radio.
+
 ## Cose imparate
 - Pannello: `t`/`th` nel contesto jinja (`web_panel_lingua.py`); un dato di pagina non può chiamarsi `t`, `th`, `lingua_pagina`, `lingue_sito`. Mai scrivere l'indirizzo della richiesta dentro la pagina (le 403 devono restare uguali): il ritorno dal cambio lingua usa il `Referer`.
 - I testi con `{cmd:...}` sul web passano da `testo_pagina` (mai la menzione di Discord).
@@ -45,6 +59,12 @@
 - Un `raise ValueError("frase")` in `core/` fa fallire `test_cricchetto_errori`: per errori di programmazione usare `assert`.
 - File JSON delle lingue: `comandi.json` indent=1 + riga finale; `testi.json` indent=2. Un oggetto con `.command` finto basta ai controlli veri (`puo_usare`, `valuta_percorso`, `ha_livello`): `_richiesta()` in `desktop_comandi.py`; nei test i comandi di un file prendono i `MODULE_*` del file (`cmd.module = "builtins"` per neutralizzarli).
 - Cricchetto «niente tastiera» di DK1: `SendInput` ammesso solo in `gui/incolla.py`; un nome di metodo `incolla` è preso da `cli.py` (usare `porta_e_incolla`).
+
+- Mai due pytest insieme sullo stesso database di test: i fallimenti sono falsi.
+- Comando `/owner` nuovo: servono voci in `locales/*/comandi.json` (nomi, descrizioni, parametri, opzioni, scelte) in 10 lingue, poi `scripts/elenco_comandi_per_lingua.py` e `scripts/generate_command_list.py` (servono le variabili d'ambiente del docstring).
+- `DesktopRepository.motivo_di_blocco`: blacklist e licenza con il pool del repo (il pool globale di `blacklist_repo` non è aperto nei test). Migrazione 0991 = `desktop_licenze`.
+- Sezione nuova del pannello: testi `pw_*` in 10 lingue, `th()` per HTML, `{cmd:percorso}` per i comandi (mai `/owner ...` a mano), mai testo fuori da `t()` nei template.
+
 ## Aperto
 - Clip: la cattura vera (ddagrab, gfxcapture, NVENC/AMF/QSV, dshow) non gira qui: solo comandi provati come stringhe e con ffmpeg di prova. Nessun lettore video nell'editor (solo miniature). Se il disco si riempie a buffer acceso ffmpeg si ferma senza avviso (il controllo è solo prima di accendere).
 - `ApiWindows` (EnumWindows, OpenProcess, SendInput) è provata solo con finti: da vedere su Windows. Discord nel browser non è supportato (solo l'app).
@@ -58,3 +78,4 @@
 - ALR-049 fatta in r2web con rete finta nei test: la prova dal vivo (console Twitch, Developer Portal) è in VERIFICA_LIVE. Email degli avvisi: nessun servizio di posta.
 - Giveaway non esiste come cog: il pannello rapido dello staff non lo include.
 - #109: il bot del marchio non risponde ai comandi (secondo albero per applicazione: da decidere).
+- AG: un client modificato può mandare build e versione giuste (la protezione vera è il codice dispositivo legato all'account); nessuna prova su Windows/Inno; SHA del sorgente ffmpeg fissato al primo scaricamento (github era bloccato).

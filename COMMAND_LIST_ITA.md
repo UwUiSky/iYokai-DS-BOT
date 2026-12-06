@@ -1,8 +1,8 @@
 # Elenco comandi — iYokai
 
-Generato automaticamente da `scripts/generate_command_list.py` il 2026-11-30 11:27 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
+Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-06 06:47 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
 
-**Totale: 1195 comandi in 60 categorie.**
+**Totale: 1200 comandi in 60 categorie.**
 
 ## Admin: AI
 
@@ -1214,6 +1214,7 @@ Generato automaticamente da `scripts/generate_command_list.py` il 2026-11-30 11:
 - **`/owner cog load`** — Carica un'estensione (es. cogs.moderation.actions).
 - **`/owner cog reload`** — Ricarica un'estensione, anche aggiornandola da GitHub o da un file.
 - **`/owner cog unload`** — Scarica un'estensione.
+- **`/owner desktop licenza`** — Licenza di iYokai Desktop di una persona: stato, revoca, limite, piano.
 - **`/owner immagini-trappola`** — Libreria delle immagini trappola.
 - **`/owner parole-odio`** — Libreria delle parole.
 - **`/owner premium grant`** — Concede il premium a un server, o crea un codice da riscattare.
