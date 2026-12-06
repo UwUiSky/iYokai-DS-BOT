@@ -436,8 +436,9 @@ class Tornei:
             raise ErroreModulo("registrazione_spenta")
         i = self.p.imp.clip()
         regola = self.dettagli["microfono"] if self.dettagli and self.dettagli["match"] == match_id else "facoltativo"
-        # richiesto: sempre (se è impostato nelle clip); vietato: mai; facoltativo: come sceglie la persona
-        usa_microfono = bool(i["microfono"] and (regola == "richiesto" or (regola == "facoltativo" and microfono_accettato)))
+        # il microfono solo con la scelta della persona (consenso); «vietato» lo spegne sempre; con «richiesto» e senza scelta si registra
+        # senza microfono e decidono i moderatori (la pagina mostra la regola)
+        usa_microfono = bool(i["microfono"] and microfono_accettato and regola != "vietato")
         fino = self.dettagli["revisione_fino"] if self.dettagli and self.dettagli["match"] == match_id else self._ora() + RETENZIONE_GIORNI * 86400
         strumenti = self.p.clip_strumenti()
         codificatore = clip.scegli_codificatore(strumenti.codificatori(), i["codificatore"])

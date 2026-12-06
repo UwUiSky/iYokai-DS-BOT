@@ -556,10 +556,11 @@ def test_dettagli_storti_si_scartano_senza_rompere_il_giro(modulo):
         assert t.dettagli is None and t.avversario_id is None
 
 
-def test_la_regola_del_microfono_la_decide_il_torneo(modulo):
+def test_la_regola_del_microfono_la_decide_il_torneo_ma_serve_sempre_la_scelta_della_persona(modulo):
     t, lancia = modulo.tornei, modulo.lancia
     modulo.imp.imposta_clip(audio_pc="Cuffie", microfono="Microfono USB")
-    for n, (regola, scelto, atteso) in enumerate([("richiesto", False, 2), ("vietato", True, 1), ("facoltativo", True, 2), ("facoltativo", False, 1)], 1):
+    # «richiesto» senza la scelta della persona: niente microfono (consenso); decidono i moderatori
+    for n, (regola, scelto, atteso) in enumerate([("richiesto", False, 1), ("richiesto", True, 2), ("vietato", True, 1), ("facoltativo", True, 2), ("facoltativo", False, 1)], 1):
         _dettagli(modulo, match=n, microfono=regola)
         t.dettagli = None
         t._ultimi_dettagli = 0.0

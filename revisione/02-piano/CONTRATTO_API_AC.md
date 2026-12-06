@@ -69,7 +69,7 @@ Il video **resta sul PC del giocatore**. Il servizio non lo riceve durante la pa
   `{match, nome, stato, turno, torneo{id,nome,gioco}, previsto_il, avversari[{id,nome}], squadre[{numero,giocatori[]}], microfono: richiesto|vietato|facoltativo,
   revisione{giorni, fine, definitiva}}`. Con le squadre, gli `avversari` sono solo quelli di un'altra squadra; senza, tutti gli altri.
   `revisione.fine` a torneo chiuso è la data vera (chiusura + giorni, `definitiva: true`); prima scorre in avanti: il client tiene i pezzi almeno fin lì.
-- `GET /api/ac/tornei` dà anche `microfono` e `revisione_giorni`. Il microfono: `richiesto` sempre (se impostato nelle clip), `vietato` mai, `facoltativo` come sceglie la persona.
+- `GET /api/ac/tornei` dà anche `microfono` e `revisione_giorni`. Il microfono: solo se la persona lo spunta (consenso) e l'ha scelto nelle clip; `vietato` lo spegne sempre; con `richiesto` e senza la spunta si registra senza microfono e decidono i moderatori.
 - `GET /api/ac/classifica/{torneo}` ha `nome` su ogni riga (nome visibile del server, poi nome utente, poi `#` e 4 cifre) e `etag`; con `If-None-Match` uguale `304`.
 - `GET /api/ac/classifica/{torneo}/diretta` (SSE): evento con `id: <etag>`; `Last-Event-ID` uguale all'ultimo non rimanda la stessa classifica;
   battito ogni 25 secondi; al massimo 3 connessioni per persona (`429 troppe_connessioni`). Il client ripiega sul polling con ETag ogni 30 secondi e riprova la diretta dopo un minuto.
