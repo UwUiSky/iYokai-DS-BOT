@@ -1,11 +1,11 @@
 """
 desktop/iyokai_desktop/gui/finestra.py
 ======================================
-La finestra principale: barra laterale con le pagine (Home, Avvisi, Streamer, Stato, Strumenti, Dispositivi, Impostazioni),
+La finestra principale: barra laterale con le pagine (Home, Avvisi, Streamer, Clip, Stato, Strumenti, Dispositivi, Impostazioni),
 pagina di collegamento alla prima apertura, icona nella barra delle notifiche, avvisi in tempo reale con notifiche
 (native su Windows, messaggi della barra altrove) e tasti rapidi. Chiudere la finestra la nasconde nella barra; «Esci»
 dal menu chiude il programma. Nessuna logica propria: tutto passa da `Programma`.
-Funzioni coperte: SPEC D.1-D.10, D.13
+Funzioni coperte: SPEC D.1-D.10, D.13, D.14
 Dipende da: contesto.py, pagine/, tray.py, windows.py, ascolto.py
 """
 
@@ -19,6 +19,7 @@ from . import windows
 from ..notifiche import canale_dall_avviso
 from .ascolto import AscoltoAvvisi
 from .pagine.avvisi import PaginaAvvisi
+from .pagine.clip import PaginaClip
 from .pagine.collegamento import PaginaCollegamento
 from .pagine.dispositivi import PaginaDispositivi
 from .pagine.home import PaginaHome
@@ -28,7 +29,7 @@ from .pagine.streamer import SITI, PaginaStreamer
 from .pagine.strumenti import PaginaStrumenti
 from .tray import Tray, icona
 
-PAGINE = ("home", "avvisi", "streamer", "stato", "strumenti", "dispositivi", "impostazioni")
+PAGINE = ("home", "avvisi", "streamer", "clip", "stato", "strumenti", "dispositivi", "impostazioni")
 INTERVALLO_RIEPILOGO_MS = 60_000
 
 
@@ -47,7 +48,7 @@ class FinestraPrincipale(QMainWindow):
 
         self.collegamento = PaginaCollegamento(ctx)
         self.pagine = {
-            "home": PaginaHome(ctx), "avvisi": PaginaAvvisi(ctx), "streamer": PaginaStreamer(ctx), "stato": PaginaStato(ctx), "strumenti": PaginaStrumenti(ctx),
+            "home": PaginaHome(ctx), "avvisi": PaginaAvvisi(ctx), "streamer": PaginaStreamer(ctx), "clip": PaginaClip(ctx), "stato": PaginaStato(ctx), "strumenti": PaginaStrumenti(ctx),
             "dispositivi": PaginaDispositivi(ctx), "impostazioni": PaginaImpostazioni(ctx),
         }
         self.navigazione = QListWidget()
@@ -92,8 +93,10 @@ class FinestraPrincipale(QMainWindow):
         if self.ascolto:
             self.ascolto.arrivato.connect(ctx.nuovo_avviso.emit)
             self.ascolto.fallito.connect(ctx.mostra_errore)
+        self.pagine["clip"].salvata.connect(self._clip_salvata)
         self.ritraduci()
         self.aggiorna_collegamento()
+        self.pagine["clip"].riprendi()  # il buffer riparte da solo se la persona l'aveva acceso
 
     # ------------------------------------------------ testi e pagine
     def ritraduci(self) -> None:
@@ -192,7 +195,7 @@ class FinestraPrincipale(QMainWindow):
             self.registra_tasto(nome, testo)
 
     def registra_tasto(self, nome: str, testo: str) -> bool:
-        azioni = {"apri": self.mostra_finestra, "traduci": self.traduci_appunti}
+        azioni = {"apri": self.mostra_finestra, "traduci": self.traduci_appunti, "clip": self.pagine["clip"].salva_ora}
         ok = self.tasti.registra(nome, testo, azioni[nome])
         if not ok and windows.e_windows():
             self.ctx.messaggio.emit(self.ctx.t("tasto_occupato", tasto=testo))
@@ -213,6 +216,11 @@ class FinestraPrincipale(QMainWindow):
         if self.tray:
             self.tray.showMessage(titolo, testo[:200], icona(0), 5000)
         self.ctx.messaggio.emit(titolo)
+
+    def _clip_salvata(self, dati: dict) -> None:
+        """Il tasto rapido «salva clip» lavora a gioco aperto: una notifica discreta dice che è fatta."""
+        if self.tray and not self.ctx.imp.flag("non_disturbare"):
+            self.tray.showMessage(self.ctx.t("clip_titolo"), self.ctx.t("clip_salvata", titolo=dati["titolo"]), icona(0), 4000)
 
     # ------------------------------------------------ chiusura
     def closeEvent(self, evento: QCloseEvent) -> None:  # noqa: N802
@@ -235,6 +243,7 @@ class FinestraPrincipale(QMainWindow):
         if self.ascolto:
             self.ascolto.ferma()
         self.pagine["stato"].ferma_la_rotazione()
+        self.pagine["clip"].ferma()
         self.collegamento.ferma()
         self.tasti.libera_tutti()
         if self.tray:

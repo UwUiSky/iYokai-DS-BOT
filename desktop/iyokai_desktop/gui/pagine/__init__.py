@@ -1,7 +1,7 @@
 """
 desktop/iyokai_desktop/gui/pagine/__init__.py
 =============================================
-Le pagine della finestra: Collegamento, Home, Avvisi, Stato, Strumenti, Dispositivi, Impostazioni.
+Le pagine della finestra: Collegamento, Home, Avvisi, Streamer, Clip, Stato, Strumenti, Dispositivi, Impostazioni.
 Funzioni coperte: SPEC D.1-D.11
 """
 
