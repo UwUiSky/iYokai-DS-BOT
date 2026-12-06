@@ -5,7 +5,8 @@ La logica pura delle clip (nessuna rete, nessun processo, nessun Qt): scelta del
 liste di argomenti (mai una riga di shell), buffer a segmenti su disco (bitrate per qualità, stima dello spazio, controllo dello
 spazio libero, pulizia delle sessioni congelate), taglio, miniatura, calcolo del bitrate per stare sotto
 100 MB e decisione «invia / comprimi / oltre il limite», cartella e nome file per gioco.
-Funzioni coperte: SPEC D.14
+Anche la cattura a segmenti con sincronia audio/video (`comando_a_segmenti`), usata dal buffer e dalle registrazioni dei tornei (D166).
+Funzioni coperte: SPEC D.14, D.17
 Dipende da: niente (solo libreria standard)
 """
 
@@ -97,14 +98,14 @@ def scegli_codificatore(disponibili: set[str], scelta: str = "auto", scartati: f
 def argomenti_video(codificatore: str, kbps: int, fps: int) -> list[str]:
     """Le opzioni del codificatore a bitrate `kbps`; GOP di un secondo (i tagli cadono su un fotogramma chiave)."""
     k = max(300, int(kbps))
-    comuni = ["-b:v", f"{k}k", "-maxrate", f"{int(k * 1.15)}k", "-bufsize", f"{2 * k}k", "-g", str(int(fps)), "-pix_fmt", "yuv420p"]
+    comuni = ["-b:v", f"{k}k", "-maxrate", f"{int(k * 1.15)}k", "-bufsize", f"{2 * k}k", "-g", str(int(fps)), "-keyint_min", str(int(fps)), "-pix_fmt", "yuv420p"]
     if codificatore == "h264_nvenc":
         return ["-c:v", "h264_nvenc", "-preset", "p4", "-rc", "vbr", *comuni]
     if codificatore == "h264_amf":
         return ["-c:v", "h264_amf", "-usage", "transcoding", "-quality", "balanced", "-rc", "vbr_peak", *comuni]
     if codificatore == "h264_qsv":
         return ["-c:v", "h264_qsv", "-preset", "medium", *comuni]
-    return ["-c:v", "libx264", "-preset", "veryfast", *comuni]
+    return ["-c:v", "libx264", "-preset", "veryfast", "-sc_threshold", "0", *comuni]  # GOP fisso: niente fotogramma chiave a sorpresa
 
 
 def dispositivo_valido(nome: str | None) -> str:
@@ -187,28 +188,52 @@ def filtro_cattura(fonte: str, monitor: int, fps: int, finestra: int | None = No
     return f"{origine},hwdownload,format=bgra"
 
 
-def comando_buffer(
+def comando_a_segmenti(
     ffmpeg: str, cartella: str, codificatore: str, kbps: int, fps: int, fonte: str = "schermo", monitor: int = 0,
-    audio_pc: str | None = None, microfono: str | None = None, finestra: int | None = None,
+    audio_pc: str | None = None, microfono: str | None = None, finestra: int | None = None, segmento: int = SEGMENTO,
+    prefisso: str = "seg", altezza: int | None = None, ingresso_video: list[str] | None = None,
+    ingressi_audio: list[list[str]] | None = None,
 ) -> list[str]:
-    """Il buffer in memoria: video e fino a due tracce audio (PC, microfono) separate, a segmenti di 2 secondi in `cartella`."""
-    comando = [ffmpeg, "-hide_banner", "-loglevel", "warning", "-y", "-f", "lavfi", "-i", filtro_cattura(fonte, monitor, fps, finestra)]
+    """
+    Cattura a segmenti di `segmento` secondi in `cartella` (`<prefisso>_000000.ts`): video e fino a due tracce audio (PC, microfono)
+    separate. Sincronia (D166): fotogrammi a ritmo costante, audio e video sullo stesso orologio (ora del PC sugli ingressi
+    audio, `aresample` che riempie i vuoti), GOP fisso. `altezza`: scala il video (larghezza pari in proporzione).
+    `ingresso_video` e `ingressi_audio` (liste di argomenti di ingresso) sostituiscono la cattura vera: servono alle prove.
+    """
+    comando = [ffmpeg, "-hide_banner", "-loglevel", "warning", "-y"]
+    comando += ingresso_video if ingresso_video is not None else ["-f", "lavfi", "-i", filtro_cattura(fonte, monitor, fps, finestra)]
     nomi = []
-    for etichetta, dispositivo in (("PC", audio_pc), ("Microfono", microfono)):
-        if dispositivo:
-            comando += ["-thread_queue_size", "1024", "-f", "dshow", "-i", "audio=" + dispositivo_valido(dispositivo)]
+    if ingressi_audio is not None:
+        for etichetta, ingresso in zip(("PC", "Microfono"), ingressi_audio):
+            comando += ingresso
             nomi.append(etichetta)
+    else:
+        for etichetta, dispositivo in (("PC", audio_pc), ("Microfono", microfono)):
+            if dispositivo:
+                comando += ["-use_wallclock_as_timestamps", "1", "-thread_queue_size", "1024", "-f", "dshow", "-i", "audio=" + dispositivo_valido(dispositivo)]
+                nomi.append(etichetta)
     comando += ["-map", "0:v"]
     for i, etichetta in enumerate(nomi):
         comando += ["-map", f"{i + 1}:a", f"-metadata:s:a:{i}", f"title={etichetta}"]
+    if altezza:
+        comando += ["-vf", f"scale=-2:{int(altezza)}"]
+    comando += ["-fps_mode:v", "cfr", "-r", str(int(fps))]
     comando += argomenti_video(codificatore, kbps, fps)
     if nomi:
-        comando += ["-c:a", "aac", "-b:a", f"{AUDIO_KBPS}k"]
+        comando += ["-af", "aresample=async=1:first_pts=0", "-c:a", "aac", "-b:a", f"{AUDIO_KBPS}k"]
     comando += [
-        "-force_key_frames", f"expr:gte(t,n_forced*{SEGMENTO})", "-f", "segment", "-segment_time", str(SEGMENTO),
-        "-segment_format", "mpegts", "-reset_timestamps", "0", f"{cartella.rstrip('/')}/seg_%06d.ts",
+        "-force_key_frames", f"expr:gte(t,n_forced*{int(segmento)})", "-f", "segment", "-segment_time", str(int(segmento)),
+        "-segment_format", "mpegts", "-reset_timestamps", "0", f"{cartella.rstrip('/')}/{prefisso}_%06d.ts",
     ]
     return comando
+
+
+def comando_buffer(
+    ffmpeg: str, cartella: str, codificatore: str, kbps: int, fps: int, fonte: str = "schermo", monitor: int = 0,
+    audio_pc: str | None = None, microfono: str | None = None, finestra: int | None = None, **prova,
+) -> list[str]:
+    """Il buffer in memoria: video e fino a due tracce audio (PC, microfono) separate, a segmenti di 2 secondi in `cartella`."""
+    return comando_a_segmenti(ffmpeg, cartella, codificatore, kbps, fps, fonte, monitor, audio_pc, microfono, finestra, **prova)
 
 
 def segmenti_completi(nomi: list[str]) -> list[str]:
