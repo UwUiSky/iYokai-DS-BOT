@@ -20,6 +20,7 @@ from ..testi import Testi
 from .incolla import IncollaInDiscord
 
 CODICI_DA_RICOLLEGARE = ("token_non_valido", "token_revocato")
+CODICI_DA_REINSTALLARE = ("aggiornamento_richiesto", "build_sconosciuta", "installazione_modificata")  # AG, D163
 
 
 class Appunti:
@@ -40,6 +41,8 @@ class Contesto(QObject):
     messaggio = Signal(str)  # una riga per la barra di stato in basso
     non_disturbare_cambiato = Signal(bool)
     nuovo_avviso = Signal(object)  # un evento arrivato dal servizio mentre il programma è aperto
+    controlla_aggiornamenti = Signal()  # «Controlla ora» nelle impostazioni
+    problema_installazione = Signal(str)  # il servizio o i controlli dicono: aggiorna o reinstalla (il codice)
     guarda_streamer = Signal(str, str)  # (piattaforma, canale): apri il lettore (dalla notifica o dagli avvisi)
 
     def __init__(self, programma: Programma, esecutore, appunti=None, incollatore=None) -> None:
@@ -73,6 +76,8 @@ class Contesto(QObject):
         self.messaggio.emit(self.testo_errore(errore))
         if getattr(errore, "codice", None) in CODICI_DA_RICOLLEGARE:
             self.collegamento_cambiato.emit(False)
+        if getattr(errore, "codice", None) in CODICI_DA_REINSTALLARE:
+            self.problema_installazione.emit(errore.codice)
 
     # ------------------------------------------------ cambi
     def cambia_lingua(self, lingua: str) -> None:

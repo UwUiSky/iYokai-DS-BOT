@@ -29,6 +29,8 @@ CODIFICATORI_CLIP = ("auto", "h264_nvenc", "h264_amf", "h264_qsv", "libx264")
 CLIP_PREDEFINITE = {
     "attiva": False, "durata": 60, "fps": 60, "fonte": "schermo", "monitor": 0, "codificatore": "auto", "audio_pc": "", "microfono": "", "cartella": "",
 }
+AGGIORNAMENTI_PREDEFINITI = {"canale": "stabile", "automatico": True}
+_VERSIONE_VISTA = re.compile(r"^\d{1,4}\.\d{1,4}\.\d{1,4}$")
 _TASTO = re.compile(r"^[A-Za-z0-9+_ ]{1,40}$")
 MAX_COMANDI_PREFERITI = 50
 MAX_COMANDI_RECENTI = 15
@@ -228,6 +230,34 @@ class Impostazioni:
         if any(c not in CLIP_PREDEFINITE for c in campi) or pulisci_clip(nuove) != nuove:
             raise ErroreImpostazioni("impostazione_clip_non_valida")
         self._salva({**self._dati(), "clip": nuove})
+
+    # ------------------------------------------------ aggiornamenti (AG, D163)
+    def aggiornamenti(self) -> dict:
+        """`canale` (`stabile` o `prova`) e `automatico` (scarica e installa da solo); la versione minima vale sempre."""
+        salvate = self._dati().get("aggiornamenti")
+        salvate = salvate if isinstance(salvate, dict) else {}
+        canale = salvate.get("canale")
+        automatico = salvate.get("automatico")
+        return {
+            "canale": canale if canale in ("stabile", "prova") else AGGIORNAMENTI_PREDEFINITI["canale"],
+            "automatico": automatico if isinstance(automatico, bool) else AGGIORNAMENTI_PREDEFINITI["automatico"],
+        }
+
+    def imposta_aggiornamenti(self, **campi) -> None:
+        """Errore: `impostazione_aggiornamenti_non_valida` (nome, tipo o valore)."""
+        nuove = {**self.aggiornamenti(), **campi}
+        if any(c not in AGGIORNAMENTI_PREDEFINITI for c in campi) or nuove["canale"] not in ("stabile", "prova") or not isinstance(nuove["automatico"], bool):
+            raise ErroreImpostazioni("impostazione_aggiornamenti_non_valida")
+        self._salva({**self._dati(), "aggiornamenti": nuove})
+
+    def ultima_versione_vista(self) -> str | None:
+        """La versione più nuova che un manifesto firmato ha offerto: un manifesto più vecchio rimandato dopo non vale."""
+        valore = self._dati().get("ultima_versione_vista")
+        return valore if isinstance(valore, str) and _VERSIONE_VISTA.match(valore) else None
+
+    def segna_versione_vista(self, versione: str) -> None:
+        if _VERSIONE_VISTA.match(versione or ""):
+            self._salva({**self._dati(), "ultima_versione_vista": versione})
 
     def letti(self) -> set[int]:
         """I numeri degli avvisi segnati come letti su questo PC."""

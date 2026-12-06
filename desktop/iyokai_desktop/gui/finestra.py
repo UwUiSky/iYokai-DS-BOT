@@ -13,10 +13,11 @@ from __future__ import annotations
 
 from PySide6.QtCore import QTimer, Signal
 from PySide6.QtGui import QCloseEvent
-from PySide6.QtWidgets import QApplication, QHBoxLayout, QListWidget, QMainWindow, QStackedWidget, QWidget
+from PySide6.QtWidgets import QApplication, QHBoxLayout, QListWidget, QMainWindow, QStackedWidget, QVBoxLayout, QWidget
 
 from . import windows
 from ..notifiche import canale_dall_avviso
+from .aggiornamento import BarraAggiornamento
 from .ascolto import AscoltoAvvisi
 from .pagine.avvisi import PaginaAvvisi
 from .pagine.clip import PaginaClip
@@ -70,7 +71,15 @@ class FinestraPrincipale(QMainWindow):
         self.radice = QStackedWidget()
         self.radice.addWidget(self.collegamento)  # 0
         self.radice.addWidget(guscio)  # 1
-        self.setCentralWidget(self.radice)
+        self.aggiornamento = BarraAggiornamento(ctx, timer=ascolta)  # AG: nuova versione, minima, installazione da reinstallare
+        centro = QWidget()
+        colonna = QVBoxLayout(centro)
+        colonna.setContentsMargins(0, 0, 0, 0)
+        colonna.setSpacing(0)
+        colonna.addWidget(self.aggiornamento)
+        colonna.addWidget(self.radice, 1)
+        self.setCentralWidget(centro)
+        self.aggiornamento.chiudi_programma.connect(self.esci)
         self.resize(980, 640)
         self.timer_riepilogo = QTimer(self)
         self.timer_riepilogo.setInterval(INTERVALLO_RIEPILOGO_MS)
@@ -247,6 +256,7 @@ class FinestraPrincipale(QMainWindow):
             self.ascolto.ferma()
         self.pagine["stato"].ferma_la_rotazione()
         self.pagine["clip"].ferma()
+        self.aggiornamento.ferma()
         self.collegamento.ferma()
         self.tasti.libera_tutti()
         if self.tray:

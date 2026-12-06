@@ -9,6 +9,7 @@ Funzioni coperte: SPEC D.1, D.5-D.10, D.13, D.14, D.15
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -17,6 +18,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from pathlib import Path
+
+from . import integrita
 from .impostazioni import indirizzo_valido
 
 MAX_RISPOSTA = 1024 * 1024
@@ -29,6 +33,7 @@ SITI_ANTEPRIMA = ("jtvnw.net", "twitch.tv", "kick.com")
 MAX_CLIP_BYTE = 100 * 1024 * 1024  # il limite del bot per una clip
 TEMPO_CARICAMENTO = 600  # secondi senza dati da un lato o dall'altro prima di rinunciare al caricamento
 _CODICE_CLIP = re.compile(r"^[A-Za-z0-9_-]{4,40}$")
+_PERCORSO_RILASCIO = re.compile(r"^[A-Za-z0-9._\-]{1,120}(/[A-Za-z0-9._\-]{1,120}){1,2}$")
 
 
 class _CorpoMultipart:
@@ -113,6 +118,7 @@ class Servizio:
         """`extra`: intestazioni in più. `ricevute`: se c'è, ci si scrive l'ETag della risposta."""
         url = self.base + percorso + ("?" + urllib.parse.urlencode({k: v for k, v in query.items() if v is not None}) if query else "")
         intestazioni = {"Accept": "application/json", "User-Agent": "iyokai-desktop"}
+        intestazioni.update(integrita.intestazioni())  # versione e build: il servizio rifiuta le vecchie e le sconosciute (AG, D163)
         intestazioni.update(extra or {})
         if not pubblico:
             intestazioni["Authorization"] = f"Bearer {self._codice}"
@@ -149,6 +155,70 @@ class Servizio:
         if not isinstance(risultato, dict):
             raise ErroreServizio("risposta_non_valida")
         return risultato
+
+    # ------------------------------------------------ aggiornamenti (AG, D163)
+    def versione(self, canale: str = "stabile") -> dict:
+        """Il manifesto firmato del canale: `{"manifesto": …, "firma": …}`. Pubblico: serve anche a chi deve aggiornarsi."""
+        assert canale in ("stabile", "prova")
+        return self._chiama("GET", "/api/desktop/versione", {"canale": canale}, pubblico=True, massimo=256 * 1024)
+
+    def scarica_rilascio(self, percorso: str, destinazione: Path, dimensione: int, sha256: str, avanzamento=None, fermati=None) -> None:
+        """
+        Scarica un file dei rilasci (`/scarica/<percorso>`) in `destinazione`, riprendendo da un `.part` rimasto. MAI il codice del
+        dispositivo. A fine lavoro dimensione e SHA-256 devono essere quelli del manifesto: altrimenti il file si butta
+        (`file_non_valido`). `avanzamento(scaricati, totale)`; `fermati` è un Event (`annullato`).
+        """
+        assert _PERCORSO_RILASCIO.match(percorso) and ".." not in percorso, percorso
+        parziale = destinazione.with_name(destinazione.name + ".part")
+        url = self.base + "/scarica/" + percorso
+        for tentativo in range(2):
+            gia = parziale.stat().st_size if parziale.exists() else 0
+            if gia > dimensione:
+                parziale.unlink()
+                gia = 0
+            if gia < dimensione:
+                intestazioni = {"User-Agent": "iyokai-desktop", "Accept": "application/octet-stream", **integrita.intestazioni()}
+                if gia:
+                    intestazioni["Range"] = f"bytes={gia}-"
+                try:
+                    with self._apri(urllib.request.Request(url, headers=intestazioni), TEMPO_MASSIMO) as r:
+                        riprende = getattr(r, "status", 200) == 206 and gia > 0
+                        with open(parziale, "ab" if riprende else "wb") as f:
+                            scaricati = gia if riprende else 0
+                            while True:
+                                if fermati is not None and fermati.is_set():
+                                    raise ErroreServizio("annullato")
+                                pezzo = r.read(256 * 1024)
+                                if not pezzo:
+                                    break
+                                scaricati += len(pezzo)
+                                if scaricati > dimensione:  # più di quanto dice il manifesto: non è il file giusto
+                                    f.close()
+                                    parziale.unlink(missing_ok=True)
+                                    raise ErroreServizio("file_non_valido")
+                                f.write(pezzo)
+                                if avanzamento:
+                                    avanzamento(scaricati, dimensione)
+                except urllib.error.HTTPError as errore:
+                    if errore.code == 416 and tentativo == 0:
+                        parziale.unlink(missing_ok=True)  # il pezzo che avevamo non vale più: si riparte da capo
+                        continue
+                    raise ErroreServizio(f"http_{errore.code}", errore.code) from None
+                except (urllib.error.URLError, OSError, TimeoutError):
+                    raise ErroreServizio("rete_non_raggiungibile") from None
+            break
+        if not parziale.exists() or parziale.stat().st_size != dimensione:
+            if parziale.exists() and parziale.stat().st_size > dimensione:
+                parziale.unlink(missing_ok=True)
+            raise ErroreServizio("file_incompleto" if parziale.exists() else "file_non_valido")
+        h = hashlib.sha256()
+        with open(parziale, "rb") as f:
+            for pezzo in iter(lambda: f.read(1024 * 1024), b""):
+                h.update(pezzo)
+        if h.hexdigest() != sha256:
+            parziale.unlink(missing_ok=True)
+            raise ErroreServizio("file_non_valido")
+        os.replace(parziale, destinazione)
 
     # ------------------------------------------------ accoppiamento (senza codice) e dispositivi
     def accoppia(self, impronta: str, nome: str) -> dict:
