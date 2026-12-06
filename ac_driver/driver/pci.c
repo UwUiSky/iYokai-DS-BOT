@@ -293,7 +293,7 @@ IyacPciCollect(ULONG StartIndex, IYAC_PCI_OUT *Out)
     }
 
     status = IyacGetDeviceList(pci, &list, &count);
-    if (NT_SUCCESS(status)) {
+    if (NT_SUCCESS(status) && list != NULL) {
         for (i = 0; i < count; i++) {
             PDEVICE_OBJECT device = list[i];
             /* Solo i PDO creati da pci.sys per i dispositivi sul bus, non i device dei bridge radice. */

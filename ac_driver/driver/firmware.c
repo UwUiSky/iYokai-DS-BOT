@@ -133,7 +133,7 @@ IyacFirmwareCollect(IYAC_FIRMWARE_OUT *Out)
     }
 
     status = IyacListAcpiTables(&ids, &count);
-    if (!NT_SUCCESS(status)) {
+    if (!NT_SUCCESS(status) || ids == NULL) {
         /* Senza elenco ACPI il resto del rapporto vale comunque: non è un errore della richiesta. */
         return STATUS_SUCCESS;
     }

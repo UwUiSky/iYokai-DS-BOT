@@ -30,9 +30,9 @@ jobs:
         run: msbuild servizio\iyac_servizio.vcxproj /m /nologo /p:Configuration=Release /p:Platform=x64
       - name: Analisi statica /analyze (avvisi = errori)
         run: |
-          msbuild driver\iyac_driver.vcxproj /t:Rebuild /nologo /p:Configuration=Release /p:Platform=x64 /p:RunCodeAnalysis=true /p:IntDir=x64\Analisi\
+          msbuild driver\iyac_driver.vcxproj /t:Rebuild /nologo /p:Configuration=Release /p:Platform=x64 /p:RunCodeAnalysis=true /p:CodeAnalysisTreatWarningsAsErrors=true /p:IntDir=x64\Analisi\
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          msbuild servizio\iyac_servizio.vcxproj /t:Rebuild /nologo /p:Configuration=Release /p:Platform=x64 /p:RunCodeAnalysis=true /p:IntDir=x64\Analisi\
+          msbuild servizio\iyac_servizio.vcxproj /t:Rebuild /nologo /p:Configuration=Release /p:Platform=x64 /p:RunCodeAnalysis=true /p:CodeAnalysisTreatWarningsAsErrors=true /p:IntDir=x64\Analisi\
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"

@@ -210,7 +210,10 @@ def test_driver_a_avvio_su_richiesta():
 
 
 def test_nessuna_chiave_privata_nel_repository():
+    generati = {"packages", "out", "x64", ".vs", "__pycache__"}  # cartelle ignorate da git
     for percorso in RADICE.rglob("*"):
+        if generati.intersection(percorso.relative_to(RADICE).parts):
+            continue
         if percorso.is_file() and percorso.suffix in {".pem", ".key", ".pfx", ".pvk", ".cer"}:
             pytest.fail(f"file di chiave nel repository: {percorso}")
         if percorso.is_file() and percorso.suffix in {".c", ".h", ".py", ".ps1", ".yml", ".md"}:

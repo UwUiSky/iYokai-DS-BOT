@@ -99,6 +99,9 @@ IyacModulesCollect(ULONG StartIndex, IYAC_MODULE_OUT *Out)
     if (!NT_SUCCESS(status)) {
         return status;
     }
+    if (modules == NULL) {
+        return STATUS_NOT_FOUND;
+    }
     if (count > IYAC_MODULE_MAX) {
         count = IYAC_MODULE_MAX;
         Out->Truncated = 1;
