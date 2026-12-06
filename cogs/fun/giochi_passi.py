@@ -21,7 +21,7 @@ from cogs.fun.giochi_monete import PUNTATA_TETTO_ASSOLUTO
 from cogs.fun.sfide import SG_SFIDE
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
 from core.database import db
-from core.i18n import t, testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.leveling_logic import controlla_puntata
 from core.passi_logic import (
     TORRE_PROBABILITA, estrai_carta, incasso, indovinato, moltiplicatore_passo, passo_possibile,
@@ -43,8 +43,9 @@ class PartitaView(BaseView):
 
     nome_gioco = ""
 
-    def __init__(self, partita_id: int, guild_id: int, user_id: int, puntata: int, moneta: str) -> None:
+    def __init__(self, partita_id: int, guild_id: int, user_id: int, puntata: int, moneta: str, lingua: str = "it") -> None:
         super().__init__(timeout=120)
+        self.lingua = lingua
         self.partita_id, self.guild_id, self.user_id, self.puntata, self.moneta = partita_id, guild_id, user_id, puntata, moneta
         self.finito = False
         self.messaggio: discord.Interaction | None = None
@@ -112,7 +113,7 @@ class AltoBassoView(PartitaView):
     nome_gioco = "alto-basso"
 
     def __init__(self, *a, lingua: str = "it") -> None:
-        super().__init__(*a)
+        super().__init__(*a, lingua=lingua)
         self.alto.label = t("fun_passi_btn_alta", lingua)
         self.basso.label = t("fun_passi_btn_bassa", lingua)
         self.incassa.label = t("fun_passi_btn_incassa", lingua)
@@ -125,7 +126,7 @@ class AltoBassoView(PartitaView):
         return incasso(self.puntata, self.moltiplicatore) if self.indovinate else 0
 
     def tavolo(self) -> str:
-        return f"🃏 Carta: **{_carta(self.carta)}** · risposte giuste: {self.indovinate} · incasso: {self.ritorno_attuale()} {self.moneta}"
+        return t("fun_passi_tavolo_ab", self.lingua, carta=_carta(self.carta), giuste=self.indovinate, incasso=self.ritorno_attuale(), moneta=self.moneta)
 
     def _aggiorna_bottoni(self) -> None:
         self.alto.disabled = not passo_possibile(self.carta, "alto")
@@ -138,7 +139,7 @@ class AltoBassoView(PartitaView):
         nuova = estrai_carta(RNG)
         if not indovinato(self.carta, nuova, scelta):
             vecchia, self.carta = self.carta, nuova
-            await self._concludi(interaction, 0, f"Era **{_carta(nuova)}** dopo {_carta(vecchia)}.")
+            await self._concludi(interaction, 0, t("fun_passi_era", self.lingua, nuova=_carta(nuova), vecchia=_carta(vecchia)))
             return
         self.moltiplicatore *= moltiplicatore_passo(self.carta, scelta)
         self.carta = nuova
@@ -168,7 +169,7 @@ class TorreView(PartitaView):
     nome_gioco = "torre"
 
     def __init__(self, *a, lingua: str = "it") -> None:
-        super().__init__(*a)
+        super().__init__(*a, lingua=lingua)
         self.sali.label = t("fun_passi_btn_sali", lingua)
         self.incassa.label = t("fun_passi_btn_incassa", lingua)
         self.piani = 0
@@ -178,7 +179,7 @@ class TorreView(PartitaView):
         return incasso(self.puntata, torre_moltiplicatore(self.piani)) if self.piani else 0
 
     def tavolo(self) -> str:
-        return f"🗼 Piano **{self.piani}**/{len(TORRE_PROBABILITA)} · incasso: {self.ritorno_attuale()} {self.moneta}"
+        return t("fun_passi_tavolo_torre", self.lingua, piani=self.piani, tot=len(TORRE_PROBABILITA), incasso=self.ritorno_attuale(), moneta=self.moneta)
 
     @discord.ui.button(style=discord.ButtonStyle.primary)
     async def sali(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
@@ -186,12 +187,12 @@ class TorreView(PartitaView):
             return
         if torre_crolla(self.piani + 1, RNG):
             self.piani += 1
-            await self._concludi(interaction, 0, "💥 La torre è crollata!")
+            await self._concludi(interaction, 0, t("fun_passi_crollata", self.lingua))
             return
         self.piani += 1
         self.incassa.disabled = False
         if self.piani >= len(TORRE_PROBABILITA):  # in cima: si incassa da soli
-            await self._concludi(interaction, self.ritorno_attuale(), "🏆 Sei in cima!")
+            await self._concludi(interaction, self.ritorno_attuale(), t("fun_passi_in_cima", self.lingua))
             return
         await interaction.response.edit_message(content=self.tavolo(), view=self)
 
@@ -219,7 +220,7 @@ class GiochiPassiCog(CogConGruppi, commands.Cog):
                 await interaction.response.send_message(await testo_per(interaction, "ping_questo_modulo_non_attivo_su"), ephemeral=True)
                 return
         i = (await leveling_settings_repo.get_config(guild.id)).impostazioni
-        motivo = controlla_puntata(puntata, i)
+        motivo = controlla_puntata(puntata, i, await lingua_interazione(interaction))
         if motivo is not None:
             await interaction.response.send_message(f"❌ {motivo}", ephemeral=True)
             return
@@ -228,7 +229,7 @@ class GiochiPassiCog(CogConGruppi, commands.Cog):
             chiave = {"gia_aperta": "bj_gia_aperta", "pausa": "coingames_piano_aspetta_ancora_secondi_tra", "poche": "bj_poche"}[ap.esito.value]
             await interaction.response.send_message(await testo_per(interaction, chiave, resto=i.attesa_gioco, coins_total=0, puntata=puntata), ephemeral=True)
             return
-        view = classe(ap.partita_id, guild.id, interaction.user.id, puntata, i.currency_name)
+        view = classe(ap.partita_id, guild.id, interaction.user.id, puntata, i.currency_name, lingua=await lingua_interazione(interaction, pubblica=True))
         view.messaggio = interaction
         await interaction.response.send_message(view.tavolo(), view=view, allowed_mentions=NESSUNA_MENZIONE)
 

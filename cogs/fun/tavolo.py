@@ -20,7 +20,7 @@ from discord.ext import commands
 from cogs.fun.sfide import SG_SFIDE
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.leveling_logic import controlla_puntata
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.repositories.sociale_repo import sociale_repo
@@ -37,8 +37,9 @@ POSTA_MASSIMA = 100_000
 
 
 class TavoloView(BaseView):
-    def __init__(self, gioco: str, guild_id: int, a: discord.Member, b: discord.Member, puntata: int, moneta: str) -> None:
+    def __init__(self, gioco: str, guild_id: int, a: discord.Member, b: discord.Member, puntata: int, moneta: str, lingua: str = "it") -> None:
         super().__init__(timeout=120)
+        self.lingua = lingua
         self.gioco, self.guild_id, self.giocatori, self.puntata, self.moneta = gioco, guild_id, {1: a, 2: b}, puntata, moneta
         self.turno = 1
         self.fase = "attesa"  # attesa -> in_corso -> fine
@@ -50,7 +51,7 @@ class TavoloView(BaseView):
     # ---------------------------------------------------------------- schermate
     def _costruisci_attesa(self) -> None:
         self.clear_items()
-        for etichetta, stile, funzione in (("Accetta", discord.ButtonStyle.success, self._accetta), ("Rifiuta", discord.ButtonStyle.danger, self._rifiuta)):
+        for etichetta, stile, funzione in ((t("tav_btn_accetta", self.lingua), discord.ButtonStyle.success, self._accetta), (t("tav_btn_rifiuta", self.lingua), discord.ButtonStyle.danger, self._rifiuta)):
             b = discord.ui.Button(label=etichetta, style=stile)
             b.callback = funzione
             self.add_item(b)
@@ -74,8 +75,9 @@ class TavoloView(BaseView):
     def tavolo(self) -> str:
         segni = SEGNI_TRIS if self.gioco == "tris" else SEGNI
         a, b = self.giocatori[1], self.giocatori[2]
-        posta = f" · posta {self.puntata} {self.moneta}" if self.puntata else ""
-        return f"{segni[1]} {a.mention} contro {segni[2]} {b.mention}{posta}\n{testo_griglia(self.griglia, segni)}"
+        posta = t("tav_posta", self.lingua, puntata=self.puntata, moneta=self.moneta) if self.puntata else ""
+        riga = t("tav_titolo", self.lingua, sa=segni[1], a=a.mention, sb=segni[2], b=b.mention, posta=posta)
+        return f"{riga}\n{testo_griglia(self.griglia, segni)}"
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         if not await super().interaction_check(interaction):
@@ -173,7 +175,7 @@ class TavoloView(BaseView):
         for b in self.children:
             b.disabled = True
         origine = interaction or self.messaggio
-        esito = f"🏆 Vince {self.giocatori[vincitore].mention}!" if vincitore else "🤝 Pareggio."
+        esito = t("tav_vince", self.lingua, vincitore=self.giocatori[vincitore].mention) if vincitore else t("tav_pareggio", self.lingua)
         testo = self.tavolo() + f"\n{esito} {motivo}"
         try:
             if interaction is not None:
@@ -185,7 +187,7 @@ class TavoloView(BaseView):
 
     async def on_timeout(self) -> None:
         if self.fase == "in_corso":
-            await self._fine(None, 3 - self.turno, "(tempo scaduto)")  # chi non muove perde
+            await self._fine(None, 3 - self.turno, t("tav_tempo_scaduto", self.lingua))  # chi non muove perde
         elif self.fase == "attesa":
             self.fase = "fine"
 
@@ -215,11 +217,11 @@ class TavoloCog(CogConGruppi, commands.Cog):
                     return
         i = (await leveling_settings_repo.get_config(guild.id)).impostazioni
         if puntata:
-            motivo = controlla_puntata(puntata, i)
+            motivo = controlla_puntata(puntata, i, await lingua_interazione(interaction))
             if motivo is not None:
                 await interaction.response.send_message(f"❌ {motivo}", ephemeral=True)
                 return
-        view = TavoloView(gioco, guild.id, interaction.user, membro, puntata, i.currency_name)
+        view = TavoloView(gioco, guild.id, interaction.user, membro, puntata, i.currency_name, await lingua_interazione(interaction, pubblica=True))
         view.messaggio = interaction
         await interaction.response.send_message(
             await testo_per(interaction, "tav_sfida", sfidante=interaction.user.mention, sfidato=membro.mention, gioco=gioco, posta=puntata, moneta=i.currency_name, pubblica=True),

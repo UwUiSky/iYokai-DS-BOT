@@ -29,7 +29,7 @@ from core.coin_games_logic import (
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
 from core.fun_logic import MAX_TEMA_MISURA, compute_misura, tema_ammesso
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, testo_per
 from core.leveling_logic import controlla_puntata
 from core.repositories.economia_repo import economia_repo
 from core.moneta_server import aggiungi_moneta
@@ -115,7 +115,7 @@ class CoinGamesCog(CogConGruppi, commands.Cog):
             return
 
         impostazioni = (await leveling_settings_repo.get_config(interaction.guild.id)).impostazioni
-        motivo = controlla_puntata(puntata, impostazioni)  # ECO-021: puntate scelte dal server
+        motivo = controlla_puntata(puntata, impostazioni, await lingua_interazione(interaction))  # ECO-021: puntate scelte dal server
         if motivo is not None:
             await interaction.response.send_message(f"❌ {motivo}", ephemeral=True)
             return
@@ -166,7 +166,7 @@ class CoinGamesCog(CogConGruppi, commands.Cog):
             verdetto, colore = await testo_per(interaction, "fun_coin_games_perso", pubblica=True, puntata=puntata), discord.Color.red()
         embed = discord.Embed(
             title=await testo_per(interaction, "fun_coin_games_puntata", pubblica=True, gioco=gioco.name.split(' (')[0], puntata=puntata),
-            description=await testo_per(interaction, "fun_coin_games_saldo_coin", pubblica=True, descrizione=esito.descrizione, verdetto=verdetto, saldo=saldo),
+            description=await testo_per(interaction, "fun_coin_games_saldo_coin", pubblica=True, descrizione=esito.testo(await lingua_interazione(interaction, pubblica=True)), verdetto=verdetto, saldo=saldo),
             color=colore,
         )
         embed.set_footer(text=await testo_per(interaction, _AVVISO, pubblica=True))

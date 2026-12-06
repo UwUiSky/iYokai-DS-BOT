@@ -35,6 +35,8 @@ from core.giro_periodico import giro_periodico
 logger = logging.getLogger("iyokai.blackjack")
 NESSUNA_MENZIONE = discord.AllowedMentions.none()
 RNG = random.SystemRandom()
+ID_RADDOPPIA = "bj_raddoppia"
+ID_ARRENDITI = "bj_arrenditi"
 
 
 class BlackjackView(BaseView):
@@ -45,6 +47,7 @@ class BlackjackView(BaseView):
         self.raddoppia.label = t("fun_blackjack_btn_raddoppia", lingua)
         self.arrenditi.label = t("fun_blackjack_btn_arrenditi", lingua)
         self.partita_id, self.guild_id, self.user_id, self.puntata, self.moneta = partita_id, guild_id, user_id, puntata, moneta
+        self.lingua = lingua
         self.mazzo = nuovo_mazzo(RNG)
         self.giocatore = [self.mazzo.pop(), self.mazzo.pop()]
         self.banco = [self.mazzo.pop(), self.mazzo.pop()]
@@ -61,7 +64,7 @@ class BlackjackView(BaseView):
 
     def tavolo(self, nascondi: bool = True) -> str:
         banco = f"{mostra(self.banco[:1])} ?" if nascondi else f"{mostra(self.banco)} ({valore(self.banco)})"
-        return f"Banco: {banco}\nTu: {mostra(self.giocatore)} ({valore(self.giocatore)})\nPuntata: {self.puntata} {self.moneta}"
+        return t("bj_tavolo", self.lingua, banco=banco, tu=mostra(self.giocatore), valore=valore(self.giocatore), puntata=self.puntata, moneta=self.moneta)
 
     async def _concludi(self, interaction: discord.Interaction | None, resa: bool = False) -> None:
         if self.finito:  # nessun await tra controllo e segno
@@ -126,7 +129,7 @@ class BlackjackView(BaseView):
             return
         await self._concludi(interaction)
 
-    @discord.ui.button(style=discord.ButtonStyle.success)
+    @discord.ui.button(style=discord.ButtonStyle.success, custom_id=ID_RADDOPPIA)
     async def raddoppia(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if self.finito or len(self.giocatore) != 2:
             await interaction.response.send_message(await testo_per(interaction, "leveling_gia_fatto"), ephemeral=True)
@@ -138,7 +141,7 @@ class BlackjackView(BaseView):
         self.giocatore.append(self.mazzo.pop())
         await self._concludi(interaction)
 
-    @discord.ui.button(style=discord.ButtonStyle.danger)
+    @discord.ui.button(style=discord.ButtonStyle.danger, custom_id=ID_ARRENDITI)
     async def arrenditi(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         if self.finito or len(self.giocatore) != 2:
             await interaction.response.send_message(await testo_per(interaction, "leveling_gia_fatto"), ephemeral=True)
@@ -148,7 +151,7 @@ class BlackjackView(BaseView):
     def togli_prime_mosse(self) -> None:
         """Raddoppio e resa valgono solo sulle prime due carte."""
         for b in self.children:
-            if b.label in ("Raddoppia", "Arrenditi"):
+            if getattr(b, "custom_id", None) in (ID_RADDOPPIA, ID_ARRENDITI):  # per id, non per etichetta (tradotta)
                 b.disabled = True
 
 
@@ -185,7 +188,7 @@ class BlackjackCog(CogConGruppi, commands.Cog):
                 await interaction.response.send_message(await testo_per(interaction, "ping_questo_modulo_non_attivo_su"), ephemeral=True)
                 return
         i = (await leveling_settings_repo.get_config(guild.id)).impostazioni
-        motivo = controlla_puntata(puntata, i)
+        motivo = controlla_puntata(puntata, i, await lingua_interazione(interaction))
         if motivo is not None:
             await interaction.response.send_message(f"❌ {motivo}", ephemeral=True)
             return

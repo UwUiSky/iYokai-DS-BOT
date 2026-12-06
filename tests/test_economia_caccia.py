@@ -217,3 +217,48 @@ async def test_gruppo_vivo_non_si_rimborsa_a_meta(e):
     assert await e.par.rimborsa_scadute() == 0
     assert await e.par.chiudi_gruppo(g, "combattimento", {1: 800, 2: 0}) == {1: 800, 2: 0}
     assert [(await e.lev.get_totals(g, u)).coins_total for u in (1, 2)] == [1400, 600]
+
+
+# ---------------------------------------------------------------- voce 7: frasi nelle lingue
+def test_puntata_e_esiti_nella_lingua_di_chi_legge():
+    import random
+
+    from core.coin_games_logic import gioca_carta, gioca_monetina, gioca_roulette, gioca_rps, gioca_scala
+    from core.leveling_logic import LevelingSettings, controlla_puntata
+
+    i = LevelingSettings(puntata_min=10, puntata_max=100)
+    assert controlla_puntata(5, i, "en-US") == "The minimum bet is 10."
+    assert controlla_puntata(500, i, "de") == "Der Höchsteinsatz ist 100."
+    assert controlla_puntata(5, i) == "La puntata minima è 10."
+    rng = random.Random(1)
+    esiti = [gioca_monetina("testa", 10, rng), gioca_roulette("rosso", 10, rng), gioca_carta("colore", "rosso", 10, rng),
+             gioca_scala(10, rng), gioca_rps("sasso", 10, rng)]
+    for e_ in esiti:
+        assert e_.testo("it") == e_.descrizione  # in italiano la frase è quella di sempre
+        assert e_.testo("en-US") != e_.descrizione and "{" not in e_.testo("en-US")
+        assert not e_.testo("ja").startswith("eco_")
+    assert "heads" in gioca_monetina("testa", 10, random.Random(2)).testo("en-US") or "tails" in gioca_monetina("testa", 10, random.Random(2)).testo("en-US")
+
+
+def test_blackjack_spegne_raddoppia_e_arrenditi_anche_in_inglese():
+    from cogs.fun.blackjack import ID_ARRENDITI, ID_RADDOPPIA, BlackjackView
+
+    v = BlackjackView(1, 2, 3, 10, "coin", "en-US")
+    assert v.raddoppia.label == "Double down" or v.raddoppia.label != "Raddoppia"
+    v.togli_prime_mosse()
+    assert v.raddoppia.disabled and v.arrenditi.disabled and v.raddoppia.custom_id == ID_RADDOPPIA and v.arrenditi.custom_id == ID_ARRENDITI
+    assert not v.carta.disabled and not v.stai.disabled
+    assert "Dealer" in v.tavolo()
+
+
+def test_tavolo_e_giochi_passi_usano_la_lingua_passata():
+    from cogs.fun.giochi_passi import AltoBassoView, TorreView
+    from cogs.fun.tavolo import TavoloView
+    from tests.support.discord_fakes import fake_member
+
+    t_ = TavoloView("tris", 5, fake_member(1), fake_member(2), 40, "coin", "en-US")
+    assert [b.label for b in t_.children] == ["Accept", "Decline"]
+    assert " vs " in t_.tavolo() and "stake 40" in t_.tavolo()
+    a = AltoBassoView(1, 2, 3, 10, "coin", lingua="en-US")
+    assert "Card:" in a.tavolo() and a.incassa.label != "Incassa"
+    assert "Floor" in TorreView(1, 2, 3, 10, "coin", lingua="en-US").tavolo()

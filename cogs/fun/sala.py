@@ -33,7 +33,7 @@ from core.safe_image import run_image_task
 from core.animali_logic import livello as livello_animale, salute as salute_animale
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, testo_per
 from core.leveling_logic import controlla_puntata
 from core.repositories.animali_repo import animali_repo
 from core.repositories.contenuti_repo import contenuti_repo
@@ -668,7 +668,7 @@ class SalaCog(CogConGruppi, commands.Cog):
         guild, canale = interaction.guild, interaction.channel
         gioco, motore, minimo, massimo = MOTORI[nome]
         impostazioni = (await leveling_settings_repo.get_config(guild.id)).impostazioni
-        motivo = controlla_puntata(puntata, impostazioni)
+        motivo = controlla_puntata(puntata, impostazioni, await lingua_interazione(interaction))
         if motivo is not None:
             await interaction.response.send_message(f"❌ {motivo}", ephemeral=True)
             return
