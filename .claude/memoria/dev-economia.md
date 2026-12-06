@@ -10,7 +10,7 @@
 24/11/2026 · fix finale-c (#125), ramo `fix/finale-c`, wt `/home/user/wt-fixc`, db `iyokai_wfixc`: ECO-105 senza Annulla a partita iniziata, flag `finita`. Smoke da fare.
 
 ## In corso
-- 06/12 giro EC1 (#174), ramo `fix/economia-caccia`, wt `/home/user/wt-economia-caccia`, db `iyokai_weco`, migrazione 1000. Voci 1-5 fatte (`pagato_min`; azzera/cancella_saldo con banca, deposito, partite, offerte; evento con ultimo resto). voce 4 = registro `_vive` in `partite_repo` (partita viva non rimborsata, tetto 2h). voce 5: tavolo con apri_gruppo/chiudi_gruppo. PROSSIMA: voce 6 (riffa.py:80). Smoke da fare.
+- 06/12 giro EC1 (#174), ramo `fix/economia-caccia`, wt `/home/user/wt-economia-caccia`, db `iyokai_weco`, migrazione 1000. Voci 1-6 fatte (`pagato_min`; azzera/cancella_saldo con banca, deposito, partite, offerte; evento con ultimo resto). voce 4 = registro `_vive` in `partite_repo` (partita viva non rimborsata, tetto 2h). voce 5: tavolo con apri_gruppo/chiudi_gruppo. voce 6: riffa con messaggio parziale. PROSSIMA: voce 7 (frasi in locales/, blackjack custom_id). Smoke da fare.
 - Previsione r1fun: 3 voci (FUN-019, FUN-017, FUN-013/014 fatte: giro chiuso). Decisioni in D117 (DECISIONI.md): aggiungere un punto per ogni voce.
 - Strumenti scratchpad `fun/`: `pesi.py <gruppi>`, `loc.py file.json` (it, en, nomi, desc) per wt-fun.
 - Dopo: restano solo le ECO con motivo in D86.

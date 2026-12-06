@@ -39,6 +39,7 @@ class RiffaView(BaseView):
         self.guild_id, self.premio, self.moneta, self.staff_id = guild_id, premio, moneta, staff_id
         self.iscritti: set[int] = set()
         self.messaggio: discord.Interaction | None = None
+        self.annuncio = None  # il messaggio nel canale (parziale): si modifica con il bot, il token dell'interazione dura 15 minuti
         self.chiusa = False
 
     @discord.ui.button(emoji="🎟️", style=discord.ButtonStyle.success)
@@ -76,13 +77,17 @@ class RiffaView(BaseView):
         if self.messaggio is None or esito == "chiusa":
             return
         chiave = {"ok": "rif_vinta", "nessuno": "rif_nessuno", "cassa": "rif_cassa"}[esito]
+        testo = await testo_per(
+            self.messaggio, chiave, vincitore=f"<@{vincitore}>" if vincitore else "", premio=self.premio, moneta=self.moneta, pubblica=True
+        )
+        menzioni = discord.AllowedMentions(users=[discord.Object(vincitore)] if vincitore else [])
         try:
-            await self.messaggio.edit_original_response(
-                content=await testo_per(self.messaggio, chiave, vincitore=f"<@{vincitore}>" if vincitore else "", premio=self.premio, moneta=self.moneta, pubblica=True),
-                view=None, allowed_mentions=discord.AllowedMentions(users=[discord.Object(vincitore)] if vincitore else []),
-            )
+            if self.annuncio is not None:
+                await self.annuncio.edit(content=testo, view=None, allowed_mentions=menzioni)
+            else:
+                await self.messaggio.edit_original_response(content=testo, view=None, allowed_mentions=menzioni)
         except discord.HTTPException:
-            pass
+            logger.warning("Annuncio della riffa non riuscito (server %s, vincitore %s)", self.guild_id, vincitore, exc_info=True)
 
 
 class RiffaCog(CogConGruppi, commands.Cog):
@@ -115,6 +120,12 @@ class RiffaCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(
                 await testo_per(interaction, "rif_avvio", premio=premio, moneta=moneta, minuti=minuti, pubblica=True), view=view, allowed_mentions=NESSUNA_MENZIONE
             )
+            try:  # il messaggio nel canale: il token dell'interazione scade, il bot no
+                inviato = await interaction.original_response()
+                if interaction.channel is not None:
+                    view.annuncio = interaction.channel.get_partial_message(inviato.id)
+            except discord.HTTPException:
+                logger.warning("Messaggio della riffa non recuperato (server %s)", g, exc_info=True)
             await view.wait()
         finally:
             self._aperte.discard(g)
