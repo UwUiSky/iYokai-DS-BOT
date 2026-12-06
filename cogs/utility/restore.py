@@ -295,8 +295,9 @@ class RestoreCog(CogConGruppi, commands.Cog):
 
         for entry in snapshot:
             stato_riga = await restore_oauth_repo.get_stato(source_guild_id, entry.user_id)
+            bannato = await restore_oauth_repo.e_bannato(source_guild_id, entry.user_id)
             token = await restore_oauth_repo.get_token(source_guild_id, entry.user_id)
-            if stato_riga is not None and token is None:
+            if stato_riga is not None and token is None and not bannato:
                 # Riga che non si legge (chiave cambiata, dato rovinato): errore già nel log.
                 # Mai un permesso a rientrare: un bannato resta saltato, gli altri si trattano
                 # come senza token (nuovo consenso).
@@ -307,7 +308,7 @@ class RestoreCog(CogConGruppi, commands.Cog):
                 contatori["rimandati"] += 1  # il token non è scaduto: niente DM, si riprova dopo
                 continue
             token_status = token.status if token is not None else None
-            if stato_riga == STATUS_BANNED_BLACKLISTED:
+            if bannato or stato_riga == STATUS_BANNED_BLACKLISTED:
                 token_status = STATUS_BANNED_BLACKLISTED
             token_scaduto = (
                 token is not None and token.expires_at < datetime.now(timezone.utc)
@@ -490,6 +491,13 @@ class RestoreCog(CogConGruppi, commands.Cog):
             await restore_oauth_repo.mark_banned(guild.id, user.id)
         except OAuthEncryptionNotConfigured:
             pass  # nessun token salvato per nessuno: nulla da marcare
+
+    @commands.Cog.listener()
+    async def on_member_unban(self, guild: discord.Guild, user: discord.abc.User) -> None:
+        try:
+            await restore_oauth_repo.togli_ban(guild.id, user.id)
+        except OAuthEncryptionNotConfigured:
+            pass
 
     @commands.Cog.listener()
     async def on_member_remove(self, member: discord.Member) -> None:

@@ -2210,3 +2210,9 @@ Prima ogni stazione era rifiutata dall'elenco chiuso dei link diretti (D10 blocc
 - Il controllo è `url_e_sicuro`: schema http o https, porta 80 o 443, il nome si risolve solo a IP pubblici.
 - Il rischio dei redirect e di un DNS che cambia risposta non si chiude nel bot: Lavalink gira in una rete docker senza accesso alla rete interna
   e ai metadati cloud (passi in `docs/music-lavalink.md`, «Rete isolata di Lavalink»). Infrastruttura non cambiata dal codice.
+
+## D169 — Backup e ripristino: il segno di ban resta, le copie hanno una scadenza, 06/12/2026, caccia al backup (#173)
+- **Ban (voce 1).** `on_member_ban` scrive una riga in `restore_ban_server` (migrazione 0999) anche se l'utente non ha un token.
+  Il ciclo di `/restore utenti` (DM e inviti) e `save_token` la controllano. I token cifrati di un bannato si cancellano: resta solo il segno.
+  Lo sban toglie il segno. La cancellazione dei dati dell'utente **non** lo toglie (`utente="conserva"` nel registro): è un interesse
+  legittimo del server a non far rientrare chi ha bannato. Un espulso (kick) tiene il token: serve ai modi di rientro che lo riusano.

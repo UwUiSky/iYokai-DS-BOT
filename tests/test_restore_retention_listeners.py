@@ -75,6 +75,7 @@ async def database():
     await db_instance.run_migrations()
     yield db_instance
     await db_instance.pool.execute("DELETE FROM restore_oauth_tokens")
+    await db_instance.pool.execute("DELETE FROM restore_ban_server")
     await db_instance.pool.execute("DELETE FROM guild_config")
     await db_instance.close()
 

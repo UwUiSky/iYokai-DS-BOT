@@ -1045,8 +1045,12 @@ REGISTRO: tuple[TabellaDati, ...] = (
        colonne_utente=("user_id",), colonna_server="source_guild_id", utente="cancella", esporta=True,
        escludi_dall_esportazione=("encrypted_access_token", "encrypted_refresh_token"),
        scadenza=Scadenza("left_at", 90, "status = 'active' AND left_at IS NOT NULL"),
-       nota="cancellare il token revoca il consenso; chi è stato espulso o bannato resta (serve a non farlo rientrare), "
+       nota="cancellare il token revoca il consenso; il segno di ban sta a parte in restore_ban_server (D169), "
             "chi è uscito da solo perde il token dopo 90 giorni (SPEC §11.11)"),
+    _t("restore_ban_server", "Chi è bannato dal server principale: non rientra con il ripristino (D169)",
+       colonne_utente=("user_id",), colonna_server="source_guild_id", utente="conserva",
+       nota="resta anche dopo la richiesta di cancellazione: è un interesse legittimo del server (sicurezza); "
+            "cade con lo sban o con la cancellazione del server"),
     # ---------------------------------------------------------------- coda e configurazione
     _t("scheduled_actions", "Azioni differite (tempban, promemoria, messaggi)",
        colonne_utente=("user_id",), colonna_server="guild_id", utente="cancella",
