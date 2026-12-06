@@ -1,18 +1,20 @@
 # Memoria di dev-web
 
 ## Aggiornata (ultima)
-06/12/2026 · ramo `feat/desktop-streamer` (DK2, #108, D158) · pagina «Streamer» di Desktop fatta e pubblicata, smoke da fare, prova su Windows in `DSK-STREAMER`.
-- Fatto: `servizio.py` (rotte `/api/desktop/streamer*`, `scarica_anteprima` fuori da `Servizio`: mai il codice del dispositivo), `libreria.py` (`pagina_del_pannello`, `url_griglia` max 6, `link_piattaforma_valido`, `LimiteRicerca`, `Programma.streamer_*`, `anteprima` in memoria max 100), `gui/lettore.py` (QtWebView via QQuickWidget, ripiego sul browser), `gui/pagine/streamer.py`, avviso `streamer` (centro avvisi, toast con Guarda e Apri su, `notifiche.canale_dall_avviso`), 38 chiavi x 10 lingue. Test: `test_desktop_prog_streamer`, `test_desktop_gui_streamer`, cricchetti 7.
-- Prossimo passo: provare su Windows il lettore (QtWebView non è nella `.venv`: solo il ripiego è provato; serve `PySide6-Addons` e forse un'opzione Nuitka per QML/webview in `costruisci.ps1`); popup di traduzione, WebSocket al posto del long-poll, aggiornamenti firmati, icona .ico.
-- Cose imparate: QtWebView sta in `PySide6-Addons` (non Essentials) e va avviato prima di `QApplication` (`prepara_webview`); nei test con orologio finto il timer reale scatta su `manca()` dell'orologio finto; stringhe uguali in tutte le lingue (es. «{canale} · iYokai Desktop») fanno fallire il cricchetto delle lingue: comporle nel codice.
+06/12/2026 · ramo `feat/clip-desktop` (CL1, #108) · clip «come Medal» in Desktop fatte e pubblicate, smoke da fare, prova su Windows in `DSK-CLIP`.
+- Fatto: `clip.py` (logica pura: codificatori, comandi ffmpeg a liste, buffer a segmenti da 2 s, bitrate, `decidi` invia/comprimi/oltre_limite), `clip_registratore.py` (`Registratore`, `Strumenti`), `clip_galleria.py`, `clip_windows.py` (processo in primo piano, solo il nome), rotte `/api/desktop/clip*` in `servizio.py` (multipart a pezzi), `Programma.clip_*`, `gui/pagine/clip.py`, tasto `clip` (Ctrl+Alt+C), 81 chiavi x 10 lingue, `Impostazioni.clip()`. Test: `test_desktop_clip_{logica,registratore,servizio,cricchetti}`, `test_desktop_gui_clip` (ffmpeg vero per taglio, miniatura, compressione, unione).
+- Contratto con il bot (CL2, da allineare): `GET /api/desktop/clip/destinazioni` -> `{server:[{id,nome,canali:[{id,nome}]}]}`; `POST /api/desktop/clip` multipart (campi titolo, gioco, durata; file `clip` mp4/webm) -> `{codice}` (4-40 caratteri `[A-Za-z0-9_-]`); `POST /api/desktop/clip/<codice>/condividi` JSON `{server, canale}` -> `{esito:"ok"}`; errori con `{"errore": parola}`: `clip_spenta`, `clip_limite`, `permesso_negato` (i testi esistono). Il link `/clip/<codice>` lo compone il programma.
+- Prossimo passo: provare su Windows (`DSK-CLIP`): nomi delle opzioni di `gfxcapture` e `ddagrab`, audio del PC (ffmpeg non ha WASAPI loopback: serve Stereo Mix o cavo virtuale), sincronia, peso sul gioco; mettere `costruzione/ffmpeg/ffmpeg.exe`. Poi: YouTube nelle alternative quando c'è, anteprima video nell'editor (manca QtMultimedia), popup di traduzione, WebSocket, aggiornamenti firmati, icona .ico.
+- Cose imparate: ffmpeg vero in test trova errori che i finti nascondono (pass 1 con `[a]` non collegato; `-encoders` scrive su stdout, `-i` su stderr); un file letto 16 byte per il tipo va riavvolto prima del caricamento; una chiave di lingua con testo uguale all'italiano in 3+ lingue va composta nel codice (`clip_riga` -> parti).
 
 ## In corso
-- DK2 chiuso (vedi sopra). DK1 `feat/desktop-finestra` e DK0 `feat/desktop-basi` (0987 `desktop_dispositivi`): smoke da fare. Mancano per Desktop: popup di traduzione, produttori di avvisi (giveaway, dirette dei server), WebSocket, aggiornamenti firmati, icona .ico.
+- CL1 chiuso (vedi sopra). DK2 chiuso. DK1 `feat/desktop-finestra` e DK0 `feat/desktop-basi` (0987 `desktop_dispositivi`): smoke da fare. Mancano per Desktop: popup di traduzione, produttori di avvisi (giveaway, dirette dei server), WebSocket, aggiornamenti firmati, icona .ico.
 - B-ponte (`feat/app-ponte`, #107, D154): `core/app_ponte.py`, `cogs/user_app/ponte.py` (`/canale riassumi|traduci|cerca|promemoria`), `core/app_pagine.py`. Restano liste note/playlist/risposte/storico senza pagine; menu oltre 5 followup solo in `/canale`.
 - Blocco W (`feat/pannello-lingue`): pannello nella lingua del sito. Restano titoli/descrizioni dei moduli e registro dati in italiano; wiki: opzioni dei comandi solo italiano; `tests/test_web_panel_moduli.py` ha 2 errori già presenti (firma di `Campo`).
 - Prossimo (pannello): Kick nei ruoli collegati solo se l'owner sceglie il metadato da togliere (D131); pannello web per l'identità dei bot; avatar periodico nella verifica. Migrazioni usate: 0987. Libere: 0961-0969 (0960 usata).
 
 ## Fatto
+- CL1 (#108): clip in Desktop, vedi Aggiornata; commit su `feat/clip-desktop` (logica, registratore, servizio, pagina, documenti).
 - DK0 (D155): 0987 (`desktop_tokens` con id, nome, ambiti; `desktop_accoppiamenti`); `core/desktop_dispositivi.py` (DM); `desktop_api.py` (ambito per rotta, accoppia, dispositivi, riepilogo ETag, `api: 2`); cog `/desktop collega codice|dispositivi|staff`; programma: `libreria.py`, keyring in `impostazioni.py`, `collega` con codice breve. Test: `test_desktop_dispositivi_api|dispositivi|prog_dk0|prog_e2e` + repo/logic/cog.
 - r1-r12 (giri vecchi): pannello `web_panel_*` e `core/bot_identita.py` (D118), r4web (ALR-049 giro 12 ore, TKT-085 stato con ETag, MUS-015, AI-010; D131), app utente `cogs/user_app/*`, `core/user_app_*`, `config_impostazioni.py`, `web_editor.py`, wiki statica, Activity radio. Test `tests/test_panel_*`, `test_user_app_*`.
 
@@ -46,6 +48,7 @@
 - Un `raise ValueError("frase")` in `core/` fa fallire `test_cricchetto_errori`: per errori di programmazione usare `assert`.
 - File JSON delle lingue: `comandi.json` indent=1 + riga finale; `testi.json` indent=2.
 ## Aperto
+- Clip: la cattura vera (ddagrab, gfxcapture, NVENC/AMF/QSV, dshow) non gira qui: solo comandi provati come stringhe e con ffmpeg di prova. Nessun lettore video nell'editor (taglio a secondi, parte dal fotogramma chiave).
 - Accoppiamento: chi convince una persona a scrivere un suo codice breve ottiene un dispositivo `base` (mitigato: nome mostrato e conferma, DM, elenco, limite 5 tentativi/min). Un token `base` rubato può scollegare gli altri dispositivi (accettato).
 - Il DM «nuovo dispositivo» parte dal bot principale (`bot.get_user`): dalla prova live va verificato con DM chiusi.
 - Kick: nessun ruolo collegato (D131: niente campo affiliato o partner, 5 metadati già usati).

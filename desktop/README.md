@@ -44,6 +44,25 @@ non c'è niente). Se QtWebView manca (serve `PySide6-Addons`) la stessa pagina s
 l'accesso con Discord la prima volta, dentro il lettore. Gli avvisi `streamer` (un preferito va in diretta) compaiono nel
 centro avvisi e come notifica di Windows con «Guarda» e «Apri su…». Le anteprime si tengono solo in memoria.
 
+## Clip (pagina `Clip`)
+
+Registrazione continua in memoria, come Medal: un buffer a segmenti di 2 secondi (30, 60 o 120 secondi da ricordare) del
+gioco o dello schermo, con audio del PC e microfono su due tracce separate. Su Windows: cattura con `ddagrab` (schermo) o
+`gfxcapture` (finestra in primo piano) di ffmpeg, codifica hardware NVENC, AMF o QSV con ripiego su x264. ffmpeg è un
+processo esterno incluso nella build (`ffmpeg\ffmpeg.exe` accanto al programma; per costruire, `costruzione\ffmpeg\` con
+una build di ffmpeg che ha ddagrab e i codificatori hardware: non sta nel repository). Il buffer sta in una cartella a parte
+e si cancella allo spegnimento. Il tasto rapido «salva clip» (`Ctrl+Alt+C`, RegisterHotKey) unisce gli ultimi secondi senza
+fermare il gioco; la cartella è quella del gioco in primo piano (solo il nome del processo, mai il titolo né il percorso).
+Galleria locale con editor semplice: titolo, taglio (clip nuova, l'originale resta), miniatura.
+**Condividi**: il programma comprime la clip sotto i 100 MB (limite del server del bot) solo se serve: bitrate calcolato
+dalla durata, x264 in due passaggi, codificatore hardware in uno con un secondo tentativo più basso; le tracce audio si
+mescolano in una sola perché Discord riproduce la prima. Se anche a 720p e 30 fotogrammi resta oltre i 100 MB, **non
+carica**: spiega il limite e propone le alternative (accorciare, abbassare la qualità, YouTube quando sarà attivo). Poi
+manda la clip al bot (`POST /api/desktop/clip`, ambito base), sceglie server e canale tra quelli dove il bot c'è e dove si
+può scrivere (`GET /api/desktop/clip/destinazioni`), chiede l'inoltro (`POST /api/desktop/clip/<codice>/condividi`) e
+mostra il link `/clip/<codice>` da copiare. Mai il token dell'account Discord: solo il codice del dispositivo e l'API del bot.
+Fuori da Windows la cattura non parte (lo dice); galleria, taglio e condivisione funzionano ovunque.
+
 ## Primo avvio
 
 1. `python -m iyokai_desktop configura --servizio https://INDIRIZZO_DEL_PANNELLO --app-id ID_APPLICAZIONE`
