@@ -1,0 +1,244 @@
+"""
+core/repositories/tornei_repo.py
+================================
+Dati dei tornei e di iYokai AC (migrazione 0995, D164, #108): tornei, iscritti, match, consensi (solo aggiunte), verdetti
+e coda delle segnalazioni ai partner. Valori sempre come parametri.
+Funzioni coperte: SPEC D.16 (#108)
+"""
+
+from __future__ import annotations
+
+import json
+
+import asyncpg
+
+
+class TorneiRepository:
+    def __init__(self, pool_provider) -> None:
+        self._pool_provider = pool_provider
+
+    @property
+    def _pool(self) -> asyncpg.Pool:
+        return self._pool_provider()
+
+    # ------------------------------------------------------------ tornei
+    async def crea_torneo(self, *, guild_id: int, organizzatore_id: int, nome: str, gioco: str, regole: str,
+                          privato: bool, partner: list[str], documenti: dict, versione: str):
+        return await self._pool.fetchrow(
+            "INSERT INTO tornei (guild_id, organizzatore_id, nome, gioco, regole, privato, partner, documenti, versione_informativa) "
+            "VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9) RETURNING *",
+            guild_id, organizzatore_id, nome, gioco, regole, privato, partner, json.dumps(documenti, ensure_ascii=False), versione)
+
+    async def imposta_documenti(self, torneo_id: int, documenti: dict, versione: str) -> None:
+        await self._pool.execute("UPDATE tornei SET documenti = $2::jsonb, versione_informativa = $3 WHERE id = $1",
+                                 torneo_id, json.dumps(documenti, ensure_ascii=False), versione)
+
+    # ------------------------------------------------------------ codici
+    async def crea_codice(self, torneo_id: int, impronta: str, creato_da: int, ore: int) -> bool:
+        esito = await self._pool.execute(
+            "INSERT INTO tornei_codici (torneo_id, impronta, creato_da, scade_il) VALUES ($1,$2,$3, now() + make_interval(hours => $4)) "
+            "ON CONFLICT DO NOTHING", torneo_id, impronta, creato_da, ore)
+        return esito.endswith(" 1")
+
+    async def torneo_dal_codice(self, impronta: str):
+        return await self._pool.fetchrow(
+            "SELECT t.* FROM tornei_codici c JOIN tornei t ON t.id = c.torneo_id WHERE c.impronta = $1 AND c.scade_il > now() "
+            "AND t.stato = 'aperto'", impronta)
+
+    async def torneo(self, torneo_id: int):
+        return await self._pool.fetchrow("SELECT * FROM tornei WHERE id = $1", torneo_id)
+
+    async def tornei_server(self, guild_id: int, solo_aperti: bool = False, limite: int = 25):
+        return await self._pool.fetch(
+            "SELECT * FROM tornei WHERE guild_id = $1 AND ($2 = FALSE OR stato = 'aperto') ORDER BY id DESC LIMIT $3",
+            guild_id, solo_aperti, limite)
+
+    async def conta_tornei_server(self, guild_id: int) -> int:
+        return await self._pool.fetchval("SELECT count(*) FROM tornei WHERE guild_id = $1 AND stato <> 'chiuso'", guild_id)
+
+    async def imposta_stato_torneo(self, torneo_id: int, stato: str) -> None:
+        await self._pool.execute("UPDATE tornei SET stato = $2 WHERE id = $1", torneo_id, stato)
+
+    # ------------------------------------------------------------ iscritti
+    async def iscrivi(self, torneo_id: int, user_id: int) -> bool:
+        esito = await self._pool.execute(
+            "INSERT INTO tornei_iscritti (torneo_id, user_id) VALUES ($1,$2) ON CONFLICT DO NOTHING", torneo_id, user_id)
+        return esito.endswith(" 1")
+
+    async def ritira(self, torneo_id: int, user_id: int) -> bool:
+        esito = await self._pool.execute("DELETE FROM tornei_iscritti WHERE torneo_id = $1 AND user_id = $2", torneo_id, user_id)
+        return esito.endswith(" 1")
+
+    async def e_iscritto(self, torneo_id: int, user_id: int) -> bool:
+        return bool(await self._pool.fetchval(
+            "SELECT 1 FROM tornei_iscritti WHERE torneo_id = $1 AND user_id = $2", torneo_id, user_id))
+
+    async def conta_iscritti(self, torneo_id: int) -> int:
+        return await self._pool.fetchval("SELECT count(*) FROM tornei_iscritti WHERE torneo_id = $1", torneo_id)
+
+    async def tornei_della_persona(self, user_id: int):
+        return await self._pool.fetch(
+            "SELECT t.* FROM tornei t JOIN tornei_iscritti i ON i.torneo_id = t.id WHERE i.user_id = $1 AND t.stato = 'aperto' "
+            "ORDER BY t.id DESC LIMIT 25", user_id)
+
+    # ------------------------------------------------------------ match
+    async def crea_match(self, torneo_id: int, nome: str, giocatori: list[int]):
+        async with self._pool.acquire() as conn, conn.transaction():
+            riga = await conn.fetchrow("INSERT INTO tornei_match (torneo_id, nome) VALUES ($1,$2) RETURNING *", torneo_id, nome)
+            await conn.executemany(
+                "INSERT INTO tornei_match_giocatori (match_id, user_id) VALUES ($1,$2) ON CONFLICT DO NOTHING",
+                [(riga["id"], g) for g in giocatori])
+        return riga
+
+    async def match(self, match_id: int):
+        return await self._pool.fetchrow("SELECT * FROM tornei_match WHERE id = $1", match_id)
+
+    async def conta_match(self, torneo_id: int) -> int:
+        return await self._pool.fetchval("SELECT count(*) FROM tornei_match WHERE torneo_id = $1", torneo_id)
+
+    async def giocatori_match(self, match_id: int) -> list[int]:
+        righe = await self._pool.fetch("SELECT user_id FROM tornei_match_giocatori WHERE match_id = $1 ORDER BY user_id", match_id)
+        return [r["user_id"] for r in righe]
+
+    async def cambia_stato_match(self, match_id: int, da: str, a: str) -> bool:
+        """Passa da uno stato all'altro una volta sola (la condizione sta nella UPDATE)."""
+        campo = {"in_corso": "inizio = now()", "chiuso": "fine = now()", "annullato": "fine = now()"}.get(a, "id = id")
+        if a not in ("in_corso", "chiuso", "annullato") or da not in ("programmato", "in_corso"):
+            raise ValueError("Passaggio di stato non valido.")
+        esito = await self._pool.execute(
+            f"UPDATE tornei_match SET stato = $3, {campo} WHERE id = $1 AND stato = $2", match_id, da, a)
+        return esito.endswith(" 1")
+
+    async def match_attivi_della_persona(self, user_id: int):
+        return await self._pool.fetch(
+            "SELECT m.*, t.nome AS torneo_nome, t.gioco, t.versione_informativa, t.partner FROM tornei_match m "
+            "JOIN tornei t ON t.id = m.torneo_id JOIN tornei_match_giocatori g ON g.match_id = m.id "
+            "WHERE g.user_id = $1 AND m.stato = 'in_corso' AND t.stato = 'aperto' ORDER BY m.id LIMIT 10", user_id)
+
+    # ------------------------------------------------------------ consensi (solo aggiunte)
+    async def aggiungi_consenso(self, user_id: int, torneo_id: int, modulo: str, versione: str, documenti: dict, azione: str,
+                                cosa: list[str], durata_minuti: int):
+        return await self._pool.fetchrow(
+            "INSERT INTO ac_consensi (user_id, torneo_id, modulo, versione, documenti, azione, cosa, durata_minuti, scade_il) "
+            "VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7,$8, CASE WHEN $6 = 'accetta' THEN now() + make_interval(mins => $8) END) RETURNING *",
+            user_id, torneo_id, modulo, versione, json.dumps(documenti, ensure_ascii=False), azione, cosa, durata_minuti)
+
+    async def ultimo_consenso(self, user_id: int, torneo_id: int, modulo: str):
+        return await self._pool.fetchrow(
+            "SELECT * FROM ac_consensi WHERE user_id = $1 AND torneo_id = $2 AND modulo = $3 ORDER BY id DESC LIMIT 1",
+            user_id, torneo_id, modulo)
+
+    async def consensi_persona(self, user_id: int, limite: int = 25):
+        return await self._pool.fetch(
+            "SELECT c.*, t.nome AS torneo_nome FROM ac_consensi c JOIN tornei t ON t.id = c.torneo_id "
+            "WHERE c.user_id = $1 ORDER BY c.id DESC LIMIT $2", user_id, limite)
+
+    # ------------------------------------------------------------ verdetti e segnalazioni
+    async def salva_verdetto(self, *, match_id: int, user_id: int, segnali: list[dict], esito: str, versione_client: str):
+        return await self._pool.fetchrow(
+            "INSERT INTO ac_verdetti (match_id, user_id, segnali, esito, versione_client) VALUES ($1,$2,$3::jsonb,$4,$5) RETURNING *",
+            match_id, user_id, json.dumps(segnali, ensure_ascii=False), esito, versione_client)
+
+    async def verdetti_match(self, match_id: int, limite: int = 25):
+        return await self._pool.fetch(
+            "SELECT * FROM ac_verdetti WHERE match_id = $1 ORDER BY (esito = 'sospetto') DESC, id DESC LIMIT $2", match_id, limite)
+
+    async def verdetti_persona(self, user_id: int, limite: int = 25):
+        return await self._pool.fetch("SELECT * FROM ac_verdetti WHERE user_id = $1 ORDER BY id DESC LIMIT $2", user_id, limite)
+
+    async def accoda_segnalazione(self, verdetto_id: int, user_id: int, partner: str, payload: dict, stato: str = "in_coda"):
+        return await self._pool.fetchrow(
+            "INSERT INTO ac_segnalazioni (verdetto_id, user_id, partner, payload, stato) VALUES ($1,$2,$3,$4::jsonb,$5) RETURNING *",
+            verdetto_id, user_id, partner, json.dumps(payload, ensure_ascii=False), stato)
+
+    async def segnalazioni_da_inviare(self, limite: int = 20):
+        return await self._pool.fetch(
+            "SELECT * FROM ac_segnalazioni WHERE stato = 'in_coda' AND prossimo_invio <= now() ORDER BY id LIMIT $1", limite)
+
+    async def segnalazioni_persona(self, user_id: int, limite: int = 25):
+        return await self._pool.fetch("SELECT * FROM ac_segnalazioni WHERE user_id = $1 ORDER BY id DESC LIMIT $2", user_id, limite)
+
+    async def esito_segnalazione(self, segnalazione_id: int, stato: str, errore: str = "", attesa_s: int = 0) -> None:
+        if stato not in ("inviata", "errore", "in_coda", "non_configurato", "annullata"):
+            raise ValueError("Stato non valido.")
+        await self._pool.execute(
+            "UPDATE ac_segnalazioni SET stato = $2, tentativi = tentativi + 1, ultimo_errore = $3, "
+            "prossimo_invio = now() + make_interval(secs => $4), inviata_il = CASE WHEN $2 = 'inviata' THEN now() ELSE inviata_il END, "
+            "payload = CASE WHEN $2 = 'annullata' THEN '{}'::jsonb ELSE payload END WHERE id = $1",
+            segnalazione_id, stato, errore[:200], float(attesa_s))
+
+    async def cancella_dati_ac_persona(self, user_id: int) -> int:
+        """Il diritto di cancellare: verdetti (e con loro le segnalazioni) della persona. I consensi restano finché non chiede la cancellazione dei dati."""
+        async with self._pool.acquire() as conn, conn.transaction():
+            await conn.execute("DELETE FROM ac_segnalazioni WHERE user_id = $1", user_id)
+            esito = await conn.execute("DELETE FROM ac_verdetti WHERE user_id = $1", user_id)
+        return int(esito.split()[-1])
+
+
+    # ------------------------------------------------------------ punteggi (0996)
+    async def imposta_formato(self, torneo_id: int, formato: str) -> None:
+        if formato not in ("girone", "eliminazione"):
+            raise ValueError("Formato non valido.")
+        await self._pool.execute("UPDATE tornei SET formato = $2 WHERE id = $1", torneo_id, formato)
+
+    async def crea_match_turno(self, torneo_id: int, nome: str, turno: int, giocatori: list[int]):
+        riga = await self.crea_match(torneo_id, nome, giocatori)
+        await self._pool.execute("UPDATE tornei_match SET turno = $2 WHERE id = $1", riga["id"], turno)
+        return riga
+
+    async def match_del_torneo(self, torneo_id: int, limite: int = 200):
+        return await self._pool.fetch("SELECT * FROM tornei_match WHERE torneo_id = $1 ORDER BY turno, id LIMIT $2", torneo_id, limite)
+
+    async def risultato(self, match_id: int):
+        return await self._pool.fetchrow("SELECT * FROM tornei_risultati WHERE match_id = $1", match_id)
+
+    async def salva_risultato(self, *, match_id: int, fonte: str, stato: str, punteggi: dict, dichiarato_da: int, screenshot: str = ""):
+        """Un risultato per match: uno nuovo sostituisce uno ancora in attesa o contestato, mai uno confermato o deciso."""
+        return await self._pool.fetchrow(
+            "INSERT INTO tornei_risultati (match_id, fonte, stato, punteggi, dichiarato_da, screenshot) VALUES ($1,$2,$3,$4::jsonb,$5,$6) "
+            "ON CONFLICT (match_id) DO UPDATE SET fonte = EXCLUDED.fonte, stato = EXCLUDED.stato, punteggi = EXCLUDED.punteggi, "
+            "dichiarato_da = EXCLUDED.dichiarato_da, screenshot = EXCLUDED.screenshot, confermato_da = NULL, contestato_da = NULL, "
+            "motivo = '', updated_at = now() WHERE tornei_risultati.stato IN ('in_attesa', 'contestato') RETURNING *",
+            match_id, fonte, stato, json.dumps(punteggi), dichiarato_da, screenshot)
+
+    async def conferma_risultato(self, match_id: int, user_id: int) -> bool:
+        esito = await self._pool.execute(
+            "UPDATE tornei_risultati SET stato = 'confermato', confermato_da = $2, updated_at = now() "
+            "WHERE match_id = $1 AND stato = 'in_attesa' AND dichiarato_da <> $2", match_id, user_id)
+        return esito.endswith(" 1")
+
+    async def contesta_risultato(self, match_id: int, user_id: int, motivo: str) -> bool:
+        esito = await self._pool.execute(
+            "UPDATE tornei_risultati SET stato = 'contestato', contestato_da = $2, motivo = $3, updated_at = now() "
+            "WHERE match_id = $1 AND stato IN ('in_attesa', 'confermato')", match_id, user_id, motivo)
+        return esito.endswith(" 1")
+
+    async def decidi_risultato(self, match_id: int, punteggi: dict, deciso_da: int, motivo: str) -> None:
+        await self._pool.execute(
+            "INSERT INTO tornei_risultati (match_id, fonte, stato, punteggi, dichiarato_da, deciso_da, motivo) "
+            "VALUES ($1,'moderatori','deciso',$2::jsonb,$3,$3,$4) ON CONFLICT (match_id) DO UPDATE SET fonte = 'moderatori', "
+            "stato = 'deciso', punteggi = EXCLUDED.punteggi, deciso_da = EXCLUDED.deciso_da, motivo = EXCLUDED.motivo, updated_at = now()",
+            match_id, json.dumps(punteggi), deciso_da, motivo)
+
+    async def risultati_validi(self, torneo_id: int):
+        """I risultati che contano per la classifica: confermati o decisi, con il match."""
+        return await self._pool.fetch(
+            "SELECT r.*, m.turno FROM tornei_risultati r JOIN tornei_match m ON m.id = r.match_id "
+            "WHERE m.torneo_id = $1 AND r.stato IN ('confermato', 'deciso') ORDER BY m.turno, m.id", torneo_id)
+
+    async def iscritti(self, torneo_id: int, limite: int = 500) -> list[int]:
+        righe = await self._pool.fetch("SELECT user_id FROM tornei_iscritti WHERE torneo_id = $1 ORDER BY created_at, user_id LIMIT $2", torneo_id, limite)
+        return [r["user_id"] for r in righe]
+
+    async def salva_messaggio_classifica(self, torneo_id: int, canale_id: int, messaggio_id: int) -> None:
+        await self._pool.execute("UPDATE tornei SET classifica_canale_id = $2, classifica_messaggio_id = $3 WHERE id = $1",
+                                 torneo_id, canale_id, messaggio_id)
+
+
+def _get_pool():
+    from core.database import db
+
+    return db.pool
+
+
+tornei_repo = TorneiRepository(pool_provider=_get_pool)
