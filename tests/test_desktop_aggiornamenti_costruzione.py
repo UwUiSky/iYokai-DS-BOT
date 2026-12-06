@@ -1,0 +1,84 @@
+"""
+tests/test_desktop_aggiornamenti_costruzione.py
+===============================================
+AG (#108, D163): la costruzione di iYokai Desktop. costruisci.ps1 prova prima il nostro indirizzo e poi BtbN con lo stesso SHA,
+firma l'elenco dei file dopo la firma dell'exe e prima dell'installatore; l'installatore mostra la licenza del programma e le
+licenze di terzi (ffmpeg GPL con il sorgente, PySide6 LGPL), chiude il programma in esecuzione e lo riapre dopo un aggiornamento
+silenzioso. Nessuna chiave privata nel repository.
+"""
+
+import re
+import shutil
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from tests.test_desktop_rilasci import firma_rilascio
+
+RADICE = Path(__file__).resolve().parent.parent
+COSTRUZIONE = RADICE / "desktop" / "costruzione"
+PS1 = (COSTRUZIONE / "costruisci.ps1").read_text(encoding="utf-8")
+ISS = (COSTRUZIONE / "iyokai-desktop.iss").read_text(encoding="utf-8")
+
+
+def test_ffmpeg_prima_il_nostro_indirizzo_poi_btbn_con_lo_stesso_sha():
+    assert "IYOKAI_RILASCI_URL" in PS1 and "-match '^https://'" in PS1  # il nostro indirizzo solo se https
+    assert PS1.index("/scarica/ffmpeg/$ffmpegZip") < PS1.index("github.com/BtbN/FFmpeg-Builds")
+    assert PS1.count("$ffmpegSha256") >= 3 and PS1.count("Get-FileHash") == 1  # un controllo solo, valido per ogni fonte
+    assert PS1.index("Get-FileHash") < PS1.index("Expand-Archive")
+
+
+def test_l_elenco_dei_file_si_firma_dopo_l_exe_e_prima_dell_installatore():
+    firma_exe = PS1.index('firma.ps1" "build\\avvio_exe.dist\\iYokaiDesktop.exe"')
+    integrita = PS1.index("firma_rilascio.py\" integrita")
+    assert firma_exe < integrita < PS1.index("iscc @argomenti")
+    assert "IYOKAI_CHIAVE_PRIVATA" in PS1 and "$VERSIONE" not in PS1
+    assert "non e' la VERSIONE del programma" in PS1  # versione dell'installatore e del programma uguali
+    assert "Nuitka compila" in PS1
+
+
+def test_installatore_con_licenze_chiusura_e_riapertura():
+    assert re.search(r"^LicenseFile=licenze\\LICENZA-en\.txt", ISS, re.M) and "LICENZA-it.txt" in ISS
+    assert "InfoBeforeFile=licenze\\LICENZE-TERZI.txt" in ISS
+    assert "CloseApplications=yes" in ISS and "Check: WizardSilent" in ISS and "gui --nascosto" in ISS
+    assert "[InstallDelete]" in ISS and '{app}\\*.dll' in ISS  # nessuna libreria della versione vecchia
+    for nome in ("LICENZA-it.txt", "LICENZA-en.txt", "LICENZE-TERZI.txt"):
+        assert (COSTRUZIONE / "licenze" / nome).stat().st_size > 400
+
+
+def test_le_licenze_dicono_quello_che_devono():
+    it = (COSTRUZIONE / "licenze" / "LICENZA-it.txt").read_text(encoding="utf-8")
+    en = (COSTRUZIONE / "licenze" / "LICENZA-en.txt").read_text(encoding="utf-8")
+    assert "Tutti i diritti riservati" in it and "All rights reserved" in en
+    assert "token del tuo" in it and "token" in en
+    terzi = (COSTRUZIONE / "licenze" / "LICENZE-TERZI.txt").read_text(encoding="utf-8")
+    assert "GNU General Public License" in terzi and "/scarica/ffmpeg/" in terzi and "SORGENTE" in terzi  # il sorgente di ffmpeg si offre
+    assert "LGPL" in terzi and "PySide6" in terzi
+
+
+def test_genera_chiavi_scrive_la_pubblica_nel_programma_e_mai_la_privata(tmp_path):
+    copia = tmp_path / "chiave_rilasci.py"
+    shutil.copy(RADICE / "desktop" / "iyokai_desktop" / "chiave_rilasci.py", copia)
+    firma_rilascio.cmd_genera(SimpleNamespace(privata=str(tmp_path / "privata.key"), scrivi_pubblica=str(copia)))
+    privata = (tmp_path / "privata.key").read_text()
+    testo = copia.read_text()
+    assert re.search(r'^CHIAVE_PUBBLICA = "[A-Za-z0-9+/]{43}="$', testo, re.M) and privata not in testo
+
+
+def test_nel_repository_non_c_nessuna_chiave_privata_e_la_pubblica_di_prova_non_c_e():
+    vuota = (RADICE / "desktop" / "iyokai_desktop" / "chiave_rilasci.py").read_text(encoding="utf-8")
+    assert 'CHIAVE_PUBBLICA = ""' in vuota  # la scrive l'owner: nel repository non ce n'è una finta
+    for percorso in [*(RADICE / "scripts").glob("*rilascio*.py"), *(COSTRUZIONE).rglob("*")]:
+        if percorso.is_file() and percorso.suffix in (".py", ".ps1", ".md", ".iss", ".txt"):
+            testo = percorso.read_text(encoding="utf-8")
+            assert "BEGIN PRIVATE KEY" not in testo and "BEGIN OPENSSH PRIVATE KEY" not in testo
+    assert "chiave_privata*" in (RADICE / ".gitignore").read_text(encoding="utf-8")
+
+
+def test_lo_script_di_firma_non_stampa_mai_la_chiave_privata():
+    testo = (RADICE / "scripts" / "firma_rilascio.py").read_text(encoding="utf-8")
+    for riga in testo.splitlines():
+        if "print(" in riga:
+            assert "privata)" not in riga.replace("file}", "") or "è in" in riga, riga
+    assert "os.O_EXCL" in testo and "0o600" in testo

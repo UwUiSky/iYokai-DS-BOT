@@ -71,3 +71,8 @@ collaudo/
 # Liste di siti pericolosi scaricate (AMD-030)
 data/cache_liste/
 desktop/costruzione/ffmpeg/
+
+# Chiave PRIVATA dei rilasci di iYokai Desktop (AG, D163): mai nel repository
+chiave_privata*
+*.privata
+rilasci-uscita/

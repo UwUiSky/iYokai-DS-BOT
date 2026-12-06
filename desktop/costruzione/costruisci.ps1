@@ -1,10 +1,17 @@
 # Costruisce iYokaiDesktop.exe (Nuitka standalone) e, se c'è Inno Setup, l'installatore per utente (senza admin).
 # Uso, dalla cartella desktop/ su Windows:  powershell -File costruzione/costruisci.ps1 -Versione 0.1.0
 # Firma: spenta di base. Si accende con -Firma e le variabili descritte in costruzione/FIRMA.md.
-param([string]$Versione = "0.1.0", [switch]$Firma)
+# Nuitka compila il codice Python in C (non e' un semplice pacchetto di sorgenti): alza il costo di una copia modificata, non lo azzera.
+# Rilasci (AG, D163): -RilasciUrl (o IYOKAI_RILASCI_URL) e' l'indirizzo del pannello che ospita ffmpeg; se manca o non risponde si usa BtbN.
+# Integrita': con la chiave pubblica scritta in iyokai_desktop\chiave_rilasci.py la costruzione firma l'elenco dei file installati
+# (serve la chiave PRIVATA: IYOKAI_CHIAVE_PRIVATA o -ChiavePrivata FILE; mai nel repository). Senza chiave pubblica e' una build di sviluppo.
+param([string]$Versione = "0.1.0", [switch]$Firma, [string]$RilasciUrl = $env:IYOKAI_RILASCI_URL, [string]$ChiavePrivata = "")
 $ErrorActionPreference = "Stop"
 $radice = Split-Path -Parent $PSScriptRoot
 Set-Location $radice
+# La versione dell'installatore e quella del programma devono essere la stessa: l'elenco firmato dei file la porta.
+$versioneCodice = (Select-String -Path "iyokai_desktop\__init__.py" -Pattern '^VERSIONE = "(.*)"').Matches[0].Groups[1].Value
+if ($versioneCodice -ne $Versione) { throw "-Versione ($Versione) non e' la VERSIONE del programma ($versioneCodice): cambiala prima in iyokai_desktop\__init__.py" }
 python -m nuitka --mode=standalone --enable-plugin=pyside6 --windows-console-mode=disable `
   --include-package=iyokai_desktop --include-data-dir=iyokai_desktop/lingue=iyokai_desktop/lingue `
   --output-dir=build --output-filename=iYokaiDesktop.exe --assume-yes-for-downloads `
@@ -22,15 +29,26 @@ $ffmpegCartella = Join-Path $PSScriptRoot "ffmpeg"
 $ffmpeg = Join-Path $ffmpegCartella "ffmpeg.exe"
 if (-not (Test-Path $ffmpeg)) {
   if ($ffmpegSha256 -notmatch '^[0-9a-f]{64}$') { throw "Manca lo SHA-256 di ffmpeg nello script: non scarico senza controllo" }
-  $url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/$ffmpegRilascio/$ffmpegZip"
+  # Prima il nostro indirizzo (scripts/ospita_ffmpeg.py), poi BtbN: lo SHA-256 e' lo stesso e vale per tutte e due.
+  $fonti = @()
+  if ($RilasciUrl -match '^https://') { $fonti += ($RilasciUrl.TrimEnd('/') + "/scarica/ffmpeg/$ffmpegZip") }
+  $fonti += "https://github.com/BtbN/FFmpeg-Builds/releases/download/$ffmpegRilascio/$ffmpegZip"
   $lavoro = Join-Path ([System.IO.Path]::GetTempPath()) ("iyokai-ffmpeg-" + [guid]::NewGuid().ToString("N"))
   New-Item -ItemType Directory -Force $lavoro | Out-Null
   try {
     $zip = Join-Path $lavoro $ffmpegZip
-    Write-Host "Scarico ffmpeg ($ffmpegZip)..."
-    Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
-    $trovato = (Get-FileHash -Algorithm SHA256 -Path $zip).Hash.ToLowerInvariant()
-    if ($trovato -ne $ffmpegSha256) { throw "SHA-256 di ffmpeg diverso dal previsto (atteso $ffmpegSha256, trovato $trovato): non lo uso" }
+    $controllato = $false
+    foreach ($url in $fonti) {
+      try {
+        Write-Host "Scarico ffmpeg ($ffmpegZip) da $url ..."
+        Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
+        $trovato = (Get-FileHash -Algorithm SHA256 -Path $zip).Hash.ToLowerInvariant()
+        if ($trovato -eq $ffmpegSha256) { $controllato = $true; break }
+        Write-Host "SHA-256 diverso dal previsto (atteso $ffmpegSha256, trovato $trovato): butto il file e provo l'altra fonte"
+        Remove-Item $zip -Force -ErrorAction SilentlyContinue
+      } catch { Write-Host "Non riuscito: $($_.Exception.Message)" }
+    }
+    if (-not $controllato) { throw "SHA-256 di ffmpeg diverso dal previsto o scaricamento non riuscito da tutte le fonti: non lo uso" }
     Expand-Archive -Path $zip -DestinationPath (Join-Path $lavoro "x") -Force
     $radiceZip = Get-ChildItem (Join-Path $lavoro "x") -Directory | Select-Object -First 1
     New-Item -ItemType Directory -Force $ffmpegCartella | Out-Null
@@ -41,11 +59,24 @@ if (-not (Test-Path $ffmpeg)) {
 if (-not (Test-Path $ffmpeg)) { throw "ffmpeg.exe non c'e' in costruzione\ffmpeg\ e non si e' potuto scaricare (vedi README, sezione Clip)" }
 New-Item -ItemType Directory -Force "build\avvio_exe.dist\ffmpeg" | Out-Null
 Copy-Item "$PSScriptRoot\ffmpeg\*" "build\avvio_exe.dist\ffmpeg\" -Force
+New-Item -ItemType Directory -Force "build\avvio_exe.dist\licenze" | Out-Null
+Copy-Item "$PSScriptRoot\licenze\*" "build\avvio_exe.dist\licenze\" -Force
 if ($Firma) { & "$PSScriptRoot\firma.ps1" "build\avvio_exe.dist\iYokaiDesktop.exe" }
 # Prova che l'exe parte (ogni pagina si costruisce) senza rete e senza toccare le impostazioni vere.
 $env:QT_QPA_PLATFORM = "offscreen"
 & "build\avvio_exe.dist\iYokaiDesktop.exe" gui --autotest
 if ($LASTEXITCODE -ne 0) { throw "L'autotest dell'exe è fallito" }
+# Integrita' (AG, D163): DOPO la firma dell'exe (cambia lo SHA) e PRIMA dell'installatore. Con la chiave pubblica scritta serve la privata.
+$chiavePubblica = (Select-String -Path "iyokai_desktop\chiave_rilasci.py" -Pattern '^CHIAVE_PUBBLICA = "(.*)"').Matches[0].Groups[1].Value
+if ($chiavePubblica -match '^[A-Za-z0-9+/]{43}=$') {
+  $argomentiChiave = @()
+  if ($ChiavePrivata) { $argomentiChiave = @("--privata", $ChiavePrivata) } elseif (-not $env:IYOKAI_CHIAVE_PRIVATA) { throw "C'e' la chiave pubblica ma manca la privata: usa -ChiavePrivata FILE o la variabile IYOKAI_CHIAVE_PRIVATA (mai nel repository)" }
+  python "$radice\..\scripts\firma_rilascio.py" integrita "build\avvio_exe.dist" --versione $Versione @argomentiChiave
+  if ($LASTEXITCODE -ne 0) { throw "La firma dell'elenco dei file non e' riuscita" }
+} else {
+  Write-Host "ATTENZIONE: iyokai_desktop\chiave_rilasci.py non ha la chiave pubblica: build di sviluppo, senza controllo dei file e degli aggiornamenti."
+  if ($Firma) { throw "Una build firmata (-Firma) deve avere anche la chiave dei rilasci" }
+}
 $iscc = Get-Command iscc -ErrorAction SilentlyContinue
 if ($iscc) {
   $env:IYOKAI_VERSIONE = $Versione
@@ -54,4 +85,5 @@ if ($iscc) {
   iscc @argomenti
   if ($LASTEXITCODE -ne 0) { throw "Inno Setup non è riuscito" }
   if ($Firma) { & "$PSScriptRoot\firma.ps1" "build\installatore\iYokaiDesktop-Setup-$Versione.exe" }
+  Write-Host "Per pubblicare: python scripts\firma_rilascio.py rilascio --versione $Versione --installatore build\installatore\iYokaiDesktop-Setup-$Versione.exe --integrita build\avvio_exe.dist\integrita.json --uscita <cartella> (poi copiala in data/rilasci/ del server)."
 } else { Write-Host "Inno Setup (iscc) non trovato: l'installatore non è stato creato." }
