@@ -8504,5 +8504,22 @@
   "desktop_licenza_piano_ok": "Tarif von {utente}: {piano}.",
   "desktop_licenza_limite_non_valido": "Das Geräte-Limit reicht von 1 bis 10: Gib es bei „numero“ an.",
   "desktop_licenza_serve_piano": "Wähle den Tarif: gratis oder premium.",
-  "desktop_licenza_azione_non_valida": "Ungültige Aktion."
+  "desktop_licenza_azione_non_valida": "Ungültige Aktion.",
+  "pw_dsk_lic_titolo": "iYokai-Desktop-Lizenzen",
+  "pw_dsk_lic_aiuto": "Status, Entzug, Geräte-Limit und Tarif einer Person. Wie der Befehl <code>{cmd:owner desktop licenza}</code>.",
+  "pw_dsk_lic_esito_salvato": "Erledigt.",
+  "pw_dsk_lic_esito_non_valido": "Ungültige Daten: prüfe ID, Aktion und Werte.",
+  "pw_dsk_lic_riga": "Tarif {piano}, Lizenz {stato}, Geräte {dispositivi} von {massimo}.",
+  "pw_dsk_lic_azione": "Aktion",
+  "pw_dsk_lic_motivo": "Grund (nur Entzug)",
+  "pw_dsk_lic_numero": "Geräte (nur Limit, 1 bis 10)",
+  "pw_dsk_lic_piano": "Tarif (nur Tarif)",
+  "pw_dsk_lic_applica": "Anwenden",
+  "pw_dsk_lic_az_stato": "Status zeigen",
+  "pw_dsk_lic_az_revoca": "Entziehen",
+  "pw_dsk_lic_az_ripristina": "Wiederherstellen",
+  "pw_dsk_lic_az_limite": "Limit setzen",
+  "pw_dsk_lic_az_piano": "Tarif setzen",
+  "pw_dsk_lic_p_gratis": "gratis",
+  "pw_dsk_lic_p_premium": "premium"
 }

@@ -8504,5 +8504,22 @@
   "desktop_licenza_piano_ok": "План {utente}: {piano}.",
   "desktop_licenza_limite_non_valido": "Ліміт пристроїв — від 1 до 10: вкажи його в «numero».",
   "desktop_licenza_serve_piano": "Обери план: gratis або premium.",
-  "desktop_licenza_azione_non_valida": "Недопустима дія."
+  "desktop_licenza_azione_non_valida": "Недопустима дія.",
+  "pw_dsk_lic_titolo": "Ліцензії iYokai Desktop",
+  "pw_dsk_lic_aiuto": "Статус, відкликання, ліміт пристроїв і тариф учасника. Те саме, що команда <code>{cmd:owner desktop licenza}</code>.",
+  "pw_dsk_lic_esito_salvato": "Готово.",
+  "pw_dsk_lic_esito_non_valido": "Неправильні дані: перевірте ID, дію та значення.",
+  "pw_dsk_lic_riga": "Тариф {piano}, ліцензія {stato}, пристроїв {dispositivi} з {massimo}.",
+  "pw_dsk_lic_azione": "Дія",
+  "pw_dsk_lic_motivo": "Причина (лише відкликання)",
+  "pw_dsk_lic_numero": "Пристрої (лише ліміт, від 1 до 10)",
+  "pw_dsk_lic_piano": "Тариф (лише тариф)",
+  "pw_dsk_lic_applica": "Застосувати",
+  "pw_dsk_lic_az_stato": "Показати статус",
+  "pw_dsk_lic_az_revoca": "Відкликати",
+  "pw_dsk_lic_az_ripristina": "Відновити",
+  "pw_dsk_lic_az_limite": "Задати ліміт",
+  "pw_dsk_lic_az_piano": "Задати тариф",
+  "pw_dsk_lic_p_gratis": "безкоштовний",
+  "pw_dsk_lic_p_premium": "преміум"
 }

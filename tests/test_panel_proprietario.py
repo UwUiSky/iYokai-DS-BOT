@@ -182,3 +182,47 @@ async def test_proprietario_vede_gli_ip_cifrati_nella_pagina_e_nessun_altro(ambi
         assert r.status == 403 and "8.8.4.4" not in await r.text()
     finally:
         await client.close()
+
+
+@pytest.mark.asyncio
+async def test_proprietario_gestisce_le_licenze_desktop_come_il_comando(ambiente, owner, monkeypatch):  # noqa: F811
+    from core import desktop_licenze as dl
+    from core.repositories.desktop_repo import DesktopRepository
+
+    repo = DesktopRepository(pool_provider=lambda: ambiente.pool)
+    monkeypatch.setattr(dl, "desktop_repo", repo)
+    await repo.imposta_token(55, "a" * 64)
+    client = await _client(ambiente.app)
+    try:
+        await _entra(client)
+        csrf = await _csrf(client, "/proprietario")
+        assert "Licenze di iYokai Desktop" in await (await client.get("/proprietario")).text()
+        senza = await client.post("/proprietario/desktop-licenza", data={"utente": "55", "azione": "revoca"})
+        assert senza.status == 403 and await dl.motivo_di_blocco(55) is None
+        r = await client.post(
+            "/proprietario/desktop-licenza", data={"csrf": csrf, "utente": "55", "azione": "revoca", "motivo": "abuso"}, allow_redirects=False
+        )
+        assert r.headers["Location"] == "/proprietario?esito=salvato&licenza=55"
+        assert await dl.motivo_di_blocco(55) == "licenza_revocata" and not await repo.collegato(55)
+        assert "abuso" in await (await client.get(r.headers["Location"])).text()
+        for dati in ({"utente": "x", "azione": "revoca"}, {"utente": "55", "azione": "boh"}, {"utente": "55", "azione": "limite"},
+                     {"utente": "55", "azione": "limite", "numero": "99"}, {"utente": "55", "azione": "piano", "piano": "oro"}):
+            r = await client.post("/proprietario/desktop-licenza", data={"csrf": csrf, **dati}, allow_redirects=False)
+            assert r.headers["Location"].endswith("esito=non_valido"), dati
+        r = await client.post("/proprietario/desktop-licenza", data={"csrf": csrf, "utente": "55", "azione": "ripristina"}, allow_redirects=False)
+        assert r.status == 302 and await dl.motivo_di_blocco(55) is None
+    finally:
+        await client.close()
+
+
+@pytest.mark.asyncio
+async def test_licenze_desktop_rifiutate_a_chi_non_e_owner(ambiente, owner, monkeypatch):  # noqa: F811
+    client = await _client(ambiente.app)
+    try:
+        _proprietario(monkeypatch, ESTRANEO)
+        await _entra(client)
+        csrf = await _csrf(client, "/")
+        r = await client.post("/proprietario/desktop-licenza", data={"csrf": csrf, "utente": "55", "azione": "revoca"})
+        assert r.status == 403
+    finally:
+        await client.close()

@@ -8504,5 +8504,22 @@
   "desktop_licenza_piano_ok": "{utente}의 요금제: {piano}.",
   "desktop_licenza_limite_non_valido": "기기 한도는 1~10입니다. 「numero」에 입력하세요.",
   "desktop_licenza_serve_piano": "요금제를 선택하세요: gratis 또는 premium.",
-  "desktop_licenza_azione_non_valida": "올바르지 않은 동작입니다."
+  "desktop_licenza_azione_non_valida": "올바르지 않은 동작입니다.",
+  "pw_dsk_lic_titolo": "iYokai Desktop 라이선스",
+  "pw_dsk_lic_aiuto": "멤버의 상태, 취소, 기기 한도, 요금제. <code>{cmd:owner desktop licenza}</code> 명령과 같습니다.",
+  "pw_dsk_lic_esito_salvato": "완료했습니다.",
+  "pw_dsk_lic_esito_non_valido": "데이터가 올바르지 않습니다. ID, 작업, 값을 확인하세요.",
+  "pw_dsk_lic_riga": "요금제 {piano}, 라이선스 {stato}, 기기 {dispositivi}/{massimo}.",
+  "pw_dsk_lic_azione": "작업",
+  "pw_dsk_lic_motivo": "사유(취소할 때만)",
+  "pw_dsk_lic_numero": "기기 수(한도일 때만, 1~10)",
+  "pw_dsk_lic_piano": "요금제(요금제일 때만)",
+  "pw_dsk_lic_applica": "적용",
+  "pw_dsk_lic_az_stato": "상태 보기",
+  "pw_dsk_lic_az_revoca": "취소",
+  "pw_dsk_lic_az_ripristina": "복원",
+  "pw_dsk_lic_az_limite": "한도 설정",
+  "pw_dsk_lic_az_piano": "요금제 설정",
+  "pw_dsk_lic_p_gratis": "무료",
+  "pw_dsk_lic_p_premium": "프리미엄"
 }

@@ -8504,5 +8504,22 @@
   "desktop_licenza_piano_ok": "{utente} 的套餐：{piano}。",
   "desktop_licenza_limite_non_valido": "设备上限为 1 到 10：请填写在「numero」中。",
   "desktop_licenza_serve_piano": "请选择套餐：gratis 或 premium。",
-  "desktop_licenza_azione_non_valida": "无效的操作。"
+  "desktop_licenza_azione_non_valida": "无效的操作。",
+  "pw_dsk_lic_titolo": "iYokai Desktop 许可证",
+  "pw_dsk_lic_aiuto": "成员的状态、撤销、设备上限和套餐。与 <code>{cmd:owner desktop licenza}</code> 命令相同。",
+  "pw_dsk_lic_esito_salvato": "已完成。",
+  "pw_dsk_lic_esito_non_valido": "数据无效：请检查 ID、操作和数值。",
+  "pw_dsk_lic_riga": "套餐 {piano}，许可证 {stato}，设备 {dispositivi}/{massimo}。",
+  "pw_dsk_lic_azione": "操作",
+  "pw_dsk_lic_motivo": "原因（仅撤销）",
+  "pw_dsk_lic_numero": "设备数（仅上限，1 到 10）",
+  "pw_dsk_lic_piano": "套餐（仅套餐）",
+  "pw_dsk_lic_applica": "应用",
+  "pw_dsk_lic_az_stato": "查看状态",
+  "pw_dsk_lic_az_revoca": "撤销",
+  "pw_dsk_lic_az_ripristina": "恢复",
+  "pw_dsk_lic_az_limite": "设置上限",
+  "pw_dsk_lic_az_piano": "设置套餐",
+  "pw_dsk_lic_p_gratis": "免费",
+  "pw_dsk_lic_p_premium": "高级版"
 }

@@ -42,4 +42,19 @@
   <label>{{ t('pw_proprietario_id_discord') }} <input type="text" name="utente" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20" required></label>
   <button type="submit">{{ t('pw_proprietario_mostra') }}</button>
 </form>
+<h2>{{ t('pw_dsk_lic_titolo') }}</h2>
+<p class="tenue">{{ th('pw_dsk_lic_aiuto') }}</p>
+{% if esito %}<p class="avviso">{{ t('pw_dsk_lic_esito_' + esito) }}</p>{% endif %}
+{% if licenza %}<p><strong>{{ licenza.utente }}</strong>: {{ t('pw_dsk_lic_riga', piano=licenza.piano, stato=t('desktop_licenza_s_' + licenza.stato), dispositivi=licenza.dispositivi, massimo=licenza.max_dispositivi) }}{% if licenza.motivo %} ({{ licenza.motivo }}){% endif %}</p>{% endif %}
+<form class="carta" method="post" action="/proprietario/desktop-licenza">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>{{ t('pw_proprietario_id_discord') }} <input type="text" name="utente" inputmode="numeric" pattern="[0-9]{1,20}" maxlength="20" required></label>
+  <label>{{ t('pw_dsk_lic_azione') }}
+    <select name="azione">{% for a in ('stato', 'revoca', 'ripristina', 'limite', 'piano') %}<option value="{{ a }}">{{ t('pw_dsk_lic_az_' + a) }}</option>{% endfor %}</select></label>
+  <label>{{ t('pw_dsk_lic_motivo') }} <input type="text" name="motivo" maxlength="200"></label>
+  <label>{{ t('pw_dsk_lic_numero') }} <input type="text" name="numero" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2"></label>
+  <label>{{ t('pw_dsk_lic_piano') }}
+    <select name="piano"><option value="">-</option><option value="gratis">{{ t('pw_dsk_lic_p_gratis') }}</option><option value="premium">{{ t('pw_dsk_lic_p_premium') }}</option></select></label>
+  <button type="submit">{{ t('pw_dsk_lic_applica') }}</button>
+</form>
 {% endblock %}
