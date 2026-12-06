@@ -6,6 +6,7 @@ token è del programma e si conserva solo come impronta), limite di richieste pe
 massimo di 8 KB. Ogni rotta dichiara l'ambito che serve (`base`, `staff`) e le uniche rotte senza token sono quelle
 dell'accoppiamento con codice breve. Ciò che il programma vede passa dai permessi veri della persona nel server.
 Funzioni coperte: SPEC D.1, D.5-D.10, D.14, D.15 (#108)
+Le rotte di iYokai AC (D164, `/api/ac/…`) stanno in core/iyokai_ac_api.py.
 Le clip (D159, `/api/desktop/clip…`) passano da core/clip_servizio.py e core/clip_connettori.py.
 Dipende da: core/desktop_logic.py, core/desktop_comandi.py, core/desktop_staff.py, core/desktop_dispositivi.py, core/repositories/desktop_repo.py, core/panel_bridge.py
 """
@@ -120,7 +121,8 @@ def registra_rotte(
         La rotta con il token del dispositivo. `ambito`: quello che serve (il token deve averlo). `conta_limite=False`:
         il gestore consuma il limite da sé (solo il riepilogo, che può rispondere 304 senza contarlo).
         """
-        assert ambito in logica.AMBITI  # errore di chi scrive la rotta, non di chi la usa
+        if ambito not in logica.AMBITI:  # errore di chi scrive la rotta, non di chi la usa
+            raise RuntimeError(f"Ambito sconosciuto: {ambito}")
 
         async def avvolto(request: web.Request) -> web.StreamResponse:
             indirizzo = ip(request)
@@ -619,6 +621,10 @@ def registra_rotte(
     app.router.add_post("/api/desktop/streamer/preferiti", protetta(streamer_preferiti))
     app.router.add_delete("/api/desktop/streamer/preferiti", protetta(streamer_preferiti))
     app.router.add_get("/api/desktop/streamer/guarda", protetta(streamer_guarda))
+    from core import iyokai_ac_api  # iYokai AC (D164): stesse regole del token, rotte a parte
+
+    iyokai_ac_api.registra(app, bot=bot, protetta=protetta, chiave_utente=CHIAVE_UTENTE, corpo_json=_corpo_json,
+                           json_ris=_json, errore=_errore, ip=ip)
     app.router.add_get("/api/desktop/clip", protetta(clip_elenco))
     app.router.add_post("/api/desktop/clip", protetta(clip_carica))
     app.router.add_get("/api/desktop/clip/destinazioni", protetta(clip_destinazioni))

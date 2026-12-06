@@ -1,0 +1,82 @@
+/*
+ * ac_driver/driver/iyac.h
+ * =======================
+ * Dichiarazioni interne del driver KMDF di iYokai AC: stato globale e funzioni dei singoli moduli.
+ * Funzioni coperte: SPEC D.18, D165.
+ */
+#pragma once
+
+#include <ntifs.h>   /* include ntddk.h; serve per IoGetRequestorProcess, IoThreadToProcess, IoEnumerateDeviceObjectList */
+#include <wdf.h>
+#include <aux_klib.h>
+#include <bcrypt.h>
+
+#include "..\include\iyac_ioctl.h"
+
+#define IYAC_POOL_TAG 'caYi'
+
+/* Tetti interni. */
+#define IYAC_FW_TABLE_MAX_BYTES (8u * 1024u * 1024u)
+#define IYAC_FW_LIST_MAX_BYTES  (64u * 1024u)
+#define IYAC_HWID_QUERY_MAX     (8u * 1024u)
+
+/*
+ * Stato globale. Opener e Protected cambiano solo sotto Lock.
+ * Protected si legge anche senza Lock (callback di Ob) ma solo per confronto di puntatore:
+ * il riferimento a Opener tenuto dal driver impedisce che l'indirizzo venga riusato.
+ */
+typedef struct _IYAC_GLOBALS {
+    WDFDEVICE Device;
+    BCRYPT_ALG_HANDLE Sha256;
+    FAST_MUTEX Lock;
+    PEPROCESS Opener;            /* processo che ha aperto il device (con riferimento) */
+    ULONG OpenerPid;
+    PVOID volatile Protected;    /* PEPROCESS protetto, oppure NULL */
+    PVOID ObHandle;
+    NTSTATUS ObStatus;
+    volatile LONG StrippedProcessOpens;
+    volatile LONG StrippedThreadOpens;
+    volatile LONG LastDeniedPid;
+} IYAC_GLOBALS;
+
+extern IYAC_GLOBALS g_Iyac;
+
+/* driver.c */
+DRIVER_INITIALIZE DriverEntry;
+EVT_WDF_DRIVER_UNLOAD IyacEvtDriverUnload;
+EVT_WDF_DEVICE_FILE_CREATE IyacEvtFileCreate;
+EVT_WDF_FILE_CLEANUP IyacEvtFileCleanup;
+EVT_WDF_FILE_CLOSE IyacEvtFileClose;
+
+/* ioctl.c */
+EVT_WDF_IO_QUEUE_IO_DEVICE_CONTROL IyacEvtIoDeviceControl;
+
+/* sistema.c */
+_IRQL_requires_(PASSIVE_LEVEL)
+VOID IyacSystemStateCollect(_Out_ IYAC_SYSTEM_STATE_OUT *Out);
+
+/* pci.c */
+_IRQL_requires_(PASSIVE_LEVEL)
+NTSTATUS IyacPciCollect(_In_ ULONG StartIndex, _Inout_ IYAC_PCI_OUT *Out);
+
+/* firmware.c */
+_IRQL_requires_(PASSIVE_LEVEL)
+NTSTATUS IyacFirmwareCollect(_Inout_ IYAC_FIRMWARE_OUT *Out);
+
+/* moduli.c */
+_IRQL_requires_(PASSIVE_LEVEL)
+NTSTATUS IyacModulesCollect(_In_ ULONG StartIndex, _Inout_ IYAC_MODULE_OUT *Out);
+
+/* protezione.c */
+_IRQL_requires_(PASSIVE_LEVEL)
+VOID IyacProtectionInit(VOID);
+_IRQL_requires_(PASSIVE_LEVEL)
+VOID IyacProtectionShutdown(VOID);
+_IRQL_requires_max_(APC_LEVEL)
+NTSTATUS IyacProtectOpener(VOID);
+_IRQL_requires_max_(APC_LEVEL)
+VOID IyacIntegrityCollect(_Out_ IYAC_INTEGRITY_OUT *Out);
+
+/* Utilità comune: SHA-256 con il provider aperto in DriverEntry. */
+_IRQL_requires_(PASSIVE_LEVEL)
+NTSTATUS IyacSha256(_In_reads_bytes_(Length) const VOID *Data, _In_ ULONG Length, _Out_writes_bytes_(32) UCHAR *Digest);

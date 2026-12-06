@@ -5,7 +5,7 @@ I moduli di iYokai Desktop (tornei, registrazione, anticheat): tutti SPENTI di b
 avvio all'altro. Si accendono solo dopo il consenso della persona (documenti letti e «Accetto», per la durata scelta) e poi si
 spengono da soli alla scadenza (quella del servizio, se è più vicina). L'anticheat non si accende e non installa niente finché il
 driver non è firmato: il punto per farlo è qui sotto (`ANTICHEAT_DISPONIBILE`).
-Funzioni coperte: SPEC D.17
+Funzioni coperte: SPEC D.19
 Dipende da: niente (solo libreria standard)
 """
 

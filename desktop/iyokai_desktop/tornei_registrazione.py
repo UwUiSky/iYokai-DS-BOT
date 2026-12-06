@@ -8,7 +8,7 @@ in una cartella dedicata: appena un pezzo si chiude se ne calcola l'impronta SHA
 della fine della finestra di conservazione né con una richiesta aperta. Il caricamento parte solo se il servizio ha una richiesta
 (un moderatore o il regolamento del torneo), a pezzi, verso indirizzi firmati a tempo; l'elenco dei pezzi su disco
 (`manifesto.json`) è la coda persistente: se il PC si spegne si riprende da dove si era.
-Funzioni coperte: SPEC D.17
+Funzioni coperte: SPEC D.19
 Dipende da: clip.py, clip_registratore.py
 """
 

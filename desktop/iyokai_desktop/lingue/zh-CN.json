@@ -551,5 +551,6 @@
   "err_ac_modulo_sconosciuto": "服务不认识此模块。",
   "err_ac_torneo_pieno": "赛事已满员。",
   "err_ac_match_stato": "比赛当前状态不允许此操作。",
-  "err_ac_contestazione_non_valida": "异议无效:请填写理由。"
+  "err_ac_contestazione_non_valida": "异议无效:请填写理由。",
+  "err_ac_modulo_non_disponibile": "此模块在服务中暂不可用。"
 }

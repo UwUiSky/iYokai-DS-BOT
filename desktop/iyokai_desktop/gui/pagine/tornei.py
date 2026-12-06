@@ -8,7 +8,7 @@ regolamento, il match attivo, la classifica, le registrazioni su questo PC (si c
 della fine della finestra di revisione non si cancellano) e il punteggio (dal gioco, o scritto dal capitano con l'indirizzo della
 schermata su Discord). In basso, sempre visibile, l'indicatore dei moduli accesi e della registrazione in corso. Niente rete
 qui: tutto passa da `Programma.tornei`.
-Funzioni coperte: SPEC D.17
+Funzioni coperte: SPEC D.19
 Dipende da: tornei.py, moduli.py
 """
 

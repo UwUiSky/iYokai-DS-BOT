@@ -74,6 +74,10 @@ _VOCI: dict[str, tuple[str, ...]] = {
         "GET /api/desktop/clip", "POST /api/desktop/clip", "GET /api/desktop/clip/destinazioni",
         "GET /api/desktop/clip/social", "DELETE /api/desktop/clip/social/{id}",
         "POST /api/desktop/clip/{id}/condividi", "DELETE /api/desktop/clip/{id}",
+        "GET /api/ac/tornei", "POST /api/ac/consenso", "DELETE /api/ac/consenso/{torneo}", "POST /api/ac/verdetto", "POST /api/ac/codice",
+        "POST /api/ac/risultato", "POST /api/ac/risultato/{match}/conferma", "POST /api/ac/risultato/{match}/contesta", "GET /api/ac/classifica/{torneo}",
+        "GET /api/ac/classifica/{torneo}/diretta", "POST /api/ac/registrazione/impronta", "POST /api/ac/registrazione/richiesta",
+        "POST /api/ac/registrazione/regola", "GET /api/ac/registrazione/richiesta/{match}", "POST /api/ac/registrazione/caricamento",
         "GET /api/desktop/comandi", "GET /api/desktop/wiki", "GET /api/desktop/versione",
         "POST /api/desktop/accoppia", "GET /api/desktop/accoppia/{id}",  # senza token: ognuna ha i limiti per indirizzo
     ),

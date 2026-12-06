@@ -551,5 +551,6 @@
   "err_ac_modulo_sconosciuto": "서비스가 이 모듈을 알지 못합니다.",
   "err_ac_torneo_pieno": "대회 정원이 가득 찼습니다.",
   "err_ac_match_stato": "경기 상태가 이를 허용하지 않습니다.",
-  "err_ac_contestazione_non_valida": "이의 제기가 올바르지 않습니다. 사유를 쓰세요."
+  "err_ac_contestazione_non_valida": "이의 제기가 올바르지 않습니다. 사유를 쓰세요.",
+  "err_ac_modulo_non_disponibile": "이 모듈은 아직 서비스에서 사용할 수 없습니다."
 }

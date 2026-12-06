@@ -1,8 +1,8 @@
 # Command list (English) — iYokai
 
-Generated automatically by `scripts/generate_command_list.py` on 2026-12-06 06:47 UTC from the REAL command tree. English names and descriptions are the ones Discord shows to users with the client in English (`locales/en-US/comandi.json`); the base names in the code are Italian. Regenerate after every commit that adds, removes or renames a command.
+Generated automatically by `scripts/generate_command_list.py` on 2026-12-06 11:25 UTC from the REAL command tree. English names and descriptions are the ones Discord shows to users with the client in English (`locales/en-US/comandi.json`); the base names in the code are Italian. Regenerate after every commit that adds, removes or renames a command.
 
-**Total: 1200 commands in 60 categories.**
+**Total: 1224 commands in 62 categories.**
 
 ## Admin: AI
 
@@ -643,6 +643,22 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-12-06 06:4
 - **`/admin-ticket-panels reason-remove`** — Removes a ready-made reason (no number: lists them).
 - **`/admin-ticket-panels remove`** — Deletes a panel and its form.
 - **`/admin-ticket-panels template`** — Imports a ready-made panel template (form, reasons, answers).
+
+## Admin-torneo
+
+- **`/admin-tournament close`** — Close the tournament.
+- **`/admin-tournament code`** — Generate the tournament code to give players at the briefing.
+- **`/admin-tournament create`** — Create a tournament (stays a draft until you open it).
+- **`/admin-tournament document`** — Set EULA, contracts, privacy or rules of this tournament.
+- **`/admin-tournament leaderboard`** — Post the live standings in this channel (updated at every result).
+- **`/admin-tournament list`** — All the tournaments of the server.
+- **`/admin-tournament match create`** — Create a match with the expected players.
+- **`/admin-tournament match decide`** — Decide a result as moderator (with a written reason).
+- **`/admin-tournament match end`** — End the match: iYokai AC stops.
+- **`/admin-tournament match generate`** — Create the matches from the sign-ups: round robin or knockout.
+- **`/admin-tournament match start`** — Start the match: it starts only if everyone gave consent.
+- **`/admin-tournament match verdicts`** — The verdicts of a match (suspicious first).
+- **`/admin-tournament open`** — Open the tournament: players can sign up.
 
 ## Admin: temporary voice
 
@@ -1285,6 +1301,20 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-12-06 06:4
 - **`/ticket reply`** — Replies to the user of this ModMail conversation.
 - **`/ticket reset-cooldown`** — Remove a user's cooldown between tickets.
 - **`/ticket transcript`** — Get the transcript without closing the ticket.
+
+## Torneo
+
+- **`/tournament confirm`** — Confirm the result your opponent declared.
+- **`/tournament consent`** — Read what iYokai AC collects and decide whether to accept.
+- **`/tournament data`** — See what iYokai AC holds about you: consents, verdicts, reports.
+- **`/tournament delete`** — Delete your iYokai AC verdicts and reports.
+- **`/tournament dispute`** — Dispute a result: the moderators decide.
+- **`/tournament join`** — Sign up for an open tournament.
+- **`/tournament leaderboard`** — The standings of a tournament.
+- **`/tournament list`** — The open tournaments of this server.
+- **`/tournament result`** — Declare the result of your match with a screenshot.
+- **`/tournament revoke`** — Revoke your consent to iYokai AC for a tournament.
+- **`/tournament withdraw`** — Withdraw from a tournament.
 
 ## Utility
 

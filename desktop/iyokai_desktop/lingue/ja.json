@@ -551,5 +551,6 @@
   "err_ac_modulo_sconosciuto": "サービスはこのモジュールを知りません。",
   "err_ac_torneo_pieno": "大会は定員に達しています。",
   "err_ac_match_stato": "試合の状態が、この操作を許可していません。",
-  "err_ac_contestazione_non_valida": "異議が無効です。理由を入力してください。"
+  "err_ac_contestazione_non_valida": "異議が無効です。理由を入力してください。",
+  "err_ac_modulo_non_disponibile": "このモジュールはサービスでまだ利用できません。"
 }

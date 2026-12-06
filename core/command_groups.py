@@ -88,6 +88,7 @@ _DEFINIZIONI: dict[str, tuple[str, str | None, Livello | None]] = {
     "admin-giochi": ("Giochi del server (admin): conteggio, canali, regole, traguardi", "manage_guild", Livello.ADMIN),
     "admin-automazioni": ("Automazioni del server (admin): script, inneschi, comandi, menu e risposte automatiche", "manage_guild", Livello.ADMIN),
     "admin-alert": ("Avvisi social (admin): messaggi, embed, sposta, ferma, controllo, piattaforme", "manage_guild", Livello.ADMIN),
+    "admin-torneo": ("Tornei (admin): crea, apri, chiudi e gestisci i match", "manage_guild", Livello.ADMIN),
     "mod-sanzioni": ("Moderazione: avvisi, timeout, silenzio, in massa, opzioni", "moderate_members", Livello.MOD),
     "mod-casi": ("Moderazione: casi, note, avvisi dati, rischio e carico dello staff", "moderate_members", Livello.MOD),
     "mod-canali": ("Moderazione dei canali: blocco, lentezza, pulizia dei messaggi", "moderate_members", Livello.MOD),
@@ -107,6 +108,7 @@ _DEFINIZIONI: dict[str, tuple[str, str | None, Livello | None]] = {
     "giochi-mondo": ("Il tuo mondo: casa, fattoria, personaggi, avventure, borsa, vacanza e auto da collezione", None, None),
     "giochi-animali": ("Animali da accudire e pesca: compra, cura, adotta, lancia la lenza", None, None),
     "ai": ("Funzioni AI per tutti: riassunti, traduzioni, immagini, personaggi", None, None),
+    "torneo": ("Tornei con iYokai AC: iscrizione, consenso, i tuoi dati", None, None),
     "utility": ("Strumenti utili: segnalazioni, suggerimenti, promemoria, schede, snipe", None, None),
     "utility-web": ("Cerca sul web: Wikipedia, dizionario, emergenze, meteo, film, giochi, prezzi", None, None),
     "utility-server": ("Il tuo server: sondaggi, eventi, tag, compleanni, inviti e stelle", None, None),
@@ -153,6 +155,7 @@ SOTTOGRUPPI: dict[str, tuple[str, str]] = {
     "admin-giochi battitura": ("battitura", "Battitura: i testi del server"),
     "giochi carte": ("carte", "Carte: frasi a sorpresa con giudice o voto"),
     "admin-giochi carte": ("carte", "Carte: pacchetti accesi nel server"),
+    "admin-torneo match": ("match", "Match del torneo: crea, inizia, chiudi, verdetti"),
     "owner ai": ("ai", "AI globale: manutenzione e modelli"),
     # Riordino D137: sotto-gruppi nati dagli spostamenti.
     "giochi-animali pesca": ("pesca", "Pesca: lancia, vendi e completa la guida"),

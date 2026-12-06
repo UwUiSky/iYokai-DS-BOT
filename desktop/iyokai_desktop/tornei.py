@@ -7,7 +7,7 @@ registrazione. Codice del torneo, match attivo, classifica, registrazione integr
 solo le impronte SHA-256; il caricamento parte solo se il servizio ne ha una richiesta) e punteggio (fonte ufficiale o capitano).
 Tutto spento di base, spento da solo alla scadenza, niente di nascosto: lo stato per gli indicatori sempre visibili è `indicatori()`.
 L'anticheat non fa niente (in arrivo).
-Funzioni coperte: SPEC D.17
+Funzioni coperte: SPEC D.19
 Dipende da: moduli.py, tornei_registrazione.py, tornei_punteggio.py, servizio.py
 """
 

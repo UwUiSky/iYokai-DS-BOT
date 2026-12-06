@@ -5,7 +5,7 @@ Il punteggio di fine partita (D166). Fonte ufficiale: lo stato che il gioco stes
 un ricevitore locale su 127.0.0.1, con un token segreto scelto dal programma e scritto nel file di configurazione del gioco
 (lo mette il giocatore). Mai la memoria del gioco, mai file del gioco letti di nascosto. Senza fonte ufficiale: punteggio e
 l'indirizzo di una schermata (allegato di Discord) scritti dal capitano, poi conferma dell'avversario (lo fa il servizio).
-Funzioni coperte: SPEC D.17
+Funzioni coperte: SPEC D.19
 Dipende da: niente (solo libreria standard)
 """
 

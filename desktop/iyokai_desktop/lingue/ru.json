@@ -551,5 +551,6 @@
   "err_ac_modulo_sconosciuto": "Сервис не знает этот модуль.",
   "err_ac_torneo_pieno": "В турнире нет мест.",
   "err_ac_match_stato": "Матч сейчас в состоянии, которое этого не допускает.",
-  "err_ac_contestazione_non_valida": "Оспаривание недопустимо: напиши причину."
+  "err_ac_contestazione_non_valida": "Оспаривание недопустимо: напиши причину.",
+  "err_ac_modulo_non_disponibile": "Этот модуль в сервисе пока недоступен."
 }
