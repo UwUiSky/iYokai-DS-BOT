@@ -213,3 +213,72 @@ async def test_cuore_non_salva_durante_il_gioco(monkeypatch, partita_aperta):
     testo = await cog.salva_preferito(i, player)
     crea.assert_not_called()
     assert "Titolo Segreto" not in testo and "salvat" not in testo.lower()
+
+
+# ---------------------------------------------------------------- voce 6
+@pytest.mark.asyncio
+async def test_play_non_finisce_nella_coda_dell_altro_canale(monkeypatch):
+    import cogs.music.player as player_module
+
+    player = _player_richieste([_t("gia", 2)])
+    _c, musica, _i = _prepara(player, monkeypatch)
+    player.channel = SimpleNamespace(id=22)  # il worker è stato spostato nel canale 22
+    monkeypatch.setattr(player_module, "lingua_risposta", AsyncMock(return_value="it"))
+    risposte = []
+
+    async def rispondi(testo):
+        risposte.append(testo)
+
+    worker_guild = SimpleNamespace(voice_client=player)
+    esito = await musica._play_nel_canale(
+        900, 1, "query", False, SimpleNamespace(), SimpleNamespace(), worker_guild, 11, rispondi
+    )
+    assert esito is False and risposte and "altro canale" in risposte[0]
+    assert [t.title for t in player.queue] == ["gia"]
+
+
+@pytest.mark.asyncio
+async def test_comandi_sulla_coda_rifiutati_se_il_bot_e_in_un_altro_canale(monkeypatch):
+    player = _player_richieste([_t("a", 1)])
+    _c, musica, i = _prepara(player, monkeypatch)
+    player.channel = SimpleNamespace(id=22, members=[])  # l'utente è nel canale 11
+    assert await musica._giocatore_attivo(i) is None
+    assert "altro canale" in i.response.inviati[0]
+    player.channel = SimpleNamespace(id=11, members=[])
+    i2 = _prepara(player, monkeypatch)[2]
+    assert await musica._giocatore_attivo(i2) is player
+
+
+@pytest.mark.asyncio
+async def test_worker_spostato_dove_c_e_un_altro_bot_viene_scollegato():
+    from core.music_fleet import handle_worker_voice_update
+    import core.music_fleet as modulo
+
+    scollegati = []
+
+    class _Vc:
+        async def disconnect(self):
+            scollegati.append(1)
+
+    guild = SimpleNamespace(id=900, voice_client=_Vc())
+    membro = SimpleNamespace(id=42, guild=guild)
+    bot = SimpleNamespace(user=SimpleNamespace(id=42))
+
+    def stato(cid):
+        return SimpleNamespace(channel=SimpleNamespace(id=cid))
+
+    class _Repo:
+        def __init__(self, esito):
+            self.esito = esito
+
+        async def move_session(self, g, a, b):
+            return self.esito
+
+    from unittest.mock import patch
+
+    with patch.object(modulo, "music_session_repo", _Repo(True)):
+        await handle_worker_voice_update(SimpleNamespace(), bot, membro, stato(11), stato(22))
+    assert scollegati == []
+    with patch.object(modulo, "music_session_repo", _Repo(False)):
+        await handle_worker_voice_update(SimpleNamespace(), bot, membro, stato(11), stato(22))
+    assert scollegati == [1]

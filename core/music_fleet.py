@@ -264,4 +264,8 @@ async def handle_worker_voice_update(fleet: MusicFleet, bot, member, before, aft
     if after.channel is None:
         await fleet.release_session(guild_id, before.channel.id)
     elif after.channel.id != before.channel.id:
-        await music_session_repo.move_session(guild_id, before.channel.id, after.channel.id)
+        spostato = await music_session_repo.move_session(guild_id, before.channel.id, after.channel.id)
+        if spostato is False:  # nel canale c'è già un altro bot: questo non resta in vocale senza sessione
+            player = getattr(member.guild, "voice_client", None)
+            if player is not None:
+                await player.disconnect()

@@ -88,8 +88,10 @@ class MusicSessionRepository:
                 )
                 return libero
 
-    async def move_session(self, guild_id: int, da_canale: int, a_canale: int) -> None:
-        """Il worker e' stato spostato a mano in un altro canale: la riga lo segue."""
+    async def move_session(self, guild_id: int, da_canale: int, a_canale: int) -> bool:
+        """Il worker e' stato spostato a mano in un altro canale: la riga lo segue.
+        Falso se nel canale di arrivo c'e' gia' un altro bot: la riga si cancella e il chiamante
+        deve scollegare il worker spostato (non resta in vocale senza sessione)."""
         async with self._pool.acquire() as conn:
             async with conn.transaction():
                 if await conn.fetchval(
@@ -102,6 +104,7 @@ class MusicSessionRepository:
                         guild_id,
                         da_canale,
                     )
+                    return False
                 else:
                     await conn.execute(
                         "UPDATE music_sessions SET channel_id=$3 WHERE guild_id=$1 AND channel_id=$2",
@@ -109,6 +112,7 @@ class MusicSessionRepository:
                         da_canale,
                         a_canale,
                     )
+        return True
 
     async def get_worker_for_channel(self, guild_id: int, channel_id: int) -> int | None:
         row = await self._pool.fetchrow(

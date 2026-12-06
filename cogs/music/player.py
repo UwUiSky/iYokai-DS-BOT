@@ -792,6 +792,11 @@ class MusicCog(CogConGruppi, commands.Cog):
     ) -> bool:
         lingua = await lingua_risposta(guild_id, utente_id)  # la risposta va a chi ha chiesto il brano
         player: wavelink.Player | None = worker_guild.voice_client  # type: ignore[assignment]
+        canale_player = getattr(player, "channel", None)
+        if canale_player is not None and canale_player.id != canale_id:
+            # Il worker è stato spostato altrove: i brani non vanno nella coda dell'altro canale.
+            await rispondi(testo_tradotto(MSG_ALTRO_CANALE, lingua))
+            return False
         nuova_sessione = player is None
         gestore: MusicNodeManager | None = getattr(self.bot, "music_nodes", None)
         chiave = chiave_del_bot(worker_bot)
@@ -1639,6 +1644,11 @@ class MusicCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(
                 await testo_per(interaction, "player_non_sono_connesso_nessun_canale"), ephemeral=True
             )
+            return None
+        canale_player = getattr(player, "channel", None)
+        canale_utente = getattr(getattr(interaction.user, "voice", None), "channel", None)
+        if canale_player is not None and canale_utente is not None and canale_player.id != canale_utente.id:
+            await interaction.response.send_message(await testo_per(interaction, MSG_ALTRO_CANALE), ephemeral=True)
             return None
         return player
 
