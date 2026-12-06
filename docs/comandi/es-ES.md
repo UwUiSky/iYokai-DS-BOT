@@ -1104,45 +1104,45 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 
 ## owner
 
-- **`/owner escritorio licencia`** — Licencia de iYokai Desktop de una persona: estado, revocar, límite, plan.
+- **`/owner escritorio licencia`** — Licencia Desktop de una persona.
 - **`/owner ia jefe-red`** — Publica o cierra el boss de red.
 - **`/owner ia mantenimiento`** — Pone la IA en mantenimiento en todas partes.
 - **`/owner ia plantilla`** — Modelo, franja y tipos de un proveedor; tope.
 - **`/owner imágenes-trampa`** — Biblioteca de imágenes trampa.
 - **`/owner lista-negra servidor-añadir`** — Bloquea un servidor (el bot sale de él).
 - **`/owner lista-negra servidor-listado`** — Servidores bloqueados.
-- **`/owner lista-negra servidor-quitar`** — Quita un servidor de la lista negra.
+- **`/owner lista-negra servidor-quitar`** — Quita un servidor.
 - **`/owner lista-negra usuario-añadir`** — Bloquea a un usuario del bot.
 - **`/owner lista-negra usuario-lista`** — Usuarios bloqueados.
-- **`/owner lista-negra usuario-quitar`** — Quita a un usuario de la lista negra.
-- **`/owner módulo cargar-datos`** — Carga una extensión (p. ej. cogs.moderation.actions).
+- **`/owner lista-negra usuario-quitar`** — Quita a un usuario.
+- **`/owner módulo cargar-datos`** — Carga una extensión.
 - **`/owner módulo descargar`** — Descarga una extensión.
-- **`/owner módulo recargar`** — Recarga una extensión, también actualizándola desde GitHub o desde un archivo.
+- **`/owner módulo recargar`** — Recarga una extensión.
 - **`/owner palabras-odio`** — Biblioteca de palabras.
-- **`/owner premium alternar`** — Enciende o apaga la naturaleza premium de un módulo.
+- **`/owner premium alternar`** — Vuelve premium un módulo, o no.
 - **`/owner premium conceder`** — Concede el premium a un servidor, o crea un código para canjear.
 - **`/owner premium lista-blanca-añadir`** — Añade un servidor a la lista blanca premium.
 - **`/owner premium lista-blanca-quitar`** — Quita un servidor de la lista blanca premium.
 - **`/owner premium lista-blanca-ver`** — Lista los servidores de la lista blanca premium.
 - **`/owner premium lista-datos`** — Muestra el estado premium de todos los módulos.
-- **`/owner premium panel`** — Panel para encender o apagar los módulos premium.
+- **`/owner premium panel`** — Panel de módulos premium.
 - **`/owner premium plan`** — Planes: límites, precios, descuentos, niveles dados.
 - **`/owner premium revocar`** — Revoca la suscripción de un módulo.
 - **`/owner premium situación-todo`** — Estado premium de todos los servidores del bot.
 - **`/owner premium suscripciones`** — Suscripciones activas de un servidor.
-- **`/owner privacidad aprobar`** — Ejecuta una solicitud de borrado y avisa al usuario.
+- **`/owner privacidad aprobar`** — Ejecuta un borrado y avisa.
 - **`/owner privacidad rechazar`** — Rechaza una solicitud y dice por qué.
 - **`/owner privacidad solicitudes`** — Solicitudes de borrado de datos pendientes.
-- **`/owner red`** — Bloquea los servidores que denuncian de forma incorrecta.
+- **`/owner red`** — Bloquea servidores que denuncian mal.
 - **`/owner sistema anunciar`** — Manda un anuncio a todos los servidores.
 - **`/owner sistema clave-rescate`** — Clave de rescate para recuperar el control.
-- **`/owner sistema estado-memoria`** — Muestra el consumo de RAM actual del proceso.
-- **`/owner sistema eval`** — Ejecuta código Python (con confirmación).
-- **`/owner sistema histórico-vpn`** — Servidores que la dejaron pasar y sus IP (VPN).
+- **`/owner sistema estado-memoria`** — Consumo de RAM del proceso.
+- **`/owner sistema eval`** — Ejecuta código Python.
+- **`/owner sistema histórico-vpn`** — Historial de servidores e IP (VPN).
 - **`/owner sistema respuestas-globales`** — Respuestas automáticas globales (máximo 20).
-- **`/owner sistema salir-servidor`** — El bot abandona un servidor (sin bloquearlo).
-- **`/owner sistema shell`** — Ejecuta un comando de shell (con confirmación).
-- **`/owner sistema solicitudes-canal`** — Define el canal de peticiones (solo en el servidor principal).
+- **`/owner sistema salir-servidor`** — El bot abandona un servidor.
+- **`/owner sistema shell`** — Ejecuta un comando shell.
+- **`/owner sistema solicitudes-canal`** — Define el canal de peticiones.
 - **`/owner sistema stats`** — Estadísticas globales del bot.
 
 ## owner-radio

@@ -244,7 +244,7 @@ class AiConfigCog(CogConGruppi, commands.Cog):
             embed.add_field(name=await testo_per(interaction, "scheda_azione_nota"), value=await testo_per(interaction, "ai_config_il_proprietario_del_bot_non_ha"))
         await interaction.response.send_message(embed=embed, view=_ConsensoView(interaction.user.id, await lingua_interazione(interaction)), ephemeral=True)
 
-    @comando_di_gruppo("owner", nome="manutenzione", descrizione="Mette l'AI in manutenzione ovunque.", sottogruppo=SOTTOGRUPPI["owner ai"])
+    @comando_di_gruppo("owner", nome="manutenzione", descrizione="AI in manutenzione ovunque.", sottogruppo=SOTTOGRUPPI["owner ai"])
     @app_commands.describe(acceso="Sì: l'AI si ferma; no: riparte", messaggio="Cosa vedranno gli utenti")
     async def manutenzione(
         self, interaction: discord.Interaction, acceso: bool, messaggio: app_commands.Range[str, 1, 300] | None = None
@@ -264,11 +264,11 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         nomi = [f.nome for f in servizio_ai().motore._fornitori_base if current.lower() in f.nome.lower()]
         return [app_commands.Choice(name=n, value=n) for n in nomi[:25]]
 
-    @comando_di_gruppo("owner", nome="modello", descrizione="Modello, fascia e tipi di un fornitore; tetto.", sottogruppo=SOTTOGRUPPI["owner ai"])
+    @comando_di_gruppo("owner", nome="modello", descrizione="Modello, fascia e tipi; tetto.", sottogruppo=SOTTOGRUPPI["owner ai"])
     @app_commands.describe(
-        fornitore="Fornitore (vuoto: mostra le scelte)", modello="Nome del modello",
+        fornitore="Fornitore (vuoto: elenco)", modello="Nome del modello",
         fascia="bassa, media o alta", tipi="Lavori, separati da virgola",
-        tetto_token="Tetto di token per risposta (100-4000)", togli_tetto="Sì: toglie il tetto",
+        tetto_token="Tetto di token (100-4000)", togli_tetto="Sì: toglie il tetto",
     )
     @app_commands.choices(fascia=[app_commands.Choice(name=n, value=n) for n in ("bassa", "media", "alta")])
     @app_commands.autocomplete(fornitore=_completa_fornitore)

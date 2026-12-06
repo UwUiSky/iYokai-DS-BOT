@@ -34,7 +34,7 @@ from core.repositories.data_deletion_request_repo import (
 logger = logging.getLogger("iyokai.privacy")
 
 SOTTOGRUPPO_UTENTE = ("privacy", "I tuoi dati personali: copia e cancellazione")
-SOTTOGRUPPO_OWNER = ("privacy", "Richieste di cancellazione dei dati")
+SOTTOGRUPPO_OWNER = ("privacy", "Cancellazione dei dati")
 
 CHIAVE_CANCELLA = "privacy_richiesta_ricevuta"  # «Richiesta ricevuta (numero {numero})...»
 
@@ -97,7 +97,7 @@ class PrivacyCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="richieste",
-        descrizione="Richieste di cancellazione dati in attesa.",
+        descrizione="Richieste di cancellazione in attesa.",
         sottogruppo=SOTTOGRUPPO_OWNER,
     )
     async def privacy_richieste(self, interaction: discord.Interaction) -> None:
@@ -117,7 +117,7 @@ class PrivacyCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="approva",
-        descrizione="Esegue una richiesta di cancellazione e avvisa l'utente.",
+        descrizione="Esegue una cancellazione e avvisa.",
         sottogruppo=SOTTOGRUPPO_OWNER,
     )
     @app_commands.describe(richiesta="Il numero della richiesta")
@@ -142,10 +142,10 @@ class PrivacyCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="rifiuta",
-        descrizione="Rifiuta una richiesta e dice perché.",
+        descrizione="Rifiuta una richiesta.",
         sottogruppo=SOTTOGRUPPO_OWNER,
     )
-    @app_commands.describe(richiesta="Il numero della richiesta", motivo="Il motivo, che l'utente leggerà")
+    @app_commands.describe(richiesta="Il numero della richiesta", motivo="Il motivo per l'utente")
     async def privacy_rifiuta(
         self,
         interaction: discord.Interaction,

@@ -1105,45 +1105,45 @@ File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero d
 ## owner
 
 - **`/owner ai boss-rete`** — Pubblica o chiude il boss di rete.
-- **`/owner ai manutenzione`** — Mette l'AI in manutenzione ovunque.
-- **`/owner ai modello`** — Modello, fascia e tipi di un fornitore; tetto.
-- **`/owner blacklist server-add`** — Blocca un server (il bot ne esce).
+- **`/owner ai manutenzione`** — AI in manutenzione ovunque.
+- **`/owner ai modello`** — Modello, fascia e tipi; tetto.
+- **`/owner blacklist server-add`** — Blocca un server (il bot esce).
 - **`/owner blacklist server-list`** — Server bloccati.
-- **`/owner blacklist server-remove`** — Toglie un server dalla blacklist.
+- **`/owner blacklist server-remove`** — Toglie un server.
 - **`/owner blacklist utente-add`** — Blocca un utente dal bot.
 - **`/owner blacklist utente-list`** — Utenti bloccati.
-- **`/owner blacklist utente-remove`** — Toglie un utente dalla blacklist.
-- **`/owner cog load`** — Carica un'estensione (es. cogs.moderation.actions).
-- **`/owner cog reload`** — Ricarica un'estensione, anche aggiornandola da GitHub o da un file.
+- **`/owner blacklist utente-remove`** — Toglie un utente.
+- **`/owner cog load`** — Carica un'estensione.
+- **`/owner cog reload`** — Ricarica o aggiorna un'estensione.
 - **`/owner cog unload`** — Scarica un'estensione.
-- **`/owner desktop licenza`** — Licenza di iYokai Desktop di una persona: stato, revoca, limite, piano.
+- **`/owner desktop licenza`** — Licenza Desktop di una persona.
 - **`/owner immagini-trappola`** — Libreria delle immagini trappola.
 - **`/owner parole-odio`** — Libreria delle parole.
-- **`/owner premium grant`** — Concede il premium a un server, o crea un codice da riscattare.
-- **`/owner premium list`** — Mostra lo stato premium di tutti i moduli.
-- **`/owner premium panel`** — Pannello per accendere o spegnere i moduli premium.
-- **`/owner premium piano`** — Piani: limiti, prezzi, sconti, livelli dati.
+- **`/owner premium grant`** — Dà il premium a un server o crea un codice.
+- **`/owner premium list`** — Stato premium dei moduli.
+- **`/owner premium panel`** — Pannello dei moduli premium.
+- **`/owner premium piano`** — Limiti, prezzi, sconti e livelli.
 - **`/owner premium revoke`** — Revoca l'abbonamento di un modulo.
-- **`/owner premium status-all`** — Stato premium di tutti i server del bot.
+- **`/owner premium status-all`** — Premium di tutti i server.
 - **`/owner premium subscriptions`** — Abbonamenti attivi di un server.
-- **`/owner premium toggle`** — Accende o spegne la natura premium di un modulo.
-- **`/owner premium whitelist-add`** — Aggiunge un server alla whitelist premium.
-- **`/owner premium whitelist-list`** — Elenca i server nella whitelist premium.
-- **`/owner premium whitelist-remove`** — Rimuove un server dalla whitelist premium.
-- **`/owner privacy approva`** — Esegue una richiesta di cancellazione e avvisa l'utente.
-- **`/owner privacy richieste`** — Richieste di cancellazione dati in attesa.
-- **`/owner privacy rifiuta`** — Rifiuta una richiesta e dice perché.
-- **`/owner rete`** — Blocca i server che segnalano in modo scorretto.
-- **`/owner system announce`** — Manda un annuncio a tutti i server.
-- **`/owner system chiave-soccorso`** — Chiave di soccorso per riprendere il controllo.
-- **`/owner system eval`** — Esegue codice Python (con conferma).
-- **`/owner system leave-guild`** — Il bot lascia un server (senza bloccarlo).
-- **`/owner system memory-status`** — Mostra il consumo di RAM attuale del processo.
-- **`/owner system richieste-canale`** — Imposta il canale delle richieste (solo nel server principale).
-- **`/owner system risposte-globali`** — Risposte automatiche globali (massimo 20).
-- **`/owner system shell`** — Esegue un comando shell (con conferma).
+- **`/owner premium toggle`** — Rende premium un modulo, o no.
+- **`/owner premium whitelist-add`** — Aggiunge un server alla whitelist.
+- **`/owner premium whitelist-list`** — Elenca la whitelist premium.
+- **`/owner premium whitelist-remove`** — Toglie un server dalla whitelist.
+- **`/owner privacy approva`** — Esegue una cancellazione e avvisa.
+- **`/owner privacy richieste`** — Richieste di cancellazione in attesa.
+- **`/owner privacy rifiuta`** — Rifiuta una richiesta.
+- **`/owner rete`** — Blocca server che segnalano male.
+- **`/owner system announce`** — Annuncio a tutti i server.
+- **`/owner system chiave-soccorso`** — Chiave di soccorso dell'owner.
+- **`/owner system eval`** — Esegue codice Python.
+- **`/owner system leave-guild`** — Il bot lascia un server.
+- **`/owner system memory-status`** — Consumo di RAM del processo.
+- **`/owner system richieste-canale`** — Imposta il canale delle richieste.
+- **`/owner system risposte-globali`** — Risposte globali (massimo 20).
+- **`/owner system shell`** — Esegue un comando shell.
 - **`/owner system stats`** — Statistiche globali del bot.
-- **`/owner system storico-vpn`** — Server che l'hanno lasciata passare e suoi IP (VPN).
+- **`/owner system storico-vpn`** — Storico dei server e IP (VPN).
 
 ## owner-radio
 

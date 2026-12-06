@@ -370,8 +370,8 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="list",
-        descrizione="Mostra lo stato premium di tutti i moduli.",
-        sottogruppo=("premium", "Premium: moduli, abbonamenti e whitelist"),
+        descrizione="Stato premium dei moduli.",
+        sottogruppo=("premium", "Moduli e abbonamenti premium"),
     )
     async def premium_list(self, interaction: discord.Interaction) -> None:
         modules = registry.all_modules()
@@ -390,8 +390,8 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="piano",
-        descrizione="Piani: limiti, prezzi, sconti, livelli dati.",
-        sottogruppo=("premium", "Premium: moduli, abbonamenti e whitelist"),
+        descrizione="Limiti, prezzi, sconti e livelli.",
+        sottogruppo=("premium", "Moduli e abbonamenti premium"),
     )
     @app_commands.describe(
         azione="Cosa fare",
@@ -452,8 +452,8 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="toggle",
-        descrizione="Accende o spegne la natura premium di un modulo.",
-        sottogruppo=("premium", "Premium: moduli, abbonamenti e whitelist"),
+        descrizione="Rende premium un modulo, o no.",
+        sottogruppo=("premium", "Moduli e abbonamenti premium"),
     )
     @app_commands.describe(
         module_name="Nome del modulo",
@@ -493,8 +493,8 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="whitelist-add",
-        descrizione="Aggiunge un server alla whitelist premium.",
-        sottogruppo=("premium", "Premium: moduli, abbonamenti e whitelist"),
+        descrizione="Aggiunge un server alla whitelist.",
+        sottogruppo=("premium", "Moduli e abbonamenti premium"),
     )
     @app_commands.describe(
         guild_id="ID del server da aggiungere",
@@ -523,8 +523,8 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="whitelist-remove",
-        descrizione="Rimuove un server dalla whitelist premium.",
-        sottogruppo=("premium", "Premium: moduli, abbonamenti e whitelist"),
+        descrizione="Toglie un server dalla whitelist.",
+        sottogruppo=("premium", "Moduli e abbonamenti premium"),
     )
     @app_commands.describe(guild_id="ID del server da rimuovere")
     async def whitelist_remove(
@@ -547,8 +547,8 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="whitelist-list",
-        descrizione="Elenca i server nella whitelist premium.",
-        sottogruppo=("premium", "Premium: moduli, abbonamenti e whitelist"),
+        descrizione="Elenca la whitelist premium.",
+        sottogruppo=("premium", "Moduli e abbonamenti premium"),
     )
     async def whitelist_list(self, interaction: discord.Interaction) -> None:
         # SPEC.md §3.2: esistevano add/remove ma non un modo per
@@ -575,13 +575,13 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="grant",
-        descrizione="Concede il premium a un server, o crea un codice da riscattare.",
-        sottogruppo=("premium", "Premium: moduli, abbonamenti e whitelist"),
+        descrizione="Dà il premium a un server o crea un codice.",
+        sottogruppo=("premium", "Moduli e abbonamenti premium"),
     )
     @app_commands.describe(
-        module_name="Modulo (vedi premium list) o «tutti»",
+        module_name="Modulo o «tutti»",
         duration="Mensile, annuale o permanente",
-        guild_id="ID del server; vuoto: crea un codice",
+        guild_id="ID server; vuoto: crea un codice",
         utente="Persona a cui dare posti premium",
         posti="Posti (1-10); 0 li toglie tutti",
     )
@@ -668,7 +668,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         "owner",
         nome="revoke",
         descrizione="Revoca l'abbonamento di un modulo.",
-        sottogruppo=("premium", "Premium: moduli, abbonamenti e whitelist"),
+        sottogruppo=("premium", "Moduli e abbonamenti premium"),
     )
     @app_commands.describe(
         guild_id="ID del server",
@@ -698,7 +698,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         "owner",
         nome="subscriptions",
         descrizione="Abbonamenti attivi di un server.",
-        sottogruppo=("premium", "Premium: moduli, abbonamenti e whitelist"),
+        sottogruppo=("premium", "Moduli e abbonamenti premium"),
     )
     @app_commands.describe(guild_id="ID del server")
     async def premium_subscriptions(
@@ -726,8 +726,8 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="status-all",
-        descrizione="Stato premium di tutti i server del bot.",
-        sottogruppo=("premium", "Premium: moduli, abbonamenti e whitelist"),
+        descrizione="Premium di tutti i server.",
+        sottogruppo=("premium", "Moduli e abbonamenti premium"),
     )
     async def premium_status_all(self, interaction: discord.Interaction) -> None:
         # SPEC.md §3.2: esisteva solo l'attiva/disattiva per un
@@ -850,10 +850,10 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="eval",
-        descrizione="Esegue codice Python (con conferma).",
-        sottogruppo=("system", "Sistema: codice, annunci, statistiche"),
+        descrizione="Esegue codice Python.",
+        sottogruppo=("system", "Codice, annunci, statistiche"),
     )
-    @app_commands.describe(code="Il codice Python da eseguire", codice="Codice a 6 cifre dell'app di autenticazione")
+    @app_commands.describe(code="Il codice Python da eseguire", codice="Codice a 6 cifre dell'app")
     async def eval_code(
         self, interaction: discord.Interaction, code: app_commands.Range[str, 1, 4000],
         codice: app_commands.Range[str, 6, 6] | None = None,
@@ -879,10 +879,10 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="shell",
-        descrizione="Esegue un comando shell (con conferma).",
-        sottogruppo=("system", "Sistema: codice, annunci, statistiche"),
+        descrizione="Esegue un comando shell.",
+        sottogruppo=("system", "Codice, annunci, statistiche"),
     )
-    @app_commands.describe(command="Il comando shell da eseguire", codice="Codice a 6 cifre dell'app di autenticazione")
+    @app_commands.describe(command="Il comando shell da eseguire", codice="Codice a 6 cifre dell'app")
     async def shell_command(
         self, interaction: discord.Interaction, command: app_commands.Range[str, 1, 4000],
         codice: app_commands.Range[str, 6, 6] | None = None,
@@ -908,8 +908,8 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="memory-status",
-        descrizione="Mostra il consumo di RAM attuale del processo.",
-        sottogruppo=("system", "Sistema: codice, annunci, statistiche"),
+        descrizione="Consumo di RAM del processo.",
+        sottogruppo=("system", "Codice, annunci, statistiche"),
     )
     async def memory_status(self, interaction: discord.Interaction) -> None:
         from core.memory_guard import memory_guard
@@ -924,8 +924,8 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="panel",
-        descrizione="Pannello per accendere o spegnere i moduli premium.",
-        sottogruppo=("premium", "Premium: moduli, abbonamenti e whitelist"),
+        descrizione="Pannello dei moduli premium.",
+        sottogruppo=("premium", "Moduli e abbonamenti premium"),
     )
     async def premium_panel(self, interaction: discord.Interaction) -> None:
         moduli_premium_capable = [m for m in registry.all_modules() if m.premium_capable]
@@ -945,7 +945,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         "owner",
         nome="utente-add",
         descrizione="Blocca un utente dal bot.",
-        sottogruppo=("blacklist", "Blacklist globale di utenti e server"),
+        sottogruppo=("blacklist", "Blacklist globale"),
     )
     @app_commands.describe(user_id="ID Discord dell'utente", reason="Motivo (facoltativo)")
     async def blacklist_user_add(
@@ -970,8 +970,8 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="utente-remove",
-        descrizione="Toglie un utente dalla blacklist.",
-        sottogruppo=("blacklist", "Blacklist globale di utenti e server"),
+        descrizione="Toglie un utente.",
+        sottogruppo=("blacklist", "Blacklist globale"),
     )
     @app_commands.describe(user_id="ID Discord dell'utente")
     async def blacklist_user_remove(
@@ -999,7 +999,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         "owner",
         nome="utente-list",
         descrizione="Utenti bloccati.",
-        sottogruppo=("blacklist", "Blacklist globale di utenti e server"),
+        sottogruppo=("blacklist", "Blacklist globale"),
     )
     async def blacklist_user_list(self, interaction: discord.Interaction) -> None:
         from core.repositories.blacklist_repo import blacklist_repo
@@ -1015,8 +1015,8 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="server-add",
-        descrizione="Blocca un server (il bot ne esce).",
-        sottogruppo=("blacklist", "Blacklist globale di utenti e server"),
+        descrizione="Blocca un server (il bot esce).",
+        sottogruppo=("blacklist", "Blacklist globale"),
     )
     @app_commands.describe(guild_id="ID del server", reason="Motivo (facoltativo)")
     async def blacklist_guild_add(
@@ -1053,8 +1053,8 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="server-remove",
-        descrizione="Toglie un server dalla blacklist.",
-        sottogruppo=("blacklist", "Blacklist globale di utenti e server"),
+        descrizione="Toglie un server.",
+        sottogruppo=("blacklist", "Blacklist globale"),
     )
     @app_commands.describe(guild_id="ID del server")
     async def blacklist_guild_remove(
@@ -1082,7 +1082,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         "owner",
         nome="server-list",
         descrizione="Server bloccati.",
-        sottogruppo=("blacklist", "Blacklist globale di utenti e server"),
+        sottogruppo=("blacklist", "Blacklist globale"),
     )
     async def blacklist_guild_list(self, interaction: discord.Interaction) -> None:
         from core.repositories.blacklist_repo import blacklist_repo
@@ -1101,8 +1101,8 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="leave-guild",
-        descrizione="Il bot lascia un server (senza bloccarlo).",
-        sottogruppo=("system", "Sistema: codice, annunci, statistiche"),
+        descrizione="Il bot lascia un server.",
+        sottogruppo=("system", "Codice, annunci, statistiche"),
     )
     @app_commands.describe(guild_id="ID del server da cui uscire")
     async def leave_guild(self, interaction: discord.Interaction, guild_id: app_commands.Range[str, 1, 25]) -> None:
@@ -1129,8 +1129,8 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="announce",
-        descrizione="Manda un annuncio a tutti i server.",
-        sottogruppo=("system", "Sistema: codice, annunci, statistiche"),
+        descrizione="Annuncio a tutti i server.",
+        sottogruppo=("system", "Codice, annunci, statistiche"),
     )
     @app_commands.describe(message="Il testo dell'annuncio")
     async def announce(
@@ -1168,7 +1168,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         "owner",
         nome="stats",
         descrizione="Statistiche globali del bot.",
-        sottogruppo=("system", "Sistema: codice, annunci, statistiche"),
+        sottogruppo=("system", "Codice, annunci, statistiche"),
     )
     async def stats(self, interaction: discord.Interaction) -> None:
         from core.memory_guard import memory_guard
@@ -1213,10 +1213,10 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="load",
-        descrizione="Carica un'estensione (es. cogs.moderation.actions).",
-        sottogruppo=("cog", "Carica, scarica e ricarica le estensioni"),
+        descrizione="Carica un'estensione.",
+        sottogruppo=("cog", "Carica, scarica, ricarica estensioni"),
     )
-    @app_commands.describe(extension="Percorso del modulo, es. cogs.moderation.actions", codice="Codice a 6 cifre dell'app di autenticazione")
+    @app_commands.describe(extension="Percorso del modulo", codice="Codice a 6 cifre dell'app")
     async def owner_cog_load(
         self, interaction: discord.Interaction, extension: app_commands.Range[str, 1, 100],
         codice: app_commands.Range[str, 6, 6] | None = None,
@@ -1254,7 +1254,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         "owner",
         nome="unload",
         descrizione="Scarica un'estensione.",
-        sottogruppo=("cog", "Carica, scarica e ricarica le estensioni"),
+        sottogruppo=("cog", "Carica, scarica, ricarica estensioni"),
     )
     @app_commands.describe(extension="Percorso completo del modulo")
     async def owner_cog_unload(self, interaction: discord.Interaction, extension: app_commands.Range[str, 1, 100]) -> None:
@@ -1277,15 +1277,15 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="reload",
-        descrizione="Ricarica un'estensione, anche aggiornandola da GitHub o da un file.",
-        sottogruppo=("cog", "Carica, scarica e ricarica le estensioni"),
+        descrizione="Ricarica o aggiorna un'estensione.",
+        sottogruppo=("cog", "Carica, scarica, ricarica estensioni"),
     )
     @app_commands.describe(
-        extension="Percorso del modulo (obbligatorio con un file)",
+        extension="Percorso del modulo",
         commit="GitHub: «main» o SHA di un commit",
-        file="Un .py o uno .zip con cogs/ e core/",
-        registro="Sì: mostra gli ultimi aggiornamenti",
-        codice="Codice a 6 cifre dell'app di autenticazione (serve per l'aggiornamento da GitHub o da file)",
+        file="Un .py o uno .zip",
+        registro="Sì: ultimi aggiornamenti",
+        codice="Codice a 6 cifre dell'app",
     )
     async def owner_cog_reload(
         self,
@@ -1397,12 +1397,12 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="chiave-soccorso",
-        descrizione="Chiave di soccorso per riprendere il controllo.",
-        sottogruppo=("system", "Sistema: codice, annunci, statistiche"),
+        descrizione="Chiave di soccorso dell'owner.",
+        sottogruppo=("system", "Codice, annunci, statistiche"),
     )
     @app_commands.describe(
         azione="Che cosa fare con la chiave",
-        sostituisci="Sì: sostituisce la chiave già presente",
+        sostituisci="Sì: sostituisce la chiave",
     )
     @app_commands.choices(azione=[
         app_commands.Choice(name="crea", value="crea"),

@@ -1104,8 +1104,8 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 
 ## owner
 
-- **`/owner bureau licence`** — Licence iYokai Desktop d'une personne : état, révocation, limite, offre.
-- **`/owner confidentialité approuver`** — Exécute une demande de suppression et prévient l'utilisateur.
+- **`/owner bureau licence`** — Licence Desktop d'une personne.
+- **`/owner confidentialité approuver`** — Exécute une suppression et prévient.
 - **`/owner confidentialité demandes`** — Demandes de suppression de données en attente.
 - **`/owner confidentialité refuser-demande`** — Refuse une demande et dit pourquoi.
 - **`/owner ia boss-réseau`** — Publie ou clôt le boss de réseau.
@@ -1114,36 +1114,36 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 - **`/owner images-piège`** — Bibliothèque des images piège.
 - **`/owner liste-noire serveur-ajouter`** — Bloque un serveur (le bot en sort).
 - **`/owner liste-noire serveur-listing`** — Serveurs bloqués.
-- **`/owner liste-noire serveur-retirer`** — Retire un serveur de la liste noire.
+- **`/owner liste-noire serveur-retirer`** — Retire un serveur.
 - **`/owner liste-noire utilisateur-ajouter`** — Bloque un utilisateur du bot.
 - **`/owner liste-noire utilisateur-liste`** — Utilisateurs bloqués.
-- **`/owner liste-noire utilisateur-retirer`** — Retire un utilisateur de la liste noire.
-- **`/owner module charger-données`** — Charge une extension (ex. cogs.moderation.actions).
+- **`/owner liste-noire utilisateur-retirer`** — Retire un utilisateur.
+- **`/owner module charger-données`** — Charge une extension.
 - **`/owner module décharger`** — Décharge une extension.
-- **`/owner module recharger`** — Recharge une extension, aussi en la mettant à jour depuis GitHub ou un fichier.
+- **`/owner module recharger`** — Recharge une extension.
 - **`/owner mots-haine`** — Bibliothèque des mots.
 - **`/owner premium abonnements`** — Abonnements actifs d'un serveur.
 - **`/owner premium accorder`** — Accorde le premium à un serveur, ou crée un code à échanger.
-- **`/owner premium basculer`** — Active ou désactive la nature premium d'un module.
+- **`/owner premium basculer`** — Rend un module premium, ou non.
 - **`/owner premium forfait`** — Forfaits : limites, prix, réductions, niveaux donnés.
 - **`/owner premium liste-blanche-ajouter`** — Ajoute un serveur à la liste blanche premium.
 - **`/owner premium liste-blanche-retirer`** — Retire un serveur de la liste blanche premium.
 - **`/owner premium liste-blanche-voir`** — Liste les serveurs de la liste blanche premium.
 - **`/owner premium liste-données`** — Affiche le statut premium de tous les modules.
-- **`/owner premium panneau`** — Panneau pour activer ou désactiver les modules premium.
+- **`/owner premium panneau`** — Panneau des modules premium.
 - **`/owner premium révoquer`** — Révoque l'abonnement d'un module.
 - **`/owner premium situation-tout`** — Statut premium de tous les serveurs du bot.
-- **`/owner réseau`** — Bloque les serveurs qui signalent de façon incorrecte.
+- **`/owner réseau`** — Bloque les serveurs qui signalent mal.
 - **`/owner système annoncer`** — Envoie une annonce à tous les serveurs.
 - **`/owner système clé-secours`** — Clé de secours pour reprendre le contrôle.
-- **`/owner système demandes-salon`** — Définit le salon des demandes (seulement sur le serveur principal).
-- **`/owner système eval`** — Exécute du code Python (avec confirmation).
-- **`/owner système historique-vpn`** — Serveurs qui l'ont laissé passer et ses IP (VPN).
-- **`/owner système quitter-serveur`** — Le bot quitte un serveur (sans le bloquer).
+- **`/owner système demandes-salon`** — Définit le salon des demandes.
+- **`/owner système eval`** — Exécute du code Python.
+- **`/owner système historique-vpn`** — Historique des serveurs et IP (VPN).
+- **`/owner système quitter-serveur`** — Le bot quitte un serveur.
 - **`/owner système réponses-globales`** — Réponses automatiques globales (20 au maximum).
-- **`/owner système shell`** — Exécute une commande shell (avec confirmation).
+- **`/owner système shell`** — Exécute une commande shell.
 - **`/owner système stats`** — Statistiques globales du bot.
-- **`/owner système état-mémoire`** — Affiche la consommation de RAM actuelle du processus.
+- **`/owner système état-mémoire`** — Consommation de RAM du processus.
 
 ## owner-radio
 

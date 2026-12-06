@@ -787,10 +787,10 @@ class VerifyCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="storico-vpn",
-        descrizione="Server che l'hanno lasciata passare e suoi IP (VPN).",
-        sottogruppo=("system", "Sistema: codice, annunci, statistiche"),
+        descrizione="Storico dei server e IP (VPN).",
+        sottogruppo=("system", "Codice, annunci, statistiche"),
     )
-    @app_commands.describe(utente="La persona di cui vedere lo storico (D65)")
+    @app_commands.describe(utente="Di chi vedere lo storico")
     async def storico_vpn(self, interaction: discord.Interaction, utente: discord.User) -> None:
         """Il proprietario del bot vede sempre i nomi dei server; gli admin solo il numero (D65)."""
         if interaction.user.id != config_bot.OWNER_ID:

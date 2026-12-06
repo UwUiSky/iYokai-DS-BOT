@@ -228,8 +228,8 @@ class ImmaginiCog(CogConGruppi, commands.Cog):
     )
     @app_commands.describe(
         azione="Cosa fare",
-        impronta="SHA-256 (o i primi 6 caratteri)",
-        immagine="L'immagine da aggiungere (con aggiungi)",
+        impronta="SHA-256 o primi 6 caratteri",
+        immagine="Immagine da aggiungere",
     )
     @app_commands.choices(azione=AZIONI_LIBRERIA)
     async def libreria(
