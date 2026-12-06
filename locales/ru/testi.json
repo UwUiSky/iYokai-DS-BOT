@@ -8760,5 +8760,7 @@
   "music_quota_riga_uno": "<@{uid}> — {n} трек ({pct}%)",
   "music_quota_riga_piu": "<@{uid}> — {n} треков ({pct}%)",
   "music_file_coda_senza_titolo": "(без названия)",
-  "music_file_coda_in_riproduzione": "Сейчас играет: {voce}"
+  "music_file_coda_in_riproduzione": "Сейчас играет: {voce}",
+  "music_coda_piena": "Очередь заполнена (не более {max} треков). Подождите, пока часть сыграет.",
+  "music_coda_tagliata": "Очередь ограничена {max} треками: не добавлено {n}."
 }

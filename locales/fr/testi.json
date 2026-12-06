@@ -8760,5 +8760,7 @@
   "music_quota_riga_uno": "<@{uid}> — {n} titre ({pct} %)",
   "music_quota_riga_piu": "<@{uid}> — {n} titres ({pct} %)",
   "music_file_coda_senza_titolo": "(sans titre)",
-  "music_file_coda_in_riproduzione": "En cours de lecture : {voce}"
+  "music_file_coda_in_riproduzione": "En cours de lecture : {voce}",
+  "music_coda_piena": "La file est pleine ({max} titres au maximum). Attends que certains soient joués.",
+  "music_coda_tagliata": "La file est limitée à {max} titres : {n} n'ont pas été ajoutés."
 }

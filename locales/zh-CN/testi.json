@@ -8760,5 +8760,7 @@
   "music_quota_riga_uno": "<@{uid}> — {n} 首（{pct}%）",
   "music_quota_riga_piu": "<@{uid}> — {n} 首（{pct}%）",
   "music_file_coda_senza_titolo": "（无标题）",
-  "music_file_coda_in_riproduzione": "正在播放：{voce}"
+  "music_file_coda_in_riproduzione": "正在播放：{voce}",
+  "music_coda_piena": "队列已满（最多 {max} 首）。请等部分曲目播放完。",
+  "music_coda_tagliata": "队列最多 {max} 首：有 {n} 首未添加。"
 }

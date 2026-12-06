@@ -8760,5 +8760,7 @@
   "music_quota_riga_uno": "<@{uid}> — {n} pista ({pct}%)",
   "music_quota_riga_piu": "<@{uid}> — {n} pistas ({pct}%)",
   "music_file_coda_senza_titolo": "(sin título)",
-  "music_file_coda_in_riproduzione": "Reproduciendo: {voce}"
+  "music_file_coda_in_riproduzione": "Reproduciendo: {voce}",
+  "music_coda_piena": "La cola está llena (máximo {max} pistas). Espera a que suenen algunas.",
+  "music_coda_tagliata": "La cola está limitada a {max} pistas: no se añadieron {n}."
 }

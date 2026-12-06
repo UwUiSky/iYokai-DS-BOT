@@ -19,6 +19,7 @@ configurazione (LAVALINK_NODES in core/config.py) in oggetti Python.
 
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass
 from urllib.parse import urlparse
@@ -116,6 +117,20 @@ def build_queue_display(
         righe.append(t("music_coda_altre_tracce", lingua, n=rimanenti))
 
     return "\n".join(righe)
+
+
+def tetto_coda() -> int:
+    """Brani al massimo in una coda (variabile `MUSIC_QUEUE_MAX`, di base 1000; tra 10 e 10000)."""
+    try:
+        valore = int(os.environ.get("MUSIC_QUEUE_MAX", "").strip() or 1000)
+    except ValueError:
+        return 1000
+    return max(10, min(valore, 10_000))
+
+
+def posti_in_coda(attuali: int) -> int:
+    """Quanti brani entrano ancora nella coda (mai negativo)."""
+    return max(0, tetto_coda() - max(0, attuali))
 
 
 MAX_PLAYLIST_TRACKS = 750  # SPEC.md §9.4 — richiesto esplicitamente

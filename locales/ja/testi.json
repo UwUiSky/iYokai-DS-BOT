@@ -8760,5 +8760,7 @@
   "music_quota_riga_uno": "<@{uid}> — {n}曲（{pct}%）",
   "music_quota_riga_piu": "<@{uid}> — {n}曲（{pct}%）",
   "music_file_coda_senza_titolo": "(タイトルなし)",
-  "music_file_coda_in_riproduzione": "再生中：{voce}"
+  "music_file_coda_in_riproduzione": "再生中：{voce}",
+  "music_coda_piena": "キューがいっぱいです（最大{max}曲）。何曲か再生されるまでお待ちください。",
+  "music_coda_tagliata": "キューは最大{max}曲です。{n}曲は追加されませんでした。"
 }

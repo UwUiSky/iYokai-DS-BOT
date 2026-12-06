@@ -88,6 +88,8 @@ from core.music_logic import (
     LavalinkNodeConfig,
     build_progress_bar,
     build_queue_display,
+    posti_in_coda,
+    tetto_coda,
     classify_query,
     format_duration,
     is_safe_local_filename,
@@ -911,9 +913,15 @@ class MusicCog(CogConGruppi, commands.Cog):
             if attesa is not None:
                 player.inactive_timeout = attesa
 
+        posti = posti_in_coda(len(player.queue))  # tetto alla coda intera, oltre a quello della singola playlist
+        if posti <= 0:
+            await rispondi(testo_tradotto("music_coda_piena", lingua, max=tetto_coda()))
+            return False
+        tagliate_tetto = 0
         if isinstance(risultati, wavelink.Playlist):
             tracce_totali = len(risultati)
-            tracce_da_aggiungere = tracce_playlist
+            tagliate_tetto = max(0, len(tracce_playlist) - posti)
+            tracce_da_aggiungere = tracce_playlist[:posti]
             for t in tracce_da_aggiungere:
                 t.extras = {"requester_id": utente_id}  # MUS-036/027/030
             if in_cima:  # MUS-021
@@ -953,6 +961,8 @@ class MusicCog(CogConGruppi, commands.Cog):
                 except Exception:
                     logger.exception("Proposta dell'elenco dei brani non riuscita.")
 
+        if tagliate_tetto:
+            await rispondi(testo_tradotto("music_coda_tagliata", lingua, max=tetto_coda(), n=tagliate_tetto))
         if scartati_8_ore:
             await rispondi(testo_tradotto(
                 "music_video_scartati", await lingua_risposta(guild_id, utente_id), v1=scartati_8_ore

@@ -41,6 +41,14 @@ from core.music_fleet import MusicFleet
 from core.music_nodes import MAIN_KEY, MusicNodeManager, worker_key
 
 
+class _CodaFinta(SimpleNamespace):
+    """Una coda finta con `len()`, come la coda vera di wavelink."""
+
+    def __len__(self) -> int:
+        return 0
+
+
+
 async def _senza_impostazioni(guild_id, key, default=None):
     return default
 
@@ -418,7 +426,7 @@ class _CanaleDelWorker:
         player = SimpleNamespace(
             autoplay=None,
             playing=True,
-            queue=SimpleNamespace(put_wait=AsyncMock(), is_empty=True),
+            queue=_CodaFinta(put_wait=AsyncMock(), is_empty=True),
             node=cls.keywords["nodes"][0],
             set_volume=AsyncMock(),
         )
@@ -1272,7 +1280,7 @@ async def test_playlist_in_cima_mette_le_tracce_in_testa_nello_stesso_ordine(mon
     cog, flotta, canale = _cog_per_play(monkeypatch)
     lista = _playlist([1000, 1000, 1000])
     player = SimpleNamespace(
-        queue=SimpleNamespace(
+        queue=_CodaFinta(
             put_at=lambda pos, t: coda.insert(pos, t), put_wait=AsyncMock(), is_empty=False
         ),
         playing=True,

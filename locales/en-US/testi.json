@@ -8760,5 +8760,7 @@
   "music_quota_riga_uno": "<@{uid}> — {n} track ({pct}%)",
   "music_quota_riga_piu": "<@{uid}> — {n} tracks ({pct}%)",
   "music_file_coda_senza_titolo": "(untitled)",
-  "music_file_coda_in_riproduzione": "Now playing: {voce}"
+  "music_file_coda_in_riproduzione": "Now playing: {voce}",
+  "music_coda_piena": "The queue is full (at most {max} tracks). Wait until some have played.",
+  "music_coda_tagliata": "The queue is limited to {max} tracks: {n} were not added."
 }

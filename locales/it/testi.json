@@ -8760,5 +8760,7 @@
   "music_quota_riga_uno": "<@{uid}> — {n} brano ({pct}%)",
   "music_quota_riga_piu": "<@{uid}> — {n} brani ({pct}%)",
   "music_file_coda_senza_titolo": "(senza titolo)",
-  "music_file_coda_in_riproduzione": "In riproduzione: {voce}"
+  "music_file_coda_in_riproduzione": "In riproduzione: {voce}",
+  "music_coda_piena": "La coda è piena (al massimo {max} brani). Aspetta che ne suonino alcuni.",
+  "music_coda_tagliata": "La coda è limitata a {max} brani: {n} non sono stati aggiunti."
 }

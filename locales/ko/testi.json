@@ -8760,5 +8760,7 @@
   "music_quota_riga_uno": "<@{uid}> — {n}곡 ({pct}%)",
   "music_quota_riga_piu": "<@{uid}> — {n}곡 ({pct}%)",
   "music_file_coda_senza_titolo": "(제목 없음)",
-  "music_file_coda_in_riproduzione": "재생 중: {voce}"
+  "music_file_coda_in_riproduzione": "재생 중: {voce}",
+  "music_coda_piena": "대기열이 가득 찼습니다(최대 {max}곡). 몇 곡이 재생될 때까지 기다려 주세요.",
+  "music_coda_tagliata": "대기열은 최대 {max}곡입니다. {n}곡은 추가되지 않았습니다."
 }

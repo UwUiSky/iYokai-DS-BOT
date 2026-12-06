@@ -8760,5 +8760,7 @@
   "music_quota_riga_uno": "<@{uid}> — {n} Titel ({pct} %)",
   "music_quota_riga_piu": "<@{uid}> — {n} Titel ({pct} %)",
   "music_file_coda_senza_titolo": "(ohne Titel)",
-  "music_file_coda_in_riproduzione": "Läuft gerade: {voce}"
+  "music_file_coda_in_riproduzione": "Läuft gerade: {voce}",
+  "music_coda_piena": "Die Warteschlange ist voll (höchstens {max} Titel). Warte, bis einige gespielt wurden.",
+  "music_coda_tagliata": "Die Warteschlange ist auf {max} Titel begrenzt: {n} wurden nicht hinzugefügt."
 }

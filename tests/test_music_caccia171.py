@@ -409,3 +409,42 @@ def test_frasi_fisse_della_musica_seguono_la_lingua():
     assert "known sites" in site_not_allowed("https://evil.example.com/a", MusicSettings(known_sites_only=True), "en-US")
     assert "minutes" in msg_brano_troppo_lungo("x", 9_000_000, MusicSettings(max_track_minutes=10), "en-US")
     assert t(MSG_QUERY_RIFIUTATA, "en-US").startswith("This search is not valid")
+
+
+# ---------------------------------------------------------------- tetto della coda
+def test_tetto_della_coda_da_variabile(monkeypatch):
+    from core.music_logic import posti_in_coda, tetto_coda
+
+    monkeypatch.delenv("MUSIC_QUEUE_MAX", raising=False)
+    assert tetto_coda() == 1000 and posti_in_coda(990) == 10 and posti_in_coda(1500) == 0
+    monkeypatch.setenv("MUSIC_QUEUE_MAX", "50")
+    assert tetto_coda() == 50
+    monkeypatch.setenv("MUSIC_QUEUE_MAX", "abc")
+    assert tetto_coda() == 1000
+    monkeypatch.setenv("MUSIC_QUEUE_MAX", "1")
+    assert tetto_coda() == 10
+
+
+@pytest.mark.asyncio
+async def test_coda_piena_non_accetta_altri_brani(monkeypatch):
+    import cogs.music.player as player_module
+
+    monkeypatch.setenv("MUSIC_QUEUE_MAX", "10")
+    player = _player_richieste([_t(f"b{n}", 2) for n in range(10)])
+    _c, musica, _i = _prepara(player, monkeypatch)
+    player.channel = SimpleNamespace(id=11, members=[])
+    player.node = SimpleNamespace(identifier="n")
+    monkeypatch.setattr(player_module, "lingua_risposta", AsyncMock(return_value="it"))
+    monkeypatch.setattr(musica, "_cerca", AsyncMock(return_value=([SimpleNamespace(
+        title="nuovo", length=1000, is_stream=False, extras={}, author="a")], player.node)))
+    risposte = []
+
+    async def rispondi(testo):
+        risposte.append(testo)
+
+    from core.music_settings_logic import MusicSettings
+
+    esito = await musica._play_nel_canale(
+        900, 1, "nuovo", False, MusicSettings(), SimpleNamespace(), SimpleNamespace(voice_client=player), 11, rispondi
+    )
+    assert esito is False and "piena" in risposte[0] and len(player.queue) == 10

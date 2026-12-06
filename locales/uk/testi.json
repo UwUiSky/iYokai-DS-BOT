@@ -8759,5 +8759,7 @@
   "music_quota_riga_uno": "<@{uid}> — {n} трек ({pct}%)",
   "music_quota_riga_piu": "<@{uid}> — {n} треків ({pct}%)",
   "music_file_coda_senza_titolo": "(без назви)",
-  "music_file_coda_in_riproduzione": "Зараз грає: {voce}"
+  "music_file_coda_in_riproduzione": "Зараз грає: {voce}",
+  "music_coda_piena": "Черга заповнена (не більше {max} треків). Зачекайте, поки частина зіграє.",
+  "music_coda_tagliata": "Черга обмежена {max} треками: не додано {n}."
 }
