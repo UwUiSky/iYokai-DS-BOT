@@ -22,3 +22,8 @@ dietro `-Firma`; `firma.ps1` legge gli argomenti di `signtool` da `SIGNTOOL_ARGO
 Azure Trusted Signing (proposta iniziale) o un certificato di firma del codice di una autorità riconosciuta. In entrambi
 i casi basta mettere gli argomenti di `signtool` (o il suo sostituto) in `SIGNTOOL_ARGOMENTI` come segreto del flusso di
 lavoro e usare `-Firma`.
+
+## ffmpeg nella build (AU, D161)
+
+`costruisci.ps1` scarica ffmpeg da solo (versione e SHA-256 fissati nello script, GPL, licenza copiata accanto). Va firmato solo
+`iYokaiDesktop.exe` e l'installatore: `ffmpeg.exe` è di terzi e resta com'è. Se lo SHA non coincide la costruzione si ferma.
