@@ -1,0 +1,369 @@
+"""
+core/iyokai_ac_servizio.py
+==========================
+Il punto unico di iYokai AC (D164, D16): tornei, iscrizioni, consenso, ciclo del match, verdetto e coda verso i partner.
+Usato dai comandi, dalle rotte `/api/ac/` e dal giro che svuota la coda. Regole: il verdetto si salva SOLO durante un
+match in corso, di un giocatore atteso e con un consenso valido in quel momento; la segnalazione al partner parte SOLO se
+la persona ha accettato anche l'invio e il partner è configurato dall'owner nel `.env` (mai nel codice); il payload ha i dati minimi.
+Funzioni coperte: SPEC D.17 (#108)
+Dipende da: core/iyokai_ac_logic.py, core/repositories/tornei_repo.py
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+import time
+
+import aiohttp
+import discord
+
+from core import ac_registrazioni_servizio as registrazioni
+from core import iyokai_ac_logic as logica
+from core.iyokai_ac_logic import ErroreAC
+from core.repositories.tornei_repo import tornei_repo as repo
+from core.web_panel_logic import LimiteFrequenza
+
+logger = logging.getLogger("iyokai.ac")
+
+TEMPO_INVIO = 10  # secondi
+MAX_RISPOSTA = 4096
+
+
+def _partner(ambiente=None) -> dict:
+    return logica.partner_configurati(os.environ if ambiente is None else ambiente)
+
+
+# ---------------------------------------------------------------- tornei
+async def crea_torneo(guild_id: int, organizzatore_id: int, nome: str, gioco: str, regole: str = "", partner: str | None = None,
+                      privato: bool = False, ambiente=None):
+    """`partner`: le chiavi (separate da virgole) scelte fra quelle configurate dall'owner; un torneo privato può non averne."""
+    nome, gioco = logica.pulisci(nome, logica.MAX_NOME), logica.pulisci(gioco, logica.MAX_GIOCO)
+    regole = logica.pulisci_documento(regole)
+    if not nome or not gioco:
+        raise ErroreAC("ac_nome_vuoto")
+    chiavi = logica.chiavi_partner_valide(partner)
+    if chiavi is None or any(c not in _partner(ambiente) for c in chiavi):
+        raise ErroreAC("ac_partner_non_configurato")
+    if await repo.conta_tornei_server(guild_id) >= logica.MAX_TORNEI_PER_SERVER:
+        raise ErroreAC("ac_troppi_tornei", massimo=logica.MAX_TORNEI_PER_SERVER)
+    documenti = {"regolamento": regole} if regole else {}
+    return await repo.crea_torneo(guild_id=guild_id, organizzatore_id=organizzatore_id, nome=nome, gioco=gioco, regole=regole,
+                                  privato=privato, partner=chiavi, documenti=documenti, versione=logica.versione_documenti(documenti))
+
+
+async def imposta_documento(torneo_id: int, guild_id: int, tipo: str, testo: str):
+    """EULA, contratti, privacy o regolamento DEL SERVER per quel torneo. Cambiare un documento cambia la versione: serve un nuovo consenso."""
+    riga = await torneo_del_server(torneo_id, guild_id)
+    tipo = (tipo or "").strip().lower()
+    if tipo not in logica.DOCUMENTI:
+        raise ErroreAC("ac_documento_sconosciuto", elenco=", ".join(logica.DOCUMENTI))
+    documenti = dict(json.loads(riga["documenti"]) if isinstance(riga["documenti"], str) else riga["documenti"])
+    documenti[tipo] = logica.pulisci_documento(testo)
+    await repo.imposta_documenti(torneo_id, documenti, logica.versione_documenti(documenti))
+    return await repo.torneo(torneo_id)
+
+
+# ---------------------------------------------------------------- codice del torneo
+_tentativi_codice = LimiteFrequenza(5, 600)  # sbagliati, per persona
+_tentativi_codice_ip = LimiteFrequenza(20, 600)  # sbagliati, per indirizzo
+
+
+def _piena(limite: LimiteFrequenza, chiave: str) -> bool:
+    """Il limite è già raggiunto (senza contare un colpo in più)."""
+    colpi = limite._colpi.get(chiave)
+    return bool(colpi) and sum(1 for c in colpi if c > time.monotonic() - limite.finestra) >= limite.massimo
+
+
+async def crea_codice(torneo_id: int, guild_id: int, user_id: int, ore: int = logica.VALIDITA_CODICE_ORE[2]) -> str:
+    """Un codice nuovo per il torneo (lo danno gli admin al briefing). Si vede una volta sola: nel database resta l'impronta."""
+    await torneo_del_server(torneo_id, guild_id)
+    minimo, massimo, _ = logica.VALIDITA_CODICE_ORE
+    ore = max(minimo, min(massimo, ore))
+    for _ in range(5):
+        codice = logica.nuovo_codice()
+        if await repo.crea_codice(torneo_id, logica.impronta_codice(logica.normalizza_codice(codice)), user_id, ore):
+            return codice
+    raise ErroreAC("ac_codice_non_creato")
+
+
+async def entra_con_codice(user_id: int, codice: object, indirizzo: str = "") -> dict:
+    """
+    Con il codice la persona si iscrive e riceve i documenti di QUEL torneo. Limiti sui tentativi sbagliati (per persona e per
+    indirizzo); la risposta è la stessa per «codice sbagliato», «scaduto» e «torneo chiuso».
+    """
+    if _piena(_tentativi_codice, str(user_id)) or (indirizzo and _piena(_tentativi_codice_ip, indirizzo)):
+        raise ErroreAC("ac_troppi_tentativi")
+    normalizzato = logica.normalizza_codice(codice)
+    torneo = await repo.torneo_dal_codice(logica.impronta_codice(normalizzato)) if normalizzato else None
+    if torneo is None:
+        _tentativi_codice.consenti(str(user_id))
+        if indirizzo:
+            _tentativi_codice_ip.consenti(indirizzo)
+        raise ErroreAC("ac_codice_non_valido")
+    if await repo.conta_iscritti(torneo["id"]) >= logica.MAX_ISCRITTI and not await repo.e_iscritto(torneo["id"], user_id):
+        raise ErroreAC("ac_torneo_pieno")
+    await repo.iscrivi(torneo["id"], user_id)
+    return {"torneo": torneo, "dichiarazione": dichiarazione(torneo)}
+
+
+async def torneo_del_server(torneo_id: int, guild_id: int):
+    """Il torneo, o ErroreAC `ac_torneo_sconosciuto` (uguale per «non esiste» e «è di un altro server»)."""
+    riga = await repo.torneo(torneo_id)
+    if riga is None or riga["guild_id"] != guild_id:
+        raise ErroreAC("ac_torneo_sconosciuto")
+    return riga
+
+
+_PASSAGGI = {("bozza", "aperto"), ("aperto", "chiuso"), ("bozza", "chiuso")}
+
+
+async def imposta_stato(torneo_id: int, guild_id: int, stato: str):
+    riga = await torneo_del_server(torneo_id, guild_id)
+    if (riga["stato"], stato) not in _PASSAGGI:
+        raise ErroreAC("ac_stato_non_valido")
+    await repo.imposta_stato_torneo(torneo_id, stato)
+    return await repo.torneo(torneo_id)
+
+
+async def iscrivi(torneo_id: int, guild_id: int, user_id: int) -> bool:
+    riga = await torneo_del_server(torneo_id, guild_id)
+    if riga["stato"] != "aperto":
+        raise ErroreAC("ac_torneo_non_aperto")
+    if await repo.conta_iscritti(torneo_id) >= logica.MAX_ISCRITTI:
+        raise ErroreAC("ac_torneo_pieno")
+    return await repo.iscrivi(torneo_id, user_id)
+
+
+async def ritira(torneo_id: int, guild_id: int, user_id: int) -> bool:
+    await torneo_del_server(torneo_id, guild_id)
+    return await repo.ritira(torneo_id, user_id)
+
+
+# ---------------------------------------------------------------- consenso (per modulo e per sessione, con scadenza)
+def _documenti(torneo) -> dict:
+    return json.loads(torneo["documenti"]) if isinstance(torneo["documenti"], str) else dict(torneo["documenti"])
+
+
+def _ambiente(ambiente=None):
+    return os.environ if ambiente is None else ambiente
+
+
+def dichiarazione(torneo, ambiente=None, modulo: str = logica.MODULO_TORNEI) -> dict:
+    """
+    Tutto ciò che la persona legge PRIMA di accettare: i documenti di quel server/torneo, cosa si raccoglie (`raccolta`: i dati del `modulo`;
+    `raccolta_moduli`: quelli di ogni modulo), cosa NON si prende, chi riceve i dati e quali moduli sono disponibili.
+    """
+    configurati = _partner(ambiente)
+    return {
+        "versione": torneo["versione_informativa"], "raccolta": list(logica.DATI_PER_MODULO[modulo]),
+        "raccolta_moduli": {m: list(d) for m, d in logica.DATI_PER_MODULO.items()},
+        "moduli_disponibili": [m for m in logica.MODULI if logica.modulo_disponibile(m, _ambiente(ambiente))], "non_rileva": list(logica.NON_RILEVA),
+        "partner": [configurati[c].nome for c in torneo["partner"] if c in configurati], "privato": torneo["privato"],
+        "giorni": logica.GIORNI_CONSERVAZIONE, "documenti": _documenti(torneo), "moduli": list(logica.MODULI),
+        "durata": {"minima": logica.DURATA_MIN, "massima": logica.DURATA_MAX, "predefinita": logica.DURATA_PREDEFINITA},
+    }
+
+
+async def accetta_consenso(user_id: int, torneo_id: int, versione: str, invio_partner: bool, guild_id: int | None = None,
+                           modulo: str = logica.MODULO_TORNEI, durata_minuti: int = logica.DURATA_PREDEFINITA, ambiente=None):
+    """
+    La persona ha letto i documenti di quella `versione` e accende il `modulo` per `durata_minuti`. Serve essere iscritti a un torneo
+    aperto e la versione deve essere quella attuale (altrimenti ha visto un testo vecchio). Registra versione di ogni documento,
+    cosa si raccoglie, durata e scadenza. `invio_partner` conta solo se il torneo ha partner configurati.
+    """
+    if modulo not in logica.MODULI:
+        raise ErroreAC("ac_modulo_sconosciuto")
+    if not logica.modulo_disponibile(modulo, _ambiente(ambiente)):
+        raise ErroreAC("ac_modulo_non_disponibile")
+    durata_minuti = logica.durata_valida(durata_minuti)
+    torneo = await repo.torneo(torneo_id)
+    if torneo is None or (guild_id is not None and torneo["guild_id"] != guild_id):
+        raise ErroreAC("ac_torneo_sconosciuto")
+    if torneo["stato"] != "aperto":
+        raise ErroreAC("ac_torneo_non_aperto")
+    if not await repo.e_iscritto(torneo_id, user_id):
+        raise ErroreAC("ac_non_iscritto")
+    if versione != torneo["versione_informativa"]:
+        raise ErroreAC("ac_informativa_cambiata")
+    cosa = [logica.COSA_RACCOLTA]
+    if invio_partner and any(c in _partner(ambiente) for c in torneo["partner"]):
+        cosa.append(logica.COSA_INVIO_PARTNER)
+    riga = await repo.aggiungi_consenso(user_id, torneo_id, modulo, versione, logica.impronte_documenti(_documenti(torneo)), "accetta",
+                                        cosa + [f"modulo:{modulo}"] + [f"raccolta:{d}" for d in logica.DATI_PER_MODULO[modulo]], durata_minuti)
+    return {"cosa": cosa, "scade_il": riga["scade_il"]}
+
+
+async def revoca_consenso(user_id: int, torneo_id: int, modulo: str = logica.MODULO_TORNEI) -> bool:
+    """Revoca (una riga in più): il modulo si spegne subito. False se non c'era un consenso da revocare."""
+    torneo = await repo.torneo(torneo_id)
+    ultimo = await repo.ultimo_consenso(user_id, torneo_id, modulo)
+    if torneo is None or ultimo is None or ultimo["azione"] != "accetta":
+        return False
+    await repo.aggiungi_consenso(user_id, torneo_id, modulo, ultimo["versione"], {}, "revoca", [], 0)
+    return True
+
+
+async def stato_consenso(user_id: int, torneo, modulo: str = logica.MODULO_TORNEI) -> dict:
+    """`valido` (con la scadenza) o `da_dare` (mai dato, revocato, scaduto o testo cambiato)."""
+    ultimo = await repo.ultimo_consenso(user_id, torneo["id"], modulo)
+    valido = logica.consenso_valido(ultimo, torneo["versione_informativa"])
+    return {"stato": "valido" if valido else "da_dare", "scade_il": ultimo["scade_il"].isoformat() if valido else None}
+
+
+# ---------------------------------------------------------------- match
+async def crea_match(torneo_id: int, guild_id: int, nome: str, giocatori: list[int]):
+    torneo = await torneo_del_server(torneo_id, guild_id)
+    if torneo["stato"] != "aperto":
+        raise ErroreAC("ac_torneo_non_aperto")
+    nome = logica.pulisci(nome, logica.MAX_NOME)
+    giocatori = list(dict.fromkeys(giocatori))[: logica.MAX_GIOCATORI_MATCH]
+    if not nome or len(giocatori) < 2:
+        raise ErroreAC("ac_match_dati")
+    if await repo.conta_match(torneo_id) >= logica.MAX_MATCH_PER_TORNEO:
+        raise ErroreAC("ac_troppi_match", massimo=logica.MAX_MATCH_PER_TORNEO)
+    for g in giocatori:
+        if not await repo.e_iscritto(torneo_id, g):
+            raise ErroreAC("ac_giocatore_non_iscritto", utente=str(g))
+    return await repo.crea_match(torneo_id, nome, giocatori)
+
+
+async def _match_del_server(match_id: int, guild_id: int):
+    match = await repo.match(match_id)
+    torneo = await repo.torneo(match["torneo_id"]) if match else None
+    if match is None or torneo["guild_id"] != guild_id:
+        raise ErroreAC("ac_match_sconosciuto")
+    return match, torneo
+
+
+async def inizia_match(match_id: int, guild_id: int):
+    """Il match parte solo se OGNI giocatore atteso ha un consenso valido adesso del modulo `tornei` (l'anti-cheat è un altro modulo); altrimenti non parte e si dice chi manca."""
+    match, torneo = await _match_del_server(match_id, guild_id)
+    if torneo["stato"] != "aperto" or match["stato"] != "programmato":
+        raise ErroreAC("ac_match_stato")
+    mancanti = [str(g) for g in await repo.giocatori_match(match_id)
+                if not logica.consenso_valido(await repo.ultimo_consenso(g, torneo["id"], logica.MODULO_TORNEI), torneo["versione_informativa"])]
+    if mancanti:
+        raise ErroreAC("ac_consensi_mancanti", elenco=", ".join(f"<@{m}>" for m in mancanti[:10]), n=len(mancanti))
+    if not await repo.cambia_stato_match(match_id, "programmato", "in_corso"):
+        raise ErroreAC("ac_match_stato")
+    return await repo.match(match_id)
+
+
+async def chiudi_match(match_id: int, guild_id: int):
+    match, torneo = await _match_del_server(match_id, guild_id)
+    if not await repo.cambia_stato_match(match_id, "in_corso", "chiuso"):
+        raise ErroreAC("ac_match_stato")
+    await registrazioni.richieste_del_regolamento(match, torneo)  # se il regolamento chiede la registrazione per questo turno
+    return await repo.match(match_id)
+
+
+# ---------------------------------------------------------------- verdetto
+async def registra_verdetto(user_id: int, dati: object, ambiente=None) -> dict:
+    """
+    Il verdetto dal programma. Rifiutato (e NIENTE si salva) se: il match non è in corso, la persona non è tra i giocatori,
+    il consenso non c'è o è stato revocato o ha una versione vecchia. Se sospetto e c'è il consenso all'invio, mette in coda la segnalazione.
+    """
+    verdetto = logica.leggi_verdetto(dati)
+    match = await repo.match(verdetto.match_id)
+    if match is None or match["stato"] != "in_corso" or user_id not in await repo.giocatori_match(match["id"]):
+        raise ErroreAC("ac_match_non_attivo")
+    torneo = await repo.torneo(match["torneo_id"])
+    if torneo is None or torneo["stato"] != "aperto":
+        raise ErroreAC("ac_match_non_attivo")
+    consenso = await repo.ultimo_consenso(user_id, torneo["id"], logica.MODULO_ANTICHEAT)
+    if not logica.consenso_valido(consenso, torneo["versione_informativa"]):
+        raise ErroreAC("ac_consenso_mancante")
+    riga = await repo.salva_verdetto(match_id=match["id"], user_id=user_id, segnali=list(verdetto.segnali), esito=verdetto.esito,
+                                     versione_client=verdetto.versione_client)
+    segnalazioni = []
+    if verdetto.esito == "sospetto" and torneo["partner"] and logica.consenso_invio(consenso, torneo["versione_informativa"]):
+        payload = logica.payload_partner(torneo_id=torneo["id"], match_id=match["id"], user_id=user_id, verdetto=verdetto,
+                                         versione_informativa=torneo["versione_informativa"])
+        configurati = _partner(ambiente)
+        for chiave in torneo["partner"]:  # solo i partner di QUESTO torneo
+            if chiave not in configurati:
+                logger.warning("Segnalazione non inviata: il partner %s del torneo %s non è configurato nel .env.", chiave, torneo["id"])
+            segnalazioni.append(await repo.accoda_segnalazione(riga["id"], user_id, chiave, payload,
+                                                               "in_coda" if chiave in configurati else "non_configurato"))
+    return {"verdetto": riga, "torneo": torneo, "match": match, "segnalazioni": segnalazioni, "esito": verdetto.esito}
+
+
+# ---------------------------------------------------------------- coda verso i partner
+async def invia_http(partner: logica.Partner, corpo: bytes, firma: str) -> None:
+    """Un POST all'indirizzo configurato dall'owner. Niente redirect, tempo e risposta limitati. Solleva se non è 2xx."""
+    intestazioni = {"Content-Type": "application/json", "X-iYokai-Firma": f"sha256={firma}", "User-Agent": "iYokai-AC"}
+    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=TEMPO_INVIO)) as sessione:
+        async with sessione.post(partner.url, data=corpo, headers=intestazioni, allow_redirects=False) as risposta:
+            await risposta.content.read(MAX_RISPOSTA)
+            if not 200 <= risposta.status < 300:
+                raise RuntimeError(f"stato {risposta.status}")
+
+
+async def svuota_coda(invia=invia_http, ambiente=None) -> dict[str, int]:
+    """Un giro della coda. Prima di ogni invio si ricontrolla il consenso: se è stato revocato la segnalazione si annulla e il payload si svuota."""
+    partner = _partner(ambiente)
+    conto = {"inviate": 0, "errori": 0, "annullate": 0, "non_configurate": 0}
+    for riga in await repo.segnalazioni_da_inviare():
+        verdetto_torneo = await _torneo_della_segnalazione(riga)
+        consenso = await repo.ultimo_consenso(riga["user_id"], verdetto_torneo["id"], logica.MODULO_ANTICHEAT) if verdetto_torneo else None
+        if verdetto_torneo is None or riga["partner"] not in verdetto_torneo["partner"] \
+                or not logica.consenso_invio(consenso, verdetto_torneo["versione_informativa"]):
+            await repo.esito_segnalazione(riga["id"], "annullata", "consenso revocato")
+            conto["annullate"] += 1
+            continue
+        destinazione = partner.get(riga["partner"])
+        if destinazione is None:
+            logger.warning("Segnalazione %s: partner non configurato, non invio.", riga["id"])
+            await repo.esito_segnalazione(riga["id"], "non_configurato", "partner non configurato")
+            conto["non_configurate"] += 1
+            continue
+        payload = riga["payload"] if isinstance(riga["payload"], dict) else json.loads(riga["payload"])
+        corpo, firma = logica.corpo_firmato(payload, destinazione.segreto)
+        try:
+            await invia(destinazione, corpo, firma)
+        except Exception as errore:  # noqa: BLE001 - rete del partner: si riprova con una pausa
+            tentativi = riga["tentativi"] + 1
+            finale = tentativi >= logica.MAX_TENTATIVI
+            await repo.esito_segnalazione(riga["id"], "errore" if finale else "in_coda", type(errore).__name__,
+                                          logica.attesa_secondi(tentativi))
+            conto["errori"] += 1
+            logger.info("Invio al partner %s fallito (%s).", riga["partner"], type(errore).__name__)
+            continue
+        await repo.esito_segnalazione(riga["id"], "inviata")
+        conto["inviate"] += 1
+    return conto
+
+
+async def _torneo_della_segnalazione(riga):
+    ver = await repo._pool.fetchrow(
+        "SELECT t.* FROM ac_verdetti v JOIN tornei_match m ON m.id = v.match_id JOIN tornei t ON t.id = m.torneo_id WHERE v.id = $1",
+        riga["verdetto_id"])
+    return ver
+
+
+# ---------------------------------------------------------------- avviso all'owner e diritti della persona
+async def avvisa_sospetto(bot, testo: str) -> bool:
+    """Il verdetto sospetto all'owner: nel canale `AC_ALERT_CHANNEL_ID` se c'è, altrimenti in privato. Nessuna menzione."""
+    try:
+        canale_id = int(os.environ.get("AC_ALERT_CHANNEL_ID", "0") or 0)
+    except ValueError:
+        canale_id = 0
+    canale = bot.get_channel(canale_id) if canale_id else None
+    if canale is not None:
+        try:
+            await canale.send(testo[:2000], allowed_mentions=discord.AllowedMentions.none())
+            return True
+        except discord.HTTPException:
+            logger.warning("Avviso AC non inviato nel canale.", exc_info=True)
+    from core.avvisi_owner import manda_dm_owner
+
+    return await manda_dm_owner(bot, testo)
+
+
+async def cancella_miei_dati(user_id: int) -> int:
+    """Il diritto di cancellare: toglie verdetti e segnalazioni e revoca ogni consenso ancora valido."""
+    for c in await repo.consensi_persona(user_id, 200):
+        await revoca_consenso(user_id, c["torneo_id"], c["modulo"])
+    return await repo.cancella_dati_ac_persona(user_id)
