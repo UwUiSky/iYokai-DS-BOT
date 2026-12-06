@@ -49,7 +49,7 @@ def _chiavi(tmp_path, nome="chiave"):
     return privata, firma_rilascio.pubblica_di(privata)
 
 
-def _pubblica(tmp_path, privata, versione="0.2.0", canale="stabile", minima=None, contenuto=b"MZ installatore " * 100):
+def _pubblica(tmp_path, privata, versione="0.2.0", canale="stabile", minima=None, contenuto=b"MZ installatore " * 100, authenticode=False):
     """Una build finta, il suo rilascio firmato e la cartella dei rilasci pronta (come la copierebbe l'owner)."""
     dist = tmp_path / f"dist-{versione}"
     dist.mkdir(exist_ok=True)
@@ -64,7 +64,7 @@ def _pubblica(tmp_path, privata, versione="0.2.0", canale="stabile", minima=None
     radice = tmp_path / "rilasci"
     firma_rilascio.cmd_rilascio(SimpleNamespace(
         versione=versione, canale=canale, minima=minima, installatore=str(setup), integrita=str(dist / "integrita.json"),
-        uscita=str(radice), nota=["it=Novità", "en-US=News"], privata=None,
+        uscita=str(radice), nota=["it=Novità", "en-US=News"], privata=None, authenticode=authenticode,
     ))
     return radice, integrita
 
@@ -343,3 +343,12 @@ def test_ospita_ffmpeg_controlla_lo_sha_e_scrive_l_elenco(tmp_path):
     assert elenco[0]["sha256"] == c["ffmpegSha256"] and all(rilasci._voce_file_valida(v) for v in elenco)  # noqa: SLF001
     # un file già presente ma diverso da quello fissato non si ripubblica
     assert ospita_ffmpeg.main(argv, scarica_file=buono) == 1
+
+
+def test_il_flag_authenticode_finisce_nel_manifesto_firmato(tmp_path, privata):
+    for flag in (False, True):
+        cartella = tmp_path / str(flag)
+        cartella.mkdir()
+        radice, _ = _pubblica(cartella, privata, authenticode=flag)
+        stato = rilasci.leggi_stato(radice, rilasci.chiave_da_testo(privata.pubblica))
+        assert stato.correnti["stabile"].manifesto.get("authenticode", False) is flag

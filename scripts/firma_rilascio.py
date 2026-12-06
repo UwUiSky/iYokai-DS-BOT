@@ -6,7 +6,7 @@ Lo strumento dell'owner per firmare i rilasci di iYokai Desktop (AG, D163, #108)
 costruzione, MAI sul server: la chiave privata non sta nel repository né sul server.
   genera-chiavi --privata FILE [--scrivi-pubblica FILE.py]   crea la coppia (una volta); stampa solo la chiave pubblica
   integrita CARTELLA --versione X.Y.Z                         firma l'elenco dei file installati (prima dell'installatore)
-  rilascio --versione X.Y.Z --canale stabile --installatore FILE --integrita FILE --uscita CARTELLA [--minima X.Y.Z] [--nota it=testo]
+  rilascio --versione X.Y.Z --canale stabile --installatore FILE --integrita FILE --uscita CARTELLA [--minima X.Y.Z] [--nota it=testo] [--authenticode]
 La chiave privata si legge da `--privata FILE` o dalla variabile `IYOKAI_CHIAVE_PRIVATA` (base64): mai dalla riga di comando,
 mai stampata. Il file della chiave si crea con permessi solo del proprietario e si rifiuta dentro un repository git.
 Funzioni coperte: SPEC D.16 (#108)
@@ -148,6 +148,8 @@ def cmd_rilascio(args) -> None:
             "sha256": sha256_file(copia), "dimensione": copia.stat().st_size,
         }],
     }
+    if args.authenticode:  # l'installatore è firmato con Authenticode: il programma lo controlla prima di lanciarlo
+        manifesto["authenticode"] = True
     privata = carica_privata(args.privata)
     scrivi_firmato(uscita / args.canale, "manifesto", manifesto, privata)
     scrivi_firmato(uscita / "storico", f"{args.versione}-{args.canale}", manifesto, privata)
@@ -174,6 +176,7 @@ def main(argv=None) -> None:
     r.add_argument("--integrita", required=True)
     r.add_argument("--uscita", required=True)
     r.add_argument("--nota", action="append")
+    r.add_argument("--authenticode", action="store_true")
     r.add_argument("--privata")
     r.set_defaults(f=cmd_rilascio)
     args = ap.parse_args(argv)
