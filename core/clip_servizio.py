@@ -115,12 +115,31 @@ async def _prepara_dopo_avvio(bot) -> None:
 
     await attendi_bot_pronto(bot)
     try:
-        if not await leadership.sono_leader(config_bot.DATABASE_URL):
-            return
+        leader = await leadership.sono_leader(config_bot.DATABASE_URL)
     except Exception:
-        logger.warning("Archivio clip: leadership non verificabile, salto la preparazione.")
+        logger.warning("Archivio clip: leadership non verificabile, leggo solo il canale salvato.")
+        leader = False
+    if leader:
+        await prepara_archivio(bot)
         return
-    await prepara_archivio(bot)
+    await _leggi_archivio_salvato()
+
+
+async def _leggi_archivio_salvato(tentativi: int = 10, attesa: float = 30.0) -> None:
+    """Un processo che non è il leader non crea niente: legge l'ID che il leader ha salvato (anche se arriva dopo)."""
+    global _creato_dal_bot
+    if config_bot.CLIP_ARCHIVIO_CHANNEL_ID:
+        return
+    for numero in range(tentativi):
+        try:
+            salvato = await clip_repo.valore_bot(CHIAVE_ARCHIVIO)
+        except Exception:
+            salvato = None
+        if salvato and salvato.isdigit():
+            _creato_dal_bot = int(salvato)
+            return
+        if numero + 1 < tentativi:
+            await asyncio.sleep(attesa)
 
 
 def avvia_preparazione(bot) -> None:

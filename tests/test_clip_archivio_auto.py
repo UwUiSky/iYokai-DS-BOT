@@ -95,3 +95,17 @@ async def test_errore_di_discord_non_esce(mondo):
     g = _server()
     g.create_text_channel.side_effect = discord.Forbidden(MagicMock(status=403), "no")
     assert await s.prepara_archivio(_bot(g)) == 0
+
+
+async def test_chi_non_e_leader_legge_il_canale_salvato_senza_crearlo(monkeypatch):
+    """Un processo seguace non crea il canale: prende l'ID che il leader ha salvato nel database."""
+    valori = iter([None, "123456789012345678"])
+
+    async def valore_bot(_chiave):
+        return next(valori)
+
+    monkeypatch.setattr(s, "config_bot", SimpleNamespace(CLIP_ARCHIVIO_CHANNEL_ID=0, MAIN_GUILD_ID=GUILD_ID, DATABASE_URL=""))
+    monkeypatch.setattr(s.clip_repo, "valore_bot", valore_bot)
+    monkeypatch.setattr(servizio, "_creato_dal_bot", 0)
+    await s._leggi_archivio_salvato(tentativi=3, attesa=0)
+    assert s.id_archivio() == 123456789012345678
