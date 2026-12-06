@@ -67,8 +67,9 @@ async def test_warn_di_base_risponde_col_riquadro_senza_domande():
     scena = Scena()
     cog = ModerationActionsCog(bot=None)
     await cog.warn.callback(cog, scena.interazione, scena.bersaglio, "Spam ripetuto")
-    scena.interazione.response.send_message.assert_awaited_once()
-    assert "embed" in scena.interazione.response.send_message.await_args.kwargs
+    scena.interazione.response.defer.assert_awaited_once()  # il warn rimanda, poi risponde col seguito
+    scena.interazione.followup.send.assert_awaited_once()
+    assert "embed" in scena.interazione.followup.send.await_args.kwargs
 
 
 async def test_con_compatta_il_warn_e_una_riga():
@@ -76,7 +77,7 @@ async def test_con_compatta_il_warn_e_una_riga():
     scena = Scena()
     cog = ModerationActionsCog(bot=None)
     await cog.warn.callback(cog, scena.interazione, scena.bersaglio, "Spam ripetuto")
-    kw = scena.interazione.response.send_message.await_args.kwargs
+    kw = scena.interazione.followup.send.await_args.kwargs
     assert "embed" not in kw and "Warn" in kw["content"] and "Spam ripetuto" in kw["content"]
 
 
@@ -85,7 +86,7 @@ async def test_cancella_dopo_programma_la_cancellazione(monkeypatch):
     scena = Scena()
     messaggio = MagicMock()
     messaggio.delete = AsyncMock()
-    scena.interazione.original_response = AsyncMock(return_value=messaggio)
+    scena.interazione.followup.send = AsyncMock(return_value=messaggio)  # col seguito il messaggio torna da wait=True
     attese = []
 
     async def _sonno(s):
@@ -129,8 +130,8 @@ async def test_conferma_continua_con_l_interazione_del_tasto(monkeypatch):
     monkeypatch.setattr(ConfermaSanzione, "wait", _clic)
     cog = ModerationActionsCog(bot=None)
     await cog.warn.callback(cog, scena.interazione, scena.bersaglio, "Spam ripetuto")
-    tasto.response.send_message.assert_awaited_once()  # il riquadro del warn esce sull'interazione del tasto
-    assert "embed" in tasto.response.send_message.await_args.kwargs
+    tasto.response.defer.assert_awaited_once()  # il riquadro del warn esce sull'interazione del tasto
+    assert "embed" in tasto.followup.send.await_args.kwargs
 
 
 async def test_alla_conferma_il_livello_si_ricontrolla(monkeypatch):

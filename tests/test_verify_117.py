@@ -45,7 +45,8 @@ async def test_chi_ha_gia_il_ruolo_non_rifa_il_giro(scenario, clean_db):
     await scenario.configura(captcha=False)
     scenario.utente.roles = [scenario.ruolo]
     esito = await scenario.cog.run_checks_and_finalize(scenario.server, scenario.utente, True)
-    assert esito.success and "already" in esito.reason
+    from core.i18n import LINGUE, t
+    assert esito.success and esito.reason in {t("verify_gia_verificato", lingua) for lingua in LINGUE}
     scenario.utente.add_roles.assert_not_called()
     assert await clean_db.fetchval("SELECT count(*) FROM verify_attempts") == 0
 

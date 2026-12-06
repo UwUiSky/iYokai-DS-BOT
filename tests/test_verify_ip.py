@@ -347,6 +347,6 @@ def test_registro_dei_dati_e_nota_di_privacy():
 def test_l_informativa_parla_degli_ip_cifrati():
     from pathlib import Path
 
-    testo = Path("pannello_web/templates/privacy.html").read_text(encoding="utf-8")
+    testo = Path("pannello_web/templates/privacy_it.html").read_text(encoding="utf-8")
     assert "cifrat" in testo and "solo il proprietario del bot" in testo and "30 giorni dopo" in testo
     assert "almeno 3 approvazioni" in testo and "interesse legittimo" in testo
