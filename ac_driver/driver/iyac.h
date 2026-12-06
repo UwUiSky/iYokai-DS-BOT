@@ -6,7 +6,7 @@
  */
 #pragma once
 
-#include <ntddk.h>
+#include <ntifs.h>   /* include ntddk.h; serve per IoGetRequestorProcess, IoThreadToProcess, IoEnumerateDeviceObjectList */
 #include <wdf.h>
 #include <aux_klib.h>
 #include <bcrypt.h>

@@ -2,7 +2,7 @@
  * ac_driver/include/iyac_ioctl.h
  * ==============================
  * Contratto tra il driver iYokai AC e il suo servizio: nomi del device, codici IOCTL e strutture.
- * Si include sia nel driver (ntddk.h prima) sia nel servizio (windows.h e winioctl.h prima).
+ * Si include sia nel driver (ntifs.h prima) sia nel servizio (windows.h e winioctl.h prima).
  * Funzioni coperte: SPEC D.16 (driver di iYokai AC), D165.
  *
  * Regole del contratto (vincolanti, vedi docs/PROGETTO.md e docs/MINACCE.md):
