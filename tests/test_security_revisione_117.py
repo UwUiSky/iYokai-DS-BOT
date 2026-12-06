@@ -450,7 +450,7 @@ async def test_l_avviso_dice_che_i_ruoli_non_sono_stati_tolti(cog, monkeypatch):
     monkeypatch.setattr(quarantena, "ruolo_quarantena", AsyncMock(return_value=q))
     monkeypatch.setattr(modulo, "metti_in_quarantena", quarantena.metti_in_quarantena)
 
-    esito, tolti = await modulo._punish_actor(server, AUTORE_ID, AntiNukeConfig(punish_action="quarantine"), "r")
+    esito, tolti, _ = await modulo._punish_actor(server, AUTORE_ID, AntiNukeConfig(punish_action="quarantine"), "r")
 
     assert "NON" in esito and "ancora potente" in esito and tolti == []
     assert "messo in quarantena" not in esito  # non si dichiara una cosa che non e' successa

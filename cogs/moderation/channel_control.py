@@ -74,6 +74,23 @@ async def _sblocco_in_attesa(guild_id: int, channel_id: int) -> dict | None:
     return None
 
 
+
+async def _senza_permesso_nel_canale(interaction: discord.Interaction, canali) -> bool:
+    """
+    Vero (e risponde) se chi comanda non può gestire uno dei canali scelti.
+    Il permesso vale nel canale, non solo nel server: come per la pulizia dei messaggi.
+    """
+    for canale in canali:
+        permessi = canale.permissions_for(interaction.user)
+        if not (permessi.view_channel and permessi.manage_channels):
+            await interaction.response.send_message(
+                await testo_per(interaction, "channelcontr_non_hai_il_permesso_nel_canale", mention=canale.mention),
+                ephemeral=True,
+            )
+            return True
+    return False
+
+
 class ModerationChannelControlCog(CogConGruppi, commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
@@ -134,6 +151,8 @@ class ModerationChannelControlCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(
                 await testo_per(interaction, "channelcontr_questo_comando_funziona_solo_su"), ephemeral=True
             )
+            return
+        if await _senza_permesso_nel_canale(interaction, [target]):
             return
 
         secondi = None
@@ -211,6 +230,8 @@ class ModerationChannelControlCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(
                 await testo_per(interaction, "channelcontr_questo_comando_funziona_solo_su"), ephemeral=True
             )
+            return
+        if await _senza_permesso_nel_canale(interaction, [target]):
             return
 
         everyone = interaction.guild.default_role
@@ -295,6 +316,8 @@ class ModerationChannelControlCog(CogConGruppi, commands.Cog):
             canali = [target]
         if not canali:
             await interaction.response.send_message(await testo_per(interaction, "channelcontr_slowmode_categoria_vuota"), ephemeral=True)
+            return
+        if await _senza_permesso_nel_canale(interaction, canali):
             return
         guild = interaction.guild
         if secondi_lungo is not None:

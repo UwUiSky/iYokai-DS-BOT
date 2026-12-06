@@ -587,6 +587,10 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
         if reason is None:
             return
 
+        # Gerarchia e ruoli immuni, come per mute e libera: chi sta sotto non libera chi sta sopra.
+        if not await check_can_moderate(interaction, member):
+            return
+
         role_id = await db.get_guild_setting(interaction.guild.id, SETTING_MUTE_ROLE_ID)
         if role_id is None:
             await interaction.response.send_message(

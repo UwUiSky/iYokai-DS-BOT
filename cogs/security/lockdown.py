@@ -100,6 +100,19 @@ async def _manca_il_permesso(interaction: discord.Interaction, ingressi: str | N
     return False
 
 
+
+_CHIAVI_STATO = {
+    "in_corso": "lockdown_st_in_corso",
+    "attivo": "lockdown_st_attivo",
+    "in_riapertura": "lockdown_st_in_riapertura",
+}
+
+
+def _nome_stato(stato: str, lingua: str) -> str:
+    """Lo stato del blocco in lingua; uno sconosciuto si mostra com'è, senza i trattini bassi."""
+    chiave = _CHIAVI_STATO.get(stato)
+    return t(chiave, lingua) if chiave else stato.replace("_", " ")
+
 class SceltaCanali(BaseView):
     """Il menu dei canali da bloccare (fino a 25) con «Blocca» e «Salva come gruppo»."""
 
@@ -394,17 +407,19 @@ class LockdownCog(CogConGruppi, commands.Cog):
             automatico=config.automatico if automatico is None else automatico,
         )
         await lockdown_repo.save_config(guild.id, nuova)
-        await interaction.response.send_message(self._testo_config(nuova), ephemeral=True)
+        await interaction.response.send_message(
+            self._testo_config(nuova, await lingua_interazione(interaction)), ephemeral=True
+        )
 
     @staticmethod
-    def _testo_config(c) -> str:
-        ruoli = ", ".join(f"<@&{r}>" for r in c.ruoli_avviso) or "nessuno"
-        categorie = ", ".join(f"<#{x}>" for x in c.categorie_escluse) or "nessuna"
-        return (
-            f"**Ruoli avvisati**: {ruoli}\n**Categorie escluse**: {categorie}\n"
-            f"**Sblocco automatico**: {f'dopo {c.sblocco_auto_minuti} minuti' if c.sblocco_auto_minuti else 'no'}\n"
-            f"**Moderazione riservata durante il panico**: {'si' if c.solo_proprietario else 'no'}\n"
-            f"**Parte da solo dopo un attacco**: {'si' if c.automatico else 'no'}"
+    def _testo_config(c, lingua: str) -> str:
+        ruoli = ", ".join(f"<@&{r}>" for r in c.ruoli_avviso) or t("lockdown_cfg_nessuno", lingua)
+        categorie = ", ".join(f"<#{x}>" for x in c.categorie_escluse) or t("lockdown_cfg_nessuna", lingua)
+        si_no = lambda v: t("lockdown_cfg_si" if v else "lockdown_cfg_no", lingua)  # noqa: E731
+        sblocco = t("lockdown_cfg_dopo_minuti", lingua, n=c.sblocco_auto_minuti) if c.sblocco_auto_minuti else t("lockdown_cfg_no", lingua)
+        return t(
+            "lockdown_cfg_testo", lingua, ruoli=ruoli, categorie=categorie, sblocco=sblocco,
+            riservata=si_no(c.solo_proprietario), auto=si_no(c.automatico),
         )[:1900]
 
     @comando_di_gruppo(
@@ -419,18 +434,19 @@ class LockdownCog(CogConGruppi, commands.Cog):
     async def _mostra_stato(self, interaction: discord.Interaction, *, con_scelte: bool) -> None:
         stato = await lockdown_repo.get_stato(interaction.guild.id)
         config = await lockdown_repo.get_config(interaction.guild.id)
+        lingua = await lingua_interazione(interaction)
         if stato is None:
-            riga = "**Il server non e' bloccato.**"
+            riga = t("lockdown_stato_non_bloccato", lingua)
         else:
-            nome = "panico" if stato.tipo == TIPO_PANICO else "blocco totale"
-            riga = (
-                f"**Attivo: {nome}** ({stato.stato.replace('_', ' ')}) dal "
-                f"<t:{int(stato.avviato_il.timestamp())}:f>, avviato da <@{stato.avviato_da}>."
+            nome = t("lockdown_nome_panico" if stato.tipo == TIPO_PANICO else "lockdown_nome_blocco", lingua)
+            riga = t(
+                "lockdown_stato_attivo", lingua, nome=nome, stato=_nome_stato(stato.stato, lingua),
+                dal=f"<t:{int(stato.avviato_il.timestamp())}:f>", chi=f"<@{stato.avviato_da}>",
             )
             if stato.finisce_il is not None:
-                riga += f" Si riapre <t:{int(stato.finisce_il.timestamp())}:R>."
+                riga += t("lockdown_stato_si_riapre", lingua, quando=f"<t:{int(stato.finisce_il.timestamp())}:R>")
         await interaction.response.send_message(
-            (f"{riga}\n\n{self._testo_config(config)}" if con_scelte else riga)[:2000],
+            (f"{riga}\n\n{self._testo_config(config, lingua)}" if con_scelte else riga)[:2000],
             ephemeral=True,
             allowed_mentions=discord.AllowedMentions.none(),
         )

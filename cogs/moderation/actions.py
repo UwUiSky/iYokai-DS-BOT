@@ -338,6 +338,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
         interaction = await conferma_sanzione(interaction, member, "warn", reason, livello=Livello.MOD)
         if interaction is None:
             return
+        await interaction.response.defer()  # caso, registro chat e archivio possono superare i 3 secondi
 
         case_number = await moderation_repo.create_case(
             guild_id=interaction.guild.id,
@@ -353,7 +354,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             "⚠️ Warn", discord.Color.yellow(), member, interaction.user, reason, case_number,
             lingua=await lingua_risposta(interaction.guild.id, pubblica=True),
         )
-        await invia_esito(interaction, embed, seguito=False)
+        await invia_esito(interaction, embed, seguito=True)
         dm_embed = await moderation_dm.costruisci(
             interaction.guild, "warn", titolo="⚠️ Warn", colore=discord.Color.yellow(), moderatore=interaction.user,
             motivo=reason, caso=case_number,
@@ -1049,13 +1050,14 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             )
             return
 
+        await interaction.response.defer()  # dopo i controlli: l'azione e il caso possono superare i 3 secondi
         try:
             await member.timeout(
                 datetime.timedelta(seconds=duration_seconds),
                 reason=reason,
             )
         except discord.HTTPException:
-            await interaction.response.send_message(
+            await interaction.followup.send(
                 await testo_per(interaction, "actions_non_sono_riuscito_mettere_in"),
                 ephemeral=True,
             )
@@ -1084,7 +1086,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             extra_field=(t("modact_durata", lingua_t), format_duration(duration_seconds, lingua_t)),
             lingua=lingua_t,
         )
-        await invia_esito(interaction, embed, seguito=False)
+        await invia_esito(interaction, embed, seguito=True)
         dm_embed = await moderation_dm.costruisci(
             interaction.guild, "timeout", titolo="🔇 Timeout", colore=discord.Color.dark_orange(), moderatore=interaction.user,
             motivo=reason, caso=case_number, durata_s=duration_seconds,
@@ -1106,6 +1108,9 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
         self, interaction: discord.Interaction, member: discord.Member
     ) -> None:
         if not await ensure_module_enabled(interaction, MODULE_ACTIONS):
+            return
+        # Come gli altri comandi: chi sta sotto non toglie il timeout a chi sta sopra.
+        if not await check_can_moderate(interaction, member):
             return
 
         try:

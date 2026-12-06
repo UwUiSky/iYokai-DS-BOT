@@ -37,6 +37,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from datetime import datetime
+from typing import NamedTuple
 
 import discord
 from discord import app_commands
@@ -158,21 +159,33 @@ def _replace(settings: SecuritySettings, **overrides) -> SecuritySettings:
     return SecuritySettings(**dati)
 
 
+class EsitoPunizione(NamedTuple):
+    """Cosa è successo all'autore: testo per il caso e l'avviso, ruoli tolti, e se il potere è stato fermato."""
+
+    testo: str
+    ruoli_tolti: list[int]
+    fermato: bool  # vero solo se ban, espulsione, quarantena completa o ruoli tolti (anche con il ripiego) sono riusciti
+
+
 async def _punish_actor(
     guild: discord.Guild, actor_id: int, config: AntiNukeConfig, reason: str
-) -> tuple[str, list[int]]:
+) -> EsitoPunizione:
     """
     Punisce l'autore. Restituisce (descrizione di cosa è stato fatto, per
-    il log e l'avviso; ID dei ruoli tolti, per il caso e il rilascio).
+    il log e l'avviso, nella lingua del server; ID dei ruoli tolti, per il
+    caso e il rilascio; se l'autore è stato davvero fermato: da lì dipende
+    l'avviso alla rete di server).
     """
+    lingua = await lingua_risposta(guild.id, pubblica=True)
     if guild.owner_id == actor_id:
-        return "nessuna azione: l'autore è il proprietario del server", []
+        return EsitoPunizione(t("antinuke_esito_proprietario", lingua), [], False)
 
     member = guild.get_member(actor_id)
     if member is None:
-        return "nessuna azione: l'autore non è (più) un membro del server", []
+        return EsitoPunizione(t("antinuke_esito_non_membro", lingua), [], False)
 
     reason = reason[:MAX_MOTIVO]
+    nome = str(member)
 
     if config.punish_action == "ban":
         try:
@@ -180,30 +193,31 @@ async def _punish_actor(
                 guild, member, reason=reason, delete_message_seconds=0,
                 principale=lambda: member.ban(reason=reason, delete_message_seconds=0),
             )
-            return f"{member} bannato", []
+            return EsitoPunizione(t("antinuke_esito_bannato", lingua, nome=nome), [], True)
         except discord.HTTPException:
-            return f"tentativo di ban di {member} fallito (permessi insufficienti?)", []
+            return EsitoPunizione(t("antinuke_esito_ban_fallito", lingua, nome=nome), [], False)
 
     if member.bot:
         # Il ruolo di un bot è gestito da Discord e non si può
         # togliere: un bot che fa danni va tolto dal server.
         try:
             await bot_roles.espelli(member, reason=reason)
-            return f"bot {member} espulso", []
+            return EsitoPunizione(t("antinuke_esito_bot_espulso", lingua, nome=nome), [], True)
         except discord.HTTPException:
-            return f"tentativo di espellere il bot {member} fallito (permessi insufficienti?)", []
+            return EsitoPunizione(t("antinuke_esito_bot_fallito", lingua, nome=nome), [], False)
 
     if config.punish_action == "quarantine":
         esito = await metti_in_quarantena(member, reason, togli_ruoli=True)
         if esito.completo:
-            return f"{member} messo in quarantena (ruoli tolti: {len(esito.ruoli_tolti)})", esito.ruoli_tolti
+            return EsitoPunizione(
+                t("antinuke_esito_quarantena", lingua, nome=nome, n=len(esito.ruoli_tolti)), esito.ruoli_tolti, True
+            )
         if esito.in_quarantena:
             # Il ruolo c'e' ma i poteri no: non e' una quarantena, e chi legge lo deve sapere.
-            return await _ripiego(
-                member, config, reason,
-                f"⚠️ {member} ha il ruolo di quarantena ma i suoi ruoli NON sono stati tolti: "
-                "l'autore è ancora potente (il mio ruolo è sotto il suo?)",
-            ), []
+            testo, fermato = await _ripiego(
+                member, config, reason, t("antinuke_esito_quarantena_parziale", lingua, nome=nome), lingua
+            )
+            return EsitoPunizione(testo, [], fermato)
         # Senza ruolo di quarantena (permesso mancante) si toglie comunque il potere.
 
     # I ruoli gestiti da Discord (es. Server Booster) non si possono
@@ -212,35 +226,37 @@ async def _punish_actor(
     tolti = [ruolo.id for ruolo in member.roles if not ruolo.managed and not ruolo.is_default()]
     try:
         await bot_roles.imposta_ruoli(member, ruoli_gestiti, reason=reason)
-        return f"tutti i ruoli rimossi da {member}", tolti
+        return EsitoPunizione(t("antinuke_esito_ruoli_tolti", lingua, nome=nome), tolti, True)
     except discord.HTTPException:
-        return await _ripiego(
-            member, config, reason,
-            f"tentativo di rimuovere i ruoli di {member} fallito (permessi insufficienti?): "
-            "l'autore è ancora potente",
-        ), []
+        testo, fermato = await _ripiego(
+            member, config, reason, t("antinuke_esito_ruoli_falliti", lingua, nome=nome), lingua
+        )
+        return EsitoPunizione(testo, [], fermato)
 
 
-async def _ripiego(member: discord.Member, config: AntiNukeConfig, reason: str, fallimento: str) -> str:
+async def _ripiego(
+    member: discord.Member, config: AntiNukeConfig, reason: str, fallimento: str, lingua: str
+) -> tuple[str, bool]:
     """
     Quarantena o ruoli tolti non hanno tolto il potere: se il server l'ha
     scelto (`/admin-sicurezza-antinuke punish-action ripiego:`) si espelle o si banna.
-    Restituisce cosa è successo davvero, per il caso e l'avviso.
+    Restituisce (cosa è successo davvero, se il ripiego ha fermato l'autore).
     """
     scelta = config.ripiego_quarantena
     if scelta not in ("kick", "ban"):
-        return fallimento
+        return fallimento, False
+    nome = str(member)
     try:
         if scelta == "ban":
             await bot_roles.banna(
                 member.guild, member, reason=reason, delete_message_seconds=0,
                 principale=lambda: member.ban(reason=reason, delete_message_seconds=0),
             )
-            return f"{fallimento} — ripiego: {member} bannato"
+            return t("antinuke_esito_ripiego_bannato", lingua, fallimento=fallimento, nome=nome), True
         await bot_roles.espelli(member, reason=reason)
-        return f"{fallimento} — ripiego: {member} espulso"
+        return t("antinuke_esito_ripiego_espulso", lingua, fallimento=fallimento, nome=nome), True
     except discord.HTTPException:
-        return f"{fallimento} — ripiego ({scelta}) fallito anche lui"
+        return t("antinuke_esito_ripiego_fallito", lingua, fallimento=fallimento, scelta=scelta), False
 
 
 def _finestra_recupero(categoria: str, config: AntiNukeConfig) -> int:
@@ -1007,7 +1023,7 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
                 return  # stesso attacco, gia' fermato: niente caso, DM o avviso in piu'
             # La punizione non tiene (quarantena tolta a mano, ruoli tornati): si ripete,
             # sullo stesso caso. I ruoli tolti adesso si aggiungono a quelli gia' registrati.
-            esito, tolti = await _punish_actor(guild, actor_id, settings.anti_nuke, reason=reason)
+            esito, tolti, _ = await _punish_actor(guild, actor_id, settings.anti_nuke, reason=reason)
             await security_repo.extend_nuke_case(
                 guild.id, episodio.case_number, esito, tuple(tolti)
             )
@@ -1016,9 +1032,9 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
             )
             return
 
-        esito, tolti = await _punish_actor(guild, actor_id, settings.anti_nuke, reason=reason)
+        esito, tolti, fermato = await _punish_actor(guild, actor_id, settings.anti_nuke, reason=reason)
         dettaglio = f"{detail_suffix} — {quanti} — {esito}"
-        if not esito.startswith("nessuna azione") and not esito.startswith("tentativo"):
+        if fermato:
             # VER-025: l'autore di un nuke è un account da fermare ovunque (mai proprietari né bot: lo controlla la rete)
             rete_protezione.avvia_compromesso(self.bot, actor_id, guild.id, escludi={guild.id})
         await security_repo.log_action(guild.id, f"nuke_{category}", actor_id, dettaglio)

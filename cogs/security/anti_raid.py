@@ -936,12 +936,13 @@ class AntiRaidCog(CogConGruppi, commands.Cog):
         if not is_raid(tuple(violazioni)):
             return
 
+        # Chi manda messaggi ai nuovi arrivati (benvenuto privato) sta
+        # zitto finché dura il raid. Si segna SUBITO dopo la lettura, senza
+        # un await in mezzo: due ingressi insieme non sono entrambi «il primo».
         primo_del_raid = not raid_in_corso(guild.id, now)
+        segna_raid(guild.id, now)
         if primo_del_raid:
             await self._livello_al_raid(settings_base, livello, now)
-        # Chi manda messaggi ai nuovi arrivati (benvenuto privato) sta
-        # zitto finché dura il raid.
-        segna_raid(guild.id, now)
 
         azione = r.lockdown_action
         riuscita = await self._azione_raid(guild, member, azione)

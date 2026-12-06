@@ -225,6 +225,30 @@ async def test_softban_dm_non_recapitato_lo_dice_al_moderatore():
     assert scena.chiamate.index("ban") < scena.chiamate.index("unban")
 
 
+@pytest.mark.parametrize("nome", ("warn", "timeout"))
+async def test_warn_e_timeout_chiamano_defer_prima_del_lavoro_lento(nome, monkeypatch):
+    """MOD1 voce 7: il caso, il registro chat e l'archivio possono superare i 3 secondi."""
+    scena = Scena()
+    scena._registra(scena.bersaglio.timeout, "timeout")
+    originale = moderation_repo.create_case
+
+    async def _caso(*args, **kwargs):
+        scena.chiamate.append("caso")
+        return await originale(*args, **kwargs)
+
+    monkeypatch.setattr(moderation_repo, "create_case", _caso)
+    cog = ModerationActionsCog(bot=None)
+    if nome == "warn":
+        await cog.warn.callback(cog, scena.interazione, scena.bersaglio, "Spam ripetuto")
+    else:
+        await cog.timeout.callback(cog, scena.interazione, scena.bersaglio, "Spam ripetuto", "10m")
+
+    assert scena.chiamate[0] == "defer"
+    assert scena.chiamate.index("defer") < scena.chiamate.index("caso")
+    scena.interazione.response.send_message.assert_not_awaited()
+    assert scena.interazione.followup.send.await_count >= 1  # l'esito esce dal seguito
+
+
 @pytest.mark.parametrize("nome", ("timeout", "mute-role"))
 async def test_timeout_e_mute_errore_http_gestito_senza_caso(nome):
     scena = Scena()
@@ -232,7 +256,7 @@ async def test_timeout_e_mute_errore_http_gestito_senza_caso(nome):
         scena.bersaglio.timeout.side_effect = _errore_http(400)
         cog = ModerationActionsCog(bot=None)
         await cog.timeout.callback(cog, scena.interazione, scena.bersaglio, "Spam ripetuto", "10m")
-        risposta = scena.interazione.response.send_message.call_args
+        risposta = scena.interazione.followup.send.call_args
     else:
         scena.server.get_role.return_value = fake_role(role_id=88, name="Muted")
         await db.set_guild_setting(ID_SERVER, "mute_role_id", 88)

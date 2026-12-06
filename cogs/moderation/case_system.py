@@ -1052,6 +1052,10 @@ class ModerationCaseSystemCog(CogConGruppi, commands.Cog):
                 await testo_per(interaction, "casesystem_il_caso_non_esiste_non", case_number=case_number), ephemeral=True
             )
             return
+        # Un moderatore non si toglie i warn da solo: li toglie un altro (il proprietario del server sì).
+        if caso.user_id == interaction.user.id and interaction.user.id != interaction.guild.owner_id:
+            await interaction.response.send_message(await testo_per(interaction, "casesystem_warn_tuoi_non_li_togli"), ephemeral=True)
+            return
         if not await moderation_repo.revoke_case(interaction.guild.id, case_number, interaction.user.id):
             await interaction.response.send_message(await testo_per(interaction, "casesystem_questo_warn_gia_stato_tolto"), ephemeral=True)
             return
