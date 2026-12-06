@@ -78,7 +78,7 @@ async def _sblocco_in_attesa(guild_id: int, channel_id: int) -> dict | None:
 async def _senza_permesso_nel_canale(interaction: discord.Interaction, canali) -> bool:
     """
     Vero (e risponde) se chi comanda non può gestire uno dei canali scelti.
-    Il permesso vale nel canale, non solo nel server: come /clear.
+    Il permesso vale nel canale, non solo nel server: come per la pulizia dei messaggi.
     """
     for canale in canali:
         permessi = canale.permissions_for(interaction.user)
