@@ -562,7 +562,7 @@ REGISTRO: tuple[TabellaDati, ...] = (
        colonne_utente=("user_id",), utente="cancella", esporta=True),
     _t("clip", "Clip caricate da iYokai Desktop: titolo, gioco e gli ID del messaggio nel canale archivio (il video sta su Discord)",
        colonne_utente=("user_id",), utente="cancella", esporta=True,
-       nota="Il file è un allegato nel canale archivio del server del bot: la cancellazione dei dati toglie anche il messaggio quando il bot è acceso."),
+       nota="Il file è un allegato nel canale archivio del server del bot: cancellare i dati toglie le righe, il messaggio resta nell'archivio finché non lo si toglie (pagina della clip o a mano)."),
     _t("clip_condivisioni", "Clip condivise in un server (ID dei messaggi del bot)",
        colonna_server="guild_id", utente="nessuna", esporta=False),
     _t("clip_segnalazioni", "Segnalazioni «qualità troppo bassa» sulle clip (una per persona)",

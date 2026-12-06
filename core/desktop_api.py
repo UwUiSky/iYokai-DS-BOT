@@ -6,6 +6,7 @@ token è del programma e si conserva solo come impronta), limite di richieste pe
 massimo di 8 KB. Ogni rotta dichiara l'ambito che serve (`base`, `staff`) e le uniche rotte senza token sono quelle
 dell'accoppiamento con codice breve. Ciò che il programma vede passa dai permessi veri della persona nel server.
 Funzioni coperte: SPEC D.1, D.5-D.10 (#108)
+Le clip (D159, `/api/desktop/clip…`) passano da core/clip_servizio.py e core/clip_connettori.py.
 Dipende da: core/desktop_logic.py, core/desktop_staff.py, core/desktop_dispositivi.py, core/repositories/desktop_repo.py, core/panel_bridge.py
 """
 
@@ -19,12 +20,18 @@ from datetime import datetime, timezone
 import discord
 from aiohttp import web
 
+from core import clip_bottone, clip_connettori, clip_logic
+from core import clip_servizio as clip
+from core import desktop_clip
 from core import desktop_logic as logica
 from core import desktop_staff as staff
 from core import hub_streamer_servizio as hub_streamer
 from core.desktop_dispositivi import avvisa_nuovo_dispositivo
 from core.desktop_eventi import vede_il_canale
 from core.ai_testi_logic import LINGUE
+from core.config import config as config_bot
+from core.i18n import lingua_risposta
+from core.repositories.clip_repo import clip_repo
 from core.repositories.desktop_repo import desktop_repo
 from core.repositories.main_radio_repo import main_radio_repo
 from core.repositories.user_app_repo import user_app_repo
@@ -49,6 +56,17 @@ def _json(dati, stato: int = 200) -> web.Response:
 
 def _errore(stato: int, codice: str) -> web.Response:
     return _json({"errore": codice}, stato)
+
+
+def _intero_id(valore) -> int | None:
+    """Un ID di Discord dal JSON (numero o testo di cifre), o None."""
+    if isinstance(valore, bool) or not isinstance(valore, (int, str)):
+        return None
+    try:
+        numero = int(valore)
+    except ValueError:
+        return None
+    return numero if 0 < numero < 2**63 else None
 
 
 def _intero(testo: str | None, predefinito: int, minimo: int, massimo: int) -> int:
@@ -83,6 +101,8 @@ def registra_rotte(app: web.Application, *, bot, ip, url_pannello: str, ponte, a
     limite_streamer = LimiteFrequenza(30, 60)  # hub degli streamer (D158): per persona
     limite_cerca = LimiteFrequenza(1, 2)  # la ricerca: una ogni 2 secondi per persona
     limite_ritiro = LimiteFrequenza(30, 60)  # letture dell'esito, per indirizzo
+    limite_clip = LimiteFrequenza(20, 60)  # clip (D159): elenco, condivisione, rimozione, per persona
+    caricamenti_in_corso: set[int] = set()  # una sola clip alla volta a persona
 
     def protetta(gestore, ambito: str = logica.AMBITO_BASE, *, conta_limite: bool = True):
         """
@@ -370,6 +390,135 @@ def registra_rotte(app: web.Application, *, bot, ip, url_pannello: str, ponte, a
         dati = hub_streamer.guarda(request.query.get("piattaforma", ""), request.query.get("canale", ""), url_pannello)
         return _json(dati) if dati else _errore(400, "dati_non_validi")
 
+    # ------------------------------------------------------------ clip (D159)
+    STATO_CLIP = {
+        clip.ARCHIVIO_SPENTO: 503, clip.ARCHIVIO_NON_RAGGIUNGIBILE: 502, clip.SOTTO_CARICO: 503, clip.NON_RIMOSSA: 502,
+        clip_logic.ERR_VUOTA: 400, clip_logic.ERR_TROPPO_GRANDE: 413, clip_logic.ERR_TIPO: 415,
+        clip_logic.ERR_LIMITE_GIORNO: 429, clip_logic.ERR_LIMITE_GLOBALE: 429, clip_logic.ERR_TROPPE_CLIP: 409,
+        desktop_clip.RICHIESTA_NON_VALIDA: 400, clip.CLIP_SCONOSCIUTA: 404, clip.SERVER_SCONOSCIUTO: 404,
+        clip.CANALE_SCONOSCIUTO: 404, clip.NESSUN_PERMESSO: 403, clip.BOT_SENZA_PERMESSI: 403, clip.POLITICA: 403, clip.BLOCCATO: 403,
+    }
+
+    # Le parole che il programma già traduce (contratto con CL1): clip_spenta, clip_limite, permesso_negato.
+    PAROLA_CLIP = {
+        clip.ARCHIVIO_SPENTO: "clip_spenta", clip_logic.ERR_LIMITE_GIORNO: "clip_limite", clip_logic.ERR_LIMITE_GLOBALE: "clip_limite",
+        clip_logic.ERR_TROPPE_CLIP: "clip_limite", clip.NESSUN_PERMESSO: "permesso_negato", clip.POLITICA: "permesso_negato",
+        clip.BLOCCATO: "permesso_negato",
+    }
+
+    def _errore_clip(exc: clip.ErroreClip | str) -> web.Response:
+        codice = exc if isinstance(exc, str) else exc.codice
+        return _errore(STATO_CLIP.get(codice, 400), PAROLA_CLIP.get(codice, codice))
+
+    def _clip_json(riga) -> dict:
+        return {
+            "codice": riga["codice"], "titolo": riga["titolo"], "gioco": riga["gioco"], "durata": riga["durata_s"],
+            "dimensione": riga["dimensione"], "tipo": riga["tipo"], "quando": riga["created_at"].isoformat(),
+            "link": clip.pagina_clip(url_pannello, riga["codice"]) or None,
+            "segnalazioni": riga["segnalazioni"] if "segnalazioni" in riga.keys() else 0,
+        }
+
+    async def _clip_mia(request: web.Request):
+        """La clip dell'indirizzo, solo se è della persona (le altre non si distinguono da quelle che non ci sono)."""
+        codice = request.match_info["id"]
+        riga = await clip_repo.per_codice(codice) if clip_logic.codice_valido(codice) else None
+        return riga if riga is not None and riga["user_id"] == request[CHIAVE_UTENTE] else None
+
+    def _consenti_clip(request: web.Request) -> web.Response | None:
+        return None if limite_clip.consenti(str(request[CHIAVE_UTENTE])) else _errore(429, "troppe_richieste")
+
+    async def clip_elenco(request: web.Request) -> web.Response:
+        if (rifiuto := _consenti_clip(request)) is not None:
+            return rifiuto
+        righe = await clip_repo.elenco_utente(request[CHIAVE_UTENTE])
+        return _json({
+            "clip": [_clip_json(r) for r in righe], "attiva": bool(config_bot.CLIP_ARCHIVIO_CHANNEL_ID),
+            "massimo": clip_logic.MAX_BYTE, "limiti": {"al_giorno": clip_logic.LIMITE_UTENTE_GIORNO, "tenute": clip_logic.MAX_CLIP_UTENTE},
+        })
+
+    async def clip_carica(request: web.Request) -> web.Response:
+        utente = request[CHIAVE_UTENTE]
+        if (rifiuto := _consenti_clip(request)) is not None:
+            return rifiuto
+        archivio_id = config_bot.CLIP_ARCHIVIO_CHANNEL_ID
+        canale = clip.canale_archivio(bot, archivio_id)
+        if canale is None:
+            return _errore_clip(clip.ARCHIVIO_SPENTO if not archivio_id else clip.ARCHIVIO_NON_RAGGIUNGIBILE)
+        massimo = min(clip_logic.MAX_BYTE, canale.guild.filesize_limit)
+        if request.content_length is None:
+            return _errore(411, "lunghezza_mancante")
+        if request.content_length > massimo + desktop_clip.MARGINE_CORPO:
+            return _errore(413, clip_logic.ERR_TROPPO_GRANDE)
+        if (tetto := await clip.limiti_utente(utente)) is not None:  # prima di leggere un solo byte
+            return _errore_clip(tetto)
+        if utente in caricamenti_in_corso:
+            return _errore(429, "caricamento_in_corso")
+        caricamenti_in_corso.add(utente)
+        ricevuta = None
+        try:
+            ricevuta = await desktop_clip.ricevi(request, massimo)
+            riga = await clip.archivia(
+                bot, archivio_id, utente, ricevuta.percorso, ricevuta.dimensione, ricevuta.tipo, ricevuta.titolo, ricevuta.gioco,
+                ricevuta.durata_s,
+            )
+        except clip.ErroreClip as exc:
+            return _errore_clip(exc)
+        finally:
+            caricamenti_in_corso.discard(utente)
+            if ricevuta is not None:
+                desktop_clip.togli_file(ricevuta.percorso)  # subito dopo il caricamento su Discord
+        return _json(_clip_json(riga), 201)
+
+    async def clip_destinazioni(request: web.Request) -> web.Response:
+        if (rifiuto := _consenti_clip(request)) is not None:
+            return rifiuto
+        return _json({"server": await clip.destinazioni(bot, request[CHIAVE_UTENTE], config_bot.CLIP_ARCHIVIO_CHANNEL_ID)})
+
+    async def clip_condividi(request: web.Request) -> web.Response:
+        if (rifiuto := _consenti_clip(request)) is not None:
+            return rifiuto
+        riga = await _clip_mia(request)
+        if riga is None:
+            return _errore(404, clip.CLIP_SCONOSCIUTA)
+        dati = await _corpo_json(request)
+        server_id, canale_id = (_intero_id((dati or {}).get(k)) for k in ("server", "canale"))
+        if dati is None or server_id is None or canale_id is None:
+            return _errore(400, desktop_clip.RICHIESTA_NON_VALIDA)
+        lingua = await lingua_risposta(server_id, pubblica=True)
+        didascalia = clip_bottone.didascalia(riga, f"<@{request[CHIAVE_UTENTE]}>", clip.pagina_clip(url_pannello, riga["codice"]), lingua)
+        try:
+            esito = await clip.condividi(
+                bot, riga, request[CHIAVE_UTENTE], server_id, canale_id, archivio_id=config_bot.CLIP_ARCHIVIO_CHANNEL_ID,
+                didascalia=didascalia, vista=clip_bottone.vista_clip(riga["id"], lingua),
+            )
+        except clip.ErroreClip as exc:
+            return _errore_clip(exc)
+        return _json({"esito": "ok", **esito})
+
+    async def clip_social(request: web.Request) -> web.Response:
+        """Gli account social dove la persona potrà mandare le clip da sola: stato e motivo di ognuno (tutti spenti per ora)."""
+        if (rifiuto := _consenti_clip(request)) is not None:
+            return rifiuto
+        return _json({"social": await clip_connettori.elenco(request[CHIAVE_UTENTE])})
+
+    async def clip_social_scollega(request: web.Request) -> web.Response:
+        if (rifiuto := _consenti_clip(request)) is not None:
+            return rifiuto
+        piattaforma = request.match_info["id"]
+        if piattaforma not in clip_connettori.CONNETTORI or not await clip_connettori.scollega(request[CHIAVE_UTENTE], piattaforma):
+            return _errore(404, "social_non_collegato")
+        return _json({"esito": "ok"})
+
+    async def clip_rimuovi(request: web.Request) -> web.Response:
+        if (rifiuto := _consenti_clip(request)) is not None:
+            return rifiuto
+        riga = await _clip_mia(request)
+        if riga is None:
+            return _errore(404, clip.CLIP_SCONOSCIUTA)
+        if not await clip.rimuovi(bot, riga):
+            return _errore(502, clip.NON_RIMOSSA)
+        return _json({"esito": "ok"})
+
     # ------------------------------------------------------------ radio (pubblica)
     async def radio(request: web.Request) -> web.Response:
         tracce, stato = await main_radio_repo.list_tracks(), await main_radio_repo.get_state()
@@ -396,3 +545,10 @@ def registra_rotte(app: web.Application, *, bot, ip, url_pannello: str, ponte, a
     app.router.add_post("/api/desktop/streamer/preferiti", protetta(streamer_preferiti))
     app.router.add_delete("/api/desktop/streamer/preferiti", protetta(streamer_preferiti))
     app.router.add_get("/api/desktop/streamer/guarda", protetta(streamer_guarda))
+    app.router.add_get("/api/desktop/clip", protetta(clip_elenco))
+    app.router.add_post("/api/desktop/clip", protetta(clip_carica))
+    app.router.add_get("/api/desktop/clip/destinazioni", protetta(clip_destinazioni))
+    app.router.add_post("/api/desktop/clip/{id}/condividi", protetta(clip_condividi))
+    app.router.add_get("/api/desktop/clip/social", protetta(clip_social))
+    app.router.add_delete("/api/desktop/clip/social/{id}", protetta(clip_social_scollega))
+    app.router.add_delete("/api/desktop/clip/{id}", protetta(clip_rimuovi))

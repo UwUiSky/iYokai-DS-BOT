@@ -8481,5 +8481,17 @@
   "clip_bottone_qualita": "画質が低すぎる",
   "clip_non_trovata": "このクリップはもう存在しません。",
   "clip_qualita_gia": "このクリップはすでに報告済みです。報告数: {n}",
-  "clip_qualita_risposta": "画質が低すぎることを記録しました（報告数: {n}）。\n\nクリップを作る人へのヒント:\n- クリップを短くすると、画質に回せる容量が増えます。\n- フレームレートを下げます（60ではなく30）。\n- 利用できるようになったら、自分のチャンネル（YouTube）に動画をアップロードしてください。Discordの100MB制限はありません。"
+  "clip_qualita_risposta": "画質が低すぎることを記録しました（報告数: {n}）。\n\nクリップを作る人へのヒント:\n- クリップを短くすると、画質に回せる容量が増えます。\n- フレームレートを下げます（60ではなく30）。\n- 利用できるようになったら、自分のチャンネル（YouTube）に動画をアップロードしてください。Discordの100MB制限はありません。",
+  "pw_clip_non_trovata_titolo": "クリップが見つかりません",
+  "pw_clip_non_trovata": "このクリップは存在しないか、削除されました。",
+  "pw_clip_err_rimozione": "今はクリップを削除できませんでした。しばらくしてからもう一度お試しください。",
+  "pw_clip_anteprima": "{s_autore} のクリップ。ゲーム: {s_gioco}",
+  "pw_clip_autore_ignoto": "ユーザー",
+  "pw_clip_rimossa_titolo": "クリップを削除しました",
+  "pw_clip_rimossa": "クリップはアーカイブと共有先のサーバーから削除されました。",
+  "pw_clip_di_autore": "{s_autore} のクリップ",
+  "pw_clip_gioco": "ゲーム: {s_gioco}",
+  "pw_clip_browser": "お使いのブラウザではこの動画を再生できません。",
+  "pw_clip_non_disponibile": "動画は現在利用できません。しばらくしてからもう一度お試しください。",
+  "pw_clip_rimuovi": "クリップを削除"
 }

@@ -186,6 +186,10 @@ CSP_HUB = (
 )
 
 
+# La pagina di una clip (CL2, D159): solo qui il video della CDN di Discord; niente script, niente riquadri.
+CSP_CLIP = CSP.replace("default-src 'none';", "default-src 'none'; media-src https://cdn.discordapp.com https://media.discordapp.net;", 1)
+SCHEDA_CLIP = re.compile(r"^/clip/[a-z0-9]{1,40}$")
+
 # La scheda di un ticket carica un solo script dello stesso sito (tempo reale, TKT-085) e parla solo con il sito (D127).
 CSP_TICKET = CSP.replace("default-src 'none';", "default-src 'none'; script-src 'self'; connect-src 'self';", 1)
 SCHEDA_TICKET = re.compile(r"^/server/\d{1,20}/ticket/\d{1,10}$")

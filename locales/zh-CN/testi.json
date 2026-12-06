@@ -8481,5 +8481,17 @@
   "clip_bottone_qualita": "画质太低",
   "clip_non_trovata": "这个剪辑已不存在。",
   "clip_qualita_gia": "你已经反馈过这个剪辑。目前共 {n} 条反馈。",
-  "clip_qualita_risposta": "谢谢，已记录画质太低（反馈数：{n}）。\n\n给制作剪辑的人的建议：\n- 把剪辑做短一些，这样能留出更多空间给画质；\n- 降低帧率（用 30 而不是 60）；\n- 功能开放后，把视频上传到自己的频道（YouTube），那里没有 Discord 的 100 MB 限制。"
+  "clip_qualita_risposta": "谢谢，已记录画质太低（反馈数：{n}）。\n\n给制作剪辑的人的建议：\n- 把剪辑做短一些，这样能留出更多空间给画质；\n- 降低帧率（用 30 而不是 60）；\n- 功能开放后，把视频上传到自己的频道（YouTube），那里没有 Discord 的 100 MB 限制。",
+  "pw_clip_non_trovata_titolo": "未找到剪辑",
+  "pw_clip_non_trovata": "这个剪辑不存在或已被删除。",
+  "pw_clip_err_rimozione": "现在无法删除剪辑，请稍后再试。",
+  "pw_clip_anteprima": "{s_autore} 的剪辑。游戏：{s_gioco}",
+  "pw_clip_autore_ignoto": "某位用户",
+  "pw_clip_rimossa_titolo": "剪辑已删除",
+  "pw_clip_rimossa": "剪辑已从存档和分享过的服务器中删除。",
+  "pw_clip_di_autore": "{s_autore} 的剪辑",
+  "pw_clip_gioco": "游戏：{s_gioco}",
+  "pw_clip_browser": "你的浏览器无法播放这个视频。",
+  "pw_clip_non_disponibile": "视频暂时无法使用，请稍后再试。",
+  "pw_clip_rimuovi": "删除剪辑"
 }

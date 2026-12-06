@@ -69,6 +69,14 @@ def _didascalia_archivio(titolo: str, gioco: str, user_id: int) -> str:
     return f"{titolo}{gioco_testo} - <@{user_id}>"[:1900]
 
 
+async def limiti_utente(user_id: int) -> str | None:
+    """Il codice del tetto raggiunto (al giorno per persona, al giorno per tutti, clip tenute), o None."""
+    return L.controlla_limiti(
+        utente_oggi=await clip_repo.conta_ultime_24_ore(user_id), totale_oggi=await clip_repo.conta_ultime_24_ore(),
+        utente_totale=await clip_repo.conta_utente(user_id),
+    )
+
+
 async def archivia(bot, canale_id: int, user_id: int, percorso: str, dimensione: int, tipo: str, titolo: str, gioco: str, durata_s: int):
     """
     Carica il file nel canale d'archivio e salva gli ID. Controlla i tetti (dimensione del server, numero per persona e
@@ -80,10 +88,7 @@ async def archivia(bot, canale_id: int, user_id: int, percorso: str, dimensione:
     errore = L.controlla_dimensione(dimensione, canale.guild.filesize_limit)
     if errore:
         raise ErroreClip(errore)
-    errore = L.controlla_limiti(
-        utente_oggi=await clip_repo.conta_ultime_24_ore(user_id), totale_oggi=await clip_repo.conta_ultime_24_ore(),
-        utente_totale=await clip_repo.conta_utente(user_id),
-    )
+    errore = await limiti_utente(user_id)
     if errore:
         raise ErroreClip(errore)
     codice = L.nuovo_codice()

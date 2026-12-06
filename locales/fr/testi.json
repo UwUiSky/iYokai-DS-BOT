@@ -8481,5 +8481,17 @@
   "clip_bottone_qualita": "Qualité trop basse",
   "clip_non_trovata": "Ce clip n'existe plus.",
   "clip_qualita_gia": "Tu as déjà signalé ce clip. Signalements au total : {n}.",
-  "clip_qualita_risposta": "Merci, j'ai noté que la qualité est trop basse (signalements : {n}).\n\nConseils pour qui fait le clip :\n- fais un clip plus court : il reste plus de place pour la qualité ;\n- baisse les images par seconde (30 au lieu de 60) ;\n- quand ce sera disponible, mets la vidéo sur ta propre chaîne (YouTube) : la limite de 100 Mo de Discord n'y existe pas."
+  "clip_qualita_risposta": "Merci, j'ai noté que la qualité est trop basse (signalements : {n}).\n\nConseils pour qui fait le clip :\n- fais un clip plus court : il reste plus de place pour la qualité ;\n- baisse les images par seconde (30 au lieu de 60) ;\n- quand ce sera disponible, mets la vidéo sur ta propre chaîne (YouTube) : la limite de 100 Mo de Discord n'y existe pas.",
+  "pw_clip_non_trovata_titolo": "Clip introuvable",
+  "pw_clip_non_trovata": "Ce clip n'existe pas ou a été supprimé.",
+  "pw_clip_err_rimozione": "Je n'ai pas pu supprimer le clip pour l'instant. Réessaie dans un instant.",
+  "pw_clip_anteprima": "Clip de {s_autore}. Jeu : {s_gioco}",
+  "pw_clip_autore_ignoto": "un utilisateur",
+  "pw_clip_rimossa_titolo": "Clip supprimé",
+  "pw_clip_rimossa": "Le clip a été supprimé de l'archive et des serveurs où il était partagé.",
+  "pw_clip_di_autore": "Clip de {s_autore}",
+  "pw_clip_gioco": "Jeu : {s_gioco}",
+  "pw_clip_browser": "Ton navigateur ne peut pas lire cette vidéo.",
+  "pw_clip_non_disponibile": "La vidéo n'est pas disponible pour l'instant. Réessaie dans un instant.",
+  "pw_clip_rimuovi": "Supprimer le clip"
 }

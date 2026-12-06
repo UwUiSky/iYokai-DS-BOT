@@ -8481,5 +8481,17 @@
   "clip_bottone_qualita": "Qualità troppo bassa",
   "clip_non_trovata": "Questa clip non c'è più.",
   "clip_qualita_gia": "Hai già segnalato questa clip. Segnalazioni in tutto: {n}.",
-  "clip_qualita_risposta": "Grazie, ho segnalato che la qualità è troppo bassa (segnalazioni: {n}).\n\nConsigli per chi fa la clip:\n- fai la clip più corta: così resta più spazio per la qualità;\n- abbassa i fotogrammi al secondo (30 invece di 60);\n- quando sarà attivo, carica il video sul tuo canale (YouTube): lì la qualità non ha il limite di 100 MB di Discord."
+  "clip_qualita_risposta": "Grazie, ho segnalato che la qualità è troppo bassa (segnalazioni: {n}).\n\nConsigli per chi fa la clip:\n- fai la clip più corta: così resta più spazio per la qualità;\n- abbassa i fotogrammi al secondo (30 invece di 60);\n- quando sarà attivo, carica il video sul tuo canale (YouTube): lì la qualità non ha il limite di 100 MB di Discord.",
+  "pw_clip_non_trovata_titolo": "Clip non trovata",
+  "pw_clip_non_trovata": "Questa clip non esiste o è stata rimossa.",
+  "pw_clip_err_rimozione": "Non è stato possibile rimuovere la clip adesso. Riprova tra poco.",
+  "pw_clip_anteprima": "Clip di {s_autore}. Gioco: {s_gioco}",
+  "pw_clip_autore_ignoto": "un utente",
+  "pw_clip_rimossa_titolo": "Clip rimossa",
+  "pw_clip_rimossa": "La clip è stata rimossa dall'archivio e dai server dove era stata condivisa.",
+  "pw_clip_di_autore": "Clip di {s_autore}",
+  "pw_clip_gioco": "Gioco: {s_gioco}",
+  "pw_clip_browser": "Il tuo browser non può riprodurre questo video.",
+  "pw_clip_non_disponibile": "Il video non è disponibile adesso. Riprova tra poco.",
+  "pw_clip_rimuovi": "Rimuovi la clip"
 }

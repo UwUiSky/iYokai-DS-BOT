@@ -8481,5 +8481,17 @@
   "clip_bottone_qualita": "Quality too low",
   "clip_non_trovata": "This clip no longer exists.",
   "clip_qualita_gia": "You already reported this clip. Reports so far: {n}.",
-  "clip_qualita_risposta": "Thanks, I noted that the quality is too low (reports: {n}).\n\nTips for whoever makes the clip:\n- make the clip shorter: more room is left for quality;\n- lower the frames per second (30 instead of 60);\n- when it is available, upload the video to your own channel (YouTube): there quality does not have Discord's 100 MB limit."
+  "clip_qualita_risposta": "Thanks, I noted that the quality is too low (reports: {n}).\n\nTips for whoever makes the clip:\n- make the clip shorter: more room is left for quality;\n- lower the frames per second (30 instead of 60);\n- when it is available, upload the video to your own channel (YouTube): there quality does not have Discord's 100 MB limit.",
+  "pw_clip_non_trovata_titolo": "Clip not found",
+  "pw_clip_non_trovata": "This clip does not exist or was removed.",
+  "pw_clip_err_rimozione": "I could not remove the clip right now. Try again shortly.",
+  "pw_clip_anteprima": "Clip by {s_autore}. Game: {s_gioco}",
+  "pw_clip_autore_ignoto": "a user",
+  "pw_clip_rimossa_titolo": "Clip removed",
+  "pw_clip_rimossa": "The clip was removed from the archive and from the servers where it was shared.",
+  "pw_clip_di_autore": "Clip by {s_autore}",
+  "pw_clip_gioco": "Game: {s_gioco}",
+  "pw_clip_browser": "Your browser cannot play this video.",
+  "pw_clip_non_disponibile": "The video is not available right now. Try again shortly.",
+  "pw_clip_rimuovi": "Remove the clip"
 }

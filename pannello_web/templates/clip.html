@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titolo %}{{ clip.titolo }}{% endblock %}
+{% block testa %}
+{% if video and not rimossa %}
+<meta property="og:type" content="video.other">
+<meta property="og:site_name" content="iYokai">
+<meta property="og:title" content="{{ clip.titolo }}">
+<meta property="og:description" content="{{ t('pw_clip_anteprima', s_autore=autore or t('pw_clip_autore_ignoto'), s_gioco=clip.gioco or '-') }}">
+<meta property="og:video" content="{{ video }}">
+<meta property="og:video:url" content="{{ video }}">
+<meta property="og:video:secure_url" content="{{ video }}">
+<meta property="og:video:type" content="{{ tipo_mime }}">
+{% endif %}
+{% endblock %}
+{% block corpo %}
+{% if rimossa %}
+<h1>{{ t('pw_clip_rimossa_titolo') }}</h1>
+<p>{{ t('pw_clip_rimossa') }}</p>
+{% else %}
+<h1>{{ clip.titolo }}</h1>
+<p class="tenue">{{ t('pw_clip_di_autore', s_autore=autore or t('pw_clip_autore_ignoto')) }}{% if clip.gioco %} · {{ t('pw_clip_gioco', s_gioco=clip.gioco) }}{% endif %}</p>
+{% if video %}
+<video controls preload="metadata" playsinline src="{{ video }}" style="max-width:100%;max-height:70vh">{{ t('pw_clip_browser') }}</video>
+{% else %}
+<p class="avviso errore">{{ t('pw_clip_non_disponibile') }}</p>
+{% endif %}
+{% if e_autore %}
+<form method="post" action="/clip/{{ clip.codice }}/rimuovi">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <button class="secondario" type="submit">{{ t('pw_clip_rimuovi') }}</button>
+</form>
+{% endif %}
+{% endif %}
+{% endblock %}
