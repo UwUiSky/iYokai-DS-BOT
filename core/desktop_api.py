@@ -85,9 +85,14 @@ async def _corpo_json(request: web.Request) -> dict | None:
     """Il JSON della richiesta (oggetto), o None se troppo grande o storto."""
     if request.content_length is not None and request.content_length > MAX_CORPO:
         return None
-    grezzo = await request.content.read(MAX_CORPO + 1)
-    if len(grezzo) > MAX_CORPO:
-        return None
+    pezzi: list[bytes] = []
+    letti = 0
+    async for pezzo in request.content.iter_any():  # un corpo può arrivare in più pezzi: si legge fino alla fine
+        letti += len(pezzo)
+        if letti > MAX_CORPO:
+            return None
+        pezzi.append(pezzo)
+    grezzo = b"".join(pezzi)
     try:
         dati = json.loads(grezzo or b"{}")
     except ValueError:
