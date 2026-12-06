@@ -8724,5 +8724,20 @@
   "lockdown_cfg_nessuna": "없음",
   "lockdown_cfg_dopo_minuti": "{n}분 후",
   "lockdown_cfg_si": "예",
-  "lockdown_cfg_no": "아니요"
+  "lockdown_cfg_no": "아니요",
+  "voicetemp_hai_gia_un_canale": "이미 임시 채널이 있습니다: {mention}.",
+  "tickets_non_puoi_rimuovere_il_bot": "이 티켓에서 봇을 제거할 수 없습니다. 채널을 읽으려면 접근 권한이 필요합니다.",
+  "tickets_passato_a": "티켓을 {mention}님에게 넘겼습니다.",
+  "tickets_motivo_chiusura_accettata": "사용자가 종료를 수락했습니다",
+  "tickets_motivo_nessuna_risposta": "종료 요청에 응답이 없습니다",
+  "tickets_motivo_inattivita": "활동이 없어 티켓을 닫았습니다",
+  "tickets_ragione_inattivita": "활동 없음으로 종료",
+  "tickets_motivo_utente_uscito": "티켓 종료: 사용자가 서버를 나갔습니다",
+  "tickets_ragione_utente_uscito": "사용자가 서버를 나갔습니다",
+  "log_nessuno": "*(없음)*",
+  "log_query_da": "실행:",
+  "log_query_caso": "(케이스 #{numero})",
+  "log_query_storico_ruolo": "📜 이벤트 기록 — @{ruolo}",
+  "log_query_export_completo": "전체 내보내기: 이벤트 {n}개.",
+  "log_query_export_file": "전체 내보내기: 이벤트 {n}개. 파일 {numero}/{totale}."
 }

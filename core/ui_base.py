@@ -56,13 +56,12 @@ async def _rispondi_con_errore(interaction: discord.Interaction, errore: BaseExc
     messaggio = _MESSAGGIO_ERRORE
     chiave = (
         "err_sandbox_non_disponibile" if isinstance(errore, SandboxNonDisponibile)
-        else "err_allegati_sotto_carico" if isinstance(errore, AllegatiSottoCarico) else None
+        else "err_allegati_sotto_carico" if isinstance(errore, AllegatiSottoCarico) else "err_imprevisto"
     )
-    if chiave:
-        try:
-            messaggio = await testo_per(interaction, chiave)
-        except Exception:  # noqa: BLE001 - se i testi non rispondono resta il messaggio di sempre
-            pass
+    try:
+        messaggio = await testo_per(interaction, chiave)
+    except Exception:  # noqa: BLE001 - se i testi non rispondono resta il messaggio di sempre
+        pass
     try:
         if interaction.response.is_done():
             await interaction.followup.send(messaggio, ephemeral=True)

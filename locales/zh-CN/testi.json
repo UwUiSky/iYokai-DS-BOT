@@ -8724,5 +8724,20 @@
   "lockdown_cfg_nessuna": "无",
   "lockdown_cfg_dopo_minuti": "{n} 分钟后",
   "lockdown_cfg_si": "是",
-  "lockdown_cfg_no": "否"
+  "lockdown_cfg_no": "否",
+  "voicetemp_hai_gia_un_canale": "你已经有一个临时频道了：{mention}。",
+  "tickets_non_puoi_rimuovere_il_bot": "你不能把机器人移出此工单：它需要访问权限才能读取频道。",
+  "tickets_passato_a": "工单已转交给 {mention}。",
+  "tickets_motivo_chiusura_accettata": "用户已同意关闭",
+  "tickets_motivo_nessuna_risposta": "关闭请求没有收到回复",
+  "tickets_motivo_inattivita": "工单因长期无活动已关闭",
+  "tickets_ragione_inattivita": "因长期无活动关闭",
+  "tickets_motivo_utente_uscito": "工单已关闭：用户已离开服务器",
+  "tickets_ragione_utente_uscito": "用户已离开服务器",
+  "log_nessuno": "*(无)*",
+  "log_query_da": "操作者",
+  "log_query_caso": "(案件 #{numero})",
+  "log_query_storico_ruolo": "📜 事件记录 — @{ruolo}",
+  "log_query_export_completo": "完整导出：{n} 个事件。",
+  "log_query_export_file": "完整导出：{n} 个事件。文件 {numero}/{totale}。"
 }
