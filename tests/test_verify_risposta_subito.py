@@ -93,6 +93,9 @@ async def scenario(monkeypatch, clean_db):
     monkeypatch.setattr(database_module.db, "_pool", clean_db)
     database_module.db._modules_cache.clear()
     monkeypatch.setattr(verify_repo, "_pool_provider", lambda: clean_db)
+    # Il database si svuota a ogni test, la cache della configurazione no (#169).
+    verify_repo._config_cache.clear()
+    verify_repo._versioni.clear()
 
     async def mai_bloccato(*_args):
         return False
@@ -103,6 +106,8 @@ async def scenario(monkeypatch, clean_db):
     await database_module.db.set_module_active_for_guild(GUILD_ID, MODULE_VERIFY, True)
     yield Scenario()
     database_module.db._modules_cache.clear()
+    verify_repo._config_cache.clear()
+    verify_repo._versioni.clear()
 
 
 async def _tentativi(pool) -> int:

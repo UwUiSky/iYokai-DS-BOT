@@ -5,6 +5,7 @@ Verify: ruolo «non verificato» all'ingresso, ruoli extra alla verifica,
 verifica a mano, ricerca tentativi e statistiche (VER-014, 015, 016, 030, 031).
 """
 
+import pytest
 from unittest.mock import AsyncMock
 
 
@@ -13,7 +14,7 @@ from cogs.security.verify import (
     SETTING_RUOLO_NON_VERIFICATO,
 )
 from core.database import db
-from core.repositories.verify_repo import verify_repo
+from core.repositories.verify_repo import VerifyConfig, verify_repo
 from tests.support.discord_fakes import fake_interaction, fake_member, fake_role
 from tests.test_verify_risposta_subito import GUILD_ID, UTENTE_ID, Scenario, scenario  # noqa: F401
 
@@ -23,6 +24,19 @@ def _ruoli(scena):
     scena.non_ver = fake_role(role_id=502, name="Non verificato", position=1)
     mappa = {r.id: r for r in (scena.ruolo, scena.extra, scena.non_ver)}
     scena.server.get_role.side_effect = lambda i: mappa.get(i)
+
+
+@pytest.fixture
+def config_rimasta_in_cache():
+    """Come se un test di prima avesse lasciato la configurazione in cache (età minima 10 giorni)."""
+    verify_repo._config_cache.set(GUILD_ID, VerifyConfig(GUILD_ID, "button", 1, None, None, None, 10, 0, False))
+    yield
+    verify_repo._config_cache.clear()
+
+
+# #169: la cache della configurazione di un test non passa al test dopo (il database si svuota, la cache no).
+async def test_la_configurazione_in_cache_non_passa_da_un_test_all_altro(config_rimasta_in_cache, scenario):
+    assert (await verify_repo.get_config(GUILD_ID)).min_account_age_days == 0
 
 
 async def test_all_ingresso_arriva_il_ruolo_non_verificato(scenario):

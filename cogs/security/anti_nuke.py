@@ -1318,17 +1318,18 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
         )
         if autore is None:
             return
+        lingua = await lingua_risposta(guild.id, pubblica=True)
         try:
             await after.edit(
                 permissions=before.permissions,
                 reason=f"Anti-Nuke: permessi pericolosi aggiunti da {autore}"[:MAX_MOTIVO],
             )
-            esito = "permessi riportati a quelli di prima"
+            esito = t("antinuke_int_ruolo_riportato", lingua)
         except discord.HTTPException:
-            esito = "tentativo di riportare i permessi fallito (il mio ruolo è sotto quel ruolo?)"
+            esito = t("antinuke_int_ruolo_fallito", lingua)
         await self._registra_intervento(
             guild, settings, NUKE_ACTION_ROLE_PERMS, autore,
-            f"ruolo {after.name}: aggiunti {', '.join(nuovi)}", esito,
+            t("antinuke_int_ruolo_dettaglio", lingua, nome=after.name, permessi=", ".join(nuovi)), esito,
         )
 
     @commands.Cog.listener()
@@ -1369,16 +1370,18 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
         )
         if autore is None:
             return
+        lingua = await lingua_risposta(guild.id, pubblica=True)
         try:
             await after.remove_roles(
                 *pericolosi, reason=f"Anti-Nuke: ruolo pericoloso dato da {autore}"[:MAX_MOTIVO]
             )
-            esito = "ruolo tolto"
+            esito = t("antinuke_int_membro_tolto", lingua)
         except discord.HTTPException:
-            esito = "tentativo di togliere il ruolo fallito (il mio ruolo è più in basso?)"
+            esito = t("antinuke_int_membro_fallito", lingua)
         await self._registra_intervento(
             guild, settings, NUKE_ACTION_MEMBER_ROLE, autore,
-            f"{after} ha ricevuto {', '.join(r.name for r in pericolosi)}", esito,
+            t("antinuke_int_membro_dettaglio", lingua, membro=str(after), ruoli=", ".join(r.name for r in pericolosi)),
+            esito,
         )
 
     @commands.Cog.listener()
@@ -1395,7 +1398,8 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
         if autore is None:
             return
         prima, dopo = before.vanity_url_code, after.vanity_url_code
-        esito = "link non ripristinato (non c'era un link prima)"
+        lingua = await lingua_risposta(after.id, pubblica=True)
+        esito = t("antinuke_int_link_non_ripristinato", lingua)
         if prima:
             try:
                 # Discord non lo offre a discord.py: è la stessa chiamata che usa
@@ -1405,12 +1409,12 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
                     json={"code": prima},
                     reason="Anti-Nuke: link personalizzato ripristinato",
                 )
-                esito = f"link ripristinato a /{prima}"
+                esito = t("antinuke_int_link_ripristinato", lingua, codice=prima)
             except discord.HTTPException:
-                esito = f"ripristino di /{prima} fallito (boost insufficienti o permesso mancante): rimettilo a mano"
+                esito = t("antinuke_int_link_fallito", lingua, codice=prima)
         await self._registra_intervento(
             after, settings, NUKE_ACTION_VANITY, autore,
-            f"link personalizzato cambiato da /{prima} a /{dopo}", esito,
+            t("antinuke_int_link_dettaglio", lingua, prima=prima, dopo=dopo), esito,
         )
 
     @commands.Cog.listener()
@@ -1427,13 +1431,15 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
         )
         if autore is None:
             return
+        lingua = await lingua_risposta(guild.id, pubblica=True)
         try:
             await bot_roles.espelli(member, reason=f"Anti-Nuke: bot aggiunto da {autore}, che non è autorizzato"[:MAX_MOTIVO])
-            esito = "bot espulso"
+            esito = t("antinuke_int_bot_espulso", lingua)
         except discord.HTTPException:
-            esito = "tentativo di espellere il bot fallito (il mio ruolo è più in basso?)"
+            esito = t("antinuke_int_bot_fallito", lingua)
         await self._registra_intervento(
-            guild, settings, NUKE_ACTION_BOT_ADD, autore, f"bot {member} ({member.id}) aggiunto", esito
+            guild, settings, NUKE_ACTION_BOT_ADD, autore,
+            t("antinuke_int_bot_dettaglio", lingua, nome=str(member), id=member.id), esito,
         )
 
     async def _controlla_prune(self, guild: discord.Guild, settings: SecuritySettings) -> None:
@@ -1456,9 +1462,10 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
                     return
                 self._prune.set(guild.id, (adesso, voce.id))
                 rimossi = int(getattr(voce.extra, "members_removed", 0) or 0)
+                lingua = await lingua_risposta(guild.id, pubblica=True)
                 await self._handle_event(
                     guild, NUKE_CATEGORY_BAN_KICK, voce.user_id,
-                    f"pulizia (prune) di {rimossi} membri", settings,
+                    t("antinuke_int_prune_dettaglio", lingua, n=rimossi), settings,
                     conteggio_azioni=min(max(rimossi, 1), MAX_PRUNE_CONTATI),
                 )
                 return

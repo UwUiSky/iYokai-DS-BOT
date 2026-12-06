@@ -26,6 +26,7 @@ from datetime import datetime, timedelta, timezone
 import discord
 
 from core import channel_router as router
+from core.i18n import lingua_risposta, t
 from core.moderazione_traduci import traducibile
 from core.permission_risk_logic import CRITICAL_PERMISSIONS
 from core.lockdown_logic import (
@@ -181,6 +182,7 @@ async def attiva(
     ruoli: bool = False,
 ) -> Esito:
     """Blocca il server. Con `durata_minuti` (MOD-093, al massimo un giorno) si riapre da solo. Mai solleva per un singolo canale; il riepilogo va anche nel canale."""
+    lingua = await lingua_risposta(guild.id, pubblica=True)
     async with _blocco(guild.id):
         config = await lockdown_repo.get_config(guild.id)
         adesso = datetime.now(timezone.utc)
@@ -226,22 +228,20 @@ async def attiva(
         extra = []
         if opzioni["ruoli"]:
             toccati = await _togli_permessi_ai_ruoli(guild, razon)
-            extra.append(f"Ruoli a cui ho tolto i permessi pericolosi: {toccati}.")
+            extra.append(t("lockdown_riep_ruoli", lingua, n=toccati))
         if nascondi:
             avviso = await _crea_canale_avviso(guild, motivo, razon)
             if avviso is not None:
                 opzioni["avviso"] = avviso
                 await lockdown_repo.salva_opzioni(guild.id, opzioni)
-                extra.append(f"Canale per i membri: <#{avviso}>.")
+                extra.append(t("lockdown_riep_canale_avviso", lingua, canale=avviso))
         if opzioni["ingressi"]:
-            extra.append(f"Chi entra viene {'espulso' if opzioni['ingressi'] == 'kick' else 'bannato'} finché dura il blocco.")
+            extra.append(t("lockdown_riep_entra_kick" if opzioni["ingressi"] == "kick" else "lockdown_riep_entra_ban", lingua))
         await lockdown_repo.imposta_stato(guild.id, STATO_ATTIVO)
         testo = testo_riepilogo(
             tipo=tipo, bloccati=bloccati, saltati=saltati, falliti=falliti,
-            verifica=verifica, inviti=inviti, finisce_il=finisce,
+            verifica=verifica, inviti=inviti, finisce_il=finisce, canali_scelti=canali is not None, lingua=lingua,
         )
-        if canali is not None:
-            testo = testo.replace("Ingressi: livello di verifica invariato.", "Ingressi: invariati.")
         testo = "\n".join([testo, *extra])[:1900]
     await _annuncia(guild, testo, config.ruoli_avviso, riepilogo_in, titolo_ping=tipo == TIPO_PANICO)
     return Esito(True, testo, bloccati=bloccati, saltati=saltati, falliti=falliti)
