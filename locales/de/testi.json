@@ -8685,5 +8685,6 @@
   "pw_tornei_microfono": "Mikrofon",
   "pw_tornei_revisione": "Prüftage nach dem Schließen",
   "pw_tornei_ok_spazio": "Speicher gesichert: Der Verbindungstest war erfolgreich.",
-  "pw_tornei_ok_regole": "Regeln gespeichert."
+  "pw_tornei_ok_regole": "Regeln gespeichert.",
+  "ac_spazio_oggetti_presenti": "Im Speicher liegen noch hochgeladene Teile: Warte auf das Ende der Prüfung (der Bot löscht sie) oder lösche sie selbst und entferne dann den Speicher."
 }

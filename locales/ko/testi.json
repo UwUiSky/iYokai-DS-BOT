@@ -8685,5 +8685,6 @@
   "pw_tornei_microfono": "마이크",
   "pw_tornei_revisione": "종료 후 검토 일수",
   "pw_tornei_ok_spazio": "스페이스를 저장했습니다. 연결 테스트에 성공했습니다.",
-  "pw_tornei_ok_regole": "규칙을 저장했습니다."
+  "pw_tornei_ok_regole": "규칙을 저장했습니다.",
+  "ac_spazio_oggetti_presenti": "스페이스에 업로드된 조각이 남아 있습니다. 검토 기간이 끝나기를 기다리거나(봇이 삭제) 직접 삭제한 뒤 스페이스를 제거하세요."
 }

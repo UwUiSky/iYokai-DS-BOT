@@ -60,6 +60,9 @@ async def imposta_spazio(guild_id: int, user_id: int, endpoint: object, regione:
 
 
 async def togli_spazio(guild_id: int) -> bool:
+    """Si toglie solo se nello spazio non restano pezzi da cancellare: senza le credenziali il bot non potrebbe più farlo (D167)."""
+    if await repo.conta_oggetti_s3(guild_id):
+        raise ErroreAC("ac_spazio_oggetti_presenti")
     return await repo.togli_spazio(guild_id)
 
 

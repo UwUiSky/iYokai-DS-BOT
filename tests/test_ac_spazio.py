@@ -443,3 +443,30 @@ async def test_cancellazione_riprova_se_lo_spazio_non_risponde(repo, s3, clean_d
     assert await SV.pulisci_oggetti() == 0 and await repo.oggetto(m["id"], A, 0) is not None
     s3.giu = False
     assert await SV.pulisci_oggetti() == 1 and s3.oggetti == {}
+
+
+async def test_lo_spazio_non_si_toglie_con_pezzi_ancora_dentro(repo, s3, clean_db):
+    await _spazio(repo, s3)
+    t, m = await _richiesta(repo, [b"a"])
+    r = await SV.destinazioni(A, _chiedi(m, [b"a"]))
+    assert await SV.togli_spazio(G) is True  # solo un posto firmato, niente caricato: si può
+    await _spazio(repo, s3)
+    r = await SV.destinazioni(A, _chiedi(m, [b"a"]))
+    await _carica(s3, r, 0, b"a")
+    await repo.segna_oggetto(m["id"], A, 0, "caricato", h(b"a"))
+    with pytest.raises(ErroreAC) as e:
+        await SV.togli_spazio(G)
+    assert e.value.chiave == "ac_spazio_oggetti_presenti" and await repo.spazio(G) is not None
+    await S.imposta_stato(t["id"], G, "chiuso")
+    await clean_db.execute("UPDATE tornei SET revisione_giorni = 1, chiuso_il = now() - interval '2 days' WHERE id = $1", t["id"])
+    assert await SV.pulisci_oggetti() == 1
+    assert await SV.togli_spazio(G) is True
+
+
+def test_scadenza_dell_url_firmato_non_supera_il_tetto():
+    from core import s3_firma as F
+    from datetime import datetime, timezone
+    base = dict(metodo="GET", schema="https", host="s3.esempio.org", percorso="/b/k", chiave="AKIATEST", segreto="s" * 20, regione="auto",
+                ora=datetime(2026, 1, 1, tzinfo=timezone.utc))
+    assert f"X-Amz-Expires={F.SCADENZA_MASSIMA_S}" in F.url_firmato(**base, scadenza_s=10 ** 9)
+    assert "X-Amz-Expires=1&" in F.url_firmato(**base, scadenza_s=-5)

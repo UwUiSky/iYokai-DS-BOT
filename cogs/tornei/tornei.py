@@ -376,7 +376,10 @@ class TorneiCog(CogConGruppi, commands.Cog):
         if azione == "stato":
             return await interaction.response.send_message(testo_spazio(await spazio_servizio.stato_spazio(interaction.guild.id), lingua), ephemeral=True)
         if azione == "togli":
-            fatto = await spazio_servizio.togli_spazio(interaction.guild.id)
+            try:
+                fatto = await spazio_servizio.togli_spazio(interaction.guild.id)
+            except ErroreAC as e:
+                return await self._errore(interaction, e)
             return await interaction.response.send_message(t("ac_spazio_tolto" if fatto else "ac_spazio_nessuno", lingua), ephemeral=True)
         await self._errore(interaction, ErroreAC("ac_regola_non_valida"))
 

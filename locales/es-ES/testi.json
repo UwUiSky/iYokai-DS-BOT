@@ -8685,5 +8685,6 @@
   "pw_tornei_microfono": "Micrófono",
   "pw_tornei_revisione": "Días de revisión tras el cierre",
   "pw_tornei_ok_spazio": "Espacio guardado: la prueba de conexión fue correcta.",
-  "pw_tornei_ok_regole": "Reglas guardadas."
+  "pw_tornei_ok_regole": "Reglas guardadas.",
+  "ac_spazio_oggetti_presenti": "Aún hay fragmentos subidos en el espacio: espera al fin de la revisión (los borra el bot) o bórralos tú, y luego quita el espacio."
 }

@@ -27,7 +27,7 @@ MAX_TORNEI = 25
 ESITI_OK = {"ok_spazio": "pw_tornei_ok_spazio", "ok_tolto": "ac_spazio_tolto", "ok_regole": "pw_tornei_ok_regole"}
 ESITI_ERRORE = frozenset({
     "ac_spazio_endpoint", "ac_spazio_regione", "ac_spazio_bucket", "ac_spazio_credenziali", "ac_spazio_senza_cifratura",
-    "ac_spazio_prova_fallita", "ac_regola_non_valida", "ac_torneo_sconosciuto", "dati_non_validi",
+    "ac_spazio_prova_fallita", "ac_spazio_oggetti_presenti", "ac_regola_non_valida", "ac_torneo_sconosciuto", "dati_non_validi",
 })
 
 

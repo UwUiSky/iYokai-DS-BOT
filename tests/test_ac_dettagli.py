@@ -91,6 +91,19 @@ async def test_dettagli_per_il_giocatore_con_nomi_e_ripiego(repo):
     assert "`" not in nome and "](" not in nome and "​" not in nome and len(nome) <= D.MAX_NOME
 
 
+async def test_con_le_squadre_gli_avversari_sono_solo_quelli_dell_altra(repo):
+    t = await S.crea_torneo(G, ORG, "Coppa", "CS2")
+    await S.imposta_stato(t["id"], G, "aperto")
+    for u in (I1, I2, I3):
+        await S.iscrivi(t["id"], G, u)
+    m = await S.crea_match(t["id"], G, "Duo", [I1, I2, I3], {I1: 1, I2: 1, I3: 2})
+    d = await D.dettagli_match(bot_con_nomi({}), I1, m["id"])
+    assert [a["id"] for a in d["avversari"]] == [str(I3)]  # il compagno di squadra non è un avversario
+    assert [a["id"] for a in (await D.dettagli_match(bot_con_nomi({}), I3, m["id"]))["avversari"]] == [str(I1), str(I2)]
+    senza = await S.crea_match(t["id"], G, "Libero", [I1, I2, I3])
+    assert len((await D.dettagli_match(bot_con_nomi({}), I1, senza["id"]))["avversari"]) == 2
+
+
 async def test_dettagli_senza_squadre_e_per_chi_non_gioca(repo):
     t, m = await _torneo_e_match(repo)
     d = await D.dettagli_match(bot_con_nomi({}), A, m["id"])

@@ -8685,5 +8685,6 @@
   "pw_tornei_microfono": "麦克风",
   "pw_tornei_revisione": "结束后的复核天数",
   "pw_tornei_ok_spazio": "已保存存储空间：连接测试通过。",
-  "pw_tornei_ok_regole": "规则已保存。"
+  "pw_tornei_ok_regole": "规则已保存。",
+  "ac_spazio_oggetti_presenti": "存储空间中仍有已上传的片段：请等待复核期结束（由机器人删除）或自行删除，然后再移除存储空间。"
 }

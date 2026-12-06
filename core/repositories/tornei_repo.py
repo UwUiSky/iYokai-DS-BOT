@@ -313,6 +313,11 @@ class TorneiRepository:
             "provato_ok = EXCLUDED.provato_ok, provato_il = now(), impostato_da = EXCLUDED.impostato_da, updated_at = now()",
             guild_id, endpoint, regione, bucket, chiave_cifrata, segreto_cifrato, vincola, provato_ok, impostato_da)
 
+    async def conta_oggetti_s3(self, guild_id: int) -> int:
+        """Gli oggetti caricati nello spazio S3 del server e non ancora cancellati dal giro di pulizia."""
+        return int(await self._pool.fetchval(
+            "SELECT count(*) FROM ac_oggetti o JOIN tornei t ON t.id = o.torneo_id WHERE t.guild_id = $1 AND o.dove = 's3' AND o.stato <> 'firmato'", guild_id))
+
     async def togli_spazio(self, guild_id: int) -> bool:
         return (await self._pool.execute("DELETE FROM tornei_spazi WHERE guild_id = $1", guild_id)).endswith(" 1")
 

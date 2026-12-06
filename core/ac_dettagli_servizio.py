@@ -58,7 +58,7 @@ async def dettagli_match(bot, user_id: int, match_id: int) -> dict:
         "match": match["id"], "nome": match["nome"], "stato": match["stato"], "turno": match["turno"],
         "torneo": {"id": torneo["id"], "nome": torneo["nome"], "gioco": torneo["gioco"]},
         "previsto_il": match["previsto_il"].isoformat() if match["previsto_il"] else None,
-        "avversari": [voce(u) for u in squadre if u != user_id],
+        "avversari": [voce(u) for u, sq in squadre.items() if u != user_id and (squadre.get(user_id) is None or sq != squadre[user_id])],
         "squadre": [{"numero": n, "giocatori": [voce(u) for u, s in squadre.items() if s == n]} for n in numeri],
         "microfono": torneo["microfono"],
         "revisione": {"giorni": torneo["revisione_giorni"], "fine": fine.isoformat(), "definitiva": definitiva},

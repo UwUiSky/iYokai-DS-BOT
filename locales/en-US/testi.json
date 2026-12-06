@@ -8685,5 +8685,6 @@
   "pw_tornei_microfono": "Microphone",
   "pw_tornei_revisione": "Review days after closing",
   "pw_tornei_ok_spazio": "Space saved: the connection test passed.",
-  "pw_tornei_ok_regole": "Rules saved."
+  "pw_tornei_ok_regole": "Rules saved.",
+  "ac_spazio_oggetti_presenti": "There are still uploaded pieces in the space: wait for the review to end (the bot deletes them) or delete them yourself, then remove the space."
 }

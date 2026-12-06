@@ -8685,5 +8685,6 @@
   "pw_tornei_microfono": "マイク",
   "pw_tornei_revisione": "終了後の確認日数",
   "pw_tornei_ok_spazio": "スペースを保存しました。接続テストは成功しました。",
-  "pw_tornei_ok_regole": "ルールを保存しました。"
+  "pw_tornei_ok_regole": "ルールを保存しました。",
+  "ac_spazio_oggetti_presenti": "スペースにはアップロード済みのパートが残っています。確認期間の終了（ボットが削除）を待つか、自分で削除してからスペースを外してください。"
 }

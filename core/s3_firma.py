@@ -86,7 +86,7 @@ def url_firmato(metodo: str, schema: str, host: str, percorso: str, chiave: str,
     URL con la firma nella query (`X-Amz-Signature`), valido `scadenza_s` secondi (1-7 giorni al massimo). `firmate` sono intestazioni
     che chi usa l'URL deve mandare uguali (es. `content-length`, `x-amz-checksum-sha256`): nella firma entrano con `host`.
     """
-    assert 1 <= scadenza_s <= SCADENZA_MASSIMA_S, scadenza_s
+    scadenza_s = max(1, min(int(scadenza_s), SCADENZA_MASSIMA_S))  # mai oltre il tetto di AWS
     amz, giorno = data_amz(ora)
     intestazioni = {**(firmate or {}), "host": host}
     _, nomi = _intestazioni_canoniche(intestazioni)

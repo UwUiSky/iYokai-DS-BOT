@@ -8685,5 +8685,6 @@
   "pw_tornei_microfono": "Micro",
   "pw_tornei_revisione": "Jours de révision après la clôture",
   "pw_tornei_ok_spazio": "Espace enregistré : le test de connexion a réussi.",
-  "pw_tornei_ok_regole": "Règles enregistrées."
+  "pw_tornei_ok_regole": "Règles enregistrées.",
+  "ac_spazio_oggetti_presenti": "Il reste des morceaux envoyés dans l'espace : attends la fin de la révision (le bot les supprime) ou supprime-les toi-même, puis retire l'espace."
 }

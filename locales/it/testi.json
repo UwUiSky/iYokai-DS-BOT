@@ -8685,5 +8685,6 @@
   "pw_tornei_microfono": "Microfono",
   "pw_tornei_revisione": "Giorni di revisione dopo la chiusura",
   "pw_tornei_ok_spazio": "Spazio salvato: la prova di collegamento è riuscita.",
-  "pw_tornei_ok_regole": "Regole salvate."
+  "pw_tornei_ok_regole": "Regole salvate.",
+  "ac_spazio_oggetti_presenti": "Nello spazio ci sono ancora pezzi caricati: aspetta la fine della revisione (li cancella il bot) o cancellali tu, poi togli lo spazio."
 }
