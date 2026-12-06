@@ -1,19 +1,12 @@
 # Memoria di cacciatore-bug
 
 ## Aggiornata
+06/12/2026 · `main` 9b01a42f, caccia musica (solo lettura): 9 confermati, 6 plausibili; rapporto `rapporti/caccia_musica.md`, righe in `rapporti/bug.md`, prove nella scratchpad `musica/`.
 06/12/2026 · `main` 31ef128d, caccia ticket/ModMail/log/vocali (solo lettura): 7 confermati, 5 plausibili; rapporto `rapporti/caccia_ticket_log.md`, righe in `rapporti/bug.md`, prove nella scratchpad `caccia/`.
 06/12/2026 · `main` 078a391b, caccia moderazione/automod/sicurezza (solo lettura): 7 confermati, 2 plausibili; rapporto `rapporti/caccia_moderazione.md`, righe in `rapporti/bug.md`, prove in /tmp/caccia_mod.
 16/11/2026 · `feat/r3mus-coda` (#126 B3 coda): 6 confermati (1 test rosso per le descrizioni inglesi), nessun fix (solo rilievi); righe in `rapporti/bug.md`.
-01/11/2026 · `feat/r12resto` (D51, fatto dal revisore-capo): 2 confermati corretti in a0d6ab3, 1 plausibile (defer in /level progressi).
-01/11/2026 · `feat/r12ai` (giro fatto dal revisore): 7 difetti corretti, 3 basse aperte; righe in `rapporti/bug.md`.
-28/10/2026 · `feat/r10inviti` (giro fatto dal revisore): 5 fix in 8b9426b, righe in `rapporti/bug.md`.
-21/10/2026 · ultimi giri: `feat/r8tkt` (opzioni ticket #120, AI #139; 6 fix 92633fa…f8c87c8, i 4 lasciati li ha chiusi il revisore), `feat/r8web` (6 fix ec769c2…6de5e0f), `feat/r8uti` (c2af58d, 3d722cc, 416859f).
-16/10/2026 · r7mod, r7bak (1172556, b70b41f), r7liv (635507f). 14/10 r6ai (9516f7c), r6web, r6mod. 13/10 r4-tkt/uti/liv.
-21/10/2026 · ultimo giro: `feat/r9nsfw` (bot NSFW, App utente), 5 fix: 644985d, a5dc0b2, c93a382, b4a0667, 9aaf9dd.
-22/10/2026 · ultimo giro: `feat/r9mod` (ripiego anti-nuke, warn→scala, /mod opzioni, lock a tempo, spamtrap punizione), fix d2d077a, 90ed830.
-21/10/2026 · ultimo giro: `feat/r8web` (verifica web NF-21, #148, marchio, aspetto, «I miei dati»), 6 fix: ec769c2, 0e8943c, 87f72f9, 951cf86, db91e8c, 6de5e0f.
-16/10/2026 · r7mod, r7bak, r7liv (fix in `rapporti/bug.md`).
-28/10/2026 · `feat/r10logt` (log, ticket chiusi in due passi, vocali): 5 difetti, corretti dal revisore (031a2d3, a8866f8, ea2f070). Righe in `rapporti/bug.md`.
+
+Giri 16/10–01/11 (r7*, r8*, r9*, r10*, r12*): righe in `rapporti/bug.md`.
 
 ## In corso
 - Niente a metà.
@@ -43,11 +36,13 @@
 - Web: `no-referrer` → `Origin: null`; `del_cookie` senza `secure=` non cancella `__Host-`; aiohttp ≥3.12 multipart limita ogni parte; `isdigit()` accetta «²»; dietro proxy tutti hanno lo stesso IP.
 - Filtri di parole: NFKD non basta; App utente fuori server = DM. Ambiente: DB condiviso tra worktree; permessi veri con `discord.Guild/Member(data=..., state=ConnectionState(...))`.
 
+- Musica: comandi «gemelli» (bottoni del canale richieste, nonstop) saltano il gate DJ: confrontare con D102. Indice letto prima di `defer()` = brano sbagliato. Lavalink riavviato: wavelink svuota `node._players` e nessuno scollega. Script di prova fuori da tests: copiare le variabili d'ambiente di `tests/conftest.py` righe 20-36.
 - Musica: wavelink `loop_all` ricarica la coda dallo STORICO (lo riempie `Player.play`, non `queue.get`): chi toglie brani deve guardare anche lì. Stato sul player: cambiarlo DOPO i controlli. `normalizza_per_filtro` è solo ASCII: non usarlo per cercare.
 - Esiti confrontati con un testo (`== "Ticket riaperto."`): rotti nelle altre lingue. Azioni su un ruolo intero: rifare per ogni membro i controlli dell'azione singola.
 - Comandi nuovi: lanciare `tests/test_command_translator.py` (descrizioni en-US). Prove fuori da `tests/`: `PYTHONPATH=. pytest -p tests.conftest -c pytest.ini <file>`.
 
 ## Aperto
+- caccia 06/12 musica: bottoni richieste/nonstop senza DJ, radio mondo mai suonata, identifier http, testo durante indovina, move_session, sorveglianza mai fermata: aspettano issue e fix.
 - caccia 06/12 ticket/log/vocali: bottone vocali senza tetto, vocale orfano dopo move fallito, /ticket remove sul bot, deny ruolo, Elimina senza admin: aspettano issue e fix.
 - caccia 06/12: untimeout/unmute senza gerarchia, unlock/lock/slowmode senza permessi nel canale, verify in inglese: aspettano issue e fix.
 - r3mus-coda: i 6 rilievi del 16/11 aspettano il fix di dev-musica.

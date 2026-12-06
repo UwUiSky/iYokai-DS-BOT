@@ -366,3 +366,16 @@
 - 06/12 · `main` voice_temp.py:107 OWNER_PERMISSIONS · move/mute_members e manage_channels al proprietario aggirano `_puo_espellere` e VOC-017 dal client · media · plausibile
 - 06/12 · `main` logs_query.py:280 esporta · tutto l'event_log in memoria, JSON nel ciclo principale, follow-up oltre 15 minuti · media · plausibile
 - 06/12 · `main` tickets.py:4341 esegui_close, 1444 voto, 4038 chiudi-tutti, 4088 on_member_remove · risposta dopo il log (>3 s), token di 15 minuti, ciclo interrotto da un'eccezione · bassa · plausibile
+- 06/12 · `main` 9b01a42f cogs/music/request_channel.py:305,419 · bottoni del canale richieste senza `dj=True`: con la modalità DJ chi non è DJ ferma/pausa/ripete; «salta» senza voto sempre · alta · confermato → aperto
+- 06/12 · `main` cogs/music/player.py:1757,1794 nonstop on/off · senza `dj=True`: loop_all e 24/7 premium accesi/spenti da chiunque · media · confermato → aperto
+- 06/12 · `main` cogs/music/mondo.py:78 → player.py:506 · gli stream delle stazioni non sono in HOST_LINK_DIRETTI: `/music mondo radio` non suona mai · alta · confermato → aperto
+- 06/12 · `main` core/music_playlist_logic.py:160 riferimenti_traccia · elenco chiuso solo su `uri`, Lavaplayer usa `identifier`: un file importato aggira il blocco SSRF (DNS rebinding) · media · confermato → aperto
+- 06/12 · `main` cogs/music/controllo.py:316 (+ playlist salva, ❤️) · `/music testo` durante «indovina» rivela titolo e artista · media · confermato → aperto
+- 06/12 · `main` core/repositories/music_session_repo.py:101 move_session + player.py:780 · worker spostato in un canale occupato: riga cancellata, worker «libero» ma in vocale; un altro canale gli aggiunge brani (nessun controllo di player.channel) · media · confermato (lettura) → aperto
+- 06/12 · `main` cogs/music/controllo.py:193 coda_subito (e previous 1712) · indice letto prima di defer: parte il brano sbagliato · bassa · confermato → aperto
+- 06/12 · `main` cogs/music/player.py:2236-2243 · giri di sorveglianza e ascoltatori mai fermati: dopo una ricarica il vecchio gestore fa ripartire i nodi e lotta col nuovo · media · confermato → aperto
+- 06/12 · `main` player.py:1453-1459, playlist.py:163, music_playlist_logic.py:130-139, music_settings_logic.py:155/177/187, music_logic.py:101-114/279, music_queue_logic.py:53/166 · frasi fisse in italiano · bassa · confermato → aperto
+- 06/12 · `main` Lavalink riavviato: nessun node_ready non ripreso → player muti in vocale, slot globale preso per sempre · alta · plausibile
+- 06/12 · `main` player.py:1628 join senza blocco né sessione: rilascia lo slot sotto un player che suona · media · plausibile
+- 06/12 · `main` player.py:758 nessun tetto sulla coda (solo 750 per playlist) · media · plausibile
+- 06/12 · `main` player.py:696 MUS-064 saltato per playlist salvate; controllo.py:369 karaoke doppio; player.py:2125 radio in ritardo · bassa · plausibile
