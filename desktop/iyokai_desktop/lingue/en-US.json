@@ -522,7 +522,7 @@
   "tornei_reg_completata": "uploaded and checked (deadline {data})",
   "tornei_punteggio_confermato": "Score confirmed.",
   "tornei_punteggio_contestato": "Dispute sent: the moderators decide.",
-  "err_avversario_sconosciuto": "Enter the opponent's Discord ID: the service does not give it to the program yet.",
+  "err_avversario_sconosciuto": "The service did not give the opponent of this match: type their Discord ID.",
   "err_avversario_non_valido": "The opponent's Discord ID must be digits only (15 to 20).",
   "err_motivo_mancante": "Write the reason for the dispute.",
   "err_destinazione_non_disponibile": "The service does not have an address to upload the recording to yet. Try again later: the pieces stay on your PC.",
@@ -552,5 +552,10 @@
   "err_ac_torneo_pieno": "The tournament is full.",
   "err_ac_match_stato": "The match is not in a state that allows this.",
   "err_ac_contestazione_non_valida": "The dispute is not valid: write a reason.",
-  "err_ac_modulo_non_disponibile": "This module is not available in the service yet."
+  "err_ac_modulo_non_disponibile": "This module is not available in the service yet.",
+  "err_ac_destinazione_assente": "The tournament server has no place to upload recordings to yet. Try again later: the pieces stay on your PC.",
+  "err_ac_quota_ripiego": "This tournament's space for recordings is full: tell the organizers. The pieces stay on your PC.",
+  "err_ac_pezzo_gia_verificato": "This piece has already been uploaded and checked by the service.",
+  "err_ac_verifica_non_riuscita": "The service could not check the uploaded piece. Try again later: nothing is decided.",
+  "tornei_match_contro": "Match in progress: #{id}, against {nome}"
 }

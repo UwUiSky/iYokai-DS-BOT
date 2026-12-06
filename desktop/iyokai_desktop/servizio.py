@@ -38,6 +38,7 @@ _CODICE_CLIP = re.compile(r"^[A-Za-z0-9_-]{4,40}$")
 _CODICE_TORNEO = re.compile(r"^[A-Za-z0-9-]{4,40}$")
 _HOST_ALLEGATI = ("cdn.discordapp.com", "media.discordapp.net")
 _MODULI = ("tornei", "registrazione", "anticheat")
+TEMPO_DIRETTA = 70  # il servizio manda un battito ogni 25 secondi: dopo 70 senza niente la connessione è morta
 TEMPO_PEZZO = 1800  # secondi senza dati prima di rinunciare a un pezzo di registrazione
 _PERCORSO_RILASCIO = re.compile(r"^[A-Za-z0-9._\-]{1,120}(/[A-Za-z0-9._\-]{1,120}){1,2}$")
 
@@ -425,8 +426,58 @@ class Servizio:
         assert modulo in _MODULI, modulo
         return bool(self._chiama("DELETE", f"/api/ac/consenso/{self._numero(torneo)}", {"modulo": modulo}).get("revocato"))
 
-    def ac_classifica(self, torneo: int) -> dict:
-        return self._chiama("GET", f"/api/ac/classifica/{self._numero(torneo)}")
+    def ac_classifica(self, torneo: int, etag: str | None = None) -> dict | None:
+        """La classifica con i nomi visibili e il suo `etag`. Con l'ETag già visto, `None` se non è cambiata (304)."""
+        extra = {"If-None-Match": etag} if etag else None
+        try:
+            return self._chiama("GET", f"/api/ac/classifica/{self._numero(torneo)}", extra=extra)
+        except ErroreServizio as errore:
+            if errore.stato == 304:
+                return None
+            raise
+
+    def ac_match(self, match: int) -> dict:
+        """
+        I dettagli del match: `avversari [{id, nome}]`, `squadre`, `previsto_il`, `microfono` (richiesto/vietato/facoltativo) e
+        `revisione{giorni, fine, definitiva}`. Chi non gioca quel match riceve 404 `ac_match_sconosciuto`.
+        """
+        return self._chiama("GET", f"/api/ac/match/{self._numero(match)}")
+
+    def ac_diretta(self, torneo: int, alla_classifica, ultimo: str | None = None, fermati=None) -> None:
+        """
+        La classifica in tempo reale (SSE): a ogni evento chiama `alla_classifica(dati)`. `ultimo`: l'id dell'ultimo evento visto (il
+        servizio non rimanda la stessa classifica). Torna quando `fermati` (un Event) è acceso o quando il servizio chiude; chi chiama
+        ripiega sul polling con ETag. Errori: `rete_non_raggiungibile`, quelli del servizio (429 `troppe_connessioni`).
+        """
+        intestazioni = {"Accept": "text/event-stream", "User-Agent": "iyokai-desktop", "Authorization": f"Bearer {self._codice}", **integrita.intestazioni()}
+        if ultimo:
+            intestazioni["Last-Event-ID"] = ultimo
+        richiesta = urllib.request.Request(self.base + f"/api/ac/classifica/{self._numero(torneo)}/diretta", headers=intestazioni)
+        try:
+            with self._apri(richiesta, TEMPO_DIRETTA) as risposta:
+                dati: list[str] = []
+                while fermati is None or not fermati.is_set():
+                    riga = risposta.readline(MAX_RISPOSTA + 1)
+                    if not riga:
+                        return  # il servizio ha chiuso
+                    if len(riga) > MAX_RISPOSTA:
+                        raise ErroreServizio("risposta_troppo_grande")
+                    testo = riga.decode("utf-8", "replace").rstrip("\r\n")
+                    if testo.startswith("data:"):
+                        dati.append(testo[5:].lstrip())
+                    elif not testo and dati:  # riga vuota: l'evento è completo
+                        try:
+                            evento = json.loads("\n".join(dati))
+                        except ValueError:
+                            raise ErroreServizio("risposta_non_valida") from None
+                        dati = []
+                        if not isinstance(evento, dict):
+                            raise ErroreServizio("risposta_non_valida")
+                        alla_classifica(evento)
+        except urllib.error.HTTPError as errore:
+            raise ErroreServizio("troppe_connessioni" if errore.code == 429 else f"http_{errore.code}", errore.code) from None
+        except (urllib.error.URLError, OSError, TimeoutError):
+            raise ErroreServizio("rete_non_raggiungibile") from None
 
     def ac_risultato_ufficiale(self, match: int, nome_fonte: str, payload: dict, squadre: dict) -> dict:
         """Il punteggio dalla fonte ufficiale del gioco (es. `cs2_gsi`): `{stato, fonte}`. Corpo al massimo 8 KB."""
@@ -467,18 +518,30 @@ class Servizio:
                 return None
             raise
 
-    def ac_destinazione(self, match: int, numero: int) -> str:
+    def ac_destinazione(self, match: int, numero: int, byte: int, sha256: str) -> dict:
         """
-        L'indirizzo firmato (a tempo) dove caricare un pezzo: le credenziali del deposito non arrivano mai al programma. Questa rotta non è
-        ancora nel servizio (D164: «URL firmati: da fare»): finché manca risponde 404/405 e l'errore è `destinazione_non_disponibile`.
+        Dove caricare un pezzo (D167): `{url, intestazioni}`, PUT a tempo, peso e impronta legati alla firma. Le credenziali del deposito non
+        arrivano mai al programma. L'indirizzo del ripiego sul nostro server è relativo e si completa con quello del servizio.
+        Errori: `ac_nessuna_richiesta`, `ac_consenso_mancante`, `ac_impronta_diversa`, `ac_destinazione_assente`, `ac_quota_ripiego`.
         """
+        assert re.fullmatch(r"[0-9a-f]{64}", sha256), sha256
+        pezzo = {"numero": self._numero(numero), "byte": self._numero(byte), "sha256": sha256}
         try:
-            risposta = self._chiama("POST", "/api/ac/registrazione/destinazione", corpo={"match": self._numero(match), "numero": self._numero(numero)})
+            risposta = self._chiama("POST", "/api/ac/registrazione/destinazione", corpo={"match": self._numero(match), "pezzi": [pezzo]})
         except ErroreServizio as errore:
-            if errore.stato in (404, 405) and errore.codice.startswith("http_"):
+            if errore.stato in (404, 405) and errore.codice.startswith("http_"):  # un servizio vecchio, senza la rotta
                 raise ErroreServizio("destinazione_non_disponibile", errore.stato) from None
             raise
-        return self._url_firmato(risposta.get("url"))
+        voci = risposta.get("pezzi")
+        voce = next((v for v in voci if isinstance(v, dict) and v.get("numero") == numero), None) if isinstance(voci, list) else None
+        if voce is None or voce.get("metodo", "PUT") != "PUT":
+            raise ErroreServizio("risposta_non_valida")
+        url = voce.get("url")
+        if isinstance(url, str) and url.startswith("/"):
+            url = self.base + url
+        intestazioni = voce.get("intestazioni") if isinstance(voce.get("intestazioni"), dict) else {}
+        pulite = {str(k): str(v)[:200] for k, v in intestazioni.items() if str(k).lower().startswith("x-amz-") and len(str(k)) < 60}
+        return {"url": self._url_firmato(url), "intestazioni": pulite}
 
     def ac_caricamento(self, match: int, numero: int, sha256: str) -> str:
         """Il pezzo è stato caricato: il servizio lo confronta con l'impronta di partita. Ritorna `in_corso`, `completata` o `diverso`."""
@@ -492,10 +555,10 @@ class Servizio:
             raise ErroreServizio("risposta_non_valida")
         return url
 
-    def carica_a_url_firmato(self, url: str, percorso: str, avanzamento=None) -> None:
+    def carica_a_url_firmato(self, url: str, percorso: str, avanzamento=None, intestazioni: dict | None = None) -> None:
         """
         Carica un pezzo (PUT, letto a pezzi dal disco) a un indirizzo firmato. NIENTE codice del dispositivo né intestazioni del
-        programma: l'indirizzo non è del servizio. Nessun reindirizzamento. Errori: `file_mancante`, `caricamento_fallito`.
+        programma: l'indirizzo non è del servizio. Nessun reindirizzamento. `intestazioni`: le `x-amz-*` firmate (l'impronta). Errori: `file_mancante`, `caricamento_fallito`.
         """
         self._url_firmato(url)
         try:
@@ -503,7 +566,7 @@ class Servizio:
             with open(percorso, "rb") as f:
                 richiesta = urllib.request.Request(
                     url, data=_CorpoFile(f, dimensione, avanzamento), method="PUT",
-                    headers={"Content-Type": "application/octet-stream", "Content-Length": str(dimensione), "User-Agent": "iyokai-desktop"},
+                    headers={**(intestazioni or {}), "Content-Type": "application/octet-stream", "Content-Length": str(dimensione), "User-Agent": "iyokai-desktop"},
                 )
                 with self._apri(richiesta, TEMPO_PEZZO) as risposta:
                     risposta.read(MAX_RISPOSTA)

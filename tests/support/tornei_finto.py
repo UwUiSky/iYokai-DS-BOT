@@ -46,6 +46,9 @@ class ServizioTorneiFinto:
         self.risultati: list[dict] = []
         self.classifica_dati = {"torneo": "Coppa Volpe", "formato": "girone", "righe": [{"giocatore": str(IO), "giocati": 2, "vittorie": 2, "pareggi": 0, "sconfitte": 0, "punti": 6, "differenza": 4}]}
         self.revocati: list[tuple] = []
+        self.dettagli: dict | None = None  # la risposta di `ac_match` (o None: il servizio risponde 404)
+        self.eventi_diretta: list[dict] = []  # gli eventi che la diretta manda prima di chiudere
+        self.errore_diretta = None
 
     # ------------------------------------------------ identità
     def io(self):
@@ -77,9 +80,24 @@ class ServizioTorneiFinto:
         self.revocati.append((torneo_id, modulo))
         return True
 
-    def ac_classifica(self, torneo_id):
-        self.chiamate.append(("classifica", torneo_id))
+    def ac_classifica(self, torneo_id, etag=None):
+        self.chiamate.append(("classifica", torneo_id, etag))
+        if etag is not None and etag == self.classifica_dati.get("etag"):
+            return None  # 304
         return self.classifica_dati
+
+    def ac_match(self, match):
+        self.chiamate.append(("match", match))
+        if self.dettagli is None:
+            raise ErroreServizio("ac_match_sconosciuto", 404)
+        return self.dettagli
+
+    def ac_diretta(self, torneo_id, alla_classifica, ultimo=None, fermati=None):
+        self.chiamate.append(("diretta", torneo_id, ultimo))
+        if self.errore_diretta:
+            raise self.errore_diretta
+        for evento in self.eventi_diretta:
+            alla_classifica(evento)
 
     # ------------------------------------------------ registrazione
     def ac_impronta(self, match, numero, sha256):
@@ -96,12 +114,12 @@ class ServizioTorneiFinto:
         self.chiamate.append(("richiesta", match))
         return self.richiesta
 
-    def ac_destinazione(self, match, numero):
-        self.chiamate.append(("destinazione", match, numero))
-        return f"https://deposito.example/{match}/{numero}?firma=abc"
+    def ac_destinazione(self, match, numero, byte, sha256):
+        self.chiamate.append(("destinazione", match, numero, byte, sha256))
+        return {"url": f"https://deposito.example/{match}/{numero}?firma=abc", "intestazioni": {"x-amz-checksum-sha256": "AAAA"}}
 
-    def carica_a_url_firmato(self, url, percorso, avanzamento=None):
-        self.chiamate.append(("carica", url))
+    def carica_a_url_firmato(self, url, percorso, avanzamento=None, intestazioni=None):
+        self.chiamate.append(("carica", url, intestazioni))
         if self.errore_url:
             raise self.errore_url
         parti = url.split("?")[0].rsplit("/", 2)

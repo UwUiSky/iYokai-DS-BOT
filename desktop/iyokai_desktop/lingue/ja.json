@@ -522,7 +522,7 @@
   "tornei_reg_completata": "アップロード・確認済み(期限 {data})",
   "tornei_punteggio_confermato": "スコアを確認しました。",
   "tornei_punteggio_contestato": "異議を送信しました。モデレーターが判断します。",
-  "err_avversario_sconosciuto": "相手のDiscord IDを入力してください。サービスはまだプログラムに渡していません。",
+  "err_avversario_sconosciuto": "サービスからこの試合の対戦相手が届きませんでした。DiscordのIDを入力してください。",
   "err_avversario_non_valido": "相手のDiscord IDは15〜20桁の数字のみです。",
   "err_motivo_mancante": "異議の理由を入力してください。",
   "err_destinazione_non_disponibile": "サービスにはまだ録画のアップロード先がありません。後でもう一度お試しください。ファイルはPCに残っています。",
@@ -552,5 +552,10 @@
   "err_ac_torneo_pieno": "大会は定員に達しています。",
   "err_ac_match_stato": "試合の状態が、この操作を許可していません。",
   "err_ac_contestazione_non_valida": "異議が無効です。理由を入力してください。",
-  "err_ac_modulo_non_disponibile": "このモジュールはサービスでまだ利用できません。"
+  "err_ac_modulo_non_disponibile": "このモジュールはサービスでまだ利用できません。",
+  "err_ac_destinazione_assente": "大会サーバーにはまだ録画の保存先がありません。後でもう一度お試しください。パートはPCに残ります。",
+  "err_ac_quota_ripiego": "この大会の録画用の容量がいっぱいです。主催者に知らせてください。パートはPCに残ります。",
+  "err_ac_pezzo_gia_verificato": "このパートはすでにアップロードされ、サービスが確認済みです。",
+  "err_ac_verifica_non_riuscita": "サービスはアップロードされたパートを確認できませんでした。後でもう一度お試しください。何も確定していません。",
+  "tornei_match_contro": "試合中：{id}番、対戦相手 {nome}"
 }

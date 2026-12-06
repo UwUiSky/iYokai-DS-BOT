@@ -522,7 +522,7 @@
   "tornei_reg_completata": "subida y comprobada (plazo {data})",
   "tornei_punteggio_confermato": "Resultado confirmado.",
   "tornei_punteggio_contestato": "Disputa enviada: deciden los moderadores.",
-  "err_avversario_sconosciuto": "Escribe el ID de Discord del rival: el servicio aún no se lo da al programa.",
+  "err_avversario_sconosciuto": "El servicio no dio el rival de esta partida: escribe su ID de Discord.",
   "err_avversario_non_valido": "El ID de Discord del rival debe ser solo números (de 15 a 20).",
   "err_motivo_mancante": "Escribe el motivo de la disputa.",
   "err_destinazione_non_disponibile": "El servicio aún no tiene dirección para subir la grabación. Inténtalo más tarde: los trozos siguen en tu PC.",
@@ -552,5 +552,10 @@
   "err_ac_torneo_pieno": "El torneo está completo.",
   "err_ac_match_stato": "La partida no está en un estado que lo permita.",
   "err_ac_contestazione_non_valida": "La disputa no es válida: escribe un motivo.",
-  "err_ac_modulo_non_disponibile": "Este módulo aún no está disponible en el servicio."
+  "err_ac_modulo_non_disponibile": "Este módulo aún no está disponible en el servicio.",
+  "err_ac_destinazione_assente": "El servidor del torneo aún no tiene dónde subir las grabaciones. Inténtalo más tarde: los fragmentos siguen en tu PC.",
+  "err_ac_quota_ripiego": "El espacio de este torneo para grabaciones está lleno: avisa a los organizadores. Los fragmentos siguen en tu PC.",
+  "err_ac_pezzo_gia_verificato": "Este fragmento ya fue subido y comprobado por el servicio.",
+  "err_ac_verifica_non_riuscita": "El servicio no pudo comprobar el fragmento subido. Inténtalo más tarde: no se ha decidido nada.",
+  "tornei_match_contro": "Partida en curso: n.º {id}, contra {nome}"
 }

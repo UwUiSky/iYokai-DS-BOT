@@ -451,13 +451,14 @@ class PaginaTornei(Pagina):
             return
         self.torneo_nome.setText(t("tornei_torneo_trovato", nome=torneo["nome"], gioco=torneo["gioco"]))
         self.regolamento.setPlainText(self.tornei.regolamento())
-        self.match_testo.setText(t("tornei_match_attivo", id=match["id"]) if match else t("tornei_match_nessuno"))
+        contro = self.tornei.nome_avversario()
+        self.match_testo.setText((t("tornei_match_contro", id=match["id"], nome=contro) if contro else t("tornei_match_attivo", id=match["id"])) if match else t("tornei_match_nessuno"))
         self.chk_microfono.setVisible(True)
         self.classifica.clear()
         righe = (dati[1] or {}).get("righe") if isinstance(dati[1], dict) else None
         for posto, r in enumerate((righe if isinstance(righe, list) else [])[:50], 1):
             if isinstance(r, dict):
-                self.classifica.addItem(t("tornei_class_riga", pos=posto, giocatore=str(r.get("giocatore", ""))[:24], punti=str(r.get("punti", ""))[:10],
+                self.classifica.addItem(t("tornei_class_riga", pos=posto, giocatore=str(r.get("nome") or r.get("giocatore", ""))[:24], punti=str(r.get("punti", ""))[:10],
                                           giocati=str(r.get("giocati", ""))[:6], diff=str(r.get("differenza", ""))[:8]))
         if not self.classifica.count():
             self.classifica.addItem(t("tornei_classifica_vuota"))
@@ -514,6 +515,8 @@ class PaginaTornei(Pagina):
         for w in (self.mio, self.loro, self.l_mio, self.l_loro, self.link_schermata, self.btn_invia_punteggio, self.avversario, self.btn_avversario, self.motivo,
                   self.btn_conferma, self.btn_contesta):
             w.setVisible(conosciuto)
+        for w in (self.avversario, self.btn_avversario):
+            w.setVisible(conosciuto and tornei.avversario_id is None)  # l'ID a mano solo se il servizio non ha dato l'avversario
         for w in (self.mio, self.loro, self.l_mio, self.l_loro, self.link_schermata, self.btn_invia_punteggio):
             w.setVisible(conosciuto and not (gsi and bool(match)))  # col gioco che manda il punteggio, quello scritto a mano non serve
         if tornei.errore_punteggio:

@@ -309,6 +309,19 @@ def test_il_match_attivo_si_vede_e_si_aggiorna(amb):
     assert amb.p.match_testo.text() == "Nessun match per ora."
 
 
+def test_la_classifica_mostra_i_nomi_e_l_avversario_dato_dal_servizio_non_si_scrive_a_mano(amb):
+    _dentro(amb)
+    amb.servizio.classifica_dati = {"righe": [{"giocatore": str(IO), "nome": "Volpe", "giocati": 2, "vittorie": 2, "pareggi": 0, "sconfitte": 0, "punti": 6, "differenza": 4}]}
+    amb.servizio.dettagli = {"match": 42, "microfono": "facoltativo", "previsto_il": None, "avversari": [{"id": "222222222222222222", "nome": "Kitsune"}],
+                             "revisione": {"giorni": 30, "fine": "2030-01-01T00:00:00+00:00", "definitiva": False}}
+    _match(amb, 42)
+    amb.ora[0] += 31
+    amb.p.btn_aggiorna.click()
+    assert amb.p.classifica.item(0).text().startswith("1. Volpe")
+    assert amb.p.match_testo.text() == "Match in corso: n. 42, contro Kitsune"
+    assert not amb.p.avversario.isVisible() and not amb.p.btn_avversario.isVisible()
+
+
 def test_classifica_vuota(amb):
     _dentro(amb)
     amb.servizio.classifica_dati = {"righe": []}

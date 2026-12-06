@@ -522,7 +522,7 @@
   "tornei_reg_completata": "caricata e controllata (scadenza {data})",
   "tornei_punteggio_confermato": "Punteggio confermato.",
   "tornei_punteggio_contestato": "Contestazione inviata: decidono i moderatori.",
-  "err_avversario_sconosciuto": "Scrivi l'ID Discord dell'avversario: il servizio non lo dà ancora al programma.",
+  "err_avversario_sconosciuto": "Scrivi l'ID Discord dell'avversario: il servizio non l'ha dato per questo match.",
   "err_avversario_non_valido": "L'ID Discord dell'avversario deve essere solo di numeri (da 15 a 20).",
   "err_motivo_mancante": "Scrivi il motivo della contestazione.",
   "err_destinazione_non_disponibile": "Il servizio non ha ancora un indirizzo dove caricare la registrazione. Riprova più tardi: i pezzi restano sul tuo PC.",
@@ -552,5 +552,10 @@
   "err_ac_torneo_pieno": "Il torneo è al completo.",
   "err_ac_match_stato": "Il match non è in uno stato che lo permette.",
   "err_ac_contestazione_non_valida": "La contestazione non è valida: scrivi un motivo.",
-  "err_ac_modulo_non_disponibile": "Questo modulo non è ancora disponibile nel servizio."
+  "err_ac_modulo_non_disponibile": "Questo modulo non è ancora disponibile nel servizio.",
+  "err_ac_destinazione_assente": "Il server del torneo non ha ancora un posto dove caricare le registrazioni. Riprova più tardi: i pezzi restano sul tuo PC.",
+  "err_ac_quota_ripiego": "Lo spazio di questo torneo per le registrazioni è pieno: avvisa gli organizzatori. I pezzi restano sul tuo PC.",
+  "err_ac_pezzo_gia_verificato": "Questo pezzo è già stato caricato e controllato dal servizio.",
+  "err_ac_verifica_non_riuscita": "Il servizio non è riuscito a controllare il pezzo caricato. Riprova più tardi: niente è deciso.",
+  "tornei_match_contro": "Match in corso: n. {id}, contro {nome}"
 }

@@ -522,7 +522,7 @@
   "tornei_reg_completata": "hochgeladen und geprüft (Frist {data})",
   "tornei_punteggio_confermato": "Ergebnis bestätigt.",
   "tornei_punteggio_contestato": "Einspruch gesendet: die Moderatoren entscheiden.",
-  "err_avversario_sconosciuto": "Gib die Discord-ID des Gegners ein: der Dienst liefert sie dem Programm noch nicht.",
+  "err_avversario_sconosciuto": "Der Dienst hat den Gegner dieses Matches nicht geliefert: gib seine Discord-ID ein.",
   "err_avversario_non_valido": "Die Discord-ID des Gegners muss aus 15 bis 20 Ziffern bestehen.",
   "err_motivo_mancante": "Schreibe den Grund für den Einspruch.",
   "err_destinazione_non_disponibile": "Der Dienst hat noch keine Adresse zum Hochladen der Aufzeichnung. Versuche es später: die Stücke bleiben auf deinem PC.",
@@ -552,5 +552,10 @@
   "err_ac_torneo_pieno": "Das Turnier ist voll.",
   "err_ac_match_stato": "Das Match ist nicht in einem Zustand, der das erlaubt.",
   "err_ac_contestazione_non_valida": "Der Einspruch ist ungültig: schreibe einen Grund.",
-  "err_ac_modulo_non_disponibile": "Dieses Modul ist im Dienst noch nicht verfügbar."
+  "err_ac_modulo_non_disponibile": "Dieses Modul ist im Dienst noch nicht verfügbar.",
+  "err_ac_destinazione_assente": "Der Turnierserver hat noch keinen Ort für Aufnahmen. Versuche es später erneut: die Teile bleiben auf deinem PC.",
+  "err_ac_quota_ripiego": "Der Speicher dieses Turniers für Aufnahmen ist voll: sag es den Organisatoren. Die Teile bleiben auf deinem PC.",
+  "err_ac_pezzo_gia_verificato": "Dieses Teil wurde vom Dienst schon hochgeladen und geprüft.",
+  "err_ac_verifica_non_riuscita": "Der Dienst konnte das hochgeladene Teil nicht prüfen. Versuche es später erneut: nichts ist entschieden.",
+  "tornei_match_contro": "Match läuft: Nr. {id}, gegen {nome}"
 }

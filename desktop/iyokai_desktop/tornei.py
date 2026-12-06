@@ -14,6 +14,7 @@ Dipende da: moduli.py, tornei_registrazione.py, tornei_punteggio.py, servizio.py
 from __future__ import annotations
 
 import re
+import threading
 import time
 from datetime import datetime, timezone
 
@@ -28,10 +29,13 @@ _TIPO = re.compile(r"^[a-z0-9_.-]{1,40}$")
 _MODULI_SERVER = ("tornei", "registrazione")
 MAX_DOCUMENTI, MAX_TESTO_DOCUMENTO = 10, 300_000
 CONSENSO_MIN, CONSENSO_MAX = 10, 480  # minuti che il servizio accetta per un consenso
-RETENZIONE_GIORNI = 30  # i pezzi restano sul PC almeno fin qui (il servizio non dà una data di fine revisione)
+RETENZIONE_GIORNI = 30  # ripiego: i pezzi restano sul PC almeno fin qui se il servizio non dà i dettagli del match
 DURATA_STIMATA_S = 2 * 3600  # per controllare lo spazio prima di partire
 INTERVALLO_RICHIESTE_S = 60  # ogni quanto si chiede se il servizio vuole una registrazione
 INTERVALLO_CLASSIFICA_S = 30
+INTERVALLO_DETTAGLI_S = 300  # la finestra di revisione si sposta finché il torneo è aperto: si rilegge ogni tanto
+RIPROVA_DIRETTA_S = 60  # dopo una diretta caduta si va a polling con ETag e si riprova dopo un minuto
+MICROFONI = ("richiesto", "vietato", "facoltativo")
 MAX_RICHIESTE_PER_GIRO = 20
 _GIOCO_CS2 = re.compile(r"cs2|counter.?strike|csgo", re.I)
 
@@ -114,6 +118,11 @@ class Tornei:
         self._ricevitore = None
         self._classifica: dict | None = None
         self._ultima_classifica = self._ultime_richieste = 0.0
+        self.dettagli: dict | None = None  # i dettagli del match attivo dal servizio (avversari, microfono, finestra di revisione)
+        self._ultimi_dettagli = 0.0
+        self._diretta: threading.Thread | None = None
+        self._diretta_ferma: threading.Event | None = None
+        self._diretta_riprova = 0.0
         self._consensi_server: dict[str, int] = {}  # modulo -> torneo con il consenso dato al servizio
         self._da_revocare: list[tuple[int, str]] = []
         self.microfono_accettato = False  # di base no: solo se la persona lo sceglie
@@ -159,8 +168,9 @@ class Tornei:
             self.registrazione_ferma()
         if modulo == "tornei":
             self._ferma_ricevitore()
+            self._ferma_diretta()
             self.proposto = self.torneo = None
-            self.match, self._classifica, self.avversario_id = {}, None, None
+            self.match, self._classifica, self.avversario_id, self.dettagli = {}, None, None, None
 
     def revoca_pendenti(self) -> int:
         """Dice al servizio che la persona ha spento (rete: da un filo di lavoro). Ritorna quante revoche sono partite."""
@@ -244,8 +254,9 @@ class Tornei:
             raise ErroreModulo("modulo_spento")
         fine = self._consenso_server("tornei", self.proposto, versione, scadenza)
         self._accendi_modulo("tornei", fine, int(fine - self._ora()) + 1)
+        self._ferma_diretta()
         self.torneo, self.proposto = self.proposto, None
-        self.match, self._classifica, self.avversario_id = {}, None, None
+        self.match, self._classifica, self.avversario_id, self.dettagli = {}, None, None, None
         return self.torneo
 
     def accendi_registrazione(self, versione: str, durata_s: int) -> None:
@@ -274,21 +285,120 @@ class Tornei:
         self.match = {"id": attivo} if attivo is not None else {}
         if attivo is not None:
             if attivo != self.ultimo_match:  # un match nuovo: il punteggio e l'avversario di prima non valgono più
-                self.punteggio_inviato = self.finale_in_attesa = self.errore_punteggio = self.avversario_id = None
+                self.punteggio_inviato = self.finale_in_attesa = self.errore_punteggio = self.avversario_id = self.dettagli = None
+                self._ultimi_dettagli = 0.0
             self.ultimo_match = attivo
+            self._leggi_dettagli(attivo)
         self._segui()
         return self.match
 
     def classifica(self, forza: bool = False) -> dict | None:
-        """La classifica del torneo (righe con id, giocati, vittorie, pareggi, sconfitte, punti, differenza), al massimo ogni 30 secondi."""
+        """
+        La classifica del torneo (righe con id, nome, giocati, vittorie, pareggi, sconfitte, punti, differenza). In diretta (SSE) quando il
+        servizio la dà; se la diretta non c'è o cade, al massimo ogni 30 secondi con l'ETag (304: non è cambiata).
+        """
         if self.torneo is None:
             raise ErroreModulo("nessun_torneo")
-        if forza or self._classifica is None or self._ora() - self._ultima_classifica >= INTERVALLO_CLASSIFICA_S:
-            dati = self._servizio().ac_classifica(self.torneo["id"])
-            if not isinstance(dati, dict) or not isinstance(dati.get("righe"), list):
-                raise _non_valida()
-            self._classifica, self._ultima_classifica = dati, self._ora()
+        self._avvia_diretta()
+        if not forza and self._classifica is not None and (self._diretta_viva() or self._ora() - self._ultima_classifica < INTERVALLO_CLASSIFICA_S):
+            return self._classifica
+        etag = None if forza or self._classifica is None else self._classifica.get("etag")
+        dati = self._servizio().ac_classifica(self.torneo["id"], etag if isinstance(etag, str) else None)
+        if dati is not None:
+            self._classifica = self._classifica_valida(dati)
+        self._ultima_classifica = self._ora()
         return self._classifica
+
+    @staticmethod
+    def _classifica_valida(dati) -> dict:
+        if not isinstance(dati, dict) or not isinstance(dati.get("righe"), list):
+            raise _non_valida()
+        return dati
+
+    def _diretta_viva(self) -> bool:
+        return self._diretta is not None and self._diretta.is_alive()
+
+    def _avvia_diretta(self) -> None:
+        """La classifica in tempo reale in un filo suo. Se non parte o cade, `classifica()` torna al polling con ETag."""
+        if self._diretta_viva() or self._ora() < self._diretta_riprova or self.torneo is None:
+            return
+        torneo_id, servizio, fermati = self.torneo["id"], self._servizio(), threading.Event()
+        ultimo = (self._classifica or {}).get("etag")
+
+        def lavoro() -> None:
+            try:
+                servizio.ac_diretta(torneo_id, lambda d: self._evento_diretta(torneo_id, d), ultimo if isinstance(ultimo, str) else None, fermati)
+            except (ErroreServizio, ErroreModulo):
+                pass  # si resta sul polling
+            finally:
+                self._diretta_riprova = self._ora() + RIPROVA_DIRETTA_S
+
+        self._diretta_ferma = fermati
+        self._diretta = threading.Thread(target=lavoro, name="tornei-diretta", daemon=True)
+        self._diretta.start()
+
+    def _evento_diretta(self, torneo_id: int, dati: dict) -> None:
+        if self.torneo is None or self.torneo["id"] != torneo_id:
+            return
+        self._classifica, self._ultima_classifica = self._classifica_valida(dati), self._ora()
+
+    def _ferma_diretta(self) -> None:
+        if self._diretta_ferma is not None:
+            self._diretta_ferma.set()
+        self._diretta = self._diretta_ferma = None
+        self._diretta_riprova = 0.0
+
+    def _leggi_dettagli(self, match_id: int, forza: bool = False) -> None:
+        """
+        Gli avversari, la regola del microfono e la fine vera della finestra di revisione dal servizio (D167): niente ID a mano. Senza rete
+        o con un servizio che non li dà, si resta sulle regole prudenti (microfono come sceglie la persona, `RETENZIONE_GIORNI`).
+        """
+        if not forza and self._ora() - self._ultimi_dettagli < INTERVALLO_DETTAGLI_S:
+            return  # anche dopo un errore: niente richiesta a ogni giro
+        self._ultimi_dettagli = self._ora()
+        try:
+            dati = self._servizio().ac_match(int(match_id))
+            self.dettagli = self._dettagli_validi(dati, int(match_id))
+        except ErroreServizio:
+            return
+        avversari = self.dettagli["avversari"]
+        if avversari and self.avversario_id is None:
+            self.avversario_id = int(avversari[0]["id"])
+            if self.finale_in_attesa is not None:
+                dati_finale, self.finale_in_attesa = self.finale_in_attesa, None
+                self._punteggio_ufficiale(dati_finale)
+        archivio = self.archivio()
+        manifesto = archivio.leggi(str(match_id))
+        if manifesto is not None:
+            fino = self.dettagli["revisione_fino"]
+            attuale = manifesto.get("finestra_fino")
+            definitiva = self.dettagli["revisione"]["definitiva"]
+            if not isinstance(attuale, (int, float)) or definitiva or fino > attuale:
+                archivio.segna(str(match_id), finestra_fino=fino)  # a torneo chiuso la data vera; prima, mai più corta di prima
+
+    def _dettagli_validi(self, dati, match_id: int) -> dict:
+        if not isinstance(dati, dict) or dati.get("match") != match_id or dati.get("microfono") not in MICROFONI:
+            raise _non_valida()
+        avversari = dati.get("avversari")
+        revisione = dati.get("revisione")
+        if not isinstance(avversari, list) or not isinstance(revisione, dict):
+            raise _non_valida()
+        voci = []
+        for a in avversari[:50]:
+            if not isinstance(a, dict) or not re.fullmatch(r"\d{15,20}", str(a.get("id", ""))):
+                raise _non_valida()
+            voci.append({"id": str(a["id"]), "nome": _testo(a.get("nome", ""), 40, False)})
+        return {
+            "match": match_id, "microfono": dati["microfono"], "avversari": voci, "previsto_il": dati.get("previsto_il"),
+            "revisione": {"giorni": revisione.get("giorni"), "definitiva": bool(revisione.get("definitiva"))},
+            "revisione_fino": epoca(revisione.get("fine")),
+        }
+
+    def nome_avversario(self) -> str:
+        """Il nome visibile dell'avversario per la pagina, o `""` se il servizio non l'ha dato."""
+        if self.dettagli and self.avversario_id is not None:
+            return next((a["nome"] for a in self.dettagli["avversari"] if a["id"] == str(self.avversario_id)), "")
+        return ""
 
     def regolamento(self) -> str:
         """Il testo del regolamento: il documento «regolamento» del torneo, altrimenti le sue regole."""
@@ -325,14 +435,17 @@ class Tornei:
         if not self.moduli.acceso("registrazione"):
             raise ErroreModulo("registrazione_spenta")
         i = self.p.imp.clip()
-        usa_microfono = bool(microfono_accettato and i["microfono"])
+        regola = self.dettagli["microfono"] if self.dettagli and self.dettagli["match"] == match_id else "facoltativo"
+        # richiesto: sempre (se è impostato nelle clip); vietato: mai; facoltativo: come sceglie la persona
+        usa_microfono = bool(i["microfono"] and (regola == "richiesto" or (regola == "facoltativo" and microfono_accettato)))
+        fino = self.dettagli["revisione_fino"] if self.dettagli and self.dettagli["match"] == match_id else self._ora() + RETENZIONE_GIORNI * 86400
         strumenti = self.p.clip_strumenti()
         codificatore = clip.scegli_codificatore(strumenti.codificatori(), i["codificatore"])
         audio_pc = i["audio_pc"] or None
         if self._registrazione is None:
             self._registrazione = Registrazione(self.archivio(), strumenti.ffmpeg, spazio=self.p._spazio_libero, ora=self._ora)
         self._registrazione.avvia(
-            str(match_id), str(self.torneo["id"]) if self.torneo else "", codificatore, DURATA_STIMATA_S, self._ora() + RETENZIONE_GIORNI * 86400, None,
+            str(match_id), str(self.torneo["id"]) if self.torneo else "", codificatore, DURATA_STIMATA_S, fino, None,
             audio_pc, i["microfono"] or None if usa_microfono else None, i["fonte"], i["monitor"], None, self.p.imp.tornei()["tetto_gb"],
         )
 
@@ -370,6 +483,7 @@ class Tornei:
         manifesto = archivio.leggi(match_id)
         if manifesto is None:
             return None
+        self._leggi_dettagli(int(match_id), forza=True)  # la finestra di revisione vera (si sposta finché il torneo è aperto)
         r = self._servizio().ac_richiesta(int(match_id))
         if r is None:
             return manifesto.get("richiesta")
@@ -441,7 +555,7 @@ class Tornei:
         return int(self._servizio().io()["utente"])
 
     def imposta_avversario(self, avversario: str) -> None:
-        """L'id Discord dell'avversario (il servizio non lo dà ancora al programma). Se un punteggio del gioco aspettava, parte ora."""
+        """L'id Discord dell'avversario a mano: serve solo se il servizio non ha dato i dettagli del match. Se un punteggio del gioco aspettava, parte ora."""
         testo = str(avversario).strip()
         if not re.fullmatch(r"\d{15,20}", testo):
             raise ErroreModulo("avversario_non_valido")

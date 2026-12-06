@@ -522,7 +522,7 @@
   "tornei_reg_completata": "завантажена й перевірена (термін {data})",
   "tornei_punteggio_confermato": "Рахунок підтверджено.",
   "tornei_punteggio_contestato": "Оскарження надіслано: вирішують модератори.",
-  "err_avversario_sconosciuto": "Впиши Discord ID суперника: сервіс поки не передає його програмі.",
+  "err_avversario_sconosciuto": "Сервіс не повідомив суперника в цьому матчі: введіть його Discord ID.",
   "err_avversario_non_valido": "Discord ID суперника — лише цифри (від 15 до 20).",
   "err_motivo_mancante": "Напиши причину оскарження.",
   "err_destinazione_non_disponibile": "У сервісу поки немає адреси для завантаження запису. Спробуй пізніше: шматки залишаються на твоєму ПК.",
@@ -552,5 +552,10 @@
   "err_ac_torneo_pieno": "У турнірі немає місць.",
   "err_ac_match_stato": "Матч зараз у стані, який цього не дозволяє.",
   "err_ac_contestazione_non_valida": "Оскарження недопустиме: напиши причину.",
-  "err_ac_modulo_non_disponibile": "Цей модуль у сервісі поки недоступний."
+  "err_ac_modulo_non_disponibile": "Цей модуль у сервісі поки недоступний.",
+  "err_ac_destinazione_assente": "У сервера турніру поки немає місця для записів. Спробуйте пізніше: фрагменти лишаються на вашому ПК.",
+  "err_ac_quota_ripiego": "Місце цього турніру для записів заповнене: повідомте організаторів. Фрагменти лишаються на вашому ПК.",
+  "err_ac_pezzo_gia_verificato": "Цей фрагмент уже завантажено й перевірено сервісом.",
+  "err_ac_verifica_non_riuscita": "Сервіс не зміг перевірити завантажений фрагмент. Спробуйте пізніше: нічого не вирішено.",
+  "tornei_match_contro": "Триває матч: № {id}, проти {nome}"
 }
