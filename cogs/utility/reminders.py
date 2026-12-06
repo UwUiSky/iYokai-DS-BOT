@@ -25,6 +25,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from core.command_access import Livello, puo_usare
+from core.controllo_link import togli_link_pericolosi
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
 from core.duration_logic import format_duration, parse_duration
@@ -100,13 +101,7 @@ class RemindersCog(CogConGruppi, commands.Cog):
             if server is None or server.get_member(user_id) is None:
                 logger.info("Promemoria di %s fermato: non è più nel server %s.", user_id, guild_id)
                 return
-        if ripeti:
-            # Si riprogramma prima di consegnare: un errore di consegna non ferma la serie.
-            await scheduler.schedule(
-                guild_id, user_id, REMINDER_ACTION_TYPE,
-                datetime.now(timezone.utc) + timedelta(seconds=int(ripeti)), payload,
-            )
-
+        consegnato = False
         if not payload.get("nel_canale"):
             user = self.bot.get_user(user_id)
             if user is None:
@@ -114,38 +109,68 @@ class RemindersCog(CogConGruppi, commands.Cog):
                     user = await self.bot.fetch_user(user_id)
                 except discord.HTTPException:
                     user = None
-
             if user is not None:
                 try:
                     await user.send(testo)
-                    return
+                    consegnato = True
                 except discord.HTTPException:
-                    pass  # DM chiusi: proviamo il canale di fallback sotto
+                    pass  # DM chiusi: si prova il canale sotto
 
+        # Con i DM chiusi una serie non si ripete nel canale ogni volta: si ferma e lo si dice.
+        ferma_serie = bool(ripeti) and not payload.get("nel_canale") and not consegnato
+        if not consegnato:
+            await self._consegna_nel_canale(guild_id, user_id, payload, testo, lingua, ferma_serie=ferma_serie)
+        if ripeti and not ferma_serie:
+            await self._riprogramma(guild_id, user_id, payload, int(ripeti))
+
+    @staticmethod
+    async def _riprogramma(guild_id: int, user_id: int, payload: dict, ripeti: int) -> None:
+        """Mette in coda il giro dopo, una volta sola: se esiste già (azione rifatta dopo uno spegnimento) non lo raddoppia."""
+        serie = payload.get("serie") or secrets.token_hex(6)
+        giro = int(payload.get("giro", 0))
+        in_sospeso = await scheduler.list_pending_for_user(user_id, REMINDER_ACTION_TYPE, 100)
+        if any(a["payload"].get("serie") == serie and int(a["payload"].get("giro", 0)) > giro for a in in_sospeso):
+            return
+        await scheduler.schedule(
+            guild_id, user_id, REMINDER_ACTION_TYPE,
+            datetime.now(timezone.utc) + timedelta(seconds=ripeti), {**payload, "serie": serie, "giro": giro + 1},
+        )
+
+    async def _consegna_nel_canale(
+        self, guild_id: int, user_id: int, payload: dict, testo: str, lingua: str, *, ferma_serie: bool
+    ) -> None:
         channel_id = payload.get("channel_id")
-        if channel_id is not None:
-            guild = self.bot.get_guild(guild_id)
-            channel = guild.get_channel(channel_id) if guild else None
-            if isinstance(channel, discord.TextChannel):
-                try:
-                    # Il testo l'ha scritto l'utente: può pingare solo sé stesso e chi si è iscritto
-                    # (ancora nel server), mai @everyone né ruoli.
-                    destinatari = [user_id]
-                    serie = payload.get("serie")
-                    if serie:
-                        destinatari += [u for u in await promemoria_iscritti_repo.iscritti(serie)
-                                        if u != user_id and guild.get_member(u) is not None]
-                    await channel.send(
-                        " ".join(f"<@{u}>" for u in destinatari) + f" {testo}",
-                        allowed_mentions=discord.AllowedMentions(
-                            everyone=False, roles=False, users=[discord.Object(id=u) for u in destinatari]
-                        ),
-                    )
-                    if serie and not ripeti:
-                        await promemoria_iscritti_repo.cancella_serie(serie)
-                    return
-                except discord.HTTPException:
-                    pass
+        guild = self.bot.get_guild(guild_id)
+        channel = guild.get_channel(channel_id) if guild and channel_id is not None else None
+        membro = guild.get_member(user_id) if guild else None
+        if isinstance(channel, discord.TextChannel) and membro is not None:
+            try:
+                # Il testo l'ha scritto l'utente: lo si pubblica solo se può scrivere lì, senza link pericolosi.
+                puo_scrivere = channel.permissions_for(membro).send_messages
+                destinatari = [user_id]
+                serie = payload.get("serie")
+                if puo_scrivere and serie:
+                    destinatari += [u for u in await promemoria_iscritti_repo.iscritti(serie)
+                                    if u != user_id and guild.get_member(u) is not None]
+                if puo_scrivere:
+                    testo_pubblico, _ = await togli_link_pericolosi(testo)
+                elif ferma_serie:
+                    testo_pubblico = t("reminders_dm_chiusi_serie_ferma", lingua)
+                else:
+                    testo_pubblico = t("reminders_dm_chiusi_avviso", lingua)
+                if puo_scrivere and ferma_serie:
+                    testo_pubblico += " " + t("reminders_dm_chiusi_serie_ferma", lingua)
+                await channel.send(
+                    " ".join(f"<@{u}>" for u in destinatari) + f" {testo_pubblico}"[:1900],
+                    allowed_mentions=discord.AllowedMentions(
+                        everyone=False, roles=False, users=[discord.Object(id=u) for u in destinatari]
+                    ),
+                )
+                if serie and not payload.get("ripeti"):
+                    await promemoria_iscritti_repo.cancella_serie(serie)
+                return
+            except discord.HTTPException:
+                pass
 
         logger.warning(
             "Impossibile consegnare il reminder dell'utente %s (server %s): "
@@ -221,9 +246,10 @@ class RemindersCog(CogConGruppi, commands.Cog):
         payload = {"message": message, "channel_id": interaction.channel.id}
         if ripeti_secondi is not None:
             payload["ripeti"] = ripeti_secondi
+        if nel_canale or ripeti_secondi is not None:
+            payload["serie"] = secrets.token_hex(6)  # lo stesso per tutte le ripetizioni: ci si iscrive a quello, e si evitano i doppioni
         if nel_canale:
             payload["nel_canale"] = True
-            payload["serie"] = secrets.token_hex(6)  # lo stesso per tutte le ripetizioni: ci si iscrive a quello
         execute_at = datetime.now(timezone.utc) + timedelta(seconds=duration_seconds)
         action_id = await scheduler.schedule(
             guild_id=guild.id,

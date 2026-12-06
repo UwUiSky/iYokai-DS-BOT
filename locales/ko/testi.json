@@ -8875,5 +8875,7 @@
   "tav_tempo_scaduto": "(시간 초과)",
   "lockdown_err_gia_bloccato": "서버가 이미 잠겨 있습니다(또는 잠금이 중간에 멈췄습니다). 해제하려면 «togli»를 사용하세요.",
   "lockdown_err_interrotto": "«togli»로 잠금이 중단되었습니다: 이미 바꾼 채널을 지금 다시 엽니다.",
-  "lockdown_err_niente_da_togliere": "해제할 잠금이 없습니다."
+  "lockdown_err_niente_da_togliere": "해제할 잠금이 없습니다.",
+  "reminders_dm_chiusi_avviso": "당신에게 보낼 알림이 있지만 DM이 닫혀 있어 내용을 여기에 쓰지 않습니다. DM을 열면 받을 수 있습니다.",
+  "reminders_dm_chiusi_serie_ferma": "DM이 닫혀 있어 반복 알림을 중지했습니다. DM을 열고 알림을 다시 설정하세요."
 }

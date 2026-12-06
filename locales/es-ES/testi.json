@@ -8875,5 +8875,7 @@
   "tav_tempo_scaduto": "(tiempo agotado)",
   "lockdown_err_gia_bloccato": "El servidor ya está bloqueado (o un bloqueo quedó a medias). Usa «togli» para reabrir.",
   "lockdown_err_interrotto": "Bloqueo interrumpido por «togli»: los canales ya tocados se reabren ahora.",
-  "lockdown_err_niente_da_togliere": "No hay ningún bloqueo que quitar."
+  "lockdown_err_niente_da_togliere": "No hay ningún bloqueo que quitar.",
+  "reminders_dm_chiusi_avviso": "Tenía un recordatorio para ti, pero tus mensajes privados están cerrados, así que no publico el texto aquí. Abre tus mensajes privados para recibirlo.",
+  "reminders_dm_chiusi_serie_ferma": "Tus mensajes privados están cerrados: he detenido el recordatorio que se repite. Ábrelos y vuelve a crear el recordatorio."
 }

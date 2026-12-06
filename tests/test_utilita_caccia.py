@@ -108,3 +108,91 @@ async def test_cambiare_la_data_non_riannuncia_lo_stesso_anno(repo_compleanni):
     await repo.set_birthday(1, 5, 6, 12)  # torna a oggi
     assert await repo.claim_due(1, oggi) == []
     assert await repo.claim_due(1, date(2027, 12, 6)) == [5]  # l'anno dopo gli auguri tornano
+
+
+# ------------------------------------------------------------------ 3. promemoria con i DM chiusi
+def _scena_promemoria(monkeypatch, *, puo_scrivere):
+    from cogs.utility import reminders as mod
+    from tests.support.discord_fakes import fake_text_channel
+
+    monkeypatch.setattr(mod, "lingua_server", AsyncMock(return_value="it"))
+    monkeypatch.setattr(mod, "scheduler", MagicMock(schedule=AsyncMock(), list_pending_for_user=AsyncMock(return_value=[])))
+    canale = fake_text_channel(111)
+    canale.send = AsyncMock()
+    canale.permissions_for = MagicMock(return_value=discord.Permissions(send_messages=puo_scrivere))
+    guild = fake_guild(666)
+    guild.get_channel.return_value = canale
+    guild.get_member.return_value = fake_member(555)
+    utente = MagicMock()
+    utente.send = AsyncMock(side_effect=discord.Forbidden(MagicMock(status=403, reason="x"), "dm chiusi"))
+    bot = MagicMock()
+    bot.get_user.return_value = utente
+    bot.get_guild.return_value = guild
+    return mod, mod.RemindersCog(bot), canale
+
+
+@pytest.mark.asyncio
+async def test_dm_chiusi_senza_permesso_nel_canale_niente_testo(monkeypatch):
+    mod, cog, canale = _scena_promemoria(monkeypatch, puo_scrivere=False)
+    await cog.handle_reminder_fire(666, 555, {"message": "compra qui https://truffa.example", "channel_id": 111})
+    canale.send.assert_awaited_once()
+    inviato = canale.send.await_args.args[0]
+    assert "<@555>" in inviato and "truffa" not in inviato
+
+
+@pytest.mark.asyncio
+async def test_dm_chiusi_con_permesso_il_testo_arriva(monkeypatch):
+    mod, cog, canale = _scena_promemoria(monkeypatch, puo_scrivere=True)
+    await cog.handle_reminder_fire(666, 555, {"message": "acqua", "channel_id": 111})
+    assert "acqua" in canale.send.await_args.args[0]
+
+
+@pytest.mark.asyncio
+async def test_dm_chiusi_con_ripetizione_la_serie_si_ferma_e_lo_dice(monkeypatch):
+    mod, cog, canale = _scena_promemoria(monkeypatch, puo_scrivere=False)
+    await cog.handle_reminder_fire(666, 555, {"message": "acqua", "channel_id": 111, "ripeti": 3600, "serie": "abc123"})
+    mod.scheduler.schedule.assert_not_awaited()
+    canale.send.assert_awaited_once()
+    assert "acqua" not in canale.send.await_args.args[0]
+
+
+@pytest.mark.asyncio
+async def test_ripetizione_normale_riprogramma_il_giro_dopo_la_consegna(monkeypatch):
+    mod, cog, canale = _scena_promemoria(monkeypatch, puo_scrivere=True)
+    cog.bot.get_user.return_value.send = AsyncMock()  # DM aperti
+    await cog.handle_reminder_fire(666, 555, {"message": "acqua", "channel_id": 111, "ripeti": 3600, "serie": "abc123", "giro": 2})
+    mod.scheduler.schedule.assert_awaited_once()
+    assert mod.scheduler.schedule.await_args.args[4]["giro"] == 3
+
+
+# ------------------------------------------------------------------ 4. spegnimento durante un promemoria ripetuto
+@pytest.mark.asyncio
+async def test_spegnimento_durante_la_consegna_non_raddoppia_la_serie(clean_db, monkeypatch):
+    import asyncio
+    from datetime import datetime, timedelta, timezone
+
+    import core.database as dbm
+    from cogs.utility import reminders as mod
+    from core.scheduler import scheduler
+
+    class _Db:
+        pool = clean_db
+
+    monkeypatch.setattr(dbm, "db", _Db())
+    monkeypatch.setattr(mod, "lingua_server", AsyncMock(return_value="it"))
+    guild = MagicMock()
+    guild.get_member.return_value = object()
+    utente = MagicMock()
+    utente.send = AsyncMock(side_effect=asyncio.CancelledError())
+    bot = MagicMock()
+    bot.get_guild.return_value = guild
+    bot.get_user.return_value = utente
+    cog = mod.RemindersCog(bot)
+    scheduler.register_handler(mod.REMINDER_ACTION_TYPE, cog.handle_reminder_fire)
+    await scheduler.schedule(1, 5, mod.REMINDER_ACTION_TYPE, datetime.now(timezone.utc) - timedelta(seconds=1),
+                             {"message": "acqua", "channel_id": 2, "ripeti": 3600})
+    with pytest.raises(asyncio.CancelledError):
+        await scheduler._esegui_prossima_azione()
+    utente.send = AsyncMock()
+    await scheduler._esegui_prossima_azione()
+    assert len(await scheduler.list_pending_for_user(5, mod.REMINDER_ACTION_TYPE)) == 1

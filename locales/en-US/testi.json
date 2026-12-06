@@ -8875,5 +8875,7 @@
   "tav_tempo_scaduto": "(time's up)",
   "lockdown_err_gia_bloccato": "The server is already locked (or a lock was left halfway). Use «togli» to reopen.",
   "lockdown_err_interrotto": "Lock stopped by «togli»: the channels already changed reopen now.",
-  "lockdown_err_niente_da_togliere": "There is no lock to remove."
+  "lockdown_err_niente_da_togliere": "There is no lock to remove.",
+  "reminders_dm_chiusi_avviso": "I had a reminder for you but your direct messages are closed, so I won't post its text here. Open your DMs to receive it.",
+  "reminders_dm_chiusi_serie_ferma": "Your direct messages are closed: I stopped the repeating reminder. Open them and set the reminder again."
 }

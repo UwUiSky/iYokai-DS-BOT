@@ -44,6 +44,9 @@ class _FakeChannel(discord.TextChannel):
         self._invio_fallisce = invio_fallisce
         self.messaggi_inviati: list[str] = []
 
+    def permissions_for(self, membro):
+        return discord.Permissions(send_messages=True)
+
     async def send(self, content: str, **kwargs) -> None:
         if self._invio_fallisce:
             raise discord.HTTPException(response=_FakeHTTPResponse(), message="canale non raggiungibile")
@@ -57,6 +60,9 @@ class _FakeGuild:
 
     def get_channel(self, channel_id: int):
         return self._channel
+
+    def get_member(self, user_id: int):
+        return object()
 
 
 class _FakeBot:
