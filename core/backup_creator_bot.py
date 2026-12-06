@@ -17,13 +17,15 @@ from discord.ext import commands
 
 class BackupCreatorBot(commands.Bot):
     def __init__(self) -> None:
-        intents = discord.Intents.default()
+        # LIM-49: solo server e espressioni (emoji, sticker, suoni). I messaggi del mirror non servono al Creator.
+        intents = discord.Intents(guilds=True, emojis_and_stickers=True)
         # command_prefix non verrà mai usato davvero (nessun comando
         # testuale, nessuno slash command proprio) — richiesto solo
         # perché commands.Bot lo esige al costruttore.
         super().__init__(
             command_prefix=commands.when_mentioned,
             intents=intents,
+            max_messages=None,  # nessuna cache dei messaggi
             # SEC-7: stesso allowed_mentions sicuro del bot principale.
             allowed_mentions=discord.AllowedMentions(
                 everyone=False, roles=False, users=True, replied_user=False
