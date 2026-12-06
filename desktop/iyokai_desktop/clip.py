@@ -2,7 +2,8 @@
 desktop/iyokai_desktop/clip.py
 ==============================
 La logica pura delle clip (nessuna rete, nessun processo, nessun Qt): scelta del codificatore, comandi di ffmpeg come
-liste di argomenti (mai una riga di shell), buffer a segmenti, taglio, miniatura, calcolo del bitrate per stare sotto
+liste di argomenti (mai una riga di shell), buffer a segmenti su disco (bitrate per qualità, stima dello spazio, controllo dello
+spazio libero, pulizia delle sessioni congelate), taglio, miniatura, calcolo del bitrate per stare sotto
 100 MB e decisione «invia / comprimi / oltre il limite», cartella e nome file per gioco.
 Funzioni coperte: SPEC D.14
 Dipende da: niente (solo libreria standard)
@@ -18,13 +19,22 @@ MIB = 1024 * 1024
 LIMITE_BYTE = 100 * MIB  # limite di un file nel server del bot (livello 3)
 INVIO_BYTE = 99 * MIB  # sotto questa dimensione il file parte com'è
 OBIETTIVO_BYTE = 94 * MIB  # dopo la compressione si punta qui: margine per contenitore e imprecisioni
-DURATE = (30, 60, 120)
+DURATE = (30, 60, 120, 300, 600, 900)  # secondi che il buffer su disco ricorda (da mezzo minuto a 15 minuti)
+DURATE_RAPIDE = (30, 60, 120)  # secondi della «clip rapida» (il tasto F10)
 DURATA_PREDEFINITA = 60
 FPS_AMMESSI = (30, 60)
 SEGMENTO = 2  # secondi per segmento del buffer
 SEGMENTI_DI_MARGINE = 3
 AUDIO_KBPS = 128
-BITRATE_BUFFER = {1080: 14000, 720: 8000}  # kbit/s del buffer in memoria (si cambia con la risoluzione)
+# kbit/s del video del buffer su disco per qualità (altezza, fotogrammi al secondo): alto di proposito, il buffer non si ricodifica.
+BITRATE_QUALITA = {(1080, 60): 25000, (1080, 30): 15000, (720, 60): 12000, (720, 30): 8000}
+ALTEZZA_BUFFER = 1080
+GIB = 1024 ** 3
+MARGINE_STIMA = 1.1  # un 10% in più di quanto dice il bitrate (picchi del codificatore, contenitore)
+MARGINE_SPAZIO = 2  # per accendere serve il doppio della stima libero sul disco
+MODI_SALIENTI = ("auto", "editor", "segna")
+GIORNI_SESSIONI = (2, 3, 7, 14, 30)
+TETTI_SESSIONI_GB = (10, 30, 60, 120)
 CODIFICATORI = ("h264_nvenc", "h264_amf", "h264_qsv", "libx264")
 FONTI = ("schermo", "finestra")
 # Gradini di qualità per Discord, dal migliore al minimo accettabile: (altezza, fps, kbit/s di video minimi).
@@ -115,6 +125,54 @@ def dispositivi_audio_dal_testo(testo: str) -> list[str]:
     return nomi
 
 
+# ---------------------------------------------------------------- buffer a segmenti: spazio e scrittura sul disco
+def kbps_buffer(fps: int, altezza: int = ALTEZZA_BUFFER) -> int:
+    """I kbit/s di video del buffer per la qualità più vicina (non scende sotto 720p; i fotogrammi sono 30 o 60)."""
+    qualita = (1080 if altezza >= 1000 else 720, 60 if fps >= 60 else 30)
+    return BITRATE_QUALITA[qualita]
+
+
+def byte_al_secondo(kbps: int, tracce_audio: int = 0) -> float:
+    """Quanto scrive il buffer ogni secondo: video e tutte le tracce audio, col margine della stima."""
+    return (kbps + AUDIO_KBPS * max(0, tracce_audio)) * 1000 / 8 * MARGINE_STIMA
+
+
+def stima_buffer(durata: int, fps: int, tracce_audio: int = 0, altezza: int = ALTEZZA_BUFFER) -> dict:
+    """`{"byte", "gb", "mb_s", "gb_ora"}`: peso del buffer pieno, scrittura continua sul disco e GB scritti in un'ora."""
+    al_secondo = byte_al_secondo(kbps_buffer(fps, altezza), tracce_audio)
+    return {"byte": int(al_secondo * durata), "gb": round(al_secondo * durata / GIB, 1), "mb_s": round(al_secondo / MIB, 1), "gb_ora": round(al_secondo * 3600 / GIB, 1)}
+
+
+def controlla_spazio(libero: int, stima: int) -> None:
+    """Serve il doppio della stima libero (il buffer, più le sessioni dei momenti salienti). Errore: `spazio_insufficiente` con `gb`."""
+    serve = stima * MARGINE_SPAZIO
+    if libero < serve:
+        raise ErroreClip("spazio_insufficiente", {"gb": math.ceil(serve / GIB * 10) / 10, "liberi_gb": round(libero / GIB, 1)})
+
+
+def apri_editor(modo: str, gioco_a_schermo_intero: bool) -> bool:
+    """Il tasto dei momenti salienti apre l'editor? `editor` sempre, `segna` mai, `auto` solo se non c'è un gioco a schermo intero."""
+    assert modo in MODI_SALIENTI, modo
+    return modo == "editor" or (modo == "auto" and not gioco_a_schermo_intero)
+
+
+def sessioni_da_cancellare(sessioni: list[dict], ora: float, giorni: int, tetto_byte: int, protette: frozenset[str] | set[str] = frozenset()) -> list[str]:
+    """
+    Gli id delle sessioni congelate da togliere: prima quelle più vecchie di `giorni`, poi le più vecchie finché il totale
+    sta nel `tetto_byte`. Ogni voce: `{"id", "creata" (secondi), "byte"}`. Le `protette` (aperte) non si toccano.
+    """
+    da_togliere = [s["id"] for s in sessioni if s["id"] not in protette and ora - s["creata"] > giorni * 86400]
+    restanti = sorted((s for s in sessioni if s["id"] not in da_togliere), key=lambda s: s["creata"])
+    totale = sum(s["byte"] for s in restanti)
+    for s in restanti:
+        if totale <= tetto_byte:
+            break
+        if s["id"] not in protette:
+            da_togliere.append(s["id"])
+            totale -= s["byte"]
+    return da_togliere
+
+
 # ---------------------------------------------------------------- buffer a segmenti
 def filtro_cattura(fonte: str, monitor: int, fps: int, finestra: int | None = None) -> str:
     """
@@ -151,6 +209,18 @@ def comando_buffer(
         "-segment_format", "mpegts", "-reset_timestamps", "0", f"{cartella.rstrip('/')}/seg_%06d.ts",
     ]
     return comando
+
+
+def segmenti_completi(nomi: list[str]) -> list[str]:
+    """Tutti i segmenti finiti, in ordine (l'ultimo, ancora in scrittura, si salta)."""
+    return sorted(n for n in nomi if _SEGMENTO.match(n))[:-1]
+
+
+def numero_segmento(nome: str) -> int:
+    """Il numero di `seg_000012.ts` (12)."""
+    trovato = _SEGMENTO.match(nome)
+    assert trovato, nome
+    return int(trovato.group(1))
 
 
 def segmenti_da_unire(nomi: list[str], secondi: int) -> list[str]:

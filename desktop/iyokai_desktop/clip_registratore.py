@@ -4,6 +4,7 @@ desktop/iyokai_desktop/clip_registratore.py
 Il registratore: tiene ffmpeg (processo esterno, incluso nella build) che scrive il buffer a segmenti di 2 secondi in una
 cartella a parte; «salva clip» unisce gli ultimi secondi senza fermare il gioco. Anche taglio, miniatura, informazioni di un
 file e compressione per Discord (con i comandi di `clip.py`). La cattura è solo su Windows; il resto gira ovunque.
+Anche il taglio dei segmenti congelati (senza ricodifica o preciso) e l'unione di più parti per l'editor dei momenti salienti.
 Processi e disco passano da `lancia` e `esegui` (si sostituiscono nelle prove); mai una riga di shell.
 Funzioni coperte: SPEC D.14
 Dipende da: clip.py
@@ -17,8 +18,9 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from . import clip
+from . import clip, clip_editor
 from .clip import ErroreClip
+from .clip_editor import Intervallo
 
 NOMI_FFMPEG = ("ffmpeg.exe", "ffmpeg")
 NASCONDI_FINESTRA = 0x08000000  # CREATE_NO_WINDOW: su Windows ffmpeg non apre una finestra nera
@@ -46,6 +48,17 @@ def esegui_normale(comando: list[str], attesa: int = 900) -> tuple[int, str]:
     except (OSError, subprocess.TimeoutExpired) as errore:
         return 1, str(errore)
     return r.returncode, (r.stdout or "") + (r.stderr or "")
+
+
+def spazio_libero_normale(percorso: Path) -> int:
+    """I byte liberi sul disco che contiene `percorso` (anche se la cartella non c'è ancora: si guarda la prima che esiste)."""
+    p = Path(percorso).absolute()
+    while not p.exists() and p.parent != p:
+        p = p.parent
+    try:
+        return shutil.disk_usage(p).free
+    except OSError:
+        return 0
 
 
 def lancia_normale(comando: list[str], registro: Path):
@@ -103,11 +116,77 @@ class Strumenti:
         return Path(uscita).stat().st_size
 
 
+    # ------------------------------------------------ editor: segmenti congelati
+    def _lista(self, percorsi: list[Path], lavoro: Path, nome: str) -> Path:
+        lista = lavoro / nome
+        lista.write_text(clip.testo_lista_concatenazione([str(p) for p in percorsi]), encoding="utf-8")
+        return lista
+
+    def taglia_segmenti(self, segmenti: list[Path], uscita: Path, selezione: clip_editor.Selezione, preciso: bool, lavoro: Path,
+                        codificatore: str = "libx264", kbps: int = 0, fps: int = 60, con_audio: bool = True) -> int:
+        """
+        Una selezione dai segmenti: senza ricodifica al segmento di 2 secondi più vicino, oppure preciso (si ricodifica il video).
+        Ritorna la durata prevista in secondi. Errori: `taglio_non_valido`, `codifica_fallita`.
+        """
+        if not segmenti:
+            raise ErroreClip("buffer_vuoto")
+        intervallo = clip_editor.intervallo_segmenti(len(segmenti), selezione, preciso)
+        lista = self._lista(segmenti[intervallo.primo:intervallo.ultimo], lavoro, f"taglio_{uscita.stem}.txt")
+        try:
+            Path(uscita).parent.mkdir(parents=True, exist_ok=True)
+            if preciso:
+                comando = clip_editor.comando_taglio_preciso(self.ffmpeg, str(lista), str(uscita), intervallo, codificatore, kbps or clip.kbps_buffer(fps), fps, con_audio)
+            else:
+                comando = clip.comando_unisci(self.ffmpeg, str(lista), str(uscita))
+            self._fatto(comando, "codifica_fallita")
+        except ErroreClip:
+            Path(uscita).unlink(missing_ok=True)
+            raise
+        finally:
+            lista.unlink(missing_ok=True)
+        return intervallo.durata
+
+    def unisci_selezioni(self, segmenti: list[Path], uscita: Path, selezioni: list[clip_editor.Selezione], preciso: bool, lavoro: Path,
+                         codificatore: str = "libx264", kbps: int = 0, fps: int = 60, con_audio: bool = True) -> float:
+        """Più selezioni in una clip (le sovrapposte diventano una). Ritorna la durata prevista. Errore: `codifica_fallita`."""
+        parti = clip_editor.unisci_sovrapposte(selezioni)
+        if not preciso:
+            indici = clip_editor.indici_per_unione(len(segmenti), parti)
+            lista = self._lista([segmenti[i] for i in indici], lavoro, f"unione_{uscita.stem}.txt")
+            try:
+                Path(uscita).parent.mkdir(parents=True, exist_ok=True)
+                self._fatto(clip.comando_unisci(self.ffmpeg, str(lista), str(uscita)), "codifica_fallita")
+            except ErroreClip:
+                Path(uscita).unlink(missing_ok=True)
+                raise
+            finally:
+                lista.unlink(missing_ok=True)
+            return float(len(indici) * clip.SEGMENTO)
+        temporanei: list[Path] = []
+        try:
+            for n, parte in enumerate(parti):
+                temporaneo = lavoro / f"parte_{uscita.stem}_{n}.mp4"
+                temporanei.append(temporaneo)
+                self.taglia_segmenti(segmenti, temporaneo, parte, True, lavoro, codificatore, kbps, fps, con_audio)
+            lista = self._lista(temporanei, lavoro, f"unione_{uscita.stem}.txt")
+            temporanei.append(lista)
+            Path(uscita).parent.mkdir(parents=True, exist_ok=True)
+            self._fatto(clip.comando_unisci(self.ffmpeg, str(lista), str(uscita)), "codifica_fallita")
+        except ErroreClip:
+            Path(uscita).unlink(missing_ok=True)
+            raise
+        finally:
+            for f in temporanei:
+                f.unlink(missing_ok=True)
+        return sum(p.fine - p.inizio for p in parti)
+
+
 class Registratore:
     """Il buffer in memoria. `avvia(...)`, `salva(secondi, uscita)`, `ruota()`, `ferma()`."""
 
-    def __init__(self, cartella: Path, ffmpeg: str, esegui=None, lancia=None, e_win: bool | None = None) -> None:
+    def __init__(self, cartella: Path, ffmpeg: str, esegui=None, lancia=None, e_win: bool | None = None, spazio=None) -> None:
         self.cartella = Path(cartella)
+        self._spazio = spazio or spazio_libero_normale
         self.ffmpeg = ffmpeg
         self._esegui = esegui or esegui_normale
         self._lancia = lancia or lancia_normale
@@ -125,7 +204,7 @@ class Registratore:
     # ------------------------------------------------ buffer
     def avvia(self, durata: int, codificatore: str, fps: int, fonte: str = "schermo", monitor: int = 0, audio_pc: str | None = None,
               microfono: str | None = None, finestra: int | None = None) -> None:
-        """Errori: `solo_windows`, `durata_non_valida`, `gia_attivo`, `dispositivo_non_valido`."""
+        """Errori: `solo_windows`, `durata_non_valida`, `gia_attivo`, `dispositivo_non_valido`, `spazio_insufficiente`."""
         if not self._attivo_su_windows:
             raise ErroreClip("solo_windows")
         if durata not in clip.DURATE or fps not in clip.FPS_AMMESSI:
@@ -133,9 +212,11 @@ class Registratore:
         if self.attivo():
             raise ErroreClip("gia_attivo")
         self.svuota()
+        tracce = sum(1 for d in (audio_pc, microfono) if d)
+        clip.controlla_spazio(self._spazio(self.cartella), clip.stima_buffer(durata, fps, tracce)["byte"])
         self.cartella.mkdir(parents=True, exist_ok=True)
-        kbps = clip.BITRATE_BUFFER[1080] * (fps / 60 if fps < 60 else 1)
-        comando = clip.comando_buffer(self.ffmpeg, str(self.cartella), codificatore, int(kbps), fps, fonte, monitor, audio_pc, microfono, finestra)
+        kbps = clip.kbps_buffer(fps)
+        comando = clip.comando_buffer(self.ffmpeg, str(self.cartella), codificatore, kbps, fps, fonte, monitor, audio_pc, microfono, finestra)
         self.durata_massima = durata
         self._processo = self._lancia(comando, self.cartella / "ffmpeg.log")
 
@@ -153,6 +234,10 @@ class Registratore:
         """Il buffer non resta sul disco quando si ferma."""
         if self.cartella.exists():
             shutil.rmtree(self.cartella, ignore_errors=True)
+
+    def segmenti_completi(self) -> list[str]:
+        """I segmenti finiti del buffer, in ordine (per congelarli in una sessione)."""
+        return clip.segmenti_completi(self._nomi())
 
     def ruota(self) -> int:
         """Toglie i segmenti più vecchi della durata scelta. Ritorna quanti ne ha tolti (da chiamare ogni qualche secondo)."""

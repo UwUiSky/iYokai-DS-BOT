@@ -19,7 +19,7 @@ from ...testi import NOMI_LINGUE
 from .. import windows
 from . import Pagina, etichetta
 
-NOMI_TASTI = ("apri", "traduci", "clip")
+NOMI_TASTI = ("apri", "traduci", "clip", "salienti")
 
 
 class PaginaImpostazioni(Pagina):
@@ -101,7 +101,7 @@ class PaginaImpostazioni(Pagina):
         self.nota_incolla.setText(t("imp_incolla_nota"))
         for nome in NOMI_TASTI:
             self.l_tasti[nome].setText(t(f"imp_tasto_{nome}"))
-        self.nota_tasti.setText(t("imp_nota_tasti") if windows.e_windows() else t("imp_tasti_solo_windows"))
+        self.nota_tasti.setText((t("imp_nota_tasti") + " " + t("imp_nota_tasti_clip")) if windows.e_windows() else t("imp_tasti_solo_windows"))
         self.l_servizio.setText(t("imp_servizio"))
         self.l_app_id.setText(t("imp_app_id"))
         self.salva_collegamento.setText(t("imp_salva"))
@@ -148,7 +148,7 @@ class PaginaImpostazioni(Pagina):
     def _tasto(self, nome: str) -> None:
         testo = self.tasti[nome].keySequence().toString(QKeySequence.SequenceFormat.PortableText)
         try:
-            windows.analizza_tasto(testo)
+            windows.analizza_tasto(testo, nome in windows.TASTI_CLIP)
             self.ctx.imp.imposta_tasto(nome, testo)
         except ErroreImpostazioni:
             self.esito.setText(self.ctx.t("imp_tasto_non_valido"))

@@ -2,7 +2,8 @@
 desktop/iyokai_desktop/clip_windows.py
 ======================================
 La parte delle clip che è solo di Windows, dietro un controllo della piattaforma: il nome del processo della finestra in
-primo piano (solo il nome del file, mai il titolo della finestra né il percorso) per riconoscere il gioco. Altrove ritorna None.
+primo piano (solo il nome del file, mai il titolo della finestra né il percorso) per riconoscere il gioco, e se quella finestra
+copre tutto lo schermo (i momenti salienti non aprono l'editor sopra un gioco). Altrove ritorna None / False.
 Funzioni coperte: SPEC D.14
 """
 
@@ -11,7 +12,18 @@ from __future__ import annotations
 import ctypes
 import sys
 
+from .clip import GIOCO_PREDEFINITO, nome_cartella_gioco
+
 PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+MONITOR_DEFAULTTONEAREST = 2
+
+
+class _Rettangolo(ctypes.Structure):
+    _fields_ = [("sinistra", ctypes.c_long), ("alto", ctypes.c_long), ("destra", ctypes.c_long), ("basso", ctypes.c_long)]
+
+
+class _InfoMonitor(ctypes.Structure):
+    _fields_ = [("dimensione", ctypes.c_ulong), ("monitor", _Rettangolo), ("lavoro", _Rettangolo), ("segni", ctypes.c_ulong)]
 
 
 def e_windows(piattaforma: str | None = None) -> bool:
@@ -31,6 +43,22 @@ class _Api:
         numero = ctypes.c_ulong(0)
         self.user32.GetWindowThreadProcessId(hwnd, ctypes.byref(numero))
         return int(numero.value)
+
+    def a_schermo_intero(self, hwnd: int) -> bool:
+        """La finestra copre tutto il monitor su cui sta (un gioco a schermo intero o senza bordi)."""
+        self.user32.MonitorFromWindow.restype = ctypes.c_void_p
+        self.user32.MonitorFromWindow.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+        self.user32.GetMonitorInfoW.argtypes = [ctypes.c_void_p, ctypes.POINTER(_InfoMonitor)]
+        self.user32.GetWindowRect.argtypes = [ctypes.c_void_p, ctypes.POINTER(_Rettangolo)]
+        finestra, info = _Rettangolo(), _InfoMonitor()
+        info.dimensione = ctypes.sizeof(_InfoMonitor)
+        if not self.user32.GetWindowRect(hwnd, ctypes.byref(finestra)):
+            return False
+        schermo = self.user32.MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST)
+        if not schermo or not self.user32.GetMonitorInfoW(schermo, ctypes.byref(info)):
+            return False
+        m = info.monitor
+        return finestra.sinistra <= m.sinistra and finestra.alto <= m.alto and finestra.destra >= m.destra and finestra.basso >= m.basso
 
     def nome_del_processo(self, pid: int) -> str | None:
         mano = self.kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
@@ -69,3 +97,21 @@ def processo_in_primo_piano(api=None, e_win: bool | None = None) -> str | None:
     except (OSError, AttributeError):
         return None
     return percorso.replace("\\", "/").rsplit("/", 1)[-1] if percorso else None
+
+
+def gioco_a_schermo_intero(api=None, e_win: bool | None = None) -> bool:
+    """
+    C'è in primo piano un programma (non il desktop né la barra di Windows) che copre tutto lo schermo? Serve ai momenti
+    salienti: sopra un gioco si segna soltanto, l'editor si apre dopo. Altrove, o se Windows non risponde, False.
+    """
+    if not (e_windows() if e_win is None else e_win):
+        return False
+    try:
+        api = api or _Api()
+        hwnd = api.finestra()
+        if not hwnd or not api.a_schermo_intero(hwnd):
+            return False
+        nome = api.nome_del_processo(api.processo_della_finestra(hwnd))
+    except (OSError, AttributeError):
+        return False
+    return nome_cartella_gioco(nome) != GIOCO_PREDEFINITO

@@ -97,6 +97,8 @@ class FinestraPrincipale(QMainWindow):
             self.ascolto.arrivato.connect(ctx.nuovo_avviso.emit)
             self.ascolto.fallito.connect(ctx.mostra_errore)
         self.pagine["clip"].salvata.connect(self._clip_salvata)
+        self.pagine["clip"].segnata.connect(self._momento_segnato)
+        self.pagine["clip"].buffer_cambiato.connect(self.registra_tasti_clip)
         self.ritraduci()
         self.aggiorna_collegamento()
         self.pagine["clip"].riprendi()  # il buffer riparte da solo se la persona l'aveva acceso
@@ -195,10 +197,27 @@ class FinestraPrincipale(QMainWindow):
     # ------------------------------------------------ tasti rapidi
     def registra_tutti_i_tasti(self) -> None:
         for nome, testo in self.ctx.imp.tasti().items():
-            self.registra_tasto(nome, testo)
+            if nome not in windows.TASTI_CLIP:
+                self.registra_tasto(nome, testo)
+        self.registra_tasti_clip()
+
+    def registra_tasti_clip(self) -> None:
+        """
+        Clip rapida e momenti salienti (di base F10 e F11, da soli) rubano il tasto a tutto il sistema, F11 serve ai browser: si
+        registrano solo mentre il buffer è acceso e si liberano quando si spegne (o se il PC non è collegato).
+        """
+        accesi = self.ctx.e_collegato() and self.ctx.programma.clip_attiva()
+        for nome, testo in self.ctx.imp.tasti().items():
+            if nome in windows.TASTI_CLIP:
+                if accesi:
+                    self.registra_tasto(nome, testo)
+                else:
+                    self.tasti.libera(nome)
 
     def registra_tasto(self, nome: str, testo: str) -> bool:
-        azioni = {"apri": self.mostra_finestra, "traduci": self.traduci_appunti, "clip": self.pagine["clip"].salva_ora}
+        if nome in windows.TASTI_CLIP and not self.ctx.programma.clip_attiva():
+            return False  # cambiato un tasto delle clip a buffer spento: si registrerà all'accensione
+        azioni = {"apri": self.mostra_finestra, "traduci": self.traduci_appunti, "clip": self.pagine["clip"].salva_ora, "salienti": self.pagine["clip"].salienti_premuto}
         ok = self.tasti.registra(nome, testo, azioni[nome])
         if not ok and windows.e_windows():
             self.ctx.messaggio.emit(self.ctx.t("tasto_occupato", tasto=testo))
@@ -224,6 +243,11 @@ class FinestraPrincipale(QMainWindow):
         """Il tasto rapido «salva clip» lavora a gioco aperto: una notifica discreta dice che è fatta."""
         if self.tray and not self.ctx.imp.flag("non_disturbare"):
             self.tray.showMessage(self.ctx.t("clip_titolo"), self.ctx.t("clip_salvata", titolo=dati["titolo"]), icona(0), 4000)
+
+    def _momento_segnato(self, sessione: dict) -> None:
+        """Sopra un gioco a schermo intero l'editor non si apre: una notifica discreta dice che il momento è segnato."""
+        if self.tray and not self.ctx.imp.flag("non_disturbare"):
+            self.tray.showMessage(self.ctx.t("clip_titolo"), self.ctx.t("clip_saliente_segnato", n=len(sessione["segnalibri"])), icona(0), 4000)
 
     # ------------------------------------------------ chiusura
     def closeEvent(self, evento: QCloseEvent) -> None:  # noqa: N802

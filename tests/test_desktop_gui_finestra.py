@@ -507,7 +507,7 @@ def test_tasto_rapido_valido_si_salva_e_si_registra(amb):
 
     p = amb.f.pagine["impostazioni"]
     amb.f.registra_tutti_i_tasti()
-    assert set(amb.tasti.registrati) == {"apri", "traduci", "clip"}
+    assert set(amb.tasti.registrati) == {"apri", "traduci"}  # F10 e F11 solo a buffer acceso (CL3)
     p.tasti["traduci"].setKeySequence(QKeySequence("Ctrl+Alt+Y"))
     p.tasti["traduci"].editingFinished.emit()
     assert amb.imp.tasti()["traduci"] == "Ctrl+Alt+Y" and amb.tasti.registrati["traduci"][0] == "Ctrl+Alt+Y"
@@ -567,7 +567,7 @@ def test_chiudere_la_finestra_con_la_barra_la_nasconde_senza_la_barra_esce(amb):
 
 def test_tasti_registrati_solo_quando_collegato(amb, qtbot):
     amb.f.aggiorna_collegamento()
-    assert set(amb.tasti.registrati) == {"apri", "traduci", "clip"} and amb.f.timer_riepilogo.isActive()
+    assert set(amb.tasti.registrati) == {"apri", "traduci"} and amb.f.timer_riepilogo.isActive()
     _scollegata(amb, qtbot)
     assert amb.tasti.registrati == {} and not amb.f.timer_riepilogo.isActive()
 
