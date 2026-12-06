@@ -171,3 +171,49 @@ async def test_evento_con_tetto_multiplo_si_chiude_all_ultimo(e):
     assert await e.eco.avvia_evento(g, canale, 500, 1000, 9) is not None
     assert [await e.eco.premia_messaggio(g, canale, u) for u in (1, 2, 3)] == [500, 500, 0]
     assert await e.eco.evento_attivo(g) is None
+
+
+# ---------------------------------------------------------------- voce 4: partite lunghe
+@pytest.mark.asyncio
+async def test_partita_viva_oltre_15_minuti_non_si_rimborsa_e_paga_a_fine_gioco(e):
+    g = 30
+    for u in (1, 2):
+        await e.lev.add_coins(g, u, 1000)
+    a = await e.par.apri(g, 1, "tris", 500, 0)
+    b = await e.par.apri(g, 2, "tris", 500, 0)
+    await e.pool.execute("UPDATE economia_partite_aperte SET scade_at = now() - interval '1 second'")
+    assert await e.par.rimborsa_scadute() == 0  # il gioco è ancora in corso
+    assert await e.par.chiudi(a.partita_id, g, 1, 0) == (500, 500)
+    assert await e.par.chiudi(b.partita_id, g, 2, 1000) is not None
+    assert [(await e.lev.get_totals(g, u)).coins_total for u in (1, 2)] == [500, 1500]  # chi perde perde, chi vince incassa
+
+
+@pytest.mark.asyncio
+async def test_partita_abbandonata_si_rimborsa_dopo_riavvio_o_oltre_il_tetto(e):
+    from core.repositories.partite_repo import PartiteRepository
+
+    g = 32
+    for u in (1, 2):
+        await e.lev.add_coins(g, u, 1000)
+    await e.par.apri(g, 1, "tris", 500, 0)
+    b = await e.par.apri(g, 2, "blackjack", 500, 0)
+    # riavvio: un'altra istanza non conosce nessuna partita viva
+    await e.pool.execute("UPDATE economia_partite_aperte SET scade_at = now() - interval '1 second' WHERE user_id = 1")
+    assert await PartiteRepository(lambda: e.pool).rimborsa_scadute() == 1
+    # una «viva» mai chiusa si rimborsa comunque oltre il tetto di sicurezza
+    await e.pool.execute("UPDATE economia_partite_aperte SET scade_at = now() - interval '3 hours' WHERE id = $1", b.partita_id)
+    assert await e.par.rimborsa_scadute() == 1
+    assert [(await e.lev.get_totals(g, u)).coins_total for u in (1, 2)] == [1000, 1000]
+
+
+@pytest.mark.asyncio
+async def test_gruppo_vivo_non_si_rimborsa_a_meta(e):
+    g = 33
+    for u in (1, 2):
+        await e.lev.add_coins(g, u, 1000)
+    esito, _chi = await e.par.apri_gruppo(g, [1, 2], "combattimento", 400, 0)
+    assert esito.value == "aperta"
+    await e.pool.execute("UPDATE economia_partite_aperte SET scade_at = now() - interval '1 second'")
+    assert await e.par.rimborsa_scadute() == 0
+    assert await e.par.chiudi_gruppo(g, "combattimento", {1: 800, 2: 0}) == {1: 800, 2: 0}
+    assert [(await e.lev.get_totals(g, u)).coins_total for u in (1, 2)] == [1400, 600]

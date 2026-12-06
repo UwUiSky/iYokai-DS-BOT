@@ -17,6 +17,9 @@ import asyncpg
 from core.repositories.leveling_repo import add_coins_in, refund_coins_in, spend_coins_in
 
 DURATA_MASSIMA_SECONDI = 900
+# Una partita con un processo vivo non si rimborsa a metà (EC1-4): la scadenza vale solo per le abbandonate.
+# Tetto di sicurezza: se la chiusura non è mai arrivata, dopo questo tempo dalla scadenza si rimborsa comunque.
+TETTO_PARTITA_VIVA_SECONDI = 2 * 3600
 
 
 class EsitoApertura(str, Enum):
@@ -40,6 +43,7 @@ class _Annulla(Exception):
 class PartiteRepository:
     def __init__(self, pool_provider) -> None:
         self._pool_provider = pool_provider
+        self._vive: set[int] = set()  # ID delle partite con un gioco in corso in questo processo
 
     @property
     def _pool(self) -> asyncpg.Pool:
@@ -51,7 +55,9 @@ class PartiteRepository:
         try:
             async with self._pool.acquire() as conn:
                 async with conn.transaction():
-                    return Apertura(EsitoApertura.APERTA, await self._apri_in(conn, guild_id, user_id, gioco, puntata, attesa_secondi))
+                    pid = await self._apri_in(conn, guild_id, user_id, gioco, puntata, attesa_secondi)
+            self._vive.add(pid)
+            return Apertura(EsitoApertura.APERTA, pid)
         except _Annulla as e:
             return Apertura(e.esito)
 
@@ -92,9 +98,11 @@ class PartiteRepository:
         try:
             async with self._pool.acquire() as conn:
                 async with conn.transaction():
+                    nuove = []
                     for u in sorted(utenti):
                         chi = u
-                        await self._apri_in(conn, guild_id, u, gioco, puntata, attesa_secondi)
+                        nuove.append(await self._apri_in(conn, guild_id, u, gioco, puntata, attesa_secondi))
+            self._vive.update(nuove)
             return EsitoApertura.APERTA, None
         except _Annulla as e:
             return e.esito, chi
@@ -116,6 +124,7 @@ class PartiteRepository:
                     )
                     if riga is None:
                         continue
+                    self._vive.discard(riga)
                     if restituzioni[u] > 0:
                         await add_coins_in(conn, guild_id, u, restituzioni[u], classifica=False, motivo=gioco)
                     pagati[u] = restituzioni[u]
@@ -127,10 +136,11 @@ class PartiteRepository:
             async with conn.transaction():
                 righe = await conn.fetch(
                     "DELETE FROM economia_partite_aperte WHERE id IN (SELECT id FROM economia_partite_aperte "
-                    "WHERE gioco LIKE $1 || '%' ORDER BY id LIMIT $2 FOR UPDATE SKIP LOCKED) RETURNING guild_id, user_id, puntata",
+                    "WHERE gioco LIKE $1 || '%' ORDER BY id LIMIT $2 FOR UPDATE SKIP LOCKED) RETURNING id, guild_id, user_id, puntata",
                     prefisso, limite,
                 )
                 for r in righe:
+                    self._vive.discard(r["id"])
                     await refund_coins_in(conn, r["guild_id"], r["user_id"], r["puntata"])
                 return len(righe)
 
@@ -162,6 +172,7 @@ class PartiteRepository:
                 )
                 if puntata is None:
                     return None
+                self._vive.discard(partita_id)
                 if restituzione > 0:
                     saldo = await add_coins_in(conn, guild_id, user_id, restituzione, classifica=False)
                 else:
@@ -171,15 +182,21 @@ class PartiteRepository:
                 return puntata, saldo
 
     async def rimborsa_scadute(self, limite: int = 100) -> int:
-        """Puntata restituita (intera) per le partite abbandonate. Restituisce quante."""
+        """
+        Puntata restituita (intera) per le partite abbandonate. Restituisce quante. Le partite con un gioco ancora
+        in corso in questo processo non si toccano (mai un rimborso a metà di una partita viva), entro il tetto.
+        """
         async with self._pool.acquire() as conn:
             async with conn.transaction():
                 righe = await conn.fetch(
                     "DELETE FROM economia_partite_aperte WHERE id IN (SELECT id FROM economia_partite_aperte "
-                    "WHERE scade_at <= now() ORDER BY id LIMIT $1 FOR UPDATE SKIP LOCKED) RETURNING guild_id, user_id, puntata",
-                    limite,
+                    "WHERE scade_at <= now() AND (NOT (id = ANY($2::bigint[])) "
+                    "OR scade_at <= now() - make_interval(secs => $3)) "
+                    "ORDER BY id LIMIT $1 FOR UPDATE SKIP LOCKED) RETURNING id, guild_id, user_id, puntata",
+                    limite, list(self._vive), float(TETTO_PARTITA_VIVA_SECONDI),
                 )
                 for r in righe:
+                    self._vive.discard(r["id"])
                     await refund_coins_in(conn, r["guild_id"], r["user_id"], r["puntata"])
                 return len(righe)
 

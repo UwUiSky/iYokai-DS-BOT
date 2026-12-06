@@ -94,7 +94,9 @@ async def test_raddoppio_e_rimborso_delle_abbandonate(r):
     assert await r.p.raddoppia(a.partita_id, G, 1) is True  # restano 40, puntata 120
     assert (await r.lev.get_totals(G, 1)).coins_total == 40
     await r.pool.execute("UPDATE economia_partite_aperte SET scade_at = now() - interval '1 second'")
-    assert await r.p.rimborsa_scadute() == 1 and await r.p.rimborsa_scadute() == 0
+    # nessun processo vivo (come dopo un riavvio): un'altra istanza non conosce la partita, quindi è abbandonata
+    dopo_riavvio = PartiteRepository(lambda: r.pool)
+    assert await dopo_riavvio.rimborsa_scadute() == 1 and await dopo_riavvio.rimborsa_scadute() == 0
     assert (await r.lev.get_totals(G, 1)).coins_total == 160  # puntata finale restituita intera
     assert await r.p.chiudi(a.partita_id, G, 1, 999) is None  # chiusa dal rimborso: non si paga
 
