@@ -18,6 +18,7 @@ from dataclasses import dataclass
 
 import discord
 
+from core.i18n import t
 from core.security_logic import AntiNukeConfig, TRUST_KIND_USER, voci_fiducia
 
 NOME_CANALE_NASCOSTO = "___hidden___"  # LIM-38
@@ -144,17 +145,25 @@ class Esito:
 
 
 def testo_riepilogo(
-    *, tipo: str, bloccati: int, saltati: int, falliti: int, verifica: bool, inviti: bool, finisce_il=None
+    *, tipo: str, bloccati: int, saltati: int, falliti: int, verifica: bool, inviti: bool, finisce_il=None,
+    canali_scelti: bool = False, lingua: str = "it",
 ) -> str:
-    nome = "Panico" if tipo == TIPO_PANICO else "Blocco totale"
-    righe = [f"**{nome} attivo.** Canali bloccati: {bloccati}."]
+    """Il riepilogo del blocco nella lingua del server. Con `canali_scelti` il server resta com'è."""
+    titolo = "lockdown_riep_titolo_panico" if tipo == TIPO_PANICO else "lockdown_riep_titolo_blocco"
+    righe = [t(titolo, lingua, n=bloccati)]
     if saltati:
-        righe.append(f"Lasciati com'erano (esclusi, gia' bloccati o nascosti): {saltati}.")
+        righe.append(t("lockdown_riep_saltati", lingua, n=saltati))
     if falliti:
-        righe.append(f"**{falliti} canali non sono riuscito a bloccarli** (permessi mancanti): controlla a mano.")
-    righe.append(f"Ingressi: {'livello di verifica al massimo' if verifica else 'livello di verifica invariato'}"
-                 f"{', inviti chiusi' if inviti else ''}.")
+        righe.append(t("lockdown_riep_falliti", lingua, n=falliti))
+    if canali_scelti:
+        righe.append(t("lockdown_riep_ingressi_invariati", lingua))
+    else:
+        righe.append(t(
+            "lockdown_riep_ingressi", lingua,
+            verifica=t("lockdown_riep_verifica_max" if verifica else "lockdown_riep_verifica_invariata", lingua),
+            inviti=t("lockdown_riep_inviti_chiusi", lingua) if inviti else "",
+        ))
     if finisce_il is not None:
-        righe.append(f"Si riapre da solo <t:{int(finisce_il.timestamp())}:R>.")
-    righe.append("Per riaprire: stesso comando con «togli».")
+        righe.append(t("lockdown_riep_riapre", lingua, quando=f"<t:{int(finisce_il.timestamp())}:R>"))
+    righe.append(t("lockdown_riep_togli", lingua))
     return "\n".join(righe)[:1900]

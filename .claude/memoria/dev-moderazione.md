@@ -4,8 +4,9 @@
 (prima) 2026-11-23, r3mod (migr. 0930, restano 0931-0939) e r1rete (0820).
 
 ## In corso
-Giro MOD1 finito (10 voci su 10). Dopo il merge: smoke (test_moderation_caccia, test_verify_esiti_tradotti, test_anti_nuke_ripiego, test_anti_raid_livelli, test_moderation_ordine_azione, test_catalogo_r2mod_blocco, test_i18n_completo), prova su Discord.
+Giro MOD2 (ramo fix/mod-168-169, wt /home/user/wt-mod2, DB iyokai_wmod2, nessuna migrazione): voce 1 (#168) fatta; prossimo passo: voce 2 (#169), tests/test_verify_ruoli_extra.py order-dependent dopo test_verify_tempi*/r10. Smoke da fare dopo il merge.
 ## Fatto
+- MOD2 #168: esiti anti-nuke (ruolo, membro, link, bot, prune) e riepilogo blocco/panico tradotti (chiavi antinuke_int_*, lockdown_riep_*); testo_riepilogo(lingua, canali_scelti); test_security_esiti_tradotti_168
 - MOD1: untimeout con check_can_moderate e test del log con gerarchia vera (voci 1,10); unmute con gerarchia/ruoli immuni (2); lock/unlock/slowmode: view_channel+manage_channels nel canale scelto, chiave channelcontr_non_hai_il_permesso_nel_canale (3); esiti verifica con `chiave` in VerifyOutcome, `testo_esito` in verify.py, reason stabile nel db (4); anti-nuke `EsitoPunizione(testo, ruoli_tolti, fermato)`, rete avvisata solo se fermato (5,6); testi panico/blocco tradotti (lockdown_*); warn/timeout con defer (7); warn togli non su se stessi (8); anti-raid primo_del_raid segnato prima dell'await (9)
 - r3mod: gradino `mute` della scala, shadowban (D127, D128); test_moderation_shadowban, test_moderation_mute_scala
 - r3automod: core/automod_avviso.py, core/moderazione_traduci.py + bottone Traduci; test_automod_avviso, test_moderazione_traduci
@@ -57,4 +58,4 @@ Giro MOD1 finito (10 voci su 10). Dopo il merge: smoke (test_moderation_caccia, 
 - re2 non ha re2.IGNORECASE: usare il prefisso (?i). Comando che deve continuare dopo una conferma: ritorna l'interazione del tasto e il comando sostituisce `interaction` (la prima e` gia` risposta)
 - Mai lanciare pytest di altri file sullo stesso DB mentre ne gira uno in background: e anche modificare cog durante la run falsa i test dell'albero comandi
 - M5: _prepara_massa dà (ids, motivo); nel DM il nome locale del messaggio inviato è dm_inviato (il parametro dm del comando è un bool)
-- MOD1: restano in italiano fisso gli esiti anti-nuke di anti_nuke.py righe ~1260-1420 (ruolo, link, bot aggiunto) e core/lockdown_logic.py:158; tests/test_verify_ruoli_extra.py (2 test su on_member_join) falliscono se lanciati dopo test_verify_tempi/r10 (anche senza le mie modifiche): order-dependent, da indagare
+- MOD2: restano italiani in lockdown_service gli Esito di errore («gia' bloccato», «Blocco interrotto», «Non c'e' nessun blocco») e i motivi dell'audit log; MOD1: tests/test_verify_ruoli_extra.py (2 test su on_member_join) falliscono se lanciati dopo test_verify_tempi/r10 (anche senza le mie modifiche): order-dependent, da indagare
