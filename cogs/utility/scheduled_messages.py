@@ -168,6 +168,13 @@ class ScheduledMessagesCog(CogConGruppi, commands.Cog):
             precedente = adesso
         ora = prog.leggi_ora(payload["ora"]) if payload.get("ora") else None
         prossimo = prog.prossimo_giro(precedente, ripeti, adesso, ora, prog.fuso_valido(payload.get("fuso")))
+        # Azione rifatta dopo uno spegnimento a metà: il giro dopo c'è già, non si raddoppia la serie.
+        for a in await scheduler.list_pending_for_guild(guild_id, SCHEDULED_MESSAGE_ACTION_TYPE, limit=200):
+            p = a["payload"]
+            if a["user_id"] == user_id and (p.get("channel_id"), p.get("message"), p.get("ripeti")) == (
+                payload.get("channel_id"), payload.get("message"), payload.get("ripeti")
+            ) and a["execute_at"] > precedente:
+                return a["id"], a["execute_at"]
         nuovo = {**payload, "quando": prossimo.isoformat()}
         nuovo_id = await scheduler.schedule(
             guild_id=guild_id, user_id=user_id, action_type=SCHEDULED_MESSAGE_ACTION_TYPE, execute_at=prossimo, payload=nuovo

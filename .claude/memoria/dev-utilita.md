@@ -8,7 +8,7 @@
 21/11/2026 · r2utl (feat/r2utl, DB iyokai_w128) · #128 controllo UTL: 85 voci segnate o realizzate, 7 senza codice (UTL-110, 121, 216 in D100; 204, 205, 226, 228 non miei). Migrazioni 0760-0764.
 
 ## In corso
-- UT1 caccia (#176, fix/utilita-caccia, DB iyokai_wutil): chiuse voci 1, 2, 3+4 (promemoria: DM chiusi, serie ferma, giro con serie/giro senza doppioni; chiavi reminders_dm_chiusi_* in 10 lingue). Prossimo: voce 4bis scheduled_messages.py:81 (stesso schema), poi 5 (tag_script_repo proprietario). Script chiavi: scratchpad/addkeys_wt.py <json>. Smoke da fare.
+- UT1 caccia (#176, fix/utilita-caccia, DB iyokai_wutil): chiuse voci 1, 2, 3, 4 (+ messaggi programmati). Prossimo: voce 5 (core/repositories/tag_script_repo.py:68-88, proprietario delle chiavi dati). Script chiavi: scratchpad/addkeys_wt.py <json>. Smoke da fare.
 - Giro clip-bot chiuso. Smoke da fare: test_clip_*, test_desktop_clip_api, test_web_panel_clip + test_desktop_dispositivi_api, test_web_panel_tabella_rotte, test_cricchetto_pannello_lingue, test_data_registry, test_repository_callers, test_migrations. Prova live: CLIP-BOT in VERIFICA_LIVE. Prossimo: collegamento OAuth dei social (rotte nel pannello) solo dopo approvazione app; cancellazione dei messaggi d'archivio quando la persona azzera i dati.
 - Giro hub-streamer chiuso. Smoke da fare: test_hub_streamer_*, test_desktop_streamer_api, test_web_panel_hub. Prova live: HUB-STREAMER. Pagina Desktop già unita.
 - Giri r1guidata, r3utl, r2utl chiusi (non uniti, smoke da fare): prove live in VERIFICA_LIVE (UTL-121, UTL-216, FUN-138, UTL-226, UTL-228, CFG-032, FUN-078); righe in CONTROLLO_AREE_CHIUSE.md (14-utility).

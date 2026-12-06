@@ -196,3 +196,28 @@ async def test_spegnimento_durante_la_consegna_non_raddoppia_la_serie(clean_db, 
     utente.send = AsyncMock()
     await scheduler._esegui_prossima_azione()
     assert len(await scheduler.list_pending_for_user(5, mod.REMINDER_ACTION_TYPE)) == 1
+
+
+@pytest.mark.asyncio
+async def test_messaggio_programmato_rifatto_dopo_lo_spegnimento_non_raddoppia(clean_db, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+
+    import core.database as dbm
+    from cogs.utility import scheduled_messages as sm
+    from core.scheduler import scheduler
+
+    class _Db:
+        pool = clean_db
+
+    monkeypatch.setattr(dbm, "db", _Db())
+    canale = MagicMock(spec=discord.TextChannel)
+    canale.id = 5
+    canale.send = AsyncMock(return_value=MagicMock(id=900))
+    cog = sm.ScheduledMessagesCog(MagicMock())
+    cog.bot.get_guild.return_value = MagicMock(get_channel=lambda _id: canale)
+    monkeypatch.setattr(sm.everyone, "decidi", AsyncMock(return_value=sm.everyone.Esito.NESSUNA_MENZIONE))
+    quando = datetime.now(timezone.utc) - timedelta(seconds=5)
+    payload = {"channel_id": 5, "message": "ciao", "ripeti": 3600, "quando": quando.isoformat()}
+    await cog.handle_scheduled_message_fire(1, 2, payload)
+    await cog.handle_scheduled_message_fire(1, 2, payload)  # rifatto dopo uno spegnimento a metà
+    assert len(await scheduler.list_pending_for_guild(1, sm.SCHEDULED_MESSAGE_ACTION_TYPE)) == 1
