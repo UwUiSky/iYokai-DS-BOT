@@ -121,7 +121,7 @@ async def test_warn_con_testo_del_server_nel_dm_e_non_nel_log():
     cog = ModerationActionsCog(bot=None)
     await cog.warn.callback(cog, scena.interazione, scena.bersaglio, "Spam ripetuto")
     assert _dm_inviato(scena).description == "Attenzione: Spam ripetuto"
-    risposta = scena.interazione.response.send_message.call_args.kwargs["embed"]
+    risposta = scena.interazione.followup.send.call_args.kwargs["embed"]  # il warn rimanda (defer) e risponde dal seguito
     assert risposta.description is None
 
 
