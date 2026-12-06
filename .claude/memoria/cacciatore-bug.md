@@ -1,12 +1,12 @@
 # Memoria di cacciatore-bug
 
 ## Aggiornata
+06/12/2026 · `main` 0e4a4c23, caccia utilità/NSFW (solo lettura): 7 confermati, 6 plausibili; rapporto `rapporti/caccia_utilita.md`, righe in `rapporti/bug.md`, prove nella scratchpad `utilita/`.
 06/12/2026 · `main` 02ed2e2d, caccia economia/XP/clan/giochi (solo lettura): 5 confermati, 4 plausibili; rapporto `rapporti/caccia_economia.md`, righe in `rapporti/bug.md`, prove nella scratchpad `economia/`.
 06/12/2026 · `main` 16587570, caccia backup/ripristino/OAuth/marchio (solo lettura): 10 confermati, 6 plausibili; rapporto `rapporti/caccia_backup.md`, righe in `rapporti/bug.md`, prove nella scratchpad `backup/`.
 06/12/2026 · `main` 9b01a42f, caccia musica (solo lettura): 9 confermati, 6 plausibili; rapporto `rapporti/caccia_musica.md`, righe in `rapporti/bug.md`, prove nella scratchpad `musica/`.
-06/12/2026 · `main` 31ef128d, caccia ticket/ModMail/log/vocali (solo lettura): 7 confermati, 5 plausibili; rapporto `rapporti/caccia_ticket_log.md`, righe in `rapporti/bug.md`, prove nella scratchpad `caccia/`.
-06/12/2026 · `main` 078a391b, caccia moderazione/automod/sicurezza (solo lettura): 7 confermati, 2 plausibili; rapporto `rapporti/caccia_moderazione.md`, righe in `rapporti/bug.md`, prove in /tmp/caccia_mod.
 
+Cacce 06/12 moderazione (078a391b) e ticket/log (31ef128d): `rapporti/caccia_moderazione.md`, `caccia_ticket_log.md`.
 Giri 16/10–01/11 (r7*, r8*, r9*, r10*, r12*): righe in `rapporti/bug.md`.
 
 ## In corso
@@ -42,9 +42,11 @@ Giri 16/10–01/11 (r7*, r8*, r9*, r10*, r12*): righe in `rapporti/bug.md`.
 - Esiti confrontati con un testo (`== "Ticket riaperto."`): rotti nelle altre lingue. Azioni su un ruolo intero: rifare per ogni membro i controlli dell'azione singola.
 - Backup/ripristino: un «blocco» (ban, blacklist) tenuto solo su righe facoltative (token) non copre chi non ce l'ha. Riepiloghi con `testo(lingua)`: controllare TUTTE le classi passate a `_esegui`.
 - Economia: ogni «azzera» deve coprire TUTTI i posti del denaro (banca, deposito, partite aperte, custodia mercato). Prezzi scontati vs rivendita a prezzo pieno = arbitraggio. Scadenze fisse (900 s) contro giochi che durano di più.
+- Ruoli premio/self-service (giveaway, conteggio): passare da `check_role_assignable` con l'attore vero. Handler dello scheduler che riprogrammano prima di consegnare: CancelledError = serie doppia. Dati condivisi degli script: chi possiede la chiave.
 - Comandi nuovi: lanciare `tests/test_command_translator.py` (descrizioni en-US). Prove fuori da `tests/`: `PYTHONPATH=. pytest -p tests.conftest -c pytest.ini <file>`.
 
 ## Aperto
+- caccia 06/12 utilità: ruolo premio giveaway, compleanno ripetuto, promemoria in canale vietato, serie doppia, dati script senza proprietario, menzioni dei tag: aspettano issue e fix.
 - caccia 06/12 economia: offerta+rivendita, azzera senza banca, evento bloccato, partite >15 min rimborsate, frasi fisse: aspettano issue e fix.
 - caccia 06/12 backup: ban aggirato col ripristino, utenti/modo senza BKP-018, riepilogo chat, job running dopo riavvio, invito da thread, rotazione chiave: aspettano issue e fix.
 - caccia 06/12 musica: bottoni richieste/nonstop senza DJ, radio mondo mai suonata, identifier http, testo durante indovina, move_session, sorveglianza mai fermata: aspettano issue e fix.
