@@ -29,6 +29,7 @@ NOME_VALORE_RUN = "iYokaiDesktop"
 WM_HOTKEY = 0x0312
 MOD_ALT, MOD_CONTROL, MOD_SHIFT, MOD_WIN, MOD_NOREPEAT = 0x1, 0x2, 0x4, 0x8, 0x4000
 _MODIFICATORI = {"ctrl": MOD_CONTROL, "control": MOD_CONTROL, "alt": MOD_ALT, "shift": MOD_SHIFT, "meta": MOD_WIN, "win": MOD_WIN}
+TASTI_CLIP = ("clip", "salienti")  # i soli tasti che ammettono F1-F24 da soli (e si registrano solo a buffer acceso)
 _TASTO_F = re.compile(r"^F([1-9]|1\d|2[0-4])$")
 
 
@@ -37,22 +38,27 @@ def e_windows(piattaforma: str | None = None) -> bool:
 
 
 # ---------------------------------------------------------------- tasti rapidi
-def analizza_tasto(testo: str) -> tuple[int, int]:
+def analizza_tasto(testo: str, f_da_solo: bool = False) -> tuple[int, int]:
     """
     «Ctrl+Alt+T» -> (modificatori, codice del tasto) come li vuole RegisterHotKey. Serve almeno Ctrl, Alt o Win (con il
-    solo Maiusc si ruberebbe la digitazione) e un solo tasto: lettera, cifra, F1-F24 o Spazio. Errore: `tasto_non_valido`.
+    solo Maiusc si ruberebbe la digitazione) e un solo tasto: lettera, cifra, F1-F24 o Spazio. Con `f_da_solo` (solo i tasti
+    delle clip) vale anche un tasto F1-F24 da solo o col Maiusc: non scrive nulla, ma RegisterHotKey lo toglie a tutto il sistema (F11 serve ai browser), perciò
+    i tasti delle clip si registrano solo a buffer acceso. Errore: `tasto_non_valido`.
     """
     parti = [p.strip() for p in (testo or "").split("+")]
-    if len(parti) < 2 or not all(parti):
+    if not parti or not all(parti):
         raise ErroreImpostazioni("tasto_non_valido")
     *modificatori, tasto = parti
+    f_libero = f_da_solo and bool(_TASTO_F.match(tasto.upper()))
+    if not modificatori and not f_libero:
+        raise ErroreImpostazioni("tasto_non_valido")
     mods = 0
     for m in modificatori:
         valore = _MODIFICATORI.get(m.lower())
         if valore is None or mods & valore:
             raise ErroreImpostazioni("tasto_non_valido")
         mods |= valore
-    if not mods & (MOD_CONTROL | MOD_ALT | MOD_WIN):
+    if not mods & (MOD_CONTROL | MOD_ALT | MOD_WIN) and not f_libero:
         raise ErroreImpostazioni("tasto_non_valido")
     if len(tasto) == 1 and tasto.isascii() and tasto.isalnum():
         return mods, ord(tasto.upper())
@@ -90,7 +96,7 @@ class TastiGlobali(QAbstractNativeEventFilter):
         if not self._attivo:
             return False
         try:
-            mods, codice = analizza_tasto(testo)
+            mods, codice = analizza_tasto(testo, nome in TASTI_CLIP)
             numero = self._prossimo
             if not self._api().RegisterHotKey(None, numero, mods | MOD_NOREPEAT, codice):
                 return False

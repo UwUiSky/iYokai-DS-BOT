@@ -17,6 +17,8 @@ import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from . import clip as _clip
+
 NOME_CARTELLA = "iyokai-desktop"
 SERVIZIO_CREDENZIALI = "iyokai-desktop"  # nome della voce nel deposito delle credenziali
 UTENTE_CREDENZIALI = "codice"
@@ -24,10 +26,12 @@ _ID = re.compile(r"^\d{15,25}$")
 LINGUE = ("it", "en-US", "de", "es-ES", "fr", "ja", "ko", "ru", "uk", "zh-CN")  # le 10 lingue del bot
 TEMI = ("sistema", "chiaro", "scuro")
 MAX_LETTI = 500  # quanti avvisi letti si ricordano (i più recenti)
-TASTI_PREDEFINITI = {"apri": "Ctrl+Alt+I", "traduci": "Ctrl+Alt+T", "clip": "Ctrl+Alt+C"}
+# `clip` (clip rapida) e `salienti` (momenti salienti) si registrano solo mentre il buffer è acceso: F10 e F11 senza modificatori.
+TASTI_PREDEFINITI = {"apri": "Ctrl+Alt+I", "traduci": "Ctrl+Alt+T", "clip": "F10", "salienti": "F11"}
 CODIFICATORI_CLIP = ("auto", "h264_nvenc", "h264_amf", "h264_qsv", "libx264")
 CLIP_PREDEFINITE = {
     "attiva": False, "durata": 60, "fps": 60, "fonte": "schermo", "monitor": 0, "codificatore": "auto", "audio_pc": "", "microfono": "", "cartella": "",
+    "durata_rapida": 60, "cartella_buffer": "", "salienti": "auto", "giorni_sessioni": 3, "tetto_sessioni_gb": 30,
 }
 _TASTO = re.compile(r"^[A-Za-z0-9+_ ]{1,40}$")
 MAX_COMANDI_PREFERITI = 50
@@ -45,7 +49,15 @@ def _clip_valido(chiave: str, valore) -> bool:
     if type(valore) is not type(CLIP_PREDEFINITE[chiave]):
         return False
     if chiave == "durata":
-        return valore in (30, 60, 120)
+        return valore in _clip.DURATE
+    if chiave == "durata_rapida":
+        return valore in _clip.DURATE_RAPIDE
+    if chiave == "salienti":
+        return valore in _clip.MODI_SALIENTI
+    if chiave == "giorni_sessioni":
+        return valore in _clip.GIORNI_SESSIONI
+    if chiave == "tetto_sessioni_gb":
+        return valore in _clip.TETTI_SESSIONI_GB
     if chiave == "fps":
         return valore in (30, 60)
     if chiave == "fonte":

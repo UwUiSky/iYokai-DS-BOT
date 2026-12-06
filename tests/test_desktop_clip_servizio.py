@@ -88,7 +88,7 @@ def test_imposta_clip_valida_nome_tipo_e_valore(tmp_path):
             i.imposta_clip(**storto)
         assert e.value.codice == "impostazione_clip_non_valida"
     assert i.clip()["durata"] == 120  # niente è cambiato
-    assert i.tasti()["clip"] == "Ctrl+Alt+C"
+    assert i.tasti()["clip"] == "F10" and i.tasti()["salienti"] == "F11"
 
 
 # ------------------------------------------------------------ servizio

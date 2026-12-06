@@ -66,6 +66,28 @@ può scrivere (`GET /api/desktop/clip/destinazioni`), chiede l'inoltro (`POST /a
 mostra il link `/clip/<codice>` da copiare. Mai il token dell'account Discord: solo il codice del dispositivo e l'API del bot.
 Fuori da Windows la cattura non parte (lo dice); galleria, taglio e condivisione funzionano ovunque.
 
+### Buffer lungo, due tasti, momenti salienti (CL3)
+
+Il buffer può ricordare da 30 secondi a **15 minuti** (30, 60, 120, 300, 600, 900): sempre su disco, a segmenti da 2 secondi, mai in
+memoria. Il bitrate viene da una tabella per qualità (1080p60 25 Mbit/s, 1080p30 15, 720p60 12, 720p30 8; ogni traccia audio
+128 kbit/s). Accanto alla durata la pagina dice quanto pesa il buffer pieno, **quanti MB al secondo scrive e quanti GB all'ora**:
+su un SSD è una scrittura continua. Non si accende senza il **doppio della stima di spazio libero**. Il disco si sceglie
+(di base la cartella dei dati); dentro stanno solo `clip_buffer` e `clip_sessioni`.
+
+Due tasti, solo `RegisterHotKey` (mai un hook), che si registrano **solo mentre il buffer è acceso** e rubano il tasto a tutto
+il sistema (F11 serve ai browser). Si cambiano nelle Impostazioni; F1-F24 da soli valgono solo per questi due.
+- **`F10` clip rapida**: gli ultimi 30, 60 o 120 secondi (scelta a parte dal buffer).
+- **`F11` momenti salienti**: congela il buffer in una sessione (hard link dei segmenti: niente copia, il buffer riparte) e
+  segna l'istante. Premuto di seguito allunga la stessa sessione. «Auto» (di base): sopra un gioco a schermo intero **segna
+  soltanto** (una notifica lo dice), altrimenti apre l'**editor**; si può fissare «apri sempre» o «segna soltanto».
+
+L'editor (finestra a parte, anche dalla scheda «Momenti salienti» della pagina Clip) mostra linea del tempo con segnalibri,
+miniature ogni N secondi (nessun video: `QtMultimedia` non c'è nel pacchetto) e fino a 20 parti: si aggiungono, si spostano
+inizio e fine, si tolgono. Si salvano come clip **separate**, **unite** in una o **tutto** il buffer congelato. Il taglio di
+base non ricodifica e va al segmento da 2 secondi più vicino; «Taglio preciso» ricodifica il video e parte dove hai scelto.
+Le clip entrano nella galleria e si condividono come le altre. Le sessioni si cancellano da sole dopo 2, 3 (di base), 7, 14 o
+30 giorni e quando superano un tetto di spazio (10, 30 di base, 60 o 120 GB).
+
 ## Comandi e Wiki (pagine `Comandi` e `Wiki`)
 
 «Comandi» mostra l'indice dei comandi di iYokai per un server (e per un canale, se scrivi l'ID): per ognuno «puoi usarlo» o il

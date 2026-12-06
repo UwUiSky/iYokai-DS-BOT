@@ -5,11 +5,11 @@ La logica del programma, senza righe di comando e senza stampe: chi la usa (oggi
 finestra) riceve dati e codici di errore e li mostra come vuole. Collegamento con codice breve (il codice del
 dispositivo lo crea il programma e non lascia mai il PC: il servizio riceve solo la sua impronta), collegamento a
 mano, dispositivi, riepilogo con ETag, rich presence, avvisi, traduzione, testi pronti, pannello rapido dello staff,
-hub degli streamer (elenchi, ricerca, preferiti, pagina del pannello da aprire, griglia, anteprime), clip (buffer, salvataggio,
+hub degli streamer (elenchi, ricerca, preferiti, pagina del pannello da aprire, griglia, anteprime), clip (buffer lungo su disco, salvataggio, momenti salienti con sessioni congelate e editor,
 taglio, galleria, compressione sotto 100 MB e condivisione tramite il bot), indice dei comandi con il testo da copiare
 o incollare e wiki con copia sul PC.
 Funzioni coperte: SPEC D.1-D.11, D.13, D.14, D.15
-Dipende da: impostazioni.py, servizio.py, ipc.py, presenza.py, notifiche.py, appunti.py, clip.py, clip_registratore.py
+Dipende da: impostazioni.py, servizio.py, ipc.py, presenza.py, notifiche.py, appunti.py, clip.py, clip_registratore.py, clip_sessioni.py, clip_editor.py
 """
 
 from __future__ import annotations
@@ -28,10 +28,12 @@ import urllib.parse
 import webbrowser
 from threading import Event
 
-from . import appunti, clip, clip_windows, notifiche, presenza, rpc_avanzato
+from . import appunti, clip, clip_editor, clip_windows, notifiche, presenza, rpc_avanzato
 from .clip import ErroreClip
+from .clip_editor import Selezione
 from .clip_galleria import Galleria, titolo_valido
-from .clip_registratore import Registratore, Strumenti, trova_ffmpeg
+from .clip_registratore import Registratore, Strumenti, spazio_libero_normale, trova_ffmpeg
+from .clip_sessioni import Sessioni
 from .impostazioni import ErroreImpostazioni, Impostazioni, indirizzo_valido
 from .ipc import ClienteIPC
 from .servizio import MAX_ANTEPRIMA, ErroreServizio, Servizio, scarica_anteprima
@@ -268,6 +270,9 @@ class Programma:
         self._clip_registratore: Registratore | None = None
         self._processo_in_primo_piano = clip_windows.processo_in_primo_piano
         self._finestra_in_primo_piano = clip_windows.finestra_in_primo_piano
+        self._gioco_a_schermo_intero = clip_windows.gioco_a_schermo_intero
+        self._spazio_libero = spazio_libero_normale
+        self._sessione_aperta: str | None = None  # i momenti salienti premuti di seguito finiscono nella stessa sessione
         self._cartelle_ffmpeg = [Path(sys.executable).parent, Path(__file__).resolve().parent.parent]
         self._ora = datetime.now
         self._indici: dict[tuple, tuple[str | None, dict]] = {}  # indice dei comandi: (server, canale, lingua) -> (etag, dati)
@@ -464,10 +469,26 @@ class Programma:
             self._clip_strumenti = Strumenti(trova_ffmpeg(self._cartelle_ffmpeg))
         return self._clip_strumenti
 
+    def clip_base_buffer(self) -> Path:
+        """Il disco del buffer e delle sessioni: quello scelto nelle impostazioni, di base la cartella dei dati. Dentro ci sono due cartelle nostre."""
+        scelta = self.imp.clip()["cartella_buffer"]
+        return Path(scelta) if scelta else self.imp.cartella
+
+    def clip_sessioni(self) -> Sessioni:
+        return Sessioni(self.clip_base_buffer() / "clip_sessioni")
+
     def _registratore(self) -> Registratore:
-        if self._clip_registratore is None:
-            self._clip_registratore = Registratore(self.imp.cartella / "clip_buffer", self.clip_strumenti().ffmpeg)
+        voluta = self.clip_base_buffer() / "clip_buffer"
+        corrente = self._clip_registratore
+        if corrente is None or (not corrente.attivo() and getattr(corrente, "cartella", voluta) != voluta):
+            self._clip_registratore = Registratore(voluta, self.clip_strumenti().ffmpeg, spazio=lambda p: self._spazio_libero(p))
         return self._clip_registratore
+
+    def clip_stima(self, durata: int | None = None) -> dict:
+        """Peso del buffer, scrittura sul disco e GB all'ora con le impostazioni (e le tracce audio scelte): per dirlo prima di accendere."""
+        i = self.imp.clip()
+        tracce = sum(1 for d in (i["audio_pc"], i["microfono"]) if d)
+        return clip.stima_buffer(durata or i["durata"], i["fps"], tracce)
 
     def clip_attiva(self) -> bool:
         return self._clip_registratore is not None and self._clip_registratore.attivo()
@@ -478,9 +499,11 @@ class Programma:
         strumenti = self.clip_strumenti()
         codificatore = clip.scegli_codificatore(strumenti.codificatori(), i["codificatore"])
         finestra = self._finestra_in_primo_piano() if i["fonte"] == "finestra" else None
+        self._sessione_aperta = None
         self._registratore().avvia(i["durata"], codificatore, i["fps"], i["fonte"], i["monitor"], i["audio_pc"] or None, i["microfono"] or None, finestra)
 
     def clip_ferma(self) -> None:
+        self._chiudi_sessione_aperta()
         if self._clip_registratore is not None:
             self._clip_registratore.ferma()
 
@@ -498,7 +521,7 @@ class Programma:
         galleria = self.clip_galleria()
         ora = self._ora()
         percorso = galleria.percorso_nuovo(gioco, None, ora)
-        esito = self._clip_registratore.salva(secondi or self.imp.clip()["durata"], percorso)
+        esito = self._clip_registratore.salva(secondi or self.imp.clip()["durata_rapida"], percorso)
         try:
             self.clip_strumenti().miniatura(percorso, galleria.miniatura(percorso), min(1.0, esito["durata"] / 2))
         except ErroreClip:
@@ -606,6 +629,131 @@ class Programma:
             except ErroreServizio as errore:
                 esito["errore"] = errore.codice
         return esito
+    # ------------------------------------------------ momenti salienti e editor (CL3)
+    def _chiudi_sessione_aperta(self) -> None:
+        if self._sessione_aperta:
+            self.clip_sessioni().chiudi(self._sessione_aperta)
+        self._sessione_aperta = None
+
+    def clip_saliente(self) -> dict:
+        """
+        Il tasto dei momenti salienti: congela il buffer in una sessione (hard link: il buffer riparte e niente si sovrascrive) e
+        segna l'istante come segnalibro. Premuto di nuovo si allunga la stessa sessione. Ritorna `{"sessione", "editor"}`: `editor` dice
+        se aprire l'editor ora (impostazione e gioco a schermo intero). Errori: `non_attivo`, `buffer_vuoto`.
+        """
+        if not self.clip_attiva():
+            raise ErroreClip("non_attivo")
+        registratore = self._clip_registratore
+        nomi = registratore.segmenti_completi()
+        if not nomi:
+            raise ErroreClip("buffer_vuoto")
+        i = self.imp.clip()
+        sessioni = self.clip_sessioni()
+        sessione = None
+        if self._sessione_aperta:
+            try:
+                sessione = sessioni.estendi(self._sessione_aperta, registratore.cartella, nomi)
+            except ErroreClip:
+                sessione = None  # cancellata nel frattempo
+            if sessione is None:
+                self._chiudi_sessione_aperta()
+        if sessione is None:
+            gioco = clip.nome_cartella_gioco(self._processo_in_primo_piano())
+            tracce = sum(1 for d in (i["audio_pc"], i["microfono"]) if d)
+            sessione = sessioni.crea(registratore.cartella, nomi, gioco, i["fps"], tracce, self._ora())
+            self._sessione_aperta = sessione["id"]
+        editor = clip.apri_editor(i["salienti"], self._gioco_a_schermo_intero())
+        if editor:
+            self._chiudi_sessione_aperta()
+            sessione = sessioni.leggi(sessione["id"])
+        return {"sessione": sessione, "editor": editor}
+
+    def clip_sessioni_elenco(self) -> list[dict]:
+        return self.clip_sessioni().elenco()
+
+    def clip_sessione(self, id_: str) -> dict:
+        return self.clip_sessioni().leggi(id_)
+
+    def clip_sessione_chiudi(self, id_: str) -> None:
+        """L'editor si apre su una sessione: da ora i momenti nuovi ne aprono un'altra."""
+        self.clip_sessioni().chiudi(id_)
+        if self._sessione_aperta == id_:
+            self._sessione_aperta = None
+
+    def clip_sessione_elimina(self, id_: str) -> None:
+        self.clip_sessioni().elimina(id_)
+        if self._sessione_aperta == id_:
+            self._sessione_aperta = None
+
+    def clip_sessioni_pulisci(self) -> list[str]:
+        """Toglie le sessioni più vecchie dei giorni scelti e, se serve, le più vecchie per stare nel tetto di spazio."""
+        i = self.imp.clip()
+        protette = {self._sessione_aperta} if self._sessione_aperta else set()
+        return self.clip_sessioni().pulisci(self._ora(), i["giorni_sessioni"], i["tetto_sessioni_gb"] * clip.GIB, protette)
+
+    def clip_sessione_miniatura(self, id_: str, secondo: float) -> str:
+        """La miniatura del fotogramma a `secondo` della sessione (si tiene in una cartella della sessione); ritorna il percorso."""
+        sessioni = self.clip_sessioni()
+        segmenti = sessioni.percorsi(id_)
+        if not segmenti:
+            raise ErroreClip("sessione_non_trovata")
+        indice, dentro = clip_editor.segmento_del_secondo(len(segmenti), secondo)
+        cartella = sessioni.cartella / id_ / "miniature"
+        cartella.mkdir(exist_ok=True)
+        uscita = cartella / f"{indice:05d}_{int(dentro * 10):02d}.jpg"
+        if not uscita.exists():
+            self.clip_strumenti().miniatura(segmenti[indice], uscita, dentro)
+        return str(uscita)
+
+    def clip_sessione_salva(self, id_: str, selezioni: list[tuple[float, float]], modo: str, preciso: bool = False, titolo: str | None = None) -> list[dict]:
+        """
+        Salva dalla sessione: `separate` (una clip per selezione), `unisci` (una clip sola) o `tutto` (l'intero buffer congelato).
+        Senza ricodifica al segmento di 2 secondi più vicino, oppure `preciso` (si ricodifica il video). Ogni clip entra nella
+        galleria. Errori: `sessione_non_trovata`, `nessuna_selezione`, `troppe_selezioni`, `taglio_non_valido`, `spazio_insufficiente`, `codifica_fallita`.
+        """
+        assert modo in ("separate", "unisci", "tutto"), modo
+        sessioni = self.clip_sessioni()
+        sessione = sessioni.leggi(id_)
+        segmenti = sessioni.percorsi(id_)
+        if len(segmenti) != len(sessione["segmenti"]) or not segmenti:
+            raise ErroreClip("sessione_non_trovata")
+        durata = float(len(segmenti) * clip.SEGMENTO)
+        if modo == "tutto":
+            scelte = [Selezione(0.0, durata)]
+        else:
+            scelte = clip_editor.selezioni_valide([Selezione(float(a), float(b)) for a, b in selezioni], durata)
+        galleria, strumenti, lavoro = self.clip_galleria(), self.clip_strumenti(), sessioni.cartella_lavoro(id_)
+        parte = sum(s.fine - s.inizio for s in scelte) / durata
+        necessario = int(sessione["byte"] * min(1.0, parte + 0.1) * 1.1)
+        if self._spazio_libero(galleria.cartella) < necessario:
+            raise ErroreClip("spazio_insufficiente", {"gb": round(necessario / clip.GIB, 1), "liberi_gb": round(self._spazio_libero(galleria.cartella) / clip.GIB, 1)})
+        codificatore = clip.scegli_codificatore(strumenti.codificatori(), self.imp.clip()["codificatore"]) if preciso else "libx264"
+        kbps, base = clip.kbps_buffer(sessione["fps"]), titolo_valido(titolo or sessione["gioco"])
+        con_audio = sessione["tracce_audio"] > 0
+        ora = self._ora()
+        trovate = []
+        if modo in ("unisci", "tutto"):
+            lavori = [(base, scelte)]
+        else:
+            lavori = [(base if len(scelte) == 1 else f"{base} {n}", [s]) for n, s in enumerate(scelte, 1)]
+        for nome, parti in lavori:
+            percorso = galleria.percorso_nuovo(sessione["gioco"], nome, ora)
+            if len(parti) == 1:
+                strumenti.taglia_segmenti(segmenti, percorso, parti[0], preciso, lavoro, codificatore, kbps, sessione["fps"], con_audio)
+            else:
+                strumenti.unisci_selezioni(segmenti, percorso, parti, preciso, lavoro, codificatore, kbps, sessione["fps"], con_audio)
+            trovate.append(self._clip_nella_galleria(percorso, nome, sessione["gioco"], ora))
+        return trovate
+
+    def _clip_nella_galleria(self, percorso: Path, titolo: str, gioco: str, ora: datetime) -> dict:
+        galleria, strumenti = self.clip_galleria(), self.clip_strumenti()
+        durata = float(strumenti.info(percorso)["durata"])
+        try:
+            strumenti.miniatura(percorso, galleria.miniatura(percorso), min(1.0, durata / 2))
+        except ErroreClip:
+            pass  # la miniatura è un di più
+        return galleria.scrivi(percorso, titolo=titolo_valido(titolo), gioco=gioco, durata=durata, creata=ora.isoformat())
+
     # ------------------------------------------------ indice dei comandi e wiki (D160)
     def comandi(self, server: str, canale: str | None = None) -> dict:
         """

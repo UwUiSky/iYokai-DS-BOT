@@ -66,14 +66,14 @@ def test_interruttori_spenti_di_base(i):
 
 
 def test_tasti_rapidi(i):
-    assert i.tasti() == {"apri": "Ctrl+Alt+I", "traduci": "Ctrl+Alt+T", "clip": "Ctrl+Alt+C"}
+    assert i.tasti() == {"apri": "Ctrl+Alt+I", "traduci": "Ctrl+Alt+T", "clip": "F10", "salienti": "F11"}
     i.imposta_tasto("traduci", "Ctrl+Shift+F5")
-    assert i.tasti() == {"apri": "Ctrl+Alt+I", "traduci": "Ctrl+Shift+F5", "clip": "Ctrl+Alt+C"}
+    assert i.tasti() == {"apri": "Ctrl+Alt+I", "traduci": "Ctrl+Shift+F5", "clip": "F10", "salienti": "F11"}
     for nome, tasto in (("altro", "Ctrl+A"), ("apri", ""), ("apri", "Ctrl+Alt+<script>")):
         with pytest.raises(ErroreImpostazioni):
             i.imposta_tasto(nome, tasto)
     (i.cartella / "impostazioni.json").write_text(json.dumps({"tasti": {"apri": 5, "traduci": "Ctrl+Alt+Q"}}), encoding="utf-8")
-    assert i.tasti() == {"apri": "Ctrl+Alt+I", "traduci": "Ctrl+Alt+Q", "clip": "Ctrl+Alt+C"}
+    assert i.tasti() == {"apri": "Ctrl+Alt+I", "traduci": "Ctrl+Alt+Q", "clip": "F10", "salienti": "F11"}
 
 
 def test_avvisi_letti_si_ricordano_e_hanno_un_tetto(i):

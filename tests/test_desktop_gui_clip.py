@@ -134,9 +134,13 @@ def test_buffer_acceso_salva_clip_dal_bottone_e_dal_tasto_rapido(amb):
     assert amb.imp.clip()["attiva"] is False and not amb.p.timer_buffer.isActive()
 
 
-def test_il_tasto_rapido_clip_e_registrato(amb):
+def test_il_tasto_rapido_clip_e_registrato_solo_a_buffer_acceso(amb):
     amb.f.registra_tutti_i_tasti()
-    assert amb.f.tasti.registrati["clip"][0] == "Ctrl+Alt+C"
+    assert "clip" not in amb.f.tasti.registrati  # spento: F10 resta libero per il sistema
+    _con_buffer(amb)
+    amb.f.vai("clip")
+    amb.p.btn_avvia.click()
+    assert amb.f.tasti.registrati["clip"][0] == "F10"
 
 
 def test_salva_clip_con_buffer_spento_dice_il_motivo(amb):

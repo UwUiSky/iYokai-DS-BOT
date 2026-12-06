@@ -34,10 +34,15 @@ class Galleria:
 
     # ------------------------------------------------ percorsi
     def percorso_nuovo(self, gioco: str | None, titolo: str | None, ora: datetime) -> Path:
-        """Dove mettere una clip nuova: `<cartella>/<gioco>/<data>_<titolo>.mp4` (la cartella si crea)."""
+        """Dove mettere una clip nuova: `<cartella>/<gioco>/<data>_<titolo>.mp4` (la cartella si crea). Un nome già preso prende `-2`, `-3`…"""
         cartella = self.cartella / nome_cartella_gioco(gioco)
         cartella.mkdir(parents=True, exist_ok=True)
-        return cartella / nome_file_clip(titolo, ora)
+        percorso = cartella / nome_file_clip(titolo, ora)
+        n = 2
+        while percorso.exists() or self.miniatura(percorso).exists() or self._meta(percorso).exists():
+            percorso = cartella / f"{nome_file_clip(titolo, ora)[:-4]}-{n}.mp4"
+            n += 1
+        return percorso
 
     def _dentro(self, percorso: Path | str) -> Path:
         p = Path(percorso).resolve()
