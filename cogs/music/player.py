@@ -53,6 +53,7 @@ import asyncio
 import functools
 import logging
 import random
+from urllib.parse import urlparse
 from collections.abc import Coroutine
 from datetime import datetime, timezone
 from pathlib import Path
@@ -447,6 +448,18 @@ class MusicCog(CogConGruppi, commands.Cog):
         if nodo_locale is None or nodo_locale is nodo:
             return risultati, nodo
         return await self._cerca_su(query, nodo_locale, None, paese), nodo_locale
+
+    @staticmethod
+    async def cerca_stazione(url: str, nodo: wavelink.Node) -> wavelink.Search | None:
+        """D168: l'indirizzo di una stazione del catalogo radio (mai scritto dall'utente) va a Lavalink
+        se è http/https su porta standard e il nome risolve solo a IP pubblici (`url_e_sicuro`).
+        Fuori dall'elenco chiuso dei link diretti: la rete di Lavalink è isolata (docs/music-lavalink.md)."""
+        if urlparse(url).scheme not in ("http", "https") or not await url_e_sicuro(url):
+            logger.info("Stazione radio rifiutata (non pubblica): %s", url[:80])
+            return None
+        if not fonti_musicali.fonte_usabile("http"):
+            raise fonti_musicali.FonteNonRisponde("http")
+        return await fonti_musicali.cerca_link("http", lambda: wavelink.Playable.search(url, node=nodo))
 
     @staticmethod
     def _come_playlist(nome: str, tracce: list) -> wavelink.Search:

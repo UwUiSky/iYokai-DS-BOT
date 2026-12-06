@@ -83,3 +83,67 @@ async def test_nonstop_con_modalita_dj_chiuso_ai_non_dj(monkeypatch, nome):
     await getattr(musica, nome).callback(musica, i)
     assert player.is_nonstop is False and player.queue.mode is None
     assert "DJ" in i.response.inviati[0]
+
+
+# ---------------------------------------------------------------- voce 3
+async def _avvia_da_mondo(monkeypatch, url):
+    """Lancia `/music radio` e preme la stazione `url`; restituisce le chiamate fatte a `accoda` (cog veri)."""
+    import cogs.music.mondo as mondo
+    from core.music_radio_mondo import PaginaStazioni, Stazione
+    from tests.test_music_queue_cmds import _cog
+
+    musica = _cog(_player([]), monkeypatch)
+    musica.controlli_base = AsyncMock(return_value=True)
+    chiamate = []
+
+    async def accoda(guild, membro, query, rispondi, **kw):
+        chiamate.append((query, kw))
+
+    musica.accoda = accoda
+    cog = mondo.MusicMondoCog(SimpleNamespace(get_cog=lambda n: musica))
+    risposta = SimpleNamespace(defer=AsyncMock(), send_message=AsyncMock())
+    seguito = SimpleNamespace(send=AsyncMock())
+    inter = SimpleNamespace(guild=SimpleNamespace(id=1), user=SimpleNamespace(id=5), response=risposta, followup=seguito)
+    monkeypatch.setattr(mondo, "lingua_interazione", AsyncMock(return_value="it"))
+    monkeypatch.setattr(mondo, "testo_per", AsyncMock(return_value="x"))
+    monkeypatch.setattr(
+        mondo, "cerca_stazioni",
+        AsyncMock(return_value=PaginaStazioni((Stazione("Radio", url, "it"),), False)),
+    )
+    await cog.radio.callback(cog, inter, "rock")
+    vista = seguito.send.await_args.kwargs["view"]
+    await vista._avvia(inter, Stazione("Radio", url, "it"))
+    return musica, chiamate
+
+
+@pytest.mark.asyncio
+async def test_mondo_radio_arriva_a_lavalink_con_url_pubblico(monkeypatch):
+    import wavelink
+
+    url = "https://8.8.8.8/stream.mp3"  # IP pubblico scritto per esteso: nessun DNS
+    musica, chiamate = await _avvia_da_mondo(monkeypatch, url)
+    assert len(chiamate) == 1 and chiamate[0][0] == url
+    trovata = [SimpleNamespace(title="radio")]
+    cercate = []
+
+    async def cerca_wl(testo, **kw):
+        cercate.append(testo)
+        return trovata
+
+    monkeypatch.setattr(wavelink.Playable, "search", cerca_wl)
+    nodo = SimpleNamespace(identifier="n")
+    risultati, nodo_usato = await chiamate[0][1]["cerca"](nodo, None)  # il vero percorso della stazione
+    assert risultati == trovata and cercate == [url] and nodo_usato is nodo
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("url", [
+    "https://127.0.0.1/s", "http://10.0.0.5/s", "http://169.254.169.254/latest", "https://8.8.8.8:8443/s", "ftp://8.8.8.8/s",
+])
+async def test_mondo_radio_rifiuta_indirizzi_non_pubblici(monkeypatch, url):
+    import wavelink
+
+    musica, chiamate = await _avvia_da_mondo(monkeypatch, url)
+    monkeypatch.setattr(wavelink.Playable, "search", AsyncMock(side_effect=AssertionError("non deve uscire")))
+    risultati, _nodo = await chiamate[0][1]["cerca"](SimpleNamespace(identifier="n"), None)
+    assert not risultati

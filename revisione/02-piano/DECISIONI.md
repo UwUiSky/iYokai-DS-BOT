@@ -2202,3 +2202,11 @@ Chiude le lacune lasciate da D164 e D166.
 - **Classifica**: nomi visibili con ripiego, ETag con 304, SSE con `Last-Event-ID`, 3 connessioni per persona (200 in tutto). Il client usa la diretta e ripiega sul polling con ETag.
 - Migrazione 0998; `tornei_spazi` (credenziali escluse dall'esportazione dei dati) e `ac_oggetti`. Comando `/admin-torneo spazio` e `/admin-torneo match visione`, testi in 10 lingue.
 Limiti noti: gli spazi S3 che non rifiutano un'impronta sbagliata non vincolano la firma, ma il controllo diretto dell'oggetto resta. Da provare dal vivo (`AC-TORNEO`, `DSK-TORNEI`).
+
+## D168 — Le stazioni di `/music mondo radio` suonano da una strada propria, 06/12/2026, caccia alla musica (#171)
+Prima ogni stazione era rifiutata dall'elenco chiuso dei link diretti (D10 blocco A): la funzione non suonava mai.
+- L'indirizzo passa **solo se viene dal catalogo radio** (`cerca_stazioni`, mai scritto dall'utente): `mondo.py` chiama `accoda(cerca=...)`
+  con `MusicCog.cerca_stazione`. Il testo scritto a mano resta sotto l'elenco chiuso (`link_diretto_ammesso`).
+- Il controllo è `url_e_sicuro`: schema http o https, porta 80 o 443, il nome si risolve solo a IP pubblici.
+- Il rischio dei redirect e di un DNS che cambia risposta non si chiude nel bot: Lavalink gira in una rete docker senza accesso alla rete interna
+  e ai metadati cloud (passi in `docs/music-lavalink.md`, «Rete isolata di Lavalink»). Infrastruttura non cambiata dal codice.
