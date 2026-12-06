@@ -59,8 +59,23 @@ async def _match(repo, consenso=True, turno=1, regola=None):
     return t, m
 
 
+_DICHIARATI: dict = {}
+
+
 def _d(m, n, sha):
+    _DICHIARATI[(m["id"], n)] = sha
     return {"match": m["id"], "numero": n, "sha256": sha}
+
+
+@pytest.fixture(autouse=True)
+def _oggetto_come_dichiarato(monkeypatch):
+    """Qui si prova il confronto con le impronte di partita: l'oggetto «caricato» ha l'impronta dichiarata (il controllo vero è in test_ac_spazio)."""
+    from core import ac_spazio_servizio
+
+    async def finta(match_id, user_id, numero):
+        return _DICHIARATI[(match_id, numero)]
+
+    monkeypatch.setattr(ac_spazio_servizio, "verifica_oggetto", finta)
 
 
 async def test_impronta_solo_in_partita_con_consenso_e_senza_riscritture(repo):

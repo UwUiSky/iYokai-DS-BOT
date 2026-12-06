@@ -1,7 +1,7 @@
 """
 core/repositories/tornei_repo.py
 ================================
-Dati dei tornei e di iYokai AC (migrazioni 0995-0997, D164, #108): tornei, iscritti, match, consensi (solo aggiunte), verdetti, impronte e richieste di registrazione
+Dati dei tornei e di iYokai AC (migrazioni 0995-0998, D164, D167, #108): tornei, iscritti, match, consensi (solo aggiunte), verdetti, impronte e richieste di registrazione
 e coda delle segnalazioni ai partner. Valori sempre come parametri.
 Funzioni coperte: SPEC D.17 (#108)
 """
@@ -59,7 +59,8 @@ class TorneiRepository:
         return await self._pool.fetchval("SELECT count(*) FROM tornei WHERE guild_id = $1 AND stato <> 'chiuso'", guild_id)
 
     async def imposta_stato_torneo(self, torneo_id: int, stato: str) -> None:
-        await self._pool.execute("UPDATE tornei SET stato = $2 WHERE id = $1", torneo_id, stato)
+        await self._pool.execute("UPDATE tornei SET stato = $2, chiuso_il = CASE WHEN $2 = 'chiuso' THEN COALESCE(chiuso_il, now()) ELSE chiuso_il END "
+                                 "WHERE id = $1", torneo_id, stato)
 
     # ------------------------------------------------------------ iscritti
     async def iscrivi(self, torneo_id: int, user_id: int) -> bool:
@@ -84,12 +85,14 @@ class TorneiRepository:
             "ORDER BY t.id DESC LIMIT 25", user_id)
 
     # ------------------------------------------------------------ match
-    async def crea_match(self, torneo_id: int, nome: str, giocatori: list[int]):
+    async def crea_match(self, torneo_id: int, nome: str, giocatori: list[int], squadre: dict[int, int] | None = None, previsto_il=None):
+        """`squadre`: `{giocatore: numero della squadra}` (facoltativo); `previsto_il`: l'orario previsto (facoltativo)."""
+        squadre = squadre or {}
         async with self._pool.acquire() as conn, conn.transaction():
-            riga = await conn.fetchrow("INSERT INTO tornei_match (torneo_id, nome) VALUES ($1,$2) RETURNING *", torneo_id, nome)
+            riga = await conn.fetchrow("INSERT INTO tornei_match (torneo_id, nome, previsto_il) VALUES ($1,$2,$3) RETURNING *", torneo_id, nome, previsto_il)
             await conn.executemany(
-                "INSERT INTO tornei_match_giocatori (match_id, user_id) VALUES ($1,$2) ON CONFLICT DO NOTHING",
-                [(riga["id"], g) for g in giocatori])
+                "INSERT INTO tornei_match_giocatori (match_id, user_id, squadra) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING",
+                [(riga["id"], g, squadre.get(g)) for g in giocatori])
         return riga
 
     async def match(self, match_id: int):
@@ -101,6 +104,17 @@ class TorneiRepository:
     async def giocatori_match(self, match_id: int) -> list[int]:
         righe = await self._pool.fetch("SELECT user_id FROM tornei_match_giocatori WHERE match_id = $1 ORDER BY user_id", match_id)
         return [r["user_id"] for r in righe]
+
+    async def squadre_match(self, match_id: int) -> dict[int, int | None]:
+        righe = await self._pool.fetch("SELECT user_id, squadra FROM tornei_match_giocatori WHERE match_id = $1 ORDER BY user_id", match_id)
+        return {r["user_id"]: r["squadra"] for r in righe}
+
+    async def imposta_regole_match(self, torneo_id: int, microfono: str | None, revisione_giorni: int | None) -> None:
+        """Microfono (`richiesto`, `vietato`, `facoltativo`) e giorni della finestra di revisione: quello che è `None` resta com'è."""
+        if microfono not in (None, "richiesto", "vietato", "facoltativo"):
+            raise ErroreAC("ac_regola_non_valida")
+        await self._pool.execute("UPDATE tornei SET microfono = COALESCE($2, microfono), revisione_giorni = COALESCE($3, revisione_giorni) WHERE id = $1",
+                                 torneo_id, microfono, revisione_giorni)
 
     async def cambia_stato_match(self, match_id: int, da: str, a: str) -> bool:
         """Passa da uno stato all'altro una volta sola (la condizione sta nella UPDATE)."""
@@ -285,6 +299,54 @@ class TorneiRepository:
 
     async def imposta_regola_registrazione(self, torneo_id: int, da_turno: int | None, giorni: int) -> None:
         await self._pool.execute("UPDATE tornei SET registrazione_da_turno = $2, registrazione_giorni = $3 WHERE id = $1", torneo_id, da_turno, giorni)
+
+    # ------------------------------------------------------------ spazio S3 del server e oggetti caricati (0998)
+    async def spazio(self, guild_id: int):
+        return await self._pool.fetchrow("SELECT * FROM tornei_spazi WHERE guild_id = $1", guild_id)
+
+    async def salva_spazio(self, guild_id: int, endpoint: str, regione: str, bucket: str, chiave_cifrata: str, segreto_cifrato: str,
+                           vincola: bool, provato_ok: bool, impostato_da: int) -> None:
+        await self._pool.execute(
+            "INSERT INTO tornei_spazi (guild_id, endpoint, regione, bucket, chiave_cifrata, segreto_cifrato, vincola, provato_ok, provato_il, impostato_da) "
+            "VALUES ($1,$2,$3,$4,$5,$6,$7,$8, now(), $9) ON CONFLICT (guild_id) DO UPDATE SET endpoint = EXCLUDED.endpoint, regione = EXCLUDED.regione, "
+            "bucket = EXCLUDED.bucket, chiave_cifrata = EXCLUDED.chiave_cifrata, segreto_cifrato = EXCLUDED.segreto_cifrato, vincola = EXCLUDED.vincola, "
+            "provato_ok = EXCLUDED.provato_ok, provato_il = now(), impostato_da = EXCLUDED.impostato_da, updated_at = now()",
+            guild_id, endpoint, regione, bucket, chiave_cifrata, segreto_cifrato, vincola, provato_ok, impostato_da)
+
+    async def togli_spazio(self, guild_id: int) -> bool:
+        return (await self._pool.execute("DELETE FROM tornei_spazi WHERE guild_id = $1", guild_id)).endswith(" 1")
+
+    async def oggetto(self, match_id: int, user_id: int, numero: int):
+        return await self._pool.fetchrow("SELECT * FROM ac_oggetti WHERE match_id = $1 AND user_id = $2 AND numero = $3", match_id, user_id, numero)
+
+    async def oggetti_giocatore(self, match_id: int, user_id: int, limite: int = 200):
+        return await self._pool.fetch("SELECT * FROM ac_oggetti WHERE match_id = $1 AND user_id = $2 ORDER BY numero LIMIT $3", match_id, user_id, limite)
+
+    async def prenota_oggetto(self, match_id: int, user_id: int, numero: int, torneo_id: int, dove: str, chiave: str, byte: int, sha256: str) -> bool:
+        """Registra dove andrà il pezzo. Un pezzo già verificato non si riscrive mai (False); uno solo firmato o caricato sì."""
+        esito = await self._pool.execute(
+            "INSERT INTO ac_oggetti (match_id, user_id, numero, torneo_id, dove, chiave, byte, sha256) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) "
+            "ON CONFLICT (match_id, user_id, numero) DO UPDATE SET dove = EXCLUDED.dove, chiave = EXCLUDED.chiave, byte = EXCLUDED.byte, "
+            "sha256 = EXCLUDED.sha256, stato = 'firmato', sha_reale = '', created_at = now() WHERE ac_oggetti.stato <> 'verificato'",
+            match_id, user_id, numero, torneo_id, dove, chiave, byte, sha256)
+        return esito.endswith(" 1")
+
+    async def segna_oggetto(self, match_id: int, user_id: int, numero: int, stato: str, sha_reale: str) -> None:
+        await self._pool.execute("UPDATE ac_oggetti SET stato = $4, sha_reale = $5 WHERE match_id = $1 AND user_id = $2 AND numero = $3",
+                                 match_id, user_id, numero, stato, sha_reale)
+
+    async def byte_ripiego(self, torneo_id: int) -> int:
+        """Quanto occupano (o occuperanno) i pezzi tenuti sul nostro server per quel torneo."""
+        return int(await self._pool.fetchval("SELECT COALESCE(sum(byte), 0) FROM ac_oggetti WHERE torneo_id = $1 AND dove = 'ripiego'", torneo_id))
+
+    async def oggetti_da_cancellare(self, limite: int = 100):
+        """Gli oggetti dei tornei chiusi la cui finestra di revisione è finita."""
+        return await self._pool.fetch(
+            "SELECT o.*, t.guild_id FROM ac_oggetti o JOIN tornei t ON t.id = o.torneo_id "
+            "WHERE t.stato = 'chiuso' AND t.chiuso_il + make_interval(days => t.revisione_giorni) <= now() ORDER BY o.created_at LIMIT $1", limite)
+
+    async def togli_oggetto(self, match_id: int, user_id: int, numero: int) -> None:
+        await self._pool.execute("DELETE FROM ac_oggetti WHERE match_id = $1 AND user_id = $2 AND numero = $3", match_id, user_id, numero)
 
 
 def _get_pool():

@@ -4,7 +4,7 @@ core/iyokai_ac_api.py
 Le rotte `/api/ac/` del programma iYokai AC (D164). Usano il token del dispositivo di iYokai Desktop (stesso accoppiamento,
 stessi limiti di corpo): chi manda è sempre la persona del token. Tutto passa da `core/iyokai_ac_servizio.py` e `core/ac_registrazioni_servizio.py`. Il contratto per il client è in
 `revisione/02-piano/CONTRATTO_API_AC.md`.
-Funzioni coperte: SPEC D.17 (#108)
+Funzioni coperte: SPEC D.17 (#108, D167)
 Dipende da: core/iyokai_ac_servizio.py, core/desktop_api.py (le registra)
 """
 
@@ -16,6 +16,8 @@ import json
 from aiohttp import web
 
 from core import ac_registrazioni_servizio as registrazioni
+from core import ac_dettagli_servizio as dettagli
+from core import ac_spazio_servizio as spazio
 from core import iyokai_ac_servizio as servizio
 from core import tornei_punteggi_servizio as punteggi
 from core.i18n import lingua_risposta, t
@@ -25,7 +27,7 @@ from core.repositories.tornei_repo import tornei_repo as repo
 from core.web_panel_logic import LimiteFrequenza
 
 
-def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, json_ris, errore, ip) -> None:
+def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, json_ris, errore, ip, url_pannello: str = "") -> None:
     limite_verdetto = LimiteFrequenza(12, 60)  # il programma manda un verdetto ogni 30 secondi circa
     limite_consenso = LimiteFrequenza(20, 60)
     limite_lettura = LimiteFrequenza(30, 60)
@@ -33,7 +35,10 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
     def _errore_ac(e: ErroreAC) -> web.Response:
         stato = 404 if e.chiave in ("ac_torneo_sconosciuto", "ac_match_sconosciuto") else 409 if e.chiave in (
             "ac_match_non_attivo", "ac_consenso_mancante", "ac_informativa_cambiata", "ac_risultato_gia_chiuso", "ac_niente_da_confermare",
-            "ac_niente_da_contestare", "ac_match_stato", "ac_impronta_diversa", "ac_modulo_non_disponibile", "ac_richiesta_chiusa", "ac_richiesta_scaduta", "ac_nessuna_richiesta") else 400
+            "ac_niente_da_contestare", "ac_match_stato", "ac_impronta_diversa", "ac_modulo_non_disponibile", "ac_richiesta_chiusa", "ac_richiesta_scaduta", "ac_nessuna_richiesta",
+            "ac_destinazione_assente", "ac_quota_ripiego", "ac_pezzo_gia_verificato", "ac_oggetto_non_trovato") else 400
+        if e.chiave == "ac_verifica_non_riuscita":
+            stato = 503  # lo spazio non risponde: il client riprova, nessuna decisione
         return errore(stato, e.chiave)
 
     async def tornei(request: web.Request) -> web.Response:
@@ -46,7 +51,7 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
             elenco.append({
                 "id": riga["id"], "nome": riga["nome"], "gioco": riga["gioco"], "regole": riga["regole"],
                 "consenso": {m: await servizio.stato_consenso(utente, riga, m) for m in logica.MODULI}, "match_attivo": attivi.get(riga["id"]),
-                "dichiarazione": servizio.dichiarazione(riga),
+                "dichiarazione": servizio.dichiarazione(riga), "microfono": riga["microfono"], "revisione_giorni": riga["revisione_giorni"],
             })
         return json_ris({"tornei": elenco})
 
@@ -164,29 +169,63 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
         return torneo
 
     async def classifica(request: web.Request) -> web.Response:
+        """La classifica con i nomi visibili. `ETag` sul contenuto: con `If-None-Match` uguale risponde 304 senza corpo (polling leggero)."""
         if not limite_lettura.consenti(str(request[chiave_utente])):
             return errore(429, "troppe_richieste")
         torneo = await _torneo_visibile(request)
         if torneo is None:
             return errore(404, "ac_torneo_sconosciuto")
-        return json_ris(await punteggi.classifica_torneo(torneo["id"]))
+        dati = await dettagli.classifica_con_nomi(bot, torneo)
+        etag = f'"{dati["etag"]}"'
+        if request.headers.get("If-None-Match") == etag:
+            return web.Response(status=304, headers={"ETag": etag})
+        risposta = json_ris(dati)
+        risposta.headers["ETag"] = etag
+        return risposta
+
+    async def match_dettagli(request: web.Request) -> web.Response:
+        """Per il giocatore del match (e per chi organizza o modera): avversari, squadre, orario, microfono e fine della revisione."""
+        utente = request[chiave_utente]
+        if not limite_lettura.consenti(str(utente)):
+            return errore(429, "troppe_richieste")
+        try:
+            match_id = int(request.match_info["match"])
+            return json_ris(await dettagli.dettagli_match(bot, utente, match_id))
+        except ValueError:
+            return errore(400, "dati_non_validi")
+        except ErroreAC as e:
+            return _errore_ac(e)
 
     async def diretta(request: web.Request) -> web.StreamResponse:
-        """La classifica in tempo reale (SSE): un evento a ogni risultato valido, un battito ogni 25 secondi."""
-        if not limite_lettura.consenti(str(request[chiave_utente])):
+        """
+        La classifica in tempo reale (SSE): a ogni risultato valido un evento con `id` (l'impronta del contenuto), un battito ogni 25
+        secondi. Chi si ricollega con `Last-Event-ID` uguale all'ultimo non riceve di nuovo la stessa classifica. Al massimo 3
+        connessioni per persona.
+        """
+        utente = request[chiave_utente]
+        if not limite_lettura.consenti(str(utente)):
             return errore(429, "troppe_richieste")
         torneo = await _torneo_visibile(request)
-        coda = punteggi.diretta.iscriviti(torneo["id"]) if torneo else None
+        coda = punteggi.diretta.iscriviti(torneo["id"], utente) if torneo else None
         if torneo is None or coda is None:
-            return errore(404 if torneo is None else 503, "ac_torneo_sconosciuto" if torneo is None else "troppe_connessioni")
+            return errore(404 if torneo is None else 429, "ac_torneo_sconosciuto" if torneo is None else "troppe_connessioni")
         risposta = web.StreamResponse(headers={"Content-Type": "text/event-stream", "Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
         await risposta.prepare(request)
+
+        async def manda(dati: dict) -> None:
+            await risposta.write(f"id: {dati['etag']}\ndata: ".encode() + json.dumps(dati, ensure_ascii=False).encode() + b"\n\n")
+
         try:
-            await risposta.write(b"data: " + json.dumps(await punteggi.classifica_torneo(torneo["id"]), ensure_ascii=False).encode() + b"\n\n")
+            ultimo = request.headers.get("Last-Event-ID", "")
+            attuale = await dettagli.classifica_con_nomi(bot, torneo)
+            if ultimo != attuale["etag"]:
+                await manda(attuale)
+            else:
+                await risposta.write(b": uguale\n\n")
             while True:
                 try:
-                    dati = await asyncio.wait_for(coda.get(), timeout=25)
-                    await risposta.write(b"data: " + json.dumps(dati, ensure_ascii=False).encode() + b"\n\n")
+                    await asyncio.wait_for(coda.get(), timeout=25)
+                    await manda(await dettagli.classifica_con_nomi(bot, torneo))
                 except asyncio.TimeoutError:
                     await risposta.write(b": battito\n\n")
         except (ConnectionResetError, asyncio.CancelledError):
@@ -273,6 +312,65 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
     app.router.add_post("/api/ac/registrazione/regola", protetta(regola_registrazione))
     app.router.add_get("/api/ac/registrazione/richiesta/{match}", protetta(stato_richiesta))
     app.router.add_post("/api/ac/registrazione/caricamento", protetta(caricamento))
+
+    async def destinazione(request: web.Request) -> web.Response:
+        """`{match, pezzi: [{numero, byte, sha256}]}` -> URL firmati (PUT, 15 minuti) per i pezzi richiesti (D167)."""
+        utente = request[chiave_utente]
+        if not limite_pezzi.consenti(str(utente)):
+            return errore(429, "troppe_richieste")
+        dati = await corpo_json(request)
+        if dati is None:
+            return errore(413, "corpo_non_valido")
+        try:
+            return json_ris(await spazio.destinazioni(utente, dati))
+        except ErroreAC as e:
+            return _errore_ac(e)
+
+    limite_visione = LimiteFrequenza(20, 60)
+
+    async def visione(request: web.Request) -> web.Response:
+        """Per i moderatori: `{match, giocatore}` -> URL firmati in lettura (15 minuti). Per tutti gli altri la stessa 404."""
+        utente = request[chiave_utente]
+        if not limite_visione.consenti(str(utente)):
+            return errore(429, "troppe_richieste")
+        dati = await corpo_json(request)
+        if dati is None or any(isinstance(dati.get(k), bool) or not isinstance(dati.get(k), int) for k in ("match", "giocatore")):
+            return errore(400, "dati_non_validi")
+        try:
+            return json_ris({"pezzi": await spazio.visione(bot, utente, dati["match"], dati["giocatore"], url_pannello)})
+        except ErroreAC as e:
+            return _errore_ac(e)
+
+    limite_deposito = LimiteFrequenza(120, 60)  # per indirizzo: l'URL firmato è l'unica credenziale
+
+    async def _riga_deposito(request: web.Request, azione: str):
+        if not limite_deposito.consenti(ip(request)):
+            return None
+        dati = spazio.leggi_token(request.match_info["token"])
+        return await spazio.riga_del_token(dati, azione) if dati else None
+
+    async def deposito_scrivi(request: web.Request) -> web.Response:
+        """Ripiego sul nostro server: il pezzo arriva in streaming, peso e impronta vincolati. Stessa 404 per token falso o scaduto."""
+        riga = await _riga_deposito(request, "put")
+        if riga is None:
+            return errore(404, "ac_torneo_sconosciuto")
+        esito = await spazio.scrivi_ripiego(riga, request.content.iter_chunked(262144), request.content_length)
+        if esito == "ok":
+            return json_ris({"ok": True})
+        return errore(422 if esito == "impronta" else 400, "ac_impronta_diversa" if esito == "impronta" else "ac_peso_non_valido")
+
+    async def deposito_leggi(request: web.Request) -> web.StreamResponse:
+        riga = await _riga_deposito(request, "get")
+        percorso = spazio.percorso_ripiego(riga["torneo_id"], riga["match_id"], riga["user_id"], riga["numero"]) if riga else None
+        if percorso is None or not percorso.is_file():
+            return errore(404, "ac_torneo_sconosciuto")
+        return web.FileResponse(percorso, headers={"Content-Type": "application/octet-stream", "X-Content-Type-Options": "nosniff",
+                                                   "Content-Disposition": f'attachment; filename="pezzo-{riga["numero"]}.bin"'})
+
+    app.router.add_post("/api/ac/registrazione/destinazione", protetta(destinazione))
+    app.router.add_post("/api/ac/registrazione/visione", protetta(visione))
+    app.router.add_put("/api/ac/registrazione/deposito/{token}", deposito_scrivi)
+    app.router.add_get("/api/ac/registrazione/deposito/{token}", deposito_leggi)
     app.router.add_get("/api/ac/tornei", protetta(tornei))
     app.router.add_post("/api/ac/risultato", protetta(risultato))
     async def conferma(request: web.Request) -> web.Response:
@@ -284,6 +382,7 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
     app.router.add_post("/api/ac/risultato/{match}/conferma", protetta(conferma))
     app.router.add_post("/api/ac/risultato/{match}/contesta", protetta(contesta))
     app.router.add_get("/api/ac/classifica/{torneo}", protetta(classifica))
+    app.router.add_get("/api/ac/match/{match}", protetta(match_dettagli))
     app.router.add_get("/api/ac/classifica/{torneo}/diretta", protetta(diretta))
     app.router.add_post("/api/ac/consenso", protetta(consenso))
     app.router.add_delete("/api/ac/consenso/{torneo}", protetta(revoca))

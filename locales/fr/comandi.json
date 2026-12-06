@@ -859,7 +859,9 @@
   "conferma": "confirmer",
   "contesta": "contester",
   "genera": "générer",
-  "decidi": "décider"
+  "decidi": "décider",
+  "spazio": "espace",
+  "visione": "visionner"
  },
  "descrizioni": {
   "admin-ai": "IA du serveur (admin) : consentement, limites, lore, connaissances, fonctions, équipe",
@@ -2248,7 +2250,10 @@
   "torneo contesta": "Tu contestes un résultat : les modérateurs décident.",
   "admin-torneo classifica": "Publie le classement en direct dans ce salon (mis à jour à chaque résultat).",
   "admin-torneo match genera": "Crée les matchs depuis les inscriptions : championnat ou élimination.",
-  "admin-torneo match decidi": "Décide d'un résultat en tant que modérateur (avec motif écrit)."
+  "admin-torneo match decidi": "Décide d'un résultat en tant que modérateur (avec motif écrit).",
+  "admin-torneo spazio": "L'espace S3 du serveur pour les enregistrements : configurer, statut ou retirer.",
+  "admin-torneo impostazioni": "Règle du micro et jours de révision des enregistrements.",
+  "admin-torneo match visione": "Liens temporaires (15 minutes) vers les morceaux envoyés par un joueur."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Où apparaît le boss",
@@ -4705,7 +4710,7 @@
   "admin-torneo crea:regole": "Les règles en bref",
   "admin-torneo crea:partner": "Clé du partenaire choisi par l’owner (facultatif)",
   "admin-torneo match crea:nome": "Le nom du match",
-  "admin-torneo match crea:giocatori": "Mentions ou ID des joueurs, séparés par des espaces (2 à 32)",
+  "admin-torneo match crea:giocatori": "Mentions ou ID des joueurs (2-32) ; sépare les équipes avec |",
   "admin-torneo codice:torneo": "Le numéro du tournoi",
   "admin-torneo documento:torneo": "Le numéro du tournoi",
   "admin-torneo codice:ore": "Heures de validité du code (1-336, 24 par défaut)",
@@ -4727,7 +4732,15 @@
   "admin-torneo match decidi:giocatore": "L'un des deux joueurs",
   "admin-torneo match decidi:punti_giocatore": "Ses points",
   "admin-torneo match decidi:punti_avversario": "Les points de l'autre joueur",
-  "admin-torneo match decidi:motivo": "Le motif de la décision (conservé au registre)"
+  "admin-torneo match decidi:motivo": "Le motif de la décision (conservé au registre)",
+  "admin-torneo spazio:azione": "imposta (par défaut : ouvre le formulaire), statut ou retirer",
+  "admin-torneo impostazioni:torneo": "Le numéro du tournoi",
+  "admin-torneo impostazioni:microfono": "obligatoire, interdit ou facultatif (vide = inchangé)",
+  "admin-torneo impostazioni:revisione_giorni": "Jours de conservation après la clôture (1-365, 30 par défaut)",
+  "admin-torneo match visione:match": "Le numéro du match",
+  "admin-torneo match visione:giocatore": "Le joueur",
+  "admin-torneo match visione:da": "À partir du morceau numéro (0 par défaut ; 4 à la fois)",
+  "admin-torneo match crea:orario": "Heure prévue en UTC, ex. 2026-12-07 18:30 (facultatif)"
  },
  "menu": {
   "Apri ticket": "Ouvrir un ticket",

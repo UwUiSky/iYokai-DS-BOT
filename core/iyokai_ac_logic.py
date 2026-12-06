@@ -15,7 +15,7 @@ import json
 import re
 import unicodedata
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
 # L'informativa che il giocatore vede e accetta. Cambia il testo = cambia la versione = serve un nuovo consenso.
@@ -83,6 +83,43 @@ def id_da_testo(testo: str, massimo: int = MAX_GIOCATORI_MATCH) -> list[int]:
         if 0 < numero < 2**63:
             visti.setdefault(numero)
     return list(visti)[:massimo]
+
+
+MICROFONI = ("richiesto", "vietato", "facoltativo")
+MAX_REVISIONE_GIORNI = 365
+MAX_SQUADRE = 16
+
+
+def squadre_da_testo(testo: str) -> tuple[list[int], dict[int, int]]:
+    """`(giocatori, squadre)` da un testo: le squadre si separano con `|` (es. `@a @b | @c @d`). Senza `|` nessuna squadra. Un ID in due squadre = `ac_match_dati`."""
+    parti = (testo or "").split("|")
+    if len(parti) > MAX_SQUADRE:
+        raise ErroreAC("ac_match_dati")
+    giocatori: list[int] = []
+    squadre: dict[int, int] = {}
+    for numero, parte in enumerate(parti, start=1):
+        for uid in id_da_testo(parte):
+            if uid in giocatori:
+                raise ErroreAC("ac_match_dati")  # lo stesso giocatore in due squadre
+            giocatori.append(uid)
+            if len(parti) > 1:
+                squadre[uid] = numero
+    return giocatori[:MAX_GIOCATORI_MATCH], squadre
+
+
+def orario_da_testo(testo: object, ora: datetime | None = None) -> datetime | None:
+    """L'orario previsto (`2026-12-07 18:30`, UTC se non c'è il fuso). Vuoto = nessuno. Passato da più di un giorno o oltre due anni = `ac_orario_non_valido`."""
+    if not isinstance(testo, str) or not testo.strip():
+        return None
+    try:
+        valore = datetime.fromisoformat(testo.strip().replace("Z", "+00:00"))
+    except ValueError:
+        raise ErroreAC("ac_orario_non_valido") from None
+    valore = valore.replace(tzinfo=timezone.utc) if valore.tzinfo is None else valore.astimezone(timezone.utc)
+    ora = ora or datetime.now(timezone.utc)
+    if not ora - timedelta(days=1) <= valore <= ora + timedelta(days=730):
+        raise ErroreAC("ac_orario_non_valido")
+    return valore
 
 
 # ---------------------------------------------------------------- moduli, documenti, consenso

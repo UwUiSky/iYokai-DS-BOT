@@ -1,8 +1,8 @@
 # Command list (English) — iYokai
 
-Generated automatically by `scripts/generate_command_list.py` on 2026-12-06 11:25 UTC from the REAL command tree. English names and descriptions are the ones Discord shows to users with the client in English (`locales/en-US/comandi.json`); the base names in the code are Italian. Regenerate after every commit that adds, removes or renames a command.
+Generated automatically by `scripts/generate_command_list.py` on 2026-12-06 12:02 UTC from the REAL command tree. English names and descriptions are the ones Discord shows to users with the client in English (`locales/en-US/comandi.json`); the base names in the code are Italian. Regenerate after every commit that adds, removes or renames a command.
 
-**Total: 1224 commands in 62 categories.**
+**Total: 1227 commands in 62 categories.**
 
 ## Admin: AI
 
@@ -658,7 +658,10 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-12-06 11:2
 - **`/admin-tournament match generate`** — Create the matches from the sign-ups: round robin or knockout.
 - **`/admin-tournament match start`** — Start the match: it starts only if everyone gave consent.
 - **`/admin-tournament match verdicts`** — The verdicts of a match (suspicious first).
+- **`/admin-tournament match watch`** — Time-limited links (15 minutes) to the pieces a player uploaded.
 - **`/admin-tournament open`** — Open the tournament: players can sign up.
+- **`/admin-tournament settings`** — Microphone rule and review days of the recordings.
+- **`/admin-tournament space`** — The server's S3 space for recordings: set, status or remove.
 
 ## Admin: temporary voice
 
@@ -1218,45 +1221,45 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-12-06 11:2
 
 ## Owner
 
-- **`/owner ai maintenance`** — Puts the AI in maintenance everywhere.
+- **`/owner ai maintenance`** — AI in maintenance everywhere.
 - **`/owner ai network-boss`** — Publish or close the network boss.
-- **`/owner ai template`** — A provider's model, tier and types; cap.
-- **`/owner blacklist server-add`** — Blocks a server (the bot leaves).
+- **`/owner ai template`** — Model, tier, types; cap.
+- **`/owner blacklist server-add`** — Blocks a server (bot leaves).
 - **`/owner blacklist server-list`** — Blocked servers.
-- **`/owner blacklist server-remove`** — Removes a server from the blacklist.
+- **`/owner blacklist server-remove`** — Removes a server.
 - **`/owner blacklist user-add`** — Blocks a user from the bot.
 - **`/owner blacklist user-list`** — Blocked users.
-- **`/owner blacklist user-remove`** — Removes a user from the blacklist.
-- **`/owner cog load`** — Loads an extension (e.g. cogs.moderation.actions).
-- **`/owner cog reload`** — Reloads an extension, optionally updating it from GitHub or a file.
+- **`/owner blacklist user-remove`** — Removes a user.
+- **`/owner cog load`** — Loads an extension.
+- **`/owner cog reload`** — Reloads or updates an extension.
 - **`/owner cog unload`** — Unloads an extension.
-- **`/owner desktop license`** — Someone's iYokai Desktop license: status, revoke, limit, plan.
+- **`/owner desktop license`** — A person's Desktop license.
 - **`/owner hate-words`** — Library of hate words.
-- **`/owner net`** — Blocks servers that report wrongly.
-- **`/owner premium grant`** — Grants premium to a server, or creates a code to redeem.
-- **`/owner premium list`** — Shows the premium status of all modules.
-- **`/owner premium panel`** — Interactive panel to turn premium modules on or off.
-- **`/owner premium plan`** — Plans: limits, prices, discounts, levels given.
+- **`/owner net`** — Blocks bad-reporting servers.
+- **`/owner premium grant`** — Gives premium to a server or makes a code.
+- **`/owner premium list`** — Premium status of modules.
+- **`/owner premium panel`** — Premium modules panel.
+- **`/owner premium plan`** — Limits, prices, discounts, levels.
 - **`/owner premium revoke`** — Revokes a module's subscription.
-- **`/owner premium status-all`** — Premium status of all the bot's servers.
+- **`/owner premium status-all`** — Premium of all servers.
 - **`/owner premium subscriptions`** — A server's active subscriptions.
-- **`/owner premium toggle`** — Turns a module's premium nature on or off.
-- **`/owner premium whitelist-add`** — Adds a server to the premium whitelist.
-- **`/owner premium whitelist-list`** — Lists the servers in the premium whitelist.
-- **`/owner premium whitelist-remove`** — Removes a server from the premium whitelist.
-- **`/owner privacy approve`** — Runs a deletion request and notifies the user.
-- **`/owner privacy decline`** — Rejects a request and says why.
-- **`/owner privacy requests`** — Lists the pending data deletion requests.
-- **`/owner system announce`** — Sends an announcement to all servers.
-- **`/owner system eval`** — Runs Python code (with confirmation).
-- **`/owner system global-replies`** — Global automatic replies (up to 20).
-- **`/owner system leave-guild`** — The bot leaves a server (no block).
-- **`/owner system memory-status`** — Shows the process's current RAM use.
-- **`/owner system requests-channel`** — Sets the requests channel (main server only).
-- **`/owner system rescue-key`** — Rescue key to regain control if you lose your account.
-- **`/owner system shell`** — Runs a shell command (with confirmation).
+- **`/owner premium toggle`** — Makes a module premium, or not.
+- **`/owner premium whitelist-add`** — Adds a server to the whitelist.
+- **`/owner premium whitelist-list`** — Lists the premium whitelist.
+- **`/owner premium whitelist-remove`** — Removes a server from the whitelist.
+- **`/owner privacy approve`** — Runs a deletion and notifies.
+- **`/owner privacy decline`** — Rejects a request.
+- **`/owner privacy requests`** — Pending deletion requests.
+- **`/owner system announce`** — Announcement to all servers.
+- **`/owner system eval`** — Runs Python code.
+- **`/owner system global-replies`** — Global replies (up to 20).
+- **`/owner system leave-guild`** — The bot leaves a server.
+- **`/owner system memory-status`** — Process RAM use.
+- **`/owner system requests-channel`** — Sets the requests channel.
+- **`/owner system rescue-key`** — Owner rescue key.
+- **`/owner system shell`** — Runs a shell command.
 - **`/owner system stats`** — Global bot statistics.
-- **`/owner system vpn-history`** — Servers that let a person through, and their IPs (VPN).
+- **`/owner system vpn-history`** — Server and IP history (VPN).
 - **`/owner trap-images`** — Library of trap images.
 
 ## Owner: radio

@@ -2,7 +2,7 @@
 
 Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol real de comandos. Los nombres y las descripciones son los que Discord muestra con el cliente en este idioma. No se edita a mano: se regenera tras cada cambio en los comandos.
 
-**Total: 1224 comandos en 63 grupos.**
+**Total: 1227 comandos en 63 grupos.**
 
 ## admin-ia
 
@@ -647,16 +647,19 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 ## admin-torneo
 
 - **`/admin-torneo abrir`** — Abre el torneo: los jugadores pueden inscribirse.
+- **`/admin-torneo ajustes`** — Regla del micrófono y días de revisión de las grabaciones.
 - **`/admin-torneo cerrar`** — Cierra el torneo.
 - **`/admin-torneo crear`** — Crea un torneo (borrador hasta que lo abras).
 - **`/admin-torneo código`** — Genera el código del torneo para dar a los jugadores en el briefing.
 - **`/admin-torneo documento`** — Define EULA, contratos, privacidad o reglas de este torneo.
+- **`/admin-torneo espacio`** — El espacio S3 del servidor para grabaciones: configurar, estado o quitar.
 - **`/admin-torneo lista`** — Todos los torneos del servidor.
 - **`/admin-torneo partida crear`** — Crea una partida con los jugadores esperados.
 - **`/admin-torneo partida decidir`** — Decide un resultado como moderador (con motivo escrito).
 - **`/admin-torneo partida generar`** — Crea las partidas con las inscripciones: liguilla o eliminación.
 - **`/admin-torneo partida iniciar`** — Inicia la partida: solo si todos dieron su consentimiento.
 - **`/admin-torneo partida terminar`** — Termina la partida: iYokai AC se detiene.
+- **`/admin-torneo partida ver`** — Enlaces temporales (15 minutos) a los fragmentos subidos por un jugador.
 - **`/admin-torneo partida veredictos`** — Los veredictos de una partida (primero los sospechosos).
 - **`/admin-torneo ranking`** — Publica la clasificación en vivo en este canal (se actualiza con cada resultado).
 

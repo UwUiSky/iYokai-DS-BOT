@@ -859,7 +859,9 @@
   "conferma": "확인",
   "contesta": "이의",
   "genera": "생성",
-  "decidi": "결정"
+  "decidi": "결정",
+  "spazio": "스페이스",
+  "visione": "시청"
  },
  "descrizioni": {
   "admin-ai": "서버 AI(관리): 동의, 제한, 설정집, 지식, 기능, 스태프",
@@ -2248,7 +2250,10 @@
   "torneo contesta": "결과에 이의를 제기합니다. 운영진이 결정합니다.",
   "admin-torneo classifica": "이 채널에 실시간 순위표를 게시합니다(결과마다 갱신).",
   "admin-torneo match genera": "신청자로 경기를 만듭니다(리그전 또는 토너먼트).",
-  "admin-torneo match decidi": "운영자로서 결과를 결정합니다(사유 기록)."
+  "admin-torneo match decidi": "운영자로서 결과를 결정합니다(사유 기록).",
+  "admin-torneo spazio": "녹화용 서버 S3 스페이스: 설정, 상태, 제거.",
+  "admin-torneo impostazioni": "마이크 규칙과 녹화 검토 일수.",
+  "admin-torneo match visione": "선수가 업로드한 조각으로 가는 시간 제한 링크(15분)."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "보스가 나타나는 곳",
@@ -4705,7 +4710,7 @@
   "admin-torneo crea:regole": "규칙 요약",
   "admin-torneo crea:partner": "오너가 선택한 파트너 키(선택)",
   "admin-torneo match crea:nome": "경기 이름",
-  "admin-torneo match crea:giocatori": "플레이어 멘션 또는 ID(공백으로 구분, 2~32명)",
+  "admin-torneo match crea:giocatori": "플레이어 멘션 또는 ID(2~32명). 팀은 |로 구분",
   "admin-torneo codice:torneo": "토너먼트 번호",
   "admin-torneo documento:torneo": "토너먼트 번호",
   "admin-torneo codice:ore": "코드 유효 시간(1~336, 기본 24)",
@@ -4727,7 +4732,15 @@
   "admin-torneo match decidi:giocatore": "두 플레이어 중 한 명",
   "admin-torneo match decidi:punti_giocatore": "그 플레이어의 점수",
   "admin-torneo match decidi:punti_avversario": "다른 플레이어의 점수",
-  "admin-torneo match decidi:motivo": "결정 사유(기록됨)"
+  "admin-torneo match decidi:motivo": "결정 사유(기록됨)",
+  "admin-torneo spazio:azione": "imposta(기본: 양식 열기), 상태, 제거",
+  "admin-torneo impostazioni:torneo": "대회 번호",
+  "admin-torneo impostazioni:microfono": "필수, 금지 또는 선택(비우면 그대로)",
+  "admin-torneo impostazioni:revisione_giorni": "종료 후 녹화 보관 일수(1~365, 기본 30)",
+  "admin-torneo match visione:match": "경기 번호",
+  "admin-torneo match visione:giocatore": "플레이어",
+  "admin-torneo match visione:da": "조각 번호부터(기본 0, 한 번에 4개)",
+  "admin-torneo match crea:orario": "예정 시간(UTC) 예: 2026-12-07 18:30 (선택)"
  },
  "menu": {
   "Apri ticket": "티켓 열기",

@@ -26,6 +26,7 @@ async def ac(mondo, monkeypatch):
     monkeypatch.setattr(S, "repo", repo)
     monkeypatch.setattr(api_ac, "repo", repo)
     monkeypatch.setattr(api_ac.registrazioni, "repo", repo)
+    monkeypatch.setattr(api_ac.spazio, "repo", repo)
     monkeypatch.setattr(S, "_tentativi_codice", LimiteFrequenza(5, 600))
     monkeypatch.setattr(S, "_tentativi_codice_ip", LimiteFrequenza(20, 600))
     avvisi = []
@@ -154,6 +155,13 @@ async def _con_registrazione(ac):
     return m
 
 
+async def _oggetto_verificato(ac, m, numero, sha):
+    """Il pezzo «caricato e già controllato sull'oggetto» (il controllo vero è in test_ac_spazio)."""
+    r = ac.ac_repo
+    await r.prenota_oggetto(m["id"], ME, numero, ac.t["id"], "s3", "k", 1, "a" * 64)
+    await r.segna_oggetto(m["id"], ME, numero, "verificato", sha)
+
+
 async def test_registrazione_impronta_richiesta_stato_e_caricamento(ac):
     m = await _con_registrazione(ac)
     sha = "a" * 64
@@ -167,6 +175,7 @@ async def test_registrazione_impronta_richiesta_stato_e_caricamento(ac):
     assert r.status == 200 and (await r.json())["stato"] == "in_attesa"
     st = await (await ac.client.get(f"/api/ac/registrazione/richiesta/{m['id']}", headers=_auth(ac))).json()
     assert st["pezzi_attesi"] == 1 and st["pezzi_mancanti"] == [0] and st["motivo"] == "controllo"
+    await _oggetto_verificato(ac, m, 0, sha)
     r = await _post(ac, "/api/ac/registrazione/caricamento", {"match": m["id"], "numero": 0, "sha256": sha})
     assert (await r.json()) == {"esito": "completata"}
 
@@ -183,6 +192,7 @@ async def test_registrazione_pezzo_diverso_avvisa_il_moderatore_e_senza_token_40
         return type("U", (), {"send": staticmethod(manda)})()
 
     ac.bot.fetch_user = fetch_user
+    await _oggetto_verificato(ac, m, 0, "c" * 64)
     r = await _post(ac, "/api/ac/registrazione/caricamento", {"match": m["id"], "numero": 0, "sha256": "c" * 64})
     assert (await r.json()) == {"esito": "diverso"} and len(inviati) == 1 and inviati[0][0] == ME
     for percorso in ("impronta", "richiesta", "regola", "caricamento"):

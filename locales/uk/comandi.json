@@ -859,7 +859,9 @@
   "conferma": "підтвердити",
   "contesta": "оскаржити",
   "genera": "згенерувати",
-  "decidi": "вирішити"
+  "decidi": "вирішити",
+  "spazio": "сховище",
+  "visione": "перегляд"
  },
  "descrizioni": {
   "admin-ai": "ШІ сервера (адмін): згода, ліміти, лор, знання, функції, команда",
@@ -2248,7 +2250,10 @@
   "torneo contesta": "Ви оскаржуєте результат: вирішують модератори.",
   "admin-torneo classifica": "Публікує таблицю в реальному часі в цьому каналі (оновлюється з кожним результатом).",
   "admin-torneo match genera": "Створює матчі із записів: круговий або на вибування.",
-  "admin-torneo match decidi": "Вирішує результат як модератор (із записаною причиною)."
+  "admin-torneo match decidi": "Вирішує результат як модератор (із записаною причиною).",
+  "admin-torneo spazio": "S3-сховище сервера для записів: налаштувати, стан або прибрати.",
+  "admin-torneo impostazioni": "Правило мікрофона та дні перевірки записів.",
+  "admin-torneo match visione": "Тимчасові посилання (15 хвилин) на фрагменти, завантажені гравцем."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Де з'являється бос",
@@ -4705,7 +4710,7 @@
   "admin-torneo crea:regole": "Правила коротко",
   "admin-torneo crea:partner": "Ключ партнера, обраного власником (необов’язково)",
   "admin-torneo match crea:nome": "Назва матчу",
-  "admin-torneo match crea:giocatori": "Згадки або ID гравців через пробіл (від 2 до 32)",
+  "admin-torneo match crea:giocatori": "Згадки або ID гравців (2–32); команди розділяйте символом |",
   "admin-torneo codice:torneo": "Номер турніру",
   "admin-torneo documento:torneo": "Номер турніру",
   "admin-torneo codice:ore": "Скільки годин діє код (1-336, типово 24)",
@@ -4727,7 +4732,15 @@
   "admin-torneo match decidi:giocatore": "Один із двох гравців",
   "admin-torneo match decidi:punti_giocatore": "Бали цього гравця",
   "admin-torneo match decidi:punti_avversario": "Бали іншого гравця",
-  "admin-torneo match decidi:motivo": "Причина рішення (зберігається в журналі)"
+  "admin-torneo match decidi:motivo": "Причина рішення (зберігається в журналі)",
+  "admin-torneo spazio:azione": "imposta (типово відкриває форму), стан або прибрати",
+  "admin-torneo impostazioni:torneo": "Номер турніру",
+  "admin-torneo impostazioni:microfono": "обов'язковий, заборонений або за бажанням (порожньо = без змін)",
+  "admin-torneo impostazioni:revisione_giorni": "Скільки днів зберігати записи після закриття (1–365, типово 30)",
+  "admin-torneo match visione:match": "Номер матчу",
+  "admin-torneo match visione:giocatore": "Гравець",
+  "admin-torneo match visione:da": "З фрагмента номер (типово 0; по 4 за раз)",
+  "admin-torneo match crea:orario": "Планований час у UTC, напр. 2026-12-07 18:30 (необов'язково)"
  },
  "menu": {
   "Apri ticket": "Відкрити тікет",

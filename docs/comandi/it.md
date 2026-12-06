@@ -2,7 +2,7 @@
 
 File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero dei comandi. Nomi e descrizioni sono quelli che Discord mostra con il client in questa lingua. Non si modifica a mano: si rigenera dopo ogni modifica ai comandi.
 
-**Totale: 1224 comandi in 63 gruppi.**
+**Totale: 1227 comandi in 63 gruppi.**
 
 ## admin-ai
 
@@ -653,12 +653,15 @@ File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero d
 - **`/admin-torneo crea`** — Crea un torneo (resta in bozza finché non lo apri).
 - **`/admin-torneo documento`** — Imposta EULA, contratti, privacy o regolamento di questo torneo.
 - **`/admin-torneo elenco`** — Tutti i tornei del server.
+- **`/admin-torneo impostazioni`** — Regola del microfono e giorni di revisione delle registrazioni.
 - **`/admin-torneo match crea`** — Crea un match con i giocatori attesi.
 - **`/admin-torneo match decidi`** — Decidi un risultato (con il motivo scritto).
 - **`/admin-torneo match fine`** — Chiude il match: iYokai AC si ferma.
 - **`/admin-torneo match genera`** — Crea i match dagli iscritti: girone o eliminazione.
 - **`/admin-torneo match inizia`** — Inizia il match: parte solo se tutti hanno dato il consenso.
 - **`/admin-torneo match verdetti`** — I verdetti di un match (prima i sospetti).
+- **`/admin-torneo match visione`** — Link a tempo (15 minuti) ai pezzi caricati da un giocatore.
+- **`/admin-torneo spazio`** — Lo spazio S3 del server per le registrazioni: imposta, stato o togli.
 
 ## admin-vocali
 

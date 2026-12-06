@@ -430,3 +430,49 @@ async def safe_richiesta_byte(url: str, *, max_bytes: int = DEFAULT_MAX_BYTES, t
     except (aiohttp.ClientError, TimeoutError, ValueError, RuntimeError) as exc:
         logger.warning("Impossibile scaricare %s: %s", _per_log(url), type(exc).__name__)
         return None
+
+
+@dataclass(frozen=True)
+class RispostaGrezza:
+    stato: int
+    intestazioni: dict[str, str]  # chiavi in minuscolo
+    sha256: str  # impronta esadecimale del corpo letto ("" se non richiesta)
+    byte: int  # byte letti
+
+
+async def safe_richiesta_grezza(
+    url: str, *, metodo: str = "GET", headers: dict[str, str] | None = None, corpo: bytes | None = None,
+    max_bytes: int = DEFAULT_MAX_BYTES, calcola_sha256: bool = False, timeout_s: int = 60,
+) -> RispostaGrezza | None:
+    """
+    Per gli spazi S3 scelti dagli admin (D167): HEAD/GET/PUT/DELETE firmati. Stessi controlli di `safe_richiesta` (schema, porta,
+    indirizzi pubblici dal resolver sicuro), nessun redirect (la firma non segue un altro indirizzo), corpo letto a pezzi con tetto
+    (oltre `max_bytes` = None) e, se chiesto, impronta SHA-256 calcolata in streaming. Nel log solo l'indirizzo senza query.
+    """
+    import hashlib
+
+    destinazione = _destinazione_ammessa(url) if url.lower().startswith("https://") else None  # le firme viaggiano solo cifrate
+    if destinazione is None:
+        logger.warning("URL rifiutato (SSRF/schema/porta non ammessi): %s", _per_log(url))
+        return None
+    try:
+        sessione = await _sessione_condivisa()
+        async with sessione.request(
+            metodo, destinazione, allow_redirects=False, headers=headers, data=corpo,
+            timeout=aiohttp.ClientTimeout(total=timeout_s),
+        ) as risposta:
+            h = hashlib.sha256()
+            letti = 0
+            if metodo != "HEAD":
+                async for blocco in risposta.content.iter_chunked(65536):
+                    letti += len(blocco)
+                    if letti > max_bytes:
+                        logger.warning("%s ha superato il limite di %d byte.", _per_log(url), max_bytes)
+                        return None
+                    if calcola_sha256:
+                        h.update(blocco)
+            return RispostaGrezza(risposta.status, {k.lower(): v for k, v in risposta.headers.items()},
+                                  h.hexdigest() if calcola_sha256 else "", letti)
+    except (aiohttp.ClientError, TimeoutError, ValueError, RuntimeError) as exc:
+        logger.warning("Richiesta non riuscita verso %s: %s", _per_log(url), type(exc).__name__)
+        return None

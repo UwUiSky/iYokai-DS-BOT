@@ -76,8 +76,10 @@ _VOCI: dict[str, tuple[str, ...]] = {
         "POST /api/desktop/clip/{id}/condividi", "DELETE /api/desktop/clip/{id}",
         "GET /api/ac/tornei", "POST /api/ac/consenso", "DELETE /api/ac/consenso/{torneo}", "POST /api/ac/verdetto", "POST /api/ac/codice",
         "POST /api/ac/risultato", "POST /api/ac/risultato/{match}/conferma", "POST /api/ac/risultato/{match}/contesta", "GET /api/ac/classifica/{torneo}",
-        "GET /api/ac/classifica/{torneo}/diretta", "POST /api/ac/registrazione/impronta", "POST /api/ac/registrazione/richiesta",
+        "GET /api/ac/classifica/{torneo}/diretta", "GET /api/ac/match/{match}", "POST /api/ac/registrazione/impronta", "POST /api/ac/registrazione/richiesta",
         "POST /api/ac/registrazione/regola", "GET /api/ac/registrazione/richiesta/{match}", "POST /api/ac/registrazione/caricamento",
+        "POST /api/ac/registrazione/destinazione", "POST /api/ac/registrazione/visione",
+        "PUT /api/ac/registrazione/deposito/{token}", "GET /api/ac/registrazione/deposito/{token}",  # senza Bearer: l'URL firmato è la credenziale
         "GET /api/desktop/comandi", "GET /api/desktop/wiki", "GET /api/desktop/versione",
         "POST /api/desktop/accoppia", "GET /api/desktop/accoppia/{id}",  # senza token: ognuna ha i limiti per indirizzo
     ),
@@ -92,7 +94,7 @@ _VOCI: dict[str, tuple[str, ...]] = {
             ("GET", "/backup"), ("GET", "/backup/{copia}"), ("GET", "/backup/{copia}/elimina"), ("POST", "/backup/{copia}/elimina"),
             ("GET", "/join"), ("POST", "/join"),
             ("GET", "/statistiche"), ("POST", "/statistiche"), ("GET", "/classifica"), ("POST", "/classifica"),
-            ("GET", "/api"), ("POST", "/api"),
+            ("GET", "/api"), ("POST", "/api"), ("GET", "/tornei"), ("POST", "/tornei"),
             ("POST", "/ticket/trascrizioni/opzioni"),
         )
     ),
@@ -134,6 +136,7 @@ GRUPPO_PER_AREA = {
     "embed": "admin-messaggi",
     "backup": "admin-backup",
     "ticket": "admin-ticket",
+    "tornei": "admin-torneo",
 }
 # Modulo (pagina /server/<id>/modulo/<nome>) -> gruppo di comandi.
 GRUPPO_PER_MODULO = {

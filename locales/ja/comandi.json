@@ -859,7 +859,9 @@
   "conferma": "確認",
   "contesta": "異議",
   "genera": "生成",
-  "decidi": "裁定"
+  "decidi": "裁定",
+  "spazio": "スペース",
+  "visione": "視聴"
  },
  "descrizioni": {
   "admin-ai": "サーバーAI(管理): 同意、制限、ロア、ナレッジ、機能、スタッフ",
@@ -2248,7 +2250,10 @@
   "torneo contesta": "結果に異議を申し立てます。モデレーターが判断します。",
   "admin-torneo classifica": "このチャンネルにライブ順位表を投稿します(結果ごとに更新)。",
   "admin-torneo match genera": "参加登録から試合を作成します(総当たりまたはトーナメント)。",
-  "admin-torneo match decidi": "モデレーターとして結果を裁定します(理由を記録)。"
+  "admin-torneo match decidi": "モデレーターとして結果を裁定します(理由を記録)。",
+  "admin-torneo spazio": "録画用のサーバーのS3スペース：設定・状態・削除。",
+  "admin-torneo impostazioni": "マイクのルールと録画の確認日数。",
+  "admin-torneo match visione": "プレイヤーがアップロードしたパートへの期限付きリンク（15分）。"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "ボスが現れる場所",
@@ -4705,7 +4710,7 @@
   "admin-torneo crea:regole": "ルールの概要",
   "admin-torneo crea:partner": "オーナーが選んだパートナーのキー(任意)",
   "admin-torneo match crea:nome": "試合名",
-  "admin-torneo match crea:giocatori": "プレイヤーのメンションまたはID(スペース区切り、2〜32人)",
+  "admin-torneo match crea:giocatori": "プレイヤーのメンションまたはID（2〜32人）。チームは | で区切る",
   "admin-torneo codice:torneo": "トーナメント番号",
   "admin-torneo documento:torneo": "トーナメント番号",
   "admin-torneo codice:ore": "コードの有効時間(1〜336、標準24)",
@@ -4727,7 +4732,15 @@
   "admin-torneo match decidi:giocatore": "2人のうち1人",
   "admin-torneo match decidi:punti_giocatore": "そのプレイヤーの得点",
   "admin-torneo match decidi:punti_avversario": "もう1人の得点",
-  "admin-torneo match decidi:motivo": "裁定の理由(記録されます)"
+  "admin-torneo match decidi:motivo": "裁定の理由(記録されます)",
+  "admin-torneo spazio:azione": "imposta（初期値：フォームを開く）、状態、削除",
+  "admin-torneo impostazioni:torneo": "大会番号",
+  "admin-torneo impostazioni:microfono": "必須・禁止・任意（空欄＝変更なし）",
+  "admin-torneo impostazioni:revisione_giorni": "終了後に録画を保管する日数（1〜365、初期値30）",
+  "admin-torneo match visione:match": "試合番号",
+  "admin-torneo match visione:giocatore": "プレイヤー",
+  "admin-torneo match visione:da": "パート番号から（初期値0、一度に4件）",
+  "admin-torneo match crea:orario": "予定時刻（UTC）例：2026-12-07 18:30（任意）"
  },
  "menu": {
   "Apri ticket": "チケットを開く",

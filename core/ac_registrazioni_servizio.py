@@ -5,8 +5,8 @@ Registrazioni integrali delle partite (D164, #108): il video resta sul PC del gi
 pezzo chiuso durante il match. Se un moderatore (o il regolamento) chiede la registrazione, il giocatore carica i pezzi e il servizio
 controlla che ognuno coincida con l'impronta ricevuta in partita; pezzo mancante, diverso o fuori tempo = segnalazione ai moderatori, che
 decidono. Nessuna decisione automatica sulla persona. Serve il consenso valido del modulo `registrazione`, anche per il caricamento.
-Funzioni coperte: SPEC D.17 (#108)
-Dipende da: core/iyokai_ac_logic.py, core/repositories/tornei_repo.py
+Funzioni coperte: SPEC D.17 (#108, D167)
+Dipende da: core/iyokai_ac_logic.py, core/repositories/tornei_repo.py, core/ac_spazio_servizio.py (controllo dell'oggetto caricato)
 """
 
 from __future__ import annotations
@@ -155,8 +155,13 @@ async def registra_caricamento(user_id: int, dati: object):
     match = await repo.match(match_id)
     await _consenso_registrazione(user_id, await repo.torneo(match["torneo_id"]))
     attese = await repo.impronte(match_id, user_id)
-    coincide = attese.get(numero) == sha
-    await repo.salva_caricamento(richiesta["id"], numero, sha, coincide)
+    reale = sha
+    if numero in attese:  # D167: si guarda l'oggetto caricato davvero (peso e impronta), non solo ciò che dichiara il client
+        from core import ac_spazio_servizio as spazio
+
+        reale = await spazio.verifica_oggetto(match_id, user_id, numero)
+    coincide = attese.get(numero) == sha == reale
+    await repo.salva_caricamento(richiesta["id"], numero, reale or sha, coincide)
     if not coincide:
         return richiesta, "diverso"
     if _esito(attese, await repo.caricamenti(richiesta["id"])) == "completata":
