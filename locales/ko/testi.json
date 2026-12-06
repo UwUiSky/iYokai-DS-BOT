@@ -8591,5 +8591,16 @@
   "ac_classifica_riga": "{pos}. <@{giocatore}> — {punti}점 ({giocati}경기, 득실차 {diff})",
   "ac_non_inviato": "이 채널에 쓸 수 없습니다. 봇 권한을 확인하세요.",
   "ac_classifica_vuota": "아직 신청자가 없습니다.",
-  "ac_classifica_pubblicata": "여기에 순위표를 게시했습니다. 결과마다 자동으로 갱신됩니다."
+  "ac_classifica_pubblicata": "여기에 순위표를 게시했습니다. 결과마다 자동으로 갱신됩니다.",
+  "ac_impronta_non_valida": "지문이 올바르지 않습니다. 경기, 조각 번호, SHA-256이 필요합니다.",
+  "ac_impronta_diversa": "이 조각에는 이미 다른 지문이 있습니다. 덮어쓰지 않습니다.",
+  "ac_nessuna_richiesta": "이 경기에는 당신에 대한 녹화 요청이 없습니다.",
+  "ac_richiesta_chiusa": "이 요청은 이미 종료되었습니다.",
+  "ac_richiesta_scaduta": "요청이 만료되었습니다. 업로드는 더 이상 받지 않으며 관리자에게 알렸습니다.",
+  "ac_regola_non_valida": "규칙이 올바르지 않습니다. 라운드는 1~1000(또는 비움), 일수는 1~30입니다.",
+  "ac_problema_diverso": "업로드한 조각이 경기 중 받은 지문과 일치하지 않습니다",
+  "ac_problema_scaduta": "기한이 지났고 조각이 빠져 있습니다",
+  "ac_problema_mancanti": "경기 중 지문이 하나도 도착하지 않았습니다",
+  "ac_avviso_registrazione": "확인할 녹화 — 토너먼트 「{torneo}」, 경기 「{match}」, 플레이어 <@{utente}>: {problema}. 결정은 여러분이 합니다. 시스템은 아무것도 결정하지 않습니다.",
+  "ac_motivo_richiesta_mancante": "요청 사유를 적어 주세요. 기록에 남습니다."
 }

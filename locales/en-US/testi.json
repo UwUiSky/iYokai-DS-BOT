@@ -8591,5 +8591,16 @@
   "ac_classifica_riga": "{pos}. <@{giocatore}> — {punti} points ({giocati} played, difference {diff})",
   "ac_non_inviato": "I cannot write in this channel: check the bot permissions.",
   "ac_classifica_vuota": "No sign-ups yet.",
-  "ac_classifica_pubblicata": "Standings posted here: they update by themselves at every result."
+  "ac_classifica_pubblicata": "Standings posted here: they update by themselves at every result.",
+  "ac_impronta_non_valida": "Invalid fingerprint: match, piece number and SHA-256 are needed.",
+  "ac_impronta_diversa": "This piece already has a different fingerprint: it is never rewritten.",
+  "ac_nessuna_richiesta": "There is no recording request for you in this match.",
+  "ac_richiesta_chiusa": "This request is already closed.",
+  "ac_richiesta_scaduta": "The request has expired: the upload is no longer accepted and the moderators are told.",
+  "ac_regola_non_valida": "Invalid rule: round 1 to 1000 (or empty) and days 1 to 30.",
+  "ac_problema_diverso": "an uploaded piece does not match the fingerprint received during the match",
+  "ac_problema_scaduta": "the deadline has passed and pieces are missing",
+  "ac_problema_mancanti": "no fingerprint arrived during the match",
+  "ac_avviso_registrazione": "Recording to check — tournament \"{torneo}\", match \"{match}\", player <@{utente}>: {problema}. You decide: the system takes no decision.",
+  "ac_motivo_richiesta_mancante": "Write the reason for the request: it stays in the log."
 }

@@ -8591,5 +8591,16 @@
   "ac_classifica_riga": "{pos}. <@{giocatore}> — {punti} punti ({giocati} giocati, differenza {diff})",
   "ac_non_inviato": "Non riesco a scrivere in questo canale: controlla i permessi del bot.",
   "ac_classifica_vuota": "Ancora nessun iscritto.",
-  "ac_classifica_pubblicata": "Classifica pubblicata qui: si aggiorna da sola a ogni risultato."
+  "ac_classifica_pubblicata": "Classifica pubblicata qui: si aggiorna da sola a ogni risultato.",
+  "ac_impronta_non_valida": "Impronta non valida: servono match, numero del pezzo e SHA-256.",
+  "ac_impronta_diversa": "Questo pezzo ha già un'altra impronta: non si riscrive.",
+  "ac_nessuna_richiesta": "Nessuna richiesta di registrazione per te in questo match.",
+  "ac_richiesta_chiusa": "Questa richiesta è già chiusa.",
+  "ac_richiesta_scaduta": "La richiesta è scaduta: il caricamento non è più accettato e i moderatori sono avvisati.",
+  "ac_regola_non_valida": "Regola non valida: turno da 1 a 1000 (o vuoto) e giorni da 1 a 30.",
+  "ac_problema_diverso": "un pezzo caricato non coincide con l'impronta ricevuta in partita",
+  "ac_problema_scaduta": "la scadenza è passata e mancano dei pezzi",
+  "ac_problema_mancanti": "in partita non è arrivata nessuna impronta",
+  "ac_avviso_registrazione": "Registrazione da controllare — torneo «{torneo}», match «{match}», giocatore <@{utente}>: {problema}. Decidete voi: il sistema non prende nessuna decisione.",
+  "ac_motivo_richiesta_mancante": "Scrivi il motivo della richiesta: resta nel registro."
 }

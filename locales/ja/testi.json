@@ -8591,5 +8591,16 @@
   "ac_classifica_riga": "{pos}. <@{giocatore}> — {punti}点({giocati}試合、差{diff})",
   "ac_non_inviato": "このチャンネルに書き込めません。ボットの権限を確認してください。",
   "ac_classifica_vuota": "まだ参加登録者はいません。",
-  "ac_classifica_pubblicata": "ここに順位表を投稿しました。結果ごとに自動更新されます。"
+  "ac_classifica_pubblicata": "ここに順位表を投稿しました。結果ごとに自動更新されます。",
+  "ac_impronta_non_valida": "フィンガープリントが無効です。試合・パート番号・SHA-256が必要です。",
+  "ac_impronta_diversa": "このパートには別のフィンガープリントが既にあります。上書きはしません。",
+  "ac_nessuna_richiesta": "この試合にあなたへの録画リクエストはありません。",
+  "ac_richiesta_chiusa": "このリクエストは既に終了しています。",
+  "ac_richiesta_scaduta": "リクエストの期限が切れました。アップロードは受け付けられず、モデレーターに通知されました。",
+  "ac_regola_non_valida": "ルールが無効です。ラウンドは1〜1000（または空）、日数は1〜30です。",
+  "ac_problema_diverso": "アップロードされたパートが試合中に受け取った指紋と一致しません",
+  "ac_problema_scaduta": "期限が過ぎ、足りないパートがあります",
+  "ac_problema_mancanti": "試合中に指紋が一つも届きませんでした",
+  "ac_avviso_registrazione": "要確認の録画 — 大会「{torneo}」、試合「{match}」、プレイヤー <@{utente}>：{problema}。判断はあなた方が行います。システムは何も決定しません。",
+  "ac_motivo_richiesta_mancante": "リクエストの理由を書いてください（記録に残ります）。"
 }

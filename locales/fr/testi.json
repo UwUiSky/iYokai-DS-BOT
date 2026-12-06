@@ -8591,5 +8591,16 @@
   "ac_classifica_riga": "{pos}. <@{giocatore}> — {punti} points ({giocati} joués, différence {diff})",
   "ac_non_inviato": "Je ne peux pas écrire dans ce salon : vérifie les permissions du bot.",
   "ac_classifica_vuota": "Aucun inscrit pour l'instant.",
-  "ac_classifica_pubblicata": "Classement publié ici : il se met à jour seul à chaque résultat."
+  "ac_classifica_pubblicata": "Classement publié ici : il se met à jour seul à chaque résultat.",
+  "ac_impronta_non_valida": "Empreinte non valide : il faut le match, le numéro du morceau et le SHA-256.",
+  "ac_impronta_diversa": "Ce morceau a déjà une autre empreinte : elle ne se réécrit pas.",
+  "ac_nessuna_richiesta": "Aucune demande d'enregistrement pour toi dans ce match.",
+  "ac_richiesta_chiusa": "Cette demande est déjà close.",
+  "ac_richiesta_scaduta": "La demande a expiré : le téléversement n'est plus accepté et les modérateurs sont prévenus.",
+  "ac_regola_non_valida": "Règle non valide : tour de 1 à 1000 (ou vide) et jours de 1 à 30.",
+  "ac_problema_diverso": "un morceau téléversé ne correspond pas à l'empreinte reçue pendant le match",
+  "ac_problema_scaduta": "le délai est dépassé et des morceaux manquent",
+  "ac_problema_mancanti": "aucune empreinte n'est arrivée pendant le match",
+  "ac_avviso_registrazione": "Enregistrement à vérifier — tournoi « {torneo} », match « {match} », joueur <@{utente}> : {problema}. C'est à vous de décider : le système ne décide rien.",
+  "ac_motivo_richiesta_mancante": "Écris le motif de la demande : il reste dans le journal."
 }

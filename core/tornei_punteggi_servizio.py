@@ -16,6 +16,7 @@ import json
 import logging
 from typing import Awaitable, Callable
 
+from core import ac_registrazioni_servizio as registrazioni
 from core import iyokai_ac_servizio as base
 from core import tornei_punteggi_logic as P
 from core.iyokai_ac_logic import ErroreAC, pulisci
@@ -134,6 +135,7 @@ async def _dopo_risultato(match) -> None:
     torneo = await repo.torneo(match["torneo_id"])
     if match["stato"] == "in_corso":
         await repo.cambia_stato_match(match["id"], "in_corso", "chiuso")  # il match è finito: iYokai AC si ferma
+    await registrazioni.richieste_del_regolamento(match, torneo)  # se il regolamento chiede la registrazione per questo turno
     if torneo["formato"] == "eliminazione":
         await _avanza_eliminazione(torneo)
     await _avvisa(torneo["id"])

@@ -570,6 +570,17 @@ REGISTRO: tuple[TabellaDati, ...] = (
     _t("clip_connettori", "Account social collegati per l'invio automatico delle clip (token cifrato)",
        colonne_utente=("user_id",), utente="cancella", esporta=False, escludi_dall_esportazione=("token_cifrato",)),
     # ---------------------------------------------------------------- tornei e iYokai AC (D164): i figli prima dei padri
+    _t("ac_caricamenti", "iYokai AC: i pezzi di registrazione caricati su richiesta dei moderatori (solo impronta e se coincide, mai il video)",
+       utente="nessuna", esporta=False, scadenza=Scadenza("created_at", 90),
+       filtro_server="richiesta_id IN (SELECT r.id FROM ac_richieste_registrazione r JOIN tornei_match m ON m.id = r.match_id "
+                     "JOIN tornei t ON t.id = m.torneo_id WHERE t.guild_id = $1)",
+       nota="Si cancella insieme alla richiesta della persona."),
+    _t("ac_richieste_registrazione", "iYokai AC: richieste di registrazione di un match (chi la chiede, motivo, scadenza, stato)",
+       colonne_utente=("user_id",), colonne_attore=("richiesta_da",), utente="cancella", esporta=True, scadenza=Scadenza("created_at", 90),
+       filtro_server="match_id IN (SELECT m.id FROM tornei_match m JOIN tornei t ON t.id = m.torneo_id WHERE t.guild_id = $1)"),
+    _t("ac_impronte", "iYokai AC: impronta SHA-256 di ogni pezzo di registrazione chiuso durante un match (il video resta sul PC del giocatore)",
+       colonne_utente=("user_id",), utente="cancella", esporta=True, scadenza=Scadenza("created_at", 90),
+       filtro_server="match_id IN (SELECT m.id FROM tornei_match m JOIN tornei t ON t.id = m.torneo_id WHERE t.guild_id = $1)"),
     _t("ac_segnalazioni", "iYokai AC: segnalazioni ai partner del torneo (solo con il consenso della persona, dati minimi)",
        colonne_utente=("user_id",), utente="cancella", esporta=True, scadenza=Scadenza("created_at", 90),
        filtro_server="verdetto_id IN (SELECT v.id FROM ac_verdetti v JOIN tornei_match m ON m.id = v.match_id "

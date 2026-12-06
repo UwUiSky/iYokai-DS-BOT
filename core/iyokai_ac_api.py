@@ -2,7 +2,8 @@
 core/iyokai_ac_api.py
 =====================
 Le rotte `/api/ac/` del programma iYokai AC (D164). Usano il token del dispositivo di iYokai Desktop (stesso accoppiamento,
-stessi limiti di corpo): chi manda è sempre la persona del token. Tutto passa da `core/iyokai_ac_servizio.py`.
+stessi limiti di corpo): chi manda è sempre la persona del token. Tutto passa da `core/iyokai_ac_servizio.py` e `core/ac_registrazioni_servizio.py`. Il contratto per il client è in
+`revisione/02-piano/CONTRATTO_API_AC.md`.
 Funzioni coperte: SPEC D.16 (#108)
 Dipende da: core/iyokai_ac_servizio.py, core/desktop_api.py (le registra)
 """
@@ -14,6 +15,7 @@ import json
 
 from aiohttp import web
 
+from core import ac_registrazioni_servizio as registrazioni
 from core import iyokai_ac_servizio as servizio
 from core import tornei_punteggi_servizio as punteggi
 from core.i18n import lingua_risposta, t
@@ -31,7 +33,7 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
     def _errore_ac(e: ErroreAC) -> web.Response:
         stato = 404 if e.chiave in ("ac_torneo_sconosciuto", "ac_match_sconosciuto") else 409 if e.chiave in (
             "ac_match_non_attivo", "ac_consenso_mancante", "ac_informativa_cambiata", "ac_risultato_gia_chiuso", "ac_niente_da_confermare",
-            "ac_niente_da_contestare", "ac_match_stato") else 400
+            "ac_niente_da_contestare", "ac_match_stato", "ac_impronta_diversa", "ac_richiesta_chiusa", "ac_richiesta_scaduta", "ac_nessuna_richiesta") else 400
         return errore(stato, e.chiave)
 
     async def tornei(request: web.Request) -> web.Response:
@@ -193,6 +195,84 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
             punteggi.diretta.togli(torneo["id"], coda)
         return risposta
 
+    limite_pezzi = LimiteFrequenza(30, 60)  # un pezzo ogni minuto circa, con margine
+
+    async def impronta(request: web.Request) -> web.Response:
+        """Durante il match: `{match, numero, sha256}`. Il servizio non riceve mai il video, solo l'impronta del pezzo appena chiuso."""
+        utente = request[chiave_utente]
+        if not limite_pezzi.consenti(str(utente)):
+            return errore(429, "troppe_richieste")
+        dati = await corpo_json(request)
+        if dati is None:
+            return errore(413, "corpo_non_valido")
+        try:
+            return json_ris({"esito": await registrazioni.registra_impronta(utente, dati)})
+        except ErroreAC as e:
+            return _errore_ac(e)
+
+    async def richiesta_moderatore(request: web.Request) -> web.Response:
+        """Il moderatore chiede la registrazione di un giocatore: `{match, giocatore, motivo}`. Per chi non è moderatore è sempre la stessa 404."""
+        utente = request[chiave_utente]
+        if not limite_consenso.consenti(str(utente)):
+            return errore(429, "troppe_richieste")
+        dati = await corpo_json(request)
+        if dati is None or any(isinstance(dati.get(k), bool) or not isinstance(dati.get(k), int) for k in ("match", "giocatore")):
+            return errore(400, "dati_non_validi")
+        try:
+            riga = await registrazioni.richiedi_registrazione(bot, utente, dati["match"], dati["giocatore"], dati.get("motivo"))
+        except ErroreAC as e:
+            return _errore_ac(e)
+        return json_ris({"stato": riga["stato"], "scade_il": riga["scade_il"].isoformat()})
+
+    async def regola_registrazione(request: web.Request) -> web.Response:
+        """Il moderatore imposta la regola del torneo: `{torneo, da_turno|null, giorni}`."""
+        utente = request[chiave_utente]
+        if not limite_consenso.consenti(str(utente)):
+            return errore(429, "troppe_richieste")
+        dati = await corpo_json(request)
+        if dati is None or isinstance(dati.get("torneo"), bool) or not isinstance(dati.get("torneo"), int):
+            return errore(400, "dati_non_validi")
+        try:
+            await registrazioni.imposta_regola(bot, utente, dati["torneo"], dati.get("da_turno"), dati.get("giorni", registrazioni.GIORNI_PREDEFINITI))
+        except ErroreAC as e:
+            return _errore_ac(e)
+        return json_ris({"ok": True})
+
+    async def stato_richiesta(request: web.Request) -> web.Response:
+        """Il giocatore vede la sua richiesta di registrazione per il match (o 404 se non ce n'è)."""
+        utente = request[chiave_utente]
+        if not limite_lettura.consenti(str(utente)):
+            return errore(429, "troppe_richieste")
+        try:
+            match_id = int(request.match_info["match"])
+        except ValueError:
+            return errore(400, "dati_non_validi")
+        stato = await registrazioni.stato_richiesta(match_id, utente)
+        return json_ris(stato) if stato else errore(404, "ac_nessuna_richiesta")
+
+    async def caricamento(request: web.Request) -> web.Response:
+        """Il giocatore ha caricato un pezzo richiesto: `{match, numero, sha256}`. Se non coincide o è fuori tempo, la richiesta va ai moderatori."""
+        utente = request[chiave_utente]
+        if not limite_pezzi.consenti(str(utente)):
+            return errore(429, "troppe_richieste")
+        dati = await corpo_json(request)
+        if dati is None:
+            return errore(413, "corpo_non_valido")
+        try:
+            richiesta, esito = await registrazioni.registra_caricamento(utente, dati)
+        except ErroreAC as e:
+            if e.chiave == "ac_richiesta_scaduta":
+                await registrazioni.controlla_scadute(bot)  # il caricamento fuori tempo arriva ai moderatori
+            return _errore_ac(e)
+        if esito == "diverso":
+            await registrazioni.segnala(bot, richiesta, "diverso")
+        return json_ris({"esito": esito})
+
+    app.router.add_post("/api/ac/registrazione/impronta", protetta(impronta))
+    app.router.add_post("/api/ac/registrazione/richiesta", protetta(richiesta_moderatore))
+    app.router.add_post("/api/ac/registrazione/regola", protetta(regola_registrazione))
+    app.router.add_get("/api/ac/registrazione/richiesta/{match}", protetta(stato_richiesta))
+    app.router.add_post("/api/ac/registrazione/caricamento", protetta(caricamento))
     app.router.add_get("/api/ac/tornei", protetta(tornei))
     app.router.add_post("/api/ac/risultato", protetta(risultato))
     async def conferma(request: web.Request) -> web.Response:

@@ -397,4 +397,4 @@ async def test_il_registro_dei_dati_conosce_le_tabelle_nuove():
     nomi = {t.nome for t in reg.REGISTRO}
     assert {"tornei", "tornei_iscritti", "tornei_match", "tornei_match_giocatori", "ac_consensi", "ac_verdetti", "ac_segnalazioni"} <= nomi
     scaduti = {t.nome: t.scadenza.giorni for t in reg.REGISTRO if t.scadenza and t.nome.startswith("ac_")}
-    assert scaduti == {"ac_verdetti": 90, "ac_segnalazioni": 90}
+    assert scaduti == {"ac_verdetti": 90, "ac_segnalazioni": 90, "ac_impronte": 90, "ac_richieste_registrazione": 90, "ac_caricamenti": 90}

@@ -18,6 +18,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from core import iyokai_ac_logic as logica
+from core import ac_registrazioni_servizio as registrazioni
 from core import iyokai_ac_servizio as servizio
 from core import tornei_punteggi_servizio as punteggi
 from core.bot_ready import attendi_bot_pronto
@@ -171,6 +172,10 @@ class TorneiCog(CogConGruppi, commands.Cog):
             await servizio.svuota_coda()
         except Exception:
             logger.warning("Giro della coda dei partner non riuscito.", exc_info=True)
+        try:
+            await registrazioni.controlla_scadute(self.bot)
+        except Exception:
+            logger.warning("Controllo delle richieste di registrazione non riuscito.", exc_info=True)
 
     @_coda.before_loop
     async def _prima(self) -> None:

@@ -24,6 +24,7 @@ async def ac(mondo, monkeypatch):
         monkeypatch.setenv(nome, valore)
     monkeypatch.setattr(S, "repo", repo)
     monkeypatch.setattr(api_ac, "repo", repo)
+    monkeypatch.setattr(api_ac.registrazioni, "repo", repo)
     monkeypatch.setattr(S, "_tentativi_codice", LimiteFrequenza(5, 600))
     monkeypatch.setattr(S, "_tentativi_codice_ip", LimiteFrequenza(20, 600))
     avvisi = []
@@ -139,3 +140,58 @@ async def test_verdetto_storto_400_corpo_grande_413_e_limite(ac):
     assert grande.status == 413
     stati = [(await _post(ac, "/api/ac/verdetto", {"match": m["id"], "segnali": []})).status for _ in range(14)]
     assert stati.count(429) >= 2
+
+
+async def _con_registrazione(ac):
+    """Un match in corso con il consenso del modulo `registrazione` di ME, che è anche l'organizzatore (quindi moderatore)."""
+    await ac.ac_repo._pool.execute("UPDATE tornei SET organizzatore_id = $2 WHERE id = $1", ac.t["id"], ME)
+    m = await _match_in_corso(ac)
+    await S.accetta_consenso(ME, ac.t["id"], ac.t["versione_informativa"], False, modulo="registrazione", durata_minuti=60)
+    await S.accetta_consenso(ME, ac.t["id"], ac.t["versione_informativa"], False)
+    await S.inizia_match(m["id"], G)
+    return m
+
+
+async def test_registrazione_impronta_richiesta_stato_e_caricamento(ac):
+    m = await _con_registrazione(ac)
+    sha = "a" * 64
+    r = await _post(ac, "/api/ac/registrazione/impronta", {"match": m["id"], "numero": 0, "sha256": sha})
+    assert r.status == 200 and (await r.json()) == {"esito": "nuova"}
+    r = await _post(ac, "/api/ac/registrazione/impronta", {"match": m["id"], "numero": 0, "sha256": "b" * 64})
+    assert r.status == 409 and (await r.json())["errore"] == "ac_impronta_diversa"
+    assert (await _post(ac, "/api/ac/registrazione/impronta", {"match": m["id"], "numero": 1, "sha256": "zz"})).status == 400
+    assert (await ac.client.get(f"/api/ac/registrazione/richiesta/{m['id']}", headers=_auth(ac))).status == 404
+    r = await _post(ac, "/api/ac/registrazione/richiesta", {"match": m["id"], "giocatore": ME, "motivo": "controllo"})
+    assert r.status == 200 and (await r.json())["stato"] == "in_attesa"
+    st = await (await ac.client.get(f"/api/ac/registrazione/richiesta/{m['id']}", headers=_auth(ac))).json()
+    assert st["pezzi_attesi"] == 1 and st["pezzi_mancanti"] == [0] and st["motivo"] == "controllo"
+    r = await _post(ac, "/api/ac/registrazione/caricamento", {"match": m["id"], "numero": 0, "sha256": sha})
+    assert (await r.json()) == {"esito": "completata"}
+
+
+async def test_registrazione_pezzo_diverso_avvisa_il_moderatore_e_senza_token_401(ac):
+    m = await _con_registrazione(ac)
+    await _post(ac, "/api/ac/registrazione/impronta", {"match": m["id"], "numero": 0, "sha256": "a" * 64})
+    await _post(ac, "/api/ac/registrazione/richiesta", {"match": m["id"], "giocatore": ME, "motivo": "controllo"})
+    inviati = []
+
+    async def fetch_user(uid):
+        async def manda(testo, **_):
+            inviati.append((uid, testo))
+        return type("U", (), {"send": staticmethod(manda)})()
+
+    ac.bot.fetch_user = fetch_user
+    r = await _post(ac, "/api/ac/registrazione/caricamento", {"match": m["id"], "numero": 0, "sha256": "c" * 64})
+    assert (await r.json()) == {"esito": "diverso"} and len(inviati) == 1 and inviati[0][0] == ME
+    for percorso in ("impronta", "richiesta", "regola", "caricamento"):
+        assert (await ac.client.post(f"/api/ac/registrazione/{percorso}", json={})).status == 401
+    assert (await ac.client.get(f"/api/ac/registrazione/richiesta/{m['id']}")).status == 401
+
+
+async def test_registrazione_regola_del_torneo(ac):
+    await _con_registrazione(ac)
+    r = await _post(ac, "/api/ac/registrazione/regola", {"torneo": ac.t["id"], "da_turno": 2, "giorni": 10})
+    assert r.status == 200
+    riga = await ac.ac_repo.torneo(ac.t["id"])
+    assert (riga["registrazione_da_turno"], riga["registrazione_giorni"]) == (2, 10)
+    assert (await _post(ac, "/api/ac/registrazione/regola", {"torneo": ac.t["id"], "da_turno": 0})).status == 400

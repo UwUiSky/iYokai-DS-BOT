@@ -8591,5 +8591,16 @@
   "ac_classifica_riga": "{pos}. <@{giocatore}> — {punti} 分（{giocati} 场，差 {diff}）",
   "ac_non_inviato": "无法在此频道发言：请检查机器人权限。",
   "ac_classifica_vuota": "暂无报名者。",
-  "ac_classifica_pubblicata": "排名已发布在此：每个结果后自动更新。"
+  "ac_classifica_pubblicata": "排名已发布在此：每个结果后自动更新。",
+  "ac_impronta_non_valida": "指纹无效：需要比赛、片段编号和 SHA-256。",
+  "ac_impronta_diversa": "此片段已有不同的指纹：不会被改写。",
+  "ac_nessuna_richiesta": "此比赛中没有针对你的录制请求。",
+  "ac_richiesta_chiusa": "此请求已关闭。",
+  "ac_richiesta_scaduta": "请求已过期：不再接受上传，并已通知管理员。",
+  "ac_regola_non_valida": "规则无效：轮次 1 到 1000（或留空），天数 1 到 30。",
+  "ac_problema_diverso": "上传的片段与比赛中收到的指纹不一致",
+  "ac_problema_scaduta": "已超过期限，缺少片段",
+  "ac_problema_mancanti": "比赛中没有收到任何指纹",
+  "ac_avviso_registrazione": "待检查的录制 — 比赛“{torneo}”，对局“{match}”，玩家 <@{utente}>：{problema}。由你们决定：系统不做任何决定。",
+  "ac_motivo_richiesta_mancante": "请填写请求原因：将保留在记录中。"
 }

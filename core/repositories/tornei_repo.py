@@ -1,7 +1,7 @@
 """
 core/repositories/tornei_repo.py
 ================================
-Dati dei tornei e di iYokai AC (migrazione 0995, D164, #108): tornei, iscritti, match, consensi (solo aggiunte), verdetti
+Dati dei tornei e di iYokai AC (migrazioni 0995-0997, D164, #108): tornei, iscritti, match, consensi (solo aggiunte), verdetti, impronte e richieste di registrazione
 e coda delle segnalazioni ai partner. Valori sempre come parametri.
 Funzioni coperte: SPEC D.16 (#108)
 """
@@ -168,8 +168,10 @@ class TorneiRepository:
             segnalazione_id, stato, errore[:200], float(attesa_s))
 
     async def cancella_dati_ac_persona(self, user_id: int) -> int:
-        """Il diritto di cancellare: verdetti (e con loro le segnalazioni) della persona. I consensi restano finché non chiede la cancellazione dei dati."""
+        """Il diritto di cancellare: verdetti (e con loro le segnalazioni), impronte e richieste di registrazione della persona. I consensi restano finché non chiede la cancellazione dei dati."""
         async with self._pool.acquire() as conn, conn.transaction():
+            await conn.execute("DELETE FROM ac_impronte WHERE user_id = $1", user_id)
+            await conn.execute("DELETE FROM ac_richieste_registrazione WHERE user_id = $1", user_id)
             await conn.execute("DELETE FROM ac_segnalazioni WHERE user_id = $1", user_id)
             esito = await conn.execute("DELETE FROM ac_verdetti WHERE user_id = $1", user_id)
         return int(esito.split()[-1])
@@ -233,6 +235,54 @@ class TorneiRepository:
     async def salva_messaggio_classifica(self, torneo_id: int, canale_id: int, messaggio_id: int) -> None:
         await self._pool.execute("UPDATE tornei SET classifica_canale_id = $2, classifica_messaggio_id = $3 WHERE id = $1",
                                  torneo_id, canale_id, messaggio_id)
+
+
+    # ------------------------------------------------------------ registrazioni (0997)
+    async def salva_impronta(self, match_id: int, user_id: int, numero: int, sha256: str) -> str:
+        """`nuova`, `uguale` (stesso pezzo rimandato) o `diversa` (il pezzo c'è già con un'altra impronta: non si riscrive mai)."""
+        esito = await self._pool.execute(
+            "INSERT INTO ac_impronte (match_id, user_id, numero, sha256) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING", match_id, user_id, numero, sha256)
+        if esito.endswith(" 1"):
+            return "nuova"
+        presente = await self._pool.fetchval("SELECT sha256 FROM ac_impronte WHERE match_id = $1 AND user_id = $2 AND numero = $3", match_id, user_id, numero)
+        return "uguale" if presente == sha256 else "diversa"
+
+    async def impronte(self, match_id: int, user_id: int) -> dict[int, str]:
+        righe = await self._pool.fetch("SELECT numero, sha256 FROM ac_impronte WHERE match_id = $1 AND user_id = $2", match_id, user_id)
+        return {r["numero"]: r["sha256"] for r in righe}
+
+    async def crea_richiesta_registrazione(self, match_id: int, user_id: int, richiesta_da: int | None, motivo: str, giorni: int):
+        """Una richiesta per giocatore e match: se c'è già, resta quella (non si allunga né si cambia di nascosto)."""
+        return await self._pool.fetchrow(
+            "INSERT INTO ac_richieste_registrazione (match_id, user_id, richiesta_da, motivo, scade_il) "
+            "VALUES ($1,$2,$3,$4, now() + make_interval(days => $5)) ON CONFLICT (match_id, user_id) DO NOTHING RETURNING *",
+            match_id, user_id, richiesta_da, motivo, giorni)
+
+    async def richiesta_registrazione(self, match_id: int, user_id: int):
+        return await self._pool.fetchrow("SELECT * FROM ac_richieste_registrazione WHERE match_id = $1 AND user_id = $2", match_id, user_id)
+
+    async def caricamenti(self, richiesta_id: int) -> dict[int, bool]:
+        righe = await self._pool.fetch("SELECT numero, coincide FROM ac_caricamenti WHERE richiesta_id = $1", richiesta_id)
+        return {r["numero"]: r["coincide"] for r in righe}
+
+    async def salva_caricamento(self, richiesta_id: int, numero: int, sha256: str, coincide: bool) -> None:
+        await self._pool.execute(
+            "INSERT INTO ac_caricamenti (richiesta_id, numero, sha256, coincide) VALUES ($1,$2,$3,$4) "
+            "ON CONFLICT (richiesta_id, numero) DO UPDATE SET sha256 = EXCLUDED.sha256, coincide = EXCLUDED.coincide, created_at = now()",
+            richiesta_id, numero, sha256, coincide)
+
+    async def segna_richiesta(self, richiesta_id: int, stato: str, problema: str = "") -> bool:
+        """Chiude o segnala una richiesta ancora in attesa, una volta sola (la condizione sta nella UPDATE)."""
+        esito = await self._pool.execute(
+            "UPDATE ac_richieste_registrazione SET stato = $2, problema = $3 WHERE id = $1 AND stato = 'in_attesa'", richiesta_id, stato, problema)
+        return esito.endswith(" 1")
+
+    async def richieste_scadute(self, limite: int = 50):
+        return await self._pool.fetch(
+            "SELECT * FROM ac_richieste_registrazione WHERE stato = 'in_attesa' AND scade_il <= now() ORDER BY scade_il LIMIT $1", limite)
+
+    async def imposta_regola_registrazione(self, torneo_id: int, da_turno: int | None, giorni: int) -> None:
+        await self._pool.execute("UPDATE tornei SET registrazione_da_turno = $2, registrazione_giorni = $3 WHERE id = $1", torneo_id, da_turno, giorni)
 
 
 def _get_pool():

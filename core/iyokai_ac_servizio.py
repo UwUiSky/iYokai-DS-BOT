@@ -19,6 +19,7 @@ import time
 import aiohttp
 import discord
 
+from core import ac_registrazioni_servizio as registrazioni
 from core import iyokai_ac_logic as logica
 from core.iyokai_ac_logic import ErroreAC
 from core.repositories.tornei_repo import tornei_repo as repo
@@ -240,9 +241,10 @@ async def inizia_match(match_id: int, guild_id: int):
 
 
 async def chiudi_match(match_id: int, guild_id: int):
-    await _match_del_server(match_id, guild_id)
+    match, torneo = await _match_del_server(match_id, guild_id)
     if not await repo.cambia_stato_match(match_id, "in_corso", "chiuso"):
         raise ErroreAC("ac_match_stato")
+    await registrazioni.richieste_del_regolamento(match, torneo)  # se il regolamento chiede la registrazione per questo turno
     return await repo.match(match_id)
 
 

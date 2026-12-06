@@ -8591,5 +8591,16 @@
   "ac_classifica_riga": "{pos}. <@{giocatore}> — {punti} Punkte ({giocati} gespielt, Differenz {diff})",
   "ac_non_inviato": "Ich kann in diesem Kanal nicht schreiben: prüfe die Rechte des Bots.",
   "ac_classifica_vuota": "Noch keine Anmeldungen.",
-  "ac_classifica_pubblicata": "Rangliste hier veröffentlicht: sie aktualisiert sich bei jedem Ergebnis selbst."
+  "ac_classifica_pubblicata": "Rangliste hier veröffentlicht: sie aktualisiert sich bei jedem Ergebnis selbst.",
+  "ac_impronta_non_valida": "Ungültiger Fingerabdruck: Match, Stücknummer und SHA-256 sind nötig.",
+  "ac_impronta_diversa": "Dieses Stück hat schon einen anderen Fingerabdruck: er wird nie überschrieben.",
+  "ac_nessuna_richiesta": "Für dich gibt es in diesem Match keine Aufzeichnungsanfrage.",
+  "ac_richiesta_chiusa": "Diese Anfrage ist bereits geschlossen.",
+  "ac_richiesta_scaduta": "Die Anfrage ist abgelaufen: der Upload wird nicht mehr angenommen, die Moderatoren sind informiert.",
+  "ac_regola_non_valida": "Ungültige Regel: Runde 1 bis 1000 (oder leer) und Tage 1 bis 30.",
+  "ac_problema_diverso": "ein hochgeladenes Stück passt nicht zum Fingerabdruck aus dem Match",
+  "ac_problema_scaduta": "die Frist ist abgelaufen und es fehlen Stücke",
+  "ac_problema_mancanti": "im Match ist kein Fingerabdruck angekommen",
+  "ac_avviso_registrazione": "Aufzeichnung prüfen — Turnier „{torneo}“, Match „{match}“, Spieler <@{utente}>: {problema}. Ihr entscheidet: das System trifft keine Entscheidung.",
+  "ac_motivo_richiesta_mancante": "Schreibe den Grund der Anfrage: er bleibt im Protokoll."
 }

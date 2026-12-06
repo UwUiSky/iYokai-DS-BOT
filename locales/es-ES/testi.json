@@ -8591,5 +8591,16 @@
   "ac_classifica_riga": "{pos}. <@{giocatore}> — {punti} puntos ({giocati} jugadas, diferencia {diff})",
   "ac_non_inviato": "No puedo escribir en este canal: revisa los permisos del bot.",
   "ac_classifica_vuota": "Aún no hay inscritos.",
-  "ac_classifica_pubblicata": "Clasificación publicada aquí: se actualiza sola con cada resultado."
+  "ac_classifica_pubblicata": "Clasificación publicada aquí: se actualiza sola con cada resultado.",
+  "ac_impronta_non_valida": "Huella no válida: hacen falta partida, número de pieza y SHA-256.",
+  "ac_impronta_diversa": "Esta pieza ya tiene otra huella: no se reescribe.",
+  "ac_nessuna_richiesta": "No hay ninguna petición de grabación para ti en esta partida.",
+  "ac_richiesta_chiusa": "Esta petición ya está cerrada.",
+  "ac_richiesta_scaduta": "La petición ha caducado: ya no se acepta la subida y los moderadores han sido avisados.",
+  "ac_regola_non_valida": "Regla no válida: ronda de 1 a 1000 (o vacía) y días de 1 a 30.",
+  "ac_problema_diverso": "una pieza subida no coincide con la huella recibida en la partida",
+  "ac_problema_scaduta": "ha pasado el plazo y faltan piezas",
+  "ac_problema_mancanti": "durante la partida no llegó ninguna huella",
+  "ac_avviso_registrazione": "Grabación por revisar — torneo «{torneo}», partida «{match}», jugador <@{utente}>: {problema}. Decidís vosotros: el sistema no toma ninguna decisión.",
+  "ac_motivo_richiesta_mancante": "Escribe el motivo de la petición: queda en el registro."
 }
