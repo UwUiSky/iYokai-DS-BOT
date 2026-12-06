@@ -133,6 +133,7 @@ Segnalazioni del revisore automatico iYokai Advisor Bot, con come sono state sis
 | #131 | Catalogo Fun completo | 12 blocchi: giochi di gruppo, quiz, carte, immagini da comunità, gif, suoni per ruolo, turni, smash (solo adulti con età certa), fusione, telefono tra server (spento di base, consenso doppio) | bb8b7eb | 09/11 |
 
 - D35 / parole d'odio a livelli (giro r11, ramo `feat/r11odio`, migrazione 0390): blocco nativo con testo del server (`/automod odio blocco`), parole sospette giudicate dall'AI con richiami e timeout (`/automod odio richiami`, lato sicuro con l'AI ferma, cache per frase), libreria mondiale con candidate (3 server o approvazione del proprietario, `/automod odio libreria`), `docs/parole_bandite.md`, limiti in LIMITI.md. Commit: vedi il rapporto del giro.
+| #170 | Caccia ai bug ticket, log e vocali (7 confermati) | Un vocale per persona dal bottone e pulizia dei vuoti, vocale tolto se lo spostamento fallisce, /ticket remove senza il bot, Elimina da admin, riapertura senza confronto di testo, deny senza scollegare i mod, log dopo la risposta, uscita utente robusta, frasi tradotte; in più blacklist su 6 finestre | 74912735 | 06/12 |
 
 ## Parziali (issue ancora aperte, voci già fatte)
 
