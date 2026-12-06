@@ -147,3 +147,15 @@ async def test_mondo_radio_rifiuta_indirizzi_non_pubblici(monkeypatch, url):
     monkeypatch.setattr(wavelink.Playable, "search", AsyncMock(side_effect=AssertionError("non deve uscire")))
     risultati, _nodo = await chiamate[0][1]["cerca"](SimpleNamespace(identifier="n"), None)
     assert not risultati
+
+
+# ---------------------------------------------------------------- voce 4
+def test_brano_http_importato_con_identifier_fuori_elenco_rifiutato():
+    from core.music_playlist_logic import riferimenti_traccia
+
+    buono = {"sourceName": "http", "uri": "https://archive.org/a.mp3", "identifier": "https://archive.org/a.mp3"}
+    assert riferimenti_traccia(buono) is not None
+    for identifier in ("http://host-mio.example/x.mp3", "https://host-mio.example/x.mp3", "", None):
+        info = dict(buono, identifier=identifier)
+        assert riferimenti_traccia(info) is None, identifier
+    assert riferimenti_traccia(dict(buono, uri="https://host-mio.example/x.mp3")) is None

@@ -157,7 +157,8 @@ def riferimenti_traccia(info) -> list[str] | None:
     if sorgente in _SORGENTI_VIETATE:
         return None
     # Un brano «http» è un link diretto che Lavalink scaricherebbe da dentro la rete del server: solo da host in elenco.
-    if sorgente == "http" and not link_diretto_ammesso(str(info.get("uri") or "")):
+    # Lavaplayer (HttpAudioTrack) scarica da `identifier`, non solo da `uri`: l'elenco chiuso vale per tutti e due.
+    if sorgente == "http" and not all(link_diretto_ammesso(str(info.get(campo) or "")) for campo in ("uri", "identifier")):
         return None
     da_controllare: list[str] = []
     for valore in (info.get("identifier"), info.get("uri")):
