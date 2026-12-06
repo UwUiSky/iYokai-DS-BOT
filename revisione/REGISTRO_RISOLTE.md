@@ -139,6 +139,7 @@ Segnalazioni del revisore automatico iYokai Advisor Bot, con come sono state sis
 | #169 | Test della verifica dipendenti dall'ordine | La cache della configurazione della verifica si svuota tra i test (non era un difetto del bot) | 16587570 | 07/12 |
 | #173 | Caccia ai bug backup e ripristino (10 confermati) | Segno di ban senza token (0999, D169), livelli BKP-018 sul ripristino utenti, riepilogo chat, job ripresi dopo il riavvio, invito da thread, rotazione della chiave OAuth, 429 nella callback, frasi tradotte, intent del Creator, cancellazione e scadenza dei dati nelle copie; plausibili in #175 | 37885b36 | 07/12 |
 | #174 | Caccia ai bug economia, livelli e giochi (5 confermati) | Rivendita sul prezzo pagato (1000), azzeramento con banca/deposito/partite/mercato, evento con l'ultimo resto, partite lunghe non rimborsate a metà, puntate del tris atomiche, annuncio della riffa, frasi dei giochi tradotte; resti in #175 | 9809c01f | 07/12 |
+| #172 | Errori del blocco in italiano fisso | Già bloccato, interrotto e niente da togliere nella lingua del server (3 chiavi in 10 lingue) | e7bb4eed | 07/12 |
 
 ## Parziali (issue ancora aperte, voci già fatte)
 
