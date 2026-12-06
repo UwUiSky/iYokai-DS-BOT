@@ -8646,5 +8646,18 @@
   "verify_esito_mutui": "Your account does not share enough mutual servers with the bot.",
   "verify_esito_captcha": "The captcha verification failed.",
   "verify_esito_ok": "All checks passed.",
-  "casesystem_warn_tuoi_non_li_togli": "You can't remove warns given to yourself: ask another moderator."
+  "casesystem_warn_tuoi_non_li_togli": "You can't remove warns given to yourself: ask another moderator.",
+  "antinuke_esito_proprietario": "no action: the author is the server owner",
+  "antinuke_esito_non_membro": "no action: the author is no longer a member of the server",
+  "antinuke_esito_bannato": "{nome} banned",
+  "antinuke_esito_ban_fallito": "attempt to ban {nome} failed (missing permissions?)",
+  "antinuke_esito_bot_espulso": "bot {nome} kicked",
+  "antinuke_esito_bot_fallito": "attempt to kick the bot {nome} failed (missing permissions?)",
+  "antinuke_esito_quarantena": "{nome} put in quarantine (roles removed: {n})",
+  "antinuke_esito_quarantena_parziale": "⚠️ {nome} has the quarantine role but their roles were NOT removed: the author is still powerful (is my role below theirs?)",
+  "antinuke_esito_ruoli_tolti": "all roles removed from {nome}",
+  "antinuke_esito_ruoli_falliti": "attempt to remove the roles of {nome} failed (missing permissions?): the author is still powerful",
+  "antinuke_esito_ripiego_bannato": "{fallimento} — fallback: {nome} banned",
+  "antinuke_esito_ripiego_espulso": "{fallimento} — fallback: {nome} kicked",
+  "antinuke_esito_ripiego_fallito": "{fallimento} — the fallback ({scelta}) failed too"
 }

@@ -8646,5 +8646,18 @@
   "verify_esito_mutui": "Il tuo account non ha abbastanza server in comune con il bot.",
   "verify_esito_captcha": "La verifica con il captcha non è riuscita.",
   "verify_esito_ok": "Tutti i controlli sono stati superati.",
-  "casesystem_warn_tuoi_non_li_togli": "Non puoi togliere i warn dati a te stesso: chiedi a un altro moderatore."
+  "casesystem_warn_tuoi_non_li_togli": "Non puoi togliere i warn dati a te stesso: chiedi a un altro moderatore.",
+  "antinuke_esito_proprietario": "nessuna azione: l'autore è il proprietario del server",
+  "antinuke_esito_non_membro": "nessuna azione: l'autore non è (più) un membro del server",
+  "antinuke_esito_bannato": "{nome} bannato",
+  "antinuke_esito_ban_fallito": "tentativo di ban di {nome} fallito (permessi insufficienti?)",
+  "antinuke_esito_bot_espulso": "bot {nome} espulso",
+  "antinuke_esito_bot_fallito": "tentativo di espellere il bot {nome} fallito (permessi insufficienti?)",
+  "antinuke_esito_quarantena": "{nome} messo in quarantena (ruoli tolti: {n})",
+  "antinuke_esito_quarantena_parziale": "⚠️ {nome} ha il ruolo di quarantena ma i suoi ruoli NON sono stati tolti: l'autore è ancora potente (il mio ruolo è sotto il suo?)",
+  "antinuke_esito_ruoli_tolti": "tutti i ruoli rimossi da {nome}",
+  "antinuke_esito_ruoli_falliti": "tentativo di rimuovere i ruoli di {nome} fallito (permessi insufficienti?): l'autore è ancora potente",
+  "antinuke_esito_ripiego_bannato": "{fallimento} — ripiego: {nome} bannato",
+  "antinuke_esito_ripiego_espulso": "{fallimento} — ripiego: {nome} espulso",
+  "antinuke_esito_ripiego_fallito": "{fallimento} — ripiego ({scelta}) fallito anche lui"
 }

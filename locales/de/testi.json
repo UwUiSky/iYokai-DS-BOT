@@ -8646,5 +8646,18 @@
   "verify_esito_mutui": "Dein Konto teilt nicht genug gemeinsame Server mit dem Bot.",
   "verify_esito_captcha": "Die Captcha-Prüfung ist fehlgeschlagen.",
   "verify_esito_ok": "Alle Prüfungen wurden bestanden.",
-  "casesystem_warn_tuoi_non_li_togli": "Du kannst Verwarnungen an dich selbst nicht entfernen: Bitte einen anderen Moderator."
+  "casesystem_warn_tuoi_non_li_togli": "Du kannst Verwarnungen an dich selbst nicht entfernen: Bitte einen anderen Moderator.",
+  "antinuke_esito_proprietario": "keine Aktion: Der Urheber ist der Serverinhaber",
+  "antinuke_esito_non_membro": "keine Aktion: Der Urheber ist (nicht mehr) Mitglied des Servers",
+  "antinuke_esito_bannato": "{nome} gebannt",
+  "antinuke_esito_ban_fallito": "Bannversuch gegen {nome} fehlgeschlagen (fehlende Berechtigungen?)",
+  "antinuke_esito_bot_espulso": "Bot {nome} gekickt",
+  "antinuke_esito_bot_fallito": "Versuch, den Bot {nome} zu kicken, fehlgeschlagen (fehlende Berechtigungen?)",
+  "antinuke_esito_quarantena": "{nome} unter Quarantäne gestellt (entfernte Rollen: {n})",
+  "antinuke_esito_quarantena_parziale": "⚠️ {nome} hat die Quarantäne-Rolle, aber die übrigen Rollen wurden NICHT entfernt: Der Urheber ist weiterhin mächtig (steht meine Rolle unter seiner?)",
+  "antinuke_esito_ruoli_tolti": "alle Rollen von {nome} entfernt",
+  "antinuke_esito_ruoli_falliti": "Entfernen der Rollen von {nome} fehlgeschlagen (fehlende Berechtigungen?): Der Urheber ist weiterhin mächtig",
+  "antinuke_esito_ripiego_bannato": "{fallimento} — Ausweichlösung: {nome} gebannt",
+  "antinuke_esito_ripiego_espulso": "{fallimento} — Ausweichlösung: {nome} gekickt",
+  "antinuke_esito_ripiego_fallito": "{fallimento} — auch die Ausweichlösung ({scelta}) ist fehlgeschlagen"
 }

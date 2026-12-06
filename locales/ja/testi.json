@@ -8646,5 +8646,18 @@
   "verify_esito_mutui": "ボットとの共通サーバーの数が足りません。",
   "verify_esito_captcha": "CAPTCHA による認証に失敗しました。",
   "verify_esito_ok": "すべての確認に合格しました。",
-  "casesystem_warn_tuoi_non_li_togli": "自分への警告は取り消せません。ほかのモデレーターに依頼してください。"
+  "casesystem_warn_tuoi_non_li_togli": "自分への警告は取り消せません。ほかのモデレーターに依頼してください。",
+  "antinuke_esito_proprietario": "対応なし: 実行者はサーバーのオーナーです",
+  "antinuke_esito_non_membro": "対応なし: 実行者はもうサーバーのメンバーではありません",
+  "antinuke_esito_bannato": "{nome} をBANしました",
+  "antinuke_esito_ban_fallito": "{nome} のBANに失敗しました (権限不足?)",
+  "antinuke_esito_bot_espulso": "ボット {nome} をキックしました",
+  "antinuke_esito_bot_fallito": "ボット {nome} のキックに失敗しました (権限不足?)",
+  "antinuke_esito_quarantena": "{nome} を隔離しました (外したロール: {n})",
+  "antinuke_esito_quarantena_parziale": "⚠️ {nome} は隔離ロールを持っていますが、他のロールは外せていません: 実行者はまだ強い権限を持っています (私のロールが下位?)",
+  "antinuke_esito_ruoli_tolti": "{nome} からすべてのロールを外しました",
+  "antinuke_esito_ruoli_falliti": "{nome} のロール削除に失敗しました (権限不足?): 実行者はまだ強い権限を持っています",
+  "antinuke_esito_ripiego_bannato": "{fallimento} — 代替措置: {nome} をBANしました",
+  "antinuke_esito_ripiego_espulso": "{fallimento} — 代替措置: {nome} をキックしました",
+  "antinuke_esito_ripiego_fallito": "{fallimento} — 代替措置 ({scelta}) も失敗しました"
 }

@@ -8646,5 +8646,18 @@
   "verify_esito_mutui": "你与机器人的共同服务器数量不足。",
   "verify_esito_captcha": "验证码验证失败。",
   "verify_esito_ok": "已通过所有检查。",
-  "casesystem_warn_tuoi_non_li_togli": "你不能移除自己的警告：请让其他管理员处理。"
+  "casesystem_warn_tuoi_non_li_togli": "你不能移除自己的警告：请让其他管理员处理。",
+  "antinuke_esito_proprietario": "未执行操作：执行者是服务器所有者",
+  "antinuke_esito_non_membro": "未执行操作：执行者已不是服务器成员",
+  "antinuke_esito_bannato": "已封禁 {nome}",
+  "antinuke_esito_ban_fallito": "封禁 {nome} 失败（权限不足？）",
+  "antinuke_esito_bot_espulso": "已踢出机器人 {nome}",
+  "antinuke_esito_bot_fallito": "踢出机器人 {nome} 失败（权限不足？）",
+  "antinuke_esito_quarantena": "已隔离 {nome}（已移除身份组：{n}）",
+  "antinuke_esito_quarantena_parziale": "⚠️ {nome} 已有隔离身份组，但其他身份组未能移除：执行者仍有较大权限（我的身份组低于他吗？）",
+  "antinuke_esito_ruoli_tolti": "已移除 {nome} 的所有身份组",
+  "antinuke_esito_ruoli_falliti": "移除 {nome} 的身份组失败（权限不足？）：执行者仍有较大权限",
+  "antinuke_esito_ripiego_bannato": "{fallimento} — 备用措施：已封禁 {nome}",
+  "antinuke_esito_ripiego_espulso": "{fallimento} — 备用措施：已踢出 {nome}",
+  "antinuke_esito_ripiego_fallito": "{fallimento} — 备用措施（{scelta}）也失败了"
 }

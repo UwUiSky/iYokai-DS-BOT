@@ -8646,5 +8646,18 @@
   "verify_esito_mutui": "Tu cuenta no comparte suficientes servidores con el bot.",
   "verify_esito_captcha": "La verificación con el captcha ha fallado.",
   "verify_esito_ok": "Se superaron todos los controles.",
-  "casesystem_warn_tuoi_non_li_togli": "No puedes quitar los avisos que te han puesto a ti mismo: pídeselo a otro moderador."
+  "casesystem_warn_tuoi_non_li_togli": "No puedes quitar los avisos que te han puesto a ti mismo: pídeselo a otro moderador.",
+  "antinuke_esito_proprietario": "ninguna acción: el autor es el propietario del servidor",
+  "antinuke_esito_non_membro": "ninguna acción: el autor ya no es miembro del servidor",
+  "antinuke_esito_bannato": "{nome} baneado",
+  "antinuke_esito_ban_fallito": "el intento de banear a {nome} falló (¿permisos insuficientes?)",
+  "antinuke_esito_bot_espulso": "bot {nome} expulsado",
+  "antinuke_esito_bot_fallito": "el intento de expulsar al bot {nome} falló (¿permisos insuficientes?)",
+  "antinuke_esito_quarantena": "{nome} puesto en cuarentena (roles quitados: {n})",
+  "antinuke_esito_quarantena_parziale": "⚠️ {nome} tiene el rol de cuarentena pero sus roles NO se quitaron: el autor sigue teniendo poder (¿mi rol está por debajo del suyo?)",
+  "antinuke_esito_ruoli_tolti": "todos los roles quitados a {nome}",
+  "antinuke_esito_ruoli_falliti": "el intento de quitar los roles de {nome} falló (¿permisos insuficientes?): el autor sigue teniendo poder",
+  "antinuke_esito_ripiego_bannato": "{fallimento} — alternativa: {nome} baneado",
+  "antinuke_esito_ripiego_espulso": "{fallimento} — alternativa: {nome} expulsado",
+  "antinuke_esito_ripiego_fallito": "{fallimento} — la alternativa ({scelta}) también falló"
 }

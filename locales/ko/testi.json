@@ -8646,5 +8646,18 @@
   "verify_esito_mutui": "봇과 함께 있는 공통 서버가 부족합니다.",
   "verify_esito_captcha": "캡차 인증에 실패했습니다.",
   "verify_esito_ok": "모든 확인을 통과했습니다.",
-  "casesystem_warn_tuoi_non_li_togli": "본인에게 부여된 경고는 직접 제거할 수 없습니다. 다른 관리자에게 요청하세요."
+  "casesystem_warn_tuoi_non_li_togli": "본인에게 부여된 경고는 직접 제거할 수 없습니다. 다른 관리자에게 요청하세요.",
+  "antinuke_esito_proprietario": "조치 없음: 실행자가 서버 소유자입니다",
+  "antinuke_esito_non_membro": "조치 없음: 실행자가 더 이상 서버 멤버가 아닙니다",
+  "antinuke_esito_bannato": "{nome} 차단됨",
+  "antinuke_esito_ban_fallito": "{nome} 차단 시도 실패 (권한 부족?)",
+  "antinuke_esito_bot_espulso": "봇 {nome} 추방됨",
+  "antinuke_esito_bot_fallito": "봇 {nome} 추방 시도 실패 (권한 부족?)",
+  "antinuke_esito_quarantena": "{nome} 격리됨 (제거된 역할: {n})",
+  "antinuke_esito_quarantena_parziale": "⚠️ {nome}에게 격리 역할은 부여했지만 다른 역할은 제거하지 못했습니다: 실행자가 여전히 강력합니다 (내 역할이 더 낮나요?)",
+  "antinuke_esito_ruoli_tolti": "{nome}의 모든 역할 제거됨",
+  "antinuke_esito_ruoli_falliti": "{nome}의 역할 제거 시도 실패 (권한 부족?): 실행자가 여전히 강력합니다",
+  "antinuke_esito_ripiego_bannato": "{fallimento} — 대체 조치: {nome} 차단됨",
+  "antinuke_esito_ripiego_espulso": "{fallimento} — 대체 조치: {nome} 추방됨",
+  "antinuke_esito_ripiego_fallito": "{fallimento} — 대체 조치 ({scelta})도 실패했습니다"
 }

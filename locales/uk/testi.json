@@ -8646,5 +8646,18 @@
   "verify_esito_mutui": "У тебе недостатньо спільних із ботом серверів.",
   "verify_esito_captcha": "Перевірку за капчею не пройдено.",
   "verify_esito_ok": "Усі перевірки пройдено.",
-  "casesystem_warn_tuoi_non_li_togli": "Не можна знімати попередження, видані тобі самому: попроси іншого модератора."
+  "casesystem_warn_tuoi_non_li_togli": "Не можна знімати попередження, видані тобі самому: попроси іншого модератора.",
+  "antinuke_esito_proprietario": "дій немає: автор — власник сервера",
+  "antinuke_esito_non_membro": "дій немає: автор більше не учасник сервера",
+  "antinuke_esito_bannato": "{nome} забанено",
+  "antinuke_esito_ban_fallito": "не вдалося забанити {nome} (бракує прав?)",
+  "antinuke_esito_bot_espulso": "бота {nome} виключено",
+  "antinuke_esito_bot_fallito": "не вдалося виключити бота {nome} (бракує прав?)",
+  "antinuke_esito_quarantena": "{nome} поміщено в карантин (знято ролей: {n})",
+  "antinuke_esito_quarantena_parziale": "⚠️ У {nome} є роль карантину, але решту ролей НЕ знято: автор усе ще впливовий (моя роль нижча за його?)",
+  "antinuke_esito_ruoli_tolti": "усі ролі знято в {nome}",
+  "antinuke_esito_ruoli_falliti": "не вдалося зняти ролі в {nome} (бракує прав?): автор усе ще впливовий",
+  "antinuke_esito_ripiego_bannato": "{fallimento} — запасний варіант: {nome} забанено",
+  "antinuke_esito_ripiego_espulso": "{fallimento} — запасний варіант: {nome} виключено",
+  "antinuke_esito_ripiego_fallito": "{fallimento} — запасний варіант ({scelta}) теж не вдався"
 }

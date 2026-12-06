@@ -8646,5 +8646,18 @@
   "verify_esito_mutui": "Ton compte n'a pas assez de serveurs en commun avec le bot.",
   "verify_esito_captcha": "La vérification par captcha a échoué.",
   "verify_esito_ok": "Tous les contrôles ont été réussis.",
-  "casesystem_warn_tuoi_non_li_togli": "Tu ne peux pas retirer les avertissements qui te concernent : demande à un autre modérateur."
+  "casesystem_warn_tuoi_non_li_togli": "Tu ne peux pas retirer les avertissements qui te concernent : demande à un autre modérateur.",
+  "antinuke_esito_proprietario": "aucune action : l'auteur est le propriétaire du serveur",
+  "antinuke_esito_non_membro": "aucune action : l'auteur n'est plus membre du serveur",
+  "antinuke_esito_bannato": "{nome} banni",
+  "antinuke_esito_ban_fallito": "la tentative de bannir {nome} a échoué (permissions insuffisantes ?)",
+  "antinuke_esito_bot_espulso": "bot {nome} expulsé",
+  "antinuke_esito_bot_fallito": "la tentative d'expulser le bot {nome} a échoué (permissions insuffisantes ?)",
+  "antinuke_esito_quarantena": "{nome} mis en quarantaine (rôles retirés : {n})",
+  "antinuke_esito_quarantena_parziale": "⚠️ {nome} a le rôle de quarantaine mais ses rôles n'ont PAS été retirés : l'auteur reste puissant (mon rôle est-il sous le sien ?)",
+  "antinuke_esito_ruoli_tolti": "tous les rôles retirés à {nome}",
+  "antinuke_esito_ruoli_falliti": "la tentative de retirer les rôles de {nome} a échoué (permissions insuffisantes ?) : l'auteur reste puissant",
+  "antinuke_esito_ripiego_bannato": "{fallimento} — solution de repli : {nome} banni",
+  "antinuke_esito_ripiego_espulso": "{fallimento} — solution de repli : {nome} expulsé",
+  "antinuke_esito_ripiego_fallito": "{fallimento} — la solution de repli ({scelta}) a aussi échoué"
 }
