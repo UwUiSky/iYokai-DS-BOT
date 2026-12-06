@@ -71,3 +71,15 @@ async def test_bottone_salta_chi_ha_messo_il_brano_salta(monkeypatch):
     cog = _cog_richieste(musica, monkeypatch)
     await cog.premi(i, "salta")
     player.skip.assert_awaited_once()
+
+
+# ---------------------------------------------------------------- voce 2
+@pytest.mark.asyncio
+@pytest.mark.parametrize("nome", ["nonstop_on", "nonstop_off"])
+async def test_nonstop_con_modalita_dj_chiuso_ai_non_dj(monkeypatch, nome):
+    player = _player_richieste([_t("a", 2)])
+    player.is_nonstop = False
+    _c, musica, i = _prepara(player, monkeypatch, {"music_dj_mode": True, "music_dj_role_id": 50})
+    await getattr(musica, nome).callback(musica, i)
+    assert player.is_nonstop is False and player.queue.mode is None
+    assert "DJ" in i.response.inviati[0]

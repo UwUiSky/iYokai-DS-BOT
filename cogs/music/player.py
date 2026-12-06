@@ -1762,7 +1762,7 @@ class MusicCog(CogConGruppi, commands.Cog):
         sottogruppo=SG_NONSTOP,
     )
     async def nonstop_on(self, interaction: discord.Interaction) -> None:
-        if not await self.controlli_base(interaction):
+        if not await self.controlli_base(interaction, dj=True):
             return
 
         worker_guild, errore = await self._get_worker_guild(
@@ -1799,7 +1799,7 @@ class MusicCog(CogConGruppi, commands.Cog):
         sottogruppo=SG_NONSTOP,
     )
     async def nonstop_off(self, interaction: discord.Interaction) -> None:
-        if not await self.controlli_base(interaction):
+        if not await self.controlli_base(interaction, dj=True):
             return
 
         worker_guild, errore = await self._get_worker_guild(
