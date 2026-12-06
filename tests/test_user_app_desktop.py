@@ -16,6 +16,15 @@ from core.repositories.desktop_repo import DesktopRepository
 from tests.support.discord_fakes import fake_interaction, fake_member
 
 
+@pytest.fixture(autouse=True)
+def _nessuno_in_blacklist(monkeypatch):
+    """Le finestre passano da BaseView: qui nessuno è in blacklist (il controllo vero ha i suoi test)."""
+    from unittest.mock import AsyncMock
+
+    monkeypatch.setattr("core.ui_base._utente_o_server_in_blacklist", AsyncMock(return_value=False))
+
+
+
 @pytest.fixture
 def cog(monkeypatch, clean_db):
     repo = DesktopRepository(pool_provider=lambda: clean_db)

@@ -16,6 +16,15 @@ from core import iyokai_ac_servizio as S
 from core.i18n import LINGUE
 from core.repositories.tornei_repo import TorneiRepository
 
+
+@pytest.fixture(autouse=True)
+def _nessuno_in_blacklist(monkeypatch):
+    """Le finestre passano da BaseView: qui nessuno è in blacklist (il controllo vero ha i suoi test)."""
+    from unittest.mock import AsyncMock
+
+    monkeypatch.setattr("core.ui_base._utente_o_server_in_blacklist", AsyncMock(return_value=False))
+
+
 AMB = {"AC_PARTNER_ALFA_NOME": "Casa Alfa", "AC_PARTNER_ALFA_URL": "https://alfa.example/ac", "AC_PARTNER_ALFA_SEGRETO": "s"}
 G, U = 800, 31
 
