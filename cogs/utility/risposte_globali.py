@@ -25,10 +25,10 @@ class RisposteGlobaliCog(CogConGruppi, commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
 
-    @comando_di_gruppo("owner", nome="risposte-globali", descrizione="Risposte automatiche globali (massimo 20).",
-                       sottogruppo=("system", "Sistema: codice, annunci, statistiche"))
-    @app_commands.describe(azione="Cosa fare", innesco="La frase che fa scattare la risposta", risposta="Cosa risponde il bot",
-                           numero="Il numero della risposta da togliere")
+    @comando_di_gruppo("owner", nome="risposte-globali", descrizione="Risposte globali (massimo 20).",
+                       sottogruppo=("system", "Codice, annunci, statistiche"))
+    @app_commands.describe(azione="Cosa fare", innesco="La frase che la fa scattare", risposta="Cosa risponde il bot",
+                           numero="Numero da togliere")
     @app_commands.choices(azione=_SCELTE)
     async def risposte_globali(
         self, interaction: discord.Interaction, azione: app_commands.Choice[str], innesco: app_commands.Range[str, 1, 100] | None = None,

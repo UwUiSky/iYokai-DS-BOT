@@ -271,10 +271,10 @@ class CustomCommandRequestsCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="richieste-canale",
-        descrizione="Imposta il canale delle richieste (solo nel server principale).",
-        sottogruppo=("system", "Sistema: codice, annunci, statistiche"),
+        descrizione="Imposta il canale delle richieste.",
+        sottogruppo=("system", "Codice, annunci, statistiche"),
     )
-    @app_commands.describe(channel="Il canale dove pubblicare le richieste")
+    @app_commands.describe(channel="Canale delle richieste")
     async def setup_requests_channel(
         self, interaction: discord.Interaction, channel: discord.TextChannel
     ) -> None:

@@ -156,7 +156,7 @@ SOTTOGRUPPI: dict[str, tuple[str, str]] = {
     "giochi carte": ("carte", "Carte: frasi a sorpresa con giudice o voto"),
     "admin-giochi carte": ("carte", "Carte: pacchetti accesi nel server"),
     "admin-torneo match": ("match", "Match del torneo: crea, inizia, chiudi, verdetti"),
-    "owner ai": ("ai", "AI globale: manutenzione e modelli"),
+    "owner ai": ("ai", "AI globale"),
     # Riordino D137: sotto-gruppi nati dagli spostamenti.
     "giochi-animali pesca": ("pesca", "Pesca: lancia, vendi e completa la guida"),
     "giochi-mondo auto": ("auto", "Auto da collezione: garage, gare, potenziamenti e foto"),

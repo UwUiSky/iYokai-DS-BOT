@@ -1121,7 +1121,7 @@
 - **`/owner 仇恨词语`** — 词语库。
 - **`/owner 桌面 许可证`** — 成员的 iYokai Desktop 许可证：状态、撤销、上限、套餐。
 - **`/owner 模块组件 卸载`** — 卸载一个扩展。
-- **`/owner 模块组件 载入`** — 加载一个扩展（例如 cogs.moderation.actions）。
+- **`/owner 模块组件 载入`** — 加载一个扩展。
 - **`/owner 模块组件 重新加载`** — 重新加载扩展，也可从GitHub或文件更新。
 - **`/owner 系统 eval`** — 运行Python代码（需确认）。
 - **`/owner 系统 vpn历史`** — 放行的服务器及其IP（VPN）。

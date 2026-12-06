@@ -161,9 +161,9 @@ class ReteProtezioneCog(CogConGruppi, commands.Cog):
 
     # ------------------------------------------------------------------ proprietario del bot
     @comando_di_gruppo(
-        "owner", nome="rete", descrizione="Blocca i server che segnalano in modo scorretto.",
+        "owner", nome="rete", descrizione="Blocca server che segnalano male.",
     )
-    @app_commands.describe(azione="Cosa fare", server_id="ID del server (per blocca e sblocca)", motivo="Perché (per blocca)")
+    @app_commands.describe(azione="Cosa fare", server_id="ID del server", motivo="Perché (per blocca)")
     @app_commands.choices(azione=AZIONI_OWNER)
     async def rete_owner(
         self,

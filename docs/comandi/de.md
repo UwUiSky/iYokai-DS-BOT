@@ -1106,16 +1106,16 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 
 - **`/owner datenschutz ablehnen`** — Lehnt einen Antrag ab und nennt den Grund.
 - **`/owner datenschutz anfragen`** — Ausstehende Anträge auf Datenlöschung.
-- **`/owner datenschutz genehmigen`** — Führt einen Löschantrag aus und benachrichtigt den Nutzer.
-- **`/owner desktop lizenz`** — iYokai-Desktop-Lizenz einer Person: Status, Entzug, Limit, Plan.
+- **`/owner datenschutz genehmigen`** — Führt eine Löschung aus, benachrichtigt.
+- **`/owner desktop lizenz`** — Desktop-Lizenz einer Person.
 - **`/owner fallenbilder`** — Bibliothek der Fallenbilder.
 - **`/owner hasswörter`** — Wörterbibliothek.
 - **`/owner ki netzwerk-boss`** — Veröffentlicht oder beendet den Netzwerk-Boss.
 - **`/owner ki vorlage`** — Modell, Stufe und Typen eines Anbieters; Limit.
 - **`/owner ki wartung`** — Versetzt die KI überall in Wartung.
 - **`/owner modul entladen`** — Entlädt eine Erweiterung.
-- **`/owner modul laden`** — Lädt eine Erweiterung (z. B. cogs.moderation.actions).
-- **`/owner modul neuladen`** — Lädt eine Erweiterung neu, auch mit Update von GitHub oder aus einer Datei.
+- **`/owner modul laden`** — Lädt eine Erweiterung.
+- **`/owner modul neuladen`** — Lädt eine Erweiterung neu.
 - **`/owner netzwerk`** — Sperrt Server, die fehlerhaft melden.
 - **`/owner premium abonnements`** — Aktive Abonnements eines Servers.
 - **`/owner premium erlaubnisliste-entfernen`** — Entfernt einen Server von der Premium-Erlaubnisliste.
@@ -1123,27 +1123,27 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 - **`/owner premium erlaubnisliste-zeigen`** — Listet die Server der Premium-Erlaubnisliste auf.
 - **`/owner premium gewähren`** — Gewährt einem Server Premium oder erstellt einen einlösbaren Code.
 - **`/owner premium liste`** — Zeigt den Premium-Status aller Module.
-- **`/owner premium panel`** — Panel zum Ein- und Ausschalten der Premium-Module.
+- **`/owner premium panel`** — Panel der Premium-Module.
 - **`/owner premium plan`** — Pläne: Limits, Preise, Rabatte, vergebene Stufen.
-- **`/owner premium umschalten`** — Schaltet den Premium-Charakter eines Moduls ein oder aus.
+- **`/owner premium umschalten`** — Macht ein Modul premium oder nicht.
 - **`/owner premium widerrufen`** — Widerruft das Abonnement eines Moduls.
 - **`/owner premium zustand-alle`** — Premium-Status aller Server des Bots.
-- **`/owner sperrliste nutzer-entfernen`** — Entfernt einen Nutzer von der Sperrliste.
+- **`/owner sperrliste nutzer-entfernen`** — Entfernt einen Nutzer.
 - **`/owner sperrliste nutzer-hinzufügen`** — Sperrt einen Nutzer für den Bot.
 - **`/owner sperrliste nutzer-liste`** — Gesperrte Nutzer.
-- **`/owner sperrliste server-entfernen`** — Entfernt einen Server von der Sperrliste.
+- **`/owner sperrliste server-entfernen`** — Entfernt einen Server.
 - **`/owner sperrliste server-hinzufügen`** — Sperrt einen Server (der Bot verlässt ihn).
 - **`/owner sperrliste server-liste`** — Gesperrte Server.
-- **`/owner system anfragen-kanal`** — Legt den Anfragekanal fest (nur im Hauptserver).
+- **`/owner system anfragen-kanal`** — Legt den Anfragekanal fest.
 - **`/owner system ankündigen`** — Sendet eine Ansage an alle Server.
-- **`/owner system eval`** — Führt Python-Code aus (mit Bestätigung).
-- **`/owner system gilde-verlassen`** — Der Bot verlässt einen Server (ohne ihn zu sperren).
+- **`/owner system eval`** — Führt Python-Code aus.
+- **`/owner system gilde-verlassen`** — Der Bot verlässt einen Server.
 - **`/owner system globale-antworten`** — Globale Autoantworten (höchstens 20).
 - **`/owner system notfallschlüssel`** — Notfallschlüssel, um die Kontrolle zurückzugewinnen.
-- **`/owner system shell`** — Führt einen Shell-Befehl aus (mit Bestätigung).
-- **`/owner system speicherstatus`** — Zeigt den aktuellen RAM-Verbrauch des Prozesses.
+- **`/owner system shell`** — Führt einen Shell-Befehl aus.
+- **`/owner system speicherstatus`** — RAM-Verbrauch des Prozesses.
 - **`/owner system stats`** — Globale Bot-Statistiken.
-- **`/owner system vpn-chronik`** — Server, die ihn durchgelassen haben, und seine IPs (VPN).
+- **`/owner system vpn-chronik`** — Server-und-IP-Verlauf (VPN).
 
 ## owner-radio
 
