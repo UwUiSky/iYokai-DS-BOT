@@ -2,7 +2,7 @@
 
 Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol real de comandos. Los nombres y las descripciones son los que Discord muestra con el cliente en este idioma. No se edita a mano: se regenera tras cada cambio en los comandos.
 
-**Total: 1199 comandos en 61 grupos.**
+**Total: 1223 comandos en 63 grupos.**
 
 ## admin-ia
 
@@ -644,6 +644,22 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 - **`/admin-ticket-paneles plantilla`** — Importa una plantilla de panel lista (formulario, motivos, respuestas).
 - **`/admin-ticket-paneles publicar`** — Publica aquí los botones de uno o más paneles.
 
+## admin-torneo
+
+- **`/admin-torneo abrir`** — Abre el torneo: los jugadores pueden inscribirse.
+- **`/admin-torneo cerrar`** — Cierra el torneo.
+- **`/admin-torneo crear`** — Crea un torneo (borrador hasta que lo abras).
+- **`/admin-torneo código`** — Genera el código del torneo para dar a los jugadores en el briefing.
+- **`/admin-torneo documento`** — Define EULA, contratos, privacidad o reglas de este torneo.
+- **`/admin-torneo lista`** — Todos los torneos del servidor.
+- **`/admin-torneo partida crear`** — Crea una partida con los jugadores esperados.
+- **`/admin-torneo partida decidir`** — Decide un resultado como moderador (con motivo escrito).
+- **`/admin-torneo partida generar`** — Crea las partidas con las inscripciones: liguilla o eliminación.
+- **`/admin-torneo partida iniciar`** — Inicia la partida: solo si todos dieron su consentimiento.
+- **`/admin-torneo partida terminar`** — Termina la partida: iYokai AC se detiene.
+- **`/admin-torneo partida veredictos`** — Los veredictos de una partida (primero los sospechosos).
+- **`/admin-torneo ranking`** — Publica la clasificación en vivo en este canal (se actualiza con cada resultado).
+
 ## admin-voz
 
 - **`/admin-voz configuración`** — Configura el canal generador y la categoría de los canales de voz temporales.
@@ -1170,6 +1186,20 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 - **`/ticket responder`** — Responde al usuario de esta conversación de ModMail.
 - **`/ticket soltar`** — Deja de atender este ticket.
 - **`/ticket transcripción`** — Recibe la transcripción sin cerrar el ticket.
+
+## torneo
+
+- **`/torneo borrar`** — Borras tus veredictos e informes de iYokai AC.
+- **`/torneo confirmar`** — Confirmas el resultado declarado por tu rival.
+- **`/torneo consentimiento`** — Lee qué recoge iYokai AC y decide si aceptas.
+- **`/torneo datos`** — Mira qué tiene iYokai AC de ti: consentimientos, veredictos, informes.
+- **`/torneo impugnar`** — Impugnas un resultado: deciden los moderadores.
+- **`/torneo inscribirse`** — Te inscribes en un torneo abierto.
+- **`/torneo lista`** — Los torneos abiertos de este servidor.
+- **`/torneo ranking`** — La clasificación de un torneo.
+- **`/torneo resultado`** — Declaras el resultado de tu partida con una captura.
+- **`/torneo retirarse`** — Te retiras de un torneo.
+- **`/torneo revocar`** — Revocas tu consentimiento a iYokai AC en un torneo.
 
 ## utilidades
 

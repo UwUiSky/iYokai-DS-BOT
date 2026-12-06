@@ -2,7 +2,7 @@
 
 Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbre réel des commandes. Les noms et les descriptions sont ceux que Discord affiche avec le client dans cette langue. Ne pas modifier à la main : le régénérer après chaque changement des commandes.
 
-**Total : 1199 commandes dans 61 groupes.**
+**Total : 1223 commandes dans 63 groupes.**
 
 ## admin-ia
 
@@ -644,6 +644,22 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 - **`/admin-ticket-panneaux motif-retirer`** — Retire un motif prêt du panneau (sans numéro : les liste).
 - **`/admin-ticket-panneaux publier`** — Publie ici les boutons d'un ou plusieurs panneaux.
 
+## admin-tournoi
+
+- **`/admin-tournoi classement`** — Publie le classement en direct dans ce salon (mis à jour à chaque résultat).
+- **`/admin-tournoi code`** — Génère le code du tournoi à donner aux joueurs au briefing.
+- **`/admin-tournoi créer`** — Crée un tournoi (brouillon jusqu’à son ouverture).
+- **`/admin-tournoi document`** — Définit CLUF, contrats, confidentialité ou règlement de ce tournoi.
+- **`/admin-tournoi fermer`** — Ferme le tournoi.
+- **`/admin-tournoi liste`** — Tous les tournois du serveur.
+- **`/admin-tournoi match créer`** — Crée un match avec les joueurs attendus.
+- **`/admin-tournoi match demarrer`** — Démarre le match : seulement si tous ont consenti.
+- **`/admin-tournoi match décider`** — Décide d'un résultat en tant que modérateur (avec motif écrit).
+- **`/admin-tournoi match générer`** — Crée les matchs depuis les inscriptions : championnat ou élimination.
+- **`/admin-tournoi match terminer`** — Termine le match : iYokai AC s’arrête.
+- **`/admin-tournoi match verdicts`** — Les verdicts d’un match (suspects d’abord).
+- **`/admin-tournoi ouvrir`** — Ouvre le tournoi : les joueurs peuvent s’inscrire.
+
 ## admin-vocaux
 
 - **`/admin-vocaux créer`** — Crée la catégorie et le salon générateur et configure tout d'un coup.
@@ -1170,6 +1186,20 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 - **`/ticket réclamer`** — Prends en charge ce ticket.
 - **`/ticket répondre`** — Réponds à l'utilisateur de cette conversation ModMail.
 - **`/ticket transcription`** — Reçois la transcription sans fermer le ticket.
+
+## tournoi
+
+- **`/tournoi classement`** — Le classement d'un tournoi.
+- **`/tournoi confirmer`** — Tu confirmes le résultat déclaré par ton adversaire.
+- **`/tournoi consentement`** — Lis ce que iYokai AC collecte et décide d’accepter ou non.
+- **`/tournoi contester`** — Tu contestes un résultat : les modérateurs décident.
+- **`/tournoi donnees`** — Vois ce que iYokai AC a sur toi : consentements, verdicts, signalements.
+- **`/tournoi effacer`** — Tu effaces tes verdicts et signalements iYokai AC.
+- **`/tournoi inscrire`** — Tu t’inscris à un tournoi ouvert.
+- **`/tournoi liste`** — Les tournois ouverts de ce serveur.
+- **`/tournoi retirer`** — Tu te retires d’un tournoi.
+- **`/tournoi revoquer`** — Tu révoques ton consentement à iYokai AC pour un tournoi.
+- **`/tournoi résultat`** — Tu déclares le résultat de ton match avec une capture.
 
 ## utilitaires
 

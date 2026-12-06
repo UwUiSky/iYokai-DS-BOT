@@ -1,8 +1,8 @@
 # Elenco comandi — iYokai
 
-Generato automaticamente da `scripts/generate_command_list.py` il 2026-11-30 11:27 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
+Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-06 07:06 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
 
-**Totale: 1195 comandi in 60 categorie.**
+**Totale: 1216 comandi in 62 categorie.**
 
 ## Admin: AI
 
@@ -644,6 +644,19 @@ Generato automaticamente da `scripts/generate_command_list.py` il 2026-11-30 11:
 - **`/admin-ticket-pannelli pubblica`** — Pubblica qui i bottoni di uno o più pannelli.
 - **`/admin-ticket-pannelli rimuovi`** — Elimina un pannello e il suo modulo.
 
+## Admin-torneo
+
+- **`/admin-torneo apri`** — Apre il torneo: i giocatori possono iscriversi.
+- **`/admin-torneo chiudi`** — Chiude il torneo.
+- **`/admin-torneo codice`** — Genera il codice del torneo da dare ai giocatori al briefing.
+- **`/admin-torneo crea`** — Crea un torneo (resta in bozza finché non lo apri).
+- **`/admin-torneo documento`** — Imposta EULA, contratti, privacy o regolamento di questo torneo.
+- **`/admin-torneo elenco`** — Tutti i tornei del server.
+- **`/admin-torneo match crea`** — Crea un match con i giocatori attesi.
+- **`/admin-torneo match fine`** — Chiude il match: iYokai AC si ferma.
+- **`/admin-torneo match inizia`** — Inizia il match: parte solo se tutti hanno dato il consenso.
+- **`/admin-torneo match verdetti`** — I verdetti di un match (prima i sospetti).
+
 ## Admin: vocali temporanei
 
 - **`/admin-vocali cap`** — Imposta il numero massimo di vocali temporanei per categoria.
@@ -1284,6 +1297,16 @@ Generato automaticamente da `scripts/generate_command_list.py` il 2026-11-30 11:
 - **`/ticket rispondi`** — Rispondi all'utente di questa conversazione ModMail.
 - **`/ticket tieni-aperto`** — Escludi questo ticket dalla chiusura automatica (o rimettilo).
 - **`/ticket transcript`** — Ricevi il transcript senza chiudere il ticket.
+
+## Torneo
+
+- **`/torneo cancella`** — Cancelli i tuoi verdetti e segnalazioni di iYokai AC.
+- **`/torneo consenso`** — Leggi cosa raccoglie iYokai AC e decidi se accettare.
+- **`/torneo dati`** — Vedi cosa iYokai AC ha di te: consensi, verdetti e segnalazioni.
+- **`/torneo elenco`** — I tornei aperti di questo server.
+- **`/torneo iscriviti`** — Ti iscrivi a un torneo aperto.
+- **`/torneo revoca`** — Revochi il consenso a iYokai AC per un torneo.
+- **`/torneo ritirati`** — Ti ritiri da un torneo.
 
 ## Utility
 

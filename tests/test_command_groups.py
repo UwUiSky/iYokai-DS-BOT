@@ -24,14 +24,14 @@ ADMIN_ATTESI = [
     "admin-economia-negozio", "admin-livelli", "admin-livelli-guadagno", "admin-livelli-rep", "admin-ruoli", "admin-ruoli-menu",
     "admin-log", "admin-messaggi", "admin-messaggi-tag", "admin-giveaway", "admin-ticket", "admin-ticket-pannelli",
     "admin-ticket-opzioni", "admin-backup", "admin-benvenuto", "admin-vocali", "admin-inviti", "admin-giochi",
-    "admin-automazioni", "admin-alert",
+    "admin-automazioni", "admin-alert", "admin-torneo",
 ]
 ADMIN_AGGIUNTI: list[str] = []
 MOD_ATTESI = ["mod-sanzioni", "mod-casi", "mod-canali", "mod-ban"]
 # D137: dopo il riordino i gruppi per tutti sono famiglie (`giochi-…`, `utility-…`, `music-…`, `monete-…`).
 PUBBLICI_ATTESI = [
     "ticket", "vocali", "music", "music-playlist", "level", "monete", "monete-clan", "fun", "immagini", "giochi", "giochi-sala",
-    "giochi-mondo", "giochi-animali", "ai", "utility", "utility-web", "utility-server",
+    "giochi-mondo", "giochi-animali", "ai", "torneo", "utility", "utility-web", "utility-server",
 ]
 ATTESI = ["owner", "owner-radio", *ADMIN_ATTESI, *MOD_ATTESI, "founder", *PUBBLICI_ATTESI]
 # D137: i comandi di primo livello globali sono al massimo 100 (Discord), con avviso a 90.

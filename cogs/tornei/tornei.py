@@ -1,0 +1,462 @@
+"""
+cogs/tornei/tornei.py
+=====================
+I tornei con iYokai AC (D164, D16): `/torneo` (elenco, iscriviti, ritirati, consenso, revoca, dati, cancella) per i giocatori e
+`/admin-torneo` (crea, apri, chiudi, elenco, match crea|inizia|fine|verdetti) per chi organizza. Qui si legge l'interazione e si
+risponde; le regole stanno in `core/iyokai_ac_servizio.py`. Il giro della coda verso i partner parte da qui.
+Funzioni coperte: SPEC D.16 (#108)
+Dipende da: core/iyokai_ac_servizio.py, core/iyokai_ac_logic.py
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+
+import discord
+from discord import app_commands
+from discord.ext import commands
+
+from core import iyokai_ac_logic as logica
+from core import iyokai_ac_servizio as servizio
+from core import tornei_punteggi_servizio as punteggi
+from core.bot_ready import attendi_bot_pronto
+from core.command_groups import SOTTOGRUPPI, CogConGruppi, comando_di_gruppo
+from core.giro_periodico import giro_periodico
+from core.i18n import lingua_interazione, t, testo_per
+from core.iyokai_ac_logic import ErroreAC
+from core.repositories.tornei_repo import tornei_repo as repo
+
+logger = logging.getLogger("iyokai.ac")
+
+TEMPO_VISTA = 300.0
+NESSUNA_MENZIONE = discord.AllowedMentions.none()
+MAX_RIGHE = 20  # righe di un elenco: sempre sotto il tetto di 25 e dei 4.000 caratteri della descrizione
+
+
+def testo_dichiarazione(dichiarazione: dict, lingua: str) -> str:
+    """L'informativa letta prima di accettare: cosa si raccoglie, cosa NON si prende, chi riceve i dati, per quanto si tengono."""
+    raccolta = "\n".join("- " + t(f"ac_raccolta_{k}", lingua) for k in dichiarazione["raccolta"])
+    non_rileva = "\n".join("- " + t(f"ac_non_rileva_{k}", lingua) for k in dichiarazione["non_rileva"])
+    nomi = ", ".join(dichiarazione["partner"])
+    partner = t("ac_dich_partner", lingua, partner=nomi) if nomi else t("ac_dich_nessun_partner", lingua)
+    partner += "\n" + t("ac_dich_scadenza", lingua, durata=dichiarazione["durata"]["predefinita"])
+    return t("ac_dichiarazione", lingua, versione=dichiarazione["versione"], raccolta=raccolta, non_rileva=non_rileva,
+             partner=partner, giorni=dichiarazione["giorni"])[:2000]
+
+
+def embed_documenti(dichiarazione: dict, lingua: str) -> discord.Embed | None:
+    """I documenti di QUEL server/torneo (EULA, contratti, privacy, regolamento), uno per campo, tagliati ai limiti di Discord."""
+    voci = [(d, testo) for d, testo in dichiarazione["documenti"].items() if testo]
+    if not voci:
+        return None
+    embed = discord.Embed(title=t("ac_documenti_titolo", lingua)[:256])
+    for nome, testo in voci[:4]:
+        embed.add_field(name=t(f"ac_documento_{nome}", lingua)[:256], value=testo[:1000], inline=False)
+    return embed
+
+
+class _Consenso(discord.ui.View):
+    """I bottoni del consenso, solo per chi ha lanciato il comando. Niente è accettato finché non si preme «Accetto»."""
+
+    def __init__(self, utente_id: int, torneo, dichiarazione: dict, lingua: str) -> None:
+        super().__init__(timeout=TEMPO_VISTA)
+        self.utente_id, self.torneo_id, self.versione, self.lingua = utente_id, torneo["id"], dichiarazione["versione"], lingua
+        self.guild_id = torneo["guild_id"]
+        solo = discord.ui.Button(label=t("ac_bottone_accetto", lingua)[:80], style=discord.ButtonStyle.success)
+        solo.callback = self._solo
+        self.add_item(solo)
+        if dichiarazione["partner"]:
+            con = discord.ui.Button(label=t("ac_bottone_accetto_partner", lingua, partner=", ".join(dichiarazione["partner"]))[:80],
+                                    style=discord.ButtonStyle.primary)
+            con.callback = self._con_partner
+            self.add_item(con)
+        no = discord.ui.Button(label=t("ac_bottone_rifiuto", lingua)[:80], style=discord.ButtonStyle.secondary)
+        no.callback = self._rifiuto
+        self.add_item(no)
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if interaction.user.id == self.utente_id:
+            return True
+        await interaction.response.send_message(t("ac_non_tuo", self.lingua), ephemeral=True)
+        return False
+
+    async def _accetta(self, interaction: discord.Interaction, invio: bool) -> None:
+        self.stop()
+        try:
+            esito = await servizio.accetta_consenso(self.utente_id, self.torneo_id, self.versione, invio, self.guild_id)
+            cosa = esito["cosa"]
+        except ErroreAC as e:
+            await interaction.response.edit_message(content=t(e.chiave, self.lingua, **e.valori), view=None)
+            return
+        chiave = "ac_consenso_dato_partner" if logica.COSA_INVIO_PARTNER in cosa else "ac_consenso_dato"
+        await interaction.response.edit_message(content=t(chiave, self.lingua), view=None)
+
+    async def _solo(self, interaction: discord.Interaction) -> None:
+        await self._accetta(interaction, False)
+
+    async def _con_partner(self, interaction: discord.Interaction) -> None:
+        await self._accetta(interaction, True)
+
+    async def _rifiuto(self, interaction: discord.Interaction) -> None:
+        self.stop()
+        await interaction.response.edit_message(content=t("ac_consenso_rifiutato", self.lingua), view=None)
+
+
+class _ConfermaCancella(discord.ui.View):
+    def __init__(self, utente_id: int, lingua: str) -> None:
+        super().__init__(timeout=TEMPO_VISTA)
+        self.utente_id, self.lingua = utente_id, lingua
+        si = discord.ui.Button(label=t("ac_bottone_cancella", lingua)[:80], style=discord.ButtonStyle.danger)
+        si.callback = self._si
+        self.add_item(si)
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if interaction.user.id == self.utente_id:
+            return True
+        await interaction.response.send_message(t("ac_non_tuo", self.lingua), ephemeral=True)
+        return False
+
+    async def _si(self, interaction: discord.Interaction) -> None:
+        self.stop()
+        n = await servizio.cancella_miei_dati(self.utente_id)
+        await interaction.response.edit_message(content=t("ac_dati_cancellati", self.lingua, n=n), view=None)
+
+
+def testo_classifica(dati: dict, lingua: str) -> str:
+    """La classifica come testo: al massimo 20 righe (sotto i 2.000 caratteri di un messaggio)."""
+    righe = [t("ac_classifica_riga", lingua, pos=i, giocatore=r["giocatore"], punti=r["punti"], giocati=r["giocati"], diff=r["differenza"])
+             for i, r in enumerate(dati["righe"][:MAX_RIGHE], start=1)]
+    corpo = "\n".join(righe) or t("ac_classifica_vuota", lingua)
+    return (t("ac_classifica_titolo", lingua, nome=dati["torneo"][:80]) + "\n" + corpo)[:1990]
+
+
+def _riga_torneo(riga, lingua: str) -> str:
+    return t("ac_riga_torneo", lingua, id=riga["id"], nome=riga["nome"][:60], gioco=riga["gioco"][:40], stato=t(f"ac_stato_{riga['stato']}", lingua))
+
+
+class TorneiCog(CogConGruppi, commands.Cog):
+    def __init__(self, bot: commands.Bot) -> None:
+        self.bot = bot
+
+    async def cog_load(self) -> None:
+        await super().cog_load()
+        punteggi.ascoltatori.append(self._aggiorna_messaggio)
+        self._coda.start()
+
+    async def cog_unload(self) -> None:
+        self._coda.cancel()
+        if self._aggiorna_messaggio in punteggi.ascoltatori:
+            punteggi.ascoltatori.remove(self._aggiorna_messaggio)
+        await super().cog_unload()
+
+    async def _aggiorna_messaggio(self, torneo_id: int) -> None:
+        """A ogni risultato valido il messaggio della classifica del torneo (se l'admin l'ha pubblicato) si modifica."""
+        riga = await repo.torneo(torneo_id)
+        if riga is None or not riga["classifica_messaggio_id"]:
+            return
+        canale = self.bot.get_channel(riga["classifica_canale_id"])
+        if canale is None:
+            return
+        try:
+            messaggio = await canale.fetch_message(riga["classifica_messaggio_id"])
+            await messaggio.edit(content=testo_classifica(await punteggi.classifica_torneo(torneo_id), "it"), allowed_mentions=NESSUNA_MENZIONE)
+        except discord.HTTPException:
+            logger.info("Messaggio della classifica del torneo %s non aggiornabile.", torneo_id)
+
+    # ---------------------------------------------------------------- coda dei partner
+    @giro_periodico(seconds=60)
+    async def _coda(self) -> None:
+        try:
+            await servizio.svuota_coda()
+        except Exception:
+            logger.warning("Giro della coda dei partner non riuscito.", exc_info=True)
+
+    @_coda.before_loop
+    async def _prima(self) -> None:
+        await attendi_bot_pronto(self.bot)
+
+    async def _errore(self, interaction: discord.Interaction, e: ErroreAC) -> None:
+        testo = await testo_per(interaction, e.chiave, **e.valori)
+        if interaction.response.is_done():
+            await interaction.followup.send(testo, ephemeral=True)
+        else:
+            await interaction.response.send_message(testo, ephemeral=True)
+
+    # ---------------------------------------------------------------- giocatori
+    @comando_di_gruppo("torneo", nome="elenco", descrizione="I tornei aperti di questo server.")
+    async def elenco(self, interaction: discord.Interaction) -> None:
+        lingua = await lingua_interazione(interaction)
+        righe = await repo.tornei_server(interaction.guild.id, solo_aperti=True, limite=MAX_RIGHE)
+        testo = "\n".join(_riga_torneo(r, lingua) for r in righe) or t("ac_nessun_torneo", lingua)
+        await interaction.response.send_message(testo[:2000], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
+
+    @comando_di_gruppo("torneo", nome="iscriviti", descrizione="Ti iscrivi a un torneo aperto.")
+    @app_commands.describe(torneo="Il numero del torneo (lo vedi nell'elenco)")
+    async def iscriviti(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9]) -> None:
+        try:
+            nuova = await servizio.iscrivi(torneo, interaction.guild.id, interaction.user.id)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        await interaction.response.send_message(await testo_per(interaction, "ac_iscritto" if nuova else "ac_gia_iscritto"), ephemeral=True)
+
+    @comando_di_gruppo("torneo", nome="ritirati", descrizione="Ti ritiri da un torneo.")
+    @app_commands.describe(torneo="Il numero del torneo (lo vedi nell'elenco)")
+    async def ritirati(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9]) -> None:
+        try:
+            fatto = await servizio.ritira(torneo, interaction.guild.id, interaction.user.id)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        await interaction.response.send_message(await testo_per(interaction, "ac_ritirato" if fatto else "ac_non_iscritto"), ephemeral=True)
+
+    @comando_di_gruppo("torneo", nome="consenso", descrizione="Leggi cosa raccoglie iYokai AC e decidi se accettare.")
+    @app_commands.describe(torneo="Il numero del torneo (lo vedi nell'elenco)")
+    async def consenso(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9]) -> None:
+        lingua = await lingua_interazione(interaction)
+        try:
+            riga = await servizio.torneo_del_server(torneo, interaction.guild.id)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        if not await repo.e_iscritto(torneo, interaction.user.id):
+            return await self._errore(interaction, ErroreAC("ac_non_iscritto"))
+        dich = servizio.dichiarazione(riga)
+        documenti = embed_documenti(dich, lingua)
+        await interaction.response.send_message(
+            testo_dichiarazione(dich, lingua), view=_Consenso(interaction.user.id, riga, dich, lingua), ephemeral=True,
+            **({"embed": documenti} if documenti else {}))
+
+    @comando_di_gruppo("torneo", nome="revoca", descrizione="Revochi il consenso a iYokai AC per un torneo.")
+    @app_commands.describe(torneo="Il numero del torneo (lo vedi nell'elenco)")
+    async def revoca(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9]) -> None:
+        try:
+            await servizio.torneo_del_server(torneo, interaction.guild.id)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        fatto = await servizio.revoca_consenso(interaction.user.id, torneo)
+        await interaction.response.send_message(await testo_per(interaction, "ac_revocato" if fatto else "ac_nessun_consenso"), ephemeral=True)
+
+    @comando_di_gruppo("torneo", nome="dati", descrizione="Vedi cosa iYokai AC ha di te: consensi, verdetti e segnalazioni.")
+    async def dati(self, interaction: discord.Interaction) -> None:
+        await interaction.response.defer(ephemeral=True)
+        lingua = await lingua_interazione(interaction)
+        uid = interaction.user.id
+        parti = [t("ac_dati_intro", lingua)]
+        for c in await repo.consensi_persona(uid, MAX_RIGHE):
+            parti.append(t("ac_dati_consenso", lingua, torneo=c["torneo_nome"][:50], azione=c["azione"], versione=c["versione"],
+                           quando=c["created_at"].strftime("%Y-%m-%d %H:%M"), cosa=", ".join(c["cosa"]) or "-"))
+        for v in await repo.verdetti_persona(uid, MAX_RIGHE):
+            segnali = json.loads(v["segnali"]) if isinstance(v["segnali"], str) else v["segnali"]
+            parti.append(t("ac_dati_verdetto", lingua, match=v["match_id"], esito=v["esito"], n=len(segnali),
+                           quando=v["created_at"].strftime("%Y-%m-%d %H:%M")))
+        for s in await repo.segnalazioni_persona(uid, MAX_RIGHE):
+            parti.append(t("ac_dati_segnalazione", lingua, partner=s["partner"], stato=s["stato"], quando=s["created_at"].strftime("%Y-%m-%d %H:%M")))
+        await interaction.followup.send("\n".join(parti)[:1900], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
+
+    @comando_di_gruppo("torneo", nome="cancella", descrizione="Cancelli i tuoi verdetti e segnalazioni di iYokai AC.")
+    async def cancella(self, interaction: discord.Interaction) -> None:
+        lingua = await lingua_interazione(interaction)
+        await interaction.response.send_message(t("ac_cancella_chiedi", lingua), view=_ConfermaCancella(interaction.user.id, lingua), ephemeral=True)
+
+    # ---------------------------------------------------------------- organizzatori
+    @comando_di_gruppo("admin-torneo", nome="crea", descrizione="Crea un torneo (resta in bozza finché non lo apri).")
+    @app_commands.describe(nome="Il nome del torneo", gioco="Il gioco", regole="Le regole in breve", partner="Le chiavi dei partner scelti fra quelli dell'owner (facoltative)",
+                           privato="Sì = torneo privato (può non avere partner)")
+    async def crea(self, interaction: discord.Interaction, nome: app_commands.Range[str, 1, logica.MAX_NOME],
+                   gioco: app_commands.Range[str, 1, logica.MAX_GIOCO], regole: app_commands.Range[str, 0, logica.MAX_REGOLE] = "",
+                   partner: app_commands.Range[str, 0, 100] = "", privato: bool = False) -> None:
+        try:
+            riga = await servizio.crea_torneo(interaction.guild.id, interaction.user.id, nome, gioco, regole, partner or None, privato)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        await interaction.response.send_message(await testo_per(interaction, "ac_torneo_creato", id=riga["id"], nome=riga["nome"]),
+                                                ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
+
+    async def _passa(self, interaction: discord.Interaction, torneo: int, stato: str, chiave: str) -> None:
+        try:
+            riga = await servizio.imposta_stato(torneo, interaction.guild.id, stato)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        await interaction.response.send_message(await testo_per(interaction, chiave, nome=riga["nome"]), ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
+
+    @comando_di_gruppo("admin-torneo", nome="apri", descrizione="Apre il torneo: i giocatori possono iscriversi.")
+    @app_commands.describe(torneo="Il numero del torneo")
+    async def apri(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9]) -> None:
+        await self._passa(interaction, torneo, "aperto", "ac_torneo_aperto")
+
+    @comando_di_gruppo("admin-torneo", nome="chiudi", descrizione="Chiude il torneo.")
+    @app_commands.describe(torneo="Il numero del torneo")
+    async def chiudi(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9]) -> None:
+        await self._passa(interaction, torneo, "chiuso", "ac_torneo_chiuso")
+
+    @comando_di_gruppo("admin-torneo", nome="codice", descrizione="Genera il codice del torneo da dare ai giocatori al briefing.")
+    @app_commands.describe(torneo="Il numero del torneo", ore="Per quante ore vale il codice (1-336, di base 24)")
+    async def codice(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9],
+                     ore: app_commands.Range[int, 1, 336] = 24) -> None:
+        try:
+            codice = await servizio.crea_codice(torneo, interaction.guild.id, interaction.user.id, ore)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        await interaction.response.send_message(await testo_per(interaction, "ac_codice_creato", codice=codice, ore=ore), ephemeral=True)
+
+    @comando_di_gruppo("admin-torneo", nome="documento", descrizione="Imposta EULA, contratti, privacy o regolamento di questo torneo.")
+    @app_commands.describe(torneo="Il numero del torneo", tipo="eula, contratti, privacy o regolamento", testo="Il testo del documento (massimo 1000 caratteri qui)")
+    async def documento(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9],
+                        tipo: app_commands.Range[str, 1, 20], testo: app_commands.Range[str, 1, 1000]) -> None:
+        try:
+            riga = await servizio.imposta_documento(torneo, interaction.guild.id, tipo, testo)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        await interaction.response.send_message(await testo_per(interaction, "ac_documento_salvato", nome=riga["nome"], versione=riga["versione_informativa"]),
+                                                ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
+
+    @comando_di_gruppo("admin-torneo", nome="elenco", descrizione="Tutti i tornei del server.")
+    async def elenco_admin(self, interaction: discord.Interaction) -> None:
+        lingua = await lingua_interazione(interaction)
+        righe = await repo.tornei_server(interaction.guild.id, limite=MAX_RIGHE)
+        testo = "\n".join(_riga_torneo(r, lingua) for r in righe) or t("ac_nessun_torneo", lingua)
+        await interaction.response.send_message(testo[:2000], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
+
+    @comando_di_gruppo("admin-torneo", nome="crea", descrizione="Crea un match con i giocatori attesi.", sottogruppo=SOTTOGRUPPI["admin-torneo match"])
+    @app_commands.describe(torneo="Il numero del torneo", nome="Il nome del match", giocatori="Menzioni o ID dei giocatori, separati da spazi (da 2 a 32)")
+    async def match_crea(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9],
+                         nome: app_commands.Range[str, 1, logica.MAX_NOME], giocatori: app_commands.Range[str, 1, 1000]) -> None:
+        try:
+            riga = await servizio.crea_match(torneo, interaction.guild.id, nome, logica.id_da_testo(giocatori))
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        await interaction.response.send_message(await testo_per(interaction, "ac_match_creato", id=riga["id"], nome=riga["nome"]),
+                                                ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
+
+    @comando_di_gruppo("admin-torneo", nome="inizia", descrizione="Inizia il match: parte solo se tutti hanno dato il consenso.", sottogruppo=SOTTOGRUPPI["admin-torneo match"])
+    @app_commands.describe(match="Il numero del match")
+    async def match_inizia(self, interaction: discord.Interaction, match: app_commands.Range[int, 1, 10**9]) -> None:
+        try:
+            riga = await servizio.inizia_match(match, interaction.guild.id)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        await interaction.response.send_message(await testo_per(interaction, "ac_match_iniziato", nome=riga["nome"]), ephemeral=True,
+                                                allowed_mentions=NESSUNA_MENZIONE)
+
+    @comando_di_gruppo("admin-torneo", nome="fine", descrizione="Chiude il match: iYokai AC si ferma.", sottogruppo=SOTTOGRUPPI["admin-torneo match"])
+    @app_commands.describe(match="Il numero del match")
+    async def match_fine(self, interaction: discord.Interaction, match: app_commands.Range[int, 1, 10**9]) -> None:
+        try:
+            riga = await servizio.chiudi_match(match, interaction.guild.id)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        await interaction.response.send_message(await testo_per(interaction, "ac_match_chiuso", nome=riga["nome"]), ephemeral=True,
+                                                allowed_mentions=NESSUNA_MENZIONE)
+
+    @comando_di_gruppo("admin-torneo", nome="verdetti", descrizione="I verdetti di un match (prima i sospetti).", sottogruppo=SOTTOGRUPPI["admin-torneo match"])
+    @app_commands.describe(match="Il numero del match")
+    async def match_verdetti(self, interaction: discord.Interaction, match: app_commands.Range[int, 1, 10**9]) -> None:
+        await interaction.response.defer(ephemeral=True)
+        lingua = await lingua_interazione(interaction)
+        try:
+            riga, _ = await servizio._match_del_server(match, interaction.guild.id)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        righe = [t("ac_riga_verdetto", lingua, utente=str(v["user_id"]), esito=v["esito"],
+                   n=len(json.loads(v["segnali"]) if isinstance(v["segnali"], str) else v["segnali"]),
+                   quando=v["created_at"].strftime("%H:%M")) for v in await repo.verdetti_match(riga["id"], MAX_RIGHE)]
+        await interaction.followup.send(("\n".join(righe) or t("ac_nessun_verdetto", lingua))[:1900], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
+
+    # ---------------------------------------------------------------- punteggi
+    @comando_di_gruppo("torneo", nome="classifica", descrizione="La classifica di un torneo.")
+    @app_commands.describe(torneo="Il numero del torneo (lo vedi nell'elenco)")
+    async def classifica(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9]) -> None:
+        try:
+            await servizio.torneo_del_server(torneo, interaction.guild.id)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        lingua = await lingua_interazione(interaction)
+        await interaction.response.send_message(testo_classifica(await punteggi.classifica_torneo(torneo), lingua), ephemeral=True,
+                                                allowed_mentions=NESSUNA_MENZIONE)
+
+    @comando_di_gruppo("torneo", nome="risultato", descrizione="Dichiari il risultato del tuo match con uno screenshot.")
+    @app_commands.describe(match="Il numero del match", punti_tuoi="I tuoi punti", punti_avversario="I punti del tuo avversario",
+                           screenshot="Lo screenshot del punteggio finale")
+    async def risultato(self, interaction: discord.Interaction, match: app_commands.Range[int, 1, 10**9],
+                        punti_tuoi: app_commands.Range[int, 0, 10_000], punti_avversario: app_commands.Range[int, 0, 10_000],
+                        screenshot: discord.Attachment) -> None:
+        giocatori = await repo.giocatori_match(match)
+        if interaction.user.id not in giocatori:
+            return await self._errore(interaction, ErroreAC("ac_match_non_attivo"))
+        if len(giocatori) != 2:
+            return await self._errore(interaction, ErroreAC("ac_solo_uno_contro_uno"))
+        altro = next(g for g in giocatori if g != interaction.user.id)
+        immagine = (screenshot.content_type or "").startswith("image/")
+        try:
+            await punteggi.dichiara_risultato(
+                interaction.user.id, match, {str(interaction.user.id): punti_tuoi, str(altro): punti_avversario}, "capitano",
+                screenshot.url if immagine else "", interaction.guild.id)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        await interaction.response.send_message(await testo_per(interaction, "ac_risultato_dichiarato"), ephemeral=True)
+
+    @comando_di_gruppo("torneo", nome="conferma", descrizione="Confermi il risultato dichiarato dal tuo avversario.")
+    @app_commands.describe(match="Il numero del match")
+    async def conferma(self, interaction: discord.Interaction, match: app_commands.Range[int, 1, 10**9]) -> None:
+        try:
+            await punteggi.conferma_risultato(interaction.user.id, match, interaction.guild.id)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        await interaction.response.send_message(await testo_per(interaction, "ac_risultato_confermato"), ephemeral=True)
+
+    @comando_di_gruppo("torneo", nome="contesta", descrizione="Contesti un risultato: decidono i moderatori.")
+    @app_commands.describe(match="Il numero del match", motivo="Perché lo contesti")
+    async def contesta(self, interaction: discord.Interaction, match: app_commands.Range[int, 1, 10**9],
+                       motivo: app_commands.Range[str, 1, 500]) -> None:
+        try:
+            await punteggi.contesta_risultato(interaction.user.id, match, motivo, interaction.guild.id)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        await interaction.response.send_message(await testo_per(interaction, "ac_risultato_contestato"), ephemeral=True)
+
+    @comando_di_gruppo("admin-torneo", nome="classifica", descrizione="Pubblica la classifica dal vivo in questo canale.")
+    @app_commands.describe(torneo="Il numero del torneo")
+    async def classifica_viva(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9]) -> None:
+        try:
+            await servizio.torneo_del_server(torneo, interaction.guild.id)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        lingua = await lingua_interazione(interaction)
+        try:
+            messaggio = await interaction.channel.send(testo_classifica(await punteggi.classifica_torneo(torneo), lingua),
+                                                       allowed_mentions=NESSUNA_MENZIONE)
+        except discord.HTTPException:
+            return await self._errore(interaction, ErroreAC("ac_non_inviato"))
+        await repo.salva_messaggio_classifica(torneo, messaggio.channel.id, messaggio.id)
+        await interaction.response.send_message(t("ac_classifica_pubblicata", lingua), ephemeral=True)
+
+    @comando_di_gruppo("admin-torneo", nome="genera", descrizione="Crea i match dagli iscritti: girone o eliminazione.", sottogruppo=SOTTOGRUPPI["admin-torneo match"])
+    @app_commands.describe(torneo="Il numero del torneo", formato="girone o eliminazione")
+    async def match_genera(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9],
+                           formato: app_commands.Range[str, 1, 20]) -> None:
+        try:
+            n = await punteggi.genera_calendario(torneo, interaction.guild.id, formato.strip().lower())
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        await interaction.response.send_message(await testo_per(interaction, "ac_calendario_creato", n=n, formato=formato.strip().lower()[:20]), ephemeral=True)
+
+    @comando_di_gruppo("admin-torneo", nome="decidi", descrizione="Decidi un risultato (con il motivo scritto).", sottogruppo=SOTTOGRUPPI["admin-torneo match"])
+    @app_commands.describe(match="Il numero del match", giocatore="Uno dei due giocatori", punti_giocatore="I suoi punti",
+                           punti_avversario="I punti dell'altro giocatore", motivo="Il motivo della decisione (resta nel registro)")
+    async def match_decidi(self, interaction: discord.Interaction, match: app_commands.Range[int, 1, 10**9], giocatore: discord.Member,
+                           punti_giocatore: app_commands.Range[int, 0, 10_000], punti_avversario: app_commands.Range[int, 0, 10_000],
+                           motivo: app_commands.Range[str, 1, 500]) -> None:
+        giocatori = await repo.giocatori_match(match)
+        if giocatore.id not in giocatori or len(giocatori) != 2:
+            return await self._errore(interaction, ErroreAC("ac_giocatore_non_iscritto", utente=str(giocatore.id)))
+        altro = next(g for g in giocatori if g != giocatore.id)
+        try:
+            await punteggi.decidi_risultato(interaction.user.id, match, {str(giocatore.id): punti_giocatore, str(altro): punti_avversario},
+                                            motivo, interaction.guild.id)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        await interaction.response.send_message(await testo_per(interaction, "ac_risultato_deciso"), ephemeral=True)
+
+
+
+async def setup(bot: commands.Bot) -> None:
+    await bot.add_cog(TorneiCog(bot))

@@ -2,7 +2,7 @@
 
 Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehlsbaum. Namen und Beschreibungen sind die, die Discord im Client in dieser Sprache zeigt. Nicht von Hand ändern: nach jeder Änderung an den Befehlen neu erzeugen.
 
-**Gesamt: 1199 Befehle in 61 Gruppen.**
+**Gesamt: 1223 Befehle in 63 Gruppen.**
 
 ## admin-ki
 
@@ -644,6 +644,22 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 - **`/admin-ticket-panels veröffentlichen`** — Veröffentlicht hier die Knöpfe eines oder mehrerer Panels.
 - **`/admin-ticket-panels vorlage`** — Importiert eine fertige Panel-Vorlage (Formular, Gründe, Antworten).
 
+## admin-turnier
+
+- **`/admin-turnier code`** — Erzeugt den Turniercode für die Spieler beim Briefing.
+- **`/admin-turnier dokument`** — Legt EULA, Verträge, Datenschutz oder Regeln dieses Turniers fest.
+- **`/admin-turnier erstellen`** — Erstellt ein Turnier (Entwurf, bis du es öffnest).
+- **`/admin-turnier liste`** — Alle Turniere des Servers.
+- **`/admin-turnier partie beenden`** — Beendet das Spiel: iYokai AC hält an.
+- **`/admin-turnier partie entscheiden`** — Entscheidet ein Ergebnis als Moderator (mit schriftlicher Begründung).
+- **`/admin-turnier partie erstellen`** — Erstellt ein Spiel mit den erwarteten Spielern.
+- **`/admin-turnier partie erzeugen`** — Erstellt die Spiele aus den Anmeldungen: Jeder gegen jeden oder K.-o.
+- **`/admin-turnier partie starten`** — Startet das Spiel: nur wenn alle zugestimmt haben.
+- **`/admin-turnier partie urteile`** — Die Urteile eines Spiels (Verdächtige zuerst).
+- **`/admin-turnier rangliste`** — Veröffentlicht die Live-Rangliste in diesem Kanal (bei jedem Ergebnis aktualisiert).
+- **`/admin-turnier schließen`** — Schließt das Turnier.
+- **`/admin-turnier öffnen`** — Öffnet das Turnier: Spieler können sich anmelden.
+
 ## admin-sprachkanäle
 
 - **`/admin-sprachkanäle einrichtung`** — Konfiguriert den Generator-Kanal und die Kategorie der temporären Sprachkanäle.
@@ -1170,6 +1186,20 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 - **`/ticket öffnen`** — Öffne ein Ticket (das Team auch für einen Nutzer oder aus einer Nachricht).
 - **`/ticket übergeben`** — Übergib die Übernahme an einen Kollegen.
 - **`/ticket übernehmen`** — Übernimm dieses Ticket.
+
+## turnier
+
+- **`/turnier abmelden`** — Du meldest dich von einem Turnier ab.
+- **`/turnier anfechten`** — Du fichtst ein Ergebnis an: die Moderatoren entscheiden.
+- **`/turnier anmelden`** — Du meldest dich für ein offenes Turnier an.
+- **`/turnier bestätigen`** — Du bestätigst das vom Gegner gemeldete Ergebnis.
+- **`/turnier daten`** — Sieh, was iYokai AC über dich hat: Zustimmungen, Urteile, Meldungen.
+- **`/turnier ergebnis`** — Du meldest das Ergebnis deines Spiels mit Screenshot.
+- **`/turnier liste`** — Die offenen Turniere dieses Servers.
+- **`/turnier löschen`** — Du löschst deine iYokai-AC-Urteile und -Meldungen.
+- **`/turnier rangliste`** — Die Rangliste eines Turniers.
+- **`/turnier widerrufen`** — Du widerrufst deine Zustimmung zu iYokai AC für ein Turnier.
+- **`/turnier zustimmung`** — Lies, was iYokai AC erfasst, und entscheide, ob du zustimmst.
 
 ## werkzeuge
 

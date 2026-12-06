@@ -1,8 +1,8 @@
 # Command list (English) — iYokai
 
-Generated automatically by `scripts/generate_command_list.py` on 2026-11-30 11:27 UTC from the REAL command tree. English names and descriptions are the ones Discord shows to users with the client in English (`locales/en-US/comandi.json`); the base names in the code are Italian. Regenerate after every commit that adds, removes or renames a command.
+Generated automatically by `scripts/generate_command_list.py` on 2026-12-06 07:06 UTC from the REAL command tree. English names and descriptions are the ones Discord shows to users with the client in English (`locales/en-US/comandi.json`); the base names in the code are Italian. Regenerate after every commit that adds, removes or renames a command.
 
-**Total: 1195 commands in 60 categories.**
+**Total: 1216 commands in 62 categories.**
 
 ## Admin: AI
 
@@ -644,6 +644,19 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-30 11:2
 - **`/admin-ticket-panels remove`** — Deletes a panel and its form.
 - **`/admin-ticket-panels template`** — Imports a ready-made panel template (form, reasons, answers).
 
+## Admin-torneo
+
+- **`/admin-tournament close`** — Close the tournament.
+- **`/admin-tournament code`** — Generate the tournament code to give players at the briefing.
+- **`/admin-tournament create`** — Create a tournament (stays a draft until you open it).
+- **`/admin-tournament document`** — Set EULA, contracts, privacy or rules of this tournament.
+- **`/admin-tournament list`** — All the tournaments of the server.
+- **`/admin-tournament match create`** — Create a match with the expected players.
+- **`/admin-tournament match end`** — End the match: iYokai AC stops.
+- **`/admin-tournament match start`** — Start the match: it starts only if everyone gave consent.
+- **`/admin-tournament match verdicts`** — The verdicts of a match (suspicious first).
+- **`/admin-tournament open`** — Open the tournament: players can sign up.
+
 ## Admin: temporary voice
 
 - **`/admin-voice cap`** — Sets the maximum number of temporary voice channels per category.
@@ -691,6 +704,10 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-30 11:2
 - **`/assistant`** — AI features for everyone: summaries, translations, images, characters
 - **`/bookmarks list`** — Shows your bookmarks, newest first.
 - **`/bookmarks remove`** — Removes a bookmark.
+- **`/channel reminders`** — The bot posts a reminder in this channel after the time you choose.
+- **`/channel search`** — Searches for text in the latest messages of the channel.
+- **`/channel summarize`** — Summarizes the latest messages in the channel.
+- **`/channel translate`** — Translates the latest messages in the channel into your language.
 - **`/desktop alerts`** — Turns mention and reply alerts on or off.
 - **`/desktop connect`** — Connects iYokai Desktop: type the short code the program shows.
 - **`/desktop devices`** — The devices connected to iYokai Desktop: view and disconnect them.
@@ -1280,6 +1297,16 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-11-30 11:2
 - **`/ticket reply`** — Replies to the user of this ModMail conversation.
 - **`/ticket reset-cooldown`** — Remove a user's cooldown between tickets.
 - **`/ticket transcript`** — Get the transcript without closing the ticket.
+
+## Torneo
+
+- **`/tournament consent`** — Read what iYokai AC collects and decide whether to accept.
+- **`/tournament data`** — See what iYokai AC holds about you: consents, verdicts, reports.
+- **`/tournament delete`** — Delete your iYokai AC verdicts and reports.
+- **`/tournament join`** — Sign up for an open tournament.
+- **`/tournament list`** — The open tournaments of this server.
+- **`/tournament revoke`** — Revoke your consent to iYokai AC for a tournament.
+- **`/tournament withdraw`** — Withdraw from a tournament.
 
 ## Utility
 
