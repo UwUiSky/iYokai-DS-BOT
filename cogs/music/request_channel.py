@@ -3,9 +3,9 @@ cogs/music/request_channel.py
 =============================
 Canale delle richieste musicali: chi scrive un titolo, un link o allega un
 file audio nel canale lo mette in coda; un messaggio "player" sempre
-aggiornato ha i bottoni pausa, salta, stop, mescola, ripeti. Nessun ruolo
-DJ e nessun voto (scelta dell'owner): vale la regola di tutti i comandi
-musicali, cioè essere nel canale vocale del player.
+aggiornato ha i bottoni pausa, salta, stop, mescola, ripeti. I bottoni hanno
+le stesse regole dei comandi (D102): pausa, stop, mescola e ripeti seguono la
+modalità DJ; «salta» passa dal voto di `/music skip`.
 Funzioni coperte: SPEC §23 (NF-19), M 8.19, catalogo MUS-009, MUS-089 (canale richieste con messaggio player), MUS-085 (bottone preferito)
 Dipende da: cogs/music/player.py (MusicCog.accoda, ricerca del worker),
 core/music_request_logic.py, core/repositories/music_request_repo.py.
@@ -302,8 +302,11 @@ class MusicRequestCog(CogConGruppi, commands.Cog):
         if musica is None or interaction.guild is None:
             await interaction.response.send_message(await testo_per(interaction, "soundboard_la_musica_non_disponibile_ora"), ephemeral=True)
             return
-        player = await musica._giocatore_attivo(interaction)
+        # D102: pausa, stop, mescola e ripeti sono dei DJ come i comandi; «salta» passa dal voto di `/music skip`.
+        player = await musica._giocatore_attivo(interaction, dj=azione in AZIONI_DJ)
         if player is None:
+            return
+        if azione == "salta" and player.playing and not await musica.voto_per_saltare(interaction, player):
             return
         await interaction.response.defer(ephemeral=True)
         if azione == "preferito":  # MUS-085: tocca la playlist di chi preme, non il player
@@ -405,6 +408,9 @@ class MusicRequestCog(CogConGruppi, commands.Cog):
             return None
         worker_guild = assegnazione[1].get_guild(guild_id)
         return getattr(worker_guild, "voice_client", None)
+
+
+AZIONI_DJ = frozenset({"pausa", "stop", "mescola", "ripeti"})
 
 
 async def esegui_azione(player, azione: str, lingua: str = "it") -> str:

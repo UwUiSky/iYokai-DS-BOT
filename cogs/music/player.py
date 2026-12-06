@@ -938,6 +938,29 @@ class MusicCog(CogConGruppi, commands.Cog):
             await player.play(prossima)
         return True
 
+    async def voto_per_saltare(self, interaction: discord.Interaction, player) -> bool:
+        """MUS-052: vero se si può saltare subito; se serve il voto lo registra, risponde e dà False.
+        Condiviso da `/music skip` e dal bottone «Salta» del canale richieste (D102)."""
+        # MUS-052: chi ha messo il brano, i DJ e lo staff saltano subito; gli altri votano
+        impostazioni = await load_music_settings(db, interaction.guild.id)
+        corrente = getattr(player, "current", None)
+        if requester_of(corrente) != interaction.user.id and not await self.privilegi(interaction, impostazioni):
+            canale = getattr(player, "channel", None) or getattr(interaction.user.voice, "channel", None)
+            chiave_voti = (interaction.guild.id, getattr(canale, "id", 0))
+            voti = self.voti_salto.setdefault(chiave_voti, VotiSalto())
+            esito = voti.vota(
+                id(corrente), interaction.user.id, self.ascoltatori_umani(canale), impostazioni.skip_vote_percent
+            )
+            if not esito.raggiunto:
+                chiave = "music_voto_gia_dato" if esito.gia_votato else "music_voto_registrato"
+                await interaction.response.send_message(
+                    await testo_per(interaction, chiave, pubblica=True, voti=esito.voti, necessari=esito.necessari),
+                    allowed_mentions=discord.AllowedMentions.none(),
+                )
+                return False
+            voti.azzera()
+        return True
+
     @comando_di_gruppo("music", nome="skip", descrizione="Salta la traccia in riproduzione.")
     async def skip(self, interaction: discord.Interaction) -> None:
         if not await self.controlli_base(interaction):
@@ -957,24 +980,8 @@ class MusicCog(CogConGruppi, commands.Cog):
             )
             return
 
-        # MUS-052: chi ha messo il brano, i DJ e lo staff saltano subito; gli altri votano
-        impostazioni = await load_music_settings(db, interaction.guild.id)
-        corrente = getattr(player, "current", None)
-        if requester_of(corrente) != interaction.user.id and not await self.privilegi(interaction, impostazioni):
-            canale = getattr(player, "channel", None) or getattr(interaction.user.voice, "channel", None)
-            chiave_voti = (interaction.guild.id, getattr(canale, "id", 0))
-            voti = self.voti_salto.setdefault(chiave_voti, VotiSalto())
-            esito = voti.vota(
-                id(corrente), interaction.user.id, self.ascoltatori_umani(canale), impostazioni.skip_vote_percent
-            )
-            if not esito.raggiunto:
-                chiave = "music_voto_gia_dato" if esito.gia_votato else "music_voto_registrato"
-                await interaction.response.send_message(
-                    await testo_per(interaction, chiave, pubblica=True, voti=esito.voti, necessari=esito.necessari),
-                    allowed_mentions=discord.AllowedMentions.none(),
-                )
-                return
-            voti.azzera()
+        if not await self.voto_per_saltare(interaction, player):
+            return
 
         await interaction.response.defer()  # M 8.16: Lavalink puo' metterci piu' di 3 secondi
         await player.skip()

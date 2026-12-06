@@ -4,6 +4,7 @@
 23/11/2026 · ramo `feat/r7mus` · migrazione 0731 (giro r7mus, issue #126)
 
 ## In corso
+- Giro MU1 (issue #171, ramo fix/musica-caccia): voce 1 fatta. Prossima: voce 2 (nonstop dj=True). Test in `tests/test_music_caccia171.py`.
 - Giro r7mus FATTO (non unito, nessun push): MUS-018, 015, 017 (D111, D115; migrazione 0731). Prossimo: prove live (VERIFICA_LIVE «r7mus»);
   smoke dall'orchestratore. `/owner` pesa vicino a 7,5k: niente altri comandi owner senza controllare.
 - Giro r6mus FATTO (non unito): MUS-013, 022-026, 028, 033, 034, 046, 051, 052, 053, 061.
