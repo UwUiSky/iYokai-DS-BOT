@@ -1,7 +1,14 @@
 # Memoria di dev-core
 
 ## Aggiornata
-30/11/2026 · ramo `feat/prefissi` · più prefissi per server (#167). Prima, 24/11: `feat/riordino` · riordino dei comandi per famiglie e 10 comandi diretti (D137, #122). Prima: r1infra, r1premium.
+06/12/2026 · ramo `feat/auto-installazione` (blocco AU, #108): vedi sotto. Prima: 30/11/2026 · ramo `feat/prefissi` · più prefissi per server (#167). Prima, 24/11: `feat/riordino` · riordino dei comandi per famiglie e 10 comandi diretti (D137, #122). Prima: r1infra, r1premium.
+
+## Blocco AU (installazione automatica) — 06/12/2026, ramo feat/auto-installazione, DB iyokai_wauto
+Scheda `.claude/schede/AU_auto_installazione.md`. D161, migrazione 0990 (`bot_valori`). Tutte le 5 voci fatte, un commit ciascuna.
+- 1 `clip_servizio.id_archivio()` / `prepara_archivio` / `avvia_preparazione` (main.py, dopo retention_worker; solo leader): il .env vince, poi ID in `bot_valori`, poi crea `archivio-clip` privato. 2 `core/cartelle.py` (`crea_cartelle` in `main()`). 3 `scripts/installa.sh` + `scripts/prepara_env.py` (mai sovrascrive il .env, segreti nostri generati, 600). 4 `costruisci.ps1` scarica ffmpeg (rilascio autobuild-2026-12-05-12-43, zip n8.1.4 win64 gpl, SHA-256 calcolato sul file scaricato). 5 `avvia.ps1 -Installa`.
+- Test: test_clip_archivio_auto, test_cartelle_auto, test_installa_server, test_desktop_ffmpeg_costruzione, test_avvia_script, test_desktop_clip_api, test_data_registry, test_migrations: verdi. Smoke da fare dopo il merge.
+- Trappole: i test del Desktop ora patchano `servizio.config_bot` (non `api.config_bot`); in questa macchina PostgreSQL va acceso (`service postgresql start`); niente shellcheck/pwsh qui: gli script PowerShell non sono eseguiti, solo letti da test.
+- Resta all'owner: prova su Debian pulito (AU-INSTALLA), canale creato (AU-ARCHIVIO), Windows (AU-WINDOWS); token, OWNER_ID, MAIN_GUILD_ID.
 
 ## In corso (30/11/2026, ramo `feat/prefissi`, blocco E2, #167)
 - FATTO: più prefissi per server. `!` vale sempre; un solo extra in `guild_config.prefix` (1-5 simboli, `/` da solo no). Punto unico `prefissi_server` / `prefisso_extra` / `imposta_prefisso` in `core/alias_servizio.py`; logica in `core/alias_comandi.py` (`trova_prefisso` = vince il più lungo). Alias, tag, `/admin-bot alias prefisso`, `/admin-messaggi-tag prefisso`, setup guidato aggiornati; 10 lingue; D146 e VERIFICA_LIVE (`D146-PREFISSI`); cricchetto `tests/test_prefissi_cricchetto.py`.
