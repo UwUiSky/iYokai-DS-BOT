@@ -5,7 +5,7 @@ Le impostazioni sul PC: indirizzo del servizio iYokai, ID dell'applicazione dell
 tasti rapidi, avvisi già letti, ultimo avviso visto. Il codice personale sta nel deposito delle credenziali del sistema (Windows, macOS) se la libreria
 `keyring` c'è; se non c'è, o se il deposito non risponde, in un file a parte leggibile solo dalla persona: un codice
 trovato nel file viene spostato nel deposito alla prima lettura. Nessun segreto nel programma.
-Funzioni coperte: SPEC D.1
+Funzioni coperte: SPEC D.1, D.14
 """
 
 from __future__ import annotations
@@ -26,6 +26,10 @@ TEMI = ("sistema", "chiaro", "scuro")
 MAX_LETTI = 500  # quanti avvisi letti si ricordano (i più recenti)
 TASTI_PREDEFINITI = {"apri": "Ctrl+Alt+I", "traduci": "Ctrl+Alt+T"}
 _TASTO = re.compile(r"^[A-Za-z0-9+_ ]{1,40}$")
+MAX_COMANDI_PREFERITI = 50
+MAX_COMANDI_RECENTI = 15
+_PERCORSO_COMANDO = re.compile(r"^[\w\- ]{1,120}$")  # «gruppo sotto-gruppo comando»: parole e trattini
+FLAG = ("non_disturbare", "avvio_con_windows", "incolla_discord")
 
 
 def lingua_base(lingua: str | None) -> str:
@@ -133,8 +137,47 @@ class Impostazioni:
         return self._dati().get(chiave) is True
 
     def imposta_flag(self, chiave: str, valore: bool) -> None:
-        assert chiave in ("non_disturbare", "avvio_con_windows"), chiave
+        assert chiave in FLAG, chiave
         self._salva({**self._dati(), chiave: bool(valore)})
+
+    # ------------------------------------------------ comandi: preferiti, recenti, ultimo server
+    def _elenco_comandi(self, chiave: str, massimo: int) -> list[str]:
+        valore = self._dati().get(chiave)
+        pulito = [p for p in valore if isinstance(p, str) and _PERCORSO_COMANDO.match(p)] if isinstance(valore, list) else []
+        return list(dict.fromkeys(pulito))[:massimo]
+
+    def comandi_preferiti(self) -> list[str]:
+        return self._elenco_comandi("comandi_preferiti", MAX_COMANDI_PREFERITI)
+
+    def imposta_comando_preferito(self, percorso: str, acceso: bool) -> None:
+        """Aggiunge o toglie un comando dai preferiti (al massimo 50). Errori: `comando_non_valido`, `preferiti_pieni`."""
+        if not _PERCORSO_COMANDO.match(percorso or ""):
+            raise ErroreImpostazioni("comando_non_valido")
+        elenco = [p for p in self.comandi_preferiti() if p != percorso]
+        if acceso:
+            if len(elenco) >= MAX_COMANDI_PREFERITI:
+                raise ErroreImpostazioni("preferiti_pieni")
+            elenco.append(percorso)
+        self._salva({**self._dati(), "comandi_preferiti": elenco})
+
+    def comandi_recenti(self) -> list[str]:
+        """I comandi copiati o incollati da ultimo, il più recente per primo."""
+        return self._elenco_comandi("comandi_recenti", MAX_COMANDI_RECENTI)
+
+    def segna_comando_recente(self, percorso: str) -> None:
+        if not _PERCORSO_COMANDO.match(percorso or ""):
+            raise ErroreImpostazioni("comando_non_valido")
+        elenco = [percorso] + [p for p in self.comandi_recenti() if p != percorso]
+        self._salva({**self._dati(), "comandi_recenti": elenco[:MAX_COMANDI_RECENTI]})
+
+    def ultimo_server_comandi(self) -> str | None:
+        valore = self._dati().get("comandi_server")
+        return valore if isinstance(valore, str) and _ID.match(valore) else None
+
+    def imposta_ultimo_server_comandi(self, server: str) -> None:
+        if not _ID.match(str(server)):
+            raise ErroreImpostazioni("server_non_valido")
+        self._salva({**self._dati(), "comandi_server": str(server)})
 
     def tasti(self) -> dict[str, str]:
         """I tasti rapidi (`apri`, `traduci`) come testo («Ctrl+Alt+T»); quelli mancanti o storti tornano predefiniti."""

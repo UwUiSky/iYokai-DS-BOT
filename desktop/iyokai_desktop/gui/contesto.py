@@ -17,6 +17,7 @@ from ..impostazioni import lingua_base
 from ..libreria import Programma
 from ..notifiche import canale_dall_avviso
 from ..testi import Testi
+from .incolla import IncollaInDiscord
 
 CODICI_DA_RICOLLEGARE = ("token_non_valido", "token_revocato")
 
@@ -41,12 +42,13 @@ class Contesto(QObject):
     nuovo_avviso = Signal(object)  # un evento arrivato dal servizio mentre il programma è aperto
     guarda_streamer = Signal(str, str)  # (piattaforma, canale): apri il lettore (dalla notifica o dagli avvisi)
 
-    def __init__(self, programma: Programma, esecutore, appunti=None) -> None:
+    def __init__(self, programma: Programma, esecutore, appunti=None, incollatore=None) -> None:
         super().__init__()
         self.programma = programma
         self.imp = programma.imp
         self.esecutore = esecutore
         self.appunti = appunti or Appunti()
+        self.incollatore = incollatore or IncollaInDiscord()  # «Incolla in Discord»: solo Ctrl+V, mai Invio
         self.testi = Testi(self.imp.lingua())
         self.non_letti = 0
         esecutore.su_errore_non_gestito = self.mostra_errore

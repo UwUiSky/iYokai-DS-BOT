@@ -4,7 +4,7 @@ desktop/iyokai_desktop/servizio.py
 Chiamate al servizio iYokai con il codice del dispositivo (`Authorization: Bearer`; solo l'accoppiamento non ne ha).
 Solo https (http sul proprio PC), risposte al massimo di 1 MB, nessun reindirizzamento seguito, nessun invio del codice
 altrove.
-Funzioni coperte: SPEC D.1, D.5-D.10, D.13
+Funzioni coperte: SPEC D.1, D.5-D.10, D.13, D.14
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ import urllib.request
 from .impostazioni import indirizzo_valido
 
 MAX_RISPOSTA = 1024 * 1024
+MAX_RISPOSTA_INDICE = 4 * 1024 * 1024  # l'indice dei comandi e la wiki: ~1000 comandi (il bot ne tiene la metà)
 TEMPO_MASSIMO = 30
 MAX_ANTEPRIMA = 512 * 1024  # un'immagine d'anteprima di una diretta
 SITI_ANTEPRIMA = ("jtvnw.net", "twitch.tv", "kick.com")
@@ -66,7 +67,7 @@ class Servizio:
 
     def _chiama(
         self, metodo: str, percorso: str, query: dict | None = None, corpo: dict | None = None, pubblico: bool = False,
-        extra: dict | None = None, ricevute: dict | None = None,
+        extra: dict | None = None, ricevute: dict | None = None, massimo: int = MAX_RISPOSTA,
     ):
         """`extra`: intestazioni in più. `ricevute`: se c'è, ci si scrive l'ETag della risposta."""
         url = self.base + percorso + ("?" + urllib.parse.urlencode({k: v for k, v in query.items() if v is not None}) if query else "")
@@ -81,7 +82,7 @@ class Servizio:
         richiesta = urllib.request.Request(url, data=dati, method=metodo, headers=intestazioni)
         try:
             with self._apri(richiesta, TEMPO_MASSIMO + float(query.get("attesa", 0) if query else 0)) as risposta:
-                grezzo = risposta.read(MAX_RISPOSTA + 1)
+                grezzo = risposta.read(massimo + 1)
                 if ricevute is not None:
                     ricevute["etag"] = risposta.headers.get("ETag") if getattr(risposta, "headers", None) else None
         except urllib.error.HTTPError as errore:
@@ -94,7 +95,7 @@ class Servizio:
             raise ErroreServizio(str(codice), stato, extra if isinstance(extra, dict) else {}) from None
         except (urllib.error.URLError, OSError, TimeoutError):
             raise ErroreServizio("rete_non_raggiungibile") from None
-        if len(grezzo) > MAX_RISPOSTA:
+        if len(grezzo) > massimo:
             raise ErroreServizio("risposta_troppo_grande")
         try:
             risultato = json.loads(grezzo)
@@ -192,3 +193,23 @@ class Servizio:
     def streamer_guarda(self, piattaforma: str, canale: str) -> dict:
         """`pagina` (la pagina nostra del pannello da aprire) e `apri` (il canale sul sito della piattaforma)."""
         return self._chiama("GET", "/api/desktop/streamer/guarda", {"piattaforma": piattaforma, "canale": canale})
+
+    # ------------------------------------------------ indice dei comandi e wiki (D159)
+    def _con_etag(self, percorso: str, query: dict, etag: str | None) -> tuple[dict | None, str | None]:
+        """(dati, etag). Con l'ETag di prima il servizio può dire «non cambiato»: i dati sono None e si tiene la copia in mano."""
+        ricevute: dict = {}
+        try:
+            dati = self._chiama("GET", percorso, query, extra={"If-None-Match": etag} if etag else None, ricevute=ricevute, massimo=MAX_RISPOSTA_INDICE)
+        except ErroreServizio as errore:
+            if errore.stato == 304:
+                return None, etag
+            raise
+        return dati, ricevute.get("etag")
+
+    def comandi(self, server: int | str, canale: int | str | None = None, lingua: str | None = None, etag: str | None = None) -> tuple[dict | None, str | None]:
+        """L'indice dei comandi per questa persona nel server (e nel canale, se dato): `puoi` o i `motivi` per ognuno."""
+        return self._con_etag("/api/desktop/comandi", {"server": server, "canale": canale, "lingua": lingua}, etag)
+
+    def wiki(self, lingua: str | None = None, etag: str | None = None) -> tuple[dict | None, str | None]:
+        """Le pagine della wiki nella lingua (una per comando)."""
+        return self._con_etag("/api/desktop/wiki", {"lingua": lingua}, etag)
