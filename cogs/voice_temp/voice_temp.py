@@ -1394,7 +1394,8 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
         await _registra(guild, await testo_guild(guild, "voicetemp_log_scorta", utente=member.mention, canale=channel.mention), config)
         return True
 
-    async def _cleanup_tracked_channel(self, guild: discord.Guild, channel_id: int) -> None:
+    @staticmethod
+    async def _cleanup_tracked_channel(guild: discord.Guild, channel_id: int) -> None:
         channel = guild.get_channel(channel_id)
         if channel is None:
             await voice_temp_repo.unregister_channel(channel_id)
@@ -1419,17 +1420,8 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
             await member.move_to(channel, reason="Vocale temporaneo automatico")
         except (discord.Forbidden, discord.HTTPException):
             logger.warning("Canale temporaneo creato ma impossibile spostare %s", member.id)
-            if channel.members:
-                return
-            # Nessuno è dentro e nessuno ci entrerà: il canale appena creato si toglie.
-            try:
-                await channel.delete(reason="Vocale temporaneo creato ma utente non spostato")
-            except discord.NotFound:
-                pass
-            except discord.HTTPException:
-                logger.warning("Vocale temporaneo %s non cancellato dopo lo spostamento fallito.", channel.id)
-                return
-            await voice_temp_repo.unregister_channel(channel.id)
+            # Nessuno è dentro e nessuno ci entrerà: il canale appena creato si toglie (se è ancora vuoto).
+            await VoiceTempCog._cleanup_tracked_channel(channel.guild, channel.id)
 
     async def handle_vocale_vuoto(self, guild_id: int, user_id: int, payload: dict) -> None:
         """Scheduler: toglie il vocale nato dal bottone se è ancora vuoto. Se solleva, lo scheduler riprova."""

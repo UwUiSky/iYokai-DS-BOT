@@ -162,11 +162,8 @@ AMMESSE: dict[str, list[str]] = {
         "utente bloccato"
     ],
     "cogs/tickets/tickets.py": [
-        "Chiuso per inattività",
         "Chiusura di massa",
         "Chiusura di massa di {user}",
-        "L'utente ha lasciato il server",
-        "Nessuna risposta alla richiesta di chiusura",
         "Presa in carico del ticket",
         "Primo messaggio del ticket",
         "Riserva: canale non modificabile",
@@ -174,8 +171,6 @@ AMMESSE: dict[str, list[str]] = {
         "Ticket ancora aperto",
         "Ticket aperto da {user}",
         "Ticket chiuso da {user}",
-        "Ticket chiuso per inattività",
-        "Ticket chiuso: l'utente ha lasciato il server",
         "Ticket di nuovo a tutto lo staff",
         "Ticket doppio: l'utente ne ha già uno aperto",
         "Ticket eliminato da {user}",
