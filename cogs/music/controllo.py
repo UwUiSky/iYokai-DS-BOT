@@ -190,14 +190,24 @@ class MusicControlloCog(CogConGruppi, commands.Cog):
         trovato = await self._brano_della_coda(interaction, posizione)
         if trovato is None:
             return
-        _musica, player, indice, traccia, _ = trovato
+        _musica, player, _indice, traccia, _ = trovato
         await interaction.response.defer()  # Lavalink può metterci più di 3 secondi
-        riordina_coda(player, sposta_elemento(list(player.queue), indice, 0))
-        if getattr(player, "playing", False):
-            await player.skip()
-        else:
-            prossima = await player.queue.get_wait()
-            await player.play(prossima)
+        canale_id = getattr(getattr(player, "channel", None), "id", 0)
+        async with musica.blocco_canale(interaction.guild.id, canale_id):
+            # Dopo il defer la coda può essere cambiata: il brano si ritrova per identità, non per posizione.
+            elementi = list(player.queue)
+            indice = next((n for n, x in enumerate(elementi) if x is traccia), None)
+            if indice is None:
+                await interaction.followup.send(
+                    await testo_per(interaction, "music_coda_posizione_non_valida", lunghezza=len(elementi)), ephemeral=True
+                )
+                return
+            riordina_coda(player, sposta_elemento(elementi, indice, 0))
+            if getattr(player, "playing", False):
+                await player.skip()
+            else:
+                prossima = await player.queue.get_wait()
+                await player.play(prossima)
         await interaction.followup.send(
             await testo_per(interaction, "music_coda_subito", pubblica=True, titolo=truncate_title(traccia.title, 150)),
             allowed_mentions=NESSUNA_MENZIONE,

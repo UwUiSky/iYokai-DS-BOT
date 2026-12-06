@@ -1727,26 +1727,28 @@ class MusicCog(CogConGruppi, commands.Cog):
         player = await self._giocatore_attivo(interaction, dj=True)
         if player is None:
             return
-        storico = player.queue.history
-        posizione = (
-            previous_track_position(len(storico), player.current is not None)
-            if storico is not None
-            else None
-        )
-        if posizione is None:
-            await interaction.response.send_message(
-                await testo_per(interaction, "player_non_un_brano_precedente"), ephemeral=True
+        await interaction.response.defer()  # la posizione si legge dopo: nel frattempo la coda può cambiare
+        canale_id = getattr(getattr(player, "channel", None), "id", 0)
+        async with self.blocco_canale(interaction.guild.id, canale_id):
+            storico = player.queue.history
+            posizione = (
+                previous_track_position(len(storico), player.current is not None)
+                if storico is not None
+                else None
             )
-            return
-        precedente = storico[posizione]
-        await interaction.response.defer()
-        if player.current is not None:
-            # il brano in corso torna in cima alla coda e lascia lo storico: cosi' il
-            # precedente di "precedente" e' ancora il brano prima, senza avanti-indietro
-            player.queue.put_at(0, player.current)
-            storico.delete(len(storico) - 1)
-        # add_history=False: il brano ripreso e' gia' (o torna a essere) l'ultimo dello storico
-        await player.play(precedente, add_history=False)
+            if posizione is None:
+                await interaction.followup.send(
+                    await testo_per(interaction, "player_non_un_brano_precedente"), ephemeral=True
+                )
+                return
+            precedente = storico[posizione]
+            if player.current is not None:
+                # il brano in corso torna in cima alla coda e lascia lo storico: cosi' il
+                # precedente di "precedente" e' ancora il brano prima, senza avanti-indietro
+                player.queue.put_at(0, player.current)
+                storico.delete(len(storico) - 1)
+            # add_history=False: il brano ripreso e' gia' (o torna a essere) l'ultimo dello storico
+            await player.play(precedente, add_history=False)
         await interaction.followup.send(await testo_per(interaction, "player_torno", pubblica=True, v1=truncate_title(precedente.title, 150)))
 
     @comando_di_gruppo("music", nome="history", descrizione="Mostra gli ultimi brani già suonati.")

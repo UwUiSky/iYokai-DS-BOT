@@ -235,7 +235,7 @@ async def test_previous_senza_storico_lo_dice(monkeypatch):
     cog = _cog(player, monkeypatch)
     i = _Interazione()
     await cog.previous.callback(cog, i)
-    assert "precedente" in i.response.inviati[0]
+    assert "precedente" in i.followup.inviati[0]
     player.play.assert_not_called()
 
 

@@ -282,3 +282,57 @@ async def test_worker_spostato_dove_c_e_un_altro_bot_viene_scollegato():
     with patch.object(modulo, "music_session_repo", _Repo(False)):
         await handle_worker_voice_update(SimpleNamespace(), bot, membro, stato(11), stato(22))
     assert scollegati == [1]
+
+
+# ---------------------------------------------------------------- voce 7
+@pytest.mark.asyncio
+async def test_subito_ritrova_il_brano_dopo_il_defer(monkeypatch):
+    a, b, c = _t("A", 1), _t("B", 1), _t("C", 1)
+    player = _player_richieste([a, b, c])
+    ctl, _m, i = _prepara(player, monkeypatch, utente=_Persona(1, staff=True))
+    antica = i.response.defer
+
+    async def defer_con_modifica(**kw):  # mentre si aspetta, un altro toglie A: B passa in testa
+        await antica(**kw)
+        player.queue.tracce.remove(a)
+
+    i.response.defer = defer_con_modifica
+    await ctl.coda_subito.callback(ctl, i, posizione=2)  # voleva B
+    assert [t.title for t in player.queue] == ["B", "C"]
+    assert "B" in i.followup.inviati[0] or i.followup.inviati
+
+
+@pytest.mark.asyncio
+async def test_subito_con_brano_sparito_non_va_in_errore(monkeypatch):
+    a, b = _t("A", 1), _t("B", 1)
+    player = _player_richieste([a, b])
+    ctl, _m, i = _prepara(player, monkeypatch, utente=_Persona(1, staff=True))
+    antica = i.response.defer
+
+    async def defer_con_modifica(**kw):
+        await antica(**kw)
+        player.queue.tracce.remove(b)
+
+    i.response.defer = defer_con_modifica
+    await ctl.coda_subito.callback(ctl, i, posizione=2)  # B sparisce: niente IndexError, niente salto
+    player.skip.assert_not_called()
+    assert [t.title for t in player.queue] == ["A"] and i.followup.inviati
+
+
+@pytest.mark.asyncio
+async def test_previous_legge_lo_storico_dopo_il_defer(monkeypatch):
+    p1 = _t("P1", 1)
+    player = _player_richieste([], corrente=_t("ora", 1))
+    player.queue.history.extend([p1, player.current])
+    player.queue.put_at = lambda n, x: player.queue.tracce.insert(n, x)
+    _c, musica, i = _prepara(player, monkeypatch)
+    antica = i.response.defer
+
+    async def defer_con_modifica(**kw):  # lo storico si svuota mentre si aspetta
+        await antica(**kw)
+        player.queue.history.clear()
+
+    i.response.defer = defer_con_modifica
+    await musica.previous.callback(musica, i)  # prima: IndexError; ora: messaggio, nessuna riproduzione
+    player.play.assert_not_called()
+    assert i.followup.inviati
