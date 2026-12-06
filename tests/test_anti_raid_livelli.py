@@ -157,3 +157,24 @@ async def test_status_mostra_il_livello(cog):
         i.response.send_message.call_args.kwargs
     )
     assert "allerta" in testo.lower()
+
+
+async def test_due_ingressi_insieme_non_sono_entrambi_il_primo_del_raid(cog, server, orologio, monkeypatch):
+    """MOD1 voce 9: con «livello al raid» (c'è un await) il primo del raid è uno solo."""
+    import asyncio
+
+    chiamate = []
+
+    async def lenta(*args, **kwargs):
+        chiamate.append(1)
+        await asyncio.sleep(0.3)  # il secondo ingresso arriva mentre il primo aspetta
+
+    await cog.livello.callback(cog, _interazione(), None, 4, _scelta("alto"))
+    monkeypatch.setattr(cog, "_livello_al_raid", lenta)
+    for n in range(2):
+        await cog.on_member_join(_ingresso(server, 700 + n))
+    await asyncio.gather(
+        cog.on_member_join(_ingresso(server, 710)),
+        cog.on_member_join(_ingresso(server, 711)),
+    )
+    assert len(chiamate) == 1
