@@ -47,14 +47,14 @@ _VOCI: dict[str, tuple[str, ...]] = {
         "GET /invito/{slug}", "GET /stats/{guild_id}", "GET /n/{guild_id}", "GET /c/{slug}", "GET /tela/{guild_id}",
         "GET /tela/{guild_id}/immagine.png", "GET /attivita/radio", "GET /attivita/radio/stato", "GET /modelli",
         "GET /join/{nome}", "GET /join/{nome}/accedi", "GET /join/{nome}/colori.css", "GET /verifica/{token}",
-        "POST /verifica/{token}",
+        "POST /verifica/{token}", "GET /clip/{codice}",
     ),
     SESSIONE: (
         "GET /miei-dati", "POST /miei-dati", "GET /miei-inviti", "POST /miei-inviti",
         "GET /istantanea/{segreto}", "POST /join/{nome}/avvia", "GET /ruoli-collegati", "POST /ruoli-collegati/avvia",
         "POST /ruoli-collegati/verifica/avvia", "POST /ruoli-collegati/verifica/scollega",
         "POST /ruoli-collegati/connessioni/avvia", "POST /ruoli-collegati/connessioni/dimentica",
-        "GET /hub", "POST /hub/preferiti", "POST /hub/canale", "GET /hub/guarda/{piattaforma}/{canale}", "GET /hub/griglia",
+        "POST /clip/{codice}/rimuovi", "GET /hub", "POST /hub/preferiti", "POST /hub/canale", "GET /hub/guarda/{piattaforma}/{canale}", "GET /hub/griglia",
         "GET /ruoli-collegati/twitch", "GET /ruoli-collegati/discord", "POST /ruoli-collegati/scollega",
         "GET /premium", "POST /premium/patreon/collega", "POST /premium/patreon/scollega", "POST /premium/patreon/sposta",
     ),
@@ -71,6 +71,9 @@ _VOCI: dict[str, tuple[str, ...]] = {
         "GET /api/desktop/streamer", "GET /api/desktop/streamer/categorie", "GET /api/desktop/streamer/cerca",
         "GET /api/desktop/streamer/preferiti", "POST /api/desktop/streamer/preferiti", "DELETE /api/desktop/streamer/preferiti",
         "GET /api/desktop/streamer/guarda",
+        "GET /api/desktop/clip", "POST /api/desktop/clip", "GET /api/desktop/clip/destinazioni",
+        "GET /api/desktop/clip/social", "DELETE /api/desktop/clip/social/{id}",
+        "POST /api/desktop/clip/{id}/condividi", "DELETE /api/desktop/clip/{id}",
         "POST /api/desktop/accoppia", "GET /api/desktop/accoppia/{id}",  # senza token: ognuna ha i limiti per indirizzo
     ),
     # Solo admin: ruoli del bot, moduli (accendere e spegnere), marchio, aspetto, permessi, lingua, chi usa il
