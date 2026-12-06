@@ -128,3 +128,18 @@ async def test_senza_puntata_e_timeout_perde_chi_deve_muovere(r):
     await v2._accetta(_i(b))
     await v2.on_timeout()
     assert v2.fase == "fine"
+
+
+@pytest.mark.asyncio
+async def test_le_due_puntate_si_aprono_nella_stessa_transazione(r):
+    """EC1-5: stessa scadenza per le due righe (una transazione sola) e fine partita pagata insieme."""
+    await r.lev.add_coins(G, 1, 100)
+    await r.lev.add_coins(G, 2, 100)
+    a, b = fake_member(1), fake_member(2)
+    v = TavoloView("tris", G, a, b, 40, "coin")
+    await v._accetta(_i(b))
+    assert await r.pool.fetchval("SELECT count(DISTINCT scade_at) FROM economia_partite_aperte WHERE guild_id = $1", G) == 1
+    assert await r.pool.fetchval("SELECT count(*) FROM economia_partite_aperte WHERE guild_id = $1", G) == 2
+    await v._fine(None, 1)
+    assert [(await r.lev.get_totals(G, u)).coins_total for u in (1, 2)] == [140, 60]
+    assert await r.pool.fetchval("SELECT count(*) FROM economia_partite_aperte WHERE guild_id = $1", G) == 0
