@@ -5,8 +5,8 @@ L'interfaccia che iYokai Desktop chiama (SPEC D.1, D.5-D.10): `Authorization: Be
 token è del programma e si conserva solo come impronta), limite di richieste per token e per indirizzo, corpo al
 massimo di 8 KB. Ogni rotta dichiara l'ambito che serve (`base`, `staff`) e le uniche rotte senza token sono quelle
 dell'accoppiamento con codice breve. Ciò che il programma vede passa dai permessi veri della persona nel server.
-Funzioni coperte: SPEC D.1, D.5-D.10 (#108)
-Dipende da: core/desktop_logic.py, core/desktop_staff.py, core/desktop_dispositivi.py, core/repositories/desktop_repo.py, core/panel_bridge.py
+Funzioni coperte: SPEC D.1, D.5-D.10, D.14 (#108)
+Dipende da: core/desktop_logic.py, core/desktop_comandi.py, core/desktop_staff.py, core/desktop_dispositivi.py, core/repositories/desktop_repo.py, core/panel_bridge.py
 """
 
 from __future__ import annotations
@@ -19,12 +19,16 @@ from datetime import datetime, timezone
 import discord
 from aiohttp import web
 
+from core import desktop_comandi
 from core import desktop_logic as logica
 from core import desktop_staff as staff
 from core import hub_streamer_servizio as hub_streamer
 from core.desktop_dispositivi import avvisa_nuovo_dispositivo
 from core.desktop_eventi import vede_il_canale
 from core.ai_testi_logic import LINGUE
+from core.bounded_cache import BoundedCache
+from core.config import config
+from core.i18n import lingua_risposta, normalizza_lingua
 from core.repositories.desktop_repo import desktop_repo
 from core.repositories.main_radio_repo import main_radio_repo
 from core.repositories.user_app_repo import user_app_repo
@@ -37,6 +41,8 @@ MAX_CORPO = 8192
 MAX_ATTESA = 20
 MAX_EVENTI = 100
 MAX_ACCOPPIAMENTI_APERTI = 500
+DURATA_CACHE_COMANDI = 30  # secondi: l'indice per persona, server, canale e lingua
+DURATA_CACHE_WIKI = 300
 VERSIONE_API = 2
 CHIAVE_UTENTE = web.RequestKey("desktop_utente", int)
 CHIAVE_DISPOSITIVO = web.RequestKey("desktop_dispositivo", int)
@@ -83,6 +89,8 @@ def registra_rotte(app: web.Application, *, bot, ip, url_pannello: str, ponte, a
     limite_streamer = LimiteFrequenza(30, 60)  # hub degli streamer (D158): per persona
     limite_cerca = LimiteFrequenza(1, 2)  # la ricerca: una ogni 2 secondi per persona
     limite_ritiro = LimiteFrequenza(30, 60)  # letture dell'esito, per indirizzo
+    limite_comandi = LimiteFrequenza(20, 60)  # indice dei comandi e wiki: costano (permessi di ogni comando), per persona
+    cache_comandi: BoundedCache = BoundedCache(max_size=200)
 
     def protetta(gestore, ambito: str = logica.AMBITO_BASE, *, conta_limite: bool = True):
         """
@@ -370,6 +378,59 @@ def registra_rotte(app: web.Application, *, bot, ip, url_pannello: str, ponte, a
         dati = hub_streamer.guarda(request.query.get("piattaforma", ""), request.query.get("canale", ""), url_pannello)
         return _json(dati) if dati else _errore(400, "dati_non_validi")
 
+    # ------------------------------------------------------------ indice dei comandi e wiki
+    async def _lingua(request: web.Request, utente: int) -> str:
+        scelta = normalizza_lingua(request.query.get("lingua")) if request.query.get("lingua") else None
+        return scelta or await lingua_risposta(None, utente)
+
+    async def _con_cache(request: web.Request, chiave: tuple, durata: int, calcola) -> web.Response:
+        """Risposta con ETag; `calcola()` solo se la cache (breve) è scaduta. Con `If-None-Match` uguale: 304."""
+        voce = cache_comandi.get(chiave)
+        if voce is None or voce[2] <= ora():
+            dati = await calcola()
+            voce = (dati, logica.etag_di(dati), ora() + durata)
+            cache_comandi.set(chiave, voce)
+        dati, etag, _ = voce
+        intestazioni = {"ETag": etag, "Cache-Control": "private, no-cache"}
+        if logica.etag_coincide(request.headers.get("If-None-Match"), etag):
+            return web.Response(status=304, headers=intestazioni)
+        return web.json_response(dati, headers=intestazioni, dumps=lambda d: json.dumps(d, ensure_ascii=False))
+
+    async def comandi(request: web.Request) -> web.Response:
+        utente = request[CHIAVE_UTENTE]
+        if not limite_comandi.consenti(str(utente)):
+            return _errore(429, "troppe_richieste")
+        try:
+            guild = bot.get_guild(int(request.query.get("server", "")))
+            canale_id = int(request.query["canale"]) if request.query.get("canale") else None
+        except ValueError:
+            return _errore(400, "dati_non_validi")
+        membro = _membro_in(guild, utente) if guild else None
+        if membro is None:
+            return _errore(404, "server_sconosciuto")  # uguale per «non esiste» e «non ci sei»
+        canale = None
+        if canale_id is not None:
+            canale = guild.get_channel_or_thread(canale_id)
+            if canale is None or not vede_il_canale(canale, membro):
+                return _errore(404, "canale_sconosciuto")
+        lingua = await _lingua(request, utente)
+        e_owner = bool(ponte.e_proprietario(utente))
+        return await _con_cache(
+            request, ("c", guild.id, utente, canale_id, lingua, e_owner), DURATA_CACHE_COMANDI,
+            lambda: desktop_comandi.elenco(bot, guild, membro, canale, lingua, e_owner=e_owner, wiki_base=config.WIKI_BASE_URL),
+        )
+
+    async def wiki(request: web.Request) -> web.Response:
+        utente = request[CHIAVE_UTENTE]
+        if not limite_comandi.consenti(str(utente)):
+            return _errore(429, "troppe_richieste")
+        lingua = await _lingua(request, utente)
+
+        async def calcola():
+            return desktop_comandi.wiki(bot, lingua, url_pannello)
+
+        return await _con_cache(request, ("w", lingua), DURATA_CACHE_WIKI, calcola)
+
     # ------------------------------------------------------------ radio (pubblica)
     async def radio(request: web.Request) -> web.Response:
         tracce, stato = await main_radio_repo.list_tracks(), await main_radio_repo.get_state()
@@ -389,6 +450,8 @@ def registra_rotte(app: web.Application, *, bot, ip, url_pannello: str, ponte, a
     app.router.add_get("/api/desktop/staff/azioni", protetta(staff_azioni, logica.AMBITO_STAFF))
     app.router.add_post("/api/desktop/staff/azione", protetta(staff_azione, logica.AMBITO_STAFF))
     app.router.add_get("/api/desktop/radio", protetta(radio))
+    app.router.add_get("/api/desktop/comandi", protetta(comandi))
+    app.router.add_get("/api/desktop/wiki", protetta(wiki))
     app.router.add_get("/api/desktop/streamer", protetta(streamer))
     app.router.add_get("/api/desktop/streamer/categorie", protetta(streamer_categorie))
     app.router.add_get("/api/desktop/streamer/cerca", protetta(streamer_cerca))

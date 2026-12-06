@@ -71,6 +71,7 @@ _VOCI: dict[str, tuple[str, ...]] = {
         "GET /api/desktop/streamer", "GET /api/desktop/streamer/categorie", "GET /api/desktop/streamer/cerca",
         "GET /api/desktop/streamer/preferiti", "POST /api/desktop/streamer/preferiti", "DELETE /api/desktop/streamer/preferiti",
         "GET /api/desktop/streamer/guarda",
+        "GET /api/desktop/comandi", "GET /api/desktop/wiki",
         "POST /api/desktop/accoppia", "GET /api/desktop/accoppia/{id}",  # senza token: ognuna ha i limiti per indirizzo
     ),
     # Solo admin: ruoli del bot, moduli (accendere e spegnere), marchio, aspetto, permessi, lingua, chi usa il

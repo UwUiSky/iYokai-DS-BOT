@@ -19,7 +19,7 @@ import functools
 import logging
 import time
 from collections.abc import Awaitable, Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import quote, urlparse
 
@@ -141,6 +141,8 @@ class ComandoInfo:
     moduli: tuple = ()
     # D58: le altre lingue presenti, come ((lingua, percorso, descrizione), ...). Vuoto finché non si traduce.
     tradotte: tuple = ()
+    # Il comando vero dell'albero (serve a chi guarda opzioni e permessi: iYokai Desktop). Non conta nei confronti.
+    comando: object = field(default=None, compare=False, repr=False)
 
 
 def moduli_del_comando(cmd) -> tuple[str, ...]:
@@ -196,6 +198,7 @@ def raccogli_comandi(comandi: Iterable, prefisso: str = "", livelli: tuple = ())
                 descrizione_en=descrizione_inglese(cmd.qualified_name) or "",
                 moduli=moduli_del_comando(cmd),
                 tradotte=tradotte,
+                comando=cmd,
             )
         )
     return risultati

@@ -366,21 +366,39 @@ async def permesso_di_discord(bot: Any, interazione: InterazioneMessaggio, coman
     I permessi che Discord applicherebbe allo slash e che il bot da solo non applica: il permesso predefinito del
     gruppo (`default_permissions`) e i divieti messi dall'admin nelle Integrazioni (utente, ruolo, canale).
     """
+    motivo = await negato_da_discord(
+        bot, interazione.guild, interazione.user, interazione._canale, interazione.permissions, comando, se_ignoto=True
+    )
+    return motivo is None
+
+
+MOTIVO_PERMESSO_DISCORD = "permesso_discord"
+MOTIVO_INTEGRAZIONI = "integrazioni"
+
+
+async def negato_da_discord(
+    bot: Any, guild: discord.Guild, utente: discord.Member, canale: Any, permessi: discord.Permissions,
+    comando: app_commands.Command, *, se_ignoto: bool,
+) -> str | None:
+    """
+    None se Discord lascerebbe usare lo slash a questa persona qui, altrimenti `MOTIVO_PERMESSO_DISCORD` (permesso
+    predefinito del gruppo) o `MOTIVO_INTEGRAZIONI` (divieto dell'admin). `se_ignoto`: cosa si fa quando Discord non dà le regole
+    (True = si nega, come per un alias; False = si lascia passare, come per un elenco che deve solo informare).
+    """
     from core.alias_comandi import negato_dalle_integrazioni
 
     radice = _radice(comando)
     richiesti = getattr(radice, "default_permissions", None)
-    if richiesti is not None and not interazione.permissions.is_superset(richiesti):
-        return False
-    guild = interazione.guild
+    if richiesti is not None and not permessi.is_superset(richiesti):
+        return MOTIVO_PERMESSO_DISCORD
     regole = await _regole_integrazioni(bot, guild.id)
     if regole is None:
-        return False  # non si sa se l'admin lo vieta: si rifiuta, lo slash resta sempre possibile
+        return MOTIVO_INTEGRAZIONI if se_ignoto else None  # non si sa se l'admin lo vieta
     if not regole:
-        return True
+        return None
     id_comando = await _id_comando(bot, radice.name)
     if id_comando is None:
-        return False  # ci sono regole ma non si sa quali sono di questo comando: si rifiuta
+        return MOTIVO_INTEGRAZIONI if se_ignoto else None  # ci sono regole ma non si sa quali sono di questo comando
     voci: list[dict] = []
     for r in regole:
         if int(r["id"]) in (id_comando, bot.application_id):
@@ -388,14 +406,15 @@ async def permesso_di_discord(bot: Any, interazione: InterazioneMessaggio, coman
                 voci = list(r.get("permissions") or [])
                 break
             voci = voci or list(r.get("permissions") or [])  # regole valide per tutta l'app, se il comando non ne ha
-    canali = {interazione._canale.id}
-    padre = getattr(interazione._canale, "parent_id", None)
+    canali = {canale.id} if canale is not None else set()
+    padre = getattr(canale, "parent_id", None)
     if padre:
         canali.add(padre)
-    return not negato_dalle_integrazioni(
-        voci, utente_id=interazione.user.id, ruoli_ids={r.id for r in interazione.user.roles},
+    negato = negato_dalle_integrazioni(
+        voci, utente_id=utente.id, ruoli_ids={r.id for r in utente.roles},
         canale_ids=canali, guild_id=guild.id,
     )
+    return MOTIVO_INTEGRAZIONI if negato else None
 
 
 # ---------------------------------------------------------------------------
