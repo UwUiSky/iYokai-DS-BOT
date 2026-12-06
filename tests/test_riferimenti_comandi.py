@@ -80,6 +80,13 @@ ECCEZIONI: frozenset[str] = frozenset(
         "/join",
         # parte dell'indirizzo di un servizio di GIF (core/gif_fonti.py): non è un comando
         "/gif",
+        # pagina pubblica di una clip e sua azione di rimozione (core/web_panel_clip.py, core/clip_servizio.py)
+        "/clip",
+        "/rimuovi",
+        # indirizzi delle API di Instagram e di X per l'invio delle clip (core/clip_connettori.py)
+        "/media",
+        "/media_publish",
+        "/tweets",
     }
 )
 
