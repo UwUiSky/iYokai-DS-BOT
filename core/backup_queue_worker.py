@@ -120,12 +120,12 @@ class BackupQueueWorker:
 
         main_guild = main_bot.get_guild(job.main_guild_id)
         if main_guild is None:
-            await self._fallisci(job, "iYokai Main non risulta essere nel server richiesto.")
+            await self._fallisci(job, t("backup_queue_esito_main_assente", await lingua_risposta(job.main_guild_id, pubblica=True)))
             return
 
         if job.backup_guild_id is None:
             await backup_repo.mark_failed(
-                job.id, "Job senza server di backup: rilancia il collegamento con il codice."
+                job.id, t("backup_queue_esito_senza_server", await lingua_risposta(job.main_guild_id, pubblica=True))
             )
             return
 
@@ -133,7 +133,7 @@ class BackupQueueWorker:
         backup_guild = creator_client.get_guild(job.backup_guild_id)
         if backup_guild is None:
             await self._fallisci(
-                job, "iYokai Creator non è nel server di backup: invitalo e rilancia il collegamento."
+                job, t("backup_queue_esito_creator_assente", await lingua_risposta(job.main_guild_id, pubblica=True))
             )
             return
 
@@ -152,12 +152,16 @@ class BackupQueueWorker:
                 channel_webhook_map=mappa_webhook_mirror,
             )
             await backup_repo.mark_completed(job.id, backup_guild_id=backup_guild.id)
-            await backup_repo.segna_allineamento(job.main_guild_id, "Copia iniziale completata.")
+            await backup_repo.segna_allineamento(
+                job.main_guild_id, t("backup_queue_esito_copia_iniziale", await lingua_risposta(job.main_guild_id, pubblica=True))
+            )
         except Exception as exc:
             logger.exception("Job di backup #%s fallito dopo la copia.", job.id)
             await self._fallisci(job, str(exc)[:500])
             return
-        await self._notifica_amministratore(main_guild, backup_guild, riassunto_copia(riepilogo))
+        await self._notifica_amministratore(
+            main_guild, backup_guild, riassunto_copia(riepilogo, await lingua_risposta(main_guild.id, pubblica=True))
+        )
 
     async def _allinea_una_coppia(self, creator_client: discord.Client, main_bot: commands.Bot) -> None:
         """11.17 (D8): ruoli, canali, permessi, espressioni e webhook del server di backup si
@@ -170,7 +174,8 @@ class BackupQueueWorker:
         backup_guild = creator_client.get_guild(coppia.backup_guild_id)
         if main_guild is None or backup_guild is None:
             await backup_repo.segna_allineamento(
-                coppia.main_guild_id, "Saltato: iYokai o il Creator non sono in uno dei due server."
+                coppia.main_guild_id,
+                t("backup_queue_esito_saltato", await lingua_risposta(coppia.main_guild_id, pubblica=True)),
             )
             return
         try:
@@ -185,13 +190,17 @@ class BackupQueueWorker:
             )
         except Exception as exc:
             logger.exception("Aggiornamento del backup di %s fallito.", coppia.main_guild_id)
-            await backup_repo.segna_allineamento(coppia.main_guild_id, f"Errore: {type(exc).__name__}")
+            await backup_repo.segna_allineamento(
+                coppia.main_guild_id,
+                t("backup_queue_esito_errore", await lingua_risposta(coppia.main_guild_id, pubblica=True), tipo=type(exc).__name__),
+            )
             return
         if not salvata:
             return  # la coppia è cambiata durante il giro (promozione): niente mirror, niente esito
-        note = riassunto_copia(riepilogo)
+        lingua = await lingua_risposta(coppia.main_guild_id, pubblica=True)
+        note = riassunto_copia(riepilogo, lingua)
         await backup_repo.segna_allineamento(
-            coppia.main_guild_id, "Allineato." + (f" {note}" if note else "")
+            coppia.main_guild_id, t("backup_queue_esito_allineato", lingua) + (f" {note}" if note else "")
         )
 
     async def _giro(

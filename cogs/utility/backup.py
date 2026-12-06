@@ -1341,7 +1341,7 @@ class BackupCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer(ephemeral=True)
         try:
-            esito = await copia_canale(interaction.guild, canale, nome)
+            esito = await copia_canale(interaction.guild, canale, nome, await lingua_interazione(interaction))
         except discord.HTTPException:
             await interaction.followup.send(await testo_per(interaction, "backup_discord_ha_rifiutato_la_copia"), ephemeral=True)
             return
@@ -1371,7 +1371,7 @@ class BackupCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer(ephemeral=True)
         try:
-            esito = await copia_ruolo(interaction.guild, ruolo, nome, permessi_canali)
+            esito = await copia_ruolo(interaction.guild, ruolo, nome, permessi_canali, await lingua_interazione(interaction))
         except discord.HTTPException:
             await interaction.followup.send(await testo_per(interaction, "backup_discord_ha_rifiutato_la_copia"), ephemeral=True)
             return

@@ -27,6 +27,7 @@ from core.backup_clone_logic import (
     create_mirror_webhooks,
 )
 from core.backup_messages_logic import copia_messaggi
+from core.i18n import t
 from core.repositories.backup_repo import (
     STATUS_PENDING,
     STATUS_RUNNING,
@@ -80,45 +81,34 @@ async def popola_server_backup(
     return mappa_webhook_mirror, riepilogo
 
 
-def riassunto_copia(riepilogo: RiepilogoCopia) -> str:
-    """Righe da mostrare all'admin: solo ciò che non è andato come l'originale."""
+def riassunto_copia(riepilogo: RiepilogoCopia, lingua: str = "it") -> str:
+    """Righe da mostrare all'admin, nella lingua del server: solo ciò che non è andato come l'originale."""
     righe = []
     if riepilogo.canali_offuscati:
-        righe.append(f"Canali offuscati saltati: {riepilogo.canali_offuscati}.")
+        righe.append(t("backup_riep_canali_offuscati", lingua, n=riepilogo.canali_offuscati))
     if riepilogo.canali_non_visibili:
-        righe.append(
-            f"{riepilogo.canali_non_visibili} canali non visibili al bot: "
-            "dagli il permesso di vedere tutti i canali e rilancia la copia."
-        )
+        righe.append(t("backup_riep_canali_non_visibili", lingua, n=riepilogo.canali_non_visibili))
     if riepilogo.webhook_saltati:
-        righe.append(f"Webhook oltre il limite di 14 per canale: {riepilogo.webhook_saltati}.")
+        righe.append(t("backup_riep_webhook_saltati", lingua, n=riepilogo.webhook_saltati))
     if riepilogo.mirror_non_creati:
-        righe.append(f"Canali senza mirror (webhook al massimo): {riepilogo.mirror_non_creati}.")
+        righe.append(t("backup_riep_mirror_non_creati", lingua, n=riepilogo.mirror_non_creati))
     if riepilogo.posizioni_ruoli_fallite:
-        righe.append("Ordine dei ruoli non impostato: metti il ruolo del Creator in alto.")
+        righe.append(t("backup_riep_ordine_ruoli", lingua))
     if riepilogo.ruoli_non_aggiornati:
-        righe.append(f"Ruoli sopra quello del Creator, non aggiornati: {riepilogo.ruoli_non_aggiornati}.")
+        righe.append(t("backup_riep_ruoli_non_aggiornati", lingua, n=riepilogo.ruoli_non_aggiornati))
     if riepilogo.permessi_ridotti:
-        righe.append(
-            f"Ruoli con permessi che il Creator non ha: {riepilogo.permessi_ridotti}. "
-            "Per una copia fedele dai al Creator il permesso Amministratore."
-        )
+        righe.append(t("backup_riep_permessi_ridotti", lingua, n=riepilogo.permessi_ridotti))
     if riepilogo.messaggi_interrotti:
-        righe.append("Copia dei messaggi interrotta da un errore: rilancia il collegamento per riprovare.")
+        righe.append(t("backup_riep_messaggi_interrotti", lingua))
     if riepilogo.canali_messaggi_saltati:
-        righe.append(
-            f"Messaggi non copiati in {riepilogo.canali_messaggi_saltati} canali "
-            "(illeggibili, senza mirror, o già con messaggi nel backup)."
-        )
+        righe.append(t("backup_riep_canali_messaggi_saltati", lingua, n=riepilogo.canali_messaggi_saltati))
     if riepilogo.messaggi_falliti:
-        righe.append(f"Messaggi rifiutati da Discord: {riepilogo.messaggi_falliti} messaggi.")
+        righe.append(t("backup_riep_messaggi_falliti", lingua, n=riepilogo.messaggi_falliti))
     if riepilogo.espressioni_senza_permesso:
-        righe.append(
-            "Emoji, sticker e suoni non copiati: al Creator manca il permesso «Creare espressioni»."
-        )
+        righe.append(t("backup_riep_espressioni_permesso", lingua))
     saltati = riepilogo.emoji_saltate + riepilogo.sticker_saltati + riepilogo.suoni_saltati
     if saltati and not riepilogo.espressioni_senza_permesso:
-        righe.append(f"Emoji, sticker e suoni oltre i limiti del server: {saltati}.")
+        righe.append(t("backup_riep_espressioni_oltre", lingua, n=saltati))
     return "\n".join(righe)
 
 

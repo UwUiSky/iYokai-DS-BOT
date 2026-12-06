@@ -15,6 +15,7 @@ import discord
 
 from core.backup_clone_logic import _overwrite_consentito, _permessi_consentiti
 from core.backup_mirror_logic import NOME_CANALE_OFFUSCATO
+from core.i18n import t
 
 MAX_CANALI = 500
 MAX_RUOLI = 250
@@ -30,15 +31,15 @@ class EsitoCopia:
     errore: str | None = None
 
 
-async def copia_canale(guild: discord.Guild, canale, nome: str | None = None) -> EsitoCopia:
+async def copia_canale(guild: discord.Guild, canale, nome: str | None = None, lingua: str = "it") -> EsitoCopia:
     """Il canale con i permessi; per una categoria anche i canali dentro (in ordine)."""
     esito = EsitoCopia()
     if canale.name == NOME_CANALE_OFFUSCATO:
-        esito.errore = "Questo canale è nascosto al bot: non si può copiare."
+        esito.errore = t("backup_copia_canale_nascosto", lingua)
         return esito
     totale = len(guild.channels)
     if totale >= MAX_CANALI:
-        esito.errore = f"Il server ha già {MAX_CANALI} canali."
+        esito.errore = t("backup_copia_server_canali_pieno", lingua, n=MAX_CANALI)
         return esito
     esito.nuovo = await canale.clone(name=(nome or canale.name)[:100], reason=MOTIVO)
     esito.copiati = 1
@@ -59,15 +60,16 @@ async def copia_canale(guild: discord.Guild, canale, nome: str | None = None) ->
 
 
 async def copia_ruolo(
-    guild: discord.Guild, ruolo: discord.Role, nome: str | None = None, permessi_canali: bool = False
+    guild: discord.Guild, ruolo: discord.Role, nome: str | None = None, permessi_canali: bool = False,
+    lingua: str = "it",
 ) -> EsitoCopia:
     """Il ruolo con i suoi permessi; a scelta anche i permessi nei canali dove compare."""
     esito = EsitoCopia()
     if ruolo.is_default() or ruolo.managed:
-        esito.errore = "@everyone e i ruoli delle integrazioni non si possono copiare."
+        esito.errore = t("backup_copia_ruolo_non_copiabile", lingua)
         return esito
     if len(guild.roles) >= MAX_RUOLI:
-        esito.errore = f"Il server ha già {MAX_RUOLI} ruoli."
+        esito.errore = t("backup_copia_server_ruoli_pieno", lingua, n=MAX_RUOLI)
         return esito
     permessi = _permessi_consentiti(guild, ruolo.permissions)
     esito.nuovo = await guild.create_role(
