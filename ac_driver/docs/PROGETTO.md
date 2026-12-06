@@ -1,0 +1,201 @@
+# iYokai AC — progetto del driver e del servizio
+
+Decisione: **D165** (DECISIONI.md). Voce: **SPEC D.16**. Issue: #108.
+
+iYokai AC è un anti-cheat **dichiarato e a consenso** per i tornei. Il giocatore lo accende dal
+modulo AC di iYokai Desktop per un match. Finito il match (o chiuso il Desktop) si spegne tutto.
+Il driver **rileva e riferisce**: non blocca il PC, non chiude il gioco, non tocca altri programmi.
+Decidono i moderatori del torneo, guardando il rapporto.
+
+## 1. Pezzi
+
+| Pezzo | Dove | Cosa fa |
+|---|---|---|
+| Driver `iyac.sys` (KMDF, C) | `driver/` | Legge in sola lettura: dispositivi PCI, stato delle protezioni, tabelle firmware, moduli del kernel. Protegge il SOLO processo del servizio. |
+| Servizio `iyac_servizio.exe` (C) | `servizio/` | Avvia e ferma il driver, confronta i dati con l'elenco firmato, scrive e firma il rapporto, lo dà al Desktop su una pipe. |
+| Contratto | `include/iyac_ioctl.h` | Codici IOCTL e strutture, uguali per driver e servizio. |
+| Strumenti | `strumenti/` | Installazione, elenco firmato (`elenco.py`), verifica del rapporto lato server (`verifica_rapporto.py`). |
+| Workflow | `.github/workflows/ac-driver-windows.yml` | Compila su `windows-latest`, analisi statica, test, artefatti **non firmati**. |
+
+### Perché il servizio è in C
+
+- Stesso compilatore e stessa versione dell'SDK del driver: un solo workflow, nessun runtime da installare
+  (CRT statica).
+- Usa solo API di Windows (SCM, pipe, CNG/NCrypt): in C++ o Rust non ci sarebbe nulla in più da sfruttare.
+- Il codice è piccolo (circa 1.500 righe): un revisore esterno lo legge tutto in poche ore.
+  Rust darebbe più sicurezza sulla memoria, ma aggiungerebbe una catena di compilazione e binding a NCrypt e
+  SCM da rivedere. Le parti che leggono dati non fidati (elenco, richieste della pipe) sono corte, con tetti
+  fissi e test di formato in Python sulle stesse regole.
+
+## 2. Ciclo di una sessione
+
+1. Il giocatore preme «Accendi iYokai AC» nel Desktop. Il Desktop avvia il servizio `iYokaiAC`
+   (gli utenti interattivi hanno solo i diritti avvia/ferma/interroga).
+2. Il servizio avvia il servizio del driver `iYokaiAcDrv` (avvio su richiesta), apre `\\.\iYokaiAc`
+   (solo SYSTEM, un handle solo), controlla la versione del contratto, chiede la protezione del proprio processo,
+   apre la chiave di firma.
+3. Il Desktop manda `ELENCO` (l'elenco firmato scaricato dal server) e poi `RAPPORTO <nonce>` con il nonce
+   dato dal server per quel match.
+4. Il servizio raccoglie i dati, scrive il rapporto JSON, lo firma e lo restituisce. Il Desktop lo invia al server.
+5. Fine: `FINE` dal Desktop, oppure stop dal Desktop o da Gestione servizi, oppure 15 minuti senza richieste,
+   oppure 8 ore di sessione. Il servizio chiude il device, ferma il driver (che si scarica) e si ferma.
+
+Niente parte con Windows. Niente resta in memoria dopo la sessione. Il servizio e il driver sono visibili
+in Gestione attività e in Gestione servizi con nome e descrizione chiari.
+
+## 3. Driver
+
+### 3.1 Device e accesso
+
+- Device di controllo KMDF non PnP: `\Device\iYokaiAc`, link `\DosDevices\Global\iYokaiAc`.
+- SDDL `D:P(A;;GA;;;SY)`: **solo SYSTEM**. Nemmeno gli amministratori aprono il device senza diventare SYSTEM.
+- `FILE_DEVICE_SECURE_OPEN`, **esclusivo** (un handle alla volta).
+- Solo aperture dallo spazio utente. Il driver ricorda il processo che ha aperto il device e **ogni IOCTL
+  deve arrivare da quel processo** (un handle duplicato verso un altro processo non funziona).
+- Coda sequenziale, tutte le richieste a `PASSIVE_LEVEL`.
+
+### 3.2 IOCTL (tutti `METHOD_BUFFERED`)
+
+| Codice | Ingresso | Uscita | Cosa |
+|---|---|---|---|
+| `GET_VERSION` | nessuno | `IYAC_VERSION_OUT` | versione del driver e del contratto |
+| `GET_SYSTEM_STATE` | nessuno | `IYAC_SYSTEM_STATE_OUT` | integrità del codice, Kernel DMA Protection, Secure Boot, SetupMode, debugger |
+| `ENUM_PCI` | `IYAC_PAGE_IN` | `IYAC_PCI_OUT` | 8 dispositivi PCI per pagina |
+| `GET_FIRMWARE` | nessuno | `IYAC_FIRMWARE_OUT` | impronte SHA-256 di SMBIOS e delle tabelle ACPI (max 64), flag DMAR/IVRS |
+| `ENUM_MODULES` | `IYAC_PAGE_IN` | `IYAC_MODULE_OUT` | 16 moduli del kernel per pagina (percorso e dimensione) |
+| `PROTECT_SELF` | nessuno | nessuna | protegge il processo che ha aperto il device |
+| `GET_INTEGRITY` | nessuno | `IYAC_INTEGRITY_OUT` | stato della protezione e tentativi contati |
+
+Regole di controllo, uguali per tutti:
+- chiamante = processo che ha aperto il device, altrimenti `STATUS_ACCESS_DENIED`;
+- lunghezza d'ingresso **esatta** (0 dove non c'è ingresso), altrimenti `STATUS_INVALID_PARAMETER`;
+- intestazione d'ingresso con `Size` e `Version` esatti, `Reserved` a zero, `StartIndex` ≤ 4096;
+- uscita almeno della dimensione della struttura, altrimenti `STATUS_BUFFER_TOO_SMALL`; si scrive
+  **esattamente** quella dimensione, prima azzerata;
+- l'ingresso si copia in locale **prima** di toccare l'uscita (con `METHOD_BUFFERED` il buffer è lo stesso);
+- le strutture grandi si preparano in memoria del driver e si copiano solo a lavoro riuscito;
+- codice sconosciuto: `STATUS_INVALID_DEVICE_REQUEST`.
+
+**Non esistono**: IOCTL di lettura/scrittura di memoria fisica o virtuale, mappature verso lo spazio utente,
+`MmMapIoSpace`, porte I/O, MSR, caricamento di codice, scrittura sul firmware, puntatori o PID scelti dal
+chiamante, indirizzi del kernel nelle risposte. Un test (`tests/test_ac_driver.py`) fallisce se nei sorgenti
+compare una di queste funzioni.
+
+### 3.3 Dispositivi PCI e DMA
+
+- Il driver elenca i PDO creati da `pci.sys` (`IoEnumerateDeviceObjectList`, flag `DO_BUS_ENUMERATED_DEVICE`).
+- Per ognuno: bus, indirizzo, primo ID hardware, GUID di classe, presenza del driver, codice di problema,
+  **256 byte di spazio di configurazione** letti con `IRP_MN_READ_CONFIG` mandato alla pila del device
+  (lo legge il bus driver; noi non tocchiamo l'hardware).
+- Le analisi le fa il **servizio**: ID nell'elenco delle schede da DMA, produttore di FPGA, dispositivo senza
+  driver, ID hardware diverso dallo spazio di configurazione, sottosistema vuoto, bus master acceso senza BAR,
+  classe non assegnata. Sono **indizi**: una scheda vera può averne uno.
+- Scelta di sicurezza rispetto alla scheda: l'elenco aggiornabile **non entra nel kernel**. Il kernel riferisce i
+  fatti, il servizio confronta. Meno codice che legge dati esterni nel kernel = meno superficie d'attacco.
+
+### 3.4 Protezioni del sistema
+
+`SystemCodeIntegrityInformation` (test signing, debug di avvio, HVCI), `SystemDmaGuardPolicyInformation`
+(Kernel DMA Protection; classe non documentata, letta in sola lettura: se fallisce il campo è «sconosciuto»),
+variabili UEFI `SecureBoot` e `SetupMode` (lettura), `KdRefreshDebuggerNotPresent` e `KD_DEBUGGER_ENABLED`.
+Le funzioni non dichiarate negli header si cercano con `MmGetSystemRoutineAddress`.
+
+### 3.5 Firmware
+
+`AuxKlibGetSystemFirmwareTable` per `RSMB` (SMBIOS) e per ogni tabella ACPI (`AuxKlibEnumerateSystemFirmwareTables`),
+impronta SHA-256 con CNG in kernel. Tetto: 8 MB per tabella, 64 tabelle. Da DMAR legge solo il byte dei flag
+(offset 37), da IVRS solo IVinfo (offset 36), dopo aver controllato la lunghezza. Il server confronta le impronte
+con quelle note del modello di scheda madre e versione del BIOS. Il servizio ricalcola SMBIOS anche dallo spazio
+utente: se le due impronte differiscono qualcuno sta falsando una delle due viste.
+
+### 3.6 Integrità propria
+
+- `ObRegisterCallbacks` su processi e thread: alle aperture del **solo** processo del servizio fatte da altri
+  processi (handle non del kernel) toglie terminare, creare thread, leggere/scrivere memoria, duplicare handle,
+  sospendere, cambiare contesto e token. Conta i tentativi e l'ultimo PID: vanno nel rapporto.
+- Il processo protetto è quello che ha aperto il device (riferimento tenuto dal driver), mai un PID passato
+  dallo spazio utente. Alla chiusura dell'handle la protezione si spegne prima di lasciare il riferimento.
+- La sessione si chiude sempre: lo stop del servizio passa dallo SCM, non da un handle al processo.
+- Driver vulnerabili: il servizio calcola l'impronta SHA-256 del file di ogni modulo caricato e la confronta con
+  la lista `drv` dell'elenco firmato (costruita dalla blocklist di Microsoft e da progetti pubblici come
+  LOLDrivers). Nota: la blocklist di Microsoft usa anche impronte Authenticode e firmatari; noi confrontiamo il
+  file intero, quindi serve l'impronta del file esatto.
+
+## 4. Servizio
+
+### 4.1 Pipe
+
+- Nome `\\.\pipe\iyokai-ac`, SDDL `D:P(D;;GA;;;NU)(A;;GA;;;SY)(A;;GRGW;;;IU)`: SYSTEM, utenti interattivi,
+  rete negata. `PIPE_REJECT_REMOTE_CLIENTS`, `FILE_FLAG_FIRST_PIPE_INSTANCE` (se un altro programma ha già preso
+  il nome, il servizio si ferma), una istanza.
+- Il client deve essere l'eseguibile registrato in `HKLM\SOFTWARE\iYokai\AC\DesktopExe` (lo scrive
+  l'installatore; solo gli amministratori lo cambiano) e girare in una sessione utente.
+- Una richiesta per connessione, al massimo 70 KB, 10 secondi per leggere e per scrivere.
+
+### 4.2 Comandi
+
+| Comando | Risposta |
+|---|---|
+| `STATO` | JSON con stato, secondi attivi e rimasti, stato dell'elenco, chiave nel TPM sì/no |
+| `ELENCO\n<file>` | JSON `{"elenco":"ok"}` o il motivo del rifiuto |
+| `RAPPORTO <nonce>` | 4 righe: rapporto JSON, `FIRMA <128 hex>`, `CHIAVE <128 hex>`, `FORNITORE tpm\|software` |
+| `FINE` | `OK`, poi la sessione si chiude |
+
+Il nonce è di 64 caratteri esadecimali minuscoli e lo sceglie il server: impedisce di rimandare un rapporto vecchio.
+
+### 4.3 Firma del rapporto
+
+Chiave ECDSA P-256 della macchina, non esportabile, nel **TPM** (Microsoft Platform Crypto Provider) se c'è,
+altrimenti nel provider software di Windows. Al primo uso il server registra la chiave pubblica del PC
+(fiducia al primo uso). La firma dimostra che il rapporto viene da quella installazione e non è stato cambiato
+per strada; **non** dimostra che il PC è pulito (vedi MINACCE.md).
+
+### 4.4 Elenco firmato
+
+Testo ASCII, solo `\n`, massimo 64 KB, righe di massimo 200 caratteri:
+
+```
+IYAC-ELENCO 1
+data 2026-12-06
+dev 10EE 0666 etichetta        (vendor e device ID di una scheda da DMA nota)
+ven 10EE etichetta             (produttore di FPGA)
+drv <sha256 64 hex> etichetta  (driver vulnerabile noto)
+firma <r||s 128 hex>
+```
+
+Etichette `[a-z0-9_-]{1,32}`. La firma (ECDSA P-256 su SHA-256) copre tutto ciò che sta prima della riga
+`firma`. Il servizio **prima verifica la firma, poi legge**; un solo errore scarta l'elenco intero. La chiave
+pubblica è nel codice (`servizio/elenco.c`, `IyacElencoChiave`); a zero = elenco ignorato e segnale
+`elenco_non_valido`. Si costruisce con `strumenti/elenco.py`.
+
+## 5. Rapporto
+
+Campi principali: `versione`, `nonce`, `ora_unix`, `driver`, `sistema`, `integrita`, `firmware`, `pci`
+(con `segnali` per dispositivo), `moduli` (percorso, dimensione, sha256, `vulnerabile_noto`), `elenco`,
+`segnali` globali. Esempi di segnali globali: `test_signing_attivo`, `hvci_spento`,
+`protezione_dma_kernel_spenta`, `secure_boot_spento`, `uefi_in_setup_mode`, `debugger_kernel_attivo`,
+`iommu_non_dichiarato_dal_firmware`, `dispositivo_dma_noto`, `pci_incoerente`, `driver_vulnerabile_caricato`,
+`smbios_diverso_tra_kernel_e_utente`, `tentativi_sul_processo_ac`, `protezione_processo_non_attiva`,
+`driver_non_a_richiesta`, `elenco_non_valido`.
+
+Dati personali: il rapporto contiene percorsi dei driver di sistema e ID hardware, non file dell'utente, non
+nomi utente, non elenchi di programmi. Il Desktop lo mostra al giocatore prima dell'invio.
+
+## 6. Compilazione
+
+```
+cd ac_driver
+nuget restore packages.config -PackagesDirectory packages
+msbuild driver\iyac_driver.vcxproj /p:Configuration=Release /p:Platform=x64
+msbuild servizio\iyac_servizio.vcxproj /p:Configuration=Release /p:Platform=x64
+```
+
+Uscita in `ac_driver/out/Release/`. Il driver è linkato con `/INTEGRITYCHECK` (richiesto da
+`ObRegisterCallbacks`): senza firma valida Windows non lo carica (vedi FIRMA_DRIVER.md).
+
+## 7. Cosa manca (prossimi passi)
+
+- Modulo AC nel Desktop (pulsante, invio dell'elenco e del rapporto) e rotta del bot che verifica il rapporto
+  (`strumenti/verifica_rapporto.py` è il modello) e lo mostra ai moderatori.
+- Database lato server delle impronte firmware per modello di scheda madre.
+- Prove nella VM e verifica di sicurezza esterna (VERIFICA_SICUREZZA.md) **prima** della firma di produzione.
