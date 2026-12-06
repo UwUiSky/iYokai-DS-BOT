@@ -4,22 +4,24 @@
 # Installa tutto ciò che serve a iYokai su un server Debian o Ubuntu (x86_64 o arm64), in un comando (AU, D161, #108):
 # pacchetti di sistema, Python 3.11, PostgreSQL con utente e database, ffmpeg, Docker per Lavalink, utente di sistema,
 # cartelle, file .env (con i segreti che sono solo nostri già generati), ambiente Python, servizio e Lavalink.
-# Uso: sudo scripts/installa.sh [--prova] [--senza-domande] [--senza-servizio] [--senza-lavalink]
+# Uso: sudo scripts/installa.sh [--prova] [--senza-domande] [--senza-servizio] [--senza-lavalink] [--ospita-ffmpeg]
 #   --prova           mostra cosa farebbe, senza cambiare niente;
 #   --senza-domande   non chiede nulla: token, MAIN_GUILD_ID e OWNER_ID restano da compilare nel .env (li elenca alla fine);
-#   --senza-servizio  non installa il servizio di sistema; --senza-lavalink  salta Docker e Lavalink.
+#   --senza-servizio  non installa il servizio di sistema; --senza-lavalink  salta Docker e Lavalink;
+#   --ospita-ffmpeg   (facoltativo) scarica una volta ffmpeg di iYokai Desktop e il suo sorgente in data/rilasci/ffmpeg/ (AG, D163).
 # Si può rilanciare quante volte si vuole: ciò che c'è già non si rifà e un .env esistente non si sovrascrive mai
 # (si aggiungono solo le variabili nuove che mancano). Nessun segreto sullo schermo né nei log.
 
 set -euo pipefail
 
-PROVA=0; DOMANDE=1; SERVIZIO=1; LAVALINK=1
+PROVA=0; DOMANDE=1; SERVIZIO=1; LAVALINK=1; OSPITA_FFMPEG=0
 for arg in "$@"; do
     case "$arg" in
         --prova) PROVA=1 ;;
         --senza-domande) DOMANDE=0 ;;
         --senza-servizio) SERVIZIO=0 ;;
         --senza-lavalink) LAVALINK=0 ;;
+        --ospita-ffmpeg) OSPITA_FFMPEG=1 ;;
         *) printf '[installa] ERRORE: opzione sconosciuta: %s\n' "$arg" >&2; exit 1 ;;
     esac
 done
@@ -53,7 +55,7 @@ esac
 [[ -f "$CARTELLA/.env.example" && -f "$CARTELLA/requirements.lock" ]] || errore "$CARTELLA non sembra la cartella del bot."
 info "Cartella del bot: $CARTELLA"
 
-PASSI=(pacchetti python utente cartelle env database ambiente_python servizio lavalink)
+PASSI=(pacchetti python utente cartelle env database ambiente_python ospita_ffmpeg servizio lavalink)
 passo_pacchetti() {
     info "Passo 1: pacchetti di sistema"
     export DEBIAN_FRONTEND=noninteractive
@@ -166,6 +168,13 @@ passo_ambiente_python() {
     fi
     esegui chown -R "$UTENTE:$UTENTE" "$CARTELLA/.venv"
     fatto "ambiente Python (.venv) con requirements.lock"
+}
+
+passo_ospita_ffmpeg() {
+    if (( ! OSPITA_FFMPEG )); then da_fare "(facoltativo) ospitare ffmpeg di iYokai Desktop: python3 scripts/ospita_ffmpeg.py"; return 0; fi
+    info "Passo 7b: ffmpeg di iYokai Desktop ospitato sul server (build fissata, SHA-256 controllato, con il sorgente)"
+    esegui sudo -u "$UTENTE" "$CARTELLA/.venv/bin/python" "$CARTELLA/scripts/ospita_ffmpeg.py"
+    fatto "ffmpeg e il suo sorgente in data/rilasci/ffmpeg/"
 }
 
 passo_servizio() {
