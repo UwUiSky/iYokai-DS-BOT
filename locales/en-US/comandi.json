@@ -5625,7 +5625,10 @@
   "punti_avversario": "opponent_points",
   "screenshot": "screenshot",
   "giocatore": "player",
-  "punti_giocatore": "player_points"
+  "punti_giocatore": "player_points",
+  "microfono": "microphone",
+  "revisione_giorni": "review_days",
+  "orario": "time"
  },
  "scelte": {
   "1-18 (x2)": "1-18 (x2)",

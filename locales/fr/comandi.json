@@ -5625,7 +5625,10 @@
   "punti_avversario": "points_adversaire",
   "screenshot": "capture",
   "giocatore": "joueur",
-  "punti_giocatore": "points_joueur"
+  "punti_giocatore": "points_joueur",
+  "microfono": "micro",
+  "revisione_giorni": "jours_revue",
+  "orario": "heure"
  },
  "scelte": {
   "1-18 (x2)": "1-18 (x2)",

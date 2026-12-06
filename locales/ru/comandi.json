@@ -5625,7 +5625,10 @@
   "punti_avversario": "очки_соперника",
   "screenshot": "скриншот",
   "giocatore": "игрок",
-  "punti_giocatore": "очки_игрока"
+  "punti_giocatore": "очки_игрока",
+  "microfono": "микрофон",
+  "revisione_giorni": "дни_проверки",
+  "orario": "время"
  },
  "scelte": {
   "1-18 (x2)": "1-18 (x2)",

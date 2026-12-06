@@ -5625,7 +5625,10 @@
   "punti_avversario": "бали_суперника",
   "screenshot": "скріншот",
   "giocatore": "гравець",
-  "punti_giocatore": "бали_гравця"
+  "punti_giocatore": "бали_гравця",
+  "microfono": "мікрофон",
+  "revisione_giorni": "дні_перевірки",
+  "orario": "час"
  },
  "scelte": {
   "1-18 (x2)": "1-18 (x2)",

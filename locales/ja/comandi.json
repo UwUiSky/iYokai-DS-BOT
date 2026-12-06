@@ -5625,7 +5625,10 @@
   "punti_avversario": "相手の得点",
   "screenshot": "スクリーンショット",
   "giocatore": "プレイヤー",
-  "punti_giocatore": "プレイヤーの得点"
+  "punti_giocatore": "プレイヤーの得点",
+  "microfono": "マイク",
+  "revisione_giorni": "審査日数",
+  "orario": "時刻"
  },
  "scelte": {
   "1-18 (x2)": "1-18 (x2)",

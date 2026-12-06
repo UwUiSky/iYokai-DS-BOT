@@ -5625,7 +5625,10 @@
   "punti_avversario": "对手得分",
   "screenshot": "截图",
   "giocatore": "玩家",
-  "punti_giocatore": "玩家得分"
+  "punti_giocatore": "玩家得分",
+  "microfono": "麦克风",
+  "revisione_giorni": "审查天数",
+  "orario": "时间"
  },
  "scelte": {
   "1-18 (x2)": "1-18 (x2)",

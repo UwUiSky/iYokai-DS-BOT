@@ -5625,7 +5625,10 @@
   "punti_avversario": "상대_점수",
   "screenshot": "스크린샷",
   "giocatore": "플레이어",
-  "punti_giocatore": "플레이어_점수"
+  "punti_giocatore": "플레이어_점수",
+  "microfono": "마이크",
+  "revisione_giorni": "검토일수",
+  "orario": "시간"
  },
  "scelte": {
   "1-18 (x2)": "1-18 (x2)",
