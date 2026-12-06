@@ -32,8 +32,9 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from cogs.utility.backup import registra_uso
+from cogs.utility.backup import controlla_livello, registra_uso
 from core.command_groups import SOTTOGRUPPI, CogConGruppi, comando_di_gruppo
+from core.backup_permessi_logic import AZIONE_CARICA
 from core.config import config
 from core.database import db
 from core.i18n import t, testo_guild, testo_per
@@ -185,11 +186,9 @@ class RestoreCog(CogConGruppi, commands.Cog):
         modalita: app_commands.Choice[str],
         auto_invito_nuovi_membri: bool = False,
     ) -> None:
-        if interaction.guild is None:
-            await interaction.response.send_message(
-                await testo_per(interaction, "guild_only_command"), ephemeral=True
-            )
-            return
+        if not await controlla_livello(interaction, AZIONE_CARICA, db):
+            return  # BKP-018 (#173): come promuovi, il modo di rientro lo cambia chi può caricare
+
 
         await db.set_guild_setting(interaction.guild.id, SETTING_RESTORE_MODE, modalita.value)
         await db.set_guild_setting(
@@ -220,11 +219,8 @@ class RestoreCog(CogConGruppi, commands.Cog):
     async def restore_users(
         self, interaction: discord.Interaction, server_di_origine: app_commands.Range[str, 1, 20]
     ) -> None:
-        if interaction.guild is None:
-            await interaction.response.send_message(
-                await testo_per(interaction, "guild_only_command"), ephemeral=True
-            )
-            return
+        if not await controlla_livello(interaction, AZIONE_CARICA, db):
+            return  # BKP-018 (#173): i DM e gli ingressi a forza li fa chi può caricare
 
         try:
             source_guild_id = int(server_di_origine)
