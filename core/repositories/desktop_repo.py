@@ -149,7 +149,8 @@ class DesktopRepository:
         max_dispositivi: int | None = None, motivo: str | None = None,
     ) -> dict:
         """Crea o cambia la licenza (solo i campi dati). Con `stato="revocata"` toglie anche tutti i dispositivi."""
-        assert stato in (None, "attiva", "revocata") and piano in (None, "gratis", "premium")
+        if stato not in (None, "attiva", "revocata") or piano not in (None, "gratis", "premium"):
+            raise ValueError((stato, piano))
         async with self._pool.acquire() as conn, conn.transaction():
             await conn.execute(
                 """INSERT INTO desktop_licenze (user_id, aggiornata_da) VALUES ($1, $2)
