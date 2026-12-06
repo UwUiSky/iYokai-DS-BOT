@@ -508,10 +508,10 @@ class BasicLogsCog(CogConGruppi, commands.Cog):
                 name=t("banappeal_utente", lingua), value=f"{after.mention} ({after.id})", inline=False
             )
             embed.add_field(
-                name=t("snipe_prima", lingua), value=before.nick or "*(nessuno)*", inline=True
+                name=t("snipe_prima", lingua), value=before.nick or t("log_nessuno", lingua), inline=True
             )
             embed.add_field(
-                name=t("snipe_dopo", lingua), value=after.nick or "*(nessuno)*", inline=True
+                name=t("snipe_dopo", lingua), value=after.nick or t("log_nessuno", lingua), inline=True
             )
             await _send_log(channel, embed, "nickname_update")
 

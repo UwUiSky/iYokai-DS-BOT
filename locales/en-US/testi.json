@@ -8724,5 +8724,20 @@
   "lockdown_cfg_nessuna": "none",
   "lockdown_cfg_dopo_minuti": "after {n} minutes",
   "lockdown_cfg_si": "yes",
-  "lockdown_cfg_no": "no"
+  "lockdown_cfg_no": "no",
+  "voicetemp_hai_gia_un_canale": "You already have a temporary channel: {mention}.",
+  "tickets_non_puoi_rimuovere_il_bot": "You can't remove the bot from this ticket: it needs access to read the channel.",
+  "tickets_passato_a": "Ticket handed over to {mention}.",
+  "tickets_motivo_chiusura_accettata": "Closing accepted by the user",
+  "tickets_motivo_nessuna_risposta": "No reply to the closing request",
+  "tickets_motivo_inattivita": "Ticket closed for inactivity",
+  "tickets_ragione_inattivita": "Closed for inactivity",
+  "tickets_motivo_utente_uscito": "Ticket closed: the user left the server",
+  "tickets_ragione_utente_uscito": "The user left the server",
+  "log_nessuno": "*(none)*",
+  "log_query_da": "by",
+  "log_query_caso": "(case #{numero})",
+  "log_query_storico_ruolo": "📜 Event history — @{ruolo}",
+  "log_query_export_completo": "Full export: {n} events.",
+  "log_query_export_file": "Full export: {n} events. File {numero} of {totale}."
 }

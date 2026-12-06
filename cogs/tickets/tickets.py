@@ -1438,23 +1438,25 @@ class BottoneVoto(
         registrato = await ticket_repo.set_rating(self.ticket_id, interaction.user.id, self.stelle)
         # TKT-066: dopo il voto, la domanda del pannello (anche a chi ha già votato ma non ha ancora risposto).
         domanda = await ticket_form_repo.questionario_in_attesa(self.ticket_id, interaction.user.id)
-        if registrato:
-            ticket = await ticket_repo.get_ticket_by_id(self.ticket_id)
-            if ticket is not None:
-                await registra_azione(
-                    interaction.client.get_guild(ticket.guild_id), "voto", ticket, dettaglio=form.testo_stelle(self.stelle)
+        try:
+            if domanda:
+                await interaction.response.send_modal(ModuloQuestionario(self.ticket_id, domanda))
+            elif not registrato:
+                await interaction.response.send_message(
+                    await testo_per(interaction, "tickets_hai_gia_votato_questo_ticket"), ephemeral=True
                 )
-        if domanda:
-            await interaction.response.send_modal(ModuloQuestionario(self.ticket_id, domanda))
-            return
-        if not registrato:
-            await interaction.response.send_message(
-                await testo_per(interaction, "tickets_hai_gia_votato_questo_ticket"), ephemeral=True
-            )
-            return
-        await interaction.response.edit_message(
-            content=await testo_per(interaction, "tickets_grazie_per_il_voto", stelle=form.testo_stelle(self.stelle)), view=None
-        )
+            else:
+                await interaction.response.edit_message(
+                    content=await testo_per(interaction, "tickets_grazie_per_il_voto", stelle=form.testo_stelle(self.stelle)), view=None
+                )
+        finally:
+            # Il log dopo la risposta: la finestra va data entro 3 secondi, il log può essere lento.
+            if registrato:
+                ticket = await ticket_repo.get_ticket_by_id(self.ticket_id)
+                if ticket is not None:
+                    await registra_azione(
+                        interaction.client.get_guild(ticket.guild_id), "voto", ticket, dettaglio=form.testo_stelle(self.stelle)
+                    )
 
 
 class ModuloQuestionario(BaseModal):
@@ -1871,6 +1873,10 @@ class BottoneChiuso(
         if not await _is_ticket_staff(interaction, ticket):
             await interaction.response.send_message(await testo_per(interaction, "tickets_solo_lo_staff_dei_ticket"), ephemeral=True)
             return
+        if self.azione == "e" and not await _is_ticket_admin(interaction, ticket):
+            # Come /ticket forceclose (TKT-045): eliminare il canale è da admin dei ticket.
+            await interaction.response.send_message(await testo_per(interaction, "tickets_solo_admin_dei_ticket"), ephemeral=True)
+            return
         if self.azione == "e" and ticket.status != "closed":
             # Bottone rimasto dopo /ticket riapri: un ticket aperto si chiude prima.
             await interaction.response.send_message(
@@ -1936,7 +1942,7 @@ class BottoneRichiestaChiusura(
         if cog is None:
             await interaction.response.send_message(await testo_per(interaction, "tickets_ticket_non_sono_disponibili_ora"), ephemeral=True)
             return
-        await cog.esegui_close(interaction, ticket, "Chiusura accettata dall'utente")
+        await cog.esegui_close(interaction, ticket, await testo_guild(interaction.guild, "tickets_motivo_chiusura_accettata"))
 
 
 class ConfermaChiusura(BaseView):
@@ -3275,6 +3281,10 @@ class TicketsCog(CogConGruppi, commands.Cog):
         bersaglio = await self._bersaglio_o_risposta(interaction, member, ruolo)
         if bersaglio is None:
             return
+        if member is not None and member.id == getattr(interaction.guild.me, "id", None):
+            # Senza la sua sovrascrittura il bot non vede più il canale: transcript ed eliminazione non vanno.
+            await interaction.response.send_message(await testo_per(interaction, "tickets_non_puoi_rimuovere_il_bot"), ephemeral=True)
+            return
         if ruolo is not None and (
             ruolo.managed
             or ruolo in getattr(interaction.guild.me, "roles", [])
@@ -3368,7 +3378,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
         await registra_azione(
             interaction.guild, "passato", ticket, staff_id=interaction.user.id, dettaglio=f"{collega.display_name} ({collega.id})"
         )
-        await interaction.followup.send(f"Ticket passato a {collega.mention}.\n{testo}"[:2000])
+        await interaction.followup.send(f"{await testo_per(interaction, 'tickets_passato_a', pubblica=True, mention=collega.mention)}\n{testo}"[:2000])
 
     @comando_di_gruppo("ticket", nome="note", descrizione="Thread privato dello staff per parlare del ticket.")
     async def note(self, interaction: discord.Interaction) -> None:
@@ -3467,10 +3477,10 @@ class TicketsCog(CogConGruppi, commands.Cog):
                 return
         await self._chiudi_da_sistema(
             channel.guild, channel, ticket,
-            motivo="Nessuna risposta alla richiesta di chiusura",
+            motivo=await testo_guild(channel.guild, "tickets_motivo_nessuna_risposta"),
             avviso=await avviso_di_chiusura(channel.guild, ticket.panel_id, "tickets_chiusura_senza_risposta"),
             chiedi_voto=True,
-            ragione="Nessuna risposta alla richiesta di chiusura",
+            ragione=await testo_guild(channel.guild, "tickets_motivo_nessuna_risposta"),
         )
 
     @comando_di_gruppo("ticket", nome="transcript", descrizione="Ricevi il transcript senza chiudere il ticket.")
@@ -3956,16 +3966,17 @@ class TicketsCog(CogConGruppi, commands.Cog):
             channel.guild,
             channel,
             ticket,
-            motivo="Ticket chiuso per inattività",
+            motivo=await testo_guild(channel.guild, "tickets_motivo_inattivita"),
             avviso=await avviso_di_chiusura(
                 channel.guild, ticket.panel_id, "tickets_chiusura_automatica", minuti=panel.autoclose_minutes
             ),
             chiedi_voto=True,
-            ragione="Chiuso per inattività",
+            ragione=await testo_guild(channel.guild, "tickets_ragione_inattivita"),
         )
 
     async def _chiudi_e_pianifica(
-        self, guild_id: int, channel_id: int, chiuso_da: int, ragione: str | None, user_id: int, motivo_log: str
+        self, guild_id: int, channel_id: int, chiuso_da: int, ragione: str | None, user_id: int, motivo_log: str,
+        *, scrivi_log: bool = True,
     ) -> bool:
         """
         Chiude il ticket e pianifica l'eliminazione del canale come un passo solo: se la
@@ -3986,7 +3997,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
         except Exception:
             await ticket_repo.riapri_dopo_errore(channel_id)
             raise
-        if prima is not None:
+        if prima is not None and scrivi_log:  # con scrivi_log=False lo scrive chi chiama, dopo aver risposto
             try:  # il log non deve mai impedire una chiusura già fatta
                 sistema = chiuso_da == getattr(getattr(self.bot, "user", None), "id", None)
                 await registra_azione(
@@ -4091,15 +4102,18 @@ class TicketsCog(CogConGruppi, commands.Cog):
             channel = member.guild.get_channel_or_thread(ticket.channel_id)
             if channel is None:
                 continue
-            await self._chiudi_da_sistema(
-                member.guild,
-                channel,
-                ticket,
-                motivo="Ticket chiuso: l'utente ha lasciato il server",
-                avviso=await avviso_di_chiusura(member.guild, ticket.panel_id, "tickets_chiusura_utente_uscito", utente=member),
-                chiedi_voto=False,
-                ragione="L'utente ha lasciato il server",
-            )
+            try:  # un ticket che non si chiude (scheduler giù) non ferma gli altri dello stesso utente
+                await self._chiudi_da_sistema(
+                    member.guild,
+                    channel,
+                    ticket,
+                    motivo=await testo_guild(member.guild, "tickets_motivo_utente_uscito"),
+                    avviso=await avviso_di_chiusura(member.guild, ticket.panel_id, "tickets_chiusura_utente_uscito", utente=member),
+                    chiedi_voto=False,
+                    ragione=await testo_guild(member.guild, "tickets_ragione_utente_uscito"),
+                )
+            except Exception:
+                logger.exception("Chiusura del ticket %s dopo l'uscita dell'utente non riuscita.", ticket.channel_id)
 
     # ================================================================
     # TKT-051/063/027/026 — chiusura in due passi
@@ -4185,16 +4199,16 @@ class TicketsCog(CogConGruppi, commands.Cog):
                 logger.warning("Accesso di %s al ticket chiuso %s non tolto.", bersaglio.id, channel.id)
         return len(aggiunti)
 
-    async def _riapri(self, guild: discord.Guild, channel, ticket, da, lingua: str | None = None) -> str:
-        """TKT-051: riapre un ticket chiuso. Restituisce il messaggio per chi lo ha chiesto."""
+    async def _riapri(self, guild: discord.Guild, channel, ticket, da, lingua: str | None = None) -> tuple[bool, str]:
+        """TKT-051: riapre un ticket chiuso. Restituisce (riaperto, messaggio per chi lo ha chiesto)."""
         lingua = lingua or await lingua_risposta(guild.id, pubblica=True)
         if ticket.status != "closed":
-            return t("tickets_riapri_gia_aperto", lingua)
+            return False, t("tickets_riapri_gia_aperto", lingua)
         limite = await _limite_per_utente(guild.id)
         if await ticket_repo.count_open_tickets_for_user(guild.id, ticket.user_id) >= limite:
-            return t("tickets_riapri_massimo", lingua)
+            return False, t("tickets_riapri_massimo", lingua)
         if not await ticket_repo.riapri(channel.id):
-            return t("tickets_riapri_gia_riaperto", lingua)
+            return False, t("tickets_riapri_gia_riaperto", lingua)
         # Un'eliminazione già pianificata resterebbe e, a una nuova chiusura, cancellerebbe prima del tempo.
         await scheduler.cancel_for_channel(guild.id, TICKET_DELETE_ACTION_TYPE, channel.id)
         opzioni = await _opzioni_pannello(ticket.panel_id)
@@ -4229,7 +4243,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
         except discord.HTTPException:
             logger.warning("Avviso di riapertura non inviato nel ticket %s.", channel.id)
         await registra_azione(guild, "riaperto", ticket, staff_id=getattr(da, "id", None))
-        return t("tickets_riapri_fatto", lingua)
+        return True, t("tickets_riapri_fatto", lingua)
 
     async def azione_ticket_chiuso(self, interaction: discord.Interaction, ticket, azione: str) -> None:
         """I tre bottoni del ticket chiuso (solo staff, già controllato da chi chiama)."""
@@ -4246,9 +4260,9 @@ class TicketsCog(CogConGruppi, commands.Cog):
                 )
         elif azione == "r":
             await interaction.response.defer(ephemeral=True)
-            esito = await self._riapri(interaction.guild, interaction.channel, ticket, interaction.user, await lingua_interazione(interaction))
+            riaperto, esito = await self._riapri(interaction.guild, interaction.channel, ticket, interaction.user, await lingua_interazione(interaction))
             await interaction.followup.send(esito, ephemeral=True)
-            if esito == "Ticket riaperto." and interaction.message is not None:
+            if riaperto and interaction.message is not None:
                 try:
                     await interaction.message.edit(view=None)
                 except discord.HTTPException:
@@ -4276,7 +4290,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer(ephemeral=True)
         await interaction.followup.send(
-            await self._riapri(interaction.guild, interaction.channel, ticket, interaction.user, await lingua_interazione(interaction)), ephemeral=True
+            (await self._riapri(interaction.guild, interaction.channel, ticket, interaction.user, await lingua_interazione(interaction)))[1], ephemeral=True
         )
 
     async def handle_ticket_delete_channel(self, guild_id: int, user_id: int, payload: dict) -> None:
@@ -4342,10 +4356,11 @@ class TicketsCog(CogConGruppi, commands.Cog):
         """La chiusura vera di /ticket close (dopo l'eventuale conferma, TKT-054, o la richiesta accettata, TKT-055)."""
         if not await self._chiudi_e_pianifica(
             interaction.guild.id, interaction.channel.id, interaction.user.id, motivo, ticket.user_id,
-            f"Ticket chiuso da {interaction.user}",
+            f"Ticket chiuso da {interaction.user}", scrivi_log=False,
         ):
             await interaction.response.send_message(await testo_per(interaction, "tickets_questo_ticket_gia_stato_chiuso"), ephemeral=True)
             return
+        prima = ticket
         ticket = await ticket_repo.get_ticket_by_channel(interaction.channel.id) or ticket
         due_passi = (await _opzioni_pannello(ticket.panel_id)).chiusura_due_passi
         await interaction.response.send_message(
@@ -4356,6 +4371,11 @@ class TicketsCog(CogConGruppi, commands.Cog):
             ),
             allowed_mentions=discord.AllowedMentions.none(),
         )
+        # Il log nel canale dei log può essere lento (limiti di Discord): dopo la risposta, mai prima.
+        try:
+            await registra_azione(interaction.guild, "chiuso", prima, staff_id=interaction.user.id, dettaglio=motivo)
+        except Exception:  # noqa: BLE001
+            logger.warning("Log di chiusura del ticket %s non scritto.", interaction.channel.id, exc_info=True)
         await self._transcript_senza_bloccare(interaction.guild, interaction.channel, ticket)
         await self._stato_chiuso(interaction.guild, interaction.channel, ticket)
         await self._richiedi_voto(interaction.guild, ticket)

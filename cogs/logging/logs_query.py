@@ -71,13 +71,13 @@ MAX_EXPORT_FILE_BYTES = 8 * 1024 * 1024
 _archivi_in_corso: set[int] = set()
 
 
-def _format_entry(entry: EventLogEntry) -> str:
+def _format_entry(entry: EventLogEntry, lingua: str = "it") -> str:
     quando = discord.utils.format_dt(entry.created_at, style="R")
     pezzi = [f"`#{entry.id}` **{entry.event_type}** — {quando}"]
     if entry.actor_id:
-        pezzi.append(f"da <@{entry.actor_id}>")
+        pezzi.append(f"{t('log_query_da', lingua)} <@{entry.actor_id}>")
     if entry.case_number:
-        pezzi.append(f"(caso #{entry.case_number})")
+        pezzi.append(t("log_query_caso", lingua, numero=entry.case_number))
     if entry.details:
         # L'accento grave chiuderebbe il blocco di codice a metà.
         dettagli = json.dumps(entry.details, ensure_ascii=False).replace("`", "'")
@@ -92,7 +92,7 @@ def _format_entries(entries: list[EventLogEntry], lingua: str = "it") -> str:
     mostrate: list[str] = []
     lunghezza = 0
     for entry in entries:
-        riga = _format_entry(entry)
+        riga = _format_entry(entry, lingua)
         lunghezza += len(riga) + 1  # 1 = l'a capo
         if lunghezza > MAX_LIST_LENGTH:
             break
@@ -256,7 +256,7 @@ class LogsQueryCog(CogConGruppi, commands.Cog):
             return
 
         embed = discord.Embed(
-            title=f"📜 Storico eventi — @{ruolo.name}"[:256],
+            title=t("log_query_storico_ruolo", await lingua_interazione(interaction), ruolo=ruolo.name)[:256],
             description=_format_entries(eventi, await lingua_interazione(interaction)),
             color=discord.Color.blurple(),
         )
@@ -294,14 +294,15 @@ class LogsQueryCog(CogConGruppi, commands.Cog):
         ]
         parti = split_export(payload, MAX_EXPORT_FILE_BYTES)
         totale = len(parti)
+        lingua = await lingua_interazione(interaction)
         try:
             for numero, parte in enumerate(parti, start=1):
                 if totale == 1:
                     nome = f"event_log_{guild.id}.json"
-                    testo = f"Export completo: {len(eventi)} eventi."
+                    testo = t("log_query_export_completo", lingua, n=len(eventi))
                 else:
                     nome = f"event_log_{guild.id}_parte_{numero}_di_{totale}.json"
-                    testo = f"Export completo: {len(eventi)} eventi. File {numero} di {totale}."
+                    testo = t("log_query_export_file", lingua, n=len(eventi), numero=numero, totale=totale)
                 await interaction.followup.send(
                     testo,
                     file=discord.File(io.BytesIO(parte), filename=nome),

@@ -64,6 +64,7 @@ from core.i18n import lingua_interazione, lingua_risposta, t, testo_guild, testo
 from core.permissions import can_moderate
 from core.repositories.blacklist_repo import blacklist_repo
 from core.repositories.voice_temp_repo import voice_temp_repo
+from core.scheduler import in_seconds, scheduler
 from core.role_safety import check_role_assignable
 from core.voice_temp_logic import (
     MAX_MODELLO_NOME,
@@ -235,6 +236,11 @@ async def _registra(guild: discord.Guild, testo: str, config=None) -> None:
 # Un blocco per server: due canali creati insieme non prendono lo stesso
 # numero (scelta del numero, creazione e registrazione in fila).
 _blocchi_numero = BlocchiDeboli()
+_blocchi_utente = BlocchiDeboli()  # un clic alla volta per persona (tetto di un canale dal bottone)
+
+# Un vocale nato dal bottone che resta vuoto viene tolto dopo questa attesa (scheduler: sopravvive al riavvio).
+VOCALE_VUOTO_ACTION_TYPE = "voice_temp_vuoto"
+ATTESA_VOCALE_VUOTO_SECONDI = 180
 
 
 async def _create_temp_channel(
@@ -389,13 +395,35 @@ class CreateVoiceView(BaseView):
             return
 
         await interaction.response.defer(ephemeral=True)
-        channel = await _create_temp_channel(guild, interaction.user, category, config)
+        # Un solo canale per persona: due clic insieme non ne creano due.
+        async with _blocchi_utente.prendi((guild.id, interaction.user.id)):
+            for gia_id in await voice_temp_repo.canali_di(guild.id, interaction.user.id):
+                esistente = guild.get_channel(gia_id)
+                if esistente is None:
+                    await voice_temp_repo.unregister_channel(gia_id)
+                    continue
+                await interaction.followup.send(
+                    await testo_per(interaction, "voicetemp_hai_gia_un_canale", mention=esistente.mention),
+                    ephemeral=True,
+                )
+                return
+            channel = await _create_temp_channel(guild, interaction.user, category, config)
         if channel is None:
             await interaction.followup.send(
                 await testo_per(interaction, "voicetemp_non_sono_riuscito_creare_il"),
                 ephemeral=True,
             )
             return
+        try:
+            await scheduler.schedule(
+                guild.id,
+                interaction.user.id,
+                VOCALE_VUOTO_ACTION_TYPE,
+                in_seconds(ATTESA_VOCALE_VUOTO_SECONDI),
+                {"channel_id": channel.id},
+            )
+        except Exception:
+            logger.exception("Pulizia del vocale %s non pianificata.", channel.id)
 
         # Modalità MANUALE: nessuno spostamento forzato, a differenza
         # della modalità automatica — è esattamente la differenza tra
@@ -1113,18 +1141,24 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
             if not permesso:
                 await interaction.response.send_message(motivo, ephemeral=True)
                 return
+        await interaction.response.defer()  # uno spostamento per ogni membro del ruolo: può superare i 3 secondi
+        lingua = await lingua_interazione(interaction)
         try:
             overwrite = channel.overwrites_for(member)
             overwrite.update(connect=False)
             await channel.set_permissions(member, overwrite=overwrite, reason="Escluso dal proprietario del vocale")
             dentro = member.members if isinstance(member, discord.Role) else [member]
             for m in dentro:
-                if m.voice is not None and m.voice.channel is not None and m.voice.channel.id == channel.id and m.id != interaction.user.id:
-                    await m.move_to(None, reason="Escluso dal proprietario del canale")
+                if m.voice is None or m.voice.channel is None or m.voice.channel.id != channel.id or m.id == interaction.user.id:
+                    continue
+                # Come /vocali kick: moderatori e admin del ruolo non si scollegano.
+                if isinstance(member, discord.Role) and not self._puo_espellere(interaction, m, lingua)[0]:
+                    continue
+                await m.move_to(None, reason="Escluso dal proprietario del canale")
         except discord.HTTPException:
-            await interaction.response.send_message(await testo_per(interaction, "voicetemp_errore_discord"), ephemeral=True)
+            await interaction.followup.send(await testo_per(interaction, "voicetemp_errore_discord"), ephemeral=True)
             return
-        await interaction.response.send_message(
+        await interaction.followup.send(
             await testo_per(interaction, "voicetemp_non_puo_piu_entrare_nel", pubblica=True, mention=member.mention), allowed_mentions=discord.AllowedMentions.none()
         )
         await _registra(
@@ -1360,7 +1394,8 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
         await _registra(guild, await testo_guild(guild, "voicetemp_log_scorta", utente=member.mention, canale=channel.mention), config)
         return True
 
-    async def _cleanup_tracked_channel(self, guild: discord.Guild, channel_id: int) -> None:
+    @staticmethod
+    async def _cleanup_tracked_channel(guild: discord.Guild, channel_id: int) -> None:
         channel = guild.get_channel(channel_id)
         if channel is None:
             await voice_temp_repo.unregister_channel(channel_id)
@@ -1385,6 +1420,15 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
             await member.move_to(channel, reason="Vocale temporaneo automatico")
         except (discord.Forbidden, discord.HTTPException):
             logger.warning("Canale temporaneo creato ma impossibile spostare %s", member.id)
+            # Nessuno è dentro e nessuno ci entrerà: il canale appena creato si toglie (se è ancora vuoto).
+            await VoiceTempCog._cleanup_tracked_channel(channel.guild, channel.id)
+
+    async def handle_vocale_vuoto(self, guild_id: int, user_id: int, payload: dict) -> None:
+        """Scheduler: toglie il vocale nato dal bottone se è ancora vuoto. Se solleva, lo scheduler riprova."""
+        guild = self.bot.get_guild(guild_id)
+        if guild is None:
+            return
+        await self._cleanup_tracked_channel(guild, payload["channel_id"])
 
     # ================================================================
     # Eventi vocali: creazione automatica + eliminazione a canale vuoto
@@ -1470,7 +1514,9 @@ async def setup(bot: commands.Bot) -> None:
             premium_capable=False,
         )
     )
-    await bot.add_cog(VoiceTempCog(bot))
+    cog = VoiceTempCog(bot)
+    await bot.add_cog(cog)
+    scheduler.register_handler(VOCALE_VUOTO_ACTION_TYPE, cog.handle_vocale_vuoto)
     bot.add_view(CreateVoiceView())
     # Senza configurazione: tutte e tre le piattaforme, per ricevere i
     # clic sui bottoni dei messaggi già mandati (vedi PlatformRoleView).

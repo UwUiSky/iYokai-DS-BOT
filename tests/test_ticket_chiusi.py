@@ -137,9 +137,9 @@ async def test_riapri_ridona_l_accesso_e_il_canale_non_si_elimina_piu(cog, clean
     canale.set_permissions.reset_mock()
     ticket = await ticket_repo.get_ticket_by_channel(CANALE)
 
-    esito = await cog._riapri(guild, canale, ticket, manager)
+    riaperto, esito = await cog._riapri(guild, canale, ticket, manager)
 
-    assert esito == "Ticket riaperto."
+    assert riaperto is True and esito == "Ticket riaperto."
     assert (await ticket_repo.get_ticket_by_channel(CANALE)).status == "open"
     assert canale.set_permissions.await_args.kwargs["overwrite"].view_channel is True
     canale.edit.assert_any_await(name="ticket-0001", reason="Ticket riaperto")
@@ -156,9 +156,9 @@ async def test_riapri_non_va_se_l_utente_ha_gia_un_altro_ticket_aperto(cog):
     await ticket_repo.create_ticket(GUILD_ID, UTENTE, 201, ticket_number=2)
     ticket = await ticket_repo.get_ticket_by_channel(CANALE)
 
-    esito = await cog._riapri(guild, canale, ticket, manager)
+    riaperto, esito = await cog._riapri(guild, canale, ticket, manager)
 
-    assert "massimo" in esito
+    assert riaperto is False and "massimo" in esito
     assert (await ticket_repo.get_ticket_by_channel(CANALE)).status == "closed"
 
 
