@@ -1,0 +1,14 @@
+# Pacchetti NuGet del WDK e uscite della compilazione: si rifanno sempre.
+packages/
+x64/
+**/x64/
+*.user
+*.aps
+.vs/
+# Chiavi di prova create in locale: mai nel repository.
+*.pfx
+*.cer
+*.pvk
+*.pem
+*.key
+__pycache__/
