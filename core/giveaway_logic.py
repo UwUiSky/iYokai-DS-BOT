@@ -177,6 +177,13 @@ def motivo_ruolo_non_assegnabile(
     return None
 
 
+def motivo_ruolo_per_attore(guild, ruolo, attore, lingua: str = "it") -> str | None:
+    """Perché chi configura non può dare questo ruolo come premio (gerarchia e permessi pericolosi), None se può."""
+    from core.role_safety import check_role_assignable
+
+    return check_role_assignable(guild, ruolo, attore, self_service=True, lingua=lingua)
+
+
 def motivo_immagine_non_valida(content_type: str | None, larghezza: int | None, altezza: int | None, byte: int) -> str | None:
     """Chiave del catalogo se l'allegato non va come immagine del giveaway, None se va."""
     if not (content_type or "").startswith("image/"):

@@ -26,7 +26,7 @@ from core.conteggio_logic import (
     scrivi_numero, traguardi_raggiunti,
 )
 from core.database import db
-from core.giveaway_logic import motivo_ruolo_non_assegnabile
+from core.giveaway_logic import motivo_ruolo_non_assegnabile, motivo_ruolo_per_attore
 from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.ui_base import BaseView
 from core.repositories.counting_game_repo import NON_CAMBIA, TroppiAvvisi, TroppiCanali, TroppiTraguardi, counting_game_repo
@@ -303,6 +303,10 @@ class ConteggioCog(CogConGruppi, commands.Cog):
             if chiave is not None:
                 await interaction.response.send_message(await testo_per(interaction, chiave), ephemeral=True)
                 return
+            motivo_attore = motivo_ruolo_per_attore(guild, ruolo_ultimo, interaction.user, await lingua_interazione(interaction))
+            if motivo_attore is not None:
+                await interaction.response.send_message(motivo_attore, ephemeral=True)
+                return
         ruolo = ruolo_ultimo.id if ruolo_ultimo else (None if senza_ruolo else NON_CAMBIA)
         fatto = await counting_game_repo.imposta_regole(
             guild.id, canale.id, punizione_minuti=NON_CAMBIA if punizione_minuti is None else punizione_minuti, ruolo_ultimo=ruolo
@@ -371,6 +375,10 @@ class ConteggioCog(CogConGruppi, commands.Cog):
             )
             if chiave is not None:
                 await interaction.response.send_message(await testo_per(interaction, chiave), ephemeral=True)
+                return
+            motivo_attore = motivo_ruolo_per_attore(guild, ruolo, interaction.user, await lingua_interazione(interaction))
+            if motivo_attore is not None:
+                await interaction.response.send_message(motivo_attore, ephemeral=True)
                 return
         try:
             nuovo = await counting_game_repo.aggiungi_traguardo(

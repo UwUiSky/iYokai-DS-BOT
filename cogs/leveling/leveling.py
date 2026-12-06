@@ -101,6 +101,7 @@ from core.giveaway_logic import (
     embed_annuncio,
     motivo_immagine_non_valida,
     motivo_ruolo_non_assegnabile,
+    motivo_ruolo_per_attore,
     riempi,
     ruoli_esclusi_di,
     requisiti_mancanti,
@@ -4602,6 +4603,10 @@ class LevelingCog(CogConGruppi, commands.Cog):
             if chiave is not None:
                 await interaction.response.send_message(await testo_per(interaction, chiave), ephemeral=True)
                 return
+            motivo_attore = motivo_ruolo_per_attore(guild, ruolo_premio, interaction.user, await lingua_interazione(interaction))
+            if motivo_attore is not None:
+                await interaction.response.send_message(motivo_attore, ephemeral=True)
+                return
         if ingressi_extra > 0 and bonus_role_id is None:
             await interaction.response.send_message(
                 await testo_per(interaction, "leveling_gli_ingressi_extra_servono_un"), ephemeral=True
@@ -4828,6 +4833,12 @@ class LevelingCog(CogConGruppi, commands.Cog):
                 )
                 if chiave is not None:
                     await interaction.response.send_message(await testo_per(interaction, chiave), ephemeral=True)
+                    return
+                motivo_attore = motivo_ruolo_per_attore(
+                    interaction.guild, ruolo_premio, interaction.user, await lingua_interazione(interaction)
+                )
+                if motivo_attore is not None:
+                    await interaction.response.send_message(motivo_attore, ephemeral=True)
                     return
             immagine_id = None
             if immagine is not None:

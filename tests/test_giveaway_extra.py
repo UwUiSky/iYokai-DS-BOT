@@ -164,11 +164,14 @@ async def test_il_completamento_ha_al_massimo_25(repo):
 # ------------------------------------------------------------------ fine del giveaway
 def _scena_fine(*, ruolo_premio=None):
     giveaway = SimpleNamespace(id=4, prize="Nitro", channel_id=500, ruolo_premio=ruolo_premio)
-    ruolo = MagicMock()
+    from tests.support.discord_fakes import fake_guild, fake_member, fake_role
+
+    ruolo = fake_role(role_id=77, position=2)
+    bot = fake_member(user_id=999, bot=True, roles=[fake_role(role_id=900, position=10)])
     membro = MagicMock(spec=discord.Member)
     membro.add_roles = AsyncMock()
     membro.send = AsyncMock()
-    guild = MagicMock()
+    guild = fake_guild(1, me=bot)
     guild.name = "Server"
     guild.get_role = MagicMock(return_value=ruolo)
     guild.get_member = MagicMock(return_value=membro)
