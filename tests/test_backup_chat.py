@@ -33,7 +33,7 @@ def _msg(testo, *, pinned=False, allegati=(), tipo=discord.MessageType.default):
         content=testo, type=tipo, pinned=pinned,
         attachments=list(allegati),
         created_at=datetime(2026, 10, 1, tzinfo=timezone.utc),
-        author=SimpleNamespace(display_name="Mario", display_avatar=SimpleNamespace(url="https://cdn/a.png")),
+        author=SimpleNamespace(id=42, display_name="Mario", display_avatar=SimpleNamespace(url="https://cdn/a.png")),
     )
 
 

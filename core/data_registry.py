@@ -19,6 +19,8 @@ Regole (decisioni D6 e #46):
   la cancellazione. "cancella" le toglie; "anonimizza" azzera i campi personali
   e tiene il resto (statistiche); "conserva" le lascia (sicurezza, #37);
   "nessuna" se la tabella non riguarda persone.
+- `anonimizza_json`: istruzioni SQL (con $1) per i dati di una persona dentro un campo JSON, dove non c'è una colonna
+  con il suo ID (messaggi, ban e membri delle copie di backup).
 - `conserva_se`: righe che restano comunque (ban e kick: `retain_for_security`).
 - `conserva_server_se`: righe che restano solo alla pulizia di un server (uno sban
   programmato: senza, il tempban diventerebbe permanente).
@@ -32,6 +34,7 @@ Regole (decisioni D6 e #46):
 
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass, field
 
@@ -44,6 +47,52 @@ GIORNI_DOPO_USCITA = 90
 
 # Tabelle da non dichiarare: dell'infrastruttura, senza dati personali né di server.
 TABELLE_ESCLUSE = frozenset({"schema_migrations", "giri_periodici"})
+
+GIORNI_COPIE_PREDEFINITI = 90
+
+
+def giorni_copie_backup() -> int:
+    """Giorni di conservazione delle copie di un server fermo (variabile `BACKUP_COPIE_GIORNI`, di base 90; da 7 a 3650)."""
+    try:
+        valore = int(os.environ.get("BACKUP_COPIE_GIORNI", "").strip() or GIORNI_COPIE_PREDEFINITI)
+    except ValueError:
+        return GIORNI_COPIE_PREDEFINITI
+    return valore if 7 <= valore <= 3650 else GIORNI_COPIE_PREDEFINITI
+
+
+GIORNI_COPIE_BACKUP = giorni_copie_backup()
+
+_UTENTE_TESTO = "($1::bigint)::text"
+
+
+def _messaggi_senza(elenco: str) -> str:
+    """SQL: l'elenco di messaggi `elenco` con quelli dell'utente ($1) azzerati (autore, avatar, testo, allegati)."""
+    return (
+        "(SELECT COALESCE(jsonb_agg(CASE WHEN a.m->>'autore_id' = " + _UTENTE_TESTO + " THEN a.m || jsonb_build_object("
+        "'autore', '" + TESTO_CANCELLATO + "', 'avatar', NULL, 'contenuto', '" + TESTO_CANCELLATO + "', "
+        "'allegati', '[]'::jsonb) ELSE a.m END ORDER BY a.o), '[]'::jsonb) "
+        "FROM jsonb_array_elements(" + elenco + ") WITH ORDINALITY AS a(m, o))"
+    )
+
+
+_ANONIMIZZA_COPIE = (
+    # chat salvata: «messaggi» è un elenco
+    "UPDATE backup_strutture SET dati = jsonb_set(dati, '{messaggi}', " + _messaggi_senza("dati->'messaggi'") + ") "
+    "WHERE jsonb_typeof(dati->'messaggi') = 'array' AND dati::text LIKE '%\"autore_id\": ' || $1::bigint::text || '%'",
+    # copia del server: «messaggi» è un oggetto canale -> elenco
+    "UPDATE backup_strutture SET dati = jsonb_set(dati, '{messaggi}', (SELECT COALESCE(jsonb_object_agg(e.k, "
+    + _messaggi_senza("e.v") + "), '{}'::jsonb) FROM jsonb_each(dati->'messaggi') AS e(k, v))) "
+    "WHERE jsonb_typeof(dati->'messaggi') = 'object' AND dati::text LIKE '%\"autore_id\": ' || $1::bigint::text || '%'",
+    # ban: l'ID resta (serve al server, D169), nome e motivo no
+    "UPDATE backup_strutture SET dati = jsonb_set(dati, '{ban}', (SELECT COALESCE(jsonb_agg(CASE WHEN b.x->>'user_id' = "
+    + _UTENTE_TESTO + " THEN b.x || jsonb_build_object('nome', '" + TESTO_CANCELLATO + "', 'motivo', NULL) ELSE b.x END "
+    "ORDER BY b.o), '[]'::jsonb) FROM jsonb_array_elements(dati->'ban') WITH ORDINALITY AS b(x, o))) "
+    "WHERE jsonb_typeof(dati->'ban') = 'array' AND dati::text LIKE '%\"user_id\": ' || $1::bigint::text || '%'",
+    # membri: la riga dell'utente va via
+    "UPDATE backup_strutture SET dati = jsonb_set(dati, '{membri}', (SELECT COALESCE(jsonb_agg(m.x ORDER BY m.o), '[]'::jsonb) "
+    "FROM jsonb_array_elements(dati->'membri') WITH ORDINALITY AS m(x, o) WHERE m.x->>'user_id' <> " + _UTENTE_TESTO + ")) "
+    "WHERE jsonb_typeof(dati->'membri') = 'array' AND dati::text LIKE '%\"user_id\": ' || $1::bigint::text || '%'",
+)
 
 _IDENTIFICATORE = re.compile(r"^[a-z_][a-z0-9_]*$")
 
@@ -67,6 +116,7 @@ class TabellaDati:
     filtro_server: str | None = None  # SQL con $1, se non basta una colonna
     utente: str = "nessuna"  # cancella | anonimizza | conserva | nessuna
     anonimizza: tuple[tuple[str, str], ...] = ()  # (colonna, espressione SQL)
+    anonimizza_json: tuple[str, ...] = ()  # istruzioni SQL con $1 = utente: toglie i suoi dati dentro un campo JSON
     conserva_se: str | None = None  # righe che restano sia per l'utente sia per il server
     conserva_utente_se: str | None = None  # righe che restano solo alla cancellazione di un utente
     conserva_server_se: str | None = None  # righe che restano solo alla pulizia di un server
@@ -1006,9 +1056,15 @@ REGISTRO: tuple[TabellaDati, ...] = (
        colonne_attore=("proposto_da", "deciso_da"), colonna_server="guild_id",
        nota="la struttura è ricostruita senza ID, membri, messaggi né dati personali; il modello va via con il server proponente"),
     _t("backup_strutture", "Copie datate della struttura, chat salvate e modelli con codice (M 12.17, NF-39, BKP-026)",
-       colonne_attore=("created_by",), colonna_server="guild_id",
+       colonne_attore=("created_by",), colonna_server="guild_id", utente="anonimizza", anonimizza_json=_ANONIMIZZA_COPIE,
+       scadenza=Scadenza("(SELECT max(u.creato_il) FROM backup_strutture u WHERE u.guild_id = backup_strutture.guild_id)",
+                         GIORNI_COPIE_BACKUP),
        nota="i dati possono contenere ID di utenti (ban e membri, se scelti) e, nelle chat salvate, nome, avatar e testo "
-            "dei messaggi: vanno via con il server o con la copia; i modelli si pubblicano senza ban e membri, mai le chat"),
+            "dei messaggi. Chi chiede la cancellazione: i suoi messaggi diventano «[cancellato]» (senza nome, avatar e allegati), "
+            "la sua riga tra i membri va via, nel ban restano solo l'ID (serve al server) senza nome né motivo; "
+            "le copie fatte prima di D169 non hanno l'ID dell'autore nei messaggi e non si possono riconoscere. "
+            "Le copie di un server che non ne fa di nuove da 90 giorni (variabile BACKUP_COPIE_GIORNI) vanno via; "
+            "vanno via anche con il server o con la copia; i modelli si pubblicano senza ban e membri, mai le chat"),
     _t("backup_automatici", "Copie automatiche della struttura: ogni quante ore e quante tenerne (BKP-008)",
        colonne_attore=("created_by",), colonna_server="guild_id",
        nota="le copie fatte stanno in backup_strutture; qui solo l'impostazione"),

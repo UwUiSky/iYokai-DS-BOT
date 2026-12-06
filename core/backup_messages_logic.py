@@ -221,6 +221,7 @@ async def leggi_chat(canale, quanti: int) -> list[dict]:
             continue
         righe.append({
             "autore": m.author.display_name[:80],
+            "autore_id": m.author.id,  # D169: serve a riconoscere i suoi messaggi alla richiesta di cancellazione
             "avatar": str(m.author.display_avatar.url),
             "contenuto": (m.content or "")[:MAX_CONTENUTO],
             "allegati": [
