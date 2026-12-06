@@ -8475,5 +8475,11 @@
   "pw_hub_griglia_vuota": "Добавьте до {s_massimo} каналов. Звук только на одном.",
   "pw_hub_audio_attivo": "Звук включён",
   "pw_hub_audio_qui": "Звук здесь",
-  "pw_hub_togli_griglia": "Убрать"
+  "pw_hub_togli_griglia": "Убрать",
+  "clip_didascalia": "Клип: **{titolo}** - автор: {autore}\n{pagina}",
+  "clip_didascalia_gioco": "Клип: **{titolo}** ({gioco}) - автор: {autore}\n{pagina}",
+  "clip_bottone_qualita": "Слишком низкое качество",
+  "clip_non_trovata": "Этого клипа больше нет.",
+  "clip_qualita_gia": "Ты уже сообщал об этом клипе. Всего жалоб: {n}.",
+  "clip_qualita_risposta": "Спасибо, я отметил, что качество слишком низкое (жалоб: {n}).\n\nСоветы тому, кто делает клип:\n- сделай клип короче: больше места останется под качество;\n- уменьши число кадров в секунду (30 вместо 60);\n- когда станет доступно, загрузи видео на свой канал (YouTube): там нет лимита Discord в 100 МБ."
 }

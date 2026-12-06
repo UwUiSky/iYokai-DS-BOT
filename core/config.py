@@ -243,6 +243,9 @@ class Config:
     # questo è un metodo di sblocco separato e opzionale, non
     # abilitato di default.
     YOUTUBE_API_KEY: str = field(default="", repr=False)
+    # Clip di iYokai Desktop (CL2, D159): canale «archivio clip» nel server del bot, dove il bot carica i video.
+    # 0 = la funzione è spenta. Il server deve avere il livello 3 di boost per i file da 100 MB.
+    CLIP_ARCHIVIO_CHANNEL_ID: int = field(default=0)
 
     # Pixabay (SPEC.md §16.9, ricerca immagini SFW) — opzionale, vuota
     # finché l'utente non crea una API key gratuita su pixabay.com/
@@ -507,6 +510,7 @@ def _load_config() -> Config:
         TWITCH_CLIENT_ID=_optional("TWITCH_CLIENT_ID", ""),
         TWITCH_CLIENT_SECRET=_optional("TWITCH_CLIENT_SECRET", ""),
         YOUTUBE_API_KEY=_optional("YOUTUBE_API_KEY", ""),
+        CLIP_ARCHIVIO_CHANNEL_ID=_optional_int("CLIP_ARCHIVIO_CHANNEL_ID", 0),
         PIXABAY_API_KEY=_optional("PIXABAY_API_KEY", ""),
         COINGECKO_API_KEY=_optional("COINGECKO_API_KEY", ""),
         GOOGLE_SAFE_BROWSING_KEY=_optional("GOOGLE_SAFE_BROWSING_KEY", ""),

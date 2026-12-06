@@ -8475,5 +8475,11 @@
   "pw_hub_griglia_vuota": "最多添加 {s_massimo} 个频道，只有一个有声音。",
   "pw_hub_audio_attivo": "声音已开",
   "pw_hub_audio_qui": "此处出声",
-  "pw_hub_togli_griglia": "移除"
+  "pw_hub_togli_griglia": "移除",
+  "clip_didascalia": "剪辑：**{titolo}** - 作者：{autore}\n{pagina}",
+  "clip_didascalia_gioco": "剪辑：**{titolo}** ({gioco}) - 作者：{autore}\n{pagina}",
+  "clip_bottone_qualita": "画质太低",
+  "clip_non_trovata": "这个剪辑已不存在。",
+  "clip_qualita_gia": "你已经反馈过这个剪辑。目前共 {n} 条反馈。",
+  "clip_qualita_risposta": "谢谢，已记录画质太低（反馈数：{n}）。\n\n给制作剪辑的人的建议：\n- 把剪辑做短一些，这样能留出更多空间给画质；\n- 降低帧率（用 30 而不是 60）；\n- 功能开放后，把视频上传到自己的频道（YouTube），那里没有 Discord 的 100 MB 限制。"
 }

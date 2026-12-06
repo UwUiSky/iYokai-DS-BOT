@@ -8475,5 +8475,11 @@
   "pw_hub_griglia_vuota": "Aggiungi fino a {s_massimo} canali. L'audio resta su uno solo.",
   "pw_hub_audio_attivo": "Audio attivo",
   "pw_hub_audio_qui": "Audio su questo",
-  "pw_hub_togli_griglia": "Togli"
+  "pw_hub_togli_griglia": "Togli",
+  "clip_didascalia": "Clip: **{titolo}** - di {autore}\n{pagina}",
+  "clip_didascalia_gioco": "Clip: **{titolo}** ({gioco}) - di {autore}\n{pagina}",
+  "clip_bottone_qualita": "Qualità troppo bassa",
+  "clip_non_trovata": "Questa clip non c'è più.",
+  "clip_qualita_gia": "Hai già segnalato questa clip. Segnalazioni in tutto: {n}.",
+  "clip_qualita_risposta": "Grazie, ho segnalato che la qualità è troppo bassa (segnalazioni: {n}).\n\nConsigli per chi fa la clip:\n- fai la clip più corta: così resta più spazio per la qualità;\n- abbassa i fotogrammi al secondo (30 invece di 60);\n- quando sarà attivo, carica il video sul tuo canale (YouTube): lì la qualità non ha il limite di 100 MB di Discord."
 }

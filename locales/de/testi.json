@@ -8475,5 +8475,11 @@
   "pw_hub_griglia_vuota": "Füge bis zu {s_massimo} Kanäle hinzu. Der Ton läuft nur bei einem.",
   "pw_hub_audio_attivo": "Ton an",
   "pw_hub_audio_qui": "Ton hier",
-  "pw_hub_togli_griglia": "Entfernen"
+  "pw_hub_togli_griglia": "Entfernen",
+  "clip_didascalia": "Clip: **{titolo}** - von {autore}\n{pagina}",
+  "clip_didascalia_gioco": "Clip: **{titolo}** ({gioco}) - von {autore}\n{pagina}",
+  "clip_bottone_qualita": "Qualität zu niedrig",
+  "clip_non_trovata": "Dieser Clip existiert nicht mehr.",
+  "clip_qualita_gia": "Du hast diesen Clip schon gemeldet. Meldungen insgesamt: {n}.",
+  "clip_qualita_risposta": "Danke, ich habe vermerkt, dass die Qualität zu niedrig ist (Meldungen: {n}).\n\nTipps für den, der den Clip macht:\n- mach den Clip kürzer: dann bleibt mehr Platz für die Qualität;\n- senke die Bilder pro Sekunde (30 statt 60);\n- lade das Video, sobald es möglich ist, auf deinen eigenen Kanal (YouTube) hoch: dort gilt das 100-MB-Limit von Discord nicht."
 }
