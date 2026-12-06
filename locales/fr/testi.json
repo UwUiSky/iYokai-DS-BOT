@@ -8872,5 +8872,8 @@
   "tav_titolo": "{sa} {a} contre {sb} {b}{posta}",
   "tav_vince": "🏆 {vincitore} gagne !",
   "tav_pareggio": "🤝 Égalité.",
-  "tav_tempo_scaduto": "(temps écoulé)"
+  "tav_tempo_scaduto": "(temps écoulé)",
+  "lockdown_err_gia_bloccato": "Le serveur est déjà verrouillé (ou un verrouillage est resté à moitié). Utilise «togli» pour rouvrir.",
+  "lockdown_err_interrotto": "Verrouillage interrompu par «togli» : les salons déjà modifiés se rouvrent maintenant.",
+  "lockdown_err_niente_da_togliere": "Il n'y a aucun verrouillage à retirer."
 }

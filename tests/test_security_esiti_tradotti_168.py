@@ -164,3 +164,15 @@ def test_riepilogo_con_canali_scelti_dice_ingressi_invariati():
         canali_scelti=True,
     )
     assert "Ingressi: invariati." in testo
+
+
+async def test_togli_senza_blocco_risponde_nella_lingua_del_server(monkeypatch):
+    """#172: l'errore «nessun blocco da togliere» segue la lingua del server."""
+    from unittest.mock import MagicMock
+
+    from core import lockdown_service as servizio
+
+    monkeypatch.setattr(servizio, "lingua_risposta", AsyncMock(return_value="en-US"))
+    monkeypatch.setattr(servizio.lockdown_repo, "get_stato", AsyncMock(return_value=None))
+    esito = await servizio.togli(MagicMock(id=4242))
+    assert esito.ok is False and esito.messaggio == "There is no lock to remove."

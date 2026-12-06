@@ -8872,5 +8872,8 @@
   "tav_titolo": "{sa} {a} gegen {sb} {b}{posta}",
   "tav_vince": "🏆 {vincitore} gewinnt!",
   "tav_pareggio": "🤝 Unentschieden.",
-  "tav_tempo_scaduto": "(Zeit abgelaufen)"
+  "tav_tempo_scaduto": "(Zeit abgelaufen)",
+  "lockdown_err_gia_bloccato": "Der Server ist bereits gesperrt (oder eine Sperre ist halb fertig). Nutze «togli» zum Öffnen.",
+  "lockdown_err_interrotto": "Sperre durch «togli» abgebrochen: die bereits geänderten Kanäle werden jetzt geöffnet.",
+  "lockdown_err_niente_da_togliere": "Es gibt keine Sperre zum Aufheben."
 }

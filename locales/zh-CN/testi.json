@@ -8872,5 +8872,8 @@
   "tav_titolo": "{sa} {a} 对阵 {sb} {b}{posta}",
   "tav_vince": "🏆 {vincitore} 获胜!",
   "tav_pareggio": "🤝 平局。",
-  "tav_tempo_scaduto": "(超时)"
+  "tav_tempo_scaduto": "(超时)",
+  "lockdown_err_gia_bloccato": "服务器已被锁定(或锁定中途停止)。要解除,请使用 «togli»。",
+  "lockdown_err_interrotto": "锁定已被 «togli» 中止:已修改的频道现在重新开放。",
+  "lockdown_err_niente_da_togliere": "没有需要解除的锁定。"
 }

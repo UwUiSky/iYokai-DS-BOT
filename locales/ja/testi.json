@@ -8872,5 +8872,8 @@
   "tav_titolo": "{sa} {a} 対 {sb} {b}{posta}",
   "tav_vince": "🏆 {vincitore}の勝ちです!",
   "tav_pareggio": "🤝 引き分けです。",
-  "tav_tempo_scaduto": "(時間切れ)"
+  "tav_tempo_scaduto": "(時間切れ)",
+  "lockdown_err_gia_bloccato": "サーバーはすでにロックされています(または途中で止まっています)。解除するには «togli» を使ってください。",
+  "lockdown_err_interrotto": "«togli» によりロックを中断しました: すでに変更したチャンネルを今から開きます。",
+  "lockdown_err_niente_da_togliere": "解除するロックはありません。"
 }

@@ -196,7 +196,7 @@ async def attiva(
             finisce_il=finisce, solo_proprietario=config.solo_proprietario and tipo == TIPO_PANICO,
         )
         if not creato:
-            return Esito(False, "Il server e' gia' bloccato (o un blocco e' rimasto a meta'). Usa «togli» per riaprire.")
+            return Esito(False, t("lockdown_err_gia_bloccato", lingua))
         if tipo == TIPO_PANICO:
             _panico[guild.id] = config.solo_proprietario
         razon = _motivo("Panico" if tipo == TIPO_PANICO else "Blocco totale", motivo)
@@ -221,7 +221,7 @@ async def attiva(
             )
             await asyncio.sleep(PAUSA_TRA_GRUPPI)
         if guild.id in _da_fermare:
-            return Esito(False, "Blocco interrotto da «togli»: i canali gia' toccati si riaprono adesso.",
+            return Esito(False, t("lockdown_err_interrotto", lingua),
                          bloccati=esiti.count("bloccato"))
         bloccati, falliti = esiti.count("bloccato"), esiti.count("fallito")
         saltati = len(guild.channels) - bloccati - falliti
@@ -260,7 +260,7 @@ async def togli(
         async with _blocco(guild.id):
             stato = await lockdown_repo.get_stato(guild.id)
             if stato is None:
-                return Esito(False, "Non c'e' nessun blocco da togliere.")
+                return Esito(False, t("lockdown_err_niente_da_togliere", await lingua_risposta(guild.id, pubblica=True)))
             await lockdown_repo.imposta_stato(guild.id, STATO_IN_RIAPERTURA)
             razon = _motivo("Fine del blocco", stato.motivo or "riapertura")
             righe = await lockdown_repo.canali_da_ripristinare(guild.id)

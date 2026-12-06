@@ -8872,5 +8872,8 @@
   "tav_titolo": "{sa} {a} против {sb} {b}{posta}",
   "tav_vince": "🏆 Побеждает {vincitore}!",
   "tav_pareggio": "🤝 Ничья.",
-  "tav_tempo_scaduto": "(время вышло)"
+  "tav_tempo_scaduto": "(время вышло)",
+  "lockdown_err_gia_bloccato": "Сервер уже заблокирован (или блокировка осталась незавершённой). Чтобы открыть, используй «togli».",
+  "lockdown_err_interrotto": "Блокировка прервана «togli»: уже изменённые каналы открываются сейчас.",
+  "lockdown_err_niente_da_togliere": "Нет блокировки, которую можно снять."
 }

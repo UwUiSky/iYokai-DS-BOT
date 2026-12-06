@@ -8872,5 +8872,8 @@
   "tav_titolo": "{sa} {a} contra {sb} {b}{posta}",
   "tav_vince": "🏆 ¡Gana {vincitore}!",
   "tav_pareggio": "🤝 Empate.",
-  "tav_tempo_scaduto": "(tiempo agotado)"
+  "tav_tempo_scaduto": "(tiempo agotado)",
+  "lockdown_err_gia_bloccato": "El servidor ya está bloqueado (o un bloqueo quedó a medias). Usa «togli» para reabrir.",
+  "lockdown_err_interrotto": "Bloqueo interrumpido por «togli»: los canales ya tocados se reabren ahora.",
+  "lockdown_err_niente_da_togliere": "No hay ningún bloqueo que quitar."
 }

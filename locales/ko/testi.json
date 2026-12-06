@@ -8872,5 +8872,8 @@
   "tav_titolo": "{sa} {a} 대 {sb} {b}{posta}",
   "tav_vince": "🏆 {vincitore}님이 승리했습니다!",
   "tav_pareggio": "🤝 무승부입니다.",
-  "tav_tempo_scaduto": "(시간 초과)"
+  "tav_tempo_scaduto": "(시간 초과)",
+  "lockdown_err_gia_bloccato": "서버가 이미 잠겨 있습니다(또는 잠금이 중간에 멈췄습니다). 해제하려면 «togli»를 사용하세요.",
+  "lockdown_err_interrotto": "«togli»로 잠금이 중단되었습니다: 이미 바꾼 채널을 지금 다시 엽니다.",
+  "lockdown_err_niente_da_togliere": "해제할 잠금이 없습니다."
 }

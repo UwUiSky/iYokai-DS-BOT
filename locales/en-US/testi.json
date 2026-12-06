@@ -8872,5 +8872,8 @@
   "tav_titolo": "{sa} {a} vs {sb} {b}{posta}",
   "tav_vince": "🏆 {vincitore} wins!",
   "tav_pareggio": "🤝 Draw.",
-  "tav_tempo_scaduto": "(time's up)"
+  "tav_tempo_scaduto": "(time's up)",
+  "lockdown_err_gia_bloccato": "The server is already locked (or a lock was left halfway). Use «togli» to reopen.",
+  "lockdown_err_interrotto": "Lock stopped by «togli»: the channels already changed reopen now.",
+  "lockdown_err_niente_da_togliere": "There is no lock to remove."
 }
