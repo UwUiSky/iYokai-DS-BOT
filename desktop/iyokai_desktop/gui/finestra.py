@@ -1,7 +1,7 @@
 """
 desktop/iyokai_desktop/gui/finestra.py
 ======================================
-La finestra principale: barra laterale con le pagine (Home, Avvisi, Streamer, Clip, Comandi, Wiki, Stato, Strumenti, Dispositivi, Impostazioni),
+La finestra principale: barra laterale con le pagine (Home, Avvisi, Streamer, Clip, Tornei, Comandi, Wiki, Stato, Strumenti, Dispositivi, Impostazioni),
 pagina di collegamento alla prima apertura, icona nella barra delle notifiche, avvisi in tempo reale con notifiche
 (native su Windows, messaggi della barra altrove) e tasti rapidi. Chiudere la finestra la nasconde nella barra; «Esci»
 dal menu chiude il programma. Nessuna logica propria: tutto passa da `Programma`.
@@ -29,10 +29,11 @@ from .pagine.impostazioni import PaginaImpostazioni
 from .pagine.stato import PaginaStato
 from .pagine.streamer import SITI, PaginaStreamer
 from .pagine.strumenti import PaginaStrumenti
+from .pagine.tornei import PaginaTornei
 from .pagine.wiki import PaginaWiki
 from .tray import Tray, icona
 
-PAGINE = ("home", "avvisi", "streamer", "clip", "comandi", "wiki", "stato", "strumenti", "dispositivi", "impostazioni")
+PAGINE = ("home", "avvisi", "streamer", "clip", "tornei", "comandi", "wiki", "stato", "strumenti", "dispositivi", "impostazioni")
 INTERVALLO_RIEPILOGO_MS = 60_000
 
 
@@ -51,7 +52,7 @@ class FinestraPrincipale(QMainWindow):
 
         self.collegamento = PaginaCollegamento(ctx)
         self.pagine = {
-            "home": PaginaHome(ctx), "avvisi": PaginaAvvisi(ctx), "streamer": PaginaStreamer(ctx), "clip": PaginaClip(ctx),
+            "home": PaginaHome(ctx), "avvisi": PaginaAvvisi(ctx), "streamer": PaginaStreamer(ctx), "clip": PaginaClip(ctx), "tornei": PaginaTornei(ctx),
             "comandi": PaginaComandi(ctx), "wiki": PaginaWiki(ctx), "stato": PaginaStato(ctx), "strumenti": PaginaStrumenti(ctx),
             "dispositivi": PaginaDispositivi(ctx), "impostazioni": PaginaImpostazioni(ctx),
         }
@@ -105,6 +106,11 @@ class FinestraPrincipale(QMainWindow):
         if self.ascolto:
             self.ascolto.arrivato.connect(ctx.nuovo_avviso.emit)
             self.ascolto.fallito.connect(ctx.mostra_errore)
+        self.statusBar().addPermanentWidget(self.pagine["tornei"].indicatore)  # moduli accesi e registrazione: sempre sotto gli occhi (D166)
+        if self.tray:
+            self.pagine["tornei"].indicatori_cambiati.connect(self.tray.imposta_moduli)
+        if ascolta:
+            self.pagine["tornei"].avvia_timer()
         self.pagine["clip"].salvata.connect(self._clip_salvata)
         self.pagine["clip"].segnata.connect(self._momento_segnato)
         self.pagine["clip"].buffer_cambiato.connect(self.registra_tasti_clip)
@@ -280,6 +286,7 @@ class FinestraPrincipale(QMainWindow):
             self.ascolto.ferma()
         self.pagine["stato"].ferma_la_rotazione()
         self.pagine["clip"].ferma()
+        self.pagine["tornei"].ferma()
         self.aggiornamento.ferma()
         self.collegamento.ferma()
         self.tasti.libera_tutti()
