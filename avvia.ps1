@@ -8,10 +8,13 @@
 #      risponde c'è solo un avviso, il bot parte lo stesso e la musica si riattiva da sola quando Lavalink torna;
 #   5. avvia il bot.
 # Uso (PowerShell, dalla cartella del bot):  .\avvia.ps1   oppure  .\avvia.ps1 -SenzaLavalink
+#   -Installa: se manca Python 3.11 (o PostgreSQL, o Docker per Lavalink) lo installa con winget, accettando i contratti dei pacchetti.
+#              Senza -Installa lo script dice solo il comando winget esatto: su Windows installare chiede conferme, le dai tu.
+# Se manca il .env lo crea da .env.example con i segreti che sono solo nostri già generati; resta da compilare solo ciò che hai tu.
 # Se Windows blocca lo script: powershell -ExecutionPolicy Bypass -File .\avvia.ps1
 # Nessun segreto qui: password e chiavi si leggono dal .env.
 
-param([switch]$SenzaLavalink)
+param([switch]$SenzaLavalink, [switch]$Installa)
 
 $ErrorActionPreference = "Stop"
 Set-Location -Path $PSScriptRoot
@@ -31,8 +34,34 @@ function Leggi-Env($nome) {
     return $valore.Trim('"').Trim("'")
 }
 
+# Cartelle di lavoro (il bot le crea anche da solo all'avvio)
+New-Item -ItemType Directory -Force logs, data | Out-Null
+
+# Programma che manca: con -Installa lo installa con winget, altrimenti dice il comando esatto e si ferma.
+function Serve-Winget($id, $nome) {
+    $comando = "winget install --id $id -e --accept-package-agreements --accept-source-agreements"
+    if (-not $Installa) { Errore "manca $nome. Installalo con:  $comando   (oppure rilancia questo script con -Installa)" }
+    if (-not (Get-Command winget -ErrorAction SilentlyContinue)) { Errore "manca $nome e winget non c'è: installa $nome a mano." }
+    Info "Installo $nome con winget"
+    Invoke-Expression $comando
+    if ($LASTEXITCODE -ne 0) { Errore "winget non è riuscito a installare $nome." }
+    Errore "$nome installato: chiudi e riapri PowerShell, poi rilancia .\avvia.ps1."
+}
+
+# Python 3.11 (comando py)
+$py311 = $false
+if (Get-Command py -ErrorAction SilentlyContinue) { py -3.11 --version 2>$null | Out-Null; $py311 = ($LASTEXITCODE -eq 0) }
+if (-not (Test-Path ".venv\Scripts\python.exe") -and -not $py311) { Serve-Winget "Python.Python.3.11" "Python 3.11" }
+
 # 1. Il file .env
-if (-not (Test-Path .env)) { Errore "manca il file .env. Copia .env.example in .env e compilalo." }
+if (-not (Test-Path .env)) {
+    if (-not $py311) { Errore "manca il file .env. Copia .env.example in .env e compilalo." }
+    Info "Creo il file .env da .env.example (segreti nostri già generati)"
+    py -3.11 scripts\prepara_env.py prepara --env .env --esempio .env.example
+    if ($LASTEXITCODE -ne 0) { Errore "non riesco a creare il .env." }
+    $mancanti = (py -3.11 scripts\prepara_env.py mancanti --env .env) -join ", "
+    if ($mancanti) { Errore "compila nel .env (solo tu li hai): $mancanti. Poi rilancia .\avvia.ps1." }
+}
 
 # 2. Ambiente Python e requisiti
 $Py = ".venv\Scripts\python.exe"
@@ -76,6 +105,10 @@ if (Db-Risponde) {
         Pop-Location
         if ($esito -ne 0) { Errore "docker compose del database non è partito." }
     } else {
+        $urlDb = $env:DB_URL
+        if ($urlDb -match "@(127\.0\.0\.1|localhost)[:/]" -and -not (Get-Service -Name "postgresql*" -ErrorAction SilentlyContinue) -and -not (Get-Command docker -ErrorAction SilentlyContinue)) {
+            Serve-Winget "PostgreSQL.PostgreSQL.17" "PostgreSQL (dopo l'installazione crea l'utente e il database come in deploy\postgres\README.md)"
+        }
         Info "Il database non risponde ancora: aspetto (PostgreSQL deve essere acceso, vedi deploy\postgres\README.md)"
     }
     $inizio = Get-Date
@@ -111,7 +144,8 @@ if ($SenzaLavalink) {
     } elseif (Lavalink-Risponde) {
         Info "Lavalink è già acceso"
     } elseif (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
-        Avviso "Lavalink locale non risponde e Docker non c'è. Il bot parte lo stesso: la musica si riattiva da sola quando Lavalink torna."
+        if ($Installa) { Serve-Winget "Docker.DockerDesktop" "Docker Desktop (per Lavalink)" }
+        Avviso "Lavalink locale non risponde e Docker non c'è. Per installarlo:  winget install --id Docker.DockerDesktop -e --accept-package-agreements --accept-source-agreements  (o rilancia con -Installa). Il bot parte lo stesso: la musica si riattiva da sola quando Lavalink torna."
     } else {
         Info "Accendo Lavalink (Docker)"
         $env:LAVALINK_PASSWORD = $Password

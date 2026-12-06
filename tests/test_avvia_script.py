@@ -94,3 +94,15 @@ def test_cricchetto_gli_script_non_mettono_la_password_in_un_argomento():
     ps = (RADICE / "avvia.ps1").read_text(encoding="utf-8")
     assert "Errore \"Lavalink" not in ps and 'Errore "imposta LAVALINK' not in ps  # Lavalink assente: solo Avviso
     assert 'errore "Lavalink' not in sh and 'errore "imposta LAVALINK' not in sh
+
+
+def test_avvia_ps1_installa_solo_con_il_flag_e_dice_il_comando_winget():
+    """AU voce 5 (D161): senza -Installa solo il comando esatto; con -Installa winget con i contratti accettati."""
+    ps = (RADICE / "avvia.ps1").read_text(encoding="utf-8")
+    assert "[switch]$Installa" in ps
+    assert "winget install --id $id -e --accept-package-agreements --accept-source-agreements" in ps
+    assert "if (-not $Installa) { Errore" in ps  # senza il flag si ferma col comando, non installa
+    for pacchetto in ("Python.Python.3.11", "PostgreSQL.PostgreSQL", "Docker.DockerDesktop"):
+        assert pacchetto in ps
+    assert "New-Item -ItemType Directory -Force logs, data" in ps
+    assert "prepara_env.py prepara" in ps
