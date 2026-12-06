@@ -8875,5 +8875,14 @@
   "tav_tempo_scaduto": "(temps écoulé)",
   "lockdown_err_gia_bloccato": "Le serveur est déjà verrouillé (ou un verrouillage est resté à moitié). Utilise «togli» pour rouvrir.",
   "lockdown_err_interrotto": "Verrouillage interrompu par «togli» : les salons déjà modifiés se rouvrent maintenant.",
-  "lockdown_err_niente_da_togliere": "Il n'y a aucun verrouillage à retirer."
+  "lockdown_err_niente_da_togliere": "Il n'y a aucun verrouillage à retirer.",
+  "pw_archivio_titolo": "Archive du dossier {numero}",
+  "pw_archivio_canale": "salon {id}",
+  "pw_archivio_messaggio": "message {id}",
+  "pw_archivio_senza_testo": "(sans texte)",
+  "pw_archivio_vuoto": "Aucun message enregistré pour cette personne ces {giorni} derniers jours.",
+  "pw_archivio_intro": "Messages de la personne {utente} sur les {giorni} jours précédant la sanction. Des fichiers joints, seuls le nom, le type et la taille sont conservés.",
+  "pw_archivio_ev_creato": "écrit",
+  "pw_archivio_ev_modificato": "modifié",
+  "pw_archivio_ev_cancellato": "supprimé"
 }

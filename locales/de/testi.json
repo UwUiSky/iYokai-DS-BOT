@@ -8875,5 +8875,14 @@
   "tav_tempo_scaduto": "(Zeit abgelaufen)",
   "lockdown_err_gia_bloccato": "Der Server ist bereits gesperrt (oder eine Sperre ist halb fertig). Nutze «togli» zum Öffnen.",
   "lockdown_err_interrotto": "Sperre durch «togli» abgebrochen: die bereits geänderten Kanäle werden jetzt geöffnet.",
-  "lockdown_err_niente_da_togliere": "Es gibt keine Sperre zum Aufheben."
+  "lockdown_err_niente_da_togliere": "Es gibt keine Sperre zum Aufheben.",
+  "pw_archivio_titolo": "Archiv zu Fall {numero}",
+  "pw_archivio_canale": "Kanal {id}",
+  "pw_archivio_messaggio": "Nachricht {id}",
+  "pw_archivio_senza_testo": "(ohne Text)",
+  "pw_archivio_vuoto": "Für diese Person wurden in den letzten {giorni} Tagen keine Nachrichten gespeichert.",
+  "pw_archivio_intro": "Nachrichten der Person {utente} aus den {giorni} Tagen vor der Sanktion. Von angehängten Dateien bleiben nur Name, Typ und Größe.",
+  "pw_archivio_ev_creato": "geschrieben",
+  "pw_archivio_ev_modificato": "bearbeitet",
+  "pw_archivio_ev_cancellato": "gelöscht"
 }

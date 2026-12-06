@@ -8875,5 +8875,14 @@
   "tav_tempo_scaduto": "(超时)",
   "lockdown_err_gia_bloccato": "服务器已被锁定(或锁定中途停止)。要解除,请使用 «togli»。",
   "lockdown_err_interrotto": "锁定已被 «togli» 中止:已修改的频道现在重新开放。",
-  "lockdown_err_niente_da_togliere": "没有需要解除的锁定。"
+  "lockdown_err_niente_da_togliere": "没有需要解除的锁定。",
+  "pw_archivio_titolo": "案件 {numero} 存档",
+  "pw_archivio_canale": "频道 {id}",
+  "pw_archivio_messaggio": "消息 {id}",
+  "pw_archivio_senza_testo": "(无文字)",
+  "pw_archivio_vuoto": "该用户最近 {giorni} 天内没有保存的消息。",
+  "pw_archivio_intro": "用户 {utente} 在处罚前 {giorni} 天内的消息。附件只保留名称、类型和大小。",
+  "pw_archivio_ev_creato": "发送",
+  "pw_archivio_ev_modificato": "编辑",
+  "pw_archivio_ev_cancellato": "删除"
 }

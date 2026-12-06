@@ -8875,5 +8875,14 @@
   "tav_tempo_scaduto": "(時間切れ)",
   "lockdown_err_gia_bloccato": "サーバーはすでにロックされています(または途中で止まっています)。解除するには «togli» を使ってください。",
   "lockdown_err_interrotto": "«togli» によりロックを中断しました: すでに変更したチャンネルを今から開きます。",
-  "lockdown_err_niente_da_togliere": "解除するロックはありません。"
+  "lockdown_err_niente_da_togliere": "解除するロックはありません。",
+  "pw_archivio_titolo": "ケース {numero} のアーカイブ",
+  "pw_archivio_canale": "チャンネル {id}",
+  "pw_archivio_messaggio": "メッセージ {id}",
+  "pw_archivio_senza_testo": "(テキストなし)",
+  "pw_archivio_vuoto": "このユーザーの過去 {giorni} 日間に保存されたメッセージはありません。",
+  "pw_archivio_intro": "ユーザー {utente} の処分前 {giorni} 日間のメッセージです。添付ファイルは名前・種類・サイズのみ残ります。",
+  "pw_archivio_ev_creato": "投稿",
+  "pw_archivio_ev_modificato": "編集",
+  "pw_archivio_ev_cancellato": "削除"
 }

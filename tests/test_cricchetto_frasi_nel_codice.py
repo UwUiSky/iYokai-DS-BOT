@@ -197,11 +197,6 @@ AMMESSE: dict[str, list[str]] = {
     "core/log_forum_service.py": [
         "il forum vuole un tag ma non ne ha"
     ],
-    "core/log_testi_logic.py": [
-        "<!doctype html><html lang=\"it\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>Archivio del caso {p1}</title><style>body{{background:#07070b;color:#c8c4bc;font:16px/1.65 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem}}article{{border-left:2px solid #2a2928;padding:.25rem 1rem;margin:1rem 0}}header{{color:#8a8680;font-size:.85rem}}p{{white-space:pre-wrap;overflow-wrap:anywhere;margin:.4rem 0}}</style></head><body><h1>Archivio del caso {p1}</h1><p>Messaggi dell'utente {p2} negli ultimi {giorni_archivio} giorni prima della sanzione. Dei file allegati restano solo nome, tipo e peso.</p>",
-        "<article><header><time>{p1}</time> · canale {p2} · messaggio {p3} · {p4}</header><p>{p5}</p>",
-        "<p>Nessun messaggio salvato per questo utente negli ultimi 3 giorni.</p>"
-    ],
     "core/ticket_ai_logic.py": [
         "Leggi la richiesta di un ticket. Serve un moderatore (comportamento di utenti, segnalazioni, sanzioni) o un amministratore (configurazione, ruoli, acquisti, collaborazioni, permessi)? Rispondi SOLO con JSON {{\"ruolo\": \"moderatore\"}} oppure {{\"ruolo\": \"amministratore\"}}; {{\"ruolo\": \"staff\"}} se non è chiaro.",
         "Sei lo smistamento dei ticket. Ecco le risposte approvate dallo staff (numero, titolo, parole chiave):\n{{elenco}}\nScegli quella che risponde alla richiesta dell'utente. Rispondi SOLO con JSON {{{{\"numero\": N}}}}; usa 0 se nessuna risponde davvero.",

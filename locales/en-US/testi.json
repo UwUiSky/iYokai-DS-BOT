@@ -8875,5 +8875,14 @@
   "tav_tempo_scaduto": "(time's up)",
   "lockdown_err_gia_bloccato": "The server is already locked (or a lock was left halfway). Use «togli» to reopen.",
   "lockdown_err_interrotto": "Lock stopped by «togli»: the channels already changed reopen now.",
-  "lockdown_err_niente_da_togliere": "There is no lock to remove."
+  "lockdown_err_niente_da_togliere": "There is no lock to remove.",
+  "pw_archivio_titolo": "Case archive {numero}",
+  "pw_archivio_canale": "channel {id}",
+  "pw_archivio_messaggio": "message {id}",
+  "pw_archivio_senza_testo": "(no text)",
+  "pw_archivio_vuoto": "No messages saved for this user in the last {giorni} days.",
+  "pw_archivio_intro": "Messages from user {utente} in the {giorni} days before the sanction. Of attached files only the name, type and size are kept.",
+  "pw_archivio_ev_creato": "written",
+  "pw_archivio_ev_modificato": "edited",
+  "pw_archivio_ev_cancellato": "deleted"
 }

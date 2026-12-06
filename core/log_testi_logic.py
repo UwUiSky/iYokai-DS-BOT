@@ -29,7 +29,7 @@ MAX_RIGHE_SERVER = 20_000  # tetto per server nella tabella a finestra
 MAX_MESSAGGI_ARCHIVIO = 1000
 MAX_BYTE_ARCHIVIO = 2_000_000
 EVENTI = ("creato", "modificato", "cancellato")
-ETICHETTE = {"creato": "scritto", "modificato": "modificato", "cancellato": "cancellato"}
+ETICHETTE = {"creato": "pw_archivio_ev_creato", "modificato": "pw_archivio_ev_modificato", "cancellato": "pw_archivio_ev_cancellato"}
 
 # Pagina dell'archivio: solo stile interno, niente script, niente risorse esterne.
 INTESTAZIONI_PAGINA = {
@@ -146,26 +146,33 @@ def _scheda_testo(a: dict) -> str:
     return f"{a.get('nome', '?')} ({a.get('tipo', '?')}, {kib} KiB)"
 
 
-def pagina_html(messaggi: list[MessaggioArchivio], case_number: int, utente_id: int) -> str:
-    """La pagina dell'archivio. Ogni testo passa da `html.escape`: nessun contenuto di un utente è mai markup."""
+def pagina_html(messaggi: list[MessaggioArchivio], case_number: int, utente_id: int, lingua: str = "it") -> str:
+    """La pagina dell'archivio, nella lingua di chi guarda. Ogni testo passa da `html.escape`: nessun contenuto di un utente è mai markup."""
+    from core.web_panel_lingua import testo_pagina
+
     e = html.escape
+
+    def t(chiave: str, **valori) -> str:
+        return e(testo_pagina(chiave, lingua, **valori))
+
     corpo = []
     for m in sorted(messaggi, key=lambda x: x.quando):
         quando = m.quando.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
         allegati = "".join(f"<li>{e(_scheda_testo(a))}</li>" for a in m.allegati)
+        evento = t(ETICHETTE[m.evento]) if m.evento in ETICHETTE else e(m.evento)
         corpo.append(
-            f"<article><header><time>{e(quando)}</time> · canale {int(m.canale_id)} · "
-            f"messaggio {int(m.messaggio_id)} · {e(ETICHETTE.get(m.evento, m.evento))}</header>"
-            f"<p>{e(m.testo) or '<i>(senza testo)</i>'}</p>" + (f"<ul>{allegati}</ul>" if allegati else "") + "</article>"
+            f"<article><header><time>{e(quando)}</time> · {t('pw_archivio_canale', id=int(m.canale_id))} · "
+            f"{t('pw_archivio_messaggio', id=int(m.messaggio_id))} · {evento}</header>"
+            f"<p>{e(m.testo) or '<i>' + t('pw_archivio_senza_testo') + '</i>'}</p>" + (f"<ul>{allegati}</ul>" if allegati else "") + "</article>"
         )
-    vuota = "<p>Nessun messaggio salvato per questo utente negli ultimi 3 giorni.</p>" if not corpo else ""
+    vuota = f"<p>{t('pw_archivio_vuoto', giorni=GIORNI_ARCHIVIO)}</p>" if not corpo else ""
+    titolo = t("pw_archivio_titolo", numero=int(case_number))
     return (
-        "<!doctype html><html lang=\"it\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\">"
-        f"<title>Archivio del caso {int(case_number)}</title><style>"
+        f"<!doctype html><html lang=\"{e(lingua)}\"><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\">"
+        f"<title>{titolo}</title><style>"
         "body{background:#07070b;color:#c8c4bc;font:16px/1.65 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem}"
         "article{border-left:2px solid #2a2928;padding:.25rem 1rem;margin:1rem 0}header{color:#8a8680;font-size:.85rem}"
         "p{white-space:pre-wrap;overflow-wrap:anywhere;margin:.4rem 0}</style></head><body>"
-        f"<h1>Archivio del caso {int(case_number)}</h1>"
-        f"<p>Messaggi dell'utente {int(utente_id)} negli ultimi {GIORNI_ARCHIVIO} giorni prima della sanzione. "
-        "Dei file allegati restano solo nome, tipo e peso.</p>" + vuota + "".join(corpo) + "</body></html>"
+        f"<h1>{titolo}</h1>"
+        f"<p>{t('pw_archivio_intro', utente=int(utente_id), giorni=GIORNI_ARCHIVIO)}</p>" + vuota + "".join(corpo) + "</body></html>"
     )
