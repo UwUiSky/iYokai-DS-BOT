@@ -67,6 +67,7 @@ from core.premium import reload_premium_flags_from_database
 from core.scheduler import scheduler
 from core.memory_guard import memory_guard
 from core.event_log_retention import event_log_retention
+from core.cartelle import crea_cartelle
 from core.clip_servizio import avvia_preparazione as avvia_archivio_clip
 from core.retention_worker import retention_worker
 from core.repositories.guild_presence_repo import guild_presence_repo
@@ -146,7 +147,7 @@ def setup_logging() -> None:
     )
 
     log_dir = Path(__file__).parent / "logs"
-    log_dir.mkdir(exist_ok=True)
+    log_dir.mkdir(parents=True, exist_ok=True)
     file_handler = RotatingFileHandler(
         log_dir / "iyokai.log",
         maxBytes=10 * 1024 * 1024,  # 10 MB per file
@@ -688,6 +689,7 @@ async def _callback_permessi_comandi(code: str, raw_state: str):
 
 
 async def main() -> None:
+    crea_cartelle(Path(__file__).parent)  # logs/, data/ e le altre cartelle di lavoro (AU, D161)
     setup_logging()
     logger.info("Avvio iYokai Main in modalità: %s", config.ENVIRONMENT)
 
