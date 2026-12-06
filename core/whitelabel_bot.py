@@ -243,6 +243,10 @@ class GestoreMarchio:
         task = self._task.get(guild_id)
         return task is not None and not task.done()
 
+    def client_attivi(self) -> list[_ClientMarchio]:
+        """I client dei marchi che girano adesso (per chi deve sapere in quali server c'è un bot)."""
+        return [c for g, c in self._client.items() if self.in_esecuzione(g)]
+
     async def avvia(self, guild_id: int) -> bool:
         """Avvia il client del server. False se non c'è un marchio, è spento o il server non è premium."""
         async with self._blocco_avvio:

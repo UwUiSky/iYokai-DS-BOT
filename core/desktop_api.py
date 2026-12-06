@@ -95,6 +95,41 @@ async def _corpo_json(request: web.Request) -> dict | None:
     return dati if isinstance(dati, dict) else None
 
 
+TETTO_CONTROLLI_MEMBRO = 5  # chiamate a Discord per richiesta, al massimo, per sapere se la persona c'è
+
+
+def _client_marchio(bot) -> list:
+    gestore = getattr(bot.get_cog("MarchioCog"), "gestore", None)
+    return list(gestore.client_attivi()) if gestore is not None else []
+
+
+async def _presenza(bot, utente: int) -> bool | None:
+    """
+    True: la persona è in un server del bot (o di un bot con marchio). False: assente di sicuro. None: non si può dire
+    (marchio non pronto, errore di Discord, troppi server da controllare): in quel caso non si revoca niente.
+    """
+    server = list(bot.guilds)
+    if any(g.get_member(utente) is not None for g in server):
+        return True
+    clienti = _client_marchio(bot)
+    if any(not c.is_ready() for c in clienti):
+        return None
+    visti = {g.id for g in server}
+    da_chiedere = [g for g in server if not g.chunked]  # cache dei membri piena: get_member è già certo
+    da_chiedere += [g for c in clienti for g in c.guilds if g.id not in visti]  # il marchio non tiene i membri in memoria
+    if len(da_chiedere) > TETTO_CONTROLLI_MEMBRO:
+        return None
+    for guild in da_chiedere:
+        try:
+            await guild.fetch_member(utente)
+            return True
+        except discord.NotFound:
+            continue
+        except discord.HTTPException:
+            return None
+    return False
+
+
 def registra_rotte(
     app: web.Application, *, bot, ip, url_pannello: str, ponte, attesa_passo: float = 2.0, ora=time.monotonic, archivio_rilasci=None,
 ) -> None:
@@ -139,7 +174,9 @@ def registra_rotte(
                     return _errore(429, "troppe_richieste")
                 return _errore(401, "token_non_valido")
             utente = riga["user_id"]
-            if not any(g.get_member(utente) is not None for g in bot.guilds):
+            if not bot.is_ready():  # appena avviato: server e membri non sono ancora in memoria, non si può dire chi c'è
+                return _errore(503, "bot_non_pronto")
+            if await _presenza(bot, utente) is False:
                 # La persona non è più in nessun server con il bot (uscita, espulsa, bannata): il token non serve più.
                 await desktop_repo.revoca_token(utente)
                 return _errore(401, "token_revocato")
