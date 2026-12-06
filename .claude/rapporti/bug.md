@@ -356,3 +356,13 @@
 - 06/12 · `main` cogs/moderation/actions.py:324,1008 warn/timeout · nessun defer prima di registro chat e archivio · bassa · plausibile
 - 06/12 · `main` cogs/moderation/case_system.py:1046 warn togli · un mod toglie i propri warn · bassa · confermato → aperto
 - 06/12 · `main` cogs/security/anti_raid.py:939 · `primo_del_raid` con await in mezzo (livello al raid): giro retroattivo doppio · bassa · plausibile
+- 06/12 · `main` 31ef128d cogs/voice_temp/voice_temp.py:361-392 create_voice · bottone manuale senza tetto per utente e senza pulizia del canale mai usato: un membro riempie la categoria, i vocali restano fino al riavvio · alta · confermato → aperto
+- 06/12 · `main` cogs/voice_temp/voice_temp.py:1383 _sposta · `move_to` fallito (utente uscito dal generatore): il vocale creato resta vuoto per sempre · media · confermato → aperto
+- 06/12 · `main` cogs/tickets/tickets.py:3296 /ticket remove · accetta il bot stesso: perde la vista sul ticket (transcript ed eliminazione falliscono) · media · confermato → aperto
+- 06/12 · `main` cogs/voice_temp/voice_temp.py:1120 /vocali deny ruolo · scollega anche mod/admin con quel ruolo (aggira `_puo_espellere`), niente defer nel ciclo · media · confermato → aperto
+- 06/12 · `main` cogs/tickets/tickets.py:1874 bottone Elimina del ticket chiuso · basta lo staff, forceclose chiede l'admin (TKT-045) · media · confermato → aperto
+- 06/12 · `main` cogs/tickets/tickets.py:4251 · confronto col testo tradotto «Ticket riaperto.»: in altre lingue i bottoni restano · bassa · confermato → aperto
+- 06/12 · `main` tickets.py:3371, basic_logs.py:511, logs_query.py:78-80/259/301, ui_base.py:26, motivi salvati tickets.py:1939/3964/4067/4101 · frasi fisse in italiano · bassa · confermato → aperto
+- 06/12 · `main` voice_temp.py:107 OWNER_PERMISSIONS · move/mute_members e manage_channels al proprietario aggirano `_puo_espellere` e VOC-017 dal client · media · plausibile
+- 06/12 · `main` logs_query.py:280 esporta · tutto l'event_log in memoria, JSON nel ciclo principale, follow-up oltre 15 minuti · media · plausibile
+- 06/12 · `main` tickets.py:4341 esegui_close, 1444 voto, 4038 chiudi-tutti, 4088 on_member_remove · risposta dopo il log (>3 s), token di 15 minuti, ciclo interrotto da un'eccezione · bassa · plausibile

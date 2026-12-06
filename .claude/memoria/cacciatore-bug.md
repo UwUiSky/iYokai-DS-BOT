@@ -1,6 +1,7 @@
 # Memoria di cacciatore-bug
 
 ## Aggiornata
+06/12/2026 · `main` 31ef128d, caccia ticket/ModMail/log/vocali (solo lettura): 7 confermati, 5 plausibili; rapporto `rapporti/caccia_ticket_log.md`, righe in `rapporti/bug.md`, prove nella scratchpad `caccia/`.
 06/12/2026 · `main` 078a391b, caccia moderazione/automod/sicurezza (solo lettura): 7 confermati, 2 plausibili; rapporto `rapporti/caccia_moderazione.md`, righe in `rapporti/bug.md`, prove in /tmp/caccia_mod.
 16/11/2026 · `feat/r3mus-coda` (#126 B3 coda): 6 confermati (1 test rosso per le descrizioni inglesi), nessun fix (solo rilievi); righe in `rapporti/bug.md`.
 01/11/2026 · `feat/r12resto` (D51, fatto dal revisore-capo): 2 confermati corretti in a0d6ab3, 1 plausibile (defer in /level progressi).
@@ -43,9 +44,11 @@
 - Filtri di parole: NFKD non basta; App utente fuori server = DM. Ambiente: DB condiviso tra worktree; permessi veri con `discord.Guild/Member(data=..., state=ConnectionState(...))`.
 
 - Musica: wavelink `loop_all` ricarica la coda dallo STORICO (lo riempie `Player.play`, non `queue.get`): chi toglie brani deve guardare anche lì. Stato sul player: cambiarlo DOPO i controlli. `normalizza_per_filtro` è solo ASCII: non usarlo per cercare.
+- Esiti confrontati con un testo (`== "Ticket riaperto."`): rotti nelle altre lingue. Azioni su un ruolo intero: rifare per ogni membro i controlli dell'azione singola.
 - Comandi nuovi: lanciare `tests/test_command_translator.py` (descrizioni en-US). Prove fuori da `tests/`: `PYTHONPATH=. pytest -p tests.conftest -c pytest.ini <file>`.
 
 ## Aperto
+- caccia 06/12 ticket/log/vocali: bottone vocali senza tetto, vocale orfano dopo move fallito, /ticket remove sul bot, deny ruolo, Elimina senza admin: aspettano issue e fix.
 - caccia 06/12: untimeout/unmute senza gerarchia, unlock/lock/slowmode senza permessi nel canale, verify in inglese: aspettano issue e fix.
 - r3mus-coda: i 6 rilievi del 16/11 aspettano il fix di dev-musica.
 - r10logt: `/log cerca ruolo` non trova ruoli dati/tolti (solo nei details); riapertura con tetto letto-poi-scritto (bassa).
