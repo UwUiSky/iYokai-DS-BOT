@@ -238,6 +238,6 @@ Dopo il bot: app utente (non ancora fatta), programma desktop .exe, poi il sito.
 - 06/12: unito feat/clip-desktop (711 test verdi). Contratto delle rotte inoltrato a clip-bot. Da procurare: ffmpeg.exe in desktop/costruzione/ffmpeg/ per la build; audio del PC richiede Stereo Mix o cavo virtuale.
 
 06/12/2026 06:00 · main 55727e29 pubblicato: uniti feat/clip-bot (D159) e feat/indice-comandi (D160); test mirati verdi (940).
-- In corso: dev-core su feat/auto-installazione (/home/user/wt-auto, scheda AU: canale clip creato dal bot, cartelle, scripts/installa.sh, ffmpeg scaricato con SHA, avvia.ps1). Ripreso dopo il limite delle 5 ore.
+- Unito feat/auto-installazione (D161): test mirati verdi (307). Prove live AU-ARCHIVIO, AU-INSTALLA, AU-WINDOWS all owner.
 - In corso: dev-web su feat/clip-editor (/home/user/wt-clip-editor, scheda CL3: buffer 10-15 min su disco, F10 clip rapida, F11 momenti salienti + editor; usa D162).
 - Prossimo: rivedere e unire i due rami; poi revisione a mano dei cog di moderazione, ticket, musica.
