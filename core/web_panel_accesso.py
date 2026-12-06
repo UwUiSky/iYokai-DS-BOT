@@ -47,7 +47,7 @@ _VOCI: dict[str, tuple[str, ...]] = {
         "GET /invito/{slug}", "GET /stats/{guild_id}", "GET /n/{guild_id}", "GET /c/{slug}", "GET /tela/{guild_id}",
         "GET /tela/{guild_id}/immagine.png", "GET /attivita/radio", "GET /attivita/radio/stato", "GET /modelli",
         "GET /join/{nome}", "GET /join/{nome}/accedi", "GET /join/{nome}/colori.css", "GET /verifica/{token}",
-        "POST /verifica/{token}", "GET /clip/{codice}",
+        "POST /verifica/{token}", "GET /clip/{codice}", "GET /scarica/{percorso}",
     ),
     SESSIONE: (
         "GET /miei-dati", "POST /miei-dati", "GET /miei-inviti", "POST /miei-inviti",
@@ -74,7 +74,7 @@ _VOCI: dict[str, tuple[str, ...]] = {
         "GET /api/desktop/clip", "POST /api/desktop/clip", "GET /api/desktop/clip/destinazioni",
         "GET /api/desktop/clip/social", "DELETE /api/desktop/clip/social/{id}",
         "POST /api/desktop/clip/{id}/condividi", "DELETE /api/desktop/clip/{id}",
-        "GET /api/desktop/comandi", "GET /api/desktop/wiki",
+        "GET /api/desktop/comandi", "GET /api/desktop/wiki", "GET /api/desktop/versione",
         "POST /api/desktop/accoppia", "GET /api/desktop/accoppia/{id}",  # senza token: ognuna ha i limiti per indirizzo
     ),
     # Solo admin: ruoli del bot, moduli (accendere e spegnere), marchio, aspetto, permessi, lingua, chi usa il

@@ -35,7 +35,7 @@ import jinja2
 from aiohttp import BodyPartReader, MultipartReader, web
 
 from core import patreon_service
-from core import alt_detection_logic as verifica, allegati_sicuri, desktop_api, panel_bridge, web_panel_ai, web_panel_attivita, web_panel_backup, web_panel_editor, web_panel_clip, web_panel_hub, web_panel_inviti, web_panel_istantanee, web_panel_pagine, web_panel_patreon, web_panel_join, web_panel_raccolta, web_panel_ruoli_collegati, web_panel_tela, web_panel_ticket, web_panel_ticket_trascrizioni, web_panel_archivio_casi, web_panel_accesso as regole_accesso, web_panel_panoramica as panoramica, web_panel_logic as regole, verify_vpn_logic as vpn_logica, ruoli_collegati_giro
+from core import alt_detection_logic as verifica, allegati_sicuri, desktop_api, panel_bridge, web_panel_ai, web_panel_attivita, web_panel_backup, web_panel_editor, web_panel_clip, web_panel_hub, web_panel_inviti, web_panel_istantanee, web_panel_pagine, web_panel_patreon, web_panel_join, web_panel_raccolta, web_panel_rilasci, web_panel_ruoli_collegati, web_panel_tela, web_panel_ticket, web_panel_ticket_trascrizioni, web_panel_archivio_casi, web_panel_accesso as regole_accesso, web_panel_panoramica as panoramica, web_panel_logic as regole, verify_vpn_logic as vpn_logica, ruoli_collegati_giro
 from core.bot_aspetto import MAX_IMMAGINE
 from core.repositories.pannello_limiti_repo import LimitePersistente
 from core.command_access import RuoloAdminNegato, RuoloBotNegato
@@ -111,6 +111,7 @@ def build_app(
     restore_redirect_uri: str = "",
     chiave_ripristino: str = "",
     giro_ruoli_collegati: bool = False,
+    archivio_rilasci=None,
 ) -> web.Application:
     """
     `sessioni`: `WebPanelSessionRepository`. `oauth`: oggetto con
@@ -918,7 +919,12 @@ def build_app(
     app.router.add_get("/wiki", wiki)
     app.router.add_get(r"/wiki/{percorso:[a-z0-9_\-/]{1,120}}", wiki_comando)
     web_panel_editor.registra_rotte(app, pagina=_pagina, server=_server, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE)
-    desktop_api.registra_rotte(app, bot=bot, ip=_ip, url_pannello=url_pubblico.rstrip("/"), ponte=ponte)
+    from core import rilasci as rilasci_desktop  # i rilasci di iYokai Desktop (AG, D163)
+    from core.config import config as config_rilasci
+
+    archivio_rilasci = archivio_rilasci or rilasci_desktop.Archivio(pathlib.Path("data/rilasci"), config_rilasci.RILASCI_CHIAVE_PUBBLICA)
+    web_panel_rilasci.registra_rotte(app, ip=_ip, archivio=archivio_rilasci)
+    desktop_api.registra_rotte(app, bot=bot, ip=_ip, url_pannello=url_pubblico.rstrip("/"), ponte=ponte, archivio_rilasci=archivio_rilasci)
     web_panel_hub.registra_rotte(
         app, pagina=_pagina, errore=_errore, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE,
         url_pannello=url_pubblico.rstrip("/"),

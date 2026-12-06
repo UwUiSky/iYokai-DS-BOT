@@ -169,8 +169,8 @@ async def test_conferma_con_troppi_dispositivi_non_collega(cog):
     await cog.collega.callback(cog, i, "ABC-DEF")
     i2 = _i()
     await _vista(i)._conferma(i2)
-    assert "già 5 dispositivi" in i2.response.edit_message.await_args.kwargs["content"]
-    assert len(await cog.repo.dispositivi(7)) == 5 and await _aiuti.utente_del_token(cog.repo, "a" * 64) is None
+    assert f"già {dl.MAX_DISPOSITIVI} dispositivi" in i2.response.edit_message.await_args.kwargs["content"]
+    assert len(await cog.repo.dispositivi(7)) == dl.MAX_DISPOSITIVI and await _aiuti.utente_del_token(cog.repo, "a" * 64) is None
 
 
 async def test_collega_a_mano_con_nome_avvisa_e_rispetta_il_tetto(cog, _senza_dm_e_con_limite_nuovo):
@@ -186,7 +186,7 @@ async def test_collega_a_mano_con_nome_avvisa_e_rispetta_il_tetto(cog, _senza_dm
         await _aiuti.aggiungi_dispositivo(cog.repo, 7, f"{n:064x}", f"D{n}")
     i = _i()
     await cog.collega.callback(cog, i, "", "Sesto")
-    assert "già 5 dispositivi" in _testo(i) and len(await cog.repo.dispositivi(7)) == 5
+    assert f"già {dl.MAX_DISPOSITIVI} dispositivi" in _testo(i) and len(await cog.repo.dispositivi(7)) == dl.MAX_DISPOSITIVI
 
 
 async def test_elenco_dispositivi_e_revoca_dal_menu(cog):
