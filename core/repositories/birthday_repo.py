@@ -37,14 +37,13 @@ class BirthdayRepository:
     async def set_birthday(
         self, guild_id: int, user_id: int, day: int, month: int, inserito_da: int | None = None
     ) -> None:
-        """`inserito_da`: chi lo ha registrato al posto del membro (staff); None se l'ha fatto il membro."""
+        """`inserito_da`: chi lo ha registrato al posto del membro (staff); None se l'ha fatto il membro.
+        L'anno già annunciato resta anche se la data cambia: gli auguri sono al massimo uno l'anno."""
         await self._pool.execute(
             """
             INSERT INTO birthdays (guild_id, user_id, day, month, inserito_da) VALUES ($1, $2, $3, $4, $5)
             ON CONFLICT (guild_id, user_id) DO UPDATE
-                SET day = EXCLUDED.day, month = EXCLUDED.month, inserito_da = EXCLUDED.inserito_da,
-                    last_announced_year = CASE WHEN birthdays.day = EXCLUDED.day AND birthdays.month = EXCLUDED.month
-                                               THEN birthdays.last_announced_year END
+                SET day = EXCLUDED.day, month = EXCLUDED.month, inserito_da = EXCLUDED.inserito_da
             """,
             guild_id, user_id, day, month, inserito_da,
         )

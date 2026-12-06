@@ -86,3 +86,25 @@ async def test_il_comando_di_conteggio_rifiuta_il_ruolo_pericoloso(monkeypatch):
     await cog.conteggio_regole.callback(cog, i, canale, None, pericoloso, False)
     repo.imposta_regole.assert_not_awaited()
     i.response.send_message.assert_awaited_once()
+
+
+# ------------------------------------------------------------------ 2. compleanni
+@pytest.fixture
+def repo_compleanni(clean_db):
+    from core.repositories.birthday_repo import BirthdayRepository
+
+    return BirthdayRepository(pool_provider=lambda: clean_db)
+
+
+@pytest.mark.asyncio
+async def test_cambiare_la_data_non_riannuncia_lo_stesso_anno(repo_compleanni):
+    from datetime import date
+
+    repo = repo_compleanni
+    oggi = date(2026, 12, 6)
+    await repo.set_birthday(1, 5, 6, 12)
+    assert await repo.claim_due(1, oggi) == [5]
+    await repo.set_birthday(1, 5, 7, 12)  # cambia data
+    await repo.set_birthday(1, 5, 6, 12)  # torna a oggi
+    assert await repo.claim_due(1, oggi) == []
+    assert await repo.claim_due(1, date(2027, 12, 6)) == [5]  # l'anno dopo gli auguri tornano
