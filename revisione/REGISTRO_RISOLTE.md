@@ -137,6 +137,7 @@ Segnalazioni del revisore automatico iYokai Advisor Bot, con come sono state sis
 | #171 | Caccia ai bug musica (9 confermati) | Bottoni del canale richieste e /music nonstop con le regole DJ e il voto, radio del mondo che suona (D168), identifier delle playlist importate, indovina senza titoli, worker spostato scollegato, coda subito e previous dopo il defer, giri dei nodi fermati alla ricarica, tetto alla coda (MUSIC_QUEUE_MAX), join sotto il blocco, frasi tradotte | 6a4cd008 | 06/12 |
 | #168 | Esiti dell'anti-nuke e del blocco in italiano | Esiti e dettagli dell'anti-nuke e riepilogo di /blocco e /panico nella lingua del server (31 chiavi in 10 lingue); resto in #172 | 16587570 | 07/12 |
 | #169 | Test della verifica dipendenti dall'ordine | La cache della configurazione della verifica si svuota tra i test (non era un difetto del bot) | 16587570 | 07/12 |
+| #173 | Caccia ai bug backup e ripristino (10 confermati) | Segno di ban senza token (0999, D169), livelli BKP-018 sul ripristino utenti, riepilogo chat, job ripresi dopo il riavvio, invito da thread, rotazione della chiave OAuth, 429 nella callback, frasi tradotte, intent del Creator, cancellazione e scadenza dei dati nelle copie; plausibili in #175 | 37885b36 | 07/12 |
 
 ## Parziali (issue ancora aperte, voci già fatte)
 
@@ -208,4 +209,3 @@ Segnalazioni del revisore automatico iYokai Advisor Bot, con come sono state sis
 - #150/#143 (17/11, ramo `fix/sicurezza-rapida`): aiohttp 3.14.4; `.env.example` in production.
 - Blocco H hub streamer (ramo `feat/hub-streamer`, migrazione 0988, D158, #108): parte bot e pannello (rotte `/api/desktop/streamer…`, `/hub`, avvisi dei preferiti). Restano per #108: pagina nella finestra Desktop, clip e trasmissione. Issue aperta (Parziali).
 
-- #173 parziale (06/12, ramo `fix/backup-caccia`, D169, migrazione 0999): voci 1-11 della caccia a backup e ripristino (ban che resiste, livelli sui comandi del ripristino, riepilogo chat, job interrotti, invito da thread, rotazione chiave, 429 della callback, frasi in 10 lingue, intent del Creator, dati personali delle copie). Restano i plausibili 12-16.
