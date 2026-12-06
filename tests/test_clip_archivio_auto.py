@@ -106,6 +106,6 @@ async def test_chi_non_e_leader_legge_il_canale_salvato_senza_crearlo(monkeypatc
 
     monkeypatch.setattr(s, "config_bot", SimpleNamespace(CLIP_ARCHIVIO_CHANNEL_ID=0, MAIN_GUILD_ID=GUILD_ID, DATABASE_URL=""))
     monkeypatch.setattr(s.clip_repo, "valore_bot", valore_bot)
-    monkeypatch.setattr(servizio, "_creato_dal_bot", 0)
+    monkeypatch.setattr(s, "_creato_dal_bot", 0)
     await s._leggi_archivio_salvato(tentativi=3, attesa=0)
     assert s.id_archivio() == 123456789012345678
