@@ -466,17 +466,34 @@ class RestoreCog(CogConGruppi, commands.Cog):
             role_id=role_id,
         )
 
+    @staticmethod
+    def _canali_per_invito(interaction: discord.Interaction) -> list:
+        """Dove provare a creare l'invito: il canale del comando (o il padre di un thread), poi i testuali del server."""
+        canale = interaction.channel
+        if isinstance(canale, discord.Thread):
+            canale = canale.parent  # un thread non ha inviti: si usa il canale padre
+        candidati = [canale] if canale is not None and hasattr(canale, "create_invite") else []
+        me = getattr(interaction.guild, "me", None)
+        for altro in getattr(interaction.guild, "text_channels", []):
+            if altro in candidati:
+                continue
+            if me is not None and not altro.permissions_for(me).create_instant_invite:
+                continue
+            candidati.append(altro)
+        return candidati[:3]  # pochi tentativi: niente raffica di richieste a Discord
+
     async def _crea_invito_classico(self, interaction: discord.Interaction) -> str:
         """L'invito per i DM; stringa vuota se Discord rifiuta (M 12.16: tetto di 1000 inviti, LIM-36)."""
-        canale = interaction.channel
-        try:
-            invito = await canale.create_invite(
-                max_age=7 * 24 * 60 * 60, reason="Restore utenti (SPEC.md §11.11, invito classico)"
-            )
-        except discord.HTTPException:
-            logger.warning("Invito classico non creato nel server %s", interaction.guild.id)
-            return ""
-        return invito.url
+        for canale in self._canali_per_invito(interaction):
+            try:
+                invito = await canale.create_invite(
+                    max_age=7 * 24 * 60 * 60, reason="Restore utenti (SPEC.md §11.11, invito classico)"
+                )
+            except (discord.HTTPException, AttributeError):
+                continue
+            return invito.url
+        logger.warning("Invito classico non creato nel server %s", interaction.guild.id)
+        return ""
 
     # ------------------------------------------------------------
     # Listener: retention (SPEC.md §11.11)
