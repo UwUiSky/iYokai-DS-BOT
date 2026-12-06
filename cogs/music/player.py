@@ -1496,13 +1496,13 @@ class MusicCog(CogConGruppi, commands.Cog):
             f"{format_duration(player.position)} / {format_duration(traccia.length)}",
         ]
         if player.queue.mode == wavelink.QueueMode.loop:
-            righe.append(await testo_per(interaction, "music_np_loop_traccia"))
+            righe.append(await testo_per(interaction, "music_np_loop_traccia", pubblica=True))
         elif player.queue.mode == wavelink.QueueMode.loop_all:
-            righe.append(await testo_per(interaction, "music_np_loop_coda"))
+            righe.append(await testo_per(interaction, "music_np_loop_coda", pubblica=True))
 
         tracce_in_coda = len(player.queue)
         if tracce_in_coda > 0:
-            righe.append(await testo_per(interaction, "music_np_altre_in_coda", n=tracce_in_coda))
+            righe.append(await testo_per(interaction, "music_np_altre_in_coda", pubblica=True, n=tracce_in_coda))
 
         embed = discord.Embed(
             title=truncate_title(f"🎵 {traccia.title}"),
