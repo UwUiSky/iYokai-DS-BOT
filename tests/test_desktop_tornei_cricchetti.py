@@ -1,0 +1,125 @@
+"""
+tests/test_desktop_tornei_cricchetti.py
+=======================================
+TM (#108, D166): le regole del modulo Tornei come cricchetti (esaminano il codice). Niente di nascosto: i moduli si accendono
+in un solo punto (dopo il consenso), ogni chiamata porta il consenso, le registrazioni non si cancellano e non si caricano da
+sole, il ricevitore del punteggio ascolta solo sul proprio PC, l'anticheat non installa niente. Non servono PySide6.
+"""
+
+import ast
+import re
+from pathlib import Path
+
+import pytest
+
+PACCHETTO = Path(__file__).resolve().parent.parent / "desktop" / "iyokai_desktop"
+FILE = sorted(PACCHETTO.rglob("*.py"))
+
+
+def _albero(nome: str) -> ast.AST:
+    return ast.parse((PACCHETTO / nome).read_text(encoding="utf-8"))
+
+
+def _chiamate(attributo: str) -> list[tuple[str, int]]:
+    """Dove, nel programma, si chiama `<qualcosa>.attributo(...)`."""
+    trovate = []
+    for percorso in FILE:
+        for nodo in ast.walk(ast.parse(percorso.read_text(encoding="utf-8"))):
+            if isinstance(nodo, ast.Call) and isinstance(nodo.func, ast.Attribute) and nodo.func.attr == attributo:
+                trovate.append((str(percorso.relative_to(PACCHETTO)).replace("\\", "/"), nodo.lineno))
+    return trovate
+
+
+def test_i_moduli_si_accendono_in_un_solo_punto_e_mai_da_soli():
+    gestore = [(f, n) for f, n in _chiamate("accendi") if f not in ("tornei.py", "gui/pagine/tornei.py")]
+    assert gestore == []  # il gestore dei moduli lo accende solo `Tornei` (e la pagina chiama `Tornei`)
+    sorgente = (PACCHETTO / "tornei.py").read_text(encoding="utf-8")
+    sul_gestore = [n for n in ast.walk(ast.parse(sorgente)) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "accendi"
+                   and ast.get_source_segment(sorgente, n.func.value) == "self.moduli"]
+    assert len(sul_gestore) == 1  # in `Tornei.accendi`, dopo documenti accettati e consenso del servizio
+    funzione = ast.get_source_segment(sorgente, next(n for n in ast.walk(ast.parse(sorgente)) if isinstance(n, ast.FunctionDef) and n.name == "accendi"))
+    assert funzione.index("documenti_non_accettati") < funzione.index("moduli_consenso") < funzione.index("self.moduli.accendi")
+    pagina = (PACCHETTO / "gui/pagine/tornei.py").read_text(encoding="utf-8")
+    accetta = ast.get_source_segment(pagina, next(n for n in ast.walk(ast.parse(pagina)) if isinstance(n, ast.FunctionDef) and n.name == "_accetta"))
+    assert "self.tornei.accendi" in accetta and "letti" in accetta  # solo dopo «Accetto» e dopo aver letto tutto
+    assert pagina.count(".accendi(") == 1
+
+
+def test_all_avvio_niente_si_accende_ne_si_ricorda():
+    for nome in ("libreria.py", "impostazioni.py", "gui/app.py", "gui/finestra.py", "gui/contesto.py", "cli.py", "__main__.py"):
+        testo = (PACCHETTO / nome).read_text(encoding="utf-8")
+        assert not re.search(r"\.accendi\(|moduli\.accendi|consenso_id", testo), f"{nome} accende o ricorda un modulo"
+    impostazioni = (PACCHETTO / "impostazioni.py").read_text(encoding="utf-8")
+    assert not re.search(r"acceso|scadenza|consenso", impostazioni.split("# ------------------------------------------------ tornei")[1].split("# ------------------------------------------------ aggiornamenti")[0].replace("Mai lo stato dei moduli", ""))
+
+
+def test_ogni_chiamata_dei_moduli_al_servizio_porta_il_consenso():
+    sorgente = (PACCHETTO / "servizio.py").read_text(encoding="utf-8")
+    classe = next(n for n in ast.walk(ast.parse(sorgente)) if isinstance(n, ast.ClassDef) and n.name == "Servizio")
+    metodi = {n.name: ast.get_source_segment(sorgente, n) for n in classe.body if isinstance(n, ast.FunctionDef)}
+    con_consenso = [m for m in metodi if m.startswith(("torneo_", "registrazione_", "punteggio_")) and m != "registrazione_url_pezzo"]
+    assert len(con_consenso) >= 8
+    for nome in [*con_consenso, "registrazione_url_pezzo"]:
+        assert "self._consenso(consenso)" in metodi[nome], f"{nome} non manda X-Iyokai-Consenso"
+    # il consenso è solo un id controllato, mai testo libero in un'intestazione
+    assert "_ID_TORNEO" in metodi["_id"] or "regola" in metodi["_id"]
+
+
+def test_i_pezzi_vanno_solo_a_indirizzi_firmati_senza_il_codice_del_dispositivo():
+    sorgente = (PACCHETTO / "servizio.py").read_text(encoding="utf-8")
+    classe = next(n for n in ast.walk(ast.parse(sorgente)) if isinstance(n, ast.ClassDef) and n.name == "Servizio")
+    carica = ast.get_source_segment(sorgente, next(n for n in classe.body if isinstance(n, ast.FunctionDef) and n.name == "carica_a_url_firmato"))
+    assert "Authorization" not in carica and "_codice" not in carica and "integrita" not in carica and "_chiama" not in carica
+    assert "_url_firmato(url)" in carica
+    assert [f for f, _ in _chiamate("carica_a_url_firmato")] == ["tornei_registrazione.py"]
+
+
+def test_le_registrazioni_non_si_cancellano_e_non_si_caricano_da_sole():
+    reg = (PACCHETTO / "tornei_registrazione.py").read_text(encoding="utf-8")
+    assert reg.count("rmtree") == 1 and "unlink" not in reg and ".remove(" not in reg
+    elimina = ast.get_source_segment(reg, next(n for n in ast.walk(ast.parse(reg)) if isinstance(n, ast.FunctionDef) and n.name == "elimina"))
+    assert "rmtree" in elimina and "self.protetta(" in elimina
+    for nome in ("tornei.py", "gui/pagine/tornei.py", "tornei_punteggio.py", "moduli.py"):
+        testo = (PACCHETTO / nome).read_text(encoding="utf-8")
+        assert not re.search(r"rmtree|unlink|os\.remove", testo), f"{nome} cancella file"
+    # il caricamento parte solo da `Tornei.carica` (che vuole la richiesta di un moderatore) e dalla pagina, mai da un timer
+    assert [p.name for p in FILE if "tornei_registrazione.carica(" in p.read_text(encoding="utf-8")] == ["tornei.py"]
+    pagina = (PACCHETTO / "gui/pagine/tornei.py").read_text(encoding="utf-8")
+    for giro in ("giro_secondo", "giro_registrazione", "giro_match"):
+        corpo = ast.get_source_segment(pagina, next(n for n in ast.walk(ast.parse(pagina)) if isinstance(n, ast.FunctionDef) and n.name == giro))
+        assert ".carica(" not in corpo
+
+
+def test_la_registrazione_parte_solo_da_tornei_e_con_il_modulo_acceso():
+    importa = [p.name for p in FILE if re.search(r"import .*\bRegistrazione\b|tornei_registrazione import", p.read_text(encoding="utf-8"))]
+    assert sorted(importa) == ["tornei.py"]  # nessun altro file può far partire una registrazione dei tornei
+    testo = (PACCHETTO / "tornei.py").read_text(encoding="utf-8")
+    funzione = ast.get_source_segment(testo, next(n for n in ast.walk(ast.parse(testo)) if isinstance(n, ast.FunctionDef) and n.name == "registrazione_avvia"))
+    assert funzione.index('moduli.acceso("registrazione")') < funzione.index(".avvia(")
+
+
+def test_il_ricevitore_del_punteggio_ascolta_solo_sul_proprio_pc():
+    testo = (PACCHETTO / "tornei_punteggio.py").read_text(encoding="utf-8")
+    assert "0.0.0.0" not in testo and '("", ' not in testo and '("127.0.0.1", porta)' in testo and "compare_digest" in testo
+
+
+def test_l_anticheat_resta_spento_e_non_installa_niente():
+    moduli = (PACCHETTO / "moduli.py").read_text(encoding="utf-8")
+    assert "ANTICHEAT_DISPONIBILE = False" in moduli
+    vietato = re.compile(r"pnputil|sc\.exe|CreateService|bcdedit|ac_driver|\.sys\b|driver_install|ShellExecute|runas", re.IGNORECASE)
+    for percorso in FILE:
+        testo = percorso.read_text(encoding="utf-8")
+        assert not vietato.search(testo), f"{percorso.name}: l'anticheat non deve installare niente"
+
+
+def test_nessun_testo_dei_moduli_e_un_segreto():
+    for nome in ("moduli.py", "tornei.py", "tornei_registrazione.py", "tornei_punteggio.py"):
+        testo = (PACCHETTO / nome).read_text(encoding="utf-8")
+        assert not re.search(r"dsk_[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{12,}|secret_?key\s*=", testo), nome
+
+
+@pytest.mark.parametrize("nome", ["moduli.py", "tornei.py", "tornei_registrazione.py", "tornei_punteggio.py"])
+def test_i_file_dei_moduli_non_importano_il_bot(nome):
+    for nodo in ast.walk(_albero(nome)):
+        if isinstance(nodo, ast.ImportFrom) and nodo.level == 0 and nodo.module:
+            assert nodo.module.split(".")[0] not in {"core", "cogs", "config", "discord", "tests"}

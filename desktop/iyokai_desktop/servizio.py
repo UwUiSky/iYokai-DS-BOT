@@ -4,7 +4,9 @@ desktop/iyokai_desktop/servizio.py
 Chiamate al servizio iYokai con il codice del dispositivo (`Authorization: Bearer`; solo l'accoppiamento non ne ha).
 Solo https (http sul proprio PC), risposte al massimo di 1 MB, nessun reindirizzamento seguito, nessun invio del codice
 altrove.
-Funzioni coperte: SPEC D.1, D.5-D.10, D.13, D.14, D.15
+Anche i moduli e i tornei (D166): ogni chiamata dei moduli porta `X-Iyokai-Consenso`; i pezzi delle registrazioni vanno solo
+a indirizzi firmati dal servizio (https, senza il codice del dispositivo).
+Funzioni coperte: SPEC D.1, D.5-D.10, D.13, D.14, D.15, D.17
 """
 
 from __future__ import annotations
@@ -33,6 +35,11 @@ SITI_ANTEPRIMA = ("jtvnw.net", "twitch.tv", "kick.com")
 MAX_CLIP_BYTE = 100 * 1024 * 1024  # il limite del bot per una clip
 TEMPO_CARICAMENTO = 600  # secondi senza dati da un lato o dall'altro prima di rinunciare al caricamento
 _CODICE_CLIP = re.compile(r"^[A-Za-z0-9_-]{4,40}$")
+_ID_TORNEO = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+_CODICE_TORNEO = re.compile(r"^[A-Za-z0-9-]{4,40}$")
+_MODULI = ("tornei", "registrazione", "anticheat")
+MAX_SCREENSHOT = 5 * 1024 * 1024
+TEMPO_PEZZO = 1800  # secondi senza dati prima di rinunciare a un pezzo di registrazione
 _PERCORSO_RILASCIO = re.compile(r"^[A-Za-z0-9._\-]{1,120}(/[A-Za-z0-9._\-]{1,120}){1,2}$")
 
 
@@ -65,6 +72,25 @@ class _CorpoMultipart:
             return pezzo
         pezzo = self._coda[self._inviata_coda:self._inviata_coda + n]
         self._inviata_coda += len(pezzo)
+        return pezzo
+
+
+class _CorpoFile:
+    """Un file letto a pezzi dal disco come corpo di una richiesta (mai tutto in memoria). `avanzamento(inviati, totale)`."""
+
+    def __init__(self, file, dimensione: int, avanzamento=None) -> None:
+        self._file, self.lunghezza, self._avanzamento, self._letti = file, dimensione, avanzamento, 0
+
+    def read(self, n: int = -1) -> bytes:
+        n = 65536 if n is None or n < 0 else min(n, 1024 * 1024)
+        if self._letti >= self.lunghezza:
+            return b""
+        pezzo = self._file.read(min(n, self.lunghezza - self._letti))
+        if not pezzo:
+            raise OSError("file_accorciato")
+        self._letti += len(pezzo)
+        if self._avanzamento:
+            self._avanzamento(self._letti, self.lunghezza)
         return pezzo
 
 
@@ -366,3 +392,132 @@ class Servizio:
     def wiki(self, lingua: str | None = None, etag: str | None = None) -> tuple[dict | None, str | None]:
         """Le pagine della wiki nella lingua (una per comando)."""
         return self._con_etag("/api/desktop/wiki", {"lingua": lingua}, etag)
+
+    # ------------------------------------------------ moduli e tornei (D166)
+    @staticmethod
+    def _id(valore, regola=_ID_TORNEO) -> str:
+        testo = str(valore)
+        assert regola.match(testo), testo
+        return testo
+
+    @staticmethod
+    def _consenso(consenso: str | None) -> dict | None:
+        """L'intestazione del consenso (solo l'id che ci ha dato il servizio)."""
+        if consenso is None:
+            return None
+        return {"X-Iyokai-Consenso": Servizio._id(consenso)}
+
+    def moduli_documenti(self, modulo: str) -> list[dict]:
+        """I documenti da leggere e accettare per accendere il modulo: `[{tipo, versione, titolo, testo}]` (versione scelta dal servizio)."""
+        assert modulo in _MODULI, modulo
+        return self._chiama("GET", f"/api/moduli/{modulo}/documenti").get("documenti", [])
+
+    def moduli_consenso(self, modulo: str, documenti: list[dict], durata_s: int, torneo_id: str | None = None) -> dict:
+        """Registra il consenso (documenti e versioni accettati) per la durata scelta. Ritorna `{consenso_id, scadenza}` (scadenza in secondi Unix)."""
+        assert modulo in _MODULI, modulo
+        corpo = {"modulo": modulo, "documenti": [{"tipo": str(d["tipo"]), "versione": str(d["versione"])} for d in documenti], "durata_s": int(durata_s)}
+        if torneo_id is not None:
+            corpo["torneo_id"] = self._id(torneo_id)
+        return self._chiama("POST", "/api/moduli/consenso", corpo=corpo)
+
+    def torneo_codice(self, codice: str, consenso: str) -> dict:
+        """Il torneo dal codice del briefing: dati, `documenti` del server e del torneo, `regolamento`, `dashboard`."""
+        return self._chiama("POST", "/api/tornei/codice", corpo={"codice": self._id(codice, _CODICE_TORNEO)}, extra=self._consenso(consenso))
+
+    def torneo_match(self, torneo_id: str, consenso: str) -> dict:
+        """Il match corrente: avversari, orari, stato, regolamento della registrazione e del punteggio."""
+        return self._chiama("GET", f"/api/tornei/{self._id(torneo_id)}/match/corrente", extra=self._consenso(consenso))
+
+    def torneo_classifica(self, torneo_id: str, consenso: str, etag: str | None = None) -> tuple[dict | None, str | None]:
+        """Risultati e classifica (polling con ETag: se non cambia, i dati sono None)."""
+        extra = {**self._consenso(consenso), **({"If-None-Match": etag} if etag else {})}
+        ricevute: dict = {}
+        try:
+            dati = self._chiama("GET", f"/api/tornei/{self._id(torneo_id)}/classifica", extra=extra, ricevute=ricevute)
+        except ErroreServizio as errore:
+            if errore.stato == 304:
+                return None, etag
+            raise
+        return dati, ricevute.get("etag")
+
+    def _match(self, match_id: str, coda: str) -> str:
+        return f"/api/tornei/match/{self._id(match_id)}/{coda}"
+
+    def registrazione_avvia(self, match_id: str, consenso: str, dati: dict) -> dict:
+        """Dice al servizio che la registrazione parte (qualità, tracce). Ritorna `{finestra_fino, carica_entro?, ...}` se il servizio le conosce."""
+        return self._chiama("POST", self._match(match_id, "registrazione/avvia"), corpo=dati, extra=self._consenso(consenso))
+
+    def registrazione_impronta(self, match_id: str, consenso: str, indice: int, sha256: str, byte: int) -> dict:
+        """L'impronta SHA-256 di un pezzo appena chiuso (dati minuscoli): il file caricato dopo deve coincidere."""
+        assert re.fullmatch(r"[0-9a-f]{64}", sha256), sha256
+        return self._chiama("POST", self._match(match_id, "registrazione/impronta"), corpo={"indice": int(indice), "sha256": sha256, "byte": int(byte)}, extra=self._consenso(consenso))
+
+    def registrazione_richiesta(self, match_id: str, consenso: str) -> dict:
+        """C'è una richiesta di un moderatore (o una fase che il regolamento vuole sempre)? `{richiesta: {id, scadenza, motivo} | null}`."""
+        return self._chiama("GET", self._match(match_id, "registrazione/richiesta"), extra=self._consenso(consenso))
+
+    def registrazione_url_pezzo(self, match_id: str, consenso: str, indice: int) -> str:
+        """L'indirizzo firmato (a tempo) dove caricare un pezzo: le credenziali del deposito non arrivano mai al programma."""
+        url = self._chiama("POST", self._match(match_id, "registrazione/parte"), corpo={"indice": int(indice)}, extra=self._consenso(consenso)).get("url")
+        return self._url_firmato(url)
+
+    def registrazione_completa(self, match_id: str, consenso: str, pezzi: list[dict]) -> dict:
+        """Tutti i pezzi sono stati caricati: `[{indice, sha256, byte}]`. Il servizio confronta con le impronte avute durante la partita."""
+        corpo = {"pezzi": [{"indice": int(p["indice"]), "sha256": str(p["sha256"]), "byte": int(p["byte"])} for p in pezzi]}
+        return self._chiama("POST", self._match(match_id, "registrazione/completa"), corpo=corpo, extra=self._consenso(consenso))
+
+    @staticmethod
+    def _url_firmato(url) -> str:
+        parti = urllib.parse.urlsplit(url if isinstance(url, str) else "")
+        if parti.scheme != "https" or not parti.hostname or parti.username or parti.password or len(url) > 4096:
+            raise ErroreServizio("risposta_non_valida")
+        return url
+
+    def carica_a_url_firmato(self, url: str, percorso: str, avanzamento=None) -> None:
+        """
+        Carica un pezzo (PUT, letto a pezzi dal disco) a un indirizzo firmato. NIENTE codice del dispositivo né intestazioni del
+        programma: l'indirizzo non è del servizio. Nessun reindirizzamento. Errori: `file_mancante`, `caricamento_fallito`.
+        """
+        self._url_firmato(url)
+        try:
+            dimensione = os.path.getsize(percorso)
+            with open(percorso, "rb") as f:
+                richiesta = urllib.request.Request(
+                    url, data=_CorpoFile(f, dimensione, avanzamento), method="PUT",
+                    headers={"Content-Type": "application/octet-stream", "Content-Length": str(dimensione), "User-Agent": "iyokai-desktop"},
+                )
+                with self._apri(richiesta, TEMPO_PEZZO) as risposta:
+                    risposta.read(MAX_RISPOSTA)
+        except FileNotFoundError:
+            raise ErroreServizio("file_mancante") from None
+        except urllib.error.HTTPError as errore:
+            raise ErroreServizio("caricamento_fallito", errore.code) from None
+        except (urllib.error.URLError, OSError, TimeoutError):
+            raise ErroreServizio("rete_non_raggiungibile") from None
+
+    def punteggio_ufficiale(self, match_id: str, consenso: str, dati: dict) -> dict:
+        """Il punteggio dalla fonte ufficiale (es. lo stato del gioco): `{fonte, mio, avversario}`."""
+        corpo = {"fonte": str(dati["fonte"])[:20], "mio": int(dati["mio"]), "avversario": int(dati["avversario"])}
+        return self._chiama("POST", self._match(match_id, "punteggio"), corpo=corpo, extra=self._consenso(consenso))
+
+    def punteggio_manuale(self, match_id: str, consenso: str, mio: int, avversario: int, screenshot: str) -> dict:
+        """Punteggio e schermata del capitano (png o jpeg, al massimo 5 MB, tipo dai byte); l'avversario poi conferma."""
+        try:
+            dimensione = os.path.getsize(screenshot)
+            with open(screenshot, "rb") as f:
+                testa = f.read(16)
+                tipo = "png" if testa.startswith(b"\x89PNG\r\n\x1a\n") else "jpeg" if testa.startswith(b"\xff\xd8\xff") else None
+                if tipo is None:
+                    raise ErroreServizio("screenshot_non_valido")
+                if dimensione > MAX_SCREENSHOT:
+                    raise ErroreServizio("screenshot_troppo_grande")
+                f.seek(0)
+                corpo = _CorpoMultipart({"fonte": "manuale", "mio": str(int(mio)), "avversario": str(int(avversario))}, "screenshot", "schermata." + tipo, "image/" + tipo, f, dimensione)
+                return self._chiama("POST", self._match(match_id, "punteggio"), grezzo_in=corpo, extra=self._consenso(consenso))
+        except FileNotFoundError:
+            raise ErroreServizio("file_mancante") from None
+
+    def punteggio_conferma(self, match_id: str, consenso: str, esito: str) -> dict:
+        """L'avversario conferma («conferma») o contesta («contesta») il punteggio proposto."""
+        assert esito in ("conferma", "contesta"), esito
+        return self._chiama("POST", self._match(match_id, "punteggio/conferma"), corpo={"esito": esito}, extra=self._consenso(consenso))
