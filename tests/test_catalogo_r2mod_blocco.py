@@ -41,7 +41,7 @@ async def test_il_comando_stato_dice_se_il_server_e_bloccato_e_chiede_il_permess
     server = _server(list(_tre_canali()))
     i = _comando(server)
     await cog.blocco_stato.callback(cog, i)
-    assert "non e' bloccato" in i.response.send_message.await_args.args[0]
+    assert "non è bloccato" in i.response.send_message.await_args.args[0]
     await servizio.attiva(server, tipo=logica.TIPO_BLOCCO, avviato_da=1, motivo="prova", durata_minuti=10)
     i = _comando(server)
     await cog.blocco_stato.callback(cog, i)

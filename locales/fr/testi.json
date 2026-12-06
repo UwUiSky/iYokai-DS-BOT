@@ -8659,5 +8659,19 @@
   "antinuke_esito_ruoli_falliti": "la tentative de retirer les rôles de {nome} a échoué (permissions insuffisantes ?) : l'auteur reste puissant",
   "antinuke_esito_ripiego_bannato": "{fallimento} — solution de repli : {nome} banni",
   "antinuke_esito_ripiego_espulso": "{fallimento} — solution de repli : {nome} expulsé",
-  "antinuke_esito_ripiego_fallito": "{fallimento} — la solution de repli ({scelta}) a aussi échoué"
+  "antinuke_esito_ripiego_fallito": "{fallimento} — la solution de repli ({scelta}) a aussi échoué",
+  "lockdown_stato_non_bloccato": "**Le serveur n'est pas verrouillé.**",
+  "lockdown_stato_attivo": "**Actif : {nome}** ({stato}) depuis {dal}, lancé par {chi}.",
+  "lockdown_stato_si_riapre": " Réouverture {quando}.",
+  "lockdown_nome_panico": "panique",
+  "lockdown_nome_blocco": "verrouillage total",
+  "lockdown_st_in_corso": "en cours",
+  "lockdown_st_attivo": "actif",
+  "lockdown_st_in_riapertura": "en réouverture",
+  "lockdown_cfg_testo": "**Rôles avertis** : {ruoli}\n**Catégories exclues** : {categorie}\n**Déverrouillage automatique** : {sblocco}\n**Modération réservée pendant la panique** : {riservata}\n**Se lance seul après une attaque** : {auto}",
+  "lockdown_cfg_nessuno": "aucun",
+  "lockdown_cfg_nessuna": "aucune",
+  "lockdown_cfg_dopo_minuti": "après {n} minutes",
+  "lockdown_cfg_si": "oui",
+  "lockdown_cfg_no": "non"
 }

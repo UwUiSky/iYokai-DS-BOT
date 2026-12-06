@@ -8659,5 +8659,19 @@
   "antinuke_esito_ruoli_falliti": "移除 {nome} 的身份组失败（权限不足？）：执行者仍有较大权限",
   "antinuke_esito_ripiego_bannato": "{fallimento} — 备用措施：已封禁 {nome}",
   "antinuke_esito_ripiego_espulso": "{fallimento} — 备用措施：已踢出 {nome}",
-  "antinuke_esito_ripiego_fallito": "{fallimento} — 备用措施（{scelta}）也失败了"
+  "antinuke_esito_ripiego_fallito": "{fallimento} — 备用措施（{scelta}）也失败了",
+  "lockdown_stato_non_bloccato": "**服务器未被锁定。**",
+  "lockdown_stato_attivo": "**已启用：{nome}**（{stato}），自 {dal} 起，由 {chi} 启动。",
+  "lockdown_stato_si_riapre": " 将在 {quando} 重新开放。",
+  "lockdown_nome_panico": "恐慌模式",
+  "lockdown_nome_blocco": "全面锁定",
+  "lockdown_st_in_corso": "进行中",
+  "lockdown_st_attivo": "已启用",
+  "lockdown_st_in_riapertura": "重新开放中",
+  "lockdown_cfg_testo": "**通知的身份组**：{ruoli}\n**排除的分类**：{categorie}\n**自动解锁**：{sblocco}\n**恐慌期间限制管理操作**：{riservata}\n**攻击后自动启动**：{auto}",
+  "lockdown_cfg_nessuno": "无",
+  "lockdown_cfg_nessuna": "无",
+  "lockdown_cfg_dopo_minuti": "{n} 分钟后",
+  "lockdown_cfg_si": "是",
+  "lockdown_cfg_no": "否"
 }

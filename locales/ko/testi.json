@@ -8659,5 +8659,19 @@
   "antinuke_esito_ruoli_falliti": "{nome}의 역할 제거 시도 실패 (권한 부족?): 실행자가 여전히 강력합니다",
   "antinuke_esito_ripiego_bannato": "{fallimento} — 대체 조치: {nome} 차단됨",
   "antinuke_esito_ripiego_espulso": "{fallimento} — 대체 조치: {nome} 추방됨",
-  "antinuke_esito_ripiego_fallito": "{fallimento} — 대체 조치 ({scelta})도 실패했습니다"
+  "antinuke_esito_ripiego_fallito": "{fallimento} — 대체 조치 ({scelta})도 실패했습니다",
+  "lockdown_stato_non_bloccato": "**서버가 잠겨 있지 않습니다.**",
+  "lockdown_stato_attivo": "**활성: {nome}** ({stato}) {dal}부터, 시작한 사람 {chi}.",
+  "lockdown_stato_si_riapre": " {quando}에 다시 열립니다.",
+  "lockdown_nome_panico": "패닉",
+  "lockdown_nome_blocco": "전체 잠금",
+  "lockdown_st_in_corso": "진행 중",
+  "lockdown_st_attivo": "활성",
+  "lockdown_st_in_riapertura": "다시 여는 중",
+  "lockdown_cfg_testo": "**알림 받는 역할**: {ruoli}\n**제외된 카테고리**: {categorie}\n**자동 해제**: {sblocco}\n**패닉 중 관리 제한**: {riservata}\n**공격 후 자동 시작**: {auto}",
+  "lockdown_cfg_nessuno": "없음",
+  "lockdown_cfg_nessuna": "없음",
+  "lockdown_cfg_dopo_minuti": "{n}분 후",
+  "lockdown_cfg_si": "예",
+  "lockdown_cfg_no": "아니요"
 }

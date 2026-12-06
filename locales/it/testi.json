@@ -8659,5 +8659,19 @@
   "antinuke_esito_ruoli_falliti": "tentativo di rimuovere i ruoli di {nome} fallito (permessi insufficienti?): l'autore è ancora potente",
   "antinuke_esito_ripiego_bannato": "{fallimento} — ripiego: {nome} bannato",
   "antinuke_esito_ripiego_espulso": "{fallimento} — ripiego: {nome} espulso",
-  "antinuke_esito_ripiego_fallito": "{fallimento} — ripiego ({scelta}) fallito anche lui"
+  "antinuke_esito_ripiego_fallito": "{fallimento} — ripiego ({scelta}) fallito anche lui",
+  "lockdown_stato_non_bloccato": "**Il server non è bloccato.**",
+  "lockdown_stato_attivo": "**Attivo: {nome}** ({stato}) dal {dal}, avviato da {chi}.",
+  "lockdown_stato_si_riapre": " Si riapre {quando}.",
+  "lockdown_nome_panico": "panico",
+  "lockdown_nome_blocco": "blocco totale",
+  "lockdown_st_in_corso": "in corso",
+  "lockdown_st_attivo": "attivo",
+  "lockdown_st_in_riapertura": "in riapertura",
+  "lockdown_cfg_testo": "**Ruoli avvisati**: {ruoli}\n**Categorie escluse**: {categorie}\n**Sblocco automatico**: {sblocco}\n**Moderazione riservata durante il panico**: {riservata}\n**Parte da solo dopo un attacco**: {auto}",
+  "lockdown_cfg_nessuno": "nessuno",
+  "lockdown_cfg_nessuna": "nessuna",
+  "lockdown_cfg_dopo_minuti": "dopo {n} minuti",
+  "lockdown_cfg_si": "sì",
+  "lockdown_cfg_no": "no"
 }

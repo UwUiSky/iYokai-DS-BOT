@@ -8659,5 +8659,19 @@
   "antinuke_esito_ruoli_falliti": "не вдалося зняти ролі в {nome} (бракує прав?): автор усе ще впливовий",
   "antinuke_esito_ripiego_bannato": "{fallimento} — запасний варіант: {nome} забанено",
   "antinuke_esito_ripiego_espulso": "{fallimento} — запасний варіант: {nome} виключено",
-  "antinuke_esito_ripiego_fallito": "{fallimento} — запасний варіант ({scelta}) теж не вдався"
+  "antinuke_esito_ripiego_fallito": "{fallimento} — запасний варіант ({scelta}) теж не вдався",
+  "lockdown_stato_non_bloccato": "**Сервер не заблоковано.**",
+  "lockdown_stato_attivo": "**Активно: {nome}** ({stato}) з {dal}, запустив {chi}.",
+  "lockdown_stato_si_riapre": " Відкриється {quando}.",
+  "lockdown_nome_panico": "паніка",
+  "lockdown_nome_blocco": "повне блокування",
+  "lockdown_st_in_corso": "виконується",
+  "lockdown_st_attivo": "активно",
+  "lockdown_st_in_riapertura": "відкривається",
+  "lockdown_cfg_testo": "**Ролі для сповіщення**: {ruoli}\n**Виключені категорії**: {categorie}\n**Автоматичне розблокування**: {sblocco}\n**Модерація обмежена під час паніки**: {riservata}\n**Запускається сам після атаки**: {auto}",
+  "lockdown_cfg_nessuno": "немає",
+  "lockdown_cfg_nessuna": "немає",
+  "lockdown_cfg_dopo_minuti": "через {n} хв.",
+  "lockdown_cfg_si": "так",
+  "lockdown_cfg_no": "ні"
 }

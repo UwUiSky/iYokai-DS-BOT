@@ -8659,5 +8659,19 @@
   "antinuke_esito_ruoli_falliti": "attempt to remove the roles of {nome} failed (missing permissions?): the author is still powerful",
   "antinuke_esito_ripiego_bannato": "{fallimento} — fallback: {nome} banned",
   "antinuke_esito_ripiego_espulso": "{fallimento} — fallback: {nome} kicked",
-  "antinuke_esito_ripiego_fallito": "{fallimento} — the fallback ({scelta}) failed too"
+  "antinuke_esito_ripiego_fallito": "{fallimento} — the fallback ({scelta}) failed too",
+  "lockdown_stato_non_bloccato": "**The server is not locked.**",
+  "lockdown_stato_attivo": "**Active: {nome}** ({stato}) since {dal}, started by {chi}.",
+  "lockdown_stato_si_riapre": " It reopens {quando}.",
+  "lockdown_nome_panico": "panic",
+  "lockdown_nome_blocco": "full lockdown",
+  "lockdown_st_in_corso": "in progress",
+  "lockdown_st_attivo": "active",
+  "lockdown_st_in_riapertura": "reopening",
+  "lockdown_cfg_testo": "**Roles notified**: {ruoli}\n**Excluded categories**: {categorie}\n**Automatic unlock**: {sblocco}\n**Moderation restricted during panic**: {riservata}\n**Starts by itself after an attack**: {auto}",
+  "lockdown_cfg_nessuno": "none",
+  "lockdown_cfg_nessuna": "none",
+  "lockdown_cfg_dopo_minuti": "after {n} minutes",
+  "lockdown_cfg_si": "yes",
+  "lockdown_cfg_no": "no"
 }

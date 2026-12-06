@@ -8659,5 +8659,19 @@
   "antinuke_esito_ruoli_falliti": "{nome} のロール削除に失敗しました (権限不足?): 実行者はまだ強い権限を持っています",
   "antinuke_esito_ripiego_bannato": "{fallimento} — 代替措置: {nome} をBANしました",
   "antinuke_esito_ripiego_espulso": "{fallimento} — 代替措置: {nome} をキックしました",
-  "antinuke_esito_ripiego_fallito": "{fallimento} — 代替措置 ({scelta}) も失敗しました"
+  "antinuke_esito_ripiego_fallito": "{fallimento} — 代替措置 ({scelta}) も失敗しました",
+  "lockdown_stato_non_bloccato": "**サーバーはロックされていません。**",
+  "lockdown_stato_attivo": "**有効: {nome}** ({stato}) {dal} から、開始者 {chi}。",
+  "lockdown_stato_si_riapre": " {quando} に再開されます。",
+  "lockdown_nome_panico": "パニック",
+  "lockdown_nome_blocco": "完全ロック",
+  "lockdown_st_in_corso": "実行中",
+  "lockdown_st_attivo": "有効",
+  "lockdown_st_in_riapertura": "再開中",
+  "lockdown_cfg_testo": "**通知するロール**: {ruoli}\n**除外カテゴリ**: {categorie}\n**自動解除**: {sblocco}\n**パニック中のモデレーション制限**: {riservata}\n**攻撃後に自動で開始**: {auto}",
+  "lockdown_cfg_nessuno": "なし",
+  "lockdown_cfg_nessuna": "なし",
+  "lockdown_cfg_dopo_minuti": "{n} 分後",
+  "lockdown_cfg_si": "はい",
+  "lockdown_cfg_no": "いいえ"
 }

@@ -219,3 +219,23 @@ async def test_il_proprietario_toglie_anche_i_suoi_warn():
     await cog.warn_remove.callback(cog, interazione, numero)
 
     assert (await moderation_repo.get_case(SERVER, numero)).active is False
+
+
+def test_il_testo_delle_scelte_del_panico_e_nella_lingua_scelta():
+    from cogs.security.lockdown import LockdownCog
+    from core.repositories.lockdown_repo import ConfigBlocco
+
+    config = ConfigBlocco(ruoli_avviso=(5,), categorie_escluse=(), sblocco_auto_minuti=30, solo_proprietario=True, automatico=False)
+    it = LockdownCog._testo_config(config, "it")
+    en = LockdownCog._testo_config(config, "en-US")
+    assert "Ruoli avvisati" in it and "dopo 30 minuti" in it and "nessuna" in it
+    assert "Roles notified" in en and "after 30 minutes" in en and "none" in en
+    assert "Ruoli avvisati" not in en and "nessuna" not in en
+
+
+def test_lo_stato_del_blocco_e_tradotto():
+    from cogs.security.lockdown import _nome_stato
+
+    assert _nome_stato("in_riapertura", "it") == "in riapertura"
+    assert _nome_stato("in_riapertura", "en-US") == "reopening"
+    assert _nome_stato("sconosciuto_x", "en-US") == "sconosciuto x"
