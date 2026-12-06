@@ -347,3 +347,12 @@
 - 16/11 · `feat/r3mus-coda` cogs/music/player.py:610 _applica_modo_coda · coda equa: una playlist messa «in cima» (X1 X2 X3) viene sparsa (X1 B1 C1 X2 …) alla prima aggiunta di chiunque · bassa · confermato → aperto: da decidere con l'owner se è voluto
 - 16/11 · `feat/r3mus-coda` cogs/music/player.py:814 stop · `/music stop` (e la coda finita con «resta connesso») non spegne `mescola_fisso`: la sessione dopo, sullo stesso player, entra a caso; lo dice solo il piè di `/music queue` · bassa · confermato → corretto f07b2a05 per `/music stop`; coda finita con «resta connesso»: aperto
 - 16/11 · `feat/r3mus-coda` tests/test_music_coda_b3.py · nessun test passa da `_play_nel_canale` (togliendo `_aggiungi_in_fondo` alle righe 736/760 resta verde); `_aggiungi_in_fondo` con «equa» e l'opzione `coda` di `/admin-musica impostazioni` senza test; `coda cerca` non controlla `ephemeral` · bassa · aperto → in parte f07b2a05: test su `_aggiungi_in_fondo` con coda equa; resta scoperto `_play_nel_canale`
+- 06/12 · `main` 078a391b cogs/moderation/actions.py:1105 untimeout · niente controllo di gerarchia: un mod toglie il timeout a un superiore · media · confermato (test in /tmp) → aperto
+- 06/12 · `main` cogs/moderation/softban_mute.py:581 unmute · niente gerarchia né immuni; con hardmute ridà i ruoli · media · confermato → aperto
+- 06/12 · `main` cogs/moderation/channel_control.py:201 unlock (anche lock, slowmode) · nessun controllo dei permessi nel canale scelto: chi ha solo «Moderare i membri» apre #annunci a tutti · media · confermato → aperto
+- 06/12 · `main` cogs/security/verify.py:709,723 + core/verify_logic.py:82-96 · esiti della verifica in inglese fisso mostrati all'utente e nel log · media · confermato → aperto
+- 06/12 · `main` cogs/security/anti_nuke.py:1021 · avviso alla rete deciso dall'inizio della frase: ripiego riuscito non avvisa, quarantena a metà avvisa · bassa · confermato → aperto
+- 06/12 · `main` cogs/security/anti_nuke.py:174-243, lockdown.py:400-430 · testi fissi in italiano negli avvisi e nello stato del panico · bassa · confermato → aperto
+- 06/12 · `main` cogs/moderation/actions.py:324,1008 warn/timeout · nessun defer prima di registro chat e archivio · bassa · plausibile
+- 06/12 · `main` cogs/moderation/case_system.py:1046 warn togli · un mod toglie i propri warn · bassa · confermato → aperto
+- 06/12 · `main` cogs/security/anti_raid.py:939 · `primo_del_raid` con await in mezzo (livello al raid): giro retroattivo doppio · bassa · plausibile
