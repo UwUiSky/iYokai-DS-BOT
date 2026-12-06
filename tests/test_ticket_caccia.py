@@ -115,8 +115,8 @@ async def test_voto_risponde_prima_di_scrivere_il_log(cog, monkeypatch):
 async def test_uscita_dell_utente_chiude_gli_altri_ticket_anche_se_uno_fallisce(cog):
     p1 = await ticket_form_repo.crea_pannello(GUILD_ID, "Uno", 1, "Uno")
     p2 = await ticket_form_repo.crea_pannello(GUILD_ID, "Due", 1, "Due")
-    await ticket_repo.create_ticket(GUILD_ID, UTENTE, 300, ticket_number=1, panel_id=p1.id)
-    await ticket_repo.create_ticket(GUILD_ID, UTENTE, 301, ticket_number=2, panel_id=p2.id)
+    await ticket_repo.create_ticket(GUILD_ID, UTENTE, 300, ticket_number=1, panel_id=p1.id, max_aperti=2)
+    await ticket_repo.create_ticket(GUILD_ID, UTENTE, 301, ticket_number=2, panel_id=p2.id, max_aperti=2)
     guild, canale, utente, _ = _scena()
     guild.get_channel_or_thread = MagicMock(side_effect=lambda cid: MagicMock(id=cid))
     utente.guild = guild
