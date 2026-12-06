@@ -8637,5 +8637,6 @@
   "ac_raccolta_screenshot_punteggio": "la capture du score que tu joins à un résultat",
   "ac_raccolta_video_pc": "la vidéo de ton match, enregistrée et gardée sur TON PC (elle ne nous parvient pas)",
   "ac_raccolta_impronte_pezzi": "pendant le match, seulement l'empreinte (SHA-256) de chaque morceau de vidéo, jamais la vidéo",
-  "ac_raccolta_video_su_richiesta": "la vidéo, seulement si un modérateur ou le règlement la demande : tu la téléverses dans l'espace du serveur, après un nouveau consentement"
+  "ac_raccolta_video_su_richiesta": "la vidéo, seulement si un modérateur ou le règlement la demande : tu la téléverses dans l'espace du serveur, après un nouveau consentement",
+  "channelcontr_non_hai_il_permesso_nel_canale": "Tu n'as pas la permission « Gérer les salons » dans {mention}."
 }

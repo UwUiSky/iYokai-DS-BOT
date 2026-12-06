@@ -8637,5 +8637,6 @@
   "ac_raccolta_screenshot_punteggio": "lo screenshot del punteggio che alleghi a un risultato",
   "ac_raccolta_video_pc": "il video della tua partita, registrato e tenuto sul TUO PC (non arriva a noi)",
   "ac_raccolta_impronte_pezzi": "durante il match, solo l'impronta (SHA-256) di ogni pezzo del video, mai il video",
-  "ac_raccolta_video_su_richiesta": "il video, solo se un moderatore o il regolamento lo chiede: lo carichi tu nello spazio del server, dopo un nuovo consenso"
+  "ac_raccolta_video_su_richiesta": "il video, solo se un moderatore o il regolamento lo chiede: lo carichi tu nello spazio del server, dopo un nuovo consenso",
+  "channelcontr_non_hai_il_permesso_nel_canale": "Non hai il permesso «Gestire i canali» in {mention}."
 }

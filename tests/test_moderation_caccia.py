@@ -103,3 +103,61 @@ async def test_unlock_controlla_i_permessi_nel_canale_scelto():
     await cog.unlock.callback(cog, interazione, annunci)
 
     annunci.set_permissions.assert_not_awaited()
+
+
+async def _canale_senza_permessi(server):
+    import discord
+    from cogs.moderation._shared import MODULE_CHANNEL_CONTROL
+    from tests.support.discord_fakes import fake_text_channel
+
+    await db.set_module_active_for_guild(SERVER, MODULE_CHANNEL_CONTROL, True)
+    annunci = fake_text_channel(6006, "annunci")
+    annunci.guild = server
+    annunci.overwrites_for = MagicMock(return_value=discord.PermissionOverwrite())
+    annunci.permissions_for = MagicMock(return_value=discord.Permissions.none())
+    annunci.set_permissions = AsyncMock()
+    annunci.edit = AsyncMock()
+    return annunci
+
+
+async def test_lock_controlla_i_permessi_nel_canale_scelto():
+    from cogs.moderation.channel_control import ModerationChannelControlCog
+
+    server, moderatore, _ = _scena()
+    annunci = await _canale_senza_permessi(server)
+    interazione = fake_interaction(guild=server, user=moderatore)
+    cog = ModerationChannelControlCog(MagicMock())
+
+    await cog.lock.callback(cog, interazione, annunci)
+
+    annunci.set_permissions.assert_not_awaited()
+
+
+async def test_slowmode_controlla_i_permessi_nel_canale_scelto():
+    from cogs.moderation.channel_control import ModerationChannelControlCog
+
+    server, moderatore, _ = _scena()
+    annunci = await _canale_senza_permessi(server)
+    interazione = fake_interaction(guild=server, user=moderatore)
+    cog = ModerationChannelControlCog(MagicMock())
+
+    await cog.slowmode.callback(cog, interazione, 10, annunci)
+
+    annunci.edit.assert_not_awaited()
+
+
+async def test_lock_con_il_permesso_nel_canale_funziona():
+    import discord
+    from cogs.moderation.channel_control import ModerationChannelControlCog
+
+    server, moderatore, _ = _scena()
+    annunci = await _canale_senza_permessi(server)
+    annunci.permissions_for = MagicMock(
+        return_value=discord.Permissions(view_channel=True, manage_channels=True)
+    )
+    interazione = fake_interaction(guild=server, user=moderatore)
+    cog = ModerationChannelControlCog(MagicMock())
+
+    await cog.lock.callback(cog, interazione, annunci)
+
+    annunci.set_permissions.assert_awaited_once()

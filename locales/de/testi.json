@@ -8637,5 +8637,6 @@
   "ac_raccolta_screenshot_punteggio": "den Screenshot des Ergebnisses, den du an ein Resultat anhängst",
   "ac_raccolta_video_pc": "das Video deines Matches, auf DEINEM PC aufgenommen und gespeichert (es kommt nicht zu uns)",
   "ac_raccolta_impronte_pezzi": "während des Matches nur den Fingerabdruck (SHA-256) jedes Videostücks, nie das Video",
-  "ac_raccolta_video_su_richiesta": "das Video, nur wenn ein Moderator oder das Regelwerk es verlangt: du lädst es nach neuer Zustimmung in den Speicher des Servers hoch"
+  "ac_raccolta_video_su_richiesta": "das Video, nur wenn ein Moderator oder das Regelwerk es verlangt: du lädst es nach neuer Zustimmung in den Speicher des Servers hoch",
+  "channelcontr_non_hai_il_permesso_nel_canale": "Du hast die Berechtigung „Kanäle verwalten“ in {mention} nicht."
 }

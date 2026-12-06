@@ -8637,5 +8637,6 @@
   "ac_raccolta_screenshot_punteggio": "결과에 첨부하는 점수 스크린샷",
   "ac_raccolta_video_pc": "경기 영상. 네 PC에 녹화·보관되며 우리에게 전송되지 않습니다",
   "ac_raccolta_impronte_pezzi": "경기 중에는 영상 조각마다 지문(SHA-256)만 보내며 영상은 보내지 않습니다",
-  "ac_raccolta_video_su_richiesta": "영상은 관리자나 규정이 요청할 때만, 새로 동의한 뒤 네가 서버 저장소에 업로드합니다"
+  "ac_raccolta_video_su_richiesta": "영상은 관리자나 규정이 요청할 때만, 새로 동의한 뒤 네가 서버 저장소에 업로드합니다",
+  "channelcontr_non_hai_il_permesso_nel_canale": "{mention}에서 '채널 관리' 권한이 없습니다."
 }

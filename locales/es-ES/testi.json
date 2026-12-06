@@ -8637,5 +8637,6 @@
   "ac_raccolta_screenshot_punteggio": "la captura del resultado que adjuntas a un resultado",
   "ac_raccolta_video_pc": "el vídeo de tu partida, grabado y guardado en TU PC (no nos llega)",
   "ac_raccolta_impronte_pezzi": "durante la partida, solo la huella (SHA-256) de cada trozo del vídeo, nunca el vídeo",
-  "ac_raccolta_video_su_richiesta": "el vídeo, solo si lo pide un moderador o el reglamento: lo subes tú al espacio del servidor, tras un nuevo consentimiento"
+  "ac_raccolta_video_su_richiesta": "el vídeo, solo si lo pide un moderador o el reglamento: lo subes tú al espacio del servidor, tras un nuevo consentimiento",
+  "channelcontr_non_hai_il_permesso_nel_canale": "No tienes el permiso «Gestionar canales» en {mention}."
 }
