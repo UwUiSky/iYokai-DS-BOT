@@ -50,6 +50,7 @@ class Tray(QSystemTrayIcon):
     def __init__(self, ctx, parent=None) -> None:
         super().__init__(icona(0), parent)
         self.ctx = ctx
+        self.moduli_testo = ""
         self.menu = QMenu()
         self.azione_apri = QAction(self.menu)
         self.azione_non_disturbare = QAction(self.menu)
@@ -84,7 +85,12 @@ class Tray(QSystemTrayIcon):
     def aggiorna_non_letti(self, numero: int) -> None:
         self.setIcon(icona(numero))
         t = self.ctx.t
-        self.setToolTip(t("tray_non_letti", n=numero) if numero else t("tray_nessun_avviso"))
+        base = t("tray_non_letti", n=numero) if numero else t("tray_nessun_avviso")
+        self.setToolTip(base + ("\n" + self.moduli_testo if self.moduli_testo else ""))  # i moduli accesi si vedono anche con la finestra chiusa (D166)
+
+    def imposta_moduli(self, testo: str) -> None:
+        self.moduli_testo = testo
+        self.aggiorna_non_letti(self.ctx.non_letti)
 
     def _non_disturbare(self, acceso: bool) -> None:
         self.azione_non_disturbare.blockSignals(True)

@@ -4,7 +4,9 @@ desktop/iyokai_desktop/servizio.py
 Chiamate al servizio iYokai con il codice del dispositivo (`Authorization: Bearer`; solo l'accoppiamento non ne ha).
 Solo https (http sul proprio PC), risposte al massimo di 1 MB, nessun reindirizzamento seguito, nessun invio del codice
 altrove.
-Funzioni coperte: SPEC D.1, D.5-D.10, D.13, D.14, D.15
+Anche iYokai AC e i tornei (D164, D166, rotte `/api/ac/`): il consenso lo tiene il servizio per torneo e modulo; i pezzi delle
+registrazioni vanno solo a indirizzi firmati dal servizio (https, senza il codice del dispositivo).
+Funzioni coperte: SPEC D.1, D.5-D.10, D.13, D.14, D.15, D.17
 """
 
 from __future__ import annotations
@@ -33,6 +35,10 @@ SITI_ANTEPRIMA = ("jtvnw.net", "twitch.tv", "kick.com")
 MAX_CLIP_BYTE = 100 * 1024 * 1024  # il limite del bot per una clip
 TEMPO_CARICAMENTO = 600  # secondi senza dati da un lato o dall'altro prima di rinunciare al caricamento
 _CODICE_CLIP = re.compile(r"^[A-Za-z0-9_-]{4,40}$")
+_CODICE_TORNEO = re.compile(r"^[A-Za-z0-9-]{4,40}$")
+_HOST_ALLEGATI = ("cdn.discordapp.com", "media.discordapp.net")
+_MODULI = ("tornei", "registrazione", "anticheat")
+TEMPO_PEZZO = 1800  # secondi senza dati prima di rinunciare a un pezzo di registrazione
 _PERCORSO_RILASCIO = re.compile(r"^[A-Za-z0-9._\-]{1,120}(/[A-Za-z0-9._\-]{1,120}){1,2}$")
 
 
@@ -65,6 +71,25 @@ class _CorpoMultipart:
             return pezzo
         pezzo = self._coda[self._inviata_coda:self._inviata_coda + n]
         self._inviata_coda += len(pezzo)
+        return pezzo
+
+
+class _CorpoFile:
+    """Un file letto a pezzi dal disco come corpo di una richiesta (mai tutto in memoria). `avanzamento(inviati, totale)`."""
+
+    def __init__(self, file, dimensione: int, avanzamento=None) -> None:
+        self._file, self.lunghezza, self._avanzamento, self._letti = file, dimensione, avanzamento, 0
+
+    def read(self, n: int = -1) -> bytes:
+        n = 65536 if n is None or n < 0 else min(n, 1024 * 1024)
+        if self._letti >= self.lunghezza:
+            return b""
+        pezzo = self._file.read(min(n, self.lunghezza - self._letti))
+        if not pezzo:
+            raise OSError("file_accorciato")
+        self._letti += len(pezzo)
+        if self._avanzamento:
+            self._avanzamento(self._letti, self.lunghezza)
         return pezzo
 
 
@@ -366,3 +391,125 @@ class Servizio:
     def wiki(self, lingua: str | None = None, etag: str | None = None) -> tuple[dict | None, str | None]:
         """Le pagine della wiki nella lingua (una per comando)."""
         return self._con_etag("/api/desktop/wiki", {"lingua": lingua}, etag)
+
+    # ------------------------------------------------ iYokai AC: tornei, consensi, registrazioni, punteggi (D164, D166)
+    # Rotte `/api/ac/` del bot (contratto: revisione/02-piano/CONTRATTO_API_AC.md). Il consenso lo registra e lo controlla il
+    # servizio per torneo e modulo: qui non c'è nessuna intestazione in più, solo il codice del dispositivo di sempre.
+    @staticmethod
+    def _id(valore, regola=_CODICE_TORNEO) -> str:
+        testo = str(valore)
+        assert regola.match(testo), testo
+        return testo
+
+    @staticmethod
+    def _numero(valore) -> int:
+        assert isinstance(valore, int) and not isinstance(valore, bool) and 0 <= valore < 2 ** 53, valore
+        return valore
+
+    def ac_tornei(self) -> list[dict]:
+        """I tornei della persona: `id, nome, gioco, regole, consenso{modulo: {stato, scade_il}}, match_attivo, dichiarazione`."""
+        return self._chiama("GET", "/api/ac/tornei").get("tornei", [])
+
+    def ac_codice(self, codice: str) -> dict:
+        """Il codice del briefing: iscrive e dà `torneo{id, nome, gioco, privato}` e la `dichiarazione` (documenti da accettare)."""
+        return self._chiama("POST", "/api/ac/codice", corpo={"codice": self._id(codice, _CODICE_TORNEO)})
+
+    def ac_consenso(self, torneo: int, versione: str, modulo: str, durata_minuti: int, invio_partner: bool = False) -> dict:
+        """Accende un modulo per quel torneo: `{cosa, scade_il}`. La `versione` è quella della dichiarazione letta (altrimenti 409)."""
+        assert modulo in _MODULI, modulo
+        corpo = {"torneo": self._numero(torneo), "versione": str(versione)[:80], "invio_partner": bool(invio_partner), "modulo": modulo, "durata_minuti": int(durata_minuti)}
+        return self._chiama("POST", "/api/ac/consenso", corpo=corpo)
+
+    def ac_revoca(self, torneo: int, modulo: str) -> bool:
+        """Spegne subito il modulo anche per il servizio."""
+        assert modulo in _MODULI, modulo
+        return bool(self._chiama("DELETE", f"/api/ac/consenso/{self._numero(torneo)}", {"modulo": modulo}).get("revocato"))
+
+    def ac_classifica(self, torneo: int) -> dict:
+        return self._chiama("GET", f"/api/ac/classifica/{self._numero(torneo)}")
+
+    def ac_risultato_ufficiale(self, match: int, nome_fonte: str, payload: dict, squadre: dict) -> dict:
+        """Il punteggio dalla fonte ufficiale del gioco (es. `cs2_gsi`): `{stato, fonte}`. Corpo al massimo 8 KB."""
+        corpo = {"match": self._numero(match), "fonte": "ufficiale", "nome_fonte": str(nome_fonte)[:30], "payload": payload, "squadre": squadre}
+        assert len(json.dumps(corpo)) < 8000
+        return self._chiama("POST", "/api/ac/risultato", corpo=corpo)
+
+    def ac_risultato_capitano(self, match: int, punteggi: dict, screenshot: str) -> dict:
+        """Punteggio del capitano `{id: punti}` con l'indirizzo della schermata (un allegato di Discord): l'avversario poi conferma."""
+        corpo = {"match": self._numero(match), "fonte": "capitano", "punteggi": {str(k): int(v) for k, v in punteggi.items()}, "screenshot": self._allegato_discord(screenshot)}
+        return self._chiama("POST", "/api/ac/risultato", corpo=corpo)
+
+    @staticmethod
+    def _allegato_discord(url) -> str:
+        """Solo l'indirizzo di un allegato di Discord (https, uno dei due host in `_HOST_ALLEGATI`): il programma non carica niente su Discord."""
+        parti = urllib.parse.urlsplit(url.strip() if isinstance(url, str) else "")
+        if not isinstance(url, str) or len(url) > 500 or parti.scheme != "https" or parti.hostname not in _HOST_ALLEGATI or parti.username or parti.password:
+            raise ErroreServizio("screenshot_non_valido")
+        return url.strip()
+
+    def ac_risultato_conferma(self, match: int) -> dict:
+        return self._chiama("POST", f"/api/ac/risultato/{self._numero(match)}/conferma", corpo={})
+
+    def ac_risultato_contesta(self, match: int, motivo: str) -> dict:
+        return self._chiama("POST", f"/api/ac/risultato/{self._numero(match)}/contesta", corpo={"motivo": str(motivo)[:200]})
+
+    def ac_impronta(self, match: int, numero: int, sha256: str) -> str:
+        """L'impronta SHA-256 di un pezzo appena chiuso (dati minuscoli). Ritorna `nuova` o `uguale`."""
+        assert re.fullmatch(r"[0-9a-f]{64}", sha256), sha256
+        return str(self._chiama("POST", "/api/ac/registrazione/impronta", corpo={"match": self._numero(match), "numero": self._numero(numero), "sha256": sha256}).get("esito"))
+
+    def ac_richiesta(self, match: int) -> dict | None:
+        """La richiesta di registrazione per questo match (di un moderatore o del regolamento), o None se non c'è."""
+        try:
+            return self._chiama("GET", f"/api/ac/registrazione/richiesta/{self._numero(match)}")
+        except ErroreServizio as errore:
+            if errore.stato == 404 and errore.codice == "ac_nessuna_richiesta":
+                return None
+            raise
+
+    def ac_destinazione(self, match: int, numero: int) -> str:
+        """
+        L'indirizzo firmato (a tempo) dove caricare un pezzo: le credenziali del deposito non arrivano mai al programma. Questa rotta non è
+        ancora nel servizio (D164: «URL firmati: da fare»): finché manca risponde 404/405 e l'errore è `destinazione_non_disponibile`.
+        """
+        try:
+            risposta = self._chiama("POST", "/api/ac/registrazione/destinazione", corpo={"match": self._numero(match), "numero": self._numero(numero)})
+        except ErroreServizio as errore:
+            if errore.stato in (404, 405) and errore.codice.startswith("http_"):
+                raise ErroreServizio("destinazione_non_disponibile", errore.stato) from None
+            raise
+        return self._url_firmato(risposta.get("url"))
+
+    def ac_caricamento(self, match: int, numero: int, sha256: str) -> str:
+        """Il pezzo è stato caricato: il servizio lo confronta con l'impronta di partita. Ritorna `in_corso`, `completata` o `diverso`."""
+        assert re.fullmatch(r"[0-9a-f]{64}", sha256), sha256
+        return str(self._chiama("POST", "/api/ac/registrazione/caricamento", corpo={"match": self._numero(match), "numero": self._numero(numero), "sha256": sha256}).get("esito"))
+
+    @staticmethod
+    def _url_firmato(url) -> str:
+        parti = urllib.parse.urlsplit(url if isinstance(url, str) else "")
+        if parti.scheme != "https" or not parti.hostname or parti.username or parti.password or len(url) > 4096:
+            raise ErroreServizio("risposta_non_valida")
+        return url
+
+    def carica_a_url_firmato(self, url: str, percorso: str, avanzamento=None) -> None:
+        """
+        Carica un pezzo (PUT, letto a pezzi dal disco) a un indirizzo firmato. NIENTE codice del dispositivo né intestazioni del
+        programma: l'indirizzo non è del servizio. Nessun reindirizzamento. Errori: `file_mancante`, `caricamento_fallito`.
+        """
+        self._url_firmato(url)
+        try:
+            dimensione = os.path.getsize(percorso)
+            with open(percorso, "rb") as f:
+                richiesta = urllib.request.Request(
+                    url, data=_CorpoFile(f, dimensione, avanzamento), method="PUT",
+                    headers={"Content-Type": "application/octet-stream", "Content-Length": str(dimensione), "User-Agent": "iyokai-desktop"},
+                )
+                with self._apri(richiesta, TEMPO_PEZZO) as risposta:
+                    risposta.read(MAX_RISPOSTA)
+        except FileNotFoundError:
+            raise ErroreServizio("file_mancante") from None
+        except urllib.error.HTTPError as errore:
+            raise ErroreServizio("caricamento_fallito", errore.code) from None
+        except (urllib.error.URLError, OSError, TimeoutError):
+            raise ErroreServizio("rete_non_raggiungibile") from None

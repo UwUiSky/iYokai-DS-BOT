@@ -78,6 +78,8 @@ def test_la_clip_passa_solo_dall_api_del_bot_mai_dal_cdn_ne_dal_token():
     for p in sorted(PACCHETTO.rglob("*.py")):
         for n in ast.walk(_albero(p)):
             if isinstance(n, ast.Constant) and isinstance(n.value, str):
+                if p.name == "servizio.py" and n.value in ("cdn.discordapp.com", "media.discordapp.net"):
+                    continue  # i tornei: il programma controlla solo che l'indirizzo della schermata sia un allegato di Discord, non lo scarica né lo carica
                 assert not vietato.search(n.value), f"{p.name}:{n.lineno}"
 
 

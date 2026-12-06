@@ -76,6 +76,10 @@ def pulisci_clip(salvate: dict) -> dict:
     return {c: (salvate[c] if c in salvate and _clip_valido(c, salvate[c]) else d) for c, d in CLIP_PREDEFINITE.items()}
 
 
+TORNEI_TETTI_GB = (10, 20, 50, 100)
+TORNEI_PREDEFINITE = {"tetto_gb": 20, "gsi_porta": 0, "gsi_token": ""}  # i moduli NON si salvano mai: partono sempre spenti (D166)
+
+
 class ErroreImpostazioni(Exception):
     def __init__(self, codice: str) -> None:
         super().__init__(codice)
@@ -242,6 +246,32 @@ class Impostazioni:
         if any(c not in CLIP_PREDEFINITE for c in campi) or pulisci_clip(nuove) != nuove:
             raise ErroreImpostazioni("impostazione_clip_non_valida")
         self._salva({**self._dati(), "clip": nuove})
+
+    # ------------------------------------------------ tornei (D166)
+    def tornei(self) -> dict:
+        """Il tetto di spazio delle registrazioni e l'ingresso locale del punteggio. Mai lo stato dei moduli."""
+        salvate = self._dati().get("tornei")
+        salvate = salvate if isinstance(salvate, dict) else {}
+        porta, token, tetto = salvate.get("gsi_porta"), salvate.get("gsi_token"), salvate.get("tetto_gb")
+        return {
+            "tetto_gb": tetto if tetto in TORNEI_TETTI_GB else TORNEI_PREDEFINITE["tetto_gb"],
+            "gsi_porta": porta if type(porta) is int and 1024 <= porta <= 65535 else 0,
+            "gsi_token": token if isinstance(token, str) and re.fullmatch(r"[A-Za-z0-9_-]{16,64}", token) else "",
+        }
+
+    def imposta_tornei(self, **campi) -> None:
+        """Errore: `impostazione_tornei_non_valida` (nome o valore)."""
+        nuove = {**self.tornei(), **campi}
+        if any(c not in TORNEI_PREDEFINITE for c in campi) or {**nuove} != {**self._pulisci_tornei(nuove)}:
+            raise ErroreImpostazioni("impostazione_tornei_non_valida")
+        self._salva({**self._dati(), "tornei": nuove})
+
+    def _pulisci_tornei(self, nuove: dict) -> dict:
+        return {
+            "tetto_gb": nuove["tetto_gb"] if nuove["tetto_gb"] in TORNEI_TETTI_GB else None,
+            "gsi_porta": nuove["gsi_porta"] if type(nuove["gsi_porta"]) is int and (nuove["gsi_porta"] == 0 or 1024 <= nuove["gsi_porta"] <= 65535) else None,
+            "gsi_token": nuove["gsi_token"] if isinstance(nuove["gsi_token"], str) and (nuove["gsi_token"] == "" or re.fullmatch(r"[A-Za-z0-9_-]{16,64}", nuove["gsi_token"])) else None,
+        }
 
     # ------------------------------------------------ aggiornamenti (AG, D163)
     def aggiornamenti(self) -> dict:

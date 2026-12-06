@@ -36,6 +36,7 @@ from .clip_registratore import Registratore, Strumenti, spazio_libero_normale, t
 from .clip_sessioni import Sessioni
 from .impostazioni import ErroreImpostazioni, Impostazioni, indirizzo_valido
 from .ipc import ClienteIPC
+from .tornei import Tornei
 from .servizio import MAX_ANTEPRIMA, ErroreServizio, Servizio, scarica_anteprima
 
 PREFISSO_CODICE = "dsk_"
@@ -278,6 +279,7 @@ class Programma:
         self._integrita: integrita.Esito | None = None
         self._blocco_integrita = Lock()
         self._indici: dict[tuple, tuple[str | None, dict]] = {}  # indice dei comandi: (server, canale, lingua) -> (etag, dati)
+        self.tornei = Tornei(self)  # modulo Tornei (D166): tutto spento finché la persona non lo accende
 
     # ------------------------------------------------ impostazioni e collegamento
     def configura(self, servizio: str | None = None, app_id: str | None = None, lingua: str | None = None) -> None:

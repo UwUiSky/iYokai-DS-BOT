@@ -2129,3 +2129,59 @@ Anti-cheat da torneo **dichiarato e a consenso** (D164): il driver si carica sol
 - **Firma**: la procura l'owner (EV + attestazione Microsoft dal Partner Center; WHQL più avanti), passi in `FIRMA_DRIVER.md`. **Prima della firma di produzione**: verifica di sicurezza completa e revisione esterna (`VERIFICA_SICUREZZA.md`).
 Non si fa: leggere la memoria del gioco o di altri processi, bloccare o chiudere programmi, partire con Windows, raccogliere dati fuori dalla sessione. Limiti onesti in `MINACCE.md` (DMA con firmware falsificato bene, BIOS modificato, cheat nel kernel caricato prima, hypervisor: possono sfuggire).
 Cambia per l'owner: comprare il certificato EV, aprire l'account del Partner Center, generare la chiave dell'elenco, far fare la revisione esterna. Da provare in VM (`AC-DRIVER`).
+## D166 — Modulo Tornei di iYokai Desktop: moduli spenti, consenso a ogni accensione, registrazione sul PC (blocco TM, #108), 06/12/2026, richiesta dell'owner
+
+Il Desktop parte normale (EULA del Desktop alla prima apertura). I **tornei sono un modulo**: niente di nascosto. Il client parla con
+le rotte `/api/ac/` del bot (D164, `CONTRATTO_API_AC.md` del ramo `feat/iyokai-ac`), con il codice del dispositivo di sempre.
+- **Moduli** (`tornei`, `registrazione`, `anticheat`): **spenti di base**, mai accesi all'avvio e mai ricordati (lo stato non si
+  salva, nemmeno la scadenza). Ogni accensione ha il suo consenso, in due passi:
+  1. il **modulo** (documento del programma, nelle lingue del Desktop: cosa fa, cosa non fa): si scorre fino in fondo, poi
+     «Accetto» e la **durata** (30 minuti, 1, 2, 4 o 8 ore). Il modulo Tornei si accende qui, solo sul PC;
+  2. il **torneo** (codice del briefing, o uno dei tornei a cui si è già iscritti): si leggono i documenti del torneo
+     (`dichiarazione.documenti`: regolamento, EULA, contratti, privacy) più l'informativa (partner, giorni di conservazione), si
+     scorrono tutti, «Accetto» → `POST /api/ac/consenso` con la `versione` letta, i minuti che restano (10-480) e `invio_partner`
+     sempre `false` (il Desktop non manda dati ai partner). Il **consenso lo tiene il servizio**, per persona, torneo e modulo:
+     nessuna intestazione in più. Stessa cosa per la **registrazione** (documento del programma + documenti del torneo, durata).
+  Alla scadenza (la più vicina tra la nostra e `scade_il` del servizio) il modulo **si spegne da solo**, e con `tornei` la
+  registrazione; spento dalla persona, il programma lo dice anche al servizio (`DELETE /api/ac/consenso/{torneo}?modulo=`, da
+  ritentare senza rete). Per riaccendere si accetta di nuovo. Indicatori **sempre visibili**: riga nella barra della finestra e
+  testo del tray («Modulo Tornei attivo, si spegne alle …», «Registrazione in corso»).
+- **Match e classifica**: `GET /api/ac/tornei` dà per ogni torneo `match_attivo` (si legge ogni 10 secondi); la classifica è
+  `GET /api/ac/classifica/{torneo}` (al massimo ogni 30 secondi; righe con id Discord, giocati, vittorie, pareggi, sconfitte, punti,
+  differenza). Niente SSE (`/diretta`) per ora.
+- **Registrazione integrale** (modulo `registrazione`, richiede `tornei` e un torneo): le partite si registrano **sul PC del
+  giocatore**, a pezzi continui da 2 minuti (720p a 30 fotogrammi, ~4 Mbit/s, una traccia audio del gioco; il microfono solo se
+  il giocatore lo spunta **e** l'ha scelto nelle impostazioni delle clip). Parte quando compare `match_attivo`, si ferma quando
+  sparisce. **Non si carica niente da sola**:
+  - durante la partita ogni pezzo chiuso ha la sua **impronta SHA-256**, mandata subito (`/api/ac/registrazione/impronta`, dati
+    minuscoli); `ac_impronta_diversa` (409) = il pezzo non si riscrive;
+  - i pezzi stanno in una **cartella dedicata** (`tornei_registrazioni/<match>/`) per **30 giorni dall'inizio** (il servizio non dà
+    una «fine della finestra di revisione»: finché il contratto non la espone, la durata è del client; la richiesta del servizio
+    dura al massimo `registrazione_giorni`, 30). Prima di quella data, o con una richiesta ancora in attesa, l'interfaccia non li
+    cancella;
+  - **tetto di spazio** (di base 20 GB, scelta 10/20/50/100) e spazio libero (il doppio della stima) controllati **prima** di iniziare;
+  - la **richiesta** la crea il servizio (un moderatore, o il regolamento del torneo a fine match): il programma legge
+    `GET /api/ac/registrazione/richiesta/{match}` ogni minuto per le registrazioni chiuse (404 `ac_nessuna_richiesta` = nessuna);
+    stati `in_attesa`, `completata`, `segnalata`. Solo con una richiesta `in_attesa` e il modulo acceso si carica (cioè un nuovo
+    consenso del giocatore a ogni accensione), pezzo per pezzo, verso l'**indirizzo firmato** dato dal servizio (mai il codice del
+    dispositivo né le intestazioni del programma verso il deposito); dopo ogni pezzo `POST /api/ac/registrazione/caricamento`
+    (`in_corso`, `completata`, `diverso` → il giocatore vede `caricamento_diverso`, decidono i moderatori). Coda persistente
+    (`manifesto.json`): se il PC si spegne si riprende dal primo pezzo mancante. Se la richiesta scade senza i pezzi, **la segnala
+    il servizio** (`segnalata`), non il programma.
+- **Punteggio**: fonte ufficiale per CS2 (Game State Integration verso `127.0.0.1` con token, il giocatore copia il file nella
+  cartella cfg; mai la memoria del gioco): a `gameover`, una volta sola, solo per chi gioca, `POST /api/ac/risultato` con
+  `fonte: "ufficiale"`, `nome_fonte: "cs2_gsi"`, la mappa e `squadre {ct, t}` (id Discord): il proprio viene da `/api/desktop/io`,
+  **quello dell'avversario si scrive a mano** (il servizio non lo dà ancora al programma; con il punteggio in attesa). Altrimenti
+  `fonte: "capitano"`: punteggi per id e **indirizzo della schermata caricata su Discord** (`cdn.discordapp.com` o
+  `media.discordapp.net`, https): il programma **non carica niente su Discord** (sarebbe automazione dell'account, vietata).
+  Conferma e contestazione (con motivo, ≤200) dell'avversario: `/conferma`, `/contesta`.
+- **Anticheat**: resta spento, non si può attivare e **non installa niente**; mostra «in arrivo». Il punto è `ANTICHEAT_DISPONIBILE`
+  in `moduli.py` (sarà vero col driver firmato di D165, con EULA e privacy suoi).
+- **Sincronia audio/video** (clip e registrazioni): fotogrammi a ritmo costante (`-fps_mode:v cfr`), ora del PC sugli ingressi audio
+  (`-use_wallclock_as_timestamps 1`), `aresample=async=1:first_pts=0`, GOP fisso (`-keyint_min`, `-sc_threshold 0`).
+Limiti noti: il programma è sul PC del giocatore, quindi chi lo manomette può non registrare: la difesa è lato servizio (impronte
+mancanti, richiesta non evasa, revisione dei moderatori). Il pezzo si carica intero (non a blocchi dentro il pezzo). **Mancano nel
+servizio**, e il programma lo dice chiaro: la rotta degli indirizzi firmati (`/api/ac/registrazione/destinazione`, assunta;
+senza, `destinazione_non_disponibile` e i pezzi restano sul PC), i dettagli del match (avversari, id, orari, regole del
+microfono), la fine della finestra di revisione, i nomi nella classifica. Da provare su Windows (`DSK-TORNEI`).
+
