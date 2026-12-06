@@ -448,3 +448,46 @@ async def test_coda_piena_non_accetta_altri_brani(monkeypatch):
         900, 1, "nuovo", False, MusicSettings(), SimpleNamespace(), SimpleNamespace(voice_client=player), 11, rispondi
     )
     assert esito is False and "piena" in risposte[0] and len(player.queue) == 10
+
+
+# ---------------------------------------------------------------- join sotto il blocco
+@pytest.mark.asyncio
+async def test_due_join_insieme_fanno_un_solo_connect_e_non_rilasciano_lo_slot(monkeypatch):
+    import asyncio
+
+    import cogs.music.player as player_module
+    from tests.support.flotta_finta import FlottaFinta
+    from tests.test_music_queue_cmds import _Interazione, _senza_impostazioni
+
+    monkeypatch.setattr(
+        player_module, "db", SimpleNamespace(
+            is_module_active_for_guild=AsyncMock(return_value=True), get_guild_setting=_senza_impostazioni
+        ),
+    )
+    guild_w = SimpleNamespace(voice_client=None, get_channel=lambda cid: object())
+    worker = SimpleNamespace(worker_index=1, get_guild=lambda gid: guild_w)
+    rilasci = []
+
+    class _F(FlottaFinta):
+        async def get_or_assign_worker_for_channel(self, g, c):
+            return 1, worker
+
+        async def release_session(self, g, c, worker_index=None):
+            rilasci.append((g, c))
+
+    cog = player_module.MusicCog(bot=SimpleNamespace(
+        music_fleet=_F(), music_nodes=SimpleNamespace(node_for=lambda k: object())
+    ))
+    connessioni = []
+
+    async def entra(canale, nodo, volume=None, sordo=True, lingua="it"):
+        connessioni.append(1)
+        await asyncio.sleep(0.01)  # il connect vero è lento: l'altro join arriva qui in mezzo
+        guild_w.voice_client = SimpleNamespace(channel=SimpleNamespace(id=11))
+        return guild_w.voice_client, None
+
+    monkeypatch.setattr(cog, "entra_in_canale", entra)
+    i1, i2 = _Interazione(), _Interazione()
+    await asyncio.gather(cog.join.callback(cog, i1), cog.join.callback(cog, i2))
+    assert connessioni == [1]
+    assert rilasci == []  # il bot è in vocale: lo slot resta

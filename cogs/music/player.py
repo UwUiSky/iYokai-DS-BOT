@@ -1695,28 +1695,29 @@ class MusicCog(CogConGruppi, commands.Cog):
             await interaction.followup.send(errore)
             return
         canale_id = interaction.user.voice.channel.id
-        if worker_guild.voice_client is not None:
-            await interaction.followup.send(await testo_per(interaction, "player_il_music_bot_gia_nel", pubblica=True))
-            return
-        gestore: MusicNodeManager | None = getattr(self.bot, "music_nodes", None)
-        nodo = gestore.node_for(chiave_del_bot(worker_bot)) if gestore else None
-        if nodo is None:
-            await self.bot.music_fleet.release_session(interaction.guild.id, canale_id)
-            await interaction.followup.send(await testo_per(interaction, "music_nessun_nodo", pubblica=True))
-            return
-        canale_worker = worker_guild.get_channel(canale_id)
-        if canale_worker is None:
-            await self.bot.music_fleet.release_session(interaction.guild.id, canale_id)
-            await interaction.followup.send(
-                await testo_per(interaction, "player_non_riesco_raggiungere_il_tuo", pubblica=True)
-            )
-            return
-        player, errore = await self.entra_in_canale(canale_worker, nodo, lingua=await lingua_interazione(interaction, pubblica=True))
-        if errore:
-            await self.bot.music_fleet.release_session(interaction.guild.id, canale_id)
-            await interaction.followup.send(errore)
-            return
-        await interaction.followup.send(await testo_per(interaction, "player_sono_entrato_nel_canale_usa", pubblica=True))
+        # Stesso blocco e stessa sessione di `accoda`: un `/music play` insieme a `/music join` non fa due connect,
+        # e lo slot si libera solo se il worker non è in vocale (mai sotto un player che suona).
+        async with self.bot.music_fleet.sessione(interaction.guild.id, canale_id, worker_bot, worker_guild), \
+                self.blocco_canale(interaction.guild.id, canale_id):
+            if worker_guild.voice_client is not None:
+                await interaction.followup.send(await testo_per(interaction, "player_il_music_bot_gia_nel", pubblica=True))
+                return
+            gestore: MusicNodeManager | None = getattr(self.bot, "music_nodes", None)
+            nodo = gestore.node_for(chiave_del_bot(worker_bot)) if gestore else None
+            if nodo is None:
+                await interaction.followup.send(await testo_per(interaction, "music_nessun_nodo", pubblica=True))
+                return
+            canale_worker = worker_guild.get_channel(canale_id)
+            if canale_worker is None:
+                await interaction.followup.send(
+                    await testo_per(interaction, "player_non_riesco_raggiungere_il_tuo", pubblica=True)
+                )
+                return
+            player, errore = await self.entra_in_canale(canale_worker, nodo, lingua=await lingua_interazione(interaction, pubblica=True))
+            if errore:
+                await interaction.followup.send(errore)
+                return
+            await interaction.followup.send(await testo_per(interaction, "player_sono_entrato_nel_canale_usa", pubblica=True))
 
     @comando_di_gruppo("music", nome="salta-a", descrizione="Salta direttamente al brano numero N della coda.", sottogruppo=SOTTOGRUPPI["music coda"])
     @app_commands.describe(numero="Posizione nella coda (1 = il prossimo brano)")
