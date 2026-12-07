@@ -1,6 +1,7 @@
 # Memoria di dev-web
 
 ## In corso
+DK1 (#178, ramo `fix/desktop-caccia`, db `iyokai_wdesk`): voci 1-2 fatte (consenso per torneo, revoca del vecchio). Prossimo: voce 3 (spegni fuori dal filo grafico, revoca resta in coda). Test in tests/test_desktop_caccia.py.
 WB1 (#177, ramo `fix/pannello-caccia`, db `iyokai_wweb`): voci 1-9 fatte e pubblicate (ultimo commit 3cc98745), smoke da fare, prova in `WEB-CACCIA`. Niente in sospeso; voci 10-12 della caccia stanno in #175.
 
 ## Aggiornata (ultima)

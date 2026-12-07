@@ -242,6 +242,9 @@ class Tornei:
         minuti = min(minuti, CONSENSO_MAX)
         risposta = self._servizio().ac_consenso(torneo["id"], versione, modulo, minuti, False)
         server = epoca(risposta.get("scade_il") if isinstance(risposta, dict) else None)
+        vecchio = self._consensi_server.get(modulo)
+        if vecchio is not None and vecchio != torneo["id"]:
+            self._da_revocare.append((vecchio, modulo))  # il consenso del torneo lasciato non resta acceso sul servizio
         self._consensi_server[modulo] = torneo["id"]
         return min(scadenza_massima, server)
 
@@ -253,6 +256,9 @@ class Tornei:
         if scadenza is None:
             raise ErroreModulo("modulo_spento")
         fine = self._consenso_server("tornei", self.proposto, versione, scadenza)
+        if self.torneo is not None and self.torneo["id"] != self.proposto["id"]:
+            self.moduli.spegni("registrazione")  # il consenso alla registrazione e la scelta del microfono valgono per UN torneo
+            self.microfono_accettato = False
         self._accendi_modulo("tornei", fine, int(fine - self._ora()) + 1)
         self._ferma_diretta()
         self.torneo, self.proposto = self.proposto, None
