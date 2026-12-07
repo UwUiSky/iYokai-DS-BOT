@@ -1,7 +1,7 @@
 # Memoria di dev-web
 
 ## In corso
-DK1 (#178, ramo `fix/desktop-caccia`, db `iyokai_wdesk`): voci 1-14 fatte e pubblicate. Resta: DSK-CACCIA in VERIFICA_LIVE, rapporto. Smoke da fare.
+DK1 (#178, ramo `fix/desktop-caccia`, db `iyokai_wdesk`): voci 1-14 fatte e pubblicate (ultimo commit dopo 878efcb4), smoke da fare, prova in `DSK-CACCIA`. Niente in sospeso.
 WB1 (#177, ramo `fix/pannello-caccia`, db `iyokai_wweb`): voci 1-9 fatte e pubblicate (ultimo commit 3cc98745), smoke da fare, prova in `WEB-CACCIA`. Niente in sospeso; voci 10-12 della caccia stanno in #175.
 
 ## Aggiornata (ultima)
@@ -17,6 +17,8 @@ WB1 (#177, ramo `fix/pannello-caccia`, db `iyokai_wweb`): voci 1-9 fatte e pubbl
 - Altri rami miei con smoke da fare: CL1/CL3 clip, IC indice comandi, AG aggiornamenti (`DSK-AGGIORNA`), DK0-DK2, TM. Migrazioni usate: 0987, 0991, 0998.
 
 ## Cose imparate
+- Desktop (DK1/#178): `Tornei._lavoro` (RLock) protegge ffmpeg, impronte, revoche; mai rete o ffmpeg nel filo grafico: gli osservatori dei moduli mettono solo `_chiudi=True` e un filo di lavoro chiama `chiudi_pendenti()`. `tick` prende il blocco senza aspettare. Le revoche in coda stanno anche in `impostazioni.json` (`revoche_in_coda`, mai lo stato dei moduli). `Impostazioni`: i setter hanno `@_scrive` (blocco globale), `_cambia` legge-per-scrivere (OSError = `impostazioni_illeggibili`, JSON rotto = `.rotto`), `_salva` atomica. Ultima versione vista: per canale, vale 14 giorni.
+- Test dei codici d'errore del Desktop: `tests/test_desktop_caccia.py` confronta i codici passati a `Errore*` (e quelli di `core/desktop_api.py`) con le chiavi `err_*` di `lingue/it.json`; aggiungere un testo = script che scrive le 10 lingue (indent=2, ensure_ascii False, riga finale).
 - Pannello: `t`/`th` nel contesto jinja (`web_panel_lingua.py`); un dato di pagina non può chiamarsi `t`, `th`, `lingua_pagina`, `lingue_sito`. Mai scrivere l'indirizzo della richiesta dentro la pagina (le 403 devono restare uguali): il ritorno dal cambio lingua usa il `Referer`.
 - I testi con `{cmd:...}` sul web passano da `testo_pagina` (mai la menzione di Discord).
 - Discord tiene UN collegamento di ruolo per persona e applicazione: ogni PUT lo sostituisce tutto, quindi Twitch e verifica scrivono insieme (`corpo_unico`).
@@ -49,6 +51,7 @@ WB1 (#177, ramo `fix/pannello-caccia`, db `iyokai_wweb`): voci 1-9 fatte e pubbl
 - SPEC D.16 era già AG: tornei = D.17. Cricchetto lingue: nessuna chiave uguale all'italiano oltre 12 caratteri (anche es-ES).
 
 ## Aperto
+- DK1: il lettore usa `onNavigationRequested` di QtWebView (QML) e il segnale dinamico `fuori` agganciato con `QObject.connect(SIGNAL(...))`: non provati qui (solo Windows, `DSK-CACCIA` 10); se il segnale non si aggancia i link esterni restano bloccati (nessun danno). CLI `scollega` resta solo locale. Voce 11 fatta con test scritti insieme al codice (non vista rossa prima).
 - Clip: la cattura vera (ddagrab, gfxcapture, NVENC/AMF/QSV, dshow) non gira qui: solo comandi provati come stringhe e con ffmpeg di prova. Nessun lettore video nell'editor (solo miniature). Se il disco si riempie a buffer acceso ffmpeg si ferma senza avviso (il controllo è solo prima di accendere).
 - `ApiWindows` (EnumWindows, OpenProcess, SendInput) è provata solo con finti: da vedere su Windows. Discord nel browser non è supportato (solo l'app).
 - Accoppiamento: chi convince una persona a scrivere un suo codice breve ottiene un dispositivo `base` (mitigato: nome mostrato e conferma, DM, elenco, limite 5 tentativi/min). Un token `base` rubato può scollegare gli altri dispositivi (accettato).
