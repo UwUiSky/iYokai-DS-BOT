@@ -4,7 +4,7 @@ core/dungeon_logic.py
 Regole del dungeon di gruppo, senza Discord e senza database: classi per tema,
 probabilità di riuscita secondo classi e livelli di chi vota, conteggio dei
 voti, lettura e controllo delle storie scritte dall'AI (albero di stanze),
-storia pronta per quando l'AI è ferma.
+storia pronta per quando l'AI è ferma (testi in 10 lingue, D175).
 Funzioni coperte: SPEC §25.53–§25.55, §25.99 (AI-R-058..060, AI-R-106)
 """
 
@@ -16,6 +16,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 from core.ai_testi_logic import estrai_json
+from core.i18n import t
 
 PROVE = ("forza", "astuzia", "magia")
 MAX_NODI = 12
@@ -35,15 +36,24 @@ CLASSI: dict[str, tuple[tuple[str, str], ...]] = {
     "spazio": (("Marine", "forza"), ("Pilota", "astuzia"), ("Scienziato", "magia")),
     "pirati": (("Spadaccino", "forza"), ("Navigatore", "astuzia"), ("Cantastorie", "magia")),
 }
-LUOGHI = {
-    "yokai": "un santuario avvolto dalla nebbia", "fantasy": "le rovine di un castello antico",
-    "cyberpunk": "i sotterranei di una torre al neon", "horror": "una casa che non dovrebbe esistere",
-    "spazio": "una stazione orbitale alla deriva", "pirati": "una grotta piena di casse e di ombre",
-}
 
 
 def classi_del_tema(tema: str | None) -> tuple[tuple[str, str], ...]:
     return CLASSI.get(tema or "", CLASSI["yokai"])
+
+
+def _tradotto(chiave: str, lingua: str | None, ripiego: str) -> str:
+    testo = t(chiave, lingua)
+    return ripiego if testo == chiave else testo
+
+
+def nome_classe(classe: str, lingua: str | None = None) -> str:
+    """Il nome della classe nella lingua; nel database resta il nome italiano. Un nome ignoto si mostra com'è."""
+    return _tradotto(f"dungeon_classe_{classe.lower()}", lingua, classe)
+
+
+def nome_prova(prova: str, lingua: str | None = None) -> str:
+    return _tradotto(f"dungeon_prova_{prova}", lingua, prova)
 
 
 def prova_della_classe(tema: str | None, classe: str) -> str | None:
@@ -205,34 +215,33 @@ def istruzioni_nodo(tema_testo: str, cronologia: list[str]) -> str:
     )
 
 
-def nodo_finale_locale(id_nodo: str, esito: str = "neutro") -> Nodo:
-    testo = {
-        "vittoria": "Il gruppo supera l'ultima prova ed esce dal dungeon. Ce l'avete fatta!",
-        "sconfitta": "Il buio si chiude alle vostre spalle. Per questa volta il dungeon vince.",
-        "neutro": "Il cammino si perde nell'ombra. Il gruppo torna indietro, stanco ma salvo.",
-    }[esito]
-    return Nodo(id_nodo, testo, True, esito)
+def nodo_finale_locale(id_nodo: str, esito: str = "neutro", lingua: str | None = None) -> Nodo:
+    return Nodo(id_nodo, t(f"dungeon_finale_{esito}", lingua), True, esito)
 
 
-def storia_pronta(tema: str | None) -> Storia:
-    """La storia per quando l'AI è ferma e la libreria è vuota: stessa trama, ambientata nel tema."""
-    luogo = LUOGHI.get(tema or "", LUOGHI["yokai"])
+def storia_pronta(tema: str | None, lingua: str | None = None) -> Storia:
+    """La storia per quando l'AI è ferma e la libreria è vuota: stessa trama, ambientata nel tema, nella lingua data."""
+    luogo = t(f"dungeon_luogo_{tema if tema in CLASSI else 'yokai'}", lingua)
     S = Scelta
+
+    def s(chiave: str) -> str:
+        return t(f"dungeon_pronta_s_{chiave}", lingua)
+
     return Storia(
-        "La porta nell'ombra", "inizio",
+        t("dungeon_pronta_titolo", lingua), "inizio",
         (
-            Nodo("inizio", f"Il gruppo arriva a {luogo}. Davanti a voi ci sono due strade: una porta socchiusa e un corridoio con una luce.",
-                 scelte=(S("Forzare la porta", "forza", 2, "porta", "trappola"), S("Seguire la luce", "astuzia", 2, "luce", "trappola"),
-                         S("Leggere i segni sul muro", "magia", 2, "luce", "trappola"))),
-            Nodo("porta", "Oltre la porta c'è una sala con un guardiano di pietra che si sveglia.",
-                 scelte=(S("Affrontarlo", "forza", 3, "vittoria", "sconfitta"), S("Aggirarlo di nascosto", "astuzia", 3, "vittoria", "sconfitta"),
-                         S("Spezzare l'incantesimo che lo muove", "magia", 3, "vittoria", "sconfitta"))),
-            Nodo("luce", "La luce viene da un forziere circondato da simboli strani. Qualcosa osserva da dietro.",
-                 scelte=(S("Aprire il forziere", "forza", 2, "vittoria", "trappola"), S("Disinnescare i simboli", "magia", 3, "vittoria", "trappola"))),
-            Nodo("trappola", "Il pavimento cede: siete in una fossa buia. Tocca a chi sa cavarsela.",
-                 scelte=(S("Arrampicarsi", "forza", 3, "luce", "sconfitta"), S("Cercare un passaggio", "astuzia", 3, "porta", "sconfitta"))),
-            Nodo("vittoria", f"Il gruppo trova il tesoro nascosto e lascia {luogo} con la testa alta.", True, "vittoria"),
-            Nodo("sconfitta", f"Il gruppo viene respinto fuori da {luogo}. Magari la prossima volta.", True, "sconfitta"),
+            Nodo("inizio", t("dungeon_pronta_inizio", lingua, luogo=luogo),
+                 scelte=(S(s("forzare_porta"), "forza", 2, "porta", "trappola"), S(s("seguire_luce"), "astuzia", 2, "luce", "trappola"),
+                         S(s("leggere_segni"), "magia", 2, "luce", "trappola"))),
+            Nodo("porta", t("dungeon_pronta_porta", lingua),
+                 scelte=(S(s("affrontarlo"), "forza", 3, "vittoria", "sconfitta"), S(s("aggirarlo"), "astuzia", 3, "vittoria", "sconfitta"),
+                         S(s("spezzare"), "magia", 3, "vittoria", "sconfitta"))),
+            Nodo("luce", t("dungeon_pronta_luce", lingua),
+                 scelte=(S(s("aprire"), "forza", 2, "vittoria", "trappola"), S(s("disinnescare"), "magia", 3, "vittoria", "trappola"))),
+            Nodo("trappola", t("dungeon_pronta_trappola", lingua),
+                 scelte=(S(s("arrampicarsi"), "forza", 3, "luce", "sconfitta"), S(s("passaggio"), "astuzia", 3, "porta", "sconfitta"))),
+            Nodo("vittoria", t("dungeon_pronta_vittoria", lingua, luogo=luogo), True, "vittoria"),
+            Nodo("sconfitta", t("dungeon_pronta_sconfitta", lingua, luogo=luogo), True, "sconfitta"),
         ),
     )
 

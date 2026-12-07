@@ -66,7 +66,6 @@ ESENTI_DIZIONARI: dict[tuple[str, str], str] = {
     ("core/command_groups.py", "_DEFINIZIONI"): "descrizioni dei gruppi di comandi: le traduce il traduttore dei comandi (D137)",
     ("core/counter_logic.py", "NOMI_TIPI"): "usato per cercare nell'autocompletamento; il nome mostrato e' counters_tipo_*; " + _BASE,
     ("core/custom_command_logic.py", "PERMESSI_TAG"): _SCELTE,
-    ("core/dungeon_logic.py", "LUOGHI"): "storie pronte del dungeon in italiano (D148)",
     ("core/intent_usage.py", "MOTIVAZIONE"): "testo inglese per la richiesta degli intent a Discord, non per gli utenti",
     ("core/invite_links_logic.py", "ETICHETTE_TIPO"): "italiano di base: il testo mostrato e' invites_tipo_*, provato nella sezione 3",
     ("core/web_panel_accesso.py", "_VOCI"): "tabella delle rotte del pannello (metodo e percorso), non testo per gli utenti",

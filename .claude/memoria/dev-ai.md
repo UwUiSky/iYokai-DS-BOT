@@ -1,13 +1,14 @@
 # Memoria di dev-ai
 
 ## Aggiornata
-01/11/2026 · ramo `feat/r12ai` · giro r12 (agente r12ai)
+07/12/2026 · ramo `feat/lingue-ai` · scheda L2 (#180)
 
 ## In corso
-- Giro r12 chiuso nel lotto: nessuna voce `[~]`/`[ ]` in §25 tranne 25.21 (`[✗]`, D52). Resta da fare: rapporto, smoke
-  e suite completa dell'orchestratore (migrazioni 0420-0429, main.py e user_app_bot toccati).
+- L2, previsione 3 voci: 1 dungeon (fatta), 2 istruzioni AI in inglese, 3 barzellette it+en. Prossimo passo: voce 2, un solo
+  punto per la riga della lingua (vedi scheda `.claude/schede/L2_lingue_ai_dungeon.md`). Migrazioni libere 1030-1034 (non usate).
 
 ## Fatto
+- L2 voce 1 (07/12): storie pronte del dungeon in 10 lingue (`dungeon_*` in locales; `storia_pronta(tema, lingua)`, `nome_classe`, `nome_prova`); nel database le classi restano il nome italiano; storia pronta salvata per lingua (`pronta_<tema>_<lingua>`).
 - r2bkp (22/11): `/assistente scrivi` (AI-001), `/admin-ai interruttore` + `ai_config.funzioni_spente` (AI-017, 0812, `interruttore_di` in `ai_testi_logic`), `ripulisci` per l'immagine generata (AI-004). Dettagli: CONTROLLO_AREE_CHIUSE, D108.
 - r142voce: saluto vocale all'apertura del ticket (`AiVoceCog.saluto_ticket`, `core/voice_ticket_logic.py`, aggancio `_saluto_vocale` in tickets.py). Resto di #142 nell'issue.
 - r12: assistente, boss, dungeon, misteri, spirito, tema/nomi a tema, segnalazioni, `/ai staff`, ricerca web, riepilogo
@@ -29,5 +30,6 @@
 - Pesi: `/ai` ~5950 (21 figli), `/utility` ~6590 (limite 6800), `/automod` e `/owner` pieni.
 
 ## Aperto
+- Nodi scritti dall'AI per il dungeon: la libreria per tema non distingue ancora la lingua (voce 2).
 - Voce e trascrizione spente finché mancano `VOCE_MODELLO_DIR` (+ sherpa-onnx) e `VOCE_TRASCRIZIONE_URL`.
 - Musica e video senza trasporto AI (D52). Testi AI solo in italiano. Card PNG di `/level` senza nomi a tema.

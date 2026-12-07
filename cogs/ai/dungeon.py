@@ -33,7 +33,7 @@ from core.repositories.leveling_repo import leveling_repo
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.ui_base import BaseView
 from core.giro_periodico import giro_periodico
-from core.i18n import lingua_risposta, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 
 logger = logging.getLogger("iyokai.ai_dungeon")
 
@@ -50,8 +50,8 @@ async def tema_del_server(guild_id: int) -> tuple[str, str]:
     return cfg.lore_tema or "yokai", await lore_del_server(guild_id, cfg)
 
 
-async def scegli_storia(guild_id: int, user_id: int, tema: str, lore: str):
-    """(id, Storia). Libreria del tema (non giocata di recente) → AI → storia pronta. Salva ciò che l'AI scrive."""
+async def scegli_storia(guild_id: int, user_id: int, tema: str, lore: str, lingua: str = "it"):
+    """(id, Storia). Libreria del tema (non giocata di recente) → AI → storia pronta nella lingua del server. Salva ciò che l'AI scrive."""
     giocate = await ai_gioco_repo.storie_giocate(guild_id)
     trovata = await ai_gioco_repo.storia_trova(tema, giocate)
     if trovata is not None:
@@ -67,13 +67,13 @@ async def scegli_storia(guild_id: int, user_id: int, tema: str, lore: str):
         salvata = await ai_gioco_repo.storia_salva(tema, nuova)  # testo scritto dall'AI da zero: vale per ogni server
         if salvata is not None:
             return salvata, nuova
-    pronta = logica.storia_pronta(tema)
-    chiave = f"pronta_{tema}"
+    pronta = logica.storia_pronta(tema, lingua)
+    chiave = f"pronta_{tema}" if lingua == "it" else f"pronta_{tema}_{lingua}"  # una storia pronta per lingua
     salvata = await ai_gioco_repo.storia_salva(chiave, pronta) or await ai_gioco_repo.storia_trova(chiave)
     return salvata, pronta
 
 
-async def scrivi_nodo(guild_id: int, user_id: int, lore: str, cronologia: list[str], id_nodo: str) -> tuple[logica.Nodo, bool]:
+async def scrivi_nodo(guild_id: int, user_id: int, lore: str, cronologia: list[str], id_nodo: str, lingua: str = "it") -> tuple[logica.Nodo, bool]:
     """La stanza che manca (AI-R-059): (stanza, scritta dall'AI). Senza AI un finale pronto, che non va in libreria."""
     risposta, _ = await chiedi(RichiestaAI(
         user_id=user_id, funzione="dungeon_stanza", tipo="testo", guild_id=guild_id, fascia="media", riusa=False, max_token=700,
@@ -84,7 +84,7 @@ async def scrivi_nodo(guild_id: int, user_id: int, lore: str, cronologia: list[s
         nodo = logica.leggi_nodo(estrai_json(risposta.testo), id_forzato=id_nodo)
         if nodo is not None:
             return nodo, True
-    return logica.nodo_finale_locale(id_nodo), False
+    return logica.nodo_finale_locale(id_nodo, "neutro", lingua), False
 
 
 # ---------------------------------------------------------------- aspetto
@@ -102,10 +102,10 @@ def embed_lobby(storia: logica.Storia, tema: str, giocatori: dict[str, int], lin
         title=taglia(t("ai_dungeon_titolo", lingua, titolo=storia.titolo), 256), color=discord.Color.dark_purple(),
         description=t("ai_dungeon_si_parte_tra_secondi_scegli_la_tua", lingua, secondi_lobby=logica.SECONDI_LOBBY),
     )
-    classi = ", ".join(f"{nome} ({prova})" for nome, prova in logica.classi_del_tema(tema))
+    classi = ", ".join(f"{logica.nome_classe(nome, lingua)} ({logica.nome_prova(prova, lingua)})" for nome, prova in logica.classi_del_tema(tema))
     embed.add_field(name=t("ai_dungeon_classi", lingua), value=classi, inline=False)
     if giocatori:
-        embed.add_field(name=t("ai_dungeon_nel_gruppo", lingua), value=", ".join(f"{c}: {n}" for c, n in giocatori.items()), inline=False)
+        embed.add_field(name=t("ai_dungeon_nel_gruppo", lingua), value=", ".join(f"{logica.nome_classe(c, lingua)}: {n}" for c, n in giocatori.items()), inline=False)
     return embed
 
 
@@ -150,7 +150,8 @@ async def scelta_classe(interaction: discord.Interaction, indice: int) -> None:
         await interaction.response.send_message(await testo_per(interaction, "ai_dungeon_classe_sconosciuta"), ephemeral=True)
         return
     await ai_gioco_repo.partita_giocatore(p.id, interaction.user.id, classi[indice][0])
-    await interaction.response.send_message(await testo_per(interaction, "ai_dungeon_sei_nel_gruppo_come", classe=classi[indice][0]), ephemeral=True)
+    lingua = await lingua_interazione(interaction)
+    await interaction.response.send_message(t("ai_dungeon_sei_nel_gruppo_come", lingua, classe=logica.nome_classe(classi[indice][0], lingua)), ephemeral=True)
     AGGIORNA.add(p.id)
 
 
@@ -270,9 +271,9 @@ async def avanza(bot: commands.Bot, p: Partita, rng=None) -> None:
     traccia = f"{scelta.testo} ({'riuscita' if riuscita else 'fallita'})"
     prossimo = storia.nodo(destinazione)
     if len(p.cronologia) + 1 >= logica.MAX_STANZE and (prossimo is None or not prossimo.finale):
-        prossimo = logica.nodo_finale_locale(destinazione, "neutro")  # la storia non si allunga all'infinito
+        prossimo = logica.nodo_finale_locale(destinazione, "neutro", await lingua_risposta(p.guild_id, pubblica=True))  # la storia non si allunga all'infinito
     elif prossimo is None:
-        prossimo, dall_ai = await scrivi_nodo(p.guild_id, giocatori[0][0] if giocatori else 0, lore, list(p.cronologia) + [traccia], destinazione)
+        prossimo, dall_ai = await scrivi_nodo(p.guild_id, giocatori[0][0] if giocatori else 0, lore, list(p.cronologia) + [traccia], destinazione, await lingua_risposta(p.guild_id, pubblica=True))
         if dall_ai:
             await ai_gioco_repo.storia_nodo_salva(p.storia_id, prossimo)  # il ramo scritto resta nella libreria
     if prossimo.finale:
@@ -300,7 +301,8 @@ async def avanza(bot: commands.Bot, p: Partita, rng=None) -> None:
 async def avvia_partita(bot: commands.Bot, guild: discord.Guild, canale: discord.TextChannel, user_id: int) -> tuple[int | None, str]:
     """(id, "") oppure (None, chiave del motivo): la traduce chi risponde alla persona."""
     tema, lore = await tema_del_server(guild.id)
-    storia_id, storia = await scegli_storia(guild.id, user_id, tema, lore)
+    lingua = await lingua_risposta(guild.id, pubblica=True)  # la partita la leggono tutti: decide il server
+    storia_id, storia = await scegli_storia(guild.id, user_id, tema, lore, lingua)
     if storia_id is None:
         return None, "ai_dungeon_storia_non_pronta"
     scade = datetime.now(timezone.utc) + timedelta(seconds=logica.SECONDI_LOBBY)
@@ -309,7 +311,7 @@ async def avvia_partita(bot: commands.Bot, guild: discord.Guild, canale: discord
         return None, "ai_dungeon_canale_occupato"
     try:
         messaggio = await canale.send(
-            embed=embed_lobby(storia, tema, {}, await lingua_risposta(guild.id, pubblica=True)), view=DungeonView(classi=[c for c, _ in logica.classi_del_tema(tema)], scelte=[]),
+            embed=embed_lobby(storia, tema, {}, lingua), view=DungeonView(classi=[logica.nome_classe(c, lingua) for c, _ in logica.classi_del_tema(tema)], scelte=[]),
             allowed_mentions=NESSUNA_MENZIONE,
         )
     except discord.HTTPException:
