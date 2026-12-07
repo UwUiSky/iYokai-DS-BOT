@@ -2350,3 +2350,13 @@ con le sue opzioni (`DSK-COMANDI`).
 - Schema delle varianti (completa D172): driver una variante per torneo (una in più a metà torneo oltre 5-7 giorni),
   moduli in spazio utente nuovi a ogni scaricamento e ricambiati ogni poche ore, domande a sorpresa dal server ogni
   pochi minuti.
+
+## D188 — AC: copertura dall'accensione e overlay nascosti (completa D172, D173), 07/12/2026, richiesta dell'owner
+- Nei tornei con l'AC il driver parte **con Windows** finché il torneo è aperto; poi si toglie. Riavvio dopo
+  l'installazione, compreso nel consenso: «Riavvia ora» o 5 minuti, rimandabile una volta; senza riavvio niente partite.
+- Dall'avvio si registrano processi, immagini e driver caricati. Ciò che viene prima lo copre l'avvio misurato (TPM).
+- Overlay: inventario delle finestre sopra il gioco con l'affinità di cattura, processi estranei sugli oggetti degli
+  overlay noti, overlay acceso senza il suo tasto. Cattura del buffer degli overlay; per le finestre escluse dalla
+  cattura la prova è l'esclusione.
+- Niente hypervisor nostro (la VBS occupa quel livello): HVCI richiesto e parti delicate in un enclave VBS.
+- Disegno in `ac_driver/docs/COPERTURA_E_OVERLAY.md`.
