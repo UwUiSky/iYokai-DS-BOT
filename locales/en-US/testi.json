@@ -8891,5 +8891,8 @@
   "nsfw_ricerca_istanza_accesa": "NSFW instance turned on.",
   "nsfw_ricerca_nessuno": "none",
   "giveaway_riestrazione_gia_fatta": "Another redraw was just made: check the announcement and try again if needed.",
-  "canale_utente_non_scrive": "You can't write in {canale}: you can't post there on the server's behalf."
+  "canale_utente_non_scrive": "You can't write in {canale}: you can't post there on the server's behalf.",
+  "backup_promuovi_main_presente": "The main server {main_guild_id} still exists and iYokai is in it: it does not look lost. If you promote this server to main, the link with the old one is dissolved and you will need to create a new one. Do you really want to promote it?",
+  "backup_btn_si_promuovi": "Yes, promote",
+  "backup_promuovi_annullata": "Promotion cancelled: this server stays the backup."
 }

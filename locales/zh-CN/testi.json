@@ -8891,5 +8891,8 @@
   "nsfw_ricerca_istanza_accesa": "NSFW 实例已开启。",
   "nsfw_ricerca_nessuno": "无",
   "giveaway_riestrazione_gia_fatta": "刚刚已进行了另一次重新抽取：请查看公告，必要时再试一次。",
-  "canale_utente_non_scrive": "你无法在 {canale} 发言，因此不能以服务器名义在那里发布。"
+  "canale_utente_non_scrive": "你无法在 {canale} 发言，因此不能以服务器名义在那里发布。",
+  "backup_promuovi_main_presente": "主服务器 {main_guild_id} 仍然存在，iYokai 也在其中，看起来并没有丢失。若将此服务器升为主服务器，与旧服务器的关联会解除，需要重新创建。确定要升级吗？",
+  "backup_btn_si_promuovi": "是，升级",
+  "backup_promuovi_annullata": "已取消升级：此服务器仍是备份。"
 }

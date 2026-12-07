@@ -8891,5 +8891,8 @@
   "nsfw_ricerca_istanza_accesa": "NSFWインスタンスをオンにしました。",
   "nsfw_ricerca_nessuno": "なし",
   "giveaway_riestrazione_gia_fatta": "別の再抽選がたった今行われました。告知を確認し、必要ならもう一度試してください。",
-  "canale_utente_non_scrive": "{canale} には書き込めないため、サーバーの名前でそこに投稿することはできません。"
+  "canale_utente_non_scrive": "{canale} には書き込めないため、サーバーの名前でそこに投稿することはできません。",
+  "backup_promuovi_main_presente": "メインサーバー {main_guild_id} はまだ存在し、iYokai も参加しています。失われた状態ではありません。このサーバーをメインに昇格すると、古いサーバーとの連携は解除され、新しく作り直す必要があります。本当に昇格しますか？",
+  "backup_btn_si_promuovi": "はい、昇格する",
+  "backup_promuovi_annullata": "昇格を取り消しました。このサーバーはバックアップのままです。"
 }

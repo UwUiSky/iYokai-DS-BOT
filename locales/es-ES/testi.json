@@ -8891,5 +8891,8 @@
   "nsfw_ricerca_istanza_accesa": "Instancia NSFW activada.",
   "nsfw_ricerca_nessuno": "ninguno",
   "giveaway_riestrazione_gia_fatta": "Acaba de hacerse otro nuevo sorteo: revisa el anuncio y vuelve a intentarlo si hace falta.",
-  "canale_utente_non_scrive": "No puedes escribir en {canale}: no puedes publicar allí en nombre del servidor."
+  "canale_utente_non_scrive": "No puedes escribir en {canale}: no puedes publicar allí en nombre del servidor.",
+  "backup_promuovi_main_presente": "El servidor principal {main_guild_id} sigue existiendo y iYokai está dentro: no parece perdido. Si promueves este servidor a principal, se deshace el vínculo con el anterior y tendrás que crear uno nuevo. ¿Quieres promoverlo de verdad?",
+  "backup_btn_si_promuovi": "Sí, promover",
+  "backup_promuovi_annullata": "Promoción cancelada: este servidor sigue siendo la copia de seguridad."
 }

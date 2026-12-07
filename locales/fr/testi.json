@@ -8891,5 +8891,8 @@
   "nsfw_ricerca_istanza_accesa": "Instance NSFW activée.",
   "nsfw_ricerca_nessuno": "aucun",
   "giveaway_riestrazione_gia_fatta": "Un autre nouveau tirage vient d'être fait : vérifie l'annonce et réessaie si besoin.",
-  "canale_utente_non_scrive": "Tu ne peux pas écrire dans {canale} : tu ne peux pas y publier au nom du serveur."
+  "canale_utente_non_scrive": "Tu ne peux pas écrire dans {canale} : tu ne peux pas y publier au nom du serveur.",
+  "backup_promuovi_main_presente": "Le serveur principal {main_guild_id} existe encore et iYokai y est présent : il ne semble pas perdu. Si tu promeus ce serveur en principal, le lien avec l'ancien est rompu et tu devras en créer un nouveau. Veux-tu vraiment le promouvoir ?",
+  "backup_btn_si_promuovi": "Oui, promouvoir",
+  "backup_promuovi_annullata": "Promotion annulée : ce serveur reste la sauvegarde."
 }

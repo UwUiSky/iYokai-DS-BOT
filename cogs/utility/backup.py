@@ -266,6 +266,39 @@ class ConfermaPuliziaView(BaseView):
         await interaction.response.edit_message(content=await testo_per(interaction, "backup_cancella_annullata"), view=None)
 
 
+class ConfermaPromuoviView(BaseView):
+    """#175: il server principale c'è ancora; promuovere è possibile solo con una conferma esplicita."""
+
+    def __init__(self, cog: "BackupCog", autore_id: int, main_guild_id: int, lingua: str = "it") -> None:
+        super().__init__(timeout=120)
+        self.si.label = t("backup_btn_si_promuovi", lingua)
+        self.no.label = t("backup_btn_no_annulla", lingua)
+        self.cog, self.autore_id, self.main_guild_id = cog, autore_id, main_guild_id
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        return interaction.user.id == self.autore_id and await super().interaction_check(interaction)
+
+    @discord.ui.button(style=discord.ButtonStyle.danger)
+    async def si(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
+        guild = interaction.guild
+        if guild is None or not await self.cog._puo(interaction, AZIONE_CARICA):
+            return  # permesso ricontrollato adesso, non quello del comando
+        coppia = await backup_repo.get_pair_by_backup_guild_id(guild.id)
+        if coppia is None or coppia.main_guild_id != self.main_guild_id:
+            await interaction.response.send_message(
+                await testo_per(interaction, "backup_questo_server_non_risulta_registrato"), ephemeral=True
+            )
+            return
+        self.stop()
+        testo = await self.cog.esegui_promozione(interaction, self.main_guild_id)
+        await interaction.response.edit_message(content=testo, view=None)
+
+    @discord.ui.button(style=discord.ButtonStyle.secondary)
+    async def no(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
+        self.stop()
+        await interaction.response.edit_message(content=await testo_per(interaction, "backup_promuovi_annullata"), view=None)
+
+
 class UsaRaccoltaView(BaseView):
     """BKP-022 (D127): usa un modello della raccolta. Ruoli pericolosi e ripristino dei mancanti solo con il proprietario."""
 
@@ -657,17 +690,28 @@ class BackupCog(CogConGruppi, commands.Cog):
             )
             return
 
-        await backup_repo.promote_backup_to_main(
-            old_main_guild_id=coppia.main_guild_id, new_main_guild_id=guild.id
-        )
-        # Il mirror del vecchio main scriveva in questo server: ora non serve più.
-        await backup_mirror_repo.delete_for_main_guild(coppia.main_guild_id)
-        await registra_uso(guild.id, interaction.user.id, "promuovi", str(coppia.main_guild_id))
+        # #175: se iYokai è ancora nel server principale, quel server non è perso: serve una conferma esplicita.
+        vede_il_main = getattr(self.bot, "get_guild", None)
+        if vede_il_main is not None and vede_il_main(coppia.main_guild_id) is not None:
+            lingua = await lingua_interazione(interaction)
+            await interaction.response.send_message(
+                await testo_per(interaction, "backup_promuovi_main_presente", main_guild_id=coppia.main_guild_id),
+                view=ConfermaPromuoviView(self, interaction.user.id, coppia.main_guild_id, lingua),
+                ephemeral=True,
+            )
+            return
 
-        await interaction.response.send_message(
-            await testo_per(interaction, "backup_questo_server_stato_promosso_main", main_guild_id=coppia.main_guild_id),
-            ephemeral=True,
-        )
+        testo = await self.esegui_promozione(interaction, coppia.main_guild_id)
+        await interaction.response.send_message(testo, ephemeral=True)
+
+    async def esegui_promozione(self, interaction: discord.Interaction, main_guild_id: int) -> str:
+        """Promuove questo server e restituisce il testo per chi l'ha chiesto."""
+        guild = interaction.guild
+        await backup_repo.promote_backup_to_main(old_main_guild_id=main_guild_id, new_main_guild_id=guild.id)
+        # Il mirror del vecchio main scriveva in questo server: ora non serve più.
+        await backup_mirror_repo.delete_for_main_guild(main_guild_id)
+        await registra_uso(guild.id, interaction.user.id, "promuovi", str(main_guild_id))
+        return await testo_per(interaction, "backup_questo_server_stato_promosso_main", main_guild_id=main_guild_id)
 
     # ------------------------------------------------------------
     # Copie datate della struttura (M 12.17)
