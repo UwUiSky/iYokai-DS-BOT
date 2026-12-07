@@ -557,5 +557,6 @@
   "err_ac_quota_ripiego": "This tournament's space for recordings is full: tell the organizers. The pieces stay on your PC.",
   "err_ac_pezzo_gia_verificato": "This piece has already been uploaded and checked by the service.",
   "err_ac_verifica_non_riuscita": "The service could not check the uploaded piece. Try again later: nothing is decided.",
-  "tornei_match_contro": "Match in progress: #{id}, against {nome}"
+  "tornei_match_contro": "Match in progress: #{id}, against {nome}",
+  "err_impostazioni_illeggibili": "I cannot read the settings file: nothing was changed."
 }

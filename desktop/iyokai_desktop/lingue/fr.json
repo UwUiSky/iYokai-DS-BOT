@@ -557,5 +557,6 @@
   "err_ac_quota_ripiego": "L'espace de ce tournoi pour les enregistrements est plein : préviens les organisateurs. Les morceaux restent sur ton PC.",
   "err_ac_pezzo_gia_verificato": "Ce morceau a déjà été envoyé et vérifié par le service.",
   "err_ac_verifica_non_riuscita": "Le service n'a pas pu vérifier le morceau envoyé. Réessaie plus tard : rien n'est décidé.",
-  "tornei_match_contro": "Match en cours : n° {id}, contre {nome}"
+  "tornei_match_contro": "Match en cours : n° {id}, contre {nome}",
+  "err_impostazioni_illeggibili": "Impossible de lire les réglages : rien n'a été modifié."
 }

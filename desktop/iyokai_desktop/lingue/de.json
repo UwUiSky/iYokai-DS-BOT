@@ -557,5 +557,6 @@
   "err_ac_quota_ripiego": "Der Speicher dieses Turniers für Aufnahmen ist voll: sag es den Organisatoren. Die Teile bleiben auf deinem PC.",
   "err_ac_pezzo_gia_verificato": "Dieses Teil wurde vom Dienst schon hochgeladen und geprüft.",
   "err_ac_verifica_non_riuscita": "Der Dienst konnte das hochgeladene Teil nicht prüfen. Versuche es später erneut: nichts ist entschieden.",
-  "tornei_match_contro": "Match läuft: Nr. {id}, gegen {nome}"
+  "tornei_match_contro": "Match läuft: Nr. {id}, gegen {nome}",
+  "err_impostazioni_illeggibili": "Die Einstellungen lassen sich nicht lesen: Es wurde nichts geändert."
 }

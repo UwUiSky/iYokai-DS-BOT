@@ -557,5 +557,6 @@
   "err_ac_quota_ripiego": "この大会の録画用の容量がいっぱいです。主催者に知らせてください。パートはPCに残ります。",
   "err_ac_pezzo_gia_verificato": "このパートはすでにアップロードされ、サービスが確認済みです。",
   "err_ac_verifica_non_riuscita": "サービスはアップロードされたパートを確認できませんでした。後でもう一度お試しください。何も確定していません。",
-  "tornei_match_contro": "試合中：{id}番、対戦相手 {nome}"
+  "tornei_match_contro": "試合中：{id}番、対戦相手 {nome}",
+  "err_impostazioni_illeggibili": "設定ファイルを読み込めませんでした。何も変更していません。"
 }

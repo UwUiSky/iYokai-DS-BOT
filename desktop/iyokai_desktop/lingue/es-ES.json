@@ -557,5 +557,6 @@
   "err_ac_quota_ripiego": "El espacio de este torneo para grabaciones está lleno: avisa a los organizadores. Los fragmentos siguen en tu PC.",
   "err_ac_pezzo_gia_verificato": "Este fragmento ya fue subido y comprobado por el servicio.",
   "err_ac_verifica_non_riuscita": "El servicio no pudo comprobar el fragmento subido. Inténtalo más tarde: no se ha decidido nada.",
-  "tornei_match_contro": "Partida en curso: n.º {id}, contra {nome}"
+  "tornei_match_contro": "Partida en curso: n.º {id}, contra {nome}",
+  "err_impostazioni_illeggibili": "No puedo leer los ajustes: no he cambiado nada."
 }

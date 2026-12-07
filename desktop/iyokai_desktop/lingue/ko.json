@@ -557,5 +557,6 @@
   "err_ac_quota_ripiego": "이 대회의 녹화 공간이 가득 찼습니다. 주최자에게 알려 주세요. 조각은 PC에 남습니다.",
   "err_ac_pezzo_gia_verificato": "이 조각은 이미 업로드되어 서비스가 확인했습니다.",
   "err_ac_verifica_non_riuscita": "서비스가 업로드된 조각을 확인하지 못했습니다. 나중에 다시 시도하세요. 아무것도 결정되지 않았습니다.",
-  "tornei_match_contro": "경기 진행 중: {id}번, 상대 {nome}"
+  "tornei_match_contro": "경기 진행 중: {id}번, 상대 {nome}",
+  "err_impostazioni_illeggibili": "설정 파일을 읽을 수 없습니다. 아무것도 바꾸지 않았습니다."
 }

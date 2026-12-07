@@ -557,5 +557,6 @@
   "err_ac_quota_ripiego": "Lo spazio di questo torneo per le registrazioni è pieno: avvisa gli organizzatori. I pezzi restano sul tuo PC.",
   "err_ac_pezzo_gia_verificato": "Questo pezzo è già stato caricato e controllato dal servizio.",
   "err_ac_verifica_non_riuscita": "Il servizio non è riuscito a controllare il pezzo caricato. Riprova più tardi: niente è deciso.",
-  "tornei_match_contro": "Match in corso: n. {id}, contro {nome}"
+  "tornei_match_contro": "Match in corso: n. {id}, contro {nome}",
+  "err_impostazioni_illeggibili": "Non riesco a leggere le impostazioni: non ho cambiato niente."
 }

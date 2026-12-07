@@ -557,5 +557,6 @@
   "err_ac_quota_ripiego": "本场比赛的录像空间已满：请告知组织者。片段仍保留在你的电脑上。",
   "err_ac_pezzo_gia_verificato": "该片段已上传并通过服务检查。",
   "err_ac_verifica_non_riuscita": "服务无法检查已上传的片段。请稍后再试：尚未做出任何决定。",
-  "tornei_match_contro": "比赛进行中：第 {id} 场，对手 {nome}"
+  "tornei_match_contro": "比赛进行中：第 {id} 场，对手 {nome}",
+  "err_impostazioni_illeggibili": "无法读取设置文件：没有做任何更改。"
 }
