@@ -27,6 +27,12 @@ def azione_permessa(vietate: dict[str, list[int]], azione: str, ruoli_utente: se
     return not (set(vietate.get(azione, ())) & ruoli_utente)
 
 
+def puo_gestire_dal_client(vietate: dict[str, list[int]], ruoli_utente: set[int]) -> bool:
+    """Falso se al proprietario è vietata almeno un'azione: «Gestisci canali» sul canale gli farebbe fare dal client
+    anche quella (es. rinominare). Allora gli restano i comandi del bot, che il divieto lo controllano."""
+    return all(azione_permessa(vietate, azione, ruoli_utente) for azione in vietate)
+
+
 def pulisci(grezzo) -> dict[str, list[int]]:
     """Legge il valore salvato senza fidarsi: solo azioni note, solo numeri interi, mai più di 10 ruoli."""
     if not isinstance(grezzo, dict):

@@ -109,6 +109,20 @@ MAX_CHANNEL_NAME_LENGTH = 100
 OWNER_PERMISSIONS = {"manage_channels": True}
 
 
+async def permessi_proprietario(membro: discord.Member) -> dict[str, bool | None]:
+    """I permessi del proprietario sul suo canale (VOC-017). Se il server gli vieta qualche azione, niente
+    «Gestisci canali»: dal client la farebbe lo stesso. Nel dubbio (impostazioni illeggibili) si chiude."""
+    try:
+        vietate = await azioni_ruoli.leggi(membro.guild.id)
+        ruoli = {r.id for r in membro.roles}
+    except Exception:
+        logger.exception("Divieti per ruolo non letti: il proprietario non riceve «Gestisci canali».")
+        return {"manage_channels": None}
+    if azioni_ruoli.puo_gestire_dal_client(vietate, ruoli):
+        return dict(OWNER_PERMISSIONS)
+    return {"manage_channels": None}
+
+
 # SPEC.md §12.5: selezione piattaforma, SOLO informativa (nessun
 # filtro di visibilità — decisione già presa in fase di progettazione,
 # vedi il docstring del modulo). I custom_id sono fissi e la view è
@@ -271,7 +285,7 @@ async def _create_temp_channel(
     # VOC-015: il canale può nascere bloccato (lo apre il proprietario
     # con /vocali unlock); il proprietario entra comunque.
     everyone = discord.PermissionOverwrite(connect=False) if config.nasce_bloccato else discord.PermissionOverwrite()
-    proprietario = discord.PermissionOverwrite(**OWNER_PERMISSIONS)
+    proprietario = discord.PermissionOverwrite(**await permessi_proprietario(owner))
     if config.nasce_bloccato:
         proprietario.update(connect=True)
     overwrites = {guild.default_role: everyone, owner: proprietario}
@@ -1035,7 +1049,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
             return False
         try:
             await channel.set_permissions(
-                member, reason="Nuovo proprietario del vocale temporaneo", **OWNER_PERMISSIONS
+                member, reason="Nuovo proprietario del vocale temporaneo", **await permessi_proprietario(member)
             )
         except discord.HTTPException:
             await voice_temp_repo.cambia_proprietario(channel.id, member.id, vecchio_id)
@@ -1381,7 +1395,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
             return False  # non è di scorta, o l'ha già presa un altro
         config = await voice_temp_repo.get_config(guild.id)
         try:
-            await channel.set_permissions(member, reason="Ha preso la stanza di scorta", **OWNER_PERMISSIONS)
+            await channel.set_permissions(member, reason="Ha preso la stanza di scorta", **await permessi_proprietario(member))
             numero = await voice_temp_repo.numero_di(channel.id)
             await channel.edit(
                 name=nome_da_modello(config.nome_modello, member.display_name, numero or 1, await lingua_risposta(guild.id, pubblica=True)),
