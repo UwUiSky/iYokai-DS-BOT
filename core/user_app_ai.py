@@ -31,8 +31,8 @@ async def chiedi_ai_app(
     try:
         risposta = await servizio_ai().richiedi(richiesta)
     except AINonDisponibile as exc:
-        return None, exc.testo
+        return None, exc.testo_in(lingua)
     except Exception:  # noqa: BLE001 - database o fornitori in errore: si risponde senza AI
         logger.warning("Richiesta AI dell'app %s non riuscita.", funzione, exc_info=True)
-        return None, AINonDisponibile("fornitori_fermi").testo
-    return (risposta.testo or None), (None if risposta.testo else AINonDisponibile("fornitori_fermi").testo)
+        return None, AINonDisponibile("fornitori_fermi").testo_in(lingua)
+    return (risposta.testo or None), (None if risposta.testo else AINonDisponibile("fornitori_fermi").testo_in(lingua))
