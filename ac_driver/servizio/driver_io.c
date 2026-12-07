@@ -134,6 +134,13 @@ void IyacDriverFerma(IYAC_DRIVER *d)
     }
     d->handle = INVALID_HANDLE_VALUE;
 
+    /*
+     * Torneo aperto (StartType 0): il driver deve restare caricato fino alla chiusura del torneo,
+     * altrimenti la copertura dall'avvio (D188) si perderebbe a ogni fine sessione.
+     */
+    if (d->serviceStarted && IyacDriverTipoAvvio() == SERVICE_BOOT_START) {
+        d->serviceStarted = FALSE;
+    }
     if (d->serviceStarted) {
         /* Fine sessione: il driver si scarica. Niente resta in memoria. */
         svc = IyacApriServizioDriver(&scm, SERVICE_STOP | SERVICE_QUERY_STATUS);

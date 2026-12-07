@@ -40,8 +40,32 @@ Decidono i moderatori del torneo, guardando il rapporto.
 5. Fine: `FINE` dal Desktop, oppure stop dal Desktop o da Gestione servizi, oppure 15 minuti senza richieste,
    oppure 8 ore di sessione. Il servizio chiude il device, ferma il driver (che si scarica) e si ferma.
 
-Niente parte con Windows. Niente resta in memoria dopo la sessione. Il servizio e il driver sono visibili
-in Gestione attività e in Gestione servizi con nome e descrizione chiari.
+Di norma niente parte con Windows e niente resta in memoria dopo la sessione. **Eccezione, solo finché un torneo
+con l'AC è aperto (D188, §2.1):** il driver passa ad avvio con Windows e resta caricato anche tra una sessione e
+l'altra. Il servizio e il driver sono visibili in Gestione attività e in Gestione servizi con nome e descrizione
+chiari.
+
+### 2.1 Avvio con Windows durante il torneo (D188)
+
+- `AVVIO apri` (pipe, solo dal Desktop registrato): il servizio porta il `StartType` di `iYokaiAcDrv` a 0 (avvio)
+  e scrive `HKLM\SOFTWARE\iYokai\AC\TorneoAperto = 1`. Prima controlla che `System32\drivers\iyac.sys` esista
+  (è da lì che lo carica l'avvio). `AVVIO chiudi` rimette 3 (su richiesta), azzera i rinvii e `TorneoAperto = 0`.
+  Senza il Desktop: `strumenti/avvio_torneo.ps1 -Azione apri|chiudi` fa lo stesso da amministratore.
+- Il servizio cambia **solo** il `StartType` del proprio driver (`ChangeServiceConfigW` con tutti gli altri campi
+  `SERVICE_NO_CHANGE`/`NULL`). Nessun altro servizio.
+- Finché `StartType` è 0, a fine sessione il servizio **non ferma** il driver. Dopo `AVVIO chiudi` alla sessione
+  successiva lo ferma come sempre.
+- Riavvio: `RIAVVIO ora` (avviso di 10 secondi), `RIAVVIO attesa` (conto alla rovescia di 5 minuti),
+  `RIAVVIO rimanda` (annulla il conto e ne fa partire un altro di 5 minuti, **una volta sola**: il conto dei rinvii
+  è nel registro e lo tiene il servizio, non il Desktop). Mai forzato (`bForceAppsClosed = FALSE`): chi ha lavoro
+  non salvato viene avvisato dai programmi; il giocatore può annullare con `shutdown /a`. Il comando vale solo con
+  il torneo aperto.
+- Il rapporto ha la sezione `copertura`: `torneo_aperto`, `tipo_avvio`, `caricato_dopo_secondi`
+  (`GET_BOOTINFO`), `partito_con_windows` (tipo 0 **e** caricato nei primi 90 secondi), `riavvio_necessario`,
+  `rinvii`. Segnale `copertura_avvio_assente` con torneo aperto e driver non partito con Windows: il server non
+  accetta quella sessione. `driver_non_a_richiesta` vale solo fuori dal torneo.
+- `DriverEntry` non deve dipendere da nulla che manchi all'avvio: se CNG non è pronto il provider SHA-256 si apre alla
+  prima impronta che serve.
 
 ## 3. Driver
 
@@ -65,6 +89,7 @@ in Gestione attività e in Gestione servizi con nome e descrizione chiari.
 | `ENUM_MODULES` | `IYAC_PAGE_IN` | `IYAC_MODULE_OUT` | 16 moduli del kernel per pagina (percorso e dimensione) |
 | `PROTECT_SELF` | nessuno | nessuna | protegge il processo che ha aperto il device |
 | `GET_INTEGRITY` | nessuno | `IYAC_INTEGRITY_OUT` | stato della protezione e tentativi contati |
+| `GET_BOOTINFO` | nessuno | `IYAC_BOOTINFO_OUT` | quando si è caricato il driver (100 ns dall'accensione del kernel), per dire se è partito con Windows (D188) |
 
 Regole di controllo, uguali per tutti:
 - chiamante = processo che ha aperto il device, altrimenti `STATUS_ACCESS_DENIED`;

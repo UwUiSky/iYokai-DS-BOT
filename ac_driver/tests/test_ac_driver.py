@@ -181,7 +181,7 @@ def test_driver_non_usa_funzioni_vietate(nome):
 def test_tutti_gli_ioctl_sono_buffered():
     testo = INTESTAZIONE_C.read_text(encoding="utf-8")
     codici = re.findall(r"#define (IOCTL_IYAC_\w+)\s+IYAC_CTL\((0x[0-9A-Fa-f]+),\s*(FILE_\w+)\)", testo)
-    assert len(codici) == 7
+    assert len(codici) >= 8
     assert "METHOD_BUFFERED" in re.search(r"#define IYAC_CTL.*", testo).group(0)
     assert len({c[1] for c in codici}) == len(codici)
 

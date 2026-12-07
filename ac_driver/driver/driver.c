@@ -5,8 +5,9 @@
  * la coda degli IOCTL e gestisce apertura e chiusura del device da parte del servizio.
  * Funzioni coperte: SPEC D.18, D165.
  *
- * Il driver non è PnP e non parte con Windows: lo avvia il servizio iYokaiAC all'inizio di una
- * sessione accesa dal giocatore e lo ferma alla fine (servizio a avvio su richiesta).
+ * Il driver non è PnP. Di norma lo avvia il servizio iYokaiAC all'inizio di una sessione e lo ferma alla
+ * fine (avvio su richiesta). Solo finché un torneo con l'AC è aperto il servizio lo porta ad avvio con
+ * Windows (D188): in quel caso DriverEntry gira presto e non deve dipendere da nulla che manchi all'avvio.
  */
 #include "iyac.h"
 
@@ -32,10 +33,13 @@ DriverEntry(PDRIVER_OBJECT DriverObject, PUNICODE_STRING RegistryPath)
     WDFDRIVER driver;
     NTSTATUS status;
 
+    ULONGLONG loadTime = KeQueryInterruptTime();
+
     /* Pool non eseguibile e ExAllocatePool2 anche dove servisse il ripiego. */
     ExInitializeDriverRuntime(DrvRtPoolNxOptIn);
 
     RtlZeroMemory(&g_Iyac, sizeof(g_Iyac));
+    g_Iyac.LoadTime100ns = loadTime;
     ExInitializeFastMutex(&g_Iyac.Lock);
     g_Iyac.ObStatus = STATUS_NOT_SUPPORTED;
 
@@ -44,10 +48,13 @@ DriverEntry(PDRIVER_OBJECT DriverObject, PUNICODE_STRING RegistryPath)
         return status;
     }
 
+    /*
+     * Se CNG non è ancora pronto (avvio con Windows) il driver parte lo stesso: il provider si apre alla
+     * prima impronta che serve (IyacSha256) e, se manca ancora, il firmware dice «non letto».
+     */
     status = BCryptOpenAlgorithmProvider(&g_Iyac.Sha256, BCRYPT_SHA256_ALGORITHM, NULL, BCRYPT_PROV_DISPATCH);
     if (!NT_SUCCESS(status)) {
         g_Iyac.Sha256 = NULL;
-        return status;
     }
 
     WDF_DRIVER_CONFIG_INIT(&config, WDF_NO_EVENT_CALLBACK);
@@ -57,16 +64,20 @@ DriverEntry(PDRIVER_OBJECT DriverObject, PUNICODE_STRING RegistryPath)
 
     status = WdfDriverCreate(DriverObject, RegistryPath, WDF_NO_OBJECT_ATTRIBUTES, &config, &driver);
     if (!NT_SUCCESS(status)) {
-        BCryptCloseAlgorithmProvider(g_Iyac.Sha256, 0);
-        g_Iyac.Sha256 = NULL;
+        if (g_Iyac.Sha256 != NULL) {
+            BCryptCloseAlgorithmProvider(g_Iyac.Sha256, 0);
+            g_Iyac.Sha256 = NULL;
+        }
         return status;
     }
 
     status = IyacCreateControlDevice(driver);
     if (!NT_SUCCESS(status)) {
         /* EvtDriverUnload non viene chiamata se DriverEntry fallisce: si chiude qui. */
-        BCryptCloseAlgorithmProvider(g_Iyac.Sha256, 0);
-        g_Iyac.Sha256 = NULL;
+        if (g_Iyac.Sha256 != NULL) {
+            BCryptCloseAlgorithmProvider(g_Iyac.Sha256, 0);
+            g_Iyac.Sha256 = NULL;
+        }
         return status;
     }
 
@@ -243,7 +254,13 @@ IyacSha256(const VOID *Data, ULONG Length, UCHAR *Digest)
 
     RtlZeroMemory(Digest, 32);
     if (g_Iyac.Sha256 == NULL) {
-        return STATUS_DEVICE_NOT_READY;
+        /* La coda degli IOCTL è sequenziale: nessuno apre il provider in parallelo. */
+        NTSTATUS status = BCryptOpenAlgorithmProvider(&g_Iyac.Sha256, BCRYPT_SHA256_ALGORITHM, NULL,
+                                                      BCRYPT_PROV_DISPATCH);
+        if (!NT_SUCCESS(status)) {
+            g_Iyac.Sha256 = NULL;
+            return STATUS_DEVICE_NOT_READY;
+        }
     }
     return BCryptHash(g_Iyac.Sha256, NULL, 0, (PUCHAR)Data, Length, Digest, 32);
 }

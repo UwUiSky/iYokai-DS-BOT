@@ -37,6 +37,7 @@ typedef struct _IYAC_GLOBALS {
     volatile LONG StrippedProcessOpens;
     volatile LONG StrippedThreadOpens;
     volatile LONG LastDeniedPid;
+    ULONGLONG LoadTime100ns;     /* KeQueryInterruptTime() all'ingresso di DriverEntry */
 } IYAC_GLOBALS;
 
 extern IYAC_GLOBALS g_Iyac;
@@ -76,6 +77,14 @@ _IRQL_requires_max_(APC_LEVEL)
 NTSTATUS IyacProtectOpener(VOID);
 _IRQL_requires_max_(APC_LEVEL)
 VOID IyacIntegrityCollect(_Out_ IYAC_INTEGRITY_OUT *Out);
+
+/* Scrive un intero a 64 bit nelle due parole del contratto. */
+FORCEINLINE VOID
+IyacSetU64(_Out_ IYAC_U64 *Dest, _In_ ULONGLONG Value)
+{
+    Dest->Low = (ULONG)(Value & 0xFFFFFFFFull);
+    Dest->High = (ULONG)(Value >> 32);
+}
 
 /* Utilità comune: SHA-256 con il provider aperto in DriverEntry. */
 _IRQL_requires_(PASSIVE_LEVEL)

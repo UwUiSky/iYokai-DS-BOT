@@ -424,7 +424,19 @@ static void IyacScriviSistema(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *global
     if ((st.Valid & IYAC_STATE_SECUREBOOT_VALID) == 0) IyacSegnale(global, "secure_boot_non_leggibile");
     if ((st.Valid & IYAC_STATE_SETUPMODE_VALID) && st.SetupMode != 0) IyacSegnale(global, "uefi_in_setup_mode");
     if (st.KernelDebuggerEnabled != 0 || st.KernelDebuggerNotPresent == 0) IyacSegnale(global, "debugger_kernel_attivo");
-    if (startType != SERVICE_DEMAND_START) IyacSegnale(global, "driver_non_a_richiesta");
+    /* Con un torneo aperto l'avvio con Windows è voluto (D188): il segnale vale solo fuori dal torneo. */
+    if (startType != SERVICE_DEMAND_START && !IyacAvvioTorneoAperto()) IyacSegnale(global, "driver_non_a_richiesta");
+}
+
+/* Copertura dall'accensione (D188): il driver è partito con Windows? Il server accetta la sessione solo se sì. */
+static void IyacScriviCopertura(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *global)
+{
+    IYAC_COPERTURA cop;
+
+    IyacAvvioCopertura(d, &cop);
+    IyacJsonKey(j, "copertura");
+    IyacCoperturaJson(j, &cop);
+    if (cop.torneoAperto && !cop.partitoConWindows) IyacSegnale(global, "copertura_avvio_assente");
 }
 
 static void IyacScriviIntegrita(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *global)
@@ -476,6 +488,7 @@ BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *no
     IyacJsonRaw(out, "}");
 
     IyacScriviSistema(out, d, &global);
+    IyacScriviCopertura(out, d, &global);
     IyacScriviIntegrita(out, d, &global);
     IyacScriviFirmware(out, d, &global);
     IyacScriviPciTutti(out, d, e, &global);

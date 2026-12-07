@@ -1,9 +1,11 @@
 <#
   ac_driver/strumenti/installa.ps1
   ================================
-  Installa iYokai AC: copia driver e servizio in "Programmi\iYokai AC", crea i due servizi
-  A AVVIO SU RICHIESTA (mai all'avvio di Windows), permette agli utenti interattivi solo di
-  avviare, fermare e interrogare il servizio iYokaiAC, registra l'eseguibile del Desktop ammesso sulla pipe.
+  Installa iYokai AC: copia il servizio in "Programmi\iYokai AC" e il driver in System32\drivers (dove lo
+  cerca il caricatore se un torneo lo porta ad avvio con Windows), crea i due servizi A AVVIO SU RICHIESTA
+  (all'avvio di Windows il driver parte solo finche' un torneo con l'AC e' aperto: lo decide il servizio con
+  il comando AVVIO, oppure avvio_torneo.ps1), permette agli utenti interattivi solo di avviare, fermare e
+  interrogare il servizio iYokaiAC, registra l'eseguibile del Desktop ammesso sulla pipe.
   Funzioni coperte: SPEC D.18, D165.
 
   Uso (PowerShell da amministratore):
@@ -36,9 +38,11 @@ $destinazione = Join-Path $env:ProgramFiles 'iYokai AC'
 New-Item -ItemType Directory -Force -Path $destinazione | Out-Null
 & icacls.exe $destinazione /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "icacls non riuscito" }
-Copy-Item -LiteralPath $driver, $servizio -Destination $destinazione -Force
+Copy-Item -LiteralPath $servizio -Destination $destinazione -Force
 
-$driverDest = Join-Path $destinazione 'iyac.sys'
+# Il driver sta in System32\drivers (solo SYSTEM e amministratori scrivono): e' il posto da cui un driver di avvio si carica.
+$driverDest = Join-Path $env:SystemRoot 'System32\drivers\iyac.sys'
+Copy-Item -LiteralPath $driver -Destination $driverDest -Force
 $servizioDest = Join-Path $destinazione 'iyac_servizio.exe'
 
 function Invoke-Sc([string[]]$Argomenti) {
@@ -48,7 +52,7 @@ function Invoke-Sc([string[]]$Argomenti) {
 
 # Driver: tipo kernel, avvio su richiesta. Lo avvia solo il servizio iYokaiAC.
 Invoke-Sc @('create', 'iYokaiAcDrv', 'type=', 'kernel', 'start=', 'demand', 'error=', 'normal',
-            'binPath=', $driverDest, 'DisplayName=', 'iYokai AC (driver)')
+            'binPath=', 'System32\drivers\iyac.sys', 'DisplayName=', 'iYokai AC (driver)')
 
 # Servizio: LocalSystem, avvio su richiesta, nessun riavvio automatico se si ferma.
 Invoke-Sc @('create', 'iYokaiAC', 'type=', 'own', 'start=', 'demand', 'error=', 'normal',
@@ -65,3 +69,4 @@ New-Item -Path 'HKLM:\SOFTWARE\iYokai\AC' -Force | Out-Null
 Set-ItemProperty -Path 'HKLM:\SOFTWARE\iYokai\AC' -Name 'DesktopExe' -Value $desktop -Type String
 
 Write-Host "iYokai AC installato. Nessun servizio parte con Windows: la sessione la accende il giocatore dal Desktop."
+Write-Host "Solo durante un torneo con l'AC il driver passa ad avvio con Windows (avvio_torneo.ps1 o comando AVVIO del servizio)."

@@ -25,6 +25,8 @@
 #define IYAC_PIPE_NAME           L"\\\\.\\pipe\\iyokai-ac"
 #define IYAC_REG_KEY             L"SOFTWARE\\iYokai\\AC"
 #define IYAC_REG_DESKTOP_EXE     L"DesktopExe"
+#define IYAC_REG_TORNEO_APERTO   L"TorneoAperto"    /* 1 finché il torneo con l'AC è aperto (lo scrive il servizio) */
+#define IYAC_REG_RIAVVIO_RINVII  L"RiavvioRinvii"   /* quante volte il giocatore ha rimandato il riavvio */
 
 /* Tetti del servizio. */
 #define IYAC_SESSION_MAX_MS      (8u * 60u * 60u * 1000u)  /* una sessione dura al massimo 8 ore */
@@ -34,6 +36,14 @@
 #define IYAC_ELENCO_MAX_BYTES    (64u * 1024u)
 #define IYAC_NONCE_HEX_CHARS     64u
 #define IYAC_MODULE_FILE_MAX     (256ull * 1024ull * 1024ull)
+
+/* Avvio con Windows durante il torneo (D188). */
+#define IYAC_BOOT_ENTRO_SECONDI  90u    /* un driver di avvio si carica entro questi secondi dall'accensione del kernel */
+#define IYAC_RIAVVIO_ORA_S       10u    /* «Riavvia ora»: avviso di 10 secondi, annullabile dal giocatore */
+#define IYAC_RIAVVIO_ATTESA_S    300u   /* conto alla rovescia di 5 minuti */
+#define IYAC_RIAVVIO_RINVII_MAX  1u     /* il riavvio si può rimandare una volta sola */
+#define IYAC_ERR_TORNEO_CHIUSO   0x20000001u
+#define IYAC_ERR_RINVIO_USATO    0x20000002u
 
 /* ---- json.c: costruttore di testo JSON con tetto e caratteri sempre resi sicuri ---- */
 typedef struct _IYAC_JSON {
@@ -116,6 +126,29 @@ void IyacDriverFerma(IYAC_DRIVER *d);  /* chiude il device e ferma il driver */
 BOOL IyacDriverQuery(IYAC_DRIVER *d, DWORD code, const void *in, DWORD inLen, void *out, DWORD outLen);
 BOOL IyacDriverProteggi(IYAC_DRIVER *d);
 DWORD IyacDriverTipoAvvio(void);       /* StartType del servizio del driver, o MAXDWORD */
+
+/* ---- avvio.c: driver con Windows finché il torneo è aperto, riavvio con avviso ---- */
+typedef struct _IYAC_COPERTURA {
+    BOOL torneoAperto;
+    DWORD tipoAvvio;              /* StartType del servizio del driver, MAXDWORD se non letto */
+    BOOL tempiValidi;
+    ULONGLONG caricatoDopoSecondi; /* quando il driver si è caricato, dall'accensione del kernel */
+    BOOL partitoConWindows;       /* StartType 0 e caricato nei primi IYAC_BOOT_ENTRO_SECONDI */
+    BOOL riavvioNecessario;       /* torneo aperto ma il driver non è partito con Windows */
+    DWORD rinvii;
+} IYAC_COPERTURA;
+
+typedef enum _IYAC_RIAVVIO_MODO {
+    IYAC_RIAVVIO_ORA = 0,
+    IYAC_RIAVVIO_ATTESA,
+    IYAC_RIAVVIO_RIMANDA
+} IYAC_RIAVVIO_MODO;
+
+BOOL IyacAvvioImposta(BOOL apri);                       /* StartType 0 (apri) o 3 (chiudi) del driver */
+BOOL IyacAvvioTorneoAperto(void);
+void IyacAvvioCopertura(IYAC_DRIVER *d, IYAC_COPERTURA *c);
+void IyacCoperturaJson(IYAC_JSON *j, const IYAC_COPERTURA *c);
+DWORD IyacAvvioRiavvia(IYAC_RIAVVIO_MODO modo);         /* 0 = avviato, altrimenti codice d'errore */
 
 /* ---- rapporto.c ---- */
 BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *nonceHex, IYAC_JSON *out);

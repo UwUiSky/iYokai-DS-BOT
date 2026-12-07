@@ -24,6 +24,7 @@ foreach ($nome in @('iYokaiAC', 'iYokaiAcDrv')) {
 }
 
 Remove-Item -LiteralPath (Join-Path $env:ProgramFiles 'iYokai AC') -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath (Join-Path $env:SystemRoot 'System32\drivers\iyac.sys') -Force -ErrorAction SilentlyContinue
 Remove-Item -Path 'HKLM:\SOFTWARE\iYokai\AC' -Recurse -Force -ErrorAction SilentlyContinue
 
 if ($ChiaveFirma) {

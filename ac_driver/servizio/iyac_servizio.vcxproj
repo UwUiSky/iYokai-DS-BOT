@@ -70,6 +70,7 @@
     <ClCompile Include="elenco.c" />
     <ClCompile Include="cripto.c" />
     <ClCompile Include="json.c" />
+    <ClCompile Include="avvio.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="iyac_servizio.h" />

@@ -109,3 +109,33 @@ cosa succede se una lettura fallisce, cosa esce nei log o nelle risposte, quale 
 - [ ] Ogni nuova versione ripete le sezioni 1-4 (e la 7 se cambia il contratto IOCTL o il codice del kernel).
 - [ ] Piano di ritiro: se si trova una falla in una versione firmata, si chiede a Microsoft di inserirla nella
       blocklist dei driver vulnerabili e si pubblica subito la versione corretta.
+
+## 9. Prove delle voci AC1 (D187-D192): da fare su Windows
+
+Il codice di queste voci è scritto senza WDK: qui sono verificati solo i test statici (`ac_driver/tests`) e la
+sintassi del servizio. Ogni sezione dice cosa provare in VM e sul PC fisico. Un passo che dà un bugcheck o un
+valore «letto» ma impossibile è un problema da aprire con il suo test.
+
+### 9.1 Avvio con Windows durante il torneo (D188)
+
+- [ ] VM Windows 11 e Windows 10, VBS acceso e spento: `avvio_torneo.ps1 -Azione apri`, riavvio. Dopo l'accesso
+      `sc query iYokaiAcDrv` dà RUNNING **senza** che il servizio sia partito. Nessun bugcheck, nessuna finestra
+      «un driver non è stato caricato».
+- [ ] Il driver di avvio si carica **senza gruppo**: se `cng.sys` o altro non è ancora pronto il driver parte lo
+      stesso (`IyacSha256` apre il provider al primo uso). Controllare `firmware` nel rapporto: impronte presenti.
+- [ ] HVCI acceso: il driver partito con Windows non è bloccato (Event Viewer > CodeIntegrity).
+- [ ] `iyac_servizio.exe prova <nonce>` dopo il riavvio: `copertura.partito_con_windows = true`,
+      `caricato_dopo_secondi` ≤ 90, nessun segnale `copertura_avvio_assente`.
+- [ ] Senza riavvio (apri e subito sessione): `partito_con_windows = false`, `riavvio_necessario = true`,
+      segnale `copertura_avvio_assente`.
+- [ ] A fine sessione con StartType 0 il driver **resta** (`sc query`); dopo `AVVIO chiudi` e una nuova sessione il
+      driver si ferma a fine sessione. `sc qc iYokaiAcDrv` torna `DEMAND_START`; nessun altro servizio cambiato.
+- [ ] `AVVIO apri` con `System32\drivers\iyac.sys` assente: errore 2, StartType invariato.
+- [ ] `RIAVVIO attesa`: compare il conto alla rovescia di 5 minuti di Windows con il messaggio; `shutdown /a` lo
+      annulla; con un Blocco note con testo non salvato il riavvio **non** chiude il programma in silenzio.
+- [ ] `RIAVVIO rimanda` la prima volta annulla e ricomincia 5 minuti; la seconda dà `codice = 536870914`
+      (`IYAC_ERR_RINVIO_USATO`). Dopo il riavvio il conto dei rinvii è 0.
+- [ ] `RIAVVIO ora` con il torneo chiuso: `codice = 536870913` (`IYAC_ERR_TORNEO_CHIUSO`), nessuno spegnimento.
+- [ ] `ErrorControl` normale: simulare un driver che non si carica all'avvio (file rinominato) e controllare che il
+      PC parta comunque; poi `AVVIO chiudi`.
+- [ ] Un client della pipe diverso dal Desktop registrato prova `AVVIO apri`: rifiutato come per ogni comando.

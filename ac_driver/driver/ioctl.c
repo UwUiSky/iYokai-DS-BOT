@@ -231,6 +231,23 @@ IyacEvtIoDeviceControl(WDFQUEUE Queue, WDFREQUEST Request, size_t OutputBufferLe
         break;
     }
 
+    case IOCTL_IYAC_GET_BOOTINFO: {
+        IYAC_BOOTINFO_OUT local;
+        status = IyacRequireNoInput(InputBufferLength);
+        if (!NT_SUCCESS(status)) break;
+        if (OutputBufferLength < sizeof(local)) { status = STATUS_BUFFER_TOO_SMALL; break; }
+        RtlZeroMemory(&local, sizeof(local));
+        IyacSetHeader(&local.Header, sizeof(local));
+        local.Flags = IYAC_BOOT_TIME_VALID;
+        IyacSetU64(&local.LoadTime100ns, g_Iyac.LoadTime100ns);
+        IyacSetU64(&local.NowTime100ns, KeQueryInterruptTime());
+        status = IyacGetOutput(Request, OutputBufferLength, sizeof(local), &out);
+        if (!NT_SUCCESS(status)) break;
+        RtlCopyMemory(out, &local, sizeof(local));
+        information = sizeof(local);
+        break;
+    }
+
     default:
         status = STATUS_INVALID_DEVICE_REQUEST;
         break;

@@ -11,6 +11,8 @@
  *   STATO                      -> {"stato":"attivo",...}
  *   RAPPORTO <nonce 64 hex>    -> riga 1 rapporto JSON, riga 2 "FIRMA <hex>", riga 3 "CHIAVE <hex>", riga 4 "FORNITORE tpm|software"
  *   ELENCO\n<elenco firmato>   -> {"elenco":"ok"|...}
+ *   AVVIO apri | AVVIO chiudi  -> {"avvio":"ok"|"errore",...}: driver con Windows finché il torneo è aperto (D188)
+ *   RIAVVIO ora|attesa|rimanda -> {"riavvio":"ok"|"errore",...}: riavvio con avviso, rimandabile una volta
  *   FINE                       -> OK, poi la sessione si chiude e il driver si scarica
  */
 #include "iyac_servizio.h"
@@ -81,6 +83,25 @@ static BOOL IyacNonceValido(const char *text, size_t len)
     return TRUE;
 }
 
+static BOOL IyacComando(const char *req, size_t len, const char *testo)
+{
+    size_t n = strlen(testo);
+    return len == n && memcmp(req, testo, n) == 0;
+}
+
+/* Risposta dei comandi AVVIO e RIAVVIO: esito, codice d'errore e stato della copertura. */
+static void IyacRispostaAvvio(IYAC_CONTESTO *c, IYAC_JSON *out, const char *chiave, DWORD errore)
+{
+    IYAC_COPERTURA cop;
+
+    IyacAvvioCopertura(&c->driver, &cop);
+    IyacJsonRaw(out, "{");
+    IyacJsonKey(out, chiave); IyacJsonStr(out, errore == 0 ? "ok" : "errore", 8);
+    IyacJsonKey(out, "codice"); IyacJsonUInt(out, errore);
+    IyacJsonKey(out, "copertura"); IyacCoperturaJson(out, &cop);
+    IyacJsonRaw(out, "}");
+}
+
 /* Prepara la risposta in `out`. Restituisce FALSE se il comando non è valido. */
 static BOOL IyacGestisci(IYAC_CONTESTO *c, const char *req, size_t len, IYAC_JSON *out)
 {
@@ -93,7 +114,28 @@ static BOOL IyacGestisci(IYAC_CONTESTO *c, const char *req, size_t len, IYAC_JSO
         IyacJsonKey(out, "secondi_rimasti"); IyacJsonUInt(out, (IYAC_SESSION_MAX_MS - (now - c->startTick)) / 1000ull);
         IyacJsonKey(out, "elenco"); IyacJsonStr(out, IyacElencoStatoTesto(c->elenco.stato), 32);
         IyacJsonKey(out, "firma_tpm"); IyacJsonBool(out, c->firma.tpm);
+        {
+            IYAC_COPERTURA cop;
+            IyacAvvioCopertura(&c->driver, &cop);
+            IyacJsonKey(out, "copertura"); IyacCoperturaJson(out, &cop);
+        }
         IyacJsonRaw(out, "}");
+        return TRUE;
+    }
+
+    if (IyacComando(req, len, "AVVIO apri") || IyacComando(req, len, "AVVIO chiudi")) {
+        BOOL apri = IyacComando(req, len, "AVVIO apri");
+        DWORD errore = IyacAvvioImposta(apri) ? 0 : GetLastError();
+        IyacRispostaAvvio(c, out, "avvio", errore);
+        return TRUE;
+    }
+
+    if (IyacComando(req, len, "RIAVVIO ora") || IyacComando(req, len, "RIAVVIO attesa") ||
+        IyacComando(req, len, "RIAVVIO rimanda")) {
+        IYAC_RIAVVIO_MODO modo = IyacComando(req, len, "RIAVVIO ora") ? IYAC_RIAVVIO_ORA
+                               : IyacComando(req, len, "RIAVVIO attesa") ? IYAC_RIAVVIO_ATTESA
+                               : IYAC_RIAVVIO_RIMANDA;
+        IyacRispostaAvvio(c, out, "riavvio", IyacAvvioRiavvia(modo));
         return TRUE;
     }
 

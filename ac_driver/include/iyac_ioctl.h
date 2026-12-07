@@ -15,7 +15,7 @@
 #define IYAC_IOCTL_H
 
 /* Versione del contratto: cambia a ogni modifica delle strutture. Il driver rifiuta le altre. */
-#define IYAC_ABI_VERSION 1u
+#define IYAC_ABI_VERSION 2u
 
 /* Versione del driver (anche nel file INF). */
 #define IYAC_DRIVER_MAJOR 0u
@@ -46,6 +46,8 @@
 #define IOCTL_IYAC_PROTECT_SELF     IYAC_CTL(0x905, FILE_WRITE_ACCESS)
 /* Nessun ingresso. Uscita: IYAC_INTEGRITY_OUT. */
 #define IOCTL_IYAC_GET_INTEGRITY    IYAC_CTL(0x906, FILE_READ_ACCESS)
+/* Nessun ingresso. Uscita: IYAC_BOOTINFO_OUT (quando si è caricato il driver, D188). */
+#define IOCTL_IYAC_GET_BOOTINFO     IYAC_CTL(0x907, FILE_READ_ACCESS)
 
 /* Tetti fissi. */
 #define IYAC_PCI_PER_PAGE      8u
@@ -65,6 +67,12 @@ typedef struct _IYAC_HEADER {
     ULONG Size;     /* sizeof della struttura intera */
     ULONG Version;  /* IYAC_ABI_VERSION */
 } IYAC_HEADER;
+
+/* Intero a 64 bit in due parole: le strutture contengono solo ULONG, così niente dipende dall'allineamento. */
+typedef struct _IYAC_U64 {
+    ULONG Low;
+    ULONG High;
+} IYAC_U64;
 
 /* Ingresso delle richieste a pagine. Reserved deve essere 0. */
 typedef struct _IYAC_PAGE_IN {
@@ -192,6 +200,17 @@ typedef struct _IYAC_INTEGRITY_OUT {
     ULONG LastDeniedPid;         /* ultimo processo che ci ha provato */
 } IYAC_INTEGRITY_OUT;
 
+/* Bit di IYAC_BOOTINFO_OUT.Flags. */
+#define IYAC_BOOT_TIME_VALID 0x01u
+
+/* Quando si è caricato il driver, in unità di 100 ns dall'accensione del kernel (KeQueryInterruptTime). */
+typedef struct _IYAC_BOOTINFO_OUT {
+    IYAC_HEADER Header;
+    ULONG Flags;
+    IYAC_U64 LoadTime100ns;   /* al momento di DriverEntry */
+    IYAC_U64 NowTime100ns;    /* al momento della risposta */
+} IYAC_BOOTINFO_OUT;
+
 #pragma pack(pop)
 
 /* Controlli delle dimensioni: se cambiano, cambia IYAC_ABI_VERSION. */
@@ -201,5 +220,13 @@ IYAC_STATIC_ASSERT(sizeof(IYAC_PAGE_IN) == 16, page_in);
 IYAC_STATIC_ASSERT(sizeof(IYAC_PCI_RECORD) == 20 + 2 * 128 + 2 * 40 + 256, pci_record);
 IYAC_STATIC_ASSERT(sizeof(IYAC_ACPI_RECORD) == 44, acpi_record);
 IYAC_STATIC_ASSERT(sizeof(IYAC_MODULE_RECORD) == 264, module_record);
+IYAC_STATIC_ASSERT(sizeof(IYAC_VERSION_OUT) == 8 + 4 * 4, version_out);
+IYAC_STATIC_ASSERT(sizeof(IYAC_SYSTEM_STATE_OUT) == 8 + 7 * 4 + 3 * 4, system_state_out);
+IYAC_STATIC_ASSERT(sizeof(IYAC_PCI_OUT) == 8 + 4 * 4 + IYAC_PCI_PER_PAGE * sizeof(IYAC_PCI_RECORD), pci_out);
+IYAC_STATIC_ASSERT(sizeof(IYAC_FIRMWARE_OUT) == 8 + 4 + 4 + 32 + 4 * 4 + IYAC_ACPI_MAX * sizeof(IYAC_ACPI_RECORD), firmware_out);
+IYAC_STATIC_ASSERT(sizeof(IYAC_MODULE_OUT) == 8 + 4 * 4 + IYAC_MODULE_PER_PAGE * sizeof(IYAC_MODULE_RECORD), module_out);
+IYAC_STATIC_ASSERT(sizeof(IYAC_INTEGRITY_OUT) == 8 + 6 * 4, integrity_out);
+IYAC_STATIC_ASSERT(sizeof(IYAC_U64) == 8, u64);
+IYAC_STATIC_ASSERT(sizeof(IYAC_BOOTINFO_OUT) == 8 + 4 + 8 + 8, bootinfo);
 
 #endif /* IYAC_IOCTL_H */
