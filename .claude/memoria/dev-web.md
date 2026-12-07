@@ -1,7 +1,7 @@
 # Memoria di dev-web
 
-## In corso (WB1, #177, ramo `fix/pannello-caccia`, db `iyokai_wweb`, scheda `.claude/schede/WB1_caccia_pannello.md`)
-Fatte: voce 1+9 (ebbacd67), 2 (7cbd3de6), 3 (69dbcb67), 4 (f485c2ac), 5 (b5e51877), 6 (0fb4b715), 7. Prossimo passo: voce 8 (blacklist nel pannello: sessione e `server_gestibile`), poi passo WEB-CACCIA in VERIFICA_LIVE e rapporto.
+## In corso
+WB1 (#177, ramo `fix/pannello-caccia`, db `iyokai_wweb`): voci 1-9 fatte e pubblicate (ultimo commit 3cc98745), smoke da fare, prova in `WEB-CACCIA`. Niente in sospeso; voci 10-12 della caccia stanno in #175.
 
 ## Aggiornata (ultima)
 06/12/2026 · ramo `feat/tornei-completa` (TC, #108, D167, db `iyokai_wtornei2`, migrazione 0998) · fatto e pubblicato, smoke da fare, prova in `AC-TORNEO` e `DSK-TORNEI`.
