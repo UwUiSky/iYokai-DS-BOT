@@ -272,7 +272,7 @@ async def rispondi_traduzione(interaction: discord.Interaction) -> None:
             tradotti = await traduci_con_ai(interaction, [testi[i] for i in da_tradurre], codice)
         except AINonDisponibile as errore:
             await interaction.followup.send(
-                f"{i18n.t('modtrad_ai_no', lingua_msg)}\n{errore.testo}"[:1900], ephemeral=True, allowed_mentions=nessuna
+                f"{i18n.t('modtrad_ai_no', lingua_msg)}\n{errore.testo_in(lingua_msg)}"[:1900], ephemeral=True, allowed_mentions=nessuna
             )
             return
         except Exception:  # noqa: BLE001 - database o motore in errore: lo si dice, senza fermare nulla

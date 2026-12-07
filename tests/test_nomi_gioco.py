@@ -38,10 +38,13 @@ def test_le_chiavi_salvate_sono_riconosciute():
 
 async def test_i_moduli_premium_hanno_nome_e_descrizione_in_tutte_le_lingue(clean_db):
     from core.premium import registry
-    from tests.support.full_tree import build_full_bot
+    from tests.support.full_tree import build_full_bot, close_full_bot
 
-    await build_full_bot()
-    moduli = registry.all_modules()
+    bot, _ = await build_full_bot()
+    try:
+        moduli = registry.all_modules()
+    finally:
+        await close_full_bot(bot)  # i giri dei cog non restano vivi per i test dopo
     assert len(moduli) > 40
     catalogo = i18n.carica_catalogo()
     for m in moduli:

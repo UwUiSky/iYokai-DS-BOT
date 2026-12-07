@@ -162,7 +162,6 @@ AMMESSE: dict[str, list[str]] = {
         "utente bloccato"
     ],
     "cogs/tickets/tickets.py": [
-        "Chiusura di massa",
         "Chiusura di massa di {user}",
         "Presa in carico del ticket",
         "Primo messaggio del ticket",
