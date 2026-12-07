@@ -77,6 +77,13 @@ class ScheduledMessagesCog(CogConGruppi, commands.Cog):
         channel = guild.get_channel(channel_id) if guild else None
         ripeti = prog.giro_di(payload)
         prossimo_id = None
+        autore = guild.get_member(user_id) if guild else None
+        if guild is not None and autore is None:
+            # Come i promemoria: chi ha programmato non è più nel server, niente invio e la serie si chiude.
+            logger.info("Messaggio programmato di %s fermato: non è più nel server %s.", user_id, guild_id)
+            return
+        # D12: il permesso di ping dei ruoli si rilegge adesso, non alla creazione.
+        ping_ruoli = bool(payload.get("ping_ruoli", False)) and utente_puo_pingare_ruoli(autore)
         if ripeti:
             # Prima il prossimo giro, poi l'invio: se il bot si ferma in mezzo, la serie non si perde. L'handler
             # non rilancia mai gli errori, quindi lo scheduler non lo ripete e non nascono doppioni.
@@ -109,7 +116,7 @@ class ScheduledMessagesCog(CogConGruppi, commands.Cog):
         try:
             inviato = await channel.send(
                 testo,
-                allowed_mentions=everyone.menzioni(bool(payload.get("ping_ruoli", False)), esito),
+                allowed_mentions=everyone.menzioni(ping_ruoli, esito),
             )
         except discord.HTTPException as errore:
             if esito is everyone.Esito.AMMESSA:
@@ -129,7 +136,7 @@ class ScheduledMessagesCog(CogConGruppi, commands.Cog):
         if prossimo_id and payload.get("salta_se_ultimo"):
             await self._ricorda_ultimo(prossimo_id, inviato.id)
         ruolo_id = payload.get("ping_ruolo_id")
-        if ruolo_id:
+        if ruolo_id and utente_puo_pingare_ruoli(autore):
             try:
                 # Un secondo messaggio per avvisare: la notifica arriva comunque, il canale resta pulito.
                 await channel.send(

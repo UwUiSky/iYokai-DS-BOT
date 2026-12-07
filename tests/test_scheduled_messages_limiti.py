@@ -33,7 +33,9 @@ def _errore_http(status=403):
 def _bot_con_canale(canale, autore=None):
     guild = fake_guild(guild_id=100)
     guild.get_channel = MagicMock(return_value=canale)
-    guild.get_member = MagicMock(return_value=fake_member(7))
+    autore_in_server = fake_member(7)
+    autore_in_server.guild_permissions = discord.Permissions(mention_everyone=True)  # D12: si rilegge all'invio
+    guild.get_member = MagicMock(return_value=autore_in_server)
     bot = MagicMock()
     bot.get_guild.return_value = guild
     bot.get_user.return_value = autore
@@ -84,7 +86,10 @@ async def test_autore_con_dm_chiusi_non_solleva():
 
 
 @pytest.mark.asyncio
-async def test_ping_di_ruolo_attivo_ma_everyone_muto():
+async def test_ping_di_ruolo_attivo_ma_everyone_muto(monkeypatch):
+    from core import everyone_programmati as ev
+
+    monkeypatch.setattr(ev, "decidi", AsyncMock(return_value=ev.Esito.SENZA_PERMESSO))  # niente database: conta solo il ruolo
     canale = _canale()
     cog = ScheduledMessagesCog(_bot_con_canale(canale))
     await cog.handle_scheduled_message_fire(
