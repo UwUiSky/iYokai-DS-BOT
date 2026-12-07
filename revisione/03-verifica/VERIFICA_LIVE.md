@@ -2117,3 +2117,6 @@ Serve: log avanzato acceso con l'evento «messaggi cancellati».
 
 ## L2 — lingue, parte 2 (#180, D175, D178)
 - [ ] `LIN-DUNGEON` — Storie del dungeon in tutte le lingue (D175). Con l'AI spenta (o senza libreria per il tema) e il server in inglese: `/admin-ai dungeon avvia` apre la lobby in inglese (titolo «Dungeon: The Door in the Shadow», classi «Warrior (strength)»…, bottoni delle classi in inglese) e le stanze escono in inglese; cambia la lingua del server in giapponese e avvia un altro dungeon: tutto in giapponese. Chi preme una classe vede «Sei nel gruppo come…» nella sua lingua personale. Un server in italiano vede la storia di sempre.
+- [ ] `LIN-AI` — Istruzioni dell'AI in inglese (D178). Con l'AI accesa e un server in giapponese: `/ai riassumi`, `/ai scrivi` e il riepilogo a orario rispondono in giapponese; un dungeon con l'AI scrive la storia in giapponese e un server in italiano non la riceve. `/admin-ai` e i comandi dell'owner restano in italiano.
+- [ ] `LIN-BARZELLETTE` — `/fun joke` e `/fun fact` in un server italiano: italiano; in un server inglese o tedesco: inglese; la barzelletta «papà» in inglese è una barzelletta inglese vera, non tradotta.
+

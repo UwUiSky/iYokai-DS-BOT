@@ -48,6 +48,8 @@ from core.animal_fetcher import animal_fetcher
 from core.classic_entertainment_logic import (
     FACTS_ANIMALI,
     JOKES_TEMATICHE,
+    fact_animale,
+    joke_tematica,
     random_fact,
     random_joke,
 )
@@ -56,7 +58,7 @@ from core.fun_piccoli_logic import MAX_MONETE, striscia_monete, tira_monete
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.config import config
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import lingua_interazione, testo_per
 from core.image_manipulation import apply_blur, apply_grayscale, apply_invert, apply_pixelate
 from core.image_search_fetcher import image_search_fetcher
 from core.meme_logic import render_meme
@@ -301,9 +303,9 @@ class EntertainmentCog(CogConGruppi, commands.Cog):
         if not await self._modulo_attivo(interaction):
             return
         if tema is not None:
-            await interaction.response.send_message(f"😄 {self._rng.choice(JOKES_TEMATICHE[tema.value])}")
+            await interaction.response.send_message(f"😄 {joke_tematica(tema.value, self._rng, await lingua_interazione(interaction, pubblica=True))}")
             return
-        await interaction.response.send_message(f"😄 {random_joke(self._rng)}")
+        await interaction.response.send_message(f"😄 {random_joke(self._rng, await lingua_interazione(interaction, pubblica=True))}")
 
     @comando_di_gruppo("fun", nome="fact", descrizione="Mostra una curiosità a caso.")
     @app_commands.describe(animale="Curiosità su gatti o cani (facoltativo)")
@@ -316,9 +318,9 @@ class EntertainmentCog(CogConGruppi, commands.Cog):
         if not await self._modulo_attivo(interaction):
             return
         if animale is not None:
-            await interaction.response.send_message(f"🧠 {self._rng.choice(FACTS_ANIMALI[animale.value])}")
+            await interaction.response.send_message(f"🧠 {fact_animale(animale.value, self._rng, await lingua_interazione(interaction, pubblica=True))}")
             return
-        await interaction.response.send_message(f"🧠 {random_fact(self._rng)}")
+        await interaction.response.send_message(f"🧠 {random_fact(self._rng, await lingua_interazione(interaction, pubblica=True))}")
 
     @comando_di_gruppo("immagini", nome="grayscale", descrizione="Trasforma un'immagine in scala di grigi.")
     @app_commands.describe(

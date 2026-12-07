@@ -4,9 +4,10 @@
 07/12/2026 · ramo `feat/lingue-ai` · scheda L2 (#180)
 
 ## In corso
-- L2 voce 3 (barzellette it+en, `JOKES_TEMATICHE` e `FACTS_ANIMALI` in core/classic_entertainment_logic.py): prossima. Voce 2 fatta.
+- Scheda L2 chiusa (3 voci). Resta all'orchestratore: smoke del blocco, passi live LIN-DUNGEON/LIN-AI/LIN-BARZELLETTE.
 
 ## Fatto
+- L2 voce 3 (07/12): barzellette, citazioni, curiosità in it+en (`*_EN` in classic_entertainment_logic, altre lingue = inglese).
 - L2 voce 2 (07/12): prompt in inglese; riga lingua unica `riga_lingua` in `core/ai_guardrail_logic.py`; librerie dungeon/mostri per lingua (`chiave_libreria`). test_ai_r10 (2 test) fallisce già su main.
 - L2 voce 1 (07/12): storie pronte del dungeon in 10 lingue (`dungeon_*` in locales; `storia_pronta(tema, lingua)`, `nome_classe`, `nome_prova`); nel database le classi restano il nome italiano; storia pronta salvata per lingua (`pronta_<tema>_<lingua>`).
 - r2bkp (22/11): `/assistente scrivi` (AI-001), `/admin-ai interruttore` + `ai_config.funzioni_spente` (AI-017, 0812, `interruttore_di` in `ai_testi_logic`), `ripulisci` per l'immagine generata (AI-004). Dettagli: CONTROLLO_AREE_CHIUSE, D108.

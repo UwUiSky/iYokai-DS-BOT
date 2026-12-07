@@ -8,7 +8,7 @@ comandi: a differenza di §16.4 (comandi animal, che hanno bisogno di
 immagini vere da un'API) e §16.9 (ricerca immagini), qui il
 contenuto è testuale e non ha bisogno di essere "fresco" ogni volta,
 quindi una lista locale è la scelta più semplice che funzioni davvero
-senza dipendenze esterne o chiavi API.
+senza dipendenze esterne o chiavi API. Italiano e inglese (D178): le altre lingue mostrano l'inglese.
 """
 
 from __future__ import annotations
@@ -87,13 +87,103 @@ FACTS_ANIMALI = {
 }
 
 
-def random_joke(rng: random.Random) -> str:
-    return rng.choice(JOKES)
+# ---------------------------------------------------------------- inglese (D178)
+# Italiano e inglese per tutte; le altre lingue mostrano l'inglese. Le barzellette con giochi di parole italiani
+# non si traducono: l'inglese ha le sue.
+JOKES_EN = (
+    "Why do programmers confuse Halloween and Christmas? Because OCT 31 == DEC 25.",
+    "A byte walks into a bar. The bartender asks, \"Everything okay?\" \"I'm feeling a bit off.\"",
+    "There are 10 types of people in the world: those who understand binary and those who don't.",
+    "Why do developers prefer dark mode? Because light attracts bugs.",
+    "A SQL query walks into a bar, sees two tables and asks, \"Can I join you?\"",
+    "I wrote a program that counts to infinity. I'm still waiting for the results.",
+    "\"It works on my machine\" - famous last words before the production deploy.",
+)
+
+QUOTES_EN = (
+    "\"Simplicity is the ultimate sophistication.\" - Leonardo da Vinci",
+    "\"The future belongs to those who believe in the beauty of their dreams.\" - Eleanor Roosevelt",
+    "\"It is not the strongest species that survives, but the one most adaptable to change.\" - Charles Darwin",
+    "\"That which does not kill us makes us stronger.\" - Friedrich Nietzsche",
+    "\"The only way to do great work is to love what you do.\" - Steve Jobs",
+    "\"Life is what happens to you while you're busy making other plans.\" - John Lennon",
+)
+
+FACTS_EN = (
+    "Honey never spoils if stored properly: edible jars of honey have been found in Egyptian tombs.",
+    "For a fraction of a second, a bolt of lightning is hotter than the surface of the Sun.",
+    "Octopuses have three hearts and blue blood.",
+    "Koala fingerprints are so similar to human ones that they can contaminate a crime scene.",
+    "Venus is the hottest planet in the solar system, not Mercury, even though it is farther from the Sun.",
+    "A day on Venus (one full rotation) lasts longer than a Venusian year.",
+)
+
+JOKES_TEMATICHE_EN = {
+    "papà": (
+        "I only know 25 letters of the alphabet. I don't know y.",
+        "What do you call a fake noodle? An impasta.",
+        "Why don't eggs tell jokes? They'd crack each other up.",
+        "I used to hate facial hair, but then it grew on me.",
+        "Why did the scarecrow win an award? He was outstanding in his field.",
+    ),
+    "videogiochi": (
+        "Why did the gamer bring a ladder? To reach the next level.",
+        "The final boss asked for a meeting: he only wanted to talk about your last 40 attempts.",
+        "I tried to hide in the game, but the minimap gave me away.",
+        "How many gamers does it take to change a light bulb? None, the skill is on cooldown.",
+        "I have saved the world fifty times. My fridge, though, is still empty.",
+    ),
+    "informatica": JOKES_EN,
+    "chuck": (
+        "Chuck Norris counted to infinity. Twice.",
+        "When Chuck Norris dives into a pool, the pool gets wet.",
+        "Chuck Norris doesn't sleep: he waits for sleep to work up the courage.",
+        "The dark is afraid of Chuck Norris, which is why he never turns on the light.",
+        "Chuck Norris can win a game of Monopoly without leaving Go.",
+        "Chuck Norris once stared at a clock until it apologized for being late.",
+        "Chuck Norris doesn't read books. He stares them down until he gets the information he wants.",
+        "Chuck Norris's calendar goes straight from March 31st to April 2nd. Nobody fools Chuck Norris.",
+        "Chuck Norris can slam a revolving door.",
+        "Chuck Norris doesn't use a password. The computer just knows better than to ask.",
+    ),
+}
+
+FACTS_ANIMALI_EN = {
+    "gatti": (
+        "Cats sleep on average 12 to 16 hours a day.",
+        "A cat's purr vibrates at a frequency believed to promote relaxation.",
+        "Cats cannot taste sweetness: they lack the receptor.",
+        "Every cat's nose has a unique pattern, like a fingerprint.",
+    ),
+    "cani": (
+        "A dog's sense of smell is tens of thousands of times more sensitive than a human's.",
+        "Dogs have unique prints too, just like us: the nose print.",
+        "Puppies are born deaf and open their eyes after about two weeks.",
+        "The Basenji is called the \"barkless dog\": it makes sounds similar to laughter.",
+    ),
+}
 
 
-def random_quote(rng: random.Random) -> str:
-    return rng.choice(QUOTES)
+def _italiano(lingua: str | None) -> bool:
+    """Italiano per l'italiano (e senza lingua); ogni altra lingua mostra l'inglese finché non ha le sue raccolte."""
+    return not lingua or lingua == "it"
 
 
-def random_fact(rng: random.Random) -> str:
-    return rng.choice(FACTS)
+def random_joke(rng: random.Random, lingua: str | None = None) -> str:
+    return rng.choice(JOKES if _italiano(lingua) else JOKES_EN)
+
+
+def random_quote(rng: random.Random, lingua: str | None = None) -> str:
+    return rng.choice(QUOTES if _italiano(lingua) else QUOTES_EN)
+
+
+def random_fact(rng: random.Random, lingua: str | None = None) -> str:
+    return rng.choice(FACTS if _italiano(lingua) else FACTS_EN)
+
+
+def joke_tematica(tema: str, rng: random.Random, lingua: str | None = None) -> str:
+    return rng.choice((JOKES_TEMATICHE if _italiano(lingua) else JOKES_TEMATICHE_EN)[tema])
+
+
+def fact_animale(animale: str, rng: random.Random, lingua: str | None = None) -> str:
+    return rng.choice((FACTS_ANIMALI if _italiano(lingua) else FACTS_ANIMALI_EN)[animale])

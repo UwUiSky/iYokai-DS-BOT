@@ -23,10 +23,12 @@ from discord.ext import commands
 from core import fun_extra_logic as logica
 from core import image_effects_logic as effetti
 from core.animal_fetcher import animal_fetcher
-from core.classic_entertainment_logic import FACTS_ANIMALI, JOKES_TEMATICHE, random_fact, random_joke, random_quote
+from core.classic_entertainment_logic import (
+    FACTS_ANIMALI, JOKES_TEMATICHE, fact_animale, joke_tematica, random_fact, random_joke, random_quote,
+)
 from core.config import config
 from core.fun_logic import compute_rate_score, compute_ship_percentage, rate_flavor_text, ship_flavor_text
-from core.i18n import t, testo_per
+from core.i18n import lingua_interazione, t, testo_per
 from core.image_search_fetcher import image_search_fetcher
 from core.meme_logic import render_meme
 from core.minigames_logic import answer_8ball, flip_coin, play_rps, roll_dice
@@ -121,19 +123,21 @@ class DivertimentoCog(commands.Cog):
     @app_commands.describe(tema="Un tema (facoltativo)", privata="Solo tu")
     @app_commands.choices(tema=[app_commands.Choice(name=n.capitalize(), value=n) for n in JOKES_TEMATICHE])
     async def barzelletta(self, interaction: discord.Interaction, tema: app_commands.Choice[str] | None = None, privata: bool = False) -> None:
-        testo = self._rng.choice(JOKES_TEMATICHE[tema.value]) if tema else random_joke(self._rng)
+        lingua = await lingua_interazione(interaction)
+        testo = joke_tematica(tema.value, self._rng, lingua) if tema else random_joke(self._rng, lingua)
         await self._scrivi(interaction, f"😄 {testo}", privata)
 
     @divertimento.command(name="citazione", description="Mostra una citazione a caso.")
     @app_commands.describe(privata="Solo tu")
     async def citazione(self, interaction: discord.Interaction, privata: bool = False) -> None:
-        await self._scrivi(interaction, f"💬 {random_quote(self._rng)}", privata)
+        await self._scrivi(interaction, f"💬 {random_quote(self._rng, await lingua_interazione(interaction))}", privata)
 
     @divertimento.command(name="curiosita", description="Mostra una curiosità a caso.")
     @app_commands.describe(animale="Curiosità su gatti o cani (facoltativo)", privata="Solo tu")
     @app_commands.choices(animale=[app_commands.Choice(name=n.capitalize(), value=n) for n in FACTS_ANIMALI])
     async def curiosita(self, interaction: discord.Interaction, animale: app_commands.Choice[str] | None = None, privata: bool = False) -> None:
-        testo = self._rng.choice(FACTS_ANIMALI[animale.value]) if animale else random_fact(self._rng)
+        lingua = await lingua_interazione(interaction)
+        testo = fact_animale(animale.value, self._rng, lingua) if animale else random_fact(self._rng, lingua)
         await self._scrivi(interaction, f"🧠 {testo}", privata)
 
     @divertimento.command(name="scegli", description="Scelgo a caso tra le opzioni che scrivi.")
