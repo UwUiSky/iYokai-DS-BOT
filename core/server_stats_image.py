@@ -18,6 +18,8 @@ from datetime import date
 
 from PIL import Image, ImageDraw, ImageFont
 
+from core import font_immagini
+
 WIDTH_PER_DAY = 40
 CHART_HEIGHT = 300
 MARGIN = 40
@@ -49,7 +51,7 @@ def render_growth_chart(daily_counts: dict[date, int], title: str = "Crescita me
     img = Image.new("RGB", (larghezza, altezza), COLOR_BACKGROUND)
     draw = ImageDraw.Draw(img)
 
-    font = ImageFont.load_default()
+    font = font_immagini.carica(13, title) or ImageFont.load_default()  # D177
 
     draw.text((MARGIN, 10), title, fill=COLOR_TEXT, font=font)
     draw.line([(MARGIN, zero_y), (larghezza - MARGIN, zero_y)], fill=COLOR_TEXT, width=1)
@@ -103,7 +105,7 @@ def render_bar_chart(etichette: list[str], valori: list[int], title: str = "") -
     larghezza = min(2400, max(400, MARGIN * 2 + 30 * n))
     img = Image.new("RGB", (larghezza, CHART_HEIGHT), COLOR_BACKGROUND)
     draw = ImageDraw.Draw(img)
-    font = ImageFont.load_default()
+    font = font_immagini.carica(13, title + "".join(etichette)) or ImageFont.load_default()  # D177
     draw.text((MARGIN, 10), title, fill=COLOR_TEXT, font=font)
     massimo = max(valori, default=0) or 1
     base = CHART_HEIGHT - MARGIN
@@ -140,7 +142,7 @@ def render_line_chart(etichette: list[str], serie: list[tuple[str, list[int]]], 
     larghezza = min(MAX_LARGHEZZA_LINEE, max(400, MARGIN * 2 + 14 * n))
     img = Image.new("RGB", (larghezza, CHART_HEIGHT), COLOR_BACKGROUND)
     draw = ImageDraw.Draw(img)
-    font = ImageFont.load_default()
+    font = font_immagini.carica(13, title + "".join(etichette) + "".join(n for n, _ in serie)) or ImageFont.load_default()  # D177
     draw.text((MARGIN, 10), title[:120], fill=COLOR_TEXT, font=font)
     massimo = max([max(v, default=0) for _, v in serie] + [1])
     minimo = min([min(v, default=0) for _, v in serie] + [0])

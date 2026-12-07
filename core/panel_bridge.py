@@ -42,6 +42,7 @@ from core.config_impostazioni import SCHEDE, campi_modulo, imposta_impostazione,
 from core.config_schema import ImpostazioneNonValida, imposta_lingua_server, imposta_modulo
 from core.data_registry import GIORNI_DOPO_USCITA, REGISTRO
 from core.database import db
+from core import i18n
 from core.i18n import ErroreTesto, t
 from core.premium import registry
 from core.repositories.blacklist_repo import blacklist_repo
@@ -174,12 +175,13 @@ async def server_gestibili(bot, user_id: int, *, minimo: str = accesso.ADMIN) ->
 async def stato_server(guild: discord.Guild) -> dict:
     """Moduli (per categoria), ruoli del bot e lingua del server."""
     moduli = []
+    lingua = await i18n.lingua_server(guild.id)  # D177: nomi e descrizioni dei moduli nella lingua del server
     for modulo in registry.all_modules():
         moduli.append(
             {
                 "nome": modulo.name,
-                "titolo": modulo.display_name,
-                "descrizione": modulo.description,
+                "titolo": modulo.nome_in(lingua),
+                "descrizione": modulo.descrizione_in(lingua),
                 "categoria": modulo.category,
                 "premium": registry.is_module_premium(modulo.name),
                 "attivo": await db.is_module_active_for_guild(guild.id, modulo.name),

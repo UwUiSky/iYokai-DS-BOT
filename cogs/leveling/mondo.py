@@ -22,6 +22,7 @@ from discord.ext import commands
 
 from cogs.leveling.leveling import _comando_rifiutato
 from core import mondo_logic as ml
+from core.nomi_gioco import nome_gioco
 from core.casa_image import render_casa
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog, SOTTOGRUPPI
 from core.i18n import lingua_interazione, t, testo_guild, testo_per
@@ -206,7 +207,8 @@ class MondoCog(CogConGruppi, commands.Cog):
                 await interaction.response.send_message(await testo_per(interaction, f"mon_casa_{esito}", costo=ml.MOBILI[compra.value][0]), ephemeral=True)
                 return
         posseduti = await mondo_repo.casa(u)
-        listino = ", ".join(f"{e} {n} ({c})" for n, (c, e, _) in ml.MOBILI.items() if n not in posseduti)
+        lingua = await lingua_interazione(interaction)
+        listino = ", ".join(f"{e} {nome_gioco('mobile', n, lingua)} ({c})" for n, (c, e, _) in ml.MOBILI.items() if n not in posseduti)
         gettoni = await mondo_repo.gettoni(u)
         testo = await testo_per(interaction, "mon_casa", stanza=ml.disegna_casa(posseduti), gettoni=gettoni, listino=listino or "-")
         # ECO-087: la stanza anche come immagine (Pillow fuori dal ciclo principale); se non si disegna resta il testo con le emoji
@@ -248,12 +250,12 @@ class MondoCog(CogConGruppi, commands.Cog):
                 await interaction.response.send_message(await testo_per(interaction, f"mon_fattoria_{esito}", costo=ml.COLTURE[coltura.value][0], moneta=moneta), ephemeral=True)
                 return
         adesso = datetime.now(timezone.utc)
+        lingua = await lingua_interazione(interaction)
         righe = [
-            f"{r['posto']}. {r['coltura']} — " + ("✅" if ml.pronto(r["piantato_at"], adesso, r["coltura"]) else f"<t:{int(r['piantato_at'].timestamp()) + ml.COLTURE[r['coltura']][1] * 3600}:R>")
+            f"{r['posto']}. {nome_gioco('coltura', r['coltura'], lingua)} — " + ("✅" if ml.pronto(r["piantato_at"], adesso, r["coltura"]) else f"<t:{int(r['piantato_at'].timestamp()) + ml.COLTURE[r['coltura']][1] * 3600}:R>")
             for r in await mondo_repo.orto(g, u)
         ]
-        lingua = await lingua_interazione(interaction)
-        listino = ", ".join(t("mon_listino_voce", lingua, nome=n, costo=c, resa=y, ore=h) for n, (c, h, y) in ml.COLTURE.items())
+        listino = ", ".join(t("mon_listino_voce", lingua, nome=nome_gioco("coltura", n, lingua), costo=c, resa=y, ore=h) for n, (c, h, y) in ml.COLTURE.items())
         await interaction.response.send_message(await testo_per(interaction, "mon_fattoria", orto="\n".join(righe) or "-", listino=listino, moneta=moneta), ephemeral=True)
 
     @comando_di_gruppo("giochi-mondo", nome="personaggio", descrizione="Parla con un personaggio: una domanda al giorno, un regalo se rispondi bene.")

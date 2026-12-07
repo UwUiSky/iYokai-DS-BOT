@@ -84,6 +84,13 @@ CATEGORIE_MODULI = (
 )
 
 
+def _testo_modulo(chiave: str, lingua: str | None, ripiego: str) -> str:
+    from core import i18n
+
+    testo = i18n.t(chiave, lingua)
+    return ripiego if testo == chiave else testo
+
+
 @dataclass
 class PremiumModule:
     """
@@ -101,6 +108,14 @@ class PremiumModule:
     is_premium_active: bool = False  # <-- LO STATO ATTUALE. Parte spento.
     category: str = ""           # uno di CATEGORIE_MODULI, obbligatorio
                                   # (register() rifiuta il vuoto)
+
+    def nome_in(self, lingua: str | None) -> str:
+        """Il nome nella lingua (chiave `modulo_<nome>_nome`); senza traduzione, quello di registrazione (D177)."""
+        return _testo_modulo(f"modulo_{self.name}_nome", lingua, self.display_name)
+
+    def descrizione_in(self, lingua: str | None) -> str:
+        """La descrizione nella lingua (chiave `modulo_<nome>_desc`); senza traduzione, quella di registrazione."""
+        return _testo_modulo(f"modulo_{self.name}_desc", lingua, self.description)
 
 
 class PremiumRegistry:

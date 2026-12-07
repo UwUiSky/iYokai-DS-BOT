@@ -28,7 +28,7 @@ from core.lockdown_logic import puo_agire_in_panico
 from core.repositories.security_repo import security_repo
 from core.duration_logic import format_duration, parse_duration  # noqa: F401 — re-export
 from core.moderation_validation_logic import is_valid_reason
-from core import moderation_aspetto, moderation_motivi, moderation_opzioni
+from core import moderation_aspetto, moderation_motivi, moderation_opzioni, motivi_salvati
 from core.permissions import ModerationActor, can_moderate
 
 # Nomi dei tre moduli premium-differenziabili di moderazione, come
@@ -145,7 +145,7 @@ async def risolvi_motivo(
     if obbligatorio:
         await interaction.response.send_message(await testo_per(interaction, "shared_motivo_obbligatorio"), ephemeral=True)
         return None
-    return MOTIVO_NON_INDICATO
+    return await motivi_salvati.testo_salvato(interaction.guild.id, "dati_nessun_motivo")  # D176
 
 
 async def completa_motivo(interaction: discord.Interaction, current: str) -> list[app_commands.Choice[str]]:

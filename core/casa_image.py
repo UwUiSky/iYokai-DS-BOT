@@ -39,7 +39,7 @@ def render_casa(posseduti: set[str], etichette: dict[str, str]) -> bytes:
     """PNG di misura fissa (LARGHEZZA x ALTEZZA). `etichette`: nome del mobile nella lingua di chi guarda."""
     tela = Image.new("RGB", (LARGHEZZA, ALTEZZA), FONDO)
     d = ImageDraw.Draw(tela)
-    font = carica_font(26)
+    font = carica_font(26, "".join(etichette.values()))
     for nome, (_, _, posto) in ml.MOBILI.items():
         x0, y0 = MARGINE + (posto % COLONNE) * CELLA, MARGINE + (posto // COLONNE) * CELLA
         box = (x0 + 5, y0 + 5, x0 + CELLA - 5, y0 + CELLA - 5)

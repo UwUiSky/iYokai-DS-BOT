@@ -29,7 +29,7 @@ def render_wallet_card(nome: str, contanti: int, banca: int, posizione: int | No
     d = ImageDraw.Draw(tela)
     d.rounded_rectangle((16, 16, LARGHEZZA - 16, ALTEZZA - 16), radius=18, fill=PANNELLO)
     d.rectangle((16, 16, 22, ALTEZZA - 16), fill=ACCENTO)
-    f_grande, f_medio, f_piccolo = carica_font(44), carica_font(28), carica_font(20)
+    f_grande, f_medio, f_piccolo = carica_font(44), carica_font(28, nome), carica_font(20, moneta)
     pulito = senza_quadrati(nome, f_medio)
     moneta_pulita = senza_quadrati(moneta, f_piccolo)
     d.text((48, 34), taglia_al_largo(d, pulito, f_medio, 470), font=f_medio, fill=TESTO)

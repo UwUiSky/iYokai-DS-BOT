@@ -21,6 +21,7 @@ import textwrap
 
 from PIL import Image, ImageDraw, ImageFont
 
+from core import font_immagini
 from core.safe_image import SandboxNonDisponibile, apri_in_sandbox
 
 FONT_SIZE_RATIO = 12  # dimensione font = altezza immagine / questo valore
@@ -69,7 +70,7 @@ def render_meme(image_bytes: bytes, top_text: str = "", bottom_text: str = "") -
 
     draw = ImageDraw.Draw(img)
     dimensione_font = max(16, img.height // FONT_SIZE_RATIO)
-    font = ImageFont.load_default(size=dimensione_font)
+    font = font_immagini.carica(dimensione_font, f"{top_text}{bottom_text}") or ImageFont.load_default(size=dimensione_font)
 
     if top_text:
         righe = textwrap.wrap(top_text.upper(), width=MAX_CHARS_PER_LINE) or [""]

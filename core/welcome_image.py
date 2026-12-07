@@ -149,7 +149,7 @@ def render_welcome_image(dati: DatiBenvenuto, avatar_bytes: bytes | None, sfondo
 
     x = 60 + LATO_AVATAR + 50
     larghezza = LARGHEZZA - x - 50
-    f_titolo, f_nome, f_numero = carica_font(44), carica_font(56), carica_font(30)
+    f_titolo, f_nome, f_numero = carica_font(44, dati.titolo), carica_font(56, dati.nome), carica_font(30)
     titolo = taglia_al_largo(draw, senza_quadrati(dati.titolo[:MAX_TITOLO], f_titolo), f_titolo, larghezza)
     nome = taglia_al_largo(draw, senza_quadrati(dati.nome[:MAX_NOME], f_nome), f_nome, larghezza)
     numero = f"Membro n. {dati.numero:,}".replace(",", ".")
@@ -164,7 +164,7 @@ def render_welcome_image(dati: DatiBenvenuto, avatar_bytes: bytes | None, sfondo
     scrivi(170, nome, f_nome, rgb_nome)
     scrivi(260, numero, f_numero, rgb)
     if dati.testo:  # RUO-008
-        f_testo = carica_font(26)
+        f_testo = carica_font(26, dati.testo)
         libero = taglia_al_largo(draw, senza_quadrati(dati.testo[:MAX_TESTO], f_testo), f_testo, larghezza)
         scrivi(315, libero, f_testo, rgb)
 

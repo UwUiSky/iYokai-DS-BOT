@@ -49,7 +49,8 @@ from core.moderation_casi_esterni_logic import ACTION_TYPE_POSSIBILI, caso_da_vo
 
 from core.repositories.moderation_repo import moderation_repo, ModerationCase
 from core.premium import PremiumModule, registry, requires_module
-from core import moderation_motivi
+from core import moderation_motivi, motivi_salvati
+from core.moderazione_traduci import traducibile
 from core.scheduler import in_seconds, scheduler
 from cogs.leveling._pagine import invia_lista
 from cogs.moderation.softban_mute import SCHEDULED_MUTE_EXPIRE
@@ -278,6 +279,7 @@ class ModerationCaseSystemCog(CogConGruppi, commands.Cog):
             entry.reason,
             timeout_fino=getattr(entry.after, "timed_out_until", None),
             ora=discord.utils.utcnow(),
+            lingua=await motivi_salvati.lingua_dati_server(guild.id),
         )
         if voce is None:
             return
@@ -368,7 +370,7 @@ class ModerationCaseSystemCog(CogConGruppi, commands.Cog):
         )
         embed.set_thumbnail(url=member.display_avatar.url)
         embed.set_footer(text=await testo_per(interaction, "casesystem_ultimi_casi", v1=len(casi), pubblica=True))
-        await interaction.response.send_message(embed=embed)
+        await interaction.response.send_message(**await traducibile(interaction.guild, embed=embed))
 
     @comando_di_gruppo(
         "mod-casi",
@@ -420,7 +422,7 @@ class ModerationCaseSystemCog(CogConGruppi, commands.Cog):
                 inline=True,
             )
 
-        await interaction.response.send_message(embed=embed)
+        await interaction.response.send_message(**await traducibile(interaction.guild, embed=embed))
 
     @comando_di_gruppo(
         "mod-casi",

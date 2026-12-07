@@ -27,7 +27,7 @@ from discord.ext import commands
 from core import lockdown_service as servizio
 from core.bot_ready import attendi_bot_pronto
 from core.command_groups import CogConGruppi, comando_di_gruppo
-from core import bot_roles
+from core import bot_roles, motivi_salvati
 from core.automod_azioni import e_protetto
 from core.i18n import lingua_interazione, t, testo_per
 from core.ui_base import BaseView
@@ -184,7 +184,7 @@ class LockdownCog(CogConGruppi, commands.Cog):
         try:
             esito = await servizio.attiva(
                 interaction.guild, tipo=tipo, avviato_da=interaction.user.id,
-                motivo=motivo or "nessun motivo indicato", riepilogo_in=interaction.channel,
+                motivo=motivo or await motivi_salvati.testo_salvato(interaction.guild.id, "dati_blocco_senza_motivo"), riepilogo_in=interaction.channel,
                 durata_minuti=durata_minuti, **opzioni,
             )
         except Exception:

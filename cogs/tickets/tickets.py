@@ -72,7 +72,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from core.moderation_shadowban import add_roles_se_libero
-from core import piani
+from core import motivi_salvati, piani
 from core.channel_rename import (
     RenameRateLimited,
     rename_channel,
@@ -4094,7 +4094,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
                     ),
                     chiedi_voto=True,
                     chiuso_da=interaction.user.id,
-                    ragione=motivo or "Chiusura di massa",
+                    ragione=motivo or await motivi_salvati.testo_salvato(guild.id, "dati_chiusura_di_massa"),
                 )
             except Exception:
                 # Un ticket che non si chiude (scheduler giù, transcript) non ferma gli altri.
