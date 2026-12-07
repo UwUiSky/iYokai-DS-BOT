@@ -91,27 +91,23 @@ async def test_eventi_non_mischiano_server(repo):
 
 
 @pytest.mark.asyncio
-async def test_export_events_senza_filtro_data(repo):
-    await repo.log_event(100, "member_join", target_user_id=1)
-    await repo.log_event(100, "member_leave", target_user_id=1)
-
-    esportati = await repo.export_events(100)
-    assert len(esportati) == 2
-
-
-@pytest.mark.asyncio
-async def test_export_events_con_filtro_data(repo):
+async def test_pagine_export_tutti_gli_eventi_in_ordine(repo):
     vecchio = datetime.now(timezone.utc) - timedelta(days=60)
     await repo._pool.execute(
         "INSERT INTO event_log (guild_id, event_type, target_user_id, created_at) "
         "VALUES ($1, $2, $3, $4)",
         100, "evento_vecchio", 1, vecchio,
     )
-    await repo.log_event(100, "evento_recente", target_user_id=1)
+    for _ in range(4):
+        await repo.log_event(100, "evento_recente", target_user_id=1)
+    await repo.log_event(200, "altro_server", target_user_id=1)
 
-    esportati = await repo.export_events(100, since=datetime.now(timezone.utc) - timedelta(days=1))
-    assert len(esportati) == 1
-    assert esportati[0].event_type == "evento_recente"
+    pagine = [p async for p in repo.pagine_export(100, 2)]
+    eventi = [e for p in pagine for e in p]
+    assert [len(p) for p in pagine] == [2, 2, 1]
+    assert eventi[0].event_type == "evento_vecchio"
+    assert all(e.guild_id == 100 for e in eventi)
+    assert await repo.conta_export(100) == 5
 
 
 @pytest.mark.asyncio

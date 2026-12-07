@@ -4105,13 +4105,14 @@ class TicketsCog(CogConGruppi, commands.Cog):
                 chiusi += 1
                 if chiusi % 5 == 0:
                     # Ogni transcript richiede tempo: un messaggio ogni 5 tiene informato chi ha lanciato il comando.
-                    await avvisa(await testo_per(interaction, "tickets_chiusi_finora_ticket", chiusi=chiusi))
+                    await avvisa(await testo_per(interaction, "tickets_chiusi_finora_ticket", pubblica=True, chiusi=chiusi))
         restanti = await ticket_repo.count_open_tickets(guild.id)
-        testo = await testo_per(interaction, "tickets_chiusi_n", chiusi=chiusi)
+        # Dopo 14 minuti l'esito va nel canale: testi nella lingua del server.
+        testo = await testo_per(interaction, "tickets_chiusi_n", pubblica=True, chiusi=chiusi)
         if falliti:
-            testo += await testo_per(interaction, "tickets_chiusi_falliti", falliti=falliti)
+            testo += await testo_per(interaction, "tickets_chiusi_falliti", pubblica=True, falliti=falliti)
         if restanti:
-            testo += await testo_per(interaction, "tickets_chiusi_restanti", restanti=restanti)
+            testo += await testo_per(interaction, "tickets_chiusi_restanti", pubblica=True, restanti=restanti)
         await avvisa(testo)
 
     @commands.Cog.listener()

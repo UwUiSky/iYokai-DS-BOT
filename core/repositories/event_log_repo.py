@@ -210,29 +210,6 @@ class EventLogRepository:
         )
         return [self._row_to_entry(r) for r in rows]
 
-    async def export_events(
-        self, guild_id: int, since: datetime | None = None
-    ) -> list[EventLogEntry]:
-        """
-        Tutti gli eventi di un server (opzionalmente da una data in
-        poi), senza limite — pensato per l'export completo (valore
-        legale: risposta a una richiesta di accesso GDPR), non per
-        una lettura interattiva.
-        """
-        if since is not None:
-            rows = await self._pool.fetch(
-                "SELECT * FROM event_log WHERE guild_id = $1 AND created_at >= $2 "
-                "ORDER BY created_at",
-                guild_id,
-                since,
-            )
-        else:
-            rows = await self._pool.fetch(
-                "SELECT * FROM event_log WHERE guild_id = $1 ORDER BY created_at",
-                guild_id,
-            )
-        return [self._row_to_entry(r) for r in rows]
-
     async def conta_export(self, guild_id: int) -> int:
         """Quanti eventi ha il server (per il messaggio dell'export)."""
         return int(await self._pool.fetchval("SELECT COUNT(*) FROM event_log WHERE guild_id = $1", guild_id))

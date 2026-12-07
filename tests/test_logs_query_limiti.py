@@ -187,10 +187,8 @@ async def test_logs_utente_con_giorni_senza_eventi_lo_dice():
 # Plausibile #9 (#175): /admin-log esporta a pagine, con tetto e senza il token
 # ====================================================================
 async def test_export_non_carica_tutto_in_memoria(monkeypatch):
-    async def _vietato(*a, **k):
-        raise AssertionError("export_events carica tutto lo storico in memoria")
-
-    monkeypatch.setattr(event_log_repo, "export_events", _vietato)
+    # Il vecchio export_events (tutto in una lista) non esiste più: si legge solo a pagine.
+    assert not hasattr(event_log_repo, "export_events")
     monkeypatch.setattr(modulo, "PAGINA_EXPORT", 7)
     await _scrivi_eventi(20, 10)
     cog = modulo.LogsQueryCog(bot=None)
