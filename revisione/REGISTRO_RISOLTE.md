@@ -145,6 +145,11 @@ Segnalazioni del revisore automatico iYokai Advisor Bot, con come sono state sis
 
 | #178 | Caccia ai bug programma per PC (9 confermati + 5 plausibili) | Consenso alla registrazione per un solo torneo e revoca del torneo lasciato, chiusura dei moduli fuori dal filo grafico con revoche in coda salvate, impostazioni atomiche, versione vista per canale, niente riscarico dopo «Più tardi», giro senza doppioni, errori di rete chiari, 11 testi mancanti, ascolto avvisi fermo su 403/426, codice non mandato a un nuovo indirizzo, «Scollega» revoca sul servizio, lettore chiuso sul sito del pannello | 1d863229 | 07/12 |
 | #175 (parte) | Plausibili delle cacce: musica (Lavalink riavviato, siti vietati, karaoke, radio), backup (mirror con cancellazioni, snapshot dopo nuke, promuovi, auto-join, blocco token), ticket (vocali, export a pagine, chiudi-tutti), economia (prezzo pagato nel mercato e nel fondo), pannello (accoppiamenti, menu 250, storico), utilità (programmati dopo l'uscita) | 5882a01d | 07/12 |
+| #165 | La cache dei verdetti perdeva il PNG rifatto: la stessa immagine due volte usciva solo come scheda | Copie PNG in cache a parte (chiave SHA-256, tetto 64 MB); se scartata il verdetto si rifà | 0218773a | 07/12 |
+| #154 | I giri periodici dei cog restavano vivi tra un test e l'altro | `close_full_bot` chiama `ferma_tutti_i_giri()` | 4b1db80b | 07/12 |
+| #175 (fine) | VOC-017 «Gestisci canali» al proprietario con divieti; pagina AI perdeva i canali spenti oltre il 200° | `permessi_proprietario`; `voci_menu` nella pagina AI | 401338e9, f25acd9e | 07/12 |
+| #77 | Chiave ucraina mancante | Chiave aggiunta e cricchetto: nessuna lingua con chiavi mancanti | cc9a36c1 | 07/12 |
+
 ## Parziali (issue ancora aperte, voci già fatte)
 
 - #77 (NF-06, giro r12 lingue, ramo `feat/r12lingue`): circa 2.500 frasi di ~70 cog nel catalogo it/en con `testo_per`; i testi che leggono tutti (pannelli, canali, log dello staff) nella lingua del server (28b10df, `tests/test_i18n_pubblica.py`); limiti di Discord anche in inglese (`tests/test_i18n_limiti.py`). Restano circa 630 frasi scritte nel codice in 80 file e i messaggi senza interazione (log automatici, avvisi a orario). SPEC 21.1 e 21.6 a `[~]`.
