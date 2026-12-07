@@ -20,6 +20,7 @@ from core import ai_impostazioni as impostazioni
 from core.ai_pannello_logic import numeri, righe_uso
 from core.ai_servizio import servizio_ai
 from core.ai_testi_logic import INTERRUTTORI, TEMI
+from core import web_panel_logic as regole
 from core.config_schema import ImpostazioneNonValida
 from core.i18n import t
 from core.web_panel_lingua import lingua_di
@@ -28,6 +29,7 @@ from core.repositories.ai_riepilogo_repo import ai_riepilogo_repo
 
 logger = logging.getLogger("iyokai.web_panel_ai")
 
+MAX_CANALI_ELENCO = 200
 ESITI = {"salvato": ("pw_ai_esito_salvato", False), "non_valido": ("pw_ai_esito_non_valido", True)}
 # funzione -> chiave del nome mostrato (la pagina lo traduce)
 ETICHETTE_FUNZIONI = {n: f"pw_ai_funzione_{n}" for n in (
@@ -51,7 +53,7 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
         if rifiuto is not None:
             return rifiuto
         cfg = await ai_repo.get_config(guild.id)
-        canali = [(c.id, c.name) for c in guild.text_channels[:200]]
+        canali = [(c.id, c.name) for c in regole.voci_menu(guild.text_channels, cfg.canali_spenti, MAX_CANALI_ELENCO)]  # gli spenti oltre il 200° restano
         return pagina(
             request, "ai_altro.html", guild=guild, cfg=cfg, temi=TEMI, lore_max=await impostazioni.lore_massima(guild.id), lore_premium=impostazioni.MAX_LORE_PREMIUM, canali=canali, vietate="\n".join(cfg.parole_vietate),
             spenti=set(cfg.canali_spenti), **esito_di(request),
