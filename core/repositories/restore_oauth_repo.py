@@ -188,19 +188,26 @@ class RestoreOAuthRepository:
         )
 
     @asynccontextmanager
-    async def blocco_restore(self, target_guild_id: int):
+    async def blocco_restore(self, target_guild_id: int, source_guild_id: int | None = None):
         """
-        Un solo ripristino alla volta per server (advisory lock di PostgreSQL, tenuto su
-        una connessione dedicata). Restituisce True se il blocco è stato preso, altrimenti
-        False: in quel caso c'è già un ripristino in corso.
+        Un solo ripristino alla volta per server di destinazione e, se dato, per server d'origine
+        (advisory lock di PostgreSQL su una connessione dedicata): i token rinnovati stanno
+        sull'origine, e due destinazioni sulla stessa origine rinnoverebbero lo stesso refresh token.
+        Restituisce True se i blocchi sono stati presi, altrimenti False: c'è già un ripristino in corso.
         """
-        chiave = target_guild_id | (1 << 62)
+        chiavi = [target_guild_id | (1 << 62)]
+        if source_guild_id is not None:
+            chiavi.append(source_guild_id | (1 << 61))
         async with self._pool.acquire() as conn:
-            preso = await conn.fetchval("SELECT pg_try_advisory_lock($1)", chiave)
+            presi: list[int] = []
             try:
-                yield bool(preso)
+                for chiave in chiavi:
+                    if not await conn.fetchval("SELECT pg_try_advisory_lock($1)", chiave):
+                        break
+                    presi.append(chiave)
+                yield len(presi) == len(chiavi)
             finally:
-                if preso:
+                for chiave in presi:
                     await conn.fetchval("SELECT pg_advisory_unlock($1)", chiave)
 
     async def salva_consenso(self, guild_id: int, user_id: int) -> None:
@@ -287,6 +294,15 @@ class RestoreOAuthRepository:
             source_guild_id,
             user_id,
             STATUS_ACTIVE,
+        )
+
+    async def segna_rientrato(self, source_guild_id: int, user_id: int) -> None:
+        """È rientrato nel server principale: l'uscita volontaria non vale più."""
+        await self._pool.execute(
+            "UPDATE restore_oauth_tokens SET left_at = NULL "
+            "WHERE source_guild_id = $1 AND user_id = $2 AND left_at IS NOT NULL",
+            source_guild_id,
+            user_id,
         )
 
     async def mark_kicked(self, source_guild_id: int, user_id: int) -> None:

@@ -8894,5 +8894,9 @@
   "canale_utente_non_scrive": "No puedes escribir en {canale}: no puedes publicar allí en nombre del servidor.",
   "log_query_export_file_n": "Exportación completa: {n} eventos. Archivo {numero}.",
   "log_query_export_tagliato": "Me detuve en {n} archivos: los eventos más recientes no están incluidos.",
-  "log_query_export_dm_chiusi": "El trabajo tardó demasiado para esta respuesta y no puedo escribirte por DM: abre tus mensajes privados y vuelve a lanzar el comando."
+  "log_query_export_dm_chiusi": "El trabajo tardó demasiado para esta respuesta y no puedo escribirte por DM: abre tus mensajes privados y vuelve a lanzar el comando.",
+  "backup_promuovi_main_presente": "El servidor principal {main_guild_id} sigue existiendo y iYokai está dentro: no parece perdido. Si promueves este servidor a principal, se deshace el vínculo con el anterior y tendrás que crear uno nuevo. ¿Quieres promoverlo de verdad?",
+  "backup_btn_si_promuovi": "Sí, promover",
+  "backup_promuovi_annullata": "Promoción cancelada: este servidor sigue siendo la copia de seguridad.",
+  "restore_riepilogo_usciti_da_soli": "\nOmitidos, salieron solos del servidor principal: {n}"
 }

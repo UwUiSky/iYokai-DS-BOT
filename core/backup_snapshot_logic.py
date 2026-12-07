@@ -36,3 +36,18 @@ def is_eligible_for_snapshot(
     if verified_role_id is None:
         return True
     return verified_role_id in member_role_ids
+
+
+# Sotto questo numero di utenti già salvati non si blocca nulla; sopra, un calo oltre la metà è sospetto.
+SOGLIA_MINIMA_PRECEDENTI = 10
+CALO_MASSIMO = 0.5
+
+
+def snapshot_da_sostituire(precedenti: int, nuovi: int) -> bool:
+    """
+    False se la nuova lista è crollata rispetto a quella salvata (un nuke, un riavvio con la cache
+    ancora vuota): in quel caso si tiene la lista buona. Nei server piccoli si sostituisce sempre.
+    """
+    if precedenti < SOGLIA_MINIMA_PRECEDENTI:
+        return True
+    return nuovi >= precedenti * (1 - CALO_MASSIMO)

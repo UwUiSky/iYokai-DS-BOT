@@ -25,3 +25,15 @@ def test_server_senza_verify_configurato_include_chiunque_non_sia_bot():
 
 def test_server_senza_verify_configurato_esclude_comunque_i_bot():
     assert is_eligible_for_snapshot(is_bot=True, member_role_ids=set(), verified_role_id=None) is False
+
+
+def test_snapshot_da_sostituire_blocca_il_calo_improvviso():
+    from core.backup_snapshot_logic import snapshot_da_sostituire
+
+    assert snapshot_da_sostituire(precedenti=40, nuovi=3) is False
+    assert snapshot_da_sostituire(precedenti=40, nuovi=19) is False
+    assert snapshot_da_sostituire(precedenti=40, nuovi=20) is True
+    assert snapshot_da_sostituire(precedenti=40, nuovi=60) is True
+    assert snapshot_da_sostituire(precedenti=0, nuovi=0) is True
+    # server piccoli: nessun blocco (pochi membri, ogni uscita pesa)
+    assert snapshot_da_sostituire(precedenti=8, nuovi=1) is True

@@ -8894,5 +8894,9 @@
   "canale_utente_non_scrive": "你无法在 {canale} 发言，因此不能以服务器名义在那里发布。",
   "log_query_export_file_n": "完整导出：{n} 个事件。文件 {numero}。",
   "log_query_export_tagliato": "已在 {n} 个文件处停止：最新的事件未包含在内。",
-  "log_query_export_dm_chiusi": "这次回复耗时太长，我也无法私信你：请开启私信后重新运行命令。"
+  "log_query_export_dm_chiusi": "这次回复耗时太长，我也无法私信你：请开启私信后重新运行命令。",
+  "backup_promuovi_main_presente": "主服务器 {main_guild_id} 仍然存在，iYokai 也在其中，看起来并没有丢失。若将此服务器升为主服务器，与旧服务器的关联会解除，需要重新创建。确定要升级吗？",
+  "backup_btn_si_promuovi": "是，升级",
+  "backup_promuovi_annullata": "已取消升级：此服务器仍是备份。",
+  "restore_riepilogo_usciti_da_soli": "\n已跳过（自行退出主服务器）：{n}"
 }

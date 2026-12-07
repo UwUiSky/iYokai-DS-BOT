@@ -15,8 +15,13 @@ class _FakeResponse:
     def __init__(self) -> None:
         self.sent_messages: list[str] = []
         self.deferred = False
+        self.views: list = []
 
-    async def send_message(self, content: str, ephemeral: bool = False) -> None:
+    async def send_message(self, content: str, ephemeral: bool = False, view=None) -> None:
+        self.sent_messages.append(content)
+        self.views.append(view)
+
+    async def edit_message(self, content: str | None = None, view=None) -> None:
         self.sent_messages.append(content)
 
     async def defer(self, ephemeral: bool = False) -> None:
@@ -326,6 +331,7 @@ async def test_promuovi_backup_promuove_senza_accodare_copie_orfane(monkeypatch)
         await repo.define_main(100)
         await repo.define_backup(100, 200)
         interaction = _FakeInteraction(guild_id=200)
+        cog.bot.get_guild = lambda _id: None  # il principale è perso: iYokai non ci è più dentro
 
         await cog.promuovi_backup.callback(cog, interaction)
 
@@ -357,6 +363,7 @@ async def test_promuovi_vuole_lo_stesso_livello_di_carica_e_toglie_il_mirror(mon
         await repo.define_main(100)
         await repo.define_backup(100, 200)
         await mirror.save_mapping(100, 200, {5: "https://discord.com/api/webhooks/1/x"})
+        cog.bot.get_guild = lambda _id: None  # il principale è perso
 
         # un admin che non è l'owner: al livello predefinito non può
         admin = _FakeInteraction(guild_id=200)
@@ -369,6 +376,49 @@ async def test_promuovi_vuole_lo_stesso_livello_di_carica_e_toglie_il_mirror(mon
         proprietario = _FakeInteraction(guild_id=200)
         await cog.promuovi_backup.callback(cog, proprietario)
         assert "promosso" in proprietario.response.sent_messages[0]
+        assert await mirror.get_webhook_url(5) is None
+    finally:
+        await database.pool.execute("DELETE FROM backup_pairs")
+        await database.pool.execute("DELETE FROM backup_mirror_webhooks")
+        await database.pool.execute("DELETE FROM backup_pair_history WHERE old_main_guild_id = 100")
+        await database.close()
+
+
+@pytest.mark.asyncio
+async def test_promuovi_con_il_principale_ancora_presente_chiede_conferma(monkeypatch):
+    """#175 voce 14: se iYokai è ancora nel principale, senza conferma non si promuove niente."""
+    database = Database()
+    await database.connect()
+    try:
+        await database.run_migrations()
+        repo, cog = await _repo_con_cog(monkeypatch, database)
+        import cogs.utility.backup as backup_module
+        from core.repositories.backup_mirror_repo import BackupMirrorRepository
+
+        mirror = BackupMirrorRepository(pool_provider=lambda: database.pool)
+        monkeypatch.setattr(backup_module, "db", database)
+        monkeypatch.setattr(backup_module, "backup_mirror_repo", mirror)
+        await repo.define_main(100)
+        await repo.define_backup(100, 200)
+        await mirror.save_mapping(100, 200, {5: "https://discord.com/api/webhooks/1/x"})
+        interaction = _FakeInteraction(guild_id=200)  # _FakeBot vede il principale
+
+        await cog.promuovi_backup.callback(cog, interaction)
+
+        assert "non risulta perso" in interaction.response.sent_messages[0] and "100" in interaction.response.sent_messages[0]
+        assert (await repo.get_pair(100)).backup_guild_id == 200
+        assert await mirror.get_webhook_url(5) is not None
+        vista = interaction.response.views[0]
+        assert vista is not None
+
+        # annulla: resta tutto com'è
+        await vista.no.callback(interaction)
+        assert (await repo.get_pair(100)).backup_guild_id == 200
+
+        # conferma: promuove
+        await vista.si.callback(interaction)
+        assert "promosso" in interaction.response.sent_messages[-1]
+        assert (await repo.get_pair(100)).backup_guild_id is None
         assert await mirror.get_webhook_url(5) is None
     finally:
         await database.pool.execute("DELETE FROM backup_pairs")

@@ -8894,5 +8894,9 @@
   "canale_utente_non_scrive": "Du kannst in {canale} nicht schreiben: Du kannst dort nicht im Namen des Servers veröffentlichen.",
   "log_query_export_file_n": "Vollständiger Export: {n} Ereignisse. Datei {numero}.",
   "log_query_export_tagliato": "Ich habe bei {n} Dateien aufgehört: die neuesten Ereignisse sind nicht enthalten.",
-  "log_query_export_dm_chiusi": "Die Arbeit hat für diese Antwort zu lange gedauert und ich kann dir keine DM schicken: Öffne deine privaten Nachrichten und starte den Befehl neu."
+  "log_query_export_dm_chiusi": "Die Arbeit hat für diese Antwort zu lange gedauert und ich kann dir keine DM schicken: Öffne deine privaten Nachrichten und starte den Befehl neu.",
+  "backup_promuovi_main_presente": "Der Hauptserver {main_guild_id} existiert noch und iYokai ist dort: er gilt nicht als verloren. Wenn du diesen Server zum Hauptserver machst, wird die Verbindung zum alten gelöst und du musst eine neue anlegen. Willst du ihn wirklich befördern?",
+  "backup_btn_si_promuovi": "Ja, befördern",
+  "backup_promuovi_annullata": "Beförderung abgebrochen: Dieser Server bleibt das Backup.",
+  "restore_riepilogo_usciti_da_soli": "\nÜbersprungen, selbst vom Hauptserver gegangen: {n}"
 }

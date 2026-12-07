@@ -159,3 +159,29 @@ async def test_tick_server_non_raggiungibile_non_solleva(repos, monkeypatch):
     await worker.tick(main_bot)  # non deve sollevare
 
     assert await snapshot_repo_test.get_snapshot(100) == []
+
+
+@pytest.mark.asyncio
+async def test_tick_dopo_un_nuke_tiene_la_lista_buona(repos, monkeypatch):
+    """#175 voce 13: un server svuotato (nuke) non sostituisce lo snapshot buono con uno quasi vuoto."""
+    backup_repo_test, snapshot_repo_test, verify_repo_test = repos
+    import core.backup_snapshot_worker as worker_module
+
+    monkeypatch.setattr(worker_module, "backup_repo", backup_repo_test)
+    monkeypatch.setattr(worker_module, "backup_user_snapshot_repo", snapshot_repo_test)
+    monkeypatch.setattr(worker_module, "verify_repo", verify_repo_test)
+    await backup_repo_test.define_main(100)
+    await backup_repo_test.define_backup(100, 200)
+
+    buoni = [_FakeMember(i, f"U{i}") for i in range(1, 41)]
+    worker = BackupSnapshotWorker()
+    await worker.tick(_FakeMainBot({100: _FakeGuild(100, buoni)}))
+    assert len(await snapshot_repo_test.get_snapshot(100)) == 40
+
+    # nuke: restano 3 membri
+    await worker.tick(_FakeMainBot({100: _FakeGuild(100, buoni[:3])}))
+    assert len(await snapshot_repo_test.get_snapshot(100)) == 40
+
+    # un calo piccolo (uscite normali) si registra
+    await worker.tick(_FakeMainBot({100: _FakeGuild(100, buoni[:35])}))
+    assert len(await snapshot_repo_test.get_snapshot(100)) == 35
