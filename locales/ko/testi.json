@@ -8891,5 +8891,8 @@
   "nsfw_ricerca_istanza_accesa": "NSFW 인스턴스를 켰습니다.",
   "nsfw_ricerca_nessuno": "없음",
   "giveaway_riestrazione_gia_fatta": "방금 다른 재추첨이 진행되었습니다. 공지를 확인하고 필요하면 다시 시도하세요.",
-  "canale_utente_non_scrive": "{canale}에 글을 쓸 수 없으므로 서버 이름으로 게시할 수 없습니다."
+  "canale_utente_non_scrive": "{canale}에 글을 쓸 수 없으므로 서버 이름으로 게시할 수 없습니다.",
+  "log_query_export_file_n": "전체 내보내기: 이벤트 {n}개. 파일 {numero}.",
+  "log_query_export_tagliato": "파일 {n}개에서 멈췄습니다. 가장 최근 이벤트는 포함되지 않았습니다.",
+  "log_query_export_dm_chiusi": "이 응답으로는 작업 시간이 너무 길었고 DM도 보낼 수 없습니다. 개인 메시지를 열고 명령을 다시 실행해 주세요."
 }

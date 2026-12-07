@@ -8891,5 +8891,8 @@
   "nsfw_ricerca_istanza_accesa": "Instance NSFW activée.",
   "nsfw_ricerca_nessuno": "aucun",
   "giveaway_riestrazione_gia_fatta": "Un autre nouveau tirage vient d'être fait : vérifie l'annonce et réessaie si besoin.",
-  "canale_utente_non_scrive": "Tu ne peux pas écrire dans {canale} : tu ne peux pas y publier au nom du serveur."
+  "canale_utente_non_scrive": "Tu ne peux pas écrire dans {canale} : tu ne peux pas y publier au nom du serveur.",
+  "log_query_export_file_n": "Export complet : {n} événements. Fichier {numero}.",
+  "log_query_export_tagliato": "Je me suis arrêté à {n} fichiers : les événements les plus récents ne sont pas inclus.",
+  "log_query_export_dm_chiusi": "Le travail a pris trop de temps pour cette réponse et je ne peux pas t'écrire en MP : ouvre tes messages privés et relance la commande."
 }

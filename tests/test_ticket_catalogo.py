@@ -399,3 +399,27 @@ async def test_la_mappa_dell_attivita_non_cresce_all_infinito(cog, monkeypatch):
     assert len(cog._attivita_scritta) <= 2
     await cog.on_guild_channel_delete(fake_text_channel(9_999_999))
     assert 9_999_999 not in cog._attivita_scritta
+
+
+async def test_chiudi_tutti_a_token_scaduto_scrive_nel_canale(cog, monkeypatch):
+    """Plausibile #11 (#175): dopo i 15 minuti il followup non funziona più; l'esito va nel canale."""
+    monkeypatch.setattr(modulo, "SCADENZA_TOKEN_SECONDI", -1)
+    guild = fake_guild(GUILD_ID)
+    guild.me = fake_member(999, bot=True)
+    canali = {}
+    for n in range(6):
+        await _ticket(canale=1000 + n, numero=n + 1, utente=500 + n)
+        canali[1000 + n] = fake_text_channel(1000 + n)
+    guild.get_channel = MagicMock(side_effect=lambda cid: canali.get(cid))
+    guild.get_channel_or_thread = guild.get_channel
+    manager = _manager()
+    inter = fake_interaction(guild=guild, user=manager, channel=fake_text_channel(1))
+
+    await cog.chiudi_tutti.callback(cog, inter, None)
+
+    inter.followup.send.assert_not_called()
+    invii = inter.channel.send.call_args_list
+    assert "Chiusi 6" in str(invii[-1])
+    for invio in invii:
+        menzioni = invio.kwargs["allowed_mentions"]
+        assert menzioni.everyone is False and menzioni.roles is False
