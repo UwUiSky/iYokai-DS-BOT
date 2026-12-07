@@ -8910,5 +8910,18 @@
   "secacc_esito_ban": "認証できません。あなたの端末は iYokai ネットワークで BAN されたユーザーと同じです。",
   "secacc_esito_quarantena": "認証は保留中です。モデレーターがアカウントを確認します。必要ならサーバーのスタッフに連絡してください。",
   "codice_caso_sconosciuto": "不明なコードです。",
-  "segnali_nessun_dato": "保存されたデータはありません。"
+  "segnali_nessun_dato": "保存されたデータはありません。",
+  "avviso_fonte_ac": "アンチチート警告",
+  "avviso_fonte_secondo_account": "サブアカウント警告",
+  "avviso_corpo": "[{fonte}] {dettaglio}",
+  "avviso_ac_dettaglio": "大会「{torneo}」の試合「{match}」で疑わしい判定。人が判断します(自動処分なし)。",
+  "banrete_titolo": "iYokai ネットワークの BAN",
+  "banrete_corpo": "iYokai スタッフが {utente}(`{id}`)をネットワークから BAN しました(BAN 番号 {numero})。\n理由: {motivo}\nあなたのサーバーにいる場合は、そこでも BAN するかどうかはあなたが決めます。",
+  "banrete_conferma": "BAN を確定",
+  "banrete_annulla": "キャンセル",
+  "banrete_annullato": "キャンセルしました。ネットワーク BAN はありません。",
+  "banrete_domanda": "本当にいいですか? `{id}` を iYokai ネットワークから BAN すると **一生** 記録され、受け取りを希望するサーバーにボットが知らせます。\n理由: {motivo}",
+  "banrete_fatto": "完了: `{id}` は一生記録されました(BAN 番号 {numero})。{annunciati} 個のサーバーに知らせました。",
+  "banrete_gia": "`{id}` はすでに一生記録されています(BAN 番号 {numero})。再通知はしません。",
+  "banrete_non_possibile": "ボットやボットの所有者をネットワークから BAN することはできません。"
 }

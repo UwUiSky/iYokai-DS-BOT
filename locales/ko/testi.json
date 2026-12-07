@@ -8910,5 +8910,18 @@
   "secacc_esito_ban": "인증할 수 없습니다. 당신의 기기가 iYokai 네트워크에서 차단된 사용자와 같습니다.",
   "secacc_esito_quarantena": "인증이 보류 중입니다. 운영자가 계정을 확인해야 합니다. 필요하면 서버 운영진에게 문의하세요.",
   "codice_caso_sconosciuto": "알 수 없는 코드입니다.",
-  "segnali_nessun_dato": "저장된 데이터가 없습니다."
+  "segnali_nessun_dato": "저장된 데이터가 없습니다.",
+  "avviso_fonte_ac": "안티치트 경고",
+  "avviso_fonte_secondo_account": "부계정 경고",
+  "avviso_corpo": "[{fonte}] {dettaglio}",
+  "avviso_ac_dettaglio": "대회 「{torneo}」 경기 「{match}」 에서 의심스러운 판정. 사람이 결정하며 자동 제재는 없습니다.",
+  "banrete_titolo": "iYokai 네트워크 차단",
+  "banrete_corpo": "iYokai 운영진이 {utente} (`{id}`) 님을 네트워크에서 차단했습니다 (차단 번호 {numero}).\n사유: {motivo}\n당신의 서버에 있다면 그곳에서도 차단할지는 직접 결정하세요.",
+  "banrete_conferma": "차단 확정",
+  "banrete_annulla": "취소",
+  "banrete_annullato": "취소됨: 네트워크 차단 없음.",
+  "banrete_domanda": "확실한가요? `{id}` 님을 iYokai 네트워크에서 차단하면 **평생** 기록되며, 봇이 받기를 원하는 서버에 알립니다.\n사유: {motivo}",
+  "banrete_fatto": "완료: `{id}` 님이 평생 기록되었습니다 (차단 번호 {numero}). 서버 {annunciati}곳에 알렸습니다.",
+  "banrete_gia": "`{id}` 님은 이미 평생 기록되어 있습니다 (차단 번호 {numero}). 다시 알리지 않습니다.",
+  "banrete_non_possibile": "봇이나 봇 소유자는 네트워크에서 차단할 수 없습니다."
 }

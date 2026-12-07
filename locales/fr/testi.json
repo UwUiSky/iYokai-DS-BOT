@@ -8910,5 +8910,18 @@
   "secacc_esito_ban": "Tu ne peux pas te vérifier : ton appareil correspond à celui d'un utilisateur banni du réseau iYokai.",
   "secacc_esito_quarantena": "La vérification est en attente : un modérateur doit contrôler ton compte. Écris à l'équipe du serveur si besoin.",
   "codice_caso_sconosciuto": "Code inconnu.",
-  "segnali_nessun_dato": "Aucune donnée enregistrée."
+  "segnali_nessun_dato": "Aucune donnée enregistrée.",
+  "avviso_fonte_ac": "Avertissement anticheat",
+  "avviso_fonte_secondo_account": "Avertissement de second compte",
+  "avviso_corpo": "[{fonte}] {dettaglio}",
+  "avviso_ac_dettaglio": "Verdict suspect dans le tournoi « {torneo} », partie « {match} ». Une personne décide : aucune sanction automatique.",
+  "banrete_titolo": "Bannissement du réseau iYokai",
+  "banrete_corpo": "L'équipe iYokai a banni {utente} (`{id}`) du réseau (bannissement n° {numero}).\nMotif : {motivo}\nSi la personne est sur ton serveur, c'est à toi de décider de la bannir aussi.",
+  "banrete_conferma": "Confirmer le bannissement",
+  "banrete_annulla": "Annuler",
+  "banrete_annullato": "Annulé : aucun bannissement du réseau.",
+  "banrete_domanda": "Tu es sûr ? Bannir `{id}` du réseau iYokai le marque **à vie** et le bot l'annonce aux serveurs qui veulent le recevoir.\nMotif : {motivo}",
+  "banrete_fatto": "Fait : `{id}` est marqué à vie (bannissement n° {numero}). Annoncé sur {annunciati} serveurs.",
+  "banrete_gia": "`{id}` était déjà marqué à vie (bannissement n° {numero}) : pas de nouvelle annonce.",
+  "banrete_non_possibile": "On ne peut pas bannir du réseau un bot ni le propriétaire du bot."
 }

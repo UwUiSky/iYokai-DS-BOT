@@ -8910,5 +8910,18 @@
   "secacc_esito_ban": "无法验证:你的设备与 iYokai 网络中被封禁的用户相同。",
   "secacc_esito_quarantena": "验证已暂停:需要管理员检查你的账号。如有需要,请联系服务器管理员。",
   "codice_caso_sconosciuto": "未知代码。",
-  "segnali_nessun_dato": "没有保存的数据。"
+  "segnali_nessun_dato": "没有保存的数据。",
+  "avviso_fonte_ac": "反作弊警告",
+  "avviso_fonte_secondo_account": "第二账号警告",
+  "avviso_corpo": "[{fonte}] {dettaglio}",
+  "avviso_ac_dettaglio": "锦标赛「{torneo}」比赛「{match}」出现可疑判定。由人决定,不会自动处罚。",
+  "banrete_titolo": "iYokai 网络封禁",
+  "banrete_corpo": "iYokai 团队已将 {utente}(`{id}`)从网络中封禁(封禁编号 {numero})。\n原因:{motivo}\n如果此人在你的服务器中,是否也在那里封禁由你决定。",
+  "banrete_conferma": "确认封禁",
+  "banrete_annulla": "取消",
+  "banrete_annullato": "已取消:没有网络封禁。",
+  "banrete_domanda": "确定吗?将 `{id}` 从 iYokai 网络封禁会**终身**标记,机器人会通知愿意接收的服务器。\n原因:{motivo}",
+  "banrete_fatto": "完成:`{id}` 已被终身标记(封禁编号 {numero})。已通知 {annunciati} 个服务器。",
+  "banrete_gia": "`{id}` 已被终身标记(封禁编号 {numero}):不再重复通知。",
+  "banrete_non_possibile": "不能将机器人或机器人所有者从网络中封禁。"
 }

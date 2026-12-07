@@ -8910,5 +8910,18 @@
   "secacc_esito_ban": "Non puoi verificarti: il tuo dispositivo risulta lo stesso di un utente bannato dalla rete iYokai.",
   "secacc_esito_quarantena": "La verifica è in attesa: un moderatore deve controllare il tuo account. Scrivi allo staff del server se serve.",
   "codice_caso_sconosciuto": "Codice sconosciuto.",
-  "segnali_nessun_dato": "Nessun dato salvato."
+  "segnali_nessun_dato": "Nessun dato salvato.",
+  "avviso_fonte_ac": "Avviso anticheat",
+  "avviso_fonte_secondo_account": "Avviso secondo account",
+  "avviso_corpo": "[{fonte}] {dettaglio}",
+  "avviso_ac_dettaglio": "Verdetto sospetto nel torneo «{torneo}», partita «{match}». Decide una persona: nessuna sanzione automatica.",
+  "banrete_titolo": "Ban della rete iYokai",
+  "banrete_corpo": "Lo staff iYokai ha bannato {utente} (`{id}`) dalla rete (ban n. {numero}).\nMotivo: {motivo}\nSe è nel tuo server, valuta tu se bannarlo anche lì.",
+  "banrete_conferma": "Conferma il ban",
+  "banrete_annulla": "Annulla",
+  "banrete_annullato": "Annullato: nessun ban sulla rete.",
+  "banrete_domanda": "Sei sicuro? Bannare `{id}` dalla rete iYokai lo segna **a vita** e il bot lo annuncia ai server che vogliono riceverlo.\nMotivo: {motivo}",
+  "banrete_fatto": "Fatto: `{id}` è segnato a vita (ban n. {numero}). Annunciato in {annunciati} server.",
+  "banrete_gia": "`{id}` era già segnato a vita (ban n. {numero}): non annuncio di nuovo.",
+  "banrete_non_possibile": "Non si può bannare dalla rete un bot o il proprietario del bot."
 }

@@ -8910,5 +8910,18 @@
   "secacc_esito_ban": "Du kannst dich nicht verifizieren: Dein Gerät entspricht dem eines aus dem iYokai-Netzwerk gebannten Nutzers.",
   "secacc_esito_quarantena": "Die Verifizierung ist ausgesetzt: Ein Moderator muss dein Konto prüfen. Schreib bei Bedarf dem Server-Team.",
   "codice_caso_sconosciuto": "Unbekannter Code.",
-  "segnali_nessun_dato": "Keine Daten gespeichert."
+  "segnali_nessun_dato": "Keine Daten gespeichert.",
+  "avviso_fonte_ac": "Anticheat-Warnung",
+  "avviso_fonte_secondo_account": "Zweitkonto-Warnung",
+  "avviso_corpo": "[{fonte}] {dettaglio}",
+  "avviso_ac_dettaglio": "Verdächtiges Urteil im Turnier „{torneo}“, Partie „{match}“. Eine Person entscheidet: keine automatische Strafe.",
+  "banrete_titolo": "Bann des iYokai-Netzwerks",
+  "banrete_corpo": "Das iYokai-Team hat {utente} (`{id}`) aus dem Netzwerk gebannt (Bann Nr. {numero}).\nGrund: {motivo}\nWenn die Person auf deinem Server ist, entscheidest du, ob sie auch dort gebannt wird.",
+  "banrete_conferma": "Bann bestätigen",
+  "banrete_annulla": "Abbrechen",
+  "banrete_annullato": "Abgebrochen: kein Netzwerk-Bann.",
+  "banrete_domanda": "Bist du sicher? Wenn du `{id}` aus dem iYokai-Netzwerk bannst, wird die Person **lebenslang** markiert und der Bot kündigt es den Servern an, die es erhalten wollen.\nGrund: {motivo}",
+  "banrete_fatto": "Erledigt: `{id}` ist lebenslang markiert (Bann Nr. {numero}). In {annunciati} Servern angekündigt.",
+  "banrete_gia": "`{id}` war schon lebenslang markiert (Bann Nr. {numero}): keine erneute Ankündigung.",
+  "banrete_non_possibile": "Ein Bot oder der Besitzer des Bots kann nicht aus dem Netzwerk gebannt werden."
 }

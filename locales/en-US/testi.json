@@ -8910,5 +8910,18 @@
   "secacc_esito_ban": "You cannot verify: your device matches a user banned from the iYokai network.",
   "secacc_esito_quarantena": "Verification is on hold: a moderator must check your account. Write to the server staff if needed.",
   "codice_caso_sconosciuto": "Unknown code.",
-  "segnali_nessun_dato": "No data saved."
+  "segnali_nessun_dato": "No data saved.",
+  "avviso_fonte_ac": "Anti-cheat warning",
+  "avviso_fonte_secondo_account": "Second account warning",
+  "avviso_corpo": "[{fonte}] {dettaglio}",
+  "avviso_ac_dettaglio": "Suspicious verdict in tournament \"{torneo}\", match \"{match}\". A person decides: no automatic penalty.",
+  "banrete_titolo": "iYokai network ban",
+  "banrete_corpo": "The iYokai staff banned {utente} (`{id}`) from the network (ban no. {numero}).\nReason: {motivo}\nIf they are in your server, you decide whether to ban them there too.",
+  "banrete_conferma": "Confirm the ban",
+  "banrete_annulla": "Cancel",
+  "banrete_annullato": "Cancelled: no network ban.",
+  "banrete_domanda": "Are you sure? Banning `{id}` from the iYokai network marks them **for life** and the bot announces it to the servers that want it.\nReason: {motivo}",
+  "banrete_fatto": "Done: `{id}` is marked for life (ban no. {numero}). Announced in {annunciati} servers.",
+  "banrete_gia": "`{id}` was already marked for life (ban no. {numero}): not announcing again.",
+  "banrete_non_possibile": "You cannot ban a bot or the bot owner from the network."
 }

@@ -52,13 +52,20 @@ async def _canale_avvisi(guild: discord.Guild):
 
 
 async def _avvisa(guild: discord.Guild, membro: discord.Member, esito: Esito, lingua: str) -> None:
+    chiave = "secacc_avviso_ban" if esito.azione == AZIONE_BAN else "secacc_avviso_quarantena"
+    testo = t(chiave, lingua, mention=membro.mention, id=membro.id, altro=esito.altro_user_id, numero=esito.numero)
+    from core import avvisi_giocatore
+
+    try:  # D190 §8: il segnale resta nello storico del giocatore, per admin e moderatori
+        await avvisi_giocatore.registra(guild.id, membro.id, avvisi_giocatore.FONTE_SECONDO_ACCOUNT, testo, bot_id=guild.me.id, lingua=lingua)
+    except Exception as errore:
+        logger.warning("Avviso nello storico non scritto nel server %s (%s).", guild.id, type(errore).__name__)
     canale = await _canale_avvisi(guild)
     if canale is None:
         return
-    chiave = "secacc_avviso_ban" if esito.azione == AZIONE_BAN else "secacc_avviso_quarantena"
     embed = discord.Embed(
         title=t("secacc_titolo", lingua),
-        description=t(chiave, lingua, mention=membro.mention, id=membro.id, altro=esito.altro_user_id, numero=esito.numero)[:4096],
+        description=testo[:4096],
         color=discord.Color.red() if esito.azione == AZIONE_BAN else discord.Color.orange(),
     )
     try:
