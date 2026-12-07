@@ -2388,3 +2388,10 @@ con le sue opzioni (`DSK-COMANDI`).
   anticheat, nel repository solo dati di rilevamento, mai il firmware né modi per aggirare altri anticheat.
 - Fasi: A dal lato del PC (scatola nera, confronto col dispositivo vero), B la scheda (flash, bitstream se non
   cifrato), C prova dei controlli. Piano in `ac_driver/docs/LABORATORIO_DMA.md`.
+
+## D192 — AC: si cerca la scheda, non il firmware, 07/12/2026, richiesta dell'owner
+- I firmware DMA privati cambiano per ogni lotto: i controlli si basano su ciò che tutte le FPGA hanno in comune
+  (blocco PCIe Xilinx serie 7, Gen2 x1, logica FPGA, funzione che non lavora, DMA fuori dall'IOMMU, letture di
+  memoria in ingresso per porta). Elenchi di firmware e ID solo come aiuto in più.
+- In laboratorio prima la ricerca alla cieca (lo scanner trova da solo il dispositivo falso), poi il confronto.
+  Misure a scheda ferma e a scheda attiva (controllo lanciato dal secondo PC). Niente giochi aperti.
