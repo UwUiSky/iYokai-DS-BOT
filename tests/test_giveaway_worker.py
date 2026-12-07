@@ -41,6 +41,9 @@ class _FakeGuild:
     def get_channel_or_thread(self, channel_id: int):
         return self._channel
 
+    def get_member(self, user_id: int):
+        return object()  # tutti ancora nel server
+
     async def fetch_channel(self, channel_id: int):
         # Non in memoria e non più su Discord: canale sparito.
         raise discord.NotFound(response=_FakeHttpResponse(), message="canale sparito")

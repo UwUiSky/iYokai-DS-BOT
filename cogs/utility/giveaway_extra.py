@@ -19,7 +19,7 @@ from discord.ext import commands
 from core.command_access import Livello, puo_usare
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
-from core.giveaway_fine import concludi
+from core.giveaway_fine import concludi, estrai_tra_i_presenti
 from core.giveaway_immagine import conserva_allegato, file_annuncio
 from core.giveaway_logic import (
     MAX_BOTTONE_TESTO,
@@ -484,7 +484,7 @@ class GiveawayExtraCog(CogConGruppi, commands.Cog):
         await interaction.response.defer(ephemeral=True)
         vincitori_letti = await giveaway_repo.get_vincitori(giveaway.id)
         candidati = await giveaway_repo.get_entries_ripescabili(giveaway.id)
-        nuovi = pick_winners_pesati(candidati, giveaway.winners_count, random.Random())
+        nuovi = await estrai_tra_i_presenti(interaction.guild, candidati, giveaway.winners_count, random.Random())
         if not nuovi:
             await interaction.followup.send(await testo_per(interaction, "giveaway_nessuno_da_ripescare"))
             return

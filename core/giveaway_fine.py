@@ -14,7 +14,7 @@ import logging
 import discord
 
 from core.moderation_shadowban import add_roles_se_libero
-from core.giveaway_logic import riempi
+from core.giveaway_logic import pick_winners_pesati, riempi
 from core.i18n import t
 from core.role_safety import check_role_assignable
 
@@ -41,6 +41,25 @@ async def _membro(guild, user_id: int):
         return await guild.fetch_member(user_id)
     except discord.HTTPException:
         return None
+
+
+async def estrai_tra_i_presenti(guild, partecipanti: list[tuple[int, int]], quanti: int, rng) -> list[int]:
+    """Estrae i vincitori ma salta chi è uscito dal server (le iscrizioni restano): chi manca si sostituisce
+    con un'altra estrazione. Un errore di rete non esclude nessuno."""
+    urna = list(partecipanti)
+    vincitori: list[int] = []
+    while urna and len(vincitori) < quanti:
+        for uid in pick_winners_pesati(urna, quanti - len(vincitori), rng):
+            urna = [(u, b) for u, b in urna if u != uid]
+            try:
+                presente = guild is None or guild.get_member(uid) is not None or await guild.fetch_member(uid) is not None
+            except discord.NotFound:
+                presente = False
+            except discord.HTTPException:
+                presente = True
+            if presente:
+                vincitori.append(uid)
+    return vincitori
 
 
 async def dai_ruolo_premio(guild, giveaway, vincitori: list[int]) -> tuple[int, int]:

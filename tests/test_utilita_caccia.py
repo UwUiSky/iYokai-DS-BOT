@@ -312,3 +312,41 @@ async def test_due_riestrazioni_insieme_ne_vale_una_sola(clean_db):
     assert await repo.segna_vincitori(gid, [3], vincitori_letti=letti) is True
     assert await repo.segna_vincitori(gid, [4], vincitori_letti=letti) is False  # la seconda arriva tardi
     assert await repo.get_vincitori(gid) == [3]
+
+
+# ------------------------------------------------------------------ plausibile: vincitore uscito dal server
+@pytest.mark.asyncio
+async def test_estrazione_salta_chi_e_uscito_dal_server():
+    import random
+
+    from core.giveaway_fine import estrai_tra_i_presenti
+
+    presenti = {1, 2, 3}
+    guild = MagicMock()
+    guild.get_member = MagicMock(side_effect=lambda uid: object() if uid in presenti else None)
+
+    async def fetch(uid):
+        raise discord.NotFound(MagicMock(status=404, reason="x"), "uscito")
+
+    guild.fetch_member = fetch
+    entries = [(1, 1), (2, 1), (3, 1), (8, 5), (9, 5)]  # 8 e 9 sono usciti e pesano di più
+    for seme in range(20):
+        vincitori = await estrai_tra_i_presenti(guild, entries, 2, random.Random(seme))
+        assert set(vincitori) <= presenti and len(vincitori) == 2
+    assert len(await estrai_tra_i_presenti(guild, entries, 5, random.Random(1))) == 3  # non c'è altro
+
+
+@pytest.mark.asyncio
+async def test_estrazione_con_errore_di_rete_non_esclude():
+    import random
+
+    from core.giveaway_fine import estrai_tra_i_presenti
+
+    guild = MagicMock()
+    guild.get_member = MagicMock(return_value=None)
+
+    async def fetch(uid):
+        raise discord.HTTPException(MagicMock(status=500, reason="x"), "boh")
+
+    guild.fetch_member = fetch
+    assert await estrai_tra_i_presenti(guild, [(1, 1)], 1, random.Random(1)) == [1]
