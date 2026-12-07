@@ -28,9 +28,9 @@
 </form>
 {% if anteprima %}
 <h2>{{ t('pw_editor_benvenuto_anteprima_2') }}</h2>
-<div class="carta" style="border-left:4px solid {{ anteprima.colore }}">
+<div class="carta con-barra"><svg class="barra-colore" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><rect width="1" height="1" fill="{{ anteprima.colore }}"/></svg>
   {% if anteprima.titolo %}<strong>{{ anteprima.titolo }}</strong>{% endif %}
-  {% if anteprima.descrizione %}<p style="white-space:pre-wrap">{{ anteprima.descrizione }}</p>{% endif %}
+  {% if anteprima.descrizione %}<p class="msg">{{ anteprima.descrizione }}</p>{% endif %}
   {% for n, v, i in anteprima.campi %}<p><strong>{{ n }}</strong><br>{{ v }}</p>{% endfor %}
   {% if anteprima.immagine %}<p class="tenue">{{ t('pw_editor_embed_immagine_anteprima_immagine', anteprima_immagine=anteprima.immagine) }}</p>{% endif %}
   {% if anteprima.miniatura %}<p class="tenue">{{ t('pw_editor_embed_miniatura_anteprima_miniatura', anteprima_miniatura=anteprima.miniatura) }}</p>{% endif %}

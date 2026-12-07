@@ -20,7 +20,7 @@
 <h1>{{ clip.titolo }}</h1>
 <p class="tenue">{{ t('pw_clip_di_autore', s_autore=autore or t('pw_clip_autore_ignoto')) }}{% if clip.gioco %} · {{ t('pw_clip_gioco', s_gioco=clip.gioco) }}{% endif %}</p>
 {% if video %}
-<video controls preload="metadata" playsinline src="{{ video }}" style="max-width:100%;max-height:70vh">{{ t('pw_clip_browser') }}</video>
+<video controls preload="metadata" playsinline src="{{ video }}" class="video-clip">{{ t('pw_clip_browser') }}</video>
 {% else %}
 <p class="avviso errore">{{ t('pw_clip_non_disponibile') }}</p>
 {% endif %}
