@@ -21,6 +21,7 @@ from datetime import datetime, timezone
 from . import clip, moduli as _moduli, tornei_punteggio, tornei_registrazione
 from .clip import ErroreClip
 from .moduli import DURATE_S, ErroreModulo, GestoreModuli
+from .impostazioni import ErroreImpostazioni
 from .servizio import ErroreServizio
 from .tornei_registrazione import Archivio, Registrazione
 
@@ -124,7 +125,7 @@ class Tornei:
         self._diretta_ferma: threading.Event | None = None
         self._diretta_riprova = 0.0
         self._consensi_server: dict[str, int] = {}  # modulo -> torneo con il consenso dato al servizio
-        self._da_revocare: list[tuple[int, str]] = []
+        self._da_revocare: list[tuple[int, str]] = self._coda_salvata()  # anche quelle rimaste dall'ultima volta (uscita prima che partissero)
         self._revoca_dal: dict[tuple[int, str], float] = {}  # da quando una revoca non riesce: dopo la scadenza massima del consenso si lascia
         self._lavoro = threading.RLock()  # ffmpeg, impronte, revoche e registrazione: un filo alla volta (mai nel filo grafico)
         self._chiudi = False  # la registrazione si è spenta: ffmpeg e impronte si chiudono nel filo di lavoro (`chiudi_pendenti`)
@@ -167,7 +168,7 @@ class Tornei:
     def _spento(self, modulo: str, motivo: str) -> None:
         torneo = self._consensi_server.pop(modulo, None)
         if torneo is not None and motivo != "scaduto":
-            self._da_revocare.append((torneo, modulo))  # la persona ha spento: anche il servizio lo deve sapere (`revoca_pendenti`)
+            self._metti_in_coda((torneo, modulo))  # la persona ha spento: anche il servizio lo deve sapere (`revoca_pendenti`)
         if modulo == "registrazione":
             self._chiudi = True  # niente rete né ffmpeg qui (può essere il filo grafico): lo fa `chiudi_pendenti` in un filo di lavoro
         if modulo == "tornei":
@@ -175,6 +176,23 @@ class Tornei:
             self._ferma_diretta()
             self.proposto = self.torneo = None
             self.match, self._classifica, self.avversario_id, self.dettagli = {}, None, None, None
+
+    def _coda_salvata(self) -> list[tuple[int, str]]:
+        try:
+            return list(self.p.imp.revoche_in_coda())
+        except (AttributeError, OSError, ErroreImpostazioni):
+            return []
+
+    def _salva_coda(self) -> None:
+        try:
+            self.p.imp.imposta_revoche_in_coda(self._da_revocare)
+        except (AttributeError, OSError, ErroreImpostazioni):
+            pass  # senza disco la coda vale solo finché il programma è aperto
+
+    def _metti_in_coda(self, voce: tuple[int, str]) -> None:
+        if voce not in self._da_revocare:
+            self._da_revocare.append(voce)
+            self._salva_coda()
 
     def revoca_pendenti(self) -> int:
         """
@@ -194,6 +212,7 @@ class Tornei:
                             break  # si riprova al prossimo giro
                 self._da_revocare.pop(0)
                 self._revoca_dal.pop(voce, None)
+                self._salva_coda()
                 fatte += 1
         return fatte
 
@@ -281,7 +300,7 @@ class Tornei:
         server = epoca(risposta.get("scade_il") if isinstance(risposta, dict) else None)
         vecchio = self._consensi_server.get(modulo)
         if vecchio is not None and vecchio != torneo["id"]:
-            self._da_revocare.append((vecchio, modulo))  # il consenso del torneo lasciato non resta acceso sul servizio
+            self._metti_in_coda((vecchio, modulo))  # il consenso del torneo lasciato non resta acceso sul servizio
         self._consensi_server[modulo] = torneo["id"]
         return min(scadenza_massima, server)
 

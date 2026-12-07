@@ -492,3 +492,33 @@ def test_indirizzo_non_valido_non_cancella_il_codice(tmp_path):
     with pytest.raises(ErroreImpostazioni):
         p.configura(servizio="http://non-sicuro.example")
     assert imp.codice() == "dsk_codice_personale" and imp.leggi("servizio") == "https://vecchio.example"
+
+
+# ---------------------------------------------------------------- voce 13: all'uscita le revoche partono (con un tempo massimo) o restano salvate
+def test_la_coda_delle_revoche_si_salva_e_riparte_al_prossimo_avvio(tmp_path):
+    servizio, t = _amb(tmp_path)
+    t.scegli_torneo(5); t.conferma_torneo("v7")
+    t.spegni("tornei")
+    assert t.p.imp.revoche_in_coda() == [(5, "tornei")]
+    # il programma si chiude senza aver mandato la revoca; al prossimo avvio un Tornei nuovo la ritrova
+    nuovo = Tornei(t.p, GestoreModuli(lambda: ORA), lambda: ORA)
+    assert nuovo._da_revocare == [(5, "tornei")] and nuovo.in_sospeso()
+    assert nuovo.revoca_pendenti() == 1 and servizio.revocati == [(5, "tornei")]
+    assert t.p.imp.revoche_in_coda() == []
+
+
+def test_coda_delle_revoche_rovinata_si_ignora(tmp_path):
+    imp = Impostazioni(tmp_path, None)
+    (tmp_path / "impostazioni.json").write_text(json.dumps({"revoche_in_coda": [[5, "tornei"], ["x", "y"], [6, "altro"], "storto", [7, "registrazione"]] + [[i, "tornei"] for i in range(100, 160)]}))
+    coda = imp.revoche_in_coda()
+    assert coda[:2] == [(5, "tornei"), (7, "registrazione")] and len(coda) <= 20
+
+
+def test_revoche_gia_in_coda_non_si_duplicano(tmp_path):
+    servizio, t = _amb(tmp_path)
+    t.scegli_torneo(5); t.conferma_torneo("v7")
+    t.spegni("tornei")
+    t._da_revocare.clear()
+    t._metti_in_coda((5, "tornei"))
+    t._metti_in_coda((5, "tornei"))
+    assert t._da_revocare == [(5, "tornei")]

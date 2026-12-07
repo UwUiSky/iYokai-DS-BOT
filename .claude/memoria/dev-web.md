@@ -1,7 +1,7 @@
 # Memoria di dev-web
 
 ## In corso
-DK1 (#178, ramo `fix/desktop-caccia`, db `iyokai_wdesk`): voci 1-12 fatte. Prossimo: voce 13 (uscita: revoche in coda mandate con tempo massimo, altrimenti salvate in impostazioni e riprese all'avvio), 14 (vista web: navigazione limitata all'host).
+DK1 (#178, ramo `fix/desktop-caccia`, db `iyokai_wdesk`): voci 1-13 fatte. Prossimo: voce 14 (vista web integrata gui/lettore.py: navigazione solo sull'host del pannello, il resto nel browser di sistema), poi DSK-CACCIA in VERIFICA_LIVE, memoria finale, rapporto.
 WB1 (#177, ramo `fix/pannello-caccia`, db `iyokai_wweb`): voci 1-9 fatte e pubblicate (ultimo commit 3cc98745), smoke da fare, prova in `WEB-CACCIA`. Niente in sospeso; voci 10-12 della caccia stanno in #175.
 
 ## Aggiornata (ultima)

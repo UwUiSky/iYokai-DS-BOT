@@ -29,6 +29,7 @@ _ID = re.compile(r"^\d{15,25}$")
 LINGUE = ("it", "en-US", "de", "es-ES", "fr", "ja", "ko", "ru", "uk", "zh-CN")  # le 10 lingue del bot
 TEMI = ("sistema", "chiaro", "scuro")
 VISTA_VALIDA_S = 14 * 86400  # quanto vale la «ultima versione vista» di un canale (contro i manifesti rimandati)
+MAX_REVOCHE_IN_CODA = 20
 MAX_LETTI = 500  # quanti avvisi letti si ricordano (i più recenti)
 # `clip` (clip rapida) e `salienti` (momenti salienti) si registrano solo mentre il buffer è acceso: F10 e F11 senza modificatori.
 TASTI_PREDEFINITI = {"apri": "Ctrl+Alt+I", "traduci": "Ctrl+Alt+T", "clip": "F10", "salienti": "F11"}
@@ -379,6 +380,20 @@ class Impostazioni:
             viste = dict(viste) if isinstance(viste, dict) else {}
             viste[canale] = {"versione": versione, "il": int(self._ora())}
             self._cambia({"ultima_versione_vista": viste})
+
+    def revoche_in_coda(self) -> list[tuple[int, str]]:
+        """Le revoche del consenso ai tornei non ancora arrivate al servizio (il programma si è chiuso prima): `(torneo, modulo)`. Mai lo stato dei moduli."""
+        valore = self._dati().get("revoche_in_coda")
+        fuori: list[tuple[int, str]] = []
+        for voce in valore if isinstance(valore, list) else []:
+            if isinstance(voce, (list, tuple)) and len(voce) == 2 and type(voce[0]) is int and voce[0] >= 0 and voce[1] in ("tornei", "registrazione"):
+                if (voce[0], voce[1]) not in fuori:
+                    fuori.append((voce[0], voce[1]))
+        return fuori[:MAX_REVOCHE_IN_CODA]
+
+    @_scrive
+    def imposta_revoche_in_coda(self, voci) -> None:
+        self._cambia({"revoche_in_coda": [[int(t), str(m)] for t, m in list(voci)[:MAX_REVOCHE_IN_CODA]]})
 
     def letti(self) -> set[int]:
         """I numeri degli avvisi segnati come letti su questo PC."""
