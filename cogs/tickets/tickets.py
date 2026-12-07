@@ -182,6 +182,8 @@ PRIORITY_EMOJI = {"normal": "🟢", "high": "🟠", "urgent": "🔴"}
 MAX_MOTIVO_CHIUSURA = 500
 # TKT-058: quanti ticket chiude in una volta /admin-ticket chiudi-tutti (ognuno ha il suo transcript).
 MAX_CHIUSURA_DI_MASSA = 25
+# Il token di un'interazione dura 15 minuti: oltre i 14 gli avvisi vanno nel canale (#175).
+SCADENZA_TOKEN_SECONDI = 14 * 60
 
 # Il nome di un canale Discord va da 1 a 100 caratteri (LIM-3).
 MAX_CHANNEL_NAME_LENGTH = 100
@@ -4055,8 +4057,25 @@ class TicketsCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer(ephemeral=True)
         guild = interaction.guild
+        inizio = time.monotonic()
         chiusi = 0
         falliti = 0
+
+        async def avvisa(testo: str) -> None:
+            # Col token finché vale; dopo, un messaggio normale nel canale (solo chi ha lanciato è citato).
+            if time.monotonic() - inizio <= SCADENZA_TOKEN_SECONDI:
+                await interaction.followup.send(testo, ephemeral=True)
+            elif interaction.channel is not None:
+                try:
+                    await interaction.channel.send(
+                        f"{interaction.user.mention} {testo}"[:2000],
+                        allowed_mentions=discord.AllowedMentions(
+                            everyone=False, roles=False, users=[interaction.user]
+                        ),
+                    )
+                except discord.HTTPException:
+                    logger.warning("Chiusura di massa: avviso non recapitato nel canale.")
+
         for ticket in await ticket_repo.list_open_tickets(guild.id, MAX_CHIUSURA_DI_MASSA):
             channel = guild.get_channel_or_thread(ticket.channel_id)
             if channel is None:
@@ -4086,14 +4105,14 @@ class TicketsCog(CogConGruppi, commands.Cog):
                 chiusi += 1
                 if chiusi % 5 == 0:
                     # Ogni transcript richiede tempo: un messaggio ogni 5 tiene informato chi ha lanciato il comando.
-                    await interaction.followup.send(await testo_per(interaction, "tickets_chiusi_finora_ticket", chiusi=chiusi), ephemeral=True)
+                    await avvisa(await testo_per(interaction, "tickets_chiusi_finora_ticket", chiusi=chiusi))
         restanti = await ticket_repo.count_open_tickets(guild.id)
         testo = await testo_per(interaction, "tickets_chiusi_n", chiusi=chiusi)
         if falliti:
             testo += await testo_per(interaction, "tickets_chiusi_falliti", falliti=falliti)
         if restanti:
             testo += await testo_per(interaction, "tickets_chiusi_restanti", restanti=restanti)
-        await interaction.followup.send(testo, ephemeral=True)
+        await avvisa(testo)
 
     @commands.Cog.listener()
     async def on_member_remove(self, member: discord.Member) -> None:

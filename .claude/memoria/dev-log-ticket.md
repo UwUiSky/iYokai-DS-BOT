@@ -6,7 +6,7 @@
 10-17/11/2026 · giri r152img (0304), r160 (D74 parti 1-3), r18ticket (0526, 0534), r10logt (0300-0302): vedi sotto e git log.
 
 ## In corso
-- P3_175 (ramo fix/ticket-plausibili, wt-ticket-plausibili, DB iyokai_wtkt): voci 1 (vocali move/mute) e 2 (esporta a pagine, tetto 10 file, DM dopo 14 min) FATTE; prossime: 3 chiudi-tutti, 4 (#10 defer in esegui_close, #12 on_member_remove try/except per ticket). Previsione: 5 voci.
+- P3_175 (ramo fix/ticket-plausibili, wt-ticket-plausibili, DB iyokai_wtkt): voci 1 (vocali), 2 (esporta), 3 (chiudi-tutti, canale dopo 14 min) FATTE; prossima: 4 (#10 defer in esegui_close, #12 on_member_remove try/except per ticket). Previsione: 5 voci.
 - r2log (ramo feat/r2log, wt-119, DB iyokai_w119, migrazioni 0710-0719, usate 0710 e 0711) #119: FATTO (4 blocchi, vedi git log): LOG-001..004, 010, 011, 014, 015, 016, 018..020, 025, 026, 028. Resta solo: smoke dall'orchestratore, prova live (VERIFICA_LIVE «giro r2log»), COMMAND_LIST rigenerata. Aperto: timeout di Discord che scade da solo non lascia riga (serve un timer nella moderazione); il benvenuto non passa dal router.
 - Precedenti, smoke da fare e prove live in VERIFICA_LIVE: r160 parti 2b-3 (allegati sicuri D74, conversioni, `/admin-log webhook` a nome utente), r152img (D61, download allegati), r18ticket (T4 autochiusura, thread privati).
 
