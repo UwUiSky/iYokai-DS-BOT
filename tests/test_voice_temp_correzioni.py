@@ -221,7 +221,13 @@ async def test_gli_altri_comandi_di_gestione_gestiscono_l_errore_di_discord(coma
 # ====================================================================
 # M 7.4 — /voice transfer sposta i permessi del canale (BUG-18)
 # ====================================================================
-PERMESSI_DEL_PROPRIETARIO = ("manage_channels", "move_members", "mute_members")
+PERMESSI_DEL_PROPRIETARIO = ("manage_channels",)
+
+
+def test_il_proprietario_non_puo_scollegare_ne_silenziare_dal_client():
+    """Plausibile #8: move/mute sul canale gli farebbero scollegare i moderatori (aggira _puo_espellere)."""
+    assert not set(modulo.OWNER_PERMISSIONS) & {"move_members", "mute_members", "deafen_members"}
+    assert not discord.PermissionOverwrite(**modulo.OWNER_PERMISSIONS).move_members
 
 
 async def _trasferisci(scena, chi, a_chi):

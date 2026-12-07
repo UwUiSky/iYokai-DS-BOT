@@ -104,8 +104,9 @@ GENERATORI_EXTRA_MAX = 5
 MAX_CHANNEL_NAME_LENGTH = 100
 
 # I permessi che il proprietario ha sul suo canale. /vocali transfer li
-# sposta al nuovo proprietario.
-OWNER_PERMISSIONS = {"manage_channels": True, "move_members": True, "mute_members": True}
+# sposta al nuovo proprietario. Niente «sposta» e «silenzia»: dal client
+# scollegherebbe anche i moderatori, che /vocali kick protegge.
+OWNER_PERMISSIONS = {"manage_channels": True}
 
 
 # SPEC.md §12.5: selezione piattaforma, SOLO informativa (nessun
