@@ -2294,10 +2294,12 @@ async def _connetti_lavalink_in_background(bot: commands.Bot) -> None:
         # Lavalink caduto o riavviato: wavelink smette dopo i suoi tentativi e questo evento
         # lo fa ripartire da solo (C7). Il controllo periodico fa da rete di sicurezza.
         ascolta(bot, gestore.su_nodo_disconnesso, "on_wavelink_node_disconnected")
+        ascolta(bot, gestore.su_nodo_pronto, "on_wavelink_node_ready")
         for worker in getattr(flotta, "worker_bots", []):
             gestore.avvia(worker, chiave_del_bot(worker))
             ascolta(worker, functools.partial(_su_voce_del_worker, flotta, worker), "on_voice_state_update")
             ascolta(worker, gestore.su_nodo_disconnesso, "on_wavelink_node_disconnected")
+            ascolta(worker, gestore.su_nodo_pronto, "on_wavelink_node_ready")
         bot.music_giri = avvia_sorveglianza(bot, gestore, flotta)
         await avvisa_se_manca_il_nodo_locale(gestore, task_principale)
     except Exception:

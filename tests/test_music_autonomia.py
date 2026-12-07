@@ -249,3 +249,56 @@ def test_cricchetto_il_player_non_rilascia_gli_slot_a_mano_nei_rami():
             assert not chiamate, f"rilascio a mano in _play_nel_canale, righe {chiamate}"
             return
     raise AssertionError("_play_nel_canale non trovata")
+
+
+# ---------------------------------------------------------------- #175 voce 10: Lavalink riavviato senza ripresa
+
+
+def _nodo_con_player(stato=wavelink.NodeStatus.CONNECTED):
+    nodo = SimpleNamespace(identifier="x@main", status=stato)
+    p1, p2 = SimpleNamespace(disconnect=AsyncMock()), SimpleNamespace(disconnect=AsyncMock(side_effect=RuntimeError("giu")))
+    nodo.players = {1: p1, 2: p2}
+    return nodo, p1, p2
+
+
+async def test_nodo_pronto_senza_ripresa_stacca_i_player_del_nodo():
+    g = _gestore({"su": True})
+    nodo, p1, p2 = _nodo_con_player()
+    g._client_di_nodo[nodo.identifier] = _Client()
+    await g.su_nodo_pronto(SimpleNamespace(node=nodo, resumed=False, session_id="s"))
+    p1.disconnect.assert_awaited_once()
+    p2.disconnect.assert_awaited_once()  # un errore su uno non ferma gli altri
+
+
+async def test_nodo_pronto_con_ripresa_non_tocca_i_player():
+    g = _gestore({"su": True})
+    nodo, p1, _ = _nodo_con_player()
+    g._client_di_nodo[nodo.identifier] = _Client()
+    await g.su_nodo_pronto(SimpleNamespace(node=nodo, resumed=True, session_id="s"))
+    p1.disconnect.assert_not_awaited()
+
+
+async def test_nodo_pronto_di_un_nodo_non_nostro_non_tocca_nulla():
+    g = _gestore({"su": True})
+    nodo, p1, _ = _nodo_con_player()
+    await g.su_nodo_pronto(SimpleNamespace(node=nodo, resumed=False, session_id="s"))
+    p1.disconnect.assert_not_awaited()
+
+
+async def test_nodo_disconnesso_per_sempre_stacca_i_player(monkeypatch):
+    monkeypatch.setattr(music_nodes, "RIPARTENZA_DOPO_CADUTA", 60.0)
+    g = _gestore({"su": True})
+    nodo, p1, p2 = _nodo_con_player(wavelink.NodeStatus.DISCONNECTED)
+    g._client_di_nodo[nodo.identifier] = _Client()
+    with patch.object(MusicNodeManager, "_lancia", new=MagicMock()):
+        await g.su_nodo_disconnesso(SimpleNamespace(node=nodo))
+    p1.disconnect.assert_awaited_once()
+    p2.disconnect.assert_awaited_once()
+
+
+async def test_nodo_che_riprova_da_solo_non_stacca_i_player():
+    g = _gestore({"su": True})
+    nodo, p1, _ = _nodo_con_player(wavelink.NodeStatus.CONNECTING)
+    g._client_di_nodo[nodo.identifier] = _Client()
+    await g.su_nodo_disconnesso(SimpleNamespace(node=nodo))
+    p1.disconnect.assert_not_awaited()

@@ -164,8 +164,9 @@ class MusicNodeManager:
         Evento `on_wavelink_node_disconnected` (wavelink 3.x): arriva anche quando il nodo ha solo perso la
         connessione e wavelink la sta riprovando da solo (stato CONNECTING: non si tocca). Se invece wavelink ha
         finito i suoi tentativi il nodo resta DISCONNECTED per sempre: qui lo si ricollega con pause crescenti.
-        I player che c'erano su quel nodo sono scollegati: gli slot li libera il controllo periodico
-        (`MusicFleet.libera_slot_persi`).
+        I player che c'erano su quel nodo restano in vocale muti: qui si staccano (`_stacca_player`). Lo slot
+        lo libera l'ascoltatore di voce del worker (`handle_worker_voice_update`); il controllo periodico
+        (`MusicFleet.libera_slot_persi`) fa da rete di sicurezza.
         """
         nodo = payload.node
         client = self._client_di_nodo.get(nodo.identifier)
@@ -173,11 +174,32 @@ class MusicNodeManager:
             return  # un nodo che non è nostro
         if nodo.status is not wavelink.NodeStatus.DISCONNECTED:
             return  # wavelink lo sta ancora riprovando (CONNECTING) o è già tornato
+        await self._stacca_player(nodo)
         attivo = self._task_di_nodo.get(nodo.identifier)
         if attivo is not None and not attivo.done():
             return  # lo sta già riprovando il nostro ciclo
         logger.warning("Nodo Lavalink %s caduto: provo a ricollegarlo da solo.", nodo.identifier)
         self._lancia(client, nodo, pausa_iniziale=RIPARTENZA_DOPO_CADUTA)
+
+    async def su_nodo_pronto(self, payload) -> None:
+        """
+        Evento `on_wavelink_node_ready`: se la sessione non è stata ripresa (Lavalink riavviato) i player che
+        c'erano sono morti lato Lavalink: si staccano, così lo slot si libera e niente resta muto in vocale.
+        """
+        if getattr(payload, "resumed", True):
+            return
+        nodo = payload.node
+        if nodo.identifier not in self._client_di_nodo:
+            return  # un nodo che non è nostro
+        await self._stacca_player(nodo)
+
+    async def _stacca_player(self, nodo) -> None:
+        """Disconnette ogni player del nodo; un errore su uno non ferma gli altri."""
+        for player in list((getattr(nodo, "players", {}) or {}).values()):
+            try:
+                await player.disconnect()
+            except Exception:
+                logger.warning("Player su nodo %s non staccato.", nodo.identifier, exc_info=True)
 
     def riparti_nodi_caduti(self) -> int:
         """
