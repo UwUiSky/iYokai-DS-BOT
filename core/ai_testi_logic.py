@@ -67,6 +67,11 @@ def riconosci_lingua(testo: str, predefinita: str = "it") -> str:
     return migliore if punteggi[migliore] > 0 else predefinita
 
 
+def chiave_libreria(tema: str, lingua: str = "it") -> str:
+    """Il tema con cui si cerca e si salva in libreria: l'italiano resta com'è, le altre lingue hanno la loro libreria (D175)."""
+    return tema if not lingua or lingua == "it" else f"{tema}@{lingua}"
+
+
 def nome_lingua(codice: str) -> str:
     return LINGUE.get(codice, codice)
 
@@ -96,32 +101,32 @@ def interruttore_di(funzione: str) -> str | None:
 
 
 ISTRUZIONI: dict[str, str] = {
-    "scrivi": "Scrivi il testo che la persona chiede (una poesia, una spiegazione, una risposta) in modo chiaro, "
-    "in meno di 1500 caratteri. Non dare consigli medici o legali e non scrivere contenuti vietati da Discord.",
-    "chiedi": "Aiuta l'utente a usare il bot. Usa SOLO i comandi dell'elenco. Proponi al massimo 3 comandi, "
-    "ognuno su una riga che comincia con il percorso esatto tra barre, es. /mod-sanzioni timeout. Se la richiesta "
-    "è un'azione (es. 'metti in timeout Mario 10 minuti'), indica il comando e i valori da inserire.",
-    "riassumi": "Riassumi la conversazione in punti brevi (al massimo 10). Non citare dati personali.",
-    "traduci": "Traduci il testo nella lingua richiesta. Rispondi solo con la traduzione.",
-    "spiega": "Spiega il messaggio in parole semplici, in poche righe.",
-    "menzione": "Rispondi come l'assistente del server, in modo amichevole e breve.",
-    "personaggio": "Interpreta il personaggio descritto qui sotto. Resta nel personaggio, risposte brevi.",
-    "stile": "Scrivi un messaggio nuovo sull'argomento dato, imitando lo stile dei messaggi di esempio "
-    "(lessico, lunghezza, punteggiatura, emoji). Non copiare frasi intere.",
-    "moderazione": "Valuta se il messaggio viola le regole comuni di Discord (insulti, odio, minacce, spam, "
-    "contenuti sessuali). Rispondi SOLO con JSON: {\"violazione\": true|false, \"motivo\": \"...\", "
+    "scrivi": "Write the text the person asks for (a poem, an explanation, an answer) clearly, "
+    "in fewer than 1500 characters. Give no medical or legal advice and write nothing that Discord forbids.",
+    "chiedi": "Help the user use the bot. Use ONLY the commands in the list. Suggest at most 3 commands, "
+    "each on its own line that starts with the exact path after a slash, e.g. /mod-sanzioni timeout. If the request "
+    "is an action (e.g. 'time out Mario for 10 minutes'), name the command and the values to enter.",
+    "riassumi": "Summarize the conversation in short points (at most 10). Do not quote personal data.",
+    "traduci": "Translate the text into the requested language. Reply with the translation only.",
+    "spiega": "Explain the message in simple words, in a few lines.",
+    "menzione": "Answer as the server's assistant, in a friendly and brief way.",
+    "personaggio": "Play the character described below. Stay in character, with short replies.",
+    "stile": "Write a new message about the given topic, imitating the style of the sample messages "
+    "(vocabulary, length, punctuation, emoji). Do not copy whole sentences.",
+    "moderazione": "Judge whether the message breaks Discord's common rules (insults, hate, threats, spam, "
+    "sexual content). Reply ONLY with JSON: {\"violazione\": true|false, \"motivo\": \"...\", "
     "\"gravita\": 1-5}.",
-    "ticket_bozza": "Scrivi una bozza di risposta dello staff al ticket, cortese e concreta. Usa la base di "
-    "conoscenza se pertinente. Lo staff la rivedrà prima di inviarla.",
-    "ticket_utente": "Rispondi alla domanda dell'utente nel ticket usando solo la base di conoscenza. Se non sai, "
-    "dì che lo staff risponderà a breve.",
-    "ticket_riassunto": "Riassumi la conversazione del ticket per lo staff in al massimo 6 righe: il problema, cosa è "
-    "stato fatto, com'è finita. Non inventare nulla e non ripetere dati personali.",
-    "ticket_smista": "Classifica il ticket. Rispondi SOLO con JSON: {\"categoria\": \"...\", \"urgenza\": 1-5, "
+    "ticket_bozza": "Write a draft of the staff's reply to the ticket, polite and concrete. Use the knowledge "
+    "base if relevant. The staff will review it before sending.",
+    "ticket_utente": "Answer the user's question in the ticket using only the knowledge base. If you do not know, "
+    "say that the staff will reply shortly.",
+    "ticket_riassunto": "Summarize the ticket conversation for the staff in at most 6 lines: the problem, what was "
+    "done, how it ended. Invent nothing and do not repeat personal data.",
+    "ticket_smista": "Classify the ticket. Reply ONLY with JSON: {\"categoria\": \"...\", \"urgenza\": 1-5, "
     "\"ruolo\": \"moderatore\"|\"amministratore\"}.",
-    "costruisci": "Proponi la struttura di un server Discord. Rispondi SOLO con JSON: {\"ruoli\": [\"nome\"], "
+    "costruisci": "Propose the structure of a Discord server. Reply ONLY with JSON: {\"ruoli\": [\"name\"], "
     "\"categorie\": [{\"nome\": \"...\", \"canali\": [{\"nome\": \"...\", \"tipo\": \"testo\"|\"voce\"}]}]}. "
-    "Al massimo 10 ruoli, 6 categorie, 25 canali in tutto.",
+    "At most 10 roles, 6 categories, 25 channels in all. \"testo\" means a text channel, \"voce\" a voice channel.",
     "immagina": "",
 }
 

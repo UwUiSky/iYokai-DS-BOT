@@ -32,7 +32,7 @@ MAX_PERSONAGGI = 25
 
 
 def scheda_personaggio(p: Personaggio) -> str:
-    parti = [f"Nome: {p.nome}", f"Biografia: {p.biografia}", f"Tratti: {p.tratti}", f"Gusti: {p.gusti}", f"Fatti: {p.fatti}"]
+    parti = [f"Name: {p.nome}", f"Biography: {p.biografia}", f"Traits: {p.tratti}", f"Likes: {p.gusti}", f"Facts: {p.fatti}"]
     return "\n".join(x for x in parti if not x.endswith(": "))
 
 
@@ -81,7 +81,7 @@ class AiLoreCog(CogConGruppi, commands.Cog):
         await interaction.response.defer(ephemeral=True)
         risposta, locale = await chiedi(richiesta_da(
             interaction, "lore", "testo", argomento,
-            istruzioni="Scrivi una breve scheda di lore (max 120 parole) sull'argomento, coerente con l'ambientazione.",
+            istruzioni="Write a short lore sheet (max 120 words) on the topic, consistent with the setting.",
             lingua=riconosci_lingua(argomento),
         ))
         if risposta is None:

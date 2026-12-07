@@ -12,7 +12,8 @@ Funzioni coperte: SPEC §25.97, §25.98
 
 from __future__ import annotations
 
-from core.ai_testi_logic import LINGUE, estrai_json, nome_lingua, riconosci_lingua
+from core.ai_guardrail_logic import nome_lingua_en
+from core.ai_testi_logic import LINGUE, estrai_json, riconosci_lingua
 
 MAX_SCELTE = 25
 MAX_CARATTERI_RICHIESTA = 1500
@@ -25,18 +26,18 @@ SOLLECITO_LOCALE: dict[str, str] = {
 }
 
 ISTRUZIONI_TRADUCI = (
-    "Traduci in {lingua} il messaggio di un bot di Discord. Lascia identici i segnaposto tra parentesi graffe. "
-    "Rispondi solo con la traduzione."
+    "Translate into {lingua} a message from a Discord bot. Leave the placeholders in curly braces unchanged. "
+    "Reply with the translation only."
 )
 ISTRUZIONI_SCEGLI = (
-    "Sei lo smistamento dei ticket. Ecco le risposte approvate dallo staff (numero, titolo, parole chiave):\n"
-    "{elenco}\nScegli quella che risponde alla richiesta dell'utente. Rispondi SOLO con JSON "
-    '{{"numero": N}}; usa 0 se nessuna risponde davvero.'
+    "You route tickets. Here are the answers approved by the staff (number, title, keywords):\n"
+    "{elenco}\nPick the one that answers the user's request. Reply ONLY with JSON "
+    '{{"numero": N}}; use 0 if none really answers.'
 )
 ISTRUZIONI_RUOLO = (
-    "Leggi la richiesta di un ticket. Serve un moderatore (comportamento di utenti, segnalazioni, sanzioni) "
-    "o un amministratore (configurazione, ruoli, acquisti, collaborazioni, permessi)? Rispondi SOLO con JSON "
-    '{"ruolo": "moderatore"} oppure {"ruolo": "amministratore"}; {"ruolo": "staff"} se non è chiaro.'
+    "Read a ticket request. Does it need a moderator (user behavior, reports, sanctions) "
+    "or an administrator (configuration, roles, purchases, partnerships, permissions)? Reply ONLY with JSON "
+    '{"ruolo": "moderatore"} or {"ruolo": "amministratore"}; {"ruolo": "staff"} if it is unclear.'
 )
 
 
@@ -54,7 +55,7 @@ def sollecito_locale(lingua: str) -> str:
 
 
 def istruzioni_traduzione(lingua: str) -> str:
-    return ISTRUZIONI_TRADUCI.format(lingua=nome_lingua(lingua))
+    return ISTRUZIONI_TRADUCI.format(lingua=nome_lingua_en(lingua))
 
 
 def traduzione_valida(originale: str, tradotto: str | None) -> str | None:

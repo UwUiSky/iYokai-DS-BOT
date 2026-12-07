@@ -23,7 +23,7 @@ import discord
 
 from core import i18n, motivi_salvati
 from core.ai_servizio import AINonDisponibile, RichiestaAI, servizio_ai
-from core.ai_testi_logic import nome_lingua
+from core.ai_guardrail_logic import nome_lingua_en
 from core.percorsi_comandi import sostituisci_percorsi
 from core.bounded_cache import BoundedCache
 from core.ui_base import BaseView
@@ -176,9 +176,9 @@ def lingua_del_bot(codice: str | None) -> str | None:
 
 # ---------------------------------------------------------------- AI
 ISTRUZIONI_AI = (
-    "Traduci in {lingua} ogni testo dell'elenco JSON. Lascia identici menzioni (<@...>, <#...>, <@&...>), numeri, "
-    "link, emoji e codici tra apici inversi. Rispondi SOLO con un array JSON di stringhe, della stessa lunghezza "
-    "e nello stesso ordine dell'elenco."
+    "Translate into {lingua} every text in the JSON list. Leave mentions (<@...>, <#...>, <@&...>), numbers, "
+    "links, emoji and codes in backticks unchanged. Reply ONLY with a JSON array of strings, of the same length "
+    "and in the same order as the list."
 )
 
 
@@ -206,7 +206,7 @@ async def traduci_con_ai(interaction: discord.Interaction, testi: list[str], cod
     risposta = await servizio_ai().richiedi(RichiestaAI(
         user_id=interaction.user.id, funzione="traduci", tipo="traduzione", testo=elenco,
         guild_id=interaction.guild_id, channel_id=interaction.channel_id,
-        istruzioni=ISTRUZIONI_AI.format(lingua=f"{nome_lingua(codice)} ({codice})"), messaggi_utenti=True,
+        istruzioni=ISTRUZIONI_AI.format(lingua=f"{nome_lingua_en(codice)} ({codice})"), messaggi_utenti=True,
     ))
     risultato = leggi_traduzioni(risposta.testo, len(testi))
     if risultato is None:

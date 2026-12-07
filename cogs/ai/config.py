@@ -490,7 +490,10 @@ class AiConfigCog(CogConGruppi, commands.Cog):
     async def costruisci(self, interaction: discord.Interaction, descrizione: app_commands.Range[str, 10, 500]) -> None:
         await interaction.response.defer(ephemeral=True)
         risposta, locale = await chiedi(
-            richiesta_da(interaction, "costruisci", "testo", descrizione, fascia="media", istruzioni=ISTRUZIONI["costruisci"])
+            richiesta_da(
+                interaction, "costruisci", "testo", descrizione, fascia="media", istruzioni=ISTRUZIONI["costruisci"],
+                lingua=await lingua_interazione(interaction),
+            )
         )
         if risposta is None:
             await interaction.followup.send(locale, ephemeral=True)

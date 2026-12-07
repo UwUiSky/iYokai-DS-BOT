@@ -16,7 +16,8 @@ from dataclasses import dataclass
 
 from PIL import Image, ImageDraw
 
-from core.ai_testi_logic import ISTRUZIONI, nome_lingua
+from core.ai_guardrail_logic import nome_lingua_en
+from core.ai_testi_logic import ISTRUZIONI
 from core.phishing_logic import domini_nel_testo, e_accorciatore, e_phishing, sembra_phishing
 from core.rank_card_image import carica_font, senza_quadrati, taglia_al_largo
 from core.safe_image import SandboxNonDisponibile, apri_in_sandbox
@@ -66,8 +67,8 @@ def controlla_link(contenuto: str, lista: frozenset[str]) -> list[EsitoLink]:
 def istruzioni_ai(funzione: str, lingua: str) -> str:
     """Le istruzioni per tradurre ('traduci') o spiegare ('spiega') nella lingua della persona."""
     base = ISTRUZIONI[funzione]
-    return f"{base} Lingua di arrivo: {nome_lingua(lingua)} ({lingua})." if funzione == "traduci" else (
-        f"{base} Rispondi in {nome_lingua(lingua)} ({lingua})."
+    return f"{base} Target language: {nome_lingua_en(lingua)} ({lingua})." if funzione == "traduci" else (
+        f"{base} Reply in {nome_lingua_en(lingua)} ({lingua})."
     )
 
 

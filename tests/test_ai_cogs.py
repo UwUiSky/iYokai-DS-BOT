@@ -98,7 +98,7 @@ async def test_traduci_con_ai(repo):
     i = _inter()
     await cog.traduci.callback(cog, i, "ciao", "en")
     assert i.followup.send.call_args.args[0] == "hello"
-    assert "inglese" in trasporto.chiamate[0][1][0]["content"]
+    assert "English" in trasporto.chiamate[0][1][0]["content"]
 
 
 # AI-004
@@ -379,7 +379,7 @@ async def test_scrivi_testo_a_richiesta_senza_menzioni_e_solo_con_consenso(repo)
     invio = i.followup.send.call_args
     assert "poesia" in invio.kwargs["embed"].description and invio.kwargs["allowed_mentions"].everyone is False
     assert "una poesia sulla luna" in str(trasporto.chiamate[0][1][-1]["content"])
-    assert "scrivi" in trasporto.chiamate[0][1][0]["content"].lower() or "poesia" in trasporto.chiamate[0][1][0]["content"].lower()
+    assert "write the text" in trasporto.chiamate[0][1][0]["content"].lower()
     await repo.registra_consenso(G, U, False)
     i = _inter()
     await cog.scrivi.callback(cog, i, "una poesia sulla luna", True)

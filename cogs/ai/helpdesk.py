@@ -63,10 +63,10 @@ async def risposta_ai_chiedi(
     if guild_id is _DALL_INTERAZIONE:
         guild_id = interaction.guild_id
     conoscenza = await conoscenza_del_server(guild_id)
-    istruzioni = ISTRUZIONI["chiedi"] + (ISTRUZIONI_STATO if spenti else "") + "\n\nComandi:\n"
+    istruzioni = ISTRUZIONI["chiedi"] + (ISTRUZIONI_STATO if spenti else "") + "\n\nCommands:\n"
     istruzioni += elenco_per_ai(comandi, spenti) if spenti else elenco_comandi_per_ai(comandi)
     if conoscenza:
-        istruzioni += "\n\nInformazioni sul server:\n" + conoscenza
+        istruzioni += "\n\nServer information:\n" + conoscenza
     risposta, locale = await chiedi(
         RichiestaAI(
             user_id=interaction.user.id, funzione="chiedi", tipo="chat", testo=domanda,

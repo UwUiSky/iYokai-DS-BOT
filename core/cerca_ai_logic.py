@@ -24,13 +24,13 @@ MAX_PERSONE = 2000
 TIPI_RICERCA = ("rapida", "web", "video")
 
 _ISTRUZIONI = {
-    "rapida": "Rispondi alla domanda in modo breve e diretto (al massimo 6 righe), usando la ricerca sul web.",
-    "web": "Cerca sul web e riassumi i risultati più utili in elenco breve, con il link della fonte per ognuno.",
-    "video": "Cerca video pertinenti (YouTube o altri siti). Per ognuno scrivi il titolo e il link, al massimo 5.",
+    "rapida": "Answer the question briefly and directly (at most 6 lines), using the web search.",
+    "web": "Search the web and summarize the most useful results in a short list, with the source link for each.",
+    "video": "Search for relevant videos (YouTube or other sites). For each one write the title and the link, at most 5.",
 }
 _BASE = (
-    "Usa la ricerca sul web. Rispondi nella lingua della domanda, senza inventare: se non trovi niente dillo. "
-    "Mai contenuti per adulti, illegali o pericolosi. Scrivi i link per esteso, uno per fonte. "
+    "Use the web search. Answer in the language of the question, without inventing: if you find nothing, say so. "
+    "Never adult, illegal or dangerous content. Write links in full, one per source. "
 )
 _MASCHERATO = re.compile(r"\[([^\]]{0,200})\]\((https?://[^\s)]+)\)")
 _LINK = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)

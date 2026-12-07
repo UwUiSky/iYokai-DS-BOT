@@ -24,7 +24,7 @@ from cogs.ai._comune import NESSUNA_MENZIONE, chiedi, registra_modulo_ai, taglia
 from core import dungeon_logic as logica
 from core.ai_servizio import RichiestaAI
 from core.ai_impostazioni import lore_del_server
-from core.ai_testi_logic import estrai_json
+from core.ai_testi_logic import chiave_libreria, estrai_json
 from core.bot_ready import attendi_bot_pronto
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.repositories.ai_gioco_repo import Partita, ai_gioco_repo
@@ -53,18 +53,19 @@ async def tema_del_server(guild_id: int) -> tuple[str, str]:
 async def scegli_storia(guild_id: int, user_id: int, tema: str, lore: str, lingua: str = "it"):
     """(id, Storia). Libreria del tema (non giocata di recente) → AI → storia pronta nella lingua del server. Salva ciò che l'AI scrive."""
     giocate = await ai_gioco_repo.storie_giocate(guild_id)
-    trovata = await ai_gioco_repo.storia_trova(tema, giocate)
+    libreria = chiave_libreria(tema, lingua)  # l'AI scrive nella lingua di chi gioca: ogni lingua ha la sua libreria
+    trovata = await ai_gioco_repo.storia_trova(libreria, giocate)
     if trovata is not None:
         storia = await ai_gioco_repo.storia_carica(trovata)
         if storia is not None and storia.nodo(storia.inizio) is not None:
             return trovata, storia
     risposta, _ = await chiedi(RichiestaAI(
-        user_id=user_id, funzione="dungeon_storia", tipo="testo", testo=f"Tema: {tema}", guild_id=guild_id, fascia="media",
-        istruzioni=logica.istruzioni_storia(lore), riusa=False, max_token=TOKEN_STORIA,
+        user_id=user_id, funzione="dungeon_storia", tipo="testo", testo=f"Theme: {tema}", guild_id=guild_id, fascia="media",
+        istruzioni=logica.istruzioni_storia(lore), riusa=False, max_token=TOKEN_STORIA, lingua=lingua,
     ))
     nuova = logica.leggi_storia(risposta.testo) if risposta else None
     if nuova is not None:
-        salvata = await ai_gioco_repo.storia_salva(tema, nuova)  # testo scritto dall'AI da zero: vale per ogni server
+        salvata = await ai_gioco_repo.storia_salva(libreria, nuova)  # testo scritto dall'AI da zero: vale per ogni server
         if salvata is not None:
             return salvata, nuova
     pronta = logica.storia_pronta(tema, lingua)
@@ -77,8 +78,8 @@ async def scrivi_nodo(guild_id: int, user_id: int, lore: str, cronologia: list[s
     """La stanza che manca (AI-R-059): (stanza, scritta dall'AI). Senza AI un finale pronto, che non va in libreria."""
     risposta, _ = await chiedi(RichiestaAI(
         user_id=user_id, funzione="dungeon_stanza", tipo="testo", guild_id=guild_id, fascia="media", riusa=False, max_token=700,
-        testo="Cammino: " + (logica.riassunto_per_storia(cronologia) or "inizio"), istruzioni=logica.istruzioni_nodo(lore, cronologia),
-        conta_utente=False,
+        testo="Path: " + (logica.riassunto_per_storia(cronologia) or "start"), istruzioni=logica.istruzioni_nodo(lore, cronologia),
+        conta_utente=False, lingua=lingua,
     ))
     if risposta:
         nodo = logica.leggi_nodo(estrai_json(risposta.testo), id_forzato=id_nodo)
@@ -268,7 +269,7 @@ async def avanza(bot: commands.Bot, p: Partita, rng=None) -> None:
     prob = logica.probabilita_successo(scelta.prova, scelta.difficolta, squadra)
     riuscita = logica.riesce(prob, rng)
     destinazione = scelta.successo if riuscita else scelta.fallimento
-    traccia = f"{scelta.testo} ({'riuscita' if riuscita else 'fallita'})"
+    traccia = f"{scelta.testo} ({'succeeded' if riuscita else 'failed'})"
     prossimo = storia.nodo(destinazione)
     if len(p.cronologia) + 1 >= logica.MAX_STANZE and (prossimo is None or not prossimo.finale):
         prossimo = logica.nodo_finale_locale(destinazione, "neutro", await lingua_risposta(p.guild_id, pubblica=True))  # la storia non si allunga all'infinito
@@ -366,7 +367,7 @@ class AiDungeonCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo("admin-ai", nome="storie", descrizione="Quante storie di dungeon ci sono pronte per il tema del server.", sottogruppo=SOTTO_DUNGEON)
     async def dungeon_storie(self, interaction: discord.Interaction) -> None:
         tema, _ = await tema_del_server(interaction.guild_id)
-        n = await ai_gioco_repo.storie_conta(tema)
+        n = await ai_gioco_repo.storie_conta(chiave_libreria(tema, await lingua_risposta(interaction.guild_id, pubblica=True)))
         await interaction.response.send_message(
             await testo_per(interaction, "ai_dungeon_per_il_tema_ci_sono_storie_pronte", tema=tema, n=n), ephemeral=True,
         )

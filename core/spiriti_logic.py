@@ -116,6 +116,6 @@ def titolo_raro(tema: str) -> str:
 
 
 ISTRUZIONI_FINALE = (
-    "Scrivi una breve storia (max 120 parole) che unisce sei frammenti di lore: la voce, l'eco, il filo mai spezzato, "
-    "il tesoro, il trofeo del mostro, la mappa del dungeon. Coerente con l'ambientazione. Non citare persone reali."
+    "Write a short story (max 120 words) that joins six lore fragments: the voice, the echo, the unbroken thread, "
+    "the treasure, the monster trophy, the dungeon map. Keep it consistent with the setting. Do not mention real people."
 )

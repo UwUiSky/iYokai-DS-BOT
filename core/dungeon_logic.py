@@ -192,26 +192,27 @@ def leggi_storia(testo: str) -> Storia | None:
 
 def istruzioni_storia(tema_testo: str) -> str:
     return (
-        "Scrivi un dungeon di gruppo a bivi, coerente con l'ambientazione"
+        "Write a branching group dungeon, consistent with the setting"
         + (f" ({tema_testo})" if tema_testo else "")
-        + ". Rispondi SOLO con JSON: "
-        '{"titolo": "...", "inizio": "id", "nodi": [{"id": "a_z_0_9", "testo": "max 500 caratteri", '
-        '"finale": false, "esito": "vittoria|sconfitta|neutro", "scelte": [{"testo": "max 70 caratteri", '
+        + ". Reply ONLY with JSON: "
+        '{"titolo": "...", "inizio": "id", "nodi": [{"id": "a_z_0_9", "testo": "max 500 characters", '
+        '"finale": false, "esito": "vittoria|sconfitta|neutro", "scelte": [{"testo": "max 70 characters", '
         '"prova": "forza|astuzia|magia", "difficolta": 1-5, "successo": "id", "fallimento": "id"}]}]}. '
-        f"Al massimo {MAX_NODI} stanze, da 2 a 3 scelte per stanza non finale, almeno un finale di vittoria e uno di sconfitta, "
-        "ogni scelta porta a stanze che esistono. Non citare persone reali né utenti."
+        f"At most {MAX_NODI} rooms, 2 to 3 choices in every room that is not an ending, at least one winning ending and one losing ending, "
+        "every choice leads to rooms that exist. Do not mention real people or users. "
+        "In the JSON, \"vittoria\" means victory, \"sconfitta\" defeat, \"neutro\" neutral; \"forza\" is strength, \"astuzia\" cunning, \"magia\" magic."
     )
 
 
 def istruzioni_nodo(tema_testo: str, cronologia: list[str]) -> str:
-    cammino = " -> ".join(cronologia[-6:]) or "inizio"
+    cammino = " -> ".join(cronologia[-6:]) or "start"
     return (
-        "Continua un dungeon di gruppo scrivendo la prossima stanza"
-        + (f" (ambientazione: {tema_testo})" if tema_testo else "")
-        + f". Strada fatta finora: {cammino}. Rispondi SOLO con JSON: "
-        '{"testo": "max 500 caratteri", "finale": false, "esito": "vittoria|sconfitta|neutro", '
-        '"scelte": [{"testo": "max 70 caratteri", "prova": "forza|astuzia|magia", "difficolta": 1-5}]}. '
-        "Da 2 a 3 scelte se non è un finale. Non citare persone reali né utenti."
+        "Continue a group dungeon by writing the next room"
+        + (f" (setting: {tema_testo})" if tema_testo else "")
+        + f". Path so far: {cammino}. Reply ONLY with JSON: "
+        '{"testo": "max 500 characters", "finale": false, "esito": "vittoria|sconfitta|neutro", '
+        '"scelte": [{"testo": "max 70 characters", "prova": "forza|astuzia|magia", "difficolta": 1-5}]}. '
+        "2 to 3 choices if it is not an ending. Do not mention real people or users."
     )
 
 

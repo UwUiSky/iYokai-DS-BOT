@@ -182,8 +182,8 @@ class AiRiassuntiCog(CogConGruppi, commands.Cog):
             await interaction.followup.send(await testo_per(interaction, "ai_summaries_non_trovo_messaggi_recenti_di"), ephemeral=True)
             return
         risposta, locale = await chiedi(richiesta_da(
-            interaction, "stile", "testo", f"Argomento: {argomento}\n\nEsempi:\n{esempi}",
-            istruzioni=ISTRUZIONI["stile"], messaggi_utenti=True, riusa=False,
+            interaction, "stile", "testo", f"Topic: {argomento}\n\nExamples:\n{esempi}",
+            istruzioni=ISTRUZIONI["stile"], messaggi_utenti=True, riusa=False, lingua=riconosci_lingua(esempi),
         ))
         testo = risposta.testo[:1900] if risposta else locale
         if risposta and modello.id != interaction.user.id:

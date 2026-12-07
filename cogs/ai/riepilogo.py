@@ -71,7 +71,7 @@ async def discussioni(guild: discord.Guild, cfg: ConfigRiepilogo) -> str | None:
     risposta, _ = await chiedi(RichiestaAI(
         user_id=0, funzione="riepilogo_discussioni", tipo="testo", guild_id=guild.id, fascia="media",
         testo="\n\n".join(pezzi), istruzioni=logica.ISTRUZIONI_DISCUSSIONI, messaggi_utenti=True, riusa=False,
-        max_token=400, conta_utente=False,
+        max_token=400, conta_utente=False, lingua=await lingua_risposta(guild.id, pubblica=True),
     ))
     return taglia(risposta.testo, 1000) if risposta and risposta.testo.strip() else None
 
@@ -84,8 +84,8 @@ async def componi_riepilogo(guild: discord.Guild, cfg: ConfigRiepilogo, adesso: 
     ai_cfg = await ai_repo.get_config(guild.id)
     risposta, _ = await chiedi(RichiestaAI(
         user_id=0, funzione="riepilogo_tono", tipo="testo", guild_id=guild.id, fascia="bassa", testo=testo,
-        istruzioni=logica.ISTRUZIONI_TONO + " Tema: " + (await lore_del_server(guild.id, ai_cfg) or "nessuno"),
-        riusa=False, max_token=300, conta_utente=False,
+        istruzioni=logica.ISTRUZIONI_TONO + " Theme: " + (await lore_del_server(guild.id, ai_cfg) or "none"),
+        riusa=False, max_token=300, conta_utente=False, lingua=await lingua_risposta(guild.id, pubblica=True),
     ))
     if risposta and risposta.testo.strip() and testo.count("<@") <= risposta.testo.count("<@"):
         testo = risposta.testo.strip()

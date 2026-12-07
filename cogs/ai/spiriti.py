@@ -23,7 +23,7 @@ from core.repositories.activity_stats_repo import activity_stats_repo
 from core.repositories.ai_gioco_repo import ai_gioco_repo
 from core.repositories.ai_repo import ai_repo
 from core.repositories.leveling_repo import leveling_repo
-from core.i18n import lingua_interazione, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 
 GIORNI = 30
 TRAGUARDO_FINALE = "tutti_i_frammenti"
@@ -59,7 +59,8 @@ async def storia_finale(guild_id: int, user_id: int, tema: str, luogo: str) -> s
     """I sei frammenti messi insieme: l'AI la scrive, altrimenti c'è il testo pronto."""
     risposta, _ = await chiedi(RichiestaAI(
         user_id=user_id, funzione="frammenti_finale", tipo="testo", guild_id=guild_id, fascia="bassa",
-        testo=f"Luogo: {luogo}. Tema: {tema}", istruzioni=logica.ISTRUZIONI_FINALE, max_token=350,
+        testo=f"Place: {luogo}. Theme: {tema}", istruzioni=logica.ISTRUZIONI_FINALE, max_token=350,
+        lingua=await lingua_risposta(guild_id, user_id),
     ))
     return taglia(risposta.testo, 1500) if risposta and risposta.testo.strip() else logica.storia_finale_pronta(tema, luogo)
 

@@ -132,7 +132,7 @@ async def test_partita_intera_vittoria_con_premi_e_ramo_scritto_dall_ai(repo):
     await db.pool.execute("UPDATE ai_dungeon_partite SET scade_il = now() - interval '1 second' WHERE id = $1", pid)
     await dungeon.avanza(bot, await repo.partita(pid), Sempre())
     p = await repo.partita(pid)
-    assert p.stato == "finita" and p.esito == "vittoria" and p.cronologia == ("Sali (riuscita)",)
+    assert p.stato == "finita" and p.esito == "vittoria" and p.cronologia == ("Sali (succeeded)",)
     assert (await leveling_repo.get_totals(G, U1)).coins_total == dungeon.PREMIO_MONETE
     assert await repo.frammenti(G, U2) == ["dungeon"]
     assert bot.messaggio.edit.call_args.kwargs["view"] is None
@@ -141,7 +141,7 @@ async def test_partita_intera_vittoria_con_premi_e_ramo_scritto_dall_ai(repo):
 async def test_ramo_mancante_lo_scrive_l_ai_e_resta_in_libreria(repo):
     nodo_ai = {"testo": "Una stanza nuova.", "scelte": [{"testo": "Avanti"}, {"testo": "Indietro"}]}
     servizio, trasporto = servizio_finto(
-        ai_repo, fornitori=[fornitore(fascia="media")], trasporto=TrasportoFinto(risposte={"alfa": lambda m: json.dumps(STORIA_AI if "dungeon di gruppo a bivi" in str(m) else nodo_ai)})
+        ai_repo, fornitori=[fornitore(fascia="media")], trasporto=TrasportoFinto(risposte={"alfa": lambda m: json.dumps(STORIA_AI if "branching group dungeon" in str(m) else nodo_ai)})
     )
     imposta_servizio_ai(servizio)
     await ai_repo.registra_consenso(G, U1, True)
