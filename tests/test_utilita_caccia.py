@@ -407,3 +407,13 @@ async def test_embed_programmato_e_sticky_rifiutano_chi_non_puo_scrivere_nel_can
     await cog.pubblica.callback(cog, i, "avviso", canale, None, "classico")
     repo_embed.get.assert_not_awaited()
     i.response.send_message.assert_awaited_once()
+
+
+# ------------------------------------------------------------------ plausibile: {invitante} nel nome visibile
+def test_un_nome_visibile_con_un_segnaposto_non_viene_riempito():
+    from core.greetings_logic import render_template
+
+    testo = render_template(
+        "Ciao {displayname}, ti ha invitato {invitante}", user_mention="<@1>", username="a", server_name="S",
+        member_count=3, display_name="{invitante}", invitante="<@999>")
+    assert testo == "Ciao {invitante}, ti ha invitato <@999>"
