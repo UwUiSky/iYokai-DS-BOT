@@ -45,6 +45,7 @@ MAX_COMANDI_PREFERITI = 50
 MAX_COMANDI_RECENTI = 15
 _PERCORSO_COMANDO = re.compile(r"^[\w\- ]{1,120}$")  # «gruppo sotto-gruppo comando»: parole e trattini
 FLAG = ("non_disturbare", "avvio_con_windows", "incolla_discord")
+FLAG_ACCESI_DI_BASE = ("incolla_discord",)  # D182: «Incolla in Discord» è acceso finché la persona non lo spegne
 
 
 def lingua_base(lingua: str | None) -> str:
@@ -233,8 +234,9 @@ class Impostazioni:
         self._cambia({"tema": tema})
 
     def flag(self, chiave: str) -> bool:
-        """Un interruttore (`non_disturbare`, `avvio_con_windows`): spento se manca o è storto."""
-        return self._dati().get(chiave) is True
+        """Un interruttore (`non_disturbare`, `avvio_con_windows`, `incolla_discord`): se manca o è storto vale il valore di base (spento; acceso per `FLAG_ACCESI_DI_BASE`)."""
+        valore = self._dati().get(chiave)
+        return valore if isinstance(valore, bool) else chiave in FLAG_ACCESI_DI_BASE
 
     @_scrive
     def imposta_flag(self, chiave: str, valore: bool) -> None:

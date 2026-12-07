@@ -210,7 +210,6 @@ def test_il_modulo_costruisce_il_testo_e_copia_lo_mette_negli_appunti(amb):
 
 
 def test_un_valore_che_non_va_ferma_copia_e_incolla(amb):
-    amb.imp.imposta_flag("incolla_discord", True)
     amb.f.vai("comandi")
     _scegli(amb.c, "giochi dado")
     _compila(amb.c, facce="500")
@@ -231,19 +230,24 @@ def test_il_testo_non_ha_mai_un_a_capo_neppure_se_lo_scrive_la_persona(amb):
 
 
 # ------------------------------------------------------------ Incolla in Discord
-def test_incolla_in_discord_e_spento_di_base(amb):
+def test_incolla_in_discord_e_acceso_di_base_e_si_spegne_dalle_impostazioni(amb):
+    amb.f.vai("comandi")
+    _scegli(amb.c, "giochi dado")
+    _compila(amb.c, facce="6")
+    assert amb.imp.flag("incolla_discord") is True and amb.c.btn_incolla.isEnabled()
+    assert amb.f.pagine["impostazioni"].incolla.isChecked() is True
+    amb.f.vai("impostazioni")
+    amb.f.pagine["impostazioni"].incolla.setChecked(False)
+    assert amb.imp.flag("incolla_discord") is False
     amb.f.vai("comandi")
     _scegli(amb.c, "giochi dado")
     _compila(amb.c, facce="6")
     assert not amb.c.btn_incolla.isEnabled() and "Impostazioni" in amb.c.btn_incolla.toolTip()
     amb.c.btn_incolla.click()  # un clic su un bottone spento non fa niente
-    assert amb.inc.volte == 0 and amb.appunti.testi == [] and amb.imp.flag("incolla_discord") is False
-    assert amb.f.pagine["impostazioni"].incolla.isChecked() is False
+    assert amb.inc.volte == 0 and amb.appunti.testi == []
 
 
-def test_acceso_nelle_impostazioni_incolla_una_volta_e_non_invia(amb):
-    amb.f.vai("impostazioni")
-    amb.f.pagine["impostazioni"].incolla.setChecked(True)
+def test_incolla_una_volta_e_non_invia(amb):
     assert amb.imp.flag("incolla_discord") is True
     amb.f.vai("comandi")
     _scegli(amb.c, "giochi dado")

@@ -5,8 +5,9 @@ P5 (#175, ramo `fix/pannello-plausibili`, db `iyokai_wpan`): voci 10-12 fatte e 
 DK1 (#178, ramo `fix/desktop-caccia`, db `iyokai_wdesk`): voci 1-14 fatte e pubblicate (ultimo commit dopo 878efcb4), smoke da fare, prova in `DSK-CACCIA`. Niente in sospeso.
 WB1 (#177, ramo `fix/pannello-caccia`, db `iyokai_wweb`): voci 1-9 fatte e pubblicate (ultimo commit 3cc98745), smoke da fare, prova in `WEB-CACCIA`. Niente in sospeso; voci 10-12 della caccia stanno in #175.
 
-DK3 (#181, ramo `feat/desktop-dispositivi`, db `iyokai_wdk3`, migrazione 1015): voce 1 (tetto 2 Windows + 2 Android) fatta; restano 2 (Incolla di base, D182) e 3 (clip oltre 100 MB, D181). Previsione: 3 voci. Prova in `DSK-DISPOSITIVI`.
-Voce 1: `piattaforma` su `desktop_tokens`/`desktop_accoppiamenti`, `esito='troppi'` sul codice (resta valido), API `avviso: troppi_dispositivi`, `MAX_DISPOSITIVI=2` per piattaforma (`max_dispositivi` della licenza vale per piattaforma), `nome_dell_accoppiamento` ora torna (nome, piattaforma).
+DK3 (#181, ramo `feat/desktop-dispositivi`, db `iyokai_wdk3`, migrazione 1015): voci 1 e 2 fatte e pubblicate; resta la 3 (clip oltre 100 MB, D181). Smoke da fare; prove in `DSK-DISPOSITIVI` e `DSK-INCOLLA`.
+Voce 1: `piattaforma` su `desktop_tokens`/`desktop_accoppiamenti`, `esito='troppi'` sul codice (resta valido), API `avviso: troppi_dispositivi`, `MAX_DISPOSITIVI=2` per piattaforma (`max_dispositivi` della licenza vale per piattaforma), `nome_dell_accoppiamento` torna (nome, piattaforma).
+Voce 2: `FLAG_ACCESI_DI_BASE` in `impostazioni.py`: `incolla_discord` vale True se manca o è storto; False scelto resta.
 
 ## Aggiornata (ultima)
 06/12/2026 · ramo `feat/tornei-completa` (TC, #108, D167, db `iyokai_wtornei2`, migrazione 0998) · fatto e pubblicato, smoke da fare, prova in `AC-TORNEO` e `DSK-TORNEI`.

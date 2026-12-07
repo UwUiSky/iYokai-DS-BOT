@@ -94,7 +94,7 @@ Le clip entrano nella galleria e si condividono come le altre. Le sessioni si ca
 motivo per cui no (lo calcola il bot con i controlli veri: permessi, ruoli, politica del server, moduli, premium). Di base si
 vedono solo i comandi che puoi usare; «Mostra anche quelli che non posso usare» li mette in grigio con il motivo. La scheda
 ha descrizione, opzioni, alias del server e un modulo che costruisce il testo («/gruppo comando opzione:valore»): «Copia» lo
-mette negli appunti. «Incolla in Discord» è spento di base (lo accendi in Impostazioni): porta Discord in primo piano e preme
+mette negli appunti. «Incolla in Discord» è acceso di base (lo spegni in Impostazioni): porta Discord in primo piano e preme
 solo Ctrl+V, mai Invio: lo rileggi e lo invii tu (solo Windows, con l'app Discord). Preferiti (stella) e Recenti restano su
 questo PC. «Wiki» ha una pagina per comando nella lingua del programma e ne tiene una copia su questo PC (`wiki-<lingua>.json`):
 si legge anche senza rete.

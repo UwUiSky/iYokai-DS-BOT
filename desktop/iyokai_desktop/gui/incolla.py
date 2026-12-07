@@ -1,7 +1,7 @@
 """
 desktop/iyokai_desktop/gui/incolla.py
 =====================================
-«Incolla in Discord» (spento di base, lo accende la persona): porta in primo piano la finestra del programma Discord e
+«Incolla in Discord» (acceso di base, la persona lo spegne dalle Impostazioni: D182): porta in primo piano la finestra del programma Discord e
 preme Ctrl+V con l'input di Windows. Il testo è già negli appunti (lo mette `Programma.incolla_in_discord`). Regole fisse:
 si preme SOLO Ctrl+V (mai Invio, mai testo scritto tasto per tasto: la persona rilegge e invia da sé), e solo se Discord
 è davvero in primo piano; se non lo è, non si preme niente. Nessun accesso all'account: si guarda solo quali finestre ci sono.

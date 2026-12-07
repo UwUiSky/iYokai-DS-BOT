@@ -936,7 +936,7 @@ class Programma:
 
     def incolla_in_discord(self, testo: str, scrivi_appunti, incollatore, percorso: str | None = None) -> None:
         """
-        Solo se la persona l'ha acceso nelle impostazioni (`incolla_discord`, spento di base): mette il testo negli appunti,
+        Solo se non l'ha spento nelle impostazioni (`incolla_discord`, acceso di base: D182): mette il testo negli appunti,
         porta Discord in primo piano e preme Ctrl+V. MAI Invio: la persona rilegge e invia da sé. Errore `incolla_spento`.
         """
         if not self.imp.flag("incolla_discord"):

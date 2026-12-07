@@ -265,11 +265,31 @@ def test_copia_mette_negli_appunti_e_tra_i_recenti(prog):
     assert appunti == ["/giochi dado facce:6"] and prog.imp.comandi_recenti() == ["giochi dado"]
 
 
-def test_incolla_in_discord_e_spento_di_base(prog):
+def test_incolla_in_discord_e_acceso_di_base(prog):
+    """D182: acceso di base; mai Invio (lo prova test_desktop_gui_incolla). Si spegne dalle impostazioni."""
+    assert prog.imp.flag("incolla_discord") is True
+    appunti, inc = [], Incollatore()
+    prog.incolla_in_discord("/x", appunti.append, inc, "x")
+    assert appunti == ["/x"] and inc.volte == 1
+
+
+def test_gli_interruttori_hanno_il_loro_valore_di_base_e_la_scelta_resta(tmp_path):
+    """Solo «Incolla in Discord» è acceso di base (D182); chi lo spegne lo ritrova spento dopo il riavvio."""
+    imp = Impostazioni(tmp_path, None)
+    assert (imp.flag("incolla_discord"), imp.flag("non_disturbare"), imp.flag("avvio_con_windows")) == (True, False, False)
+    imp.imposta_flag("incolla_discord", False)
+    assert Impostazioni(tmp_path, None).flag("incolla_discord") is False
+    (tmp_path / "impostazioni.json").write_text('{"incolla_discord": "forse"}', encoding="utf-8")
+    assert Impostazioni(tmp_path, None).flag("incolla_discord") is True  # un valore storto torna a quello di base
+
+
+def test_incolla_in_discord_spento_dalla_persona_non_fa_niente(prog):
+    prog.imp.imposta_flag("incolla_discord", False)
+    assert prog.imp.flag("incolla_discord") is False
     appunti, inc = [], Incollatore()
     with pytest.raises(ErroreComando) as e:
         prog.incolla_in_discord("/x", appunti.append, inc, "x")
-    assert e.value.codice == "incolla_spento" and appunti == [] and inc.volte == 0 and prog.imp.flag("incolla_discord") is False
+    assert e.value.codice == "incolla_spento" and appunti == [] and inc.volte == 0
 
 
 def test_incolla_in_discord_acceso_copia_e_poi_incolla(prog):

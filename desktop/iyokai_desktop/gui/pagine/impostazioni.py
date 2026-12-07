@@ -161,7 +161,7 @@ class PaginaImpostazioni(Pagina):
         self.non_disturbare.blockSignals(False)
 
     def _incolla(self, acceso: bool) -> None:
-        """«Incolla in Discord» (spento di base): lo accende solo la persona, qui."""
+        """«Incolla in Discord» (acceso di base, D182): la persona lo spegne o lo riaccende qui."""
         self.ctx.imp.imposta_flag("incolla_discord", acceso)
 
     def _avvio(self, acceso: bool) -> None:
