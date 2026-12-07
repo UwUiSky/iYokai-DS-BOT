@@ -8908,5 +8908,7 @@
   "secacc_avviso_ban": "{mention} (`{id}`) tiene el mismo dispositivo que el usuario `{altro}`, baneado de la red iYokai (baneo n.º {numero}). He extendido el baneo a la cuenta nueva.",
   "secacc_avviso_quarantena": "{mention} (`{id}`) se conecta desde la misma red que el usuario `{altro}`, baneado de la red iYokai (baneo n.º {numero}). La IP puede compartirse (familia, escuela): en cuarentena, decide un moderador.",
   "secacc_esito_ban": "No puedes verificarte: tu dispositivo coincide con el de un usuario baneado de la red iYokai.",
-  "secacc_esito_quarantena": "La verificación está en espera: un moderador debe revisar tu cuenta. Escribe al equipo del servidor si hace falta."
+  "secacc_esito_quarantena": "La verificación está en espera: un moderador debe revisar tu cuenta. Escribe al equipo del servidor si hace falta.",
+  "codice_caso_sconosciuto": "Código desconocido.",
+  "segnali_nessun_dato": "No hay datos guardados."
 }

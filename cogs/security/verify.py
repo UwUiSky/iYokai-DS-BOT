@@ -840,7 +840,27 @@ class VerifyCog(CogConGruppi, commands.Cog):
         await interaction.response.defer(ephemeral=True)
         righe = account_segnali.righe_per_proprietario(await account_segnali.per_proprietario(utente.id))
         await invia_a_pagine(
-            interaction, f"IP e impronta di {utente.id}", righe or ["Nessun dato salvato."], dopo_defer=True,
+            interaction, f"IP e impronta di {utente.id}", righe or [await testo_per(interaction, "segnali_nessun_dato")], dopo_defer=True,
+        )
+
+    @comando_di_gruppo(
+        "owner",
+        nome="codice-caso",
+        descrizione="Di chi è un codice di caso (cancellazione dati).",
+        sottogruppo=("system", "Codice, annunci, statistiche"),
+    )
+    @app_commands.describe(codice="Il codice, per esempio ban_12.abc234 o caso_abc234")
+    async def codice_caso(self, interaction: discord.Interaction, codice: app_commands.Range[str, 3, 40]) -> None:
+        """Solo il proprietario del bot (D185): per le richieste delle autorità. Mai mostrato ai server."""
+        if interaction.user.id != config_bot.OWNER_ID:
+            await interaction.response.send_message(await testo_per(interaction, "owner_solo_proprietario"), ephemeral=True)
+            return
+        from core import nome_caso
+
+        utente = await nome_caso.utente_di(codice)
+        await interaction.response.send_message(
+            f"`{codice}` = `{utente}`" if utente is not None else await testo_per(interaction, "codice_caso_sconosciuto"), ephemeral=True,
+            allowed_mentions=discord.AllowedMentions.none(),
         )
 
     @comando_di_gruppo(

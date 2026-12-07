@@ -8908,5 +8908,7 @@
   "secacc_avviso_ban": "{mention} (`{id}`) has the same device as user `{altro}`, banned from the iYokai network (ban no. {numero}). I extended the ban to the new account.",
   "secacc_avviso_quarantena": "{mention} (`{id}`) connects from the same network as user `{altro}`, banned from the iYokai network (ban no. {numero}). An IP can be shared (family, school): I quarantined them, a moderator decides.",
   "secacc_esito_ban": "You cannot verify: your device matches a user banned from the iYokai network.",
-  "secacc_esito_quarantena": "Verification is on hold: a moderator must check your account. Write to the server staff if needed."
+  "secacc_esito_quarantena": "Verification is on hold: a moderator must check your account. Write to the server staff if needed.",
+  "codice_caso_sconosciuto": "Unknown code.",
+  "segnali_nessun_dato": "No data saved."
 }

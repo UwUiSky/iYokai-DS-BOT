@@ -8908,5 +8908,7 @@
   "secacc_avviso_ban": "{mention} (`{id}`) 님은 iYokai 네트워크에서 차단된 사용자 `{altro}` (차단 번호 {numero}) 와 같은 기기입니다. 새 계정에도 차단을 확대했습니다.",
   "secacc_avviso_quarantena": "{mention} (`{id}`) 님은 iYokai 네트워크에서 차단된 사용자 `{altro}` (차단 번호 {numero}) 와 같은 네트워크로 접속했습니다. IP는 가족이나 학교에서 공유될 수 있어 격리했고, 운영자가 결정합니다.",
   "secacc_esito_ban": "인증할 수 없습니다. 당신의 기기가 iYokai 네트워크에서 차단된 사용자와 같습니다.",
-  "secacc_esito_quarantena": "인증이 보류 중입니다. 운영자가 계정을 확인해야 합니다. 필요하면 서버 운영진에게 문의하세요."
+  "secacc_esito_quarantena": "인증이 보류 중입니다. 운영자가 계정을 확인해야 합니다. 필요하면 서버 운영진에게 문의하세요.",
+  "codice_caso_sconosciuto": "알 수 없는 코드입니다.",
+  "segnali_nessun_dato": "저장된 데이터가 없습니다."
 }

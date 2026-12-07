@@ -8908,5 +8908,7 @@
   "secacc_avviso_ban": "{mention}(`{id}`)与 iYokai 网络中被封禁的用户 `{altro}` 使用同一设备(封禁编号 {numero})。已将封禁扩展到新账号。",
   "secacc_avviso_quarantena": "{mention}(`{id}`)与 iYokai 网络中被封禁的用户 `{altro}` 来自同一网络(封禁编号 {numero})。IP 可能被共用(家庭、学校):已隔离,由管理员决定。",
   "secacc_esito_ban": "无法验证:你的设备与 iYokai 网络中被封禁的用户相同。",
-  "secacc_esito_quarantena": "验证已暂停:需要管理员检查你的账号。如有需要,请联系服务器管理员。"
+  "secacc_esito_quarantena": "验证已暂停:需要管理员检查你的账号。如有需要,请联系服务器管理员。",
+  "codice_caso_sconosciuto": "未知代码。",
+  "segnali_nessun_dato": "没有保存的数据。"
 }

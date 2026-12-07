@@ -1,11 +1,11 @@
 # Memoria dev-moderazione
 ## Aggiornata
-2026-12-07, giro BAN1 (ramo feat/ban-secondi-account, wt /home/user/wt-ban, DB iyokai_wban, migr. 1010-1014; #182). Voci 1-3 fatte.
+2026-12-07, giro BAN1 (ramo feat/ban-secondi-account, wt /home/user/wt-ban, DB iyokai_wban, migr. 1010-1014; #182). Voci 1-4 fatte.
 2026-12-06, giro MOD1 (ramo fix/moderazione-caccia, wt /home/user/wt-mod-caccia, DB iyokai_wmod; nessuna migrazione): correzioni della caccia ai bug. Smoke da fare.
 (prima) 2026-11-23, r3mod (migr. 0930, restano 0931-0939) e r1rete (0820).
 
 ## In corso
-BAN1: previsione 5 voci (1 ban a vita, 2 IP+impronta, 3 secondi account, 4 nome di caso, 5 avvisi+ban globale). Fatte 1 (core/ban_vita.py, ban_vita in 1010) e 2 (core/account_segnali.py, account_segnali in 1011, rotta /api/desktop/segnali, /owner system segnali-account). Fatta 3 (core/secondi_account.py, 1012 collegato_a; hook in panel_bridge.verifica_web e on_member_join di alt_detection; testi secacc_*). Prossimo: voce 4 (codice di caso al posto dell'autore in log_istantanee_righe alla cancellazione; tabella codici solo owner, migr. 1013), poi 5 (avvisi, migr. 1014).
+BAN1: previsione 5 voci (1 ban a vita, 2 IP+impronta, 3 secondi account, 4 nome di caso, 5 avvisi+ban globale). Fatte 1 (core/ban_vita.py, ban_vita in 1010) e 2 (core/account_segnali.py, account_segnali in 1011, rotta /api/desktop/segnali, /owner system segnali-account). Fatta 3 (core/secondi_account.py, 1012 collegato_a; hook in panel_bridge.verifica_web e on_member_join di alt_detection; testi secacc_*). Fatta 4 (core/nome_caso.py, codici_caso in 1013, hook in forget_user_service, JSON backup con codice, /owner system codice-caso). Prossimo: voce 5 (avvisi nello storico del giocatore, migr. 1014; ban globale con conferma staff via comando owner + annuncio nei server della rete).
 Giro MOD2 finito (2 voci su 2: #168, #169). Dopo il merge: smoke (test_security_esiti_tradotti_168, test_anti_nuke_guardie_117, test_lockdown, test_catalogo_r2mod_blocco_mirato, test_verify_*, test_cricchetto_frasi_nel_codice, test_i18n_completo), prova su Discord.
 ## Fatto
 - MOD2 #169: la cache di verify_repo (_config_cache, _versioni) non si svuotava tra i test con DB pulito: la fixture `scenario` (test_verify_risposta_subito) la svuota; test in test_verify_ruoli_extra

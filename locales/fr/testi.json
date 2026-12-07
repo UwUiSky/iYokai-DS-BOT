@@ -8908,5 +8908,7 @@
   "secacc_avviso_ban": "{mention} (`{id}`) a le même appareil que l'utilisateur `{altro}`, banni du réseau iYokai (bannissement n° {numero}). J'ai étendu le bannissement au nouveau compte.",
   "secacc_avviso_quarantena": "{mention} (`{id}`) se connecte depuis le même réseau que l'utilisateur `{altro}`, banni du réseau iYokai (bannissement n° {numero}). Une IP peut être partagée (famille, école) : mis en quarantaine, un modérateur décide.",
   "secacc_esito_ban": "Tu ne peux pas te vérifier : ton appareil correspond à celui d'un utilisateur banni du réseau iYokai.",
-  "secacc_esito_quarantena": "La vérification est en attente : un modérateur doit contrôler ton compte. Écris à l'équipe du serveur si besoin."
+  "secacc_esito_quarantena": "La vérification est en attente : un modérateur doit contrôler ton compte. Écris à l'équipe du serveur si besoin.",
+  "codice_caso_sconosciuto": "Code inconnu.",
+  "segnali_nessun_dato": "Aucune donnée enregistrée."
 }

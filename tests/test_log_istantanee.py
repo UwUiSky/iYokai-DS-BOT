@@ -144,8 +144,10 @@ async def test_log028_le_righe_di_un_autore_si_cancellano_con_la_richiesta_priva
     nuova, _ = await _crea(repo, righe=[_riga(1, "mio", autore=42), _riga(2, "altrui", autore=43)])
     tabelle = {t.nome: t for t in data_registry.REGISTRO}
     righe = tabelle["log_istantanee_righe"]
-    await clean_db.execute(righe.sql_cancella_utente(), 42)
-    assert [r["testo"] for r in await repo.righe(nuova)] == ["altrui"]
+    await clean_db.execute("INSERT INTO codici_caso (codice, user_id) VALUES ('caso_abc234', 42)")
+    await clean_db.execute(righe.sql_anonimizza_utente(), 42)  # D185: il nome diventa un codice, lo storico resta
+    assert [r["autore_nome"] for r in await repo.righe(nuova)] == ["caso_abc234", "mario"]
+    assert [r["testo"] for r in await repo.righe(nuova)] == ["mio", "altrui"]
     for nome in ("log_istantanee_righe", "log_istantanee"):
         await clean_db.execute(tabelle[nome].sql_cancella_server(), SERVER)
     assert await clean_db.fetchval("SELECT count(*) FROM log_istantanee") == 0
