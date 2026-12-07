@@ -41,13 +41,13 @@
 9. **Token Desktop revocato a chi è solo in server col bot con marchio** · bassa · plausibile
    - `core/desktop_api.py:132`: guarda solo `bot.guilds` del bot principale.
 
-10. **Tetto globale di 500 accoppiamenti** · bassa · plausibile
+10. **Tetto globale di 500 accoppiamenti** · bassa · FATTO (#175, d5a1db94: a tetto pieno scarta i più vecchi)
     - `core/desktop_api.py:332`: 10 codici ogni 10 minuti per IP; 50 indirizzi bloccano l'accoppiamento per tutti per 5 minuti.
 
-11. **Menu con 250 voci che cancellano la scelta** · bassa · plausibile
+11. **Menu con 250 voci che cancellano la scelta** · bassa · FATTO (#175, 2348a881; resta il taglio a 200 canali in `web_panel_ai.py:54` per i canali spenti)
     - `core/web_panel_inviti.py:146-149` (e `web_panel_pagine.py:41`): ruolo o canale scelto oltre la 250ª voce non è nel menu; salvare lo cancella.
 
-12. **Modifiche AI dal sito senza storico** · bassa · plausibile
+12. **Modifiche AI dal sito senza storico** · bassa · FATTO (#175; anche i canali spenti e il benvenuto)
     - `core/web_panel_ai.py:63-77`, `web_panel_editor.py:104`: lore, limiti, parole vietate e benvenuto non passano l'autore → niente riga nello storico.
 
 ## Controllato e a posto

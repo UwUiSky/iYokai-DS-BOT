@@ -65,6 +65,7 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
         if rifiuto is not None:
             return rifiuto
         azione = form.get("azione")
+        chiave = {"lore": "ai_lore", "limiti": "ai_limiti", "vietate": "ai_parole_vietate", "canali": "ai_canali_spenti"}.get(azione)
         try:
             if azione == "lore":
                 tema = str(form.get("tema", "")) or None
@@ -83,6 +84,9 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
                 return vai(guild.id, "non_valido")
         except (ImpostazioneNonValida, ValueError):
             return vai(guild.id, "non_valido")
+        from core.database import db  # lo storico delle modifiche: chi ha cambiato cosa dal sito
+
+        await db._record_config_change(guild.id, request[chiave_utente], "setting", chiave, None, "pannello")
         return vai(guild.id, "salvato")
 
     async def riepilogo(request: web.Request) -> web.StreamResponse:
