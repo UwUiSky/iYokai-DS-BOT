@@ -318,8 +318,8 @@ class Programma:
         scelte = self.imp.aggiornamenti()
         risposta = self._servizio_di(self._base(), "").versione(scelte["canale"])
         manifesto = aggiornamenti.leggi_manifesto(risposta, scelte["canale"])
-        esito = aggiornamenti.valuta(manifesto, lingua=self.imp.lingua(), ultima_vista=self.imp.ultima_versione_vista(), reinstalla=reinstalla)
-        self.imp.segna_versione_vista(manifesto["versione"])
+        esito = aggiornamenti.valuta(manifesto, lingua=self.imp.lingua(), ultima_vista=self.imp.ultima_versione_vista(scelte["canale"]), reinstalla=reinstalla)
+        self.imp.segna_versione_vista(manifesto["versione"], scelte["canale"])
         return esito
 
     def scarica_aggiornamento(self, esito: aggiornamenti.Esito, avanzamento=None, fermati: Event | None = None) -> Path:

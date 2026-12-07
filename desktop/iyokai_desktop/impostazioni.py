@@ -28,6 +28,7 @@ UTENTE_CREDENZIALI = "codice"
 _ID = re.compile(r"^\d{15,25}$")
 LINGUE = ("it", "en-US", "de", "es-ES", "fr", "ja", "ko", "ru", "uk", "zh-CN")  # le 10 lingue del bot
 TEMI = ("sistema", "chiaro", "scuro")
+VISTA_VALIDA_S = 14 * 86400  # quanto vale la «ultima versione vista» di un canale (contro i manifesti rimandati)
 MAX_LETTI = 500  # quanti avvisi letti si ricordano (i più recenti)
 # `clip` (clip rapida) e `salienti` (momenti salienti) si registrano solo mentre il buffer è acceso: F10 e F11 senza modificatori.
 TASTI_PREDEFINITI = {"apri": "Ctrl+Alt+I", "traduci": "Ctrl+Alt+T", "clip": "F10", "salienti": "F11"}
@@ -147,6 +148,7 @@ class Impostazioni:
         self._file = self.cartella / "impostazioni.json"
         self._file_token = self.cartella / "codice.txt"
         self._deposito = deposito_di_sistema() if deposito == "sistema" else deposito
+        self._ora = time.time
 
     def _dati(self) -> dict:
         try:
@@ -354,15 +356,29 @@ class Impostazioni:
             raise ErroreImpostazioni("impostazione_aggiornamenti_non_valida")
         self._cambia({"aggiornamenti": nuove})
 
-    def ultima_versione_vista(self) -> str | None:
-        """La versione più nuova che un manifesto firmato ha offerto: un manifesto più vecchio rimandato dopo non vale."""
-        valore = self._dati().get("ultima_versione_vista")
-        return valore if isinstance(valore, str) and _VERSIONE_VISTA.match(valore) else None
+    def ultima_versione_vista(self, canale: str | None = None) -> str | None:
+        """
+        La versione più nuova che un manifesto firmato di QUEL canale (di base quello scelto) ha offerto: un manifesto più vecchio rimandato
+        dopo non vale. Si ricorda `VISTA_VALIDA_S`: un rilascio ritirato dall'owner non blocca per sempre. Il vecchio valore unico si ignora.
+        """
+        canale = canale or self.aggiornamenti()["canale"]
+        viste = self._dati().get("ultima_versione_vista")
+        voce = viste.get(canale) if isinstance(viste, dict) else None
+        if not isinstance(voce, dict) or not isinstance(voce.get("versione"), str) or not _VERSIONE_VISTA.match(voce["versione"]):
+            return None
+        visto_il = voce.get("il")
+        if not isinstance(visto_il, (int, float)) or isinstance(visto_il, bool) or not 0 <= self._ora() - visto_il <= VISTA_VALIDA_S:
+            return None
+        return voce["versione"]
 
     @_scrive
-    def segna_versione_vista(self, versione: str) -> None:
+    def segna_versione_vista(self, versione: str, canale: str | None = None) -> None:
         if _VERSIONE_VISTA.match(versione or ""):
-            self._cambia({"ultima_versione_vista": versione})
+            canale = canale or self.aggiornamenti()["canale"]
+            viste = self._dati().get("ultima_versione_vista")
+            viste = dict(viste) if isinstance(viste, dict) else {}
+            viste[canale] = {"versione": versione, "il": int(self._ora())}
+            self._cambia({"ultima_versione_vista": viste})
 
     def letti(self) -> set[int]:
         """I numeri degli avvisi segnati come letti su questo PC."""

@@ -1,7 +1,7 @@
 # Memoria di dev-web
 
 ## In corso
-DK1 (#178, ramo `fix/desktop-caccia`, db `iyokai_wdesk`): voci 1-4 fatte. Prossimo: voce 5 (ultima versione vista per canale). Voce 4 usa il codice d'errore impostazioni_illeggibili: la chiave err_impostazioni_illeggibili va aggiunta in voce 9 (10 lingue).
+DK1 (#178, ramo `fix/desktop-caccia`, db `iyokai_wdesk`): voci 1-5 fatte. Prossimo: voce 6 («Più tardi» con installatore pronto non riscarica), poi 7 (test del salto giro; il blocco _lavoro c'è già), 8, 9 (11 chiavi + err_impostazioni_illeggibili già fatta; usare scratchpad lingua.py).
 WB1 (#177, ramo `fix/pannello-caccia`, db `iyokai_wweb`): voci 1-9 fatte e pubblicate (ultimo commit 3cc98745), smoke da fare, prova in `WEB-CACCIA`. Niente in sospeso; voci 10-12 della caccia stanno in #175.
 
 ## Aggiornata (ultima)

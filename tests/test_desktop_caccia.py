@@ -216,3 +216,65 @@ def test_file_rotto_si_tiene_da_parte_e_si_riparte(tmp_path):
     imp.imposta_lingua("de")
     assert imp.lingua() == "de"
     assert (tmp_path / "impostazioni.json.rotto").read_text(encoding="utf-8") == '{"servizio": "https://p.exa'
+
+
+# ---------------------------------------------------------------- voce 5: ultima versione vista, una per canale
+from desktop.iyokai_desktop import aggiornamenti as ag
+from tests.test_desktop_aggiornamenti import _manifesto, chiavi  # noqa: F401
+
+
+def _programma_canali(chiavi, tmp_path, monkeypatch, ora=None):
+    monkeypatch.setattr(ag, "CHIAVE_PUBBLICA", chiavi.pubblica)
+    risposte = {}
+
+    class S:
+        def __init__(self, base, codice):
+            pass
+
+        def versione(self, canale):
+            return risposte[canale]
+
+    imp = Impostazioni(tmp_path / "cfg", None)
+    if ora is not None:
+        imp._ora = ora
+    imp.imposta_servizio("https://p.example")
+    return Programma(imp, S), imp, risposte
+
+
+def test_la_versione_vista_su_prova_non_blocca_stabile(chiavi, tmp_path, monkeypatch):
+    p, imp, risposte = _programma_canali(chiavi, tmp_path, monkeypatch)
+    risposte["prova"] = _manifesto(chiavi, "0.3.0", canale="prova")
+    risposte["stabile"] = _manifesto(chiavi, "0.2.0", canale="stabile")
+    imp.imposta_aggiornamenti(canale="prova")
+    assert p.controlla_aggiornamento().versione == "0.3.0"
+    imp.imposta_aggiornamenti(canale="stabile")
+    assert p.controlla_aggiornamento().versione == "0.2.0"  # nessun «firma non valida» falso
+    assert imp.ultima_versione_vista("prova") == "0.3.0" and imp.ultima_versione_vista("stabile") == "0.2.0"
+
+
+def test_un_manifesto_piu_vecchio_sullo_stesso_canale_si_rifiuta_ancora(chiavi, tmp_path, monkeypatch):
+    p, imp, risposte = _programma_canali(chiavi, tmp_path, monkeypatch)
+    risposte["stabile"] = _manifesto(chiavi, "9.0.0", minima="0.1.0")
+    p.controlla_aggiornamento()
+    risposte["stabile"] = _manifesto(chiavi, "8.0.0")
+    with pytest.raises(ag.ErroreAggiornamento) as e:
+        p.controlla_aggiornamento()
+    assert e.value.codice == "manifesto_vecchio"
+
+
+def test_un_rilascio_ritirato_non_blocca_per_sempre(chiavi, tmp_path, monkeypatch):
+    ora = [ORA]
+    p, imp, risposte = _programma_canali(chiavi, tmp_path, monkeypatch, lambda: ora[0])
+    risposte["stabile"] = _manifesto(chiavi, "9.0.0", minima="0.1.0")
+    p.controlla_aggiornamento()
+    risposte["stabile"] = _manifesto(chiavi, "8.0.0")  # l'owner ha ritirato 9.0.0 e ripubblicato 8.0.0
+    with pytest.raises(ag.ErroreAggiornamento):
+        p.controlla_aggiornamento()
+    ora[0] += 15 * 86400
+    assert p.controlla_aggiornamento().versione == "8.0.0"
+    assert imp.ultima_versione_vista() == "8.0.0"
+
+
+def test_versione_vista_vecchio_formato_si_ignora(tmp_path):
+    (tmp_path / "impostazioni.json").write_text(json.dumps({"ultima_versione_vista": "0.3.0"}))
+    assert Impostazioni(tmp_path, None).ultima_versione_vista() is None
