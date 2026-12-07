@@ -296,6 +296,10 @@ class Servizio:
     def io(self) -> dict:
         return self._chiama("GET", "/api/desktop/io")
 
+    def invia_impronta(self, impronta: str) -> None:
+        """L'impronta di questo PC (D183): il servizio la salva cifrata, la vede solo il proprietario del bot."""
+        self._chiama("POST", "/api/desktop/segnali", corpo={"impronta": impronta})
+
     def server(self) -> list[dict]:
         return self._chiama("GET", "/api/desktop/server").get("server", [])
 

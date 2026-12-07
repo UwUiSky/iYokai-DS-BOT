@@ -337,6 +337,7 @@ async def pagina_verifica(bot, guild_id: int, user_id: int, lingua: str = "it") 
 async def verifica_web(
     bot, chiave: str, guild_id: int, user_id: int, ip: str, user_agent: str | None, lingua: str | None,
     *, segnali_intestazioni: tuple[str, ...] = (), fuso: str | None = None, lingua_pagina: str = "it",
+    impronta_dispositivo: str | None = None,
 ) -> tuple[bool, str]:
     """
     La verifica dalla pagina: salva le impronte (mai l'IP), cerca i doppi nello
@@ -357,6 +358,9 @@ async def verifica_web(
     bloccata = await controlla_vpn(bot, guild, membro, ip, chiave, segnali_intestazioni, fuso)
     if bloccata is not None:
         return False, await verify_blocchi.dopo_blocco(guild, user_id, bloccata)
+    from core import account_segnali
+
+    await account_segnali.registra(user_id, ip, impronta_dispositivo, account_segnali.FONTE_WEB, chiave)  # D183
     impronte = doppi_logica.impronte_richiesta(chiave, guild_id, ip, user_agent, lingua)
     uguali = await fingerprint_repo.registra(guild_id, user_id, impronte)
     doppi = doppi_logica.valuta_doppi(uguali, user_id, ipv4=doppi_logica.e_ipv4(ip))

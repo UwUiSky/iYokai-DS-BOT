@@ -8899,5 +8899,6 @@
   "backup_btn_si_promuovi": "Yes, promote",
   "backup_promuovi_annullata": "Promotion cancelled: this server stays the backup.",
   "restore_riepilogo_usciti_da_soli": "\nSkipped, left the main server on their own: {n}",
-  "rsk_dep_troppo": "A deposit can't exceed the server's cap: **{tetto}** {moneta} at most."
+  "rsk_dep_troppo": "A deposit can't exceed the server's cap: **{tetto}** {moneta} at most.",
+  "pw_verifica_ip_e_impronta_del_dispositivo": "To recognise people who come back with a second account after a ban from the iYokai network, we also save your IP address and a fingerprint of your device, both encrypted with a key kept outside the database. Only the bot owner can read them, never server admins, and we use them only for security. They are deleted when you ask for your data to be deleted, except for people banned from the network."
 }

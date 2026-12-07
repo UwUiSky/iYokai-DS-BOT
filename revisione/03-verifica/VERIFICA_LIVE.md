@@ -2106,3 +2106,6 @@ Serve: log avanzato acceso con l'evento «messaggi cancellati».
 - [ ] **Pannello, pagina AI:** in un server con più di 200 canali di testo, un canale spento oltre il 200° compare già spuntato e salvando non si perde.
 - [ ] **Immagini (#165):** la stessa immagine mandata due volte arriva due volte come copia rifatta.
 - [ ] **Lavalink:** si avvia con youtube-plugin 1.18.2 e riproduce un brano YouTube.
+
+## BAN1 — ban a vita e secondi account (D183-D185, #182, 07/12/2026)
+- [ ] **IP e impronta (voce 2):** con `VERIFY_IP_ENCRYPTION_KEY` messa, verificati dalla pagina web con un account di prova; `/owner system segnali-account` sull'account mostra IP e impronta; un admin di server non vede niente. Nel Desktop, dopo il collegamento, compare anche una riga con fonte `desktop`.

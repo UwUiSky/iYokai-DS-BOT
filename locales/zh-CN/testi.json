@@ -8899,5 +8899,6 @@
   "backup_btn_si_promuovi": "是，升级",
   "backup_promuovi_annullata": "已取消升级：此服务器仍是备份。",
   "restore_riepilogo_usciti_da_soli": "\n已跳过（自行退出主服务器）：{n}",
-  "rsk_dep_troppo": "存款不能超过服务器上限：最多 **{tetto}** {moneta}。"
+  "rsk_dep_troppo": "存款不能超过服务器上限：最多 **{tetto}** {moneta}。",
+  "pw_verifica_ip_e_impronta_del_dispositivo": "为了识别在被 iYokai 网络封禁后用第二个账号回来的人,我们还会保存你的 IP 地址和设备指纹,两者都用保存在数据库之外的密钥加密。只有机器人所有者能读取,服务器管理员永远看不到,我们只用于安全。你申请删除数据时会一并删除,但被网络封禁的人除外。"
 }

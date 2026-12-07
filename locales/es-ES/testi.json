@@ -8899,5 +8899,6 @@
   "backup_btn_si_promuovi": "Sí, promover",
   "backup_promuovi_annullata": "Promoción cancelada: este servidor sigue siendo la copia de seguridad.",
   "restore_riepilogo_usciti_da_soli": "\nOmitidos, salieron solos del servidor principal: {n}",
-  "rsk_dep_troppo": "Un depósito no puede superar el límite del servidor: **{tetto}** {moneta} como máximo."
+  "rsk_dep_troppo": "Un depósito no puede superar el límite del servidor: **{tetto}** {moneta} como máximo.",
+  "pw_verifica_ip_e_impronta_del_dispositivo": "Para reconocer a quien vuelve con una segunda cuenta tras un baneo de la red iYokai, guardamos también tu dirección IP y una huella de tu dispositivo, ambas cifradas con una clave guardada fuera de la base de datos. Solo el propietario del bot puede leerlas, nunca los administradores de los servidores, y las usamos solo por seguridad. Se borran cuando pides la eliminación de tus datos, salvo para quien está baneado de la red."
 }

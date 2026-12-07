@@ -8899,5 +8899,6 @@
   "backup_btn_si_promuovi": "Ja, befördern",
   "backup_promuovi_annullata": "Beförderung abgebrochen: Dieser Server bleibt das Backup.",
   "restore_riepilogo_usciti_da_soli": "\nÜbersprungen, selbst vom Hauptserver gegangen: {n}",
-  "rsk_dep_troppo": "Eine Einlage darf die Obergrenze des Servers nicht überschreiten: höchstens **{tetto}** {moneta}."
+  "rsk_dep_troppo": "Eine Einlage darf die Obergrenze des Servers nicht überschreiten: höchstens **{tetto}** {moneta}.",
+  "pw_verifica_ip_e_impronta_del_dispositivo": "Um Personen zu erkennen, die nach einem Bann aus dem iYokai-Netzwerk mit einem Zweitkonto zurückkommen, speichern wir auch deine IP-Adresse und einen Fingerabdruck deines Geräts, beides verschlüsselt mit einem Schlüssel außerhalb der Datenbank. Nur der Besitzer des Bots kann sie lesen, nie Server-Admins, und wir nutzen sie nur für die Sicherheit. Sie werden gelöscht, wenn du die Löschung deiner Daten beantragst, außer bei Personen, die aus dem Netzwerk gebannt sind."
 }

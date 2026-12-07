@@ -8899,5 +8899,6 @@
   "backup_btn_si_promuovi": "Oui, promouvoir",
   "backup_promuovi_annullata": "Promotion annulée : ce serveur reste la sauvegarde.",
   "restore_riepilogo_usciti_da_soli": "\nIgnorés, partis d'eux-mêmes du serveur principal : {n}",
-  "rsk_dep_troppo": "Un dépôt ne peut pas dépasser le plafond du serveur : **{tetto}** {moneta} au maximum."
+  "rsk_dep_troppo": "Un dépôt ne peut pas dépasser le plafond du serveur : **{tetto}** {moneta} au maximum.",
+  "pw_verifica_ip_e_impronta_del_dispositivo": "Pour reconnaître les personnes qui reviennent avec un second compte après un bannissement du réseau iYokai, nous enregistrons aussi ton adresse IP et une empreinte de ton appareil, toutes deux chiffrées avec une clé conservée hors de la base de données. Seul le propriétaire du bot peut les lire, jamais les admins des serveurs, et nous les utilisons uniquement pour la sécurité. Elles sont supprimées quand tu demandes l'effacement de tes données, sauf pour les personnes bannies du réseau."
 }

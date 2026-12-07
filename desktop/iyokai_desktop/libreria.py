@@ -28,6 +28,7 @@ import urllib.parse
 import webbrowser
 from threading import Event, Lock
 
+from .impronta_pc import impronta_pc
 from . import aggiornamenti, appunti, clip, clip_editor, clip_windows, integrita, notifiche, presenza, rpc_avanzato
 from .clip import ErroreClip
 from .clip_editor import Selezione
@@ -399,8 +400,16 @@ class Programma:
             esito = servizio.ritira_accoppiamento(richiesta["id"], ATTESA_ACCOPPIAMENTO)
             if esito.get("stato") == "collegato":
                 self.imp.salva_codice(codice)
+                self._manda_impronta(codice)
                 return str(esito.get("nome") or nome)
         raise ErroreServizio("annullato")
+
+    def _manda_impronta(self, codice: str) -> None:
+        """D183: dopo il collegamento si manda l'impronta del PC. Se non parte il collegamento resta valido."""
+        try:
+            self._servizio_di(self._base(), codice).invia_impronta(impronta_pc())
+        except (ErroreServizio, OSError):
+            pass
 
     def scollega_questo_dispositivo(self, elenco: list[dict] | None = None) -> bool:
         """

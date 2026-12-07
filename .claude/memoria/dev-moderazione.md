@@ -1,11 +1,11 @@
 # Memoria dev-moderazione
 ## Aggiornata
-2026-12-07, giro BAN1 (ramo feat/ban-secondi-account, wt /home/user/wt-ban, DB iyokai_wban, migr. 1010-1014; #182). Voce 1 fatta.
+2026-12-07, giro BAN1 (ramo feat/ban-secondi-account, wt /home/user/wt-ban, DB iyokai_wban, migr. 1010-1014; #182). Voci 1-2 fatte.
 2026-12-06, giro MOD1 (ramo fix/moderazione-caccia, wt /home/user/wt-mod-caccia, DB iyokai_wmod; nessuna migrazione): correzioni della caccia ai bug. Smoke da fare.
 (prima) 2026-11-23, r3mod (migr. 0930, restano 0931-0939) e r1rete (0820).
 
 ## In corso
-BAN1: previsione 5 voci (1 ban a vita, 2 IP+impronta, 3 secondi account, 4 nome di caso, 5 avvisi+ban globale). Fatta la 1 (core/ban_vita.py, tabella ban_vita in migr. 1010, registro dati `conserva`). Prossimo: voce 2.
+BAN1: previsione 5 voci (1 ban a vita, 2 IP+impronta, 3 secondi account, 4 nome di caso, 5 avvisi+ban globale). Fatte 1 (core/ban_vita.py, ban_vita in 1010) e 2 (core/account_segnali.py, account_segnali in 1011, rotta /api/desktop/segnali, /owner system segnali-account). Prossimo: voce 3 (core/secondi_account.py, migr. 1012 collegato_a su ban_vita; riuso metti_in_quarantena e bot_roles.banna).
 Giro MOD2 finito (2 voci su 2: #168, #169). Dopo il merge: smoke (test_security_esiti_tradotti_168, test_anti_nuke_guardie_117, test_lockdown, test_catalogo_r2mod_blocco_mirato, test_verify_*, test_cricchetto_frasi_nel_codice, test_i18n_completo), prova su Discord.
 ## Fatto
 - MOD2 #169: la cache di verify_repo (_config_cache, _versioni) non si svuotava tra i test con DB pulito: la fixture `scenario` (test_verify_risposta_subito) la svuota; test in test_verify_ruoli_extra
@@ -15,6 +15,7 @@ Giro MOD2 finito (2 voci su 2: #168, #169). Dopo il merge: smoke (test_security_
 - r3automod: core/automod_avviso.py, core/moderazione_traduci.py + bottone Traduci; test_automod_avviso, test_moderazione_traduci
 - r2mod (parti 1-3), r15-r19: vedi git log e REGISTRO_RISOLTE (MOD-008/016/018/019/033/034/035/040/051/053/060/063/091-097/103/104, AMD-030/031/057/071, VER-002...028, UTL-204/205, AutoMod A1-A9)
 ## Cose imparate
+- Rotta nuova del pannello: va anche in core/web_panel_accesso.py (tabella rotte), se no 403. Locales testi.json: json.dumps indent=2 ensure_ascii=False riscrive identico (aggiunge in coda); comandi.json: righe inserite a mano dopo il comando vicino
 - Test con fake_role: is_default() e' vero solo per id 0, quindi @everyone finto = fake_role(0); i canali finti vogliono .guild e overwrites_for/set_permissions a mano; guild.get_member va registrato o check_can_moderate dice «non riesco a verificare»
 - Cog con CogConGruppi: se sovrascrivi cog_load/cog_unload chiama super(), altrimenti i comandi non entrano nell'albero
 - Config e` frozen: nei test l'OWNER_ID e` quello di conftest (123456789); i test non scaricano liste (LINK_LISTE_ATTIVE=nessuna in conftest)

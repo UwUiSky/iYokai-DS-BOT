@@ -8899,5 +8899,6 @@
   "backup_btn_si_promuovi": "예, 승격",
   "backup_promuovi_annullata": "승격을 취소했습니다. 이 서버는 계속 백업으로 남습니다.",
   "restore_riepilogo_usciti_da_soli": "\n건너뜀(메인 서버에서 스스로 나감): {n}",
-  "rsk_dep_troppo": "예금은 서버 한도를 넘을 수 없습니다. 최대 **{tetto}** {moneta}입니다."
+  "rsk_dep_troppo": "예금은 서버 한도를 넘을 수 없습니다. 최대 **{tetto}** {moneta}입니다.",
+  "pw_verifica_ip_e_impronta_del_dispositivo": "iYokai 네트워크에서 차단된 사람이 부계정으로 돌아오는 것을 알아보기 위해 당신의 IP 주소와 기기 지문도 저장합니다. 둘 다 데이터베이스 밖에 보관된 키로 암호화됩니다. 봇 소유자만 읽을 수 있고 서버 관리자는 볼 수 없으며, 보안 목적으로만 사용합니다. 데이터 삭제를 요청하면 지워지지만, 네트워크에서 차단된 사람은 예외입니다."
 }

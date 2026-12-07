@@ -823,6 +823,27 @@ class VerifyCog(CogConGruppi, commands.Cog):
         )
 
     @comando_di_gruppo(
+        "owner",
+        nome="segnali-account",
+        descrizione="IP e impronta del dispositivo di una persona.",
+        sottogruppo=("system", "Codice, annunci, statistiche"),
+    )
+    @app_commands.describe(utente="Di chi vedere IP e impronta")
+    async def segnali_account(self, interaction: discord.Interaction, utente: discord.User) -> None:
+        """Solo il proprietario del bot (D183): mai gli admin, mai i log. Il messaggio è privato."""
+        if interaction.user.id != config_bot.OWNER_ID:
+            await interaction.response.send_message(await testo_per(interaction, "owner_solo_proprietario"), ephemeral=True)
+            return
+        from cogs.utility._owner_pagine import invia_a_pagine
+        from core import account_segnali
+
+        await interaction.response.defer(ephemeral=True)
+        righe = account_segnali.righe_per_proprietario(await account_segnali.per_proprietario(utente.id))
+        await invia_a_pagine(
+            interaction, f"IP e impronta di {utente.id}", righe or ["Nessun dato salvato."], dopo_defer=True,
+        )
+
+    @comando_di_gruppo(
         "admin-sicurezza-verifica",
         nome="setup",
         descrizione="Configura il Verify.",
