@@ -12,6 +12,7 @@ Funzioni coperte: SPEC D.1, D.5-D.10, D.13, D.14, D.15, D.17
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -29,6 +30,7 @@ MAX_RISPOSTA = 1024 * 1024
 MAX_RISPOSTA_INDICE = 4 * 1024 * 1024  # l'indice dei comandi e la wiki: ~1000 comandi (il bot ne tiene la metà)
 TEMPO_MASSIMO = 30
 MAX_ANTEPRIMA = 512 * 1024  # un'immagine d'anteprima di una diretta
+_ERRORI_RETE = (urllib.error.URLError, OSError, TimeoutError, http.client.HTTPException)  # anche risposte troncate e righe di stato storte
 SITI_ANTEPRIMA = ("jtvnw.net", "twitch.tv", "kick.com")
 
 
@@ -123,7 +125,7 @@ def scarica_anteprima(url: str, apri=_apri_normale) -> bytes:
     try:
         with apri(urllib.request.Request(url, headers={"User-Agent": "iyokai-desktop"}), 15) as risposta:
             grezzo = risposta.read(MAX_ANTEPRIMA + 1)
-    except (urllib.error.URLError, OSError, TimeoutError):
+    except _ERRORI_RETE:
         raise ErroreServizio("rete_non_raggiungibile") from None
     if len(grezzo) > MAX_ANTEPRIMA:
         raise ErroreServizio("risposta_troppo_grande")
@@ -163,14 +165,20 @@ class Servizio:
                 if ricevute is not None:
                     ricevute["etag"] = risposta.headers.get("ETag") if getattr(risposta, "headers", None) else None
         except urllib.error.HTTPError as errore:
-            grezzo, stato = errore.read(MAX_RISPOSTA + 1), errore.code
+            stato = errore.code
+            try:
+                grezzo = errore.read(MAX_RISPOSTA + 1)
+            except _ERRORI_RETE:  # il corpo dell'errore arriva troncato: vale il solo numero
+                grezzo = b""
             try:
                 extra = json.loads(grezzo)
             except ValueError:
                 extra = {}
+            if not isinstance(extra, dict):  # `null`, una lista, un numero: non è un errore del servizio che conosciamo
+                extra = {}
             codice = extra.get("errore") or extra.get("esito") or f"http_{stato}"
-            raise ErroreServizio(str(codice), stato, extra if isinstance(extra, dict) else {}) from None
-        except (urllib.error.URLError, OSError, TimeoutError):
+            raise ErroreServizio(str(codice)[:80], stato, extra) from None
+        except _ERRORI_RETE:
             raise ErroreServizio("rete_non_raggiungibile") from None
         if len(grezzo) > massimo:
             raise ErroreServizio("risposta_troppo_grande")
@@ -239,7 +247,7 @@ class Servizio:
                         parziale.unlink(missing_ok=True)  # il pezzo che avevamo non vale più: si riparte da capo
                         continue
                     raise ErroreServizio(f"http_{errore.code}", errore.code) from None
-                except (urllib.error.URLError, OSError, TimeoutError):
+                except _ERRORI_RETE:
                     raise ErroreServizio("rete_non_raggiungibile") from None
             break
         if not parziale.exists() or parziale.stat().st_size != dimensione:
@@ -485,7 +493,7 @@ class Servizio:
                         alla_classifica(evento)
         except urllib.error.HTTPError as errore:
             raise ErroreServizio("troppe_connessioni" if errore.code == 429 else f"http_{errore.code}", errore.code) from None
-        except (urllib.error.URLError, OSError, TimeoutError):
+        except _ERRORI_RETE:
             raise ErroreServizio("rete_non_raggiungibile") from None
 
     def ac_risultato_ufficiale(self, match: int, nome_fonte: str, payload: dict, squadre: dict) -> dict:
@@ -583,5 +591,5 @@ class Servizio:
             raise ErroreServizio("file_mancante") from None
         except urllib.error.HTTPError as errore:
             raise ErroreServizio("caricamento_fallito", errore.code) from None
-        except (urllib.error.URLError, OSError, TimeoutError):
+        except _ERRORI_RETE:
             raise ErroreServizio("rete_non_raggiungibile") from None

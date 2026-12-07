@@ -357,3 +357,57 @@ def test_due_giri_insieme_mandano_l_impronta_una_volta_e_il_secondo_salta(tmp_pa
     assert time.monotonic() - inizio < 0.1
     primo.join()
     assert inviate == [(424242424242, 0)]
+
+
+# ---------------------------------------------------------------- voce 8: risposte troncate e corpi d'errore storti
+import http.client
+import io
+import urllib.error
+
+from desktop.iyokai_desktop.servizio import Servizio
+
+
+class _Tronca:
+    status, headers = 200, {}
+
+    def __init__(self, errore):
+        self.errore = errore
+
+    def read(self, n=-1):
+        raise self.errore
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+@pytest.mark.parametrize("errore", [http.client.IncompleteRead(b"abc", 100), http.client.BadStatusLine("''"), http.client.RemoteDisconnected("chiuso")])
+def test_risposta_troncata_o_riga_di_stato_storta_e_rete_non_raggiungibile(tmp_path, errore):
+    s = Servizio("https://p.example", "dsk_x", apri=lambda r, t: _Tronca(errore))
+    with pytest.raises(ErroreServizio) as e:
+        s.versione("stabile")
+    assert e.value.codice == "rete_non_raggiungibile"
+    with pytest.raises(ErroreServizio) as e:
+        s.scarica_rilascio("desktop/0.2.0/a.exe", tmp_path / "a.exe", 100, "a" * 64)
+    assert e.value.codice == "rete_non_raggiungibile"
+
+
+def test_anteprima_con_risposta_troncata(tmp_path):
+    from desktop.iyokai_desktop import servizio as modulo
+
+    with pytest.raises(ErroreServizio) as e:
+        modulo.scarica_anteprima("https://static-cdn.jtvnw.net/x.png", apri=lambda r, t: _Tronca(http.client.IncompleteRead(b"", 1)))
+    assert e.value.codice == "rete_non_raggiungibile"
+
+
+@pytest.mark.parametrize("corpo", [b"null", b"[1,2]", b'"testo"', b"42", b"", b'{"errore": {"a": 1}}'])
+def test_corpo_d_errore_non_dizionario_non_rompe(corpo):
+    def apri(richiesta, tempo):
+        raise urllib.error.HTTPError(richiesta.full_url, 503, "x", {}, io.BytesIO(corpo))
+
+    s = Servizio("https://p.example", "dsk_x", apri=apri)
+    with pytest.raises(ErroreServizio) as e:
+        s.io()
+    assert e.value.stato == 503 and len(e.value.codice) <= 80
