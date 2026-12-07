@@ -2338,3 +2338,15 @@ con le sue opzioni (`DSK-COMANDI`).
   Si usa un servizio esterno di verifica: da scegliere (che non tenga le foto dopo la verifica). Al bot arriva solo «maggiorenne sì/no»
   e la data della verifica, mai la foto né il documento.
 - Punto per l'avvocato: elenco degli Stati con l'obbligo, conservazione dei dati della verifica.
+
+## D187 — AC contro i cheat nel firmware (SMM, BIOS flashato), 07/12/2026, richiesta dell'owner
+- Contesto: l'owner segnala «K2Mobo», BIOS Gigabyte modificato che usa la SMM per il cheat (nessun campione ancora).
+- Disegno in `ac_driver/docs/FIRMWARE_SMM.md`: conteggio e regolarità delle SMI, tempo rubato su tutti i core,
+  protezioni del firmware in sola lettura, avvio misurato col TPM per modello e BIOS, Secure Launch e protezione
+  della SMM di Windows, eventi WHEA/IOMMU/alimentazione come segnali deboli.
+- Nessuna decisione automatica: punteggio ai moderatori. Il torneo può chiedere come requisito le protezioni
+  bloccate o Secure Launch con protezione della SMM (unica difesa vera).
+- Soglie solo dopo prove su schede vere (servono una scheda col BIOS ufficiale e una modificata).
+- Schema delle varianti (completa D172): driver una variante per torneo (una in più a metà torneo oltre 5-7 giorni),
+  moduli in spazio utente nuovi a ogni scaricamento e ricambiati ogni poche ore, domande a sorpresa dal server ogni
+  pochi minuti.
