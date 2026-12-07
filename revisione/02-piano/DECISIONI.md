@@ -2360,3 +2360,11 @@ con le sue opzioni (`DSK-COMANDI`).
   cattura la prova è l'esclusione.
 - Niente hypervisor nostro (la VBS occupa quel livello): HVCI richiesto e parti delicate in un enclave VBS.
 - Disegno in `ac_driver/docs/COPERTURA_E_OVERLAY.md`.
+
+## D189 — AC: schede DMA che fingono un dispositivo vero, controllo di coerenza completo, 07/12/2026, richiesta dell'owner
+- Non solo gli ID: si controlla che il dispositivo faccia davvero ciò che dice. Collegamento visto dalla porta sopra,
+  spazio di configurazione completo (4 KB) e catena delle capacità, funzione presente in Windows (rete, disco,
+  audio, USB, video), errori dell'IOMMU per dispositivo, registri di identità nel BAR (solo senza driver, sola lettura).
+- Profili di riferimento per VID:DID:SubSys:Rev costruiti dalla maggioranza dei PC e dal laboratorio.
+- Firmware 1 a 1: caso a parte (richiesta dell'owner); restano DSN/MAC uguali su PC diversi, collegamento e IOMMU.
+- Disegno in `ac_driver/docs/DMA_COERENZA.md`.
