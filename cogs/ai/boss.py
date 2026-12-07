@@ -39,6 +39,7 @@ from core.safe_image import run_image_task
 from core.scheduler import scheduler
 from core.ui_base import BaseView
 from core.giro_periodico import giro_periodico
+from core.ai_testi_logic import chiave_libreria
 from core.i18n import lingua_risposta, t, testo_guild, testo_per
 
 logger = logging.getLogger("iyokai.ai_boss")
@@ -59,19 +60,21 @@ async def scegli_mostro(guild_id: int, cfg: BossConfig, tema: str | None, rng: r
         if rete is not None:
             return rete[1], rete[0], rete[2]
     tema_chiave = tema or "yokai"
-    in_libreria = await ai_gioco_repo.mostro_libreria(tema_chiave)
+    lingua = await lingua_risposta(guild_id, pubblica=True)  # il mostro lo leggono tutti: decide il server
+    libreria = chiave_libreria(tema_chiave, lingua)  # ogni lingua ha la sua libreria di mostri
+    in_libreria = await ai_gioco_repo.mostro_libreria(libreria)
     if in_libreria is not None and rng.random() < 0.5:  # si salva per riusare: metà delle volte basta la libreria
         return in_libreria, None, 0
     ai_cfg = await ai_repo.get_config(guild_id)
     risposta, _ = await chiedi(RichiestaAI(
-        user_id=0, funzione="boss_mostro", tipo="testo", testo=f"Tema: {tema_chiave}", guild_id=guild_id,
-        istruzioni=logica.ISTRUZIONI_MOSTRO, riusa=False, conta_utente=False, max_token=300,
+        user_id=0, funzione="boss_mostro", tipo="testo", testo=f"Theme: {tema_chiave}", guild_id=guild_id,
+        istruzioni=logica.ISTRUZIONI_MOSTRO, riusa=False, conta_utente=False, max_token=300, lingua=lingua,
     )) if ai_cfg.attivo else (None, None)
     nuovo = logica.leggi_mostro(risposta.testo) if risposta else None
     if nuovo is not None:
         if not nuovo.frasi:
             nuovo = logica.Mostro(nuovo.nome, nuovo.aspetto, logica.mostro_pronto(tema_chiave, rng).frasi)
-        await ai_gioco_repo.mostro_salva(tema_chiave, nuovo)  # testo scritto dall'AI da zero: vale per ogni server
+        await ai_gioco_repo.mostro_salva(libreria, nuovo)  # testo scritto dall'AI da zero: vale per ogni server
         return nuovo, None, 0
     return in_libreria or logica.mostro_pronto(tema_chiave, rng), None, 0
 

@@ -49,8 +49,8 @@ def test_citazione_usa_un_avatar_vero_e_regge_un_avatar_rotto():
 
 
 def test_istruzioni_ai_nella_lingua_della_persona():
-    assert "inglese (en)" in m.istruzioni_ai("traduci", "en")
-    assert "italiano (it)" in m.istruzioni_ai("spiega", "it")
+    assert "English (en)" in m.istruzioni_ai("traduci", "en")
+    assert "Italian (it)" in m.istruzioni_ai("spiega", "it")
 
 
 def test_testo_segnalazione_ha_autore_link_e_motivo_tagliati():

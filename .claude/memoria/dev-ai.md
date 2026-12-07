@@ -1,13 +1,15 @@
 # Memoria di dev-ai
 
 ## Aggiornata
-01/11/2026 · ramo `feat/r12ai` · giro r12 (agente r12ai)
+07/12/2026 · ramo `feat/lingue-ai` · scheda L2 (#180)
 
 ## In corso
-- Giro r12 chiuso nel lotto: nessuna voce `[~]`/`[ ]` in §25 tranne 25.21 (`[✗]`, D52). Resta da fare: rapporto, smoke
-  e suite completa dell'orchestratore (migrazioni 0420-0429, main.py e user_app_bot toccati).
+- Scheda L2 chiusa (3 voci). Resta all'orchestratore: smoke del blocco, passi live LIN-DUNGEON/LIN-AI/LIN-BARZELLETTE.
 
 ## Fatto
+- L2 voce 3 (07/12): barzellette, citazioni, curiosità in it+en (`*_EN` in classic_entertainment_logic, altre lingue = inglese).
+- L2 voce 2 (07/12): prompt in inglese; riga lingua unica `riga_lingua` in `core/ai_guardrail_logic.py`; librerie dungeon/mostri per lingua (`chiave_libreria`). test_ai_r10 (2 test) fallisce già su main.
+- L2 voce 1 (07/12): storie pronte del dungeon in 10 lingue (`dungeon_*` in locales; `storia_pronta(tema, lingua)`, `nome_classe`, `nome_prova`); nel database le classi restano il nome italiano; storia pronta salvata per lingua (`pronta_<tema>_<lingua>`).
 - r2bkp (22/11): `/assistente scrivi` (AI-001), `/admin-ai interruttore` + `ai_config.funzioni_spente` (AI-017, 0812, `interruttore_di` in `ai_testi_logic`), `ripulisci` per l'immagine generata (AI-004). Dettagli: CONTROLLO_AREE_CHIUSE, D108.
 - r142voce: saluto vocale all'apertura del ticket (`AiVoceCog.saluto_ticket`, `core/voice_ticket_logic.py`, aggancio `_saluto_vocale` in tickets.py). Resto di #142 nell'issue.
 - r12: assistente, boss, dungeon, misteri, spirito, tema/nomi a tema, segnalazioni, `/ai staff`, ricerca web, riepilogo
@@ -29,5 +31,6 @@
 - Pesi: `/ai` ~5950 (21 figli), `/utility` ~6590 (limite 6800), `/automod` e `/owner` pieni.
 
 ## Aperto
+- Mostri pronti (`MOSTRI_PRONTI` in boss_logic) solo in italiano.
 - Voce e trascrizione spente finché mancano `VOCE_MODELLO_DIR` (+ sherpa-onnx) e `VOCE_TRASCRIZIONE_URL`.
 - Musica e video senza trasporto AI (D52). Testi AI solo in italiano. Card PNG di `/level` senza nomi a tema.

@@ -274,9 +274,9 @@ def richiesta_composta(domanda: str) -> bool:
 
 
 ISTRUZIONI_PIANO = (
-    "Scomponi la richiesta in passi, ognuno è UN comando dell'elenco. Rispondi SOLO con JSON: "
-    '{"passi": [{"comando": "percorso senza barra", "valori": "cosa inserire", "modulo": "nome del modulo da accendere o vuoto"}]}. '
-    f"Al massimo {MAX_PASSI} passi, solo comandi dell'elenco."
+    "Break the request into steps, each one is ONE command from the list. Reply ONLY with JSON: "
+    '{"passi": [{"comando": "path without the slash", "valori": "what to enter", "modulo": "name of the module to turn on, or empty"}]}. '
+    f"At most {MAX_PASSI} steps, only commands from the list."
 )
 
 
@@ -335,12 +335,12 @@ def elenco_per_ai(comandi: Sequence[ricerca.ComandoInfo], spenti: Mapping[str, s
     for c in comandi[:massimo]:
         riga = f"/{c.percorso} — {c.descrizione}"
         if c.percorso in spenti:
-            riga += f" (modulo {spenti[c.percorso]} spento nel server)"
+            riga += f" (module {spenti[c.percorso]} is turned off in the server)"
         righe.append(riga)
     return "\n".join(righe)
 
 
 ISTRUZIONI_STATO = (
-    " Se un comando è segnato come spento, dillo e suggerisci di accendere il modulo. "
-    "Rispondi nella lingua della domanda."
+    " If a command is marked as turned off, say so and suggest turning the module on. "
+    "Answer in the language of the question."
 )

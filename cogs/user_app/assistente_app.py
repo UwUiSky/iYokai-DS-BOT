@@ -65,7 +65,7 @@ class AssistenteAppCog(commands.Cog):
         try:
             risposta = await servizio_ai().richiedi(RichiestaAI(
                 user_id=interaction.user.id, funzione="app_assistente", tipo="chat", testo=domanda, guild_id=None,
-                istruzioni=ISTRUZIONI + "\n\nFunzioni dell'app:\n" + elenco_per_ai(comandi, menu), messaggi_utenti=True,
+                istruzioni=ISTRUZIONI + "\n\nApp functions:\n" + elenco_per_ai(comandi, menu), messaggi_utenti=True,
                 lingua=riconosci_lingua(domanda), riusa=False, conversazione=("app", interaction.user.id),
             ))
             testo = risposta.testo

@@ -72,7 +72,7 @@ async def rispondi_assistente(interaction: discord.Interaction) -> None:
         await interaction.followup.send(await testo_per(interaction, "ai_ticket_ai_nel_ticket_non_c_e_ancora_testo_da"), ephemeral=True)
         return
     conoscenza = await conoscenza_del_server(interaction.guild_id)
-    base = f"\n\nBase di conoscenza:\n{conoscenza}" if conoscenza else "\n\nBase di conoscenza: vuota."
+    base = f"\n\nKnowledge base:\n{conoscenza}" if conoscenza else "\n\nKnowledge base: empty."
     lingua = riconosci_lingua(conversazione)
     # Il ticket lo vede tutto lo staff e chi lo ha aperto: se la risposta non è privata decide la lingua del server.
     lingua_ui = await lingua_interazione(interaction, pubblica=not staff)
@@ -131,7 +131,7 @@ class AiTicketCog(CogConGruppi, commands.Cog):
         if not contenuto.strip() or not await ai_ticket_repo.prenota_risposta(channel.id, ticket.guild_id):
             return False
         conoscenza = await conoscenza_del_server(ticket.guild_id)
-        base = f"\n\nBase di conoscenza:\n{conoscenza}" if conoscenza else "\n\nBase di conoscenza: vuota."
+        base = f"\n\nKnowledge base:\n{conoscenza}" if conoscenza else "\n\nKnowledge base: empty."
         risposta, _ = await chiedi(RichiestaAI(
             user_id=ticket.user_id, funzione="ticket_prima_risposta", tipo="testo", testo=contenuto[:3000], guild_id=ticket.guild_id,
             channel_id=channel.id, fascia="media", istruzioni=ISTRUZIONI["ticket_utente"] + base, messaggi_utenti=True,

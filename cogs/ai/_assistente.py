@@ -208,7 +208,7 @@ async def piano_in_passi(
     risposta, _ = await chiedi(RichiestaAI(
         user_id=interaction.user.id, funzione="chiedi_piano", tipo="testo", testo=domanda,
         guild_id=guild_id, channel_id=interaction.channel_id, fascia="media", riusa=False,
-        istruzioni=logica.ISTRUZIONI_PIANO + "\n\nComandi:\n" + logica.elenco_per_ai(comandi), lingua=riconosci_lingua(domanda),
+        istruzioni=logica.ISTRUZIONI_PIANO + "\n\nCommands:\n" + logica.elenco_per_ai(comandi), lingua=riconosci_lingua(domanda),
     ))
     return logica.leggi_piano(risposta.testo, comandi) if risposta else []
 

@@ -26,7 +26,8 @@ from cogs.ai._comune import (
     MODULO_AI, NESSUNA_MENZIONE, SOTTO_AI, chiedi, completa_lingue, registra_modulo_ai, richiesta_da, taglia,
 )
 from core.ai_servizio import RichiestaAI, servizio_ai
-from core.ai_testi_logic import BANDIERE, ISTRUZIONI, LINGUE, nome_lingua, riconosci_lingua
+from core.ai_guardrail_logic import nome_lingua_en
+from core.ai_testi_logic import BANDIERE, ISTRUZIONI, LINGUE, riconosci_lingua
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.premium import requires_module
 from core.repositories.ai_repo import ai_repo
@@ -40,7 +41,7 @@ _GIA_TRADOTTI_SECONDI = 600
 
 
 def istruzioni_traduzione(lingua: str) -> str:
-    return f"{ISTRUZIONI['traduci']} Lingua di arrivo: {nome_lingua(lingua)} ({lingua})."
+    return f"{ISTRUZIONI['traduci']} Target language: {nome_lingua_en(lingua)} ({lingua})."
 
 
 def serve_tradurre(testo: str, lingua: str) -> bool:

@@ -171,9 +171,9 @@ def mostro_pronto(tema: str | None, rng: random.Random | None = None) -> Mostro:
 
 
 ISTRUZIONI_MOSTRO = (
-    "Inventa un mostro per un evento di gruppo, coerente con l'ambientazione. Rispondi SOLO con JSON: "
-    '{"nome": "max 40 caratteri", "aspetto": "max 200 caratteri", "frasi": ["tre frasi brevi che dice o fa"]}. '
-    "Non citare persone reali né utenti."
+    "Invent a monster for a group event, consistent with the setting. Reply ONLY with JSON: "
+    '{"nome": "max 40 characters", "aspetto": "max 200 characters", "frasi": ["three short lines it says or does"]}. '
+    "Do not mention real people or users."
 )
 
 

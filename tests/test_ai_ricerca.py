@@ -89,7 +89,7 @@ def test_richiesta_composta():
 
 def test_elenco_per_ai_segna_i_moduli_spenti():
     t = r.elenco_per_ai(COMANDI[:2], {"mod-sanzioni timeout": "moderation_actions"})
-    assert "(modulo moderation_actions spento" in t.splitlines()[1] and "spento" not in t.splitlines()[0]
+    assert "(module moderation_actions is turned off" in t.splitlines()[1] and "spento" not in t.splitlines()[0]
 
 
 async def test_comandi_vicini_puntano_a_comandi_veri():

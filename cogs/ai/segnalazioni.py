@@ -28,7 +28,7 @@ async def etichetta_segnalazione(guild_id: int, user_id: int, motivo: str, scelt
     if scelta not in logica.CATEGORIE:
         risposta, _ = await chiedi(RichiestaAI(
             user_id=user_id, funzione="segnalazione_etichetta", tipo="giudizio", guild_id=guild_id, fascia="bassa",
-            testo=f"Segnalazione: «{motivo}»", istruzioni=logica.ISTRUZIONI, messaggi_utenti=True, riusa=False,
+            testo=f"Report: «{motivo}»", istruzioni=logica.ISTRUZIONI, messaggi_utenti=True, riusa=False,
             max_token=60, conta_utente=False,
         ))
         proposta = logica.leggi_etichetta(risposta.testo) if risposta else None

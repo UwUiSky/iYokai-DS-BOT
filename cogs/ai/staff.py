@@ -50,7 +50,7 @@ async def riassunto_incidente(interaction, eventi: list[staff.EventoSicurezza], 
     testo = "\n".join(staff.righe_incidente(eventi) + ([await testo_per(interaction, "ai_staff_blocco_del_server", blocco=blocco)] if blocco else []))
     risposta, _ = await chiedi(richiesta_da(
         interaction, "incidente_riassunto", "testo", testo, fascia="media", istruzioni=staff.ISTRUZIONI_INCIDENTE,
-        messaggi_utenti=True, riusa=False, max_token=600,
+        messaggi_utenti=True, riusa=False, max_token=600, lingua=await lingua_interazione(interaction),
     ))
     return taglia(risposta.testo, 3500) if risposta and risposta.testo.strip() else staff.testo_incidente_locale(eventi, blocco)
 
