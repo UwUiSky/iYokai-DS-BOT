@@ -61,11 +61,16 @@ static BOOL IyacSessioneApri(IYAC_CONTESTO *c)
     IyacDriverProteggi(&c->driver);
     /* Senza chiave di firma i rapporti dicono "firma_non_disponibile". */
     IyacFirmaApri(&c->firma);
+    /* Il registro dall'avvio e gli altri dati nel tempo si raccolgono finché la sessione dura. */
+    IyacCampionatoreAvvia(&c->driver);
     return TRUE;
 }
 
 static void IyacSessioneChiudi(IYAC_CONTESTO *c)
 {
+    /* Il filo del campionatore usa il driver: si ferma prima di chiudere il device. */
+    IyacCampionatoreFerma();
+    IyacEventiLibera();
     IyacDriverFerma(&c->driver);
     IyacFirmaChiudi(&c->firma);
     IyacElencoLibera(&c->elenco);

@@ -89,6 +89,7 @@ chiari.
 | `ENUM_MODULES` | `IYAC_PAGE_IN` | `IYAC_MODULE_OUT` | 16 moduli del kernel per pagina (percorso e dimensione) |
 | `PROTECT_SELF` | nessuno | nessuna | protegge il processo che ha aperto il device |
 | `GET_INTEGRITY` | nessuno | `IYAC_INTEGRITY_OUT` | stato della protezione e tentativi contati |
+| `GET_EVENTS` | `IYAC_EVENT_IN` (numero d'ordine di partenza) | `IYAC_EVENT_OUT` | 8 eventi del registro dall'avvio per pagina (D188) |
 | `GET_BOOTINFO` | nessuno | `IYAC_BOOTINFO_OUT` | quando si è caricato il driver (100 ns dall'accensione del kernel), per dire se è partito con Windows (D188) |
 
 Regole di controllo, uguali per tutti:
@@ -146,6 +147,18 @@ utente: se le due impronte differiscono qualcuno sta falsando una delle due vist
   LOLDrivers). Nota: la blocklist di Microsoft usa anche impronte Authenticode e firmatari; noi confrontiamo il
   file intero, quindi serve l'impronta del file esatto.
 
+### 3.7 Registro dall'avvio (D188)
+
+- `driver/registro.c`: `PsSetCreateProcessNotifyRoutineEx` (processi creati e chiusi, con padre e percorso),
+  `PsSetLoadImageNotifyRoutineEx` (driver sempre; DLL ed EXE di utente solo fuori da `\Windows\System32`, `SysWOW64`,
+  `WinSxS`, `SystemApps`, `Microsoft.NET`, e **una volta per percorso**: il resto si conta e basta) e l'elenco dei moduli
+  del kernel già presenti quando il driver parte. Le callback **osservano soltanto**: nessun blocco della creazione.
+- Buffer di pool non paginato con tetto: i primi `IYAC_EVENT_HEAD` (1024) eventi restano per sempre (sono quelli
+  dell'avvio), poi un anello di `IYAC_EVENT_RING` (1024). Ogni evento ha un numero d'ordine; il servizio chiede «da
+  quel numero in poi» e vede i salti se l'anello ha sovrascritto qualcosa. In totale circa 620 KB di pool.
+- Se una registrazione fallisce (`PsSetCreateProcessNotifyRoutineEx` vuole `/INTEGRITYCHECK`) o manca la memoria, il
+  driver parte lo stesso: i flag di `IYAC_EVENT_OUT` e gli `NTSTATUS` lo dicono al servizio.
+
 ## 4. Servizio
 
 ### 4.1 Pipe
@@ -192,6 +205,15 @@ Etichette `[a-z0-9_-]{1,32}`. La firma (ECDSA P-256 su SHA-256) copre tutto ciò
 `firma`. Il servizio **prima verifica la firma, poi legge**; un solo errore scarta l'elenco intero. La chiave
 pubblica è nel codice (`servizio/elenco.c`, `IyacElencoChiave`); a zero = elenco ignorato e segnale
 `elenco_non_valido`. Si costruisce con `strumenti/elenco.py`.
+
+### 4.5 Registro nel rapporto (D188)
+
+Un filo del servizio (`campionatore.c`, ogni 5 secondi) legge dal driver gli eventi nuovi (`eventi.c`) e li tiene con
+tetto: i primi 1024 restano, poi gli ultimi 4096. Nel rapporto, sezione `registro`: i primi 500 e gli ultimi 1000
+eventi, con `totale`, `omessi_nel_rapporto`, `mancanti` (salti nei numeri d'ordine) e `sovrascritti_driver`. I
+percorsi hanno il nome dell'utente nascosto (`\Users\nome\` diventa `\Users\*\`). Segnali: `registro_non_letto`,
+`registro_non_attivo`, `registro_eventi_persi`, `registro_non_dall_avvio` (torneo aperto e primo evento oltre i
+90 secondi). Non ci sono ancora firma e impronta dei processi (D188 le prevede): vedi «Cosa manca».
 
 ## 5. Rapporto
 

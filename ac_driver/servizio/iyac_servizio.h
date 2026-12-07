@@ -150,6 +150,37 @@ void IyacAvvioCopertura(IYAC_DRIVER *d, IYAC_COPERTURA *c);
 void IyacCoperturaJson(IYAC_JSON *j, const IYAC_COPERTURA *c);
 DWORD IyacAvvioRiavvia(IYAC_RIAVVIO_MODO modo);         /* 0 = avviato, altrimenti codice d'errore */
 
+/* ---- eventi.c: registro dall'avvio letto dal driver (D188) ---- */
+#define IYAC_EVENTI_HEAD            1024u   /* primi eventi dall'avvio: mai scartati */
+#define IYAC_EVENTI_RING            4096u   /* poi gli ultimi: il più vecchio lascia posto */
+#define IYAC_EVENTI_RAPPORTO_HEAD   500u    /* quanti dei primi vanno nel rapporto */
+#define IYAC_EVENTI_RAPPORTO_RING   1000u   /* e quanti degli ultimi */
+#define IYAC_EVENTI_PAGINE_MAX      64u     /* pagine lette dal driver a ogni giro (8 eventi l'una) */
+
+typedef struct _IYAC_EVENTI_STATO {
+    BOOL letto;                 /* almeno una lettura del driver è riuscita */
+    BOOL attivo;                /* il registro del driver esiste */
+    BOOL processi;              /* il driver registra i processi */
+    BOOL immagini;              /* il driver registra le immagini */
+    BOOL moduliAllAvvio;
+    ULONG sovrascritti;         /* eventi persi nell'anello del driver */
+    ULONGLONG mancanti;         /* salti nei numeri d'ordine visti dal servizio */
+    BOOL primoEventoNoto;
+    ULONGLONG primoEventoMs;    /* tempo del primo evento, dall'accensione del kernel */
+} IYAC_EVENTI_STATO;
+
+BOOL IyacEventiAggiorna(IYAC_DRIVER *d);                      /* legge dal driver gli eventi nuovi */
+void IyacEventiStato(IYAC_EVENTI_STATO *s);
+void IyacEventiScrivi(IYAC_JSON *j, IYAC_EVENTI_STATO *s);    /* oggetto JSON del registro; riempie lo stato */
+void IyacEventiLibera(void);
+void IyacRedigiPercorso(const WCHAR *src, WCHAR *dst, size_t dstChars);  /* \Users\nome\ -> \Users\*\ */
+
+/* ---- campionatore.c: un filo che ogni pochi secondi aggiorna ciò che si deve seguire nel tempo ---- */
+#define IYAC_CAMPIONE_MS 5000u
+
+BOOL IyacCampionatoreAvvia(IYAC_DRIVER *d);
+void IyacCampionatoreFerma(void);
+
 /* ---- rapporto.c ---- */
 BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *nonceHex, IYAC_JSON *out);
 

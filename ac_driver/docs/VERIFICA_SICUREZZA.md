@@ -139,3 +139,21 @@ valore «letto» ma impossibile è un problema da aprire con il suo test.
 - [ ] `ErrorControl` normale: simulare un driver che non si carica all'avvio (file rinominato) e controllare che il
       PC parta comunque; poi `AVVIO chiudi`.
 - [ ] Un client della pipe diverso dal Desktop registrato prova `AVVIO apri`: rifiutato come per ogni comando.
+
+### 9.2 Registro dall'avvio (D188)
+
+- [ ] Driver Verifier (`/standard` e DDI compliance) con il driver caricato **a inizio avvio** (9.1) e 20 avvii:
+      nessun bugcheck; `!poolused` con tag `caYi` stabile (circa 620 KB per il registro) dopo 100 sessioni.
+- [ ] `PsSetCreateProcessNotifyRoutineEx` e `PsSetLoadImageNotifyRoutineEx` rispondono `STATUS_SUCCESS` con il driver
+      firmato di prova (con `/INTEGRITYCHECK`); senza firma valida lo stato è `STATUS_ACCESS_DENIED` e il rapporto dice
+      `registro_non_attivo` (driver vivo, nessun crash).
+- [ ] Dopo un avvio con Windows i primi eventi del registro sono i moduli già presenti (`modulo_all_avvio`) e i
+      processi di sistema (`smss.exe`, `csrss.exe`): `primo_evento_ms` piccolo, nessun `registro_non_dall_avvio`.
+- [ ] Aprire e chiudere 5.000 processi di prova in un minuto: il driver non perde il tempo reale, `mancanti` e
+      `sovrascritti_driver` crescono, il servizio resta sotto 1% di CPU. Nessun deadlock con lo scaricamento del driver
+      durante la creazione di processi (`sc stop iYokaiAcDrv` mentre se ne creano).
+- [ ] Un processo che gira prima della sessione (avviato dopo il driver, prima del servizio) compare nel rapporto.
+- [ ] DLL di terzi caricate più volte compaiono una sola volta; DLL di Windows mai (`immagini_non_registrate` sale).
+- [ ] Privacy: nel rapporto nessun percorso con un nome utente (`\Users\*\`), nessun nome di persona.
+- [ ] Un EXE lanciato da `C:\Users\<nome>\Desktop` compare con il percorso nascosto; da `D:\Giochi` con quello vero.
+- [ ] Dimensione del rapporto sotto 1 MB con l'anello pieno (altrimenti c'è `rapporto_troppo_grande`).

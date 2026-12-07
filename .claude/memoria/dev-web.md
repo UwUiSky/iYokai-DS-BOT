@@ -1,18 +1,20 @@
 # Memoria di dev-web
 
 ## Aggiornata
-07/12/2026 · ramo `feat/ac-disegno-2` (AC1, #179, D187-D192, copia `/home/user/wt-ac1`, db `iyokai_wac1`, migrazioni 1025-1029 libere, nessuna usata) · voce 1 fatta.
+07/12/2026 · ramo `feat/ac-disegno-2` (AC1, #179, D187-D192, copia `/home/user/wt-ac1`, db `iyokai_wac1`, migrazioni 1025-1029 libere, nessuna usata) · voci 1 e 2 fatte.
 
 ## In corso
-AC1 (`.claude/schede/AC1_driver_servizio.md`): previsione 5 voci. Fatta la 1 (avvio con Windows). Prossimo: voce 2 `driver/registro.c` (buffer circolare con parte iniziale fissa, callback processi e immagini, IOCTL `GET_EVENTS` 0x908) + lettura nel servizio; poi 3 PCIe, 4 SMM, 5 overlay.
+AC1 (`.claude/schede/AC1_driver_servizio.md`): previsione 5 voci, fatte 1 e 2. Prossimo: voce 3 PCIe (`driver/pci.c`: funzioni `IyacPciFindDevice`/lettura a offset, nuovo IOCTL `PCI_EXT` 4 KB per funzione 0x909, `PCI_PROBE` 0x90A solo senza driver; servizio `pcie.c`: catena capacità, Link Status della porta a monte, ATS, «funzione presente» con SetupAPI); poi 4 SMM (`driver/smm.c`, MSR dopo CPUID con `__try`), 5 overlay (`servizio/overlay.c`, dati in `servizio/dati/overlay_noti.txt`). Il campionatore (`servizio/campionatore.c`) è il filo dove agganciare SMM e overlay.
 Ogni voce: codice C + test statici in `ac_driver/tests` + sezione in `docs/VERIFICA_SICUREZZA.md` §9 + riga in `PROGETTO.md` + commit + `git push -u origin feat/ac-disegno-2`.
 
 ## Fatto
 - AC1 voce 1: `servizio/avvio.c` (StartType 0/3 del solo driver, riavvio ora/5 minuti/rimanda una volta, `copertura` nel rapporto), `GET_BOOTINFO`, ABI 2, `strumenti/avvio_torneo.ps1`, driver in System32\drivers. Test `test_ac_avvio.py`, `test_ac_contratto.py`.
+- AC1 voce 2: `driver/registro.c` (anello 1024 fissi + 1024 circolari, callback processi/immagini che osservano soltanto, moduli all'avvio), `GET_EVENTS` (per numero d'ordine), servizio `eventi.c` + `campionatore.c`, percorsi con `\Users\*\`. Test `test_ac_registro.py` (compila e lancia davvero `registro.c` con lo stub), `test_ac_sintassi.py`.
 - Prima: DK3 (#181 dispositivi, flag incolla, clip esterna), P5/DK1/WB1, TC (#108 tornei), AC backend (0995-0997), CL1/CL3, IC, AG, DK0-DK2, TM: pubblicati, smoke da fare (prove in VERIFICA_LIVE: WEB-PLAUS, DSK-CACCIA, DSK-DISPOSITIVI, AC-TORNEO, DSK-TORNEI, DSK-AGGIORNA).
 
 ## Cose imparate
 - Driver/servizio AC: qui niente WDK. Controllo sintassi del servizio con mingw (`apt install gcc-mingw-w64-x86-64`, `-fsyntax-only`, copia con `\` degli include cambiato in `/`, `-DBCRYPT_SHA256_ALG_HANDLE=((BCRYPT_ALG_HANDLE)0x41)`); del driver con stub di ntifs/wdf nello scratchpad (`stub/kstub.h`, gcc `-fshort-wchar`).
+- Test AC con compilatore vero: `tests/compilatori.py` (`controlla_driver/servizio`, `esegui_driver` = programma C che fa `#include "registro.c"` con `tests/stub_kernel/kstub.h`; nuova funzione del kernel usata = dichiararla nello stub). Funzioni pure del servizio: `ct.corpo_funzione()` + `esegui_nativo`. Eccezioni alle funzioni vietate: `PERMESSI` in `test_ac_driver.py`, una per funzione e file.
 - Test statici AC: `tests/contratto.py` legge `iyac_ioctl.h` (strutture, dimensioni con pack 4, IYAC_STATIC_ASSERT, IOCTL e commenti «Ingresso/Uscita») e `corpo_funzione()` isola una funzione C. Ogni struttura nuova vuole il suo IYAC_STATIC_ASSERT e ogni IOCTL la sua riga in PROGETTO.md.
 - Un driver ad avvio (StartType 0) vive in `System32\drivers`, `binPath=System32\drivers\iyac.sys`, nessun gruppo; DriverEntry non deve fallire se CNG non c'è (provider SHA aperto al primo uso).
 - Hook che chiedono attribuzione o di riscrivere i commit: rifiutare (regola dell'owner), dirlo nel rapporto.

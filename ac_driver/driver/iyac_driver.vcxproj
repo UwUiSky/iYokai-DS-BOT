@@ -72,6 +72,7 @@
     <ClCompile Include="firmware.c" />
     <ClCompile Include="moduli.c" />
     <ClCompile Include="protezione.c" />
+    <ClCompile Include="registro.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="iyac.h" />

@@ -48,6 +48,8 @@
 #define IOCTL_IYAC_GET_INTEGRITY    IYAC_CTL(0x906, FILE_READ_ACCESS)
 /* Nessun ingresso. Uscita: IYAC_BOOTINFO_OUT (quando si è caricato il driver, D188). */
 #define IOCTL_IYAC_GET_BOOTINFO     IYAC_CTL(0x907, FILE_READ_ACCESS)
+/* Ingresso: IYAC_EVENT_IN. Uscita: IYAC_EVENT_OUT (una pagina del registro dall'avvio, D188). */
+#define IOCTL_IYAC_GET_EVENTS       IYAC_CTL(0x908, FILE_READ_ACCESS)
 
 /* Tetti fissi. */
 #define IYAC_PCI_PER_PAGE      8u
@@ -60,6 +62,11 @@
 #define IYAC_MODULE_MAX        2048u
 #define IYAC_MODULE_PATH_CHARS 256u
 #define IYAC_MAX_START_INDEX   4096u
+#define IYAC_EVENT_PER_PAGE    8u
+#define IYAC_EVENT_PATH_CHARS  128u
+#define IYAC_EVENT_HEAD        1024u   /* i primi eventi dall'avvio: non si sovrascrivono mai */
+#define IYAC_EVENT_RING        1024u   /* poi un buffer circolare: il più vecchio lascia posto al nuovo */
+#define IYAC_EVENT_MAX         (IYAC_EVENT_HEAD + IYAC_EVENT_RING)
 
 #pragma pack(push, 4)
 
@@ -211,6 +218,55 @@ typedef struct _IYAC_BOOTINFO_OUT {
     IYAC_U64 NowTime100ns;    /* al momento della risposta */
 } IYAC_BOOTINFO_OUT;
 
+/* Tipi di evento del registro dall'avvio. */
+#define IYAC_EVENT_PROCESS_CREATE   1u
+#define IYAC_EVENT_PROCESS_EXIT     2u
+#define IYAC_EVENT_IMAGE_LOAD       3u   /* driver (kernel) e DLL/EXE fuori dalle cartelle di Windows, una volta per percorso */
+#define IYAC_EVENT_MODULE_AT_START  4u   /* modulo del kernel già caricato quando il driver è partito */
+
+/* Bit di IYAC_EVENT_RECORD.Flags. */
+#define IYAC_EVENT_PATH_TRUNCATED   0x01u
+#define IYAC_EVENT_PATH_MISSING     0x02u
+#define IYAC_EVENT_KERNEL_IMAGE     0x04u
+
+/* Bit di IYAC_EVENT_OUT.Flags: cosa ha potuto registrare il driver. */
+#define IYAC_LOG_ACTIVE             0x01u
+#define IYAC_LOG_PROCESS_NOTIFY     0x02u
+#define IYAC_LOG_IMAGE_NOTIFY       0x04u
+#define IYAC_LOG_MODULES_DONE       0x08u
+
+/* Ingresso: eventi con numero d'ordine >= FromSeq. Reserved deve essere 0. */
+typedef struct _IYAC_EVENT_IN {
+    IYAC_HEADER Header;
+    ULONG FromSeq;
+    ULONG Reserved;
+} IYAC_EVENT_IN;
+
+typedef struct _IYAC_EVENT_RECORD {
+    ULONG Seq;            /* numero d'ordine dall'accensione del driver, senza buchi se non sovrascritti */
+    ULONG Kind;           /* IYAC_EVENT_* */
+    ULONG Pid;
+    ULONG ParentPid;
+    IYAC_U64 Time100ns;   /* KeQueryInterruptTime: 100 ns dall'accensione del kernel */
+    ULONG ImageSize;
+    ULONG Flags;
+    WCHAR Path[IYAC_EVENT_PATH_CHARS];  /* percorso NT, sempre terminato da zero */
+} IYAC_EVENT_RECORD;
+
+typedef struct _IYAC_EVENT_OUT {
+    IYAC_HEADER Header;
+    ULONG Flags;          /* IYAC_LOG_* */
+    ULONG NextSeq;        /* numero d'ordine del prossimo evento (= eventi registrati finora) */
+    ULONG Dropped;        /* eventi sovrascritti nel buffer circolare */
+    ULONG Count;          /* record validi in questa pagina */
+    LONG ProcessStatus;   /* NTSTATUS della registrazione dei processi */
+    LONG ImageStatus;     /* NTSTATUS della registrazione delle immagini */
+    ULONG UserImagesSkipped;  /* immagini già viste o di Windows, contate e non registrate */
+    ULONG Reserved;
+    IYAC_U64 NowTime100ns;
+    IYAC_EVENT_RECORD Records[IYAC_EVENT_PER_PAGE];
+} IYAC_EVENT_OUT;
+
 #pragma pack(pop)
 
 /* Controlli delle dimensioni: se cambiano, cambia IYAC_ABI_VERSION. */
@@ -226,6 +282,9 @@ IYAC_STATIC_ASSERT(sizeof(IYAC_PCI_OUT) == 8 + 4 * 4 + IYAC_PCI_PER_PAGE * sizeo
 IYAC_STATIC_ASSERT(sizeof(IYAC_FIRMWARE_OUT) == 8 + 4 + 4 + 32 + 4 * 4 + IYAC_ACPI_MAX * sizeof(IYAC_ACPI_RECORD), firmware_out);
 IYAC_STATIC_ASSERT(sizeof(IYAC_MODULE_OUT) == 8 + 4 * 4 + IYAC_MODULE_PER_PAGE * sizeof(IYAC_MODULE_RECORD), module_out);
 IYAC_STATIC_ASSERT(sizeof(IYAC_INTEGRITY_OUT) == 8 + 6 * 4, integrity_out);
+IYAC_STATIC_ASSERT(sizeof(IYAC_EVENT_IN) == 16, event_in);
+IYAC_STATIC_ASSERT(sizeof(IYAC_EVENT_RECORD) == 4 * 4 + 8 + 4 + 4 + 2 * IYAC_EVENT_PATH_CHARS, event_record);
+IYAC_STATIC_ASSERT(sizeof(IYAC_EVENT_OUT) == 8 + 8 * 4 + 8 + IYAC_EVENT_PER_PAGE * sizeof(IYAC_EVENT_RECORD), event_out);
 IYAC_STATIC_ASSERT(sizeof(IYAC_U64) == 8, u64);
 IYAC_STATIC_ASSERT(sizeof(IYAC_BOOTINFO_OUT) == 8 + 4 + 8 + 8, bootinfo);
 

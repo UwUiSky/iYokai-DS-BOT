@@ -81,8 +81,9 @@ DriverEntry(PDRIVER_OBJECT DriverObject, PUNICODE_STRING RegistryPath)
         return status;
     }
 
-    /* Se la registrazione fallisce il driver resta utile: lo stato lo riferisce al servizio. */
+    /* Se una registrazione fallisce il driver resta utile: lo stato lo riferisce al servizio. */
     IyacProtectionInit();
+    IyacLogInit();
     return STATUS_SUCCESS;
 }
 
@@ -165,6 +166,7 @@ IyacEvtDriverUnload(WDFDRIVER Driver)
 
     /* Dopo ObUnRegisterCallbacks nessuna callback è più in corso. */
     IyacProtectionShutdown();
+    IyacLogShutdown();
 
     ExAcquireFastMutex(&g_Iyac.Lock);
     opener = g_Iyac.Opener;

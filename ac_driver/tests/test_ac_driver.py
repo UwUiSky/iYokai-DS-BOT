@@ -171,9 +171,18 @@ VIETATE = [
 ]
 
 
+# Eccezioni volute, una per funzione e per file (D187-D192). Fuori da questi file restano vietate.
+PERMESSI = {
+    # registro dall'avvio (D188): osserva processi e immagini, non cambia nulla
+    "PsSetLoadImageNotifyRoutine": {"registro.c"},
+}
+
+
 @pytest.mark.parametrize("nome", VIETATE)
 def test_driver_non_usa_funzioni_vietate(nome):
     for sorgente in SORGENTI_DRIVER + [INTESTAZIONE_C]:
+        if sorgente.name in PERMESSI.get(nome, set()):
+            continue
         testo = re.sub(r"/\*.*?\*/", "", sorgente.read_text(encoding="utf-8"), flags=re.S)
         assert nome not in testo, f"{nome} in {sorgente.name}"
 

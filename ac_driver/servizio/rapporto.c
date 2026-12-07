@@ -12,7 +12,7 @@
 #define IYAC_CI_DEBUGMODE       0x00000080u
 #define IYAC_CI_HVCI_KMCI       0x00000400u
 
-#define IYAC_SIGNALS_MAX 32
+#define IYAC_SIGNALS_MAX 64
 
 typedef struct _IYAC_SEGNALI {
     const char *name[IYAC_SIGNALS_MAX];
@@ -439,6 +439,26 @@ static void IyacScriviCopertura(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *glob
     if (cop.torneoAperto && !cop.partitoConWindows) IyacSegnale(global, "copertura_avvio_assente");
 }
 
+/* Registro dall'avvio (D188): processi, immagini e moduli letti dal driver. */
+static void IyacScriviRegistro(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *global)
+{
+    IYAC_EVENTI_STATO s;
+
+    IyacEventiAggiorna(d);
+    IyacJsonKey(j, "registro");
+    IyacEventiScrivi(j, &s);
+    if (!s.letto) {
+        IyacSegnale(global, "registro_non_letto");
+        return;
+    }
+    if (!s.attivo || !s.processi || !s.immagini) IyacSegnale(global, "registro_non_attivo");
+    if (s.sovrascritti != 0 || s.mancanti != 0) IyacSegnale(global, "registro_eventi_persi");
+    /* Con il driver partito con Windows il primo evento è dei primi secondi dall'accensione: lo conferma il registro. */
+    if (IyacAvvioTorneoAperto() && (!s.primoEventoNoto || s.primoEventoMs > (ULONGLONG)IYAC_BOOT_ENTRO_SECONDI * 1000ull)) {
+        IyacSegnale(global, "registro_non_dall_avvio");
+    }
+}
+
 static void IyacScriviIntegrita(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *global)
 {
     IYAC_INTEGRITY_OUT in;
@@ -489,6 +509,7 @@ BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *no
 
     IyacScriviSistema(out, d, &global);
     IyacScriviCopertura(out, d, &global);
+    IyacScriviRegistro(out, d, &global);
     IyacScriviIntegrita(out, d, &global);
     IyacScriviFirmware(out, d, &global);
     IyacScriviPciTutti(out, d, e, &global);

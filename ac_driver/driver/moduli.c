@@ -12,17 +12,20 @@
 #define IYAC_MODULE_SLACK   16u
 
 #ifdef ALLOC_PRAGMA
+#pragma alloc_text(PAGE, IyacQueryModules)
 #pragma alloc_text(PAGE, IyacModulesCollect)
 #endif
 
-static NTSTATUS
-IyacQueryModules(_Outptr_result_maybenull_ AUX_MODULE_EXTENDED_INFO **Modules, _Out_ ULONG *Count)
+_Use_decl_annotations_
+NTSTATUS
+IyacQueryModules(AUX_MODULE_EXTENDED_INFO **Modules, ULONG *Count)
 {
     AUX_MODULE_EXTENDED_INFO *modules = NULL;
     ULONG size = 0;
     ULONG attempt;
     NTSTATUS status;
 
+    PAGED_CODE();
     *Modules = NULL;
     *Count = 0;
 

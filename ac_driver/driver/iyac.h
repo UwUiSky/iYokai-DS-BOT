@@ -65,8 +65,19 @@ _IRQL_requires_(PASSIVE_LEVEL)
 NTSTATUS IyacFirmwareCollect(_Inout_ IYAC_FIRMWARE_OUT *Out);
 
 /* moduli.c */
+/* Elenco dei moduli del kernel in memoria del driver (da liberare con ExFreePoolWithTag e IYAC_POOL_TAG). */
+_IRQL_requires_(PASSIVE_LEVEL)
+NTSTATUS IyacQueryModules(_Outptr_result_maybenull_ AUX_MODULE_EXTENDED_INFO **Modules, _Out_ ULONG *Count);
 _IRQL_requires_(PASSIVE_LEVEL)
 NTSTATUS IyacModulesCollect(_In_ ULONG StartIndex, _Inout_ IYAC_MODULE_OUT *Out);
+
+/* registro.c: registro dall'avvio di processi, immagini e moduli già caricati (D188) */
+_IRQL_requires_(PASSIVE_LEVEL)
+VOID IyacLogInit(VOID);
+_IRQL_requires_(PASSIVE_LEVEL)
+VOID IyacLogShutdown(VOID);
+_IRQL_requires_(PASSIVE_LEVEL)
+VOID IyacLogCollect(_In_ ULONG FromSeq, _Inout_ IYAC_EVENT_OUT *Out);
 
 /* protezione.c */
 _IRQL_requires_(PASSIVE_LEVEL)

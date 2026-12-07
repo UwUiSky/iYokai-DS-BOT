@@ -74,6 +74,33 @@ IyacReadPageInput(_In_ WDFREQUEST Request, _In_ size_t InputLength, _Out_ ULONG 
     return STATUS_SUCCESS;
 }
 
+/* Ingresso del registro: lunghezza e intestazione esatte, nessun limite sul numero d'ordine. */
+static NTSTATUS
+IyacReadEventInput(_In_ WDFREQUEST Request, _In_ size_t InputLength, _Out_ ULONG *FromSeq)
+{
+    IYAC_EVENT_IN *buffer = NULL;
+    IYAC_EVENT_IN local;
+    NTSTATUS status;
+
+    *FromSeq = 0;
+    if (InputLength != sizeof(IYAC_EVENT_IN)) {
+        return STATUS_INVALID_PARAMETER;
+    }
+    status = WdfRequestRetrieveInputBuffer(Request, sizeof(IYAC_EVENT_IN), (PVOID *)&buffer, NULL);
+    if (!NT_SUCCESS(status)) {
+        return status;
+    }
+    RtlCopyMemory(&local, buffer, sizeof(local));
+
+    if (local.Header.Size != sizeof(IYAC_EVENT_IN) ||
+        local.Header.Version != IYAC_ABI_VERSION ||
+        local.Reserved != 0) {
+        return STATUS_INVALID_PARAMETER;
+    }
+    *FromSeq = local.FromSeq;
+    return STATUS_SUCCESS;
+}
+
 /* Prende il buffer di uscita di dimensione esatta `Needed` e lo azzera (niente dati vecchi che escono). */
 static NTSTATUS
 IyacGetOutput(_In_ WDFREQUEST Request, _In_ size_t OutputLength, _In_ size_t Needed, _Outptr_ PVOID *Buffer)
@@ -245,6 +272,22 @@ IyacEvtIoDeviceControl(WDFQUEUE Queue, WDFREQUEST Request, size_t OutputBufferLe
         if (!NT_SUCCESS(status)) break;
         RtlCopyMemory(out, &local, sizeof(local));
         information = sizeof(local);
+        break;
+    }
+
+    case IOCTL_IYAC_GET_EVENTS: {
+        status = IyacReadEventInput(Request, InputBufferLength, &start);
+        if (!NT_SUCCESS(status)) break;
+        if (OutputBufferLength < sizeof(IYAC_EVENT_OUT)) { status = STATUS_BUFFER_TOO_SMALL; break; }
+        work = IyacAllocWork(sizeof(IYAC_EVENT_OUT));
+        if (work == NULL) { status = STATUS_INSUFFICIENT_RESOURCES; break; }
+        RtlZeroMemory(work, sizeof(IYAC_EVENT_OUT));
+        IyacLogCollect(start, (IYAC_EVENT_OUT *)work);
+        IyacSetHeader(&((IYAC_EVENT_OUT *)work)->Header, sizeof(IYAC_EVENT_OUT));
+        status = IyacGetOutput(Request, OutputBufferLength, sizeof(IYAC_EVENT_OUT), &out);
+        if (!NT_SUCCESS(status)) break;
+        RtlCopyMemory(out, work, sizeof(IYAC_EVENT_OUT));
+        information = sizeof(IYAC_EVENT_OUT);
         break;
     }
 
