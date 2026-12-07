@@ -8,6 +8,7 @@ Funzioni coperte: MUS-064
 from __future__ import annotations
 
 import pytest
+from types import SimpleNamespace
 
 import cogs.music.playlist as modulo
 from core.music_playlist_logic import BranoSalvato
@@ -68,3 +69,45 @@ async def test_senza_la_regola_passano_tutti(sicuro):
 async def test_se_tutti_vietati_non_resta_nulla(sicuro):
     brani = [BranoSalvato("B", None, 1, "QAAA1")]
     assert await modulo.decodifica_brani(_nodo([URIS[1]]), "x", brani, MusicSettings(known_sites_only=True)) is None
+
+
+# ------------------------------------------------------------- voce 14: karaoke, un solo compito per server
+import asyncio  # noqa: E402
+
+import cogs.music.controllo as controllo_module  # noqa: E402
+from core.music_lyrics_logic import Testi  # noqa: E402
+from tests import test_music_controllo as tc  # noqa: E402
+from tests.test_music_queue_cmds import _Interazione, _player  # noqa: E402
+
+
+@pytest.mark.asyncio
+async def test_due_karaoke_insieme_fanno_un_solo_compito(monkeypatch):
+    monkeypatch.setattr(controllo_module, "KARAOKE_INTERVALLO", 0.01)
+    player = _player([], corrente=tc._brano())
+    player.position = 0
+    c, _m, i = tc._prepara(player, monkeypatch)
+    messaggio = tc._Messaggio()
+    invii = []
+
+    async def invia_lento(content=None, **kw):
+        invii.append(content)
+        await asyncio.sleep(0.1)  # il followup lento e' la finestra della corsa
+        return messaggio
+
+    i.followup.send = invia_lento
+    i2 = _Interazione()
+    i2.user, i2.guild = tc._Persona(2, membri=(1, 2, 3)), i.guild
+    i2.user._voce = SimpleNamespace(channel=player.channel)
+    i2.followup.send = invia_lento
+
+    async def trovato(*a, **k):
+        return Testi("C", "A", "x", tc._LRC)
+
+    monkeypatch.setattr(controllo_module, "cerca_testi", trovato)
+    await asyncio.gather(c.brano_karaoke.callback(c, i), c.brano_karaoke.callback(c, i2))
+    karaoke_partiti = [x for x in invii if x and "♪" in x]
+    assert len(karaoke_partiti) == 1, invii
+    assert len(c.karaoke) == 1
+    compito = c.karaoke[900]
+    player.current = None
+    await asyncio.wait_for(compito, 1)
