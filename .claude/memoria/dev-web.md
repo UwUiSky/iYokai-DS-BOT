@@ -1,7 +1,7 @@
 # Memoria di dev-web
 
 ## In corso
-DK1 (#178, ramo `fix/desktop-caccia`, db `iyokai_wdesk`): voci 1-6 fatte. Prossimo: voce 7 (solo test: il blocco _lavoro di Tornei.tick c'è già, serve il salto del giro e il test), 8, 9.
+DK1 (#178, ramo `fix/desktop-caccia`, db `iyokai_wdesk`): voci 1-7 fatte. Prossimo: voce 8 (servizio.py: IncompleteRead/BadStatusLine -> rete_non_raggiungibile; corpo d'errore non dizionario), poi 9.
 WB1 (#177, ramo `fix/pannello-caccia`, db `iyokai_wweb`): voci 1-9 fatte e pubblicate (ultimo commit 3cc98745), smoke da fare, prova in `WEB-CACCIA`. Niente in sospeso; voci 10-12 della caccia stanno in #175.
 
 ## Aggiornata (ultima)

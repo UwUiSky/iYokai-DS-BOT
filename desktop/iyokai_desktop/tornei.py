@@ -516,22 +516,29 @@ class Tornei:
                 self._impronte_in_attesa.discard(match_id)
 
     def tick(self) -> None:
-        """Ogni pochi secondi: chiude i pezzi finiti e ne manda le impronte; ogni minuto chiede se il servizio vuole una registrazione."""
-        with self._lavoro:
+        """
+        Ogni pochi secondi: chiude i pezzi finiti e ne manda le impronte; ogni minuto chiede se il servizio vuole una registrazione. Se il giro
+        di prima è ancora in corso (rete lenta) questo salta: mai due fili sulla stessa registrazione, mai la stessa impronta due volte.
+        """
+        if not self._lavoro.acquire(blocking=False):
+            return
+        try:
+            errore = None
             if self._registrazione is not None and self._registrazione.match_id and not self._chiudi:
                 self._registrazione.tick()
                 self._manda_impronte(self._registrazione.match_id)
-            errore = None
             if self.in_sospeso():
                 try:
                     self.chiudi_pendenti()
                 except Exception as e:  # noqa: BLE001 - il resto del giro va avanti; l'errore esce alla fine
                     errore = e
-        if self.moduli.acceso("registrazione") and self._ora() - self._ultime_richieste >= INTERVALLO_RICHIESTE_S:
-            self._ultime_richieste = self._ora()
-            self.controlla_richieste()
-        if errore is not None:
-            raise errore
+            if self.moduli.acceso("registrazione") and self._ora() - self._ultime_richieste >= INTERVALLO_RICHIESTE_S:
+                self._ultime_richieste = self._ora()
+                self.controlla_richieste()
+            if errore is not None:
+                raise errore
+        finally:
+            self._lavoro.release()
 
     def controlla_richieste(self) -> int:
         """Per ogni registrazione chiusa e non ancora caricata: c'è una richiesta del servizio? Si ricorda nel manifesto. Ritorna quante."""

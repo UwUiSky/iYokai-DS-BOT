@@ -331,3 +331,29 @@ def test_se_il_file_pronto_sparisce_si_riscarica(mondo, tmp_path):
     pronto.unlink()
     m.barra.controlla()
     assert m.p.scaricati == ["0.9.0", "0.9.0"]
+
+
+# ---------------------------------------------------------------- voce 7: un solo giro alla volta, impronte una volta sola
+def test_due_giri_insieme_mandano_l_impronta_una_volta_e_il_secondo_salta(tmp_path):
+    servizio, t = _con_registrazione(tmp_path)
+    t.moduli.spegni("tornei")  # niente richieste: solo il lavoro sulle impronte
+    t._chiudi = False
+    t._registrazione = _Reg("424242424242")
+    inviate, dentro = [], threading.Event()
+    originale = servizio.ac_impronta
+
+    def lenta(match, numero, sha):
+        dentro.set()
+        time.sleep(0.2)  # rete lenta
+        inviate.append((match, numero))
+        return originale(match, numero, sha)
+
+    servizio.ac_impronta = lenta
+    primo = threading.Thread(target=t.tick)
+    primo.start()
+    assert dentro.wait(2)
+    inizio = time.monotonic()
+    t.tick()  # il giro successivo, mentre il primo aspetta la rete: salta
+    assert time.monotonic() - inizio < 0.1
+    primo.join()
+    assert inviate == [(424242424242, 0)]
