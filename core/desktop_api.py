@@ -370,11 +370,9 @@ def registra_rotte(
         nome = logica.nome_dispositivo(dati.get("nome", logica.NOME_PREDEFINITO))
         if not logica.impronta_ben_formata(impronta) or nome is None:
             return _errore(400, "dati_non_validi")
-        if await desktop_repo.accoppiamenti_aperti() >= MAX_ACCOPPIAMENTI_APERTI:
-            return _errore(503, "troppi_accoppiamenti")
         for _ in range(5):  # un codice uguale a uno ancora valido è quasi impossibile: si riprova
             codice, id_ = logica.nuovo_codice_accoppiamento(), logica.nuovo_id_accoppiamento()
-            if await desktop_repo.crea_accoppiamento(id_, logica.impronta_codice(codice.replace("-", "")), impronta, nome):
+            if await desktop_repo.crea_accoppiamento(id_, logica.impronta_codice(codice.replace("-", "")), impronta, nome, MAX_ACCOPPIAMENTI_APERTI):
                 return _json({"id": id_, "codice": codice, "scade_tra": logica.ACCOPPIAMENTO_MINUTI * 60})
         return _errore(503, "troppi_accoppiamenti")
 

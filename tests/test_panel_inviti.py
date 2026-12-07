@@ -168,3 +168,25 @@ async def test_pagina_admin_permessi_csrf_ed_escape(inviti):
         assert (await client.post(pagina_url, data={**dati, "csrf": csrf}, allow_redirects=False)).status == 403
     finally:
         await client.close()
+
+
+@pytest.mark.asyncio
+async def test_canale_scelto_oltre_la_250esima_voce_resta_nel_menu(inviti):
+    """Oltre 250 canali il menu si taglia, ma la scelta già salvata resta: salvare non la cancella."""
+    await _accendi(inviti)
+    await svc.imposta_opzioni(inviti.guild, canale_log=inviti.canale.id, ruolo_link=None, modalita=svc.NON_CAMBIARE, changed_by=None)
+    inviti.canale.position = 999
+    riempimento = []
+    for n in range(260):
+        c = fake_text_channel(5000 + n, f"c{n}")
+        c.position = n
+        riempimento.append(c)
+    inviti.guild.text_channels = riempimento + [inviti.canale]
+    client = await _client(inviti.amb.app)
+    try:
+        await _entra(client)
+        pagina = await (await client.get(f"/server/{GUILD}/inviti")).text()
+        assert pagina.count("<option value=\"5") < 300 and f'value="{inviti.canale.id}" selected' in pagina
+        assert pagina.count('value="5249"') == 1 and 'value="5250"' not in pagina
+    finally:
+        await client.close()

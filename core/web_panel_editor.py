@@ -105,7 +105,7 @@ def registra_rotte(app: web.Application, *, pagina, server, scrittura, chiave_ut
         errori, salvato, codice = [], None, 200
         if modulo.get("azione") == "salva":
             try:
-                await editor.salva_benvenuto(guild, stato["attivo"], canale, testo, stato["dm"])
+                await editor.salva_benvenuto(guild, stato["attivo"], canale, testo, stato["dm"], request[chiave_utente])
                 salvato = "salvato"
             except editor.ErroreEditor as errore:
                 errori, codice = errore.messaggi, 400

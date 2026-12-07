@@ -12,7 +12,7 @@ import pytest
 from core import web_editor as editor
 from core.repositories.greetings_repo import greetings_repo
 from core.repositories.saved_embed_repo import saved_embed_repo
-from tests.test_web_panel_server import GUILD, _client, _csrf, _entra, ambiente  # noqa: F401
+from tests.test_web_panel_server import ADMIN, GUILD, _client, _csrf, _entra, ambiente  # noqa: F401
 
 
 @pytest.fixture
@@ -107,6 +107,8 @@ async def test_benvenuto_anteprima_e_salvataggio(mondo):
         c = await greetings_repo.get_config(GUILD)
         assert (c.welcome_enabled, c.welcome_channel_id, c.welcome_message, c.welcome_dm, c.welcome_ping_ruoli) == (True, 77, "Benvenuto {user}!", True, False)
         assert "Benvenuto {user}!" in await (await client.get(p)).text()
+        from core.database import db
+        assert ("benvenuto", ADMIN) in [(h.key_name, h.changed_by) for h in await db.get_config_history(GUILD, 20)]
     finally:
         await client.close()
 

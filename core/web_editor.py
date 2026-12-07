@@ -133,7 +133,7 @@ async def stato_benvenuto(guild) -> dict:
     }
 
 
-async def salva_benvenuto(guild, attivo: bool, canale_id: int | None, testo: str, dm: bool) -> None:
+async def salva_benvenuto(guild, attivo: bool, canale_id: int | None, testo: str, dm: bool, changed_by: int | None = None) -> None:
     """Scrive come il comando. Acceso senza un canale vero, o testo troppo lungo = ErroreEditor."""
     testo = testo.strip()
     if not testo:
@@ -151,3 +151,6 @@ async def salva_benvenuto(guild, attivo: bool, canale_id: int | None, testo: str
     await greetings_repo.set_welcome(
         guild.id, attivo, canale.id if canale else (precedente.welcome_channel_id or 0), testo, dm, ping
     )
+    from core.database import db  # storico delle modifiche: chi ha cambiato il benvenuto dal sito
+
+    await db._record_config_change(guild.id, changed_by, "setting", "benvenuto", None, "pannello")

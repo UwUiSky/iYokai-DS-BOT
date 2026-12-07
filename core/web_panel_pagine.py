@@ -40,8 +40,9 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
         guild, rifiuto = await server(request)
         if rifiuto is not None:
             return rifiuto
-        canali = sorted(guild.text_channels, key=lambda c: c.position)[:MAX_VOCI_SELECT]
-        return pagina(request, "vocali.html", guild=guild, v=await web_panel_vocali.leggi(guild), canali=canali)
+        v = await web_panel_vocali.leggi(guild)
+        canali = regole.voci_menu(sorted(guild.text_channels, key=lambda c: c.position), [v["registro"]], MAX_VOCI_SELECT)
+        return pagina(request, "vocali.html", guild=guild, v=v, canali=canali)
 
     async def salva_vocali(request: web.Request) -> web.StreamResponse:
         guild, rifiuto = await server(request)

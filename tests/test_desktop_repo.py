@@ -131,6 +131,6 @@ async def test_accoppiamento_scrive_una_volta_e_si_ritira_una_volta(repo):
 async def test_i_accoppiamenti_scaduti_si_ripuliscono_alla_prossima_richiesta(repo, clean_db):
     await repo.crea_accoppiamento("vecchio", "c1", "a" * 64, "PC")
     await clean_db.execute("UPDATE desktop_accoppiamenti SET scade_il = now() - interval '1 minute'")
-    assert await repo.accoppiamenti_aperti() == 0
+    assert await clean_db.fetchval("SELECT count(*) FROM desktop_accoppiamenti WHERE scade_il > now()") == 0
     await repo.crea_accoppiamento("nuovo", "c2", "b" * 64, "PC")
     assert [r["id"] for r in await clean_db.fetch("SELECT id FROM desktop_accoppiamenti")] == ["nuovo"]

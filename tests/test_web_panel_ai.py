@@ -12,7 +12,7 @@ from core.ai_pannello_logic import numeri, righe_uso
 from core.repositories.ai_repo import ai_repo
 from core.repositories.ai_riepilogo_repo import ai_riepilogo_repo
 from tests.support.discord_fakes import fake_text_channel
-from tests.test_web_panel_server import GUILD, _client, _csrf, _entra, ambiente  # noqa: F401
+from tests.test_web_panel_server import ADMIN, GUILD, _client, _csrf, _entra, ambiente  # noqa: F401
 
 
 @pytest.fixture
@@ -133,5 +133,28 @@ async def test_interruttori_chi_non_gestisce_non_scrive(ai):
         assert r.status == 403
         assert (await client.get(f"/server/{GUILD}/ai/interruttori")).status == 403
         assert (await ai_repo.get_config(GUILD)).funzioni_spente == ()
+    finally:
+        await client.close()
+
+
+@pytest.mark.asyncio
+async def test_modifiche_dal_sito_lasciano_l_autore_nello_storico(ai):
+    from core.database import db
+
+    client = await _client(ai.app)
+    try:
+        await _entra(client)
+        base = f"/server/{GUILD}/ai/altro"
+        csrf = await _csrf(client, base)
+        await client.post(base, data={"csrf": csrf, "azione": "vietate", "parole": "politica"})
+        await client.post(base, data={"csrf": csrf, "azione": "lore", "tema": "pirati", "testo": "Siamo pirati"})
+        await client.post(base, data={
+            "csrf": csrf, "azione": "limiti", "tetto_mensile_cent": "500", "quota_utente_giorno": "7",
+            "quota_utente_30g": "50", "quota_funzione_giorno": "100", "quota_immagini_settimana": "2",
+        })
+        await client.post(base, data=[("csrf", csrf), ("azione", "canali"), ("spenti", "7701")])
+        righe = [(r.key_name, r.changed_by) for r in await db.get_config_history(GUILD, 50)]
+        for chiave in ("ai_lore", "ai_limiti", "ai_parole_vietate", "ai_canali_spenti"):
+            assert (chiave, ADMIN) in righe, (chiave, righe)
     finally:
         await client.close()
