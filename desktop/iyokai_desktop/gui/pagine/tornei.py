@@ -227,13 +227,17 @@ class PaginaTornei(Pagina):
         for timer in (self.timer_secondo, self.timer_registrazione, self.timer_match):
             timer.stop()
         self.tornei.spegni_tutto()  # all'uscita tutto spento; i pezzi già registrati restano sul disco
+        try:
+            self.tornei.chiudi_pendenti()  # ffmpeg si ferma e le revoche partono (ritocco per l'uscita: voce 13)
+        except Exception:  # noqa: BLE001 - uscendo non c'è nessuno a cui dirlo; le revoche restano da riprovare
+            pass
 
     def giro_secondo(self) -> None:
         self.tornei.controlla()  # spegne i moduli scaduti (l'osservatore avvisa la persona)
         self.aggiorna_indicatore()
 
     def giro_registrazione(self) -> None:
-        if self.tornei.moduli.attivi():
+        if self.tornei.moduli.attivi() or self.tornei.in_sospeso():
             self.ctx.esecutore.esegui(self.tornei.tick, None, self.ctx.mostra_errore)
 
     def giro_match(self) -> None:
@@ -248,6 +252,7 @@ class PaginaTornei(Pagina):
     def _modulo_spento(self, modulo: str, motivo: str) -> None:
         self.ctx.messaggio.emit(self.ctx.t("tornei_scaduto_msg" if motivo == "scaduto" else "tornei_spento_msg", modulo=self.ctx.t(f"tornei_modulo_{modulo}")))
         self.aggiorna()
+        self.ctx.esecutore.esegui(self.tornei.chiudi_pendenti, None, self.ctx.mostra_errore)  # ffmpeg, impronte e revoche: fuori dal filo grafico
 
     # ------------------------------------------------ testi
     def ritraduci(self) -> None:
@@ -320,8 +325,7 @@ class PaginaTornei(Pagina):
 
     def _premuto(self, nome: str) -> None:
         if self.tornei.moduli.acceso(nome):
-            self.tornei.spegni(nome)  # l'osservatore aggiorna e avvisa
-            self.ctx.esecutore.esegui(self.tornei.revoca_pendenti, None, self.ctx.mostra_errore)  # anche il servizio lo deve sapere
+            self.tornei.spegni(nome)  # l'osservatore aggiorna, avvisa e manda a un filo di lavoro la chiusura e le revoche
             return
         self.tornei.moduli.visto(nome)
         if nome == "tornei":

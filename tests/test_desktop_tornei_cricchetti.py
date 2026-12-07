@@ -116,7 +116,7 @@ def test_la_registrazione_parte_solo_da_tornei_e_con_il_modulo_acceso():
     importa = [p.name for p in FILE if re.search(r"import .*\bRegistrazione\b|tornei_registrazione import", p.read_text(encoding="utf-8"))]
     assert sorted(importa) == ["tornei.py"]  # nessun altro file può far partire una registrazione dei tornei
     testo = (PACCHETTO / "tornei.py").read_text(encoding="utf-8")
-    funzione = ast.get_source_segment(testo, next(n for n in ast.walk(ast.parse(testo)) if isinstance(n, ast.FunctionDef) and n.name == "registrazione_avvia"))
+    funzione = ast.get_source_segment(testo, next(n for n in ast.walk(ast.parse(testo)) if isinstance(n, ast.FunctionDef) and n.name == "_avvia_registrazione"))
     assert funzione.index('moduli.acceso("registrazione")') < funzione.index(".avvia(")
 
 
