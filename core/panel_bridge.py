@@ -361,6 +361,13 @@ async def verifica_web(
     from core import account_segnali
 
     await account_segnali.registra(user_id, ip, impronta_dispositivo, account_segnali.FONTE_WEB, chiave)  # D183
+    from core import secondi_account
+
+    secondo = await secondi_account.controlla(guild, membro)  # D184: stesso dispositivo di un bannato = ban; sola IP = quarantena
+    if secondo.azione in (secondi_account.AZIONE_BAN, secondi_account.AZIONE_BAN_FALLITO):
+        return False, t("secacc_esito_ban", lingua_pagina)
+    if secondo.azione == secondi_account.AZIONE_QUARANTENA:
+        return False, t("secacc_esito_quarantena", lingua_pagina)
     impronte = doppi_logica.impronte_richiesta(chiave, guild_id, ip, user_agent, lingua)
     uguali = await fingerprint_repo.registra(guild_id, user_id, impronte)
     doppi = doppi_logica.valuta_doppi(uguali, user_id, ipv4=doppi_logica.e_ipv4(ip))

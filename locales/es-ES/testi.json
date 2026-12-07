@@ -8900,5 +8900,13 @@
   "backup_promuovi_annullata": "Promoción cancelada: este servidor sigue siendo la copia de seguridad.",
   "restore_riepilogo_usciti_da_soli": "\nOmitidos, salieron solos del servidor principal: {n}",
   "rsk_dep_troppo": "Un depósito no puede superar el límite del servidor: **{tetto}** {moneta} como máximo.",
-  "pw_verifica_ip_e_impronta_del_dispositivo": "Para reconocer a quien vuelve con una segunda cuenta tras un baneo de la red iYokai, guardamos también tu dirección IP y una huella de tu dispositivo, ambas cifradas con una clave guardada fuera de la base de datos. Solo el propietario del bot puede leerlas, nunca los administradores de los servidores, y las usamos solo por seguridad. Se borran cuando pides la eliminación de tus datos, salvo para quien está baneado de la red."
+  "pw_verifica_ip_e_impronta_del_dispositivo": "Para reconocer a quien vuelve con una segunda cuenta tras un baneo de la red iYokai, guardamos también tu dirección IP y una huella de tu dispositivo, ambas cifradas con una clave guardada fuera de la base de datos. Solo el propietario del bot puede leerlas, nunca los administradores de los servidores, y las usamos solo por seguridad. Se borran cuando pides la eliminación de tus datos, salvo para quien está baneado de la red.",
+  "secacc_titolo": "Segunda cuenta de un baneado",
+  "secacc_motivo_ban": "Segunda cuenta de un usuario baneado de la red iYokai (baneo n.º {numero})",
+  "secacc_motivo_quarantena": "Misma red que un usuario baneado de la red iYokai (baneo n.º {numero}): cuarentena hasta que decida un moderador",
+  "secacc_dm_ban": "Te han baneado de **{server}**: tu dispositivo coincide con el de un usuario baneado de la red iYokai (baneo n.º {numero}). Si crees que es un error, contacta con el equipo de iYokai.",
+  "secacc_avviso_ban": "{mention} (`{id}`) tiene el mismo dispositivo que el usuario `{altro}`, baneado de la red iYokai (baneo n.º {numero}). He extendido el baneo a la cuenta nueva.",
+  "secacc_avviso_quarantena": "{mention} (`{id}`) se conecta desde la misma red que el usuario `{altro}`, baneado de la red iYokai (baneo n.º {numero}). La IP puede compartirse (familia, escuela): en cuarentena, decide un moderador.",
+  "secacc_esito_ban": "No puedes verificarte: tu dispositivo coincide con el de un usuario baneado de la red iYokai.",
+  "secacc_esito_quarantena": "La verificación está en espera: un moderador debe revisar tu cuenta. Escribe al equipo del servidor si hace falta."
 }

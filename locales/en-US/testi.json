@@ -8900,5 +8900,13 @@
   "backup_promuovi_annullata": "Promotion cancelled: this server stays the backup.",
   "restore_riepilogo_usciti_da_soli": "\nSkipped, left the main server on their own: {n}",
   "rsk_dep_troppo": "A deposit can't exceed the server's cap: **{tetto}** {moneta} at most.",
-  "pw_verifica_ip_e_impronta_del_dispositivo": "To recognise people who come back with a second account after a ban from the iYokai network, we also save your IP address and a fingerprint of your device, both encrypted with a key kept outside the database. Only the bot owner can read them, never server admins, and we use them only for security. They are deleted when you ask for your data to be deleted, except for people banned from the network."
+  "pw_verifica_ip_e_impronta_del_dispositivo": "To recognise people who come back with a second account after a ban from the iYokai network, we also save your IP address and a fingerprint of your device, both encrypted with a key kept outside the database. Only the bot owner can read them, never server admins, and we use them only for security. They are deleted when you ask for your data to be deleted, except for people banned from the network.",
+  "secacc_titolo": "Second account of a banned user",
+  "secacc_motivo_ban": "Second account of a user banned from the iYokai network (ban no. {numero})",
+  "secacc_motivo_quarantena": "Same network as a user banned from the iYokai network (ban no. {numero}): quarantined until a moderator decides",
+  "secacc_dm_ban": "You have been banned from **{server}**: your device matches a user banned from the iYokai network (ban no. {numero}). If you think this is a mistake, contact the iYokai staff.",
+  "secacc_avviso_ban": "{mention} (`{id}`) has the same device as user `{altro}`, banned from the iYokai network (ban no. {numero}). I extended the ban to the new account.",
+  "secacc_avviso_quarantena": "{mention} (`{id}`) connects from the same network as user `{altro}`, banned from the iYokai network (ban no. {numero}). An IP can be shared (family, school): I quarantined them, a moderator decides.",
+  "secacc_esito_ban": "You cannot verify: your device matches a user banned from the iYokai network.",
+  "secacc_esito_quarantena": "Verification is on hold: a moderator must check your account. Write to the server staff if needed."
 }

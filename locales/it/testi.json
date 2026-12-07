@@ -8900,5 +8900,13 @@
   "backup_promuovi_annullata": "Promozione annullata: questo server resta il backup.",
   "restore_riepilogo_usciti_da_soli": "\nSaltati, usciti da soli dal server principale: {n}",
   "rsk_dep_troppo": "Un deposito non può superare il tetto del server: al massimo **{tetto}** {moneta}.",
-  "pw_verifica_ip_e_impronta_del_dispositivo": "Per riconoscere chi rientra con un secondo account dopo un ban dalla rete iYokai, salviamo anche il tuo indirizzo IP e un'impronta del tuo dispositivo, entrambi cifrati con una chiave tenuta fuori dal database. Li può leggere solo il proprietario del bot, mai gli admin dei server, e li usiamo solo per la sicurezza. Si cancellano con la richiesta di cancellazione dei dati, tranne per chi è bannato dalla rete."
+  "pw_verifica_ip_e_impronta_del_dispositivo": "Per riconoscere chi rientra con un secondo account dopo un ban dalla rete iYokai, salviamo anche il tuo indirizzo IP e un'impronta del tuo dispositivo, entrambi cifrati con una chiave tenuta fuori dal database. Li può leggere solo il proprietario del bot, mai gli admin dei server, e li usiamo solo per la sicurezza. Si cancellano con la richiesta di cancellazione dei dati, tranne per chi è bannato dalla rete.",
+  "secacc_titolo": "Secondo account di un bannato",
+  "secacc_motivo_ban": "Secondo account di un utente bannato dalla rete iYokai (ban n. {numero})",
+  "secacc_motivo_quarantena": "Stessa rete di un utente bannato dalla rete iYokai (ban n. {numero}): quarantena in attesa di un moderatore",
+  "secacc_dm_ban": "Sei stato bannato da **{server}**: il tuo dispositivo risulta lo stesso di un utente bannato dalla rete iYokai (ban n. {numero}). Se pensi sia un errore, contatta lo staff di iYokai.",
+  "secacc_avviso_ban": "{mention} (`{id}`) ha lo stesso dispositivo dell'utente `{altro}`, bannato dalla rete iYokai (ban n. {numero}). Ho esteso il ban al nuovo account.",
+  "secacc_avviso_quarantena": "{mention} (`{id}`) si connette dalla stessa rete dell'utente `{altro}`, bannato dalla rete iYokai (ban n. {numero}). L'IP può essere condiviso (famiglia, scuola): l'ho messo in quarantena, decide un moderatore.",
+  "secacc_esito_ban": "Non puoi verificarti: il tuo dispositivo risulta lo stesso di un utente bannato dalla rete iYokai.",
+  "secacc_esito_quarantena": "La verifica è in attesa: un moderatore deve controllare il tuo account. Scrivi allo staff del server se serve."
 }

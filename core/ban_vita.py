@@ -26,9 +26,12 @@ def motivo_pulito(motivo: str | None) -> str:
     return testo or MOTIVO_PREDEFINITO
 
 
-async def segna(user_id: int, motivo: str | None) -> dict:
-    """Segna la persona a vita. Se è già segnata resta il segno di prima (stesso numero e motivo)."""
-    return await _repo().segna(user_id, motivo_pulito(motivo))
+async def segna(user_id: int, motivo: str | None, collegato_a: int | None = None) -> dict:
+    """
+    Segna la persona a vita. Se è già segnata resta il segno di prima (stesso numero e motivo). `collegato_a`: l'account
+    bannato di prima, per un secondo account (D184).
+    """
+    return await _repo().segna(user_id, motivo_pulito(motivo), collegato_a)
 
 
 async def segno_di(user_id: int) -> dict | None:

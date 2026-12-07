@@ -8900,5 +8900,13 @@
   "backup_promuovi_annullata": "已取消升级：此服务器仍是备份。",
   "restore_riepilogo_usciti_da_soli": "\n已跳过（自行退出主服务器）：{n}",
   "rsk_dep_troppo": "存款不能超过服务器上限：最多 **{tetto}** {moneta}。",
-  "pw_verifica_ip_e_impronta_del_dispositivo": "为了识别在被 iYokai 网络封禁后用第二个账号回来的人,我们还会保存你的 IP 地址和设备指纹,两者都用保存在数据库之外的密钥加密。只有机器人所有者能读取,服务器管理员永远看不到,我们只用于安全。你申请删除数据时会一并删除,但被网络封禁的人除外。"
+  "pw_verifica_ip_e_impronta_del_dispositivo": "为了识别在被 iYokai 网络封禁后用第二个账号回来的人,我们还会保存你的 IP 地址和设备指纹,两者都用保存在数据库之外的密钥加密。只有机器人所有者能读取,服务器管理员永远看不到,我们只用于安全。你申请删除数据时会一并删除,但被网络封禁的人除外。",
+  "secacc_titolo": "被封禁者的第二账号",
+  "secacc_motivo_ban": "iYokai 网络中被封禁用户的第二账号(封禁编号 {numero})",
+  "secacc_motivo_quarantena": "与 iYokai 网络中被封禁用户相同的网络(封禁编号 {numero}):隔离,等待管理员决定",
+  "secacc_dm_ban": "你已被 **{server}** 封禁:你的设备与 iYokai 网络中被封禁的用户相同(封禁编号 {numero})。如认为有误,请联系 iYokai 团队。",
+  "secacc_avviso_ban": "{mention}(`{id}`)与 iYokai 网络中被封禁的用户 `{altro}` 使用同一设备(封禁编号 {numero})。已将封禁扩展到新账号。",
+  "secacc_avviso_quarantena": "{mention}(`{id}`)与 iYokai 网络中被封禁的用户 `{altro}` 来自同一网络(封禁编号 {numero})。IP 可能被共用(家庭、学校):已隔离,由管理员决定。",
+  "secacc_esito_ban": "无法验证:你的设备与 iYokai 网络中被封禁的用户相同。",
+  "secacc_esito_quarantena": "验证已暂停:需要管理员检查你的账号。如有需要,请联系服务器管理员。"
 }

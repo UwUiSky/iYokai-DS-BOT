@@ -8900,5 +8900,13 @@
   "backup_promuovi_annullata": "승격을 취소했습니다. 이 서버는 계속 백업으로 남습니다.",
   "restore_riepilogo_usciti_da_soli": "\n건너뜀(메인 서버에서 스스로 나감): {n}",
   "rsk_dep_troppo": "예금은 서버 한도를 넘을 수 없습니다. 최대 **{tetto}** {moneta}입니다.",
-  "pw_verifica_ip_e_impronta_del_dispositivo": "iYokai 네트워크에서 차단된 사람이 부계정으로 돌아오는 것을 알아보기 위해 당신의 IP 주소와 기기 지문도 저장합니다. 둘 다 데이터베이스 밖에 보관된 키로 암호화됩니다. 봇 소유자만 읽을 수 있고 서버 관리자는 볼 수 없으며, 보안 목적으로만 사용합니다. 데이터 삭제를 요청하면 지워지지만, 네트워크에서 차단된 사람은 예외입니다."
+  "pw_verifica_ip_e_impronta_del_dispositivo": "iYokai 네트워크에서 차단된 사람이 부계정으로 돌아오는 것을 알아보기 위해 당신의 IP 주소와 기기 지문도 저장합니다. 둘 다 데이터베이스 밖에 보관된 키로 암호화됩니다. 봇 소유자만 읽을 수 있고 서버 관리자는 볼 수 없으며, 보안 목적으로만 사용합니다. 데이터 삭제를 요청하면 지워지지만, 네트워크에서 차단된 사람은 예외입니다.",
+  "secacc_titolo": "차단된 사용자의 부계정",
+  "secacc_motivo_ban": "iYokai 네트워크에서 차단된 사용자의 부계정 (차단 번호 {numero})",
+  "secacc_motivo_quarantena": "iYokai 네트워크에서 차단된 사용자와 같은 네트워크 (차단 번호 {numero}): 운영자가 결정할 때까지 격리",
+  "secacc_dm_ban": "**{server}** 에서 차단되었습니다. 당신의 기기가 iYokai 네트워크에서 차단된 사용자와 같습니다 (차단 번호 {numero}). 오류라고 생각하면 iYokai 운영진에게 문의하세요.",
+  "secacc_avviso_ban": "{mention} (`{id}`) 님은 iYokai 네트워크에서 차단된 사용자 `{altro}` (차단 번호 {numero}) 와 같은 기기입니다. 새 계정에도 차단을 확대했습니다.",
+  "secacc_avviso_quarantena": "{mention} (`{id}`) 님은 iYokai 네트워크에서 차단된 사용자 `{altro}` (차단 번호 {numero}) 와 같은 네트워크로 접속했습니다. IP는 가족이나 학교에서 공유될 수 있어 격리했고, 운영자가 결정합니다.",
+  "secacc_esito_ban": "인증할 수 없습니다. 당신의 기기가 iYokai 네트워크에서 차단된 사용자와 같습니다.",
+  "secacc_esito_quarantena": "인증이 보류 중입니다. 운영자가 계정을 확인해야 합니다. 필요하면 서버 운영진에게 문의하세요."
 }

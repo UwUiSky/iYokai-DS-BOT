@@ -8900,5 +8900,13 @@
   "backup_promuovi_annullata": "昇格を取り消しました。このサーバーはバックアップのままです。",
   "restore_riepilogo_usciti_da_soli": "\nスキップ（メインサーバーから自分で退出）: {n}",
   "rsk_dep_troppo": "預金はサーバーの上限を超えられません。最大 **{tetto}** {moneta} です。",
-  "pw_verifica_ip_e_impronta_del_dispositivo": "iYokai ネットワークから BAN された人がサブアカウントで戻ってくるのを見分けるため、あなたの IP アドレスと端末のフィンガープリントも保存します。どちらもデータベースの外にある鍵で暗号化されます。読めるのはボットの所有者だけで、サーバーの管理者には見えません。安全のためだけに使います。データの削除を依頼すると消えますが、ネットワークから BAN された人は対象外です。"
+  "pw_verifica_ip_e_impronta_del_dispositivo": "iYokai ネットワークから BAN された人がサブアカウントで戻ってくるのを見分けるため、あなたの IP アドレスと端末のフィンガープリントも保存します。どちらもデータベースの外にある鍵で暗号化されます。読めるのはボットの所有者だけで、サーバーの管理者には見えません。安全のためだけに使います。データの削除を依頼すると消えますが、ネットワークから BAN された人は対象外です。",
+  "secacc_titolo": "BAN された人のサブアカウント",
+  "secacc_motivo_ban": "iYokai ネットワークで BAN されたユーザーのサブアカウント(BAN 番号 {numero})",
+  "secacc_motivo_quarantena": "iYokai ネットワークで BAN されたユーザーと同じ回線(BAN 番号 {numero}):モデレーターが決めるまで隔離",
+  "secacc_dm_ban": "**{server}** から BAN されました。あなたの端末は iYokai ネットワークで BAN されたユーザーと同じです(BAN 番号 {numero})。誤りだと思う場合は iYokai のスタッフに連絡してください。",
+  "secacc_avviso_ban": "{mention}(`{id}`)は、iYokai ネットワークで BAN されたユーザー `{altro}`(BAN 番号 {numero})と同じ端末です。新しいアカウントにも BAN を広げました。",
+  "secacc_avviso_quarantena": "{mention}(`{id}`)は、iYokai ネットワークで BAN されたユーザー `{altro}`(BAN 番号 {numero})と同じ回線から接続しています。IP は家族や学校で共有されることがあるため、隔離しました。モデレーターが判断します。",
+  "secacc_esito_ban": "認証できません。あなたの端末は iYokai ネットワークで BAN されたユーザーと同じです。",
+  "secacc_esito_quarantena": "認証は保留中です。モデレーターがアカウントを確認します。必要ならサーバーのスタッフに連絡してください。"
 }

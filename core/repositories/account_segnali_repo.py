@@ -46,6 +46,20 @@ class AccountSegnaliRepository:
             user_id,
         )
 
+    async def corrispondenze(self, user_id: int) -> list[asyncpg.Record]:
+        """I bannati dalla rete con la stessa impronta (tipo e valore) di questa persona: (tipo, altro, numero del ban)."""
+        return await self._pool.fetch(
+            """
+            SELECT DISTINCT s.tipo, a.user_id AS altro, b.numero
+            FROM account_segnali s
+            JOIN account_segnali a ON a.tipo = s.tipo AND a.impronta = s.impronta AND a.user_id <> s.user_id
+            JOIN ban_vita b ON b.user_id = a.user_id
+            WHERE s.user_id = $1
+            ORDER BY s.tipo, b.numero
+            """,
+            user_id,
+        )
+
 
 def _get_pool() -> asyncpg.Pool:
     from core.database import db

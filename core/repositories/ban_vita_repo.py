@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import asyncpg
 
-COLONNE = "user_id, numero, creato_il, motivo, NULL::bigint AS collegato_a"
+COLONNE = "user_id, numero, creato_il, motivo, collegato_a"
 
 
 class BanVitaRepository:
@@ -20,10 +20,11 @@ class BanVitaRepository:
     def _pool(self) -> asyncpg.Pool:
         return self._pool_provider()
 
-    async def segna(self, user_id: int, motivo: str) -> dict:
+    async def segna(self, user_id: int, motivo: str, collegato_a: int | None = None) -> dict:
         """Crea il segno; se c'è già, lo lascia com'è (stesso numero, stesso motivo) e lo restituisce."""
         await self._pool.execute(
-            "INSERT INTO ban_vita (user_id, motivo) VALUES ($1, $2) ON CONFLICT (user_id) DO NOTHING", user_id, motivo
+            "INSERT INTO ban_vita (user_id, motivo, collegato_a) VALUES ($1, $2, $3) ON CONFLICT (user_id) DO NOTHING",
+            user_id, motivo, collegato_a,
         )
         return await self.get(user_id)
 

@@ -2109,3 +2109,4 @@ Serve: log avanzato acceso con l'evento «messaggi cancellati».
 
 ## BAN1 — ban a vita e secondi account (D183-D185, #182, 07/12/2026)
 - [ ] **IP e impronta (voce 2):** con `VERIFY_IP_ENCRYPTION_KEY` messa, verificati dalla pagina web con un account di prova; `/owner system segnali-account` sull'account mostra IP e impronta; un admin di server non vede niente. Nel Desktop, dopo il collegamento, compare anche una riga con fonte `desktop`.
+- [ ] **Secondi account (voce 3):** con un account di prova bannato dalla rete e segnali salvati, un secondo account con lo stesso dispositivo che si verifica dal sito riceve il DM (prima del ban), viene bannato e il log della verifica mostra l'avviso col ban collegato; con la sola IP uguale va in quarantena e lo staff vede l'avviso. Lo stesso all'ingresso nel server.

@@ -8900,5 +8900,13 @@
   "backup_promuovi_annullata": "Promotion annulée : ce serveur reste la sauvegarde.",
   "restore_riepilogo_usciti_da_soli": "\nIgnorés, partis d'eux-mêmes du serveur principal : {n}",
   "rsk_dep_troppo": "Un dépôt ne peut pas dépasser le plafond du serveur : **{tetto}** {moneta} au maximum.",
-  "pw_verifica_ip_e_impronta_del_dispositivo": "Pour reconnaître les personnes qui reviennent avec un second compte après un bannissement du réseau iYokai, nous enregistrons aussi ton adresse IP et une empreinte de ton appareil, toutes deux chiffrées avec une clé conservée hors de la base de données. Seul le propriétaire du bot peut les lire, jamais les admins des serveurs, et nous les utilisons uniquement pour la sécurité. Elles sont supprimées quand tu demandes l'effacement de tes données, sauf pour les personnes bannies du réseau."
+  "pw_verifica_ip_e_impronta_del_dispositivo": "Pour reconnaître les personnes qui reviennent avec un second compte après un bannissement du réseau iYokai, nous enregistrons aussi ton adresse IP et une empreinte de ton appareil, toutes deux chiffrées avec une clé conservée hors de la base de données. Seul le propriétaire du bot peut les lire, jamais les admins des serveurs, et nous les utilisons uniquement pour la sécurité. Elles sont supprimées quand tu demandes l'effacement de tes données, sauf pour les personnes bannies du réseau.",
+  "secacc_titolo": "Second compte d'une personne bannie",
+  "secacc_motivo_ban": "Second compte d'un utilisateur banni du réseau iYokai (bannissement n° {numero})",
+  "secacc_motivo_quarantena": "Même réseau qu'un utilisateur banni du réseau iYokai (bannissement n° {numero}) : quarantaine en attendant un modérateur",
+  "secacc_dm_ban": "Tu as été banni de **{server}** : ton appareil correspond à celui d'un utilisateur banni du réseau iYokai (bannissement n° {numero}). Si tu penses que c'est une erreur, contacte l'équipe iYokai.",
+  "secacc_avviso_ban": "{mention} (`{id}`) a le même appareil que l'utilisateur `{altro}`, banni du réseau iYokai (bannissement n° {numero}). J'ai étendu le bannissement au nouveau compte.",
+  "secacc_avviso_quarantena": "{mention} (`{id}`) se connecte depuis le même réseau que l'utilisateur `{altro}`, banni du réseau iYokai (bannissement n° {numero}). Une IP peut être partagée (famille, école) : mis en quarantaine, un modérateur décide.",
+  "secacc_esito_ban": "Tu ne peux pas te vérifier : ton appareil correspond à celui d'un utilisateur banni du réseau iYokai.",
+  "secacc_esito_quarantena": "La vérification est en attente : un modérateur doit contrôler ton compte. Écris à l'équipe du serveur si besoin."
 }
