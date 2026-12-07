@@ -2368,3 +2368,15 @@ con le sue opzioni (`DSK-COMANDI`).
 - Profili di riferimento per VID:DID:SubSys:Rev costruiti dalla maggioranza dei PC e dal laboratorio.
 - Firmware 1 a 1: caso a parte (richiesta dell'owner); restano DSN/MAC uguali su PC diversi, collegamento e IOMMU.
 - Disegno in `ac_driver/docs/DMA_COERENZA.md`.
+
+## D190 — AC DMA: Artix-7 x1, lettura completa, domande a caso, IOMMU, cloni; avvisi e ban globale, 07/12/2026, richiesta dell'owner
+- Priorità ai donatori Gen2 x1 e al profilo del blocco PCIe Xilinx serie 7 (35T/75T/100T, PG054).
+- Si legge tutto: 4 KB di ogni funzione, BAR interi, ROM e VPD (questi solo senza driver).
+- Domande vere e false con effetto misurabile tramite il driver; scritture di prova (con ripristino) solo su
+  dispositivi senza driver; domande a caso ripetute nel tempo e confrontate con le risposte di prima.
+- IOMMU: stato del rimappaggio per dispositivo (gli slot interni spesso non lo hanno), ATS, ID falsati, registri di
+  errore letti a caso e confrontati con il registro WHEA (errore cancellato senza voce = segnale forte).
+- Cloni 1 a 1: lotti con gli stessi valori, coerenza con il produttore (OUI, EUI-64, formato del seriale), lavoro vero.
+- Ogni segnale è un avviso nello storico per admin e moderatori. Ban globale sulla rete iYokai, annunciato dal bot,
+  solo con prova certa confermata dallo staff iYokai.
+- Disegno: `ac_driver/docs/DMA_COERENZA.md` §7-8.

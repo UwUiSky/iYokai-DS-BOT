@@ -86,3 +86,79 @@ I profili nuovi o rari (hardware appena uscito) valgono come «da verificare», 
 2. Schede FPGA da laboratorio con firmware pubblici e uno custom nostro che imita un dispositivo vero al 90%:
    devono essere prese tutte.
 3. Driver Verifier sulle letture dello spazio esteso e dei registri del BAR.
+
+## 7. Dopo le note dell'owner (07/12/2026, D190)
+
+### 7.1 Le schede vere sono quasi tutte Artix-7 su PCIe x1
+- Le schede più usate sono FPGA Xilinx **Artix-7 35T/75T/100T** su slot **x1**. Il blocco PCIe integrato
+  della serie 7 arriva al massimo a **Gen2**, e con un collegamento x1.
+- Conseguenza 1: chi copia un dispositivo deve scegliere un donatore che **davvero** va a Gen2 x1 o meno
+  (schede di rete Realtek/Intel I210-I211, controller USB ASMedia, Wi-Fi, schede audio). Questi modelli hanno
+  la **priorità** nei profili di riferimento e nei controlli attivi.
+- Conseguenza 2: il blocco PCIe Xilinx ha **valori di fabbrica** propri (disposizione delle capacità, latenze di
+  uscita da L0s/L1, dimensione massima del payload, intervalli del completion timeout, capacità che non supporta).
+  Si fa un profilo «blocco Xilinx serie 7» dal manuale **PG054** e da schede di laboratorio. Un dispositivo che
+  dichiara un'altra marca ma porta le impronte del blocco Xilinx è incoerente.
+
+### 7.2 Leggere tutto
+- Lo spazio di configurazione PCIe è al massimo 4 KB **per funzione**. «Tutto» quindi vuol dire:
+  - i 4 KB di **ogni funzione** (0-7) e di ogni funzione virtuale, se ci sono;
+  - **tutti i BAR** per intero (solo dispositivi senza driver);
+  - la ROM e il VPD (solo dispositivi senza driver).
+- Molti firmware gratuiti sbagliano già nei primi 4 KB. Quelli migliori li copiano bene ma non hanno il resto
+  dietro (BAR vuoti, ROM assente, funzioni in più che rispondono male).
+
+### 7.3 Domande vere e false, a caso e ripetute
+- **Dispositivi con driver:** si passa dal driver, con richieste vere che hanno un **effetto misurabile**:
+  - NVMe: Identify, pagine di log; si legge un file a caso e il contatore «dati letti» del disco deve salire
+    di quanto previsto; temperatura e ore di accensione che si muovono;
+  - rete: si manda traffico a caso e i contatori della scheda devono salire di quel tanto;
+  - audio: si apre un flusso muto e l'orologio del dispositivo deve avanzare con la sua deriva di quarzo, non
+    con l'orologio di sistema;
+  - USB: le porte dell'hub radice e i dispositivi collegati.
+  
+  Richieste **false** (comando inesistente, campo non valido, pagina di log che non esiste): un dispositivo vero
+  risponde con l'errore previsto dalla norma, un falso risponde a caso o «tutto bene».
+- **Dispositivi senza driver:** domande dirette su configurazione e BAR, comprese le **scritture di prova**:
+  - scrivere su un campo di sola lettura (deve restare uguale);
+  - scrivere su un campo scrivibile e senza effetti, poi rileggere e **rimettere il valore di prima**.
+  
+  Mai su dispositivi con driver, mai su registri che accendono, spengono o resettano il dispositivo.
+- **Domande a caso nel tempo:** registro, dimensione, file, pacchetto e momento sono scelti a caso, più volte
+  per sessione. Si confronta ogni risposta con la norma e con le **risposte di prima** dello stesso dispositivo:
+  un falso che la prima volta risponde giusto e poi risponde «simile ma diverso» si tradisce.
+
+### 7.4 Errori dell'IOMMU che spariscono
+- **Limite importante:** Kernel DMA Protection protegge di serie le **porte esterne** (Thunderbolt, USB4) e i
+  dispositivi il cui driver accetta il rimappaggio. Una scheda in uno **slot interno** senza driver spesso **non
+  passa dall'IOMMU**: legge senza fare errori. Spiega le configurazioni senza errori viste dall'owner.
+- Quindi:
+  - si legge **per ogni dispositivo** se è sotto rimappaggio. Un dispositivo che non lo è e può fare DMA è già
+    un segnale, a prescindere dagli errori;
+  - capacità **ATS** dichiarata da un dispositivo che non la dovrebbe avere: con ATS un dispositivo può mandare
+    indirizzi già tradotti e saltare il controllo;
+  - **ID del richiedente falsato:** la scheda si spaccia per un altro dispositivo che ha già i permessi. Si
+    vedono errori attribuiti a un dispositivo che non fa DMA in quel momento;
+  - si leggono a **intervalli casuali**, solo in lettura, i registri di errore del VT-d/AMD-Vi e lo stato AER
+    della **porta del chipset**. Restano segnati finché Windows non li gestisce, e Windows li scrive nel registro
+    WHEA. Un errore che sparisce dai registri **senza** voce WHEA vuol dire che qualcuno l'ha cancellato: segnale
+    forte.
+
+### 7.5 Cloni 1 a 1 con donatore lontano
+Il controllo dei doppioni (§4) vale solo se donatore e clone, o due cloni, passano dalla nostra rete. Per il
+caso «donatore cinese, clone usato in Italia»:
+- i cloni si vendono a **lotti** con gli stessi valori del donatore: più compratori nella nostra rete con lo
+  stesso seriale bastano;
+- **coerenza dell'identità con il produttore**: il MAC deve avere il prefisso (OUI) della marca, il DSN il formato
+  EUI-64 del produttore, il seriale NVMe il formato della marca;
+- il clone deve **fare davvero il lavoro** (7.3): una «scheda di rete» mai collegata, senza traffico, in un PC
+  che usa un'altra scheda, che però risponde a tutto, è sospetta se unita agli altri segnali.
+
+Limite onesto: un clone 1 a 1 che fa davvero il lavoro del donatore e ha valori unici suoi resta il caso più
+difficile. Contro di lui valgono solo i segnali che non dipendono dalla scheda (7.4, firmware SMM, overlay).
+
+## 8. Avvisi e ban (D190)
+- Nessun ban automatico. Ogni segnale diventa un **avviso** per amministratori e moderatori del server o del
+  torneo, salvato nello **storico** del giocatore.
+- Ban **globale** su tutta la rete iYokai, annunciato dal bot, solo quando il caso è **certo**: prova
+  confermata da una persona dello staff iYokai, non dal solo punteggio. Il ban segue le regole di D183/D184.
