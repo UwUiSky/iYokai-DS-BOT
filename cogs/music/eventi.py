@@ -180,7 +180,7 @@ class MusicEventiCog(commands.Cog):
                 return False
             from cogs.music.playlist import decodifica_brani  # evita un import circolare all'avvio
 
-            lista = await decodifica_brani(player.node, imp.fallback_playlist, brani)
+            lista = await decodifica_brani(player.node, imp.fallback_playlist, brani, imp)
             if lista is None:
                 return False
             tracce = [t for t in lista.tracks

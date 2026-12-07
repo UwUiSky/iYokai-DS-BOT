@@ -50,7 +50,9 @@ from core.music_playlist_logic import (
 )
 from core import music_sources as fonti_musicali
 from core.music_logic import MSG_QUERY_RIFIUTATA, QUERY_RIFIUTATA, classify_query
+from core.database import db
 from core.music_nodes import MAIN_KEY
+from core.music_settings_logic import load_music_settings, tracce_di_siti_ammessi
 from core.music_sound_logic import PausaUtente
 from core.repositories.music_playlist_repo import (
     LimitePlaylistRaggiunto,
@@ -73,8 +75,11 @@ MSG_TETTO = "music_playlist_tetto_raggiunto"
 METODO_HTTP = "POST"  # metodo della richiesta a Lavalink, non un testo per gli utenti
 
 
-async def decodifica_brani(nodo: wavelink.Node, nome: str, brani) -> wavelink.Playlist | None:
-    """Una sola richiesta a Lavalink (/v4/decodetracks) per tutti i brani salvati."""
+async def decodifica_brani(nodo: wavelink.Node, nome: str, brani, impostazioni=None) -> wavelink.Playlist | None:
+    """
+    Una sola richiesta a Lavalink (/v4/decodetracks) per tutti i brani salvati.
+    Con `impostazioni` e «solo siti conosciuti» (MUS-064) i brani di altri siti si scartano.
+    """
     try:
         tracce = await nodo.send(METODO_HTTP, path="v4/decodetracks", data=[b.encoded for b in brani])
     except (wavelink.exceptions.WavelinkException, OSError):
@@ -100,7 +105,13 @@ async def decodifica_brani(nodo: wavelink.Node, nome: str, brani) -> wavelink.Pl
                     nome, len(tracce) - len(ammesse))
     if not ammesse:
         return None
-    return wavelink.Playlist(dati_playlist_wavelink(nome, ammesse))
+    playlist = wavelink.Playlist(dati_playlist_wavelink(nome, ammesse))
+    if impostazioni is not None and impostazioni.known_sites_only:
+        permessi = {t_.encoded for t_ in tracce_di_siti_ammessi(list(playlist.tracks), impostazioni)}
+        if not permessi:
+            return None
+        playlist = wavelink.Playlist(dati_playlist_wavelink(nome, [x for x in ammesse if x.get("encoded") in permessi]))
+    return playlist
 
 
 class MusicPlaylistCog(CogConGruppi, commands.Cog):
@@ -315,8 +326,10 @@ class MusicPlaylistCog(CogConGruppi, commands.Cog):
     async def _metti_in_coda(musica, interaction: discord.Interaction, nome: str, brani) -> None:
         """Decodifica i brani sul nodo del worker (con i controlli di sicurezza) e li mette in coda."""
 
+        impostazioni = await load_music_settings(db, interaction.guild.id)  # MUS-064
+
         async def cerca(nodo, _nodo_locale):
-            return await decodifica_brani(nodo, nome, brani), nodo
+            return await decodifica_brani(nodo, nome, brani, impostazioni), nodo
 
         await musica.accoda(
             interaction.guild, interaction.user, nome, interaction.followup.send,

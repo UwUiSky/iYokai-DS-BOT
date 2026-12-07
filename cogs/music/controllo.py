@@ -391,18 +391,29 @@ class MusicControlloCog(CogConGruppi, commands.Cog):
             chiave = "music_karaoke_solo_semplice" if testi.semplice.strip() else "music_testo_non_trovato"
             await interaction.followup.send(await testo_per(interaction, chiave), ephemeral=True)
             return
-        if self.karaoke.get(guild_id) is not None and not self.karaoke[guild_id].done():  # due richieste insieme
-            await interaction.followup.send(await testo_per(interaction, "music_karaoke_gia_attivo"), ephemeral=True)
-            return
         intestazione = await testo_per(
             interaction, "music_karaoke_titolo", pubblica=True, titolo=truncate_title(player.current.title, 150)
         )
-        messaggio = await interaction.followup.send(
-            f"{intestazione}\n♪", allowed_mentions=NESSUNA_MENZIONE, wait=True
-        )
         fine = await testo_per(interaction, "music_karaoke_finito", pubblica=True)
-        compito = asyncio.create_task(self._segui(guild_id, player, player.current, righe, messaggio, intestazione, fine))
-        self.karaoke[guild_id] = compito
+        # Controllo e inserimento nel dict senza nessun await in mezzo: due richieste insieme non fanno due compiti.
+        if self.karaoke.get(guild_id) is not None and not self.karaoke[guild_id].done():
+            await interaction.followup.send(await testo_per(interaction, "music_karaoke_gia_attivo"), ephemeral=True)
+            return
+        self.karaoke[guild_id] = asyncio.create_task(
+            self._avvia_karaoke(interaction, guild_id, player, player.current, righe, intestazione, fine)
+        )
+
+    async def _avvia_karaoke(self, interaction, guild_id, player, brano, righe, intestazione: str, fine: str) -> None:
+        """Manda il messaggio del karaoke e lo segue. Gira già nel dict: `cog_unload` lo ferma anche durante l'invio."""
+        try:
+            messaggio = await interaction.followup.send(
+                f"{intestazione}\n♪", allowed_mentions=NESSUNA_MENZIONE, wait=True
+            )
+        except BaseException:
+            if self.karaoke.get(guild_id) is asyncio.current_task():
+                self.karaoke.pop(guild_id, None)
+            raise
+        await self._segui(guild_id, player, brano, righe, messaggio, intestazione, fine)
 
     async def _segui(self, guild_id, player, brano, righe, messaggio, intestazione: str, fine: str) -> None:
         """Aggiorna il messaggio quando cambia la riga. Si ferma con il brano, con stop o dopo il tetto di durata."""

@@ -1365,7 +1365,7 @@ class MusicCog(CogConGruppi, commands.Cog):
         from cogs.music.playlist import decodifica_brani
 
         async def cerca(nodo, _nodo_locale):
-            return await decodifica_brani(nodo, "Coda salvata", brani), nodo
+            return await decodifica_brani(nodo, "Coda salvata", brani, impostazioni), nodo
 
         await self.accoda(
             interaction.guild, interaction.user, await testo_per(interaction, "music_player_coda_salvata"), interaction.followup.send,
@@ -2178,19 +2178,18 @@ class MusicCog(CogConGruppi, commands.Cog):
         player.is_radio = True
         player.inactive_channel_tokens = None
 
-        # Il resto della playlist DOPO la traccia attuale, in ordine,
-        # con loop (next_track_index, M 8.17) — così una volta finita la
-        # traccia corrente il player prosegue da solo lungo la stessa
-        # playlist condivisa.
+        # La traccia attuale parte subito, dal punto giusto: risolvere tutta una playlist lunga farebbe
+        # arrivare l'inizio in ritardo di decine di secondi. Il resto della playlist, in ordine e con
+        # loop (next_track_index, M 8.17), si mette in coda dopo.
+        player.queue.mode = wavelink.QueueMode.loop_all
+        await player.play(traccia_corrente, start=posizione.elapsed_ms_in_track)
+
         indice = posizione.track_index
         for _ in range(1, len(tracce_db)):
             indice = next_track_index(indice, len(tracce_db))
             traccia_futura = await self._resolve_radio_track(tracce_db[indice].identifier, nodo)
             if traccia_futura is not None:
                 await player.queue.put_wait(traccia_futura)
-        player.queue.mode = wavelink.QueueMode.loop_all
-
-        await player.play(traccia_corrente, start=posizione.elapsed_ms_in_track)
 
         return testo_tradotto(
             "music_player_radio_avviata", lingua,
@@ -2294,10 +2293,12 @@ async def _connetti_lavalink_in_background(bot: commands.Bot) -> None:
         # Lavalink caduto o riavviato: wavelink smette dopo i suoi tentativi e questo evento
         # lo fa ripartire da solo (C7). Il controllo periodico fa da rete di sicurezza.
         ascolta(bot, gestore.su_nodo_disconnesso, "on_wavelink_node_disconnected")
+        ascolta(bot, gestore.su_nodo_pronto, "on_wavelink_node_ready")
         for worker in getattr(flotta, "worker_bots", []):
             gestore.avvia(worker, chiave_del_bot(worker))
             ascolta(worker, functools.partial(_su_voce_del_worker, flotta, worker), "on_voice_state_update")
             ascolta(worker, gestore.su_nodo_disconnesso, "on_wavelink_node_disconnected")
+            ascolta(worker, gestore.su_nodo_pronto, "on_wavelink_node_ready")
         bot.music_giri = avvia_sorveglianza(bot, gestore, flotta)
         await avvisa_se_manca_il_nodo_locale(gestore, task_principale)
     except Exception:
