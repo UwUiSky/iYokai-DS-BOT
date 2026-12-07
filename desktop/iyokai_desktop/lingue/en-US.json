@@ -570,5 +570,6 @@
   "err_chiuso_da_discord": "Discord closed the connection: reopen the Discord app and try again.",
   "err_risposta_troppo_grande": "The reply received is too large: it was discarded.",
   "err_anteprima_non_valida": "This preview cannot be shown: the address is not allowed.",
-  "imp_servizio_cambiato": "Address saved. The previous code is not valid here: link the program again."
+  "imp_servizio_cambiato": "Address saved. The previous code is not valid here: link the program again.",
+  "coll_troppi": "You already have the maximum number of Windows PCs connected: the code was not accepted. Remove one from the Devices page on another connected PC, or on Discord with `/desktop dispositivi`. Then type the code again: it is still valid."
 }

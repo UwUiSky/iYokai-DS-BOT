@@ -345,7 +345,7 @@ def registra_rotte(
     async def dispositivi(request: web.Request) -> web.Response:
         righe = await desktop_repo.dispositivi(request[CHIAVE_UTENTE])
         return _json({"dispositivi": [{
-            "id": r["id"], "nome": r["nome"], "ambiti": list(r["ambiti"]), "creato": r["created_at"].isoformat(),
+            "id": r["id"], "nome": r["nome"], "piattaforma": r["piattaforma"], "ambiti": list(r["ambiti"]), "creato": r["created_at"].isoformat(),
             "ultimo_uso": r["last_used_at"].isoformat() if r["last_used_at"] else None,
             "scade": r["scade_il"].isoformat(), "questo": r["id"] == request[CHIAVE_DISPOSITIVO],
         } for r in righe]})
@@ -368,11 +368,14 @@ def registra_rotte(
             return _errore(413, "corpo_non_valido")
         impronta = dati.get("impronta")
         nome = logica.nome_dispositivo(dati.get("nome", logica.NOME_PREDEFINITO))
-        if not logica.impronta_ben_formata(impronta) or nome is None:
+        piattaforma = logica.piattaforma_valida(dati.get("piattaforma"))
+        if not logica.impronta_ben_formata(impronta) or nome is None or piattaforma is None:
             return _errore(400, "dati_non_validi")
         for _ in range(5):  # un codice uguale a uno ancora valido è quasi impossibile: si riprova
             codice, id_ = logica.nuovo_codice_accoppiamento(), logica.nuovo_id_accoppiamento()
-            if await desktop_repo.crea_accoppiamento(id_, logica.impronta_codice(codice.replace("-", "")), impronta, nome, MAX_ACCOPPIAMENTI_APERTI):
+            if await desktop_repo.crea_accoppiamento(
+                id_, logica.impronta_codice(codice.replace("-", "")), impronta, nome, MAX_ACCOPPIAMENTI_APERTI, piattaforma
+            ):
                 return _json({"id": id_, "codice": codice, "scade_tra": logica.ACCOPPIAMENTO_MINUTI * 60})
         return _errore(503, "troppi_accoppiamenti")
 
@@ -394,6 +397,8 @@ def registra_rotte(
                     return _errore(429, "troppe_richieste")
                 return _errore(410 if stato else 404, "accoppiamento_scaduto" if stato else "accoppiamento_sconosciuto")
             if ora() >= fine:
+                if stato["esito"] == "troppi":  # il codice è stato scritto ma c'è già il massimo: il programma lo dice (D179)
+                    return _json({"stato": "in_attesa", "avviso": "troppi_dispositivi", "piattaforma": stato["piattaforma"]})
                 return _json({"stato": "in_attesa"})
             await asyncio.sleep(attesa_passo)
 

@@ -167,7 +167,7 @@ async def test_annulla_e_bottoni_di_un_altro(cog):
     assert "Annullato" in i2.response.edit_message.await_args.kwargs["content"]
     assert await cog.repo.dispositivi(7) == []
     # il codice resta valido: si può riprovare
-    assert await cog.repo.nome_dell_accoppiamento(dl.impronta_codice("ABCDEF")) == "PC di casa"
+    assert await cog.repo.nome_dell_accoppiamento(dl.impronta_codice("ABCDEF")) == ("PC di casa", "windows")
 
 
 async def test_conferma_con_troppi_dispositivi_non_collega(cog):

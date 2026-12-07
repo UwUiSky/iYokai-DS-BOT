@@ -21,6 +21,7 @@ from . import Pagina, etichetta
 class PaginaCollegamento(Pagina):
     collegato = Signal(str)  # il nome del dispositivo
     _codice_pronto = Signal(str, int)  # dal filo di lavoro alla finestra: (codice breve, secondi di validità)
+    _avviso_pronto = Signal(str)  # dal filo di lavoro alla finestra: il servizio ha un avviso sul codice (D179)
 
     def __init__(self, ctx) -> None:
         super().__init__(ctx)
@@ -54,6 +55,7 @@ class PaginaCollegamento(Pagina):
         self.annulla.clicked.connect(self.ferma)
         self.annulla.setVisible(False)
         self._codice_pronto.connect(self._mostra_codice)
+        self._avviso_pronto.connect(self._mostra_avviso)
         self.ritraduci()
 
     def ritraduci(self) -> None:
@@ -84,13 +86,18 @@ class PaginaCollegamento(Pagina):
         programma, fermati, nome = self.ctx.programma, self._fermati, self.nome.text().strip() or None
 
         def lavoro():
-            return programma.accoppia(nome, self._mostra_codice_da_filo, fermati)
+            return programma.accoppia(nome, self._mostra_codice_da_filo, fermati, avvisa=self._avviso_pronto.emit)
 
         self.ctx.esecutore.esegui(lavoro, self._fatto, self._fallito)
 
     def _mostra_codice_da_filo(self, codice: str, secondi: int) -> None:
         """Chiamata dal filo di lavoro: il testo si scrive col segnale della finestra, mai da qui."""
         self._codice_pronto.emit(codice, secondi)
+
+    def _mostra_avviso(self, avviso: str) -> None:
+        """Due PC Windows già collegati (D179): si dice come toglierne uno; il codice resta valido e si continua ad aspettare."""
+        if avviso == "troppi_dispositivi":
+            self.esito.setText(self.ctx.t("coll_troppi"))
 
     def _mostra_codice(self, codice: str, secondi: int) -> None:
         self.codice.setText(codice)
@@ -108,6 +115,7 @@ class PaginaCollegamento(Pagina):
 
     def _fatto(self, nome: str) -> None:
         self._riposo()
+        self.esito.clear()
         self.collegato.emit(nome)
 
     def _fallito(self, errore: Exception) -> None:

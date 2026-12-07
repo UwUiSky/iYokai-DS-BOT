@@ -31,6 +31,16 @@ INSTALLAZIONE = app_commands.AppInstallationType(guild=False, user=True)
 OVUNQUE = app_commands.AppCommandContext(guild=True, dm_channel=True, private_channel=True)
 
 
+NOMI_PIATTAFORMA = {"windows": "Windows", "android": "Android"}
+
+
+async def _testo_troppi(utente_id: int, lingua: str, piattaforma: str = logica.PIATTAFORMA_PREDEFINITA) -> str:
+    """D179: il tetto di quella piattaforma è pieno. Dice quali dispositivi ci sono e come toglierne uno (Discord e programma)."""
+    righe = await desktop_repo.dispositivi(utente_id, piattaforma)
+    elenco = "\n".join(f"• **{r['nome']}**" for r in righe)
+    return t("app_desktop_troppi_dispositivi", lingua, massimo=len(righe), piattaforma=NOMI_PIATTAFORMA[piattaforma], elenco=elenco)[:1900]
+
+
 _LIMITE_CODICI = LimiteFrequenza(5, 60)  # codici scritti per persona al minuto: il codice breve non si indovina a tentativi
 
 
@@ -64,7 +74,7 @@ class _Conferma(BaseView):
 
 
 class _Dispositivi(BaseView):
-    """L'elenco dei dispositivi con un menu per scollegarne uno. Al massimo 5 voci: ci stanno tutte."""
+    """L'elenco dei dispositivi con un menu per scollegarne uno. Al massimo 25 voci (un menu non ne ha di più)."""
 
     def __init__(self, utente_id: int, lingua: str, righe) -> None:
         super().__init__(timeout=TEMPO_VISTA)
@@ -72,7 +82,7 @@ class _Dispositivi(BaseView):
         if righe:
             menu = discord.ui.Select(
                 placeholder=t("app_desktop_revoca_segnaposto", lingua)[:150],
-                options=[discord.SelectOption(label=r["nome"][:100], value=str(r["id"])) for r in righe[: logica.MAX_DISPOSITIVI]],
+                options=[discord.SelectOption(label=r["nome"][:100], value=str(r["id"])) for r in righe[:25]],
             )
             menu.callback = self._revoca
             self.add_item(menu)
@@ -103,7 +113,7 @@ async def _elenco(utente_id: int, lingua: str) -> tuple[str, discord.ui.View | N
     for r in righe:
         ambiti = ", ".join(t(f"app_desktop_ambito_{a}", lingua) for a in r["ambiti"])
         uso = f"<t:{int(r['last_used_at'].timestamp())}:R>" if r["last_used_at"] else t("app_desktop_mai_usato", lingua)
-        linee.append(t("app_desktop_dispositivo_riga", lingua, nome=r["nome"], ambiti=ambiti, uso=uso))
+        linee.append(t("app_desktop_dispositivo_riga", lingua, nome=r["nome"], piattaforma=NOMI_PIATTAFORMA[r["piattaforma"]], ambiti=ambiti, uso=uso))
     return "\n".join(linee), _Dispositivi(utente_id, lingua, righe)
 
 
@@ -135,7 +145,8 @@ class DesktopCog(commands.Cog):
         token = nuovo_token()
         if await desktop_repo.imposta_token(interaction.user.id, impronta(token), nome_dispositivo) is None:
             await interaction.response.send_message(
-                await testo_per(interaction, "app_desktop_troppi_dispositivi", massimo=logica.MAX_DISPOSITIVI), ephemeral=True
+                await _testo_troppi(interaction.user.id, await lingua_interazione(interaction)),
+                ephemeral=True, allowed_mentions=discord.AllowedMentions.none(),
             )
             return
         await interaction.response.send_message(
@@ -151,7 +162,10 @@ class DesktopCog(commands.Cog):
         if not _LIMITE_CODICI.consenti(str(utente)):
             await interaction.response.send_message(t("app_desktop_codice_troppi_tentativi", lingua), ephemeral=True)
             return
-        nome = await desktop_repo.nome_dell_accoppiamento(logica.impronta_codice(normalizzato)) if normalizzato else None
+        accoppiamento = await desktop_repo.nome_dell_accoppiamento(logica.impronta_codice(normalizzato)) if normalizzato else None
+        nome = piattaforma = None
+        if accoppiamento is not None:
+            nome, piattaforma = accoppiamento
         if nome is None:
             await interaction.response.send_message(t("app_desktop_codice_non_valido", lingua), ephemeral=True)
             return
@@ -161,7 +175,9 @@ class DesktopCog(commands.Cog):
             if esito == "ok":
                 await i.response.edit_message(content=t("app_desktop_collega_ok", lingua, nome=nome_vero), view=None)
             elif esito == "troppi":
-                await i.response.edit_message(content=t("app_desktop_troppi_dispositivi", lingua, massimo=logica.MAX_DISPOSITIVI), view=None)
+                await i.response.edit_message(
+                    content=await _testo_troppi(utente, lingua, piattaforma), view=None, allowed_mentions=discord.AllowedMentions.none()
+                )
             else:
                 await i.response.edit_message(content=t("app_desktop_codice_non_valido", lingua), view=None)
 

@@ -266,10 +266,10 @@ class Servizio:
     # ------------------------------------------------ accoppiamento (senza codice) e dispositivi
     def accoppia(self, impronta: str, nome: str) -> dict:
         """Chiede il codice breve. Il servizio riceve solo l'impronta del codice del dispositivo, mai il codice."""
-        return self._chiama("POST", "/api/desktop/accoppia", corpo={"impronta": impronta, "nome": nome}, pubblico=True)
+        return self._chiama("POST", "/api/desktop/accoppia", corpo={"impronta": impronta, "nome": nome, "piattaforma": "windows"}, pubblico=True)
 
     def ritira_accoppiamento(self, id_: str, attesa: int = 0) -> dict:
-        """`{"stato": "in_attesa"}` o `{"stato": "collegato", "nome": …}` (una volta sola)."""
+        """`{"stato": "in_attesa"}` (con `avviso: troppi_dispositivi` se il tetto è pieno) o `{"stato": "collegato", "nome": …}` (una volta sola)."""
         percorso = "/api/desktop/accoppia/" + urllib.parse.quote(id_, safe="")
         return self._chiama("GET", percorso, {"attesa": attesa}, pubblico=True)
 

@@ -23,7 +23,7 @@ def repo(clean_db, monkeypatch):
 
 async def test_applica_stato_di_base_e_revoca_toglie_i_dispositivi(repo):
     lic = await dl.applica("stato", 5, 1)
-    assert (lic["piano"], lic["stato"], lic["max_dispositivi"], lic["dispositivi"]) == ("gratis", "attiva", 3, 0)
+    assert (lic["piano"], lic["stato"], lic["max_dispositivi"], lic["dispositivi"]) == ("gratis", "attiva", 2, 0)
     await repo.imposta_token(5, "a" * 64)
     lic = await dl.applica("revoca", 5, 1, motivo="abuso")
     assert lic["stato"] == "revocata" and lic["motivo"] == "abuso" and not await repo.collegato(5)

@@ -3,7 +3,7 @@ core/desktop_licenze.py
 =======================
 La licenza di iYokai Desktop, legata all'account Discord (AG, D163, #108): un solo punto del codice, usato dall'API del
 programma, dal comando dell'owner e dal pannello (D16). Un account senza riga ha la licenza di base (gratis, attiva,
-3 dispositivi). Account in blacklist o licenza revocata = nessun dispositivo funziona. Nessuna impronta del PC: il
+2 dispositivi per piattaforma). Account in blacklist o licenza revocata = nessun dispositivo funziona. Nessuna impronta del PC: il
 dispositivo è il codice casuale già esistente.
 Funzioni coperte: SPEC D.16 (#108)
 Dipende da: core/repositories/desktop_repo.py

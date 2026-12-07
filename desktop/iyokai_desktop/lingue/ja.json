@@ -570,5 +570,6 @@
   "err_chiuso_da_discord": "Discordが接続を閉じました。Discordアプリを開き直してもう一度お試しください。",
   "err_risposta_troppo_grande": "受信した応答が大きすぎるため、破棄しました。",
   "err_anteprima_non_valida": "このプレビューは表示できません。アドレスが許可されていません。",
-  "imp_servizio_cambiato": "アドレスを保存しました。以前のコードはここでは使えません。プログラムをもう一度連携してください。"
+  "imp_servizio_cambiato": "アドレスを保存しました。以前のコードはここでは使えません。プログラムをもう一度連携してください。",
+  "coll_troppi": "接続できるWindows PCの上限にすでに達しています。コードは受け付けられませんでした。接続済みの別のPCの「デバイス」ページか、Discordの`/desktop dispositivi`で1台外してください。そのあとコードをもう一度入力してください。コードはまだ有効です。"
 }

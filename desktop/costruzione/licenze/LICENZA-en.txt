@@ -9,7 +9,7 @@ You may not: copy or distribute the program or its code; modify it, take it apar
 checks, licence); share your device code or use the program with another person's account; use it to automate your
 Discord account or act on your behalf: the program does not do this and must not be used to do it.
 
-The licence is tied to your Discord account and to a limited number of devices. It can be revoked if the account is blocked
+The licence is tied to your Discord account and to a limited number of devices: at most 2 Windows PCs and 2 Android phones. It can be revoked if the account is blocked
 by the service or if the program is abused; revocation turns off every device.
 
 The program is provided "as is", without warranty, to the extent allowed by law. The program only uses the local link with

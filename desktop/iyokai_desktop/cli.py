@@ -39,6 +39,7 @@ MESSAGGI = {
         "collegato_come": "Collegato come «{nome}».", "accoppiamento_scaduto": "Il codice è scaduto: rilancia `collega`.",
         "accoppiamento_sconosciuto": "Collegamento non trovato: rilancia `collega`.", "annullato": "Annullato.",
         "troppi_accoppiamenti": "Il servizio ha troppe richieste di collegamento: riprova tra poco.",
+        "troppi_dispositivi": "Hai già il massimo di PC Windows collegati: togline uno da un altro PC collegato (pagina Dispositivi) o su Discord con `/desktop dispositivi`, poi riscrivi il codice: vale ancora.",
         "ambito_mancante": "Questo dispositivo non ha il permesso staff: accendilo dall'app iYokai (comando staff del gruppo desktop).",
         "dispositivo_sconosciuto": "Dispositivo non trovato.", "nome_non_valido": "Nome non valido: da 1 a 40 lettere, cifre, spazi e . ( ) - _",
         "token_revocato": "Non sei più in nessun server con iYokai: il collegamento è stato tolto.",
@@ -64,6 +65,7 @@ MESSAGGI = {
         "collegato_come": "Connected as \"{nome}\".", "accoppiamento_scaduto": "The code expired: run `collega` again.",
         "accoppiamento_sconosciuto": "Connection not found: run `collega` again.", "annullato": "Cancelled.",
         "troppi_accoppiamenti": "The service has too many connection requests: try again shortly.",
+        "troppi_dispositivi": "You already have the maximum number of Windows PCs connected: remove one from another connected PC (Devices page) or on Discord with `/desktop dispositivi`, then type the code again: it is still valid.",
         "ambito_mancante": "This device lacks the staff permission: turn it on from the iYokai app (staff command of the desktop group).",
         "dispositivo_sconosciuto": "Device not found.", "nome_non_valido": "Invalid name: 1 to 40 letters, digits, spaces and . ( ) - _",
         "token_revocato": "You are no longer in any server with iYokai: the connection was removed.",
@@ -183,7 +185,10 @@ def _esegui(a, programma: Programma, uscita, dire, testo, lingua, chiedi_codice,
             programma.collega_a_mano(chiedi_codice("Codice (dal comando dell'app iYokai): "))
             dire("ok")
         else:
-            nome = programma.accoppia(a.nome, lambda codice, secondi: dire("codice_breve", breve=codice, minuti=secondi // 60), fermati)
+            nome = programma.accoppia(
+                a.nome, lambda codice, secondi: dire("codice_breve", breve=codice, minuti=secondi // 60), fermati,
+                avvisa=lambda avviso: dire("troppi_dispositivi") if avviso == "troppi_dispositivi" else None,
+            )
             dire("collegato_come", nome=nome)
         dove = programma.imp.dove_e_il_codice()
         dire("codice_nel", dove=testo("deposito_sistema" if dove == "sistema" else "deposito_file"))

@@ -45,6 +45,7 @@ class Mondo:
         self.dispositivi = [{"id": 1, "nome": "Altro PC", "ambiti": ["base"], "questo": False}, {"id": 2, "nome": "Questo", "ambiti": ["base"], "questo": True}]
         self.revocati = []
         self.errore_ritiro = None
+        self.avviso_ritiro = False
         self.tradotti = []
         self.risposte = [{"nome": "saluto", "testo": "Ciao, come stai?"}, {"nome": "grazie", "testo": "Grazie mille!"}]
 
@@ -59,6 +60,9 @@ class Falso:
     def ritira_accoppiamento(self, id_, attesa=0):
         if self.m.errore_ritiro:
             raise self.m.errore_ritiro
+        if self.m.avviso_ritiro:  # D179: il tetto è pieno, poi la persona toglie un dispositivo e il codice vale
+            self.m.avviso_ritiro = False
+            return {"stato": "in_attesa", "avviso": "troppi_dispositivi", "piattaforma": "windows"}
         return {"stato": "collegato", "nome": "PC di prova"}
 
     def riepilogo(self, etag=None):
@@ -209,6 +213,19 @@ def test_senza_codice_si_apre_il_collegamento_e_il_codice_breve_si_vede(amb, qtb
     assert mostrati == [("ABC-DEF", 300)] and segnale.args == ["PC di prova"]
     assert amb.imp.codice().startswith("dsk_")  # il codice lungo l'ha fatto il programma
     assert amb.f.radice.currentIndex() == 1  # ora le pagine
+
+
+def test_con_due_pc_gia_collegati_la_pagina_dice_come_toglierne_uno(amb, qtbot):
+    _scollegata(amb, qtbot)
+    amb.mondo.avviso_ritiro = True
+    pagina = amb.f.collegamento
+    avvisi = []
+    pagina._avviso_pronto.connect(avvisi.append)
+    with qtbot.waitSignal(pagina.collegato):
+        pagina.collega()
+    assert avvisi == ["troppi_dispositivi"] and pagina.esito.text() == ""  # a collegamento riuscito l'avviso non resta
+    pagina._mostra_avviso("troppi_dispositivi")
+    assert pagina.esito.text() == amb.ctx.t("coll_troppi")
 
 
 def test_collegamento_con_indirizzo_non_sicuro_dice_perche(amb, qtbot):

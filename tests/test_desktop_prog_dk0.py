@@ -149,6 +149,16 @@ def test_accoppiamento_il_codice_non_lascia_il_pc(programma):
     assert [v[0] for v in ServizioFinto.visti] == ["accoppia", "ritira", "ritira", "ritira"]
 
 
+def test_con_due_pc_gia_collegati_il_programma_lo_dice_una_volta_e_aspetta(programma):
+    """D179: il servizio segnala che il tetto è pieno; il codice resta valido e il collegamento riesce dopo."""
+    pieno = {"stato": "in_attesa", "avviso": "troppi_dispositivi", "piattaforma": "windows"}
+    ServizioFinto.risposte = [pieno, pieno, {"stato": "in_attesa"}, {"stato": "collegato", "nome": "PC"}]
+    avvisi = []
+    nome = programma.accoppia("PC", lambda codice, secondi: None, Event(), avvisa=avvisi.append)
+    assert nome == "PC" and avvisi == ["troppi_dispositivi"]  # detto una volta sola
+    assert programma.imp.codice() is not None
+
+
 def test_senza_collegamento_fatto_non_si_salva_nulla(programma):
     fermati = Event()
     ServizioFinto.risposte = [{"stato": "in_attesa"}]
@@ -221,7 +231,7 @@ def _servizio(rispondi):
 def test_accoppiamento_e_ritiro_senza_intestazione_di_accesso():
     s, visti = _servizio(lambda r: _Risposta(b'{"id": "x", "codice": "ABC-DEF", "scade_tra": 300}'))
     s.accoppia("a" * 64, "PC")
-    assert visti[0].get_method() == "POST" and visti[0].data == b'{"impronta": "' + b"a" * 64 + b'", "nome": "PC"}'
+    assert visti[0].get_method() == "POST" and visti[0].data == b'{"impronta": "' + b"a" * 64 + b'", "nome": "PC", "piattaforma": "windows"}'
     assert visti[0].get_header("Authorization") is None
     s.ritira_accoppiamento("id/con?strani", 15)
     assert visti[1].full_url == "https://p.example/api/desktop/accoppia/id%2Fcon%3Fstrani?attesa=15" and visti[1].get_header("Authorization") is None

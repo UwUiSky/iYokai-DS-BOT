@@ -570,5 +570,6 @@
   "err_chiuso_da_discord": "Discord a fermé la connexion : rouvre l'application Discord et réessaie.",
   "err_risposta_troppo_grande": "La réponse reçue est trop volumineuse : elle a été ignorée.",
   "err_anteprima_non_valida": "Cet aperçu ne peut pas être affiché : l'adresse n'est pas autorisée.",
-  "imp_servizio_cambiato": "Adresse enregistrée. L'ancien code n'est plus valable ici : relie à nouveau le programme."
+  "imp_servizio_cambiato": "Adresse enregistrée. L'ancien code n'est plus valable ici : relie à nouveau le programme.",
+  "coll_troppi": "Tu as déjà le maximum de PC Windows connectés : le code n'a pas été accepté. Retires-en un depuis la page Appareils d'un autre PC déjà connecté, ou sur Discord avec `/desktop dispositivi`. Puis saisis de nouveau le code : il est toujours valable."
 }

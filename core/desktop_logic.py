@@ -23,7 +23,9 @@ _TOKEN = re.compile(r"^dsk_[A-Za-z0-9_-]{43}$")
 AMBITO_BASE = "base"
 AMBITO_STAFF = "staff"
 AMBITI = (AMBITO_BASE, AMBITO_STAFF)
-MAX_DISPOSITIVI = 3  # il limite di base della licenza (AG, D163); una licenza può averne fino a 10
+PIATTAFORME = ("windows", "android")
+PIATTAFORMA_PREDEFINITA = "windows"
+MAX_DISPOSITIVI = 2  # per piattaforma, il limite di base della licenza (D179); una licenza può averne fino a 10
 MAX_DISPOSITIVI_LICENZA = 10
 PIANI = ("gratis", "premium")
 NOME_PREDEFINITO = "Programma"
@@ -81,6 +83,13 @@ def token_dall_intestazione(intestazione: str | None) -> str | None:
 def impronta_ben_formata(impronta: object) -> bool:
     """Un SHA-256 in esadecimale minuscolo (64 caratteri)."""
     return isinstance(impronta, str) and _IMPRONTA.match(impronta) is not None
+
+
+def piattaforma_valida(valore: object) -> str | None:
+    """`windows` o `android`; senza valore (None) vale `windows`. Altro: None."""
+    if valore is None:
+        return PIATTAFORMA_PREDEFINITA
+    return valore if isinstance(valore, str) and valore in PIATTAFORME else None
 
 
 def nome_dispositivo(testo: object) -> str | None:

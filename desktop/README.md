@@ -128,7 +128,7 @@ Il programma controlla il manifesto firmato (`/api/desktop/versione`), scarica l
 dimensione e SHA-256 (e Authenticode, se il rilascio è firmato) e lo lancia in silenzio: l'installatore chiude e riapre il
 programma. In Impostazioni si sceglie il canale (`stabile` o `prova`) e se aggiornare da soli. Sotto la versione minima il
 servizio risponde 426 e il programma si aggiorna prima di continuare. All'avvio controlla anche i file installati
-(`integrita.json`, firmato). La licenza è legata all'account Discord: al massimo 3 dispositivi; se l'owner la revoca o
+(`integrita.json`, firmato). La licenza è legata all'account Discord: al massimo 2 PC Windows e 2 telefoni Android (D179; se hai già il massimo, il programma lo dice e il codice breve resta valido: togli un dispositivo da Discord con `/desktop dispositivi` o dalla pagina Dispositivi di un altro PC); se l'owner la revoca o
 l'account è in blacklist, i dispositivi si spengono. Come si firma un rilascio: `costruzione/FIRMA.md`.
 
 ## Tornei (pagina `Tornei`, D166)

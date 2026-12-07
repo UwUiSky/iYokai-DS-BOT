@@ -570,5 +570,6 @@
   "err_chiuso_da_discord": "Discord ha chiuso il collegamento: riapri l'app di Discord e riprova.",
   "err_risposta_troppo_grande": "La risposta ricevuta è troppo grande: l'ho scartata.",
   "err_anteprima_non_valida": "Questa anteprima non si può mostrare: l'indirizzo non è ammesso.",
-  "imp_servizio_cambiato": "Indirizzo salvato. Il codice di prima non vale più qui: collega di nuovo il programma."
+  "imp_servizio_cambiato": "Indirizzo salvato. Il codice di prima non vale più qui: collega di nuovo il programma.",
+  "coll_troppi": "Hai già il massimo di PC Windows collegati: il codice non è stato accettato. Togline uno dalla pagina Dispositivi di un altro PC già collegato, oppure su Discord con `/desktop dispositivi`. Poi riscrivi il codice: vale ancora."
 }

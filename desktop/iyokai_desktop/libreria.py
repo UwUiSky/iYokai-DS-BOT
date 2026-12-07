@@ -380,11 +380,12 @@ class Programma:
         self._servizio_di(self._base(), codice).io()
         self.imp.salva_codice(codice)
 
-    def accoppia(self, nome: str | None, mostra, fermati: Event, *, ora=time.monotonic) -> str:
+    def accoppia(self, nome: str | None, mostra, fermati: Event, *, ora=time.monotonic, avvisa=None) -> str:
         """
         Collegamento con codice breve. `mostra(codice_breve, secondi)` fa vedere il codice alla persona. Aspetta che lo
         scriva nell'app e salva il codice del dispositivo solo a collegamento fatto. Ritorna il nome del dispositivo.
-        Errori: `accoppiamento_scaduto` (5 minuti), `annullato`.
+        Errori: `accoppiamento_scaduto` (5 minuti), `annullato`. Se il servizio dice che la persona ha già il massimo di
+        PC (D179, `avviso`), `avvisa(codice_avviso)` è chiamata una volta; il codice resta valido e si continua ad aspettare.
         """
         self._ammesso()
         nome = nome_valido(nome) if nome else nome_del_computer()
@@ -393,6 +394,7 @@ class Programma:
         richiesta = servizio.accoppia(impronta(codice), nome)
         mostra(richiesta["codice"], int(richiesta["scade_tra"]))
         fine = ora() + float(richiesta["scade_tra"])
+        avvisato = False
         while not fermati.is_set():
             if ora() >= fine:
                 raise ErroreServizio("accoppiamento_scaduto", 410)
@@ -400,6 +402,9 @@ class Programma:
             if esito.get("stato") == "collegato":
                 self.imp.salva_codice(codice)
                 return str(esito.get("nome") or nome)
+            if avvisa is not None and not avvisato and esito.get("avviso"):
+                avvisato = True
+                avvisa(str(esito["avviso"]))
         raise ErroreServizio("annullato")
 
     def scollega_questo_dispositivo(self, elenco: list[dict] | None = None) -> bool:
