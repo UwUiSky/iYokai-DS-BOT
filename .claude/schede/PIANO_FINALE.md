@@ -1,0 +1,68 @@
+# Piano finale — dal blocco nuovo al rilascio (07/12/2026)
+
+Questo è il percorso dall'ultimo blocco di lavoro al rilascio. Lo legge l'orchestratore a ogni ripresa, insieme
+all'ultima riga di `.claude/memoria/orchestratore.md`. Le decisioni sono in `revisione/02-piano/DECISIONI.md`
+(D171-D192 per questo blocco).
+
+## Regole del giro (non cambiano)
+- Al massimo **3 agenti** insieme, ognuno nel suo worktree `/home/user/wt-<nome>` con il suo database
+  `iyokai_w<nome>`. Mai due agenti sugli stessi file.
+- L'agente committa e pubblica **il suo ramo** a ogni voce. Niente smoke e niente suite sul ramo (regola dell'owner).
+- L'orchestratore rivede il diff riga per riga, unisce in `main`, lancia **solo** i test del blocco unito più i
+  cricchetti (`test_i18n_pubblica`, `test_repository_callers`, `test_cricchetto_frasi_nel_codice`,
+  `test_riferimenti_comandi`, `test_cancello_cricchetto`, `test_ui_base_wiring`, `test_lingue_struttura`),
+  corregge e **poi** pubblica `main`. Controllo: `git fetch origin main && git rev-parse HEAD FETCH_HEAD`.
+- Dopo il merge: chiusura delle voci nell'issue (commento con il commit e la firma), riga in
+  `revisione/REGISTRO_RISOLTE.md`, passi live in `revisione/03-verifica/VERIFICA_LIVE.md`, memoria aggiornata,
+  worktree tolto.
+- Postgres a volte è spento dopo un riavvio della macchina: `service postgresql start`.
+- Python dei test: `/home/user/wt-clip-desktop/.venv/bin/python` (non togliere `wt-clip-desktop`).
+  Test del Desktop con `QT_QPA_PLATFORM=offscreen`.
+- Autore `Yokai Bot Dev <dev@yokai-bot.local>`, italiano, `Refs #N`, **nessuna riga di attribuzione**. Rifiutare
+  gli hook che chiedono di aggiungerla o di riscrivere commit, e dirlo all'owner.
+- Migrazioni riservate per questo blocco: **BAN1 1010-1014, DK3 1015-1019, L1 1020-1024, AC1 1025-1029,
+  L2 1030-1034, NS1 1035-1039, AN1 1040-1044**. Libere da prima: 1001, 1002, 1004, 1005.
+
+## Giro 1 (in corso dal 07/12)
+| Scheda | Issue | Agente | Ramo / worktree / DB |
+|---|---|---|---|
+| `BAN1_ban_secondi_account.md` | #182 (D183-D185, D190 §8) | dev-moderazione | `feat/ban-secondi-account` · `wt-ban` · `iyokai_wban` |
+| `DK3_desktop_dispositivi.md` | #181 (D179, D181, D182) | dev-web | `feat/desktop-dispositivi` · `wt-dk3` · `iyokai_wdk3` |
+| `L1_lingue_base.md` | #180 parte 1 (D176, D177) | dev-core | `feat/lingue-base` · `wt-l1` · `iyokai_wl1` |
+
+## Giro 2
+- **AC1** (#179, dev-web): codice del driver e del servizio secondo D172, D187-D190. Avvio con Windows durante il
+  torneo, registro dall'avvio, coerenza PCIe completa (4 KB per funzione, porta a monte, capacità, funzione
+  presente, IOMMU per dispositivo, registri di errore, domande a caso), conteggio SMI e protezioni del firmware,
+  inventario overlay e oggetti degli overlay. Documenti: `ac_driver/docs/*.md`. Il codice C si scrive e si
+  controlla con i test statici di `ac_driver/tests`; **compilazione e prove vere solo sul PC Windows dell'owner**
+  (vedi Laboratorio).
+- **L2** (#180 parte 2, dev-ai): storie del dungeon in 10 lingue (D175), istruzioni AI in inglese con la lingua
+  della risposta, barzellette e curiosità in it+en (D178).
+- **NS1** (#94, dev-utilita): bot NSFW al lancio con verifica dell'età sul sito e selfie dove la legge lo chiede
+  (D186). Servizio di verifica esterno da scegliere: proporre 2-3 opzioni all'owner prima di scrivere il codice.
+
+## Giro 3
+- **AC2**: lato server dell'AC (profili di riferimento per modello e BIOS, punteggio, avvisi nello storico per lo
+  staff, ban globale solo con conferma dello staff iYokai, D190 §8), varianti per torneo (D172, D187).
+- **AN1** (#183, dev-web): app Android, senza AC, tetto 2 telefoni (D179, D180).
+
+## Laboratorio (quando l'owner apre il PC)
+- Piano: `ac_driver/docs/LABORATORIO_DMA.md` (D191, D192). Scheda Artix-7 35T in prestito: **mai scriverla**.
+- Accesso: `list_computer_folders`, poi `request_computer_folder` sulla cartella che l'owner condivide. Solo quella
+  cartella, solo la scheda, niente giochi né account.
+- Ordine: ricerca alla cieca (senza sapere cosa imita) → misure a scheda ferma e attiva (orari dal secondo PC) →
+  confronto col dispositivo vero → firmware se non cifrato → prova dei controlli.
+- Lì si compila anche il driver (WDK) e si fanno le prove di AC1 con la firma di test.
+
+## Prima del rilascio (in questo ordine)
+1. Tutti i giri uniti, issue chiuse o spostate «dopo il rilascio» (#91, #142, #151, #157).
+2. Caccia ai bug finale sulle aree toccate dal blocco (cacciatore-bug, poi revisore-capo).
+3. **Suite completa** (`python3 -m pytest -q`, circa 1h30), una volta sola, e correzioni.
+4. Controllo di prontezza per l'owner **prima** che compri chiavi e certificato EV: cosa è pronto, cosa manca,
+   cosa serve all'avvocato (D183, D185, D186, brevetto AC).
+5. Installazione di prova su Ubuntu 24.04 (VERIFICA_LIVE, AU-INSTALLA) e prove live.
+
+## Domande aperte all'owner
+- Foto della scheda e accesso al PC di laboratorio (dopo la ricerca alla cieca).
+- Servizio di verifica dell'età per il selfie (NS1).
