@@ -150,6 +150,8 @@ Segnalazioni del revisore automatico iYokai Advisor Bot, con come sono state sis
 | #175 (fine) | VOC-017 «Gestisci canali» al proprietario con divieti; pagina AI perdeva i canali spenti oltre il 200° | `permessi_proprietario`; `voci_menu` nella pagina AI | 401338e9, f25acd9e | 07/12 |
 | #77 | Chiave ucraina mancante | Chiave aggiunta e cricchetto: nessuna lingua con chiavi mancanti | cc9a36c1 | 07/12 |
 
+| #182 | Ban a vita e secondi account dei bannati | Segno a vita, IP e impronta cifrati (solo owner), ban esteso con l'impronta del PC e quarantena con IP o impronta del browser, nome di caso nello storico, ban della rete con conferma | 39df90ce | 07/12 |
+
 ## Parziali (issue ancora aperte, voci già fatte)
 
 - #77 (NF-06, giro r12 lingue, ramo `feat/r12lingue`): circa 2.500 frasi di ~70 cog nel catalogo it/en con `testo_per`; i testi che leggono tutti (pannelli, canali, log dello staff) nella lingua del server (28b10df, `tests/test_i18n_pubblica.py`); limiti di Discord anche in inglese (`tests/test_i18n_limiti.py`). Restano circa 630 frasi scritte nel codice in 80 file e i messaggi senza interazione (log automatici, avvisi a orario). SPEC 21.1 e 21.6 a `[~]`.
