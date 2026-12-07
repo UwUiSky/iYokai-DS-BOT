@@ -462,3 +462,33 @@ def test_le_chiavi_err_sono_le_stesse_in_tutte_le_lingue():
     it = insiemi["it"]
     for lingua, chiavi in insiemi.items():
         assert chiavi == it, f"{lingua}: diverso da it ({sorted(chiavi ^ it)})"
+
+
+# ---------------------------------------------------------------- voce 11: cambiare indirizzo del servizio non porta il codice al nuovo host
+def _programma_collegato(tmp_path):
+    imp = Impostazioni(tmp_path / "cfg", None)
+    imp.imposta_servizio("https://vecchio.example")
+    imp.salva_codice("dsk_codice_personale")
+    return Programma(imp, lambda b, c: None), imp
+
+
+def test_nuovo_indirizzo_dimentica_il_codice(tmp_path):
+    p, imp = _programma_collegato(tmp_path)
+    assert p.configura(servizio="https://nuovo.example") is True  # va ricollegato
+    assert imp.leggi("servizio") == "https://nuovo.example" and imp.codice() is None
+
+
+def test_stesso_indirizzo_o_il_primo_non_toccano_il_codice(tmp_path):
+    p, imp = _programma_collegato(tmp_path)
+    assert p.configura(servizio="https://VECCHIO.example/") is False
+    assert imp.codice() == "dsk_codice_personale"
+    assert p.configura(app_id="123456789012345678") is False
+    vuoto = Impostazioni(tmp_path / "altra", None)
+    assert Programma(vuoto, lambda b, c: None).configura(servizio="https://nuovo.example") is False
+
+
+def test_indirizzo_non_valido_non_cancella_il_codice(tmp_path):
+    p, imp = _programma_collegato(tmp_path)
+    with pytest.raises(ErroreImpostazioni):
+        p.configura(servizio="http://non-sicuro.example")
+    assert imp.codice() == "dsk_codice_personale" and imp.leggi("servizio") == "https://vecchio.example"

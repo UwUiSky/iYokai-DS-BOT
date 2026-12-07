@@ -569,5 +569,6 @@
   "err_non_connesso": "未连接到 Discord：请在此电脑上打开 Discord 应用。",
   "err_chiuso_da_discord": "Discord 关闭了连接：请重新打开 Discord 应用后再试。",
   "err_risposta_troppo_grande": "收到的响应太大，已被丢弃。",
-  "err_anteprima_non_valida": "无法显示此预览：该地址不被允许。"
+  "err_anteprima_non_valida": "无法显示此预览：该地址不被允许。",
+  "imp_servizio_cambiato": "地址已保存。之前的代码在这里无效，请重新关联程序。"
 }

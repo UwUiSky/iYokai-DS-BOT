@@ -569,5 +569,6 @@
   "err_non_connesso": "Discord에 연결되어 있지 않습니다. 이 PC에서 Discord 앱을 여세요.",
   "err_chiuso_da_discord": "Discord가 연결을 닫았습니다. Discord 앱을 다시 열고 시도하세요.",
   "err_risposta_troppo_grande": "받은 응답이 너무 커서 버렸습니다.",
-  "err_anteprima_non_valida": "이 미리보기를 표시할 수 없습니다. 허용되지 않는 주소입니다."
+  "err_anteprima_non_valida": "이 미리보기를 표시할 수 없습니다. 허용되지 않는 주소입니다.",
+  "imp_servizio_cambiato": "주소를 저장했습니다. 이전 코드는 여기서 유효하지 않습니다. 프로그램을 다시 연결하세요."
 }

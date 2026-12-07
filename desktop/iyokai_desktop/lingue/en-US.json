@@ -569,5 +569,6 @@
   "err_non_connesso": "Discord is not connected: open the Discord app on this PC.",
   "err_chiuso_da_discord": "Discord closed the connection: reopen the Discord app and try again.",
   "err_risposta_troppo_grande": "The reply received is too large: it was discarded.",
-  "err_anteprima_non_valida": "This preview cannot be shown: the address is not allowed."
+  "err_anteprima_non_valida": "This preview cannot be shown: the address is not allowed.",
+  "imp_servizio_cambiato": "Address saved. The previous code is not valid here: link the program again."
 }

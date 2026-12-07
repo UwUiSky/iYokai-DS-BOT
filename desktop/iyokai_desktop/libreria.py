@@ -282,13 +282,24 @@ class Programma:
         self.tornei = Tornei(self)  # modulo Tornei (D166): tutto spento finché la persona non lo accende
 
     # ------------------------------------------------ impostazioni e collegamento
-    def configura(self, servizio: str | None = None, app_id: str | None = None, lingua: str | None = None) -> None:
+    def configura(self, servizio: str | None = None, app_id: str | None = None, lingua: str | None = None) -> bool:
+        """
+        Salva le impostazioni. Con un indirizzo del servizio DIVERSO da quello di prima il codice personale si dimentica: valeva per
+        l'indirizzo vecchio e non deve arrivare al nuovo (si ricollega). Ritorna `True` se il codice è stato tolto.
+        """
+        ricollegare = False
         if servizio:
-            self.imp.imposta_servizio(servizio)
+            prima = self.imp.leggi("servizio")
+            nuovo = indirizzo_valido(servizio)  # un indirizzo non valido esce qui, prima di toccare il codice
+            ricollegare = bool(prima) and str(prima).lower() != nuovo.lower()
+            if ricollegare:
+                self.scollega()  # prima il codice, poi l'indirizzo: se si interrompe tra i due il codice non è mai accanto al nuovo host
+            self.imp.imposta_servizio(nuovo)
         if app_id:
             self.imp.imposta_app_id(app_id)
         if lingua:
             self.imp.imposta_lingua(lingua)
+        return ricollegare
 
     def _base(self) -> str:
         base = self.imp.leggi("servizio")

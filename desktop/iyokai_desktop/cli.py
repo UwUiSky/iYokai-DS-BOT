@@ -29,6 +29,7 @@ MESSAGGI = {
         "nessun_servizio": "Manca l'indirizzo del servizio: usa `configura --servizio`.",
         "nessun_codice": "Non sei collegato: usa `collega`.", "nessun_app_id": "Manca l'ID dell'applicazione: usa `configura --app-id`.",
         "nessun_permesso": "Non hai il permesso per questa azione in quel server.", "ok": "Fatto.",
+        "indirizzo_cambiato": "Indirizzo cambiato: il codice di prima non vale più qui. Collega di nuovo con `collega`.",
         "dati_non_validi": "Dati non validi.", "server_sconosciuto": "Server sconosciuto (iYokai deve esserci).",
         "canale_sconosciuto": "Canale sconosciuto.", "membro_sconosciuto": "Membro non trovato.",
         "gerarchia": "Non puoi agire su quella persona.", "bot_senza_permessi": "Al bot mancano i permessi.",
@@ -53,6 +54,7 @@ MESSAGGI = {
         "nessun_servizio": "Service address missing: use `configura --servizio`.",
         "nessun_codice": "You are not connected: use `collega`.", "nessun_app_id": "Application ID missing: use `configura --app-id`.",
         "nessun_permesso": "You lack the permission for this action in that server.", "ok": "Done.",
+        "indirizzo_cambiato": "Address changed: the old code is not valid here. Link again with `collega`.",
         "dati_non_validi": "Invalid data.", "server_sconosciuto": "Unknown server (iYokai must be there).",
         "canale_sconosciuto": "Unknown channel.", "membro_sconosciuto": "Member not found.",
         "gerarchia": "You cannot act on that person.", "bot_senza_permessi": "The bot lacks permissions.",
@@ -172,8 +174,10 @@ def main(argv=None, *, uscita=print, impostazioni: Impostazioni | None = None, s
 def _esegui(a, programma: Programma, uscita, dire, testo, lingua, chiedi_codice, fermati) -> int:
     c = a.comando
     if c == "configura":
-        programma.configura(a.servizio, a.app_id, a.lingua)
+        ricollegare = programma.configura(a.servizio, a.app_id, a.lingua)
         dire("ok")
+        if ricollegare:
+            dire("indirizzo_cambiato")
     elif c == "collega":
         if a.manuale:
             programma.collega_a_mano(chiedi_codice("Codice (dal comando dell'app iYokai): "))

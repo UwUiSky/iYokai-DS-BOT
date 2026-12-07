@@ -569,5 +569,6 @@
   "err_non_connesso": "Discord n'est pas connecté : ouvre l'application Discord sur ce PC.",
   "err_chiuso_da_discord": "Discord a fermé la connexion : rouvre l'application Discord et réessaie.",
   "err_risposta_troppo_grande": "La réponse reçue est trop volumineuse : elle a été ignorée.",
-  "err_anteprima_non_valida": "Cet aperçu ne peut pas être affiché : l'adresse n'est pas autorisée."
+  "err_anteprima_non_valida": "Cet aperçu ne peut pas être affiché : l'adresse n'est pas autorisée.",
+  "imp_servizio_cambiato": "Adresse enregistrée. L'ancien code n'est plus valable ici : relie à nouveau le programme."
 }

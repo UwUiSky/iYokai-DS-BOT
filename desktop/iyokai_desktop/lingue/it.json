@@ -569,5 +569,6 @@
   "err_non_connesso": "Discord non è collegato: apri l'app di Discord sul PC.",
   "err_chiuso_da_discord": "Discord ha chiuso il collegamento: riapri l'app di Discord e riprova.",
   "err_risposta_troppo_grande": "La risposta ricevuta è troppo grande: l'ho scartata.",
-  "err_anteprima_non_valida": "Questa anteprima non si può mostrare: l'indirizzo non è ammesso."
+  "err_anteprima_non_valida": "Questa anteprima non si può mostrare: l'indirizzo non è ammesso.",
+  "imp_servizio_cambiato": "Indirizzo salvato. Il codice di prima non vale più qui: collega di nuovo il programma."
 }
