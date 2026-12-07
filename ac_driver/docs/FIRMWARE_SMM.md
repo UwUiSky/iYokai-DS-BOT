@@ -97,3 +97,37 @@ Un BIOS flashato con un cheat in SMM di solito ha le protezioni spente o non blo
 3. Driver Verifier sulle nuove letture; prova che le letture di MSR non disponibili degradano a «sconosciuto»
    senza schermata blu.
 4. Audit esterno della parte nuova insieme al resto (MINACCE.md §6).
+
+## 7. Cosa dice la pagina pubblicitaria di K2Mobo (letta il 07/12/2026)
+
+Fonte: immagine della pagina mandata dall'owner. Sono affermazioni del venditore, non verificate.
+
+- **Scheda già preparata e venduta pronta**: il BIOS modificato arriva di fabbrica. Il venditore deve usare modelli
+  dove può riflashare il BIOS senza che il controllo hardware lo blocchi (Boot Guard non attivo). Quindi: elenco
+  dei modelli Gigabyte con Boot Guard spento, e per quei modelli l'impronta del firmware (2.4) confrontata con gli
+  altri PC con **la stessa versione dichiarata** del BIOS. La scheda preparata dichiara una versione ufficiale ma
+  ha un'impronta diversa dalla maggioranza.
+- **«Un collegamento: doppio clic, gioca, chiudi» e «gli aggiornamenti arrivano come un normale programma»**:
+  smentisce il «nessuna traccia di file». **C'è un programma in Windows** che parla con la SMM. È il punto debole.
+  Da Windows, senza driver, un programma può far entrare la SMM in pochi modi:
+  - **variabili UEFI** (`SetFirmwareEnvironmentVariable`): su quasi tutte le schede la scrittura passa dalla SMM.
+    Serve il privilegio `SeSystemEnvironmentPrivilege` (amministratore);
+  - **metodi ACPI/WMI** del produttore che dentro fanno una SMI (porta 0xB2);
+  - **casella in memoria**: il programma scrive un segno nella sua memoria e la SMM, svegliata da un timer, la cerca.
+- **«Nessun overlay, nessun secondo schermo»**: se non disegna, è un aiuto alla mira o un radar mostrato dal
+  programma stesso. Un aiuto alla mira dalla SMM passa dall'emulazione legacy di tastiera e mouse (porte 0x60/0x64).
+
+### 7.1 Segnali nuovi che ne vengono
+1. **Processi con `SeSystemEnvironmentPrivilege` acceso** durante il torneo (lettura del token dal servizio): un
+   programma che non è di Windows né del produttore e accende quel privilegio è un segnale forte.
+2. **Variabili UEFI**: elenco a inizio sessione e ogni pochi minuti (`NtEnumerateSystemEnvironmentValuesEx`).
+   Variabili con GUID di produttori sconosciuti, o che cambiano spesso durante il gioco.
+3. **Sorgenti di SMI accese** (Intel: registro `SMI_EN` nello spazio ACPI PM, in sola lettura: timer SMI software,
+   SMI periodiche, USB legacy, TCO; AMD: registri SMI della FCH). Un timer SMI acceso che le schede uguali non hanno.
+4. **SMI quando parte il programma**: il conteggio (2.1) è continuo, quindi si vede se le SMI salgono a ritmo
+   regolare da un certo momento in poi e si collega al processo nato in quel momento.
+5. **Emulazione legacy di tastiera e mouse** attiva e mouse PS/2 presente su schede che di solito non lo
+   espongono; dal lato del gioco, analisi dei movimenti (fuori dal driver).
+6. **Secure Launch con protezione della SMM**: la pagina dice che il cheat resta con Secure Boot, HVCI, IOMMU e
+   firma dei driver accesi (vero: nessuno di quelli guarda la SMM), ma **non nomina** la protezione della SMM.
+   Per i tornei di livello alto resta il requisito d'ingresso di 2.5.
