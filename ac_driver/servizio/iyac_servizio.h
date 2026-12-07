@@ -175,6 +175,17 @@ void IyacEventiScrivi(IYAC_JSON *j, IYAC_EVENTI_STATO *s);    /* oggetto JSON de
 void IyacEventiLibera(void);
 void IyacRedigiPercorso(const WCHAR *src, WCHAR *dst, size_t dstChars);  /* \Users\nome\ -> \Users\*\ */
 
+/* ---- pcie.c: 4 KB di ogni funzione, collegamento visto dalla porta, funzione presente, sonde (D189, D190) ---- */
+#define IYAC_PCIE_DISPOSITIVI_MAX 256u
+#define IYAC_PCIE_SEGNALI_MAX     16u
+
+/* Le sonde sui dispositivi senza driver sono spente finché il servizio non le accende, e solo a torneo aperto. */
+BOOL IyacSondeImposta(BOOL accese);
+BOOL IyacSondeAccese(void);
+
+/* Scrive "pcie" e "sonde" nel rapporto; i nomi dei segnali globali vanno in segnali[] (stringhe fisse). */
+void IyacPcieScrivi(IYAC_JSON *j, IYAC_DRIVER *d, const char **segnali, int *nSegnali, int maxSegnali);
+
 /* ---- campionatore.c: un filo che ogni pochi secondi aggiorna ciò che si deve seguire nel tempo ---- */
 #define IYAC_CAMPIONE_MS 5000u
 

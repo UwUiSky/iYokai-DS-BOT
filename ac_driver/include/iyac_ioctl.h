@@ -50,6 +50,10 @@
 #define IOCTL_IYAC_GET_BOOTINFO     IYAC_CTL(0x907, FILE_READ_ACCESS)
 /* Ingresso: IYAC_EVENT_IN. Uscita: IYAC_EVENT_OUT (una pagina del registro dall'avvio, D188). */
 #define IOCTL_IYAC_GET_EVENTS       IYAC_CTL(0x908, FILE_READ_ACCESS)
+/* Ingresso: IYAC_PCIEXT_IN. Uscita: IYAC_PCIEXT_OUT (4 KB di spazio di configurazione di UNA funzione, D189). */
+#define IOCTL_IYAC_PCI_EXT          IYAC_CTL(0x909, FILE_READ_ACCESS)
+/* Ingresso: IYAC_PROBE_IN. Uscita: IYAC_PROBE_OUT (sonde su un dispositivo SENZA driver, solo se richieste, D189-D190). */
+#define IOCTL_IYAC_PCI_PROBE        IYAC_CTL(0x90A, FILE_READ_ACCESS)
 
 /* Tetti fissi. */
 #define IYAC_PCI_PER_PAGE      8u
@@ -267,6 +271,71 @@ typedef struct _IYAC_EVENT_OUT {
     IYAC_EVENT_RECORD Records[IYAC_EVENT_PER_PAGE];
 } IYAC_EVENT_OUT;
 
+/* ---- Spazio di configurazione esteso di una funzione PCI (D189) ---- */
+
+#define IYAC_PCI_EXT_BYTES   4096u
+#define IYAC_PCI_BAR_COUNT   6u
+#define IYAC_PROBE_WORDS     4u    /* parole da 32 bit lette in testa a un BAR */
+#define IYAC_PROBE_BAR_WORDS 24u   /* IYAC_PCI_BAR_COUNT per IYAC_PROBE_WORDS */
+
+/* Bit di IYAC_PCIEXT_OUT.Flags. */
+#define IYAC_PCIEXT_HAS_PCIE_CAP 0x01u  /* il dispositivo ha la capacità PCI Express (letta dal driver nei primi 256 byte) */
+#define IYAC_PCIEXT_EXT_FULL     0x02u  /* letti tutti i 4096 byte */
+#define IYAC_PCIEXT_EXT_PARTIAL  0x04u  /* letto solo un pezzo dello spazio esteso */
+
+/* Ingresso: la funzione si indica con bus e indirizzo, gli stessi di IYAC_PCI_RECORD. Reserved deve essere 0. */
+typedef struct _IYAC_PCIEXT_IN {
+    IYAC_HEADER Header;
+    ULONG BusNumber;
+    ULONG Address;
+    ULONG Reserved;
+} IYAC_PCIEXT_IN;
+
+typedef struct _IYAC_PCIEXT_OUT {
+    IYAC_HEADER Header;
+    ULONG Flags;
+    ULONG BusNumber;
+    ULONG Address;
+    ULONG Length;     /* byte validi in Config (0, 256 o più, fino a IYAC_PCI_EXT_BYTES) */
+    LONG Status;      /* NTSTATUS della lettura dello spazio esteso (0 se non serviva) */
+    UCHAR Config[IYAC_PCI_EXT_BYTES];
+} IYAC_PCIEXT_OUT;
+
+/* Richieste di IYAC_PROBE_IN.Flags: nessun altro bit è ammesso. */
+#define IYAC_PROBE_ALLOW_BAR   0x01u   /* leggere 16 byte in testa a ogni BAR di memoria già attivo */
+#define IYAC_PROBE_ALLOW_WRITE 0x02u   /* scrittura di prova con ripristino sul Latency Timer (solo PCI Express) */
+
+/* Bit di IYAC_PROBE_OUT.Flags. */
+#define IYAC_PROBE_HAS_DRIVER      0x0001u  /* rifiutato: il dispositivo ha un driver */
+#define IYAC_PROBE_NOT_D0          0x0002u  /* rifiutato: il dispositivo non è in D0 */
+#define IYAC_PROBE_NOT_ENDPOINT    0x0004u  /* rifiutato: non è un'endpoint (header di tipo 0) */
+#define IYAC_PROBE_BAR_DONE        0x0008u
+#define IYAC_PROBE_WRITE_DONE      0x0010u
+#define IYAC_PROBE_WRITE_ACCEPTED  0x0020u  /* il Latency Timer ha tenuto il valore scritto: in PCI Express deve restare 0 */
+#define IYAC_PROBE_RESTORED        0x0040u  /* dopo il ripristino il valore di prima è tornato */
+#define IYAC_PROBE_NOT_PCIE        0x0080u  /* niente scrittura: senza capacità PCI Express il campo è scrivibile per norma */
+#define IYAC_PROBE_NOT_FOUND       0x0100u
+
+typedef struct _IYAC_PROBE_IN {
+    IYAC_HEADER Header;
+    ULONG BusNumber;
+    ULONG Address;
+    ULONG Flags;      /* IYAC_PROBE_ALLOW_* */
+    ULONG Reserved;
+} IYAC_PROBE_IN;
+
+typedef struct _IYAC_PROBE_OUT {
+    IYAC_HEADER Header;
+    ULONG Flags;                 /* IYAC_PROBE_* */
+    ULONG BusNumber;
+    ULONG Address;
+    ULONG BarValid;              /* un bit per BAR (0-5) letto davvero */
+    ULONG LatencyBefore;         /* valore del Latency Timer prima, dopo la scrittura e dopo il ripristino */
+    ULONG LatencyAfterWrite;
+    ULONG LatencyAfterRestore;
+    ULONG BarWords[IYAC_PROBE_BAR_WORDS];
+} IYAC_PROBE_OUT;
+
 #pragma pack(pop)
 
 /* Controlli delle dimensioni: se cambiano, cambia IYAC_ABI_VERSION. */
@@ -285,6 +354,10 @@ IYAC_STATIC_ASSERT(sizeof(IYAC_INTEGRITY_OUT) == 8 + 6 * 4, integrity_out);
 IYAC_STATIC_ASSERT(sizeof(IYAC_EVENT_IN) == 16, event_in);
 IYAC_STATIC_ASSERT(sizeof(IYAC_EVENT_RECORD) == 4 * 4 + 8 + 4 + 4 + 2 * IYAC_EVENT_PATH_CHARS, event_record);
 IYAC_STATIC_ASSERT(sizeof(IYAC_EVENT_OUT) == 8 + 8 * 4 + 8 + IYAC_EVENT_PER_PAGE * sizeof(IYAC_EVENT_RECORD), event_out);
+IYAC_STATIC_ASSERT(sizeof(IYAC_PCIEXT_IN) == 8 + 3 * 4, pciext_in);
+IYAC_STATIC_ASSERT(sizeof(IYAC_PCIEXT_OUT) == 8 + 5 * 4 + IYAC_PCI_EXT_BYTES, pciext_out);
+IYAC_STATIC_ASSERT(sizeof(IYAC_PROBE_IN) == 8 + 4 * 4, probe_in);
+IYAC_STATIC_ASSERT(sizeof(IYAC_PROBE_OUT) == 8 + 7 * 4 + 4 * IYAC_PROBE_BAR_WORDS, probe_out);
 IYAC_STATIC_ASSERT(sizeof(IYAC_U64) == 8, u64);
 IYAC_STATIC_ASSERT(sizeof(IYAC_BOOTINFO_OUT) == 8 + 4 + 8 + 8, bootinfo);
 

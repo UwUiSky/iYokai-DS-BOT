@@ -32,6 +32,7 @@ typedef uint32_t ACCESS_MASK; typedef uint8_t KIRQL; typedef uint64_t KAFFINITY;
 #define _In_reads_opt_(x)
 #define _Inout_opt_
 #define _Inout_updates_(x)
+#define _Inout_updates_bytes_(x)
 #define _Out_writes_bytes_opt_(x)
 #define _IRQL_requires_(x)
 #define _IRQL_requires_max_(x)
@@ -115,7 +116,15 @@ typedef ULONG DEVPROPTYPE; typedef struct { GUID fmtid; ULONG pid; } DEVPROPKEY;
 extern const DEVPROPKEY DEVPKEY_Device_ProblemCode;
 #define IRP_MJ_PNP 27
 #define IRP_MN_READ_CONFIG 15
+#define IRP_MN_WRITE_CONFIG 16
 #define PCI_WHICHSPACE_CONFIG 0
+typedef struct { LARGE_INTEGER BaseAddress; LARGE_INTEGER NumberOfBytes; } PHYSICAL_MEMORY_RANGE, *PPHYSICAL_MEMORY_RANGE;
+typedef LARGE_INTEGER PHYSICAL_ADDRESS;
+#define PAGE_READONLY 2
+#define PAGE_NOCACHE 0x200
+PPHYSICAL_MEMORY_RANGE MmGetPhysicalMemoryRanges(void); void ExFreePool(PVOID);
+PVOID MmMapIoSpaceEx(PHYSICAL_ADDRESS, SIZE_T, ULONG); void MmUnmapIoSpace(PVOID, SIZE_T);
+ULONG READ_REGISTER_ULONG(volatile ULONG*);
 PEPROCESS IoGetRequestorProcess(PIRP); PIRP WdfRequestWdmGetIrp_(void*);
 PEPROCESS PsGetCurrentProcess(void); HANDLE PsGetProcessId(PEPROCESS); HANDLE PsGetCurrentProcessId(void); PEPROCESS IoThreadToProcess(PETHREAD);
 extern POBJECT_TYPE *PsProcessType, *PsThreadType;

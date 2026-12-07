@@ -157,3 +157,28 @@ valore «letto» ma impossibile è un problema da aprire con il suo test.
 - [ ] Privacy: nel rapporto nessun percorso con un nome utente (`\Users\*\`), nessun nome di persona.
 - [ ] Un EXE lanciato da `C:\Users\<nome>\Desktop` compare con il percorso nascosto; da `D:\Giochi` con quello vero.
 - [ ] Dimensione del rapporto sotto 1 MB con l'anello pieno (altrimenti c'è `rapporto_troppo_grande`).
+
+### 9.3 Coerenza PCI Express e sonde (D189, D190)
+
+- [ ] Lettura dei 4 KB (`PCI_EXT`) su 20 funzioni diverse (GPU, NVMe, rete, audio, USB, bridge, switch): `lunghezza` 4096
+      per quelle con la capacità PCIe, 256 per le altre; Driver Verifier (`/standard`) senza bugcheck.
+- [ ] Su un portatile con dispositivi in D3 o in sospensione (rete spenta, GPU ibrida spenta) la lettura non li sveglia
+      e non si blocca: `Status` diverso da zero, rapporto con `spazio_esteso_non_letto`, nessun errore del driver.
+- [ ] Stesso collegamento visto dal dispositivo e dalla porta sopra: nessun `pcie_link_incoerente` su un PC di serie
+      (root port, switch, NVMe in M.2, GPU x16 con riduzione di velocità a riposo: la velocità scende a riposo
+      su entrambi i lati, il confronto resta uguale). Se un PC di serie dà il segnale, il confronto va corretto.
+- [ ] Endpoint integrati nel chipset (bus 0): nessun `porta_sopra_non_trovata`.
+- [ ] `funzione_windows_assente`: scheda di rete con driver e adattatore presente = `presente`; disabilitare
+      l'adattatore in Windows lo lascia `presente`; NVMe, hub radice USB e controller audio con driver = `presente`.
+- [ ] Sonde: spente di serie (`sonde_accese` falso); `SONDE accendi` fuori dal torneo risponde `rifiutato`.
+- [ ] Sulla scheda di prova senza driver (laboratorio, `LABORATORIO_DMA.md`): `PCI_PROBE` legge 16 byte in testa a ogni
+      BAR di memoria attivo; su una scheda con il driver caricato la risposta è `IYAC_PROBE_HAS_DRIVER` e nessun byte
+      è stato toccato (controllo con un analizzatore di bus o con il registro del dispositivo).
+- [ ] Scrittura di prova: il Latency Timer (0x0D) torna al valore di prima (`ripristinato`); su una scheda PCIe vera il
+      campo resta 0 (`LatencyAfterWrite` 0); su una scheda che lo tiene scatta `sonda_scrittura_accettata`.
+      Staccare l'alimentazione tra scrittura e ripristino non è possibile da software: si prova con il ripristino
+      forzato in errore (debugger) e si controlla che il driver ritenti al giro dopo.
+- [ ] Nessuna sonda su un dispositivo con driver, con header di tipo diverso da 0, fuori dalla D0, con BAR di porte o
+      sotto 1 MB, o su un indirizzo che tocca la RAM (provare con un BAR finto in un test del driver con il debugger).
+- [ ] Driver Verifier con IRQL e Special Pool durante 1.000 sonde in fila: nessun bugcheck, memoria stabile.
+

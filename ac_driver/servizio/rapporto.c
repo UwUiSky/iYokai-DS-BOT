@@ -459,6 +459,16 @@ static void IyacScriviRegistro(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *globa
     }
 }
 
+/* Coerenza PCI Express (D189) e sonde (D190). */
+static void IyacScriviPcie(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *global)
+{
+    const char *nomi[IYAC_PCIE_SEGNALI_MAX];
+    int n = 0, i;
+
+    IyacPcieScrivi(j, d, nomi, &n, IYAC_PCIE_SEGNALI_MAX);
+    for (i = 0; i < n; i++) IyacSegnale(global, nomi[i]);
+}
+
 static void IyacScriviIntegrita(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *global)
 {
     IYAC_INTEGRITY_OUT in;
@@ -513,6 +523,7 @@ BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *no
     IyacScriviIntegrita(out, d, &global);
     IyacScriviFirmware(out, d, &global);
     IyacScriviPciTutti(out, d, e, &global);
+    IyacScriviPcie(out, d, &global);
     IyacScriviModuli(out, d, e, &global);
 
     IyacJsonKey(out, "elenco");

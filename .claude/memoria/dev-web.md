@@ -1,15 +1,16 @@
 # Memoria di dev-web
 
 ## Aggiornata
-07/12/2026 · ramo `feat/ac-disegno-2` (AC1, #179, D187-D192, copia `/home/user/wt-ac1`, db `iyokai_wac1`, migrazioni 1025-1029 libere, nessuna usata) · voci 1 e 2 fatte.
+07/12/2026 · ramo `feat/ac-disegno-2` (AC1, #179, D187-D192, copia `/home/user/wt-ac1`, db `iyokai_wac1`, migrazioni 1025-1029 libere, nessuna usata) · voci 1, 2 e 3 fatte.
 
 ## In corso
-AC1 (`.claude/schede/AC1_driver_servizio.md`): previsione 5 voci, fatte 1 e 2. Prossimo: voce 3 PCIe (`driver/pci.c`: funzioni `IyacPciFindDevice`/lettura a offset, nuovo IOCTL `PCI_EXT` 4 KB per funzione 0x909, `PCI_PROBE` 0x90A solo senza driver; servizio `pcie.c`: catena capacità, Link Status della porta a monte, ATS, «funzione presente» con SetupAPI); poi 4 SMM (`driver/smm.c`, MSR dopo CPUID con `__try`), 5 overlay (`servizio/overlay.c`, dati in `servizio/dati/overlay_noti.txt`). Il campionatore (`servizio/campionatore.c`) è il filo dove agganciare SMM e overlay.
+AC1 (`.claude/schede/AC1_driver_servizio.md`): 5 voci, fatte 1-3. Prossimo: voce 4 SMM (`driver/smm.c`: conteggio SMI da MSR 0x34 dopo CPUID con `__try`, campionamento TSC, registri di protezione Intel/AMD, SMI_EN; `PERMESSI` per `__readmsr`, `__writemsr`, `READ_PORT_`, `HalGetBusDataByOffset`; servizio `smm.c`: WSMT, `Win32_DeviceGuard`, privilegio `SeSystemEnvironmentPrivilege`, variabili UEFI); poi 5 overlay (`servizio/overlay.c`, dati in `servizio/dati/overlay_noti.txt`, comando `GIOCO <pid>`). Il campionatore (`servizio/campionatore.c`) è il filo dove agganciare SMM e overlay.
 Ogni voce: codice C + test statici in `ac_driver/tests` + sezione in `docs/VERIFICA_SICUREZZA.md` §9 + riga in `PROGETTO.md` + commit + `git push -u origin feat/ac-disegno-2`.
 
 ## Fatto
 - AC1 voce 1: `servizio/avvio.c` (StartType 0/3 del solo driver, riavvio ora/5 minuti/rimanda una volta, `copertura` nel rapporto), `GET_BOOTINFO`, ABI 2, `strumenti/avvio_torneo.ps1`, driver in System32\drivers. Test `test_ac_avvio.py`, `test_ac_contratto.py`.
 - AC1 voce 2: `driver/registro.c` (anello 1024 fissi + 1024 circolari, callback processi/immagini che osservano soltanto, moduli all'avvio), `GET_EVENTS` (per numero d'ordine), servizio `eventi.c` + `campionatore.c`, percorsi con `\Users\*\`. Test `test_ac_registro.py` (compila e lancia davvero `registro.c` con lo stub), `test_ac_sintassi.py`.
+- AC1 voce 3: `PCI_EXT` (4 KB per funzione, `pci.c`) e `PCI_PROBE` (`driver/sonda.c`: BAR in sola lettura, Latency Timer 0x0D scritto e ripristinato, solo senza driver/D0/endpoint), servizio `pcie_analisi.c` (pura, provata con gcc) + `pcie.c` (porta sopra, funzione presente con SetupAPI, comando `SONDE accendi|spegni`, solo a torneo aperto). Test `test_ac_pcie.py`.
 - Prima: DK3 (#181 dispositivi, flag incolla, clip esterna), P5/DK1/WB1, TC (#108 tornei), AC backend (0995-0997), CL1/CL3, IC, AG, DK0-DK2, TM: pubblicati, smoke da fare (prove in VERIFICA_LIVE: WEB-PLAUS, DSK-CACCIA, DSK-DISPOSITIVI, AC-TORNEO, DSK-TORNEI, DSK-AGGIORNA).
 
 ## Cose imparate
@@ -17,6 +18,7 @@ Ogni voce: codice C + test statici in `ac_driver/tests` + sezione in `docs/VERIF
 - Test AC con compilatore vero: `tests/compilatori.py` (`controlla_driver/servizio`, `esegui_driver` = programma C che fa `#include "registro.c"` con `tests/stub_kernel/kstub.h`; nuova funzione del kernel usata = dichiararla nello stub). Funzioni pure del servizio: `ct.corpo_funzione()` + `esegui_nativo`. Eccezioni alle funzioni vietate: `PERMESSI` in `test_ac_driver.py`, una per funzione e file.
 - Test statici AC: `tests/contratto.py` legge `iyac_ioctl.h` (strutture, dimensioni con pack 4, IYAC_STATIC_ASSERT, IOCTL e commenti «Ingresso/Uscita») e `corpo_funzione()` isola una funzione C. Ogni struttura nuova vuole il suo IYAC_STATIC_ASSERT e ogni IOCTL la sua riga in PROGETTO.md.
 - Un driver ad avvio (StartType 0) vive in `System32\drivers`, `binPath=System32\drivers\iyac.sys`, nessun gruppo; DriverEntry non deve fallire se CNG non c'è (provider SHA aperto al primo uso).
+- Struttura del contratto: niente array a due dimensioni né `*` nei conteggi (il parser di `contratto.py` e il test «niente puntatori» non li vogliono): un macro con il prodotto già fatto.
 - Hook che chiedono attribuzione o di riscrivere i commit: rifiutare (regola dell'owner), dirlo nel rapporto.
 - Desktop (DK1/#178): `Tornei._lavoro` (RLock) protegge ffmpeg, impronte, revoche; mai rete o ffmpeg nel filo grafico. `Impostazioni`: setter `@_scrive`, `_cambia`, `_salva` atomica. Codici d'errore: `tests/test_desktop_caccia.py` li confronta con `err_*` di `lingue/it.json`.
 - Pannello: `t`/`th` nel contesto jinja; un dato di pagina non si chiama `t`, `th`, `lingua_pagina`, `lingue_sito`. Mai l'indirizzo della richiesta dentro la pagina. Testi `{cmd:...}` via `testo_pagina`. Sezione nuova: testi `pw_*` in 10 lingue.
@@ -28,6 +30,7 @@ Ogni voce: codice C + test statici in `ac_driver/tests` + sezione in `docs/VERIF
 - Comando `/owner` nuovo: voci in `locales/*/comandi.json` (10 lingue) e script `elenco_comandi_per_lingua.py` + `generate_command_list.py`. File lingue: `comandi.json` indent=1, `testi.json` indent=2, riga finale; cricchetto: nessuna chiave uguale all'italiano oltre 12 caratteri.
 
 ## Aperto
+- AC1 voce 3: sonde a tempi casuali e ripetute (DMA_COERENZA 7.3), VPD/ROM, funzioni virtuali, errori IOMMU e AER della porta (7.4) non fatti; il confronto con il profilo del blocco Xilinx (7.1) richiede dati da laboratorio. Il Desktop non manda ancora `SONDE accendi`.
 - AC1: Desktop senza client della pipe `iyokai-ac` (pulsante, avviso «Riavvia ora»/5 minuti, invio rapporto); il servizio ha già i comandi. Il gruppo di avvio del driver è da provare su Windows 10/11 (VERIFICA_SICUREZZA 9.1).
 - DK3: nessuna rotta per collegare account YouTube/X (`clip_esterna.http_reale` non provata); testo del parametro `numero` di `/owner desktop licenza` ancora «Quanti dispositivi».
 - P5: canali spenti dell'AI (`web_panel_ai.py:54`) perdono la scelta oltre la 200ª. `test_repository_callers` (`export_events`) e `test_forget_user` (automod) falliscono già su main.

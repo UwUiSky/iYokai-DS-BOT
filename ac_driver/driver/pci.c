@@ -4,9 +4,11 @@
  * Elenca i dispositivi PCI/PCIe enumerati dal bus driver di Windows (pci.sys) e ne legge, in sola
  * lettura, proprietà PnP e spazio di configurazione (256 byte) tramite IRP_MN_READ_CONFIG.
  * Il confronto con l'elenco delle schede da DMA lo fa il servizio, non il kernel.
- * Funzioni coperte: SPEC D.18, D165.
+ * Legge anche i 4 KB di una funzione (D189) e cerca un dispositivo per bus e indirizzo.
+ * Funzioni coperte: SPEC D.18, D165, D189.
  *
  * Mai MmMapIoSpace, mai accesso diretto alle porte o alle BAR: la lettura passa dal bus driver.
+ * Le scritture di prova stanno solo in sonda.c.
  */
 #include "iyac.h"
 #include <initguid.h>
@@ -21,6 +23,8 @@ typedef NTSTATUS (NTAPI *IYAC_OB_REFERENCE_BY_NAME)(PUNICODE_STRING, ULONG, PACC
 
 #ifdef ALLOC_PRAGMA
 #pragma alloc_text(PAGE, IyacPciCollect)
+#pragma alloc_text(PAGE, IyacPciOpenDevice)
+#pragma alloc_text(PAGE, IyacPciExtCollect)
 #endif
 
 /* Riferimento all'oggetto driver di pci.sys, cercato per nome. */
@@ -159,24 +163,24 @@ IyacQueryStringProperty(_In_ PDEVICE_OBJECT Pdo, _In_ DEVICE_REGISTRY_PROPERTY P
     return status;
 }
 
-/* Legge lo spazio di configurazione chiedendolo alla pila del device (sola lettura). */
-static NTSTATUS
-IyacReadConfig(_In_ PDEVICE_OBJECT Pdo, _Out_writes_bytes_(IYAC_PCI_CONFIG_BYTES) UCHAR *Dest, _Out_ ULONG *Read)
+/*
+ * Passa una richiesta di lettura o scrittura della configurazione alla pila del device.
+ * Minor vale IRP_MN_READ_CONFIG; solo sonda.c la chiama con il codice di scrittura (D190).
+ */
+_Use_decl_annotations_
+NTSTATUS
+IyacConfigIo(PDEVICE_OBJECT Pdo, UCHAR Minor, ULONG Offset, PVOID Buffer, ULONG Length, ULONG *Done)
 {
     PDEVICE_OBJECT top;
-    PUCHAR buffer;
     PIRP irp;
     PIO_STACK_LOCATION stack;
     KEVENT event;
     IO_STATUS_BLOCK iosb;
     NTSTATUS status;
 
-    *Read = 0;
-    RtlZeroMemory(Dest, IYAC_PCI_CONFIG_BYTES);
-
-    buffer = (PUCHAR)ExAllocatePool2(POOL_FLAG_NON_PAGED, IYAC_PCI_CONFIG_BYTES, IYAC_POOL_TAG);
-    if (buffer == NULL) {
-        return STATUS_INSUFFICIENT_RESOURCES;
+    *Done = 0;
+    if (Length == 0 || Length > IYAC_PCI_CONFIG_BYTES) {
+        return STATUS_INVALID_PARAMETER;
     }
 
     top = IoGetAttachedDeviceReference(Pdo);
@@ -186,18 +190,17 @@ IyacReadConfig(_In_ PDEVICE_OBJECT Pdo, _Out_writes_bytes_(IYAC_PCI_CONFIG_BYTES
     irp = IoBuildSynchronousFsdRequest(IRP_MJ_PNP, top, NULL, 0, NULL, &event, &iosb);
     if (irp == NULL) {
         ObDereferenceObject(top);
-        ExFreePoolWithTag(buffer, IYAC_POOL_TAG);
         return STATUS_INSUFFICIENT_RESOURCES;
     }
     irp->IoStatus.Status = STATUS_NOT_SUPPORTED;
     irp->IoStatus.Information = 0;
 
     stack = IoGetNextIrpStackLocation(irp);
-    stack->MinorFunction = IRP_MN_READ_CONFIG;
+    stack->MinorFunction = Minor;
     stack->Parameters.ReadWriteConfig.WhichSpace = PCI_WHICHSPACE_CONFIG;
-    stack->Parameters.ReadWriteConfig.Buffer = buffer;
-    stack->Parameters.ReadWriteConfig.Offset = 0;
-    stack->Parameters.ReadWriteConfig.Length = IYAC_PCI_CONFIG_BYTES;
+    stack->Parameters.ReadWriteConfig.Buffer = Buffer;
+    stack->Parameters.ReadWriteConfig.Offset = Offset;
+    stack->Parameters.ReadWriteConfig.Length = Length;
 
     status = IoCallDriver(top, irp);
     if (status == STATUS_PENDING) {
@@ -205,14 +208,44 @@ IyacReadConfig(_In_ PDEVICE_OBJECT Pdo, _Out_writes_bytes_(IYAC_PCI_CONFIG_BYTES
         status = iosb.Status;
     }
     if (NT_SUCCESS(status)) {
-        ULONG got = (iosb.Information > IYAC_PCI_CONFIG_BYTES) ? IYAC_PCI_CONFIG_BYTES : (ULONG)iosb.Information;
-        RtlCopyMemory(Dest, buffer, got);
-        *Read = got;
+        *Done = (iosb.Information > Length) ? Length : (ULONG)iosb.Information;
     }
 
     ObDereferenceObject(top);
+    return status;
+}
+
+/* Legge i primi 256 byte dello spazio di configurazione (sola lettura). */
+static NTSTATUS
+IyacReadConfig(_In_ PDEVICE_OBJECT Pdo, _Out_writes_bytes_(IYAC_PCI_CONFIG_BYTES) UCHAR *Dest, _Out_ ULONG *Read)
+{
+    PUCHAR buffer;
+    NTSTATUS status;
+
+    *Read = 0;
+    RtlZeroMemory(Dest, IYAC_PCI_CONFIG_BYTES);
+
+    buffer = (PUCHAR)ExAllocatePool2(POOL_FLAG_NON_PAGED, IYAC_PCI_CONFIG_BYTES, IYAC_POOL_TAG);
+    if (buffer == NULL) {
+        return STATUS_INSUFFICIENT_RESOURCES;
+    }
+    status = IyacConfigIo(Pdo, IRP_MN_READ_CONFIG, 0, buffer, IYAC_PCI_CONFIG_BYTES, Read);
+    if (NT_SUCCESS(status)) {
+        RtlCopyMemory(Dest, buffer, *Read);
+    }
     ExFreePoolWithTag(buffer, IYAC_POOL_TAG);
     return status;
+}
+
+/* Vero se al device è stato assegnato un driver (esiste la chiave del driver). */
+_Use_decl_annotations_
+BOOLEAN
+IyacPciHasDriver(PDEVICE_OBJECT Pdo)
+{
+    WCHAR driverKey[8];
+    ULONG length = 0;
+    NTSTATUS status = IoGetDeviceProperty(Pdo, DevicePropertyDriverKeyName, sizeof(driverKey), driverKey, &length);
+    return (NT_SUCCESS(status) || status == STATUS_BUFFER_TOO_SMALL) ? TRUE : FALSE;
 }
 
 static VOID
@@ -223,7 +256,6 @@ IyacFillRecord(_In_ PDEVICE_OBJECT Pdo, _Out_ IYAC_PCI_RECORD *Record)
     ULONG read = 0;
     DEVPROPTYPE type = 0;
     BOOLEAN truncated = FALSE;
-    WCHAR driverKey[8];
     NTSTATUS status;
 
     RtlZeroMemory(Record, sizeof(*Record));
@@ -250,8 +282,7 @@ IyacFillRecord(_In_ PDEVICE_OBJECT Pdo, _Out_ IYAC_PCI_RECORD *Record)
     }
 
     /* La chiave del driver esiste solo se al device è stato assegnato un driver. */
-    status = IoGetDeviceProperty(Pdo, DevicePropertyDriverKeyName, sizeof(driverKey), driverKey, &length);
-    if (NT_SUCCESS(status) || status == STATUS_BUFFER_TOO_SMALL) {
+    if (IyacPciHasDriver(Pdo)) {
         Record->Flags |= IYAC_PCI_HAS_DRIVER;
     }
 
@@ -315,5 +346,126 @@ IyacPciCollect(ULONG StartIndex, IYAC_PCI_OUT *Out)
     }
 
     ObDereferenceObject(pci);
+    return status;
+}
+
+/* Cerca il PDO di una funzione per bus e indirizzo; se lo trova lo restituisce con un riferimento. */
+_Use_decl_annotations_
+NTSTATUS
+IyacPciOpenDevice(ULONG Bus, ULONG Address, PDEVICE_OBJECT *Pdo)
+{
+    PDRIVER_OBJECT pci = NULL;
+    PDEVICE_OBJECT *list = NULL;
+    ULONG count = 0;
+    ULONG i;
+    NTSTATUS status;
+
+    PAGED_CODE();
+    *Pdo = NULL;
+
+    status = IyacReferencePciDriver(&pci);
+    if (!NT_SUCCESS(status)) {
+        return status;
+    }
+    status = IyacGetDeviceList(pci, &list, &count);
+    if (NT_SUCCESS(status) && list != NULL) {
+        status = STATUS_NOT_FOUND;
+        for (i = 0; i < count; i++) {
+            PDEVICE_OBJECT device = list[i];
+            ULONG bus = 0, address = 0, length = 0;
+            if (device == NULL || (device->Flags & DO_BUS_ENUMERATED_DEVICE) == 0) {
+                continue;
+            }
+            if (!NT_SUCCESS(IoGetDeviceProperty(device, DevicePropertyBusNumber, sizeof(bus), &bus, &length)) ||
+                !NT_SUCCESS(IoGetDeviceProperty(device, DevicePropertyAddress, sizeof(address), &address, &length))) {
+                continue;
+            }
+            if (bus == Bus && address == Address) {
+                ObReferenceObject(device);
+                *Pdo = device;
+                status = STATUS_SUCCESS;
+                break;
+            }
+        }
+        IyacFreeDeviceList(list, count);
+    }
+    ObDereferenceObject(pci);
+    return status;
+}
+
+/* Cerca la capacità PCI Express nella lista dei primi 256 byte (al più 48 passi, indirizzi allineati). */
+_Use_decl_annotations_
+BOOLEAN
+IyacPciFindExpressCap(const UCHAR *Config, ULONG Length)
+{
+    ULONG ptr;
+    ULONG steps;
+
+    if (Length < 0x40 || (Config[0x06] & 0x10) == 0) {
+        return FALSE;
+    }
+    ptr = Config[0x34] & 0xFCu;
+    for (steps = 0; steps < 48 && ptr >= 0x40 && ptr + 2 <= Length; steps++) {
+        if (Config[ptr] == 0x10) {
+            return TRUE;
+        }
+        ptr = Config[ptr + 1] & 0xFCu;
+    }
+    return FALSE;
+}
+
+/* Legge 4 KB di configurazione di una funzione, a pezzi da 256 byte; lo spazio esteso solo se c'è la capacità PCIe. */
+_Use_decl_annotations_
+NTSTATUS
+IyacPciExtCollect(const IYAC_PCIEXT_IN *In, IYAC_PCIEXT_OUT *Out)
+{
+    PDEVICE_OBJECT pdo = NULL;
+    PUCHAR buffer;
+    ULONG done = 0;
+    ULONG offset;
+    NTSTATUS status;
+
+    PAGED_CODE();
+    RtlZeroMemory(Out, sizeof(*Out));
+    Out->BusNumber = In->BusNumber;
+    Out->Address = In->Address;
+
+    if (In->Reserved != 0) {
+        return STATUS_INVALID_PARAMETER;
+    }
+    status = IyacPciOpenDevice(In->BusNumber, In->Address, &pdo);
+    if (!NT_SUCCESS(status)) {
+        return status;
+    }
+    buffer = (PUCHAR)ExAllocatePool2(POOL_FLAG_NON_PAGED, IYAC_PCI_CONFIG_BYTES, IYAC_POOL_TAG);
+    if (buffer == NULL) {
+        ObDereferenceObject(pdo);
+        return STATUS_INSUFFICIENT_RESOURCES;
+    }
+
+    status = IyacConfigIo(pdo, IRP_MN_READ_CONFIG, 0, buffer, IYAC_PCI_CONFIG_BYTES, &done);
+    if (NT_SUCCESS(status) && done > 0) {
+        RtlCopyMemory(Out->Config, buffer, done);
+        Out->Length = done;
+        if (done == IYAC_PCI_CONFIG_BYTES && IyacPciFindExpressCap(Out->Config, done)) {
+            Out->Flags |= IYAC_PCIEXT_HAS_PCIE_CAP;
+            for (offset = IYAC_PCI_CONFIG_BYTES; offset < IYAC_PCI_EXT_BYTES; offset += IYAC_PCI_CONFIG_BYTES) {
+                NTSTATUS part = IyacConfigIo(pdo, IRP_MN_READ_CONFIG, offset, buffer, IYAC_PCI_CONFIG_BYTES, &done);
+                if (!NT_SUCCESS(part) || done != IYAC_PCI_CONFIG_BYTES) {
+                    Out->Status = part;
+                    break;
+                }
+                RtlCopyMemory(Out->Config + offset, buffer, done);
+                Out->Length = offset + done;
+            }
+            Out->Flags |= (Out->Length == IYAC_PCI_EXT_BYTES) ? IYAC_PCIEXT_EXT_FULL : IYAC_PCIEXT_EXT_PARTIAL;
+        }
+        status = STATUS_SUCCESS;
+    } else {
+        Out->Status = status;
+    }
+
+    ExFreePoolWithTag(buffer, IYAC_POOL_TAG);
+    ObDereferenceObject(pdo);
     return status;
 }

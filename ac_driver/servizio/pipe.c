@@ -13,6 +13,7 @@
  *   ELENCO\n<elenco firmato>   -> {"elenco":"ok"|...}
  *   AVVIO apri | AVVIO chiudi  -> {"avvio":"ok"|"errore",...}: driver con Windows finché il torneo è aperto (D188)
  *   RIAVVIO ora|attesa|rimanda -> {"riavvio":"ok"|"errore",...}: riavvio con avviso, rimandabile una volta
+ *   SONDE accendi | SONDE spegni -> {"sonde":"ok"|"rifiutato"}: sonde sui dispositivi senza driver, solo a torneo aperto (D190)
  *   FINE                       -> OK, poi la sessione si chiude e il driver si scarica
  */
 #include "iyac_servizio.h"
@@ -127,6 +128,16 @@ static BOOL IyacGestisci(IYAC_CONTESTO *c, const char *req, size_t len, IYAC_JSO
         BOOL apri = IyacComando(req, len, "AVVIO apri");
         DWORD errore = IyacAvvioImposta(apri) ? 0 : GetLastError();
         IyacRispostaAvvio(c, out, "avvio", errore);
+        return TRUE;
+    }
+
+    if (IyacComando(req, len, "SONDE accendi") || IyacComando(req, len, "SONDE spegni")) {
+        BOOL accendi = IyacComando(req, len, "SONDE accendi");
+        BOOL ok = IyacSondeImposta(accendi);
+        IyacJsonRaw(out, "{");
+        IyacJsonKey(out, "sonde"); IyacJsonStr(out, ok ? "ok" : "rifiutato", 12);
+        IyacJsonKey(out, "accese"); IyacJsonBool(out, IyacSondeAccese());
+        IyacJsonRaw(out, "}");
         return TRUE;
     }
 

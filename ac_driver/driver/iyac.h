@@ -60,6 +60,22 @@ VOID IyacSystemStateCollect(_Out_ IYAC_SYSTEM_STATE_OUT *Out);
 _IRQL_requires_(PASSIVE_LEVEL)
 NTSTATUS IyacPciCollect(_In_ ULONG StartIndex, _Inout_ IYAC_PCI_OUT *Out);
 
+/* Accesso alla configurazione PCI (D189, D190). Minor è IRP_MN_READ_CONFIG; la scrittura la passa solo sonda.c. */
+_IRQL_requires_(PASSIVE_LEVEL)
+NTSTATUS IyacConfigIo(_In_ PDEVICE_OBJECT Pdo, _In_ UCHAR Minor, _In_ ULONG Offset,
+                      _Inout_updates_bytes_(Length) PVOID Buffer, _In_ ULONG Length, _Out_ ULONG *Done);
+_IRQL_requires_(PASSIVE_LEVEL)
+BOOLEAN IyacPciHasDriver(_In_ PDEVICE_OBJECT Pdo);
+_IRQL_requires_(PASSIVE_LEVEL)
+NTSTATUS IyacPciOpenDevice(_In_ ULONG Bus, _In_ ULONG Address, _Outptr_ PDEVICE_OBJECT *Pdo);
+BOOLEAN IyacPciFindExpressCap(_In_reads_bytes_(Length) const UCHAR *Config, _In_ ULONG Length);
+_IRQL_requires_(PASSIVE_LEVEL)
+NTSTATUS IyacPciExtCollect(_In_ const IYAC_PCIEXT_IN *In, _Out_ IYAC_PCIEXT_OUT *Out);
+
+/* sonda.c: letture di BAR e scrittura di prova solo su dispositivi senza driver (D190) */
+_IRQL_requires_(PASSIVE_LEVEL)
+NTSTATUS IyacPciProbe(_In_ const IYAC_PROBE_IN *In, _Out_ IYAC_PROBE_OUT *Out);
+
 /* firmware.c */
 _IRQL_requires_(PASSIVE_LEVEL)
 NTSTATUS IyacFirmwareCollect(_Inout_ IYAC_FIRMWARE_OUT *Out);

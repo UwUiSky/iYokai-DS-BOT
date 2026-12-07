@@ -62,6 +62,15 @@ def macro(testo: str) -> dict[str, int]:
     return risolte
 
 
+def _valuta(espr: str, numeri: dict) -> int:
+    """Valuta un conteggio: numero, macro o prodotto di questi (A * B)."""
+    totale = 1
+    for pezzo in espr.split("*"):
+        pezzo = pezzo.strip()
+        totale *= numeri[pezzo] if pezzo in numeri else int(re.sub(r"[uU]$", "", pezzo), 0)
+    return totale
+
+
 def strutture(testo: str) -> dict[str, Struttura]:
     pulito = senza_commenti(testo)
     numeri = macro(testo)
@@ -75,7 +84,7 @@ def strutture(testo: str) -> dict[str, Struttura]:
             tipo, campo, n = m.group(1).strip(), m.group(2), m.group(3)
             conteggio = 1
             if n is not None:
-                conteggio = numeri.get(n.strip()) if n.strip() in numeri else int(re.sub(r"[uU]$", "", n.strip()), 0)
+                conteggio = _valuta(n, numeri)
             s.campi.append(Campo(tipo, campo, conteggio))
         trovate[nome] = s
     for s in trovate.values():

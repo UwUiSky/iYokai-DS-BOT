@@ -91,6 +91,8 @@ chiari.
 | `GET_INTEGRITY` | nessuno | `IYAC_INTEGRITY_OUT` | stato della protezione e tentativi contati |
 | `GET_EVENTS` | `IYAC_EVENT_IN` (numero d'ordine di partenza) | `IYAC_EVENT_OUT` | 8 eventi del registro dall'avvio per pagina (D188) |
 | `GET_BOOTINFO` | nessuno | `IYAC_BOOTINFO_OUT` | quando si è caricato il driver (100 ns dall'accensione del kernel), per dire se è partito con Windows (D188) |
+| `PCI_EXT` | `IYAC_PCIEXT_IN` (bus e indirizzo) | `IYAC_PCIEXT_OUT` | 4 KB di configurazione di una funzione, catena delle capacità estese (D189) |
+| `PCI_PROBE` | `IYAC_PROBE_IN` (bus, indirizzo, permessi) | `IYAC_PROBE_OUT` | sonda solo su dispositivi senza driver: 16 byte per BAR e scrittura di prova con ripristino (D190) |
 
 Regole di controllo, uguali per tutti:
 - chiamante = processo che ha aperto il device, altrimenti `STATUS_ACCESS_DENIED`;
@@ -158,6 +160,26 @@ utente: se le due impronte differiscono qualcuno sta falsando una delle due vist
   quel numero in poi» e vede i salti se l'anello ha sovrascritto qualcosa. In totale circa 620 KB di pool.
 - Se una registrazione fallisce (`PsSetCreateProcessNotifyRoutineEx` vuole `/INTEGRITYCHECK`) o manca la memoria, il
   driver parte lo stesso: i flag di `IYAC_EVENT_OUT` e gli `NTSTATUS` lo dicono al servizio.
+
+### 3.8 Coerenza PCI Express e sonde (D189, D190)
+
+- `PCI_EXT` (in `pci.c`): per una funzione (bus e indirizzo) il driver legge i primi 256 byte; se c'è la capacità
+  PCI Express legge il resto fino a 4096 byte, a pezzi da 256, con `IRP_MN_READ_CONFIG` (come per `ENUM_PCI`).
+  Se un pezzo fallisce restituisce quel che ha (`IYAC_PCIEXT_EXT_PARTIAL`). Nessuna scrittura.
+- `PCI_PROBE` (in `sonda.c`, **l'unico file con `IRP_MN_WRITE_CONFIG` e `MmMapIoSpaceEx`**): il servizio la chiede
+  solo a torneo aperto e solo per dispositivi senza driver. Il driver rifiuta comunque se: c'è un driver, l'header non
+  è di tipo 0, il dispositivo non è in D0 (PMCSR), i flag non sono tra i due ammessi.
+  - BAR (`ALLOW_BAR`): solo BAR di memoria già attivi (bit Memory Space del Command), indirizzo da 1 MB in su, mai
+    sopra la RAM (`MmGetPhysicalMemoryRanges`; se l'elenco manca si rifiuta); 16 byte in sola lettura dentro `__try`.
+    Mai dimensionare i BAR, mai la ROM.
+  - Scrittura (`ALLOW_WRITE`): solo se c'è la capacità PCIe; **un solo byte, il Latency Timer (0x0D)**. In PCI Express
+    quel campo non esiste e resta 0: una scheda che tiene il valore scritto è emulata. Il valore di prima si rimette
+    **sempre** e si rilegge per controllarlo (`IYAC_PROBE_RESTORED`).
+  - Una sonda alla volta (`STATUS_DEVICE_BUSY` per le altre).
+- Il servizio (`pcie_analisi.c`, pura; `pcie.c`, Windows): catena delle capacità estese (anello, puntatori fuori posto,
+  DSN a zero, ATS acceso), collegamento corrente e massimo, confronto con la porta sopra (il bridge il cui bus secondario
+  è quello del dispositivo; sul bus 0 non si cerca), funzione presente in Windows (scheda di rete → adattatore con lo
+  stesso `NetCfgInstanceId`; NVMe, audio HD, xHCI → almeno un dispositivo figlio). Comando `SONDE accendi|spegni`.
 
 ## 4. Servizio
 

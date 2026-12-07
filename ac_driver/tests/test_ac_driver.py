@@ -175,6 +175,10 @@ VIETATE = [
 PERMESSI = {
     # registro dall'avvio (D188): osserva processi e immagini, non cambia nulla
     "PsSetLoadImageNotifyRoutine": {"registro.c"},
+    # sonde su dispositivi senza driver (D190): un solo byte di configurazione, ripristinato; BAR in sola lettura
+    "IRP_MN_WRITE_CONFIG": {"sonda.c"},
+    "MmMapIoSpaceEx": {"sonda.c"},
+    "MmMapIoSpace": {"sonda.c"},      # il nome è contenuto in MmMapIoSpaceEx
 }
 
 
