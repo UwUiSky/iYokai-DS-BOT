@@ -20,7 +20,6 @@ ESENTI: dict[tuple[str, str], str] = {
     ("core/backup_clone_logic.py", "sticker"): "sticker del server (max 512 KiB), uno alla volta, non e' un file di un utente",
     ("core/backup_clone_logic.py", "suono"): "suono del server (max 512 KiB), uno alla volta, non e' un file di un utente",
     ("core/backup_clone_logic.py", "avatar"): "avatar del webhook del server (piccolo), uno alla volta",
-    ("core/desktop_api.py", "request.content"): "corpo di una richiesta web in arrivo: lo limita client_max_size di aiohttp",
     ("core/hot_patch.py", "risposta.content"): "download dell'aggiornamento dell'owner da un indirizzo fisso, con tetto proprio",
     ("core/iyokai_ac_servizio.py", "risposta.content"): "risposta del partner AC a indirizzo scelto dall'owner, con tetto proprio (MAX_RISPOSTA)",
     ("core/immagini_sandbox.py", "proc.stdout"): "uscita del processo della sandbox, non un file di un utente",

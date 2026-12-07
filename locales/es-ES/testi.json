@@ -8875,5 +8875,14 @@
   "tav_tempo_scaduto": "(tiempo agotado)",
   "lockdown_err_gia_bloccato": "El servidor ya está bloqueado (o un bloqueo quedó a medias). Usa «togli» para reabrir.",
   "lockdown_err_interrotto": "Bloqueo interrumpido por «togli»: los canales ya tocados se reabren ahora.",
-  "lockdown_err_niente_da_togliere": "No hay ningún bloqueo que quitar."
+  "lockdown_err_niente_da_togliere": "No hay ningún bloqueo que quitar.",
+  "pw_archivio_titolo": "Archivo del caso {numero}",
+  "pw_archivio_canale": "canal {id}",
+  "pw_archivio_messaggio": "mensaje {id}",
+  "pw_archivio_senza_testo": "(sin texto)",
+  "pw_archivio_vuoto": "No hay mensajes guardados de esta persona en los últimos {giorni} días.",
+  "pw_archivio_intro": "Mensajes de la persona {utente} en los {giorni} días anteriores a la sanción. De los archivos adjuntos solo quedan nombre, tipo y tamaño.",
+  "pw_archivio_ev_creato": "escrito",
+  "pw_archivio_ev_modificato": "editado",
+  "pw_archivio_ev_cancellato": "eliminado"
 }

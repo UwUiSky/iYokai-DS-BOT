@@ -44,6 +44,7 @@ from core.data_registry import GIORNI_DOPO_USCITA, REGISTRO
 from core.database import db
 from core.i18n import ErroreTesto, t
 from core.premium import registry
+from core.repositories.blacklist_repo import blacklist_repo
 from core.repositories.fingerprint_repo import fingerprint_repo
 from core.web_panel_logic import pannello_configurato, voci_privacy
 
@@ -118,7 +119,10 @@ async def livello_accesso(guild: discord.Guild, user_id: int, *, chiedi_a_discor
     """
     Il livello di chi chiede il pannello di questo server, ricalcolato a ogni richiesta (CFG-002):
     «admin» (come i comandi `admin-…`), «scrittura» o «lettura» (ruoli scelti dal server), oppure None.
+    Chi è nella blacklist del bot non ha nessun livello, come per i comandi (SEC-10); l'owner del bot non si blocca.
     """
+    if user_id != config.OWNER_ID and await blacklist_repo.is_user_blacklisted(user_id):
+        return None
     if await puo_gestire(guild, user_id, chiedi_a_discord=chiedi_a_discord):
         return accesso.ADMIN
     membro = await _membro(guild, user_id, chiedi_a_discord=chiedi_a_discord)

@@ -41,7 +41,7 @@ from core.repositories.user_app_repo import user_app_repo
 from core.user_app_ai import chiedi_ai_app
 from core.user_app_messaggi import MAX_TESTO_AI, istruzioni_ai
 from core.web_panel_attivita import stato_radio
-from core.web_panel_logic import LimiteFrequenza
+from core.web_panel_logic import LimiteFrequenza, id_nel_percorso
 
 MAX_CORPO = 8192
 MAX_ATTESA = 20
@@ -85,14 +85,54 @@ async def _corpo_json(request: web.Request) -> dict | None:
     """Il JSON della richiesta (oggetto), o None se troppo grande o storto."""
     if request.content_length is not None and request.content_length > MAX_CORPO:
         return None
-    grezzo = await request.content.read(MAX_CORPO + 1)
-    if len(grezzo) > MAX_CORPO:
-        return None
+    pezzi: list[bytes] = []
+    letti = 0
+    async for pezzo in request.content.iter_any():  # un corpo può arrivare in più pezzi: si legge fino alla fine
+        letti += len(pezzo)
+        if letti > MAX_CORPO:
+            return None
+        pezzi.append(pezzo)
+    grezzo = b"".join(pezzi)
     try:
         dati = json.loads(grezzo or b"{}")
     except ValueError:
         return None
     return dati if isinstance(dati, dict) else None
+
+
+TETTO_CONTROLLI_MEMBRO = 5  # chiamate a Discord per richiesta, al massimo, per sapere se la persona c'è
+
+
+def _client_marchio(bot) -> list:
+    gestore = getattr(bot.get_cog("MarchioCog"), "gestore", None)
+    return list(gestore.client_attivi()) if gestore is not None else []
+
+
+async def _presenza(bot, utente: int) -> bool | None:
+    """
+    True: la persona è in un server del bot (o di un bot con marchio). False: assente di sicuro. None: non si può dire
+    (marchio non pronto, errore di Discord, troppi server da controllare): in quel caso non si revoca niente.
+    """
+    server = list(bot.guilds)
+    if any(g.get_member(utente) is not None for g in server):
+        return True
+    clienti = _client_marchio(bot)
+    if any(not c.is_ready() for c in clienti):
+        return None
+    visti = {g.id for g in server}
+    da_chiedere = [g for g in server if not g.chunked]  # cache dei membri piena: get_member è già certo
+    da_chiedere += [g for c in clienti for g in c.guilds if g.id not in visti]  # il marchio non tiene i membri in memoria
+    if len(da_chiedere) > TETTO_CONTROLLI_MEMBRO:
+        return None
+    for guild in da_chiedere:
+        try:
+            await guild.fetch_member(utente)
+            return True
+        except discord.NotFound:
+            continue
+        except discord.HTTPException:
+            return None
+    return False
 
 
 def registra_rotte(
@@ -139,7 +179,9 @@ def registra_rotte(
                     return _errore(429, "troppe_richieste")
                 return _errore(401, "token_non_valido")
             utente = riga["user_id"]
-            if not any(g.get_member(utente) is not None for g in bot.guilds):
+            if not bot.is_ready():  # appena avviato: server e membri non sono ancora in memoria, non si può dire chi c'è
+                return _errore(503, "bot_non_pronto")
+            if await _presenza(bot, utente) is False:
                 # La persona non è più in nessun server con il bot (uscita, espulsa, bannata): il token non serve più.
                 await desktop_repo.revoca_token(utente)
                 return _errore(401, "token_revocato")
@@ -309,9 +351,8 @@ def registra_rotte(
         } for r in righe]})
 
     async def revoca_dispositivo(request: web.Request) -> web.Response:
-        try:
-            numero = int(request.match_info["id"])
-        except ValueError:
+        numero = id_nel_percorso(request.match_info["id"])
+        if numero is None:
             return _errore(400, "dati_non_validi")
         if not await desktop_repo.revoca_dispositivo(request[CHIAVE_UTENTE], numero):
             return _errore(404, "dispositivo_sconosciuto")

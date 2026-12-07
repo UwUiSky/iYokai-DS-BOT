@@ -17,6 +17,7 @@ import logging
 from aiohttp import web
 
 from core import log_testi_logic as logica, moderation_archivio_utente as archivio, panel_bridge
+from core.web_panel_lingua import lingua_di
 
 logger = logging.getLogger("iyokai.web_panel_archivio_casi")
 
@@ -51,7 +52,7 @@ def registra_rotte(app: web.Application, *, errore, server, chiave_utente, chiav
         request[chiave_intestazioni] = dict(logica.INTESTAZIONI_PAGINA)
         logger.info("Archivio del caso %s aperto: staff %s, server %s.", numero, request[chiave_utente], guild.id)
         return web.Response(
-            text=logica.pagina_html(messaggi, numero, utente_id), content_type="text/html",
+            text=logica.pagina_html(messaggi, numero, utente_id, lingua_di(request)), content_type="text/html",
             headers=logica.INTESTAZIONI_PAGINA,
         )
 

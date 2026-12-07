@@ -8875,5 +8875,14 @@
   "tav_tempo_scaduto": "(время вышло)",
   "lockdown_err_gia_bloccato": "Сервер уже заблокирован (или блокировка осталась незавершённой). Чтобы открыть, используй «togli».",
   "lockdown_err_interrotto": "Блокировка прервана «togli»: уже изменённые каналы открываются сейчас.",
-  "lockdown_err_niente_da_togliere": "Нет блокировки, которую можно снять."
+  "lockdown_err_niente_da_togliere": "Нет блокировки, которую можно снять.",
+  "pw_archivio_titolo": "Архив дела {numero}",
+  "pw_archivio_canale": "канал {id}",
+  "pw_archivio_messaggio": "сообщение {id}",
+  "pw_archivio_senza_testo": "(без текста)",
+  "pw_archivio_vuoto": "Для этого пользователя нет сохранённых сообщений за последние {giorni} дн.",
+  "pw_archivio_intro": "Сообщения пользователя {utente} за {giorni} дн. до наказания. От вложений остаются только имя, тип и размер.",
+  "pw_archivio_ev_creato": "отправлено",
+  "pw_archivio_ev_modificato": "изменено",
+  "pw_archivio_ev_cancellato": "удалено"
 }

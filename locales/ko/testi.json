@@ -8875,5 +8875,14 @@
   "tav_tempo_scaduto": "(시간 초과)",
   "lockdown_err_gia_bloccato": "서버가 이미 잠겨 있습니다(또는 잠금이 중간에 멈췄습니다). 해제하려면 «togli»를 사용하세요.",
   "lockdown_err_interrotto": "«togli»로 잠금이 중단되었습니다: 이미 바꾼 채널을 지금 다시 엽니다.",
-  "lockdown_err_niente_da_togliere": "해제할 잠금이 없습니다."
+  "lockdown_err_niente_da_togliere": "해제할 잠금이 없습니다.",
+  "pw_archivio_titolo": "사건 {numero} 보관함",
+  "pw_archivio_canale": "채널 {id}",
+  "pw_archivio_messaggio": "메시지 {id}",
+  "pw_archivio_senza_testo": "(텍스트 없음)",
+  "pw_archivio_vuoto": "이 사용자의 최근 {giorni}일간 저장된 메시지가 없습니다.",
+  "pw_archivio_intro": "제재 전 {giorni}일간 사용자 {utente}의 메시지입니다. 첨부 파일은 이름, 형식, 크기만 남습니다.",
+  "pw_archivio_ev_creato": "작성",
+  "pw_archivio_ev_modificato": "수정",
+  "pw_archivio_ev_cancellato": "삭제"
 }

@@ -1,5 +1,8 @@
 # Memoria di dev-web
 
+## In corso
+WB1 (#177, ramo `fix/pannello-caccia`, db `iyokai_wweb`): voci 1-9 fatte e pubblicate (ultimo commit 3cc98745), smoke da fare, prova in `WEB-CACCIA`. Niente in sospeso; voci 10-12 della caccia stanno in #175.
+
 ## Aggiornata (ultima)
 06/12/2026 · ramo `feat/tornei-completa` (TC, #108, D167, db `iyokai_wtornei2`, migrazione 0998) · fatto e pubblicato, smoke da fare, prova in `AC-TORNEO` e `DSK-TORNEI`.
 - Bot: `core/s3_firma.py` (SigV4 a mano, vettori AWS), `core/ac_spazio.py` (SSRF, prova, HEAD/streaming), `core/ac_spazio_servizio.py` (destinazioni, ripiego con token HMAC e quota

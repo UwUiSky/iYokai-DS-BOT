@@ -352,3 +352,14 @@ def test_il_flag_authenticode_finisce_nel_manifesto_firmato(tmp_path, privata):
         radice, _ = _pubblica(cartella, privata, authenticode=flag)
         stato = rilasci.leggi_stato(radice, rilasci.chiave_da_testo(privata.pubblica))
         assert stato.correnti["stabile"].manifesto.get("authenticode", False) is flag
+
+
+async def test_cache_dei_rilasci_non_e_sovrascritta_da_no_store(servizio):
+    """Caccia al pannello (#177, WB1) voce 7: `/scarica` e `/api/desktop/versione` tengono la loro Cache-Control."""
+    r = await servizio.client.get("/api/desktop/versione")
+    assert r.headers["Cache-Control"] == "public, max-age=60"
+    voce = (await r.json())["manifesto"]["file"][0]
+    r = await servizio.client.get("/scarica/" + voce["percorso"])
+    assert r.headers["Cache-Control"] == "public, max-age=3600"
+    r = await servizio.client.get("/privacy")
+    assert r.headers["Cache-Control"] == "no-store"  # le altre pagine restano senza cache

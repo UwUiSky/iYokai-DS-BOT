@@ -8874,5 +8874,14 @@
   "tav_tempo_scaduto": "(час вичерпано)",
   "lockdown_err_gia_bloccato": "Сервер уже заблоковано (або блокування лишилося незавершеним). Щоб відкрити, використай «togli».",
   "lockdown_err_interrotto": "Блокування перервано «togli»: уже змінені канали відкриваються зараз.",
-  "lockdown_err_niente_da_togliere": "Немає блокування, яке можна зняти."
+  "lockdown_err_niente_da_togliere": "Немає блокування, яке можна зняти.",
+  "pw_archivio_titolo": "Архів справи {numero}",
+  "pw_archivio_canale": "канал {id}",
+  "pw_archivio_messaggio": "повідомлення {id}",
+  "pw_archivio_senza_testo": "(без тексту)",
+  "pw_archivio_vuoto": "Для цього користувача немає збережених повідомлень за останні {giorni} дн.",
+  "pw_archivio_intro": "Повідомлення користувача {utente} за {giorni} дн. до покарання. Від вкладень залишаються лише назва, тип і розмір.",
+  "pw_archivio_ev_creato": "надіслано",
+  "pw_archivio_ev_modificato": "змінено",
+  "pw_archivio_ev_cancellato": "видалено"
 }
