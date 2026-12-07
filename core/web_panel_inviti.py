@@ -156,10 +156,11 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
             return rifiuto
         lingua = lingua_di(request)
         opzioni = await invite_service.leggi_opzioni(guild.id)
-        canali = sorted(guild.text_channels, key=lambda c: c.position)[:MAX_VOCI_SELECT]
-        ruoli = sorted(
-            (r for r in guild.roles if r.id != guild.id and not r.managed), key=lambda r: -r.position
-        )[:MAX_VOCI_SELECT]
+        canali = regole.voci_menu(sorted(guild.text_channels, key=lambda c: c.position), [opzioni.canale_log_id], MAX_VOCI_SELECT)
+        ruoli = regole.voci_menu(
+            sorted((r for r in guild.roles if r.id != guild.id and not r.managed), key=lambda r: -r.position),
+            [opzioni.ruolo_link_id], MAX_VOCI_SELECT,
+        )
         classifica = [
             {"nome": _nome(guild, uid, lingua), "presenti": s.presenti, "totale": s.totale}
             for uid, s in await invite_stats_repo.top(guild.id)

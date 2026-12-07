@@ -252,3 +252,10 @@ def voci_privacy(registro, giorni_dopo_uscita: int, lingua: str = "it") -> list[
         })
     voci.sort(key=lambda v: v["cosa"].lower())
     return voci
+
+
+def voci_menu(elementi, scelti, tetto: int = 250) -> list:
+    """I primi `tetto` elementi (limite di Discord ai menu) più quelli già scelti oltre il tetto: salvare non li cancella."""
+    elementi = list(elementi)
+    ids = {i for i in scelti if i is not None}
+    return elementi[:tetto] + [e for e in elementi[tetto:] if e.id in ids]
