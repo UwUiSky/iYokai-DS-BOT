@@ -3,6 +3,11 @@
 ## Aggiornata
 06/12/2026 · ramo `feat/auto-installazione` (blocco AU, #108): vedi sotto. Prima: 30/11/2026 · ramo `feat/prefissi` · più prefissi per server (#167). Prima, 24/11: `feat/riordino` · riordino dei comandi per famiglie e 10 comandi diretti (D137, #122). Prima: r1infra, r1premium.
 
+## Scheda L1 (lingue, parte 1, #180) — 07/12/2026, ramo feat/lingue-base, DB iyokai_wl1
+Previsione: 3 voci, un commit ciascuna. Smoke da fare dopo il merge.
+- 1 (D176) FATTA: `core/motivi_salvati.py` (`lingua_dati`: it o en-US; `testo_salvato`); chiavi `dati_*` in 10 lingue; default salvati (motivo non indicato, caso esterno, chiusura di massa, blocco) nella lingua del server; `bottone_traduci()` unico, aggiunto a storico/scheda caso e appelli; `riconosci_salvato` prova anche la lingua dati. Test: test_motivi_salvati.
+- Aperto: `test_moderazione_traduci::test_ai_spenta_lo_dice_chiaramente` era già rosso (`errore.testo` non esiste in AINonDisponibile, moderazione_traduci.py ~275).
+
 ## Scheda B1 (prima del rilascio) — 07/12/2026, ramo fix/prima-del-rilascio, DB iyokai_wrel
 Previsione: 7 voci, un commit ciascuno. Smoke da fare dopo il merge.
 - 1 (#175, VOC-017) FATTA: `permessi_proprietario` in voice_temp.py (niente `manage_channels` se un divieto per ruolo tocca il proprietario o se le impostazioni non si leggono); `puo_gestire_dal_client` in core/voice_azioni_ruoli.py. Test: test_voice_azioni_ruoli_client.

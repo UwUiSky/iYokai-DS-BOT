@@ -12,6 +12,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 
+from core import i18n
+
 SETTING_CASI_ESTERNI = "mod_casi_esterni"
 MOTIVO_PREDEFINITO = "Azione fatta fuori da iYokai (registro di controllo di Discord)"
 MAX_MOTIVO = 512
@@ -32,13 +34,14 @@ def caso_da_voce(
     *,
     timeout_fino: datetime | None = None,
     ora: datetime | None = None,
+    lingua: str = "it",
 ) -> CasoEsterno | None:
     """
     `azione` è il nome dell'azione del registro (ban, kick, unban, member_update).
     member_update conta solo se mette un timeout (`timeout_fino` nel futuro).
     Qualsiasi altra voce non è una sanzione: None.
     """
-    testo = (motivo or "").strip()[:MAX_MOTIVO] or MOTIVO_PREDEFINITO
+    testo = (motivo or "").strip()[:MAX_MOTIVO] or i18n.t("dati_azione_esterna", lingua)  # D176
     if azione in ("ban", "kick", "unban"):
         return CasoEsterno(azione, testo)
     if azione == "member_update" and timeout_fino is not None and ora is not None and timeout_fino > ora:

@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 
 import discord
 
-from core import i18n
+from core import i18n, motivi_salvati
 from core.ai_servizio import AINonDisponibile, RichiestaAI, servizio_ai
 from core.ai_testi_logic import nome_lingua
 from core.percorsi_comandi import sostituisci_percorsi
@@ -158,6 +158,16 @@ def riconosci(testo: str, lingua_server: str) -> tuple[str, dict[str, str]] | No
     return None
 
 
+def riconosci_salvato(testo: str, lingua_server: str) -> tuple[str, dict[str, str]] | None:
+    """Come `riconosci`, ma prova anche la lingua dei dati salvati (D176: `it` o inglese) se e' diversa da quella del server."""
+    trovato = riconosci(testo, lingua_server)
+    if trovato is None:
+        dati = motivi_salvati.lingua_dati(lingua_server)
+        if dati != lingua_server:
+            trovato = riconosci(testo, dati)
+    return trovato
+
+
 def lingua_del_bot(codice: str | None) -> str | None:
     """La lingua del client se il bot ha i suoi testi (it, en-US), altrimenti None."""
     lingua = i18n.normalizza_lingua(codice)
@@ -251,7 +261,7 @@ async def rispondi_traduzione(interaction: discord.Interaction) -> None:
     nuovi: list[str | None] = [None] * len(testi)
     da_tradurre: list[int] = []
     for i, testo in enumerate(testi):
-        trovato = riconosci(testo, lingua_server) if lingua_bot else None
+        trovato = riconosci_salvato(testo, lingua_server) if lingua_bot else None
         if trovato is not None:
             nuovi[i] = i18n.t(trovato[0], lingua_bot, **trovato[1])
         else:
@@ -278,19 +288,25 @@ async def rispondi_traduzione(interaction: discord.Interaction) -> None:
     await interaction.followup.send(content=corpo, embeds=embed, ephemeral=True, allowed_mentions=nessuna)
 
 
+async def _clic(interaction: discord.Interaction) -> None:
+    await rispondi_traduzione(interaction)
+
+
+def bottone_traduci(etichetta: str = "Traduci") -> discord.ui.Button:
+    """Il bottone «Traduci» (custom_id fisso). Una vista con altri bottoni lo aggiunge con `add_item`."""
+    bottone = discord.ui.Button(
+        label=etichetta[:80], style=discord.ButtonStyle.secondary, custom_id=CUSTOM_ID, emoji="🌐"
+    )
+    bottone.callback = _clic
+    return bottone
+
+
 class VistaTraduci(BaseView):
     """Il bottone persistente: stesso custom_id per tutti i messaggi, vive anche dopo un riavvio."""
 
     def __init__(self, etichetta: str = "Traduci") -> None:
         super().__init__(timeout=None)
-        bottone = discord.ui.Button(
-            label=etichetta[:80], style=discord.ButtonStyle.secondary, custom_id=CUSTOM_ID, emoji="🌐"
-        )
-        bottone.callback = self._premuto
-        self.add_item(bottone)
-
-    async def _premuto(self, interaction: discord.Interaction) -> None:
-        await rispondi_traduzione(interaction)
+        self.add_item(bottone_traduci(etichetta))
 
 
 async def traducibile(guild, **kw) -> dict:

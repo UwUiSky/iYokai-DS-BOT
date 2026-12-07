@@ -8899,5 +8899,9 @@
   "backup_btn_si_promuovi": "是，升级",
   "backup_promuovi_annullata": "已取消升级：此服务器仍是备份。",
   "restore_riepilogo_usciti_da_soli": "\n已跳过（自行退出主服务器）：{n}",
-  "rsk_dep_troppo": "存款不能超过服务器上限：最多 **{tetto}** {moneta}。"
+  "rsk_dep_troppo": "存款不能超过服务器上限：最多 **{tetto}** {moneta}。",
+  "dati_nessun_motivo": "未说明原因",
+  "dati_azione_esterna": "在 iYokai 之外执行的操作(Discord 审核日志)",
+  "dati_chiusura_di_massa": "批量关闭",
+  "dati_blocco_senza_motivo": "未说明原因"
 }

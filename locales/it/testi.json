@@ -8899,5 +8899,9 @@
   "backup_btn_si_promuovi": "Sì, promuovi",
   "backup_promuovi_annullata": "Promozione annullata: questo server resta il backup.",
   "restore_riepilogo_usciti_da_soli": "\nSaltati, usciti da soli dal server principale: {n}",
-  "rsk_dep_troppo": "Un deposito non può superare il tetto del server: al massimo **{tetto}** {moneta}."
+  "rsk_dep_troppo": "Un deposito non può superare il tetto del server: al massimo **{tetto}** {moneta}.",
+  "dati_nessun_motivo": "Nessun motivo indicato",
+  "dati_azione_esterna": "Azione fatta fuori da iYokai (registro di controllo di Discord)",
+  "dati_chiusura_di_massa": "Chiusura di massa",
+  "dati_blocco_senza_motivo": "nessun motivo indicato"
 }

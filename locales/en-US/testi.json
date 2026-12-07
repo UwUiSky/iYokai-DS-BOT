@@ -8899,5 +8899,9 @@
   "backup_btn_si_promuovi": "Yes, promote",
   "backup_promuovi_annullata": "Promotion cancelled: this server stays the backup.",
   "restore_riepilogo_usciti_da_soli": "\nSkipped, left the main server on their own: {n}",
-  "rsk_dep_troppo": "A deposit can't exceed the server's cap: **{tetto}** {moneta} at most."
+  "rsk_dep_troppo": "A deposit can't exceed the server's cap: **{tetto}** {moneta} at most.",
+  "dati_nessun_motivo": "No reason given",
+  "dati_azione_esterna": "Action taken outside iYokai (Discord audit log)",
+  "dati_chiusura_di_massa": "Mass close",
+  "dati_blocco_senza_motivo": "no reason given"
 }

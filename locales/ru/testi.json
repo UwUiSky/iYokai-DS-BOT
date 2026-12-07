@@ -8899,5 +8899,9 @@
   "backup_btn_si_promuovi": "Да, повысить",
   "backup_promuovi_annullata": "Повышение отменено: этот сервер остаётся резервным.",
   "restore_riepilogo_usciti_da_soli": "\nПропущены, сами вышли с основного сервера: {n}",
-  "rsk_dep_troppo": "Вклад не может превышать лимит сервера: не более **{tetto}** {moneta}."
+  "rsk_dep_troppo": "Вклад не может превышать лимит сервера: не более **{tetto}** {moneta}.",
+  "dati_nessun_motivo": "Причина не указана",
+  "dati_azione_esterna": "Действие выполнено вне iYokai (журнал аудита Discord)",
+  "dati_chiusura_di_massa": "Массовое закрытие",
+  "dati_blocco_senza_motivo": "причина не указана"
 }

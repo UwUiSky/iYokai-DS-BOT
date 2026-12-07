@@ -8899,5 +8899,9 @@
   "backup_btn_si_promuovi": "はい、昇格する",
   "backup_promuovi_annullata": "昇格を取り消しました。このサーバーはバックアップのままです。",
   "restore_riepilogo_usciti_da_soli": "\nスキップ（メインサーバーから自分で退出）: {n}",
-  "rsk_dep_troppo": "預金はサーバーの上限を超えられません。最大 **{tetto}** {moneta} です。"
+  "rsk_dep_troppo": "預金はサーバーの上限を超えられません。最大 **{tetto}** {moneta} です。",
+  "dati_nessun_motivo": "理由の記載なし",
+  "dati_azione_esterna": "iYokai の外で行われた操作(Discord の監査ログ)",
+  "dati_chiusura_di_massa": "一括クローズ",
+  "dati_blocco_senza_motivo": "理由の記載なし"
 }

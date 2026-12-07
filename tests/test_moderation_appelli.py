@@ -80,7 +80,7 @@ async def test_appello_inviato_una_volta_ogni_24_ore(amb):
     assert "inviato" in (await invia_appello(bot, G, fake_member(UTENTE), "x" * 30, ADESSO)).lower()
     canale.send.assert_awaited_once()
     bottoni = canale.send.call_args.kwargs["view"].children
-    assert [b.custom_id.split(":")[-1] for b in bottoni] == ["si", "no"]
+    assert [b.custom_id.split(":")[-1] for b in bottoni] == ["si", "no", "modtraduci"]  # D176: bottone «Traduci»
 
     ancora = await invia_appello(bot, G, fake_member(UTENTE), "y" * 30, datetime.now(timezone.utc))
     assert "riprovare tra" in ancora

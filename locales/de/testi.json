@@ -8899,5 +8899,9 @@
   "backup_btn_si_promuovi": "Ja, befördern",
   "backup_promuovi_annullata": "Beförderung abgebrochen: Dieser Server bleibt das Backup.",
   "restore_riepilogo_usciti_da_soli": "\nÜbersprungen, selbst vom Hauptserver gegangen: {n}",
-  "rsk_dep_troppo": "Eine Einlage darf die Obergrenze des Servers nicht überschreiten: höchstens **{tetto}** {moneta}."
+  "rsk_dep_troppo": "Eine Einlage darf die Obergrenze des Servers nicht überschreiten: höchstens **{tetto}** {moneta}.",
+  "dati_nessun_motivo": "Kein Grund angegeben",
+  "dati_azione_esterna": "Aktion außerhalb von iYokai (Discord-Audit-Log)",
+  "dati_chiusura_di_massa": "Massenschließung",
+  "dati_blocco_senza_motivo": "kein Grund angegeben"
 }

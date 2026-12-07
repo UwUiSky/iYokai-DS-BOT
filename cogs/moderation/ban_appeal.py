@@ -40,6 +40,7 @@ from core.ban_appeal_logic import (
     lunghezza_valida,
     tipi_con_appello,
 )
+from core.moderazione_traduci import bottone_traduci
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.bounded_cache import BoundedCache
 from core.database import db
@@ -142,6 +143,7 @@ async def invia_appello(
     vista = BaseView(timeout=None)
     vista.add_item(BottoneEsitoAppello(appello_id, True, lingua_staff))
     vista.add_item(BottoneEsitoAppello(appello_id, False, lingua_staff))
+    vista.add_item(bottone_traduci(t("modtrad_bottone", lingua_staff)))  # D176: l'appello è scritto in qualsiasi lingua
     try:
         await canale.send(embed=embed, view=vista)
     except discord.HTTPException:

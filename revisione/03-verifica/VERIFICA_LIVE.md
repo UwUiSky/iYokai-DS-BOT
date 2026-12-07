@@ -2106,3 +2106,6 @@ Serve: log avanzato acceso con l'evento «messaggi cancellati».
 - [ ] **Pannello, pagina AI:** in un server con più di 200 canali di testo, un canale spento oltre il 200° compare già spuntato e salvando non si perde.
 - [ ] **Immagini (#165):** la stessa immagine mandata due volte arriva due volte come copia rifatta.
 - [ ] **Lavalink:** si avvia con youtube-plugin 1.18.2 e riproduce un brano YouTube.
+
+## L1 — lingue, parte 1 (#180, D176, D177)
+- [ ] `LIN-MOTIVI` — Server inglese: `/mod-sanzioni warn` senza motivo salva «No reason given»; server italiano salva «Nessun motivo indicato». Un'azione fatta dal menu di Discord (kick senza motivo) con i casi esterni accesi salva il testo nella lingua del server (italiano o inglese). `/admin-ticket chiudi-tutti` senza motivo e `/admin-blocco` senza motivo scrivono nella lingua del server. Sotto lo storico (`/mod-casi storico`), la scheda del caso e l'appello allo staff c'è il bottone «Traduci»: da un client in un'altra lingua dà la traduzione solo a te (effimera); i motivi predefiniti si traducono senza AI.

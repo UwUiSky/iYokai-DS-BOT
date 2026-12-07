@@ -8899,5 +8899,9 @@
   "backup_btn_si_promuovi": "예, 승격",
   "backup_promuovi_annullata": "승격을 취소했습니다. 이 서버는 계속 백업으로 남습니다.",
   "restore_riepilogo_usciti_da_soli": "\n건너뜀(메인 서버에서 스스로 나감): {n}",
-  "rsk_dep_troppo": "예금은 서버 한도를 넘을 수 없습니다. 최대 **{tetto}** {moneta}입니다."
+  "rsk_dep_troppo": "예금은 서버 한도를 넘을 수 없습니다. 최대 **{tetto}** {moneta}입니다.",
+  "dati_nessun_motivo": "사유 없음",
+  "dati_azione_esterna": "iYokai 밖에서 한 조치(Discord 감사 로그)",
+  "dati_chiusura_di_massa": "일괄 닫기",
+  "dati_blocco_senza_motivo": "사유 없음"
 }

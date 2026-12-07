@@ -8899,5 +8899,9 @@
   "backup_btn_si_promuovi": "Oui, promouvoir",
   "backup_promuovi_annullata": "Promotion annulée : ce serveur reste la sauvegarde.",
   "restore_riepilogo_usciti_da_soli": "\nIgnorés, partis d'eux-mêmes du serveur principal : {n}",
-  "rsk_dep_troppo": "Un dépôt ne peut pas dépasser le plafond du serveur : **{tetto}** {moneta} au maximum."
+  "rsk_dep_troppo": "Un dépôt ne peut pas dépasser le plafond du serveur : **{tetto}** {moneta} au maximum.",
+  "dati_nessun_motivo": "Aucun motif indiqué",
+  "dati_azione_esterna": "Action faite hors d'iYokai (journal d'audit de Discord)",
+  "dati_chiusura_di_massa": "Fermeture en masse",
+  "dati_blocco_senza_motivo": "aucun motif indiqué"
 }
