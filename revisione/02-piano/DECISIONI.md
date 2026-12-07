@@ -2246,9 +2246,18 @@ D170: **nessun tetto del bot** al deposito vincolato (confermato dall'owner). Re
 - Si **scarica a ogni torneo** (servizio, moduli, driver) e **si cancella dal PC** quando un admin o un moderatore chiude il torneo.
 - Ogni scaricamento è **costruito di nuovo**: nomi, disposizione del codice e impronte cambiano, così un bypass fatto sulla versione
   vecchia non vale sulla nuova. Limite onesto: alza molto il costo, non rende impossibile il bypass (un cheat può agire sul
-  comportamento, non sull'impronta). Il **driver kernel** va firmato da Microsoft a ogni versione: ogni variante del driver passa
-  dall'attestazione (automatizzabile con l'API del Partner Center, ma non istantanea): le varianti del driver si preparano in anticipo
-  per torneo; le parti in spazio utente si ricostruiscono e si firmano (EV in un HSM) a ogni scaricamento.
+  comportamento, non sull'impronta).
+- **Firma digitale sempre la stessa** (precisazione dell'owner, 07/12/2026): il certificato EV di Microsoft e l'account del Partner
+  Center restano **uno solo**, pagato una volta l'anno. A ogni torneo cambia solo lo **SHA dei file** (stesse funzioni, codice
+  rimescolato), mai il certificato. Il costo non si moltiplica.
+- Come si fa, nel dettaglio:
+  - **parti in spazio utente** (servizio, moduli, config del torneo): ricostruite a ogni scaricamento con SHA nuovo e firmate con lo
+    stesso certificato EV (in un HSM). Nessun passaggio da Microsoft.
+  - **driver kernel**: Windows carica solo un driver firmato da Microsoft, e ogni SHA nuovo è un file nuovo da firmare. Ogni variante
+    passa dall'**attestazione** con lo stesso account (gratuita, automatizzabile con l'API del Partner Center, ma non istantanea:
+    minuti o ore). Le varianti del driver si preparano **in anticipo**, una per torneo, appena il torneo viene creato.
+  - Il server tiene l'elenco degli SHA validi **per torneo**: il client che si presenta con un'impronta diversa da quella scaricata
+    per quel torneo non entra.
 - **Consenso valido fino alla chiusura del torneo** (non più 10-480 minuti per l'anticheat e la registrazione del torneo): se il PC si
   riavvia a torneo aperto, il modulo riparte da solo come prima, senza chiedere di nuovo, con l'indicatore sempre visibile. Il giocatore
   può sempre revocare (GDPR): revocare = uscire dal torneo, e lo si dice prima di accettare.
