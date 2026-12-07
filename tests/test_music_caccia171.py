@@ -350,6 +350,9 @@ async def test_cog_unload_ferma_giri_e_ascoltatori(monkeypatch):
         def avvia(self, bot, chiave):
             return None
 
+        async def su_nodo_pronto(self, *a):
+            pass
+
         async def su_nodo_disconnesso(self, *a):
             pass
 
