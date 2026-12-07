@@ -34,8 +34,11 @@ class Esito:
 
 
 def decidi(corrispondenze) -> Esito:
-    """Il dispositivo vince sull'IP; a parità il ban più vecchio (numero più basso)."""
-    for tipo, azione in (("dispositivo", AZIONE_BAN), ("ip", AZIONE_QUARANTENA)):
+    """
+    Il dispositivo (identificativo della macchina dal Desktop) vince; l'impronta del browser e l'IP danno solo la
+    quarantena: due telefoni dello stesso modello hanno la stessa impronta del browser. A parità il ban più vecchio.
+    """
+    for tipo, azione in (("dispositivo", AZIONE_BAN), ("browser", AZIONE_QUARANTENA), ("ip", AZIONE_QUARANTENA)):
         trovate = sorted((c for c in corrispondenze if c["tipo"] == tipo), key=lambda c: c["numero"])
         if trovate:
             return Esito(azione, trovate[0]["altro"], trovate[0]["numero"])

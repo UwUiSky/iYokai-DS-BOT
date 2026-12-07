@@ -44,7 +44,7 @@ def mondo(monkeypatch, clean_db):
 
 
 async def _bannato_con(*, ip=None, dispositivo=None):
-    await account_segnali.registra(VECCHIO, ip, dispositivo, "verifica_web", CHIAVE)
+    await account_segnali.registra(VECCHIO, ip, dispositivo, "desktop", CHIAVE)
     await ban_vita.segna(VECCHIO, "truffe ripetute su piu server")
 
 
@@ -171,12 +171,39 @@ async def test_la_verifica_dal_sito_ferma_il_secondo_account(monkeypatch, clean_
     amb = _ambiente(monkeypatch, clean_db)
     await _prepara(clean_db)
     await _bannato_con(dispositivo=DISP)
+    await _nuovo_con(dispositivo=DISP)  # lo stesso PC, collegato col Desktop: identificativo della macchina
     ok, testo = await panel_bridge.verifica_web(
-        amb.bot, CHIAVE, G, NUOVO, "9.9.9.9", "Firefox", "it-IT", impronta_dispositivo=DISP
+        amb.bot, CHIAVE, G, NUOVO, "9.9.9.9", "Firefox", "it-IT", impronta_dispositivo="ef56" * 16
     )
     assert not ok and "bannato dalla rete iYokai" in testo
     banna.assert_awaited_once()
     assert amb.cog.run_checks_and_finalize.await_count == 0
+
+
+@pytest.mark.asyncio
+async def test_la_verifica_dal_sito_con_lo_stesso_browser_non_banna(monkeypatch, clean_db):
+    """L'impronta del browser e' debole (stesso modello di telefono = stessa impronta): solo quarantena."""
+    from core import panel_bridge
+    from tests.test_verify_vpn_flusso import GUILD as G, _ambiente, _prepara
+
+    monkeypatch.setattr(account_segnali, "_chiave_cifratura", lambda: oauth_crypto.generate_key())
+    monkeypatch.setattr("core.repositories.account_segnali_repo.account_segnali_repo", AccountSegnaliRepository(lambda: clean_db))
+    monkeypatch.setattr("core.repositories.ban_vita_repo.ban_vita_repo", BanVitaRepository(lambda: clean_db))
+    banna = AsyncMock()
+    monkeypatch.setattr("core.bot_roles.banna", banna)
+    quarantena = AsyncMock(return_value=MagicMock(in_quarantena=True))
+    monkeypatch.setattr("core.security_quarantine.metti_in_quarantena", quarantena)
+    monkeypatch.setattr(secondi_account, "_canale_avvisi", AsyncMock(return_value=None))
+    amb = _ambiente(monkeypatch, clean_db)
+    await _prepara(clean_db)
+    await account_segnali.registra(VECCHIO, None, DISP, "verifica_web", CHIAVE)
+    await ban_vita.segna(VECCHIO, "truffe ripetute su piu server")
+    ok, testo = await panel_bridge.verifica_web(
+        amb.bot, CHIAVE, G, NUOVO, "9.9.9.9", "Firefox", "it-IT", impronta_dispositivo=DISP
+    )
+    assert not ok and "in attesa" in testo
+    banna.assert_not_awaited()
+    quarantena.assert_awaited_once()
 
 
 @pytest.mark.asyncio
@@ -213,3 +240,15 @@ async def test_all_ingresso_si_controlla_solo_se_il_server_usa_la_verifica(mondo
     await database_module.db.set_module_active_for_guild(GUILD, "verify", True)
     await cog.on_member_join(mondo.membro)
     mondo.banna.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_stessa_impronta_del_browser_solo_quarantena(mondo):
+    """Due telefoni dello stesso modello hanno la stessa impronta del browser: mai un ban automatico per quella."""
+    await account_segnali.registra(VECCHIO, None, DISP, "verifica_web", CHIAVE)
+    await ban_vita.segna(VECCHIO, "truffe ripetute su piu server")
+    await account_segnali.registra(NUOVO, None, DISP, "verifica_web", CHIAVE)
+    esito = await secondi_account.controlla(mondo.guild, mondo.membro)
+    assert esito.azione == "quarantena"
+    mondo.banna.assert_not_awaited()
+    mondo.quarantena.assert_awaited()

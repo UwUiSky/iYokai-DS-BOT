@@ -23,7 +23,8 @@ from core.verify_vpn_logic import ip_controllabile
 logger = logging.getLogger("iyokai.account_segnali")
 
 TIPO_IP = "ip"
-TIPO_DISPOSITIVO = "dispositivo"
+TIPO_DISPOSITIVO = "dispositivo"  # identificativo della macchina dal Desktop: segnale forte (ban esteso, D184)
+TIPO_BROWSER = "browser"  # impronta del browser dalla pagina web: debole (stesso modello = stessa impronta), vale come l'IP
 FONTE_WEB = "verifica_web"
 FONTE_DESKTOP = "desktop"
 _DISPOSITIVO = re.compile(r"[0-9a-f]{32,128}")
@@ -70,7 +71,7 @@ async def registra(user_id: int, ip: str | None, dispositivo: object, fonte: str
     if ip is not None and ip_controllabile(ip) is not None and (parte_rete := rete(ip)) is not None:
         valori[TIPO_IP] = parte_rete
     if (pulito := dispositivo_pulito(dispositivo)) is not None:
-        valori[TIPO_DISPOSITIVO] = pulito
+        valori[TIPO_DISPOSITIVO if fonte == FONTE_DESKTOP else TIPO_BROWSER] = pulito
     salvati: list[str] = []
     for tipo, valore in valori.items():
         try:

@@ -50,11 +50,11 @@ def test_l_impronta_del_dispositivo_deve_essere_ben_formata():
 @pytest.mark.asyncio
 async def test_si_salva_cifrato_e_non_si_vede_in_chiaro(repo, clean_db):
     tipi = await account_segnali.registra(UTENTE, IP_PULITO, DISPOSITIVO, "verifica_web", CHIAVE)
-    assert sorted(tipi) == ["dispositivo", "ip"]
+    assert sorted(tipi) == ["browser", "ip"]  # dalla pagina web l'impronta e' del browser (debole)
     tutto = str(await clean_db.fetch("SELECT * FROM account_segnali"))
     assert IP_PULITO not in tutto and DISPOSITIVO not in tutto
     voci = await account_segnali.per_proprietario(UTENTE)
-    assert {(v["tipo"], v["valore"]) for v in voci} == {("ip", IP_PULITO), ("dispositivo", DISPOSITIVO)}
+    assert {(v["tipo"], v["valore"]) for v in voci} == {("ip", IP_PULITO), ("browser", DISPOSITIVO)}
 
 
 @pytest.mark.asyncio
@@ -83,7 +83,7 @@ async def test_la_verifica_dal_sito_salva_ip_e_impronta(monkeypatch, clean_db, r
     ok, _ = await _verifica(amb, UTENTE, IP_PULITO, impronta_dispositivo=DISPOSITIVO)
     assert ok
     voci = await account_segnali.per_proprietario(UTENTE)
-    assert {v["tipo"] for v in voci} == {"ip", "dispositivo"} and {v["fonte"] for v in voci} == {"verifica_web"}
+    assert {v["tipo"] for v in voci} == {"ip", "browser"} and {v["fonte"] for v in voci} == {"verifica_web"}
 
 
 @pytest.mark.asyncio
