@@ -260,7 +260,7 @@ async def test_risposta_con_immagine_arriva_come_copia_rifatta(scena):
     from core import immagini_pipeline
     from tests.support import immagini_finte as f
 
-    immagini_pipeline.svuota_cache()  # la cache dei verdetti non tiene il PNG
+    immagini_pipeline.svuota_cache()  # si parte senza verdetti in cache
     canale = await _con_conversazione(scena)
     scena.utente.send.reset_mock()
     bmp = f.bmp()

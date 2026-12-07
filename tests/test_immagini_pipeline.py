@@ -194,6 +194,46 @@ async def test_stessa_immagine_si_analizza_una_volta_sola(ambiente, monkeypatch)
 
 
 @pytest.mark.asyncio
+async def test_dalla_cache_la_copia_rifatta_c_e_ancora(ambiente, monkeypatch):
+    # #165: senza il PNG la seconda volta usciva solo la scheda (log, ModMail, starboard).
+    chiamate = []
+    originale = sb.analizza
+
+    async def conta(nome, limiti=None):
+        chiamate.append(nome)
+        return await originale(nome, limiti)
+
+    monkeypatch.setattr(sb, "analizza", conta)
+    dati = f.png(43, 19)
+    prima = await pl.analizza_immagine(dati, "a.png", None, GUILD)
+    seconda = await pl.analizza_immagine(dati, "a.png", None, GUILD)
+    assert len(chiamate) == 1
+    assert prima.png.startswith(b"\x89PNG") and seconda.png == prima.png
+
+
+@pytest.mark.asyncio
+async def test_i_png_in_cache_hanno_un_tetto_di_byte_e_il_vecchio_si_rifa(ambiente, monkeypatch):
+    chiamate = []
+    originale = sb.analizza
+
+    async def conta(nome, limiti=None):
+        chiamate.append(nome)
+        return await originale(nome, limiti)
+
+    monkeypatch.setattr(sb, "analizza", conta)
+    primo = f.png(51, 11)
+    esito = await pl.analizza_immagine(primo, "a.png", None, GUILD)
+    tetto = len(esito.png) + 1  # ci sta un PNG solo
+    monkeypatch.setattr(pl, "MAX_BYTE_PNG_IN_CACHE", tetto)
+    for seme in (52, 53, 54):
+        await pl.analizza_immagine(f.png(seme, 11), "a.png", None, GUILD)
+        assert pl.byte_png_in_cache() <= tetto
+    chiamate.clear()
+    ancora = await pl.analizza_immagine(primo, "a.png", None, GUILD)  # il primo e' stato scartato: si rifa
+    assert len(chiamate) == 1 and ancora.png.startswith(b"\x89PNG")
+
+
+@pytest.mark.asyncio
 async def test_troppo_grande_non_si_analizza(ambiente):
     e = await pl.analizza_immagine(f.png() + b"\x00" * (8 * 1024 * 1024), "a.png", None, GUILD)
     assert e.non_analizzata == pl.NON_ANALIZZATA_GRANDE and e.verdetto == "pulita"
