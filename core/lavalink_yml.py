@@ -60,7 +60,7 @@ def genera_application_yml() -> str:
         "",
         "lavalink:",
         "  plugins:",
-        '    - dependency: "dev.lavalink.youtube:youtube-plugin:1.13.3"',
+        '    - dependency: "dev.lavalink.youtube:youtube-plugin:1.18.2"',
         '      repository: "https://maven.lavalink.dev/releases"',
         '    - dependency: "com.github.topi314.lavasrc:lavasrc-plugin:4.8.3"',
         '      repository: "https://maven.lavalink.dev/releases"',

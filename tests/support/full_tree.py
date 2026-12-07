@@ -14,6 +14,7 @@ from discord.ext import commands
 
 from core.blacklist_tree import BlacklistAwareCommandTree
 from core.cog_manager import discover_cog_modules
+from core.giro_periodico import ferma_tutti_i_giri
 from core.database import db
 
 
@@ -39,9 +40,10 @@ async def build_full_bot() -> tuple[commands.Bot, list[tuple[str, str]]]:
 
 
 async def close_full_bot(bot: commands.Bot) -> None:
-    """Scarica i cog (ferma i loop avviati) e chiude il bot di test."""
+    """Scarica i cog (ferma i loop avviati), ferma ogni giro periodico e chiude il bot di test."""
     for nome in list(bot.cogs):
         await bot.remove_cog(nome)
+    await ferma_tutti_i_giri()  # un giro vivo userebbe il database del test dopo
     await bot.close()
 
 

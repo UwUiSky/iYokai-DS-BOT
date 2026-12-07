@@ -3,6 +3,17 @@
 ## Aggiornata
 06/12/2026 · ramo `feat/auto-installazione` (blocco AU, #108): vedi sotto. Prima: 30/11/2026 · ramo `feat/prefissi` · più prefissi per server (#167). Prima, 24/11: `feat/riordino` · riordino dei comandi per famiglie e 10 comandi diretti (D137, #122). Prima: r1infra, r1premium.
 
+## Scheda B1 (prima del rilascio) — 07/12/2026, ramo fix/prima-del-rilascio, DB iyokai_wrel
+Previsione: 7 voci, un commit ciascuno. Smoke da fare dopo il merge.
+- 1 (#175, VOC-017) FATTA: `permessi_proprietario` in voice_temp.py (niente `manage_channels` se un divieto per ruolo tocca il proprietario o se le impostazioni non si leggono); `puo_gestire_dal_client` in core/voice_azioni_ruoli.py. Test: test_voice_azioni_ruoli_client.
+- 2 (#175) FATTA: pagina AI del pannello usa `regole.voci_menu` (spenti oltre il 200° restano). Test: test_web_panel_ai.
+- 3 (#165) FATTA: copie PNG in cache a parte (`_png_cache`, tetto 64 MB, chiave SHA), se scartata il verdetto si rifà. Test: test_immagini_pipeline.
+- 4 (#154) FATTA: `close_full_bot` chiama `ferma_tutti_i_giri()`. Test: test_full_tree_chiusura (+ test_alias_servizio che lo usa). I compiti `_prima` citati nell issue non esistono in giro_periodico: nulla da fermare.
+- 5 (#77) FATTA: chiave `ac_spazio_oggetti_presenti` in uk; test `nessuna_lingua_ha_chiavi_mancanti` in test_lingue_struttura.
+- 6 (#143) FATTA: youtube-plugin 1.18.2 in lavalink_yml.py e deploy/lavalink/application.yml (note di rilascio: nessuna opzione cambiata per noi; rimosso solo il client TVHTML5EMBEDDED, non lo usiamo). Test: test_music_lavalink_yml.
+- 7 (#161) FATTA: deploy/postgres/README.md dice 16 su Ubuntu 24.04 (D171), niente «dalla 14 in su». Test: test_deploy_postgres_readme.
+- Tutte le 7 voci fatte. Smoke da fare dopo il merge (voce 1: vocali; 2: pannello AI; 3: immagini).
+
 ## Blocco AU (installazione automatica) — 06/12/2026, ramo feat/auto-installazione, DB iyokai_wauto
 Scheda `.claude/schede/AU_auto_installazione.md`. D161, migrazione 0990 (`bot_valori`). Tutte le 5 voci fatte, un commit ciascuna.
 - 1 `clip_servizio.id_archivio()` / `prepara_archivio` / `avvia_preparazione` (main.py, dopo retention_worker; solo leader): il .env vince, poi ID in `bot_valori`, poi crea `archivio-clip` privato. 2 `core/cartelle.py` (`crea_cartelle` in `main()`). 3 `scripts/installa.sh` + `scripts/prepara_env.py` (mai sovrascrive il .env, segreti nostri generati, 600). 4 `costruisci.ps1` scarica ffmpeg (rilascio autobuild-2026-12-05-12-43, zip n8.1.4 win64 gpl, SHA-256 calcolato sul file scaricato). 5 `avvia.ps1 -Installa`.

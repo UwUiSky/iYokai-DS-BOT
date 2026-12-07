@@ -158,3 +158,25 @@ async def test_modifiche_dal_sito_lasciano_l_autore_nello_storico(ai):
             assert (chiave, ADMIN) in righe, (chiave, righe)
     finally:
         await client.close()
+
+
+@pytest.mark.asyncio
+async def test_canale_spento_oltre_il_200_resta_nell_elenco_e_non_si_perde_salvando(ai):
+    guild = ai.bot.guilds[0]
+    canali = [fake_text_channel(8000 + i, f"c{i}") for i in range(205)]
+    guild.text_channels = canali
+    spento = canali[204].id  # oltre il 200°
+    await impostazioni.imposta_canali_spenti(GUILD, [spento], {c.id for c in canali})
+    client = await _client(ai.app)
+    try:
+        await _entra(client)
+        base = f"/server/{GUILD}/ai/altro"
+        pagina = await (await client.get(base)).text()
+        assert f'value="{spento}" checked' in pagina  # c'è, già spuntato
+        assert f'value="{canali[203].id}"' not in pagina  # gli altri oltre il 200° no
+        # salvando l'elenco com'è nella pagina, il canale spento resta spento
+        csrf = await _csrf(client, base)
+        await client.post(base, data=[("csrf", csrf), ("azione", "canali"), ("spenti", str(spento))])
+        assert (await ai_repo.get_config(GUILD)).canali_spenti == (spento,)
+    finally:
+        await client.close()

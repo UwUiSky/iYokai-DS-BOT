@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import logging
 import time
+from collections import OrderedDict
 from dataclasses import dataclass, field, replace
 
 from core import allegati_copia, allegati_tipo_logic
@@ -32,6 +33,7 @@ logger = logging.getLogger("iyokai.immagini.pipeline")
 
 SECONDI_CACHE = 24 * 3600
 MAX_VERDETTI_IN_CACHE = 50_000
+MAX_BYTE_PNG_IN_CACHE = 64 * 1024 * 1024  # tetto di memoria per le copie rifatte tenute in cache
 MOTIVI_SANDBOX_MALEVOLI = ("ucciso", "ucciso_tempo", "uscita_enorme")
 
 NON_ANALIZZATA_GRANDE = "troppo_grande"
@@ -50,6 +52,7 @@ class EsitoImmagine:
     non_analizzata: str | None = None
     modo_sandbox: str | None = None
     da_libreria: bool = False
+    png_in_cache: bool = False  # interno: la copia rifatta sta a parte nella cache
     solo_avviso: bool = False  # «simile» a una trappola: si avvisa lo staff, non si agisce
     note: tuple[str, ...] = field(default=())
 
@@ -60,23 +63,72 @@ class EsitoImmagine:
 
 
 _cache: BoundedCache[tuple[int, str], tuple[float, int, EsitoImmagine]] = BoundedCache(MAX_VERDETTI_IN_CACHE)
+# Le copie rifatte (PNG) stanno a parte, con un tetto di byte: sono uguali per ogni server, quindi la chiave e' lo SHA-256.
+_png_cache: OrderedDict[str, tuple[float, bytes]] = OrderedDict()
+_png_byte = 0
+
+
+def byte_png_in_cache() -> int:
+    return _png_byte
 
 
 def svuota_cache() -> None:
+    global _png_byte
     _cache._data.clear()
+    _png_cache.clear()
+    _png_byte = 0
+
+
+def _togli_png(sha: str) -> None:
+    global _png_byte
+    voce = _png_cache.pop(sha, None)
+    if voce is not None:
+        _png_byte -= len(voce[1])
+
+
+def _tieni_png(sha: str, png: bytes, scade: float) -> bool:
+    """Tiene la copia rifatta senza superare il tetto di byte (si scarta la meno usata). Falso se da sola non ci sta."""
+    global _png_byte
+    _togli_png(sha)
+    if len(png) > MAX_BYTE_PNG_IN_CACHE:
+        return False
+    while _png_cache and _png_byte + len(png) > MAX_BYTE_PNG_IN_CACHE:
+        _togli_png(next(iter(_png_cache)))
+    _png_cache[sha] = (scade, png)
+    _png_byte += len(png)
+    return True
+
+
+def _png_dalla_cache(sha: str) -> bytes | None:
+    voce = _png_cache.get(sha)
+    if voce is None:
+        return None
+    if time.monotonic() >= voce[0]:
+        _togli_png(sha)
+        return None
+    _png_cache.move_to_end(sha)
+    return voce[1]
 
 
 def _dalla_cache(guild_id: int, sha: str) -> EsitoImmagine | None:
     voce = _cache.get((guild_id, sha))
-    if voce and time.monotonic() < voce[0] and voce[1] == libreria_immagini.versione:
-        return voce[2]
-    return None
+    if not voce or time.monotonic() >= voce[0] or voce[1] != libreria_immagini.versione:
+        return None
+    esito = voce[2]
+    if esito.verdetto == PULITA and esito.png_in_cache:
+        png = _png_dalla_cache(sha)
+        if png is None:
+            return None  # la copia e' stata scartata per il tetto: si rifa, cosi' non esce solo la scheda
+        return replace(esito, png=png)
+    return esito
 
 
 def _ricorda(guild_id: int, esito: EsitoImmagine) -> EsitoImmagine:
-    # Il PNG non si tiene in memoria: la cache serve a non rifare l'analisi, non a conservare immagini.
-    voce = (time.monotonic() + SECONDI_CACHE, libreria_immagini.versione, replace(esito, png=b""))
-    _cache.set((guild_id, esito.sha256), voce)
+    scade = time.monotonic() + SECONDI_CACHE
+    con_png = bool(esito.png) and _tieni_png(esito.sha256, esito.png, scade)
+    if esito.png and not con_png:
+        return esito  # la copia non ci sta nel tetto: niente verdetto in cache, la prossima volta si rifa
+    _cache.set((guild_id, esito.sha256), (scade, libreria_immagini.versione, replace(esito, png=b"", png_in_cache=con_png)))
     return esito
 
 

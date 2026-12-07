@@ -85,3 +85,9 @@ def test_il_compose_e_l_esempio_non_contengono_valori_di_chiavi():
     compose = (RADICE / "deploy/lavalink/docker-compose.yml").read_text(encoding="utf-8")
     for v in ("SPOTIFY_CLIENT_ID", "SPOTIFY_CLIENT_SECRET", "APPLE_MUSIC_TOKEN", "YANDEX_MUSIC_TOKEN", "TIDAL_TOKEN"):
         assert f"{v}=${{{v}:-}}" in compose
+
+
+def test_youtube_plugin_alla_1_18_2_nel_generato_e_nel_file():
+    for testo in (genera_application_yml(), (RADICE / "deploy/lavalink/application.yml").read_text(encoding="utf-8")):
+        assert "dev.lavalink.youtube:youtube-plugin:1.18.2" in testo
+        assert "youtube-plugin:1.13.3" not in testo
