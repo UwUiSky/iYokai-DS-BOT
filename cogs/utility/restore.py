@@ -253,9 +253,9 @@ class RestoreCog(CogConGruppi, commands.Cog):
 
         await interaction.response.defer(ephemeral=True)
 
-        # Un solo ripristino alla volta per server: due insieme rinnoverebbero lo
+        # Un solo ripristino alla volta per destinazione e per origine: due insieme rinnoverebbero lo
         # stesso token (Discord ruota il refresh token) e manderebbero DM doppi.
-        async with restore_oauth_repo.blocco_restore(interaction.guild.id) as preso:
+        async with restore_oauth_repo.blocco_restore(interaction.guild.id, source_guild_id) as preso:
             if not preso:
                 await interaction.followup.send(
                     await testo_per(interaction, "restore_gia_un_ripristino_in_corso"),

@@ -464,6 +464,21 @@ async def test_due_restore_insieme_sullo_stesso_server_il_secondo_aspetta(databa
     assert "ripristino in corso" in testo
 
 
+@pytest.mark.asyncio
+async def test_due_destinazioni_sulla_stessa_origine_non_rinnovano_insieme_il_token(database_cog, monkeypatch):
+    """#175 voce 16: il blocco vale anche per il server d'origine, dove stanno i token."""
+    restore_module, _s, _o, _b, _p = await _prepara(monkeypatch, database_cog, [1])
+    monkeypatch.setattr(restore_module, "restore_orchestrator", _OrchFinto())
+    cog = restore_module.RestoreCog(bot=_FakeBot({}))
+    # un altro ripristino, verso un'altra destinazione (300), è già in corso sull'origine 100
+    async with restore_module.restore_oauth_repo.blocco_restore(300, source_guild_id=100) as preso:
+        assert preso
+        interaction = _FakeInteraction(guild_id=200)
+        await cog.restore_users.callback(cog, interaction, "100")
+    testo = (interaction.followup.sent_messages or interaction.response.sent_messages)[0][0]
+    assert "ripristino in corso" in testo
+
+
 # --------------------------------------------------------------- on_guild_join ----
 
 @pytest.mark.asyncio
