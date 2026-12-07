@@ -23,7 +23,7 @@ from datetime import datetime, timezone
 import discord
 from aiohttp import web
 
-from core import clip_bottone, clip_connettori, clip_esterna, clip_logic
+from core import account_segnali, clip_bottone, clip_connettori, clip_esterna, clip_logic
 from core import clip_servizio as clip
 from core import desktop_clip, rilasci
 from core import desktop_comandi
@@ -139,10 +139,12 @@ async def _presenza(bot, utente: int) -> bool | None:
 
 def registra_rotte(
     app: web.Application, *, bot, ip, url_pannello: str, ponte, attesa_passo: float = 2.0, ora=time.monotonic, archivio_rilasci=None,
+    chiave_impronta: str = "",
 ) -> None:
     """
     `ip(request)`: l'aiuto di `build_app`. `ponte`: `core/panel_bridge.py`. `attesa_passo`: pausa tra due letture.
     `archivio_rilasci`: i rilasci firmati (core/rilasci.py): se c'è, versioni vecchie o build sconosciute si rifiutano (AG, D163).
+    `chiave_impronta`: la chiave del pannello, la stessa della verifica dal sito (D183: IP e impronta si confrontano tra le due fonti).
     """
     limite_token = LimiteFrequenza(60, 60)
     limite_304 = LimiteFrequenza(300, 60)  # il riepilogo non cambiato costa poco: non conta come una richiesta vera
@@ -342,6 +344,18 @@ def registra_rotte(
             return _errore(429, "troppe_richieste")
         esito = await staff.esegui(bot, utente, dati.get("server"), dati.get("azione"), dati)
         return _json({"esito": esito}, 200 if esito == staff.OK else 403 if esito == staff.NESSUN_PERMESSO else 400)
+
+    # ------------------------------------------------------------ segnali dell'account (D183)
+    async def segnali(request: web.Request) -> web.Response:
+        """Il programma manda l'impronta del suo PC; l'IP lo legge il servizio. Salvati cifrati, li vede solo il proprietario."""
+        dati = await _corpo_json(request)
+        if dati is None:
+            return _errore(413, "corpo_non_valido")
+        impronta = account_segnali.dispositivo_pulito(dati.get("impronta"))
+        if impronta is None:
+            return _errore(400, "dati_non_validi")
+        await account_segnali.registra(request[CHIAVE_UTENTE], ip(request), impronta, account_segnali.FONTE_DESKTOP, chiave_impronta)
+        return _json({"esito": "ok"})
 
     # ------------------------------------------------------------ dispositivi
     async def dispositivi(request: web.Request) -> web.Response:
@@ -692,6 +706,7 @@ def registra_rotte(
     app.router.add_get("/api/desktop/io", protetta(io))
     app.router.add_get("/api/desktop/riepilogo", protetta(riepilogo, conta_limite=False))
     app.router.add_get("/api/desktop/dispositivi", protetta(dispositivi))
+    app.router.add_post("/api/desktop/segnali", protetta(segnali))
     app.router.add_delete("/api/desktop/dispositivi/{id}", protetta(revoca_dispositivo))
     app.router.add_get("/api/desktop/server", protetta(server))
     app.router.add_get("/api/desktop/eventi", protetta(eventi))

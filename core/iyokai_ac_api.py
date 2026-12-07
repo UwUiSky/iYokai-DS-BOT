@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 
 from aiohttp import web
 
@@ -25,6 +26,24 @@ from core import iyokai_ac_logic as logica
 from core.iyokai_ac_logic import ErroreAC
 from core.repositories.tornei_repo import tornei_repo as repo
 from core.web_panel_logic import LimiteFrequenza, id_nel_percorso
+
+logger = logging.getLogger("iyokai.ac_api")
+
+
+async def _avviso_nello_storico(bot, esito: dict, utente: int) -> None:
+    """D190 §8: il verdetto sospetto resta come avviso nello storico del giocatore del server del torneo. Non ferma mai la risposta."""
+    from core import avvisi_giocatore
+
+    guild_id = esito["torneo"]["guild_id"]
+    guild = bot.get_guild(guild_id)
+    try:
+        lingua = await lingua_risposta(guild_id, pubblica=True)
+        dettaglio = t("avviso_ac_dettaglio", lingua, torneo=esito["torneo"]["nome"][:80], match=esito["match"]["nome"][:80])
+        await avvisi_giocatore.registra(
+            guild_id, utente, avvisi_giocatore.FONTE_AC, dettaglio, bot_id=guild.me.id if guild else bot.user.id, lingua=lingua
+        )
+    except Exception as errore:
+        logger.warning("Avviso AC non scritto nello storico (%s).", type(errore).__name__)
 
 
 def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, json_ris, errore, ip, url_pannello: str = "") -> None:
@@ -112,6 +131,7 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
             lingua = await lingua_risposta(None, utente)
             await servizio.avvisa_sospetto(bot, t("ac_avviso_owner", lingua, torneo=esito["torneo"]["nome"][:80],
                                                   match=esito["match"]["nome"][:80], utente=str(utente)))
+            await _avviso_nello_storico(bot, esito, utente)  # D190 §8
         return json_ris({"esito": esito["esito"], "segnalato": any(r["stato"] == "in_coda" for r in esito["segnalazioni"])})
 
     limite_risultato = LimiteFrequenza(10, 60)

@@ -558,6 +558,21 @@ class ModerationRepository:
         )
         return row["id"]
 
+    async def add_nota_unica_del_giorno(self, guild_id: int, user_id: int, moderator_id: int, note: str) -> int | None:
+        """Come `add_note`, ma None se la stessa nota (stesso testo, stesso bot) c'è già da meno di un giorno (avvisi, D190)."""
+        row = await self._pool.fetchrow(
+            """
+            INSERT INTO moderation_notes (guild_id, user_id, moderator_id, note)
+            SELECT $1, $2, $3, $4
+            WHERE NOT EXISTS (
+                SELECT 1 FROM moderation_notes WHERE guild_id = $1 AND user_id = $2 AND moderator_id = $3 AND note = $4
+                  AND created_at > now() - interval '1 day')
+            RETURNING id
+            """,
+            guild_id, user_id, moderator_id, note,
+        )
+        return row["id"] if row else None
+
     async def conta_prove(self, guild_id: int, *, case_number: int | None = None, nota_id: int | None = None) -> int:
         """MOD-038: quante prove ha gia' il caso o la nota."""
         return await self._pool.fetchval(

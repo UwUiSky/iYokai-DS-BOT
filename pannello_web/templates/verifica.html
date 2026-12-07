@@ -8,6 +8,7 @@
 <form method="post" action="/verifica/{{ token }}">
   <input type="hidden" name="campo" value="{{ campo }}">
   <input type="hidden" name="fuso" id="fuso" value="">
+  <input type="hidden" name="impronta" id="impronta" value="">
   <button type="submit">{{ t('pw_verifica_verificami') }}</button>
 </form>
 <script src="/static/verifica.js"></script>
@@ -17,4 +18,5 @@
 <p class="tenue">{{ t('pw_verifica_per_riconoscere_gli_account_doppi', giorni=giorni) }}</p>
 <p class="tenue">{{ th('pw_verifica_se_il_server_lo_ha') }}</p>
 <p class="tenue">{{ t('pw_verifica_per_riconoscere_vpn_e_proxy') }}</p>
+<p class="tenue">{{ t('pw_verifica_ip_e_impronta_del_dispositivo') }}</p>
 {% endblock %}

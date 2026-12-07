@@ -763,6 +763,7 @@ def build_app(
             request.headers.get("User-Agent"), request.headers.get("Accept-Language"),
             segnali_intestazioni=vpn_logica.segnali_intestazioni(request.remote, request.headers, proxy_fidati),
             fuso=vpn_logica.fuso_pulito(str(form.get("fuso", ""))), lingua_pagina=request[CHIAVE_LINGUA],
+            impronta_dispositivo=str(form.get("impronta", ""))[:200],  # D183
         )
         return _pagina(
             request, "verifica_esito.html", riuscita=riuscita, testo=testo,
@@ -955,7 +956,7 @@ def build_app(
 
     archivio_rilasci = archivio_rilasci or rilasci_desktop.Archivio(pathlib.Path("data/rilasci"), config_rilasci.RILASCI_CHIAVE_PUBBLICA)
     web_panel_rilasci.registra_rotte(app, ip=_ip, archivio=archivio_rilasci)
-    desktop_api.registra_rotte(app, bot=bot, ip=_ip, url_pannello=url_pubblico.rstrip("/"), ponte=ponte, archivio_rilasci=archivio_rilasci)
+    desktop_api.registra_rotte(app, bot=bot, ip=_ip, url_pannello=url_pubblico.rstrip("/"), ponte=ponte, archivio_rilasci=archivio_rilasci, chiave_impronta=chiave)
     web_panel_hub.registra_rotte(
         app, pagina=_pagina, errore=_errore, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE,
         url_pannello=url_pubblico.rstrip("/"),

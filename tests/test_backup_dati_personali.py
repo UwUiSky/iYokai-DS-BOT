@@ -39,10 +39,11 @@ async def test_i_messaggi_di_una_chat_salvata_dell_utente_si_anonimizzano(clean_
     rapporto = await dimentica_utente(clean_db, 5)
     dati = await _dati(clean_db, id_)
     mie = [dati["messaggi"][0], dati["messaggi"][2]]
-    assert all(m["autore"] == "[cancellato]" and m["contenuto"] == "[cancellato]" and m["avatar"] is None
-               and m["allegati"] == [] for m in mie)
+    codice = await clean_db.fetchval("SELECT codice FROM codici_caso WHERE user_id = 5")  # D185: nome di caso, storico che resta
+    assert all(m["autore"] == codice and m["avatar"] is None and m["allegati"] == [] for m in mie)
+    assert [m["contenuto"] for m in mie] == ["segreto", "altro"]
     assert dati["messaggi"][1]["contenuto"] == "pubblico" and dati["messaggi"][1]["autore"] == "Nome6"
-    assert [m["autore_id"] for m in dati["messaggi"]] == [5, 6, 5]  # l'ordine non cambia
+    assert [m["autore_id"] for m in dati["messaggi"]] == [codice, 6, codice]  # l'ordine e il legame non cambiano
     assert rapporto["backup_strutture"]["anonimizzate"] >= 1
 
 
@@ -57,8 +58,9 @@ async def test_i_messaggi_per_canale_ban_e_membri_della_copia_del_server(clean_d
     id_ = await _inserisci(clean_db, 11, dati)
     await dimentica_utente(clean_db, 5)
     d = await _dati(clean_db, id_)
-    assert d["messaggi"]["generale"][0]["contenuto"] == "[cancellato]" and d["messaggi"]["generale"][1]["contenuto"] == "y"
-    assert d["messaggi"]["altro"][0]["autore"] == "[cancellato]"
+    codice = await clean_db.fetchval("SELECT codice FROM codici_caso WHERE user_id = 5")
+    assert d["messaggi"]["generale"][0]["autore"] == codice and d["messaggi"]["generale"][1]["contenuto"] == "y"
+    assert d["messaggi"]["altro"][0]["autore"] == codice
     assert d["ban"][0] == {"user_id": 5, "nome": "[cancellato]", "motivo": None}  # il ban resta, senza nome né motivo
     assert d["ban"][1]["nome"] == "luca"
     assert d["membri"] == [{"user_id": 9, "nick": "Anna", "ruoli": []}]

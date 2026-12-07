@@ -33,7 +33,10 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core import ban_rete
 from core.command_groups import CogConGruppi, comando_di_gruppo
+from core.config import config as config_bot
+from core.ui_base import BaseView
 
 from core.database import db
 from core.rete_protezione import PREFISSO_MOTIVO_BAN_GLOBALE
@@ -311,6 +314,38 @@ async def revoca_ban_propagati(bot: commands.Bot, source_guild_id: int, user_id:
     return tolti
 
 
+class _ConfermaBanRete(BaseView):
+    """Il «sei sicuro?» del ban sulla rete: solo chi ha lanciato il comando può confermare; nessuna azione prima del tasto."""
+
+    def __init__(self, bot, utente_id: int, motivo: str, staff_id: int, etichetta_si: str, etichetta_no: str) -> None:
+        super().__init__(timeout=120)
+        self.bot, self.utente_id, self.motivo, self.staff_id = bot, utente_id, motivo, staff_id
+        si = discord.ui.Button(label=etichetta_si, style=discord.ButtonStyle.danger)
+        no = discord.ui.Button(label=etichetta_no, style=discord.ButtonStyle.secondary)
+        si.callback, no.callback = self._si, self._no
+        self.add_item(si)
+        self.add_item(no)
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        return interaction.user.id == self.staff_id
+
+    async def _si(self, interaction: discord.Interaction) -> None:
+        await interaction.response.defer()
+        voluti = []
+        for guild in list(self.bot.guilds):
+            _, riceve = await _direzioni(self.bot, guild.id)
+            if riceve:
+                voluti.append(guild)
+        esito = await ban_rete.conferma(self.bot, self.utente_id, self.motivo, voluti, salta=_staff_nel_server)
+        chiave = "banrete_gia" if esito.gia_segnato else "banrete_fatto"
+        await interaction.edit_original_response(
+            content=await testo_per(interaction, chiave, numero=esito.numero, annunciati=esito.annunciati, id=self.utente_id), view=None,
+        )
+
+    async def _no(self, interaction: discord.Interaction) -> None:
+        await interaction.response.edit_message(content=await testo_per(interaction, "banrete_annullato"), view=None)
+
+
 class GlobalBanCog(CogConGruppi, commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
@@ -423,6 +458,30 @@ class GlobalBanCog(CogConGruppi, commands.Cog):
             inline=False,
         )
         await interaction.response.send_message(embed=embed, ephemeral=True)
+
+    @comando_di_gruppo(
+        "owner",
+        nome="ban-rete",
+        descrizione="Ban globale sulla rete iYokai (con conferma).",
+        sottogruppo=("system", "Codice, annunci, statistiche"),
+    )
+    @app_commands.describe(utente="Chi bannare dalla rete", motivo="Il motivo (resta a vita, al massimo 200 caratteri)")
+    async def ban_rete_cmd(
+        self, interaction: discord.Interaction, utente: discord.User, motivo: app_commands.Range[str, 5, 200]
+    ) -> None:
+        """Solo lo staff iYokai (D190 §8): chiede conferma, poi segna a vita e annuncia nei server della rete che lo vogliono."""
+        if interaction.user.id != config_bot.OWNER_ID:
+            await interaction.response.send_message(await testo_per(interaction, "owner_solo_proprietario"), ephemeral=True)
+            return
+        if utente.bot or utente.id == config_bot.OWNER_ID:
+            await interaction.response.send_message(await testo_per(interaction, "banrete_non_possibile"), ephemeral=True)
+            return
+        vista = _ConfermaBanRete(self.bot, utente.id, motivo, interaction.user.id, await testo_per(interaction, "banrete_conferma"),
+                                 await testo_per(interaction, "banrete_annulla"))
+        await interaction.response.send_message(
+            await testo_per(interaction, "banrete_domanda", id=utente.id, motivo=discord.utils.escape_mentions(motivo)),
+            view=vista, ephemeral=True, allowed_mentions=discord.AllowedMentions.none(),
+        )
 
 
 async def setup(bot: commands.Bot) -> None:

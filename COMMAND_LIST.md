@@ -1261,6 +1261,9 @@ Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-06 12:
 - **`/owner system shell`** — Esegue un comando shell.
 - **`/owner system stats`** — Statistiche globali del bot.
 - **`/owner system storico-vpn`** — Storico dei server e IP (VPN).
+- **`/owner system segnali-account`** — IP e impronta del dispositivo di una persona.
+- **`/owner system codice-caso`** — Di chi è un codice di caso (cancellazione dati).
+- **`/owner system ban-rete`** — Ban globale sulla rete iYokai (con conferma).
 
 ## Owner: radio
 

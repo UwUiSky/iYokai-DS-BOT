@@ -78,6 +78,18 @@ class AltDetectionCog(CogConGruppi, commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
 
+    @commands.Cog.listener()
+    async def on_member_join(self, member: discord.Member) -> None:
+        """D184: chi entra con IP o impronta già note di un bannato dalla rete: ban esteso o quarantena (solo con la verifica accesa)."""
+        try:
+            attivo = await db.is_module_active_for_guild(member.guild.id, MODULO_VERIFY)
+        except Exception:
+            return
+        if attivo:
+            from core import secondi_account
+
+            await secondi_account.controlla(member.guild, member)
+
     @comando_di_gruppo(
         "admin-sicurezza", nome="elenco", descrizione="Gli account doppi trovati dalla verifica web.", sottogruppo=SOTTOGRUPPO
     )

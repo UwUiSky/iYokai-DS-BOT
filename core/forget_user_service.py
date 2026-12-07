@@ -29,7 +29,7 @@ RIGHE_MAX_PER_TABELLA = 5000
 ESPORTAZIONE_MAX_BYTE = 8 * 1024 * 1024  # sotto i 10 MiB di Discord (LIM-55)
 
 # La richiesta stessa resta come prova: non fa parte di ciò che si "conserva" per sicurezza.
-FUORI_DAL_RAPPORTO = frozenset({"data_deletion_requests"})
+FUORI_DAL_RAPPORTO = frozenset({"data_deletion_requests", "codici_caso"})  # codici_caso: il codice di caso (D185) non è un dato in più da dichiarare
 
 
 async def tabelle_esistenti(conn) -> set[str]:
@@ -86,6 +86,10 @@ async def _clan_del_titolare(conn, user_id: int) -> dict[str, int]:
 async def _dimentica_in(conn, user_id: int) -> dict[str, dict[str, int]]:
     esistenti = await tabelle_esistenti(conn)
     rapporto: dict[str, dict[str, int]] = {}
+    if "codici_caso" in esistenti:
+        from core import nome_caso
+
+        await nome_caso.codice_per(conn, user_id)  # D185: il nome di caso che prende il posto dell'autore nei messaggi salvati
     if {"clans", "clan_members"} <= esistenti:
         clan = await _clan_del_titolare(conn, user_id)
         if clan["sciolti"] or clan["trasferiti"] or clan["co_titolare"]:

@@ -65,11 +65,26 @@ GIORNI_COPIE_BACKUP = giorni_copie_backup()
 _UTENTE_TESTO = "($1::bigint)::text"
 
 
+_CODICE_CASO = "(SELECT codice FROM codici_caso WHERE user_id = $1::bigint)"
+
+
+def _testo_senza_menzione(campo: str) -> str:
+    """SQL: il testo `campo` con la menzione dell'utente ($1) sostituita dal suo codice di caso."""
+    return (
+        "replace(replace(COALESCE(" + campo + ", ''), '<@' || $1::bigint::text || '>', " + _CODICE_CASO + "), "
+        "'<@!' || $1::bigint::text || '>', " + _CODICE_CASO + ")"
+    )
+
+
 def _messaggi_senza(elenco: str) -> str:
-    """SQL: l'elenco di messaggi `elenco` con quelli dell'utente ($1) azzerati (autore, avatar, testo, allegati)."""
+    """
+    SQL: l'elenco di messaggi `elenco` con quelli dell'utente ($1) resi anonimi (D185): autore, id e menzione dell'autore
+    diventano il suo codice di caso, il testo resta senza la sua menzione; avatar e allegati vanno via.
+    """
     return (
         "(SELECT COALESCE(jsonb_agg(CASE WHEN a.m->>'autore_id' = " + _UTENTE_TESTO + " THEN a.m || jsonb_build_object("
-        "'autore', '" + TESTO_CANCELLATO + "', 'avatar', NULL, 'contenuto', '" + TESTO_CANCELLATO + "', "
+        "'autore', " + _CODICE_CASO + ", 'autore_id', " + _CODICE_CASO + ", 'autore_menzione', " + _CODICE_CASO + ", "
+        "'avatar', NULL, 'contenuto', " + _testo_senza_menzione("a.m->>'contenuto'") + ", "
         "'allegati', '[]'::jsonb) ELSE a.m END ORDER BY a.o), '[]'::jsonb) "
         "FROM jsonb_array_elements(" + elenco + ") WITH ORDINALITY AS a(m, o))"
     )
@@ -401,8 +416,10 @@ REGISTRO: tuple[TabellaDati, ...] = (
     _t("log_rotte", "Canale scelto per un singolo evento di log (LOG-016)", colonna_server="guild_id"),
     _t("log_formati", "Testo scritto dal server per un evento di log (LOG-026)", colonna_server="guild_id"),
     _t("log_istantanee_righe", "Messaggi di una istantanea di canale sul pannello web (LOG-028)",
-       colonne_utente=("author_id",), colonna_server="guild_id", utente="cancella", esporta=True,
-       nota="solo testo e nomi dei file, mai i file; spariscono con l'istantanea (al massimo 7 giorni)"),
+       colonne_utente=("author_id",), colonna_server="guild_id", utente="anonimizza", esporta=True,
+       anonimizza=(("author_id", "NULL"), ("autore_nome", _CODICE_CASO), ("testo", _testo_senza_menzione("testo"))),
+       nota="solo testo e nomi dei file, mai i file; spariscono con l'istantanea (al massimo 7 giorni). Chi chiede la "
+            "cancellazione resta con il suo codice di caso al posto del nome (D185)"),
     _t("log_istantanee", "Istantanee di canale consultabili sul pannello web: solo l'impronta del link (LOG-028)",
        colonne_attore=("creata_da",), colonna_server="guild_id", scadenza=Scadenza("scade_il", 0),
        nota="scade da sola; chi l'ha creata resta come autore finché dura"),
@@ -1308,6 +1325,19 @@ REGISTRO: tuple[TabellaDati, ...] = (
        scadenza=Scadenza("creato_il", 180),
        nota="vale negli altri server solo con 3 approvazioni di server, founder e admin diversi in ore diverse (D67); "
             "gli altri server vedono solo il numero, mai nomi, date o metodi (D143); 180 giorni"),
+    _t("account_segnali", "IP e impronta del dispositivo (cifrati) per riconoscere i secondi account dei bannati (D183)",
+       colonne_utente=("user_id",), utente="cancella", esporta=True,
+       escludi_dall_esportazione=("impronta", "cifrato"),
+       conserva_utente_se="EXISTS (SELECT 1 FROM ban_vita b WHERE b.user_id = account_segnali.user_id)",
+       scadenza=Scadenza("ultimo_il", 365, solo_se="NOT EXISTS (SELECT 1 FROM ban_vita b WHERE b.user_id = account_segnali.user_id)"),
+       nota="D183: AES-256-GCM, chiave VERIFY_IP_ENCRYPTION_KEY; li vede solo il proprietario del bot; 365 giorni; "
+            "per chi e' bannato dalla rete restano (servono a riconoscere i secondi account)"),
+    _t("codici_caso", "Codice di caso al posto del nome di chi ha chiesto la cancellazione: lo legge solo il proprietario (D185)",
+       colonne_utente=("user_id",), utente="conserva", server="conserva",
+       nota="il legame codice -> ID resta per le richieste delle autorita'; mai mostrato ai server"),
+    _t("ban_vita", "Segno di ban a vita dalla rete iYokai: solo ID, numero, data e motivo (D183)",
+       colonne_utente=("user_id",), utente="conserva", server="conserva", esporta=True,
+       nota="resta anche dopo la cancellazione dei dati e la scadenza delle copie (D183): sicurezza della rete"),
     _t("verify_ip", "IP della verifica web, cifrati: li vede solo il proprietario del bot (mai gli admin, mai i log)",
        colonne_utente=("user_id",), colonna_server="guild_id", utente="cancella", esporta=True,
        escludi_dall_esportazione=("ip_impronta", "ip_cifrato"), conserva_utente_se="motivo IN ('ban', 'kick')",
