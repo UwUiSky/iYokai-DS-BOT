@@ -1,7 +1,7 @@
 # Memoria di dev-web
 
 ## In corso
-DK1 (#178, ramo `fix/desktop-caccia`, db `iyokai_wdesk`): voci 1-11 fatte. Prossimo: voce 12 («Scollega» revoca sempre sul servizio, anche senza elenco; poi toglie il codice), 13, 14.
+DK1 (#178, ramo `fix/desktop-caccia`, db `iyokai_wdesk`): voci 1-12 fatte. Prossimo: voce 13 (uscita: revoche in coda mandate con tempo massimo, altrimenti salvate in impostazioni e riprese all'avvio), 14 (vista web: navigazione limitata all'host).
 WB1 (#177, ramo `fix/pannello-caccia`, db `iyokai_wweb`): voci 1-9 fatte e pubblicate (ultimo commit 3cc98745), smoke da fare, prova in `WEB-CACCIA`. Niente in sospeso; voci 10-12 della caccia stanno in #175.
 
 ## Aggiornata (ultima)

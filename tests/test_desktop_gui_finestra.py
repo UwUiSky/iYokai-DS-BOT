@@ -481,6 +481,37 @@ def test_scollegare_questo_pc_toglie_il_codice_e_riporta_al_collegamento(amb):
     assert amb.mondo.revocati == [2] and amb.imp.codice() is None and amb.f.radice.currentIndex() == 0
 
 
+def test_scollega_questo_pc_senza_elenco_caricato_revoca_comunque_sul_servizio(amb):
+    p = amb.f.pagine["dispositivi"]
+    p.elenco_dati = []  # la rete era giù quando si è aperta la pagina: l'elenco non c'è
+    p.scollega_questo()
+    assert amb.mondo.revocati == [2] and amb.imp.codice() is None and amb.f.radice.currentIndex() == 0
+
+
+def test_scollega_questo_pc_con_servizio_che_non_risponde_tiene_il_codice(amb, monkeypatch):
+    p = amb.f.pagine["dispositivi"]
+    p.elenco_dati = []
+
+    def giu(self):
+        raise ErroreServizio("rete_non_raggiungibile")
+
+    monkeypatch.setattr(Falso, "dispositivi", giu)
+    p.scollega_questo()
+    assert amb.imp.codice() and amb.mondo.revocati == []  # il dispositivo resterebbe valido sul servizio: si riprova
+
+
+def test_scollega_questo_pc_con_codice_gia_revocato_toglie_solo_il_locale(amb, monkeypatch):
+    p = amb.f.pagine["dispositivi"]
+    p.elenco_dati = []
+
+    def revocato(self):
+        raise ErroreServizio("token_revocato", 401)
+
+    monkeypatch.setattr(Falso, "dispositivi", revocato)
+    p.scollega_questo()
+    assert amb.imp.codice() is None
+
+
 # ------------------------------------------------------------ impostazioni
 def test_impostazioni_lingua_tema_non_disturbare_si_salvano(amb):
     p = amb.f.pagine["impostazioni"]

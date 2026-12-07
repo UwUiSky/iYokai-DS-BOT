@@ -377,6 +377,22 @@ class Programma:
                 return str(esito.get("nome") or nome)
         raise ErroreServizio("annullato")
 
+    def scollega_questo_dispositivo(self, elenco: list[dict] | None = None) -> bool:
+        """
+        Toglie QUESTO dispositivo dal servizio e poi il codice dal PC (da un filo di lavoro: rete). Senza elenco in mano lo chiede al servizio.
+        Se il servizio non risponde il codice resta (il dispositivo sarebbe ancora valido): si riprova. Se il codice è già revocato o
+        manca, non c'è niente da revocare e si toglie solo quello locale.
+        """
+        try:
+            lista = elenco if elenco is not None else self.dispositivi()
+            proprio = next((d for d in lista if d.get("questo")), None)
+            if proprio is not None:
+                self.revoca_dispositivo(int(proprio["id"]))
+        except ErroreServizio as errore:
+            if errore.codice not in ("token_non_valido", "token_revocato", "nessun_codice", "nessun_servizio"):
+                raise
+        return self.scollega()
+
     def scollega(self) -> bool:
         """Toglie il codice da questo PC. Il dispositivo si toglie anche dall'elenco con `revoca_dispositivo`."""
         return self.imp.dimentica_codice()
