@@ -17,7 +17,7 @@ from enum import Enum
 import asyncpg
 
 from core.repositories.guild_chest_repo import deposit_in
-from core.repositories.inventario_repo import _METTI_UNO, _PULISCI, _TOGLI_UNO
+from core.repositories.inventario_repo import _PULISCI, _TOGLI_UNO_PAGATO
 from core.repositories.leveling_repo import add_coins_in, refund_coins_in, spend_coins_in
 
 MAX_ANNUNCI_PER_UTENTE = 5
@@ -304,10 +304,11 @@ class MercatoRepository:
             async with conn.transaction():
                 if not await conn.fetchval("SELECT regalabile FROM shop_items WHERE id = $1 AND guild_id = $2", item_id, guild_id):
                     return Esito.NON_COMMERCIABILE
-                if await conn.fetchval(_TOGLI_UNO, guild_id, utente, item_id) is None:
+                riga = await conn.fetchrow(_TOGLI_UNO_PAGATO, guild_id, utente, item_id)
+                if riga is None:
                     return Esito.NON_HAI
                 await conn.execute(_PULISCI, guild_id, utente, item_id)
-                await conn.execute(_METTI_UNO, guild_id, FONDO, item_id)
+                await _rendi_oggetto(conn, guild_id, FONDO, item_id, 1, riga["pagato_min"])
                 return Esito.FATTO
 
     async def fondo(self, guild_id: int) -> list[tuple[int, str, int]]:
@@ -321,10 +322,11 @@ class MercatoRepository:
         """Lo staff dà un pezzo del fondo a un membro: un solo passaggio condizionato."""
         async with self._pool.acquire() as conn:
             async with conn.transaction():
-                if await conn.fetchval(_TOGLI_UNO, guild_id, FONDO, item_id) is None:
+                riga = await conn.fetchrow(_TOGLI_UNO_PAGATO, guild_id, FONDO, item_id)
+                if riga is None:
                     return False
                 await conn.execute(_PULISCI, guild_id, FONDO, item_id)
-                await conn.execute(_METTI_UNO, guild_id, a_chi, item_id)
+                await _rendi_oggetto(conn, guild_id, a_chi, item_id, 1, riga["pagato_min"])
                 return True
 
 

@@ -73,3 +73,17 @@ async def test_pezzo_senza_prezzo_noto_resta_senza(r):
     await r.lev.add_coins(G, 2, 5000)
     assert await r.m.compra(G, 2, (await r.m.elenco(G))[0].id) is Esito.FATTO
     assert await _pagato(r, 2, item) is None
+
+
+@pytest.mark.asyncio
+async def test_il_dono_al_fondo_e_il_ritiro_portano_il_prezzo_pagato(r):
+    from core.repositories.mercato_repo import FONDO
+
+    item = await _item_pagato_meta(r)
+    assert await r.m.dona_oggetto(G, 1, item.id) is Esito.FATTO
+    assert await _pagato(r, FONDO, item) == 500  # il pezzo nel fondo ricorda il prezzo
+    assert await r.m.dai_dal_fondo(G, 2, item.id)
+    assert await _pagato(r, 2, item) == 500  # e lo porta a chi lo riceve
+    suo = await r.inv.vendi(G, 2, item.id)
+    mio = await r.inv.vendi(G, 1, item.id)
+    assert suo.monete == mio.monete
