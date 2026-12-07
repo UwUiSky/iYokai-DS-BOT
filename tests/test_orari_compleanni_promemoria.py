@@ -131,6 +131,7 @@ async def test_promemoria_nel_canale_e_pubblico_con_bottone_senza_menzioni(monke
 
 @pytest.mark.asyncio
 async def test_scatto_menziona_gli_iscritti_ancora_nel_server(monkeypatch):
+    monkeypatch.setattr(rem, "lingua_server", AsyncMock(return_value="it"))
     c = rem.RemindersCog(MagicMock())
     canale = MagicMock(spec=discord.TextChannel)
     canale.send = AsyncMock()

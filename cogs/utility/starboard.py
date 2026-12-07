@@ -387,9 +387,10 @@ class StarboardCog(CogConGruppi, commands.Cog):
         if c is None:
             await interaction.response.send_message(await testo_per(interaction, "starboard_la_bacheca_non_era_impostata"), ephemeral=True)
             return
+        si, no = await testo_per(interaction, "app_si"), await testo_per(interaction, "app_no")
         testo = await testo_per(
             interaction, "starboard_stato", canale=f"<#{c.channel_id}>", soglia=c.threshold, emoji=c.emoji,
-            acceso="sì" if c.enabled else "no", nsfw="sì" if c.allow_nsfw else "no", autore="sì" if c.self_star else "no",
+            acceso=si if c.enabled else no, nsfw=si if c.allow_nsfw else no, autore=si if c.self_star else no,
             auto=f"<#{c.canale_auto}>" if c.canale_auto else "-", esclusi=" ".join(f"<#{i}>" for i in c.canali_esclusi) or "-")
         await interaction.response.send_message(testo[:2000], ephemeral=True, allowed_mentions=_NESSUNA_MENZIONE)
 

@@ -25,9 +25,9 @@ from discord.ext import commands, tasks
 
 from core.bot_ready import attendi_bot_pronto
 from core.channel_access import PERMESSI_DI_SCRITTURA, motivo_se_il_bot_non_puo
-from core.giveaway_fine import concludi
+from core.giveaway_fine import concludi, estrai_tra_i_presenti
 from core.giveaway_immagine import file_annuncio
-from core.giveaway_logic import embed_annuncio, pick_winners_pesati
+from core.giveaway_logic import embed_annuncio
 from core.i18n import lingua_risposta
 from core.repositories.giveaway_repo import giveaway_repo
 from core.ui_base import BaseView
@@ -110,7 +110,8 @@ class GiveawayWorker:
         """Porta avanti la fine: estrazione (se serve), annuncio, poi «fatto». Regge una seconda esecuzione."""
         if fase == "estrazione":
             partecipanti = await giveaway_repo.get_weighted_entries(giveaway.id)
-            vincitori = pick_winners_pesati(partecipanti, giveaway.winners_count, random.Random())
+            vincitori = await estrai_tra_i_presenti(
+                bot.get_guild(giveaway.guild_id), partecipanti, giveaway.winners_count, random.Random())
             # I vincitori e il passaggio all'annuncio in una transazione: mai estratti due volte.
             await giveaway_repo.segna_vincitori(giveaway.id, vincitori, fase_successiva="annuncio")
         else:

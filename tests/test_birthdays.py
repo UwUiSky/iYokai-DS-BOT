@@ -311,8 +311,8 @@ async def test_reimpostare_la_stessa_data_non_riapre_gli_auguri_dell_anno(repo):
     assert await repo.claim_due(1, date(2026, 3, 14)) == [5]
     await repo.set_birthday(1, 5, 14, 3)
     assert await repo.claim_due(1, date(2026, 3, 14)) == []
-    await repo.set_birthday(1, 5, 15, 3)  # data cambiata: si riparte
-    assert await repo.claim_due(1, date(2026, 3, 15)) == [5]
+    await repo.set_birthday(1, 5, 15, 3)  # data cambiata: l'anno già annunciato resta (#176)
+    assert await repo.claim_due(1, date(2026, 3, 15)) == []
 
 
 @pytest.mark.asyncio

@@ -115,28 +115,27 @@ def render_template(
     """
     template = _condizioni(template, eta_giorni, ruoli_ids, condizioni_vere)
     template = _calcola(template, member_count, user_id, server_id)
-    testo = (
-        template.replace("{user}", user_mention)
-        .replace("{username}", username)
-        .replace("{server}", server_name)
-        .replace("{membercount}", str(member_count))
-    )
-    if "{ordinal}" in testo:
-        testo = testo.replace("{ordinal}", _ordinale(member_count))
+    # Una sola passata sul template: un valore scritto da un utente (nome visibile) non viene più riempito.
+    valori = {
+        "user": user_mention, "username": username, "server": server_name, "membercount": str(member_count),
+    }
+    if "{ordinal}" in template:
+        valori["ordinal"] = _ordinale(member_count)
     if user_id is not None:
-        testo = testo.replace("{userid}", str(user_id))
+        valori["userid"] = str(user_id)
     if display_name is not None:
-        testo = testo.replace("{displayname}", display_name)
+        valori["displayname"] = display_name
     if server_id is not None:
-        testo = testo.replace("{serverid}", str(server_id))
+        valori["serverid"] = str(server_id)
     if invitante is not None:
-        testo = testo.replace("{invitante}", invitante)
+        valori["invitante"] = invitante
     if inviti_invitante is not None:
-        testo = testo.replace("{inviti_invitante}", str(inviti_invitante))
+        valori["inviti_invitante"] = str(inviti_invitante)
     if rientri is not None:
-        testo = testo.replace("{rientri}", str(rientri))
+        valori["rientri"] = str(rientri)
     if creato_il is not None:
-        testo = testo.replace("{creato_il}", f"<t:{creato_il}:D>")
+        valori["creato_il"] = f"<t:{creato_il}:D>"
+    testo = re.sub(r"\{(\w+)\}", lambda m: valori.get(m.group(1), m.group(0)), template)
     return testo
 
 

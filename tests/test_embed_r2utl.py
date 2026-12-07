@@ -85,7 +85,7 @@ async def test_utl_085_un_solo_invio_al_minuto_per_server(scena):
     canale = MagicMock(spec=discord.TextChannel)
     canale.id = 9
     canale.send = AsyncMock(return_value=SimpleNamespace(id=77))
-    canale.permissions_for.return_value = SimpleNamespace(send_messages=True, embed_links=True)
+    canale.permissions_for.return_value = SimpleNamespace(view_channel=True, send_messages=True, embed_links=True)
     server = fake_guild()
     i = fake_interaction(guild=server, user=fake_member(5))
     await scena.pubblica.callback(scena, i, "a", canale)

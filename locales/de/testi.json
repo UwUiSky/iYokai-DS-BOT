@@ -8884,5 +8884,12 @@
   "pw_archivio_intro": "Nachrichten der Person {utente} aus den {giorni} Tagen vor der Sanktion. Von angehängten Dateien bleiben nur Name, Typ und Größe.",
   "pw_archivio_ev_creato": "geschrieben",
   "pw_archivio_ev_modificato": "bearbeitet",
-  "pw_archivio_ev_cancellato": "gelöscht"
+  "pw_archivio_ev_cancellato": "gelöscht",
+  "reminders_dm_chiusi_avviso": "Ich hatte eine Erinnerung für dich, aber deine Direktnachrichten sind geschlossen, deshalb schreibe ich den Text hier nicht. Öffne deine DMs, um sie zu erhalten.",
+  "reminders_dm_chiusi_serie_ferma": "Deine Direktnachrichten sind geschlossen: Ich habe die wiederkehrende Erinnerung gestoppt. Öffne sie und lege die Erinnerung neu an.",
+  "tag_script_dati_altrui": "Diesen Datenschlüssel hat ein anderer Tag angelegt: Du kannst ihn nicht ändern.",
+  "nsfw_ricerca_istanza_accesa": "NSFW-Instanz eingeschaltet.",
+  "nsfw_ricerca_nessuno": "keine",
+  "giveaway_riestrazione_gia_fatta": "Eine andere Neuziehung wurde gerade gemacht: Prüfe die Ankündigung und versuche es bei Bedarf erneut.",
+  "canale_utente_non_scrive": "Du kannst in {canale} nicht schreiben: Du kannst dort nicht im Namen des Servers veröffentlichen."
 }

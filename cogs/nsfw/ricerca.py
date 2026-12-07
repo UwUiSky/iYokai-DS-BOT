@@ -137,7 +137,7 @@ class NsfwCog(commands.Cog):
             await interaction.response.send_message(await testo_per(interaction, "nsfw_ricerca_ripeti_il_comando_con_conferma", avviso_attiva=await testo_per(interaction, AVVISO_ATTIVA)), ephemeral=True)
             return
         await servizio.imposta_attivo(interaction.guild.id, accesa, interaction.user.id)
-        testo = "Istanza NSFW accesa." if accesa else await testo_per(interaction, "nsfw_ricerca_istanza_nsfw_spenta_anche_le")
+        testo = await testo_per(interaction, "nsfw_ricerca_istanza_accesa") if accesa else await testo_per(interaction, "nsfw_ricerca_istanza_nsfw_spenta_anche_le")
         await interaction.response.send_message(testo, ephemeral=True)
 
     @admin.command(name="tag-aggiungi", description="Aggiunge un tag alla lista permessa del server.")
@@ -192,7 +192,7 @@ class NsfwCog(commands.Cog):
         autopost = await servizio.elenco_autopost(interaction.guild.id)
         embed = discord.Embed(title=await testo_per(interaction, "ricerca_istanza_nsfw"), color=discord.Color.dark_red())
         embed.add_field(name=await testo_per(interaction, "ricerca_stato"), value=await testo_per(interaction, "ricerca_accesa") if config_server.attivo else await testo_per(interaction, "ricerca_spenta"), inline=False)
-        tag = ", ".join(f"`{t}`" for t in config_server.tag_permessi) or "nessuno"
+        tag = ", ".join(f"`{t}`" for t in config_server.tag_permessi) or await testo_per(interaction, "nsfw_ricerca_nessuno")
         embed.add_field(
             name=await testo_per(interaction, "ricerca_lista_permessa", v1=len(config_server.tag_permessi), v2=MAX_TAG_PERMESSI), value=tag[:1024], inline=False
         )

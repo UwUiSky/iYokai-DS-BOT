@@ -8884,5 +8884,12 @@
   "pw_archivio_intro": "ユーザー {utente} の処分前 {giorni} 日間のメッセージです。添付ファイルは名前・種類・サイズのみ残ります。",
   "pw_archivio_ev_creato": "投稿",
   "pw_archivio_ev_modificato": "編集",
-  "pw_archivio_ev_cancellato": "削除"
+  "pw_archivio_ev_cancellato": "削除",
+  "reminders_dm_chiusi_avviso": "あなた宛のリマインダーがありますが、DMが閉じられているため、本文はここには書きません。DMを開くと受け取れます。",
+  "reminders_dm_chiusi_serie_ferma": "DMが閉じられているため、繰り返しのリマインダーを停止しました。DMを開いてもう一度設定してください。",
+  "tag_script_dati_altrui": "このデータキーは別のタグが作成したため、変更できません。",
+  "nsfw_ricerca_istanza_accesa": "NSFWインスタンスをオンにしました。",
+  "nsfw_ricerca_nessuno": "なし",
+  "giveaway_riestrazione_gia_fatta": "別の再抽選がたった今行われました。告知を確認し、必要ならもう一度試してください。",
+  "canale_utente_non_scrive": "{canale} には書き込めないため、サーバーの名前でそこに投稿することはできません。"
 }

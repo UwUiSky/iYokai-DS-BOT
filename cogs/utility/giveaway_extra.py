@@ -19,7 +19,7 @@ from discord.ext import commands
 from core.command_access import Livello, puo_usare
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
-from core.giveaway_fine import concludi
+from core.giveaway_fine import concludi, estrai_tra_i_presenti
 from core.giveaway_immagine import conserva_allegato, file_annuncio
 from core.giveaway_logic import (
     MAX_BOTTONE_TESTO,
@@ -275,13 +275,13 @@ async def _testi_pannello(interaction: discord.Interaction) -> dict[str, str]:
     return {nome: await testo_per(interaction, chiave) for nome, chiave in chiavi.items()}
 
 
-def _riga_stato(opzioni, testi_lingua: str) -> str:
+def _riga_stato(opzioni, testi_lingua: str, si: str = "sì", no: str = "no") -> str:
     return testi_lingua.format(
         colore=f"#{opzioni.colore:06X}" if opzioni.colore is not None else "-",
         emoji=opzioni.bottone_emoji or "🎉", testo=opzioni.bottone_testo or "-",
         log=f"<#{opzioni.canale_log}>" if opzioni.canale_log else "-",
         esclusi=len(opzioni.ruoli_esclusi),
-        conferma="sì" if opzioni.msg_conferma else "-", dm="sì" if opzioni.msg_dm else "-",
+        conferma=si if opzioni.msg_conferma else "-", dm=si if opzioni.msg_dm else "-",
     )
 
 
@@ -346,7 +346,8 @@ class GiveawayExtraCog(CogConGruppi, commands.Cog):
             await giveaway_repo.set_opzioni(interaction.guild.id, canale_log=None)
         opzioni = await giveaway_repo.get_opzioni(interaction.guild.id)
         testi = await _testi_pannello(interaction)
-        stato = _riga_stato(opzioni, await testo_per(interaction, "giveaway_opzioni_stato"))
+        stato = _riga_stato(opzioni, await testo_per(interaction, "giveaway_opzioni_stato"),
+                           await testo_per(interaction, "app_si"), await testo_per(interaction, "app_no"))
         await interaction.response.send_message(
             stato, view=PannelloOpzioni(interaction.user.id, opzioni, testi), ephemeral=True,
             allowed_mentions=_NESSUNA_MENZIONE,
@@ -481,12 +482,15 @@ class GiveawayExtraCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(await testo_per(interaction, "giveaway_non_ancora_finito"), ephemeral=True)
             return
         await interaction.response.defer(ephemeral=True)
+        vincitori_letti = await giveaway_repo.get_vincitori(giveaway.id)
         candidati = await giveaway_repo.get_entries_ripescabili(giveaway.id)
-        nuovi = pick_winners_pesati(candidati, giveaway.winners_count, random.Random())
+        nuovi = await estrai_tra_i_presenti(interaction.guild, candidati, giveaway.winners_count, random.Random())
         if not nuovi:
             await interaction.followup.send(await testo_per(interaction, "giveaway_nessuno_da_ripescare"))
             return
-        await giveaway_repo.segna_vincitori(giveaway.id, nuovi)
+        if await giveaway_repo.segna_vincitori(giveaway.id, nuovi, vincitori_letti=vincitori_letti) is False:
+            await interaction.followup.send(await testo_per(interaction, "giveaway_riestrazione_gia_fatta"))
+            return
         from core.giveaway_worker import _canale_del_giveaway, _vista_riepilogo
 
         canale = await _canale_del_giveaway(interaction.guild, giveaway.channel_id)

@@ -8884,5 +8884,12 @@
   "pw_archivio_intro": "Messages from user {utente} in the {giorni} days before the sanction. Of attached files only the name, type and size are kept.",
   "pw_archivio_ev_creato": "written",
   "pw_archivio_ev_modificato": "edited",
-  "pw_archivio_ev_cancellato": "deleted"
+  "pw_archivio_ev_cancellato": "deleted",
+  "reminders_dm_chiusi_avviso": "I had a reminder for you but your direct messages are closed, so I won't post its text here. Open your DMs to receive it.",
+  "reminders_dm_chiusi_serie_ferma": "Your direct messages are closed: I stopped the repeating reminder. Open them and set the reminder again.",
+  "tag_script_dati_altrui": "Another tag created this data key: you can't change it.",
+  "nsfw_ricerca_istanza_accesa": "NSFW instance turned on.",
+  "nsfw_ricerca_nessuno": "none",
+  "giveaway_riestrazione_gia_fatta": "Another redraw was just made: check the announcement and try again if needed.",
+  "canale_utente_non_scrive": "You can't write in {canale}: you can't post there on the server's behalf."
 }

@@ -227,13 +227,13 @@ def worker_in_scena(monkeypatch, repo):
         return canale
 
     monkeypatch.setattr(w, "_canale_del_giveaway", trova)
-    bot = SimpleNamespace(get_guild=lambda gid: object())
+    bot = SimpleNamespace(get_guild=lambda gid: SimpleNamespace(get_member=lambda u: object()))
     return GiveawayWorker(), bot, canale
 
 
 @pytest.mark.asyncio
 async def test_il_worker_estrae_con_i_biglietti(worker_in_scena, repo, monkeypatch):
-    import core.giveaway_worker as w
+    import core.giveaway_fine as w
 
     worker, bot, canale = worker_in_scena
     gid = await repo.create_giveaway(GUILD, 500, "Nitro", 1, 0, None, ORA - timedelta(seconds=5), 1)
@@ -285,7 +285,7 @@ async def test_canale_sparito_il_programmato_va_in_errore_e_non_in_finito(monkey
 
     monkeypatch.setattr(w, "_canale_del_giveaway", nessuno)
     gid = await _crea(repo, starts_at=ORA - timedelta(seconds=1), duration_seconds=600)
-    bot = SimpleNamespace(get_guild=lambda g: object())
+    bot = SimpleNamespace(get_guild=lambda g: SimpleNamespace(get_member=lambda u: object()))
     await GiveawayWorker().tick(bot, ORA)
 
     g = await repo.get_giveaway(gid)
@@ -321,7 +321,7 @@ async def test_bot_senza_permessi_nel_canale_il_programmato_va_in_errore(worker_
     canale.permissions_for = lambda me: SimpleNamespace(
         view_channel=True, send_messages=False, embed_links=True
     )
-    bot.get_guild = lambda gid: SimpleNamespace(me=object())
+    bot.get_guild = lambda gid: SimpleNamespace(me=object(), get_member=lambda u: object())
     gid = await _crea(repo, starts_at=ORA - timedelta(seconds=1), duration_seconds=600)
 
     await worker.tick(bot, ORA)

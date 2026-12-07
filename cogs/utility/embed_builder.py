@@ -25,6 +25,7 @@ from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.database import db
 from core.leveling_logic import colore_valido
 from core.embed_builder_logic import (
+    utente_puo_scrivere,
     MAX_AUTORE,
     MAX_CAMPI,
     MAX_DESCRIZIONE,
@@ -324,6 +325,11 @@ class EmbedBuilderCog(CogConGruppi, commands.Cog):
         destinazione = canale or interaction.channel
         if not isinstance(destinazione, discord.TextChannel):
             await interaction.response.send_message(await testo_per(interaction, "embedbuilder_scegli_un_canale_di_testo"), ephemeral=True)
+            return
+        if not utente_puo_scrivere(destinazione, interaction.user):
+            await interaction.response.send_message(
+                await testo_per(interaction, "canale_utente_non_scrive", canale=destinazione.mention),
+                ephemeral=True, allowed_mentions=_NESSUNA_MENZIONE)
             return
         salvato = await saved_embed_repo.get(interaction.guild.id, nome)
         if salvato is None:

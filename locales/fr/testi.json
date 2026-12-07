@@ -8884,5 +8884,12 @@
   "pw_archivio_intro": "Messages de la personne {utente} sur les {giorni} jours précédant la sanction. Des fichiers joints, seuls le nom, le type et la taille sont conservés.",
   "pw_archivio_ev_creato": "écrit",
   "pw_archivio_ev_modificato": "modifié",
-  "pw_archivio_ev_cancellato": "supprimé"
+  "pw_archivio_ev_cancellato": "supprimé",
+  "reminders_dm_chiusi_avviso": "J'avais un rappel pour toi, mais tes messages privés sont fermés, donc je n'écris pas le texte ici. Ouvre tes messages privés pour le recevoir.",
+  "reminders_dm_chiusi_serie_ferma": "Tes messages privés sont fermés : j'ai arrêté le rappel qui se répète. Ouvre-les et recrée le rappel.",
+  "tag_script_dati_altrui": "Cette clé de données a été créée par un autre tag : tu ne peux pas la modifier.",
+  "nsfw_ricerca_istanza_accesa": "Instance NSFW activée.",
+  "nsfw_ricerca_nessuno": "aucun",
+  "giveaway_riestrazione_gia_fatta": "Un autre nouveau tirage vient d'être fait : vérifie l'annonce et réessaie si besoin.",
+  "canale_utente_non_scrive": "Tu ne peux pas écrire dans {canale} : tu ne peux pas y publier au nom du serveur."
 }

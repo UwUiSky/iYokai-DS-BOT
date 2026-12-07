@@ -8884,5 +8884,12 @@
   "pw_archivio_intro": "Messaggi dell'utente {utente} negli ultimi {giorni} giorni prima della sanzione. Dei file allegati restano solo nome, tipo e peso.",
   "pw_archivio_ev_creato": "scritto",
   "pw_archivio_ev_modificato": "modificato",
-  "pw_archivio_ev_cancellato": "cancellato"
+  "pw_archivio_ev_cancellato": "cancellato",
+  "reminders_dm_chiusi_avviso": "avevo un promemoria per te ma i tuoi messaggi privati sono chiusi, quindi non ti scrivo il testo qui. Apri i messaggi privati per riceverlo.",
+  "reminders_dm_chiusi_serie_ferma": "I tuoi messaggi privati sono chiusi: ho fermato il promemoria che si ripete. Aprili e imposta di nuovo il promemoria.",
+  "tag_script_dati_altrui": "Questa chiave di dati l'ha creata un altro tag: non puoi cambiarla.",
+  "nsfw_ricerca_istanza_accesa": "Istanza NSFW accesa.",
+  "nsfw_ricerca_nessuno": "nessuno",
+  "giveaway_riestrazione_gia_fatta": "Un'altra riestrazione è appena stata fatta: controlla l'annuncio e riprova se serve.",
+  "canale_utente_non_scrive": "Tu non puoi scrivere in {canale}: non puoi pubblicare lì a nome del server."
 }

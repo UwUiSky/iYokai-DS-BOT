@@ -58,6 +58,7 @@ def _cog(monkeypatch, canale=None):
     c.bot.get_guild.return_value = MagicMock(get_channel=lambda _id: canale)
     pianifica = AsyncMock(return_value=77)
     monkeypatch.setattr(sm.scheduler, "schedule", pianifica)
+    monkeypatch.setattr(sm.scheduler, "list_pending_for_guild", AsyncMock(return_value=[]))
     return c, pianifica
 
 

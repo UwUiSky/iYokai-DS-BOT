@@ -165,11 +165,23 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
         return canale, False
 
     @staticmethod
-    async def _manda(invia, tag, testo: str, autore: discord.abc.User | None = None):
+    def _menzioni(tag, guild, *utenti) -> discord.AllowedMentions:
+        """Il tag di chi non è staff (o di un creatore uscito) menziona solo chi lo usa e il bersaglio: gli script non
+        possono rifare la menzione di un altro. Il tag dello staff può citare chi vuole (D12: mai @everyone né @here)."""
+        creatore = guild.get_member(tag.created_by) if getattr(tag, "created_by", None) and guild else None
+        if getattr(tag, "created_by", None) is None or (creatore is not None and creatore.guild_permissions.manage_guild):
+            return menzioni_ammesse(tag.ping_ruoli)
+        return discord.AllowedMentions(
+            everyone=False, roles=bool(tag.ping_ruoli), replied_user=False,
+            users=[discord.Object(id=u.id) for u in utenti if u is not None],
+        )
+
+    @staticmethod
+    async def _manda(invia, tag, testo: str, autore: discord.abc.User | None = None, menzioni: discord.AllowedMentions | None = None):
         """Manda il testo (diviso in due se supera 2.000 caratteri; embed fino a 4.096). Mette le reazioni e prenota la
         cancellazione se il tag la chiede. Con `autore` e invio «altro» la risposta pinga chi ha usato il tag (UTL-038).
         Se il tag ha un embed salvato (UTL-018) lo manda con il testo. Ritorna l'ultimo messaggio."""
-        menzioni = menzioni_ammesse(tag.ping_ruoli)
+        menzioni = menzioni or menzioni_ammesse(tag.ping_ruoli)
         testo, _ = await togli_link_pericolosi(testo)  # AMD-030: il bot non pubblica link giudicati pericolosi
         ping = f"{autore.mention} " if autore is not None and tag.invio == "altro" else ""
         salvato = await saved_embed_repo.get(tag.guild_id, tag.embed_nome) if tag.embed_nome else None
@@ -302,7 +314,7 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
         if tag.cancella_messaggi:
             await self._pulisci_canale(tag, message.channel, message.id)
         try:
-            await self._manda(dest.send, tag, testo, message.author)
+            await self._manda(dest.send, tag, testo, message.author, self._menzioni(tag, message.guild, message.author, bersaglio))
         except discord.HTTPException:
             logger.warning("Tag %s: invio fallito nel canale %s", nome, message.channel.id)
             return
@@ -345,7 +357,7 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
         testo, _ = await self._prepara(tag, membro or guild.me, canale, argomenti, None, ruolo=membro is not None)
         dest = self._destinazione(tag, membro, canale)[0] if membro is not None else canale
         try:
-            await self._manda(dest.send, tag, testo, membro)
+            await self._manda(dest.send, tag, testo, membro, self._menzioni(tag, guild, membro))
         except discord.HTTPException:
             logger.warning("Innesco del tag %s: invio fallito nel canale %s", nome, getattr(canale, "id", None))
             return "tag_invio_fallito"
@@ -417,7 +429,8 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
             await self._pulisci_canale(tag, interaction.channel, interaction.id)
         testo, nota = await self._prepara(tag, interaction.user, interaction.channel, argomenti, bersaglio)
         try:
-            await self._manda(dest.send if fuori else interaction.followup.send, tag, testo, interaction.user)
+            await self._manda(dest.send if fuori else interaction.followup.send, tag, testo, interaction.user,
+                               self._menzioni(tag, interaction.guild, interaction.user, bersaglio))
         except discord.HTTPException:
             await interaction.followup.send(await testo_per(interaction, "tag_invio_fallito"), ephemeral=True)
             return

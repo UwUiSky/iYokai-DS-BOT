@@ -108,7 +108,7 @@ async def test_pubblica_piu_embed_in_un_messaggio(monkeypatch):
     eb._ultima_pubblicazione.__init__(100)
     monkeypatch.setattr(av.embed_bottoni_repo, "elenco", AsyncMock(return_value=[]))
     canale = MagicMock(spec=discord.TextChannel)
-    canale.permissions_for.return_value = discord.Permissions(send_messages=True, embed_links=True)
+    canale.permissions_for.return_value = discord.Permissions(view_channel=True, send_messages=True, embed_links=True)
     canale.send = AsyncMock(return_value=MagicMock(id=5))
     it = fake_interaction()
     await cog.pubblica.callback(cog, it, "a", canale, "b, c", "classico")

@@ -27,6 +27,7 @@ def sched(monkeypatch):
         get_pending_action=AsyncMock(return_value=None),
     )
     monkeypatch.setattr(modulo, "scheduler", finto)
+    monkeypatch.setattr(modulo, "lingua_server", AsyncMock(return_value="it"))
     monkeypatch.setattr(modulo.db, "is_module_active_for_guild", AsyncMock(return_value=True))
     return finto
 
@@ -62,7 +63,7 @@ async def test_allo_scatto_si_riprogramma_e_scrive_nel_canale(sched):
     payload = {"message": "bevi", "channel_id": 500, "ripeti": 3600, "nel_canale": True}
     await cog.handle_reminder_fire(100, 7, payload)
     assert sched.schedule.await_args.args[2] == REMINDER_ACTION_TYPE
-    assert sched.schedule.await_args.args[4] == payload
+    assert sched.schedule.await_args.args[4] == {**payload, "serie": sched.schedule.await_args.args[4]["serie"], "giro": 1}
     canale.send.assert_awaited_once()
     bot.get_user.assert_not_called()  # niente DM
 

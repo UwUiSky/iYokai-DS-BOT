@@ -605,13 +605,22 @@ class GiveawayRepository:
             guild_id,
         )
 
-    async def segna_vincitori(self, giveaway_id: int, vincitori: list[int], fase_successiva: str | None = None) -> None:
+    async def segna_vincitori(self, giveaway_id: int, vincitori: list[int], fase_successiva: str | None = None,
+                              vincitori_letti: list[int] | None = None) -> bool:
         """
         I vincitori attuali; quelli di prima diventano «scartati» e non si ripescano. Con `fase_successiva`
         (la fine a stati del worker) la fase avanza nella STESSA transazione: o i vincitori e la fase, o niente.
+        Con `vincitori_letti` (la riestrazione) si scrive solo se i vincitori sono ancora quelli letti: False se
+        un'altra riestrazione è arrivata prima.
         """
         async with self._pool.acquire() as conn:
             async with conn.transaction():
+                if vincitori_letti is not None:
+                    await conn.execute("SELECT 1 FROM giveaways WHERE id = $1 FOR UPDATE", giveaway_id)
+                    attuali = await conn.fetch(
+                        "SELECT user_id FROM giveaway_entries WHERE giveaway_id = $1 AND vincitore", giveaway_id)
+                    if {r["user_id"] for r in attuali} != set(vincitori_letti):
+                        return False
                 await conn.execute(
                     "UPDATE giveaway_entries SET scartato = TRUE, vincitore = FALSE "
                     "WHERE giveaway_id = $1 AND vincitore", giveaway_id,
@@ -622,6 +631,7 @@ class GiveawayRepository:
                 )
                 if fase_successiva is not None:
                     await conn.execute("UPDATE giveaways SET fase_fine = $2 WHERE id = $1", giveaway_id, fase_successiva)
+        return True
 
     async def get_vincitori(self, giveaway_id: int) -> list[int]:
         rows = await self._pool.fetch(

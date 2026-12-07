@@ -22,6 +22,7 @@ from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.database import db
 from core.duration_logic import format_duration, parse_duration
 from core.i18n import lingua_interazione, lingua_utente, t, testo_errore, testo_guild, testo_per
+from core.embed_builder_logic import utente_puo_scrivere
 from core import everyone_programmati as everyone
 from core import piani
 from core import channel_router as router
@@ -168,6 +169,13 @@ class ScheduledMessagesCog(CogConGruppi, commands.Cog):
             precedente = adesso
         ora = prog.leggi_ora(payload["ora"]) if payload.get("ora") else None
         prossimo = prog.prossimo_giro(precedente, ripeti, adesso, ora, prog.fuso_valido(payload.get("fuso")))
+        # Azione rifatta dopo uno spegnimento a metà: il giro dopo c'è già, non si raddoppia la serie.
+        for a in await scheduler.list_pending_for_guild(guild_id, SCHEDULED_MESSAGE_ACTION_TYPE, limit=200):
+            p = a["payload"]
+            if a["user_id"] == user_id and (p.get("channel_id"), p.get("message"), p.get("ripeti")) == (
+                payload.get("channel_id"), payload.get("message"), payload.get("ripeti")
+            ) and a["execute_at"] > precedente:
+                return a["id"], a["execute_at"]
         nuovo = {**payload, "quando": prossimo.isoformat()}
         nuovo_id = await scheduler.schedule(
             guild_id=guild_id, user_id=user_id, action_type=SCHEDULED_MESSAGE_ACTION_TYPE, execute_at=prossimo, payload=nuovo
@@ -227,6 +235,12 @@ class ScheduledMessagesCog(CogConGruppi, commands.Cog):
             )
             return
 
+        if not utente_puo_scrivere(channel, interaction.user):
+            await interaction.response.send_message(
+                await testo_per(interaction, "canale_utente_non_scrive", canale=channel.mention),
+                ephemeral=True, allowed_mentions=discord.AllowedMentions.none())
+            return
+
         try:
             duration_seconds = parse_duration(duration)
         except ValueError as exc:
@@ -261,7 +275,7 @@ class ScheduledMessagesCog(CogConGruppi, commands.Cog):
         )
 
         await interaction.response.send_message(
-            await testo_per(interaction, "scheduledmes_messaggio_programmato_per_tra_id", mention=channel.mention, v2=format_duration(duration_seconds), action_id=action_id),
+            await testo_per(interaction, "scheduledmes_messaggio_programmato_per_tra_id", mention=channel.mention, v2=format_duration(duration_seconds, await lingua_interazione(interaction)), action_id=action_id),
             ephemeral=True,
         )
 
