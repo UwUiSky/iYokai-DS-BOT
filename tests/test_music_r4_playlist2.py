@@ -11,6 +11,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
+from core.music_settings_logic import MusicSettings
+
 import cogs.music.playlist as modulo
 from cogs.music.playlist import MusicPlaylistCog
 from core.data_registry import REGISTRO
@@ -153,8 +155,13 @@ class _Musica:
         return 3
 
 
+async def _impostazioni_finte(db, guild_id):
+    return MusicSettings()
+
+
 def _cog(musica, repo, repo_server, monkeypatch):
     monkeypatch.setattr(modulo, "music_playlist_repo", repo)
+    monkeypatch.setattr(modulo, "load_music_settings", _impostazioni_finte)
     monkeypatch.setattr(modulo, "music_guild_playlist_repo", repo_server)
     nodi = SimpleNamespace(node_for=lambda chiave: object())
     bot = SimpleNamespace(get_cog=lambda n: musica if n == "MusicCog" else None, music_nodes=nodi)
@@ -280,7 +287,7 @@ async def test_playlist_del_server_carica(repo, repo_server, monkeypatch):
     cog = _cog(musica, repo, repo_server, monkeypatch)
     chiamate = []
 
-    async def _decodifica(nodo, nome, brani):
+    async def _decodifica(nodo, nome, brani, impostazioni=None):
         chiamate.append((nome, [b.encoded for b in brani]))
         return "decodificata"
 

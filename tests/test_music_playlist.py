@@ -11,6 +11,8 @@ import json
 from types import SimpleNamespace
 
 import pytest
+
+from core.music_settings_logic import MusicSettings
 import wavelink
 
 import cogs.music.playlist as modulo
@@ -185,8 +187,13 @@ class _Musica:
         return 3
 
 
+async def _impostazioni_finte(db, guild_id):
+    return MusicSettings()
+
+
 def _cog(musica, repo, monkeypatch):
     monkeypatch.setattr(modulo, "music_playlist_repo", repo)
+    monkeypatch.setattr(modulo, "load_music_settings", _impostazioni_finte)
     bot = SimpleNamespace(get_cog=lambda nome: musica if nome == "MusicCog" else None)
     return MusicPlaylistCog(bot)
 
@@ -220,7 +227,7 @@ async def test_carica_decodifica_sul_nodo_del_worker(repo, monkeypatch):
     cog = _cog(musica, repo, monkeypatch)
     chiamate = []
 
-    async def _decodifica(nodo, nome, brani):
+    async def _decodifica(nodo, nome, brani, impostazioni=None):
         chiamate.append((nodo, nome, [b.encoded for b in brani]))
         return "playlist-decodificata"
 

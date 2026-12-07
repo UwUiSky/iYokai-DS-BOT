@@ -1365,7 +1365,7 @@ class MusicCog(CogConGruppi, commands.Cog):
         from cogs.music.playlist import decodifica_brani
 
         async def cerca(nodo, _nodo_locale):
-            return await decodifica_brani(nodo, "Coda salvata", brani), nodo
+            return await decodifica_brani(nodo, "Coda salvata", brani, impostazioni), nodo
 
         await self.accoda(
             interaction.guild, interaction.user, await testo_per(interaction, "music_player_coda_salvata"), interaction.followup.send,

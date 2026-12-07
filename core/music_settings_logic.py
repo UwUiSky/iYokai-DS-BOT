@@ -150,10 +150,28 @@ def site_not_allowed(query: str, settings: MusicSettings, lingua: str = "it") ->
     testo = query.strip()
     if not testo.lower().startswith(("http://", "https://")):
         return None  # una ricerca per titolo non è un sito
-    host = (urlparse(testo).hostname or "").lower()
-    if any(host == s or host.endswith("." + s) for s in SITI_CONOSCIUTI):
+    if _host_conosciuto(testo):
         return None
     return t("music_sito_non_ammesso", lingua)
+
+
+def _host_conosciuto(indirizzo: str) -> bool:
+    host = (urlparse(indirizzo).hostname or "").lower()
+    return any(host == s or host.endswith("." + s) for s in SITI_CONOSCIUTI)
+
+
+def tracce_di_siti_ammessi(tracce: list, settings: MusicSettings) -> list:
+    """
+    MUS-064: con «solo siti conosciuti» le tracce già decodificate (playlist salvate, coda ripristinata, playlist
+    del server) tengono solo l'`uri` di un sito in elenco. Una traccia senza indirizzo http(s) non è un sito: resta.
+    """
+    if not settings.known_sites_only:
+        return tracce
+    return [
+        t_ for t_ in tracce
+        if not str(getattr(t_, "uri", "") or "").lower().startswith(("http://", "https://"))
+        or _host_conosciuto(str(t_.uri))
+    ]
 
 
 def idle_seconds(settings: MusicSettings) -> int | None:
