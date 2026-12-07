@@ -411,3 +411,10 @@
 - 06/12 · `main` desktop_api.py:310, iyokai_ac_api.py:76,146,162,188 · id enorme nel percorso → 500 · bassa · confermato → aperto
 - 06/12 · `main` log_testi_logic.py:157-170 archivio caso in italiano; editor_embed.html:31, clip.html:23 style in linea bloccato dalla CSP; web_panel_server.py:281 no-store sui rilasci · bassa · confermato → aperto
 - 06/12 · `main` pannello senza controllo blacklist (media); token Desktop di chi è solo con bot marchio; tetto 500 accoppiamenti; menu 250 voci che cancellano; AI/benvenuto senza storico · bassa · plausibile
+- 07/12 · `main` desktop/tornei.py:248 · cambio torneo con registrazione accesa: registra il nuovo torneo senza consenso alla registrazione · alta · confermato → aperto
+- 07/12 · `main` desktop/tornei.py:241 · consenso «tornei» del torneo precedente mai revocato · media · confermato → aperto
+- 07/12 · `main` desktop/gui/pagine/tornei.py:231 · spegnimento moduli con rete e ffmpeg nel filo grafico; errore del servizio salta la revoca · media · confermato → aperto
+- 07/12 · `main` desktop/impostazioni.py:146 · `_salva` non atomico da più fili: impostazioni azzerate · media · confermato → aperto
+- 07/12 · `main` desktop/impostazioni.py:295 · ultima versione vista unica per i canali: prova→stabile = «firma non valida» per sempre · media · confermato → aperto
+- 07/12 · `main` desktop/gui/aggiornamento.py:85 riscarico intero dopo «Più tardi»; pagine/tornei.py:234 tick senza guardia; servizio.py:172 IncompleteRead/JSON non dict; err_bot_non_pronto e altre 10 chiavi mancanti · bassa · confermato → aperto
+- 07/12 · `main` desktop: ascolto senza fine su 403/426, Bearer al nuovo host, scollega solo locale, revoche all'uscita mai mandate, webview senza limiti · bassa/media · plausibile

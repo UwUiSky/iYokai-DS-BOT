@@ -1,11 +1,8 @@
 # Memoria di cacciatore-bug
 
 ## Aggiornata
-06/12/2026 · `main` 0668f43b, caccia pannello web/Desktop (solo lettura): 7 confermati, 5 plausibili; rapporto `rapporti/caccia_pannello.md`, righe in `rapporti/bug.md`, prove nella scratchpad `pannello/`.
-06/12/2026 · `main` 0e4a4c23, caccia utilità/NSFW (solo lettura): 7 confermati, 6 plausibili; rapporto `rapporti/caccia_utilita.md`, righe in `rapporti/bug.md`, prove nella scratchpad `utilita/`.
-06/12/2026 · `main` 02ed2e2d, caccia economia/XP/clan/giochi (solo lettura): 5 confermati, 4 plausibili; rapporto `rapporti/caccia_economia.md`, righe in `rapporti/bug.md`, prove nella scratchpad `economia/`.
-06/12/2026 · `main` 16587570, caccia backup/ripristino/OAuth/marchio (solo lettura): 10 confermati, 6 plausibili; rapporto `rapporti/caccia_backup.md`, righe in `rapporti/bug.md`, prove nella scratchpad `backup/`.
-Cacce 06/12 musica (9b01a42f), moderazione (078a391b), ticket/log (31ef128d): `rapporti/caccia_musica.md`, `caccia_moderazione.md`, `caccia_ticket_log.md`.
+07/12/2026 · `main` 9d79925e, caccia iYokai Desktop (solo lettura): 9 confermati, 5 plausibili; rapporto `rapporti/caccia_desktop.md`, righe in `rapporti/bug.md`, prove nella scratchpad `desktop/`.
+Cacce 06/12 (pannello 0668f43b, utilità, economia, backup, musica, moderazione, ticket/log): `rapporti/caccia_*.md`.
 Giri 16/10–01/11 (r7*, r8*, r9*, r10*, r12*): righe in `rapporti/bug.md`.
 
 ## In corso
@@ -43,8 +40,10 @@ Giri 16/10–01/11 (r7*, r8*, r9*, r10*, r12*): righe in `rapporti/bug.md`.
 - Economia: ogni «azzera» deve coprire TUTTI i posti del denaro (banca, deposito, partite aperte, custodia mercato). Prezzi scontati vs rivendita a prezzo pieno = arbitraggio. Scadenze fisse (900 s) contro giochi che durano di più.
 - Ruoli premio/self-service (giveaway, conteggio): passare da `check_role_assignable` con l'attore vero. Handler dello scheduler che riprogrammano prima di consegnare: CancelledError = serie doppia. Dati condivisi degli script: chi possiede la chiave.
 - Comandi nuovi: lanciare `tests/test_command_translator.py` (descrizioni en-US). Prove fuori da `tests/`: `PYTHONPATH=. pytest -p tests.conftest -c pytest.ini <file>`.
+- Desktop: Python `/home/user/wt-clip-desktop/.venv/bin/python`, `QT_QPA_PLATFORM=offscreen`; finti in `tests/support/tornei_finto.py`, `tests/test_desktop_gui_aggiornamento.py`. Guardare: osservatori dei moduli chiamati nel filo grafico, consenso legato al torneo (cambio torneo), `_salva` da più fili, stato unico tra canali, `http.client.HTTPException` non è OSError.
 
 ## Aperto
+- caccia 07/12 Desktop: registrazione al cambio torneo, consenso vecchio mai revocato, spegnimento nel filo grafico, impostazioni azzerate, canale prova→stabile: aspettano issue e fix.
 - caccia 06/12 pannello: revoca Desktop al riavvio, corpo troncato, CSP form-action, id enormi, archivio in italiano, blacklist nel pannello: aspettano issue e fix.
 - caccia 06/12 utilità: ruolo premio giveaway, compleanno ripetuto, promemoria in canale vietato, serie doppia, dati script senza proprietario, menzioni dei tag: aspettano issue e fix.
 - caccia 06/12 economia: offerta+rivendita, azzera senza banca, evento bloccato, partite >15 min rimborsate, frasi fisse: aspettano issue e fix.
