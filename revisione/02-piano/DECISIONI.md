@@ -2319,3 +2319,22 @@ con le sue opzioni (`DSK-COMANDI`).
   un'**impronta del dispositivo** cifrata nel database. Il bot non vede l'IP da Discord: si prende nella verifica dal sito
   (pagina di verifica del pannello) e dal programma Desktop. Se un account nuovo coincide con un bannato, il ban si estende al nuovo.
 - Tutto dichiarato nell'informativa privacy e accettato nella verifica (niente di nascosto).
+
+## D184 — Secondi account con la sola IP uguale: quarantena, non ban (completa D183), 07/12/2026, risposta dell'owner
+- Stessa **impronta del dispositivo** di un bannato → ban automatico esteso (D183).
+- Stessa **sola IP** → **quarantena** (nessun accesso ai canali, ruolo di quarantena) e avviso ai moderatori con il caso collegato.
+  Decide una persona: un'IP può essere condivisa (famiglia, scuola, locale).
+
+## D185 — Messaggi di chi chiede la cancellazione: storico tenuto con un nome di caso (completa D183), 07/12/2026, risposta dell'owner
+- Lo storico dei messaggi **resta**. Per chi chiede la cancellazione dei dati, l'autore viene sostituito da un nome univoco
+  `ban_<numero>.<caso>` (per i bannati) o un codice di caso equivalente: nome, tag e menzione spariscono, il legame tra i messaggi resta.
+- Il collegamento tra codice e ID Discord lo vede solo l'owner (come per l'IP, D183), per le richieste delle autorità.
+- Punto per l'avvocato: la base giuridica per tenere lo storico (legittimo interesse, sicurezza della comunità).
+
+## D186 — Bot NSFW al lancio con verifica dell'età (completa D-NSFW, #94), 07/12/2026, risposta dell'owner
+- Il bot NSFW **esce al lancio**.
+- Verifica dell'età **sul sito**, prima di aggiungere il bot o di vedere i canali NSFW.
+- Negli Stati che lo chiedono per legge, **verifica con selfie** (stima dell'età) sul sito **prima del setup** nel server.
+  Si usa un servizio esterno di verifica: da scegliere (che non tenga le foto dopo la verifica). Al bot arriva solo «maggiorenne sì/no»
+  e la data della verifica, mai la foto né il documento.
+- Punto per l'avvocato: elenco degli Stati con l'obbligo, conservazione dei dati della verifica.
