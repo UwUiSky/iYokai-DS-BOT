@@ -4,6 +4,7 @@ core/backup_snapshot_worker.py
 Loop settimanale che rifà lo snapshot utenti di ogni server main con un
 backup attivo (membri non bot, verificati se c'è Verify Base). Il primo
 giro aspetta che il bot sia pronto.
+Un calo oltre la metà non sostituisce la lista salvata (nuke, cache vuota al riavvio).
 Funzioni coperte: SPEC §11.10
 """
 
@@ -14,7 +15,7 @@ import logging
 from discord.ext import commands, tasks
 
 from core.bot_ready import attendi_bot_pronto
-from core.backup_snapshot_logic import is_eligible_for_snapshot
+from core.backup_snapshot_logic import is_eligible_for_snapshot, snapshot_da_sostituire
 from core.repositories.backup_repo import backup_repo
 from core.repositories.backup_user_snapshot_repo import backup_user_snapshot_repo
 from core.repositories.verify_repo import verify_repo
@@ -52,6 +53,14 @@ class BackupSnapshotWorker:
                 avatar_url = str(membro.display_avatar.url) if membro.display_avatar else None
                 membri_eleggibili.append((membro.id, str(membro), avatar_url))
 
+        precedenti = await backup_user_snapshot_repo.get_snapshot_count(main_guild_id)
+        if not snapshot_da_sostituire(precedenti, len(membri_eleggibili)):
+            # Dopo un nuke (o con la cache vuota al riavvio) la lista buona vale più di quella nuova.
+            logger.warning(
+                "Snapshot del server %s non sostituito: da %d a %d utenti è un calo troppo grande.",
+                main_guild_id, precedenti, len(membri_eleggibili),
+            )
+            return
         await backup_user_snapshot_repo.save_snapshot(main_guild_id, membri_eleggibili)
         logger.info(
             "Snapshot settimanale completato per il server %s: %d utenti.",
