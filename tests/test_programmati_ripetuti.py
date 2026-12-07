@@ -55,7 +55,9 @@ def test_salta_solo_se_l_ultimo_e_il_nostro():
 
 def _cog(monkeypatch, canale=None):
     c = sm.ScheduledMessagesCog(MagicMock())
-    c.bot.get_guild.return_value = MagicMock(get_channel=lambda _id: canale)
+    membro = MagicMock(spec=discord.Member)
+    membro.guild_permissions = discord.Permissions(mention_everyone=True)
+    c.bot.get_guild.return_value = MagicMock(get_channel=lambda _id: canale, get_member=lambda _id: membro)
     pianifica = AsyncMock(return_value=77)
     monkeypatch.setattr(sm.scheduler, "schedule", pianifica)
     monkeypatch.setattr(sm.scheduler, "list_pending_for_guild", AsyncMock(return_value=[]))

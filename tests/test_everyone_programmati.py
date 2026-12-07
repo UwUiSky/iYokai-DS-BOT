@@ -104,7 +104,7 @@ async def test_con_il_permesso_parte_con_everyone(pronto):
 
 async def test_il_proprietario_non_ha_bisogno_del_permesso(pronto):
     canale = _Canale()
-    await _parte(canale, {}, owner_id=AUTORE)
+    await _parte(canale, {AUTORE: _Membro(_Permessi())}, owner_id=AUTORE)
     assert canale.inviati[0][1].everyone is True
 
 
@@ -121,7 +121,7 @@ async def test_permesso_tolto_prima_dell_invio_parte_senza_menzione(pronto):
 async def test_autore_uscito_dal_server_non_puo(pronto):
     canale = _Canale()
     await _parte(canale, {})
-    assert canale.inviati[0][1].everyone is False
+    assert canale.inviati == []  # #175: chi è uscito non pubblica più, la serie si chiude
 
 
 async def test_tetto_giornaliero_per_server(pronto):
@@ -146,7 +146,7 @@ async def test_invio_fallito_restituisce_il_posto(pronto):
 
 async def test_senza_menzione_non_serve_niente(pronto):
     canale = _Canale()
-    await _parte(canale, {}, testo="ciao a tutti")
+    await _parte(canale, {AUTORE: _Membro(_Permessi())}, testo="ciao a tutti")
     assert canale.inviati[0][1].everyone is False
     assert await pronto.fetchval("SELECT count(*) FROM everyone_invii") == 0
 

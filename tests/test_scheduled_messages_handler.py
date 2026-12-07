@@ -46,6 +46,9 @@ class _FakeGuild:
     def get_channel(self, channel_id: int):
         return self._channel
 
+    def get_member(self, user_id: int):
+        return discord.Member.__new__(discord.Member)  # l'autore è ancora nel server
+
 
 class _FakeBot:
     def __init__(self, guild: _FakeGuild | None) -> None:
