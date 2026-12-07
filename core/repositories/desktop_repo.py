@@ -110,10 +110,19 @@ class DesktopRepository:
         return bool(await self._pool.fetchval("SELECT 1 FROM desktop_tokens WHERE user_id = $1 AND scade_il > now()", user_id))
 
     # ---------------------------------------------------------------- accoppiamento con codice breve
-    async def crea_accoppiamento(self, id_: str, codice_hash: str, token_hash: str, nome: str) -> bool:
-        """Falso se il codice esiste già (si riprova con un altro). Prima toglie quelli scaduti."""
+    async def crea_accoppiamento(self, id_: str, codice_hash: str, token_hash: str, nome: str, massimo: int | None = None) -> bool:
+        """
+        Falso se il codice esiste già (si riprova con un altro). Prima toglie quelli scaduti; con `massimo`,
+        se i codici ancora aperti sono troppi, scarta i più vecchi (pochi indirizzi non bloccano tutti).
+        """
         async with self._pool.acquire() as conn, conn.transaction():
             await conn.execute("DELETE FROM desktop_accoppiamenti WHERE scade_il <= now()")
+            if massimo is not None:
+                await conn.execute(
+                    "DELETE FROM desktop_accoppiamenti WHERE id IN (SELECT id FROM desktop_accoppiamenti "
+                    "WHERE user_id IS NULL ORDER BY created_at DESC, id OFFSET $1)",
+                    max(massimo - 1, 0),
+                )
             try:
                 async with conn.transaction():
                     await conn.execute(
@@ -168,9 +177,6 @@ class DesktopRepository:
             if stato == "revocata":
                 await conn.execute("DELETE FROM desktop_tokens WHERE user_id = $1", user_id)
         return await self.licenza(user_id)
-
-    async def accoppiamenti_aperti(self) -> int:
-        return await self._pool.fetchval("SELECT count(*) FROM desktop_accoppiamenti WHERE scade_il > now() AND user_id IS NULL")
 
     async def nome_dell_accoppiamento(self, codice_hash: str) -> str | None:
         """Il nome che il programma ha dato al dispositivo, se il codice è valido e libero (non lo consuma)."""
