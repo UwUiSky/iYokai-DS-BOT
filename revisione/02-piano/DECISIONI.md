@@ -2380,3 +2380,11 @@ con le sue opzioni (`DSK-COMANDI`).
 - Ogni segnale è un avviso nello storico per admin e moderatori. Ban globale sulla rete iYokai, annunciato dal bot,
   solo con prova certa confermata dallo staff iYokai.
 - Disegno: `ac_driver/docs/DMA_COERENZA.md` §7-8.
+
+## D191 — Laboratorio sulla scheda DMA 35T in prestito, 07/12/2026, proposta dell'owner
+- L'owner mette a disposizione una Artix-7 35T con firmware commerciale di qualità (prestata per la ricerca), con
+  accesso tramite Claude Code sul suo PC.
+- Regole: la scheda non si modifica (solo copie in sola lettura), PC di laboratorio dedicato senza giochi con
+  anticheat, nel repository solo dati di rilevamento, mai il firmware né modi per aggirare altri anticheat.
+- Fasi: A dal lato del PC (scatola nera, confronto col dispositivo vero), B la scheda (flash, bitstream se non
+  cifrato), C prova dei controlli. Piano in `ac_driver/docs/LABORATORIO_DMA.md`.
