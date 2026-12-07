@@ -8891,5 +8891,6 @@
   "nsfw_ricerca_istanza_accesa": "NSFW-Instanz eingeschaltet.",
   "nsfw_ricerca_nessuno": "keine",
   "giveaway_riestrazione_gia_fatta": "Eine andere Neuziehung wurde gerade gemacht: Prüfe die Ankündigung und versuche es bei Bedarf erneut.",
-  "canale_utente_non_scrive": "Du kannst in {canale} nicht schreiben: Du kannst dort nicht im Namen des Servers veröffentlichen."
+  "canale_utente_non_scrive": "Du kannst in {canale} nicht schreiben: Du kannst dort nicht im Namen des Servers veröffentlichen.",
+  "rsk_dep_troppo": "Eine Einlage darf die Obergrenze des Servers nicht überschreiten: höchstens **{tetto}** {moneta}."
 }

@@ -8891,5 +8891,6 @@
   "nsfw_ricerca_istanza_accesa": "NSFW-экземпляр включён.",
   "nsfw_ricerca_nessuno": "нет",
   "giveaway_riestrazione_gia_fatta": "Только что уже сделан другой повторный розыгрыш: проверь объявление и при необходимости повтори.",
-  "canale_utente_non_scrive": "Ты не можешь писать в {canale}: публиковать там от имени сервера нельзя."
+  "canale_utente_non_scrive": "Ты не можешь писать в {canale}: публиковать там от имени сервера нельзя.",
+  "rsk_dep_troppo": "Вклад не может превышать лимит сервера: не более **{tetto}** {moneta}."
 }

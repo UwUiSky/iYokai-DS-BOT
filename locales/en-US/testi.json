@@ -8891,5 +8891,6 @@
   "nsfw_ricerca_istanza_accesa": "NSFW instance turned on.",
   "nsfw_ricerca_nessuno": "none",
   "giveaway_riestrazione_gia_fatta": "Another redraw was just made: check the announcement and try again if needed.",
-  "canale_utente_non_scrive": "You can't write in {canale}: you can't post there on the server's behalf."
+  "canale_utente_non_scrive": "You can't write in {canale}: you can't post there on the server's behalf.",
+  "rsk_dep_troppo": "A deposit can't exceed the server's cap: **{tetto}** {moneta} at most."
 }

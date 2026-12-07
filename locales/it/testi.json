@@ -8891,5 +8891,6 @@
   "nsfw_ricerca_istanza_accesa": "Istanza NSFW accesa.",
   "nsfw_ricerca_nessuno": "nessuno",
   "giveaway_riestrazione_gia_fatta": "Un'altra riestrazione è appena stata fatta: controlla l'annuncio e riprova se serve.",
-  "canale_utente_non_scrive": "Tu non puoi scrivere in {canale}: non puoi pubblicare lì a nome del server."
+  "canale_utente_non_scrive": "Tu non puoi scrivere in {canale}: non puoi pubblicare lì a nome del server.",
+  "rsk_dep_troppo": "Un deposito non può superare il tetto del server: al massimo **{tetto}** {moneta}."
 }

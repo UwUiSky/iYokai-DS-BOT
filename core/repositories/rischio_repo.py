@@ -90,8 +90,9 @@ class RischioRepository:
     # ---------------------------------------------------------------- deposito vincolato (ECO-005)
     async def blocca(self, guild_id: int, user_id: int, importo: int, giorni: int = 7) -> str:
         """
-        Blocca `importo` della banca per `giorni` giorni (un deposito alla volta). «ok», «gia» (ce n'è già uno)
-        o «poche» (la banca non basta). Banca e riga del deposito cambiano nella stessa transazione.
+        Blocca `importo` della banca per `giorni` giorni (un deposito alla volta). «ok», «gia» (ce n'è già uno),
+        «poche» (la banca non basta) o «troppo» (sopra il tetto al saldo del server, D170).
+        Banca e riga del deposito cambiano nella stessa transazione.
         """
         if importo <= 0 or giorni <= 0:
             raise ValueError("Importo o durata non validi.")
@@ -103,6 +104,9 @@ class RischioRepository:
     async def _blocca(self, guild_id: int, user_id: int, importo: int, giorni: int) -> str:
         async with self._pool.acquire() as conn:
             async with conn.transaction():
+                tetto = await conn.fetchval("SELECT NULLIF(tetto_saldo, 0) FROM leveling_settings WHERE guild_id = $1", guild_id)
+                if tetto is not None and importo > tetto:
+                    return "troppo"
                 nuovo = await conn.fetchval(
                     "INSERT INTO economia_depositi (guild_id, user_id, importo, scade_at) "
                     "VALUES ($1, $2, $3, now() + make_interval(days => $4)) ON CONFLICT DO NOTHING RETURNING 1",
@@ -123,6 +127,8 @@ class RischioRepository:
         """
         Ritira il deposito scaduto con l'interesse (alla banca). («ok», totale), («presto», secondi che mancano)
         o («niente», 0). La riga si cancella una volta sola: l'interesse si paga una volta sola.
+        Con il tetto al saldo (D170) l'interesse si ferma quando banca + deposito arrivano al tetto;
+        l'importo versato torna sempre intero.
         """
         async with self._pool.acquire() as conn:
             async with conn.transaction():
@@ -136,7 +142,15 @@ class RischioRepository:
                         guild_id, user_id,
                     )
                     return ("presto", int(resto)) if resto is not None else ("niente", 0)
-                totale = riga["importo"] + riga["importo"] * percentuale // 100
+                interesse = riga["importo"] * percentuale // 100
+                tetto = await conn.fetchval("SELECT NULLIF(tetto_saldo, 0) FROM leveling_settings WHERE guild_id = $1", guild_id)
+                if tetto is not None:
+                    await conn.execute(_RIGA, guild_id, user_id)
+                    banca = await conn.fetchval(
+                        "SELECT banca_total FROM leveling_totals WHERE guild_id = $1 AND user_id = $2 FOR UPDATE", guild_id, user_id
+                    )
+                    interesse = max(0, min(interesse, tetto - banca - riga["importo"]))
+                totale = riga["importo"] + interesse
                 await conn.execute(
                     "INSERT INTO leveling_totals (guild_id, user_id, banca_total) VALUES ($1, $2, $3) "
                     "ON CONFLICT (guild_id, user_id) DO UPDATE SET banca_total = leveling_totals.banca_total + $3",
