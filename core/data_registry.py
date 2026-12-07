@@ -1308,6 +1308,9 @@ REGISTRO: tuple[TabellaDati, ...] = (
        scadenza=Scadenza("creato_il", 180),
        nota="vale negli altri server solo con 3 approvazioni di server, founder e admin diversi in ore diverse (D67); "
             "gli altri server vedono solo il numero, mai nomi, date o metodi (D143); 180 giorni"),
+    _t("ban_vita", "Segno di ban a vita dalla rete iYokai: solo ID, numero, data e motivo (D183)",
+       colonne_utente=("user_id",), utente="conserva", server="conserva", esporta=True,
+       nota="resta anche dopo la cancellazione dei dati e la scadenza delle copie (D183): sicurezza della rete"),
     _t("verify_ip", "IP della verifica web, cifrati: li vede solo il proprietario del bot (mai gli admin, mai i log)",
        colonne_utente=("user_id",), colonna_server="guild_id", utente="cancella", esporta=True,
        escludi_dall_esportazione=("ip_impronta", "ip_cifrato"), conserva_utente_se="motivo IN ('ban', 'kick')",
