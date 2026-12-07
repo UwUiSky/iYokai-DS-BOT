@@ -72,6 +72,12 @@ def test_nessuna_lingua_ha_chiavi_che_l_italiano_non_ha():
         assert sorted(set(ctl._testi(lingua)) - set(it)) == [], lingua
 
 
+def test_nessuna_lingua_ha_chiavi_mancanti_rispetto_all_italiano():
+    it = ctl._testi("it")
+    for lingua in i18n.LINGUE:
+        assert sorted(set(it) - set(ctl._testi(lingua))) == [], lingua
+
+
 def test_il_controllo_conta_mancanti_uguali_e_segnaposto(tmp_path, monkeypatch):
     monkeypatch.setattr(i18n, "CARTELLA_LOCALES", tmp_path)
     for lingua, dati in {

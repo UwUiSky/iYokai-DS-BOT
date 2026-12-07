@@ -9,6 +9,7 @@ Previsione: 7 voci, un commit ciascuno. Smoke da fare dopo il merge.
 - 2 (#175) FATTA: pagina AI del pannello usa `regole.voci_menu` (spenti oltre il 200° restano). Test: test_web_panel_ai.
 - 3 (#165) FATTA: copie PNG in cache a parte (`_png_cache`, tetto 64 MB, chiave SHA), se scartata il verdetto si rifà. Test: test_immagini_pipeline.
 - 4 (#154) FATTA: `close_full_bot` chiama `ferma_tutti_i_giri()`. Test: test_full_tree_chiusura (+ test_alias_servizio che lo usa). I compiti `_prima` citati nell issue non esistono in giro_periodico: nulla da fermare.
+- 5 (#77) FATTA: chiave `ac_spazio_oggetti_presenti` in uk; test `nessuna_lingua_ha_chiavi_mancanti` in test_lingue_struttura.
 
 ## Blocco AU (installazione automatica) — 06/12/2026, ramo feat/auto-installazione, DB iyokai_wauto
 Scheda `.claude/schede/AU_auto_installazione.md`. D161, migrazione 0990 (`bot_valori`). Tutte le 5 voci fatte, un commit ciascuna.
