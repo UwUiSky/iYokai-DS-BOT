@@ -558,5 +558,16 @@
   "err_ac_pezzo_gia_verificato": "Este fragmento ya fue subido y comprobado por el servicio.",
   "err_ac_verifica_non_riuscita": "El servicio no pudo comprobar el fragmento subido. Inténtalo más tarde: no se ha decidido nada.",
   "tornei_match_contro": "Partida en curso: n.º {id}, contra {nome}",
-  "err_impostazioni_illeggibili": "No puedo leer los ajustes: no he cambiado nada."
+  "err_impostazioni_illeggibili": "No puedo leer los ajustes: no he cambiado nada.",
+  "err_bot_non_pronto": "El servicio iYokai se está iniciando: inténtalo de nuevo en un momento.",
+  "err_troppe_connessioni": "Hay demasiadas conexiones abiertas: espera un momento e inténtalo de nuevo.",
+  "err_annullato": "Operación cancelada.",
+  "err_caricamento_in_corso": "Ya hay una subida en curso: espera a que termine.",
+  "err_corpo_non_valido": "El servicio no ha aceptado los datos enviados.",
+  "err_tipo_non_valido": "Este tipo de archivo no está permitido.",
+  "err_social_non_collegato": "Esta red social no está vinculada a tu perfil de iYokai: vincúlala desde el panel.",
+  "err_non_connesso": "Discord no está conectado: abre la aplicación de Discord en el PC.",
+  "err_chiuso_da_discord": "Discord ha cerrado la conexión: vuelve a abrir la aplicación de Discord e inténtalo de nuevo.",
+  "err_risposta_troppo_grande": "La respuesta recibida es demasiado grande: se ha descartado.",
+  "err_anteprima_non_valida": "No se puede mostrar esta vista previa: la dirección no está permitida."
 }

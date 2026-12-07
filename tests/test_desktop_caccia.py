@@ -411,3 +411,54 @@ def test_corpo_d_errore_non_dizionario_non_rompe(corpo):
     with pytest.raises(ErroreServizio) as e:
         s.io()
     assert e.value.stato == 503 and len(e.value.codice) <= 80
+
+
+# ---------------------------------------------------------------- voce 9: ogni codice d'errore che la persona può vedere ha il suo testo
+import ast
+import re
+
+RADICE = Path(__file__).resolve().parent.parent
+PACCHETTO = RADICE / "desktop" / "iyokai_desktop"
+# Codici di programmazione o che la finestra non mostra mai alle persone: restano nel generico.
+SENZA_TESTO_AMMESSI = {
+    "lingua_non_valida", "tema_non_valido", "tasto_non_valido", "risposta_non_trovata", "strumento_mancante", "lettura_fallita", "scrittura_fallita",
+    "appunti_troppo_lunghi", "traduzione_vuota", "accoppiamento_scaduto",
+    "client_id_non_valido", "frame_non_valido", "frame_troppo_grande", "lunghezza_mancante",  # protocollo locale con Discord (ipc.py)
+}
+
+
+def _costanti(nodo) -> set[str]:
+    """I testi fissi di un argomento: `"x"`, oppure i due rami di `"x" if ... else "y"`. Altro (calcolato, f-string) non conta."""
+    if isinstance(nodo, ast.Constant) and isinstance(nodo.value, str):
+        return {nodo.value}
+    if isinstance(nodo, ast.IfExp):
+        return _costanti(nodo.body) | _costanti(nodo.orelse)
+    return set()
+
+
+def _codici_del_client() -> set[str]:
+    codici = set()
+    for percorso in [*PACCHETTO.glob("*.py"), *(PACCHETTO / "gui").rglob("*.py")]:
+        for nodo in ast.walk(ast.parse(percorso.read_text(encoding="utf-8"))):
+            if isinstance(nodo, ast.Call) and isinstance(nodo.func, ast.Name) and nodo.func.id.startswith("Errore") and nodo.args:
+                a = nodo.args[0]
+                codici |= {v for v in _costanti(a) if re.fullmatch(r"[a-z][a-z0-9_]*", v)}
+    return codici
+
+
+def _codici_del_servizio() -> set[str]:
+    testo = (RADICE / "core" / "desktop_api.py").read_text(encoding="utf-8")
+    return set(re.findall(r'_errore\(\d+, "([a-z][a-z0-9_]*)"', testo))
+
+
+def test_ogni_codice_d_errore_mostrato_ha_il_testo_in_italiano():
+    it = json.loads((PACCHETTO / "lingue" / "it.json").read_text(encoding="utf-8"))
+    mancano = sorted(c for c in _codici_del_client() | _codici_del_servizio() if f"err_{c}" not in it and c not in SENZA_TESTO_AMMESSI)
+    assert not mancano, f"codici senza `err_<codice>` in it.json: {mancano}"
+
+
+def test_le_chiavi_err_sono_le_stesse_in_tutte_le_lingue():
+    insiemi = {f.stem: {k for k in json.loads(f.read_text(encoding="utf-8")) if k.startswith("err_")} for f in (PACCHETTO / "lingue").glob("*.json")}
+    it = insiemi["it"]
+    for lingua, chiavi in insiemi.items():
+        assert chiavi == it, f"{lingua}: diverso da it ({sorted(chiavi ^ it)})"

@@ -558,5 +558,16 @@
   "err_ac_pezzo_gia_verificato": "Ce morceau a déjà été envoyé et vérifié par le service.",
   "err_ac_verifica_non_riuscita": "Le service n'a pas pu vérifier le morceau envoyé. Réessaie plus tard : rien n'est décidé.",
   "tornei_match_contro": "Match en cours : n° {id}, contre {nome}",
-  "err_impostazioni_illeggibili": "Impossible de lire les réglages : rien n'a été modifié."
+  "err_impostazioni_illeggibili": "Impossible de lire les réglages : rien n'a été modifié.",
+  "err_bot_non_pronto": "Le service iYokai est en cours de démarrage : réessaie dans un instant.",
+  "err_troppe_connessioni": "Trop de connexions sont ouvertes : attends un instant et réessaie.",
+  "err_annullato": "Opération annulée.",
+  "err_caricamento_in_corso": "Un envoi est déjà en cours : attends qu'il se termine.",
+  "err_corpo_non_valido": "Le service n'a pas accepté les données envoyées.",
+  "err_tipo_non_valido": "Ce type de fichier n'est pas autorisé.",
+  "err_social_non_collegato": "Ce réseau social n'est pas lié à ton profil iYokai : lie-le depuis le panneau.",
+  "err_non_connesso": "Discord n'est pas connecté : ouvre l'application Discord sur ce PC.",
+  "err_chiuso_da_discord": "Discord a fermé la connexion : rouvre l'application Discord et réessaie.",
+  "err_risposta_troppo_grande": "La réponse reçue est trop volumineuse : elle a été ignorée.",
+  "err_anteprima_non_valida": "Cet aperçu ne peut pas être affiché : l'adresse n'est pas autorisée."
 }

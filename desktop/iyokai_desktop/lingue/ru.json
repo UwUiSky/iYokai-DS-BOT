@@ -558,5 +558,16 @@
   "err_ac_pezzo_gia_verificato": "Этот фрагмент уже загружен и проверен сервисом.",
   "err_ac_verifica_non_riuscita": "Сервис не смог проверить загруженный фрагмент. Повторите позже: ничего не решено.",
   "tornei_match_contro": "Идёт матч: № {id}, против {nome}",
-  "err_impostazioni_illeggibili": "Не удаётся прочитать настройки: ничего не изменено."
+  "err_impostazioni_illeggibili": "Не удаётся прочитать настройки: ничего не изменено.",
+  "err_bot_non_pronto": "Сервис iYokai ещё запускается: попробуйте снова чуть позже.",
+  "err_troppe_connessioni": "Открыто слишком много соединений: подождите немного и повторите.",
+  "err_annullato": "Операция отменена.",
+  "err_caricamento_in_corso": "Загрузка уже идёт: дождитесь её окончания.",
+  "err_corpo_non_valido": "Сервис не принял отправленные данные.",
+  "err_tipo_non_valido": "Этот тип файла не разрешён.",
+  "err_social_non_collegato": "Эта соцсеть не привязана к вашему профилю iYokai: привяжите её в панели.",
+  "err_non_connesso": "Нет связи с Discord: откройте приложение Discord на этом ПК.",
+  "err_chiuso_da_discord": "Discord закрыл соединение: откройте приложение Discord заново и повторите.",
+  "err_risposta_troppo_grande": "Полученный ответ слишком большой: он отброшен.",
+  "err_anteprima_non_valida": "Этот предпросмотр показать нельзя: адрес не разрешён."
 }

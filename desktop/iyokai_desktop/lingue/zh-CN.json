@@ -558,5 +558,16 @@
   "err_ac_pezzo_gia_verificato": "该片段已上传并通过服务检查。",
   "err_ac_verifica_non_riuscita": "服务无法检查已上传的片段。请稍后再试：尚未做出任何决定。",
   "tornei_match_contro": "比赛进行中：第 {id} 场，对手 {nome}",
-  "err_impostazioni_illeggibili": "无法读取设置文件：没有做任何更改。"
+  "err_impostazioni_illeggibili": "无法读取设置文件：没有做任何更改。",
+  "err_bot_non_pronto": "iYokai 服务正在启动，请稍后再试。",
+  "err_troppe_connessioni": "打开的连接太多，请稍等片刻后重试。",
+  "err_annullato": "操作已取消。",
+  "err_caricamento_in_corso": "已有上传正在进行，请等待其完成。",
+  "err_corpo_non_valido": "服务没有接受发送的数据。",
+  "err_tipo_non_valido": "不允许使用这种类型的文件。",
+  "err_social_non_collegato": "此社交账号未关联到你的 iYokai 资料，请在面板中关联。",
+  "err_non_connesso": "未连接到 Discord：请在此电脑上打开 Discord 应用。",
+  "err_chiuso_da_discord": "Discord 关闭了连接：请重新打开 Discord 应用后再试。",
+  "err_risposta_troppo_grande": "收到的响应太大，已被丢弃。",
+  "err_anteprima_non_valida": "无法显示此预览：该地址不被允许。"
 }

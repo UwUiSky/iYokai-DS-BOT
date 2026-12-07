@@ -1,7 +1,7 @@
 # Memoria di dev-web
 
 ## In corso
-DK1 (#178, ramo `fix/desktop-caccia`, db `iyokai_wdesk`): voci 1-8 fatte. Prossimo: voce 9 (11 chiavi lingue + test che confronta i codici d'errore usati con le chiavi; usare scratchpad lingua.py).
+DK1 (#178, ramo `fix/desktop-caccia`, db `iyokai_wdesk`): voci 1-9 fatte (9 con test dei codici d'errore vs chiavi). Prossimo: voce 10 (ascolto avvisi: 403/426 fermano e lo dicono), 11, 12, 13, 14.
 WB1 (#177, ramo `fix/pannello-caccia`, db `iyokai_wweb`): voci 1-9 fatte e pubblicate (ultimo commit 3cc98745), smoke da fare, prova in `WEB-CACCIA`. Niente in sospeso; voci 10-12 della caccia stanno in #175.
 
 ## Aggiornata (ultima)
