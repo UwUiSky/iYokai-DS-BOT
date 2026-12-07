@@ -191,7 +191,7 @@ async def test_crea_nome_non_valido(scena):
 @pytest.mark.asyncio
 async def test_pubblica_manda_l_embed_e_ricorda_il_messaggio(scena):
     canale = fake_text_channel(900)
-    canale.permissions_for = MagicMock(return_value=discord.Permissions(send_messages=True, embed_links=True))
+    canale.permissions_for = MagicMock(return_value=discord.Permissions(view_channel=True, send_messages=True, embed_links=True))
     canale.send = AsyncMock(return_value=SimpleNamespace(id=1234))
     i = fake_interaction()
     await scena.pubblica.callback(scena, i, "a", canale)

@@ -8881,5 +8881,6 @@
   "tag_script_dati_altrui": "此数据键由其他标签创建，你无法修改。",
   "nsfw_ricerca_istanza_accesa": "NSFW 实例已开启。",
   "nsfw_ricerca_nessuno": "无",
-  "giveaway_riestrazione_gia_fatta": "刚刚已进行了另一次重新抽取：请查看公告，必要时再试一次。"
+  "giveaway_riestrazione_gia_fatta": "刚刚已进行了另一次重新抽取：请查看公告，必要时再试一次。",
+  "canale_utente_non_scrive": "你无法在 {canale} 发言，因此不能以服务器名义在那里发布。"
 }

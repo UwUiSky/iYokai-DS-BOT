@@ -8881,5 +8881,6 @@
   "tag_script_dati_altrui": "Another tag created this data key: you can't change it.",
   "nsfw_ricerca_istanza_accesa": "NSFW instance turned on.",
   "nsfw_ricerca_nessuno": "none",
-  "giveaway_riestrazione_gia_fatta": "Another redraw was just made: check the announcement and try again if needed."
+  "giveaway_riestrazione_gia_fatta": "Another redraw was just made: check the announcement and try again if needed.",
+  "canale_utente_non_scrive": "You can't write in {canale}: you can't post there on the server's behalf."
 }

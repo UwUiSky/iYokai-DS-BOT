@@ -350,3 +350,60 @@ async def test_estrazione_con_errore_di_rete_non_esclude():
 
     guild.fetch_member = fetch
     assert await estrai_tra_i_presenti(guild, [(1, 1)], 1, random.Random(1)) == [1]
+
+
+# ------------------------------------------------------------------ plausibile: permessi di chi pubblica
+def _canale_senza_permesso_utente():
+    from tests.support.discord_fakes import fake_text_channel
+
+    canale = fake_text_channel(5)
+    canale.permissions_for = MagicMock(
+        side_effect=lambda chi: discord.Permissions.all() if chi.id == 999 else discord.Permissions(view_channel=True))
+    canale.mention = "<#5>"
+    return canale
+
+
+def test_utente_puo_scrivere():
+    from core.embed_builder_logic import utente_puo_scrivere
+
+    canale = _canale_senza_permesso_utente()
+    assert utente_puo_scrivere(canale, fake_member(1)) is False
+    assert utente_puo_scrivere(canale, fake_member(999)) is True
+
+
+@pytest.mark.asyncio
+async def test_embed_programmato_e_sticky_rifiutano_chi_non_puo_scrivere_nel_canale(monkeypatch):
+    import cogs.utility.embed_builder as eb
+    import cogs.utility.scheduled_messages as sm
+    import cogs.utility.sticky_messages as st
+
+    canale = _canale_senza_permesso_utente()
+    guild = fake_guild(1, me=_bot())
+    db = MagicMock()
+    db.is_module_active_for_guild = AsyncMock(return_value=True)
+    for modulo in (eb, sm, st):
+        monkeypatch.setattr(modulo, "db", db)
+    repo_sticky = MagicMock(get_sticky=AsyncMock(return_value=None), set_sticky=AsyncMock())
+    monkeypatch.setattr(st, "sticky_message_repo", repo_sticky)
+    programma = AsyncMock()
+    monkeypatch.setattr(sm.scheduler, "schedule", programma)
+
+    cog = sm.ScheduledMessagesCog(MagicMock())
+    i = fake_interaction(guild=guild, user=fake_member(1))
+    await cog.set_scheduled_message.callback(cog, i, canale, "1h", "ciao")
+    programma.assert_not_awaited()
+    i.response.send_message.assert_awaited_once()
+
+    cog = st.StickyMessagesCog(MagicMock())
+    i = fake_interaction(guild=guild, user=fake_member(1))
+    await cog.set_sticky.callback(cog, i, canale, "ciao", None)
+    repo_sticky.set_sticky.assert_not_awaited()
+    i.response.send_message.assert_awaited_once()
+
+    repo_embed = MagicMock(get=AsyncMock(return_value=SimpleNamespace(data="{}")))
+    monkeypatch.setattr(eb, "saved_embed_repo", repo_embed)
+    cog = eb.EmbedBuilderCog(MagicMock())
+    i = fake_interaction(guild=guild, user=fake_member(1))
+    await cog.pubblica.callback(cog, i, "avviso", canale, None, "classico")
+    repo_embed.get.assert_not_awaited()
+    i.response.send_message.assert_awaited_once()

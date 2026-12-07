@@ -22,6 +22,7 @@ from discord.ext import commands
 from core.admin_mentions_logic import menzioni_ammesse, utente_puo_pingare_ruoli
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.database import db
+from core.embed_builder_logic import utente_puo_scrivere
 from core.i18n import testo_per
 from core.messaggi_auto_logic import MODELLI_FISSI, chiave_modello
 from core.premium import PremiumModule, registry
@@ -153,6 +154,12 @@ class StickyMessagesCog(CogConGruppi, commands.Cog):
                 await testo_per(interaction, "ping_questo_modulo_non_attivo_su"),
                 ephemeral=True,
             )
+            return
+
+        if not utente_puo_scrivere(channel, interaction.user):
+            await interaction.response.send_message(
+                await testo_per(interaction, "canale_utente_non_scrive", canale=channel.mention),
+                ephemeral=True, allowed_mentions=discord.AllowedMentions.none())
             return
 
         ping_ruoli = utente_puo_pingare_ruoli(interaction.user)

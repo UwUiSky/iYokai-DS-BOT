@@ -8881,5 +8881,6 @@
   "tag_script_dati_altrui": "Cette clé de données a été créée par un autre tag : tu ne peux pas la modifier.",
   "nsfw_ricerca_istanza_accesa": "Instance NSFW activée.",
   "nsfw_ricerca_nessuno": "aucun",
-  "giveaway_riestrazione_gia_fatta": "Un autre nouveau tirage vient d'être fait : vérifie l'annonce et réessaie si besoin."
+  "giveaway_riestrazione_gia_fatta": "Un autre nouveau tirage vient d'être fait : vérifie l'annonce et réessaie si besoin.",
+  "canale_utente_non_scrive": "Tu ne peux pas écrire dans {canale} : tu ne peux pas y publier au nom du serveur."
 }

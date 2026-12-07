@@ -33,6 +33,7 @@ def _errore_http(status=403):
 def _bot_con_canale(canale, autore=None):
     guild = fake_guild(guild_id=100)
     guild.get_channel = MagicMock(return_value=canale)
+    guild.get_member = MagicMock(return_value=fake_member(7))
     bot = MagicMock()
     bot.get_guild.return_value = guild
     bot.get_user.return_value = autore
@@ -43,6 +44,7 @@ def _canale(invio=None):
     canale = fake_text_channel(channel_id=500)
     canale.__class__ = discord.TextChannel
     canale.send = AsyncMock(side_effect=invio)
+    canale.permissions_for = MagicMock(return_value=discord.Permissions(view_channel=True, send_messages=True))
     return canale
 
 

@@ -8881,5 +8881,6 @@
   "tag_script_dati_altrui": "Questa chiave di dati l'ha creata un altro tag: non puoi cambiarla.",
   "nsfw_ricerca_istanza_accesa": "Istanza NSFW accesa.",
   "nsfw_ricerca_nessuno": "nessuno",
-  "giveaway_riestrazione_gia_fatta": "Un'altra riestrazione è appena stata fatta: controlla l'annuncio e riprova se serve."
+  "giveaway_riestrazione_gia_fatta": "Un'altra riestrazione è appena stata fatta: controlla l'annuncio e riprova se serve.",
+  "canale_utente_non_scrive": "Tu non puoi scrivere in {canale}: non puoi pubblicare lì a nome del server."
 }

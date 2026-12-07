@@ -8881,5 +8881,6 @@
   "tag_script_dati_altrui": "このデータキーは別のタグが作成したため、変更できません。",
   "nsfw_ricerca_istanza_accesa": "NSFWインスタンスをオンにしました。",
   "nsfw_ricerca_nessuno": "なし",
-  "giveaway_riestrazione_gia_fatta": "別の再抽選がたった今行われました。告知を確認し、必要ならもう一度試してください。"
+  "giveaway_riestrazione_gia_fatta": "別の再抽選がたった今行われました。告知を確認し、必要ならもう一度試してください。",
+  "canale_utente_non_scrive": "{canale} には書き込めないため、サーバーの名前でそこに投稿することはできません。"
 }

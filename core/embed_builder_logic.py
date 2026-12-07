@@ -51,6 +51,12 @@ class DatiEmbed:
     timestamp: bool = False  # data e ora dell'invio nel piede
 
 
+def utente_puo_scrivere(canale, utente) -> bool:
+    """Chi pubblica a nome del server deve poter vedere e scrivere nel canale scelto: non solo il bot."""
+    permessi = canale.permissions_for(utente)
+    return bool(permessi.view_channel and permessi.send_messages)
+
+
 def lunghezza_totale(dati: DatiEmbed) -> int:
     """I caratteri che Discord conta per il tetto di 6000: titolo, descrizione, campi, piede."""
     return (

@@ -8881,5 +8881,6 @@
   "tag_script_dati_altrui": "Esta clave de datos la creó otra etiqueta: no puedes cambiarla.",
   "nsfw_ricerca_istanza_accesa": "Instancia NSFW activada.",
   "nsfw_ricerca_nessuno": "ninguno",
-  "giveaway_riestrazione_gia_fatta": "Acaba de hacerse otro nuevo sorteo: revisa el anuncio y vuelve a intentarlo si hace falta."
+  "giveaway_riestrazione_gia_fatta": "Acaba de hacerse otro nuevo sorteo: revisa el anuncio y vuelve a intentarlo si hace falta.",
+  "canale_utente_non_scrive": "No puedes escribir en {canale}: no puedes publicar allí en nombre del servidor."
 }

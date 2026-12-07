@@ -22,6 +22,7 @@ from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.database import db
 from core.duration_logic import format_duration, parse_duration
 from core.i18n import lingua_interazione, lingua_utente, t, testo_errore, testo_guild, testo_per
+from core.embed_builder_logic import utente_puo_scrivere
 from core import everyone_programmati as everyone
 from core import piani
 from core import channel_router as router
@@ -232,6 +233,12 @@ class ScheduledMessagesCog(CogConGruppi, commands.Cog):
                 await testo_per(interaction, "ping_questo_modulo_non_attivo_su"),
                 ephemeral=True,
             )
+            return
+
+        if not utente_puo_scrivere(channel, interaction.user):
+            await interaction.response.send_message(
+                await testo_per(interaction, "canale_utente_non_scrive", canale=channel.mention),
+                ephemeral=True, allowed_mentions=discord.AllowedMentions.none())
             return
 
         try:

@@ -104,6 +104,9 @@ class _CanaleConMessaggi(discord.TextChannel):
         self.vivi: dict[int, str] = {}
         self._n = 9000
 
+    def permissions_for(self, chi):
+        return discord.Permissions.all()
+
     async def fetch_message(self, message_id: int):
         if message_id not in self.vivi:
             raise discord.NotFound(MagicMock(status=404, reason="x"), "no")
