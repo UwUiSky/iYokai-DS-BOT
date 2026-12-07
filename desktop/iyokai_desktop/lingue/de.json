@@ -557,5 +557,18 @@
   "err_ac_quota_ripiego": "Der Speicher dieses Turniers für Aufnahmen ist voll: sag es den Organisatoren. Die Teile bleiben auf deinem PC.",
   "err_ac_pezzo_gia_verificato": "Dieses Teil wurde vom Dienst schon hochgeladen und geprüft.",
   "err_ac_verifica_non_riuscita": "Der Dienst konnte das hochgeladene Teil nicht prüfen. Versuche es später erneut: nichts ist entschieden.",
-  "tornei_match_contro": "Match läuft: Nr. {id}, gegen {nome}"
+  "tornei_match_contro": "Match läuft: Nr. {id}, gegen {nome}",
+  "err_impostazioni_illeggibili": "Die Einstellungen lassen sich nicht lesen: Es wurde nichts geändert.",
+  "err_bot_non_pronto": "Der iYokai-Dienst startet gerade: Versuche es gleich noch einmal.",
+  "err_troppe_connessioni": "Es sind zu viele Verbindungen offen: Warte einen Moment und versuche es erneut.",
+  "err_annullato": "Vorgang abgebrochen.",
+  "err_caricamento_in_corso": "Es läuft bereits ein Upload: Warte, bis er fertig ist.",
+  "err_corpo_non_valido": "Der Dienst hat die gesendeten Daten nicht akzeptiert.",
+  "err_tipo_non_valido": "Dieser Dateityp ist nicht erlaubt.",
+  "err_social_non_collegato": "Dieses soziale Konto ist nicht mit deinem iYokai-Profil verknüpft: Verknüpfe es im Panel.",
+  "err_non_connesso": "Discord ist nicht verbunden: Öffne die Discord-App auf diesem PC.",
+  "err_chiuso_da_discord": "Discord hat die Verbindung geschlossen: Öffne die Discord-App erneut und versuche es noch einmal.",
+  "err_risposta_troppo_grande": "Die empfangene Antwort ist zu groß: Sie wurde verworfen.",
+  "err_anteprima_non_valida": "Diese Vorschau kann nicht angezeigt werden: Die Adresse ist nicht erlaubt.",
+  "imp_servizio_cambiato": "Adresse gespeichert. Der bisherige Code gilt hier nicht mehr: Verbinde das Programm erneut."
 }

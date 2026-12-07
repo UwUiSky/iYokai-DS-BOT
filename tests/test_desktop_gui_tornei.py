@@ -275,6 +275,34 @@ def test_il_programma_che_si_chiude_spegne_tutto(amb):
     assert amb.t.moduli.attivi() == []
 
 
+def _con_torneo(amb):
+    amb.t.accendi("tornei", 1800)
+    amb.t.tornei_della_persona()
+    amb.t.scegli_torneo(5)
+    amb.t.conferma_torneo("v7")
+
+
+def test_all_uscita_le_revoche_partono(amb):
+    _con_torneo(amb)
+    amb.p.ferma()
+    assert amb.servizio.revocati == [(5, "tornei")] and amb.imp.revoche_in_coda() == []
+
+
+def test_all_uscita_con_il_servizio_lento_non_si_resta_appesi_e_la_revoca_resta_salvata(amb, monkeypatch):
+    import time as tempo
+
+    from desktop.iyokai_desktop.gui.pagine import tornei as pagina
+
+    _con_torneo(amb)
+    monkeypatch.setattr(pagina, "ATTESA_USCITA_S", 0.1)
+    originale = amb.servizio.ac_revoca
+    amb.servizio.ac_revoca = lambda *a: (tempo.sleep(1.0), originale(*a))[1]
+    inizio = tempo.monotonic()
+    amb.p.ferma()
+    assert tempo.monotonic() - inizio < 0.8
+    assert amb.imp.revoche_in_coda() == [(5, "tornei")]  # al prossimo avvio si riprova
+
+
 # ------------------------------------------------------------ codice, documenti del torneo, dashboard
 def test_codice_sbagliato_mostra_l_errore_e_resta_fuori(amb):
     _accendi_tornei(amb)

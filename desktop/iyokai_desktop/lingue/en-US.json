@@ -557,5 +557,18 @@
   "err_ac_quota_ripiego": "This tournament's space for recordings is full: tell the organizers. The pieces stay on your PC.",
   "err_ac_pezzo_gia_verificato": "This piece has already been uploaded and checked by the service.",
   "err_ac_verifica_non_riuscita": "The service could not check the uploaded piece. Try again later: nothing is decided.",
-  "tornei_match_contro": "Match in progress: #{id}, against {nome}"
+  "tornei_match_contro": "Match in progress: #{id}, against {nome}",
+  "err_impostazioni_illeggibili": "I cannot read the settings file: nothing was changed.",
+  "err_bot_non_pronto": "The iYokai service is still starting up: try again in a moment.",
+  "err_troppe_connessioni": "Too many connections are open: wait a moment and try again.",
+  "err_annullato": "Operation cancelled.",
+  "err_caricamento_in_corso": "An upload is already in progress: wait for it to finish.",
+  "err_corpo_non_valido": "The service did not accept the data that was sent.",
+  "err_tipo_non_valido": "This type of file is not allowed.",
+  "err_social_non_collegato": "This social account is not linked to your iYokai profile: link it from the panel.",
+  "err_non_connesso": "Discord is not connected: open the Discord app on this PC.",
+  "err_chiuso_da_discord": "Discord closed the connection: reopen the Discord app and try again.",
+  "err_risposta_troppo_grande": "The reply received is too large: it was discarded.",
+  "err_anteprima_non_valida": "This preview cannot be shown: the address is not allowed.",
+  "imp_servizio_cambiato": "Address saved. The previous code is not valid here: link the program again."
 }

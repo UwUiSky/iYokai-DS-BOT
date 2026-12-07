@@ -88,14 +88,9 @@ class PaginaDispositivi(Pagina):
             self.mostra()
 
     def scollega_questo(self) -> None:
-        """Toglie il dispositivo dall'elenco (se ci riesce) e il codice dal PC."""
-        proprio = next((d for d in self.elenco_dati if d.get("questo")), None)
-        if proprio is None:
-            self._scollega_locale()
-            return
-        self.ctx.esecutore.esegui(
-            lambda: self.ctx.programma.revoca_dispositivo(int(proprio["id"])), lambda _r: self._scollega_locale(), self._errore
-        )
+        """Toglie SEMPRE il dispositivo dal servizio (anche senza elenco in mano) e poi il codice dal PC. Se il servizio non risponde il codice resta."""
+        elenco = list(self.elenco_dati) or None
+        self.ctx.esecutore.esegui(lambda: self.ctx.programma.scollega_questo_dispositivo(elenco), lambda _r: self.scollegato.emit(), self._errore)
 
     def _scollega_locale(self) -> None:
         self.ctx.programma.scollega()

@@ -109,6 +109,31 @@ def pagina_del_pannello(base: str, url: str) -> str:
     return url
 
 
+def origine_del_pannello(base: str) -> str:
+    """`https://host[:porta]/` in minuscolo, o `""` se l'indirizzo del servizio non è un sito https semplice: la vista allora non lascia navigare."""
+    parti = urllib.parse.urlsplit(base or "")
+    if parti.scheme != "https" or not parti.hostname or parti.username or parti.password:
+        return ""
+    return f"https://{parti.netloc.lower()}/"
+
+
+def navigazione_consentita(base: str, url: str) -> bool:
+    """La pagina principale del lettore può andare solo su un indirizzo della stessa origine del pannello (stesso host e porta, https)."""
+    origine = origine_del_pannello(base)
+    if not origine or not isinstance(url, str) or len(url) > 4000:
+        return False
+    parti = urllib.parse.urlsplit(url)
+    return parti.scheme == "https" and not parti.username and not parti.password and f"https://{parti.netloc.lower()}/" == origine
+
+
+def link_esterno_valido(link) -> str | None:
+    """Un link che esce dal pannello e si apre nel browser di sistema: solo https, senza utente, corto, senza caratteri di controllo."""
+    if not isinstance(link, str) or not link or len(link) > 2000 or any(ord(c) < 32 or ord(c) == 127 for c in link):
+        return None
+    parti = urllib.parse.urlsplit(link)
+    return link if parti.scheme == "https" and parti.hostname and not parti.username and not parti.password else None
+
+
 def url_wiki(base: str, percorso: str) -> str | None:
     """La pagina della wiki di un comando nel pannello del servizio («gruppo comando» -> /wiki/gruppo/comando), o None se non è un percorso."""
     parti = percorso.strip().lower().split(" ")
@@ -282,13 +307,24 @@ class Programma:
         self.tornei = Tornei(self)  # modulo Tornei (D166): tutto spento finché la persona non lo accende
 
     # ------------------------------------------------ impostazioni e collegamento
-    def configura(self, servizio: str | None = None, app_id: str | None = None, lingua: str | None = None) -> None:
+    def configura(self, servizio: str | None = None, app_id: str | None = None, lingua: str | None = None) -> bool:
+        """
+        Salva le impostazioni. Con un indirizzo del servizio DIVERSO da quello di prima il codice personale si dimentica: valeva per
+        l'indirizzo vecchio e non deve arrivare al nuovo (si ricollega). Ritorna `True` se il codice è stato tolto.
+        """
+        ricollegare = False
         if servizio:
-            self.imp.imposta_servizio(servizio)
+            prima = self.imp.leggi("servizio")
+            nuovo = indirizzo_valido(servizio)  # un indirizzo non valido esce qui, prima di toccare il codice
+            ricollegare = bool(prima) and str(prima).lower() != nuovo.lower()
+            if ricollegare:
+                self.scollega()  # prima il codice, poi l'indirizzo: se si interrompe tra i due il codice non è mai accanto al nuovo host
+            self.imp.imposta_servizio(nuovo)
         if app_id:
             self.imp.imposta_app_id(app_id)
         if lingua:
             self.imp.imposta_lingua(lingua)
+        return ricollegare
 
     def _base(self) -> str:
         base = self.imp.leggi("servizio")
@@ -318,8 +354,8 @@ class Programma:
         scelte = self.imp.aggiornamenti()
         risposta = self._servizio_di(self._base(), "").versione(scelte["canale"])
         manifesto = aggiornamenti.leggi_manifesto(risposta, scelte["canale"])
-        esito = aggiornamenti.valuta(manifesto, lingua=self.imp.lingua(), ultima_vista=self.imp.ultima_versione_vista(), reinstalla=reinstalla)
-        self.imp.segna_versione_vista(manifesto["versione"])
+        esito = aggiornamenti.valuta(manifesto, lingua=self.imp.lingua(), ultima_vista=self.imp.ultima_versione_vista(scelte["canale"]), reinstalla=reinstalla)
+        self.imp.segna_versione_vista(manifesto["versione"], scelte["canale"])
         return esito
 
     def scarica_aggiornamento(self, esito: aggiornamenti.Esito, avanzamento=None, fermati: Event | None = None) -> Path:
@@ -365,6 +401,22 @@ class Programma:
                 self.imp.salva_codice(codice)
                 return str(esito.get("nome") or nome)
         raise ErroreServizio("annullato")
+
+    def scollega_questo_dispositivo(self, elenco: list[dict] | None = None) -> bool:
+        """
+        Toglie QUESTO dispositivo dal servizio e poi il codice dal PC (da un filo di lavoro: rete). Senza elenco in mano lo chiede al servizio.
+        Se il servizio non risponde il codice resta (il dispositivo sarebbe ancora valido): si riprova. Se il codice è già revocato o
+        manca, non c'è niente da revocare e si toglie solo quello locale.
+        """
+        try:
+            lista = elenco if elenco is not None else self.dispositivi()
+            proprio = next((d for d in lista if d.get("questo")), None)
+            if proprio is not None:
+                self.revoca_dispositivo(int(proprio["id"]))
+        except ErroreServizio as errore:
+            if errore.codice not in ("token_non_valido", "token_revocato", "nessun_codice", "nessun_servizio"):
+                raise
+        return self.scollega()
 
     def scollega(self) -> bool:
         """Toglie il codice da questo PC. Il dispositivo si toglie anche dall'elenco con `revoca_dispositivo`."""
@@ -481,6 +533,11 @@ class Programma:
     def apri_pagina_nel_browser(self, url: str, apri=None) -> bool:
         """Ripiego se il lettore integrato manca: la stessa pagina del pannello nel browser (stesse regole di `pagina_del_pannello`)."""
         return bool((apri or webbrowser.open)(pagina_del_pannello(self._base(), url)))
+
+    def apri_link_esterno(self, link, apri=None) -> bool:
+        """Un link su cui la persona ha cliccato nel lettore e che esce dal pannello: si apre nel browser di sistema (solo https). False se non vale."""
+        valido = link_esterno_valido(link)
+        return bool(valido) and bool((apri or webbrowser.open)(valido))
 
     def apri_link_piattaforma(self, link: str | None, apri=None) -> bool:
         """«Apri su Twitch» / «Apri su Kick»: apre solo il sito della piattaforma. False se il link non è valido."""

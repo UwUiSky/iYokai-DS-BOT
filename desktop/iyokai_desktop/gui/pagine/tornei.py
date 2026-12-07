@@ -14,6 +14,7 @@ Dipende da: tornei.py, moduli.py
 
 from __future__ import annotations
 
+import threading
 from datetime import datetime
 
 from PySide6.QtCore import QTimer, Signal
@@ -27,6 +28,7 @@ from . import Pagina, etichetta
 GIRO_SECONDO_MS = 1000
 GIRO_REGISTRAZIONE_MS = 5000
 GIRO_MATCH_MS = 10_000
+ATTESA_USCITA_S = 5.0  # all'uscita: tempo massimo per fermare ffmpeg e mandare le revoche (il resto resta in coda)
 MB = 1024 * 1024
 
 
@@ -76,6 +78,7 @@ class PaginaTornei(Pagina):
         self._ultimo_testo = ""
         self._consenso: dict | None = None  # il consenso in corso: fase, modulo, documenti, letti, versione
         self._registrazioni: list[dict] = []
+        self._uscendo = False
         self.timer_secondo, self.timer_registrazione, self.timer_match = QTimer(self), QTimer(self), QTimer(self)
         for timer, ms, azione in ((self.timer_secondo, GIRO_SECONDO_MS, self.giro_secondo), (self.timer_registrazione, GIRO_REGISTRAZIONE_MS, self.giro_registrazione),
                                   (self.timer_match, GIRO_MATCH_MS, self.giro_match)):
@@ -226,14 +229,25 @@ class PaginaTornei(Pagina):
     def ferma(self) -> None:
         for timer in (self.timer_secondo, self.timer_registrazione, self.timer_match):
             timer.stop()
+        self._uscendo = True  # la chiusura la fa sotto, con un tempo massimo: non la rimanda anche l'osservatore
         self.tornei.spegni_tutto()  # all'uscita tutto spento; i pezzi già registrati restano sul disco
+        # ffmpeg si ferma e le revoche partono, ma con un tempo massimo: quelle non arrivate restano salvate e ripartono al prossimo avvio
+        lavoro = threading.Thread(target=self._chiudi_uscendo, name="tornei-uscita", daemon=True)
+        lavoro.start()
+        lavoro.join(ATTESA_USCITA_S)
+
+    def _chiudi_uscendo(self) -> None:
+        try:
+            self.tornei.chiudi_pendenti()
+        except Exception:  # noqa: BLE001 - uscendo non c'è nessuno a cui dirlo; le revoche restano in coda
+            pass
 
     def giro_secondo(self) -> None:
         self.tornei.controlla()  # spegne i moduli scaduti (l'osservatore avvisa la persona)
         self.aggiorna_indicatore()
 
     def giro_registrazione(self) -> None:
-        if self.tornei.moduli.attivi():
+        if self.tornei.moduli.attivi() or self.tornei.in_sospeso():
             self.ctx.esecutore.esegui(self.tornei.tick, None, self.ctx.mostra_errore)
 
     def giro_match(self) -> None:
@@ -248,6 +262,8 @@ class PaginaTornei(Pagina):
     def _modulo_spento(self, modulo: str, motivo: str) -> None:
         self.ctx.messaggio.emit(self.ctx.t("tornei_scaduto_msg" if motivo == "scaduto" else "tornei_spento_msg", modulo=self.ctx.t(f"tornei_modulo_{modulo}")))
         self.aggiorna()
+        if not self._uscendo:
+            self.ctx.esecutore.esegui(self.tornei.chiudi_pendenti, None, self.ctx.mostra_errore)  # ffmpeg, impronte e revoche: fuori dal filo grafico
 
     # ------------------------------------------------ testi
     def ritraduci(self) -> None:
@@ -320,8 +336,7 @@ class PaginaTornei(Pagina):
 
     def _premuto(self, nome: str) -> None:
         if self.tornei.moduli.acceso(nome):
-            self.tornei.spegni(nome)  # l'osservatore aggiorna e avvisa
-            self.ctx.esecutore.esegui(self.tornei.revoca_pendenti, None, self.ctx.mostra_errore)  # anche il servizio lo deve sapere
+            self.tornei.spegni(nome)  # l'osservatore aggiorna, avvisa e manda a un filo di lavoro la chiusura e le revoche
             return
         self.tornei.moduli.visto(nome)
         if nome == "tornei":

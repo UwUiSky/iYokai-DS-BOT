@@ -557,5 +557,18 @@
   "err_ac_quota_ripiego": "Lo spazio di questo torneo per le registrazioni è pieno: avvisa gli organizzatori. I pezzi restano sul tuo PC.",
   "err_ac_pezzo_gia_verificato": "Questo pezzo è già stato caricato e controllato dal servizio.",
   "err_ac_verifica_non_riuscita": "Il servizio non è riuscito a controllare il pezzo caricato. Riprova più tardi: niente è deciso.",
-  "tornei_match_contro": "Match in corso: n. {id}, contro {nome}"
+  "tornei_match_contro": "Match in corso: n. {id}, contro {nome}",
+  "err_impostazioni_illeggibili": "Non riesco a leggere le impostazioni: non ho cambiato niente.",
+  "err_bot_non_pronto": "Il servizio iYokai si sta avviando: riprova tra poco.",
+  "err_troppe_connessioni": "Ci sono troppe connessioni aperte: aspetta un momento e riprova.",
+  "err_annullato": "Operazione annullata.",
+  "err_caricamento_in_corso": "C'è già un caricamento in corso: aspetta che finisca.",
+  "err_corpo_non_valido": "Il servizio non ha accettato i dati inviati.",
+  "err_tipo_non_valido": "Questo tipo di file non è ammesso.",
+  "err_social_non_collegato": "Questo social non è collegato al tuo profilo iYokai: collegalo dal pannello.",
+  "err_non_connesso": "Discord non è collegato: apri l'app di Discord sul PC.",
+  "err_chiuso_da_discord": "Discord ha chiuso il collegamento: riapri l'app di Discord e riprova.",
+  "err_risposta_troppo_grande": "La risposta ricevuta è troppo grande: l'ho scartata.",
+  "err_anteprima_non_valida": "Questa anteprima non si può mostrare: l'indirizzo non è ammesso.",
+  "imp_servizio_cambiato": "Indirizzo salvato. Il codice di prima non vale più qui: collega di nuovo il programma."
 }

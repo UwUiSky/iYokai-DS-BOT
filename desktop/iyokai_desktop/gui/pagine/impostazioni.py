@@ -189,9 +189,11 @@ class PaginaImpostazioni(Pagina):
 
     def _salva_collegamento(self) -> None:
         try:
-            self.ctx.programma.configura(servizio=self.servizio.text().strip() or None, app_id=self.app_id.text().strip() or None)
+            ricollegare = self.ctx.programma.configura(servizio=self.servizio.text().strip() or None, app_id=self.app_id.text().strip() or None)
         except ErroreImpostazioni as e:
             self.esito.setText(self.ctx.testo_errore(e))
             return
-        self.esito.setText(self.ctx.t("imp_salvato"))
+        self.esito.setText(self.ctx.t("imp_servizio_cambiato" if ricollegare else "imp_salvato"))
+        if ricollegare:
+            self.ctx.collegamento_cambiato.emit(False)  # il codice vecchio non vale per il nuovo indirizzo: si ricollega
         self.servizio_cambiato.emit()

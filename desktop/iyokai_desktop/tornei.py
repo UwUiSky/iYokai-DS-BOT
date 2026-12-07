@@ -21,6 +21,7 @@ from datetime import datetime, timezone
 from . import clip, moduli as _moduli, tornei_punteggio, tornei_registrazione
 from .clip import ErroreClip
 from .moduli import DURATE_S, ErroreModulo, GestoreModuli
+from .impostazioni import ErroreImpostazioni
 from .servizio import ErroreServizio
 from .tornei_registrazione import Archivio, Registrazione
 
@@ -124,7 +125,11 @@ class Tornei:
         self._diretta_ferma: threading.Event | None = None
         self._diretta_riprova = 0.0
         self._consensi_server: dict[str, int] = {}  # modulo -> torneo con il consenso dato al servizio
-        self._da_revocare: list[tuple[int, str]] = []
+        self._da_revocare: list[tuple[int, str]] = self._coda_salvata()  # anche quelle rimaste dall'ultima volta (uscita prima che partissero)
+        self._revoca_dal: dict[tuple[int, str], float] = {}  # da quando una revoca non riesce: dopo la scadenza massima del consenso si lascia
+        self._lavoro = threading.RLock()  # ffmpeg, impronte, revoche e registrazione: un filo alla volta (mai nel filo grafico)
+        self._chiudi = False  # la registrazione si è spenta: ffmpeg e impronte si chiudono nel filo di lavoro (`chiudi_pendenti`)
+        self._impronte_in_attesa: set[str] = set()  # match con impronte ancora da mandare dopo lo stop
         self.microfono_accettato = False  # di base no: solo se la persona lo sceglie
         self.avversario_id: int | None = None
         self.finale_in_attesa: dict | None = None  # punteggio del gioco arrivato senza sapere chi è l'avversario
@@ -163,27 +168,78 @@ class Tornei:
     def _spento(self, modulo: str, motivo: str) -> None:
         torneo = self._consensi_server.pop(modulo, None)
         if torneo is not None and motivo != "scaduto":
-            self._da_revocare.append((torneo, modulo))  # la persona ha spento: anche il servizio lo deve sapere (`revoca_pendenti`)
+            self._metti_in_coda((torneo, modulo))  # la persona ha spento: anche il servizio lo deve sapere (`revoca_pendenti`)
         if modulo == "registrazione":
-            self.registrazione_ferma()
+            self._chiudi = True  # niente rete né ffmpeg qui (può essere il filo grafico): lo fa `chiudi_pendenti` in un filo di lavoro
         if modulo == "tornei":
             self._ferma_ricevitore()
             self._ferma_diretta()
             self.proposto = self.torneo = None
             self.match, self._classifica, self.avversario_id, self.dettagli = {}, None, None, None
 
+    def _coda_salvata(self) -> list[tuple[int, str]]:
+        try:
+            return list(self.p.imp.revoche_in_coda())
+        except (AttributeError, OSError, ErroreImpostazioni):
+            return []
+
+    def _salva_coda(self) -> None:
+        try:
+            self.p.imp.imposta_revoche_in_coda(self._da_revocare)
+        except (AttributeError, OSError, ErroreImpostazioni):
+            pass  # senza disco la coda vale solo finché il programma è aperto
+
+    def _metti_in_coda(self, voce: tuple[int, str]) -> None:
+        if voce not in self._da_revocare:
+            self._da_revocare.append(voce)
+            self._salva_coda()
+
     def revoca_pendenti(self) -> int:
-        """Dice al servizio che la persona ha spento (rete: da un filo di lavoro). Ritorna quante revoche sono partite."""
+        """
+        Dice al servizio che la persona ha spento (rete: da un filo di lavoro). Ritorna quante revoche sono partite. Se il servizio non
+        risponde (rete, 5xx, 401, 429) la revoca resta in coda e si riprova; la si lascia solo dopo la scadenza massima del consenso.
+        """
         fatte = 0
-        while self._da_revocare:
-            torneo, modulo = self._da_revocare[0]
+        with self._lavoro:
+            while self._da_revocare:
+                voce = self._da_revocare[0]
+                try:
+                    self._servizio().ac_revoca(*voce)
+                except ErroreServizio as errore:
+                    if errore.stato == 0 or errore.stato >= 500 or errore.stato in (401, 429):
+                        dal = self._revoca_dal.setdefault(voce, self._ora())
+                        if self._ora() - dal < CONSENSO_MAX * 60:
+                            break  # si riprova al prossimo giro
+                self._da_revocare.pop(0)
+                self._revoca_dal.pop(voce, None)
+                self._salva_coda()
+                fatte += 1
+        return fatte
+
+    def in_sospeso(self) -> bool:
+        """C'è ancora qualcosa da chiudere o da dire al servizio (per il giro che gira anche a moduli spenti)."""
+        return bool(self._chiudi or self._da_revocare or self._impronte_in_attesa)
+
+    def chiudi_pendenti(self) -> int:
+        """
+        Da un filo di lavoro (mai il grafico): ferma ffmpeg se la registrazione si è spenta, manda le impronte che mancano e le revoche.
+        Un errore del servizio non impedisce le revoche; esce alla fine (la parte non riuscita si riprova al prossimo giro).
+        """
+        errore: Exception | None = None
+        with self._lavoro:
+            if self._chiudi:
+                self._chiudi = False
+                try:
+                    self.registrazione_ferma()
+                except Exception as e:  # noqa: BLE001 - le revoche partono comunque
+                    errore = e
             try:
-                self._servizio().ac_revoca(torneo, modulo)
-            except ErroreServizio as errore:
-                if errore.codice == "rete_non_raggiungibile":
-                    break  # si riprova al prossimo giro; il consenso scade comunque da solo
-            self._da_revocare.pop(0)
-            fatte += 1
+                self._manda_impronte_in_attesa()
+            except Exception as e:  # noqa: BLE001
+                errore = errore or e
+            fatte = self.revoca_pendenti()
+        if errore is not None:
+            raise errore
         return fatte
 
     def controlla(self) -> list[str]:
@@ -242,6 +298,9 @@ class Tornei:
         minuti = min(minuti, CONSENSO_MAX)
         risposta = self._servizio().ac_consenso(torneo["id"], versione, modulo, minuti, False)
         server = epoca(risposta.get("scade_il") if isinstance(risposta, dict) else None)
+        vecchio = self._consensi_server.get(modulo)
+        if vecchio is not None and vecchio != torneo["id"]:
+            self._metti_in_coda((vecchio, modulo))  # il consenso del torneo lasciato non resta acceso sul servizio
         self._consensi_server[modulo] = torneo["id"]
         return min(scadenza_massima, server)
 
@@ -253,6 +312,9 @@ class Tornei:
         if scadenza is None:
             raise ErroreModulo("modulo_spento")
         fine = self._consenso_server("tornei", self.proposto, versione, scadenza)
+        if self.torneo is not None and self.torneo["id"] != self.proposto["id"]:
+            self.moduli.spegni("registrazione")  # il consenso alla registrazione e la scelta del microfono valgono per UN torneo
+            self.microfono_accettato = False
         self._accendi_modulo("tornei", fine, int(fine - self._ora()) + 1)
         self._ferma_diretta()
         self.torneo, self.proposto = self.proposto, None
@@ -432,6 +494,10 @@ class Tornei:
         Parte la registrazione del match (ffmpeg, pezzi sul PC). Il microfono solo se la persona l'ha scelto e l'ha impostato nelle
         clip. Errori: `registrazione_spenta`, `ffmpeg_mancante`, `solo_windows`, `spazio_insufficiente`, `tetto_registrazioni`.
         """
+        with self._lavoro:
+            self._avvia_registrazione(match_id, microfono_accettato)
+
+    def _avvia_registrazione(self, match_id: int, microfono_accettato: bool) -> None:
         if not self.moduli.acceso("registrazione"):
             raise ErroreModulo("registrazione_spenta")
         i = self.p.imp.clip()
@@ -451,24 +517,47 @@ class Tornei:
         )
 
     def registrazione_ferma(self) -> None:
-        if self._registrazione is not None and self._registrazione.match_id:
-            match_id = self._registrazione.match_id
-            self._registrazione.ferma()
-            self._manda_impronte(match_id)
+        with self._lavoro:
+            if self._registrazione is not None and self._registrazione.match_id:
+                match_id = self._registrazione.match_id
+                self._impronte_in_attesa.add(str(match_id))  # se l'invio fallisce si riprova (il processo è comunque fermo)
+                self._registrazione.ferma()
+            self._manda_impronte_in_attesa()
 
     def _manda_impronte(self, match_id: str) -> None:
         tornei_registrazione.invia_impronte(self.archivio(), match_id, self._servizio())
 
+    def _manda_impronte_in_attesa(self) -> None:
+        for match_id in sorted(self._impronte_in_attesa):
+            self._manda_impronte(match_id)
+            manifesto = self.archivio().leggi(match_id)
+            if manifesto is None or all(p.get("impronta_inviata") for p in manifesto["pezzi"]):
+                self._impronte_in_attesa.discard(match_id)
+
     def tick(self) -> None:
-        """Ogni pochi secondi: chiude i pezzi finiti e ne manda le impronte; ogni minuto chiede se il servizio vuole una registrazione."""
-        if self._registrazione is not None and self._registrazione.match_id:
-            self._registrazione.tick()
-            self._manda_impronte(self._registrazione.match_id)
-        if self._da_revocare:
-            self.revoca_pendenti()
-        if self.moduli.acceso("registrazione") and self._ora() - self._ultime_richieste >= INTERVALLO_RICHIESTE_S:
-            self._ultime_richieste = self._ora()
-            self.controlla_richieste()
+        """
+        Ogni pochi secondi: chiude i pezzi finiti e ne manda le impronte; ogni minuto chiede se il servizio vuole una registrazione. Se il giro
+        di prima è ancora in corso (rete lenta) questo salta: mai due fili sulla stessa registrazione, mai la stessa impronta due volte.
+        """
+        if not self._lavoro.acquire(blocking=False):
+            return
+        try:
+            errore = None
+            if self._registrazione is not None and self._registrazione.match_id and not self._chiudi:
+                self._registrazione.tick()
+                self._manda_impronte(self._registrazione.match_id)
+            if self.in_sospeso():
+                try:
+                    self.chiudi_pendenti()
+                except Exception as e:  # noqa: BLE001 - il resto del giro va avanti; l'errore esce alla fine
+                    errore = e
+            if self.moduli.acceso("registrazione") and self._ora() - self._ultime_richieste >= INTERVALLO_RICHIESTE_S:
+                self._ultime_richieste = self._ora()
+                self.controlla_richieste()
+            if errore is not None:
+                raise errore
+        finally:
+            self._lavoro.release()
 
     def controlla_richieste(self) -> int:
         """Per ogni registrazione chiusa e non ancora caricata: c'è una richiesta del servizio? Si ricorda nel manifesto. Ritorna quante."""

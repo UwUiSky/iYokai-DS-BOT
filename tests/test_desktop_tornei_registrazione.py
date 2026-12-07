@@ -407,6 +407,7 @@ def test_la_scadenza_del_modulo_ferma_la_registrazione_ma_i_pezzi_restano(modulo
     _pezzo(t.archivio(), "1", 0), _pezzo(t.archivio(), "1", 1)
     modulo.ora.t += 7200
     assert sorted(t.controlla()) == ["registrazione", "tornei"]
+    t.chiudi_pendenti()  # ffmpeg si ferma nel filo di lavoro, non dove scade il modulo (DK1 voce 3)
     assert not t.registrazione_in_corso() and modulo.lancia.processi[0].vivo is False
     assert len(t.archivio().leggi("1")["pezzi"]) == 2 and (t.archivio().cartella("1") / "pezzo_000001.ts").exists()
 

@@ -557,5 +557,18 @@
   "err_ac_quota_ripiego": "この大会の録画用の容量がいっぱいです。主催者に知らせてください。パートはPCに残ります。",
   "err_ac_pezzo_gia_verificato": "このパートはすでにアップロードされ、サービスが確認済みです。",
   "err_ac_verifica_non_riuscita": "サービスはアップロードされたパートを確認できませんでした。後でもう一度お試しください。何も確定していません。",
-  "tornei_match_contro": "試合中：{id}番、対戦相手 {nome}"
+  "tornei_match_contro": "試合中：{id}番、対戦相手 {nome}",
+  "err_impostazioni_illeggibili": "設定ファイルを読み込めませんでした。何も変更していません。",
+  "err_bot_non_pronto": "iYokaiサービスは起動中です。しばらくしてからもう一度お試しください。",
+  "err_troppe_connessioni": "接続が多すぎます。少し待ってからもう一度お試しください。",
+  "err_annullato": "操作をキャンセルしました。",
+  "err_caricamento_in_corso": "すでにアップロード中です。完了するまでお待ちください。",
+  "err_corpo_non_valido": "サービスが送信されたデータを受け付けませんでした。",
+  "err_tipo_non_valido": "この種類のファイルは使用できません。",
+  "err_social_non_collegato": "このソーシャルアカウントはiYokaiのプロフィールに連携されていません。パネルから連携してください。",
+  "err_non_connesso": "Discordに接続されていません。このPCでDiscordアプリを開いてください。",
+  "err_chiuso_da_discord": "Discordが接続を閉じました。Discordアプリを開き直してもう一度お試しください。",
+  "err_risposta_troppo_grande": "受信した応答が大きすぎるため、破棄しました。",
+  "err_anteprima_non_valida": "このプレビューは表示できません。アドレスが許可されていません。",
+  "imp_servizio_cambiato": "アドレスを保存しました。以前のコードはここでは使えません。プログラムをもう一度連携してください。"
 }

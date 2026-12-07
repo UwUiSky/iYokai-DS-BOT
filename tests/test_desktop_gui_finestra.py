@@ -481,6 +481,37 @@ def test_scollegare_questo_pc_toglie_il_codice_e_riporta_al_collegamento(amb):
     assert amb.mondo.revocati == [2] and amb.imp.codice() is None and amb.f.radice.currentIndex() == 0
 
 
+def test_scollega_questo_pc_senza_elenco_caricato_revoca_comunque_sul_servizio(amb):
+    p = amb.f.pagine["dispositivi"]
+    p.elenco_dati = []  # la rete era giù quando si è aperta la pagina: l'elenco non c'è
+    p.scollega_questo()
+    assert amb.mondo.revocati == [2] and amb.imp.codice() is None and amb.f.radice.currentIndex() == 0
+
+
+def test_scollega_questo_pc_con_servizio_che_non_risponde_tiene_il_codice(amb, monkeypatch):
+    p = amb.f.pagine["dispositivi"]
+    p.elenco_dati = []
+
+    def giu(self):
+        raise ErroreServizio("rete_non_raggiungibile")
+
+    monkeypatch.setattr(Falso, "dispositivi", giu)
+    p.scollega_questo()
+    assert amb.imp.codice() and amb.mondo.revocati == []  # il dispositivo resterebbe valido sul servizio: si riprova
+
+
+def test_scollega_questo_pc_con_codice_gia_revocato_toglie_solo_il_locale(amb, monkeypatch):
+    p = amb.f.pagine["dispositivi"]
+    p.elenco_dati = []
+
+    def revocato(self):
+        raise ErroreServizio("token_revocato", 401)
+
+    monkeypatch.setattr(Falso, "dispositivi", revocato)
+    p.scollega_questo()
+    assert amb.imp.codice() is None
+
+
 # ------------------------------------------------------------ impostazioni
 def test_impostazioni_lingua_tema_non_disturbare_si_salvano(amb):
     p = amb.f.pagine["impostazioni"]
@@ -711,6 +742,23 @@ def test_ascolto_si_ferma_se_il_codice_non_vale_piu(qtbot, amb, monkeypatch):
     with qtbot.waitSignal(ascolto.fallito, timeout=2000) as s:
         ascolto._ciclo()
     assert s.args[0].codice == "token_non_valido"
+
+
+@pytest.mark.parametrize("codice,stato", [("account_bloccato", 403), ("licenza_revocata", 403), ("aggiornamento_richiesto", 426), ("proibito_nuovo", 403)])
+def test_ascolto_si_ferma_e_lo_dice_su_403_e_426(qtbot, amb, monkeypatch, codice, stato):
+    chiamate = []
+
+    def eventi(self, **k):
+        chiamate.append(1)
+        if len(chiamate) >= 3:
+            ascolto.ferma()  # a prova di errore: se non si fermasse da solo il test non resta appeso
+        raise ErroreServizio(codice, stato)
+
+    monkeypatch.setattr(Falso, "eventi", eventi)
+    ascolto = AscoltoAvvisi(amb.programma, attesa_rete=0)
+    with qtbot.waitSignal(ascolto.fallito, timeout=2000) as s:
+        ascolto._ciclo()
+    assert s.args[0].codice == codice and chiamate == [1]  # una richiesta sola, poi più niente ogni 30 secondi
 
 
 def test_ascolto_riprova_se_la_rete_cade(qtbot, amb, monkeypatch):
