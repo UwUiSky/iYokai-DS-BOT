@@ -30,7 +30,7 @@ all'ultima riga di `.claude/memoria/orchestratore.md`. Le decisioni sono in `rev
 | `DK3_desktop_dispositivi.md` | #181 (D179, D181, D182) | dev-web | `feat/desktop-dispositivi` · `wt-dk3` · `iyokai_wdk3` |
 | `L1_lingue_base.md` | #180 parte 1 (D176, D177) | dev-core | `feat/lingue-base` · `wt-l1` · `iyokai_wl1` |
 
-## Giro 2
+## Giro 2 (L2 e AC1 partiti il 07/12 13:15; NS1 dopo la scelta del servizio di verifica)
 - **AC1** (#179, dev-web): codice del driver e del servizio secondo D172, D187-D190. Avvio con Windows durante il
   torneo, registro dall'avvio, coerenza PCIe completa (4 KB per funzione, porta a monte, capacità, funzione
   presente, IOMMU per dispositivo, registri di errore, domande a caso), conteggio SMI e protezioni del firmware,
