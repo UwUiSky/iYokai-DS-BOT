@@ -16,6 +16,7 @@ from dataclasses import dataclass
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
+from core import font_immagini
 from core.leveling_logic import colore_valido
 from core.safe_image import SandboxNonDisponibile, apri_in_sandbox
 
@@ -89,8 +90,8 @@ def _rgb(colore: str) -> tuple[int, int, int]:
     return tuple(int(esadecimale[i : i + 2], 16) for i in (1, 3, 5))  # type: ignore[return-value]
 
 
-def carica_font(dimensione: int) -> ImageFont.ImageFont:
-    for candidato in _FONT_CANDIDATI:
+def _font(percorso: str | None, dimensione: int) -> ImageFont.ImageFont:
+    for candidato in ((percorso,) if percorso else ()) + _FONT_CANDIDATI:
         try:
             return ImageFont.truetype(candidato, dimensione)
         except OSError:
@@ -99,6 +100,11 @@ def carica_font(dimensione: int) -> ImageFont.ImageFont:
         return ImageFont.load_default(size=dimensione)
     except TypeError:  # Pillow prima della 10.1: font fisso
         return ImageFont.load_default()
+
+
+def carica_font(dimensione: int, testo: str | None = None, lingua: str | None = None) -> ImageFont.ImageFont:
+    """Il font per `testo` (D177): Noto per giapponese, coreano, cinese e cirillico, altrimenti quello di base."""
+    return _font(font_immagini.percorso_font(testo, lingua), dimensione)
 
 
 def senza_quadrati(testo: str, font) -> str:
@@ -237,7 +243,7 @@ def render_rank_card(
     x_fine = LARGHEZZA - 44
 
     # Livello e posizione a destra, in alto.
-    f_grande, f_medio, f_piccolo = carica_font(40), carica_font(28), carica_font(22)
+    f_grande, f_medio, f_piccolo = carica_font(40, dati.nome), carica_font(28), carica_font(22)
     livello = f"LIV {_compatto(dati.livello)}"
     draw.text((x_fine, 44), livello, font=f_grande, fill=accento, anchor="ra")
     larghezza_livello = draw.textlength(livello, font=f_grande)
@@ -325,7 +331,7 @@ def render_profile_card(
 
     x_testo = 40 + LATO_AVATAR + 40
     x_fine = LARGHEZZA - 44
-    f_grande, f_medio, f_piccolo = carica_font(40), carica_font(24), carica_font(22)
+    f_grande, f_medio, f_piccolo = carica_font(40, dati.nome), carica_font(24, dati.presentazione), carica_font(22)
 
     livello = f"LIV {_compatto(dati.livello)}"
     draw.text((x_fine, 44), livello, font=f_grande, fill=accento, anchor="ra")
@@ -365,7 +371,7 @@ def render_levelup_card(nome: str, livello: int, avatar_bytes: bytes | None, col
     draw = ImageDraw.Draw(immagine)
     _metti_avatar(immagine, avatar_bytes, tema, accento, (ALTEZZA_LEVELUP - LATO_AVATAR) // 2)
     x_testo = 40 + LATO_AVATAR + 40
-    f_grande, f_medio = carica_font(48), carica_font(28)
+    f_grande, f_medio = carica_font(48), carica_font(28, nome)
     spazio = LARGHEZZA - 44 - x_testo
     nome = taglia_al_largo(draw, senza_quadrati(nome[:MAX_CARATTERI_NOME], f_medio), f_medio, spazio)
     draw.text((x_testo, 26), nome, font=f_medio, fill=tema.testo_secondario)

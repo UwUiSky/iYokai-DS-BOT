@@ -20,6 +20,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+from core import font_immagini
+
 MAX_TESTO = 300
 MIN_TESTO = 20
 PAROLE_MIN, PAROLE_MAX = 8, 25
@@ -58,7 +60,7 @@ def parole_al_minuto(testo: str, secondi: float) -> int:
 def disegna_testo(testo: str) -> bytes:
     """PNG del testo (non selezionabile, quindi niente copia e incolla); righe a 44 caratteri, qualche disturbo."""
     righe = textwrap.wrap(" ".join(testo.split()), 44) or [""]
-    font = ImageFont.load_default(size=30)
+    font = font_immagini.carica(30, testo) or ImageFont.load_default(size=30)
     altezza = 40 + 44 * len(righe)
     img = Image.new("RGB", (900, altezza), (32, 34, 37))
     pen = ImageDraw.Draw(img)

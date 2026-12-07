@@ -102,7 +102,7 @@ def _righe(draw: ImageDraw.ImageDraw, testo: str, font, larghezza: int) -> list[
 def citazione_png(testo: str, autore: str, avatar: bytes | None = None) -> bytes:
     """L'immagine «citazione»: avatar tondo, testo a capo (al massimo 8 righe) e il nome tra trattini."""
     larghezza, margine, lato = 900, 48, 96
-    f_testo, f_autore = carica_font(34), carica_font(26)
+    f_testo, f_autore = carica_font(34, testo), carica_font(26, autore)
     misura = ImageDraw.Draw(Image.new("RGB", (1, 1)))
     pulito = senza_quadrati(re.sub(r"\s+", " ", testo or "").strip()[:MAX_CARATTERI_CITAZIONE], f_testo) or "…"
     righe = _righe(misura, pulito, f_testo, larghezza - 2 * margine)

@@ -43,7 +43,7 @@ def disegna_boss(nome: str, aspetto: str, vita: int, vita_max: int, tema: str | 
     """PNG dell'annuncio (800x300). Testi senza caratteri che il font non sa disegnare."""
     immagine = _sfondo(tema)
     pennello = ImageDraw.Draw(immagine)
-    titolo, corpo, piccolo = carica_font(48), carica_font(22), carica_font(20)
+    titolo, corpo, piccolo = carica_font(48, nome), carica_font(22, aspetto), carica_font(20)
     pennello.text((40, 30), senza_quadrati(nome, titolo)[:30], font=titolo, fill=(255, 255, 255))
     riga_y = 100
     for riga in textwrap.wrap(senza_quadrati(aspetto, corpo), 52)[:4]:
