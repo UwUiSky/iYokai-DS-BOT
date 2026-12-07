@@ -1,7 +1,7 @@
 # Memoria di dev-web
 
 ## In corso
-DK1 (#178, ramo `fix/desktop-caccia`, db `iyokai_wdesk`): voci 1-5 fatte. Prossimo: voce 6 («Più tardi» con installatore pronto non riscarica), poi 7 (test del salto giro; il blocco _lavoro c'è già), 8, 9 (11 chiavi + err_impostazioni_illeggibili già fatta; usare scratchpad lingua.py).
+DK1 (#178, ramo `fix/desktop-caccia`, db `iyokai_wdesk`): voci 1-6 fatte. Prossimo: voce 7 (solo test: il blocco _lavoro di Tornei.tick c'è già, serve il salto del giro e il test), 8, 9.
 WB1 (#177, ramo `fix/pannello-caccia`, db `iyokai_wweb`): voci 1-9 fatte e pubblicate (ultimo commit 3cc98745), smoke da fare, prova in `WEB-CACCIA`. Niente in sospeso; voci 10-12 della caccia stanno in #175.
 
 ## Aggiornata (ultima)

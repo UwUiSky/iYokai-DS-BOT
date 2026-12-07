@@ -11,6 +11,7 @@ Dipende da: contesto.py, libreria.py, aggiornamenti.py
 
 from __future__ import annotations
 
+from pathlib import Path
 from threading import Event
 
 from PySide6.QtCore import QObject, QTimer, Signal
@@ -37,6 +38,7 @@ class BarraAggiornamento(QFrame):
         self.esito = None
         self.modo = "nascosta"  # nascosta, disponibile, obbligatorio, scarico, pronto, danneggiata, firma
         self._percorso = None
+        self._pronto_per: str | None = None  # la versione dell'installatore già scaricato (resta anche dopo «Più tardi»)
         self._manuale = False  # il controllo l'ha chiesto la persona: anche «sei aggiornato» si dice
         self._ripara = False  # «Reinstalla» premuto: appena arriva l'installatore si scarica
         self._fermati = Event()
@@ -172,7 +174,7 @@ class BarraAggiornamento(QFrame):
             self._avanza.cambiato.emit(int(fatti * 100 / max(1, totale)))
 
         def fatto(percorso) -> None:
-            self._percorso = percorso
+            self._percorso, self._pronto_per = percorso, esito.versione
             obbligatorio = esito.stato == "obbligatorio" or precedente == "danneggiata"
             self._imposta("pronto")
             if obbligatorio:
@@ -182,6 +184,9 @@ class BarraAggiornamento(QFrame):
             self._imposta(precedente if precedente != "scarico" else "disponibile")
             self.ctx.mostra_errore(errore)
 
+        if self._percorso is not None and self._pronto_per == esito.versione and Path(self._percorso).is_file():
+            fatto(self._percorso)  # dopo «Più tardi» il file pronto c'è già: non si riscarica
+            return
         self.ctx.esecutore.esegui(lambda: self.ctx.programma.scarica_aggiornamento(esito, avanza, self._fermati), fatto, fallito)
 
     def _installa(self) -> None:

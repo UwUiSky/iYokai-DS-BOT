@@ -195,6 +195,15 @@ class Servizio:
         (`file_non_valido`). `avanzamento(scaricati, totale)`; `fermati` è un Event (`annullato`).
         """
         assert _PERCORSO_RILASCIO.match(percorso) and ".." not in percorso, percorso
+        if destinazione.is_file() and destinazione.stat().st_size == dimensione:
+            h0 = hashlib.sha256()  # già scaricato e controllato (es. «Più tardi»): se dimensione e SHA-256 tornano non si riscarica
+            with open(destinazione, "rb") as f0:
+                for pezzo0 in iter(lambda: f0.read(1024 * 1024), b""):
+                    h0.update(pezzo0)
+            if h0.hexdigest() == sha256:
+                if avanzamento:
+                    avanzamento(dimensione, dimensione)
+                return
         parziale = destinazione.with_name(destinazione.name + ".part")
         url = self.base + "/scarica/" + percorso
         for tentativo in range(2):

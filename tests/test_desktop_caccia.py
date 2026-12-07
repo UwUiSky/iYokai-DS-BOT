@@ -278,3 +278,56 @@ def test_un_rilascio_ritirato_non_blocca_per_sempre(chiavi, tmp_path, monkeypatc
 def test_versione_vista_vecchio_formato_si_ignora(tmp_path):
     (tmp_path / "impostazioni.json").write_text(json.dumps({"ultima_versione_vista": "0.3.0"}))
     assert Impostazioni(tmp_path, None).ultima_versione_vista() is None
+
+
+# ---------------------------------------------------------------- voce 6: «Più tardi» con l'installatore pronto non riscarica
+from tests.test_desktop_aggiornamenti import CORPO, Rete, _scarica  # noqa: E402
+from tests.test_desktop_gui_aggiornamento import _e, mondo  # noqa: E402,F401
+
+
+def test_installatore_gia_scaricato_e_controllato_non_si_riscarica(tmp_path):
+    rete = Rete(CORPO)
+    _scarica(tmp_path, rete)
+    avanzi = []
+    file = _scarica(tmp_path, rete, avanzamento=lambda a, b: avanzi.append((a, b)))
+    assert len(rete.richieste) == 1 and file.read_bytes() == CORPO
+    assert avanzi == [(len(CORPO), len(CORPO))]
+
+
+def test_file_gia_presente_ma_diverso_si_scarica_di_nuovo(tmp_path):
+    rete = Rete(CORPO)
+    file = _scarica(tmp_path, rete)
+    file.write_bytes(b"x" * len(CORPO))  # stessa dimensione, contenuto cambiato
+    _scarica(tmp_path, rete)
+    assert len(rete.richieste) == 2 and file.read_bytes() == CORPO
+
+
+def test_piu_tardi_da_pronto_non_riscarica_al_controllo_successivo(mondo, tmp_path):
+    m = mondo(esito=_e())
+    pronto = tmp_path / "setup.exe"
+    pronto.write_bytes(b"ok")
+
+    def scarica(esito, avanzamento=None, fermati=None):
+        m.p.scaricati.append(esito.versione)
+        return pronto
+
+    m.p.scarica_aggiornamento = scarica
+    m.barra.controlla()
+    assert m.barra.modo == "pronto" and m.p.scaricati == ["0.9.0"]
+    m.barra.secondario.click()  # «Più tardi»
+    m.barra.controlla()  # il controllo delle 6 ore
+    assert m.p.scaricati == ["0.9.0"] and m.barra.modo == "pronto"
+    m.barra.principale.click()
+    assert m.p.installati == [pronto]
+
+
+def test_se_il_file_pronto_sparisce_si_riscarica(mondo, tmp_path):
+    m = mondo(esito=_e())
+    pronto = tmp_path / "setup.exe"
+    pronto.write_bytes(b"ok")
+    m.p.scarica_aggiornamento = lambda esito, avanzamento=None, fermati=None: (m.p.scaricati.append(esito.versione), pronto)[1]
+    m.barra.controlla()
+    m.barra.secondario.click()
+    pronto.unlink()
+    m.barra.controlla()
+    assert m.p.scaricati == ["0.9.0", "0.9.0"]
