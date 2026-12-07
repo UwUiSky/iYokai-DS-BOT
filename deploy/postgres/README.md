@@ -1,8 +1,8 @@
 # PostgreSQL locale per iYokai
 
-Il database gira sulla stessa macchina del bot. Versione consigliata: **PostgreSQL 19**
-(uscita il 19/11/2026). Il bot funziona dalla 14 in su, ma le versioni vecchie escono dal supporto
-(la 14 dal 12/11/2026).
+Il database gira sulla stessa macchina del bot. Versione supportata: **PostgreSQL 16**, quella di
+**Ubuntu 24.04** (D171), provata con `scripts/installa.sh`. Con il repository ufficiale si può usare anche la **19**
+(uscita il 19/11/2026). La 14 non è più supportata (esce dal supporto il 12/11/2026).
 
 La porta resta **solo su localhost**: il database non va mai esposto su Internet.
 

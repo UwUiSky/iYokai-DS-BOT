@@ -11,6 +11,8 @@ Previsione: 7 voci, un commit ciascuno. Smoke da fare dopo il merge.
 - 4 (#154) FATTA: `close_full_bot` chiama `ferma_tutti_i_giri()`. Test: test_full_tree_chiusura (+ test_alias_servizio che lo usa). I compiti `_prima` citati nell issue non esistono in giro_periodico: nulla da fermare.
 - 5 (#77) FATTA: chiave `ac_spazio_oggetti_presenti` in uk; test `nessuna_lingua_ha_chiavi_mancanti` in test_lingue_struttura.
 - 6 (#143) FATTA: youtube-plugin 1.18.2 in lavalink_yml.py e deploy/lavalink/application.yml (note di rilascio: nessuna opzione cambiata per noi; rimosso solo il client TVHTML5EMBEDDED, non lo usiamo). Test: test_music_lavalink_yml.
+- 7 (#161) FATTA: deploy/postgres/README.md dice 16 su Ubuntu 24.04 (D171), niente «dalla 14 in su». Test: test_deploy_postgres_readme.
+- Tutte le 7 voci fatte. Smoke da fare dopo il merge (voce 1: vocali; 2: pannello AI; 3: immagini).
 
 ## Blocco AU (installazione automatica) — 06/12/2026, ramo feat/auto-installazione, DB iyokai_wauto
 Scheda `.claude/schede/AU_auto_installazione.md`. D161, migrazione 0990 (`bot_valori`). Tutte le 5 voci fatte, un commit ciascuna.
