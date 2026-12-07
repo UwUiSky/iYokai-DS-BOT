@@ -2233,3 +2233,80 @@ Il deposito (`/monete conto deposito`) cresceva del 10% senza limite, fuori dal 
 - **Annunci del mercato (#175 voce 2).** `economia_mercato.pagato_min` (migrazione 1006): il prezzo pagato più basso segue i pezzi dall'inventario
   all'annuncio e da lì al compratore, a chi li riprende (ritiro, scadenza) o a chi vince un'offerta, come nel regalo (migrazione 1000).
   Pezzi senza prezzo noto restano senza.
+
+## Risposte dell'owner su D145-D170, 07/12/2026
+Confermate così come sono: **D145, D146, D151, D153, D154, D156, D161, D162, D168**. Le altre cambiano come scritto sotto (D171-D183).
+D170: **nessun tetto del bot** al deposito vincolato (confermato dall'owner). Resta solo il tetto al saldo che un server sceglie da sé (di base spento).
+
+## D171 — Server di produzione: Oracle Always Free ARM con Ubuntu 24.04, 07/12/2026, scelta dell'owner
+`scripts/installa.sh` va provato su Ubuntu 24.04 ARM pulito (passo `AU-INSTALLA`), con PostgreSQL supportato (non il 14, #161).
+
+## D172 — iYokai AC temporaneo e diverso a ogni torneo (cambia D164-D166), 07/12/2026, richiesta dell'owner
+- L'anticheat si accende **solo** in un torneo che lo richiede (regolamento del torneo). Mai fuori da un torneo.
+- Si **scarica a ogni torneo** (servizio, moduli, driver) e **si cancella dal PC** quando un admin o un moderatore chiude il torneo.
+- Ogni scaricamento è **costruito di nuovo**: nomi, disposizione del codice e impronte cambiano, così un bypass fatto sulla versione
+  vecchia non vale sulla nuova. Limite onesto: alza molto il costo, non rende impossibile il bypass (un cheat può agire sul
+  comportamento, non sull'impronta). Il **driver kernel** va firmato da Microsoft a ogni versione: ogni variante del driver passa
+  dall'attestazione (automatizzabile con l'API del Partner Center, ma non istantanea): le varianti del driver si preparano in anticipo
+  per torneo; le parti in spazio utente si ricostruiscono e si firmano (EV in un HSM) a ogni scaricamento.
+- **Consenso valido fino alla chiusura del torneo** (non più 10-480 minuti per l'anticheat e la registrazione del torneo): se il PC si
+  riavvia a torneo aperto, il modulo riparte da solo come prima, senza chiedere di nuovo, con l'indicatore sempre visibile. Il giocatore
+  può sempre revocare (GDPR): revocare = uscire dal torneo, e lo si dice prima di accettare.
+- Restano valide le regole di D164: niente di nascosto, documenti accettati prima, mai decisioni automatiche su una persona.
+
+## D173 — Overlay registrati durante i tornei (cambia D162, D166), 07/12/2026, richiesta dell'owner
+Durante un match di torneo con il modulo `registrazione` acceso la registrazione prende **lo schermo intero con gli overlay** (non solo
+la finestra del gioco). Fuori dai tornei le clip restano come in D162. Scritto nel consenso del modulo («cosa si raccoglie»).
+
+## D174 — Traduzione delle opzioni nuove (completa D147), 07/12/2026, scelta dell'owner
+Le traduzioni le scriviamo noi; per le voci nuove si può usare l'AI gratuita già collegata come aiuto, ma il testo finale entra nei file
+delle lingue e passa i cricchetti (nessuna traduzione fatta al volo mentre il bot gira).
+
+## D175 — Storie del dungeon tradotte (cambia D148), 07/12/2026, scelta dell'owner
+Anche le storie pronte del dungeon vanno in tutte le 10 lingue. Le storie dell'AI seguono la lingua di chi gioca.
+
+## D176 — Motivi e dati salvati: italiano o inglese, con il bottone «Traduci» (cambia D149, D151), 07/12/2026, scelta dell'owner
+Motivi del registro di Discord e dati salvati: in **italiano** nei server in italiano, in **inglese** in tutti gli altri. Dove il bot li
+mostra in un messaggio (log, casi, ticket) c'è il bottone **«Traduci»**, che li mostra nella lingua di chi preme (risposta privata).
+Il registro di Discord non può avere bottoni: lì resta il testo nella lingua decisa sopra.
+
+## D177 — Font per lingua nelle immagini, nomi di gioco e moduli premium tradotti (cambia D150), 07/12/2026, scelta dell'owner
+- Le scritte nelle immagini (rank card, benvenuti, profili) usano un font adatto alla lingua: famiglia **Noto** (licenza OFL, uso
+  commerciale ammesso), con le varianti per giapponese, coreano, cinese e cirillico, scelte in automatico.
+- Nomi di gioco (colture, mobili, simboli) tradotti nella lingua di chi legge; il valore salvato resta una chiave.
+- Dati salvati mostrati nella lingua di chi li guarda dove sono valori noti (stati, tipi, causali): si salvano chiavi, non frasi.
+- Nomi e descrizioni dei moduli premium tradotti nelle 10 lingue.
+
+## D178 — Istruzioni dell'AI in inglese, barzellette in italiano e inglese (cambia D152), 07/12/2026, scelta dell'owner
+- I comandi solo per l'owner restano in italiano.
+- Le istruzioni date all'AI si scrivono in **inglese**, con la richiesta esplicita di rispondere nella lingua di chi ha chiesto.
+- Barzellette e curiosità: almeno **italiano e inglese**; le altre lingue usano l'inglese finché non ci sono le loro.
+- Sito e pannello seguono la stessa lingua, in tutte le lingue del sito.
+
+## D179 — Dispositivi: al massimo 2 Windows e 2 Android a persona (cambia D155, D163), 07/12/2026, scelta dell'owner
+Ogni dispositivo è legato all'account Discord di chi lo usa. Tetto: **2 PC Windows e 2 telefoni Android** per persona (il tetto della
+licenza passa da 3 a questo). Il resto di D155 resta: scadenza a 90 giorni senza uso, ambito staff a parte con conferma, codice breve
+da 5 minuti, DM a ogni nuovo dispositivo.
+
+## D180 — App Android e premium dell'hub (completa D157, D158), 07/12/2026, scelta dell'owner
+- Dopo il Desktop: **app Android** (APK) con le stesse funzioni, **senza** l'anticheat per ora.
+- Hub degli streamer gratis all'inizio; più avanti si decide cosa diventa premium nel rispetto delle regole di Twitch e Kick
+  (per esempio un tetto di canali per server), mai più visione a pagamento.
+
+## D181 — Clip oltre i 100 MB su una piattaforma collegata (completa D159), 07/12/2026, scelta dell'owner
+Sotto il limite di Discord (100 MB, o meno se il server ha un limite più basso) la clip si carica nell'archivio del bot come oggi.
+Sopra, si propone di caricarla su una piattaforma: con l'account del bot o con l'account che la persona ha collegato (connettori di
+D159, da accendere quando le piattaforme approvano), e si manda il link. La copia originale non compressa resta sempre sul PC.
+
+## D182 — «Incolla in Discord» acceso di base (cambia D160), 07/12/2026, scelta dell'owner
+Il programma prepara il comando già scritto nella casella di Discord: appunti, Discord in primo piano, Ctrl+V. Ora è **acceso di base**
+(si spegne nelle Impostazioni). Non preme mai Invio: lo manda la persona. Da provare dal vivo che Discord riconosca il comando incollato
+con le sue opzioni (`DSK-COMANDI`).
+
+## D183 — Ban a vita e contro i secondi account; dati dei messaggi salvati (cambia D169), 07/12/2026, richiesta dell'owner — punti legali da far vedere all'avvocato
+- Chi è bannato resta segnato **a vita** (anche dopo la cancellazione dei dati e dopo la scadenza delle copie a 90 giorni).
+- **Messaggi salvati nelle copie**: restano con l'autore, salvato sia come menzione `<@ID>` sia come nome scritto per esteso.
+- **Secondi account**: si raccolgono l'**indirizzo IP** (lo vede solo l'owner; consegnato solo su richiesta delle autorità) e
+  un'**impronta del dispositivo** cifrata nel database. Il bot non vede l'IP da Discord: si prende nella verifica dal sito
+  (pagina di verifica del pannello) e dal programma Desktop. Se un account nuovo coincide con un bannato, il ban si estende al nuovo.
+- Tutto dichiarato nell'informativa privacy e accettato nella verifica (niente di nascosto).
