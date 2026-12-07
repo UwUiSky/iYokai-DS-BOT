@@ -280,7 +280,10 @@ def build_app(
         in_discord = web_panel_attivita.e_apertura_attivita(request.path, request.query)
         if in_discord:  # solo qui la pagina può stare in un riquadro di Discord
             risposta.headers.pop("X-Frame-Options", None)
+        cache_propria = risposta.headers.get("Cache-Control")  # rilasci, stili: l'handler sa quanto può durare
         risposta.headers.update(intestazioni_radio if in_discord else intestazioni)
+        if cache_propria:
+            risposta.headers["Cache-Control"] = cache_propria
         if request.get(CHIAVE_DOWNLOAD):  # il download tiene le sue intestazioni (attachment, sandbox)
             risposta.headers.update(request[CHIAVE_DOWNLOAD])
         if request.method == "GET" and regole.SCHEDA_TICKET.match(request.path):  # TKT-085: lo script del tempo reale
