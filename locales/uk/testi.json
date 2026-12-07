@@ -8879,5 +8879,6 @@
   "reminders_dm_chiusi_serie_ferma": "Особисті повідомлення закриті: я зупинив повторюване нагадування. Відкрий їх і створи нагадування знову.",
   "tag_script_dati_altrui": "Цей ключ даних створив інший тег: змінити його не можна.",
   "nsfw_ricerca_istanza_accesa": "NSFW-екземпляр увімкнено.",
-  "nsfw_ricerca_nessuno": "немає"
+  "nsfw_ricerca_nessuno": "немає",
+  "giveaway_riestrazione_gia_fatta": "Щойно вже зроблено інше повторне розіграш: перевір оголошення й за потреби повтори."
 }

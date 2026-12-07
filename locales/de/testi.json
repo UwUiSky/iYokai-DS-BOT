@@ -8880,5 +8880,6 @@
   "reminders_dm_chiusi_serie_ferma": "Deine Direktnachrichten sind geschlossen: Ich habe die wiederkehrende Erinnerung gestoppt. Öffne sie und lege die Erinnerung neu an.",
   "tag_script_dati_altrui": "Diesen Datenschlüssel hat ein anderer Tag angelegt: Du kannst ihn nicht ändern.",
   "nsfw_ricerca_istanza_accesa": "NSFW-Instanz eingeschaltet.",
-  "nsfw_ricerca_nessuno": "keine"
+  "nsfw_ricerca_nessuno": "keine",
+  "giveaway_riestrazione_gia_fatta": "Eine andere Neuziehung wurde gerade gemacht: Prüfe die Ankündigung und versuche es bei Bedarf erneut."
 }

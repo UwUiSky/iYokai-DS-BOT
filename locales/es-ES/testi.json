@@ -8880,5 +8880,6 @@
   "reminders_dm_chiusi_serie_ferma": "Tus mensajes privados están cerrados: he detenido el recordatorio que se repite. Ábrelos y vuelve a crear el recordatorio.",
   "tag_script_dati_altrui": "Esta clave de datos la creó otra etiqueta: no puedes cambiarla.",
   "nsfw_ricerca_istanza_accesa": "Instancia NSFW activada.",
-  "nsfw_ricerca_nessuno": "ninguno"
+  "nsfw_ricerca_nessuno": "ninguno",
+  "giveaway_riestrazione_gia_fatta": "Acaba de hacerse otro nuevo sorteo: revisa el anuncio y vuelve a intentarlo si hace falta."
 }

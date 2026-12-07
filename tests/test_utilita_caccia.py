@@ -294,3 +294,21 @@ def test_la_durata_si_scrive_sempre_con_la_lingua(percorso):
 
     codice = (Path(__file__).parent.parent / percorso).read_text(encoding="utf-8")
     assert not re.search(r"format_duration\([^(),]*\)", codice)
+
+
+# ------------------------------------------------------------------ plausibile: riestrazione doppia
+@pytest.mark.asyncio
+async def test_due_riestrazioni_insieme_ne_vale_una_sola(clean_db):
+    from core.repositories.giveaway_repo import GiveawayRepository
+
+    repo = GiveawayRepository(pool_provider=lambda: clean_db)
+    from tests.test_giveaway_extra import _nuovo
+
+    gid = await _nuovo(repo)
+    for uid in (1, 2, 3, 4):
+        await repo.add_entry(gid, uid)
+    await repo.segna_vincitori(gid, [2])
+    letti = await repo.get_vincitori(gid)  # le due riestrazioni leggono lo stesso stato
+    assert await repo.segna_vincitori(gid, [3], vincitori_letti=letti) is True
+    assert await repo.segna_vincitori(gid, [4], vincitori_letti=letti) is False  # la seconda arriva tardi
+    assert await repo.get_vincitori(gid) == [3]

@@ -482,12 +482,15 @@ class GiveawayExtraCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(await testo_per(interaction, "giveaway_non_ancora_finito"), ephemeral=True)
             return
         await interaction.response.defer(ephemeral=True)
+        vincitori_letti = await giveaway_repo.get_vincitori(giveaway.id)
         candidati = await giveaway_repo.get_entries_ripescabili(giveaway.id)
         nuovi = pick_winners_pesati(candidati, giveaway.winners_count, random.Random())
         if not nuovi:
             await interaction.followup.send(await testo_per(interaction, "giveaway_nessuno_da_ripescare"))
             return
-        await giveaway_repo.segna_vincitori(giveaway.id, nuovi)
+        if await giveaway_repo.segna_vincitori(giveaway.id, nuovi, vincitori_letti=vincitori_letti) is False:
+            await interaction.followup.send(await testo_per(interaction, "giveaway_riestrazione_gia_fatta"))
+            return
         from core.giveaway_worker import _canale_del_giveaway, _vista_riepilogo
 
         canale = await _canale_del_giveaway(interaction.guild, giveaway.channel_id)

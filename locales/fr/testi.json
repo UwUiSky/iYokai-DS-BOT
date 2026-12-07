@@ -8880,5 +8880,6 @@
   "reminders_dm_chiusi_serie_ferma": "Tes messages privés sont fermés : j'ai arrêté le rappel qui se répète. Ouvre-les et recrée le rappel.",
   "tag_script_dati_altrui": "Cette clé de données a été créée par un autre tag : tu ne peux pas la modifier.",
   "nsfw_ricerca_istanza_accesa": "Instance NSFW activée.",
-  "nsfw_ricerca_nessuno": "aucun"
+  "nsfw_ricerca_nessuno": "aucun",
+  "giveaway_riestrazione_gia_fatta": "Un autre nouveau tirage vient d'être fait : vérifie l'annonce et réessaie si besoin."
 }

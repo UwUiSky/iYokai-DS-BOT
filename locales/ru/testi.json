@@ -8880,5 +8880,6 @@
   "reminders_dm_chiusi_serie_ferma": "Личные сообщения закрыты: я остановил повторяющееся напоминание. Открой их и создай напоминание заново.",
   "tag_script_dati_altrui": "Этот ключ данных создал другой тег: изменить его нельзя.",
   "nsfw_ricerca_istanza_accesa": "NSFW-экземпляр включён.",
-  "nsfw_ricerca_nessuno": "нет"
+  "nsfw_ricerca_nessuno": "нет",
+  "giveaway_riestrazione_gia_fatta": "Только что уже сделан другой повторный розыгрыш: проверь объявление и при необходимости повтори."
 }

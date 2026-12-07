@@ -385,14 +385,15 @@ async def test_riestrai_solo_su_annuncio_finito_e_ripesca(monkeypatch):
         return_value=SimpleNamespace(id=4, ended=True, winners_count=1, channel_id=500, prize="P", ruolo_premio=None)
     )
     s.repo.get_entries_ripescabili = AsyncMock(return_value=[(7, 1)])
-    s.repo.segna_vincitori = AsyncMock()
+    s.repo.segna_vincitori = AsyncMock(return_value=True)
+    s.repo.get_vincitori = AsyncMock(return_value=[])
     s.repo.get_opzioni = AsyncMock(return_value=GiveawayOpzioni(guild_id=1))
     chiamato = AsyncMock()
     monkeypatch.setattr(modulo, "concludi", chiamato)
     monkeypatch.setattr("core.giveaway_worker._canale_del_giveaway", AsyncMock(return_value=MagicMock()))
     i = fake_interaction(guild=s.guild)
     await s.cog.menu_riestrai(i, messaggio)
-    s.repo.segna_vincitori.assert_awaited_once_with(4, [7])
+    s.repo.segna_vincitori.assert_awaited_once_with(4, [7], vincitori_letti=[])
     assert chiamato.await_args.kwargs["riestrazione"] is True
 
 
