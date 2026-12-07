@@ -4,6 +4,7 @@
 24/11/2026 · ramo `feat/r5bkp4` · DB `iyokai_wbkp4` · migrazioni 0950–0951 usate (0952–0959 libere)
 
 ## In corso
+GIRO P2_175 (#175, ramo fix/backup-plausibili, DB iyokai_wbkp, migrazione 1003 usata): voce 1 (mirror, cancellazioni/modifiche) fatta. PROSSIMO: voce 2 (snapshot, `backup_user_snapshot_repo.py:78`, `backup_snapshot_worker.py:93`), poi 3, 4, 5. Scheda `.claude/schede/P2_175_backup.md`.
 GIRO BK1 (#173, ramo fix/backup-caccia, DB iyokai_wbak, migrazione 0999 usata): voci 1-9 fatte e pubblicate. Voce 10 SCRITTA ma NON ancora committata: registro (anonimizza_json, scadenza), forget_user_service, web_panel_logic, leggi_chat autore_id, D169, .env.example, tests/test_backup_dati_personali.py. PROSSIMO: far passare test_data_registry/test_forget_user/test_retention*/test_panel_proprietario/test_backup_chat, poi commit+push, VERIFICA_LIVE (BKP-CACCIA), REGISTRO_RISOLTE, rapporto della scheda `.claude/schede/BK1_caccia_backup.md`. Commit+push dopo ogni voce.
 Giro r3bkp chiuso (BKP-022/023/040, D130): restano la prova live (VERIFICA_LIVE «giro r3bkp») e la revisione del cacciatore-bug.
 Giro r10 chiuso: tutte le voci SPEC §11 `[x]` (11.1–11.17). Da fare dopo, in quest'ordine:
