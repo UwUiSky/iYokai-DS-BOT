@@ -289,6 +289,15 @@ class RestoreOAuthRepository:
             STATUS_ACTIVE,
         )
 
+    async def segna_rientrato(self, source_guild_id: int, user_id: int) -> None:
+        """È rientrato nel server principale: l'uscita volontaria non vale più."""
+        await self._pool.execute(
+            "UPDATE restore_oauth_tokens SET left_at = NULL "
+            "WHERE source_guild_id = $1 AND user_id = $2 AND left_at IS NOT NULL",
+            source_guild_id,
+            user_id,
+        )
+
     async def mark_kicked(self, source_guild_id: int, user_id: int) -> None:
         await self._pool.execute(
             "UPDATE restore_oauth_tokens SET status = $3 "

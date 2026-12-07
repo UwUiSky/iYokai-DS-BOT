@@ -261,6 +261,52 @@ async def test_restore_users_con_token_attivo_fa_auto_join(database, monkeypatch
 
 
 @pytest.mark.asyncio
+async def test_restore_users_chi_e_uscito_da_solo_non_si_rimette_dentro(database, monkeypatch):
+    """#175 voce 15: l'uscita volontaria vale più del token ancora valido; chi rientra torna ripristinabile."""
+    snapshot_repo, oauth_repo, _verify, backup_repo_test = _patch_repos(monkeypatch, database)
+    import cogs.utility.restore as restore_module
+
+    monkeypatch.setattr(restore_module, "db", database)
+    await backup_repo_test.define_main(100)
+    await backup_repo_test.define_backup(100, 200)
+    await snapshot_repo.save_snapshot(100, [(1, "Utente1", None)])
+    await _consenso(database, 100, [1])
+    await oauth_repo.save_token(100, 1, "access-vero", "refresh", datetime.now(timezone.utc) + timedelta(days=7))
+    await oauth_repo.mark_left_voluntarily(100, 1)
+
+    chiamate_join = []
+
+    class _FakeOrchestrator:
+        async def join_user_via_oauth(self, **kwargs):
+            chiamate_join.append(kwargs)
+            return True
+
+        async def assign_role(self, **kwargs):
+            return True
+
+    monkeypatch.setattr(restore_module, "restore_orchestrator", _FakeOrchestrator())
+    utente = _FakeUser(1)
+    cog = RestoreCog(bot=_FakeBot({1: utente}))
+    interaction = _FakeInteraction(guild_id=200)
+
+    await cog.restore_users.callback(cog, interaction, "100")
+
+    assert chiamate_join == []
+    assert utente.messaggi_ricevuti == []
+    assert "usciti da soli dal server principale: 1" in interaction.followup.sent_messages[0][0]
+
+    # rientra nel server principale: di nuovo ripristinabile
+    class _Membro:
+        id = 1
+        guild = type("G", (), {"id": 100})()
+
+    await cog.on_member_join(_Membro())
+    interaction2 = _FakeInteraction(guild_id=200)
+    await cog.restore_users.callback(cog, interaction2, "100")
+    assert len(chiamate_join) == 1
+
+
+@pytest.mark.asyncio
 async def test_restore_users_senza_token_manda_dm_di_autorizzazione(database, monkeypatch):
     snapshot_repo, _oauth, _verify, backup_repo_test = _patch_repos(monkeypatch, database)
     import cogs.utility.restore as restore_module

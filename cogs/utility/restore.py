@@ -41,7 +41,7 @@ from core.i18n import t, testo_guild, testo_per
 from core.oauth_crypto import OAuthEncryptionNotConfigured
 from core.repositories.backup_repo import backup_repo
 from core.repositories.backup_user_snapshot_repo import backup_user_snapshot_repo
-from core.repositories.restore_oauth_repo import STATUS_BANNED_BLACKLISTED, restore_oauth_repo
+from core.repositories.restore_oauth_repo import STATUS_ACTIVE, STATUS_BANNED_BLACKLISTED, restore_oauth_repo
 from core.repositories.verify_repo import verify_repo
 from core.restore_batch_logic import (
     ACTION_AUTO_JOIN,
@@ -283,6 +283,7 @@ class RestoreCog(CogConGruppi, commands.Cog):
             "rimandati": 0,
             "gia_contattati": 0,
             "senza_consenso": 0,
+            "usciti_da_soli": 0,
             "invito_mancante": 0,
             "ruolo_non_assegnato": 0,
         }
@@ -298,6 +299,10 @@ class RestoreCog(CogConGruppi, commands.Cog):
                 # Mai un permesso a rientrare: un bannato resta saltato, gli altri si trattano
                 # come senza token (nuovo consenso).
                 contatori["illeggibili"] += 1
+            if token is not None and token.left_at is not None and token.status == STATUS_ACTIVE and not bannato:
+                # È uscito da solo dal server principale: non lo si rimette dentro e non lo si contatta.
+                contatori["usciti_da_soli"] += 1
+                continue
             try:
                 token = await self._rinnova_se_serve(source_guild_id, entry.user_id, token)
             except LimiteDiFrequenza:
@@ -406,6 +411,8 @@ class RestoreCog(CogConGruppi, commands.Cog):
         )
         if contatori["invito_mancante"]:
             riepilogo += await testo_per(interaction, "restore_riepilogo_invito_mancante", n=contatori["invito_mancante"])
+        if contatori["usciti_da_soli"]:
+            riepilogo += await testo_per(interaction, "restore_riepilogo_usciti_da_soli", n=contatori["usciti_da_soli"])
         if contatori["ruolo_non_assegnato"]:
             riepilogo += await testo_per(interaction, "restore_riepilogo_ruolo", n=contatori["ruolo_non_assegnato"])
         await self._manda_riepilogo(interaction, riepilogo)
@@ -533,6 +540,7 @@ class RestoreCog(CogConGruppi, commands.Cog):
     @commands.Cog.listener()
     async def on_member_join(self, member: discord.Member) -> None:
         try:
+            await restore_oauth_repo.segna_rientrato(member.guild.id, member.id)
             token = await restore_oauth_repo.get_token(member.guild.id, member.id)
         except OAuthEncryptionNotConfigured:
             return
