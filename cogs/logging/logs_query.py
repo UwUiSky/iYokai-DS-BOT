@@ -16,15 +16,17 @@ resta vuota per quel server) — non serve bloccare il comando stesso,
 che a differenza dei listener non ha nessun costo continuo.
 
 Limiti: ogni voce è tagliata e l'elenco si ferma a 4000 caratteri
-(descrizione di un embed: 4096); l'export è diviso in più file, ognuno
-sotto i 10 MiB.
+(descrizione di un embed: 4096); l'export legge a pagine, è diviso in al
+massimo 10 file sotto gli 8 MiB e, dopo 14 minuti, passa al DM (token da 15).
 """
 
 from __future__ import annotations
 
+import asyncio
 import io
 import json
 import logging
+import time
 from datetime import datetime, timedelta, timezone
 
 import discord
@@ -67,6 +69,11 @@ async def _etichetta_periodo(interaction: discord.Interaction, giorni: int | Non
 # Un file allegato deve restare sotto i 10 MiB (LIM-55). Ci fermiamo a
 # 8 per lasciare margine al resto della richiesta.
 MAX_EXPORT_FILE_BYTES = 8 * 1024 * 1024
+# Plausibile #9 (#175): al massimo 10 file (80 MiB); eventi letti a pagine.
+MAX_EXPORT_FILES = 10
+PAGINA_EXPORT = 2000
+# Il token di un'interazione dura 15 minuti: oltre i 14 si passa al DM.
+SCADENZA_TOKEN_SECONDI = 14 * 60
 # Server con un /admin-log archivio-canale in corso (uno alla volta per server).
 _archivi_in_corso: set[int] = set()
 
@@ -103,6 +110,55 @@ def _format_entries(entries: list[EventLogEntry], lingua: str = "it") -> str:
     if escluse:
         testo += t("log_query_altre_voci", lingua, n=escluse)
     return testo
+
+
+def _parti_extra_probabili(totale_eventi: int) -> bool:
+    """Prima stima: con meno di 2000 eventi basta un file, e si chiama «completo»."""
+    return totale_eventi > PAGINA_EXPORT
+
+
+async def _parti_export(guild_id: int):
+    """
+    I file dell'export, uno alla volta: legge a pagine dal database e chiude
+    un file quando arriva al peso massimo. Il JSON si prepara fuori dal ciclo
+    principale. Niente resta in memoria oltre il file in corso.
+    """
+    voci: list[bytes] = []
+    peso = 2
+
+    def prepara(pagina) -> list[bytes]:
+        return [
+            json.dumps(
+                {
+                    "id": e.id,
+                    "event_type": e.event_type,
+                    "actor_id": e.actor_id,
+                    "target_user_id": e.target_user_id,
+                    "channel_id": e.channel_id,
+                    "role_id": e.role_id,
+                    "case_number": e.case_number,
+                    "details": e.details,
+                    "created_at": e.created_at.isoformat(),
+                },
+                ensure_ascii=False,
+                indent=2,
+            ).encode("utf-8")
+            for e in pagina
+        ]
+
+    def chiudi() -> bytes:
+        return b"[\n" + b",\n".join(voci) + b"\n]"
+
+    async for pagina in event_log_repo.pagine_export(guild_id, PAGINA_EXPORT):
+        for voce in await asyncio.to_thread(prepara, pagina):
+            peso_voce = len(voce) + 2
+            if voci and peso + peso_voce + 2 > MAX_EXPORT_FILE_BYTES:
+                yield chiudi()
+                voci, peso = [], 2
+            voci.append(voce)
+            peso += peso_voce
+    if voci or peso == 2:
+        yield chiudi()
 
 
 def split_export(events: list[dict], max_bytes: int) -> list[bytes]:
@@ -277,43 +333,66 @@ class LogsQueryCog(CogConGruppi, commands.Cog):
 
         await interaction.response.defer(ephemeral=True)
 
-        eventi = await event_log_repo.export_events(guild.id)
-        payload = [
-            {
-                "id": e.id,
-                "event_type": e.event_type,
-                "actor_id": e.actor_id,
-                "target_user_id": e.target_user_id,
-                "channel_id": e.channel_id,
-                "role_id": e.role_id,
-                "case_number": e.case_number,
-                "details": e.details,
-                "created_at": e.created_at.isoformat(),
-            }
-            for e in eventi
-        ]
-        parti = split_export(payload, MAX_EXPORT_FILE_BYTES)
-        totale = len(parti)
         lingua = await lingua_interazione(interaction)
+        totale_eventi = await event_log_repo.conta_export(guild.id)
+        inizio = time.monotonic()
+        inviati = 0
+        in_dm = False
+        tagliato = False
         try:
-            for numero, parte in enumerate(parti, start=1):
-                if totale == 1:
+            async for parte in _parti_export(guild.id):
+                if inviati >= MAX_EXPORT_FILES:
+                    tagliato = True
+                    break
+                inviati += 1
+                nome = f"event_log_{guild.id}_parte_{inviati}.json"
+                testo = t("log_query_export_file_n", lingua, n=totale_eventi, numero=inviati)
+                if inviati == 1 and not _parti_extra_probabili(totale_eventi):
                     nome = f"event_log_{guild.id}.json"
-                    testo = t("log_query_export_completo", lingua, n=len(eventi))
+                    testo = t("log_query_export_completo", lingua, n=totale_eventi)
+                # Il token dura 15 minuti: oltre la scadenza i file vanno in DM.
+                if not in_dm and time.monotonic() - inizio > SCADENZA_TOKEN_SECONDI:
+                    in_dm = True
+                file = discord.File(io.BytesIO(parte), filename=nome)
+                if in_dm:
+                    await interaction.user.send(testo, file=file)
                 else:
-                    nome = f"event_log_{guild.id}_parte_{numero}_di_{totale}.json"
-                    testo = t("log_query_export_file", lingua, n=len(eventi), numero=numero, totale=totale)
-                await interaction.followup.send(
-                    testo,
-                    file=discord.File(io.BytesIO(parte), filename=nome),
-                    ephemeral=True,
-                )
+                    await interaction.followup.send(testo, file=file, ephemeral=True)
+            if tagliato:
+                await self._avviso_export(interaction, in_dm, t("log_query_export_tagliato", lingua, n=MAX_EXPORT_FILES))
+        except discord.Forbidden:
+            if in_dm:
+                await self._avviso_canale(interaction, t("log_query_export_dm_chiusi", lingua))
+            else:
+                logger.warning("Export dei log non inviato (server %s): permesso negato", guild.id)
         except discord.HTTPException as errore:
             logger.warning("Export dei log non inviato (server %s): %s", guild.id, errore)
-            await interaction.followup.send(
-                await testo_per(interaction, "logsquery_non_sono_riuscito_inviare_il"),
-                ephemeral=True,
+            await self._avviso_export(
+                interaction, in_dm, await testo_per(interaction, "logsquery_non_sono_riuscito_inviare_il")
             )
+
+    async def _avviso_export(self, interaction: discord.Interaction, in_dm: bool, testo: str) -> None:
+        """Messaggio finale: col token finché vale, altrimenti in DM."""
+        if not in_dm:
+            await interaction.followup.send(testo, ephemeral=True)
+            return
+        try:
+            await interaction.user.send(testo)
+        except discord.HTTPException:
+            await self._avviso_canale(interaction, testo)
+
+    async def _avviso_canale(self, interaction: discord.Interaction, testo: str) -> None:
+        """Ultima via a token scaduto: un messaggio normale nel canale, senza file e senza menzioni di massa."""
+        canale = interaction.channel
+        if canale is None:
+            return
+        try:
+            await canale.send(
+                f"{interaction.user.mention} {testo}"[:2000],
+                allowed_mentions=discord.AllowedMentions(everyone=False, roles=False, users=[interaction.user]),
+            )
+        except discord.HTTPException:
+            logger.warning("Avviso dell'export non recapitato nel canale")
 
 
     @comando_di_gruppo(

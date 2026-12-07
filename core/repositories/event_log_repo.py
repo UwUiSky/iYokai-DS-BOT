@@ -233,6 +233,41 @@ class EventLogRepository:
             )
         return [self._row_to_entry(r) for r in rows]
 
+    async def conta_export(self, guild_id: int) -> int:
+        """Quanti eventi ha il server (per il messaggio dell'export)."""
+        return int(await self._pool.fetchval("SELECT COUNT(*) FROM event_log WHERE guild_id = $1", guild_id))
+
+    async def pagine_export(self, guild_id: int, dimensione: int = 2000):
+        """
+        Gli eventi di un server a pagine, dal più vecchio (cursore su
+        created_at e id): l'export non tiene mai tutto in memoria.
+        """
+        dimensione = max(1, min(int(dimensione), 5000))
+        dopo_data = None
+        dopo_id = 0
+        while True:
+            if dopo_data is None:
+                rows = await self._pool.fetch(
+                    "SELECT * FROM event_log WHERE guild_id = $1 ORDER BY created_at, id LIMIT $2",
+                    guild_id,
+                    dimensione,
+                )
+            else:
+                rows = await self._pool.fetch(
+                    "SELECT * FROM event_log WHERE guild_id = $1 AND (created_at, id) > ($2, $3) "
+                    "ORDER BY created_at, id LIMIT $4",
+                    guild_id,
+                    dopo_data,
+                    dopo_id,
+                    dimensione,
+                )
+            if not rows:
+                return
+            yield [self._row_to_entry(r) for r in rows]
+            if len(rows) < dimensione:
+                return
+            dopo_data, dopo_id = rows[-1]["created_at"], rows[-1]["id"]
+
     async def prune_old_events(self, older_than: datetime) -> int:
         """
         Elimina globalmente, SENZA distinzione di server — usata solo

@@ -8891,5 +8891,8 @@
   "nsfw_ricerca_istanza_accesa": "NSFW 实例已开启。",
   "nsfw_ricerca_nessuno": "无",
   "giveaway_riestrazione_gia_fatta": "刚刚已进行了另一次重新抽取：请查看公告，必要时再试一次。",
-  "canale_utente_non_scrive": "你无法在 {canale} 发言，因此不能以服务器名义在那里发布。"
+  "canale_utente_non_scrive": "你无法在 {canale} 发言，因此不能以服务器名义在那里发布。",
+  "log_query_export_file_n": "完整导出：{n} 个事件。文件 {numero}。",
+  "log_query_export_tagliato": "已在 {n} 个文件处停止：最新的事件未包含在内。",
+  "log_query_export_dm_chiusi": "这次回复耗时太长，我也无法私信你：请开启私信后重新运行命令。"
 }

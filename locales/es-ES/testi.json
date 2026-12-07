@@ -8891,5 +8891,8 @@
   "nsfw_ricerca_istanza_accesa": "Instancia NSFW activada.",
   "nsfw_ricerca_nessuno": "ninguno",
   "giveaway_riestrazione_gia_fatta": "Acaba de hacerse otro nuevo sorteo: revisa el anuncio y vuelve a intentarlo si hace falta.",
-  "canale_utente_non_scrive": "No puedes escribir en {canale}: no puedes publicar allí en nombre del servidor."
+  "canale_utente_non_scrive": "No puedes escribir en {canale}: no puedes publicar allí en nombre del servidor.",
+  "log_query_export_file_n": "Exportación completa: {n} eventos. Archivo {numero}.",
+  "log_query_export_tagliato": "Me detuve en {n} archivos: los eventos más recientes no están incluidos.",
+  "log_query_export_dm_chiusi": "El trabajo tardó demasiado para esta respuesta y no puedo escribirte por DM: abre tus mensajes privados y vuelve a lanzar el comando."
 }

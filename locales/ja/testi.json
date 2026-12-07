@@ -8891,5 +8891,8 @@
   "nsfw_ricerca_istanza_accesa": "NSFWインスタンスをオンにしました。",
   "nsfw_ricerca_nessuno": "なし",
   "giveaway_riestrazione_gia_fatta": "別の再抽選がたった今行われました。告知を確認し、必要ならもう一度試してください。",
-  "canale_utente_non_scrive": "{canale} には書き込めないため、サーバーの名前でそこに投稿することはできません。"
+  "canale_utente_non_scrive": "{canale} には書き込めないため、サーバーの名前でそこに投稿することはできません。",
+  "log_query_export_file_n": "完全エクスポート：{n} 件のイベント。ファイル {numero}。",
+  "log_query_export_tagliato": "{n} ファイルで停止しました。最新のイベントは含まれていません。",
+  "log_query_export_dm_chiusi": "この返信では時間が足りず、DM も送れません。ダイレクトメッセージを開いてコマンドをもう一度実行してください。"
 }

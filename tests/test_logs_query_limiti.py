@@ -181,3 +181,76 @@ async def test_logs_utente_con_giorni_senza_eventi_lo_dice():
 
     testo = interazione.response.send_message.call_args.args[0]
     assert "negli ultimi 2 giorni" in testo
+
+
+# ====================================================================
+# Plausibile #9 (#175): /admin-log esporta a pagine, con tetto e senza il token
+# ====================================================================
+async def test_export_non_carica_tutto_in_memoria(monkeypatch):
+    async def _vietato(*a, **k):
+        raise AssertionError("export_events carica tutto lo storico in memoria")
+
+    monkeypatch.setattr(event_log_repo, "export_events", _vietato)
+    monkeypatch.setattr(modulo, "PAGINA_EXPORT", 7)
+    await _scrivi_eventi(20, 10)
+    cog = modulo.LogsQueryCog(bot=None)
+    interazione = _interazione()
+
+    await cog.logs_export.callback(cog, interazione)
+
+    file = interazione.followup.send.call_args.kwargs["file"]
+    assert [e["details"]["numero"] for e in json.loads(file.fp.read())] == list(range(20))
+    assert "20 eventi" in interazione.followup.send.call_args.args[0]
+
+
+async def test_pagine_dell_export_in_ordine_senza_buchi():
+    await _scrivi_eventi(25, 5)
+    visti = []
+    async for pagina in event_log_repo.pagine_export(ID_SERVER, dimensione=10):
+        assert 0 < len(pagina) <= 10
+        visti.extend(e.details["numero"] for e in pagina)
+    assert visti == list(range(25))
+    assert await event_log_repo.conta_export(ID_SERVER) == 25
+
+
+async def test_export_tetto_di_file(monkeypatch):
+    monkeypatch.setattr(modulo, "MAX_EXPORT_FILE_BYTES", 3000)
+    monkeypatch.setattr(modulo, "MAX_EXPORT_FILES", 2)
+    await _scrivi_eventi(30, 200)
+    cog = modulo.LogsQueryCog(bot=None)
+    interazione = _interazione()
+
+    await cog.logs_export.callback(cog, interazione)
+
+    invii = interazione.followup.send.call_args_list
+    con_file = [i for i in invii if "file" in i.kwargs]
+    assert len(con_file) == 2
+    assert "2" in invii[-1].args[0] and "file" not in invii[-1].kwargs  # avviso di taglio
+
+
+async def test_export_dopo_la_scadenza_del_token_va_in_dm(monkeypatch):
+    monkeypatch.setattr(modulo, "MAX_EXPORT_FILE_BYTES", 3000)
+    monkeypatch.setattr(modulo, "SCADENZA_TOKEN_SECONDI", -1)  # token già scaduto
+    await _scrivi_eventi(30, 200)
+    cog = modulo.LogsQueryCog(bot=None)
+    interazione = _interazione()
+
+    await cog.logs_export.callback(cog, interazione)
+
+    assert not [i for i in interazione.followup.send.call_args_list if "file" in i.kwargs]
+    invii_dm = [i for i in interazione.user.send.call_args_list if "file" in i.kwargs]
+    assert len(invii_dm) > 1
+
+
+async def test_export_dm_chiusi_avvisa_nel_canale_senza_file(monkeypatch):
+    monkeypatch.setattr(modulo, "SCADENZA_TOKEN_SECONDI", -1)
+    await _scrivi_eventi(3, 10)
+    cog = modulo.LogsQueryCog(bot=None)
+    interazione = _interazione()
+    interazione.user.send.side_effect = discord.Forbidden(MagicMock(status=403, reason="x"), "DM chiusi")
+
+    await cog.logs_export.callback(cog, interazione)
+
+    avvisi = interazione.channel.send.call_args_list
+    assert len(avvisi) == 1 and "file" not in avvisi[0].kwargs
+    assert avvisi[0].kwargs["allowed_mentions"].everyone is False
