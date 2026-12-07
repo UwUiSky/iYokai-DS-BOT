@@ -12,7 +12,7 @@
 #define IYAC_CI_DEBUGMODE       0x00000080u
 #define IYAC_CI_HVCI_KMCI       0x00000400u
 
-#define IYAC_SIGNALS_MAX 64
+#define IYAC_SIGNALS_MAX 128
 
 typedef struct _IYAC_SEGNALI {
     const char *name[IYAC_SIGNALS_MAX];
@@ -469,6 +469,16 @@ static void IyacScriviPcie(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *global)
     for (i = 0; i < n; i++) IyacSegnale(global, nomi[i]);
 }
 
+/* Firmware e SMM (D187). */
+static void IyacScriviSmm(IYAC_JSON *j, IYAC_SEGNALI *global)
+{
+    const char *nomi[IYAC_SMM_SEGNALI_MAX];
+    int n = 0, i;
+
+    IyacSmmScrivi(j, nomi, &n, IYAC_SMM_SEGNALI_MAX);
+    for (i = 0; i < n; i++) IyacSegnale(global, nomi[i]);
+}
+
 static void IyacScriviIntegrita(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *global)
 {
     IYAC_INTEGRITY_OUT in;
@@ -524,6 +534,7 @@ BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *no
     IyacScriviFirmware(out, d, &global);
     IyacScriviPciTutti(out, d, e, &global);
     IyacScriviPcie(out, d, &global);
+    IyacScriviSmm(out, &global);
     IyacScriviModuli(out, d, e, &global);
 
     IyacJsonKey(out, "elenco");

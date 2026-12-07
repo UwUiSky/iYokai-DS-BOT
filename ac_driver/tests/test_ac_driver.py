@@ -179,6 +179,10 @@ PERMESSI = {
     "IRP_MN_WRITE_CONFIG": {"sonda.c"},
     "MmMapIoSpaceEx": {"sonda.c"},
     "MmMapIoSpace": {"sonda.c"},      # il nome è contenuto in MmMapIoSpaceEx
+    # tracce della SMM (D187): MSR in lettura, registri ACPI in lettura; l'unica scrittura di MSR è il contatore AMD
+    "__readmsr": {"smm.c"},
+    "__writemsr": {"smm.c"},
+    "READ_PORT_": {"smm.c"},
 }
 
 

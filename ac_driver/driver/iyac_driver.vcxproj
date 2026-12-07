@@ -74,6 +74,7 @@
     <ClCompile Include="protezione.c" />
     <ClCompile Include="registro.c" />
     <ClCompile Include="sonda.c" />
+    <ClCompile Include="smm.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="iyac.h" />

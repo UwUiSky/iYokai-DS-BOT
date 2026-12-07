@@ -167,6 +167,7 @@ IyacEvtDriverUnload(WDFDRIVER Driver)
     /* Dopo ObUnRegisterCallbacks nessuna callback è più in corso. */
     IyacProtectionShutdown();
     IyacLogShutdown();
+    IyacSmmShutdown();
 
     ExAcquireFastMutex(&g_Iyac.Lock);
     opener = g_Iyac.Opener;

@@ -54,6 +54,10 @@
 #define IOCTL_IYAC_PCI_EXT          IYAC_CTL(0x909, FILE_READ_ACCESS)
 /* Ingresso: IYAC_PROBE_IN. Uscita: IYAC_PROBE_OUT (sonde su un dispositivo SENZA driver, solo se richieste, D189-D190). */
 #define IOCTL_IYAC_PCI_PROBE        IYAC_CTL(0x90A, FILE_READ_ACCESS)
+/* Nessun ingresso. Uscita: IYAC_SMM_OUT (conteggio SMI per core e registri di protezione, sola lettura, D187). */
+#define IOCTL_IYAC_GET_SMM          IYAC_CTL(0x90B, FILE_READ_ACCESS)
+/* Ingresso: IYAC_SMM_SAMPLE_IN. Uscita: IYAC_SMM_SAMPLE_OUT (buchi nel tempo letti con il TSC su tutti i core, D187). */
+#define IOCTL_IYAC_SMM_SAMPLE       IYAC_CTL(0x90C, FILE_READ_ACCESS)
 
 /* Tetti fissi. */
 #define IYAC_PCI_PER_PAGE      8u
@@ -336,6 +340,96 @@ typedef struct _IYAC_PROBE_OUT {
     ULONG BarWords[IYAC_PROBE_BAR_WORDS];
 } IYAC_PROBE_OUT;
 
+/* ---- SMM e firmware (D187): solo letture, mai scritture di firmware ---- */
+
+#define IYAC_SMM_CORES_MAX  64u    /* core del gruppo 0 */
+#define IYAC_SMM_GAPS_MAX   8u     /* buchi registrati per core in una misura */
+
+/* Bit di IYAC_SMM_OUT.Flags. */
+#define IYAC_SMM_INTEL            0x0001u  /* CPUID: GenuineIntel */
+#define IYAC_SMM_AMD              0x0002u  /* CPUID: AuthenticAMD */
+#define IYAC_SMM_HYPERVISOR       0x0004u  /* CPUID.1:ECX[31]: gira sotto un hypervisor (anche Hyper-V di VBS) */
+#define IYAC_SMM_SMI_COUNT_VALID  0x0008u  /* il conteggio SMI è stato letto su tutti i core */
+#define IYAC_SMM_SMI_BY_PERFCTR   0x0010u  /* AMD: contato con il contatore di prestazioni, da quando il driver l'ha acceso */
+#define IYAC_SMM_PERFCTR_BUSY     0x0020u  /* AMD: contatore già usato da altri, non toccato */
+#define IYAC_SMM_PCI_VALID        0x0040u  /* host bridge e LPC letti (Intel) */
+#define IYAC_SMM_SMI_EN_VALID     0x0080u  /* SMI_EN letto dallo spazio ACPI */
+
+/* Bit di IYAC_SMM_OUT.MsrValid: un bit per MSR letto davvero. */
+#define IYAC_SMM_MSR_BOOTGUARD    0x0001u  /* 0x13A */
+#define IYAC_SMM_MSR_FEATURECTRL  0x0002u  /* 0x4E0 SMM_FEATURE_CONTROL */
+#define IYAC_SMM_MSR_SMRR_BASE    0x0004u  /* 0x1F2 */
+#define IYAC_SMM_MSR_SMRR_MASK    0x0008u  /* 0x1F3 */
+#define IYAC_SMM_MSR_HWCR         0x0010u  /* C001_0015 (SmmLock è il bit 0) */
+#define IYAC_SMM_MSR_SMM_ADDR     0x0020u  /* C001_0112 */
+#define IYAC_SMM_MSR_SMM_MASK     0x0040u  /* C001_0113 */
+
+typedef struct _IYAC_SMM_OUT {
+    IYAC_HEADER Header;
+    ULONG Flags;                   /* IYAC_SMM_* */
+    ULONG CoreCount;               /* core letti (al massimo IYAC_SMM_CORES_MAX) */
+    ULONG MsrValid;                /* IYAC_SMM_MSR_* */
+    ULONG CpuFamily;
+    ULONG CpuModel;
+    IYAC_U64 SmiCount[IYAC_SMM_CORES_MAX];
+    IYAC_U64 BootGuard;
+    IYAC_U64 SmmFeatureControl;
+    IYAC_U64 SmrrBase;
+    IYAC_U64 SmrrMask;
+    IYAC_U64 Hwcr;
+    IYAC_U64 SmmAddr;
+    IYAC_U64 SmmMask;
+    ULONG HostSmramc;              /* host bridge 0:0.0, byte 0x88 (D_LCK è il bit 4) */
+    ULONG HostTsegmb;              /* host bridge, dword 0xB8 */
+    ULONG BiosCntlLpc;             /* 0:1F.0 byte 0xDC, 0xFFFFFFFF se non valido */
+    ULONG BiosCntlSpi;             /* 0:1F.5 byte 0xDC, 0xFFFFFFFF se non valido */
+    ULONG PmBase;                  /* base I/O dell'ACPI (LPC 0x40), 0 se non letta */
+    ULONG SmiEn;                   /* PMBASE+0x30 */
+    ULONG SmiSts;                  /* PMBASE+0x34 */
+} IYAC_SMM_OUT;
+
+/* Ingresso della misura: durata e soglia in microsecondi (0 = valori di serie). Reserved deve essere 0. */
+#define IYAC_SMM_SAMPLE_US_MIN   500u
+#define IYAC_SMM_SAMPLE_US_MAX   5000u
+#define IYAC_SMM_SAMPLE_US_DEF   2000u
+#define IYAC_SMM_GAP_US_MIN      4u
+#define IYAC_SMM_GAP_US_DEF      8u
+
+/* Bit di IYAC_SMM_SAMPLE_OUT.Flags e di IYAC_SMM_CORE_GAPS.Flags. */
+#define IYAC_SMM_SAMPLE_OK        0x0001u
+#define IYAC_SMM_SAMPLE_PARTIAL   0x0002u  /* qualche core non ha finito in tempo */
+#define IYAC_SMM_CORE_MISSED      0x0001u  /* il core è arrivato dopo l'inizio della finestra: misura inutilizzabile */
+#define IYAC_SMM_CORE_DONE        0x0002u
+
+typedef struct _IYAC_SMM_SAMPLE_IN {
+    IYAC_HEADER Header;
+    ULONG DurationUs;
+    ULONG ThresholdUs;
+    ULONG Reserved;
+} IYAC_SMM_SAMPLE_IN;
+
+typedef struct _IYAC_SMM_GAP {
+    ULONG OffsetUs;                /* dall'inizio della finestra, uguale su tutti i core */
+    ULONG LengthUs;
+} IYAC_SMM_GAP;
+
+typedef struct _IYAC_SMM_CORE_GAPS {
+    ULONG Flags;                   /* IYAC_SMM_CORE_* */
+    ULONG Count;                   /* buchi registrati (al massimo IYAC_SMM_GAPS_MAX) */
+    ULONG Lost;                    /* buchi in più, non registrati */
+    IYAC_SMM_GAP Gaps[IYAC_SMM_GAPS_MAX];
+} IYAC_SMM_CORE_GAPS;
+
+typedef struct _IYAC_SMM_SAMPLE_OUT {
+    IYAC_HEADER Header;
+    ULONG Flags;
+    ULONG CoreCount;
+    ULONG DurationUs;
+    ULONG ThresholdUs;
+    ULONG TscKHz;                  /* tick del TSC per millisecondo, misurati con il contatore di sistema */
+    IYAC_SMM_CORE_GAPS Cores[IYAC_SMM_CORES_MAX];
+} IYAC_SMM_SAMPLE_OUT;
+
 #pragma pack(pop)
 
 /* Controlli delle dimensioni: se cambiano, cambia IYAC_ABI_VERSION. */
@@ -358,6 +452,11 @@ IYAC_STATIC_ASSERT(sizeof(IYAC_PCIEXT_IN) == 8 + 3 * 4, pciext_in);
 IYAC_STATIC_ASSERT(sizeof(IYAC_PCIEXT_OUT) == 8 + 5 * 4 + IYAC_PCI_EXT_BYTES, pciext_out);
 IYAC_STATIC_ASSERT(sizeof(IYAC_PROBE_IN) == 8 + 4 * 4, probe_in);
 IYAC_STATIC_ASSERT(sizeof(IYAC_PROBE_OUT) == 8 + 7 * 4 + 4 * IYAC_PROBE_BAR_WORDS, probe_out);
+IYAC_STATIC_ASSERT(sizeof(IYAC_SMM_OUT) == 8 + 5 * 4 + 8 * IYAC_SMM_CORES_MAX + 7 * 8 + 7 * 4, smm_out);
+IYAC_STATIC_ASSERT(sizeof(IYAC_SMM_SAMPLE_IN) == 8 + 3 * 4, smm_sample_in);
+IYAC_STATIC_ASSERT(sizeof(IYAC_SMM_GAP) == 8, smm_gap);
+IYAC_STATIC_ASSERT(sizeof(IYAC_SMM_CORE_GAPS) == 12 + 8 * IYAC_SMM_GAPS_MAX, smm_core_gaps);
+IYAC_STATIC_ASSERT(sizeof(IYAC_SMM_SAMPLE_OUT) == 8 + 5 * 4 + IYAC_SMM_CORES_MAX * sizeof(IYAC_SMM_CORE_GAPS), smm_sample_out);
 IYAC_STATIC_ASSERT(sizeof(IYAC_U64) == 8, u64);
 IYAC_STATIC_ASSERT(sizeof(IYAC_BOOTINFO_OUT) == 8 + 4 + 8 + 8, bootinfo);
 

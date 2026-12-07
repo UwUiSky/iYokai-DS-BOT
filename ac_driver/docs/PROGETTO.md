@@ -93,6 +93,8 @@ chiari.
 | `GET_BOOTINFO` | nessuno | `IYAC_BOOTINFO_OUT` | quando si è caricato il driver (100 ns dall'accensione del kernel), per dire se è partito con Windows (D188) |
 | `PCI_EXT` | `IYAC_PCIEXT_IN` (bus e indirizzo) | `IYAC_PCIEXT_OUT` | 4 KB di configurazione di una funzione, catena delle capacità estese (D189) |
 | `PCI_PROBE` | `IYAC_PROBE_IN` (bus, indirizzo, permessi) | `IYAC_PROBE_OUT` | sonda solo su dispositivi senza driver: 16 byte per BAR e scrittura di prova con ripristino (D190) |
+| `GET_SMM` | nessuno | `IYAC_SMM_OUT` | conteggio SMI per core, MSR e registri del chipset di protezione, SMI_EN (solo lettura, D187) |
+| `SMM_SAMPLE` | `IYAC_SMM_SAMPLE_IN` (durata e soglia) | `IYAC_SMM_SAMPLE_OUT` | buchi nel tempo letti con il TSC su tutti i core nello stesso istante (D187) |
 
 Regole di controllo, uguali per tutti:
 - chiamante = processo che ha aperto il device, altrimenti `STATUS_ACCESS_DENIED`;
@@ -180,6 +182,32 @@ utente: se le due impronte differiscono qualcuno sta falsando una delle due vist
   DSN a zero, ATS acceso), collegamento corrente e massimo, confronto con la porta sopra (il bridge il cui bus secondario
   è quello del dispositivo; sul bus 0 non si cerca), funzione presente in Windows (scheda di rete → adattatore con lo
   stesso `NetCfgInstanceId`; NVMe, audio HD, xHCI → almeno un dispositivo figlio). Comando `SONDE accendi|spegni`.
+
+### 3.9 Tracce della SMM e del firmware (D187)
+
+- `driver/smm.c`, solo letture. `GET_SMM`: CPUID prima di tutto (produttore, famiglia, modello, bit hypervisor), poi su
+  **ogni core** (affinità del filo) il conteggio delle SMI. Intel: MSR 0x34. AMD: contatore di prestazioni 0 con
+  l'evento `LsSmiRx` **solo se `PERF_CTL0` è a 0**; se è già usato si dice `PERFCTR_BUSY` e non si tocca; a fine
+  sessione il driver rimette `PERF_CTL0` a 0 (`IyacSmmShutdown`). Ogni `__readmsr` sta in `__try/__except`: un MSR che
+  manca vale «sconosciuto». Sul primo core anche: Boot Guard (0x13A), `SMM_FEATURE_CONTROL` (0x4E0), SMRR (0x1F2/3),
+  AMD `HWCR` (SmmLock), `SMM_ADDR`/`SMM_MASK`.
+- Chipset Intel (bus 0, letto con l'HAL): host bridge `SMRAMC` (0x88) e `TSEGMB` (0xB8), `BIOS_CNTL` (0xDC) di LPC
+  (0:1F.0) e del controller SPI (0:1F.5), base ACPI (LPC 0x40) e due registri nello spazio ACPI, `SMI_EN` e `SMI_STS`.
+  Solo se il produttore è 0x8086. Nessuna scrittura. Non si legge la flash SPI.
+- `SMM_SAMPLE`: un DPC per core (importanza alta) legge il TSC di continuo per 0,5-5 ms (2 ms di serie) **nello
+  stesso intervallo**: la finestra parte 3 ms dopo l'accodamento, un core che arriva tardi si segna `MISSED`. Il
+  driver registra al massimo 8 buchi per core (da 8 µs in su di serie). Se i DPC non finiscono entro 500 ms:
+  `KeFlushQueuedDpcs` e poi si libera la memoria. Un buco che compare sullo stesso istante di quasi tutti i core è una
+  SMI (o l'hypervisor); quello di un core solo è un'interruzione normale. Una misura alla volta (`DEVICE_BUSY`).
+- Servizio (`smm_analisi.c` pura, `smm.c` Windows): un filo campiona i contatori ogni secondo e misura i buchi ogni
+  30 secondi **solo a torneo aperto**. Calcola SMI al secondo (media e massimo), deviazione e regolarità degli
+  intervalli, buchi globali, protezioni decodificate dai registri. In più: tabella WSMT, `Win32_DeviceGuard`
+  (WMI: Secure Launch, misura della SMM), processi con `SeSystemEnvironmentPrivilege` **acceso** (solo il token, mai la
+  memoria; fuori dalla cartella di Windows è un segnale), nomi e GUID delle variabili UEFI ogni 2 minuti (nessun
+  valore). Le soglie («regolare»: almeno 20 intervalli, 80% con SMI, coefficiente di variazione ≤ 0,35) sono
+  **provvisorie** (FIRMWARE_SMM.md 6): il server confronta con PC uguali.
+- Limite onesto: `SMI_EN` si legge solo dove la base ACPI sta nel registro 0x40 di LPC; sui chipset più recenti il
+  campo manca e il rapporto dice `smi_en` nullo.
 
 ## 4. Servizio
 

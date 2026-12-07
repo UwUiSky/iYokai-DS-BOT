@@ -76,6 +76,14 @@ NTSTATUS IyacPciExtCollect(_In_ const IYAC_PCIEXT_IN *In, _Out_ IYAC_PCIEXT_OUT 
 _IRQL_requires_(PASSIVE_LEVEL)
 NTSTATUS IyacPciProbe(_In_ const IYAC_PROBE_IN *In, _Out_ IYAC_PROBE_OUT *Out);
 
+/* smm.c: tracce della SMM (D187), solo letture */
+_IRQL_requires_(PASSIVE_LEVEL)
+NTSTATUS IyacSmmCollect(_Out_ IYAC_SMM_OUT *Out);
+_IRQL_requires_(PASSIVE_LEVEL)
+NTSTATUS IyacSmmSample(_In_ const IYAC_SMM_SAMPLE_IN *In, _Out_ IYAC_SMM_SAMPLE_OUT *Out);
+_IRQL_requires_(PASSIVE_LEVEL)
+VOID IyacSmmShutdown(VOID);
+
 /* firmware.c */
 _IRQL_requires_(PASSIVE_LEVEL)
 NTSTATUS IyacFirmwareCollect(_Inout_ IYAC_FIRMWARE_OUT *Out);

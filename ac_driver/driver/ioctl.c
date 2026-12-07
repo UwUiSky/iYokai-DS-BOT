@@ -346,6 +346,39 @@ IyacEvtIoDeviceControl(WDFQUEUE Queue, WDFREQUEST Request, size_t OutputBufferLe
         break;
     }
 
+    case IOCTL_IYAC_GET_SMM: {
+        status = IyacRequireNoInput(InputBufferLength);
+        if (!NT_SUCCESS(status)) break;
+        if (OutputBufferLength < sizeof(IYAC_SMM_OUT)) { status = STATUS_BUFFER_TOO_SMALL; break; }
+        work = IyacAllocWork(sizeof(IYAC_SMM_OUT));
+        if (work == NULL) { status = STATUS_INSUFFICIENT_RESOURCES; break; }
+        status = IyacSmmCollect((IYAC_SMM_OUT *)work);
+        if (!NT_SUCCESS(status)) break;
+        IyacSetHeader(&((IYAC_SMM_OUT *)work)->Header, sizeof(IYAC_SMM_OUT));
+        status = IyacGetOutput(Request, OutputBufferLength, sizeof(IYAC_SMM_OUT), &out);
+        if (!NT_SUCCESS(status)) break;
+        RtlCopyMemory(out, work, sizeof(IYAC_SMM_OUT));
+        information = sizeof(IYAC_SMM_OUT);
+        break;
+    }
+
+    case IOCTL_IYAC_SMM_SAMPLE: {
+        IYAC_SMM_SAMPLE_IN input;
+        status = IyacReadFixedInput(Request, InputBufferLength, &input, sizeof(input));
+        if (!NT_SUCCESS(status)) break;
+        if (OutputBufferLength < sizeof(IYAC_SMM_SAMPLE_OUT)) { status = STATUS_BUFFER_TOO_SMALL; break; }
+        work = IyacAllocWork(sizeof(IYAC_SMM_SAMPLE_OUT));
+        if (work == NULL) { status = STATUS_INSUFFICIENT_RESOURCES; break; }
+        status = IyacSmmSample(&input, (IYAC_SMM_SAMPLE_OUT *)work);
+        if (!NT_SUCCESS(status)) break;
+        IyacSetHeader(&((IYAC_SMM_SAMPLE_OUT *)work)->Header, sizeof(IYAC_SMM_SAMPLE_OUT));
+        status = IyacGetOutput(Request, OutputBufferLength, sizeof(IYAC_SMM_SAMPLE_OUT), &out);
+        if (!NT_SUCCESS(status)) break;
+        RtlCopyMemory(out, work, sizeof(IYAC_SMM_SAMPLE_OUT));
+        information = sizeof(IYAC_SMM_SAMPLE_OUT);
+        break;
+    }
+
     default:
         status = STATUS_INVALID_DEVICE_REQUEST;
         break;

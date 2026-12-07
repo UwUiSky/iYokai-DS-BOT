@@ -58,7 +58,7 @@
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
-      <AdditionalDependencies>kernel32.lib;advapi32.lib;bcrypt.lib;ncrypt.lib;setupapi.lib;cfgmgr32.lib;iphlpapi.lib;ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>kernel32.lib;advapi32.lib;bcrypt.lib;ncrypt.lib;setupapi.lib;cfgmgr32.lib;iphlpapi.lib;ws2_32.lib;ole32.lib;oleaut32.lib;wbemuuid.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalOptions>/DYNAMICBASE /NXCOMPAT /HIGHENTROPYVA %(AdditionalOptions)</AdditionalOptions>
     </Link>
   </ItemDefinitionGroup>
@@ -75,6 +75,8 @@
     <ClCompile Include="campionatore.c" />
     <ClCompile Include="pcie.c" />
     <ClCompile Include="pcie_analisi.c" />
+    <ClCompile Include="smm.c" />
+    <ClCompile Include="smm_analisi.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="iyac_servizio.h" />

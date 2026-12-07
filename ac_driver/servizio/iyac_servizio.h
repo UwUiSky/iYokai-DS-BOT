@@ -186,6 +186,14 @@ BOOL IyacSondeAccese(void);
 /* Scrive "pcie" e "sonde" nel rapporto; i nomi dei segnali globali vanno in segnali[] (stringhe fisse). */
 void IyacPcieScrivi(IYAC_JSON *j, IYAC_DRIVER *d, const char **segnali, int *nSegnali, int maxSegnali);
 
+/* ---- smm.c: tracce della SMM e del firmware (D187) ---- */
+#define IYAC_SMM_SEGNALI_MAX 40
+
+BOOL IyacSmmAvvia(IYAC_DRIVER *d);     /* filo che campiona solo a torneo aperto */
+void IyacSmmFerma(void);
+void IyacSmmSegnale(const char **segnali, int *n, int max, const char *nome);
+void IyacSmmScrivi(IYAC_JSON *j, const char **segnali, int *nSegnali, int maxSegnali);
+
 /* ---- campionatore.c: un filo che ogni pochi secondi aggiorna ciò che si deve seguire nel tempo ---- */
 #define IYAC_CAMPIONE_MS 5000u
 

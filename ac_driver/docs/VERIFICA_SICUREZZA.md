@@ -182,3 +182,31 @@ valore «letto» ma impossibile è un problema da aprire con il suo test.
       sotto 1 MB, o su un indirizzo che tocca la RAM (provare con un BAR finto in un test del driver con il debugger).
 - [ ] Driver Verifier con IRQL e Special Pool durante 1.000 sonde in fila: nessun bugcheck, memoria stabile.
 
+### 9.4 Tracce della SMM e del firmware (D187)
+
+- [ ] CPU Intel (almeno 2 generazioni), AMD Zen 2 e Zen 4, e una macchina virtuale: `GET_SMM` risponde sempre, con
+      Driver Verifier (`/standard`, Special Pool, IRQL) senza bugcheck. Su un MSR assente (VM, CPU vecchia) il campo non
+      è valido e il rapporto dice `smi_non_contate`, non si ferma nulla.
+- [ ] Il contatore SMI Intel sale dopo una SMI vera (cambiare il profilo ventole con il programma del produttore, o
+      scrivere 0xB2 da un driver di prova) e **resta uguale su tutti i core**.
+- [ ] AMD: con `PERF_CTL0` libero il contatore parte e conta; con il contatore già usato (`perf stat`, VTune, Hyper-V
+      con VBS acceso) il driver NON lo tocca e il rapporto dice `contatore_occupato`; dopo lo scaricamento del driver
+      `PERF_CTL0` torna 0. L'evento 0x2B va confermato nella PPR di ogni famiglia: se non conta, correggere.
+- [ ] Letture del chipset solo con produttore 0x8086; su una scheda AMD i campi sono `0xFFFFFFFF`/nulli e nessuna
+      porta è letta. `SMI_EN` e `SMI_STS` si leggono dove LPC 0x40 ha la base ACPI; altrove il campo resta nullo.
+- [ ] `SMM_SAMPLE`: durata 2 ms, nessun blocco udibile dell'audio in riproduzione, nessun DPC watchdog (`!dpcwatchdog`)
+      con 64 core logici e con tutte le misure a 5 ms in fila; core arrivato tardi segnato `MISSED`; DPC che non
+      finiscono (debugger fermo su un core) = `PARTIAL` e nessun accesso a memoria liberata (Special Pool).
+- [ ] Una SMI vera (come sopra) compare come buco sullo stesso istante di quasi tutti i core, lungo alcune decine di µs.
+      Con Hyper-V acceso i buchi ci sono anche senza SMI: anotare i valori normali per modello (soglie da fissare).
+- [ ] Un PC con BIOS ufficiale e uno con BIOS riflashato (meglio con il cheat vero): confrontare `registri.protezioni`
+      e la regolarità delle SMI a riposo e in gioco, con VBS acceso e spento. Fissare le soglie solo dopo.
+- [ ] WSMT presente/assente e `Win32_DeviceGuard`: un PC con Secure Launch acceso dà `secure_launch` vero; uno senza dà
+      il segnale `secure_launch_spento`. Il WMI risponde da LocalSystem entro 10 secondi.
+- [ ] `SeSystemEnvironmentPrivilege`: un programma di prova che accende il privilegio compare nell'elenco con
+      `di_windows` falso; il servizio non compare mai; nessun programma di Windows dà falsi allarmi (provare con
+      `bcdedit`, Impostazioni, aggiornamenti in corso). Il privilegio del servizio torna com'era dopo ogni lettura.
+- [ ] Variabili UEFI: l'elenco si legge da amministratore/SYSTEM senza scrivere nulla; creare una variabile di prova
+      con `Set-UefiVariable` e vederla comparire come `nuova` e come `cambiata` nel rapporto.
+- [ ] Fuori dal torneo (`TorneoAperto = 0`) il filo non chiama il driver e il rapporto dice `fuori_torneo`.
+
