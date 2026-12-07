@@ -144,3 +144,75 @@ def test_chiudi_pendenti_gira_nel_filo_di_lavoro(tmp_path):
     filo = threading.Thread(target=t.chiudi_pendenti, name="lavoro-prova")
     filo.start(); filo.join()
     assert t._registrazione.filo == "lavoro-prova"
+
+
+# ---------------------------------------------------------------- voce 4: impostazioni, blocco e scrittura atomica
+import json
+import os
+import time
+from pathlib import Path
+
+from desktop.iyokai_desktop.impostazioni import ErroreImpostazioni
+
+
+def test_due_fili_che_scrivono_non_si_cancellano_a_vicenda(tmp_path, monkeypatch):
+    imp = Impostazioni(tmp_path, None)
+    imp.imposta_servizio("https://p.example")
+    originale = Impostazioni._dati
+
+    def lenta(self):
+        dati = originale(self)
+        time.sleep(0.05)  # il filo vicino scrive proprio adesso
+        return dati
+
+    monkeypatch.setattr(Impostazioni, "_dati", lenta)
+    fili = [threading.Thread(target=imp.imposta_tema, args=("chiaro",)), threading.Thread(target=imp.imposta_lingua, args=("de",))]
+    for f in fili:
+        f.start()
+    for f in fili:
+        f.join()
+    monkeypatch.undo()
+    assert (imp.tema(), imp.lingua(), imp.leggi("servizio")) == ("chiaro", "de", "https://p.example")
+
+
+def test_scrittura_interrotta_lascia_il_file_com_era(tmp_path, monkeypatch):
+    imp = Impostazioni(tmp_path, None)
+    imp.imposta_servizio("https://p.example")
+    prima = (tmp_path / "impostazioni.json").read_bytes()
+
+    def spento(*a, **k):
+        raise OSError("spegnimento")
+
+    monkeypatch.setattr(os, "replace", spento)
+    with pytest.raises(OSError):
+        imp.imposta_lingua("de")
+    assert (tmp_path / "impostazioni.json").read_bytes() == prima
+    assert [p.name for p in tmp_path.iterdir()] == ["impostazioni.json"]  # niente file temporaneo rimasto
+
+
+def test_file_illeggibile_non_si_sovrascrive(tmp_path, monkeypatch):
+    imp = Impostazioni(tmp_path, None)
+    imp.imposta_servizio("https://p.example")
+    prima = (tmp_path / "impostazioni.json").read_bytes()
+    letto = Path.read_text
+
+    def nega(self, *a, **k):
+        if self.name == "impostazioni.json":
+            raise PermissionError("in uso")
+        return letto(self, *a, **k)
+
+    monkeypatch.setattr(Path, "read_text", nega)
+    with pytest.raises(ErroreImpostazioni) as e:
+        imp.imposta_tema("chiaro")
+    assert e.value.codice == "impostazioni_illeggibili"
+    monkeypatch.undo()
+    assert (tmp_path / "impostazioni.json").read_bytes() == prima
+
+
+def test_file_rotto_si_tiene_da_parte_e_si_riparte(tmp_path):
+    (tmp_path / "impostazioni.json").write_text('{"servizio": "https://p.exa', encoding="utf-8")
+    imp = Impostazioni(tmp_path, None)
+    assert imp.lingua() == "it"  # in lettura vale il predefinito
+    imp.imposta_lingua("de")
+    assert imp.lingua() == "de"
+    assert (tmp_path / "impostazioni.json.rotto").read_text(encoding="utf-8") == '{"servizio": "https://p.exa'

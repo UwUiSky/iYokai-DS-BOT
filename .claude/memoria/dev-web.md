@@ -1,7 +1,7 @@
 # Memoria di dev-web
 
 ## In corso
-DK1 (#178, ramo `fix/desktop-caccia`, db `iyokai_wdesk`): voci 1-3 fatte. Prossimo: voce 4 (impostazioni: blocco + scrittura atomica). Test in tests/test_desktop_caccia.py. Il blocco _lavoro di Tornei (voce 3) copre anche voce 7 (tick); manca il test di 7.
+DK1 (#178, ramo `fix/desktop-caccia`, db `iyokai_wdesk`): voci 1-4 fatte. Prossimo: voce 5 (ultima versione vista per canale). Voce 4 usa il codice d'errore impostazioni_illeggibili: la chiave err_impostazioni_illeggibili va aggiunta in voce 9 (10 lingue).
 WB1 (#177, ramo `fix/pannello-caccia`, db `iyokai_wweb`): voci 1-9 fatte e pubblicate (ultimo commit 3cc98745), smoke da fare, prova in `WEB-CACCIA`. Niente in sospeso; voci 10-12 della caccia stanno in #175.
 
 ## Aggiornata (ultima)

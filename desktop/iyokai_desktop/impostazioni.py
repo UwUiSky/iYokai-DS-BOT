@@ -10,10 +10,13 @@ Funzioni coperte: SPEC D.1, D.15
 
 from __future__ import annotations
 
+import functools
 import json
 import os
 import re
 import sys
+import threading
+import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -80,6 +83,18 @@ TORNEI_TETTI_GB = (10, 20, 50, 100)
 TORNEI_PREDEFINITE = {"tetto_gb": 20, "gsi_porta": 0, "gsi_token": ""}  # i moduli NON si salvano mai: partono sempre spenti (D166)
 
 
+_BLOCCO = threading.RLock()  # un solo scrittore alla volta (leggi-cambia-scrivi); chi legge non lo prende: la scrittura è atomica
+
+
+def _scrive(funzione):
+    """Un setter che prima legge (`self.clip()`, `self.letti()`…) e poi scrive: tutto sotto il blocco."""
+    @functools.wraps(funzione)
+    def con_blocco(*a, **k):
+        with _BLOCCO:
+            return funzione(*a, **k)
+    return con_blocco
+
+
 class ErroreImpostazioni(Exception):
     def __init__(self, codice: str) -> None:
         super().__init__(codice)
@@ -140,25 +155,63 @@ class Impostazioni:
             return {}
         return dati if isinstance(dati, dict) else {}
 
+    def _dati_per_scrivere(self) -> dict:
+        """Come `_dati`, ma per cambiare qualcosa: un file che non si riesce a leggere non diventa `{}` (si perderebbe tutto)."""
+        try:
+            testo = self._file.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            return {}
+        except OSError:
+            raise ErroreImpostazioni("impostazioni_illeggibili") from None
+        try:
+            dati = json.loads(testo)
+            if isinstance(dati, dict):
+                return dati
+        except ValueError:
+            pass
+        self._file.replace(self._file.with_name(self._file.name + ".rotto"))  # rotto davvero: lo si tiene da parte, non si perde
+        return {}
+
+    def _cambia(self, parti: dict) -> None:
+        """Legge, cambia e riscrive sotto il blocco (i setter lo prendono già: il blocco si può riprendere)."""
+        with _BLOCCO:
+            self._salva({**self._dati_per_scrivere(), **parti})
+
     def _salva(self, dati: dict) -> None:
+        """Scrittura atomica: file temporaneo nella stessa cartella, poi `os.replace`. Uno spegnimento lascia il file di prima."""
         self.cartella.mkdir(parents=True, exist_ok=True)
-        self._file.write_text(json.dumps(dati, indent=2), encoding="utf-8")
+        temporaneo = self._file.with_name(f"{self._file.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+        try:
+            temporaneo.write_text(json.dumps(dati, indent=2), encoding="utf-8")
+            for tentativo in range(4):
+                try:
+                    os.replace(temporaneo, self._file)
+                    return
+                except PermissionError:  # Windows: un lettore ha il file aperto per un attimo
+                    if tentativo == 3:
+                        raise
+                    time.sleep(0.05)
+        finally:
+            temporaneo.unlink(missing_ok=True)
 
     def leggi(self, chiave: str, predefinito=None):
         return self._dati().get(chiave, predefinito)
 
+    @_scrive
     def imposta_servizio(self, url: str) -> None:
-        self._salva({**self._dati(), "servizio": indirizzo_valido(url)})
+        self._cambia({"servizio": indirizzo_valido(url)})
 
+    @_scrive
     def imposta_app_id(self, app_id: str) -> None:
         if not _ID.match(app_id or ""):
             raise ErroreImpostazioni("app_id_non_valido")
-        self._salva({**self._dati(), "app_id": app_id})
+        self._cambia({"app_id": app_id})
 
+    @_scrive
     def imposta_lingua(self, lingua: str) -> None:
         if lingua not in LINGUE and lingua != "en":  # «en» è il vecchio codice della riga di comando
             raise ErroreImpostazioni("lingua_non_valida")
-        self._salva({**self._dati(), "lingua": lingua})
+        self._cambia({"lingua": lingua})
 
     def lingua(self) -> str:
         """La lingua scelta tra le 10; un valore vecchio o storto vale «it»."""
@@ -170,18 +223,20 @@ class Impostazioni:
         valore = self._dati().get("tema", "sistema")
         return valore if valore in TEMI else "sistema"
 
+    @_scrive
     def imposta_tema(self, tema: str) -> None:
         if tema not in TEMI:
             raise ErroreImpostazioni("tema_non_valido")
-        self._salva({**self._dati(), "tema": tema})
+        self._cambia({"tema": tema})
 
     def flag(self, chiave: str) -> bool:
         """Un interruttore (`non_disturbare`, `avvio_con_windows`): spento se manca o è storto."""
         return self._dati().get(chiave) is True
 
+    @_scrive
     def imposta_flag(self, chiave: str, valore: bool) -> None:
         assert chiave in FLAG, chiave
-        self._salva({**self._dati(), chiave: bool(valore)})
+        self._cambia({chiave: bool(valore)})
 
     # ------------------------------------------------ comandi: preferiti, recenti, ultimo server
     def _elenco_comandi(self, chiave: str, massimo: int) -> list[str]:
@@ -192,6 +247,7 @@ class Impostazioni:
     def comandi_preferiti(self) -> list[str]:
         return self._elenco_comandi("comandi_preferiti", MAX_COMANDI_PREFERITI)
 
+    @_scrive
     def imposta_comando_preferito(self, percorso: str, acceso: bool) -> None:
         """Aggiunge o toglie un comando dai preferiti (al massimo 50). Errori: `comando_non_valido`, `preferiti_pieni`."""
         if not _PERCORSO_COMANDO.match(percorso or ""):
@@ -201,26 +257,28 @@ class Impostazioni:
             if len(elenco) >= MAX_COMANDI_PREFERITI:
                 raise ErroreImpostazioni("preferiti_pieni")
             elenco.append(percorso)
-        self._salva({**self._dati(), "comandi_preferiti": elenco})
+        self._cambia({"comandi_preferiti": elenco})
 
     def comandi_recenti(self) -> list[str]:
         """I comandi copiati o incollati da ultimo, il più recente per primo."""
         return self._elenco_comandi("comandi_recenti", MAX_COMANDI_RECENTI)
 
+    @_scrive
     def segna_comando_recente(self, percorso: str) -> None:
         if not _PERCORSO_COMANDO.match(percorso or ""):
             raise ErroreImpostazioni("comando_non_valido")
         elenco = [percorso] + [p for p in self.comandi_recenti() if p != percorso]
-        self._salva({**self._dati(), "comandi_recenti": elenco[:MAX_COMANDI_RECENTI]})
+        self._cambia({"comandi_recenti": elenco[:MAX_COMANDI_RECENTI]})
 
     def ultimo_server_comandi(self) -> str | None:
         valore = self._dati().get("comandi_server")
         return valore if isinstance(valore, str) and _ID.match(valore) else None
 
+    @_scrive
     def imposta_ultimo_server_comandi(self, server: str) -> None:
         if not _ID.match(str(server)):
             raise ErroreImpostazioni("server_non_valido")
-        self._salva({**self._dati(), "comandi_server": str(server)})
+        self._cambia({"comandi_server": str(server)})
 
     def tasti(self) -> dict[str, str]:
         """I tasti rapidi (`apri`, `traduci`) come testo («Ctrl+Alt+T»); quelli mancanti o storti tornano predefiniti."""
@@ -228,11 +286,12 @@ class Impostazioni:
         salvati = salvati if isinstance(salvati, dict) else {}
         return {n: (salvati[n] if isinstance(salvati.get(n), str) and _TASTO.match(salvati[n]) else d) for n, d in TASTI_PREDEFINITI.items()}
 
+    @_scrive
     def imposta_tasto(self, nome: str, tasto: str) -> None:
         """Il controllo vero (almeno un modificatore e un tasto) lo fa `gui.tasti`: qui solo forma e lunghezza."""
         if nome not in TASTI_PREDEFINITI or not _TASTO.match(tasto or ""):
             raise ErroreImpostazioni("tasto_non_valido")
-        self._salva({**self._dati(), "tasti": {**self.tasti(), nome: tasto}})
+        self._cambia({"tasti": {**self.tasti(), nome: tasto}})
 
     # ------------------------------------------------ clip
     def clip(self) -> dict:
@@ -240,12 +299,13 @@ class Impostazioni:
         salvate = self._dati().get("clip")
         return pulisci_clip(salvate if isinstance(salvate, dict) else {})
 
+    @_scrive
     def imposta_clip(self, **campi) -> None:
         """Cambia alcune impostazioni delle clip. Errore: `impostazione_clip_non_valida` (nome, tipo o valore)."""
         nuove = {**self.clip(), **campi}
         if any(c not in CLIP_PREDEFINITE for c in campi) or pulisci_clip(nuove) != nuove:
             raise ErroreImpostazioni("impostazione_clip_non_valida")
-        self._salva({**self._dati(), "clip": nuove})
+        self._cambia({"clip": nuove})
 
     # ------------------------------------------------ tornei (D166)
     def tornei(self) -> dict:
@@ -259,12 +319,13 @@ class Impostazioni:
             "gsi_token": token if isinstance(token, str) and re.fullmatch(r"[A-Za-z0-9_-]{16,64}", token) else "",
         }
 
+    @_scrive
     def imposta_tornei(self, **campi) -> None:
         """Errore: `impostazione_tornei_non_valida` (nome o valore)."""
         nuove = {**self.tornei(), **campi}
         if any(c not in TORNEI_PREDEFINITE for c in campi) or {**nuove} != {**self._pulisci_tornei(nuove)}:
             raise ErroreImpostazioni("impostazione_tornei_non_valida")
-        self._salva({**self._dati(), "tornei": nuove})
+        self._cambia({"tornei": nuove})
 
     def _pulisci_tornei(self, nuove: dict) -> dict:
         return {
@@ -285,38 +346,42 @@ class Impostazioni:
             "automatico": automatico if isinstance(automatico, bool) else AGGIORNAMENTI_PREDEFINITI["automatico"],
         }
 
+    @_scrive
     def imposta_aggiornamenti(self, **campi) -> None:
         """Errore: `impostazione_aggiornamenti_non_valida` (nome, tipo o valore)."""
         nuove = {**self.aggiornamenti(), **campi}
         if any(c not in AGGIORNAMENTI_PREDEFINITI for c in campi) or nuove["canale"] not in ("stabile", "prova") or not isinstance(nuove["automatico"], bool):
             raise ErroreImpostazioni("impostazione_aggiornamenti_non_valida")
-        self._salva({**self._dati(), "aggiornamenti": nuove})
+        self._cambia({"aggiornamenti": nuove})
 
     def ultima_versione_vista(self) -> str | None:
         """La versione più nuova che un manifesto firmato ha offerto: un manifesto più vecchio rimandato dopo non vale."""
         valore = self._dati().get("ultima_versione_vista")
         return valore if isinstance(valore, str) and _VERSIONE_VISTA.match(valore) else None
 
+    @_scrive
     def segna_versione_vista(self, versione: str) -> None:
         if _VERSIONE_VISTA.match(versione or ""):
-            self._salva({**self._dati(), "ultima_versione_vista": versione})
+            self._cambia({"ultima_versione_vista": versione})
 
     def letti(self) -> set[int]:
         """I numeri degli avvisi segnati come letti su questo PC."""
         valore = self._dati().get("letti")
         return {n for n in valore if isinstance(n, int)} if isinstance(valore, list) else set()
 
+    @_scrive
     def segna_letti(self, numeri) -> None:
         """Aggiunge avvisi ai letti; se sono più di MAX_LETTI si tengono i più recenti (numero più alto)."""
         tutti = sorted(self.letti() | {int(n) for n in numeri})[-MAX_LETTI:]
-        self._salva({**self._dati(), "letti": tutti})
+        self._cambia({"letti": tutti})
 
     def ultimo_evento(self) -> int:
         valore = self._dati().get("ultimo_evento", 0)
         return valore if isinstance(valore, int) and valore >= 0 else 0
 
+    @_scrive
     def imposta_ultimo_evento(self, numero: int) -> None:
-        self._salva({**self._dati(), "ultimo_evento": int(numero)})
+        self._cambia({"ultimo_evento": int(numero)})
 
     # ------------------------------------------------ il codice personale
     def dove_e_il_codice(self) -> str | None:
