@@ -111,3 +111,44 @@ async def test_due_karaoke_insieme_fanno_un_solo_compito(monkeypatch):
     compito = c.karaoke[900]
     player.current = None
     await asyncio.wait_for(compito, 1)
+
+
+# ------------------------------------------------------------- voce 15: radio, si parte prima di risolvere il resto
+from cogs.music.player import MusicCog  # noqa: E402
+from tests import test_main_radio_commands as tr  # noqa: E402
+from tests.test_main_radio_commands import database_e_repo  # noqa: E402,F401  (fixture)
+
+
+@pytest.mark.asyncio
+async def test_radio_parte_dalla_traccia_corrente_prima_di_risolvere_le_altre(database_e_repo, monkeypatch):
+    _database, repo = database_e_repo
+    import cogs.music.player as music_module
+
+    monkeypatch.setattr(music_module, "main_radio_repo", repo)
+    for nome in ("a", "b", "c"):
+        await repo.add_track(f"traccia-{nome}", 180_000, nome.upper(), 1)
+    eventi: list[str] = []
+    cog = MusicCog(bot=tr._BotConNodi())
+
+    async def _risolvi(identifier, nodo=None):
+        eventi.append(f"risolvi:{identifier}")
+        return tr._FakeTrack(title=identifier, length=180_000)
+
+    cog._resolve_radio_track = _risolvi
+    player = tr._FakePlayer()
+    originale = player.play
+
+    async def _play(track, start=0):
+        eventi.append("play")
+        await originale(track, start)
+
+    player.play = _play
+    canale = tr._FakeVoiceChannel(player)
+    membro = tr._FakeRealMember(voice=type("V", (), {"channel": canale})())
+    interaction = tr._FakeInteraction(guild_id=100, user=membro, voice_client=None)
+
+    await cog.nonstop_main_start.callback(cog, interaction)
+
+    assert eventi[:2] == ["risolvi:traccia-a", "play"], eventi
+    assert [t.title for t in player.queue.tracce_accodate] == ["traccia-b", "traccia-c"]
+    assert player.queue.mode is not None

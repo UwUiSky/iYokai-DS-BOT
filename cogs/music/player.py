@@ -2178,19 +2178,18 @@ class MusicCog(CogConGruppi, commands.Cog):
         player.is_radio = True
         player.inactive_channel_tokens = None
 
-        # Il resto della playlist DOPO la traccia attuale, in ordine,
-        # con loop (next_track_index, M 8.17) — così una volta finita la
-        # traccia corrente il player prosegue da solo lungo la stessa
-        # playlist condivisa.
+        # La traccia attuale parte subito, dal punto giusto: risolvere tutta una playlist lunga farebbe
+        # arrivare l'inizio in ritardo di decine di secondi. Il resto della playlist, in ordine e con
+        # loop (next_track_index, M 8.17), si mette in coda dopo.
+        player.queue.mode = wavelink.QueueMode.loop_all
+        await player.play(traccia_corrente, start=posizione.elapsed_ms_in_track)
+
         indice = posizione.track_index
         for _ in range(1, len(tracce_db)):
             indice = next_track_index(indice, len(tracce_db))
             traccia_futura = await self._resolve_radio_track(tracce_db[indice].identifier, nodo)
             if traccia_futura is not None:
                 await player.queue.put_wait(traccia_futura)
-        player.queue.mode = wavelink.QueueMode.loop_all
-
-        await player.play(traccia_corrente, start=posizione.elapsed_ms_in_track)
 
         return testo_tradotto(
             "music_player_radio_avviata", lingua,
