@@ -2222,3 +2222,14 @@ Prima ogni stazione era rifiutata dall'elenco chiuso dei link diretti (D10 blocc
   prima non hanno l'ID e non si possono riconoscere (restano finché scadono). **Scadenza:** le copie di un server che non ne fa di nuove da
   90 giorni vanno via (conta l'ultima copia del server, non ogni riga: un server attivo tiene le sue copie); si cambia con `BACKUP_COPIE_GIORNI`
   (7-3650, di base 90). La pagina privacy (da `voci_privacy`) elenca anche questa tabella.
+
+## D170 — Il deposito vincolato rispetta il tetto al saldo, 07/12/2026, caccia all'economia (#175) — da confermare dall'owner
+Il deposito (`/monete conto deposito`) cresceva del 10% senza limite, fuori dal tetto al saldo (D-ECO-003).
+- Vale il tetto già configurato per server (`tetto_saldo`, 0 = nessun tetto): niente valore nuovo.
+- **Importo:** un deposito sopra il tetto è rifiutato («troppo», testo `rsk_dep_troppo`), senza scrivere nulla.
+- **Interesse:** quando il deposito scade, l'interesse si ferma dove banca + deposito arrivano al tetto. L'importo versato torna sempre
+  intero (se il tetto è stato abbassato nel frattempo, niente interesse ma niente perdita).
+- Senza tetto il comportamento non cambia: restano 10% e 7 giorni. Un server che vuole un limite imposta il tetto.
+- **Annunci del mercato (#175 voce 2).** `economia_mercato.pagato_min` (migrazione 1006): il prezzo pagato più basso segue i pezzi dall'inventario
+  all'annuncio e da lì al compratore, a chi li riprende (ritiro, scadenza) o a chi vince un'offerta, come nel regalo (migrazione 1000).
+  Pezzi senza prezzo noto restano senza.

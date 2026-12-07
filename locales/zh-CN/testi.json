@@ -8898,5 +8898,6 @@
   "backup_promuovi_main_presente": "主服务器 {main_guild_id} 仍然存在，iYokai 也在其中，看起来并没有丢失。若将此服务器升为主服务器，与旧服务器的关联会解除，需要重新创建。确定要升级吗？",
   "backup_btn_si_promuovi": "是，升级",
   "backup_promuovi_annullata": "已取消升级：此服务器仍是备份。",
-  "restore_riepilogo_usciti_da_soli": "\n已跳过（自行退出主服务器）：{n}"
+  "restore_riepilogo_usciti_da_soli": "\n已跳过（自行退出主服务器）：{n}",
+  "rsk_dep_troppo": "存款不能超过服务器上限：最多 **{tetto}** {moneta}。"
 }

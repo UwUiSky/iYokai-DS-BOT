@@ -8898,5 +8898,6 @@
   "backup_promuovi_main_presente": "Der Hauptserver {main_guild_id} existiert noch und iYokai ist dort: er gilt nicht als verloren. Wenn du diesen Server zum Hauptserver machst, wird die Verbindung zum alten gelöst und du musst eine neue anlegen. Willst du ihn wirklich befördern?",
   "backup_btn_si_promuovi": "Ja, befördern",
   "backup_promuovi_annullata": "Beförderung abgebrochen: Dieser Server bleibt das Backup.",
-  "restore_riepilogo_usciti_da_soli": "\nÜbersprungen, selbst vom Hauptserver gegangen: {n}"
+  "restore_riepilogo_usciti_da_soli": "\nÜbersprungen, selbst vom Hauptserver gegangen: {n}",
+  "rsk_dep_troppo": "Eine Einlage darf die Obergrenze des Servers nicht überschreiten: höchstens **{tetto}** {moneta}."
 }

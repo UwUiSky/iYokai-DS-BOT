@@ -8898,5 +8898,6 @@
   "backup_promuovi_main_presente": "El servidor principal {main_guild_id} sigue existiendo y iYokai está dentro: no parece perdido. Si promueves este servidor a principal, se deshace el vínculo con el anterior y tendrás que crear uno nuevo. ¿Quieres promoverlo de verdad?",
   "backup_btn_si_promuovi": "Sí, promover",
   "backup_promuovi_annullata": "Promoción cancelada: este servidor sigue siendo la copia de seguridad.",
-  "restore_riepilogo_usciti_da_soli": "\nOmitidos, salieron solos del servidor principal: {n}"
+  "restore_riepilogo_usciti_da_soli": "\nOmitidos, salieron solos del servidor principal: {n}",
+  "rsk_dep_troppo": "Un depósito no puede superar el límite del servidor: **{tetto}** {moneta} como máximo."
 }

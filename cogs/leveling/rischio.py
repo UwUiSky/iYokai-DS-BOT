@@ -114,11 +114,14 @@ class RischioCog(CogConGruppi, commands.Cog):
         if await _comando_rifiutato(interaction):
             return
         g, u = interaction.guild.id, interaction.user.id
-        moneta = (await self._impostazioni(interaction)).currency_name
+        imp = await self._impostazioni(interaction)
+        moneta = imp.currency_name
         if importo is not None:
             esito = await rischio_repo.blocca(g, u, importo)
-            chiave = {"ok": "rsk_dep_ok", "gia": "rsk_dep_gia", "poche": "rsk_banca_no"}[esito]
-            await interaction.response.send_message(await testo_per(interaction, chiave, importo=importo, moneta=moneta), ephemeral=esito != "ok")
+            chiave = {"ok": "rsk_dep_ok", "gia": "rsk_dep_gia", "poche": "rsk_banca_no", "troppo": "rsk_dep_troppo"}[esito]
+            await interaction.response.send_message(
+                await testo_per(interaction, chiave, importo=importo, moneta=moneta, tetto=imp.tetto_saldo), ephemeral=esito != "ok"
+            )
             return
         esito, valore = await rischio_repo.sblocca(g, u)
         if esito == "ok":

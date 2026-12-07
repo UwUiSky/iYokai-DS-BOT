@@ -10,6 +10,7 @@
 24/11/2026 · fix finale-c (#125), ramo `fix/finale-c`, wt `/home/user/wt-fixc`, db `iyokai_wfixc`: ECO-105 senza Annulla a partita iniziata, flag `finita`. Smoke da fare.
 
 ## In corso
+- 07/12 giro P4 (#175), ramo `fix/economia-plausibili`, wt `/home/user/wt-economia-plausibili`, db `iyokai_weco`, migrazione 1006 (non usata). Voci 1 (deposito col tetto, D170) e 2 (annunci con `pagato_min`, migrazione 1006, `mercato_repo`) fatte. Smoke da fare. Resta solo il rapporto; `dona_oggetto` al fondo perde ancora il prezzo pagato (non in scheda).
 - 06/12 giro EC1 (#174), ramo `fix/economia-caccia`, wt `/home/user/wt-economia-caccia`, db `iyokai_weco`, migrazione 1000. Voci 1-7 fatte (giro EC1 chiuso) (`pagato_min`; azzera/cancella_saldo con banca, deposito, partite, offerte; evento con ultimo resto). voce 4 = registro `_vive` in `partite_repo` (partita viva non rimborsata, tetto 2h). voce 5: tavolo con apri_gruppo/chiudi_gruppo. voce 6: riffa con messaggio parziale. Voce 7: `Esito.testo(lingua)`, chiavi eco_* e tav_*/fun_passi_*/bj_tavolo nelle 10 lingue. Resta: deposito senza tetto (scelta dell owner), mercato non porta `pagato_min` (annunci). Rosso non mio: `test_i18n_pubblica` (music/player.py). Smoke da fare.
 - Previsione r1fun: 3 voci (FUN-019, FUN-017, FUN-013/014 fatte: giro chiuso). Decisioni in D117 (DECISIONI.md): aggiungere un punto per ogni voce.
 - Strumenti scratchpad `fun/`: `pesi.py <gruppi>`, `loc.py file.json` (it, en, nomi, desc) per wt-fun.

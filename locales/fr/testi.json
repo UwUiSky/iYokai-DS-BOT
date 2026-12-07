@@ -8898,5 +8898,6 @@
   "backup_promuovi_main_presente": "Le serveur principal {main_guild_id} existe encore et iYokai y est présent : il ne semble pas perdu. Si tu promeus ce serveur en principal, le lien avec l'ancien est rompu et tu devras en créer un nouveau. Veux-tu vraiment le promouvoir ?",
   "backup_btn_si_promuovi": "Oui, promouvoir",
   "backup_promuovi_annullata": "Promotion annulée : ce serveur reste la sauvegarde.",
-  "restore_riepilogo_usciti_da_soli": "\nIgnorés, partis d'eux-mêmes du serveur principal : {n}"
+  "restore_riepilogo_usciti_da_soli": "\nIgnorés, partis d'eux-mêmes du serveur principal : {n}",
+  "rsk_dep_troppo": "Un dépôt ne peut pas dépasser le plafond du serveur : **{tetto}** {moneta} au maximum."
 }
