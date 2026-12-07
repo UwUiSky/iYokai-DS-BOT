@@ -76,11 +76,15 @@ async def _blocca_monete(conn: asyncpg.Connection, guild_id: int, utenti) -> Non
     )
 
 
-async def _rendi_oggetto(conn: asyncpg.Connection, guild_id: int, utente: int, item_id: int, quantita: int) -> None:
+async def _rendi_oggetto(
+    conn: asyncpg.Connection, guild_id: int, utente: int, item_id: int, quantita: int, pagato_min: int | None = None
+) -> None:
+    """Mette i pezzi nell'inventario; il prezzo pagato più basso segue i pezzi (come nel regalo)."""
     await conn.execute(
-        "INSERT INTO economia_inventario (guild_id, user_id, item_id, quantita) VALUES ($1, $2, $3, $4) "
-        "ON CONFLICT (guild_id, user_id, item_id) DO UPDATE SET quantita = economia_inventario.quantita + $4",
-        guild_id, utente, item_id, quantita,
+        "INSERT INTO economia_inventario (guild_id, user_id, item_id, quantita, pagato_min) VALUES ($1, $2, $3, $4, $5) "
+        "ON CONFLICT (guild_id, user_id, item_id) DO UPDATE SET quantita = economia_inventario.quantita + $4, "
+        "pagato_min = LEAST(economia_inventario.pagato_min, EXCLUDED.pagato_min)",
+        guild_id, utente, item_id, quantita, pagato_min,
     )
 
 
@@ -114,16 +118,17 @@ class MercatoRepository:
                 "SELECT count(*) FROM economia_mercato WHERE guild_id = $1 AND venditore = $2", guild_id, venditore
             ) >= MAX_ANNUNCI_PER_UTENTE:
                 raise _Esci(Esito.TROPPI)
-            ok = await conn.fetchval(
+            riga = await conn.fetchrow(
                 "UPDATE economia_inventario SET quantita = quantita - $4 WHERE guild_id = $1 AND user_id = $2 AND item_id = $3 "
-                "AND quantita >= $4 RETURNING 1", guild_id, venditore, item_id, quantita,
+                "AND quantita >= $4 RETURNING pagato_min", guild_id, venditore, item_id, quantita,
             )
-            if ok is None:
+            if riga is None:
                 raise _Esci(Esito.NON_HAI)
             await conn.execute(_PULISCI, guild_id, venditore, item_id)
             await conn.execute(
-                "INSERT INTO economia_mercato (guild_id, venditore, item_id, quantita, prezzo, scade_at) "
-                "VALUES ($1, $2, $3, $4, $5, now() + make_interval(days => $6))", guild_id, venditore, item_id, quantita, prezzo, giorni,
+                "INSERT INTO economia_mercato (guild_id, venditore, item_id, quantita, prezzo, scade_at, pagato_min) "
+                "VALUES ($1, $2, $3, $4, $5, now() + make_interval(days => $6), $7)",
+                guild_id, venditore, item_id, quantita, prezzo, giorni, riga["pagato_min"],
             )
             return Esito.FATTO
         return await self._esegui(f)
@@ -140,7 +145,7 @@ class MercatoRepository:
 
     async def _annuncio(self, conn, guild_id: int, annuncio_id: int):
         r = await conn.fetchrow(
-            "SELECT id, venditore, item_id, quantita, prezzo, scade_at < now() AS scaduto FROM economia_mercato "
+            "SELECT id, venditore, item_id, quantita, prezzo, pagato_min, scade_at < now() AS scaduto FROM economia_mercato "
             "WHERE id = $1 AND guild_id = $2 FOR UPDATE", annuncio_id, guild_id,
         )
         if r is None:
@@ -157,7 +162,7 @@ class MercatoRepository:
             if o["offerente"] != tieni_offerta:
                 await refund_coins_in(conn, guild_id, o["offerente"], o["importo"])
         await conn.execute("DELETE FROM economia_mercato WHERE id = $1", a["id"])  # le offerte vanno via in cascata
-        await _rendi_oggetto(conn, guild_id, a_chi if a_chi is not None else a["venditore"], a["item_id"], a["quantita"])
+        await _rendi_oggetto(conn, guild_id, a_chi if a_chi is not None else a["venditore"], a["item_id"], a["quantita"], a["pagato_min"])
 
     async def compra(self, guild_id: int, compratore: int, annuncio_id: int) -> Esito:
         """Monete al venditore e oggetto al compratore insieme; le offerte degli altri tornano indietro."""
@@ -197,7 +202,7 @@ class MercatoRepository:
         for annuncio_id, guild_id in ids:
             async def f(conn, annuncio_id=annuncio_id, guild_id=guild_id):
                 r = await conn.fetchrow(
-                    "SELECT id, venditore, item_id, quantita FROM economia_mercato WHERE id = $1 AND scade_at < now() FOR UPDATE SKIP LOCKED",
+                    "SELECT id, venditore, item_id, quantita, pagato_min FROM economia_mercato WHERE id = $1 AND scade_at < now() FOR UPDATE SKIP LOCKED",
                     annuncio_id,
                 )
                 if r is None:
