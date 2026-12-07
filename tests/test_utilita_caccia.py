@@ -264,3 +264,33 @@ def test_tag_di_un_creatore_non_staff_menziona_solo_chi_lo_usa_e_il_bersaglio():
     assert da_staff.users is True  # il tag dello staff può citare chi vuole (D12)
     creatore_uscito = CustomCommandsCog._menzioni(SimpleNamespace(created_by=99, ping_ruoli=False), guild, invoca, None)
     assert [u.id for u in creatore_uscito.users] == [30]
+
+
+# ------------------------------------------------------------------ 7. frasi fisse
+def test_giveaway_stato_usa_le_parole_della_lingua():
+    from cogs.utility.giveaway_extra import _riga_stato
+
+    opzioni = SimpleNamespace(colore=None, bottone_emoji=None, bottone_testo=None, canale_log=None,
+                              ruoli_esclusi=[], msg_conferma="x", msg_dm=None)
+    assert _riga_stato(opzioni, "{conferma}/{dm}", si="yes", no="no") == "yes/-"
+
+
+@pytest.mark.parametrize("percorso,frase", [
+    ("cogs/nsfw/ricerca.py", '"Istanza NSFW accesa."'),
+    ("cogs/nsfw/ricerca.py", 'or "nessuno"'),
+    ("cogs/utility/starboard.py", '"sì" if'),
+    ("cogs/utility/giveaway_extra.py", '"sì" if'),
+])
+def test_frasi_fisse_tolte_dal_codice(percorso, frase):
+    from pathlib import Path
+
+    assert frase not in (Path(__file__).parent.parent / percorso).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("percorso", ["cogs/utility/reminders.py", "cogs/utility/scheduled_messages.py"])
+def test_la_durata_si_scrive_sempre_con_la_lingua(percorso):
+    import re
+    from pathlib import Path
+
+    codice = (Path(__file__).parent.parent / percorso).read_text(encoding="utf-8")
+    assert not re.search(r"format_duration\([^(),]*\)", codice)

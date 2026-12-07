@@ -268,7 +268,7 @@ class ScheduledMessagesCog(CogConGruppi, commands.Cog):
         )
 
         await interaction.response.send_message(
-            await testo_per(interaction, "scheduledmes_messaggio_programmato_per_tra_id", mention=channel.mention, v2=format_duration(duration_seconds), action_id=action_id),
+            await testo_per(interaction, "scheduledmes_messaggio_programmato_per_tra_id", mention=channel.mention, v2=format_duration(duration_seconds, await lingua_interazione(interaction)), action_id=action_id),
             ephemeral=True,
         )
 

@@ -275,13 +275,13 @@ async def _testi_pannello(interaction: discord.Interaction) -> dict[str, str]:
     return {nome: await testo_per(interaction, chiave) for nome, chiave in chiavi.items()}
 
 
-def _riga_stato(opzioni, testi_lingua: str) -> str:
+def _riga_stato(opzioni, testi_lingua: str, si: str = "sì", no: str = "no") -> str:
     return testi_lingua.format(
         colore=f"#{opzioni.colore:06X}" if opzioni.colore is not None else "-",
         emoji=opzioni.bottone_emoji or "🎉", testo=opzioni.bottone_testo or "-",
         log=f"<#{opzioni.canale_log}>" if opzioni.canale_log else "-",
         esclusi=len(opzioni.ruoli_esclusi),
-        conferma="sì" if opzioni.msg_conferma else "-", dm="sì" if opzioni.msg_dm else "-",
+        conferma=si if opzioni.msg_conferma else "-", dm=si if opzioni.msg_dm else "-",
     )
 
 
@@ -346,7 +346,8 @@ class GiveawayExtraCog(CogConGruppi, commands.Cog):
             await giveaway_repo.set_opzioni(interaction.guild.id, canale_log=None)
         opzioni = await giveaway_repo.get_opzioni(interaction.guild.id)
         testi = await _testi_pannello(interaction)
-        stato = _riga_stato(opzioni, await testo_per(interaction, "giveaway_opzioni_stato"))
+        stato = _riga_stato(opzioni, await testo_per(interaction, "giveaway_opzioni_stato"),
+                           await testo_per(interaction, "app_si"), await testo_per(interaction, "app_no"))
         await interaction.response.send_message(
             stato, view=PannelloOpzioni(interaction.user.id, opzioni, testi), ephemeral=True,
             allowed_mentions=_NESSUNA_MENZIONE,

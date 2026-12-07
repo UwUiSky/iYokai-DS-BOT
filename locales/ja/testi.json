@@ -8878,5 +8878,7 @@
   "lockdown_err_niente_da_togliere": "解除するロックはありません。",
   "reminders_dm_chiusi_avviso": "あなた宛のリマインダーがありますが、DMが閉じられているため、本文はここには書きません。DMを開くと受け取れます。",
   "reminders_dm_chiusi_serie_ferma": "DMが閉じられているため、繰り返しのリマインダーを停止しました。DMを開いてもう一度設定してください。",
-  "tag_script_dati_altrui": "このデータキーは別のタグが作成したため、変更できません。"
+  "tag_script_dati_altrui": "このデータキーは別のタグが作成したため、変更できません。",
+  "nsfw_ricerca_istanza_accesa": "NSFWインスタンスをオンにしました。",
+  "nsfw_ricerca_nessuno": "なし"
 }

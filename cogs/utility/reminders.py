@@ -266,14 +266,15 @@ class RemindersCog(CogConGruppi, commands.Cog):
         testo += t("reminders_id_annulla", lingua, id=action_id)
         if nel_canale:
             # Pubblico, con il bottone per ricordarlo anche agli altri. Il testo l'ha scritto l'utente: nessuna menzione.
+            pubblica_lingua = await lingua_interazione(interaction, pubblica=True)
             vista = BaseView(timeout=None)
             vista.add_item(BottoneRicordaAnche(payload["serie"], await testo_per(interaction, "reminders_bottone_ricorda", pubblica=True)))
             pubblico = await testo_per(
                 interaction, "reminders_pubblico", pubblica=True, mention=interaction.user.mention,
-                durata=format_duration(duration_seconds), testo=message[:300], massimo=MAX_ISCRITTI,
+                durata=format_duration(duration_seconds, pubblica_lingua), testo=message[:300], massimo=MAX_ISCRITTI,
             )
             if ripeti_secondi is not None:  # chi legge deve sapere che il promemoria torna
-                pubblico += "\n" + await testo_per(interaction, "reminders_pubblico_ripete", pubblica=True, ogni=format_duration(ripeti_secondi))
+                pubblico += "\n" + await testo_per(interaction, "reminders_pubblico_ripete", pubblica=True, ogni=format_duration(ripeti_secondi, pubblica_lingua))
             await interaction.response.send_message(pubblico[:2000], view=vista, allowed_mentions=discord.AllowedMentions.none())
             return
         await interaction.response.send_message(testo, ephemeral=True)
