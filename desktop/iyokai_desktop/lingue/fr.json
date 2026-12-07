@@ -571,5 +571,17 @@
   "err_risposta_troppo_grande": "La réponse reçue est trop volumineuse : elle a été ignorée.",
   "err_anteprima_non_valida": "Cet aperçu ne peut pas être affiché : l'adresse n'est pas autorisée.",
   "imp_servizio_cambiato": "Adresse enregistrée. L'ancien code n'est plus valable ici : relie à nouveau le programme.",
-  "coll_troppi": "Tu as déjà le maximum de PC Windows connectés : le code n'a pas été accepté. Retires-en un depuis la page Appareils d'un autre PC déjà connecté, ou sur Discord avec `/desktop dispositivi`. Puis saisis de nouveau le code : il est toujours valable."
+  "coll_troppi": "Tu as déjà le maximum de PC Windows connectés : le code n'a pas été accepté. Retires-en un depuis la page Appareils d'un autre PC déjà connecté, ou sur Discord avec `/desktop dispositivi`. Puis saisis de nouveau le code : il est toujours valable.",
+  "clip_esterna_titolo": "Au-dessus de la limite de Discord : envoie l'original sur une plateforme",
+  "clip_esterna_carica": "Envoyer l'original sur la plateforme",
+  "clip_esterna_chi_mio": "{nome} (ton compte)",
+  "clip_esterna_chi_bot": "{nome} (compte d'iYokai)",
+  "clip_esterna_fatta": "C'est fait : le lien est ci-dessous et dans le presse-papiers, colle-le où tu veux. L'original reste sur ton PC.",
+  "clip_oltre_limite_piattaforma": "Ou envoie l'original sur {piattaforme} : choisis la plateforme ci-dessous et je te donne le lien.",
+  "err_piattaforma_non_valida": "Plateforme non valide.",
+  "err_non_collegato": "Aucun compte n'est connecté sur cette plateforme : connecte-le et réessaie.",
+  "err_spento": "Cette plateforme n'est pas encore active.",
+  "err_nessun_link": "La plateforme n'a pas renvoyé de lien : le clip n'a peut-être pas été publié.",
+  "err_avvio_fallito": "La plateforme a refusé de démarrer l'envoi.",
+  "err_pubblicazione_fallita": "La plateforme n'a pas publié le clip."
 }

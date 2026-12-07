@@ -571,5 +571,17 @@
   "err_risposta_troppo_grande": "받은 응답이 너무 커서 버렸습니다.",
   "err_anteprima_non_valida": "이 미리보기를 표시할 수 없습니다. 허용되지 않는 주소입니다.",
   "imp_servizio_cambiato": "주소를 저장했습니다. 이전 코드는 여기서 유효하지 않습니다. 프로그램을 다시 연결하세요.",
-  "coll_troppi": "연결할 수 있는 Windows PC가 이미 최대치라서 코드가 받아들여지지 않았습니다. 이미 연결된 다른 PC의 기기 페이지나 Discord의 `/desktop dispositivi`로 하나를 해제하세요. 그런 다음 코드를 다시 입력하세요. 코드는 아직 유효합니다."
+  "coll_troppi": "연결할 수 있는 Windows PC가 이미 최대치라서 코드가 받아들여지지 않았습니다. 이미 연결된 다른 PC의 기기 페이지나 Discord의 `/desktop dispositivi`로 하나를 해제하세요. 그런 다음 코드를 다시 입력하세요. 코드는 아직 유효합니다.",
+  "clip_esterna_titolo": "Discord 한도를 넘었습니다: 원본을 플랫폼에 업로드하세요",
+  "clip_esterna_carica": "원본을 플랫폼에 업로드",
+  "clip_esterna_chi_mio": "{nome}(내 계정)",
+  "clip_esterna_chi_bot": "{nome}(iYokai 계정)",
+  "clip_esterna_fatta": "완료: 링크는 아래와 클립보드에 있습니다. 원하는 곳에 붙여 넣으세요. 원본은 내 PC에 그대로 남습니다.",
+  "clip_oltre_limite_piattaforma": "또는 원본을 {piattaforme}에 업로드할 수 있습니다. 아래에서 플랫폼을 고르면 링크를 드립니다.",
+  "err_piattaforma_non_valida": "올바르지 않은 플랫폼입니다.",
+  "err_non_collegato": "그 플랫폼에는 연결된 계정이 없습니다. 연결한 뒤 다시 시도하세요.",
+  "err_spento": "그 플랫폼은 아직 활성화되지 않았습니다.",
+  "err_nessun_link": "플랫폼이 링크를 주지 않았습니다. 클립이 게시되지 않았을 수 있습니다.",
+  "err_avvio_fallito": "플랫폼이 업로드 시작을 거부했습니다.",
+  "err_pubblicazione_fallita": "플랫폼이 클립을 게시하지 않았습니다."
 }

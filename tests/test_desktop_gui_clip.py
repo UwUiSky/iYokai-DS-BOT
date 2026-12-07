@@ -318,3 +318,54 @@ def test_tutti_i_testi_della_pagina_esistono_nelle_10_lingue(amb):
         assert not any(t.startswith(("clip_", "nav_")) or not t for t in testi), (lingua, testi)
         assert amb.p.spiega_limite({"durata_massima": 90, "alternative": list(clip.ALTERNATIVE)}).count("\n") == 3
         assert "{" not in amb.p.spiega_limite({"durata_massima": 90, "alternative": list(clip.ALTERNATIVE)})
+
+
+# ------------------------------------------------------------ D181: oltre il limite, su una piattaforma
+def _grande(amb):
+    _nuova(amb, 900 * MIB)
+    amb.programma._clip_strumenti.dati = {"durata": 1800.0, "altezza": 1080, "larghezza": 1920, "fps": 60.0, "tracce_audio": 1}
+
+
+def test_clip_oltre_il_limite_propone_di_caricare_l_originale_su_una_piattaforma(amb):
+    _grande(amb)
+    amb.f.vai("clip")
+    assert amb.p.btn_esterna.isHidden()  # nessuna clip scelta
+    amb.p.elenco.setCurrentRow(0)
+    assert not amb.p.btn_esterna.isHidden() and not amb.p.esterna.isHidden()
+    assert [amb.p.esterna.itemText(i) for i in range(amb.p.esterna.count())] == ["YouTube (il tuo account)", "X (account di iYokai)"]
+    amb.p.esterna.setCurrentIndex(0)
+    amb.p.btn_esterna.click()
+    assert amb.p.link.text() == "https://www.youtube.com/watch?v=ZZ" and amb.ctx.appunti.copiati == ["https://www.youtube.com/watch?v=ZZ"]
+    assert "resta sul tuo PC" in amb.p.esito.text() and amb.p.btn_esterna.isEnabled()
+    assert amb.servizio.esterne[0][2:] == ("youtube", "mio", True) and not amb.servizio.carichi and not amb.programma._clip_strumenti.compressioni
+
+
+def test_il_bottone_non_c_e_per_una_clip_piccola(amb):
+    _nuova(amb, 20 * MIB)
+    amb.f.vai("clip")
+    amb.p.elenco.setCurrentRow(0)
+    assert amb.p.btn_esterna.isHidden() and amb.p.esterna.isHidden()
+
+
+def test_il_bottone_non_c_e_se_nessuna_piattaforma_e_accesa(amb):
+    amb.servizio.opzioni = []  # nessuna piattaforma approvata: tutto spento
+    _grande(amb)
+    amb.f.vai("clip")
+    amb.p.elenco.setCurrentRow(0)
+    assert amb.p.btn_esterna.isHidden()
+
+
+def test_oltre_il_limite_il_messaggio_nomina_le_piattaforme_e_un_errore_si_spiega(amb):
+    _grande(amb)
+    amb.f.vai("clip")
+    amb.p.elenco.setCurrentRow(0)
+    amb.p.btn_condividi.click()
+    assert "YouTube" in amb.p.esito.text() and "carica l'originale" in amb.p.esito.text().lower() and not amb.servizio.carichi
+    from desktop.iyokai_desktop.servizio import ErroreServizio
+
+    def non_collegato(*a, **k):
+        raise ErroreServizio("non_collegato", 409)
+
+    amb.servizio.clip_carica_esterna = non_collegato
+    amb.p.btn_esterna.click()
+    assert "collegato" in amb.p.esito.text().lower() and not amb.p.link.text() and amb.p.btn_esterna.isEnabled()

@@ -35,7 +35,9 @@ SITI_ANTEPRIMA = ("jtvnw.net", "twitch.tv", "kick.com")
 
 
 MAX_CLIP_BYTE = 100 * 1024 * 1024  # il limite del bot per una clip
+MAX_CLIP_ESTERNA_BYTE = 2 * 1024 ** 3  # oltre il limite di Discord, su una piattaforma (D181)
 TEMPO_CARICAMENTO = 600  # secondi senza dati da un lato o dall'altro prima di rinunciare al caricamento
+_LINK_ESTERNO = re.compile(r"^https://[^\s\x00-\x1f]{1,490}$")
 _CODICE_CLIP = re.compile(r"^[A-Za-z0-9_-]{4,40}$")
 _CODICE_TORNEO = re.compile(r"^[A-Za-z0-9-]{4,40}$")
 _HOST_ALLEGATI = ("cdn.discordapp.com", "media.discordapp.net")
@@ -384,6 +386,44 @@ class Servizio:
         if not _CODICE_CLIP.match(codice):
             raise ErroreServizio("risposta_non_valida")
         return {"codice": codice}
+
+    def clip_opzioni_esterne(self) -> list[dict]:
+        """D181: dove si può caricare una clip oltre il limite di Discord, `[{"piattaforma", "chi"}]` (vuoto finché le piattaforme non sono approvate)."""
+        from .clip import CHI_ESTERNA, PIATTAFORME_ESTERNE
+
+        dati = self._chiama("GET", "/api/desktop/clip/social").get("opzioni", [])
+        return [
+            {"piattaforma": o["piattaforma"], "chi": o["chi"]} for o in (dati if isinstance(dati, list) else [])[:20]
+            if isinstance(o, dict) and o.get("piattaforma") in PIATTAFORME_ESTERNE and o.get("chi") in CHI_ESTERNA
+        ]
+
+    def clip_carica_esterna(self, percorso: str, titolo: str, piattaforma: str, chi: str, avanzamento=None) -> dict:
+        """
+        Manda la clip ORIGINALE (fino a 2 GiB, letta a pezzi dal disco) al bot, che la pubblica sulla piattaforma e torna il link.
+        Ritorna `{"link": …}` (https). Errori: `piattaforma_non_valida`, `clip_troppo_grande`, `clip_formato_non_valido`, `file_mancante`;
+        quelli del servizio (`piattaforma_non_disponibile`, `non_collegato`…) arrivano com'è.
+        """
+        from .clip import CHI_ESTERNA, PIATTAFORME_ESTERNE, tipo_video_dai_byte
+
+        if piattaforma not in PIATTAFORME_ESTERNE or chi not in CHI_ESTERNA:
+            raise ErroreServizio("piattaforma_non_valida")
+        try:
+            dimensione = os.path.getsize(percorso)
+            with open(percorso, "rb") as f:
+                tipo = tipo_video_dai_byte(f.read(16))
+                f.seek(0)
+                if dimensione > MAX_CLIP_ESTERNA_BYTE:
+                    raise ErroreServizio("clip_troppo_grande")
+                if tipo is None:
+                    raise ErroreServizio("clip_formato_non_valido")
+                corpo = _CorpoMultipart({"titolo": titolo[:100]}, "clip", "clip." + tipo, "video/" + tipo, f, dimensione, avanzamento)
+                risposta = self._chiama("POST", "/api/desktop/clip/esterna", {"piattaforma": piattaforma, "chi": chi}, grezzo_in=corpo)
+        except FileNotFoundError:
+            raise ErroreServizio("file_mancante") from None
+        link = risposta.get("link")
+        if not isinstance(link, str) or not _LINK_ESTERNO.match(link):
+            raise ErroreServizio("risposta_non_valida")
+        return {"link": link}
 
     def clip_condividi(self, codice: str, server: int, canale: int) -> dict:
         """Il bot inoltra la clip nel canale scelto (solo se l'utente può scriverci davvero). Ritorna `{"esito": "ok", …}`."""

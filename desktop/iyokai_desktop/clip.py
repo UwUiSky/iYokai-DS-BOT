@@ -41,6 +41,9 @@ FONTI = ("schermo", "finestra")
 # Gradini di qualità per Discord, dal migliore al minimo accettabile: (altezza, fps, kbit/s di video minimi).
 GRADINI = ((1080, 60, 8000), (1080, 30, 5000), (720, 60, 3500), (720, 30, 1500))
 ALTERNATIVE = ("accorcia", "abbassa_qualita", "youtube")
+PIATTAFORME_ESTERNE = ("youtube", "x")  # D181: solo quelle con caricamento ufficiale che restituiscono un link
+NOMI_ESTERNE = {"youtube": "YouTube", "x": "X"}
+CHI_ESTERNA = ("mio", "bot")  # l'account collegato dalla persona o quello del bot
 GIOCO_PREDEFINITO = "Desktop"
 IGNORATI = frozenset({
     "explorer", "iyokaidesktop", "python", "pythonw", "searchhost", "shellexperiencehost", "applicationframehost", "dwm",

@@ -156,3 +156,6 @@ Discord (il programma non scrive su Discord); l'avversario conferma o contesta.
 ## Prove
 
 Dalla cartella principale del progetto: `python3 -m pytest -q tests/test_desktop_prog_*.py`.
+
+## Clip oltre i 100 MB (D181)
+Sopra il limite di Discord il programma comprime come prima (se ci sta); se non ci sta, o se vuoi la clip com'è, nella pagina Clip compare «Carica l'originale sulla piattaforma» con l'account tuo (collegato) o quello di iYokai. Il bot pubblica il file (passa da un file temporaneo e non resta nel bot), il programma mostra il link e lo copia negli appunti. L'originale non compresso resta sempre sul tuo PC. Sono accese solo le piattaforme con caricamento ufficiale e link (YouTube, X) e solo dopo l'approvazione dell'app: finché sono spente il bottone non c'è.

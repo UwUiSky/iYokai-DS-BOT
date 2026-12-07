@@ -669,6 +669,24 @@ class Programma:
     def clip_codificatori(self) -> list[str]:
         return ["auto", *(c for c in clip.CODIFICATORI if c in self.clip_strumenti().codificatori())]
 
+    def clip_opzioni_esterne(self) -> list[dict]:
+        """D181: le piattaforme dove si può caricare una clip oltre il limite di Discord (da un filo di lavoro: rete)."""
+        return self.servizio().clip_opzioni_esterne()
+
+    def clip_carica_esterna(self, percorso: str, piattaforma: str, chi: str, titolo: str | None = None, avanzamento=None) -> dict:
+        """
+        D181: carica la clip ORIGINALE (mai compressa, mai spostata: l'originale resta sul PC) sulla piattaforma e ritorna `{"link"}`; il link si
+        ricorda nella galleria. Errori: `piattaforma_non_valida`, quelli del servizio.
+        """
+        if piattaforma not in clip.PIATTAFORME_ESTERNE or chi not in clip.CHI_ESTERNA:
+            raise ErroreClip("piattaforma_non_valida")
+        galleria = self.clip_galleria()
+        dati = galleria.leggi(percorso)
+        titolo = titolo_valido(titolo or dati["titolo"])
+        link = self.servizio().clip_carica_esterna(dati["percorso"], titolo, piattaforma, chi, avanzamento)["link"]
+        galleria.scrivi(percorso, link=link, titolo=titolo)
+        return {"link": link}
+
     def link_clip(self, codice: str) -> str:
         """L'indirizzo pubblico di una clip (pagina del pannello): lo compone il programma, non si fida di quello del servizio."""
         return f"{self._base()}/clip/{codice}"

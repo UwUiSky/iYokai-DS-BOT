@@ -72,7 +72,7 @@ _VOCI: dict[str, tuple[str, ...]] = {
         "GET /api/desktop/streamer/preferiti", "POST /api/desktop/streamer/preferiti", "DELETE /api/desktop/streamer/preferiti",
         "GET /api/desktop/streamer/guarda",
         "GET /api/desktop/clip", "POST /api/desktop/clip", "GET /api/desktop/clip/destinazioni",
-        "GET /api/desktop/clip/social", "DELETE /api/desktop/clip/social/{id}",
+        "GET /api/desktop/clip/social", "POST /api/desktop/clip/esterna", "DELETE /api/desktop/clip/social/{id}",
         "POST /api/desktop/clip/{id}/condividi", "DELETE /api/desktop/clip/{id}",
         "GET /api/ac/tornei", "POST /api/ac/consenso", "DELETE /api/ac/consenso/{torneo}", "POST /api/ac/verdetto", "POST /api/ac/codice",
         "POST /api/ac/risultato", "POST /api/ac/risultato/{match}/conferma", "POST /api/ac/risultato/{match}/contesta", "GET /api/ac/classifica/{torneo}",

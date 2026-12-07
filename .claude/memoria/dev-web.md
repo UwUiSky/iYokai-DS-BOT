@@ -1,22 +1,15 @@
 # Memoria di dev-web
 
 ## In corso
-P5 (#175, ramo `fix/pannello-plausibili`, db `iyokai_wpan`): voci 10-12 fatte e pubblicate, smoke da fare, prova in `WEB-PLAUS`. Niente in sospeso; resta il taglio a 200 canali spenti in `web_panel_ai.py:54` (Aperto).
-DK1 (#178, ramo `fix/desktop-caccia`, db `iyokai_wdesk`): voci 1-14 fatte e pubblicate (ultimo commit dopo 878efcb4), smoke da fare, prova in `DSK-CACCIA`. Niente in sospeso.
-WB1 (#177, ramo `fix/pannello-caccia`, db `iyokai_wweb`): voci 1-9 fatte e pubblicate (ultimo commit 3cc98745), smoke da fare, prova in `WEB-CACCIA`. Niente in sospeso; voci 10-12 della caccia stanno in #175.
-
-DK3 (#181, ramo `feat/desktop-dispositivi`, db `iyokai_wdk3`, migrazione 1015): voci 1 e 2 fatte e pubblicate; resta la 3 (clip oltre 100 MB, D181). Smoke da fare; prove in `DSK-DISPOSITIVI` e `DSK-INCOLLA`.
+P5 (#175), DK1 (#178), WB1 (#177): finiti e pubblicati, smoke da fare, prove in `WEB-PLAUS`, `DSK-CACCIA`, `WEB-CACCIA`. Niente in sospeso.
+DK3 (#181, ramo `feat/desktop-dispositivi`, db `iyokai_wdk3`, migrazione 1015): voci 1, 2 e 3 fatte e pubblicate. Smoke da fare; prove in `DSK-DISPOSITIVI`, `DSK-INCOLLA`, `DSK-CLIP-GRANDI`. Niente in sospeso.
 Voce 1: `piattaforma` su `desktop_tokens`/`desktop_accoppiamenti`, `esito='troppi'` sul codice (resta valido), API `avviso: troppi_dispositivi`, `MAX_DISPOSITIVI=2` per piattaforma (`max_dispositivi` della licenza vale per piattaforma), `nome_dell_accoppiamento` torna (nome, piattaforma).
 Voce 2: `FLAG_ACCESI_DI_BASE` in `impostazioni.py`: `incolla_discord` vale True se manca o è storto; False scelto resta.
+Voce 3: `core/clip_esterna.py` (opzioni, carica, `http_reale` con resolver sicuro), rotta `POST /api/desktop/clip/esterna`, `opzioni` in `/clip/social`; Desktop: `clip_opzioni_esterne`/`clip_carica_esterna`, bottone nella pagina Clip. Tutto spento finché `APPROVATE` è vuoto; token del bot = utente 0 (nessun comando per collegarlo ancora).
 
 ## Aggiornata (ultima)
 06/12/2026 · ramo `feat/tornei-completa` (TC, #108, D167, db `iyokai_wtornei2`, migrazione 0998) · fatto e pubblicato, smoke da fare, prova in `AC-TORNEO` e `DSK-TORNEI`.
-- Bot: `core/s3_firma.py` (SigV4 a mano, vettori AWS), `core/ac_spazio.py` (SSRF, prova, HEAD/streaming), `core/ac_spazio_servizio.py` (destinazioni, ripiego con token HMAC e quota
-  `AC_RIPIEGO_MB`/`AC_RIPIEGO_DIR`, visione, pulizia, `togli_spazio` rifiutato con oggetti dentro), `core/ac_dettagli_servizio.py` (match, classifica con nomi, ETag), SSE con limite per utente,
-  `/admin-torneo spazio|impostazioni|match visione`, pagina pannello `/server/<id>/tornei`, 49 chiavi x 10 lingue. Modificato anche `core/safe_http.py` (non mio: `safe_richiesta_grezza`).
-- Client: `Servizio.ac_destinazione(match, numero, byte, sha)` -> `{url, intestazioni}`, `ac_match`, `ac_classifica(etag)`, `ac_diretta` (SSE); `Tornei` legge i dettagli (avversario, microfono,
-  fine vera della finestra, rilettura ogni 5 min) e usa la diretta con ripiego a ETag; la pagina mostra nomi e nasconde l'ID a mano.
-- Test: `test_s3_firma`, `test_ac_spazio*`, `test_ac_dettagli`, `test_panel_tornei`, `test_tornei_spazio_cog`, `test_desktop_tornei_*`, `test_desktop_gui_tornei`.
+- TC: S3 a mano (`core/s3_firma.py`, `ac_spazio*.py`, `ac_dettagli_servizio.py`), SSE, `/admin-torneo spazio|impostazioni|match visione`, pagina `/server/<id>/tornei`; client `ac_destinazione/ac_match/ac_classifica/ac_diretta`. Test: `test_s3_firma`, `test_ac_*`, `test_panel_tornei`, `test_desktop_tornei_*`.
 - Aperto: nessuna prova con un S3 vero; con team l'avversario del punteggio ufficiale è il primo dell'altra squadra; la scheda TC è stata committata dall'orchestratore (ff9472a4), non da me.
 - Prossimo passo: prova su Windows e su un bucket di prova; poi caricamento a blocchi, popup di traduzione, WebSocket.
 - Altri rami miei con smoke da fare: CL1/CL3 clip, IC indice comandi, AG aggiornamenti (`DSK-AGGIORNA`), DK0-DK2, TM. Migrazioni usate: 0987, 0991, 0998.
@@ -56,6 +49,7 @@ Voce 2: `FLAG_ACCESI_DI_BASE` in `impostazioni.py`: `incolla_discord` vale True 
 - SPEC D.16 era già AG: tornei = D.17. Cricchetto lingue: nessuna chiave uguale all'italiano oltre 12 caratteri (anche es-ES).
 
 ## Aperto
+- DK3: nessuna rotta né comando per collegare l'account della persona o del bot a YouTube/X (OAuth non scritto: `clip_connettori` ha solo URL e scambio del codice); `clip_esterna.http_reale` non provata con una piattaforma vera. Una clip 99-900 MB che si comprime sotto 94 MB parte ancora compressa nell'archivio (il bottone per l'originale c'è comunque, se una piattaforma è accesa). Il testo del parametro `numero` di `/owner desktop licenza` dice ancora «Quanti dispositivi» (per piattaforma).
 - P5: i canali spenti dell'AI (`web_panel_ai.py:54`, 200 voci) perdono una scelta oltre la 200ª al salvataggio (stesso difetto della voce 11, non dimostrato con test). `test_repository_callers` fallisce già su main (`export_events`). Storico: `db._record_config_change(guild, utente, "setting", chiave, None, "pannello")`.
 - DK1: il lettore usa `onNavigationRequested` di QtWebView (QML) e il segnale dinamico `fuori` agganciato con `QObject.connect(SIGNAL(...))`: non provati qui (solo Windows, `DSK-CACCIA` 10); se il segnale non si aggancia i link esterni restano bloccati (nessun danno). CLI `scollega` resta solo locale. Voce 11 fatta con test scritti insieme al codice (non vista rossa prima).
 - Clip: la cattura vera (ddagrab, gfxcapture, NVENC/AMF/QSV, dshow) non gira qui: solo comandi provati come stringhe e con ffmpeg di prova. Nessun lettore video nell'editor (solo miniature). Se il disco si riempie a buffer acceso ffmpeg si ferma senza avviso (il controllo è solo prima di accendere).

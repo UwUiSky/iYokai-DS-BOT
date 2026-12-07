@@ -197,6 +197,16 @@ class ServizioFinto:
     def clip_destinazioni(self):
         return [{"id": 1}]
 
+    opzioni = [{"piattaforma": "youtube", "chi": "mio"}, {"piattaforma": "x", "chi": "bot"}]
+    esterne = []
+
+    def clip_opzioni_esterne(self):
+        return list(self.opzioni)
+
+    def clip_carica_esterna(self, percorso, titolo, piattaforma, chi, avanzamento=None):
+        self.esterne.append((percorso, titolo, piattaforma, chi, Path(percorso).exists()))
+        return {"link": "https://www.youtube.com/watch?v=ZZ"}
+
 
 @pytest.fixture
 def amb(tmp_path):
@@ -319,3 +329,56 @@ def test_taglio_crea_una_clip_nuova_e_non_tocca_l_originale(amb):
     amb.p.clip_titolo(nuovo["percorso"], "Solo il finale")
     amb.p.clip_elimina(nuovo["percorso"])
     assert len(amb.p.clip_elenco()) == 1
+
+
+# ------------------------------------------------------------ D181: oltre il limite, su una piattaforma
+def test_il_servizio_chiede_le_opzioni_e_se_mancano_non_ce_ne_sono():
+    rete = Rete({"/api/desktop/clip/social": {"social": [], "opzioni": [{"piattaforma": "youtube", "chi": "mio"}, {"piattaforma": "tiktok", "chi": "mio"}, {"chi": "bot"}, "x"]}})
+    assert _servizio(rete).clip_opzioni_esterne() == [{"piattaforma": "youtube", "chi": "mio"}]  # solo ciò che il programma conosce
+    assert _servizio(Rete({"/api/desktop/clip/social": {"social": []}})).clip_opzioni_esterne() == []
+
+
+def test_carica_esterna_manda_il_file_originale_a_pezzi_con_piattaforma_e_account_nella_richiesta(tmp_path):
+    f = _clip_su_disco(tmp_path / "grande.mp4", 150 * MIB)  # oltre i 100 MB del bot: qui passa
+    rete = Rete({"/api/desktop/clip/esterna": {"link": "https://www.youtube.com/watch?v=ZZ"}})
+    visti = []
+    r = _servizio(rete).clip_carica_esterna(str(f), "Ace", "youtube", "mio", lambda i, t: visti.append((i, t)))
+    assert r == {"link": "https://www.youtube.com/watch?v=ZZ"}
+    richiesta = rete.richieste[0]
+    assert richiesta.full_url == "https://p.example/api/desktop/clip/esterna?piattaforma=youtube&chi=mio"
+    assert richiesta.get_header("Authorization") == "Bearer dsk_prova" and visti[-1] == (150 * MIB, 150 * MIB)
+    assert b'name="titolo"\r\n\r\nAce' in rete.corpi[0] and b"Content-Type: video/mp4" in rete.corpi[0]
+
+
+def test_carica_esterna_rifiuta_prima_di_mandare_e_non_fida_di_un_link_storto(tmp_path):
+    brutto = tmp_path / "b.mp4"
+    brutto.write_bytes(b"MZ" + b"\x00" * 100)
+    rete = Rete()
+    s = _servizio(rete)
+    for argomenti, codice in (((str(brutto), "t", "youtube", "mio"), "clip_formato_non_valido"), ((str(tmp_path / "no.mp4"), "t", "youtube", "mio"), "file_mancante"),
+                              (("x", "t", "tiktok", "mio"), "piattaforma_non_valida"), (("x", "t", "youtube", "tutti"), "piattaforma_non_valida")):
+        with pytest.raises(ErroreServizio) as e:
+            s.clip_carica_esterna(*argomenti)
+        assert e.value.codice == codice
+    assert not rete.richieste
+    f = _clip_su_disco(tmp_path / "c.mp4")
+    for storto in ("http://x.example/v", "javascript:alert(1)", "", "https://" + "a" * 600):
+        with pytest.raises(ErroreServizio) as e:
+            _servizio(Rete({"/api/desktop/clip/esterna": {"link": storto}})).clip_carica_esterna(str(f), "t", "youtube", "mio")
+        assert e.value.codice == "risposta_non_valida"
+    with pytest.raises(ErroreServizio) as e:
+        _servizio(Rete({"/api/desktop/clip/esterna": (409, {"errore": "piattaforma_non_disponibile"})})).clip_carica_esterna(str(f), "t", "youtube", "mio")
+    assert e.value.codice == "piattaforma_non_disponibile"
+
+
+def test_il_programma_carica_l_originale_senza_comprimere_e_non_lo_tocca(amb):
+    percorso = _nuova(amb, 900 * MIB)
+    assert amb.p.clip_opzioni_esterne() == amb.s.opzioni
+    r = amb.p.clip_carica_esterna(percorso, "youtube", "mio", "Titolo mio")
+    assert r == {"link": "https://www.youtube.com/watch?v=ZZ"}
+    assert amb.s.esterne[-1] == (str(Path(percorso).resolve()), "Titolo mio", "youtube", "mio", True)
+    assert not amb.p._clip_strumenti.compressioni and Path(percorso).stat().st_size == 900 * MIB  # l'originale resta com'è, sul PC
+    assert amb.p.clip_galleria().leggi(percorso)["link"] == r["link"]
+    with pytest.raises(ErroreClip) as e:
+        amb.p.clip_carica_esterna(percorso, "twitch", "mio")
+    assert e.value.codice == "piattaforma_non_valida"

@@ -128,6 +128,10 @@ class PaginaClip(Pagina):
         self.server, self.canale = QComboBox(), QComboBox()
         self.l_server, self.l_canale = etichetta("secondario"), etichetta("secondario")
         self.btn_condividi, self.btn_copia = QPushButton(), QPushButton()
+        self.esterna, self.btn_esterna, self.l_esterna = QComboBox(), QPushButton(), etichetta("secondario")  # D181: oltre i 100 MB, su una piattaforma
+        self.opzioni_esterne: list[dict] = []
+        for w in (self.esterna, self.btn_esterna, self.l_esterna):
+            w.setVisible(False)
         self.progresso = QProgressBar()
         self.progresso.setRange(0, 100)
         self.progresso.setVisible(False)
@@ -157,6 +161,9 @@ class PaginaClip(Pagina):
             scelte.addWidget(w, 1)
         g.addLayout(scelte)
         g.addWidget(self.btn_condividi)
+        g.addWidget(self.l_esterna)
+        g.addWidget(self.esterna)
+        g.addWidget(self.btn_esterna)
         g.addWidget(self.progresso)
         g.addWidget(self.l_link)
         riga_link = QHBoxLayout()
@@ -208,6 +215,7 @@ class PaginaClip(Pagina):
         self.btn_elimina.clicked.connect(self.elimina)
         self.server.activated.connect(self._riempi_canali)
         self.btn_condividi.clicked.connect(self.condividi)
+        self.btn_esterna.clicked.connect(self.carica_esterna)
         self.btn_copia.clicked.connect(self.copia_link)
         self.ritraduci()
 
@@ -241,6 +249,9 @@ class PaginaClip(Pagina):
                           (self.btn_apri_sessione, "clip_sessione_apri")):
             b.setText(t(chiave))
         self.btn_elimina.setText(t("clip_elimina"))
+        self.btn_esterna.setText(t("clip_esterna_carica"))
+        self.l_esterna.setText(t("clip_esterna_titolo"))
+        self._riempi_esterna()
         self.titolo_condividi.setText(t("clip_condividi_titolo"))
         self.nota_audio.setText(t("clip_nota_audio"))
         self.nota_windows.setText("" if e_windows() else t("clip_solo_windows_nota"))
@@ -274,6 +285,7 @@ class PaginaClip(Pagina):
         self.ctx.esecutore.esegui(self.ctx.programma.clip_codificatori, self._riempi_codificatori, lambda _e: self._riempi_codificatori(["auto"]))
         if self.ctx.e_collegato():
             self.ctx.esecutore.esegui(self.ctx.programma.clip_destinazioni, self._destinazioni_arrivate, lambda _e: self._destinazioni_arrivate([]))
+            self.ctx.esecutore.esegui(self.ctx.programma.clip_opzioni_esterne, self._opzioni_esterne_arrivate, lambda _e: self._opzioni_esterne_arrivate([]))
 
     def _carica_impostazioni(self) -> None:
         i = self.ctx.imp.clip()
@@ -525,6 +537,7 @@ class PaginaClip(Pagina):
     def _selezionata(self, riga: int) -> None:
         self.cerca_conferma = None
         self.btn_elimina.setText(self.ctx.t("clip_elimina"))
+        self._aggiorna_esterna()
         if not 0 <= riga < len(self.clip_elenco):
             return
         c = self.clip_elenco[riga]
@@ -534,6 +547,62 @@ class PaginaClip(Pagina):
         self.fine.setMaximum(max(1.0, float(c["durata"])))
         self.secondo_miniatura.setValue(0)
         self.link.setText(c.get("link", ""))
+
+    # ------------------------------------------------ oltre il limite di Discord (D181)
+    def _opzioni_esterne_arrivate(self, opzioni: list[dict]) -> None:
+        self.opzioni_esterne = list(opzioni)
+        self._riempi_esterna()
+        self._aggiorna_esterna()
+
+    def _nome_esterno(self, o: dict) -> str:
+        return self.ctx.t(f"clip_esterna_chi_{o['chi']}", nome=clip.NOMI_ESTERNE.get(o["piattaforma"], o["piattaforma"]))
+
+    def _riempi_esterna(self) -> None:
+        corrente = self.esterna.currentData()
+        self.esterna.clear()
+        for o in self.opzioni_esterne:
+            self.esterna.addItem(self._nome_esterno(o), f"{o['piattaforma']}|{o['chi']}")
+        self.esterna.setCurrentIndex(max(0, self.esterna.findData(corrente)))
+
+    def _aggiorna_esterna(self) -> None:
+        """Il bottone c'è solo se una piattaforma è accesa e la clip scelta è più grande di quanto Discord accetta."""
+        riga = self.elenco.currentRow()
+        grande = 0 <= riga < len(self.clip_elenco) and self.clip_elenco[riga]["byte"] > clip.INVIO_BYTE
+        for w in (self.esterna, self.btn_esterna, self.l_esterna):
+            w.setVisible(bool(self.opzioni_esterne) and grande)
+
+    def carica_esterna(self) -> None:
+        """Carica l'ORIGINALE sulla piattaforma scelta, poi mostra il link e lo copia negli appunti (l'originale resta sul PC)."""
+        percorso = self._serve_una_clip()
+        scelta = self.esterna.currentData()
+        if not percorso or not scelta:
+            return
+        piattaforma, chi = scelta.split("|")
+        titolo = self.titolo_clip.text()
+        self.btn_esterna.setEnabled(False)
+        self.progresso.setValue(0)
+        self.progresso.setVisible(True)
+        self.link.setText("")
+        self.esito.setText(self.ctx.t("clip_preparo"))
+        self.ctx.esecutore.esegui(
+            lambda: self.ctx.programma.clip_carica_esterna(
+                percorso, piattaforma, chi, titolo, lambda inviati, totale: self.avanzato.emit(int(inviati * 100 / max(1, totale)))
+            ),
+            self._esterna_fatta, self._esterna_fallita,
+        )
+
+    def _esterna_fatta(self, esito: dict) -> None:
+        self.btn_esterna.setEnabled(True)
+        self.progresso.setVisible(False)
+        self.link.setText(esito["link"])
+        self.ctx.appunti.imposta(esito["link"])
+        self.esito.setText(self.ctx.t("clip_esterna_fatta"))
+        self._carica_elenco()
+
+    def _esterna_fallita(self, errore: Exception) -> None:
+        self.btn_esterna.setEnabled(True)
+        self.progresso.setVisible(False)
+        self._errore(errore)
 
     def _serve_una_clip(self) -> str | None:
         percorso = self._percorso_selezionato()
@@ -617,7 +686,11 @@ class PaginaClip(Pagina):
     def _condivisione_fallita(self, errore: Exception) -> None:
         self._fine_invio()
         if getattr(errore, "codice", None) == "oltre_limite":
-            self.esito.setText(self.spiega_limite(errore.extra))
+            testo = self.spiega_limite(errore.extra)
+            if self.opzioni_esterne:  # D181: una piattaforma è accesa, si propone l'originale
+                nomi = ", ".join(dict.fromkeys(clip.NOMI_ESTERNE.get(o["piattaforma"], o["piattaforma"]) for o in self.opzioni_esterne))
+                testo += "\n" + self.ctx.t("clip_oltre_limite_piattaforma", piattaforme=nomi)
+            self.esito.setText(testo)
             return
         self._errore(errore)
 

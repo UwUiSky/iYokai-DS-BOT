@@ -571,5 +571,17 @@
   "err_risposta_troppo_grande": "收到的响应太大，已被丢弃。",
   "err_anteprima_non_valida": "无法显示此预览：该地址不被允许。",
   "imp_servizio_cambiato": "地址已保存。之前的代码在这里无效，请重新关联程序。",
-  "coll_troppi": "你已经连接了最多数量的 Windows 电脑,代码未被接受。请在另一台已连接电脑的“设备”页面中移除一台,或在 Discord 中用 `/desktop dispositivi` 移除。然后再次输入代码:它仍然有效。"
+  "coll_troppi": "你已经连接了最多数量的 Windows 电脑,代码未被接受。请在另一台已连接电脑的“设备”页面中移除一台,或在 Discord 中用 `/desktop dispositivi` 移除。然后再次输入代码:它仍然有效。",
+  "clip_esterna_titolo": "超过 Discord 上限:把原片上传到平台",
+  "clip_esterna_carica": "把原片上传到平台",
+  "clip_esterna_chi_mio": "{nome}(你的账号)",
+  "clip_esterna_chi_bot": "{nome}(iYokai 的账号)",
+  "clip_esterna_fatta": "完成:链接在下方,也已复制到剪贴板,可以粘贴到任何地方。原片仍保留在你的电脑上。",
+  "clip_oltre_limite_piattaforma": "或者把原片上传到 {piattaforme}:在下方选择平台,我会给你链接。",
+  "err_piattaforma_non_valida": "平台无效。",
+  "err_non_collegato": "该平台上没有已连接的账号:请先连接再重试。",
+  "err_spento": "该平台尚未启用。",
+  "err_nessun_link": "平台没有返回链接:剪辑可能尚未发布。",
+  "err_avvio_fallito": "平台拒绝开始上传。",
+  "err_pubblicazione_fallita": "平台没有发布该剪辑。"
 }

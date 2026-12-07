@@ -571,5 +571,17 @@
   "err_risposta_troppo_grande": "The reply received is too large: it was discarded.",
   "err_anteprima_non_valida": "This preview cannot be shown: the address is not allowed.",
   "imp_servizio_cambiato": "Address saved. The previous code is not valid here: link the program again.",
-  "coll_troppi": "You already have the maximum number of Windows PCs connected: the code was not accepted. Remove one from the Devices page on another connected PC, or on Discord with `/desktop dispositivi`. Then type the code again: it is still valid."
+  "coll_troppi": "You already have the maximum number of Windows PCs connected: the code was not accepted. Remove one from the Devices page on another connected PC, or on Discord with `/desktop dispositivi`. Then type the code again: it is still valid.",
+  "clip_esterna_titolo": "Over Discord's limit: upload the original to a platform",
+  "clip_esterna_carica": "Upload the original to the platform",
+  "clip_esterna_chi_mio": "{nome} (your account)",
+  "clip_esterna_chi_bot": "{nome} (iYokai's account)",
+  "clip_esterna_fatta": "Done: the link is below and in your clipboard, paste it wherever you like. The original stays on your PC.",
+  "clip_oltre_limite_piattaforma": "Or upload the original to {piattaforme}: pick the platform below and I will give you the link.",
+  "err_piattaforma_non_valida": "Invalid platform.",
+  "err_non_collegato": "No account is connected on that platform: connect it and try again.",
+  "err_spento": "That platform is not active yet.",
+  "err_nessun_link": "The platform did not return a link: the clip may not have been published.",
+  "err_avvio_fallito": "The platform refused to start the upload.",
+  "err_pubblicazione_fallita": "The platform did not publish the clip."
 }

@@ -571,5 +571,17 @@
   "err_risposta_troppo_grande": "受信した応答が大きすぎるため、破棄しました。",
   "err_anteprima_non_valida": "このプレビューは表示できません。アドレスが許可されていません。",
   "imp_servizio_cambiato": "アドレスを保存しました。以前のコードはここでは使えません。プログラムをもう一度連携してください。",
-  "coll_troppi": "接続できるWindows PCの上限にすでに達しています。コードは受け付けられませんでした。接続済みの別のPCの「デバイス」ページか、Discordの`/desktop dispositivi`で1台外してください。そのあとコードをもう一度入力してください。コードはまだ有効です。"
+  "coll_troppi": "接続できるWindows PCの上限にすでに達しています。コードは受け付けられませんでした。接続済みの別のPCの「デバイス」ページか、Discordの`/desktop dispositivi`で1台外してください。そのあとコードをもう一度入力してください。コードはまだ有効です。",
+  "clip_esterna_titolo": "Discordの上限を超えています:元のクリップをプラットフォームにアップロードしましょう",
+  "clip_esterna_carica": "元のクリップをプラットフォームにアップロード",
+  "clip_esterna_chi_mio": "{nome}(あなたのアカウント)",
+  "clip_esterna_chi_bot": "{nome}(iYokaiのアカウント)",
+  "clip_esterna_fatta": "完了しました。リンクは下とクリップボードにあります。好きな場所に貼り付けてください。元のクリップはあなたのPCに残ります。",
+  "clip_oltre_limite_piattaforma": "または元のクリップを{piattaforme}にアップロードできます。下でプラットフォームを選ぶとリンクをお渡しします。",
+  "err_piattaforma_non_valida": "プラットフォームが正しくありません。",
+  "err_non_collegato": "そのプラットフォームにはアカウントが接続されていません。接続してからもう一度お試しください。",
+  "err_spento": "そのプラットフォームはまだ有効ではありません。",
+  "err_nessun_link": "プラットフォームがリンクを返しませんでした。クリップが公開されていない可能性があります。",
+  "err_avvio_fallito": "プラットフォームがアップロードの開始を拒否しました。",
+  "err_pubblicazione_fallita": "プラットフォームがクリップを公開しませんでした。"
 }

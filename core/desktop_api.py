@@ -15,13 +15,15 @@ from __future__ import annotations
 
 import asyncio
 import json
+import shutil
+import tempfile
 import time
 from datetime import datetime, timezone
 
 import discord
 from aiohttp import web
 
-from core import clip_bottone, clip_connettori, clip_logic
+from core import clip_bottone, clip_connettori, clip_esterna, clip_logic
 from core import clip_servizio as clip
 from core import desktop_clip, rilasci
 from core import desktop_comandi
@@ -565,7 +567,50 @@ def registra_rotte(
         """Gli account social dove la persona potrà mandare le clip da sola: stato e motivo di ognuno (tutti spenti per ora)."""
         if (rifiuto := _consenti_clip(request)) is not None:
             return rifiuto
-        return _json({"social": await clip_connettori.elenco(request[CHIAVE_UTENTE])})
+        return _json({"social": await clip_connettori.elenco(request[CHIAVE_UTENTE]), "opzioni": await clip_esterna.opzioni(request[CHIAVE_UTENTE])})
+
+    async def clip_carica_esterna(request: web.Request) -> web.Response:
+        """
+        Clip oltre il limite di Discord su una piattaforma (D181): `?piattaforma=youtube&chi=mio|bot`, multipart come il caricamento normale.
+        Il file passa da un file temporaneo e si toglie subito; non entra nell'archivio. Torna `{"link"}`.
+        """
+        utente = request[CHIAVE_UTENTE]
+        if (rifiuto := _consenti_clip(request)) is not None:
+            return rifiuto
+        piattaforma, chi = request.query.get("piattaforma", ""), request.query.get("chi", "")
+        if piattaforma not in clip_esterna.CON_LINK or chi not in clip_esterna.CHI:
+            return _errore(400, "dati_non_validi")
+        if clip_connettori.CONNETTORI[piattaforma].stato().stato != clip_connettori.DISPONIBILE:
+            return _errore(409, "piattaforma_non_disponibile")  # prima di leggere un solo byte
+        massimo = clip_esterna.MAX_BYTE_ESTERNA
+        if request.content_length is None:
+            return _errore(411, "lunghezza_mancante")
+        if request.content_length > massimo + desktop_clip.MARGINE_CORPO:
+            return _errore(413, clip_logic.ERR_TROPPO_GRANDE)
+        if shutil.disk_usage(tempfile.gettempdir()).free < request.content_length + SPAZIO_DI_RISERVA:
+            return _errore(507, "spazio_insufficiente")
+        if utente in caricamenti_in_corso:
+            return _errore(429, "caricamento_in_corso")
+        caricamenti_in_corso.add(utente)
+        ricevuta = None
+        try:
+            ricevuta = await desktop_clip.ricevi(request, massimo)
+            link = await clip_esterna.carica(
+                clip_esterna.http_reale, utente, piattaforma, chi,
+                clip_connettori.ClipDaPubblicare(percorso=ricevuta.percorso, tipo=ricevuta.tipo, dimensione=ricevuta.dimensione, titolo=ricevuta.titolo),
+            )
+        except clip.ErroreClip as exc:
+            return _errore_clip(exc)
+        except clip_connettori.ErroreConnettore as exc:
+            return _errore(STATO_ESTERNA.get(exc.codice, 502), exc.codice)
+        finally:
+            caricamenti_in_corso.discard(utente)
+            if ricevuta is not None:
+                desktop_clip.togli_file(ricevuta.percorso)
+        return _json({"link": link})
+
+    STATO_ESTERNA = {"non_collegato": 409, "spento": 409, "piattaforma_non_valida": 400}
+    SPAZIO_DI_RISERVA = 512 * 1024 * 1024  # a disco quasi pieno non si accetta un file grande
 
     async def clip_social_scollega(request: web.Request) -> web.Response:
         if (rifiuto := _consenti_clip(request)) is not None:
@@ -674,5 +719,6 @@ def registra_rotte(
     app.router.add_get("/api/desktop/clip/destinazioni", protetta(clip_destinazioni))
     app.router.add_post("/api/desktop/clip/{id}/condividi", protetta(clip_condividi))
     app.router.add_get("/api/desktop/clip/social", protetta(clip_social))
+    app.router.add_post("/api/desktop/clip/esterna", protetta(clip_carica_esterna))
     app.router.add_delete("/api/desktop/clip/social/{id}", protetta(clip_social_scollega))
     app.router.add_delete("/api/desktop/clip/{id}", protetta(clip_rimuovi))

@@ -571,5 +571,17 @@
   "err_risposta_troppo_grande": "La risposta ricevuta è troppo grande: l'ho scartata.",
   "err_anteprima_non_valida": "Questa anteprima non si può mostrare: l'indirizzo non è ammesso.",
   "imp_servizio_cambiato": "Indirizzo salvato. Il codice di prima non vale più qui: collega di nuovo il programma.",
-  "coll_troppi": "Hai già il massimo di PC Windows collegati: il codice non è stato accettato. Togline uno dalla pagina Dispositivi di un altro PC già collegato, oppure su Discord con `/desktop dispositivi`. Poi riscrivi il codice: vale ancora."
+  "coll_troppi": "Hai già il massimo di PC Windows collegati: il codice non è stato accettato. Togline uno dalla pagina Dispositivi di un altro PC già collegato, oppure su Discord con `/desktop dispositivi`. Poi riscrivi il codice: vale ancora.",
+  "clip_esterna_titolo": "Oltre il limite di Discord: carica l'originale su una piattaforma",
+  "clip_esterna_carica": "Carica l'originale sulla piattaforma",
+  "clip_esterna_chi_mio": "{nome} (il tuo account)",
+  "clip_esterna_chi_bot": "{nome} (account di iYokai)",
+  "clip_esterna_fatta": "Fatto: il link è qui sotto e negli appunti, incollalo dove vuoi. L'originale resta sul tuo PC.",
+  "clip_oltre_limite_piattaforma": "Oppure carica l'originale su {piattaforme}: scegli la piattaforma qui sotto e ti do il link.",
+  "err_piattaforma_non_valida": "Piattaforma non valida.",
+  "err_non_collegato": "Su quella piattaforma non c'è nessun account collegato: collegalo e riprova.",
+  "err_spento": "Quella piattaforma non è ancora attiva.",
+  "err_nessun_link": "La piattaforma non ha dato un link: la clip potrebbe non essere stata pubblicata.",
+  "err_avvio_fallito": "La piattaforma ha rifiutato l'avvio del caricamento.",
+  "err_pubblicazione_fallita": "La piattaforma non ha pubblicato la clip."
 }

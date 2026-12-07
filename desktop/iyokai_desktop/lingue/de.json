@@ -571,5 +571,17 @@
   "err_risposta_troppo_grande": "Die empfangene Antwort ist zu groß: Sie wurde verworfen.",
   "err_anteprima_non_valida": "Diese Vorschau kann nicht angezeigt werden: Die Adresse ist nicht erlaubt.",
   "imp_servizio_cambiato": "Adresse gespeichert. Der bisherige Code gilt hier nicht mehr: Verbinde das Programm erneut.",
-  "coll_troppi": "Du hast schon die höchste Zahl an Windows-PCs verbunden: der Code wurde nicht angenommen. Entferne einen auf der Seite Geräte an einem anderen verbundenen PC oder auf Discord mit `/desktop dispositivi`. Gib den Code dann erneut ein: er gilt weiter."
+  "coll_troppi": "Du hast schon die höchste Zahl an Windows-PCs verbunden: der Code wurde nicht angenommen. Entferne einen auf der Seite Geräte an einem anderen verbundenen PC oder auf Discord mit `/desktop dispositivi`. Gib den Code dann erneut ein: er gilt weiter.",
+  "clip_esterna_titolo": "Über dem Discord-Limit: lade das Original auf eine Plattform hoch",
+  "clip_esterna_carica": "Original auf die Plattform hochladen",
+  "clip_esterna_chi_mio": "{nome} (dein Konto)",
+  "clip_esterna_chi_bot": "{nome} (Konto von iYokai)",
+  "clip_esterna_fatta": "Fertig: Der Link steht unten und in der Zwischenablage, füge ihn ein, wo du willst. Das Original bleibt auf deinem PC.",
+  "clip_oltre_limite_piattaforma": "Oder lade das Original auf {piattaforme} hoch: Wähle unten die Plattform, dann bekommst du den Link.",
+  "err_piattaforma_non_valida": "Ungültige Plattform.",
+  "err_non_collegato": "Auf dieser Plattform ist kein Konto verbunden: Verbinde es und versuche es erneut.",
+  "err_spento": "Diese Plattform ist noch nicht aktiv.",
+  "err_nessun_link": "Die Plattform hat keinen Link geliefert: Der Clip wurde vielleicht nicht veröffentlicht.",
+  "err_avvio_fallito": "Die Plattform hat den Start des Uploads abgelehnt.",
+  "err_pubblicazione_fallita": "Die Plattform hat den Clip nicht veröffentlicht."
 }
