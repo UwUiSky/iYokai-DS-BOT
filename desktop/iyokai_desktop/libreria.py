@@ -109,6 +109,31 @@ def pagina_del_pannello(base: str, url: str) -> str:
     return url
 
 
+def origine_del_pannello(base: str) -> str:
+    """`https://host[:porta]/` in minuscolo, o `""` se l'indirizzo del servizio non è un sito https semplice: la vista allora non lascia navigare."""
+    parti = urllib.parse.urlsplit(base or "")
+    if parti.scheme != "https" or not parti.hostname or parti.username or parti.password:
+        return ""
+    return f"https://{parti.netloc.lower()}/"
+
+
+def navigazione_consentita(base: str, url: str) -> bool:
+    """La pagina principale del lettore può andare solo su un indirizzo della stessa origine del pannello (stesso host e porta, https)."""
+    origine = origine_del_pannello(base)
+    if not origine or not isinstance(url, str) or len(url) > 4000:
+        return False
+    parti = urllib.parse.urlsplit(url)
+    return parti.scheme == "https" and not parti.username and not parti.password and f"https://{parti.netloc.lower()}/" == origine
+
+
+def link_esterno_valido(link) -> str | None:
+    """Un link che esce dal pannello e si apre nel browser di sistema: solo https, senza utente, corto, senza caratteri di controllo."""
+    if not isinstance(link, str) or not link or len(link) > 2000 or any(ord(c) < 32 or ord(c) == 127 for c in link):
+        return None
+    parti = urllib.parse.urlsplit(link)
+    return link if parti.scheme == "https" and parti.hostname and not parti.username and not parti.password else None
+
+
 def url_wiki(base: str, percorso: str) -> str | None:
     """La pagina della wiki di un comando nel pannello del servizio («gruppo comando» -> /wiki/gruppo/comando), o None se non è un percorso."""
     parti = percorso.strip().lower().split(" ")
@@ -508,6 +533,11 @@ class Programma:
     def apri_pagina_nel_browser(self, url: str, apri=None) -> bool:
         """Ripiego se il lettore integrato manca: la stessa pagina del pannello nel browser (stesse regole di `pagina_del_pannello`)."""
         return bool((apri or webbrowser.open)(pagina_del_pannello(self._base(), url)))
+
+    def apri_link_esterno(self, link, apri=None) -> bool:
+        """Un link su cui la persona ha cliccato nel lettore e che esce dal pannello: si apre nel browser di sistema (solo https). False se non vale."""
+        valido = link_esterno_valido(link)
+        return bool(valido) and bool((apri or webbrowser.open)(valido))
 
     def apri_link_piattaforma(self, link: str | None, apri=None) -> bool:
         """«Apri su Twitch» / «Apri su Kick»: apre solo il sito della piattaforma. False se il link non è valido."""

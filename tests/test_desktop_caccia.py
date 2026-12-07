@@ -522,3 +522,52 @@ def test_revoche_gia_in_coda_non_si_duplicano(tmp_path):
     t._metti_in_coda((5, "tornei"))
     t._metti_in_coda((5, "tornei"))
     assert t._da_revocare == [(5, "tornei")]
+
+
+# ---------------------------------------------------------------- voce 14: il lettore resta sul sito del pannello
+from desktop.iyokai_desktop import libreria as _libreria  # noqa: E402
+
+PANNELLO = "https://Pannello.example"
+
+
+def test_origine_del_pannello():
+    assert _libreria.origine_del_pannello("https://Pannello.example:8443/x/") == "https://pannello.example:8443/"
+    assert _libreria.origine_del_pannello("https://pannello.example") == "https://pannello.example/"
+    for storto in ("", "http://pannello.example", "file:///x", "https://u:p@pannello.example"):
+        assert _libreria.origine_del_pannello(storto) == ""  # nessuna origine: la vista non lascia navigare
+
+
+@pytest.mark.parametrize("url,ok", [
+    ("https://pannello.example/hub/guarda/twitch/uno", True),
+    ("https://PANNELLO.example/hub/griglia?c=twitch%3Auno", True),
+    ("https://pannello.example/login", True),  # la stessa origine: il sito può anche portare ad altre sue pagine
+    ("https://pannello.example.evil.com/hub/griglia", False),
+    ("https://pannello.example@evil.com/", False),
+    ("https://evil.com/?https://pannello.example/", False),
+    ("http://pannello.example/hub/griglia", False),
+    ("https://pannello.example:8443/hub/griglia", False),
+    ("javascript:alert(1)", False),
+    ("file:///C:/x.html", False),
+    ("", False),
+])
+def test_navigazione_consentita_solo_sulla_stessa_origine(url, ok):
+    assert _libreria.navigazione_consentita(PANNELLO, url) is ok
+
+
+def test_la_vista_del_lettore_blocca_la_navigazione_fuori_dall_origine():
+    testo = (PACCHETTO / "gui" / "lettore.py").read_text(encoding="utf-8")
+    assert "onNavigationRequested" in testo and "IgnoreRequest" in testo and "origine" in testo
+    # chiude per difetto: senza origine non si naviga; i riquadri interni (video) non sono la pagina principale
+    assert 'origine !== ""' in testo and "isMainFrame" in testo
+
+
+def test_i_link_che_escono_si_aprono_nel_browser_di_sistema_solo_se_https(tmp_path):
+    imp = Impostazioni(tmp_path, None)
+    imp.imposta_servizio("https://pannello.example")
+    p = Programma(imp, lambda b, c: None)
+    aperti = []
+    apri = lambda link: aperti.append(link) or True  # noqa: E731
+    assert p.apri_link_esterno("https://www.twitch.tv/uno", apri) is True and aperti == ["https://www.twitch.tv/uno"]
+    for no in ("http://x.example", "file:///C:/x", "javascript:alert(1)", "https://u:p@x.example", "https://x.example/a\nb", "https://x.example/" + "a" * 3000, "", None):
+        assert p.apri_link_esterno(no, apri) is False
+    assert aperti == ["https://www.twitch.tv/uno"]
