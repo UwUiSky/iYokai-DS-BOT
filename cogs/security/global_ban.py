@@ -327,7 +327,9 @@ class _ConfermaBanRete(BaseView):
         self.add_item(no)
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
-        return interaction.user.id == self.staff_id
+        if interaction.user.id != self.staff_id:
+            return False
+        return await super().interaction_check(interaction)
 
     async def _si(self, interaction: discord.Interaction) -> None:
         await interaction.response.defer()
