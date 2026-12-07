@@ -713,6 +713,23 @@ def test_ascolto_si_ferma_se_il_codice_non_vale_piu(qtbot, amb, monkeypatch):
     assert s.args[0].codice == "token_non_valido"
 
 
+@pytest.mark.parametrize("codice,stato", [("account_bloccato", 403), ("licenza_revocata", 403), ("aggiornamento_richiesto", 426), ("proibito_nuovo", 403)])
+def test_ascolto_si_ferma_e_lo_dice_su_403_e_426(qtbot, amb, monkeypatch, codice, stato):
+    chiamate = []
+
+    def eventi(self, **k):
+        chiamate.append(1)
+        if len(chiamate) >= 3:
+            ascolto.ferma()  # a prova di errore: se non si fermasse da solo il test non resta appeso
+        raise ErroreServizio(codice, stato)
+
+    monkeypatch.setattr(Falso, "eventi", eventi)
+    ascolto = AscoltoAvvisi(amb.programma, attesa_rete=0)
+    with qtbot.waitSignal(ascolto.fallito, timeout=2000) as s:
+        ascolto._ciclo()
+    assert s.args[0].codice == codice and chiamate == [1]  # una richiesta sola, poi più niente ogni 30 secondi
+
+
 def test_ascolto_riprova_se_la_rete_cade(qtbot, amb, monkeypatch):
     chiamate = []
 

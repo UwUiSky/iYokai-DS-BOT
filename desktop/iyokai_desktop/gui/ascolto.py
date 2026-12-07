@@ -2,7 +2,7 @@
 desktop/iyokai_desktop/gui/ascolto.py
 =====================================
 Ascolta gli avvisi del servizio in un filo a parte (attesa lunga, 3 richieste al minuto) e li passa alla finestra uno
-a uno. Se la rete cade riprova dopo 30 secondi; se il codice non vale più si ferma e lo dice. Ricorda l'ultimo avviso
+a uno. Se la rete cade riprova dopo 30 secondi; se il codice non vale più, o il servizio rifiuta (403, 426), si ferma e lo dice. Ricorda l'ultimo avviso
 visto, così al riavvio non rimostra i vecchi.
 Funzioni coperte: SPEC D.5
 Dipende da: libreria.py
@@ -20,6 +20,8 @@ from ..servizio import ErroreServizio
 logger = logging.getLogger("iyokai_desktop")
 ATTESA_RETE = 30.0
 ATTESA_SERVIZIO = 20
+# il codice non vale più o il servizio ci rifiuta (403: account o licenza; 426: versione troppo vecchia): insistere ogni 30 secondi non serve
+CODICI_CHE_FERMANO = ("token_non_valido", "token_revocato", "nessun_codice", "nessun_servizio", "account_bloccato", "licenza_revocata", "aggiornamento_richiesto")
 
 
 class AscoltoAvvisi(QObject):
@@ -60,7 +62,7 @@ class AscoltoAvvisi(QObject):
             try:
                 self.un_giro()
             except ErroreServizio as errore:
-                if errore.codice in ("token_non_valido", "token_revocato", "nessun_codice", "nessun_servizio"):
+                if errore.codice in CODICI_CHE_FERMANO or errore.stato in (403, 426):
                     self.fallito.emit(errore)
                     return
                 self._fermati.wait(self._attesa_rete)
