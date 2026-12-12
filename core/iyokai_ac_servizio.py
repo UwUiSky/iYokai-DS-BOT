@@ -350,12 +350,12 @@ async def registra_rapporto(user_id: int, dati: dict, ambiente=None) -> dict:
                                               "rapporto": dati["rapporto"]}, ambiente)
     verdetto_id = esito["verdetto"]["id"]
     precedente = await repo.rischio_precedente(esito["match"]["id"], user_id, verdetto_id)
-    esito["rischio"] = await _valuta_rischio(verdetto_id, esito["rapporto"])
+    esito["rischio"] = await _valuta_rischio(verdetto_id, esito["rapporto"], user_id)
     esito["da_avvisare"] = rischio.da_avvisare(esito["rischio"].livello, precedente)  # mai un ban: solo un avviso a chi decide
     return esito
 
 
-async def _valuta_rischio(verdetto_id: int, rapporto) -> rischio.Valutazione:
+async def _valuta_rischio(verdetto_id: int, rapporto, user_id: int) -> rischio.Valutazione:
     """Punteggio del rapporto contro il profilo della sua scheda (se maturo); un rapporto pulito insegna al profilo. Non banna nessuno."""
     chiave = rischio.chiave_profilo(rapporto.dati)
     riferimento = rischio.profilo_di_riferimento(await repo.varianti_profilo(chiave)) if chiave else None
@@ -364,7 +364,7 @@ async def _valuta_rischio(verdetto_id: int, rapporto) -> rischio.Valutazione:
                              [{"nome": s.nome, "peso": s.peso, "categoria": s.categoria} for s in valutazione.segnali])
     if chiave and rischio.rapporto_pulito_per_profilo(rapporto, valutazione):
         contenuto, variante = rischio.variante_profilo(rapporto.dati)
-        await repo.impara_profilo(chiave, variante, contenuto, rischio.PROFILO_MAX_VARIANTI, rischio.PROFILO_MAX_RIGHE)
+        await repo.impara_profilo(chiave, variante, contenuto, user_id, rischio.PROFILO_MAX_VARIANTI, rischio.PROFILO_MAX_RIGHE)
     return valutazione
 
 

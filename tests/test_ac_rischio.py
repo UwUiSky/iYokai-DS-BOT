@@ -155,11 +155,23 @@ async def test_il_punteggio_finisce_nella_riga_del_verdetto_e_nessuno_viene_bann
     assert esito["esito"] == "pulito"  # il punteggio da solo non cambia il verdetto: avvisi e ban sono un'altra cosa
 
 
-async def test_il_profilo_si_riempie_con_i_rapporti_puliti_e_poi_segnala_la_differenza(repo):  # noqa: F811
+async def test_una_sola_persona_non_puo_riempire_il_profilo(repo):  # noqa: F811
+    """Tanti rapporti puliti della stessa persona contano una volta: un BIOS modificato non diventa «normale» da solo."""
     m = await _in_corso(repo)
     for _ in range(K.PROFILO_MIN_CAMPIONI):
         await S.registra_rapporto(11, {"match": m["id"], "rapporto": _pulito()}, AMB)
+    varianti = await repo.varianti_profilo(K.chiave_profilo(_pulito()))
+    assert len(varianti) == 1 and varianti[0]["campioni"] == 1
+    assert K.profilo_di_riferimento(varianti) is None
+
+
+async def test_il_profilo_si_riempie_con_persone_diverse_e_poi_segnala_la_differenza(repo):  # noqa: F811
+    m = await _in_corso(repo)
+    await S.registra_rapporto(11, {"match": m["id"], "rapporto": _pulito()}, AMB)
     chiave = K.chiave_profilo(_pulito())
+    contenuto, variante = K.variante_profilo(_pulito())
+    for persona in range(1000, 1000 + K.PROFILO_MIN_CAMPIONI - 1):  # altre persone con la stessa scheda, già pulite
+        await repo.impara_profilo(chiave, variante, contenuto, persona, K.PROFILO_MAX_VARIANTI, K.PROFILO_MAX_RIGHE)
     varianti = await repo.varianti_profilo(chiave)
     assert len(varianti) == 1 and varianti[0]["campioni"] == K.PROFILO_MIN_CAMPIONI
     cambiato = _pulito()
@@ -180,8 +192,8 @@ async def test_un_rapporto_con_segnali_non_tocca_i_profili(repo):  # noqa: F811
 async def test_le_varianti_di_una_scheda_hanno_un_tetto(repo):  # noqa: F811
     chiave = "ab" * 32
     for i in range(K.PROFILO_MAX_VARIANTI + 5):
-        await repo.impara_profilo(chiave, f"{i:064x}", {"n": i}, K.PROFILO_MAX_VARIANTI, K.PROFILO_MAX_RIGHE)
+        await repo.impara_profilo(chiave, f"{i:064x}", {"n": i}, 1, K.PROFILO_MAX_VARIANTI, K.PROFILO_MAX_RIGHE)
     assert len(await repo.varianti_profilo(chiave)) == K.PROFILO_MAX_VARIANTI
-    assert await repo.impara_profilo(chiave, f"{0:064x}", {"n": 0}, K.PROFILO_MAX_VARIANTI, K.PROFILO_MAX_RIGHE)  # una esistente cresce
-    assert not await repo.impara_profilo(chiave, "ff" * 32, {"n": 99}, K.PROFILO_MAX_VARIANTI, K.PROFILO_MAX_RIGHE)
-    assert not await repo.impara_profilo("cd" * 32, "ee" * 32, {}, 20, 1)  # tetto totale
+    assert await repo.impara_profilo(chiave, f"{0:064x}", {"n": 0}, 2, K.PROFILO_MAX_VARIANTI, K.PROFILO_MAX_RIGHE)  # una esistente cresce
+    assert not await repo.impara_profilo(chiave, "ff" * 32, {"n": 99}, 1, K.PROFILO_MAX_VARIANTI, K.PROFILO_MAX_RIGHE)
+    assert not await repo.impara_profilo("cd" * 32, "ee" * 32, {}, 1, 20, 1)  # tetto totale

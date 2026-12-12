@@ -21,7 +21,7 @@ from core.ac_rapporto_logic import RapportoAC
 SOGLIA_AVVISO = 40       # da qui un avviso nello storico per lo staff
 SOGLIA_ALTO = 70         # da qui l'avviso è «alto» e si propone la conferma dello staff iYokai (mai un ban automatico)
 PUNTEGGIO_MASSIMO = 100
-PROFILO_MIN_CAMPIONI = 10   # un profilo vale solo dopo tanti rapporti puliti...
+PROFILO_MIN_CAMPIONI = 10   # un profilo vale solo dopo tante PERSONE diverse con rapporti puliti...
 PROFILO_MIN_QUOTA = 0.8     # ...e solo se la variante più comune è almeno l'80% del totale
 PROFILO_MAX_VARIANTI = 20   # per scheda: oltre, le varianti nuove non entrano
 PROFILO_MAX_RIGHE = 50_000  # in tutta la tabella

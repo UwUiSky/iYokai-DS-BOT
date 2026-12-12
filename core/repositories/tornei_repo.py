@@ -186,17 +186,27 @@ class TorneiRepository:
             match_id, user_id, escludi_verdetto)
 
     async def varianti_profilo(self, chiave: str):
-        return await self._pool.fetch("SELECT variante, contenuto, campioni FROM ac_profili_scheda WHERE chiave = $1 LIMIT 50", chiave)
+        """Le varianti della scheda; `campioni` = PERSONE diverse che l'hanno mandata pulita (mai il numero di rapporti)."""
+        return await self._pool.fetch(
+            "SELECT p.variante, p.contenuto, (SELECT count(*) FROM ac_profili_campioni c WHERE c.chiave = p.chiave AND c.variante = p.variante) "
+            "AS campioni FROM ac_profili_scheda p WHERE p.chiave = $1 LIMIT 50", chiave)
 
-    async def impara_profilo(self, chiave: str, variante: str, contenuto: dict, max_varianti: int, max_righe: int) -> bool:
-        """Un campione pulito in più. Una variante nuova entra solo sotto i tetti (per scheda e in tutto): niente tabella che cresce senza fine."""
+    async def impara_profilo(self, chiave: str, variante: str, contenuto: dict, user_id: int, max_varianti: int, max_righe: int) -> bool:
+        """
+        Un campione pulito in più, contato una volta per persona. Una variante nuova entra solo sotto i tetti (per scheda e in
+        tutto): niente tabella che cresce senza fine.
+        """
         riga = await self._pool.fetchrow(
             "INSERT INTO ac_profili_scheda (chiave, variante, contenuto) "
             "SELECT $1, $2, $3::jsonb WHERE EXISTS (SELECT 1 FROM ac_profili_scheda WHERE chiave = $1 AND variante = $2) "
             "OR ((SELECT count(*) FROM ac_profili_scheda WHERE chiave = $1) < $4 AND (SELECT count(*) FROM ac_profili_scheda) < $5) "
             "ON CONFLICT (chiave, variante) DO UPDATE SET campioni = ac_profili_scheda.campioni + 1, aggiornato = now() RETURNING campioni",
             chiave, variante, json.dumps(contenuto, ensure_ascii=False, sort_keys=True), max_varianti, max_righe)
-        return riga is not None
+        if riga is None:
+            return False
+        await self._pool.execute(
+            "INSERT INTO ac_profili_campioni (chiave, variante, user_id) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING", chiave, variante, user_id)
+        return True
 
     async def verdetti_match(self, match_id: int, limite: int = 25):
         return await self._pool.fetch(
