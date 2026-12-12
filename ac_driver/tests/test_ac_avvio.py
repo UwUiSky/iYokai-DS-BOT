@@ -135,3 +135,12 @@ def test_il_progetto_del_servizio_compila_il_file_nuovo():
         assert f'<ClCompile Include="{sorgente.name}" />' in proj, f"{sorgente.name} non è nel progetto"
     for sorgente in sorted((ct.RADICE / "driver").glob("*.c")):
         assert f'<ClCompile Include="{sorgente.name}" />' in ct.sorgente("driver/iyac_driver.vcxproj"), sorgente.name
+
+
+def test_il_torneo_scade_da_solo_e_il_driver_torna_su_richiesta():
+    """Se il Desktop non manda mai «AVVIO chiudi», dopo IYAC_TORNEO_ORE_MAX il driver torna su richiesta (D188)."""
+    assert "#define IYAC_TORNEO_ORE_MAX      72u" in INTEST_SERVIZIO
+    aperto = ct.corpo_funzione(AVVIO, "IyacAvvioTorneoAperto")
+    assert "IyacOraUnix() > scadenza" in aperto and "IyacAvvioImposta(FALSE)" in aperto
+    imposta = ct.corpo_funzione(AVVIO, "IyacAvvioImposta")
+    assert "IYAC_REG_TORNEO_SCADENZA, apri ? IyacOraUnix() + IYAC_TORNEO_ORE_MAX * 3600u : 0u" in imposta

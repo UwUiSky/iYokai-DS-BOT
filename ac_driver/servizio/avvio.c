@@ -42,10 +42,33 @@ static BOOL IyacRegScrivi(const WCHAR *nome, DWORD valore)
     return result == ERROR_SUCCESS;
 }
 
+/* Secondi Unix di adesso (bastano 32 bit fino al 2106). */
+static DWORD IyacOraUnix(void)
+{
+    FILETIME ft;
+    ULARGE_INTEGER u;
+    GetSystemTimeAsFileTime(&ft);
+    u.LowPart = ft.dwLowDateTime;
+    u.HighPart = ft.dwHighDateTime;
+    return (DWORD)((u.QuadPart - 116444736000000000ull) / 10000000ull);
+}
+
+/*
+ * Torneo aperto? Se la scadenza è passata (o manca) il torneo si chiude qui: il driver torna su richiesta
+ * anche se il Desktop non ha mai mandato «AVVIO chiudi» (D188: con Windows SOLO finché il torneo è aperto).
+ */
 BOOL IyacAvvioTorneoAperto(void)
 {
     DWORD valore = 0;
-    return IyacRegLeggi(IYAC_REG_TORNEO_APERTO, &valore) && valore == 1;
+    DWORD scadenza = 0;
+    if (!IyacRegLeggi(IYAC_REG_TORNEO_APERTO, &valore) || valore != 1) {
+        return FALSE;
+    }
+    if (!IyacRegLeggi(IYAC_REG_TORNEO_SCADENZA, &scadenza) || IyacOraUnix() > scadenza) {
+        (void)IyacAvvioImposta(FALSE);
+        return FALSE;
+    }
+    return TRUE;
 }
 
 /* Il file del driver sta dove il caricatore di avvio lo cerca (System32\drivers)? Altrimenti non si cambia nulla. */
@@ -89,6 +112,7 @@ BOOL IyacAvvioImposta(BOOL apri)
     if (!ok) {
         return FALSE;
     }
+    IyacRegScrivi(IYAC_REG_TORNEO_SCADENZA, apri ? IyacOraUnix() + IYAC_TORNEO_ORE_MAX * 3600u : 0u);
     IyacRegScrivi(IYAC_REG_TORNEO_APERTO, apri ? 1u : 0u);
     if (!apri) {
         IyacRegScrivi(IYAC_REG_RIAVVIO_RINVII, 0);

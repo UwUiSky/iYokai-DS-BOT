@@ -27,6 +27,8 @@
 #define IYAC_REG_DESKTOP_EXE     L"DesktopExe"
 #define IYAC_REG_TORNEO_APERTO   L"TorneoAperto"    /* 1 finché il torneo con l'AC è aperto (lo scrive il servizio) */
 #define IYAC_REG_RIAVVIO_RINVII  L"RiavvioRinvii"   /* quante volte il giocatore ha rimandato il riavvio */
+#define IYAC_REG_TORNEO_SCADENZA L"TorneoScadenza"  /* secondi Unix: oltre questo momento il torneo si chiude da solo */
+#define IYAC_TORNEO_ORE_MAX      72u                /* tetto: se nessuno chiude il torneo, il driver torna su richiesta */
 
 /* Tetti del servizio. */
 #define IYAC_SESSION_MAX_MS      (8u * 60u * 60u * 1000u)  /* una sessione dura al massimo 8 ore */

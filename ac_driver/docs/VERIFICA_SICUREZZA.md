@@ -131,6 +131,9 @@ valore «letto» ma impossibile è un problema da aprire con il suo test.
 - [ ] A fine sessione con StartType 1 il driver **resta** (`sc query`); dopo `AVVIO chiudi` e una nuova sessione il
       driver si ferma a fine sessione. `sc qc iYokaiAcDrv` torna `DEMAND_START`; nessun altro servizio cambiato.
 - [ ] `AVVIO apri` con `System32\drivers\iyac.sys` assente: errore 2, StartType invariato.
+- [ ] Scadenza: `AVVIO apri`, poi `TorneoScadenza` nel registro portato a un momento passato: al passo seguente del
+      servizio `TorneoAperto = 0` e `sc qc iYokaiAcDrv` torna `DEMAND_START` senza nessun `AVVIO chiudi`.
+- [ ] Un PC che non si avvia con il driver in avvio di sistema si recupera dalla Modalità provvisoria (il driver non parte lì).
 - [ ] `RIAVVIO attesa`: compare il conto alla rovescia di 5 minuti di Windows con il messaggio; `shutdown /a` lo
       annulla; con un Blocco note con testo non salvato il riavvio **non** chiude il programma in silenzio.
 - [ ] `RIAVVIO rimanda` la prima volta annulla e ricomincia 5 minuti; la seconda dà `codice = 536870914`
