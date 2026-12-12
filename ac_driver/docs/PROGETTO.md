@@ -40,8 +40,32 @@ Decidono i moderatori del torneo, guardando il rapporto.
 5. Fine: `FINE` dal Desktop, oppure stop dal Desktop o da Gestione servizi, oppure 15 minuti senza richieste,
    oppure 8 ore di sessione. Il servizio chiude il device, ferma il driver (che si scarica) e si ferma.
 
-Niente parte con Windows. Niente resta in memoria dopo la sessione. Il servizio e il driver sono visibili
-in Gestione attività e in Gestione servizi con nome e descrizione chiari.
+Di norma niente parte con Windows e niente resta in memoria dopo la sessione. **Eccezione, solo finché un torneo
+con l'AC è aperto (D188, §2.1):** il driver passa ad avvio con Windows e resta caricato anche tra una sessione e
+l'altra. Il servizio e il driver sono visibili in Gestione attività e in Gestione servizi con nome e descrizione
+chiari.
+
+### 2.1 Avvio con Windows durante il torneo (D188)
+
+- `AVVIO apri` (pipe, solo dal Desktop registrato): il servizio porta il `StartType` di `iYokaiAcDrv` a 0 (avvio)
+  e scrive `HKLM\SOFTWARE\iYokai\AC\TorneoAperto = 1`. Prima controlla che `System32\drivers\iyac.sys` esista
+  (è da lì che lo carica l'avvio). `AVVIO chiudi` rimette 3 (su richiesta), azzera i rinvii e `TorneoAperto = 0`.
+  Senza il Desktop: `strumenti/avvio_torneo.ps1 -Azione apri|chiudi` fa lo stesso da amministratore.
+- Il servizio cambia **solo** il `StartType` del proprio driver (`ChangeServiceConfigW` con tutti gli altri campi
+  `SERVICE_NO_CHANGE`/`NULL`). Nessun altro servizio.
+- Finché `StartType` è 0, a fine sessione il servizio **non ferma** il driver. Dopo `AVVIO chiudi` alla sessione
+  successiva lo ferma come sempre.
+- Riavvio: `RIAVVIO ora` (avviso di 10 secondi), `RIAVVIO attesa` (conto alla rovescia di 5 minuti),
+  `RIAVVIO rimanda` (annulla il conto e ne fa partire un altro di 5 minuti, **una volta sola**: il conto dei rinvii
+  è nel registro e lo tiene il servizio, non il Desktop). Mai forzato (`bForceAppsClosed = FALSE`): chi ha lavoro
+  non salvato viene avvisato dai programmi; il giocatore può annullare con `shutdown /a`. Il comando vale solo con
+  il torneo aperto.
+- Il rapporto ha la sezione `copertura`: `torneo_aperto`, `tipo_avvio`, `caricato_dopo_secondi`
+  (`GET_BOOTINFO`), `partito_con_windows` (tipo 0 **e** caricato nei primi 90 secondi), `riavvio_necessario`,
+  `rinvii`. Segnale `copertura_avvio_assente` con torneo aperto e driver non partito con Windows: il server non
+  accetta quella sessione. `driver_non_a_richiesta` vale solo fuori dal torneo.
+- `DriverEntry` non deve dipendere da nulla che manchi all'avvio: se CNG non è pronto il provider SHA-256 si apre alla
+  prima impronta che serve.
 
 ## 3. Driver
 
@@ -65,6 +89,12 @@ in Gestione attività e in Gestione servizi con nome e descrizione chiari.
 | `ENUM_MODULES` | `IYAC_PAGE_IN` | `IYAC_MODULE_OUT` | 16 moduli del kernel per pagina (percorso e dimensione) |
 | `PROTECT_SELF` | nessuno | nessuna | protegge il processo che ha aperto il device |
 | `GET_INTEGRITY` | nessuno | `IYAC_INTEGRITY_OUT` | stato della protezione e tentativi contati |
+| `GET_EVENTS` | `IYAC_EVENT_IN` (numero d'ordine di partenza) | `IYAC_EVENT_OUT` | 8 eventi del registro dall'avvio per pagina (D188) |
+| `GET_BOOTINFO` | nessuno | `IYAC_BOOTINFO_OUT` | quando si è caricato il driver (100 ns dall'accensione del kernel), per dire se è partito con Windows (D188) |
+| `PCI_EXT` | `IYAC_PCIEXT_IN` (bus e indirizzo) | `IYAC_PCIEXT_OUT` | 4 KB di configurazione di una funzione, catena delle capacità estese (D189) |
+| `PCI_PROBE` | `IYAC_PROBE_IN` (bus, indirizzo, permessi) | `IYAC_PROBE_OUT` | sonda solo su dispositivi senza driver: 16 byte per BAR e scrittura di prova con ripristino (D190) |
+| `GET_SMM` | nessuno | `IYAC_SMM_OUT` | conteggio SMI per core, MSR e registri del chipset di protezione, SMI_EN (solo lettura, D187) |
+| `SMM_SAMPLE` | `IYAC_SMM_SAMPLE_IN` (durata e soglia) | `IYAC_SMM_SAMPLE_OUT` | buchi nel tempo letti con il TSC su tutti i core nello stesso istante (D187) |
 
 Regole di controllo, uguali per tutti:
 - chiamante = processo che ha aperto il device, altrimenti `STATUS_ACCESS_DENIED`;
@@ -121,6 +151,78 @@ utente: se le due impronte differiscono qualcuno sta falsando una delle due vist
   LOLDrivers). Nota: la blocklist di Microsoft usa anche impronte Authenticode e firmatari; noi confrontiamo il
   file intero, quindi serve l'impronta del file esatto.
 
+### 3.7 Registro dall'avvio (D188)
+
+- `driver/registro.c`: `PsSetCreateProcessNotifyRoutineEx` (processi creati e chiusi, con padre e percorso),
+  `PsSetLoadImageNotifyRoutineEx` (driver sempre; DLL ed EXE di utente solo fuori da `\Windows\System32`, `SysWOW64`,
+  `WinSxS`, `SystemApps`, `Microsoft.NET`, e **una volta per percorso**: il resto si conta e basta) e l'elenco dei moduli
+  del kernel già presenti quando il driver parte. Le callback **osservano soltanto**: nessun blocco della creazione.
+- Buffer di pool non paginato con tetto: i primi `IYAC_EVENT_HEAD` (1024) eventi restano per sempre (sono quelli
+  dell'avvio), poi un anello di `IYAC_EVENT_RING` (1024). Ogni evento ha un numero d'ordine; il servizio chiede «da
+  quel numero in poi» e vede i salti se l'anello ha sovrascritto qualcosa. In totale circa 620 KB di pool.
+- Se una registrazione fallisce (`PsSetCreateProcessNotifyRoutineEx` vuole `/INTEGRITYCHECK`) o manca la memoria, il
+  driver parte lo stesso: i flag di `IYAC_EVENT_OUT` e gli `NTSTATUS` lo dicono al servizio.
+
+### 3.8 Coerenza PCI Express e sonde (D189, D190)
+
+- `PCI_EXT` (in `pci.c`): per una funzione (bus e indirizzo) il driver legge i primi 256 byte; se c'è la capacità
+  PCI Express legge il resto fino a 4096 byte, a pezzi da 256, con `IRP_MN_READ_CONFIG` (come per `ENUM_PCI`).
+  Se un pezzo fallisce restituisce quel che ha (`IYAC_PCIEXT_EXT_PARTIAL`). Nessuna scrittura.
+- `PCI_PROBE` (in `sonda.c`, **l'unico file con `IRP_MN_WRITE_CONFIG` e `MmMapIoSpaceEx`**): il servizio la chiede
+  solo a torneo aperto e solo per dispositivi senza driver. Il driver rifiuta comunque se: c'è un driver, l'header non
+  è di tipo 0, il dispositivo non è in D0 (PMCSR), i flag non sono tra i due ammessi.
+  - BAR (`ALLOW_BAR`): solo BAR di memoria già attivi (bit Memory Space del Command), indirizzo da 1 MB in su, mai
+    sopra la RAM (`MmGetPhysicalMemoryRanges`; se l'elenco manca si rifiuta); 16 byte in sola lettura dentro `__try`.
+    Mai dimensionare i BAR, mai la ROM.
+  - Scrittura (`ALLOW_WRITE`): solo se c'è la capacità PCIe; **un solo byte, il Latency Timer (0x0D)**. In PCI Express
+    quel campo non esiste e resta 0: una scheda che tiene il valore scritto è emulata. Il valore di prima si rimette
+    **sempre** e si rilegge per controllarlo (`IYAC_PROBE_RESTORED`).
+  - Una sonda alla volta (`STATUS_DEVICE_BUSY` per le altre).
+- Il servizio (`pcie_analisi.c`, pura; `pcie.c`, Windows): catena delle capacità estese (anello, puntatori fuori posto,
+  DSN a zero, ATS acceso), collegamento corrente e massimo, confronto con la porta sopra (il bridge il cui bus secondario
+  è quello del dispositivo; sul bus 0 non si cerca), funzione presente in Windows (scheda di rete → adattatore con lo
+  stesso `NetCfgInstanceId`; NVMe, audio HD, xHCI → almeno un dispositivo figlio). Comando `SONDE accendi|spegni`.
+
+### 3.9 Tracce della SMM e del firmware (D187)
+
+- `driver/smm.c`, solo letture. `GET_SMM`: CPUID prima di tutto (produttore, famiglia, modello, bit hypervisor), poi su
+  **ogni core** (affinità del filo) il conteggio delle SMI. Intel: MSR 0x34. AMD: contatore di prestazioni 0 con
+  l'evento `LsSmiRx` **solo se `PERF_CTL0` è a 0**; se è già usato si dice `PERFCTR_BUSY` e non si tocca; a fine
+  sessione il driver rimette `PERF_CTL0` a 0 (`IyacSmmShutdown`). Ogni `__readmsr` sta in `__try/__except`: un MSR che
+  manca vale «sconosciuto». Sul primo core anche: Boot Guard (0x13A), `SMM_FEATURE_CONTROL` (0x4E0), SMRR (0x1F2/3),
+  AMD `HWCR` (SmmLock), `SMM_ADDR`/`SMM_MASK`.
+- Chipset Intel (bus 0, letto con l'HAL): host bridge `SMRAMC` (0x88) e `TSEGMB` (0xB8), `BIOS_CNTL` (0xDC) di LPC
+  (0:1F.0) e del controller SPI (0:1F.5), base ACPI (LPC 0x40) e due registri nello spazio ACPI, `SMI_EN` e `SMI_STS`.
+  Solo se il produttore è 0x8086. Nessuna scrittura. Non si legge la flash SPI.
+- `SMM_SAMPLE`: un DPC per core (importanza alta) legge il TSC di continuo per 0,5-5 ms (2 ms di serie) **nello
+  stesso intervallo**: la finestra parte 3 ms dopo l'accodamento, un core che arriva tardi si segna `MISSED`. Il
+  driver registra al massimo 8 buchi per core (da 8 µs in su di serie). Se i DPC non finiscono entro 500 ms:
+  `KeFlushQueuedDpcs` e poi si libera la memoria. Un buco che compare sullo stesso istante di quasi tutti i core è una
+  SMI (o l'hypervisor); quello di un core solo è un'interruzione normale. Una misura alla volta (`DEVICE_BUSY`).
+- Servizio (`smm_analisi.c` pura, `smm.c` Windows): un filo campiona i contatori ogni secondo e misura i buchi ogni
+  30 secondi **solo a torneo aperto**. Calcola SMI al secondo (media e massimo), deviazione e regolarità degli
+  intervalli, buchi globali, protezioni decodificate dai registri. In più: tabella WSMT, `Win32_DeviceGuard`
+  (WMI: Secure Launch, misura della SMM), processi con `SeSystemEnvironmentPrivilege` **acceso** (solo il token, mai la
+  memoria; fuori dalla cartella di Windows è un segnale), nomi e GUID delle variabili UEFI ogni 2 minuti (nessun
+  valore). Le soglie («regolare»: almeno 20 intervalli, 80% con SMI, coefficiente di variazione ≤ 0,35) sono
+  **provvisorie** (FIRMWARE_SMM.md 6): il server confronta con PC uguali.
+- Limite onesto: `SMI_EN` si legge solo dove la base ACPI sta nel registro 0x40 di LPC; sui chipset più recenti il
+  campo manca e il rapporto dice `smi_en` nullo.
+
+### 3.10 Overlay nascosti (D188, solo servizio)
+
+- `servizio/overlay.c` (giri del campionatore, solo a torneo aperto): `EnumWindows` sulle finestre visibili di altri
+  processi, non nascoste (DWM cloaked), con `GetWindowDisplayAffinity`, stile a strati e trasparente, primo piano e
+  quanto coprono il gioco (il suo pid arriva con il comando `GIOCO <pid>`; senza gioco si usa lo schermo principale).
+  Si tengono solo le finestre escluse dalla cattura e quelle trasparenti che coprono metà del gioco. Titoli mai letti.
+- Ogni 30 secondi: nelle cartelle `\BaseNamedObjects` e `\Sessions\<n>\BaseNamedObjects` si cercano sezioni, eventi e
+  mutex che corrispondono ai modelli del file `dati/overlay_noti.txt`; li si apre senza permessi (serve solo il loro
+  indirizzo, letto dal nostro handle nella tabella `SystemExtendedHandleInformation`) e si elencano gli altri processi
+  con un handle sullo stesso oggetto. Non si apre nessun processo altrui oltre al nome del file. È estraneo chi non è
+  né un programma dello stesso overlay né il gioco. Le pipe si vedono solo come presenti.
+- I nomi degli overlay stanno solo nel file dei dati (con il suo SHA-256 nel rapporto). Fotogrammi dell'overlay e
+  tasto dell'overlay (punti 3 e 4 di COPERTURA_E_OVERLAY.md 2.2) non sono in questa voce.
+
 ## 4. Servizio
 
 ### 4.1 Pipe
@@ -167,6 +269,15 @@ Etichette `[a-z0-9_-]{1,32}`. La firma (ECDSA P-256 su SHA-256) copre tutto ciò
 `firma`. Il servizio **prima verifica la firma, poi legge**; un solo errore scarta l'elenco intero. La chiave
 pubblica è nel codice (`servizio/elenco.c`, `IyacElencoChiave`); a zero = elenco ignorato e segnale
 `elenco_non_valido`. Si costruisce con `strumenti/elenco.py`.
+
+### 4.5 Registro nel rapporto (D188)
+
+Un filo del servizio (`campionatore.c`, ogni 5 secondi) legge dal driver gli eventi nuovi (`eventi.c`) e li tiene con
+tetto: i primi 1024 restano, poi gli ultimi 4096. Nel rapporto, sezione `registro`: i primi 500 e gli ultimi 1000
+eventi, con `totale`, `omessi_nel_rapporto`, `mancanti` (salti nei numeri d'ordine) e `sovrascritti_driver`. I
+percorsi hanno il nome dell'utente nascosto (`\Users\nome\` diventa `\Users\*\`). Segnali: `registro_non_letto`,
+`registro_non_attivo`, `registro_eventi_persi`, `registro_non_dall_avvio` (torneo aperto e primo evento oltre i
+90 secondi). Non ci sono ancora firma e impronta dei processi (D188 le prevede): vedi «Cosa manca».
 
 ## 5. Rapporto
 

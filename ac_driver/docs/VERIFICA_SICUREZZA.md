@@ -109,3 +109,126 @@ cosa succede se una lettura fallisce, cosa esce nei log o nelle risposte, quale 
 - [ ] Ogni nuova versione ripete le sezioni 1-4 (e la 7 se cambia il contratto IOCTL o il codice del kernel).
 - [ ] Piano di ritiro: se si trova una falla in una versione firmata, si chiede a Microsoft di inserirla nella
       blocklist dei driver vulnerabili e si pubblica subito la versione corretta.
+
+## 9. Prove delle voci AC1 (D187-D192): da fare su Windows
+
+Il codice di queste voci è scritto senza WDK: qui sono verificati solo i test statici (`ac_driver/tests`) e la
+sintassi del servizio. Ogni sezione dice cosa provare in VM e sul PC fisico. Un passo che dà un bugcheck o un
+valore «letto» ma impossibile è un problema da aprire con il suo test.
+
+### 9.1 Avvio con Windows durante il torneo (D188)
+
+- [ ] VM Windows 11 e Windows 10, VBS acceso e spento: `avvio_torneo.ps1 -Azione apri`, riavvio. Dopo l'accesso
+      `sc query iYokaiAcDrv` dà RUNNING **senza** che il servizio sia partito. Nessun bugcheck, nessuna finestra
+      «un driver non è stato caricato».
+- [ ] Il driver di avvio si carica **senza gruppo**: se `cng.sys` o altro non è ancora pronto il driver parte lo
+      stesso (`IyacSha256` apre il provider al primo uso). Controllare `firmware` nel rapporto: impronte presenti.
+- [ ] HVCI acceso: il driver partito con Windows non è bloccato (Event Viewer > CodeIntegrity).
+- [ ] `iyac_servizio.exe prova <nonce>` dopo il riavvio: `copertura.partito_con_windows = true`,
+      `caricato_dopo_secondi` ≤ 90, nessun segnale `copertura_avvio_assente`.
+- [ ] Senza riavvio (apri e subito sessione): `partito_con_windows = false`, `riavvio_necessario = true`,
+      segnale `copertura_avvio_assente`.
+- [ ] A fine sessione con StartType 1 il driver **resta** (`sc query`); dopo `AVVIO chiudi` e una nuova sessione il
+      driver si ferma a fine sessione. `sc qc iYokaiAcDrv` torna `DEMAND_START`; nessun altro servizio cambiato.
+- [ ] `AVVIO apri` con `System32\drivers\iyac.sys` assente: errore 2, StartType invariato.
+- [ ] Scadenza: `AVVIO apri`, poi `TorneoScadenza` nel registro portato a un momento passato: al passo seguente del
+      servizio `TorneoAperto = 0` e `sc qc iYokaiAcDrv` torna `DEMAND_START` senza nessun `AVVIO chiudi`.
+- [ ] Un PC che non si avvia con il driver in avvio di sistema si recupera dalla Modalità provvisoria (il driver non parte lì).
+- [ ] `RIAVVIO attesa`: compare il conto alla rovescia di 5 minuti di Windows con il messaggio; `shutdown /a` lo
+      annulla; con un Blocco note con testo non salvato il riavvio **non** chiude il programma in silenzio.
+- [ ] `RIAVVIO rimanda` la prima volta annulla e ricomincia 5 minuti; la seconda dà `codice = 536870914`
+      (`IYAC_ERR_RINVIO_USATO`). Dopo il riavvio il conto dei rinvii è 0.
+- [ ] `RIAVVIO ora` con il torneo chiuso: `codice = 536870913` (`IYAC_ERR_TORNEO_CHIUSO`), nessuno spegnimento.
+- [ ] `ErrorControl` normale: simulare un driver che non si carica all'avvio (file rinominato) e controllare che il
+      PC parta comunque; poi `AVVIO chiudi`.
+- [ ] Un client della pipe diverso dal Desktop registrato prova `AVVIO apri`: rifiutato come per ogni comando.
+
+### 9.2 Registro dall'avvio (D188)
+
+- [ ] Driver Verifier (`/standard` e DDI compliance) con il driver caricato **a inizio avvio** (9.1) e 20 avvii:
+      nessun bugcheck; `!poolused` con tag `caYi` stabile (circa 620 KB per il registro) dopo 100 sessioni.
+- [ ] `PsSetCreateProcessNotifyRoutineEx` e `PsSetLoadImageNotifyRoutineEx` rispondono `STATUS_SUCCESS` con il driver
+      firmato di prova (con `/INTEGRITYCHECK`); senza firma valida lo stato è `STATUS_ACCESS_DENIED` e il rapporto dice
+      `registro_non_attivo` (driver vivo, nessun crash).
+- [ ] Dopo un avvio con Windows i primi eventi del registro sono i moduli già presenti (`modulo_all_avvio`) e i
+      processi di sistema (`smss.exe`, `csrss.exe`): `primo_evento_ms` piccolo, nessun `registro_non_dall_avvio`.
+- [ ] Aprire e chiudere 5.000 processi di prova in un minuto: il driver non perde il tempo reale, `mancanti` e
+      `sovrascritti_driver` crescono, il servizio resta sotto 1% di CPU. Nessun deadlock con lo scaricamento del driver
+      durante la creazione di processi (`sc stop iYokaiAcDrv` mentre se ne creano).
+- [ ] Un processo che gira prima della sessione (avviato dopo il driver, prima del servizio) compare nel rapporto.
+- [ ] DLL di terzi caricate più volte compaiono una sola volta; DLL di Windows mai (`immagini_non_registrate` sale).
+- [ ] Privacy: nel rapporto nessun percorso con un nome utente (`\Users\*\`), nessun nome di persona.
+- [ ] Un EXE lanciato da `C:\Users\<nome>\Desktop` compare con il percorso nascosto; da `D:\Giochi` con quello vero.
+- [ ] Dimensione del rapporto sotto 1 MB con l'anello pieno (altrimenti c'è `rapporto_troppo_grande`).
+
+### 9.3 Coerenza PCI Express e sonde (D189, D190)
+
+- [ ] Lettura dei 4 KB (`PCI_EXT`) su 20 funzioni diverse (GPU, NVMe, rete, audio, USB, bridge, switch): `lunghezza` 4096
+      per quelle con la capacità PCIe, 256 per le altre; Driver Verifier (`/standard`) senza bugcheck.
+- [ ] Su un portatile con dispositivi in D3 o in sospensione (rete spenta, GPU ibrida spenta) la lettura non li sveglia
+      e non si blocca: `Status` diverso da zero, rapporto con `spazio_esteso_non_letto`, nessun errore del driver.
+- [ ] Stesso collegamento visto dal dispositivo e dalla porta sopra: nessun `pcie_link_incoerente` su un PC di serie
+      (root port, switch, NVMe in M.2, GPU x16 con riduzione di velocità a riposo: la velocità scende a riposo
+      su entrambi i lati, il confronto resta uguale). Se un PC di serie dà il segnale, il confronto va corretto.
+- [ ] Endpoint integrati nel chipset (bus 0): nessun `porta_sopra_non_trovata`.
+- [ ] `funzione_windows_assente`: scheda di rete con driver e adattatore presente = `presente`; disabilitare
+      l'adattatore in Windows lo lascia `presente`; NVMe, hub radice USB e controller audio con driver = `presente`.
+- [ ] Sonde: spente di serie (`sonde_accese` falso); `SONDE accendi` fuori dal torneo risponde `rifiutato`.
+- [ ] Sulla scheda di prova senza driver (laboratorio, `LABORATORIO_DMA.md`): `PCI_PROBE` legge 16 byte in testa a ogni
+      BAR di memoria attivo; su una scheda con il driver caricato la risposta è `IYAC_PROBE_HAS_DRIVER` e nessun byte
+      è stato toccato (controllo con un analizzatore di bus o con il registro del dispositivo).
+- [ ] Scrittura di prova: il Latency Timer (0x0D) torna al valore di prima (`ripristinato`); su una scheda PCIe vera il
+      campo resta 0 (`LatencyAfterWrite` 0); su una scheda che lo tiene scatta `sonda_scrittura_accettata`.
+      Staccare l'alimentazione tra scrittura e ripristino non è possibile da software: si prova con il ripristino
+      forzato in errore (debugger) e si controlla che il driver ritenti al giro dopo.
+- [ ] Nessuna sonda su un dispositivo con driver, con header di tipo diverso da 0, fuori dalla D0, con BAR di porte o
+      sotto 1 MB, o su un indirizzo che tocca la RAM (provare con un BAR finto in un test del driver con il debugger).
+- [ ] Driver Verifier con IRQL e Special Pool durante 1.000 sonde in fila: nessun bugcheck, memoria stabile.
+
+### 9.4 Tracce della SMM e del firmware (D187)
+
+- [ ] CPU Intel (almeno 2 generazioni), AMD Zen 2 e Zen 4, e una macchina virtuale: `GET_SMM` risponde sempre, con
+      Driver Verifier (`/standard`, Special Pool, IRQL) senza bugcheck. Su un MSR assente (VM, CPU vecchia) il campo non
+      è valido e il rapporto dice `smi_non_contate`, non si ferma nulla.
+- [ ] Il contatore SMI Intel sale dopo una SMI vera (cambiare il profilo ventole con il programma del produttore, o
+      scrivere 0xB2 da un driver di prova) e **resta uguale su tutti i core**.
+- [ ] AMD: con `PERF_CTL0` libero il contatore parte e conta; con il contatore già usato (`perf stat`, VTune, Hyper-V
+      con VBS acceso) il driver NON lo tocca e il rapporto dice `contatore_occupato`; dopo lo scaricamento del driver
+      `PERF_CTL0` torna 0. L'evento 0x2B va confermato nella PPR di ogni famiglia: se non conta, correggere.
+- [ ] Letture del chipset solo con produttore 0x8086; su una scheda AMD i campi sono `0xFFFFFFFF`/nulli e nessuna
+      porta è letta. `SMI_EN` e `SMI_STS` si leggono dove LPC 0x40 ha la base ACPI; altrove il campo resta nullo.
+- [ ] `SMM_SAMPLE`: durata 2 ms, nessun blocco udibile dell'audio in riproduzione, nessun DPC watchdog (`!dpcwatchdog`)
+      con 64 core logici e con tutte le misure a 5 ms in fila; core arrivato tardi segnato `MISSED`; DPC che non
+      finiscono (debugger fermo su un core) = `PARTIAL` e nessun accesso a memoria liberata (Special Pool).
+- [ ] Una SMI vera (come sopra) compare come buco sullo stesso istante di quasi tutti i core, lungo alcune decine di µs.
+      Con Hyper-V acceso i buchi ci sono anche senza SMI: anotare i valori normali per modello (soglie da fissare).
+- [ ] Un PC con BIOS ufficiale e uno con BIOS riflashato (meglio con il cheat vero): confrontare `registri.protezioni`
+      e la regolarità delle SMI a riposo e in gioco, con VBS acceso e spento. Fissare le soglie solo dopo.
+- [ ] WSMT presente/assente e `Win32_DeviceGuard`: un PC con Secure Launch acceso dà `secure_launch` vero; uno senza dà
+      il segnale `secure_launch_spento`. Il WMI risponde da LocalSystem entro 10 secondi.
+- [ ] `SeSystemEnvironmentPrivilege`: un programma di prova che accende il privilegio compare nell'elenco con
+      `di_windows` falso; il servizio non compare mai; nessun programma di Windows dà falsi allarmi (provare con
+      `bcdedit`, Impostazioni, aggiornamenti in corso). Il privilegio del servizio torna com'era dopo ogni lettura.
+- [ ] Variabili UEFI: l'elenco si legge da amministratore/SYSTEM senza scrivere nulla; creare una variabile di prova
+      con `Set-UefiVariable` e vederla comparire come `nuova` e come `cambiata` nel rapporto.
+- [ ] Fuori dal torneo (`TorneoAperto = 0`) il filo non chiama il driver e il rapporto dice `fuori_torneo`.
+
+### 9.5 Overlay nascosti (D188)
+
+- [ ] I modelli di `servizio/dati/overlay_noti.txt` sono PROVVISORI: con Discord, Steam, NVIDIA, Medal, Game Bar,
+      Overwolf e AMD in gioco, elencare con `WinObj`/`handle64` i nomi veri degli oggetti (sezioni, eventi, mutex, pipe)
+      e correggere il file. Ogni modello deve trovare l'oggetto e nessun altro.
+- [ ] Overlay veri a riposo: nessun `overlay_toccato_da_estraneo`, nessun `finestra_esclusa_dalla_cattura_sul_gioco`
+      e nessun `finestra_trasparente_sul_gioco_non_nota` (Game Bar e Medal usano `WDA_EXCLUDEFROMCAPTURE` per le
+      loro finestre: se compare, decidere se sono da tenere come `finestra_esclusa_dalla_cattura`, segnale debole).
+- [ ] Programma di prova con una finestra trasparente a tutto schermo e `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)`:
+      compare `finestra_esclusa_dalla_cattura_sul_gioco`. Con la finestra fuori dall'area del gioco compare il segnale debole.
+- [ ] Programma di prova che apre lo stesso oggetto condiviso dell'overlay: compare `overlay_toccato_da_estraneo` con il
+      suo `pid`; il processo dell'overlay e il gioco non compaiono come estranei.
+- [ ] `NtQuerySystemInformation(64)` dal servizio (LocalSystem) restituisce gli indirizzi degli oggetti anche su
+      Windows 11 24H2; se sono azzerati il rapporto dice `overlay_handle_non_letti` e va cercata un'altra via.
+- [ ] Nessun titolo di finestra e nessun contenuto di processo nel rapporto (solo nome del file, classe, pid); nessun
+      percorso con il nome utente. Il tempo di un giro di inventario resta sotto 50 ms con 300 finestre aperte, la
+      lettura della tabella degli handle sotto 1 secondo e senza picchi di memoria oltre 100 MB.
+- [ ] Fuori dal torneo il campionatore non guarda finestre né handle (`fuori_torneo`).
+

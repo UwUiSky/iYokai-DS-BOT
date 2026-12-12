@@ -6,7 +6,7 @@ Decisione: D188. Issue: #179. Completa D172 (AC temporaneo per torneo) e D173 (o
 
 ### 1.1 Cosa cambia
 - Oggi il driver parte **su richiesta** (`iyac.inf`, StartType 3). Per i tornei che chiedono l'AC diventa
-  **avvio con Windows** (StartType 0, gruppo di avvio presto) **solo finché il torneo è aperto**. Alla chiusura
+  **avvio con Windows** (StartType 1, avvio di sistema: prima di ogni processo utente) **solo finché il torneo è aperto**. Alla chiusura
   si toglie e si torna allo stato di prima (D172).
 - Dall'avvio il driver registra:
   - processi creati e chiusi (`PsSetCreateProcessNotifyRoutineEx`), con percorso, firma e impronta;

@@ -1,0 +1,25 @@
+# iYokai AC - overlay noti e oggetti con cui comunicano (D188, COPERTURA_E_OVERLAY.md 2.2)
+# Formato, una riga per voce, campi separati da |:
+#   programma|<nome>|<exe1,exe2,...>            programmi dell'overlay (nome del file, senza maiuscole)
+#   oggetto|<nome>|<tipo>|<modello>             oggetto di comunicazione; tipo: sezione, evento, mutex, pipe
+# Nel modello * vale «qualsiasi cosa» e ? vale «un carattere»; le maiuscole non contano.
+# I modelli sono PROVVISORI: i nomi veri si confermano in laboratorio con ogni overlay (VERIFICA_SICUREZZA 9.5).
+# Chi tiene un handle su questi oggetti e non e' tra i programmi dell'overlay (ne' il gioco) e' un segnale.
+programma|discord|discord.exe,discordptb.exe,discordcanary.exe,discordhookhelper.exe
+oggetto|discord|sezione|DiscordOverlay*
+oggetto|discord|mutex|DiscordOverlay*
+oggetto|discord|pipe|discord-ipc-*
+programma|steam|steam.exe,steamwebhelper.exe,gameoverlayui.exe,gameoverlayui64.exe
+oggetto|steam|sezione|Steam*Overlay*
+oggetto|steam|evento|Steam*Overlay*
+programma|nvidia|nvcontainer.exe,nvidia share.exe,nvsphelper64.exe,nvidia overlay.exe
+oggetto|nvidia|sezione|NvOverlay*
+oggetto|nvidia|sezione|NVIDIA*Overlay*
+programma|medal|medal.exe
+oggetto|medal|sezione|Medal*Overlay*
+programma|gamebar|gamebar.exe,gamebarftserver.exe,gamebarpresencewriter.exe
+oggetto|gamebar|sezione|GameBar*
+programma|overwolf|overwolf.exe,overwolfbrowser.exe,overwolfhelper.exe
+oggetto|overwolf|sezione|Overwolf*
+programma|amd|radeonsoftware.exe,amddvr.exe,cncmd.exe
+oggetto|amd|sezione|AMD*Overlay*

@@ -171,9 +171,26 @@ VIETATE = [
 ]
 
 
+# Eccezioni volute, una per funzione e per file (D187-D192). Fuori da questi file restano vietate.
+PERMESSI = {
+    # registro dall'avvio (D188): osserva processi e immagini, non cambia nulla
+    "PsSetLoadImageNotifyRoutine": {"registro.c"},
+    # sonde su dispositivi senza driver (D190): un solo byte di configurazione, ripristinato; BAR in sola lettura
+    "IRP_MN_WRITE_CONFIG": {"sonda.c"},
+    "MmMapIoSpaceEx": {"sonda.c"},
+    "MmMapIoSpace": {"sonda.c"},      # il nome è contenuto in MmMapIoSpaceEx
+    # tracce della SMM (D187): MSR in lettura, registri ACPI in lettura; l'unica scrittura di MSR è il contatore AMD
+    "__readmsr": {"smm.c"},
+    "__writemsr": {"smm.c"},
+    "READ_PORT_": {"smm.c"},
+}
+
+
 @pytest.mark.parametrize("nome", VIETATE)
 def test_driver_non_usa_funzioni_vietate(nome):
     for sorgente in SORGENTI_DRIVER + [INTESTAZIONE_C]:
+        if sorgente.name in PERMESSI.get(nome, set()):
+            continue
         testo = re.sub(r"/\*.*?\*/", "", sorgente.read_text(encoding="utf-8"), flags=re.S)
         assert nome not in testo, f"{nome} in {sorgente.name}"
 
@@ -181,7 +198,7 @@ def test_driver_non_usa_funzioni_vietate(nome):
 def test_tutti_gli_ioctl_sono_buffered():
     testo = INTESTAZIONE_C.read_text(encoding="utf-8")
     codici = re.findall(r"#define (IOCTL_IYAC_\w+)\s+IYAC_CTL\((0x[0-9A-Fa-f]+),\s*(FILE_\w+)\)", testo)
-    assert len(codici) == 7
+    assert len(codici) >= 8
     assert "METHOD_BUFFERED" in re.search(r"#define IYAC_CTL.*", testo).group(0)
     assert len({c[1] for c in codici}) == len(codici)
 

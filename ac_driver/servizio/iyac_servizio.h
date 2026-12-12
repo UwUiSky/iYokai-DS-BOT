@@ -25,6 +25,10 @@
 #define IYAC_PIPE_NAME           L"\\\\.\\pipe\\iyokai-ac"
 #define IYAC_REG_KEY             L"SOFTWARE\\iYokai\\AC"
 #define IYAC_REG_DESKTOP_EXE     L"DesktopExe"
+#define IYAC_REG_TORNEO_APERTO   L"TorneoAperto"    /* 1 finché il torneo con l'AC è aperto (lo scrive il servizio) */
+#define IYAC_REG_RIAVVIO_RINVII  L"RiavvioRinvii"   /* quante volte il giocatore ha rimandato il riavvio */
+#define IYAC_REG_TORNEO_SCADENZA L"TorneoScadenza"  /* secondi Unix: oltre questo momento il torneo si chiude da solo */
+#define IYAC_TORNEO_ORE_MAX      72u                /* tetto: se nessuno chiude il torneo, il driver torna su richiesta */
 
 /* Tetti del servizio. */
 #define IYAC_SESSION_MAX_MS      (8u * 60u * 60u * 1000u)  /* una sessione dura al massimo 8 ore */
@@ -34,6 +38,14 @@
 #define IYAC_ELENCO_MAX_BYTES    (64u * 1024u)
 #define IYAC_NONCE_HEX_CHARS     64u
 #define IYAC_MODULE_FILE_MAX     (256ull * 1024ull * 1024ull)
+
+/* Avvio con Windows durante il torneo (D188). */
+#define IYAC_BOOT_ENTRO_SECONDI  90u    /* un driver di avvio si carica entro questi secondi dall'accensione del kernel */
+#define IYAC_RIAVVIO_ORA_S       10u    /* «Riavvia ora»: avviso di 10 secondi, annullabile dal giocatore */
+#define IYAC_RIAVVIO_ATTESA_S    300u   /* conto alla rovescia di 5 minuti */
+#define IYAC_RIAVVIO_RINVII_MAX  1u     /* il riavvio si può rimandare una volta sola */
+#define IYAC_ERR_TORNEO_CHIUSO   0x20000001u
+#define IYAC_ERR_RINVIO_USATO    0x20000002u
 
 /* ---- json.c: costruttore di testo JSON con tetto e caratteri sempre resi sicuri ---- */
 typedef struct _IYAC_JSON {
@@ -116,6 +128,87 @@ void IyacDriverFerma(IYAC_DRIVER *d);  /* chiude il device e ferma il driver */
 BOOL IyacDriverQuery(IYAC_DRIVER *d, DWORD code, const void *in, DWORD inLen, void *out, DWORD outLen);
 BOOL IyacDriverProteggi(IYAC_DRIVER *d);
 DWORD IyacDriverTipoAvvio(void);       /* StartType del servizio del driver, o MAXDWORD */
+
+/* ---- avvio.c: driver con Windows finché il torneo è aperto, riavvio con avviso ---- */
+typedef struct _IYAC_COPERTURA {
+    BOOL torneoAperto;
+    DWORD tipoAvvio;              /* StartType del servizio del driver, MAXDWORD se non letto */
+    BOOL tempiValidi;
+    ULONGLONG caricatoDopoSecondi; /* quando il driver si è caricato, dall'accensione del kernel */
+    BOOL partitoConWindows;       /* StartType 1 e caricato nei primi IYAC_BOOT_ENTRO_SECONDI */
+    BOOL riavvioNecessario;       /* torneo aperto ma il driver non è partito con Windows */
+    DWORD rinvii;
+} IYAC_COPERTURA;
+
+typedef enum _IYAC_RIAVVIO_MODO {
+    IYAC_RIAVVIO_ORA = 0,
+    IYAC_RIAVVIO_ATTESA,
+    IYAC_RIAVVIO_RIMANDA
+} IYAC_RIAVVIO_MODO;
+
+BOOL IyacAvvioImposta(BOOL apri);                       /* StartType 1 (apri) o 3 (chiudi) del driver */
+BOOL IyacAvvioTorneoAperto(void);
+void IyacAvvioCopertura(IYAC_DRIVER *d, IYAC_COPERTURA *c);
+void IyacCoperturaJson(IYAC_JSON *j, const IYAC_COPERTURA *c);
+DWORD IyacAvvioRiavvia(IYAC_RIAVVIO_MODO modo);         /* 0 = avviato, altrimenti codice d'errore */
+
+/* ---- eventi.c: registro dall'avvio letto dal driver (D188) ---- */
+#define IYAC_EVENTI_HEAD            1024u   /* primi eventi dall'avvio: mai scartati */
+#define IYAC_EVENTI_RING            4096u   /* poi gli ultimi: il più vecchio lascia posto */
+#define IYAC_EVENTI_RAPPORTO_HEAD   500u    /* quanti dei primi vanno nel rapporto */
+#define IYAC_EVENTI_RAPPORTO_RING   1000u   /* e quanti degli ultimi */
+#define IYAC_EVENTI_PAGINE_MAX      64u     /* pagine lette dal driver a ogni giro (8 eventi l'una) */
+
+typedef struct _IYAC_EVENTI_STATO {
+    BOOL letto;                 /* almeno una lettura del driver è riuscita */
+    BOOL attivo;                /* il registro del driver esiste */
+    BOOL processi;              /* il driver registra i processi */
+    BOOL immagini;              /* il driver registra le immagini */
+    BOOL moduliAllAvvio;
+    ULONG sovrascritti;         /* eventi persi nell'anello del driver */
+    ULONGLONG mancanti;         /* salti nei numeri d'ordine visti dal servizio */
+    BOOL primoEventoNoto;
+    ULONGLONG primoEventoMs;    /* tempo del primo evento, dall'accensione del kernel */
+} IYAC_EVENTI_STATO;
+
+BOOL IyacEventiAggiorna(IYAC_DRIVER *d);                      /* legge dal driver gli eventi nuovi */
+void IyacEventiStato(IYAC_EVENTI_STATO *s);
+void IyacEventiScrivi(IYAC_JSON *j, IYAC_EVENTI_STATO *s);    /* oggetto JSON del registro; riempie lo stato */
+void IyacEventiLibera(void);
+void IyacRedigiPercorso(const WCHAR *src, WCHAR *dst, size_t dstChars);  /* \Users\nome\ -> \Users\*\ */
+
+/* ---- pcie.c: 4 KB di ogni funzione, collegamento visto dalla porta, funzione presente, sonde (D189, D190) ---- */
+#define IYAC_PCIE_DISPOSITIVI_MAX 256u
+#define IYAC_PCIE_SEGNALI_MAX     16u
+
+/* Le sonde sui dispositivi senza driver sono spente finché il servizio non le accende, e solo a torneo aperto. */
+BOOL IyacSondeImposta(BOOL accese);
+BOOL IyacSondeAccese(void);
+
+/* Scrive "pcie" e "sonde" nel rapporto; i nomi dei segnali globali vanno in segnali[] (stringhe fisse). */
+void IyacPcieScrivi(IYAC_JSON *j, IYAC_DRIVER *d, const char **segnali, int *nSegnali, int maxSegnali);
+
+/* ---- smm.c: tracce della SMM e del firmware (D187) ---- */
+#define IYAC_SMM_SEGNALI_MAX 40
+
+BOOL IyacSmmAvvia(IYAC_DRIVER *d);     /* filo che campiona solo a torneo aperto */
+void IyacSmmFerma(void);
+void IyacSmmSegnale(const char **segnali, int *n, int max, const char *nome);
+void IyacSmmScrivi(IYAC_JSON *j, const char **segnali, int *nSegnali, int maxSegnali);
+
+/* ---- overlay.c: finestre sopra il gioco e handle sugli oggetti degli overlay (D188) ---- */
+#define IYAC_OVERLAY_SEGNALI_MAX 16
+
+void IyacOverlayImpostaGioco(DWORD pid);               /* comando GIOCO <pid> dal Desktop (0 = nessun gioco) */
+void IyacOverlayCampiona(void);                        /* un giro del campionatore, solo a torneo aperto */
+void IyacOverlayScrivi(IYAC_JSON *j, const char **segnali, int *n, int max);
+void IyacOverlayLibera(void);
+
+/* ---- campionatore.c: un filo che ogni pochi secondi aggiorna ciò che si deve seguire nel tempo ---- */
+#define IYAC_CAMPIONE_MS 5000u
+
+BOOL IyacCampionatoreAvvia(IYAC_DRIVER *d);
+void IyacCampionatoreFerma(void);
 
 /* ---- rapporto.c ---- */
 BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *nonceHex, IYAC_JSON *out);

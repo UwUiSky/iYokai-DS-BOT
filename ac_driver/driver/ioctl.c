@@ -74,6 +74,54 @@ IyacReadPageInput(_In_ WDFREQUEST Request, _In_ size_t InputLength, _Out_ ULONG 
     return STATUS_SUCCESS;
 }
 
+/* Ingresso del registro: lunghezza e intestazione esatte, nessun limite sul numero d'ordine. */
+static NTSTATUS
+IyacReadEventInput(_In_ WDFREQUEST Request, _In_ size_t InputLength, _Out_ ULONG *FromSeq)
+{
+    IYAC_EVENT_IN *buffer = NULL;
+    IYAC_EVENT_IN local;
+    NTSTATUS status;
+
+    *FromSeq = 0;
+    if (InputLength != sizeof(IYAC_EVENT_IN)) {
+        return STATUS_INVALID_PARAMETER;
+    }
+    status = WdfRequestRetrieveInputBuffer(Request, sizeof(IYAC_EVENT_IN), (PVOID *)&buffer, NULL);
+    if (!NT_SUCCESS(status)) {
+        return status;
+    }
+    RtlCopyMemory(&local, buffer, sizeof(local));
+
+    if (local.Header.Size != sizeof(IYAC_EVENT_IN) ||
+        local.Header.Version != IYAC_ABI_VERSION ||
+        local.Reserved != 0) {
+        return STATUS_INVALID_PARAMETER;
+    }
+    *FromSeq = local.FromSeq;
+    return STATUS_SUCCESS;
+}
+
+/* Ingresso a struttura fissa con intestazione IYAC_HEADER: lo copia in locale e controlla taglia e versione. */
+static NTSTATUS
+IyacReadFixedInput(_In_ WDFREQUEST Request, _In_ size_t InputLength, _Out_writes_bytes_(Size) PVOID Local, _In_ ULONG Size)
+{
+    PVOID buffer = NULL;
+    NTSTATUS status;
+
+    if (InputLength != Size) {
+        return STATUS_INVALID_PARAMETER;
+    }
+    status = WdfRequestRetrieveInputBuffer(Request, Size, &buffer, NULL);
+    if (!NT_SUCCESS(status)) {
+        return status;
+    }
+    RtlCopyMemory(Local, buffer, Size);
+    if (((IYAC_HEADER *)Local)->Size != Size || ((IYAC_HEADER *)Local)->Version != IYAC_ABI_VERSION) {
+        return STATUS_INVALID_PARAMETER;
+    }
+    return STATUS_SUCCESS;
+}
+
 /* Prende il buffer di uscita di dimensione esatta `Needed` e lo azzera (niente dati vecchi che escono). */
 static NTSTATUS
 IyacGetOutput(_In_ WDFREQUEST Request, _In_ size_t OutputLength, _In_ size_t Needed, _Outptr_ PVOID *Buffer)
@@ -228,6 +276,106 @@ IyacEvtIoDeviceControl(WDFQUEUE Queue, WDFREQUEST Request, size_t OutputBufferLe
         if (!NT_SUCCESS(status)) break;
         RtlCopyMemory(out, &local, sizeof(local));
         information = sizeof(local);
+        break;
+    }
+
+    case IOCTL_IYAC_GET_BOOTINFO: {
+        IYAC_BOOTINFO_OUT local;
+        status = IyacRequireNoInput(InputBufferLength);
+        if (!NT_SUCCESS(status)) break;
+        if (OutputBufferLength < sizeof(local)) { status = STATUS_BUFFER_TOO_SMALL; break; }
+        RtlZeroMemory(&local, sizeof(local));
+        IyacSetHeader(&local.Header, sizeof(local));
+        local.Flags = IYAC_BOOT_TIME_VALID;
+        IyacSetU64(&local.LoadTime100ns, g_Iyac.LoadTime100ns);
+        IyacSetU64(&local.NowTime100ns, KeQueryInterruptTime());
+        status = IyacGetOutput(Request, OutputBufferLength, sizeof(local), &out);
+        if (!NT_SUCCESS(status)) break;
+        RtlCopyMemory(out, &local, sizeof(local));
+        information = sizeof(local);
+        break;
+    }
+
+    case IOCTL_IYAC_GET_EVENTS: {
+        status = IyacReadEventInput(Request, InputBufferLength, &start);
+        if (!NT_SUCCESS(status)) break;
+        if (OutputBufferLength < sizeof(IYAC_EVENT_OUT)) { status = STATUS_BUFFER_TOO_SMALL; break; }
+        work = IyacAllocWork(sizeof(IYAC_EVENT_OUT));
+        if (work == NULL) { status = STATUS_INSUFFICIENT_RESOURCES; break; }
+        RtlZeroMemory(work, sizeof(IYAC_EVENT_OUT));
+        IyacLogCollect(start, (IYAC_EVENT_OUT *)work);
+        IyacSetHeader(&((IYAC_EVENT_OUT *)work)->Header, sizeof(IYAC_EVENT_OUT));
+        status = IyacGetOutput(Request, OutputBufferLength, sizeof(IYAC_EVENT_OUT), &out);
+        if (!NT_SUCCESS(status)) break;
+        RtlCopyMemory(out, work, sizeof(IYAC_EVENT_OUT));
+        information = sizeof(IYAC_EVENT_OUT);
+        break;
+    }
+
+    case IOCTL_IYAC_PCI_EXT: {
+        IYAC_PCIEXT_IN input;
+        status = IyacReadFixedInput(Request, InputBufferLength, &input, sizeof(input));
+        if (!NT_SUCCESS(status)) break;
+        if (OutputBufferLength < sizeof(IYAC_PCIEXT_OUT)) { status = STATUS_BUFFER_TOO_SMALL; break; }
+        work = IyacAllocWork(sizeof(IYAC_PCIEXT_OUT));
+        if (work == NULL) { status = STATUS_INSUFFICIENT_RESOURCES; break; }
+        status = IyacPciExtCollect(&input, (IYAC_PCIEXT_OUT *)work);
+        if (!NT_SUCCESS(status)) break;
+        IyacSetHeader(&((IYAC_PCIEXT_OUT *)work)->Header, sizeof(IYAC_PCIEXT_OUT));
+        status = IyacGetOutput(Request, OutputBufferLength, sizeof(IYAC_PCIEXT_OUT), &out);
+        if (!NT_SUCCESS(status)) break;
+        RtlCopyMemory(out, work, sizeof(IYAC_PCIEXT_OUT));
+        information = sizeof(IYAC_PCIEXT_OUT);
+        break;
+    }
+
+    case IOCTL_IYAC_PCI_PROBE: {
+        IYAC_PROBE_IN input;
+        status = IyacReadFixedInput(Request, InputBufferLength, &input, sizeof(input));
+        if (!NT_SUCCESS(status)) break;
+        if (OutputBufferLength < sizeof(IYAC_PROBE_OUT)) { status = STATUS_BUFFER_TOO_SMALL; break; }
+        work = IyacAllocWork(sizeof(IYAC_PROBE_OUT));
+        if (work == NULL) { status = STATUS_INSUFFICIENT_RESOURCES; break; }
+        status = IyacPciProbe(&input, (IYAC_PROBE_OUT *)work);
+        if (!NT_SUCCESS(status)) break;
+        IyacSetHeader(&((IYAC_PROBE_OUT *)work)->Header, sizeof(IYAC_PROBE_OUT));
+        status = IyacGetOutput(Request, OutputBufferLength, sizeof(IYAC_PROBE_OUT), &out);
+        if (!NT_SUCCESS(status)) break;
+        RtlCopyMemory(out, work, sizeof(IYAC_PROBE_OUT));
+        information = sizeof(IYAC_PROBE_OUT);
+        break;
+    }
+
+    case IOCTL_IYAC_GET_SMM: {
+        status = IyacRequireNoInput(InputBufferLength);
+        if (!NT_SUCCESS(status)) break;
+        if (OutputBufferLength < sizeof(IYAC_SMM_OUT)) { status = STATUS_BUFFER_TOO_SMALL; break; }
+        work = IyacAllocWork(sizeof(IYAC_SMM_OUT));
+        if (work == NULL) { status = STATUS_INSUFFICIENT_RESOURCES; break; }
+        status = IyacSmmCollect((IYAC_SMM_OUT *)work);
+        if (!NT_SUCCESS(status)) break;
+        IyacSetHeader(&((IYAC_SMM_OUT *)work)->Header, sizeof(IYAC_SMM_OUT));
+        status = IyacGetOutput(Request, OutputBufferLength, sizeof(IYAC_SMM_OUT), &out);
+        if (!NT_SUCCESS(status)) break;
+        RtlCopyMemory(out, work, sizeof(IYAC_SMM_OUT));
+        information = sizeof(IYAC_SMM_OUT);
+        break;
+    }
+
+    case IOCTL_IYAC_SMM_SAMPLE: {
+        IYAC_SMM_SAMPLE_IN input;
+        status = IyacReadFixedInput(Request, InputBufferLength, &input, sizeof(input));
+        if (!NT_SUCCESS(status)) break;
+        if (OutputBufferLength < sizeof(IYAC_SMM_SAMPLE_OUT)) { status = STATUS_BUFFER_TOO_SMALL; break; }
+        work = IyacAllocWork(sizeof(IYAC_SMM_SAMPLE_OUT));
+        if (work == NULL) { status = STATUS_INSUFFICIENT_RESOURCES; break; }
+        status = IyacSmmSample(&input, (IYAC_SMM_SAMPLE_OUT *)work);
+        if (!NT_SUCCESS(status)) break;
+        IyacSetHeader(&((IYAC_SMM_SAMPLE_OUT *)work)->Header, sizeof(IYAC_SMM_SAMPLE_OUT));
+        status = IyacGetOutput(Request, OutputBufferLength, sizeof(IYAC_SMM_SAMPLE_OUT), &out);
+        if (!NT_SUCCESS(status)) break;
+        RtlCopyMemory(out, work, sizeof(IYAC_SMM_SAMPLE_OUT));
+        information = sizeof(IYAC_SMM_SAMPLE_OUT);
         break;
     }
 

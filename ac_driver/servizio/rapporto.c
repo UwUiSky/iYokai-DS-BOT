@@ -12,7 +12,7 @@
 #define IYAC_CI_DEBUGMODE       0x00000080u
 #define IYAC_CI_HVCI_KMCI       0x00000400u
 
-#define IYAC_SIGNALS_MAX 32
+#define IYAC_SIGNALS_MAX 128
 
 typedef struct _IYAC_SEGNALI {
     const char *name[IYAC_SIGNALS_MAX];
@@ -424,7 +424,69 @@ static void IyacScriviSistema(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *global
     if ((st.Valid & IYAC_STATE_SECUREBOOT_VALID) == 0) IyacSegnale(global, "secure_boot_non_leggibile");
     if ((st.Valid & IYAC_STATE_SETUPMODE_VALID) && st.SetupMode != 0) IyacSegnale(global, "uefi_in_setup_mode");
     if (st.KernelDebuggerEnabled != 0 || st.KernelDebuggerNotPresent == 0) IyacSegnale(global, "debugger_kernel_attivo");
-    if (startType != SERVICE_DEMAND_START) IyacSegnale(global, "driver_non_a_richiesta");
+    /* Con un torneo aperto l'avvio con Windows è voluto (D188): il segnale vale solo fuori dal torneo. */
+    if (startType != SERVICE_DEMAND_START && !IyacAvvioTorneoAperto()) IyacSegnale(global, "driver_non_a_richiesta");
+}
+
+/* Copertura dall'accensione (D188): il driver è partito con Windows? Il server accetta la sessione solo se sì. */
+static void IyacScriviCopertura(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *global)
+{
+    IYAC_COPERTURA cop;
+
+    IyacAvvioCopertura(d, &cop);
+    IyacJsonKey(j, "copertura");
+    IyacCoperturaJson(j, &cop);
+    if (cop.torneoAperto && !cop.partitoConWindows) IyacSegnale(global, "copertura_avvio_assente");
+}
+
+/* Registro dall'avvio (D188): processi, immagini e moduli letti dal driver. */
+static void IyacScriviRegistro(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *global)
+{
+    IYAC_EVENTI_STATO s;
+
+    IyacEventiAggiorna(d);
+    IyacJsonKey(j, "registro");
+    IyacEventiScrivi(j, &s);
+    if (!s.letto) {
+        IyacSegnale(global, "registro_non_letto");
+        return;
+    }
+    if (!s.attivo || !s.processi || !s.immagini) IyacSegnale(global, "registro_non_attivo");
+    if (s.sovrascritti != 0 || s.mancanti != 0) IyacSegnale(global, "registro_eventi_persi");
+    /* Con il driver partito con Windows il primo evento è dei primi secondi dall'accensione: lo conferma il registro. */
+    if (IyacAvvioTorneoAperto() && (!s.primoEventoNoto || s.primoEventoMs > (ULONGLONG)IYAC_BOOT_ENTRO_SECONDI * 1000ull)) {
+        IyacSegnale(global, "registro_non_dall_avvio");
+    }
+}
+
+/* Coerenza PCI Express (D189) e sonde (D190). */
+static void IyacScriviPcie(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *global)
+{
+    const char *nomi[IYAC_PCIE_SEGNALI_MAX];
+    int n = 0, i;
+
+    IyacPcieScrivi(j, d, nomi, &n, IYAC_PCIE_SEGNALI_MAX);
+    for (i = 0; i < n; i++) IyacSegnale(global, nomi[i]);
+}
+
+/* Firmware e SMM (D187). */
+static void IyacScriviSmm(IYAC_JSON *j, IYAC_SEGNALI *global)
+{
+    const char *nomi[IYAC_SMM_SEGNALI_MAX];
+    int n = 0, i;
+
+    IyacSmmScrivi(j, nomi, &n, IYAC_SMM_SEGNALI_MAX);
+    for (i = 0; i < n; i++) IyacSegnale(global, nomi[i]);
+}
+
+/* Overlay nascosti (D188). */
+static void IyacScriviOverlay(IYAC_JSON *j, IYAC_SEGNALI *global)
+{
+    const char *nomi[IYAC_OVERLAY_SEGNALI_MAX];
+    int n = 0, i;
+
+    IyacOverlayScrivi(j, nomi, &n, IYAC_OVERLAY_SEGNALI_MAX);
+    for (i = 0; i < n; i++) IyacSegnale(global, nomi[i]);
 }
 
 static void IyacScriviIntegrita(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *global)
@@ -476,9 +538,14 @@ BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *no
     IyacJsonRaw(out, "}");
 
     IyacScriviSistema(out, d, &global);
+    IyacScriviCopertura(out, d, &global);
+    IyacScriviRegistro(out, d, &global);
     IyacScriviIntegrita(out, d, &global);
     IyacScriviFirmware(out, d, &global);
     IyacScriviPciTutti(out, d, e, &global);
+    IyacScriviPcie(out, d, &global);
+    IyacScriviSmm(out, &global);
+    IyacScriviOverlay(out, &global);
     IyacScriviModuli(out, d, e, &global);
 
     IyacJsonKey(out, "elenco");
