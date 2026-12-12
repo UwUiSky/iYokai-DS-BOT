@@ -583,5 +583,11 @@
   "err_spento": "그 플랫폼은 아직 활성화되지 않았습니다.",
   "err_nessun_link": "플랫폼이 링크를 주지 않았습니다. 클립이 게시되지 않았을 수 있습니다.",
   "err_avvio_fallito": "플랫폼이 업로드 시작을 거부했습니다.",
-  "err_pubblicazione_fallita": "플랫폼이 클립을 게시하지 않았습니다."
+  "err_pubblicazione_fallita": "플랫폼이 클립을 게시하지 않았습니다.",
+  "err_rapporto_troppo_grande": "iYokai AC 보고서가 너무 커서 보낼 수 없습니다.",
+  "err_richiesta_non_valida": "iYokai AC 명령이 올바르지 않습니다.",
+  "err_rinvio_gia_usato": "재시작은 한 번만 미룰 수 있습니다. 이미 미루었습니다.",
+  "err_servizio_non_raggiungibile": "iYokai AC 서비스가 응답하지 않습니다. 설치되어 실행 중인지 확인하세요.",
+  "err_torneo_chiuso": "AC를 쓰는 대회가 열려 있지 않습니다. 할 일이 없습니다.",
+  "err_errore_servizio": "iYokai AC 서비스가 명령을 실행하지 않았습니다."
 }

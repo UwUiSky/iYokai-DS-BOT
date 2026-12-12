@@ -583,5 +583,11 @@
   "err_spento": "Diese Plattform ist noch nicht aktiv.",
   "err_nessun_link": "Die Plattform hat keinen Link geliefert: Der Clip wurde vielleicht nicht veröffentlicht.",
   "err_avvio_fallito": "Die Plattform hat den Start des Uploads abgelehnt.",
-  "err_pubblicazione_fallita": "Die Plattform hat den Clip nicht veröffentlicht."
+  "err_pubblicazione_fallita": "Die Plattform hat den Clip nicht veröffentlicht.",
+  "err_rapporto_troppo_grande": "Der iYokai-AC-Bericht ist zu groß zum Senden.",
+  "err_richiesta_non_valida": "Der Befehl für iYokai AC ist ungültig.",
+  "err_rinvio_gia_usato": "Der Neustart lässt sich nur einmal verschieben: Das hast du schon getan.",
+  "err_servizio_non_raggiungibile": "Der iYokai-AC-Dienst antwortet nicht: Prüfe, ob er installiert ist und läuft.",
+  "err_torneo_chiuso": "Das Turnier mit AC ist nicht offen: nichts zu tun.",
+  "err_errore_servizio": "Der iYokai-AC-Dienst hat den Befehl nicht ausgeführt."
 }

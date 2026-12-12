@@ -583,5 +583,11 @@
   "err_spento": "该平台尚未启用。",
   "err_nessun_link": "平台没有返回链接:剪辑可能尚未发布。",
   "err_avvio_fallito": "平台拒绝开始上传。",
-  "err_pubblicazione_fallita": "平台没有发布该剪辑。"
+  "err_pubblicazione_fallita": "平台没有发布该剪辑。",
+  "err_rapporto_troppo_grande": "iYokai AC 报告太大，无法发送。",
+  "err_richiesta_non_valida": "iYokai AC 命令无效。",
+  "err_rinvio_gia_usato": "重启只能推迟一次：你已经推迟过了。",
+  "err_servizio_non_raggiungibile": "iYokai AC 服务没有响应：请检查它是否已安装并在运行。",
+  "err_torneo_chiuso": "使用 AC 的赛事未开放：无需操作。",
+  "err_errore_servizio": "iYokai AC 服务没有执行该命令。"
 }
