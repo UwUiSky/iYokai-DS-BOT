@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_nome">iYokai</string>
+    <string name="benvenuto_titolo">iYokai sul telefono</string>
+    <string name="benvenuto_testo">Collega il telefono al tuo account Discord per usare l\'hub degli streamer, le clip, le notifiche e i tornei.</string>
+</resources>

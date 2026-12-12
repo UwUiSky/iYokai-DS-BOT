@@ -5,6 +5,7 @@
 
 ## AN1 (app Android, #183, D193, ramo `feat/android`, copia `/home/user/wt-an1`, db `iyokai_wan1`, migrazioni 1040-1044 libere, nessuna usata)
 Previsione: voci 1-5 in questo giro. SDK in `/home/user/android-sdk` (cmdline-tools, platform 35, build-tools 35.0.0); build: `cd android && ANDROID_HOME=/home/user/android-sdk ./gradlew :app:testDebugUnitTest :app:assembleDebug` (in background, 2-4 minuti; mai due gradle insieme).
+- Voce 1 fatta: progetto `android/` (Kotlin 2.0.21, Compose BOM 2024.10.01, AGP 8.7.3, Gradle 8.14.3, minSdk 26, compileSdk 35), tema scuro del marchio, testi `values/` e `values-en/` (test: stesse chiavi e segnaposto), `.gitignore` per chiavi e `local.properties`. Trappola: Maven Central dà 429 se si scarica troppo, basta rilanciare.
 - Voce 4 (server) fatta: `desktop_logic.android_ammesso` + `AC_ANDROID_AMMESSE` (elenco di ciò che è AMMESSO: rotta `/api/ac/` nuova = chiusa ai telefoni), 403 `solo_windows` in `desktop_api.avvolto`, consenso Android solo modulo `tornei`, intestazione `X-Iyokai-Piattaforma: android` salta il controllo build (un token Windows che la manda: 403 `piattaforma_diversa`). Test `tests/test_desktop_android.py`.
 
 ## In corso

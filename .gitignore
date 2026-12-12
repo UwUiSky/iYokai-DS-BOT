@@ -76,3 +76,18 @@ desktop/costruzione/ffmpeg/
 chiave_privata*
 *.privata
 rilasci-uscita/
+
+# App Android (AN1, D193): niente chiavi, niente percorsi locali, niente file di costruzione
+android/local.properties
+android/keystore.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/.kotlin/
+android/*.jks
+android/*.keystore
+android/**/*.jks
+android/**/*.keystore
+android/rilasci-uscita/
+*.apk
+*.aab
