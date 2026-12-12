@@ -9080,5 +9080,8 @@
   "pw_nsfw_eta_minorenne": "You are under 18: the NSFW bot is not available for this account and you cannot try again.",
   "pw_nsfw_eta_gia": "You have already made your declaration: the date cannot be changed.",
   "pw_nsfw_eta_data_non_valida": "The date is not valid: it must be a real date, not in the future.",
-  "pw_nsfw_eta_senza_conferma": "You must tick the box confirming the date is true."
+  "pw_nsfw_eta_senza_conferma": "You must tick the box confirming the date is true.",
+  "nsfw_eta_manca": "To use the NSFW bot you must first declare your date of birth, just once: {link}",
+  "nsfw_eta_manca_senza_link": "To use the NSFW bot you must first declare your date of birth on the iYokai site, but the page is not available yet. Contact the staff.",
+  "nsfw_eta_bloccata": "This account cannot use the NSFW bot."
 }

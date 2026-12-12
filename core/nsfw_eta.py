@@ -13,6 +13,7 @@ from __future__ import annotations
 from datetime import date, datetime, timezone
 
 from core.config import config
+from core.i18n import t
 from core.repositories.nsfw_eta_repo import nsfw_eta_repo
 
 ETA_MINIMA = 18
@@ -119,3 +120,11 @@ async def correggi(user_id: int, nuova_data: object, staff_id: int, motivo: str)
         return None
     esito = MAGGIORENNE if e_maggiorenne(nascita) else MINORENNE
     return esito if await nsfw_eta_repo.correggi(user_id, nascita, esito, staff_id, motivo) else None
+
+
+def testo_rifiuto(stato: str, lingua: str) -> str:
+    """Il testo effimero per chi non può usare il bot NSFW: il link alla pagina (manca) o il blocco (nessun link, niente nuovi tentativi)."""
+    if stato == BLOCCATO:
+        return t("nsfw_eta_bloccata", lingua)
+    link = indirizzo_pagina()
+    return t("nsfw_eta_manca", lingua, link=link) if link else t("nsfw_eta_manca_senza_link", lingua)

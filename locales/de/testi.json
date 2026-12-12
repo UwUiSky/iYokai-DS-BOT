@@ -9080,5 +9080,8 @@
   "pw_nsfw_eta_minorenne": "Du bist unter 18: Der NSFW-Bot steht für dieses Konto nicht zur Verfügung und ein neuer Versuch ist nicht möglich.",
   "pw_nsfw_eta_gia": "Du hast die Angabe schon gemacht: Das Datum kann nicht geändert werden.",
   "pw_nsfw_eta_data_non_valida": "Das Datum ist ungültig: Es muss ein echtes Datum sein, nicht in der Zukunft.",
-  "pw_nsfw_eta_senza_conferma": "Du musst das Kästchen ankreuzen, das bestätigt, dass das Datum stimmt."
+  "pw_nsfw_eta_senza_conferma": "Du musst das Kästchen ankreuzen, das bestätigt, dass das Datum stimmt.",
+  "nsfw_eta_manca": "Um den NSFW-Bot zu nutzen, musst du zuerst einmalig dein Geburtsdatum angeben: {link}",
+  "nsfw_eta_manca_senza_link": "Um den NSFW-Bot zu nutzen, musst du zuerst auf der iYokai-Seite dein Geburtsdatum angeben, aber die Seite ist noch nicht verfügbar. Schreib dem Team.",
+  "nsfw_eta_bloccata": "Dieses Konto kann den NSFW-Bot nicht nutzen."
 }

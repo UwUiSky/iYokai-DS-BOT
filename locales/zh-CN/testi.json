@@ -9080,5 +9080,8 @@
   "pw_nsfw_eta_minorenne": "你未满 18 岁：此账号无法使用 NSFW 机器人，也不能重试。",
   "pw_nsfw_eta_gia": "你已经申报过了，日期无法更改。",
   "pw_nsfw_eta_data_non_valida": "日期无效：必须是真实存在且不在未来的日期。",
-  "pw_nsfw_eta_senza_conferma": "必须勾选确认日期真实的选项。"
+  "pw_nsfw_eta_senza_conferma": "必须勾选确认日期真实的选项。",
+  "nsfw_eta_manca": "要使用 NSFW 机器人，请先申报一次出生日期：{link}",
+  "nsfw_eta_manca_senza_link": "要使用 NSFW 机器人，需先在 iYokai 网站申报出生日期，但该页面暂不可用。请联系工作人员。",
+  "nsfw_eta_bloccata": "此账号无法使用 NSFW 机器人。"
 }

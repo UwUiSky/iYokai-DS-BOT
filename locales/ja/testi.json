@@ -9080,5 +9080,8 @@
   "pw_nsfw_eta_minorenne": "18 歳未満のため、このアカウントでは NSFW ボットを使えず、再申告もできません。",
   "pw_nsfw_eta_gia": "すでに申告済みです。日付は変更できません。",
   "pw_nsfw_eta_data_non_valida": "日付が正しくありません。実在する日付で、未来ではないものを入力してください。",
-  "pw_nsfw_eta_senza_conferma": "日付が事実であることを確認するチェックを入れてください。"
+  "pw_nsfw_eta_senza_conferma": "日付が事実であることを確認するチェックを入れてください。",
+  "nsfw_eta_manca": "NSFW ボットを使うには、先に生年月日を一度だけ申告してください: {link}",
+  "nsfw_eta_manca_senza_link": "NSFW ボットを使うには、iYokai のサイトで先に生年月日を申告する必要がありますが、ページはまだ利用できません。スタッフに連絡してください。",
+  "nsfw_eta_bloccata": "このアカウントは NSFW ボットを使えません。"
 }

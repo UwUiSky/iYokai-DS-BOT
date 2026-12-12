@@ -9080,5 +9080,8 @@
   "pw_nsfw_eta_minorenne": "Eres menor de 18 años: el bot NSFW no está disponible para esta cuenta y no se puede volver a intentar.",
   "pw_nsfw_eta_gia": "Ya hiciste la declaración: la fecha no se puede cambiar.",
   "pw_nsfw_eta_data_non_valida": "La fecha no es válida: debe ser una fecha real y no estar en el futuro.",
-  "pw_nsfw_eta_senza_conferma": "Debes marcar la casilla que confirma que la fecha es verdadera."
+  "pw_nsfw_eta_senza_conferma": "Debes marcar la casilla que confirma que la fecha es verdadera.",
+  "nsfw_eta_manca": "Para usar el bot NSFW primero debes declarar tu fecha de nacimiento, una sola vez: {link}",
+  "nsfw_eta_manca_senza_link": "Para usar el bot NSFW primero debes declarar tu fecha de nacimiento en el sitio de iYokai, pero la página aún no está disponible. Escribe al equipo.",
+  "nsfw_eta_bloccata": "Esta cuenta no puede usar el bot NSFW."
 }

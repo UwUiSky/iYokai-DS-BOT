@@ -17,7 +17,9 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core import nsfw_eta as eta
 from core import nsfw_servizio as servizio
+from core.command_access import AccessoNegato
 from core.config import config
 from core.i18n import lingua_interazione, t, testo_per
 from core.nsfw_bot import e_istanza_nsfw
@@ -100,6 +102,13 @@ class NsfwCog(commands.Cog):
         config_server = await servizio.leggi(interaction.guild.id)
         cerca = current.lower().strip()
         return [app_commands.Choice(name=t, value=t) for t in config_server.tag_permessi if cerca in t][:25]
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        """D195: ogni comando chiede una dichiarazione maggiorenne e non bloccata di chi lo usa (il flag del canale resta)."""
+        stato = await eta.stato_di(interaction.user.id)
+        if stato == eta.OK:
+            return True
+        raise AccessoNegato(messaggio=eta.testo_rifiuto(stato, await lingua_interazione(interaction)))
 
     # ---------------------------------------------------------------- membri
     @nsfw.command(name="cerca", description="Pubblica qui un contenuto con un tag permesso dal server.")

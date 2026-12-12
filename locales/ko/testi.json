@@ -9080,5 +9080,8 @@
   "pw_nsfw_eta_minorenne": "18세 미만이므로 이 계정은 NSFW 봇을 사용할 수 없으며 다시 시도할 수 없습니다.",
   "pw_nsfw_eta_gia": "이미 신고하셨습니다. 날짜는 바꿀 수 없습니다.",
   "pw_nsfw_eta_data_non_valida": "날짜가 올바르지 않습니다. 실제 날짜여야 하며 미래일 수 없습니다.",
-  "pw_nsfw_eta_senza_conferma": "날짜가 사실임을 확인하는 칸을 선택해야 합니다."
+  "pw_nsfw_eta_senza_conferma": "날짜가 사실임을 확인하는 칸을 선택해야 합니다.",
+  "nsfw_eta_manca": "NSFW 봇을 사용하려면 먼저 생년월일을 한 번 신고해야 합니다: {link}",
+  "nsfw_eta_manca_senza_link": "NSFW 봇을 사용하려면 먼저 iYokai 사이트에서 생년월일을 신고해야 하지만 페이지를 아직 이용할 수 없습니다. 스태프에게 문의하세요.",
+  "nsfw_eta_bloccata": "이 계정은 NSFW 봇을 사용할 수 없습니다."
 }

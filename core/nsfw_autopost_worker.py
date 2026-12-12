@@ -19,6 +19,7 @@ from datetime import datetime, timedelta, timezone
 import discord
 from discord.ext import tasks
 
+from core import nsfw_eta as eta
 from core import nsfw_servizio as servizio
 from core.bot_ready import attendi_bot_pronto
 from core.data_registry import GIORNI_DOPO_USCITA
@@ -45,8 +46,14 @@ async def esegui_uno(
         # Il bot NSFW non è più nel server: niente tentativi, la pubblicazione si toglie subito.
         await servizio.ferma_autopost(voce.guild_id, voce.channel_id)
         return "tolto"
+    stato_eta = await eta.stato_di(voce.creato_da)  # D195: chi l'ha impostata deve aver dichiarato di essere maggiorenne
+    if stato_eta == eta.BLOCCATO:
+        await servizio.ferma_autopost(voce.guild_id, voce.channel_id)
+        return "tolto"
     canale = bot.get_channel(voce.channel_id)
-    if not canale_ammesso(canale) or getattr(getattr(canale, "guild", None), "id", None) != voce.guild_id:
+    if stato_eta != eta.OK:
+        esito = "dichiarazione_mancante"
+    elif not canale_ammesso(canale) or getattr(getattr(canale, "guild", None), "id", None) != voce.guild_id:
         esito = servizio.CANALE_NON_AMMESSO  # prima di chiedere alla fonte e di scaricare
     else:
         esito = await servizio.scegli(voce.guild_id, voce.tag)
