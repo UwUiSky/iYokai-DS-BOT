@@ -9065,5 +9065,20 @@
   "dungeon_pronta_s_aprire": "Aprire il forziere",
   "dungeon_pronta_s_disinnescare": "Disinnescare i simboli",
   "dungeon_pronta_s_arrampicarsi": "Arrampicarsi",
-  "dungeon_pronta_s_passaggio": "Cercare un passaggio"
+  "dungeon_pronta_s_passaggio": "Cercare un passaggio",
+  "pw_nsfw_eta_titolo": "Età per il bot NSFW",
+  "pw_nsfw_eta_intro": "Per usare il bot NSFW di iYokai devi dichiarare la tua data di nascita. Si fa una sola volta e da qui non si può più cambiare.",
+  "pw_nsfw_eta_data": "Data di nascita",
+  "pw_nsfw_eta_conferma": "Confermo che è vera; dichiarare il falso è una mia responsabilità.",
+  "pw_nsfw_eta_unica": "Dopo l'invio la data non si può cambiare. Solo lo staff di iYokai può correggerla, su richiesta con prova.",
+  "pw_nsfw_eta_termini": "Leggi i termini",
+  "pw_nsfw_eta_privacy": "La data si conserva come prova della dichiarazione e compare nell'esportazione dei tuoi dati.",
+  "pw_nsfw_eta_invia": "Dichiara",
+  "pw_nsfw_eta_bloccato": "Questo account non può usare il bot NSFW. Non si può riprovare con un'altra data.",
+  "pw_nsfw_eta_dichiarata": "La dichiarazione è registrata. Puoi usare il bot NSFW nei canali vietati ai minori.",
+  "pw_nsfw_eta_ok": "Dichiarazione registrata.",
+  "pw_nsfw_eta_minorenne": "Risulti minorenne: il bot NSFW non è disponibile per questo account e non si può riprovare.",
+  "pw_nsfw_eta_gia": "Hai già fatto la dichiarazione: la data non si può cambiare.",
+  "pw_nsfw_eta_data_non_valida": "La data non è valida: deve essere una data vera, non nel futuro.",
+  "pw_nsfw_eta_senza_conferma": "Devi spuntare la conferma che la data è vera."
 }

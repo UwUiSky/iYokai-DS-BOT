@@ -9065,5 +9065,20 @@
   "dungeon_pronta_s_aprire": "宝箱を開ける",
   "dungeon_pronta_s_disinnescare": "印を解除する",
   "dungeon_pronta_s_arrampicarsi": "よじ登る",
-  "dungeon_pronta_s_passaggio": "抜け道を探す"
+  "dungeon_pronta_s_passaggio": "抜け道を探す",
+  "pw_nsfw_eta_titolo": "NSFWボットの年齢確認",
+  "pw_nsfw_eta_intro": "iYokai の NSFW ボットを使うには、生年月日の申告が必要です。申告は 1 回だけで、ここから変更することはできません。",
+  "pw_nsfw_eta_data": "生年月日",
+  "pw_nsfw_eta_conferma": "これが事実であることを確認します。虚偽の申告は私自身の責任です。",
+  "pw_nsfw_eta_unica": "送信後は日付を変更できません。iYokai のスタッフだけが、証明付きの依頼に応じて訂正できます。",
+  "pw_nsfw_eta_termini": "利用規約を読む",
+  "pw_nsfw_eta_privacy": "日付は申告の証拠として保存され、データのエクスポートに含まれます。",
+  "pw_nsfw_eta_invia": "申告する",
+  "pw_nsfw_eta_bloccato": "このアカウントは NSFW ボットを使えません。別の日付での再申告はできません。",
+  "pw_nsfw_eta_dichiarata": "申告は記録されました。年齢制限のあるチャンネルで NSFW ボットを使えます。",
+  "pw_nsfw_eta_ok": "申告を記録しました。",
+  "pw_nsfw_eta_minorenne": "18 歳未満のため、このアカウントでは NSFW ボットを使えず、再申告もできません。",
+  "pw_nsfw_eta_gia": "すでに申告済みです。日付は変更できません。",
+  "pw_nsfw_eta_data_non_valida": "日付が正しくありません。実在する日付で、未来ではないものを入力してください。",
+  "pw_nsfw_eta_senza_conferma": "日付が事実であることを確認するチェックを入れてください。"
 }

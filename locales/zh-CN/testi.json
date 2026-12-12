@@ -9065,5 +9065,20 @@
   "dungeon_pronta_s_aprire": "打开箱子",
   "dungeon_pronta_s_disinnescare": "解除符号",
   "dungeon_pronta_s_arrampicarsi": "向上攀爬",
-  "dungeon_pronta_s_passaggio": "寻找通路"
+  "dungeon_pronta_s_passaggio": "寻找通路",
+  "pw_nsfw_eta_titolo": "NSFW 机器人年龄确认",
+  "pw_nsfw_eta_intro": "要使用 iYokai 的 NSFW 机器人，需要申报出生日期。只能申报一次，之后无法在此修改。",
+  "pw_nsfw_eta_data": "出生日期",
+  "pw_nsfw_eta_conferma": "我确认其真实；申报虚假信息的责任由我自己承担。",
+  "pw_nsfw_eta_unica": "提交后日期无法更改。只有 iYokai 工作人员可在收到附带证明的请求后更正。",
+  "pw_nsfw_eta_termini": "阅读条款",
+  "pw_nsfw_eta_privacy": "该日期将作为申报凭证保存，并包含在你的数据导出中。",
+  "pw_nsfw_eta_invia": "申报",
+  "pw_nsfw_eta_bloccato": "此账号无法使用 NSFW 机器人，也不能用其他日期重试。",
+  "pw_nsfw_eta_dichiarata": "申报已记录。你可以在限制级频道中使用 NSFW 机器人。",
+  "pw_nsfw_eta_ok": "申报已记录。",
+  "pw_nsfw_eta_minorenne": "你未满 18 岁：此账号无法使用 NSFW 机器人，也不能重试。",
+  "pw_nsfw_eta_gia": "你已经申报过了，日期无法更改。",
+  "pw_nsfw_eta_data_non_valida": "日期无效：必须是真实存在且不在未来的日期。",
+  "pw_nsfw_eta_senza_conferma": "必须勾选确认日期真实的选项。"
 }

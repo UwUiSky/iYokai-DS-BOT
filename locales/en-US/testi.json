@@ -9065,5 +9065,20 @@
   "dungeon_pronta_s_aprire": "Open the chest",
   "dungeon_pronta_s_disinnescare": "Disarm the symbols",
   "dungeon_pronta_s_arrampicarsi": "Climb out",
-  "dungeon_pronta_s_passaggio": "Look for a passage"
+  "dungeon_pronta_s_passaggio": "Look for a passage",
+  "pw_nsfw_eta_titolo": "Age for the NSFW bot",
+  "pw_nsfw_eta_intro": "To use the iYokai NSFW bot you must declare your date of birth. You do this once and it cannot be changed from here afterwards.",
+  "pw_nsfw_eta_data": "Date of birth",
+  "pw_nsfw_eta_conferma": "I confirm it is true; declaring something false is my own responsibility.",
+  "pw_nsfw_eta_unica": "After you send it the date cannot be changed. Only the iYokai staff can correct it, on request with proof.",
+  "pw_nsfw_eta_termini": "Read the terms",
+  "pw_nsfw_eta_privacy": "The date is kept as proof of the declaration and appears in the export of your data.",
+  "pw_nsfw_eta_invia": "Declare",
+  "pw_nsfw_eta_bloccato": "This account cannot use the NSFW bot. You cannot try again with another date.",
+  "pw_nsfw_eta_dichiarata": "Your declaration is recorded. You can use the NSFW bot in age-restricted channels.",
+  "pw_nsfw_eta_ok": "Declaration recorded.",
+  "pw_nsfw_eta_minorenne": "You are under 18: the NSFW bot is not available for this account and you cannot try again.",
+  "pw_nsfw_eta_gia": "You have already made your declaration: the date cannot be changed.",
+  "pw_nsfw_eta_data_non_valida": "The date is not valid: it must be a real date, not in the future.",
+  "pw_nsfw_eta_senza_conferma": "You must tick the box confirming the date is true."
 }
