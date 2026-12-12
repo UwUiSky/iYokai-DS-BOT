@@ -48,13 +48,15 @@ _VOCI: dict[str, tuple[str, ...]] = {
         "GET /tela/{guild_id}/immagine.png", "GET /attivita/radio", "GET /attivita/radio/stato", "GET /modelli",
         "GET /join/{nome}", "GET /join/{nome}/accedi", "GET /join/{nome}/colori.css", "GET /verifica/{token}",
         "POST /verifica/{token}", "GET /clip/{codice}", "GET /scarica/{percorso}",
+        "GET /nsfw-eta",  # senza accesso la pagina manda a /accedi e poi torna qui
+
     ),
     SESSIONE: (
         "GET /miei-dati", "POST /miei-dati", "GET /miei-inviti", "POST /miei-inviti",
         "GET /istantanea/{segreto}", "POST /join/{nome}/avvia", "GET /ruoli-collegati", "POST /ruoli-collegati/avvia",
         "POST /ruoli-collegati/verifica/avvia", "POST /ruoli-collegati/verifica/scollega",
         "POST /ruoli-collegati/connessioni/avvia", "POST /ruoli-collegati/connessioni/dimentica",
-        "POST /clip/{codice}/rimuovi", "GET /hub", "POST /hub/preferiti", "POST /hub/canale", "GET /hub/guarda/{piattaforma}/{canale}", "GET /hub/griglia",
+        "POST /clip/{codice}/rimuovi", "POST /nsfw-eta", "GET /hub", "POST /hub/preferiti", "POST /hub/canale", "GET /hub/guarda/{piattaforma}/{canale}", "GET /hub/griglia",
         "GET /ruoli-collegati/twitch", "GET /ruoli-collegati/discord", "POST /ruoli-collegati/scollega",
         "GET /premium", "POST /premium/patreon/collega", "POST /premium/patreon/scollega", "POST /premium/patreon/sposta",
     ),

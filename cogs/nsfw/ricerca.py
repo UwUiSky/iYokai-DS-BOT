@@ -4,9 +4,10 @@ cogs/nsfw/ricerca.py
 Comandi dell'istanza NSFW: `/nsfw cerca` per i membri e `/nsfw-admin`
 per lo staff (attiva, lista permessa, pubblicazione automatica, stato),
 più il bottone «Segnala» sotto ogni contenuto. Si carica solo sul client
-NSFW (core/nsfw_bot.py): sul bot principale `setup` non fa nulla.
-Funzioni coperte: SPEC §16.10 (NF-23)
-Dipende da: core/nsfw_servizio.py
+NSFW (core/nsfw_bot.py): sul bot principale `setup` non fa nulla. Ogni comando chiede la
+dichiarazione maggiorenne di chi lo usa (D195); `/nsfw-admin segnala-minorenne` ne fa a meno.
+Funzioni coperte: SPEC §16.10 (NF-23, D195)
+Dipende da: core/nsfw_servizio.py, core/nsfw_eta.py
 """
 
 from __future__ import annotations
@@ -17,7 +18,9 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core import nsfw_eta as eta
 from core import nsfw_servizio as servizio
+from core.command_access import AccessoNegato
 from core.config import config
 from core.i18n import lingua_interazione, t, testo_per
 from core.nsfw_bot import e_istanza_nsfw
@@ -27,6 +30,7 @@ from core.ui_base import BaseView
 logger = logging.getLogger("iyokai.nsfw")
 
 ID_SEGNALA = "nsfw:segnala"
+COMANDO_SEGNALA_MINORENNE = "segnala-minorenne"
 AVVISO_ATTIVA = "nsfw_ricerca_avviso_attiva"  # chiave del testo di conferma: si traduce al momento dell'uso
 
 
@@ -100,6 +104,15 @@ class NsfwCog(commands.Cog):
         config_server = await servizio.leggi(interaction.guild.id)
         cerca = current.lower().strip()
         return [app_commands.Choice(name=t, value=t) for t in config_server.tag_permessi if cerca in t][:25]
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        """D195: ogni comando chiede una dichiarazione maggiorenne e non bloccata di chi lo usa (il flag del canale resta)."""
+        if interaction.command is not None and interaction.command.name == COMANDO_SEGNALA_MINORENNE:
+            return True  # proteggere un minorenne non chiede una dichiarazione
+        stato = await eta.stato_di(interaction.user.id)
+        if stato == eta.OK:
+            return True
+        raise AccessoNegato(messaggio=eta.testo_rifiuto(stato, await lingua_interazione(interaction)))
 
     # ---------------------------------------------------------------- membri
     @nsfw.command(name="cerca", description="Pubblica qui un contenuto con un tag permesso dal server.")
@@ -183,6 +196,24 @@ class NsfwCog(commands.Cog):
             return
         tolte = await servizio.ferma_autopost(interaction.guild.id, canale.id if canale else None)
         await interaction.response.send_message(await testo_per(interaction, "ricerca_pubblicazioni_automatiche_fermate", tolte=tolte), ephemeral=True)
+
+    @admin.command(name=COMANDO_SEGNALA_MINORENNE, description="Segnala un account come minorenne: nel bot NSFW è bloccato subito.")
+    @app_commands.describe(utente="Il membro da segnalare", motivo="Perché lo ritieni minorenne (fino a 512 caratteri)")
+    @app_commands.checks.cooldown(3, 60, key=lambda i: i.user.id)
+    async def segnala_minorenne(
+        self, interaction: discord.Interaction, utente: discord.Member, motivo: app_commands.Range[str, 3, eta.MOTIVO_MAX]
+    ) -> None:
+        if not (_puo_gestire(interaction) or eta.e_staff_iyokai(interaction.user.id)):
+            await interaction.response.send_message(await testo_per(interaction, "ricerca_serve_il_permesso_gestisci_server"), ephemeral=True)
+            return
+        if utente.bot:
+            await interaction.response.send_message(await testo_per(interaction, "nsfw_eta_segnala_bot"), ephemeral=True)
+            return
+        await eta.segnala_minorenne(utente.id, interaction.user.id, interaction.guild.id, motivo)
+        await interaction.response.send_message(
+            await testo_per(interaction, "nsfw_eta_segnalato", utente=f"`{discord.utils.escape_markdown(utente.display_name)[:80]}`"),
+            ephemeral=True, allowed_mentions=discord.AllowedMentions.none(),
+        )
 
     @admin.command(name="stato", description="Mostra le impostazioni NSFW del server.")
     async def stato(self, interaction: discord.Interaction) -> None:

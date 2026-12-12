@@ -861,7 +861,8 @@
   "genera": "generate",
   "decidi": "decide",
   "spazio": "space",
-  "visione": "watch"
+  "visione": "watch",
+  "segnala-minorenne": "report-minor"
  },
  "descrizioni": {
   "admin-ai": "Server AI (admin): consent, limits, lore, knowledge, features, staff",
@@ -2256,7 +2257,8 @@
   "admin-torneo match decidi": "Decide a result as moderator (with a written reason).",
   "admin-torneo spazio": "The server's S3 space for recordings: set, status or remove.",
   "admin-torneo impostazioni": "Microphone rule and review days of the recordings.",
-  "admin-torneo match visione": "Time-limited links (15 minutes) to the pieces a player uploaded."
+  "admin-torneo match visione": "Time-limited links (15 minutes) to the pieces a player uploaded.",
+  "nsfw-admin segnala-minorenne": "Reports an account as a minor: it is blocked in the NSFW bot right away."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Where the boss appears",
@@ -4747,7 +4749,9 @@
   "admin-torneo match visione:match": "The match number",
   "admin-torneo match visione:giocatore": "The player",
   "admin-torneo match visione:da": "From piece number (default 0; 4 at a time)",
-  "admin-torneo match crea:orario": "Planned time in UTC, e.g. 2026-12-07 18:30 (optional)"
+  "admin-torneo match crea:orario": "Planned time in UTC, e.g. 2026-12-07 18:30 (optional)",
+  "nsfw-admin segnala-minorenne:utente": "The member to report",
+  "nsfw-admin segnala-minorenne:motivo": "Why you think it is a minor (up to 512 characters)"
  },
  "menu": {
   "Profilo": "Profile",

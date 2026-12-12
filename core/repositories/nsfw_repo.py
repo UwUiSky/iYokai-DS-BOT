@@ -30,6 +30,7 @@ class NsfwAutopost:
     intervallo_minuti: int
     prossimo_il: datetime
     errori: int
+    creato_da: int = 0  # chi l'ha impostata: deve avere la dichiarazione maggiorenne (D195)
 
 
 @dataclass(frozen=True)
@@ -99,7 +100,7 @@ class NsfwRepository:
 
     async def elenco_autopost(self, guild_id: int) -> list[NsfwAutopost]:
         righe = await self._pool.fetch(
-            "SELECT guild_id, channel_id, tag, intervallo_minuti, prossimo_il, errori FROM nsfw_autopost "
+            "SELECT guild_id, channel_id, tag, intervallo_minuti, prossimo_il, errori, creato_da FROM nsfw_autopost "
             "WHERE guild_id = $1 ORDER BY channel_id",
             guild_id,
         )
@@ -107,7 +108,7 @@ class NsfwRepository:
 
     async def autopost_scaduti(self, limite: int) -> list[NsfwAutopost]:
         righe = await self._pool.fetch(
-            "SELECT guild_id, channel_id, tag, intervallo_minuti, prossimo_il, errori FROM nsfw_autopost "
+            "SELECT guild_id, channel_id, tag, intervallo_minuti, prossimo_il, errori, creato_da FROM nsfw_autopost "
             "WHERE prossimo_il <= now() ORDER BY prossimo_il LIMIT $1",
             limite,
         )

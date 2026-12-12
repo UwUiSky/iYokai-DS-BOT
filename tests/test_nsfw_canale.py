@@ -63,6 +63,7 @@ async def repo(clean_db, monkeypatch):
     r = NsfwRepository(pool_provider=lambda: clean_db)
     monkeypatch.setattr(servizio, "nsfw_repo", r)
     monkeypatch.setattr(worker, "nsfw_repo", r)
+    monkeypatch.setattr(worker.eta, "stato_di", AsyncMock(return_value="ok"))  # D195: chi imposta ha dichiarato (test_nsfw_eta_bot)
     return r
 
 

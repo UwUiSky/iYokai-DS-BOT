@@ -3,10 +3,11 @@ core/nsfw_autopost_worker.py
 ============================
 Pubblicazione automatica dell'istanza NSFW: ogni 5 minuti prende i canali
 scaduti, ricontrolla server attivo, canale vietato ai minori e tag permesso,
-e pubblica un contenuto che passa i filtri. Dopo 5 errori di fila la
-pubblicazione di quel canale si toglie da sola.
-Funzioni coperte: SPEC §16.10 (NF-23)
-Dipende da: core/nsfw_servizio.py
+e pubblica un contenuto che passa i filtri. Chi l'ha impostata deve avere la dichiarazione
+maggiorenne (D195): bloccato = si toglie subito, senza dichiarazione = non pubblica. Dopo 5
+errori di fila la pubblicazione di quel canale si toglie da sola.
+Funzioni coperte: SPEC §16.10 (NF-23, D195)
+Dipende da: core/nsfw_servizio.py, core/nsfw_eta.py
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ from datetime import datetime, timedelta, timezone
 import discord
 from discord.ext import tasks
 
+from core import nsfw_eta as eta
 from core import nsfw_servizio as servizio
 from core.bot_ready import attendi_bot_pronto
 from core.data_registry import GIORNI_DOPO_USCITA
@@ -45,8 +47,14 @@ async def esegui_uno(
         # Il bot NSFW non è più nel server: niente tentativi, la pubblicazione si toglie subito.
         await servizio.ferma_autopost(voce.guild_id, voce.channel_id)
         return "tolto"
+    stato_eta = await eta.stato_di(voce.creato_da)  # D195: chi l'ha impostata deve aver dichiarato di essere maggiorenne
+    if stato_eta == eta.BLOCCATO:
+        await servizio.ferma_autopost(voce.guild_id, voce.channel_id)
+        return "tolto"
     canale = bot.get_channel(voce.channel_id)
-    if not canale_ammesso(canale) or getattr(getattr(canale, "guild", None), "id", None) != voce.guild_id:
+    if stato_eta != eta.OK:
+        esito = "dichiarazione_mancante"
+    elif not canale_ammesso(canale) or getattr(getattr(canale, "guild", None), "id", None) != voce.guild_id:
         esito = servizio.CANALE_NON_AMMESSO  # prima di chiedere alla fonte e di scaricare
     else:
         esito = await servizio.scegli(voce.guild_id, voce.tag)

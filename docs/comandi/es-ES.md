@@ -2,7 +2,7 @@
 
 Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol real de comandos. Los nombres y las descripciones son los que Discord muestra con el cliente en este idioma. No se edita a mano: se regenera tras cada cambio en los comandos.
 
-**Total: 1227 comandos en 63 grupos.**
+**Total: 1231 comandos en 63 grupos.**
 
 ## admin-ia
 
@@ -1138,12 +1138,15 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 - **`/owner privacidad solicitudes`** — Solicitudes de borrado de datos pendientes.
 - **`/owner red`** — Bloquea servidores que denuncian mal.
 - **`/owner sistema anunciar`** — Manda un anuncio a todos los servidores.
+- **`/owner sistema ban-rete`** — Baneo global en la red iYokai (con confirmación).
 - **`/owner sistema clave-rescate`** — Clave de rescate para recuperar el control.
+- **`/owner sistema codice-caso`** — De quién es un código de caso (borrado de datos).
 - **`/owner sistema estado-memoria`** — Consumo de RAM del proceso.
 - **`/owner sistema eval`** — Ejecuta código Python.
 - **`/owner sistema histórico-vpn`** — Historial de servidores e IP (VPN).
 - **`/owner sistema respuestas-globales`** — Respuestas automáticas globales (máximo 20).
 - **`/owner sistema salir-servidor`** — El bot abandona un servidor.
+- **`/owner sistema segnali-account`** — IP y huella del dispositivo de una persona.
 - **`/owner sistema shell`** — Ejecuta un comando shell.
 - **`/owner sistema solicitudes-canal`** — Define el canal de peticiones.
 - **`/owner sistema stats`** — Estadísticas globales del bot.
@@ -1417,6 +1420,7 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 - **`/nsfw-admin autopublicar-parar`** — Detiene la publicación automática (vacío: todas).
 - **`/nsfw-admin autopublicar`** — Publica solo en un canal con límite de edad.
 - **`/nsfw-admin estado`** — Muestra los ajustes NSFW del servidor.
+- **`/nsfw-admin menor-denunciar`** — Denuncia una cuenta como menor de edad: se bloquea de inmediato en el bot NSFW.
 - **`/nsfw-admin tag-añadir`** — Añade un tag a la lista permitida del servidor.
 - **`/nsfw-admin tag-quitar`** — Quita un tag de la lista permitida del servidor.
 
