@@ -55,6 +55,7 @@ VERSIONE_API = 2
 CHIAVE_UTENTE = web.RequestKey("desktop_utente", int)
 CHIAVE_DISPOSITIVO = web.RequestKey("desktop_dispositivo", int)
 CHIAVE_AMBITI = web.RequestKey("desktop_ambiti", tuple)
+CHIAVE_PIATTAFORMA = web.RequestKey("desktop_piattaforma", str)
 
 
 def _json(dati, stato: int = 200) -> web.Response:
@@ -170,7 +171,9 @@ def registra_rotte(
 
         async def avvolto(request: web.Request) -> web.StreamResponse:
             indirizzo = ip(request)
-            if archivio_rilasci is not None:  # versione sotto la minima: 426; build che nessun manifesto firmato conosce: 403
+            dichiara_android = request.headers.get(logica.INTESTAZIONE_PIATTAFORMA, "").lower() == "android"
+            if archivio_rilasci is not None and not dichiara_android:  # i telefoni non hanno build di Windows (AN1)
+                # versione sotto la minima: 426; build che nessun manifesto firmato conosce: 403
                 rifiuto = rilasci.controlla_versione(
                     await archivio_rilasci.stato(), request.headers.get("X-Iyokai-Versione", "")[:20], request.headers.get("X-Iyokai-Build", "")[:80]
                 )
@@ -183,6 +186,8 @@ def registra_rotte(
                     return _errore(429, "troppe_richieste")
                 return _errore(401, "token_non_valido")
             utente = riga["user_id"]
+            if dichiara_android and riga["piattaforma"] != "android":  # un token Windows non salta il controllo delle build
+                return _errore(403, "piattaforma_diversa")
             if not bot.is_ready():  # appena avviato: server e membri non sono ancora in memoria, non si può dire chi c'è
                 return _errore(503, "bot_non_pronto")
             if await _presenza(bot, utente) is False:
@@ -196,6 +201,9 @@ def registra_rotte(
                 return _errore(429, "troppe_richieste")
             if ambito not in riga["ambiti"]:
                 return _errore(403, "ambito_mancante")
+            if riga["piattaforma"] == "android" and not logica.android_ammesso(request.method, request.match_info.route.resource.canonical):
+                return _errore(403, "solo_windows")  # anti-cheat, registrazione, impronta del PC: solo Windows (D193, #181)
+            request[CHIAVE_PIATTAFORMA] = riga["piattaforma"]
             request[CHIAVE_UTENTE] = utente
             request[CHIAVE_DISPOSITIVO] = riga["id"]
             request[CHIAVE_AMBITI] = tuple(riga["ambiti"])

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="marchio_vuoto">#07070B</color>
+    <color name="marchio_cinabro">#C24A3A</color>
+    <color name="marchio_inchiostro">#C8C4BC</color>
+    <color name="marchio_nebbia">#8A8680</color>
+    <color name="marchio_cenere">#2A2928</color>
+</resources>

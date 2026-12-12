@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema scuro del marchio, sempre: anche prima che Compose disegni la prima schermata. -->
+    <style name="Theme.IYokai" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/marchio_vuoto</item>
+        <item name="android:statusBarColor">@color/marchio_vuoto</item>
+        <item name="android:navigationBarColor">@color/marchio_vuoto</item>
+        <item name="android:colorAccent">@color/marchio_cinabro</item>
+    </style>
+</resources>
