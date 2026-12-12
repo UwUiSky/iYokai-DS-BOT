@@ -24,7 +24,7 @@ async def registra(guild_id: int, user_id: int, fonte: str, dettaglio: str, *, b
     da meno di un giorno. `fonte` sconosciuta = errore di chi scrive il codice.
     """
     if fonte not in FONTI:
-        raise ValueError(f"fonte_sconosciuta:{fonte}")  # errore di programmazione, mai mostrato agli utenti
+        raise ValueError(fonte)  # errore di programmazione, mai mostrato agli utenti
     from core.repositories.moderation_repo import moderation_repo
 
     nota = t("avviso_corpo", lingua, fonte=t(f"avviso_fonte_{fonte}", lingua), dettaglio=" ".join(dettaglio.split()))[:NOTA_MAX]

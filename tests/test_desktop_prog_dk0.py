@@ -127,6 +127,9 @@ class ServizioFinto:
     def io(self):
         return {}
 
+    def invia_impronta(self, impronta):  # l'impronta del PC dopo il collegamento (D183): qui non conta
+        return None
+
 
 @pytest.fixture
 def programma(tmp_path):
