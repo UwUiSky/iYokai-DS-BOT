@@ -1,13 +1,13 @@
 # Memoria di dev-web
 
 ## Aggiornata
-07/12/2026 · ramo `feat/ac-disegno-2` (AC1, #179, D187-D192, copia `/home/user/wt-ac1`, db `iyokai_wac1`, migrazioni 1025-1029 libere, nessuna usata) · voci 1-5 fatte (AC1 completa lato driver e servizio).
+12/12/2026 · ramo `feat/ac-server` (AC2, #179, D164, D172, D187-D194, copia `/home/user/wt-ac2`, db `iyokai_wac2`, migrazioni 1045-1049; usata 1045)
 
 ## In corso
-AC1 (`.claude/schede/AC1_driver_servizio.md`): 5 voci su 5 fatte e pubblicate. Prossimo passo: client della pipe `iyokai-ac` nel Desktop (`desktop/iyokai_desktop/ac_avvio.py`: AVVIO apri/chiudi, RIAVVIO ora/attesa/rimanda, SONDE accendi, GIOCO <pid>, RAPPORTO) con avviso «Riavvia ora»/5 minuti; poi le prove su Windows (VERIFICA_SICUREZZA 9.1-9.5) e lo smoke da fare.
-Ogni voce: codice C + test statici in `ac_driver/tests` + sezione in `docs/VERIFICA_SICUREZZA.md` §9 + riga in `PROGETTO.md` + commit + `git push -u origin feat/ac-disegno-2`.
+AC2 (`.claude/schede/AC2_server_ac.md`): previsione 5 voci. Fatta la 1. Prossimo: voce 2, punteggio di rischio in `core/ac_rischio_logic.py` (puro, soglie in un solo punto) + profili per scheda madre/BIOS (migrazione 1046, tabella che si riempie con i rapporti puliti), da chiamare in `iyokai_ac_servizio.registra_rapporto` (oggi esito sempre pulito, segnali vuoti). Test `tests/test_ac_rischio.py`.
 
 ## Fatto
+- AC2 voce 1: `core/ac_rapporto_logic.py` (spec dei campi ABI 1/2, tetti, scartati, `mancanti`), `Verdetto.rapporto`, `ac_verdetti.rapporto/abi` (1045), `POST /api/ac/rapporto` (1 MB, 6/min), `registra_rapporto`. Test `test_ac_rapporto.py`. Firma ECDSA e nonce del server NON ancora verificati lato server (vedi Aperto).
 - AC1 voce 1: `servizio/avvio.c` (StartType 0/3 del solo driver, riavvio ora/5 minuti/rimanda una volta, `copertura` nel rapporto), `GET_BOOTINFO`, ABI 2, `strumenti/avvio_torneo.ps1`, driver in System32\drivers. Test `test_ac_avvio.py`, `test_ac_contratto.py`.
 - AC1 voce 2: `driver/registro.c` (anello 1024 fissi + 1024 circolari, callback processi/immagini che osservano soltanto, moduli all'avvio), `GET_EVENTS` (per numero d'ordine), servizio `eventi.c` + `campionatore.c`, percorsi con `\Users\*\`. Test `test_ac_registro.py` (compila e lancia davvero `registro.c` con lo stub), `test_ac_sintassi.py`.
 - AC1 voce 3: `PCI_EXT` (4 KB per funzione, `pci.c`) e `PCI_PROBE` (`driver/sonda.c`: BAR in sola lettura, Latency Timer 0x0D scritto e ripristinato, solo senza driver/D0/endpoint), servizio `pcie_analisi.c` (pura, provata con gcc) + `pcie.c` (porta sopra, funzione presente con SetupAPI, comando `SONDE accendi|spegni`, solo a torneo aperto). Test `test_ac_pcie.py`.
@@ -32,6 +32,7 @@ Ogni voce: codice C + test statici in `ac_driver/tests` + sezione in `docs/VERIF
 - Comando `/owner` nuovo: voci in `locales/*/comandi.json` (10 lingue) e script `elenco_comandi_per_lingua.py` + `generate_command_list.py`. File lingue: `comandi.json` indent=1, `testi.json` indent=2, riga finale; cricchetto: nessuna chiave uguale all'italiano oltre 12 caratteri.
 
 ## Aperto
+- AC2 voce 1: il server non verifica ancora firma ECDSA/nonce/chiave del PC del rapporto (modello: ac_driver/strumenti/verifica_rapporto.py); \`/api/ac/rapporto\` si fida del token del dispositivo. Eventi del registro tenuti: primi 300.
 - AC1 voce 3: sonde a tempi casuali e ripetute (DMA_COERENZA 7.3), VPD/ROM, funzioni virtuali, errori IOMMU e AER della porta (7.4) non fatti; il confronto con il profilo del blocco Xilinx (7.1) richiede dati da laboratorio. Il Desktop non manda ancora `SONDE accendi`.
 - AC1 voce 4: soglie SMM provvisorie (serve il confronto con PC uguali, FIRMWARE_SMM 6); non fatti: timer ACPI/HPET come seconda sorgente del TSC, APERF/MPERF, SMBIOS tipo 0 contro elenco BIOS, quote TPM e log TCG (2.4), FLOCKDN/PR0-4 della SPI (servono MMIO), registri SMI della FCH AMD, emulazione legacy 0x60/0x64.
 - AC1 voce 5: non fatti il fotogramma del buffer dell'overlay, il tasto dell'overlay dalle impostazioni di Discord, le vie di cattura (PrintWindow, DWM); i nomi degli oggetti nel file dei dati vanno confermati in laboratorio.

@@ -8540,6 +8540,7 @@
   "ac_match_non_attivo": "Для вас немає матчу: iYokai AC нічого не збирає.",
   "ac_consenso_mancante": "Немає згоди на iYokai AC для цього турніру.",
   "ac_verdetto_non_valido": "Недійсний вердикт.",
+  "ac_rapporto_non_valido": "Недійсний звіт.",
   "ac_raccolta_processi": "назви програм, запущених на вашому ПК",
   "ac_raccolta_moduli": "модулі (DLL), завантажені процесом гри",
   "ac_raccolta_overlay": "відомі оверлеї, підключені до гри (наприклад, Discord, Steam)",

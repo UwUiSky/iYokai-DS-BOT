@@ -14,6 +14,7 @@ Il client è trasparente: indicatore a schermo, solo durante un match registrato
 | `POST /api/ac/consenso` | `{torneo, versione, invio_partner, modulo, durata_minuti}` | `{cosa, scade_il}`. `modulo`: `tornei` (di base, se manca), `registrazione`, `anticheat`; durata 10-480 minuti. `anticheat` finché l'owner non lo rende disponibile (`AC_MODULO_DISPONIBILE=1`) risponde `409 ac_modulo_non_disponibile`. `versione` deve essere quella della dichiarazione, altrimenti `409 ac_informativa_cambiata` |
 | `DELETE /api/ac/consenso/{torneo}?modulo=` | | `{revocato}`: spegne subito; senza `modulo` è `tornei` |
 | `POST /api/ac/verdetto` | `{match, versione_client, segnali[]}` | `{esito, segnalato}`. `409` se il match non è in corso o il consenso `anticheat` non vale. Il match parte col consenso `tornei` di ogni giocatore |
+| `POST /api/ac/rapporto` | `{match, versione_client, rapporto{}}` fino a 1 MB, 6 al minuto | `{esito, abi, mancanti[], scartati}`. Stesse regole del verdetto. Il rapporto è quello ABI 1 o 2 del servizio: campi sconosciuti scartati, `400 ac_rapporto_non_valido` se un campo noto ha il tipo sbagliato o supera i tetti |
 
 ## Punteggi e classifiche
 | Rotta | Corpo | Risposta |

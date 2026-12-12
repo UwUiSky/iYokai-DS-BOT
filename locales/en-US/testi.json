@@ -8540,6 +8540,7 @@
   "ac_match_non_attivo": "No match in progress for you: iYokai AC collects nothing.",
   "ac_consenso_mancante": "The consent to iYokai AC for this tournament is missing.",
   "ac_verdetto_non_valido": "Invalid verdict.",
+  "ac_rapporto_non_valido": "Invalid report.",
   "ac_raccolta_processi": "the names of the programs running on your PC",
   "ac_raccolta_moduli": "the modules (DLLs) loaded by the game process",
   "ac_raccolta_overlay": "known overlays attached to the game (e.g. Discord, Steam)",

@@ -134,6 +134,23 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
             await _avviso_nello_storico(bot, esito, utente)  # D190 §8
         return json_ris({"esito": esito["esito"], "segnalato": any(r["stato"] == "in_coda" for r in esito["segnalazioni"])})
 
+    limite_rapporto = LimiteFrequenza(6, 60)  # il rapporto completo si manda a fine match e a ogni riavvio del controllo: poche volte
+
+    async def rapporto(request: web.Request) -> web.Response:
+        """`{"match": id, "versione_client": "...", "rapporto": {...}}` fino a 1 MB: il rapporto ABI 1 o 2 del servizio."""
+        utente = request[chiave_utente]
+        if not limite_rapporto.consenti(str(utente)):
+            return errore(429, "troppe_richieste")
+        dati = await servizio.leggi_corpo_rapporto(request)
+        if dati is None:
+            return errore(413, "corpo_non_valido")
+        try:
+            esito = await servizio.registra_rapporto(utente, dati)
+        except ErroreAC as e:
+            return _errore_ac(e)
+        return json_ris({"esito": esito["esito"], "abi": esito["verdetto"]["abi"], "mancanti": list(esito["mancanti"]),
+                         "scartati": esito["scartati"]})
+
     limite_risultato = LimiteFrequenza(10, 60)
 
     async def _iscritto_al_torneo(utente: int, torneo_id: int) -> bool:
@@ -403,4 +420,5 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
     app.router.add_post("/api/ac/consenso", protetta(consenso))
     app.router.add_delete("/api/ac/consenso/{torneo}", protetta(revoca))
     app.router.add_post("/api/ac/verdetto", protetta(verdetto))
+    app.router.add_post("/api/ac/rapporto", protetta(rapporto))
     app.router.add_post("/api/ac/codice", protetta(codice))

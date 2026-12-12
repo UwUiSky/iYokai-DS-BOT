@@ -150,10 +150,13 @@ class TorneiRepository:
             "WHERE c.user_id = $1 ORDER BY c.id DESC LIMIT $2", user_id, limite)
 
     # ------------------------------------------------------------ verdetti e segnalazioni
-    async def salva_verdetto(self, *, match_id: int, user_id: int, segnali: list[dict], esito: str, versione_client: str):
+    async def salva_verdetto(self, *, match_id: int, user_id: int, segnali: list[dict], esito: str, versione_client: str,
+                             rapporto: dict | None = None, abi: int | None = None):
         return await self._pool.fetchrow(
-            "INSERT INTO ac_verdetti (match_id, user_id, segnali, esito, versione_client) VALUES ($1,$2,$3::jsonb,$4,$5) RETURNING *",
-            match_id, user_id, json.dumps(segnali, ensure_ascii=False), esito, versione_client)
+            "INSERT INTO ac_verdetti (match_id, user_id, segnali, esito, versione_client, rapporto, abi) "
+            "VALUES ($1,$2,$3::jsonb,$4,$5,$6::jsonb,$7) RETURNING *",
+            match_id, user_id, json.dumps(segnali, ensure_ascii=False), esito, versione_client,
+            None if rapporto is None else json.dumps(rapporto, ensure_ascii=False), abi)
 
     async def verdetti_match(self, match_id: int, limite: int = 25):
         return await self._pool.fetch(

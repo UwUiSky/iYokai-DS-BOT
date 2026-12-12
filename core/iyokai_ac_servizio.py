@@ -21,6 +21,7 @@ import discord
 
 from core import ac_registrazioni_servizio as registrazioni
 from core import iyokai_ac_logic as logica
+from core.ac_rapporto_logic import MAX_BYTE_RAPPORTO
 from core.iyokai_ac_logic import ErroreAC
 from core.repositories.tornei_repo import tornei_repo as repo
 from core.web_panel_logic import LimiteFrequenza
@@ -288,7 +289,9 @@ async def registra_verdetto(user_id: int, dati: object, ambiente=None) -> dict:
     if not logica.consenso_valido(consenso, torneo["versione_informativa"]):
         raise ErroreAC("ac_consenso_mancante")
     riga = await repo.salva_verdetto(match_id=match["id"], user_id=user_id, segnali=list(verdetto.segnali), esito=verdetto.esito,
-                                     versione_client=verdetto.versione_client)
+                                     versione_client=verdetto.versione_client,
+                                     rapporto=None if verdetto.rapporto is None else verdetto.rapporto.dati,
+                                     abi=None if verdetto.rapporto is None else verdetto.rapporto.abi)
     segnalazioni = []
     if verdetto.esito == "sospetto" and torneo["partner"] and logica.consenso_invio(consenso, torneo["versione_informativa"]):
         payload = logica.payload_partner(torneo_id=torneo["id"], match_id=match["id"], user_id=user_id, verdetto=verdetto,
@@ -299,7 +302,41 @@ async def registra_verdetto(user_id: int, dati: object, ambiente=None) -> dict:
                 logger.warning("Segnalazione non inviata: il partner %s del torneo %s non è configurato nel .env.", chiave, torneo["id"])
             segnalazioni.append(await repo.accoda_segnalazione(riga["id"], user_id, chiave, payload,
                                                                "in_coda" if chiave in configurati else "non_configurato"))
-    return {"verdetto": riga, "torneo": torneo, "match": match, "segnalazioni": segnalazioni, "esito": verdetto.esito}
+    rap = verdetto.rapporto
+    return {"verdetto": riga, "torneo": torneo, "match": match, "segnalazioni": segnalazioni, "esito": verdetto.esito,
+            "mancanti": () if rap is None else rap.mancanti, "scartati": 0 if rap is None else rap.scartati}
+
+
+async def leggi_corpo_rapporto(request) -> dict | None:
+    """Il JSON di una richiesta di rapporto (oggetto), letto a pezzi con il tetto del rapporto più un margine. None se troppo grande o storto."""
+    tetto = MAX_BYTE_RAPPORTO + 4096
+    if request.content_length is not None and request.content_length > tetto:
+        return None
+    pezzi: list[bytes] = []
+    letti = 0
+    async for pezzo in request.content.iter_any():
+        letti += len(pezzo)
+        if letti > tetto:
+            return None
+        pezzi.append(pezzo)
+    try:
+        dati = json.loads(b"".join(pezzi) or b"{}")
+    except ValueError:
+        return None
+    return dati if isinstance(dati, dict) else None
+
+
+async def registra_rapporto(user_id: int, dati: dict, ambiente=None) -> dict:
+    """
+    Il rapporto ABI 1 o 2 dal programma, con le stesse regole del verdetto (match in corso, persona tra i giocatori, consenso valido).
+    I segnali e l'esito li decide il server dal rapporto, non il client: qui si salva il rapporto ripulito.
+    L'esito porta anche `mancanti` (sezioni ABI 2 assenti) e `scartati` (campi sconosciuti tolti).
+    """
+    if not isinstance(dati, dict) or dati.get("rapporto") is None:
+        raise ErroreAC("ac_rapporto_non_valido")
+    esito = await registra_verdetto(user_id, {"match": dati.get("match"), "segnali": [], "versione_client": dati.get("versione_client", ""),
+                                              "rapporto": dati["rapporto"]}, ambiente)
+    return esito
 
 
 # ---------------------------------------------------------------- coda verso i partner

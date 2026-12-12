@@ -8540,6 +8540,7 @@
   "ac_match_non_attivo": "진행 중인 경기가 없습니다. iYokai AC는 아무것도 수집하지 않습니다.",
   "ac_consenso_mancante": "이 토너먼트의 iYokai AC 동의가 없습니다.",
   "ac_verdetto_non_valido": "잘못된 판정입니다.",
+  "ac_rapporto_non_valido": "잘못된 보고서입니다.",
   "ac_raccolta_processi": "PC에서 실행 중인 프로그램 이름",
   "ac_raccolta_moduli": "게임 프로세스가 불러온 모듈(DLL)",
   "ac_raccolta_overlay": "게임에 연결된 알려진 오버레이(예: Discord, Steam)",
