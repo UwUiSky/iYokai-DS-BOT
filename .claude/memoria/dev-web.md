@@ -3,6 +3,10 @@
 ## Aggiornata
 07/12/2026 · ramo `feat/ac-disegno-2` (AC1, #179, D187-D192, copia `/home/user/wt-ac1`, db `iyokai_wac1`, migrazioni 1025-1029 libere, nessuna usata) · voci 1-5 fatte (AC1 completa lato driver e servizio).
 
+## AN1 (app Android, #183, D193, ramo `feat/android`, copia `/home/user/wt-an1`, db `iyokai_wan1`, migrazioni 1040-1044 libere, nessuna usata)
+Previsione: voci 1-5 in questo giro. SDK in `/home/user/android-sdk` (cmdline-tools, platform 35, build-tools 35.0.0); build: `cd android && ANDROID_HOME=/home/user/android-sdk ./gradlew :app:testDebugUnitTest :app:assembleDebug` (in background, 2-4 minuti; mai due gradle insieme).
+- Voce 4 (server) fatta: `desktop_logic.android_ammesso` + `AC_ANDROID_AMMESSE` (elenco di ciò che è AMMESSO: rotta `/api/ac/` nuova = chiusa ai telefoni), 403 `solo_windows` in `desktop_api.avvolto`, consenso Android solo modulo `tornei`, intestazione `X-Iyokai-Piattaforma: android` salta il controllo build (un token Windows che la manda: 403 `piattaforma_diversa`). Test `tests/test_desktop_android.py`.
+
 ## In corso
 AC1 (`.claude/schede/AC1_driver_servizio.md`): 5 voci su 5 fatte e pubblicate. Prossimo passo: client della pipe `iyokai-ac` nel Desktop (`desktop/iyokai_desktop/ac_avvio.py`: AVVIO apri/chiudi, RIAVVIO ora/attesa/rimanda, SONDE accendi, GIOCO <pid>, RAPPORTO) con avviso «Riavvia ora»/5 minuti; poi le prove su Windows (VERIFICA_SICUREZZA 9.1-9.5) e lo smoke da fare.
 Ogni voce: codice C + test statici in `ac_driver/tests` + sezione in `docs/VERIFICA_SICUREZZA.md` §9 + riga in `PROGETTO.md` + commit + `git push -u origin feat/ac-disegno-2`.

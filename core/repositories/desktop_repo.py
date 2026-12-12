@@ -93,19 +93,19 @@ class DesktopRepository:
 
     async def token_valido(self, impronta: str) -> asyncpg.Record | None:
         """
-        `id`, `user_id`, `ambiti` del token, se esiste e non è scaduto. L'ultimo uso si scrive al massimo ogni
+        `id`, `user_id`, `ambiti`, `piattaforma` del token, se esiste e non è scaduto. L'ultimo uso si scrive al massimo ogni
         `USO_OGNI_MINUTI` minuti e sposta la scadenza avanti: il token scade dopo 90 giorni SENZA uso.
         """
         return await self._pool.fetchrow(
             """
             WITH valido AS (
-                SELECT id, user_id, ambiti FROM desktop_tokens WHERE token_hash = $1 AND scade_il > now()
+                SELECT id, user_id, ambiti, piattaforma FROM desktop_tokens WHERE token_hash = $1 AND scade_il > now()
             ), segna AS (
                 UPDATE desktop_tokens SET last_used_at = now(), scade_il = now() + make_interval(days => $3)
                 WHERE token_hash = $1 AND scade_il > now()
                   AND (last_used_at IS NULL OR last_used_at < now() - make_interval(mins => $2))
             )
-            SELECT id, user_id, ambiti FROM valido
+            SELECT id, user_id, ambiti, piattaforma FROM valido
             """,
             impronta, USO_OGNI_MINUTI, VALIDITA_TOKEN_GIORNI,
         )

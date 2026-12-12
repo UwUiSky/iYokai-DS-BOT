@@ -47,6 +47,13 @@ async def _avviso_nello_storico(bot, esito: dict, utente: int) -> None:
 
 
 def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, json_ris, errore, ip, url_pannello: str = "") -> None:
+    from core.desktop_api import CHIAVE_PIATTAFORMA  # qui dentro: desktop_api registra queste rotte e non può essere importato in cima
+    from core.desktop_logic import MODULO_ANDROID
+
+    def _modulo_vietato_al_telefono(request: web.Request, modulo) -> bool:
+        """Un telefono Android può dare il consenso solo al modulo `tornei` (D193): l'anti-cheat è di Windows."""
+        return request.get(CHIAVE_PIATTAFORMA) == "android" and modulo != MODULO_ANDROID
+
     limite_verdetto = LimiteFrequenza(12, 60)  # il programma manda un verdetto ogni 30 secondi circa
     limite_consenso = LimiteFrequenza(20, 60)
     limite_lettura = LimiteFrequenza(30, 60)
@@ -82,6 +89,8 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
         if dati is None or isinstance(dati.get("torneo"), bool) or not isinstance(dati.get("torneo"), int) \
                 or not isinstance(dati.get("versione"), str) or not isinstance(dati.get("invio_partner", False), bool):
             return errore(400, "dati_non_validi")
+        if _modulo_vietato_al_telefono(request, dati.get("modulo", logica.MODULO_TORNEI)):
+            return errore(403, "solo_windows")
         try:
             esito = await servizio.accetta_consenso(
                 utente, dati["torneo"], dati["versione"], dati.get("invio_partner", False),
@@ -100,6 +109,8 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
         modulo = request.query.get("modulo", logica.MODULO_TORNEI)
         if modulo not in logica.MODULI:
             return errore(400, "dati_non_validi")
+        if _modulo_vietato_al_telefono(request, modulo):
+            return errore(403, "solo_windows")
         return json_ris({"revocato": await servizio.revoca_consenso(utente, torneo_id, modulo)})
 
     async def codice(request: web.Request) -> web.Response:

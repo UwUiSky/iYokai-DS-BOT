@@ -25,6 +25,19 @@ AMBITO_STAFF = "staff"
 AMBITI = (AMBITO_BASE, AMBITO_STAFF)
 PIATTAFORME = ("windows", "android")
 PIATTAFORMA_PREDEFINITA = "windows"
+INTESTAZIONE_PIATTAFORMA = "X-Iyokai-Piattaforma"  # l'app Android scrive `android`: niente controllo delle build di Windows (AN1)
+
+# Funzioni solo Windows (D193, #181): il token di un telefono le rifiuta con 403 `solo_windows`. Per `/api/ac/` vale l'elenco di ciò che
+# è AMMESSO (una rotta nuova resta chiusa ai telefoni finché non la si aggiunge qui): tornei, iscrizione, risultati e il consenso
+# del solo modulo `tornei`. Verdetti, registrazione e moduli dell'anti-cheat non passano mai da un telefono.
+AC_ANDROID_AMMESSE = frozenset({
+    ("GET", "/api/ac/tornei"), ("POST", "/api/ac/codice"),
+    ("POST", "/api/ac/consenso"), ("DELETE", "/api/ac/consenso/{torneo}"),  # il corpo o `?modulo=` è controllato nella rotta
+    ("POST", "/api/ac/risultato"), ("POST", "/api/ac/risultato/{match}/conferma"), ("POST", "/api/ac/risultato/{match}/contesta"),
+    ("GET", "/api/ac/classifica/{torneo}"), ("GET", "/api/ac/classifica/{torneo}/diretta"), ("GET", "/api/ac/match/{match}"),
+})
+SOLO_WINDOWS_DESKTOP = frozenset({("POST", "/api/desktop/segnali")})  # l'impronta del PC (D183)
+MODULO_ANDROID = "tornei"
 MAX_DISPOSITIVI = 2  # per piattaforma, il limite di base della licenza (D179); una licenza può averne fino a 10
 MAX_DISPOSITIVI_LICENZA = 10
 PIANI = ("gratis", "premium")
@@ -83,6 +96,13 @@ def token_dall_intestazione(intestazione: str | None) -> str | None:
 def impronta_ben_formata(impronta: object) -> bool:
     """Un SHA-256 in esadecimale minuscolo (64 caratteri)."""
     return isinstance(impronta, str) and _IMPRONTA.match(impronta) is not None
+
+
+def android_ammesso(metodo: str, percorso: str) -> bool:
+    """`percorso` è quello con i segnaposto (`/api/ac/match/{match}`). Vero se un token Android può chiamare quella rotta."""
+    if percorso.startswith("/api/ac/"):
+        return (metodo, percorso) in AC_ANDROID_AMMESSE
+    return (metodo, percorso) not in SOLO_WINDOWS_DESKTOP
 
 
 def piattaforma_valida(valore: object) -> str | None:
