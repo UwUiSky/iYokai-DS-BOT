@@ -47,6 +47,17 @@ all'ultima riga di `.claude/memoria/orchestratore.md`. Le decisioni sono in `rev
   staff, ban globale solo con conferma dello staff iYokai, D190 §8), varianti per torneo (D172, D187).
 - **AN1** (#183, dev-web): app Android, senza AC, tetto 2 telefoni (D179, D180).
 
+## Giro 4 (partito il 12/12 su richiesta dell'owner: «finire tutto il codice»)
+- **AC3** (wt-ac3): firma e nonce del rapporto, comando delle varianti, pagina Tornei del Desktop, testi dei segnali.
+- **AC4** (wt-ac4): voci rimaste di driver e servizio (PCIe, SMM/firmware, overlay, variante nel rapporto).
+- **L3** (wt-l3): voci rimaste di #180 e `/owner nsfw` per lo staff (D195).
+
+## Giro 5 (dopo il 4)
+- **PR1** (#151, dev-core): premium in un solo punto (livelli_funzione + fonti degli abbonamenti, D59), `imposta_livello` chiamato dal pannello.
+- **TK1** (#157, dev-log-ticket): Bloxlink e archivio dei transcript.
+- **VO1** (#142, dev-ai): voce di Yokai.
+- Poi #91 (pannello: ogni impostazione dei comandi anche dal sito, D16).
+
 ## Laboratorio (quando l'owner apre il PC)
 - Piano: `ac_driver/docs/LABORATORIO_DMA.md` (D191, D192). Scheda Artix-7 35T in prestito: **mai scriverla**.
 - Accesso: `list_computer_folders`, poi `request_computer_folder` sulla cartella che l'owner condivide. Solo quella

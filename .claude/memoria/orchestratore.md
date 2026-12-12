@@ -271,3 +271,4 @@ Dopo il bot: app utente (non ancora fatta), programma desktop .exe, poi il sito.
 - 12/12 21:00: AC1 unita (f8f1cd65) con correzioni (D194: avvio di sistema e scadenza 72 ore). D193: Android in Kotlin/Compose. Giro 3 partito: AC2 (wt-ac2, feat/ac-server, 1045-1049), AN1 (wt-an1, feat/android, 1040-1044). NS1 aspetta la scelta del servizio di verifica età.
 - 12/12: D195 (NSFW: data di nascita dichiarata una volta, scelta dell owner). NS1 partito (wt-ns1, feat/nsfw-eta, 1035-1039).
 - 12/12 sera: giro 3 unito: AN1 (ec46e2e5), AC2 (con fix profilo per persone 6fa46275), NS1. Corretti test rimasti rossi da BAN1 (dk0, cricchetti) e dopo merge. main fd657070. Prossimo: stato % all'owner; poi B1 prima del rilascio (PIANO_FINALE).
+- 12/12 notte: owner «finire tutto il codice». Giro 4 partito: AC3 (wt-ac3), AC4 (wt-ac4), L3 (wt-l3). Giro 5 nel PIANO_FINALE (PR1 #151, TK1 #157, VO1 #142, poi #91).
