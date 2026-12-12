@@ -9016,7 +9016,7 @@
   "avviso_corpo": "[{fonte}] {dettaglio}",
   "avviso_ac_dettaglio": "Verdict suspect dans le tournoi « {torneo} », partie « {match} ». Une personne décide : aucune sanction automatique.",
   "avviso_ac_rischio": "Risque {livello} ({punteggio}/100) dans le tournoi «{torneo}», match «{match}». Signaux : {segnali}. Une personne décide : aucune sanction automatique.",
-  "ac_avviso_owner_alto": "iYokai AC : risque élevé ({punteggio}/100) dans le tournoi «{torneo}», match «{match}», joueur {utente}. Aucun bannissement automatique : lis les signaux dans l'historique du joueur et, si tu confirmes, utilise `/owner ban-rete`.",
+  "ac_avviso_owner_alto": "iYokai AC : risque élevé ({punteggio}/100) dans le tournoi «{torneo}», match «{match}», joueur {utente}. Aucun bannissement automatique : lis les signaux dans l'historique du joueur et, si tu confirmes, utilise `/owner system ban-rete`.",
   "ac_livello_avviso": "à vérifier",
   "ac_livello_alto": "élevé",
   "banrete_titolo": "Bannissement du réseau iYokai",

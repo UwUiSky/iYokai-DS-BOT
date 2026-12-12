@@ -81,6 +81,8 @@ ECCEZIONI: frozenset[str] = frozenset(
         "/ai",
         # pagina pubblica del pannello web per entrare nel server (core/web_panel_join.py): non è un comando
         "/join",
+        # pagina del sito per la data di nascita del bot NSFW (core/web_panel_nsfw_eta.py, D195): non è un comando
+        "/nsfw-eta",
         # parte dell'indirizzo di un servizio di GIF (core/gif_fonti.py): non è un comando
         "/gif",
         # pagina pubblica di una clip e sua azione di rimozione (core/web_panel_clip.py, core/clip_servizio.py)

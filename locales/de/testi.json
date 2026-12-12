@@ -9016,7 +9016,7 @@
   "avviso_corpo": "[{fonte}] {dettaglio}",
   "avviso_ac_dettaglio": "Verdächtiges Urteil im Turnier „{torneo}“, Partie „{match}“. Eine Person entscheidet: keine automatische Strafe.",
   "avviso_ac_rischio": "Risiko {livello} ({punteggio}/100) im Turnier «{torneo}», Match «{match}». Signale: {segnali}. Eine Person entscheidet: keine automatische Strafe.",
-  "ac_avviso_owner_alto": "iYokai AC: hohes Risiko ({punteggio}/100) im Turnier «{torneo}», Match «{match}», Spieler {utente}. Kein automatischer Bann: Lies die Signale im Verlauf des Spielers und nutze bei Zustimmung `/owner ban-rete`.",
+  "ac_avviso_owner_alto": "iYokai AC: hohes Risiko ({punteggio}/100) im Turnier «{torneo}», Match «{match}», Spieler {utente}. Kein automatischer Bann: Lies die Signale im Verlauf des Spielers und nutze bei Zustimmung `/owner system ban-rete`.",
   "ac_livello_avviso": "zu prüfen",
   "ac_livello_alto": "hoch",
   "banrete_titolo": "Bann des iYokai-Netzwerks",

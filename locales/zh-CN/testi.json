@@ -9016,7 +9016,7 @@
   "avviso_corpo": "[{fonte}] {dettaglio}",
   "avviso_ac_dettaglio": "锦标赛「{torneo}」比赛「{match}」出现可疑判定。由人决定,不会自动处罚。",
   "avviso_ac_rischio": "风险{livello}（{punteggio}/100）：赛事「{torneo}」，比赛「{match}」。信号：{segnali}。由人来决定：不会自动处罚。",
-  "ac_avviso_owner_alto": "iYokai AC：赛事「{torneo}」，比赛「{match}」，玩家 {utente} 风险较高（{punteggio}/100）。不会自动封禁：请查看玩家记录中的信号，确认后使用 `/owner ban-rete`。",
+  "ac_avviso_owner_alto": "iYokai AC：赛事「{torneo}」，比赛「{match}」，玩家 {utente} 风险较高（{punteggio}/100）。不会自动封禁：请查看玩家记录中的信号，确认后使用 `/owner system ban-rete`。",
   "ac_livello_avviso": "需检查",
   "ac_livello_alto": "高",
   "banrete_titolo": "iYokai 网络封禁",

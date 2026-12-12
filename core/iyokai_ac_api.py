@@ -54,7 +54,7 @@ async def _avviso_nello_storico(bot, esito: dict, utente: int) -> None:
 
 
 async def _avvisa_rischio(bot, esito: dict, utente: int) -> None:
-    """Rischio sopra la soglia: avviso nello storico per lo staff; se è «alto» anche all'owner, che decide (di norma con `/owner ban-rete`)."""
+    """Rischio sopra la soglia: avviso nello storico per lo staff; se è «alto» anche all'owner, che decide (di norma con `/owner system ban-rete`)."""
     await _avviso_nello_storico(bot, esito, utente)
     if esito["rischio"].livello == "alto":
         lingua = await lingua_risposta(None, utente)

@@ -9016,7 +9016,7 @@
   "avviso_corpo": "[{fonte}] {dettaglio}",
   "avviso_ac_dettaglio": "대회 「{torneo}」 경기 「{match}」 에서 의심스러운 판정. 사람이 결정하며 자동 제재는 없습니다.",
   "avviso_ac_rischio": "위험도 {livello}({punteggio}/100): 대회 «{torneo}», 경기 «{match}». 신호: {segnali}. 사람이 결정하며 자동 제재는 없습니다.",
-  "ac_avviso_owner_alto": "iYokai AC: 대회 «{torneo}», 경기 «{match}», 플레이어 {utente}의 위험도가 높음({punteggio}/100). 자동 차단은 없습니다. 플레이어 기록의 신호를 읽고 동의하면 `/owner ban-rete`를 사용하세요.",
+  "ac_avviso_owner_alto": "iYokai AC: 대회 «{torneo}», 경기 «{match}», 플레이어 {utente}의 위험도가 높음({punteggio}/100). 자동 차단은 없습니다. 플레이어 기록의 신호를 읽고 동의하면 `/owner system ban-rete`를 사용하세요.",
   "ac_livello_avviso": "확인 필요",
   "ac_livello_alto": "높음",
   "banrete_titolo": "iYokai 네트워크 차단",

@@ -30,6 +30,8 @@ MIXED = "mixed"
 AUDIENCE: dict[str, str] = {
     # Staff, sotto il loro ruolo (D60)
     "admin-ai": STAFF,  # gruppo condiviso per ruolo (D60)
+    "admin-torneo": STAFF,  # chi organizza i tornei (D164)
+    "torneo": PUBLIC,  # i giocatori: iscrizione, stato, risultati (D164)
     "admin-automod": STAFF,  # gruppo condiviso per ruolo (D60)
     "admin-backup": STAFF,  # gruppo condiviso per ruolo (D60)
     "admin-benvenuto": STAFF,  # gruppo condiviso per ruolo (D60)

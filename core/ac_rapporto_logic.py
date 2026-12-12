@@ -135,7 +135,7 @@ def _foglia(tipo: str, valore):
         if not isinstance(valore, str):
             raise _errore()
         return pulisci(valore, int(tipo[1:]))
-    raise ValueError(f"tipo sconosciuto: {tipo}")
+    raise ValueError(tipo)  # errore di programmazione nello schema dei campi
 
 
 def _pulisci_valore(spec, valore, conto: _Conto):
