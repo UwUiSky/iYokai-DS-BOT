@@ -28,7 +28,7 @@ def test_il_servizio_cambia_solo_il_tipo_di_avvio_del_proprio_driver():
     corpo = ct.corpo_funzione(AVVIO, "IyacAvvioImposta")
     assert corpo.count("ChangeServiceConfigW") == 1
     assert "OpenServiceW(scm, IYAC_DRIVER_SERVICE_NAME, SERVICE_CHANGE_CONFIG)" in corpo
-    assert "apri ? SERVICE_BOOT_START : SERVICE_DEMAND_START" in corpo
+    assert "apri ? SERVICE_SYSTEM_START : SERVICE_DEMAND_START" in corpo
     # tutti gli altri campi restano come sono
     chiamata = re.search(r"ChangeServiceConfigW\((.*?)\);", corpo, flags=re.S).group(1)
     argomenti = [a.strip() for a in chiamata.split(",")]
@@ -79,8 +79,8 @@ def test_i_comandi_di_avvio_e_riavvio_passano_dal_controllo_del_client():
 
 def test_a_fine_sessione_un_driver_ad_avvio_con_windows_non_si_ferma():
     corpo = ct.corpo_funzione(ct.sorgente("servizio/driver_io.c"), "IyacDriverFerma")
-    assert "SERVICE_BOOT_START" in corpo
-    assert corpo.index("SERVICE_BOOT_START") < corpo.index("SERVICE_CONTROL_STOP")
+    assert "SERVICE_SYSTEM_START" in corpo
+    assert corpo.index("SERVICE_SYSTEM_START") < corpo.index("SERVICE_CONTROL_STOP")
 
 
 def test_il_rapporto_dice_se_il_driver_e_partito_con_windows():
@@ -90,8 +90,8 @@ def test_il_rapporto_dice_se_il_driver_e_partito_con_windows():
     for chiave in ("torneo_aperto", "tipo_avvio", "caricato_dopo_secondi", "partito_con_windows", "riavvio_necessario", "rinvii"):
         assert f'"{chiave}"' in corpo
     cop = ct.corpo_funzione(AVVIO, "IyacAvvioCopertura")
-    # «partito con Windows» = StartType 0 E caricato presto (non basta uno solo dei due)
-    assert "c->tipoAvvio == SERVICE_BOOT_START && c->caricatoDopoSecondi <= IYAC_BOOT_ENTRO_SECONDI" in cop
+    # «partito con Windows» = StartType 1 E caricato presto (non basta uno solo dei due)
+    assert "c->tipoAvvio == SERVICE_SYSTEM_START && c->caricatoDopoSecondi <= IYAC_BOOT_ENTRO_SECONDI" in cop
     assert NUMERI_SERVIZIO["IYAC_BOOT_ENTRO_SECONDI"] <= 120
     # con il torneo aperto lo start 0 è voluto: il segnale vecchio vale solo fuori dal torneo
     assert "!IyacAvvioTorneoAperto()" in ct.corpo_funzione(RAPPORTO, "IyacScriviSistema")
@@ -122,7 +122,7 @@ def test_installa_resta_su_richiesta_e_il_passaggio_ad_avvio_sta_solo_nello_scri
     assert "'boot'" not in installa and "start=', 'boot'" not in installa
     assert "System32\\drivers\\iyac.sys" in installa
     torneo = ct.sorgente("strumenti/avvio_torneo.ps1")
-    assert re.findall(r"'start=', '(\w+)'", torneo) == ["boot", "demand"]
+    assert re.findall(r"'start=', '(\w+)'", torneo) == ["system", "demand"]
     assert torneo.count("iYokaiAcDrv") == 2, "lo script tocca solo il servizio del driver"
     assert "iYokaiAC'" not in torneo.replace("iYokaiAcDrv", "")
     disinstalla = ct.sorgente("strumenti/disinstalla.ps1")

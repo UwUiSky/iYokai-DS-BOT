@@ -128,7 +128,7 @@ valore «letto» ma impossibile è un problema da aprire con il suo test.
       `caricato_dopo_secondi` ≤ 90, nessun segnale `copertura_avvio_assente`.
 - [ ] Senza riavvio (apri e subito sessione): `partito_con_windows = false`, `riavvio_necessario = true`,
       segnale `copertura_avvio_assente`.
-- [ ] A fine sessione con StartType 0 il driver **resta** (`sc query`); dopo `AVVIO chiudi` e una nuova sessione il
+- [ ] A fine sessione con StartType 1 il driver **resta** (`sc query`); dopo `AVVIO chiudi` e una nuova sessione il
       driver si ferma a fine sessione. `sc qc iYokaiAcDrv` torna `DEMAND_START`; nessun altro servizio cambiato.
 - [ ] `AVVIO apri` con `System32\drivers\iyac.sys` assente: errore 2, StartType invariato.
 - [ ] `RIAVVIO attesa`: compare il conto alla rovescia di 5 minuti di Windows con il messaggio; `shutdown /a` lo

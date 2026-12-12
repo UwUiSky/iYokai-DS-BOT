@@ -19,7 +19,7 @@
 #define IYAC_SMM_PASSO_MS          1000u      /* un campione dei contatori ogni secondo */
 #define IYAC_SMM_MISURA_OGNI_MS    30000u     /* una misura dei buchi ogni 30 secondi */
 #define IYAC_SMM_UEFI_OGNI_MS      120000u    /* elenco delle variabili UEFI ogni 2 minuti */
-#define IYAC_SMM_ATTESA_STOP_MS    15000u
+#define IYAC_SMM_ATTESA_STOP_MS    INFINITE
 #define IYAC_UEFI_HASH_MAX         2048u
 #define IYAC_UEFI_ELENCO_MAX       300u
 #define IYAC_UEFI_NUOVE_MAX        16u

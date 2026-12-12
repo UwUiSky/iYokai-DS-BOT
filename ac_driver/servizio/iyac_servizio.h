@@ -133,7 +133,7 @@ typedef struct _IYAC_COPERTURA {
     DWORD tipoAvvio;              /* StartType del servizio del driver, MAXDWORD se non letto */
     BOOL tempiValidi;
     ULONGLONG caricatoDopoSecondi; /* quando il driver si è caricato, dall'accensione del kernel */
-    BOOL partitoConWindows;       /* StartType 0 e caricato nei primi IYAC_BOOT_ENTRO_SECONDI */
+    BOOL partitoConWindows;       /* StartType 1 e caricato nei primi IYAC_BOOT_ENTRO_SECONDI */
     BOOL riavvioNecessario;       /* torneo aperto ma il driver non è partito con Windows */
     DWORD rinvii;
 } IYAC_COPERTURA;
@@ -144,7 +144,7 @@ typedef enum _IYAC_RIAVVIO_MODO {
     IYAC_RIAVVIO_RIMANDA
 } IYAC_RIAVVIO_MODO;
 
-BOOL IyacAvvioImposta(BOOL apri);                       /* StartType 0 (apri) o 3 (chiudi) del driver */
+BOOL IyacAvvioImposta(BOOL apri);                       /* StartType 1 (apri) o 3 (chiudi) del driver */
 BOOL IyacAvvioTorneoAperto(void);
 void IyacAvvioCopertura(IYAC_DRIVER *d, IYAC_COPERTURA *c);
 void IyacCoperturaJson(IYAC_JSON *j, const IYAC_COPERTURA *c);

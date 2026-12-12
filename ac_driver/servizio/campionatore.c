@@ -8,7 +8,7 @@
  */
 #include "iyac_servizio.h"
 
-#define IYAC_CAMPIONATORE_ATTESA_STOP_MS 15000u
+#define IYAC_CAMPIONATORE_ATTESA_STOP_MS INFINITE
 
 static HANDLE g_thread;
 static HANDLE g_ferma;

@@ -2,7 +2,7 @@
  * ac_driver/servizio/avvio.c
  * ==========================
  * Avvio del driver con Windows solo finché un torneo con l'AC è aperto (D188): il servizio porta il
- * StartType del driver a 0 (avvio) all'apertura e a 3 (su richiesta) alla chiusura. Dice se il driver è
+ * StartType del driver a 1 (avvio di sistema: prima di ogni processo utente; non 0, perché un driver caricato dal boot loader che fallisce è molto più difficile da recuperare) all'apertura e a 3 (su richiesta) alla chiusura. Dice se il driver è
  * davvero partito con Windows e, se non è partito, avvisa il riavvio: «Riavvia ora» (10 secondi) oppure
  * conto alla rovescia di 5 minuti, rimandabile UNA volta. Mai un riavvio senza avviso e mai forzato:
  * le applicazioni con lavoro non salvato possono chiedere al giocatore di salvare.
@@ -82,7 +82,7 @@ BOOL IyacAvvioImposta(BOOL apri)
         return FALSE;
     }
     /* Solo il tipo di avvio: percorso, gruppo, dipendenze e account restano come sono. */
-    ok = ChangeServiceConfigW(svc, SERVICE_NO_CHANGE, apri ? SERVICE_BOOT_START : SERVICE_DEMAND_START,
+    ok = ChangeServiceConfigW(svc, SERVICE_NO_CHANGE, apri ? SERVICE_SYSTEM_START : SERVICE_DEMAND_START,
                               SERVICE_NO_CHANGE, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
     CloseServiceHandle(svc);
     CloseServiceHandle(scm);
@@ -110,7 +110,7 @@ void IyacAvvioCopertura(IYAC_DRIVER *d, IYAC_COPERTURA *c)
         ULONGLONG load = ((ULONGLONG)info.LoadTime100ns.High << 32) | info.LoadTime100ns.Low;
         c->tempiValidi = TRUE;
         c->caricatoDopoSecondi = load / 10000000ull;
-        c->partitoConWindows = (c->tipoAvvio == SERVICE_BOOT_START && c->caricatoDopoSecondi <= IYAC_BOOT_ENTRO_SECONDI);
+        c->partitoConWindows = (c->tipoAvvio == SERVICE_SYSTEM_START && c->caricatoDopoSecondi <= IYAC_BOOT_ENTRO_SECONDI);
     }
     c->riavvioNecessario = c->torneoAperto && !c->partitoConWindows;
 

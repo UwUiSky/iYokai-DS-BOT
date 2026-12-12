@@ -8,7 +8,7 @@
   Funzioni coperte: SPEC D.18, D188.
 
   Uso (PowerShell da amministratore):
-    .\avvio_torneo.ps1 -Azione apri      # StartType 0: dopo il riavvio il driver parte con Windows
+    .\avvio_torneo.ps1 -Azione apri      # StartType 1: dopo il riavvio il driver parte con Windows
     .\avvio_torneo.ps1 -Azione chiudi    # StartType 3: torna su richiesta (e riavvia nulla)
 #>
 [CmdletBinding()]
@@ -30,7 +30,7 @@ $chiave = 'HKLM:\SOFTWARE\iYokai\AC'
 if ($Azione -eq 'apri') {
     $file = Join-Path $env:SystemRoot 'System32\drivers\iyac.sys'
     if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Manca il driver: $file (esegui installa.ps1)" }
-    Invoke-Sc @('config', 'iYokaiAcDrv', 'start=', 'boot')
+    Invoke-Sc @('config', 'iYokaiAcDrv', 'start=', 'system')
     New-Item -Path $chiave -Force | Out-Null
     Set-ItemProperty -Path $chiave -Name 'TorneoAperto' -Value 1 -Type DWord
     Write-Host "Driver ad avvio con Windows. Riavvia il PC per attivare la copertura dall'accensione."
