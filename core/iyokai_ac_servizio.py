@@ -21,8 +21,9 @@ import discord
 
 from core import ac_registrazioni_servizio as registrazioni
 from core import ac_rischio_logic as rischio
+from core import ac_varianti_logic as varianti
 from core import iyokai_ac_logic as logica
-from core.ac_rapporto_logic import MAX_BYTE_RAPPORTO
+from core.ac_rapporto_logic import MAX_BYTE_RAPPORTO, variante_del_rapporto
 from core.iyokai_ac_logic import ErroreAC
 from core.repositories.tornei_repo import tornei_repo as repo
 from core.web_panel_logic import LimiteFrequenza
@@ -289,6 +290,7 @@ async def registra_verdetto(user_id: int, dati: object, ambiente=None) -> dict:
     consenso = await repo.ultimo_consenso(user_id, torneo["id"], logica.MODULO_ANTICHEAT)
     if not logica.consenso_valido(consenso, torneo["versione_informativa"]):
         raise ErroreAC("ac_consenso_mancante")
+    varianti.controlla(variante_del_rapporto(verdetto.rapporto), await repo.varianti_torneo(torneo["id"]))  # D172
     riga = await repo.salva_verdetto(match_id=match["id"], user_id=user_id, segnali=list(verdetto.segnali), esito=verdetto.esito,
                                      versione_client=verdetto.versione_client,
                                      rapporto=None if verdetto.rapporto is None else verdetto.rapporto.dati,
@@ -306,6 +308,14 @@ async def registra_verdetto(user_id: int, dati: object, ambiente=None) -> dict:
     rap = verdetto.rapporto
     return {"verdetto": riga, "torneo": torneo, "match": match, "segnalazioni": segnalazioni, "esito": verdetto.esito,
             "mancanti": () if rap is None else rap.mancanti, "scartati": 0 if rap is None else rap.scartati, "rapporto": rap}
+
+
+async def aggiungi_variante(torneo_id: int, guild_id: int, sha256: object, ore: object = varianti.DURATA_PREDEFINITA_ORE) -> None:
+    """Registra (o rinnova) una variante del programma valida per il torneo. Chi chiama ha già controllato il permesso sul server."""
+    await torneo_del_server(torneo_id, guild_id)
+    impronta, durata = varianti.impronta_valida(sha256), varianti.durata_valida(ore)
+    if not await repo.aggiungi_variante(torneo_id, impronta, durata, varianti.MAX_VARIANTI_PER_TORNEO):
+        raise ErroreAC("ac_troppe_varianti", max=varianti.MAX_VARIANTI_PER_TORNEO)
 
 
 async def leggi_corpo_rapporto(request) -> dict | None:

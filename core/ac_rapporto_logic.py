@@ -33,7 +33,7 @@ _SPEC_SISTEMA = {"ci_opzioni": "?u", "dma_kernel": "?b", "secure_boot": "?b", "s
                  "driver_avvio": "u"}
 _SPEC = {
     "versione": "u", "nonce": "h", "ora_unix": "u",
-    "driver": {"versione": "s20", "abi": "u"},
+    "driver": {"versione": "s20", "abi": "u", "variante": "?h"},  # variante: SHA-256 dei file di questo scaricamento (D172)
     "sistema": ("?", _SPEC_SISTEMA),
     "copertura": {"torneo_aperto": "b", "tipo_avvio": "?u", "caricato_dopo_secondi": "?u", "partito_con_windows": "b",
                   "riavvio_necessario": "b", "rinvii": "u"},
@@ -170,6 +170,11 @@ def _oggetto(spec: dict, valore, conto: _Conto) -> dict:
             continue
         pulito[chiave] = _pulisci_valore(spec[chiave], v, conto)
     return pulito
+
+
+def variante_del_rapporto(rapporto: RapportoAC | None) -> str | None:
+    """L'impronta della variante dichiarata dal programma, se c'è."""
+    return None if rapporto is None else (rapporto.dati.get("driver") or {}).get("variante")
 
 
 def leggi_rapporto(dati: object) -> RapportoAC:

@@ -668,6 +668,8 @@ REGISTRO: tuple[TabellaDati, ...] = (
        filtro_server="match_id IN (SELECT m.id FROM tornei_match m JOIN tornei t ON t.id = m.torneo_id WHERE t.guild_id = $1)"),
     _t("ac_profili_scheda", "iYokai AC: profili di riferimento per modello di scheda madre e versione del BIOS (impronte delle tavole ACPI e registri, nessun dato di persone)",
        server="conserva", nota="Si riempie con i rapporti puliti; non contiene ID di utenti né di server."),
+    _t("ac_varianti_torneo", "iYokai AC: impronte SHA-256 delle varianti del programma valide per un torneo, con la finestra di validità",
+       filtro_server="torneo_id IN (SELECT id FROM tornei WHERE guild_id = $1)", nota="Nessun dato di persone."),
     _t("ac_consensi", "iYokai AC: consensi dati e revocati per ogni torneo (chi, cosa, quando, versione dell'informativa)",
        colonne_utente=("user_id",), utente="cancella", esporta=True,
        filtro_server="torneo_id IN (SELECT id FROM tornei WHERE guild_id = $1)",

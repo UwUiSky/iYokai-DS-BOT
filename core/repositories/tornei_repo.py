@@ -162,6 +162,22 @@ class TorneiRepository:
         await self._pool.execute("UPDATE ac_verdetti SET rischio = $2, livello_rischio = $3, segnali_rischio = $4::jsonb WHERE id = $1",
                                  verdetto_id, rischio, livello, json.dumps(segnali, ensure_ascii=False))
 
+    async def varianti_torneo(self, torneo_id: int):
+        return await self._pool.fetch("SELECT * FROM ac_varianti_torneo WHERE torneo_id = $1 ORDER BY id LIMIT 50", torneo_id)
+
+    async def aggiungi_variante(self, torneo_id: int, sha256: str, ore: int, massimo: int) -> bool:
+        """Una variante nuova o rinnovata (stessa impronta = nuova scadenza). False se il torneo ne ha già `massimo`. Un blocco sul torneo evita il superamento del tetto."""
+        async with self._pool.acquire() as conn, conn.transaction():
+            await conn.fetchval("SELECT id FROM tornei WHERE id = $1 FOR UPDATE", torneo_id)
+            esiste = await conn.fetchval("SELECT 1 FROM ac_varianti_torneo WHERE torneo_id = $1 AND sha256 = $2", torneo_id, sha256)
+            if not esiste and await conn.fetchval("SELECT count(*) FROM ac_varianti_torneo WHERE torneo_id = $1", torneo_id) >= massimo:
+                return False
+            await conn.execute(
+                "INSERT INTO ac_varianti_torneo (torneo_id, sha256, valida_da, scade_il) VALUES ($1, $2, now(), now() + make_interval(hours => $3)) "
+                "ON CONFLICT (torneo_id, sha256) DO UPDATE SET valida_da = now(), scade_il = now() + make_interval(hours => $3)",
+                torneo_id, sha256, ore)
+            return True
+
     async def rischio_precedente(self, match_id: int, user_id: int, escludi_verdetto: int) -> str | None:
         """Il livello di rischio più alto già registrato per questa persona in questo match (`alto` > `avviso` > `ok`), o None."""
         return await self._pool.fetchval(
