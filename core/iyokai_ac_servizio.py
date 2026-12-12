@@ -20,6 +20,7 @@ import aiohttp
 import discord
 
 from core import ac_registrazioni_servizio as registrazioni
+from core import ac_rischio_logic as rischio
 from core import iyokai_ac_logic as logica
 from core.ac_rapporto_logic import MAX_BYTE_RAPPORTO
 from core.iyokai_ac_logic import ErroreAC
@@ -304,7 +305,7 @@ async def registra_verdetto(user_id: int, dati: object, ambiente=None) -> dict:
                                                                "in_coda" if chiave in configurati else "non_configurato"))
     rap = verdetto.rapporto
     return {"verdetto": riga, "torneo": torneo, "match": match, "segnalazioni": segnalazioni, "esito": verdetto.esito,
-            "mancanti": () if rap is None else rap.mancanti, "scartati": 0 if rap is None else rap.scartati}
+            "mancanti": () if rap is None else rap.mancanti, "scartati": 0 if rap is None else rap.scartati, "rapporto": rap}
 
 
 async def leggi_corpo_rapporto(request) -> dict | None:
@@ -336,7 +337,21 @@ async def registra_rapporto(user_id: int, dati: dict, ambiente=None) -> dict:
         raise ErroreAC("ac_rapporto_non_valido")
     esito = await registra_verdetto(user_id, {"match": dati.get("match"), "segnali": [], "versione_client": dati.get("versione_client", ""),
                                               "rapporto": dati["rapporto"]}, ambiente)
+    esito["rischio"] = await _valuta_rischio(esito["verdetto"]["id"], esito["rapporto"])
     return esito
+
+
+async def _valuta_rischio(verdetto_id: int, rapporto) -> rischio.Valutazione:
+    """Punteggio del rapporto contro il profilo della sua scheda (se maturo); un rapporto pulito insegna al profilo. Non banna nessuno."""
+    chiave = rischio.chiave_profilo(rapporto.dati)
+    riferimento = rischio.profilo_di_riferimento(await repo.varianti_profilo(chiave)) if chiave else None
+    valutazione = rischio.valuta(rapporto, riferimento)
+    await repo.salva_rischio(verdetto_id, valutazione.punteggio, valutazione.livello,
+                             [{"nome": s.nome, "peso": s.peso, "categoria": s.categoria} for s in valutazione.segnali])
+    if chiave and rischio.rapporto_pulito_per_profilo(rapporto, valutazione):
+        contenuto, variante = rischio.variante_profilo(rapporto.dati)
+        await repo.impara_profilo(chiave, variante, contenuto, rischio.PROFILO_MAX_VARIANTI, rischio.PROFILO_MAX_RIGHE)
+    return valutazione
 
 
 # ---------------------------------------------------------------- coda verso i partner

@@ -666,6 +666,8 @@ REGISTRO: tuple[TabellaDati, ...] = (
     _t("ac_verdetti", "iYokai AC: verdetti e segnali raccolti durante un match, con il consenso della persona",
        colonne_utente=("user_id",), utente="cancella", esporta=True, scadenza=Scadenza("created_at", 90),
        filtro_server="match_id IN (SELECT m.id FROM tornei_match m JOIN tornei t ON t.id = m.torneo_id WHERE t.guild_id = $1)"),
+    _t("ac_profili_scheda", "iYokai AC: profili di riferimento per modello di scheda madre e versione del BIOS (impronte delle tavole ACPI e registri, nessun dato di persone)",
+       server="conserva", nota="Si riempie con i rapporti puliti; non contiene ID di utenti né di server."),
     _t("ac_consensi", "iYokai AC: consensi dati e revocati per ogni torneo (chi, cosa, quando, versione dell'informativa)",
        colonne_utente=("user_id",), utente="cancella", esporta=True,
        filtro_server="torneo_id IN (SELECT id FROM tornei WHERE guild_id = $1)",

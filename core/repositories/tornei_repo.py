@@ -158,6 +158,23 @@ class TorneiRepository:
             match_id, user_id, json.dumps(segnali, ensure_ascii=False), esito, versione_client,
             None if rapporto is None else json.dumps(rapporto, ensure_ascii=False), abi)
 
+    async def salva_rischio(self, verdetto_id: int, rischio: int, livello: str, segnali: list[dict]) -> None:
+        await self._pool.execute("UPDATE ac_verdetti SET rischio = $2, livello_rischio = $3, segnali_rischio = $4::jsonb WHERE id = $1",
+                                 verdetto_id, rischio, livello, json.dumps(segnali, ensure_ascii=False))
+
+    async def varianti_profilo(self, chiave: str):
+        return await self._pool.fetch("SELECT variante, contenuto, campioni FROM ac_profili_scheda WHERE chiave = $1 LIMIT 50", chiave)
+
+    async def impara_profilo(self, chiave: str, variante: str, contenuto: dict, max_varianti: int, max_righe: int) -> bool:
+        """Un campione pulito in più. Una variante nuova entra solo sotto i tetti (per scheda e in tutto): niente tabella che cresce senza fine."""
+        riga = await self._pool.fetchrow(
+            "INSERT INTO ac_profili_scheda (chiave, variante, contenuto) "
+            "SELECT $1, $2, $3::jsonb WHERE EXISTS (SELECT 1 FROM ac_profili_scheda WHERE chiave = $1 AND variante = $2) "
+            "OR ((SELECT count(*) FROM ac_profili_scheda WHERE chiave = $1) < $4 AND (SELECT count(*) FROM ac_profili_scheda) < $5) "
+            "ON CONFLICT (chiave, variante) DO UPDATE SET campioni = ac_profili_scheda.campioni + 1, aggiornato = now() RETURNING campioni",
+            chiave, variante, json.dumps(contenuto, ensure_ascii=False, sort_keys=True), max_varianti, max_righe)
+        return riga is not None
+
     async def verdetti_match(self, match_id: int, limite: int = 25):
         return await self._pool.fetch(
             "SELECT * FROM ac_verdetti WHERE match_id = $1 ORDER BY (esito = 'sospetto') DESC, id DESC LIMIT $2", match_id, limite)
