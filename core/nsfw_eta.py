@@ -1,0 +1,121 @@
+"""
+core/nsfw_eta.py
+================
+Data di nascita dichiarata per usare il bot NSFW (D195, #94). Un solo punto per il sito e per il bot: controllo della
+data, dichiarazione (una volta sola, mai cambiata dalla persona), esito del controllo di chi chiede, segnalazione di un
+minorenne e, solo per lo staff iYokai, sblocco e correzione (sempre scritti nel registro con chi, quando e perché).
+Funzioni coperte: SPEC §16.10 (NF-23, D195)
+Dipende da: core/repositories/nsfw_eta_repo.py
+"""
+
+from __future__ import annotations
+
+from datetime import date, datetime, timezone
+
+from core.config import config
+from core.repositories.nsfw_eta_repo import nsfw_eta_repo
+
+ETA_MINIMA = 18
+ETA_MASSIMA = 120
+VERSIONE_TESTO = "2026-12-12"  # cambia quando cambia il testo della dichiarazione e dei termini
+MOTIVO_MAX = 512
+PERCORSO_PAGINA = "/nsfw-eta"
+
+# esiti di `dichiara`
+MAGGIORENNE = "maggiorenne"
+MINORENNE = "minorenne"
+GIA_DICHIARATA = "gia_dichiarata"
+DATA_NON_VALIDA = "data_non_valida"
+SENZA_CONFERMA = "senza_conferma"
+# esiti di `stato_di`
+OK = "ok"
+MANCA = "manca"
+BLOCCATO = "bloccato"
+
+
+def anni_compiuti(nascita: date, oggi: date) -> int:
+    return oggi.year - nascita.year - ((oggi.month, oggi.day) < (nascita.month, nascita.day))
+
+
+def leggi_data(testo: object, oggi: date | None = None) -> date | None:
+    """`AAAA-MM-GG` plausibile (non nel futuro, non oltre 120 anni fa), altrimenti `None`."""
+    if not isinstance(testo, str):
+        return None
+    testo = testo.strip()
+    if len(testo) != 10 or not testo.isascii() or testo[4] != "-" or testo[7] != "-":
+        return None
+    try:
+        nascita = date.fromisoformat(testo)
+    except ValueError:
+        return None
+    oggi = oggi or datetime.now(timezone.utc).date()
+    if nascita > oggi or anni_compiuti(nascita, oggi) > ETA_MASSIMA:
+        return None
+    return nascita
+
+
+def e_maggiorenne(nascita: date, oggi: date | None = None) -> bool:
+    return anni_compiuti(nascita, oggi or datetime.now(timezone.utc).date()) >= ETA_MINIMA
+
+
+def e_staff_iyokai(user_id: int) -> bool:
+    return user_id == config.OWNER_ID
+
+
+def indirizzo_pagina() -> str:
+    """Il link alla pagina di dichiarazione (vuoto se l'indirizzo del pannello non è impostato)."""
+    base = (config.WEB_PANEL_PUBLIC_URL or "").rstrip("/")
+    return f"{base}{PERCORSO_PAGINA}" if base else ""
+
+
+
+
+async def dichiara(user_id: int, data_testo: object, conferma: bool, oggi: datetime | None = None) -> str:
+    """
+    Registra la dichiarazione, una volta sola. Torna MAGGIORENNE, MINORENNE (bloccato subito, niente nuovi tentativi),
+    GIA_DICHIARATA (la data non si cambia), DATA_NON_VALIDA o SENZA_CONFERMA. Una data non valida non consuma il tentativo.
+    """
+    if not conferma:
+        return SENZA_CONFERMA
+    adesso = oggi or datetime.now(timezone.utc)
+    nascita = leggi_data(data_testo, adesso.date())
+    if nascita is None:
+        return DATA_NON_VALIDA
+    esito = MAGGIORENNE if e_maggiorenne(nascita, adesso.date()) else MINORENNE
+    riga = await nsfw_eta_repo.dichiara(user_id, nascita, adesso, VERSIONE_TESTO, esito)
+    return GIA_DICHIARATA if riga is None else esito
+
+
+async def stato_di(user_id: int) -> str:
+    """OK solo con una dichiarazione maggiorenne e non bloccata; BLOCCATO per un minorenne; MANCA se non ha dichiarato."""
+    riga = await nsfw_eta_repo.per_utente(user_id)
+    if riga is None:
+        return MANCA
+    if riga["bloccato"] or riga["esito"] != MAGGIORENNE:
+        return BLOCCATO
+    return OK
+
+
+async def segnala_minorenne(user_id: int, da: int, guild_id: int | None, motivo: str) -> None:
+    """Blocco subito nel bot NSFW. Lo sblocco lo fa solo lo staff iYokai."""
+    await nsfw_eta_repo.blocca(user_id, da, guild_id, " ".join(motivo.split())[:MOTIVO_MAX] or "segnalato come minorenne")
+
+
+async def sblocca(user_id: int, staff_id: int, motivo: str) -> str | None:
+    """Solo staff iYokai. Torna l'esito del repository, `None` se `staff_id` non è staff o manca il motivo."""
+    motivo = " ".join(motivo.split())[:MOTIVO_MAX]
+    if not e_staff_iyokai(staff_id) or not motivo:
+        return None
+    riga = await nsfw_eta_repo.per_utente(user_id)
+    maggiore = bool(riga and riga["data_nascita"] and e_maggiorenne(riga["data_nascita"]))
+    return await nsfw_eta_repo.sblocca(user_id, staff_id, motivo, maggiore)
+
+
+async def correggi(user_id: int, nuova_data: object, staff_id: int, motivo: str) -> str | None:
+    """Solo staff iYokai, su richiesta con prova. Torna MAGGIORENNE/MINORENNE, `None` se rifiutata o la persona non ha riga."""
+    motivo = " ".join(motivo.split())[:MOTIVO_MAX]
+    nascita = leggi_data(nuova_data)
+    if not e_staff_iyokai(staff_id) or not motivo or nascita is None:
+        return None
+    esito = MAGGIORENNE if e_maggiorenne(nascita) else MINORENNE
+    return esito if await nsfw_eta_repo.correggi(user_id, nascita, esito, staff_id, motivo) else None

@@ -1366,6 +1366,16 @@ REGISTRO: tuple[TabellaDati, ...] = (
     _t("nsfw_bloccati", "Contenuti NSFW bloccati in tutti i server (impronta e id della fonte)",
        colonne_attore=("segnalato_da",), colonna_server="guild_id", server="conserva",
        nota="blocco di sicurezza comune: resta anche quando il server se ne va"),
+    _t("nsfw_eta", "Data di nascita dichiarata sul sito per usare il bot NSFW (D195), con momento, versione del testo ed esito",
+       colonne_utente=("user_id",), utente="cancella", conserva_utente_se="bloccato", esporta=True,
+       anonimizza_json=(
+           "UPDATE nsfw_eta SET data_nascita = NULL, dichiarata_il = NULL, versione_testo = NULL WHERE user_id = $1 AND bloccato",
+       ),
+       nota="alla cancellazione resta solo il blocco di chi risulta minorenne (motivo legale): senza data, solo ID, esito e motivo"),
+    _t("nsfw_eta_registro", "Registro delle azioni dello staff sulla dichiarazione dell'età NSFW (blocco, sblocco, correzione)",
+       colonne_utente=("user_id",), colonne_attore=("staff_id",), utente="cancella", esporta=True,
+       conserva_utente_se="EXISTS (SELECT 1 FROM nsfw_eta e WHERE e.user_id = nsfw_eta_registro.user_id AND e.bloccato)",
+       nota="resta solo per chi ha ancora il blocco da minorenne"),
 )
 # fmt: on
 

@@ -1,6 +1,7 @@
 # Memoria di dev-utilita
 
 ## Aggiornata
+12/12/2026 · NS1 (feat/nsfw-eta, DB iyokai_wns1) · D195 data di nascita dichiarata per il bot NSFW (#94), migrazioni 1035+. In corso, non unito.
 06/12/2026 · clip-bot (feat/clip-bot, DB iyokai_wclipbot) · D159 blocco CL2 (#108): clip nel canale archivio, rotte /api/desktop/clip, pagina /clip, bottone qualità, connettori social spenti (migrazione 0989). Pubblicato, non unito. Smoke da fare.
 01/12/2026 · hub-streamer (feat/hub-streamer, DB iyokai_whubstreamer) · D158 blocco H (#108): hub degli streamer, parte bot e pannello (migrazione 0988). Pubblicato, non unito. Smoke da fare.
 23/11/2026 · r1guidata (feat/r1guidata, DB iyokai_wcerca) · D124: UTL-121 (schema + giveaway + setup guidati), UTL-216 (/web cerca), FUN-138 (/gif preferenze, 0920). Non unito, niente push. Smoke da fare.
@@ -8,6 +9,7 @@
 21/11/2026 · r2utl (feat/r2utl, DB iyokai_w128) · #128 controllo UTL: 85 voci segnate o realizzate, 7 senza codice (UTL-110, 121, 216 in D100; 204, 205, 226, 228 non miei). Migrazioni 0760-0764.
 
 ## In corso
+- NS1 (#94, feat/nsfw-eta, DB iyokai_wns1, D195): previsione 5 voci. Voce 1 fatta (core/nsfw_eta.py, repo nsfw_eta_repo, migrazione 1035, registro dati). Prossimo: voce 2 pagina /nsfw-eta (core/web_panel_nsfw_eta.py, template, voce SESSIONE in web_panel_accesso, chiavi pw_nsfw_eta_* in 10 lingue).
 - P6 #175 (fix/utilita-plausibili, DB iyokai_wutp): FINITO, voci 1 e 2 pubblicate. Smoke da fare: test_programmati_autore_p175, test_scheduled_messages_*, test_programmati_ripetuti, test_everyone_programmati, test_utilita_caccia, test_mercato_*. Prova live: UTI-PLAUS. Trappola: un handler dei messaggi programmati vuole guild.get_member (autore) e permessi veri sul membro (D12 riletto all'invio).
 - UT1 caccia (#176, fix/utilita-caccia, DB iyokai_wutil): FINITO, tutte le voci 1-7 e i 4 plausibili pubblicati. Smoke da fare: test_utilita_caccia, test_giveaway_*, test_reminders_*, test_promemoria_catalogo, test_orari_compleanni_promemoria, test_birthdays, test_tag_*, test_custom_commands*, test_embed_*, test_sticky_*, test_scheduled_*, test_programmati_ripetuti, test_greetings*, test_starboard*, test_i18n_completo, test_cricchetto_frasi_nel_codice. Prova live: UTI-CACCIA. Restano nel rapporto: togli+rimetti compleanno, punti 10-12 non toccati salvo 10 e 11.
 - Trappola UT1: un test che fa passare un handler da una guild finta ora deve avere get_member (estrazione giveaway, promemoria) e canali con permissions_for (embed, programmati, sticky).
