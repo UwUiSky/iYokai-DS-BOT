@@ -47,7 +47,7 @@ async def test_manutenzione_ferma_l_ai_ovunque_e_poi_riparte(repo):
     await repo.imposta_manutenzione(True, "Torniamo alle 18.", 1)
     servizio.ricarica_manutenzione()
     errore = await _motivo(servizio, _r(testo="altra domanda"))
-    assert errore.motivo == "manutenzione" and "Torniamo alle 18." in errore.testo
+    assert errore.motivo == "manutenzione" and "Torniamo alle 18." in errore.testo_in("it")
     # anche senza server (messaggi privati) e anche per le risposte già in cache
     assert (await _motivo(servizio, _r(guild_id=None))).motivo == "manutenzione"
     assert (await _motivo(servizio, _r())).motivo == "manutenzione"
@@ -220,7 +220,7 @@ async def test_servizio_con_coda_piena_da_la_risposta_locale(repo):
     servizio.coda = CodaAI(posti=1, max_attesa=0)
     async with servizio.coda.posto(G):
         errore = await _motivo(servizio, _r())
-    assert errore.motivo == "coda_piena" and "in fila" in errore.testo
+    assert errore.motivo == "coda_piena" and "in fila" in errore.testo_in("it")
     assert trasporto.chiamate == []
     assert (await servizio.richiedi(_r())).testo  # posto liberato: riparte
 
