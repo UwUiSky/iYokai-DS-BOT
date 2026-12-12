@@ -126,3 +126,16 @@ async def test_cancellazione_lascia_solo_il_blocco_dei_minorenni(repo, clean_db)
     assert riga["bloccato"] and riga["data_nascita"] is None and riga["dichiarata_il"] is None and riga["versione_testo"] is None
     assert await eta.dichiara(222, "1990-01-01", True, OGGI) == eta.GIA_DICHIARATA  # non può ripartire da capo
     assert await eta.stato_di(222) == eta.BLOCCATO
+
+
+@pytest.mark.asyncio
+async def test_la_data_compare_nell_esportazione_dell_utente(repo, clean_db):
+    from core.forget_user_service import esporta_utente
+
+    await eta.dichiara(111, "1990-05-01", True, OGGI)
+    await eta.segnala_minorenne(111, STAFF, 900, "prova")
+    dati = await esporta_utente(clean_db, 111)
+    riga = dati["tabelle"]["nsfw_eta"]["righe"][0]
+    assert str(riga["data_nascita"]) == "1990-05-01" and riga["versione_testo"] == eta.VERSIONE_TESTO and riga["bloccato"] is True
+    log = dati["tabelle"]["nsfw_eta_registro"]["righe"][0]
+    assert log["azione"] == "segnala_minorenne" and log["staff_id"] is None  # lo staff non è il soggetto: esce vuoto

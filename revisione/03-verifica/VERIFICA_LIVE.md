@@ -2125,3 +2125,22 @@ Serve: log avanzato acceso con l'evento «messaggi cancellati».
 - [ ] `LIN-AI` — Istruzioni dell'AI in inglese (D178). Con l'AI accesa e un server in giapponese: `/ai riassumi`, `/ai scrivi` e il riepilogo a orario rispondono in giapponese; un dungeon con l'AI scrive la storia in giapponese e un server in italiano non la riceve. `/admin-ai` e i comandi dell'owner restano in italiano.
 - [ ] `LIN-BARZELLETTE` — `/fun joke` e `/fun fact` in un server italiano: italiano; in un server inglese o tedesco: inglese; la barzelletta «papà» in inglese è una barzelletta inglese vera, non tradotta.
 
+## Età dichiarata per il bot NSFW — giro NS1 (#94, D195)
+
+Serve: il pannello web acceso con `WEB_PANEL_PUBLIC_URL`, il bot NSFW attivo in un server di prova con un canale vietato
+ai minori, due account di prova (uno che dichiara di essere maggiorenne, uno minorenne) e l'account dell'owner.
+
+- [ ] `NS1` senza dichiarazione — con un account che non ha dichiarato, `/nsfw cerca` (e un comando di `/nsfw-admin`) risponde
+  in privato con il link alla pagina `/nsfw-eta`; nessun contenuto esce.
+- [ ] `NS1` pagina — il link porta all'accesso con Discord e, dopo l'accesso, torna alla pagina. Si vedono data, casella di
+  conferma e link ai termini. Una data nel futuro o prima di 120 anni fa è rifiutata; senza la casella spuntata non si salva.
+- [ ] `NS1` maggiorenne — con una data da maggiorenne: «Dichiarazione registrata», `/nsfw cerca` funziona nel canale vietato ai
+  minori. Aprendo di nuovo la pagina il modulo non c'è; reinviando con un'altra data nulla cambia.
+- [ ] `NS1` minorenne — con una data da minorenne: pagina di blocco, `/nsfw cerca` risponde «non può usare il bot NSFW», senza
+  link; riprovare con un'altra data non funziona.
+- [ ] `NS1` segnala — con «Gestisci server» `/nsfw-admin segnala-minorenne utente:@account motivo:...` blocca l'account subito
+  (anche se aveva dichiarato di essere maggiorenne). Senza il permesso risponde che serve «Gestisci server».
+- [ ] `NS1` autopost — una pubblicazione automatica impostata da un account poi segnalato si toglie al giro successivo; una
+  impostata da un account senza dichiarazione non pubblica e sparisce dopo 5 giri.
+- [ ] `NS1` dati — `/miei-dati`: «Scarica» contiene `nsfw_eta` con la data. Dopo la cancellazione dei dati di un account
+  bloccato resta solo la riga di blocco, senza data; di un account maggiorenne non resta nulla.
