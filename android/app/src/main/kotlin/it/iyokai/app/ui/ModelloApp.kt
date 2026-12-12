@@ -41,12 +41,14 @@ class ModelloApp(private val servizi: Servizi) : ViewModel() {
     /** Il servizio ha detto «token non valido» (revocato da Discord o scaduto): si torna al codice breve. */
     fun tokenPerso() {
         servizi.archivio.cancella()
+        servizi.registroNotifiche.azzera()
         _collegamento.value = StatoCollegamento.NonCollegato
     }
 
     fun scollega() {
         viewModelScope.launch(Dispatchers.IO) {
             servizi.collegamento.scollega()
+            servizi.registroNotifiche.azzera()
             _collegamento.value = StatoCollegamento.NonCollegato
         }
     }
