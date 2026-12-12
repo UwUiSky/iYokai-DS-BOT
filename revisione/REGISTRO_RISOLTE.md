@@ -223,4 +223,5 @@ Segnalazioni del revisore automatico iYokai Advisor Bot, con come sono state sis
 - #126 parziale (17/11, ramo `feat/r3mus-coda`): B3 coda (MUS-027, 030, 035, 037, 038).
 - #150/#143 (17/11, ramo `fix/sicurezza-rapida`): aiohttp 3.14.4; `.env.example` in production.
 - Blocco H hub streamer (ramo `feat/hub-streamer`, migrazione 0988, D158, #108): parte bot e pannello (rotte `/api/desktop/streamer…`, `/hub`, avvisi dei preferiti). Restano per #108: pagina nella finestra Desktop, clip e trasmissione. Issue aperta (Parziali).
+- #183 App Android (AN1, ramo `feat/android`, D193, D180, D179, #181): progetto `android/` (Kotlin, Compose), collegamento con codice breve, hub, clip, avvisi, tornei, profilo; il servizio rifiuta le funzioni solo Windows ai token Android (`test_desktop_android`); 56 test JVM. Restano: prova su un telefono vero (`AND-*` in VERIFICA_LIVE), chiave di rilascio vera e pubblicazione dell'APK dal sito. Issue aperta (Parziali).
 

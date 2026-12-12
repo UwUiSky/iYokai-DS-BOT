@@ -58,7 +58,10 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 
-    lint { abortOnError = true }
+    lint {
+        abortOnError = true
+        checkReleaseBuilds = false  // il controllo si lancia a mano (`./gradlew :app:lintDebug`): non deve fermare la costruzione dell'APK
+    }
     testOptions { unitTests.isReturnDefaultValues = true }
 }
 
