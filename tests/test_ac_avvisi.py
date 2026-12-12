@@ -86,7 +86,7 @@ async def test_il_livello_alto_avvisa_anche_l_owner_senza_nessun_ban(ac, storico
     rapp["segnali"] = ["sonda_scrittura_accettata", "dispositivo_dma_noto"]  # 100
     await _post(ac, "/api/ac/rapporto", {"match": m["id"], "rapporto": rapp})
     assert len(storico) == 1 and len(ac.avvisi) == 1
-    assert "100/100" in ac.avvisi[0] and "Nessun ban automatico" in ac.avvisi[0] and "/owner ban-rete" in ac.avvisi[0]
+    assert "100/100" in ac.avvisi[0] and "Nessun ban automatico" in ac.avvisi[0] and "/owner system ban-rete" in ac.avvisi[0]
     await _post(ac, "/api/ac/rapporto", {"match": m["id"], "rapporto": rapp})
     assert len(storico) == 1 and len(ac.avvisi) == 1  # già «alto»: una volta sola
 
