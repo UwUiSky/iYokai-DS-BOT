@@ -583,5 +583,11 @@
   "err_spento": "Эта платформа пока не активна.",
   "err_nessun_link": "Платформа не вернула ссылку: возможно, клип не опубликован.",
   "err_avvio_fallito": "Платформа отказалась начать загрузку.",
-  "err_pubblicazione_fallita": "Платформа не опубликовала клип."
+  "err_pubblicazione_fallita": "Платформа не опубликовала клип.",
+  "err_rapporto_troppo_grande": "Отчёт iYokai AC слишком большой для отправки.",
+  "err_richiesta_non_valida": "Команда для iYokai AC недействительна.",
+  "err_rinvio_gia_usato": "Перезагрузку можно отложить только один раз: ты уже это сделал.",
+  "err_servizio_non_raggiungibile": "Служба iYokai AC не отвечает: проверь, что она установлена и запущена.",
+  "err_torneo_chiuso": "Турнир с AC не открыт: делать нечего.",
+  "err_errore_servizio": "Служба iYokai AC не выполнила команду."
 }

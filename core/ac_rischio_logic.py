@@ -1,0 +1,202 @@
+"""
+core/ac_rischio_logic.py
+========================
+Punteggio di rischio di un rapporto di iYokai AC (D189, D190 §8): segnali pesati, profili di riferimento per modello di
+scheda madre e versione del BIOS (si riempiono da soli con i rapporti puliti), soglie in un solo punto. Il punteggio non
+bandisce nessuno: serve a mettere un avviso davanti allo staff (D164). Pesi e soglie sono PROVVISORI fino al confronto
+con PC veri (vedi `ac_driver/docs/FIRMWARE_SMM.md` §6).
+Funzioni coperte: SPEC D.19 (#179, D189, D190)
+Dipende da: core/ac_rapporto_logic.py (RapportoAC)
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass
+
+from core.ac_rapporto_logic import RapportoAC
+
+# ---------------------------------------------------------------- soglie: l'UNICO punto dove si cambiano
+SOGLIA_AVVISO = 40       # da qui un avviso nello storico per lo staff
+SOGLIA_ALTO = 70         # da qui l'avviso è «alto» e si propone la conferma dello staff iYokai (mai un ban automatico)
+PUNTEGGIO_MASSIMO = 100
+PROFILO_MIN_CAMPIONI = 10   # un profilo vale solo dopo tante PERSONE diverse con rapporti puliti...
+PROFILO_MIN_QUOTA = 0.8     # ...e solo se la variante più comune è almeno l'80% del totale
+PROFILO_MAX_VARIANTI = 20   # per scheda: oltre, le varianti nuove non entrano
+PROFILO_MAX_RIGHE = 50_000  # in tutta la tabella
+
+# Segnale -> (peso, categoria). Un segnale che non è qui non pesa (un nome nuovo del programma non gonfia il punteggio).
+SEGNALI: dict[str, tuple[int, str]] = {
+    # copertura e registro dall'avvio (D188)
+    "copertura_avvio_assente": (50, "copertura"), "registro_non_dall_avvio": (45, "copertura"),
+    "registro_non_attivo": (40, "copertura"), "registro_non_letto": (30, "copertura"), "registro_eventi_persi": (25, "copertura"),
+    "driver_non_a_richiesta": (10, "copertura"),
+    # integrità del programma e del sistema
+    "tentativi_sul_processo_ac": (30, "integrita"), "protezione_processo_non_attiva": (35, "integrita"),
+    "integrita_non_letta": (15, "integrita"), "sistema_non_letto": (20, "integrita"), "moduli_non_letti": (15, "integrita"),
+    "test_signing_attivo": (30, "sistema"), "debug_di_avvio_attivo": (30, "sistema"), "debugger_kernel_attivo": (35, "sistema"),
+    "hvci_spento": (5, "sistema"), "protezione_dma_kernel_spenta": (10, "sistema"), "secure_boot_spento": (10, "sistema"),
+    "secure_boot_non_leggibile": (5, "sistema"), "uefi_in_setup_mode": (25, "sistema"), "secure_launch_spento": (3, "sistema"),
+    "protezione_smm_windows_spenta": (5, "sistema"), "device_guard_non_letto": (5, "sistema"), "elenco_non_valido": (15, "sistema"),
+    "driver_vulnerabile_caricato": (45, "sistema"),
+    # PCI e PCI Express (D189)
+    "dispositivo_dma_noto": (60, "pci"), "id_in_elenco_dma": (60, "pci"), "produttore_fpga": (25, "pci"), "pci_incoerente": (35, "pci"),
+    "hwid_incoerente": (30, "pci"), "pcie_configurazione_incoerente": (30, "pci"), "pcie_link_incoerente": (20, "pci"),
+    "pcie_ats_abilitato": (15, "pci"), "funzione_windows_assente": (20, "pci"), "bus_master_senza_bar": (15, "pci"),
+    "sottosistema_vuoto": (5, "pci"), "classe_non_assegnata": (5, "pci"), "senza_driver": (3, "pci"),
+    "dispositivo_con_problema": (3, "pci"), "config_non_leggibile": (10, "pci"), "pci_non_letto": (15, "pci"),
+    "pcie_non_letto": (15, "pci"), "iommu_non_dichiarato_dal_firmware": (10, "pci"),
+    "smbios_diverso_tra_kernel_e_utente": (35, "firmware"), "firmware_non_letto": (20, "firmware"),
+    # firmware e SMM (D187)
+    "smi_regolari_e_continue": (30, "firmware"), "smi_periodiche": (20, "firmware"), "smi_non_contate": (10, "firmware"),
+    "buchi_su_tutti_i_core": (20, "firmware"), "tempo_rubato_non_misurato": (5, "firmware"), "firmware_smm_non_letto": (15, "firmware"),
+    "smram_aperta": (45, "firmware"), "smram_non_attiva": (10, "firmware"), "smram_non_bloccata": (15, "firmware"),
+    "smrr_non_attivo": (10, "firmware"), "smm_feature_non_bloccata": (5, "firmware"), "smm_non_bloccata_amd": (10, "firmware"),
+    "smm_code_check_spento": (5, "firmware"), "bios_scrivibile": (20, "firmware"), "bios_senza_blocco_scrittura": (10, "firmware"),
+    "bios_senza_smm_bwp": (5, "firmware"), "boot_guard_spento": (5, "firmware"), "smi_da_porta_b2": (5, "firmware"),
+    "smi_timer_software": (5, "firmware"), "smi_usb_legacy": (3, "firmware"), "wsmt_assente": (3, "firmware"),
+    "wsmt_incompleto": (10, "firmware"), "variabili_uefi_non_lette": (10, "firmware"),
+    "variabili_uefi_cambiate_in_sessione": (15, "firmware"), "privilegio_uefi_in_programma_esterno": (30, "firmware"),
+    "processi_privilegio_uefi_non_letti": (5, "firmware"),
+    # sonde sui dispositivi senza driver (D190)
+    "sonda_scrittura_accettata": (50, "pci"), "sonda_ripristino_fallito": (20, "pci"), "bar_identita_vuoto": (20, "pci"),
+    "sonda_non_eseguita": (3, "pci"),
+    # overlay (D188)
+    "overlay_toccato_da_estraneo": (40, "overlay"), "finestra_esclusa_dalla_cattura": (15, "overlay"),
+    "finestra_esclusa_dalla_cattura_sul_gioco": (35, "overlay"), "finestra_trasparente_sul_gioco_non_nota": (25, "overlay"),
+    "overlay_sopra_non_nota": (25, "overlay"), "gioco_non_indicato": (5, "overlay"), "overlay_dati_assenti": (10, "overlay"),
+    "overlay_handle_non_letti": (10, "overlay"), "overlay_non_letto": (15, "overlay"),
+    # segnali che il server aggiunge da solo
+    "rapporto_abi_vecchio": (10, "server"), "campi_sconosciuti": (5, "server"),
+    "profilo_acpi_diverso": (30, "profilo"), "profilo_registri_diversi": (20, "profilo"),
+}
+for _s in ("copertura", "registro", "pcie", "smm", "overlay"):
+    SEGNALI[f"sezione_mancante_{_s}"] = (25, "server")
+
+# Tavole ACPI stabili per scheda e BIOS (le altre cambiano da PC a PC e non entrano nel profilo).
+TAVOLE_PROFILO = ("DMAR", "IVRS", "FACP", "MCFG", "HPET", "WSMT")
+REGISTRI_PROFILO = ("smm_feature_control", "smrr_mask", "host_smramc", "bios_cntl", "amd_hwcr", "boot_guard")
+
+
+@dataclass(frozen=True)
+class Segnale:
+    nome: str
+    peso: int
+    categoria: str
+
+
+@dataclass(frozen=True)
+class Valutazione:
+    punteggio: int
+    livello: str                 # ok | avviso | alto
+    segnali: tuple[Segnale, ...]  # ordinati dal più pesante: sono quelli che lo staff legge
+
+
+def livello(punteggio: int) -> str:
+    return "alto" if punteggio >= SOGLIA_ALTO else "avviso" if punteggio >= SOGLIA_AVVISO else "ok"
+
+
+def da_avvisare(nuovo: str, precedente: str | None) -> bool:
+    """Si avvisa lo staff solo quando il livello sale (il primo avviso, poi l'eventuale «alto»): niente messaggi a ogni rapporto."""
+    ordine = {None: -1, "ok": 0, "avviso": 1, "alto": 2}
+    return nuovo != "ok" and ordine[nuovo] > ordine.get(precedente, -1)
+
+
+def segnali_leggibili(segnali, massimo: int = 6) -> str:
+    """I segnali per lo staff, dal più pesante: nome con gli spazi e peso, al massimo `massimo` (gli altri come «+N»)."""
+    righe = [f"{s['nome'].replace('_', ' ')} ({s['peso']})" for s in segnali[:massimo]]
+    if len(segnali) > massimo:
+        righe.append(f"+{len(segnali) - massimo}")
+    return ", ".join(righe)
+
+
+def _ordina(segnali: list[Segnale]) -> tuple[Segnale, ...]:
+    return tuple(sorted(segnali, key=lambda s: (-s.peso, s.nome)))
+
+
+def punteggio_da_segnali(segnali) -> int:
+    return min(PUNTEGGIO_MASSIMO, sum(s.peso for s in segnali))
+
+
+# ---------------------------------------------------------------- profilo della scheda madre e del BIOS
+def _acpi_stabile(dati: dict) -> dict[str, str]:
+    tavole = ((dati.get("firmware") or {}).get("acpi")) or []
+    return {t["firma"]: t["sha256"] for t in tavole if t.get("firma") in TAVOLE_PROFILO and t.get("sha256") and not t.get("doppia")}
+
+
+def _registri_stabili(dati: dict) -> dict:
+    reg = (dati.get("smm") or {}).get("registri") or {}
+    return {k: reg[k] for k in REGISTRI_PROFILO if k in reg and reg[k] is not None}
+
+
+def chiave_profilo(dati: dict) -> str | None:
+    """
+    Chi è la scheda: CPU (produttore, famiglia, modello) più l'impronta delle tavole ACPI stabili. None se mancano i dati
+    per dirlo (rapporto ABI 1, firmware o CPU non letti): senza chiave non c'è profilo e non c'è confronto.
+    """
+    cpu = (dati.get("smm") or {}).get("cpu") or {}
+    acpi = _acpi_stabile(dati)
+    if not cpu or not acpi or not {"DMAR", "IVRS"} & set(acpi):
+        return None
+    base = json.dumps([cpu.get("produttore"), cpu.get("famiglia"), cpu.get("modello"), sorted(acpi.items())], separators=(",", ":"))
+    return hashlib.sha256(("profilo:" + base).encode("utf-8")).hexdigest()
+
+
+def variante_profilo(dati: dict) -> tuple[dict, str]:
+    """`(contenuto, impronta)`: ciò che il profilo ricorda di questo rapporto, e la sua impronta."""
+    contenuto = {"acpi": _acpi_stabile(dati), "registri": _registri_stabili(dati)}
+    return contenuto, hashlib.sha256(json.dumps(contenuto, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def profilo_di_riferimento(varianti) -> dict | None:
+    """
+    `varianti`: righe `{contenuto, campioni}` della stessa chiave. Il riferimento è la variante più comune se i rapporti puliti
+    sono almeno `PROFILO_MIN_CAMPIONI` e quella variante ne ha almeno `PROFILO_MIN_QUOTA`. Altrimenti None: ancora si impara.
+    """
+    righe = [(r["contenuto"] if isinstance(r["contenuto"], dict) else json.loads(r["contenuto"]), r["campioni"]) for r in varianti]
+    totale = sum(c for _, c in righe)
+    if totale < PROFILO_MIN_CAMPIONI:
+        return None
+    contenuto, campioni = max(righe, key=lambda r: r[1])
+    return contenuto if campioni / totale >= PROFILO_MIN_QUOTA else None
+
+
+def segnali_del_profilo(dati: dict, riferimento: dict | None) -> list[Segnale]:
+    """Differenze tra il rapporto e il profilo maturo della stessa scheda e dello stesso BIOS."""
+    if riferimento is None:
+        return []
+    contenuto, _ = variante_profilo(dati)
+    trovati = []
+    if contenuto["acpi"] != riferimento.get("acpi"):
+        trovati.append(Segnale("profilo_acpi_diverso", *SEGNALI["profilo_acpi_diverso"]))
+    ref_registri = riferimento.get("registri") or {}
+    if contenuto["registri"] and ref_registri and contenuto["registri"] != ref_registri:
+        trovati.append(Segnale("profilo_registri_diversi", *SEGNALI["profilo_registri_diversi"]))
+    return trovati
+
+
+# ---------------------------------------------------------------- valutazione
+def valuta(rapporto: RapportoAC, riferimento: dict | None = None) -> Valutazione:
+    """Il punteggio del rapporto: i segnali del programma (solo quelli con un peso), quelli del server e quelli del profilo."""
+    trovati: dict[str, Segnale] = {}
+    for nome in rapporto.dati.get("segnali") or []:
+        if nome in SEGNALI:
+            trovati[nome] = Segnale(nome, *SEGNALI[nome])
+    if rapporto.abi < 2:
+        trovati["rapporto_abi_vecchio"] = Segnale("rapporto_abi_vecchio", *SEGNALI["rapporto_abi_vecchio"])
+    if rapporto.scartati:
+        trovati["campi_sconosciuti"] = Segnale("campi_sconosciuti", *SEGNALI["campi_sconosciuti"])
+    for sezione in rapporto.mancanti:
+        nome = f"sezione_mancante_{sezione}"
+        trovati[nome] = Segnale(nome, *SEGNALI[nome])
+    for s in segnali_del_profilo(rapporto.dati, riferimento):
+        trovati[s.nome] = s
+    ordinati = _ordina(list(trovati.values()))
+    punti = punteggio_da_segnali(ordinati)
+    return Valutazione(punti, livello(punti), ordinati)
+
+
+def rapporto_pulito_per_profilo(rapporto: RapportoAC, valutazione: Valutazione) -> bool:
+    """Solo un rapporto ABI 2 senza nessun segnale può insegnare qualcosa al profilo."""
+    return rapporto.abi >= 2 and not valutazione.segnali and not rapporto.mancanti and not rapporto.dati.get("segnali")

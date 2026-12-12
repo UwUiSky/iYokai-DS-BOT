@@ -150,10 +150,63 @@ class TorneiRepository:
             "WHERE c.user_id = $1 ORDER BY c.id DESC LIMIT $2", user_id, limite)
 
     # ------------------------------------------------------------ verdetti e segnalazioni
-    async def salva_verdetto(self, *, match_id: int, user_id: int, segnali: list[dict], esito: str, versione_client: str):
+    async def salva_verdetto(self, *, match_id: int, user_id: int, segnali: list[dict], esito: str, versione_client: str,
+                             rapporto: dict | None = None, abi: int | None = None):
         return await self._pool.fetchrow(
-            "INSERT INTO ac_verdetti (match_id, user_id, segnali, esito, versione_client) VALUES ($1,$2,$3::jsonb,$4,$5) RETURNING *",
-            match_id, user_id, json.dumps(segnali, ensure_ascii=False), esito, versione_client)
+            "INSERT INTO ac_verdetti (match_id, user_id, segnali, esito, versione_client, rapporto, abi) "
+            "VALUES ($1,$2,$3::jsonb,$4,$5,$6::jsonb,$7) RETURNING *",
+            match_id, user_id, json.dumps(segnali, ensure_ascii=False), esito, versione_client,
+            None if rapporto is None else json.dumps(rapporto, ensure_ascii=False), abi)
+
+    async def salva_rischio(self, verdetto_id: int, rischio: int, livello: str, segnali: list[dict]) -> None:
+        await self._pool.execute("UPDATE ac_verdetti SET rischio = $2, livello_rischio = $3, segnali_rischio = $4::jsonb WHERE id = $1",
+                                 verdetto_id, rischio, livello, json.dumps(segnali, ensure_ascii=False))
+
+    async def varianti_torneo(self, torneo_id: int):
+        return await self._pool.fetch("SELECT * FROM ac_varianti_torneo WHERE torneo_id = $1 ORDER BY id LIMIT 50", torneo_id)
+
+    async def aggiungi_variante(self, torneo_id: int, sha256: str, ore: int, massimo: int) -> bool:
+        """Una variante nuova o rinnovata (stessa impronta = nuova scadenza). False se il torneo ne ha già `massimo`. Un blocco sul torneo evita il superamento del tetto."""
+        async with self._pool.acquire() as conn, conn.transaction():
+            await conn.fetchval("SELECT id FROM tornei WHERE id = $1 FOR UPDATE", torneo_id)
+            esiste = await conn.fetchval("SELECT 1 FROM ac_varianti_torneo WHERE torneo_id = $1 AND sha256 = $2", torneo_id, sha256)
+            if not esiste and await conn.fetchval("SELECT count(*) FROM ac_varianti_torneo WHERE torneo_id = $1", torneo_id) >= massimo:
+                return False
+            await conn.execute(
+                "INSERT INTO ac_varianti_torneo (torneo_id, sha256, valida_da, scade_il) VALUES ($1, $2, now(), now() + make_interval(hours => $3)) "
+                "ON CONFLICT (torneo_id, sha256) DO UPDATE SET valida_da = now(), scade_il = now() + make_interval(hours => $3)",
+                torneo_id, sha256, ore)
+            return True
+
+    async def rischio_precedente(self, match_id: int, user_id: int, escludi_verdetto: int) -> str | None:
+        """Il livello di rischio più alto già registrato per questa persona in questo match (`alto` > `avviso` > `ok`), o None."""
+        return await self._pool.fetchval(
+            "SELECT CASE WHEN bool_or(livello_rischio = 'alto') THEN 'alto' WHEN bool_or(livello_rischio = 'avviso') THEN 'avviso' "
+            "WHEN bool_or(livello_rischio = 'ok') THEN 'ok' END FROM ac_verdetti WHERE match_id = $1 AND user_id = $2 AND id <> $3",
+            match_id, user_id, escludi_verdetto)
+
+    async def varianti_profilo(self, chiave: str):
+        """Le varianti della scheda; `campioni` = PERSONE diverse che l'hanno mandata pulita (mai il numero di rapporti)."""
+        return await self._pool.fetch(
+            "SELECT p.variante, p.contenuto, (SELECT count(*) FROM ac_profili_campioni c WHERE c.chiave = p.chiave AND c.variante = p.variante) "
+            "AS campioni FROM ac_profili_scheda p WHERE p.chiave = $1 LIMIT 50", chiave)
+
+    async def impara_profilo(self, chiave: str, variante: str, contenuto: dict, user_id: int, max_varianti: int, max_righe: int) -> bool:
+        """
+        Un campione pulito in più, contato una volta per persona. Una variante nuova entra solo sotto i tetti (per scheda e in
+        tutto): niente tabella che cresce senza fine.
+        """
+        riga = await self._pool.fetchrow(
+            "INSERT INTO ac_profili_scheda (chiave, variante, contenuto) "
+            "SELECT $1, $2, $3::jsonb WHERE EXISTS (SELECT 1 FROM ac_profili_scheda WHERE chiave = $1 AND variante = $2) "
+            "OR ((SELECT count(*) FROM ac_profili_scheda WHERE chiave = $1) < $4 AND (SELECT count(*) FROM ac_profili_scheda) < $5) "
+            "ON CONFLICT (chiave, variante) DO UPDATE SET campioni = ac_profili_scheda.campioni + 1, aggiornato = now() RETURNING campioni",
+            chiave, variante, json.dumps(contenuto, ensure_ascii=False, sort_keys=True), max_varianti, max_righe)
+        if riga is None:
+            return False
+        await self._pool.execute(
+            "INSERT INTO ac_profili_campioni (chiave, variante, user_id) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING", chiave, variante, user_id)
+        return True
 
     async def verdetti_match(self, match_id: int, limite: int = 25):
         return await self._pool.fetch(

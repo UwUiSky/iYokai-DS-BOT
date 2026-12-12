@@ -583,5 +583,11 @@
   "err_spento": "Quella piattaforma non è ancora attiva.",
   "err_nessun_link": "La piattaforma non ha dato un link: la clip potrebbe non essere stata pubblicata.",
   "err_avvio_fallito": "La piattaforma ha rifiutato l'avvio del caricamento.",
-  "err_pubblicazione_fallita": "La piattaforma non ha pubblicato la clip."
+  "err_pubblicazione_fallita": "La piattaforma non ha pubblicato la clip.",
+  "err_rapporto_troppo_grande": "Il rapporto di iYokai AC è troppo grande per essere inviato.",
+  "err_richiesta_non_valida": "Il comando per iYokai AC non è valido.",
+  "err_rinvio_gia_usato": "Il riavvio si può rimandare una volta sola: l'hai già fatto.",
+  "err_servizio_non_raggiungibile": "Il servizio iYokai AC non risponde: controlla che sia installato e acceso.",
+  "err_torneo_chiuso": "Il torneo con l'AC non è aperto: niente da fare.",
+  "err_errore_servizio": "Il servizio iYokai AC non ha eseguito il comando."
 }

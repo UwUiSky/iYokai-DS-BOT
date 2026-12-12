@@ -207,6 +207,7 @@ class Verdetto:
     versione_client: str
     segnali: tuple[dict, ...]
     esito: str  # pulito | sospetto
+    rapporto: object = None  # `ac_rapporto_logic.RapportoAC` se il programma ha mandato il rapporto (ABI 1 o 2)
 
 
 def leggi_verdetto(dati: object) -> Verdetto:
@@ -230,7 +231,12 @@ def leggi_verdetto(dati: object) -> Verdetto:
             raise ErroreAC("ac_verdetto_non_valido")
         segnali.append({"tipo": voce["tipo"], "dettaglio": pulisci(voce.get("dettaglio", ""), MAX_DETTAGLIO), "gravita": gravita})
     esito = "sospetto" if any(s["gravita"] >= GRAVITA_SOSPETTO for s in segnali) else "pulito"
-    return Verdetto(match_id, pulisci(dati.get("versione_client", ""), MAX_VERSIONE_CLIENT), tuple(segnali), esito)
+    rapporto = None
+    if dati.get("rapporto") is not None:
+        from core.ac_rapporto_logic import leggi_rapporto  # import tardivo: quel modulo usa `pulisci` di questo
+
+        rapporto = leggi_rapporto(dati["rapporto"])
+    return Verdetto(match_id, pulisci(dati.get("versione_client", ""), MAX_VERSIONE_CLIENT), tuple(segnali), esito, rapporto)
 
 
 def payload_partner(*, torneo_id: int, match_id: int, user_id: int, verdetto: Verdetto, versione_informativa: str,

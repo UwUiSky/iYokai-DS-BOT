@@ -1,0 +1,193 @@
+"""
+tests/test_ac_rapporto.py
+=========================
+Rapporto di iYokai AC (ABI 1 e 2) sul server: campi noti, tipi e tetti, campi sconosciuti scartati, ABI 1 ancora accettato,
+sezioni dell'ABI 2 che mancano, e salvataggio accanto al verdetto.
+"""
+
+import copy
+
+import pytest
+
+from core import ac_rapporto_logic as R
+from core import iyokai_ac_logic as L
+from core import iyokai_ac_servizio as S
+from core.iyokai_ac_logic import ErroreAC
+from tests.test_iyokai_ac import AMB, PULITO, _pronto, _v, repo  # noqa: F401 - fixture e aiuti del blocco AC
+
+NONCE = "ab" * 32
+H = "cd" * 32
+
+
+def _abi1() -> dict:
+    return {
+        "versione": 1, "nonce": NONCE, "ora_unix": 1_780_000_000, "driver": {"versione": "1.2.3", "abi": 1},
+        "sistema": {"ci_opzioni": 1, "dma_kernel": True, "secure_boot": True, "setup_mode": False, "debugger_kernel": False,
+                    "driver_avvio": 3},
+        "integrita": {"protezione_attiva": True, "ob_stato": 0, "aperture_processo_ridotte": 0, "aperture_thread_ridotte": 0,
+                      "ultimo_pid": 0},
+        "firmware": {"smbios_sha256": H, "smbios_lunghezza": 900, "smbios_utente_sha256": H, "smbios_coerente": True,
+                     "dmar": True, "dmar_flag": 1, "ivrs": False, "ivrs_info": 0, "acpi_totale": 1,
+                     "acpi": [{"firma": "DMAR", "lunghezza": 64, "sha256": H, "doppia": False}]},
+        "pci": [{"bus": 1, "dispositivo": 0, "funzione": 0, "ven": 4318, "dev": 7425, "sub_ven": 0, "sub_dev": 0,
+                 "classe": 197632, "rev": 161, "driver": True, "problema": None, "hwid": "PCI\\VEN_10DE", "segnali": []}],
+        "pci_totale": 1, "pci_letto": True,
+        "moduli": [{"percorso": "\\SystemRoot\\system32\\ntoskrnl.exe", "dimensione": 100, "sha256": H, "vulnerabile_noto": False}],
+        "moduli_totale": 1, "elenco": {"stato": "ok", "data": "2026-12-06", "sha256": H}, "segnali": ["secure_boot_spento"],
+    }
+
+
+def _abi2() -> dict:
+    r = _abi1()
+    r["driver"]["abi"] = 2
+    r["copertura"] = {"torneo_aperto": True, "tipo_avvio": 0, "caricato_dopo_secondi": 4, "partito_con_windows": True,
+                      "riavvio_necessario": False, "rinvii": 0}
+    r["registro"] = {"attivo": True, "processi": True, "immagini": True, "moduli_all_avvio": True, "avvio_unix": 1_779_990_000,
+                     "totale": 2, "sovrascritti_driver": 0, "mancanti": 0, "immagini_non_registrate": 0,
+                     "omessi_nel_rapporto": 0, "primo_evento_ms": 900,
+                     "eventi": [{"t_ms": 10, "tipo": "processo", "pid": 4, "padre": 0, "dimensione": 0, "kernel": False,
+                                 "percorso": "\\Users\\*\\gioco.exe"}]}
+    r["pcie"] = [{"bus": 1, "dispositivo": 0, "funzione": 0, "tipo_porta": 0, "velocita": 4, "velocita_max": 4, "larghezza": 16,
+                  "larghezza_max": 16, "spazio_esteso": True, "capacita_estese": [1, 3], "funzione_windows": "presente",
+                  "segnali": []}]
+    r["sonde_accese"] = False
+    r["smm"] = {"letto": True, "cpu": {"produttore": "intel", "famiglia": 6, "modello": 151, "hypervisor": False, "core": 8},
+                "smi": {"contatore_valido": True, "regolare": False, "totale_viste": 3},
+                "registri": {"msr_letti": 3, "boot_guard": 0, "smi_en": None, "protezioni": ["smrr_assente"]}}
+    r["overlay"] = {"letto": True, "dati_letti": True, "dati_sha256": H, "giri": 4,
+                    "finestre": [{"pid": 9, "exe": "discord.exe", "classe": "Chrome_WidgetWin_1", "affinita": 0,
+                                  "copertura_percento": 10, "esclusa_dalla_cattura": False, "trasparente": True,
+                                  "in_primo_piano": False, "programma_noto": True, "viste": 5, "primo_ms": 1, "ultimo_ms": 9}],
+                    "oggetti": []}
+    r["wsmt"] = {"presente": True, "buffer_fissi": True}
+    r["uefi"] = {"letto": True, "totale": 1, "variabili": [{"guid": "{x}", "nome": "SecureBoot"}]}
+    return r
+
+
+def test_un_rapporto_abi1_resta_accettato():
+    ris = R.leggi_rapporto(_abi1())
+    assert ris.abi == 1 and ris.mancanti == () and ris.scartati == 0
+    assert ris.dati["firmware"]["acpi"][0]["firma"] == "DMAR"
+
+
+def test_un_rapporto_abi2_completo_e_accettato_con_i_campi_nuovi():
+    ris = R.leggi_rapporto(_abi2())
+    assert ris.abi == 2 and ris.mancanti == ()
+    assert ris.dati["copertura"]["partito_con_windows"] is True
+    assert ris.dati["registro"]["eventi"][0]["percorso"] == "\\Users\\*\\gioco.exe"
+    assert ris.dati["smm"]["cpu"]["produttore"] == "intel" and ris.dati["pcie"][0]["larghezza"] == 16
+    assert ris.dati["overlay"]["finestre"][0]["exe"] == "discord.exe"
+
+
+def test_le_sezioni_dell_abi2_tolte_si_vedono():
+    r = _abi2()
+    del r["copertura"], r["overlay"]
+    assert R.leggi_rapporto(r).mancanti == ("copertura", "overlay")
+
+
+def test_i_campi_sconosciuti_si_scartano_a_ogni_livello():
+    r = _abi2()
+    r["extra"] = {"x": 1}
+    r["copertura"]["comando"] = "calc.exe"
+    r["registro"]["eventi"][0]["segreto"] = "x"
+    ris = R.leggi_rapporto(r)
+    assert ris.scartati == 3
+    assert "extra" not in ris.dati and "comando" not in ris.dati["copertura"] and "segreto" not in ris.dati["registro"]["eventi"][0]
+
+
+@pytest.mark.parametrize("guasto", [
+    lambda r: r.update(versione=2),
+    lambda r: r.update(nonce="xyz"),
+    lambda r: r["driver"].update(abi=3),
+    lambda r: r["driver"].update(abi=True),
+    lambda r: r["copertura"].update(partito_con_windows="si"),
+    lambda r: r["copertura"].update(rinvii=-1),
+    lambda r: r["copertura"].update(rinvii=2**64),
+    lambda r: r["firmware"].update(smbios_sha256="12"),
+    lambda r: r.update(segnali=["Segnale Con Spazi"]),
+    lambda r: r.update(segnali=["a"] * 65),
+    lambda r: r.update(pcie=[r["pcie"][0]] * 129),
+    lambda r: r["registro"].update(eventi=[r["registro"]["eventi"][0]] * 1501),
+    lambda r: r.update(overlay=[]),
+    lambda r: r.update(pci="no"),
+])
+def test_un_campo_noto_sbagliato_o_oltre_il_tetto_rifiuta_tutto(guasto):
+    r = _abi2()
+    guasto(r)
+    with pytest.raises(ErroreAC) as e:
+        R.leggi_rapporto(r)
+    assert e.value.chiave == "ac_rapporto_non_valido"
+
+
+def test_non_oggetti_e_rapporti_enormi_sono_rifiutati():
+    for dati in (None, [], "x", 5):
+        with pytest.raises(ErroreAC):
+            R.leggi_rapporto(dati)
+    r = _abi2()
+    r["registro"]["eventi"][0]["percorso"] = "a" * 2_000_000  # i testi si tagliano, ma il rapporto intero ha un tetto
+    with pytest.raises(ErroreAC):
+        R.leggi_rapporto(r)
+
+
+def test_i_testi_si_puliscono_e_gli_eventi_tenuti_hanno_un_tetto():
+    r = _abi2()
+    r["overlay"]["finestre"][0]["exe"] = "a`b[x](http://t.example)"
+    r["registro"]["eventi"] = [copy.deepcopy(r["registro"]["eventi"][0]) for _ in range(500)]
+    ris = R.leggi_rapporto(r)
+    assert "`" not in ris.dati["overlay"]["finestre"][0]["exe"] and "](" not in ris.dati["overlay"]["finestre"][0]["exe"]
+    assert len(ris.dati["registro"]["eventi"]) == R.MAX_EVENTI_TENUTI
+
+
+def test_il_verdetto_porta_il_rapporto_ripulito_e_senza_rapporto_resta_com_era():
+    v = L.leggi_verdetto({"match": 5, "segnali": [], "rapporto": _abi2()})
+    assert v.rapporto is not None and v.rapporto.abi == 2
+    assert L.leggi_verdetto({"match": 5, "segnali": []}).rapporto is None
+    with pytest.raises(ErroreAC) as e:
+        L.leggi_verdetto({"match": 5, "segnali": [], "rapporto": {"versione": 9}})
+    assert e.value.chiave == "ac_rapporto_non_valido"
+
+
+async def test_il_rapporto_si_salva_con_il_verdetto_e_un_rapporto_guasto_non_salva_nulla(repo):  # noqa: F811
+    t, m = await _pronto()
+    await S.inizia_match(m["id"], G_ := 700)
+    with pytest.raises(ErroreAC):
+        await S.registra_verdetto(11, {**_v(PULITO, m), "rapporto": {"versione": 1, "nonce": "no"}}, AMB)
+    assert await repo.verdetti_match(m["id"]) == []
+    esito = await S.registra_verdetto(11, {**_v(PULITO, m), "rapporto": _abi2()}, AMB)
+    riga = esito["verdetto"]
+    assert riga["abi"] == 2 and G_ == 700
+    import json
+    assert json.loads(riga["rapporto"])["copertura"]["torneo_aperto"] is True
+
+
+async def test_registra_rapporto_dice_cosa_manca_e_cosa_e_stato_scartato(repo):  # noqa: F811
+    t, m = await _pronto()
+    await S.inizia_match(m["id"], 700)
+    r = _abi2()
+    del r["smm"]
+    r["extra"] = 1
+    esito = await S.registra_rapporto(11, {"match": m["id"], "versione_client": "1.0", "rapporto": r}, AMB)
+    assert esito["mancanti"] == ("smm",) and esito["scartati"] == 1
+    with pytest.raises(ErroreAC):  # senza rapporto non è una richiesta di rapporto
+        await S.registra_rapporto(11, {"match": m["id"]}, AMB)
+    with pytest.raises(ErroreAC) as e:  # un estraneo al match
+        await S.registra_rapporto(99, {"match": m["id"], "rapporto": _abi2()}, AMB)
+    assert e.value.chiave == "ac_match_non_attivo"
+
+
+# ------------------------------------------------------------------ rotta
+from tests.test_iyokai_ac_api import G as G_API, _auth, _consenso, _match_in_corso, _post, ac, mondo  # noqa: E402,F401
+
+
+async def test_la_rotta_rapporto_salva_rifiuta_il_guasto_e_il_corpo_enorme(ac):  # noqa: F811
+    assert (await ac.client.post("/api/ac/rapporto")).status == 401
+    await _consenso(ac)
+    m = await _match_in_corso(ac)
+    await S.inizia_match(m["id"], G_API)
+    r = await _post(ac, "/api/ac/rapporto", {"match": m["id"], "rapporto": {**_abi2(), "extra": 1}})
+    assert r.status == 200 and await r.json() == {"esito": "pulito", "abi": 2, "mancanti": [], "scartati": 1}
+    r = await _post(ac, "/api/ac/rapporto", {"match": m["id"], "rapporto": {"versione": 1}})
+    assert r.status == 400 and (await r.json())["errore"] == "ac_rapporto_non_valido"
+    grande = await ac.client.post("/api/ac/rapporto", data=b"{" + b" " * (R.MAX_BYTE_RAPPORTO + 10000) + b"}", headers=_auth(ac))
+    assert grande.status == 413
+    assert len(await ac.ac_repo.verdetti_match(m["id"])) == 1

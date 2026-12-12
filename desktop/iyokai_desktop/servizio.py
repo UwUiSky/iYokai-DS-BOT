@@ -27,6 +27,7 @@ from . import integrita
 from .impostazioni import indirizzo_valido
 
 MAX_RISPOSTA = 1024 * 1024
+MAX_RAPPORTO_INVIO = 1024 * 1024  # il rapporto di iYokai AC: il bot ne accetta fino a 1 MB
 MAX_RISPOSTA_INDICE = 4 * 1024 * 1024  # l'indice dei comandi e la wiki: ~1000 comandi (il bot ne tiene la metà)
 TEMPO_MASSIMO = 30
 MAX_ANTEPRIMA = 512 * 1024  # un'immagine d'anteprima di una diretta
@@ -539,6 +540,14 @@ class Servizio:
             raise ErroreServizio("troppe_connessioni" if errore.code == 429 else f"http_{errore.code}", errore.code) from None
         except _ERRORI_RETE:
             raise ErroreServizio("rete_non_raggiungibile") from None
+
+    def ac_rapporto(self, match: int, rapporto: dict, firma: dict, versione_client: str) -> dict:
+        """Il rapporto firmato del servizio iYokai AC: `{esito, abi, mancanti, scartati}`. Errori del bot: `ac_variante_scaduta`, `ac_rapporto_non_valido`…"""
+        corpo = {"match": self._numero(match), "versione_client": str(versione_client)[:20], "rapporto": rapporto,
+                 "firma": {k: str(v)[:200] for k, v in firma.items()}}
+        if len(json.dumps(corpo)) > MAX_RAPPORTO_INVIO:
+            raise ErroreServizio("rapporto_troppo_grande")
+        return self._chiama("POST", "/api/ac/rapporto", corpo=corpo)
 
     def ac_risultato_ufficiale(self, match: int, nome_fonte: str, payload: dict, squadre: dict) -> dict:
         """Il punteggio dalla fonte ufficiale del gioco (es. `cs2_gsi`): `{stato, fonte}`. Corpo al massimo 8 KB."""

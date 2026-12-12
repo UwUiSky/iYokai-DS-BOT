@@ -583,5 +583,11 @@
   "err_spento": "That platform is not active yet.",
   "err_nessun_link": "The platform did not return a link: the clip may not have been published.",
   "err_avvio_fallito": "The platform refused to start the upload.",
-  "err_pubblicazione_fallita": "The platform did not publish the clip."
+  "err_pubblicazione_fallita": "The platform did not publish the clip.",
+  "err_rapporto_troppo_grande": "The iYokai AC report is too big to send.",
+  "err_richiesta_non_valida": "The iYokai AC command is not valid.",
+  "err_rinvio_gia_usato": "The restart can be postponed only once: you already did.",
+  "err_servizio_non_raggiungibile": "The iYokai AC service is not answering: check that it is installed and running.",
+  "err_torneo_chiuso": "The tournament with AC is not open: nothing to do.",
+  "err_errore_servizio": "The iYokai AC service did not run the command."
 }

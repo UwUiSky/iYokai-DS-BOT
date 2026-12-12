@@ -1,0 +1,205 @@
+"""
+core/ac_rapporto_logic.py
+=========================
+Controllo del rapporto di iYokai AC (ABI 1 e ABI 2): solo i campi dichiarati, tipi e tetti di dimensione, testi puliti,
+campi sconosciuti scartati. Un rapporto ABI 1 (senza copertura, registro, PCIe, SMM e overlay) resta valido.
+Funzioni coperte: SPEC D.17 (#179, D164, D187-D190)
+Dipende da: core/iyokai_ac_logic.py (pulisci, ErroreAC)
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass
+
+from core.iyokai_ac_logic import ErroreAC, pulisci
+
+MAX_BYTE_RAPPORTO = 1024 * 1024
+MAX_EVENTI_TENUTI = 300  # del registro si tengono i primi 300 eventi: il resto è nei totali
+ABI_ACCETTATE = (1, 2)
+# Le sezioni che un rapporto ABI 2 deve avere: se mancano, chi le toglie non la passa liscia (le legge il punteggio).
+SEZIONI_ABI2 = ("copertura", "registro", "pcie", "smm", "overlay")
+ERRORE = "ac_rapporto_non_valido"
+
+_HEX64 = re.compile(r"[0-9a-f]{64}")
+_NONCE = _HEX64
+_NOME_SEGNALE = re.compile(r"[a-z0-9_]{1,64}")
+
+# Tipi dei campi: "b" bool, "u" intero senza segno, "i" intero con segno, "s<N>" testo, "h" SHA-256 esadecimale.
+# Un `?` davanti = può essere null. Un dizionario = oggetto, ("l", massimo, voce) = elenco, ("sig",) = nomi di segnali.
+_SEGNALI = ("sig",)
+_SPEC_SISTEMA = {"ci_opzioni": "?u", "dma_kernel": "?b", "secure_boot": "?b", "setup_mode": "?b", "debugger_kernel": "b",
+                 "driver_avvio": "u"}
+_SPEC = {
+    "versione": "u", "nonce": "h", "ora_unix": "u",
+    "driver": {"versione": "s20", "abi": "u", "variante": "?h"},  # variante: SHA-256 dei file di questo scaricamento (D172)
+    "sistema": ("?", _SPEC_SISTEMA),
+    "copertura": {"torneo_aperto": "b", "tipo_avvio": "?u", "caricato_dopo_secondi": "?u", "partito_con_windows": "b",
+                  "riavvio_necessario": "b", "rinvii": "u"},
+    "registro": {
+        "attivo": "b", "processi": "b", "immagini": "b", "moduli_all_avvio": "b", "avvio_unix": "?u", "totale": "u",
+        "sovrascritti_driver": "u", "mancanti": "u", "immagini_non_registrate": "u", "omessi_nel_rapporto": "u",
+        "primo_evento_ms": "?u",
+        "eventi": ("l", 1500, {"t_ms": "u", "tipo": "s24", "pid": "u", "padre": "u", "dimensione": "u", "kernel": "b",
+                               "percorso": "?s260"}),
+    },
+    "integrita": ("?", {"protezione_attiva": "b", "ob_stato": "i", "aperture_processo_ridotte": "u",
+                        "aperture_thread_ridotte": "u", "ultimo_pid": "u"}),
+    "firmware": ("?", {
+        "smbios_sha256": "?h", "smbios_lunghezza": "u", "smbios_utente_sha256": "?h", "smbios_coerente": "?b",
+        "dmar": "b", "dmar_flag": "u", "ivrs": "b", "ivrs_info": "u", "acpi_totale": "u",
+        "acpi": ("l", 64, {"firma": "s4", "lunghezza": "u", "sha256": "?h", "doppia": "b"}),
+    }),
+    "pci": ("l", 256, {"bus": "u", "dispositivo": "u", "funzione": "u", "ven": "u", "dev": "u", "sub_ven": "u",
+                       "sub_dev": "u", "classe": "u", "rev": "u", "driver": "b", "problema": "?u", "hwid": "s200",
+                       "segnali": _SEGNALI}),
+    "pci_totale": "u", "pci_letto": "b",
+    "pcie": ("l", 128, {"bus": "u", "dispositivo": "u", "funzione": "u", "tipo_porta": "u", "velocita": "u",
+                        "velocita_max": "u", "larghezza": "u", "larghezza_max": "u", "spazio_esteso": "b",
+                        "capacita_estese": ("l", 64, "u"), "funzione_windows": "s20", "segnali": _SEGNALI}),
+    "sonde_accese": "b",
+    "sonde": ("l", 128, {"bus": "u", "dispositivo": "u", "funzione": "u", "eseguita": "b", "flag": "u", "bar_letti": "u",
+                         "latenza": ("l", 3, "u"), "bar_parole": ("l", 6, ("l", 16, "u"))}),
+    "smm": {
+        "letto": "b", "fuori_torneo": "b",
+        "cpu": {"produttore": "s8", "famiglia": "u", "modello": "u", "hypervisor": "b", "core": "u"},
+        "smi": {"contatore_valido": "b", "con_contatore_prestazioni": "b", "contatore_occupato": "b", "totale_viste": "u",
+                "media_al_secondo_x1000": "u", "massimo_al_secondo_x1000": "u", "deviazione_x1000": "u",
+                "coefficiente_x1000": "u", "intervalli": "u", "intervalli_con_smi": "u", "contatore_azzerato": "u",
+                "regolare": "b", "letture": "u", "letture_fallite": "u"},
+        "buchi": {"misure": "u", "misure_fallite": "u", "core_validi": "u", "globali_ultima": "u", "globali_totali": "u",
+                  "lunghezza_max_us": "u", "lunghezza_tot_us": "u", "tsc_khz": "u"},
+        "registri": {"msr_letti": "u", "boot_guard": "u", "smm_feature_control": "u", "smrr_mask": "u", "amd_hwcr": "u",
+                     "host_smramc": "?u", "bios_cntl": "?u", "smi_en": "?u", "pm_base": "u",
+                     "protezioni": ("l", 32, "s40")},
+    },
+    "wsmt": {"presente": "b", "buffer_fissi": "b", "puntatori_annidati": "b", "risorse_di_sistema": "b"},
+    "device_guard": {"letto": "b", "vbs": "i", "hvci": "b", "secure_launch": "b", "smm_misurata": "b"},
+    "privilegio_uefi": ("l", 32, {"pid": "u", "nome": "s64", "percorso": "s260", "di_windows": "b"}),
+    "privilegio_uefi_totale": "u",
+    "uefi": {"letto": "b", "totale": "u", "cambi_nella_sessione": "u", "nuove_dopo_l_avvio": "u", "troncato": "b",
+             "variabili": ("l", 256, {"guid": "s40", "nome": "s128", "nuova": "b"})},
+    "overlay": {
+        "letto": "b", "fuori_torneo": "b", "dati_letti": "b", "dati_sha256": "?h", "righe_scartate": "u", "gioco_pid": "u",
+        "gioco_con_finestra": "b", "giri": "u", "scansioni": "u", "scansioni_fallite": "u", "oggetti_non_apribili": "u",
+        "pipe_presenti": "u", "finestre_scartate": "u",
+        "finestre": ("l", 64, {"pid": "u", "exe": "s64", "classe": "s64", "affinita": "u", "copertura_percento": "u",
+                               "esclusa_dalla_cattura": "b", "trasparente": "b", "in_primo_piano": "b",
+                               "programma_noto": "b", "viste": "u", "primo_ms": "u", "ultimo_ms": "u"}),
+        "oggetti": ("l", 64, {"overlay": "s64", "oggetto": "s64", "tipo": "u", "apribile": "b",
+                              "proprietari": ("l", 16, {"pid": "u", "exe": "s64", "estraneo": "b"})}),
+    },
+    "moduli": ("l", 512, {"percorso": "s260", "dimensione": "u", "sha256": "?h", "vulnerabile_noto": "b"}),
+    "moduli_totale": "u",
+    "elenco": {"stato": "s32", "data": "?s10", "sha256": "?h"},
+    "segnali": _SEGNALI,
+}
+
+
+@dataclass(frozen=True)
+class RapportoAC:
+    abi: int
+    dati: dict          # il rapporto ripulito: solo campi noti
+    scartati: int       # quanti campi sconosciuti sono stati tolti
+    mancanti: tuple     # sezioni che un rapporto ABI 2 doveva avere e non ha
+
+
+class _Conto:
+    scartati = 0
+
+
+def _errore() -> ErroreAC:
+    return ErroreAC(ERRORE)
+
+
+def _foglia(tipo: str, valore):
+    if tipo.startswith("?"):
+        if valore is None:
+            return None
+        tipo = tipo[1:]
+    if tipo == "b":
+        if not isinstance(valore, bool):
+            raise _errore()
+        return valore
+    if tipo in ("u", "i"):
+        minimo = 0 if tipo == "u" else -(2**63)
+        if isinstance(valore, bool) or not isinstance(valore, int) or not minimo <= valore < 2**64:
+            raise _errore()
+        return valore
+    if tipo == "h":
+        if not isinstance(valore, str) or not _HEX64.fullmatch(valore):
+            raise _errore()
+        return valore
+    if tipo.startswith("s"):
+        if not isinstance(valore, str):
+            raise _errore()
+        return pulisci(valore, int(tipo[1:]))
+    raise ValueError(f"tipo sconosciuto: {tipo}")
+
+
+def _pulisci_valore(spec, valore, conto: _Conto):
+    if isinstance(spec, str):
+        return _foglia(spec, valore)
+    if isinstance(spec, dict):
+        return _oggetto(spec, valore, conto)
+    if spec == _SEGNALI:
+        if not isinstance(valore, list) or len(valore) > 64:
+            raise _errore()
+        nomi = []
+        for nome in valore:
+            if not isinstance(nome, str) or not _NOME_SEGNALE.fullmatch(nome):
+                raise _errore()
+            nomi.append(nome)
+        return nomi
+    if spec[0] == "?":
+        return None if valore is None else _pulisci_valore(spec[1], valore, conto)
+    _, massimo, voce = spec
+    if not isinstance(valore, list) or len(valore) > massimo:
+        raise _errore()
+    return [_pulisci_valore(voce, v, conto) for v in valore]
+
+
+def _oggetto(spec: dict, valore, conto: _Conto) -> dict:
+    if not isinstance(valore, dict):
+        raise _errore()
+    pulito = {}
+    for chiave, v in valore.items():
+        if chiave not in spec:
+            conto.scartati += 1
+            continue
+        pulito[chiave] = _pulisci_valore(spec[chiave], v, conto)
+    return pulito
+
+
+def variante_del_rapporto(rapporto: RapportoAC | None) -> str | None:
+    """L'impronta della variante dichiarata dal programma, se c'è."""
+    return None if rapporto is None else (rapporto.dati.get("driver") or {}).get("variante")
+
+
+def leggi_rapporto(dati: object) -> RapportoAC:
+    """
+    Il rapporto che arriva dal programma, ripulito. Solleva `ErroreAC("ac_rapporto_non_valido")` se: non è un oggetto,
+    è oltre 1 MB, la versione non è 1, il nonce non è di 64 caratteri esadecimali, l'ABI non è 1 o 2, un campo noto ha il
+    tipo sbagliato o un elenco supera il suo tetto. I campi sconosciuti si scartano (e si contano).
+    """
+    if not isinstance(dati, dict):
+        raise _errore()
+    try:
+        grezzo = json.dumps(dati, ensure_ascii=False, separators=(",", ":"))
+    except (TypeError, ValueError):
+        raise _errore() from None
+    if len(grezzo.encode("utf-8")) > MAX_BYTE_RAPPORTO:
+        raise _errore()
+    conto = _Conto()
+    pulito = _oggetto(_SPEC, dati, conto)
+    if pulito.get("versione") != 1 or not _NONCE.fullmatch(pulito.get("nonce", "")):
+        raise _errore()
+    abi = (pulito.get("driver") or {}).get("abi")
+    if abi not in ABI_ACCETTATE:
+        raise _errore()
+    registro = pulito.get("registro")
+    if registro and len(registro.get("eventi", [])) > MAX_EVENTI_TENUTI:
+        registro["eventi"] = registro["eventi"][:MAX_EVENTI_TENUTI]
+    mancanti = tuple(s for s in SEZIONI_ABI2 if s not in pulito) if abi >= 2 else ()
+    return RapportoAC(abi=abi, dati=pulito, scartati=conto.scartati, mancanti=mancanti)
