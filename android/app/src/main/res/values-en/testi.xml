@@ -3,4 +3,16 @@
     <string name="app_nome">iYokai</string>
     <string name="benvenuto_titolo">iYokai on your phone</string>
     <string name="benvenuto_testo">Link this phone to your Discord account to use the streamer hub, clips, notifications and tournaments.</string>
+    <string name="collega_avvia">Link this phone</string>
+    <string name="collega_riprova">Try again</string>
+    <string name="collega_annulla">Cancel</string>
+    <string name="collega_istruzioni">On Discord, type /desktop collega and enter this code:</string>
+    <string name="collega_scade">The code is still valid for %1$d:%2$02d</string>
+    <string name="collega_troppi">You already have 2 phones linked. Remove one with /desktop dispositivi: this code stays valid.</string>
+    <string name="collega_errore_scaduto">The code has expired. Ask for a new one.</string>
+    <string name="errore_rete">I cannot reach iYokai. Check your connection.</string>
+    <string name="errore_troppe_richieste">Too many attempts. Wait a minute and try again.</string>
+    <string name="errore_servizio">iYokai is not answering well right now. Try again soon.</string>
+    <string name="collegato_titolo">Phone linked</string>
+    <string name="scollega">Unlink this phone</string>
 </resources>

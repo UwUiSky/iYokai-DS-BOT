@@ -3,4 +3,16 @@
     <string name="app_nome">iYokai</string>
     <string name="benvenuto_titolo">iYokai sul telefono</string>
     <string name="benvenuto_testo">Collega il telefono al tuo account Discord per usare l\'hub degli streamer, le clip, le notifiche e i tornei.</string>
+    <string name="collega_avvia">Collega questo telefono</string>
+    <string name="collega_riprova">Riprova</string>
+    <string name="collega_annulla">Annulla</string>
+    <string name="collega_istruzioni">Su Discord scrivi /desktop collega e inserisci questo codice:</string>
+    <string name="collega_scade">Il codice vale ancora %1$d:%2$02d</string>
+    <string name="collega_troppi">Hai già 2 telefoni collegati. Toglierne uno con /desktop dispositivi: questo codice resta valido.</string>
+    <string name="collega_errore_scaduto">Il codice è scaduto. Chiedine uno nuovo.</string>
+    <string name="errore_rete">Non riesco a raggiungere iYokai. Controlla la connessione.</string>
+    <string name="errore_troppe_richieste">Troppi tentativi. Aspetta un minuto e riprova.</string>
+    <string name="errore_servizio">iYokai non risponde bene in questo momento. Riprova tra poco.</string>
+    <string name="collegato_titolo">Telefono collegato</string>
+    <string name="scollega">Scollega questo telefono</string>
 </resources>
