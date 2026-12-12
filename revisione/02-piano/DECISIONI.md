@@ -2395,3 +2395,16 @@ con le sue opzioni (`DSK-COMANDI`).
   memoria in ingresso per porta). Elenchi di firmware e ID solo come aiuto in più.
 - In laboratorio prima la ricerca alla cieca (lo scanner trova da solo il dispositivo falso), poi il confronto.
   Misure a scheda ferma e a scheda attiva (controllo lanciato dal secondo PC). Niente giochi aperti.
+
+## D193 — App Android in Kotlin con Jetpack Compose (completa D180), 12/12/2026, scelta consigliata dall'orchestratore
+- L'app Android è **nativa**: Kotlin + Jetpack Compose, cartella `android/`, costruita con Gradle (SDK e Gradle raggiungibili
+  dalla macchina di sviluppo). Niente Python sul telefono: le funzioni passano dalla stessa API del Desktop (`core/desktop_api.py`)
+  con `piattaforma = android`.
+- Le funzioni che hanno senso solo su Windows (AC, clip dallo schermo del PC, Rich Presence) **rifiutano** i token Android sul server.
+- APK firmato con una chiave di rilascio fuori dal repository (solo segnaposto negli esempi). Distribuzione dal sito; il Play Store più avanti.
+- Da avvisare l'owner: si può cambiare (Flutter, o Python con Briefcase) prima che il lavoro sia avanzato.
+
+## D194 — Avvio del driver AC durante il torneo: avvio di sistema e scadenza (corregge D188), 12/12/2026, scelta dell'orchestratore
+- Durante il torneo il driver va ad **avvio di sistema (StartType 1)**, non di boot (0): parte comunque prima di ogni processo utente,
+  e se fallisce il PC si recupera dalla Modalità provvisoria.
+- Il torneo **scade da solo dopo 72 ore**: se il Desktop non manda «AVVIO chiudi», il servizio rimette il driver su richiesta.

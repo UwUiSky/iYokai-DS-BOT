@@ -42,7 +42,7 @@ all'ultima riga di `.claude/memoria/orchestratore.md`. Le decisioni sono in `rev
 - **NS1** (#94, dev-utilita): bot NSFW al lancio con verifica dell'età sul sito e selfie dove la legge lo chiede
   (D186). Servizio di verifica esterno da scegliere: proporre 2-3 opzioni all'owner prima di scrivere il codice.
 
-## Giro 3
+## Giro 3 (partito il 12/12: AC2 in wt-ac2, AN1 in wt-an1)
 - **AC2**: lato server dell'AC (profili di riferimento per modello e BIOS, punteggio, avvisi nello storico per lo
   staff, ban globale solo con conferma dello staff iYokai, D190 §8), varianti per torneo (D172, D187).
 - **AN1** (#183, dev-web): app Android, senza AC, tetto 2 telefoni (D179, D180).
