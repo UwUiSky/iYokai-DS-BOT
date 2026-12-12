@@ -1,10 +1,10 @@
 # Memoria di dev-web
 
 ## Aggiornata
-07/12/2026 · ramo `feat/ac-disegno-2` (AC1, #179, D187-D192, copia `/home/user/wt-ac1`, db `iyokai_wac1`, migrazioni 1025-1029 libere, nessuna usata) · voci 1-4 fatte.
+07/12/2026 · ramo `feat/ac-disegno-2` (AC1, #179, D187-D192, copia `/home/user/wt-ac1`, db `iyokai_wac1`, migrazioni 1025-1029 libere, nessuna usata) · voci 1-5 fatte (AC1 completa lato driver e servizio).
 
 ## In corso
-AC1 (`.claude/schede/AC1_driver_servizio.md`): 5 voci, fatte 1-4. Prossimo: voce 5 overlay (`servizio/overlay.c`, dati in `servizio/dati/overlay_noti.txt`, comando `GIOCO <pid>`). Il campionatore (`servizio/campionatore.c`) è il filo dove agganciare SMM e overlay.
+AC1 (`.claude/schede/AC1_driver_servizio.md`): 5 voci su 5 fatte e pubblicate. Prossimo passo: client della pipe `iyokai-ac` nel Desktop (`desktop/iyokai_desktop/ac_avvio.py`: AVVIO apri/chiudi, RIAVVIO ora/attesa/rimanda, SONDE accendi, GIOCO <pid>, RAPPORTO) con avviso «Riavvia ora»/5 minuti; poi le prove su Windows (VERIFICA_SICUREZZA 9.1-9.5) e lo smoke da fare.
 Ogni voce: codice C + test statici in `ac_driver/tests` + sezione in `docs/VERIFICA_SICUREZZA.md` §9 + riga in `PROGETTO.md` + commit + `git push -u origin feat/ac-disegno-2`.
 
 ## Fatto
@@ -12,6 +12,7 @@ Ogni voce: codice C + test statici in `ac_driver/tests` + sezione in `docs/VERIF
 - AC1 voce 2: `driver/registro.c` (anello 1024 fissi + 1024 circolari, callback processi/immagini che osservano soltanto, moduli all'avvio), `GET_EVENTS` (per numero d'ordine), servizio `eventi.c` + `campionatore.c`, percorsi con `\Users\*\`. Test `test_ac_registro.py` (compila e lancia davvero `registro.c` con lo stub), `test_ac_sintassi.py`.
 - AC1 voce 3: `PCI_EXT` (4 KB per funzione, `pci.c`) e `PCI_PROBE` (`driver/sonda.c`: BAR in sola lettura, Latency Timer 0x0D scritto e ripristinato, solo senza driver/D0/endpoint), servizio `pcie_analisi.c` (pura, provata con gcc) + `pcie.c` (porta sopra, funzione presente con SetupAPI, comando `SONDE accendi|spegni`, solo a torneo aperto). Test `test_ac_pcie.py`.
 - AC1 voce 4: `driver/smm.c` (`GET_SMM`: SMI per core, MSR dopo CPUID in `__try`, chipset Intel via HAL, SMI_EN; `SMM_SAMPLE`: DPC su ogni core che leggono il TSC nella stessa finestra), servizio `smm_analisi.c` (pura: SMI/s, regolarità, buchi globali, protezioni) + `smm.c` (filo a torneo aperto, WSMT, WMI Win32_DeviceGuard, token dei processi con privilegio UEFI, nomi variabili UEFI). Test `test_ac_smm.py`.
+- AC1 voce 5: `servizio/overlay.c` (finestre sopra il gioco con `GetWindowDisplayAffinity`, handle sugli oggetti degli overlay via tabella `SystemExtendedHandleInformation`, comando `GIOCO <pid>`), `overlay_analisi.c` pura, dati in `servizio/dati/overlay_noti.txt` (modelli provvisori). Test `test_ac_overlay.py`.
 - Prima: DK3 (#181 dispositivi, flag incolla, clip esterna), P5/DK1/WB1, TC (#108 tornei), AC backend (0995-0997), CL1/CL3, IC, AG, DK0-DK2, TM: pubblicati, smoke da fare (prove in VERIFICA_LIVE: WEB-PLAUS, DSK-CACCIA, DSK-DISPOSITIVI, AC-TORNEO, DSK-TORNEI, DSK-AGGIORNA).
 
 ## Cose imparate
@@ -33,6 +34,7 @@ Ogni voce: codice C + test statici in `ac_driver/tests` + sezione in `docs/VERIF
 ## Aperto
 - AC1 voce 3: sonde a tempi casuali e ripetute (DMA_COERENZA 7.3), VPD/ROM, funzioni virtuali, errori IOMMU e AER della porta (7.4) non fatti; il confronto con il profilo del blocco Xilinx (7.1) richiede dati da laboratorio. Il Desktop non manda ancora `SONDE accendi`.
 - AC1 voce 4: soglie SMM provvisorie (serve il confronto con PC uguali, FIRMWARE_SMM 6); non fatti: timer ACPI/HPET come seconda sorgente del TSC, APERF/MPERF, SMBIOS tipo 0 contro elenco BIOS, quote TPM e log TCG (2.4), FLOCKDN/PR0-4 della SPI (servono MMIO), registri SMI della FCH AMD, emulazione legacy 0x60/0x64.
+- AC1 voce 5: non fatti il fotogramma del buffer dell'overlay, il tasto dell'overlay dalle impostazioni di Discord, le vie di cattura (PrintWindow, DWM); i nomi degli oggetti nel file dei dati vanno confermati in laboratorio.
 - AC1: Desktop senza client della pipe `iyokai-ac` (pulsante, avviso «Riavvia ora»/5 minuti, invio rapporto); il servizio ha già i comandi. Il gruppo di avvio del driver è da provare su Windows 10/11 (VERIFICA_SICUREZZA 9.1).
 - DK3: nessuna rotta per collegare account YouTube/X (`clip_esterna.http_reale` non provata); testo del parametro `numero` di `/owner desktop licenza` ancora «Quanti dispositivi».
 - P5: canali spenti dell'AI (`web_panel_ai.py:54`) perdono la scelta oltre la 200ª. `test_repository_callers` (`export_events`) e `test_forget_user` (automod) falliscono già su main.

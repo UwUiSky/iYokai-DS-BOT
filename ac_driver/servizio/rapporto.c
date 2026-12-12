@@ -479,6 +479,16 @@ static void IyacScriviSmm(IYAC_JSON *j, IYAC_SEGNALI *global)
     for (i = 0; i < n; i++) IyacSegnale(global, nomi[i]);
 }
 
+/* Overlay nascosti (D188). */
+static void IyacScriviOverlay(IYAC_JSON *j, IYAC_SEGNALI *global)
+{
+    const char *nomi[IYAC_OVERLAY_SEGNALI_MAX];
+    int n = 0, i;
+
+    IyacOverlayScrivi(j, nomi, &n, IYAC_OVERLAY_SEGNALI_MAX);
+    for (i = 0; i < n; i++) IyacSegnale(global, nomi[i]);
+}
+
 static void IyacScriviIntegrita(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *global)
 {
     IYAC_INTEGRITY_OUT in;
@@ -535,6 +545,7 @@ BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *no
     IyacScriviPciTutti(out, d, e, &global);
     IyacScriviPcie(out, d, &global);
     IyacScriviSmm(out, &global);
+    IyacScriviOverlay(out, &global);
     IyacScriviModuli(out, d, e, &global);
 
     IyacJsonKey(out, "elenco");

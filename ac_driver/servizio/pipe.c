@@ -14,6 +14,7 @@
  *   AVVIO apri | AVVIO chiudi  -> {"avvio":"ok"|"errore",...}: driver con Windows finché il torneo è aperto (D188)
  *   RIAVVIO ora|attesa|rimanda -> {"riavvio":"ok"|"errore",...}: riavvio con avviso, rimandabile una volta
  *   SONDE accendi | SONDE spegni -> {"sonde":"ok"|"rifiutato"}: sonde sui dispositivi senza driver, solo a torneo aperto (D190)
+ *   GIOCO <pid>               -> {"gioco":"ok"}: il processo del gioco, per l'inventario degli overlay (0 = nessuno)
  *   FINE                       -> OK, poi la sessione si chiude e il driver si scarica
  */
 #include "iyac_servizio.h"
@@ -128,6 +129,19 @@ static BOOL IyacGestisci(IYAC_CONTESTO *c, const char *req, size_t len, IYAC_JSO
         BOOL apri = IyacComando(req, len, "AVVIO apri");
         DWORD errore = IyacAvvioImposta(apri) ? 0 : GetLastError();
         IyacRispostaAvvio(c, out, "avvio", errore);
+        return TRUE;
+    }
+
+    if (len >= 7 && len <= 16 && memcmp(req, "GIOCO ", 6) == 0) {
+        DWORD pid = 0;
+        size_t i;
+        for (i = 6; i < len; i++) {
+            if (req[i] < '0' || req[i] > '9') return FALSE;
+            pid = pid * 10u + (DWORD)(req[i] - '0');
+            if (pid > 0x3FFFFFFFu) return FALSE;
+        }
+        IyacOverlayImpostaGioco(pid);
+        IyacJsonRaw(out, "{\"gioco\":\"ok\"}");
         return TRUE;
     }
 

@@ -210,3 +210,22 @@ valore «letto» ma impossibile è un problema da aprire con il suo test.
       con `Set-UefiVariable` e vederla comparire come `nuova` e come `cambiata` nel rapporto.
 - [ ] Fuori dal torneo (`TorneoAperto = 0`) il filo non chiama il driver e il rapporto dice `fuori_torneo`.
 
+### 9.5 Overlay nascosti (D188)
+
+- [ ] I modelli di `servizio/dati/overlay_noti.txt` sono PROVVISORI: con Discord, Steam, NVIDIA, Medal, Game Bar,
+      Overwolf e AMD in gioco, elencare con `WinObj`/`handle64` i nomi veri degli oggetti (sezioni, eventi, mutex, pipe)
+      e correggere il file. Ogni modello deve trovare l'oggetto e nessun altro.
+- [ ] Overlay veri a riposo: nessun `overlay_toccato_da_estraneo`, nessun `finestra_esclusa_dalla_cattura_sul_gioco`
+      e nessun `finestra_trasparente_sul_gioco_non_nota` (Game Bar e Medal usano `WDA_EXCLUDEFROMCAPTURE` per le
+      loro finestre: se compare, decidere se sono da tenere come `finestra_esclusa_dalla_cattura`, segnale debole).
+- [ ] Programma di prova con una finestra trasparente a tutto schermo e `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)`:
+      compare `finestra_esclusa_dalla_cattura_sul_gioco`. Con la finestra fuori dall'area del gioco compare il segnale debole.
+- [ ] Programma di prova che apre lo stesso oggetto condiviso dell'overlay: compare `overlay_toccato_da_estraneo` con il
+      suo `pid`; il processo dell'overlay e il gioco non compaiono come estranei.
+- [ ] `NtQuerySystemInformation(64)` dal servizio (LocalSystem) restituisce gli indirizzi degli oggetti anche su
+      Windows 11 24H2; se sono azzerati il rapporto dice `overlay_handle_non_letti` e va cercata un'altra via.
+- [ ] Nessun titolo di finestra e nessun contenuto di processo nel rapporto (solo nome del file, classe, pid); nessun
+      percorso con il nome utente. Il tempo di un giro di inventario resta sotto 50 ms con 300 finestre aperte, la
+      lettura della tabella degli handle sotto 1 secondo e senza picchi di memoria oltre 100 MB.
+- [ ] Fuori dal torneo il campionatore non guarda finestre né handle (`fuori_torneo`).
+

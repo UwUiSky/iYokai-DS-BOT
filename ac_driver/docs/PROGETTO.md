@@ -209,6 +209,20 @@ utente: se le due impronte differiscono qualcuno sta falsando una delle due vist
 - Limite onesto: `SMI_EN` si legge solo dove la base ACPI sta nel registro 0x40 di LPC; sui chipset più recenti il
   campo manca e il rapporto dice `smi_en` nullo.
 
+### 3.10 Overlay nascosti (D188, solo servizio)
+
+- `servizio/overlay.c` (giri del campionatore, solo a torneo aperto): `EnumWindows` sulle finestre visibili di altri
+  processi, non nascoste (DWM cloaked), con `GetWindowDisplayAffinity`, stile a strati e trasparente, primo piano e
+  quanto coprono il gioco (il suo pid arriva con il comando `GIOCO <pid>`; senza gioco si usa lo schermo principale).
+  Si tengono solo le finestre escluse dalla cattura e quelle trasparenti che coprono metà del gioco. Titoli mai letti.
+- Ogni 30 secondi: nelle cartelle `\BaseNamedObjects` e `\Sessions\<n>\BaseNamedObjects` si cercano sezioni, eventi e
+  mutex che corrispondono ai modelli del file `dati/overlay_noti.txt`; li si apre senza permessi (serve solo il loro
+  indirizzo, letto dal nostro handle nella tabella `SystemExtendedHandleInformation`) e si elencano gli altri processi
+  con un handle sullo stesso oggetto. Non si apre nessun processo altrui oltre al nome del file. È estraneo chi non è
+  né un programma dello stesso overlay né il gioco. Le pipe si vedono solo come presenti.
+- I nomi degli overlay stanno solo nel file dei dati (con il suo SHA-256 nel rapporto). Fotogrammi dell'overlay e
+  tasto dell'overlay (punti 3 e 4 di COPERTURA_E_OVERLAY.md 2.2) non sono in questa voce.
+
 ## 4. Servizio
 
 ### 4.1 Pipe

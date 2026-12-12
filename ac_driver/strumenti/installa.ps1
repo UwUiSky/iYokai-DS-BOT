@@ -39,6 +39,11 @@ New-Item -ItemType Directory -Force -Path $destinazione | Out-Null
 & icacls.exe $destinazione /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "icacls non riuscito" }
 Copy-Item -LiteralPath $servizio -Destination $destinazione -Force
+# Dati degli overlay noti (dati\overlay_noti.txt): il servizio li legge accanto al proprio eseguibile.
+$datiOrigine = Join-Path $Sorgente 'dati'
+if (Test-Path -LiteralPath $datiOrigine -PathType Container) {
+    Copy-Item -LiteralPath $datiOrigine -Destination $destinazione -Recurse -Force
+}
 
 # Il driver sta in System32\drivers (solo SYSTEM e amministratori scrivono): e' il posto da cui un driver di avvio si carica.
 $driverDest = Join-Path $env:SystemRoot 'System32\drivers\iyac.sys'

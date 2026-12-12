@@ -194,6 +194,14 @@ void IyacSmmFerma(void);
 void IyacSmmSegnale(const char **segnali, int *n, int max, const char *nome);
 void IyacSmmScrivi(IYAC_JSON *j, const char **segnali, int *nSegnali, int maxSegnali);
 
+/* ---- overlay.c: finestre sopra il gioco e handle sugli oggetti degli overlay (D188) ---- */
+#define IYAC_OVERLAY_SEGNALI_MAX 16
+
+void IyacOverlayImpostaGioco(DWORD pid);               /* comando GIOCO <pid> dal Desktop (0 = nessun gioco) */
+void IyacOverlayCampiona(void);                        /* un giro del campionatore, solo a torneo aperto */
+void IyacOverlayScrivi(IYAC_JSON *j, const char **segnali, int *n, int max);
+void IyacOverlayLibera(void);
+
 /* ---- campionatore.c: un filo che ogni pochi secondi aggiorna ciò che si deve seguire nel tempo ---- */
 #define IYAC_CAMPIONE_MS 5000u
 

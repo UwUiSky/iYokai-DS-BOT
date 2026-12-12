@@ -73,6 +73,7 @@ static void IyacSessioneChiudi(IYAC_CONTESTO *c)
     IyacSmmFerma();
     IyacCampionatoreFerma();
     IyacEventiLibera();
+    IyacOverlayLibera();
     IyacDriverFerma(&c->driver);
     IyacFirmaChiudi(&c->firma);
     IyacElencoLibera(&c->elenco);

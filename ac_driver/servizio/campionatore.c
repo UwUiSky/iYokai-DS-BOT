@@ -22,6 +22,7 @@ static DWORD WINAPI IyacCampionatoreFilo(LPVOID parametro)
             break;   /* fermato (o evento non valido): si esce */
         }
         IyacEventiAggiorna(g_driver);
+        IyacOverlayCampiona();
     }
     return 0;
 }
