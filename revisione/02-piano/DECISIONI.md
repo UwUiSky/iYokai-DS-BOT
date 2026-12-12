@@ -2408,3 +2408,15 @@ con le sue opzioni (`DSK-COMANDI`).
 - Durante il torneo il driver va ad **avvio di sistema (StartType 1)**, non di boot (0): parte comunque prima di ogni processo utente,
   e se fallisce il PC si recupera dalla Modalità provvisoria.
 - Il torneo **scade da solo dopo 72 ore**: se il Desktop non manda «AVVIO chiudi», il servizio rimette il driver su richiesta.
+
+## D195 — Bot NSFW: dichiarazione della data di nascita, una volta sola (completa D186, NF-20), 12/12/2026, scelta dell'owner
+- Per ora niente servizi a pagamento: il bot NSFW non porta entrate. Sul sito del bot, dopo l'accesso con Discord, la persona
+  **inserisce la data di nascita** e conferma che è vera (testo chiaro: dichiarare il falso è responsabilità sua).
+- La data si registra **una volta sola** e **non si può più cambiare** dall'utente. Si tengono anche il momento della dichiarazione
+  e la versione del testo accettato, come prova. Chi risulta minorenne è bloccato e non può riprovare con un'altra data.
+- Correzione solo dallo staff iYokai, su richiesta con prova, e sempre registrata.
+- Un account segnalato come minorenne (dallo staff di un server o da iYokai) viene bloccato subito nel bot NSFW.
+- Resta il flag età dei canali di Discord. Quando Discord darà la sua verifica dell'età alle app, il bot si appoggia a quella.
+- Nota dell'orchestratore (detta all'owner): nel Regno Unito, nell'UE (DSA), in Italia (AGCOM) e in vari stati USA la legge
+  chiede una verifica vera per i contenuti per adulti e la sola dichiarazione non toglie la responsabilità al servizio. Si
+  rivede (D184-D186, verifica gratuita con app europea, wallet, NFC) se arriva una richiesta o il bot cresce.
