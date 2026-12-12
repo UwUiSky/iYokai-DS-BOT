@@ -2,7 +2,7 @@
 
 Generated automatically by `scripts/generate_command_list.py` on 2026-12-06 12:02 UTC from the REAL command tree. English names and descriptions are the ones Discord shows to users with the client in English (`locales/en-US/comandi.json`); the base names in the code are Italian. Regenerate after every commit that adds, removes or renames a command.
 
-**Total: 1227 commands in 62 categories.**
+**Total: 1228 commands in 62 categories.**
 
 ## Admin: AI
 
@@ -781,6 +781,7 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-12-06 12:0
 - **`/nsfw-admin autopost`** — Posts automatically in an age-restricted channel.
 - **`/nsfw-admin autopost-stop`** — Stops automatic posting (empty: all of them).
 - **`/nsfw-admin enable`** — Turns the NSFW instance on or off in this server.
+- **`/nsfw-admin report-minor`** — Reports an account as a minor: it is blocked in the NSFW bot right away.
 - **`/nsfw-admin status`** — Shows the NSFW settings of this server.
 - **`/nsfw-admin tag-add`** — Adds a tag to the server allowlist.
 - **`/nsfw-admin tag-remove`** — Removes a tag from the server allowlist.

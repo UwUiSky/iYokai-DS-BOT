@@ -56,14 +56,21 @@ async def test_ogni_comando_chiede_la_dichiarazione(dich):
     await bot.carica_cog()
     try:
         cog, comandi = await _foglie(bot)
-        assert len(comandi) >= 7
+        assert len(comandi) >= 8
         for comando in comandi:
+            i = _interazione(10)
+            i.command = comando
+            if comando.name == "segnala-minorenne":
+                assert await comando._check_can_run(i)  # proteggere un minorenne non chiede l'età
+                continue
             with pytest.raises(AccessoNegato) as errore:
-                await comando._check_can_run(_interazione(10))
+                await comando._check_can_run(i)
             assert "https://p.test/nsfw-eta" in str(errore.value), comando.qualified_name
         await eta.dichiara(10, "1990-05-01", True, OGGI)
         for comando in comandi:
-            assert await comando._check_can_run(_interazione(10)), comando.qualified_name
+            i = _interazione(10)
+            i.command = comando
+            assert await comando._check_can_run(i), comando.qualified_name
     finally:
         await bot.close()
 
@@ -144,3 +151,53 @@ async def test_autopost_di_chi_e_bloccato_si_toglie_subito(repo, dich):
     [voce] = await repo.autopost_scaduti(10)
     assert await worker.esegui_uno(bot, voce, lambda _l: None, datetime.now(timezone.utc)) == "tolto"
     assert await repo.elenco_autopost(GUILD) == [] and canale.send.await_count == 0
+
+
+# ---------------------------------------------------------------- segnalazione di un minorenne
+def _staff(user_id=77, gestisci=True):
+    i = _interazione(user_id)
+    i.user.guild_permissions = discord.Permissions(manage_guild=gestisci)
+    i.command = SimpleNamespace(name="segnala-minorenne")
+    return i
+
+
+def _membro(user_id, bot=False):
+    return SimpleNamespace(id=user_id, bot=bot, display_name="Ann `x` *y*")
+
+
+async def test_segnala_minorenne_blocca_subito_chi_lo_segnala_non_ha_bisogno_dell_eta(dich, clean_db):
+    from cogs.nsfw.ricerca import NsfwCog
+
+    cog = NsfwCog(MagicMock())
+    i = _staff()
+    assert await cog.interaction_check(i)  # lo staff non ha dichiarato nulla e può segnalare
+    await cog.segnala_minorenne.callback(cog, i, _membro(300), "scrive di avere 15 anni")
+    assert await eta.stato_di(300) == eta.BLOCCATO
+    riga = await clean_db.fetchrow("SELECT * FROM nsfw_eta_registro WHERE user_id = 300")
+    assert (riga["staff_id"], riga["guild_id"], riga["azione"]) == (77, GUILD, "segnala_minorenne")
+    assert i.response.send_message.await_args.kwargs["allowed_mentions"].everyone is False
+    assert "Ann" in i.response.send_message.await_args.args[0]
+
+
+async def test_segnala_minorenne_serve_il_permesso_e_non_vale_per_i_bot(dich):
+    from cogs.nsfw.ricerca import NsfwCog
+
+    cog = NsfwCog(MagicMock())
+    await cog.segnala_minorenne.callback(cog, _staff(gestisci=False), _membro(301), "motivo")
+    assert await eta.stato_di(301) == eta.MANCA
+    await cog.segnala_minorenne.callback(cog, _staff(), _membro(302, bot=True), "motivo")
+    assert await eta.stato_di(302) == eta.MANCA
+    await cog.segnala_minorenne.callback(cog, _staff(user_id=5, gestisci=False), _membro(303), "motivo")  # staff iYokai
+    assert await eta.stato_di(303) == eta.BLOCCATO
+
+
+async def test_segnala_minorenne_ha_i_limiti_di_discord():
+    bot = NsfwBot()
+    await bot.carica_cog()
+    try:
+        comando = next(c for r in bot.tree.get_commands() for c in r.commands if c.name == "segnala-minorenne")
+        motivo = next(p for p in comando.parameters if p.name == "motivo")
+        assert motivo.max_value == eta.MOTIVO_MAX == 512 and motivo.min_value == 3
+        assert next(p for p in comando.parameters if p.name == "utente").type is discord.AppCommandOptionType.user
+    finally:
+        await bot.close()

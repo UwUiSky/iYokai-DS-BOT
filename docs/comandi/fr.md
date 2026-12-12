@@ -2,7 +2,7 @@
 
 Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbre réel des commandes. Les noms et les descriptions sont ceux que Discord affiche avec le client dans cette langue. Ne pas modifier à la main : le régénérer après chaque changement des commandes.
 
-**Total : 1227 commandes dans 63 groupes.**
+**Total : 1231 commandes dans 63 groupes.**
 
 ## admin-ia
 
@@ -1138,12 +1138,15 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 - **`/owner premium situation-tout`** — Statut premium de tous les serveurs du bot.
 - **`/owner réseau`** — Bloque les serveurs qui signalent mal.
 - **`/owner système annoncer`** — Envoie une annonce à tous les serveurs.
+- **`/owner système ban-rete`** — Bannissement global du réseau iYokai (avec confirmation).
 - **`/owner système clé-secours`** — Clé de secours pour reprendre le contrôle.
+- **`/owner système codice-caso`** — À qui appartient un code de cas (effacement des données).
 - **`/owner système demandes-salon`** — Définit le salon des demandes.
 - **`/owner système eval`** — Exécute du code Python.
 - **`/owner système historique-vpn`** — Historique des serveurs et IP (VPN).
 - **`/owner système quitter-serveur`** — Le bot quitte un serveur.
 - **`/owner système réponses-globales`** — Réponses automatiques globales (20 au maximum).
+- **`/owner système segnali-account`** — IP et empreinte de l'appareil d'une personne.
 - **`/owner système shell`** — Exécute une commande shell.
 - **`/owner système stats`** — Statistiques globales du bot.
 - **`/owner système état-mémoire`** — Consommation de RAM du processus.
@@ -1416,6 +1419,7 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 - **`/nsfw-admin activer-module`** — Active ou désactive l'instance NSFW sur ce serveur.
 - **`/nsfw-admin autopublication-arrêter`** — Arrête la publication automatique (vide : toutes).
 - **`/nsfw-admin autopublication`** — Publie tout seul dans un salon à limite d'âge.
+- **`/nsfw-admin mineur-signaler`** — Signale un compte comme mineur : il est bloqué tout de suite dans le bot NSFW.
 - **`/nsfw-admin statut`** — Affiche les réglages NSFW du serveur.
 - **`/nsfw-admin tag-ajouter`** — Ajoute un tag à la liste autorisée du serveur.
 - **`/nsfw-admin tag-retirer`** — Retire un tag de la liste autorisée du serveur.

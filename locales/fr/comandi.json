@@ -861,7 +861,8 @@
   "genera": "générer",
   "decidi": "décider",
   "spazio": "espace",
-  "visione": "visionner"
+  "visione": "visionner",
+  "segnala-minorenne": "mineur-signaler"
  },
  "descrizioni": {
   "admin-ai": "IA du serveur (admin) : consentement, limites, lore, connaissances, fonctions, équipe",
@@ -2256,7 +2257,8 @@
   "admin-torneo match decidi": "Décide d'un résultat en tant que modérateur (avec motif écrit).",
   "admin-torneo spazio": "L'espace S3 du serveur pour les enregistrements : configurer, statut ou retirer.",
   "admin-torneo impostazioni": "Règle du micro et jours de révision des enregistrements.",
-  "admin-torneo match visione": "Liens temporaires (15 minutes) vers les morceaux envoyés par un joueur."
+  "admin-torneo match visione": "Liens temporaires (15 minutes) vers les morceaux envoyés par un joueur.",
+  "nsfw-admin segnala-minorenne": "Signale un compte comme mineur : il est bloqué tout de suite dans le bot NSFW."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Où apparaît le boss",
@@ -4747,7 +4749,9 @@
   "admin-torneo match visione:match": "Le numéro du match",
   "admin-torneo match visione:giocatore": "Le joueur",
   "admin-torneo match visione:da": "À partir du morceau numéro (0 par défaut ; 4 à la fois)",
-  "admin-torneo match crea:orario": "Heure prévue en UTC, ex. 2026-12-07 18:30 (facultatif)"
+  "admin-torneo match crea:orario": "Heure prévue en UTC, ex. 2026-12-07 18:30 (facultatif)",
+  "nsfw-admin segnala-minorenne:utente": "Le membre à signaler",
+  "nsfw-admin segnala-minorenne:motivo": "Pourquoi tu penses qu'il est mineur (512 caractères maximum)"
  },
  "menu": {
   "Apri ticket": "Ouvrir un ticket",

@@ -861,7 +861,8 @@
   "genera": "生成",
   "decidi": "裁定",
   "spazio": "スペース",
-  "visione": "視聴"
+  "visione": "視聴",
+  "segnala-minorenne": "未成年通報"
  },
  "descrizioni": {
   "admin-ai": "サーバーAI(管理): 同意、制限、ロア、ナレッジ、機能、スタッフ",
@@ -2256,7 +2257,8 @@
   "admin-torneo match decidi": "モデレーターとして結果を裁定します(理由を記録)。",
   "admin-torneo spazio": "録画用のサーバーのS3スペース：設定・状態・削除。",
   "admin-torneo impostazioni": "マイクのルールと録画の確認日数。",
-  "admin-torneo match visione": "プレイヤーがアップロードしたパートへの期限付きリンク（15分）。"
+  "admin-torneo match visione": "プレイヤーがアップロードしたパートへの期限付きリンク（15分）。",
+  "nsfw-admin segnala-minorenne": "アカウントを未成年として通報します。NSFW ボットですぐに利用停止になります。"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "ボスが現れる場所",
@@ -4747,7 +4749,9 @@
   "admin-torneo match visione:match": "試合番号",
   "admin-torneo match visione:giocatore": "プレイヤー",
   "admin-torneo match visione:da": "パート番号から（初期値0、一度に4件）",
-  "admin-torneo match crea:orario": "予定時刻（UTC）例：2026-12-07 18:30（任意）"
+  "admin-torneo match crea:orario": "予定時刻（UTC）例：2026-12-07 18:30（任意）",
+  "nsfw-admin segnala-minorenne:utente": "通報するメンバー",
+  "nsfw-admin segnala-minorenne:motivo": "未成年だと考える理由（512 文字まで）"
  },
  "menu": {
   "Apri ticket": "チケットを開く",

@@ -861,7 +861,8 @@
   "genera": "erzeugen",
   "decidi": "entscheiden",
   "spazio": "speicher",
-  "visione": "ansicht"
+  "visione": "ansicht",
+  "segnala-minorenne": "minderjährig-melden"
  },
  "descrizioni": {
   "admin-ai": "Server-KI (Admin): Zustimmung, Limits, Lore, Wissen, Funktionen, Team",
@@ -2256,7 +2257,8 @@
   "admin-torneo match decidi": "Entscheidet ein Ergebnis als Moderator (mit schriftlicher Begründung).",
   "admin-torneo spazio": "Der S3-Speicher des Servers für Aufzeichnungen: einrichten, Status oder entfernen.",
   "admin-torneo impostazioni": "Mikrofonregel und Prüftage der Aufzeichnungen.",
-  "admin-torneo match visione": "Zeitlich begrenzte Links (15 Minuten) zu den Teilen eines Spielers."
+  "admin-torneo match visione": "Zeitlich begrenzte Links (15 Minuten) zu den Teilen eines Spielers.",
+  "nsfw-admin segnala-minorenne": "Meldet ein Konto als minderjährig: Es wird im NSFW-Bot sofort gesperrt."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Wo der Boss erscheint",
@@ -4747,7 +4749,9 @@
   "admin-torneo match visione:match": "Die Spielnummer",
   "admin-torneo match visione:giocatore": "Der Spieler",
   "admin-torneo match visione:da": "Ab Teilnummer (Standard 0; 4 pro Mal)",
-  "admin-torneo match crea:orario": "Geplante Zeit in UTC, z. B. 2026-12-07 18:30 (optional)"
+  "admin-torneo match crea:orario": "Geplante Zeit in UTC, z. B. 2026-12-07 18:30 (optional)",
+  "nsfw-admin segnala-minorenne:utente": "Das zu meldende Mitglied",
+  "nsfw-admin segnala-minorenne:motivo": "Warum du denkst, dass die Person minderjährig ist (bis zu 512 Zeichen)"
  },
  "menu": {
   "Apri ticket": "Ticket öffnen",

@@ -9083,5 +9083,7 @@
   "pw_nsfw_eta_senza_conferma": "Devi spuntare la conferma che la data è vera.",
   "nsfw_eta_manca": "Per usare il bot NSFW devi prima dichiarare la tua data di nascita, una sola volta: {link}",
   "nsfw_eta_manca_senza_link": "Per usare il bot NSFW devi prima dichiarare la tua data di nascita sul sito di iYokai, ma la pagina non è ancora disponibile. Scrivi allo staff.",
-  "nsfw_eta_bloccata": "Questo account non può usare il bot NSFW."
+  "nsfw_eta_bloccata": "Questo account non può usare il bot NSFW.",
+  "nsfw_eta_segnalato": "{utente} è bloccato nel bot NSFW. Lo sblocco lo decide solo lo staff di iYokai.",
+  "nsfw_eta_segnala_bot": "Un bot non ha un'età da dichiarare."
 }

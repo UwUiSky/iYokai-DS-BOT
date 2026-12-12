@@ -861,7 +861,8 @@
   "genera": "сгенерировать",
   "decidi": "решить",
   "spazio": "хранилище",
-  "visione": "просмотр"
+  "visione": "просмотр",
+  "segnala-minorenne": "несовершеннолетний-сообщить"
  },
  "descrizioni": {
   "admin-ai": "ИИ сервера (админ): согласие, лимиты, лор, знания, функции, команда",
@@ -2256,7 +2257,8 @@
   "admin-torneo match decidi": "Решает результат как модератор (с записанной причиной).",
   "admin-torneo spazio": "S3-хранилище сервера для записей: настроить, состояние или убрать.",
   "admin-torneo impostazioni": "Правило микрофона и дни проверки записей.",
-  "admin-torneo match visione": "Временные ссылки (15 минут) на фрагменты, загруженные игроком."
+  "admin-torneo match visione": "Временные ссылки (15 минут) на фрагменты, загруженные игроком.",
+  "nsfw-admin segnala-minorenne": "Сообщает, что аккаунт принадлежит несовершеннолетнему: в NSFW-боте он блокируется сразу."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Где появляется босс",
@@ -4747,7 +4749,9 @@
   "admin-torneo match visione:match": "Номер матча",
   "admin-torneo match visione:giocatore": "Игрок",
   "admin-torneo match visione:da": "С фрагмента номер (по умолчанию 0; по 4 за раз)",
-  "admin-torneo match crea:orario": "Плановое время в UTC, напр. 2026-12-07 18:30 (необязательно)"
+  "admin-torneo match crea:orario": "Плановое время в UTC, напр. 2026-12-07 18:30 (необязательно)",
+  "nsfw-admin segnala-minorenne:utente": "Участник, о котором сообщается",
+  "nsfw-admin segnala-minorenne:motivo": "Почему вы считаете, что это несовершеннолетний (до 512 символов)"
  },
  "menu": {
   "Apri ticket": "Открыть тикет",

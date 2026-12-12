@@ -29,6 +29,7 @@ from core.ui_base import BaseView
 logger = logging.getLogger("iyokai.nsfw")
 
 ID_SEGNALA = "nsfw:segnala"
+COMANDO_SEGNALA_MINORENNE = "segnala-minorenne"
 AVVISO_ATTIVA = "nsfw_ricerca_avviso_attiva"  # chiave del testo di conferma: si traduce al momento dell'uso
 
 
@@ -105,6 +106,8 @@ class NsfwCog(commands.Cog):
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         """D195: ogni comando chiede una dichiarazione maggiorenne e non bloccata di chi lo usa (il flag del canale resta)."""
+        if interaction.command is not None and interaction.command.name == COMANDO_SEGNALA_MINORENNE:
+            return True  # proteggere un minorenne non chiede una dichiarazione
         stato = await eta.stato_di(interaction.user.id)
         if stato == eta.OK:
             return True
@@ -192,6 +195,24 @@ class NsfwCog(commands.Cog):
             return
         tolte = await servizio.ferma_autopost(interaction.guild.id, canale.id if canale else None)
         await interaction.response.send_message(await testo_per(interaction, "ricerca_pubblicazioni_automatiche_fermate", tolte=tolte), ephemeral=True)
+
+    @admin.command(name=COMANDO_SEGNALA_MINORENNE, description="Segnala un account come minorenne: nel bot NSFW è bloccato subito.")
+    @app_commands.describe(utente="Il membro da segnalare", motivo="Perché lo ritieni minorenne (fino a 512 caratteri)")
+    @app_commands.checks.cooldown(3, 60, key=lambda i: i.user.id)
+    async def segnala_minorenne(
+        self, interaction: discord.Interaction, utente: discord.Member, motivo: app_commands.Range[str, 3, eta.MOTIVO_MAX]
+    ) -> None:
+        if not (_puo_gestire(interaction) or eta.e_staff_iyokai(interaction.user.id)):
+            await interaction.response.send_message(await testo_per(interaction, "ricerca_serve_il_permesso_gestisci_server"), ephemeral=True)
+            return
+        if utente.bot:
+            await interaction.response.send_message(await testo_per(interaction, "nsfw_eta_segnala_bot"), ephemeral=True)
+            return
+        await eta.segnala_minorenne(utente.id, interaction.user.id, interaction.guild.id, motivo)
+        await interaction.response.send_message(
+            await testo_per(interaction, "nsfw_eta_segnalato", utente=f"`{discord.utils.escape_markdown(utente.display_name)[:80]}`"),
+            ephemeral=True, allowed_mentions=discord.AllowedMentions.none(),
+        )
 
     @admin.command(name="stato", description="Mostra le impostazioni NSFW del server.")
     async def stato(self, interaction: discord.Interaction) -> None:

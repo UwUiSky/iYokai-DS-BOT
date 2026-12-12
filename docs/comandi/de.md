@@ -2,7 +2,7 @@
 
 Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehlsbaum. Namen und Beschreibungen sind die, die Discord im Client in dieser Sprache zeigt. Nicht von Hand ändern: nach jeder Änderung an den Befehlen neu erzeugen.
 
-**Gesamt: 1227 Befehle in 63 Gruppen.**
+**Gesamt: 1231 Befehle in 63 Gruppen.**
 
 ## admin-ki
 
@@ -1139,10 +1139,13 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 - **`/owner sperrliste server-liste`** — Gesperrte Server.
 - **`/owner system anfragen-kanal`** — Legt den Anfragekanal fest.
 - **`/owner system ankündigen`** — Sendet eine Ansage an alle Server.
+- **`/owner system ban-rete`** — Globaler Bann im iYokai-Netzwerk (mit Bestätigung).
+- **`/owner system codice-caso`** — Wem ein Fallcode gehört (Datenlöschung).
 - **`/owner system eval`** — Führt Python-Code aus.
 - **`/owner system gilde-verlassen`** — Der Bot verlässt einen Server.
 - **`/owner system globale-antworten`** — Globale Autoantworten (höchstens 20).
 - **`/owner system notfallschlüssel`** — Notfallschlüssel, um die Kontrolle zurückzugewinnen.
+- **`/owner system segnali-account`** — IP und Geräte-Fingerabdruck einer Person.
 - **`/owner system shell`** — Führt einen Shell-Befehl aus.
 - **`/owner system speicherstatus`** — RAM-Verbrauch des Prozesses.
 - **`/owner system stats`** — Globale Bot-Statistiken.
@@ -1416,6 +1419,7 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 - **`/nsfw-admin aktivieren`** — Schaltet die NSFW-Instanz in diesem Server ein oder aus.
 - **`/nsfw-admin autopost-stoppen`** — Stoppt die automatische Veröffentlichung (leer: alle).
 - **`/nsfw-admin autopost`** — Veröffentlicht automatisch in einem Kanal mit Altersgrenze.
+- **`/nsfw-admin minderjährig-melden`** — Meldet ein Konto als minderjährig: Es wird im NSFW-Bot sofort gesperrt.
 - **`/nsfw-admin status`** — Zeigt die NSFW-Einstellungen des Servers.
 - **`/nsfw-admin tag-entfernen`** — Entfernt ein Tag aus der erlaubten Liste des Servers.
 - **`/nsfw-admin tag-hinzufügen`** — Fügt der erlaubten Liste des Servers ein Tag hinzu.

@@ -9083,5 +9083,7 @@
   "pw_nsfw_eta_senza_conferma": "日付が事実であることを確認するチェックを入れてください。",
   "nsfw_eta_manca": "NSFW ボットを使うには、先に生年月日を一度だけ申告してください: {link}",
   "nsfw_eta_manca_senza_link": "NSFW ボットを使うには、iYokai のサイトで先に生年月日を申告する必要がありますが、ページはまだ利用できません。スタッフに連絡してください。",
-  "nsfw_eta_bloccata": "このアカウントは NSFW ボットを使えません。"
+  "nsfw_eta_bloccata": "このアカウントは NSFW ボットを使えません。",
+  "nsfw_eta_segnalato": "{utente} は NSFW ボットで利用停止になりました。解除できるのは iYokai のスタッフだけです。",
+  "nsfw_eta_segnala_bot": "ボットには申告する年齢がありません。"
 }

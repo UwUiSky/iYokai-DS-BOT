@@ -9083,5 +9083,7 @@
   "pw_nsfw_eta_senza_conferma": "必须勾选确认日期真实的选项。",
   "nsfw_eta_manca": "要使用 NSFW 机器人，请先申报一次出生日期：{link}",
   "nsfw_eta_manca_senza_link": "要使用 NSFW 机器人，需先在 iYokai 网站申报出生日期，但该页面暂不可用。请联系工作人员。",
-  "nsfw_eta_bloccata": "此账号无法使用 NSFW 机器人。"
+  "nsfw_eta_bloccata": "此账号无法使用 NSFW 机器人。",
+  "nsfw_eta_segnalato": "{utente} 已在 NSFW 机器人中被封锁。只有 iYokai 工作人员可以解除。",
+  "nsfw_eta_segnala_bot": "机器人没有需要申报的年龄。"
 }

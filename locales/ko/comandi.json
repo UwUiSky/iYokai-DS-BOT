@@ -861,7 +861,8 @@
   "genera": "생성",
   "decidi": "결정",
   "spazio": "스페이스",
-  "visione": "시청"
+  "visione": "시청",
+  "segnala-minorenne": "미성년신고"
  },
  "descrizioni": {
   "admin-ai": "서버 AI(관리): 동의, 제한, 설정집, 지식, 기능, 스태프",
@@ -2256,7 +2257,8 @@
   "admin-torneo match decidi": "운영자로서 결과를 결정합니다(사유 기록).",
   "admin-torneo spazio": "녹화용 서버 S3 스페이스: 설정, 상태, 제거.",
   "admin-torneo impostazioni": "마이크 규칙과 녹화 검토 일수.",
-  "admin-torneo match visione": "선수가 업로드한 조각으로 가는 시간 제한 링크(15분)."
+  "admin-torneo match visione": "선수가 업로드한 조각으로 가는 시간 제한 링크(15분).",
+  "nsfw-admin segnala-minorenne": "계정을 미성년자로 신고합니다. NSFW 봇에서 즉시 차단됩니다."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "보스가 나타나는 곳",
@@ -4747,7 +4749,9 @@
   "admin-torneo match visione:match": "경기 번호",
   "admin-torneo match visione:giocatore": "플레이어",
   "admin-torneo match visione:da": "조각 번호부터(기본 0, 한 번에 4개)",
-  "admin-torneo match crea:orario": "예정 시간(UTC) 예: 2026-12-07 18:30 (선택)"
+  "admin-torneo match crea:orario": "예정 시간(UTC) 예: 2026-12-07 18:30 (선택)",
+  "nsfw-admin segnala-minorenne:utente": "신고할 멤버",
+  "nsfw-admin segnala-minorenne:motivo": "미성년자라고 생각하는 이유 (최대 512자)"
  },
  "menu": {
   "Apri ticket": "티켓 열기",

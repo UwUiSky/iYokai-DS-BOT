@@ -2,7 +2,7 @@
 
 Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-06 12:02 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
 
-**Totale: 1227 comandi in 62 categorie.**
+**Totale: 1228 comandi in 62 categorie.**
 
 ## Admin: AI
 
@@ -781,6 +781,7 @@ Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-06 12:
 - **`/nsfw-admin attiva`** — Accende o spegne l'istanza NSFW in questo server.
 - **`/nsfw-admin autopost`** — Pubblica da solo in un canale vietato ai minori.
 - **`/nsfw-admin autopost-ferma`** — Ferma la pubblicazione automatica (vuoto: tutte).
+- **`/nsfw-admin segnala-minorenne`** — Segnala un account come minorenne: nel bot NSFW è bloccato subito.
 - **`/nsfw-admin stato`** — Mostra le impostazioni NSFW del server.
 - **`/nsfw-admin tag-aggiungi`** — Aggiunge un tag alla lista permessa del server.
 - **`/nsfw-admin tag-togli`** — Toglie un tag dalla lista permessa del server.

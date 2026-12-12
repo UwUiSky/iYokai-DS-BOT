@@ -9083,5 +9083,7 @@
   "pw_nsfw_eta_senza_conferma": "You must tick the box confirming the date is true.",
   "nsfw_eta_manca": "To use the NSFW bot you must first declare your date of birth, just once: {link}",
   "nsfw_eta_manca_senza_link": "To use the NSFW bot you must first declare your date of birth on the iYokai site, but the page is not available yet. Contact the staff.",
-  "nsfw_eta_bloccata": "This account cannot use the NSFW bot."
+  "nsfw_eta_bloccata": "This account cannot use the NSFW bot.",
+  "nsfw_eta_segnalato": "{utente} is blocked in the NSFW bot. Only the iYokai staff can unblock them.",
+  "nsfw_eta_segnala_bot": "A bot has no age to declare."
 }

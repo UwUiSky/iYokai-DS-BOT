@@ -861,7 +861,8 @@
   "genera": "згенерувати",
   "decidi": "вирішити",
   "spazio": "сховище",
-  "visione": "перегляд"
+  "visione": "перегляд",
+  "segnala-minorenne": "неповнолітній-повідомити"
  },
  "descrizioni": {
   "admin-ai": "ШІ сервера (адмін): згода, ліміти, лор, знання, функції, команда",
@@ -2256,7 +2257,8 @@
   "admin-torneo match decidi": "Вирішує результат як модератор (із записаною причиною).",
   "admin-torneo spazio": "S3-сховище сервера для записів: налаштувати, стан або прибрати.",
   "admin-torneo impostazioni": "Правило мікрофона та дні перевірки записів.",
-  "admin-torneo match visione": "Тимчасові посилання (15 хвилин) на фрагменти, завантажені гравцем."
+  "admin-torneo match visione": "Тимчасові посилання (15 хвилин) на фрагменти, завантажені гравцем.",
+  "nsfw-admin segnala-minorenne": "Повідомляє, що обліковий запис належить неповнолітньому: у NSFW-боті його блокують одразу."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Де з'являється бос",
@@ -4747,7 +4749,9 @@
   "admin-torneo match visione:match": "Номер матчу",
   "admin-torneo match visione:giocatore": "Гравець",
   "admin-torneo match visione:da": "З фрагмента номер (типово 0; по 4 за раз)",
-  "admin-torneo match crea:orario": "Планований час у UTC, напр. 2026-12-07 18:30 (необов'язково)"
+  "admin-torneo match crea:orario": "Планований час у UTC, напр. 2026-12-07 18:30 (необов'язково)",
+  "nsfw-admin segnala-minorenne:utente": "Учасник, про якого повідомляється",
+  "nsfw-admin segnala-minorenne:motivo": "Чому ви вважаєте, що це неповнолітній (до 512 символів)"
  },
  "menu": {
   "Apri ticket": "Відкрити тікет",

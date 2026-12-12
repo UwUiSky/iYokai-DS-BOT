@@ -2,7 +2,7 @@
 
 File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero dei comandi. Nomi e descrizioni sono quelli che Discord mostra con il client in questa lingua. Non si modifica a mano: si rigenera dopo ogni modifica ai comandi.
 
-**Totale: 1227 comandi in 63 gruppi.**
+**Totale: 1231 comandi in 63 gruppi.**
 
 ## admin-ai
 
@@ -1138,12 +1138,15 @@ File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero d
 - **`/owner privacy rifiuta`** — Rifiuta una richiesta.
 - **`/owner rete`** — Blocca server che segnalano male.
 - **`/owner system announce`** — Annuncio a tutti i server.
+- **`/owner system ban-rete`** — Ban globale sulla rete iYokai (con conferma).
 - **`/owner system chiave-soccorso`** — Chiave di soccorso dell'owner.
+- **`/owner system codice-caso`** — Di chi è un codice di caso (cancellazione dati).
 - **`/owner system eval`** — Esegue codice Python.
 - **`/owner system leave-guild`** — Il bot lascia un server.
 - **`/owner system memory-status`** — Consumo di RAM del processo.
 - **`/owner system richieste-canale`** — Imposta il canale delle richieste.
 - **`/owner system risposte-globali`** — Risposte globali (massimo 20).
+- **`/owner system segnali-account`** — IP e impronta del dispositivo di una persona.
 - **`/owner system shell`** — Esegue un comando shell.
 - **`/owner system stats`** — Statistiche globali del bot.
 - **`/owner system storico-vpn`** — Storico dei server e IP (VPN).
@@ -1416,6 +1419,7 @@ File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero d
 - **`/nsfw-admin attiva`** — Accende o spegne l'istanza NSFW in questo server.
 - **`/nsfw-admin autopost-ferma`** — Ferma la pubblicazione automatica (vuoto: tutte).
 - **`/nsfw-admin autopost`** — Pubblica da solo in un canale vietato ai minori.
+- **`/nsfw-admin segnala-minorenne`** — Segnala un account come minorenne: nel bot NSFW è bloccato subito.
 - **`/nsfw-admin stato`** — Mostra le impostazioni NSFW del server.
 - **`/nsfw-admin tag-aggiungi`** — Aggiunge un tag alla lista permessa del server.
 - **`/nsfw-admin tag-togli`** — Toglie un tag dalla lista permessa del server.
