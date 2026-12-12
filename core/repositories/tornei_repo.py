@@ -162,6 +162,13 @@ class TorneiRepository:
         await self._pool.execute("UPDATE ac_verdetti SET rischio = $2, livello_rischio = $3, segnali_rischio = $4::jsonb WHERE id = $1",
                                  verdetto_id, rischio, livello, json.dumps(segnali, ensure_ascii=False))
 
+    async def rischio_precedente(self, match_id: int, user_id: int, escludi_verdetto: int) -> str | None:
+        """Il livello di rischio più alto già registrato per questa persona in questo match (`alto` > `avviso` > `ok`), o None."""
+        return await self._pool.fetchval(
+            "SELECT CASE WHEN bool_or(livello_rischio = 'alto') THEN 'alto' WHEN bool_or(livello_rischio = 'avviso') THEN 'avviso' "
+            "WHEN bool_or(livello_rischio = 'ok') THEN 'ok' END FROM ac_verdetti WHERE match_id = $1 AND user_id = $2 AND id <> $3",
+            match_id, user_id, escludi_verdetto)
+
     async def varianti_profilo(self, chiave: str):
         return await self._pool.fetch("SELECT variante, contenuto, campioni FROM ac_profili_scheda WHERE chiave = $1 LIMIT 50", chiave)
 

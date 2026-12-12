@@ -18,6 +18,7 @@ from aiohttp import web
 
 from core import ac_registrazioni_servizio as registrazioni
 from core import ac_dettagli_servizio as dettagli
+from core import ac_rischio_logic as rischio
 from core import ac_spazio_servizio as spazio
 from core import iyokai_ac_servizio as servizio
 from core import tornei_punteggi_servizio as punteggi
@@ -31,19 +32,34 @@ logger = logging.getLogger("iyokai.ac_api")
 
 
 async def _avviso_nello_storico(bot, esito: dict, utente: int) -> None:
-    """D190 §8: il verdetto sospetto resta come avviso nello storico del giocatore del server del torneo. Non ferma mai la risposta."""
+    """D190 §8: il verdetto sospetto o il rischio del rapporto restano come avviso nello storico del giocatore del server del torneo. Non ferma mai la risposta."""
     from core import avvisi_giocatore
 
     guild_id = esito["torneo"]["guild_id"]
     guild = bot.get_guild(guild_id)
     try:
         lingua = await lingua_risposta(guild_id, pubblica=True)
-        dettaglio = t("avviso_ac_dettaglio", lingua, torneo=esito["torneo"]["nome"][:80], match=esito["match"]["nome"][:80])
+        val = esito.get("rischio")
+        if val is not None:
+            dettaglio = t("avviso_ac_rischio", lingua, livello=t(f"ac_livello_{val.livello}", lingua), punteggio=val.punteggio,
+                          torneo=esito["torneo"]["nome"][:80], match=esito["match"]["nome"][:80],
+                          segnali=rischio.segnali_leggibili([{"nome": s.nome, "peso": s.peso} for s in val.segnali])[:400])
+        else:
+            dettaglio = t("avviso_ac_dettaglio", lingua, torneo=esito["torneo"]["nome"][:80], match=esito["match"]["nome"][:80])
         await avvisi_giocatore.registra(
             guild_id, utente, avvisi_giocatore.FONTE_AC, dettaglio, bot_id=guild.me.id if guild else bot.user.id, lingua=lingua
         )
     except Exception as errore:
         logger.warning("Avviso AC non scritto nello storico (%s).", type(errore).__name__)
+
+
+async def _avvisa_rischio(bot, esito: dict, utente: int) -> None:
+    """Rischio sopra la soglia: avviso nello storico per lo staff; se è «alto» anche all'owner, che decide (di norma con `/owner ban-rete`)."""
+    await _avviso_nello_storico(bot, esito, utente)
+    if esito["rischio"].livello == "alto":
+        lingua = await lingua_risposta(None, utente)
+        await servizio.avvisa_sospetto(bot, t("ac_avviso_owner_alto", lingua, punteggio=esito["rischio"].punteggio,
+                                              torneo=esito["torneo"]["nome"][:80], match=esito["match"]["nome"][:80], utente=str(utente)))
 
 
 def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, json_ris, errore, ip, url_pannello: str = "") -> None:
@@ -148,8 +164,10 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
             esito = await servizio.registra_rapporto(utente, dati)
         except ErroreAC as e:
             return _errore_ac(e)
+        if esito["da_avvisare"]:
+            await _avvisa_rischio(bot, esito, utente)
         return json_ris({"esito": esito["esito"], "abi": esito["verdetto"]["abi"], "mancanti": list(esito["mancanti"]),
-                         "scartati": esito["scartati"]})
+                         "scartati": esito["scartati"]})  # il punteggio non esce mai verso il giocatore
 
     limite_risultato = LimiteFrequenza(10, 60)
 

@@ -331,13 +331,17 @@ async def registra_rapporto(user_id: int, dati: dict, ambiente=None) -> dict:
     """
     Il rapporto ABI 1 o 2 dal programma, con le stesse regole del verdetto (match in corso, persona tra i giocatori, consenso valido).
     I segnali e l'esito li decide il server dal rapporto, non il client: qui si salva il rapporto ripulito.
+    `da_avvisare`: il livello di rischio è salito rispetto ai rapporti già ricevuti per quel match. Nessun ban automatico (D164).
     L'esito porta anche `mancanti` (sezioni ABI 2 assenti) e `scartati` (campi sconosciuti tolti).
     """
     if not isinstance(dati, dict) or dati.get("rapporto") is None:
         raise ErroreAC("ac_rapporto_non_valido")
     esito = await registra_verdetto(user_id, {"match": dati.get("match"), "segnali": [], "versione_client": dati.get("versione_client", ""),
                                               "rapporto": dati["rapporto"]}, ambiente)
-    esito["rischio"] = await _valuta_rischio(esito["verdetto"]["id"], esito["rapporto"])
+    verdetto_id = esito["verdetto"]["id"]
+    precedente = await repo.rischio_precedente(esito["match"]["id"], user_id, verdetto_id)
+    esito["rischio"] = await _valuta_rischio(verdetto_id, esito["rapporto"])
+    esito["da_avvisare"] = rischio.da_avvisare(esito["rischio"].livello, precedente)  # mai un ban: solo un avviso a chi decide
     return esito
 
 
