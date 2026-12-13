@@ -294,3 +294,29 @@ async def test_proprietario_cambia_tetto_e_modello_dello_stesso_punto_del_comand
     finally:
         imposta_servizio_ai(None)
         await client.close()
+
+
+@pytest.mark.asyncio
+async def test_proprietario_musica_dagli_stessi_punti_dei_comandi(ambiente, owner):  # noqa: F811
+    from core import music_owner_servizio as servizio
+    from core.repositories.music_owner_repo import music_owner_repo
+
+    client = await _client(ambiente.app)
+    try:
+        await _entra(client)
+        csrf = await _csrf(client, "/proprietario")
+        post = lambda **d: client.post("/proprietario/musica", data={"csrf": csrf, **d}, allow_redirects=False)  # noqa: E731
+        r = await post(cosa="parola", valore="Spoiler", extra="aggiungi")
+        assert r.headers["Location"].endswith("esito=salvato") and "spoiler" in await music_owner_repo.parole()
+        r = await post(cosa="parola", valore="spoiler", extra="togli")
+        assert "spoiler" not in await music_owner_repo.parole()
+        r = await post(cosa="parola", valore="x", extra="aggiungi")
+        assert r.headers["Location"].endswith("esito=non_valido")
+        r = await post(cosa="paese", valore="it")
+        assert r.headers["Location"].endswith("esito=salvato")
+        assert (await post(cosa="paese", valore="zzzz")).headers["Location"].endswith("esito=non_valido")
+        assert (await post(cosa="fonte", valore="inesistente", extra="acceso")).headers["Location"].endswith("esito=non_valido")
+        assert (await post(cosa="altro", valore="x", extra="y")).headers["Location"].endswith("esito=non_valido")
+        assert servizio.STATI_FONTE
+    finally:
+        await client.close()

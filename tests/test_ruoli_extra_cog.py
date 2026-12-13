@@ -14,6 +14,7 @@ import pytest
 from PIL import Image
 
 import cogs.utility.ruoli_extra as rx
+from core import ruoli_menu_servizio
 from cogs.utility.ruoli_extra import CreazioneGuidata, RuoliExtraCog
 from core.repositories.role_menu_repo import RoleMenuRepository
 from core.repositories.ruoli_extra_repo import RuoliExtraRepository
@@ -37,6 +38,7 @@ def _staff(scena):
 
 def _comando(scena, monkeypatch):
     monkeypatch.setattr(rx, "role_menu_repo", scena.repo)
+    monkeypatch.setattr(ruoli_menu_servizio, "role_menu_repo", scena.repo)
     cog = RuoliExtraCog(scena.bot)
     scena.bot.get_cog.return_value = scena.cog
     return cog

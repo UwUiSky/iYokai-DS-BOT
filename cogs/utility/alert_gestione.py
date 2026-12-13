@@ -13,6 +13,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core import altre_impostazioni_servizio as altre_servizio
 from core import diretta_controllo_logic as controllo
 from core.alert_messaggio_logic import MAX_MODELLO, segnaposto_sconosciuti
 from core.alert_options_logic import leggi_id_avviso
@@ -20,7 +21,7 @@ from core.command_access import Livello, autocomplete_protetto
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
 from core.feed_alert_gate import MODULE_FEED_ALERTS
-from core.i18n import lingua_interazione, t, testo_per
+from core.i18n import ErroreTesto, lingua_interazione, t, testo_per
 from core.repositories.alert_gestione_repo import alert_gestione_repo
 from core.repositories.alert_options_repo import alert_options_repo
 from core.repositories.saved_embed_repo import saved_embed_repo
@@ -116,8 +117,10 @@ class AlertGestioneCog(CogConGruppi, commands.Cog):
             return
         sigla, numero = letto
         scelta = quale.value if quale else "inizio"
-        if not await alert_gestione_repo.imposta_modello(sigla, numero, interaction.guild.id, scelta, testo):
-            await interaction.response.send_message(await testo_per(interaction, "alertgest_nessun_modello_di_fine"), ephemeral=True)
+        try:
+            await altre_servizio.imposta_testo_avviso(interaction.guild.id, id_avviso, testo, scelta)
+        except ErroreTesto as errore:
+            await interaction.response.send_message(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
             return
         avvisi = ""
         sconosciuti = segnaposto_sconosciuti(testo, sigla)

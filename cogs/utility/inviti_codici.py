@@ -17,11 +17,12 @@ from discord import app_commands
 from discord.ext import commands
 
 from cogs.utility.invites import MODULE_INVITES, _SG_INVITI
+from core import altre_impostazioni_servizio as altre_servizio
 from core import invite_service
 from core.command_access import Livello, richiedi
 from core.command_groups import CogConGruppi, comando_di_gruppo, SOTTOGRUPPI
 from core.database import db
-from core.i18n import lingua_interazione, t, testo_per
+from core.i18n import ErroreTesto, lingua_interazione, t, testo_per
 from core.invite_tracker import invite_tracker
 from core.inviti_codici_logic import (
     CODICI_PER_PAGINA, MAX_CANCELLAZIONI_PER_GIRO, MAX_ETICHETTA, MAX_INVITI_SERVER, MAX_USI_INVITO,
@@ -174,21 +175,10 @@ class InvitiCodiciCog(CogConGruppi, commands.Cog):
     ) -> None:
         if not await self._pronto(interaction):
             return
-        codice = codice.rsplit("/", 1)[-1].strip()
-        if codice not in (invite_tracker.codici(interaction.guild.id) or set()):
-            inviti = await inviti_del_server(interaction.guild)
-            if inviti is None or codice not in {i.code for i in inviti}:
-                await interaction.response.send_message(await testo_per(interaction, "invites_codice_sconosciuto"), ephemeral=True)
-                return
-        if ruolo is not None:
-            chiave = await motivo_ruolo_non_dato(interaction, ruolo)
-            if chiave:
-                await interaction.response.send_message(await testo_per(interaction, chiave), ephemeral=True)
-                return
         try:
-            await inviti_extra_repo.imposta_etichetta(interaction.guild.id, codice, testo, ruolo.id if ruolo else None)
-        except TroppeEtichette:
-            await interaction.response.send_message(await testo_per(interaction, "invites_troppe_etichette"), ephemeral=True)
+            codice = await altre_servizio.imposta_etichetta_invito(interaction.guild, interaction.user, codice, testo, ruolo)
+        except ErroreTesto as errore:
+            await interaction.response.send_message(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
             return
         await interaction.response.send_message(
             await testo_per(interaction, "invites_etichetta_salvata", codice=codice, testo=testo), ephemeral=True,

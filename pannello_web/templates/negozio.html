@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titolo %}{{ t('pw_neg_titolo_guild_name', guild_name=guild.name) }}{% endblock %}
+{% block corpo %}
+<h1>{{ t('pw_neg_titolo') }}</h1>
+<p><a href="/server/{{ guild.id }}">{{ t('pw_accesso_guild_name', guild_name=guild.name) }}</a></p>
+{% if esito_ng %}<p class="{{ 'errore' if esito_ng[1] else 'ok' }}">{{ t(esito_ng[0], massimo=massimo) }}</p>{% endif %}
+<form class="carta" method="post" action="/server/{{ guild.id }}/negozio" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="rotazione">
+  <label>{{ t('pw_neg_quanti', massimo=massimo) }} <input type="number" name="quanti" min="0" max="{{ massimo }}" value="{{ quanti }}"></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+{% for o in oggetti %}
+<form class="carta" method="post" action="/server/{{ guild.id }}/negozio" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="oggetto"><input type="hidden" name="item_id" value="{{ o.id }}">
+  <h2>{{ o.name }} <small>#{{ o.id }}</small></h2>
+  <p><label><input type="checkbox" name="ruota" value="1"{% if o.a_rotazione %} checked{% endif %}> {{ t('pw_neg_ruota') }}</label></p>
+  <label>{{ t('pw_neg_cosa') }}
+    <select name="cosa">
+      <option value="nessuna"{% if o.azione == 'nessuna' %} selected{% endif %}>{{ t('pw_neg_a_nessuna') }}</option>
+      <option value="monete"{% if o.azione == 'monete' %} selected{% endif %}>{{ t('pw_neg_a_monete') }}</option>
+      <option value="ruolo_dai"{% if o.azione == 'ruolo_dai' %} selected{% endif %}>{{ t('pw_neg_a_ruolo_dai') }}</option>
+      <option value="ruolo_togli"{% if o.azione == 'ruolo_togli' %} selected{% endif %}>{{ t('pw_neg_a_ruolo_togli') }}</option>
+      <option value="creatura"{% if o.azione == 'creatura' %} selected{% endif %}>{{ t('pw_neg_a_creatura') }}</option>
+    </select></label>
+  <label>{{ t('pw_neg_monete') }} <input type="number" name="monete" min="1" max="100000" value="{{ o.azione_valore if o.azione == 'monete' else '' }}"></label>
+  <label>{{ t('pw_neg_ruolo') }}
+    <select name="ruolo"><option value=""></option>{% for rid, nome in ruoli %}<option value="{{ rid }}"{% if o.azione in ('ruolo_dai', 'ruolo_togli') and o.azione_valore == rid %} selected{% endif %}>{{ nome }}</option>{% endfor %}</select></label>
+  <label>{{ t('pw_neg_specie') }} <input type="number" name="specie" min="1" max="8" value="{{ o.azione_valore if o.azione == 'creatura' else '' }}"></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+{% else %}<p>{{ t('pw_am_vuota') }}</p>{% endfor %}
+{% endblock %}

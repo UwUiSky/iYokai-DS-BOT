@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block titolo %}{{ t('pw_alt_titolo_guild_name', guild_name=guild.name) }}{% endblock %}
+{% block corpo %}
+<h1>{{ t('pw_alt_titolo') }}</h1>
+<p><a href="/server/{{ guild.id }}">{{ t('pw_accesso_guild_name', guild_name=guild.name) }}</a></p>
+{% if esito_al %}<p class="{{ 'errore' if esito_al[1] else 'ok' }}">{{ t(esito_al[0]) }}</p>{% endif %}
+
+<form class="carta" method="post" action="/server/{{ guild.id }}/altre" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="carte">
+  <h2>{{ t('pw_alt_carte') }}</h2>
+  <p><label><input type="checkbox" name="base" value="1" checked> {{ t('pw_alt_c_base') }}</label>
+  <label><input type="checkbox" name="nerd" value="1" checked> {{ t('pw_alt_c_nerd') }}</label>
+  <label><input type="checkbox" name="gamer" value="1" checked> {{ t('pw_alt_c_gamer') }}</label>
+  <label><input type="checkbox" name="adulti" value="1"> {{ t('pw_alt_c_adulti') }}</label></p>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+
+<form class="carta" method="post" action="/server/{{ guild.id }}/altre" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="telefono">
+  <h2>{{ t('pw_alt_telefono') }}</h2>
+  <label>{{ t('pw_alt_canale') }} <select name="canale">{% for cid, nome in canali %}<option value="{{ cid }}">{{ nome }}</option>{% endfor %}</select></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+
+<form class="carta" method="post" action="/server/{{ guild.id }}/altre" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="eventi">
+  <h2>{{ t('pw_alt_eventi') }}</h2>
+  <label>{{ t('pw_alt_canale') }} <select name="canale">{% for cid, nome in canali %}<option value="{{ cid }}">{{ nome }}</option>{% endfor %}</select></label>
+  <label><input type="checkbox" name="attivi" value="1" checked> {{ t('pw_alt_attivi') }}</label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+
+<form class="carta" method="post" action="/server/{{ guild.id }}/altre" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="messaggi">
+  <h2>{{ t('pw_alt_messaggi') }}</h2>
+  <p><label><input type="checkbox" name="citazioni" value="1"> {{ t('pw_alt_citazioni') }}</label>
+  <label><input type="checkbox" name="accorcia" value="1"> {{ t('pw_alt_accorcia') }}</label></p>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+
+<form class="carta" method="post" action="/server/{{ guild.id }}/altre" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="globali">
+  <h2>{{ t('pw_alt_globali') }}</h2>
+  <label><input type="checkbox" name="accese" value="1" checked> {{ t('pw_alt_accese') }}</label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+
+<form class="carta" method="post" action="/server/{{ guild.id }}/altre" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="voce">
+  <h2>{{ t('pw_alt_voce') }}</h2>
+  <label>{{ t('pw_alt_evento') }} <select name="evento">{% for e in eventi %}<option value="{{ e }}">{{ e }}</option>{% endfor %}</select></label>
+  <label><input type="checkbox" name="acceso" value="1" checked> {{ t('pw_alt_acceso') }}</label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+
+<form class="carta" method="post" action="/server/{{ guild.id }}/altre" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="filtro">
+  <h2>{{ t('pw_alt_filtro') }}</h2>
+  <label>{{ t('pw_alt_filtro_quale') }} <select name="filtro">{% for f in filtri %}<option value="{{ f }}">{{ f }}</option>{% endfor %}</select></label>
+  <p><label><input type="checkbox" name="delete" value="1" checked> {{ t('pw_alt_a_delete') }}</label>
+  <label><input type="checkbox" name="warn" value="1"> {{ t('pw_alt_a_warn') }}</label>
+  <label><input type="checkbox" name="mute" value="1"> {{ t('pw_alt_a_mute') }}</label>
+  <label><input type="checkbox" name="kick" value="1"> {{ t('pw_alt_a_kick') }}</label>
+  <label><input type="checkbox" name="ban" value="1"> {{ t('pw_alt_a_ban') }}</label></p>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+
+<form class="carta" method="post" action="/server/{{ guild.id }}/altre" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="avviso">
+  <h2>{{ t('pw_alt_avviso') }}</h2>
+  <label>{{ t('pw_alt_avviso_id') }} <input type="text" name="id_avviso" maxlength="20" required></label>
+  <label>{{ t('pw_alt_avviso_quale') }} <select name="quale"><option value="inizio">{{ t('pw_alt_inizio') }}</option><option value="fine">{{ t('pw_alt_fine') }}</option></select></label>
+  <label>{{ t('pw_alt_avviso_testo') }} <input type="text" name="testo" maxlength="500" required></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+
+<form class="carta" method="post" action="/server/{{ guild.id }}/altre" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="nsfw">
+  <h2>{{ t('pw_alt_nsfw') }}</h2>
+  <p class="tenue">{{ t('pw_alt_nsfw_aiuto') }}</p>
+  <p><label><input type="checkbox" name="attivo" value="1"> {{ t('pw_alt_nsfw_attivo') }}</label>
+  <label><input type="checkbox" name="conferma" value="1"> {{ t('pw_alt_nsfw_conferma') }}</label></p>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+
+<form class="carta" method="post" action="/server/{{ guild.id }}/altre" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="nsfw_autopost">
+  <h2>{{ t('pw_alt_autopost') }}</h2>
+  <label>{{ t('pw_alt_canale') }} <select name="canale">{% for cid, nome in canali %}<option value="{{ cid }}">{{ nome }}</option>{% endfor %}</select></label>
+  <label>{{ t('pw_alt_autopost_tag') }} <input type="text" name="tag" maxlength="32"></label>
+  <label>{{ t('pw_alt_autopost_minuti') }} <input type="number" name="minuti" min="30" max="1440" value="120"></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+
+<form class="carta" method="post" action="/server/{{ guild.id }}/altre" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="invito">
+  <h2>{{ t('pw_alt_invito') }}</h2>
+  <label>{{ t('pw_alt_invito_codice') }} <input type="text" name="codice" maxlength="64" required></label>
+  <label>{{ t('pw_alt_invito_nome') }} <input type="text" name="testo" maxlength="50" required></label>
+  <label>{{ t('pw_tkpan_regola_ruolo') }} <select name="ruolo"><option value=""></option>{% for rid, nome in ruoli %}<option value="{{ rid }}">{{ nome }}</option>{% endfor %}</select></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+{% endblock %}

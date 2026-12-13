@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block titolo %}{{ t('pw_tkpan_titolo_guild_name', guild_name=guild.name) }}{% endblock %}
+{% block corpo %}
+<h1>{{ t('pw_tkpan_titolo') }}</h1>
+<p><a href="/server/{{ guild.id }}">{{ t('pw_accesso_guild_name', guild_name=guild.name) }}</a></p>
+{% if esito_tp %}<p class="{{ 'errore' if esito_tp[1] else 'ok' }}">{{ t(esito_tp[0], v1='', minimo=5, massimo=43200, min=1, max=1440) }}</p>{% endif %}
+<p class="tenue">{{ t('pw_tkpan_intro') }}</p>
+<form class="carta" method="post" action="/server/{{ guild.id }}/ticket/pannelli" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="modmail">
+  <h2>{{ t('pw_tkpan_modmail') }}</h2>
+  <label>{{ t('pw_tkpan_modmail_categoria') }}
+    <select name="categoria">
+      <option value="">{{ t('pw_tkpan_modmail_spento') }}</option>
+      {% for cid, nome in categorie %}<option value="{{ cid }}"{% if modmail == cid %} selected{% endif %}>{{ nome }}</option>{% endfor %}
+    </select></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+{% for p in pannelli %}
+<form class="carta" method="post" action="/server/{{ guild.id }}/ticket/pannelli" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="opzioni"><input type="hidden" name="pannello_id" value="{{ p.id }}">
+  <h2>{{ p.name }}</h2>
+  <label>{{ t('pw_tkpan_colore') }}
+    <select name="colore">
+      <option value="">{{ t('pw_tkpan_col_invariato') }}</option>
+      <option value="blu"{% if p.button_style == 'primary' %} selected{% endif %}>{{ t('pw_tkpan_col_blu') }}</option>
+      <option value="grigio"{% if p.button_style == 'secondary' %} selected{% endif %}>{{ t('pw_tkpan_col_grigio') }}</option>
+      <option value="verde"{% if p.button_style == 'success' %} selected{% endif %}>{{ t('pw_tkpan_col_verde') }}</option>
+      <option value="rosso"{% if p.button_style == 'danger' %} selected{% endif %}>{{ t('pw_tkpan_col_rosso') }}</option>
+    </select></label>
+  <label>{{ t('pw_tkpan_segnaposto') }} <input type="text" name="segnaposto" maxlength="150" value="{{ p.menu_segnaposto or '' }}"></label>
+  <label>{{ t('pw_tkpan_embed') }} <input type="text" name="embed" maxlength="32" value="{{ p.embed_apertura or '' }}"></label>
+  <label>{{ t('pw_tkpan_chiusura') }} <input type="number" name="chiusura" min="0" max="43200" value="{{ p.autoclose_minutes or 0 }}"></label>
+  <p><label><input type="checkbox" name="voto" value="1"{% if p.rating_enabled %} checked{% endif %}> {{ t('pw_tkpan_voto') }}</label></p>
+  <label>{{ t('pw_tkpan_questionario') }} <input type="text" name="questionario" maxlength="45" value="{{ p.questionario or '' }}"></label>
+  <p><label><input type="checkbox" name="standard" value="1"{% if p.standard_attive %} checked{% endif %}> {{ t('pw_tkpan_standard') }}</label></p>
+  <p><label><input type="checkbox" name="ai_prima" value="1"{% if ai[p.id][0] %} checked{% endif %}> {{ t('pw_tkpan_ai_prima') }}</label></p>
+  <p><label><input type="checkbox" name="ai_riassunto" value="1"{% if ai[p.id][1] %} checked{% endif %}> {{ t('pw_tkpan_ai_riassunto') }}</label></p>
+  <label>{{ t('pw_tkpan_sollecito') }} <input type="number" name="sollecito" min="0" max="1440" value="{{ p.sollecito_minuti or 0 }}"></label>
+  <label>{{ t('pw_tkpan_ruolo') }}
+    <select name="ruolo">
+      <option value="">{{ t('pw_tkpan_ruolo_supporto') }}</option>
+      {% for r in ruoli %}<option value="{{ r.id }}"{% if p.ruolo_escalation == r.id %} selected{% endif %}>{{ r.name }}</option>{% endfor %}
+    </select></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+<form class="carta" method="post" action="/server/{{ guild.id }}/ticket/pannelli" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="accesso"><input type="hidden" name="pannello_id" value="{{ p.id }}">
+  <h3>{{ t('pw_tkpan_accesso_nome', nome=p.name) }}</h3>
+  <p><label><input type="checkbox" name="solo_admin" value="1"{% if accesso[p.id][0].solo_admin %} checked{% endif %}> {{ t('pw_tkpan_solo_admin') }}</label></p>
+  <ul>{% for rid, permetti in accesso[p.id][1] %}<li>{{ nomi_ruoli.get(rid, rid) }} {% if permetti %}{{ t('pw_tkpan_permetti') }}{% else %}{{ t('pw_tkpan_nega') }}{% endif %}</li>{% endfor %}</ul>
+  <label>{{ t('pw_tkpan_regola_ruolo') }}
+    <select name="ruolo"><option value=""></option>{% for r in ruoli %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}</select></label>
+  <label>{{ t('pw_tkpan_regola') }}
+    <select name="regola">
+      <option value="">{{ t('pw_tkpan_col_invariato') }}</option>
+      <option value="permetti">{{ t('pw_tkpan_permetti') }}</option>
+      <option value="nega">{{ t('pw_tkpan_nega') }}</option>
+      <option value="togli">{{ t('pw_tkpan_togli') }}</option>
+    </select></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+{% else %}<p>{{ t('pw_am_vuota') }}</p>{% endfor %}
+{% endblock %}

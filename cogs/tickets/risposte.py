@@ -52,7 +52,8 @@ from core.database import db
 from core import allegati_tipo_logic
 from core.allegati_mostra import MAX_TOTALE_COPIE
 from core.immagini_pipeline import esamina_allegato
-from core.i18n import lingua_interazione, lingua_risposta, t, testo_errore, testo_guild, testo_per
+from core.i18n import ErroreTesto, lingua_interazione, lingua_risposta, t, testo_errore, testo_guild, testo_per
+from core import ticket_pannello_opzioni as opzioni_pannello
 from core.repositories.ai_ticket_repo import ai_ticket_repo
 from core.repositories.ticket_form_repo import PannelloTicket, ticket_form_repo
 from core.repositories.ticket_repo import ticket_repo
@@ -668,7 +669,7 @@ class RisposteStandardCog(CogConGruppi, commands.Cog):
         panel = await self._pannello(interaction, pannello)
         if panel is None:
             return
-        await ticket_form_repo.imposta_standard(panel.id, attive)
+        await opzioni_pannello.imposta_standard_pannello(panel, attive)
         testo = await testo_per(
             interaction, "ticket_risp_standard_accese" if attive else "ticket_risp_standard_spente", nome=panel.name
         )
@@ -695,17 +696,11 @@ class RisposteStandardCog(CogConGruppi, commands.Cog):
         panel = await self._pannello(interaction, pannello)
         if panel is None:
             return
-        if ruolo is not None and ruolo.id == interaction.guild.id:
-            await interaction.response.send_message(
-                await testo_per(interaction, "risposte_everyone_non_si_puo_chiamare"), ephemeral=True
-            )
-            return
         try:
-            valore = logica.minuti_sollecito_validi(minuti)
-        except ValueError as errore:
-            await interaction.response.send_message(testo_errore(errore, await lingua_interazione(interaction)), ephemeral=True)
+            valore = await opzioni_pannello.imposta_sollecito_pannello(panel, minuti, ruolo.id if ruolo else None, interaction.guild.id)
+        except ErroreTesto as errore:
+            await interaction.response.send_message(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
             return
-        await ticket_form_repo.imposta_sollecito(panel.id, valore, ruolo.id if (ruolo and valore) else None)
         if valore is None:
             testo = await testo_per(interaction, "ticket_risp_sollecito_spento", nome=panel.name)
         else:

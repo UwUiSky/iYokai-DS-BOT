@@ -21,11 +21,12 @@ from discord import app_commands
 from discord.ext import commands
 
 from cogs.leveling.leveling import _comando_rifiutato
+from core import altre_impostazioni_servizio as altre_servizio
 from core import mondo_logic as ml
 from core.nomi_gioco import nome_gioco
 from core.casa_image import render_casa
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog, SOTTOGRUPPI
-from core.i18n import lingua_interazione, t, testo_guild, testo_per
+from core.i18n import ErroreTesto, lingua_interazione, t, testo_guild, testo_per
 from core.leveling_logic import tasso_del_giorno
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.repositories.mondo_repo import COSTO_VACANZA_GIORNO, VACANZA_GIORNI_MAX, mondo_repo
@@ -407,9 +408,11 @@ class MondoCog(CogConGruppi, commands.Cog):
     async def evento_casuali(self, interaction: discord.Interaction, canale: discord.TextChannel, attivi: bool = True) -> None:
         if await _comando_rifiutato(interaction):
             return
-        if attivi and not await self._canale_ok(interaction, canale):
+        try:
+            await altre_servizio.imposta_eventi_casuali(interaction.guild, canale.id, attivi)
+        except ErroreTesto as errore:
+            await interaction.response.send_message(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
             return
-        await mondo_repo.imposta_eventi(interaction.guild.id, canale.id, attivi)
         await interaction.response.send_message(await testo_per(interaction, "mon_casuali_ok" if attivi else "mon_casuali_off"), ephemeral=True)
 
     @comando_di_gruppo("admin-economia-negozio", nome="server", descrizione="Bonus a tempo per tutto il server, subito (lavoro e premio).", sottogruppo=SOTTOGRUPPI["admin-economia-negozio evento"])

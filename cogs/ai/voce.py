@@ -21,6 +21,7 @@ from discord.ext import commands
 
 from cogs.ai._comune import NESSUNA_MENZIONE, SOTTO_AI, chiedi, registra_modulo_ai, taglia
 from cogs.ai.traduzione import istruzioni_traduzione
+from core import altre_impostazioni_servizio as altre_servizio
 from core.allegati_cancello import leggi_allegato
 from core import voice_saluti_logic as saluti
 from core.ai_guardrail_logic import richiesta_vietata
@@ -41,7 +42,7 @@ from core.voice_profile import TONI, profilo, tono_consentito
 from core.voice_text_logic import taglia_alla_frase
 from core.voice_ticket_logic import TONO_TICKET, frase_apertura
 from core.ui_base import BaseView
-from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
+from core.i18n import ErroreTesto, lingua_interazione, lingua_risposta, t, testo_per
 
 logger = logging.getLogger("iyokai.ai_voce")
 
@@ -313,7 +314,11 @@ class AiVoceCog(CogConGruppi, commands.Cog):
         if campi:
             await ai_voce_repo.imposta(interaction.guild_id, **campi)
         if evento is not None and acceso is not None:
-            await ai_voce_repo.imposta_evento(interaction.guild_id, evento, acceso)
+            try:
+                await altre_servizio.imposta_evento_voce(interaction.guild_id, evento, acceso)
+            except ErroreTesto as errore:
+                await interaction.response.send_message(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
+                return
         c = await ai_voce_repo.config(interaction.guild_id)
         testo = (
             await testo_per(interaction, "ai_voce_stato_accesa" if c.attiva else "ai_voce_stato_spenta", tono=c.tono)

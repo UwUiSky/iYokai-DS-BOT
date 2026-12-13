@@ -83,7 +83,8 @@ from core.command_access import Livello, autocomplete_protetto
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.database import db
 from core.allegati_tipo_logic import nome_pulito
-from core.i18n import lingua_interazione, lingua_risposta, t, testo_guild, testo_per
+from core.i18n import ErroreTesto, lingua_interazione, lingua_risposta, t, testo_guild, testo_per
+from core import ticket_pannello_opzioni as opzioni_pannello
 from core.repositories.ticket_standard_repo import ticket_standard_repo
 from core import ticket_integrazioni_logic, ticket_roblox, ticket_setup
 from core import ticket_integrazioni_servizio as integrazioni_servizio
@@ -2651,20 +2652,14 @@ class TicketsCog(CogConGruppi, commands.Cog):
         panel = await self._pannello_o_risposta(interaction, pannello)
         if panel is None:
             return
-        togli_embed = embed_apertura is not None and embed_apertura.strip().lower() == "nessuno"
-        nome_embed = None if embed_apertura is None or togli_embed else embed_apertura.strip().lower()
-        if nome_embed is not None and await saved_embed_repo.get(interaction.guild.id, nome_embed) is None:
-            await interaction.response.send_message(await testo_per(interaction, "tickets_embed_non_trovato", v1=nome_embed[:32]), ephemeral=True)
-            return
         try:
-            stile = form.stile_bottone(colore_bottone.value) if colore_bottone is not None else None
-        except form.ErroreConfigurazione as errore:
+            await opzioni_pannello.imposta_aspetto_pannello(
+                interaction.guild.id, panel, colore=colore_bottone.value if colore_bottone is not None else None,
+                segnaposto=segnaposto_menu, embed=embed_apertura,
+            )
+        except ErroreTesto as errore:
             await interaction.response.send_message(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
             return
-        await ticket_form_repo.imposta_aspetto(
-            panel.id, button_style=stile, menu_segnaposto=(segnaposto_menu or "").strip() or None,
-            embed_apertura=nome_embed, azzera_embed=togli_embed,
-        )
         await interaction.response.send_message(
             await testo_per(interaction, "tickets_aspetto_salvato", name=panel.name), ephemeral=True,
             allowed_mentions=discord.AllowedMentions.none(),
@@ -2883,11 +2878,10 @@ class TicketsCog(CogConGruppi, commands.Cog):
         if panel is None:
             return
         try:
-            valore = form.minuti_chiusura_validi(minuti)
-        except form.ErroreConfigurazione as errore:
+            valore = await opzioni_pannello.imposta_chiusura_pannello(panel, minuti)
+        except ErroreTesto as errore:
             await interaction.response.send_message(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
             return
-        await ticket_form_repo.imposta_chiusura_automatica(panel.id, valore)
         if valore is None:
             testo = await testo_per(interaction, "tickets_chiusura_auto_spenta", nome=panel.name)
         else:
@@ -2914,10 +2908,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
         panel = await self._pannello_o_risposta(interaction, pannello)
         if panel is None:
             return
-        await ticket_form_repo.imposta_voto(panel.id, attivo)
-        if questionario is not None:  # TKT-066
-            pulita = " ".join(questionario.split())
-            await ticket_form_repo.imposta_questionario(panel.id, None if pulita.lower() == "nessuno" else pulita or None)
+        await opzioni_pannello.imposta_voto_pannello(panel, attivo, questionario)  # TKT-066
         await interaction.response.send_message(
             await testo_per(interaction, "tickets_voto_per", v1=(await testo_per(interaction, "opzioni_acceso")) if attivo else (await testo_per(interaction, "opzioni_spento")), name=panel.name), ephemeral=True
         )

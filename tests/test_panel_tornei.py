@@ -82,6 +82,22 @@ async def test_regole_del_torneo_dal_pannello(ambiente):
         await client.close()
 
 
+async def test_documento_del_torneo_dal_pannello(ambiente):
+    t = await S.crea_torneo(GUILD, ADMIN, "Coppa", "CS2")
+    client = await _come(ambiente, ADMIN)
+    try:
+        csrf = await _csrf(client, f"/server/{GUILD}/tornei")
+        dati = {"csrf": csrf, "azione": "documento", "torneo": str(t["id"]), "tipo": "privacy", "testo": "Informativa del torneo."}
+        r = await client.post(f"/server/{GUILD}/tornei", data=dati, allow_redirects=False)
+        assert r.headers["Location"].endswith("?e=ok_documento")
+        assert "Informativa del torneo." in str((await tornei_repo.torneo(t["id"]))["documenti"])
+        for storto in ({"tipo": "boh"}, {"testo": ""}, {"testo": "x" * 1001}, {"torneo": "x"}):
+            r = await client.post(f"/server/{GUILD}/tornei", data={**dati, **storto}, allow_redirects=False)
+            assert "ok_" not in r.headers["Location"]
+    finally:
+        await client.close()
+
+
 async def test_solo_admin_e_con_csrf(ambiente, s3):
     await _imposta(ambiente, "lettura", [7001])
     client = await _come(ambiente, LETTORE)

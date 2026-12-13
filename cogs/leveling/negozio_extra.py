@@ -18,7 +18,8 @@ from discord.ext import commands
 
 from cogs.leveling.leveling import _comando_rifiutato
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo, togli_comandi_del_cog
-from core.i18n import testo_per
+from core import negozio_servizio
+from core.i18n import ErroreTesto, lingua_interazione, testo_per
 from core.negozio_logic import DURATA_MASSIMA_OFFERTA_MIN, MAX_INGREDIENTI, MAX_ROTAZIONE, prezzo_con_sconto
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.repositories.negozio_repo import EsitoRicetta, negozio_repo
@@ -89,7 +90,7 @@ class NegozioExtraCog(CogConGruppi, commands.Cog):
     async def rotazione_quanti(self, interaction: discord.Interaction, quanti: app_commands.Range[int, 0, MAX_ROTAZIONE]) -> None:
         if await _comando_rifiutato(interaction):
             return
-        await negozio_repo.imposta_rotazione(interaction.guild.id, quanti)
+        await negozio_servizio.imposta_rotazione_negozio(interaction.guild.id, quanti)
         await interaction.response.send_message(await testo_per(interaction, "neg_rotazione_ok", n=quanti), ephemeral=True)
 
     @comando_di_gruppo("admin-economia-negozio", nome="oggetto", descrizione="Mette un oggetto tra quelli che ruotano (o lo toglie).", sottogruppo=SOTTOGRUPPI["admin-economia-negozio rotazione"])
@@ -97,8 +98,12 @@ class NegozioExtraCog(CogConGruppi, commands.Cog):
     async def rotazione_oggetto(self, interaction: discord.Interaction, oggetto: app_commands.Range[int, 1, 2_147_483_647], ruota: bool) -> None:
         if await _comando_rifiutato(interaction):
             return
-        ok = await negozio_repo.imposta_a_rotazione(interaction.guild.id, oggetto, ruota)
-        await interaction.response.send_message(await testo_per(interaction, "neg_oggetto_ok" if ok else "neg_oggetto_no"), ephemeral=True)
+        try:
+            await negozio_servizio.imposta_oggetto_a_rotazione(interaction.guild.id, oggetto, ruota)
+        except ErroreTesto as errore:
+            await interaction.response.send_message(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
+            return
+        await interaction.response.send_message(await testo_per(interaction, "neg_oggetto_ok"), ephemeral=True)
 
     # ------------------------------------------------------------------ admin: offerte lampo (ECO-076)
     @comando_di_gruppo("admin-economia-negozio", nome="lampo", descrizione="Lancia un'offerta lampo a tempo con il bottone per comprare.", sottogruppo=SOTTOGRUPPI["admin-economia-negozio offerta"])

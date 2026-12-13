@@ -98,7 +98,7 @@ ECCEZIONI: frozenset[str] = frozenset(
         # pagine del pannello web e loro azioni (core/web_panel_*.py, WP1): non sono comandi
         "/moderazione", "/tag-gruppi", "/log-personalizzati", "/alias", "/sicurezza", "/politica", "/automod",
         "/aggiungi", "/togli", "/prefisso", "/emergenza", "/parole", "/voce", "/elenchi", "/comando", "/richiesto",
-        "/verifica", "/trappola",
+        "/verifica", "/trappola", "/menu-ruoli", "/negozio", "/altre", "/strumenti", "/pannelli",
     }
 )
 

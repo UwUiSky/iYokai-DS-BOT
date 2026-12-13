@@ -61,6 +61,7 @@ CHIAVI_INTERNE = frozenset({"logging_soundboard_watermark"})
 # Funzioni che cambiano le scelte di UNA persona (il suo dispositivo, i suoi promemoria, il suo assistente): non sono del server e il pannello
 # del server non le tocca. Ognuna ha già il suo posto: i comandi personali o l'app. Elenco esplicito, non cricchetto.
 ESCLUSE_PERSONALI = frozenset({
+    "auto_repo.imposta_foto", "contenuti_repo.imposta_righe",  # la foto della propria auto e le righe del proprio profilo
     "desktop_repo.imposta_ambiti", "desktop_repo.imposta_menzioni", "desktop_repo.imposta_parole", "desktop_repo.imposta_token",
     "voto_repo.imposta_auto", "gif_privacy_repo.imposta_blocca_tutti", "progressi_repo.imposta_promemoria", "progressi_service.imposta_promemoria",
     "ai_repo.imposta_assistente", "ai_repo.imposta_stile_consentito",
@@ -69,10 +70,24 @@ ESCLUSE_PERSONALI = frozenset({
 ESCLUSE_DI_STATO = frozenset({
     "eventi_repo.imposta_messaggio", "eventi_repo.imposta_evento_discord", "sondaggi_repo.imposta_messaggio", "sondaggi_nativi_repo.imposta_messaggio",
     "reputazione_repo.imposta_punti", "iyokai_ac_servizio.imposta_stato",
+    # Copie in memoria di una scelta già scritta dal punto unico, e un riempimento automatico dei dettagli di un brano: non sono impostazioni.
+    "music_paese_logic.imposta_paese_globale", "music_sources.imposta_override", "music_settings_logic.imposta_parole_globali",
+    "music_cartella_repo.imposta_dettagli",
+    # Riferimenti a un thread o a un messaggio creati dal bot per un ticket o una proposta: stato, non scelte.
+    "ticket_repo.imposta_note_thread", "ticket_standard_repo.imposta_messaggio",
+    # Libreria globale e decisioni del proprietario: approvare o rifiutare una parola o un'immagine della libreria condivisa da tutti i server non è una scelta di un server.
+    "odio_libreria_repo.imposta_stato", "immagini_trappola_service.imposta_stato",
+    # Un'azione dello staff su una persona (blocco di un utente sulla tela), non una scelta del server.
+    "tela_repo.imposta_blocco",
+    # L'immagine di un menu dei ruoli arriva da un file: serve scaricarlo, controllarlo (tipo, peso, contenuti) e ricodificarlo come fa il comando. Il pannello non ha
+    # ancora un caricamento di file con questi controlli: resta al comando `/admin-ruoli-menu immagine` finché non c'è (si toglie da qui quando nasce).
+    "ruoli_extra_repo.imposta_immagine_menu",
 })
 
 KNOWN_SENZA_PANNELLO_CHIAVI = frozenset({
 })
+# Chiavi dismesse: restano nello schema (i vecchi valori salvati si leggono ancora) ma non vanno nel pannello. Elenco esplicito, non cricchetto.
+ESCLUSE_DISMESSE = {"verify_condividi_nome": "D143: gli altri server non si nominano più"}
 # Funzioni `imposta_*` senza rotta, che scrivono solo chiavi già nelle schede: funzione -> una di quelle chiavi.
 FUNZIONI_CHE_SCRIVONO_CHIAVI_COPERTE = {
     "account_rubato_opzioni.imposta_minuti": "account_rubato_minuti_uguali",
@@ -97,51 +112,36 @@ FUNZIONI_CHE_SCRIVONO_CHIAVI_COPERTE = {
 COPERTE_DA_UNA_FUNZIONE_DEL_PANNELLO = {
     "custom_command_repo.imposta_gruppo": "imposta_gruppo_tag",
     "ai_servizio.imposta_scelte_owner": "applica_scelte_ai",
+    "music_owner_repo.imposta_fonte": "applica_musica_owner",
+    "ruoli_extra_repo.imposta_gruppo": "imposta_gruppo_menu",
+    "ruoli_extra_repo.imposta_colori": "imposta_colori_menu",
+    "ticket_form_repo.imposta_aspetto": "imposta_aspetto_pannello",
+    "ticket_form_repo.imposta_voto": "imposta_voto_pannello",
+    "ticket_opzioni_repo.imposta_regola": "imposta_regola_accesso",
+    "modmail_repo.imposta_categoria": "imposta_modmail",
+    "lockdown_repo.imposta_gruppo": "imposta_gruppo_blocco",
+    "sondaggi_repo.imposta_peso": "imposta_peso_sondaggio",
+    "saved_embed_repo.imposta_colore": "imposta_colore_embed",
+    "fun_impostazioni_repo.imposta_carte": "imposta_pacchetti_carte",
+    "telefono_repo.imposta_canale": "imposta_canale_telefono",
+    "mondo_repo.imposta_eventi": "imposta_eventi_casuali",
+    "messaggi_auto_repo.imposta_citazioni": "imposta_messaggi_automatici",
+    "web_repo.imposta_accorcia": "imposta_messaggi_automatici",
+    "autorisposte_globali_repo.imposta_spente": "imposta_risposte_globali",
+    "ai_voce_repo.imposta_evento": "imposta_evento_voce",
+    "automod_regole_service.imposta_azioni_filtro": "imposta_azioni_del_filtro",
+    "alert_gestione_repo.imposta_modello": "imposta_testo_avviso",
+    "nsfw_servizio.imposta_attivo": "imposta_istanza_nsfw",
+    "inviti_extra_repo.imposta_etichetta": "imposta_etichetta_invito",
+    "iyokai_ac_servizio.imposta_documento": "imposta_documento",
+    "negozio_repo.imposta_rotazione": "imposta_rotazione_negozio",
+    "negozio_repo.imposta_a_rotazione": "imposta_oggetto_a_rotazione",
+    "shop_repo.imposta_azione": "imposta_azione_oggetto",
+    "ai_ticket_repo.imposta_prima_risposta": "imposta_ai_pannello",
+    "ai_ticket_repo.imposta_riassunto": "imposta_ai_pannello",
 }
 
 KNOWN_SENZA_PANNELLO_FUNZIONI = frozenset({
-    "ai_ticket_repo.imposta_prima_risposta",
-    "ai_ticket_repo.imposta_riassunto",
-    "alert_gestione_repo.imposta_modello",
-    "auto_repo.imposta_foto",
-    "automod_regole_service.imposta_azioni_filtro",
-    "autorisposte_globali_repo.imposta_spente",
-    "contenuti_repo.imposta_righe",
-    "fun_impostazioni_repo.imposta_carte",
-    "immagini_trappola_service.imposta_stato",
-    "inviti_extra_repo.imposta_etichetta",
-    "iyokai_ac_servizio.imposta_documento",
-    "lockdown_repo.imposta_gruppo",
-    "messaggi_auto_repo.imposta_citazioni",
-    "modmail_repo.imposta_categoria",
-    "mondo_repo.imposta_eventi",
-    "music_cartella_repo.imposta_dettagli",
-    "music_owner_repo.imposta_fonte",
-    "music_paese_logic.imposta_paese_globale",
-    "music_settings_logic.imposta_parole_globali",
-    "music_sources.imposta_override",
-    "negozio_repo.imposta_a_rotazione",
-    "negozio_repo.imposta_rotazione",
-    "nsfw_servizio.imposta_attivo",
-    "nsfw_servizio.imposta_autopost",
-    "odio_libreria_repo.imposta_stato",
-    "ruoli_extra_repo.imposta_colori",
-    "ruoli_extra_repo.imposta_gruppo",
-    "ruoli_extra_repo.imposta_immagine_menu",
-    "saved_embed_repo.imposta_colore",
-    "shop_repo.imposta_azione",
-    "sondaggi_repo.imposta_peso",
-    "tela_repo.imposta_blocco",
-    "telefono_repo.imposta_canale",
-    "ticket_form_repo.imposta_chiusura_automatica",
-    "ticket_form_repo.imposta_questionario",
-    "ticket_form_repo.imposta_sollecito",
-    "ticket_form_repo.imposta_standard",
-    "ticket_form_repo.imposta_voto",
-    "ticket_opzioni_repo.imposta_regola",
-    "ticket_repo.imposta_note_thread",
-    "ticket_standard_repo.imposta_messaggio",
-    "web_repo.imposta_accorcia",
 })
 
 
@@ -198,7 +198,7 @@ def test_ogni_chiave_dei_server_ha_il_pannello_o_sta_nel_cricchetto():
     pannello = _nomi_raggiunti_dal_pannello()
     senza = {
         k for k in SETTINGS_SCHEMA
-        if k not in _chiavi_delle_schede() and k not in CHIAVI_SOLO_PROPRIETARIO and k not in CHIAVI_INTERNE
+        if k not in _chiavi_delle_schede() and k not in CHIAVI_SOLO_PROPRIETARIO and k not in CHIAVI_INTERNE and k not in ESCLUSE_DISMESSE
         and not (k in CHIAVI_DI_UNA_PAGINA_PROPRIA and CHIAVI_DI_UNA_PAGINA_PROPRIA[k] in pannello)
     }
     assert senza == KNOWN_SENZA_PANNELLO_CHIAVI, (

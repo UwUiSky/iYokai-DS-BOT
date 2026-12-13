@@ -35,7 +35,7 @@ import jinja2
 from aiohttp import BodyPartReader, MultipartReader, web
 
 from core import patreon_service
-from core import alt_detection_logic as verifica, allegati_sicuri, desktop_api, panel_bridge, web_panel_ai, web_panel_attivita, web_panel_backup, web_panel_editor, web_panel_clip, web_panel_nsfw_eta, web_panel_hub, web_panel_inviti, web_panel_istantanee, web_panel_pagine, web_panel_patreon, web_panel_join, web_panel_raccolta, web_panel_rilasci, web_panel_ruoli_collegati, web_panel_tela, web_panel_tornei, web_panel_risposte, web_panel_moderazione, web_panel_automod, web_panel_politica, web_panel_sicurezza, web_panel_alias, web_panel_log, web_panel_tag, web_panel_ticket_impostazioni, web_panel_ticket, web_panel_ticket_trascrizioni, web_panel_archivio_casi, web_panel_accesso as regole_accesso, web_panel_panoramica as panoramica, web_panel_logic as regole, verify_vpn_logic as vpn_logica, ruoli_collegati_giro
+from core import alt_detection_logic as verifica, allegati_sicuri, desktop_api, panel_bridge, web_panel_ai, web_panel_attivita, web_panel_backup, web_panel_editor, web_panel_clip, web_panel_nsfw_eta, web_panel_hub, web_panel_inviti, web_panel_istantanee, web_panel_pagine, web_panel_patreon, web_panel_join, web_panel_raccolta, web_panel_rilasci, web_panel_ruoli_collegati, web_panel_tela, web_panel_tornei, web_panel_risposte, web_panel_moderazione, web_panel_automod, web_panel_politica, web_panel_sicurezza, web_panel_alias, web_panel_log, web_panel_tag, web_panel_menu_ruoli, web_panel_strumenti, web_panel_altre, web_panel_negozio, web_panel_ticket_impostazioni, web_panel_ticket_pannelli, web_panel_ticket, web_panel_ticket_trascrizioni, web_panel_archivio_casi, web_panel_accesso as regole_accesso, web_panel_panoramica as panoramica, web_panel_logic as regole, verify_vpn_logic as vpn_logica, ruoli_collegati_giro
 from core.bot_aspetto import MAX_IMMAGINE
 from core.repositories.pannello_limiti_repo import LimitePersistente
 from core.command_access import RuoloAdminNegato, RuoloBotNegato
@@ -892,6 +892,19 @@ def build_app(
         )
         return _vai("/proprietario?esito=" + ("salvato" if ok else "non_valido"))
 
+    async def salva_musica_proprietario(request: web.Request) -> web.StreamResponse:
+        """Fonti, parole vietate e paese delle ricerche musicali: lo stesso punto di `/owner-radio` (D16). Solo il proprietario."""
+        rifiuto = _solo_proprietario(request)
+        if rifiuto is not None:
+            return rifiuto
+        form, rifiuto = await _modulo_scrittura(request)
+        if rifiuto is not None:
+            return rifiuto
+        ok = await ponte.applica_musica_owner(
+            request[CHIAVE_UTENTE], str(form.get("cosa", ""))[:10], str(form.get("valore", ""))[:60], str(form.get("extra", ""))[:12]
+        )
+        return _vai("/proprietario?esito=" + ("salvato" if ok else "non_valido"))
+
     async def salva_livello_funzione(request: web.Request) -> web.StreamResponse:
         """Il livello di abbonamento di una funzione: lo stesso punto di `/owner premium piano` (D16, D59). Solo il proprietario."""
         rifiuto = _solo_proprietario(request)
@@ -985,6 +998,7 @@ def build_app(
     app.router.add_post("/proprietario/ai", salva_ai_proprietario)
     app.router.add_post("/proprietario/desktop-licenza", salva_licenza_desktop)
     app.router.add_post("/proprietario/livello", salva_livello_funzione)
+    app.router.add_post("/proprietario/musica", salva_musica_proprietario)
     app.router.add_post("/proprietario/ai-modello", salva_scelte_ai)
     app.router.add_get("/wiki", wiki)
     app.router.add_get(r"/wiki/{percorso:[a-z0-9_\-/]{1,120}}", wiki_comando)
@@ -1019,6 +1033,9 @@ def build_app(
     web_panel_risposte.registra_rotte(
         app, bot=bot, pagina=_pagina, server=_server, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE,
     )
+    web_panel_menu_ruoli.registra_rotte(
+        app, bot=bot, pagina=_pagina, server=_server, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE,
+    )
     web_panel_tag.registra_rotte(
         app, bot=bot, pagina=_pagina, server=_server, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE,
     )
@@ -1040,7 +1057,19 @@ def build_app(
     web_panel_moderazione.registra_rotte(
         app, pagina=_pagina, server=_server, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE,
     )
+    web_panel_negozio.registra_rotte(
+        app, pagina=_pagina, server=_server, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE,
+    )
+    web_panel_altre.registra_rotte(
+        app, pagina=_pagina, server=_server, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE,
+    )
+    web_panel_strumenti.registra_rotte(
+        app, pagina=_pagina, server=_server, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE,
+    )
     web_panel_ticket_impostazioni.registra_rotte(
+        app, pagina=_pagina, server=_server, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE,
+    )
+    web_panel_ticket_pannelli.registra_rotte(
         app, pagina=_pagina, server=_server, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE,
     )
     web_panel_ticket.registra_rotte(

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titolo %}{{ t('pw_rmenu_titolo_guild_name', guild_name=guild.name) }}{% endblock %}
+{% block corpo %}
+<h1>{{ t('pw_rmenu_titolo') }}</h1>
+<p><a href="/server/{{ guild.id }}">{{ t('pw_accesso_guild_name', guild_name=guild.name) }}</a></p>
+{% if esito_rm %}<p class="{{ 'errore' if esito_rm[1] else 'ok' }}">{{ t(esito_rm[0], massimo=massimo) }}</p>{% endif %}
+<p class="tenue">{{ t('pw_rmenu_intro') }}</p>
+{% for m in menu %}
+<form class="carta" method="post" action="/server/{{ guild.id }}/menu-ruoli" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="menu_id" value="{{ m.id }}">
+  <h2>{{ m.title }} <small>#{{ m.id }} · {{ m.behavior }}</small></h2>
+  <label>{{ t('pw_rmenu_gruppo') }} <input type="text" name="gruppo" maxlength="40" value="{{ m.gruppo or '' }}"></label>
+  <p><label><input type="checkbox" name="colori" value="1"{% if m.colori %} checked{% endif %}> {{ t('pw_rmenu_colori') }}</label></p>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+{% else %}<p>{{ t('pw_am_vuota') }}</p>{% endfor %}
+{% endblock %}

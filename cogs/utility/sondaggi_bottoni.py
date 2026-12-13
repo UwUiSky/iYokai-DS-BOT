@@ -17,10 +17,11 @@ from discord import app_commands
 from discord.ext import commands
 
 from core import sondaggi_logic as L
+from core import strumenti_servizio
 from core.command_groups import CogConGruppi, comando_di_gruppo, SOTTOGRUPPI
 from core.database import db
 from core.duration_logic import parse_duration
-from core.i18n import lingua_interazione, lingua_risposta, t, testo_errore
+from core.i18n import ErroreTesto, lingua_interazione, lingua_risposta, t, testo_errore
 from core.repositories.sondaggi_nativi_repo import sondaggi_nativi_repo
 from core.repositories.sondaggi_repo import sondaggi_repo
 from core.scheduler import scheduler
@@ -653,13 +654,19 @@ class SondaggiBottoniCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(t("sb_pesi_manca", lingua), ephemeral=True)
             return
         if azione == "togli":
-            ok = await sondaggi_repo.togli_peso(guild.id, ruolo.id)
-            await interaction.response.send_message(t("sb_peso_tolto" if ok else "sb_peso_assente", lingua), ephemeral=True)
+            try:
+                await strumenti_servizio.togli_peso_sondaggio(guild.id, ruolo.id)
+                testo = t("sb_peso_tolto", lingua)
+            except ErroreTesto as errore:
+                testo = errore.testo(lingua)
+            await interaction.response.send_message(testo, ephemeral=True)
             return
-        esito = await sondaggi_repo.imposta_peso(guild.id, ruolo.id, peso)
-        await interaction.response.send_message(
-            t("sb_peso_impostato" if esito == "ok" else "sb_pesi_pieno", lingua, ruolo=ruolo.name, peso=peso, massimo=L.MAX_PESI),
-            ephemeral=True)
+        try:
+            await strumenti_servizio.imposta_peso_sondaggio(guild.id, ruolo.id, peso)
+            testo = t("sb_peso_impostato", lingua, ruolo=ruolo.name, peso=peso)
+        except ErroreTesto as errore:
+            testo = errore.testo(lingua)
+        await interaction.response.send_message(testo, ephemeral=True)
 
     @commands.Cog.listener()
     async def on_guild_channel_delete(self, channel: discord.abc.GuildChannel) -> None:

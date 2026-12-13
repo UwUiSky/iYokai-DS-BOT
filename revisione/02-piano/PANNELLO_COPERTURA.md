@@ -25,7 +25,7 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 | `spam_trap` | `spam_trap_punizione` |
 | `suggestions` | `suggestions_channel_id`, `suggestions_decided_channel_id` |
 | `tickets` | `ticket_support_role_id`, `ticket_max_per_utente` |
-| `verify` | `verify_unverified_role_id`, `verify_captcha_tipo`, `verify_log_compatto`, `verify_promemoria_minuti`, `verify_scadenza_minuti`, `verify_azione_scadenza`, `verify_azione_fallita`, `verify_solo_sospetti`, `verify_azione_eta`, `verify_blocca_vpn`, `verify_paesi`, `verify_paesi_soglia`, `verify_paesi_minuti`, `verify_paesi_canale_id`, `verify_alt_ruolo_id`, `verify_captcha_lunghezza`, `verify_captcha_misura`, `verify_captcha_colore`, `verify_condividi_nome`, `verify_dm_ingresso`, `verify_testo_pagina` |
+| `verify` | `verify_unverified_role_id`, `verify_captcha_tipo`, `verify_log_compatto`, `verify_promemoria_minuti`, `verify_scadenza_minuti`, `verify_azione_scadenza`, `verify_azione_fallita`, `verify_solo_sospetti`, `verify_azione_eta`, `verify_blocca_vpn`, `verify_paesi`, `verify_paesi_soglia`, `verify_paesi_minuti`, `verify_paesi_canale_id`, `verify_alt_ruolo_id`, `verify_captcha_lunghezza`, `verify_captcha_misura`, `verify_captcha_colore`, `verify_dm_ingresso`, `verify_testo_pagina` |
 | `voice_temp` | `voicetemp_scorta` |
 
 ## 2. Pagine proprie (stesso punto unico del comando)
@@ -52,6 +52,15 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 | Log personalizzati: canale e testo per evento, forum delle viste | `POST /server/{id}/log-personalizzati` | `log_personalizza_servizio.imposta_rotta`, `imposta_formato`, `imposta_forum` |
 | Gruppi di tag (canale e ruolo) | `POST /server/{id}/tag-gruppi` | `tag_gruppi_servizio.imposta_gruppo_tag`, `togli_gruppo_tag` |
 | Modello e tetto dei fornitori AI (proprietario) | `POST /proprietario/ai-modello` | `ai_servizio.imposta_scelte_owner` |
+| Musica del proprietario: fonti, parole vietate, paese | `POST /proprietario/musica` | `music_owner_servizio.imposta_stato_fonte`, `cambia_parola`, `imposta_paese` |
+| Menu dei ruoli: gruppo e tavolozza dei colori | `POST /server/{id}/menu-ruoli` | `ruoli_menu_servizio.imposta_gruppo_menu`, `imposta_colori_menu` |
+| Pannelli dei ticket: aspetto, chiusura automatica, voto, risposte standard, sollecito | `POST /server/{id}/ticket/pannelli` | `ticket_pannello_opzioni.imposta_aspetto_pannello`, `imposta_chiusura_pannello`, `imposta_voto_pannello`, `imposta_standard_pannello`, `imposta_sollecito_pannello` |
+| ModMail e accesso dei pannelli ticket | `POST /server/{id}/ticket/pannelli` (azione modmail, accesso) | `modmail_servizio.imposta_modmail`, `ticket_pannello_opzioni.imposta_regola_accesso`, `imposta_accesso_pannello` |
+| Strumenti: gruppo di canali del lockdown, pesi dei ruoli nei sondaggi, colore predefinito degli embed | `POST /server/{id}/strumenti` | `strumenti_servizio.imposta_gruppo_blocco`, `imposta_peso_sondaggio`, `togli_peso_sondaggio`, `imposta_colore_embed` |
+| Negozio: oggetti a rotazione, azione di un oggetto | `POST /server/{id}/negozio` | `negozio_servizio.imposta_rotazione_negozio`, `imposta_oggetto_a_rotazione`, `imposta_azione_oggetto` |
+| AI nei ticket (prima risposta, riassunto) | `POST /server/{id}/ticket/pannelli` | `ticket_pannello_opzioni.imposta_ai_pannello` |
+| Altre impostazioni: carte, telefono, eventi casuali, citazioni e link corti, risposte globali, voce AI, azioni di un filtro AutoMod, testo di un avviso, NSFW, nome di un invito | `POST /server/{id}/altre` | `altre_impostazioni_servizio.*`, `nsfw_servizio.imposta_autopost` |
+| Tornei: documento (EULA, contratti, privacy, regolamento) | `POST /server/{id}/tornei` (azione documento) | `iyokai_ac_servizio.imposta_documento` |
 | Backup, vocali, statistiche, classifica, avvisi, benvenuto, embed, join | `web_panel_*.py` | le funzioni dei rispettivi servizi |
 
 ## 3. Funzioni `imposta_*` coperte perché scrivono solo chiavi già nelle schede
@@ -83,48 +92,6 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 
 ### 4.2 Funzioni `imposta_*` senza rotta
 
-- `iyokai_ac_servizio.imposta_documento` — AI
-- `automod_regole_service.imposta_azioni_filtro` — AutoMod
-- `odio_libreria_repo.imposta_stato` — AutoMod
-- `alert_gestione_repo.imposta_modello` — Avvisi dei feed
-- `negozio_repo.imposta_a_rotazione` — Economia
-- `negozio_repo.imposta_rotazione` — Economia
-- `shop_repo.imposta_azione` — Economia
-- `saved_embed_repo.imposta_colore` — Editor
-- `sondaggi_repo.imposta_peso` — Eventi e sondaggi
-- `auto_repo.imposta_foto` — Giochi
-- `fun_impostazioni_repo.imposta_carte` — Giochi
-- `messaggi_auto_repo.imposta_citazioni` — Giochi
-- `tela_repo.imposta_blocco` — Giochi
-- `telefono_repo.imposta_canale` — Giochi
-- `inviti_extra_repo.imposta_etichetta` — Inviti
-- `web_repo.imposta_accorcia` — Link e sito
-- `contenuti_repo.imposta_righe` — Livelli
-- `mondo_repo.imposta_eventi` — Livelli
-- `music_cartella_repo.imposta_dettagli` — Musica
-- `music_owner_repo.imposta_fonte` — Musica
-- `music_paese_logic.imposta_paese_globale` — Musica
-- `music_settings_logic.imposta_parole_globali` — Musica
-- `music_sources.imposta_override` — Musica
-- `nsfw_servizio.imposta_attivo` — NSFW
-- `nsfw_servizio.imposta_autopost` — NSFW
-- `autorisposte_globali_repo.imposta_spente` — Risposte automatiche
-- `ruoli_extra_repo.imposta_colori` — Ruoli extra
-- `ruoli_extra_repo.imposta_gruppo` — Ruoli extra
-- `ruoli_extra_repo.imposta_immagine_menu` — Ruoli extra
-- `immagini_trappola_service.imposta_stato` — Sicurezza
-- `lockdown_repo.imposta_gruppo` — Sicurezza
-- `ai_ticket_repo.imposta_prima_risposta` — Ticket (TK1 ci lavora: solo inventario)
-- `ai_ticket_repo.imposta_riassunto` — Ticket (TK1 ci lavora: solo inventario)
-- `modmail_repo.imposta_categoria` — Ticket (TK1 ci lavora: solo inventario)
-- `ticket_form_repo.imposta_chiusura_automatica` — Ticket (TK1 ci lavora: solo inventario)
-- `ticket_form_repo.imposta_questionario` — Ticket (TK1 ci lavora: solo inventario)
-- `ticket_form_repo.imposta_sollecito` — Ticket (TK1 ci lavora: solo inventario)
-- `ticket_form_repo.imposta_standard` — Ticket (TK1 ci lavora: solo inventario)
-- `ticket_form_repo.imposta_voto` — Ticket (TK1 ci lavora: solo inventario)
-- `ticket_opzioni_repo.imposta_regola` — Ticket (TK1 ci lavora: solo inventario)
-- `ticket_repo.imposta_note_thread` — Ticket (TK1 ci lavora: solo inventario)
-- `ticket_standard_repo.imposta_messaggio` — Ticket (TK1 ci lavora: solo inventario)
 
 ### 4.3 Escluse di proposito (elenchi espliciti nel test, non cricchetto)
 
@@ -132,6 +99,8 @@ Personali: scelte di una sola persona (dispositivo Desktop, promemoria, assisten
 
 - `ai_repo.imposta_assistente`
 - `ai_repo.imposta_stile_consentito`
+- `auto_repo.imposta_foto`
+- `contenuti_repo.imposta_righe`
 - `desktop_repo.imposta_ambiti`
 - `desktop_repo.imposta_menzioni`
 - `desktop_repo.imposta_parole`
@@ -145,10 +114,24 @@ Di stato: riferimenti o passaggi di stato su una cosa precisa (id del messaggio 
 
 - `eventi_repo.imposta_evento_discord`
 - `eventi_repo.imposta_messaggio`
+- `immagini_trappola_service.imposta_stato`
 - `iyokai_ac_servizio.imposta_stato`
+- `music_cartella_repo.imposta_dettagli`
+- `music_paese_logic.imposta_paese_globale`
+- `music_settings_logic.imposta_parole_globali`
+- `music_sources.imposta_override`
+- `odio_libreria_repo.imposta_stato`
 - `reputazione_repo.imposta_punti`
+- `ruoli_extra_repo.imposta_immagine_menu`
 - `sondaggi_nativi_repo.imposta_messaggio`
 - `sondaggi_repo.imposta_messaggio`
+- `tela_repo.imposta_blocco`
+- `ticket_repo.imposta_note_thread`
+- `ticket_standard_repo.imposta_messaggio`
+
+Dismesse: la chiave resta nello schema (i vecchi valori si leggono ancora) ma non va nel pannello.
+
+- `verify_condividi_nome` — D143: gli altri server non si nominano più
 
 ## 5. Cosa il pannello non farà mai (di proposito)
 

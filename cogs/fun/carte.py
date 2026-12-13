@@ -21,12 +21,13 @@ from discord.ext import commands
 
 from cogs.fun._lobby import apri_lobby
 from cogs.fun.entertainment import MODULE_FUN
+from core import altre_impostazioni_servizio as altre_servizio
 from core import carte_logic as cl
 from core import fun_gare_logic as gare
 from core.command_access import Livello, richiedi
 from core.command_groups import SOTTOGRUPPI, CogConGruppi, comando_di_gruppo
 from core.database import db
-from core.i18n import testo_per
+from core.i18n import ErroreTesto, lingua_interazione, testo_per
 from core.repositories.fun_gare_repo import fun_gare_repo
 from core.repositories.fun_impostazioni_repo import fun_impostazioni_repo
 from core.ui_base import BaseView
@@ -275,18 +276,11 @@ class CarteCog(CogConGruppi, commands.Cog):
     ) -> None:
         if not await _attivo(interaction):
             return
-        testo, _ = await fun_impostazioni_repo.carte(interaction.guild.id)
-        accesi = set(cl.pacchetti_dal_testo(testo))
-        for nome, valore in (("base", base), ("nerd", nerd), ("gamer", gamer)):
-            if valore is True:
-                accesi.add(nome)
-            elif valore is False:
-                accesi.discard(nome)
-        if not accesi:
-            await interaction.response.send_message(await testo_per(interaction, "carte_serve_uno"), ephemeral=True)
+        try:
+            testo, adulti_ok = await altre_servizio.imposta_pacchetti_carte(interaction.guild.id, base=base, nerd=nerd, gamer=gamer, adulti=adulti)
+        except ErroreTesto as errore:
+            await interaction.response.send_message(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
             return
-        nuovo = ",".join(p for p in cl.PACCHETTI if p in accesi)
-        testo, adulti_ok = await fun_impostazioni_repo.imposta_carte(interaction.guild.id, nuovo, adulti)
         sì, no = await testo_per(interaction, "quiz_si"), await testo_per(interaction, "quiz_no")
         await interaction.response.send_message(
             await testo_per(interaction, "carte_pacchetti_attuali", pacchetti=testo.replace(",", ", "), adulti=sì if adulti_ok else no), ephemeral=True

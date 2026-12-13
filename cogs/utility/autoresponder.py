@@ -17,6 +17,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core import altre_impostazioni_servizio as altre_servizio
 from core.admin_mentions_logic import menzioni_ammesse, utente_puo_pingare_ruoli
 from core.autoresponder_logic import (
     regex_valida,
@@ -399,7 +400,7 @@ class AutoresponderCog(CogConGruppi, commands.Cog):
     async def risposte_globali(self, interaction: discord.Interaction, accese: bool) -> None:
         if not await self._pronto(interaction):
             return
-        await autorisposte_globali_repo.imposta_spente(interaction.guild.id, not accese)
+        await altre_servizio.imposta_risposte_globali(interaction.guild.id, accese)
         _cache_spente.delete(interaction.guild.id)
         await interaction.response.send_message(
             await testo_per(interaction, "risposte_globali_accese" if accese else "risposte_globali_spente"), ephemeral=True)

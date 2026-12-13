@@ -43,6 +43,13 @@
     <select name="canale"><option value="">{{ t('pw_tornei_staff_nessuno') }}</option>{% for cid, nome in canali_staff %}<option value="{{ cid }}" {{ 'selected' if r.canale_staff_id == cid }}>#{{ nome }}</option>{% endfor %}</select></label>
   <button type="submit">{{ t('pw_accesso_salva') }}</button>
 </form>
+<form class="carta" method="post" action="/server/{{ guild.id }}/tornei" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="documento"><input type="hidden" name="torneo" value="{{ r.id }}">
+  <strong>{{ r.nome }} · {{ t('pw_tornei_documento') }}</strong>
+  <label>{{ t('pw_tornei_documento_tipo') }} <select name="tipo">{% for d in tipi_documento %}<option value="{{ d }}">{{ d }}</option>{% endfor %}</select></label>
+  <label>{{ t('pw_tornei_documento_testo') }} <textarea name="testo" maxlength="1000" rows="4" required></textarea></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
 <div class="carta">
   <strong>{{ r.nome }} · {{ t('pw_tornei_varianti') }}</strong>
   {% for v in varianti_torneo[r.id] %}

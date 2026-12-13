@@ -19,6 +19,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core import altre_impostazioni_servizio as altre_servizio
 from core import nsfw_eta as eta
 from core import nsfw_servizio as servizio
 from core.command_access import AccessoNegato
@@ -155,7 +156,7 @@ class NsfwCog(commands.Cog):
         if accesa and not conferma:
             await interaction.response.send_message(await testo_per(interaction, "nsfw_ricerca_ripeti_il_comando_con_conferma", avviso_attiva=await testo_per(interaction, AVVISO_ATTIVA)), ephemeral=True)
             return
-        await servizio.imposta_attivo(interaction.guild.id, accesa, interaction.user.id)
+        await altre_servizio.imposta_istanza_nsfw(interaction.guild.id, accesa, conferma, interaction.user.id)
         testo = await testo_per(interaction, "nsfw_ricerca_istanza_accesa") if accesa else await testo_per(interaction, "nsfw_ricerca_istanza_nsfw_spenta_anche_le")
         await interaction.response.send_message(testo, ephemeral=True)
 

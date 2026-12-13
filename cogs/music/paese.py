@@ -17,8 +17,9 @@ from discord.ext import commands
 
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.config import config
-from core.i18n import testo_per
-from core.music_paese_logic import imposta_paese_globale, paese_globale, paese_valido
+from core import music_owner_servizio as servizio
+from core.i18n import ErroreTesto, testo_per
+from core.music_paese_logic import imposta_paese_globale, paese_globale
 from core.repositories.music_cartella_repo import CHIAVE_PAESE, music_cartella_repo
 
 logger = logging.getLogger("iyokai.music.paese")
@@ -53,17 +54,14 @@ class MusicPaeseCog(CogConGruppi, commands.Cog):
             chiave = "music_paese_globale_stato" if attuale else "music_paese_globale_tolto"
             await interaction.response.send_message(await testo_per(interaction, chiave, paese=attuale or ""), ephemeral=True)
             return
-        if codice.strip() == "-":
-            await music_cartella_repo.scrivi_impostazione(CHIAVE_PAESE, None, interaction.user.id)
-            imposta_paese_globale(None)
+        try:
+            pulito = await servizio.imposta_paese(codice, interaction.user.id)
+        except ErroreTesto as errore:
+            await interaction.response.send_message(await testo_per(interaction, errore.chiave), ephemeral=True)
+            return
+        if pulito is None:
             await interaction.response.send_message(await testo_per(interaction, "music_paese_globale_tolto"), ephemeral=True)
             return
-        pulito = paese_valido(codice)
-        if pulito is None:
-            await interaction.response.send_message(await testo_per(interaction, "music_paese_non_valido"), ephemeral=True)
-            return
-        await music_cartella_repo.scrivi_impostazione(CHIAVE_PAESE, pulito, interaction.user.id)
-        imposta_paese_globale(pulito)
         await interaction.response.send_message(
             await testo_per(interaction, "music_paese_globale_impostato", paese=pulito), ephemeral=True
         )

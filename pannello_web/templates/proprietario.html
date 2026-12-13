@@ -48,6 +48,25 @@
   <button type="submit">{{ t('pw_accesso_salva') }}</button>
 </form>
 
+<h3>{{ t('pw_prop_mus_titolo') }}</h3>
+<form class="carta" method="post" action="/proprietario/musica" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="cosa" value="fonte">
+  <label>{{ t('pw_prop_mus_fonte') }} <select name="valore">{% for n, e in stato.fonti_musica %}<option value="{{ n }}">{{ e }}</option>{% endfor %}</select></label>
+  <label>{{ t('pw_prop_mus_stato') }} <select name="extra"><option value="acceso">{{ t('pw_prop_mus_acceso') }}</option><option value="spento">{{ t('pw_prop_mus_spento') }}</option><option value="predefinito">{{ t('pw_prop_mus_ambiente') }}</option></select></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+<form class="carta" method="post" action="/proprietario/musica" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="cosa" value="parola">
+  <label>{{ t('pw_prop_mus_parola') }} <input type="text" name="valore" minlength="2" maxlength="60" required></label>
+  <label>{{ t('pw_am_azione') }} <select name="extra"><option value="aggiungi">{{ t('pw_am_aggiungi') }}</option><option value="togli">{{ t('pw_am_rimuovi') }}</option></select></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+<form class="carta" method="post" action="/proprietario/musica" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="cosa" value="paese">
+  <label>{{ t('pw_prop_mus_paese') }} <input type="text" name="valore" minlength="1" maxlength="2" required></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+
 <h2>{{ t('pw_prop_liv_titolo') }}</h2>
 <p class="tenue">{{ th('pw_prop_liv_aiuto') }}</p>
 {% if esito %}<p class="avviso">{{ t('pw_dsk_lic_esito_' + esito) }}</p>{% endif %}

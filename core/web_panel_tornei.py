@@ -18,6 +18,7 @@ from aiohttp import web
 from core import ac_spazio_servizio as spazio
 from core import ac_varianti_logic as varianti_logic
 from core import iyokai_ac_servizio as servizio
+from core import iyokai_ac_logic as ac_logica
 from core.iyokai_ac_logic import ErroreAC
 from core.repositories.tornei_repo import tornei_repo as repo
 
@@ -28,7 +29,7 @@ MAX_CANALI = 1000  # la pagina web non ha il tetto dei 25 dei menu di Discord, m
 # Gli esiti che la pagina sa mostrare (mai una chiave scelta da chi scrive nell'indirizzo).
 ESITI_OK = {"ok_spazio": "pw_tornei_ok_spazio", "ok_tolto": "ac_spazio_tolto", "ok_regole": "pw_tornei_ok_regole",
             "ok_variante": "pw_tornei_ok_variante", "ok_variante_tolta": "ac_variante_tolta",
-            "ok_staff": "pw_tornei_ok_staff", "ok_staff_tolto": "pw_tornei_ok_staff_tolto"}
+            "ok_staff": "pw_tornei_ok_staff", "ok_staff_tolto": "pw_tornei_ok_staff_tolto", "ok_documento": "pw_tornei_ok_documento"}
 # Errori delle varianti: i testi dei comandi hanno segnaposto ({max}), qui servono frasi senza.
 ESITI_VARIANTI = {"ac_variante_non_valida": "ac_variante_non_valida", "ac_variante_inesistente": "ac_variante_inesistente",
                   "ac_troppe_varianti": "pw_tornei_err_troppe_varianti", "ac_durata_non_valida": "pw_tornei_err_durata"}
@@ -62,7 +63,7 @@ def registra_rotte(app: web.Application, *, pagina, errore, server, scrittura, c
         tornei = await repo.tornei_server(guild.id, limite=MAX_TORNEI)
         varianti = {r["id"]: await servizio.elenco_varianti(r["id"], guild.id) for r in tornei}
         return pagina(request, "tornei.html", guild=guild, spazio_stato=await spazio.stato_spazio(guild.id), tornei=tornei,
-                      varianti_torneo=varianti, esito_tornei=esito,
+                      varianti_torneo=varianti, tipi_documento=ac_logica.DOCUMENTI, esito_tornei=esito,
                       canali_staff=[(c.id, c.name) for c in sorted(guild.text_channels, key=lambda c: c.position)[:MAX_CANALI]])
 
     async def salva(request: web.Request) -> web.StreamResponse:
@@ -103,6 +104,15 @@ def registra_rotte(app: web.Application, *, pagina, errore, server, scrittura, c
                     return vai(indietro + "impval_canale_ruolo")
                 await servizio.imposta_canale_staff(int(torneo), guild.id, int(canale) if canale else None)
                 return vai(indietro + ("ok_staff" if canale else "ok_staff_tolto"))
+            if azione == "documento":  # la stessa funzione di `/admin-torneo documento` (D16): il tipo è uno dei quattro, il testo fino a 1000 caratteri
+                torneo = str(form.get("torneo", ""))
+                if not (torneo.isascii() and torneo.isdigit() and len(torneo) <= 18):
+                    return vai(indietro + "ac_torneo_sconosciuto")
+                testo = str(form.get("testo", ""))
+                if not testo.strip() or len(testo) > 1000:
+                    return vai(indietro + "ac_regola_non_valida")
+                await servizio.imposta_documento(int(torneo), guild.id, str(form.get("tipo", ""))[:20], testo)
+                return vai(indietro + "ok_documento")
             if azione == "regole":
                 giorni = str(form.get("revisione_giorni", "")).strip()
                 if giorni and not (giorni.isascii() and giorni.isdigit() and len(giorni) <= 3):
