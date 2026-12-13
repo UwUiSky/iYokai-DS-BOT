@@ -35,11 +35,50 @@ def test_la_ricerca_ha_un_tetto_e_non_segue_giunzioni():
     assert "IYAC_PULIZIA_FILE_MAX_BYTES" in ct.corpo_funzione(PUL, "IyacPulFile")
 
 
-def test_una_copia_e_nostra_per_impronta_o_per_avviso_e_il_file_in_uso_va_al_riavvio():
-    file = ct.corpo_funzione(PUL, "IyacPulFile")
-    assert "pe == 2" in file and "memcmp(sha, p->sha[i], 32)" in file and "IYAC_PULIZIA_COPIE_MAX" in file
-    assert '".iyavv"' in PUL
-    assert "MOVEFILE_DELAY_UNTIL_REBOOT" in ct.corpo_funzione(PUL, "IyacPulCancella")
+def _corpo(nome: str) -> str:
+    inizio = PUL.index(nome)
+    return PUL[inizio : PUL.index("\n}\n", inizio)]
+
+
+def test_una_copia_e_nostra_per_impronta_o_per_avviso():
+    file = _corpo("static void IyacPulFile(")
+    assert "pe == 2" in file and "memcmp(sha, p->sha[i], 32)" in file
+    assert "IYAC_PULIZIA_COPIE_MAX" in _corpo("static void IyacPulAggiungi(") and '".iyavv"' in PUL
+
+
+def test_controllo_e_cancellazione_sullo_stesso_handle():
+    """Il servizio è SYSTEM: niente corse col percorso (una giunzione messa dopo il controllo farebbe cancellare altro)."""
+    apri = _corpo("static HANDLE IyacPulApri(")
+    assert "GENERIC_READ | DELETE" in apri and "FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_SEQUENTIAL_SCAN" in apri
+    assert ": FILE_SHARE_READ, NULL, OPEN_EXISTING" in apri                       # nessuno scrive o cancella mentre si controlla
+    assert "FileAttributeTagInfo" in apri and "FILE_ATTRIBUTE_REPARSE_POINT" in apri and "IyacPulStessoPercorso(h, path)" in apri
+    stesso = _corpo("static BOOL IyacPulStessoPercorso(")
+    assert "GetFinalPathNameByHandleW" in stesso and "_wcsicmp(f, path) == 0" in stesso and "UNC" in stesso
+    file = _corpo("static void IyacPulFile(")
+    assert file.index("IyacPulApri(path, FALSE)") < file.index("IyacPulPeH(h)") < file.index("IyacPulShaH(h, sha)") < file.index("IyacPulCancellaH(h)")
+    assert "IyacPulPe(path" not in PUL and "IyacPulSha(path, sha)" not in file
+    cancella = _corpo("static BOOL IyacPulCancellaH(")
+    assert "FILE_DISPOSITION_FLAG_DELETE | FILE_DISPOSITION_FLAG_POSIX_SEMANTICS" in cancella and "FileDispositionInfo," in cancella
+    senza = ct.senza_commenti(PUL)
+    assert "DeleteFileW" not in senza and "SetFileAttributesW" not in senza
+
+
+def test_al_riavvio_solo_nelle_cartelle_nostre_e_le_copie_in_uso_vanno_allo_staff():
+    senza = ct.senza_commenti(PUL)
+    assert senza.count("MOVEFILE_DELAY_UNTIL_REBOOT") == 2                              # file installati e cartella del servizio
+    assert "MOVEFILE_DELAY_UNTIL_REBOOT" in _corpo("static void IyacPulCancellaNostro(")
+    assert "MOVEFILE_DELAY_UNTIL_REBOOT" in _corpo("static void IyacPulInstallati(")
+    file = _corpo("static void IyacPulFile(")
+    assert "MoveFileEx" not in file and "&p->nonTolte" in file and "ERROR_SHARING_VIOLATION" in file
+    assert '"copie_non_tolte"' in _corpo("static void IyacPulSezione(")
+    inst = _corpo("static void IyacPulInstallati(")
+    assert "IyacPulCancellaNostro(p, pieno)" in inst and "FILE_ATTRIBUTE_REPARSE_POINT" in inst
+
+
+def test_installa_rende_la_cartella_del_servizio_solo_per_amministratori():
+    ps = ct.sorgente("strumenti/installa.ps1")
+    assert "function Test-CartellaProtetta" in ps and "S-1-5-18" in ps and "S-1-5-32-544" in ps and "ReparsePoint" in ps
+    assert "if (-not (Test-CartellaProtetta $destinazione)) { throw" in ps
 
 
 def test_il_nome_dell_utente_non_esce():
@@ -58,6 +97,7 @@ def test_disinstalla_fa_lo_stesso_a_mano():
     for pezzo in ("sc.exe", "delete", "HKLM:\\SOFTWARE\\iYokai\\AC", "iYokaiAC-firma-rapporti", "ReparsePoint", "DriveType = 3",
                   ".iyavv", "MoveFileEx", "AddMinutes($Minuti)"):
         assert pezzo in ps, pezzo
+    assert "if ($nostro) { $copie += $voce }" in ps          # le copie fuori dalle nostre cartelle solo elencate, mai cancellate per percorso
 
 
 def test_la_domanda_a_sorpresa_si_firma_col_segreto_della_build():

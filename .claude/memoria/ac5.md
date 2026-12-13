@@ -11,7 +11,10 @@
 - Server: migrazione 1075 (build, sessioni, pulizie, manomissioni, riserva, domande), ac_build_*, ac_controllo (`2be56e17`).
 - Servizio C: sessione.c (SESSIONE, DOMANDA), pulizia.c, riavvio forzato, via aiutante (`f126cae8`).
 - costruisci.py, riserva_driver.py, scripts/ac_costruttore.py, iyac_lotto.h (`e7e0b725`).
-- D187 ricambio 4 ore + domande a sorpresa; ganci a TR1 in iyokai_ac_api (`cc2a3cd8`). Documenti (ultimo commit).
+- D187 ricambio 4 ore + domande a sorpresa; ganci a TR1 in iyokai_ac_api (`cc2a3cd8`). Documenti (`9224295d`).
+- pulizia.c a handle unico, niente riavvio fuori dalle nostre cartelle, ACL di installa.ps1 (`638e29b3`).
+- Correzioni server: build vecchia della stessa persona = `ac_build_scaduta` (segnale allo staff ogni 5, colonna sessioni.scadute),
+  risposte tardive = segnale allo staff (gancio `al_segnale`), mai esclusione; ValueError(causa) per il cricchetto (ultimo commit).
 
 ## Cose imparate
 - DB di test iyokai_wac5: DATABASE_URL sempre davanti a pytest. Se cambia 1075: DROP tabelle nuove + DELETE schema_migrations 1075.

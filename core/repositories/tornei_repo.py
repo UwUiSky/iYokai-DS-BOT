@@ -273,6 +273,17 @@ class TorneiRepository:
             "SELECT s.chiave, s.tpm, s.build_id, b.variante, b.sha_driver, b.sha_servizio, b.scaricata_il FROM ac_sessioni s "
             "JOIN ac_build b ON b.id = s.build_id WHERE s.torneo_id = $1 AND s.user_id = $2", torneo_id, user_id)
 
+    async def conta_build_scaduta(self, torneo_id: int, user_id: int) -> int:
+        """Una volta in più con dati di una build già sostituita; 0 se non c'è sessione."""
+        return await self._pool.fetchval(
+            "UPDATE ac_sessioni SET scadute = scadute + 1 WHERE torneo_id = $1 AND user_id = $2 RETURNING scadute", torneo_id, user_id) or 0
+
+    async def domande_tardive_quando(self, torneo_id: int, user_id: int, limite: int = 5) -> list:
+        """Le ultime risposte tardive (ora di emissione e millisecondi), per l'avviso allo staff."""
+        return await self._pool.fetch(
+            "SELECT emessa_il, ms FROM ac_domande WHERE torneo_id = $1 AND user_id = $2 AND esito = 'tardiva' ORDER BY emessa_il DESC LIMIT $3",
+            torneo_id, user_id, limite)
+
     async def sha_build_persona(self, torneo_id: int, user_id: int) -> list[str]:
         """Gli SHA di driver e servizio di tutte le build ricevute dalla persona per il torneo (la pulizia li cerca sui dischi)."""
         righe = await self._pool.fetch(
