@@ -61,7 +61,7 @@ _VOCI: dict[str, tuple[str, ...]] = {
         "GET /premium", "POST /premium/patreon/collega", "POST /premium/patreon/scollega", "POST /premium/patreon/sposta",
     ),
     PROPRIETARIO: (
-        "GET /proprietario", "POST /proprietario/ai", "POST /proprietario/premium", "POST /proprietario/desktop-licenza", "GET /proprietario/storico-vpn",
+        "GET /proprietario", "POST /proprietario/ai", "POST /proprietario/premium", "POST /proprietario/desktop-licenza", "POST /proprietario/livello", "GET /proprietario/storico-vpn",
         "GET /proprietario/modelli", "GET /proprietario/modelli/{modello}",
         "POST /proprietario/modelli/{modello}/decidi", "POST /proprietario/modelli/{modello}/modifica",
     ),
@@ -96,7 +96,7 @@ _VOCI: dict[str, tuple[str, ...]] = {
             ("GET", "/backup"), ("GET", "/backup/{copia}"), ("GET", "/backup/{copia}/elimina"), ("POST", "/backup/{copia}/elimina"),
             ("GET", "/join"), ("POST", "/join"),
             ("GET", "/statistiche"), ("POST", "/statistiche"), ("GET", "/classifica"), ("POST", "/classifica"),
-            ("GET", "/api"), ("POST", "/api"), ("GET", "/tornei"), ("POST", "/tornei"),
+            ("GET", "/api"), ("POST", "/api"), ("GET", "/tornei"), ("POST", "/tornei"), ("GET", "/risposte"), ("POST", "/risposte"),
             ("POST", "/ticket/trascrizioni/opzioni"),
         )
     ),

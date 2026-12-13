@@ -29,6 +29,10 @@
       <option value="">{{ t('pw_inviti_server_nessun_ruolo') }}</option>
       {% for r in ruoli %}<option value="{{ r.id }}" {{ 'selected' if r.id == opzioni.ruolo_link_id }}>{{ r.name }}</option>{% endfor %}
     </select></label></p>
+  <p><label>{{ t('pw_inviti_server_eta_minima') }}
+    <input type="number" name="eta_minima" min="0" max="365" value="{{ opzioni.eta_minima_giorni }}"></label></p>
+  <p><label>{{ t('pw_inviti_server_rientri_finti') }}
+    <select name="rientri_finti"><option value="1" {{ 'selected' if opzioni.rientri_finti }}>{{ t('pw_modulo_si') }}</option><option value="0" {{ 'selected' if not opzioni.rientri_finti }}>{{ t('pw_modulo_no') }}</option></select></label></p>
   <button type="submit">{{ t('pw_accesso_salva') }}</button>
 </form>
 

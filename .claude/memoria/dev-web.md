@@ -1,7 +1,7 @@
 # Memoria di dev-web
 
 ## Aggiornata
-12/12/2026 · ramo `feat/ac-server` (AC2, #179, D164, D172, D187-D194, copia `/home/user/wt-ac2`, db `iyokai_wac2`, migrazioni 1045-1049; usata 1045)
+13/12/2026 · WP1 in corso (vedi sezione WP1). Prima: 12/12/2026 · ramo `feat/ac-server` (AC2, #179, D164, D172, D187-D194, copia `/home/user/wt-ac2`, db `iyokai_wac2`, migrazioni 1045-1049; usata 1045)
 
 ## AN1 (app Android, #183, D193, ramo `feat/android`, copia `/home/user/wt-an1`, db `iyokai_wan1`, migrazioni 1040-1044 libere, nessuna usata)
 Previsione: voci 1-5 in questo giro. SDK in `/home/user/android-sdk` (cmdline-tools, platform 35, build-tools 35.0.0); build: `cd android && ANDROID_HOME=/home/user/android-sdk ./gradlew :app:testDebugUnitTest :app:assembleDebug` (in background, 2-4 minuti; mai due gradle insieme).
@@ -10,6 +10,12 @@ Previsione: voci 1-5 in questo giro. SDK in `/home/user/android-sdk` (cmdline-to
 - Voce 3 fatta: `funzioni/` (HubApi, ClipApi + CorpoMultipart/ClipLogica, NotificheApi + ControlloNotifiche + RegistroNotifiche, TorneiApi solo modulo `tornei`, ProfiloApi, LinkSicuri: https e siti noti), `ui/` (Principale con 5 schede, schermate Compose, `Caricamento`/`Lavoro` per la rete fuori dal filo grafico), `notifiche/` (WorkManager ogni 15 minuti, notifiche con permesso POST_NOTIFICATIONS). Test JVM: 56 verdi. Trappole Compose: `stringResource` non va in lambda non inline (`joinToString`), prima `map`; lo scope di un dialogo muore col dialogo (passare il `Lavoro` del genitore).
 - Voce 5 fatta: `android/README.md` (SDK, comandi, collegamento, rilascio con `keytool` e `keystore.properties` fuori dal repository), release minificata (R8) 1,2 MB; provata la firma con una chiave usa-e-getta (apksigner ok, chiave e file tolti). Senza `keystore.properties` esce `app-release-unsigned.apk`. `lint.checkReleaseBuilds=false` (il lint scarica troppo e dà 429: `lintDebug` mai riuscito qui). Docs: SPEC D.20, VERIFICA_LIVE «AN1» (AND-*), REGISTRO_RISOLTE (parziale #183).
 - Voce 4 (server) fatta: `desktop_logic.android_ammesso` + `AC_ANDROID_AMMESSE` (elenco di ciò che è AMMESSO: rotta `/api/ac/` nuova = chiusa ai telefoni), 403 `solo_windows` in `desktop_api.avvolto`, consenso Android solo modulo `tornei`, intestazione `X-Iyokai-Piattaforma: android` salta il controllo build (un token Windows che la manda: 403 `piattaforma_diversa`). Test `tests/test_desktop_android.py`.
+
+## WP1 (pannello: ogni impostazione dei comandi anche dal sito, #91, ramo `feat/pannello-wp1`, copia `/home/user/wt-wp1`, db `iyokai_wwp1`, migrazioni 1065-1069 libere, nessuna usata)
+Previsione: gruppo 1 (inventario+cricchetto, livello funzioni, staff torneo), gruppo 2 (pagina Risposte + schede nuove), gruppo 3 (quel che resta, per priorità).
+- Gruppo 1 fatto: `tests/test_panel_copertura.py` (cricchetto su chiavi e su `modulo.imposta_*`; `applica_*` del ponte senza rotta fallisce), doc `PANNELLO_COPERTURA.md` (si rigenera con lo script nello scratchpad `doc.py`, o a mano), `POST /proprietario/livello`, azione `staff` nella pagina Tornei. Testi `pw_*` in 10 lingue con lo script `ins.py` (dizionario `T = {chiave: {lingua: testo}}`, scrive indent=2).
+- Gruppo 2 fatto: pagina `/server/{id}/risposte` (`web_panel_risposte.py`, `imposta_risposte`, colori premium), età minima e rientri finti nella pagina Inviti (`imposta_opzioni`), 19 chiavi nuove nelle schede (moderazione, verifica, musica, vocali, livelli), tipo `COLORE` e campo grande per i testi lunghi in `config_impostazioni`. Cricchetto: 20 chiavi e 69 funzioni rimaste (vedi doc §4). Prossimo (gruppo 3): backup (`backup_*`), liste (policy_*, spam_trap_*, verify_extra_role_ids: serve selezione multipla), `mod_dm_spenti`, `mod_aspetto_casi`, poi le funzioni `imposta_*` di automod, log, tag, musica owner; ticket solo inventario (TK1).
+- Trappole WP1: una rotta POST nuova va in `core/web_panel_accesso.py` (`POST /...`); i colori `colore_successo/errore` sono premium (`risposte_server.imposta_risposte(premium=)`): mai dalla scheda generica; i ruoli che il bot dà da solo vanno in `RUOLI_DATI_DAL_BOT`.
 
 ## AC4 (#179, ramo `feat/ac-residui`, copia `/home/user/wt-ac4`, solo `ac_driver/`)
 Previsione: voci 4, 2, 3 in questo giro (1 PCIe solo se resta tempo).

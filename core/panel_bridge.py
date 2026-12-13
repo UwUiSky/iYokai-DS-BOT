@@ -39,6 +39,7 @@ from core.command_search_logic import ComandoInfo, raccogli_comandi
 from core.config import config
 from core.config_history_logic import TIPI_MODIFICA
 from core.config_impostazioni import SCHEDE, campi_modulo, imposta_impostazione, valori_modulo
+from core.piani import ETICHETTE, LIVELLI
 from core.config_schema import ImpostazioneNonValida, imposta_lingua_server, imposta_modulo
 from core.data_registry import GIORNI_DOPO_USCITA, REGISTRO
 from core.database import db
@@ -589,6 +590,16 @@ def e_proprietario(user_id: int | None) -> bool:
 MAX_SERVER_OWNER = 50
 
 
+def livelli_delle_funzioni() -> list[dict]:
+    """Le funzioni con un livello di abbonamento (D59) e il livello di ora: la stessa fonte di `/owner premium piano`."""
+    from core import livelli_funzione
+
+    return [
+        {"chiave": chiave, "nome": nome, "livello": livelli_funzione.livello_di(chiave)}
+        for chiave, (nome, _) in livelli_funzione.FUNZIONI.items()
+    ]
+
+
 async def stato_proprietario(bot) -> dict:
     """Pagina dell'owner (C.4): moduli premium, server con il loro stato premium, AI in manutenzione."""
     from core.ai_servizio import servizio_ai
@@ -614,6 +625,8 @@ async def stato_proprietario(bot) -> dict:
         "alpha": bool(config.PREMIUM_ALPHA_UNLOCK_ALL),
         "ai_fornitori": [f.nome for f in servizio_ai().motore.fornitori],
         "ai_manutenzione": await ai_repo.manutenzione(),
+        "funzioni": livelli_delle_funzioni(),
+        "livelli": [(livello, ETICHETTE[livello]) for livello in LIVELLI],
     }
 
 
