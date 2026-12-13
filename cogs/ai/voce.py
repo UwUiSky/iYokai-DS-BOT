@@ -27,32 +27,104 @@ from core.ai_guardrail_logic import richiesta_vietata
 from core.ai_servizio import RichiestaAI
 from core.ai_testi_logic import LINGUE, riconosci_lingua
 from core.command_groups import CogConGruppi, comando_di_gruppo
+from core.giro_periodico import giro_periodico
 from core.automod_parole_opzioni import trova_nel_testo
 from core.discord_raw import VocaleTroppoGrande, invia_vocale
 from core.nsfw_bot import e_istanza_nsfw
+from core import voce_eventi_logic as eventi
 from core.voice_sintesi import LINGUE_KOKORO
 from core.repositories.ai_repo import ai_repo
 from core.repositories.ai_voce_repo import ai_voce_repo
 from core.trascrizione import trascrittore, vocale_accettabile
 from core.voice_client import servizio_voce
 from core.voice_profile import TONI, profilo, tono_consentito
+from core.voice_text_logic import taglia_alla_frase
 from core.voice_ticket_logic import TONO_TICKET, frase_apertura
 from core.ui_base import BaseView
 from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 
 logger = logging.getLogger("iyokai.ai_voce")
 
-SOTTO_VOCE = ("voce", "La voce di Yokai: vocali scritti dal bot")
+SOTTO_VOCE = ("voce", "La voce di Yokai: vocali del bot")
 MAX_TESTO = 300
 COOLDOWN_UTENTE = 30.0
 MAX_AL_GIORNO = 20
+# Gli eventi che si possono accendere da comando (man mano che sono agganciati).
+NOMI_EVENTI = {
+    "saluti": "Saluti", "benvenuto": "Benvenuto", "compleanno": "Compleanni", "livello": "Livelli",
+    "giveaway": "Giveaway", "promemoria": "Promemoria", "buongiorno": "Buongiorno", "dungeon": "Dungeon", "boss": "Boss",
+}
+SCELTE_EVENTI = [app_commands.Choice(name=n, value=v) for v, n in NOMI_EVENTI.items()]
 SPENTA = "ai_voce_spenta"  # chiave del testo: si traduce al momento dell'uso
+
+
+_RECENTI_APP: dict[int, list[float]] = {}  # il limite per utente dove il cog della voce non c'è (iYokai App)
+
+
+def limite_utente(recenti: dict[int, list[float]], user_id: int, lingua: str = "it") -> str | None:
+    """Una voce ogni 30 secondi e al massimo 20 al giorno per persona; None se può parlare (e lo segna)."""
+    ora = time.monotonic()
+    colpi = [x for x in recenti.get(user_id, []) if ora - x < 86400]
+    if colpi and ora - colpi[-1] < COOLDOWN_UTENTE:
+        return t("ai_voce_aspetta_secondi", lingua, secondi=int(COOLDOWN_UTENTE - (ora - colpi[-1])) + 1)
+    if len(colpi) >= MAX_AL_GIORNO:
+        return t("ai_voce_hai_usato_la_voce_abbastanza_per", lingua)
+    recenti[user_id] = [*colpi, ora]
+    return None
+
+
+async def controlla_testo(guild_id: int, testo: str) -> str | None:
+    """I filtri del server prima di diventare voce: parole vietate. Chiave del testo da dire, o None."""
+    cfg = await ai_repo.get_config(guild_id)
+    if richiesta_vietata(testo, cfg.parole_vietate) is not None:
+        return "ai_voce_testo_non_trasformabile"
+    return None
+
+
+async def vocale_in_privato(bot, utente: discord.abc.User, testo: str, *, guild_id: int | None, lingua_ui: str) -> str:
+    """Il vocale arriva nei messaggi privati di chi l'ha chiesto (mai nel canale). Torna il testo da mostrare a chi ha chiesto:
+    fatto, oppure il motivo (voce spenta nel server, lingua senza voce, troppo presto, messaggi privati chiusi)."""
+    if guild_id is not None and not (await ai_voce_repo.config(guild_id)).attiva:
+        return t("ai_voce_la_voce_di_yokai_non_e_accesa_in", lingua_ui)
+    lingua = riconosci_lingua(testo)
+    if not servizio_voce().sa_fare(lingua):
+        return t(SPENTA, lingua_ui)
+    cog = bot.get_cog("AiVoceCog")
+    errore = limite_utente(cog._recenti if cog is not None else _RECENTI_APP, utente.id, lingua_ui)
+    if errore:
+        return errore
+    try:
+        dm = await utente.create_dm()
+        partito = await parla(bot, dm, testo, "PUBLIC", guild_id=guild_id, chi=utente, lingua=lingua)
+    except discord.HTTPException:  # messaggi privati chiusi: nessun errore, risposta chiara
+        return t("ai_voce_dm_chiuso", lingua_ui)
+    return t("ai_voce_privato_fatto" if partito else SPENTA, lingua_ui)
+
+
+async def leggi_ad_alta_voce(interaction: discord.Interaction, messaggio: discord.Message) -> None:
+    """Menu «Leggi ad alta voce» (accessibilità): il testo del messaggio (al massimo 300 caratteri) diventa un vocale nei privati
+    di chi preme. Il testo di un'altra persona è solo un dato da leggere: passa dai filtri del server e dal limite per utente."""
+    testo = messaggio.content or next((e.description for e in messaggio.embeds if e.description), "")
+    testo = taglia_alla_frase(testo.strip(), MAX_TESTO)
+    lingua_ui = await lingua_interazione(interaction)
+    if len(testo) < 3:
+        await interaction.response.send_message(t("ai_voce_niente_da_leggere", lingua_ui), ephemeral=True)
+        return
+    if interaction.guild_id is not None:
+        errore = await controlla_testo(interaction.guild_id, testo)
+        if errore:
+            await interaction.response.send_message(t(errore, lingua_ui), ephemeral=True)
+            return
+    await interaction.response.defer(ephemeral=True)
+    await interaction.followup.send(
+        await vocale_in_privato(interaction.client, interaction.user, testo, guild_id=interaction.guild_id, lingua_ui=lingua_ui),
+        ephemeral=True, allowed_mentions=NESSUNA_MENZIONE,
+    )
 
 
 def lingua_del_client(interaction: discord.Interaction) -> str:
     """Il codice lingua (due lettere) del client di chi preme; se non è tra quelle note, inglese."""
-    codice = str(getattr(interaction.locale, "value", interaction.locale) or "en").split("-")[0].lower()
-    return codice if codice in LINGUE else "en"
+    return eventi.codice_lingua(interaction.locale)
 
 
 async def parla(
@@ -169,36 +241,65 @@ class AiVoceCog(CogConGruppi, commands.Cog):
         self.bot = bot
         self.raccolta = saluti.RaccoltaSaluti()
         self._recenti: dict[int, list[float]] = {}
+        self.pause = eventi.PausaEventi()
+
+        @giro_periodico(minutes=5)
+        async def _giro() -> None:
+            await self.dici_buongiorno(datetime.now(timezone.utc))
+
+        @_giro.before_loop
+        async def _prima() -> None:
+            await self.bot.wait_until_ready()
+
+        self._giro_buongiorno = _giro
 
     async def cog_load(self) -> None:
         await super().cog_load()
+        eventi.registra_bot(self.bot)
+        if not self._giro_buongiorno.is_running():
+            self._giro_buongiorno.start()
+
+    async def cog_unload(self) -> None:
+        self._giro_buongiorno.cancel()
+        await super().cog_unload()
+
+    async def dici_buongiorno(self, adesso: datetime) -> int:
+        """Il buongiorno programmato: una sola volta al giorno per server, nell'ora scelta (UTC). Torna quanti ne ha detti."""
+        detti = 0
+        for cfg in await ai_voce_repo.buongiorno_da_dire(adesso.hour, adesso.date()):
+            try:
+                if not await ai_voce_repo.segna_buongiorno(cfg.guild_id, adesso.date()):
+                    continue  # un altro giro l'ha già detto
+                canale = self.bot.get_channel(cfg.canale_buongiorno)
+                if isinstance(canale, discord.TextChannel) and canale.guild.id == cfg.guild_id:
+                    detti += bool(await self.evento_vocale(cfg.guild_id, "buongiorno", canale, []))
+            except Exception:  # noqa: BLE001 - un server non ferma gli altri
+                logger.warning("Buongiorno non detto nel server %s.", cfg.guild_id, exc_info=True)
+        return detti
         self.bot.add_view(VocaleView())
 
     # ---------------------------------------------------------------- comandi
     def _limite_utente(self, user_id: int, lingua: str = "it") -> str | None:
-        ora = time.monotonic()
-        colpi = [t for t in self._recenti.get(user_id, []) if ora - t < 86400]
-        if colpi and ora - colpi[-1] < COOLDOWN_UTENTE:
-            return t("ai_voce_aspetta_secondi", lingua, secondi=int(COOLDOWN_UTENTE - (ora - colpi[-1])) + 1)
-        if len(colpi) >= MAX_AL_GIORNO:
-            return t("ai_voce_hai_usato_la_voce_abbastanza_per", lingua)
-        self._recenti[user_id] = [*colpi, ora]
-        return None
+        return limite_utente(self._recenti, user_id, lingua)
 
     async def _controlla_testo(self, guild_id: int, testo: str) -> str | None:
-        """I filtri del server prima di diventare voce: parole vietate e testo troppo lungo."""
-        cfg = await ai_repo.get_config(guild_id)
-        if richiesta_vietata(testo, cfg.parole_vietate) is not None:
-            return "ai_voce_testo_non_trasformabile"  # chiave: la traduce chi risponde
-        return None
+        return await controlla_testo(guild_id, testo)
 
-    @comando_di_gruppo("admin-ai", nome="imposta", descrizione="Voce di Yokai: accesa o spenta, tono e canali dei saluti.", sottogruppo=SOTTO_VOCE)
-    @app_commands.describe(attiva="Sì: la voce è accesa nel server", tono="Il tono della voce (piccante solo nei canali NSFW)",
-                           saluti_canale="Aggiunge o toglie un canale dove Yokai risponde ai saluti a voce")
-    @app_commands.choices(tono=[app_commands.Choice(name=t, value=t) for t in TONI])
+    @comando_di_gruppo("admin-ai", nome="imposta", descrizione="Voce: accesa, tono, canali e momenti", sottogruppo=SOTTO_VOCE)
+    @app_commands.describe(attiva="Sì: la voce è accesa nel server", tono="Tono della voce (piccante solo NSFW)",
+                           saluti_canale="Aggiunge o toglie un canale dei saluti",
+                           evento="Cosa dire a voce", acceso="Sì: lo dice (spento di base)",
+                           canale="Canale del buongiorno", ora="Ora del buongiorno (UTC)")
+    @app_commands.choices(tono=[app_commands.Choice(name=t, value=t) for t in TONI], evento=SCELTE_EVENTI)
     async def voce_imposta(self, interaction: discord.Interaction, attiva: bool | None = None, tono: str | None = None,
-                           saluti_canale: discord.TextChannel | None = None) -> None:
+                           saluti_canale: discord.TextChannel | None = None,
+                           evento: str | None = None, acceso: bool | None = None,
+                           canale: discord.TextChannel | None = None, ora: app_commands.Range[int, 0, 23] | None = None) -> None:
         campi: dict = {k: v for k, v in {"attiva": attiva, "tono": tono}.items() if v is not None}
+        if canale is not None:
+            campi["canale_buongiorno"] = canale.id
+        if ora is not None:
+            campi["ora_buongiorno"] = ora
         if saluti_canale is not None:
             attuali = list((await ai_voce_repo.config(interaction.guild_id)).canali_saluti)
             if saluti_canale.id in attuali:
@@ -211,6 +312,8 @@ class AiVoceCog(CogConGruppi, commands.Cog):
             campi["canali_saluti"] = attuali
         if campi:
             await ai_voce_repo.imposta(interaction.guild_id, **campi)
+        if evento is not None and acceso is not None:
+            await ai_voce_repo.imposta_evento(interaction.guild_id, evento, acceso)
         c = await ai_voce_repo.config(interaction.guild_id)
         testo = (
             await testo_per(interaction, "ai_voce_stato_accesa" if c.attiva else "ai_voce_stato_spenta", tono=c.tono)
@@ -219,11 +322,25 @@ class AiVoceCog(CogConGruppi, commands.Cog):
                 await testo_per(interaction, "ai_voce_saluti_in", canali=", ".join(f"<#{x}>" for x in c.canali_saluti))
                 if c.canali_saluti else await testo_per(interaction, "ai_voce_nessun_canale_per_i_saluti")
             )
+            + await self._riga_eventi(interaction, c)
             + ("" if servizio_voce().attivo else await testo_per(interaction, "ai_voce_attenzione_il_motore_vocale_non_e"))
         )
         await interaction.response.send_message(testo, ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
-    @comando_di_gruppo("admin-ai", nome="parla", descrizione="Yokai dice un annuncio a voce in un canale.", sottogruppo=SOTTO_VOCE)
+    @staticmethod
+    async def _riga_eventi(interaction: discord.Interaction, c) -> str:
+        if not c.eventi:
+            return ""
+        nomi = ", ".join([await testo_per(interaction, f"voce_ev_nome_{e}") for e in eventi.EVENTI if e in c.eventi])
+        riga = await testo_per(interaction, "voce_ev_stato_accesi", eventi=nomi)
+        if "buongiorno" in c.eventi:
+            if c.canale_buongiorno is None or c.ora_buongiorno is None:
+                riga += await testo_per(interaction, "voce_ev_buongiorno_manca")
+            else:
+                riga += await testo_per(interaction, "voce_ev_buongiorno_dove", canale=f"<#{c.canale_buongiorno}>", ora=c.ora_buongiorno)
+        return riga
+
+    @comando_di_gruppo("admin-ai", nome="parla", descrizione="Yokai dice un annuncio a voce", sottogruppo=SOTTO_VOCE)
     @app_commands.describe(testo="Cosa dire", canale="Dove (vuoto: qui)")
     async def voce_parla(self, interaction: discord.Interaction, testo: app_commands.Range[str, 3, MAX_TESTO], canale: discord.TextChannel | None = None) -> None:
         destinazione = canale or interaction.channel
@@ -294,6 +411,28 @@ class AiVoceCog(CogConGruppi, commands.Cog):
             logger.warning("Saluto vocale del ticket non inviato.", exc_info=True)
             return False
 
+    # ---------------------------------------------------------------- eventi della vita del server
+    async def evento_vocale(self, guild_id: int, evento: str, canale: discord.abc.Messageable, nomi: list[str],
+                            lingua: str | None = None, **valori) -> bool:
+        """Un momento del server detto a voce (compleanno, livello, ...). Parla solo con la voce accesa, l'interruttore
+        dell'evento acceso, il motore attivo per quella lingua (ripiego: inglese) e fuori pausa. Mai un errore verso chi chiama."""
+        try:
+            if not (await ai_voce_repo.config(guild_id)).evento_acceso(evento) or not servizio_voce().attivo:
+                return False
+            lingua = lingua or await lingua_risposta(guild_id, pubblica=True)
+            lingua = eventi.codice_lingua(lingua)
+            if not servizio_voce().sa_fare(lingua):
+                lingua = "en"
+                if not servizio_voce().sa_fare(lingua):
+                    return False
+            if not self.pause.ammesso(guild_id, evento):
+                return False
+            frase, fissa = eventi.frase_evento(evento, lingua, nomi, **valori)
+            return await parla(self.bot, canale, frase, "WELCOME", guild_id=guild_id, fisso=fissa, lingua=lingua)
+        except Exception:  # noqa: BLE001 - la voce è un di più
+            logger.warning("Vocale dell'evento %s non inviato.", evento, exc_info=True)
+            return False
+
     # ---------------------------------------------------------------- saluti a voce
     @commands.Cog.listener()
     async def on_message(self, message: discord.Message) -> None:
@@ -304,23 +443,23 @@ class AiVoceCog(CogConGruppi, commands.Cog):
             return
         try:
             cfg = await ai_voce_repo.config(message.guild.id)
-            if not cfg.attiva or message.channel.id not in cfg.canali_saluti:
+            if not cfg.evento_acceso("saluti") or message.channel.id not in cfg.canali_saluti:
                 return
             adesso = datetime.now(timezone.utc)
-            if self.raccolta.aggiungi(message.channel.id, saluto, message.author.display_name, adesso):
+            if self.raccolta.aggiungi(message.channel.id, saluto, message.author.display_name, adesso, saluti.lingua_del_saluto(message.content)):
                 asyncio.create_task(self._rispondi_ai_saluti(message.channel, message.guild.id, message.id))
         except Exception:  # noqa: BLE001 - un saluto non deve mai dare errori
             logger.warning("Saluto non gestito.", exc_info=True)
 
     async def _rispondi_ai_saluti(self, canale: discord.abc.Messageable, guild_id: int, primo_id: int) -> None:
         await asyncio.sleep(saluti.ATTESA_RACCOLTA)
-        raccolta = self.raccolta.chiudi(canale.id, datetime.now(timezone.utc))
+        raccolta = self.raccolta.chiudi_con_lingua(canale.id, datetime.now(timezone.utc))
         if raccolta is None:
             return
-        saluto, nomi = raccolta
-        frase, fissa = saluti.frase_saluto(saluto, nomi)
+        saluto, nomi, lingua = raccolta
+        frase, fissa = saluti.frase_saluto(saluto, nomi, lingua=lingua)
         try:
-            await parla(self.bot, canale, frase, "WELCOME", guild_id=guild_id, fisso=fissa, risposta_a=primo_id)
+            await parla(self.bot, canale, frase, "WELCOME", guild_id=guild_id, fisso=fissa, risposta_a=primo_id, lingua=lingua)
         except Exception:  # noqa: BLE001
             logger.warning("Saluto a voce non inviato.", exc_info=True)
 

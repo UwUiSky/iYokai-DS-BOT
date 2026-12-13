@@ -131,7 +131,7 @@ class AiStaffCog(CogConGruppi, commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
 
-    @comando_di_gruppo("admin-ai", nome="incidente", descrizione="Riassume gli ultimi eventi di sicurezza del server.", sottogruppo=SOTTO_STAFF)
+    @comando_di_gruppo("admin-ai", nome="incidente", descrizione="Riassume gli ultimi eventi di sicurezza", sottogruppo=SOTTO_STAFF)
     @app_commands.describe(ore="Quante ore indietro guardare (di base 24)")
     async def incidente(self, interaction: discord.Interaction, ore: app_commands.Range[int, 1, 168] = 24) -> None:
         await interaction.response.defer(ephemeral=True)
@@ -143,8 +143,8 @@ class AiStaffCog(CogConGruppi, commands.Cog):
         embed.set_footer(text=await testo_per(interaction, "ai_staff_solo_gli_eventi_gia_salvati"))
         await interaction.followup.send(embed=embed, ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
-    @comando_di_gruppo("admin-ai", nome="regola", descrizione="Scrivi cosa vuoi da AutoMod: ti propongo la regola, la attivi tu.", sottogruppo=SOTTO_STAFF)
-    @app_commands.describe(richiesta="Per esempio: niente link dai nuovi, o troppi messaggi in fila")
+    @comando_di_gruppo("admin-ai", nome="regola", descrizione="Chiedi una regola AutoMod: la attivi tu", sottogruppo=SOTTO_STAFF)
+    @app_commands.describe(richiesta="Es.: niente link dai nuovi membri")
     async def regola(self, interaction: discord.Interaction, richiesta: app_commands.Range[str, 3, 300]) -> None:
         await interaction.response.defer(ephemeral=True)
         proposta = await proponi_regola(interaction, richiesta)
@@ -158,8 +158,8 @@ class AiStaffCog(CogConGruppi, commands.Cog):
         embed.set_footer(text=await testo_per(interaction, "ai_staff_scritta_dall_ai_non_e_attiva") if proposta.dall_ai else await testo_per(interaction, "ai_staff_scelta_con_le_tue_parole_non_e"))
         await interaction.followup.send(embed=embed, view=RegolaView(interaction.user.id, proposta, await lingua_interazione(interaction)), ephemeral=True)
 
-    @comando_di_gruppo("admin-ai", nome="cerca-log", descrizione="Cerca nei log con una domanda (chi, cosa, quando).", sottogruppo=SOTTO_STAFF)
-    @app_commands.describe(domanda="Per esempio: cosa è successo a @Mario negli ultimi tre giorni?")
+    @comando_di_gruppo("admin-ai", nome="cerca-log", descrizione="Cerca nei log con una domanda", sottogruppo=SOTTO_STAFF)
+    @app_commands.describe(domanda="Es.: cosa è successo a @Mario ieri?")
     async def cerca_log(self, interaction: discord.Interaction, domanda: app_commands.Range[str, 3, 300]) -> None:
         await interaction.response.defer(ephemeral=True)
         filtri = await filtri_dalla_domanda(interaction, domanda)

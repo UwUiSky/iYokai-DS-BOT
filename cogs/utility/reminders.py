@@ -27,6 +27,7 @@ from discord.ext import commands
 from core.command_access import Livello, puo_usare
 from core.controllo_link import togli_link_pericolosi
 from core.command_groups import CogConGruppi, comando_di_gruppo
+from core.voce_eventi_logic import lancia_evento_vocale
 from core.database import db
 from core.duration_logic import format_duration, parse_duration
 from core.i18n import lingua_interazione, lingua_server, t, testo_errore, testo_per
@@ -111,8 +112,11 @@ class RemindersCog(CogConGruppi, commands.Cog):
                     user = None
             if user is not None:
                 try:
-                    await user.send(testo)
+                    messaggio = await user.send(testo)
                     consegnato = True
+                    # Voce facoltativa del server: solo una frase fissa (il testo dell'utente non si dice mai a voce).
+                    if getattr(messaggio, "channel", None) is not None:
+                        lancia_evento_vocale(guild_id, "promemoria", messaggio.channel, [getattr(user, "display_name", "")])
                 except discord.HTTPException:
                     pass  # DM chiusi: si prova il canale sotto
 
@@ -166,6 +170,8 @@ class RemindersCog(CogConGruppi, commands.Cog):
                         everyone=False, roles=False, users=[discord.Object(id=u) for u in destinatari]
                     ),
                 )
+                if puo_scrivere:
+                    lancia_evento_vocale(guild_id, "promemoria", channel, [getattr(membro, "display_name", "")])
                 if serie and not payload.get("ripeti"):
                     await promemoria_iscritti_repo.cancella_serie(serie)
                 return

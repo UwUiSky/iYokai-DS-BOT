@@ -22,6 +22,7 @@ from discord.ext import commands
 
 from cogs.ai._comune import NESSUNA_MENZIONE, chiedi, registra_modulo_ai, taglia
 from core import dungeon_logic as logica
+from core.voce_eventi_logic import lancia_evento_vocale
 from core.ai_servizio import RichiestaAI
 from core.ai_impostazioni import lore_del_server
 from core.ai_testi_logic import chiave_libreria, estrai_json
@@ -216,6 +217,8 @@ async def _mostra_stanza(bot: commands.Bot, p: Partita, storia: logica.Storia, n
     vista = None if nodo.finale else DungeonView(scelte=[s.testo for s in nodo.scelte])
     lingua = await lingua_risposta(p.guild_id, pubblica=True)
     await messaggio.edit(embed=embed_stanza(p, storia, nodo, None, giocatori, lingua), view=vista)
+    # Racconto a voce (facoltativo, per server): la stanza viene dalla libreria della storia, mai dai messaggi del server.
+    lancia_evento_vocale(p.guild_id, "dungeon", messaggio.channel, [], lingua, testo=nodo.testo)
 
 
 async def premia_gruppo(guild_id: int, user_ids: list[int]) -> int:
@@ -364,7 +367,7 @@ class AiDungeonCog(CogConGruppi, commands.Cog):
             await testo_per(interaction, "ai_dungeon_dungeon_aperto_in", mention=destinazione.mention) if partita_id else await testo_per(interaction, motivo), ephemeral=True,
         )
 
-    @comando_di_gruppo("admin-ai", nome="storie", descrizione="Quante storie di dungeon ci sono pronte per il tema del server.", sottogruppo=SOTTO_DUNGEON)
+    @comando_di_gruppo("admin-ai", nome="storie", descrizione="Storie di dungeon pronte per il tema", sottogruppo=SOTTO_DUNGEON)
     async def dungeon_storie(self, interaction: discord.Interaction) -> None:
         tema, _ = await tema_del_server(interaction.guild_id)
         n = await ai_gioco_repo.storie_conta(chiave_libreria(tema, await lingua_risposta(interaction.guild_id, pubblica=True)))

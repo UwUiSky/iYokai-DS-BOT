@@ -186,8 +186,8 @@ class AiTicketCog(CogConGruppi, commands.Cog):
         )
         await router.invia_a(destinazione, guild, router.TIPO_EVENTI, embed=embed, allowed_mentions=NESSUNA_MENZIONE)
 
-    @comando_di_gruppo("admin-ai", nome="riassunto-ticket", descrizione="Accende o spegne il riassunto AI nel log alla chiusura di un ticket.", sottogruppo=SOTTO_STAFF)
-    @app_commands.describe(pannello="Il pannello dei ticket", attiva="Sì: alla chiusura il riassunto va nel canale dei log (il testo va all'AI)")
+    @comando_di_gruppo("admin-ai", nome="riassunto-ticket", descrizione="Riassunto AI nel log a ticket chiuso", sottogruppo=SOTTO_STAFF)
+    @app_commands.describe(pannello="Il pannello dei ticket", attiva="Sì: alla chiusura il riassunto va nel log")
     @app_commands.autocomplete(pannello=completa_pannelli)
     async def riassunto_cmd(self, interaction: discord.Interaction, pannello: app_commands.Range[str, 1, 50], attiva: bool) -> None:
         panel = await ticket_form_repo.pannello_per_nome(interaction.guild_id, pannello.strip())
@@ -220,8 +220,8 @@ class AiTicketCog(CogConGruppi, commands.Cog):
         except Exception:  # noqa: BLE001 - un errore dell'AI non ferma mai un ticket
             logger.warning("Prima risposta automatica non riuscita.", exc_info=True)
 
-    @comando_di_gruppo("admin-ai", nome="prima-risposta", descrizione="Accende o spegne la prima risposta automatica dell'AI in un pannello ticket.", sottogruppo=SOTTO_STAFF)
-    @app_commands.describe(pannello="Il pannello dei ticket", attiva="Sì: l'AI risponde da sola una volta, lo staff la vede")
+    @comando_di_gruppo("admin-ai", nome="prima-risposta", descrizione="Prima risposta AI in un pannello ticket", sottogruppo=SOTTO_STAFF)
+    @app_commands.describe(pannello="Il pannello dei ticket", attiva="Sì: l'AI risponde una volta, lo staff vede")
     @app_commands.autocomplete(pannello=completa_pannelli)
     async def prima_risposta_cmd(self, interaction: discord.Interaction, pannello: app_commands.Range[str, 1, 50], attiva: bool) -> None:
         panel = await ticket_form_repo.pannello_per_nome(interaction.guild_id, pannello.strip())

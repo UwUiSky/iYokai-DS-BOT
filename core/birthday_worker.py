@@ -18,6 +18,7 @@ import discord
 from core.moderation_shadowban import add_roles_se_libero
 from core.birthday_logic import dividi_auguri
 from core.guild_iteration import for_each_guild_safely
+from core.voce_eventi_logic import lancia_evento_vocale
 from core.role_safety import motivo_ruolo_automatico_non_assegnabile
 
 logger = logging.getLogger("iyokai.birthdays")
@@ -79,6 +80,8 @@ class BirthdayWorker:
             non_serviti = {m.id for m in membri[consegnati:]}
             await self._repo.release_claim(config.guild_id, [u for u in utenti if u in non_serviti], ora.year)
             membri = membri[:consegnati]
+        if membri:  # la voce è un di più: parte da sola, senza attendere (e solo se il server l'ha accesa)
+            lancia_evento_vocale(config.guild_id, "compleanno", canale, [m.display_name for m in membri])
         if config.role_id is not None and membri:
             await self._ruolo(guild, config.role_id, membri, ora)
 

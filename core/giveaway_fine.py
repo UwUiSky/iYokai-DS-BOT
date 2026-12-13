@@ -16,6 +16,7 @@ import discord
 from core.moderation_shadowban import add_roles_se_libero
 from core.giveaway_logic import pick_winners_pesati, riempi
 from core.i18n import t
+from core.voce_eventi_logic import lancia_evento_vocale
 from core.role_safety import check_role_assignable
 
 logger = logging.getLogger("iyokai.giveaway_fine")
@@ -154,6 +155,12 @@ async def concludi(
         )
         if solleva_se_discord_non_risponde and not isinstance(errore, (discord.Forbidden, discord.NotFound)):
             raise
+    if guild is not None and vincitori and hasattr(guild, "get_member"):
+        try:  # voce facoltativa: parte da sola e solo se il server l'ha accesa; mai un errore per il giveaway
+            nomi = [getattr(m, "display_name", "") for m in (guild.get_member(u) for u in vincitori) if m is not None]
+            lancia_evento_vocale(guild.id, "giveaway", canale, nomi)
+        except Exception:  # noqa: BLE001
+            logger.warning("Voce del giveaway %s non avviata.", giveaway.id, exc_info=True)
     if guild is None or not hasattr(guild, "get_role"):
         return
     premio = await dai_ruolo_premio(guild, giveaway, vincitori)

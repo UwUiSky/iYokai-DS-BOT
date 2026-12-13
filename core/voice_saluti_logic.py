@@ -3,7 +3,7 @@ core/voice_saluti_logic.py
 ==========================
 Saluti a voce: riconoscimento del saluto con regole (senza AI), raccolta di chi saluta in pochi secondi per rispondere
 con un solo vocale, pausa per canale, frasi fisse. Solo nei canali scelti dall'admin.
-Funzioni coperte: SPEC §25.105 (AI-R-112)
+Funzioni coperte: SPEC §25.105 (AI-R-112); risposta nella lingua del saluto (it, en)
 """
 
 from __future__ import annotations
@@ -36,6 +36,21 @@ _RISPOSTE = {
 }
 
 
+_EN = re.compile(r"^(good\s+(morning|afternoon|evening|night)|hello|hi|hey)\b", re.I)
+_RISPOSTE_EN = {
+    "buongiorno": ("Good morning{chi}!", "Hey, good morning{chi}!"),
+    "buon pomeriggio": ("Good afternoon{chi}!",),
+    "buonasera": ("Good evening{chi}!", "Hey, good evening{chi}!"),
+    "buonanotte": ("Good night{chi}, see you tomorrow!",),
+    "ciao": ("Hi{chi}!", "Hey, hello{chi}!"),
+}
+
+
+def lingua_del_saluto(testo: str) -> str:
+    """`en` se il saluto è inglese, altrimenti `it` (i saluti riconosciuti sono solo queste due lingue)."""
+    return "en" if _EN.match((testo or "").strip()) else "it"
+
+
 def riconosci_saluto(testo: str) -> str | None:
     """Il saluto se il messaggio è davvero solo un saluto (breve, a inizio frase)."""
     pulito = (testo or "").strip()
@@ -47,21 +62,21 @@ def riconosci_saluto(testo: str) -> str | None:
     return None
 
 
-def elenco_nomi(nomi: list[str]) -> str:
+def elenco_nomi(nomi: list[str], lingua: str = "it") -> str:
     if not nomi:
         return ""
     if len(nomi) == 1:
         return nomi[0]
-    return ", ".join(nomi[:-1]) + " e " + nomi[-1]
+    return ", ".join(nomi[:-1]) + (" and " if lingua == "en" else " e ") + nomi[-1]
 
 
-def frase_saluto(saluto: str, nomi_grezzi: list[str], rng=random) -> tuple[str, bool]:
+def frase_saluto(saluto: str, nomi_grezzi: list[str], rng=random, lingua: str = "it") -> tuple[str, bool]:
     """(frase, fissa): senza nomi pronunciabili è una frase fissa («a tutti»), che resta in cache per sempre."""
     nomi = [n for n in (nome_pronunciabile(x) for x in nomi_grezzi) if n][:MAX_NOMI]
-    scelta = rng.choice(_RISPOSTE[saluto])
+    scelta = rng.choice((_RISPOSTE_EN if lingua == "en" else _RISPOSTE)[saluto])
     if not nomi:
-        return scelta.format(chi=" a tutti"), True
-    return scelta.format(chi=", " + elenco_nomi(nomi)), False
+        return scelta.format(chi=" everyone" if lingua == "en" else " a tutti"), True
+    return scelta.format(chi=", " + elenco_nomi(nomi, lingua)), False
 
 
 @dataclass
@@ -71,7 +86,7 @@ class RaccoltaSaluti:
     _aperti: dict = field(default_factory=dict)
     _ultima: dict = field(default_factory=dict)
 
-    def aggiungi(self, canale: int, saluto: str, nome: str, adesso: datetime) -> bool:
+    def aggiungi(self, canale: int, saluto: str, nome: str, adesso: datetime, lingua: str = "it") -> bool:
         """True se questo saluto apre la raccolta (chi chiama deve programmare la chiusura). False se si accoda o c'è la pausa."""
         ultima = self._ultima.get(canale)
         if canale not in self._aperti and ultima is not None and adesso - ultima < PAUSA_CANALE:
@@ -79,11 +94,15 @@ class RaccoltaSaluti:
         if canale in self._aperti:
             self._aperti[canale][1].append(nome)
             return False
-        self._aperti[canale] = (saluto, [nome])
+        self._aperti[canale] = (saluto, [nome], lingua)
         return True
 
-    def chiudi(self, canale: int, adesso: datetime) -> tuple[str, list[str]] | None:
+    def chiudi_con_lingua(self, canale: int, adesso: datetime) -> tuple[str, list[str], str] | None:
         raccolta = self._aperti.pop(canale, None)
         if raccolta is not None:
             self._ultima[canale] = adesso
         return raccolta
+
+    def chiudi(self, canale: int, adesso: datetime) -> tuple[str, list[str]] | None:
+        raccolta = self.chiudi_con_lingua(canale, adesso)
+        return None if raccolta is None else raccolta[:2]

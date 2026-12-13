@@ -59,7 +59,7 @@ _DEFINIZIONI: dict[str, tuple[str, str | None, Livello | None]] = {
     "admin-bot": ("Impianto del bot: setup, lingua, politica dei comandi, premium", "manage_guild", Livello.ADMIN),
     "admin-bot-config": ("Configurazione (admin): canali, storico, ripristino ed esportazione", "manage_guild", Livello.ADMIN),
     "admin-musica": ("Musica del server (admin): canale delle richieste, impostazioni, riepilogo", "manage_guild", Livello.ADMIN),
-    "admin-ai": ("AI del server (admin): consenso, limiti, lore, conoscenza, funzioni, staff", "manage_guild", Livello.ADMIN),
+    "admin-ai": ("AI del server (admin)", "manage_guild", Livello.ADMIN),
     "admin-automod": ("AutoMod (admin): parole vietate, esenzioni, violazioni, odio", "manage_guild", Livello.ADMIN),
     "admin-automod-filtri": ("Filtri automatici sui messaggi (admin) e loro azioni", "manage_guild", Livello.ADMIN),
     "admin-sicurezza": ("Sicurezza (admin): panico, ban globale, spam-trap, escalation, rete", "administrator", Livello.SECURITY),

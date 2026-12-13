@@ -56,7 +56,7 @@ async def test_albero_dell_app_solo_installazione_utente_e_ovunque():
         assert menu == {
             "Profilo", "Testo pulito", "Stato rete iYokai", "Traduci", "Salva nei segnalibri", "Ricordamelo",
             "Citazione come immagine", "Meme da questa immagine", "Controlla i link", "Segnala alla rete iYokai",
-            "Spiega o riassumi", "Salva come risposta pronta", "Trascrivi vocale",
+            "Spiega o riassumi", "Salva come risposta pronta", "Trascrivi vocale", "Leggi ad alta voce",
         }
         assert sum(1 for c in tutti if isinstance(c, app_commands.ContextMenu) and c.type is discord.AppCommandType.message) <= 15
         assert sum(1 for c in tutti if isinstance(c, app_commands.ContextMenu) and c.type is discord.AppCommandType.user) <= 15

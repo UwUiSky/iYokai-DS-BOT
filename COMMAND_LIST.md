@@ -1,43 +1,43 @@
 # Elenco comandi — iYokai
 
-Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-13 06:07 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
+Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-13 06:21 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
 
-**Totale: 1238 comandi in 62 categorie.**
+**Totale: 1239 comandi in 62 categorie.**
 
 ## Admin: AI
 
-- **`/admin-ai attiva`** — Accende o spegne l'AI nel server (serve il consenso).
+- **`/admin-ai attiva`** — Accende o spegne l'AI (serve consenso)
 - **`/admin-ai boss avvia`** — Fa comparire subito il World Boss.
-- **`/admin-ai boss imposta`** — Canale, giorni, ora e premi del World Boss.
+- **`/admin-ai boss imposta`** — Canale, giorni, ora e premi del boss
 - **`/admin-ai canale`** — Spegne o riaccende l'AI in un canale.
-- **`/admin-ai conoscenza aggiungi`** — Aggiunge una voce alla base di conoscenza.
+- **`/admin-ai conoscenza aggiungi`** — Aggiunge una voce alla conoscenza
 - **`/admin-ai conoscenza elenco`** — Le voci della base di conoscenza.
 - **`/admin-ai conoscenza togli`** — Toglie una voce dalla base di conoscenza.
-- **`/admin-ai costruisci`** — L'AI propone ruoli e canali da una descrizione; tu confermi.
+- **`/admin-ai costruisci`** — L'AI propone ruoli e canali; confermi tu
 - **`/admin-ai dungeon avvia`** — Avvia un dungeon di gruppo in un canale.
-- **`/admin-ai dungeon storie`** — Quante storie di dungeon ci sono pronte per il tema del server.
-- **`/admin-ai funzioni`** — Accende le funzioni automatiche: risposta alla menzione, bandiere.
-- **`/admin-ai interruttore`** — Spegne o riaccende una funzione dell'AI, una per una.
-- **`/admin-ai limiti`** — Tetto di spesa e quote: per utente, funzione, immagini.
-- **`/admin-ai lore`** — Tono e ambientazione del server per ogni testo dell'AI.
-- **`/admin-ai mistero crea`** — Nasconde un mistero con un codice e un premio per il server.
-- **`/admin-ai mistero elenco`** — I misteri del server (il codice resta segreto).
+- **`/admin-ai dungeon storie`** — Storie di dungeon pronte per il tema
+- **`/admin-ai funzioni`** — Funzioni automatiche: menzione, bandiere
+- **`/admin-ai interruttore`** — Spegne o riaccende una funzione dell'AI
+- **`/admin-ai limiti`** — Tetto di spesa e quote dell'AI
+- **`/admin-ai lore`** — Tono e ambientazione del server
+- **`/admin-ai mistero crea`** — Nasconde un mistero con codice e premio
+- **`/admin-ai mistero elenco`** — I misteri del server (codice segreto)
 - **`/admin-ai mistero togli`** — Toglie un mistero.
-- **`/admin-ai moderazione`** — L'AI segnala allo staff i messaggi sospetti di un canale.
-- **`/admin-ai personaggio`** — Installa, toglie o cancella un personaggio AI del server.
-- **`/admin-ai privacy`** — Messaggi degli utenti all'AI, memoria e lunghezza delle risposte.
-- **`/admin-ai riepilogo anteprima`** — Mostra a te il riepilogo di adesso, senza pubblicarlo.
-- **`/admin-ai riepilogo imposta`** — Riepilogo del server: canale, ora, frequenza e canali da leggere.
-- **`/admin-ai staff cerca-log`** — Cerca nei log con una domanda (chi, cosa, quando).
-- **`/admin-ai staff incidente`** — Riassume gli ultimi eventi di sicurezza del server.
-- **`/admin-ai staff prima-risposta`** — Accende o spegne la prima risposta automatica dell'AI in un pannello ticket.
-- **`/admin-ai staff regola`** — Scrivi cosa vuoi da AutoMod: ti propongo la regola, la attivi tu.
-- **`/admin-ai staff riassunto-ticket`** — Accende o spegne il riassunto AI nel log alla chiusura di un ticket.
-- **`/admin-ai stato`** — Stato dell'AI nel server: fornitori, scelte e uso del mese.
-- **`/admin-ai traduzione`** — Traduce da solo ogni messaggio di un canale in una lingua.
+- **`/admin-ai moderazione`** — L'AI segnala allo staff messaggi sospetti
+- **`/admin-ai personaggio`** — Installa, toglie o cancella un personaggio
+- **`/admin-ai privacy`** — Messaggi all'AI, memoria e lunghezza
+- **`/admin-ai riepilogo anteprima`** — Mostra a te il riepilogo di adesso
+- **`/admin-ai riepilogo imposta`** — Riepilogo: canale, ora, frequenza, letture
+- **`/admin-ai staff cerca-log`** — Cerca nei log con una domanda
+- **`/admin-ai staff incidente`** — Riassume gli ultimi eventi di sicurezza
+- **`/admin-ai staff prima-risposta`** — Prima risposta AI in un pannello ticket
+- **`/admin-ai staff regola`** — Chiedi una regola AutoMod: la attivi tu
+- **`/admin-ai staff riassunto-ticket`** — Riassunto AI nel log a ticket chiuso
+- **`/admin-ai stato`** — Stato dell'AI: fornitori e uso del mese
+- **`/admin-ai traduzione`** — Traduce ogni messaggio di un canale
 - **`/admin-ai vietate`** — Parole o argomenti che l'AI deve rifiutare.
-- **`/admin-ai voce imposta`** — Voce di Yokai: accesa o spenta, tono e canali dei saluti.
-- **`/admin-ai voce parla`** — Yokai dice un annuncio a voce in un canale.
+- **`/admin-ai voce imposta`** — Voce: accesa, tono, canali e momenti
+- **`/admin-ai voce parla`** — Yokai dice un annuncio a voce
 
 ## Admin: avvisi social
 
@@ -703,6 +703,7 @@ Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-13 06:
 
 - **`/Citazione come immagine`** — Menu «App» (tasto destro)
 - **`/Controlla i link`** — Menu «App» (tasto destro)
+- **`/Leggi ad alta voce`** — Menu «App» (tasto destro)
 - **`/Meme da questa immagine`** — Menu «App» (tasto destro)
 - **`/Profilo`** — Menu «App» (tasto destro)
 - **`/Ricordamelo`** — Menu «App» (tasto destro)

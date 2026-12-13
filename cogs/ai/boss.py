@@ -22,6 +22,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from cogs.ai._comune import NESSUNA_MENZIONE, chiedi, registra_modulo_ai, taglia
+from core.voce_eventi_logic import lancia_evento_vocale
 from core.moderation_shadowban import add_roles_se_libero
 from core import boss_logic as logica
 from core.ai_servizio import RichiestaAI
@@ -44,7 +45,7 @@ from core.i18n import lingua_risposta, t, testo_guild, testo_per
 
 logger = logging.getLogger("iyokai.ai_boss")
 
-SOTTO_BOSS = ("boss", "World Boss: evento di gruppo contro un mostro")  # nome del sotto-gruppo: lo traduce il traduttore dei comandi
+SOTTO_BOSS = ("boss", "World Boss: evento di gruppo")  # nome del sotto-gruppo: lo traduce il traduttore dei comandi
 AZIONE_RUOLO = "ai_boss_ruolo"
 MAX_PREMIATI = 200
 MAX_RUOLI_PREMIO = 50
@@ -289,6 +290,8 @@ async def avvia_evento(
         await ai_gioco_repo.boss_chiudi(ev_id, "fuggito")
         return None, "ai_boss_canale_non_scrivibile"
     await ai_gioco_repo.boss_imposta_messaggio(ev_id, messaggio.id)
+    # Racconto a voce (facoltativo, per server): nome e aspetto vengono dalla libreria dei mostri o dalla rete.
+    lancia_evento_vocale(guild.id, "boss", canale, [], lingua, testo=f"{mostro.nome}. {mostro.aspetto}")
     return ev_id, ""
 
 
@@ -340,7 +343,7 @@ class AiBossCog(CogConGruppi, commands.Cog):
             await membro.remove_roles(ruolo, reason=t("ai_boss_motivo_fine_premio", await lingua_risposta(guild_id, pubblica=True)))
 
     # ------------------------------------------------------------ comandi
-    @comando_di_gruppo("admin-ai", nome="imposta", descrizione="Canale, giorni, ora e premi del World Boss.", sottogruppo=SOTTO_BOSS)
+    @comando_di_gruppo("admin-ai", nome="imposta", descrizione="Canale, giorni, ora e premi del boss", sottogruppo=SOTTO_BOSS)
     @app_commands.describe(
         canale="Dove compare il boss", giorni="Giorni: ven, lun,gio, ogni giorno", ora="Ora di comparsa (0-23)",
         fuso="Fuso orario, es. Europe/Rome", acceso="Boss a orario acceso o spento", rete="Partecipa ai boss di rete",
@@ -393,7 +396,7 @@ class AiBossCog(CogConGruppi, commands.Cog):
         await interaction.response.send_message(testo, ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
     @comando_di_gruppo("admin-ai", nome="avvia", descrizione="Fa comparire subito il World Boss.", sottogruppo=SOTTO_BOSS)
-    @app_commands.describe(canale="Dove far comparire il boss (vuoto: il canale scelto o questo)")
+    @app_commands.describe(canale="Dove compare (vuoto: il canale scelto)")
     async def boss_avvia(self, interaction: discord.Interaction, canale: discord.TextChannel | None = None) -> None:
         cfg = await ai_gioco_repo.boss_config(interaction.guild_id)
         destinazione = canale or (interaction.guild.get_channel(cfg.canale_id) if cfg.canale_id else None) or interaction.channel

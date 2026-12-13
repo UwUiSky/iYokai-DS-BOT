@@ -99,10 +99,10 @@ class AiRiassuntiCog(CogConGruppi, commands.Cog):
         )
 
     @comando_di_gruppo("ai", nome="scrivi", descrizione="Scrive un testo che chiedi: una poesia, una spiegazione, una risposta.")
-    @app_commands.describe(richiesta="Cosa vuoi che scriva", privato="Sì: solo tu vedi la risposta")
+    @app_commands.describe(richiesta="Cosa vuoi che scriva", privato="Sì: solo tu vedi la risposta", a_voce="Sì: anche un vocale in privato")
     @richiede_ai()
     async def scrivi(
-        self, interaction: discord.Interaction, richiesta: app_commands.Range[str, 3, 500], privato: bool = False
+        self, interaction: discord.Interaction, richiesta: app_commands.Range[str, 3, 500], privato: bool = False, a_voce: bool = False
     ) -> None:
         """AI-001: testo a richiesta, dalla porta unica dell'AI (consenso, quote, filtri); mai menzioni vere."""
         await interaction.response.defer(ephemeral=privato)
@@ -120,6 +120,14 @@ class AiRiassuntiCog(CogConGruppi, commands.Cog):
             ),
             ephemeral=privato, allowed_mentions=NESSUNA_MENZIONE,
         )
+        if a_voce:  # accessibilità: la risposta anche a voce, solo nei messaggi privati di chi l'ha chiesta
+            from cogs.ai.voce import vocale_in_privato
+
+            await interaction.followup.send(
+                await vocale_in_privato(interaction.client, interaction.user, risposta.testo, guild_id=interaction.guild_id,
+                                        lingua_ui=await lingua_interazione(interaction)),
+                ephemeral=True, allowed_mentions=NESSUNA_MENZIONE,
+            )
 
     @comando_di_gruppo("ai", nome="spiega", descrizione="Spiega in parole semplici un messaggio (dal suo link).")
     @app_commands.describe(link="Link del messaggio (tasto destro → Copia link)")
