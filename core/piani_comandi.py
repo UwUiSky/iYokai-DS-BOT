@@ -13,6 +13,7 @@ from core import ai_chiavi_proprie as chiavi
 from core import piani
 from core import livelli_funzione as lf
 from core.livelli_funzione import LivelloNonValido
+from core.i18n import testo_errore
 
 AZIONI_OWNER = ("mostra", "limite", "prezzo", "sconto", "concedi", "revoca", "patreon", "concessioni", "livello")
 AZIONI_CHIAVE = ("imposta", "togli", "elenco")
@@ -88,7 +89,7 @@ async def esegui_owner(azione: str, *, livello: str | None, periodo: str | None,
             fine = f"fino al {scade.date().isoformat()}" if scade else "senza scadenza"
             return f"{piani.ETICHETTE[livello]} a `{sid}` ({soggetto}), {fine}."
     except LivelloNonValido as errore:
-        return f"Livello non valido: {errore}."
+        return f"Livello non valido: {testo_errore(errore, 'it')}."
     except piani.PianoNonValido as errore:
         return f"Valore non valido: {errore}."
     return "Azione sconosciuta."
