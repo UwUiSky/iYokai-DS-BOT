@@ -272,3 +272,4 @@ Dopo il bot: app utente (non ancora fatta), programma desktop .exe, poi il sito.
 - 12/12: D195 (NSFW: data di nascita dichiarata una volta, scelta dell owner). NS1 partito (wt-ns1, feat/nsfw-eta, 1035-1039).
 - 12/12 sera: giro 3 unito: AN1 (ec46e2e5), AC2 (con fix profilo per persone 6fa46275), NS1. Corretti test rimasti rossi da BAN1 (dk0, cricchetti) e dopo merge. main fd657070. Prossimo: stato % all'owner; poi B1 prima del rilascio (PIANO_FINALE).
 - 12/12 notte: owner «finire tutto il codice». Giro 4 partito: AC3 (wt-ac3), AC4 (wt-ac4), L3 (wt-l3). Giro 5 nel PIANO_FINALE (PR1 #151, TK1 #157, VO1 #142, poi #91).
+- 13/12: L3 unito (89b563a2, 3ecf1049, 208333ba, 251 test verdi). #180 aperta solo per Traduci nei ticket (in TK1) e madrelingua. AC4 rimandato: overlay in sessione 0 da spostare nel client Desktop, settings.json solo dell'utente attivo. AC3 ha i campi nuovi di AC4.

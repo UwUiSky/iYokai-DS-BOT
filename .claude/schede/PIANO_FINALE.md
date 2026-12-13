@@ -54,7 +54,7 @@ all'ultima riga di `.claude/memoria/orchestratore.md`. Le decisioni sono in `rev
 
 ## Giro 5 (dopo il 4)
 - **PR1** (#151, dev-core): premium in un solo punto (livelli_funzione + fonti degli abbonamenti, D59), `imposta_livello` chiamato dal pannello.
-- **TK1** (#157, dev-log-ticket): Bloxlink e archivio dei transcript.
+- **TK1** (#157, dev-log-ticket): Bloxlink e archivio dei transcript. Più: bottone «Traduci» all'apertura dei ticket (D176, #180), riusando core/moderazione_traduci.bottone_traduci.
 - **VO1** (#142, dev-ai): voce di Yokai.
 - Poi #91 (pannello: ogni impostazione dei comandi anche dal sito, D16).
 
