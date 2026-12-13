@@ -29,7 +29,7 @@
   <label>{{ t('pw_tkimp_ruolo_nuovo') }}
     <select name="ruolo" required>{% for rid, nome in ruoli %}<option value="{{ rid }}">{{ nome }}</option>{% endfor %}</select></label>
   <label>{{ t('pw_tkimp_livello') }}
-    <select name="livello"><option value="">-</option>{% for l in livelli %}<option value="{{ l }}">{{ t('pw_tkimp_livello_' ~ l) }}</option>{% endfor %}</select></label>
+    <select name="livello"><option value="">-</option>{% for l in livelli %}<option value="{{ l }}">{{ t('pw_tkimp_livello_addetto') if l == 'addetto' else t('pw_tkimp_livello_admin') }}</option>{% endfor %}</select></label>
   <button type="submit">{{ t('pw_tkimp_aggiungi') }}</button>
 </form>
 

@@ -9342,7 +9342,7 @@
   "tickets_troppi_ruoli_supporto": "Il y a déjà {massimo} rôles de support : retires-en un d'abord.",
   "pw_tkimp_titolo": "Tickets : réglages",
   "pw_tkimp_titolo_guild_name": "Tickets : réglages · {guild_name}",
-  "pw_tkimp_intro": "Les mêmes choix que <code>/admin-ticket setup</code>, les rôles de support, Bloxlink et l'archive.",
+  "pw_tkimp_intro": "Les mêmes choix que <code>{cmd:admin-ticket setup}</code>, les rôles de support, Bloxlink et l'archive.",
   "pw_tkimp_categoria": "Catégorie où créer les salons de tickets",
   "pw_tkimp_ruolo": "Rôle de support (facultatif)",
   "pw_tkimp_roblox": "Afficher le profil Roblox dans le ticket (clé Bloxlink requise)",
@@ -9368,5 +9368,14 @@
   "pw_tkimp_err_troppi": "Il y a déjà trop de rôles de support : retires-en un d'abord.",
   "pw_tkimp_err_non_c_era": "Ce rôle n'était pas un rôle de support.",
   "pw_tkimp_err_archivio": "Choisis un salon textuel de ce serveur.",
-  "pw_tkimp_err_archivio_permessi": "Dans le salon choisi, le bot a besoin de voir le salon, d'écrire et de joindre des fichiers."
+  "pw_tkimp_err_archivio_permessi": "Dans le salon choisi, le bot a besoin de voir le salon, d'écrire et de joindre des fichiers.",
+  "pw_join_modo_titolo": "Comment les utilisateurs sont restaurés",
+  "pw_join_modo_scelta": "Comment recueillir le consentement à la restauration automatique",
+  "pw_join_modo_verify_oauth": "OAuth lors de la vérification (nouveaux serveurs)",
+  "pw_join_modo_on_demand_oauth": "OAuth seulement au besoin (par défaut, serveurs existants)",
+  "pw_join_modo_classic_invite": "Invitation classique seulement (aucun jeton enregistré)",
+  "pw_join_modo_auto_invito": "Avec l'invitation classique : envoyer aux nouveaux membres un message privé avec le lien de backup",
+  "pw_join_modo_ok": "Mode enregistré.",
+  "pw_join_modo_non_valido": "Choisis l'un des trois modes.",
+  "pw_colore_esempio": "#rrggbb"
 }

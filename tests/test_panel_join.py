@@ -468,3 +468,36 @@ async def test_il_modulo_del_pannello_salva_il_controllo_rete(jn):
         assert (await repo.leggi(GUILD)).join_controllo_rete is False
     finally:
         await client.close()
+
+
+# --- modalità di ripristino (WP1, punto unico backup_ripristino_modo) -------------
+@pytest.mark.asyncio
+async def test_modo_dal_pannello_scrive_dal_punto_unico(jn):
+    from core import backup_ripristino_modo as bm
+
+    client = await _client(jn.app)
+    try:
+        await _entra(client)
+        csrf = await _csrf(client, f"/server/{GUILD}/join")
+        dati = {"csrf": csrf, "modalita": MODE_CLASSIC_INVITE, "auto_invito": "1"}
+        assert (await client.post(f"/server/{GUILD}/join/modo", data={**dati, "csrf": "no"}, allow_redirects=False)).status == 403
+        r = await client.post(f"/server/{GUILD}/join/modo", data=dati, allow_redirects=False)
+        assert r.status == 302 and r.headers["Location"].endswith("?r=ok")
+        assert await bm.leggi_modo(GUILD) == (MODE_CLASSIC_INVITE, True)
+        r = await client.post(f"/server/{GUILD}/join/modo", data={**dati, "modalita": "inventata"}, allow_redirects=False)
+        assert r.headers["Location"].endswith("?r=non_valido")
+        assert await bm.leggi_modo(GUILD) == (MODE_CLASSIC_INVITE, True)  # niente è cambiato
+        jn.permessi[ADMIN] = False
+        assert (await client.post(f"/server/{GUILD}/join/modo", data=dati, allow_redirects=False)).status == 403
+    finally:
+        await client.close()
+
+
+@pytest.mark.asyncio
+async def test_imposta_modo_rifiuta_modalita_sconosciuta(jn):
+    from core import backup_ripristino_modo as bm
+
+    with pytest.raises(ImpostazioneNonValida):
+        await bm.imposta_modo(GUILD, "x", False, ADMIN)
+    await bm.imposta_modo(GUILD, MODE_VERIFY_OAUTH, False, ADMIN)
+    assert await bm.leggi_modo(GUILD) == (MODE_VERIFY_OAUTH, False)

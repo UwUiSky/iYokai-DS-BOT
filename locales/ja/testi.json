@@ -9342,7 +9342,7 @@
   "tickets_troppi_ruoli_supporto": "サポートロールはすでに{massimo}個です。先に1つ外してください。",
   "pw_tkimp_titolo": "チケット: 設定",
   "pw_tkimp_titolo_guild_name": "チケット: 設定 · {guild_name}",
-  "pw_tkimp_intro": "<code>/admin-ticket setup</code>、サポートロール、Bloxlink、アーカイブと同じ設定です。",
+  "pw_tkimp_intro": "<code>{cmd:admin-ticket setup}</code>、サポートロール、Bloxlink、アーカイブと同じ設定です。",
   "pw_tkimp_categoria": "チケットのチャンネルを作るカテゴリ",
   "pw_tkimp_ruolo": "サポートロール(任意)",
   "pw_tkimp_roblox": "チケットにRobloxプロフィールを表示(Bloxlinkキーが必要)",
@@ -9368,5 +9368,14 @@
   "pw_tkimp_err_troppi": "サポートロールが多すぎます。先に1つ外してください。",
   "pw_tkimp_err_non_c_era": "このロールはサポートロールではありませんでした。",
   "pw_tkimp_err_archivio": "このサーバーのテキストチャンネルを選んでください。",
-  "pw_tkimp_err_archivio_permessi": "選んだチャンネルでボットに閲覧・書き込み・ファイル添付の権限が必要です。"
+  "pw_tkimp_err_archivio_permessi": "選んだチャンネルでボットに閲覧・書き込み・ファイル添付の権限が必要です。",
+  "pw_join_modo_titolo": "ユーザーの復元方法",
+  "pw_join_modo_scelta": "自動復元への同意の集め方",
+  "pw_join_modo_verify_oauth": "認証時にOAuth(新しいサーバー向け)",
+  "pw_join_modo_on_demand_oauth": "必要なときだけOAuth(標準、既存サーバー向け)",
+  "pw_join_modo_classic_invite": "従来の招待のみ(トークンは保存しない)",
+  "pw_join_modo_auto_invito": "従来の招待のとき: 新メンバーにバックアップのリンクをDMで送る",
+  "pw_join_modo_ok": "方式を保存しました。",
+  "pw_join_modo_non_valido": "3つの方式から選んでください。",
+  "pw_colore_esempio": "#rrggbb"
 }

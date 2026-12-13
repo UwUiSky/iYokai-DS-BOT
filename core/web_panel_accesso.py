@@ -94,7 +94,7 @@ _VOCI: dict[str, tuple[str, ...]] = {
             ("GET", "/marchio"), ("POST", "/marchio"),
             ("GET", "/aspetto"), ("POST", "/aspetto"), ("POST", "/aspetto/immagine"),
             ("GET", "/backup"), ("GET", "/backup/{copia}"), ("GET", "/backup/{copia}/elimina"), ("POST", "/backup/{copia}/elimina"),
-            ("GET", "/join"), ("POST", "/join"),
+            ("GET", "/join"), ("POST", "/join"), ("POST", "/join/modo"),
             ("GET", "/statistiche"), ("POST", "/statistiche"), ("GET", "/classifica"), ("POST", "/classifica"),
             ("GET", "/api"), ("POST", "/api"), ("GET", "/tornei"), ("POST", "/tornei"), ("GET", "/risposte"), ("POST", "/risposte"),
             ("POST", "/ticket/trascrizioni/opzioni"), ("GET", "/ticket/impostazioni"), ("POST", "/ticket/impostazioni"),

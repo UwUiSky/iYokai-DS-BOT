@@ -9342,7 +9342,7 @@
   "tickets_troppi_ruoli_supporto": "Ci sono già {massimo} ruoli di supporto: toglierne uno prima.",
   "pw_tkimp_titolo": "Ticket: impostazioni",
   "pw_tkimp_titolo_guild_name": "Ticket: impostazioni · {guild_name}",
-  "pw_tkimp_intro": "Le stesse scelte di <code>/admin-ticket setup</code>, dei ruoli di supporto, di Bloxlink e dell'archivio.",
+  "pw_tkimp_intro": "Le stesse scelte di <code>{cmd:admin-ticket setup}</code>, dei ruoli di supporto, di Bloxlink e dell'archivio.",
   "pw_tkimp_categoria": "Categoria dove creare i canali dei ticket",
   "pw_tkimp_ruolo": "Ruolo di supporto (facoltativo)",
   "pw_tkimp_roblox": "Mostra nel ticket il profilo Roblox (serve la chiave Bloxlink)",
@@ -9368,5 +9368,14 @@
   "pw_tkimp_err_troppi": "Ci sono già troppi ruoli di supporto: toglierne uno prima.",
   "pw_tkimp_err_non_c_era": "Questo ruolo non era tra i ruoli di supporto.",
   "pw_tkimp_err_archivio": "Scegli un canale di testo di questo server.",
-  "pw_tkimp_err_archivio_permessi": "Nel canale scelto al bot servono i permessi: vedere il canale, scrivere e allegare file."
+  "pw_tkimp_err_archivio_permessi": "Nel canale scelto al bot servono i permessi: vedere il canale, scrivere e allegare file.",
+  "pw_join_modo_titolo": "Come si ripristinano gli utenti",
+  "pw_join_modo_scelta": "Come raccogliere il consenso per il ripristino automatico",
+  "pw_join_modo_verify_oauth": "OAuth al momento della verifica (server nuovi)",
+  "pw_join_modo_on_demand_oauth": "OAuth solo al bisogno (di base, server esistenti)",
+  "pw_join_modo_classic_invite": "Solo invito classico (nessun token salvato)",
+  "pw_join_modo_auto_invito": "Con l'invito classico: manda ai nuovi membri un messaggio privato con il link di backup",
+  "pw_join_modo_ok": "Modalità salvata.",
+  "pw_join_modo_non_valido": "Scegli una delle tre modalità.",
+  "pw_colore_esempio": "#rrggbb"
 }

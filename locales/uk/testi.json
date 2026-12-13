@@ -9342,7 +9342,7 @@
   "tickets_troppi_ruoli_supporto": "Уже {massimo} ролей підтримки: спершу приберіть одну.",
   "pw_tkimp_titolo": "Тікети: налаштування",
   "pw_tkimp_titolo_guild_name": "Тікети: налаштування · {guild_name}",
-  "pw_tkimp_intro": "Ті самі налаштування, що в <code>/admin-ticket setup</code>, ролей підтримки, Bloxlink і архіву.",
+  "pw_tkimp_intro": "Ті самі налаштування, що в <code>{cmd:admin-ticket setup}</code>, ролей підтримки, Bloxlink і архіву.",
   "pw_tkimp_categoria": "Категорія для каналів тікетів",
   "pw_tkimp_ruolo": "Роль підтримки (необов'язково)",
   "pw_tkimp_roblox": "Показувати профіль Roblox у тікеті (потрібен ключ Bloxlink)",
@@ -9368,5 +9368,14 @@
   "pw_tkimp_err_troppi": "Забагато ролей підтримки: спершу приберіть одну.",
   "pw_tkimp_err_non_c_era": "Цієї ролі не було серед ролей підтримки.",
   "pw_tkimp_err_archivio": "Виберіть текстовий канал цього сервера.",
-  "pw_tkimp_err_archivio_permessi": "У вибраному каналі боту потрібні права: бачити канал, писати й прикріплювати файли."
+  "pw_tkimp_err_archivio_permessi": "У вибраному каналі боту потрібні права: бачити канал, писати й прикріплювати файли.",
+  "pw_join_modo_titolo": "Як відновлюються користувачі",
+  "pw_join_modo_scelta": "Як збирати згоду на автоматичне відновлення",
+  "pw_join_modo_verify_oauth": "OAuth під час перевірки (нові сервери)",
+  "pw_join_modo_on_demand_oauth": "OAuth лише за потреби (типово, наявні сервери)",
+  "pw_join_modo_classic_invite": "Лише звичайне запрошення (токен не зберігається)",
+  "pw_join_modo_auto_invito": "За звичайного запрошення: надсилати новим учасникам особисте повідомлення з посиланням на бекап",
+  "pw_join_modo_ok": "Режим збережено.",
+  "pw_join_modo_non_valido": "Виберіть один із трьох режимів.",
+  "pw_colore_esempio": "#rrggbb"
 }

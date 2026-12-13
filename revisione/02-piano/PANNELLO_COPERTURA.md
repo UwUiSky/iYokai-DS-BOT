@@ -43,6 +43,7 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 | Risposte del bot (private, cancellazione, colori premium, canale dei bot) | `POST /server/{id}/risposte` | `risposte_server.imposta_risposte` |
 | Inviti (canale, ruolo, modalità, età minima, rientri finti) | `POST /server/{id}/inviti` | `invite_service.imposta_opzioni` |
 | Ticket: categoria, ruolo e ruoli di supporto, Roblox, chiave Bloxlink, archivio | `POST /server/{id}/ticket/impostazioni` | `ticket_setup.imposta_configurazione`, `aggiungi_ruolo_supporto`, `togli_ruolo_supporto`, `ticket_integrazioni_servizio.imposta`, `ticket_archivio_canale.imposta` |
+| Backup: modalità di ripristino e DM automatico ai nuovi membri | `POST /server/{id}/join/modo` | `backup_ripristino_modo.imposta_modo` |
 | Backup, vocali, statistiche, classifica, avvisi, benvenuto, embed, join | `web_panel_*.py` | le funzioni dei rispettivi servizi |
 
 ## 3. Funzioni `imposta_*` coperte perché scrivono solo chiavi già nelle schede
@@ -76,8 +77,6 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 - `automod_emergenza`
 - `automod_parole_lecite`
 - `automod_parole_proprie`
-- `backup_auto_invite_on_join`
-- `backup_restore_mode`
 - `mod_aspetto_casi`
 - `mod_dm_spenti`
 - `policy_canali_no`

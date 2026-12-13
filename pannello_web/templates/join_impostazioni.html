@@ -14,4 +14,13 @@
   <button type="submit">{{ t('pw_accesso_salva') }}</button>
 </form>
 {% if p.join_attiva %}<p>{{ t('pw_indirizzo') }} <a href="/join/{{ p.join_slug or guild.id }}">/join/{{ p.join_slug or guild.id }}</a></p>{% endif %}
+<h2>{{ t('pw_join_modo_titolo') }}</h2>
+{% if esito_modo %}<p class="{{ 'ok' if esito_modo == 'ok' else 'errore' }}">{{ t('pw_join_modo_ok') if esito_modo == 'ok' else t('pw_join_modo_non_valido') }}</p>{% endif %}
+<form class="carta" method="post" action="/server/{{ guild.id }}/join/modo">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>{{ t('pw_join_modo_scelta') }}
+    <select name="modalita">{% for m in modi %}<option value="{{ m }}" {{ 'selected' if m == modalita }}>{{ t('pw_join_modo_verify_oauth') if m == 'verify_oauth' else (t('pw_join_modo_on_demand_oauth') if m == 'on_demand_oauth' else t('pw_join_modo_classic_invite')) }}</option>{% endfor %}</select></label>
+  <p><label><input type="checkbox" name="auto_invito" value="1"{% if auto_invito %} checked{% endif %}> {{ t('pw_join_modo_auto_invito') }}</label></p>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
 {% endblock %}

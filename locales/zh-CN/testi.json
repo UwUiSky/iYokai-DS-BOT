@@ -9342,7 +9342,7 @@
   "tickets_troppi_ruoli_supporto": "支持身份组已有 {massimo} 个,请先移除一个。",
   "pw_tkimp_titolo": "工单:设置",
   "pw_tkimp_titolo_guild_name": "工单:设置 · {guild_name}",
-  "pw_tkimp_intro": "与 <code>/admin-ticket setup</code>、支持身份组、Bloxlink 和归档的选项相同。",
+  "pw_tkimp_intro": "与 <code>{cmd:admin-ticket setup}</code>、支持身份组、Bloxlink 和归档的选项相同。",
   "pw_tkimp_categoria": "创建工单频道的分类",
   "pw_tkimp_ruolo": "支持身份组(可选)",
   "pw_tkimp_roblox": "在工单中显示 Roblox 资料(需要 Bloxlink 密钥)",
@@ -9368,5 +9368,14 @@
   "pw_tkimp_err_troppi": "支持身份组过多,请先移除一个。",
   "pw_tkimp_err_non_c_era": "该身份组不在支持身份组中。",
   "pw_tkimp_err_archivio": "请选择此服务器的文字频道。",
-  "pw_tkimp_err_archivio_permessi": "机器人在所选频道需要查看、发言和上传文件的权限。"
+  "pw_tkimp_err_archivio_permessi": "机器人在所选频道需要查看、发言和上传文件的权限。",
+  "pw_join_modo_titolo": "如何恢复用户",
+  "pw_join_modo_scelta": "如何收集自动恢复的同意",
+  "pw_join_modo_verify_oauth": "验证时使用 OAuth(新服务器)",
+  "pw_join_modo_on_demand_oauth": "仅在需要时使用 OAuth(默认,现有服务器)",
+  "pw_join_modo_classic_invite": "仅经典邀请(不保存令牌)",
+  "pw_join_modo_auto_invito": "使用经典邀请时:向新成员私信发送备份链接",
+  "pw_join_modo_ok": "已保存方式。",
+  "pw_join_modo_non_valido": "请选择三种方式之一。",
+  "pw_colore_esempio": "#rrggbb"
 }

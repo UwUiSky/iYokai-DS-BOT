@@ -9342,7 +9342,7 @@
   "tickets_troppi_ruoli_supporto": "There are already {massimo} support roles: remove one first.",
   "pw_tkimp_titolo": "Tickets: settings",
   "pw_tkimp_titolo_guild_name": "Tickets: settings · {guild_name}",
-  "pw_tkimp_intro": "The same choices as <code>/admin-ticket setup</code>, support roles, Bloxlink and the archive.",
+  "pw_tkimp_intro": "The same choices as <code>{cmd:admin-ticket setup}</code>, support roles, Bloxlink and the archive.",
   "pw_tkimp_categoria": "Category where ticket channels are created",
   "pw_tkimp_ruolo": "Support role (optional)",
   "pw_tkimp_roblox": "Show the Roblox profile in the ticket (needs the Bloxlink key)",
@@ -9368,5 +9368,14 @@
   "pw_tkimp_err_troppi": "There are already too many support roles: remove one first.",
   "pw_tkimp_err_non_c_era": "This role was not among the support roles.",
   "pw_tkimp_err_archivio": "Choose a text channel of this server.",
-  "pw_tkimp_err_archivio_permessi": "In the chosen channel the bot needs permission to view it, write and attach files."
+  "pw_tkimp_err_archivio_permessi": "In the chosen channel the bot needs permission to view it, write and attach files.",
+  "pw_join_modo_titolo": "How users are restored",
+  "pw_join_modo_scelta": "How to collect consent for automatic restore",
+  "pw_join_modo_verify_oauth": "OAuth at verification time (new servers)",
+  "pw_join_modo_on_demand_oauth": "OAuth only when needed (default, existing servers)",
+  "pw_join_modo_classic_invite": "Classic invite only (no token saved)",
+  "pw_join_modo_auto_invito": "With the classic invite: send new members a private message with the backup link",
+  "pw_join_modo_ok": "Mode saved.",
+  "pw_join_modo_non_valido": "Choose one of the three modes.",
+  "pw_colore_esempio": "#rrggbb"
 }

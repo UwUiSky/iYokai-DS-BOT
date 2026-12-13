@@ -37,6 +37,8 @@ CHIAVI_DI_UNA_PAGINA_PROPRIA = {
     "ticket_category_id": "imposta_configurazione",
     "ticket_roblox": "imposta_configurazione",
     "ticket_support_role_ids": "aggiungi_ruolo_supporto",
+    "backup_restore_mode": "imposta_modo",
+    "backup_auto_invite_on_join": "imposta_modo",
 }
 # Valori di stato scritti dal bot, non scelti da chi gestisce il server.
 CHIAVI_INTERNE = frozenset({"logging_soundboard_watermark"})
@@ -58,8 +60,6 @@ KNOWN_SENZA_PANNELLO_CHIAVI = frozenset({
     "automod_emergenza",
     "automod_parole_lecite",
     "automod_parole_proprie",
-    "backup_auto_invite_on_join",
-    "backup_restore_mode",
     "mod_aspetto_casi",
     "mod_dm_spenti",
     "policy_canali_no",

@@ -73,8 +73,7 @@ PAUSA_TRA_DM_SECONDI = 1.5
 MARGINE_RINNOVO_TOKEN = timedelta(minutes=5)
 _pausa = asyncio.sleep
 
-SETTING_RESTORE_MODE = "backup_restore_mode"
-SETTING_AUTO_INVITE_ON_JOIN = "backup_auto_invite_on_join"
+from core.backup_ripristino_modo import SETTING_AUTO_INVITE_ON_JOIN, SETTING_RESTORE_MODE, imposta_modo  # noqa: E402  (D16: il punto unico)
 
 # Da cogs/moderation/_shared.py — stesso canale già usato per il log
 # di moderazione, riusato per l'avviso "un utente kickato è rientrato"
@@ -190,10 +189,7 @@ class RestoreCog(CogConGruppi, commands.Cog):
             return  # BKP-018 (#173): come promuovi, il modo di rientro lo cambia chi può caricare
 
 
-        await db.set_guild_setting(interaction.guild.id, SETTING_RESTORE_MODE, modalita.value)
-        await db.set_guild_setting(
-            interaction.guild.id, SETTING_AUTO_INVITE_ON_JOIN, auto_invito_nuovi_membri
-        )
+        await imposta_modo(interaction.guild.id, modalita.value, auto_invito_nuovi_membri, interaction.user.id)
         await registra_uso(interaction.guild.id, interaction.user.id, "restore-modo", modalita.value)
 
         await interaction.response.send_message(
