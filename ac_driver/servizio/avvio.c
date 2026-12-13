@@ -4,12 +4,12 @@
  * Avvio del driver con Windows solo finché un torneo con l'AC è aperto (D188): il servizio porta il
  * StartType del driver a 1 (avvio di sistema: prima di ogni processo utente; non 0, perché un driver caricato dal boot loader che fallisce è molto più difficile da recuperare) all'apertura e a 3 (su richiesta) alla chiusura. Dice se il driver è
  * davvero partito con Windows e, se non è partito, avvisa il riavvio: «Riavvia ora» (10 secondi) oppure
- * conto alla rovescia di 5 minuti, rimandabile UNA volta. Mai un riavvio senza avviso e mai forzato:
- * le applicazioni con lavoro non salvato possono chiedere al giocatore di salvare.
- * Funzioni coperte: SPEC D.18, D188.
+ * conto alla rovescia di 5 minuti, rimandabile UNA volta; a T-5 (D197) riavvio forzato: dopo l'avviso chiaro del Desktop e un
+ * minuto di avviso di Windows i programmi si chiudono (il lavoro non salvato si perde). Il rinvio dopo un riavvio forzato resta
+ * forzato. Mai un riavvio senza avviso; mai un riavvio se il driver è già partito con Windows.
+ * Funzioni coperte: SPEC D.18, D188, D197.
  *
- * Il servizio cambia solo il StartType del proprio driver (nessun altro servizio) e non chiede mai
- * uno spegnimento forzato.
+ * Il servizio cambia solo il StartType del proprio driver (nessun altro servizio).
  */
 #include "iyac_servizio.h"
 
@@ -30,10 +30,16 @@ static BOOL IyacRegLeggi(const WCHAR *nome, DWORD *valore)
     return RegGetValueW(HKEY_LOCAL_MACHINE, IYAC_REG_KEY, nome, RRF_RT_REG_DWORD, &type, valore, &size) == ERROR_SUCCESS;
 }
 
+static BOOL g_registroPulito;   /* dopo PULIZIA la chiave non si ricrea */
+
 static BOOL IyacRegScrivi(const WCHAR *nome, DWORD valore)
 {
     HKEY key = NULL;
-    LONG result = RegCreateKeyExW(HKEY_LOCAL_MACHINE, IYAC_REG_KEY, 0, NULL, 0, KEY_SET_VALUE, NULL, &key, NULL);
+    LONG result;
+    if (g_registroPulito) {
+        return FALSE;
+    }
+    result = RegCreateKeyExW(HKEY_LOCAL_MACHINE, IYAC_REG_KEY, 0, NULL, 0, KEY_SET_VALUE, NULL, &key, NULL);
     if (result != ERROR_SUCCESS) {
         return FALSE;
     }
@@ -116,6 +122,7 @@ BOOL IyacAvvioImposta(BOOL apri)
     IyacRegScrivi(IYAC_REG_TORNEO_APERTO, apri ? 1u : 0u);
     if (!apri) {
         IyacRegScrivi(IYAC_REG_RIAVVIO_RINVII, 0);
+        IyacRegScrivi(IYAC_REG_RIAVVIO_FORZATO, 0);
     }
     return TRUE;
 }
@@ -141,6 +148,7 @@ void IyacAvvioCopertura(IYAC_DRIVER *d, IYAC_COPERTURA *c)
     /* Dopo un riavvio riuscito il conto dei rinvii riparte da zero. */
     if (c->partitoConWindows && c->rinvii != 0) {
         IyacRegScrivi(IYAC_REG_RIAVVIO_RINVII, 0);
+        IyacRegScrivi(IYAC_REG_RIAVVIO_FORZATO, 0);
         c->rinvii = 0;
     }
 }
@@ -180,16 +188,19 @@ static BOOL IyacPrivilegioSpegnimento(void)
     return ok;
 }
 
-static DWORD IyacAvviaConto(DWORD secondi)
+static DWORD IyacAvviaConto(DWORD secondi, BOOL forzato)
 {
     static WCHAR messaggio[] =
         L"iYokai AC deve riavviare il PC per attivare il controllo fin dall'accensione del torneo. "
         L"Salva il lavoro aperto: puoi annullare con shutdown /a.";
+    static WCHAR messaggioForzato[] =
+        L"iYokai AC riavvia il PC tra un minuto: il torneo inizia tra poco e il controllo deve partire con Windows. "
+        L"I programmi aperti verranno chiusi e il lavoro non salvato andra' perso.";
     if (!IyacPrivilegioSpegnimento()) {
         return GetLastError();
     }
-    /* bForceAppsClosed = FALSE: i programmi con lavoro non salvato possono chiedere al giocatore. */
-    if (!InitiateSystemShutdownExW(NULL, messaggio, secondi, FALSE, TRUE,
+    /* bForceAppsClosed: FALSE di norma (i programmi possono chiedere di salvare); TRUE solo nel riavvio forzato di T-5. */
+    if (!InitiateSystemShutdownExW(NULL, forzato ? messaggioForzato : messaggio, secondi, forzato, TRUE,
                                    SHTDN_REASON_MAJOR_APPLICATION | SHTDN_REASON_MINOR_INSTALLATION |
                                    SHTDN_REASON_FLAG_PLANNED)) {
         return GetLastError();
@@ -197,21 +208,36 @@ static DWORD IyacAvviaConto(DWORD secondi)
     return 0;
 }
 
-DWORD IyacAvvioRiavvia(IYAC_RIAVVIO_MODO modo)
+DWORD IyacAvvioRiavvia(IYAC_DRIVER *d, IYAC_RIAVVIO_MODO modo, DWORD secondiRinvio)
 {
     DWORD rinvii = 0;
+    DWORD forzato = 0;
+    IYAC_COPERTURA cop;
 
     /* Il riavvio si chiede solo per un torneo aperto: fuori dal torneo il servizio non spegne nulla. */
     if (!IyacAvvioTorneoAperto()) {
         return IYAC_ERR_TORNEO_CHIUSO;
     }
     IyacRegLeggi(IYAC_REG_RIAVVIO_RINVII, &rinvii);
+    IyacRegLeggi(IYAC_REG_RIAVVIO_FORZATO, &forzato);
+    if (secondiRinvio < IYAC_RINVIO_MIN_S || secondiRinvio > IYAC_RINVIO_MAX_S) {
+        return ERROR_INVALID_PARAMETER;
+    }
 
     switch (modo) {
     case IYAC_RIAVVIO_ORA:
-        return IyacAvviaConto(IYAC_RIAVVIO_ORA_S);
+        return IyacAvviaConto(IYAC_RIAVVIO_ORA_S, FALSE);
     case IYAC_RIAVVIO_ATTESA:
-        return IyacAvviaConto(IYAC_RIAVVIO_ATTESA_S);
+        return IyacAvviaConto(IYAC_RIAVVIO_ATTESA_S, FALSE);
+    case IYAC_RIAVVIO_FORZATO:
+        /* Se il driver è già partito con Windows il PC è pronto: niente riavvio forzato. */
+        IyacAvvioCopertura(d, &cop);
+        if (cop.partitoConWindows) {
+            return IYAC_ERR_RIAVVIO_INUTILE;
+        }
+        IyacRegScrivi(IYAC_REG_RIAVVIO_FORZATO, 1u);
+        AbortSystemShutdownW(NULL);   /* un conto già partito si sostituisce con quello forzato */
+        return IyacAvviaConto(IYAC_RIAVVIO_FORZATO_S, TRUE);
     case IYAC_RIAVVIO_RIMANDA:
         if (rinvii >= IYAC_RIAVVIO_RINVII_MAX) {
             return IYAC_ERR_RINVIO_USATO;
@@ -219,7 +245,16 @@ DWORD IyacAvvioRiavvia(IYAC_RIAVVIO_MODO modo)
         /* Il rinvio si conta prima: se il nuovo conto non parte, il giocatore non guadagna un altro rinvio. */
         IyacRegScrivi(IYAC_REG_RIAVVIO_RINVII, rinvii + 1u);
         AbortSystemShutdownW(NULL);
-        return IyacAvviaConto(IYAC_RIAVVIO_ATTESA_S);
+        return IyacAvviaConto(secondiRinvio, forzato == 1u);
     }
     return ERROR_INVALID_PARAMETER;
+}
+
+/* PULIZIA (D197): via tutta la chiave HKLM\SOFTWARE\iYokai\AC (torneo aperto, rinvii, Desktop registrato). Solo la nostra. */
+BOOL IyacAvvioPulisciRegistro(void)
+{
+    LONG r;
+    g_registroPulito = TRUE;
+    r = RegDeleteTreeW(HKEY_LOCAL_MACHINE, IYAC_REG_KEY);
+    return r == ERROR_SUCCESS || r == ERROR_FILE_NOT_FOUND;
 }

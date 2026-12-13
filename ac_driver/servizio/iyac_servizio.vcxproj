@@ -81,10 +81,14 @@
     <ClCompile Include="overlay_analisi.c" />
     <ClCompile Include="smbios_analisi.c" />
     <ClCompile Include="tpm.c" />
+    <ClCompile Include="sessione.c" />
+    <ClCompile Include="pulizia.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="iyac_servizio.h" />
+    <ClInclude Include="iyac_build.h" />
     <ClInclude Include="..\include\iyac_ioctl.h" />
+    <ClInclude Include="..\include\iyac_avviso.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

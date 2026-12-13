@@ -8,6 +8,8 @@
  * Funzioni coperte: SPEC D.18, D165.
  */
 #include "iyac_servizio.h"
+#define IYAC_AVVISO_DEFINISCI
+#include "../include/iyac_avviso.h"   /* avviso in chiaro contro il reverse engineering (D197) */
 
 static SERVICE_STATUS_HANDLE g_statusHandle;
 static SERVICE_STATUS g_status;
@@ -59,8 +61,9 @@ static BOOL IyacSessioneApri(IYAC_CONTESTO *c)
     }
     /* Se la protezione non parte la sessione continua: il rapporto lo dirà. */
     IyacDriverProteggi(&c->driver);
-    /* Senza chiave di firma i rapporti dicono "firma_non_disponibile". */
-    IyacFirmaApri(&c->firma);
+    /* Niente chiave fissa (D197): la chiave del torneo nasce con il comando SESSIONE. Fino ad allora i rapporti dicono
+     * "firma_non_disponibile". La chiave fissa dell'AC3, se è rimasta, si cancella. */
+    IyacFirmaCancellaVecchia();
     /* Il registro dall'avvio e gli altri dati nel tempo si raccolgono finché la sessione dura. */
     IyacCampionatoreAvvia(&c->driver);
     IyacSmmAvvia(&c->driver);
@@ -159,6 +162,9 @@ int wmain(int argc, WCHAR **argv)
         { (LPWSTR)IYAC_SERVICE_NAME, IyacServiceMain },
         { NULL, NULL }
     };
+
+    volatile char avviso = ((const volatile char *)IyacAvviso)[0];   /* l'avviso resta nel file: il linker non lo toglie (D197) */
+    (void)avviso;
 
     /* Niente DLL caricate dalla cartella corrente o dal PATH. */
     SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32);

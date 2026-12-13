@@ -46,6 +46,13 @@
 #define IYAC_RIAVVIO_RINVII_MAX  1u     /* il riavvio si può rimandare una volta sola */
 #define IYAC_ERR_TORNEO_CHIUSO   0x20000001u
 #define IYAC_ERR_RINVIO_USATO    0x20000002u
+#define IYAC_ERR_RIAVVIO_INUTILE 0x20000003u   /* il driver è già partito con Windows: niente riavvio forzato */
+#define IYAC_ERR_BUILD_SENZA_SEGRETO 0x20000004u
+#define IYAC_ERR_TORNEO_DIVERSO  0x20000005u   /* SESSIONE per un torneo che non è quello della build */
+#define IYAC_RIAVVIO_FORZATO_S   60u    /* T-5 (D197): un minuto di avviso, poi il riavvio chiude i programmi */
+#define IYAC_RINVIO_MIN_S        30u
+#define IYAC_RINVIO_MAX_S        300u
+#define IYAC_REG_RIAVVIO_FORZATO L"RiavvioForzato"  /* 1 dopo RIAVVIO forzato: anche il rinvio resta forzato */
 
 /* ---- json.c: costruttore di testo JSON con tetto e caratteri sempre resi sicuri ---- */
 typedef struct _IYAC_JSON {
@@ -82,7 +89,9 @@ typedef struct _IYAC_FIRMA {
     BOOL ready;
 } IYAC_FIRMA;
 
-BOOL IyacFirmaApri(IYAC_FIRMA *f);
+BOOL IyacFirmaNuova(IYAC_FIRMA *f);           /* chiave del torneo nuova, effimera (D197) */
+void IyacFirmaCancellaVecchia(void);           /* toglie la chiave fissa dell'AC3 se c'è ancora */
+BOOL IyacBuildFirma(const BYTE *data, size_t len, BYTE signature[64]);   /* firma col segreto della build */
 BOOL IyacFirmaFirma(IYAC_FIRMA *f, const BYTE *data, size_t len, BYTE signature[64]);
 void IyacFirmaChiudi(IYAC_FIRMA *f);
 
@@ -145,14 +154,17 @@ typedef struct _IYAC_COPERTURA {
 typedef enum _IYAC_RIAVVIO_MODO {
     IYAC_RIAVVIO_ORA = 0,
     IYAC_RIAVVIO_ATTESA,
-    IYAC_RIAVVIO_RIMANDA
+    IYAC_RIAVVIO_RIMANDA,
+    IYAC_RIAVVIO_FORZATO          /* T-5 (D197): bForceAppsClosed = TRUE dopo un minuto di avviso */
 } IYAC_RIAVVIO_MODO;
 
 BOOL IyacAvvioImposta(BOOL apri);                       /* StartType 1 (apri) o 3 (chiudi) del driver */
 BOOL IyacAvvioTorneoAperto(void);
 void IyacAvvioCopertura(IYAC_DRIVER *d, IYAC_COPERTURA *c);
 void IyacCoperturaJson(IYAC_JSON *j, const IYAC_COPERTURA *c);
-DWORD IyacAvvioRiavvia(IYAC_RIAVVIO_MODO modo);         /* 0 = avviato, altrimenti codice d'errore */
+/* 0 = avviato, altrimenti codice d'errore. `secondiRinvio`: durata del nuovo conto con IYAC_RIAVVIO_RIMANDA (30-300). */
+DWORD IyacAvvioRiavvia(IYAC_DRIVER *d, IYAC_RIAVVIO_MODO modo, DWORD secondiRinvio);
+BOOL IyacAvvioPulisciRegistro(void);                    /* PULIZIA: toglie HKLM\SOFTWARE\iYokai\AC (D197) */
 
 /* ---- eventi.c: registro dall'avvio letto dal driver (D188) ---- */
 #define IYAC_EVENTI_HEAD            1024u   /* primi eventi dall'avvio: mai scartati */
@@ -215,6 +227,7 @@ BOOL IyacCampionatoreAvvia(IYAC_DRIVER *d);
 void IyacCampionatoreFerma(void);
 
 /* ---- rapporto.c ---- */
+BOOL IyacVarianteCalcola(BYTE out[32]);   /* SHA-256 di SHA(iyac.sys) || SHA(servizio): l'impronta della build (D172) */
 BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *nonceHex, IYAC_JSON *out);
 
 /* ---- pipe.c ---- */
@@ -229,3 +242,18 @@ typedef struct _IYAC_CONTESTO {
 } IYAC_CONTESTO;
 
 DWORD IyacPipeServi(IYAC_CONTESTO *c);
+BOOL IyacNonceValido(const char *text, size_t len);   /* 64 esadecimali minuscoli */
+
+/* ---- sessione.c: chiave del torneo e firma col segreto della build (D197) ---- */
+BOOL IyacSessioneComando(IYAC_CONTESTO *c, const char *arg, size_t len, IYAC_JSON *out);
+BOOL IyacDomandaComando(const char *arg, size_t len, IYAC_JSON *out);   /* domanda a sorpresa del server (D187) */
+
+/* ---- pulizia.c: pulizia totale a fine torneo (D197) ---- */
+#define IYAC_PULIZIA_SHA_MAX       64u        /* impronte delle build ricevute che il Desktop chiede di cercare */
+#define IYAC_PULIZIA_COPIE_MAX     200u       /* copie tenute nel rapporto: oltre si contano */
+#define IYAC_PULIZIA_TEMPO_MS      (120u * 1000u)   /* tetto di tempo della ricerca su tutti i dischi fissi */
+#define IYAC_PULIZIA_FILE_MAX_BYTES (64ull * 1024ull * 1024ull)   /* i nostri file sono piccoli: oltre non si legge */
+BOOL IyacPuliziaComando(IYAC_CONTESTO *c, const char *arg, size_t len, IYAC_JSON *out);
+
+/* ---- overlay.c: inventario mandato dal Desktop (D197: niente aiutante) ---- */
+BOOL IyacOverlayDalDesktop(const BYTE *dati, unsigned len);

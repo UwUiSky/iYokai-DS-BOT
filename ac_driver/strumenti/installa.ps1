@@ -6,10 +6,11 @@
   (all'avvio di Windows il driver parte solo finche' un torneo con l'AC e' aperto: lo decide il servizio con
   il comando AVVIO, oppure avvio_torneo.ps1), permette agli utenti interattivi solo di avviare, fermare e
   interrogare il servizio iYokaiAC, registra l'eseguibile del Desktop ammesso sulla pipe.
-  Funzioni coperte: SPEC D.18, D165.
+  Finestre e overlay li guarda iYokai Desktop nella sessione dell'utente (D197: niente aiutante).
+  Funzioni coperte: SPEC D.18, D165, D197.
 
   Uso (PowerShell da amministratore):
-    .\installa.ps1 -Sorgente C:\percorso\out\Release -DesktopExe "C:\Program Files\iYokai Desktop\iYokaiDesktop.exe"
+    .\installa.ps1 -Sorgente C:\percorso\out\Release -DesktopExe "C:\Program Files\iYokai Desktop\iYokai.exe"
   Il driver deve essere firmato (o, solo nella VM di prova, test signing acceso): vedi docs/FIRMA_DRIVER.md.
 #>
 [CmdletBinding()]
@@ -27,8 +28,7 @@ if (-not $principale.IsInRole([Security.Principal.WindowsBuiltInRole]::Administr
 
 $driver = Join-Path $Sorgente 'iyac.sys'
 $servizio = Join-Path $Sorgente 'iyac_servizio.exe'
-$aiutante = Join-Path $Sorgente 'iyac_aiutante.exe'   # lanciato dal servizio nella sessione dell'utente (finestre, cattura, impostazioni)
-foreach ($f in @($driver, $servizio, $aiutante)) {
+foreach ($f in @($driver, $servizio)) {
     if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { throw "Manca il file: $f" }
 }
 $desktop = (Resolve-Path -LiteralPath $DesktopExe).ProviderPath
@@ -40,7 +40,9 @@ New-Item -ItemType Directory -Force -Path $destinazione | Out-Null
 & icacls.exe $destinazione /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "icacls non riuscito" }
 Copy-Item -LiteralPath $servizio -Destination $destinazione -Force
-Copy-Item -LiteralPath $aiutante -Destination $destinazione -Force
+# Avviso in chiaro contro il reverse engineering (D197), accanto ai file.
+$avviso = Join-Path $Sorgente 'AVVISO.txt'
+if (Test-Path -LiteralPath $avviso -PathType Leaf) { Copy-Item -LiteralPath $avviso -Destination $destinazione -Force }
 # Dati degli overlay noti (dati\overlay_noti.txt): il servizio li legge accanto al proprio eseguibile.
 $datiOrigine = Join-Path $Sorgente 'dati'
 if (Test-Path -LiteralPath $datiOrigine -PathType Container) {

@@ -1,9 +1,9 @@
 """
-ac_driver/tests/test_ac_overlay_aiutante.py
-===========================================
-Il servizio sta nella sessione 0 e non vede il desktop dell'utente: finestre, affinità, cattura e impostazioni dell'utente le
-guarda un aiutante lanciato nella sessione dell'utente attivo (WTSQueryUserToken + CreateProcessAsUser). Il servizio ne controlla
-la forma. Funzioni coperte: SPEC D.18, D188.
+ac_driver/tests/test_ac_overlay_desktop.py
+==========================================
+Il servizio sta nella sessione 0 e non vede il desktop dell'utente: finestre, affinità, cattura di prova e impostazioni le
+guarda iYokai Desktop nella sessione dell'utente e le manda col comando OVERLAY (D197, niente aiutante). Il servizio ne controlla
+la forma: è un segnale debole (D164). Funzioni coperte: SPEC D.18, D188, D197.
 """
 
 from __future__ import annotations
@@ -22,7 +22,6 @@ import compilatori as cc  # noqa: E402
 import contratto as ct  # noqa: E402
 
 SERVIZIO = ct.RADICE / "servizio"
-AIUTANTE = ct.sorgente("servizio/aiutante/aiutante_overlay.c")
 OV = ct.sorgente("servizio/overlay.c")
 ANALISI = SERVIZIO / "overlay_analisi.c"
 
@@ -37,49 +36,20 @@ def test_nessun_sorgente_del_servizio_guarda_il_desktop():
             assert nome not in testo, f"{sorgente.name}: {nome}"
 
 
-def test_il_servizio_lancia_l_aiutante_con_il_token_dell_utente_attivo():
-    corpo = ct.corpo_funzione(OV, "IyacOvLanciaAiutante")
-    assert corpo.index("WTSGetActiveConsoleSessionId") < corpo.index("WTSQueryUserToken") < corpo.index("CreateProcessAsUserW")
-    assert "TerminateProcess" in corpo and "IYAC_OV_AIUTANTE_ATTESA_MS" in corpo        # mai attese senza fine
-    assert "IyacAiutanteConvalida(" in corpo                                           # la forma si controlla sempre
-    assert "HANDLE_FLAG_INHERIT" in corpo                                              # il lato di lettura non si eredita
-    assert "iyac_aiutante.exe" in corpo and "GetFileAttributesW(exe)" in corpo         # accanto al servizio, non da un percorso a scelta
+def test_l_aiutante_non_c_e_piu():
+    """D197: niente iyac_aiutante.exe. Inventario e cattura di prova li fa iYokai Desktop nella sessione dell'utente."""
+    assert not (SERVIZIO / "aiutante").exists()
+    for f in ("servizio/iyac_servizio.vcxproj", "strumenti/installa.ps1", "servizio/overlay.c"):
+        testo = ct.sorgente(f)
+        assert "iyac_aiutante" not in testo and "CreateProcessAsUser" not in testo and "WTSQueryUserToken" not in testo, f
 
 
-def test_l_aiutante_legge_solo_le_impostazioni_dell_utente_che_lo_esegue():
-    testo = ct.senza_commenti(AIUTANTE)
-    assert "SHGetKnownFolderPath(&FOLDERID_RoamingAppData" in testo
-    assert "\\\\Users" not in testo and "FindFirstFile" not in testo and "SystemDrive" not in testo   # nessuna scansione dei profili
-    assert "OpenProcess" in testo and "PROCESS_QUERY_LIMITED_INFORMATION" in testo and "PROCESS_VM_" not in testo
-
-
-def test_l_aiutante_scrive_solo_la_struttura_fissa_senza_immagini_ne_titoli():
-    testo = ct.senza_commenti(AIUTANTE)
-    assert "GetWindowTextW" not in testo and "GetWindowTextA" not in testo
-    assert "GetDIBits" not in testo and "BitBlt" not in testo and "SaveBitmap" not in testo
-    assert "WriteFile(out, &g_ris, sizeof(g_ris)" in testo
-
-
-def test_l_aiutante_e_nel_progetto_e_ha_il_suo_file():
-    proj = (SERVIZIO / "aiutante" / "iyac_aiutante.vcxproj").read_text(encoding="utf-8")
-    assert "aiutante_overlay.c" in proj and "overlay_analisi.c" in proj and "shell32.lib" in proj
-    assert "TargetName>iyac_aiutante<" in proj
-
-
-@pytest.mark.skipif(cc.MINGW is None, reason="mingw non installato")
-def test_l_aiutante_ha_la_sintassi_giusta():
-    with tempfile.TemporaryDirectory() as tmp:
-        radice = Path(tmp)
-        (radice / "servizio" / "aiutante").mkdir(parents=True)
-        for f in SERVIZIO.glob("overlay_analisi.[ch]"):
-            (radice / "servizio" / f.name).write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
-        sorgente = radice / "servizio" / "aiutante" / "aiutante_overlay.c"
-        sorgente.write_text(AIUTANTE, encoding="utf-8")
-        r = subprocess.run(
-            [cc.MINGW, "-fsyntax-only", "-Wall", "-Wextra", "-Wno-unused-parameter", "-Wno-cast-function-type", "-D_WIN32_WINNT=0x0A00",
-             "-DUNICODE", "-D_UNICODE", str(sorgente)], capture_output=True, text=True, check=False)
-        errori = [riga for riga in r.stderr.splitlines() if re.search(r"error|warning", riga)]
-        assert not errori, "\n".join(errori)
+def test_il_servizio_controlla_la_forma_di_quello_che_manda_il_desktop():
+    corpo = ct.corpo_funzione(OV, "IyacOverlayDalDesktop")
+    assert "len != sizeof(IYAC_AIU_RISULTATO)" in corpo and "IyacAvvioTorneoAperto()" in corpo
+    assert corpo.index("CopyMemory(ris, dati, len)") < corpo.index("IyacAiutanteConvalida(") < corpo.index("IyacOvIncorpora(")
+    pipe = ct.sorgente("servizio/pipe.c")
+    assert 'len == 8 + sizeof(IYAC_AIU_RISULTATO) && memcmp(req, "OVERLAY ", 8) == 0' in pipe
 
 
 PROVA = r'''

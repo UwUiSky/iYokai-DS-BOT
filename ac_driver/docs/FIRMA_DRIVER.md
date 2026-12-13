@@ -60,6 +60,21 @@ Windows 10/11 con Secure Boot carica solo driver firmati da Microsoft.
 Limiti dell'attestazione: i driver firmati così **non** vanno su Windows Update e non sono accettati da
 Windows Server; per un anti-cheat su PC dei giocatori va bene.
 
+### 3.1 Riserva di varianti attestate (D197): un lotto al mese
+
+Il driver non si costruisce per torneo. L'owner prepara un lotto (10 il primo mese, poi 20) e lo manda all'attestazione:
+
+1. `python ac_driver/strumenti/riserva_driver.py lotto --lotto 2027-01 --quanti 10 --uscita C:\lotto` (una copia dei sorgenti del
+   driver per variante, ognuna con un sale diverso in `include/iyac_lotto.h`, e `iyac-2027-01.ddf`).
+2. Per ogni `vNN`: `msbuild driver\iyac_driver.vcxproj /p:Configuration=Release /p:Platform=x64`, copiare `iyac.sys` e `iyac.inf` in
+   `C:\lotto\vNN\`, firmare `iyac.sys` con il certificato EV (passo 4 sopra).
+3. `makecab /f iyac-2027-01.ddf`, firmare il CAB, mandarlo a Partner Center come al passo 6 (un invio per tutto il lotto).
+4. Scaricare i driver firmati da Microsoft in una cartella con le sottocartelle `vNN`, poi
+   `python riserva_driver.py impronte --cartella C:\firmati` dà gli SHA-256.
+5. Sul server: `python scripts/ac_costruttore.py riserva-registra 2027-01 2027-01-20 <sha> <sha> …` (data dell'attestazione).
+6. Una variante studiata o sospetta si ritira subito: `python scripts/ac_costruttore.py riserva-ritira <sha> "motivo"`. Nessun download
+   nuovo la usa; chi l'ha già installata scarica una build nuova (`ac_variante_ritirata`).
+
 ## 4. WHQL (facoltativo, più avanti)
 
 Firma con test del Windows Hardware Lab Kit (HLK) su un PC di prova: serve un controller HLK, il client e i test

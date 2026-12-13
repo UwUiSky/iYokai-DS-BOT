@@ -1,9 +1,10 @@
 """
 core/repositories/tornei_repo.py
 ================================
-Dati dei tornei e di iYokai AC (migrazioni 0995-0998, D164, D167, #108): tornei, iscritti, match, consensi (solo aggiunte), verdetti, impronte e richieste di registrazione
-e coda delle segnalazioni ai partner. Valori sempre come parametri.
-Funzioni coperte: SPEC D.17 (#108)
+Dati dei tornei e di iYokai AC (migrazioni 0995-0998, 1075, D164, D167, D197, #108): tornei, iscritti, match, consensi (solo aggiunte), verdetti,
+impronte e richieste di registrazione, coda delle segnalazioni ai partner, build per torneo e giocatore, chiave del torneo, pulizie.
+Valori sempre come parametri.
+Funzioni coperte: SPEC D.17 (#108), D.19 (#179)
 """
 
 from __future__ import annotations
@@ -222,7 +223,7 @@ class TorneiRepository:
         await self._pool.execute("UPDATE ac_verdetti SET rischio = $2, livello_rischio = $3, segnali_rischio = $4::jsonb WHERE id = $1",
                                  verdetto_id, rischio, livello, json.dumps(segnali, ensure_ascii=False))
 
-    # ------------------------------------------------------------ firma del rapporto: nonce e chiavi dei PC
+    # ------------------------------------------------------------ firma del rapporto: nonce
     async def emetti_nonce(self, user_id: int, impronta: str, secondi: int, massimo_aperti: int) -> None:
         """Un nonce nuovo (solo l'impronta). Tolti i scaduti e, sopra `massimo_aperti`, i più vecchi ancora non usati."""
         async with self._pool.acquire() as conn, conn.transaction():
@@ -240,23 +241,148 @@ class TorneiRepository:
             "UPDATE ac_nonce SET usato_il = now() WHERE impronta = $1 AND user_id = $2 AND usato_il IS NULL AND scade_il > now() "
             "RETURNING TRUE", impronta, user_id) is True
 
-    async def registra_chiave_pc(self, user_id: int, chiave: str, tpm: bool, massimo: int) -> str:
+    # ------------------------------------------------------------ build e chiave del torneo (D197: niente chiave fissa del PC)
+    async def registra_build(self, *, torneo_id: int, user_id: int, sha_driver: str, sha_servizio: str, variante: str,
+                             segreto_impronta: str, chiave_build: str, manifesto: dict, firma: str) -> int | None:
+        """La build di una persona per un torneo. None se la stessa variante, lo stesso segreto o la stessa chiave c'erano già."""
+        return await self._pool.fetchval(
+            "INSERT INTO ac_build (torneo_id, user_id, sha_driver, sha_servizio, variante, segreto_impronta, chiave_build, manifesto, firma) "
+            "VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9) ON CONFLICT DO NOTHING RETURNING id",
+            torneo_id, user_id, sha_driver, sha_servizio, variante, segreto_impronta, chiave_build,
+            json.dumps(manifesto, ensure_ascii=False, sort_keys=True), firma)
+
+    async def ultima_build_scaricata(self, torneo_id: int, user_id: int):
+        return await self._pool.fetchrow(
+            "SELECT * FROM ac_build WHERE torneo_id = $1 AND user_id = $2 AND scaricata_il IS NOT NULL ORDER BY scaricata_il DESC, id DESC LIMIT 1",
+            torneo_id, user_id)
+
+    async def build_per_variante(self, torneo_id: int, user_id: int, variante: str):
+        return await self._pool.fetchrow(
+            "SELECT * FROM ac_build WHERE torneo_id = $1 AND user_id = $2 AND variante = $3", torneo_id, user_id, variante)
+
+    async def registra_sessione_ac(self, torneo_id: int, user_id: int, build_id: int, chiave: str, tpm: bool) -> None:
+        """La chiave del torneo nata ora nel servizio: sostituisce quella di prima (un riavvio del PC ne fa nascere una nuova)."""
+        await self._pool.execute(
+            "INSERT INTO ac_sessioni (torneo_id, user_id, build_id, chiave, tpm) VALUES ($1, $2, $3, $4, $5) "
+            "ON CONFLICT (torneo_id, user_id) DO UPDATE SET build_id = EXCLUDED.build_id, chiave = EXCLUDED.chiave, tpm = EXCLUDED.tpm, "
+            "created_at = now()", torneo_id, user_id, build_id, chiave, tpm)
+
+    async def sessione_ac(self, torneo_id: int, user_id: int):
+        """La chiave del torneo registrata e la variante della sua build, o None."""
+        return await self._pool.fetchrow(
+            "SELECT s.chiave, s.tpm, s.build_id, b.variante, b.sha_driver, b.sha_servizio, b.scaricata_il FROM ac_sessioni s "
+            "JOIN ac_build b ON b.id = s.build_id WHERE s.torneo_id = $1 AND s.user_id = $2", torneo_id, user_id)
+
+    async def sha_build_persona(self, torneo_id: int, user_id: int) -> list[str]:
+        """Gli SHA di driver e servizio di tutte le build ricevute dalla persona per il torneo (la pulizia li cerca sui dischi)."""
+        righe = await self._pool.fetch(
+            "SELECT sha_driver, sha_servizio FROM ac_build WHERE torneo_id = $1 AND user_id = $2 ORDER BY id LIMIT 32", torneo_id, user_id)
+        return list(dict.fromkeys(s for r in righe for s in (r["sha_driver"], r["sha_servizio"])))
+
+    async def salva_pulizia(self, torneo_id: int, user_id: int, copie: list[dict], file_rimossi: int, al_riavvio: int) -> bool:
         """
-        Fiducia al primo uso. `ok` se la chiave è già della persona o è nuova e c'è posto; `di_altri` se è registrata per un'altra persona;
-        `troppe` se la persona ha già `massimo` chiavi. Il blocco sulla persona evita di superare il tetto con due richieste insieme.
+        Il rapporto finale della pulizia, una volta sola per torneo e persona, e la chiave del torneo cancellata nella stessa transazione.
+        False se c'era già (il rapporto rimandato non conta due volte).
         """
         async with self._pool.acquire() as conn, conn.transaction():
-            await conn.execute("SELECT pg_advisory_xact_lock($1)", user_id)
-            proprietario = await conn.fetchval("SELECT user_id FROM ac_chiavi_pc WHERE chiave = $1", chiave)
-            if proprietario is not None:
-                if proprietario != user_id:
-                    return "di_altri"
-                await conn.execute("UPDATE ac_chiavi_pc SET ultimo_uso = now() WHERE chiave = $1", chiave)
-                return "ok"
-            if await conn.fetchval("SELECT count(*) FROM ac_chiavi_pc WHERE user_id = $1", user_id) >= massimo:
-                return "troppe"
-            await conn.execute("INSERT INTO ac_chiavi_pc (user_id, chiave, tpm) VALUES ($1, $2, $3)", user_id, chiave, tpm)
-            return "ok"
+            nuovo = await conn.fetchval(
+                "INSERT INTO ac_pulizie (torneo_id, user_id, copie_trovate, file_rimossi, al_riavvio) VALUES ($1, $2, $3::jsonb, $4, $5) "
+                "ON CONFLICT (torneo_id, user_id) DO NOTHING RETURNING TRUE",
+                torneo_id, user_id, json.dumps(copie, ensure_ascii=False), file_rimossi, al_riavvio)
+            await conn.execute("DELETE FROM ac_sessioni WHERE torneo_id = $1 AND user_id = $2", torneo_id, user_id)
+        return nuovo is True
+
+    # ------------------------------------------------------------ riserva delle varianti del driver (globale, D197)
+    async def registra_variante_driver(self, sha_driver: str, lotto: str, attestata_il) -> bool:
+        """Una variante attestata entra nella riserva. False se c'era già (attiva o ritirata: una ritirata non torna)."""
+        return await self._pool.fetchval(
+            "INSERT INTO ac_driver_varianti (sha_driver, lotto, attestata_il) VALUES ($1, $2, $3) ON CONFLICT (sha_driver) DO NOTHING RETURNING TRUE",
+            sha_driver, lotto, attestata_il) is True
+
+    async def ritira_variante_driver(self, sha_driver: str, motivo: str) -> bool:
+        return await self._pool.fetchval(
+            "UPDATE ac_driver_varianti SET stato = 'ritirata', ritirata_il = now(), motivo_ritiro = $2 WHERE sha_driver = $1 AND stato = 'attiva' "
+            "RETURNING TRUE", sha_driver, motivo[:200]) is True
+
+    async def varianti_driver_attive(self, limite: int = 1000) -> list[str]:
+        return [r["sha_driver"] for r in await self._pool.fetch(
+            "SELECT sha_driver FROM ac_driver_varianti WHERE stato = 'attiva' ORDER BY id LIMIT $1", limite)]
+
+    async def riserva_driver(self):
+        """Quante varianti per stato e lotto: per l'owner che decide il prossimo lotto."""
+        return await self._pool.fetch(
+            "SELECT lotto, stato, count(*) AS quante, max(attestata_il) AS ultima FROM ac_driver_varianti GROUP BY lotto, stato ORDER BY lotto DESC LIMIT 50")
+
+    async def driver_attivo(self, sha_driver: str) -> bool:
+        return bool(await self._pool.fetchval("SELECT 1 FROM ac_driver_varianti WHERE sha_driver = $1 AND stato = 'attiva'", sha_driver))
+
+    # ------------------------------------------------------------ richieste di build (una per download)
+    async def chiedi_build(self, torneo_id: int, user_id: int, sha_driver: str) -> bool:
+        """Una richiesta in coda per persona e torneo: se ce n'è già una, resta quella (e il suo driver)."""
+        return await self._pool.fetchval(
+            "INSERT INTO ac_richieste_build (torneo_id, user_id, sha_driver) VALUES ($1, $2, $3) "
+            "ON CONFLICT (torneo_id, user_id) WHERE stato = 'in_coda' DO NOTHING RETURNING TRUE", torneo_id, user_id, sha_driver) is True
+
+    async def richieste_build_in_coda(self, limite: int = 20):
+        return await self._pool.fetch(
+            "SELECT r.id, r.torneo_id, r.user_id, r.sha_driver FROM ac_richieste_build r JOIN tornei t ON t.id = r.torneo_id "
+            "WHERE r.stato = 'in_coda' AND t.stato <> 'chiuso' ORDER BY r.created_at LIMIT $1", limite)
+
+    async def chiudi_richiesta_build(self, torneo_id: int, user_id: int, sha_driver: str) -> bool:
+        """La build di una richiesta in coda è pronta: True se la richiesta c'era, con lo stesso driver."""
+        return await self._pool.fetchval(
+            "UPDATE ac_richieste_build SET stato = 'fatta' WHERE torneo_id = $1 AND user_id = $2 AND sha_driver = $3 AND stato = 'in_coda' "
+            "RETURNING TRUE", torneo_id, user_id, sha_driver) is True
+
+    async def prendi_build_da_scaricare(self, torneo_id: int, user_id: int):
+        """L'ultima build pronta e mai scaricata, con il driver ancora attivo; segnata come scaricata nella stessa istruzione."""
+        return await self._pool.fetchrow(
+            "UPDATE ac_build SET scaricata_il = now() WHERE id = (SELECT b.id FROM ac_build b JOIN ac_driver_varianti v ON v.sha_driver = b.sha_driver "
+            "WHERE b.torneo_id = $1 AND b.user_id = $2 AND b.scaricata_il IS NULL AND v.stato = 'attiva' ORDER BY b.id DESC LIMIT 1 FOR UPDATE OF b SKIP LOCKED) "
+            "RETURNING *", torneo_id, user_id)
+
+    # ---------------------------------------------------------------- domande a sorpresa (D187)
+    async def ultima_domanda(self, torneo_id: int, user_id: int):
+        return await self._pool.fetchrow(
+            "SELECT * FROM ac_domande WHERE torneo_id = $1 AND user_id = $2 ORDER BY emessa_il DESC, id DESC LIMIT 1", torneo_id, user_id)
+
+    async def nuova_domanda(self, torneo_id: int, user_id: int, build_id: int, sfida: str, prossima_s: int):
+        """Una domanda nuova; quelle ancora in attesa diventano «mancata»."""
+        async with self._pool.acquire() as con, con.transaction():
+            await con.execute("UPDATE ac_domande SET esito = 'mancata' WHERE torneo_id = $1 AND user_id = $2 AND esito = 'in_attesa'",
+                              torneo_id, user_id)
+            return await con.fetchrow("INSERT INTO ac_domande (torneo_id, user_id, build_id, sfida, prossima_s) VALUES ($1, $2, $3, $4, $5) RETURNING *",
+                                      torneo_id, user_id, build_id, sfida, prossima_s)
+
+    async def chiudi_domanda(self, domanda_id: int, user_id: int, esito: str):
+        """La risposta a una domanda in attesa (una volta sola): torna la riga con i millisecondi misurati dal server, o None."""
+        return await self._pool.fetchrow(
+            "UPDATE ac_domande SET esito = $3, risposta_il = now(), ms = (EXTRACT(EPOCH FROM (now() - emessa_il)) * 1000)::int "
+            "WHERE id = $1 AND user_id = $2 AND esito = 'in_attesa' RETURNING *", domanda_id, user_id, esito)
+
+    async def domanda(self, domanda_id: int, user_id: int):
+        return await self._pool.fetchrow(
+            "SELECT d.*, b.chiave_build, b.variante, (EXTRACT(EPOCH FROM (now() - d.emessa_il)) * 1000)::int AS ms_ora "
+            "FROM ac_domande d JOIN ac_build b ON b.id = d.build_id WHERE d.id = $1 AND d.user_id = $2", domanda_id, user_id)
+
+    async def domande_tardive(self, torneo_id: int, user_id: int) -> int:
+        return await self._pool.fetchval(
+            "SELECT count(*) FROM ac_domande WHERE torneo_id = $1 AND user_id = $2 AND esito = 'tardiva'", torneo_id, user_id)
+
+    async def build_con_variante(self, variante: str):
+        """Di chi è una variante (per dire se un'impronta sbagliata è di un altro torneo o di un altro giocatore)."""
+        return await self._pool.fetchrow("SELECT id, torneo_id, user_id FROM ac_build WHERE variante = $1 LIMIT 1", variante)
+
+    # ------------------------------------------------------------ manomissioni (D197)
+    async def registra_manomissione(self, torneo_id: int, user_id: int, causa: str, dettaglio: dict) -> bool:
+        """La prima prova di manomissione per torneo e persona. False se c'era già (l'esclusione parte una volta sola)."""
+        return await self._pool.fetchval(
+            "INSERT INTO ac_manomissioni (torneo_id, user_id, causa, dettaglio) VALUES ($1, $2, $3, $4::jsonb) "
+            "ON CONFLICT (torneo_id, user_id) DO NOTHING RETURNING TRUE",
+            torneo_id, user_id, causa, json.dumps(dettaglio, ensure_ascii=False)) is True
+
+    async def manomissione(self, torneo_id: int, user_id: int):
+        return await self._pool.fetchrow("SELECT * FROM ac_manomissioni WHERE torneo_id = $1 AND user_id = $2", torneo_id, user_id)
 
     async def salva_non_firmato(self, verdetto_id: int, motivo: str) -> None:
         """Il rapporto non firmato non ha punteggio: resta solo il segnale per lo staff."""
@@ -357,7 +483,12 @@ class TorneiRepository:
             await conn.execute("DELETE FROM ac_richieste_registrazione WHERE user_id = $1", user_id)
             await conn.execute("DELETE FROM ac_segnalazioni WHERE user_id = $1", user_id)
             await conn.execute("DELETE FROM ac_nonce WHERE user_id = $1", user_id)
-            await conn.execute("DELETE FROM ac_chiavi_pc WHERE user_id = $1", user_id)
+            await conn.execute("DELETE FROM ac_domande WHERE user_id = $1", user_id)
+            await conn.execute("DELETE FROM ac_sessioni WHERE user_id = $1", user_id)
+            await conn.execute("DELETE FROM ac_pulizie WHERE user_id = $1", user_id)
+            await conn.execute("DELETE FROM ac_build WHERE user_id = $1", user_id)
+            await conn.execute("DELETE FROM ac_richieste_build WHERE user_id = $1", user_id)
+            await conn.execute("DELETE FROM ac_manomissioni WHERE user_id = $1", user_id)
             esito = await conn.execute("DELETE FROM ac_verdetti WHERE user_id = $1", user_id)
         return int(esito.split()[-1])
 

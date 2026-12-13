@@ -20,6 +20,8 @@ import time
 import aiohttp
 import discord
 
+from core import ac_build_servizio as build
+from core import ac_controllo as controllo
 from core import ac_firma_logic as firma
 from core import ac_registrazioni_servizio as registrazioni
 from core import ac_rischio_logic as rischio
@@ -407,32 +409,37 @@ async def emetti_nonce(user_id: int) -> dict:
     return {"nonce": nonce, "scade_tra": firma.NONCE_SCADE_SECONDI}
 
 
-async def _controlla_firma(user_id: int, risposta: object) -> dict:
-    """Il rapporto dentro la risposta firmata, oppure `ErroreFirma`: firma sul testo grezzo, nonce monouso, chiave del PC. Ordine: dal più economico."""
+async def _controlla_firma(user_id: int, risposta: object, match_id: object):
+    """
+    Il rapporto dentro la risposta firmata e la sessione del torneo, oppure `ErroreFirma`: firma sul testo grezzo, nonce monouso,
+    chiave del torneo registrata per la persona (D197: niente chiave fissa del PC). Ordine: dal più economico.
+    """
     letto = firma.leggi_risposta(risposta)
     impronta = hashlib.sha256(letto.rapporto["nonce"].encode("ascii")).hexdigest()
     if not await repo.consuma_nonce(user_id, impronta):
         raise firma.ErroreFirma("nonce")
-    if await repo.registra_chiave_pc(user_id, letto.chiave, letto.tpm, firma.MAX_CHIAVI_PER_PERSONA) != "ok":
+    match = await repo.match(match_id) if isinstance(match_id, int) and not isinstance(match_id, bool) and 0 < match_id < 2**63 else None
+    if match is None:
         raise firma.ErroreFirma("chiave")
-    return letto.rapporto
+    sessione = await build.controlla_chiave(user_id, match["torneo_id"], letto.chiave)
+    return letto.rapporto, sessione
 
 
 async def registra_rapporto(user_id: int, dati: dict, ambiente=None) -> dict:
     """
     Il rapporto dal programma: `risposta` è la risposta `RAPPORTO` del servizio, a 4 righe, tale e quale (la firma vale sul testo grezzo).
     Stesse regole del verdetto (match in corso, persona tra i giocatori, consenso valido). Un rapporto senza firma valida, con nonce
-    scaduto o già usato o con la chiave di un altro PC NON entra nel punteggio: si salva il verdetto vuoto con il segnale
+    scaduto o già usato o con una chiave diversa da quella del torneo NON entra nel punteggio: si salva il verdetto vuoto con il segnale
     `rapporto_non_firmato` (e il motivo) per lo staff. I segnali e l'esito li decide il server dal rapporto. Nessun ban automatico (D164).
     `da_avvisare`: il livello di rischio è salito rispetto ai rapporti già ricevuti per quel match.
     L'esito porta anche `mancanti` (sezioni ABI 2 assenti) e `scartati` (campi sconosciuti tolti).
     """
     if not isinstance(dati, dict):
         raise ErroreAC("ac_rapporto_non_valido")
-    motivo, rapporto = None, None
+    motivo, rapporto, sessione = None, None, None
     if dati.get("risposta") is not None:
         try:
-            rapporto = await _controlla_firma(user_id, dati["risposta"])
+            rapporto, sessione = await _controlla_firma(user_id, dati["risposta"], dati.get("match"))
         except firma.ErroreFirma as errore:
             motivo = errore.motivo
     elif dati.get("rapporto") is not None:
@@ -442,10 +449,15 @@ async def registra_rapporto(user_id: int, dati: dict, ambiente=None) -> dict:
     base = {"match": dati.get("match"), "segnali": [], "versione_client": dati.get("versione_client", "")}
     if motivo is not None:
         esito = await registra_verdetto(user_id, base, ambiente, controlla_varianti=False)
+        if motivo == "firma":  # testo cambiato dopo la firma del servizio: manomissione (D197), oltre al segnale per lo staff
+            await controllo.esito_manomissione(esito["torneo"]["id"], user_id, "firma_non_valida", {"dove": "rapporto"})
         await repo.salva_non_firmato(esito["verdetto"]["id"], motivo)
         prima_volta = await repo.non_firmati_precedenti(esito["match"]["id"], user_id, esito["verdetto"]["id"]) == 0
         esito.update(rischio=None, da_avvisare=prima_volta, non_firmato=motivo, esito="non_firmato")
         return esito
+    match = await repo.match(dati.get("match"))
+    if match is not None:  # solo la build di quel torneo e giocatore: un'altra impronta è una manomissione (D197)
+        await build.controlla_impronta(match["torneo_id"], user_id, sessione, (rapporto.get("driver") or {}).get("variante"))
     esito = await registra_verdetto(user_id, base | {"rapporto": rapporto}, ambiente)
     verdetto_id = esito["verdetto"]["id"]
     precedente = await repo.rischio_precedente(esito["match"]["id"], user_id, verdetto_id)

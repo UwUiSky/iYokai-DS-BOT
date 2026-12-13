@@ -5,13 +5,12 @@
  * (affinità di visualizzazione, trasparenza, copertura) e processi che tengono un handle sugli oggetti di
  * comunicazione degli overlay noti. L'elenco degli overlay sta in dati/overlay_noti.txt, non nel codice.
  * Si guardano finestre e handle, mai la memoria di altri processi; i titoli delle finestre non si leggono.
- * Finestre, impostazioni del client e cattura di prova (punti 1, 3 e 4) li fa l'aiutante nella sessione dell'utente (la sessione 0
- * del servizio non vede il desktop); qui se ne controlla la forma e si uniscono i risultati.
- * Funzioni coperte: SPEC D.18, D188 (COPERTURA_E_OVERLAY.md 2.2 punti 1-4).
+ * Finestre, impostazioni del client e cattura di prova (punti 1, 3 e 4) li fa il Desktop in modalità torneo (la sessione 0 del
+ * servizio non vede il desktop) e li manda con OVERLAY (D197); qui se ne controlla la forma e si uniscono i risultati.
+ * Funzioni coperte: SPEC D.18, D188, D197 (COPERTURA_E_OVERLAY.md 2.2 punti 1-4).
  */
 #include <winsock2.h>
 #include <winternl.h>
-#include <wtsapi32.h>
 #include "iyac_servizio.h"
 #include "overlay_analisi.h"
 
@@ -22,11 +21,7 @@
 #define IYAC_OV_HANDLE_OGNI_MS   30000u
 #define IYAC_OV_TABELLA_MAX      (96u * 1024u * 1024u)
 #define IYAC_OV_DIR_BUFFER       (256u * 1024u)
-#define IYAC_OV_AIU_SENZA_UTENTE 1u
-#define IYAC_OV_AIU_FILE_ASSENTE 2u
-#define IYAC_OV_AIU_LANCIO       3u
-#define IYAC_OV_AIU_TEMPO        4u
-#define IYAC_OV_AIU_FORMA        5u
+#define IYAC_OV_AIU_FORMA        5u      /* l'ultimo inventario del Desktop aveva la forma sbagliata */
 
 #define IYAC_SYSTEM_EXTENDED_HANDLE_INFORMATION 64
 #define IYAC_ST_INFO_LENGTH_MISMATCH 0xC0000004ul
@@ -101,8 +96,7 @@ static struct {
     ULONGLONG ultimaScansione;
     IYAC_OV_IMPOSTAZIONI cliente;
     int clienteProgramma;        /* indice del programma le cui impostazioni si sono lette, -1 se nessuno */
-    ULONGLONG ultimaCattura;
-    DWORD aiutanteErrore;        /* IYAC_OV_AIU_*: perché l'ultimo giro dell'aiutante non è riuscito, 0 se riuscito */
+    DWORD aiutanteErrore;        /* IYAC_OV_AIU_FORMA se l'ultimo inventario del Desktop è stato rifiutato, 0 se accettato */
     BOOL clienteLetto;
     int clienteSpento;           /* IyacOverlaySpentoNelleImpostazioni */
 } g_ov;
@@ -176,87 +170,12 @@ static BOOL IyacOvExe(DWORD pid, WCHAR *percorso, DWORD cap, char *nome, size_t 
     return ok;
 }
 
-/* ---------------------------------------------------------------- finestre e impostazioni: le vede l'aiutante
+/* ---------------------------------------------------------------- finestre e impostazioni: le vede il Desktop
  *
  * Il servizio sta nella sessione 0 e non vede il desktop dell'utente: EnumWindows, GetDC e PrintWindow qui resterebbero vuoti.
- * Perciò (scelta AC4) il servizio lancia iyac_aiutante.exe nella sessione dell'utente attivo con WTSQueryUserToken +
- * CreateProcessAsUser (con i diritti dell'utente, non di SYSTEM), legge la sua struttura fissa dall'uscita standard e ne
- * controlla la forma (IyacAiutanteConvalida) prima di usarla. Dall'aiutante arrivano solo flag e conteggi. */
-
-#define IYAC_OV_CATTURA_RIPROVA_MS  60000ull
-#define IYAC_OV_AIUTANTE_ATTESA_MS  5000u
-#define IYAC_OV_AIUTANTE_PIPE_BYTES (64u * 1024u)
-
-/* Lancia l'aiutante e riempie `ris`. Falso (con g_ov.aiutanteErrore) se non c'è un utente attivo o l'aiutante non risponde. */
-static BOOL IyacOvLanciaAiutante(BOOL cattura, IYAC_AIU_RISULTATO *ris)
-{
-    WCHAR exe[MAX_PATH + 16], cmd[MAX_PATH + 96];
-    HANDLE token = NULL, lettura = NULL, scrittura = NULL;
-    SECURITY_ATTRIBUTES sa;
-    STARTUPINFOW si;
-    PROCESS_INFORMATION pi;
-    DWORD sessione = WTSGetActiveConsoleSessionId(), letti = 0, n;
-    WCHAR *barra;
-    BOOL ok = FALSE;
-
-    if (sessione == 0xFFFFFFFFu || !WTSQueryUserToken(sessione, &token)) {
-        g_ov.aiutanteErrore = IYAC_OV_AIU_SENZA_UTENTE;
-        return FALSE;
-    }
-    n = GetModuleFileNameW(NULL, exe, MAX_PATH);
-    barra = (n != 0 && n < MAX_PATH) ? wcsrchr(exe, L'\\') : NULL;
-    if (barra == NULL || wcscpy_s(barra + 1, MAX_PATH + 16 - (size_t)(barra + 1 - exe), L"iyac_aiutante.exe") != 0 ||
-        GetFileAttributesW(exe) == INVALID_FILE_ATTRIBUTES) {
-        g_ov.aiutanteErrore = IYAC_OV_AIU_FILE_ASSENTE;
-        CloseHandle(token);
-        return FALSE;
-    }
-    ZeroMemory(&sa, sizeof(sa));
-    sa.nLength = sizeof(sa);
-    sa.bInheritHandle = TRUE;
-    if (!CreatePipe(&lettura, &scrittura, &sa, IYAC_OV_AIUTANTE_PIPE_BYTES)) {
-        g_ov.aiutanteErrore = IYAC_OV_AIU_LANCIO;
-        CloseHandle(token);
-        return FALSE;
-    }
-    SetHandleInformation(lettura, HANDLE_FLAG_INHERIT, 0);
-    if (swprintf_s(cmd, ARRAYSIZE(cmd), L"\"%s\" --gioco %lu%s", exe, (unsigned long)g_ov.giocoPid, cattura ? L" --cattura" : L"") < 0) {
-        g_ov.aiutanteErrore = IYAC_OV_AIU_LANCIO;
-    } else {
-        ZeroMemory(&si, sizeof(si));
-        ZeroMemory(&pi, sizeof(pi));
-        si.cb = sizeof(si);
-        si.dwFlags = STARTF_USESTDHANDLES;
-        si.hStdOutput = scrittura;
-        si.hStdInput = INVALID_HANDLE_VALUE;
-        si.hStdError = INVALID_HANDLE_VALUE;
-        si.lpDesktop = L"winsta0\\default";
-        if (!CreateProcessAsUserW(token, exe, cmd, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi)) {
-            g_ov.aiutanteErrore = IYAC_OV_AIU_LANCIO;
-        } else {
-            CloseHandle(pi.hThread);
-            if (WaitForSingleObject(pi.hProcess, IYAC_OV_AIUTANTE_ATTESA_MS) != WAIT_OBJECT_0) {
-                TerminateProcess(pi.hProcess, 1);
-                g_ov.aiutanteErrore = IYAC_OV_AIU_TEMPO;
-            } else {
-                DWORD codice = 1;
-                GetExitCodeProcess(pi.hProcess, &codice);
-                if (codice == 0 && ReadFile(lettura, ris, sizeof(*ris), &letti, NULL) &&
-                    IyacAiutanteConvalida(ris, letti, g_ov.dati.nProgrammi)) {
-                    ok = TRUE;
-                    g_ov.aiutanteErrore = 0;
-                } else {
-                    g_ov.aiutanteErrore = IYAC_OV_AIU_FORMA;
-                }
-            }
-            CloseHandle(pi.hProcess);
-        }
-    }
-    CloseHandle(scrittura);
-    CloseHandle(lettura);
-    CloseHandle(token);
-    return ok;
-}
+ * D197: niente più aiutante separato. Il Desktop (iYokai.exe in modalità torneo) fa l'inventario e la cattura di prova e manda la
+ * stessa struttura fissa con OVERLAY; qui se ne controlla la forma con IyacAiutanteConvalida, come prima. Viene da un programma
+ * dell'utente: è un segnale debole (D164), che il server pesa come tale. */
 
 /* Unisce il risultato dell'aiutante a ciò che il servizio già sa (viste, primo e ultimo momento, giudizio). */
 static void IyacOvIncorpora(const IYAC_AIU_RISULTATO *ris, ULONGLONG ora)
@@ -297,20 +216,29 @@ static void IyacOvIncorpora(const IYAC_AIU_RISULTATO *ris, ULONGLONG ora)
     g_ov.clienteSpento = IyacOverlaySpentoNelleImpostazioni(&g_ov.cliente);
 }
 
-static void IyacOvInventarioFinestre(void)
+BOOL IyacOverlayDalDesktop(const BYTE *dati, unsigned len)
 {
-    IYAC_AIU_RISULTATO *ris = (IYAC_AIU_RISULTATO *)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*ris));
-    ULONGLONG ora = GetTickCount64();
-    BOOL cattura = g_ov.ultimaCattura == 0 || ora - g_ov.ultimaCattura >= IYAC_OV_CATTURA_RIPROVA_MS;
+    IYAC_AIU_RISULTATO *ris;
+    BOOL ok;
 
-    if (ris == NULL) return;
-    if (IyacOvLanciaAiutante(cattura, ris)) {
-        if (cattura) g_ov.ultimaCattura = ora;
-        IyacOvIncorpora(ris, ora);
+    if (!IyacAvvioTorneoAperto() || len != sizeof(IYAC_AIU_RISULTATO)) return FALSE;
+    ris = (IYAC_AIU_RISULTATO *)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*ris));
+    if (ris == NULL) return FALSE;
+    CopyMemory(ris, dati, len);        /* copia allineata: il buffer della pipe non lo è per forza */
+    IyacOvInizializza();
+    EnterCriticalSection(&g_ov.lock);
+    IyacOvCaricaDati();
+    ok = IyacAiutanteConvalida(ris, len, g_ov.dati.nProgrammi);
+    if (ok) {
+        g_ov.aiutanteErrore = 0;
+        IyacOvIncorpora(ris, GetTickCount64());
     } else {
+        g_ov.aiutanteErrore = IYAC_OV_AIU_FORMA;
         g_ov.giriFalliti++;
     }
+    LeaveCriticalSection(&g_ov.lock);
     HeapFree(GetProcessHeap(), 0, ris);
+    return ok;
 }
 
 /* ---------------------------------------------------------------- handle sugli oggetti degli overlay */
@@ -504,7 +432,6 @@ void IyacOverlayCampiona(void)
     IyacOvInizializza();
     EnterCriticalSection(&g_ov.lock);
     IyacOvCaricaDati();
-    IyacOvInventarioFinestre();
     ora = GetTickCount64();
     if (g_ov.ultimaScansione == 0 || ora - g_ov.ultimaScansione >= IYAC_OV_HANDLE_OGNI_MS) {
         g_ov.ultimaScansione = ora;
