@@ -9425,7 +9425,7 @@
   "pw_am_niente": "바꿀 것이 없습니다.",
   "pw_am_numero": "잘못된 값이 있습니다. 숫자와 선택을 확인하세요.",
   "pw_am_emergenza_titolo": "긴급 대응",
-  "pw_am_emergenza_aiuto": "멘션이 너무 많으면 채널을 잠그고(0 = 끔) 패닉 모드를 켭니다. {cmd:admin-automod emergenza} 와 같으며, 잠금은 서버 관리자만 켤 수 있습니다.",
+  "pw_am_emergenza_aiuto": "멘션이 너무 많으면 채널을 잠그고(0 = 끔) 패닉 모드를 켭니다. {cmd:admin-automod-filtri emergenza} 와 같으며, 잠금은 서버 관리자만 켤 수 있습니다.",
   "pw_am_menzioni_soglia": "잠금 멘션 수(0 또는 5~500)",
   "pw_am_menzioni_secondi": "멘션 집계 시간(초, 5~300)",
   "pw_am_menzioni_minuti": "잠금 해제까지 분(1~1440)",

@@ -9425,7 +9425,7 @@
   "pw_am_niente": "Rien à changer.",
   "pw_am_numero": "Une valeur n'est pas valide : vérifie les nombres et les choix.",
   "pw_am_emergenza_titolo": "Urgence",
-  "pw_am_emergenza_aiuto": "Verrouillage des salons en cas de trop nombreuses mentions (0 = désactivé) et mode panique. Comme {cmd:admin-automod emergenza} ; seul qui gère le serveur peut activer le verrouillage.",
+  "pw_am_emergenza_aiuto": "Verrouillage des salons en cas de trop nombreuses mentions (0 = désactivé) et mode panique. Comme {cmd:admin-automod-filtri emergenza} ; seul qui gère le serveur peut activer le verrouillage.",
   "pw_am_menzioni_soglia": "Mentions pour le verrouillage (0, ou de 5 à 500)",
   "pw_am_menzioni_secondi": "Fenêtre des mentions, en secondes (5-300)",
   "pw_am_menzioni_minuti": "Le verrouillage se lève après, en minutes (1-1440)",

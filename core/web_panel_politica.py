@@ -2,7 +2,7 @@
 core/web_panel_politica.py
 ==========================
 Pagina «Politica dei comandi» del pannello (D16, CFG-012): comandi spenti, canali dove il bot risponde o non risponde, ruoli e utenti ignorati,
-ruoli richiesti per un comando. Le stesse funzioni di `/admin-bot comando|canali|ignora|ruolo-richiesto` (`command_policy.modifica_elenco`,
+ruoli richiesti per un comando. Le stesse funzioni di `/admin-bot politica comando|canali|ignora|ruolo-richiesto` (`command_policy.modifica_elenco`,
 `modifica_ruolo_richiesto`): il pannello non ha una logica sua. Gli elenchi lunghi sono un controllo a selezione multipla con tetto
 (`MAX_VOCI`): la pagina confronta la scelta con l'elenco salvato e chiama la funzione una volta per ogni voce che cambia. Solo admin; CSRF e Origin.
 Funzioni coperte: SPEC §24.15 (WP1, #91), CFG-012

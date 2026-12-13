@@ -9425,7 +9425,7 @@
   "pw_am_niente": "Niente da cambiare.",
   "pw_am_numero": "Un valore non va bene: controlla i numeri e le scelte.",
   "pw_am_emergenza_titolo": "Emergenza",
-  "pw_am_emergenza_aiuto": "Blocco dei canali se arrivano troppe menzioni (0 = spento) e modalità panico. Come {cmd:admin-automod emergenza}; il blocco lo accende solo chi gestisce il server.",
+  "pw_am_emergenza_aiuto": "Blocco dei canali se arrivano troppe menzioni (0 = spento) e modalità panico. Come {cmd:admin-automod-filtri emergenza}; il blocco lo accende solo chi gestisce il server.",
   "pw_am_menzioni_soglia": "Menzioni per il blocco (0, o da 5 a 500)",
   "pw_am_menzioni_secondi": "Finestra delle menzioni, in secondi (5-300)",
   "pw_am_menzioni_minuti": "Il blocco si toglie dopo, in minuti (1-1440)",

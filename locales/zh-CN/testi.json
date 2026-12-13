@@ -9425,7 +9425,7 @@
   "pw_am_niente": "没有需要更改的内容。",
   "pw_am_numero": "有无效的值:请检查数字和选项。",
   "pw_am_emergenza_titolo": "紧急防护",
-  "pw_am_emergenza_aiuto": "提及过多时锁定频道(0 = 关闭)和恐慌模式。与 {cmd:admin-automod emergenza} 相同;只有管理服务器的人才能开启锁定。",
+  "pw_am_emergenza_aiuto": "提及过多时锁定频道(0 = 关闭)和恐慌模式。与 {cmd:admin-automod-filtri emergenza} 相同;只有管理服务器的人才能开启锁定。",
   "pw_am_menzioni_soglia": "触发锁定的提及数(0 或 5 到 500)",
   "pw_am_menzioni_secondi": "提及统计窗口,秒(5-300)",
   "pw_am_menzioni_minuti": "锁定解除前的分钟数(1-1440)",

@@ -9425,7 +9425,7 @@
   "pw_am_niente": "Nada que cambiar.",
   "pw_am_numero": "Un valor no es válido: revisa los números y las opciones.",
   "pw_am_emergenza_titolo": "Emergencia",
-  "pw_am_emergenza_aiuto": "Bloqueo de canales si llegan demasiadas menciones (0 = apagado) y modo pánico. Igual que {cmd:admin-automod emergenza}; el bloqueo solo lo activa quien gestiona el servidor.",
+  "pw_am_emergenza_aiuto": "Bloqueo de canales si llegan demasiadas menciones (0 = apagado) y modo pánico. Igual que {cmd:admin-automod-filtri emergenza}; el bloqueo solo lo activa quien gestiona el servidor.",
   "pw_am_menzioni_soglia": "Menciones para el bloqueo (0, o de 5 a 500)",
   "pw_am_menzioni_secondi": "Ventana de menciones, en segundos (5-300)",
   "pw_am_menzioni_minuti": "El bloqueo se quita tras, en minutos (1-1440)",

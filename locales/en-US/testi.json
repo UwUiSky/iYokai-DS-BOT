@@ -9425,7 +9425,7 @@
   "pw_am_niente": "Nothing to change.",
   "pw_am_numero": "A value is not valid: check the numbers and choices.",
   "pw_am_emergenza_titolo": "Emergency",
-  "pw_am_emergenza_aiuto": "Channel lock when too many mentions arrive (0 = off) and panic mode. Same as {cmd:admin-automod emergenza}; only someone who manages the server can turn the lock on.",
+  "pw_am_emergenza_aiuto": "Channel lock when too many mentions arrive (0 = off) and panic mode. Same as {cmd:admin-automod-filtri emergenza}; only someone who manages the server can turn the lock on.",
   "pw_am_menzioni_soglia": "Mentions for the lock (0, or 5 to 500)",
   "pw_am_menzioni_secondi": "Mention window, in seconds (5-300)",
   "pw_am_menzioni_minuti": "The lock lifts after, in minutes (1-1440)",

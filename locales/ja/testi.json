@@ -9425,7 +9425,7 @@
   "pw_am_niente": "変更はありません。",
   "pw_am_numero": "無効な値があります。数値と選択を確認してください。",
   "pw_am_emergenza_titolo": "緊急対応",
-  "pw_am_emergenza_aiuto": "メンション過多でチャンネルをロック(0 = オフ)とパニックモード。{cmd:admin-automod emergenza} と同じです。ロックを有効にできるのはサーバー管理者のみです。",
+  "pw_am_emergenza_aiuto": "メンション過多でチャンネルをロック(0 = オフ)とパニックモード。{cmd:admin-automod-filtri emergenza} と同じです。ロックを有効にできるのはサーバー管理者のみです。",
   "pw_am_menzioni_soglia": "ロックするメンション数(0、または5〜500)",
   "pw_am_menzioni_secondi": "メンションの集計時間・秒(5〜300)",
   "pw_am_menzioni_minuti": "ロック解除までの分数(1〜1440)",

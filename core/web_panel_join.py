@@ -31,7 +31,7 @@ from core.restore_web_server import CONSENT_ONLY_TARGET
 
 logger = logging.getLogger("iyokai.web_panel_join")
 
-from core.backup_ripristino_modo import SETTING_RESTORE_MODE  # noqa: E402  (lo stesso di `/admin-backup modo`)
+from core.backup_ripristino_modo import SETTING_RESTORE_MODE  # noqa: E402  (lo stesso di `/admin-backup ripristino modo`)
 NOMI_RISERVATI_JOIN = pubblico.NOMI_RISERVATI | frozenset({
     "join", "ripristino", "restore", "backup", "consenso", "colori", "rientro", "avvia", "accedi",
 })
@@ -224,7 +224,7 @@ def registra_rotte(
         return {"modalita": modalita, "auto_invito": auto, "modi": backup_modo.MODI, "esito_modo": esito if esito in ("ok", "non_valido") else ""}
 
     async def salva_modo(request: web.Request) -> web.StreamResponse:
-        """Come il ripristino raccoglie il consenso: la stessa funzione di `/admin-backup modo` (D16)."""
+        """Come il ripristino raccoglie il consenso: la stessa funzione di `/admin-backup ripristino modo` (D16)."""
         guild, rifiuto = await ammesso(request)
         if rifiuto is not None:
             return rifiuto
