@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block titolo %}{{ t('pw_tkimp_titolo_guild_name', guild_name=guild.name) }}{% endblock %}
+{% block corpo %}
+<h1>{{ t('pw_tkimp_titolo') }}</h1>
+<p><a href="/server/{{ guild.id }}/ticket">{{ t('pw_server_ticket') }}</a></p>
+{% if esito_tk %}<p class="{{ 'errore' if esito_tk[1] else 'ok' }}">{{ t(esito_tk[0]) }}</p>{% endif %}
+<p class="tenue">{{ t('pw_tkimp_intro') }}</p>
+
+<form class="carta" method="post" action="/server/{{ guild.id }}/ticket/impostazioni">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="base">
+  <label>{{ t('pw_tkimp_categoria') }}
+    <select name="categoria" required>{% for cid, nome in categorie %}<option value="{{ cid }}" {{ 'selected' if cid == categoria_scelta }}>{{ nome }}</option>{% endfor %}</select></label>
+  <label>{{ t('pw_tkimp_ruolo') }}
+    <select name="ruolo"><option value="">{{ t('pw_tornei_staff_nessuno') }}</option>{% for rid, nome in ruoli %}<option value="{{ rid }}" {{ 'selected' if rid == ruolo_scelto }}>{{ nome }}</option>{% endfor %}</select></label>
+  <label>{{ t('pw_tkimp_roblox') }}
+    <select name="roblox"><option value="1" {{ 'selected' if roblox }}>{{ t('pw_modulo_si') }}</option><option value="0" {{ 'selected' if not roblox }}>{{ t('pw_modulo_no') }}</option></select></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+
+<h2>{{ t('pw_tkimp_ruoli') }}</h2>
+{% for rid, nome in ruoli_supporto %}
+<form class="carta riga" method="post" action="/server/{{ guild.id }}/ticket/impostazioni">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="ruolo_togli"><input type="hidden" name="ruolo" value="{{ rid }}">
+  <span>{{ nome }}</span> <button type="submit">{{ t('pw_tkimp_togli') }}</button>
+</form>
+{% endfor %}
+<form class="carta" method="post" action="/server/{{ guild.id }}/ticket/impostazioni">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="ruolo_aggiungi">
+  <label>{{ t('pw_tkimp_ruolo_nuovo') }}
+    <select name="ruolo" required>{% for rid, nome in ruoli %}<option value="{{ rid }}">{{ nome }}</option>{% endfor %}</select></label>
+  <label>{{ t('pw_tkimp_livello') }}
+    <select name="livello"><option value="">-</option>{% for l in livelli %}<option value="{{ l }}">{{ t('pw_tkimp_livello_' ~ l) }}</option>{% endfor %}</select></label>
+  <button type="submit">{{ t('pw_tkimp_aggiungi') }}</button>
+</form>
+
+<h2>{{ t('pw_tkimp_bloxlink') }}</h2>
+<p>{{ t('pw_tkimp_bloxlink_si') if bloxlink else t('pw_tkimp_bloxlink_no') }}</p>
+<form class="carta" method="post" action="/server/{{ guild.id }}/ticket/impostazioni" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="bloxlink">
+  <label>{{ t('tickets_bloxlink_campo') }} <input type="password" name="chiave" maxlength="300" autocomplete="off"></label>
+  <p class="tenue">{{ t('tickets_bloxlink_segnaposto') }}</p>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+
+<h2>{{ t('pw_tkimp_archivio') }}</h2>
+<form class="carta" method="post" action="/server/{{ guild.id }}/ticket/impostazioni">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="archivio">
+  <label>{{ t('pw_tkimp_archivio_canale') }}
+    <select name="canale"><option value="">{{ t('pw_tornei_staff_nessuno') }}</option>{% for cid, nome in canali %}<option value="{{ cid }}" {{ 'selected' if cid == archivio_scelto }}>#{{ nome }}</option>{% endfor %}</select></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+{% endblock %}

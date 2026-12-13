@@ -34,6 +34,9 @@ CHIAVI_DI_UNA_PAGINA_PROPRIA = {
     "risposte_canale_bot_comandi": "imposta_risposte",
     "colore_successo": "imposta_risposte",
     "colore_errore": "imposta_risposte",
+    "ticket_category_id": "imposta_configurazione",
+    "ticket_roblox": "imposta_configurazione",
+    "ticket_support_role_ids": "aggiungi_ruolo_supporto",
 }
 # Valori di stato scritti dal bot, non scelti da chi gestisce il server.
 CHIAVI_INTERNE = frozenset({"logging_soundboard_watermark"})
@@ -54,9 +57,6 @@ KNOWN_SENZA_PANNELLO_CHIAVI = frozenset({
     "policy_ruoli_richiesti",
     "spam_trap_canali_extra",
     "spam_trap_staff_role_ids",
-    "ticket_category_id",
-    "ticket_roblox",
-    "ticket_support_role_ids",
     "verify_extra_role_ids",
     "verify_sospesa_fino",
 })
@@ -147,7 +147,6 @@ KNOWN_SENZA_PANNELLO_FUNZIONI = frozenset({
     "ticket_form_repo.imposta_standard",
     "ticket_form_repo.imposta_voto",
     "ticket_opzioni_repo.imposta_regola",
-    "ticket_repo.imposta_livello_ruolo",
     "ticket_repo.imposta_note_thread",
     "ticket_standard_repo.imposta_messaggio",
     "voto_repo.imposta_auto",

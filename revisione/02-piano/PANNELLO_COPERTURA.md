@@ -40,9 +40,7 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 | AI del server | `/server/{id}/ai`, `/ai/interruttori`, `/ai/altro` | `ai_impostazioni.imposta_*`, `panel_bridge.applica_ai` |
 | Tornei: spazio, regole, varianti, **canale dello staff** | `POST /server/{id}/tornei` | `ac_spazio_servizio.imposta_spazio`, `iyokai_ac_servizio.imposta_regole`, `aggiungi_variante`, `imposta_canale_staff` |
 | Proprietario: premium, AI, licenza Desktop, **livello delle funzioni** | `/proprietario/*` | `applica_premium_modulo`, `applica_manutenzione_ai`, `applica_licenza_desktop`, `applica_livello_funzione` |
-| Risposte del bot (private, cancellazione, colori premium, canale dei bot) | `POST /server/{id}/risposte` | `risposte_server.imposta_risposte` |
-| Inviti (canale, ruolo, modalità, età minima, rientri finti) | `POST /server/{id}/inviti` | `invite_service.imposta_opzioni` |
-| Backup, ticket, vocali, statistiche, classifica, avvisi, benvenuto, embed, join | `web_panel_*.py` | le funzioni dei rispettivi servizi |
+| Inviti, backup, ticket, vocali, statistiche, classifica, avvisi, benvenuto, embed, join | `web_panel_*.py` | le funzioni dei rispettivi servizi |
 
 ## 3. Funzioni `imposta_*` coperte perché scrivono solo chiavi già nelle schede
 
@@ -87,9 +85,6 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 - `policy_ruoli_richiesti`
 - `spam_trap_canali_extra`
 - `spam_trap_staff_role_ids`
-- `ticket_category_id`
-- `ticket_roblox`
-- `ticket_support_role_ids`
 - `verify_extra_role_ids`
 - `verify_sospesa_fino`
 
@@ -161,7 +156,6 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 - `ticket_form_repo.imposta_standard` — Ticket (TK1 ci lavora: solo inventario)
 - `ticket_form_repo.imposta_voto` — Ticket (TK1 ci lavora: solo inventario)
 - `ticket_opzioni_repo.imposta_regola` — Ticket (TK1 ci lavora: solo inventario)
-- `ticket_repo.imposta_livello_ruolo` — Ticket (TK1 ci lavora: solo inventario)
 - `ticket_repo.imposta_note_thread` — Ticket (TK1 ci lavora: solo inventario)
 - `ticket_standard_repo.imposta_messaggio` — Ticket (TK1 ci lavora: solo inventario)
 

@@ -85,7 +85,7 @@ from core.database import db
 from core.allegati_tipo_logic import nome_pulito
 from core.i18n import lingua_interazione, lingua_risposta, t, testo_guild, testo_per
 from core.repositories.ticket_standard_repo import ticket_standard_repo
-from core import ticket_integrazioni_logic, ticket_roblox
+from core import ticket_integrazioni_logic, ticket_roblox, ticket_setup
 from core import ticket_integrazioni_servizio as integrazioni_servizio
 from core.repositories.ticket_form_repo import (
     DomandaModulo,
@@ -2081,17 +2081,12 @@ class TicketsCog(CogConGruppi, commands.Cog):
             )
             return
 
-        await db.set_guild_setting(interaction.guild.id, SETTING_CATEGORY, category.id)
-        if support_role is not None:
-            await db.set_guild_setting(
-                interaction.guild.id, SETTING_SUPPORT_ROLE, support_role.id
-            )
-
-        if roblox is not None:  # TKT-088
-            if roblox and not await ticket_roblox.disponibile(interaction.guild.id):
-                await interaction.response.send_message(await testo_per(interaction, "tickets_roblox_senza_chiave"), ephemeral=True)
-                return
-            await db.set_guild_setting(interaction.guild.id, ticket_roblox.SETTING_ACCESO, roblox, changed_by=interaction.user.id)
+        esito = await ticket_setup.imposta_configurazione(
+            interaction.guild, category, support_role, roblox, interaction.user.id
+        )
+        if esito is ticket_setup.Esito.SENZA_CHIAVE:  # TKT-088
+            await interaction.response.send_message(await testo_per(interaction, "tickets_roblox_senza_chiave"), ephemeral=True)
+            return
         messaggio = await testo_per(interaction, "tickets_setup_categoria", nome=category.name)
         if support_role is not None:
             messaggio += await testo_per(interaction, "tickets_setup_ruolo_supporto", ruolo=support_role.mention)
@@ -3063,12 +3058,13 @@ class TicketsCog(CogConGruppi, commands.Cog):
     ) -> None:
         if interaction.guild is None:
             return
-        attuali = await db.get_guild_setting(interaction.guild.id, SETTING_SUPPORT_ROLES, default=[])
-        if role.id not in attuali:
-            attuali.append(role.id)
-            await db.set_guild_setting(interaction.guild.id, SETTING_SUPPORT_ROLES, attuali)
+        esito = await ticket_setup.aggiungi_ruolo_supporto(
+            interaction.guild, role, livello.value if livello is not None else None, interaction.user.id
+        )
+        if esito is ticket_setup.Esito.TROPPI_RUOLI:
+            await interaction.response.send_message(await testo_per(interaction, "tickets_troppi_ruoli_supporto", massimo=ticket_setup.MAX_RUOLI_SUPPORTO), ephemeral=True)
+            return
         if livello is not None:
-            await ticket_repo.imposta_livello_ruolo(interaction.guild.id, role.id, livello.value)
             await interaction.response.send_message(
                 await testo_per(interaction, "tickets_ruolo_livello_impostato", mention=role.mention, livello=livello.value),
                 ephemeral=True,
@@ -3088,24 +3084,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
     async def ticket_support_role_remove(self, interaction: discord.Interaction, role: discord.Role) -> None:
         if interaction.guild is None:
             return
-        guild_id = interaction.guild.id
-        rimosso = False
-
-        attuali = await db.get_guild_setting(guild_id, SETTING_SUPPORT_ROLES, default=[])
-        if role.id in attuali:
-            attuali.remove(role.id)
-            await db.set_guild_setting(guild_id, SETTING_SUPPORT_ROLES, attuali, interaction.user.id)
-            rimosso = True
-
-        await ticket_repo.togli_livello_ruolo(guild_id, role.id)
-        # Il ruolo può essere anche quello "storico" impostato con
-        # /admin-ticket setup: va tolto pure da lì, altrimenti continua a
-        # vedere i ticket. La chiave si toglie del tutto (un `null`
-        # verrebbe poi rifiutato da /admin-bot-config import).
-        if await db.get_guild_setting(guild_id, SETTING_SUPPORT_ROLE) == role.id:
-            await db.remove_guild_setting(guild_id, SETTING_SUPPORT_ROLE, interaction.user.id)
-            rimosso = True
-
+        rimosso = await ticket_setup.togli_ruolo_supporto(interaction.guild.id, role.id, interaction.user.id) is ticket_setup.Esito.OK
         if not rimosso:
             await interaction.response.send_message(
                 await testo_per(interaction, "tickets_non_tra_ruoli_di_supporto", mention=role.mention), ephemeral=True

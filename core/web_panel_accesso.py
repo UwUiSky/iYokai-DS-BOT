@@ -97,7 +97,7 @@ _VOCI: dict[str, tuple[str, ...]] = {
             ("GET", "/join"), ("POST", "/join"),
             ("GET", "/statistiche"), ("POST", "/statistiche"), ("GET", "/classifica"), ("POST", "/classifica"),
             ("GET", "/api"), ("POST", "/api"), ("GET", "/tornei"), ("POST", "/tornei"), ("GET", "/risposte"), ("POST", "/risposte"),
-            ("POST", "/ticket/trascrizioni/opzioni"),
+            ("POST", "/ticket/trascrizioni/opzioni"), ("GET", "/ticket/impostazioni"), ("POST", "/ticket/impostazioni"),
         )
     ),
     SCRITTURA: tuple(
