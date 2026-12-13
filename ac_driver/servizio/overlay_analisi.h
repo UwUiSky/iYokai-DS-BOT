@@ -11,6 +11,7 @@
 #define IYAC_OV_EXE_MAX      8u
 #define IYAC_OV_OGGETTI_MAX  64u
 #define IYAC_OV_CAMPO        64u
+#define IYAC_OV_CARTELLE_MAX 4u
 
 typedef enum { IYAC_OV_SEZIONE = 1, IYAC_OV_EVENTO, IYAC_OV_MUTEX, IYAC_OV_PIPE } IYAC_OV_TIPO;
 
@@ -18,6 +19,8 @@ typedef struct _IYAC_OV_PROGRAMMA {
     char nome[IYAC_OV_CAMPO];
     unsigned nExe;
     char exe[IYAC_OV_EXE_MAX][IYAC_OV_CAMPO];
+    unsigned nCartelle;                  /* cartelle di AppData\\Roaming con settings.json (riga «impostazioni») */
+    char cartelle[IYAC_OV_CARTELLE_MAX][IYAC_OV_CAMPO];
 } IYAC_OV_PROGRAMMA;
 
 typedef struct _IYAC_OV_OGGETTO {
@@ -56,5 +59,32 @@ unsigned IyacOverlayGiudicaFinestra(unsigned flags);
 /* Quanta parte dell'area `b` è coperta da `a` (0-100). Rettangoli come sinistra, alto, destra, basso. */
 unsigned IyacOverlayCopertura(const long a[4], const long b[4]);
 const char *IyacOverlayNomeSegnale(unsigned bit);
+
+/* Impostazioni locali del client Discord (solo lettura del file): le voci la cui chiave contiene «overlay». */
+#define IYAC_OV_IMPOSTAZIONI_MAX 8u
+#define IYAC_OV_IMPOSTAZIONE_TESTO 48u
+#define IYAC_OV_FILE_IMPOSTAZIONI_MAX (256u * 1024u)
+
+typedef struct _IYAC_OV_VOCE {
+    char chiave[IYAC_OV_IMPOSTAZIONE_TESTO];
+    char valore[IYAC_OV_IMPOSTAZIONE_TESTO];   /* true, false, un numero o un testo breve e semplice (tasti); altro = «?» */
+    int tipo;                                  /* 1 booleano, 2 numero, 3 testo, 0 altro */
+} IYAC_OV_VOCE;
+
+typedef struct _IYAC_OV_IMPOSTAZIONI {
+    unsigned n, scartate;
+    IYAC_OV_VOCE voci[IYAC_OV_IMPOSTAZIONI_MAX];
+} IYAC_OV_IMPOSTAZIONI;
+
+void IyacOverlayImpostazioni(const char *testo, unsigned len, IYAC_OV_IMPOSTAZIONI *out);
+/* 1 = tutte le voci booleane con «overlay» nella chiave dicono false (overlay spento), 0 = almeno una dice true,
+ * -1 = nessuna voce booleana (non si sa). */
+int IyacOverlaySpentoNelleImpostazioni(const IYAC_OV_IMPOSTAZIONI *i);
+
+/* Esito di una cattura di prova di una finestra esclusa: `campioni` pixel guardati, `nonNeri` quelli con colore. */
+#define IYAC_OV_CATTURA_FALLITA 0
+#define IYAC_OV_CATTURA_CONTENUTO 1
+#define IYAC_OV_CATTURA_NERA 2
+int IyacOverlayCatturaEsito(int riuscita, unsigned campioni, unsigned nonNeri);
 
 #endif

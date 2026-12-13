@@ -262,3 +262,18 @@ valore «letto» ma impossibile è un problema da aprire con il suo test.
 - [ ] NON FATTI (serve lavoro in laboratorio): lettura del VPD (richiede una scrittura nel registro indirizzo della capacità),
       intestazione della ROM (si può solo se il firmware l'ha già accesa), errori dell'IOMMU/WHEA, confronto con il profilo
       del blocco Xilinx PG054 (il servizio manda `firma_capacita` e `compatibile_xilinx7`; la tabella di confronto va costruita con le schede di laboratorio).
+
+### 10.4 Overlay: impostazioni del client e cattura di prova (D188)
+
+- [ ] Con Discord installato il rapporto ha `overlay.cliente.letto` vero e le voci con «overlay» nella chiave (nessun'altra voce,
+      nessun nome utente). Verificare i nomi veri delle chiavi nel `settings.json` di Discord (`%APPDATA%\discord`): se il tasto
+      dell'overlay non sta in quel file (Discord lo tiene nelle impostazioni dell'account) `voci` resta vuoto e `overlay_spento` è `null`:
+      in quel caso il punto 3 di COPERTURA_E_OVERLAY.md 2.2 va chiuso con un'altra via.
+- [ ] Con l'overlay di Discord spento nelle impostazioni e una finestra sua sopra il gioco compare
+      `overlay_cliente_spento_ma_finestra_sul_gioco`; con l'overlay acceso no.
+- [ ] Programma di prova con `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)` sul gioco: `finestre[].cattura` vale 1 (PrintWindow
+      vede il contenuto) o 2 (nero: compare `overlay_escluso_non_catturabile`). Su Windows 10 e 11 e con la GPU di sistema diversa.
+- [ ] Nessuna chiamata a `OpenProcess`/`ReadProcessMemory` verso altri processi (Process Monitor); un'applicazione che non risponde
+      non blocca il servizio (`IsHungAppWindow`); al massimo 4 catture per giro, una per finestra al minuto.
+- [ ] NON FATTO: miniature DWM (`DwmRegisterThumbnail` vuole una finestra di destinazione: serve il Desktop) e fotogramma
+      salvato per i moderatori (D173).

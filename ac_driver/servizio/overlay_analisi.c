@@ -75,6 +75,21 @@ void IyacOverlayCarica(const char *testo, unsigned len, IYAC_OV_DATI *d)
             if (t == 0 || !Copia(o->nome, c[1]) || !Copia(o->modello, c[3])) { d->righeScartate++; memset(o, 0, sizeof(*o)); continue; }
             o->tipo = t;
             d->nOggetti++;
+        } else if (strcmp(c[0], "impostazioni") == 0 && n == 3) {
+            int ip = IyacOverlayCercaNome(d, c[1]);
+            char *q = c[2];
+            if (ip < 0) { d->righeScartate++; continue; }
+            while (q != NULL && d->programmi[ip].nCartelle < IYAC_OV_CARTELLE_MAX) {
+                char *prossima = strchr(q, ',');
+                if (prossima != NULL) *prossima++ = '\0';
+                /* Solo un nome di cartella semplice: niente separatori, niente «..». */
+                if (Copia(d->programmi[ip].cartelle[d->programmi[ip].nCartelle], q) && strpbrk(q, "\\/:") == NULL && strstr(q, "..") == NULL) {
+                    d->programmi[ip].nCartelle++;
+                } else {
+                    d->righeScartate++;
+                }
+                q = prossima;
+            }
         } else {
             d->righeScartate++;
         }
@@ -124,4 +139,100 @@ const char *IyacOverlayNomeSegnale(unsigned bit)
     case IYAC_OV_S_SOPRA_NON_NOTA:    return "finestra_trasparente_sul_gioco_non_nota";
     default:                          return "sconosciuto";
     }
+}
+
+/* ---------------------------------------------------------------- impostazioni locali di Discord */
+
+static int ContieneOverlay(const char *k)
+{
+    unsigned i;
+    for (i = 0; k[i] != 0; i++) {
+        if (Minuscola(k[i]) == 'o' && Minuscola(k[i + 1]) == 'v' && Minuscola(k[i + 2]) == 'e' && Minuscola(k[i + 3]) == 'r' &&
+            Minuscola(k[i + 4]) == 'l' && Minuscola(k[i + 5]) == 'a' && Minuscola(k[i + 6]) == 'y') return 1;
+        if (k[i + 1] == 0) break;
+    }
+    return 0;
+}
+
+/* Legge una stringa JSON da testo[*p] (che è '"'): copia fino a cap-1 byte stampabili, salta le sequenze con «\». */
+static int LeggiStringa(const char *t, unsigned len, unsigned *p, char *out, unsigned cap)
+{
+    unsigned k = 0;
+    int pulita = 1;
+    (*p)++;
+    while (*p < len && t[*p] != '"') {
+        unsigned char c = (unsigned char)t[*p];
+        if (c == '\\') { pulita = 0; (*p) += 2; continue; }
+        if (c < 0x20 || c >= 0x7F) pulita = 0;
+        if (k + 1 < cap) out[k++] = (c >= 0x20 && c < 0x7F) ? (char)c : '?';
+        else pulita = 0;
+        (*p)++;
+    }
+    out[k] = 0;
+    if (*p >= len) return -1;
+    (*p)++;
+    return pulita;
+}
+
+void IyacOverlayImpostazioni(const char *testo, unsigned len, IYAC_OV_IMPOSTAZIONI *out)
+{
+    unsigned p = 0;
+    memset(out, 0, sizeof(*out));
+    if (testo == NULL) return;
+    if (len > IYAC_OV_FILE_IMPOSTAZIONI_MAX) len = IYAC_OV_FILE_IMPOSTAZIONI_MAX;
+    while (p < len) {
+        char chiave[IYAC_OV_IMPOSTAZIONE_TESTO];
+        int pulita;
+        unsigned q;
+        if (testo[p] != '"') { p++; continue; }
+        pulita = LeggiStringa(testo, len, &p, chiave, sizeof(chiave));
+        if (pulita < 0) return;
+        q = p;
+        while (q < len && (testo[q] == ' ' || testo[q] == '\t' || testo[q] == '\r' || testo[q] == '\n')) q++;
+        if (q >= len || testo[q] != ':') continue;           /* era un valore, non una chiave */
+        p = q + 1;
+        while (p < len && (testo[p] == ' ' || testo[p] == '\t' || testo[p] == '\r' || testo[p] == '\n')) p++;
+        if (!ContieneOverlay(chiave)) continue;
+        if (out->n >= IYAC_OV_IMPOSTAZIONI_MAX) { out->scartate++; continue; }
+        {
+            IYAC_OV_VOCE *v = &out->voci[out->n];
+            strcpy(v->chiave, chiave);
+            strcpy(v->valore, "?");
+            if (p + 4 <= len && memcmp(testo + p, "true", 4) == 0) { strcpy(v->valore, "true"); v->tipo = 1; }
+            else if (p + 5 <= len && memcmp(testo + p, "false", 5) == 0) { strcpy(v->valore, "false"); v->tipo = 1; }
+            else if (p < len && testo[p] == '"') {
+                char val[IYAC_OV_IMPOSTAZIONE_TESTO];
+                unsigned r = p;
+                if (LeggiStringa(testo, len, &r, val, sizeof(val)) == 1) { strcpy(v->valore, val); v->tipo = 3; }
+            } else if (p < len && ((testo[p] >= '0' && testo[p] <= '9') || testo[p] == '-')) {
+                unsigned k = 0;
+                while (p + k < len && k + 1 < sizeof(v->valore) && ((testo[p + k] >= '0' && testo[p + k] <= '9') || testo[p + k] == '-' || testo[p + k] == '.')) {
+                    v->valore[k] = testo[p + k];
+                    k++;
+                }
+                v->valore[k] = 0;
+                v->tipo = 2;
+            }
+            out->n++;
+        }
+    }
+}
+
+int IyacOverlaySpentoNelleImpostazioni(const IYAC_OV_IMPOSTAZIONI *i)
+{
+    unsigned k;
+    int visto = 0;
+    for (k = 0; k < i->n; k++) {
+        if (i->voci[k].tipo != 1) continue;
+        if (strcmp(i->voci[k].valore, "true") == 0) return 0;
+        visto = 1;
+    }
+    return visto ? 1 : -1;
+}
+
+int IyacOverlayCatturaEsito(int riuscita, unsigned campioni, unsigned nonNeri)
+{
+    if (!riuscita || campioni == 0) return IYAC_OV_CATTURA_FALLITA;
+    /* Meno di 1 pixel su 1000 con colore = nera. */
+    return (nonNeri * 1000u / campioni) == 0 ? IYAC_OV_CATTURA_NERA : IYAC_OV_CATTURA_CONTENUTO;
 }
