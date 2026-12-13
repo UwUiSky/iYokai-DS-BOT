@@ -22,7 +22,7 @@ import time
 from pathlib import Path
 from datetime import datetime, timezone
 
-from . import clip, moduli as _moduli, tornei_elevazione, tornei_pacchetto, tornei_punteggio, tornei_registrazione
+from . import clip, tornei_sessione, moduli as _moduli, tornei_elevazione, tornei_pacchetto, tornei_punteggio, tornei_registrazione
 from .ac_avvio import ClientAc
 from .clip import ErroreClip
 from .moduli import DURATE_S, ErroreModulo, GestoreModuli
@@ -172,6 +172,8 @@ class Tornei:
         self._rapporto_match: int | None = None
         self._ultimo_flusso = -INTERVALLO_FLUSSO_S
         self._ultimo_overlay = -INTERVALLO_OVERLAY_S
+        self._ultima_ripresa = -INTERVALLO_FLUSSO_S
+        self._sessione_reg: tornei_sessione.SessioneRegistrata | None = None  # D197: la registrazione dell'intera sessione del torneo con l'AC
 
     # ------------------------------------------------ servizio e archivio
     def _servizio(self):
@@ -525,6 +527,83 @@ class Tornei:
             (installa or tornei_pacchetto.installa)(pronto["file"][0])
         return pronto["build"]
 
+    # ------------------------------------------------ registrazione cifrata dell'intera sessione (D197)
+    def sessione_in_corso(self) -> bool:
+        return self._sessione_reg is not None and self._sessione_reg.attiva()
+
+    def _torneo_in_corso_con_ac(self) -> dict | None:
+        adesso = self.flusso.adesso()
+        for t in self.elenco:
+            inizio = t.get("inizio_previsto")
+            if t["id"] in self.flusso.seguiti and t.get("ac_richiesto") and inizio is not None and inizio <= adesso:
+                return t
+        return None
+
+    def sessione_aggiorna(self) -> None:
+        """
+        Dall'inizio del torneo con l'AC, con la registrazione accesa (consenso della persona e del servizio), registra tutta la sessione:
+        cifra i pezzi chiusi e li manda al servizio. Dopo un riavvio la sessione riprende dall'ultimo pezzo. Senza torneo in corso riprende
+        solo ciò che era rimasto da caricare. Chiamata dal giro di lavoro (`tick`, con `_lavoro`).
+        """
+        torneo = self._torneo_in_corso_con_ac()
+        if torneo is not None and self.moduli.acceso("registrazione"):
+            if self._sessione_reg is None or self._sessione_reg.torneo_id != torneo["id"]:
+                self._sessione_reg = self._nuova_sessione(torneo["id"])
+            if not self._sessione_reg.chiusa():
+                if not self._sessione_reg.attiva():
+                    self._avvia_sessione(self._sessione_reg)
+                self._sessione_reg.tick()
+            return
+        if self.sessione_in_corso():
+            return  # un torneo senza moduli accesi: si lascia andare, si chiude con la fine (`flusso_fine`)
+        self._riprendi_sessioni_rimaste()
+
+    def _nuova_sessione(self, torneo_id: int):
+        strumenti = self.p.clip_strumenti()
+        return tornei_sessione.SessioneRegistrata(self.p.clip_base_buffer(), self._servizio, torneo_id, strumenti.ffmpeg, spazio=self.p._spazio_libero, ora=self._ora)
+
+    def _avvia_sessione(self, sessione) -> None:
+        i = self.p.imp.clip()
+        codificatore = clip.scegli_codificatore(self.p.clip_strumenti().codificatori(), i["codificatore"])
+        sessione.avvia(codificatore, i["audio_pc"] or None, i["fonte"], i["monitor"], self.p.imp.tornei()["tetto_gb"])  # niente microfono: la sessione intera è solo schermo e gioco
+
+    def sessione_chiudi(self, torneo: int) -> dict | None:
+        """Fine del torneo: ferma, cifra l'ultimo pezzo, carica quanto manca e chiude la sessione. Mai un errore verso la persona: si riprova dopo."""
+        with self._lavoro:
+            sessione = self._sessione_reg if self._sessione_reg is not None and self._sessione_reg.torneo_id == torneo else self._sessione_rimasta(torneo)
+            if sessione is None:
+                return None
+            try:
+                esito = sessione.chiudi()
+                sessione.ripulisci()
+                return esito
+            except Exception:  # noqa: BLE001 - rete assente o servizio che non risponde: i pezzi restano cifrati e si riprendono al prossimo avvio
+                return None
+            finally:
+                if sessione is self._sessione_reg:
+                    self._sessione_reg = None
+
+    def _sessione_rimasta(self, torneo: int):
+        cartella = Path(self.p.clip_base_buffer()) / tornei_sessione.CARTELLA / f"torneo_{torneo}"
+        return self._nuova_sessione(torneo) if (cartella / "sessione.json").is_file() else None
+
+    def _riprendi_sessioni_rimaste(self) -> None:
+        """Dopo il riavvio o a torneo finito: i pezzi cifrati non ancora arrivati si caricano; quando è tutto lì la sessione si chiude e si toglie."""
+        radice = Path(self.p.clip_base_buffer()) / tornei_sessione.CARTELLA
+        if not radice.is_dir() or self._ora() - self._ultima_ripresa < INTERVALLO_FLUSSO_S:
+            return
+        self._ultima_ripresa = self._ora()
+        for c in sorted(radice.glob("torneo_*")):
+            if not c.name[7:].isdigit() or not (c / "sessione.json").is_file():
+                continue
+            torneo = int(c.name[7:])
+            if torneo in self.flusso.seguiti and self.moduli.acceso("registrazione"):
+                continue  # è in corso: ci pensa `sessione_aggiorna`
+            sessione = self._nuova_sessione(torneo)
+            sessione.scarta_corse()  # senza la chiave i pezzi in chiaro rimasti non si possono cifrare: non devono restare sul disco
+            sessione.chiudi()
+            sessione.ripulisci()
+
     def invia_overlay(self, pid_di=None) -> dict | None:
         """
         In modalità torneo: l'inventario delle finestre sopra il gioco (`ac_overlay`, formato convalidato dal servizio) va al servizio con
@@ -549,6 +628,7 @@ class Tornei:
 
     def flusso_fine(self, torneo: int) -> list[str]:
         """Dopo il popup «Il torneo è finito»: pulizia dell'AC e riavvio. Il modulo AC si spegne: non serve più."""
+        self.sessione_chiudi(torneo)  # prima della pulizia: ultimo pezzo, caricamento e chiusura; se non riesce si riprende dopo il riavvio
         passi = self.flusso.conferma_fine(torneo)
         if self.moduli.acceso("anticheat"):
             self.spegni("anticheat")
@@ -699,7 +779,8 @@ class Tornei:
         return bool(self.torneo and _GIOCO_CS2.search(self.torneo["gioco"]))
 
     def _segui(self) -> None:
-        if self.match and self.moduli.acceso("registrazione") and not self.registrazione_in_corso() and self.archivio().leggi(str(self.match["id"])) is None:
+        if self.match and self.moduli.acceso("registrazione") and not self.registrazione_in_corso() and not self.sessione_in_corso() \
+                and self.archivio().leggi(str(self.match["id"])) is None:  # con la sessione intera il match è già dentro
             self.registrazione_avvia(self.match["id"], self.microfono_accettato)
         if not self.match and self.registrazione_in_corso():
             self.registrazione_ferma()
@@ -789,6 +870,10 @@ class Tornei:
                     self.invia_overlay()
                 except Exception as e:  # noqa: BLE001 - l'errore esce alla fine del giro; l'inventario è un segnale debole, non blocca il torneo
                     errore = errore or e
+            try:
+                self.sessione_aggiorna()
+            except Exception as e:  # noqa: BLE001 - l'errore esce alla fine del giro; i pezzi restano cifrati sul disco e si riprende
+                errore = errore or e
             if self._rapporto_dovuto():  # ogni inizio di match e poi ogni 5 minuti; il giro non si ripete se la prima volta va male
                 try:
                     self.ac_rapporto_ora()

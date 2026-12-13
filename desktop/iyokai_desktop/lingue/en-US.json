@@ -622,5 +622,15 @@
   "err_pacchetto_non_valido": "The anti-cheat package is not valid: I ignored it.",
   "err_pacchetto_firma_non_valida": "The anti-cheat package signature is not valid: I did not install it.",
   "err_pacchetto_torneo_diverso": "The package is not for this tournament: I did not install it.",
-  "err_overlay_rifiutato": "The iYokai AC service did not accept the window list: I will try again on the next round."
+  "err_overlay_rifiutato": "The iYokai AC service did not accept the window list: I will try again on the next round.",
+  "err_ac_sessione_chiusa": "The recording of this tournament session is closed.",
+  "err_ac_sessione_assente": "This recording session does not exist.",
+  "err_ac_sessione_tetto": "The recording has reached the tournament's space limit.",
+  "err_ac_sessione_ordine": "A recording piece did not arrive in order: try again shortly.",
+  "err_ac_sessione_catena": "A recording piece does not link to the previous ones.",
+  "err_ac_sessione_firma": "The signature of a recording piece is not valid.",
+  "err_ac_sessione_non_valida": "Invalid recording data.",
+  "err_pezzo_non_valido": "A recording piece cannot be read.",
+  "err_pezzo_troppo_grande": "A recording piece is too large.",
+  "err_sessione_chiusa": "The recording of this session is already closed."
 }

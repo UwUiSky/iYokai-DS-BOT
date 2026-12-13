@@ -400,3 +400,79 @@ def test_il_pid_del_gioco_dai_processi_di_windows():
     assert pid_del_gioco("Counter-Strike CS2", elenco) == 4321 and pid_del_gioco("cs2", elenco) == 4321
     assert pid_del_gioco("Valorant", elenco) == 0 and pid_del_gioco("ab", elenco) == 0 and pid_del_gioco("", elenco) == 0
 
+
+
+class SessioneFinta:
+    def __init__(self, torneo_id):
+        self.torneo_id, self.eventi, self.vivo, self._chiusa = torneo_id, [], False, False
+
+    def attiva(self):
+        return self.vivo
+
+    def chiusa(self):
+        return self._chiusa
+
+    def avvia(self, *a, **k):
+        self.eventi.append("avvia")
+        self.vivo = True
+
+    def tick(self):
+        self.eventi.append("tick")
+        return 0
+
+    def chiudi(self):
+        self.eventi.append("chiudi")
+        self.vivo, self._chiusa = False, True
+        return {"pezzi": 1, "da_caricare": 0}
+
+    def ripulisci(self):
+        self.eventi.append("ripulisci")
+        return True
+
+
+def _con_sessione(amb, inizio_in, registrazione=True):  # noqa: F811
+    inizio = amb.ora() + inizio_in
+    torneo = {**torneo_finto(), "ac_richiesto": True, "inizio_previsto": _iso(inizio), "riavvio_alle": _iso(inizio - 300)}
+    t = _tornei_con_flusso(amb, AcFinto(), lambda: {"tornei": [torneo], "esclusi": [], "chiusi": [], "ora_server": _iso(amb.ora())})
+    creata = []
+    t._nuova_sessione = lambda tid: creata.append(SessioneFinta(tid)) or creata[-1]
+    t.accendi("tornei", 3600)
+    t.flusso.seguiti.add(5)
+    if registrazione:
+        t.moduli.accendi("registrazione", amb.ora() + 3600, 3600)
+    t.tornei_della_persona()
+    return t, creata
+
+
+def test_la_sessione_intera_parte_solo_a_torneo_iniziato_e_con_la_registrazione_accesa(amb):  # noqa: F811
+    t, creata = _con_sessione(amb, 600)  # il torneo non è ancora iniziato
+    t.sessione_aggiorna()
+    assert creata == []
+    t, creata = _con_sessione(amb, -10, registrazione=False)  # iniziato, ma la persona non ha acceso la registrazione
+    t.sessione_aggiorna()
+    assert creata == []
+    t, creata = _con_sessione(amb, -10)
+    t.sessione_aggiorna()
+    t.sessione_aggiorna()
+    assert creata[0].eventi == ["avvia", "tick", "tick"] and t.sessione_in_corso()
+
+
+def test_la_fine_del_torneo_chiude_la_sessione_prima_della_pulizia(amb):  # noqa: F811
+    t, creata = _con_sessione(amb, -10)
+    t.sessione_aggiorna()
+    ordine = []
+    t.flusso.conferma_fine = lambda torneo: ordine.append("pulizia") or ["pulizia"]
+    creata[0].chiudi = lambda: ordine.append("chiudi") or {"pezzi": 1, "da_caricare": 0}
+    assert t.flusso_fine(5) == ["pulizia"] and ordine == ["chiudi", "pulizia"] and t._sessione_reg is None
+
+
+def test_se_la_chiusura_non_riesce_la_pulizia_e_il_riavvio_vanno_avanti(amb):  # noqa: F811
+    t, creata = _con_sessione(amb, -10)
+    t.sessione_aggiorna()
+
+    def rotta():
+        raise ErroreAc("rete")
+
+    creata[0].chiudi = rotta
+    t.flusso.conferma_fine = lambda torneo: ["pulizia", "riavvio"]
+    assert t.flusso_fine(5) == ["pulizia", "riavvio"]  # i pezzi cifrati restano sul disco e si riprendono dopo il riavvio

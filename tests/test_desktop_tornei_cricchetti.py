@@ -93,7 +93,7 @@ def test_i_pezzi_vanno_solo_a_indirizzi_firmati_senza_il_codice_del_dispositivo(
     carica = ast.get_source_segment(sorgente, next(n for n in classe.body if isinstance(n, ast.FunctionDef) and n.name == "carica_a_url_firmato"))
     assert "Authorization" not in carica and "_codice" not in carica and "integrita" not in carica and "_chiama" not in carica
     assert "_url_firmato(url)" in carica
-    assert [f for f, _ in _chiamate("carica_a_url_firmato")] == ["tornei_registrazione.py"]  # D197: la sessione intera carica con lo stesso metodo
+    assert [f for f, _ in _chiamate("carica_a_url_firmato")] == ["tornei_registrazione.py", "tornei_sessione.py"]  # D197: la sessione intera carica con lo stesso metodo  # D197: la sessione intera carica con lo stesso metodo
 
 
 def test_le_registrazioni_non_si_cancellano_e_non_si_caricano_da_sole():
@@ -114,7 +114,7 @@ def test_le_registrazioni_non_si_cancellano_e_non_si_caricano_da_sole():
 
 def test_la_registrazione_parte_solo_da_tornei_e_con_il_modulo_acceso():
     importa = [p.name for p in FILE if re.search(r"import .*\bRegistrazione\b|tornei_registrazione import", p.read_text(encoding="utf-8"))]
-    assert sorted(importa) == ["tornei.py"]  # D197: la sessione intera riusa la registrazione, ma parte solo da tornei.py
+    assert sorted(importa) == ["tornei.py", "tornei_sessione.py"]  # D197: la sessione intera riusa la registrazione, ma parte solo da tornei.py
     testo = (PACCHETTO / "tornei.py").read_text(encoding="utf-8")
     funzione = ast.get_source_segment(testo, next(n for n in ast.walk(ast.parse(testo)) if isinstance(n, ast.FunctionDef) and n.name == "_avvia_registrazione"))
     assert funzione.index('moduli.acceso("registrazione")') < funzione.index(".avvia(")
@@ -154,3 +154,13 @@ def test_i_file_dei_moduli_non_importano_il_bot(nome):
     for nodo in ast.walk(_albero(nome)):
         if isinstance(nodo, ast.ImportFrom) and nodo.level == 0 and nodo.module:
             assert nodo.module.split(".")[0] not in {"core", "cogs", "config", "discord", "tests"}
+
+
+def test_la_sessione_intera_parte_solo_con_la_registrazione_accesa_e_non_tiene_la_chiave_su_disco():
+    testo = (PACCHETTO / "tornei.py").read_text(encoding="utf-8")
+    funzione = ast.get_source_segment(testo, next(n for n in ast.walk(ast.parse(testo)) if isinstance(n, ast.FunctionDef) and n.name == "sessione_aggiorna"))
+    assert funzione.index('moduli.acceso("registrazione")') < funzione.index("_avvia_sessione(")
+    assert [p.name for p in FILE if "SessioneRegistrata(" in p.read_text(encoding="utf-8") and "class SessioneRegistrata" not in p.read_text(encoding="utf-8")] == ["tornei.py"]
+    sessione = (PACCHETTO / "tornei_sessione.py").read_text(encoding="utf-8")
+    assert "_chiave" in sessione and "write_text(json.dumps(self.stato" in sessione
+    assert '"chiave"' not in sessione.split("def _scrivi")[1].split("def attiva")[0]  # il manifesto su disco non porta la chiave

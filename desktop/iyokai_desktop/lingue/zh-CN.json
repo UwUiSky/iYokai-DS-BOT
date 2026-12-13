@@ -622,5 +622,15 @@
   "err_pacchetto_non_valido": "反作弊程序包无效,已忽略。",
   "err_pacchetto_firma_non_valida": "反作弊程序包签名无效,未安装。",
   "err_pacchetto_torneo_diverso": "该程序包不属于本比赛,未安装。",
-  "err_overlay_rifiutato": "iYokai AC 服务未接受窗口列表:将在下一轮重试。"
+  "err_overlay_rifiutato": "iYokai AC 服务未接受窗口列表:将在下一轮重试。",
+  "err_ac_sessione_chiusa": "本比赛的会话录制已关闭。",
+  "err_ac_sessione_assente": "该录制会话不存在。",
+  "err_ac_sessione_tetto": "录制已达到比赛的空间上限。",
+  "err_ac_sessione_ordine": "录制片段未按顺序到达,请稍后再试。",
+  "err_ac_sessione_catena": "录制片段与之前的片段无法衔接。",
+  "err_ac_sessione_firma": "录制片段的签名无效。",
+  "err_ac_sessione_non_valida": "录制数据无效。",
+  "err_pezzo_non_valido": "无法读取录制片段。",
+  "err_pezzo_troppo_grande": "录制片段过大。",
+  "err_sessione_chiusa": "此会话的录制已关闭。"
 }

@@ -622,5 +622,15 @@
   "err_pacchetto_non_valido": "アンチチートのパッケージが無効なため、無視しました。",
   "err_pacchetto_firma_non_valida": "アンチチートのパッケージの署名が無効なため、インストールしませんでした。",
   "err_pacchetto_torneo_diverso": "このパッケージはこの大会のものではないため、インストールしませんでした。",
-  "err_overlay_rifiutato": "iYokai AC サービスがウィンドウ一覧を受け付けませんでした。次の周期で再試行します。"
+  "err_overlay_rifiutato": "iYokai AC サービスがウィンドウ一覧を受け付けませんでした。次の周期で再試行します。",
+  "err_ac_sessione_chiusa": "この大会のセッション録画は終了しています。",
+  "err_ac_sessione_assente": "この録画セッションは存在しません。",
+  "err_ac_sessione_tetto": "録画が大会の容量上限に達しました。",
+  "err_ac_sessione_ordine": "録画のパートが順番どおりに届きませんでした。しばらくしてからもう一度お試しください。",
+  "err_ac_sessione_catena": "録画のパートが前のパートとつながりません。",
+  "err_ac_sessione_firma": "録画パートの署名が無効です。",
+  "err_ac_sessione_non_valida": "録画のデータが正しくありません。",
+  "err_pezzo_non_valido": "録画のパートを読み込めません。",
+  "err_pezzo_troppo_grande": "録画のパートが大きすぎます。",
+  "err_sessione_chiusa": "このセッションの録画はすでに終了しています。"
 }

@@ -634,6 +634,36 @@ class Servizio:
         assert re.fullmatch(r"[0-9a-f]{64}", sha256), sha256
         return str(self._chiama("POST", "/api/ac/registrazione/caricamento", corpo={"match": self._numero(match), "numero": self._numero(numero), "sha256": sha256}).get("esito"))
 
+    # ------------------------------------------------ registrazione cifrata dell'intera sessione (D197)
+    def ac_sessione_avvia(self, torneo: int) -> dict:
+        """
+        Avvia o riprende la sessione di registrazione del torneo: `{sessione, chiave (base64, 32 byte), ultimo_numero, ultima_catena}`. La chiave
+        resta solo in memoria. Errori: `ac_consenso_mancante`, `ac_sessione_chiusa`, `ac_torneo_sconosciuto`.
+        """
+        r = self._chiama("POST", "/api/ac/sessione-reg/avvia", corpo={"torneo": self._numero(torneo)})
+        if not (isinstance(r.get("sessione"), int) and isinstance(r.get("chiave"), str) and isinstance(r.get("ultimo_numero"), int)
+                and isinstance(r.get("ultima_catena"), str) and re.fullmatch(r"[0-9a-f]{64}", r["ultima_catena"])):
+            raise ErroreServizio("risposta_non_valida")
+        return r
+
+    def ac_sessione_pezzo(self, dati: dict) -> str:
+        """Dichiara un pezzo cifrato (numero, peso, impronta, anello della catena, firma). Ritorna `ok` o `gia_presente`."""
+        corpo = {k: dati[k] for k in ("sessione", "numero", "byte", "sha256", "catena", "firma")}
+        assert all(re.fullmatch(r"[0-9a-f]{64}", corpo[k]) for k in ("sha256", "catena", "firma")), corpo
+        return str(self._chiama("POST", "/api/ac/sessione-reg/pezzo", corpo={k: (self._numero(v) if k in ("sessione", "numero", "byte") else v) for k, v in corpo.items()}).get("esito"))
+
+    def ac_sessione_destinazione(self, sessione: int, numero: int) -> dict:
+        """Dove caricare un pezzo già dichiarato: `{url, intestazioni}` (PUT a tempo sul nostro server)."""
+        r = self._chiama("POST", "/api/ac/sessione-reg/destinazione", corpo={"sessione": self._numero(sessione), "numero": self._numero(numero)})
+        url = r.get("url")
+        if isinstance(url, str) and url.startswith("/"):
+            url = self.base + url
+        return {"url": self._url_firmato(url), "intestazioni": {}}
+
+    def ac_sessione_chiudi(self, sessione: int) -> dict:
+        """Fine della sessione: parte la finestra di revisione del torneo."""
+        return self._chiama("POST", "/api/ac/sessione-reg/chiudi", corpo={"sessione": self._numero(sessione)})
+
     @staticmethod
     def _url_firmato(url) -> str:
         parti = urllib.parse.urlsplit(url if isinstance(url, str) else "")

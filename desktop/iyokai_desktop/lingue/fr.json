@@ -622,5 +622,15 @@
   "err_pacchetto_non_valido": "Le paquet de l'anticheat n'est pas valide : je l'ai ignoré.",
   "err_pacchetto_firma_non_valida": "La signature du paquet de l'anticheat n'est pas valide : je ne l'ai pas installé.",
   "err_pacchetto_torneo_diverso": "Le paquet n'est pas de ce tournoi : je ne l'ai pas installé.",
-  "err_overlay_rifiutato": "Le service iYokai AC n'a pas accepté la liste des fenêtres : je réessaierai au prochain tour."
+  "err_overlay_rifiutato": "Le service iYokai AC n'a pas accepté la liste des fenêtres : je réessaierai au prochain tour.",
+  "err_ac_sessione_chiusa": "L'enregistrement de la session de ce tournoi est fermé.",
+  "err_ac_sessione_assente": "Cette session d'enregistrement n'existe pas.",
+  "err_ac_sessione_tetto": "L'enregistrement a atteint la limite d'espace du tournoi.",
+  "err_ac_sessione_ordine": "Un morceau de l'enregistrement n'est pas arrivé dans l'ordre : réessaie dans un instant.",
+  "err_ac_sessione_catena": "Un morceau de l'enregistrement ne se rattache pas aux précédents.",
+  "err_ac_sessione_firma": "La signature d'un morceau de l'enregistrement n'est pas valide.",
+  "err_ac_sessione_non_valida": "Données d'enregistrement non valides.",
+  "err_pezzo_non_valido": "Un morceau de l'enregistrement est illisible.",
+  "err_pezzo_troppo_grande": "Un morceau de l'enregistrement est trop gros.",
+  "err_sessione_chiusa": "L'enregistrement de cette session est déjà fermé."
 }

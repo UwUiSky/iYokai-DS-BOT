@@ -622,5 +622,15 @@
   "err_pacchetto_non_valido": "Пакет античиту недійсний: я його проігнорував.",
   "err_pacchetto_firma_non_valida": "Підпис пакета античиту недійсний: я його не встановлював.",
   "err_pacchetto_torneo_diverso": "Цей пакет не для цього турніру: я його не встановлював.",
-  "err_overlay_rifiutato": "Служба iYokai AC не прийняла список вікон: спробую знову в наступному циклі."
+  "err_overlay_rifiutato": "Служба iYokai AC не прийняла список вікон: спробую знову в наступному циклі.",
+  "err_ac_sessione_chiusa": "Запис сеансу цього турніру закрито.",
+  "err_ac_sessione_assente": "Такого сеансу запису немає.",
+  "err_ac_sessione_tetto": "Запис досяг ліміту місця турніру.",
+  "err_ac_sessione_ordine": "Фрагмент запису прийшов не по порядку: повтори трохи згодом.",
+  "err_ac_sessione_catena": "Фрагмент запису не стикується з попередніми.",
+  "err_ac_sessione_firma": "Підпис фрагмента запису недійсний.",
+  "err_ac_sessione_non_valida": "Недійсні дані запису.",
+  "err_pezzo_non_valido": "Фрагмент запису не вдається прочитати.",
+  "err_pezzo_troppo_grande": "Фрагмент запису завеликий.",
+  "err_sessione_chiusa": "Запис цього сеансу вже закрито."
 }

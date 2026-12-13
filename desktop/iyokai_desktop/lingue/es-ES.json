@@ -622,5 +622,15 @@
   "err_pacchetto_non_valido": "El paquete del anticheat no es válido: lo he ignorado.",
   "err_pacchetto_firma_non_valida": "La firma del paquete del anticheat no es válida: no lo he instalado.",
   "err_pacchetto_torneo_diverso": "El paquete no es de este torneo: no lo he instalado.",
-  "err_overlay_rifiutato": "El servicio iYokai AC no aceptó la lista de ventanas: lo intentaré de nuevo en la próxima ronda."
+  "err_overlay_rifiutato": "El servicio iYokai AC no aceptó la lista de ventanas: lo intentaré de nuevo en la próxima ronda.",
+  "err_ac_sessione_chiusa": "La grabación de la sesión de este torneo está cerrada.",
+  "err_ac_sessione_assente": "Esta sesión de grabación no existe.",
+  "err_ac_sessione_tetto": "La grabación alcanzó el límite de espacio del torneo.",
+  "err_ac_sessione_ordine": "Una pieza de la grabación no llegó en orden: inténtalo de nuevo en un momento.",
+  "err_ac_sessione_catena": "Una pieza de la grabación no encaja con las anteriores.",
+  "err_ac_sessione_firma": "La firma de una pieza de la grabación no es válida.",
+  "err_ac_sessione_non_valida": "Datos de la grabación no válidos.",
+  "err_pezzo_non_valido": "Una pieza de la grabación no se puede leer.",
+  "err_pezzo_troppo_grande": "Una pieza de la grabación es demasiado grande.",
+  "err_sessione_chiusa": "La grabación de esta sesión ya está cerrada."
 }

@@ -622,5 +622,15 @@
   "err_pacchetto_non_valido": "Il pacchetto dell'anticheat non è valido: l'ho ignorato.",
   "err_pacchetto_firma_non_valida": "La firma del pacchetto dell'anticheat non è valida: non l'ho installato.",
   "err_pacchetto_torneo_diverso": "Il pacchetto non è di questo torneo: non l'ho installato.",
-  "err_overlay_rifiutato": "Il servizio iYokai AC non ha accettato l'elenco delle finestre: lo riproverò al prossimo giro."
+  "err_overlay_rifiutato": "Il servizio iYokai AC non ha accettato l'elenco delle finestre: lo riproverò al prossimo giro.",
+  "err_ac_sessione_chiusa": "La registrazione della sessione di questo torneo è chiusa.",
+  "err_ac_sessione_assente": "Questa sessione di registrazione non esiste.",
+  "err_ac_sessione_tetto": "La registrazione ha raggiunto il limite di spazio del torneo.",
+  "err_ac_sessione_ordine": "Un pezzo della registrazione non è arrivato in ordine: riprova tra poco.",
+  "err_ac_sessione_catena": "Un pezzo della registrazione non si aggancia ai precedenti.",
+  "err_ac_sessione_firma": "La firma di un pezzo della registrazione non è valida.",
+  "err_ac_sessione_non_valida": "Dati della registrazione non validi.",
+  "err_pezzo_non_valido": "Un pezzo della registrazione non si può leggere.",
+  "err_pezzo_troppo_grande": "Un pezzo della registrazione è troppo grande.",
+  "err_sessione_chiusa": "La registrazione di questa sessione è già chiusa."
 }
