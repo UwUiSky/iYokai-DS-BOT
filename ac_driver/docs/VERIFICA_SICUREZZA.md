@@ -232,3 +232,11 @@ valore «letto» ma impossibile è un problema da aprire con il suo test.
       lettura della tabella degli handle sotto 1 secondo e senza picchi di memoria oltre 100 MB.
 - [ ] Fuori dal torneo il campionatore non guarda finestre né handle (`fuori_torneo`).
 
+
+## 10. Prove delle voci AC4 (D187-D190, D194): da fare su Windows
+
+### 10.1 Variante nel rapporto (D172)
+
+- [ ] Il rapporto ha `driver.variante` di 64 cifre esadecimali; cambiando un byte di `System32\drivers\iyac.sys` o del
+      file del servizio la variante cambia; senza uno dei due file è `null`.
+- [ ] Registrata la variante con `aggiungi_variante` nel torneo, il rapporto è accettato; con un'altra variante il server risponde 409.

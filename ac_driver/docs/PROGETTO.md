@@ -309,6 +309,6 @@ Uscita in `ac_driver/out/Release/`. Il driver è linkato con `/INTEGRITYCHECK` (
 - Modulo AC nel Desktop: fatto il client della pipe (`desktop/iyokai_desktop/ac_avvio.py`: AVVIO, RIAVVIO, SONDE, GIOCO, RAPPORTO e invio
   a `POST /api/ac/rapporto`); manca il collegamento alla pagina Tornei e l'invio dell'elenco firmato. Lato bot (AC2): campi del rapporto
   controllati, punteggio di rischio, avvisi, varianti per torneo; manca la verifica di firma, chiave e nonce del server
-  (`strumenti/verifica_rapporto.py` è il modello) e il campo `driver.variante` scritto dal servizio.
+  (`strumenti/verifica_rapporto.py` è il modello) e il campo `driver.variante` (fatto: il servizio lo scrive, SHA-256 di iyac.sys e del servizio).
 - Database lato server delle impronte firmware per modello di scheda madre.
 - Prove nella VM e verifica di sicurezza esterna (VERIFICA_SICUREZZA.md) **prima** della firma di produzione.

@@ -11,7 +11,12 @@ Previsione: voci 1-5 in questo giro. SDK in `/home/user/android-sdk` (cmdline-to
 - Voce 5 fatta: `android/README.md` (SDK, comandi, collegamento, rilascio con `keytool` e `keystore.properties` fuori dal repository), release minificata (R8) 1,2 MB; provata la firma con una chiave usa-e-getta (apksigner ok, chiave e file tolti). Senza `keystore.properties` esce `app-release-unsigned.apk`. `lint.checkReleaseBuilds=false` (il lint scarica troppo e dà 429: `lintDebug` mai riuscito qui). Docs: SPEC D.20, VERIFICA_LIVE «AN1» (AND-*), REGISTRO_RISOLTE (parziale #183).
 - Voce 4 (server) fatta: `desktop_logic.android_ammesso` + `AC_ANDROID_AMMESSE` (elenco di ciò che è AMMESSO: rotta `/api/ac/` nuova = chiusa ai telefoni), 403 `solo_windows` in `desktop_api.avvolto`, consenso Android solo modulo `tornei`, intestazione `X-Iyokai-Piattaforma: android` salta il controllo build (un token Windows che la manda: 403 `piattaforma_diversa`). Test `tests/test_desktop_android.py`.
 
+## AC4 (#179, ramo `feat/ac-residui`, copia `/home/user/wt-ac4`, solo `ac_driver/`)
+Previsione: voci 4, 2, 3 in questo giro (1 PCIe solo se resta tempo).
+- Voce 4 fatta: `rapporto.c` `IyacVariante` (SHA di iyac.sys + servizio), test `test_ac_variante.py`, VERIFICA_SICUREZZA §10.1.
+
 ## In corso
+AC4: prossima voce 2 (SMI_EN solo con base ACPI confermata da FADT, poi seconda sorgente di tempo, APERF/MPERF, SMBIOS tipo 0...), poi 3, poi 1.
 AN1: voci 1-5 fatte e pubblicate. Prossimo passo: prova su un telefono vero (VERIFICA_LIVE AND-*), chiave di rilascio vera, pubblicare l'APK dal sito (rotta di download come `/scarica/desktop`), dopo il merge `lintDebug` se Maven risponde, smoke da fare (`tests/test_desktop_android.py` e i test Desktop). Se l'owner vuole l'icona vera: `ic_sigillo.xml` è provvisoria.
 AC1 (`.claude/schede/AC1_driver_servizio.md`): 5 voci su 5 fatte e pubblicate. Prossimo passo: client della pipe `iyokai-ac` nel Desktop (`desktop/iyokai_desktop/ac_avvio.py`: AVVIO apri/chiudi, RIAVVIO ora/attesa/rimanda, SONDE accendi, GIOCO <pid>, RAPPORTO) con avviso «Riavvia ora»/5 minuti; poi le prove su Windows (VERIFICA_SICUREZZA 9.1-9.5) e lo smoke da fare.
 Ogni voce: codice C + test statici in `ac_driver/tests` + sezione in `docs/VERIFICA_SICUREZZA.md` §9 + riga in `PROGETTO.md` + commit + `git push -u origin feat/ac-disegno-2`.

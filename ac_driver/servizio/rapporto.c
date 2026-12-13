@@ -511,6 +511,21 @@ static void IyacScriviIntegrita(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *glob
     if (in.StrippedProcessOpens != 0 || in.StrippedThreadOpens != 0) IyacSegnale(global, "tentativi_sul_processo_ac");
 }
 
+/* Variante del programma (D172): SHA-256 di iyac.sys (System32\\drivers) e del file del servizio, uno dopo l'altro.
+ * Se uno dei due non si legge la variante manca (null) e il server la rifiuta nei tornei che le controllano. */
+static BOOL IyacVariante(BYTE out[32])
+{
+    WCHAR path[MAX_PATH + 32];
+    BYTE both[64];
+    UINT n = GetSystemDirectoryW(path, MAX_PATH);
+
+    if (n == 0 || n >= MAX_PATH || wcscat_s(path, ARRAYSIZE(path), L"\\drivers\\iyac.sys") != 0) return FALSE;
+    if (!IyacSha256File(path, both)) return FALSE;
+    n = GetModuleFileNameW(NULL, path, MAX_PATH);
+    if (n == 0 || n >= MAX_PATH || !IyacSha256File(path, both + 32)) return FALSE;
+    return IyacSha256(both, sizeof(both), out);
+}
+
 BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *nonceHex, IYAC_JSON *out)
 {
     IYAC_SEGNALI global;
@@ -535,6 +550,11 @@ BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *no
         IyacJsonStr(out, v, sizeof(v));
     }
     IyacJsonKey(out, "abi"); IyacJsonUInt(out, d->version.AbiVersion);
+    IyacJsonKey(out, "variante");
+    {
+        BYTE variante[32];
+        if (IyacVariante(variante)) IyacJsonHex(out, variante, 32); else IyacJsonNull(out);
+    }
     IyacJsonRaw(out, "}");
 
     IyacScriviSistema(out, d, &global);
