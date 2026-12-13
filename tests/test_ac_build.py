@@ -226,14 +226,17 @@ async def test_la_pulizia_vale_a_torneo_chiuso_toglie_la_chiave_e_conta_una_volt
     await prepara_sessione(t["id"], 11)
     await repo._pool.execute("UPDATE tornei SET stato = 'chiuso' WHERE id = $1", t["id"])
     copia = {"percorso": "D:\\giochi\\iyac.sys", "sha256": D0}
+    in_uso = {"percorso": "D:\\Users\\*\\a.bin", "sha256": D0}
     r = _pulizia([copia])
+    r["pulizia"]["copie_non_tolte"] = [in_uso]
     r["driver"]["variante"] = PREDEFINITA
     r["nonce"] = (await S.emetti_nonce(11))["nonce"]
     esito = await B.registra_pulizia(11, {"torneo": t["id"], "risposta": PC.risposta(r)})
-    assert esito["nuova"] and esito["esito"] == C.ESITO_COPIA and esito["copie_trovate"] == [copia]
+    attese = [{**copia, "tolta": True}, {**in_uso, "tolta": False}]
+    assert esito["nuova"] and esito["esito"] == C.ESITO_COPIA and esito["copie_trovate"] == attese and esito["copie_non_tolte"] == 1
     assert await repo.sessione_ac(t["id"], 11) is None    # la chiave del torneo non vale più
     riga = await repo._pool.fetchrow("SELECT * FROM ac_pulizie WHERE torneo_id = $1", t["id"])
-    assert json.loads(riga["copie_trovate"]) == [copia] and riga["file_rimossi"] == 7
+    assert json.loads(riga["copie_trovate"]) == attese and riga["file_rimossi"] == 7
     r["nonce"] = (await S.emetti_nonce(11))["nonce"]
     with pytest.raises(ErroreAC):   # chiave cancellata: un secondo rapporto non entra
         await B.registra_pulizia(11, {"torneo": t["id"], "risposta": PC.risposta(r)})

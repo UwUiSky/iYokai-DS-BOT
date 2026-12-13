@@ -115,24 +115,31 @@ def firma_ecdsa_valida(chiave_hex: str, testo: bytes, firma_hex: str) -> bool:
 
 def leggi_pulizia(rapporto: dict) -> dict | None:
     """
-    La sezione `pulizia` del rapporto finale, ripulita: `copie_trovate` (percorso e SHA-256, al massimo MAX_COPIE, le altre contate in
-    `copie_omesse`), `file_rimossi`, `al_riavvio`. None se manca o ha la forma storta.
+    La sezione `pulizia` del rapporto finale, ripulita: `copie_trovate` (percorso, SHA-256 e `tolta`: le `copie_non_tolte` del servizio,
+    in uso fuori dalle cartelle dell'AC, hanno `tolta` falso e lo staff le vede), al massimo MAX_COPIE, le altre contate in `copie_omesse`;
+    `file_rimossi`, `al_riavvio`. None se manca o ha la forma storta.
     """
     sezione = rapporto.get("pulizia") if isinstance(rapporto, dict) else None
     if not isinstance(sezione, dict):
         return None
-    copie, numeri = sezione.get("copie_trovate"), {}
+    numeri = {}
     for campo in ("file_rimossi", "al_riavvio"):
         valore = sezione.get(campo)
         if isinstance(valore, bool) or not isinstance(valore, int) or not 0 <= valore < 2**31:
             return None
         numeri[campo] = valore
-    if not isinstance(copie, list):
+    omesse = sezione.get("copie_omesse", 0)
+    if isinstance(omesse, bool) or not isinstance(omesse, int) or not 0 <= omesse < 2**31:
+        return None
+    copie, non_tolte = sezione.get("copie_trovate"), sezione.get("copie_non_tolte", [])
+    if not isinstance(copie, list) or not isinstance(non_tolte, list):
         return None
     pulite = []
-    for c in copie:
-        if not isinstance(c, dict) or not sha_valido(c.get("sha256")) or not isinstance(c.get("percorso"), str) \
-                or len(c["percorso"]) > MAX_PERCORSO or not _PERCORSO.fullmatch(c["percorso"]):
-            return None
-        pulite.append({"percorso": c["percorso"], "sha256": c["sha256"]})
-    return {"copie_trovate": pulite[:MAX_COPIE], "copie_omesse": max(0, len(pulite) - MAX_COPIE), **numeri}
+    for elenco, tolta in ((copie, True), (non_tolte, False)):
+        for c in elenco:
+            if not isinstance(c, dict) or not sha_valido(c.get("sha256")) or not isinstance(c.get("percorso"), str) \
+                    or len(c["percorso"]) > MAX_PERCORSO or not _PERCORSO.fullmatch(c["percorso"]):
+                return None
+            pulite.append({"percorso": c["percorso"], "sha256": c["sha256"], "tolta": tolta})
+    return {"copie_trovate": pulite[:MAX_COPIE], "copie_omesse": omesse + max(0, len(pulite) - MAX_COPIE),
+            "copie_non_tolte": sum(1 for c in pulite if not c["tolta"]), **numeri}

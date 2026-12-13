@@ -3,8 +3,11 @@
  * ============================
  * Comando PULIZIA (D197): a fine torneo toglie tutto. Ferma e cancella driver e servizio (SCM), cancella i file, la chiave
  * HKLM\SOFTWARE\iYokai\AC e la chiave del torneo; cerca sui dischi fissi copie dei file dell'AC (per impronta delle build e per il
- * segno dell'avviso nel file PE), le cancella e le mette nel rapporto finale firmato (`copie_trovate`). Un file in uso si cancella
- * al prossimo riavvio (MoveFileEx con MOVEFILE_DELAY_UNTIL_REBOOT). La ricerca ha un tetto di tempo e non segue giunzioni né link.
+ * segno dell'avviso nel file PE), le cancella e le mette nel rapporto finale firmato (`copie_trovate`). Il servizio è SYSTEM: ogni file
+ * si controlla e si cancella con UN SOLO handle aperto senza seguire reparse point e col percorso finale uguale a quello visitato
+ * (niente corse con una giunzione messa dopo il controllo). Una copia in uso fuori dalle nostre cartelle va in `copie_non_tolte`
+ * (la vede lo staff), mai al riavvio; MOVEFILE_DELAY_UNTIL_REBOOT solo per i file installati, in cartelle solo per amministratori.
+ * La ricerca ha un tetto di tempo e non segue giunzioni né link.
  * Funzioni coperte: SPEC D.18 (#179, D197)
  */
 #include "iyac_servizio.h"
@@ -22,8 +25,10 @@ typedef struct _IYAC_PUL {
     WCHAR proprioDriver[MAX_PATH + 32];
     ULONGLONG scadenza;
     BOOL tempoScaduto;
-    IYAC_JSON copie;
+    IYAC_JSON copie;           /* copie cancellate */
     unsigned nCopie;
+    IYAC_JSON nonTolte;        /* copie in uso o non cancellabili: solo nel rapporto, mai programmate al riavvio */
+    unsigned nNonTolte;
     unsigned omesse;
     unsigned fileRimossi;
     unsigned alRiavvio;
@@ -59,42 +64,94 @@ static BOOL IyacPulLeggi(const char *arg, size_t len, char nonce[IYAC_NONCE_HEX_
     return TRUE;
 }
 
-static BOOL IyacPulSha(const WCHAR *path, BYTE out[32])
+/* ---- un solo handle per file (niente corse tra il controllo e la cancellazione: il servizio è SYSTEM) ---- */
+
+#ifndef FILE_DISPOSITION_FLAG_DELETE
+#define FILE_DISPOSITION_FLAG_DELETE 0x00000001
+#define FILE_DISPOSITION_FLAG_POSIX_SEMANTICS 0x00000002
+#endif
+#ifndef FILE_DISPOSITION_FLAG_IGNORE_READONLY_ATTRIBUTE
+#define FILE_DISPOSITION_FLAG_IGNORE_READONLY_ATTRIBUTE 0x00000010
+#endif
+typedef struct _IYAC_PUL_DISPOSIZIONE_EX { ULONG Flags; } IYAC_PUL_DISPOSIZIONE_EX;
+#define IYAC_PUL_FILE_DISPOSITION_INFO_EX ((FILE_INFO_BY_HANDLE_CLASS)21)   /* FileDispositionInfoEx (Windows 10 1607+) */
+
+/* Il percorso finale dell'handle (senza \\?\) deve essere quello visitato: una cartella del percorso cambiata in giunzione o link
+ * dopo la visita porta altrove e il file non si tocca. */
+static BOOL IyacPulStessoPercorso(HANDLE h, const WCHAR *path)
 {
-    HANDLE f = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING,
-                           FILE_FLAG_SEQUENTIAL_SCAN | FILE_FLAG_OPEN_REPARSE_POINT, NULL);
-    BCRYPT_HASH_HANDLE h = NULL;
+    WCHAR finale[IYAC_PUL_PERCORSO_MAX + 8];
+    const WCHAR *f = finale;
+    DWORD n = GetFinalPathNameByHandleW(h, finale, ARRAYSIZE(finale), FILE_NAME_NORMALIZED | VOLUME_NAME_DOS);
+
+    if (n == 0 || n >= ARRAYSIZE(finale)) return FALSE;
+    if (wcsncmp(f, L"\\\\?\\UNC\\", 8) == 0) return FALSE;   /* mai condivisioni di rete */
+    if (wcsncmp(f, L"\\\\?\\", 4) == 0) f += 4;
+    if (wcsncmp(path, L"\\\\?\\", 4) == 0) path += 4;
+    return _wcsicmp(f, path) == 0;
+}
+
+/* Apre il file per leggerlo e cancellarlo con lo stesso handle. `inUso`: un altro lo tiene aperto (si riapre solo per leggere). */
+static HANDLE IyacPulApri(const WCHAR *path, BOOL soloLettura)
+{
+    FILE_ATTRIBUTE_TAG_INFO tag;
+    HANDLE h = CreateFileW(path, soloLettura ? GENERIC_READ : (GENERIC_READ | DELETE),
+                           soloLettura ? (FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE) : FILE_SHARE_READ, NULL, OPEN_EXISTING,
+                           FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_SEQUENTIAL_SCAN, NULL);
+
+    if (h == INVALID_HANDLE_VALUE) return INVALID_HANDLE_VALUE;
+    if (!GetFileInformationByHandleEx(h, FileAttributeTagInfo, &tag, sizeof(tag)) ||
+        (tag.FileAttributes & (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DIRECTORY)) != 0 || !IyacPulStessoPercorso(h, path)) {
+        CloseHandle(h);
+        SetLastError(ERROR_ACCESS_DENIED);
+        return INVALID_HANDLE_VALUE;
+    }
+    return h;
+}
+
+static BOOL IyacPulShaH(HANDLE h, BYTE out[32])
+{
+    BCRYPT_HASH_HANDLE hash = NULL;
     BYTE *buf;
     DWORD got = 0;
     BOOL ok = FALSE;
+    LARGE_INTEGER zero;
 
-    if (f == INVALID_HANDLE_VALUE) return FALSE;
+    zero.QuadPart = 0;
+    if (!SetFilePointerEx(h, zero, NULL, FILE_BEGIN)) return FALSE;
     buf = (BYTE *)HeapAlloc(GetProcessHeap(), 0, 1024u * 1024u);
-    if (buf != NULL && BCRYPT_SUCCESS(BCryptCreateHash(BCRYPT_SHA256_ALG_HANDLE, &h, NULL, 0, NULL, 0, 0))) {
+    if (buf != NULL && BCRYPT_SUCCESS(BCryptCreateHash(BCRYPT_SHA256_ALG_HANDLE, &hash, NULL, 0, NULL, 0, 0))) {
         ok = TRUE;
-        while (ReadFile(f, buf, 1024u * 1024u, &got, NULL) && got > 0) {
-            if (!BCRYPT_SUCCESS(BCryptHashData(h, buf, got, 0))) { ok = FALSE; break; }
+        while (ReadFile(h, buf, 1024u * 1024u, &got, NULL) && got > 0) {
+            if (!BCRYPT_SUCCESS(BCryptHashData(hash, buf, got, 0))) { ok = FALSE; break; }
         }
-        ok = ok && BCRYPT_SUCCESS(BCryptFinishHash(h, out, 32, 0));
-        BCryptDestroyHash(h);
+        ok = ok && BCRYPT_SUCCESS(BCryptFinishHash(hash, out, 32, 0));
+        BCryptDestroyHash(hash);
     }
     if (buf != NULL) HeapFree(GetProcessHeap(), 0, buf);
-    CloseHandle(f);
     return ok;
 }
 
-/* 0 = non è un PE, 1 = PE senza avviso, 2 = PE con la sezione dell'avviso. Si leggono solo i primi 4 KB. */
-static int IyacPulPe(const WCHAR *path)
+static BOOL IyacPulSha(const WCHAR *path, BYTE out[32])
+{
+    HANDLE h = IyacPulApri(path, TRUE);
+    BOOL ok;
+    if (h == INVALID_HANDLE_VALUE) return FALSE;
+    ok = IyacPulShaH(h, out);
+    CloseHandle(h);
+    return ok;
+}
+
+/* 0 = non è un PE, 1 = PE senza avviso, 2 = PE con la sezione dell'avviso. Si leggono solo i primi 4 KB, dall'handle. */
+static int IyacPulPeH(HANDLE h)
 {
     BYTE testa[IYAC_PUL_TESTA];
     DWORD got = 0, pe, tabella;
     WORD sezioni, opz, i;
-    HANDLE f = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING,
-                           FILE_FLAG_OPEN_REPARSE_POINT, NULL);
+    LARGE_INTEGER zero;
 
-    if (f == INVALID_HANDLE_VALUE) return 0;
-    if (!ReadFile(f, testa, sizeof(testa), &got, NULL)) got = 0;
-    CloseHandle(f);
+    zero.QuadPart = 0;
+    if (!SetFilePointerEx(h, zero, NULL, FILE_BEGIN) || !ReadFile(h, testa, sizeof(testa), &got, NULL)) got = 0;
     if (got < 0x40 || testa[0] != 'M' || testa[1] != 'Z') return 0;
     pe = *(const DWORD *)(testa + 0x3C);
     if (pe > got - 24 || memcmp(testa + pe, "PE\0\0", 4) != 0) return 0;
@@ -129,47 +186,81 @@ static BOOL IyacPulPercorso(const WCHAR *path, char *out, size_t outCap)
     return WideCharToMultiByte(CP_UTF8, 0, m, -1, out, (int)outCap, NULL, NULL) > 0;
 }
 
-/* Cancella ora, o al prossimo riavvio se il file è in uso. */
-static void IyacPulCancella(IYAC_PUL *p, const WCHAR *path)
+/* Cancella il file aperto dall'handle (non dal percorso): POSIX, il nome sparisce subito anche se altri lo leggono. */
+static BOOL IyacPulCancellaH(HANDLE h)
 {
-    SetFileAttributesW(path, FILE_ATTRIBUTE_NORMAL);
-    if (DeleteFileW(path)) {
-        p->fileRimossi++;
-    } else if (GetLastError() != ERROR_FILE_NOT_FOUND && MoveFileExW(path, NULL, MOVEFILE_DELAY_UNTIL_REBOOT)) {
-        p->alRiavvio++;
+    IYAC_PUL_DISPOSIZIONE_EX ex;
+    FILE_DISPOSITION_INFO vecchia;
+
+    ex.Flags = FILE_DISPOSITION_FLAG_DELETE | FILE_DISPOSITION_FLAG_POSIX_SEMANTICS | FILE_DISPOSITION_FLAG_IGNORE_READONLY_ATTRIBUTE;
+    if (SetFileInformationByHandle(h, IYAC_PUL_FILE_DISPOSITION_INFO_EX, &ex, sizeof(ex))) return TRUE;
+    vecchia.DeleteFile = TRUE;   /* Windows più vecchi: cancellazione alla chiusura dell'handle */
+    return SetFileInformationByHandle(h, FileDispositionInfo, &vecchia, sizeof(vecchia));
+}
+
+/* Un file nostro installato (cartelle solo per amministratori): con l'handle, o al riavvio se è in uso (il servizio stesso). */
+static void IyacPulCancellaNostro(IYAC_PUL *p, const WCHAR *path)
+{
+    HANDLE h = IyacPulApri(path, FALSE);
+    if (h != INVALID_HANDLE_VALUE) {
+        BOOL ok = IyacPulCancellaH(h);
+        CloseHandle(h);
+        if (ok) { p->fileRimossi++; return; }
+    } else if (GetLastError() == ERROR_FILE_NOT_FOUND || GetLastError() == ERROR_PATH_NOT_FOUND) {
+        return;
+    }
+    if (MoveFileExW(path, NULL, MOVEFILE_DELAY_UNTIL_REBOOT)) p->alRiavvio++;   /* solo qui: System32\drivers e Programmi */
+}
+
+static void IyacPulAggiungi(IYAC_JSON *j, unsigned *n, const WCHAR *path, const BYTE sha[32], unsigned *omesse)
+{
+    char percorso[IYAC_PUL_PERCORSO_RAPP * 4 + 8];
+    if (*n < IYAC_PULIZIA_COPIE_MAX && j->len + 2048u < j->cap && IyacPulPercorso(path, percorso, sizeof(percorso))) {
+        IyacJsonItem(j);
+        IyacJsonRaw(j, "{");
+        IyacJsonKey(j, "percorso"); IyacJsonStr(j, percorso, sizeof(percorso));
+        IyacJsonKey(j, "sha256"); IyacJsonHex(j, sha, 32);
+        IyacJsonRaw(j, "}");
+        (*n)++;
+    } else {
+        (*omesse)++;
     }
 }
 
+/* Una copia trovata sul disco: tutto sullo stesso handle. In uso altrove: solo nel rapporto (copie_non_tolte), mai al riavvio. */
 static void IyacPulFile(IYAC_PUL *p, const WCHAR *path, const WIN32_FIND_DATAW *fd)
 {
     ULONGLONG size = ((ULONGLONG)fd->nFileSizeHigh << 32) | fd->nFileSizeLow;
     BYTE sha[32];
-    BOOL nostro = FALSE;
+    BOOL nostro, inUso = FALSE;
     unsigned i;
     int pe;
-    char percorso[IYAC_PUL_PERCORSO_RAPP * 4 + 8];
+    HANDLE h;
+    LARGE_INTEGER dim;
 
     if (size < 0x40 || size > IYAC_PULIZIA_FILE_MAX_BYTES) return;
     if (_wcsicmp(path, p->proprioExe) == 0 || _wcsicmp(path, p->proprioDriver) == 0) return;
-    pe = IyacPulPe(path);
+    h = IyacPulApri(path, FALSE);
+    if (h == INVALID_HANDLE_VALUE && GetLastError() == ERROR_SHARING_VIOLATION) {
+        inUso = TRUE;
+        h = IyacPulApri(path, TRUE);
+    }
+    if (h == INVALID_HANDLE_VALUE) return;
+    if (!GetFileSizeEx(h, &dim) || dim.QuadPart < 0x40 || (ULONGLONG)dim.QuadPart > IYAC_PULIZIA_FILE_MAX_BYTES) { CloseHandle(h); return; }
+    pe = IyacPulPeH(h);
     /* Impronta solo dove serve: PE con l'avviso, o PE col nome dei nostri file (le build vecchie senza avviso). */
-    if (pe == 0 || (pe == 1 && _wcsnicmp(fd->cFileName, L"iyac", 4) != 0)) return;
-    if (!IyacPulSha(path, sha)) return;
+    if (pe == 0 || (pe == 1 && _wcsnicmp(fd->cFileName, L"iyac", 4) != 0) || !IyacPulShaH(h, sha)) { CloseHandle(h); return; }
     nostro = (pe == 2);
     for (i = 0; i < p->nSha && !nostro; i++) nostro = memcmp(sha, p->sha[i], 32) == 0;
-    if (!nostro) return;
+    if (!nostro) { CloseHandle(h); return; }
 
-    if (p->nCopie < IYAC_PULIZIA_COPIE_MAX && p->copie.len + 2048u < p->copie.cap && IyacPulPercorso(path, percorso, sizeof(percorso))) {
-        IyacJsonItem(&p->copie);
-        IyacJsonRaw(&p->copie, "{");
-        IyacJsonKey(&p->copie, "percorso"); IyacJsonStr(&p->copie, percorso, sizeof(percorso));
-        IyacJsonKey(&p->copie, "sha256"); IyacJsonHex(&p->copie, sha, 32);
-        IyacJsonRaw(&p->copie, "}");
-        p->nCopie++;
+    if (!inUso && IyacPulCancellaH(h)) {
+        IyacPulAggiungi(&p->copie, &p->nCopie, path, sha, &p->omesse);
+        p->fileRimossi++;
     } else {
-        p->omesse++;
+        IyacPulAggiungi(&p->nonTolte, &p->nNonTolte, path, sha, &p->omesse);   /* lo staff lo vede; niente al riavvio */
     }
-    IyacPulCancella(p, path);
+    CloseHandle(h);
 }
 
 /* Visita di un disco con una pila esplicita: niente ricorsione, niente giunzioni né link simbolici. */
@@ -259,7 +350,7 @@ static void IyacPulServizio(const WCHAR *nome, BOOL ferma)
     CloseServiceHandle(scm);
 }
 
-/* I file installati: il driver, il servizio e la sua cartella (dati compresi). */
+/* I file installati: il driver, il servizio e la sua cartella (dati compresi). Cartelle solo per amministratori (installa.ps1). */
 static void IyacPulInstallati(IYAC_PUL *p)
 {
     WCHAR cartella[MAX_PATH], cerca[MAX_PATH + 16], pieno[MAX_PATH + MAX_PATH], dati[MAX_PATH + 8];
@@ -268,7 +359,7 @@ static void IyacPulInstallati(IYAC_PUL *p)
     HANDLE h;
     unsigned giro;
 
-    IyacPulCancella(p, p->proprioDriver);
+    if (p->proprioDriver[0] != L'\0') IyacPulCancellaNostro(p, p->proprioDriver);
     wcscpy_s(cartella, ARRAYSIZE(cartella), p->proprioExe);
     taglio = wcsrchr(cartella, L'\\');
     if (taglio == NULL) return;
@@ -277,17 +368,19 @@ static void IyacPulInstallati(IYAC_PUL *p)
     /* Prima i file di dati, poi la cartella principale: una cartella si toglie solo vuota. */
     for (giro = 0; giro < 2; giro++) {
         const WCHAR *qui = giro == 0 ? dati : cartella;
+        DWORD attributi = GetFileAttributesW(qui);
+        if (attributi == INVALID_FILE_ATTRIBUTES || (attributi & FILE_ATTRIBUTE_REPARSE_POINT) != 0) continue;   /* mai attraverso una giunzione */
         if (swprintf_s(cerca, ARRAYSIZE(cerca), L"%s\\*", qui) < 0) continue;
         h = FindFirstFileExW(cerca, FindExInfoBasic, &fd, FindExSearchNameMatch, NULL, 0);
         if (h != INVALID_HANDLE_VALUE) {
             do {
                 if (fd.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) continue;
-                if (swprintf_s(pieno, ARRAYSIZE(pieno), L"%s\\%s", qui, fd.cFileName) >= 0) IyacPulCancella(p, pieno);
+                if (swprintf_s(pieno, ARRAYSIZE(pieno), L"%s\\%s", qui, fd.cFileName) >= 0) IyacPulCancellaNostro(p, pieno);
             } while (FindNextFileW(h, &fd));
             FindClose(h);
         }
         if (!RemoveDirectoryW(qui) && GetLastError() != ERROR_FILE_NOT_FOUND && GetLastError() != ERROR_PATH_NOT_FOUND) {
-            MoveFileExW(qui, NULL, MOVEFILE_DELAY_UNTIL_REBOOT);
+            MoveFileExW(qui, NULL, MOVEFILE_DELAY_UNTIL_REBOOT);   /* la nostra cartella in Programmi, vuota al riavvio */
         }
     }
 }
@@ -298,6 +391,10 @@ static void IyacPulSezione(IYAC_JSON *out, IYAC_PUL *p)
     IyacJsonKey(out, "copie_trovate");
     IyacJsonRaw(out, "[");
     if (p->copie.len > 0) IyacJsonRaw(out, p->copie.data);
+    IyacJsonRaw(out, "]");
+    IyacJsonKey(out, "copie_non_tolte");
+    IyacJsonRaw(out, "[");
+    if (p->nonTolte.len > 0) IyacJsonRaw(out, p->nonTolte.data);
     IyacJsonRaw(out, "]");
     IyacJsonKey(out, "copie_omesse"); IyacJsonUInt(out, p->omesse);
     IyacJsonKey(out, "file_rimossi"); IyacJsonUInt(out, p->fileRimossi);
@@ -346,7 +443,7 @@ BOOL IyacPuliziaComando(IYAC_CONTESTO *c, const char *arg, size_t len, IYAC_JSON
 
     /* 3. File installati, poi le copie sui dischi. */
     IyacPulInstallati(p);
-    if (IyacJsonInit(&p->copie, IYAC_PUL_COPIE_CAP)) {
+    if (IyacJsonInit(&p->copie, IYAC_PUL_COPIE_CAP / 2u) && IyacJsonInit(&p->nonTolte, IYAC_PUL_COPIE_CAP / 2u)) {
         p->scadenza = GetTickCount64() + IYAC_PULIZIA_TEMPO_MS;
         IyacPulDischi(p);
     }
@@ -381,6 +478,7 @@ BOOL IyacPuliziaComando(IYAC_CONTESTO *c, const char *arg, size_t len, IYAC_JSON
     }
     if (report.data != NULL) IyacJsonFree(&report);
     IyacJsonFree(&p->copie);
+    IyacJsonFree(&p->nonTolte);
     SecureZeroMemory(p, sizeof(*p));
     HeapFree(GetProcessHeap(), 0, p);
     IyacFirmaChiudi(&c->firma);

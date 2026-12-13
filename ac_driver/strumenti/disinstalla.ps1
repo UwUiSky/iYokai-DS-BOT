@@ -4,7 +4,9 @@
   Toglie iYokai AC a mano, come il comando PULIZIA del servizio (D197): ferma e cancella i due servizi, toglie i file,
   la chiave HKLM\SOFTWARE\iYokai\AC e la vecchia chiave fissa di firma; cerca sui dischi fissi copie dei file dell'AC
   (nome iyac* o sezione .iyavv dell'avviso nei file .exe/.sys/.dll fino a 64 MB), senza seguire giunzioni, con un tetto
-  di tempo, e le cancella. I file in uso si tolgono al prossimo riavvio. La chiave del torneo non sta mai su disco.
+  di tempo, e le ELENCA soltanto: cancellare per percorso, da amministratore, file in cartelle scrivibili dagli utenti si
+  presta a farsi cancellare altro con una giunzione (la pulizia del servizio lo fa con un solo handle). Al riavvio si
+  programmano solo i file installati, in cartelle solo per amministratori. La chiave del torneo non sta mai su disco.
   Funzioni coperte: SPEC D.18, D165, D197.
 
   Uso (PowerShell da amministratore):  .\disinstalla.ps1 [-Minuti 2] [-SenzaRicerca]
@@ -104,13 +106,13 @@ if (-not $SenzaRicerca) {
                 if (-not $nostro -and $nome.StartsWith('iyac')) {
                     $nostro = $sha.ContainsKey((Get-FileHash -LiteralPath $voce -Algorithm SHA256).Hash)
                 }
-                if ($nostro) { $copie += $voce; Remove-IyacFile $voce }
+                if ($nostro) { $copie += $voce }   # solo elencate: cancellarle per percorso da amministratore non è sicuro
             }
         } catch { continue }
     }
     if ((Get-Date) -ge $fine) { Write-Warning "Tempo finito: la ricerca delle copie non ha visto tutti i dischi." }
 }
 
-foreach ($c in $copie) { Write-Host "Copia tolta: $c" }
+foreach ($c in $copie) { Write-Host "Copia trovata (controllala e cancellala a mano): $c" }
 Write-Host "iYokai AC rimosso. File tolti: $rimossi; al prossimo riavvio: $alRiavvio; copie trovate: $($copie.Count)."
 Write-Host "Riavvia il PC per finire la pulizia."

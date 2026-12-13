@@ -24,7 +24,7 @@ Il client è trasparente: indicatore a schermo, solo durante un match registrato
 | `POST /api/ac/sessione` | `{torneo, sfida, chiave, fornitore, build, firma_build}` (dalla risposta di `SESSIONE`; `sfida` è il `nonce`) | `{sessione: "registrata", rinnova_tra}`. Sfida usata o scaduta: `400 ac_sessione_non_valida`. Build di un altro torneo, di un altro giocatore, vecchia, sconosciuta o firma sbagliata: `409 ac_manomissione`. Driver ritirato: `409 ac_variante_ritirata` (scaricare di nuovo) |
 | `GET /api/ac/domanda?torneo=N` | una volta al minuto | `{domanda: {id, sfida, entro_ms}}` oppure `{domanda: null, tra}`. Senza sessione: `409 ac_sessione_assente` |
 | `POST /api/ac/domanda` | `{id, firma}` (firma di `DOMANDA <torneo> <sfida>`) | `{esito: giusta\|tardiva, ms}`; firma sbagliata o seconda tardiva: `409 ac_manomissione` |
-| `POST /api/ac/pulizia` | `{torneo, risposta}` (le 4 righe di `PULIZIA`) | `{pulizia: "registrata", copie_trovate}`. Vale anche a torneo chiuso. Con copie: avviso allo staff (`copia_trovata`, nessuna esclusione) |
+| `POST /api/ac/pulizia` | `{torneo, risposta}` (le 4 righe di `PULIZIA`) | `{pulizia: "registrata", copie_trovate}`. Vale anche a torneo chiuso. La sezione `pulizia` porta `copie_trovate` (cancellate) e `copie_non_tolte` (in uso, lasciate: il servizio non programma cancellazioni fuori dalle sue cartelle). Con copie: avviso allo staff (`copia_trovata`, nessuna esclusione) |
 
 Rapporti: oltre alla firma, `driver.variante` deve essere quella della build della sessione (altrimenti `409 ac_manomissione`); una build
 non ricambiata da più di 5 ore dà `409 ac_build_scaduta` (scaricare e reinstallare). Manomissione: `core/ac_controllo.esito_manomissione`

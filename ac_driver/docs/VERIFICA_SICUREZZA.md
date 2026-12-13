@@ -317,7 +317,30 @@ un inventario vuoto o falso con una forma valida. Sono segnali deboli, mai prova
       volta il torneo esclude il giocatore e la squadra con «tentata manomissione dell'anticheat».
 - [ ] Ricambio: dopo 4 ore il Desktop scarica il pacchetto nuovo, reinstalla il servizio e rifà `SESSIONE`; i rapporti continuano.
 
-### 11.2 Limiti onesti (da dire all'owner e ai giocatori)
+### 11.2 Minaccia: cancellazione arbitraria come SYSTEM durante la pulizia
+
+**Minaccia.** La pulizia gira come SYSTEM e cancella copie trovate anche in cartelle scrivibili dall'utente. Se il controllo (è un file
+nostro?) e la cancellazione usassero il percorso due volte, tra i due passi l'utente potrebbe cambiare una cartella del percorso in una
+giunzione verso `C:\Windows\...` e far cancellare a SYSTEM un file a sua scelta: da lì si arriva ai privilegi di sistema. Con
+`MOVEFILE_DELAY_UNTIL_REBOOT` è peggio: il percorso si risolve al riavvio, quando la giunzione può essere ovunque.
+
+**Difesa (pulizia.c).** Un solo handle per file: `CreateFileW` con `GENERIC_READ | DELETE`, `FILE_FLAG_OPEN_REPARSE_POINT`, condivisione
+solo in lettura; si rifiuta se `FileAttributeTagInfo` dice reparse point o cartella, o se `GetFinalPathNameByHandleW` non coincide con
+il percorso visitato (niente condivisioni di rete). PE e SHA-256 si leggono da quell'handle e la cancellazione è
+`SetFileInformationByHandle(FileDispositionInfoEx, DELETE | POSIX_SEMANTICS)` sullo stesso handle (ripiego `FileDispositionInfo`): si
+cancella l'oggetto controllato, qualunque cosa diventi il percorso. Una copia in uso fuori dalle nostre cartelle va nel rapporto
+(`copie_non_tolte`, lo staff la vede) e non si programma mai al riavvio. `MOVEFILE_DELAY_UNTIL_REBOOT` resta solo per i file installati,
+in `System32\drivers` e nella cartella del servizio in Programmi, che `installa.ps1` rende solo per SYSTEM e amministratori (proprietario,
+permessi e nessun reparse point controllati, se no corregge e poi si ferma). `disinstalla.ps1` (amministratore, per percorso) le copie
+fuori dalle nostre cartelle le elenca soltanto.
+
+- [ ] Prova: copia di `iyac_servizio.exe` in `C:\Users\<utente>\x\a.bin`; durante la ricerca (rallentata con molti file) cambiare `x` in
+      una giunzione verso `C:\Windows\System32` con dentro un `a.bin` finto: nessun file di sistema sparisce, la copia o è tolta o è in
+      `copie_non_tolte`. Con `a.bin` aperto da un altro programma: `copie_non_tolte`, niente in `PendingFileRenameOperations`.
+- [ ] Prova: dopo `installa.ps1` gli utenti non scrivono in `Programmi\iYokai AC` e `dati` (`icacls`); con un permesso di scrittura aggiunto
+      a mano, rilanciare `installa.ps1`: lo toglie.
+
+### 11.3 Limiti onesti (da dire all'owner e ai giocatori)
 - Il segreto della build sta nel file del servizio, solo mascherato: chi lo estrae (debugger da amministratore, dump del processo prima
   che il driver lo protegga) può firmare sessioni e domande come la build vera. Rimescolare e ricambiare ogni 4 ore alza il costo e
   stringe la finestra, non lo rende impossibile. Una chiave nel TPM legata alla misura dell'avvio sarebbe più forte: non è ancora fatta.

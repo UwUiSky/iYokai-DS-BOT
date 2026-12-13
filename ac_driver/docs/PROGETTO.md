@@ -310,7 +310,9 @@ percorsi hanno il nome dell'utente nascosto (`\Users\nome\` diventa `\Users\*\`)
 `PULIZIA` a fine torneo: rapporto scritto prima (la variante si calcola sui file installati); driver tolto dall'avvio, fermato e
 cancellato (SCM); file installati cancellati; ricerca sui dischi fissi (`GetLogicalDriveStrings` + `DRIVE_FIXED`) di copie dei file
 per impronta (quelle mandate dal Desktop più le proprie) o per la sezione `.iyavv` dell'avviso nei PE fino a 64 MB, con un tetto di
-2 minuti, senza seguire giunzioni né link; copie cancellate, quelle in uso con `MoveFileEx(MOVEFILE_DELAY_UNTIL_REBOOT)`; nel rapporto
+2 minuti, senza seguire giunzioni né link. Ogni file si controlla e si cancella con un solo handle (percorso finale uguale a quello
+visitato, niente reparse point: VERIFICA_SICUREZZA §11.2); le copie in uso vanno in `copie_non_tolte` (lo staff le vede), mai al
+riavvio: solo i file installati, in cartelle per amministratori, si programmano al riavvio. Nel rapporto
 `copie_trovate` con `\Users\*\` al posto del nome utente. Poi `HKLM\SOFTWARE\iYokai\AC`, vecchia chiave fissa e il proprio servizio
 (cancellato quando si ferma); il rapporto si firma con la chiave del torneo, che poi muore. Serve un riavvio. Il servizio non scrive log
 propri né eventi di Windows: non ce ne sono da togliere. `strumenti/disinstalla.ps1` fa lo stesso a mano.

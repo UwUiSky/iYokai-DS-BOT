@@ -74,7 +74,7 @@ async def _avvisa_copie(bot, esito: dict, utente: int) -> None:
     torneo = esito["torneo"]
     try:
         lingua = await lingua_risposta(torneo["guild_id"], pubblica=True)
-        righe = "\n".join(f"`{c['percorso'][:120]}`" for c in esito["copie_trovate"][:10])
+        righe = "\n".join(f"`{c['percorso'][:120]}`" + ("" if c.get("tolta", True) else " ⚠") for c in esito["copie_trovate"][:10])
         altre = len(esito["copie_trovate"]) + esito["copie_omesse"] - min(10, len(esito["copie_trovate"]))
         testo = t("ac_copie_trovate_testo", lingua, utente=str(utente), torneo=torneo["nome"][:80], numero=len(esito["copie_trovate"]) + esito["copie_omesse"])
         testo = f"{testo}\n{righe}" + (f"\n+{altre}" if altre > 0 else "")

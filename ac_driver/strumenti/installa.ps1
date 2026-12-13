@@ -37,8 +37,29 @@ if (-not $desktop.ToLowerInvariant().EndsWith('.exe')) { throw "DesktopExe deve 
 # Cartella con permessi stretti: scrivono solo SYSTEM e amministratori, gli utenti leggono.
 $destinazione = Join-Path $env:ProgramFiles 'iYokai AC'
 New-Item -ItemType Directory -Force -Path $destinazione | Out-Null
-& icacls.exe $destinazione /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' | Out-Null
-if ($LASTEXITCODE -ne 0) { throw "icacls non riuscito" }
+# La pulizia (servizio SYSTEM) cancella qui e programma al riavvio solo qui: nessun utente deve poter scrivere (D197).
+function Set-CartellaProtetta([string]$Percorso) {
+    & icacls.exe $Percorso /setowner '*S-1-5-32-544' /T /C | Out-Null
+    & icacls.exe $Percorso /reset /T /C | Out-Null
+    & icacls.exe $Percorso /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "icacls non riuscito su $Percorso" }
+}
+function Test-CartellaProtetta([string]$Percorso) {
+    $ammessi = @('S-1-5-18', 'S-1-5-32-544')   # SYSTEM, Administrators
+    $scrittura = [Security.AccessControl.FileSystemRights]'Write, AppendData, CreateFiles, CreateDirectories, Delete, DeleteSubdirectoriesAndFiles, ChangePermissions, TakeOwnership, WriteAttributes, WriteExtendedAttributes'
+    foreach ($voce in @(Get-Item -LiteralPath $Percorso -Force) + @(Get-ChildItem -LiteralPath $Percorso -Recurse -Force)) {
+        if ($voce.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
+        $acl = Get-Acl -LiteralPath $voce.FullName
+        if ($acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -notin $ammessi) { return $false }
+        foreach ($r in $acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])) {
+            if ($r.AccessControlType -eq 'Allow' -and $r.IdentityReference.Value -notin $ammessi -and ($r.FileSystemRights -band $scrittura)) {
+                return $false
+            }
+        }
+    }
+    return $true
+}
+Set-CartellaProtetta $destinazione
 Copy-Item -LiteralPath $servizio -Destination $destinazione -Force
 # Avviso in chiaro contro il reverse engineering (D197), accanto ai file.
 $avviso = Join-Path $Sorgente 'AVVISO.txt'
@@ -48,6 +69,9 @@ $datiOrigine = Join-Path $Sorgente 'dati'
 if (Test-Path -LiteralPath $datiOrigine -PathType Container) {
     Copy-Item -LiteralPath $datiOrigine -Destination $destinazione -Recurse -Force
 }
+# Cartella del servizio e dati: solo SYSTEM e amministratori scrivono, gli utenti al massimo leggono. Se no si corregge, poi si ricontrolla.
+if (-not (Test-CartellaProtetta $destinazione)) { Set-CartellaProtetta $destinazione }
+if (-not (Test-CartellaProtetta $destinazione)) { throw "Permessi della cartella del servizio non sicuri: $destinazione" }
 
 # Il driver sta in System32\drivers (solo SYSTEM e amministratori scrivono): e' il posto da cui un driver di avvio si carica.
 $driverDest = Join-Path $env:SystemRoot 'System32\drivers\iyac.sys'
