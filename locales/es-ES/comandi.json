@@ -1,5 +1,8 @@
 {
  "nomi": {
+  "ban-rete": "ban-red",
+  "segnali-account": "senales-cuenta",
+  "codice-caso": "codigo-caso",
   "8ball": "bola8",
   "abbandona": "abandonar",
   "abilita": "habilitar",

@@ -1,5 +1,8 @@
 {
  "nomi": {
+  "ban-rete": "network-ban",
+  "segnali-account": "account-signals",
+  "codice-caso": "case-code",
   "addio": "goodbye",
   "archivio-canale": "channel-archive",
   "aggiungi": "add",

@@ -1,5 +1,8 @@
 {
  "nomi": {
+  "ban-rete": "netzwerk-bann",
+  "segnali-account": "konto-signale",
+  "codice-caso": "fall-code",
   "8ball": "8ball",
   "abbandona": "verlassen",
   "abilita": "aktivieren",

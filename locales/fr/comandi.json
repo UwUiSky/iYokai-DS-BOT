@@ -1,5 +1,8 @@
 {
  "nomi": {
+  "ban-rete": "ban-reseau",
+  "segnali-account": "signaux-compte",
+  "codice-caso": "code-cas",
   "8ball": "boule8",
   "abbandona": "quitter",
   "abilita": "activer",

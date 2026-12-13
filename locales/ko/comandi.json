@@ -1,5 +1,8 @@
 {
  "nomi": {
+  "ban-rete": "네트워크-차단",
+  "segnali-account": "계정-신호",
+  "codice-caso": "사건-코드",
   "8ball": "8볼",
   "abbandona": "나가기",
   "abilita": "활성화",
