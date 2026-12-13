@@ -862,7 +862,8 @@
   "decidi": "decide",
   "spazio": "space",
   "visione": "watch",
-  "segnala-minorenne": "report-minor"
+  "segnala-minorenne": "report-minor",
+  "correggi": "correct"
  },
  "descrizioni": {
   "admin-ai": "Server AI (admin): consent, limits, lore, knowledge, features, staff",
@@ -2258,7 +2259,11 @@
   "admin-torneo spazio": "The server's S3 space for recordings: set, status or remove.",
   "admin-torneo impostazioni": "Microphone rule and review days of the recordings.",
   "admin-torneo match visione": "Time-limited links (15 minutes) to the pieces a player uploaded.",
-  "nsfw-admin segnala-minorenne": "Reports an account as a minor: it is blocked in the NSFW bot right away."
+  "nsfw-admin segnala-minorenne": "Reports an account as a minor: it is blocked in the NSFW bot right away.",
+  "owner nsfw": "NSFW bot age: status, unblock, correction",
+  "owner nsfw stato": "A person's age declaration status.",
+  "owner nsfw sblocca": "Unblock a person in the NSFW bot (reason required, logged).",
+  "owner nsfw correggi": "Correct the declared date of birth (proof in the reason, logged)."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Where the boss appears",
@@ -4751,7 +4756,13 @@
   "admin-torneo match visione:da": "From piece number (default 0; 4 at a time)",
   "admin-torneo match crea:orario": "Planned time in UTC, e.g. 2026-12-07 18:30 (optional)",
   "nsfw-admin segnala-minorenne:utente": "The member to report",
-  "nsfw-admin segnala-minorenne:motivo": "Why you think it is a minor (up to 512 characters)"
+  "nsfw-admin segnala-minorenne:motivo": "Why you think it is a minor (up to 512 characters)",
+  "owner nsfw stato:utente": "Person to check",
+  "owner nsfw sblocca:utente": "Person to unblock",
+  "owner nsfw sblocca:motivo": "Why it is unblocked (kept in the log)",
+  "owner nsfw correggi:utente": "Person to correct",
+  "owner nsfw correggi:data": "New date of birth (YYYY-MM-DD)",
+  "owner nsfw correggi:motivo": "Request and proof (kept in the log)"
  },
  "menu": {
   "Profilo": "Profile",

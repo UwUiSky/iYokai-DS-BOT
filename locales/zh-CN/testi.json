@@ -9142,5 +9142,17 @@
   "boss_mostro_pirati_1_nome": "幽灵船长",
   "boss_mostro_pirati_1_aspetto": "没有船员的船长，和一艘无底的船。",
   "boss_mostro_pirati_1_f1": "谁敢挑战我？",
-  "boss_mostro_pirati_1_f2": "炮火从虚空中袭来。"
+  "boss_mostro_pirati_1_f2": "炮火从虚空中袭来。",
+  "owner_nsfw_stato": "用户 `{id}`：**{stato}**。\n声明：{dichiarata}\n文本版本：`{versione}`\n最近原因：{motivo}",
+  "owner_nsfw_s_ok": "可以使用 NSFW 机器人",
+  "owner_nsfw_s_manca": "尚未声明出生日期",
+  "owner_nsfw_s_bloccato": "已封锁",
+  "owner_nsfw_sbloccato": "已解除对 `{id}` 的封锁。已写入记录。",
+  "owner_nsfw_tolta": "`{id}` 没有日期：该行已删除，需要重新声明。已写入记录。",
+  "owner_nsfw_assente": "`{id}` 没有记录：无需解除或更正。",
+  "owner_nsfw_data_minorenne": "所填日期显示为未成年：仅解除封锁不够，需要凭证据使用 `/owner nsfw correggi`。",
+  "owner_nsfw_data_non_valida": "日期无效：请按 YYYY-MM-DD 填写，必须是真实且不在未来的日期。",
+  "owner_nsfw_corretto_maggiorenne": "已更正 `{id}` 的日期：现为成年。已写入记录。",
+  "owner_nsfw_corretto_minorenne": "已更正 `{id}` 的日期：现为未成年，仍被封锁。已写入记录。",
+  "owner_nsfw_rifiutato": "操作被拒绝：必须填写原因（附上请求的证据）。"
 }

@@ -9142,5 +9142,17 @@
   "boss_mostro_pirati_1_nome": "Captain Specter",
   "boss_mostro_pirati_1_aspetto": "A captain without a crew, with a bottomless ship.",
   "boss_mostro_pirati_1_f1": "Who dares challenge me?",
-  "boss_mostro_pirati_1_f2": "Cannons from nowhere."
+  "boss_mostro_pirati_1_f2": "Cannons from nowhere.",
+  "owner_nsfw_stato": "User `{id}`: **{stato}**.\nDeclaration: {dichiarata}\nText version: `{versione}`\nLast reason: {motivo}",
+  "owner_nsfw_s_ok": "can use the NSFW bot",
+  "owner_nsfw_s_manca": "has not declared a date of birth yet",
+  "owner_nsfw_s_bloccato": "blocked",
+  "owner_nsfw_sbloccato": "`{id}` unblocked. Written to the log.",
+  "owner_nsfw_tolta": "`{id}` had no date: the row is removed and they will have to declare again. Written to the log.",
+  "owner_nsfw_assente": "`{id}` has no row: there is nothing to unblock or correct.",
+  "owner_nsfw_data_minorenne": "The declared date says minor: unblocking is not enough, use `/owner nsfw correggi` with the proof.",
+  "owner_nsfw_data_non_valida": "The date is not valid: write it as YYYY-MM-DD, a real date not in the future.",
+  "owner_nsfw_corretto_maggiorenne": "Date for `{id}` corrected: now an adult. Written to the log.",
+  "owner_nsfw_corretto_minorenne": "Date for `{id}` corrected: now a minor, and stays blocked. Written to the log.",
+  "owner_nsfw_rifiutato": "Operation refused: a reason is required (with the proof of the request)."
 }

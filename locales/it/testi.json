@@ -9142,5 +9142,17 @@
   "boss_mostro_pirati_1_nome": "Capitan Spettro",
   "boss_mostro_pirati_1_aspetto": "Un capitano senza ciurma, con una nave senza fondo.",
   "boss_mostro_pirati_1_f1": "Chi osa sfidarmi?",
-  "boss_mostro_pirati_1_f2": "Cannoni dal nulla."
+  "boss_mostro_pirati_1_f2": "Cannoni dal nulla.",
+  "owner_nsfw_stato": "Utente `{id}`: **{stato}**.\nDichiarazione: {dichiarata}\nVersione del testo: `{versione}`\nUltimo motivo: {motivo}",
+  "owner_nsfw_s_ok": "può usare il bot NSFW",
+  "owner_nsfw_s_manca": "non ha ancora dichiarato la data di nascita",
+  "owner_nsfw_s_bloccato": "bloccato",
+  "owner_nsfw_sbloccato": "`{id}` sbloccato. Scritto nel registro.",
+  "owner_nsfw_tolta": "`{id}` non aveva una data: la riga è tolta e dovrà dichiarare di nuovo. Scritto nel registro.",
+  "owner_nsfw_assente": "`{id}` non ha nessuna riga: non c'è niente da sbloccare o correggere.",
+  "owner_nsfw_data_minorenne": "La data dichiarata dice minorenne: non basta sbloccare, serve `/owner nsfw correggi` con la prova.",
+  "owner_nsfw_data_non_valida": "La data non è valida: scrivila come AAAA-MM-GG, vera e non nel futuro.",
+  "owner_nsfw_corretto_maggiorenne": "Data di `{id}` corretta: ora risulta maggiorenne. Scritto nel registro.",
+  "owner_nsfw_corretto_minorenne": "Data di `{id}` corretta: ora risulta minorenne e resta bloccato. Scritto nel registro.",
+  "owner_nsfw_rifiutato": "Operazione rifiutata: serve il motivo (con la prova della richiesta)."
 }

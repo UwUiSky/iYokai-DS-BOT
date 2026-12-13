@@ -9142,5 +9142,17 @@
   "boss_mostro_pirati_1_nome": "Capitán Espectro",
   "boss_mostro_pirati_1_aspetto": "Un capitán sin tripulación, con un barco sin fondo.",
   "boss_mostro_pirati_1_f1": "¿Quién osa desafiarme?",
-  "boss_mostro_pirati_1_f2": "Cañones salidos de la nada."
+  "boss_mostro_pirati_1_f2": "Cañones salidos de la nada.",
+  "owner_nsfw_stato": "Usuario `{id}`: **{stato}**.\nDeclaración: {dichiarata}\nVersión del texto: `{versione}`\nÚltimo motivo: {motivo}",
+  "owner_nsfw_s_ok": "puede usar el bot NSFW",
+  "owner_nsfw_s_manca": "aún no ha declarado la fecha de nacimiento",
+  "owner_nsfw_s_bloccato": "bloqueado",
+  "owner_nsfw_sbloccato": "`{id}` desbloqueado. Anotado en el registro.",
+  "owner_nsfw_tolta": "`{id}` no tenía fecha: la fila se quita y tendrá que declarar de nuevo. Anotado en el registro.",
+  "owner_nsfw_assente": "`{id}` no tiene ninguna fila: no hay nada que desbloquear ni corregir.",
+  "owner_nsfw_data_minorenne": "La fecha declarada indica menor de edad: no basta desbloquear, hace falta `/owner nsfw correggi` con la prueba.",
+  "owner_nsfw_data_non_valida": "La fecha no es válida: escríbela como AAAA-MM-DD, real y no futura.",
+  "owner_nsfw_corretto_maggiorenne": "Fecha de `{id}` corregida: ahora es mayor de edad. Anotado en el registro.",
+  "owner_nsfw_corretto_minorenne": "Fecha de `{id}` corregida: ahora es menor de edad y sigue bloqueado. Anotado en el registro.",
+  "owner_nsfw_rifiutato": "Operación rechazada: hace falta el motivo (con la prueba de la solicitud)."
 }

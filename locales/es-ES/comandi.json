@@ -862,7 +862,8 @@
   "decidi": "decidir",
   "spazio": "espacio",
   "visione": "ver",
-  "segnala-minorenne": "menor-denunciar"
+  "segnala-minorenne": "menor-denunciar",
+  "correggi": "corregir"
  },
  "descrizioni": {
   "admin-ai": "IA del servidor (admin): consentimiento, límites, lore, conocimiento, funciones, equipo",
@@ -2258,7 +2259,11 @@
   "admin-torneo spazio": "El espacio S3 del servidor para grabaciones: configurar, estado o quitar.",
   "admin-torneo impostazioni": "Regla del micrófono y días de revisión de las grabaciones.",
   "admin-torneo match visione": "Enlaces temporales (15 minutos) a los fragmentos subidos por un jugador.",
-  "nsfw-admin segnala-minorenne": "Denuncia una cuenta como menor de edad: se bloquea de inmediato en el bot NSFW."
+  "nsfw-admin segnala-minorenne": "Denuncia una cuenta como menor de edad: se bloquea de inmediato en el bot NSFW.",
+  "owner nsfw": "Edad del bot NSFW: estado, desbloqueo, corrección",
+  "owner nsfw stato": "Estado de la declaración de edad de una persona.",
+  "owner nsfw sblocca": "Desbloquea a una persona en el bot NSFW (motivo obligatorio, registrado).",
+  "owner nsfw correggi": "Corrige la fecha de nacimiento declarada (prueba en el motivo, registrado)."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Dónde aparece el boss",
@@ -4751,7 +4756,13 @@
   "admin-torneo match visione:da": "Desde el fragmento número (por defecto 0; salen 4 cada vez)",
   "admin-torneo match crea:orario": "Hora prevista en UTC, p. ej. 2026-12-07 18:30 (opcional)",
   "nsfw-admin segnala-minorenne:utente": "El miembro que se denuncia",
-  "nsfw-admin segnala-minorenne:motivo": "Por qué crees que es menor (hasta 512 caracteres)"
+  "nsfw-admin segnala-minorenne:motivo": "Por qué crees que es menor (hasta 512 caracteres)",
+  "owner nsfw stato:utente": "Persona a consultar",
+  "owner nsfw sblocca:utente": "Persona a desbloquear",
+  "owner nsfw sblocca:motivo": "Por qué se desbloquea (queda en el registro)",
+  "owner nsfw correggi:utente": "Persona a corregir",
+  "owner nsfw correggi:data": "Nueva fecha de nacimiento (AAAA-MM-DD)",
+  "owner nsfw correggi:motivo": "Solicitud y prueba (queda en el registro)"
  },
  "menu": {
   "Apri ticket": "Abrir ticket",

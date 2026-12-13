@@ -9142,5 +9142,17 @@
   "boss_mostro_pirati_1_nome": "Capitaine Spectre",
   "boss_mostro_pirati_1_aspetto": "Un capitaine sans équipage, sur un navire sans fond.",
   "boss_mostro_pirati_1_f1": "Qui ose me défier ?",
-  "boss_mostro_pirati_1_f2": "Des canons surgis du néant."
+  "boss_mostro_pirati_1_f2": "Des canons surgis du néant.",
+  "owner_nsfw_stato": "Utilisateur `{id}` : **{stato}**.\nDéclaration : {dichiarata}\nVersion du texte : `{versione}`\nDernier motif : {motivo}",
+  "owner_nsfw_s_ok": "peut utiliser le bot NSFW",
+  "owner_nsfw_s_manca": "n'a pas encore déclaré sa date de naissance",
+  "owner_nsfw_s_bloccato": "bloqué",
+  "owner_nsfw_sbloccato": "`{id}` débloqué. Inscrit au registre.",
+  "owner_nsfw_tolta": "`{id}` n'avait pas de date : la ligne est supprimée et la personne devra déclarer à nouveau. Inscrit au registre.",
+  "owner_nsfw_assente": "`{id}` n'a aucune ligne : il n'y a rien à débloquer ni à corriger.",
+  "owner_nsfw_data_minorenne": "La date déclarée indique un mineur : débloquer ne suffit pas, il faut `/owner nsfw correggi` avec la preuve.",
+  "owner_nsfw_data_non_valida": "La date n'est pas valide : écris-la en AAAA-MM-JJ, réelle et pas dans le futur.",
+  "owner_nsfw_corretto_maggiorenne": "Date de `{id}` corrigée : la personne est désormais majeure. Inscrit au registre.",
+  "owner_nsfw_corretto_minorenne": "Date de `{id}` corrigée : la personne est désormais mineure et reste bloquée. Inscrit au registre.",
+  "owner_nsfw_rifiutato": "Opération refusée : le motif est obligatoire (avec la preuve de la demande)."
 }

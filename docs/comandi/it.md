@@ -2,7 +2,7 @@
 
 File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero dei comandi. Nomi e descrizioni sono quelli che Discord mostra con il client in questa lingua. Non si modifica a mano: si rigenera dopo ogni modifica ai comandi.
 
-**Totale: 1231 comandi in 63 gruppi.**
+**Totale: 1234 comandi in 63 gruppi.**
 
 ## admin-ai
 
@@ -1121,6 +1121,9 @@ File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero d
 - **`/owner cog unload`** — Scarica un'estensione.
 - **`/owner desktop licenza`** — Licenza Desktop di una persona.
 - **`/owner immagini-trappola`** — Libreria delle immagini trappola.
+- **`/owner nsfw correggi`** — Corregge la data di nascita dichiarata (prova nel motivo, registrato).
+- **`/owner nsfw sblocca`** — Sblocca una persona nel bot NSFW (motivo obbligatorio, registrato).
+- **`/owner nsfw stato`** — Stato della dichiarazione d'età di una persona.
 - **`/owner parole-odio`** — Libreria delle parole.
 - **`/owner premium grant`** — Dà il premium a un server o crea un codice.
 - **`/owner premium list`** — Stato premium dei moduli.
