@@ -634,7 +634,7 @@ async def setup(bot: commands.Bot) -> None:
             name=MODULE_CUSTOM_COMMANDS,
             display_name="Comandi personalizzati",
             category="utility",
-            description="Comandi creati dal server: testo o embed, ruolo, pausa; uso con /utility-server tag usa o col prefisso.",
+            description="Comandi creati dal server: testo o embed, ruolo, pausa; uso con `/utility-server tag usa` o col prefisso.",
             premium_capable=False,
         )
     )
