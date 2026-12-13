@@ -74,6 +74,7 @@ ESCLUSE_DI_STATO = frozenset({
     "music_cartella_repo.imposta_dettagli",
 })
 
+# `verify_condividi_nome`: D143 l'ha eliminata, ma la chiave è ancora nello schema (si toglie da qui quando esce dallo schema).
 KNOWN_SENZA_PANNELLO_CHIAVI = frozenset({
     "verify_condividi_nome",
 })
@@ -104,6 +105,8 @@ COPERTE_DA_UNA_FUNZIONE_DEL_PANNELLO = {
     "music_owner_repo.imposta_fonte": "applica_musica_owner",
     "ruoli_extra_repo.imposta_gruppo": "imposta_gruppo_menu",
     "ruoli_extra_repo.imposta_colori": "imposta_colori_menu",
+    "ticket_form_repo.imposta_aspetto": "imposta_aspetto_pannello",
+    "ticket_form_repo.imposta_voto": "imposta_voto_pannello",
 }
 
 KNOWN_SENZA_PANNELLO_FUNZIONI = frozenset({
@@ -134,11 +137,6 @@ KNOWN_SENZA_PANNELLO_FUNZIONI = frozenset({
     "sondaggi_repo.imposta_peso",
     "tela_repo.imposta_blocco",
     "telefono_repo.imposta_canale",
-    "ticket_form_repo.imposta_chiusura_automatica",
-    "ticket_form_repo.imposta_questionario",
-    "ticket_form_repo.imposta_sollecito",
-    "ticket_form_repo.imposta_standard",
-    "ticket_form_repo.imposta_voto",
     "ticket_opzioni_repo.imposta_regola",
     "ticket_repo.imposta_note_thread",
     "ticket_standard_repo.imposta_messaggio",

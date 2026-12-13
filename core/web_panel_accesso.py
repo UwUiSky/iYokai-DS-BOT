@@ -105,6 +105,7 @@ _VOCI: dict[str, tuple[str, ...]] = {
             ("GET", "/politica"), ("POST", "/politica/elenchi"), ("POST", "/politica/comando"), ("POST", "/politica/richiesto"),
             ("GET", "/automod"), ("POST", "/automod/emergenza"), ("POST", "/automod/parole"), ("POST", "/automod/voce"),
             ("POST", "/ticket/trascrizioni/opzioni"), ("GET", "/ticket/impostazioni"), ("POST", "/ticket/impostazioni"),
+            ("GET", "/ticket/pannelli"), ("POST", "/ticket/pannelli"),
         )
     ),
     SCRITTURA: tuple(
