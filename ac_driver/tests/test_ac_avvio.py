@@ -50,28 +50,34 @@ def test_chiudere_il_torneo_azzera_i_rinvii_e_rimette_su_richiesta():
     assert re.search(r"if \(!apri\)\s*\{\s*IyacRegScrivi\(IYAC_REG_RIAVVIO_RINVII, 0\);", corpo)
 
 
-def test_il_riavvio_e_con_avviso_mai_forzato_e_rimandabile_una_volta():
+def test_il_riavvio_e_con_avviso_forzato_solo_a_t5_e_rimandabile_una_volta():
     corpo = ct.corpo_funzione(AVVIO, "IyacAvviaConto")
     # InitiateSystemShutdownEx(macchina, messaggio, secondi, forza, riavvia, motivo)
     chiamata = re.search(r"InitiateSystemShutdownExW\((.*?)\)\s*\)", corpo, flags=re.S).group(1)
     argomenti = [a.strip() for a in chiamata.split(",")]
     assert argomenti[2] == "secondi", "il conto alla rovescia deve avere sempre un tempo"
-    assert argomenti[3] == "FALSE", "mai chiudere i programmi con la forza"
+    assert argomenti[3] == "forzato", "si chiudono i programmi solo nel riavvio forzato di T-5 (D197)"
     assert argomenti[4] == "TRUE"
     assert NUMERI_SERVIZIO["IYAC_RIAVVIO_ORA_S"] > 0, "anche «Riavvia ora» dà un avviso"
     assert NUMERI_SERVIZIO["IYAC_RIAVVIO_ATTESA_S"] == 300
+    assert NUMERI_SERVIZIO["IYAC_RIAVVIO_FORZATO_S"] >= 60, "il riavvio forzato ha almeno un minuto di avviso"
     assert NUMERI_SERVIZIO["IYAC_RIAVVIO_RINVII_MAX"] == 1
     funzione = ct.corpo_funzione(AVVIO, "IyacAvvioRiavvia")
     assert funzione.index("IyacAvvioTorneoAperto()") < funzione.index("IyacAvviaConto")
-    # il rinvio si conta PRIMA del nuovo conto e solo se non è già stato usato
+    # ora e attesa mai forzati; forzato solo se il driver non è già partito con Windows
+    assert "IyacAvviaConto(IYAC_RIAVVIO_ORA_S, FALSE)" in funzione and "IyacAvviaConto(IYAC_RIAVVIO_ATTESA_S, FALSE)" in funzione
+    forzato = funzione[funzione.index("case IYAC_RIAVVIO_FORZATO"):funzione.index("case IYAC_RIAVVIO_RIMANDA")]
+    assert forzato.index("cop.partitoConWindows") < forzato.index("IYAC_ERR_RIAVVIO_INUTILE") < forzato.index("IyacAvviaConto(IYAC_RIAVVIO_FORZATO_S, TRUE)")
+    # il rinvio si conta PRIMA del nuovo conto e solo se non è già stato usato; dopo il forzato resta forzato
     rimanda = funzione[funzione.index("case IYAC_RIAVVIO_RIMANDA"):]
     assert rimanda.index("IYAC_ERR_RINVIO_USATO") < rimanda.index("IyacRegScrivi") < rimanda.index("AbortSystemShutdownW") < rimanda.index("IyacAvviaConto")
+    assert "IyacAvviaConto(secondiRinvio, forzato == 1u)" in rimanda
     assert "ExitWindowsEx" not in AVVIO and "NtShutdownSystem" not in AVVIO
 
 
 def test_i_comandi_di_avvio_e_riavvio_passano_dal_controllo_del_client():
     assert PIPE.index("IyacClientAmmesso(pipe)") < PIPE.index("IyacGestisci(c, request, bytes, &response)")
-    for comando in ("AVVIO apri", "AVVIO chiudi", "RIAVVIO ora", "RIAVVIO attesa", "RIAVVIO rimanda"):
+    for comando in ("AVVIO apri", "AVVIO chiudi", "RIAVVIO ora", "RIAVVIO attesa", "RIAVVIO rimanda", "RIAVVIO forzato"):
         assert f'"{comando}"' in PIPE
     # confronto esatto: lunghezza uguale e memcmp, niente prefissi
     assert "len == n && memcmp(req, testo, n) == 0" in PIPE

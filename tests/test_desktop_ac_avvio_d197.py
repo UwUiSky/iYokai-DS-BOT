@@ -212,3 +212,50 @@ def test_pacchetto_chiede_il_torneo_giusto():
     assert chiamate == [("GET", "/api/ac/pacchetto", {"torneo": 5})]
     with pytest.raises(A.ErroreAc):
         A.ClientAc.pacchetto(Srv(), 0)
+
+
+# ---------------------------------------------------------------- inventario degli overlay nel Desktop (niente aiutante)
+
+def test_le_regole_delle_finestre_sono_quelle_del_servizio():
+    assert O.copertura((0, 0, 50, 100), (0, 0, 100, 100)) == 50 and O.copertura((200, 0, 300, 10), (0, 0, 100, 100)) == 0
+    assert O.esito_cattura(False, 10, 10) == O.CATTURA_FALLITA and O.esito_cattura(True, 0, 0) == O.CATTURA_FALLITA
+    assert O.esito_cattura(True, 384, 0) == O.CATTURA_NERA and O.esito_cattura(True, 384, 5) == O.CATTURA_CONTENUTO
+    trasparente_sopra = O.flag_finestra(0, 60, 0x80000 | 0x20 | 0x8, False)
+    assert trasparente_sopra == O.F_COPRE_GIOCO | O.F_TRASPARENTE | O.F_IN_PRIMO_PIANO and O.interessa(trasparente_sopra)
+    assert O.interessa(O.flag_finestra(0x11, 0, 0, True))                     # esclusa dalla cattura: si tiene sempre
+    assert not O.interessa(O.flag_finestra(0, 90, 0x8, False))                # solo in primo piano: no
+
+
+def test_i_dati_del_servizio_danno_programmi_e_cartelle_semplici():
+    dati = O.carica_dati("# x\nprogramma|discord|discord.exe,discordptb.exe\nimpostazioni|discord|discord,..\\x,a/b\n"
+                         "programma|vuoto|\nprogramma|steam|steam*.exe\n")
+    assert [p["nome"] for p in dati] == ["discord", "steam"] and dati[0]["cartelle"] == ["discord"]
+    assert O.programma_noto(dati, "DiscordPTB.exe") == 0 and O.programma_noto(dati, "steamwebhelper.exe") == 1
+    assert O.programma_noto(dati, "gioco.exe") == -1
+
+
+def test_delle_impostazioni_escono_solo_le_voci_overlay(tmp_path):
+    voci, scartate = O.impostazioni_overlay('{"OPEN_ON_STARTUP": true, "overlayEnabled": false, "x": "overlay", "token": "segreto",'
+                                            ' "OVERLAY_KEYBIND": "shift+`", "Overlay_Conta": 12, "altro": {"overlay_n": "\\u00e8"}}')
+    assert {v["chiave"]: (v["valore"], v["tipo"]) for v in voci} == {
+        "overlayEnabled": ("false", O.TIPO_BOOLEANO), "OVERLAY_KEYBIND": ("shift+`", O.TIPO_TESTO),
+        "Overlay_Conta": ("12", O.TIPO_NUMERO), "overlay_n": ("?", O.TIPO_ALTRO)}
+    assert scartate == 0 and "segreto" not in str(voci)
+    molte, scartate = O.impostazioni_overlay("{" + ",".join(f'"overlay{i}": true' for i in range(20)) + "}")
+    assert len(molte) == O.IMPOSTAZIONI_MAX and scartate == 12
+    assert O.impostazioni_overlay("{rotto") == ([], 0)
+    (tmp_path / "discord").mkdir()
+    (tmp_path / "discord" / "settings.json").write_text('{"overlay": true}', encoding="utf-8")
+    programmi = O.carica_dati("programma|discord|discord.exe\nimpostazioni|discord|discordptb,discord\n")
+    assert O.leggi_impostazioni(programmi, str(tmp_path)) == ([{"chiave": "overlay", "valore": "true", "tipo": 1}], True, 0)
+
+
+def test_fuori_da_windows_l_inventario_non_parte():
+    with pytest.raises(OSError):
+        O.inventario(0, False)
+    c, pipe = _client()
+    with pytest.raises(A.ErroreAc):
+        c.giro_overlay(True)
+    with pytest.raises(OSError):           # qui non c'è Windows: il giro non arriva alla pipe
+        c.giro_overlay(4, cattura=True)
+    assert not pipe.richieste

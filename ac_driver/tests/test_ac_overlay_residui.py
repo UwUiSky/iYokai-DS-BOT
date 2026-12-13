@@ -18,7 +18,6 @@ import compilatori as cc  # noqa: E402
 import contratto as ct  # noqa: E402
 
 ANALISI = ct.RADICE / "servizio" / "overlay_analisi.c"
-OV = ct.sorgente("servizio/aiutante/aiutante_overlay.c")
 
 PROVA = r'''
 #include <stdio.h>
@@ -76,17 +75,3 @@ def test_le_cartelle_delle_impostazioni_sono_nomi_semplici(esito):
 
 def test_esito_della_cattura(esito):
     assert esito["7"] == ["0", "0", "2", "1"]
-
-
-def test_la_cattura_di_prova_non_legge_la_memoria_altrui_e_non_tiene_l_immagine():
-    corpo = ct.corpo_funzione(OV, "IyacAiProvaCattura")
-    assert "PrintWindow" in corpo and "IsHungAppWindow" in corpo and "DeleteObject(bmp)" in corpo
-    for vietata in ("ReadProcessMemory", "OpenProcess", "SetWindowDisplayAffinity", "GetDIBits"):
-        assert vietata not in corpo, vietata
-    assert "IYAC_AIU_CATTURE_MAX" in ct.senza_commenti(OV)
-
-
-def test_il_file_delle_impostazioni_si_legge_solo_in_lettura_con_tetto():
-    corpo = ct.corpo_funzione(OV, "IyacAiImpostazioni")
-    assert "GENERIC_READ" in corpo and "GENERIC_WRITE" not in corpo
-    assert "IYAC_OV_FILE_IMPOSTAZIONI_MAX" in corpo

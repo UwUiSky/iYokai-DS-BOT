@@ -240,7 +240,7 @@ class ClientAc:
     def overlay(self, dati: bytes) -> dict | None:
         """
         Il risultato dell'inventario delle finestre e delle catture di prova (struttura fissa di `ac_overlay.impacchetta`). Il servizio
-        lo controlla con le regole dell'aiutante di prima e lo tiene come segnale debole (D164): viene da un programma dell'utente.
+        lo controlla con `IyacAiutanteConvalida` e lo tiene come segnale debole (D164): viene da un programma dell'utente.
         """
         if not self.disponibile:
             return None
@@ -250,6 +250,15 @@ class ClientAc:
         if risposta.get("overlay") != "ok":
             raise ErroreAc("overlay_rifiutato")
         return risposta
+
+    def giro_overlay(self, pid_gioco: int = 0, cattura: bool = False) -> dict | None:
+        """Un giro dell'inventario nella sessione dell'utente (`ac_overlay.inventario`, solo Windows) mandato al servizio."""
+        if not self.disponibile:
+            return None
+        if isinstance(pid_gioco, bool) or not isinstance(pid_gioco, int) or not 0 <= pid_gioco <= 0x3FFFFFFF:
+            raise ErroreAc("richiesta_non_valida")
+        from . import ac_overlay
+        return self.overlay(ac_overlay.inventario(pid_gioco, bool(cattura)))
 
     # ---------------------------------------------------------------- pulizia totale a fine torneo (D197)
     def pulizia(self, nonce: str, sha_build) -> RisultatoPulizia | None:
