@@ -88,6 +88,8 @@ class _Scena:
         self.repo.etichette_di = AsyncMock(return_value={})
         self.repo.togli_etichetta = AsyncMock()
         monkeypatch.setattr(modulo, "inviti_extra_repo", self.repo)
+        import core.altre_impostazioni_servizio as _altre
+        monkeypatch.setattr(_altre, "inviti_extra_repo", self.repo)
         db = MagicMock()
         db.is_module_active_for_guild = AsyncMock(return_value=True)
         monkeypatch.setattr(modulo, "db", db)

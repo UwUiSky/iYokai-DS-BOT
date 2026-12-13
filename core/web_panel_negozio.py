@@ -2,7 +2,7 @@
 core/web_panel_negozio.py
 =========================
 Pagina «Negozio» del pannello (D16, #91): quanti oggetti ruotano in vetrina, quali ruotano e cosa fa ogni oggetto quando lo si usa.
-Le stesse funzioni dei comandi (`/admin-economia-negozio quanti|oggetto|oggetto-azione`): `core/negozio_servizio.py`. Solo admin; CSRF e Origin (da `scrittura`).
+Le stesse funzioni dei comandi (`/admin-economia-negozio rotazione quanti|rotazione oggetto|oggetto-azione`): `core/negozio_servizio.py`. Solo admin; CSRF e Origin (da `scrittura`).
 Funzioni coperte: SPEC §24.15 (WP1, #91), ECO-060, ECO-075, ECO-101
 Dipende da: core/negozio_servizio.py
 """
