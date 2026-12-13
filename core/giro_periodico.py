@@ -343,10 +343,13 @@ async def ferma_tutti_i_giri() -> None:
     in_chiusura = []
     questo_loop = asyncio.get_running_loop()
     for giro in list(GIRI.values()):
-        giro.cancel()
         compito = giro.get_task()
-        # Un compito di un altro loop (già chiuso) non si può aspettare da qui: gather fallirebbe.
-        if compito is not None and compito.get_loop() is questo_loop:
+        if compito is not None and compito.get_loop() is not questo_loop:
+            # Il compito di un altro loop (anche già chiuso) da qui non si ferma né si aspetta.
+            giro._fermato = True
+            continue
+        giro.cancel()
+        if compito is not None:
             in_chiusura.append(compito)
     if in_chiusura:
         await asyncio.gather(*in_chiusura, return_exceptions=True)
