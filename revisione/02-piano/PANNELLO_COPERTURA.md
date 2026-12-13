@@ -55,6 +55,7 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 | Musica del proprietario: fonti, parole vietate, paese | `POST /proprietario/musica` | `music_owner_servizio.imposta_stato_fonte`, `cambia_parola`, `imposta_paese` |
 | Menu dei ruoli: gruppo e tavolozza dei colori | `POST /server/{id}/menu-ruoli` | `ruoli_menu_servizio.imposta_gruppo_menu`, `imposta_colori_menu` |
 | Pannelli dei ticket: aspetto, chiusura automatica, voto, risposte standard, sollecito | `POST /server/{id}/ticket/pannelli` | `ticket_pannello_opzioni.imposta_aspetto_pannello`, `imposta_chiusura_pannello`, `imposta_voto_pannello`, `imposta_standard_pannello`, `imposta_sollecito_pannello` |
+| ModMail e accesso dei pannelli ticket | `POST /server/{id}/ticket/pannelli` (azione modmail, accesso) | `modmail_servizio.imposta_modmail`, `ticket_pannello_opzioni.imposta_regola_accesso`, `imposta_accesso_pannello` |
 | Backup, vocali, statistiche, classifica, avvisi, benvenuto, embed, join | `web_panel_*.py` | le funzioni dei rispettivi servizi |
 
 ## 3. Funzioni `imposta_*` coperte perché scrivono solo chiavi già nelle schede
