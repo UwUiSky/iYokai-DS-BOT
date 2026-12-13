@@ -185,3 +185,57 @@ async def test_aggancio_lancia_il_vocale(repo):
     import asyncio
     await asyncio.sleep(0)
     cog.evento_vocale.assert_awaited_once()
+
+
+# ------------------------------------------------------------ benvenuto dopo la verifica (voce 2)
+from cogs.security.verify import VerifyCog  # noqa: E402
+from tests.test_verify_risposta_subito import Scenario, scenario  # noqa: E402,F401
+
+
+async def test_verifica_riuscita_lancia_il_benvenuto_nella_lingua_del_client(scenario, clean_db, monkeypatch):
+    import discord
+    from core.repositories.greetings_repo import greetings_repo
+    canale = MagicMock(spec=discord.TextChannel)
+    scenario.server.get_channel = MagicMock(return_value=canale)
+    monkeypatch.setattr(greetings_repo, "get_config", AsyncMock(return_value=MagicMock(welcome_channel_id=555)))
+    lancio = MagicMock(return_value=True)
+    monkeypatch.setattr(ev, "lancia_evento_vocale", lancio)
+    await scenario.configura(captcha=False)
+    esito = await scenario.cog.run_checks_and_finalize(scenario.server, scenario.utente, True, lingua_client="ja")
+    assert esito.success
+    args = lancio.call_args.args
+    assert args[1] == "benvenuto" and args[2] is canale and args[4] == "ja"
+
+
+async def test_verifica_senza_canale_di_benvenuto_non_lancia_niente(scenario, clean_db, monkeypatch):
+    from core.repositories.greetings_repo import greetings_repo
+    monkeypatch.setattr(greetings_repo, "get_config", AsyncMock(return_value=MagicMock(welcome_channel_id=None)))
+    lancio = MagicMock()
+    monkeypatch.setattr(ev, "lancia_evento_vocale", lancio)
+    await scenario.configura(captcha=False)
+    esito = await scenario.cog.run_checks_and_finalize(scenario.server, scenario.utente, True)
+    assert esito.success
+    lancio.assert_not_called()
+
+
+async def test_benvenuto_dalla_verifica_parla_solo_con_interruttore(repo, monkeypatch):
+    parla = AsyncMock(return_value=True)
+    monkeypatch.setattr(voce, "parla", parla)
+    imposta_servizio_voce(ServizioVoce(MotoreFinto(), None))
+    await repo.imposta(G + 6, attiva=True)
+    cog = _cog()
+    assert await cog.evento_vocale(G + 6, "benvenuto", fake_text_channel(), ["Giulia"], "it") is False
+    await repo.imposta_evento(G + 6, "benvenuto", True)
+    assert await cog.evento_vocale(G + 6, "benvenuto", fake_text_channel(), ["Giulia"], "it") is True
+    assert "Giulia" in parla.await_args.args[2] and parla.await_args.kwargs["lingua"] == "it"
+
+
+async def test_lingua_senza_voce_ricade_sull_inglese_o_tace(repo, monkeypatch):
+    """Il motore dice solo l'italiano: una lingua che non sa dire non diventa un messaggio di solo testo in piu'."""
+    parla = AsyncMock(return_value=True)
+    monkeypatch.setattr(voce, "parla", parla)
+    imposta_servizio_voce(ServizioVoce(MotoreFinto(), None))
+    await repo.imposta(G + 7, attiva=True)
+    await repo.imposta_evento(G + 7, "benvenuto", True)
+    assert await _cog().evento_vocale(G + 7, "benvenuto", fake_text_channel(), ["Giulia"], "ja") is False
+    parla.assert_not_awaited()

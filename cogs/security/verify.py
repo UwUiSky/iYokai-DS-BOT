@@ -178,7 +178,7 @@ class CaptchaModal(BaseModal):
             await interaction.followup.send(await testo_per(interaction, "verify_qualcosa_storto"), ephemeral=True)
             return
 
-        outcome = await self.cog.run_checks_and_finalize(guild, member, captcha_ok, con_invito=True)
+        outcome = await self.cog.run_checks_and_finalize(guild, member, captcha_ok, con_invito=True, lingua_client=str(interaction.locale))
         await interaction.followup.send(outcome.reason, ephemeral=True)
         await proponi_consenso_restore(
             lambda t, view: interaction.followup.send(t, view=view, ephemeral=True),
@@ -217,7 +217,7 @@ class CaptchaImmagineModal(BaseModal):
         if member is None:
             await interaction.followup.send(await testo_per(interaction, "verify_qualcosa_andato_storto_riprova"), ephemeral=True)
             return
-        outcome = await self.cog.run_checks_and_finalize(guild, member, esito == "ok", con_invito=True)
+        outcome = await self.cog.run_checks_and_finalize(guild, member, esito == "ok", con_invito=True, lingua_client=str(interaction.locale))
         if esito == "ok":
             await interaction.followup.send(outcome.reason, ephemeral=True)
             await proponi_consenso_restore(
@@ -398,7 +398,7 @@ async def avvia_verifica(interaction: discord.Interaction) -> None:
     # Senza captcha: risposta subito (3 secondi), poi controlli,
     # ruolo e log.
     await interaction.response.defer(ephemeral=True)
-    outcome = await cog.run_checks_and_finalize(guild, interaction.user, captcha_ok=True, con_invito=True)
+    outcome = await cog.run_checks_and_finalize(guild, interaction.user, captcha_ok=True, con_invito=True, lingua_client=str(interaction.locale))
     await interaction.followup.send(outcome.reason, ephemeral=True)
     await proponi_consenso_restore(
         lambda t, view: interaction.followup.send(t, view=view, ephemeral=True),
@@ -700,8 +700,27 @@ class VerifyCog(CogConGruppi, commands.Cog):
             return False
         return True
 
+    @staticmethod
+    async def _benvenuto_vocale(guild: discord.Guild, member: discord.Member, lingua_client: str | None) -> None:
+        """Benvenuto a voce nel canale di benvenuto, nella lingua del client di chi si è verificato (se c'è).
+        Parte solo con l'interruttore `benvenuto` acceso (lo decide il cog della voce); un errore non ferma la verifica."""
+        try:
+            if member.bot:
+                return
+            from core import voce_eventi_logic
+            from core.repositories.greetings_repo import greetings_repo
+
+            config = await greetings_repo.get_config(guild.id)
+            canale = guild.get_channel(config.welcome_channel_id) if config.welcome_channel_id else None
+            if isinstance(canale, discord.TextChannel):
+                lingua = voce_eventi_logic.codice_lingua(lingua_client) if lingua_client else None
+                voce_eventi_logic.lancia_evento_vocale(guild.id, "benvenuto", canale, [member.display_name], lingua)
+        except Exception:  # noqa: BLE001
+            logger.warning("Benvenuto vocale non avviato nel server %s.", guild.id, exc_info=True)
+
     async def run_checks_and_finalize(
-        self, guild: discord.Guild, member: discord.Member, captcha_ok: bool, con_invito: bool = False
+        self, guild: discord.Guild, member: discord.Member, captcha_ok: bool, con_invito: bool = False,
+        lingua_client: str | None = None,
     ):
         """
         I controlli del server e il ruolo. `con_invito` (bottone, captcha, reazione): se la persona non passa,
@@ -751,12 +770,16 @@ class VerifyCog(CogConGruppi, commands.Cog):
                 if azione != "niente":
                     await self._punisci(guild, member, azione, "iYokai Verify: verifica non superata")
 
+        ruolo_dato = outcome.success
         if outcome.success and config.verified_role_id is not None:
             if not await self.dai_ruoli_di_verifica(guild, member, config.verified_role_id):
+                ruolo_dato = False
                 outcome = VerifyOutcome(
                     True,
                     t("verify_ruolo_non_dato", await lingua_risposta(guild.id, pubblica=True)),
                 )
+        if ruolo_dato:
+            await self._benvenuto_vocale(guild, member, lingua_client)
 
         if outcome.success:  # VER-027: se ha collegato la verifica ai ruoli collegati di Discord, i valori si aggiornano
             from core.ruoli_collegati_verifica import programma_aggiornamento

@@ -48,7 +48,7 @@ MAX_TESTO = 300
 COOLDOWN_UTENTE = 30.0
 MAX_AL_GIORNO = 20
 # Gli eventi che si possono accendere da comando (man mano che sono agganciati).
-NOMI_EVENTI = {"saluti": "Saluti"}
+NOMI_EVENTI = {"saluti": "Saluti", "benvenuto": "Benvenuto dopo la verifica"}
 SCELTE_EVENTI = [app_commands.Choice(name=n, value=v) for v, n in NOMI_EVENTI.items()]
 SPENTA = "ai_voce_spenta"  # chiave del testo: si traduce al momento dell'uso
 
