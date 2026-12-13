@@ -687,7 +687,7 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 - **`/ia estilo`** — Un mensaje nuevo escrito como escribes tú (o quien lo permita).
 - **`/ia explicar`** — Explica con palabras sencillas un mensaje (desde su enlace).
 - **`/ia fragmentos`** — Los fragmentos de lore que has reunido.
-- **`/ia hablar`** — Yokai dice una frase en voz alta en este canal.
+- **`/ia hablar`** — Yokai dice una frase en voz alta en este canal o en privado.
 - **`/ia imaginar`** — Genera una imagen a partir de una descripción.
 - **`/ia lore`** — Ficha de lore sobre un nombre, un lugar o un yokai.
 - **`/ia misterio`** — Responde a un misterio del servidor con el código.

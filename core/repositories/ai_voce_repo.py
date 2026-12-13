@@ -1,7 +1,7 @@
 """
 core/repositories/ai_voce_repo.py
 =================================
-Scelte della voce di Yokai per server (accesa, tono, canali dei saluti) e il testo dietro ogni vocale.
+Scelte della voce di Yokai per server (accesa, tono, canali dei saluti) il testo dietro ogni vocale e le sue traduzioni per lingua.
 Funzioni coperte: SPEC §14.19, §25.102, §25.103, §25.105 (AI-R-109, AI-R-110, AI-R-112)
 """
 
@@ -31,6 +31,7 @@ class Vocale:
     lingua: str
 
 
+MAX_TRADUZIONE = 2000
 _CAMPI = {"attiva", "tono", "canali_saluti"}
 
 
@@ -73,6 +74,18 @@ class AiVoceRepository:
     async def vocale(self, message_id: int) -> Vocale | None:
         r = await self._pool.fetchrow("SELECT * FROM ai_vocali WHERE message_id = $1", message_id)
         return None if r is None else Vocale(r["message_id"], r["guild_id"], r["channel_id"], r["testo"], r["lingua"])
+
+    async def traduzione(self, message_id: int, lingua: str) -> str | None:
+        return await self._pool.fetchval("SELECT testo FROM ai_voce_traduzioni WHERE message_id = $1 AND lingua = $2", message_id, lingua)
+
+    async def salva_traduzione(self, message_id: int, lingua: str, guild_id: int | None, testo: str) -> None:
+        """Una per vocale e lingua; il testo si taglia a 2000. Se il vocale non c'è più (scaduto) non salva niente."""
+        await self._pool.execute(
+            "INSERT INTO ai_voce_traduzioni (message_id, lingua, guild_id, testo) "
+            "SELECT $1, $2, $3, $4 WHERE EXISTS (SELECT 1 FROM ai_vocali WHERE message_id = $1) "
+            "ON CONFLICT (message_id, lingua) DO NOTHING",
+            message_id, lingua[:10], guild_id, testo[:MAX_TRADUZIONE],
+        )
 
 
 def _get_pool() -> asyncpg.Pool:

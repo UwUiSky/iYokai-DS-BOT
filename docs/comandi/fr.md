@@ -689,7 +689,7 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 - **`/ia lore`** — Fiche de lore sur un nom, un lieu ou un yokai.
 - **`/ia mystère`** — Réponds à un mystère du serveur avec le code.
 - **`/ia paquet-unique`** — Achète 5 images IA de plus avec les pièces du serveur.
-- **`/ia parler`** — Yokai dit une phrase à voix haute dans ce salon.
+- **`/ia parler`** — Yokai dit une phrase à voix haute dans ce salon ou en privé.
 - **`/ia personnage`** — Parle avec un personnage IA du serveur.
 - **`/ia préférence`** — Tes choix sur l'IA : réponses pour toi et style imitable par les autres.
 - **`/ia résumer`** — Résumé des derniers messages d'un salon.

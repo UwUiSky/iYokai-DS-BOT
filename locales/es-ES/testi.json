@@ -9278,5 +9278,7 @@
   "owner_nsfw_data_non_valida": "La fecha no es válida: escríbela como AAAA-MM-DD, real y no futura.",
   "owner_nsfw_corretto_maggiorenne": "Fecha de `{id}` corregida: ahora es mayor de edad. Anotado en el registro.",
   "owner_nsfw_corretto_minorenne": "Fecha de `{id}` corregida: ahora es menor de edad y sigue bloqueado. Anotado en el registro.",
-  "owner_nsfw_rifiutato": "Operación rechazada: hace falta el motivo (con la prueba de la solicitud)."
+  "owner_nsfw_rifiutato": "Operación rechazada: hace falta el motivo (con la prueba de la solicitud).",
+  "ai_voce_dm_chiuso": "No puedo escribirte en privado: tienes cerrados los mensajes privados de los miembros de este servidor.",
+  "ai_voce_privato_fatto": "Te he enviado el mensaje de voz en privado."
 }

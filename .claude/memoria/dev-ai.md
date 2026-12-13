@@ -1,12 +1,15 @@
 # Memoria di dev-ai
 
 ## Aggiornata
-07/12/2026 · ramo `feat/lingue-ai` · scheda L2 (#180)
+13/12/2026 · ramo `feat/voce-yokai` · scheda VO1 (#142 passo 1)
 
 ## In corso
+- VO1: voci 1-4 chiuse. Resta all'orchestratore: smoke del blocco, passi live (VERIFICA_LIVE punto 12). Residuo per custode-ai: `SintesiLocale` come fornitore `audio` dentro `scegli_fornitori` (quote/riepilogo `/owner ai`).
 - Scheda L2 chiusa (3 voci). Resta all'orchestratore: smoke del blocco, passi live LIN-DUNGEON/LIN-AI/LIN-BARZELLETTE.
 
 ## Fatto
+- VO1 voci 3-4 (13/12): `/ai parla` con `lingua` (7 voci) e `privato` (DM chiuso = risposta effimera), filtri AutoMod+parole AI e limite per utente prima della voce, fuori server niente filtri; `piccante` solo canale NSFW + `e_istanza_nsfw`; tetto 10 MiB in `invia_vocale`; traduzione salvata per lingua (migrazione 1060, `ai_voce_traduzioni`, data_registry). Test in test_ai_voce_sintesi.
+- VO1 voci 1-2 (13/12): `core/voice_sintesi.py` (fornitore `audio` locale, Kokoro facoltativo in `requirements-voce.txt`, coda di 2, `VoceNonDisponibile`), `pcm_a_ogg_opus` + tetto 10 MiB + protocol_whitelist in voice_audio, cache con lingua+tono, `ServizioVoce.genera(lingua, tono)`. Test: test_ai_voce_sintesi. Italiano resta su Piper (Kokoro `it` scartato alla prova, D22). Lo snodo `core/ai_router.py` NON toccato (e' di custode-ai): `SintesiLocale` e' il fornitore audio senza chiave; se serve in `scegli_fornitori`, chiedere a custode-ai.
 - L2 voce 3 (07/12): barzellette, citazioni, curiosità in it+en (`*_EN` in classic_entertainment_logic, altre lingue = inglese).
 - L2 voce 2 (07/12): prompt in inglese; riga lingua unica `riga_lingua` in `core/ai_guardrail_logic.py`; librerie dungeon/mostri per lingua (`chiave_libreria`). test_ai_r10 (2 test) fallisce già su main.
 - L2 voce 1 (07/12): storie pronte del dungeon in 10 lingue (`dungeon_*` in locales; `storia_pronta(tema, lingua)`, `nome_classe`, `nome_prova`); nel database le classi restano il nome italiano; storia pronta salvata per lingua (`pronta_<tema>_<lingua>`).

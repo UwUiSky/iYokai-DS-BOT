@@ -15,6 +15,11 @@ from discord.http import Route
 
 FLAG_VOCALE = 1 << 13
 NOME_FILE = "voice-message.ogg"
+MAX_BYTE = 10 * 1024 * 1024  # tetto degli allegati
+
+
+class VocaleTroppoGrande(ValueError):
+    """Il file supera i 10 MiB: chi chiama manda il solo testo."""
 
 
 def corpo_vocale(durata: float, onda: str, risposta_a: int | None = None, canale_id: int | None = None, guild_id: int | None = None) -> dict:
@@ -36,6 +41,8 @@ async def invia_vocale(
     http: discord.http.HTTPClient, canale_id: int, ogg: bytes, durata: float, onda: str, *, risposta_a: int | None = None,
 ) -> int:
     """Manda il vocale nel canale e restituisce l'id del messaggio."""
+    if len(ogg) > MAX_BYTE:
+        raise VocaleTroppoGrande(len(ogg))
     form = [
         {"name": "payload_json", "value": json.dumps(corpo_vocale(durata, onda, risposta_a, canale_id))},
         {"name": "files[0]", "value": ogg, "filename": NOME_FILE, "content_type": "audio/ogg"},
