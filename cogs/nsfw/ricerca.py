@@ -12,6 +12,7 @@ Dipende da: core/nsfw_servizio.py, core/nsfw_eta.py
 
 from __future__ import annotations
 
+import inspect
 import logging
 
 import discord
@@ -107,6 +108,11 @@ class NsfwCog(commands.Cog):
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         """D195: ogni comando chiede una dichiarazione maggiorenne e non bloccata di chi lo usa (il flag del canale resta)."""
+        base = super().interaction_check(interaction)  # controllo base del Cog
+        if inspect.isawaitable(base):
+            base = await base
+        if not base:
+            return False
         if interaction.command is not None and interaction.command.name == COMANDO_SEGNALA_MINORENNE:
             return True  # proteggere un minorenne non chiede una dichiarazione
         stato = await eta.stato_di(interaction.user.id)

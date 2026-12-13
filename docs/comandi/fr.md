@@ -1141,16 +1141,16 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 - **`/owner premium situation-tout`** — Statut premium de tous les serveurs du bot.
 - **`/owner réseau`** — Bloque les serveurs qui signalent mal.
 - **`/owner système annoncer`** — Envoie une annonce à tous les serveurs.
-- **`/owner système ban-rete`** — Bannissement global du réseau iYokai (avec confirmation).
+- **`/owner système ban-reseau`** — Bannissement global du réseau iYokai (avec confirmation).
 - **`/owner système clé-secours`** — Clé de secours pour reprendre le contrôle.
-- **`/owner système codice-caso`** — À qui appartient un code de cas (effacement des données).
+- **`/owner système code-cas`** — À qui appartient un code de cas (effacement des données).
 - **`/owner système demandes-salon`** — Définit le salon des demandes.
 - **`/owner système eval`** — Exécute du code Python.
 - **`/owner système historique-vpn`** — Historique des serveurs et IP (VPN).
 - **`/owner système quitter-serveur`** — Le bot quitte un serveur.
 - **`/owner système réponses-globales`** — Réponses automatiques globales (20 au maximum).
-- **`/owner système segnali-account`** — IP et empreinte de l'appareil d'une personne.
 - **`/owner système shell`** — Exécute une commande shell.
+- **`/owner système signaux-compte`** — IP et empreinte de l'appareil d'une personne.
 - **`/owner système stats`** — Statistiques globales du bot.
 - **`/owner système état-mémoire`** — Consommation de RAM du processus.
 

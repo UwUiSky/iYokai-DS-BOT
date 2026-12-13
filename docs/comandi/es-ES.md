@@ -1141,15 +1141,15 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 - **`/owner privacidad solicitudes`** — Solicitudes de borrado de datos pendientes.
 - **`/owner red`** — Bloquea servidores que denuncian mal.
 - **`/owner sistema anunciar`** — Manda un anuncio a todos los servidores.
-- **`/owner sistema ban-rete`** — Baneo global en la red iYokai (con confirmación).
+- **`/owner sistema ban-red`** — Baneo global en la red iYokai (con confirmación).
 - **`/owner sistema clave-rescate`** — Clave de rescate para recuperar el control.
-- **`/owner sistema codice-caso`** — De quién es un código de caso (borrado de datos).
+- **`/owner sistema codigo-caso`** — De quién es un código de caso (borrado de datos).
 - **`/owner sistema estado-memoria`** — Consumo de RAM del proceso.
 - **`/owner sistema eval`** — Ejecuta código Python.
 - **`/owner sistema histórico-vpn`** — Historial de servidores e IP (VPN).
 - **`/owner sistema respuestas-globales`** — Respuestas automáticas globales (máximo 20).
 - **`/owner sistema salir-servidor`** — El bot abandona un servidor.
-- **`/owner sistema segnali-account`** — IP y huella del dispositivo de una persona.
+- **`/owner sistema senales-cuenta`** — IP y huella del dispositivo de una persona.
 - **`/owner sistema shell`** — Ejecuta un comando shell.
 - **`/owner sistema solicitudes-canal`** — Define el canal de peticiones.
 - **`/owner sistema stats`** — Estadísticas globales del bot.

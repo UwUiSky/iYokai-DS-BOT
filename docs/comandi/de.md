@@ -1142,13 +1142,13 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 - **`/owner sperrliste server-liste`** — Gesperrte Server.
 - **`/owner system anfragen-kanal`** — Legt den Anfragekanal fest.
 - **`/owner system ankündigen`** — Sendet eine Ansage an alle Server.
-- **`/owner system ban-rete`** — Globaler Bann im iYokai-Netzwerk (mit Bestätigung).
-- **`/owner system codice-caso`** — Wem ein Fallcode gehört (Datenlöschung).
 - **`/owner system eval`** — Führt Python-Code aus.
+- **`/owner system fall-code`** — Wem ein Fallcode gehört (Datenlöschung).
 - **`/owner system gilde-verlassen`** — Der Bot verlässt einen Server.
 - **`/owner system globale-antworten`** — Globale Autoantworten (höchstens 20).
+- **`/owner system konto-signale`** — IP und Geräte-Fingerabdruck einer Person.
+- **`/owner system netzwerk-bann`** — Globaler Bann im iYokai-Netzwerk (mit Bestätigung).
 - **`/owner system notfallschlüssel`** — Notfallschlüssel, um die Kontrolle zurückzugewinnen.
-- **`/owner system segnali-account`** — IP und Geräte-Fingerabdruck einer Person.
 - **`/owner system shell`** — Führt einen Shell-Befehl aus.
 - **`/owner system speicherstatus`** — RAM-Verbrauch des Prozesses.
 - **`/owner system stats`** — Globale Bot-Statistiken.
