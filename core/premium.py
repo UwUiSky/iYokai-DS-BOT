@@ -463,7 +463,9 @@ def requires_module(module_name: str):
         if interaction.guild is None:
             raise PremiumCheckOutsideGuildError()
 
-        has_access = await guild_has_premium_access(
+        from core.livelli_funzione import server_puo_usare
+
+        has_access = await server_puo_usare(
             interaction.guild.id, module_name, bot=interaction.client
         )
         if not has_access:

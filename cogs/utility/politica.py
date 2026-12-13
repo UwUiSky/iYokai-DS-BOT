@@ -19,7 +19,7 @@ from core.command_access import Livello, autocomplete_protetto, puo_usare, richi
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.command_search_logic import raccogli_comandi
 from core.i18n import testo_per
-from core.premium import guild_has_premium_access, registry
+from core.livelli_funzione import server_puo_usare
 
 SOTTOGRUPPO = ("politica", "Politica dei comandi: spegni, limita, ignora, diagnosi")
 MAX_SUGGERIMENTI = 25
@@ -271,9 +271,7 @@ class PoliticaCog(CogConGruppi, commands.Cog):
             if not attivi:
                 problemi.append(await testo_per(interaction, "diag_modulo_spento", modulo=info.moduli[0]))
             for modulo in info.moduli:
-                if registry.is_module_premium(modulo) and not await guild_has_premium_access(
-                    guild_id, modulo, bot=self.bot
-                ):
+                if not await server_puo_usare(guild_id, modulo, bot=self.bot):
                     problemi.append(await testo_per(interaction, "diag_premium", modulo=modulo))
                     break
         for livello in dict.fromkeys(info.livelli):

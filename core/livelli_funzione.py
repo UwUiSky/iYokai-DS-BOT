@@ -8,7 +8,9 @@ tabella `livelli_funzione`; chi li cambia passa da `imposta_livello`: gli ascolt
 (il cog dei comandi) registrano o tolgono i gruppi `/premium` e `/vip` senza riavvio.
 I comandi premium restano nel loro gruppo: si controlla il livello quando partono.
 L'elenco è paginato: il numero di funzioni non tocca mai i limiti dell'albero.
-Funzioni coperte: D57
+Chi ha cosa (whitelist, acquisto, boost, abbonamento) lo dice `core/premium.py` e `core/piani.py`; qui si decide
+se un server può usare un modulo (`server_puo_usare`) o una funzione (`ha_livello`, `motivo_negato`).
+Funzioni coperte: D57, D16
 Dipende da: core/migrations/0486_livelli_funzione.sql, core/database.py
 """
 
@@ -236,6 +238,19 @@ async def ha_livello(interaction, livello: str, chiave: str | None = None) -> bo
     if guild is not None:
         posseduto = piani.livello_massimo(posseduto, await piani.livello_server(guild.id, bot, chiave or ""))
     return piani.basta(posseduto, livello)
+
+
+async def server_puo_usare(guild_id: int, modulo: str, bot=None) -> bool:
+    """
+    Il server può usare il modulo? Un modulo non premium è libero (nessuna lettura dal database);
+    uno premium lo usa solo chi ne ha diritto (`premium.guild_has_premium_access`: whitelist, cassa, boost,
+    abbonamenti, posti). Il punto unico dei comandi, dei lavori automatici e del pannello (D16, #151).
+    """
+    from core import premium
+
+    if not premium.registry.is_module_premium(modulo):
+        return True
+    return await premium.guild_has_premium_access(guild_id, modulo, bot=bot)
 
 
 async def motivo_negato(interaction, funzioni: dict | None = None) -> str | None:

@@ -2420,3 +2420,11 @@ con le sue opzioni (`DSK-COMANDI`).
 - Nota dell'orchestratore (detta all'owner): nel Regno Unito, nell'UE (DSA), in Italia (AGCOM) e in vari stati USA la legge
   chiede una verifica vera per i contenuti per adulti e la sola dichiarazione non toglie la responsabilità al servizio. Si
   rivede (D184-D186, verifica gratuita con app europea, wallet, NFC) se arriva una richiesta o il bot cresce.
+
+## D196 — Premium: una fonte sola per «questo server può usare questa funzione?» (D16, D59; #151), 13/12/2026, scelta consigliata
+- `core/livelli_funzione.py` decide **se** un server o una persona può usare un modulo o una funzione: `server_puo_usare(guild, modulo)`
+  (modulo non premium = libero) e `ha_livello` / `motivo_negato` (livello della funzione). Comandi (`requires_module`, `interaction_check`),
+  controlli automatici, politica dei comandi, Desktop e pannello chiamano quelli.
+- `core/premium.py` e `core/piani.py` dicono solo **chi ha cosa** (whitelist, acquisto, boost, abbonamento Discord, posti, concessioni, Patreon).
+  `guild_has_premium_access` resta come fonte del dato, non si chiama più direttamente per decidere.
+- Nessun cambio di comportamento: sono stati tolti solo i doppioni del controllo «modulo premium e server senza diritto».

@@ -29,7 +29,8 @@ from core.ai_testi_logic import riconosci_lingua
 from core.command_access import Livello, puo_usare
 from core.config_schema import imposta_modulo
 from core.database import db
-from core.premium import guild_has_premium_access, registry
+from core.livelli_funzione import server_puo_usare
+from core.premium import registry
 from core.repositories.ai_repo import ai_repo
 from core.ui_base import BaseView
 from core.i18n import t, testo_per
@@ -103,7 +104,7 @@ async def contesto_comando(
             continue
         if guild_id is None:
             continue
-        if registry.is_module_premium(modulo) and not await guild_has_premium_access(guild_id, modulo, bot=bot):
+        if not await server_puo_usare(guild_id, modulo, bot=bot):
             premium = True
         if not await db.is_module_active_for_guild(guild_id, modulo):
             spenti.append(modulo)
