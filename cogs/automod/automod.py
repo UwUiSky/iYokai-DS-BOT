@@ -127,6 +127,7 @@ from core.automod_decisioni import BottoneDecisione
 from core.automod_innesco_logic import innesco_scatta, parametri_soglia_canale
 from core import automod_azioni as azioni_motore, automod_contatori as contatori
 from core.scheduler import scheduler
+from core.config_schema import ImpostazioneNonValida
 from core import automod_emergenza as emergenza_logic
 from core import automod_avviso
 from core.automod_azioni import Bersaglio, e_protetto, esegui_azioni, registra_messaggio
@@ -1342,23 +1343,15 @@ class AutomodCog(CogConGruppi, commands.Cog):
         if not await ensure_module_enabled(interaction, MODULE_AUTOMOD):
             return
         guild = interaction.guild
-        if menzioni_soglia and menzioni_soglia < 5:
-            await interaction.response.send_message(await testo_per(interaction, "automod_emergenza_soglia_minima"), ephemeral=True)
+        puo_gestire = interaction.user.id == guild.owner_id or interaction.user.guild_permissions.manage_guild
+        try:  # il blocco chiude tutto il server: lo accende chi potrebbe farlo da sé con `/mod-canali blocco attiva`
+            attuale = await emergenza_logic.imposta_config(
+                guild.id, interaction.user.id, puo_gestire_server=puo_gestire, menzioni_soglia=menzioni_soglia,
+                menzioni_secondi=menzioni_secondi, menzioni_minuti=menzioni_minuti, panico=panico, panico_utenti=panico_utenti,
+            )
+        except ImpostazioneNonValida as errore:
+            await interaction.response.send_message(await testo_per(interaction, errore.chiave), ephemeral=True)
             return
-        if menzioni_soglia and not (
-            interaction.user.id == guild.owner_id or interaction.user.guild_permissions.manage_guild
-        ):  # il blocco chiude tutto il server: lo accende chi potrebbe farlo da sé con `/mod-canali blocco attiva`
-            await interaction.response.send_message(await testo_per(interaction, "automod_emergenza_serve_gestire"), ephemeral=True)
-            return
-        attuale = await emergenza_logic.leggi_config(guild.id)
-        for chiave, valore in (
-            ("menzioni_soglia", menzioni_soglia), ("menzioni_secondi", menzioni_secondi), ("menzioni_minuti", menzioni_minuti),
-            ("panico", panico), ("panico_utenti", panico_utenti),
-        ):
-            if valore is not None:
-                attuale[chiave] = valore
-        await db.set_guild_setting(guild.id, emergenza_logic.SETTING_EMERGENZA, attuale, changed_by=interaction.user.id)
-        attuale = emergenza_logic.config_pulita(attuale)
         await interaction.response.send_message(
             await testo_per(
                 interaction, "automod_emergenza_stato",

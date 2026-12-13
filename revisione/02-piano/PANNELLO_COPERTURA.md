@@ -44,6 +44,8 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 | Inviti (canale, ruolo, modalità, età minima, rientri finti) | `POST /server/{id}/inviti` | `invite_service.imposta_opzioni` |
 | Ticket: categoria, ruolo e ruoli di supporto, Roblox, chiave Bloxlink, archivio | `POST /server/{id}/ticket/impostazioni` | `ticket_setup.imposta_configurazione`, `aggiungi_ruolo_supporto`, `togli_ruolo_supporto`, `ticket_integrazioni_servizio.imposta`, `ticket_archivio_canale.imposta` |
 | Backup: modalità di ripristino e DM automatico ai nuovi membri | `POST /server/{id}/join/modo` | `backup_ripristino_modo.imposta_modo` |
+| Moderazione: DM per azione, aspetto dei casi | `POST /server/{id}/moderazione` | `moderation_opzioni.imposta_dm`, `moderation_aspetto.imposta_aspetto` |
+| AutoMod: emergenza (blocco per menzioni, panico), parole di base, nomi, proprie e lecite | `POST /server/{id}/automod/emergenza`, `/parole`, `/voce` | `automod_emergenza.imposta_config`, `automod_parole_opzioni.imposta_base`, `imposta_nick`, `imposta_pulizia_nomi`, `aggiungi_voce`, `rimuovi_voce` |
 | Backup, vocali, statistiche, classifica, avvisi, benvenuto, embed, join | `web_panel_*.py` | le funzioni dei rispettivi servizi |
 
 ## 3. Funzioni `imposta_*` coperte perché scrivono solo chiavi già nelle schede
@@ -51,8 +53,6 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 | Funzione | Chiave (o una delle chiavi) della scheda |
 |---|---|
 | `account_rubato_opzioni.imposta_minuti` | `account_rubato_minuti_uguali` |
-| `automod_parole_opzioni.imposta_nick` | `automod_parole_nick` |
-| `automod_parole_opzioni.imposta_pulizia_nomi` | `automod_nomi_dehoist` |
 | `log_webhook.imposta_a_nome_utente` | `log_webhook_utente` |
 | `moderation_opzioni.imposta_anonimo` | `mod_anonimo` |
 | `moderation_opzioni.imposta_avviso_rientro` | `mod_avviso_rientro` |
@@ -74,11 +74,6 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 
 ### 4.1 Chiavi dei server senza pannello
 
-- `automod_emergenza`
-- `automod_parole_lecite`
-- `automod_parole_proprie`
-- `mod_aspetto_casi`
-- `mod_dm_spenti`
 - `policy_canali_no`
 - `policy_canali_ok`
 - `policy_comandi_off`
@@ -96,7 +91,6 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 - `iyokai_ac_servizio.imposta_documento` — AI
 - `alias_servizio.imposta_alias` — Alias dei comandi
 - `alias_servizio.imposta_prefisso` — Alias dei comandi
-- `automod_parole_opzioni.imposta_base` — AutoMod
 - `automod_regole_service.imposta_azioni_filtro` — AutoMod
 - `odio_libreria_repo.imposta_stato` — AutoMod
 - `alert_gestione_repo.imposta_modello` — Avvisi dei feed
@@ -114,7 +108,6 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 - `web_repo.imposta_accorcia` — Link e sito
 - `contenuti_repo.imposta_righe` — Livelli
 - `mondo_repo.imposta_eventi` — Livelli
-- `moderation_opzioni.imposta_dm` — Moderazione
 - `music_cartella_repo.imposta_dettagli` — Musica
 - `music_owner_repo.imposta_fonte` — Musica
 - `music_paese_logic.imposta_paese_globale` — Musica
@@ -135,7 +128,6 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 - `ai_ticket_repo.imposta_prima_risposta` — Ticket (TK1 ci lavora: solo inventario)
 - `ai_ticket_repo.imposta_riassunto` — Ticket (TK1 ci lavora: solo inventario)
 - `modmail_repo.imposta_categoria` — Ticket (TK1 ci lavora: solo inventario)
-- `ticket_form_repo.imposta_aspetto` — Ticket (TK1 ci lavora: solo inventario)
 - `ticket_form_repo.imposta_chiusura_automatica` — Ticket (TK1 ci lavora: solo inventario)
 - `ticket_form_repo.imposta_questionario` — Ticket (TK1 ci lavora: solo inventario)
 - `ticket_form_repo.imposta_sollecito` — Ticket (TK1 ci lavora: solo inventario)

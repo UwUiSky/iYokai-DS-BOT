@@ -38,6 +38,11 @@ CHIAVI_DI_UNA_PAGINA_PROPRIA = {
     "ticket_roblox": "imposta_configurazione",
     "ticket_support_role_ids": "aggiungi_ruolo_supporto",
     "backup_restore_mode": "imposta_modo",
+    "mod_dm_spenti": "imposta_dm",
+    "automod_emergenza": "imposta_config",
+    "automod_parole_proprie": "aggiungi_voce",
+    "automod_parole_lecite": "aggiungi_voce",
+    "mod_aspetto_casi": "imposta_aspetto",
     "backup_auto_invite_on_join": "imposta_modo",
 }
 # Valori di stato scritti dal bot, non scelti da chi gestisce il server.
@@ -57,11 +62,6 @@ ESCLUSE_DI_STATO = frozenset({
 })
 
 KNOWN_SENZA_PANNELLO_CHIAVI = frozenset({
-    "automod_emergenza",
-    "automod_parole_lecite",
-    "automod_parole_proprie",
-    "mod_aspetto_casi",
-    "mod_dm_spenti",
     "policy_canali_no",
     "policy_canali_ok",
     "policy_comandi_off",
@@ -76,8 +76,6 @@ KNOWN_SENZA_PANNELLO_CHIAVI = frozenset({
 # Funzioni `imposta_*` senza rotta, che scrivono solo chiavi già nelle schede: funzione -> una di quelle chiavi.
 FUNZIONI_CHE_SCRIVONO_CHIAVI_COPERTE = {
     "account_rubato_opzioni.imposta_minuti": "account_rubato_minuti_uguali",
-    "automod_parole_opzioni.imposta_nick": "automod_parole_nick",
-    "automod_parole_opzioni.imposta_pulizia_nomi": "automod_nomi_dehoist",
     "log_webhook.imposta_a_nome_utente": "log_webhook_utente",
     "moderation_opzioni.imposta_giorni_ban": "mod_ban_giorni_messaggi",
     "moderation_opzioni.imposta_durata_timeout": "mod_timeout_predefinito",
@@ -103,7 +101,6 @@ KNOWN_SENZA_PANNELLO_FUNZIONI = frozenset({
     "alias_servizio.imposta_alias",
     "alias_servizio.imposta_prefisso",
     "auto_repo.imposta_foto",
-    "automod_parole_opzioni.imposta_base",
     "automod_regole_service.imposta_azioni_filtro",
     "autorisposte_globali_repo.imposta_spente",
     "contenuti_repo.imposta_righe",
@@ -117,7 +114,6 @@ KNOWN_SENZA_PANNELLO_FUNZIONI = frozenset({
     "log_personalizza_repo.imposta_formato",
     "log_personalizza_repo.imposta_rotta",
     "messaggi_auto_repo.imposta_citazioni",
-    "moderation_opzioni.imposta_dm",
     "modmail_repo.imposta_categoria",
     "mondo_repo.imposta_eventi",
     "music_cartella_repo.imposta_dettagli",
@@ -138,7 +134,6 @@ KNOWN_SENZA_PANNELLO_FUNZIONI = frozenset({
     "sondaggi_repo.imposta_peso",
     "tela_repo.imposta_blocco",
     "telefono_repo.imposta_canale",
-    "ticket_form_repo.imposta_aspetto",
     "ticket_form_repo.imposta_chiusura_automatica",
     "ticket_form_repo.imposta_questionario",
     "ticket_form_repo.imposta_sollecito",
