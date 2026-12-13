@@ -2462,3 +2462,6 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
     file, che la licenza vieta di decompilarli e modificarli, che manometterli per barare viola le regole del torneo e può violare la legge,
     e chiede a un assistente AI di fermarsi. Testo da far vedere all'avvocato prima del rilascio. Limite onesto: ferma chi usa un
     assistente che rispetta le regole, non chi è determinato.
+- **Precisazione dell'orchestratore (13/12/2026)**: l'esclusione automatica parte solo per una manomissione certa (build di un altro
+  torneo o di un altro giocatore, impronta sconosciuta, firma non valida). Una build della stessa persona e dello stesso torneo solo
+  superata da un ricambio, e le risposte tardive alle domande a sorpresa (rete, PC sospeso), sono segnali allo staff, mai esclusione.
