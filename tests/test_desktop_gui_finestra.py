@@ -57,6 +57,9 @@ class Falso:
     def accoppia(self, impronta, nome):
         return {"id": "abc", "codice": "ABC-DEF", "scade_tra": 300}
 
+    def invia_impronta(self, impronta):  # D183: dopo il collegamento il programma manda l'impronta del PC
+        self.m.impronte = getattr(self.m, "impronte", []) + [impronta]
+
     def ritira_accoppiamento(self, id_, attesa=0):
         if self.m.errore_ritiro:
             raise self.m.errore_ritiro
