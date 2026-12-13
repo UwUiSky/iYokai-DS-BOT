@@ -128,3 +128,8 @@ def testo_rifiuto(stato: str, lingua: str) -> str:
         return t("nsfw_eta_bloccata", lingua)
     link = indirizzo_pagina()
     return t("nsfw_eta_manca", lingua, link=link) if link else t("nsfw_eta_manca_senza_link", lingua)
+
+
+async def scheda_di(user_id: int):
+    """La riga di una persona per lo staff (`None` se non ha dichiarato). Chi legge non mostra la data di nascita."""
+    return await nsfw_eta_repo.per_utente(user_id)

@@ -73,10 +73,10 @@ async def scegli_mostro(guild_id: int, cfg: BossConfig, tema: str | None, rng: r
     nuovo = logica.leggi_mostro(risposta.testo) if risposta else None
     if nuovo is not None:
         if not nuovo.frasi:
-            nuovo = logica.Mostro(nuovo.nome, nuovo.aspetto, logica.mostro_pronto(tema_chiave, rng).frasi)
+            nuovo = logica.Mostro(nuovo.nome, nuovo.aspetto, logica.mostro_pronto(tema_chiave, rng, lingua).frasi)
         await ai_gioco_repo.mostro_salva(libreria, nuovo)  # testo scritto dall'AI da zero: vale per ogni server
         return nuovo, None, 0
-    return in_libreria or logica.mostro_pronto(tema_chiave, rng), None, 0
+    return in_libreria or logica.mostro_pronto(tema_chiave, rng, lingua), None, 0
 
 
 async def membri_attivi(guild_id: int) -> int:

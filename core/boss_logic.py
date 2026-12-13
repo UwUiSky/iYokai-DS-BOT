@@ -17,6 +17,7 @@ from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from core.ai_testi_logic import estrai_json
+from core.i18n import t
 
 DURATA_MINUTI = 60
 ATTESA_AZIONE_SECONDI = 8
@@ -164,10 +165,18 @@ MOSTRI_PRONTI: dict[str, tuple[Mostro, ...]] = {
 }
 
 
-def mostro_pronto(tema: str | None, rng: random.Random | None = None) -> Mostro:
-    """Un mostro del tema (senza AI); per un tema sconosciuto, quello degli yokai."""
+def mostro_pronto(tema: str | None, rng: random.Random | None = None, lingua: str | None = None) -> Mostro:
+    """Un mostro del tema (senza AI), nella lingua data (D175); per un tema sconosciuto, quello degli yokai."""
     rng = rng or random
-    return rng.choice(MOSTRI_PRONTI.get(tema or "", MOSTRI_PRONTI["yokai"]))
+    chiave_tema = tema if tema in MOSTRI_PRONTI else "yokai"
+    mostri = MOSTRI_PRONTI[chiave_tema]
+    indice = rng.randrange(len(mostri))
+    base = mostri[indice]
+    if lingua is None or lingua == "it":
+        return base
+    def _t(parte: str) -> str:
+        return t(f"boss_mostro_{chiave_tema}_{indice}_{parte}", lingua)
+    return Mostro(_t("nome"), _t("aspetto"), (_t("f1"), _t("f2")))
 
 
 ISTRUZIONI_MOSTRO = (

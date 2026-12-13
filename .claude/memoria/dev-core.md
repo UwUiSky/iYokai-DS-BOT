@@ -3,6 +3,11 @@
 ## Aggiornata
 06/12/2026 · ramo `feat/auto-installazione` (blocco AU, #108): vedi sotto. Prima: 30/11/2026 · ramo `feat/prefissi` · più prefissi per server (#167). Prima, 24/11: `feat/riordino` · riordino dei comandi per famiglie e 10 comandi diretti (D137, #122). Prima: r1infra, r1premium.
 
+## Scheda L3 (lingue, residui, #180/#94) — 13/12/2026, ramo feat/lingue-3, DB iyokai_wl3
+Previsione: 2 voci (le voci 2, 3, 4 della scheda sono gia fatte da L1: motivi_salvati, font_immagini, nomi_gioco; le storie del dungeon erano gia in 10 lingue). Smoke da fare.
+- 1 (D175) FATTA: `mostro_pronto(tema, rng, lingua)` con chiavi `boss_mostro_<tema>_<i>_nome|aspetto|f1|f2` in 10 lingue; `scegli_mostro` passa la lingua. Test: test_boss_logic.
+- 2 (D195) FATTA: `cogs/utility/owner_nsfw.py` (sottogruppo `nsfw` di /owner: stato, sblocca, correggi; /owner ha 10 figli, nsfw ne ha 3), `nsfw_eta.scheda_di`; chiavi `owner_nsfw_*` in 10 lingue; comandi.json 9 lingue + nome `correggi`; docs/comandi rigenerati. Test: test_owner_nsfw. Aperto: `test_traduzioni_comandi_complete` e rosso per i nomi `ban-rete`, `segnali-account`, `codice-caso` (non miei).
+
 ## Scheda L1 (lingue, parte 1, #180) — 07/12/2026, ramo feat/lingue-base, DB iyokai_wl1
 Previsione: 3 voci, un commit ciascuna. Smoke da fare dopo il merge.
 - 1 (D176) FATTA: `core/motivi_salvati.py` (`lingua_dati`: it o en-US; `testo_salvato`); chiavi `dati_*` in 10 lingue; default salvati (motivo non indicato, caso esterno, chiusura di massa, blocco) nella lingua del server; `bottone_traduci()` unico, aggiunto a storico/scheda caso e appelli; `riconosci_salvato` prova anche la lingua dati. Test: test_motivi_salvati.

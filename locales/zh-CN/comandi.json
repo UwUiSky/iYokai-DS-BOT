@@ -862,7 +862,8 @@
   "decidi": "裁定",
   "spazio": "空间",
   "visione": "查看",
-  "segnala-minorenne": "未成年举报"
+  "segnala-minorenne": "未成年举报",
+  "correggi": "更正"
  },
  "descrizioni": {
   "admin-ai": "服务器AI（管理员）：同意、限制、背景设定、知识库、功能、管理组",
@@ -2258,7 +2259,11 @@
   "admin-torneo spazio": "服务器的录像 S3 空间：设置、状态或移除。",
   "admin-torneo impostazioni": "麦克风规则与录像复核天数。",
   "admin-torneo match visione": "指向选手所传片段的限时链接（15 分钟）。",
-  "nsfw-admin segnala-minorenne": "将账号举报为未成年人：在 NSFW 机器人中立即被封锁。"
+  "nsfw-admin segnala-minorenne": "将账号举报为未成年人：在 NSFW 机器人中立即被封锁。",
+  "owner nsfw": "NSFW 机器人年龄：状态、解除、更正",
+  "owner nsfw stato": "某人的年龄声明状态。",
+  "owner nsfw sblocca": "在 NSFW 机器人中解除某人的封锁（必须填原因，会记录）。",
+  "owner nsfw correggi": "更正已声明的出生日期（原因中附证据，会记录）。"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "首领出现的位置",
@@ -4751,7 +4756,13 @@
   "admin-torneo match visione:da": "从片段编号起（默认 0，每次 4 个）",
   "admin-torneo match crea:orario": "预定时间（UTC），例如 2026-12-07 18:30（可选）",
   "nsfw-admin segnala-minorenne:utente": "被举报的成员",
-  "nsfw-admin segnala-minorenne:motivo": "认为其未成年的理由（最多 512 个字符）"
+  "nsfw-admin segnala-minorenne:motivo": "认为其未成年的理由（最多 512 个字符）",
+  "owner nsfw stato:utente": "要查看的人",
+  "owner nsfw sblocca:utente": "要解除的人",
+  "owner nsfw sblocca:motivo": "解除的原因（保留在记录中）",
+  "owner nsfw correggi:utente": "要更正的人",
+  "owner nsfw correggi:data": "新的出生日期（YYYY-MM-DD）",
+  "owner nsfw correggi:motivo": "请求和证据（保留在记录中）"
  },
  "menu": {
   "Apri ticket": "开启工单",

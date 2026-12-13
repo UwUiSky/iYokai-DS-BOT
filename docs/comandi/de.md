@@ -2,7 +2,7 @@
 
 Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehlsbaum. Namen und Beschreibungen sind die, die Discord im Client in dieser Sprache zeigt. Nicht von Hand ändern: nach jeder Änderung an den Befehlen neu erzeugen.
 
-**Gesamt: 1231 Befehle in 63 Gruppen.**
+**Gesamt: 1234 Befehle in 63 Gruppen.**
 
 ## admin-ki
 
@@ -1120,6 +1120,9 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 - **`/owner modul laden`** — Lädt eine Erweiterung.
 - **`/owner modul neuladen`** — Lädt eine Erweiterung neu.
 - **`/owner netzwerk`** — Sperrt Server, die fehlerhaft melden.
+- **`/owner nsfw entsperren`** — Eine Person im NSFW-Bot entsperren (Grund Pflicht, protokolliert).
+- **`/owner nsfw korrigieren`** — Das angegebene Geburtsdatum korrigieren (Nachweis im Grund, protokolliert).
+- **`/owner nsfw status`** — Status der Altersangabe einer Person.
 - **`/owner premium abonnements`** — Aktive Abonnements eines Servers.
 - **`/owner premium erlaubnisliste-entfernen`** — Entfernt einen Server von der Premium-Erlaubnisliste.
 - **`/owner premium erlaubnisliste-hinzufügen`** — Fügt einen Server der Premium-Erlaubnisliste hinzu.

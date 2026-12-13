@@ -862,7 +862,8 @@
   "decidi": "вирішити",
   "spazio": "сховище",
   "visione": "перегляд",
-  "segnala-minorenne": "неповнолітній-повідомити"
+  "segnala-minorenne": "неповнолітній-повідомити",
+  "correggi": "виправити"
  },
  "descrizioni": {
   "admin-ai": "ШІ сервера (адмін): згода, ліміти, лор, знання, функції, команда",
@@ -2258,7 +2259,11 @@
   "admin-torneo spazio": "S3-сховище сервера для записів: налаштувати, стан або прибрати.",
   "admin-torneo impostazioni": "Правило мікрофона та дні перевірки записів.",
   "admin-torneo match visione": "Тимчасові посилання (15 хвилин) на фрагменти, завантажені гравцем.",
-  "nsfw-admin segnala-minorenne": "Повідомляє, що обліковий запис належить неповнолітньому: у NSFW-боті його блокують одразу."
+  "nsfw-admin segnala-minorenne": "Повідомляє, що обліковий запис належить неповнолітньому: у NSFW-боті його блокують одразу.",
+  "owner nsfw": "Вік у NSFW-боті: статус, розблокування, виправлення",
+  "owner nsfw stato": "Статус декларації віку людини.",
+  "owner nsfw sblocca": "Розблокувати людину в NSFW-боті (причина обов'язкова, записується).",
+  "owner nsfw correggi": "Виправити вказану дату народження (доказ у причині, записується)."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Де з'являється бос",
@@ -4751,7 +4756,13 @@
   "admin-torneo match visione:da": "З фрагмента номер (типово 0; по 4 за раз)",
   "admin-torneo match crea:orario": "Планований час у UTC, напр. 2026-12-07 18:30 (необов'язково)",
   "nsfw-admin segnala-minorenne:utente": "Учасник, про якого повідомляється",
-  "nsfw-admin segnala-minorenne:motivo": "Чому ви вважаєте, що це неповнолітній (до 512 символів)"
+  "nsfw-admin segnala-minorenne:motivo": "Чому ви вважаєте, що це неповнолітній (до 512 символів)",
+  "owner nsfw stato:utente": "Кого перевірити",
+  "owner nsfw sblocca:utente": "Кого розблокувати",
+  "owner nsfw sblocca:motivo": "Чому розблоковують (лишається в журналі)",
+  "owner nsfw correggi:utente": "Кого виправити",
+  "owner nsfw correggi:data": "Нова дата народження (РРРР-ММ-ДД)",
+  "owner nsfw correggi:motivo": "Запит і доказ (лишається в журналі)"
  },
  "menu": {
   "Apri ticket": "Відкрити тікет",

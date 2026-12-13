@@ -862,7 +862,8 @@
   "decidi": "entscheiden",
   "spazio": "speicher",
   "visione": "ansicht",
-  "segnala-minorenne": "minderjährig-melden"
+  "segnala-minorenne": "minderjährig-melden",
+  "correggi": "korrigieren"
  },
  "descrizioni": {
   "admin-ai": "Server-KI (Admin): Zustimmung, Limits, Lore, Wissen, Funktionen, Team",
@@ -2258,7 +2259,11 @@
   "admin-torneo spazio": "Der S3-Speicher des Servers für Aufzeichnungen: einrichten, Status oder entfernen.",
   "admin-torneo impostazioni": "Mikrofonregel und Prüftage der Aufzeichnungen.",
   "admin-torneo match visione": "Zeitlich begrenzte Links (15 Minuten) zu den Teilen eines Spielers.",
-  "nsfw-admin segnala-minorenne": "Meldet ein Konto als minderjährig: Es wird im NSFW-Bot sofort gesperrt."
+  "nsfw-admin segnala-minorenne": "Meldet ein Konto als minderjährig: Es wird im NSFW-Bot sofort gesperrt.",
+  "owner nsfw": "Alter im NSFW-Bot: Status, Entsperren, Korrektur",
+  "owner nsfw stato": "Status der Altersangabe einer Person.",
+  "owner nsfw sblocca": "Eine Person im NSFW-Bot entsperren (Grund Pflicht, protokolliert).",
+  "owner nsfw correggi": "Das angegebene Geburtsdatum korrigieren (Nachweis im Grund, protokolliert)."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Wo der Boss erscheint",
@@ -4751,7 +4756,13 @@
   "admin-torneo match visione:da": "Ab Teilnummer (Standard 0; 4 pro Mal)",
   "admin-torneo match crea:orario": "Geplante Zeit in UTC, z. B. 2026-12-07 18:30 (optional)",
   "nsfw-admin segnala-minorenne:utente": "Das zu meldende Mitglied",
-  "nsfw-admin segnala-minorenne:motivo": "Warum du denkst, dass die Person minderjährig ist (bis zu 512 Zeichen)"
+  "nsfw-admin segnala-minorenne:motivo": "Warum du denkst, dass die Person minderjährig ist (bis zu 512 Zeichen)",
+  "owner nsfw stato:utente": "Zu prüfende Person",
+  "owner nsfw sblocca:utente": "Zu entsperrende Person",
+  "owner nsfw sblocca:motivo": "Warum entsperrt wird (bleibt im Protokoll)",
+  "owner nsfw correggi:utente": "Zu korrigierende Person",
+  "owner nsfw correggi:data": "Neues Geburtsdatum (JJJJ-MM-TT)",
+  "owner nsfw correggi:motivo": "Anfrage und Nachweis (bleibt im Protokoll)"
  },
  "menu": {
   "Apri ticket": "Ticket öffnen",

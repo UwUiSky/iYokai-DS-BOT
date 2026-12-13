@@ -1265,6 +1265,9 @@ Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-06 12:
 - **`/owner system segnali-account`** — IP e impronta del dispositivo di una persona.
 - **`/owner system codice-caso`** — Di chi è un codice di caso (cancellazione dati).
 - **`/owner system ban-rete`** — Ban globale sulla rete iYokai (con conferma).
+- **`/owner nsfw stato`** — Stato della dichiarazione d'età di una persona.
+- **`/owner nsfw sblocca`** — Sblocca una persona nel bot NSFW (motivo obbligatorio, registrato).
+- **`/owner nsfw correggi`** — Corregge la data di nascita dichiarata (prova nel motivo, registrato).
 
 ## Owner: radio
 

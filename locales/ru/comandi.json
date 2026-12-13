@@ -862,7 +862,8 @@
   "decidi": "решить",
   "spazio": "хранилище",
   "visione": "просмотр",
-  "segnala-minorenne": "несовершеннолетний-сообщить"
+  "segnala-minorenne": "несовершеннолетний-сообщить",
+  "correggi": "исправить"
  },
  "descrizioni": {
   "admin-ai": "ИИ сервера (админ): согласие, лимиты, лор, знания, функции, команда",
@@ -2258,7 +2259,11 @@
   "admin-torneo spazio": "S3-хранилище сервера для записей: настроить, состояние или убрать.",
   "admin-torneo impostazioni": "Правило микрофона и дни проверки записей.",
   "admin-torneo match visione": "Временные ссылки (15 минут) на фрагменты, загруженные игроком.",
-  "nsfw-admin segnala-minorenne": "Сообщает, что аккаунт принадлежит несовершеннолетнему: в NSFW-боте он блокируется сразу."
+  "nsfw-admin segnala-minorenne": "Сообщает, что аккаунт принадлежит несовершеннолетнему: в NSFW-боте он блокируется сразу.",
+  "owner nsfw": "Возраст в NSFW-боте: статус, разблокировка, исправление",
+  "owner nsfw stato": "Статус декларации возраста человека.",
+  "owner nsfw sblocca": "Разблокировать человека в NSFW-боте (причина обязательна, записывается).",
+  "owner nsfw correggi": "Исправить указанную дату рождения (доказательство в причине, записывается)."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Где появляется босс",
@@ -4751,7 +4756,13 @@
   "admin-torneo match visione:da": "С фрагмента номер (по умолчанию 0; по 4 за раз)",
   "admin-torneo match crea:orario": "Плановое время в UTC, напр. 2026-12-07 18:30 (необязательно)",
   "nsfw-admin segnala-minorenne:utente": "Участник, о котором сообщается",
-  "nsfw-admin segnala-minorenne:motivo": "Почему вы считаете, что это несовершеннолетний (до 512 символов)"
+  "nsfw-admin segnala-minorenne:motivo": "Почему вы считаете, что это несовершеннолетний (до 512 символов)",
+  "owner nsfw stato:utente": "Кого проверить",
+  "owner nsfw sblocca:utente": "Кого разблокировать",
+  "owner nsfw sblocca:motivo": "Почему разблокируют (остаётся в журнале)",
+  "owner nsfw correggi:utente": "Кого исправить",
+  "owner nsfw correggi:data": "Новая дата рождения (ГГГГ-ММ-ДД)",
+  "owner nsfw correggi:motivo": "Запрос и доказательство (остаётся в журнале)"
  },
  "menu": {
   "Apri ticket": "Открыть тикет",

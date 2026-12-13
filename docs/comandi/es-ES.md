@@ -2,7 +2,7 @@
 
 Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol real de comandos. Los nombres y las descripciones son los que Discord muestra con el cliente en este idioma. No se edita a mano: se regenera tras cada cambio en los comandos.
 
-**Total: 1231 comandos en 63 grupos.**
+**Total: 1234 comandos en 63 grupos.**
 
 ## admin-ia
 
@@ -1121,6 +1121,9 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 - **`/owner módulo cargar-datos`** — Carga una extensión.
 - **`/owner módulo descargar`** — Descarga una extensión.
 - **`/owner módulo recargar`** — Recarga una extensión.
+- **`/owner nsfw corregir`** — Corrige la fecha de nacimiento declarada (prueba en el motivo, registrado).
+- **`/owner nsfw desbloquear`** — Desbloquea a una persona en el bot NSFW (motivo obligatorio, registrado).
+- **`/owner nsfw estado`** — Estado de la declaración de edad de una persona.
 - **`/owner palabras-odio`** — Biblioteca de palabras.
 - **`/owner premium alternar`** — Vuelve premium un módulo, o no.
 - **`/owner premium conceder`** — Concede el premium a un servidor, o crea un código para canjear.
