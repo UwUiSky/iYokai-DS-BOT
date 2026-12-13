@@ -2152,3 +2152,8 @@ ai minori, due account di prova (uno che dichiara di essere maggiorenne, uno min
   impostata da un account senza dichiarazione non pubblica e sparisce dopo 5 giri.
 - [ ] `NS1` dati — `/miei-dati`: «Scarica» contiene `nsfw_eta` con la data. Dopo la cancellazione dei dati di un account
   bloccato resta solo la riga di blocco, senza data; di un account maggiorenne non resta nulla.
+- [ ] `PR1` livello — `/owner premium piano azione:livello chiave:ai_voce livello:premium`: risponde «Vale subito»; senza riavvio
+  compare `/premium` e `/ai parla` da un account senza Premium risponde con il rifiuto. Con `livello:gratuito` `/premium` sparisce.
+- [ ] `PR1` completamenti — con `ai_voce` Premium, da un account senza Premium le scelte di `/ai parla` si vedono; il rifiuto arriva solo al lancio.
+- [ ] `PR1` abbonamenti — `/owner premium piano azione:concedi livello:ultra periodo:mensile utente:@x`, poi `azione:concessioni utente:@x`
+  mostra Ultra con la scadenza; `azione:revoca` la toglie (anche una a vita).

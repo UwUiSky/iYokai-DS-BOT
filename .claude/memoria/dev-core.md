@@ -4,11 +4,11 @@
 06/12/2026 · ramo `feat/auto-installazione` (blocco AU, #108): vedi sotto. Prima: 30/11/2026 · ramo `feat/prefissi` · più prefissi per server (#167). Prima, 24/11: `feat/riordino` · riordino dei comandi per famiglie e 10 comandi diretti (D137, #122). Prima: r1infra, r1premium.
 
 ## Scheda PR1 (premium in un solo punto, #151) — 13/12/2026, ramo feat/premium-unico, DB iyokai_wpr1
-Previsione: 4 voci, un commit ciascuna. Smoke da fare dopo il merge. Migrazione usata: 1050.
+Previsione: 4 voci, un commit ciascuna (tutte fatte). Smoke da fare dopo il merge. Migrazione usata: 1050.
 - 1 (D196) FATTA: `livelli_funzione.server_puo_usare(guild, modulo)` e punto unico; usato da `requires_module`, `security_access.premium_sbloccato`, ai_servizio/ai_impostazioni, assistente, politica, desktop_comandi. `premium.py`/`piani.py` dicono solo chi ha cosa. Test: test_premium_fonte_unica (+ test_desktop_comandi_api patcha `core.premium.guild_has_premium_access`).
 - 2 FATTA: la fonte di Ultra (VIP 5) e VIP (VIP 20) era gia `piani_concessioni` (0910: scadenza, concesso_da). Aggiunti `piani.concessioni_di`, `concessioni_in_scadenza`, azione owner `concessioni`, `revoca` toglie anche le concessioni a vita; mig. 1050 (indice scadenze). Test: test_piani.
 - 3 FATTA: azione `livello` di `/owner premium piano` (nessun sotto-comando nuovo) e `panel_bridge.applica_livello_funzione` (solo owner) chiamano `imposta_livello`; vale subito. Test: test_livelli_funzione_chiamanti. La rotta web che lo usa e di dev-web.
-- 4: da fare (autocomplete non bloccati da motivo_negato).
+- 4 FATTA: `blacklist_tree._controlli` salta il livello se `interaction.type` e autocomplete (le altre verifiche restano). Test: test_blacklist_tree_completamenti. PR1 finita: smoke da fare (blacklist_tree, albero comandi, /owner premium piano).
 
 ## Scheda L3 (lingue, residui, #180/#94) — 13/12/2026, ramo feat/lingue-3, DB iyokai_wl3
 Previsione: 2 voci (le voci 2, 3, 4 della scheda sono gia fatte da L1: motivi_salvati, font_immagini, nomi_gioco; le storie del dungeon erano gia in 10 lingue). Smoke da fare.
