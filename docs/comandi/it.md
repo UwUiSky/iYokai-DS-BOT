@@ -683,7 +683,7 @@ File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero d
 - **`/ai lore`** — Scheda di lore su un nome, un luogo o uno yokai.
 - **`/ai mistero`** — Rispondi a un mistero del server con il codice.
 - **`/ai pacchetto`** — Compra 5 immagini AI in più con le monete del server.
-- **`/ai parla`** — Yokai dice una frase a voce in questo canale.
+- **`/ai parla`** — Yokai dice una frase a voce, in questo canale o in privato.
 - **`/ai personaggio`** — Parla con un personaggio AI del server.
 - **`/ai preferenza`** — Le tue scelte sull'AI: risposte per te e stile imitabile dagli altri.
 - **`/ai riassumi`** — Riassunto degli ultimi messaggi di un canale.
