@@ -7,7 +7,7 @@
  * guarda le finestre di altri processi sopra il gioco (affinità, trasparenza, copertura), prova una cattura con PrintWindow
  * delle finestre escluse e legge le voci «overlay» del settings.json DELL'UTENTE CHE LO ESEGUE, poi scrive su stdout una
  * struttura fissa (IYAC_AIU_RISULTATO): flag e conteggi, mai immagini, mai titoli di finestra, mai memoria di altri processi.
- * Uso: iyac_aiutante.exe --gioco <pid> [--cattura]
+ * Uso: iyac_aiutante.exe --gioco <pid> [--cattura]  |  iyac_aiutante.exe --input <ms> (aiutante_input.c, AC6)
  * Funzioni coperte: SPEC D.18, D188 (COPERTURA_E_OVERLAY.md 2.2 punti 1, 3 e 4).
  */
 #include <winsock2.h>
@@ -251,6 +251,8 @@ static void IyacAiImpostazioni(void)
     CoTaskMemFree(roaming);
 }
 
+int IyacAiInputMain(int argc, LPWSTR *argv);   /* aiutante_input.c */
+
 int wmain(void)
 {
     int argc = 0, i;
@@ -258,6 +260,7 @@ int wmain(void)
     HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
     DWORD scritti = 0;
 
+    if (argv != NULL && argc >= 2 && wcscmp(argv[1], L"--input") == 0) return IyacAiInputMain(argc, argv);
     for (i = 1; argv != NULL && i < argc; i++) {
         if (wcscmp(argv[i], L"--gioco") == 0 && i + 1 < argc) g_giocoPid = (DWORD)_wtoi(argv[++i]);
         else if (wcscmp(argv[i], L"--cattura") == 0) g_cattura = TRUE;

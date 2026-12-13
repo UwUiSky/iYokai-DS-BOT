@@ -5,15 +5,18 @@
 
 ## In corso
 - Previsione: 5 voci (1 input, 2 movimento, 3 DMA IOMMU+cloni, 4 K2Mobo, 5 testi), mi fermo dopo la 5.
-- Voce 1: fatto analisi pura + elenco `inp`/`inc`. Prossimo: `servizio/input.c` (SetupAPI USB+HID, filo, aiutante `--input`),
-  aggancio in main.c (IyacInputAvvia/Ferma) e rapporto.c (IyacInputScrivi), sezione `input` in core/ac_rapporto_logic.py, pesi in ac_rischio_logic.
+- Prossimo: voce 3. Driver `driver/iommu.c` (nuovo IOCTL GET_IOMMU: registri d'errore VT-d in sola lettura), servizio
+  `servizio/iommu.c` + confronto con WHEA; lato bot `core/ac_confronti_logic.py` + repo + migrazione 1080 (cloni DSN/MAC/
+  seriali USB, maggioranze impronta input), aggancio in `iyokai_ac_servizio._valuta_rischio`.
 
 ## Fatto
-- Voce 1 (parte): `input_analisi.c/.h`, elenco `inp`/`inc` in C e Python, test `ac_driver/tests/test_ac_input.py`.
+- Voce 1 (parte): `input_analisi.c/.h`, elenco `inp`/`inc` in C e Python (`6a72a44f`).
+- Voci 1-2: `input.c` (USB/HID), aiutante `--input` (Raw Input mouse/controller), sezione `input` ABI 2, pesi, movimento
+  debole (MOVIMENTO_MASSIMO), testi 10 lingue, `docs/INPUT.md`.
 
 ## Cose imparate
 - `cc.esegui_nativo` non linka libm: niente sqrt nei .c puri (c'è IyacInRadice).
 - Segnali del servizio: nomi fissi in stringhe; ogni nome deve avere peso in ac_rischio_logic.SEGNALI e testo `ac_segnale_*` in 10 lingue.
 
 ## Aperto
-- Nessuno.
+- `_abi2()` di tests/test_ac_rapporto.py ora ha la sezione `input` (sezione obbligatoria ABI 2).

@@ -65,6 +65,8 @@
   <ItemGroup>
     <ClCompile Include="aiutante_overlay.c" />
     <ClCompile Include="..\overlay_analisi.c" />
+    <ClCompile Include="aiutante_input.c" />
+    <ClCompile Include="..\input_analisi.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\overlay_analisi.h" />

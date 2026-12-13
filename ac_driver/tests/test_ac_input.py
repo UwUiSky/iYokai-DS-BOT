@@ -269,3 +269,112 @@ def test_nessun_nome_di_prodotto_nel_codice():
     for nome in ("input_analisi.c", "input_analisi.h"):
         testo = ct.senza_commenti((ct.RADICE / "servizio" / nome).read_text(encoding="utf-8"))
         assert not re.search(r"0x(1A86|2341|16C0|2E8A)\b", testo, flags=re.I)
+
+
+# ---------------------------------------------------------------- servizio, aiutante e server
+
+INPUT_C = ct.sorgente("servizio/input.c")
+AIUTANTE_C = ct.sorgente("servizio/aiutante/aiutante_input.c")
+
+
+def _nomi_dei_segnali() -> set[str]:
+    nomi = set(re.findall(r'IyacInSegnale\([^;"]*"([a-z0-9_]+)"', INPUT_C))
+    nomi |= set(re.findall(r'return "([a-z0-9_]+)";', ANALISI_C.read_text(encoding="utf-8")))
+    return nomi - {"sconosciuto"}
+
+
+def test_ogni_segnale_input_ha_peso_e_testo():
+    import json
+
+    from core import ac_rischio_logic as K
+
+    nomi = _nomi_dei_segnali()
+    assert len(nomi) >= 18
+    assert sorted(nomi - set(K.SEGNALI)) == []
+    radice = ct.RADICE.parent / "locales"
+    for lingua in ("it", "en-US", "de", "es-ES", "fr", "ja", "ko", "ru", "uk", "zh-CN"):
+        testi = json.loads((radice / lingua / "testi.json").read_text(encoding="utf-8"))
+        assert all(f"ac_segnale_{n}" in testi for n in nomi), lingua
+
+
+def test_l_aiutante_non_registra_la_tastiera_e_non_legge_i_pulsanti():
+    testo = ct.senza_commenti(AIUTANTE_C)
+    usi = re.findall(r"usUsage = (0x[0-9A-Fa-f]+)", testo)
+    assert sorted(usi) == ["0x02", "0x04", "0x05"]          # mouse, joystick, gamepad: mai 0x06 (tastiera)
+    assert "RIM_TYPEKEYBOARD" not in testo and "usButtonFlags" not in testo and "ulButtons" not in testo
+    assert "bRawData" not in testo                           # dei controller solo l'istante, mai il contenuto
+    assert "RIDEV_REMOVE" in testo
+
+
+def test_l_aiutante_si_lancia_solo_a_torneo_aperto_e_la_risposta_si_controlla():
+    filo = ct.corpo_funzione(INPUT_C, "IyacInFilo")
+    assert filo.index("IyacAvvioTorneoAperto") < filo.index("IyacInLanciaAiutante")
+    lancio = ct.corpo_funzione(INPUT_C, "IyacInLanciaAiutante")
+    assert "IyacAinConvalida(ris, letti)" in lancio and "WTSQueryUserToken" in lancio and "TerminateProcess" in lancio
+
+
+def test_il_seriale_esce_solo_come_impronta():
+    corpo = ct.corpo_funzione(INPUT_C, "IyacInLeggiUsb")
+    assert "IyacSha256(dati" in corpo and "SecureZeroMemory(testo" in corpo
+    scrivi = ct.corpo_funzione(INPUT_C, "IyacInputScrivi")
+    assert "seriale_sha256" in scrivi and "IyacJsonStrW" not in scrivi   # nessuna stringa USB nel rapporto
+
+
+def test_i_descrittori_si_leggono_solo_con_richieste_standard():
+    testo = ct.senza_commenti(INPUT_C)
+    assert "bmRequest = 0x80" in testo                     # dal dispositivo all'host, standard, al dispositivo
+    assert "USB_REQUEST_GET_DESCRIPTOR" in testo
+    assert "SET_" not in testo and "IOCTL_USB_HUB_CYCLE_PORT" not in testo
+    assert "CreateFileW(det->DevicePath, 0," in testo       # HID aperto senza diritti di lettura
+
+
+def test_agganci_minimi_nel_servizio():
+    assert "IyacInputAvvia();" in ct.sorgente("servizio/main.c") and "IyacInputFerma();" in ct.sorgente("servizio/main.c")
+    assert "IyacScriviInput(out, e, &global);" in ct.sorgente("servizio/rapporto.c")
+    proj = (ct.RADICE / "servizio" / "iyac_servizio.vcxproj").read_text(encoding="utf-8")
+    assert "input.c" in proj and "input_analisi.c" in proj and "hid.lib" in proj
+    aiu = (ct.RADICE / "servizio" / "aiutante" / "iyac_aiutante.vcxproj").read_text(encoding="utf-8")
+    assert "aiutante_input.c" in aiu and "input_analisi.c" in aiu
+    assert 'L"--input"' in ct.sorgente("servizio/aiutante/aiutante_overlay.c")
+
+
+@pytest.mark.skipif(cc.MINGW is None, reason="mingw non installato")
+def test_l_aiutante_compila_con_mingw(tmp_path):
+    import shutil
+    import subprocess
+
+    shutil.copytree(ct.RADICE / "servizio", tmp_path / "servizio")
+    errori = []
+    for nome in ("aiutante_input.c", "aiutante_overlay.c"):
+        r = subprocess.run([cc.MINGW, "-fsyntax-only", "-Wall", "-Wextra", "-Wno-unused-parameter", "-D_WIN32_WINNT=0x0A00", "-DUNICODE",
+                            str(tmp_path / "servizio" / "aiutante" / nome)], capture_output=True, text=True, check=False)
+        errori += [r for r in r.stderr.splitlines() if "error" in r or "warning" in r]
+    assert errori == []
+
+
+def test_il_server_accetta_la_sezione_input_e_il_movimento_non_conta_da_solo():
+    import copy
+
+    from core import ac_rapporto_logic as R
+    from core import ac_rischio_logic as K
+    from tests.test_ac_rapporto import _abi2
+
+    r = _abi2()
+    r["segnali"] = []
+    r["input"]["dispositivi"] = [{"vid": 1, "pid": 2, "bcd": 3, "velocita": 1, "tipo": 1, "interfacce": 1, "hid": 1,
+                                  "descrittore_letto": True, "impronta": 5, "impronta_stringhe": 6, "seriale_sha256": "ab" * 32,
+                                  "seriale_formato": 2, "periodo_us": 1000, "volte": 2, "segnali": []}]
+    r["input"]["attivi"] = [{"vid": 1, "pid": 2, "tipo": 1, "giri": 1, "rapporti": 9, "intervalli": 8, "media_us": 1000,
+                             "cv_x1000": 40, "min_us": 900, "tratti": 1, "lineari": 0, "acc_costante": 0, "scatti": 0,
+                             "inversioni": 0, "uguali": 0, "segnali": []}]
+    letto = R.leggi_rapporto(r)
+    assert letto.scartati == 0 and letto.mancanti == () and letto.dati["input"]["dispositivi"][0]["seriale_sha256"] == "ab" * 32
+    solo = copy.deepcopy(r)
+    solo["segnali"] = ["input_movimento_troppo_lineare", "input_accelerazione_costante", "input_correzioni_impossibili"]
+    v = K.valuta(R.leggi_rapporto(solo))
+    assert v.punteggio == 0 and len(v.segnali) == 3          # lo staff li vede, ma da soli non pesano
+    solo["segnali"].append("input_composto_seriale")
+    assert K.valuta(R.leggi_rapporto(solo)).punteggio == 30 + K.MOVIMENTO_MASSIMO
+    senza = copy.deepcopy(r)
+    del senza["input"]
+    assert "input" in R.leggi_rapporto(senza).mancanti

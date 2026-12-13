@@ -5,7 +5,7 @@ Punteggio di rischio di un rapporto di iYokai AC (D189, D190 §8): segnali pesat
 scheda madre e versione del BIOS (si riempiono da soli con i rapporti puliti), soglie in un solo punto. Il punteggio non
 bandisce nessuno: serve a mettere un avviso davanti allo staff (D164). Pesi e soglie sono PROVVISORI fino al confronto
 con PC veri (vedi `ac_driver/docs/FIRMWARE_SMM.md` §6).
-Funzioni coperte: SPEC D.19 (#179, D189, D190)
+Funzioni coperte: SPEC D.19 (#179, D189, D190, AC6)
 Dipende da: core/ac_rapporto_logic.py (RapportoAC)
 """
 
@@ -25,6 +25,7 @@ PROFILO_MIN_CAMPIONI = 10   # un profilo vale solo dopo tante PERSONE diverse co
 PROFILO_MIN_QUOTA = 0.8     # ...e solo se la variante più comune è almeno l'80% del totale
 PROFILO_MAX_VARIANTI = 20   # per scheda: oltre, le varianti nuove non entrano
 PROFILO_MAX_RIGHE = 50_000  # in tutta la tabella
+MOVIMENTO_MASSIMO = 20      # i segnali del movimento valgono al più tanto, e solo insieme a un segnale di un'altra categoria
 
 # Segnale -> (peso, categoria). Un segnale che non è qui non pesa (un nome nuovo del programma non gonfia il punteggio).
 SEGNALI: dict[str, tuple[int, str]] = {
@@ -73,11 +74,21 @@ SEGNALI: dict[str, tuple[int, str]] = {
     "tpm_assente": (5, "firmware"), "log_tcg_non_letto": (5, "firmware"),
     "overlay_escluso_non_catturabile": (35, "overlay"), "overlay_cliente_spento_ma_finestra_sul_gioco": (30, "overlay"),
     "overlay_aiutante_risposta_non_valida": (15, "overlay"),
+    # dispositivi di input (AC6 voce 1): ID e chip dall'elenco firmato, dispositivi composti, forma del descrittore
+    "input_id_noto": (60, "input"), "input_chip_programmabile": (25, "input"), "input_composto_seriale": (30, "input"),
+    "input_composto_rete": (35, "input"), "input_composto_archivio": (15, "input"), "input_stringhe_vuote": (5, "input"),
+    "input_mouse_doppio": (20, "input"), "input_non_letto": (15, "input"), "input_piu_mouse_attivi": (10, "input"),
+    "input_mouse_e_controller_attivi": (10, "input"), "input_aiutante_risposta_non_valida": (15, "input"),
+    "input_movimento_iniettato": (20, "input"), "input_frequenza_oltre_endpoint": (25, "input"),
+    # movimento (AC6 voce 2): segnali deboli, non contano mai da soli (vedi `valuta`)
+    "input_movimento_troppo_lineare": (10, "movimento"), "input_accelerazione_costante": (10, "movimento"),
+    "input_correzioni_impossibili": (10, "movimento"), "input_rapporti_identici_di_fila": (10, "movimento"),
+    "input_tempi_fissi": (5, "movimento"),
     # segnali che il server aggiunge da solo
     "rapporto_abi_vecchio": (10, "server"), "campi_sconosciuti": (5, "server"),
     "profilo_acpi_diverso": (30, "profilo"), "profilo_registri_diversi": (20, "profilo"),
 }
-for _s in ("copertura", "registro", "pcie", "smm", "overlay"):
+for _s in ("copertura", "registro", "pcie", "smm", "overlay", "input"):
     SEGNALI[f"sezione_mancante_{_s}"] = (25, "server")
 
 # Tavole ACPI stabili per scheda e BIOS (le altre cambiano da PC a PC e non entrano nel profilo).
@@ -125,7 +136,13 @@ def _ordina(segnali: list[Segnale]) -> tuple[Segnale, ...]:
 
 
 def punteggio_da_segnali(segnali) -> int:
-    return min(PUNTEGGIO_MASSIMO, sum(s.peso for s in segnali))
+    """
+    Somma dei pesi, con un tetto. I segnali del movimento (AC6) sono deboli: contano al più `MOVIMENTO_MASSIMO` e solo se c'è
+    almeno un segnale di un'altra categoria. Lo staff li vede comunque nell'elenco.
+    """
+    altri = sum(s.peso for s in segnali if s.categoria != "movimento")
+    movimento = min(MOVIMENTO_MASSIMO, sum(s.peso for s in segnali if s.categoria == "movimento"))
+    return min(PUNTEGGIO_MASSIMO, altri + (movimento if altri > 0 else 0))
 
 
 # ---------------------------------------------------------------- profilo della scheda madre e del BIOS

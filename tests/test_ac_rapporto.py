@@ -63,6 +63,8 @@ def _abi2() -> dict:
                     "oggetti": []}
     r["wsmt"] = {"presente": True, "buffer_fissi": True}
     r["uefi"] = {"letto": True, "totale": 1, "variabili": [{"guid": "{x}", "nome": "SecureBoot"}]}
+    r["input"] = {"letto": True, "fuori_torneo": False, "giri": 3, "giri_falliti": 0, "aiutante_errore": 0, "mouse_attivi_max": 1,
+                  "controller_attivi_max": 0, "giri_mouse_e_controller": 0, "dispositivi": [], "attivi": []}
     return r
 
 

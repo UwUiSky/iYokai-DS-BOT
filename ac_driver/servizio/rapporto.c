@@ -526,6 +526,16 @@ static void IyacScriviOverlay(IYAC_JSON *j, IYAC_SEGNALI *global)
     for (i = 0; i < n; i++) IyacSegnale(global, nomi[i]);
 }
 
+/* Dispositivi di input e movimento (AC6). */
+static void IyacScriviInput(IYAC_JSON *j, const IYAC_ELENCO *e, IYAC_SEGNALI *global)
+{
+    const char *nomi[IYAC_INPUT_SEGNALI_MAX];
+    int n = 0, i;
+
+    IyacInputScrivi(j, e, nomi, &n, IYAC_INPUT_SEGNALI_MAX);
+    for (i = 0; i < n; i++) IyacSegnale(global, nomi[i]);
+}
+
 static void IyacScriviIntegrita(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *global)
 {
     IYAC_INTEGRITY_OUT in;
@@ -603,6 +613,7 @@ BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *no
     IyacScriviPcie(out, d, &global);
     IyacScriviSmm(out, &global);
     IyacScriviOverlay(out, &global);
+    IyacScriviInput(out, e, &global);
     IyacScriviModuli(out, d, e, &global);
 
     IyacJsonKey(out, "elenco");
