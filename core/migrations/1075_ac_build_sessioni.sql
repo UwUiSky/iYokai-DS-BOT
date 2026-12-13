@@ -2,7 +2,8 @@
 -- registra una chiave del torneo, nata nel servizio a ogni torneo e cancellata alla pulizia. La fiducia al primo uso non c'è più.
 -- `ac_build`: il segreto della build NON resta qui: solo la sua impronta SHA-256 e la chiave pubblica che verifica la sua firma.
 -- La build vale finché il torneo non è chiuso (`tornei.stato`), poi resta solo per ricevere il rapporto della pulizia.
--- `ac_manomissioni`: impronta di una build vecchia, di un altro torneo o di un altro giocatore, file alterato, firma non valida:
+-- `ac_manomissioni`: impronta di una build di un altro torneo o di un altro giocatore, file alterato, firma non valida (una build
+-- vecchia della stessa persona e dello stesso torneo NON lo è: è un ricambio non finito, `ac_sessioni.scadute`):
 -- una riga per torneo e persona (la prima prova), da cui parte l'esclusione di lui e della sua squadra (non un ban).
 -- `ac_pulizie`: il rapporto finale della pulizia (copie dei file trovate sui dischi), per lo staff del torneo.
 DROP TABLE IF EXISTS ac_chiavi_pc;
@@ -61,6 +62,7 @@ CREATE TABLE IF NOT EXISTS ac_sessioni (
     build_id   BIGINT  NOT NULL REFERENCES ac_build (id) ON DELETE CASCADE,
     chiave     TEXT    NOT NULL CHECK (chiave ~ '^[0-9a-f]{128}$'),
     tpm        BOOLEAN NOT NULL DEFAULT FALSE,
+    scadute    INTEGER NOT NULL DEFAULT 0 CHECK (scadute >= 0),   -- dati di una build già sostituita (non manomissione): segnale allo staff oltre la tolleranza
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (torneo_id, user_id)
 );
@@ -82,8 +84,7 @@ CREATE TABLE IF NOT EXISTS ac_manomissioni (
     id         BIGSERIAL PRIMARY KEY,
     torneo_id  BIGINT NOT NULL REFERENCES tornei (id) ON DELETE CASCADE,
     user_id    BIGINT NOT NULL,
-    causa      TEXT   NOT NULL CHECK (causa IN ('build_vecchia', 'altro_torneo', 'altro_giocatore', 'file_alterato', 'firma_non_valida',
-                                          'risposta_tardiva')),
+    causa      TEXT   NOT NULL CHECK (causa IN ('altro_torneo', 'altro_giocatore', 'file_alterato', 'firma_non_valida')),
     dettaglio  JSONB  NOT NULL DEFAULT '{}'::jsonb,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE (torneo_id, user_id)

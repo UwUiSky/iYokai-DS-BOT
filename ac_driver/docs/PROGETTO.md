@@ -266,17 +266,22 @@ per strada; **non** dimostra che il PC è pulito (vedi MINACCE.md).
 
 ### 4.3.1 Manomissione e copie (D197)
 
-Il server separa due esiti (`core/ac_controllo.py`). **Manomissione** (`esito_manomissione`): impronta di una build vecchia, di un
-altro torneo o di un altro giocatore, file alterato, firma non valida, seconda risposta tardiva a una domanda a sorpresa. Esclude
-giocatore e squadra dal torneo con il motivo fisso «tentata manomissione dell'anticheat» (non è un ban; gancio `al_manomissione`).
-**Copia trovata** (`copia_trovata`): copie dei file dell'AC trovate dalla pulizia: solo un avviso allo staff.
+Il server separa gli esiti (`core/ac_controllo.py`). L'esclusione parte **solo per una manomissione certa**; un guasto normale non
+esclude mai nessuno. **Manomissione** (`esito_manomissione`): impronta di una build di un altro torneo o di un altro giocatore, impronta
+sconosciuta (file alterato), firma non valida (anche quella di una domanda a sorpresa). Esclude giocatore e squadra dal torneo con il
+motivo fisso «tentata manomissione dell'anticheat» (non è un ban; gancio `al_manomissione`). **Copia trovata** (`copia_trovata`): copie
+dei file dell'AC trovate dalla pulizia: solo un avviso allo staff. **Segnale allo staff** (`segnala_staff`, gancio `al_segnale`):
+build della stessa persona e dello stesso torneo superata dal ricambio (`ac_build_scaduta`, segnale ogni 5 volte) e risposte tardive
+(con quante e quando). Nessuna esclusione.
 
 ### 4.3.2 Ricambio e domande a sorpresa (D187)
 
 Dopo ogni `SESSIONE` il server mette in coda la build successiva con lo stesso driver; il Desktop la scarica e la installa entro 4 ore
 (`rinnova_tra`), poi rifà `SESSIONE`. Oltre 5 ore i rapporti della build vecchia si rifiutano (`ac_build_scaduta`). Ogni 2-6 minuti a caso
 il server manda una domanda (`GET /api/ac/domanda`), il servizio la firma col segreto della build (`DOMANDA`), il server misura il tempo:
-firma sbagliata = manomissione; oltre 20 secondi = tardiva, la seconda tardiva = manomissione.
+firma sbagliata = manomissione; oltre 20 secondi = tardiva: segnale allo staff con quante e quando (rete persa, PC sospeso, lag),
+mai esclusione. Nella finestra del ricambio (build nuova scaricata, sessione non ancora rifatta) i rapporti della build in uso valgono;
+dopo la nuova `SESSIONE` un rapporto della build vecchia dà `ac_build_scaduta`, non manomissione.
 
 ### 4.4 Elenco firmato
 

@@ -97,6 +97,18 @@ async def _escludi_dal_torneo(man) -> None:
         await flusso.notifica_esclusioni(_bot_tornei, [esito])
 
 
+async def _segnale_staff(torneo_id: int, user_id: int, tipo: str, dati: dict) -> None:
+    """Gancio di `ac_controllo.al_segnale`: avviso allo staff del torneo (build già sostituita che si ripete, risposte tardive). Mai esclusione."""
+    torneo = await repo.torneo(torneo_id)
+    if torneo is None or _bot_tornei is None:
+        return
+    lingua = await lingua_risposta(torneo["guild_id"], pubblica=True)
+    quando = ", ".join(f"{q['ora']} ({q['ms']} ms)" for q in dati.get("quando", [])[:5])
+    chiave = "ac_staff_segnale_build_scaduta" if tipo == "build_scaduta" else "ac_staff_segnale_risposte_tardive"
+    testo = t(chiave, lingua, utente=str(user_id), torneo=torneo["nome"][:80], volte=dati.get("volte", 0), quando=quando or "-")
+    await servizio.avvisa_staff_torneo(_bot_tornei, torneo, t("ac_staff_segnale_titolo", lingua), testo[:4000])
+
+
 async def _segnala_copie(bot, esito: dict, utente: int) -> None:
     """Copie trovate dalla pulizia: l'avviso del flusso tornei (`avvisa_copia_trovata`), o il nostro con i percorsi se non c'è."""
     try:
@@ -117,6 +129,7 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
     global _bot_tornei
     _bot_tornei = bot
     controllo.al_manomissione(_escludi_dal_torneo)
+    controllo.al_segnale(_segnale_staff)
 
     def _modulo_vietato_al_telefono(request: web.Request, modulo) -> bool:
         """Un telefono Android può dare il consenso solo al modulo `tornei` (D193): l'anti-cheat è di Windows."""

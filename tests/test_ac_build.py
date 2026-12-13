@@ -128,6 +128,18 @@ async def test_senza_consenso_o_senza_ac_niente_pacchetto(repo):  # noqa: F811
 
 # ------------------------------------------------------------------ chiave del torneo e manomissione
 @pytest.fixture
+def segnali(monkeypatch):
+    chiamate = []
+
+    async def avvisa(torneo_id, user_id, tipo, dati):
+        chiamate.append((tipo, dati))
+
+    monkeypatch.setattr(C, "_segnali", [])
+    C.al_segnale(avvisa)
+    return chiamate
+
+
+@pytest.fixture
 def escluse(monkeypatch):
     chiamate = []
 
@@ -166,7 +178,7 @@ async def test_la_sfida_vale_una_volta(repo, escluse):  # noqa: F811
 
 
 @pytest.mark.parametrize("caso,causa", [("altro_giocatore", "altro_giocatore"), ("sconosciuta", "file_alterato"),
-                                        ("vecchia", "build_vecchia"), ("altro_torneo", "altro_torneo")])
+                                        ("altro_torneo", "altro_torneo")])
 async def test_impronte_che_non_sono_della_build_in_uso_sono_manomissioni(repo, escluse, caso, causa):  # noqa: F811
     m = await _in_corso(repo)
     torneo_id = m["torneo_id"]
@@ -177,11 +189,6 @@ async def test_impronte_che_non_sono_della_build_in_uso_sono_manomissioni(repo, 
         r["driver"]["variante"] = variante_di_prova(31)
     elif caso == "sconosciuta":
         r["driver"]["variante"] = "ee" * 32
-    elif caso == "vecchia":
-        vecchia = variante_di_prova(32)
-        await prepara_build(torneo_id, 11, vecchia)
-        await prepara_sessione(torneo_id, 11, variante=variante_di_prova(33))   # scaricata dopo: quella vecchia non vale più
-        r["driver"]["variante"] = vecchia
     else:
         t2, _ = await _pronto()
         await prepara_build(t2["id"], 11, variante_di_prova(34))
@@ -324,19 +331,41 @@ async def test_una_risposta_sbagliata_e_manomissione(repo, escluse):  # noqa: F8
     assert e.value.chiave == "ac_manomissione" and escluse[0].causa == "firma_non_valida"
 
 
-async def test_la_seconda_risposta_tardiva_e_manomissione(repo, escluse):  # noqa: F811
+async def test_le_risposte_tardive_sono_un_segnale_allo_staff_mai_un_esclusione(repo, escluse, segnali):  # noqa: F811
     from tests.support.ac_firma_finta import firma_domanda
     t, _ = await _torneo_ac(repo)
     await prepara_sessione(t["id"], 11)
-    for giro in range(2):
+    for giro in range(3):   # rete persa, PC sospeso, lag: può capitare più volte in un torneo di ore
         await repo._pool.execute("UPDATE ac_domande SET emessa_il = now() - interval '1 hour' WHERE torneo_id = $1", t["id"])
         d = (await B.domanda(11, t["id"]))["domanda"]
         await repo._pool.execute("UPDATE ac_domande SET emessa_il = now() - make_interval(secs => $2) WHERE id = $1", d["id"],
                                  B.RISPOSTA_MAX_MS / 1000 + 5)
-        corpo = {"id": d["id"], "firma": firma_domanda(PREDEFINITA, t["id"], d["sfida"])}
-        if giro == 0:
-            assert (await B.risposta(11, corpo))["esito"] == "tardiva" and escluse == []   # la prima può essere la rete
-        else:
-            with pytest.raises(ErroreAC) as e:
-                await B.risposta(11, corpo)
-            assert e.value.chiave == "ac_manomissione" and escluse[0].causa == "risposta_tardiva"
+        esito = await B.risposta(11, {"id": d["id"], "firma": firma_domanda(PREDEFINITA, t["id"], d["sfida"])})
+        assert esito["esito"] == "tardiva"
+    assert escluse == [] and await repo.manomissione(t["id"], 11) is None
+    assert [tipo for tipo, _ in segnali] == ["risposte_tardive"] * 3
+    assert segnali[-1][1]["volte"] == 3 and len(segnali[-1][1]["quando"]) == 3 and segnali[-1][1]["quando"][0]["ms"] > B.RISPOSTA_MAX_MS
+
+
+async def test_una_build_vecchia_della_stessa_persona_non_e_manomissione(repo, escluse, segnali):  # noqa: F811
+    """Finestra del ricambio: nuova build scaricata, sessione non ancora registrata, rapporti della vecchia ancora in arrivo."""
+    m = await _in_corso(repo)
+    torneo_id = m["torneo_id"]
+    vecchia, nuova = variante_di_prova(32), variante_di_prova(33)
+    await prepara_build(torneo_id, 11, vecchia)
+    await prepara_sessione(torneo_id, 11, variante=vecchia)
+    await prepara_build(torneo_id, 11, nuova)          # scaricata: la sessione è ancora della vecchia
+    sessione = await repo.sessione_ac(torneo_id, 11)
+    await B.controlla_impronta(torneo_id, 11, sessione, vecchia)     # i rapporti della vecchia valgono ancora
+    with pytest.raises(ErroreAC) as e:                 # la sessione con la vecchia non si rifà: si installa la nuova
+        sfida = (await S.emetti_nonce(11))["nonce"]
+        await B.registra_sessione(11, {"torneo": torneo_id, "sfida": sfida, "chiave": PC.chiave, "fornitore": "tpm", "build": vecchia,
+                                       "firma_build": firma_sessione(vecchia, torneo_id, sfida, PC.chiave)})
+    assert e.value.chiave == "ac_build_scaduta"
+    await prepara_sessione(torneo_id, 11, variante=nuova)
+    for _ in range(B.TOLLERANZA_SCADUTE):              # rapporto della vecchia arrivato dopo il ricambio: scaduta, non manomissione
+        with pytest.raises(ErroreAC) as e:
+            await B.controlla_impronta(torneo_id, 11, await repo.sessione_ac(torneo_id, 11), vecchia)
+        assert e.value.chiave == "ac_build_scaduta"
+    assert escluse == [] and await repo.manomissione(torneo_id, 11) is None
+    assert segnali == [("build_scaduta", {"volte": B.TOLLERANZA_SCADUTE})]   # 1 sessione rifiutata + 5 rapporti: un solo segnale

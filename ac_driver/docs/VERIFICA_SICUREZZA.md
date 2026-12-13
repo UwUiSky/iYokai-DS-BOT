@@ -313,9 +313,10 @@ un inventario vuoto o falso con una forma valida. Sono segnali deboli, mai prova
 - [ ] `PULIZIA`: dopo, `sc query iYokaiAC` e `sc query iYokaiAcDrv` non trovano niente, `HKLM\SOFTWARE\iYokai\AC` non c'è, la cartella di
       Program Files e `iyac.sys` non ci sono (o sono in `PendingFileRenameOperations`). Una copia di `iyac_servizio.exe` rinominata in
       `D:\x\a.bin` compare in `copie_trovate` e sparisce; una giunzione verso `C:\Windows` non si segue; il tempo resta sotto 2 minuti.
-- [ ] Domande a sorpresa: con il servizio sospeso (Process Explorer, Suspend) per 30 s la risposta arriva tardi (`tardiva`), la seconda
-      volta il torneo esclude il giocatore e la squadra con «tentata manomissione dell'anticheat».
+- [ ] Domande a sorpresa: con il servizio sospeso (Process Explorer, Suspend) per 30 s la risposta arriva tardi (`tardiva`): lo staff
+      riceve un segnale con quante e quando, il giocatore **non** è escluso. Una firma sbagliata invece esclude giocatore e squadra.
 - [ ] Ricambio: dopo 4 ore il Desktop scarica il pacchetto nuovo, reinstalla il servizio e rifà `SESSIONE`; i rapporti continuano.
+      Un rapporto della build vecchia dopo la nuova sessione dà `ac_build_scaduta` (nessuna esclusione; segnale allo staff ogni 5).
 
 ### 11.2 Minaccia: cancellazione arbitraria come SYSTEM durante la pulizia
 
