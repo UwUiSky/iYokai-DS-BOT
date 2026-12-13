@@ -50,6 +50,7 @@ _SPEC = {
         "smbios_sha256": "?h", "smbios_lunghezza": "u", "smbios_utente_sha256": "?h", "smbios_coerente": "?b",
         "dmar": "b", "dmar_flag": "u", "ivrs": "b", "ivrs_info": "u", "acpi_totale": "u",
         "acpi": ("l", 64, {"firma": "s4", "lunghezza": "u", "sha256": "?h", "doppia": "b"}),
+        "bios": ("?", {"produttore": "?s64", "versione": "?s64", "data": "?s16"}),  # SMBIOS tipo 0
     }),
     "pci": ("l", 256, {"bus": "u", "dispositivo": "u", "funzione": "u", "ven": "u", "dev": "u", "sub_ven": "u",
                        "sub_dev": "u", "classe": "u", "rev": "u", "driver": "b", "problema": "?u", "hwid": "s200",
@@ -62,7 +63,7 @@ _SPEC = {
     "sonde": ("l", 128, {"bus": "u", "dispositivo": "u", "funzione": "u", "eseguita": "b", "flag": "u", "bar_letti": "u",
                          "latenza": ("l", 3, "u"), "bar_parole": ("l", 6, ("l", 16, "u"))}),
     "smm": {
-        "letto": "b", "fuori_torneo": "b",
+        "letto": "b", "fuori_torneo": "b", "base_acpi_confermata": "?b",
         "cpu": {"produttore": "s8", "famiglia": "u", "modello": "u", "hypervisor": "b", "core": "u"},
         "smi": {"contatore_valido": "b", "con_contatore_prestazioni": "b", "contatore_occupato": "b", "totale_viste": "u",
                 "media_al_secondo_x1000": "u", "massimo_al_secondo_x1000": "u", "deviazione_x1000": "u",

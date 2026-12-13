@@ -193,3 +193,39 @@ async def test_la_rotta_rapporto_salva_rifiuta_il_guasto_e_il_corpo_enorme(ac): 
     grande = await ac.client.post("/api/ac/rapporto", data=b"{" + b" " * (R.MAX_BYTE_RAPPORTO + 10000) + b"}", headers=_auth(ac))
     assert grande.status == 413
     assert len(await ac.ac_repo.verdetti_match(m["id"])) == 1
+
+
+# ------------------------------------------------------------------ campi aggiunti dopo (BIOS da SMBIOS tipo 0, base ACPI)
+def test_bios_e_base_acpi_si_leggono_con_tipi_e_tetti():
+    r = _abi2()
+    r["firmware"]["bios"] = {"produttore": "American Megatrends Inc.", "versione": "F31`​", "data": "03/14/2024", "extra": 1}
+    r["smm"]["base_acpi_confermata"] = True
+    ris = R.leggi_rapporto(r)
+    assert ris.dati["firmware"]["bios"] == {"produttore": "American Megatrends Inc.", "versione": "F31'", "data": "03/14/2024"}
+    assert ris.dati["smm"]["base_acpi_confermata"] is True and ris.scartati == 1
+    r["firmware"]["bios"] = None  # SMBIOS senza tipo 0: il campo può mancare
+    r["smm"]["base_acpi_confermata"] = None
+    assert R.leggi_rapporto(r).dati["firmware"]["bios"] is None
+    assert R.leggi_rapporto(_abi2()).dati["smm"].get("base_acpi_confermata") is None  # un servizio più vecchio non li manda
+
+
+@pytest.mark.parametrize("guasto", [
+    lambda r: r["firmware"].update(bios="AMI"),
+    lambda r: r["firmware"].update(bios={"produttore": 5}),
+    lambda r: r["firmware"].update(bios={"versione": ["x"]}),
+    lambda r: r["smm"].update(base_acpi_confermata="si"),
+    lambda r: r["smm"].update(base_acpi_confermata=1),
+])
+def test_bios_e_base_acpi_sbagliati_rifiutano_il_rapporto(guasto):
+    r = _abi2()
+    guasto(r)
+    with pytest.raises(ErroreAC):
+        R.leggi_rapporto(r)
+
+
+def test_i_testi_del_bios_hanno_un_tetto():
+    r = _abi2()
+    r["firmware"]["bios"] = {"produttore": "A" * 5000, "versione": "B" * 5000, "data": "C" * 5000}
+    ris = R.leggi_rapporto(r)
+    bios = ris.dati["firmware"]["bios"]
+    assert len(bios["produttore"]) <= 64 and len(bios["versione"]) <= 64 and len(bios["data"]) <= 16
