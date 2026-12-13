@@ -163,7 +163,7 @@ int wmain(int argc, WCHAR **argv)
         { NULL, NULL }
     };
 
-    volatile char avviso = IyacAvviso[0];   /* l'avviso resta nel file: il linker non lo toglie (D197) */
+    volatile char avviso = ((const volatile char *)IyacAvviso)[0];   /* l'avviso resta nel file: il linker non lo toglie (D197) */
     (void)avviso;
 
     /* Niente DLL caricate dalla cartella corrente o dal PATH. */

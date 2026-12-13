@@ -12,6 +12,7 @@
 #include "iyac.h"
 #define IYAC_AVVISO_DEFINISCI
 #include "../include/iyac_avviso.h"   /* avviso in chiaro contro il reverse engineering (D197) */
+#include "../include/iyac_lotto.h"    /* variante del lotto della riserva (D197) */
 
 IYAC_GLOBALS g_Iyac;
 
@@ -36,9 +37,11 @@ DriverEntry(PDRIVER_OBJECT DriverObject, PUNICODE_STRING RegistryPath)
     NTSTATUS status;
 
     ULONGLONG loadTime = KeQueryInterruptTime();
-    volatile char avviso = IyacAvviso[0];   /* l'avviso resta nel file: il linker non lo toglie (D197) */
+    volatile char avviso = ((const volatile char *)IyacAvviso)[0];   /* l'avviso resta nel file: il linker non lo toglie (D197) */
+    volatile unsigned char lotto = ((const volatile unsigned char *)IyacLottoSale)[0];   /* il sale del lotto resta nel file */
 
     UNREFERENCED_PARAMETER(avviso);
+    UNREFERENCED_PARAMETER(lotto);
 
     /* Pool non eseguibile e ExAllocatePool2 anche dove servisse il ripiego. */
     ExInitializeDriverRuntime(DrvRtPoolNxOptIn);

@@ -38,7 +38,7 @@ def test_driver_e_servizio_tengono_l_avviso():
     radice = A.RADICE
     for sorgente in ("driver/driver.c", "servizio/main.c"):
         testo = (radice / sorgente).read_text(encoding="utf-8")
-        assert "#define IYAC_AVVISO_DEFINISCI" in testo and "iyac_avviso.h" in testo and "IyacAvviso[0]" in testo
+        assert "#define IYAC_AVVISO_DEFINISCI" in testo and "iyac_avviso.h" in testo and "IyacAvviso)[0]" in testo
 
 
 @pytest.mark.skipif(shutil.which("gcc") is None, reason="serve gcc")
