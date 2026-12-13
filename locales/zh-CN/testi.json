@@ -9280,5 +9280,12 @@
   "owner_nsfw_corretto_minorenne": "已更正 `{id}` 的日期：现为未成年，仍被封锁。已写入记录。",
   "owner_nsfw_rifiutato": "操作被拒绝：必须填写原因（附上请求的证据）。",
   "ai_voce_dm_chiuso": "我无法私信你：你已关闭此服务器成员的私信。",
-  "ai_voce_privato_fatto": "我已私下把语音消息发给你了。"
+  "ai_voce_privato_fatto": "我已私下把语音消息发给你了。",
+  "pw_tornei_staff": "接收反作弊提醒的管理员频道",
+  "pw_tornei_staff_nessuno": "无",
+  "pw_tornei_ok_staff": "已保存管理员频道。",
+  "pw_tornei_ok_staff_tolto": "已移除管理员频道。",
+  "pw_prop_liv_titolo": "功能等级",
+  "pw_prop_liv_aiuto": "与 <code>{cmd:owner premium piano}</code> 相同：等级立即生效，无需重启。",
+  "pw_prop_liv_applica": "应用"
 }

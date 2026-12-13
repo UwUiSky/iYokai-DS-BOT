@@ -9280,5 +9280,12 @@
   "owner_nsfw_corretto_minorenne": "Date de `{id}` corrigée : la personne est désormais mineure et reste bloquée. Inscrit au registre.",
   "owner_nsfw_rifiutato": "Opération refusée : le motif est obligatoire (avec la preuve de la demande).",
   "ai_voce_dm_chiuso": "Je ne peux pas t'écrire en privé : tes messages privés des membres de ce serveur sont fermés.",
-  "ai_voce_privato_fatto": "Je t'ai envoyé le message vocal en privé."
+  "ai_voce_privato_fatto": "Je t'ai envoyé le message vocal en privé.",
+  "pw_tornei_staff": "Salon de l'équipe pour les alertes anti-triche",
+  "pw_tornei_staff_nessuno": "Aucun",
+  "pw_tornei_ok_staff": "Salon de l'équipe enregistré.",
+  "pw_tornei_ok_staff_tolto": "Salon de l'équipe retiré.",
+  "pw_prop_liv_titolo": "Niveau des fonctions",
+  "pw_prop_liv_aiuto": "Le même choix que <code>{cmd:owner premium piano}</code> : le niveau s'applique tout de suite, sans redémarrage.",
+  "pw_prop_liv_applica": "Appliquer"
 }

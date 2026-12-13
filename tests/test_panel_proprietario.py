@@ -226,3 +226,44 @@ async def test_licenze_desktop_rifiutate_a_chi_non_e_owner(ambiente, owner, monk
         assert r.status == 403
     finally:
         await client.close()
+
+
+@pytest.mark.asyncio
+async def test_proprietario_cambia_il_livello_di_una_funzione_come_il_comando(ambiente, owner, monkeypatch):  # noqa: F811
+    from core import livelli_funzione as lf
+
+    monkeypatch.setattr(lf, "_livelli", {})
+    client = await _client(ambiente.app)
+    try:
+        await _entra(client)
+        pagina = await (await client.get("/proprietario")).text()
+        assert "ai_immagini" in pagina and 'action="/proprietario/livello"' in pagina and "livfun_" not in pagina
+        csrf = await _csrf(client, "/proprietario")
+        assert (await client.post("/proprietario/livello", data={"funzione": "ai_voce", "livello": "vip"})).status == 403
+        r = await client.post("/proprietario/livello", data={"csrf": csrf, "funzione": "ai_voce", "livello": "vip"}, allow_redirects=False)
+        assert r.headers["Location"].endswith("esito=salvato")
+        assert lf.livello_di("ai_voce") == "vip"  # vale subito, come `/owner premium piano`
+        assert await ambiente.pool.fetchval("SELECT livello FROM livelli_funzione WHERE funzione = 'ai_voce'") == "vip"
+        for dati in ({"funzione": "inesistente", "livello": "vip"}, {"funzione": "ai_voce", "livello": "oro"}, {"funzione": "", "livello": ""}):
+            r = await client.post("/proprietario/livello", data={"csrf": csrf, **dati}, allow_redirects=False)
+            assert r.headers["Location"].endswith("esito=non_valido")
+        assert lf.livello_di("ai_voce") == "vip"
+        await client.post("/proprietario/livello", data={"csrf": csrf, "funzione": "ai_voce", "livello": "gratuito"}, allow_redirects=False)
+        assert lf.livello_di("ai_voce") == "gratuito"
+    finally:
+        await client.close()
+
+
+@pytest.mark.asyncio
+async def test_il_livello_delle_funzioni_e_solo_del_proprietario(ambiente, monkeypatch):  # noqa: F811
+    client = await _client(ambiente.app)
+    try:
+        await _entra(client)
+        _proprietario(monkeypatch, ESTRANEO)
+        r = await client.post("/proprietario/livello", data={"csrf": "x", "funzione": "ai_voce", "livello": "vip"}, allow_redirects=False)
+        assert r.status in (302, 403, 404)
+        from core import livelli_funzione as lf
+
+        assert lf.livello_di("ai_voce") == "gratuito"
+    finally:
+        await client.close()

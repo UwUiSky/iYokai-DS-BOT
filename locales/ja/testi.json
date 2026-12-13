@@ -9280,5 +9280,12 @@
   "owner_nsfw_corretto_minorenne": "`{id}` の日付を訂正しました。未成年として扱われ、ブロックは続きます。記録に残しました。",
   "owner_nsfw_rifiutato": "操作は拒否されました。理由（依頼の証拠付き）が必要です。",
   "ai_voce_dm_chiuso": "プライベートメッセージを送れません。このサーバーのメンバーからのDMが閉じられています。",
-  "ai_voce_privato_fatto": "ボイスメッセージをプライベートで送りました。"
+  "ai_voce_privato_fatto": "ボイスメッセージをプライベートで送りました。",
+  "pw_tornei_staff": "チート対策の通知を送るスタッフ用チャンネル",
+  "pw_tornei_staff_nessuno": "なし",
+  "pw_tornei_ok_staff": "スタッフ用チャンネルを保存しました。",
+  "pw_tornei_ok_staff_tolto": "スタッフ用チャンネルを外しました。",
+  "pw_prop_liv_titolo": "機能のプラン",
+  "pw_prop_liv_aiuto": "<code>{cmd:owner premium piano}</code> と同じ設定です。再起動なしですぐに反映されます。",
+  "pw_prop_liv_applica": "適用"
 }

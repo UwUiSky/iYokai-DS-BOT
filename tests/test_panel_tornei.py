@@ -139,3 +139,32 @@ async def test_le_varianti_hanno_un_tetto_anche_dal_pannello(ambiente):
         assert "{max}" not in pagina and len(await tornei_repo.varianti_torneo(t["id"])) == 12
     finally:
         await client.close()
+
+
+async def test_il_canale_dello_staff_passa_dalla_stessa_funzione_del_comando(ambiente):
+    from tests.support.discord_fakes import fake_text_channel
+
+    ambiente.guild.text_channels = [fake_text_channel(777, "staff-tornei")]
+    t = await S.crea_torneo(GUILD, ADMIN, "Coppa", "CS2")
+    client = await _come(ambiente, ADMIN)
+    try:
+        csrf = await _csrf(client, f"/server/{GUILD}/tornei")
+        dati = {"csrf": csrf, "azione": "staff", "torneo": str(t["id"])}
+        r = await client.post(f"/server/{GUILD}/tornei", data={**dati, "canale": "777"}, allow_redirects=False)
+        assert r.headers["Location"].endswith("?e=ok_staff")
+        assert (await tornei_repo.tornei_server(GUILD))[0]["canale_staff_id"] == 777
+        pagina = await (await client.get(r.headers["Location"])).text()
+        assert "#staff-tornei" in pagina and "selected" in pagina
+        for storto in ({"canale": "888"}, {"canale": "x"}, {"canale": "9" * 40}):  # non di questo server o non un numero
+            r = await client.post(f"/server/{GUILD}/tornei", data={**dati, **storto}, allow_redirects=False)
+            assert r.headers["Location"].endswith("?e=impval_canale_ruolo")
+        r = await client.post(f"/server/{GUILD}/tornei", data={**dati, "torneo": "999999", "canale": "777"}, allow_redirects=False)
+        assert r.headers["Location"].endswith("?e=ac_torneo_sconosciuto")
+        assert (await tornei_repo.tornei_server(GUILD))[0]["canale_staff_id"] == 777
+        r = await client.post(f"/server/{GUILD}/tornei", data={**dati, "canale": ""}, allow_redirects=False)
+        assert r.headers["Location"].endswith("?e=ok_staff_tolto")
+        assert (await tornei_repo.tornei_server(GUILD))[0]["canale_staff_id"] is None
+        senza = await client.post(f"/server/{GUILD}/tornei", data={k: v for k, v in dati.items() if k != "csrf"}, allow_redirects=False)
+        assert senza.status in (400, 403)
+    finally:
+        await client.close()

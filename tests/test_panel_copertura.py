@@ -1,0 +1,278 @@
+"""
+tests/test_panel_copertura.py
+=============================
+Cricchetto della copertura del pannello (D16, #91): ogni impostazione che un comando scrive deve poter essere cambiata anche dal
+pannello web, passando dallo STESSO punto unico. Il documento `revisione/02-piano/PANNELLO_COPERTURA.md` elenca ciò che c'è e ciò che manca.
+Due controlli:
+  1. le chiavi di `SETTINGS_SCHEMA` (le impostazioni dei server): sono in una scheda di modulo del pannello, o le scrive un punto
+     unico usato da una pagina propria, o stanno in `KNOWN_SENZA_PANNELLO_CHIAVI`;
+  2. le funzioni `modulo.imposta_*` del codice di `core/` chiamate dai comandi: le chiama una rotta del pannello (anche tramite il ponte),
+     o scrivono solo chiavi già coperte, o stanno in `KNOWN_SENZA_PANNELLO_FUNZIONI`.
+Un nome che ora ha il pannello si TOGLIE dall'insieme (il test lo chiede); non se ne aggiungono per far passare il test.
+"""
+
+import ast
+import pathlib
+import re
+
+import tests.conftest  # noqa: F401  (le variabili d'ambiente prima degli import del progetto)
+
+RADICE = pathlib.Path(__file__).resolve().parent.parent
+DOCUMENTO = RADICE / "revisione" / "02-piano" / "PANNELLO_COPERTURA.md"
+
+# Chiavi che il pannello cambia con una pagina propria, non con una scheda di modulo: chiave -> funzione del punto unico che la scrive.
+CHIAVI_DI_UNA_PAGINA_PROPRIA = {
+    "admin_role_id": "imposta_ruolo",
+    "mod_role_id": "imposta_ruolo",
+    "modban_role_id": "imposta_ruolo",
+}
+# Valori di stato scritti dal bot, non scelti da chi gestisce il server.
+CHIAVI_INTERNE = frozenset({"logging_soundboard_watermark"})
+
+KNOWN_SENZA_PANNELLO_CHIAVI = frozenset({
+    "appelli_channel_id",
+    "appelli_timeout",
+    "automod_emergenza",
+    "automod_parole_lecite",
+    "automod_parole_proprie",
+    "backup_auto_invite_on_join",
+    "backup_restore_mode",
+    "colore_errore",
+    "colore_successo",
+    "inviti_eta_minima_giorni",
+    "inviti_link_role_id",
+    "inviti_rientri_finti",
+    "isolamento_channel_id",
+    "isolamento_role_id",
+    "mod_aspetto_casi",
+    "mod_avviso_canale_id",
+    "mod_dm_spenti",
+    "mod_persistenza",
+    "mod_registro_chat",
+    "mod_storico_nomi",
+    "music_audio_only",
+    "mute_role_id",
+    "negozio_web",
+    "policy_canali_no",
+    "policy_canali_ok",
+    "policy_comandi_off",
+    "policy_ignora_ruoli",
+    "policy_ignora_utenti",
+    "policy_ruoli_richiesti",
+    "risposte_canale_bot",
+    "risposte_canale_bot_comandi",
+    "risposte_cancella_secondi",
+    "risposte_effimere",
+    "spam_trap_canali_extra",
+    "spam_trap_staff_role_ids",
+    "ticket_category_id",
+    "ticket_roblox",
+    "ticket_support_role_ids",
+    "verify_alt_ruolo_id",
+    "verify_captcha_colore",
+    "verify_captcha_lunghezza",
+    "verify_captcha_misura",
+    "verify_condividi_nome",
+    "verify_dm_ingresso",
+    "verify_extra_role_ids",
+    "verify_sospesa_fino",
+    "verify_testo_pagina",
+    "voicetemp_scorta",
+})
+# Funzioni `imposta_*` senza rotta, che scrivono solo chiavi già nelle schede: funzione -> una di quelle chiavi.
+FUNZIONI_CHE_SCRIVONO_CHIAVI_COPERTE = {
+    "account_rubato_opzioni.imposta_minuti": "account_rubato_minuti_uguali",
+    "automod_parole_opzioni.imposta_nick": "automod_parole_nick",
+    "automod_parole_opzioni.imposta_pulizia_nomi": "automod_nomi_dehoist",
+    "log_webhook.imposta_a_nome_utente": "log_webhook_utente",
+    "moderation_opzioni.imposta_giorni_ban": "mod_ban_giorni_messaggi",
+    "moderation_opzioni.imposta_durata_timeout": "mod_timeout_predefinito",
+    "moderation_opzioni.imposta_casi_esterni": "mod_casi_esterni",
+    "moderation_opzioni.imposta_avviso_warn": "mod_avviso_warn_soglia",
+    "moderation_opzioni.imposta_avviso_rientro": "mod_avviso_rientro",
+    "moderation_opzioni.imposta_scadenza_automod": "mod_scadenza_automod_giorni",
+    "moderation_opzioni.imposta_motivo_obbligatorio": "mod_motivo_obbligatorio",
+    "moderation_opzioni.imposta_anonimo": "mod_anonimo",
+    "moderation_opzioni.imposta_utente_vede_casi": "mod_utente_vede_casi",
+    "moderation_opzioni.imposta_conferma": "mod_conferma",
+    "moderation_opzioni.imposta_risposte": "mod_risposte",
+    "moderation_opzioni.imposta_dm_testo": "mod_dm_testo_warn",
+    "odio_opzioni.imposta_blocco": "odio_blocco_attivo",
+    "odio_opzioni.imposta_richiami": "odio_richiami_soglia",
+    "progressi_service.imposta_attivo": "progressi_attivi",
+    "progressi_service.imposta_obiettivo_server": "progressi_obiettivo_server",
+}
+KNOWN_SENZA_PANNELLO_FUNZIONI = frozenset({
+    "ai_repo.imposta_assistente",
+    "ai_repo.imposta_stile_consentito",
+    "ai_servizio.imposta_scelte_owner",
+    "ai_ticket_repo.imposta_prima_risposta",
+    "ai_ticket_repo.imposta_riassunto",
+    "alert_gestione_repo.imposta_modello",
+    "alias_servizio.imposta_alias",
+    "alias_servizio.imposta_prefisso",
+    "auto_repo.imposta_foto",
+    "automod_parole_opzioni.imposta_base",
+    "automod_regole_service.imposta_azioni_filtro",
+    "autorisposte_globali_repo.imposta_spente",
+    "contenuti_repo.imposta_righe",
+    "custom_command_repo.imposta_gruppo",
+    "desktop_repo.imposta_ambiti",
+    "desktop_repo.imposta_menzioni",
+    "desktop_repo.imposta_parole",
+    "desktop_repo.imposta_token",
+    "eventi_repo.imposta_evento_discord",
+    "eventi_repo.imposta_messaggio",
+    "fun_impostazioni_repo.imposta_carte",
+    "gif_privacy_repo.imposta_blocca_tutti",
+    "immagini_trappola_service.imposta_stato",
+    "inviti_extra_repo.imposta_etichetta",
+    "iyokai_ac_servizio.imposta_documento",
+    "iyokai_ac_servizio.imposta_stato",
+    "lockdown_repo.imposta_gruppo",
+    "log_forum_repo.imposta_forum",
+    "log_personalizza_repo.imposta_formato",
+    "log_personalizza_repo.imposta_rotta",
+    "messaggi_auto_repo.imposta_citazioni",
+    "moderation_opzioni.imposta_dm",
+    "modmail_repo.imposta_categoria",
+    "mondo_repo.imposta_eventi",
+    "music_cartella_repo.imposta_dettagli",
+    "music_owner_repo.imposta_fonte",
+    "music_paese_logic.imposta_paese_globale",
+    "music_settings_logic.imposta_parole_globali",
+    "music_sources.imposta_override",
+    "negozio_repo.imposta_a_rotazione",
+    "negozio_repo.imposta_rotazione",
+    "nsfw_servizio.imposta_attivo",
+    "nsfw_servizio.imposta_autopost",
+    "odio_libreria_repo.imposta_stato",
+    "progressi_repo.imposta_promemoria",
+    "progressi_service.imposta_promemoria",
+    "reputazione_repo.imposta_punti",
+    "risposte_server.imposta_risposte",
+    "ruoli_extra_repo.imposta_colori",
+    "ruoli_extra_repo.imposta_gruppo",
+    "ruoli_extra_repo.imposta_immagine_menu",
+    "saved_embed_repo.imposta_colore",
+    "shop_repo.imposta_azione",
+    "sondaggi_nativi_repo.imposta_messaggio",
+    "sondaggi_repo.imposta_messaggio",
+    "sondaggi_repo.imposta_peso",
+    "tela_repo.imposta_blocco",
+    "telefono_repo.imposta_canale",
+    "ticket_form_repo.imposta_aspetto",
+    "ticket_form_repo.imposta_chiusura_automatica",
+    "ticket_form_repo.imposta_questionario",
+    "ticket_form_repo.imposta_sollecito",
+    "ticket_form_repo.imposta_standard",
+    "ticket_form_repo.imposta_voto",
+    "ticket_opzioni_repo.imposta_regola",
+    "ticket_repo.imposta_livello_ruolo",
+    "ticket_repo.imposta_note_thread",
+    "ticket_standard_repo.imposta_messaggio",
+    "voto_repo.imposta_auto",
+    "web_repo.imposta_accorcia",
+})
+
+
+def _identificatori(sorgente: str) -> set[str]:
+    return {n.id for n in ast.walk(ast.parse(sorgente)) if isinstance(n, ast.Name)} | {
+        n.attr for n in ast.walk(ast.parse(sorgente)) if isinstance(n, ast.Attribute)
+    }
+
+
+def _nomi_raggiunti_dal_pannello() -> set[str]:
+    """Ogni nome usato dalle rotte `web_panel_*`, più quelli usati dalle funzioni del ponte che le rotte chiamano (a cascata)."""
+    nomi: set[str] = set()
+    for p in (RADICE / "core").glob("web_panel*.py"):
+        nomi |= _identificatori(p.read_text(encoding="utf-8"))
+    ponte = ast.parse((RADICE / "core" / "panel_bridge.py").read_text(encoding="utf-8"))
+    corpi = {f.name: _identificatori(ast.unparse(f)) for f in ponte.body if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef))}
+    cambiato = True
+    while cambiato:
+        cambiato = False
+        for nome, usati in corpi.items():
+            if nome in nomi and not usati <= nomi:
+                nomi |= usati
+                cambiato = True
+    return nomi
+
+
+def _funzioni_imposta_dei_comandi() -> set[str]:
+    """
+    `modulo.imposta_*`: funzioni pubbliche di `core/` (fuori da pannello e ponte) che un file dei comandi nomina insieme al suo modulo
+    (così due funzioni con lo stesso nome in moduli diversi non si confondono).
+    """
+    comandi = [p.read_text(encoding="utf-8") for p in (RADICE / "cogs").rglob("*.py")]
+    trovate = set()
+    for p in (RADICE / "core").rglob("*.py"):
+        if p.name.startswith("web_panel") or p.name == "panel_bridge.py":
+            continue
+        for n in ast.walk(ast.parse(p.read_text(encoding="utf-8"))):
+            if not (isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name.startswith("imposta_")):
+                continue
+            if any(re.search(r"\b" + p.stem + r"\b", c) and re.search(r"\b" + n.name + r"\b", c) for c in comandi):
+                trovate.add(f"{p.stem}.{n.name}")
+    return trovate
+
+
+def _chiavi_delle_schede() -> set[str]:
+    from core.config_impostazioni import SCHEDE
+
+    return {c.chiave for campi in SCHEDE.values() for c in campi}
+
+
+def test_ogni_chiave_dei_server_ha_il_pannello_o_sta_nel_cricchetto():
+    from cogs.utility.config_history import CHIAVI_SOLO_PROPRIETARIO, SETTINGS_SCHEMA
+
+    pannello = _nomi_raggiunti_dal_pannello()
+    senza = {
+        k for k in SETTINGS_SCHEMA
+        if k not in _chiavi_delle_schede() and k not in CHIAVI_SOLO_PROPRIETARIO and k not in CHIAVI_INTERNE
+        and not (k in CHIAVI_DI_UNA_PAGINA_PROPRIA and CHIAVI_DI_UNA_PAGINA_PROPRIA[k] in pannello)
+    }
+    assert senza == KNOWN_SENZA_PANNELLO_CHIAVI, (
+        f"Chiavi senza pannello non elencate: {sorted(senza - KNOWN_SENZA_PANNELLO_CHIAVI)}. "
+        f"Chiavi che ora hanno il pannello (toglile dal cricchetto): {sorted(KNOWN_SENZA_PANNELLO_CHIAVI - senza)}"
+    )
+
+
+def test_ogni_funzione_imposta_dei_comandi_ha_la_rotta_o_sta_nel_cricchetto():
+    pannello = _nomi_raggiunti_dal_pannello()
+    chiavi = _chiavi_delle_schede()
+    senza = {
+        f for f in _funzioni_imposta_dei_comandi()
+        if f.split(".")[1] not in pannello and FUNZIONI_CHE_SCRIVONO_CHIAVI_COPERTE.get(f) not in chiavi
+    }
+    assert senza == KNOWN_SENZA_PANNELLO_FUNZIONI, (
+        f"Funzioni senza pannello non elencate: {sorted(senza - KNOWN_SENZA_PANNELLO_FUNZIONI)}. "
+        f"Funzioni che ora hanno il pannello (toglile dal cricchetto): {sorted(KNOWN_SENZA_PANNELLO_FUNZIONI - senza)}"
+    )
+
+
+def test_le_chiavi_dichiarate_coperte_esistono():
+    from cogs.utility.config_history import SETTINGS_SCHEMA
+
+    for chiave in (*CHIAVI_DI_UNA_PAGINA_PROPRIA, *CHIAVI_INTERNE, *FUNZIONI_CHE_SCRIVONO_CHIAVI_COPERTE.values()):
+        assert chiave in SETTINGS_SCHEMA, chiave
+    assert not set(CHIAVI_DI_UNA_PAGINA_PROPRIA) & _chiavi_delle_schede()
+    pannello = _nomi_raggiunti_dal_pannello()
+    assert not {f for f in FUNZIONI_CHE_SCRIVONO_CHIAVI_COPERTE if f.split(".")[1] in pannello}  # se ha la rotta non serve la scorciatoia
+    assert set(FUNZIONI_CHE_SCRIVONO_CHIAVI_COPERTE) <= _funzioni_imposta_dei_comandi()
+
+
+def test_ogni_applica_del_ponte_ha_una_rotta():
+    """Una funzione `applica_*` del ponte che nessuna rotta chiama è un'impostazione che il pannello non sa ancora cambiare."""
+    ponte = ast.parse((RADICE / "core" / "panel_bridge.py").read_text(encoding="utf-8"))
+    nomi_rotte: set[str] = set()
+    for p in (RADICE / "core").glob("web_panel*.py"):
+        nomi_rotte |= _identificatori(p.read_text(encoding="utf-8"))
+    applica = {f.name for f in ponte.body if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef)) and f.name.startswith("applica_")}
+    assert applica and not (applica - nomi_rotte), sorted(applica - nomi_rotte)
+
+
+def test_il_documento_di_copertura_elenca_ogni_nome_del_cricchetto():
+    testo = DOCUMENTO.read_text(encoding="utf-8")
+    for nome in sorted(KNOWN_SENZA_PANNELLO_CHIAVI | KNOWN_SENZA_PANNELLO_FUNZIONI):
+        assert f"`{nome}`" in testo, nome

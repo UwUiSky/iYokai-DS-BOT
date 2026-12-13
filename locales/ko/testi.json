@@ -9280,5 +9280,12 @@
   "owner_nsfw_corretto_minorenne": "`{id}`의 날짜를 정정했습니다. 이제 미성년자이며 계속 차단됩니다. 기록에 남겼습니다.",
   "owner_nsfw_rifiutato": "작업이 거부되었습니다. 사유(요청 증빙 포함)가 필요합니다.",
   "ai_voce_dm_chiuso": "개인 메시지를 보낼 수 없습니다. 이 서버 멤버의 DM이 닫혀 있습니다.",
-  "ai_voce_privato_fatto": "음성 메시지를 개인 메시지로 보냈습니다."
+  "ai_voce_privato_fatto": "음성 메시지를 개인 메시지로 보냈습니다.",
+  "pw_tornei_staff": "치트 방지 알림을 받는 스태프 채널",
+  "pw_tornei_staff_nessuno": "없음",
+  "pw_tornei_ok_staff": "스태프 채널을 저장했습니다.",
+  "pw_tornei_ok_staff_tolto": "스태프 채널을 제거했습니다.",
+  "pw_prop_liv_titolo": "기능별 등급",
+  "pw_prop_liv_aiuto": "<code>{cmd:owner premium piano}</code>와 같은 설정입니다. 재시작 없이 바로 적용됩니다.",
+  "pw_prop_liv_applica": "적용"
 }

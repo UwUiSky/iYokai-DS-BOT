@@ -46,6 +46,7 @@ from core import web_panel_lingua
 from core.i18n import DEFAULT_LANGUAGE, imposta_lingua_utente, t
 from core.desktop_licenze import ErroreLicenza
 from core.premium_flags import ModuloNonCambiabile
+from core.livelli_funzione import LivelloNonValido
 from core.redacted_access_log import RedactedAccessLogger
 from core.repositories.data_deletion_request_repo import MOTIVO_MAX
 
@@ -870,6 +871,20 @@ def build_app(
         await ponte.applica_manutenzione_ai(form["attivo"] == "1", str(form.get("messaggio", ""))[:300], request[CHIAVE_UTENTE])
         return _vai("/proprietario?esito=salvato")
 
+    async def salva_livello_funzione(request: web.Request) -> web.StreamResponse:
+        """Il livello di abbonamento di una funzione: lo stesso punto di `/owner premium piano` (D16, D59). Solo il proprietario."""
+        rifiuto = _solo_proprietario(request)
+        if rifiuto is not None:
+            return rifiuto
+        form, rifiuto = await _modulo_scrittura(request)
+        if rifiuto is not None:
+            return rifiuto
+        try:
+            await ponte.applica_livello_funzione(str(form.get("funzione", ""))[:60], str(form.get("livello", ""))[:20], request[CHIAVE_UTENTE])
+        except LivelloNonValido:
+            return _vai("/proprietario?esito=non_valido")
+        return _vai("/proprietario?esito=salvato")
+
     async def salva_licenza_desktop(request: web.Request) -> web.StreamResponse:
         """Licenza di iYokai Desktop di una persona: lo stesso punto del comando `/owner desktop licenza` (D16)."""
         rifiuto = _solo_proprietario(request)
@@ -948,6 +963,7 @@ def build_app(
     app.router.add_post("/proprietario/premium", salva_premium_proprietario)
     app.router.add_post("/proprietario/ai", salva_ai_proprietario)
     app.router.add_post("/proprietario/desktop-licenza", salva_licenza_desktop)
+    app.router.add_post("/proprietario/livello", salva_livello_funzione)
     app.router.add_get("/wiki", wiki)
     app.router.add_get(r"/wiki/{percorso:[a-z0-9_\-/]{1,120}}", wiki_comando)
     web_panel_editor.registra_rotte(app, pagina=_pagina, server=_server, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE)
