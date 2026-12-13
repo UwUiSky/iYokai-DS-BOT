@@ -229,10 +229,7 @@ class TorneiCog(CogConGruppi, commands.Cog):
     @giro_periodico(hours=1)
     async def _pulizia(self) -> None:
         """Alla fine della finestra di revisione di un torneo chiuso si cancellano i pezzi dallo spazio del server (o dal nostro disco)."""
-        try:
-            await spazio_servizio.pulisci_oggetti()
-        except Exception:
-            logger.warning("Pulizia delle registrazioni dei tornei non riuscita.", exc_info=True)
+        await spazio_servizio.pulisci_oggetti()  # gli errori li conta e li scrive il giro
 
     @_pulizia.before_loop
     async def _prima_pulizia(self) -> None:

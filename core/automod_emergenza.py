@@ -5,7 +5,7 @@ Due difese di emergenza dell'AutoMod: il blocco automatico dei canali quando arr
 (AMD-057) e la modalità panico, che dopo un'ondata di violazioni mette in timeout subito gli account sospetti che
 violano ancora una regola (AMD-071). Stato in memoria, con tetto. La scelta (soglie, durate) è una sola chiave di
 impostazione per server: `automod_emergenza`.
-Il punto unico che scrive la scelta (`imposta_config`) lo usano `/admin-automod emergenza` e la pagina «AutoMod» del pannello (D16).
+Il punto unico che scrive la scelta (`imposta_config`) lo usano `/admin-automod-filtri emergenza` e la pagina «AutoMod» del pannello (D16).
 Funzioni coperte: AMD-057, AMD-071, SPEC §24.15 (WP1, #91) (usa core/lockdown_service.py per il blocco)
 """
 

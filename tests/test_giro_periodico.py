@@ -293,3 +293,30 @@ def test_cricchetto_nessun_dizionario_di_blocchi_senza_tetto():
                     if "BlocchiDeboli" not in ast.unparse(nodo):
                         colpe.append(f"{percorso.relative_to(RADICE)}:{nodo.lineno}")
     assert not colpe, "usa BlocchiDeboli: " + ", ".join(colpe)
+
+
+@pytest.mark.asyncio
+async def test_ferma_tutti_i_giri_ignora_il_compito_di_un_loop_gia_chiuso():
+    """Un giro avviato in un altro loop (poi chiuso) non fa fallire lo spegnimento."""
+    from core.giro_periodico import GIRI, ferma_tutti_i_giri, giro_periodico
+
+    @giro_periodico(seconds=60)
+    async def _giro_altro_loop():
+        return None
+
+    async def _avvia():
+        _giro_altro_loop.start()
+        await asyncio.sleep(0)
+
+    def _in_un_altro_loop():
+        altro = asyncio.new_event_loop()
+        try:
+            altro.run_until_complete(_avvia())
+        finally:
+            altro.close()
+
+    await asyncio.to_thread(_in_un_altro_loop)
+    try:
+        await ferma_tutti_i_giri()  # senza il fix: ValueError, future di un altro loop
+    finally:
+        GIRI.pop(_giro_altro_loop.nome, None)

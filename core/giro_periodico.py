@@ -341,9 +341,14 @@ def giri_in_difficolta() -> list[str]:
 async def ferma_tutti_i_giri() -> None:
     """Allo spegnimento: ferma ogni giro e aspetta che sia finito, così nessuno usa più il database."""
     in_chiusura = []
+    questo_loop = asyncio.get_running_loop()
     for giro in list(GIRI.values()):
-        giro.cancel()
         compito = giro.get_task()
+        if compito is not None and compito.get_loop() is not questo_loop:
+            # Il compito di un altro loop (anche già chiuso) da qui non si ferma né si aspetta.
+            giro._fermato = True
+            continue
+        giro.cancel()
         if compito is not None:
             in_chiusura.append(compito)
     if in_chiusura:

@@ -95,6 +95,10 @@ ECCEZIONI: frozenset[str] = frozenset(
         "/tweets",
         # file del manifesto firmato dei rilasci del Desktop (core/rilasci.py), non un comando
         "/manifesto",
+        # pagine del pannello web e loro azioni (core/web_panel_*.py, WP1): non sono comandi
+        "/moderazione", "/tag-gruppi", "/log-personalizzati", "/alias", "/sicurezza", "/politica", "/automod",
+        "/aggiungi", "/togli", "/prefisso", "/emergenza", "/parole", "/voce", "/elenchi", "/comando", "/richiesto",
+        "/verifica", "/trappola",
     }
 )
 

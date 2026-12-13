@@ -680,7 +680,7 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
                 guild.id,
             )
 
-        await modifica_ruoli_staff(
+        ruoli_staff = await modifica_ruoli_staff(
             guild.id, aggiungi=staff_role_add.id if staff_role_add is not None else None,
             togli=staff_role_remove.id if staff_role_remove is not None else None, changed_by=interaction.user.id,
         )

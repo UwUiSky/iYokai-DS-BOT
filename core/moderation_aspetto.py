@@ -4,7 +4,7 @@ core/moderation_aspetto.py
 Colore e icona di ogni tipo di caso nel log di moderazione, scelti dal server (MOD-053). Una sola chiave di
 impostazione (`mod_aspetto_casi`, dizionario tipo -> {colore, icona}); il tipo si riconosce dal titolo del riquadro
 («🔨 Ban», «⏳ Tempban»…). Cambia solo l'aspetto del riquadro nel log: niente cambia nelle sanzioni.
-Il punto unico che scrive la scelta (`imposta_aspetto`) lo usano `/mod-opzioni aspetto` e la pagina «Moderazione» del pannello (D16).
+Il punto unico che scrive la scelta (`imposta_aspetto`) lo usano `/mod-sanzioni opzioni aspetto` e la pagina «Moderazione» del pannello (D16).
 Funzioni coperte: MOD-053, SPEC §24.15 (WP1, #91)
 Dipende da: core/database.py
 """

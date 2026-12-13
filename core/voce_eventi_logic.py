@@ -49,7 +49,7 @@ def elenco_nomi(nomi: list[str], lingua: str) -> str:
 def frase_evento(evento: str, lingua: str, nomi_grezzi: list[str] | None = None, rng=random, **valori) -> tuple[str, bool]:
     """(frase, fissa). Con nomi pronunciabili usa le frasi `con nome`; senza è una frase fissa che resta in cache."""
     if evento not in EVENTI:
-        raise ValueError(f"evento_non_valido:{evento}")
+        raise ValueError(evento)  # errore di programmazione, mai mostrato agli utenti
     if evento in NARRATI:
         return str(valori.get("testo", "")), True
     nomi = nomi_da_dire(nomi_grezzi or [])
