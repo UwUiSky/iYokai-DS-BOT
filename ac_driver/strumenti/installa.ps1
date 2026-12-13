@@ -10,7 +10,7 @@
   Funzioni coperte: SPEC D.18, D165, D197.
 
   Uso (PowerShell da amministratore):
-    .\installa.ps1 -Sorgente C:\percorso\out\Release -DesktopExe "C:\Program Files\iYokai Desktop\iYokaiDesktop.exe"
+    .\installa.ps1 -Sorgente C:\percorso\out\Release -DesktopExe "C:\Program Files\iYokai Desktop\iYokai.exe"
   Il driver deve essere firmato (o, solo nella VM di prova, test signing acceso): vedi docs/FIRMA_DRIVER.md.
 #>
 [CmdletBinding()]

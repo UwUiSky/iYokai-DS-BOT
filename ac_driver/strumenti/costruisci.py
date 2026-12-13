@@ -144,6 +144,7 @@ def pacchetto(lavoro: Path, driver: Path, servizio: Path, percorso: str, uscita:
         z.write(servizio, "iyac_servizio.exe")
         z.writestr("dati/overlay_noti.txt", (RADICE / "servizio" / "dati" / "overlay_noti.txt").read_bytes())
         z.writestr("AVVISO.txt", avviso.testo().encode("utf-8"))
+        z.writestr("installa.ps1", (RADICE / "strumenti" / "installa.ps1").read_bytes())   # lo lancia il Desktop elevato
     percorso = percorso.rstrip("/") + "/" + NOME_ZIP
     m = {"tipo": logica.TIPO_MANIFESTO, "schema": logica.SCHEMA, "torneo": build["torneo"], "utente": build["utente"],
          "data": date.today().isoformat(), "driver": installati["iyac.sys"], "servizio": installati["iyac_servizio.exe"],

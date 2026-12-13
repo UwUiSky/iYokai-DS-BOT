@@ -83,9 +83,40 @@ async def _avvisa_copie(bot, esito: dict, utente: int) -> None:
         logger.warning("Avviso delle copie dell'AC non mandato (%s).", type(errore).__name__)
 
 
+_bot_tornei = None   # il bot per gli avvisi dell'esclusione (D197); lo mette registra()
+
+
+async def _escludi_dal_torneo(man) -> None:
+    """Gancio di `ac_controllo.al_manomissione`: esclusione di giocatore e squadra dal flusso tornei (TR1), poi gli avvisi."""
+    try:
+        from core import tornei_flusso_servizio as flusso
+    except ImportError:   # il flusso tornei non c'è ancora: la prova resta in ac_manomissioni e lo staff la vede
+        return
+    esito = await flusso.escludi_per_manomissione(man.torneo_id, man.user_id)
+    if esito is not None and _bot_tornei is not None:
+        await flusso.notifica_esclusioni(_bot_tornei, [esito])
+
+
+async def _segnala_copie(bot, esito: dict, utente: int) -> None:
+    """Copie trovate dalla pulizia: l'avviso del flusso tornei (`avvisa_copia_trovata`), o il nostro con i percorsi se non c'è."""
+    try:
+        from core import tornei_flusso_servizio as flusso
+    except ImportError:
+        await _avvisa_copie(bot, esito, utente)
+        return
+    try:
+        await flusso.avvisa_copia_trovata(bot, esito["torneo"]["id"], utente, len(esito["copie_trovate"]) + esito["copie_omesse"])
+    except Exception as errore:
+        logger.warning("Avviso delle copie dell'AC non mandato (%s).", type(errore).__name__)
+
+
 def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, json_ris, errore, ip, url_pannello: str = "") -> None:
     from core.desktop_api import CHIAVE_PIATTAFORMA  # qui dentro: desktop_api registra queste rotte e non può essere importato in cima
     from core.desktop_logic import MODULO_ANDROID
+
+    global _bot_tornei
+    _bot_tornei = bot
+    controllo.al_manomissione(_escludi_dal_torneo)
 
     def _modulo_vietato_al_telefono(request: web.Request, modulo) -> bool:
         """Un telefono Android può dare il consenso solo al modulo `tornei` (D193): l'anti-cheat è di Windows."""
@@ -100,7 +131,7 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
             "ac_match_non_attivo", "ac_consenso_mancante", "ac_informativa_cambiata", "ac_risultato_gia_chiuso", "ac_niente_da_confermare",
             "ac_niente_da_contestare", "ac_match_stato", "ac_impronta_diversa", "ac_modulo_non_disponibile", "ac_richiesta_chiusa", "ac_richiesta_scaduta", "ac_nessuna_richiesta",
             "ac_destinazione_assente", "ac_variante_sconosciuta", "ac_variante_scaduta", "ac_manomissione", "ac_variante_ritirata",
-            "ac_build_non_ammessa", "ac_build_non_pronta", "ac_riserva_vuota", "ac_quota_ripiego", "ac_pezzo_gia_verificato", "ac_oggetto_non_trovato") else 400
+            "ac_build_non_ammessa", "ac_build_non_pronta", "ac_riserva_vuota", "ac_build_scaduta", "ac_sessione_assente", "ac_quota_ripiego", "ac_pezzo_gia_verificato", "ac_oggetto_non_trovato") else 400
         if e.chiave == "ac_verifica_non_riuscita":
             stato = 503  # lo spazio non risponde: il client riprova, nessuna decisione
         return errore(stato, e.chiave)
@@ -235,8 +266,36 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
         except ErroreAC as e:
             return _errore_ac(e)
         if esito["nuova"] and esito["esito"] == controllo.ESITO_COPIA:
-            await _avvisa_copie(bot, esito, utente)
+            await _segnala_copie(bot, esito, utente)
         return json_ris({"pulizia": "registrata", "copie_trovate": len(esito["copie_trovate"]) + esito["copie_omesse"]})
+
+    limite_domanda = LimiteFrequenza(12, 60)   # il Desktop chiede una volta al minuto e risponde subito
+
+    async def domanda(request: web.Request) -> web.Response:
+        """`?torneo=N`: una domanda a sorpresa (D187) se è il momento, altrimenti `{domanda: null, tra}`."""
+        utente = request[chiave_utente]
+        if not limite_domanda.consenti(str(utente)):
+            return errore(429, "troppe_richieste")
+        torneo_id = id_nel_percorso(request.query.get("torneo", ""))
+        if torneo_id is None:
+            return errore(400, "dati_non_validi")
+        try:
+            return json_ris(await build.domanda(utente, torneo_id))
+        except ErroreAC as e:
+            return _errore_ac(e)
+
+    async def risposta_domanda(request: web.Request) -> web.Response:
+        """`{id, firma}`: la risposta del servizio, a tempo misurato dal server."""
+        utente = request[chiave_utente]
+        if not limite_domanda.consenti(str(utente)):
+            return errore(429, "troppe_richieste")
+        dati = await corpo_json(request)
+        if dati is None:
+            return errore(413, "corpo_non_valido")
+        try:
+            return json_ris(await build.risposta(utente, dati))
+        except ErroreAC as e:
+            return _errore_ac(e)
 
     limite_rapporto = LimiteFrequenza(6, 60)  # il rapporto completo si manda a fine match e a ogni riavvio del controllo: poche volte
 
@@ -533,4 +592,6 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
     app.router.add_get("/api/ac/pacchetto", protetta(pacchetto))
     app.router.add_post("/api/ac/sessione", protetta(sessione))
     app.router.add_post("/api/ac/pulizia", protetta(pulizia))
+    app.router.add_get("/api/ac/domanda", protetta(domanda))
+    app.router.add_post("/api/ac/domanda", protetta(risposta_domanda))
     app.router.add_post("/api/ac/codice", protetta(codice))

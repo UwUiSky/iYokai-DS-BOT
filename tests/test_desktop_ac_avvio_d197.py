@@ -259,3 +259,33 @@ def test_fuori_da_windows_l_inventario_non_parte():
     with pytest.raises(OSError):           # qui non c'è Windows: il giro non arriva alla pipe
         c.giro_overlay(4, cattura=True)
     assert not pipe.richieste
+
+
+# ---------------------------------------------------------------- domande a sorpresa (D187)
+class _SrvDomanda:
+    def __init__(self, domanda):
+        self.domanda, self.chiamate = domanda, []
+
+    def _chiama(self, metodo, percorso, query=None, corpo=None, **kw):
+        self.chiamate.append((metodo, percorso, query, corpo))
+        return {"domanda": self.domanda, "tra": 90} if metodo == "GET" else {"esito": "giusta", "ms": 40}
+
+
+def test_la_domanda_si_fa_firmare_e_si_risponde_subito():
+    srv = _SrvDomanda({"id": 7, "sfida": NONCE, "entro_ms": 20000})
+    c, pipe = _client({"domanda": "ok", "firma": "d" * 128})
+    assert c.rispondi_domanda(srv, 42) == {"esito": "giusta", "ms": 40}
+    assert pipe.richieste == [f"DOMANDA 42 {NONCE}".encode()]
+    assert srv.chiamate[1] == ("POST", "/api/ac/domanda", None, {"id": 7, "firma": "d" * 128})
+
+
+def test_senza_domanda_non_si_tocca_il_servizio_e_una_firma_storta_si_rifiuta():
+    c, pipe = _client()
+    assert c.rispondi_domanda(_SrvDomanda(None), 42) == {"tra": 90} and pipe.richieste == []
+    c, _ = _client({"domanda": "ok", "firma": "X" * 128})
+    with pytest.raises(A.ErroreAc):
+        c.domanda(42, NONCE)
+    c, pipe = _client()
+    with pytest.raises(A.ErroreAc):
+        c.domanda(42, "corta")
+    assert pipe.richieste == []

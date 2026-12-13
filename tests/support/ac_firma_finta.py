@@ -94,6 +94,11 @@ def firma_sessione(variante: str, torneo_id: int, sfida: str, chiave: str, forni
     return _firma_ecdsa(_segreto(variante, torneo_id, utente), BL.messaggio_sessione(torneo_id, sfida, chiave, fornitore, variante))
 
 
+def firma_domanda(variante: str, torneo_id: int, sfida: str, utente: int = 11) -> str:
+    """Quello che fa il servizio alla domanda a sorpresa (D187)."""
+    return _firma_ecdsa(_segreto(variante, torneo_id, utente), BL.messaggio_domanda(torneo_id, sfida, variante))
+
+
 async def prepara_build(torneo_id: int, utente: int, variante: str = PREDEFINITA) -> int:
     """
     Il torneo chiede l'AC, la persona è iscritta, il driver è nella riserva, il download ha chiesto la build con quel driver, il
@@ -108,6 +113,9 @@ async def prepara_build(torneo_id: int, utente: int, variante: str = PREDEFINITA
     esistente = await tornei_repo.build_per_variante(torneo_id, utente, variante)
     if esistente is not None:
         return esistente["id"]
+    # Il costruttore ha già fatto la richiesta di ricambio in coda (D187) con il suo driver: qui si chiede quella del test.
+    await tornei_repo._pool.execute("UPDATE ac_richieste_build SET stato = 'fatta' WHERE torneo_id = $1 AND user_id = $2 AND stato = 'in_coda' "
+                                    "AND sha_driver <> $3", torneo_id, utente, d)
     await tornei_repo.chiedi_build(torneo_id, utente, d)
     m, f = manifesto_build(torneo_id, utente, variante)
     build_id = await B.registra_build(m, f, AMB_BUILD)

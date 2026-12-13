@@ -6,7 +6,8 @@ firmato dall'owner), la dà al Desktop di chi è iscritto a un torneo con l'AC (
 nata nel servizio (`POST /api/ac/sessione`, firmata con il segreto della build), controlla che un rapporto venga da quella chiave e da
 quella build, riceve il rapporto finale della pulizia (`POST /api/ac/pulizia`). La build vale solo finché il torneo non è chiuso.
 Il driver viene dalla riserva di varianti attestate (lotti mensili dell'owner, scelta a caso a ogni download, ritiro immediato); il
-servizio si ricostruisce per ogni download. Un'impronta sbagliata o una firma non valida è una manomissione (`core/ac_controllo.py`).
+servizio si ricostruisce per ogni download e si ricambia ogni ROTAZIONE_S nella stessa sessione (D187); il server manda domande a
+sorpresa ogni pochi minuti, a cui risponde solo la build della sessione, a tempo misurato (`/api/ac/domanda`). Un'impronta sbagliata o una firma non valida è una manomissione (`core/ac_controllo.py`).
 Funzioni coperte: SPEC D.19 (#179, D172, D197)
 Dipende da: core/ac_build_logic.py, core/rilasci.py, core/repositories/tornei_repo.py
 """
@@ -18,6 +19,7 @@ import hmac
 import json
 import os
 import secrets
+from datetime import datetime, timezone
 
 from core import ac_build_logic as logica
 from core import ac_firma_logic as firma
@@ -27,7 +29,12 @@ from core import rilasci
 from core.iyokai_ac_logic import ErroreAC
 from core.repositories.tornei_repo import tornei_repo as repo
 
-STATI_TORNEO_VALIDI = ("bozza", "aperto")   # la build si prepara prima dell'inizio; a torneo chiuso non vale più
+STATI_TORNEO_VALIDI = ("bozza", "aperto")
+ROTAZIONE_S = 4 * 3600            # D187: il servizio si ricambia ogni 4 ore (nuovo pacchetto, stessa sessione, stesso driver)
+TOLLERANZA_ROTAZIONE_S = 3600     # oltre ROTAZIONE_S + questo, i rapporti della build vecchia non valgono più (ac_build_scaduta)
+DOMANDA_MIN_S, DOMANDA_MAX_S = 120, 360   # una domanda a sorpresa ogni 2-6 minuti, a caso
+RISPOSTA_MAX_MS = 20_000          # più lenta di così: un servizio messo in pausa o emulato (la rete normale sta molto sotto)
+TARDIVE_MAX = 2                   # la seconda risposta tardiva nello stesso torneo è una manomissione (la prima può essere la rete)   # la build si prepara prima dell'inizio; a torneo chiuso non vale più
 
 
 def _chiave_firma(ambiente=None):
@@ -109,13 +116,17 @@ async def pacchetto(user_id: int, torneo_id: object) -> dict:
         raise ErroreAC("ac_consenso_mancante")   # niente si scarica prima del consenso all'anticheat (D164)
     build = await repo.prendi_build_da_scaricare(torneo["id"], user_id)
     if build is None:
-        await repo.chiedi_build(torneo["id"], user_id, await scegli_driver())
+        # Ricambio (D187): stesso driver della sessione finché è attivo (cambiarlo vorrebbe dire riavviare il PC).
+        sessione = await repo.sessione_ac(torneo["id"], user_id)
+        driver = sessione["sha_driver"] if sessione is not None and await repo.driver_attivo(sessione["sha_driver"]) else await scegli_driver()
+        await repo.chiedi_build(torneo["id"], user_id, driver)
         raise ErroreAC("ac_build_non_pronta")
     from core import iyokai_ac_servizio as servizio  # qui: servizio importa questo modulo
 
     nonce = await servizio.emetti_nonce(user_id)
     manifesto = build["manifesto"] if isinstance(build["manifesto"], dict) else json.loads(build["manifesto"])
-    return {"manifesto": manifesto, "firma": build["firma"], "nonce": nonce["nonce"], "scade_tra": nonce["scade_tra"]}
+    return {"manifesto": manifesto, "firma": build["firma"], "nonce": nonce["nonce"], "scade_tra": nonce["scade_tra"],
+            "rinnova_tra": ROTAZIONE_S}
 
 
 # ------------------------------------------------------------------ chiave del torneo
@@ -147,7 +158,8 @@ async def registra_sessione(user_id: int, dati: object) -> dict:
     if not await repo.driver_attivo(build["sha_driver"]):
         raise ErroreAC("ac_variante_ritirata")    # il Desktop scarica una build nuova
     await repo.registra_sessione_ac(torneo["id"], user_id, build["id"], dati["chiave"], dati["fornitore"] == "tpm")
-    return {"sessione": "registrata"}
+    await repo.chiedi_build(torneo["id"], user_id, build["sha_driver"])   # la prossima, pronta per il ricambio (D187)
+    return {"sessione": "registrata", "rinnova_tra": ROTAZIONE_S}
 
 
 async def controlla_chiave(user_id: int, torneo_id: int, chiave: str):
@@ -161,11 +173,67 @@ async def controlla_chiave(user_id: int, torneo_id: int, chiave: str):
 async def controlla_impronta(torneo_id: int, user_id: int, sessione, variante_rapporto: object) -> None:
     """Il rapporto deve venire dalla build che ha registrato la chiave. Un'altra impronta è una manomissione (D197): `ac_manomissione`."""
     if isinstance(variante_rapporto, str) and hmac.compare_digest(sessione["variante"], variante_rapporto):
+        if _build_scaduta(sessione):
+            raise ErroreAC("ac_build_scaduta")    # il Desktop non ha ricambiato il servizio (D187): non è una manomissione
         return
     causa = await controllo.causa_impronta(torneo_id, user_id, variante_rapporto)
     await controllo.esito_manomissione(torneo_id, user_id, causa, {"dove": "rapporto",
                                                                    "variante": variante_rapporto if logica.sha_valido(variante_rapporto) else None})
     raise ErroreAC("ac_manomissione")
+
+
+def _build_scaduta(sessione) -> bool:
+    scaricata = sessione.get("scaricata_il") if hasattr(sessione, "get") else None
+    if scaricata is None:
+        return False
+    return (datetime.now(timezone.utc) - scaricata).total_seconds() > ROTAZIONE_S + TOLLERANZA_ROTAZIONE_S
+
+
+# ------------------------------------------------------------------ domande a sorpresa (D187)
+async def domanda(user_id: int, torneo_id: object) -> dict:
+    """
+    Il Desktop chiede ogni minuto; il server decide se è il momento (2-6 minuti a caso dall'ultima). Torna `{domanda: {id, sfida,
+    entro_ms}}` o `{domanda: None, tra: secondi}`. Serve una sessione registrata. La domanda non risposta prima della successiva è «mancata».
+    """
+    torneo = await _torneo_con_ac(torneo_id, user_id)
+    sessione = await repo.sessione_ac(torneo["id"], user_id)
+    if sessione is None:
+        raise ErroreAC("ac_sessione_assente")
+    ultima = await repo.ultima_domanda(torneo["id"], user_id)
+    if ultima is not None:
+        passati = (datetime.now(timezone.utc) - ultima["emessa_il"]).total_seconds()
+        attesa = ultima["prossima_s"]
+        if passati < attesa:
+            return {"domanda": None, "tra": int(attesa - passati) + 1}
+    riga = await repo.nuova_domanda(torneo["id"], user_id, sessione["build_id"], secrets.token_hex(32),
+                                    DOMANDA_MIN_S + secrets.randbelow(DOMANDA_MAX_S - DOMANDA_MIN_S + 1))
+    return {"domanda": {"id": riga["id"], "sfida": riga["sfida"], "entro_ms": RISPOSTA_MAX_MS}}
+
+
+async def risposta(user_id: int, dati: object) -> dict:
+    """
+    `{id, firma}`: firma del segreto della build della sessione su `messaggio_domanda`. Tempo misurato dal server (emissione →
+    arrivo). Firma sbagliata: manomissione `firma_non_valida`. Tardiva: segnata; la TARDIVE_MAX-esima è manomissione `risposta_tardiva`.
+    """
+    if not isinstance(dati, dict) or isinstance(dati.get("id"), bool) or not isinstance(dati.get("id"), int) \
+            or not 0 < dati["id"] < 2**63 or not logica.hex128_valido(dati.get("firma")):
+        raise ErroreAC("ac_domanda_non_valida")
+    riga = await repo.domanda(dati["id"], user_id)
+    if riga is None or riga["esito"] != "in_attesa":
+        raise ErroreAC("ac_domanda_non_valida")
+    testo = logica.messaggio_domanda(riga["torneo_id"], riga["sfida"], riga["variante"])
+    if not logica.firma_ecdsa_valida(riga["chiave_build"], testo, dati["firma"]):
+        await repo.chiudi_domanda(riga["id"], user_id, "sbagliata")
+        await controllo.esito_manomissione(riga["torneo_id"], user_id, "firma_non_valida", {"dove": "domanda"})
+        raise ErroreAC("ac_manomissione")
+    esito = "giusta" if riga["ms_ora"] <= RISPOSTA_MAX_MS else "tardiva"
+    chiusa = await repo.chiudi_domanda(riga["id"], user_id, esito)
+    if chiusa is None:
+        raise ErroreAC("ac_domanda_non_valida")
+    if esito == "tardiva" and await repo.domande_tardive(riga["torneo_id"], user_id) >= TARDIVE_MAX:
+        await controllo.esito_manomissione(riga["torneo_id"], user_id, "risposta_tardiva", {"dove": "domanda", "ms": chiusa["ms"]})
+        raise ErroreAC("ac_manomissione")
+    return {"esito": esito, "ms": chiusa["ms"]}
 
 
 # ------------------------------------------------------------------ pulizia finale

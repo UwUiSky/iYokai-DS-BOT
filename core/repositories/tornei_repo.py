@@ -210,7 +210,7 @@ class TorneiRepository:
     async def sessione_ac(self, torneo_id: int, user_id: int):
         """La chiave del torneo registrata e la variante della sua build, o None."""
         return await self._pool.fetchrow(
-            "SELECT s.chiave, s.tpm, s.build_id, b.variante, b.sha_driver, b.sha_servizio FROM ac_sessioni s "
+            "SELECT s.chiave, s.tpm, s.build_id, b.variante, b.sha_driver, b.sha_servizio, b.scaricata_il FROM ac_sessioni s "
             "JOIN ac_build b ON b.id = s.build_id WHERE s.torneo_id = $1 AND s.user_id = $2", torneo_id, user_id)
 
     async def sha_build_persona(self, torneo_id: int, user_id: int) -> list[str]:
@@ -280,6 +280,34 @@ class TorneiRepository:
             "UPDATE ac_build SET scaricata_il = now() WHERE id = (SELECT b.id FROM ac_build b JOIN ac_driver_varianti v ON v.sha_driver = b.sha_driver "
             "WHERE b.torneo_id = $1 AND b.user_id = $2 AND b.scaricata_il IS NULL AND v.stato = 'attiva' ORDER BY b.id DESC LIMIT 1 FOR UPDATE OF b SKIP LOCKED) "
             "RETURNING *", torneo_id, user_id)
+
+    # ---------------------------------------------------------------- domande a sorpresa (D187)
+    async def ultima_domanda(self, torneo_id: int, user_id: int):
+        return await self._pool.fetchrow(
+            "SELECT * FROM ac_domande WHERE torneo_id = $1 AND user_id = $2 ORDER BY emessa_il DESC, id DESC LIMIT 1", torneo_id, user_id)
+
+    async def nuova_domanda(self, torneo_id: int, user_id: int, build_id: int, sfida: str, prossima_s: int):
+        """Una domanda nuova; quelle ancora in attesa diventano «mancata»."""
+        async with self._pool.acquire() as con, con.transaction():
+            await con.execute("UPDATE ac_domande SET esito = 'mancata' WHERE torneo_id = $1 AND user_id = $2 AND esito = 'in_attesa'",
+                              torneo_id, user_id)
+            return await con.fetchrow("INSERT INTO ac_domande (torneo_id, user_id, build_id, sfida, prossima_s) VALUES ($1, $2, $3, $4, $5) RETURNING *",
+                                      torneo_id, user_id, build_id, sfida, prossima_s)
+
+    async def chiudi_domanda(self, domanda_id: int, user_id: int, esito: str):
+        """La risposta a una domanda in attesa (una volta sola): torna la riga con i millisecondi misurati dal server, o None."""
+        return await self._pool.fetchrow(
+            "UPDATE ac_domande SET esito = $3, risposta_il = now(), ms = (EXTRACT(EPOCH FROM (now() - emessa_il)) * 1000)::int "
+            "WHERE id = $1 AND user_id = $2 AND esito = 'in_attesa' RETURNING *", domanda_id, user_id, esito)
+
+    async def domanda(self, domanda_id: int, user_id: int):
+        return await self._pool.fetchrow(
+            "SELECT d.*, b.chiave_build, b.variante, (EXTRACT(EPOCH FROM (now() - d.emessa_il)) * 1000)::int AS ms_ora "
+            "FROM ac_domande d JOIN ac_build b ON b.id = d.build_id WHERE d.id = $1 AND d.user_id = $2", domanda_id, user_id)
+
+    async def domande_tardive(self, torneo_id: int, user_id: int) -> int:
+        return await self._pool.fetchval(
+            "SELECT count(*) FROM ac_domande WHERE torneo_id = $1 AND user_id = $2 AND esito = 'tardiva'", torneo_id, user_id)
 
     async def build_con_variante(self, variante: str):
         """Di chi è una variante (per dire se un'impronta sbagliata è di un altro torneo o di un altro giocatore)."""
@@ -395,6 +423,7 @@ class TorneiRepository:
             await conn.execute("DELETE FROM ac_richieste_registrazione WHERE user_id = $1", user_id)
             await conn.execute("DELETE FROM ac_segnalazioni WHERE user_id = $1", user_id)
             await conn.execute("DELETE FROM ac_nonce WHERE user_id = $1", user_id)
+            await conn.execute("DELETE FROM ac_domande WHERE user_id = $1", user_id)
             await conn.execute("DELETE FROM ac_sessioni WHERE user_id = $1", user_id)
             await conn.execute("DELETE FROM ac_pulizie WHERE user_id = $1", user_id)
             await conn.execute("DELETE FROM ac_build WHERE user_id = $1", user_id)

@@ -94,6 +94,11 @@ def messaggio_sessione(torneo: int, sfida: str, chiave: str, fornitore: str, var
     return f"IYAC-SESSIONE 1\n{torneo}\n{sfida}\n{chiave}\n{fornitore}\n{variante_build}".encode("ascii")
 
 
+def messaggio_domanda(torneo: int, sfida: str, variante_build: str) -> bytes:
+    """La domanda a sorpresa (D187): la firma il servizio col segreto della build. Uguale in `servizio/sessione.c`."""
+    return f"IYAC-DOMANDA 1\n{torneo}\n{sfida}\n{variante_build}".encode("ascii")
+
+
 def firma_ecdsa_valida(chiave_hex: str, testo: bytes, firma_hex: str) -> bool:
     """Chiave pubblica X||Y (128 hex) e firma r||s (128 hex), come le scrive il servizio."""
     if not hex128_valido(chiave_hex) or not hex128_valido(firma_hex):

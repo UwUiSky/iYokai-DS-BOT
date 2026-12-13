@@ -76,7 +76,7 @@ _VOCI: dict[str, tuple[str, ...]] = {
         "GET /api/desktop/clip", "POST /api/desktop/clip", "GET /api/desktop/clip/destinazioni",
         "GET /api/desktop/clip/social", "POST /api/desktop/clip/esterna", "DELETE /api/desktop/clip/social/{id}",
         "POST /api/desktop/clip/{id}/condividi", "DELETE /api/desktop/clip/{id}",
-        "GET /api/ac/tornei", "POST /api/ac/consenso", "DELETE /api/ac/consenso/{torneo}", "POST /api/ac/verdetto", "POST /api/ac/rapporto", "GET /api/ac/nonce", "GET /api/ac/pacchetto", "POST /api/ac/sessione", "POST /api/ac/pulizia", "POST /api/ac/codice",
+        "GET /api/ac/tornei", "POST /api/ac/consenso", "DELETE /api/ac/consenso/{torneo}", "POST /api/ac/verdetto", "POST /api/ac/rapporto", "GET /api/ac/nonce", "GET /api/ac/pacchetto", "POST /api/ac/sessione", "POST /api/ac/pulizia", "GET /api/ac/domanda", "POST /api/ac/domanda", "POST /api/ac/codice",
         "POST /api/ac/risultato", "POST /api/ac/risultato/{match}/conferma", "POST /api/ac/risultato/{match}/contesta", "GET /api/ac/classifica/{torneo}",
         "GET /api/ac/classifica/{torneo}/diretta", "GET /api/ac/match/{match}", "POST /api/ac/registrazione/impronta", "POST /api/ac/registrazione/richiesta",
         "POST /api/ac/registrazione/regola", "GET /api/ac/registrazione/richiesta/{match}", "POST /api/ac/registrazione/caricamento",

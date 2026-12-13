@@ -77,7 +77,7 @@ def test_il_pacchetto_ha_un_manifesto_che_il_server_accetta(tmp_path, monkeypatc
     assert logica.manifesto_valido(m) and rilasci.firma_valida(m, firma, owner.public_key())
     assert m["file"][0]["percorso"] == "ac/42-11/iyac-ac.zip"
     with zipfile.ZipFile(tmp_path / "out" / "iyac-ac.zip") as z:
-        assert set(z.namelist()) == {"iyac.sys", "iyac_servizio.exe", "dati/overlay_noti.txt", "AVVISO.txt"}
+        assert set(z.namelist()) == {"iyac.sys", "iyac_servizio.exe", "dati/overlay_noti.txt", "AVVISO.txt", "installa.ps1"}
         assert "[it]" in z.read("AVVISO.txt").decode("utf-8")
 
 

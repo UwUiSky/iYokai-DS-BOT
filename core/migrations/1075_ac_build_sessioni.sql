@@ -82,9 +82,27 @@ CREATE TABLE IF NOT EXISTS ac_manomissioni (
     id         BIGSERIAL PRIMARY KEY,
     torneo_id  BIGINT NOT NULL REFERENCES tornei (id) ON DELETE CASCADE,
     user_id    BIGINT NOT NULL,
-    causa      TEXT   NOT NULL CHECK (causa IN ('build_vecchia', 'altro_torneo', 'altro_giocatore', 'file_alterato', 'firma_non_valida')),
+    causa      TEXT   NOT NULL CHECK (causa IN ('build_vecchia', 'altro_torneo', 'altro_giocatore', 'file_alterato', 'firma_non_valida',
+                                          'risposta_tardiva')),
     dettaglio  JSONB  NOT NULL DEFAULT '{}'::jsonb,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE (torneo_id, user_id)
 );
 CREATE INDEX IF NOT EXISTS ac_manomissioni_utente ON ac_manomissioni (user_id);
+
+-- D187: domande a sorpresa del server ogni pochi minuti; risponde solo il servizio della build della sessione, a tempo misurato.
+CREATE TABLE IF NOT EXISTS ac_domande (
+    id          BIGSERIAL PRIMARY KEY,
+    torneo_id   BIGINT NOT NULL REFERENCES tornei (id) ON DELETE CASCADE,
+    user_id     BIGINT NOT NULL,
+    build_id    BIGINT NOT NULL REFERENCES ac_build (id) ON DELETE CASCADE,
+    sfida       TEXT   NOT NULL CHECK (sfida ~ '^[0-9a-f]{64}$'),
+    esito       TEXT   NOT NULL DEFAULT 'in_attesa' CHECK (esito IN ('in_attesa', 'giusta', 'tardiva', 'sbagliata', 'mancata')),
+    ms          INTEGER CHECK (ms IS NULL OR ms >= 0),
+    prossima_s  INTEGER NOT NULL CHECK (prossima_s > 0),   -- dopo quanti secondi la prossima (a caso, non si vede)
+    emessa_il   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    risposta_il TIMESTAMPTZ,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS ac_domande_persona ON ac_domande (torneo_id, user_id, emessa_il DESC);
+CREATE INDEX IF NOT EXISTS ac_domande_utente ON ac_domande (user_id);

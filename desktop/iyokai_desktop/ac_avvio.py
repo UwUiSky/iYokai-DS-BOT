@@ -225,6 +225,41 @@ class ClientAc:
         firmata = self.sessione(torneo, sfida)
         return servizio._chiama("POST", "/api/ac/sessione", corpo={"torneo": torneo, "sfida": sfida, **firmata})
 
+    # ---------------------------------------------------------------- domande a sorpresa (D187)
+    def domanda(self, torneo: int, sfida: str) -> str | None:
+        """La firma del servizio sulla domanda a sorpresa del bot (solo la build della sessione sa farla). Torna la firma (128 hex)."""
+        if not self.disponibile:
+            return None
+        if isinstance(torneo, bool) or not isinstance(torneo, int) or not 0 < torneo <= MAX_TORNEO:
+            raise ErroreAc("richiesta_non_valida")
+        if not isinstance(sfida, str) or not _NONCE.fullmatch(sfida):
+            raise ErroreAc("richiesta_non_valida")
+        dati = self._json(f"DOMANDA {torneo} {sfida}".encode("ascii"))
+        if dati.get("domanda") != "ok":
+            codice = dati.get("codice")
+            raise ErroreAc(_CODICI_SERVIZIO.get(codice, "errore_servizio") if isinstance(codice, int) else "risposta_non_valida")
+        firma = dati.get("firma")
+        if not isinstance(firma, str) or not _HEX128.fullmatch(firma):
+            raise ErroreAc("risposta_non_valida")
+        return firma
+
+    def rispondi_domanda(self, servizio, torneo: int) -> dict | None:
+        """
+        Da chiamare una volta al minuto durante il torneo: chiede al bot (`GET /api/ac/domanda`) e, se c'è una domanda, la fa firmare
+        al servizio e risponde subito (`POST /api/ac/domanda`). Torna `{tra}` se non c'era, o l'esito `{esito, ms}`.
+        """
+        if not self.disponibile:
+            return None
+        if isinstance(torneo, bool) or not isinstance(torneo, int) or not 0 < torneo <= MAX_TORNEO:
+            raise ErroreAc("richiesta_non_valida")
+        chiesta = servizio._chiama("GET", "/api/ac/domanda", {"torneo": torneo})
+        d = chiesta.get("domanda") if isinstance(chiesta, dict) else None
+        if not isinstance(d, dict):
+            return {"tra": chiesta.get("tra") if isinstance(chiesta, dict) else None}
+        if isinstance(d.get("id"), bool) or not isinstance(d.get("id"), int):
+            raise ErroreAc("risposta_non_valida")
+        return servizio._chiama("POST", "/api/ac/domanda", corpo={"id": d["id"], "firma": self.domanda(torneo, d.get("sfida"))})
+
     # ---------------------------------------------------------------- pacchetto del torneo
     @staticmethod
     def pacchetto(servizio, torneo: int) -> dict:

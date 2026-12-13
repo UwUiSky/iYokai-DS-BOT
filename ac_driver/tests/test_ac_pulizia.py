@@ -58,3 +58,11 @@ def test_disinstalla_fa_lo_stesso_a_mano():
     for pezzo in ("sc.exe", "delete", "HKLM:\\SOFTWARE\\iYokai\\AC", "iYokaiAC-firma-rapporti", "ReparsePoint", "DriveType = 3",
                   ".iyavv", "MoveFileEx", "AddMinutes($Minuti)"):
         assert pezzo in ps, pezzo
+
+
+def test_la_domanda_a_sorpresa_si_firma_col_segreto_della_build():
+    s = ct.sorgente("servizio/sessione.c")
+    corpo = s[s.index("BOOL IyacDomandaComando("):]
+    assert '"IYAC-DOMANDA 1\\n%llu\\n%s\\n%s"' in corpo and "IyacBuildFirma(" in corpo and "IyacVarianteCalcola(" in corpo
+    assert "torneo != IYAC_BUILD_TORNEO" in corpo and "IyacNonceValido(" in corpo
+    assert 'memcmp(req, "DOMANDA ", 8) == 0' in ct.sorgente("servizio/pipe.c")

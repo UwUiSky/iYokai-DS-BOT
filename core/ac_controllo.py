@@ -23,7 +23,7 @@ logger = logging.getLogger("iyokai.ac_controllo")
 
 MOTIVO_FISSO = "tentata manomissione dell'anticheat"
 CHIAVE_MOTIVO = "ac_motivo_manomissione"  # chiave dei testi per le lingue
-CAUSE = ("build_vecchia", "altro_torneo", "altro_giocatore", "file_alterato", "firma_non_valida")
+CAUSE = ("build_vecchia", "altro_torneo", "altro_giocatore", "file_alterato", "firma_non_valida", "risposta_tardiva")
 ESITO_COPIA, ESITO_MANOMISSIONE = "copia_trovata", "manomissione"
 
 _esclusioni: list = []

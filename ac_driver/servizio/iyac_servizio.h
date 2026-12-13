@@ -246,6 +246,7 @@ BOOL IyacNonceValido(const char *text, size_t len);   /* 64 esadecimali minuscol
 
 /* ---- sessione.c: chiave del torneo e firma col segreto della build (D197) ---- */
 BOOL IyacSessioneComando(IYAC_CONTESTO *c, const char *arg, size_t len, IYAC_JSON *out);
+BOOL IyacDomandaComando(const char *arg, size_t len, IYAC_JSON *out);   /* domanda a sorpresa del server (D187) */
 
 /* ---- pulizia.c: pulizia totale a fine torneo (D197) ---- */
 #define IYAC_PULIZIA_SHA_MAX       64u        /* impronte delle build ricevute che il Desktop chiede di cercare */

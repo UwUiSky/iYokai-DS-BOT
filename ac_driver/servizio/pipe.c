@@ -16,6 +16,7 @@
  *                              «forzato» (T-5, D197) chiude i programmi dopo un minuto di avviso
  *   SESSIONE <torneo> <sfida 64 hex> -> {"sessione":"ok","chiave","fornitore","build","firma_build"}: chiave del torneo nuova (D197)
  *   OVERLAY <struttura fissa>  -> {"overlay":"ok"|"rifiutato"}: inventario delle finestre fatto dal Desktop (segnale debole)
+ *   DOMANDA <torneo> <sfida 64 hex> -> {"domanda":"ok","firma"}: domanda a sorpresa del server firmata col segreto della build (D187)
  *   PULIZIA <nonce>[\n<sha256>]... -> rapporto finale firmato (4 righe) con la sezione "pulizia", poi via tutto (D197)
  *   SONDE accendi | SONDE spegni -> {"sonde":"ok"|"rifiutato"}: sonde sui dispositivi senza driver, solo a torneo aperto (D190)
  *   GIOCO <pid>               -> {"gioco":"ok"}: il processo del gioco, per l'inventario degli overlay (0 = nessuno)
@@ -184,6 +185,10 @@ static BOOL IyacGestisci(IYAC_CONTESTO *c, const char *req, size_t len, IYAC_JSO
 
     if (len > 9 && len <= 9 + 20 + 1 + IYAC_NONCE_HEX_CHARS && memcmp(req, "SESSIONE ", 9) == 0) {
         return IyacSessioneComando(c, req + 9, len - 9, out);
+    }
+
+    if (len > 8 && len <= 8 + 20 + 1 + IYAC_NONCE_HEX_CHARS && memcmp(req, "DOMANDA ", 8) == 0) {
+        return IyacDomandaComando(req + 8, len - 8, out);
     }
 
     if (len == 8 + sizeof(IYAC_AIU_RISULTATO) && memcmp(req, "OVERLAY ", 8) == 0) {

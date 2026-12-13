@@ -272,3 +272,68 @@ async def test_le_rotte_nuove_vogliono_il_token_e_rispondono_coi_codici(ac):  # 
     r = await _post(ac, "/api/ac/pulizia", {"torneo": ac.t["id"], "risposta": "x"})
     assert r.status == 400 and (await r.json())["errore"] == "ac_pulizia_non_valida"
     assert ME
+
+
+# ------------------------------------------------------------------ D187: ricambio del servizio e domande a sorpresa
+async def test_dopo_la_sessione_la_prossima_build_e_in_coda_con_lo_stesso_driver(repo):  # noqa: F811
+    t, _ = await _torneo_ac(repo)
+    await prepara_sessione(t["id"], 11)
+    coda = [r for r in await repo.richieste_build_in_coda(50) if r["torneo_id"] == t["id"] and r["user_id"] == 11]
+    assert [r["sha_driver"] for r in coda] == [D0]
+
+
+async def test_una_build_non_ricambiata_in_tempo_non_vale_piu_ma_non_e_manomissione(repo, escluse):  # noqa: F811
+    t, _ = await _torneo_ac(repo)
+    await prepara_sessione(t["id"], 11)
+    sessione = await repo.sessione_ac(t["id"], 11)
+    await B.controlla_impronta(t["id"], 11, sessione, PREDEFINITA)
+    await repo._pool.execute("UPDATE ac_build SET scaricata_il = now() - make_interval(secs => $2) WHERE id = $1", sessione["build_id"],
+                             float(B.ROTAZIONE_S + B.TOLLERANZA_ROTAZIONE_S + 60))
+    with pytest.raises(ErroreAC) as e:
+        await B.controlla_impronta(t["id"], 11, await repo.sessione_ac(t["id"], 11), PREDEFINITA)
+    assert e.value.chiave == "ac_build_scaduta" and escluse == []
+
+
+async def test_la_domanda_a_sorpresa_vuole_la_build_della_sessione_e_arriva_a_caso(repo, escluse):  # noqa: F811
+    from tests.support.ac_firma_finta import firma_domanda
+    t, _ = await _torneo_ac(repo)
+    with pytest.raises(ErroreAC) as e:
+        await B.domanda(11, t["id"])
+    assert e.value.chiave == "ac_sessione_assente"
+    await prepara_sessione(t["id"], 11)
+    d = (await B.domanda(11, t["id"]))["domanda"]
+    assert d["entro_ms"] == B.RISPOSTA_MAX_MS and len(d["sfida"]) == 64
+    attesa = await B.domanda(11, t["id"])
+    assert attesa["domanda"] is None and 0 < attesa["tra"] <= B.DOMANDA_MAX_S + 1
+    esito = await B.risposta(11, {"id": d["id"], "firma": firma_domanda(PREDEFINITA, t["id"], d["sfida"])})
+    assert esito["esito"] == "giusta" and esito["ms"] >= 0 and escluse == []
+    with pytest.raises(ErroreAC):   # una volta sola
+        await B.risposta(11, {"id": d["id"], "firma": firma_domanda(PREDEFINITA, t["id"], d["sfida"])})
+
+
+async def test_una_risposta_sbagliata_e_manomissione(repo, escluse):  # noqa: F811
+    from tests.support.ac_firma_finta import firma_domanda
+    t, _ = await _torneo_ac(repo)
+    await prepara_sessione(t["id"], 11)
+    d = (await B.domanda(11, t["id"]))["domanda"]
+    with pytest.raises(ErroreAC) as e:   # firmata da un'altra build (un servizio emulato senza il segreto vero)
+        await B.risposta(11, {"id": d["id"], "firma": firma_domanda(variante_di_prova(2), t["id"], d["sfida"])})
+    assert e.value.chiave == "ac_manomissione" and escluse[0].causa == "firma_non_valida"
+
+
+async def test_la_seconda_risposta_tardiva_e_manomissione(repo, escluse):  # noqa: F811
+    from tests.support.ac_firma_finta import firma_domanda
+    t, _ = await _torneo_ac(repo)
+    await prepara_sessione(t["id"], 11)
+    for giro in range(2):
+        await repo._pool.execute("UPDATE ac_domande SET emessa_il = now() - interval '1 hour' WHERE torneo_id = $1", t["id"])
+        d = (await B.domanda(11, t["id"]))["domanda"]
+        await repo._pool.execute("UPDATE ac_domande SET emessa_il = now() - make_interval(secs => $2) WHERE id = $1", d["id"],
+                                 B.RISPOSTA_MAX_MS / 1000 + 5)
+        corpo = {"id": d["id"], "firma": firma_domanda(PREDEFINITA, t["id"], d["sfida"])}
+        if giro == 0:
+            assert (await B.risposta(11, corpo))["esito"] == "tardiva" and escluse == []   # la prima può essere la rete
+        else:
+            with pytest.raises(ErroreAC) as e:
+                await B.risposta(11, corpo)
+            assert e.value.chiave == "ac_manomissione" and escluse[0].causa == "risposta_tardiva"
