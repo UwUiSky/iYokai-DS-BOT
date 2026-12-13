@@ -184,3 +184,27 @@ async def test_il_canale_dello_staff_passa_dalla_stessa_funzione_del_comando(amb
         assert senza.status in (400, 403)
     finally:
         await client.close()
+
+
+async def test_orari_del_torneo_dal_pannello(ambiente):
+    """Inizio, fine e AC passano da `imposta_orari`, la stessa funzione del comando (D16, D197)."""
+    from datetime import datetime, timedelta, timezone
+    t = await S.crea_torneo(GUILD, ADMIN, "Coppa", "CS2")
+    client = await _come(ambiente, ADMIN)
+    try:
+        csrf = await _csrf(client, f"/server/{GUILD}/tornei")
+        inizio = (datetime.now(timezone.utc) + timedelta(days=1)).strftime("%Y-%m-%d %H:%M")
+        dati = {"csrf": csrf, "azione": "orari", "torneo": str(t["id"]), "inizio": inizio, "fine": "", "anticheat": "si"}
+        r = await client.post(f"/server/{GUILD}/tornei", data=dati, allow_redirects=False)
+        assert r.headers["Location"].endswith("?e=ok_orari")
+        riga = await tornei_repo.torneo(t["id"])
+        assert riga["ac_richiesto"] is True and riga["inizio_previsto"] is not None
+        pagina = await (await client.get(f"/server/{GUILD}/tornei")).text()
+        assert inizio in pagina
+        for storto, atteso in (({"inizio": "domani"}, "ac_orario_non_valido"), ({"fine": "2020-01-01 10:00"}, "ac_orario_non_valido"),
+                               ({"anticheat": "forse"}, "ac_regola_non_valida"), ({"inizio": "-"}, "ac_orario_inizio_mancante"),
+                               ({"torneo": "x"}, "ac_torneo_sconosciuto"), ({"inizio": "x" * 41}, "ac_regola_non_valida")):
+            r = await client.post(f"/server/{GUILD}/tornei", data={**dati, **storto}, allow_redirects=False)
+            assert r.headers["Location"].endswith("?e=" + atteso), (storto, r.headers["Location"])
+    finally:
+        await client.close()

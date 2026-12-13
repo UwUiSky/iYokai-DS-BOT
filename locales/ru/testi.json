@@ -9631,5 +9631,20 @@
   "pw_tornei_ok_documento": "Документ сохранён: версия изменилась, нужно новое согласие.",
   "pw_tornei_documento": "Документ",
   "pw_tornei_documento_tipo": "Тип",
-  "pw_tornei_documento_testo": "Текст (макс. 1000 символов)"
+  "pw_tornei_documento_testo": "Текст (макс. 1000 символов)",
+  "ac_orari_riga": "Начало по плану: {inizio} · конец по плану: {fine} · iYokai AC: {ac}",
+  "ac_orari_nessuno": "не задано",
+  "ac_orari_ac_si": "требуется",
+  "ac_orari_ac_no": "не требуется",
+  "ac_orari_incoerenti": "Конец по плану должен быть позже начала.",
+  "ac_orario_inizio_mancante": "Для турнира с iYokai AC нужно время начала, например 2026-12-07 18:30 (UTC).",
+  "ac_orario_troppo_vicino": "С iYokai AC до начала должно быть не меньше {minuti} минут: 10 на согласие и время на перезагрузку.",
+  "ac_flusso_gia_partito": "Проверка согласия на iYokai AC уже прошла: начало и античит этого турнира больше не меняются.",
+  "pw_tornei_orari": "Время",
+  "pw_tornei_inizio": "Начало по плану (UTC)",
+  "pw_tornei_fine": "Конец по плану (UTC)",
+  "pw_tornei_anticheat": "iYokai AC",
+  "pw_tornei_anticheat_invariato": "без изменений",
+  "pw_tornei_ok_orari": "Время сохранено.",
+  "pw_tornei_err_vicino": "С iYokai AC до начала должно быть не меньше 15 минут."
 }

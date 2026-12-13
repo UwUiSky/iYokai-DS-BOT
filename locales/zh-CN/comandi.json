@@ -4787,7 +4787,13 @@
   "admin-ai voce imposta:canale": "早安频道",
   "admin-ai voce imposta:ora": "早安时间(UTC)",
   "ai scrivi:a_voce": "是:同时私信语音",
-  "assistente:a_voce": "是:同时私信语音"
+  "assistente:a_voce": "是:同时私信语音",
+  "admin-torneo crea:inizio": "预计开始时间(UTC),例如 2026-12-07 18:30(可选)",
+  "admin-torneo crea:fine": "预计结束时间(UTC,可选)",
+  "admin-torneo crea:anticheat": "是 = 比赛要求使用 iYokai AC(需要开始时间)",
+  "admin-torneo impostazioni:inizio": "预计开始时间(UTC),例如 2026-12-07 18:30(- = 清除,留空 = 不变)",
+  "admin-torneo impostazioni:fine": "预计结束时间(UTC,- = 清除,留空 = 不变)",
+  "admin-torneo impostazioni:anticheat": "是或否:比赛要求使用 iYokai AC(留空 = 不变)"
  },
  "menu": {
   "Apri ticket": "开启工单",
@@ -5677,7 +5683,9 @@
   "microfono": "麦克风",
   "revisione_giorni": "审查天数",
   "orario": "时间",
-  "a_voce": "语音"
+  "a_voce": "语音",
+  "inizio": "开始",
+  "anticheat": "反作弊"
  },
  "scelte": {
   "inglese": "英语",

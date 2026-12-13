@@ -25,11 +25,18 @@ class TorneiRepository:
 
     # ------------------------------------------------------------ tornei
     async def crea_torneo(self, *, guild_id: int, organizzatore_id: int, nome: str, gioco: str, regole: str,
-                          privato: bool, partner: list[str], documenti: dict, versione: str):
+                          privato: bool, partner: list[str], documenti: dict, versione: str,
+                          inizio_previsto=None, fine_prevista=None, ac_richiesto: bool = False):
         return await self._pool.fetchrow(
-            "INSERT INTO tornei (guild_id, organizzatore_id, nome, gioco, regole, privato, partner, documenti, versione_informativa) "
-            "VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9) RETURNING *",
-            guild_id, organizzatore_id, nome, gioco, regole, privato, partner, json.dumps(documenti, ensure_ascii=False), versione)
+            "INSERT INTO tornei (guild_id, organizzatore_id, nome, gioco, regole, privato, partner, documenti, versione_informativa, "
+            "inizio_previsto, fine_prevista, ac_richiesto) VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9,$10,$11,$12) RETURNING *",
+            guild_id, organizzatore_id, nome, gioco, regole, privato, partner, json.dumps(documenti, ensure_ascii=False), versione,
+            inizio_previsto, fine_prevista, ac_richiesto)
+
+    async def imposta_orari(self, torneo_id: int, inizio_previsto, fine_prevista, ac_richiesto: bool) -> None:
+        """Orari previsti e «torneo con l'AC» (D197). Se l'inizio cambia il giro del consenso, se non fatto, resta da fare."""
+        await self._pool.execute("UPDATE tornei SET inizio_previsto = $2, fine_prevista = $3, ac_richiesto = $4 WHERE id = $1",
+                                 torneo_id, inizio_previsto, fine_prevista, ac_richiesto)
 
     async def imposta_documenti(self, torneo_id: int, documenti: dict, versione: str) -> None:
         await self._pool.execute("UPDATE tornei SET documenti = $2::jsonb, versione_informativa = $3 WHERE id = $1",

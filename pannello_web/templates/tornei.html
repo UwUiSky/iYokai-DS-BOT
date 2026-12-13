@@ -37,6 +37,15 @@
   <label>{{ t('pw_tornei_revisione') }} <input type="number" name="revisione_giorni" min="1" max="365" value="{{ r.revisione_giorni }}"></label>
   <button type="submit">{{ t('pw_accesso_salva') }}</button>
 </form>
+<form class="carta" method="post" action="/server/{{ guild.id }}/tornei" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="orari"><input type="hidden" name="torneo" value="{{ r.id }}">
+  <strong>{{ r.nome }} · {{ t('pw_tornei_orari') }}</strong>
+  <label>{{ t('pw_tornei_inizio') }} <input type="text" name="inizio" maxlength="40" placeholder="2026-12-07 18:30" value="{{ r.inizio_previsto.strftime('%Y-%m-%d %H:%M') if r.inizio_previsto }}"></label>
+  <label>{{ t('pw_tornei_fine') }} <input type="text" name="fine" maxlength="40" placeholder="2026-12-07 22:00" value="{{ r.fine_prevista.strftime('%Y-%m-%d %H:%M') if r.fine_prevista }}"></label>
+  <label>{{ t('pw_tornei_anticheat') }}
+    <select name="anticheat"><option value="">{{ t('pw_tornei_anticheat_invariato') }}</option><option value="si" {{ 'selected' if r.ac_richiesto }}>{{ t('ac_orari_ac_si') }}</option><option value="no">{{ t('ac_orari_ac_no') }}</option></select></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
 <form class="carta" method="post" action="/server/{{ guild.id }}/tornei">
   <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="staff"><input type="hidden" name="torneo" value="{{ r.id }}">
   <label>{{ r.nome }} · {{ t('pw_tornei_staff') }}

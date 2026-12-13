@@ -3,6 +3,10 @@
 ## Aggiornata
 13/12/2026 · WP1 in corso (vedi sezione WP1). Prima: 12/12/2026 · ramo `feat/ac-server` (AC2, #179, D164, D172, D187-D194, copia `/home/user/wt-ac2`, db `iyokai_wac2`, migrazioni 1045-1049; usata 1045)
 
+## TR1 (flusso del torneo con l'AC, #179, D197, ramo `feat/torneo-flusso`, copia `/home/user/wt-tr1`, db `iyokai_wtr1`, migrazioni 1071-1074 libere)
+Previsione: voci 1-4 (server+Desktop) e 5 (iYokai.exe, modalità torneo) in questo giro, poi 6 (docs). Pipe di AC5 (`riavvio_forzato`, `pulizia`, `overlay`) non ancora su origin: chiamate per nome, test con finto.
+- Voce 1 fatta: migrazione 1071 (`inizio_previsto`, `fine_prevista`, `ac_richiesto`, `consenso_controllato_il`), `core/tornei_flusso_logic.py` (`risolvi_orari`, 10 e 5 minuti), `iyokai_ac_servizio.imposta_orari` + `crea_torneo(inizio, fine, anticheat)`, comandi `/admin-torneo crea|impostazioni`, azione `orari` nella pagina Tornei. Test `test_tornei_flusso_orari.py`. Testi: script nello scratchpad `tr1/ins.py` (it solo in testi.json; comandi.json: it ha solo `aiuto`, gli altri 9 indent=1 con sezioni `parametri` e `opzioni`).
+
 ## AN1 (app Android, #183, D193, ramo `feat/android`, copia `/home/user/wt-an1`, db `iyokai_wan1`, migrazioni 1040-1044 libere, nessuna usata)
 Previsione: voci 1-5 in questo giro. SDK in `/home/user/android-sdk` (cmdline-tools, platform 35, build-tools 35.0.0); build: `cd android && ANDROID_HOME=/home/user/android-sdk ./gradlew :app:testDebugUnitTest :app:assembleDebug` (in background, 2-4 minuti; mai due gradle insieme).
 - Voce 1 fatta: progetto `android/` (Kotlin 2.0.21, Compose BOM 2024.10.01, AGP 8.7.3, Gradle 8.14.3, minSdk 26, compileSdk 35), tema scuro del marchio, testi `values/` e `values-en/` (test: stesse chiavi e segnaposto), `.gitignore` per chiavi e `local.properties`. Trappola: Maven Central dà 429 se si scarica troppo, basta rilanciare.

@@ -9631,5 +9631,20 @@
   "pw_tornei_ok_documento": "Documento guardado: cambia la versión, hace falta un nuevo consentimiento.",
   "pw_tornei_documento": "Documento",
   "pw_tornei_documento_tipo": "Tipo",
-  "pw_tornei_documento_testo": "Texto (máx. 1000 caracteres)"
+  "pw_tornei_documento_testo": "Texto (máx. 1000 caracteres)",
+  "ac_orari_riga": "Inicio previsto: {inizio} · fin previsto: {fine} · iYokai AC: {ac}",
+  "ac_orari_nessuno": "sin definir",
+  "ac_orari_ac_si": "requerido",
+  "ac_orari_ac_no": "no requerido",
+  "ac_orari_incoerenti": "El fin previsto debe ser posterior al inicio previsto.",
+  "ac_orario_inizio_mancante": "Un torneo con iYokai AC necesita un inicio previsto, por ejemplo 2026-12-07 18:30 (UTC).",
+  "ac_orario_troppo_vicino": "Con iYokai AC el inicio debe estar al menos a {minuti} minutos: hacen falta 10 para el consentimiento y tiempo para reiniciar.",
+  "ac_flusso_gia_partito": "La comprobación del consentimiento de iYokai AC ya se hizo: el inicio y el anticheat de este torneo ya no se pueden cambiar.",
+  "pw_tornei_orari": "Horarios",
+  "pw_tornei_inizio": "Inicio previsto (UTC)",
+  "pw_tornei_fine": "Fin previsto (UTC)",
+  "pw_tornei_anticheat": "iYokai AC",
+  "pw_tornei_anticheat_invariato": "sin cambios",
+  "pw_tornei_ok_orari": "Horarios guardados.",
+  "pw_tornei_err_vicino": "Con iYokai AC el inicio debe estar al menos a 15 minutos."
 }

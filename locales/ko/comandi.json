@@ -4787,7 +4787,13 @@
   "admin-ai voce imposta:canale": "아침 인사 채널",
   "admin-ai voce imposta:ora": "아침 인사 시각(UTC)",
   "ai scrivi:a_voce": "예: 음성도 DM으로",
-  "assistente:a_voce": "예: 음성도 DM으로"
+  "assistente:a_voce": "예: 음성도 DM으로",
+  "admin-torneo crea:inizio": "시작 예정 시각(UTC). 예: 2026-12-07 18:30 (선택)",
+  "admin-torneo crea:fine": "종료 예정 시각(UTC, 선택)",
+  "admin-torneo crea:anticheat": "예 = 대회에서 iYokai AC 필수(시작 시각 필요)",
+  "admin-torneo impostazioni:inizio": "시작 예정 시각(UTC). 예: 2026-12-07 18:30 (- = 삭제, 비움 = 변경 없음)",
+  "admin-torneo impostazioni:fine": "종료 예정 시각(UTC, - = 삭제, 비움 = 변경 없음)",
+  "admin-torneo impostazioni:anticheat": "예/아니요: 대회에서 iYokai AC 필수(비움 = 변경 없음)"
  },
  "menu": {
   "Apri ticket": "티켓 열기",
@@ -5677,7 +5683,9 @@
   "microfono": "마이크",
   "revisione_giorni": "검토일수",
   "orario": "시간",
-  "a_voce": "음성으로"
+  "a_voce": "음성으로",
+  "inizio": "시작",
+  "anticheat": "안티치트"
  },
  "scelte": {
   "inglese": "영어",

@@ -9631,5 +9631,20 @@
   "pw_tornei_ok_documento": "Document saved: the version changes, new consent is needed.",
   "pw_tornei_documento": "Document",
   "pw_tornei_documento_tipo": "Type",
-  "pw_tornei_documento_testo": "Text (max 1000 characters)"
+  "pw_tornei_documento_testo": "Text (max 1000 characters)",
+  "ac_orari_riga": "Planned start: {inizio} · planned end: {fine} · iYokai AC: {ac}",
+  "ac_orari_nessuno": "not set",
+  "ac_orari_ac_si": "required",
+  "ac_orari_ac_no": "not required",
+  "ac_orari_incoerenti": "The planned end must be after the planned start.",
+  "ac_orario_inizio_mancante": "A tournament with iYokai AC needs a planned start: write it, for example 2026-12-07 18:30 (UTC).",
+  "ac_orario_troppo_vicino": "With iYokai AC the start must be at least {minuti} minutes away: 10 are needed for consent plus time to restart.",
+  "ac_flusso_gia_partito": "The iYokai AC consent check has already run: this tournament's start and anti-cheat setting can no longer change.",
+  "pw_tornei_orari": "Times",
+  "pw_tornei_inizio": "Planned start (UTC)",
+  "pw_tornei_fine": "Planned end (UTC)",
+  "pw_tornei_anticheat": "iYokai AC",
+  "pw_tornei_anticheat_invariato": "unchanged",
+  "pw_tornei_ok_orari": "Times saved.",
+  "pw_tornei_err_vicino": "With iYokai AC the start must be at least 15 minutes away."
 }

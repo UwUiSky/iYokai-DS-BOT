@@ -9631,5 +9631,20 @@
   "pw_tornei_ok_documento": "문서를 저장했습니다. 버전이 바뀌어 다시 동의가 필요합니다.",
   "pw_tornei_documento": "문서",
   "pw_tornei_documento_tipo": "종류",
-  "pw_tornei_documento_testo": "본문 (최대 1000자)"
+  "pw_tornei_documento_testo": "본문 (최대 1000자)",
+  "ac_orari_riga": "시작 예정: {inizio} · 종료 예정: {fine} · iYokai AC: {ac}",
+  "ac_orari_nessuno": "설정 안 됨",
+  "ac_orari_ac_si": "필수",
+  "ac_orari_ac_no": "불필요",
+  "ac_orari_incoerenti": "종료 예정 시각은 시작 예정 시각보다 늦어야 합니다.",
+  "ac_orario_inizio_mancante": "iYokai AC를 쓰는 대회에는 시작 예정 시각이 필요합니다. 예: 2026-12-07 18:30 (UTC).",
+  "ac_orario_troppo_vicino": "iYokai AC를 쓰면 시작까지 최소 {minuti}분이 필요합니다(동의 10분과 재부팅 시간).",
+  "ac_flusso_gia_partito": "iYokai AC 동의 확인이 이미 끝났습니다. 이 대회의 시작 시각과 안티치트는 더 이상 바꿀 수 없습니다.",
+  "pw_tornei_orari": "일정",
+  "pw_tornei_inizio": "시작 예정(UTC)",
+  "pw_tornei_fine": "종료 예정(UTC)",
+  "pw_tornei_anticheat": "iYokai AC",
+  "pw_tornei_anticheat_invariato": "변경 없음",
+  "pw_tornei_ok_orari": "일정을 저장했습니다.",
+  "pw_tornei_err_vicino": "iYokai AC를 쓰면 시작까지 최소 15분이 필요합니다."
 }

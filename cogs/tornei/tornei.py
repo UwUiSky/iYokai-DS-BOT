@@ -167,6 +167,14 @@ def testo_spazio(stato: dict, lingua: str) -> str:
              vincolo=t("ac_spazio_vincolo_si" if stato["vincola"] else "ac_spazio_vincolo_no", lingua))[:1900]
 
 
+def testo_orari(riga, lingua: str) -> str:
+    """Inizio e fine previsti e se serve l'AC, con l'ora che ognuno vede nel suo fuso."""
+    def ora(valore) -> str:
+        return f"<t:{int(valore.timestamp())}:f>" if valore else t("ac_orari_nessuno", lingua)
+    return t("ac_orari_riga", lingua, inizio=ora(riga["inizio_previsto"]), fine=ora(riga["fine_prevista"]),
+             ac=t("ac_orari_ac_si" if riga["ac_richiesto"] else "ac_orari_ac_no", lingua))
+
+
 def testo_classifica(dati: dict, lingua: str) -> str:
     """La classifica come testo: al massimo 20 righe (sotto i 2.000 caratteri di un messaggio)."""
     righe = [t("ac_classifica_riga", lingua, pos=i, giocatore=r["giocatore"], punti=r["punti"], giocati=r["giocati"], diff=r["differenza"])
@@ -319,12 +327,16 @@ class TorneiCog(CogConGruppi, commands.Cog):
     # ---------------------------------------------------------------- organizzatori
     @comando_di_gruppo("admin-torneo", nome="crea", descrizione="Crea un torneo (resta in bozza finché non lo apri).")
     @app_commands.describe(nome="Il nome del torneo", gioco="Il gioco", regole="Le regole in breve", partner="Le chiavi dei partner scelti fra quelli dell'owner (facoltative)",
-                           privato="Sì = torneo privato (può non avere partner)")
+                           privato="Sì = torneo privato (può non avere partner)",
+                           inizio="Inizio previsto in UTC, per esempio 2026-12-07 18:30 (facoltativo)", fine="Fine prevista in UTC (facoltativa)",
+                           anticheat="Sì = il torneo richiede iYokai AC (serve l'inizio)")
     async def crea(self, interaction: discord.Interaction, nome: app_commands.Range[str, 1, logica.MAX_NOME],
                    gioco: app_commands.Range[str, 1, logica.MAX_GIOCO], regole: app_commands.Range[str, 0, logica.MAX_REGOLE] = "",
-                   partner: app_commands.Range[str, 0, 100] = "", privato: bool = False) -> None:
+                   partner: app_commands.Range[str, 0, 100] = "", privato: bool = False, inizio: app_commands.Range[str, 0, 40] = "",
+                   fine: app_commands.Range[str, 0, 40] = "", anticheat: bool = False) -> None:
         try:
-            riga = await servizio.crea_torneo(interaction.guild.id, interaction.user.id, nome, gioco, regole, partner or None, privato)
+            riga = await servizio.crea_torneo(interaction.guild.id, interaction.user.id, nome, gioco, regole, partner or None, privato,
+                                              inizio=inizio, fine=fine, anticheat=anticheat)
         except ErroreAC as e:
             return await self._errore(interaction, e)
         await interaction.response.send_message(await testo_per(interaction, "ac_torneo_creato", id=riga["id"], nome=riga["nome"]),
@@ -387,16 +399,22 @@ class TorneiCog(CogConGruppi, commands.Cog):
 
     @comando_di_gruppo("admin-torneo", nome="impostazioni", descrizione="Regola del microfono e giorni di revisione delle registrazioni.")
     @app_commands.describe(torneo="Il numero del torneo", microfono="richiesto, vietato o facoltativo (vuoto = invariato)",
-                           revisione_giorni="Giorni in cui si tengono le registrazioni dopo la chiusura (1-365, di base 30)")
+                           revisione_giorni="Giorni in cui si tengono le registrazioni dopo la chiusura (1-365, di base 30)",
+                           inizio="Inizio previsto in UTC, per esempio 2026-12-07 18:30 (- = toglie, vuoto = invariato)",
+                           fine="Fine prevista in UTC (- = toglie, vuoto = invariata)", anticheat="Sì o no: il torneo richiede iYokai AC (vuoto = invariato)")
     async def impostazioni(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9],
-                           microfono: app_commands.Range[str, 0, 12] = "", revisione_giorni: app_commands.Range[int, 1, 365] | None = None) -> None:
+                           microfono: app_commands.Range[str, 0, 12] = "", revisione_giorni: app_commands.Range[int, 1, 365] | None = None,
+                           inizio: app_commands.Range[str, 0, 40] = "", fine: app_commands.Range[str, 0, 40] = "", anticheat: bool | None = None) -> None:
         try:
             riga = await servizio.imposta_regole(torneo, interaction.guild.id, microfono.strip().lower() or None, revisione_giorni)
+            if inizio.strip() or fine.strip() or anticheat is not None:
+                riga = await servizio.imposta_orari(torneo, interaction.guild.id, inizio.strip() or None, fine.strip() or None, anticheat)
         except ErroreAC as e:
             return await self._errore(interaction, e)
         lingua = await lingua_interazione(interaction)
         await interaction.response.send_message(t("ac_impostazioni_salvate", lingua, nome=riga["nome"][:60], microfono=t(f"ac_microfono_{riga['microfono']}", lingua),
-                                                  giorni=riga["revisione_giorni"]), ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
+                                                  giorni=riga["revisione_giorni"]) + "\n" + testo_orari(riga, lingua),
+                                                ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
     @comando_di_gruppo("admin-torneo", nome="elenco", descrizione="Tutti i tornei del server.")
     async def elenco_admin(self, interaction: discord.Interaction) -> None:

@@ -9631,5 +9631,20 @@
   "pw_tornei_ok_documento": "文档已保存：版本已更改，需要重新同意。",
   "pw_tornei_documento": "文档",
   "pw_tornei_documento_tipo": "类型",
-  "pw_tornei_documento_testo": "正文（最多1000字符）"
+  "pw_tornei_documento_testo": "正文（最多1000字符）",
+  "ac_orari_riga": "预计开始:{inizio} · 预计结束:{fine} · iYokai AC:{ac}",
+  "ac_orari_nessuno": "未设置",
+  "ac_orari_ac_si": "必须",
+  "ac_orari_ac_no": "无需",
+  "ac_orari_incoerenti": "预计结束时间必须晚于预计开始时间。",
+  "ac_orario_inizio_mancante": "使用 iYokai AC 的比赛需要预计开始时间,例如 2026-12-07 18:30(UTC)。",
+  "ac_orario_troppo_vicino": "使用 iYokai AC 时,距开始至少要有 {minuti} 分钟:同意需要 10 分钟,另需重启时间。",
+  "ac_flusso_gia_partito": "iYokai AC 的同意检查已经完成:本比赛的开始时间和反作弊设置不能再更改。",
+  "pw_tornei_orari": "时间",
+  "pw_tornei_inizio": "预计开始(UTC)",
+  "pw_tornei_fine": "预计结束(UTC)",
+  "pw_tornei_anticheat": "iYokai AC",
+  "pw_tornei_anticheat_invariato": "不变",
+  "pw_tornei_ok_orari": "时间已保存。",
+  "pw_tornei_err_vicino": "使用 iYokai AC 时,距开始至少要有 15 分钟。"
 }
