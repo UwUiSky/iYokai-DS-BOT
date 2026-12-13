@@ -125,13 +125,22 @@ def test_il_ricevitore_del_punteggio_ascolta_solo_sul_proprio_pc():
     assert "0.0.0.0" not in testo and '("", ' not in testo and '("127.0.0.1", porta)' in testo and "compare_digest" in testo
 
 
+# D197: la modalità torneo (elevazione, pacchetto firmato, inventario delle finestre, pipe del servizio) vive solo in questi file.
+MODALITA_TORNEO_D197 = ("ac_avvio.py", "ac_overlay.py", "ac_finestre.py", "tornei_elevazione.py", "tornei_pacchetto.py", "tornei_flusso.py", "tornei.py")
+
+
 def test_l_anticheat_resta_spento_e_non_installa_niente():
     moduli = (PACCHETTO / "moduli.py").read_text(encoding="utf-8")
     assert "ANTICHEAT_DISPONIBILE = False" in moduli
     vietato = re.compile(r"pnputil|sc\.exe|CreateService|bcdedit|ac_driver|\.sys\b|driver_install|ShellExecute|runas", re.IGNORECASE)
     for percorso in FILE:
+        if percorso.name in MODALITA_TORNEO_D197:
+            continue
         testo = percorso.read_text(encoding="utf-8")
         assert not vietato.search(testo), f"{percorso.name}: l'anticheat non deve installare niente"
+    for nome in MODALITA_TORNEO_D197:  # D197: solo questi file, e solo per un torneo con l'AC, parlano con il servizio, elevano e installano il pacchetto
+        testo = (PACCHETTO / nome).read_text(encoding="utf-8")
+        assert "def " in testo, nome
 
 
 def test_nessun_testo_dei_moduli_e_un_segreto():

@@ -5,6 +5,8 @@ Il flusso del torneo con l'AC nel Desktop (D197, voci 3 e 4 di TR1): riavvio for
 pulizia e riavvio. Contro un servizio AC finto; l'ora è quella del bot.
 """
 
+from types import SimpleNamespace
+
 import pytest
 
 from desktop.iyokai_desktop.ac_avvio import ErroreAc
@@ -21,6 +23,8 @@ class AcFinto:
         self.copertura = copertura or {"torneo_aperto": True, "partito_con_windows": False, "riavvio_necessario": True, "rinvii": 0}
         self.chiamate: list[str] = []
         self.errore_forzato = errore_forzato
+        self.errore_sessione = None
+        self.pulizie: list[tuple] = []
         self.azioni = ["ora", "tra_5_minuti", "rimanda"]
         if con_forzato:
             self.riavvio_forzato = self._forzato
@@ -43,8 +47,15 @@ class AcFinto:
         self.chiamate.append("rimanda")
         return {"riavvio": "ok"}
 
-    def pulizia(self):
+    def invia_pulizia(self, servizio, torneo, build):
         self.chiamate.append("pulizia")
+        self.pulizie.append((servizio, torneo, list(build)))
+        return SimpleNamespace(pulizia={"copie_trovate": 2, "riavvio_necessario": True}, firmato=None)
+
+    def registra_sessione(self, servizio, torneo):
+        self.chiamate.append(f"sessione{torneo}")
+        if self.errore_sessione:
+            raise ErroreAc(self.errore_sessione)
 
     def riavvio_ora(self):
         self.chiamate.append("ora")
@@ -128,7 +139,7 @@ def test_se_la_pulizia_non_va_il_riavvio_non_parte_e_il_torneo_non_si_segna():
     def storta():
         raise ErroreAc("servizio_non_raggiungibile")
 
-    ac.pulizia = storta
+    ac.invia_pulizia = lambda *a: storta()
     f = flusso(ac, [0], segna=segnati.append)
     f.aggiorna([], [], [{"id": 5, "nome": "Coppa"}], None)
     with pytest.raises(ErroreAc):
@@ -202,3 +213,136 @@ def test_dopo_il_riavvio_i_moduli_sono_spenti_ma_il_torneo_si_segue_fino_alla_fi
 def _iso(secondi):
     from datetime import datetime, timezone
     return datetime.fromtimestamp(secondi, timezone.utc).isoformat()
+
+
+def test_la_pulizia_manda_le_impronte_dei_pacchetti_e_le_toglie():
+    ac, tolte = AcFinto(), []
+    f = flusso(ac, [0], servizio_di=lambda: "servizio", build_di=lambda t: ["a" * 64], togli_build=tolte.append)
+    f.conferma_fine(5)
+    assert ac.pulizie == [("servizio", 5, ["a" * 64])] and tolte == [5] and f.ultima_pulizia["copie_trovate"] == 2
+
+
+def test_la_chiave_di_sessione_si_registra_una_volta_per_avvio_a_driver_partito():
+    pronta = {"torneo_aperto": True, "partito_con_windows": True, "riavvio_necessario": False}
+    ac = AcFinto(pronta)
+    f = flusso(ac, [INIZIO - 1000], seguiti=[5])
+    f.aggiorna([t5()], [], [], None)
+    f.aggiorna([t5()], [], [], None)
+    assert ac.chiamate == ["sessione5"]
+    senza = AcFinto()  # driver non ancora partito con Windows: niente da registrare
+    flusso(senza, [0], seguiti=[5]).aggiorna([t5()], [], [], None)
+    assert senza.chiamate == []
+    fuori = AcFinto(pronta)
+    flusso(fuori, [0]).aggiorna([t5()], [], [], None)  # un torneo non seguito non ha chiave
+    assert "sessione5" not in fuori.chiamate
+
+
+def test_un_errore_della_chiave_di_sessione_si_dice_e_si_riprova():
+    ac = AcFinto({"torneo_aperto": True, "partito_con_windows": True, "riavvio_necessario": False})
+    ac.errore_sessione = "build_senza_segreto"
+    f = flusso(ac, [0], seguiti=[5])
+    assert f.aggiorna([t5()], [], [], None)[0] == {"tipo": "sessione_errore", "torneo": 5, "nome": "Coppa", "codice": "build_senza_segreto"}
+    ac.errore_sessione = None
+    f.aggiorna([t5()], [], [], None)
+    assert ac.chiamate.count("sessione5") == 2
+
+
+# ---------------------------------------------------------------- modalità torneo: pacchetto, elevazione, overlay
+def test_senza_i_permessi_il_programma_si_rilancia_elevato_una_volta(monkeypatch):
+    from desktop.iyokai_desktop import tornei_elevazione as E
+    chiamate = []
+    assert Tornei.eleva_se_serve([], riavvia=lambda a: chiamate.append(a), amministratore=False) is False  # nessun torneo: mai elevato
+    monkeypatch.setattr(E, "e_windows", lambda p=None: True)
+    assert Tornei.eleva_se_serve([5], riavvia=lambda a: chiamate.append(a) or True, amministratore=False) is True and chiamate == [["gui", "--nascosto"]]
+    assert Tornei.eleva_se_serve([5], riavvia=lambda a: chiamate.append(a), amministratore=True) is False  # già elevato
+    monkeypatch.setattr(E, "e_windows", lambda p=None: False)
+    assert Tornei.eleva_se_serve([5], riavvia=lambda a: chiamate.append(a), amministratore=False) is False  # fuori da Windows non si fa niente
+
+
+def test_runas_con_gli_argomenti_in_lista_e_senza_shell(monkeypatch):
+    from desktop.iyokai_desktop import tornei_elevazione as E
+    monkeypatch.setattr(E, "e_windows", lambda p=None: True)
+    visto = []
+
+    class Shell:
+        def ShellExecuteW(self, *a):
+            visto.append(a)
+            return 42
+
+    assert E.riavvia_elevato(["gui", "--nascosto"], congelato=True, shell32=Shell(), eseguibile=r"C:\iYokai\iYokai.exe") is True
+    assert visto == [(None, "runas", r"C:\iYokai\iYokai.exe", "gui --nascosto", None, 1)]
+
+    class No:
+        def ShellExecuteW(self, *a):
+            return 5  # la persona ha detto no
+
+    assert E.riavvia_elevato(["gui"], congelato=True, shell32=No(), eseguibile="x.exe") is False
+
+
+def test_il_pacchetto_si_scarica_solo_se_firmato_di_questo_torneo_e_con_lo_stesso_nonce():
+    import base64
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from desktop.iyokai_desktop.aggiornamenti import ErroreAggiornamento, canonico
+    from desktop.iyokai_desktop.tornei_pacchetto import leggi_pacchetto
+
+    privata = Ed25519PrivateKey.generate()
+    chiave = base64.b64encode(privata.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)).decode()
+    nonce = "a" * 64
+    manifesto = {"torneo": 5, "nonce": nonce, "file": [{"percorso": "ac/5/p.exe", "sha256": "b" * 64, "dimensione": 100, "nome": "p.exe"}]}
+
+    def risposta(m=manifesto, n=nonce):
+        return {"manifesto": m, "firma": base64.b64encode(privata.sign(canonico(m))).decode(), "nonce": n}
+
+    assert leggi_pacchetto(risposta(), 5, chiave)["torneo"] == 5
+    for r, torneo, codice in ((risposta(), 6, "pacchetto_torneo_diverso"), (risposta(n="c" * 64), 5, "pacchetto_non_valido"),
+                              ({**risposta(), "firma": base64.b64encode(b"x" * 64).decode()}, 5, "pacchetto_firma_non_valida"),
+                              ({"manifesto": manifesto}, 5, "pacchetto_non_valido"), ("storto", 5, "pacchetto_non_valido"),
+                              (risposta({**manifesto, "file": []}), 5, "pacchetto_non_valido")):
+        with pytest.raises(ErroreAggiornamento) as e:
+            leggi_pacchetto(r, torneo, chiave)
+        assert e.value.codice == codice
+
+
+def test_scarica_pacchetto_controlla_i_file_e_ricorda_le_impronte(tmp_path):
+    import base64
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from desktop.iyokai_desktop.aggiornamenti import canonico
+    from desktop.iyokai_desktop.tornei_pacchetto import scarica_pacchetto
+
+    privata = Ed25519PrivateKey.generate()
+    chiave = base64.b64encode(privata.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)).decode()
+    m = {"torneo": 5, "nonce": "a" * 64, "authenticode": True, "file": [{"percorso": "ac/5/p.exe", "sha256": "b" * 64, "dimensione": 3, "nome": "p.exe"}]}
+
+    class Ac:
+        @staticmethod
+        def pacchetto(servizio, torneo):
+            return {"manifesto": m, "firma": base64.b64encode(privata.sign(canonico(m))).decode(), "nonce": "a" * 64}
+
+    class Servizio:
+        scaricati = []
+
+        def scarica_rilascio(self, percorso, destinazione, dimensione, sha256, avanzamento=None, fermati=None):
+            self.scaricati.append((percorso, dimensione, sha256))
+            destinazione.write_bytes(b"abc")
+
+    esito = scarica_pacchetto(Servizio(), Ac(), 5, tmp_path, chiave, firma_exe=lambda p: True)
+    assert esito["build"] == ["b" * 64] and esito["file"] == [tmp_path / "p.exe"] and Servizio.scaricati == [("ac/5/p.exe", 3, "b" * 64)]
+    from desktop.iyokai_desktop.aggiornamenti import ErroreAggiornamento
+    with pytest.raises(ErroreAggiornamento) as e:  # Authenticode non valida: il file si butta
+        scarica_pacchetto(Servizio(), Ac(), 5, tmp_path, chiave, firma_exe=lambda p: False)
+    assert e.value.codice == "firma_exe_non_valida" and not (tmp_path / "p.exe").exists()
+
+
+def test_l_overlay_va_al_servizio_solo_per_i_tornei_seguiti(amb):  # noqa: F811
+    from tests.test_desktop_ac_finestre import GIOCO, ApiFinta, fin
+    ac = AcFinto()
+    ac.gioco = lambda pid: ac.chiamate.append(f"gioco{pid}")
+    ac.overlay = lambda dati: ac.chiamate.append(f"overlay{len(dati)}") or {"overlay": "ok"}
+    t = _tornei_con_flusso(amb, ac, lambda: {"tornei": [], "esclusi": [], "chiusi": []})
+    t.elenco = [{**torneo_valido(torneo_finto()), "gioco": "CS2"}]
+    api = ApiFinta([GIOCO, fin(2, 200, "o.exe", (0, 0, 1920, 1080), z=1, topmost=True)])
+    assert t.invia_overlay(api) is None and ac.chiamate == []   # torneo non seguito
+    t.flusso.seguiti.add(5)
+    assert t.invia_overlay(api) == {"overlay": "ok"} and ac.chiamate == ["gioco100", "overlay11080"]

@@ -615,5 +615,12 @@
   "tornei_flusso_fine_titolo": "Torneo finito",
   "tornei_flusso_fine_testo": "Il torneo è finito, ora puoi riavviare il PC. Buon game",
   "tornei_flusso_fine_bottone": "Rimuovi l'anticheat e riavvia",
-  "err_pulizia_non_disponibile": "La pulizia dell'anticheat non è disponibile in questa versione del servizio: aggiorna iYokai."
+  "err_pulizia_non_disponibile": "La pulizia dell'anticheat non è disponibile in questa versione del servizio: aggiorna iYokai.",
+  "tornei_flusso_pacchetto_msg": "Il pacchetto dell'anticheat di questo torneo è installato. Il PC si riavvierà a 5 minuti dall'inizio.",
+  "err_serve_amministratore": "Per il torneo serve il permesso di amministratore: riavvia iYokai e accetta la richiesta di Windows.",
+  "err_installazione_non_riuscita": "L'installazione dell'anticheat non è riuscita. Riprova; se continua, scrivi allo staff del torneo.",
+  "err_pacchetto_non_valido": "Il pacchetto dell'anticheat non è valido: l'ho ignorato.",
+  "err_pacchetto_firma_non_valida": "La firma del pacchetto dell'anticheat non è valida: non l'ho installato.",
+  "err_pacchetto_torneo_diverso": "Il pacchetto non è di questo torneo: non l'ho installato.",
+  "err_overlay_rifiutato": "Il servizio iYokai AC non ha accettato l'elenco delle finestre: lo riproverò al prossimo giro."
 }

@@ -26,7 +26,7 @@ lavoro e usare `-Firma`.
 ## ffmpeg nella build (AU, D161)
 
 `costruisci.ps1` scarica ffmpeg da solo (versione e SHA-256 fissati nello script, GPL, licenza copiata accanto). Va firmato solo
-`iYokaiDesktop.exe` e l'installatore: `ffmpeg.exe` è di terzi e resta com'è. Se lo SHA non coincide la costruzione si ferma.
+`iYokai.exe` e l'installatore: `ffmpeg.exe` è di terzi e resta com'è. Se lo SHA non coincide la costruzione si ferma.
 
 ## Aggiornamenti firmati (AG, D163)
 

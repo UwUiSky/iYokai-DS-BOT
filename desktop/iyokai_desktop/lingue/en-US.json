@@ -615,5 +615,12 @@
   "tornei_flusso_fine_titolo": "Tournament over",
   "tornei_flusso_fine_testo": "The tournament is over, you can now restart your PC. Good game",
   "tornei_flusso_fine_bottone": "Remove the anti-cheat and restart",
-  "err_pulizia_non_disponibile": "The anti-cheat cleanup is not available in this version of the service: update iYokai."
+  "err_pulizia_non_disponibile": "The anti-cheat cleanup is not available in this version of the service: update iYokai.",
+  "tornei_flusso_pacchetto_msg": "The anti-cheat package for this tournament is installed. The PC will restart 5 minutes before the start.",
+  "err_serve_amministratore": "The tournament needs administrator permission: restart iYokai and accept the Windows prompt.",
+  "err_installazione_non_riuscita": "The anti-cheat installation failed. Try again; if it keeps failing, write to the tournament staff.",
+  "err_pacchetto_non_valido": "The anti-cheat package is not valid: I ignored it.",
+  "err_pacchetto_firma_non_valida": "The anti-cheat package signature is not valid: I did not install it.",
+  "err_pacchetto_torneo_diverso": "The package is not for this tournament: I did not install it.",
+  "err_overlay_rifiutato": "The iYokai AC service did not accept the window list: I will try again on the next round."
 }

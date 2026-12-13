@@ -615,5 +615,12 @@
   "tornei_flusso_fine_titolo": "Torneo terminado",
   "tornei_flusso_fine_testo": "El torneo ha terminado, ahora puedes reiniciar el PC. Buen juego",
   "tornei_flusso_fine_bottone": "Quitar el anticheat y reiniciar",
-  "err_pulizia_non_disponibile": "La limpieza del anticheat no está disponible en esta versión del servicio: actualiza iYokai."
+  "err_pulizia_non_disponibile": "La limpieza del anticheat no está disponible en esta versión del servicio: actualiza iYokai.",
+  "tornei_flusso_pacchetto_msg": "El paquete del anticheat de este torneo está instalado. El PC se reiniciará 5 minutos antes del inicio.",
+  "err_serve_amministratore": "El torneo necesita permiso de administrador: reinicia iYokai y acepta la petición de Windows.",
+  "err_installazione_non_riuscita": "La instalación del anticheat falló. Inténtalo de nuevo; si sigue fallando, escribe al staff del torneo.",
+  "err_pacchetto_non_valido": "El paquete del anticheat no es válido: lo he ignorado.",
+  "err_pacchetto_firma_non_valida": "La firma del paquete del anticheat no es válida: no lo he instalado.",
+  "err_pacchetto_torneo_diverso": "El paquete no es de este torneo: no lo he instalado.",
+  "err_overlay_rifiutato": "El servicio iYokai AC no aceptó la lista de ventanas: lo intentaré de nuevo en la próxima ronda."
 }

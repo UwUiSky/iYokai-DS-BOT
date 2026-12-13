@@ -20,6 +20,7 @@ from PySide6.QtWidgets import QApplication
 
 from ..impostazioni import Impostazioni, cartella_config
 from ..libreria import Programma
+from ..tornei import Tornei
 from .contesto import Contesto
 from .esecutore import Esecutore
 from .finestra import PAGINE, FinestraPrincipale
@@ -71,10 +72,12 @@ def avvia(nascosto: bool = False, prova: bool = False) -> int:
     app = QApplication(sys.argv[:1])
     app.setApplicationName("iYokai Desktop")
     app.setQuitOnLastWindowClosed(False)
+    imp = Impostazioni(cartella_config())
+    if Tornei.eleva_se_serve(imp.tornei_ac_seguiti()):  # torneo con l'AC in corso (anche dopo il riavvio): si rilancia con il permesso di amministratore
+        return 0  # prima dell'istanza unica: quella elevata deve poterla prendere
     istanza = IstanzaUnica()
     if not istanza.sono_la_prima():
         return 0
-    imp = Impostazioni(cartella_config())
     ctx, finestra = costruisci(app, imp)
     app.installNativeEventFilter(finestra.tasti)
     istanza.apri_richiesto.connect(finestra.mostra_finestra)

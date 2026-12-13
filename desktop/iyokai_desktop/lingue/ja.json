@@ -615,5 +615,12 @@
   "tornei_flusso_fine_titolo": "大会終了",
   "tornei_flusso_fine_testo": "大会は終了しました。PC を再起動できます。お疲れさまでした",
   "tornei_flusso_fine_bottone": "アンチチートを削除して再起動",
-  "err_pulizia_non_disponibile": "このバージョンのサービスではアンチチートのクリーンアップを利用できません。iYokai を更新してください。"
+  "err_pulizia_non_disponibile": "このバージョンのサービスではアンチチートのクリーンアップを利用できません。iYokai を更新してください。",
+  "tornei_flusso_pacchetto_msg": "この大会のアンチチートのパッケージをインストールしました。開始の5分前に PC が再起動します。",
+  "err_serve_amministratore": "この大会には管理者権限が必要です。iYokai を再起動して Windows の確認を許可してください。",
+  "err_installazione_non_riuscita": "アンチチートのインストールに失敗しました。もう一度試し、続く場合は大会のスタッフに連絡してください。",
+  "err_pacchetto_non_valido": "アンチチートのパッケージが無効なため、無視しました。",
+  "err_pacchetto_firma_non_valida": "アンチチートのパッケージの署名が無効なため、インストールしませんでした。",
+  "err_pacchetto_torneo_diverso": "このパッケージはこの大会のものではないため、インストールしませんでした。",
+  "err_overlay_rifiutato": "iYokai AC サービスがウィンドウ一覧を受け付けませんでした。次の周期で再試行します。"
 }

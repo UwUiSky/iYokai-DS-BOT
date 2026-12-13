@@ -14,12 +14,15 @@ Dipende da: moduli.py, tornei_registrazione.py, tornei_punteggio.py, servizio.py
 
 from __future__ import annotations
 
+import os
 import re
+import tempfile
 import threading
 import time
+from pathlib import Path
 from datetime import datetime, timezone
 
-from . import clip, moduli as _moduli, tornei_punteggio, tornei_registrazione
+from . import ac_finestre, clip, moduli as _moduli, tornei_elevazione, tornei_pacchetto, tornei_punteggio, tornei_registrazione
 from .ac_avvio import ClientAc
 from .clip import ErroreClip
 from .moduli import DURATE_S, ErroreModulo, GestoreModuli
@@ -39,6 +42,7 @@ INTERVALLO_RICHIESTE_S = 60  # ogni quanto si chiede se il servizio vuole una re
 INTERVALLO_CLASSIFICA_S = 30
 INTERVALLO_RAPPORTO_S = 300  # il rapporto firmato di iYokai AC si manda a ogni inizio di match e poi ogni 5 minuti
 INTERVALLO_FLUSSO_S = 30  # ogni quanto si chiede al bot l'ora del riavvio, le uscite e la fine del torneo con l'AC
+INTERVALLO_OVERLAY_S = 60  # in modalità torneo l'inventario delle finestre va al servizio ogni minuto
 INTERVALLO_DETTAGLI_S = 300  # la finestra di revisione si sposta finché il torneo è aperto: si rilegge ogni tanto
 RIPROVA_DIRETTA_S = 60  # dopo una diretta caduta si va a polling con ETag e si riprova dopo un minuto
 MICROFONI = ("richiesto", "vietato", "facoltativo")
@@ -132,7 +136,8 @@ class Tornei:
     def __init__(self, programma, gestore: GestoreModuli | None = None, ora=time.time, ricevitore_di=tornei_punteggio.RicevitoreGsi, client_ac=None) -> None:
         self.p = programma
         self.ac = client_ac if client_ac is not None else ClientAc()  # fuori da Windows non apre niente
-        self.flusso = Flusso(self.ac, ora, self._finiti_gestiti(programma), self._segna_finito, self._seguiti(programma), self._segna_seguiti)
+        self.flusso = Flusso(self.ac, ora, self._finiti_gestiti(programma), self._segna_finito, self._seguiti(programma), self._segna_seguiti,
+                             lambda: self._servizio(), self._build_ac, self._togli_build)
         self._ora = ora
         self.moduli = gestore or GestoreModuli(ora)
         self.moduli.osserva(self._spento)
@@ -166,6 +171,7 @@ class Tornei:
         self._ultimo_rapporto = 0.0
         self._rapporto_match: int | None = None
         self._ultimo_flusso = -INTERVALLO_FLUSSO_S
+        self._ultimo_overlay = -INTERVALLO_OVERLAY_S
 
     # ------------------------------------------------ servizio e archivio
     def _servizio(self):
@@ -225,6 +231,18 @@ class Tornei:
             return programma.imp.tornei_ac_seguiti()
         except (AttributeError, OSError, ErroreImpostazioni):
             return []
+
+    def _build_ac(self, torneo: int) -> list[str]:
+        try:
+            return self.p.imp.build_ac(torneo)
+        except (AttributeError, OSError, ErroreImpostazioni):
+            return []
+
+    def _togli_build(self, torneo: int) -> None:
+        try:
+            self.p.imp.imposta_build_ac(torneo, [])
+        except (AttributeError, OSError, ErroreImpostazioni):
+            pass
 
     def _segna_seguiti(self, ids) -> None:
         try:
@@ -468,6 +486,64 @@ class Tornei:
         self.esito_rapporto = risposta if isinstance(risposta, dict) else None
         return self.esito_rapporto
 
+    def modalita_torneo(self, torneo: int) -> bool:
+        """
+        Un torneo con l'AC è cominciato per questo PC (consenso dato): lo si segue anche dopo i riavvii. Ritorna True se per il torneo serve il
+        permesso di amministratore e il programma non lo ha ancora: la finestra chiede `eleva_se_serve`.
+        """
+        self.flusso.seguiti.add(torneo)
+        self._segna_seguiti(self.flusso.seguiti)
+        return tornei_elevazione.serve_elevazione(True, tornei_elevazione.e_amministratore())
+
+    @staticmethod
+    def eleva_se_serve(seguiti, riavvia=None, amministratore=None) -> bool:
+        """All'avvio e dopo il consenso: con un torneo in corso e senza permessi il programma si rilancia con `runas` (poi esce)."""
+        if not seguiti:
+            return False
+        e_admin = tornei_elevazione.e_amministratore() if amministratore is None else amministratore
+        if not tornei_elevazione.serve_elevazione(True, e_admin):
+            return False
+        return (riavvia or tornei_elevazione.riavvia_elevato)(["gui", "--nascosto"])
+
+    def pacchetti_dovuti(self) -> list[int]:
+        """I tornei seguiti per cui il pacchetto AC non è ancora stato scaricato, a programma elevato (l'installazione lo vuole)."""
+        if not tornei_elevazione.e_amministratore():
+            return []
+        return [t for t in sorted(self.flusso.seguiti) if not self._build_ac(t)]
+
+    def installa_pacchetto(self, torneo: int, cartella=None, scarica=None, installa=None) -> list[str]:
+        """
+        Scarica e installa il pacchetto AC di questo torneo (manifesto firmato, file controllati). Solo da un filo di lavoro e solo da elevati.
+        Le impronte ricevute si ricordano per la pulizia finale. Errori: `serve_amministratore`, quelli del pacchetto e del servizio.
+        """
+        if not tornei_elevazione.e_amministratore() and tornei_elevazione.e_windows():
+            raise ErroreModulo("serve_amministratore")
+        with self._lavoro:
+            cartella = cartella or Path(tempfile.gettempdir()) / "iyokai-ac-pacchetto"
+            pronto = (scarica or tornei_pacchetto.scarica_pacchetto)(self._servizio(), self.ac, torneo, cartella)
+            self.p.imp.imposta_build_ac(torneo, pronto["build"])
+            (installa or tornei_pacchetto.installa)(pronto["file"][0])
+        return pronto["build"]
+
+    def invia_overlay(self, api=None) -> dict | None:
+        """
+        In modalità torneo: l'inventario delle finestre sopra il gioco va al servizio (`GIOCO <pid>` e `OVERLAY`). Solo per i tornei seguiti e solo se il
+        gioco è in vista; fuori da Windows non fa niente. Ritorna la risposta del servizio o None.
+        """
+        if not self.ac.disponibile or not self.flusso.seguiti:
+            return None
+        if api is None:
+            if not tornei_elevazione.e_windows():
+                return None
+            api = ac_finestre.ApiWindows()
+        for torneo in self.elenco:
+            if torneo["id"] in self.flusso.seguiti:
+                trovato = ac_finestre.inventario(api, torneo["gioco"], os.getpid())
+                if trovato:
+                    self.ac.gioco(trovato["pid_gioco"])
+                    return self.ac.overlay(trovato["dati"])
+        return None
+
     def flusso_eventi(self) -> list[dict]:
         """Gli eventi del flusso per la finestra: riavvio a 5 minuti, uscita dal torneo, torneo finito (D197)."""
         return self.flusso.prendi_eventi()
@@ -710,6 +786,12 @@ class Tornei:
                 try:
                     self.tornei_della_persona()
                 except Exception as e:  # noqa: BLE001 - l'errore esce alla fine del giro
+                    errore = errore or e
+            if self.flusso.seguiti and self._ora() - self._ultimo_overlay >= INTERVALLO_OVERLAY_S:
+                self._ultimo_overlay = self._ora()
+                try:
+                    self.invia_overlay()
+                except Exception as e:  # noqa: BLE001 - l'errore esce alla fine del giro; l'inventario è un segnale debole, non blocca il torneo
                     errore = errore or e
             if self._rapporto_dovuto():  # ogni inizio di match e poi ogni 5 minuti; il giro non si ripete se la prima volta va male
                 try:

@@ -1,4 +1,4 @@
-# Costruisce iYokaiDesktop.exe (Nuitka standalone) e, se c'è Inno Setup, l'installatore per utente (senza admin).
+# Costruisce iYokai.exe (Nuitka standalone) e, se c'è Inno Setup, l'installatore per utente (senza admin).
 # Uso, dalla cartella desktop/ su Windows:  powershell -File costruzione/costruisci.ps1 -Versione 0.1.0
 # Firma: spenta di base. Si accende con -Firma e le variabili descritte in costruzione/FIRMA.md.
 # Nuitka compila il codice Python in C (non e' un semplice pacchetto di sorgenti): alza il costo di una copia modificata, non lo azzera.
@@ -14,7 +14,7 @@ $versioneCodice = (Select-String -Path "iyokai_desktop\__init__.py" -Pattern '^V
 if ($versioneCodice -ne $Versione) { throw "-Versione ($Versione) non e' la VERSIONE del programma ($versioneCodice): cambiala prima in iyokai_desktop\__init__.py" }
 python -m nuitka --mode=standalone --enable-plugin=pyside6 --windows-console-mode=disable `
   --include-package=iyokai_desktop --include-data-dir=iyokai_desktop/lingue=iyokai_desktop/lingue `
-  --output-dir=build --output-filename=iYokaiDesktop.exe --assume-yes-for-downloads `
+  --output-dir=build --output-filename=iYokai.exe --assume-yes-for-downloads `
   --company-name="iYokai" --product-name="iYokai Desktop" --file-version="$Versione.0" --product-version="$Versione" `
   avvio_exe.py
 if ($LASTEXITCODE -ne 0) { throw "Nuitka non è riuscito" }
@@ -61,10 +61,10 @@ New-Item -ItemType Directory -Force "build\avvio_exe.dist\ffmpeg" | Out-Null
 Copy-Item "$PSScriptRoot\ffmpeg\*" "build\avvio_exe.dist\ffmpeg\" -Force
 New-Item -ItemType Directory -Force "build\avvio_exe.dist\licenze" | Out-Null
 Copy-Item "$PSScriptRoot\licenze\*" "build\avvio_exe.dist\licenze\" -Force
-if ($Firma) { & "$PSScriptRoot\firma.ps1" "build\avvio_exe.dist\iYokaiDesktop.exe" }
+if ($Firma) { & "$PSScriptRoot\firma.ps1" "build\avvio_exe.dist\iYokai.exe" }
 # Prova che l'exe parte (ogni pagina si costruisce) senza rete e senza toccare le impostazioni vere.
 $env:QT_QPA_PLATFORM = "offscreen"
-& "build\avvio_exe.dist\iYokaiDesktop.exe" gui --autotest
+& "build\avvio_exe.dist\iYokai.exe" gui --autotest
 if ($LASTEXITCODE -ne 0) { throw "L'autotest dell'exe è fallito" }
 # Integrita' (AG, D163): DOPO la firma dell'exe (cambia lo SHA) e PRIMA dell'installatore. Con la chiave pubblica scritta serve la privata.
 $chiavePubblica = (Select-String -Path "iyokai_desktop\chiave_rilasci.py" -Pattern '^CHIAVE_PUBBLICA = "(.*)"').Matches[0].Groups[1].Value
@@ -84,6 +84,6 @@ if ($iscc) {
   if ($Firma) { $argomenti += "/DFirma" }
   iscc @argomenti
   if ($LASTEXITCODE -ne 0) { throw "Inno Setup non è riuscito" }
-  if ($Firma) { & "$PSScriptRoot\firma.ps1" "build\installatore\iYokaiDesktop-Setup-$Versione.exe" }
-  Write-Host "Per pubblicare: python scripts\firma_rilascio.py rilascio --versione $Versione --installatore build\installatore\iYokaiDesktop-Setup-$Versione.exe --integrita build\avvio_exe.dist\integrita.json --uscita <cartella> (poi copiala in data/rilasci/ del server)."
+  if ($Firma) { & "$PSScriptRoot\firma.ps1" "build\installatore\iYokai-Setup-$Versione.exe" }
+  Write-Host "Per pubblicare: python scripts\firma_rilascio.py rilascio --versione $Versione --installatore build\installatore\iYokai-Setup-$Versione.exe --integrita build\avvio_exe.dist\integrita.json --uscita <cartella> (poi copiala in data/rilasci/ del server)."
 } else { Write-Host "Inno Setup (iscc) non trovato: l'installatore non è stato creato." }

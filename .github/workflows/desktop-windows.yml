@@ -29,7 +29,7 @@ jobs:
       - name: Autotest dell'exe costruito
         env:
           QT_QPA_PLATFORM: offscreen
-        run: build\avvio_exe.dist\iYokaiDesktop.exe gui --autotest
+        run: build\avvio_exe.dist\iYokai.exe gui --autotest
       - uses: actions/upload-artifact@v4
         with:
           name: iyokai-desktop-windows

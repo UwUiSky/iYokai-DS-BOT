@@ -615,5 +615,12 @@
   "tornei_flusso_fine_titolo": "Tournoi terminé",
   "tornei_flusso_fine_testo": "Le tournoi est terminé, tu peux maintenant redémarrer le PC. Bien joué",
   "tornei_flusso_fine_bottone": "Retirer l'anticheat et redémarrer",
-  "err_pulizia_non_disponibile": "Le nettoyage de l'anticheat n'est pas disponible dans cette version du service : mets iYokai à jour."
+  "err_pulizia_non_disponibile": "Le nettoyage de l'anticheat n'est pas disponible dans cette version du service : mets iYokai à jour.",
+  "tornei_flusso_pacchetto_msg": "Le paquet de l'anticheat de ce tournoi est installé. Le PC redémarrera 5 minutes avant le début.",
+  "err_serve_amministratore": "Le tournoi demande les droits d'administrateur : relance iYokai et accepte la demande de Windows.",
+  "err_installazione_non_riuscita": "L'installation de l'anticheat a échoué. Réessaie ; si cela continue, écris au staff du tournoi.",
+  "err_pacchetto_non_valido": "Le paquet de l'anticheat n'est pas valide : je l'ai ignoré.",
+  "err_pacchetto_firma_non_valida": "La signature du paquet de l'anticheat n'est pas valide : je ne l'ai pas installé.",
+  "err_pacchetto_torneo_diverso": "Le paquet n'est pas de ce tournoi : je ne l'ai pas installé.",
+  "err_overlay_rifiutato": "Le service iYokai AC n'a pas accepté la liste des fenêtres : je réessaierai au prochain tour."
 }

@@ -19,8 +19,14 @@ RIAVVIO_FINESTRA_S = 600  # il riavvio forzato si chiede da T-5 fino a 10 minuti
 
 
 class Flusso:
-    def __init__(self, ac, ora=time.time, gestiti=None, segna=None, seguiti=None, segna_seguiti=None) -> None:
+    def __init__(self, ac, ora=time.time, gestiti=None, segna=None, seguiti=None, segna_seguiti=None, servizio_di=None, build_di=None,
+                 togli_build=None) -> None:
         self.ac = ac
+        self._servizio_di = servizio_di or (lambda: None)
+        self._build_di = build_di or (lambda torneo: [])    # le impronte dei pacchetti ricevuti (per cercare le copie)
+        self._togli_build = togli_build or (lambda torneo: None)
+        self._sessioni: set[int] = set()                    # tornei con la chiave di sessione già registrata in questo avvio del PC
+        self.ultima_pulizia: dict | None = None
         self._ora = ora
         self._offset = 0.0  # ora del bot meno ora del PC
         self._gestiti: set[int] = set(gestiti or ())
@@ -41,6 +47,7 @@ class Flusso:
             self._offset = ora_server - self._ora()
         nuovi: list[dict] = []
         for torneo in elenco:
+            nuovi.extend(self._sessione(torneo))
             evento = self._riavvio(torneo)
             if evento:
                 nuovi.append(evento)
@@ -53,6 +60,20 @@ class Flusso:
                 nuovi.append({"tipo": "fine", "torneo": c["id"], "nome": c["nome"]})
         self.eventi.extend(nuovi)
         return nuovi
+
+    def _sessione(self, torneo: dict) -> list[dict]:
+        """A ogni avvio del PC, con il driver già partito, la chiave del torneo si registra sul bot (D197: nasce a ogni torneo, mai fissa)."""
+        if torneo["id"] not in self.seguiti or torneo["id"] in self._sessioni or not self.ac.disponibile:
+            return []
+        copertura = (self.ac.stato() or {}).get("copertura") or {}
+        if not (copertura.get("torneo_aperto") and copertura.get("partito_con_windows")):
+            return []
+        try:
+            self.ac.registra_sessione(self._servizio_di(), torneo["id"])
+        except ErroreAc as errore:
+            return [{"tipo": "sessione_errore", "torneo": torneo["id"], "nome": torneo["nome"], "codice": errore.codice}]
+        self._sessioni.add(torneo["id"])
+        return []
 
     def _riavvio(self, torneo: dict) -> dict | None:
         """A T-5, se il driver non è già partito con Windows, il servizio riavvia il PC con un avviso: lo dice qui `scade_tra_s`."""
@@ -90,10 +111,12 @@ class Flusso:
         """
         fatti: list[str] = []
         if self.ac.disponibile:
-            pulizia = getattr(self.ac, "pulizia", None)
-            if pulizia is None:
+            pulisci = getattr(self.ac, "invia_pulizia", None)
+            if pulisci is None:
                 raise ErroreAc("pulizia_non_disponibile")
-            pulizia()
+            esito = pulisci(self._servizio_di(), torneo, self._build_di(torneo))
+            self.ultima_pulizia = dict(getattr(esito, "pulizia", None) or {}) or None
+            self._togli_build(torneo)
             fatti.append("pulizia")
         self._gestiti.add(torneo)
         self._segna(torneo)

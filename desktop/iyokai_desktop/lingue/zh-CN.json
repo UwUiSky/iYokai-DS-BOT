@@ -615,5 +615,12 @@
   "tornei_flusso_fine_titolo": "比赛结束",
   "tornei_flusso_fine_testo": "比赛已结束,现在可以重启电脑了。祝游戏愉快",
   "tornei_flusso_fine_bottone": "移除反作弊并重启",
-  "err_pulizia_non_disponibile": "此版本的服务不支持清理反作弊程序:请更新 iYokai。"
+  "err_pulizia_non_disponibile": "此版本的服务不支持清理反作弊程序:请更新 iYokai。",
+  "tornei_flusso_pacchetto_msg": "本比赛的反作弊程序包已安装。电脑将在开始前 5 分钟重启。",
+  "err_serve_amministratore": "本比赛需要管理员权限:请重启 iYokai 并接受 Windows 的请求。",
+  "err_installazione_non_riuscita": "反作弊程序安装失败。请重试;若仍失败,请联系比赛工作人员。",
+  "err_pacchetto_non_valido": "反作弊程序包无效,已忽略。",
+  "err_pacchetto_firma_non_valida": "反作弊程序包签名无效,未安装。",
+  "err_pacchetto_torneo_diverso": "该程序包不属于本比赛,未安装。",
+  "err_overlay_rifiutato": "iYokai AC 服务未接受窗口列表:将在下一轮重试。"
 }

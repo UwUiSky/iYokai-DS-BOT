@@ -615,5 +615,12 @@
   "tornei_flusso_fine_titolo": "대회 종료",
   "tornei_flusso_fine_testo": "대회가 끝났습니다. 이제 PC를 재부팅해도 됩니다. 수고하셨습니다",
   "tornei_flusso_fine_bottone": "안티치트 제거 후 재부팅",
-  "err_pulizia_non_disponibile": "이 서비스 버전에서는 안티치트 정리를 사용할 수 없습니다. iYokai를 업데이트하세요."
+  "err_pulizia_non_disponibile": "이 서비스 버전에서는 안티치트 정리를 사용할 수 없습니다. iYokai를 업데이트하세요.",
+  "tornei_flusso_pacchetto_msg": "이 대회의 안티치트 패키지가 설치되었습니다. 시작 5분 전에 PC가 재부팅됩니다.",
+  "err_serve_amministratore": "대회에는 관리자 권한이 필요합니다. iYokai를 다시 시작하고 Windows 요청을 허용하세요.",
+  "err_installazione_non_riuscita": "안티치트 설치에 실패했습니다. 다시 시도하고, 계속 실패하면 대회 운영진에게 문의하세요.",
+  "err_pacchetto_non_valido": "안티치트 패키지가 올바르지 않아 무시했습니다.",
+  "err_pacchetto_firma_non_valida": "안티치트 패키지 서명이 올바르지 않아 설치하지 않았습니다.",
+  "err_pacchetto_torneo_diverso": "이 패키지는 이 대회용이 아니어서 설치하지 않았습니다.",
+  "err_overlay_rifiutato": "iYokai AC 서비스가 창 목록을 받아들이지 않았습니다. 다음 주기에 다시 시도합니다."
 }

@@ -416,6 +416,23 @@ class Impostazioni:
     def imposta_tornei_ac_seguiti(self, torneo_ids) -> None:
         self._cambia({"tornei_ac_seguiti": sorted({int(n) for n in torneo_ids})[-MAX_REVOCHE_IN_CODA:]})
 
+    def build_ac(self, torneo: int) -> list[str]:
+        """Le impronte dei pacchetti AC ricevuti per quel torneo: servono alla pulizia finale per cercarne le copie. Mai segreti."""
+        valore = self._dati().get("build_ac")
+        elenco = valore.get(str(int(torneo))) if isinstance(valore, dict) else None
+        return [h for h in elenco if isinstance(h, str) and re.fullmatch(r"[0-9a-f]{64}", h)][:64] if isinstance(elenco, list) else []
+
+    @_scrive
+    def imposta_build_ac(self, torneo: int, impronte) -> None:
+        valore = self._dati().get("build_ac")
+        tutti = dict(valore) if isinstance(valore, dict) else {}
+        unite = list(dict.fromkeys([*self.build_ac(torneo), *impronte]))[:64]
+        if unite:
+            tutti[str(int(torneo))] = unite
+        else:
+            tutti.pop(str(int(torneo)), None)
+        self._cambia({"build_ac": dict(list(tutti.items())[-MAX_REVOCHE_IN_CODA:])})
+
     def letti(self) -> set[int]:
         """I numeri degli avvisi segnati come letti su questo PC."""
         valore = self._dati().get("letti")
