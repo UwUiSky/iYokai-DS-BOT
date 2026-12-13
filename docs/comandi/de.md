@@ -686,7 +686,7 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 - **`/ki präferenz`** — Deine KI-Einstellungen: Antworten für dich und von anderen imitierbarer Stil.
 - **`/ki rätsel`** — Löse ein Rätsel des Servers mit dem Code.
 - **`/ki schreiben`** — Schreibt einen gewünschten Text: Gedicht, Erklärung, Antwort.
-- **`/ki sprechen`** — Yokai spricht einen Satz in diesem Kanal.
+- **`/ki sprechen`** — Yokai spricht einen Satz in diesem Kanal oder privat.
 - **`/ki stil`** — Eine neue Nachricht in deinem Stil (oder dem einer freigebenden Person).
 - **`/ki vergrößern`** — Vergrößert und säubert ein hochgeladenes Bild.
 - **`/ki vorstellen`** — Erzeugt ein Bild aus einer Beschreibung.

@@ -9154,5 +9154,7 @@
   "owner_nsfw_data_non_valida": "La date n'est pas valide : écris-la en AAAA-MM-JJ, réelle et pas dans le futur.",
   "owner_nsfw_corretto_maggiorenne": "Date de `{id}` corrigée : la personne est désormais majeure. Inscrit au registre.",
   "owner_nsfw_corretto_minorenne": "Date de `{id}` corrigée : la personne est désormais mineure et reste bloquée. Inscrit au registre.",
-  "owner_nsfw_rifiutato": "Opération refusée : le motif est obligatoire (avec la preuve de la demande)."
+  "owner_nsfw_rifiutato": "Opération refusée : le motif est obligatoire (avec la preuve de la demande).",
+  "ai_voce_dm_chiuso": "Je ne peux pas t'écrire en privé : tes messages privés des membres de ce serveur sont fermés.",
+  "ai_voce_privato_fatto": "Je t'ai envoyé le message vocal en privé."
 }

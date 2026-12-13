@@ -9154,5 +9154,7 @@
   "owner_nsfw_data_non_valida": "日期无效：请按 YYYY-MM-DD 填写，必须是真实且不在未来的日期。",
   "owner_nsfw_corretto_maggiorenne": "已更正 `{id}` 的日期：现为成年。已写入记录。",
   "owner_nsfw_corretto_minorenne": "已更正 `{id}` 的日期：现为未成年，仍被封锁。已写入记录。",
-  "owner_nsfw_rifiutato": "操作被拒绝：必须填写原因（附上请求的证据）。"
+  "owner_nsfw_rifiutato": "操作被拒绝：必须填写原因（附上请求的证据）。",
+  "ai_voce_dm_chiuso": "我无法私信你：你已关闭此服务器成员的私信。",
+  "ai_voce_privato_fatto": "我已私下把语音消息发给你了。"
 }

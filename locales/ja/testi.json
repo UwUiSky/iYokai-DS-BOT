@@ -9154,5 +9154,7 @@
   "owner_nsfw_data_non_valida": "日付が正しくありません。実在する未来でない日付を YYYY-MM-DD で入力してください。",
   "owner_nsfw_corretto_maggiorenne": "`{id}` の日付を訂正しました。成人として扱われます。記録に残しました。",
   "owner_nsfw_corretto_minorenne": "`{id}` の日付を訂正しました。未成年として扱われ、ブロックは続きます。記録に残しました。",
-  "owner_nsfw_rifiutato": "操作は拒否されました。理由（依頼の証拠付き）が必要です。"
+  "owner_nsfw_rifiutato": "操作は拒否されました。理由（依頼の証拠付き）が必要です。",
+  "ai_voce_dm_chiuso": "プライベートメッセージを送れません。このサーバーのメンバーからのDMが閉じられています。",
+  "ai_voce_privato_fatto": "ボイスメッセージをプライベートで送りました。"
 }

@@ -9154,5 +9154,7 @@
   "owner_nsfw_data_non_valida": "날짜가 올바르지 않습니다. 실제 존재하고 미래가 아닌 날짜를 YYYY-MM-DD로 입력하세요.",
   "owner_nsfw_corretto_maggiorenne": "`{id}`의 날짜를 정정했습니다. 이제 성인입니다. 기록에 남겼습니다.",
   "owner_nsfw_corretto_minorenne": "`{id}`의 날짜를 정정했습니다. 이제 미성년자이며 계속 차단됩니다. 기록에 남겼습니다.",
-  "owner_nsfw_rifiutato": "작업이 거부되었습니다. 사유(요청 증빙 포함)가 필요합니다."
+  "owner_nsfw_rifiutato": "작업이 거부되었습니다. 사유(요청 증빙 포함)가 필요합니다.",
+  "ai_voce_dm_chiuso": "개인 메시지를 보낼 수 없습니다. 이 서버 멤버의 DM이 닫혀 있습니다.",
+  "ai_voce_privato_fatto": "음성 메시지를 개인 메시지로 보냈습니다."
 }

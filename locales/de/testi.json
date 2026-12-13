@@ -9154,5 +9154,7 @@
   "owner_nsfw_data_non_valida": "Das Datum ist ungültig: Schreibe es als JJJJ-MM-TT, ein echtes Datum, nicht in der Zukunft.",
   "owner_nsfw_corretto_maggiorenne": "Datum von `{id}` korrigiert: gilt jetzt als volljährig. Im Protokoll vermerkt.",
   "owner_nsfw_corretto_minorenne": "Datum von `{id}` korrigiert: gilt jetzt als minderjährig und bleibt gesperrt. Im Protokoll vermerkt.",
-  "owner_nsfw_rifiutato": "Vorgang abgelehnt: Ein Grund ist nötig (mit dem Nachweis der Anfrage)."
+  "owner_nsfw_rifiutato": "Vorgang abgelehnt: Ein Grund ist nötig (mit dem Nachweis der Anfrage).",
+  "ai_voce_dm_chiuso": "Ich kann dir nicht privat schreiben: Deine Direktnachrichten von Mitgliedern dieses Servers sind geschlossen.",
+  "ai_voce_privato_fatto": "Ich habe dir die Sprachnachricht privat geschickt."
 }
