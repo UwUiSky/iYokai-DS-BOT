@@ -248,3 +248,17 @@ valore «letto» ma impossibile è un problema da aprire con il suo test.
 - [ ] Su un PC senza tabella FACP leggibile o su AMD nessuna schermata blu, `smi_en` `null`.
 - [ ] `firmware.bios` ha produttore, versione e data uguali a `wmic bios get manufacturer,smbiosbiosversion,releasedate`; testi senza
       caratteri di controllo, lunghi al massimo 63.
+
+### 10.3 PCIe: AER della porta, SR-IOV, VPD e ROM, sonde a tempi casuali (D190)
+
+- [ ] Ogni funzione ha `vpd`, `rom_registro`, `rom_abilitata`, `sriov`, `firma_capacita`, `compatibile_xilinx7` e `aer_porta`
+      (0 = nessun errore, 1 = non correggibile, 2 = correggibile, 3 = tutti e due). Il registro ROM è solo letto: il bit di
+      abilitazione non viene mai scritto (confrontare `rom_registro` prima e dopo con `lspci`/RWEverything).
+- [ ] Una scheda con SR-IOV (NIC di server) mostra `sriov_totali`/`sriov_attivi` uguali a quelli di Windows (`Get-NetAdapterSriov`).
+- [ ] Con un errore AER vero sulla porta (scheda su un adattatore difettoso, o prova in VM) compare `porta_aer_non_correggibile`.
+- [ ] Con `SONDE accendi` e a torneo aperto, `sonde_casuali.domande` cresce a intervalli irregolari (20-179 s); spegnendo le sonde
+      o chiudendo il torneo si ferma. `false_con_risposta` resta 0 su PC veri (se no, i registri riservati dopo l'ultima
+      capacità + 0x200 non sono 0 su quella scheda: allargare la distanza); `diverse_da_prima` resta 0.
+- [ ] NON FATTI (serve lavoro in laboratorio): lettura del VPD (richiede una scrittura nel registro indirizzo della capacità),
+      intestazione della ROM (si può solo se il firmware l'ha già accesa), errori dell'IOMMU/WHEA, confronto con il profilo
+      del blocco Xilinx PG054 (il servizio manda `firma_capacita` e `compatibile_xilinx7`; la tabella di confronto va costruita con le schede di laboratorio).
