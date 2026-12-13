@@ -3,10 +3,10 @@ core/web_panel_ticket_trascrizioni.py
 =====================================
 Trascrizioni dei ticket nel pannello (TKT-072, D111): elenco con ricerca per utente, pannello, voto e motivo, apertura
 della singola trascrizione (la pagina HTML decifrata, con una CSP sua: niente script, niente risorse remote, solo
-immagini incorporate) e le opzioni del server (accesa o spenta, giorni, al massimo 90).
+immagini incorporate; con `?scarica=1` si scarica come file) e le opzioni del server (accesa o spenta, giorni, al massimo 90).
 Vedono solo i membri dello staff di QUEL ticket (stessa regola di `web_panel_ticket`), riletti a ogni richiesta.
 Trascrizione inesistente, scaduta, di un altro server, di un ticket non tuo o illeggibile: la stessa pagina «non trovata».
-Funzioni coperte: SPEC §24.9 (TKT-072, issue #120)
+Funzioni coperte: SPEC §24.9 (TKT-072, TKT-073 per lo scarico, issue #120)
 Dipende da: core/web_panel_ticket.py, core/ticket_trascrizioni_logic.py, core/repositories/ticket_trascrizioni_repo.py
 """
 
@@ -114,7 +114,11 @@ def registra_rotte(app: web.Application, *, pagina, errore, server, scrittura, c
             indice = 1
         request[chiave_intestazioni] = dict(INTESTAZIONI_TRASCRIZIONE)
         logger.info("Trascrizione %s aperta: utente %s, server %s.", riga.id, request[chiave_utente], guild.id)
-        return web.Response(text=parti[indice - 1], content_type="text/html", headers=INTESTAZIONI_TRASCRIZIONE)
+        intestazioni = dict(INTESTAZIONI_TRASCRIZIONE)
+        if request.query.get("scarica") == "1":  # TKT-073: lo stesso file da salvare; il nome lo decide il bot, mai l'utente
+            parte = "" if len(parti) == 1 else f"-parte-{indice}-di-{len(parti)}"
+            intestazioni["Content-Disposition"] = f'attachment; filename="ticket-{int(riga.ticket_number):04d}-transcript{parte}.html"'
+        return web.Response(text=parti[indice - 1], content_type="text/html", headers=intestazioni)
 
     async def opzioni(request: web.Request) -> web.StreamResponse:
         guild, rifiuto = await server(request, solo_admin=True)

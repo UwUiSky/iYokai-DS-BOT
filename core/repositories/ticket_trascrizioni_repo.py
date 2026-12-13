@@ -1,11 +1,11 @@
 """
 core/repositories/ticket_trascrizioni_repo.py
 =============================================
-Trascrizioni dei ticket conservate cifrate (TKT-072, D111) e le opzioni del server (accesa/spenta, giorni).
+Trascrizioni dei ticket conservate cifrate (TKT-072, D111) e le opzioni del server (accesa/spenta, giorni, canale dell'archivio TKT-073).
 Qui si salva solo il dato già cifrato; la cifratura sta in `core/ticket_trascrizioni_logic.py`.
 Voto, motivo di chiusura e nome del pannello si leggono dal ticket, non si copiano.
-Funzioni coperte: SPEC §13.22 (TKT-072)
-Dipende da: core/migrations/0774_ticket_trascrizioni.sql
+Funzioni coperte: SPEC §13.22 (TKT-072, TKT-073)
+Dipende da: core/migrations/0774_ticket_trascrizioni.sql, 1056_ticket_archivio_canale.sql
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ from core.ticket_trascrizioni_logic import GIORNI_DI_BASE, MAX_GIORNI, Filtro
 class Opzioni:
     attiva: bool = True
     giorni: int = GIORNI_DI_BASE
+    canale_archivio_id: int | None = None  # TKT-073: dove va la copia del transcript alla chiusura
 
 
 @dataclass(frozen=True)
@@ -69,8 +70,10 @@ class TicketTrascrizioniRepository:
         return self._pool_provider()
 
     async def opzioni(self, guild_id: int) -> Opzioni:
-        r = await self._pool.fetchrow("SELECT attiva, giorni FROM ticket_trascrizioni_opzioni WHERE guild_id=$1", guild_id)
-        return Opzioni(r["attiva"], r["giorni"]) if r else Opzioni()
+        r = await self._pool.fetchrow(
+            "SELECT attiva, giorni, canale_archivio_id FROM ticket_trascrizioni_opzioni WHERE guild_id=$1", guild_id
+        )
+        return Opzioni(r["attiva"], r["giorni"], r["canale_archivio_id"]) if r else Opzioni()
 
     async def imposta_opzioni(self, guild_id: int, attiva: bool, giorni: int) -> Opzioni:
         giorni = max(1, min(int(giorni), MAX_GIORNI))
@@ -79,7 +82,15 @@ class TicketTrascrizioniRepository:
             "ON CONFLICT (guild_id) DO UPDATE SET attiva = EXCLUDED.attiva, giorni = EXCLUDED.giorni",
             guild_id, attiva, giorni,
         )
-        return Opzioni(attiva, giorni)
+        return await self.opzioni(guild_id)
+
+    async def imposta_canale_archivio(self, guild_id: int, canale_id: int | None) -> None:
+        """TKT-073: il canale dell'archivio dei transcript (None = nessuno). Non tocca interruttore e giorni."""
+        await self._pool.execute(
+            "INSERT INTO ticket_trascrizioni_opzioni (guild_id, canale_archivio_id) VALUES ($1, $2) "
+            "ON CONFLICT (guild_id) DO UPDATE SET canale_archivio_id = EXCLUDED.canale_archivio_id",
+            guild_id, canale_id,
+        )
 
     async def salva(
         self, guild_id: int, ticket_id: int, ticket_number: int, user_id: int, panel_id: int | None,

@@ -867,7 +867,9 @@
   "visione": "ansicht",
   "segnala-minorenne": "minderjährig-melden",
   "correggi": "korrigieren",
-  "variante": "variante"
+  "variante": "variante",
+  "bloxlink": "bloxlink",
+  "archivio": "archiv"
  },
  "descrizioni": {
   "admin-ai": "Server-KI (Admin): Zustimmung, Limits, Lore, Wissen, Funktionen, Team",
@@ -2272,7 +2274,9 @@
   "admin-torneo variante aggiungi": "Fügt eine für das Turnier gültige Programmvariante hinzu.",
   "admin-torneo variante elenco": "Die für das Turnier gültigen Programmvarianten.",
   "admin-torneo variante togli": "Entfernt eine Programmvariante aus dem Turnier.",
-  "admin-torneo staff": "Team-Kanal des Turniers für Anti-Cheat-Hinweise"
+  "admin-torneo staff": "Team-Kanal des Turniers für Anti-Cheat-Hinweise",
+  "admin-ticket bloxlink": "Bloxlink-Schlüssel des Servers setzen oder entfernen (für das Roblox-Profil in Tickets).",
+  "admin-ticket archivio": "Kanal, in dem der Bot das Transkript jedes geschlossenen Tickets archiviert."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Wo der Boss erscheint",
@@ -3712,7 +3716,7 @@
   "admin-ticket sollecito:ruolo": "Wen anrufen (Standard: der Support)",
   "admin-ticket setup:category": "Die Kategorie, in der die Ticket-Kanäle erstellt werden",
   "admin-ticket setup:support_role": "Rolle, die automatisch jedes Ticket sieht (optional)",
-  "admin-ticket setup:roblox": "Zeigt im Ticket das Roblox-Profil dessen, der es öffnet (Bloxlink-Schlüssel des Bots nötig)",
+  "admin-ticket setup:roblox": "Zeigt im Ticket das Roblox-Profil dessen, der es öffnet (vorher: /admin-ticket bloxlink)",
   "admin-ticket limite:massimo": "Von 1 bis 5 offene Tickets pro Nutzer",
   "admin-ticket etichette aggiungi:nome": "Name des Labels (höchstens 32 Zeichen)",
   "admin-ticket etichette aggiungi:colore": "Farbe wie #RRGGBB (Standard blau)",
@@ -4781,7 +4785,9 @@
   "admin-torneo variante togli:torneo": "Die Turniernummer",
   "admin-torneo variante togli:impronta": "Der SHA-256-Fingerabdruck der Variante (aus der Liste)",
   "admin-torneo staff:torneo": "Die Turniernummer",
-  "admin-torneo staff:canale": "Der Kanal (leer = entfernen)"
+  "admin-torneo staff:canale": "Der Kanal (leer = entfernen)",
+  "admin-ticket archivio:canale": "Textkanal für das Archiv (leer: den aktuellen zeigen)",
+  "admin-ticket archivio:togli": "Ja: nicht mehr in einem Kanal archivieren"
  },
  "menu": {
   "Apri ticket": "Ticket öffnen",

@@ -867,7 +867,9 @@
   "visione": "просмотр",
   "segnala-minorenne": "несовершеннолетний-сообщить",
   "correggi": "исправить",
-  "variante": "вариант"
+  "variante": "вариант",
+  "bloxlink": "bloxlink",
+  "archivio": "архив"
  },
  "descrizioni": {
   "admin-ai": "ИИ сервера (админ): согласие, лимиты, лор, знания, функции, команда",
@@ -2272,7 +2274,9 @@
   "admin-torneo variante aggiungi": "Добавляет вариант программы, действующий в турнире.",
   "admin-torneo variante elenco": "Варианты программы, действующие в турнире.",
   "admin-torneo variante togli": "Убирает вариант программы из турнира.",
-  "admin-torneo staff": "Канал команды турнира для уведомлений античита"
+  "admin-torneo staff": "Канал команды турнира для уведомлений античита",
+  "admin-ticket bloxlink": "Задаёт или удаляет ключ Bloxlink сервера (для профиля Roblox в тикетах).",
+  "admin-ticket archivio": "Канал, куда бот архивирует расшифровку каждого закрытого тикета."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Где появляется босс",
@@ -3712,7 +3716,7 @@
   "admin-ticket sollecito:ruolo": "Кого звать (по умолчанию: поддержку)",
   "admin-ticket setup:category": "Категория, где создаются каналы тикетов",
   "admin-ticket setup:support_role": "Роль, автоматически видящая каждый тикет (необязательно)",
-  "admin-ticket setup:roblox": "Показывает в тикете профиль Roblox открывшего (нужен ключ Bloxlink бота)",
+  "admin-ticket setup:roblox": "Показывает в тикете профиль Roblox открывшего (сначала /admin-ticket bloxlink)",
   "admin-ticket limite:massimo": "От 1 до 5 открытых тикетов на пользователя",
   "admin-ticket etichette aggiungi:nome": "Название метки (макс. 32 символа)",
   "admin-ticket etichette aggiungi:colore": "Цвет вида #RRGGBB (по умолчанию синий)",
@@ -4781,7 +4785,9 @@
   "admin-torneo variante togli:torneo": "Номер турнира",
   "admin-torneo variante togli:impronta": "Отпечаток SHA-256 варианта (из списка)",
   "admin-torneo staff:torneo": "Номер турнира",
-  "admin-torneo staff:canale": "Канал (пусто = убрать)"
+  "admin-torneo staff:canale": "Канал (пусто = убрать)",
+  "admin-ticket archivio:canale": "Текстовый канал архива (пусто: показать текущий)",
+  "admin-ticket archivio:togli": "Да: больше не архивировать в канал"
  },
  "menu": {
   "Apri ticket": "Открыть тикет",

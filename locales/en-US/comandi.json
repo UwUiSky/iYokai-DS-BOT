@@ -867,7 +867,9 @@
   "visione": "watch",
   "segnala-minorenne": "report-minor",
   "correggi": "correct",
-  "variante": "variant"
+  "variante": "variant",
+  "bloxlink": "bloxlink",
+  "archivio": "archive"
  },
  "descrizioni": {
   "admin-ai": "Server AI (admin): consent, limits, lore, knowledge, features, staff",
@@ -2272,7 +2274,9 @@
   "admin-torneo variante aggiungi": "Add a program variant valid for the tournament.",
   "admin-torneo variante elenco": "The program variants valid for the tournament.",
   "admin-torneo variante togli": "Remove a program variant from the tournament.",
-  "admin-torneo staff": "Tournament staff channel for anti-cheat notices"
+  "admin-torneo staff": "Tournament staff channel for anti-cheat notices",
+  "admin-ticket bloxlink": "Set or remove the server's Bloxlink key (for the Roblox profile in tickets).",
+  "admin-ticket archivio": "Channel where the bot archives the transcript of every closed ticket."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Where the boss appears",
@@ -3712,7 +3716,7 @@
   "admin-ticket sollecito:ruolo": "Whom to call (default: support)",
   "admin-ticket setup:category": "The category where ticket channels will be created",
   "admin-ticket setup:support_role": "Role that will automatically see every ticket (optional)",
-  "admin-ticket setup:roblox": "Shows in the ticket the Roblox profile of whoever opens it (needs the bot's Bloxlink key)",
+  "admin-ticket setup:roblox": "Shows in the ticket the Roblox profile of whoever opens it (first: /admin-ticket bloxlink)",
   "admin-ticket limite:massimo": "From 1 to 5 open tickets per user",
   "admin-ticket etichette aggiungi:nome": "Label name (max 32 characters)",
   "admin-ticket etichette aggiungi:colore": "Color like #RRGGBB (default blue)",
@@ -4781,7 +4785,9 @@
   "admin-torneo variante togli:torneo": "The tournament number",
   "admin-torneo variante togli:impronta": "The SHA-256 fingerprint of the variant (from the list)",
   "admin-torneo staff:torneo": "The tournament number",
-  "admin-torneo staff:canale": "The channel (empty = remove)"
+  "admin-torneo staff:canale": "The channel (empty = remove)",
+  "admin-ticket archivio:canale": "Text channel for the archive (empty: show the current one)",
+  "admin-ticket archivio:togli": "Yes: stop archiving in a channel"
  },
  "menu": {
   "Profilo": "Profile",

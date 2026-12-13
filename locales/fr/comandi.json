@@ -867,7 +867,9 @@
   "visione": "visionner",
   "segnala-minorenne": "mineur-signaler",
   "correggi": "corriger",
-  "variante": "variante"
+  "variante": "variante",
+  "bloxlink": "bloxlink",
+  "archivio": "archive"
  },
  "descrizioni": {
   "admin-ai": "IA du serveur (admin) : consentement, limites, lore, connaissances, fonctions, équipe",
@@ -2272,7 +2274,9 @@
   "admin-torneo variante aggiungi": "Ajoute une variante du programme valable pour le tournoi.",
   "admin-torneo variante elenco": "Les variantes du programme valables pour le tournoi.",
   "admin-torneo variante togli": "Retire une variante du programme du tournoi.",
-  "admin-torneo staff": "Salon de l'équipe du tournoi pour les avis anti-triche"
+  "admin-torneo staff": "Salon de l'équipe du tournoi pour les avis anti-triche",
+  "admin-ticket bloxlink": "Définit ou retire la clé Bloxlink du serveur (pour le profil Roblox dans les tickets).",
+  "admin-ticket archivio": "Salon où le bot archive la transcription de chaque ticket fermé."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Où apparaît le boss",
@@ -3712,7 +3716,7 @@
   "admin-ticket sollecito:ruolo": "Qui appeler (par défaut : l'assistance)",
   "admin-ticket setup:category": "La catégorie où seront créés les salons des tickets",
   "admin-ticket setup:support_role": "Rôle qui verra automatiquement chaque ticket (facultatif)",
-  "admin-ticket setup:roblox": "Affiche dans le ticket le profil Roblox de qui l'ouvre (il faut la clé Bloxlink du bot)",
+  "admin-ticket setup:roblox": "Affiche dans le ticket le profil Roblox de qui l'ouvre (d'abord : /admin-ticket bloxlink)",
   "admin-ticket limite:massimo": "De 1 à 5 tickets ouverts par utilisateur",
   "admin-ticket etichette aggiungi:nome": "Nom de l'étiquette (max 32 caractères)",
   "admin-ticket etichette aggiungi:colore": "Couleur comme #RRGGBB (bleu par défaut)",
@@ -4781,7 +4785,9 @@
   "admin-torneo variante togli:torneo": "Le numéro du tournoi",
   "admin-torneo variante togli:impronta": "L'empreinte SHA-256 de la variante (de la liste)",
   "admin-torneo staff:torneo": "Le numéro du tournoi",
-  "admin-torneo staff:canale": "Le salon (vide = retirer)"
+  "admin-torneo staff:canale": "Le salon (vide = retirer)",
+  "admin-ticket archivio:canale": "Salon textuel de l'archive (vide : affiche l'actuel)",
+  "admin-ticket archivio:togli": "Oui : ne plus archiver dans un salon"
  },
  "menu": {
   "Apri ticket": "Ouvrir un ticket",
