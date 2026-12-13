@@ -72,6 +72,7 @@ SEGNALI: dict[str, tuple[int, str]] = {
     "pcie_identita_cambiata_nel_tempo": (40, "pci"), "pcie_domanda_falsa_con_risposta": (40, "pci"),
     "tpm_assente": (5, "firmware"), "log_tcg_non_letto": (5, "firmware"),
     "overlay_escluso_non_catturabile": (35, "overlay"), "overlay_cliente_spento_ma_finestra_sul_gioco": (30, "overlay"),
+    "overlay_aiutante_risposta_non_valida": (15, "overlay"),
     # segnali che il server aggiunge da solo
     "rapporto_abi_vecchio": (10, "server"), "campi_sconosciuti": (5, "server"),
     "profilo_acpi_diverso": (30, "profilo"), "profilo_registri_diversi": (20, "profilo"),

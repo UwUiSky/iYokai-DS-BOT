@@ -9138,6 +9138,7 @@
   "ac_segnale_log_tcg_non_letto": "Registro del TPM no leído",
   "ac_segnale_overlay_escluso_non_catturabile": "Overlay excluido de la captura y no capturable",
   "ac_segnale_overlay_cliente_spento_ma_finestra_sul_gioco": "Overlay apagado en los ajustes, pero hay una ventana sobre el juego",
+  "ac_segnale_overlay_aiutante_risposta_non_valida": "El ayudante del overlay dio una respuesta no válida",
   "ac_segnale_rapporto_non_firmato": "Informe sin firma válida",
   "banrete_titolo": "Baneo de la red iYokai",
   "banrete_corpo": "El equipo de iYokai ha baneado a {utente} (`{id}`) de la red (baneo n.º {numero}).\nMotivo: {motivo}\nSi está en tu servidor, decide tú si lo baneas también allí.",

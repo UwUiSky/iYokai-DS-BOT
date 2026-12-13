@@ -9138,6 +9138,7 @@
   "ac_segnale_log_tcg_non_letto": "TPM 로그를 읽지 못함",
   "ac_segnale_overlay_escluso_non_catturabile": "캡처에서 제외되어 캡처할 수 없는 오버레이",
   "ac_segnale_overlay_cliente_spento_ma_finestra_sul_gioco": "설정에서 오버레이가 꺼져 있지만 게임 위에 창이 있음",
+  "ac_segnale_overlay_aiutante_risposta_non_valida": "오버레이 도우미가 잘못된 응답을 보냄",
   "ac_segnale_rapporto_non_firmato": "유효한 서명이 없는 보고서",
   "banrete_titolo": "iYokai 네트워크 차단",
   "banrete_corpo": "iYokai 운영진이 {utente} (`{id}`) 님을 네트워크에서 차단했습니다 (차단 번호 {numero}).\n사유: {motivo}\n당신의 서버에 있다면 그곳에서도 차단할지는 직접 결정하세요.",

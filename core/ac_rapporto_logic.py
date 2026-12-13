@@ -94,6 +94,7 @@ _SPEC = {
         "gioco_con_finestra": "b", "giri": "u", "scansioni": "u", "scansioni_fallite": "u", "oggetti_non_apribili": "u",
         "pipe_presenti": "u", "finestre_scartate": "u",
         # Le impostazioni dell'overlay di Discord sul PC: `voci` sono coppie chiave/valore già ripulite dal servizio (testi corti).
+        "aiutante_errore": "?u", "giri_falliti": "?u",  # aiutante: 0 riuscito, 1 nessun utente, 2 file assente, 3 lancio fallito, 4 tempo scaduto, 5 forma non valida
         "cliente": ("?", {"letto": "b", "overlay_spento": "?b", "voci": ("l", 8, {"chiave": "s48", "valore": "s48"})}),
         "finestre": ("l", 64, {"pid": "u", "exe": "s64", "classe": "s64", "affinita": "u", "copertura_percento": "u",
                                "esclusa_dalla_cattura": "b", "trasparente": "b", "in_primo_piano": "b",

@@ -9138,6 +9138,7 @@
   "ac_segnale_log_tcg_non_letto": "TPM-Protokoll nicht gelesen",
   "ac_segnale_overlay_escluso_non_catturabile": "Overlay von der Aufnahme ausgeschlossen und nicht aufnehmbar",
   "ac_segnale_overlay_cliente_spento_ma_finestra_sul_gioco": "Overlay in den Einstellungen aus, aber ein Fenster liegt über dem Spiel",
+  "ac_segnale_overlay_aiutante_risposta_non_valida": "Der Overlay-Helfer gab eine ungültige Antwort",
   "ac_segnale_rapporto_non_firmato": "Bericht ohne gültige Signatur",
   "banrete_titolo": "Bann des iYokai-Netzwerks",
   "banrete_corpo": "Das iYokai-Team hat {utente} (`{id}`) aus dem Netzwerk gebannt (Bann Nr. {numero}).\nGrund: {motivo}\nWenn die Person auf deinem Server ist, entscheidest du, ob sie auch dort gebannt wird.",

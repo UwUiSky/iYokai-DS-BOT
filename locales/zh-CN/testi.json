@@ -9138,6 +9138,7 @@
   "ac_segnale_log_tcg_non_letto": "未能读取 TPM 日志",
   "ac_segnale_overlay_escluso_non_catturabile": "被排除捕获且无法捕获的覆盖层",
   "ac_segnale_overlay_cliente_spento_ma_finestra_sul_gioco": "设置中覆盖层已关闭,但游戏上方有窗口",
+  "ac_segnale_overlay_aiutante_risposta_non_valida": "覆盖层助手返回了无效响应",
   "ac_segnale_rapporto_non_firmato": "报告没有有效签名",
   "banrete_titolo": "iYokai 网络封禁",
   "banrete_corpo": "iYokai 团队已将 {utente}(`{id}`)从网络中封禁(封禁编号 {numero})。\n原因:{motivo}\n如果此人在你的服务器中,是否也在那里封禁由你决定。",

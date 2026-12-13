@@ -202,7 +202,7 @@ async def test_le_varianti_di_una_scheda_hanno_un_tetto(repo):  # noqa: F811
 
 NUOVI_SEGNALI_AC4 = ("porta_aer_non_correggibile", "pcie_sriov_incoerente", "pcie_rom_abilitata", "pcie_identita_cambiata_nel_tempo",
                      "pcie_domanda_falsa_con_risposta", "tpm_assente", "log_tcg_non_letto", "overlay_escluso_non_catturabile",
-                     "overlay_cliente_spento_ma_finestra_sul_gioco")
+                     "overlay_cliente_spento_ma_finestra_sul_gioco", "overlay_aiutante_risposta_non_valida")
 
 
 def test_i_segnali_nuovi_di_ac4_pesano_poco_e_non_bastano_da_soli_per_un_avviso_alto():

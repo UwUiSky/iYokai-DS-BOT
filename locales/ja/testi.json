@@ -9138,6 +9138,7 @@
   "ac_segnale_log_tcg_non_letto": "TPMのログを読めなかった",
   "ac_segnale_overlay_escluso_non_catturabile": "キャプチャ除外で撮影できないオーバーレイ",
   "ac_segnale_overlay_cliente_spento_ma_finestra_sul_gioco": "設定ではオーバーレイがオフだがゲーム上にウィンドウがある",
+  "ac_segnale_overlay_aiutante_risposta_non_valida": "オーバーレイのヘルパーが不正な応答を返した",
   "ac_segnale_rapporto_non_firmato": "有効な署名のないレポート",
   "banrete_titolo": "iYokai ネットワークの BAN",
   "banrete_corpo": "iYokai スタッフが {utente}(`{id}`)をネットワークから BAN しました(BAN 番号 {numero})。\n理由: {motivo}\nあなたのサーバーにいる場合は、そこでも BAN するかどうかはあなたが決めます。",

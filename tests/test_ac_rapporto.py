@@ -242,6 +242,7 @@ def _abi2_residui() -> dict:
                                     "kbc_0x64": 28}
     r["overlay"]["cliente"] = {"letto": True, "overlay_spento": False, "voci": [{"chiave": "overlayEnabled", "valore": "true"}]}
     r["overlay"]["finestre"][0]["cattura"] = 2
+    r["overlay"].update(aiutante_errore=0, giri_falliti=1)
     return r
 
 
@@ -261,6 +262,7 @@ def test_i_campi_nuovi_possono_essere_nulli_o_mancare():
     r["smm"]["tempo_secondario"].update(pmt_ticks=None, tsc_ticks=None, aperf=None, mperf=None, kbc_0x64=None, timer_acpi=False)
     r["overlay"]["cliente"].update(overlay_spento=None, voci=[])
     r["overlay"]["finestre"][0]["cattura"] = None
+    r["overlay"].update(aiutante_errore=None, giri_falliti=None)
     del r["pcie"][0]["sriov_acceso"], r["pcie"][0]["sriov_totali"]  # il servizio li scrive solo con SR-IOV
     assert R.leggi_rapporto(r).scartati == 0
     assert R.leggi_rapporto(_abi2()).scartati == 0  # un servizio più vecchio non li manda
@@ -281,6 +283,8 @@ def test_i_campi_nuovi_possono_essere_nulli_o_mancare():
     lambda r: r["overlay"]["cliente"].update(voci=[{"chiave": "a", "valore": "b"}] * 9),
     lambda r: r["overlay"]["cliente"].update(overlay_spento="no"),
     lambda r: r["overlay"]["finestre"][0].update(cattura="nera"),
+    lambda r: r["overlay"].update(aiutante_errore="x"),
+    lambda r: r["overlay"].update(giri_falliti=-1),
 ])
 def test_un_campo_nuovo_sbagliato_rifiuta_il_rapporto(guasto):
     r = _abi2_residui()

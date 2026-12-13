@@ -9138,6 +9138,7 @@
   "ac_segnale_log_tcg_non_letto": "Журнал TPM не прочитан",
   "ac_segnale_overlay_escluso_non_catturabile": "Оверлей исключён из захвата и не захватывается",
   "ac_segnale_overlay_cliente_spento_ma_finestra_sul_gioco": "Оверлей выключен в настройках, но окно поверх игры",
+  "ac_segnale_overlay_aiutante_risposta_non_valida": "Помощник оверлея дал недопустимый ответ",
   "ac_segnale_rapporto_non_firmato": "Отчёт без действительной подписи",
   "banrete_titolo": "Бан сети iYokai",
   "banrete_corpo": "Команда iYokai забанила {utente} (`{id}`) в сети (бан № {numero}).\nПричина: {motivo}\nЕсли человек на вашем сервере, вы сами решаете, банить ли его там.",
