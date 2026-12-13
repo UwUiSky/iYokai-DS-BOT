@@ -14,6 +14,7 @@ from aiohttp import web
 
 from core import modmail_servizio, ticket_pannello_opzioni as opzioni
 from core.i18n import ErroreTesto
+from core.repositories.ai_ticket_repo import ai_ticket_repo
 from core.repositories.modmail_repo import modmail_repo
 from core.repositories.ticket_form_repo import ticket_form_repo
 from core.repositories.ticket_opzioni_repo import ticket_opzioni_repo
@@ -43,10 +44,11 @@ def registra_rotte(app: web.Application, *, pagina, server, scrittura, chiave_ut
             return rifiuto
         pannelli = (await ticket_form_repo.elenca_pannelli(guild.id))[:MAX_PANNELLI]
         ruoli = sorted((r for r in guild.roles if r.id != guild.id and not r.managed), key=lambda r: -r.position)[:1000]
+        ai = {p.id: (await ai_ticket_repo.prima_risposta_attiva(guild.id, p.id), await ai_ticket_repo.riassunto_attivo(guild.id, p.id)) for p in pannelli}
         accesso = {p.id: (await ticket_opzioni_repo.opzioni(p.id), await ticket_opzioni_repo.regole(p.id)) for p in pannelli}
         nomi = {r.id: r.name for r in guild.roles}
         return pagina(
-            request, "ticket_pannelli.html", guild=guild, pannelli=pannelli, ruoli=ruoli, accesso=accesso, nomi_ruoli=nomi,
+            request, "ticket_pannelli.html", guild=guild, pannelli=pannelli, ruoli=ruoli, accesso=accesso, ai=ai, nomi_ruoli=nomi,
             categorie=[(c.id, c.name) for c in guild.categories[:1000]], modmail=await modmail_repo.categoria(guild.id), esito_tp=ESITI.get(request.query.get("e", "")),
             colori=COLORI,
         )
@@ -98,6 +100,7 @@ def registra_rotte(app: web.Application, *, pagina, server, scrittura, chiave_ut
             await opzioni.imposta_voto_pannello(panel, form.get("voto") == "1", str(form.get("questionario", "")).strip() or None)
             await opzioni.imposta_standard_pannello(panel, form.get("standard") == "1")
             await opzioni.imposta_sollecito_pannello(panel, sollecito, ruolo, guild.id)
+            await opzioni.imposta_ai_pannello(guild.id, panel, prima_risposta=form.get("ai_prima") == "1", riassunto=form.get("ai_riassunto") == "1")
         except ErroreTesto as errore:
             return vai(indietro + (errore.chiave if errore.chiave in ERRORI else "non_valido"))
         return vai(indietro + "ok")

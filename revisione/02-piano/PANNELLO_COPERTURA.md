@@ -57,6 +57,8 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 | Pannelli dei ticket: aspetto, chiusura automatica, voto, risposte standard, sollecito | `POST /server/{id}/ticket/pannelli` | `ticket_pannello_opzioni.imposta_aspetto_pannello`, `imposta_chiusura_pannello`, `imposta_voto_pannello`, `imposta_standard_pannello`, `imposta_sollecito_pannello` |
 | ModMail e accesso dei pannelli ticket | `POST /server/{id}/ticket/pannelli` (azione modmail, accesso) | `modmail_servizio.imposta_modmail`, `ticket_pannello_opzioni.imposta_regola_accesso`, `imposta_accesso_pannello` |
 | Strumenti: gruppo di canali del lockdown, pesi dei ruoli nei sondaggi, colore predefinito degli embed | `POST /server/{id}/strumenti` | `strumenti_servizio.imposta_gruppo_blocco`, `imposta_peso_sondaggio`, `togli_peso_sondaggio`, `imposta_colore_embed` |
+| Negozio: oggetti a rotazione, azione di un oggetto | `POST /server/{id}/negozio` | `negozio_servizio.imposta_rotazione_negozio`, `imposta_oggetto_a_rotazione`, `imposta_azione_oggetto` |
+| AI nei ticket (prima risposta, riassunto) | `POST /server/{id}/ticket/pannelli` | `ticket_pannello_opzioni.imposta_ai_pannello` |
 | Backup, vocali, statistiche, classifica, avvisi, benvenuto, embed, join | `web_panel_*.py` | le funzioni dei rispettivi servizi |
 
 ## 3. Funzioni `imposta_*` coperte perché scrivono solo chiavi già nelle schede
@@ -93,9 +95,6 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 - `automod_regole_service.imposta_azioni_filtro` — AutoMod
 - `odio_libreria_repo.imposta_stato` — AutoMod
 - `alert_gestione_repo.imposta_modello` — Avvisi dei feed
-- `negozio_repo.imposta_a_rotazione` — Economia
-- `negozio_repo.imposta_rotazione` — Economia
-- `shop_repo.imposta_azione` — Economia
 - `auto_repo.imposta_foto` — Giochi
 - `fun_impostazioni_repo.imposta_carte` — Giochi
 - `messaggi_auto_repo.imposta_citazioni` — Giochi
@@ -110,8 +109,6 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 - `autorisposte_globali_repo.imposta_spente` — Risposte automatiche
 - `ruoli_extra_repo.imposta_immagine_menu` — Ruoli extra
 - `immagini_trappola_service.imposta_stato` — Sicurezza
-- `ai_ticket_repo.imposta_prima_risposta` — Ticket (TK1 ci lavora: solo inventario)
-- `ai_ticket_repo.imposta_riassunto` — Ticket (TK1 ci lavora: solo inventario)
 
 ### 4.3 Escluse di proposito (elenchi espliciti nel test, non cricchetto)
 

@@ -9569,5 +9569,21 @@
   "pw_str_pesi_aiuto": "How much the vote of someone with the role counts, from 1 to {massimo}.",
   "pw_str_peso": "Weight",
   "pw_str_colore": "Default embed color",
-  "pw_str_colore_aiuto": "Color (empty: back to Discord's)"
+  "pw_str_colore_aiuto": "Color (empty: back to Discord's)",
+  "neg_rotazione_range": "Rotating items go from 0 to {massimo}.",
+  "pw_tkpan_ai_prima": "The AI replies once on opening (staff can see)",
+  "pw_tkpan_ai_riassunto": "AI summary in the log when the ticket closes",
+  "pw_neg_titolo": "Shop",
+  "pw_neg_titolo_guild_name": "Shop of {guild_name}",
+  "pw_neg_quanti": "Rotating items in the window each day (0 = off, max {massimo})",
+  "pw_neg_ruota": "The item rotates (shown only some days)",
+  "pw_neg_cosa": "What it does when used",
+  "pw_neg_a_nessuna": "Nothing",
+  "pw_neg_a_monete": "Gives coins",
+  "pw_neg_a_ruolo_dai": "Gives a role",
+  "pw_neg_a_ruolo_togli": "Removes a role",
+  "pw_neg_a_creatura": "Summons a creature",
+  "pw_neg_monete": "Coins (1-100000)",
+  "pw_neg_ruolo": "Role",
+  "pw_neg_specie": "Species (1-8)"
 }

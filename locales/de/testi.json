@@ -9569,5 +9569,21 @@
   "pw_str_pesi_aiuto": "Wie viel die Stimme von Inhabern der Rolle zählt, von 1 bis {massimo}.",
   "pw_str_peso": "Gewicht",
   "pw_str_colore": "Standardfarbe der Embeds",
-  "pw_str_colore_aiuto": "Farbe (leer: wie bei Discord)"
+  "pw_str_colore_aiuto": "Farbe (leer: wie bei Discord)",
+  "neg_rotazione_range": "Rotierende Gegenstände gehen von 0 bis {massimo}.",
+  "pw_tkpan_ai_prima": "Die KI antwortet einmal beim Öffnen (das Team sieht es)",
+  "pw_tkpan_ai_riassunto": "KI-Zusammenfassung im Log beim Schließen",
+  "pw_neg_titolo": "Shop",
+  "pw_neg_titolo_guild_name": "Shop von {guild_name}",
+  "pw_neg_quanti": "Rotierende Gegenstände pro Tag im Schaufenster (0 = aus, max. {massimo})",
+  "pw_neg_ruota": "Der Gegenstand rotiert (nur an manchen Tagen sichtbar)",
+  "pw_neg_cosa": "Was es beim Benutzen tut",
+  "pw_neg_a_nessuna": "Nichts",
+  "pw_neg_a_monete": "Gibt Münzen",
+  "pw_neg_a_ruolo_dai": "Gibt eine Rolle",
+  "pw_neg_a_ruolo_togli": "Entfernt eine Rolle",
+  "pw_neg_a_creatura": "Beschwört eine Kreatur",
+  "pw_neg_monete": "Münzen (1-100000)",
+  "pw_neg_ruolo": "Rolle",
+  "pw_neg_specie": "Art (1-8)"
 }

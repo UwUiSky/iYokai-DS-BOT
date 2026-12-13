@@ -19,7 +19,8 @@ from discord.ext import commands
 from cogs.leveling.leveling import IdOggetto, _comando_rifiutato
 from core.moderation_shadowban import add_roles_se_libero
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
-from core.i18n import lingua_interazione, t, testo_errore, testo_guild, testo_per
+from core import negozio_servizio
+from core.i18n import ErroreTesto, lingua_interazione, t, testo_errore, testo_guild, testo_per
 from core.creature_logic import MAX_CREATURE
 from core.leveling_azzera_logic import nome_confermato
 from datetime import datetime, timezone
@@ -124,21 +125,15 @@ class InventarioCog(CogConGruppi, commands.Cog):
     ) -> None:
         if await _comando_rifiutato(interaction):
             return
-        if azione.value == "creatura":
-            valore = specie
-        else:
-            valore = monete if azione.value == "monete" else (ruolo.id if ruolo else None)
-        if ruolo is not None and azione.value in ("ruolo_dai", "ruolo_togli"):
-            motivo = check_role_assignable(interaction.guild, ruolo, interaction.user, self_service=True, lingua=await lingua_interazione(interaction))
-            if motivo is not None:
-                await interaction.response.send_message(f"❌ {motivo}", ephemeral=True)
-                return
         try:
-            trovato = await shop_repo.imposta_azione(item_id, interaction.guild.id, azione.value, valore)
-        except ValueError as errore:
-            await interaction.response.send_message(f"❌ {testo_errore(errore, await lingua_interazione(interaction))}", ephemeral=True)
+            await negozio_servizio.imposta_azione_oggetto(
+                interaction.guild, interaction.user, item_id, azione.value, monete=monete, ruolo=ruolo, specie=specie,
+                lingua=await lingua_interazione(interaction),
+            )
+        except ErroreTesto as errore:
+            await interaction.response.send_message(f"❌ {errore.testo(await lingua_interazione(interaction))}", ephemeral=True)
             return
-        await interaction.response.send_message(await testo_per(interaction, "eco_salvato" if trovato else "inv_oggetto_inesistente"), ephemeral=True)
+        await interaction.response.send_message(await testo_per(interaction, "eco_salvato"), ephemeral=True)
 
     @comando_di_gruppo("monete", nome="regala", descrizione="Regala un oggetto del tuo inventario a un altro membro.")
     @app_commands.describe(membro="Chi lo riceve", item_id="ID dell'oggetto (vedi /monete inventario)")

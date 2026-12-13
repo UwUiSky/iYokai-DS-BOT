@@ -27,6 +27,7 @@ from cogs.ai._comune import MODULO_AI, NESSUNA_MENZIONE, chiedi, embed_risposta,
 from cogs.ai.helpdesk import conoscenza_del_server
 from cogs.ai.staff import SOTTO_STAFF
 from cogs.tickets.risposte import completa_pannelli
+from core import ticket_pannello_opzioni as opzioni_pannello
 from core.ai_servizio import RichiestaAI
 from cogs.logging.basic_logs import SETTING_LOG_CHANNEL
 from core import channel_router as router
@@ -194,7 +195,7 @@ class AiTicketCog(CogConGruppi, commands.Cog):
         if panel is None:
             await interaction.response.send_message(await testo_per(interaction, "ai_ticket_ai_nessun_pannello_chiamato", pannello=pannello.strip()[:100]), ephemeral=True)
             return
-        await ai_ticket_repo.imposta_riassunto(interaction.guild_id, panel.id, attiva)
+        await opzioni_pannello.imposta_ai_pannello(interaction.guild_id, panel, riassunto=attiva)
         await interaction.response.send_message(
             await testo_per(
                 interaction, "ai_ticket_ai_riassunto_acceso" if attiva else "ai_ticket_ai_riassunto_spento", pannello=panel.name[:100],
@@ -228,7 +229,7 @@ class AiTicketCog(CogConGruppi, commands.Cog):
         if panel is None:
             await interaction.response.send_message(await testo_per(interaction, "ai_ticket_ai_nessun_pannello_chiamato", pannello=pannello.strip()[:100]), ephemeral=True)
             return
-        await ai_ticket_repo.imposta_prima_risposta(interaction.guild_id, panel.id, attiva)
+        await opzioni_pannello.imposta_ai_pannello(interaction.guild_id, panel, prima_risposta=attiva)
         await interaction.response.send_message(
             await testo_per(
                 interaction, "ai_ticket_ai_prima_risposta_accesa" if attiva else "ai_ticket_ai_prima_risposta_spenta",

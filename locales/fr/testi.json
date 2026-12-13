@@ -9569,5 +9569,21 @@
   "pw_str_pesi_aiuto": "Ce que vaut le vote de qui a le rôle, de 1 à {massimo}.",
   "pw_str_peso": "Poids",
   "pw_str_colore": "Couleur par défaut des embeds",
-  "pw_str_colore_aiuto": "Couleur (vide : celle de Discord)"
+  "pw_str_colore_aiuto": "Couleur (vide : celle de Discord)",
+  "neg_rotazione_range": "Les objets en rotation vont de 0 à {massimo}.",
+  "pw_tkpan_ai_prima": "L'IA répond une fois à l'ouverture (le staff voit)",
+  "pw_tkpan_ai_riassunto": "Résumé IA dans le journal à la fermeture",
+  "pw_neg_titolo": "Boutique",
+  "pw_neg_titolo_guild_name": "Boutique de {guild_name}",
+  "pw_neg_quanti": "Objets en rotation en vitrine chaque jour (0 = désactivé, max {massimo})",
+  "pw_neg_ruota": "L'objet tourne (visible certains jours seulement)",
+  "pw_neg_cosa": "Ce qu'il fait à l'utilisation",
+  "pw_neg_a_nessuna": "Rien",
+  "pw_neg_a_monete": "Donne des pièces",
+  "pw_neg_a_ruolo_dai": "Donne un rôle",
+  "pw_neg_a_ruolo_togli": "Retire un rôle",
+  "pw_neg_a_creatura": "Invoque une créature",
+  "pw_neg_monete": "Pièces (1-100000)",
+  "pw_neg_ruolo": "Rôle",
+  "pw_neg_specie": "Espèce (1-8)"
 }

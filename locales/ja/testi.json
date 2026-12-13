@@ -9569,5 +9569,21 @@
   "pw_str_pesi_aiuto": "ロールを持つ人の票の重み（1〜{massimo}）。",
   "pw_str_peso": "重み",
   "pw_str_colore": "embed の既定の色",
-  "pw_str_colore_aiuto": "色（空欄: Discord の色）"
+  "pw_str_colore_aiuto": "色（空欄: Discord の色）",
+  "neg_rotazione_range": "ローテーションのアイテム数は 0〜{massimo} です。",
+  "pw_tkpan_ai_prima": "開始時に AI が一度返信（スタッフに表示）",
+  "pw_tkpan_ai_riassunto": "クローズ時にログへ AI 要約",
+  "pw_neg_titolo": "ショップ",
+  "pw_neg_titolo_guild_name": "{guild_name} のショップ",
+  "pw_neg_quanti": "毎日ショーケースに並ぶローテーション品（0 = オフ、最大{massimo}）",
+  "pw_neg_ruota": "このアイテムはローテーション（特定の日のみ表示）",
+  "pw_neg_cosa": "使用時の効果",
+  "pw_neg_a_nessuna": "なし",
+  "pw_neg_a_monete": "コインを与える",
+  "pw_neg_a_ruolo_dai": "ロールを与える",
+  "pw_neg_a_ruolo_togli": "ロールを外す",
+  "pw_neg_a_creatura": "クリーチャーを召喚",
+  "pw_neg_monete": "コイン（1〜100000）",
+  "pw_neg_ruolo": "ロール",
+  "pw_neg_specie": "種（1〜8）"
 }

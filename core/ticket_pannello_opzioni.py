@@ -15,6 +15,7 @@ from core import ticket_standard_logic as logica
 from core.i18n import ErroreTesto
 from core.repositories.ticket_opzioni_repo import TroppeRegole, ticket_opzioni_repo
 from core.ticket_opzioni_logic import MAX_REGOLE_ACCESSO
+from core.repositories.ai_ticket_repo import ai_ticket_repo
 from core.repositories.saved_embed_repo import saved_embed_repo
 from core.repositories.ticket_form_repo import PannelloTicket, ticket_form_repo
 
@@ -84,3 +85,11 @@ async def imposta_regola_accesso(panel: PannelloTicket, ruolo_id: int, permetti:
         return await ticket_opzioni_repo.imposta_regola(panel.id, ruolo_id, permetti)
     except TroppeRegole:
         raise ErroreTesto("opzioni_il_pannello_ha_gia_regole", v1=MAX_REGOLE_ACCESSO) from None
+
+
+async def imposta_ai_pannello(guild_id: int, panel: PannelloTicket, *, prima_risposta: bool | None = None, riassunto: bool | None = None) -> None:
+    """AI nei ticket del pannello: prima risposta all'apertura e riassunto nel log alla chiusura (None non cambia)."""
+    if prima_risposta is not None:
+        await ai_ticket_repo.imposta_prima_risposta(guild_id, panel.id, prima_risposta)
+    if riassunto is not None:
+        await ai_ticket_repo.imposta_riassunto(guild_id, panel.id, riassunto)

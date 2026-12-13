@@ -9569,5 +9569,21 @@
   "pw_str_pesi_aiuto": "Quanto vale il voto di chi ha il ruolo, da 1 a {massimo}.",
   "pw_str_peso": "Peso",
   "pw_str_colore": "Colore predefinito degli embed",
-  "pw_str_colore_aiuto": "Colore (vuoto: torna a quello di Discord)"
+  "pw_str_colore_aiuto": "Colore (vuoto: torna a quello di Discord)",
+  "neg_rotazione_range": "Gli oggetti a rotazione vanno da 0 a {massimo}.",
+  "pw_tkpan_ai_prima": "L'AI risponde una volta all'apertura (lo staff vede)",
+  "pw_tkpan_ai_riassunto": "Riassunto AI nel log quando il ticket si chiude",
+  "pw_neg_titolo": "Negozio",
+  "pw_neg_titolo_guild_name": "Negozio di {guild_name}",
+  "pw_neg_quanti": "Oggetti a rotazione in vetrina ogni giorno (0 = spenta, max {massimo})",
+  "pw_neg_ruota": "L'oggetto ruota (compare solo certi giorni)",
+  "pw_neg_cosa": "Cosa fa quando lo si usa",
+  "pw_neg_a_nessuna": "Niente",
+  "pw_neg_a_monete": "Dà monete",
+  "pw_neg_a_ruolo_dai": "Dà un ruolo",
+  "pw_neg_a_ruolo_togli": "Toglie un ruolo",
+  "pw_neg_a_creatura": "Evoca una creatura",
+  "pw_neg_monete": "Monete (1-100000)",
+  "pw_neg_ruolo": "Ruolo",
+  "pw_neg_specie": "Specie (1-8)"
 }

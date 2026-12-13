@@ -9569,5 +9569,21 @@
   "pw_str_pesi_aiuto": "역할 보유자의 표 가치 (1~{massimo}).",
   "pw_str_peso": "가중치",
   "pw_str_colore": "embed 기본 색",
-  "pw_str_colore_aiuto": "색 (비우면 Discord 기본)"
+  "pw_str_colore_aiuto": "색 (비우면 Discord 기본)",
+  "neg_rotazione_range": "순환 아이템은 0~{massimo}개입니다.",
+  "pw_tkpan_ai_prima": "열릴 때 AI가 한 번 답변 (스태프에게 보임)",
+  "pw_tkpan_ai_riassunto": "티켓 닫힐 때 로그에 AI 요약",
+  "pw_neg_titolo": "상점",
+  "pw_neg_titolo_guild_name": "{guild_name} 상점",
+  "pw_neg_quanti": "매일 진열되는 순환 아이템 (0 = 끔, 최대 {massimo})",
+  "pw_neg_ruota": "이 아이템은 순환 (특정 날만 표시)",
+  "pw_neg_cosa": "사용 시 효과",
+  "pw_neg_a_nessuna": "없음",
+  "pw_neg_a_monete": "코인 지급",
+  "pw_neg_a_ruolo_dai": "역할 부여",
+  "pw_neg_a_ruolo_togli": "역할 제거",
+  "pw_neg_a_creatura": "생물 소환",
+  "pw_neg_monete": "코인 (1~100000)",
+  "pw_neg_ruolo": "역할",
+  "pw_neg_specie": "종 (1~8)"
 }

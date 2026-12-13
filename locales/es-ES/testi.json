@@ -9569,5 +9569,21 @@
   "pw_str_pesi_aiuto": "Cuánto vale el voto de quien tiene el rol, de 1 a {massimo}.",
   "pw_str_peso": "Peso",
   "pw_str_colore": "Color predeterminado de los embeds",
-  "pw_str_colore_aiuto": "Color (vacío: el de Discord)"
+  "pw_str_colore_aiuto": "Color (vacío: el de Discord)",
+  "neg_rotazione_range": "Los objetos rotativos van de 0 a {massimo}.",
+  "pw_tkpan_ai_prima": "La IA responde una vez al abrir (el staff lo ve)",
+  "pw_tkpan_ai_riassunto": "Resumen de IA en el registro al cerrar el ticket",
+  "pw_neg_titolo": "Tienda",
+  "pw_neg_titolo_guild_name": "Tienda de {guild_name}",
+  "pw_neg_quanti": "Objetos rotativos en el escaparate cada día (0 = apagado, máx. {massimo})",
+  "pw_neg_ruota": "El objeto rota (solo aparece algunos días)",
+  "pw_neg_cosa": "Qué hace al usarlo",
+  "pw_neg_a_nessuna": "Nada",
+  "pw_neg_a_monete": "Da monedas",
+  "pw_neg_a_ruolo_dai": "Da un rol",
+  "pw_neg_a_ruolo_togli": "Quita un rol",
+  "pw_neg_a_creatura": "Invoca una criatura",
+  "pw_neg_monete": "Monedas (1-100000)",
+  "pw_neg_ruolo": "Rol",
+  "pw_neg_specie": "Especie (1-8)"
 }

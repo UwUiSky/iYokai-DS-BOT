@@ -9569,5 +9569,21 @@
   "pw_str_pesi_aiuto": "Сколько стоит голос обладателя роли, от 1 до {massimo}.",
   "pw_str_peso": "Вес",
   "pw_str_colore": "Цвет embed по умолчанию",
-  "pw_str_colore_aiuto": "Цвет (пусто: как в Discord)"
+  "pw_str_colore_aiuto": "Цвет (пусто: как в Discord)",
+  "neg_rotazione_range": "Предметов в ротации от 0 до {massimo}.",
+  "pw_tkpan_ai_prima": "ИИ отвечает один раз при открытии (персонал видит)",
+  "pw_tkpan_ai_riassunto": "Сводка ИИ в логе при закрытии тикета",
+  "pw_neg_titolo": "Магазин",
+  "pw_neg_titolo_guild_name": "Магазин {guild_name}",
+  "pw_neg_quanti": "Предметов ротации в витрине в день (0 = выкл., макс. {massimo})",
+  "pw_neg_ruota": "Предмет в ротации (виден не каждый день)",
+  "pw_neg_cosa": "Что делает при использовании",
+  "pw_neg_a_nessuna": "Ничего",
+  "pw_neg_a_monete": "Даёт монеты",
+  "pw_neg_a_ruolo_dai": "Даёт роль",
+  "pw_neg_a_ruolo_togli": "Забирает роль",
+  "pw_neg_a_creatura": "Призывает существо",
+  "pw_neg_monete": "Монеты (1-100000)",
+  "pw_neg_ruolo": "Роль",
+  "pw_neg_specie": "Вид (1-8)"
 }

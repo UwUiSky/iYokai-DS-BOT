@@ -9569,5 +9569,21 @@
   "pw_str_pesi_aiuto": "拥有该角色者的票权重，1 到 {massimo}。",
   "pw_str_peso": "权重",
   "pw_str_colore": "embed 默认颜色",
-  "pw_str_colore_aiuto": "颜色（留空：使用 Discord 默认）"
+  "pw_str_colore_aiuto": "颜色（留空：使用 Discord 默认）",
+  "neg_rotazione_range": "轮换物品数为 0 到 {massimo}。",
+  "pw_tkpan_ai_prima": "开启时 AI 回复一次（员工可见）",
+  "pw_tkpan_ai_riassunto": "工单关闭时在日志中给出 AI 摘要",
+  "pw_neg_titolo": "商店",
+  "pw_neg_titolo_guild_name": "{guild_name} 的商店",
+  "pw_neg_quanti": "每天展示的轮换物品数（0 = 关闭，最多{massimo}）",
+  "pw_neg_ruota": "该物品轮换（仅部分日期显示）",
+  "pw_neg_cosa": "使用时的效果",
+  "pw_neg_a_nessuna": "无",
+  "pw_neg_a_monete": "给予金币",
+  "pw_neg_a_ruolo_dai": "给予角色",
+  "pw_neg_a_ruolo_togli": "移除角色",
+  "pw_neg_a_creatura": "召唤生物",
+  "pw_neg_monete": "金币（1-100000）",
+  "pw_neg_ruolo": "角色",
+  "pw_neg_specie": "物种（1-8）"
 }

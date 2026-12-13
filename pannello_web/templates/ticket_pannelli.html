@@ -33,6 +33,8 @@
   <p><label><input type="checkbox" name="voto" value="1"{% if p.rating_enabled %} checked{% endif %}> {{ t('pw_tkpan_voto') }}</label></p>
   <label>{{ t('pw_tkpan_questionario') }} <input type="text" name="questionario" maxlength="45" value="{{ p.questionario or '' }}"></label>
   <p><label><input type="checkbox" name="standard" value="1"{% if p.standard_attive %} checked{% endif %}> {{ t('pw_tkpan_standard') }}</label></p>
+  <p><label><input type="checkbox" name="ai_prima" value="1"{% if ai[p.id][0] %} checked{% endif %}> {{ t('pw_tkpan_ai_prima') }}</label></p>
+  <p><label><input type="checkbox" name="ai_riassunto" value="1"{% if ai[p.id][1] %} checked{% endif %}> {{ t('pw_tkpan_ai_riassunto') }}</label></p>
   <label>{{ t('pw_tkpan_sollecito') }} <input type="number" name="sollecito" min="0" max="1440" value="{{ p.sollecito_minuti or 0 }}"></label>
   <label>{{ t('pw_tkpan_ruolo') }}
     <select name="ruolo">

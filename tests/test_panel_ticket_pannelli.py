@@ -12,6 +12,7 @@ import pytest
 
 from core import ticket_pannello_opzioni as opzioni
 from core.i18n import ErroreTesto
+from core.repositories.ai_ticket_repo import ai_ticket_repo
 from core.repositories.modmail_repo import modmail_repo
 from core.repositories.ticket_form_repo import ticket_form_repo
 from core.repositories.ticket_opzioni_repo import ticket_opzioni_repo
@@ -33,7 +34,7 @@ async def test_salva_le_opzioni_dalle_funzioni_dei_comandi(ambiente):
         csrf = await _csrf(client, URL)
         dati = {
             "csrf": csrf, "pannello_id": str(p.id), "colore": "verde", "segnaposto": "Scegli", "embed": "", "chiusura": "60", "voto": "1",
-            "questionario": "Com'è andata?", "standard": "1", "sollecito": "30", "ruolo": str(R_ALTRO),
+            "questionario": "Com'è andata?", "standard": "1", "sollecito": "30", "ruolo": str(R_ALTRO), "ai_prima": "1", "ai_riassunto": "1",
         }
         assert (await client.post(URL, data={**dati, "csrf": "no"}, allow_redirects=False)).status in (400, 403)
         r = await client.post(URL, data=dati, allow_redirects=False)
@@ -41,6 +42,7 @@ async def test_salva_le_opzioni_dalle_funzioni_dei_comandi(ambiente):
         s = await ticket_form_repo.pannello_per_id(p.id)
         assert (s.button_style, s.menu_segnaposto, s.autoclose_minutes, s.rating_enabled) == ("success", "Scegli", 60, True)
         assert (s.questionario, s.standard_attive, s.sollecito_minuti, s.ruolo_escalation) == ("Com'è andata?", True, 30, R_ALTRO)
+        assert await ai_ticket_repo.prima_risposta_attiva(GUILD, p.id) and await ai_ticket_repo.riassunto_attivo(GUILD, p.id)
         for cambio, codice in (
             ({"chiusura": "3"}, "ticket_form_chiusura_auto"), ({"sollecito": "5000"}, "non_valido"), ({"colore": "viola"}, "non_valido"),
             ({"embed": "nonesiste"}, "tickets_embed_non_trovato"), ({"ruolo": str(GUILD)}, "risposte_everyone_non_si_puo_chiamare"),
