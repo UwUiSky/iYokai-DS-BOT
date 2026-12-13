@@ -21,7 +21,6 @@ from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
 
 NONCE_SCADE_SECONDI = 600
 MAX_NONCE_APERTI = 10      # per persona: quelli più vecchi si tolgono
-MAX_CHIAVI_PER_PERSONA = 5  # un PC = una chiave (fiducia al primo uso)
 MAX_BYTE_RISPOSTA = 1024 * 1024
 
 # I motivi (codici interni, mai testo libero): finiscono nel segnale per lo staff e nella risposta al programma.

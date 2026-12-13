@@ -1,7 +1,7 @@
 """
 tests/test_ac_firma.py
 ======================
-Firma del rapporto di iYokai AC (#179, D164): nonce monouso a tempo, firma ECDSA sul testo grezzo, chiave del PC (fiducia al primo uso).
+Firma del rapporto di iYokai AC (#179, D164, D197): nonce monouso a tempo, firma ECDSA sul testo grezzo, chiave del torneo registrata.
 Un rapporto senza firma valida non entra nel punteggio e lascia il segnale `rapporto_non_firmato` per lo staff.
 """
 
@@ -124,23 +124,20 @@ async def test_nonce_riusato_o_inventato_non_conta(repo):  # noqa: F811
     await _non_firmato(repo, m, inventato, "nonce")
 
 
-async def test_chiave_di_altri_e_troppe_chiavi(repo):  # noqa: F811
+async def test_una_chiave_non_registrata_per_il_torneo_non_conta(repo):  # noqa: F811
     m = await _in_corso(repo)
     assert (await S.registra_rapporto(11, await firmato(m["id"], _abi2()), AMB))["non_firmato"] is None
-    assert await repo.registra_chiave_pc(11, PC.chiave, True, F.MAX_CHIAVI_PER_PERSONA) == "ok"  # la stessa, ancora
-    assert await repo.registra_chiave_pc(12, PC.chiave, True, F.MAX_CHIAVI_PER_PERSONA) == "di_altri"
-    for _ in range(F.MAX_CHIAVI_PER_PERSONA - 1):
-        assert await repo.registra_chiave_pc(11, PcFinto().chiave, False, F.MAX_CHIAVI_PER_PERSONA) == "ok"
-    sesto = PcFinto()
-    await _non_firmato(repo, m, await firmato(m["id"], _abi2(), pc=sesto), "chiave")
+    altro = PcFinto()  # firma bene, ma la sua chiave non è quella registrata per questo torneo
+    nonce = (await S.emetti_nonce(11))["nonce"]
+    await _non_firmato(repo, m, {"match": m["id"], "risposta": altro.risposta({**_abi2(), "nonce": nonce})}, "chiave")
 
 
-async def test_cancellare_i_dati_toglie_chiavi_e_nonce(repo):  # noqa: F811
-    await S.emetti_nonce(11)
-    await repo.registra_chiave_pc(11, PC.chiave, True, 5)
+async def test_cancellare_i_dati_toglie_build_chiavi_e_nonce(repo):  # noqa: F811
+    m = await _in_corso(repo)
+    await firmato(m["id"], _abi2())
     await S.cancella_miei_dati(11)
-    assert await repo._pool.fetchval("SELECT count(*) FROM ac_nonce WHERE user_id = 11") == 0
-    assert await repo._pool.fetchval("SELECT count(*) FROM ac_chiavi_pc WHERE user_id = 11") == 0
+    for tabella in ("ac_nonce", "ac_sessioni", "ac_build"):
+        assert await repo._pool.fetchval(f"SELECT count(*) FROM {tabella} WHERE user_id = 11") == 0
 
 
 # ------------------------------------------------------------------ rotte

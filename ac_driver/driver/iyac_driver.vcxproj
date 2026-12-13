@@ -79,6 +79,7 @@
   <ItemGroup>
     <ClInclude Include="iyac.h" />
     <ClInclude Include="..\include\iyac_ioctl.h" />
+    <ClInclude Include="..\include\iyac_avviso.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="iyac.inf" />

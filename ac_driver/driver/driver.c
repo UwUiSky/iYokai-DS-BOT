@@ -10,6 +10,8 @@
  * Windows (D188): in quel caso DriverEntry gira presto e non deve dipendere da nulla che manchi all'avvio.
  */
 #include "iyac.h"
+#define IYAC_AVVISO_DEFINISCI
+#include "../include/iyac_avviso.h"   /* avviso in chiaro contro il reverse engineering (D197) */
 
 IYAC_GLOBALS g_Iyac;
 
@@ -34,6 +36,9 @@ DriverEntry(PDRIVER_OBJECT DriverObject, PUNICODE_STRING RegistryPath)
     NTSTATUS status;
 
     ULONGLONG loadTime = KeQueryInterruptTime();
+    volatile char avviso = IyacAvviso[0];   /* l'avviso resta nel file: il linker non lo toglie (D197) */
+
+    UNREFERENCED_PARAMETER(avviso);
 
     /* Pool non eseguibile e ExAllocatePool2 anche dove servisse il ripiego. */
     ExInitializeDriverRuntime(DrvRtPoolNxOptIn);

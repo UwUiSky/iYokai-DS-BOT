@@ -27,6 +27,8 @@ AMB = {"AC_PARTNER_ALFA_NOME": "Casa Alfa", "AC_PARTNER_ALFA_URL": "https://alfa
 def repo(clean_db, monkeypatch):
     r = TorneiRepository(pool_provider=lambda: clean_db)
     monkeypatch.setattr(S, "repo", r)
+    monkeypatch.setattr(S.build, "repo", r)
+    monkeypatch.setattr(S.controllo, "repo", r)
     monkeypatch.setattr(S, "_tentativi_codice", LimiteFrequenza(5, 600))
     monkeypatch.setattr(S, "_tentativi_codice_ip", LimiteFrequenza(20, 600))
     return r
@@ -445,7 +447,8 @@ async def test_il_registro_dei_dati_conosce_le_tabelle_nuove():
     assert {"tornei", "tornei_iscritti", "tornei_match", "tornei_match_giocatori", "ac_consensi", "ac_verdetti", "ac_segnalazioni"} <= nomi
     scaduti = {t.nome: t.scadenza.giorni for t in reg.REGISTRO if t.scadenza and t.nome.startswith("ac_")}
     assert scaduti == {"ac_verdetti": 90, "ac_segnalazioni": 90, "ac_impronte": 90, "ac_richieste_registrazione": 90, "ac_caricamenti": 90,
-                        "ac_nonce": 1, "ac_chiavi_pc": 365}
+                        "ac_nonce": 1, "ac_build": 120, "ac_sessioni": 120, "ac_pulizie": 90,
+                        "ac_richieste_build": 30, "ac_manomissioni": 120}
 
 
 async def test_la_dichiarazione_porta_i_dati_del_modulo_e_i_moduli_disponibili(repo):

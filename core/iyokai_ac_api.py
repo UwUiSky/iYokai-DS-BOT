@@ -16,6 +16,8 @@ import logging
 
 from aiohttp import web
 
+from core import ac_build_servizio as build
+from core import ac_controllo as controllo
 from core import ac_registrazioni_servizio as registrazioni
 from core import ac_dettagli_servizio as dettagli
 from core import ac_rischio_logic as rischio
@@ -67,6 +69,20 @@ async def _avvisa_rischio(bot, esito: dict, utente: int) -> None:
                                               torneo=esito["torneo"]["nome"][:80], match=esito["match"]["nome"][:80], utente=str(utente)))
 
 
+async def _avvisa_copie(bot, esito: dict, utente: int) -> None:
+    """Copie dei file dell'AC trovate dalla pulizia: avviso allo staff del torneo con l'utente e i percorsi (decide lo staff). Non ferma mai la risposta."""
+    torneo = esito["torneo"]
+    try:
+        lingua = await lingua_risposta(torneo["guild_id"], pubblica=True)
+        righe = "\n".join(f"`{c['percorso'][:120]}`" for c in esito["copie_trovate"][:10])
+        altre = len(esito["copie_trovate"]) + esito["copie_omesse"] - min(10, len(esito["copie_trovate"]))
+        testo = t("ac_copie_trovate_testo", lingua, utente=str(utente), torneo=torneo["nome"][:80], numero=len(esito["copie_trovate"]) + esito["copie_omesse"])
+        testo = f"{testo}\n{righe}" + (f"\n+{altre}" if altre > 0 else "")
+        await servizio.avvisa_staff_torneo(bot, torneo, t("ac_copie_trovate_titolo", lingua), testo[:4000])
+    except Exception as errore:
+        logger.warning("Avviso delle copie dell'AC non mandato (%s).", type(errore).__name__)
+
+
 def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, json_ris, errore, ip, url_pannello: str = "") -> None:
     from core.desktop_api import CHIAVE_PIATTAFORMA  # qui dentro: desktop_api registra queste rotte e non può essere importato in cima
     from core.desktop_logic import MODULO_ANDROID
@@ -83,7 +99,8 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
         stato = 404 if e.chiave in ("ac_torneo_sconosciuto", "ac_match_sconosciuto") else 409 if e.chiave in (
             "ac_match_non_attivo", "ac_consenso_mancante", "ac_informativa_cambiata", "ac_risultato_gia_chiuso", "ac_niente_da_confermare",
             "ac_niente_da_contestare", "ac_match_stato", "ac_impronta_diversa", "ac_modulo_non_disponibile", "ac_richiesta_chiusa", "ac_richiesta_scaduta", "ac_nessuna_richiesta",
-            "ac_destinazione_assente", "ac_variante_sconosciuta", "ac_variante_scaduta", "ac_quota_ripiego", "ac_pezzo_gia_verificato", "ac_oggetto_non_trovato") else 400
+            "ac_destinazione_assente", "ac_variante_sconosciuta", "ac_variante_scaduta", "ac_manomissione", "ac_variante_ritirata",
+            "ac_build_non_ammessa", "ac_build_non_pronta", "ac_riserva_vuota", "ac_quota_ripiego", "ac_pezzo_gia_verificato", "ac_oggetto_non_trovato") else 400
         if e.chiave == "ac_verifica_non_riuscita":
             stato = 503  # lo spazio non risponde: il client riprova, nessuna decisione
         return errore(stato, e.chiave)
@@ -174,6 +191,52 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
         if not limite_nonce.consenti(str(utente)):
             return errore(429, "troppe_richieste")
         return json_ris(await servizio.emetti_nonce(utente))
+
+    limite_pacchetto = LimiteFrequenza(6, 60)   # il Desktop riprova finché la build non è pronta
+
+    async def pacchetto(request: web.Request) -> web.Response:
+        """`?torneo=N`: il manifesto firmato della build per questo giocatore e un nonce (D197). Solo per chi è iscritto a un torneo con l'AC."""
+        utente = request[chiave_utente]
+        if not limite_pacchetto.consenti(str(utente)):
+            return errore(429, "troppe_richieste")
+        torneo_id = id_nel_percorso(request.query.get("torneo", ""))
+        if torneo_id is None:
+            return errore(400, "dati_non_validi")
+        try:
+            return json_ris(await build.pacchetto(utente, torneo_id))
+        except ErroreAC as e:  # `ac_build_non_pronta` (409): il costruttore la sta facendo, il Desktop riprova tra 30 secondi
+            return _errore_ac(e)
+
+    limite_sessione = LimiteFrequenza(6, 60)
+
+    async def sessione(request: web.Request) -> web.Response:
+        """`{torneo, sfida, chiave, fornitore, build, firma_build}`: la chiave del torneo nata nel servizio, firmata col segreto della build."""
+        utente = request[chiave_utente]
+        if not limite_sessione.consenti(str(utente)):
+            return errore(429, "troppe_richieste")
+        dati = await corpo_json(request)
+        if dati is None:
+            return errore(413, "corpo_non_valido")
+        try:
+            return json_ris(await build.registra_sessione(utente, dati))
+        except ErroreAC as e:
+            return _errore_ac(e)
+
+    async def pulizia(request: web.Request) -> web.Response:
+        """`{torneo, risposta}`: il rapporto finale della pulizia, firmato. Le copie trovate vanno allo staff del torneo (solo un avviso)."""
+        utente = request[chiave_utente]
+        if not limite_sessione.consenti(str(utente)):
+            return errore(429, "troppe_richieste")
+        dati = await servizio.leggi_corpo_rapporto(request)
+        if dati is None:
+            return errore(413, "corpo_non_valido")
+        try:
+            esito = await build.registra_pulizia(utente, dati)
+        except ErroreAC as e:
+            return _errore_ac(e)
+        if esito["nuova"] and esito["esito"] == controllo.ESITO_COPIA:
+            await _avvisa_copie(bot, esito, utente)
+        return json_ris({"pulizia": "registrata", "copie_trovate": len(esito["copie_trovate"]) + esito["copie_omesse"]})
 
     limite_rapporto = LimiteFrequenza(6, 60)  # il rapporto completo si manda a fine match e a ogni riavvio del controllo: poche volte
 
@@ -467,4 +530,7 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
     app.router.add_post("/api/ac/verdetto", protetta(verdetto))
     app.router.add_post("/api/ac/rapporto", protetta(rapporto))
     app.router.add_get("/api/ac/nonce", protetta(nonce))
+    app.router.add_get("/api/ac/pacchetto", protetta(pacchetto))
+    app.router.add_post("/api/ac/sessione", protetta(sessione))
+    app.router.add_post("/api/ac/pulizia", protetta(pulizia))
     app.router.add_post("/api/ac/codice", protetta(codice))
