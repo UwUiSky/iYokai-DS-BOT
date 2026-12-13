@@ -131,7 +131,7 @@ typedef enum { LowImportance, MediumImportance, HighImportance } KDPC_IMPORTANCE
 typedef enum { PCIConfiguration = 4 } BUS_DATA_TYPE;
 #define IO_NO_INCREMENT 0
 ULONG HalGetBusDataByOffset(BUS_DATA_TYPE, ULONG, ULONG, PVOID, ULONG, ULONG);
-ULONG READ_PORT_ULONG(PULONG);
+ULONG READ_PORT_ULONG(PULONG); UCHAR READ_PORT_UCHAR(PUCHAR);
 KAFFINITY KeSetSystemAffinityThreadEx(KAFFINITY); void KeRevertToUserAffinityThreadEx(KAFFINITY);
 void KeInitializeDpc(PKDPC, PKDEFERRED_ROUTINE, PVOID); NTSTATUS KeSetTargetProcessorDpcEx(PKDPC, PROCESSOR_NUMBER*);
 void KeSetImportanceDpc(PKDPC, KDPC_IMPORTANCE); BOOLEAN KeInsertQueueDpc(PKDPC, PVOID, PVOID); void KeFlushQueuedDpcs(void);

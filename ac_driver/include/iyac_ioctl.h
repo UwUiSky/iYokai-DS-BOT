@@ -354,6 +354,10 @@ typedef struct _IYAC_PROBE_OUT {
 #define IYAC_SMM_PERFCTR_BUSY     0x0020u  /* AMD: contatore già usato da altri, non toccato */
 #define IYAC_SMM_PCI_VALID        0x0040u  /* host bridge e LPC letti (Intel) */
 #define IYAC_SMM_SMI_EN_VALID     0x0080u  /* SMI_EN letto dallo spazio ACPI */
+#define IYAC_SMM_PMT_VALID        0x0200u  /* timer ACPI (base dalla FADT) letto insieme al TSC: seconda sorgente di tempo */
+#define IYAC_SMM_APERF_VALID      0x0400u  /* APERF/MPERF letti sul core 0 nella stessa finestra (CPUID.6:ECX[0]) */
+#define IYAC_SMM_KBC_VALID        0x0800u  /* stato della porta 0x64 letto (la 0x60 non si legge: toglierebbe un tasto dal buffer) */
+#define IYAC_SMM_ACPI_BASE_FADT   0x0100u  /* la base ACPI del chipset coincide con PM1a_EVT_BLK della FADT: solo allora si leggono le porte */
 
 /* Bit di IYAC_SMM_OUT.MsrValid: un bit per MSR letto davvero. */
 #define IYAC_SMM_MSR_BOOTGUARD    0x0001u  /* 0x13A */
@@ -386,6 +390,13 @@ typedef struct _IYAC_SMM_OUT {
     ULONG PmBase;                  /* base I/O dell'ACPI (LPC 0x40), 0 se non letta */
     ULONG SmiEn;                   /* PMBASE+0x30 */
     ULONG SmiSts;                  /* PMBASE+0x34 */
+    ULONG PmtBlock;                /* PM_TMR_BLK dalla FADT (porta I/O), 0 se non c'è */
+    ULONG PmtTicks;                /* tick del timer ACPI (3,579545 MHz) nella finestra */
+    ULONG KbcStatus;               /* byte letto dalla porta 0x64 (0xFF = nessun controller) */
+    ULONG WindowUs;                /* durata attesa della finestra in microsecondi */
+    IYAC_U64 WindowTsc;            /* tick del TSC nella stessa finestra */
+    IYAC_U64 Aperf;                /* differenza APERF nella finestra */
+    IYAC_U64 Mperf;                /* differenza MPERF nella finestra */
 } IYAC_SMM_OUT;
 
 /* Ingresso della misura: durata e soglia in microsecondi (0 = valori di serie). Reserved deve essere 0. */
@@ -452,7 +463,7 @@ IYAC_STATIC_ASSERT(sizeof(IYAC_PCIEXT_IN) == 8 + 3 * 4, pciext_in);
 IYAC_STATIC_ASSERT(sizeof(IYAC_PCIEXT_OUT) == 8 + 5 * 4 + IYAC_PCI_EXT_BYTES, pciext_out);
 IYAC_STATIC_ASSERT(sizeof(IYAC_PROBE_IN) == 8 + 4 * 4, probe_in);
 IYAC_STATIC_ASSERT(sizeof(IYAC_PROBE_OUT) == 8 + 7 * 4 + 4 * IYAC_PROBE_BAR_WORDS, probe_out);
-IYAC_STATIC_ASSERT(sizeof(IYAC_SMM_OUT) == 8 + 5 * 4 + 8 * IYAC_SMM_CORES_MAX + 7 * 8 + 7 * 4, smm_out);
+IYAC_STATIC_ASSERT(sizeof(IYAC_SMM_OUT) == 8 + 5 * 4 + 8 * IYAC_SMM_CORES_MAX + 7 * 8 + 7 * 4 + 4 * 4 + 3 * 8, smm_out);
 IYAC_STATIC_ASSERT(sizeof(IYAC_SMM_SAMPLE_IN) == 8 + 3 * 4, smm_sample_in);
 IYAC_STATIC_ASSERT(sizeof(IYAC_SMM_GAP) == 8, smm_gap);
 IYAC_STATIC_ASSERT(sizeof(IYAC_SMM_CORE_GAPS) == 12 + 8 * IYAC_SMM_GAPS_MAX, smm_core_gaps);

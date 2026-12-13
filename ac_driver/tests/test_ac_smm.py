@@ -223,7 +223,7 @@ def test_le_scritture_di_msr_sono_solo_il_contatore_amd_e_solo_se_libero():
 def test_le_porte_si_leggono_solo_nello_spazio_acpi_e_mai_si_scrivono():
     testo = ct.senza_commenti(SMM_DRV)
     assert "WRITE_PORT" not in testo and "HalSetBusData" not in testo
-    assert len(re.findall(r"READ_PORT_ULONG\(", testo)) == 2     # SMI_EN e SMI_STS
+    assert len(re.findall(r"READ_PORT_ULONG\(", testo)) == 4     # SMI_EN, SMI_STS e il timer ACPI (prima e dopo la finestra)
     chip = ct.corpo_funzione(SMM_DRV, "IyacReadIntelChipset")
     assert "IyacIsIntelFunction(31, 0)" in chip and "base >= 0x100u && base <= 0xFF00u" in chip
     assert "0x8086" in SMM_DRV

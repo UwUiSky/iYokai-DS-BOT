@@ -71,6 +71,8 @@ void IyacHexEncode(const BYTE *bytes, size_t count, char *out); /* out: 2*count+
 
 /* ---- cripto.c: impronte e firma del rapporto ---- */
 BOOL IyacSha256(const void *data, size_t len, BYTE digest[32]);
+/* tpm.c: TPM presente e log TCG dall'avvio (lunghezza e SHA-256) via TBS, sola lettura. */
+void IyacTpmLeggi(BOOL *presente, BOOL *letto, UINT32 *lunghezza, BYTE digest[32]);
 
 typedef struct _IYAC_FIRMA {
     NCRYPT_PROV_HANDLE provider;
@@ -187,6 +189,8 @@ BOOL IyacSondeAccese(void);
 
 /* Scrive "pcie" e "sonde" nel rapporto; i nomi dei segnali globali vanno in segnali[] (stringhe fisse). */
 void IyacPcieScrivi(IYAC_JSON *j, IYAC_DRIVER *d, const char **segnali, int *nSegnali, int maxSegnali);
+/* Un giro del campionatore: una domanda a caso a tempi casuali (solo con le sonde accese, a torneo aperto). */
+void IyacPcieCampiona(IYAC_DRIVER *d);
 
 /* ---- smm.c: tracce della SMM e del firmware (D187) ---- */
 #define IYAC_SMM_SEGNALI_MAX 40
