@@ -2,7 +2,7 @@
 
 Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehlsbaum. Namen und Beschreibungen sind die, die Discord im Client in dieser Sprache zeigt. Nicht von Hand ändern: nach jeder Änderung an den Befehlen neu erzeugen.
 
-**Gesamt: 1240 Befehle in 63 Gruppen.**
+**Gesamt: 1238 Befehle in 63 Gruppen.**
 
 ## admin-ki
 
@@ -1126,35 +1126,33 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 - **`/owner modul laden`** — Lädt eine Erweiterung.
 - **`/owner modul neuladen`** — Lädt eine Erweiterung neu.
 - **`/owner netzwerk`** — Sperrt Server, die fehlerhaft melden.
-- **`/owner nsfw entsperren`** — Eine Person im NSFW-Bot entsperren (Grund Pflicht, protokolliert).
-- **`/owner nsfw korrigieren`** — Das angegebene Geburtsdatum korrigieren (Nachweis im Grund, protokolliert).
-- **`/owner nsfw status`** — Status der Altersangabe einer Person.
+- **`/owner nsfw`** — Alter im NSFW-Bot: Status, Entsperren, Korrektur
 - **`/owner premium abonnements`** — Aktive Abonnements eines Servers.
-- **`/owner premium erlaubnisliste-entfernen`** — Entfernt einen Server von der Premium-Erlaubnisliste.
-- **`/owner premium erlaubnisliste-hinzufügen`** — Fügt einen Server der Premium-Erlaubnisliste hinzu.
-- **`/owner premium erlaubnisliste-zeigen`** — Listet die Server der Premium-Erlaubnisliste auf.
-- **`/owner premium gewähren`** — Gewährt einem Server Premium oder erstellt einen einlösbaren Code.
-- **`/owner premium liste`** — Zeigt den Premium-Status aller Module.
+- **`/owner premium erlaubnisliste-entfernen`** — Von der Whitelist entfernen
+- **`/owner premium erlaubnisliste-hinzufügen`** — Zur Whitelist hinzufügen
+- **`/owner premium erlaubnisliste-zeigen`** — Whitelist anzeigen
+- **`/owner premium gewähren`** — Premium geben oder Code erstellen
+- **`/owner premium liste`** — Premium der Module
 - **`/owner premium panel`** — Panel der Premium-Module.
-- **`/owner premium plan`** — Pläne: Limits, Preise, Rabatte, vergebene Stufen.
+- **`/owner premium plan`** — Limits, Preise, Rabatte
 - **`/owner premium umschalten`** — Macht ein Modul premium oder nicht.
-- **`/owner premium widerrufen`** — Widerruft das Abonnement eines Moduls.
-- **`/owner premium zustand-alle`** — Premium-Status aller Server des Bots.
+- **`/owner premium widerrufen`** — Abo widerrufen
+- **`/owner premium zustand-alle`** — Premium aller Server
 - **`/owner sperrliste nutzer-entfernen`** — Entfernt einen Nutzer.
 - **`/owner sperrliste nutzer-hinzufügen`** — Sperrt einen Nutzer für den Bot.
 - **`/owner sperrliste nutzer-liste`** — Gesperrte Nutzer.
 - **`/owner sperrliste server-entfernen`** — Entfernt einen Server.
 - **`/owner sperrliste server-hinzufügen`** — Sperrt einen Server (der Bot verlässt ihn).
 - **`/owner sperrliste server-liste`** — Gesperrte Server.
-- **`/owner system anfragen-kanal`** — Legt den Anfragekanal fest.
+- **`/owner system anfragen-kanal`** — Anfragen-Kanal festlegen
 - **`/owner system ankündigen`** — Sendet eine Ansage an alle Server.
 - **`/owner system eval`** — Führt Python-Code aus.
-- **`/owner system fall-code`** — Wem ein Fallcode gehört (Datenlöschung).
+- **`/owner system fall-code`** — Wem ein Fallcode gehört
 - **`/owner system gilde-verlassen`** — Der Bot verlässt einen Server.
-- **`/owner system globale-antworten`** — Globale Autoantworten (höchstens 20).
-- **`/owner system konto-signale`** — IP und Geräte-Fingerabdruck einer Person.
-- **`/owner system netzwerk-bann`** — Globaler Bann im iYokai-Netzwerk (mit Bestätigung).
-- **`/owner system notfallschlüssel`** — Notfallschlüssel, um die Kontrolle zurückzugewinnen.
+- **`/owner system globale-antworten`** — Globale Antworten (max. 20)
+- **`/owner system konto-signale`** — IP und Fingerabdruck einer Person
+- **`/owner system netzwerk-bann`** — Netzwerk-Bann (mit Bestätigung)
+- **`/owner system notfallschlüssel`** — Notfallschlüssel
 - **`/owner system shell`** — Führt einen Shell-Befehl aus.
 - **`/owner system speicherstatus`** — RAM-Verbrauch des Prozesses.
 - **`/owner system stats`** — Globale Bot-Statistiken.
