@@ -16,6 +16,7 @@ import pytest
 from core import ac_rapporto_logic as R
 from core import ac_rischio_logic as K
 from core import iyokai_ac_servizio as S
+from tests.support.ac_firma_finta import firmato
 from tests.test_ac_rapporto import H, _abi1, _abi2
 from tests.test_iyokai_ac import AMB, PULITO, _pronto, _v, repo  # noqa: F401
 
@@ -147,7 +148,7 @@ async def test_il_punteggio_finisce_nella_riga_del_verdetto_e_nessuno_viene_bann
     m = await _in_corso(repo)
     r = _pulito()
     r["segnali"] = ["dispositivo_dma_noto", "hvci_spento"]
-    esito = await S.registra_rapporto(11, {"match": m["id"], "rapporto": r}, AMB)
+    esito = await S.registra_rapporto(11, await firmato(m["id"], r), AMB)
     assert esito["rischio"].punteggio == 65 and esito["rischio"].livello == "avviso"
     riga = (await repo.verdetti_match(m["id"]))[0]
     assert riga["rischio"] == 65 and riga["livello_rischio"] == "avviso"
@@ -159,7 +160,7 @@ async def test_una_sola_persona_non_puo_riempire_il_profilo(repo):  # noqa: F811
     """Tanti rapporti puliti della stessa persona contano una volta: un BIOS modificato non diventa «normale» da solo."""
     m = await _in_corso(repo)
     for _ in range(K.PROFILO_MIN_CAMPIONI):
-        await S.registra_rapporto(11, {"match": m["id"], "rapporto": _pulito()}, AMB)
+        await S.registra_rapporto(11, await firmato(m["id"], _pulito()), AMB)
     varianti = await repo.varianti_profilo(K.chiave_profilo(_pulito()))
     assert len(varianti) == 1 and varianti[0]["campioni"] == 1
     assert K.profilo_di_riferimento(varianti) is None
@@ -167,7 +168,7 @@ async def test_una_sola_persona_non_puo_riempire_il_profilo(repo):  # noqa: F811
 
 async def test_il_profilo_si_riempie_con_persone_diverse_e_poi_segnala_la_differenza(repo):  # noqa: F811
     m = await _in_corso(repo)
-    await S.registra_rapporto(11, {"match": m["id"], "rapporto": _pulito()}, AMB)
+    await S.registra_rapporto(11, await firmato(m["id"], _pulito()), AMB)
     chiave = K.chiave_profilo(_pulito())
     contenuto, variante = K.variante_profilo(_pulito())
     for persona in range(1000, 1000 + K.PROFILO_MIN_CAMPIONI - 1):  # altre persone con la stessa scheda, già pulite
@@ -176,7 +177,7 @@ async def test_il_profilo_si_riempie_con_persone_diverse_e_poi_segnala_la_differ
     assert len(varianti) == 1 and varianti[0]["campioni"] == K.PROFILO_MIN_CAMPIONI
     cambiato = _pulito()
     cambiato["smm"]["registri"]["smrr_mask"] = 0
-    esito = await S.registra_rapporto(11, {"match": m["id"], "rapporto": cambiato}, AMB)
+    esito = await S.registra_rapporto(11, await firmato(m["id"], cambiato), AMB)
     assert [s.nome for s in esito["rischio"].segnali] == ["profilo_registri_diversi"]
     assert (await repo.varianti_profilo(chiave))[0]["campioni"] == K.PROFILO_MIN_CAMPIONI  # il rapporto diverso non insegna
 
@@ -185,7 +186,7 @@ async def test_un_rapporto_con_segnali_non_tocca_i_profili(repo):  # noqa: F811
     m = await _in_corso(repo)
     r = _pulito()
     r["segnali"] = ["secure_boot_spento"]
-    await S.registra_rapporto(11, {"match": m["id"], "rapporto": r}, AMB)
+    await S.registra_rapporto(11, await firmato(m["id"], r), AMB)
     assert await repo.varianti_profilo(K.chiave_profilo(r)) == []
 
 

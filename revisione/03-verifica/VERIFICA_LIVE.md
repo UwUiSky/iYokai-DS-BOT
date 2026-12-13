@@ -2151,3 +2151,5 @@ ai minori, due account di prova (uno che dichiara di essere maggiorenne, uno min
   impostata da un account senza dichiarazione non pubblica e sparisce dopo 5 giri.
 - [ ] `NS1` dati — `/miei-dati`: «Scarica» contiene `nsfw_eta` con la data. Dopo la cancellazione dei dati di un account
   bloccato resta solo la riga di blocco, senza data; di un account maggiorenne non resta nulla.
+
+- [ ] `AC-FIRMA` — rapporto firmato (AC3, #179). Serve il servizio vero su Windows. (1) Il Desktop chiede `GET /api/ac/nonce`, lo dà a `RAPPORTO <nonce>` e manda `risposta`: l'esito è `pulito` e il rischio compare nello storico se sale. (2) Rimanda la stessa risposta: `non_firmato` con motivo `nonce`. (3) Cambia un carattere del testo: motivo `firma`. (4) Un secondo account con la stessa chiave del PC: motivo `chiave`. (5) Lo staff riceve un solo avviso per match e il punteggio non cambia.

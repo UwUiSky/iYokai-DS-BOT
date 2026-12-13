@@ -11,6 +11,7 @@ Dipende da: core/iyokai_ac_logic.py, core/repositories/tornei_repo.py
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -19,6 +20,7 @@ import time
 import aiohttp
 import discord
 
+from core import ac_firma_logic as firma
 from core import ac_registrazioni_servizio as registrazioni
 from core import ac_rischio_logic as rischio
 from core import ac_varianti_logic as varianti
@@ -275,7 +277,7 @@ async def chiudi_match(match_id: int, guild_id: int):
 
 
 # ---------------------------------------------------------------- verdetto
-async def registra_verdetto(user_id: int, dati: object, ambiente=None) -> dict:
+async def registra_verdetto(user_id: int, dati: object, ambiente=None, *, controlla_varianti: bool = True) -> dict:
     """
     Il verdetto dal programma. Rifiutato (e NIENTE si salva) se: il match non è in corso, la persona non è tra i giocatori,
     il consenso non c'è o è stato revocato o ha una versione vecchia. Se sospetto e c'è il consenso all'invio, mette in coda la segnalazione.
@@ -290,7 +292,8 @@ async def registra_verdetto(user_id: int, dati: object, ambiente=None) -> dict:
     consenso = await repo.ultimo_consenso(user_id, torneo["id"], logica.MODULO_ANTICHEAT)
     if not logica.consenso_valido(consenso, torneo["versione_informativa"]):
         raise ErroreAC("ac_consenso_mancante")
-    varianti.controlla(variante_del_rapporto(verdetto.rapporto), await repo.varianti_torneo(torneo["id"]))  # D172
+    if controlla_varianti:
+        varianti.controlla(variante_del_rapporto(verdetto.rapporto), await repo.varianti_torneo(torneo["id"]))  # D172
     riga = await repo.salva_verdetto(match_id=match["id"], user_id=user_id, segnali=list(verdetto.segnali), esito=verdetto.esito,
                                      versione_client=verdetto.versione_client,
                                      rapporto=None if verdetto.rapporto is None else verdetto.rapporto.dati,
@@ -337,21 +340,58 @@ async def leggi_corpo_rapporto(request) -> dict | None:
     return dati if isinstance(dati, dict) else None
 
 
+async def emetti_nonce(user_id: int) -> dict:
+    """Un nonce nuovo per il prossimo rapporto: 64 esadecimali, monouso, scade in 10 minuti. Se ne tengono al massimo 10 aperti per persona."""
+    nonce = firma.nuovo_nonce()
+    await repo.emetti_nonce(user_id, hashlib.sha256(nonce.encode("ascii")).hexdigest(), firma.NONCE_SCADE_SECONDI, firma.MAX_NONCE_APERTI)
+    return {"nonce": nonce, "scade_tra": firma.NONCE_SCADE_SECONDI}
+
+
+async def _controlla_firma(user_id: int, risposta: object) -> dict:
+    """Il rapporto dentro la risposta firmata, oppure `ErroreFirma`: firma sul testo grezzo, nonce monouso, chiave del PC. Ordine: dal più economico."""
+    letto = firma.leggi_risposta(risposta)
+    impronta = hashlib.sha256(letto.rapporto["nonce"].encode("ascii")).hexdigest()
+    if not await repo.consuma_nonce(user_id, impronta):
+        raise firma.ErroreFirma("nonce")
+    if await repo.registra_chiave_pc(user_id, letto.chiave, letto.tpm, firma.MAX_CHIAVI_PER_PERSONA) != "ok":
+        raise firma.ErroreFirma("chiave")
+    return letto.rapporto
+
+
 async def registra_rapporto(user_id: int, dati: dict, ambiente=None) -> dict:
     """
-    Il rapporto ABI 1 o 2 dal programma, con le stesse regole del verdetto (match in corso, persona tra i giocatori, consenso valido).
-    I segnali e l'esito li decide il server dal rapporto, non il client: qui si salva il rapporto ripulito.
-    `da_avvisare`: il livello di rischio è salito rispetto ai rapporti già ricevuti per quel match. Nessun ban automatico (D164).
+    Il rapporto dal programma: `risposta` è la risposta `RAPPORTO` del servizio, a 4 righe, tale e quale (la firma vale sul testo grezzo).
+    Stesse regole del verdetto (match in corso, persona tra i giocatori, consenso valido). Un rapporto senza firma valida, con nonce
+    scaduto o già usato o con la chiave di un altro PC NON entra nel punteggio: si salva il verdetto vuoto con il segnale
+    `rapporto_non_firmato` (e il motivo) per lo staff. I segnali e l'esito li decide il server dal rapporto. Nessun ban automatico (D164).
+    `da_avvisare`: il livello di rischio è salito rispetto ai rapporti già ricevuti per quel match.
     L'esito porta anche `mancanti` (sezioni ABI 2 assenti) e `scartati` (campi sconosciuti tolti).
     """
-    if not isinstance(dati, dict) or dati.get("rapporto") is None:
+    if not isinstance(dati, dict):
         raise ErroreAC("ac_rapporto_non_valido")
-    esito = await registra_verdetto(user_id, {"match": dati.get("match"), "segnali": [], "versione_client": dati.get("versione_client", ""),
-                                              "rapporto": dati["rapporto"]}, ambiente)
+    motivo, rapporto = None, None
+    if dati.get("risposta") is not None:
+        try:
+            rapporto = await _controlla_firma(user_id, dati["risposta"])
+        except firma.ErroreFirma as errore:
+            motivo = errore.motivo
+    elif dati.get("rapporto") is not None:
+        motivo = "formato"  # il vecchio invio del JSON già letto: niente testo grezzo, niente firma
+    else:
+        raise ErroreAC("ac_rapporto_non_valido")
+    base = {"match": dati.get("match"), "segnali": [], "versione_client": dati.get("versione_client", "")}
+    if motivo is not None:
+        esito = await registra_verdetto(user_id, base, ambiente, controlla_varianti=False)
+        await repo.salva_non_firmato(esito["verdetto"]["id"], motivo)
+        prima_volta = await repo.non_firmati_precedenti(esito["match"]["id"], user_id, esito["verdetto"]["id"]) == 0
+        esito.update(rischio=None, da_avvisare=prima_volta, non_firmato=motivo, esito="non_firmato")
+        return esito
+    esito = await registra_verdetto(user_id, base | {"rapporto": rapporto}, ambiente)
     verdetto_id = esito["verdetto"]["id"]
     precedente = await repo.rischio_precedente(esito["match"]["id"], user_id, verdetto_id)
     esito["rischio"] = await _valuta_rischio(verdetto_id, esito["rapporto"], user_id)
     esito["da_avvisare"] = rischio.da_avvisare(esito["rischio"].livello, precedente)  # mai un ban: solo un avviso a chi decide
+    esito["non_firmato"] = None
     return esito
 
 

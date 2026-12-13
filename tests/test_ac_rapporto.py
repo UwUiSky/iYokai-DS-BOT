@@ -13,6 +13,8 @@ from core import ac_rapporto_logic as R
 from core import iyokai_ac_logic as L
 from core import iyokai_ac_servizio as S
 from core.iyokai_ac_logic import ErroreAC
+from tests.support.ac_firma_finta import firmato
+from tests.test_desktop_api import ME
 from tests.test_iyokai_ac import AMB, PULITO, _pronto, _v, repo  # noqa: F401 - fixture e aiuti del blocco AC
 
 NONCE = "ab" * 32
@@ -166,12 +168,12 @@ async def test_registra_rapporto_dice_cosa_manca_e_cosa_e_stato_scartato(repo): 
     r = _abi2()
     del r["smm"]
     r["extra"] = 1
-    esito = await S.registra_rapporto(11, {"match": m["id"], "versione_client": "1.0", "rapporto": r}, AMB)
+    esito = await S.registra_rapporto(11, await firmato(m["id"], r, versione_client="1.0"), AMB)
     assert esito["mancanti"] == ("smm",) and esito["scartati"] == 1
     with pytest.raises(ErroreAC):  # senza rapporto non è una richiesta di rapporto
         await S.registra_rapporto(11, {"match": m["id"]}, AMB)
     with pytest.raises(ErroreAC) as e:  # un estraneo al match
-        await S.registra_rapporto(99, {"match": m["id"], "rapporto": _abi2()}, AMB)
+        await S.registra_rapporto(99, await firmato(m["id"], _abi2(), utente=99), AMB)
     assert e.value.chiave == "ac_match_non_attivo"
 
 
@@ -184,9 +186,9 @@ async def test_la_rotta_rapporto_salva_rifiuta_il_guasto_e_il_corpo_enorme(ac): 
     await _consenso(ac)
     m = await _match_in_corso(ac)
     await S.inizia_match(m["id"], G_API)
-    r = await _post(ac, "/api/ac/rapporto", {"match": m["id"], "rapporto": {**_abi2(), "extra": 1}})
+    r = await _post(ac, "/api/ac/rapporto", await firmato(m["id"], {**_abi2(), "extra": 1}, utente=ME))
     assert r.status == 200 and await r.json() == {"esito": "pulito", "abi": 2, "mancanti": [], "scartati": 1}
-    r = await _post(ac, "/api/ac/rapporto", {"match": m["id"], "rapporto": {"versione": 1}})
+    r = await _post(ac, "/api/ac/rapporto", await firmato(m["id"], {"versione": 1}, utente=ME))
     assert r.status == 400 and (await r.json())["errore"] == "ac_rapporto_non_valido"
     grande = await ac.client.post("/api/ac/rapporto", data=b"{" + b" " * (R.MAX_BYTE_RAPPORTO + 10000) + b"}", headers=_auth(ac))
     assert grande.status == 413
