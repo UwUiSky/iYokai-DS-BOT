@@ -9367,5 +9367,8 @@
   "voce_ev_buongiorno_nome_2": "{nome},早上好,祝你有美好的一天!",
   "voce_ev_buongiorno_tutti": "大家早上好!祝今天愉快。",
   "voce_ev_buongiorno_manca": "\n早安还需要选择频道和时间(UTC)。",
-  "voce_ev_buongiorno_dove": "\n早安:{canale},{ora}:00 UTC。"
+  "voce_ev_buongiorno_dove": "\n早安:{canale},{ora}:00 UTC。",
+  "ai_voce_niente_da_leggere": "这条消息没有可朗读的文字。",
+  "voce_ev_nome_dungeon": "地牢旁白",
+  "voce_ev_nome_boss": "首领旁白"
 }

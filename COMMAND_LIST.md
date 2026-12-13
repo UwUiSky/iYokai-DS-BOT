@@ -1,8 +1,8 @@
 # Elenco comandi — iYokai
 
-Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-13 06:16 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
+Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-13 06:21 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
 
-**Totale: 1238 comandi in 62 categorie.**
+**Totale: 1239 comandi in 62 categorie.**
 
 ## Admin: AI
 
@@ -703,6 +703,7 @@ Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-13 06:
 
 - **`/Citazione come immagine`** — Menu «App» (tasto destro)
 - **`/Controlla i link`** — Menu «App» (tasto destro)
+- **`/Leggi ad alta voce`** — Menu «App» (tasto destro)
 - **`/Meme da questa immagine`** — Menu «App» (tasto destro)
 - **`/Profilo`** — Menu «App» (tasto destro)
 - **`/Ricordamelo`** — Menu «App» (tasto destro)

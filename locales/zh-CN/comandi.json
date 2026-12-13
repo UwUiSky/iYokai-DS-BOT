@@ -4786,7 +4786,9 @@
   "admin-ai voce imposta:evento": "语音播报内容",
   "admin-ai voce imposta:acceso": "是:播报(默认关闭)",
   "admin-ai voce imposta:canale": "早安频道",
-  "admin-ai voce imposta:ora": "早安时间(UTC)"
+  "admin-ai voce imposta:ora": "早安时间(UTC)",
+  "ai scrivi:a_voce": "是:同时私信语音",
+  "assistente:a_voce": "是:同时私信语音"
  },
  "menu": {
   "Apri ticket": "开启工单",
@@ -4810,7 +4812,8 @@
   "Stato rete iYokai": "iYokai网络状态",
   "Testo pulito": "纯文本",
   "Traduci": "翻译",
-  "Trascrivi vocale": "转写语音"
+  "Trascrivi vocale": "转写语音",
+  "Leggi ad alta voce": "朗读"
  },
  "opzioni": {
   "a": "发给",
@@ -5674,7 +5677,8 @@
   "punti_giocatore": "玩家得分",
   "microfono": "麦克风",
   "revisione_giorni": "审查天数",
-  "orario": "时间"
+  "orario": "时间",
+  "a_voce": "语音"
  },
  "scelte": {
   "inglese": "英语",
@@ -6551,6 +6555,8 @@
   "Benvenuto": "欢迎",
   "Livelli": "等级",
   "Giveaway": "抽奖",
-  "Buongiorno": "早安"
+  "Buongiorno": "早安",
+  "Dungeon": "地牢",
+  "Boss": "首领"
  }
 }

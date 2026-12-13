@@ -22,6 +22,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from cogs.ai._comune import NESSUNA_MENZIONE, chiedi, registra_modulo_ai, taglia
+from core.voce_eventi_logic import lancia_evento_vocale
 from core.moderation_shadowban import add_roles_se_libero
 from core import boss_logic as logica
 from core.ai_servizio import RichiestaAI
@@ -289,6 +290,8 @@ async def avvia_evento(
         await ai_gioco_repo.boss_chiudi(ev_id, "fuggito")
         return None, "ai_boss_canale_non_scrivibile"
     await ai_gioco_repo.boss_imposta_messaggio(ev_id, messaggio.id)
+    # Racconto a voce (facoltativo, per server): nome e aspetto vengono dalla libreria dei mostri o dalla rete.
+    lancia_evento_vocale(guild.id, "boss", canale, [], lingua, testo=f"{mostro.nome}. {mostro.aspetto}")
     return ev_id, ""
 
 

@@ -48,7 +48,7 @@ def test_codice_lingua_dal_locale():
 def test_ogni_evento_ha_frasi_in_tutte_le_lingue():
     for lingua in ("it", "en-US", "de", "es-ES", "fr", "ja", "ko", "ru", "uk", "zh-CN"):
         for e in ev.EVENTI:
-            if e == "saluti":
+            if e == "saluti" or e in ev.NARRATI:
                 continue
             for chiave in (f"voce_ev_{e}_nome_1", f"voce_ev_{e}_nome_2", f"voce_ev_{e}_tutti"):
                 testo = t(chiave, lingua, nome="Anna", livello=3)
@@ -359,3 +359,151 @@ async def test_comando_imposta_canale_e_ora_del_buongiorno(repo):
     c = await repo.config(G + 11)
     assert (c.canale_buongiorno, c.ora_buongiorno, c.evento_acceso("buongiorno")) == (4242, 9, False)  # voce ancora spenta
     assert "buongiorno" in c.eventi
+
+
+# ------------------------------------------------------------ voce 4: annunci dello staff (gia' coperti da /admin-ai voce parla)
+async def test_annuncio_dello_staff_e_un_vocale_con_traduzione_per_ognuno(repo, monkeypatch):
+    parla = AsyncMock(return_value=True)
+    monkeypatch.setattr(voce, "parla", parla)
+    monkeypatch.setattr(voce, "controlla_testo", AsyncMock(return_value=None))
+    import discord
+    canale = MagicMock(spec=discord.TextChannel)
+    i = fake_interaction()
+    i.guild_id = G + 12
+    await voce.AiVoceCog.voce_parla.callback(_cog(), i, "Stasera torneo alle nove", canale)
+    assert parla.await_args.args[2:4] == ("Stasera torneo alle nove", "ANNOUNCEMENT")
+    assert "aivc:tl" in {b.custom_id for b in voce.VocaleView().children}   # «Nella mia lingua»: traduzione per ognuno
+
+
+# ------------------------------------------------------------ voce 5: AI a voce
+def test_limite_per_utente_condiviso():
+    r = {}
+    assert voce.limite_utente(r, 1) is None
+    assert voce.limite_utente(r, 1) is not None          # troppo presto
+    assert voce.limite_utente(r, 2) is None              # un'altra persona
+
+
+async def test_vocale_in_privato_mai_nel_canale(repo, monkeypatch):
+    import discord
+    parla = AsyncMock(return_value=True)
+    monkeypatch.setattr(voce, "parla", parla)
+    imposta_servizio_voce(ServizioVoce(MotoreFinto(), None))
+    bot = MagicMock()
+    bot.get_cog.return_value = None
+    voce._RECENTI_APP.clear()
+    utente = MagicMock(id=71)
+    dm = MagicMock()
+    utente.create_dm = AsyncMock(return_value=dm)
+    await repo.imposta(G + 13, attiva=True)
+    msg = await voce.vocale_in_privato(bot, utente, "Ciao a tutti, questa e' la risposta", guild_id=G + 13, lingua_ui="it")
+    assert parla.await_args.args[1] is dm and "privato" in msg
+    # troppo presto
+    assert await voce.vocale_in_privato(bot, utente, "Ciao a tutti, ancora", guild_id=G + 13, lingua_ui="it") == voce.t("ai_voce_aspetta_secondi", "it", secondi=30)
+    # messaggi privati chiusi
+    voce._RECENTI_APP.clear()
+    utente.create_dm = AsyncMock(side_effect=discord.HTTPException(MagicMock(status=403, reason="x"), "chiusi"))
+    assert await voce.vocale_in_privato(bot, utente, "Ciao a tutti, di nuovo", guild_id=G + 13, lingua_ui="it") == voce.t("ai_voce_dm_chiuso", "it")
+
+
+async def test_vocale_in_privato_rispetta_voce_spenta_e_lingua(repo, monkeypatch):
+    parla = AsyncMock(return_value=True)
+    monkeypatch.setattr(voce, "parla", parla)
+    imposta_servizio_voce(ServizioVoce(MotoreFinto(), None))
+    bot = MagicMock()
+    bot.get_cog.return_value = None
+    voce._RECENTI_APP.clear()
+    utente = MagicMock(id=72)
+    utente.create_dm = AsyncMock()
+    # voce spenta nel server
+    assert await voce.vocale_in_privato(bot, utente, "Ciao a tutti", guild_id=G + 14, lingua_ui="it") == voce.t("ai_voce_la_voce_di_yokai_non_e_accesa_in", "it")
+    # fuori da un server: nessun controllo del server, ma una lingua senza voce resta solo testo
+    assert await voce.vocale_in_privato(bot, utente, "Hello everyone this is the English answer", guild_id=None, lingua_ui="it") == voce.t(voce.SPENTA, "it")
+    parla.assert_not_awaited()
+
+
+async def test_leggi_ad_alta_voce_taglia_filtra_e_manda_nei_privati(repo, monkeypatch):
+    invio = AsyncMock(return_value="fatto")
+    monkeypatch.setattr(voce, "vocale_in_privato", invio)
+    monkeypatch.setattr(voce, "controlla_testo", AsyncMock(return_value=None))
+    i = fake_interaction()
+    i.guild_id = G + 15
+    lungo = ("Una frase lunga. " * 40)
+    await voce.leggi_ad_alta_voce(i, MagicMock(content=lungo, embeds=[]))
+    assert len(invio.await_args.args[2]) <= voce.MAX_TESTO and invio.await_args.kwargs["guild_id"] == G + 15
+    # senza testo
+    i2 = fake_interaction()
+    await voce.leggi_ad_alta_voce(i2, MagicMock(content="", embeds=[]))
+    assert i2.response.send_message.await_count == 1 and invio.await_count == 1
+    # parola vietata del server: si ferma prima della voce
+    monkeypatch.setattr(voce, "controlla_testo", AsyncMock(return_value="ai_voce_testo_non_trasformabile"))
+    i3 = fake_interaction()
+    i3.guild_id = G + 15
+    await voce.leggi_ad_alta_voce(i3, MagicMock(content="testo qualsiasi", embeds=[]))
+    assert invio.await_count == 1 and i3.response.send_message.await_count == 1
+
+
+async def test_scrivi_a_voce_manda_anche_il_vocale(monkeypatch):
+    from cogs.ai import summaries
+    invio = AsyncMock(return_value="fatto in privato")
+    monkeypatch.setattr(voce, "vocale_in_privato", invio)
+    risposta = MagicMock(testo="La risposta", da_cache=False)
+    monkeypatch.setattr(summaries, "chiedi", AsyncMock(return_value=(risposta, None)))
+    monkeypatch.setattr(summaries, "embed_risposta", MagicMock(return_value=MagicMock()))
+    cog = summaries.AiRiassuntiCog.__new__(summaries.AiRiassuntiCog)
+    i = fake_interaction()
+    await summaries.AiRiassuntiCog.scrivi.callback(cog, i, "Scrivi una poesia", False, True)
+    assert invio.await_args.args[2] == "La risposta"
+    i2 = fake_interaction()
+    invio.reset_mock()
+    await summaries.AiRiassuntiCog.scrivi.callback(cog, i2, "Scrivi una poesia", False, False)
+    invio.assert_not_awaited()
+
+
+# ------------------------------------------------------------ dungeon e boss raccontati
+def test_dungeon_e_boss_dicono_il_testo_della_libreria_con_audio_fisso():
+    assert ev.frase_evento("dungeon", "it", [], testo="La porta si apre.") == ("La porta si apre.", True)
+    assert ev.frase_evento("boss", "en-US", [], testo="Gashadokuro. Un teschio.") == ("Gashadokuro. Un teschio.", True)
+
+
+async def test_stanza_del_dungeon_lancia_il_racconto(monkeypatch):
+    from cogs.ai import dungeon
+    lancio = MagicMock()
+    monkeypatch.setattr(dungeon, "lancia_evento_vocale", lancio)
+    messaggio = MagicMock()
+    messaggio.edit = AsyncMock()
+    monkeypatch.setattr(dungeon, "_messaggio", AsyncMock(return_value=messaggio))
+    monkeypatch.setattr(dungeon, "embed_stanza", MagicMock(return_value=MagicMock()))
+    monkeypatch.setattr(dungeon, "lingua_risposta", AsyncMock(return_value="it"))
+    nodo = MagicMock(testo="Una porta antica.", finale=True, scelte=())
+    p = MagicMock(guild_id=G + 16)
+    await dungeon._mostra_stanza(MagicMock(), p, MagicMock(), nodo, 2)
+    assert lancio.call_args.args[:2] == (G + 16, "dungeon") and lancio.call_args.kwargs == {"testo": "Una porta antica."}
+
+
+async def test_eventi_narrati_hanno_interruttore_e_pausa(repo, monkeypatch):
+    parla = AsyncMock(return_value=True)
+    monkeypatch.setattr(voce, "parla", parla)
+    imposta_servizio_voce(ServizioVoce(MotoreFinto(), None))
+    await repo.imposta(G + 17, attiva=True)
+    cog = _cog()
+    assert await cog.evento_vocale(G + 17, "dungeon", fake_text_channel(), [], "it", testo="Una porta antica.") is False
+    await repo.imposta_evento(G + 17, "dungeon", True)
+    assert await cog.evento_vocale(G + 17, "dungeon", fake_text_channel(), [], "it", testo="Una porta antica.") is True
+    assert parla.await_args.args[2] == "Una porta antica." and parla.await_args.kwargs["fisso"] is True
+    assert await cog.evento_vocale(G + 17, "dungeon", fake_text_channel(), [], "it", testo="Altra stanza.") is False   # pausa
+
+
+async def test_assistente_dell_app_a_voce_manda_il_vocale_nei_privati(monkeypatch):
+    from cogs.user_app import assistente_app as app
+    invio = AsyncMock(return_value="fatto")
+    monkeypatch.setattr(voce, "vocale_in_privato", invio)
+    monkeypatch.setattr(app, "servizio_ai", lambda: MagicMock(richiedi=AsyncMock(return_value=MagicMock(testo="Usa /promemoria."))))
+    cog = app.AssistenteAppCog.__new__(app.AssistenteAppCog)
+    cog.bot = MagicMock()
+    cog._comandi_e_menu = lambda: ([], [])
+    async def senza_ids():
+        return {}
+    cog._ids = senza_ids
+    i = fake_interaction()
+    await app.AssistenteAppCog.assistente.callback(cog, i, "Come ricordo?", True)
+    assert invio.await_args.args[2] == "Usa /promemoria." and invio.await_args.kwargs["guild_id"] is None

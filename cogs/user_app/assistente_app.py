@@ -58,8 +58,8 @@ class AssistenteAppCog(commands.Cog):
     @app_commands.command(name="assistente", description="Il tuo assistente personale: chiedi come fare una cosa.")
     @app_commands.allowed_installs(guilds=False, users=True)
     @app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
-    @app_commands.describe(domanda="La tua domanda")
-    async def assistente(self, interaction: discord.Interaction, domanda: app_commands.Range[str, 2, 500]) -> None:
+    @app_commands.describe(domanda="La tua domanda", a_voce="Sì: anche un vocale in privato")
+    async def assistente(self, interaction: discord.Interaction, domanda: app_commands.Range[str, 2, 500], a_voce: bool = False) -> None:
         await interaction.response.defer(ephemeral=True)
         comandi, menu = self._comandi_e_menu()
         try:
@@ -75,6 +75,13 @@ class AssistenteAppCog(commands.Cog):
             logger.warning("Assistente dell'app non riuscito.", exc_info=True)
             testo = trova(domanda, comandi, menu, await self._ids()) or VUOTO
         await interaction.followup.send(testo[:2000], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
+        if a_voce:  # accessibilità: anche a voce, solo nei messaggi privati di chi l'ha chiesto
+            from cogs.ai.voce import vocale_in_privato
+
+            await interaction.followup.send(
+                await vocale_in_privato(self.bot, interaction.user, testo, guild_id=None, lingua_ui=await lingua_interazione(interaction)),
+                ephemeral=True, allowed_mentions=NESSUNA_MENZIONE,
+            )
 
 
 async def setup(bot: commands.Bot) -> None:

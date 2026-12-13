@@ -2,7 +2,7 @@
 
 Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehlsbaum. Namen und Beschreibungen sind die, die Discord im Client in dieser Sprache zeigt. Nicht von Hand ändern: nach jeder Änderung an den Befehlen neu erzeugen.
 
-**Gesamt: 1238 Befehle in 63 Gruppen.**
+**Gesamt: 1239 Befehle in 63 Gruppen.**
 
 ## admin-ki
 
@@ -1350,6 +1350,7 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 - **Meme aus diesem Bild**
 - **Profil**
 - **Sprachnachricht transkribieren**
+- **Vorlesen**
 - **Zitat als Bild**
 - **`/antwort benutzen`** — Schreibt eine deiner Schnellantworten als App-Antwort.
 - **`/antwort entfernen`** — Entfernt eine Schnellantwort.

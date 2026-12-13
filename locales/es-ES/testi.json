@@ -9367,5 +9367,8 @@
   "voce_ev_buongiorno_nome_2": "Buenos días {nome}, ¡buen día!",
   "voce_ev_buongiorno_tutti": "¡Buenos días a todos! Que tengáis un buen día.",
   "voce_ev_buongiorno_manca": "\nPara los buenos días elige también canal y hora (UTC).",
-  "voce_ev_buongiorno_dove": "\nBuenos días: {canale} a las {ora}:00 UTC."
+  "voce_ev_buongiorno_dove": "\nBuenos días: {canale} a las {ora}:00 UTC.",
+  "ai_voce_niente_da_leggere": "Este mensaje no tiene texto para leer.",
+  "voce_ev_nome_dungeon": "mazmorras narradas",
+  "voce_ev_nome_boss": "jefes narrados"
 }

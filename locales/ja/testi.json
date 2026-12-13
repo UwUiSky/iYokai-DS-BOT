@@ -9367,5 +9367,8 @@
   "voce_ev_buongiorno_nome_2": "{nome}さん、おはよう。良い一日を!",
   "voce_ev_buongiorno_tutti": "皆さん、おはようございます!良い一日を。",
   "voce_ev_buongiorno_manca": "\nおはようには、チャンネルと時刻(UTC)も選んでください。",
-  "voce_ev_buongiorno_dove": "\nおはよう:{canale}、{ora}:00 UTC。"
+  "voce_ev_buongiorno_dove": "\nおはよう:{canale}、{ora}:00 UTC。",
+  "ai_voce_niente_da_leggere": "このメッセージには読み上げるテキストがありません。",
+  "voce_ev_nome_dungeon": "ダンジョンの語り",
+  "voce_ev_nome_boss": "ボスの語り"
 }

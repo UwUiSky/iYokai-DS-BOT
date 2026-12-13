@@ -2,7 +2,7 @@
 
 Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol real de comandos. Los nombres y las descripciones son los que Discord muestra con el cliente en este idioma. No se edita a mano: se regenera tras cada cambio en los comandos.
 
-**Total: 1238 comandos en 63 grupos.**
+**Total: 1239 comandos en 63 grupos.**
 
 ## admin-ia
 
@@ -1347,6 +1347,7 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 - **Explicar o resumir**
 - **Guardar como respuesta guardada**
 - **Guardar en marcadores**
+- **Leer en voz alta**
 - **Meme de esta imagen**
 - **Perfil**
 - **Recuérdamelo**

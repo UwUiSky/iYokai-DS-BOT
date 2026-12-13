@@ -9367,5 +9367,8 @@
   "voce_ev_buongiorno_nome_2": "Guten Morgen, {nome}, einen schönen Tag!",
   "voce_ev_buongiorno_tutti": "Guten Morgen zusammen! Einen schönen Tag.",
   "voce_ev_buongiorno_manca": "\nWähle für den Morgengruß auch Kanal und Uhrzeit (UTC).",
-  "voce_ev_buongiorno_dove": "\nMorgengruß: {canale} um {ora}:00 UTC."
+  "voce_ev_buongiorno_dove": "\nMorgengruß: {canale} um {ora}:00 UTC.",
+  "ai_voce_niente_da_leggere": "Diese Nachricht hat keinen Text zum Vorlesen.",
+  "voce_ev_nome_dungeon": "erzählte Dungeons",
+  "voce_ev_nome_boss": "erzählte Bosse"
 }

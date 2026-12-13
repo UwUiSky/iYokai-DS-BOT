@@ -4786,7 +4786,9 @@
   "admin-ai voce imposta:evento": "Qué decir en voz alta",
   "admin-ai voce imposta:acceso": "Sí: decirlo (apagado)",
   "admin-ai voce imposta:canale": "Canal del buenos días",
-  "admin-ai voce imposta:ora": "Hora del buenos días (UTC)"
+  "admin-ai voce imposta:ora": "Hora del buenos días (UTC)",
+  "ai scrivi:a_voce": "Sí: también un audio en privado",
+  "assistente:a_voce": "Sí: también un audio en privado"
  },
  "menu": {
   "Apri ticket": "Abrir ticket",
@@ -4810,7 +4812,8 @@
   "Stato rete iYokai": "Estado de la red iYokai",
   "Testo pulito": "Texto limpio",
   "Traduci": "Traducir",
-  "Trascrivi vocale": "Transcribir nota de voz"
+  "Trascrivi vocale": "Transcribir nota de voz",
+  "Leggi ad alta voce": "Leer en voz alta"
  },
  "opzioni": {
   "a": "a",
@@ -5674,7 +5677,8 @@
   "punti_giocatore": "puntos_jugador",
   "microfono": "micrófono",
   "revisione_giorni": "días_revisión",
-  "orario": "hora"
+  "orario": "hora",
+  "a_voce": "con_voz"
  },
  "scelte": {
   "inglese": "Inglés",
@@ -6551,6 +6555,8 @@
   "Benvenuto": "Bienvenida",
   "Livelli": "Niveles",
   "Giveaway": "Sorteo",
-  "Buongiorno": "Buenos días"
+  "Buongiorno": "Buenos días",
+  "Dungeon": "Mazmorra",
+  "Boss": "Jefe"
  }
 }

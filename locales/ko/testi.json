@@ -9367,5 +9367,8 @@
   "voce_ev_buongiorno_nome_2": "{nome}, 좋은 아침이야. 좋은 하루 보내!",
   "voce_ev_buongiorno_tutti": "모두 좋은 아침! 좋은 하루 보내요.",
   "voce_ev_buongiorno_manca": "\n아침 인사에는 채널과 시간(UTC)도 골라 주세요.",
-  "voce_ev_buongiorno_dove": "\n아침 인사: {canale}, {ora}:00 UTC."
+  "voce_ev_buongiorno_dove": "\n아침 인사: {canale}, {ora}:00 UTC.",
+  "ai_voce_niente_da_leggere": "이 메시지에는 읽을 텍스트가 없어요.",
+  "voce_ev_nome_dungeon": "던전 낭독",
+  "voce_ev_nome_boss": "보스 낭독"
 }

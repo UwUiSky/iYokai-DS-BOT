@@ -4786,7 +4786,9 @@
   "admin-ai voce imposta:evento": "음성으로 말할 것",
   "admin-ai voce imposta:acceso": "예: 말함 (기본 꺼짐)",
   "admin-ai voce imposta:canale": "아침 인사 채널",
-  "admin-ai voce imposta:ora": "아침 인사 시각(UTC)"
+  "admin-ai voce imposta:ora": "아침 인사 시각(UTC)",
+  "ai scrivi:a_voce": "예: 음성도 DM으로",
+  "assistente:a_voce": "예: 음성도 DM으로"
  },
  "menu": {
   "Apri ticket": "티켓 열기",
@@ -4810,7 +4812,8 @@
   "Stato rete iYokai": "iYokai 네트워크 상태",
   "Testo pulito": "정리된 텍스트",
   "Traduci": "번역",
-  "Trascrivi vocale": "음성 받아쓰기"
+  "Trascrivi vocale": "음성 받아쓰기",
+  "Leggi ad alta voce": "소리내어 읽기"
  },
  "opzioni": {
   "a": "받는사람",
@@ -5674,7 +5677,8 @@
   "punti_giocatore": "플레이어_점수",
   "microfono": "마이크",
   "revisione_giorni": "검토일수",
-  "orario": "시간"
+  "orario": "시간",
+  "a_voce": "음성으로"
  },
  "scelte": {
   "inglese": "영어",
@@ -6551,6 +6555,8 @@
   "Benvenuto": "환영",
   "Livelli": "레벨",
   "Giveaway": "경품",
-  "Buongiorno": "아침 인사"
+  "Buongiorno": "아침 인사",
+  "Dungeon": "던전",
+  "Boss": "보스"
  }
 }

@@ -9367,5 +9367,8 @@
   "voce_ev_buongiorno_nome_2": "Bonjour {nome}, bonne journée !",
   "voce_ev_buongiorno_tutti": "Bonjour à tous ! Bonne journée.",
   "voce_ev_buongiorno_manca": "\nPour le bonjour, choisis aussi un salon et une heure (UTC).",
-  "voce_ev_buongiorno_dove": "\nBonjour : {canale} à {ora}:00 UTC."
+  "voce_ev_buongiorno_dove": "\nBonjour : {canale} à {ora}:00 UTC.",
+  "ai_voce_niente_da_leggere": "Ce message n'a pas de texte à lire.",
+  "voce_ev_nome_dungeon": "donjons racontés",
+  "voce_ev_nome_boss": "boss racontés"
 }

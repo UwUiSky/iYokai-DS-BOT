@@ -4786,7 +4786,9 @@
   "admin-ai voce imposta:evento": "What to say aloud",
   "admin-ai voce imposta:acceso": "Yes: say it (off by default)",
   "admin-ai voce imposta:canale": "Good morning channel",
-  "admin-ai voce imposta:ora": "Good morning hour (UTC)"
+  "admin-ai voce imposta:ora": "Good morning hour (UTC)",
+  "ai scrivi:a_voce": "Yes: also a voice message in private",
+  "assistente:a_voce": "Yes: also a voice message in private"
  },
  "menu": {
   "Profilo": "Profile",
@@ -4810,7 +4812,8 @@
   "Riestrai giveaway": "Redraw giveaway",
   "Salva citazione": "Save quote",
   "Statistiche del membro": "Member statistics",
-  "Statistiche del canale": "Channel statistics"
+  "Statistiche del canale": "Channel statistics",
+  "Leggi ad alta voce": "Read aloud"
  },
  "opzioni": {
   "a": "to",
@@ -5674,7 +5677,8 @@
   "punti_giocatore": "player_points",
   "microfono": "microphone",
   "revisione_giorni": "review_days",
-  "orario": "time"
+  "orario": "time",
+  "a_voce": "by_voice"
  },
  "scelte": {
   "inglese": "English",
@@ -6551,6 +6555,8 @@
   "Benvenuto": "Welcome",
   "Livelli": "Levels",
   "Giveaway": "Giveaway",
-  "Buongiorno": "Good morning"
+  "Buongiorno": "Good morning",
+  "Dungeon": "Dungeon",
+  "Boss": "Boss"
  }
 }

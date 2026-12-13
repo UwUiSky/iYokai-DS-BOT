@@ -4786,7 +4786,9 @@
   "admin-ai voce imposta:evento": "Quoi dire à voix haute",
   "admin-ai voce imposta:acceso": "Oui : le dire (éteint)",
   "admin-ai voce imposta:canale": "Salon du bonjour",
-  "admin-ai voce imposta:ora": "Heure du bonjour (UTC)"
+  "admin-ai voce imposta:ora": "Heure du bonjour (UTC)",
+  "ai scrivi:a_voce": "Oui : aussi un vocal en privé",
+  "assistente:a_voce": "Oui : aussi un vocal en privé"
  },
  "menu": {
   "Apri ticket": "Ouvrir un ticket",
@@ -4810,7 +4812,8 @@
   "Stato rete iYokai": "État du réseau iYokai",
   "Testo pulito": "Texte nettoyé",
   "Traduci": "Traduire",
-  "Trascrivi vocale": "Transcrire le vocal"
+  "Trascrivi vocale": "Transcrire le vocal",
+  "Leggi ad alta voce": "Lire à voix haute"
  },
  "opzioni": {
   "a": "à",
@@ -5674,7 +5677,8 @@
   "punti_giocatore": "points_joueur",
   "microfono": "micro",
   "revisione_giorni": "jours_revue",
-  "orario": "heure"
+  "orario": "heure",
+  "a_voce": "en_voix"
  },
  "scelte": {
   "inglese": "Anglais",
@@ -6551,6 +6555,8 @@
   "Benvenuto": "Bienvenue",
   "Livelli": "Niveaux",
   "Giveaway": "Giveaway",
-  "Buongiorno": "Bonjour"
+  "Buongiorno": "Bonjour",
+  "Dungeon": "Donjon",
+  "Boss": "Boss"
  }
 }

@@ -2,7 +2,7 @@
 
 Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbre réel des commandes. Les noms et les descriptions sont ceux que Discord affiche avec le client dans cette langue. Ne pas modifier à la main : le régénérer après chaque changement des commandes.
 
-**Total : 1238 commandes dans 63 groupes.**
+**Total : 1239 commandes dans 63 groupes.**
 
 ## admin-ia
 
@@ -1344,6 +1344,7 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 - **Citation en image**
 - **Enregistrer comme réponse prête**
 - **Expliquer ou résumer**
+- **Lire à voix haute**
 - **Me le rappeler**
 - **Meme depuis cette image**
 - **Profil**

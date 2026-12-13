@@ -4786,7 +4786,9 @@
   "admin-ai voce imposta:evento": "Was gesprochen wird",
   "admin-ai voce imposta:acceso": "Ja: sagen (standardmäßig aus)",
   "admin-ai voce imposta:canale": "Kanal für den Morgengruß",
-  "admin-ai voce imposta:ora": "Uhrzeit Morgengruß (UTC)"
+  "admin-ai voce imposta:ora": "Uhrzeit Morgengruß (UTC)",
+  "ai scrivi:a_voce": "Ja: auch privat als Sprachnachricht",
+  "assistente:a_voce": "Ja: auch privat als Sprachnachricht"
  },
  "menu": {
   "Apri ticket": "Ticket öffnen",
@@ -4810,7 +4812,8 @@
   "Stato rete iYokai": "iYokai-Netzwerkstatus",
   "Testo pulito": "Bereinigter Text",
   "Traduci": "Übersetzen",
-  "Trascrivi vocale": "Sprachnachricht transkribieren"
+  "Trascrivi vocale": "Sprachnachricht transkribieren",
+  "Leggi ad alta voce": "Vorlesen"
  },
  "opzioni": {
   "a": "an",
@@ -5674,7 +5677,8 @@
   "punti_giocatore": "spielerpunkte",
   "microfono": "mikrofon",
   "revisione_giorni": "prüfungstage",
-  "orario": "uhrzeit"
+  "orario": "uhrzeit",
+  "a_voce": "per_stimme"
  },
  "scelte": {
   "inglese": "Englisch",
@@ -6551,6 +6555,8 @@
   "Benvenuto": "Willkommen",
   "Livelli": "Level",
   "Giveaway": "Giveaway",
-  "Buongiorno": "Morgengruß"
+  "Buongiorno": "Morgengruß",
+  "Dungeon": "Dungeon",
+  "Boss": "Boss"
  }
 }

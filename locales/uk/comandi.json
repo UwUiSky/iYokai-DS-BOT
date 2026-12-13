@@ -4786,7 +4786,9 @@
   "admin-ai voce imposta:evento": "Що озвучити",
   "admin-ai voce imposta:acceso": "Так: озвучувати (вимк.)",
   "admin-ai voce imposta:canale": "Канал «доброго ранку»",
-  "admin-ai voce imposta:ora": "Година «ранку» (UTC)"
+  "admin-ai voce imposta:ora": "Година «ранку» (UTC)",
+  "ai scrivi:a_voce": "Так: ще й голосове в особисті",
+  "assistente:a_voce": "Так: ще й голосове в особисті"
  },
  "menu": {
   "Apri ticket": "Відкрити тікет",
@@ -4810,7 +4812,8 @@
   "Stato rete iYokai": "Стан мережі iYokai",
   "Testo pulito": "Чистий текст",
   "Traduci": "Перекласти",
-  "Trascrivi vocale": "Розшифрувати голосове"
+  "Trascrivi vocale": "Розшифрувати голосове",
+  "Leggi ad alta voce": "Прочитати вголос"
  },
  "opzioni": {
   "a": "кому",
@@ -5674,7 +5677,8 @@
   "punti_giocatore": "бали_гравця",
   "microfono": "мікрофон",
   "revisione_giorni": "дні_перевірки",
-  "orario": "час"
+  "orario": "час",
+  "a_voce": "голосом"
  },
  "scelte": {
   "inglese": "Англійська",
@@ -6551,6 +6555,8 @@
   "Benvenuto": "Привітання",
   "Livelli": "Рівні",
   "Giveaway": "Розіграш",
-  "Buongiorno": "Ранок"
+  "Buongiorno": "Ранок",
+  "Dungeon": "Підземелля",
+  "Boss": "Бос"
  }
 }

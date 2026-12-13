@@ -38,6 +38,7 @@ from core.repositories.ai_voce_repo import ai_voce_repo
 from core.trascrizione import trascrittore, vocale_accettabile
 from core.voice_client import servizio_voce
 from core.voice_profile import TONI, profilo, tono_consentito
+from core.voice_text_logic import taglia_alla_frase
 from core.voice_ticket_logic import TONO_TICKET, frase_apertura
 from core.ui_base import BaseView
 from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
@@ -51,10 +52,74 @@ MAX_AL_GIORNO = 20
 # Gli eventi che si possono accendere da comando (man mano che sono agganciati).
 NOMI_EVENTI = {
     "saluti": "Saluti", "benvenuto": "Benvenuto", "compleanno": "Compleanni", "livello": "Livelli",
-    "giveaway": "Giveaway", "promemoria": "Promemoria", "buongiorno": "Buongiorno",
+    "giveaway": "Giveaway", "promemoria": "Promemoria", "buongiorno": "Buongiorno", "dungeon": "Dungeon", "boss": "Boss",
 }
 SCELTE_EVENTI = [app_commands.Choice(name=n, value=v) for v, n in NOMI_EVENTI.items()]
 SPENTA = "ai_voce_spenta"  # chiave del testo: si traduce al momento dell'uso
+
+
+_RECENTI_APP: dict[int, list[float]] = {}  # il limite per utente dove il cog della voce non c'è (iYokai App)
+
+
+def limite_utente(recenti: dict[int, list[float]], user_id: int, lingua: str = "it") -> str | None:
+    """Una voce ogni 30 secondi e al massimo 20 al giorno per persona; None se può parlare (e lo segna)."""
+    ora = time.monotonic()
+    colpi = [x for x in recenti.get(user_id, []) if ora - x < 86400]
+    if colpi and ora - colpi[-1] < COOLDOWN_UTENTE:
+        return t("ai_voce_aspetta_secondi", lingua, secondi=int(COOLDOWN_UTENTE - (ora - colpi[-1])) + 1)
+    if len(colpi) >= MAX_AL_GIORNO:
+        return t("ai_voce_hai_usato_la_voce_abbastanza_per", lingua)
+    recenti[user_id] = [*colpi, ora]
+    return None
+
+
+async def controlla_testo(guild_id: int, testo: str) -> str | None:
+    """I filtri del server prima di diventare voce: parole vietate. Chiave del testo da dire, o None."""
+    cfg = await ai_repo.get_config(guild_id)
+    if richiesta_vietata(testo, cfg.parole_vietate) is not None:
+        return "ai_voce_testo_non_trasformabile"
+    return None
+
+
+async def vocale_in_privato(bot, utente: discord.abc.User, testo: str, *, guild_id: int | None, lingua_ui: str) -> str:
+    """Il vocale arriva nei messaggi privati di chi l'ha chiesto (mai nel canale). Torna il testo da mostrare a chi ha chiesto:
+    fatto, oppure il motivo (voce spenta nel server, lingua senza voce, troppo presto, messaggi privati chiusi)."""
+    if guild_id is not None and not (await ai_voce_repo.config(guild_id)).attiva:
+        return t("ai_voce_la_voce_di_yokai_non_e_accesa_in", lingua_ui)
+    lingua = riconosci_lingua(testo)
+    if not servizio_voce().sa_fare(lingua):
+        return t(SPENTA, lingua_ui)
+    cog = bot.get_cog("AiVoceCog")
+    errore = limite_utente(cog._recenti if cog is not None else _RECENTI_APP, utente.id, lingua_ui)
+    if errore:
+        return errore
+    try:
+        dm = await utente.create_dm()
+        partito = await parla(bot, dm, testo, "PUBLIC", guild_id=guild_id, chi=utente, lingua=lingua)
+    except discord.HTTPException:  # messaggi privati chiusi: nessun errore, risposta chiara
+        return t("ai_voce_dm_chiuso", lingua_ui)
+    return t("ai_voce_privato_fatto" if partito else SPENTA, lingua_ui)
+
+
+async def leggi_ad_alta_voce(interaction: discord.Interaction, messaggio: discord.Message) -> None:
+    """Menu «Leggi ad alta voce» (accessibilità): il testo del messaggio (al massimo 300 caratteri) diventa un vocale nei privati
+    di chi preme. Il testo di un'altra persona è solo un dato da leggere: passa dai filtri del server e dal limite per utente."""
+    testo = messaggio.content or next((e.description for e in messaggio.embeds if e.description), "")
+    testo = taglia_alla_frase(testo.strip(), MAX_TESTO)
+    lingua_ui = await lingua_interazione(interaction)
+    if len(testo) < 3:
+        await interaction.response.send_message(t("ai_voce_niente_da_leggere", lingua_ui), ephemeral=True)
+        return
+    if interaction.guild_id is not None:
+        errore = await controlla_testo(interaction.guild_id, testo)
+        if errore:
+            await interaction.response.send_message(t(errore, lingua_ui), ephemeral=True)
+            return
+    await interaction.response.defer(ephemeral=True)
+    await interaction.followup.send(
+        await vocale_in_privato(interaction.client, interaction.user, testo, guild_id=interaction.guild_id, lingua_ui=lingua_ui),
+        ephemeral=True, allowed_mentions=NESSUNA_MENZIONE,
+    )
 
 
 def lingua_del_client(interaction: discord.Interaction) -> str:
@@ -215,21 +280,10 @@ class AiVoceCog(CogConGruppi, commands.Cog):
 
     # ---------------------------------------------------------------- comandi
     def _limite_utente(self, user_id: int, lingua: str = "it") -> str | None:
-        ora = time.monotonic()
-        colpi = [t for t in self._recenti.get(user_id, []) if ora - t < 86400]
-        if colpi and ora - colpi[-1] < COOLDOWN_UTENTE:
-            return t("ai_voce_aspetta_secondi", lingua, secondi=int(COOLDOWN_UTENTE - (ora - colpi[-1])) + 1)
-        if len(colpi) >= MAX_AL_GIORNO:
-            return t("ai_voce_hai_usato_la_voce_abbastanza_per", lingua)
-        self._recenti[user_id] = [*colpi, ora]
-        return None
+        return limite_utente(self._recenti, user_id, lingua)
 
     async def _controlla_testo(self, guild_id: int, testo: str) -> str | None:
-        """I filtri del server prima di diventare voce: parole vietate e testo troppo lungo."""
-        cfg = await ai_repo.get_config(guild_id)
-        if richiesta_vietata(testo, cfg.parole_vietate) is not None:
-            return "ai_voce_testo_non_trasformabile"  # chiave: la traduce chi risponde
-        return None
+        return await controlla_testo(guild_id, testo)
 
     @comando_di_gruppo("admin-ai", nome="imposta", descrizione="Voce: accesa, tono, canali e momenti", sottogruppo=SOTTO_VOCE)
     @app_commands.describe(attiva="Sì: la voce è accesa nel server", tono="Tono della voce (piccante solo NSFW)",

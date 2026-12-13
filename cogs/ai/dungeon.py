@@ -22,6 +22,7 @@ from discord.ext import commands
 
 from cogs.ai._comune import NESSUNA_MENZIONE, chiedi, registra_modulo_ai, taglia
 from core import dungeon_logic as logica
+from core.voce_eventi_logic import lancia_evento_vocale
 from core.ai_servizio import RichiestaAI
 from core.ai_impostazioni import lore_del_server
 from core.ai_testi_logic import chiave_libreria, estrai_json
@@ -216,6 +217,8 @@ async def _mostra_stanza(bot: commands.Bot, p: Partita, storia: logica.Storia, n
     vista = None if nodo.finale else DungeonView(scelte=[s.testo for s in nodo.scelte])
     lingua = await lingua_risposta(p.guild_id, pubblica=True)
     await messaggio.edit(embed=embed_stanza(p, storia, nodo, None, giocatori, lingua), view=vista)
+    # Racconto a voce (facoltativo, per server): la stanza viene dalla libreria della storia, mai dai messaggi del server.
+    lancia_evento_vocale(p.guild_id, "dungeon", messaggio.channel, [], lingua, testo=nodo.testo)
 
 
 async def premia_gruppo(guild_id: int, user_ids: list[int]) -> int:

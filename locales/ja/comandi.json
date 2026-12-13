@@ -4786,7 +4786,9 @@
   "admin-ai voce imposta:evento": "音声で伝える内容",
   "admin-ai voce imposta:acceso": "はい:伝える(初期オフ)",
   "admin-ai voce imposta:canale": "おはようのチャンネル",
-  "admin-ai voce imposta:ora": "おはようの時刻(UTC)"
+  "admin-ai voce imposta:ora": "おはようの時刻(UTC)",
+  "ai scrivi:a_voce": "はい:音声もDMで",
+  "assistente:a_voce": "はい:音声もDMで"
  },
  "menu": {
   "Apri ticket": "チケットを開く",
@@ -4810,7 +4812,8 @@
   "Stato rete iYokai": "iYokaiネットワーク状態",
   "Testo pulito": "整形テキスト",
   "Traduci": "翻訳",
-  "Trascrivi vocale": "ボイスを文字起こし"
+  "Trascrivi vocale": "ボイスを文字起こし",
+  "Leggi ad alta voce": "読み上げ"
  },
  "opzioni": {
   "a": "宛先",
@@ -5674,7 +5677,8 @@
   "punti_giocatore": "プレイヤーの得点",
   "microfono": "マイク",
   "revisione_giorni": "審査日数",
-  "orario": "時刻"
+  "orario": "時刻",
+  "a_voce": "音声で"
  },
  "scelte": {
   "inglese": "英語",
@@ -6551,6 +6555,8 @@
   "Benvenuto": "歓迎",
   "Livelli": "レベル",
   "Giveaway": "プレゼント",
-  "Buongiorno": "おはよう"
+  "Buongiorno": "おはよう",
+  "Dungeon": "ダンジョン",
+  "Boss": "ボス"
  }
 }

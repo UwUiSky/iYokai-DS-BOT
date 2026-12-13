@@ -9367,5 +9367,8 @@
   "voce_ev_buongiorno_nome_2": "Доброго ранку, {nome}, гарного дня!",
   "voce_ev_buongiorno_tutti": "Всім доброго ранку! Гарного дня.",
   "voce_ev_buongiorno_manca": "\nДля «доброго ранку» оберіть також канал і годину (UTC).",
-  "voce_ev_buongiorno_dove": "\nДоброго ранку: {canale} о {ora}:00 UTC."
+  "voce_ev_buongiorno_dove": "\nДоброго ранку: {canale} о {ora}:00 UTC.",
+  "ai_voce_niente_da_leggere": "У цьому повідомленні немає тексту для читання.",
+  "voce_ev_nome_dungeon": "озвучені підземелля",
+  "voce_ev_nome_boss": "озвучені боси"
 }

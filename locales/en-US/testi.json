@@ -9367,5 +9367,8 @@
   "voce_ev_buongiorno_nome_2": "Good morning {nome}, have a nice day!",
   "voce_ev_buongiorno_tutti": "Good morning everyone! Have a nice day.",
   "voce_ev_buongiorno_manca": "\nFor the good morning, also choose a channel and an hour (UTC).",
-  "voce_ev_buongiorno_dove": "\nGood morning: {canale} at {ora}:00 UTC."
+  "voce_ev_buongiorno_dove": "\nGood morning: {canale} at {ora}:00 UTC.",
+  "ai_voce_niente_da_leggere": "This message has no text to read.",
+  "voce_ev_nome_dungeon": "narrated dungeons",
+  "voce_ev_nome_boss": "narrated bosses"
 }
