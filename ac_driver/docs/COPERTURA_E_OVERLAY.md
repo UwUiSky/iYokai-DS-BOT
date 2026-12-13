@@ -67,6 +67,12 @@ Xbox Game Bar, Overwolf, AMD) per sembrare legittimo e restare «stream proof».
      schermate blu.
 5. I fotogrammi vanno solo ai moderatori del torneo, cifrati, e si cancellano con le regole di D173.
 
+**Dove gira il controllo (AC4).** Il servizio sta nella sessione 0 e non vede il desktop dell'utente: `EnumWindows`, `GetDC`,
+`PrintWindow` e `GetWindowDisplayAffinity` lì non trovano nulla. I punti 1, 3 e 4 di questo elenco li fa perciò un aiutante
+(`servizio/aiutante/`), lanciato dal servizio nella sessione dell'utente attivo con `WTSQueryUserToken` + `CreateProcessAsUser`. Legge
+solo le impostazioni dell'utente che lo esegue e restituisce flag e conteggi; il servizio controlla la forma del risultato. Gli handle
+sugli oggetti (punto 2) non hanno bisogno del desktop e restano nel servizio.
+
 ### 2.3 Hypervisor: perché non ne scriviamo uno nostro
 - Su Windows 11 la VBS è quasi sempre accesa: Hyper-V occupa già il livello dell'hypervisor. Un hypervisor
   nostro dovrebbe spegnerla (meno sicurezza per il giocatore) o annidarsi (instabile, lento).

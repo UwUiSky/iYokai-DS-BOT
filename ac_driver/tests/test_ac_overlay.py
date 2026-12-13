@@ -119,7 +119,12 @@ def test_il_servizio_non_guarda_dentro_i_processi_altrui():
                     "SetWindowDisplayAffinity", "GetWindowTextW", "GetWindowTextA", "SetWindowPos", "PostMessage", "SendMessage"):
         assert vietato not in testo, vietato
     assert "PROCESS_QUERY_LIMITED_INFORMATION" in testo
-    assert "GetWindowDisplayAffinity" in testo
+    # Finestre e affinità le guarda l'aiutante nella sessione dell'utente (vedi test_ac_overlay_aiutante.py).
+    aiutante = ct.senza_commenti(ct.sorgente("servizio/aiutante/aiutante_overlay.c"))
+    for vietato in ("ReadProcessMemory", "PROCESS_VM_", "PROCESS_ALL_ACCESS", "DuplicateHandle", "WriteProcessMemory",
+                    "SetWindowDisplayAffinity", "GetWindowTextW", "GetWindowTextA", "SetWindowPos", "PostMessage", "SendMessage"):
+        assert vietato not in aiutante, vietato
+    assert "GetWindowDisplayAffinity" in aiutante
 
 
 def test_tutto_parte_solo_a_torneo_aperto():

@@ -297,7 +297,7 @@ def test_il_rapporto_include_pcie_e_i_segnali_hanno_un_tetto():
 def test_i_nomi_dei_segnali_pcie_sono_tutti_definiti():
     analisi = ANALISI_C.read_text(encoding="utf-8")
     bit = re.findall(r"#define (IYAC_PCIE_S_\w+)\s+0x", (ct.RADICE / "servizio" / "pcie_analisi.h").read_text(encoding="utf-8"))
-    assert len(bit) == 9
+    assert len(bit) == 11
     for b in bit:
         assert f"case {b}:" in analisi
 

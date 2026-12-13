@@ -232,3 +232,81 @@ valore «letto» ma impossibile è un problema da aprire con il suo test.
       lettura della tabella degli handle sotto 1 secondo e senza picchi di memoria oltre 100 MB.
 - [ ] Fuori dal torneo il campionatore non guarda finestre né handle (`fuori_torneo`).
 
+
+## 10. Prove delle voci AC4 (D187-D190, D194): da fare su Windows
+
+### 10.1 Variante nel rapporto (D172)
+
+- [ ] Il rapporto ha `driver.variante` di 64 cifre esadecimali; cambiando un byte di `System32\drivers\iyac.sys` o del
+      file del servizio la variante cambia; senza uno dei due file è `null`.
+- [ ] Registrata la variante con `aggiungi_variante` nel torneo, il rapporto è accettato; con un'altra variante il server risponde 409.
+
+### 10.2 Firmware e SMM: SMI_EN con la base confermata, BIOS dal tipo 0 (D187)
+
+- [ ] Su Intel il rapporto ha `smm.base_acpi_confermata` vero e `smi_en` letto; con `pm_base` diverso da `PM1a_EVT_BLK` della FADT
+      (controllare con `acpidump`) `smi_en` è `null` e nessuna porta è stata letta (provare con un debugger/ETW sulle IN del driver).
+- [ ] Su un PC senza tabella FACP leggibile o su AMD nessuna schermata blu, `smi_en` `null`.
+- [ ] `firmware.bios` ha produttore, versione e data uguali a `wmic bios get manufacturer,smbiosbiosversion,releasedate`; testi senza
+      caratteri di controllo, lunghi al massimo 63.
+
+### 10.3 PCIe: AER della porta, SR-IOV, VPD e ROM, sonde a tempi casuali (D190)
+
+- [ ] Ogni funzione ha `vpd`, `rom_registro`, `rom_abilitata`, `sriov`, `firma_capacita`, `compatibile_xilinx7` e `aer_porta`
+      (0 = nessun errore, 1 = non correggibile, 2 = correggibile, 3 = tutti e due). Il registro ROM è solo letto: il bit di
+      abilitazione non viene mai scritto (confrontare `rom_registro` prima e dopo con `lspci`/RWEverything).
+- [ ] Una scheda con SR-IOV (NIC di server) mostra `sriov_totali`/`sriov_attivi` uguali a quelli di Windows (`Get-NetAdapterSriov`).
+- [ ] Con un errore AER vero sulla porta (scheda su un adattatore difettoso, o prova in VM) compare `porta_aer_non_correggibile`.
+- [ ] Con `SONDE accendi` e a torneo aperto, `sonde_casuali.domande` cresce a intervalli irregolari (20-179 s); spegnendo le sonde
+      o chiudendo il torneo si ferma. `false_con_risposta` resta 0 su PC veri (se no, i registri riservati dopo l'ultima
+      capacità + 0x200 non sono 0 su quella scheda: allargare la distanza); `diverse_da_prima` resta 0.
+- [ ] NON FATTI (serve lavoro in laboratorio): lettura del VPD (richiede una scrittura nel registro indirizzo della capacità),
+      intestazione della ROM (si può solo se il firmware l'ha già accesa), errori dell'IOMMU/WHEA, confronto con il profilo
+      del blocco Xilinx PG054 (il servizio manda `firma_capacita` e `compatibile_xilinx7`; la tabella di confronto va costruita con le schede di laboratorio).
+
+### 10.4 Overlay: impostazioni del client e cattura di prova (D188)
+
+Scelta: il servizio sta nella sessione 0 e non vede il desktop dell'utente (EnumWindows, GetDC e PrintWindow restano vuoti).
+Finestre, cattura e impostazioni le fa quindi un aiutante, `iyac_aiutante.exe`, lanciato dal servizio nella sessione dell'utente
+attivo con `WTSQueryUserToken` + `CreateProcessAsUser` (gira con i diritti dell'utente, non di SYSTEM). Scritto come struttura fissa
+sull'uscita standard, il risultato porta solo flag e conteggi (mai immagini, titoli o memoria di altri processi) e il servizio ne
+controlla la forma (`IyacAiutanteConvalida`) prima di usarlo. Non si è scelto il client Desktop perché è sotto il controllo del
+giocatore: un cheat potrebbe mandare un inventario vuoto. L'aiutante sta accanto al servizio (Program Files, scrivono solo SYSTEM e
+amministratori) e legge solo `%APPDATA%` dell'utente che lo esegue: niente scansione di `C:\Users`.
+
+- [ ] Con un utente connesso sul desktop il rapporto ha `overlay.aiutante_errore` 0, `giri` che cresce e `finestre` non vuoto con un
+      overlay in gioco; con nessun utente attivo (schermata di blocco prima del login) `aiutante_errore` vale 1 e nessun crash.
+- [ ] `iyac_aiutante.exe` gira come l'utente (Process Explorer: stesso SID dell'utente, non SYSTEM), sessione dell'utente (non 0),
+      senza finestre, e finisce in meno di 1 s a vuoto; se non risponde in 5 s il servizio lo termina (`aiutante_errore` 4).
+- [ ] Con due account sul PC (uno attivo e uno in altra sessione) nel rapporto compaiono solo le voci `overlay` dell'utente attivo.
+- [ ] Se l'aiutante manca nella cartella del servizio (`aiutante_errore` 2) o risponde con dati non validi (`aiutante_errore` 5, segnale
+      `overlay_aiutante_risposta_non_valida`: provare con un file `iyac_aiutante.exe` falso che scrive byte a caso) il servizio non va giù.
+- [ ] Build: `msbuild servizio\aiutante\iyac_aiutante.vcxproj /p:Configuration=Release /p:Platform=x64` e `iyac_aiutante.exe` accanto a
+      `iyac_servizio.exe` (lo copia `strumenti/installa.ps1`, che si ferma se manca). Il workflow GitHub va aggiornato per costruirlo.
+
+- [ ] Con Discord installato il rapporto ha `overlay.cliente.letto` vero e le voci con «overlay» nella chiave (nessun'altra voce,
+      nessun nome utente). Verificare i nomi veri delle chiavi nel `settings.json` di Discord (`%APPDATA%\discord`): se il tasto
+      dell'overlay non sta in quel file (Discord lo tiene nelle impostazioni dell'account) `voci` resta vuoto e `overlay_spento` è `null`:
+      in quel caso il punto 3 di COPERTURA_E_OVERLAY.md 2.2 va chiuso con un'altra via.
+- [ ] Con l'overlay di Discord spento nelle impostazioni e una finestra sua sopra il gioco compare
+      `overlay_cliente_spento_ma_finestra_sul_gioco`; con l'overlay acceso no.
+- [ ] Programma di prova con `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)` sul gioco: `finestre[].cattura` vale 1 (PrintWindow
+      vede il contenuto) o 2 (nero: compare `overlay_escluso_non_catturabile`). Su Windows 10 e 11 e con la GPU di sistema diversa.
+- [ ] Nessuna chiamata a `OpenProcess`/`ReadProcessMemory` verso altri processi (Process Monitor); un'applicazione che non risponde
+      non blocca il servizio (`IsHungAppWindow`); al massimo 4 catture per giro, una per finestra al minuto.
+- [ ] NON FATTO: miniature DWM (`DwmRegisterThumbnail` vuole una finestra di destinazione: serve il Desktop) e fotogramma
+      salvato per i moderatori (D173).
+
+### 10.5 Firmware: seconda sorgente di tempo, APERF/MPERF, porta 0x64, log TCG (D187)
+
+- [ ] `smm.tempo_secondario` ha `pmt_ticks` e `tsc_ticks` nella stessa finestra di 1000 us. Su PC veri `pmt_ticks` ≈ 3580 (3,579545 MHz
+      per 1 ms) e `tsc_ticks`/`pmt_ticks` ≈ frequenza TSC / 3,579545 MHz con scarto sotto il 2%; da misurare su PC diversi (Intel, AMD,
+      portatili con risparmio energetico) per fissare la soglia lato server. Con Hyper-V acceso il rapporto tra i due non deve cambiare.
+- [ ] Senza `PM_TMR_BLK` nella FADT (o fuori da 0x100-0xFFFC) `timer_acpi` è falso e non si legge nessuna porta del timer.
+- [ ] `aperf`/`mperf` presenti solo se CPUID.6:ECX[0]; mai errori su CPU senza; il rapporto `aperf/mperf` a riposo e sotto carico è plausibile.
+- [ ] `kbc_0x64`: con tastiera PS/2 o emulazione legacy USB il byte è plausibile (0x1C/0x14 a riposo); 0xFF su PC senza controller. La
+      porta 0x60 non si legge mai (toglierebbe un tasto dal buffer): controllare con un tracciatore di porte che nessuna IN 0x60 parte dal driver.
+- [ ] `firmware.tpm_presente`, `log_tcg_lunghezza` e `log_tcg_sha256` su un PC con TPM 2.0 (e senza TPM: `tpm_assente`); l'impronta cambia
+      dopo un riavvio con un'altra configurazione di avvio. Nessun comando mandato al TPM (solo `Tbsi_Get_TCG_Log`).
+- [ ] NON FATTI: quote firmata del TPM (serve una chiave del TPM e un nonce del server), FLOCKDN e PR0-PR4 della SPI Intel (registri
+      MMIO nel BAR SPIBAR del controller 0:1F.5: serve mappare memoria fisica del chipset, da disegnare con cura), registri SMI
+      della FCH AMD (MMIO ACPI a 0xFED80000 del chipset: stesso motivo).

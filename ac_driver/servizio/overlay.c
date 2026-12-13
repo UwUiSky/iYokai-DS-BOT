@@ -5,11 +5,12 @@
  * (affinità di visualizzazione, trasparenza, copertura) e processi che tengono un handle sugli oggetti di
  * comunicazione degli overlay noti. L'elenco degli overlay sta in dati/overlay_noti.txt, non nel codice.
  * Si guardano finestre e handle, mai la memoria di altri processi; i titoli delle finestre non si leggono.
- * Funzioni coperte: SPEC D.18, D188 (COPERTURA_E_OVERLAY.md 2.2 punti 1 e 2).
+ * Finestre, impostazioni del client e cattura di prova (punti 1, 3 e 4) li fa l'aiutante nella sessione dell'utente (la sessione 0
+ * del servizio non vede il desktop); qui se ne controlla la forma e si uniscono i risultati.
+ * Funzioni coperte: SPEC D.18, D188 (COPERTURA_E_OVERLAY.md 2.2 punti 1-4).
  */
 #include <winsock2.h>
 #include <winternl.h>
-#include <dwmapi.h>
 #include <wtsapi32.h>
 #include "iyac_servizio.h"
 #include "overlay_analisi.h"
@@ -21,7 +22,11 @@
 #define IYAC_OV_HANDLE_OGNI_MS   30000u
 #define IYAC_OV_TABELLA_MAX      (96u * 1024u * 1024u)
 #define IYAC_OV_DIR_BUFFER       (256u * 1024u)
-#define IYAC_OV_SOGLIA_COPERTURA 50u
+#define IYAC_OV_AIU_SENZA_UTENTE 1u
+#define IYAC_OV_AIU_FILE_ASSENTE 2u
+#define IYAC_OV_AIU_LANCIO       3u
+#define IYAC_OV_AIU_TEMPO        4u
+#define IYAC_OV_AIU_FORMA        5u
 
 #define IYAC_SYSTEM_EXTENDED_HANDLE_INFORMATION 64
 #define IYAC_ST_INFO_LENGTH_MISMATCH 0xC0000004ul
@@ -65,6 +70,8 @@ typedef struct _IYAC_OV_FINESTRA {
     char classe[IYAC_OV_CAMPO];
     DWORD affinita, flags, giudizio, copre, viste;
     ULONGLONG primoMs, ultimoMs;
+    int cattura;                 /* IYAC_OV_CATTURA_*, -1 se non provata */
+    ULONGLONG catturaMs;         /* quando si è provato l'ultima volta */
 } IYAC_OV_FINESTRA;
 
 typedef struct _IYAC_OV_TROVATO {
@@ -92,6 +99,12 @@ static struct {
     DWORD nTrovati, nonApribili, scansioni, scansioniFallite, pipePresenti;
     BOOL scansioneOk;
     ULONGLONG ultimaScansione;
+    IYAC_OV_IMPOSTAZIONI cliente;
+    int clienteProgramma;        /* indice del programma le cui impostazioni si sono lette, -1 se nessuno */
+    ULONGLONG ultimaCattura;
+    DWORD aiutanteErrore;        /* IYAC_OV_AIU_*: perché l'ultimo giro dell'aiutante non è riuscito, 0 se riuscito */
+    BOOL clienteLetto;
+    int clienteSpento;           /* IyacOverlaySpentoNelleImpostazioni */
 } g_ov;
 
 static void IyacOvInizializza(void)
@@ -163,119 +176,141 @@ static BOOL IyacOvExe(DWORD pid, WCHAR *percorso, DWORD cap, char *nome, size_t 
     return ok;
 }
 
-static BOOL IyacOvDiWindows(const WCHAR *percorso)
+/* ---------------------------------------------------------------- finestre e impostazioni: le vede l'aiutante
+ *
+ * Il servizio sta nella sessione 0 e non vede il desktop dell'utente: EnumWindows, GetDC e PrintWindow qui resterebbero vuoti.
+ * Perciò (scelta AC4) il servizio lancia iyac_aiutante.exe nella sessione dell'utente attivo con WTSQueryUserToken +
+ * CreateProcessAsUser (con i diritti dell'utente, non di SYSTEM), legge la sua struttura fissa dall'uscita standard e ne
+ * controlla la forma (IyacAiutanteConvalida) prima di usarla. Dall'aiutante arrivano solo flag e conteggi. */
+
+#define IYAC_OV_CATTURA_RIPROVA_MS  60000ull
+#define IYAC_OV_AIUTANTE_ATTESA_MS  5000u
+#define IYAC_OV_AIUTANTE_PIPE_BYTES (64u * 1024u)
+
+/* Lancia l'aiutante e riempie `ris`. Falso (con g_ov.aiutanteErrore) se non c'è un utente attivo o l'aiutante non risponde. */
+static BOOL IyacOvLanciaAiutante(BOOL cattura, IYAC_AIU_RISULTATO *ris)
 {
-    WCHAR w[MAX_PATH];
-    UINT n = GetSystemWindowsDirectoryW(w, MAX_PATH);
-    return n != 0 && n < MAX_PATH && _wcsnicmp(percorso, w, n) == 0 && percorso[n] == L'\\';
+    WCHAR exe[MAX_PATH + 16], cmd[MAX_PATH + 96];
+    HANDLE token = NULL, lettura = NULL, scrittura = NULL;
+    SECURITY_ATTRIBUTES sa;
+    STARTUPINFOW si;
+    PROCESS_INFORMATION pi;
+    DWORD sessione = WTSGetActiveConsoleSessionId(), letti = 0, n;
+    WCHAR *barra;
+    BOOL ok = FALSE;
+
+    if (sessione == 0xFFFFFFFFu || !WTSQueryUserToken(sessione, &token)) {
+        g_ov.aiutanteErrore = IYAC_OV_AIU_SENZA_UTENTE;
+        return FALSE;
+    }
+    n = GetModuleFileNameW(NULL, exe, MAX_PATH);
+    barra = (n != 0 && n < MAX_PATH) ? wcsrchr(exe, L'\\') : NULL;
+    if (barra == NULL || wcscpy_s(barra + 1, MAX_PATH + 16 - (size_t)(barra + 1 - exe), L"iyac_aiutante.exe") != 0 ||
+        GetFileAttributesW(exe) == INVALID_FILE_ATTRIBUTES) {
+        g_ov.aiutanteErrore = IYAC_OV_AIU_FILE_ASSENTE;
+        CloseHandle(token);
+        return FALSE;
+    }
+    ZeroMemory(&sa, sizeof(sa));
+    sa.nLength = sizeof(sa);
+    sa.bInheritHandle = TRUE;
+    if (!CreatePipe(&lettura, &scrittura, &sa, IYAC_OV_AIUTANTE_PIPE_BYTES)) {
+        g_ov.aiutanteErrore = IYAC_OV_AIU_LANCIO;
+        CloseHandle(token);
+        return FALSE;
+    }
+    SetHandleInformation(lettura, HANDLE_FLAG_INHERIT, 0);
+    if (swprintf_s(cmd, ARRAYSIZE(cmd), L"\"%s\" --gioco %lu%s", exe, (unsigned long)g_ov.giocoPid, cattura ? L" --cattura" : L"") < 0) {
+        g_ov.aiutanteErrore = IYAC_OV_AIU_LANCIO;
+    } else {
+        ZeroMemory(&si, sizeof(si));
+        ZeroMemory(&pi, sizeof(pi));
+        si.cb = sizeof(si);
+        si.dwFlags = STARTF_USESTDHANDLES;
+        si.hStdOutput = scrittura;
+        si.hStdInput = INVALID_HANDLE_VALUE;
+        si.hStdError = INVALID_HANDLE_VALUE;
+        si.lpDesktop = L"winsta0\\default";
+        if (!CreateProcessAsUserW(token, exe, cmd, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi)) {
+            g_ov.aiutanteErrore = IYAC_OV_AIU_LANCIO;
+        } else {
+            CloseHandle(pi.hThread);
+            if (WaitForSingleObject(pi.hProcess, IYAC_OV_AIUTANTE_ATTESA_MS) != WAIT_OBJECT_0) {
+                TerminateProcess(pi.hProcess, 1);
+                g_ov.aiutanteErrore = IYAC_OV_AIU_TEMPO;
+            } else {
+                DWORD codice = 1;
+                GetExitCodeProcess(pi.hProcess, &codice);
+                if (codice == 0 && ReadFile(lettura, ris, sizeof(*ris), &letti, NULL) &&
+                    IyacAiutanteConvalida(ris, letti, g_ov.dati.nProgrammi)) {
+                    ok = TRUE;
+                    g_ov.aiutanteErrore = 0;
+                } else {
+                    g_ov.aiutanteErrore = IYAC_OV_AIU_FORMA;
+                }
+            }
+            CloseHandle(pi.hProcess);
+        }
+    }
+    CloseHandle(scrittura);
+    CloseHandle(lettura);
+    CloseHandle(token);
+    return ok;
 }
 
-/* ---------------------------------------------------------------- finestre sopra il gioco */
-
-typedef struct _IYAC_OV_CERCA { DWORD pid; RECT rect; long area; } IYAC_OV_CERCA;
-
-static BOOL CALLBACK IyacOvTrovaGioco(HWND h, LPARAM lp)
+/* Unisce il risultato dell'aiutante a ciò che il servizio già sa (viste, primo e ultimo momento, giudizio). */
+static void IyacOvIncorpora(const IYAC_AIU_RISULTATO *ris, ULONGLONG ora)
 {
-    IYAC_OV_CERCA *c = (IYAC_OV_CERCA *)lp;
-    DWORD pid = 0;
-    RECT r;
-    long area;
-    GetWindowThreadProcessId(h, &pid);
-    if (pid != c->pid || !IsWindowVisible(h) || !GetWindowRect(h, &r)) return TRUE;
-    area = (r.right - r.left) * (r.bottom - r.top);
-    if (area > c->area) { c->area = area; c->rect = r; }
-    return TRUE;
-}
+    DWORD k, i;
 
-typedef struct _IYAC_OV_GIRO { DWORD gioco; long rect[4]; ULONGLONG ora; } IYAC_OV_GIRO;
-
-static BOOL CALLBACK IyacOvFinestra(HWND h, LPARAM lp)
-{
-    IYAC_OV_GIRO *g = (IYAC_OV_GIRO *)lp;
-    DWORD pid = 0, affinita = 0, flags = 0, cloaked = 0;
-    LONG_PTR ex;
-    RECT r;
-    long rr[4];
-    unsigned copre;
-    WCHAR percorso[MAX_PATH];
-    char exe[IYAC_OV_CAMPO], classe[IYAC_OV_CAMPO];
-    WCHAR classeW[IYAC_OV_CAMPO];
-    DWORD i;
-    BOOL diWindows = FALSE;
-
-    GetWindowThreadProcessId(h, &pid);
-    if (pid == g->gioco || pid == GetCurrentProcessId() || !IsWindowVisible(h) || !GetWindowRect(h, &r)) return TRUE;
-    if (SUCCEEDED(DwmGetWindowAttribute(h, DWMWA_CLOAKED, &cloaked, sizeof(cloaked))) && cloaked != 0) return TRUE;
-    if (IsIconic(h)) return TRUE;
-    if (!GetWindowDisplayAffinity(h, &affinita)) affinita = 0;
-    ex = GetWindowLongPtrW(h, GWL_EXSTYLE);
-    rr[0] = r.left; rr[1] = r.top; rr[2] = r.right; rr[3] = r.bottom;
-    copre = IyacOverlayCopertura(rr, g->rect);
-
-    if (affinita != 0) flags |= IYAC_OV_F_ESCLUSA_CATTURA;
-    if (copre >= IYAC_OV_SOGLIA_COPERTURA) flags |= IYAC_OV_F_COPRE_GIOCO;
-    if ((ex & WS_EX_LAYERED) && (ex & WS_EX_TRANSPARENT)) flags |= IYAC_OV_F_TRASPARENTE;
-    if (ex & WS_EX_TOPMOST) flags |= IYAC_OV_F_IN_PRIMO_PIANO;
-    /* Si tiene solo ciò che interessa: esclusa dalla cattura, oppure trasparente e sul gioco. */
-    if ((flags & IYAC_OV_F_ESCLUSA_CATTURA) == 0 && (flags & (IYAC_OV_F_TRASPARENTE | IYAC_OV_F_COPRE_GIOCO)) != (IYAC_OV_F_TRASPARENTE | IYAC_OV_F_COPRE_GIOCO)) {
-        return TRUE;
+    g_ov.giocoVisto = ris->giocoVisto != 0;
+    for (k = 0; k < ris->nFinestre; k++) {
+        const IYAC_AIU_FINESTRA *a = &ris->finestre[k];
+        IYAC_OV_FINESTRA *f;
+        for (i = 0; i < g_ov.nFinestre; i++) {
+            if (g_ov.finestre[i].hwnd == a->hwnd && g_ov.finestre[i].pid == a->pid) break;
+        }
+        if (i == g_ov.nFinestre) {
+            if (g_ov.nFinestre >= IYAC_OV_FINESTRE_MAX) { g_ov.finestreScartate++; continue; }
+            ZeroMemory(&g_ov.finestre[i], sizeof(g_ov.finestre[i]));
+            g_ov.finestre[i].cattura = -1;
+            g_ov.finestre[i].hwnd = a->hwnd;
+            g_ov.finestre[i].pid = a->pid;
+            g_ov.finestre[i].primoMs = ora;
+            strcpy_s(g_ov.finestre[i].exe, sizeof(g_ov.finestre[i].exe), a->exe);
+            strcpy_s(g_ov.finestre[i].classe, sizeof(g_ov.finestre[i].classe), a->classe);
+            g_ov.nFinestre++;
+        }
+        f = &g_ov.finestre[i];
+        f->affinita |= a->affinita;
+        f->flags |= a->flags;
+        if (a->copre > f->copre) f->copre = a->copre;
+        f->giudizio |= IyacOverlayGiudicaFinestra(a->flags);
+        if (a->cattura >= 0) { f->cattura = a->cattura; f->catturaMs = ora; }
+        f->viste++;
+        f->ultimoMs = ora;
     }
-
-    percorso[0] = L'\0';
-    if (!IyacOvExe(pid, percorso, MAX_PATH, exe, sizeof(exe))) strcpy_s(exe, sizeof(exe), "?");
-    diWindows = percorso[0] != L'\0' && IyacOvDiWindows(percorso);
-    if (IyacOverlayProgrammaNoto(&g_ov.dati, exe) >= 0 || diWindows) flags |= IYAC_OV_F_PROGRAMMA_NOTO;   /* vale solo per la regola «trasparente» */
-    classeW[0] = L'\0';
-    GetClassNameW(h, classeW, IYAC_OV_CAMPO);
-    if (WideCharToMultiByte(CP_UTF8, 0, classeW, -1, classe, sizeof(classe), NULL, NULL) <= 0) classe[0] = '\0';
-
-    for (i = 0; i < g_ov.nFinestre; i++) {
-        if (g_ov.finestre[i].hwnd == (ULONGLONG)(ULONG_PTR)h && g_ov.finestre[i].pid == pid) break;
-    }
-    if (i == g_ov.nFinestre) {
-        if (g_ov.nFinestre >= IYAC_OV_FINESTRE_MAX) { g_ov.finestreScartate++; return TRUE; }
-        ZeroMemory(&g_ov.finestre[i], sizeof(g_ov.finestre[i]));
-        g_ov.finestre[i].hwnd = (ULONGLONG)(ULONG_PTR)h;
-        g_ov.finestre[i].pid = pid;
-        g_ov.finestre[i].primoMs = g->ora;
-        strcpy_s(g_ov.finestre[i].exe, sizeof(g_ov.finestre[i].exe), exe);
-        strcpy_s(g_ov.finestre[i].classe, sizeof(g_ov.finestre[i].classe), classe);
-        g_ov.nFinestre++;
-    }
-    g_ov.finestre[i].affinita |= affinita;
-    g_ov.finestre[i].flags |= flags;
-    if (copre > g_ov.finestre[i].copre) g_ov.finestre[i].copre = copre;
-    g_ov.finestre[i].giudizio |= IyacOverlayGiudicaFinestra(flags);
-    g_ov.finestre[i].viste++;
-    g_ov.finestre[i].ultimoMs = g->ora;
-    return TRUE;
+    g_ov.giri++;
+    g_ov.cliente = ris->imp;
+    g_ov.clienteLetto = ris->impLetto != 0;
+    g_ov.clienteProgramma = ris->impProgramma;
+    g_ov.clienteSpento = IyacOverlaySpentoNelleImpostazioni(&g_ov.cliente);
 }
 
 static void IyacOvInventarioFinestre(void)
 {
-    IYAC_OV_GIRO g;
-    IYAC_OV_CERCA c;
+    IYAC_AIU_RISULTATO *ris = (IYAC_AIU_RISULTATO *)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*ris));
+    ULONGLONG ora = GetTickCount64();
+    BOOL cattura = g_ov.ultimaCattura == 0 || ora - g_ov.ultimaCattura >= IYAC_OV_CATTURA_RIPROVA_MS;
 
-    ZeroMemory(&g, sizeof(g));
-    g.gioco = g_ov.giocoPid;
-    g.ora = GetTickCount64();
-    if (g.gioco != 0) {
-        ZeroMemory(&c, sizeof(c));
-        c.pid = g.gioco;
-        EnumWindows(IyacOvTrovaGioco, (LPARAM)&c);
-        if (c.area > 0) {
-            g.rect[0] = c.rect.left; g.rect[1] = c.rect.top; g.rect[2] = c.rect.right; g.rect[3] = c.rect.bottom;
-            g_ov.giocoVisto = TRUE;
-        }
+    if (ris == NULL) return;
+    if (IyacOvLanciaAiutante(cattura, ris)) {
+        if (cattura) g_ov.ultimaCattura = ora;
+        IyacOvIncorpora(ris, ora);
+    } else {
+        g_ov.giriFalliti++;
     }
-    if (g.rect[2] <= g.rect[0]) {              /* gioco non indicato o senza finestra: tutto lo schermo principale */
-        g.rect[0] = 0; g.rect[1] = 0;
-        g.rect[2] = GetSystemMetrics(SM_CXSCREEN);
-        g.rect[3] = GetSystemMetrics(SM_CYSCREEN);
-        g_ov.giocoVisto = FALSE;
-    }
-    EnumWindows(IyacOvFinestra, (LPARAM)&g);
-    g_ov.giri++;
+    HeapFree(GetProcessHeap(), 0, ris);
 }
 
 /* ---------------------------------------------------------------- handle sugli oggetti degli overlay */
@@ -514,6 +549,23 @@ void IyacOverlayScrivi(IYAC_JSON *j, const char **segnali, int *n, int max)
     IyacJsonKey(j, "oggetti_non_apribili"); IyacJsonUInt(j, g_ov.nonApribili);
     IyacJsonKey(j, "pipe_presenti"); IyacJsonUInt(j, g_ov.pipePresenti);
     IyacJsonKey(j, "finestre_scartate"); IyacJsonUInt(j, g_ov.finestreScartate);
+    IyacJsonKey(j, "aiutante_errore"); IyacJsonUInt(j, g_ov.aiutanteErrore);
+    IyacJsonKey(j, "giri_falliti"); IyacJsonUInt(j, g_ov.giriFalliti);
+    IyacJsonKey(j, "cliente");
+    IyacJsonRaw(j, "{");
+    IyacJsonKey(j, "letto"); IyacJsonBool(j, g_ov.clienteLetto);
+    IyacJsonKey(j, "overlay_spento"); if (g_ov.clienteSpento >= 0) IyacJsonBool(j, g_ov.clienteSpento == 1); else IyacJsonNull(j);
+    IyacJsonKey(j, "voci");
+    IyacJsonRaw(j, "[");
+    for (i = 0; i < g_ov.cliente.n; i++) {
+        IyacJsonItem(j);
+        IyacJsonRaw(j, "{");
+        IyacJsonKey(j, "chiave"); IyacJsonStr(j, g_ov.cliente.voci[i].chiave, IYAC_OV_IMPOSTAZIONE_TESTO);
+        IyacJsonKey(j, "valore"); IyacJsonStr(j, g_ov.cliente.voci[i].valore, IYAC_OV_IMPOSTAZIONE_TESTO);
+        IyacJsonRaw(j, "}");
+    }
+    IyacJsonRaw(j, "]");
+    IyacJsonRaw(j, "}");
 
     IyacJsonKey(j, "finestre");
     IyacJsonRaw(j, "[");
@@ -530,12 +582,19 @@ void IyacOverlayScrivi(IYAC_JSON *j, const char **segnali, int *n, int max)
         IyacJsonKey(j, "trasparente"); IyacJsonBool(j, (f->flags & IYAC_OV_F_TRASPARENTE) != 0);
         IyacJsonKey(j, "in_primo_piano"); IyacJsonBool(j, (f->flags & IYAC_OV_F_IN_PRIMO_PIANO) != 0);
         IyacJsonKey(j, "programma_noto"); IyacJsonBool(j, (f->flags & IYAC_OV_F_PROGRAMMA_NOTO) != 0);
+        IyacJsonKey(j, "cattura"); if (f->cattura >= 0) IyacJsonUInt(j, (DWORD)f->cattura); else IyacJsonNull(j);
         IyacJsonKey(j, "viste"); IyacJsonUInt(j, f->viste);
         IyacJsonKey(j, "primo_ms"); IyacJsonUInt(j, f->primoMs);
         IyacJsonKey(j, "ultimo_ms"); IyacJsonUInt(j, f->ultimoMs);
         IyacJsonRaw(j, "}");
         for (bit = 1; bit <= IYAC_OV_S_SOPRA_NON_NOTA; bit <<= 1) {
             if (f->giudizio & bit) IyacOvSegnale(segnali, n, max, IyacOverlayNomeSegnale(bit));
+        }
+        if ((f->giudizio & IYAC_OV_S_ESCLUSA_SUL_GIOCO) && f->cattura == IYAC_OV_CATTURA_NERA) {
+            IyacOvSegnale(segnali, n, max, "overlay_escluso_non_catturabile");   /* la prova è l'esclusione stessa */
+        }
+        if (f->giudizio != 0 && g_ov.clienteSpento == 1 && g_ov.clienteProgramma >= 0 && IyacOverlayProgrammaNoto(&g_ov.dati, f->exe) == g_ov.clienteProgramma) {
+            IyacOvSegnale(segnali, n, max, "overlay_cliente_spento_ma_finestra_sul_gioco");
         }
     }
     IyacJsonRaw(j, "]");
@@ -567,6 +626,7 @@ void IyacOverlayScrivi(IYAC_JSON *j, const char **segnali, int *n, int max)
     IyacJsonRaw(j, "]");
     IyacJsonRaw(j, "}");
     if (g_ov.giri == 0) IyacOvSegnale(segnali, n, max, "overlay_non_letto");
+    if (g_ov.aiutanteErrore == IYAC_OV_AIU_FORMA) IyacOvSegnale(segnali, n, max, "overlay_aiutante_risposta_non_valida");
     if (!g_ov.datiLetti) IyacOvSegnale(segnali, n, max, "overlay_dati_assenti");
     if (g_ov.scansioniFallite != 0 && g_ov.scansioni == 0) IyacOvSegnale(segnali, n, max, "overlay_handle_non_letti");
     if (g_ov.giocoPid == 0) IyacOvSegnale(segnali, n, max, "gioco_non_indicato");

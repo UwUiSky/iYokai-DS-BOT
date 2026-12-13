@@ -6,6 +6,7 @@
 # I modelli sono PROVVISORI: i nomi veri si confermano in laboratorio con ogni overlay (VERIFICA_SICUREZZA 9.5).
 # Chi tiene un handle su questi oggetti e non e' tra i programmi dell'overlay (ne' il gioco) e' un segnale.
 programma|discord|discord.exe,discordptb.exe,discordcanary.exe,discordhookhelper.exe
+impostazioni|discord|discord,discordptb,discordcanary
 oggetto|discord|sezione|DiscordOverlay*
 oggetto|discord|mutex|DiscordOverlay*
 oggetto|discord|pipe|discord-ipc-*

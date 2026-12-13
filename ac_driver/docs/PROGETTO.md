@@ -12,6 +12,7 @@ Decidono i moderatori del torneo, guardando il rapporto.
 | Pezzo | Dove | Cosa fa |
 |---|---|---|
 | Driver `iyac.sys` (KMDF, C) | `driver/` | Legge in sola lettura: dispositivi PCI, stato delle protezioni, tabelle firmware, moduli del kernel. Protegge il SOLO processo del servizio. |
+| Aiutante `iyac_aiutante.exe` (C) | `servizio/aiutante/` | Lanciato dal servizio nella sessione dell'utente attivo (la sessione 0 non vede il desktop): finestre sopra il gioco, cattura di prova, impostazioni del client dell'utente. Scrive una struttura fissa su stdout, il servizio ne controlla la forma. |
 | Servizio `iyac_servizio.exe` (C) | `servizio/` | Avvia e ferma il driver, confronta i dati con l'elenco firmato, scrive e firma il rapporto, lo dà al Desktop su una pipe. |
 | Contratto | `include/iyac_ioctl.h` | Codici IOCTL e strutture, uguali per driver e servizio. |
 | Strumenti | `strumenti/` | Installazione, elenco firmato (`elenco.py`), verifica del rapporto lato server (`verifica_rapporto.py`). |
@@ -309,6 +310,6 @@ Uscita in `ac_driver/out/Release/`. Il driver è linkato con `/INTEGRITYCHECK` (
 - Modulo AC nel Desktop: fatto il client della pipe (`desktop/iyokai_desktop/ac_avvio.py`: AVVIO, RIAVVIO, SONDE, GIOCO, RAPPORTO e invio
   a `POST /api/ac/rapporto`); manca il collegamento alla pagina Tornei e l'invio dell'elenco firmato. Lato bot (AC2): campi del rapporto
   controllati, punteggio di rischio, avvisi, varianti per torneo; manca la verifica di firma, chiave e nonce del server
-  (`strumenti/verifica_rapporto.py` è il modello) e il campo `driver.variante` scritto dal servizio.
+  (`strumenti/verifica_rapporto.py` è il modello) e il campo `driver.variante` (fatto: il servizio lo scrive, SHA-256 di iyac.sys e del servizio).
 - Database lato server delle impronte firmware per modello di scheda madre.
 - Prove nella VM e verifica di sicurezza esterna (VERIFICA_SICUREZZA.md) **prima** della firma di produzione.

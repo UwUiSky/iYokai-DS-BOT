@@ -27,7 +27,8 @@ if (-not $principale.IsInRole([Security.Principal.WindowsBuiltInRole]::Administr
 
 $driver = Join-Path $Sorgente 'iyac.sys'
 $servizio = Join-Path $Sorgente 'iyac_servizio.exe'
-foreach ($f in @($driver, $servizio)) {
+$aiutante = Join-Path $Sorgente 'iyac_aiutante.exe'   # lanciato dal servizio nella sessione dell'utente (finestre, cattura, impostazioni)
+foreach ($f in @($driver, $servizio, $aiutante)) {
     if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { throw "Manca il file: $f" }
 }
 $desktop = (Resolve-Path -LiteralPath $DesktopExe).ProviderPath
@@ -39,6 +40,7 @@ New-Item -ItemType Directory -Force -Path $destinazione | Out-Null
 & icacls.exe $destinazione /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "icacls non riuscito" }
 Copy-Item -LiteralPath $servizio -Destination $destinazione -Force
+Copy-Item -LiteralPath $aiutante -Destination $destinazione -Force
 # Dati degli overlay noti (dati\overlay_noti.txt): il servizio li legge accanto al proprio eseguibile.
 $datiOrigine = Join-Path $Sorgente 'dati'
 if (Test-Path -LiteralPath $datiOrigine -PathType Container) {
