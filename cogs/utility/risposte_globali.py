@@ -25,7 +25,7 @@ class RisposteGlobaliCog(CogConGruppi, commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
 
-    @comando_di_gruppo("owner", nome="risposte-globali", descrizione="Risposte globali (massimo 20).",
+    @comando_di_gruppo("owner", nome="risposte-globali", descrizione="Risposte globali (max 20)",
                        sottogruppo=("system", "Codice, annunci, statistiche"))
     @app_commands.describe(azione="Cosa fare", innesco="La frase che la fa scattare", risposta="Cosa risponde il bot",
                            numero="Numero da togliere")

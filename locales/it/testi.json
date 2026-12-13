@@ -9274,7 +9274,7 @@
   "owner_nsfw_sbloccato": "`{id}` sbloccato. Scritto nel registro.",
   "owner_nsfw_tolta": "`{id}` non aveva una data: la riga è tolta e dovrà dichiarare di nuovo. Scritto nel registro.",
   "owner_nsfw_assente": "`{id}` non ha nessuna riga: non c'è niente da sbloccare o correggere.",
-  "owner_nsfw_data_minorenne": "La data dichiarata dice minorenne: non basta sbloccare, serve `/owner nsfw correggi` con la prova.",
+  "owner_nsfw_data_minorenne": "La data dichiarata dice minorenne: non basta sbloccare, serve `/owner nsfw` con azione Correggi e la prova.",
   "owner_nsfw_data_non_valida": "La data non è valida: scrivila come AAAA-MM-GG, vera e non nel futuro.",
   "owner_nsfw_corretto_maggiorenne": "Data di `{id}` corretta: ora risulta maggiorenne. Scritto nel registro.",
   "owner_nsfw_corretto_minorenne": "Data di `{id}` corretta: ora risulta minorenne e resta bloccato. Scritto nel registro.",

@@ -271,7 +271,7 @@ class CustomCommandRequestsCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="richieste-canale",
-        descrizione="Imposta il canale delle richieste.",
+        descrizione="Imposta canale richieste",
         sottogruppo=("system", "Codice, annunci, statistiche"),
     )
     @app_commands.describe(channel="Canale delle richieste")

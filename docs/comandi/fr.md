@@ -2,7 +2,7 @@
 
 Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbre réel des commandes. Les noms et les descriptions sont ceux que Discord affiche avec le client dans cette langue. Ne pas modifier à la main : le régénérer après chaque changement des commandes.
 
-**Total : 1240 commandes dans 63 groupes.**
+**Total : 1238 commandes dans 63 groupes.**
 
 ## admin-ia
 
@@ -1131,32 +1131,30 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 - **`/owner module décharger`** — Décharge une extension.
 - **`/owner module recharger`** — Recharge une extension.
 - **`/owner mots-haine`** — Bibliothèque des mots.
-- **`/owner nsfw corriger`** — Corrige la date de naissance déclarée (preuve dans le motif, enregistré).
-- **`/owner nsfw débloquer`** — Débloque une personne dans le bot NSFW (motif obligatoire, enregistré).
-- **`/owner nsfw statut`** — État de la déclaration d'âge d'une personne.
+- **`/owner nsfw`** — Âge du bot NSFW : état, déblocage, correction
 - **`/owner premium abonnements`** — Abonnements actifs d'un serveur.
-- **`/owner premium accorder`** — Accorde le premium à un serveur, ou crée un code à échanger.
+- **`/owner premium accorder`** — Donne premium ou crée un code
 - **`/owner premium basculer`** — Rend un module premium, ou non.
-- **`/owner premium forfait`** — Forfaits : limites, prix, réductions, niveaux donnés.
-- **`/owner premium liste-blanche-ajouter`** — Ajoute un serveur à la liste blanche premium.
-- **`/owner premium liste-blanche-retirer`** — Retire un serveur de la liste blanche premium.
-- **`/owner premium liste-blanche-voir`** — Liste les serveurs de la liste blanche premium.
-- **`/owner premium liste-données`** — Affiche le statut premium de tous les modules.
+- **`/owner premium forfait`** — Limites, prix et remises
+- **`/owner premium liste-blanche-ajouter`** — Ajoute à la whitelist
+- **`/owner premium liste-blanche-retirer`** — Retire de la whitelist
+- **`/owner premium liste-blanche-voir`** — Liste la whitelist
+- **`/owner premium liste-données`** — Premium des modules
 - **`/owner premium panneau`** — Panneau des modules premium.
-- **`/owner premium révoquer`** — Révoque l'abonnement d'un module.
-- **`/owner premium situation-tout`** — Statut premium de tous les serveurs du bot.
+- **`/owner premium révoquer`** — Révoque un abonnement
+- **`/owner premium situation-tout`** — Premium de chaque serveur
 - **`/owner réseau`** — Bloque les serveurs qui signalent mal.
 - **`/owner système annoncer`** — Envoie une annonce à tous les serveurs.
-- **`/owner système ban-reseau`** — Bannissement global du réseau iYokai (avec confirmation).
-- **`/owner système clé-secours`** — Clé de secours pour reprendre le contrôle.
-- **`/owner système code-cas`** — À qui appartient un code de cas (effacement des données).
-- **`/owner système demandes-salon`** — Définit le salon des demandes.
+- **`/owner système ban-reseau`** — Ban réseau (avec confirmation)
+- **`/owner système clé-secours`** — Clé de secours
+- **`/owner système code-cas`** — À qui est un code de cas
+- **`/owner système demandes-salon`** — Définit le salon des demandes
 - **`/owner système eval`** — Exécute du code Python.
 - **`/owner système historique-vpn`** — Historique des serveurs et IP (VPN).
 - **`/owner système quitter-serveur`** — Le bot quitte un serveur.
-- **`/owner système réponses-globales`** — Réponses automatiques globales (20 au maximum).
+- **`/owner système réponses-globales`** — Réponses globales (max 20)
 - **`/owner système shell`** — Exécute une commande shell.
-- **`/owner système signaux-compte`** — IP et empreinte de l'appareil d'une personne.
+- **`/owner système signaux-compte`** — IP et empreinte d'une personne
 - **`/owner système stats`** — Statistiques globales du bot.
 - **`/owner système état-mémoire`** — Consommation de RAM du processus.
 
