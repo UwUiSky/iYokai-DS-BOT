@@ -1,8 +1,8 @@
 # Command list (English) — iYokai
 
-Generated automatically by `scripts/generate_command_list.py` on 2026-12-13 01:27 UTC from the REAL command tree. English names and descriptions are the ones Discord shows to users with the client in English (`locales/en-US/comandi.json`); the base names in the code are Italian. Regenerate after every commit that adds, removes or renames a command.
+Generated automatically by `scripts/generate_command_list.py` on 2026-12-13 01:30 UTC from the REAL command tree. English names and descriptions are the ones Discord shows to users with the client in English (`locales/en-US/comandi.json`); the base names in the code are Italian. Regenerate after every commit that adds, removes or renames a command.
 
-**Total: 1235 commands in 62 categories.**
+**Total: 1236 commands in 62 categories.**
 
 ## Admin: AI
 
@@ -584,6 +584,7 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-12-13 01:2
 
 ## Admin: tickets
 
+- **`/admin-tickets archive`** — Channel where the bot archives the transcript of every closed ticket.
 - **`/admin-tickets auto-close`** — Closes tickets idle for N minutes (0 = off).
 - **`/admin-tickets blacklist`** — Users and roles that cannot open tickets.
 - **`/admin-tickets bloxlink`** — Set or remove the server's Bloxlink key (for the Roblox profile in tickets).

@@ -9165,5 +9165,13 @@
   "tickets_bloxlink_senza_cifratura": "Non posso salvare la chiave: il bot non ha la chiave per cifrarla. Avvisa il proprietario del bot.",
   "tickets_bloxlink_solo_gestori": "Solo chi può gestire il server inserisce la chiave Bloxlink.",
   "tickets_bloxlink_rifiutata_titolo": "Chiave Bloxlink rifiutata",
-  "tickets_bloxlink_rifiutata": "Bloxlink ha rifiutato la chiave del server: il profilo Roblox nei ticket è spento. Inserisci una chiave nuova con `/admin-ticket bloxlink`."
+  "tickets_bloxlink_rifiutata": "Bloxlink ha rifiutato la chiave del server: il profilo Roblox nei ticket è spento. Inserisci una chiave nuova con `/admin-ticket bloxlink`.",
+  "ticket_archivio_contenuto": "Archivio del ticket #{numero}",
+  "ticket_archivio_tolto": "Archivio dei transcript spento: non si copiano più nel canale.",
+  "ticket_archivio_attuale": "I transcript dei ticket chiusi vanno in {canale}.",
+  "ticket_archivio_nessuno": "Nessun canale di archivio: scegline uno con `canale`.",
+  "ticket_archivio_non_valido": "Scegli un canale di testo (non un forum né un canale vocale).",
+  "ticket_archivio_permessi": "Nel canale {canale} mi servono i permessi: vedere il canale, scrivere e allegare file.",
+  "ticket_archivio_impostato": "Fatto: i transcript dei ticket chiusi andranno in {canale}.",
+  "pw_ticket_trascrizioni_scarica": "Scarica"
 }

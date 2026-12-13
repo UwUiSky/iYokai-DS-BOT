@@ -158,3 +158,21 @@ async def test_opzioni_con_csrf_e_giorni_validi(tz):
 def SimpleNamespace_eq(attiva, giorni):
     from core.repositories.ticket_trascrizioni_repo import Opzioni
     return Opzioni(attiva, giorni)
+
+
+@pytest.mark.asyncio
+async def test_scarica_da_il_file_con_un_nome_deciso_dal_bot(tz):
+    """TKT-073: `?scarica=1` serve la stessa pagina come file da salvare; senza il parametro resta nel browser."""
+    client = await _client(tz.app)
+    try:
+        await _entra(client)
+        r = await client.get(f"{BASE}/{tz.rid}?scarica=1")
+        assert r.status == 200 and "messaggio riservato" in await r.text()
+        assert r.headers["Content-Disposition"] == f'attachment; filename="ticket-{tz.ticket.ticket_number:04d}-transcript.html"'
+        assert "script" not in r.headers["Content-Security-Policy"] and r.headers["Cache-Control"] == "no-store"
+        senza = await client.get(f"{BASE}/{tz.rid}")
+        assert "Content-Disposition" not in senza.headers
+        assert f"{BASE}/{tz.rid}?scarica=1" in await (await client.get(BASE)).text()  # il link c'e' nell'elenco
+        assert (await client.get(f"{BASE}/{tz.rid + 999}?scarica=1")).status == 404  # inesistente: stessa risposta di sempre
+    finally:
+        await client.close()

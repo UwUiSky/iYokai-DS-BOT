@@ -9165,5 +9165,13 @@
   "tickets_bloxlink_senza_cifratura": "キーを保存できません。ボットに暗号化用のキーがありません。ボットのオーナーに知らせてください。",
   "tickets_bloxlink_solo_gestori": "Bloxlinkのキーを設定できるのは、サーバーを管理できる人だけです。",
   "tickets_bloxlink_rifiutata_titolo": "Bloxlinkのキーが拒否されました",
-  "tickets_bloxlink_rifiutata": "Bloxlinkがサーバーのキーを拒否しました。チケットのRobloxプロフィールはオフです。`/admin-ticket bloxlink` で新しいキーを設定してください。"
+  "tickets_bloxlink_rifiutata": "Bloxlinkがサーバーのキーを拒否しました。チケットのRobloxプロフィールはオフです。`/admin-ticket bloxlink` で新しいキーを設定してください。",
+  "ticket_archivio_contenuto": "チケット #{numero} のアーカイブ",
+  "ticket_archivio_tolto": "トランスクリプトのアーカイブをオフにしました。チャンネルにコピーされません。",
+  "ticket_archivio_attuale": "閉じたチケットのトランスクリプトは {canale} に送られます。",
+  "ticket_archivio_nessuno": "アーカイブ用のチャンネルがありません。`canale` で選んでください。",
+  "ticket_archivio_non_valido": "テキストチャンネルを選んでください（フォーラムやボイスチャンネルは不可）。",
+  "ticket_archivio_permessi": "{canale} で次の権限が必要です：チャンネルの表示、メッセージの送信、ファイルの添付。",
+  "ticket_archivio_impostato": "完了：閉じたチケットのトランスクリプトは {canale} に送られます。",
+  "pw_ticket_trascrizioni_scarica": "ダウンロード"
 }

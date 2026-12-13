@@ -134,6 +134,7 @@ from core.ticket_logic import (
 from core import ticket_gestione_logic as gestione
 from core import ticket_thread_logic as thread_logic
 from core import ticket_transcript_logic as tr_logic
+from core import ticket_archivio_canale as archivio_canale
 from core import ticket_trascrizioni_servizio as trascrizioni
 from core.repositories.ticket_gestione_repo import (
     EtichettaGiaEsistente,
@@ -2110,6 +2111,42 @@ class TicketsCog(CogConGruppi, commands.Cog):
 
     @comando_di_gruppo(
         "admin-ticket",
+        nome="archivio",
+        descrizione="Canale dove il bot archivia il transcript di ogni ticket chiuso.",
+    )
+    @app_commands.describe(canale="Il canale di testo dell'archivio (vuoto: mostra quello attuale)", togli="Sì: non archiviare più in un canale")
+    async def ticket_archivio(
+        self, interaction: discord.Interaction, canale: discord.TextChannel | None = None, togli: bool = False
+    ) -> None:
+        guild = interaction.guild
+        if guild is None:
+            await interaction.response.send_message(await testo_per(interaction, "guild_only_command"), ephemeral=True)
+            return
+        if togli:
+            await archivio_canale.imposta(guild.id, None)
+            await interaction.response.send_message(await testo_per(interaction, "ticket_archivio_tolto"), ephemeral=True)
+            return
+        if canale is None:
+            attuale = await archivio_canale.canale_scelto(guild.id)
+            chiave, extra = ("ticket_archivio_attuale", {"canale": f"<#{attuale}>"}) if attuale else ("ticket_archivio_nessuno", {})
+            await interaction.response.send_message(await testo_per(interaction, chiave, **extra), ephemeral=True)
+            return
+        if not archivio_canale.canale_valido(canale):
+            await interaction.response.send_message(await testo_per(interaction, "ticket_archivio_non_valido"), ephemeral=True)
+            return
+        if guild.me is None or archivio_canale.permessi_mancanti(canale, guild.me):
+            await interaction.response.send_message(
+                await testo_per(interaction, "ticket_archivio_permessi", canale=canale.mention), ephemeral=True
+            )
+            return
+        await archivio_canale.imposta(guild.id, canale.id)
+        await interaction.response.send_message(
+            await testo_per(interaction, "ticket_archivio_impostato", canale=canale.mention),
+            ephemeral=True, allowed_mentions=discord.AllowedMentions.none(),
+        )
+
+    @comando_di_gruppo(
+        "admin-ticket",
         nome="limite",
         descrizione="Quanti ticket aperti alla volta può avere ogni utente (predefinito 1).",
     )
@@ -3874,6 +3911,11 @@ class TicketsCog(CogConGruppi, commands.Cog):
                     content=await testo_guild(guild, "ticket_tr_transcript_log", numero=f"{ticket.ticket_number:04d}") + nota,
                     file=discord.File(io.BytesIO(contenuto), filename=nome_file),
                 )
+
+        await archivio_canale.invia(  # TKT-073: la copia nel canale di archivio scelto dal server
+            guild, ticket, file_del_transcript,
+            await testo_guild(guild, "ticket_archivio_contenuto", numero=f"{(ticket.ticket_number or 0):04d}"),
+        )
 
         if not dm:
             return

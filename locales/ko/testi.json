@@ -9165,5 +9165,13 @@
   "tickets_bloxlink_senza_cifratura": "키를 저장할 수 없어요. 봇에 암호화용 키가 없어요. 봇 소유자에게 알려 주세요.",
   "tickets_bloxlink_solo_gestori": "서버를 관리할 수 있는 사람만 Bloxlink 키를 설정할 수 있어요.",
   "tickets_bloxlink_rifiutata_titolo": "Bloxlink 키가 거부됨",
-  "tickets_bloxlink_rifiutata": "Bloxlink가 서버의 키를 거부했어요. 티켓의 Roblox 프로필이 꺼졌어요. `/admin-ticket bloxlink`로 새 키를 설정하세요."
+  "tickets_bloxlink_rifiutata": "Bloxlink가 서버의 키를 거부했어요. 티켓의 Roblox 프로필이 꺼졌어요. `/admin-ticket bloxlink`로 새 키를 설정하세요.",
+  "ticket_archivio_contenuto": "티켓 #{numero} 보관",
+  "ticket_archivio_tolto": "대화 기록 보관을 껐어요. 이제 채널로 복사하지 않아요.",
+  "ticket_archivio_attuale": "닫힌 티켓의 대화 기록은 {canale}로 가요.",
+  "ticket_archivio_nessuno": "보관 채널이 없어요. `canale`로 하나 고르세요.",
+  "ticket_archivio_non_valido": "텍스트 채널을 고르세요 (포럼이나 음성 채널은 안 돼요).",
+  "ticket_archivio_permessi": "{canale}에서 채널 보기, 메시지 보내기, 파일 첨부 권한이 필요해요.",
+  "ticket_archivio_impostato": "완료: 닫힌 티켓의 대화 기록은 {canale}로 갈 거예요.",
+  "pw_ticket_trascrizioni_scarica": "다운로드"
 }

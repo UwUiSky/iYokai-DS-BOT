@@ -9165,5 +9165,13 @@
   "tickets_bloxlink_senza_cifratura": "No puedo guardar la clave: el bot no tiene clave para cifrarla. Avisa al propietario del bot.",
   "tickets_bloxlink_solo_gestori": "Solo quien puede gestionar el servidor puede poner la clave de Bloxlink.",
   "tickets_bloxlink_rifiutata_titolo": "Clave de Bloxlink rechazada",
-  "tickets_bloxlink_rifiutata": "Bloxlink ha rechazado la clave del servidor: el perfil de Roblox en los tickets está apagado. Pon una clave nueva con `/admin-ticket bloxlink`."
+  "tickets_bloxlink_rifiutata": "Bloxlink ha rechazado la clave del servidor: el perfil de Roblox en los tickets está apagado. Pon una clave nueva con `/admin-ticket bloxlink`.",
+  "ticket_archivio_contenuto": "Archivo del ticket #{numero}",
+  "ticket_archivio_tolto": "Archivo de transcripciones apagado: ya no se copian al canal.",
+  "ticket_archivio_attuale": "Las transcripciones de los tickets cerrados van a {canale}.",
+  "ticket_archivio_nessuno": "No hay canal de archivo: elige uno con `canale`.",
+  "ticket_archivio_non_valido": "Elige un canal de texto (no un foro ni un canal de voz).",
+  "ticket_archivio_permessi": "En {canale} necesito estos permisos: ver el canal, enviar mensajes y adjuntar archivos.",
+  "ticket_archivio_impostato": "Hecho: las transcripciones de los tickets cerrados irán a {canale}.",
+  "pw_ticket_trascrizioni_scarica": "Descargar"
 }

@@ -9165,5 +9165,13 @@
   "tickets_bloxlink_senza_cifratura": "Ich kann den Schlüssel nicht speichern: Der Bot hat keinen Schlüssel zum Verschlüsseln. Sag es dem Besitzer des Bots.",
   "tickets_bloxlink_solo_gestori": "Nur wer den Server verwalten darf, kann den Bloxlink-Schlüssel setzen.",
   "tickets_bloxlink_rifiutata_titolo": "Bloxlink-Schlüssel abgelehnt",
-  "tickets_bloxlink_rifiutata": "Bloxlink hat den Schlüssel des Servers abgelehnt: Das Roblox-Profil in Tickets ist aus. Setze einen neuen Schlüssel mit `/admin-ticket bloxlink`."
+  "tickets_bloxlink_rifiutata": "Bloxlink hat den Schlüssel des Servers abgelehnt: Das Roblox-Profil in Tickets ist aus. Setze einen neuen Schlüssel mit `/admin-ticket bloxlink`.",
+  "ticket_archivio_contenuto": "Archiv von Ticket #{numero}",
+  "ticket_archivio_tolto": "Transkript-Archiv ausgeschaltet: Kopien gehen nicht mehr in den Kanal.",
+  "ticket_archivio_attuale": "Transkripte geschlossener Tickets gehen nach {canale}.",
+  "ticket_archivio_nessuno": "Kein Archivkanal: Wähle einen mit `canale`.",
+  "ticket_archivio_non_valido": "Wähle einen Textkanal (kein Forum und keinen Sprachkanal).",
+  "ticket_archivio_permessi": "In {canale} brauche ich diese Rechte: Kanal ansehen, Nachrichten senden und Dateien anhängen.",
+  "ticket_archivio_impostato": "Erledigt: Transkripte geschlossener Tickets gehen nach {canale}.",
+  "pw_ticket_trascrizioni_scarica": "Herunterladen"
 }

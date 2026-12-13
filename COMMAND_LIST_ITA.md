@@ -1,8 +1,8 @@
 # Elenco comandi — iYokai
 
-Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-13 01:27 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
+Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-13 01:30 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
 
-**Totale: 1235 comandi in 62 categorie.**
+**Totale: 1236 comandi in 62 categorie.**
 
 ## Admin: AI
 
@@ -584,6 +584,7 @@ Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-13 01:
 
 ## Admin: ticket
 
+- **`/admin-ticket archivio`** — Canale dove il bot archivia il transcript di ogni ticket chiuso.
 - **`/admin-ticket bloxlink`** — Inserisci o togli la chiave Bloxlink del server (per il profilo Roblox nei ticket).
 - **`/admin-ticket categoria aggiungi`** — Aggiungi (o aggiorna) una categoria di ticket.
 - **`/admin-ticket categoria elenco`** — Elenca le categorie di ticket configurate.

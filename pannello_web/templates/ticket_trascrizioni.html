@@ -26,7 +26,7 @@
 {% for r in righe %}
 <tr><td>{{ r.ticket_number }}</td><td>{{ r.user_id }}</td><td>{{ r.nome_pannello or "—" }}</td><td>{{ r.voto or "—" }}</td>
 <td>{{ (r.motivo or "—")[:80] }}</td><td>{{ r.creata_il.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ r.scade_il.strftime('%Y-%m-%d') }}</td>
-<td><a href="/server/{{ guild.id }}/ticket/trascrizioni/{{ r.id }}">{{ t('pw_modelli_revisione_apri') }}</a></td></tr>
+<td><a href="/server/{{ guild.id }}/ticket/trascrizioni/{{ r.id }}">{{ t('pw_modelli_revisione_apri') }}</a> · <a href="/server/{{ guild.id }}/ticket/trascrizioni/{{ r.id }}?scarica=1">{{ t('pw_ticket_trascrizioni_scarica') }}</a></td></tr>
 {% endfor %}
 </table>
 <p>{% if numero > 0 %}<a href="?pagina={{ numero - 1 }}&amp;utente={{ utente_q|urlencode }}&amp;pannello={{ filtro.panel_id or '' }}&amp;voto={{ filtro.voto or '' }}&amp;motivo={{ motivo_q|urlencode }}">{{ t('pw_ticket_trascrizioni_prima') }}</a> {% endif %}

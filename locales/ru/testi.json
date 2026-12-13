@@ -9165,5 +9165,13 @@
   "tickets_bloxlink_senza_cifratura": "Не могу сохранить ключ: у бота нет ключа для шифрования. Сообщите владельцу бота.",
   "tickets_bloxlink_solo_gestori": "Ключ Bloxlink могут задать только те, кто управляет сервером.",
   "tickets_bloxlink_rifiutata_titolo": "Ключ Bloxlink отклонён",
-  "tickets_bloxlink_rifiutata": "Bloxlink отклонил ключ сервера: профиль Roblox в тикетах выключен. Задайте новый ключ командой `/admin-ticket bloxlink`."
+  "tickets_bloxlink_rifiutata": "Bloxlink отклонил ключ сервера: профиль Roblox в тикетах выключен. Задайте новый ключ командой `/admin-ticket bloxlink`.",
+  "ticket_archivio_contenuto": "Архив тикета #{numero}",
+  "ticket_archivio_tolto": "Архив расшифровок выключен: копии больше не идут в канал.",
+  "ticket_archivio_attuale": "Расшифровки закрытых тикетов идут в {canale}.",
+  "ticket_archivio_nessuno": "Канала архива нет: выберите его в параметре `canale`.",
+  "ticket_archivio_non_valido": "Выберите текстовый канал (не форум и не голосовой канал).",
+  "ticket_archivio_permessi": "В {canale} мне нужны права: видеть канал, отправлять сообщения и прикреплять файлы.",
+  "ticket_archivio_impostato": "Готово: расшифровки закрытых тикетов будут идти в {canale}.",
+  "pw_ticket_trascrizioni_scarica": "Скачать"
 }

@@ -867,7 +867,8 @@
   "visione": "視聴",
   "segnala-minorenne": "未成年通報",
   "correggi": "訂正",
-  "bloxlink": "bloxlink"
+  "bloxlink": "bloxlink",
+  "archivio": "アーカイブ"
  },
  "descrizioni": {
   "admin-ai": "サーバーAI(管理): 同意、制限、ロア、ナレッジ、機能、スタッフ",
@@ -2268,7 +2269,8 @@
   "owner nsfw stato": "個人の年齢申告の状況。",
   "owner nsfw sblocca": "NSFWボットでユーザーのブロックを解除（理由必須、記録あり）。",
   "owner nsfw correggi": "申告された生年月日を訂正（理由に証拠、記録あり）。",
-  "admin-ticket bloxlink": "サーバーのBloxlinkキーを設定または削除します（チケットのRobloxプロフィール用）。"
+  "admin-ticket bloxlink": "サーバーのBloxlinkキーを設定または削除します（チケットのRobloxプロフィール用）。",
+  "admin-ticket archivio": "閉じたチケットのトランスクリプトをボットが保管するチャンネル。"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "ボスが現れる場所",
@@ -4767,7 +4769,9 @@
   "owner nsfw sblocca:motivo": "解除する理由（記録に残る）",
   "owner nsfw correggi:utente": "訂正する人",
   "owner nsfw correggi:data": "新しい生年月日（YYYY-MM-DD）",
-  "owner nsfw correggi:motivo": "依頼と証拠（記録に残る）"
+  "owner nsfw correggi:motivo": "依頼と証拠（記録に残る）",
+  "admin-ticket archivio:canale": "アーカイブ用のテキストチャンネル（空：現在の設定を表示）",
+  "admin-ticket archivio:togli": "はい：チャンネルへの保管をやめる"
  },
  "menu": {
   "Apri ticket": "チケットを開く",

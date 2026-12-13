@@ -867,7 +867,8 @@
   "visione": "시청",
   "segnala-minorenne": "미성년신고",
   "correggi": "정정",
-  "bloxlink": "bloxlink"
+  "bloxlink": "bloxlink",
+  "archivio": "보관"
  },
  "descrizioni": {
   "admin-ai": "서버 AI(관리): 동의, 제한, 설정집, 지식, 기능, 스태프",
@@ -2268,7 +2269,8 @@
   "owner nsfw stato": "한 사람의 나이 신고 상태.",
   "owner nsfw sblocca": "NSFW 봇에서 사용자의 차단을 해제합니다(사유 필수, 기록됨).",
   "owner nsfw correggi": "신고된 생년월일을 정정합니다(사유에 증빙, 기록됨).",
-  "admin-ticket bloxlink": "서버의 Bloxlink 키를 설정하거나 삭제해요 (티켓의 Roblox 프로필용)."
+  "admin-ticket bloxlink": "서버의 Bloxlink 키를 설정하거나 삭제해요 (티켓의 Roblox 프로필용).",
+  "admin-ticket archivio": "닫힌 티켓의 대화 기록을 봇이 보관하는 채널."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "보스가 나타나는 곳",
@@ -4767,7 +4769,9 @@
   "owner nsfw sblocca:motivo": "해제하는 이유(기록에 남음)",
   "owner nsfw correggi:utente": "정정할 사람",
   "owner nsfw correggi:data": "새 생년월일(YYYY-MM-DD)",
-  "owner nsfw correggi:motivo": "요청과 증빙(기록에 남음)"
+  "owner nsfw correggi:motivo": "요청과 증빙(기록에 남음)",
+  "admin-ticket archivio:canale": "보관용 텍스트 채널 (비우면 현재 채널 표시)",
+  "admin-ticket archivio:togli": "예: 채널에 보관하지 않기"
  },
  "menu": {
   "Apri ticket": "티켓 열기",

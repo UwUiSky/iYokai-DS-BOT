@@ -2,7 +2,7 @@
 
 Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehlsbaum. Namen und Beschreibungen sind die, die Discord im Client in dieser Sprache zeigt. Nicht von Hand ändern: nach jeder Änderung an den Befehlen neu erzeugen.
 
-**Gesamt: 1235 Befehle in 63 Gruppen.**
+**Gesamt: 1236 Befehle in 63 Gruppen.**
 
 ## admin-ki
 
@@ -590,6 +590,7 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 - **`/admin-ticket antworten liste`** — Listet die Standardantworten des Servers auf.
 - **`/admin-ticket antworten löschen`** — Löscht eine Standardantwort.
 - **`/admin-ticket antworten standard`** — Vom Team gelernte Standardantworten.
+- **`/admin-ticket archiv`** — Kanal, in dem der Bot das Transkript jedes geschlossenen Tickets archiviert.
 - **`/admin-ticket aussetzen`** — Setzt das Öffnen von Tickets aus (ohne Grund: wieder aufnehmen).
 - **`/admin-ticket auto-schließung`** — Schließt seit N Minuten stille Tickets (0 = aus).
 - **`/admin-ticket bloxlink`** — Bloxlink-Schlüssel des Servers setzen oder entfernen (für das Roblox-Profil in Tickets).

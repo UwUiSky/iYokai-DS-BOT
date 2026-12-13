@@ -9165,5 +9165,13 @@
   "tickets_bloxlink_senza_cifratura": "Je ne peux pas enregistrer la clé : le bot n'a pas de clé pour la chiffrer. Prévenez le propriétaire du bot.",
   "tickets_bloxlink_solo_gestori": "Seules les personnes qui peuvent gérer le serveur peuvent définir la clé Bloxlink.",
   "tickets_bloxlink_rifiutata_titolo": "Clé Bloxlink refusée",
-  "tickets_bloxlink_rifiutata": "Bloxlink a refusé la clé du serveur : le profil Roblox dans les tickets est désactivé. Définissez une nouvelle clé avec `/admin-ticket bloxlink`."
+  "tickets_bloxlink_rifiutata": "Bloxlink a refusé la clé du serveur : le profil Roblox dans les tickets est désactivé. Définissez une nouvelle clé avec `/admin-ticket bloxlink`.",
+  "ticket_archivio_contenuto": "Archive du ticket #{numero}",
+  "ticket_archivio_tolto": "Archive des transcriptions désactivée : les copies ne vont plus dans le salon.",
+  "ticket_archivio_attuale": "Les transcriptions des tickets fermés vont dans {canale}.",
+  "ticket_archivio_nessuno": "Aucun salon d'archive : choisissez-en un avec `canale`.",
+  "ticket_archivio_non_valido": "Choisissez un salon textuel (pas un forum ni un salon vocal).",
+  "ticket_archivio_permessi": "Dans {canale} il me faut ces permissions : voir le salon, envoyer des messages et joindre des fichiers.",
+  "ticket_archivio_impostato": "C'est fait : les transcriptions des tickets fermés iront dans {canale}.",
+  "pw_ticket_trascrizioni_scarica": "Télécharger"
 }

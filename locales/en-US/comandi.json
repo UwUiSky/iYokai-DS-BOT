@@ -867,7 +867,8 @@
   "visione": "watch",
   "segnala-minorenne": "report-minor",
   "correggi": "correct",
-  "bloxlink": "bloxlink"
+  "bloxlink": "bloxlink",
+  "archivio": "archive"
  },
  "descrizioni": {
   "admin-ai": "Server AI (admin): consent, limits, lore, knowledge, features, staff",
@@ -2268,7 +2269,8 @@
   "owner nsfw stato": "A person's age declaration status.",
   "owner nsfw sblocca": "Unblock a person in the NSFW bot (reason required, logged).",
   "owner nsfw correggi": "Correct the declared date of birth (proof in the reason, logged).",
-  "admin-ticket bloxlink": "Set or remove the server's Bloxlink key (for the Roblox profile in tickets)."
+  "admin-ticket bloxlink": "Set or remove the server's Bloxlink key (for the Roblox profile in tickets).",
+  "admin-ticket archivio": "Channel where the bot archives the transcript of every closed ticket."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Where the boss appears",
@@ -4767,7 +4769,9 @@
   "owner nsfw sblocca:motivo": "Why it is unblocked (kept in the log)",
   "owner nsfw correggi:utente": "Person to correct",
   "owner nsfw correggi:data": "New date of birth (YYYY-MM-DD)",
-  "owner nsfw correggi:motivo": "Request and proof (kept in the log)"
+  "owner nsfw correggi:motivo": "Request and proof (kept in the log)",
+  "admin-ticket archivio:canale": "Text channel for the archive (empty: show the current one)",
+  "admin-ticket archivio:togli": "Yes: stop archiving in a channel"
  },
  "menu": {
   "Profilo": "Profile",

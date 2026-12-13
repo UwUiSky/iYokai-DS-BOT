@@ -867,7 +867,8 @@
   "visione": "перегляд",
   "segnala-minorenne": "неповнолітній-повідомити",
   "correggi": "виправити",
-  "bloxlink": "bloxlink"
+  "bloxlink": "bloxlink",
+  "archivio": "архів"
  },
  "descrizioni": {
   "admin-ai": "ШІ сервера (адмін): згода, ліміти, лор, знання, функції, команда",
@@ -2268,7 +2269,8 @@
   "owner nsfw stato": "Статус декларації віку людини.",
   "owner nsfw sblocca": "Розблокувати людину в NSFW-боті (причина обов'язкова, записується).",
   "owner nsfw correggi": "Виправити вказану дату народження (доказ у причині, записується).",
-  "admin-ticket bloxlink": "Задає або видаляє ключ Bloxlink сервера (для профілю Roblox у тікетах)."
+  "admin-ticket bloxlink": "Задає або видаляє ключ Bloxlink сервера (для профілю Roblox у тікетах).",
+  "admin-ticket archivio": "Канал, куди бот архівує розшифровку кожного закритого тікета."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Де з'являється бос",
@@ -4767,7 +4769,9 @@
   "owner nsfw sblocca:motivo": "Чому розблоковують (лишається в журналі)",
   "owner nsfw correggi:utente": "Кого виправити",
   "owner nsfw correggi:data": "Нова дата народження (РРРР-ММ-ДД)",
-  "owner nsfw correggi:motivo": "Запит і доказ (лишається в журналі)"
+  "owner nsfw correggi:motivo": "Запит і доказ (лишається в журналі)",
+  "admin-ticket archivio:canale": "Текстовий канал архіву (порожньо: показати поточний)",
+  "admin-ticket archivio:togli": "Так: більше не архівувати в канал"
  },
  "menu": {
   "Apri ticket": "Відкрити тікет",

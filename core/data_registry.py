@@ -818,8 +818,8 @@ REGISTRO: tuple[TabellaDati, ...] = (
        nota="testo e immagini ricodificate, cifrati (AES-256-GCM, chiave nel file .env, mai nel database); la scadenza "
             "è scelta dal server, al massimo 90 giorni; non si esportano (dentro ci sono anche i messaggi dello staff e di "
             "altre persone); la cancellazione su richiesta toglie le trascrizioni dei ticket aperti dall'utente"),
-    _t("ticket_trascrizioni_opzioni", "Trascrizioni dei ticket: accesa o spenta e giorni di conservazione, per server",
-       colonna_server="guild_id", nota="solo l'interruttore e i giorni, senza dati degli utenti"),
+    _t("ticket_trascrizioni_opzioni", "Trascrizioni dei ticket: accesa o spenta, giorni di conservazione e canale dell'archivio, per server",
+       colonna_server="guild_id", nota="solo l'interruttore, i giorni e l'id del canale di archivio (TKT-073), senza dati degli utenti"),
     _t("ticket_integrazioni", "Chiave Bloxlink scelta dal server per il profilo Roblox nei ticket (TKT-088, D66)",
        colonne_attore=("aggiornata_da",), colonna_server="guild_id",
        nota="la chiave sta solo cifrata (AES-256-GCM, chiave nel file .env), mai in chiaro; non si esporta; sparisce con i dati del server"),

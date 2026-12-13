@@ -2,7 +2,7 @@
 
 Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol real de comandos. Los nombres y las descripciones son los que Discord muestra con el cliente en este idioma. No se edita a mano: se regenera tras cada cambio en los comandos.
 
-**Total: 1235 comandos en 63 grupos.**
+**Total: 1236 comandos en 63 grupos.**
 
 ## admin-ia
 
@@ -584,6 +584,7 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 
 ## admin-ticket
 
+- **`/admin-ticket archivo`** — Canal donde el bot archiva la transcripción de cada ticket cerrado.
 - **`/admin-ticket bloxlink`** — Pon o quita la clave de Bloxlink del servidor (para el perfil de Roblox en los tickets).
 - **`/admin-ticket categoría añadir`** — Añade (o actualiza) una categoría de tickets.
 - **`/admin-ticket categoría lista`** — Lista las categorías de tickets configuradas.

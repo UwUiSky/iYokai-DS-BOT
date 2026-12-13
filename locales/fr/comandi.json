@@ -867,7 +867,8 @@
   "visione": "visionner",
   "segnala-minorenne": "mineur-signaler",
   "correggi": "corriger",
-  "bloxlink": "bloxlink"
+  "bloxlink": "bloxlink",
+  "archivio": "archive"
  },
  "descrizioni": {
   "admin-ai": "IA du serveur (admin) : consentement, limites, lore, connaissances, fonctions, équipe",
@@ -2268,7 +2269,8 @@
   "owner nsfw stato": "État de la déclaration d'âge d'une personne.",
   "owner nsfw sblocca": "Débloque une personne dans le bot NSFW (motif obligatoire, enregistré).",
   "owner nsfw correggi": "Corrige la date de naissance déclarée (preuve dans le motif, enregistré).",
-  "admin-ticket bloxlink": "Définit ou retire la clé Bloxlink du serveur (pour le profil Roblox dans les tickets)."
+  "admin-ticket bloxlink": "Définit ou retire la clé Bloxlink du serveur (pour le profil Roblox dans les tickets).",
+  "admin-ticket archivio": "Salon où le bot archive la transcription de chaque ticket fermé."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Où apparaît le boss",
@@ -4767,7 +4769,9 @@
   "owner nsfw sblocca:motivo": "Pourquoi on débloque (reste au registre)",
   "owner nsfw correggi:utente": "Personne à corriger",
   "owner nsfw correggi:data": "Nouvelle date de naissance (AAAA-MM-JJ)",
-  "owner nsfw correggi:motivo": "Demande et preuve (reste au registre)"
+  "owner nsfw correggi:motivo": "Demande et preuve (reste au registre)",
+  "admin-ticket archivio:canale": "Salon textuel de l'archive (vide : affiche l'actuel)",
+  "admin-ticket archivio:togli": "Oui : ne plus archiver dans un salon"
  },
  "menu": {
   "Apri ticket": "Ouvrir un ticket",

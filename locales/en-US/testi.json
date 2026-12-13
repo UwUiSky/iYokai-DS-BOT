@@ -9165,5 +9165,13 @@
   "tickets_bloxlink_senza_cifratura": "I cannot save the key: the bot has no key to encrypt it. Tell the bot owner.",
   "tickets_bloxlink_solo_gestori": "Only people who can manage the server can set the Bloxlink key.",
   "tickets_bloxlink_rifiutata_titolo": "Bloxlink key rejected",
-  "tickets_bloxlink_rifiutata": "Bloxlink rejected the server's key: the Roblox profile in tickets is off. Set a new key with `/admin-ticket bloxlink`."
+  "tickets_bloxlink_rifiutata": "Bloxlink rejected the server's key: the Roblox profile in tickets is off. Set a new key with `/admin-ticket bloxlink`.",
+  "ticket_archivio_contenuto": "Ticket #{numero} archive",
+  "ticket_archivio_tolto": "Transcript archive turned off: copies are no longer sent to the channel.",
+  "ticket_archivio_attuale": "Transcripts of closed tickets go to {canale}.",
+  "ticket_archivio_nessuno": "No archive channel: pick one with `canale`.",
+  "ticket_archivio_non_valido": "Pick a text channel (not a forum or a voice channel).",
+  "ticket_archivio_permessi": "In {canale} I need these permissions: view the channel, send messages and attach files.",
+  "ticket_archivio_impostato": "Done: transcripts of closed tickets will go to {canale}.",
+  "pw_ticket_trascrizioni_scarica": "Download"
 }

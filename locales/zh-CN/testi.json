@@ -9165,5 +9165,13 @@
   "tickets_bloxlink_senza_cifratura": "无法保存密钥：机器人没有用于加密的密钥。请告知机器人所有者。",
   "tickets_bloxlink_solo_gestori": "只有能管理服务器的人才能设置 Bloxlink 密钥。",
   "tickets_bloxlink_rifiutata_titolo": "Bloxlink 密钥被拒绝",
-  "tickets_bloxlink_rifiutata": "Bloxlink 拒绝了服务器的密钥：工单中的 Roblox 资料已关闭。请用 `/admin-ticket bloxlink` 设置新密钥。"
+  "tickets_bloxlink_rifiutata": "Bloxlink 拒绝了服务器的密钥：工单中的 Roblox 资料已关闭。请用 `/admin-ticket bloxlink` 设置新密钥。",
+  "ticket_archivio_contenuto": "工单 #{numero} 存档",
+  "ticket_archivio_tolto": "已关闭记录存档：不再把副本发到频道。",
+  "ticket_archivio_attuale": "已关闭工单的记录会发到 {canale}。",
+  "ticket_archivio_nessuno": "没有存档频道：请用 `canale` 选择一个。",
+  "ticket_archivio_non_valido": "请选择文字频道（不能是论坛或语音频道）。",
+  "ticket_archivio_permessi": "在 {canale} 我需要这些权限：查看频道、发送消息和附加文件。",
+  "ticket_archivio_impostato": "完成：已关闭工单的记录会发到 {canale}。",
+  "pw_ticket_trascrizioni_scarica": "下载"
 }
