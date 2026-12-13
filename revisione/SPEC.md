@@ -2719,7 +2719,7 @@ di quel file.
 - `[x]` 25.101 Cerca comando: mostra anche le alternative, spiegate
   (AI-R-108; vedi §21)
   → **Stato 29/10 (r12ai):** alternative spiegate.
-- `[x]` 25.102 Sintesi vocale sul server, con cache dell'audio e toni
+- `[x]` 25.102 Sintesi vocale sul server, con cache dell'audio e toni (altre lingue: fornitore `audio` locale Kokoro facoltativo, `core/voice_sintesi.py`; PCM → OGG Opus in `core/voice_audio.py`)
   della voce scelti dall'admin (AI-R-109; vedi 14.19)
   → **Stato 29/10 (r12ai):** cogs/ai/voce.py, core/voice_*.py (profili e toni, cache, motore Piper Paola via sherpa-onnx dietro MotoreVoce). Si accende da .env (VOCE_MODELLO_DIR); spento il bot manda solo il testo. Da attivare: installare sherpa-onnx e il modello. Test: tests/test_ai_voce.py
 - `[x]` 25.103 Trascrizione e traduzione del vocale nella lingua di chi

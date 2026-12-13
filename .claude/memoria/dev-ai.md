@@ -1,12 +1,14 @@
 # Memoria di dev-ai
 
 ## Aggiornata
-07/12/2026 · ramo `feat/lingue-ai` · scheda L2 (#180)
+13/12/2026 · ramo `feat/voce-yokai` · scheda VO1 (#142 passo 1)
 
 ## In corso
+- VO1: voci 1-2 chiuse. Prossimo: disegno breve voci 3-4 al guardiano-limiti (via orchestratore), poi aspettare conferma. Già esistenti da r142voce: `parla`/`VocaleView` in cogs/ai/voce.py, `invia_vocale`; voce 3-4 sono rifiniture (vedi disegno).
 - Scheda L2 chiusa (3 voci). Resta all'orchestratore: smoke del blocco, passi live LIN-DUNGEON/LIN-AI/LIN-BARZELLETTE.
 
 ## Fatto
+- VO1 voci 1-2 (13/12): `core/voice_sintesi.py` (fornitore `audio` locale, Kokoro facoltativo in `requirements-voce.txt`, coda di 2, `VoceNonDisponibile`), `pcm_a_ogg_opus` + tetto 10 MiB + protocol_whitelist in voice_audio, cache con lingua+tono, `ServizioVoce.genera(lingua, tono)`. Test: test_ai_voce_sintesi. Italiano resta su Piper (Kokoro `it` scartato alla prova, D22). Lo snodo `core/ai_router.py` NON toccato (e' di custode-ai): `SintesiLocale` e' il fornitore audio senza chiave; se serve in `scegli_fornitori`, chiedere a custode-ai.
 - L2 voce 3 (07/12): barzellette, citazioni, curiosità in it+en (`*_EN` in classic_entertainment_logic, altre lingue = inglese).
 - L2 voce 2 (07/12): prompt in inglese; riga lingua unica `riga_lingua` in `core/ai_guardrail_logic.py`; librerie dungeon/mostri per lingua (`chiave_libreria`). test_ai_r10 (2 test) fallisce già su main.
 - L2 voce 1 (07/12): storie pronte del dungeon in 10 lingue (`dungeon_*` in locales; `storia_pronta(tema, lingua)`, `nome_classe`, `nome_prova`); nel database le classi restano il nome italiano; storia pronta salvata per lingua (`pronta_<tema>_<lingua>`).

@@ -1,0 +1,4 @@
+# Dipendenze FACOLTATIVE della voce di Yokai (motore Kokoro, Apache 2.0). Il bot parte anche senza:
+# se mancano, la voce risponde «non disponibile» e resta il testo. Installazione: pip install -r requirements-voce.txt
+kokoro>=0.9
+numpy

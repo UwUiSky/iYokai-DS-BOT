@@ -19,9 +19,10 @@ TTL_PREDEFINITO = 7 * 24 * 3600
 TETTO_PREDEFINITO = 300 * 1024 * 1024
 
 
-def chiave(testo: str, profilo: str, motore: str, versione_voce: str) -> str:
-    """SHA256 di testo normalizzato, profilo, motore e versione della voce (cambiare voce svuota la cache)."""
-    grezzo = "\x1f".join([" ".join(testo.split()), profilo, motore, versione_voce])
+def chiave(testo: str, profilo: str, motore: str, versione_voce: str, lingua: str = "", tono: str = "") -> str:
+    """SHA256 di testo normalizzato, profilo, motore, versione della voce, lingua e tono (cambiare voce svuota la cache).
+    Lingua e tono vuoti danno la chiave di sempre."""
+    grezzo = "\x1f".join([" ".join(testo.split()), profilo, motore, versione_voce] + ([lingua, tono] if lingua or tono else []))
     return hashlib.sha256(grezzo.encode("utf-8")).hexdigest()
 
 
