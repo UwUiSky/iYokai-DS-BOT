@@ -3,7 +3,7 @@ core/piani_comandi.py
 =====================
 Il lavoro di `/owner premium piano` e di `/admin-bot premium chiave`, senza Discord: legge gli argomenti già
 controllati dal comando, chiama `core/piani.py` e `core/ai_chiavi_proprie.py` e restituisce il testo da mostrare.
-Funzioni coperte: CFG-040, CFG-041, AI-003
+Funzioni coperte: CFG-040, CFG-041, AI-003, D16 (livello delle funzioni, #151)
 Dipende da: core/piani.py, core/ai_chiavi_proprie.py
 """
 
@@ -11,8 +11,10 @@ from __future__ import annotations
 
 from core import ai_chiavi_proprie as chiavi
 from core import piani
+from core import livelli_funzione as lf
+from core.livelli_funzione import LivelloNonValido
 
-AZIONI_OWNER = ("mostra", "limite", "prezzo", "sconto", "concedi", "revoca", "patreon", "concessioni")
+AZIONI_OWNER = ("mostra", "limite", "prezzo", "sconto", "concedi", "revoca", "patreon", "concessioni", "livello")
 AZIONI_CHIAVE = ("imposta", "togli", "elenco")
 
 
@@ -53,6 +55,15 @@ async def esegui_owner(azione: str, *, livello: str | None, periodo: str | None,
                 return "Serve `chiave`: l'ID del livello Patreon. `livello` è il livello del bot; senza `livello` l'associazione si toglie."
             await patreon_service.imposta_livello_tier(chiave, livello)
             return "Associazione tolta." if livello is None else f"Livello Patreon `{chiave}` = {piani.ETICHETTE[livello]}."
+        if azione == "livello":
+            if not chiave:
+                return "Serve `chiave`: la funzione (" + ", ".join(f"`{k}`" for k in lf.FUNZIONI) + "). Senza `livello` si mostra quello in uso."
+            if chiave not in lf.FUNZIONI:
+                return f"Funzione sconosciuta: `{chiave[:40]}`."
+            if livello is None:
+                return f"`{chiave}`: {lf.etichetta_livello(lf.livello_di(chiave))}."
+            await lf.imposta_livello(chiave, livello)
+            return f"`{chiave}`: {lf.etichetta_livello(livello)}. Vale subito."
         if azione == "concessioni":
             soggetto, sid = ("server", server_id) if server_id else ("utente", utente_id)
             if not sid:
@@ -76,6 +87,8 @@ async def esegui_owner(azione: str, *, livello: str | None, periodo: str | None,
                                         giorni=piani.GIORNI_PERIODO[periodo], concesso_da=owner_id)
             fine = f"fino al {scade.date().isoformat()}" if scade else "senza scadenza"
             return f"{piani.ETICHETTE[livello]} a `{sid}` ({soggetto}), {fine}."
+    except LivelloNonValido as errore:
+        return f"Livello non valido: {errore}."
     except piani.PianoNonValido as errore:
         return f"Valore non valido: {errore}."
     return "Azione sconosciuta."

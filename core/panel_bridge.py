@@ -638,6 +638,19 @@ async def applica_premium_modulo(nome: str, attivo: bool, user_id: int) -> None:
     await applica_cambio_premium(nome, attivo, user_id)
 
 
+async def applica_livello_funzione(chiave: str, livello: str, user_id: int) -> bool:
+    """
+    Cambia il livello di una funzione (stesso punto di `/owner premium piano livello`): vale subito nel processo del
+    bot, `/premium` e `/vip` si aggiornano senza riavvio. Solo il proprietario. True se è cambiato.
+    `LivelloNonValido` se funzione o livello non esistono.
+    """
+    if not e_proprietario(user_id):
+        raise PermissionError("solo il proprietario del bot")
+    from core import livelli_funzione
+
+    return await livelli_funzione.imposta_livello(chiave, livello)
+
+
 async def applica_manutenzione_ai(acceso: bool, messaggio: str, user_id: int) -> None:
     """Manutenzione globale dell'AI (stesso punto di `/owner ai manutenzione`)."""
     from core.ai_servizio import imposta_manutenzione_ai
