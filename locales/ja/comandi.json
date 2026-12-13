@@ -866,7 +866,6 @@
   "spazio": "スペース",
   "visione": "視聴",
   "segnala-minorenne": "未成年通報",
-  "correggi": "訂正",
   "variante": "バリアント",
   "bloxlink": "bloxlink",
   "archivio": "アーカイブ"
@@ -3713,7 +3712,7 @@
   "admin-ticket sollecito:ruolo": "呼ぶ相手(初期値: サポート)",
   "admin-ticket setup:category": "チケットのチャンネルが作られるカテゴリ",
   "admin-ticket setup:support_role": "全チケットを自動で閲覧できるロール(任意)",
-  "admin-ticket setup:roblox": "チケットに、開いた人のRobloxプロフィールを表示(先に /admin-ticket bloxlink)",
+  "admin-ticket setup:roblox": "チケットに、開いた人のRobloxプロフィールを表示(先に {cmd:admin-ticket bloxlink})",
   "admin-ticket limite:massimo": "ユーザーごとに開けるチケット数(1〜5)",
   "admin-ticket etichette aggiungi:nome": "ラベル名(最大32文字)",
   "admin-ticket etichette aggiungi:colore": "#RRGGBB形式の色(初期値は青)",

@@ -866,7 +866,6 @@
   "spazio": "speicher",
   "visione": "ansicht",
   "segnala-minorenne": "minderjährig-melden",
-  "correggi": "korrigieren",
   "variante": "variante",
   "bloxlink": "bloxlink",
   "archivio": "archiv"
@@ -3713,7 +3712,7 @@
   "admin-ticket sollecito:ruolo": "Wen anrufen (Standard: der Support)",
   "admin-ticket setup:category": "Die Kategorie, in der die Ticket-Kanäle erstellt werden",
   "admin-ticket setup:support_role": "Rolle, die automatisch jedes Ticket sieht (optional)",
-  "admin-ticket setup:roblox": "Zeigt im Ticket das Roblox-Profil dessen, der es öffnet (vorher: /admin-ticket bloxlink)",
+  "admin-ticket setup:roblox": "Zeigt im Ticket das Roblox-Profil dessen, der es öffnet (vorher: {cmd:admin-ticket bloxlink})",
   "admin-ticket limite:massimo": "Von 1 bis 5 offene Tickets pro Nutzer",
   "admin-ticket etichette aggiungi:nome": "Name des Labels (höchstens 32 Zeichen)",
   "admin-ticket etichette aggiungi:colore": "Farbe wie #RRGGBB (Standard blau)",

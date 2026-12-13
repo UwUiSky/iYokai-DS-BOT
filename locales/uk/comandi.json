@@ -866,7 +866,6 @@
   "spazio": "сховище",
   "visione": "перегляд",
   "segnala-minorenne": "неповнолітній-повідомити",
-  "correggi": "виправити",
   "variante": "варіант",
   "bloxlink": "bloxlink",
   "archivio": "архів"
@@ -3713,7 +3712,7 @@
   "admin-ticket sollecito:ruolo": "Кого кликати (за замовчуванням: підтримку)",
   "admin-ticket setup:category": "Категорія, де створюються канали тікетів",
   "admin-ticket setup:support_role": "Роль, що автоматично бачить кожен тікет (необов'язково)",
-  "admin-ticket setup:roblox": "Показує в тікеті профіль Roblox того, хто його відкрив (спершу /admin-ticket bloxlink)",
+  "admin-ticket setup:roblox": "Показує в тікеті профіль Roblox того, хто його відкрив (спершу {cmd:admin-ticket bloxlink})",
   "admin-ticket limite:massimo": "Від 1 до 5 відкритих тікетів на користувача",
   "admin-ticket etichette aggiungi:nome": "Назва мітки (макс. 32 символи)",
   "admin-ticket etichette aggiungi:colore": "Колір виду #RRGGBB (за замовчуванням синій)",

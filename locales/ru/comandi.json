@@ -866,7 +866,6 @@
   "spazio": "хранилище",
   "visione": "просмотр",
   "segnala-minorenne": "несовершеннолетний-сообщить",
-  "correggi": "исправить",
   "variante": "вариант",
   "bloxlink": "bloxlink",
   "archivio": "архив"
@@ -3713,7 +3712,7 @@
   "admin-ticket sollecito:ruolo": "Кого звать (по умолчанию: поддержку)",
   "admin-ticket setup:category": "Категория, где создаются каналы тикетов",
   "admin-ticket setup:support_role": "Роль, автоматически видящая каждый тикет (необязательно)",
-  "admin-ticket setup:roblox": "Показывает в тикете профиль Roblox открывшего (сначала /admin-ticket bloxlink)",
+  "admin-ticket setup:roblox": "Показывает в тикете профиль Roblox открывшего (сначала {cmd:admin-ticket bloxlink})",
   "admin-ticket limite:massimo": "От 1 до 5 открытых тикетов на пользователя",
   "admin-ticket etichette aggiungi:nome": "Название метки (макс. 32 символа)",
   "admin-ticket etichette aggiungi:colore": "Цвет вида #RRGGBB (по умолчанию синий)",

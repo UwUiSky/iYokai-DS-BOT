@@ -38,7 +38,7 @@ def _aad(guild_id: int, servizio: str) -> bytes:
 
 def cifra(chiave: str, guild_id: int, servizio: str, chiave_cifratura: str) -> str:
     if servizio not in SERVIZI:
-        raise ValueError("servizio non ammesso")
+        raise ValueError(servizio)  # errore di programmazione, mai mostrato agli utenti
     return oauth_crypto.encrypt_token(chiave, chiave_cifratura, aad=_aad(guild_id, servizio))
 
 

@@ -866,7 +866,6 @@
   "spazio": "espacio",
   "visione": "ver",
   "segnala-minorenne": "menor-denunciar",
-  "correggi": "corregir",
   "variante": "variante",
   "bloxlink": "bloxlink",
   "archivio": "archivo"
@@ -3713,7 +3712,7 @@
   "admin-ticket sollecito:ruolo": "A quién llamar (por defecto: el soporte)",
   "admin-ticket setup:category": "La categoría donde se crearán los canales de los tickets",
   "admin-ticket setup:support_role": "Rol que verá automáticamente cada ticket (opcional)",
-  "admin-ticket setup:roblox": "Muestra en el ticket el perfil de Roblox de quien lo abre (antes: /admin-ticket bloxlink)",
+  "admin-ticket setup:roblox": "Muestra en el ticket el perfil de Roblox de quien lo abre (antes: {cmd:admin-ticket bloxlink})",
   "admin-ticket limite:massimo": "De 1 a 5 tickets abiertos por usuario",
   "admin-ticket etichette aggiungi:nome": "Nombre de la etiqueta (máx. 32 caracteres)",
   "admin-ticket etichette aggiungi:colore": "Color como #RRGGBB (por defecto azul)",

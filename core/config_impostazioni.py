@@ -88,7 +88,6 @@ SCHEDE: dict[str, tuple[Campo, ...]] = {
         _c("verify_captcha_lunghezza", NUMERO),
         _c("verify_captcha_misura", SCELTA),
         _c("verify_captcha_colore", COLORE),
-        _c("verify_condividi_nome", BOOL),
         _c("verify_dm_ingresso", BOOL),
         _c("verify_testo_pagina", TESTO),
     ),

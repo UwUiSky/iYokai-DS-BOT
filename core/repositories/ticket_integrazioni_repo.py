@@ -24,7 +24,7 @@ class Integrazione:
 
 def _servizio(servizio: str) -> str:
     if servizio not in SERVIZI:
-        raise ValueError("servizio non ammesso")
+        raise ValueError(servizio)  # errore di programmazione, mai mostrato agli utenti
     return servizio
 
 

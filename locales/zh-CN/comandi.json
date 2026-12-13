@@ -866,7 +866,6 @@
   "spazio": "空间",
   "visione": "查看",
   "segnala-minorenne": "未成年举报",
-  "correggi": "更正",
   "variante": "变体",
   "bloxlink": "bloxlink",
   "archivio": "存档"
@@ -3713,7 +3712,7 @@
   "admin-ticket sollecito:ruolo": "呼叫谁（默认：支持）",
   "admin-ticket setup:category": "创建工单频道的分类",
   "admin-ticket setup:support_role": "自动看到每个工单的身份组（可选）",
-  "admin-ticket setup:roblox": "在工单中显示开启者的Roblox资料（先用 /admin-ticket bloxlink）",
+  "admin-ticket setup:roblox": "在工单中显示开启者的Roblox资料（先用 {cmd:admin-ticket bloxlink}）",
   "admin-ticket limite:massimo": "每位用户1到5个开启的工单",
   "admin-ticket etichette aggiungi:nome": "标签名称（最多32字符）",
   "admin-ticket etichette aggiungi:colore": "颜色，如 #RRGGBB（默认蓝色）",

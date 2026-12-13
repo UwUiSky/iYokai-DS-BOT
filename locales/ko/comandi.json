@@ -866,7 +866,6 @@
   "spazio": "스페이스",
   "visione": "시청",
   "segnala-minorenne": "미성년신고",
-  "correggi": "정정",
   "variante": "변형",
   "bloxlink": "bloxlink",
   "archivio": "보관"
@@ -3713,7 +3712,7 @@
   "admin-ticket sollecito:ruolo": "호출할 대상(기본: 지원)",
   "admin-ticket setup:category": "티켓 채널이 만들어질 카테고리",
   "admin-ticket setup:support_role": "모든 티켓을 자동으로 보는 역할(선택)",
-  "admin-ticket setup:roblox": "티켓에 연 사람의 Roblox 프로필을 표시(먼저 /admin-ticket bloxlink)",
+  "admin-ticket setup:roblox": "티켓에 연 사람의 Roblox 프로필을 표시(먼저 {cmd:admin-ticket bloxlink})",
   "admin-ticket limite:massimo": "유저당 열린 티켓 1~5개",
   "admin-ticket etichette aggiungi:nome": "라벨 이름(최대 32자)",
   "admin-ticket etichette aggiungi:colore": "#RRGGBB 형식의 색(기본 파랑)",
