@@ -296,6 +296,10 @@ amministratori) e legge solo `%APPDATA%` dell'utente che lo esegue: niente scans
 - [ ] NON FATTO: miniature DWM (`DwmRegisterThumbnail` vuole una finestra di destinazione: serve il Desktop) e fotogramma
       salvato per i moderatori (D173).
 
+- [ ] Limite noto: l'aiutante gira con i diritti dell'utente, quindi chi è amministratore del suo PC (o lo stesso utente, con un
+      debugger) può falsarne l'uscita con una forma valida. I suoi dati sono segnali deboli, mai prova da soli (D164).
+      Provare: aiutante fermato in un debugger → `aiutante_errore` 4 (tempo scaduto) al giro dopo, nessun blocco del servizio.
+
 ### 10.5 Firmware: seconda sorgente di tempo, APERF/MPERF, porta 0x64, log TCG (D187)
 
 - [ ] `smm.tempo_secondario` ha `pmt_ticks` e `tsc_ticks` nella stessa finestra di 1000 us. Su PC veri `pmt_ticks` ≈ 3580 (3,579545 MHz
