@@ -31,7 +31,7 @@ import discord  # noqa: E402
 
 import cogs.logging.log_config as config  # noqa: E402
 import core.channel_router as router  # noqa: E402
-from core import log_personalizza  # noqa: E402
+from core import log_personalizza, log_personalizza_servizio as servizio_log  # noqa: E402
 from core.log_eventi_logic import INTERRUTTORI  # noqa: E402
 from core.log_personalizza_logic import (  # noqa: E402
     FORMATO_MAX,
@@ -52,6 +52,7 @@ def repo(clean_db, monkeypatch):
     r = LogPersonalizzaRepository(pool_provider=lambda: clean_db)
     monkeypatch.setattr(config, "log_personalizza_repo", r)
     monkeypatch.setattr(log_personalizza, "log_personalizza_repo", r)
+    monkeypatch.setattr(servizio_log, "log_personalizza_repo", r)
     monkeypatch.setattr(router, "output_channel_repo", OutputChannelRepository(pool_provider=lambda: clean_db))
     return r
 
@@ -216,6 +217,7 @@ def _canale_di(server, canale_id=88, permessi=None):
 
 async def test_log016_comando_rotta_imposta_toglie_e_rifiuta(repo, monkeypatch):
     monkeypatch.setattr(config, "db", _Db(generale=1))
+    monkeypatch.setattr(servizio_log, "db", _Db(generale=1))
     cog = config.LogConfigCog(bot=None)
     server = fake_guild(guild_id=SERVER)
     ix = fake_interaction(guild=server)
@@ -241,6 +243,7 @@ async def test_log016_comando_rotta_imposta_toglie_e_rifiuta(repo, monkeypatch):
 
 async def test_log016_comando_rotta_senza_canale_dei_log_non_salva(repo, monkeypatch):
     monkeypatch.setattr(config, "db", _Db(generale=None))
+    monkeypatch.setattr(servizio_log, "db", _Db(generale=None))
     cog = config.LogConfigCog(bot=None)
     server = fake_guild(guild_id=SERVER)
     ix = fake_interaction(guild=server)

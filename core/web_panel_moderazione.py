@@ -72,7 +72,7 @@ def registra_rotte(app: web.Application, *, pagina, server, scrittura, chiave_ut
                     await aspetto.imposta_aspetto(guild.id, tipo, nuovi["colore"], nuovi["icona"], autore)
                     cambiato = True
         except ImpostazioneNonValida as errore:
-            chiave = str(errore)
+            chiave = errore.chiave
             return vai(indietro + (chiave if chiave in ESITI else "opzioni_aspetto_colore_no"))
         return vai(indietro + ("ok" if cambiato else "niente"))
 

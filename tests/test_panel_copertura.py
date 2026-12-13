@@ -93,26 +93,25 @@ FUNZIONI_CHE_SCRIVONO_CHIAVI_COPERTE = {
     "progressi_service.imposta_attivo": "progressi_attivi",
     "progressi_service.imposta_obiettivo_server": "progressi_obiettivo_server",
 }
+# Funzioni `imposta_*` di un repository il cui nome è uguale a quello di altre (così il nome da solo non basta): il punto unico che le chiama.
+COPERTE_DA_UNA_FUNZIONE_DEL_PANNELLO = {
+    "custom_command_repo.imposta_gruppo": "imposta_gruppo_tag",
+    "ai_servizio.imposta_scelte_owner": "applica_scelte_ai",
+}
+
 KNOWN_SENZA_PANNELLO_FUNZIONI = frozenset({
-    "ai_servizio.imposta_scelte_owner",
     "ai_ticket_repo.imposta_prima_risposta",
     "ai_ticket_repo.imposta_riassunto",
     "alert_gestione_repo.imposta_modello",
-    "alias_servizio.imposta_alias",
-    "alias_servizio.imposta_prefisso",
     "auto_repo.imposta_foto",
     "automod_regole_service.imposta_azioni_filtro",
     "autorisposte_globali_repo.imposta_spente",
     "contenuti_repo.imposta_righe",
-    "custom_command_repo.imposta_gruppo",
     "fun_impostazioni_repo.imposta_carte",
     "immagini_trappola_service.imposta_stato",
     "inviti_extra_repo.imposta_etichetta",
     "iyokai_ac_servizio.imposta_documento",
     "lockdown_repo.imposta_gruppo",
-    "log_forum_repo.imposta_forum",
-    "log_personalizza_repo.imposta_formato",
-    "log_personalizza_repo.imposta_rotta",
     "messaggi_auto_repo.imposta_citazioni",
     "modmail_repo.imposta_categoria",
     "mondo_repo.imposta_eventi",
@@ -213,7 +212,7 @@ def test_ogni_funzione_imposta_dei_comandi_ha_la_rotta_o_sta_nel_cricchetto():
     chiavi = _chiavi_delle_schede()
     senza = {
         f for f in _funzioni_imposta_dei_comandi()
-        if f.split(".")[1] not in pannello and FUNZIONI_CHE_SCRIVONO_CHIAVI_COPERTE.get(f) not in chiavi
+        if f.split(".")[1] not in pannello and COPERTE_DA_UNA_FUNZIONE_DEL_PANNELLO.get(f) not in pannello and FUNZIONI_CHE_SCRIVONO_CHIAVI_COPERTE.get(f) not in chiavi
         and f not in ESCLUSE_PERSONALI and f not in ESCLUSE_DI_STATO
     }
     assert senza == KNOWN_SENZA_PANNELLO_FUNZIONI, (

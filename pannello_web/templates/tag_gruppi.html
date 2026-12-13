@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titolo %}{{ t('pw_tag_titolo_guild_name', guild_name=guild.name) }}{% endblock %}
+{% block corpo %}
+<h1>{{ t('pw_tag_titolo') }}</h1>
+<p><a href="/server/{{ guild.id }}">{{ t('pw_accesso_guild_name', guild_name=guild.name) }}</a></p>
+{% if esito_tag %}<p class="{{ 'errore' if esito_tag[1] else 'ok' }}">{{ t(esito_tag[0]) }}</p>{% endif %}
+<p class="tenue">{{ t('pw_tag_intro') }}</p>
+<ul>{% for nome, n, canale, ruolo in gruppi %}<li><code>{{ nome }}</code> ({{ n }}){% if canale %} #{{ canale }}{% endif %}{% if ruolo %} @{{ ruolo }}{% endif %}
+  <form method="post" action="/server/{{ guild.id }}/tag-gruppi"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="gruppo" value="{{ nome }}"><input type="hidden" name="azione" value="togli"><button type="submit">{{ t('pw_alias_togli') }}</button></form></li>
+{% else %}<li>{{ t('pw_am_vuota') }}</li>{% endfor %}</ul>
+<form class="carta" method="post" action="/server/{{ guild.id }}/tag-gruppi" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="salva">
+  <label>{{ t('pw_tag_nome') }} <input type="text" name="gruppo" maxlength="32" required></label>
+  <label>{{ t('pw_tag_canale') }} <select name="canale"><option value="">{{ t('pw_tornei_staff_nessuno') }}</option>{% for cid, cnome in canali %}<option value="{{ cid }}">#{{ cnome }}</option>{% endfor %}</select></label>
+  <label>{{ t('pw_tag_ruolo') }} <select name="ruolo"><option value="">{{ t('pw_tornei_staff_nessuno') }}</option>{% for rid, rnome in ruoli %}<option value="{{ rid }}">@{{ rnome }}</option>{% endfor %}</select></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+{% endblock %}

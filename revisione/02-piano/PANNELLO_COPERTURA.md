@@ -48,6 +48,10 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 | AutoMod: emergenza (blocco per menzioni, panico), parole di base, nomi, proprie e lecite | `POST /server/{id}/automod/emergenza`, `/parole`, `/voce` | `automod_emergenza.imposta_config`, `automod_parole_opzioni.imposta_base`, `imposta_nick`, `imposta_pulizia_nomi`, `aggiungi_voce`, `rimuovi_voce` |
 | Politica dei comandi: comandi spenti, canali, ruoli e utenti ignorati, ruoli richiesti (selezione multipla con tetto 250) | `POST /server/{id}/politica/elenchi`, `/comando`, `/richiesto` | `command_policy.modifica_elenco`, `modifica_ruolo_richiesto` |
 | Sicurezza: ruoli extra e modalità cieca della verifica, ruoli staff e canali in più della Spam Trap | `POST /server/{id}/sicurezza/verifica`, `/trappola` | `verify_opzioni.imposta_ruoli_extra`, `imposta_sospensione`, `security_access.modifica_ruoli_staff`, `SpamTrapCog.imposta_canali_extra` |
+| Alias e prefisso | `POST /server/{id}/alias/aggiungi`, `/togli`, `/prefisso` | `alias_servizio.imposta_alias`, `togli_alias`, `imposta_prefisso` |
+| Log personalizzati: canale e testo per evento, forum delle viste | `POST /server/{id}/log-personalizzati` | `log_personalizza_servizio.imposta_rotta`, `imposta_formato`, `imposta_forum` |
+| Gruppi di tag (canale e ruolo) | `POST /server/{id}/tag-gruppi` | `tag_gruppi_servizio.imposta_gruppo_tag`, `togli_gruppo_tag` |
+| Modello e tetto dei fornitori AI (proprietario) | `POST /proprietario/ai-modello` | `ai_servizio.imposta_scelte_owner` |
 | Backup, vocali, statistiche, classifica, avvisi, benvenuto, embed, join | `web_panel_*.py` | le funzioni dei rispettivi servizi |
 
 ## 3. Funzioni `imposta_*` coperte perché scrivono solo chiavi già nelle schede
@@ -79,10 +83,7 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 
 ### 4.2 Funzioni `imposta_*` senza rotta
 
-- `ai_servizio.imposta_scelte_owner` — AI
 - `iyokai_ac_servizio.imposta_documento` — AI
-- `alias_servizio.imposta_alias` — Alias dei comandi
-- `alias_servizio.imposta_prefisso` — Alias dei comandi
 - `automod_regole_service.imposta_azioni_filtro` — AutoMod
 - `odio_libreria_repo.imposta_stato` — AutoMod
 - `alert_gestione_repo.imposta_modello` — Avvisi dei feed
@@ -107,16 +108,12 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 - `music_sources.imposta_override` — Musica
 - `nsfw_servizio.imposta_attivo` — NSFW
 - `nsfw_servizio.imposta_autopost` — NSFW
-- `log_forum_repo.imposta_forum` — Registri
-- `log_personalizza_repo.imposta_formato` — Registri
-- `log_personalizza_repo.imposta_rotta` — Registri
 - `autorisposte_globali_repo.imposta_spente` — Risposte automatiche
 - `ruoli_extra_repo.imposta_colori` — Ruoli extra
 - `ruoli_extra_repo.imposta_gruppo` — Ruoli extra
 - `ruoli_extra_repo.imposta_immagine_menu` — Ruoli extra
 - `immagini_trappola_service.imposta_stato` — Sicurezza
 - `lockdown_repo.imposta_gruppo` — Sicurezza
-- `custom_command_repo.imposta_gruppo` — Tag e comandi del server
 - `ai_ticket_repo.imposta_prima_risposta` — Ticket (TK1 ci lavora: solo inventario)
 - `ai_ticket_repo.imposta_riassunto` — Ticket (TK1 ci lavora: solo inventario)
 - `modmail_repo.imposta_categoria` — Ticket (TK1 ci lavora: solo inventario)

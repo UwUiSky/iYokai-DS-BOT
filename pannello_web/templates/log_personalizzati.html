@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titolo %}{{ t('pw_logp_titolo_guild_name', guild_name=guild.name) }}{% endblock %}
+{% block corpo %}
+<h1>{{ t('pw_logp_titolo') }}</h1>
+<p><a href="/server/{{ guild.id }}">{{ t('pw_accesso_guild_name', guild_name=guild.name) }}</a></p>
+{% if esito_logp %}<p class="{{ 'errore' if esito_logp[1] else 'ok' }}">{{ t(esito_logp[0], mention='', permessi='') }}</p>{% endif %}
+<p class="tenue">{{ t('pw_logp_intro', massimo=formato_max, utente='{utente}') }}</p>
+<form class="carta" method="post" action="/server/{{ guild.id }}/log-personalizzati" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <h2>{{ t('pw_logp_forum_titolo') }}</h2>
+  {% for dim in dimensioni %}<label>{{ t('pw_logp_forum_canali') if dim == 'canali' else t('pw_logp_forum_casi') }}
+    <select name="forum_{{ dim }}"><option value="">{{ t('pw_tornei_staff_nessuno') }}</option>{% for fid, fnome in forums %}<option value="{{ fid }}" {{ 'selected' if forum_scelti.get(dim) == fid }}>{{ fnome }}</option>{% endfor %}</select></label>{% endfor %}
+  <h2>{{ t('pw_logp_eventi_titolo') }}</h2>
+  {% for chiave, etichetta, canale, testo, data in righe %}
+  <fieldset><legend>{{ t(etichetta) }}</legend>
+    <label>{{ t('pw_logp_canale') }} <select name="canale_{{ chiave }}"><option value="">{{ t('pw_tornei_staff_nessuno') }}</option>{% for cid, cnome in canali %}<option value="{{ cid }}" {{ 'selected' if canale == cid }}>#{{ cnome }}</option>{% endfor %}</select></label>
+    <label>{{ t('pw_logp_testo') }} <input type="text" name="testo_{{ chiave }}" maxlength="{{ formato_max }}" value="{{ testo }}"></label>
+    <label>{{ t('pw_logp_data') }} <select name="data_{{ chiave }}">{% for k, v in formati %}<option value="{{ k }}" {{ 'selected' if data == k }}>{{ t(v) }}</option>{% endfor %}</select></label>
+  </fieldset>
+  {% endfor %}
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+{% endblock %}
