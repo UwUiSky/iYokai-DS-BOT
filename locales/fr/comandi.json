@@ -2258,7 +2258,11 @@
   "admin-torneo spazio": "L'espace S3 du serveur pour les enregistrements : configurer, statut ou retirer.",
   "admin-torneo impostazioni": "Règle du micro et jours de révision des enregistrements.",
   "admin-torneo match visione": "Liens temporaires (15 minutes) vers les morceaux envoyés par un joueur.",
-  "nsfw-admin segnala-minorenne": "Signale un compte comme mineur : il est bloqué tout de suite dans le bot NSFW."
+  "nsfw-admin segnala-minorenne": "Signale un compte comme mineur : il est bloqué tout de suite dans le bot NSFW.",
+  "admin-torneo variante": "Variantes du programme valables pour le tournoi",
+  "admin-torneo variante aggiungi": "Ajoute une variante du programme valable pour le tournoi.",
+  "admin-torneo variante elenco": "Les variantes du programme valables pour le tournoi.",
+  "admin-torneo variante togli": "Retire une variante du programme du tournoi."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Où apparaît le boss",
@@ -4751,7 +4755,13 @@
   "admin-torneo match visione:da": "À partir du morceau numéro (0 par défaut ; 4 à la fois)",
   "admin-torneo match crea:orario": "Heure prévue en UTC, ex. 2026-12-07 18:30 (facultatif)",
   "nsfw-admin segnala-minorenne:utente": "Le membre à signaler",
-  "nsfw-admin segnala-minorenne:motivo": "Pourquoi tu penses qu'il est mineur (512 caractères maximum)"
+  "nsfw-admin segnala-minorenne:motivo": "Pourquoi tu penses qu'il est mineur (512 caractères maximum)",
+  "admin-torneo variante aggiungi:torneo": "Le numéro du tournoi",
+  "admin-torneo variante aggiungi:impronta": "L'empreinte SHA-256 des fichiers du programme (64 chiffres hexadécimaux)",
+  "admin-torneo variante aggiungi:ore": "Pendant combien d'heures elle vaut (168 par défaut, 720 au maximum)",
+  "admin-torneo variante elenco:torneo": "Le numéro du tournoi",
+  "admin-torneo variante togli:torneo": "Le numéro du tournoi",
+  "admin-torneo variante togli:impronta": "L'empreinte SHA-256 de la variante (de la liste)"
  },
  "menu": {
   "Apri ticket": "Ouvrir un ticket",

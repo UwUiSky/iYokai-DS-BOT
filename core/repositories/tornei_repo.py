@@ -225,6 +225,10 @@ class TorneiRepository:
                 torneo_id, sha256, ore)
             return True
 
+    async def togli_variante(self, torneo_id: int, sha256: str) -> bool:
+        """True se la variante c'era."""
+        return await self._pool.fetchval("DELETE FROM ac_varianti_torneo WHERE torneo_id = $1 AND sha256 = $2 RETURNING TRUE", torneo_id, sha256) is True
+
     async def rischio_precedente(self, match_id: int, user_id: int, escludi_verdetto: int) -> str | None:
         """Il livello di rischio più alto già registrato per questa persona in questo match (`alto` > `avviso` > `ok`), o None."""
         return await self._pool.fetchval(

@@ -37,6 +37,23 @@
   <label>{{ t('pw_tornei_revisione') }} <input type="number" name="revisione_giorni" min="1" max="365" value="{{ r.revisione_giorni }}"></label>
   <button type="submit">{{ t('pw_accesso_salva') }}</button>
 </form>
+<div class="carta">
+  <strong>{{ r.nome }} · {{ t('pw_tornei_varianti') }}</strong>
+  {% for v in varianti_torneo[r.id] %}
+  <form method="post" action="/server/{{ guild.id }}/tornei">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="variante_togli"><input type="hidden" name="torneo" value="{{ r.id }}"><input type="hidden" name="impronta" value="{{ v.sha256 }}">
+    <code>{{ v.sha256 }}</code> · {{ v.scade_il.strftime('%Y-%m-%d %H:%M') }} UTC <button type="submit">{{ t('pw_tornei_variante_togli') }}</button>
+  </form>
+  {% else %}
+  <p class="tenue">{{ t('ac_variante_nessuna') }}</p>
+  {% endfor %}
+  <form method="post" action="/server/{{ guild.id }}/tornei" autocomplete="off">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="variante_aggiungi"><input type="hidden" name="torneo" value="{{ r.id }}">
+    <label>{{ t('pw_tornei_variante_impronta') }} <input type="text" name="impronta" maxlength="80" required></label>
+    <label>{{ t('pw_tornei_variante_ore') }} <input type="number" name="ore" min="1" max="720" value="168"></label>
+    <button type="submit">{{ t('pw_tornei_variante_aggiungi') }}</button>
+  </form>
+</div>
 {% else %}
 <p>{{ t('ac_nessun_torneo') }}</p>
 {% endfor %}

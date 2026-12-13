@@ -2258,7 +2258,11 @@
   "admin-torneo spazio": "Der S3-Speicher des Servers für Aufzeichnungen: einrichten, Status oder entfernen.",
   "admin-torneo impostazioni": "Mikrofonregel und Prüftage der Aufzeichnungen.",
   "admin-torneo match visione": "Zeitlich begrenzte Links (15 Minuten) zu den Teilen eines Spielers.",
-  "nsfw-admin segnala-minorenne": "Meldet ein Konto als minderjährig: Es wird im NSFW-Bot sofort gesperrt."
+  "nsfw-admin segnala-minorenne": "Meldet ein Konto als minderjährig: Es wird im NSFW-Bot sofort gesperrt.",
+  "admin-torneo variante": "Für das Turnier gültige Programmvarianten",
+  "admin-torneo variante aggiungi": "Fügt eine für das Turnier gültige Programmvariante hinzu.",
+  "admin-torneo variante elenco": "Die für das Turnier gültigen Programmvarianten.",
+  "admin-torneo variante togli": "Entfernt eine Programmvariante aus dem Turnier."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Wo der Boss erscheint",
@@ -4751,7 +4755,13 @@
   "admin-torneo match visione:da": "Ab Teilnummer (Standard 0; 4 pro Mal)",
   "admin-torneo match crea:orario": "Geplante Zeit in UTC, z. B. 2026-12-07 18:30 (optional)",
   "nsfw-admin segnala-minorenne:utente": "Das zu meldende Mitglied",
-  "nsfw-admin segnala-minorenne:motivo": "Warum du denkst, dass die Person minderjährig ist (bis zu 512 Zeichen)"
+  "nsfw-admin segnala-minorenne:motivo": "Warum du denkst, dass die Person minderjährig ist (bis zu 512 Zeichen)",
+  "admin-torneo variante aggiungi:torneo": "Die Turniernummer",
+  "admin-torneo variante aggiungi:impronta": "Der SHA-256-Fingerabdruck der Programmdateien (64 Hexziffern)",
+  "admin-torneo variante aggiungi:ore": "Wie viele Stunden sie gilt (Standard 168, höchstens 720)",
+  "admin-torneo variante elenco:torneo": "Die Turniernummer",
+  "admin-torneo variante togli:torneo": "Die Turniernummer",
+  "admin-torneo variante togli:impronta": "Der SHA-256-Fingerabdruck der Variante (aus der Liste)"
  },
  "menu": {
   "Apri ticket": "Ticket öffnen",

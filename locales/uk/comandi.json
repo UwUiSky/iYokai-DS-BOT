@@ -2258,7 +2258,11 @@
   "admin-torneo spazio": "S3-сховище сервера для записів: налаштувати, стан або прибрати.",
   "admin-torneo impostazioni": "Правило мікрофона та дні перевірки записів.",
   "admin-torneo match visione": "Тимчасові посилання (15 хвилин) на фрагменти, завантажені гравцем.",
-  "nsfw-admin segnala-minorenne": "Повідомляє, що обліковий запис належить неповнолітньому: у NSFW-боті його блокують одразу."
+  "nsfw-admin segnala-minorenne": "Повідомляє, що обліковий запис належить неповнолітньому: у NSFW-боті його блокують одразу.",
+  "admin-torneo variante": "Варіанти програми, чинні в турнірі",
+  "admin-torneo variante aggiungi": "Додає варіант програми, чинний у турнірі.",
+  "admin-torneo variante elenco": "Варіанти програми, чинні в турнірі.",
+  "admin-torneo variante togli": "Прибирає варіант програми з турніру."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Де з'являється бос",
@@ -4751,7 +4755,13 @@
   "admin-torneo match visione:da": "З фрагмента номер (типово 0; по 4 за раз)",
   "admin-torneo match crea:orario": "Планований час у UTC, напр. 2026-12-07 18:30 (необов'язково)",
   "nsfw-admin segnala-minorenne:utente": "Учасник, про якого повідомляється",
-  "nsfw-admin segnala-minorenne:motivo": "Чому ви вважаєте, що це неповнолітній (до 512 символів)"
+  "nsfw-admin segnala-minorenne:motivo": "Чому ви вважаєте, що це неповнолітній (до 512 символів)",
+  "admin-torneo variante aggiungi:torneo": "Номер турніру",
+  "admin-torneo variante aggiungi:impronta": "Відбиток SHA-256 файлів програми (64 шістнадцяткові цифри)",
+  "admin-torneo variante aggiungi:ore": "Скільки годин діє (за замовчуванням 168, максимум 720)",
+  "admin-torneo variante elenco:torneo": "Номер турніру",
+  "admin-torneo variante togli:torneo": "Номер турніру",
+  "admin-torneo variante togli:impronta": "Відбиток SHA-256 варіанта (зі списку)"
  },
  "menu": {
   "Apri ticket": "Відкрити тікет",

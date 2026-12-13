@@ -97,3 +97,45 @@ async def test_solo_admin_e_con_csrf(ambiente, s3):
         assert r.status == 403 and await tornei_repo.spazio(GUILD) is None
     finally:
         await admin.close()
+
+
+async def test_varianti_del_torneo_dal_pannello_con_le_stesse_funzioni_dei_comandi(ambiente):
+    t = await S.crea_torneo(GUILD, ADMIN, "Coppa", "CS2")
+    sha = "ab" * 32
+    client = await _come(ambiente, ADMIN)
+    try:
+        csrf = await _csrf(client, f"/server/{GUILD}/tornei")
+        dati = {"csrf": csrf, "azione": "variante_aggiungi", "torneo": str(t["id"]), "impronta": sha.upper(), "ore": "48"}
+        r = await client.post(f"/server/{GUILD}/tornei", data=dati, allow_redirects=False)
+        assert r.headers["Location"].endswith("?e=ok_variante")
+        assert [v["sha256"] for v in await tornei_repo.varianti_torneo(t["id"])] == [sha]
+        html = await (await client.get(f"/server/{GUILD}/tornei?e=ok_variante")).text()
+        assert sha in html and "ac_variante" not in html
+        for storto in ({"impronta": "xyz"}, {"ore": "0"}, {"ore": "abc"}, {"ore": "99999"}, {"torneo": "x"}, {"torneo": "999999"}):
+            r = await client.post(f"/server/{GUILD}/tornei", data={**dati, **storto}, allow_redirects=False)
+            assert "ok_" not in r.headers["Location"] and "?e=" in r.headers["Location"]
+            pagina = await (await client.get(r.headers["Location"])).text()
+            assert "{max}" not in pagina and "{min}" not in pagina
+        assert len(await tornei_repo.varianti_torneo(t["id"])) == 1
+        r = await client.post(f"/server/{GUILD}/tornei", data={**dati, "azione": "variante_togli"}, allow_redirects=False)
+        assert r.headers["Location"].endswith("?e=ok_variante_tolta") and await tornei_repo.varianti_torneo(t["id"]) == []
+        r = await client.post(f"/server/{GUILD}/tornei", data={**dati, "azione": "variante_togli"}, allow_redirects=False)
+        assert r.headers["Location"].endswith("?e=ac_variante_inesistente")
+    finally:
+        await client.close()
+
+
+async def test_le_varianti_hanno_un_tetto_anche_dal_pannello(ambiente):
+    t = await S.crea_torneo(GUILD, ADMIN, "Coppa", "CS2")
+    for i in range(12):
+        await S.aggiungi_variante(t["id"], GUILD, f"{i:064x}", 24)
+    client = await _come(ambiente, ADMIN)
+    try:
+        csrf = await _csrf(client, f"/server/{GUILD}/tornei")
+        r = await client.post(f"/server/{GUILD}/tornei", data={"csrf": csrf, "azione": "variante_aggiungi", "torneo": str(t["id"]), "impronta": "ff" * 32},
+                              allow_redirects=False)
+        assert r.headers["Location"].endswith("?e=ac_troppe_varianti")
+        pagina = await (await client.get(r.headers["Location"])).text()
+        assert "{max}" not in pagina and len(await tornei_repo.varianti_torneo(t["id"])) == 12
+    finally:
+        await client.close()

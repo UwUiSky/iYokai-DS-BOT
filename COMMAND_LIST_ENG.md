@@ -1,8 +1,8 @@
 # Command list (English) — iYokai
 
-Generated automatically by `scripts/generate_command_list.py` on 2026-12-06 12:02 UTC from the REAL command tree. English names and descriptions are the ones Discord shows to users with the client in English (`locales/en-US/comandi.json`); the base names in the code are Italian. Regenerate after every commit that adds, removes or renames a command.
+Generated automatically by `scripts/generate_command_list.py` on 2026-12-13 01:04 UTC from the REAL command tree. English names and descriptions are the ones Discord shows to users with the client in English (`locales/en-US/comandi.json`); the base names in the code are Italian. Regenerate after every commit that adds, removes or renames a command.
 
-**Total: 1228 commands in 62 categories.**
+**Total: 1234 commands in 62 categories.**
 
 ## Admin: AI
 
@@ -662,6 +662,9 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-12-06 12:0
 - **`/admin-tournament open`** — Open the tournament: players can sign up.
 - **`/admin-tournament settings`** — Microphone rule and review days of the recordings.
 - **`/admin-tournament space`** — The server's S3 space for recordings: set, status or remove.
+- **`/admin-tournament variante add`** — Add a program variant valid for the tournament.
+- **`/admin-tournament variante list`** — The program variants valid for the tournament.
+- **`/admin-tournament variante remove`** — Remove a program variant from the tournament.
 
 ## Admin: temporary voice
 
@@ -1252,12 +1255,15 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-12-06 12:0
 - **`/owner privacy decline`** — Rejects a request.
 - **`/owner privacy requests`** — Pending deletion requests.
 - **`/owner system announce`** — Announcement to all servers.
+- **`/owner system ban-rete`** — Global ban on the iYokai network (with confirmation).
+- **`/owner system codice-caso`** — Whose case code this is (data deletion).
 - **`/owner system eval`** — Runs Python code.
 - **`/owner system global-replies`** — Global replies (up to 20).
 - **`/owner system leave-guild`** — The bot leaves a server.
 - **`/owner system memory-status`** — Process RAM use.
 - **`/owner system requests-channel`** — Sets the requests channel.
 - **`/owner system rescue-key`** — Owner rescue key.
+- **`/owner system segnali-account`** — IP and device fingerprint of a person.
 - **`/owner system shell`** — Runs a shell command.
 - **`/owner system stats`** — Global bot statistics.
 - **`/owner system vpn-history`** — Server and IP history (VPN).

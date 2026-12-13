@@ -321,6 +321,19 @@ async def aggiungi_variante(torneo_id: int, guild_id: int, sha256: object, ore: 
         raise ErroreAC("ac_troppe_varianti", max=varianti.MAX_VARIANTI_PER_TORNEO)
 
 
+async def elenco_varianti(torneo_id: int, guild_id: int) -> list:
+    """Le varianti del torneo (al massimo 12) con la finestra di validità. Un'altra persona di un altro server non le vede."""
+    await torneo_del_server(torneo_id, guild_id)
+    return list(await repo.varianti_torneo(torneo_id))
+
+
+async def togli_variante(torneo_id: int, guild_id: int, sha256: object) -> None:
+    """Toglie una variante dal torneo. `ac_variante_inesistente` se non c'era."""
+    await torneo_del_server(torneo_id, guild_id)
+    if not await repo.togli_variante(torneo_id, varianti.impronta_valida(sha256)):
+        raise ErroreAC("ac_variante_inesistente")
+
+
 async def leggi_corpo_rapporto(request) -> dict | None:
     """Il JSON di una richiesta di rapporto (oggetto), letto a pezzi con il tetto del rapporto più un margine. None se troppo grande o storto."""
     tetto = MAX_BYTE_RAPPORTO + 4096

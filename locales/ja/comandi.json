@@ -2258,7 +2258,11 @@
   "admin-torneo spazio": "録画用のサーバーのS3スペース：設定・状態・削除。",
   "admin-torneo impostazioni": "マイクのルールと録画の確認日数。",
   "admin-torneo match visione": "プレイヤーがアップロードしたパートへの期限付きリンク（15分）。",
-  "nsfw-admin segnala-minorenne": "アカウントを未成年として通報します。NSFW ボットですぐに利用停止になります。"
+  "nsfw-admin segnala-minorenne": "アカウントを未成年として通報します。NSFW ボットですぐに利用停止になります。",
+  "admin-torneo variante": "大会で有効なプログラムのバリアント",
+  "admin-torneo variante aggiungi": "大会で有効なプログラムのバリアントを追加します。",
+  "admin-torneo variante elenco": "大会で有効なプログラムのバリアント一覧。",
+  "admin-torneo variante togli": "大会からプログラムのバリアントを削除します。"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "ボスが現れる場所",
@@ -4751,7 +4755,13 @@
   "admin-torneo match visione:da": "パート番号から（初期値0、一度に4件）",
   "admin-torneo match crea:orario": "予定時刻（UTC）例：2026-12-07 18:30（任意）",
   "nsfw-admin segnala-minorenne:utente": "通報するメンバー",
-  "nsfw-admin segnala-minorenne:motivo": "未成年だと考える理由（512 文字まで）"
+  "nsfw-admin segnala-minorenne:motivo": "未成年だと考える理由（512 文字まで）",
+  "admin-torneo variante aggiungi:torneo": "大会番号",
+  "admin-torneo variante aggiungi:impronta": "プログラムファイルのSHA-256指紋(16進64桁)",
+  "admin-torneo variante aggiungi:ore": "有効な時間数(既定168、最大720)",
+  "admin-torneo variante elenco:torneo": "大会番号",
+  "admin-torneo variante togli:torneo": "大会番号",
+  "admin-torneo variante togli:impronta": "バリアントのSHA-256指紋(一覧から)"
  },
  "menu": {
   "Apri ticket": "チケットを開く",

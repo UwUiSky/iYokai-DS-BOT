@@ -2258,7 +2258,11 @@
   "admin-torneo spazio": "녹화용 서버 S3 스페이스: 설정, 상태, 제거.",
   "admin-torneo impostazioni": "마이크 규칙과 녹화 검토 일수.",
   "admin-torneo match visione": "선수가 업로드한 조각으로 가는 시간 제한 링크(15분).",
-  "nsfw-admin segnala-minorenne": "계정을 미성년자로 신고합니다. NSFW 봇에서 즉시 차단됩니다."
+  "nsfw-admin segnala-minorenne": "계정을 미성년자로 신고합니다. NSFW 봇에서 즉시 차단됩니다.",
+  "admin-torneo variante": "대회에서 유효한 프로그램 변형",
+  "admin-torneo variante aggiungi": "대회에서 유효한 프로그램 변형을 추가합니다.",
+  "admin-torneo variante elenco": "대회에서 유효한 프로그램 변형 목록.",
+  "admin-torneo variante togli": "대회에서 프로그램 변형을 제거합니다."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "보스가 나타나는 곳",
@@ -4751,7 +4755,13 @@
   "admin-torneo match visione:da": "조각 번호부터(기본 0, 한 번에 4개)",
   "admin-torneo match crea:orario": "예정 시간(UTC) 예: 2026-12-07 18:30 (선택)",
   "nsfw-admin segnala-minorenne:utente": "신고할 멤버",
-  "nsfw-admin segnala-minorenne:motivo": "미성년자라고 생각하는 이유 (최대 512자)"
+  "nsfw-admin segnala-minorenne:motivo": "미성년자라고 생각하는 이유 (최대 512자)",
+  "admin-torneo variante aggiungi:torneo": "대회 번호",
+  "admin-torneo variante aggiungi:impronta": "프로그램 파일의 SHA-256 지문(16진수 64자리)",
+  "admin-torneo variante aggiungi:ore": "유효 시간(기본 168, 최대 720)",
+  "admin-torneo variante elenco:torneo": "대회 번호",
+  "admin-torneo variante togli:torneo": "대회 번호",
+  "admin-torneo variante togli:impronta": "변형의 SHA-256 지문(목록에서)"
  },
  "menu": {
   "Apri ticket": "티켓 열기",
