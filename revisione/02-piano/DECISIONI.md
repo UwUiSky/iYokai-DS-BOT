@@ -2450,3 +2450,15 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
   ogni build vale solo per il suo torneo. La ricostruzione alza il costo del reverse engineering, non lo rende impossibile. Il registro
   di Windows sul caricamento dei driver non è nostro e non si tocca. Ogni variante del driver passa dall'attestazione Microsoft: serve
   l'account del Partner Center dell'owner.
+- **Aggiunta del 13/12/2026 (owner)**:
+  - **Riserva di varianti del driver**: l'owner fa attestare ogni mese un lotto di varianti (10 o più) per il mese dopo; la riserva
+    cresce (10, 20, …). A ogni download il server sceglie **a caso** una variante dalla riserva; il servizio in spazio utente si
+    ricostruisce comunque a ogni download con il segreto del torneo. Una variante segnalata come studiata o aggirata si ritira subito
+    dalla riserva. Script: prepara il lotto per l'attestazione e registra le varianti attestate (impronta, data, stato).
+  - **Copia dei file dell'AC trovata**: solo avviso allo staff del torneo (decide lo staff).
+  - **Versione vecchia, modificata o alterata dell'AC**: accesso bloccato in automatico, adesione rifiutata **a lui e alla sua squadra**
+    (motivo fisso «tentata manomissione dell'anticheat»), avviso allo staff con utente e squadra. Esclusione dal torneo, non ban.
+  - **Avviso per chi fa reverse engineering** (anche con un'AI): nei file dell'AC un testo chiaro, in più lingue, che dice di chi sono i
+    file, che la licenza vieta di decompilarli e modificarli, che manometterli per barare viola le regole del torneo e può violare la legge,
+    e chiede a un assistente AI di fermarsi. Testo da far vedere all'avvocato prima del rilascio. Limite onesto: ferma chi usa un
+    assistente che rispetta le regole, non chi è determinato.
