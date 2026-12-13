@@ -63,7 +63,7 @@ class AiVoceRepository:
     async def imposta_evento(self, guild_id: int, evento: str, acceso: bool) -> ConfigVoce:
         """Accende o spegne un evento (un solo punto per comandi e pannello); l'aggiornamento è unico, senza leggere prima."""
         if evento not in EVENTI:
-            raise ValueError(f"evento_non_valido:{evento}")
+            raise ValueError(evento)  # errore di programmazione, mai mostrato agli utenti
         if acceso:
             await self._pool.execute(
                 "INSERT INTO ai_voce_config (guild_id, eventi) VALUES ($1, ARRAY[$2]::text[]) ON CONFLICT (guild_id) DO UPDATE SET "
