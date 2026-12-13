@@ -4781,7 +4781,9 @@
   "admin-torneo variante togli:torneo": "El número del torneo",
   "admin-torneo variante togli:impronta": "La huella SHA-256 de la variante (de la lista)",
   "admin-torneo staff:torneo": "El número del torneo",
-  "admin-torneo staff:canale": "El canal (vacío = quitar)"
+  "admin-torneo staff:canale": "El canal (vacío = quitar)",
+  "admin-ai voce imposta:evento": "Qué momento de la vida del servidor dice Yokai en voz alta",
+  "admin-ai voce imposta:acceso": "Sí: ese momento se dice en voz alta (apagado por defecto)"
  },
  "menu": {
   "Apri ticket": "Abrir ticket",
@@ -6537,6 +6539,13 @@
   "limite": "limite",
   "piano": "plan",
   "gratis": "gratis",
-  "premium": "premium"
+  "premium": "premium",
+  "Saluti": "Saludos",
+  "Benvenuto dopo la verifica": "Bienvenida tras verificar",
+  "Compleanni": "Cumpleaños",
+  "Salita di livello": "Subidas de nivel",
+  "Vincitori dei giveaway": "Ganadores de sorteos",
+  "Promemoria": "Recordatorios",
+  "Buongiorno programmato": "Buenos días programado"
  }
 }

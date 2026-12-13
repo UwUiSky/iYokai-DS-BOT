@@ -4781,7 +4781,9 @@
   "admin-torneo variante togli:torneo": "赛事编号",
   "admin-torneo variante togli:impronta": "变体的 SHA-256 指纹(取自列表)",
   "admin-torneo staff:torneo": "锦标赛编号",
-  "admin-torneo staff:canale": "频道(留空则移除)"
+  "admin-torneo staff:canale": "频道(留空则移除)",
+  "admin-ai voce imposta:evento": "Yokai 用语音播报的服务器场景",
+  "admin-ai voce imposta:acceso": "是:用语音播报该场景(默认关闭)"
  },
  "menu": {
   "Apri ticket": "开启工单",
@@ -6537,6 +6539,13 @@
   "limite": "上限",
   "piano": "套餐",
   "gratis": "免费",
-  "premium": "高级版"
+  "premium": "高级版",
+  "Saluti": "问候",
+  "Benvenuto dopo la verifica": "验证后欢迎",
+  "Compleanni": "生日",
+  "Salita di livello": "升级",
+  "Vincitori dei giveaway": "抽奖获奖者",
+  "Promemoria": "提醒",
+  "Buongiorno programmato": "定时早安"
  }
 }

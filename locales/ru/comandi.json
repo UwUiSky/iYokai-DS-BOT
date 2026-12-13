@@ -4781,7 +4781,9 @@
   "admin-torneo variante togli:torneo": "Номер турнира",
   "admin-torneo variante togli:impronta": "Отпечаток SHA-256 варианта (из списка)",
   "admin-torneo staff:torneo": "Номер турнира",
-  "admin-torneo staff:canale": "Канал (пусто = убрать)"
+  "admin-torneo staff:canale": "Канал (пусто = убрать)",
+  "admin-ai voce imposta:evento": "Какой момент жизни сервера Ёкай произносит голосом",
+  "admin-ai voce imposta:acceso": "Да: этот момент озвучивается (по умолчанию выключено)"
  },
  "menu": {
   "Apri ticket": "Открыть тикет",
@@ -6537,6 +6539,13 @@
   "limite": "лимит",
   "piano": "тариф",
   "gratis": "бесплатный",
-  "premium": "премиум"
+  "premium": "премиум",
+  "Saluti": "Приветствия",
+  "Benvenuto dopo la verifica": "Приветствие после проверки",
+  "Compleanni": "Дни рождения",
+  "Salita di livello": "Повышения уровня",
+  "Vincitori dei giveaway": "Победители розыгрышей",
+  "Promemoria": "Напоминания",
+  "Buongiorno programmato": "Запланированное «доброе утро»"
  }
 }

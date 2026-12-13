@@ -4781,7 +4781,9 @@
   "admin-torneo variante togli:torneo": "大会番号",
   "admin-torneo variante togli:impronta": "バリアントのSHA-256指紋(一覧から)",
   "admin-torneo staff:torneo": "トーナメント番号",
-  "admin-torneo staff:canale": "チャンネル(空なら解除)"
+  "admin-torneo staff:canale": "チャンネル(空なら解除)",
+  "admin-ai voce imposta:evento": "ヨーカイが声で伝える、サーバーの場面",
+  "admin-ai voce imposta:acceso": "はい:その場面を音声で伝える(初期値はオフ)"
  },
  "menu": {
   "Apri ticket": "チケットを開く",
@@ -6537,6 +6539,13 @@
   "limite": "上限",
   "piano": "プラン",
   "gratis": "無料",
-  "premium": "プレミアム"
+  "premium": "プレミアム",
+  "Saluti": "あいさつ",
+  "Benvenuto dopo la verifica": "認証後の歓迎",
+  "Compleanni": "誕生日",
+  "Salita di livello": "レベルアップ",
+  "Vincitori dei giveaway": "プレゼント企画の当選者",
+  "Promemoria": "リマインダー",
+  "Buongiorno programmato": "定時のおはよう"
  }
 }

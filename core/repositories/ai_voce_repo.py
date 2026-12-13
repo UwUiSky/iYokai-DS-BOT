@@ -8,9 +8,11 @@ Funzioni coperte: SPEC §14.19, §25.102, §25.103, §25.105 (AI-R-109, AI-R-110
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 
 import asyncpg
 
+from core.voce_eventi_logic import EVENTI
 from core.voice_profile import tono_valido
 
 
@@ -20,6 +22,14 @@ class ConfigVoce:
     attiva: bool = False
     tono: str = "scherzosa"
     canali_saluti: tuple[int, ...] = ()
+    eventi: tuple[str, ...] = ()
+    canale_buongiorno: int | None = None
+    ora_buongiorno: int | None = None
+    buongiorno_ultimo: date | None = None
+
+    def evento_acceso(self, evento: str) -> bool:
+        """Un evento parla solo con la voce accesa nel server e il suo interruttore acceso."""
+        return self.attiva and evento in self.eventi
 
 
 @dataclass(frozen=True)
@@ -32,7 +42,7 @@ class Vocale:
 
 
 MAX_TRADUZIONE = 2000
-_CAMPI = {"attiva", "tono", "canali_saluti"}
+_CAMPI = {"attiva", "tono", "canali_saluti", "canale_buongiorno", "ora_buongiorno", "buongiorno_ultimo"}
 
 
 class AiVoceRepository:
@@ -47,7 +57,35 @@ class AiVoceRepository:
         r = await self._pool.fetchrow("SELECT * FROM ai_voce_config WHERE guild_id = $1", guild_id)
         if r is None:
             return ConfigVoce(guild_id=guild_id)
-        return ConfigVoce(guild_id, r["attiva"], r["tono"], tuple(r["canali_saluti"]))
+        return ConfigVoce(guild_id, r["attiva"], r["tono"], tuple(r["canali_saluti"]), tuple(r["eventi"]),
+                          r["canale_buongiorno"], r["ora_buongiorno"], r["buongiorno_ultimo"])
+
+    async def imposta_evento(self, guild_id: int, evento: str, acceso: bool) -> ConfigVoce:
+        """Accende o spegne un evento (un solo punto per comandi e pannello); l'aggiornamento è unico, senza leggere prima."""
+        if evento not in EVENTI:
+            raise ValueError(f"evento_non_valido:{evento}")
+        if acceso:
+            await self._pool.execute(
+                "INSERT INTO ai_voce_config (guild_id, eventi) VALUES ($1, ARRAY[$2]::text[]) ON CONFLICT (guild_id) DO UPDATE SET "
+                "eventi = CASE WHEN $2 = ANY(ai_voce_config.eventi) THEN ai_voce_config.eventi ELSE array_append(ai_voce_config.eventi, $2) END, "
+                "aggiornato_il = now()", guild_id, evento)
+        else:
+            await self._pool.execute(
+                "UPDATE ai_voce_config SET eventi = array_remove(eventi, $2), aggiornato_il = now() WHERE guild_id = $1", guild_id, evento)
+        return await self.config(guild_id)
+
+    async def buongiorno_da_dire(self, ora_utc: int, oggi: date) -> list[ConfigVoce]:
+        """I server col buongiorno acceso, canale scelto, ora arrivata e non ancora detto oggi."""
+        righe = await self._pool.fetch(
+            "SELECT guild_id FROM ai_voce_config WHERE attiva AND 'buongiorno' = ANY(eventi) AND canale_buongiorno IS NOT NULL "
+            "AND ora_buongiorno IS NOT NULL AND ora_buongiorno <= $1 AND (buongiorno_ultimo IS NULL OR buongiorno_ultimo < $2)", ora_utc, oggi)
+        return [await self.config(r["guild_id"]) for r in righe]
+
+    async def segna_buongiorno(self, guild_id: int, oggi: date) -> bool:
+        """True solo la prima volta del giorno (vale una volta sola anche con due giri insieme)."""
+        r = await self._pool.execute(
+            "UPDATE ai_voce_config SET buongiorno_ultimo = $2 WHERE guild_id = $1 AND (buongiorno_ultimo IS NULL OR buongiorno_ultimo < $2)", guild_id, oggi)
+        return r.endswith("1")
 
     async def imposta(self, guild_id: int, **campi) -> ConfigVoce:
         """Il solo punto che cambia le scelte della voce (comandi e pannello)."""
