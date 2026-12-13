@@ -9307,5 +9307,7 @@
   "voce_ev_promemoria_tutti": "У тебя напоминание.",
   "voce_ev_buongiorno_nome_1": "Доброе утро, {nome}!",
   "voce_ev_buongiorno_nome_2": "Доброе утро, {nome}, хорошего дня!",
-  "voce_ev_buongiorno_tutti": "Всем доброе утро! Хорошего дня."
+  "voce_ev_buongiorno_tutti": "Всем доброе утро! Хорошего дня.",
+  "voce_ev_buongiorno_manca": "\nДля «доброго утра» выберите ещё канал и час (UTC).",
+  "voce_ev_buongiorno_dove": "\nДоброе утро: {canale} в {ora}:00 UTC."
 }

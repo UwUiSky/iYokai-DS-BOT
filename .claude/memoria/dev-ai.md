@@ -4,11 +4,12 @@
 13/12/2026 · ramo `feat/voce-2` · scheda VO2 (#142 passi 3-4)
 
 ## In corso
-- VO2: previsione voci 1-3 chiuse, poi disegno voci 4-5 all'orchestratore e stop. Eventi: `core/voce_eventi_logic.py` (EVENTI, frasi `voce_ev_*`, pausa, `lancia_evento_vocale`), `AiVoceCog.evento_vocale`, interruttori in `ai_voce_config.eventi` (migrazione 1070, usata 1 su 1070-1074). Opzioni `evento`+`acceso` in `/admin-ai voce imposta`; `NOMI_EVENTI` in voce.py cresce a ogni voce agganciata.
+- VO2: voci 1-3 chiuse; ora disegno voci 4-5 (inviato all'orchestratore) e stop in attesa. Prima: disegno voci 4-5 all'orchestratore e stop. Eventi: `core/voce_eventi_logic.py` (EVENTI, frasi `voce_ev_*`, pausa, `lancia_evento_vocale`), `AiVoceCog.evento_vocale`, interruttori in `ai_voce_config.eventi` (migrazione 1070, usata 1 su 1070-1074). Opzioni `evento`+`acceso` in `/admin-ai voce imposta`; `NOMI_EVENTI` in voce.py cresce a ogni voce agganciata.
 - VO1: voci 1-4 chiuse. Resta all'orchestratore: smoke del blocco, passi live (VERIFICA_LIVE punto 12). Residuo per custode-ai: `SintesiLocale` come fornitore `audio` dentro `scegli_fornitori` (quote/riepilogo `/owner ai`).
 - Scheda L2 chiusa (3 voci). Resta all'orchestratore: smoke del blocco, passi live LIN-DUNGEON/LIN-AI/LIN-BARZELLETTE.
 
 ## Fatto
+- VO2 voce 3 (13/12): compleanni, livelli, giveaway, promemoria, buongiorno (loop 5 min, `dici_buongiorno`, UTC). `/admin-ai` pesa 7981/8000 con le traduzioni: ogni opzione nuova li' va compensata (voci 4-5 NON in `/admin-ai`).
 - VO2 voce 2 (13/12): benvenuto dopo la verifica (`VerifyCog._benvenuto_vocale`, `lingua_client` da `interaction.locale`, canale = benvenuto di greetings; senza canale o interruttore niente). Lingua senza voce: ripiego inglese, poi silenzio (mai solo testo in piu').
 - VO2 voce 1 (13/12): saluti con interruttore `saluti` (spento di partenza, migrazione accende chi aveva canali), risposta nella lingua del saluto (it/en), frasi `voce_ev_*` in 10 lingue gia' pronte per tutti gli eventi. Test: test_ai_voce_eventi.
 - VO1 voci 3-4 (13/12): `/ai parla` con `lingua` (7 voci) e `privato` (DM chiuso = risposta effimera), filtri AutoMod+parole AI e limite per utente prima della voce, fuori server niente filtri; `piccante` solo canale NSFW + `e_istanza_nsfw`; tetto 10 MiB in `invia_vocale`; traduzione salvata per lingua (migrazione 1060, `ai_voce_traduzioni`, data_registry). Test in test_ai_voce_sintesi.

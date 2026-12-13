@@ -9307,5 +9307,7 @@
   "voce_ev_promemoria_tutti": "Du hast eine Erinnerung.",
   "voce_ev_buongiorno_nome_1": "Guten Morgen, {nome}!",
   "voce_ev_buongiorno_nome_2": "Guten Morgen, {nome}, einen schönen Tag!",
-  "voce_ev_buongiorno_tutti": "Guten Morgen zusammen! Einen schönen Tag."
+  "voce_ev_buongiorno_tutti": "Guten Morgen zusammen! Einen schönen Tag.",
+  "voce_ev_buongiorno_manca": "\nWähle für den Morgengruß auch Kanal und Uhrzeit (UTC).",
+  "voce_ev_buongiorno_dove": "\nMorgengruß: {canale} um {ora}:00 UTC."
 }

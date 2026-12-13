@@ -4782,8 +4782,10 @@
   "admin-torneo variante togli:impronta": "Der SHA-256-Fingerabdruck der Variante (aus der Liste)",
   "admin-torneo staff:torneo": "Die Turniernummer",
   "admin-torneo staff:canale": "Der Kanal (leer = entfernen)",
-  "admin-ai voce imposta:evento": "Welchen Moment des Serverlebens Yokai laut sagt",
-  "admin-ai voce imposta:acceso": "Ja: dieser Moment wird gesprochen (standardmäßig aus)"
+  "admin-ai voce imposta:evento": "Was gesprochen wird",
+  "admin-ai voce imposta:acceso": "Ja: sagen (standardmäßig aus)",
+  "admin-ai voce imposta:canale": "Kanal für den Morgengruß",
+  "admin-ai voce imposta:ora": "Uhrzeit Morgengruß (UTC)"
  },
  "menu": {
   "Apri ticket": "Ticket öffnen",
@@ -6541,11 +6543,11 @@
   "gratis": "gratis",
   "premium": "premium",
   "Saluti": "Begrüßungen",
-  "Benvenuto dopo la verifica": "Willkommen nach Verifizierung",
   "Compleanni": "Geburtstage",
-  "Salita di livello": "Levelaufstiege",
-  "Vincitori dei giveaway": "Giveaway-Gewinner",
   "Promemoria": "Erinnerungen",
-  "Buongiorno programmato": "Geplanter Morgengruß"
+  "Benvenuto": "Willkommen",
+  "Livelli": "Level",
+  "Giveaway": "Giveaway",
+  "Buongiorno": "Morgengruß"
  }
 }

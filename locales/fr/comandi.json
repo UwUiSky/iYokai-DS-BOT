@@ -4782,8 +4782,10 @@
   "admin-torneo variante togli:impronta": "L'empreinte SHA-256 de la variante (de la liste)",
   "admin-torneo staff:torneo": "Le numéro du tournoi",
   "admin-torneo staff:canale": "Le salon (vide = retirer)",
-  "admin-ai voce imposta:evento": "Quel moment de la vie du serveur Yokai dit à voix haute",
-  "admin-ai voce imposta:acceso": "Oui : ce moment est dit à voix haute (éteint par défaut)"
+  "admin-ai voce imposta:evento": "Quoi dire à voix haute",
+  "admin-ai voce imposta:acceso": "Oui : le dire (éteint)",
+  "admin-ai voce imposta:canale": "Salon du bonjour",
+  "admin-ai voce imposta:ora": "Heure du bonjour (UTC)"
  },
  "menu": {
   "Apri ticket": "Ouvrir un ticket",
@@ -6541,11 +6543,11 @@
   "gratis": "gratuit",
   "premium": "premium",
   "Saluti": "Salutations",
-  "Benvenuto dopo la verifica": "Bienvenue après vérification",
   "Compleanni": "Anniversaires",
-  "Salita di livello": "Montées de niveau",
-  "Vincitori dei giveaway": "Gagnants de giveaways",
   "Promemoria": "Rappels",
-  "Buongiorno programmato": "Bonjour programmé"
+  "Benvenuto": "Bienvenue",
+  "Livelli": "Niveaux",
+  "Giveaway": "Giveaway",
+  "Buongiorno": "Bonjour"
  }
 }

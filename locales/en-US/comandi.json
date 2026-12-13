@@ -4782,8 +4782,10 @@
   "admin-torneo variante togli:impronta": "The SHA-256 fingerprint of the variant (from the list)",
   "admin-torneo staff:torneo": "The tournament number",
   "admin-torneo staff:canale": "The channel (empty = remove)",
-  "admin-ai voce imposta:evento": "Which moment of the server's life Yokai says aloud",
-  "admin-ai voce imposta:acceso": "Yes: that moment is said aloud (off by default)"
+  "admin-ai voce imposta:evento": "What to say aloud",
+  "admin-ai voce imposta:acceso": "Yes: say it (off by default)",
+  "admin-ai voce imposta:canale": "Good morning channel",
+  "admin-ai voce imposta:ora": "Good morning hour (UTC)"
  },
  "menu": {
   "Profilo": "Profile",
@@ -6541,11 +6543,11 @@
   "gratis": "free",
   "premium": "premium",
   "Saluti": "Greetings",
-  "Benvenuto dopo la verifica": "Welcome after verification",
   "Compleanni": "Birthdays",
-  "Salita di livello": "Level ups",
-  "Vincitori dei giveaway": "Giveaway winners",
   "Promemoria": "Reminders",
-  "Buongiorno programmato": "Scheduled good morning"
+  "Benvenuto": "Welcome",
+  "Livelli": "Levels",
+  "Giveaway": "Giveaway",
+  "Buongiorno": "Good morning"
  }
 }

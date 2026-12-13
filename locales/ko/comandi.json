@@ -4782,8 +4782,10 @@
   "admin-torneo variante togli:impronta": "변형의 SHA-256 지문(목록에서)",
   "admin-torneo staff:torneo": "토너먼트 번호",
   "admin-torneo staff:canale": "채널(비우면 제거)",
-  "admin-ai voce imposta:evento": "요카이가 음성으로 말할 서버의 순간",
-  "admin-ai voce imposta:acceso": "예: 그 순간을 음성으로 말함 (기본은 꺼짐)"
+  "admin-ai voce imposta:evento": "음성으로 말할 것",
+  "admin-ai voce imposta:acceso": "예: 말함 (기본 꺼짐)",
+  "admin-ai voce imposta:canale": "아침 인사 채널",
+  "admin-ai voce imposta:ora": "아침 인사 시각(UTC)"
  },
  "menu": {
   "Apri ticket": "티켓 열기",
@@ -6541,11 +6543,11 @@
   "gratis": "무료",
   "premium": "프리미엄",
   "Saluti": "인사",
-  "Benvenuto dopo la verifica": "인증 후 환영",
   "Compleanni": "생일",
-  "Salita di livello": "레벨 업",
-  "Vincitori dei giveaway": "경품 당첨자",
   "Promemoria": "알림",
-  "Buongiorno programmato": "정해진 아침 인사"
+  "Benvenuto": "환영",
+  "Livelli": "레벨",
+  "Giveaway": "경품",
+  "Buongiorno": "아침 인사"
  }
 }

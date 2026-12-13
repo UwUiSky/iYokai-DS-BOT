@@ -9307,5 +9307,7 @@
   "voce_ev_promemoria_tutti": "你有一条提醒。",
   "voce_ev_buongiorno_nome_1": "{nome},早上好!",
   "voce_ev_buongiorno_nome_2": "{nome},早上好,祝你有美好的一天!",
-  "voce_ev_buongiorno_tutti": "大家早上好!祝今天愉快。"
+  "voce_ev_buongiorno_tutti": "大家早上好!祝今天愉快。",
+  "voce_ev_buongiorno_manca": "\n早安还需要选择频道和时间(UTC)。",
+  "voce_ev_buongiorno_dove": "\n早安:{canale},{ora}:00 UTC。"
 }

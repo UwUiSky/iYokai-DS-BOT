@@ -239,3 +239,123 @@ async def test_lingua_senza_voce_ricade_sull_inglese_o_tace(repo, monkeypatch):
     await repo.imposta_evento(G + 7, "benvenuto", True)
     assert await _cog().evento_vocale(G + 7, "benvenuto", fake_text_channel(), ["Giulia"], "ja") is False
     parla.assert_not_awaited()
+
+
+# ------------------------------------------------------------ agganci negli altri cog (voce 3)
+from tests.test_birthdays import _Scena as _ScenaCompleanno  # noqa: E402
+from tests.test_giveaway_extra import GiveawayOpzioni, _scena_fine, concludi  # noqa: E402
+from tests.test_leveling_premi_b2 import annuncio, premi, scena  # noqa: E402,F401
+import cogs.leveling.leveling as _mod_livelli  # noqa: E402
+import cogs.utility.reminders as _mod_promemoria  # noqa: E402
+import core.birthday_worker as _mod_compleanni  # noqa: E402
+import core.giveaway_fine as _mod_giveaway  # noqa: E402
+
+
+async def test_compleanno_lancia_la_voce_con_i_nomi(monkeypatch):
+    lancio = MagicMock()
+    monkeypatch.setattr(_mod_compleanni, "lancia_evento_vocale", lancio)
+    s = _ScenaCompleanno()
+    await s.worker.tick(s.bot, s.ora)
+    args = lancio.call_args.args
+    assert args[:3] == (1, "compleanno", s.canale) and len(args[3]) == 2
+
+
+async def test_compleanno_senza_festeggiati_non_lancia(monkeypatch):
+    lancio = MagicMock()
+    monkeypatch.setattr(_mod_compleanni, "lancia_evento_vocale", lancio)
+    s = _ScenaCompleanno(utenti=())
+    await s.worker.tick(s.bot, s.ora)
+    lancio.assert_not_called()
+
+
+async def test_livello_lancia_la_voce_solo_nei_canali_di_testo(annuncio, monkeypatch):
+    cog, guild, membro, premi, _ = annuncio
+    lancio = MagicMock()
+    monkeypatch.setattr(_mod_livelli, "lancia_evento_vocale", lancio)
+    canale = fake_text_channel()
+    canale.send = AsyncMock()
+    await cog._annuncia_level_up(membro, guild, canale, 5, _mod_livelli.LevelingSettings(), 4)
+    assert lancio.call_args.args[:2] == (guild.id, "livello") and lancio.call_args.kwargs == {"livello": 5}
+    lancio.reset_mock()
+    privato = MagicMock()
+    privato.send = AsyncMock()
+    await cog._annuncia_level_up(membro, guild, privato, 6, _mod_livelli.LevelingSettings(), 5)
+    lancio.assert_not_called()                          # non e' un canale di testo (es. messaggi privati)
+
+
+async def test_giveaway_lancia_la_voce_dopo_l_annuncio(monkeypatch):
+    lancio = MagicMock()
+    monkeypatch.setattr(_mod_giveaway, "lancia_evento_vocale", lancio)
+    giveaway, guild, canale, membro, _ = _scena_fine()
+    await concludi(canale, guild, giveaway, [5], GiveawayOpzioni(guild_id=1), "it")
+    assert lancio.call_args.args[1] == "giveaway" and lancio.call_args.args[2] is canale
+
+
+async def test_giveaway_senza_vincitori_resta_muto(monkeypatch):
+    lancio = MagicMock()
+    monkeypatch.setattr(_mod_giveaway, "lancia_evento_vocale", lancio)
+    giveaway, guild, canale, membro, _ = _scena_fine()
+    await concludi(canale, guild, giveaway, [], GiveawayOpzioni(guild_id=1), "it")
+    lancio.assert_not_called()
+
+
+async def test_promemoria_in_privato_lancia_la_voce_senza_il_testo_dell_utente(monkeypatch):
+    lancio = MagicMock()
+    monkeypatch.setattr(_mod_promemoria, "lancia_evento_vocale", lancio)
+    monkeypatch.setattr(_mod_promemoria, "lingua_server", AsyncMock(return_value="it"))
+    dm = MagicMock()
+    utente = MagicMock(display_name="Anna")
+    utente.send = AsyncMock(return_value=MagicMock(channel=dm))
+    bot = MagicMock()
+    bot.get_user.return_value = utente
+    cog = _mod_promemoria.RemindersCog(bot)
+    await cog.handle_reminder_fire(G, 5, {"message": "segreto da non dire"})
+    args = lancio.call_args.args
+    assert args == (G, "promemoria", dm, ["Anna"])
+
+
+# ------------------------------------------------------------ buongiorno programmato
+async def test_buongiorno_una_volta_al_giorno_nell_ora_scelta(repo, monkeypatch):
+    import discord
+    parla = AsyncMock(return_value=True)
+    monkeypatch.setattr(voce, "parla", parla)
+    imposta_servizio_voce(ServizioVoce(MotoreFinto(), None))
+    gid = G + 8
+    canale = MagicMock(spec=discord.TextChannel)
+    canale.guild.id = gid
+    cog = _cog()
+    cog.bot.get_channel.return_value = canale
+    await repo.imposta(gid, attiva=True, canale_buongiorno=42, ora_buongiorno=8)
+    mattina = datetime(2026, 12, 13, 8, 10, tzinfo=timezone.utc)
+    assert await cog.dici_buongiorno(mattina) == 0                    # interruttore spento
+    await repo.imposta_evento(gid, "buongiorno", True)
+    assert await cog.dici_buongiorno(datetime(2026, 12, 13, 7, 55, tzinfo=timezone.utc)) == 0   # non e' ancora l'ora
+    assert await cog.dici_buongiorno(mattina) == 1
+    assert await cog.dici_buongiorno(mattina) == 0                    # gia' detto oggi
+    assert "Buongiorno a tutti" in parla.await_args.args[2]
+    assert await cog.dici_buongiorno(datetime(2026, 12, 14, 8, 1, tzinfo=timezone.utc)) == 1     # il giorno dopo
+
+
+async def test_buongiorno_senza_canale_o_ora_non_parte(repo):
+    gid = G + 9
+    await repo.imposta(gid, attiva=True)
+    await repo.imposta_evento(gid, "buongiorno", True)
+    assert await repo.buongiorno_da_dire(8, datetime(2026, 12, 13).date()) == []
+
+
+async def test_segna_buongiorno_vale_una_volta_sola(repo):
+    gid = G + 10
+    oggi = datetime(2026, 12, 13).date()
+    await repo.imposta(gid, attiva=True)
+    assert await repo.segna_buongiorno(gid, oggi) is True
+    assert await repo.segna_buongiorno(gid, oggi) is False
+
+
+async def test_comando_imposta_canale_e_ora_del_buongiorno(repo):
+    i = fake_interaction()
+    i.guild_id = G + 11
+    canale = MagicMock(id=4242)
+    await voce.AiVoceCog.voce_imposta.callback(_cog(), i, evento="buongiorno", acceso=True, canale=canale, ora=9)
+    c = await repo.config(G + 11)
+    assert (c.canale_buongiorno, c.ora_buongiorno, c.evento_acceso("buongiorno")) == (4242, 9, False)  # voce ancora spenta
+    assert "buongiorno" in c.eventi

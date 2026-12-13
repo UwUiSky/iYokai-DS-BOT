@@ -9307,5 +9307,7 @@
   "voce_ev_promemoria_tutti": "リマインダーがあります。",
   "voce_ev_buongiorno_nome_1": "{nome}さん、おはようございます!",
   "voce_ev_buongiorno_nome_2": "{nome}さん、おはよう。良い一日を!",
-  "voce_ev_buongiorno_tutti": "皆さん、おはようございます!良い一日を。"
+  "voce_ev_buongiorno_tutti": "皆さん、おはようございます!良い一日を。",
+  "voce_ev_buongiorno_manca": "\nおはようには、チャンネルと時刻(UTC)も選んでください。",
+  "voce_ev_buongiorno_dove": "\nおはよう:{canale}、{ora}:00 UTC。"
 }

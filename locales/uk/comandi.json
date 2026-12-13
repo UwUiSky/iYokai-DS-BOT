@@ -4782,8 +4782,10 @@
   "admin-torneo variante togli:impronta": "Відбиток SHA-256 варіанта (зі списку)",
   "admin-torneo staff:torneo": "Номер турніру",
   "admin-torneo staff:canale": "Канал (порожньо = прибрати)",
-  "admin-ai voce imposta:evento": "Який момент життя сервера Йокай говорить голосом",
-  "admin-ai voce imposta:acceso": "Так: цей момент озвучується (типово вимкнено)"
+  "admin-ai voce imposta:evento": "Що озвучити",
+  "admin-ai voce imposta:acceso": "Так: озвучувати (вимк.)",
+  "admin-ai voce imposta:canale": "Канал «доброго ранку»",
+  "admin-ai voce imposta:ora": "Година «ранку» (UTC)"
  },
  "menu": {
   "Apri ticket": "Відкрити тікет",
@@ -6541,11 +6543,11 @@
   "gratis": "безкоштовний",
   "premium": "преміум",
   "Saluti": "Привітання",
-  "Benvenuto dopo la verifica": "Привітання після перевірки",
   "Compleanni": "Дні народження",
-  "Salita di livello": "Підвищення рівня",
-  "Vincitori dei giveaway": "Переможці розіграшів",
   "Promemoria": "Нагадування",
-  "Buongiorno programmato": "Заплановане «доброго ранку»"
+  "Benvenuto": "Привітання",
+  "Livelli": "Рівні",
+  "Giveaway": "Розіграш",
+  "Buongiorno": "Ранок"
  }
 }

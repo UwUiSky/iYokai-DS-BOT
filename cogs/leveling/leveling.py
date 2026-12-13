@@ -31,6 +31,7 @@ from discord.ext import commands
 
 from core.allegati_cancello import leggi_allegato
 from core.moderation_shadowban import add_roles_se_libero
+from core.voce_eventi_logic import lancia_evento_vocale
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo, togli_comandi_del_cog
 from core.database import db
 from core import livelli_funzione
@@ -888,7 +889,9 @@ class LevelingCog(CogConGruppi, commands.Cog):
                 testo, allowed_mentions=discord.AllowedMentions(users=[member], roles=False, everyone=False), **extra
             )
         except discord.HTTPException:
-            pass
+            return
+        if isinstance(destinazione, discord.TextChannel):  # voce facoltativa del server (solo in un canale, mai nei privati)
+            lancia_evento_vocale(guild.id, "livello", destinazione, [member.display_name], livello=new_level)
 
     async def _embed_annuncio(self, guild, member, impostazioni, testo: str, new_level: int, ruoli_premio: list[str]) -> discord.Embed | None:
         """LIV-032: l'embed salvato scelto dal server, con i segnaposto; None se non c'è o non è valido."""

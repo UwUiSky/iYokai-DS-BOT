@@ -27,6 +27,7 @@ from core.ai_guardrail_logic import richiesta_vietata
 from core.ai_servizio import RichiestaAI
 from core.ai_testi_logic import LINGUE, riconosci_lingua
 from core.command_groups import CogConGruppi, comando_di_gruppo
+from core.giro_periodico import giro_periodico
 from core.automod_parole_opzioni import trova_nel_testo
 from core.discord_raw import VocaleTroppoGrande, invia_vocale
 from core.nsfw_bot import e_istanza_nsfw
@@ -48,7 +49,10 @@ MAX_TESTO = 300
 COOLDOWN_UTENTE = 30.0
 MAX_AL_GIORNO = 20
 # Gli eventi che si possono accendere da comando (man mano che sono agganciati).
-NOMI_EVENTI = {"saluti": "Saluti", "benvenuto": "Benvenuto dopo la verifica"}
+NOMI_EVENTI = {
+    "saluti": "Saluti", "benvenuto": "Benvenuto", "compleanno": "Compleanni", "livello": "Livelli",
+    "giveaway": "Giveaway", "promemoria": "Promemoria", "buongiorno": "Buongiorno",
+}
 SCELTE_EVENTI = [app_commands.Choice(name=n, value=v) for v, n in NOMI_EVENTI.items()]
 SPENTA = "ai_voce_spenta"  # chiave del testo: si traduce al momento dell'uso
 
@@ -174,9 +178,39 @@ class AiVoceCog(CogConGruppi, commands.Cog):
         self._recenti: dict[int, list[float]] = {}
         self.pause = eventi.PausaEventi()
 
+        @giro_periodico(minutes=5)
+        async def _giro() -> None:
+            await self.dici_buongiorno(datetime.now(timezone.utc))
+
+        @_giro.before_loop
+        async def _prima() -> None:
+            await self.bot.wait_until_ready()
+
+        self._giro_buongiorno = _giro
+
     async def cog_load(self) -> None:
         await super().cog_load()
         eventi.registra_bot(self.bot)
+        if not self._giro_buongiorno.is_running():
+            self._giro_buongiorno.start()
+
+    async def cog_unload(self) -> None:
+        self._giro_buongiorno.cancel()
+        await super().cog_unload()
+
+    async def dici_buongiorno(self, adesso: datetime) -> int:
+        """Il buongiorno programmato: una sola volta al giorno per server, nell'ora scelta (UTC). Torna quanti ne ha detti."""
+        detti = 0
+        for cfg in await ai_voce_repo.buongiorno_da_dire(adesso.hour, adesso.date()):
+            try:
+                if not await ai_voce_repo.segna_buongiorno(cfg.guild_id, adesso.date()):
+                    continue  # un altro giro l'ha già detto
+                canale = self.bot.get_channel(cfg.canale_buongiorno)
+                if isinstance(canale, discord.TextChannel) and canale.guild.id == cfg.guild_id:
+                    detti += bool(await self.evento_vocale(cfg.guild_id, "buongiorno", canale, []))
+            except Exception:  # noqa: BLE001 - un server non ferma gli altri
+                logger.warning("Buongiorno non detto nel server %s.", cfg.guild_id, exc_info=True)
+        return detti
         self.bot.add_view(VocaleView())
 
     # ---------------------------------------------------------------- comandi
@@ -200,12 +234,18 @@ class AiVoceCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo("admin-ai", nome="imposta", descrizione="Voce di Yokai: accesa o spenta, tono e canali dei saluti.", sottogruppo=SOTTO_VOCE)
     @app_commands.describe(attiva="Sì: la voce è accesa nel server", tono="Il tono della voce (piccante solo nei canali NSFW)",
                            saluti_canale="Aggiunge o toglie un canale dove Yokai risponde ai saluti a voce",
-                           evento="Quale momento della vita del server Yokai dice a voce", acceso="Sì: quel momento è detto a voce (di partenza è spento)")
+                           evento="Cosa dire a voce", acceso="Sì: lo dice (spento di base)",
+                           canale="Canale del buongiorno", ora="Ora del buongiorno (UTC)")
     @app_commands.choices(tono=[app_commands.Choice(name=t, value=t) for t in TONI], evento=SCELTE_EVENTI)
     async def voce_imposta(self, interaction: discord.Interaction, attiva: bool | None = None, tono: str | None = None,
                            saluti_canale: discord.TextChannel | None = None,
-                           evento: str | None = None, acceso: bool | None = None) -> None:
+                           evento: str | None = None, acceso: bool | None = None,
+                           canale: discord.TextChannel | None = None, ora: app_commands.Range[int, 0, 23] | None = None) -> None:
         campi: dict = {k: v for k, v in {"attiva": attiva, "tono": tono}.items() if v is not None}
+        if canale is not None:
+            campi["canale_buongiorno"] = canale.id
+        if ora is not None:
+            campi["ora_buongiorno"] = ora
         if saluti_canale is not None:
             attuali = list((await ai_voce_repo.config(interaction.guild_id)).canali_saluti)
             if saluti_canale.id in attuali:
@@ -238,7 +278,13 @@ class AiVoceCog(CogConGruppi, commands.Cog):
         if not c.eventi:
             return ""
         nomi = ", ".join([await testo_per(interaction, f"voce_ev_nome_{e}") for e in eventi.EVENTI if e in c.eventi])
-        return await testo_per(interaction, "voce_ev_stato_accesi", eventi=nomi)
+        riga = await testo_per(interaction, "voce_ev_stato_accesi", eventi=nomi)
+        if "buongiorno" in c.eventi:
+            if c.canale_buongiorno is None or c.ora_buongiorno is None:
+                riga += await testo_per(interaction, "voce_ev_buongiorno_manca")
+            else:
+                riga += await testo_per(interaction, "voce_ev_buongiorno_dove", canale=f"<#{c.canale_buongiorno}>", ora=c.ora_buongiorno)
+        return riga
 
     @comando_di_gruppo("admin-ai", nome="parla", descrizione="Yokai dice un annuncio a voce in un canale.", sottogruppo=SOTTO_VOCE)
     @app_commands.describe(testo="Cosa dire", canale="Dove (vuoto: qui)")

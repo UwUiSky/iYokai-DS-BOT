@@ -75,10 +75,10 @@ class AiVoceRepository:
         return await self.config(guild_id)
 
     async def buongiorno_da_dire(self, ora_utc: int, oggi: date) -> list[ConfigVoce]:
-        """I server col buongiorno acceso, canale scelto, ora arrivata e non ancora detto oggi."""
+        """I server col buongiorno acceso, canale scelto, in questa ora UTC e non ancora detto oggi."""
         righe = await self._pool.fetch(
             "SELECT guild_id FROM ai_voce_config WHERE attiva AND 'buongiorno' = ANY(eventi) AND canale_buongiorno IS NOT NULL "
-            "AND ora_buongiorno IS NOT NULL AND ora_buongiorno <= $1 AND (buongiorno_ultimo IS NULL OR buongiorno_ultimo < $2)", ora_utc, oggi)
+            "AND ora_buongiorno IS NOT NULL AND ora_buongiorno = $1 AND (buongiorno_ultimo IS NULL OR buongiorno_ultimo < $2)", ora_utc, oggi)
         return [await self.config(r["guild_id"]) for r in righe]
 
     async def segna_buongiorno(self, guild_id: int, oggi: date) -> bool:

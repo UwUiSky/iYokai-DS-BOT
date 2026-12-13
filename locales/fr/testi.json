@@ -9307,5 +9307,7 @@
   "voce_ev_promemoria_tutti": "Tu as un rappel.",
   "voce_ev_buongiorno_nome_1": "Bonjour {nome} !",
   "voce_ev_buongiorno_nome_2": "Bonjour {nome}, bonne journée !",
-  "voce_ev_buongiorno_tutti": "Bonjour à tous ! Bonne journée."
+  "voce_ev_buongiorno_tutti": "Bonjour à tous ! Bonne journée.",
+  "voce_ev_buongiorno_manca": "\nPour le bonjour, choisis aussi un salon et une heure (UTC).",
+  "voce_ev_buongiorno_dove": "\nBonjour : {canale} à {ora}:00 UTC."
 }

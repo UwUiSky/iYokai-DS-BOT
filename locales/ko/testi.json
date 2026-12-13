@@ -9307,5 +9307,7 @@
   "voce_ev_promemoria_tutti": "알림이 있어.",
   "voce_ev_buongiorno_nome_1": "{nome}, 좋은 아침!",
   "voce_ev_buongiorno_nome_2": "{nome}, 좋은 아침이야. 좋은 하루 보내!",
-  "voce_ev_buongiorno_tutti": "모두 좋은 아침! 좋은 하루 보내요."
+  "voce_ev_buongiorno_tutti": "모두 좋은 아침! 좋은 하루 보내요.",
+  "voce_ev_buongiorno_manca": "\n아침 인사에는 채널과 시간(UTC)도 골라 주세요.",
+  "voce_ev_buongiorno_dove": "\n아침 인사: {canale}, {ora}:00 UTC."
 }
