@@ -151,6 +151,7 @@ Segnalazioni del revisore automatico iYokai Advisor Bot, con come sono state sis
 | #77 | Chiave ucraina mancante | Chiave aggiunta e cricchetto: nessuna lingua con chiavi mancanti | cc9a36c1 | 07/12 |
 
 | #182 | Ban a vita e secondi account dei bannati | Segno a vita, IP e impronta cifrati (solo owner), ban esteso con l'impronta del PC e quarantena con IP o impronta del browser, nome di caso nello storico, ban della rete con conferma | 39df90ce | 07/12 |
+- #151 premium in un solo punto: `server_puo_usare` unico (D196), concessioni VIP con elenco e revoca, `imposta_livello` con chiamanti veri, completamenti liberi. Merge bac1f6c4, fix c568ad1.
 
 ## Parziali (issue ancora aperte, voci già fatte)
 
@@ -226,3 +227,6 @@ Segnalazioni del revisore automatico iYokai Advisor Bot, con come sono state sis
 - Blocco H hub streamer (ramo `feat/hub-streamer`, migrazione 0988, D158, #108): parte bot e pannello (rotte `/api/desktop/streamer…`, `/hub`, avvisi dei preferiti). Restano per #108: pagina nella finestra Desktop, clip e trasmissione. Issue aperta (Parziali).
 - #183 App Android (AN1, ramo `feat/android`, D193, D180, D179, #181): progetto `android/` (Kotlin, Compose), collegamento con codice breve, hub, clip, avvisi, tornei, profilo; il servizio rifiuta le funzioni solo Windows ai token Android (`test_desktop_android`); 56 test JVM. Restano: prova su un telefono vero (`AND-*` in VERIFICA_LIVE), chiave di rilascio vera e pubblicazione dell'APK dal sito. Issue aperta (Parziali).
 
+
+- #142 (voce di Yokai): passo 1 unito (sintesi locale, OGG, vocale con bottoni, traduzione salvata 1060, `/ai parla lingua|privato`). Restano i passi 2-5.
+- #179 (AC): giro 4 AC3 (firma e nonce 1049, varianti, staff 1020) e AC4 (driver residui, aiutante overlay in sessione utente) uniti, main 728d01f0. Restano prove Windows, workflow aiutante, laboratorio.
