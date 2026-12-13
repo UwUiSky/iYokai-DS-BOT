@@ -536,6 +536,16 @@ static void IyacScriviInput(IYAC_JSON *j, const IYAC_ELENCO *e, IYAC_SEGNALI *gl
     for (i = 0; i < n; i++) IyacSegnale(global, nomi[i]);
 }
 
+/* Errori dell'IOMMU e identità per i cloni (D190, AC6). */
+static void IyacScriviDma(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *global)
+{
+    const char *nomi[IYAC_DMA_SEGNALI_MAX];
+    int n = 0, i;
+
+    IyacDmaScrivi(j, d, nomi, &n, IYAC_DMA_SEGNALI_MAX);
+    for (i = 0; i < n; i++) IyacSegnale(global, nomi[i]);
+}
+
 static void IyacScriviIntegrita(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *global)
 {
     IYAC_INTEGRITY_OUT in;
@@ -614,6 +624,7 @@ BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *no
     IyacScriviSmm(out, &global);
     IyacScriviOverlay(out, &global);
     IyacScriviInput(out, e, &global);
+    IyacScriviDma(out, d, &global);
     IyacScriviModuli(out, d, e, &global);
 
     IyacJsonKey(out, "elenco");

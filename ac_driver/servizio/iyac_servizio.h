@@ -219,6 +219,13 @@ BOOL IyacInputAvvia(void);            /* filo che guarda i dispositivi e lancia 
 void IyacInputFerma(void);
 void IyacInputScrivi(IYAC_JSON *j, const IYAC_ELENCO *e, const char **segnali, int *n, int max);
 
+/* ---- dma.c: errori dell'IOMMU confrontati con WHEA, identità per i cloni (D190, AC6) ---- */
+#define IYAC_DMA_SEGNALI_MAX 8
+
+BOOL IyacDmaAvvia(IYAC_DRIVER *d);    /* filo che legge l'IOMMU a tempi casuali, solo a torneo aperto */
+void IyacDmaFerma(void);
+void IyacDmaScrivi(IYAC_JSON *j, IYAC_DRIVER *d, const char **segnali, int *n, int max);
+
 /* ---- campionatore.c: un filo che ogni pochi secondi aggiorna ciò che si deve seguire nel tempo ---- */
 #define IYAC_CAMPIONE_MS 5000u
 

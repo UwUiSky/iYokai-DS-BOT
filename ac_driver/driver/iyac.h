@@ -84,6 +84,10 @@ NTSTATUS IyacSmmSample(_In_ const IYAC_SMM_SAMPLE_IN *In, _Out_ IYAC_SMM_SAMPLE_
 _IRQL_requires_(PASSIVE_LEVEL)
 VOID IyacSmmShutdown(VOID);
 
+/* iommu.c: registri di stato e d'errore delle unità IOMMU (D190 7.4), solo letture */
+_IRQL_requires_(PASSIVE_LEVEL)
+NTSTATUS IyacIommuCollect(_Out_ IYAC_IOMMU_OUT *Out);
+
 /* firmware.c */
 _IRQL_requires_(PASSIVE_LEVEL)
 NTSTATUS IyacFirmwareCollect(_Inout_ IYAC_FIRMWARE_OUT *Out);

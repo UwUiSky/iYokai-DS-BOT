@@ -65,6 +65,9 @@ def _abi2() -> dict:
     r["uefi"] = {"letto": True, "totale": 1, "variabili": [{"guid": "{x}", "nome": "SecureBoot"}]}
     r["input"] = {"letto": True, "fuori_torneo": False, "giri": 3, "giri_falliti": 0, "aiutante_errore": 0, "mouse_attivi_max": 1,
                   "controller_attivi_max": 0, "giri_mouse_e_controller": 0, "dispositivi": [], "attivi": []}
+    r["iommu"] = {"fuori_torneo": False, "letture": 4, "letture_fallite": 0, "whea_non_letto": 0, "hypervisor": False, "unita": 2,
+                  "unita_lette": 2, "errori_nuovi": 0, "cancellati_senza_whea": 0, "eventi_amd_mossi": 0, "sorgenti": []}
+    r["identita"] = {"pci_letto": True, "dsn": [], "mac": [], "dischi": []}
     return r
 
 

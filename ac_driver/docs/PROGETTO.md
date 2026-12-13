@@ -96,6 +96,7 @@ chiari.
 | `PCI_PROBE` | `IYAC_PROBE_IN` (bus, indirizzo, permessi) | `IYAC_PROBE_OUT` | sonda solo su dispositivi senza driver: 16 byte per BAR e scrittura di prova con ripristino (D190) |
 | `GET_SMM` | nessuno | `IYAC_SMM_OUT` | conteggio SMI per core, MSR e registri del chipset di protezione, SMI_EN (solo lettura, D187) |
 | `SMM_SAMPLE` | `IYAC_SMM_SAMPLE_IN` (durata e soglia) | `IYAC_SMM_SAMPLE_OUT` | buchi nel tempo letti con il TSC su tutti i core nello stesso istante (D187) |
+| `GET_IOMMU` | nessuno | `IYAC_IOMMU_OUT` | registri di stato e d'errore delle unità IOMMU di DMAR/IVRS, sola lettura, niente con un hypervisor (D190, AC6) |
 
 Regole di controllo, uguali per tutti:
 - chiamante = processo che ha aperto il device, altrimenti `STATUS_ACCESS_DENIED`;

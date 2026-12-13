@@ -84,11 +84,20 @@ SEGNALI: dict[str, tuple[int, str]] = {
     "input_movimento_troppo_lineare": (10, "movimento"), "input_accelerazione_costante": (10, "movimento"),
     "input_correzioni_impossibili": (10, "movimento"), "input_rapporti_identici_di_fila": (10, "movimento"),
     "input_tempi_fissi": (5, "movimento"),
+    # DMA che manca (AC6 voce 3, D190 7.4-7.5): errori dell'IOMMU e identità
+    "iommu_errore_cancellato_senza_whea": (40, "pci"), "iommu_errore_da_id_inesistente": (25, "pci"),
+    "iommu_errori_nella_sessione": (10, "pci"), "identita_mac_locale": (3, "pci"),
+    # confronti tra PC fatti dal server (AC6, core/ac_confronti_logic.py)
+    "identita_dsn_su_altri_pc": (35, "confronto"), "identita_mac_su_altri_pc": (35, "confronto"),
+    "identita_disco_su_altri_pc": (25, "confronto"), "input_seriale_su_altri_pc": (25, "confronto"),
+    "identita_oui_insolito": (15, "confronto"), "identita_dsn_non_da_mac": (25, "confronto"),
+    "input_descrittore_diverso_dal_modello": (25, "confronto"), "input_stringhe_diverse_dal_modello": (15, "confronto"),
+    "bios_impronta_diversa_dalla_versione": (35, "confronto"), "mouse_ps2_insolito_per_la_scheda": (15, "confronto"),
     # segnali che il server aggiunge da solo
     "rapporto_abi_vecchio": (10, "server"), "campi_sconosciuti": (5, "server"),
     "profilo_acpi_diverso": (30, "profilo"), "profilo_registri_diversi": (20, "profilo"),
 }
-for _s in ("copertura", "registro", "pcie", "smm", "overlay", "input"):
+for _s in ("copertura", "registro", "pcie", "smm", "overlay", "input", "iommu", "identita"):
     SEGNALI[f"sezione_mancante_{_s}"] = (25, "server")
 
 # Tavole ACPI stabili per scheda e BIOS (le altre cambiano da PC a PC e non entrano nel profilo).
@@ -203,9 +212,15 @@ def segnali_del_profilo(dati: dict, riferimento: dict | None) -> list[Segnale]:
 
 
 # ---------------------------------------------------------------- valutazione
-def valuta(rapporto: RapportoAC, riferimento: dict | None = None) -> Valutazione:
-    """Il punteggio del rapporto: i segnali del programma (solo quelli con un peso), quelli del server e quelli del profilo."""
+def valuta(rapporto: RapportoAC, riferimento: dict | None = None, confronti=()) -> Valutazione:
+    """
+    Il punteggio del rapporto: i segnali del programma (solo quelli con un peso), quelli del server, quelli del profilo e i nomi
+    in `confronti` (confronti tra PC, `core/ac_confronti.py`).
+    """
     trovati: dict[str, Segnale] = {}
+    for nome in confronti:
+        if nome in SEGNALI:
+            trovati[nome] = Segnale(nome, *SEGNALI[nome])
     for nome in rapporto.dati.get("segnali") or []:
         if nome in SEGNALI:
             trovati[nome] = Segnale(nome, *SEGNALI[nome])

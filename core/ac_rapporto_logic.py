@@ -19,7 +19,7 @@ MAX_BYTE_RAPPORTO = 1024 * 1024
 MAX_EVENTI_TENUTI = 300  # del registro si tengono i primi 300 eventi: il resto è nei totali
 ABI_ACCETTATE = (1, 2)
 # Le sezioni che un rapporto ABI 2 deve avere: se mancano, chi le toglie non la passa liscia (le legge il punteggio).
-SEZIONI_ABI2 = ("copertura", "registro", "pcie", "smm", "overlay", "input")
+SEZIONI_ABI2 = ("copertura", "registro", "pcie", "smm", "overlay", "input", "iommu", "identita")
 ERRORE = "ac_rapporto_non_valido"
 
 _HEX64 = re.compile(r"[0-9a-f]{64}")
@@ -113,6 +113,19 @@ _SPEC = {
                              "cv_x1000": "u", "min_us": "u", "tratti": "u", "lineari": "u", "acc_costante": "u", "scatti": "u",
                              "inversioni": "u", "uguali": "u", "segnali": _SEGNALI}),
     }),
+    # IOMMU letto a tempi casuali e confrontato con WHEA (AC6, D190 7.4). Solo conteggi e sorgenti (bus/dispositivo/funzione).
+    "iommu": ("?", {
+        "fuori_torneo": "b", "letture": "u", "letture_fallite": "u", "whea_non_letto": "u", "hypervisor": "b", "unita": "u",
+        "unita_lette": "u", "errori_nuovi": "u", "cancellati_senza_whea": "u", "eventi_amd_mossi": "u",
+        "sorgenti": ("l", 16, {"sid": "u", "volte": "u", "dispositivo_presente": "b"}),
+    }),
+    # Identità per i cloni (AC6, D190 7.5): solo SHA-256 con il modello davanti, OUI e formato. Mai valori in chiaro.
+    "identita": {
+        "pci_letto": "b",
+        "dsn": ("l", 32, {"ven": "u", "dev": "u", "classe": "u", "sha256": "h", "oui": "u", "da_mac": "b"}),
+        "mac": ("l", 16, {"ven": "u", "dev": "u", "usb": "b", "sha256": "h", "oui": "u", "locale": "b"}),
+        "dischi": ("l", 16, {"bus": "u", "modello": "s40", "seriale_sha256": "?h", "seriale_formato": "u"}),
+    },
     "moduli": ("l", 512, {"percorso": "s260", "dimensione": "u", "sha256": "?h", "vulnerabile_noto": "b"}),
     "moduli_totale": "u",
     "elenco": {"stato": "s32", "data": "?s10", "sha256": "?h"},
