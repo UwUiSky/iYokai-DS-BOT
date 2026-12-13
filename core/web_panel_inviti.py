@@ -200,10 +200,16 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
                 raise ImpostazioneNonValida("impval_valore_generico")
             return int(testo)
 
+        eta = str(form.get("eta_minima", "")).strip()
+        rientri = str(form.get("rientri_finti", ""))
+        if (eta and not (eta.isascii() and eta.isdigit() and len(eta) <= 4)) or rientri not in ("", "0", "1"):
+            return vai(indietro + "non_valido")
         try:
             cambiato = await invite_service.imposta_opzioni(
                 guild, canale_log=leggi_id("canale_id"), ruolo_link=leggi_id("ruolo_id"),
                 modalita=str(form.get("modalita", "")) or invite_service.NON_CAMBIARE, changed_by=request[chiave_utente],
+                eta_minima=int(eta) if eta else invite_service.NON_CAMBIARE,
+                rientri_finti=(rientri == "1") if rientri else invite_service.NON_CAMBIARE,
             )
         except ImpostazioneNonValida:
             return vai(indietro + "non_valido")

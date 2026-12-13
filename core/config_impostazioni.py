@@ -12,6 +12,7 @@ Dipende da: core/database.py, cogs/utility/config_history.py (schema e controlli
 from __future__ import annotations
 
 import importlib
+import re
 from dataclasses import dataclass
 
 import discord
@@ -22,9 +23,14 @@ from core.i18n import t
 from core.music_sources import FONTI_DI_RICERCA
 from core.role_safety import check_role_assignable
 
-BOOL, NUMERO, TESTO, SCELTA, CANALE, CANALE_VOCE, RUOLO = "bool", "numero", "testo", "scelta", "canale", "canale_voce", "ruolo"
+BOOL, NUMERO, TESTO, SCELTA, CANALE, CANALE_VOCE, RUOLO, COLORE = (
+    "bool", "numero", "testo", "scelta", "canale", "canale_voce", "ruolo", "colore",
+)
 # Ruoli che il bot dà da solo a chiunque entri: stesso controllo del comando (`/verify opzioni`).
-RUOLI_DATI_DAL_BOT = frozenset({"verify_unverified_role_id"})
+RUOLI_DATI_DAL_BOT = frozenset({
+    "verify_unverified_role_id", "verify_alt_ruolo_id", "mute_role_id", "isolamento_role_id",
+})
+LUNGHEZZA_TESTO_BASE = 300  # i testi più lunghi (schema `testo_N`) hanno un campo grande nella pagina
 SCELTE = {
     "captcha_tipo": ("testo", "immagine"),
     "azione_verifica": ("niente", "quarantena", "kick", "ban"),
@@ -34,6 +40,7 @@ SCELTE = {
     "fonte_ricerca": FONTI_DI_RICERCA,
     "modo_coda": ("normale", "equa"),
     "modalita_link_inviti": ("tutti", "crea_invito", "ruolo", "spento"),
+    "captcha_misura": ("piccola", "media", "grande"),
 }
 
 
@@ -77,6 +84,13 @@ SCHEDE: dict[str, tuple[Campo, ...]] = {
         _c("verify_paesi_soglia", NUMERO),
         _c("verify_paesi_minuti", NUMERO),
         _c("verify_paesi_canale_id", CANALE),
+        _c("verify_alt_ruolo_id", RUOLO),
+        _c("verify_captcha_lunghezza", NUMERO),
+        _c("verify_captcha_misura", SCELTA),
+        _c("verify_captcha_colore", COLORE),
+        _c("verify_condividi_nome", BOOL),
+        _c("verify_dm_ingresso", BOOL),
+        _c("verify_testo_pagina", TESTO),
     ),
     "music": (
         _c("music_max_volume", NUMERO),
@@ -100,6 +114,7 @@ SCHEDE: dict[str, tuple[Campo, ...]] = {
         _c("music_bot_status", BOOL),
         _c("music_search_country", TESTO),
         _c("music_jukebox_price", NUMERO),
+        _c("music_audio_only", BOOL),
     ),
     "fun": (
         _c("fun_immagini_post", BOOL),
@@ -131,6 +146,15 @@ SCHEDE: dict[str, tuple[Campo, ...]] = {
         _c("mod_dm_testo_softban", TESTO),
         _c("mod_dm_testo_timeout", TESTO),
         _c("mod_dm_testo_mute", TESTO),
+        _c("mod_avviso_canale_id", CANALE),
+        _c("mod_storico_nomi", BOOL),
+        _c("mod_persistenza", BOOL),
+        _c("mod_registro_chat", BOOL),
+        _c("appelli_channel_id", CANALE),
+        _c("appelli_timeout", BOOL),
+        _c("mute_role_id", RUOLO),
+        _c("isolamento_role_id", RUOLO),
+        _c("isolamento_channel_id", CANALE),
     ),
     "moderation_report": (_c("report_channel_id", CANALE),),
     "custom_commands": (
@@ -173,12 +197,34 @@ SCHEDE: dict[str, tuple[Campo, ...]] = {
     "leveling": (
         _c("progressi_attivi", BOOL),
         _c("progressi_obiettivo_server", NUMERO),
+        _c("negozio_web", BOOL),
     ),
+    "voice_temp": (_c("voicetemp_scorta", BOOL),),
     "invites": (
         _c("inviti_log_channel_id", CANALE),
         _c("inviti_link_mode", SCELTA),
     ),
 }
+
+
+def colore_in_testo(valore) -> str:
+    """Un colore salvato (numero 0-16777215) come `#rrggbb`; vuoto se non c'è."""
+    if isinstance(valore, int) and not isinstance(valore, bool) and 0 <= valore <= 0xFFFFFF:
+        return f"#{valore:06x}"
+    return ""
+
+
+def colore_da_testo(testo: str) -> int:
+    """`#rrggbb` (anche senza «#») nel numero che salva lo schema. Storto = ImpostazioneNonValida."""
+    if not re.fullmatch(r"#?[0-9a-fA-F]{6}", testo):
+        raise ImpostazioneNonValida("impval_colore")
+    return int(testo.lstrip("#"), 16)
+
+
+def lunghezza_testo(tipo_schema: str) -> int:
+    """I caratteri che il campo accetta: `testo_1500` dà 1500, ogni altro tipo il valore di base."""
+    trovato = re.fullmatch(r"testo_(\d+)", tipo_schema)
+    return int(trovato.group(1)) if trovato else LUNGHEZZA_TESTO_BASE
 
 
 def _storia():
@@ -219,6 +265,10 @@ async def valori_modulo(guild: discord.Guild, nome: str, lingua: str = "it") -> 
                 "valore": await db.get_guild_setting(guild.id, campo.chiave, VALORI_DI_BASE.get(campo.chiave))}
         if campo.tipo == SCELTA:
             riga["scelte"] = _scelte(schema[campo.chiave])
+        elif campo.tipo == COLORE:
+            riga["valore"] = colore_in_testo(riga["valore"])
+        elif campo.tipo == TESTO:
+            riga["lunghezza"] = lunghezza_testo(schema[campo.chiave])
         elif campo.tipo in (CANALE, CANALE_VOCE, RUOLO):
             riga["opzioni"] = _opzioni(guild, campo.tipo)
         righe.append(riga)
@@ -235,8 +285,10 @@ def _converti(campo: Campo, testo: str, guild: discord.Guild, changed_by: int | 
         if testo not in ("0", "1"):
             raise ImpostazioneNonValida("impval_sino")
         return testo == "1"
-    if testo == "" and campo.tipo in (TESTO, CANALE, CANALE_VOCE, RUOLO):
+    if testo == "" and campo.tipo in (TESTO, CANALE, CANALE_VOCE, RUOLO, COLORE):
         return None
+    if campo.tipo == COLORE:
+        return colore_da_testo(testo)
     if campo.tipo == NUMERO:
         try:
             return int(testo)

@@ -16,16 +16,17 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 | `custom_commands` | `custom_command_requests_channel_id`, `tag_ruolo_creatori` |
 | `fun` | `fun_immagini_post`, `fun_gif_cerca`, `fun_telefono` |
 | `invites` | `inviti_log_channel_id`, `inviti_link_mode` |
-| `leveling` | `progressi_attivi`, `progressi_obiettivo_server` |
+| `leveling` | `progressi_attivi`, `progressi_obiettivo_server`, `negozio_web` |
 | `logging_advanced` | `log_webhook`, `log_webhook_utente` |
 | `logging_basic` | `log_channel_id`, `log_webhook` |
-| `moderation_actions` | `mod_log_channel_id`, `mod_ban_giorni_messaggi`, `mod_timeout_predefinito`, `mod_casi_esterni`, `mod_avviso_warn_soglia`, `mod_avviso_rientro`, `mod_motivo_obbligatorio`, `mod_scadenza_automod_giorni`, `mod_utente_vede_casi`, `mod_conferma`, `mod_risposte`, `mod_risposte_secondi`, `mod_anonimo`, `mod_dm_testo_warn`, `mod_dm_testo_kick`, `mod_dm_testo_ban`, `mod_dm_testo_tempban`, `mod_dm_testo_softban`, `mod_dm_testo_timeout`, `mod_dm_testo_mute` |
+| `moderation_actions` | `mod_log_channel_id`, `mod_ban_giorni_messaggi`, `mod_timeout_predefinito`, `mod_casi_esterni`, `mod_avviso_warn_soglia`, `mod_avviso_rientro`, `mod_motivo_obbligatorio`, `mod_scadenza_automod_giorni`, `mod_utente_vede_casi`, `mod_conferma`, `mod_risposte`, `mod_risposte_secondi`, `mod_anonimo`, `mod_dm_testo_warn`, `mod_dm_testo_kick`, `mod_dm_testo_ban`, `mod_dm_testo_tempban`, `mod_dm_testo_softban`, `mod_dm_testo_timeout`, `mod_dm_testo_mute`, `mod_avviso_canale_id`, `mod_storico_nomi`, `mod_persistenza`, `mod_registro_chat`, `appelli_channel_id`, `appelli_timeout`, `mute_role_id`, `isolamento_role_id`, `isolamento_channel_id` |
 | `moderation_report` | `report_channel_id` |
-| `music` | `music_max_volume`, `music_max_track_minutes`, `music_stay_when_queue_ends`, `music_allowed_voice_channel_id`, `music_banned_words`, `music_idle_minutes`, `music_known_sites_only`, `music_queue_mode`, `music_fallback_playlist`, `music_daily_playlist`, `music_persist_queue`, `music_announce`, `music_announce_channel_id`, `music_default_search`, `music_dj_mode`, `music_dj_role_id`, `music_skip_vote_percent`, `music_empty_pause`, `music_bot_status`, `music_search_country`, `music_jukebox_price` |
+| `music` | `music_max_volume`, `music_max_track_minutes`, `music_stay_when_queue_ends`, `music_allowed_voice_channel_id`, `music_banned_words`, `music_idle_minutes`, `music_known_sites_only`, `music_queue_mode`, `music_fallback_playlist`, `music_daily_playlist`, `music_persist_queue`, `music_announce`, `music_announce_channel_id`, `music_default_search`, `music_dj_mode`, `music_dj_role_id`, `music_skip_vote_percent`, `music_empty_pause`, `music_bot_status`, `music_search_country`, `music_jukebox_price`, `music_audio_only` |
 | `spam_trap` | `spam_trap_punizione` |
 | `suggestions` | `suggestions_channel_id`, `suggestions_decided_channel_id` |
 | `tickets` | `ticket_support_role_id`, `ticket_max_per_utente` |
-| `verify` | `verify_unverified_role_id`, `verify_captcha_tipo`, `verify_log_compatto`, `verify_promemoria_minuti`, `verify_scadenza_minuti`, `verify_azione_scadenza`, `verify_azione_fallita`, `verify_solo_sospetti`, `verify_azione_eta`, `verify_blocca_vpn`, `verify_paesi`, `verify_paesi_soglia`, `verify_paesi_minuti`, `verify_paesi_canale_id` |
+| `verify` | `verify_unverified_role_id`, `verify_captcha_tipo`, `verify_log_compatto`, `verify_promemoria_minuti`, `verify_scadenza_minuti`, `verify_azione_scadenza`, `verify_azione_fallita`, `verify_solo_sospetti`, `verify_azione_eta`, `verify_blocca_vpn`, `verify_paesi`, `verify_paesi_soglia`, `verify_paesi_minuti`, `verify_paesi_canale_id`, `verify_alt_ruolo_id`, `verify_captcha_lunghezza`, `verify_captcha_misura`, `verify_captcha_colore`, `verify_condividi_nome`, `verify_dm_ingresso`, `verify_testo_pagina` |
+| `voice_temp` | `voicetemp_scorta` |
 
 ## 2. Pagine proprie (stesso punto unico del comando)
 
@@ -39,7 +40,9 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 | AI del server | `/server/{id}/ai`, `/ai/interruttori`, `/ai/altro` | `ai_impostazioni.imposta_*`, `panel_bridge.applica_ai` |
 | Tornei: spazio, regole, varianti, **canale dello staff** | `POST /server/{id}/tornei` | `ac_spazio_servizio.imposta_spazio`, `iyokai_ac_servizio.imposta_regole`, `aggiungi_variante`, `imposta_canale_staff` |
 | Proprietario: premium, AI, licenza Desktop, **livello delle funzioni** | `/proprietario/*` | `applica_premium_modulo`, `applica_manutenzione_ai`, `applica_licenza_desktop`, `applica_livello_funzione` |
-| Inviti, backup, ticket, vocali, statistiche, classifica, avvisi, benvenuto, embed, join | `web_panel_*.py` | le funzioni dei rispettivi servizi |
+| Risposte del bot (private, cancellazione, colori premium, canale dei bot) | `POST /server/{id}/risposte` | `risposte_server.imposta_risposte` |
+| Inviti (canale, ruolo, modalità, età minima, rientri finti) | `POST /server/{id}/inviti` | `invite_service.imposta_opzioni` |
+| Backup, ticket, vocali, statistiche, classifica, avvisi, benvenuto, embed, join | `web_panel_*.py` | le funzioni dei rispettivi servizi |
 
 ## 3. Funzioni `imposta_*` coperte perché scrivono solo chiavi già nelle schede
 
@@ -58,7 +61,6 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 | `moderation_opzioni.imposta_durata_timeout` | `mod_timeout_predefinito` |
 | `moderation_opzioni.imposta_giorni_ban` | `mod_ban_giorni_messaggi` |
 | `moderation_opzioni.imposta_motivo_obbligatorio` | `mod_motivo_obbligatorio` |
-| `moderation_opzioni.imposta_risposte` | `mod_risposte` |
 | `moderation_opzioni.imposta_scadenza_automod` | `mod_scadenza_automod_giorni` |
 | `moderation_opzioni.imposta_utente_vede_casi` | `mod_utente_vede_casi` |
 | `odio_opzioni.imposta_blocco` | `odio_blocco_attivo` |
@@ -70,54 +72,26 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 
 ### 4.1 Chiavi dei server senza pannello
 
-- `appelli_channel_id`
-- `appelli_timeout`
 - `automod_emergenza`
 - `automod_parole_lecite`
 - `automod_parole_proprie`
 - `backup_auto_invite_on_join`
 - `backup_restore_mode`
-- `colore_errore`
-- `colore_successo`
-- `inviti_eta_minima_giorni`
-- `inviti_link_role_id`
-- `inviti_rientri_finti`
-- `isolamento_channel_id`
-- `isolamento_role_id`
 - `mod_aspetto_casi`
-- `mod_avviso_canale_id`
 - `mod_dm_spenti`
-- `mod_persistenza`
-- `mod_registro_chat`
-- `mod_storico_nomi`
-- `music_audio_only`
-- `mute_role_id`
-- `negozio_web`
 - `policy_canali_no`
 - `policy_canali_ok`
 - `policy_comandi_off`
 - `policy_ignora_ruoli`
 - `policy_ignora_utenti`
 - `policy_ruoli_richiesti`
-- `risposte_canale_bot`
-- `risposte_canale_bot_comandi`
-- `risposte_cancella_secondi`
-- `risposte_effimere`
 - `spam_trap_canali_extra`
 - `spam_trap_staff_role_ids`
 - `ticket_category_id`
 - `ticket_roblox`
 - `ticket_support_role_ids`
-- `verify_alt_ruolo_id`
-- `verify_captcha_colore`
-- `verify_captcha_lunghezza`
-- `verify_captcha_misura`
-- `verify_condividi_nome`
-- `verify_dm_ingresso`
 - `verify_extra_role_ids`
 - `verify_sospesa_fino`
-- `verify_testo_pagina`
-- `voicetemp_scorta`
 
 ### 4.2 Funzioni `imposta_*` senza rotta
 
@@ -128,7 +102,6 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 - `iyokai_ac_servizio.imposta_stato` — AI
 - `alias_servizio.imposta_alias` — Alias dei comandi
 - `alias_servizio.imposta_prefisso` — Alias dei comandi
-- `risposte_server.imposta_risposte` — Altro
 - `automod_parole_opzioni.imposta_base` — AutoMod
 - `automod_regole_service.imposta_azioni_filtro` — AutoMod
 - `odio_libreria_repo.imposta_stato` — AutoMod

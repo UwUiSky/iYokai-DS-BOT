@@ -190,3 +190,29 @@ async def test_canale_scelto_oltre_la_250esima_voce_resta_nel_menu(inviti):
         assert pagina.count('value="5249"') == 1 and 'value="5250"' not in pagina
     finally:
         await client.close()
+
+
+@pytest.mark.asyncio
+async def test_pagina_admin_cambia_anche_eta_minima_e_rientri_finti(inviti):
+    """WP1: gli stessi campi di `/inviti opzioni` (età minima, rientri finti) dallo stesso punto unico."""
+    await _accendi(inviti)
+    pagina_url = f"/server/{GUILD}/inviti"
+    client = await _client(inviti.amb.app)
+    try:
+        await _entra(client)
+        csrf = await _csrf(client, pagina_url)
+        r = await client.post(pagina_url, data={"csrf": csrf, "eta_minima": "30", "rientri_finti": "1"}, allow_redirects=False)
+        assert r.headers["Location"].endswith("esito=salvato")
+        opzioni = await svc.leggi_opzioni(GUILD)
+        assert (opzioni.eta_minima_giorni, opzioni.rientri_finti) == (30, True)
+        pagina = await (await client.get(pagina_url)).text()
+        assert 'name="eta_minima"' in pagina and 'value="30"' in pagina
+        for male in ({"eta_minima": "366"}, {"eta_minima": "x"}, {"eta_minima": "-1"}, {"rientri_finti": "forse"}, {"eta_minima": "99999"}):
+            r = await client.post(pagina_url, data={"csrf": csrf, **male}, allow_redirects=False)
+            assert r.headers["Location"].endswith("esito=non_valido"), male
+        assert (await svc.leggi_opzioni(GUILD)).eta_minima_giorni == 30
+        await client.post(pagina_url, data={"csrf": csrf, "eta_minima": "0", "rientri_finti": "0"}, allow_redirects=False)
+        opzioni = await svc.leggi_opzioni(GUILD)
+        assert (opzioni.eta_minima_giorni, opzioni.rientri_finti) == (0, False)
+    finally:
+        await client.close()
