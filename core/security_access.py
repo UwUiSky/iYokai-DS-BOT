@@ -22,6 +22,24 @@ from core.security_logic import AntiNukeConfig, is_extra_owner
 SETTING_STAFF_ROLES = "spam_trap_staff_role_ids"
 
 
+async def modifica_ruoli_staff(guild_id: int, *, aggiungi: int | None = None, togli: int | None = None, changed_by: int | None = None) -> list[int]:
+    """Il punto unico dei ruoli staff esentati (SEC-8b): lo usano `/admin-sicurezza spamtrap` e la pagina «Sicurezza» del pannello.
+
+    Aggiunge `aggiungi` e toglie `togli` (se ci sono) e ritorna l'elenco salvato. Scrive solo se ne è stato dato uno.
+    """
+    from core.database import db
+
+    attuali = await db.get_guild_setting(guild_id, SETTING_STAFF_ROLES, default=[])
+    ruoli = [r for r in attuali if isinstance(r, int) and not isinstance(r, bool)] if isinstance(attuali, list) else []
+    if aggiungi is not None and aggiungi not in ruoli:
+        ruoli.append(aggiungi)
+    if togli is not None and togli in ruoli:
+        ruoli.remove(togli)
+    if aggiungi is not None or togli is not None:
+        await db.set_guild_setting(guild_id, SETTING_STAFF_ROLES, ruoli, changed_by=changed_by)
+    return ruoli
+
+
 async def premium_sbloccato(guild_id: int, module_name: str, bot=None) -> bool:
     """
     True se il server può usare il modulo: sempre, finché il modulo

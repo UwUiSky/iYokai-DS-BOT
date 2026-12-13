@@ -5,7 +5,8 @@ Due difese di emergenza dell'AutoMod: il blocco automatico dei canali quando arr
 (AMD-057) e la modalità panico, che dopo un'ondata di violazioni mette in timeout subito gli account sospetti che
 violano ancora una regola (AMD-071). Stato in memoria, con tetto. La scelta (soglie, durate) è una sola chiave di
 impostazione per server: `automod_emergenza`.
-Funzioni coperte: AMD-057, AMD-071 (usa core/lockdown_service.py per il blocco)
+Il punto unico che scrive la scelta (`imposta_config`) lo usano `/admin-automod emergenza` e la pagina «AutoMod» del pannello (D16).
+Funzioni coperte: AMD-057, AMD-071, SPEC §24.15 (WP1, #91) (usa core/lockdown_service.py per il blocco)
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ import discord
 from core import bot_roles
 from core.automod_azioni import e_protetto, fuori_portata
 from core.bounded_cache import BoundedCache
+from core.config_schema import ImpostazioneNonValida
 from core.database import db
 
 logger = logging.getLogger("iyokai.automod.emergenza")
@@ -64,6 +66,25 @@ async def leggi_config(guild_id: int) -> dict:
         logger.warning("Impostazioni di emergenza non lette (server %s).", guild_id, exc_info=True)
         valore = None
     return config_pulita(valore)
+
+
+async def imposta_config(guild_id: int, autore_id: int | None, *, puo_gestire_server: bool, **nuovi) -> dict:
+    """Cambia le sole voci date (`menzioni_soglia`, `menzioni_secondi`, `menzioni_minuti`, `panico`, `panico_utenti`; `None` lascia com'è).
+
+    La soglia delle menzioni accende il blocco di tutto il server: la può accendere solo chi può gestirlo (`puo_gestire_server`).
+    `ImpostazioneNonValida` (chiave del testo) se la soglia è tra 1 e 4 o chi chiama non può accendere il blocco; allora non scrive nulla.
+    """
+    soglia = nuovi.get("menzioni_soglia")
+    if soglia and soglia < 5:
+        raise ImpostazioneNonValida("automod_emergenza_soglia_minima")
+    if soglia and not puo_gestire_server:
+        raise ImpostazioneNonValida("automod_emergenza_serve_gestire")
+    attuale = await leggi_config(guild_id)
+    for chiave, valore in nuovi.items():
+        if chiave in BASE and valore is not None:
+            attuale[chiave] = valore
+    await db.set_guild_setting(guild_id, SETTING_EMERGENZA, attuale, changed_by=autore_id)
+    return config_pulita(attuale)
 
 
 def account_sospetto(member, adesso: datetime | None = None) -> bool:

@@ -267,3 +267,30 @@ async def test_il_livello_delle_funzioni_e_solo_del_proprietario(ambiente, monke
         assert lf.livello_di("ai_voce") == "gratuito"
     finally:
         await client.close()
+
+
+@pytest.mark.asyncio
+async def test_proprietario_cambia_tetto_e_modello_dello_stesso_punto_del_comando(ambiente, owner):  # noqa: F811
+    from core.ai_servizio import imposta_servizio_ai
+    from tests.support.ai_finto import servizio_finto
+
+    repo = AiRepository(lambda: ambiente.pool)
+    servizio, _ = servizio_finto(repo)
+    imposta_servizio_ai(servizio)
+    client = await _client(ambiente.app)
+    try:
+        await _entra(client)
+        csrf = await _csrf(client, "/proprietario")
+        r = await client.post("/proprietario/ai-modello", data={"csrf": csrf, "tetto_token": "900"}, allow_redirects=False)
+        assert r.headers["Location"].endswith("esito=salvato") and (await repo.globali(("tetto_token",))).get("tetto_token") == "900"
+        r = await client.post("/proprietario/ai-modello", data={"csrf": csrf, "tetto_token": "5"}, allow_redirects=False)
+        assert r.headers["Location"].endswith("esito=non_valido") and (await repo.globali(("tetto_token",))).get("tetto_token") == "900"
+        r = await client.post("/proprietario/ai-modello", data={"csrf": csrf, "tetto_token": "abc"}, allow_redirects=False)
+        assert r.headers["Location"].endswith("esito=non_valido")
+        r = await client.post("/proprietario/ai-modello", data={"csrf": csrf, "fornitore": "non-esiste", "fascia": "alta"}, allow_redirects=False)
+        assert r.headers["Location"].endswith("esito=non_valido")
+        await client.post("/proprietario/ai-modello", data={"csrf": csrf, "togli_tetto": "1"}, allow_redirects=False)
+        assert (await repo.globali(("tetto_token",))).get("tetto_token") in (None, "")
+    finally:
+        imposta_servizio_ai(None)
+        await client.close()

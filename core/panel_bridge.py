@@ -671,6 +671,18 @@ async def applica_manutenzione_ai(acceso: bool, messaggio: str, user_id: int) ->
     await imposta_manutenzione_ai(acceso, messaggio, user_id)
 
 
+async def applica_scelte_ai(
+    user_id: int, fornitore: str | None, modello: str | None, fascia: str | None, tipi: str | None,
+    tetto_token: int | None, togli_tetto: bool,
+) -> bool:
+    """Modello, fascia e tipi di un fornitore e tetto di lunghezza dell'AI (stesso punto di `/owner ai modello`). True se è fatto, False se i dati non vanno."""
+    if not e_proprietario(user_id):
+        raise PermissionError("solo il proprietario del bot")
+    from core.ai_servizio import imposta_scelte_owner
+
+    return await imposta_scelte_owner(fornitore, modello, fascia, tipi, tetto_token, user_id, togli_tetto=togli_tetto) is None
+
+
 async def applica_licenza_desktop(azione: str, user_id: int, da: int, motivo: str | None = None, numero: int | None = None, piano: str | None = None) -> dict:
     """Licenza di iYokai Desktop di una persona (stesso punto di `/owner desktop licenza`). `ErroreLicenza` se i dati non vanno."""
     from core import desktop_licenze

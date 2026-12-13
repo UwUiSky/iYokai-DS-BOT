@@ -4,7 +4,9 @@ core/moderation_aspetto.py
 Colore e icona di ogni tipo di caso nel log di moderazione, scelti dal server (MOD-053). Una sola chiave di
 impostazione (`mod_aspetto_casi`, dizionario tipo -> {colore, icona}); il tipo si riconosce dal titolo del riquadro
 («🔨 Ban», «⏳ Tempban»…). Cambia solo l'aspetto del riquadro nel log: niente cambia nelle sanzioni.
-Funzioni coperte: MOD-053
+Il punto unico che scrive la scelta (`imposta_aspetto`) lo usano `/mod-opzioni aspetto` e la pagina «Moderazione» del pannello (D16).
+Funzioni coperte: MOD-053, SPEC §24.15 (WP1, #91)
+Dipende da: core/database.py
 """
 
 from __future__ import annotations
@@ -12,6 +14,9 @@ from __future__ import annotations
 import re
 
 import discord
+
+from core.config_schema import ImpostazioneNonValida
+from core.database import db
 
 SETTING_ASPETTO = "mod_aspetto_casi"
 TIPI = ("warn", "timeout", "mute", "kick", "ban", "tempban", "softban", "isolamento", "quarantena")
@@ -62,3 +67,38 @@ def applica(embed: discord.Embed, scelte: dict[str, dict]) -> discord.Embed:
         resto = re.sub(r"^[^\w]+", "", copia.title)
         copia.title = f"{voce['icona']} {resto}"[:256]
     return copia
+
+
+NESSUNO = "nessuno"
+
+
+async def imposta_aspetto(guild_id: int, tipo: str, colore: str | None, icona: str | None, autore_id: int | None) -> dict:
+    """Cambia colore e/o icona di un tipo di caso. `None` lascia com'è, «nessuno» toglie la scelta. Ritorna la scelta di quel tipo.
+
+    `ImpostazioneNonValida` (chiave del testo) se il tipo, il colore (`#c24a3a`) o l'icona (una emoji sola) non vanno bene: allora non scrive nulla.
+    """
+    if tipo not in TIPI:
+        raise ImpostazioneNonValida("impval_scelta")
+    scelte = pulita(await db.get_guild_setting(guild_id, SETTING_ASPETTO))
+    voce = dict(scelte.get(tipo, {}))
+    if colore is not None:
+        if colore.strip().lower() == NESSUNO:
+            voce.pop("colore", None)
+        else:
+            grezzo = colore.strip().lstrip("#")
+            if len(grezzo) != 6 or any(c not in "0123456789abcdefABCDEF" for c in grezzo):
+                raise ImpostazioneNonValida("opzioni_aspetto_colore_no")
+            voce["colore"] = int(grezzo, 16)
+    if icona is not None:
+        if icona.strip().lower() == NESSUNO:
+            voce.pop("icona", None)
+        elif not icona_valida(icona):
+            raise ImpostazioneNonValida("opzioni_aspetto_icona_no")
+        else:
+            voce["icona"] = icona.strip()
+    if voce:
+        scelte[tipo] = voce
+    else:
+        scelte.pop(tipo, None)
+    await db.set_guild_setting(guild_id, SETTING_ASPETTO, scelte, changed_by=autore_id)
+    return voce

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titolo %}{{ t('pw_am_titolo_guild_name', guild_name=guild.name) }}{% endblock %}
+{% block corpo %}
+<h1>{{ t('pw_am_titolo') }}</h1>
+<p><a href="/server/{{ guild.id }}">{{ t('pw_accesso_guild_name', guild_name=guild.name) }}</a></p>
+{% if esito_am %}<p class="{{ 'errore' if esito_am[1] else 'ok' }}">{{ t(esito_am[0], massimo=esito_am[2] if esito_am|length > 2 else 0) }}</p>{% endif %}
+<h2>{{ t('pw_am_emergenza_titolo') }}</h2>
+<p class="tenue">{{ t('pw_am_emergenza_aiuto') }}</p>
+<form class="carta" method="post" action="/server/{{ guild.id }}/automod/emergenza" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>{{ t('pw_am_menzioni_soglia') }} <input type="number" name="menzioni_soglia" min="0" max="500" value="{{ em.menzioni_soglia }}"></label>
+  <label>{{ t('pw_am_menzioni_secondi') }} <input type="number" name="menzioni_secondi" min="5" max="300" value="{{ em.menzioni_secondi }}"></label>
+  <label>{{ t('pw_am_menzioni_minuti') }} <input type="number" name="menzioni_minuti" min="1" max="1440" value="{{ em.menzioni_minuti }}"></label>
+  <p><label><input type="checkbox" name="panico" value="1"{% if em.panico %} checked{% endif %}> {{ t('pw_am_panico') }}</label></p>
+  <label>{{ t('pw_am_panico_utenti') }} <input type="number" name="panico_utenti" min="3" max="50" value="{{ em.panico_utenti }}"></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+<h2>{{ t('pw_am_parole_titolo') }}</h2>
+<form class="carta" method="post" action="/server/{{ guild.id }}/automod/parole">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <p><label><input type="checkbox" name="base" value="1"{% if pa.base %} checked{% endif %}> {{ t('pw_am_base') }}</label></p>
+  <p><label><input type="checkbox" name="conferma" value="1"> {{ t('pw_am_conferma') }}</label></p>
+  <p><label><input type="checkbox" name="nick" value="1"{% if pa.nick %} checked{% endif %}> {{ t('pw_am_nick') }}</label></p>
+  <p><label><input type="checkbox" name="dehoist" value="1"{% if pa.dehoist %} checked{% endif %}> {{ t('pw_am_dehoist') }}</label></p>
+  <p><label><input type="checkbox" name="simboli" value="1"{% if pa.simboli %} checked{% endif %}> {{ t('pw_am_simboli') }}</label></p>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+<h3>{{ t('pw_am_proprie') }}</h3>
+<p>{% for v in pa.proprie %}<code>{{ v }}</code> {% else %}{{ t('pw_am_vuota') }}{% endfor %}</p>
+<h3>{{ t('pw_am_lecite') }}</h3>
+<p>{% for v in pa.lecite %}<code>{{ v }}</code> {% else %}{{ t('pw_am_vuota') }}{% endfor %}</p>
+<form class="carta" method="post" action="/server/{{ guild.id }}/automod/voce" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>{{ t('pw_am_lista') }}
+    <select name="lista"><option value="proprie">{{ t('pw_am_proprie') }}</option><option value="lecite">{{ t('pw_am_lecite') }}</option></select></label>
+  <label>{{ t('pw_am_azione') }}
+    <select name="azione"><option value="aggiungi">{{ t('pw_am_aggiungi') }}</option><option value="rimuovi">{{ t('pw_am_rimuovi') }}</option></select></label>
+  <label>{{ t('pw_am_parola') }} <input type="text" name="testo" minlength="3" maxlength="{{ max_voce }}" required></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+{% endblock %}

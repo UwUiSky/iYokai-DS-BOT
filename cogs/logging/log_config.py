@@ -38,7 +38,8 @@ from core.message_log_logic import (
     scegli_bersaglio,
     testo_elenco_ignorati,
 )
-from core import log_forum_service
+from core import log_forum_service, log_personalizza_servizio
+from core.i18n import ErroreTesto
 from core.log_forum_logic import DIM_CANALI, DIM_CASI, MAX_POST_PER_DIMENSIONE
 from core.log_eventi_logic import INTERRUTTORI, etichetta_interruttore, spenti_da_scelta
 from core.log_personalizza_logic import FORMATI_DATA, FORMATO_DATA_BASE, FORMATO_MAX, etichetta_formato, testo_segnaposto
@@ -171,23 +172,17 @@ class LogConfigCog(CogConGruppi, commands.Cog):
         if guild is None:
             await interaction.response.send_message(await testo_per(interaction, "ruolistrumen_questo_comando_funziona_solo_in"), ephemeral=True)
             return
-        repo = log_forum_service.log_forum_repo
+        try:
+            tolta = await log_personalizza_servizio.imposta_forum(guild, dimensione, forum)
+        except ErroreTesto as errore:
+            await interaction.response.send_message(await testo_per(interaction, errore.chiave, **errore.valori), ephemeral=True)
+            return
         if forum is None:
-            tolta = await repo.togli_forum(guild.id, dimensione)
-            log_forum_service.invalida(guild.id)
             await interaction.response.send_message(
                 await testo_per(interaction, "logconfig_vista_spenta_post_gia_creati") if tolta else await testo_per(interaction, "logconfig_questa_vista_non_era_accesa"),
                 ephemeral=True,
             )
             return
-        mancano = permessi_mancanti(forum.permissions_for(guild.me), log_forum_service.PERMESSI_FORUM)
-        if mancano:
-            await interaction.response.send_message(
-                await testo_per(interaction, "log_config_nel_forum_mi_mancano_dei", mention=forum.mention, permessi=", ".join(mancano)), ephemeral=True
-            )
-            return
-        await repo.imposta_forum(guild.id, dimensione, forum.id)
-        log_forum_service.invalida(guild.id)
         cosa = await testo_per(
             interaction, "log_config_cosa_canale" if dimensione == DIM_CANALI else "log_config_cosa_caso"
         )
@@ -368,33 +363,18 @@ class LogConfigCog(CogConGruppi, commands.Cog):
         if guild is None:
             await interaction.response.send_message(await testo_per(interaction, "ruolistrumen_questo_comando_funziona_solo_in"), ephemeral=True)
             return
-        if evento not in INTERRUTTORI:
-            await interaction.response.send_message(await testo_per(interaction, "logpers_evento_sconosciuto"), ephemeral=True)
+        etichetta = etichetta_interruttore(evento, await lingua_interazione(interaction)) if evento in INTERRUTTORI else evento
+        try:
+            fatto = await log_personalizza_servizio.imposta_rotta(guild, evento, canale)
+        except ErroreTesto as errore:
+            await interaction.response.send_message(await testo_per(interaction, errore.chiave, **errore.valori), ephemeral=True)
             return
-        etichetta = etichetta_interruttore(evento, await lingua_interazione(interaction))
         if canale is None:
-            tolta = await log_personalizza_repo.togli_rotta(guild.id, evento)
             await interaction.response.send_message(
-                await testo_per(interaction, "logpers_rotta_tolta" if tolta else "logpers_rotta_non_c_era", evento=etichetta),
+                await testo_per(interaction, "logpers_rotta_tolta" if fatto else "logpers_rotta_non_c_era", evento=etichetta),
                 ephemeral=True,
             )
             return
-        if canale.guild.id != guild.id or router.canale_nascosto(canale):
-            await interaction.response.send_message(await testo_per(interaction, "logpers_rotta_canale_no"), ephemeral=True)
-            return
-        mancano = permessi_mancanti(canale.permissions_for(guild.me), PERMESSI_ROTTA)
-        if mancano:
-            await interaction.response.send_message(
-                await testo_per(interaction, "logpers_rotta_permessi", mention=canale.mention, permessi=", ".join(mancano)),
-                ephemeral=True,
-            )
-            return
-        # La rotta cambia dove va un evento già acceso: senza un canale dei log il modulo non scrive nulla.
-        generale = await db.get_guild_setting(guild.id, SETTING_LOG_CHANNEL)
-        if generale is None and not any(r.esplicito for r in await router.output_channel_repo.elenco(guild.id)):
-            await interaction.response.send_message(await testo_per(interaction, "logpers_rotta_serve_canale_log"), ephemeral=True)
-            return
-        await log_personalizza_repo.imposta_rotta(guild.id, evento, canale.id)
         await interaction.response.send_message(
             await testo_per(interaction, "logpers_rotta_impostata", evento=etichetta, mention=canale.mention), ephemeral=True
         )
@@ -425,14 +405,13 @@ class LogConfigCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(await testo_per(interaction, "logpers_evento_sconosciuto"), ephemeral=True)
             return
         etichetta = etichetta_interruttore(evento, await lingua_interazione(interaction))
+        fatto = await log_personalizza_servizio.imposta_formato(guild.id, evento, testo, data)
         if testo is None:
-            tolto = await log_personalizza_repo.togli_formato(guild.id, evento)
             await interaction.response.send_message(
-                await testo_per(interaction, "logpers_formato_tolto" if tolto else "logpers_formato_non_c_era", evento=etichetta),
+                await testo_per(interaction, "logpers_formato_tolto" if fatto else "logpers_formato_non_c_era", evento=etichetta),
                 ephemeral=True,
             )
             return
-        await log_personalizza_repo.imposta_formato(guild.id, evento, testo, data)
         await interaction.response.send_message(
             await testo_per(interaction, "logpers_formato_impostato", evento=etichetta, segnaposto=testo_segnaposto(await lingua_interazione(interaction))),
             ephemeral=True,

@@ -24,7 +24,7 @@
   {% elif c.tipo in ('canale', 'canale_voce', 'ruolo') %}
   <select name="valore" aria-label="{{ c.etichetta }}"><option value="">{{ t('pw_editor_benvenuto_nessuno') }}</option>{% for id, nome in c.opzioni %}<option value="{{ id }}" {{ 'selected' if id == c.valore }}>{{ nome }}</option>{% endfor %}</select>
   {% elif c.tipo == 'colore' %}
-  <input type="text" name="valore" maxlength="7" pattern="#?[0-9a-fA-F]{6}" placeholder="#C24A3A" value="{{ c.valore }}" aria-label="{{ c.etichetta }}">
+  <input type="text" name="valore" maxlength="7" pattern="#?[0-9a-fA-F]{6}" placeholder="{{ t('pw_colore_esempio') }}" value="{{ c.valore }}" aria-label="{{ c.etichetta }}">
   {% elif c.tipo == 'testo' and c.lunghezza > 300 %}
   <textarea name="valore" rows="4" maxlength="{{ c.lunghezza }}" aria-label="{{ c.etichetta }}">{{ c.valore if c.valore is not none }}</textarea>
   {% elif c.tipo == 'numero' %}

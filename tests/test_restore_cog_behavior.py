@@ -146,6 +146,7 @@ async def test_configura_restore_salva_la_modalita(database, monkeypatch):
     import cogs.utility.restore as restore_module
 
     monkeypatch.setattr(restore_module, "db", database)
+    monkeypatch.setattr("core.backup_ripristino_modo.db", database)
     cog = RestoreCog(bot=None)
     interaction = _FakeInteraction(guild_id=100)
 

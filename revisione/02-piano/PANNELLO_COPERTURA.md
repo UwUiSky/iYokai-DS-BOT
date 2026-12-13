@@ -42,15 +42,23 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 | Proprietario: premium, AI, licenza Desktop, **livello delle funzioni** | `/proprietario/*` | `applica_premium_modulo`, `applica_manutenzione_ai`, `applica_licenza_desktop`, `applica_livello_funzione` |
 | Risposte del bot (private, cancellazione, colori premium, canale dei bot) | `POST /server/{id}/risposte` | `risposte_server.imposta_risposte` |
 | Inviti (canale, ruolo, modalità, età minima, rientri finti) | `POST /server/{id}/inviti` | `invite_service.imposta_opzioni` |
-| Backup, ticket, vocali, statistiche, classifica, avvisi, benvenuto, embed, join | `web_panel_*.py` | le funzioni dei rispettivi servizi |
+| Ticket: categoria, ruolo e ruoli di supporto, Roblox, chiave Bloxlink, archivio | `POST /server/{id}/ticket/impostazioni` | `ticket_setup.imposta_configurazione`, `aggiungi_ruolo_supporto`, `togli_ruolo_supporto`, `ticket_integrazioni_servizio.imposta`, `ticket_archivio_canale.imposta` |
+| Backup: modalità di ripristino e DM automatico ai nuovi membri | `POST /server/{id}/join/modo` | `backup_ripristino_modo.imposta_modo` |
+| Moderazione: DM per azione, aspetto dei casi | `POST /server/{id}/moderazione` | `moderation_opzioni.imposta_dm`, `moderation_aspetto.imposta_aspetto` |
+| AutoMod: emergenza (blocco per menzioni, panico), parole di base, nomi, proprie e lecite | `POST /server/{id}/automod/emergenza`, `/parole`, `/voce` | `automod_emergenza.imposta_config`, `automod_parole_opzioni.imposta_base`, `imposta_nick`, `imposta_pulizia_nomi`, `aggiungi_voce`, `rimuovi_voce` |
+| Politica dei comandi: comandi spenti, canali, ruoli e utenti ignorati, ruoli richiesti (selezione multipla con tetto 250) | `POST /server/{id}/politica/elenchi`, `/comando`, `/richiesto` | `command_policy.modifica_elenco`, `modifica_ruolo_richiesto` |
+| Sicurezza: ruoli extra e modalità cieca della verifica, ruoli staff e canali in più della Spam Trap | `POST /server/{id}/sicurezza/verifica`, `/trappola` | `verify_opzioni.imposta_ruoli_extra`, `imposta_sospensione`, `security_access.modifica_ruoli_staff`, `SpamTrapCog.imposta_canali_extra` |
+| Alias e prefisso | `POST /server/{id}/alias/aggiungi`, `/togli`, `/prefisso` | `alias_servizio.imposta_alias`, `togli_alias`, `imposta_prefisso` |
+| Log personalizzati: canale e testo per evento, forum delle viste | `POST /server/{id}/log-personalizzati` | `log_personalizza_servizio.imposta_rotta`, `imposta_formato`, `imposta_forum` |
+| Gruppi di tag (canale e ruolo) | `POST /server/{id}/tag-gruppi` | `tag_gruppi_servizio.imposta_gruppo_tag`, `togli_gruppo_tag` |
+| Modello e tetto dei fornitori AI (proprietario) | `POST /proprietario/ai-modello` | `ai_servizio.imposta_scelte_owner` |
+| Backup, vocali, statistiche, classifica, avvisi, benvenuto, embed, join | `web_panel_*.py` | le funzioni dei rispettivi servizi |
 
 ## 3. Funzioni `imposta_*` coperte perché scrivono solo chiavi già nelle schede
 
 | Funzione | Chiave (o una delle chiavi) della scheda |
 |---|---|
 | `account_rubato_opzioni.imposta_minuti` | `account_rubato_minuti_uguali` |
-| `automod_parole_opzioni.imposta_nick` | `automod_parole_nick` |
-| `automod_parole_opzioni.imposta_pulizia_nomi` | `automod_nomi_dehoist` |
 | `log_webhook.imposta_a_nome_utente` | `log_webhook_utente` |
 | `moderation_opzioni.imposta_anonimo` | `mod_anonimo` |
 | `moderation_opzioni.imposta_avviso_rientro` | `mod_avviso_rientro` |
@@ -72,52 +80,17 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 
 ### 4.1 Chiavi dei server senza pannello
 
-- `automod_emergenza`
-- `automod_parole_lecite`
-- `automod_parole_proprie`
-- `backup_auto_invite_on_join`
-- `backup_restore_mode`
-- `mod_aspetto_casi`
-- `mod_dm_spenti`
-- `policy_canali_no`
-- `policy_canali_ok`
-- `policy_comandi_off`
-- `policy_ignora_ruoli`
-- `policy_ignora_utenti`
-- `policy_ruoli_richiesti`
-- `spam_trap_canali_extra`
-- `spam_trap_staff_role_ids`
-- `ticket_category_id`
-- `ticket_roblox`
-- `ticket_support_role_ids`
-- `verify_extra_role_ids`
-- `verify_sospesa_fino`
 
 ### 4.2 Funzioni `imposta_*` senza rotta
 
-- `ai_repo.imposta_assistente` — AI
-- `ai_repo.imposta_stile_consentito` — AI
-- `ai_servizio.imposta_scelte_owner` — AI
 - `iyokai_ac_servizio.imposta_documento` — AI
-- `iyokai_ac_servizio.imposta_stato` — AI
-- `alias_servizio.imposta_alias` — Alias dei comandi
-- `alias_servizio.imposta_prefisso` — Alias dei comandi
-- `automod_parole_opzioni.imposta_base` — AutoMod
 - `automod_regole_service.imposta_azioni_filtro` — AutoMod
 - `odio_libreria_repo.imposta_stato` — AutoMod
 - `alert_gestione_repo.imposta_modello` — Avvisi dei feed
-- `desktop_repo.imposta_ambiti` — Dispositivo dell'utente (Desktop)
-- `desktop_repo.imposta_menzioni` — Dispositivo dell'utente (Desktop)
-- `desktop_repo.imposta_parole` — Dispositivo dell'utente (Desktop)
-- `desktop_repo.imposta_token` — Dispositivo dell'utente (Desktop)
 - `negozio_repo.imposta_a_rotazione` — Economia
 - `negozio_repo.imposta_rotazione` — Economia
 - `shop_repo.imposta_azione` — Economia
 - `saved_embed_repo.imposta_colore` — Editor
-- `eventi_repo.imposta_evento_discord` — Eventi e sondaggi
-- `eventi_repo.imposta_messaggio` — Eventi e sondaggi
-- `sondaggi_nativi_repo.imposta_messaggio` — Eventi e sondaggi
-- `sondaggi_repo.imposta_messaggio` — Eventi e sondaggi
 - `sondaggi_repo.imposta_peso` — Eventi e sondaggi
 - `auto_repo.imposta_foto` — Giochi
 - `fun_impostazioni_repo.imposta_carte` — Giochi
@@ -128,8 +101,6 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 - `web_repo.imposta_accorcia` — Link e sito
 - `contenuti_repo.imposta_righe` — Livelli
 - `mondo_repo.imposta_eventi` — Livelli
-- `reputazione_repo.imposta_punti` — Livelli
-- `moderation_opzioni.imposta_dm` — Moderazione
 - `music_cartella_repo.imposta_dettagli` — Musica
 - `music_owner_repo.imposta_fonte` — Musica
 - `music_paese_logic.imposta_paese_globale` — Musica
@@ -137,33 +108,47 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 - `music_sources.imposta_override` — Musica
 - `nsfw_servizio.imposta_attivo` — NSFW
 - `nsfw_servizio.imposta_autopost` — NSFW
-- `gif_privacy_repo.imposta_blocca_tutti` — Personale (utente)
-- `progressi_repo.imposta_promemoria` — Personale (utente)
-- `progressi_service.imposta_promemoria` — Personale (utente)
-- `voto_repo.imposta_auto` — Personale (utente)
-- `log_forum_repo.imposta_forum` — Registri
-- `log_personalizza_repo.imposta_formato` — Registri
-- `log_personalizza_repo.imposta_rotta` — Registri
 - `autorisposte_globali_repo.imposta_spente` — Risposte automatiche
 - `ruoli_extra_repo.imposta_colori` — Ruoli extra
 - `ruoli_extra_repo.imposta_gruppo` — Ruoli extra
 - `ruoli_extra_repo.imposta_immagine_menu` — Ruoli extra
 - `immagini_trappola_service.imposta_stato` — Sicurezza
 - `lockdown_repo.imposta_gruppo` — Sicurezza
-- `custom_command_repo.imposta_gruppo` — Tag e comandi del server
 - `ai_ticket_repo.imposta_prima_risposta` — Ticket (TK1 ci lavora: solo inventario)
 - `ai_ticket_repo.imposta_riassunto` — Ticket (TK1 ci lavora: solo inventario)
 - `modmail_repo.imposta_categoria` — Ticket (TK1 ci lavora: solo inventario)
-- `ticket_form_repo.imposta_aspetto` — Ticket (TK1 ci lavora: solo inventario)
 - `ticket_form_repo.imposta_chiusura_automatica` — Ticket (TK1 ci lavora: solo inventario)
 - `ticket_form_repo.imposta_questionario` — Ticket (TK1 ci lavora: solo inventario)
 - `ticket_form_repo.imposta_sollecito` — Ticket (TK1 ci lavora: solo inventario)
 - `ticket_form_repo.imposta_standard` — Ticket (TK1 ci lavora: solo inventario)
 - `ticket_form_repo.imposta_voto` — Ticket (TK1 ci lavora: solo inventario)
 - `ticket_opzioni_repo.imposta_regola` — Ticket (TK1 ci lavora: solo inventario)
-- `ticket_repo.imposta_livello_ruolo` — Ticket (TK1 ci lavora: solo inventario)
 - `ticket_repo.imposta_note_thread` — Ticket (TK1 ci lavora: solo inventario)
 - `ticket_standard_repo.imposta_messaggio` — Ticket (TK1 ci lavora: solo inventario)
+
+### 4.3 Escluse di proposito (elenchi espliciti nel test, non cricchetto)
+
+Personali: scelte di una sola persona (dispositivo Desktop, promemoria, assistente AI personale, GIF, voto). Non sono del server: stanno nei comandi personali e nell'app.
+
+- `ai_repo.imposta_assistente`
+- `ai_repo.imposta_stile_consentito`
+- `desktop_repo.imposta_ambiti`
+- `desktop_repo.imposta_menzioni`
+- `desktop_repo.imposta_parole`
+- `desktop_repo.imposta_token`
+- `gif_privacy_repo.imposta_blocca_tutti`
+- `progressi_repo.imposta_promemoria`
+- `progressi_service.imposta_promemoria`
+- `voto_repo.imposta_auto`
+
+Di stato: riferimenti o passaggi di stato su una cosa precisa (id del messaggio di un evento o sondaggio, punti di reputazione dati dallo staff, ciclo di vita di un torneo), non scelte del server.
+
+- `eventi_repo.imposta_evento_discord`
+- `eventi_repo.imposta_messaggio`
+- `iyokai_ac_servizio.imposta_stato`
+- `reputazione_repo.imposta_punti`
+- `sondaggi_nativi_repo.imposta_messaggio`
+- `sondaggi_repo.imposta_messaggio`
 
 ## 5. Cosa il pannello non farà mai (di proposito)
 

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block titolo %}{{ t('pw_pol_titolo_guild_name', guild_name=guild.name) }}{% endblock %}
+{% macro multipla(nome, etichetta, opzioni, scelti, prefisso) -%}
+<select multiple size="8" name="{{ nome }}" aria-label="{{ etichetta }}">{% for oid, onome in opzioni %}<option value="{{ oid }}"{% if oid in scelti %} selected{% endif %}>{{ prefisso }}{{ onome }}</option>{% endfor %}{% for oid in scelti if oid not in opzioni|map(attribute=0)|list %}<option value="{{ oid }}" selected>{{ oid }}</option>{% endfor %}</select>
+{%- endmacro %}
+{% block corpo %}
+<h1>{{ t('pw_pol_titolo') }}</h1>
+<p><a href="/server/{{ guild.id }}">{{ t('pw_accesso_guild_name', guild_name=guild.name) }}</a></p>
+{% if esito_pol %}<p class="{{ 'errore' if esito_pol[1] else 'ok' }}">{{ t(esito_pol[0], massimo=max_voci) }}</p>{% endif %}
+<p class="tenue">{{ t('pw_pol_intro', massimo=max_voci) }}</p>
+<form class="carta" method="post" action="/server/{{ guild.id }}/politica/elenchi" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="presente_canali_ok" value="1"><input type="hidden" name="presente_canali_no" value="1">
+  <input type="hidden" name="presente_ruoli_ignorati" value="1"><input type="hidden" name="presente_utenti_ignorati" value="1">
+  <label>{{ t('pw_pol_canali_ok') }} {{ multipla('canali_ok', t('pw_pol_canali_ok'), canali, ok_canali, '#') }}</label>
+  <label>{{ t('pw_pol_canali_no') }} {{ multipla('canali_no', t('pw_pol_canali_no'), canali, no_canali, '#') }}</label>
+  <label>{{ t('pw_pol_ruoli_ignorati') }} {{ multipla('ruoli_ignorati', t('pw_pol_ruoli_ignorati'), ruoli, ruoli_ign, '@') }}</label>
+  <label>{{ t('pw_pol_utenti_ignorati') }} <textarea name="utenti_ignorati" rows="3" maxlength="6000">{{ utenti_testo }}</textarea></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+<h2>{{ t('pw_pol_comandi_titolo') }}</h2>
+<ul>{% for c in comandi_spenti %}<li><code>{{ c }}</code>
+  <form method="post" action="/server/{{ guild.id }}/politica/comando"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="percorso" value="{{ c }}"><input type="hidden" name="azione" value="riaccendi"><button type="submit">{{ t('pw_pol_riaccendi') }}</button></form></li>
+{% else %}<li>{{ t('pw_am_vuota') }}</li>{% endfor %}</ul>
+<form class="carta" method="post" action="/server/{{ guild.id }}/politica/comando" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="spegni">
+  <label>{{ t('pw_pol_comando') }} <input type="text" name="percorso" maxlength="100" required></label>
+  <button type="submit">{{ t('pw_pol_spegni') }}</button>
+</form>
+<h2>{{ t('pw_pol_richiesti_titolo') }}</h2>
+<ul>{% for c, rr in richiesti %}<li><code>{{ c }}</code>:
+  {% for rid, rnome in rr %}@{{ rnome }}
+  <form method="post" action="/server/{{ guild.id }}/politica/richiesto"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="percorso" value="{{ c }}"><input type="hidden" name="ruolo" value="{{ rid }}"><input type="hidden" name="azione" value="togli"><button type="submit">{{ t('pw_pol_togli') }}</button></form>
+  {% endfor %}</li>
+{% else %}<li>{{ t('pw_am_vuota') }}</li>{% endfor %}</ul>
+<form class="carta" method="post" action="/server/{{ guild.id }}/politica/richiesto" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="aggiungi">
+  <label>{{ t('pw_pol_comando') }} <input type="text" name="percorso" maxlength="100" required></label>
+  <label>{{ t('pw_pol_ruolo') }} <select name="ruolo">{% for rid, rnome in ruoli %}<option value="{{ rid }}">@{{ rnome }}</option>{% endfor %}</select></label>
+  <button type="submit">{{ t('pw_pol_aggiungi') }}</button>
+</form>
+{% endblock %}

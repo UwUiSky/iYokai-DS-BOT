@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titolo %}{{ t('pw_alias_titolo_guild_name', guild_name=guild.name) }}{% endblock %}
+{% block corpo %}
+<h1>{{ t('pw_alias_titolo') }}</h1>
+<p><a href="/server/{{ guild.id }}">{{ t('pw_accesso_guild_name', guild_name=guild.name) }}</a></p>
+{% if esito_alias %}<p class="{{ 'errore' if esito_alias[1] else 'ok' }}">{{ t(esito_alias[0], alias='', percorso='', massimo=200) }}</p>{% endif %}
+<form class="carta" method="post" action="/server/{{ guild.id }}/alias/prefisso" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>{{ t('pw_alias_prefisso') }} <input type="text" name="simbolo" maxlength="{{ max_prefisso }}" value="{{ prefisso }}"></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+<ul>{% for alias, percorso, origine in righe %}<li><code>{{ alias }}</code> {{ percorso or '-' }}
+  <form method="post" action="/server/{{ guild.id }}/alias/togli"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="alias" value="{{ alias }}"><button type="submit">{{ t('pw_alias_togli') }}</button></form></li>{% endfor %}</ul>
+<form class="carta" method="post" action="/server/{{ guild.id }}/alias/aggiungi" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>{{ t('pw_alias_nome') }} <input type="text" name="alias" maxlength="16" required></label>
+  <label>{{ t('pw_alias_comando') }} <input type="text" name="comando" maxlength="100" required></label>
+  <button type="submit">{{ t('pw_alias_aggiungi') }}</button>
+</form>
+{% endblock %}

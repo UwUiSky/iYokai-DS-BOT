@@ -36,6 +36,18 @@
   <button type="submit">{{ t('pw_prop_rimetti') if stato.ai_manutenzione is not none else t('pw_prop_metti') }}</button>
 </form>
 
+<h3>{{ t('pw_prop_aim_titolo') }}</h3>
+<form class="carta" method="post" action="/proprietario/ai-modello" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>{{ t('pw_prop_aim_fornitore') }} <select name="fornitore"><option value="">-</option>{% for f in stato.ai_fornitori %}<option value="{{ f }}">{{ f }}</option>{% endfor %}</select></label>
+  <label>{{ t('pw_prop_aim_modello') }} <input type="text" name="modello" maxlength="80"></label>
+  <label>{{ t('pw_prop_aim_fascia') }} <select name="fascia"><option value="">-</option>{% for f in ('bassa', 'media', 'alta') %}<option value="{{ f }}">{{ f }}</option>{% endfor %}</select></label>
+  <label>{{ t('pw_prop_aim_tipi') }} <input type="text" name="tipi" maxlength="100"></label>
+  <label>{{ t('pw_prop_aim_tetto') }} <input type="number" name="tetto_token" min="100" max="4000"></label>
+  <p><label><input type="checkbox" name="togli_tetto" value="1"> {{ t('pw_prop_aim_togli_tetto') }}</label></p>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+
 <h2>{{ t('pw_prop_liv_titolo') }}</h2>
 <p class="tenue">{{ th('pw_prop_liv_aiuto') }}</p>
 {% if esito %}<p class="avviso">{{ t('pw_dsk_lic_esito_' + esito) }}</p>{% endif %}

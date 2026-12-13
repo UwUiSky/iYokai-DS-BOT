@@ -34,37 +34,48 @@ CHIAVI_DI_UNA_PAGINA_PROPRIA = {
     "risposte_canale_bot_comandi": "imposta_risposte",
     "colore_successo": "imposta_risposte",
     "colore_errore": "imposta_risposte",
+    "ticket_category_id": "imposta_configurazione",
+    "ticket_roblox": "imposta_configurazione",
+    "ticket_support_role_ids": "aggiungi_ruolo_supporto",
+    "backup_restore_mode": "imposta_modo",
+    "mod_dm_spenti": "imposta_dm",
+    "verify_extra_role_ids": "imposta_ruoli_extra",
+    "verify_sospesa_fino": "imposta_sospensione",
+    "spam_trap_staff_role_ids": "modifica_ruoli_staff",
+    "spam_trap_canali_extra": "imposta_canali_extra",
+    "policy_comandi_off": "modifica_elenco",
+    "policy_canali_ok": "modifica_elenco",
+    "policy_canali_no": "modifica_elenco",
+    "policy_ignora_ruoli": "modifica_elenco",
+    "policy_ignora_utenti": "modifica_elenco",
+    "policy_ruoli_richiesti": "modifica_ruolo_richiesto",
+    "automod_emergenza": "imposta_config",
+    "automod_parole_proprie": "aggiungi_voce",
+    "automod_parole_lecite": "aggiungi_voce",
+    "mod_aspetto_casi": "imposta_aspetto",
+    "backup_auto_invite_on_join": "imposta_modo",
 }
 # Valori di stato scritti dal bot, non scelti da chi gestisce il server.
 CHIAVI_INTERNE = frozenset({"logging_soundboard_watermark"})
 
+# Funzioni che cambiano le scelte di UNA persona (il suo dispositivo, i suoi promemoria, il suo assistente): non sono del server e il pannello
+# del server non le tocca. Ognuna ha già il suo posto: i comandi personali o l'app. Elenco esplicito, non cricchetto.
+ESCLUSE_PERSONALI = frozenset({
+    "desktop_repo.imposta_ambiti", "desktop_repo.imposta_menzioni", "desktop_repo.imposta_parole", "desktop_repo.imposta_token",
+    "voto_repo.imposta_auto", "gif_privacy_repo.imposta_blocca_tutti", "progressi_repo.imposta_promemoria", "progressi_service.imposta_promemoria",
+    "ai_repo.imposta_assistente", "ai_repo.imposta_stile_consentito",
+})
+# Funzioni che salvano un riferimento o un passaggio di stato scritto dal bot o dallo staff su una cosa precisa, non una scelta del server.
+ESCLUSE_DI_STATO = frozenset({
+    "eventi_repo.imposta_messaggio", "eventi_repo.imposta_evento_discord", "sondaggi_repo.imposta_messaggio", "sondaggi_nativi_repo.imposta_messaggio",
+    "reputazione_repo.imposta_punti", "iyokai_ac_servizio.imposta_stato",
+})
+
 KNOWN_SENZA_PANNELLO_CHIAVI = frozenset({
-    "automod_emergenza",
-    "automod_parole_lecite",
-    "automod_parole_proprie",
-    "backup_auto_invite_on_join",
-    "backup_restore_mode",
-    "mod_aspetto_casi",
-    "mod_dm_spenti",
-    "policy_canali_no",
-    "policy_canali_ok",
-    "policy_comandi_off",
-    "policy_ignora_ruoli",
-    "policy_ignora_utenti",
-    "policy_ruoli_richiesti",
-    "spam_trap_canali_extra",
-    "spam_trap_staff_role_ids",
-    "ticket_category_id",
-    "ticket_roblox",
-    "ticket_support_role_ids",
-    "verify_extra_role_ids",
-    "verify_sospesa_fino",
 })
 # Funzioni `imposta_*` senza rotta, che scrivono solo chiavi già nelle schede: funzione -> una di quelle chiavi.
 FUNZIONI_CHE_SCRIVONO_CHIAVI_COPERTE = {
     "account_rubato_opzioni.imposta_minuti": "account_rubato_minuti_uguali",
-    "automod_parole_opzioni.imposta_nick": "automod_parole_nick",
-    "automod_parole_opzioni.imposta_pulizia_nomi": "automod_nomi_dehoist",
     "log_webhook.imposta_a_nome_utente": "log_webhook_utente",
     "moderation_opzioni.imposta_giorni_ban": "mod_ban_giorni_messaggi",
     "moderation_opzioni.imposta_durata_timeout": "mod_timeout_predefinito",
@@ -82,39 +93,26 @@ FUNZIONI_CHE_SCRIVONO_CHIAVI_COPERTE = {
     "progressi_service.imposta_attivo": "progressi_attivi",
     "progressi_service.imposta_obiettivo_server": "progressi_obiettivo_server",
 }
+# Funzioni `imposta_*` di un repository il cui nome è uguale a quello di altre (così il nome da solo non basta): il punto unico che le chiama.
+COPERTE_DA_UNA_FUNZIONE_DEL_PANNELLO = {
+    "custom_command_repo.imposta_gruppo": "imposta_gruppo_tag",
+    "ai_servizio.imposta_scelte_owner": "applica_scelte_ai",
+}
+
 KNOWN_SENZA_PANNELLO_FUNZIONI = frozenset({
-    "ai_repo.imposta_assistente",
-    "ai_repo.imposta_stile_consentito",
-    "ai_servizio.imposta_scelte_owner",
     "ai_ticket_repo.imposta_prima_risposta",
     "ai_ticket_repo.imposta_riassunto",
     "alert_gestione_repo.imposta_modello",
-    "alias_servizio.imposta_alias",
-    "alias_servizio.imposta_prefisso",
     "auto_repo.imposta_foto",
-    "automod_parole_opzioni.imposta_base",
     "automod_regole_service.imposta_azioni_filtro",
     "autorisposte_globali_repo.imposta_spente",
     "contenuti_repo.imposta_righe",
-    "custom_command_repo.imposta_gruppo",
-    "desktop_repo.imposta_ambiti",
-    "desktop_repo.imposta_menzioni",
-    "desktop_repo.imposta_parole",
-    "desktop_repo.imposta_token",
-    "eventi_repo.imposta_evento_discord",
-    "eventi_repo.imposta_messaggio",
     "fun_impostazioni_repo.imposta_carte",
-    "gif_privacy_repo.imposta_blocca_tutti",
     "immagini_trappola_service.imposta_stato",
     "inviti_extra_repo.imposta_etichetta",
     "iyokai_ac_servizio.imposta_documento",
-    "iyokai_ac_servizio.imposta_stato",
     "lockdown_repo.imposta_gruppo",
-    "log_forum_repo.imposta_forum",
-    "log_personalizza_repo.imposta_formato",
-    "log_personalizza_repo.imposta_rotta",
     "messaggi_auto_repo.imposta_citazioni",
-    "moderation_opzioni.imposta_dm",
     "modmail_repo.imposta_categoria",
     "mondo_repo.imposta_eventi",
     "music_cartella_repo.imposta_dettagli",
@@ -127,30 +125,22 @@ KNOWN_SENZA_PANNELLO_FUNZIONI = frozenset({
     "nsfw_servizio.imposta_attivo",
     "nsfw_servizio.imposta_autopost",
     "odio_libreria_repo.imposta_stato",
-    "progressi_repo.imposta_promemoria",
-    "progressi_service.imposta_promemoria",
-    "reputazione_repo.imposta_punti",
     "ruoli_extra_repo.imposta_colori",
     "ruoli_extra_repo.imposta_gruppo",
     "ruoli_extra_repo.imposta_immagine_menu",
     "saved_embed_repo.imposta_colore",
     "shop_repo.imposta_azione",
-    "sondaggi_nativi_repo.imposta_messaggio",
-    "sondaggi_repo.imposta_messaggio",
     "sondaggi_repo.imposta_peso",
     "tela_repo.imposta_blocco",
     "telefono_repo.imposta_canale",
-    "ticket_form_repo.imposta_aspetto",
     "ticket_form_repo.imposta_chiusura_automatica",
     "ticket_form_repo.imposta_questionario",
     "ticket_form_repo.imposta_sollecito",
     "ticket_form_repo.imposta_standard",
     "ticket_form_repo.imposta_voto",
     "ticket_opzioni_repo.imposta_regola",
-    "ticket_repo.imposta_livello_ruolo",
     "ticket_repo.imposta_note_thread",
     "ticket_standard_repo.imposta_messaggio",
-    "voto_repo.imposta_auto",
     "web_repo.imposta_accorcia",
 })
 
@@ -222,7 +212,8 @@ def test_ogni_funzione_imposta_dei_comandi_ha_la_rotta_o_sta_nel_cricchetto():
     chiavi = _chiavi_delle_schede()
     senza = {
         f for f in _funzioni_imposta_dei_comandi()
-        if f.split(".")[1] not in pannello and FUNZIONI_CHE_SCRIVONO_CHIAVI_COPERTE.get(f) not in chiavi
+        if f.split(".")[1] not in pannello and COPERTE_DA_UNA_FUNZIONE_DEL_PANNELLO.get(f) not in pannello and FUNZIONI_CHE_SCRIVONO_CHIAVI_COPERTE.get(f) not in chiavi
+        and f not in ESCLUSE_PERSONALI and f not in ESCLUSE_DI_STATO
     }
     assert senza == KNOWN_SENZA_PANNELLO_FUNZIONI, (
         f"Funzioni senza pannello non elencate: {sorted(senza - KNOWN_SENZA_PANNELLO_FUNZIONI)}. "
@@ -249,6 +240,12 @@ def test_ogni_applica_del_ponte_ha_una_rotta():
         nomi_rotte |= _identificatori(p.read_text(encoding="utf-8"))
     applica = {f.name for f in ponte.body if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef)) and f.name.startswith("applica_")}
     assert applica and not (applica - nomi_rotte), sorted(applica - nomi_rotte)
+
+
+def test_le_funzioni_escluse_esistono_e_non_sono_nel_cricchetto():
+    candidate = _funzioni_imposta_dei_comandi()
+    assert ESCLUSE_PERSONALI <= candidate and ESCLUSE_DI_STATO <= candidate
+    assert not (ESCLUSE_PERSONALI | ESCLUSE_DI_STATO) & KNOWN_SENZA_PANNELLO_FUNZIONI
 
 
 def test_il_documento_di_copertura_elenca_ogni_nome_del_cricchetto():

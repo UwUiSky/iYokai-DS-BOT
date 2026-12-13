@@ -19,6 +19,7 @@ from cogs.moderation._shared import MODULE_ACTIONS, audit_reason, ensure_module_
 from cogs.moderation.softban_mute import SETTING_MUTE_ROLE_ID, aggiorna_ruolo_muto
 from cogs.moderation._shared import SETTING_AVVISO_CANALE
 from core import moderation_dm
+from core.config_schema import ImpostazioneNonValida
 from core import moderation_aspetto
 from core import moderation_permessi_azioni as permessi_azioni
 from core import moderation_opzioni as opzioni
@@ -354,30 +355,13 @@ class OpzioniModerazioneCog(CogConGruppi, commands.Cog):
         """MOD-053: cambia solo il riquadro nel log. Colore e icona si controllano prima di salvare."""
         if not await self._controlli(interaction):
             return
-        scelte = moderation_aspetto.pulita(await db.get_guild_setting(interaction.guild.id, moderation_aspetto.SETTING_ASPETTO))
-        voce = dict(scelte.get(tipo.value, {}))
-        if colore is not None:
-            if colore.strip().lower() == "nessuno":
-                voce.pop("colore", None)
-            else:
-                grezzo = colore.strip().lstrip("#")
-                if len(grezzo) != 6 or any(c not in "0123456789abcdefABCDEF" for c in grezzo):
-                    await interaction.response.send_message(await testo_per(interaction, "opzioni_aspetto_colore_no"), ephemeral=True)
-                    return
-                voce["colore"] = int(grezzo, 16)
-        if icona is not None:
-            if icona.strip().lower() == "nessuno":
-                voce.pop("icona", None)
-            elif not moderation_aspetto.icona_valida(icona):
-                await interaction.response.send_message(await testo_per(interaction, "opzioni_aspetto_icona_no"), ephemeral=True)
-                return
-            else:
-                voce["icona"] = icona.strip()
-        if voce:
-            scelte[tipo.value] = voce
-        else:
-            scelte.pop(tipo.value, None)
-        await db.set_guild_setting(interaction.guild.id, moderation_aspetto.SETTING_ASPETTO, scelte, changed_by=interaction.user.id)
+        try:
+            voce = await moderation_aspetto.imposta_aspetto(
+                interaction.guild.id, tipo.value, colore, icona, interaction.user.id
+            )
+        except ImpostazioneNonValida as errore:
+            await interaction.response.send_message(await testo_per(interaction, errore.chiave), ephemeral=True)
+            return
         colore_txt = f"#{voce['colore']:06x}" if "colore" in voce else "di base"
         await interaction.response.send_message(
             await testo_per(interaction, "opzioni_aspetto_salvato", tipo=tipo.value, colore=colore_txt, icona=voce.get("icona", "di base")),

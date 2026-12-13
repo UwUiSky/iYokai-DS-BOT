@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titolo %}{{ t('pw_mod_titolo_guild_name', guild_name=guild.name) }}{% endblock %}
+{% block corpo %}
+<h1>{{ t('pw_mod_titolo') }}</h1>
+<p><a href="/server/{{ guild.id }}">{{ t('pw_accesso_guild_name', guild_name=guild.name) }}</a></p>
+{% if esito_mod %}<p class="{{ 'errore' if esito_mod[1] else 'ok' }}">{{ t(esito_mod[0]) }}</p>{% endif %}
+<form class="carta" method="post" action="/server/{{ guild.id }}/moderazione" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <h2>{{ t('pw_mod_dm_titolo') }}</h2>
+  <p class="tenue">{{ t('pw_mod_dm_aiuto') }}</p>
+  {% for azione, acceso in azioni %}<p><label><input type="checkbox" name="dm_{{ azione }}" value="1"{% if acceso %} checked{% endif %}> {{ azione }}</label></p>{% endfor %}
+  <h2>{{ t('pw_mod_aspetto_titolo') }}</h2>
+  <p class="tenue">{{ t('pw_mod_aspetto_aiuto') }}</p>
+  {% for tipo, colore, icona in righe %}
+  <p><strong>{{ tipo }}</strong>
+    <label>{{ t('pw_mod_colore') }} <input type="text" name="colore_{{ tipo }}" maxlength="7" pattern="#?[0-9a-fA-F]{6}" placeholder="{{ t('pw_colore_esempio') }}" value="{{ colore }}"></label>
+    <label>{{ t('pw_mod_icona') }} <input type="text" name="icona_{{ tipo }}" maxlength="60" value="{{ icona }}"></label></p>
+  {% endfor %}
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+{% endblock %}

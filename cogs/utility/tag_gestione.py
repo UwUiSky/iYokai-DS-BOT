@@ -22,7 +22,8 @@ from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.config_impostazioni import imposta_impostazione
 from core.custom_command_logic import MAX_NOME, MAX_TAG
 from core.database import db
-from core.i18n import testo_per
+from core import tag_gruppi_servizio
+from core.i18n import ErroreTesto, testo_per
 from core.nome_logic import normalizza_nome
 from core.repositories.custom_command_repo import custom_command_repo
 from core.tag_eliminazione import pulisci_tag_eliminato
@@ -250,14 +251,14 @@ class TagGestioneCog(CogConGruppi, commands.Cog):
                      for g in await custom_command_repo.elenco_gruppi(guild_id)]
             await interaction.response.send_message("\n".join(righe)[:1900] or await testo_per(interaction, "tag_nessun_gruppo"), ephemeral=True, allowed_mentions=_NESSUNA_MENZIONE)
             return
-        nome = nome_gruppo_valido(gruppo or "")
-        if nome is None:
-            await self._dire(interaction, "tag_gruppo_nome")
+        try:
+            if azione.value == "togli":
+                await self._dire(interaction, "tag_gruppo_tolto" if await tag_gruppi_servizio.togli_gruppo_tag(guild_id, gruppo or "") else "tag_gruppo_inesistente")
+                return
+            nome = await tag_gruppi_servizio.imposta_gruppo_tag(guild_id, gruppo or "", canale.id if canale else None, ruolo.id if ruolo else None)
+        except ErroreTesto as errore:
+            await self._dire(interaction, errore.chiave)
             return
-        if azione.value == "togli":
-            await self._dire(interaction, "tag_gruppo_tolto" if await custom_command_repo.togli_gruppo(guild_id, nome) else "tag_gruppo_inesistente")
-            return
-        await custom_command_repo.imposta_gruppo(guild_id, nome, canale.id if canale else None, ruolo.id if ruolo else None)
         await self._dire(interaction, "tag_gruppo_salvato", gruppo=nome)
 
 

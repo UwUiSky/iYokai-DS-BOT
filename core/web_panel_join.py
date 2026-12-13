@@ -20,7 +20,7 @@ import re
 
 from aiohttp import web
 
-from core import verify_vpn, verify_vpn_logic as vpn_logica, web_panel_logic as regole, web_panel_pubblico as pubblico
+from core import backup_ripristino_modo as backup_modo, verify_vpn, verify_vpn_logic as vpn_logica, web_panel_logic as regole, web_panel_pubblico as pubblico
 from core.config_schema import ImpostazioneNonValida
 from core.i18n import testo_errore
 from core.web_panel_lingua import lingua_di
@@ -31,7 +31,7 @@ from core.restore_web_server import CONSENT_ONLY_TARGET
 
 logger = logging.getLogger("iyokai.web_panel_join")
 
-SETTING_RESTORE_MODE = "backup_restore_mode"  # lo stesso di cogs/utility/restore.py
+from core.backup_ripristino_modo import SETTING_RESTORE_MODE  # noqa: E402  (lo stesso di `/admin-backup modo`)
 NOMI_RISERVATI_JOIN = pubblico.NOMI_RISERVATI | frozenset({
     "join", "ripristino", "restore", "backup", "consenso", "colori", "rientro", "avvia", "accedi",
 })
@@ -217,7 +217,28 @@ def registra_rotte(
         guild, rifiuto = await ammesso(request)
         if rifiuto is not None:
             return rifiuto
-        return pagina(request, "join_impostazioni.html", guild=guild, p=await web_panel_pubblico_repo.leggi(guild.id))
+        return pagina(request, "join_impostazioni.html", guild=guild, p=await web_panel_pubblico_repo.leggi(guild.id), **await _ripristino(guild.id, request.query.get("r", "")))
+
+    async def _ripristino(guild_id: int, esito: str) -> dict:
+        modalita, auto = await backup_modo.leggi_modo(guild_id)
+        return {"modalita": modalita, "auto_invito": auto, "modi": backup_modo.MODI, "esito_modo": esito if esito in ("ok", "non_valido") else ""}
+
+    async def salva_modo(request: web.Request) -> web.StreamResponse:
+        """Come il ripristino raccoglie il consenso: la stessa funzione di `/admin-backup modo` (D16)."""
+        guild, rifiuto = await ammesso(request)
+        if rifiuto is not None:
+            return rifiuto
+        form, rifiuto = await scrittura(request)
+        if rifiuto is not None:
+            return rifiuto
+        try:
+            await backup_modo.imposta_modo(guild.id, str(form.get("modalita", ""))[:30], form.get("auto_invito") == "1", request[chiave_utente])
+        except ImpostazioneNonValida:
+            return vai(f"/server/{guild.id}/join?r=non_valido")
+        from cogs.utility.backup import registra_uso  # lo stesso registro d'uso del comando
+
+        await registra_uso(guild.id, request[chiave_utente], "restore-modo", str(form.get("modalita", ""))[:30])
+        return vai(f"/server/{guild.id}/join?r=ok")
 
     async def salva(request: web.Request) -> web.StreamResponse:
         guild, rifiuto = await ammesso(request)
@@ -245,3 +266,4 @@ def registra_rotte(
     app.router.add_post(r"/join/{nome:[a-z0-9\-]{1,32}}/avvia", avvia)
     app.router.add_get(r"/server/{guild_id:\d{1,20}}/join", impostazioni)
     app.router.add_post(r"/server/{guild_id:\d{1,20}}/join", salva)
+    app.router.add_post(r"/server/{guild_id:\d{1,20}}/join/modo", salva_modo)
