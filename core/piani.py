@@ -113,6 +113,49 @@ async def revoca(soggetto: str, soggetto_id: int, fonte: str | None = None, rife
     return len(righe)
 
 
+@dataclass(frozen=True)
+class Concessione:
+    soggetto: str
+    soggetto_id: int
+    livello: str
+    fonte: str
+    scade_il: datetime | None
+
+
+def _concessione(riga) -> Concessione:
+    return Concessione(riga["soggetto"], riga["soggetto_id"], riga["livello"], riga["fonte"], riga["scade_il"])
+
+
+async def concessioni_di(soggetto: str, soggetto_id: int) -> list[Concessione]:
+    """Le concessioni valide di una persona o di un server (Ultra = VIP 5, VIP = VIP 20), dal livello più alto."""
+    if soggetto not in ("utente", "server"):
+        raise PianoNonValido("soggetto")
+    _controlla_id(soggetto_id, "id")
+    righe = await _pool().fetch(
+        """
+        SELECT soggetto, soggetto_id, livello, fonte, scade_il FROM piani_concessioni
+        WHERE soggetto = $1 AND soggetto_id = $2 AND (scade_il IS NULL OR scade_il > now())
+        """,
+        soggetto, soggetto_id,
+    )
+    return sorted((_concessione(r) for r in righe), key=lambda c: -rango(c.livello))
+
+
+async def concessioni_in_scadenza(giorni: int, limite: int = 25) -> list[Concessione]:
+    """Le concessioni che scadono entro `giorni` (le più vicine prima), al massimo `limite`."""
+    if not (isinstance(giorni, int) and 0 < giorni <= 3660):
+        raise PianoNonValido("giorni")
+    righe = await _pool().fetch(
+        """
+        SELECT soggetto, soggetto_id, livello, fonte, scade_il FROM piani_concessioni
+        WHERE scade_il IS NOT NULL AND scade_il > now() AND scade_il <= now() + make_interval(days => $1)
+        ORDER BY scade_il LIMIT $2
+        """,
+        giorni, max(1, min(limite, 100)),
+    )
+    return [_concessione(r) for r in righe]
+
+
 def _invalida(soggetto: str, soggetto_id: int) -> None:
     from core.premium_cache import invalida_cache_premium
 

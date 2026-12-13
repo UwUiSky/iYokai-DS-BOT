@@ -18,6 +18,7 @@ import core.desktop_comandi as dc
 from core import command_policy as pol
 from core import livelli_funzione
 from core.command_access import GruppoYokai, Livello
+from core import premium as premium_mod
 from core.premium import PremiumModule, registry
 from tests.support.discord_fakes import fake_member, fake_text_channel
 from tests.test_desktop_api import G, ME, _auth, mondo  # noqa: F401 - `mondo` è una fixture
@@ -69,7 +70,7 @@ async def indice(mondo, clean_db, monkeypatch):
     mondo.bot.http.get_guild_application_command_permissions = AsyncMock(return_value=[])
     monkeypatch.setattr("core.blacklist_tree.blacklist_repo.is_user_blacklisted", AsyncMock(return_value=False), raising=False)
     monkeypatch.setattr(dc.blacklist_repo, "is_user_blacklisted", AsyncMock(return_value=False))
-    monkeypatch.setattr(dc, "guild_has_premium_access", AsyncMock(return_value=True))
+    monkeypatch.setattr("core.premium.guild_has_premium_access", AsyncMock(return_value=True))
     # `musica play` dipende da un modulo del server, come i comandi veri (`MODULE_*` del file che li definisce).
     comando = mondo.bot.tree.get_command("musica").get_command("play")
     comando.module = __name__
@@ -135,12 +136,12 @@ async def test_modulo_spento_e_premium(indice):
     _, dati, _ = await _leggi(indice)
     assert {"codice": "modulo_spento", "dettaglio": MODULE_PROVA} in _cmd(dati, "musica play")["motivi"]
     await indice.db.set_module_active_for_guild(G, MODULE_PROVA, True)
-    dc.guild_has_premium_access.return_value = False
+    premium_mod.guild_has_premium_access.return_value = False
     registry.set_module_premium(MODULE_PROVA, True)
     # la cache dell'indice dura 30 secondi: ogni lettura con un altro canale o un'altra lingua ha la sua
     _, dati, _ = await _leggi(indice, "server=500&canale=7")
     assert [m["codice"] for m in _cmd(dati, "musica play")["motivi"]] == ["premium"]
-    dc.guild_has_premium_access.return_value = True
+    premium_mod.guild_has_premium_access.return_value = True
     registry.set_module_premium(MODULE_PROVA, False)
     _, dati, _ = await _leggi(indice, "server=500&lingua=en")
     assert _cmd(dati, "musica play")["puoi"] is True

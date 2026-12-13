@@ -14,7 +14,6 @@ import discord
 
 from core.i18n import testo_per
 
-from core.premium import guild_has_premium_access, registry
 from core.security_logic import AntiNukeConfig, is_extra_owner
 
 
@@ -29,9 +28,9 @@ async def premium_sbloccato(guild_id: int, module_name: str, bot=None) -> bool:
     non è premium (nessuna lettura dal database in quel caso);
     altrimenti solo se il server lo ha sbloccato.
     """
-    if not registry.is_module_premium(module_name):
-        return True
-    return await guild_has_premium_access(guild_id, module_name, bot=bot)
+    from core.livelli_funzione import server_puo_usare
+
+    return await server_puo_usare(guild_id, module_name, bot=bot)
 
 
 def puo_gestire_antinuke(owner_id: int, user_id: int, config: AntiNukeConfig) -> bool:

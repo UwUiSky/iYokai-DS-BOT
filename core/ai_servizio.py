@@ -50,11 +50,11 @@ async def ai_sbloccata(guild_id: int, prova_inizio, bot=None) -> bool:
     Il server può usare l'AI: il modulo non è premium (D13), il server l'ha sbloccato o la prova
     gratuita è in corso (§25.23). Unico controllo per comandi, chiedi, menzione e funzioni automatiche.
     """
-    from core.premium import guild_has_premium_access, registry
+    from core.livelli_funzione import server_puo_usare
 
-    if not registry.is_module_premium("ai") or prova_attiva(prova_inizio):
+    if prova_attiva(prova_inizio):
         return True
-    return await guild_has_premium_access(guild_id, "ai", bot=bot)
+    return await server_puo_usare(guild_id, "ai", bot=bot)
 
 
 class AINonDisponibile(Exception):

@@ -32,7 +32,6 @@ from core.database import db
 from core.i18n import DEFAULT_LANGUAGE
 from core.moderation_permessi_azioni import COMANDI as AZIONI_DEI_COMANDI
 from core.percorsi_comandi import percorso_localizzato
-from core.premium import guild_has_premium_access, registry
 from core.repositories.blacklist_repo import blacklist_repo
 
 logger = logging.getLogger("iyokai.desktop_comandi")
@@ -157,10 +156,7 @@ async def motivi_del_comando(ctx: _Contesto, info: ricerca.ComandoInfo) -> list[
             motivi.append({"codice": M_MODULO_SPENTO, "dettaglio": info.moduli[0]})
         for modulo in info.moduli:
             if modulo not in ctx.premium:
-                ctx.premium[modulo] = bool(
-                    registry.is_module_premium(modulo)
-                    and not await guild_has_premium_access(ctx.guild.id, modulo, bot=ctx.bot)
-                )
+                ctx.premium[modulo] = not await livelli_funzione.server_puo_usare(ctx.guild.id, modulo, bot=ctx.bot)
             if ctx.premium[modulo]:
                 motivi.append({"codice": M_PREMIUM, "dettaglio": modulo})
                 break

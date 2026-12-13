@@ -115,7 +115,10 @@ class BlacklistAwareCommandTree(discord.app_commands.CommandTree):
             return False
 
         # D57: livello di abbonamento della funzione (tutto gratuito finché l'owner non cambia i livelli).
-        negato = await motivo_negato_livello(interaction)
+        # Non vale per i completamenti: non possono rispondere con un messaggio, e chi non ha il livello deve
+        # comunque vedere le scelte. Il rifiuto arriva quando lancia il comando.
+        completamento = getattr(interaction, "type", None) is discord.InteractionType.autocomplete
+        negato = None if completamento else await motivo_negato_livello(interaction)
         if negato is not None:
             try:
                 await interaction.response.send_message(negato, ephemeral=True)

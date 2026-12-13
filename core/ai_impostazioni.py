@@ -121,9 +121,9 @@ async def imposta_lore(guild_id: int, tema: str | None, testo: str | None = None
 
 async def _serve_la_prova(guild_id: int) -> bool:
     """L'AI è premium e il server non l'ha sbloccata: vale la prova (una volta sola)."""
-    from core.premium import guild_has_premium_access, registry
+    from core.livelli_funzione import server_puo_usare
 
-    return registry.is_module_premium("ai") and not await guild_has_premium_access(guild_id, "ai")
+    return not await server_puo_usare(guild_id, "ai")
 
 
 async def accendi_ai(guild_id: int, user_id: int) -> str:

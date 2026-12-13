@@ -286,3 +286,32 @@ async def test_i_moduli_leggono_il_limite_dal_livello(pronto):
     assert await repo.salva_struttura(100, "d", 1, {}) is None
     assert len(await repo.lista_strutture(100)) == 3
     assert database_module.db is not None and TroppiPannelli and ticket_form_repo
+
+
+async def test_abbonamenti_ultra_e_vip_elenco_scadenze_e_revoca_a_vita(pronto):
+    """VIP 5 (Ultra) e VIP 20 (VIP): l'owner li dà con scadenza, li vede in elenco e li toglie anche se a vita (#151)."""
+    from core.piani_comandi import esegui_owner
+
+    base = dict(livello=None, periodo=None, chiave=None, valore=None, utente_id=None, server_id=None, owner_id=1)
+    assert "senza scadenza" in await esegui_owner("concedi", **{**base, "livello": "vip", "periodo": "a_vita", "utente_id": 5})
+    await esegui_owner("concedi", **{**base, "livello": "ultra", "periodo": "mensile", "utente_id": 5})
+    elenco = await piani.concessioni_di("utente", 5)
+    assert {(c.livello, c.scade_il is None) for c in elenco} == {("vip", True), ("ultra", False)}
+    testo = await esegui_owner("concessioni", **{**base, "utente_id": 5})
+    assert "VIP" in testo and "Ultra" in testo and "senza scadenza" in testo
+    assert await piani.livello_utente(5) == piani.VIP
+    assert "tolte: 2" in await esegui_owner("revoca", **{**base, "utente_id": 5})
+    assert await piani.livello_utente(5) == piani.GRATUITO
+    assert await piani.concessioni_di("utente", 5) == []
+
+
+async def test_concessioni_in_scadenza_e_scadute_non_contano(pronto):
+    await piani.concedi("server", 100, piani.ULTRA, "manuale", giorni=3)
+    await piani.concedi("utente", 7, piani.VIP, "manuale", giorni=None)
+    await pronto.execute("UPDATE piani_concessioni SET scade_il = now() - interval '1 day' WHERE soggetto = 'server'")
+    assert await piani.concessioni_di("server", 100) == []
+    assert await piani.livello_server(100) == piani.GRATUITO
+    await piani.concedi("server", 100, piani.ULTRA, "manuale", giorni=3)
+    vicine = await piani.concessioni_in_scadenza(7)
+    assert [(c.soggetto, c.soggetto_id, c.livello) for c in vicine] == [("server", 100, "ultra")]
+    assert await piani.concessioni_in_scadenza(2) == []
