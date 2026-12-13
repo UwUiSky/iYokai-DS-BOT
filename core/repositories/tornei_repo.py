@@ -125,6 +125,19 @@ class TorneiRepository:
                 "(SELECT id FROM tornei_match WHERE torneo_id = $1 AND stato IN ('programmato', 'in_corso'))", torneo_id, user_id)
         return nuovo.endswith(" 1")
 
+    async def esclusioni_persona(self, user_id: int, limite: int = 10):
+        """Dove la persona è uscita per l'AC, in tornei ancora aperti (il Desktop lo mostra e si ferma)."""
+        return await self._pool.fetch(
+            "SELECT e.torneo_id, e.motivo, e.squadra_di, t.nome FROM tornei_esclusi e JOIN tornei t ON t.id = e.torneo_id "
+            "WHERE e.user_id = $1 AND t.stato = 'aperto' ORDER BY e.created_at DESC LIMIT $2", user_id, limite)
+
+    async def tornei_chiusi_persona(self, user_id: int, ore: int = 48, limite: int = 10):
+        """Tornei con l'AC chiusi da poco a cui la persona era iscritta: il Desktop fa la pulizia e il riavvio finale."""
+        return await self._pool.fetch(
+            "SELECT t.id, t.nome, t.chiuso_il FROM tornei t JOIN tornei_iscritti i ON i.torneo_id = t.id "
+            "WHERE i.user_id = $1 AND t.stato = 'chiuso' AND t.ac_richiesto AND t.chiuso_il > now() - make_interval(hours => $2) "
+            "ORDER BY t.chiuso_il DESC LIMIT $3", user_id, ore, limite)
+
     async def e_escluso(self, torneo_id: int, user_id: int) -> bool:
         return bool(await self._pool.fetchval("SELECT 1 FROM tornei_esclusi WHERE torneo_id = $1 AND user_id = $2", torneo_id, user_id))
 

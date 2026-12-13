@@ -607,5 +607,13 @@
   "err_errore_servizio": "iYokai ACサービスがコマンドを実行しませんでした。",
   "err_anticheat_senza_tornei": "iYokai AC を使うには、先にトーナメントモジュールをオンにしてください。",
   "err_rapporto_non_valido": "iYokai AC のレポートの形式が正しくありません。",
-  "err_piattaforma_diversa": "このコードは別のプラットフォームのものです。この端末をもう一度連携してください。"
+  "err_piattaforma_diversa": "このコードは別のプラットフォームのものです。この端末をもう一度連携してください。",
+  "tornei_flusso_riavvio_msg": "大会「{nome}」がまもなく始まります。アンチチートを起動するため、まもなく PC が再起動します。作業を保存してください。未保存の内容は失われます。",
+  "tornei_flusso_escluso_msg": "必須のアンチチートに時間内に同意しなかったため、大会「{nome}」から除外されました。BANではなく、この大会だけの措置です。",
+  "tornei_flusso_escluso_squadra_msg": "チームメイトが必須のアンチチートに時間内に同意しなかったため、チームごと大会「{nome}」から除外されました。BANではありません。",
+  "tornei_flusso_errore_msg": "大会「{nome}」の再起動が開始されませんでした({errore})。開始前に自分で PC を再起動してください。",
+  "tornei_flusso_fine_titolo": "大会終了",
+  "tornei_flusso_fine_testo": "大会は終了しました。PC を再起動できます。お疲れさまでした",
+  "tornei_flusso_fine_bottone": "アンチチートを削除して再起動",
+  "err_pulizia_non_disponibile": "このバージョンのサービスではアンチチートのクリーンアップを利用できません。iYokai を更新してください。"
 }

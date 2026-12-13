@@ -607,5 +607,13 @@
   "err_errore_servizio": "iYokai AC 서비스가 명령을 실행하지 않았습니다.",
   "err_anticheat_senza_tornei": "iYokai AC를 쓰려면 먼저 토너먼트 모듈을 켜세요.",
   "err_rapporto_non_valido": "iYokai AC 보고서의 형식이 올바르지 않습니다.",
-  "err_piattaforma_diversa": "이 코드는 다른 플랫폼의 것입니다. 이 기기를 다시 연결하세요."
+  "err_piattaforma_diversa": "이 코드는 다른 플랫폼의 것입니다. 이 기기를 다시 연결하세요.",
+  "tornei_flusso_riavvio_msg": "대회 {nome}이(가) 곧 시작됩니다. 안티치트를 시작하기 위해 곧 PC가 재부팅됩니다. 작업을 저장하세요. 저장하지 않은 내용은 사라집니다.",
+  "tornei_flusso_escluso_msg": "필수 안티치트에 제때 동의하지 않아 대회 {nome}에서 제외되었습니다. 차단(밴)이 아니며 이 대회에만 적용됩니다.",
+  "tornei_flusso_escluso_squadra_msg": "팀원이 필수 안티치트에 제때 동의하지 않아 팀과 함께 대회 {nome}에서 제외되었습니다. 차단(밴)이 아닙니다.",
+  "tornei_flusso_errore_msg": "대회 {nome}의 재부팅이 시작되지 않았습니다({errore}). 시작 전에 직접 PC를 재부팅하세요.",
+  "tornei_flusso_fine_titolo": "대회 종료",
+  "tornei_flusso_fine_testo": "대회가 끝났습니다. 이제 PC를 재부팅해도 됩니다. 수고하셨습니다",
+  "tornei_flusso_fine_bottone": "안티치트 제거 후 재부팅",
+  "err_pulizia_non_disponibile": "이 서비스 버전에서는 안티치트 정리를 사용할 수 없습니다. iYokai를 업데이트하세요."
 }

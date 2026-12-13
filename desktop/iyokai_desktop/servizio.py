@@ -473,6 +473,10 @@ class Servizio:
         """I tornei della persona: `id, nome, gioco, regole, consenso{modulo: {stato, scade_il}}, match_attivo, dichiarazione`."""
         return self._chiama("GET", "/api/ac/tornei").get("tornei", [])
 
+    def ac_tornei_completo(self) -> dict:
+        """Come `ac_tornei`, con anche `esclusi` (uscite per l'AC), `chiusi` (tornei finiti da poco) e `ora_server` (D197)."""
+        return self._chiama("GET", "/api/ac/tornei")
+
     def ac_codice(self, codice: str) -> dict:
         """Il codice del briefing: iscrive e dà `torneo{id, nome, gioco, privato}` e la `dichiarazione` (documenti da accettare)."""
         return self._chiama("POST", "/api/ac/codice", corpo={"codice": self._id(codice, _CODICE_TORNEO)})

@@ -607,5 +607,13 @@
   "err_errore_servizio": "Le service iYokai AC n'a pas exécuté la commande.",
   "err_anticheat_senza_tornei": "Pour iYokai AC, active d'abord le module Tournois.",
   "err_rapporto_non_valido": "Le rapport iYokai AC n'est pas au bon format.",
-  "err_piattaforma_diversa": "Ce code appartient à une autre plateforme : relie à nouveau cet appareil."
+  "err_piattaforma_diversa": "Ce code appartient à une autre plateforme : relie à nouveau cet appareil.",
+  "tornei_flusso_riavvio_msg": "Le tournoi {nome} va commencer : le PC redémarre bientôt pour lancer l'anticheat. Enregistre ton travail : ce qui n'est pas enregistré sera perdu.",
+  "tornei_flusso_escluso_msg": "Tu es sorti du tournoi {nome} : l'anticheat exigé n'a pas été accepté à temps. Ce n'est pas un bannissement, seulement pour ce tournoi.",
+  "tornei_flusso_escluso_squadra_msg": "Tu es sorti du tournoi {nome} avec ton équipe : un coéquipier n'a pas accepté à temps l'anticheat exigé. Ce n'est pas un bannissement.",
+  "tornei_flusso_errore_msg": "Le redémarrage pour le tournoi {nome} n'a pas démarré ({errore}). Redémarre le PC toi-même avant le début.",
+  "tornei_flusso_fine_titolo": "Tournoi terminé",
+  "tornei_flusso_fine_testo": "Le tournoi est terminé, tu peux maintenant redémarrer le PC. Bien joué",
+  "tornei_flusso_fine_bottone": "Retirer l'anticheat et redémarrer",
+  "err_pulizia_non_disponibile": "Le nettoyage de l'anticheat n'est pas disponible dans cette version du service : mets iYokai à jour."
 }

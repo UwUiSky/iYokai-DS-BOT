@@ -25,6 +25,7 @@ from .clip import ErroreClip
 from .moduli import DURATE_S, ErroreModulo, GestoreModuli
 from .impostazioni import ErroreImpostazioni
 from .servizio import ErroreServizio
+from .tornei_flusso import Flusso
 from .tornei_registrazione import Archivio, Registrazione
 
 _VERSIONE = re.compile(r"^[A-Za-z0-9_.:-]{1,80}$")
@@ -37,6 +38,7 @@ DURATA_STIMATA_S = 2 * 3600  # per controllare lo spazio prima di partire
 INTERVALLO_RICHIESTE_S = 60  # ogni quanto si chiede se il servizio vuole una registrazione
 INTERVALLO_CLASSIFICA_S = 30
 INTERVALLO_RAPPORTO_S = 300  # il rapporto firmato di iYokai AC si manda a ogni inizio di match e poi ogni 5 minuti
+INTERVALLO_FLUSSO_S = 30  # ogni quanto si chiede al bot l'ora del riavvio, le uscite e la fine del torneo con l'AC
 INTERVALLO_DETTAGLI_S = 300  # la finestra di revisione si sposta finché il torneo è aperto: si rilegge ogni tanto
 RIPROVA_DIRETTA_S = 60  # dopo una diretta caduta si va a polling con ETag e si riprova dopo un minuto
 MICROFONI = ("richiesto", "vietato", "facoltativo")
@@ -101,7 +103,27 @@ def torneo_valido(grezzo) -> dict:
         "id": _intero(grezzo.get("id")), "nome": _testo(grezzo.get("nome"), 100), "gioco": _testo(grezzo.get("gioco"), 60),
         "regole": _testo(grezzo.get("regole") or "", 100_000, False), "match_attivo": _intero(match) if match is not None else None,
         "dichiarazione": dichiarazione_valida(grezzo.get("dichiarazione")),
+        "ac_richiesto": grezzo.get("ac_richiesto") is True, "inizio_previsto": _data_o_nulla(grezzo.get("inizio_previsto")),
+        "fine_prevista": _data_o_nulla(grezzo.get("fine_prevista")), "riavvio_alle": _data_o_nulla(grezzo.get("riavvio_alle")),
+        "consenso_entro": _data_o_nulla(grezzo.get("consenso_entro")),
     }
+
+
+def _data_o_nulla(valore) -> float | None:
+    return None if valore is None else epoca(valore)
+
+
+def flusso_valido(dati) -> tuple[list[dict], list[dict], float | None]:
+    """`esclusi`, `chiusi` e `ora_server` della risposta di `/api/ac/tornei`, puliti. Mancanti = vuoti (un bot più vecchio non li manda)."""
+    if not isinstance(dati, dict):
+        return [], [], None
+    esclusi, chiusi = dati.get("esclusi"), dati.get("chiusi")
+    if not isinstance(esclusi, list) or not isinstance(chiusi, list) or len(esclusi) > 50 or len(chiusi) > 50:
+        return [], [], None
+    return ([{"torneo": _intero(e.get("torneo")), "nome": _testo(e.get("nome"), 100), "con_la_squadra": e.get("con_la_squadra") is True}
+             for e in esclusi if isinstance(e, dict)],
+            [{"id": _intero(c.get("id")), "nome": _testo(c.get("nome"), 100)} for c in chiusi if isinstance(c, dict)],
+            epoca(dati["ora_server"]) if dati.get("ora_server") else None)
 
 
 class Tornei:
@@ -110,6 +132,7 @@ class Tornei:
     def __init__(self, programma, gestore: GestoreModuli | None = None, ora=time.time, ricevitore_di=tornei_punteggio.RicevitoreGsi, client_ac=None) -> None:
         self.p = programma
         self.ac = client_ac if client_ac is not None else ClientAc()  # fuori da Windows non apre niente
+        self.flusso = Flusso(self.ac, ora, self._finiti_gestiti(programma), self._segna_finito, self._seguiti(programma), self._segna_seguiti)
         self._ora = ora
         self.moduli = gestore or GestoreModuli(ora)
         self.moduli.osserva(self._spento)
@@ -142,6 +165,7 @@ class Tornei:
         self.esito_rapporto: dict | None = None  # l'ultima risposta del bot al rapporto AC (`{esito, ...}`), per la pagina
         self._ultimo_rapporto = 0.0
         self._rapporto_match: int | None = None
+        self._ultimo_flusso = -INTERVALLO_FLUSSO_S
 
     # ------------------------------------------------ servizio e archivio
     def _servizio(self):
@@ -187,6 +211,32 @@ class Tornei:
             self._ferma_diretta()
             self.proposto = self.torneo = None
             self.match, self._classifica, self.avversario_id, self.dettagli = {}, None, None, None
+
+    @staticmethod
+    def _finiti_gestiti(programma) -> list[int]:
+        try:
+            return programma.imp.tornei_finiti_gestiti()
+        except (AttributeError, OSError, ErroreImpostazioni):
+            return []
+
+    @staticmethod
+    def _seguiti(programma) -> list[int]:
+        try:
+            return programma.imp.tornei_ac_seguiti()
+        except (AttributeError, OSError, ErroreImpostazioni):
+            return []
+
+    def _segna_seguiti(self, ids) -> None:
+        try:
+            self.p.imp.imposta_tornei_ac_seguiti(ids)
+        except (AttributeError, OSError, ErroreImpostazioni):
+            pass
+
+    def _segna_finito(self, torneo: int) -> None:
+        try:
+            self.p.imp.segna_torneo_finito(torneo)
+        except (AttributeError, OSError, ErroreImpostazioni):
+            pass  # senza disco il popup può rifarsi al prossimo avvio
 
     def _coda_salvata(self) -> list[tuple[int, str]]:
         try:
@@ -267,10 +317,15 @@ class Tornei:
     # ------------------------------------------------ torneo: elenco, codice, consenso del servizio
     def tornei_della_persona(self) -> list[dict]:
         """I tornei a cui la persona è iscritta (`GET /api/ac/tornei`)."""
-        grezzi = self._servizio().ac_tornei()
+        servizio = self._servizio()
+        completo = getattr(servizio, "ac_tornei_completo", None)
+        dati = completo() if completo else {"tornei": servizio.ac_tornei()}
+        grezzi = dati.get("tornei") if isinstance(dati, dict) else None
         if not isinstance(grezzi, list) or len(grezzi) > 200:
             raise _non_valida()
         self.elenco = [torneo_valido(t) for t in grezzi]
+        esclusi, chiusi, ora_server = flusso_valido(dati)
+        self.flusso.aggiorna(self.elenco, esclusi, chiusi, ora_server)
         return self.elenco
 
     def scegli_torneo(self, torneo_id: int) -> dict:
@@ -412,6 +467,20 @@ class Tornei:
             risposta = self.ac.invia_rapporto(self._servizio(), match)
         self.esito_rapporto = risposta if isinstance(risposta, dict) else None
         return self.esito_rapporto
+
+    def flusso_eventi(self) -> list[dict]:
+        """Gli eventi del flusso per la finestra: riavvio a 5 minuti, uscita dal torneo, torneo finito (D197)."""
+        return self.flusso.prendi_eventi()
+
+    def flusso_rimanda(self) -> dict | None:
+        return self.flusso.rimanda_riavvio()
+
+    def flusso_fine(self, torneo: int) -> list[str]:
+        """Dopo il popup «Il torneo è finito»: pulizia dell'AC e riavvio. Il modulo AC si spegne: non serve più."""
+        passi = self.flusso.conferma_fine(torneo)
+        if self.moduli.acceso("anticheat"):
+            self.spegni("anticheat")
+        return passi
 
     def _rapporto_dovuto(self) -> bool:
         match = self.match.get("id")
@@ -636,6 +705,12 @@ class Tornei:
             if self.moduli.acceso("registrazione") and self._ora() - self._ultime_richieste >= INTERVALLO_RICHIESTE_S:
                 self._ultime_richieste = self._ora()
                 self.controlla_richieste()
+            if (self.flusso.seguiti or self.moduli.acceso("tornei")) and self._ora() - self._ultimo_flusso >= INTERVALLO_FLUSSO_S:  # dopo il riavvio i moduli sono spenti ma il torneo no
+                self._ultimo_flusso = self._ora()
+                try:
+                    self.tornei_della_persona()
+                except Exception as e:  # noqa: BLE001 - l'errore esce alla fine del giro
+                    errore = errore or e
             if self._rapporto_dovuto():  # ogni inizio di match e poi ogni 5 minuti; il giro non si ripete se la prima volta va male
                 try:
                     self.ac_rapporto_ora()

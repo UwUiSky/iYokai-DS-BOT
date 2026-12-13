@@ -607,5 +607,13 @@
   "err_errore_servizio": "El servicio iYokai AC no ejecutó el comando.",
   "err_anticheat_senza_tornei": "Para iYokai AC, activa primero el módulo Torneos.",
   "err_rapporto_non_valido": "El informe de iYokai AC no tiene el formato correcto.",
-  "err_piattaforma_diversa": "Este código es de otra plataforma: vuelve a vincular este dispositivo."
+  "err_piattaforma_diversa": "Este código es de otra plataforma: vuelve a vincular este dispositivo.",
+  "tornei_flusso_riavvio_msg": "El torneo {nome} está a punto de empezar: el PC se reiniciará en breve para iniciar el anticheat. Guarda tu trabajo: lo no guardado se pierde.",
+  "tornei_flusso_escluso_msg": "Has salido del torneo {nome}: no aceptaste a tiempo el anticheat requerido. No es un ban, vale solo para este torneo.",
+  "tornei_flusso_escluso_squadra_msg": "Has salido del torneo {nome} con tu equipo: un compañero no aceptó a tiempo el anticheat requerido. No es un ban.",
+  "tornei_flusso_errore_msg": "El reinicio para el torneo {nome} no se inició ({errore}). Reinicia el PC tú mismo antes del inicio.",
+  "tornei_flusso_fine_titolo": "Torneo terminado",
+  "tornei_flusso_fine_testo": "El torneo ha terminado, ahora puedes reiniciar el PC. Buen juego",
+  "tornei_flusso_fine_bottone": "Quitar el anticheat y reiniciar",
+  "err_pulizia_non_disponibile": "La limpieza del anticheat no está disponible en esta versión del servicio: actualiza iYokai."
 }

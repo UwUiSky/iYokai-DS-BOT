@@ -607,5 +607,13 @@
   "err_errore_servizio": "iYokai AC 服务没有执行该命令。",
   "err_anticheat_senza_tornei": "要使用 iYokai AC,请先打开“赛事”模块。",
   "err_rapporto_non_valido": "iYokai AC 报告的格式不正确。",
-  "err_piattaforma_diversa": "此代码属于其他平台,请重新关联此设备。"
+  "err_piattaforma_diversa": "此代码属于其他平台,请重新关联此设备。",
+  "tornei_flusso_riavvio_msg": "比赛 {nome} 即将开始:电脑很快将重启以启动反作弊程序。请保存工作,未保存的内容会丢失。",
+  "tornei_flusso_escluso_msg": "你因未及时接受必需的反作弊程序而退出比赛 {nome}。这不是封禁,仅对本场比赛有效。",
+  "tornei_flusso_escluso_squadra_msg": "因队友未及时接受必需的反作弊程序,你已随队退出比赛 {nome}。这不是封禁。",
+  "tornei_flusso_errore_msg": "比赛 {nome} 的重启未能开始({errore})。请在开始前自行重启电脑。",
+  "tornei_flusso_fine_titolo": "比赛结束",
+  "tornei_flusso_fine_testo": "比赛已结束,现在可以重启电脑了。祝游戏愉快",
+  "tornei_flusso_fine_bottone": "移除反作弊并重启",
+  "err_pulizia_non_disponibile": "此版本的服务不支持清理反作弊程序:请更新 iYokai。"
 }

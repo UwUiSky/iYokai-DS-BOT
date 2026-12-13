@@ -81,3 +81,17 @@ def durata_fino_alla_fine(torneo, durata_minuti: int, ora: datetime | None = Non
     fine = torneo["fine_prevista"] or torneo["inizio_previsto"] + timedelta(hours=FINE_PREDEFINITA_ORE)
     fino_a_fine = int((fine - ora).total_seconds() // 60) + MARGINE_FINE_MINUTI
     return max(durata_minuti, min(MAX_DURATA_TORNEO_MINUTI, fino_a_fine))
+
+
+def campi_flusso(torneo, ora: datetime | None = None) -> dict:
+    """
+    I campi del flusso che `/api/ac/tornei` dà al Desktop: se il torneo richiede l'AC, inizio e fine previsti, l'ora del riavvio forzato
+    (T-5) e il limite del consenso (T-10). Date ISO in UTC o None.
+    """
+    def iso(valore):
+        return valore.astimezone(timezone.utc).isoformat() if valore else None
+
+    inizio = torneo["inizio_previsto"]
+    return {"ac_richiesto": bool(torneo["ac_richiesto"]), "inizio_previsto": iso(inizio), "fine_prevista": iso(torneo["fine_prevista"]),
+            "riavvio_alle": iso(momento_riavvio(inizio)) if inizio and torneo["ac_richiesto"] else None,
+            "consenso_entro": iso(scadenza_consenso(inizio)) if inizio and torneo["ac_richiesto"] else None}
