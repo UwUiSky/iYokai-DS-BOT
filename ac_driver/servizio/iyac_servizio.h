@@ -71,6 +71,8 @@ void IyacHexEncode(const BYTE *bytes, size_t count, char *out); /* out: 2*count+
 
 /* ---- cripto.c: impronte e firma del rapporto ---- */
 BOOL IyacSha256(const void *data, size_t len, BYTE digest[32]);
+/* tpm.c: TPM presente e log TCG dall'avvio (lunghezza e SHA-256) via TBS, sola lettura. */
+void IyacTpmLeggi(BOOL *presente, BOOL *letto, UINT32 *lunghezza, BYTE digest[32]);
 
 typedef struct _IYAC_FIRMA {
     NCRYPT_PROV_HANDLE provider;

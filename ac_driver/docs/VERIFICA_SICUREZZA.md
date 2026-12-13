@@ -277,3 +277,18 @@ valore «letto» ma impossibile è un problema da aprire con il suo test.
       non blocca il servizio (`IsHungAppWindow`); al massimo 4 catture per giro, una per finestra al minuto.
 - [ ] NON FATTO: miniature DWM (`DwmRegisterThumbnail` vuole una finestra di destinazione: serve il Desktop) e fotogramma
       salvato per i moderatori (D173).
+
+### 10.5 Firmware: seconda sorgente di tempo, APERF/MPERF, porta 0x64, log TCG (D187)
+
+- [ ] `smm.tempo_secondario` ha `pmt_ticks` e `tsc_ticks` nella stessa finestra di 2000 us. Su PC veri `pmt_ticks` ≈ 7159 (3,579545 MHz
+      per 2 ms) e `tsc_ticks`/`pmt_ticks` ≈ frequenza TSC / 3,579545 MHz con scarto sotto il 2%; da misurare su PC diversi (Intel, AMD,
+      portatili con risparmio energetico) per fissare la soglia lato server. Con Hyper-V acceso il rapporto tra i due non deve cambiare.
+- [ ] Senza `PM_TMR_BLK` nella FADT (o fuori da 0x100-0xFFFC) `timer_acpi` è falso e non si legge nessuna porta del timer.
+- [ ] `aperf`/`mperf` presenti solo se CPUID.6:ECX[0]; mai errori su CPU senza; il rapporto `aperf/mperf` a riposo e sotto carico è plausibile.
+- [ ] `kbc_0x64`: con tastiera PS/2 o emulazione legacy USB il byte è plausibile (0x1C/0x14 a riposo); 0xFF su PC senza controller. La
+      porta 0x60 non si legge mai (toglierebbe un tasto dal buffer): controllare con un tracciatore di porte che nessuna IN 0x60 parte dal driver.
+- [ ] `firmware.tpm_presente`, `log_tcg_lunghezza` e `log_tcg_sha256` su un PC con TPM 2.0 (e senza TPM: `tpm_assente`); l'impronta cambia
+      dopo un riavvio con un'altra configurazione di avvio. Nessun comando mandato al TPM (solo `Tbsi_Get_TCG_Log`).
+- [ ] NON FATTI: quote firmata del TPM (serve una chiave del TPM e un nonce del server), FLOCKDN e PR0-PR4 della SPI Intel (registri
+      MMIO nel BAR SPIBAR del controller 0:1F.5: serve mappare memoria fisica del chipset, da disegnare con cura), registri SMI
+      della FCH AMD (MMIO ACPI a 0xFED80000 del chipset: stesso motivo).

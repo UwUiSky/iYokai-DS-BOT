@@ -387,6 +387,17 @@ static void IyacScriviFirmware(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *globa
         IyacJsonNull(j);
     }
     IyacScriviBios(j);
+    {
+        BOOL tpmPresente, tpmLetto;
+        UINT32 logLunghezza;
+        BYTE logSha[32];
+        IyacTpmLeggi(&tpmPresente, &tpmLetto, &logLunghezza, logSha);
+        IyacJsonKey(j, "tpm_presente"); IyacJsonBool(j, tpmPresente);
+        IyacJsonKey(j, "log_tcg_lunghezza"); if (tpmLetto) IyacJsonUInt(j, logLunghezza); else IyacJsonNull(j);
+        IyacJsonKey(j, "log_tcg_sha256"); if (tpmLetto) IyacJsonHex(j, logSha, 32); else IyacJsonNull(j);
+        if (!tpmPresente) IyacSegnale(global, "tpm_assente");
+        else if (!tpmLetto) IyacSegnale(global, "log_tcg_non_letto");
+    }
     IyacJsonKey(j, "dmar"); IyacJsonBool(j, (fw->Flags & IYAC_FW_DMAR_PRESENT) != 0);
     IyacJsonKey(j, "dmar_flag"); IyacJsonUInt(j, fw->DmarFlags);
     IyacJsonKey(j, "ivrs"); IyacJsonBool(j, (fw->Flags & IYAC_FW_IVRS_PRESENT) != 0);

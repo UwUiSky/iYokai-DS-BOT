@@ -31,11 +31,16 @@
 #define IYAC_SMI_STS_OFFSET       0x34u
 #define IYAC_ACPI_SIG_FACP        0x50434146ul  /* "FACP" (FADT) in ordine di byte del firmware */
 #define IYAC_FADT_PM1A_EVT_BLK    56u           /* ULONG: porta I/O del blocco PM1a */
+#define IYAC_FADT_PM_TMR_BLK      76u           /* ULONG: porta I/O del timer ACPI */
+#define IYAC_FADT_FLAGS           112u          /* ULONG: bit 8 = TMR_VAL_EXT (timer a 32 bit) */
 #define IYAC_FADT_MIN_BYTES       60u
 #define IYAC_FADT_MAX_BYTES       4096u
 #define IYAC_CPUID_VENDOR_INTEL   0x756E6547ul  /* "Genu" */
 #define IYAC_CPUID_VENDOR_AMD     0x68747541ul  /* "Auth" */
 
+#define IYAC_MSR_MPERF            0xE7ul
+#define IYAC_MSR_APERF            0xE8ul
+#define IYAC_SECOND_WINDOW_US     2000u
 #define IYAC_SAMPLE_SPIN_CAP      20000000ul    /* tetto di giri: se il TSC torna indietro non si resta qui */
 #define IYAC_SAMPLE_AHEAD_US      3000u         /* la finestra parte dopo che tutti i DPC sono in coda */
 #define IYAC_SAMPLE_WAIT_100NS    5000000ll     /* 500 ms di attesa massima */
@@ -140,9 +145,10 @@ IyacIsIntelFunction(_In_ ULONG Device, _In_ ULONG Function)
     return IyacPciRead(Device, Function, 0, &vendor, sizeof(vendor)) && vendor == IYAC_PCI_VENDOR_INTEL;
 }
 
-/* PM1a_EVT_BLK dalla FADT (tabella ACPI «FACP»). Falso se la tabella manca o non è sensata: allora le porte non si toccano. */
+/* Campi della FADT (tabella ACPI «FACP»): PM1a_EVT_BLK, PM_TMR_BLK e i flag. Falso se la tabella manca o non è sensata:
+ * allora le porte non si toccano. */
 static BOOLEAN
-IyacFadtPm1aEvt(_Out_ ULONG *Block)
+IyacFadtLeggi(_Out_ ULONG *Pm1aEvt, _Out_ ULONG *PmTmr, _Out_ ULONG *Flags)
 {
     PVOID buffer;
     ULONG needed = 0;
@@ -150,7 +156,9 @@ IyacFadtPm1aEvt(_Out_ ULONG *Block)
     NTSTATUS status;
     BOOLEAN ok = FALSE;
 
-    *Block = 0;
+    *Pm1aEvt = 0;
+    *PmTmr = 0;
+    *Flags = 0;
     status = AuxKlibGetSystemFirmwareTable(0x41435049UL, IYAC_ACPI_SIG_FACP, NULL, 0, &needed);
     if (status != STATUS_BUFFER_TOO_SMALL || needed < IYAC_FADT_MIN_BYTES || needed > IYAC_FADT_MAX_BYTES) {
         return FALSE;
@@ -161,7 +169,13 @@ IyacFadtPm1aEvt(_Out_ ULONG *Block)
     }
     status = AuxKlibGetSystemFirmwareTable(0x41435049UL, IYAC_ACPI_SIG_FACP, buffer, needed, &got);
     if (NT_SUCCESS(status) && got >= IYAC_FADT_MIN_BYTES && got <= needed) {
-        RtlCopyMemory(Block, (PUCHAR)buffer + IYAC_FADT_PM1A_EVT_BLK, sizeof(ULONG));
+        RtlCopyMemory(Pm1aEvt, (PUCHAR)buffer + IYAC_FADT_PM1A_EVT_BLK, sizeof(ULONG));
+        if (got >= IYAC_FADT_PM_TMR_BLK + 4) {
+            RtlCopyMemory(PmTmr, (PUCHAR)buffer + IYAC_FADT_PM_TMR_BLK, sizeof(ULONG));
+        }
+        if (got >= IYAC_FADT_FLAGS + 4) {
+            RtlCopyMemory(Flags, (PUCHAR)buffer + IYAC_FADT_FLAGS, sizeof(ULONG));
+        }
         ok = TRUE;
     }
     ExFreePoolWithTag(buffer, IYAC_POOL_TAG);
@@ -196,9 +210,9 @@ IyacReadIntelChipset(_Inout_ IYAC_SMM_OUT *Out)
         }
         if (IyacPciRead(31, 0, 0x40, &dword, 4) && (dword & 1u) != 0 && IyacPciRead(31, 0, 0x44, &byte, 1) && (byte & 0x80u) != 0) {
             ULONG base = dword & 0xFF80u;
-            ULONG fadt = 0;
+            ULONG fadt = 0, fadtTmr = 0, fadtFlags = 0;
             /* Le porte si leggono solo se la FADT conferma la base: mai su porte a caso. */
-            if (base >= 0x100u && base <= 0xFF00u && IyacFadtPm1aEvt(&fadt) && fadt == base) {
+            if (base >= 0x100u && base <= 0xFF00u && IyacFadtLeggi(&fadt, &fadtTmr, &fadtFlags) && fadt == base) {
                 Out->PmBase = base;
                 Out->Flags |= IYAC_SMM_ACPI_BASE_FADT;
                 /* Lettura di due registri dello spazio ACPI: SMI_EN e SMI_STS. Nessuna scrittura. */
@@ -251,6 +265,63 @@ IyacSetU64Value(_Out_ IYAC_U64 *Dest, _In_ ULONGLONG Value)
 {
     Dest->Low = (ULONG)(Value & 0xFFFFFFFFull);
     Dest->High = (ULONG)(Value >> 32);
+}
+
+/* Seconda sorgente di tempo (FIRMWARE_SMM.md 2.2): in una finestra di 2 ms sul core 0 si leggono insieme il timer ACPI
+ * (porta dalla FADT, chipset), il TSC e, se la CPU li ha, APERF e MPERF. Un TSC che non va d'accordo con il timer del
+ * chipset è stato toccato (SMM, hypervisor). Solo letture; la porta 0x64 si legge una volta (la 0x60 mai). */
+static VOID
+IyacSecondTimeSource(_Inout_ IYAC_SMM_OUT *Out)
+{
+    ULONG evt = 0, tmr = 0, flags = 0;
+    KAFFINITY previous;
+    KIRQL irql;
+    ULONG t0 = 0, t1 = 0;
+    ULONGLONG tsc0, tsc1, a0 = 0, a1 = 0, m0 = 0, m1 = 0;
+    BOOLEAN aperf = FALSE;
+    int regs[4] = { 0, 0, 0, 0 };
+
+    __cpuid(regs, 0);
+    if ((ULONG)regs[0] >= 6) {
+        regs[0] = regs[1] = regs[2] = regs[3] = 0;
+        __cpuid(regs, 6);
+        aperf = ((ULONG)regs[2] & 1u) != 0;     /* CPUID.6:ECX[0]: APERF/MPERF presenti */
+    }
+    /* Controller della tastiera: solo lo stato (porta 0x64); 0xFF = nessun controller (o emulazione che non risponde). */
+    Out->KbcStatus = READ_PORT_UCHAR((PUCHAR)(ULONG_PTR)0x64);
+    Out->Flags |= IYAC_SMM_KBC_VALID;
+
+    if (!IyacFadtLeggi(&evt, &tmr, &flags) || tmr < 0x100u || tmr > 0xFFFCu) {
+        return;
+    }
+    Out->PmtBlock = tmr;
+    previous = KeSetSystemAffinityThreadEx((KAFFINITY)1);
+    KeRaiseIrql(DISPATCH_LEVEL, &irql);
+    t0 = READ_PORT_ULONG((PULONG)(ULONG_PTR)tmr);
+    tsc0 = __rdtsc();
+    if (aperf) {
+        aperf = IyacReadMsr(IYAC_MSR_MPERF, &m0) && IyacReadMsr(IYAC_MSR_APERF, &a0);
+    }
+    KeStallExecutionProcessor(IYAC_SECOND_WINDOW_US);
+    if (aperf) {
+        aperf = IyacReadMsr(IYAC_MSR_MPERF, &m1) && IyacReadMsr(IYAC_MSR_APERF, &a1);
+    }
+    tsc1 = __rdtsc();
+    t1 = READ_PORT_ULONG((PULONG)(ULONG_PTR)tmr);
+    KeLowerIrql(irql);
+    KeRevertToUserAffinityThreadEx(previous);
+
+    Out->PmtTicks = (t1 - t0) & (((flags >> 8) & 1u) != 0 ? 0xFFFFFFFFul : 0x00FFFFFFul);
+    Out->WindowUs = IYAC_SECOND_WINDOW_US;
+    if (tsc1 > tsc0) {
+        IyacSetU64Value(&Out->WindowTsc, tsc1 - tsc0);
+        Out->Flags |= IYAC_SMM_PMT_VALID;
+    }
+    if (aperf && a1 >= a0 && m1 >= m0) {
+        IyacSetU64Value(&Out->Aperf, a1 - a0);
+        IyacSetU64Value(&Out->Mperf, m1 - m0);
+        Out->Flags |= IYAC_SMM_APERF_VALID;
+    }
 }
 
 _Use_decl_annotations_
@@ -318,6 +389,7 @@ IyacSmmCollect(IYAC_SMM_OUT *Out)
     if (intel) {
         IyacReadIntelChipset(Out);
     }
+    IyacSecondTimeSource(Out);
     return STATUS_SUCCESS;
 }
 

@@ -7,6 +7,7 @@ Funzioni coperte: SPEC D.18, D187 (FIRMWARE_SMM.md).
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -22,12 +23,12 @@ def test_smi_en_si_legge_solo_se_la_fadt_conferma_la_base():
     lettura = chip.index("READ_PORT_ULONG")
     condizione = chip.rindex("if (", 0, lettura)
     controllo = chip[condizione:lettura]
-    assert "IyacFadtPm1aEvt(&fadt)" in controllo and "fadt == base" in controllo
+    assert "IyacFadtLeggi(&fadt, &fadtTmr, &fadtFlags)" in controllo and "fadt == base" in controllo
     assert "IYAC_SMM_ACPI_BASE_FADT" in chip[condizione:lettura]
 
 
 def test_la_fadt_si_legge_con_tetti_e_senza_scritture():
-    fadt = ct.corpo_funzione(SMM_DRV, "IyacFadtPm1aEvt")
+    fadt = ct.corpo_funzione(SMM_DRV, "IyacFadtLeggi")
     assert "IYAC_ACPI_SIG_FACP" in fadt and "IYAC_FADT_MAX_BYTES" in fadt and "IYAC_FADT_MIN_BYTES" in fadt
     assert "ExFreePoolWithTag" in fadt
     assert "PORT" not in fadt
@@ -82,3 +83,35 @@ def test_il_bios_va_nel_rapporto_e_il_file_nel_progetto():
     rapporto = ct.sorgente("servizio/rapporto.c")
     assert 'IyacJsonKey(j, "bios")' in rapporto and "IyacSmbiosTipo0(" in rapporto
     assert "smbios_analisi.c" in (ct.RADICE / "servizio" / "iyac_servizio.vcxproj").read_text(encoding="utf-8")
+
+
+def test_la_seconda_sorgente_di_tempo_legge_soltanto_e_dopo_la_cpuid():
+    corpo = ct.corpo_funzione(SMM_DRV, "IyacSecondTimeSource")
+    assert "WRITE_PORT" not in corpo and "__writemsr" not in corpo
+    assert corpo.index("__cpuid(regs, 6)") < corpo.index("IyacReadMsr(IYAC_MSR_MPERF")      # CPUID prima degli MSR
+    assert "IyacFadtLeggi(" in corpo and "tmr < 0x100u" in corpo                             # la porta viene dalla FADT
+    assert corpo.index("KeRaiseIrql") < corpo.index("KeStallExecutionProcessor") < corpo.index("KeLowerIrql")
+    assert corpo.index("KeSetSystemAffinityThreadEx") < corpo.index("KeRevertToUserAffinityThreadEx")
+
+
+def test_della_tastiera_si_legge_solo_lo_stato_0x64_mai_la_0x60():
+    testo = ct.senza_commenti(SMM_DRV)
+    porte = re.findall(r"READ_PORT_UCHAR\(\(PUCHAR\)\(ULONG_PTR\)(0x[0-9A-Fa-f]+)\)", testo)
+    assert porte == ["0x64"]
+    assert "0x60" not in testo
+
+
+def test_i_campi_nuovi_della_struttura_hanno_la_dimensione_controllata():
+    testo = ct.INTESTAZIONE.read_text(encoding="utf-8")
+    assert "4 * 4 + 3 * 8" in testo and "PmtTicks" in testo and "IYAC_SMM_PMT_VALID" in testo
+
+
+def test_il_log_tcg_si_legge_con_tbs_senza_quote_e_va_nel_rapporto():
+    tpm = ct.sorgente("servizio/tpm.c")
+    assert "Tbsi_Get_TCG_Log" in tpm and "IYAC_TPM_LOG_MAX" in tpm
+    assert "Tbsip_Submit_Command" not in tpm                # nessun comando al TPM: solo il log
+    assert tpm.index("Tbsi_Context_Create") < tpm.index("Tbsip_Context_Close")
+    rapporto = ct.sorgente("servizio/rapporto.c")
+    assert "IyacTpmLeggi(" in rapporto and '"log_tcg_sha256"' in rapporto
+    proj = (ct.RADICE / "servizio" / "iyac_servizio.vcxproj").read_text(encoding="utf-8")
+    assert "tpm.c" in proj and "tbs.lib" in proj
