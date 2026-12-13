@@ -12,6 +12,7 @@ Decidono i moderatori del torneo, guardando il rapporto.
 | Pezzo | Dove | Cosa fa |
 |---|---|---|
 | Driver `iyac.sys` (KMDF, C) | `driver/` | Legge in sola lettura: dispositivi PCI, stato delle protezioni, tabelle firmware, moduli del kernel. Protegge il SOLO processo del servizio. |
+| Aiutante `iyac_aiutante.exe` (C) | `servizio/aiutante/` | Lanciato dal servizio nella sessione dell'utente attivo (la sessione 0 non vede il desktop): finestre sopra il gioco, cattura di prova, impostazioni del client dell'utente. Scrive una struttura fissa su stdout, il servizio ne controlla la forma. |
 | Servizio `iyac_servizio.exe` (C) | `servizio/` | Avvia e ferma il driver, confronta i dati con l'elenco firmato, scrive e firma il rapporto, lo dà al Desktop su una pipe. |
 | Contratto | `include/iyac_ioctl.h` | Codici IOCTL e strutture, uguali per driver e servizio. |
 | Strumenti | `strumenti/` | Installazione, elenco firmato (`elenco.py`), verifica del rapporto lato server (`verifica_rapporto.py`). |

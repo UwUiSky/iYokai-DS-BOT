@@ -40,7 +40,7 @@
 
 #define IYAC_MSR_MPERF            0xE7ul
 #define IYAC_MSR_APERF            0xE8ul
-#define IYAC_SECOND_WINDOW_US     2000u
+#define IYAC_SECOND_WINDOW_US     1000u
 #define IYAC_SAMPLE_SPIN_CAP      20000000ul    /* tetto di giri: se il TSC torna indietro non si resta qui */
 #define IYAC_SAMPLE_AHEAD_US      3000u         /* la finestra parte dopo che tutti i DPC sono in coda */
 #define IYAC_SAMPLE_WAIT_100NS    5000000ll     /* 500 ms di attesa massima */
@@ -267,7 +267,7 @@ IyacSetU64Value(_Out_ IYAC_U64 *Dest, _In_ ULONGLONG Value)
     Dest->High = (ULONG)(Value >> 32);
 }
 
-/* Seconda sorgente di tempo (FIRMWARE_SMM.md 2.2): in una finestra di 2 ms sul core 0 si leggono insieme il timer ACPI
+/* Seconda sorgente di tempo (FIRMWARE_SMM.md 2.2): in una finestra di 1 ms sul core 0 si leggono insieme il timer ACPI
  * (porta dalla FADT, chipset), il TSC e, se la CPU li ha, APERF e MPERF. Un TSC che non va d'accordo con il timer del
  * chipset è stato toccato (SMM, hypervisor). Solo letture; la porta 0x64 si legge una volta (la 0x60 mai). */
 static VOID

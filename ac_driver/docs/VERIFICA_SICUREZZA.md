@@ -265,6 +265,24 @@ valore «letto» ma impossibile è un problema da aprire con il suo test.
 
 ### 10.4 Overlay: impostazioni del client e cattura di prova (D188)
 
+Scelta: il servizio sta nella sessione 0 e non vede il desktop dell'utente (EnumWindows, GetDC e PrintWindow restano vuoti).
+Finestre, cattura e impostazioni le fa quindi un aiutante, `iyac_aiutante.exe`, lanciato dal servizio nella sessione dell'utente
+attivo con `WTSQueryUserToken` + `CreateProcessAsUser` (gira con i diritti dell'utente, non di SYSTEM). Scritto come struttura fissa
+sull'uscita standard, il risultato porta solo flag e conteggi (mai immagini, titoli o memoria di altri processi) e il servizio ne
+controlla la forma (`IyacAiutanteConvalida`) prima di usarlo. Non si è scelto il client Desktop perché è sotto il controllo del
+giocatore: un cheat potrebbe mandare un inventario vuoto. L'aiutante sta accanto al servizio (Program Files, scrivono solo SYSTEM e
+amministratori) e legge solo `%APPDATA%` dell'utente che lo esegue: niente scansione di `C:\Users`.
+
+- [ ] Con un utente connesso sul desktop il rapporto ha `overlay.aiutante_errore` 0, `giri` che cresce e `finestre` non vuoto con un
+      overlay in gioco; con nessun utente attivo (schermata di blocco prima del login) `aiutante_errore` vale 1 e nessun crash.
+- [ ] `iyac_aiutante.exe` gira come l'utente (Process Explorer: stesso SID dell'utente, non SYSTEM), sessione dell'utente (non 0),
+      senza finestre, e finisce in meno di 1 s a vuoto; se non risponde in 5 s il servizio lo termina (`aiutante_errore` 4).
+- [ ] Con due account sul PC (uno attivo e uno in altra sessione) nel rapporto compaiono solo le voci `overlay` dell'utente attivo.
+- [ ] Se l'aiutante manca nella cartella del servizio (`aiutante_errore` 2) o risponde con dati non validi (`aiutante_errore` 5, segnale
+      `overlay_aiutante_risposta_non_valida`: provare con un file `iyac_aiutante.exe` falso che scrive byte a caso) il servizio non va giù.
+- [ ] Build: `msbuild servizio\aiutante\iyac_aiutante.vcxproj /p:Configuration=Release /p:Platform=x64` e `iyac_aiutante.exe` accanto a
+      `iyac_servizio.exe` (lo copia `strumenti/installa.ps1`, che si ferma se manca). Il workflow GitHub va aggiornato per costruirlo.
+
 - [ ] Con Discord installato il rapporto ha `overlay.cliente.letto` vero e le voci con «overlay» nella chiave (nessun'altra voce,
       nessun nome utente). Verificare i nomi veri delle chiavi nel `settings.json` di Discord (`%APPDATA%\discord`): se il tasto
       dell'overlay non sta in quel file (Discord lo tiene nelle impostazioni dell'account) `voci` resta vuoto e `overlay_spento` è `null`:
@@ -280,8 +298,8 @@ valore «letto» ma impossibile è un problema da aprire con il suo test.
 
 ### 10.5 Firmware: seconda sorgente di tempo, APERF/MPERF, porta 0x64, log TCG (D187)
 
-- [ ] `smm.tempo_secondario` ha `pmt_ticks` e `tsc_ticks` nella stessa finestra di 2000 us. Su PC veri `pmt_ticks` ≈ 7159 (3,579545 MHz
-      per 2 ms) e `tsc_ticks`/`pmt_ticks` ≈ frequenza TSC / 3,579545 MHz con scarto sotto il 2%; da misurare su PC diversi (Intel, AMD,
+- [ ] `smm.tempo_secondario` ha `pmt_ticks` e `tsc_ticks` nella stessa finestra di 1000 us. Su PC veri `pmt_ticks` ≈ 3580 (3,579545 MHz
+      per 1 ms) e `tsc_ticks`/`pmt_ticks` ≈ frequenza TSC / 3,579545 MHz con scarto sotto il 2%; da misurare su PC diversi (Intel, AMD,
       portatili con risparmio energetico) per fissare la soglia lato server. Con Hyper-V acceso il rapporto tra i due non deve cambiare.
 - [ ] Senza `PM_TMR_BLK` nella FADT (o fuori da 0x100-0xFFFC) `timer_acpi` è falso e non si legge nessuna porta del timer.
 - [ ] `aperf`/`mperf` presenti solo se CPUID.6:ECX[0]; mai errori su CPU senza; il rapporto `aperf/mperf` a riposo e sotto carico è plausibile.

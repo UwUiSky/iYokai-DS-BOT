@@ -87,4 +87,32 @@ int IyacOverlaySpentoNelleImpostazioni(const IYAC_OV_IMPOSTAZIONI *i);
 #define IYAC_OV_CATTURA_NERA 2
 int IyacOverlayCatturaEsito(int riuscita, unsigned campioni, unsigned nonNeri);
 
+/* ---- Risultato dell'aiutante nella sessione dell'utente (sessione 0 non vede il desktop) ----
+ * L'aiutante (servizio/aiutante/aiutante_overlay.c) gira come l'utente attivo, guarda finestre e impostazioni e scrive questa
+ * struttura fissa sull'uscita standard. Il servizio ne controlla la forma prima di usarla. Mai immagini: solo flag e conteggi. */
+#define IYAC_AIU_MAGIC          0x31554941u   /* "AIU1" */
+#define IYAC_AIU_FINESTRE_MAX   64u
+#define IYAC_AIU_FLAG_VALIDI    0x1Fu         /* i cinque IYAC_OV_F_* */
+
+typedef struct _IYAC_AIU_FINESTRA {
+    unsigned long long hwnd;
+    unsigned pid, flags, affinita, copre;
+    int cattura;                              /* IYAC_OV_CATTURA_*, -1 = non provata in questo giro */
+    char exe[IYAC_OV_CAMPO];
+    char classe[IYAC_OV_CAMPO];
+} IYAC_AIU_FINESTRA;
+
+typedef struct _IYAC_AIU_RISULTATO {
+    unsigned magic, dimensione;
+    unsigned giocoVisto, nFinestre, scartate;
+    unsigned impLetto;                        /* il file delle impostazioni dell'utente c'era */
+    int impProgramma;                         /* indice nel file dei dati, -1 se nessuno */
+    IYAC_OV_IMPOSTAZIONI imp;
+    IYAC_AIU_FINESTRA finestre[IYAC_AIU_FINESTRE_MAX];
+} IYAC_AIU_RISULTATO;
+
+/* 1 se `r` (di `bytes` byte) ha la forma giusta: dimensione, magic, conteggi nei tetti, testi chiusi e stampabili,
+ * copertura 0-100, esito di cattura -1..2, solo flag noti, indice del programma nel tetto. */
+int IyacAiutanteConvalida(const IYAC_AIU_RISULTATO *r, unsigned bytes, unsigned nProgrammi);
+
 #endif

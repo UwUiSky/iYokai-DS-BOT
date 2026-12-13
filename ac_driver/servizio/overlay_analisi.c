@@ -236,3 +236,36 @@ int IyacOverlayCatturaEsito(int riuscita, unsigned campioni, unsigned nonNeri)
     /* Meno di 1 pixel su 1000 con colore = nera. */
     return (nonNeri * 1000u / campioni) == 0 ? IYAC_OV_CATTURA_NERA : IYAC_OV_CATTURA_CONTENUTO;
 }
+
+/* ---------------------------------------------------------------- forma del risultato dell'aiutante */
+
+static int TestoChiuso(const char *t, unsigned cap)
+{
+    unsigned i;
+    for (i = 0; i < cap; i++) {
+        if (t[i] == 0) return 1;
+        if ((unsigned char)t[i] < 0x20 || (unsigned char)t[i] >= 0x7F) return 0;
+    }
+    return 0;      /* manca il terminatore */
+}
+
+int IyacAiutanteConvalida(const IYAC_AIU_RISULTATO *r, unsigned bytes, unsigned nProgrammi)
+{
+    unsigned i;
+    if (r == NULL || bytes != sizeof(*r) || r->magic != IYAC_AIU_MAGIC || r->dimensione != sizeof(*r)) return 0;
+    if (r->nFinestre > IYAC_AIU_FINESTRE_MAX || r->imp.n > IYAC_OV_IMPOSTAZIONI_MAX) return 0;
+    if (r->giocoVisto > 1 || r->impLetto > 1) return 0;
+    if (r->impProgramma < -1 || (r->impProgramma >= 0 && (unsigned)r->impProgramma >= nProgrammi)) return 0;
+    for (i = 0; i < r->nFinestre; i++) {
+        const IYAC_AIU_FINESTRA *f = &r->finestre[i];
+        if (f->copre > 100 || f->cattura < -1 || f->cattura > IYAC_OV_CATTURA_NERA) return 0;
+        if ((f->flags & ~IYAC_AIU_FLAG_VALIDI) != 0) return 0;
+        if (!TestoChiuso(f->exe, sizeof(f->exe)) || !TestoChiuso(f->classe, sizeof(f->classe))) return 0;
+    }
+    for (i = 0; i < r->imp.n; i++) {
+        const IYAC_OV_VOCE *v = &r->imp.voci[i];
+        if (v->tipo < 0 || v->tipo > 3) return 0;
+        if (!TestoChiuso(v->chiave, sizeof(v->chiave)) || !TestoChiuso(v->valore, sizeof(v->valore))) return 0;
+    }
+    return 1;
+}
