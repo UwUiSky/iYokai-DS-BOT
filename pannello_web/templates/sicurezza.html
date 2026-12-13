@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titolo %}{{ t('pw_sic_titolo_guild_name', guild_name=guild.name) }}{% endblock %}
+{% macro multipla(nome, etichetta, opzioni, scelti, prefisso) -%}
+<select multiple size="8" name="{{ nome }}" aria-label="{{ etichetta }}">{% for oid, onome in opzioni %}<option value="{{ oid }}"{% if oid in scelti %} selected{% endif %}>{{ prefisso }}{{ onome }}</option>{% endfor %}{% for oid in scelti if oid not in opzioni|map(attribute=0)|list %}<option value="{{ oid }}" selected>{{ oid }}</option>{% endfor %}</select>
+{%- endmacro %}
+{% block corpo %}
+<h1>{{ t('pw_sic_titolo') }}</h1>
+<p><a href="/server/{{ guild.id }}">{{ t('pw_accesso_guild_name', guild_name=guild.name) }}</a></p>
+{% if esito_sic %}<p class="{{ 'errore' if esito_sic[1] else 'ok' }}">{{ t(esito_sic[0], massimo=max_extra_verifica, testo='') }}</p>{% endif %}
+<h2>{{ t('pw_sic_verifica_titolo') }}</h2>
+<form class="carta" method="post" action="/server/{{ guild.id }}/sicurezza/verifica" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>{{ t('pw_sic_ruoli_extra', massimo=max_extra_verifica) }} {{ multipla('ruoli_extra', t('pw_sic_ruoli_extra', massimo=max_extra_verifica), ruoli, ruoli_extra, '@') }}</label>
+  <p class="tenue">{{ t('pw_sic_cieca_aiuto') }}{% if cieca_attiva %} {{ t('pw_sic_cieca_attiva') }}{% endif %}</p>
+  <label>{{ t('pw_sic_cieca_ore') }} <input type="number" name="sospendi_ore" min="0" max="720" value="0"></label>
+  <p><label><input type="checkbox" name="cambia_cieca" value="1"> {{ t('pw_sic_cieca_applica') }}</label></p>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+<h2>{{ t('pw_sic_trappola_titolo') }}</h2>
+{% if not trappola_pronta %}<p class="tenue">{{ t('pw_sic_trappola_manca') }}</p>{% endif %}
+<form class="carta" method="post" action="/server/{{ guild.id }}/sicurezza/trappola" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>{{ t('pw_sic_staff') }} {{ multipla('ruoli_staff', t('pw_sic_staff'), ruoli, ruoli_staff, '@') }}</label>
+  <label>{{ t('pw_sic_canali_extra', massimo=max_canali) }} {{ multipla('canali_extra', t('pw_sic_canali_extra', massimo=max_canali), canali, canali_extra, '#') }}</label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+{% endblock %}

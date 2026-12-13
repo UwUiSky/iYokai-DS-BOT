@@ -46,6 +46,8 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 | Backup: modalità di ripristino e DM automatico ai nuovi membri | `POST /server/{id}/join/modo` | `backup_ripristino_modo.imposta_modo` |
 | Moderazione: DM per azione, aspetto dei casi | `POST /server/{id}/moderazione` | `moderation_opzioni.imposta_dm`, `moderation_aspetto.imposta_aspetto` |
 | AutoMod: emergenza (blocco per menzioni, panico), parole di base, nomi, proprie e lecite | `POST /server/{id}/automod/emergenza`, `/parole`, `/voce` | `automod_emergenza.imposta_config`, `automod_parole_opzioni.imposta_base`, `imposta_nick`, `imposta_pulizia_nomi`, `aggiungi_voce`, `rimuovi_voce` |
+| Politica dei comandi: comandi spenti, canali, ruoli e utenti ignorati, ruoli richiesti (selezione multipla con tetto 250) | `POST /server/{id}/politica/elenchi`, `/comando`, `/richiesto` | `command_policy.modifica_elenco`, `modifica_ruolo_richiesto` |
+| Sicurezza: ruoli extra e modalità cieca della verifica, ruoli staff e canali in più della Spam Trap | `POST /server/{id}/sicurezza/verifica`, `/trappola` | `verify_opzioni.imposta_ruoli_extra`, `imposta_sospensione`, `security_access.modifica_ruoli_staff`, `SpamTrapCog.imposta_canali_extra` |
 | Backup, vocali, statistiche, classifica, avvisi, benvenuto, embed, join | `web_panel_*.py` | le funzioni dei rispettivi servizi |
 
 ## 3. Funzioni `imposta_*` coperte perché scrivono solo chiavi già nelle schede
@@ -74,16 +76,6 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 
 ### 4.1 Chiavi dei server senza pannello
 
-- `policy_canali_no`
-- `policy_canali_ok`
-- `policy_comandi_off`
-- `policy_ignora_ruoli`
-- `policy_ignora_utenti`
-- `policy_ruoli_richiesti`
-- `spam_trap_canali_extra`
-- `spam_trap_staff_role_ids`
-- `verify_extra_role_ids`
-- `verify_sospesa_fino`
 
 ### 4.2 Funzioni `imposta_*` senza rotta
 

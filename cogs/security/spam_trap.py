@@ -82,7 +82,7 @@ from core.invite_tracker import invite_tracker
 from core.premium import PremiumModule, registry, requires_module
 from core.repositories.moderation_repo import ModerationCase, moderation_repo
 from core.repositories.spam_trap_repo import spam_trap_repo
-from core.security_access import SETTING_STAFF_ROLES, is_staff_exempt, premium_sbloccato
+from core.security_access import SETTING_STAFF_ROLES, is_staff_exempt, modifica_ruoli_staff, premium_sbloccato
 from core.permissions import can_moderate
 from cogs.moderation._shared import actor_from_member, delete_dm, motivo_immune, try_dm_message
 from core.spam_trap_logic import (
@@ -547,7 +547,7 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
     # ================================================================
     # Setup
     # ================================================================
-    async def _canali_extra(
+    async def imposta_canali_extra(
         self, guild, trap_channel, log_channel, da_aggiungere, da_togliere, chi: int, lingua: str = "it"
     ) -> str:
         """SIC-039: aggiunge o toglie un canale trappola in più. Il testo da accodare alla risposta."""
@@ -680,21 +680,16 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
                 guild.id,
             )
 
-        ruoli_staff = await self._staff_role_ids(guild.id)
-        if staff_role_add is not None and staff_role_add.id not in ruoli_staff:
-            ruoli_staff.append(staff_role_add.id)
-        if staff_role_remove is not None and staff_role_remove.id in ruoli_staff:
-            ruoli_staff.remove(staff_role_remove.id)
-        if staff_role_add is not None or staff_role_remove is not None:
-            await db.set_guild_setting(
-                guild.id, SETTING_STAFF_ROLES, ruoli_staff, changed_by=interaction.user.id
-            )
+        await modifica_ruoli_staff(
+            guild.id, aggiungi=staff_role_add.id if staff_role_add is not None else None,
+            togli=staff_role_remove.id if staff_role_remove is not None else None, changed_by=interaction.user.id,
+        )
 
         if punizione is not None:
             await db.set_guild_setting(
                 guild.id, SETTING_PUNIZIONE, punizione.value, changed_by=interaction.user.id
             )
-        extra_note = await self._canali_extra(
+        extra_note = await self.imposta_canali_extra(
             guild, trap_channel, log_channel, canale_extra_aggiungi, canale_extra_togli, interaction.user.id,
             await lingua_interazione(interaction),
         )

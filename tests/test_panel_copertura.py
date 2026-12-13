@@ -39,6 +39,16 @@ CHIAVI_DI_UNA_PAGINA_PROPRIA = {
     "ticket_support_role_ids": "aggiungi_ruolo_supporto",
     "backup_restore_mode": "imposta_modo",
     "mod_dm_spenti": "imposta_dm",
+    "verify_extra_role_ids": "imposta_ruoli_extra",
+    "verify_sospesa_fino": "imposta_sospensione",
+    "spam_trap_staff_role_ids": "modifica_ruoli_staff",
+    "spam_trap_canali_extra": "imposta_canali_extra",
+    "policy_comandi_off": "modifica_elenco",
+    "policy_canali_ok": "modifica_elenco",
+    "policy_canali_no": "modifica_elenco",
+    "policy_ignora_ruoli": "modifica_elenco",
+    "policy_ignora_utenti": "modifica_elenco",
+    "policy_ruoli_richiesti": "modifica_ruolo_richiesto",
     "automod_emergenza": "imposta_config",
     "automod_parole_proprie": "aggiungi_voce",
     "automod_parole_lecite": "aggiungi_voce",
@@ -62,16 +72,6 @@ ESCLUSE_DI_STATO = frozenset({
 })
 
 KNOWN_SENZA_PANNELLO_CHIAVI = frozenset({
-    "policy_canali_no",
-    "policy_canali_ok",
-    "policy_comandi_off",
-    "policy_ignora_ruoli",
-    "policy_ignora_utenti",
-    "policy_ruoli_richiesti",
-    "spam_trap_canali_extra",
-    "spam_trap_staff_role_ids",
-    "verify_extra_role_ids",
-    "verify_sospesa_fino",
 })
 # Funzioni `imposta_*` senza rotta, che scrivono solo chiavi già nelle schede: funzione -> una di quelle chiavi.
 FUNZIONI_CHE_SCRIVONO_CHIAVI_COPERTE = {

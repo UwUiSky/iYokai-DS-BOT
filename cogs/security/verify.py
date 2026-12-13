@@ -81,7 +81,9 @@ from core.premium import PremiumModule, registry
 from core.repositories.blacklist_repo import blacklist_repo
 from core.repositories.verify_repo import verify_repo
 from cogs.moderation._shared import ensure_module_enabled
+from core import verify_opzioni
 from core.role_safety import check_role_assignable
+from core.verify_opzioni import MAX_RUOLI_EXTRA, SETTING_RUOLI_EXTRA, SETTING_SOSPESA_FINO
 from core.ui_base import BaseModal, BaseView
 from core.scheduler import in_seconds, scheduler
 from core.security_quarantine import ruolo_quarantena
@@ -109,7 +111,6 @@ MODULE_VERIFY = "verify"
 
 # Impostazioni dei ruoli extra (guild_config.settings).
 SETTING_RUOLO_NON_VERIFICATO = "verify_unverified_role_id"
-SETTING_RUOLI_EXTRA = "verify_extra_role_ids"
 SETTING_LOG_COMPATTO = "verify_log_compatto"  # VER-029: True = una riga, False = scheda completa
 SETTING_DM_INGRESSO = "verify_dm_ingresso"  # VER-007: all'ingresso un DM col link personale
 SETTING_TESTO_PAGINA = "verify_testo_pagina"  # VER-006: testo del server sulla pagina web di verifica
@@ -123,8 +124,6 @@ SETTING_AZIONE_SCADENZA = "verify_azione_scadenza"  # VER-011: kick | ban
 SETTING_AZIONE_FALLITA = "verify_azione_fallita"  # VER-012: niente | quarantena | kick | ban
 SETTING_SOLO_SOSPETTI = "verify_solo_sospetti"  # VER-013
 SETTING_AZIONE_ETA = "verify_azione_eta"  # VER-019: attendi | kick
-SETTING_SOSPESA_FINO = "verify_sospesa_fino"  # VER-020: epoch di fine della modalità cieca (0 = spenta)
-MAX_RUOLI_EXTRA = 3
 
 VERIFY_PROMEMORIA = "verify_promemoria"
 VERIFY_SCADENZA = "verify_scadenza"
@@ -1145,26 +1144,24 @@ class VerifyCog(CogConGruppi, commands.Cog):
             await db.set_guild_setting(guild.id, SETTING_LOG_COMPATTO, log_compatto, changed_by=interaction.user.id)
         if azzera:
             await db.set_guild_setting(guild.id, SETTING_RUOLO_NON_VERIFICATO, None)
-            await db.set_guild_setting(guild.id, SETTING_RUOLI_EXTRA, None)
+            await verify_opzioni.imposta_ruoli_extra(guild, [], None, None)
             await db.set_guild_setting(guild.id, SETTING_RUOLO_AVVISO_ALT, None)
             await db.set_guild_setting(guild.id, SETTING_TESTO_PAGINA, None)
             await interaction.response.send_message(await testo_per(interaction, "verify_ruoli_extra_della_verifica_tolti"), ephemeral=True)
             return
         extra = [r for r in (extra_1, extra_2, extra_3) if r is not None]
-        for ruolo in ([non_verificato] if non_verificato else []) + extra:
-            motivo = check_role_assignable(guild, ruolo, interaction.user, self_service=True)
-            if motivo is not None:
-                await interaction.response.send_message(f"{ruolo.mention}: {motivo}", ephemeral=True)
-                return
+        motivo = verify_opzioni.motivo_ruolo_non_assegnabile(
+            guild, ([non_verificato] if non_verificato else []) + extra, interaction.user, await lingua_interazione(interaction)
+        )
+        if motivo is not None:
+            await interaction.response.send_message(motivo, ephemeral=True)
+            return
         if non_verificato is not None:
             await db.set_guild_setting(
                 guild.id, SETTING_RUOLO_NON_VERIFICATO, non_verificato.id, changed_by=interaction.user.id
             )
         if extra:
-            await db.set_guild_setting(
-                guild.id, SETTING_RUOLI_EXTRA, [r.id for r in extra][:MAX_RUOLI_EXTRA],
-                changed_by=interaction.user.id,
-            )
+            await verify_opzioni.imposta_ruoli_extra(guild, extra, interaction.user, interaction.user.id, await lingua_interazione(interaction))
         await interaction.response.send_message(await testo_per(interaction, "verify_opzioni_della_verifica_salvate"), ephemeral=True)
 
     @comando_di_gruppo(
@@ -1222,11 +1219,11 @@ class VerifyCog(CogConGruppi, commands.Cog):
             (SETTING_SOLO_SOSPETTI, solo_sospetti),
             (SETTING_AZIONE_ETA, azione_eta.value if azione_eta else None),
             (SETTING_DM_INGRESSO, dm_ingresso),
-            (SETTING_SOSPESA_FINO, None if sospendi_ore is None else (
-                int(time.time()) + sospendi_ore * 3600 if sospendi_ore else 0)),
         ):
             if valore is not None:
                 await db.set_guild_setting(gid, chiave, valore, changed_by=chi)
+        if sospendi_ore is not None:
+            await verify_opzioni.imposta_sospensione(gid, sospendi_ore, chi)
         promemoria = await db.get_guild_setting(gid, SETTING_PROMEMORIA_MINUTI, 0) or 0
         scadenza = await db.get_guild_setting(gid, SETTING_SCADENZA_MINUTI, 0) or 0
         lingua = await lingua_interazione(interaction)
