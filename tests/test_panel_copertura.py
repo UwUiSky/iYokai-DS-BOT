@@ -69,9 +69,13 @@ ESCLUSE_PERSONALI = frozenset({
 ESCLUSE_DI_STATO = frozenset({
     "eventi_repo.imposta_messaggio", "eventi_repo.imposta_evento_discord", "sondaggi_repo.imposta_messaggio", "sondaggi_nativi_repo.imposta_messaggio",
     "reputazione_repo.imposta_punti", "iyokai_ac_servizio.imposta_stato",
+    # Copie in memoria di una scelta già scritta dal punto unico, e un riempimento automatico dei dettagli di un brano: non sono impostazioni.
+    "music_paese_logic.imposta_paese_globale", "music_sources.imposta_override", "music_settings_logic.imposta_parole_globali",
+    "music_cartella_repo.imposta_dettagli",
 })
 
 KNOWN_SENZA_PANNELLO_CHIAVI = frozenset({
+    "verify_condividi_nome",
 })
 # Funzioni `imposta_*` senza rotta, che scrivono solo chiavi già nelle schede: funzione -> una di quelle chiavi.
 FUNZIONI_CHE_SCRIVONO_CHIAVI_COPERTE = {
@@ -97,11 +101,15 @@ FUNZIONI_CHE_SCRIVONO_CHIAVI_COPERTE = {
 COPERTE_DA_UNA_FUNZIONE_DEL_PANNELLO = {
     "custom_command_repo.imposta_gruppo": "imposta_gruppo_tag",
     "ai_servizio.imposta_scelte_owner": "applica_scelte_ai",
+    "music_owner_repo.imposta_fonte": "applica_musica_owner",
+    "ruoli_extra_repo.imposta_gruppo": "imposta_gruppo_menu",
+    "ruoli_extra_repo.imposta_colori": "imposta_colori_menu",
 }
 
 KNOWN_SENZA_PANNELLO_FUNZIONI = frozenset({
     "ai_ticket_repo.imposta_prima_risposta",
     "ai_ticket_repo.imposta_riassunto",
+    "ai_voce_repo.imposta_evento",
     "alert_gestione_repo.imposta_modello",
     "auto_repo.imposta_foto",
     "automod_regole_service.imposta_azioni_filtro",
@@ -115,18 +123,11 @@ KNOWN_SENZA_PANNELLO_FUNZIONI = frozenset({
     "messaggi_auto_repo.imposta_citazioni",
     "modmail_repo.imposta_categoria",
     "mondo_repo.imposta_eventi",
-    "music_cartella_repo.imposta_dettagli",
-    "music_owner_repo.imposta_fonte",
-    "music_paese_logic.imposta_paese_globale",
-    "music_settings_logic.imposta_parole_globali",
-    "music_sources.imposta_override",
     "negozio_repo.imposta_a_rotazione",
     "negozio_repo.imposta_rotazione",
     "nsfw_servizio.imposta_attivo",
     "nsfw_servizio.imposta_autopost",
     "odio_libreria_repo.imposta_stato",
-    "ruoli_extra_repo.imposta_colori",
-    "ruoli_extra_repo.imposta_gruppo",
     "ruoli_extra_repo.imposta_immagine_menu",
     "saved_embed_repo.imposta_colore",
     "shop_repo.imposta_azione",

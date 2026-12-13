@@ -61,7 +61,7 @@ _VOCI: dict[str, tuple[str, ...]] = {
         "GET /premium", "POST /premium/patreon/collega", "POST /premium/patreon/scollega", "POST /premium/patreon/sposta",
     ),
     PROPRIETARIO: (
-        "GET /proprietario", "POST /proprietario/ai", "POST /proprietario/premium", "POST /proprietario/desktop-licenza", "POST /proprietario/livello", "POST /proprietario/ai-modello", "GET /proprietario/storico-vpn",
+        "GET /proprietario", "POST /proprietario/ai", "POST /proprietario/premium", "POST /proprietario/desktop-licenza", "POST /proprietario/livello", "POST /proprietario/ai-modello", "POST /proprietario/musica", "GET /proprietario/storico-vpn",
         "GET /proprietario/modelli", "GET /proprietario/modelli/{modello}",
         "POST /proprietario/modelli/{modello}/decidi", "POST /proprietario/modelli/{modello}/modifica",
     ),
@@ -97,6 +97,7 @@ _VOCI: dict[str, tuple[str, ...]] = {
             ("GET", "/join"), ("POST", "/join"), ("POST", "/join/modo"),
             ("GET", "/statistiche"), ("POST", "/statistiche"), ("GET", "/classifica"), ("POST", "/classifica"),
             ("GET", "/api"), ("POST", "/api"), ("GET", "/tornei"), ("POST", "/tornei"), ("GET", "/risposte"), ("POST", "/risposte"), ("GET", "/moderazione"), ("POST", "/moderazione"),
+            ("GET", "/menu-ruoli"), ("POST", "/menu-ruoli"),
             ("GET", "/tag-gruppi"), ("POST", "/tag-gruppi"),
             ("GET", "/log-personalizzati"), ("POST", "/log-personalizzati"),
             ("GET", "/alias"), ("POST", "/alias/aggiungi"), ("POST", "/alias/togli"), ("POST", "/alias/prefisso"),
@@ -150,6 +151,7 @@ GRUPPO_PER_AREA = {
     "sicurezza": "admin-sicurezza",
     "log-personalizzati": "admin-log",
     "tag-gruppi": "admin-messaggi-tag",
+    "menu-ruoli": "admin-ruoli-menu",
 }
 # Modulo (pagina /server/<id>/modulo/<nome>) -> gruppo di comandi.
 GRUPPO_PER_MODULO = {

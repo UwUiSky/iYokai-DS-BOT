@@ -625,6 +625,7 @@ async def stato_proprietario(bot) -> dict:
         "alpha": bool(config.PREMIUM_ALPHA_UNLOCK_ALL),
         "ai_fornitori": [f.nome for f in servizio_ai().motore.fornitori],
         "ai_manutenzione": await ai_repo.manutenzione(),
+        "fonti_musica": [(n, f.etichetta) for n, f in __import__("core.music_sources", fromlist=["FONTI"]).FONTI.items()],
         "funzioni": livelli_delle_funzioni(),
         "livelli": [(livello, ETICHETTE[livello]) for livello in LIVELLI],
     }
@@ -681,6 +682,27 @@ async def applica_scelte_ai(
     from core.ai_servizio import imposta_scelte_owner
 
     return await imposta_scelte_owner(fornitore, modello, fascia, tipi, tetto_token, user_id, togli_tetto=togli_tetto) is None
+
+
+async def applica_musica_owner(user_id: int, cosa: str, valore: str, extra: str) -> bool:
+    """Scelte globali sulla musica (stesso punto di `/owner-radio sorgente|blocca-parola|paese`). False se il valore non va."""
+    if not e_proprietario(user_id):
+        raise PermissionError("solo il proprietario del bot")
+    from core import music_owner_servizio as servizio
+    from core.i18n import ErroreTesto
+
+    try:
+        if cosa == "fonte":
+            await servizio.imposta_stato_fonte(valore, extra, user_id)
+        elif cosa == "parola":
+            await servizio.cambia_parola(extra, valore, user_id)
+        elif cosa == "paese":
+            await servizio.imposta_paese(valore, user_id)
+        else:
+            return False
+    except ErroreTesto:
+        return False
+    return True
 
 
 async def applica_licenza_desktop(azione: str, user_id: int, da: int, motivo: str | None = None, numero: int | None = None, piano: str | None = None) -> dict:

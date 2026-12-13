@@ -23,7 +23,8 @@ from discord.ext import commands
 from core import music_sources as fonti_musicali
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.config import config
-from core.i18n import testo_per
+from core import music_owner_servizio as servizio
+from core.i18n import ErroreTesto, testo_per
 from core.music_generi_logic import GENERE_MAX, LINK_MAX, TITOLO_MAX, genere_valido, link_valido, titolo_valido
 from core.music_logic import EMBED_DESCRIPTION_LIMIT, truncate_title
 from core.music_owner_logic import (
@@ -31,7 +32,6 @@ from core.music_owner_logic import (
     MAX_PAROLE_GLOBALI,
     PAUSA_RICONNETTI,
     coda_del_file,
-    parola_globale_valida,
     riga_nodo,
     ripulisci_log,
 )
@@ -161,14 +161,11 @@ class MusicOwnerCog(CogConGruppi, commands.Cog):
     async def sorgente(self, interaction: discord.Interaction, fonte: str, stato: str) -> None:
         if not await self._solo_owner(interaction):  # MUS-011
             return
-        if fonte not in fonti_musicali.FONTI:
-            await interaction.response.send_message(await testo_per(interaction, "music_owner_fonte_ignota"), ephemeral=True)
+        try:
+            await servizio.imposta_stato_fonte(fonte, stato, interaction.user.id)
+        except ErroreTesto as errore:
+            await interaction.response.send_message(await testo_per(interaction, errore.chiave), ephemeral=True)
             return
-        if stato == "predefinito":
-            await music_owner_repo.togli_override(fonte)
-        else:
-            await music_owner_repo.imposta_fonte(fonte, stato == "acceso", interaction.user.id)
-        fonti_musicali.imposta_override(await music_owner_repo.override_fonti())
         etichetta = fonti_musicali.FONTI[fonte].etichetta
         await interaction.response.send_message(
             await testo_per(interaction, "music_owner_fonte_cambiata", fonte=etichetta, stato=stato), ephemeral=True
@@ -190,16 +187,11 @@ class MusicOwnerCog(CogConGruppi, commands.Cog):
                 ephemeral=True, allowed_mentions=discord.AllowedMentions.none(),
             )
             return
-        pulita = parola_globale_valida(parola)
-        if pulita is None:
-            await interaction.response.send_message(await testo_per(interaction, "music_owner_parola_non_valida"), ephemeral=True)
+        try:
+            esito, pulita = await servizio.cambia_parola(azione, parola, interaction.user.id)
+        except ErroreTesto as errore:
+            await interaction.response.send_message(await testo_per(interaction, errore.chiave), ephemeral=True)
             return
-        pulita = pulita.lower()
-        if azione == "togli":
-            esito = "tolta" if await music_owner_repo.togli_parola(pulita) else "manca"
-        else:
-            esito = await music_owner_repo.aggiungi_parola(pulita, interaction.user.id)
-        imposta_parole_globali(await music_owner_repo.parole())
         await interaction.response.send_message(
             await testo_per(interaction, f"music_owner_parola_{esito}", parola=pulita, v1=MAX_PAROLE_GLOBALI),
             ephemeral=True, allowed_mentions=discord.AllowedMentions.none(),

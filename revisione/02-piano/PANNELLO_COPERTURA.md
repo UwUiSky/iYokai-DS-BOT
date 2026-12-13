@@ -25,7 +25,7 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 | `spam_trap` | `spam_trap_punizione` |
 | `suggestions` | `suggestions_channel_id`, `suggestions_decided_channel_id` |
 | `tickets` | `ticket_support_role_id`, `ticket_max_per_utente` |
-| `verify` | `verify_unverified_role_id`, `verify_captcha_tipo`, `verify_log_compatto`, `verify_promemoria_minuti`, `verify_scadenza_minuti`, `verify_azione_scadenza`, `verify_azione_fallita`, `verify_solo_sospetti`, `verify_azione_eta`, `verify_blocca_vpn`, `verify_paesi`, `verify_paesi_soglia`, `verify_paesi_minuti`, `verify_paesi_canale_id`, `verify_alt_ruolo_id`, `verify_captcha_lunghezza`, `verify_captcha_misura`, `verify_captcha_colore`, `verify_condividi_nome`, `verify_dm_ingresso`, `verify_testo_pagina` |
+| `verify` | `verify_unverified_role_id`, `verify_captcha_tipo`, `verify_log_compatto`, `verify_promemoria_minuti`, `verify_scadenza_minuti`, `verify_azione_scadenza`, `verify_azione_fallita`, `verify_solo_sospetti`, `verify_azione_eta`, `verify_blocca_vpn`, `verify_paesi`, `verify_paesi_soglia`, `verify_paesi_minuti`, `verify_paesi_canale_id`, `verify_alt_ruolo_id`, `verify_captcha_lunghezza`, `verify_captcha_misura`, `verify_captcha_colore`, `verify_dm_ingresso`, `verify_testo_pagina` |
 | `voice_temp` | `voicetemp_scorta` |
 
 ## 2. Pagine proprie (stesso punto unico del comando)
@@ -52,6 +52,8 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 | Log personalizzati: canale e testo per evento, forum delle viste | `POST /server/{id}/log-personalizzati` | `log_personalizza_servizio.imposta_rotta`, `imposta_formato`, `imposta_forum` |
 | Gruppi di tag (canale e ruolo) | `POST /server/{id}/tag-gruppi` | `tag_gruppi_servizio.imposta_gruppo_tag`, `togli_gruppo_tag` |
 | Modello e tetto dei fornitori AI (proprietario) | `POST /proprietario/ai-modello` | `ai_servizio.imposta_scelte_owner` |
+| Musica del proprietario: fonti, parole vietate, paese | `POST /proprietario/musica` | `music_owner_servizio.imposta_stato_fonte`, `cambia_parola`, `imposta_paese` |
+| Menu dei ruoli: gruppo e tavolozza dei colori | `POST /server/{id}/menu-ruoli` | `ruoli_menu_servizio.imposta_gruppo_menu`, `imposta_colori_menu` |
 | Backup, vocali, statistiche, classifica, avvisi, benvenuto, embed, join | `web_panel_*.py` | le funzioni dei rispettivi servizi |
 
 ## 3. Funzioni `imposta_*` coperte perché scrivono solo chiavi già nelle schede
@@ -80,9 +82,11 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 
 ### 4.1 Chiavi dei server senza pannello
 
+- `verify_condividi_nome`
 
 ### 4.2 Funzioni `imposta_*` senza rotta
 
+- `ai_voce_repo.imposta_evento` — AI
 - `iyokai_ac_servizio.imposta_documento` — AI
 - `automod_regole_service.imposta_azioni_filtro` — AutoMod
 - `odio_libreria_repo.imposta_stato` — AutoMod
@@ -101,16 +105,9 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 - `web_repo.imposta_accorcia` — Link e sito
 - `contenuti_repo.imposta_righe` — Livelli
 - `mondo_repo.imposta_eventi` — Livelli
-- `music_cartella_repo.imposta_dettagli` — Musica
-- `music_owner_repo.imposta_fonte` — Musica
-- `music_paese_logic.imposta_paese_globale` — Musica
-- `music_settings_logic.imposta_parole_globali` — Musica
-- `music_sources.imposta_override` — Musica
 - `nsfw_servizio.imposta_attivo` — NSFW
 - `nsfw_servizio.imposta_autopost` — NSFW
 - `autorisposte_globali_repo.imposta_spente` — Risposte automatiche
-- `ruoli_extra_repo.imposta_colori` — Ruoli extra
-- `ruoli_extra_repo.imposta_gruppo` — Ruoli extra
 - `ruoli_extra_repo.imposta_immagine_menu` — Ruoli extra
 - `immagini_trappola_service.imposta_stato` — Sicurezza
 - `lockdown_repo.imposta_gruppo` — Sicurezza
@@ -146,6 +143,10 @@ Di stato: riferimenti o passaggi di stato su una cosa precisa (id del messaggio 
 - `eventi_repo.imposta_evento_discord`
 - `eventi_repo.imposta_messaggio`
 - `iyokai_ac_servizio.imposta_stato`
+- `music_cartella_repo.imposta_dettagli`
+- `music_paese_logic.imposta_paese_globale`
+- `music_settings_logic.imposta_parole_globali`
+- `music_sources.imposta_override`
 - `reputazione_repo.imposta_punti`
 - `sondaggi_nativi_repo.imposta_messaggio`
 - `sondaggi_repo.imposta_messaggio`

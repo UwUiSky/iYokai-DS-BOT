@@ -19,7 +19,8 @@ from discord.ext import commands
 from core.allegati_cancello import leggi_allegato
 from core.moderation_shadowban import add_roles_se_libero
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
-from core.i18n import lingua_interazione, t, testo_per
+from core import ruoli_menu_servizio
+from core.i18n import ErroreTesto, lingua_interazione, t, testo_per
 from core.testo_con_chiave import in_lingua
 from core.repositories.role_menu_repo import role_menu_repo
 from core.repositories.ruoli_extra_repo import RuoliExtraRepository
@@ -312,16 +313,10 @@ class RuoliExtraCog(CogConGruppi, commands.Cog):
     )
     @app_commands.describe(menu_id="ID del menu", nome="Nome del gruppo (vuoto: il menu esce dal gruppo)")
     async def gruppo(self, interaction: discord.Interaction, menu_id: int, nome: app_commands.Range[str, 0, 40] = "") -> None:
-        menu = await _menu_del_server(interaction, menu_id)
-        if menu is None:
-            return
-        pulito = pulisci_nome_gruppo(nome) if nome.strip() else None
-        if nome.strip() and pulito is None:
-            await interaction.response.send_message(await testo_per(interaction, "ruoli_extra_gruppo_nome_non_valido"), ephemeral=True)
-            return
-        rifiuto = await _repo().imposta_gruppo(menu_id, interaction.guild.id, pulito)
-        if rifiuto is not None:
-            await interaction.response.send_message(in_lingua(rifiuto, await lingua_interazione(interaction)), ephemeral=True)
+        try:
+            pulito = await ruoli_menu_servizio.imposta_gruppo_menu(interaction.guild.id, menu_id, nome)
+        except ErroreTesto as errore:
+            await interaction.response.send_message(await testo_per(interaction, errore.chiave, **errore.valori), ephemeral=True)
             return
         chiave = "ruoli_extra_gruppo_impostato" if pulito else "ruoli_extra_gruppo_tolto"
         await interaction.response.send_message(
@@ -407,13 +402,11 @@ class RuoliExtraCog(CogConGruppi, commands.Cog):
     )
     @app_commands.describe(menu_id="ID del menu (comportamento unique)", attivo="Sì: è la tavolozza; no: non lo è più")
     async def colori(self, interaction: discord.Interaction, menu_id: int, attivo: bool = True) -> None:
-        menu = await _menu_del_server(interaction, menu_id)
-        if menu is None:
+        try:
+            await ruoli_menu_servizio.imposta_colori_menu(interaction.guild.id, menu_id, attivo)
+        except ErroreTesto as errore:
+            await interaction.response.send_message(await testo_per(interaction, errore.chiave), ephemeral=True)
             return
-        if attivo and menu.behavior != "unique":
-            await interaction.response.send_message(await testo_per(interaction, "ruoli_extra_colori_serve_unique"), ephemeral=True)
-            return
-        await _repo().imposta_colori(menu_id, interaction.guild.id, attivo)
         chiave = "ruoli_extra_colori_on" if attivo else "ruoli_extra_colori_off"
         await interaction.response.send_message(await testo_per(interaction, chiave, id=menu_id), ephemeral=True)
 
