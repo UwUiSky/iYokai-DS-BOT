@@ -123,6 +123,8 @@ void IyacElencoLibera(IYAC_ELENCO *e)
     if (e->dev != NULL) HeapFree(heap, 0, e->dev);
     if (e->ven != NULL) HeapFree(heap, 0, e->ven);
     if (e->drv != NULL) HeapFree(heap, 0, e->drv);
+    if (e->inp != NULL) HeapFree(heap, 0, e->inp);
+    if (e->inc != NULL) HeapFree(heap, 0, e->inc);
     ZeroMemory(e, sizeof(*e));
 }
 
@@ -186,6 +188,23 @@ static BOOL IyacElencoRiga(IYAC_ELENCO *e, const char *line, size_t len, BOOL *h
         e->nDrv++;
         return TRUE;
     }
+    if (fieldLen[0] == 3 && memcmp(field[0], "inp", 3) == 0) {
+        IYAC_DEV_ENTRY *d;
+        if (n != 4 || e->nInp >= IYAC_ELENCO_MAX_INP) return FALSE;
+        d = &e->inp[e->nInp];
+        if (!IyacHex16(field[1], fieldLen[1], &d->ven) || !IyacHex16(field[2], fieldLen[2], &d->dev) ||
+            !IyacLabel(field[3], fieldLen[3], d->label)) return FALSE;
+        e->nInp++;
+        return TRUE;
+    }
+    if (fieldLen[0] == 3 && memcmp(field[0], "inc", 3) == 0) {
+        IYAC_VEN_ENTRY *v;
+        if (n != 3 || e->nInc >= IYAC_ELENCO_MAX_INC) return FALSE;
+        v = &e->inc[e->nInc];
+        if (!IyacHex16(field[1], fieldLen[1], &v->ven) || !IyacLabel(field[2], fieldLen[2], v->label)) return FALSE;
+        e->nInc++;
+        return TRUE;
+    }
     return FALSE;
 }
 
@@ -246,7 +265,9 @@ IYAC_ELENCO_STATO IyacElencoCarica(IYAC_ELENCO *e, const BYTE *data, size_t len)
     e->dev = (IYAC_DEV_ENTRY *)HeapAlloc(heap, HEAP_ZERO_MEMORY, sizeof(IYAC_DEV_ENTRY) * IYAC_ELENCO_MAX_DEV);
     e->ven = (IYAC_VEN_ENTRY *)HeapAlloc(heap, HEAP_ZERO_MEMORY, sizeof(IYAC_VEN_ENTRY) * IYAC_ELENCO_MAX_VEN);
     e->drv = (IYAC_DRV_ENTRY *)HeapAlloc(heap, HEAP_ZERO_MEMORY, sizeof(IYAC_DRV_ENTRY) * IYAC_ELENCO_MAX_DRV);
-    if (e->dev == NULL || e->ven == NULL || e->drv == NULL) {
+    e->inp = (IYAC_DEV_ENTRY *)HeapAlloc(heap, HEAP_ZERO_MEMORY, sizeof(IYAC_DEV_ENTRY) * IYAC_ELENCO_MAX_INP);
+    e->inc = (IYAC_VEN_ENTRY *)HeapAlloc(heap, HEAP_ZERO_MEMORY, sizeof(IYAC_VEN_ENTRY) * IYAC_ELENCO_MAX_INC);
+    if (e->dev == NULL || e->ven == NULL || e->drv == NULL || e->inp == NULL || e->inc == NULL) {
         BYTE keep[32];
         CopyMemory(keep, e->sha256, 32);
         IyacElencoLibera(e);

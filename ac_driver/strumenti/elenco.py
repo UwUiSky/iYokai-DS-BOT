@@ -31,6 +31,8 @@ MAX_RIGA = 200
 MAX_DEV = 2048
 MAX_VEN = 256
 MAX_DRV = 4096
+MAX_INP = 1024  # dispositivi di input noti (VID:PID USB), AC6
+MAX_INC = 128   # chip programmabili che possono fingere un mouse (VID USB), AC6
 _ETICHETTA = re.compile(r"[a-z0-9_-]{1,32}")
 _HEX4 = re.compile(r"[0-9A-Fa-f]{4}")
 _HEX64 = re.compile(r"[0-9A-Fa-f]{64}")
@@ -43,6 +45,8 @@ class Elenco:
     dev: list[tuple[int, int, str]] = field(default_factory=list)
     ven: list[tuple[int, str]] = field(default_factory=list)
     drv: list[tuple[bytes, str]] = field(default_factory=list)
+    inp: list[tuple[int, int, str]] = field(default_factory=list)
+    inc: list[tuple[int, str]] = field(default_factory=list)
 
 
 def _controlla_riga(riga: str, elenco: Elenco) -> None:
@@ -75,6 +79,18 @@ def _controlla_riga(riga: str, elenco: Elenco) -> None:
         if not (_HEX64.fullmatch(campi[1]) and _ETICHETTA.fullmatch(campi[2])):
             raise ValueError("drv non valido")
         elenco.drv.append((bytes.fromhex(campi[1]), campi[2]))
+    elif tipo == "inp":
+        if len(campi) != 4 or len(elenco.inp) >= MAX_INP:
+            raise ValueError("inp non valido")
+        if not (_HEX4.fullmatch(campi[1]) and _HEX4.fullmatch(campi[2]) and _ETICHETTA.fullmatch(campi[3])):
+            raise ValueError("inp non valido")
+        elenco.inp.append((int(campi[1], 16), int(campi[2], 16), campi[3]))
+    elif tipo == "inc":
+        if len(campi) != 3 or len(elenco.inc) >= MAX_INC:
+            raise ValueError("inc non valido")
+        if not (_HEX4.fullmatch(campi[1]) and _ETICHETTA.fullmatch(campi[2])):
+            raise ValueError("inc non valido")
+        elenco.inc.append((int(campi[1], 16), campi[2]))
     else:
         raise ValueError("tipo di riga sconosciuto")
 
@@ -185,7 +201,7 @@ def _comando_firma(args: argparse.Namespace) -> int:
 
 def _comando_verifica(args: argparse.Namespace) -> int:
     elenco = verifica(Path(args.elenco).read_bytes(), bytes.fromhex(args.pubblica))
-    print(f"ok: data {elenco.data}, dev {len(elenco.dev)}, ven {len(elenco.ven)}, drv {len(elenco.drv)}")
+    print(f"ok: data {elenco.data}, dev {len(elenco.dev)}, ven {len(elenco.ven)}, drv {len(elenco.drv)}, inp {len(elenco.inp)}, inc {len(elenco.inc)}")
     return 0
 
 
