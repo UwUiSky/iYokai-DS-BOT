@@ -44,7 +44,7 @@ async def test_salva_le_opzioni_dalle_funzioni_dei_comandi(ambiente):
         assert (s.questionario, s.standard_attive, s.sollecito_minuti, s.ruolo_escalation) == ("Com'è andata?", True, 30, R_ALTRO)
         assert await ai_ticket_repo.prima_risposta_attiva(GUILD, p.id) and await ai_ticket_repo.riassunto_attivo(GUILD, p.id)
         for cambio, codice in (
-            ({"chiusura": "3"}, "ticket_form_chiusura_auto"), ({"sollecito": "5000"}, "non_valido"), ({"colore": "viola"}, "non_valido"),
+            ({"chiusura": "3"}, "ticket_form_chiusura_auto"), ({"sollecito": "5000"}, "non_valido"), ({"colore": "viola"}, "non_valido"), ({"ruolo": "999"}, "non_valido"),
             ({"embed": "nonesiste"}, "tickets_embed_non_trovato"), ({"ruolo": str(GUILD)}, "risposte_everyone_non_si_puo_chiamare"),
             ({"pannello_id": str(altro.id)}, "tickets_nessun_pannello_chiamato_vedi_admin"),
         ):

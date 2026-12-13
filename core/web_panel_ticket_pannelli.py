@@ -89,7 +89,7 @@ def registra_rotte(app: web.Application, *, pagina, server, scrittura, chiave_ut
         sollecito = _numero(form.get("sollecito"), opzioni.logica.MAX_MINUTI_SOLLECITO)
         ruolo = _numero(form.get("ruolo"), 2**63 - 1) if str(form.get("ruolo", "")).strip() else None
         colore = str(form.get("colore", ""))
-        if panel_id is None or chiusura is None or sollecito is None or colore not in ("", *COLORI):
+        if panel_id is None or chiusura is None or sollecito is None or colore not in ("", *COLORI) or (ruolo and ruolo != guild.id and guild.get_role(ruolo) is None):
             return vai(indietro + "non_valido")
         try:
             panel = await opzioni.pannello_del_server(guild.id, panel_id)
