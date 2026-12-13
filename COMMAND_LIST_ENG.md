@@ -1,8 +1,8 @@
 # Command list (English) — iYokai
 
-Generated automatically by `scripts/generate_command_list.py` on 2026-12-13 01:04 UTC from the REAL command tree. English names and descriptions are the ones Discord shows to users with the client in English (`locales/en-US/comandi.json`); the base names in the code are Italian. Regenerate after every commit that adds, removes or renames a command.
+Generated automatically by `scripts/generate_command_list.py` on 2026-12-13 01:23 UTC from the REAL command tree. English names and descriptions are the ones Discord shows to users with the client in English (`locales/en-US/comandi.json`); the base names in the code are Italian. Regenerate after every commit that adds, removes or renames a command.
 
-**Total: 1234 commands in 62 categories.**
+**Total: 1235 commands in 62 categories.**
 
 ## Admin: AI
 
@@ -662,9 +662,10 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-12-13 01:0
 - **`/admin-tournament open`** — Open the tournament: players can sign up.
 - **`/admin-tournament settings`** — Microphone rule and review days of the recordings.
 - **`/admin-tournament space`** — The server's S3 space for recordings: set, status or remove.
-- **`/admin-tournament variante add`** — Add a program variant valid for the tournament.
-- **`/admin-tournament variante list`** — The program variants valid for the tournament.
-- **`/admin-tournament variante remove`** — Remove a program variant from the tournament.
+- **`/admin-tournament staff`** — Tournament staff channel for anti-cheat notices
+- **`/admin-tournament variant add`** — Add a program variant valid for the tournament.
+- **`/admin-tournament variant list`** — The program variants valid for the tournament.
+- **`/admin-tournament variant remove`** — Remove a program variant from the tournament.
 
 ## Admin: temporary voice
 

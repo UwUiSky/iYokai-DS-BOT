@@ -408,6 +408,17 @@ class TorneiCog(CogConGruppi, commands.Cog):
         testo = "\n".join(_riga_torneo(r, lingua) for r in righe) or t("ac_nessun_torneo", lingua)
         await interaction.response.send_message(testo[:2000], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
+    @comando_di_gruppo("admin-torneo", nome="staff", descrizione="Imposta il canale dello staff del torneo per gli avvisi anti-cheat.")
+    @app_commands.describe(torneo="Il numero del torneo", canale="Il canale (vuoto = toglie)")
+    async def staff_canale(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9],
+                           canale: discord.TextChannel | None = None) -> None:
+        try:
+            await servizio.imposta_canale_staff(torneo, interaction.guild.id, canale.id if canale else None)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        chiave = "ac_staff_impostato" if canale else "ac_staff_tolto"
+        await interaction.response.send_message(await testo_per(interaction, chiave, canale=canale.id if canale else 0), ephemeral=True)
+
     @comando_di_gruppo("admin-torneo", nome="aggiungi", descrizione="Aggiunge una variante del programma valida per il torneo.", sottogruppo=SOTTOGRUPPI["admin-torneo variante"])
     @app_commands.describe(torneo="Il numero del torneo", impronta="L'impronta SHA-256 dei file del programma (64 cifre esadecimali)",
                            ore="Per quante ore vale (di base 168, massimo 720)")

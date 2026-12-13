@@ -2,7 +2,7 @@
 
 Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol real de comandos. Los nombres y las descripciones son los que Discord muestra con el cliente en este idioma. No se edita a mano: se regenera tras cada cambio en los comandos.
 
-**Total: 1234 comandos en 63 grupos.**
+**Total: 1235 comandos en 63 grupos.**
 
 ## admin-ia
 
@@ -652,6 +652,7 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 - **`/admin-torneo crear`** — Crea un torneo (borrador hasta que lo abras).
 - **`/admin-torneo código`** — Genera el código del torneo para dar a los jugadores en el briefing.
 - **`/admin-torneo documento`** — Define EULA, contratos, privacidad o reglas de este torneo.
+- **`/admin-torneo equipo`** — Canal del equipo del torneo para avisos anti-trampas
 - **`/admin-torneo espacio`** — El espacio S3 del servidor para grabaciones: configurar, estado o quitar.
 - **`/admin-torneo lista`** — Todos los torneos del servidor.
 - **`/admin-torneo partida crear`** — Crea una partida con los jugadores esperados.

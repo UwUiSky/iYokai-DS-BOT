@@ -2263,7 +2263,8 @@
   "admin-torneo variante": "大会で有効なプログラムのバリアント",
   "admin-torneo variante aggiungi": "大会で有効なプログラムのバリアントを追加します。",
   "admin-torneo variante elenco": "大会で有効なプログラムのバリアント一覧。",
-  "admin-torneo variante togli": "大会からプログラムのバリアントを削除します。"
+  "admin-torneo variante togli": "大会からプログラムのバリアントを削除します。",
+  "admin-torneo staff": "トーナメントのスタッフチャンネル(アンチチート通知用)"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "ボスが現れる場所",
@@ -4762,7 +4763,9 @@
   "admin-torneo variante aggiungi:ore": "有効な時間数(既定168、最大720)",
   "admin-torneo variante elenco:torneo": "大会番号",
   "admin-torneo variante togli:torneo": "大会番号",
-  "admin-torneo variante togli:impronta": "バリアントのSHA-256指紋(一覧から)"
+  "admin-torneo variante togli:impronta": "バリアントのSHA-256指紋(一覧から)",
+  "admin-torneo staff:torneo": "トーナメント番号",
+  "admin-torneo staff:canale": "チャンネル(空なら解除)"
  },
  "menu": {
   "Apri ticket": "チケットを開く",

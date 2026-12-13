@@ -53,6 +53,7 @@ async def _avviso_nello_storico(bot, esito: dict, utente: int) -> None:
         await avvisi_giocatore.registra(
             guild_id, utente, avvisi_giocatore.FONTE_AC, dettaglio, bot_id=guild.me.id if guild else bot.user.id, lingua=lingua
         )
+        await servizio.avvisa_staff_torneo(bot, esito["torneo"], t("ac_staff_titolo", lingua, utente=utente), dettaglio)
     except Exception as errore:
         logger.warning("Avviso AC non scritto nello storico (%s).", type(errore).__name__)
 

@@ -334,6 +334,30 @@ async def togli_variante(torneo_id: int, guild_id: int, sha256: object) -> None:
         raise ErroreAC("ac_variante_inesistente")
 
 
+async def imposta_canale_staff(torneo_id: int, guild_id: int, canale_id: int | None) -> None:
+    """Imposta (o toglie, con None) il canale dello staff del torneo dove arrivano anche gli avvisi AC. Chi chiama ha già controllato il permesso."""
+    await torneo_del_server(torneo_id, guild_id)
+    await repo.imposta_canale_staff(torneo_id, canale_id)
+
+
+async def avvisa_staff_torneo(bot, torneo, titolo: str, testo: str) -> bool:
+    """Manda l'avviso nel canale dello staff del torneo, se c'è: embed troncato, nessuna menzione. True se è partito. Non alza mai errori."""
+    import discord
+
+    canale_id = torneo["canale_staff_id"] if "canale_staff_id" in torneo.keys() else None
+    if not canale_id:
+        return False
+    canale = bot.get_channel(canale_id)
+    if canale is None:
+        return False
+    try:
+        await canale.send(embed=discord.Embed(title=titolo[:250], description=testo[:1500]), allowed_mentions=discord.AllowedMentions.none())
+        return True
+    except Exception as errore:
+        logger.warning("Avviso AC non mandato al canale dello staff (%s).", type(errore).__name__)
+        return False
+
+
 async def leggi_corpo_rapporto(request) -> dict | None:
     """Il JSON di una richiesta di rapporto (oggetto), letto a pezzi con il tetto del rapporto più un margine. None se troppo grande o storto."""
     tetto = MAX_BYTE_RAPPORTO + 4096

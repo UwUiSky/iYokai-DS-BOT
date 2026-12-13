@@ -225,6 +225,9 @@ class TorneiRepository:
                 torneo_id, sha256, ore)
             return True
 
+    async def imposta_canale_staff(self, torneo_id: int, canale_id: int | None) -> None:
+        await self._pool.execute("UPDATE tornei SET canale_staff_id = $2 WHERE id = $1", torneo_id, canale_id)
+
     async def togli_variante(self, torneo_id: int, sha256: str) -> bool:
         """True se la variante c'era."""
         return await self._pool.fetchval("DELETE FROM ac_varianti_torneo WHERE torneo_id = $1 AND sha256 = $2 RETURNING TRUE", torneo_id, sha256) is True

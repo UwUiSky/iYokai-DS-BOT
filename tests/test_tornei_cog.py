@@ -188,3 +188,21 @@ async def test_le_varianti_rifiutano_impronte_storte_altri_server_e_togli_inesis
     assert UNO not in altro.response.send_message.await_args.args[0]
     await c.variante_togli.callback(c, altro, t["id"], UNO)
     assert len(await repo.varianti_torneo(t["id"])) == 1
+
+
+async def test_il_comando_staff_imposta_e_toglie_il_canale_dello_staff(repo):  # noqa: F811
+    t = await _aperto(repo)
+    c = _cog()
+    i = _i()
+    canale = MagicMock()
+    canale.id = 4242
+    await c.staff_canale.callback(c, i, t["id"], canale)
+    assert "<#4242>" in i.response.send_message.await_args.args[0]
+    assert (await repo.torneo(t["id"]))["canale_staff_id"] == 4242
+    i = _i()
+    await c.staff_canale.callback(c, i, t["id"], None)
+    assert (await repo.torneo(t["id"]))["canale_staff_id"] is None
+    i = _i()
+    i.guild.id = G + 1  # un altro server non lo tocca
+    await c.staff_canale.callback(c, i, t["id"], canale)
+    assert (await repo.torneo(t["id"]))["canale_staff_id"] is None and "ac_" not in i.response.send_message.await_args.args[0]

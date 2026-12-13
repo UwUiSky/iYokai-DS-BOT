@@ -1,8 +1,8 @@
 # Elenco comandi — iYokai
 
-Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-13 01:04 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
+Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-13 01:23 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
 
-**Totale: 1234 comandi in 62 categorie.**
+**Totale: 1235 comandi in 62 categorie.**
 
 ## Admin: AI
 
@@ -662,6 +662,7 @@ Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-13 01:
 - **`/admin-torneo match verdetti`** — I verdetti di un match (prima i sospetti).
 - **`/admin-torneo match visione`** — Link a tempo (15 minuti) ai pezzi caricati da un giocatore.
 - **`/admin-torneo spazio`** — Lo spazio S3 del server per le registrazioni: imposta, stato o togli.
+- **`/admin-torneo staff`** — Imposta il canale dello staff del torneo per gli avvisi anti-cheat.
 - **`/admin-torneo variante aggiungi`** — Aggiunge una variante del programma valida per il torneo.
 - **`/admin-torneo variante elenco`** — Le varianti del programma valide per il torneo.
 - **`/admin-torneo variante togli`** — Toglie una variante del programma dal torneo.

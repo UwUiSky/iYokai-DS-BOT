@@ -2263,7 +2263,8 @@
   "admin-torneo variante": "赛事可用的程序变体",
   "admin-torneo variante aggiungi": "添加赛事可用的程序变体。",
   "admin-torneo variante elenco": "赛事可用的程序变体列表。",
-  "admin-torneo variante togli": "从赛事中移除程序变体。"
+  "admin-torneo variante togli": "从赛事中移除程序变体。",
+  "admin-torneo staff": "锦标赛管理频道(用于反作弊通知)"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "首领出现的位置",
@@ -4762,7 +4763,9 @@
   "admin-torneo variante aggiungi:ore": "有效小时数(默认 168,最多 720)",
   "admin-torneo variante elenco:torneo": "赛事编号",
   "admin-torneo variante togli:torneo": "赛事编号",
-  "admin-torneo variante togli:impronta": "变体的 SHA-256 指纹(取自列表)"
+  "admin-torneo variante togli:impronta": "变体的 SHA-256 指纹(取自列表)",
+  "admin-torneo staff:torneo": "锦标赛编号",
+  "admin-torneo staff:canale": "频道(留空则移除)"
  },
  "menu": {
   "Apri ticket": "开启工单",

@@ -2,7 +2,7 @@
 
 Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbre réel des commandes. Les noms et les descriptions sont ceux que Discord affiche avec le client dans cette langue. Ne pas modifier à la main : le régénérer après chaque changement des commandes.
 
-**Total : 1234 commandes dans 63 groupes.**
+**Total : 1235 commandes dans 63 groupes.**
 
 ## admin-ia
 
@@ -665,6 +665,7 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 - **`/admin-tournoi variante ajouter-un`** — Ajoute une variante du programme valable pour le tournoi.
 - **`/admin-tournoi variante liste`** — Les variantes du programme valables pour le tournoi.
 - **`/admin-tournoi variante retirer-un`** — Retire une variante du programme du tournoi.
+- **`/admin-tournoi équipe`** — Salon de l'équipe du tournoi pour les avis anti-triche
 
 ## admin-vocaux
 

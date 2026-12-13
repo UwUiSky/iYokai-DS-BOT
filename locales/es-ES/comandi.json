@@ -2263,7 +2263,8 @@
   "admin-torneo variante": "Variantes del programa válidas para el torneo",
   "admin-torneo variante aggiungi": "Añade una variante del programa válida para el torneo.",
   "admin-torneo variante elenco": "Las variantes del programa válidas para el torneo.",
-  "admin-torneo variante togli": "Quita una variante del programa del torneo."
+  "admin-torneo variante togli": "Quita una variante del programa del torneo.",
+  "admin-torneo staff": "Canal del equipo del torneo para avisos anti-trampas"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Dónde aparece el boss",
@@ -4762,7 +4763,9 @@
   "admin-torneo variante aggiungi:ore": "Cuántas horas vale (por defecto 168, máximo 720)",
   "admin-torneo variante elenco:torneo": "El número del torneo",
   "admin-torneo variante togli:torneo": "El número del torneo",
-  "admin-torneo variante togli:impronta": "La huella SHA-256 de la variante (de la lista)"
+  "admin-torneo variante togli:impronta": "La huella SHA-256 de la variante (de la lista)",
+  "admin-torneo staff:torneo": "El número del torneo",
+  "admin-torneo staff:canale": "El canal (vacío = quitar)"
  },
  "menu": {
   "Apri ticket": "Abrir ticket",

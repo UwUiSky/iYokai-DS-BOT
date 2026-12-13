@@ -2263,7 +2263,8 @@
   "admin-torneo variante": "Варианты программы, действующие в турнире",
   "admin-torneo variante aggiungi": "Добавляет вариант программы, действующий в турнире.",
   "admin-torneo variante elenco": "Варианты программы, действующие в турнире.",
-  "admin-torneo variante togli": "Убирает вариант программы из турнира."
+  "admin-torneo variante togli": "Убирает вариант программы из турнира.",
+  "admin-torneo staff": "Канал команды турнира для уведомлений античита"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Где появляется босс",
@@ -4762,7 +4763,9 @@
   "admin-torneo variante aggiungi:ore": "Сколько часов действует (по умолчанию 168, максимум 720)",
   "admin-torneo variante elenco:torneo": "Номер турнира",
   "admin-torneo variante togli:torneo": "Номер турнира",
-  "admin-torneo variante togli:impronta": "Отпечаток SHA-256 варианта (из списка)"
+  "admin-torneo variante togli:impronta": "Отпечаток SHA-256 варианта (из списка)",
+  "admin-torneo staff:torneo": "Номер турнира",
+  "admin-torneo staff:canale": "Канал (пусто = убрать)"
  },
  "menu": {
   "Apri ticket": "Открыть тикет",

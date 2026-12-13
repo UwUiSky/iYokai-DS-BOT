@@ -143,3 +143,39 @@ async def test_l_avviso_dello_staff_nomina_i_segnali_nella_sua_lingua(ac, storic
     rapp["segnali"] = ["dispositivo_dma_noto"]
     await _post(ac, "/api/ac/rapporto", await firmato(m["id"], rapp, utente=ME))
     assert storico and "Dispositivo DMA noto" in storico[0][3] and "dispositivo dma noto" not in storico[0][3]
+
+
+async def test_l_avviso_va_anche_al_canale_dello_staff_del_torneo(ac, storico, monkeypatch):  # noqa: F811
+    arrivati = []
+
+    async def staff(bot, torneo, titolo, testo):
+        arrivati.append((torneo["id"], torneo["canale_staff_id"], titolo, testo))
+        return True
+
+    monkeypatch.setattr(S, "avvisa_staff_torneo", staff)
+    await S.imposta_canale_staff(ac.t["id"], G, 777)
+    m = await _pronto_ac(ac)
+    rapp = _pulito()
+    rapp["segnali"] = ["tentativi_sul_processo_ac", "test_signing_attivo"]
+    await _post(ac, "/api/ac/rapporto", await firmato(m["id"], rapp, utente=ME))
+    assert len(arrivati) == 1 and arrivati[0][:2] == (ac.t["id"], 777) and "60/100" in arrivati[0][3] and str(ME) in arrivati[0][2]
+
+
+async def test_il_canale_dello_staff_riceve_un_embed_troncato_senza_menzioni():
+    from unittest.mock import AsyncMock, MagicMock
+
+    canale = MagicMock()
+    canale.send = AsyncMock()
+    bot = MagicMock()
+    bot.get_channel.return_value = canale
+    assert await S.avvisa_staff_torneo(bot, {"canale_staff_id": 5}, "T" * 999, "x" * 5000) is True
+    kw = canale.send.await_args.kwargs
+    assert len(kw["embed"].title) <= 256 and len(kw["embed"].description) <= 1500
+    assert kw["allowed_mentions"].everyone is False and kw["allowed_mentions"].users is False and kw["allowed_mentions"].roles is False
+    # senza canale, canale sparito o invio fallito: nessun errore
+    assert await S.avvisa_staff_torneo(bot, {"canale_staff_id": None}, "t", "x") is False
+    bot.get_channel.return_value = None
+    assert await S.avvisa_staff_torneo(bot, {"canale_staff_id": 5}, "t", "x") is False
+    bot.get_channel.return_value = canale
+    canale.send.side_effect = RuntimeError("no")
+    assert await S.avvisa_staff_torneo(bot, {"canale_staff_id": 5}, "t", "x") is False

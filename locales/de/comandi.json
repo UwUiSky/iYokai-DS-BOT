@@ -2263,7 +2263,8 @@
   "admin-torneo variante": "Für das Turnier gültige Programmvarianten",
   "admin-torneo variante aggiungi": "Fügt eine für das Turnier gültige Programmvariante hinzu.",
   "admin-torneo variante elenco": "Die für das Turnier gültigen Programmvarianten.",
-  "admin-torneo variante togli": "Entfernt eine Programmvariante aus dem Turnier."
+  "admin-torneo variante togli": "Entfernt eine Programmvariante aus dem Turnier.",
+  "admin-torneo staff": "Team-Kanal des Turniers für Anti-Cheat-Hinweise"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Wo der Boss erscheint",
@@ -4762,7 +4763,9 @@
   "admin-torneo variante aggiungi:ore": "Wie viele Stunden sie gilt (Standard 168, höchstens 720)",
   "admin-torneo variante elenco:torneo": "Die Turniernummer",
   "admin-torneo variante togli:torneo": "Die Turniernummer",
-  "admin-torneo variante togli:impronta": "Der SHA-256-Fingerabdruck der Variante (aus der Liste)"
+  "admin-torneo variante togli:impronta": "Der SHA-256-Fingerabdruck der Variante (aus der Liste)",
+  "admin-torneo staff:torneo": "Die Turniernummer",
+  "admin-torneo staff:canale": "Der Kanal (leer = entfernen)"
  },
  "menu": {
   "Apri ticket": "Ticket öffnen",

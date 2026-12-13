@@ -2263,7 +2263,8 @@
   "admin-torneo variante": "대회에서 유효한 프로그램 변형",
   "admin-torneo variante aggiungi": "대회에서 유효한 프로그램 변형을 추가합니다.",
   "admin-torneo variante elenco": "대회에서 유효한 프로그램 변형 목록.",
-  "admin-torneo variante togli": "대회에서 프로그램 변형을 제거합니다."
+  "admin-torneo variante togli": "대회에서 프로그램 변형을 제거합니다.",
+  "admin-torneo staff": "대회 스태프 채널(안티치트 알림용)"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "보스가 나타나는 곳",
@@ -4762,7 +4763,9 @@
   "admin-torneo variante aggiungi:ore": "유효 시간(기본 168, 최대 720)",
   "admin-torneo variante elenco:torneo": "대회 번호",
   "admin-torneo variante togli:torneo": "대회 번호",
-  "admin-torneo variante togli:impronta": "변형의 SHA-256 지문(목록에서)"
+  "admin-torneo variante togli:impronta": "변형의 SHA-256 지문(목록에서)",
+  "admin-torneo staff:torneo": "토너먼트 번호",
+  "admin-torneo staff:canale": "채널(비우면 제거)"
  },
  "menu": {
   "Apri ticket": "티켓 열기",
