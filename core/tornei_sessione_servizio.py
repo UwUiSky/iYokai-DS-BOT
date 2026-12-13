@@ -166,7 +166,7 @@ async def destinazione(user_id: int, dati: object) -> dict:
     if spazio.quota_ripiego_byte() == 0:
         raise ErroreAC("ac_destinazione_assente")
     token = spazio.crea_token({"a": "sput", "s": riga["id"], "n": numero})
-    return {"numero": numero, "metodo": "PUT", "url": f"/api/ac/sessione/deposito/{token}", "byte": pezzo["byte"], "sha256": pezzo["sha256"]}
+    return {"numero": numero, "metodo": "PUT", "url": f"/api/ac/sessione-reg/deposito/{token}", "byte": pezzo["byte"], "sha256": pezzo["sha256"]}
 
 
 async def pezzo_del_token(token: object, azione: str):
@@ -241,7 +241,7 @@ async def visione(bot, moderatore_id: int, torneo_id: int, giocatore_id: int, ba
     logger.info("Visione sessione AC: moderatore %s, torneo %s, giocatore %s, %d pezzi.", moderatore_id, torneo_id, giocatore_id, len(pezzi))
     controllo = logica.controlla_catena([dict(p) for p in pezzi], chiave, riga["id"])
     uscita = [{"numero": p["numero"], "byte": p["byte"], "sha256": p["sha256"],
-               "url": base_url + f"/api/ac/sessione/deposito/{spazio.crea_token({'a': 'sget', 's': riga['id'], 'n': p['numero']})}"}
+               "url": base_url + f"/api/ac/sessione-reg/deposito/{spazio.crea_token({'a': 'sget', 's': riga['id'], 'n': p['numero']})}"}
               for p in pezzi if p["caricato"]][:2000]
     return {"sessione": riga["id"], "stato": riga["stato"], "catena": controllo, "chiave": base64.b64encode(chiave).decode(),
             "pezzi_dichiarati": len(pezzi), "pezzi": uscita}

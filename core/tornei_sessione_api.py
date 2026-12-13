@@ -1,7 +1,7 @@
 """
 core/tornei_sessione_api.py
 ===========================
-Rotte `/api/ac/sessione/...` della registrazione cifrata dell'intera sessione (D197, TR1): avvio e ripresa, pezzi in catena, indirizzi di
+Rotte `/api/ac/sessione-reg/...` della registrazione cifrata dell'intera sessione (D197, TR1): avvio e ripresa, pezzi in catena, indirizzi di
 caricamento, deposito sul nostro server, chiusura, stato e visione dei moderatori. Stessi limiti di corpo e di frequenza delle altre rotte AC.
 Funzioni coperte: SPEC D.20 (TR1, #179)
 Dipende da: core/tornei_sessione_servizio.py
@@ -84,11 +84,11 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
         return web.FileResponse(percorso, headers={"Content-Type": "application/octet-stream", "X-Content-Type-Options": "nosniff",
                                                    "Content-Disposition": f'attachment; filename="sessione-{trovato[1]["numero"]}.bin"'})
 
-    app.router.add_post("/api/ac/sessione/avvia", _post(servizio.avvia, "avvia"))
-    app.router.add_post("/api/ac/sessione/pezzo", _post(servizio.registra_pezzo, "pezzo"))
-    app.router.add_post("/api/ac/sessione/destinazione", _post(servizio.destinazione, "destinazione"))
-    app.router.add_post("/api/ac/sessione/chiudi", _post(servizio.chiudi, "chiudi"))
-    app.router.add_post("/api/ac/sessione/visione", protetta(visione))
-    app.router.add_get("/api/ac/sessione/stato/{torneo}", protetta(stato))
-    app.router.add_put("/api/ac/sessione/deposito/{token}", deposito_scrivi)
-    app.router.add_get("/api/ac/sessione/deposito/{token}", deposito_leggi)
+    app.router.add_post("/api/ac/sessione-reg/avvia", _post(servizio.avvia, "avvia"))
+    app.router.add_post("/api/ac/sessione-reg/pezzo", _post(servizio.registra_pezzo, "pezzo"))
+    app.router.add_post("/api/ac/sessione-reg/destinazione", _post(servizio.destinazione, "destinazione"))
+    app.router.add_post("/api/ac/sessione-reg/chiudi", _post(servizio.chiudi, "chiudi"))
+    app.router.add_post("/api/ac/sessione-reg/visione", protetta(visione))
+    app.router.add_get("/api/ac/sessione-reg/stato/{torneo}", protetta(stato))
+    app.router.add_put("/api/ac/sessione-reg/deposito/{token}", deposito_scrivi)
+    app.router.add_get("/api/ac/sessione-reg/deposito/{token}", deposito_leggi)

@@ -93,7 +93,7 @@ def test_i_pezzi_vanno_solo_a_indirizzi_firmati_senza_il_codice_del_dispositivo(
     carica = ast.get_source_segment(sorgente, next(n for n in classe.body if isinstance(n, ast.FunctionDef) and n.name == "carica_a_url_firmato"))
     assert "Authorization" not in carica and "_codice" not in carica and "integrita" not in carica and "_chiama" not in carica
     assert "_url_firmato(url)" in carica
-    assert [f for f, _ in _chiamate("carica_a_url_firmato")] == ["tornei_registrazione.py"]
+    assert [f for f, _ in _chiamate("carica_a_url_firmato")] == ["tornei_registrazione.py"]  # D197: la sessione intera carica con lo stesso metodo
 
 
 def test_le_registrazioni_non_si_cancellano_e_non_si_caricano_da_sole():
@@ -114,7 +114,7 @@ def test_le_registrazioni_non_si_cancellano_e_non_si_caricano_da_sole():
 
 def test_la_registrazione_parte_solo_da_tornei_e_con_il_modulo_acceso():
     importa = [p.name for p in FILE if re.search(r"import .*\bRegistrazione\b|tornei_registrazione import", p.read_text(encoding="utf-8"))]
-    assert sorted(importa) == ["tornei.py"]  # nessun altro file può far partire una registrazione dei tornei
+    assert sorted(importa) == ["tornei.py"]  # D197: la sessione intera riusa la registrazione, ma parte solo da tornei.py
     testo = (PACCHETTO / "tornei.py").read_text(encoding="utf-8")
     funzione = ast.get_source_segment(testo, next(n for n in ast.walk(ast.parse(testo)) if isinstance(n, ast.FunctionDef) and n.name == "_avvia_registrazione"))
     assert funzione.index('moduli.acceso("registrazione")') < funzione.index(".avvia(")
@@ -126,7 +126,7 @@ def test_il_ricevitore_del_punteggio_ascolta_solo_sul_proprio_pc():
 
 
 # D197: la modalità torneo (elevazione, pacchetto firmato, inventario delle finestre, pipe del servizio) vive solo in questi file.
-MODALITA_TORNEO_D197 = ("ac_avvio.py", "ac_overlay.py", "ac_finestre.py", "tornei_elevazione.py", "tornei_pacchetto.py", "tornei_flusso.py", "tornei.py")
+MODALITA_TORNEO_D197 = ("ac_avvio.py", "ac_overlay.py", "tornei_elevazione.py", "tornei_pacchetto.py", "tornei_flusso.py", "tornei.py")
 
 
 def test_l_anticheat_resta_spento_e_non_installa_niente():

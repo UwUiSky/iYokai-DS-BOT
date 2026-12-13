@@ -279,46 +279,60 @@ def test_runas_con_gli_argomenti_in_lista_e_senza_shell(monkeypatch):
     assert E.riavvia_elevato(["gui"], congelato=True, shell32=No(), eseguibile="x.exe") is False
 
 
-def test_il_pacchetto_si_scarica_solo_se_firmato_di_questo_torneo_e_con_lo_stesso_nonce():
+def _chiavi():
     import base64
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-    from desktop.iyokai_desktop.aggiornamenti import ErroreAggiornamento, canonico
-    from desktop.iyokai_desktop.tornei_pacchetto import leggi_pacchetto
 
     privata = Ed25519PrivateKey.generate()
-    chiave = base64.b64encode(privata.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)).decode()
-    nonce = "a" * 64
-    manifesto = {"torneo": 5, "nonce": nonce, "file": [{"percorso": "ac/5/p.exe", "sha256": "b" * 64, "dimensione": 100, "nome": "p.exe"}]}
+    return privata, base64.b64encode(privata.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)).decode()
 
-    def risposta(m=manifesto, n=nonce):
-        return {"manifesto": m, "firma": base64.b64encode(privata.sign(canonico(m))).decode(), "nonce": n}
 
-    assert leggi_pacchetto(risposta(), 5, chiave)["torneo"] == 5
-    for r, torneo, codice in ((risposta(), 6, "pacchetto_torneo_diverso"), (risposta(n="c" * 64), 5, "pacchetto_non_valido"),
-                              ({**risposta(), "firma": base64.b64encode(b"x" * 64).decode()}, 5, "pacchetto_firma_non_valida"),
-                              ({"manifesto": manifesto}, 5, "pacchetto_non_valido"), ("storto", 5, "pacchetto_non_valido"),
-                              (risposta({**manifesto, "file": []}), 5, "pacchetto_non_valido")):
+def _risposta_pacchetto(privata, manifesto, nonce="a" * 64):
+    import base64
+    from desktop.iyokai_desktop.aggiornamenti import canonico
+
+    return {"manifesto": manifesto, "firma": base64.b64encode(privata.sign(canonico(manifesto))).decode(), "nonce": nonce}
+
+
+MANIFESTO_AC = {"tipo": "iyac-build", "torneo": 5, "installati": {"iyac.sys": "c" * 64, "iyac_servizio.exe": "d" * 64},
+                "file": [{"percorso": "ac/5/iyac-ac.zip", "sha256": "b" * 64, "dimensione": 100, "nome": "iyac-ac.zip"}]}
+
+
+def test_il_pacchetto_si_legge_solo_se_firmato_dall_owner_e_di_questo_torneo():
+    from desktop.iyokai_desktop.aggiornamenti import ErroreAggiornamento
+    from desktop.iyokai_desktop.tornei_pacchetto import leggi_pacchetto
+
+    privata, chiave = _chiavi()
+    ok = _risposta_pacchetto(privata, MANIFESTO_AC)
+    assert leggi_pacchetto(ok, 5, chiave)["torneo"] == 5  # niente nonce nel manifesto: sta nella risposta
+    storti = (
+        (ok, 6, "pacchetto_torneo_diverso"), ({**ok, "firma": "eHh4"}, 5, "pacchetto_firma_non_valida"),
+        ({**ok, "nonce": "zz"}, 5, "pacchetto_non_valido"), ({"manifesto": MANIFESTO_AC}, 5, "pacchetto_non_valido"), ("storto", 5, "pacchetto_non_valido"),
+        (_risposta_pacchetto(privata, {**MANIFESTO_AC, "file": []}), 5, "pacchetto_non_valido"),
+        (_risposta_pacchetto(privata, {**MANIFESTO_AC, "installati": {}}), 5, "pacchetto_non_valido"),
+        (_risposta_pacchetto(privata, {**MANIFESTO_AC, "installati": {"x": "corto"}}), 5, "pacchetto_non_valido"),
+        (_risposta_pacchetto(privata, {**MANIFESTO_AC, "file": [{**MANIFESTO_AC["file"][0], "nome": "../x.zip"}]}), 5, "pacchetto_non_valido"),
+    )
+    for r, torneo, codice in storti:
         with pytest.raises(ErroreAggiornamento) as e:
             leggi_pacchetto(r, torneo, chiave)
         assert e.value.codice == codice
+    altra, _ = _chiavi()
+    with pytest.raises(ErroreAggiornamento) as e:  # firmato con un'altra chiave
+        leggi_pacchetto(_risposta_pacchetto(altra, MANIFESTO_AC), 5, chiave)
+    assert e.value.codice == "pacchetto_firma_non_valida"
 
 
-def test_scarica_pacchetto_controlla_i_file_e_ricorda_le_impronte(tmp_path):
-    import base64
-    from cryptography.hazmat.primitives import serialization
-    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-    from desktop.iyokai_desktop.aggiornamenti import canonico
+def test_scarica_pacchetto_ricorda_le_impronte_installate_e_non_quelle_dello_zip(tmp_path):
     from desktop.iyokai_desktop.tornei_pacchetto import scarica_pacchetto
 
-    privata = Ed25519PrivateKey.generate()
-    chiave = base64.b64encode(privata.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)).decode()
-    m = {"torneo": 5, "nonce": "a" * 64, "authenticode": True, "file": [{"percorso": "ac/5/p.exe", "sha256": "b" * 64, "dimensione": 3, "nome": "p.exe"}]}
+    privata, chiave = _chiavi()
 
     class Ac:
         @staticmethod
         def pacchetto(servizio, torneo):
-            return {"manifesto": m, "firma": base64.b64encode(privata.sign(canonico(m))).decode(), "nonce": "a" * 64}
+            return _risposta_pacchetto(privata, MANIFESTO_AC)
 
     class Servizio:
         scaricati = []
@@ -327,22 +341,62 @@ def test_scarica_pacchetto_controlla_i_file_e_ricorda_le_impronte(tmp_path):
             self.scaricati.append((percorso, dimensione, sha256))
             destinazione.write_bytes(b"abc")
 
-    esito = scarica_pacchetto(Servizio(), Ac(), 5, tmp_path, chiave, firma_exe=lambda p: True)
-    assert esito["build"] == ["b" * 64] and esito["file"] == [tmp_path / "p.exe"] and Servizio.scaricati == [("ac/5/p.exe", 3, "b" * 64)]
-    from desktop.iyokai_desktop.aggiornamenti import ErroreAggiornamento
-    with pytest.raises(ErroreAggiornamento) as e:  # Authenticode non valida: il file si butta
-        scarica_pacchetto(Servizio(), Ac(), 5, tmp_path, chiave, firma_exe=lambda p: False)
-    assert e.value.codice == "firma_exe_non_valida" and not (tmp_path / "p.exe").exists()
+    esito = scarica_pacchetto(Servizio(), Ac(), 5, tmp_path, chiave)
+    assert esito["build"] == ["c" * 64, "d" * 64] and esito["file"] == [tmp_path / "iyac-ac.zip"]
+    assert Servizio.scaricati == [("ac/5/iyac-ac.zip", 100, "b" * 64)]
+
+
+def _zip(percorso, voci):
+    import zipfile
+
+    with zipfile.ZipFile(percorso, "w") as z:
+        for nome, dati in voci.items():
+            z.writestr(nome, dati)
+
+
+def test_installa_estrae_lo_zip_e_lancia_installa_ps1_con_i_due_argomenti(tmp_path):
+    from desktop.iyokai_desktop.tornei_pacchetto import installa
+
+    _zip(tmp_path / "iyac-ac.zip", {"installa.ps1": "x", "iyac.sys": "y", "dati/a.txt": "z"})
+    chiamate = []
+    installa(tmp_path / "iyac-ac.zip", r"C:\Programmi\iYokai.exe", lancia=lambda cmd, **kw: chiamate.append((cmd, kw)) or SimpleNamespace(returncode=0))
+    cmd = chiamate[0][0]
+    cartella = tmp_path / "installa"
+    assert cmd[0] == "powershell.exe" and cmd[cmd.index("-File") + 1] == str(cartella / "installa.ps1")
+    assert cmd[cmd.index("-Sorgente") + 1] == str(cartella) and cmd[cmd.index("-DesktopExe") + 1] == r"C:\Programmi\iYokai.exe"
+    assert (cartella / "dati" / "a.txt").read_text() == "z" and chiamate[0][1].get("shell") is None
+    with pytest.raises(ErroreAc):  # lo script esce con errore
+        installa(tmp_path / "iyac-ac.zip", "x.exe", lancia=lambda cmd, **kw: SimpleNamespace(returncode=1))
+
+
+def test_installa_rifiuta_zip_che_escono_dalla_cartella_o_senza_script(tmp_path):
+    from desktop.iyokai_desktop.tornei_pacchetto import installa
+
+    _zip(tmp_path / "a.zip", {"../fuori.txt": "x", "installa.ps1": "y"})
+    with pytest.raises(ErroreAc):
+        installa(tmp_path / "a.zip", "x.exe", lancia=lambda *a, **k: pytest.fail("non deve partire"))
+    assert not (tmp_path / "fuori.txt").exists()
+    _zip(tmp_path / "b.zip", {"iyac.sys": "y"})
+    with pytest.raises(ErroreAc):
+        installa(tmp_path / "b.zip", "x.exe", lancia=lambda *a, **k: pytest.fail("non deve partire"))
+    (tmp_path / "c.zip").write_bytes(b"non e uno zip")
+    with pytest.raises(ErroreAc):
+        installa(tmp_path / "c.zip", "x.exe")
 
 
 def test_l_overlay_va_al_servizio_solo_per_i_tornei_seguiti(amb):  # noqa: F811
-    from tests.test_desktop_ac_finestre import GIOCO, ApiFinta, fin
     ac = AcFinto()
-    ac.gioco = lambda pid: ac.chiamate.append(f"gioco{pid}")
-    ac.overlay = lambda dati: ac.chiamate.append(f"overlay{len(dati)}") or {"overlay": "ok"}
+    ac.giro_overlay = lambda pid, cattura: ac.chiamate.append(f"giro{pid}{cattura}") or {"overlay": "ok"}
     t = _tornei_con_flusso(amb, ac, lambda: {"tornei": [], "esclusi": [], "chiusi": []})
     t.elenco = [{**torneo_valido(torneo_finto()), "gioco": "CS2"}]
-    api = ApiFinta([GIOCO, fin(2, 200, "o.exe", (0, 0, 1920, 1080), z=1, topmost=True)])
-    assert t.invia_overlay(api) is None and ac.chiamate == []   # torneo non seguito
+    assert t.invia_overlay(lambda nome: 100) is None and ac.chiamate == []   # torneo non seguito
     t.flusso.seguiti.add(5)
-    assert t.invia_overlay(api) == {"overlay": "ok"} and ac.chiamate == ["gioco100", "overlay11080"]
+    assert t.invia_overlay(lambda nome: 100) == {"overlay": "ok"} and ac.chiamate == ["giro100True"]
+
+
+def test_il_pid_del_gioco_dai_processi_di_windows():
+    from desktop.iyokai_desktop.tornei_elevazione import pid_del_gioco
+    elenco = '"System","4","Services","0","100 K"\n"cs2.exe","4321","Console","1","900 K"\n"chrome.exe","77","Console","1","1 K"\n'
+    assert pid_del_gioco("Counter-Strike CS2", elenco) == 4321 and pid_del_gioco("cs2", elenco) == 4321
+    assert pid_del_gioco("Valorant", elenco) == 0 and pid_del_gioco("ab", elenco) == 0 and pid_del_gioco("", elenco) == 0
+

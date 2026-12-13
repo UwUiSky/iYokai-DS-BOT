@@ -94,27 +94,6 @@ async def escludi_per_manomissione(torneo_id: int, user_id: int) -> dict | None:
     return {"torneo": torneo, "esclusi": esclusi, "motivo": flusso.MOTIVO_MANOMISSIONE} if esclusi else None
 
 
-async def controlla_manomissione(bot, torneo_id: int, user_id: int, rapporto: dict) -> bool:
-    """
-    Aggancio al controllo di AC5 (`core/ac_controllo.esito_manomissione`): se il rapporto dice che l'AC è stato manomesso, esclusione e
-    avviso allo staff. Finché il modulo non c'è non fa niente (False). Non alza mai errori.
-    """
-    try:
-        from core import ac_controllo  # AC5
-    except ImportError:
-        return False
-    try:
-        if not ac_controllo.esito_manomissione(rapporto):
-            return False
-        esito = await escludi_per_manomissione(torneo_id, user_id)
-        if esito is not None:
-            await notifica_esclusioni(bot, [esito])
-        return esito is not None
-    except Exception:
-        logger.warning("Controllo di manomissione dell'AC non riuscito.", exc_info=True)
-        return False
-
-
 async def avvisa_copia_trovata(bot, torneo_id: int, user_id: int, percorsi: int) -> bool:
     """Copia dei file dell'AC trovata sul PC dopo il torneo: solo un avviso allo staff, decide lo staff (nessuna esclusione)."""
     torneo = await repo.torneo(torneo_id)

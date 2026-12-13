@@ -22,7 +22,7 @@ import time
 from pathlib import Path
 from datetime import datetime, timezone
 
-from . import ac_finestre, clip, moduli as _moduli, tornei_elevazione, tornei_pacchetto, tornei_punteggio, tornei_registrazione
+from . import clip, moduli as _moduli, tornei_elevazione, tornei_pacchetto, tornei_punteggio, tornei_registrazione
 from .ac_avvio import ClientAc
 from .clip import ErroreClip
 from .moduli import DURATE_S, ErroreModulo, GestoreModuli
@@ -525,23 +525,19 @@ class Tornei:
             (installa or tornei_pacchetto.installa)(pronto["file"][0])
         return pronto["build"]
 
-    def invia_overlay(self, api=None) -> dict | None:
+    def invia_overlay(self, pid_di=None) -> dict | None:
         """
-        In modalità torneo: l'inventario delle finestre sopra il gioco va al servizio (`GIOCO <pid>` e `OVERLAY`). Solo per i tornei seguiti e solo se il
-        gioco è in vista; fuori da Windows non fa niente. Ritorna la risposta del servizio o None.
+        In modalità torneo: l'inventario delle finestre sopra il gioco (`ac_overlay`, formato convalidato dal servizio) va al servizio con
+        `ClientAc.giro_overlay`. Solo per i tornei seguiti; fuori da Windows non fa niente. Ritorna la risposta del servizio o None.
         """
         if not self.ac.disponibile or not self.flusso.seguiti:
             return None
-        if api is None:
-            if not tornei_elevazione.e_windows():
-                return None
-            api = ac_finestre.ApiWindows()
+        if pid_di is None and not tornei_elevazione.e_windows():
+            return None
         for torneo in self.elenco:
             if torneo["id"] in self.flusso.seguiti:
-                trovato = ac_finestre.inventario(api, torneo["gioco"], os.getpid())
-                if trovato:
-                    self.ac.gioco(trovato["pid_gioco"])
-                    return self.ac.overlay(trovato["dati"])
+                pid = (pid_di or tornei_elevazione.pid_del_gioco)(torneo["gioco"])
+                return self.ac.giro_overlay(pid, True)
         return None
 
     def flusso_eventi(self) -> list[dict]:

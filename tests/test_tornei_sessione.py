@@ -213,7 +213,7 @@ async def test_visione_solo_ai_moderatori_con_catena_controllata(mondo):
     assert e.value.chiave == "ac_torneo_sconosciuto"
     v = await V.visione(BotMod(), ORG, t["id"], A, "https://x.it")
     assert v["catena"] == {"ok": True, "primo_errore": None, "motivo": None} and v["pezzi_dichiarati"] == 3
-    assert [x["numero"] for x in v["pezzi"]] == [1] and v["pezzi"][0]["url"].startswith("https://x.it/api/ac/sessione/deposito/")
+    assert [x["numero"] for x in v["pezzi"]] == [1] and v["pezzi"][0]["url"].startswith("https://x.it/api/ac/sessione-reg/deposito/")
     assert base64.b64decode(v["chiave"]) == p.chiave
     # un pezzo tolto dal database si vede
     await mondo._pool.execute("DELETE FROM tornei_sessioni_pezzi WHERE sessione_id = $1 AND numero = 1", p.id)

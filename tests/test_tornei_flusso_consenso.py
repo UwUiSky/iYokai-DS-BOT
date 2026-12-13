@@ -197,22 +197,6 @@ async def test_avviso_di_manomissione_allo_staff_con_utente_e_squadra(flusso):
     assert str(A) in corpo and str(B) in corpo and "manomissione" in corpo.lower()
 
 
-async def test_aggancio_al_controllo_di_ac5(flusso, monkeypatch):
-    import sys
-    t = await _torneo(flusso, giocatori=(A, B))
-    bot = SimpleNamespace(fetch_user=AsyncMock(return_value=SimpleNamespace(send=AsyncMock())), get_channel=lambda c: None)
-    monkeypatch.setitem(sys.modules, "core.ac_controllo", None)  # il modulo di AC5 non c'è: niente da fare
-    assert await F.controlla_manomissione(bot, t["id"], A, {}) is False
-    finto = SimpleNamespace(esito_manomissione=lambda rapporto: rapporto.get("alterato", False))
-    monkeypatch.setitem(sys.modules, "core.ac_controllo", finto)
-    import core
-    monkeypatch.setattr(core, "ac_controllo", finto, raising=False)
-    assert await F.controlla_manomissione(bot, t["id"], A, {"alterato": False}) is False
-    assert await flusso.esclusi(t["id"]) == []
-    assert await F.controlla_manomissione(bot, t["id"], A, {"alterato": True}) is True
-    assert [r["user_id"] for r in await flusso.esclusi(t["id"])] == [A]
-
-
 async def test_copia_trovata_solo_avviso_nessuna_esclusione(flusso):
     t = await _torneo(flusso, giocatori=(A,))
     await flusso.imposta_canale_staff(t["id"], 777)

@@ -1,7 +1,7 @@
 """
 tests/test_tornei_sessione_api.py
 =================================
-Rotte `/api/ac/sessione/...` (D197, TR1): avvio, pezzo in catena, indirizzo, deposito in streaming, stato, chiusura e visione dei moderatori.
+Rotte `/api/ac/sessione-reg/...` (D197, TR1): avvio, pezzo in catena, indirizzo, deposito in streaming, stato, chiusura e visione dei moderatori.
 """
 
 import base64
@@ -34,7 +34,7 @@ async def _pronto(ac, monkeypatch, tmp_path):
 
 async def test_il_giro_intero_dal_pc(ac, monkeypatch, tmp_path):
     await _pronto(ac, monkeypatch, tmp_path)
-    r = await _post(ac, "/api/ac/sessione/avvia", {"torneo": ac.t["id"]})
+    r = await _post(ac, "/api/ac/sessione-reg/avvia", {"torneo": ac.t["id"]})
     avvio = await r.json()
     assert r.status == 200 and avvio["ultimo_numero"] == -1
     chiave, sid = base64.b64decode(avvio["chiave"]), avvio["sessione"]
@@ -42,28 +42,28 @@ async def test_il_giro_intero_dal_pc(ac, monkeypatch, tmp_path):
     sha = hashlib.sha256(contenuto).hexdigest()
     catena = L.catena_successiva(avvio["ultima_catena"], 0, sha)
     pezzo = {"sessione": sid, "numero": 0, "byte": len(contenuto), "sha256": sha, "catena": catena, "firma": L.firma_catena(chiave, sid, 0, catena)}
-    assert (await (await _post(ac, "/api/ac/sessione/pezzo", pezzo)).json())["esito"] == "ok"
-    sbagliato = await _post(ac, "/api/ac/sessione/pezzo", {**pezzo, "numero": 1})
+    assert (await (await _post(ac, "/api/ac/sessione-reg/pezzo", pezzo)).json())["esito"] == "ok"
+    sbagliato = await _post(ac, "/api/ac/sessione-reg/pezzo", {**pezzo, "numero": 1})
     assert sbagliato.status == 409 and (await sbagliato.json())["errore"] == "ac_sessione_catena"
-    falso = await _post(ac, "/api/ac/sessione/pezzo", {**pezzo, "numero": 1, "firma": "ab" * 32, "catena": L.catena_successiva(catena, 1, sha)})
+    falso = await _post(ac, "/api/ac/sessione-reg/pezzo", {**pezzo, "numero": 1, "firma": "ab" * 32, "catena": L.catena_successiva(catena, 1, sha)})
     assert falso.status == 403
-    dove = await (await _post(ac, "/api/ac/sessione/destinazione", {"sessione": sid, "numero": 0})).json()
+    dove = await (await _post(ac, "/api/ac/sessione-reg/destinazione", {"sessione": sid, "numero": 0})).json()
     url = dove["url"]
     r = await ac.client.put(url, data=b"x" * len(contenuto))
     assert r.status == 422
     r = await ac.client.put(url, data=contenuto)
     assert r.status == 200
-    stato = await (await ac.client.get(f"/api/ac/sessione/stato/{ac.t['id']}", headers=_auth(ac))).json()
+    stato = await (await ac.client.get(f"/api/ac/sessione-reg/stato/{ac.t['id']}", headers=_auth(ac))).json()
     assert stato["pezzi"] == 1 and stato["caricati"] == 1
-    chiusa = await (await _post(ac, "/api/ac/sessione/chiudi", {"sessione": sid})).json()
+    chiusa = await (await _post(ac, "/api/ac/sessione-reg/chiudi", {"sessione": sid})).json()
     assert chiusa["stato"] == "chiusa"
     ac.bot.get_guild = lambda _: None  # nessun permesso da moderatore nel server
     # chi non è moderatore riceve la stessa 404
-    assert (await _post(ac, "/api/ac/sessione/visione", {"torneo": ac.t["id"], "giocatore": ME})).status == 404
+    assert (await _post(ac, "/api/ac/sessione-reg/visione", {"torneo": ac.t["id"], "giocatore": ME})).status == 404
 
 
 async def test_senza_token_401_e_il_deposito_con_un_token_falso_e_404(ac):
-    for metodo, percorso in (("post", "/api/ac/sessione/avvia"), ("post", "/api/ac/sessione/pezzo"), ("get", "/api/ac/sessione/stato/1")):
+    for metodo, percorso in (("post", "/api/ac/sessione-reg/avvia"), ("post", "/api/ac/sessione-reg/pezzo"), ("get", "/api/ac/sessione-reg/stato/1")):
         assert (await getattr(ac.client, metodo)(percorso)).status == 401
-    assert (await ac.client.put("/api/ac/sessione/deposito/falso.token", data=b"x")).status == 404
-    assert (await ac.client.get("/api/ac/sessione/deposito/falso.token")).status == 404
+    assert (await ac.client.put("/api/ac/sessione-reg/deposito/falso.token", data=b"x")).status == 404
+    assert (await ac.client.get("/api/ac/sessione-reg/deposito/falso.token")).status == 404

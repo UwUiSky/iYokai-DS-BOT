@@ -82,9 +82,9 @@ _VOCI: dict[str, tuple[str, ...]] = {
         "POST /api/ac/registrazione/regola", "GET /api/ac/registrazione/richiesta/{match}", "POST /api/ac/registrazione/caricamento",
         "POST /api/ac/registrazione/destinazione", "POST /api/ac/registrazione/visione",
         "PUT /api/ac/registrazione/deposito/{token}", "GET /api/ac/registrazione/deposito/{token}",  # senza Bearer: l'URL firmato è la credenziale
-        "POST /api/ac/sessione/avvia", "POST /api/ac/sessione/pezzo", "POST /api/ac/sessione/destinazione", "POST /api/ac/sessione/chiudi",
-        "POST /api/ac/sessione/visione", "GET /api/ac/sessione/stato/{torneo}",  # D197: registrazione dell'intera sessione
-        "PUT /api/ac/sessione/deposito/{token}", "GET /api/ac/sessione/deposito/{token}",  # senza Bearer: l'URL firmato è la credenziale
+        "POST /api/ac/sessione-reg/avvia", "POST /api/ac/sessione-reg/pezzo", "POST /api/ac/sessione-reg/destinazione", "POST /api/ac/sessione-reg/chiudi",
+        "POST /api/ac/sessione-reg/visione", "GET /api/ac/sessione-reg/stato/{torneo}",  # D197: registrazione dell'intera sessione
+        "PUT /api/ac/sessione-reg/deposito/{token}", "GET /api/ac/sessione-reg/deposito/{token}",  # senza Bearer: l'URL firmato è la credenziale
         "GET /api/desktop/comandi", "GET /api/desktop/wiki", "GET /api/desktop/versione",
         "POST /api/desktop/accoppia", "GET /api/desktop/accoppia/{id}",  # senza token: ognuna ha i limiti per indirizzo
     ),
