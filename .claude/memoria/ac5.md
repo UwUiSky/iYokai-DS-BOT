@@ -1,24 +1,28 @@
 # Memoria di AC5 (AC immacolato, #179)
 
 ## Aggiornata
-13/12/2026 · ramo `feat/ac-immacolato` · ultimo commit `e7e0b725`
+13/12/2026 · ramo `feat/ac-immacolato` · smoke da fare
 
 ## In corso
-- Voce D187 (dopo voci 1-3): moduli rinnovati ogni poche ore + domande a sorpresa a tempo misurato.
-- Poi: documenti (PROGETTO.md, VERIFICA_SICUREZZA.md, CONTRATTO_API_AC.md, FIRMA_DRIVER.md, COPERTURA_E_OVERLAY.md).
+- Niente: tutte le voci fatte. Resta l'unione con TR1 (feat/torneo-flusso) e lo smoke dopo il merge.
 
 ## Fatto
-- ac_avvio.py: RIAVVIO forzato/rimanda, SESSIONE, OVERLAY, PULIZIA, pacchetto (`20b1cc27`).
-- Server: migrazione 1075, ac_build_logic/servizio, ac_controllo.esito_manomissione, rotte pacchetto/sessione/pulizia, avviso 10 lingue (`2be56e17`).
-- Servizio C: sessione.c, pulizia.c, riavvio forzato, via aiutante (inventario in desktop ac_overlay.inventario) (`f126cae8`).
+- ac_avvio.py: RIAVVIO forzato/rimanda, SESSIONE, OVERLAY, PULIZIA, pacchetto, DOMANDA (`20b1cc27`, `cc2a3cd8`).
+- Server: migrazione 1075 (build, sessioni, pulizie, manomissioni, riserva, domande), ac_build_*, ac_controllo (`2be56e17`).
+- Servizio C: sessione.c (SESSIONE, DOMANDA), pulizia.c, riavvio forzato, via aiutante (`f126cae8`).
 - costruisci.py, riserva_driver.py, scripts/ac_costruttore.py, iyac_lotto.h (`e7e0b725`).
+- D187 ricambio 4 ore + domande a sorpresa; ganci a TR1 in iyokai_ac_api (`cc2a3cd8`). Documenti (ultimo commit).
 
 ## Cose imparate
 - DB di test iyokai_wac5: DATABASE_URL sempre davanti a pytest. Se cambia 1075: DROP tabelle nuove + DELETE schema_migrations 1075.
 - Le fixture devono patchare S.build.repo e S.controllo.repo.
 - contratto.corpo_funzione taglia funzioni lunghe: usare l'indice del testo.
 - rilasci.PERCORSO_DOWNLOAD: al massimo 3 segmenti (ac/T-U/iyac-ac.zip).
+- test_desktop_gui_finestra: 2 test rotti già prima del ramo (97f618fe).
 
 ## Aperto
-- Workflow ac-driver-windows.yml (non toccato): togliere iyac_aiutante.vcxproj, rigenerare avviso, build per torneo.
-- Owner: attestazione Partner Center dei lotti, chiave Ed25519 RILASCI_CHIAVE_PUBBLICA, avvocato per AVVISO_REVERSE.md.
+- TR1: tornei_pacchetto vuole manifesto.nonce (il manifesto non lo ha), usa gli SHA di file[] (servono quelli di installati),
+  installa il primo file come installatore (è uno zip con installa.ps1); controlla_manomissione chiama esito_manomissione(rapporto)
+  con firma sbagliata: va tolto (l'esclusione arriva dal gancio in iyokai_ac_api). Due inventari: ac_overlay.inventario e ac_finestre.
+- Workflow ac-driver-windows.yml: togliere iyac_aiutante.vcxproj, aggiungere sessione.c/pulizia.c (già nel vcxproj), avviso.
+- Owner: lotti attestati (Partner Center), RILASCI_CHIAVE_PUBBLICA, avvocato per AVVISO_REVERSE.md.

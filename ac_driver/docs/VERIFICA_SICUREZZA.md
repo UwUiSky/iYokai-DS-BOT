@@ -265,23 +265,14 @@ valore «letto» ma impossibile è un problema da aprire con il suo test.
 
 ### 10.4 Overlay: impostazioni del client e cattura di prova (D188)
 
-Scelta: il servizio sta nella sessione 0 e non vede il desktop dell'utente (EnumWindows, GetDC e PrintWindow restano vuoti).
-Finestre, cattura e impostazioni le fa quindi un aiutante, `iyac_aiutante.exe`, lanciato dal servizio nella sessione dell'utente
-attivo con `WTSQueryUserToken` + `CreateProcessAsUser` (gira con i diritti dell'utente, non di SYSTEM). Scritto come struttura fissa
-sull'uscita standard, il risultato porta solo flag e conteggi (mai immagini, titoli o memoria di altri processi) e il servizio ne
-controlla la forma (`IyacAiutanteConvalida`) prima di usarlo. Non si è scelto il client Desktop perché è sotto il controllo del
-giocatore: un cheat potrebbe mandare un inventario vuoto. L'aiutante sta accanto al servizio (Program Files, scrivono solo SYSTEM e
-amministratori) e legge solo `%APPDATA%` dell'utente che lo esegue: niente scansione di `C:\Users`.
+Scelta (D197): il servizio sta nella sessione 0 e non vede il desktop dell'utente (EnumWindows, GetDC e PrintWindow restano vuoti).
+Finestre, cattura e impostazioni le fa iYokai Desktop (`iYokai.exe`) nella sessione dell'utente e le manda con `OVERLAY <struttura fissa>`
+(solo flag e conteggi: mai immagini, titoli o memoria di altri processi). Il servizio ne controlla la forma (`IyacAiutanteConvalida`)
+prima di usarla. L'aiutante separato `iyac_aiutante.exe` non c'è più. Il Desktop è sotto il controllo del giocatore: un cheat può mandare
+un inventario vuoto o falso con una forma valida. Sono segnali deboli, mai prova da soli (D164).
 
-- [ ] Con un utente connesso sul desktop il rapporto ha `overlay.aiutante_errore` 0, `giri` che cresce e `finestre` non vuoto con un
-      overlay in gioco; con nessun utente attivo (schermata di blocco prima del login) `aiutante_errore` vale 1 e nessun crash.
-- [ ] `iyac_aiutante.exe` gira come l'utente (Process Explorer: stesso SID dell'utente, non SYSTEM), sessione dell'utente (non 0),
-      senza finestre, e finisce in meno di 1 s a vuoto; se non risponde in 5 s il servizio lo termina (`aiutante_errore` 4).
-- [ ] Con due account sul PC (uno attivo e uno in altra sessione) nel rapporto compaiono solo le voci `overlay` dell'utente attivo.
-- [ ] Se l'aiutante manca nella cartella del servizio (`aiutante_errore` 2) o risponde con dati non validi (`aiutante_errore` 5, segnale
-      `overlay_aiutante_risposta_non_valida`: provare con un file `iyac_aiutante.exe` falso che scrive byte a caso) il servizio non va giù.
-- [ ] Build: `msbuild servizio\aiutante\iyac_aiutante.vcxproj /p:Configuration=Release /p:Platform=x64` e `iyac_aiutante.exe` accanto a
-      `iyac_servizio.exe` (lo copia `strumenti/installa.ps1`, che si ferma se manca). Il workflow GitHub va aggiornato per costruirlo.
+- [ ] In modalità torneo con un overlay in gioco il rapporto ha `overlay.giri` che cresce e `finestre` non vuoto; `OVERLAY` con byte a
+      caso risponde `rifiutato` e il servizio non va giù; fuori dal torneo `OVERLAY` è rifiutato.
 
 - [ ] Con Discord installato il rapporto ha `overlay.cliente.letto` vero e le voci con «overlay» nella chiave (nessun'altra voce,
       nessun nome utente). Verificare i nomi veri delle chiavi nel `settings.json` di Discord (`%APPDATA%\discord`): se il tasto
@@ -295,10 +286,6 @@ amministratori) e legge solo `%APPDATA%` dell'utente che lo esegue: niente scans
       non blocca il servizio (`IsHungAppWindow`); al massimo 4 catture per giro, una per finestra al minuto.
 - [ ] NON FATTO: miniature DWM (`DwmRegisterThumbnail` vuole una finestra di destinazione: serve il Desktop) e fotogramma
       salvato per i moderatori (D173).
-
-- [ ] Limite noto: l'aiutante gira con i diritti dell'utente, quindi chi è amministratore del suo PC (o lo stesso utente, con un
-      debugger) può falsarne l'uscita con una forma valida. I suoi dati sono segnali deboli, mai prova da soli (D164).
-      Provare: aiutante fermato in un debugger → `aiutante_errore` 4 (tempo scaduto) al giro dopo, nessun blocco del servizio.
 
 ### 10.5 Firmware: seconda sorgente di tempo, APERF/MPERF, porta 0x64, log TCG (D187)
 
@@ -314,3 +301,31 @@ amministratori) e legge solo `%APPDATA%` dell'utente che lo esegue: niente scans
 - [ ] NON FATTI: quote firmata del TPM (serve una chiave del TPM e un nonce del server), FLOCKDN e PR0-PR4 della SPI Intel (registri
       MMIO nel BAR SPIBAR del controller 0:1F.5: serve mappare memoria fisica del chipset, da disegnare con cura), registri SMI
       della FCH AMD (MMIO ACPI a 0xFED80000 del chipset: stesso motivo).
+
+
+## 11. AC immacolato (D197, D187): cosa si prova e limiti onesti
+
+### 11.1 Prove su Windows
+- [ ] `SESSIONE` con una build vera: chiave nel TPM (`fornitore tpm`) e niente in `certutil -csp "Microsoft Platform Crypto Provider" -key`
+      dopo la `PULIZIA`; con la build di sviluppo risponde `0x20000004`.
+- [ ] `RIAVVIO forzato` a T-5: avviso del Desktop, un minuto di Windows, poi i programmi si chiudono; `RIAVVIO rimanda 120` una volta sola,
+      il secondo rinvio è rifiutato; con il driver già partito con Windows risponde `0x20000003`.
+- [ ] `PULIZIA`: dopo, `sc query iYokaiAC` e `sc query iYokaiAcDrv` non trovano niente, `HKLM\SOFTWARE\iYokai\AC` non c'è, la cartella di
+      Program Files e `iyac.sys` non ci sono (o sono in `PendingFileRenameOperations`). Una copia di `iyac_servizio.exe` rinominata in
+      `D:\x\a.bin` compare in `copie_trovate` e sparisce; una giunzione verso `C:\Windows` non si segue; il tempo resta sotto 2 minuti.
+- [ ] Domande a sorpresa: con il servizio sospeso (Process Explorer, Suspend) per 30 s la risposta arriva tardi (`tardiva`), la seconda
+      volta il torneo esclude il giocatore e la squadra con «tentata manomissione dell'anticheat».
+- [ ] Ricambio: dopo 4 ore il Desktop scarica il pacchetto nuovo, reinstalla il servizio e rifà `SESSIONE`; i rapporti continuano.
+
+### 11.2 Limiti onesti (da dire all'owner e ai giocatori)
+- Il segreto della build sta nel file del servizio, solo mascherato: chi lo estrae (debugger da amministratore, dump del processo prima
+  che il driver lo protegga) può firmare sessioni e domande come la build vera. Rimescolare e ricambiare ogni 4 ore alza il costo e
+  stringe la finestra, non lo rende impossibile. Una chiave nel TPM legata alla misura dell'avvio sarebbe più forte: non è ancora fatta.
+- Le domande a tempo misurano la rete oltre al servizio: 20 secondi sono larghi apposta. Un emulatore veloce con il segreto estratto
+  risponde in tempo.
+- La pulizia cerca copie per impronta e per la sezione `.iyavv`; un file modificato apposta (sezione rinominata, byte cambiati) non si
+  riconosce. Dischi rimovibili e di rete non si guardano. Con il tempo scaduto la ricerca è parziale (`tempo_scaduto`).
+- Il riavvio forzato chiude i programmi aperti: va detto prima del torneo, nell'informativa.
+- L'inventario delle finestre viene dal Desktop, sotto il controllo del giocatore: segnale debole.
+- Il driver delle varianti della riserva cambia solo nel sale: il comportamento è identico, cambia l'impronta. Serve a ritirare in fretta
+  una variante studiata, non a nascondere il codice.
