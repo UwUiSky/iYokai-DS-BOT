@@ -61,6 +61,7 @@ CHIAVI_INTERNE = frozenset({"logging_soundboard_watermark"})
 # Funzioni che cambiano le scelte di UNA persona (il suo dispositivo, i suoi promemoria, il suo assistente): non sono del server e il pannello
 # del server non le tocca. Ognuna ha già il suo posto: i comandi personali o l'app. Elenco esplicito, non cricchetto.
 ESCLUSE_PERSONALI = frozenset({
+    "auto_repo.imposta_foto", "contenuti_repo.imposta_righe",  # la foto della propria auto e le righe del proprio profilo
     "desktop_repo.imposta_ambiti", "desktop_repo.imposta_menzioni", "desktop_repo.imposta_parole", "desktop_repo.imposta_token",
     "voto_repo.imposta_auto", "gif_privacy_repo.imposta_blocca_tutti", "progressi_repo.imposta_promemoria", "progressi_service.imposta_promemoria",
     "ai_repo.imposta_assistente", "ai_repo.imposta_stile_consentito",
@@ -74,6 +75,13 @@ ESCLUSE_DI_STATO = frozenset({
     "music_cartella_repo.imposta_dettagli",
     # Riferimenti a un thread o a un messaggio creati dal bot per un ticket o una proposta: stato, non scelte.
     "ticket_repo.imposta_note_thread", "ticket_standard_repo.imposta_messaggio",
+    # Libreria globale e decisioni del proprietario: approvare o rifiutare una parola o un'immagine della libreria condivisa da tutti i server non è una scelta di un server.
+    "odio_libreria_repo.imposta_stato", "immagini_trappola_service.imposta_stato",
+    # Un'azione dello staff su una persona (blocco di un utente sulla tela), non una scelta del server.
+    "tela_repo.imposta_blocco",
+    # L'immagine di un menu dei ruoli arriva da un file: serve scaricarlo, controllarlo (tipo, peso, contenuti) e ricodificarlo come fa il comando. Il pannello non ha
+    # ancora un caricamento di file con questi controlli: resta al comando `/admin-ruoli-menu immagine` finché non c'è (si toglie da qui quando nasce).
+    "ruoli_extra_repo.imposta_immagine_menu",
 })
 
 KNOWN_SENZA_PANNELLO_CHIAVI = frozenset({
@@ -114,6 +122,18 @@ COPERTE_DA_UNA_FUNZIONE_DEL_PANNELLO = {
     "lockdown_repo.imposta_gruppo": "imposta_gruppo_blocco",
     "sondaggi_repo.imposta_peso": "imposta_peso_sondaggio",
     "saved_embed_repo.imposta_colore": "imposta_colore_embed",
+    "fun_impostazioni_repo.imposta_carte": "imposta_pacchetti_carte",
+    "telefono_repo.imposta_canale": "imposta_canale_telefono",
+    "mondo_repo.imposta_eventi": "imposta_eventi_casuali",
+    "messaggi_auto_repo.imposta_citazioni": "imposta_messaggi_automatici",
+    "web_repo.imposta_accorcia": "imposta_messaggi_automatici",
+    "autorisposte_globali_repo.imposta_spente": "imposta_risposte_globali",
+    "ai_voce_repo.imposta_evento": "imposta_evento_voce",
+    "automod_regole_service.imposta_azioni_filtro": "imposta_azioni_del_filtro",
+    "alert_gestione_repo.imposta_modello": "imposta_testo_avviso",
+    "nsfw_servizio.imposta_attivo": "imposta_istanza_nsfw",
+    "inviti_extra_repo.imposta_etichetta": "imposta_etichetta_invito",
+    "iyokai_ac_servizio.imposta_documento": "imposta_documento",
     "negozio_repo.imposta_rotazione": "imposta_rotazione_negozio",
     "negozio_repo.imposta_a_rotazione": "imposta_oggetto_a_rotazione",
     "shop_repo.imposta_azione": "imposta_azione_oggetto",
@@ -122,25 +142,6 @@ COPERTE_DA_UNA_FUNZIONE_DEL_PANNELLO = {
 }
 
 KNOWN_SENZA_PANNELLO_FUNZIONI = frozenset({
-    "ai_voce_repo.imposta_evento",
-    "alert_gestione_repo.imposta_modello",
-    "auto_repo.imposta_foto",
-    "automod_regole_service.imposta_azioni_filtro",
-    "autorisposte_globali_repo.imposta_spente",
-    "contenuti_repo.imposta_righe",
-    "fun_impostazioni_repo.imposta_carte",
-    "immagini_trappola_service.imposta_stato",
-    "inviti_extra_repo.imposta_etichetta",
-    "iyokai_ac_servizio.imposta_documento",
-    "messaggi_auto_repo.imposta_citazioni",
-    "mondo_repo.imposta_eventi",
-    "nsfw_servizio.imposta_attivo",
-    "nsfw_servizio.imposta_autopost",
-    "odio_libreria_repo.imposta_stato",
-    "ruoli_extra_repo.imposta_immagine_menu",
-    "tela_repo.imposta_blocco",
-    "telefono_repo.imposta_canale",
-    "web_repo.imposta_accorcia",
 })
 
 

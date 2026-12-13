@@ -59,6 +59,8 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 | Strumenti: gruppo di canali del lockdown, pesi dei ruoli nei sondaggi, colore predefinito degli embed | `POST /server/{id}/strumenti` | `strumenti_servizio.imposta_gruppo_blocco`, `imposta_peso_sondaggio`, `togli_peso_sondaggio`, `imposta_colore_embed` |
 | Negozio: oggetti a rotazione, azione di un oggetto | `POST /server/{id}/negozio` | `negozio_servizio.imposta_rotazione_negozio`, `imposta_oggetto_a_rotazione`, `imposta_azione_oggetto` |
 | AI nei ticket (prima risposta, riassunto) | `POST /server/{id}/ticket/pannelli` | `ticket_pannello_opzioni.imposta_ai_pannello` |
+| Altre impostazioni: carte, telefono, eventi casuali, citazioni e link corti, risposte globali, voce AI, azioni di un filtro AutoMod, testo di un avviso, NSFW, nome di un invito | `POST /server/{id}/altre` | `altre_impostazioni_servizio.*`, `nsfw_servizio.imposta_autopost` |
+| Tornei: documento (EULA, contratti, privacy, regolamento) | `POST /server/{id}/tornei` (azione documento) | `iyokai_ac_servizio.imposta_documento` |
 | Backup, vocali, statistiche, classifica, avvisi, benvenuto, embed, join | `web_panel_*.py` | le funzioni dei rispettivi servizi |
 
 ## 3. Funzioni `imposta_*` coperte perché scrivono solo chiavi già nelle schede
@@ -90,25 +92,6 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 
 ### 4.2 Funzioni `imposta_*` senza rotta
 
-- `ai_voce_repo.imposta_evento` — AI
-- `iyokai_ac_servizio.imposta_documento` — AI
-- `automod_regole_service.imposta_azioni_filtro` — AutoMod
-- `odio_libreria_repo.imposta_stato` — AutoMod
-- `alert_gestione_repo.imposta_modello` — Avvisi dei feed
-- `auto_repo.imposta_foto` — Giochi
-- `fun_impostazioni_repo.imposta_carte` — Giochi
-- `messaggi_auto_repo.imposta_citazioni` — Giochi
-- `tela_repo.imposta_blocco` — Giochi
-- `telefono_repo.imposta_canale` — Giochi
-- `inviti_extra_repo.imposta_etichetta` — Inviti
-- `web_repo.imposta_accorcia` — Link e sito
-- `contenuti_repo.imposta_righe` — Livelli
-- `mondo_repo.imposta_eventi` — Livelli
-- `nsfw_servizio.imposta_attivo` — NSFW
-- `nsfw_servizio.imposta_autopost` — NSFW
-- `autorisposte_globali_repo.imposta_spente` — Risposte automatiche
-- `ruoli_extra_repo.imposta_immagine_menu` — Ruoli extra
-- `immagini_trappola_service.imposta_stato` — Sicurezza
 
 ### 4.3 Escluse di proposito (elenchi espliciti nel test, non cricchetto)
 
@@ -116,6 +99,8 @@ Personali: scelte di una sola persona (dispositivo Desktop, promemoria, assisten
 
 - `ai_repo.imposta_assistente`
 - `ai_repo.imposta_stile_consentito`
+- `auto_repo.imposta_foto`
+- `contenuti_repo.imposta_righe`
 - `desktop_repo.imposta_ambiti`
 - `desktop_repo.imposta_menzioni`
 - `desktop_repo.imposta_parole`
@@ -129,14 +114,18 @@ Di stato: riferimenti o passaggi di stato su una cosa precisa (id del messaggio 
 
 - `eventi_repo.imposta_evento_discord`
 - `eventi_repo.imposta_messaggio`
+- `immagini_trappola_service.imposta_stato`
 - `iyokai_ac_servizio.imposta_stato`
 - `music_cartella_repo.imposta_dettagli`
 - `music_paese_logic.imposta_paese_globale`
 - `music_settings_logic.imposta_parole_globali`
 - `music_sources.imposta_override`
+- `odio_libreria_repo.imposta_stato`
 - `reputazione_repo.imposta_punti`
+- `ruoli_extra_repo.imposta_immagine_menu`
 - `sondaggi_nativi_repo.imposta_messaggio`
 - `sondaggi_repo.imposta_messaggio`
+- `tela_repo.imposta_blocco`
 - `ticket_repo.imposta_note_thread`
 - `ticket_standard_repo.imposta_messaggio`
 

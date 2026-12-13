@@ -18,6 +18,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from cogs.fun.entertainment import MODULE_FUN
+from core import altre_impostazioni_servizio as altre_servizio
 from core import allegati_mostra, allegati_tipo_logic
 from core import telefono_logic as tl
 from core.automod_parole_opzioni import trova_nel_testo
@@ -26,7 +27,7 @@ from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.config_impostazioni import imposta_impostazione
 from core.database import db
 from core.fun_servizi_logic import SCHEDA_FUN, SETTING_TELEFONO, acceso
-from core.i18n import testo_per, testo_guild
+from core.i18n import ErroreTesto, lingua_interazione, testo_per, testo_guild
 from core.repositories.blacklist_repo import blacklist_repo
 from core.repositories.telefono_repo import TIPO_SERVER, TIPO_UTENTE, telefono_repo
 from core.ui_base import BaseView
@@ -234,11 +235,11 @@ class TelefonoCog(CogConGruppi, commands.Cog):
         if interaction.guild is None:
             await interaction.response.send_message(await testo_per(interaction, "guild_only_command"), ephemeral=True)
             return
-        permessi = canale.permissions_for(interaction.guild.me)
-        if not (permessi.view_channel and permessi.send_messages and permessi.manage_webhooks):
-            await interaction.response.send_message(await testo_per(interaction, "telefono_permessi"), ephemeral=True)
+        try:
+            await altre_servizio.imposta_canale_telefono(interaction.guild, canale.id)
+        except ErroreTesto as errore:
+            await interaction.response.send_message(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
             return
-        await telefono_repo.imposta_canale(interaction.guild.id, canale.id)
         await interaction.response.send_message(await testo_per(interaction, "telefono_canale_ok", canale=canale.mention), ephemeral=True)
 
     @comando_di_gruppo("admin-giochi", nome="consenso", descrizione="Accende o spegne il telefono: spento di base.", sottogruppo=("telefono", "Telefono tra server: canale, consenso, blocchi, registro"))

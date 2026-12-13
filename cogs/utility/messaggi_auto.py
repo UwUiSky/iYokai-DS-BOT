@@ -18,6 +18,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core import altre_impostazioni_servizio as altre_servizio
 from core import allegati_mostra
 from core import channel_router as router
 from core import messaggi_auto_logic as logica
@@ -120,10 +121,7 @@ class MessaggiAutoCog(CogConGruppi, commands.Cog):
         lingua = await lingua_interazione(interaction)
         gid = interaction.guild.id
         righe: list[str] = []
-        if citazioni is not None:
-            await messaggi_auto_repo.imposta_citazioni(gid, citazioni)
-        if accorcia is not None:
-            await web_repo.imposta_accorcia(gid, accorcia)
+        await altre_servizio.imposta_messaggi_automatici(gid, citazioni=citazioni, accorcia=accorcia)
         if correggi_link == "*":
             await messaggi_auto_repo.spegni_correzioni(gid)
         elif correggi_link in logica.CORREZIONI:

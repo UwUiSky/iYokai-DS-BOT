@@ -55,6 +55,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from core import altre_impostazioni_servizio as altre_servizio
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core import bot_roles
 from core import channel_router as router
@@ -1584,10 +1585,7 @@ class AutomodCog(CogConGruppi, commands.Cog):
             for nome, attiva in (("delete", delete), ("warn", warn), ("mute", mute), ("kick", kick), ("ban", ban))
             if attiva
         )
-        settings = await automod_advanced_repo.get_settings(interaction.guild.id)
-        await regole_service.imposta_azioni_filtro(
-            interaction.guild.id, violation.value, scelte, settings.mute_duration_seconds, interaction.user.id
-        )
+        await altre_servizio.imposta_azioni_del_filtro(interaction.guild.id, violation.value, scelte, interaction.user.id)
         lingua = await lingua_interazione(interaction)
         await interaction.response.send_message(
             t("amfil_azioni_impostate", lingua, name=violation.name, azioni=", ".join(scelte) or t("amfil_nessuna", lingua)),
