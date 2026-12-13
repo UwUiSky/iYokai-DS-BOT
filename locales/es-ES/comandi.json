@@ -866,7 +866,8 @@
   "spazio": "espacio",
   "visione": "ver",
   "segnala-minorenne": "menor-denunciar",
-  "correggi": "corregir"
+  "correggi": "corregir",
+  "variante": "variante"
  },
  "descrizioni": {
   "admin-ai": "IA del servidor (admin): consentimiento, límites, lore, conocimiento, funciones, equipo",
@@ -2266,7 +2267,12 @@
   "owner nsfw": "Edad del bot NSFW: estado, desbloqueo, corrección",
   "owner nsfw stato": "Estado de la declaración de edad de una persona.",
   "owner nsfw sblocca": "Desbloquea a una persona en el bot NSFW (motivo obligatorio, registrado).",
-  "owner nsfw correggi": "Corrige la fecha de nacimiento declarada (prueba en el motivo, registrado)."
+  "owner nsfw correggi": "Corrige la fecha de nacimiento declarada (prueba en el motivo, registrado).",
+  "admin-torneo variante": "Variantes del programa válidas para el torneo",
+  "admin-torneo variante aggiungi": "Añade una variante del programa válida para el torneo.",
+  "admin-torneo variante elenco": "Las variantes del programa válidas para el torneo.",
+  "admin-torneo variante togli": "Quita una variante del programa del torneo.",
+  "admin-torneo staff": "Canal del equipo del torneo para avisos anti-trampas"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Dónde aparece el boss",
@@ -4765,7 +4771,15 @@
   "owner nsfw sblocca:motivo": "Por qué se desbloquea (queda en el registro)",
   "owner nsfw correggi:utente": "Persona a corregir",
   "owner nsfw correggi:data": "Nueva fecha de nacimiento (AAAA-MM-DD)",
-  "owner nsfw correggi:motivo": "Solicitud y prueba (queda en el registro)"
+  "owner nsfw correggi:motivo": "Solicitud y prueba (queda en el registro)",
+  "admin-torneo variante aggiungi:torneo": "El número del torneo",
+  "admin-torneo variante aggiungi:impronta": "La huella SHA-256 de los archivos del programa (64 cifras hexadecimales)",
+  "admin-torneo variante aggiungi:ore": "Cuántas horas vale (por defecto 168, máximo 720)",
+  "admin-torneo variante elenco:torneo": "El número del torneo",
+  "admin-torneo variante togli:torneo": "El número del torneo",
+  "admin-torneo variante togli:impronta": "La huella SHA-256 de la variante (de la lista)",
+  "admin-torneo staff:torneo": "El número del torneo",
+  "admin-torneo staff:canale": "El canal (vacío = quitar)"
  },
  "menu": {
   "Apri ticket": "Abrir ticket",

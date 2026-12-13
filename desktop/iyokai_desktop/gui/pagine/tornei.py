@@ -58,6 +58,8 @@ class IndicatoreModuli(QLabel):
             parti.append(t("tornei_ind_registrazione"))
         elif ind["registrazione"]["stato"] == "acceso":
             parti.append(t("tornei_ind_reg_modulo", ora=ora_locale(ind["registrazione"]["scadenza"])))
+        if ind["anticheat"]["stato"] == "acceso":
+            parti.append(t("tornei_ind_anticheat", ora=ora_locale(ind["anticheat"]["scadenza"])))
         return "  |  ".join(parti)
 
     def aggiorna(self) -> str:
@@ -98,6 +100,21 @@ class PaginaTornei(Pagina):
             self.righe[nome] = riga
             for w in (riga["nome"], riga["descrizione"], riga["stato"], riga["bottone"]):
                 lm.addWidget(w)
+        # ---- iYokai AC: pulsante del torneo, avviso del riavvio, ultimo rapporto (solo con il modulo acceso)
+        self.pannello_ac = QWidget()
+        la = QVBoxLayout(self.pannello_ac)
+        la.setContentsMargins(0, 8, 0, 0)
+        self.ac_titolo, self.ac_stato, self.ac_avviso, self.ac_rapporto = etichetta("sezione"), etichetta("secondario"), etichetta(), etichetta("secondario")
+        self.btn_ac_avvia, self.btn_ac_ora, self.btn_ac_5, self.btn_ac_rimanda = QPushButton(), QPushButton(), QPushButton(), QPushButton()
+        for w in (self.ac_titolo, self.ac_stato, self.btn_ac_avvia, self.ac_avviso):
+            la.addWidget(w)
+        ra_ac = QHBoxLayout()
+        for b in (self.btn_ac_ora, self.btn_ac_5, self.btn_ac_rimanda):
+            ra_ac.addWidget(b)
+        ra_ac.addStretch(1)
+        la.addLayout(ra_ac)
+        la.addWidget(self.ac_rapporto)
+        self.pannello_ac.setVisible(False)
         # ---- consenso (documenti da leggere)
         self.pannello_consenso = QWidget()
         lc = QVBoxLayout(self.pannello_consenso)
@@ -194,7 +211,7 @@ class PaginaTornei(Pagina):
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(30, 30, 30, 30)
-        for w in (self.titolo, self.intro, self.esito, pannello_moduli, self.pannello_consenso, self.pannello_codice, self.pannello_torneo):
+        for w in (self.titolo, self.intro, self.esito, pannello_moduli, self.pannello_ac, self.pannello_consenso, self.pannello_codice, self.pannello_torneo):
             layout.addWidget(w)
         layout.addStretch(1)
 
@@ -202,6 +219,10 @@ class PaginaTornei(Pagina):
         barra = self.testo.verticalScrollBar()
         barra.valueChanged.connect(lambda _v: self._controlla_lettura())
         barra.rangeChanged.connect(lambda _a, _b: self._controlla_lettura())
+        self.btn_ac_avvia.clicked.connect(lambda: self._ac_azione(self.tornei.ac_avvia))
+        self.btn_ac_ora.clicked.connect(lambda: self._ac_azione(lambda: self.tornei.ac_riavvio("ora")))
+        self.btn_ac_5.clicked.connect(lambda: self._ac_azione(lambda: self.tornei.ac_riavvio("tra_5_minuti")))
+        self.btn_ac_rimanda.clicked.connect(lambda: self._ac_azione(lambda: self.tornei.ac_riavvio("rimanda")))
         self.btn_accetto.clicked.connect(self._accetta)
         self.btn_annulla.clicked.connect(self._annulla)
         self.btn_codice.clicked.connect(self._cerca_codice)
@@ -304,6 +325,11 @@ class PaginaTornei(Pagina):
         self.btn_conferma.setText(t("tornei_conferma"))
         self.btn_contesta.setText(t("tornei_contesta"))
         self.match_titolo.setText(t("tornei_match_titolo"))
+        self.ac_titolo.setText(t("tornei_ac_titolo"))
+        self.btn_ac_avvia.setText(t("tornei_ac_avvia"))
+        self.btn_ac_ora.setText(t("tornei_ac_riavvia_ora"))
+        self.btn_ac_5.setText(t("tornei_ac_riavvia_5"))
+        self.btn_ac_rimanda.setText(t("tornei_ac_rimanda"))
         self.aggiorna()
 
     def mostra(self) -> None:
@@ -320,13 +346,39 @@ class PaginaTornei(Pagina):
                 riga["bottone"].setText(t("tornei_in_arrivo"))
                 riga["bottone"].setEnabled(False)
                 continue
+            if nome == "anticheat":
+                riga["descrizione"].setText(t("tornei_desc_anticheat_ok"))
             riga["stato"].setText(t("tornei_stato_acceso", ora=ora_locale(ind[nome]["scadenza"])) if stato == "acceso" else t(f"tornei_stato_{stato}"))
             riga["bottone"].setText(t("tornei_spegni") if stato == "acceso" else t("tornei_accendi"))
-            riga["bottone"].setEnabled(nome != "registrazione" or (ind["tornei"]["stato"] == "acceso" and self.tornei.torneo is not None) or stato == "acceso")
+            riga["bottone"].setEnabled(nome not in ("registrazione", "anticheat") or (ind["tornei"]["stato"] == "acceso" and self.tornei.torneo is not None) or stato == "acceso")
+        self._disegna_ac()
         tornei_acceso = ind["tornei"]["stato"] == "acceso"
         self.pannello_codice.setVisible(tornei_acceso and self.tornei.torneo is None and self._consenso is None)
         self.pannello_torneo.setVisible(tornei_acceso and self.tornei.torneo is not None)
         self.aggiorna_indicatore()
+
+    def _disegna_ac(self) -> None:
+        """Il pannello di iYokai AC: visibile solo con il modulo acceso. Mai pipe o rete qui: lo stato è quello già letto dal client."""
+        t, ac = self.ctx.t, self.tornei.ac_stato()
+        self.pannello_ac.setVisible(self.tornei.ac_attivo())
+        pulsante = ac["pulsante"]
+        self.ac_stato.setText(t(f"tornei_ac_stato_{pulsante}"))
+        self.btn_ac_avvia.setVisible(pulsante == "avvia")
+        avviso = ac["avviso"]
+        self.ac_avviso.setVisible(avviso is not None)
+        self.ac_avviso.setText(t("tornei_ac_scade_tra", s=avviso["scade_tra_s"]) if avviso and avviso["scade_tra_s"] is not None else "")
+        azioni = avviso["azioni"] if avviso else []
+        self.btn_ac_ora.setVisible("ora" in azioni)
+        self.btn_ac_5.setVisible("tra_5_minuti" in azioni)
+        self.btn_ac_rimanda.setVisible("rimanda" in azioni)
+        esito = ac["rapporto"]
+        self.ac_rapporto.setVisible(esito is not None)
+        if esito is not None:
+            self.ac_rapporto.setText(t("tornei_ac_rapporto_no" if esito.get("esito") == "non_firmato" else "tornei_ac_rapporto_ok"))
+
+    def _ac_azione(self, azione) -> None:
+        """Un comando alla pipe del servizio AC, da un filo di lavoro (mai quello grafico)."""
+        self.ctx.esecutore.esegui(azione, lambda _r: self.aggiorna(), self._errore)
 
     def aggiorna_indicatore(self) -> None:
         testo = self.indicatore.aggiorna()
@@ -343,7 +395,7 @@ class PaginaTornei(Pagina):
             self._mostra_consenso("locale", nome, self._documenti_locali(nome), None)
         else:
             torneo = self.tornei.torneo
-            self._mostra_consenso("registrazione", nome, self._documenti_locali(nome) + self._documenti_torneo(torneo), torneo["dichiarazione"]["versione"])
+            self._mostra_consenso("anticheat" if nome == "anticheat" else "registrazione", nome, self._documenti_locali(nome) + self._documenti_torneo(torneo), torneo["dichiarazione"]["versione"])
 
     def _errore(self, errore: Exception) -> None:
         self.esito.setText(self.ctx.testo_errore(errore))
@@ -419,6 +471,8 @@ class PaginaTornei(Pagina):
             lavoro = lambda: self.tornei.accendi(c["modulo"], durata)  # noqa: E731
         elif c["fase"] == "torneo":
             lavoro = lambda: self.tornei.conferma_torneo(versione)  # noqa: E731
+        elif c["fase"] == "anticheat":
+            lavoro = lambda: self.tornei.accendi_anticheat(versione, durata)  # noqa: E731
         else:
             lavoro = lambda: self.tornei.accendi_registrazione(versione, durata)  # noqa: E731
         self.btn_accetto.setEnabled(False)

@@ -40,15 +40,20 @@ async def _avviso_nello_storico(bot, esito: dict, utente: int) -> None:
     try:
         lingua = await lingua_risposta(guild_id, pubblica=True)
         val = esito.get("rischio")
-        if val is not None:
+        if esito.get("non_firmato"):
+            dettaglio = t("avviso_ac_non_firmato", lingua, torneo=esito["torneo"]["nome"][:80], match=esito["match"]["nome"][:80],
+                          motivo=t(f"ac_motivo_{esito['non_firmato']}", lingua))
+        elif val is not None:
             dettaglio = t("avviso_ac_rischio", lingua, livello=t(f"ac_livello_{val.livello}", lingua), punteggio=val.punteggio,
                           torneo=esito["torneo"]["nome"][:80], match=esito["match"]["nome"][:80],
-                          segnali=rischio.segnali_leggibili([{"nome": s.nome, "peso": s.peso} for s in val.segnali])[:400])
+                          segnali=rischio.segnali_leggibili([{"nome": s.nome, "peso": s.peso} for s in val.segnali],
+                                                            testo=lambda nome: t(f"ac_segnale_{nome}", lingua))[:400])
         else:
             dettaglio = t("avviso_ac_dettaglio", lingua, torneo=esito["torneo"]["nome"][:80], match=esito["match"]["nome"][:80])
         await avvisi_giocatore.registra(
             guild_id, utente, avvisi_giocatore.FONTE_AC, dettaglio, bot_id=guild.me.id if guild else bot.user.id, lingua=lingua
         )
+        await servizio.avvisa_staff_torneo(bot, esito["torneo"], t("ac_staff_titolo", lingua, utente=utente), dettaglio)
     except Exception as errore:
         logger.warning("Avviso AC non scritto nello storico (%s).", type(errore).__name__)
 
@@ -56,7 +61,7 @@ async def _avviso_nello_storico(bot, esito: dict, utente: int) -> None:
 async def _avvisa_rischio(bot, esito: dict, utente: int) -> None:
     """Rischio sopra la soglia: avviso nello storico per lo staff; se è «alto» anche all'owner, che decide (di norma con `/owner system ban-rete`)."""
     await _avviso_nello_storico(bot, esito, utente)
-    if esito["rischio"].livello == "alto":
+    if esito["rischio"] is not None and esito["rischio"].livello == "alto":
         lingua = await lingua_risposta(None, utente)
         await servizio.avvisa_sospetto(bot, t("ac_avviso_owner_alto", lingua, punteggio=esito["rischio"].punteggio,
                                               torneo=esito["torneo"]["nome"][:80], match=esito["match"]["nome"][:80], utente=str(utente)))
@@ -161,10 +166,19 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
             await _avviso_nello_storico(bot, esito, utente)  # D190 §8
         return json_ris({"esito": esito["esito"], "segnalato": any(r["stato"] == "in_coda" for r in esito["segnalazioni"])})
 
+    limite_nonce = LimiteFrequenza(12, 60)
+
+    async def nonce(request: web.Request) -> web.Response:
+        """Un nonce monouso per il prossimo rapporto firmato (vale 10 minuti)."""
+        utente = request[chiave_utente]
+        if not limite_nonce.consenti(str(utente)):
+            return errore(429, "troppe_richieste")
+        return json_ris(await servizio.emetti_nonce(utente))
+
     limite_rapporto = LimiteFrequenza(6, 60)  # il rapporto completo si manda a fine match e a ogni riavvio del controllo: poche volte
 
     async def rapporto(request: web.Request) -> web.Response:
-        """`{"match": id, "versione_client": "...", "rapporto": {...}}` fino a 1 MB: il rapporto ABI 1 o 2 del servizio."""
+        """`{"match": id, "versione_client": "...", "risposta": "<le 4 righe di RAPPORTO, tali e quali>"}` fino a 1 MB. Senza firma valida non entra nel punteggio."""
         utente = request[chiave_utente]
         if not limite_rapporto.consenti(str(utente)):
             return errore(429, "troppe_richieste")
@@ -177,6 +191,8 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
             return _errore_ac(e)
         if esito["da_avvisare"]:
             await _avvisa_rischio(bot, esito, utente)
+        if esito["non_firmato"]:  # il programma deve saperlo: nonce nuovo e riprovare; il motivo è un codice, mai un dettaglio interno
+            return json_ris({"esito": "non_firmato", "motivo": esito["non_firmato"]})
         return json_ris({"esito": esito["esito"], "abi": esito["verdetto"]["abi"], "mancanti": list(esito["mancanti"]),
                          "scartati": esito["scartati"]})  # il punteggio non esce mai verso il giocatore
 
@@ -450,4 +466,5 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
     app.router.add_delete("/api/ac/consenso/{torneo}", protetta(revoca))
     app.router.add_post("/api/ac/verdetto", protetta(verdetto))
     app.router.add_post("/api/ac/rapporto", protetta(rapporto))
+    app.router.add_get("/api/ac/nonce", protetta(nonce))
     app.router.add_post("/api/ac/codice", protetta(codice))

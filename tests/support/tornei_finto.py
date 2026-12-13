@@ -49,6 +49,7 @@ class ServizioTorneiFinto:
         self.dettagli: dict | None = None  # la risposta di `ac_match` (o None: il servizio risponde 404)
         self.eventi_diretta: list[dict] = []  # gli eventi che la diretta manda prima di chiudere
         self.errore_diretta = None
+        self.esito_rapporto = {"esito": "pulito", "abi": 2, "mancanti": [], "scartati": 0}  # la risposta di `ac_rapporto`
 
     # ------------------------------------------------ identità
     def io(self):
@@ -72,6 +73,14 @@ class ServizioTorneiFinto:
             raise ErroreServizio("ac_informativa_cambiata", 409)
         self.consensi.append({"torneo": torneo_id, "modulo": modulo, "minuti": durata_minuti})
         return {"cosa": ["x"], "scade_il": iso(self.ora() + durata_minuti * 60)}
+
+    def ac_nonce(self):
+        self.chiamate.append(("nonce",))
+        return "ab" * 32
+
+    def ac_rapporto(self, match, risposta, versione_client):
+        self.chiamate.append(("rapporto", match, risposta, versione_client))
+        return self.esito_rapporto
 
     def ac_revoca(self, torneo_id, modulo):
         self.chiamate.append(("revoca", torneo_id, modulo))

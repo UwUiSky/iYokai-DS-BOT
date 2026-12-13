@@ -866,7 +866,8 @@
   "spazio": "espace",
   "visione": "visionner",
   "segnala-minorenne": "mineur-signaler",
-  "correggi": "corriger"
+  "correggi": "corriger",
+  "variante": "variante"
  },
  "descrizioni": {
   "admin-ai": "IA du serveur (admin) : consentement, limites, lore, connaissances, fonctions, équipe",
@@ -2266,7 +2267,12 @@
   "owner nsfw": "Âge du bot NSFW : état, déblocage, correction",
   "owner nsfw stato": "État de la déclaration d'âge d'une personne.",
   "owner nsfw sblocca": "Débloque une personne dans le bot NSFW (motif obligatoire, enregistré).",
-  "owner nsfw correggi": "Corrige la date de naissance déclarée (preuve dans le motif, enregistré)."
+  "owner nsfw correggi": "Corrige la date de naissance déclarée (preuve dans le motif, enregistré).",
+  "admin-torneo variante": "Variantes du programme valables pour le tournoi",
+  "admin-torneo variante aggiungi": "Ajoute une variante du programme valable pour le tournoi.",
+  "admin-torneo variante elenco": "Les variantes du programme valables pour le tournoi.",
+  "admin-torneo variante togli": "Retire une variante du programme du tournoi.",
+  "admin-torneo staff": "Salon de l'équipe du tournoi pour les avis anti-triche"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Où apparaît le boss",
@@ -4765,7 +4771,15 @@
   "owner nsfw sblocca:motivo": "Pourquoi on débloque (reste au registre)",
   "owner nsfw correggi:utente": "Personne à corriger",
   "owner nsfw correggi:data": "Nouvelle date de naissance (AAAA-MM-JJ)",
-  "owner nsfw correggi:motivo": "Demande et preuve (reste au registre)"
+  "owner nsfw correggi:motivo": "Demande et preuve (reste au registre)",
+  "admin-torneo variante aggiungi:torneo": "Le numéro du tournoi",
+  "admin-torneo variante aggiungi:impronta": "L'empreinte SHA-256 des fichiers du programme (64 chiffres hexadécimaux)",
+  "admin-torneo variante aggiungi:ore": "Pendant combien d'heures elle vaut (168 par défaut, 720 au maximum)",
+  "admin-torneo variante elenco:torneo": "Le numéro du tournoi",
+  "admin-torneo variante togli:torneo": "Le numéro du tournoi",
+  "admin-torneo variante togli:impronta": "L'empreinte SHA-256 de la variante (de la liste)",
+  "admin-torneo staff:torneo": "Le numéro du tournoi",
+  "admin-torneo staff:canale": "Le salon (vide = retirer)"
  },
  "menu": {
   "Apri ticket": "Ouvrir un ticket",

@@ -44,8 +44,10 @@ class ErroreAc(Exception):
 
 
 class RapportoFirmato:
-    def __init__(self, rapporto: dict, firma: str, chiave: str, fornitore: str) -> None:
-        self.rapporto, self.firma, self.chiave, self.fornitore = rapporto, firma, chiave, fornitore
+    """`grezzo`: le 4 righe tali e quali, come le ha scritte il servizio: il bot controlla la firma su quel testo, mai su un JSON rifatto."""
+
+    def __init__(self, rapporto: dict, firma: str, chiave: str, fornitore: str, grezzo: str = "") -> None:
+        self.rapporto, self.firma, self.chiave, self.fornitore, self.grezzo = rapporto, firma, chiave, fornitore, grezzo
 
 
 def e_windows(piattaforma: str | None = None) -> bool:
@@ -207,15 +209,23 @@ class ClientAc:
         if not (m_firma and m_chiave and m_fornitore) or not isinstance(rapporto, dict) or rapporto.get("nonce") != nonce \
                 or rapporto.get("versione") != 1:
             raise ErroreAc("risposta_non_valida")
-        return RapportoFirmato(rapporto, m_firma.group(1).decode(), m_chiave.group(1).decode(), m_fornitore.group(1).decode())
+        try:
+            testo = grezzo.decode("ascii")  # il servizio scrive solo ASCII
+        except UnicodeDecodeError:
+            raise ErroreAc("risposta_non_valida") from None
+        return RapportoFirmato(rapporto, m_firma.group(1).decode(), m_chiave.group(1).decode(), m_fornitore.group(1).decode(), testo)
 
-    def invia_rapporto(self, servizio, match: int, nonce: str | None = None) -> dict | None:
-        """Chiede il rapporto al servizio AC e lo manda al bot con la firma. Il bot decide: qui non si valuta niente."""
-        firmato = self.rapporto(nonce)
+    def invia_rapporto(self, servizio, match: int) -> dict | None:
+        """
+        Prende un nonce dal bot, chiede il rapporto firmato al servizio con quel nonce e lo manda tale e quale. Il bot decide:
+        qui non si valuta niente. Il nonce lo sceglie il server, mai il programma.
+        """
+        if not self.disponibile:
+            return None
+        firmato = self.rapporto(servizio.ac_nonce())
         if firmato is None:
             return None
-        return servizio.ac_rapporto(match, firmato.rapporto, {"valore": firmato.firma, "chiave": firmato.chiave, "fornitore": firmato.fornitore},
-                                    VERSIONE)
+        return servizio.ac_rapporto(match, firmato.grezzo, VERSIONE)
 
 
 __all__ = ["ClientAc", "ErroreAc", "MAX_RAPPORTO_INVIO", "NOME_PIPE", "PipeWindows", "RapportoFirmato", "e_windows"]

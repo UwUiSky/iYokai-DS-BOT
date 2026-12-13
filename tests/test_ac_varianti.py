@@ -13,6 +13,8 @@ import pytest
 from core import ac_varianti_logic as V
 from core import iyokai_ac_servizio as S
 from core.iyokai_ac_logic import ErroreAC
+from tests.support.ac_firma_finta import firmato
+from tests.test_desktop_api import ME
 from tests.test_ac_rapporto import _abi2
 from tests.test_ac_rischio import _pulito
 from tests.test_iyokai_ac import AMB, PULITO, _pronto, _v, repo  # noqa: F401
@@ -75,7 +77,7 @@ def _con_variante(sha):
 
 async def test_un_torneo_senza_varianti_accetta_come_prima(repo):  # noqa: F811
     t, m = await _in_corso()
-    await S.registra_rapporto(11, {"match": m["id"], "rapporto": _pulito()}, AMB)
+    await S.registra_rapporto(11, await firmato(m["id"], _pulito()), AMB)
     await S.registra_verdetto(11, _v(PULITO, m), AMB)
     assert len(await repo.verdetti_match(m["id"])) == 2
 
@@ -84,14 +86,14 @@ async def test_un_torneo_con_varianti_rifiuta_le_altre_e_non_salva_nulla(repo): 
     t, m = await _in_corso()
     await S.aggiungi_variante(t["id"], 700, UNO, 24)
     with pytest.raises(ErroreAC) as e:
-        await S.registra_rapporto(11, {"match": m["id"], "rapporto": _con_variante(DUE)}, AMB)
+        await S.registra_rapporto(11, await firmato(m["id"], _con_variante(DUE)), AMB)
     assert e.value.chiave == "ac_variante_sconosciuta"
     with pytest.raises(ErroreAC):  # senza variante nel rapporto
-        await S.registra_rapporto(11, {"match": m["id"], "rapporto": _pulito()}, AMB)
+        await S.registra_rapporto(11, await firmato(m["id"], _pulito()), AMB)
     with pytest.raises(ErroreAC):  # il verdetto semplice non ha firma: non basta
         await S.registra_verdetto(11, _v(PULITO, m), AMB)
     assert await repo.verdetti_match(m["id"]) == []
-    await S.registra_rapporto(11, {"match": m["id"], "rapporto": _con_variante(UNO)}, AMB)
+    await S.registra_rapporto(11, await firmato(m["id"], _con_variante(UNO)), AMB)
     assert len(await repo.verdetti_match(m["id"])) == 1
 
 
@@ -100,7 +102,7 @@ async def test_una_variante_scaduta_si_rifiuta(repo):  # noqa: F811
     await S.aggiungi_variante(t["id"], 700, UNO, 24)
     await repo._pool.execute("UPDATE ac_varianti_torneo SET valida_da = now() - interval '3 days', scade_il = now() - interval '1 day'")
     with pytest.raises(ErroreAC) as e:
-        await S.registra_rapporto(11, {"match": m["id"], "rapporto": _con_variante(UNO)}, AMB)
+        await S.registra_rapporto(11, await firmato(m["id"], _con_variante(UNO)), AMB)
     assert e.value.chiave == "ac_variante_scaduta"
 
 
@@ -127,9 +129,9 @@ async def test_la_rotta_risponde_409_a_una_variante_scaduta_o_sconosciuta(ac):  
     m = await _match_in_corso(ac)
     await S.inizia_match(m["id"], G_API)
     await S.aggiungi_variante(ac.t["id"], G_API, UNO, 24)
-    r = await _post(ac, "/api/ac/rapporto", {"match": m["id"], "rapporto": _con_variante(DUE)})
+    r = await _post(ac, "/api/ac/rapporto", await firmato(m["id"], _con_variante(DUE), utente=ME))
     assert r.status == 409 and (await r.json())["errore"] == "ac_variante_sconosciuta"
     await ac.ac_repo._pool.execute("UPDATE ac_varianti_torneo SET valida_da = now() - interval '2 days', scade_il = now() - interval '1 day'")
-    r = await _post(ac, "/api/ac/rapporto", {"match": m["id"], "rapporto": _con_variante(UNO)})
+    r = await _post(ac, "/api/ac/rapporto", await firmato(m["id"], _con_variante(UNO), utente=ME))
     assert r.status == 409 and (await r.json())["errore"] == "ac_variante_scaduta"
     assert await ac.ac_repo.verdetti_match(m["id"]) == []

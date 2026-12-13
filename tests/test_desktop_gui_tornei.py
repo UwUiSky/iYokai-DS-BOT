@@ -482,3 +482,60 @@ def test_tutti_i_testi_della_pagina_esistono_in_ogni_lingua(amb, lingua):
     for chiave in ("nav_tornei", "tornei_titolo", "tornei_intro", "tornei_modulo_anticheat", "tornei_desc_anticheat", "tornei_stato_scaduto", "err_pezzo_modificato", "err_registrazione_protetta"):
         assert testi(chiave) != chiave
     assert amb.p.titolo.text() and amb.p.righe["anticheat"]["bottone"].text()
+
+
+# ------------------------------------------------------------ iYokai AC (driver firmato): consenso, pulsante, avviso «Riavvia ora», rapporto
+def _con_ac(amb, monkeypatch):
+    from desktop.iyokai_desktop import ac_avvio, moduli
+    from tests.test_desktop_ac_avvio import PipeFinta, _rapporto_testo
+
+    monkeypatch.setattr(moduli, "ANTICHEAT_DISPONIBILE", True)
+    pipe = PipeFinta()
+    amb.t.ac = ac_avvio.ClientAc(pipe=pipe, piattaforma="win32", ora=lambda: amb.ora[0])
+    _dentro(amb)
+    amb.p.righe["anticheat"]["bottone"].click()
+    amb.p.durata.setCurrentIndex(amb.p.durata.findData(3600))
+    _leggi_tutto(amb)
+    amb.p.btn_accetto.click()
+    return pipe, _rapporto_testo
+
+
+def test_l_anticheat_si_accende_con_i_documenti_e_il_consenso_del_servizio(amb, monkeypatch):
+    monkeypatch.setattr("desktop.iyokai_desktop.moduli.ANTICHEAT_DISPONIBILE", True)
+    _dentro(amb)
+    assert amb.p.righe["anticheat"]["bottone"].isEnabled() and amb.p.righe["anticheat"]["bottone"].text() == "Accendi…"
+    assert not amb.p.pannello_ac.isVisible()
+    amb.p.righe["anticheat"]["bottone"].click()
+    titoli = [amb.p.elenco_documenti.item(i).text() for i in range(amb.p.elenco_documenti.count())]
+    assert titoli[0] == "Anticheat" and "NON fa" in amb.p._consenso["documenti"][0]["testo"] and amb.p._consenso["fase"] == "anticheat"
+    amb.p.btn_annulla.click()
+    assert [c for c in amb.servizio.chiamate if c[0] == "consenso" and c[3] == "anticheat"] == [] and not amb.t.moduli.acceso("anticheat")
+
+
+def test_il_pannello_ac_mostra_il_pulsante_poi_l_avviso_e_manda_il_rapporto(amb, monkeypatch):
+    pipe, _ = _con_ac(amb, monkeypatch)
+    assert amb.t.moduli.acceso("anticheat") and amb.p.pannello_ac.isVisible()
+    assert [c[3] for c in amb.servizio.chiamate if c[0] == "consenso"] == ["tornei", "anticheat"]
+    assert amb.p.btn_ac_avvia.isVisible() and not amb.p.btn_ac_ora.isVisible() and "ac_" not in amb.p.ac_stato.text()
+    assert "iYokai AC" in amb.p.indicatore.text()
+    pipe.risposte += [{"avvio": "ok", "copertura": {"torneo_aperto": True, "partito_con_windows": False, "riavvio_necessario": True, "rinvii": 0}}]
+    amb.p.btn_ac_avvia.click()
+    assert not amb.p.btn_ac_avvia.isVisible() and amb.p.btn_ac_ora.isVisible() and amb.p.btn_ac_5.isVisible() and not amb.p.btn_ac_rimanda.isVisible()
+    assert amb.p.btn_ac_ora.text() == "Riavvia ora" and amb.p.btn_ac_5.text() == "Riavvia tra 5 minuti"
+    pipe.risposte += [{"riavvio": "ok", "copertura": {"torneo_aperto": True, "partito_con_windows": False, "riavvio_necessario": True, "rinvii": 0}}]
+    amb.p.btn_ac_5.click()
+    assert amb.p.btn_ac_rimanda.isVisible() and "300" in amb.p.ac_avviso.text() and pipe.richieste[-1] == b"RIAVVIO attesa"
+
+
+def test_il_rapporto_dalla_pagina_e_un_errore_del_servizio_ac_si_legge_nella_lingua(amb, monkeypatch):
+    pipe, rapporto = _con_ac(amb, monkeypatch)
+    _match(amb)
+    amb.t.match_corrente()
+    pipe.risposte += [lambda richiesta: rapporto(nonce=richiesta.split()[1].decode())]
+    amb.t.ac_rapporto_ora()
+    amb.p.aggiorna()
+    assert amb.p.ac_rapporto.isVisible() and "accettato" in amb.p.ac_rapporto.text()
+    pipe.risposte += [OSError("pipe")]
+    amb.p.btn_ac_avvia.setVisible(True)
+    amb.p.btn_ac_avvia.click()
+    assert "non risponde" in amb.p.esito.text()

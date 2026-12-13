@@ -67,6 +67,12 @@ SEGNALI: dict[str, tuple[int, str]] = {
     "finestra_esclusa_dalla_cattura_sul_gioco": (35, "overlay"), "finestra_trasparente_sul_gioco_non_nota": (25, "overlay"),
     "overlay_sopra_non_nota": (25, "overlay"), "gioco_non_indicato": (5, "overlay"), "overlay_dati_assenti": (10, "overlay"),
     "overlay_handle_non_letti": (10, "overlay"), "overlay_non_letto": (15, "overlay"),
+    # residui AC4 (D187, D188, D190): pesi provvisori, solo avvisi per lo staff. Timer ACPI/TSC: nessun segnale finché non ci sono misure su Windows.
+    "porta_aer_non_correggibile": (10, "pci"), "pcie_sriov_incoerente": (30, "pci"), "pcie_rom_abilitata": (10, "pci"),
+    "pcie_identita_cambiata_nel_tempo": (40, "pci"), "pcie_domanda_falsa_con_risposta": (40, "pci"),
+    "tpm_assente": (5, "firmware"), "log_tcg_non_letto": (5, "firmware"),
+    "overlay_escluso_non_catturabile": (35, "overlay"), "overlay_cliente_spento_ma_finestra_sul_gioco": (30, "overlay"),
+    "overlay_aiutante_risposta_non_valida": (15, "overlay"),
     # segnali che il server aggiunge da solo
     "rapporto_abi_vecchio": (10, "server"), "campi_sconosciuti": (5, "server"),
     "profilo_acpi_diverso": (30, "profilo"), "profilo_registri_diversi": (20, "profilo"),
@@ -103,9 +109,12 @@ def da_avvisare(nuovo: str, precedente: str | None) -> bool:
     return nuovo != "ok" and ordine[nuovo] > ordine.get(precedente, -1)
 
 
-def segnali_leggibili(segnali, massimo: int = 6) -> str:
-    """I segnali per lo staff, dal più pesante: nome con gli spazi e peso, al massimo `massimo` (gli altri come «+N»)."""
-    righe = [f"{s['nome'].replace('_', ' ')} ({s['peso']})" for s in segnali[:massimo]]
+def segnali_leggibili(segnali, massimo: int = 6, testo=None) -> str:
+    """
+    I segnali per lo staff, dal più pesante: testo breve e peso, al massimo `massimo` (gli altri come «+N»). `testo(nome)` dà la frase
+    nella lingua dello staff (chiavi `ac_segnale_*`); senza, il nome con gli spazi.
+    """
+    righe = [f"{(testo(s['nome']) if testo else s['nome'].replace('_', ' '))} ({s['peso']})" for s in segnali[:massimo]]
     if len(segnali) > massimo:
         righe.append(f"+{len(segnali) - massimo}")
     return ", ".join(righe)

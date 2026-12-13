@@ -176,17 +176,31 @@ def test_un_nonce_storto_non_arriva_alla_pipe():
     assert pipe.richieste == []
 
 
-def test_il_rapporto_va_al_servizio_con_la_firma(monkeypatch):
+def test_il_rapporto_va_al_servizio_tale_e_quale_con_il_nonce_del_bot():
     mandati = []
 
     class Fin:
-        def ac_rapporto(self, match, rapporto, firma, versione_client):
-            mandati.append((match, rapporto["nonce"], firma, versione_client))
+        def ac_nonce(self):
+            return "ef" * 32
+
+        def ac_rapporto(self, match, risposta, versione_client):
+            mandati.append((match, risposta, versione_client))
             return {"esito": "pulito", "abi": 2, "mancanti": [], "scartati": 0}
 
+    c, pipe = _client(_rapporto_testo(nonce="ef" * 32))
+    esito = c.invia_rapporto(Fin(), 55)
+    assert esito["abi"] == 2 and pipe.richieste == [b"RAPPORTO " + b"ef" * 32]  # il nonce lo sceglie il bot, non il programma
+    assert mandati[0][0] == 55 and mandati[0][1].encode("ascii") == _rapporto_testo(nonce="ef" * 32)  # i byte del servizio, senza rifarli
+
+
+def test_senza_servizio_ac_non_si_chiede_nemmeno_il_nonce():
+    class Fin:
+        def ac_nonce(self):
+            raise AssertionError("niente rete fuori da Windows")
+
     c, _ = _client(_rapporto_testo())
-    esito = c.invia_rapporto(Fin(), 55, NONCE)
-    assert esito["abi"] == 2 and mandati[0][0] == 55 and mandati[0][2] == {"valore": "a" * 128, "chiave": "b" * 128, "fornitore": "tpm"}
+    c.disponibile = False
+    assert c.invia_rapporto(Fin(), 1) is None
 
 
 # ------------------------------------------------------------------ il trasporto vero (con un file finto al posto della pipe)
@@ -224,7 +238,7 @@ def test_il_trasporto_trasforma_gli_errori_di_sistema():
 
 
 # ------------------------------------------------------------------ servizio dei tornei (rotta del bot)
-def test_ac_rapporto_del_servizio_manda_match_rapporto_e_firma():
+def test_ac_rapporto_del_servizio_manda_match_e_risposta_grezza():
     mandate = []
 
     class S(Servizio):
@@ -232,8 +246,25 @@ def test_ac_rapporto_del_servizio_manda_match_rapporto_e_firma():
         def _chiama(self, metodo, percorso, query=None, corpo=None, **kw):
             mandate.append((metodo, percorso, corpo)); return {"esito": "pulito"}
 
-    r = S().ac_rapporto(7, {"versione": 1}, {"valore": "a" * 128, "chiave": "b" * 128, "fornitore": "tpm"}, "0.1.0")
+    r = S().ac_rapporto(7, "{}\nFIRMA x\n", "0.1.0")
     assert r == {"esito": "pulito"} and mandate[0][:2] == ("POST", "/api/ac/rapporto")
-    assert mandate[0][2]["match"] == 7 and mandate[0][2]["firma"]["fornitore"] == "tpm" and mandate[0][2]["versione_client"] == "0.1.0"
+    assert mandate[0][2] == {"match": 7, "versione_client": "0.1.0", "risposta": "{}\nFIRMA x\n"}
     with pytest.raises(ErroreServizio):
-        S().ac_rapporto(7, {"x": "y" * (A.MAX_RAPPORTO_INVIO + 10)}, {}, "0.1.0")
+        S().ac_rapporto(7, "y" * (A.MAX_RAPPORTO_INVIO + 10), "0.1.0")
+    with pytest.raises(ErroreServizio):
+        S().ac_rapporto(7, {"x": 1}, "0.1.0")
+
+
+def test_ac_nonce_del_servizio_accetta_solo_64_esadecimali():
+    risposte = iter([{"nonce": "ab" * 32}, {"nonce": "AB" * 32}, {"nonce": "ab"}, {}, []])
+
+    class S(Servizio):
+        def __init__(self): pass
+        def _chiama(self, metodo, percorso, **kw):
+            assert (metodo, percorso) == ("GET", "/api/ac/nonce")
+            return next(risposte)
+
+    assert S().ac_nonce() == "ab" * 32
+    for _ in range(4):
+        with pytest.raises(ErroreServizio):
+            S().ac_nonce()

@@ -13,6 +13,8 @@ from core import ac_rapporto_logic as R
 from core import iyokai_ac_logic as L
 from core import iyokai_ac_servizio as S
 from core.iyokai_ac_logic import ErroreAC
+from tests.support.ac_firma_finta import firmato
+from tests.test_desktop_api import ME
 from tests.test_iyokai_ac import AMB, PULITO, _pronto, _v, repo  # noqa: F401 - fixture e aiuti del blocco AC
 
 NONCE = "ab" * 32
@@ -166,12 +168,12 @@ async def test_registra_rapporto_dice_cosa_manca_e_cosa_e_stato_scartato(repo): 
     r = _abi2()
     del r["smm"]
     r["extra"] = 1
-    esito = await S.registra_rapporto(11, {"match": m["id"], "versione_client": "1.0", "rapporto": r}, AMB)
+    esito = await S.registra_rapporto(11, await firmato(m["id"], r, versione_client="1.0"), AMB)
     assert esito["mancanti"] == ("smm",) and esito["scartati"] == 1
     with pytest.raises(ErroreAC):  # senza rapporto non è una richiesta di rapporto
         await S.registra_rapporto(11, {"match": m["id"]}, AMB)
     with pytest.raises(ErroreAC) as e:  # un estraneo al match
-        await S.registra_rapporto(99, {"match": m["id"], "rapporto": _abi2()}, AMB)
+        await S.registra_rapporto(99, await firmato(m["id"], _abi2(), utente=99), AMB)
     assert e.value.chiave == "ac_match_non_attivo"
 
 
@@ -184,10 +186,117 @@ async def test_la_rotta_rapporto_salva_rifiuta_il_guasto_e_il_corpo_enorme(ac): 
     await _consenso(ac)
     m = await _match_in_corso(ac)
     await S.inizia_match(m["id"], G_API)
-    r = await _post(ac, "/api/ac/rapporto", {"match": m["id"], "rapporto": {**_abi2(), "extra": 1}})
+    r = await _post(ac, "/api/ac/rapporto", await firmato(m["id"], {**_abi2(), "extra": 1}, utente=ME))
     assert r.status == 200 and await r.json() == {"esito": "pulito", "abi": 2, "mancanti": [], "scartati": 1}
-    r = await _post(ac, "/api/ac/rapporto", {"match": m["id"], "rapporto": {"versione": 1}})
+    r = await _post(ac, "/api/ac/rapporto", await firmato(m["id"], {"versione": 1}, utente=ME))
     assert r.status == 400 and (await r.json())["errore"] == "ac_rapporto_non_valido"
     grande = await ac.client.post("/api/ac/rapporto", data=b"{" + b" " * (R.MAX_BYTE_RAPPORTO + 10000) + b"}", headers=_auth(ac))
     assert grande.status == 413
     assert len(await ac.ac_repo.verdetti_match(m["id"])) == 1
+
+
+# ------------------------------------------------------------------ campi aggiunti dopo (BIOS da SMBIOS tipo 0, base ACPI)
+def test_bios_e_base_acpi_si_leggono_con_tipi_e_tetti():
+    r = _abi2()
+    r["firmware"]["bios"] = {"produttore": "American Megatrends Inc.", "versione": "F31`​", "data": "03/14/2024", "extra": 1}
+    r["smm"]["base_acpi_confermata"] = True
+    ris = R.leggi_rapporto(r)
+    assert ris.dati["firmware"]["bios"] == {"produttore": "American Megatrends Inc.", "versione": "F31'", "data": "03/14/2024"}
+    assert ris.dati["smm"]["base_acpi_confermata"] is True and ris.scartati == 1
+    r["firmware"]["bios"] = None  # SMBIOS senza tipo 0: il campo può mancare
+    r["smm"]["base_acpi_confermata"] = None
+    assert R.leggi_rapporto(r).dati["firmware"]["bios"] is None
+    assert R.leggi_rapporto(_abi2()).dati["smm"].get("base_acpi_confermata") is None  # un servizio più vecchio non li manda
+
+
+@pytest.mark.parametrize("guasto", [
+    lambda r: r["firmware"].update(bios="AMI"),
+    lambda r: r["firmware"].update(bios={"produttore": 5}),
+    lambda r: r["firmware"].update(bios={"versione": ["x"]}),
+    lambda r: r["smm"].update(base_acpi_confermata="si"),
+    lambda r: r["smm"].update(base_acpi_confermata=1),
+])
+def test_bios_e_base_acpi_sbagliati_rifiutano_il_rapporto(guasto):
+    r = _abi2()
+    guasto(r)
+    with pytest.raises(ErroreAC):
+        R.leggi_rapporto(r)
+
+
+def test_i_testi_del_bios_hanno_un_tetto():
+    r = _abi2()
+    r["firmware"]["bios"] = {"produttore": "A" * 5000, "versione": "B" * 5000, "data": "C" * 5000}
+    ris = R.leggi_rapporto(r)
+    bios = ris.dati["firmware"]["bios"]
+    assert len(bios["produttore"]) <= 64 and len(bios["versione"]) <= 64 and len(bios["data"]) <= 16
+
+
+# ------------------------------------------------------------------ residui di AC4: PCIe, TPM, tempo secondario, overlay del cliente
+def _abi2_residui() -> dict:
+    r = _abi2()
+    r["firmware"].update(tpm_presente=True, log_tcg_lunghezza=2048, log_tcg_sha256=H)
+    r["pcie"][0].update(vpd=False, rom_registro=0, rom_abilitata=False, sriov=True, sriov_acceso=False, sriov_totali=8, sriov_attivi=0,
+                        sriov_id_vf=1, firma_capacita=2**32 - 1, compatibile_xilinx7=False, aer_porta=0)
+    r["sonde_casuali"] = {"domande": 12, "vere": 7, "false": 5, "diverse_da_prima": 0, "false_con_risposta": 0}
+    r["smm"]["tempo_secondario"] = {"timer_acpi": True, "pmt_ticks": 7159, "tsc_ticks": 2**63 + 5, "finestra_us": 2000, "aperf": 10, "mperf": 11,
+                                    "kbc_0x64": 28}
+    r["overlay"]["cliente"] = {"letto": True, "overlay_spento": False, "voci": [{"chiave": "overlayEnabled", "valore": "true"}]}
+    r["overlay"]["finestre"][0]["cattura"] = 2
+    r["overlay"].update(aiutante_errore=0, giri_falliti=1)
+    return r
+
+
+def test_i_campi_nuovi_di_ac4_si_leggono_e_non_sono_scartati():
+    ris = R.leggi_rapporto(_abi2_residui())
+    d = ris.dati
+    assert ris.scartati == 0
+    assert d["firmware"]["tpm_presente"] is True and d["firmware"]["log_tcg_lunghezza"] == 2048 and d["firmware"]["log_tcg_sha256"] == H
+    assert d["pcie"][0]["sriov_totali"] == 8 and d["pcie"][0]["compatibile_xilinx7"] is False and d["pcie"][0]["aer_porta"] == 0
+    assert d["sonde_casuali"]["false"] == 5 and d["smm"]["tempo_secondario"]["tsc_ticks"] == 2**63 + 5
+    assert d["overlay"]["cliente"]["voci"][0] == {"chiave": "overlayEnabled", "valore": "true"} and d["overlay"]["finestre"][0]["cattura"] == 2
+
+
+def test_i_campi_nuovi_possono_essere_nulli_o_mancare():
+    r = _abi2_residui()
+    r["firmware"].update(tpm_presente=False, log_tcg_lunghezza=None, log_tcg_sha256=None)
+    r["smm"]["tempo_secondario"].update(pmt_ticks=None, tsc_ticks=None, aperf=None, mperf=None, kbc_0x64=None, timer_acpi=False)
+    r["overlay"]["cliente"].update(overlay_spento=None, voci=[])
+    r["overlay"]["finestre"][0]["cattura"] = None
+    r["overlay"].update(aiutante_errore=None, giri_falliti=None)
+    del r["pcie"][0]["sriov_acceso"], r["pcie"][0]["sriov_totali"]  # il servizio li scrive solo con SR-IOV
+    assert R.leggi_rapporto(r).scartati == 0
+    assert R.leggi_rapporto(_abi2()).scartati == 0  # un servizio più vecchio non li manda
+
+
+@pytest.mark.parametrize("guasto", [
+    lambda r: r["firmware"].update(tpm_presente="si"),
+    lambda r: r["firmware"].update(log_tcg_sha256="12"),
+    lambda r: r["firmware"].update(log_tcg_lunghezza=-1),
+    lambda r: r["pcie"][0].update(sriov_totali=2**64),
+    lambda r: r["pcie"][0].update(aer_porta="x"),
+    lambda r: r["pcie"][0].update(sriov=1),
+    lambda r: r["sonde_casuali"].update(domande=-1),
+    lambda r: r.update(sonde_casuali=[]),
+    lambda r: r["smm"]["tempo_secondario"].update(timer_acpi="si"),
+    lambda r: r["smm"]["tempo_secondario"].update(finestra_us=None),
+    lambda r: r["smm"]["tempo_secondario"].update(tsc_ticks=2**64),
+    lambda r: r["overlay"]["cliente"].update(voci=[{"chiave": "a", "valore": "b"}] * 9),
+    lambda r: r["overlay"]["cliente"].update(overlay_spento="no"),
+    lambda r: r["overlay"]["finestre"][0].update(cattura="nera"),
+    lambda r: r["overlay"].update(aiutante_errore="x"),
+    lambda r: r["overlay"].update(giri_falliti=-1),
+])
+def test_un_campo_nuovo_sbagliato_rifiuta_il_rapporto(guasto):
+    r = _abi2_residui()
+    guasto(r)
+    with pytest.raises(ErroreAC):
+        R.leggi_rapporto(r)
+
+
+def test_i_testi_delle_voci_dell_overlay_del_cliente_si_puliscono_e_si_tagliano():
+    r = _abi2_residui()
+    r["overlay"]["cliente"]["voci"] = [{"chiave": "k`​" + "x" * 500, "valore": "v" * 500}, {"chiave": "a", "valore": "b", "extra": 1}]
+    ris = R.leggi_rapporto(r)
+    voci = ris.dati["overlay"]["cliente"]["voci"]
+    assert len(voci[0]["chiave"]) <= 48 and len(voci[0]["valore"]) <= 48 and "`" not in voci[0]["chiave"] and "​" not in voci[0]["chiave"]
+    assert voci[1] == {"chiave": "a", "valore": "b"} and ris.scartati == 1

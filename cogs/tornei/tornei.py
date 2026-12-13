@@ -408,6 +408,49 @@ class TorneiCog(CogConGruppi, commands.Cog):
         testo = "\n".join(_riga_torneo(r, lingua) for r in righe) or t("ac_nessun_torneo", lingua)
         await interaction.response.send_message(testo[:2000], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
+    @comando_di_gruppo("admin-torneo", nome="staff", descrizione="Imposta il canale dello staff del torneo per gli avvisi anti-cheat.")
+    @app_commands.describe(torneo="Il numero del torneo", canale="Il canale (vuoto = toglie)")
+    async def staff_canale(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9],
+                           canale: discord.TextChannel | None = None) -> None:
+        try:
+            await servizio.imposta_canale_staff(torneo, interaction.guild.id, canale.id if canale else None)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        chiave = "ac_staff_impostato" if canale else "ac_staff_tolto"
+        await interaction.response.send_message(await testo_per(interaction, chiave, canale=canale.id if canale else 0), ephemeral=True)
+
+    @comando_di_gruppo("admin-torneo", nome="aggiungi", descrizione="Aggiunge una variante del programma valida per il torneo.", sottogruppo=SOTTOGRUPPI["admin-torneo variante"])
+    @app_commands.describe(torneo="Il numero del torneo", impronta="L'impronta SHA-256 dei file del programma (64 cifre esadecimali)",
+                           ore="Per quante ore vale (di base 168, massimo 720)")
+    async def variante_aggiungi(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9],
+                                impronta: app_commands.Range[str, 1, 80], ore: app_commands.Range[int, 1, 720] = 168) -> None:
+        try:
+            await servizio.aggiungi_variante(torneo, interaction.guild.id, impronta, ore)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        await interaction.response.send_message(await testo_per(interaction, "ac_variante_aggiunta", ore=ore), ephemeral=True)
+
+    @comando_di_gruppo("admin-torneo", nome="elenco", descrizione="Le varianti del programma valide per il torneo.", sottogruppo=SOTTOGRUPPI["admin-torneo variante"])
+    @app_commands.describe(torneo="Il numero del torneo")
+    async def variante_elenco(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9]) -> None:
+        try:
+            righe = await servizio.elenco_varianti(torneo, interaction.guild.id)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        lingua = await lingua_interazione(interaction)
+        testo = "\n".join(t("ac_variante_riga", lingua, impronta=r["sha256"], scade=int(r["scade_il"].timestamp())) for r in righe)
+        await interaction.response.send_message((testo or t("ac_variante_nessuna", lingua))[:1900], ephemeral=True)
+
+    @comando_di_gruppo("admin-torneo", nome="togli", descrizione="Toglie una variante del programma dal torneo.", sottogruppo=SOTTOGRUPPI["admin-torneo variante"])
+    @app_commands.describe(torneo="Il numero del torneo", impronta="L'impronta SHA-256 della variante (dall'elenco)")
+    async def variante_togli(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9],
+                             impronta: app_commands.Range[str, 1, 80]) -> None:
+        try:
+            await servizio.togli_variante(torneo, interaction.guild.id, impronta)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        await interaction.response.send_message(await testo_per(interaction, "ac_variante_tolta"), ephemeral=True)
+
     @comando_di_gruppo("admin-torneo", nome="crea", descrizione="Crea un match con i giocatori attesi.", sottogruppo=SOTTOGRUPPI["admin-torneo match"])
     @app_commands.describe(torneo="Il numero del torneo", nome="Il nome del match", giocatori="Menzioni o ID dei giocatori (2-32); le squadre si separano con |",
                            orario="Orario previsto in UTC, es. 2026-12-07 18:30 (facoltativo)")

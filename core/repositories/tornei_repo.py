@@ -162,6 +162,53 @@ class TorneiRepository:
         await self._pool.execute("UPDATE ac_verdetti SET rischio = $2, livello_rischio = $3, segnali_rischio = $4::jsonb WHERE id = $1",
                                  verdetto_id, rischio, livello, json.dumps(segnali, ensure_ascii=False))
 
+    # ------------------------------------------------------------ firma del rapporto: nonce e chiavi dei PC
+    async def emetti_nonce(self, user_id: int, impronta: str, secondi: int, massimo_aperti: int) -> None:
+        """Un nonce nuovo (solo l'impronta). Tolti i scaduti e, sopra `massimo_aperti`, i più vecchi ancora non usati."""
+        async with self._pool.acquire() as conn, conn.transaction():
+            await conn.execute("DELETE FROM ac_nonce WHERE scade_il < now() - interval '1 hour'")
+            await conn.execute(
+                "DELETE FROM ac_nonce WHERE user_id = $1 AND usato_il IS NULL AND impronta IN ("
+                "SELECT impronta FROM ac_nonce WHERE user_id = $1 AND usato_il IS NULL ORDER BY created_at DESC OFFSET $2)",
+                user_id, massimo_aperti - 1)
+            await conn.execute("INSERT INTO ac_nonce (impronta, user_id, scade_il) VALUES ($1, $2, now() + make_interval(secs => $3))",
+                               impronta, user_id, secondi)
+
+    async def consuma_nonce(self, user_id: int, impronta: str) -> bool:
+        """Vale una volta sola: True se il nonce era di questa persona, non scaduto e mai usato (un solo UPDATE, senza corse)."""
+        return await self._pool.fetchval(
+            "UPDATE ac_nonce SET usato_il = now() WHERE impronta = $1 AND user_id = $2 AND usato_il IS NULL AND scade_il > now() "
+            "RETURNING TRUE", impronta, user_id) is True
+
+    async def registra_chiave_pc(self, user_id: int, chiave: str, tpm: bool, massimo: int) -> str:
+        """
+        Fiducia al primo uso. `ok` se la chiave è già della persona o è nuova e c'è posto; `di_altri` se è registrata per un'altra persona;
+        `troppe` se la persona ha già `massimo` chiavi. Il blocco sulla persona evita di superare il tetto con due richieste insieme.
+        """
+        async with self._pool.acquire() as conn, conn.transaction():
+            await conn.execute("SELECT pg_advisory_xact_lock($1)", user_id)
+            proprietario = await conn.fetchval("SELECT user_id FROM ac_chiavi_pc WHERE chiave = $1", chiave)
+            if proprietario is not None:
+                if proprietario != user_id:
+                    return "di_altri"
+                await conn.execute("UPDATE ac_chiavi_pc SET ultimo_uso = now() WHERE chiave = $1", chiave)
+                return "ok"
+            if await conn.fetchval("SELECT count(*) FROM ac_chiavi_pc WHERE user_id = $1", user_id) >= massimo:
+                return "troppe"
+            await conn.execute("INSERT INTO ac_chiavi_pc (user_id, chiave, tpm) VALUES ($1, $2, $3)", user_id, chiave, tpm)
+            return "ok"
+
+    async def salva_non_firmato(self, verdetto_id: int, motivo: str) -> None:
+        """Il rapporto non firmato non ha punteggio: resta solo il segnale per lo staff."""
+        await self._pool.execute("UPDATE ac_verdetti SET segnali_rischio = $2::jsonb WHERE id = $1", verdetto_id,
+                                 json.dumps([{"nome": "rapporto_non_firmato", "peso": 0, "categoria": "server", "motivo": motivo}]))
+
+    async def non_firmati_precedenti(self, match_id: int, user_id: int, escludi_verdetto: int) -> int:
+        """Quanti rapporti non firmati ha già mandato la persona in questo match: l'avviso allo staff parte solo la prima volta."""
+        return await self._pool.fetchval(
+            "SELECT count(*) FROM ac_verdetti WHERE match_id = $1 AND user_id = $2 AND id <> $3 AND segnali_rischio @> '[{\"nome\": \"rapporto_non_firmato\"}]'::jsonb",
+            match_id, user_id, escludi_verdetto)
+
     async def varianti_torneo(self, torneo_id: int):
         return await self._pool.fetch("SELECT * FROM ac_varianti_torneo WHERE torneo_id = $1 ORDER BY id LIMIT 50", torneo_id)
 
@@ -177,6 +224,13 @@ class TorneiRepository:
                 "ON CONFLICT (torneo_id, sha256) DO UPDATE SET valida_da = now(), scade_il = now() + make_interval(hours => $3)",
                 torneo_id, sha256, ore)
             return True
+
+    async def imposta_canale_staff(self, torneo_id: int, canale_id: int | None) -> None:
+        await self._pool.execute("UPDATE tornei SET canale_staff_id = $2 WHERE id = $1", torneo_id, canale_id)
+
+    async def togli_variante(self, torneo_id: int, sha256: str) -> bool:
+        """True se la variante c'era."""
+        return await self._pool.fetchval("DELETE FROM ac_varianti_torneo WHERE torneo_id = $1 AND sha256 = $2 RETURNING TRUE", torneo_id, sha256) is True
 
     async def rischio_precedente(self, match_id: int, user_id: int, escludi_verdetto: int) -> str | None:
         """Il livello di rischio più alto già registrato per questa persona in questo match (`alto` > `avviso` > `ok`), o None."""
@@ -242,6 +296,8 @@ class TorneiRepository:
             await conn.execute("DELETE FROM ac_impronte WHERE user_id = $1", user_id)
             await conn.execute("DELETE FROM ac_richieste_registrazione WHERE user_id = $1", user_id)
             await conn.execute("DELETE FROM ac_segnalazioni WHERE user_id = $1", user_id)
+            await conn.execute("DELETE FROM ac_nonce WHERE user_id = $1", user_id)
+            await conn.execute("DELETE FROM ac_chiavi_pc WHERE user_id = $1", user_id)
             esito = await conn.execute("DELETE FROM ac_verdetti WHERE user_id = $1", user_id)
         return int(esito.split()[-1])
 

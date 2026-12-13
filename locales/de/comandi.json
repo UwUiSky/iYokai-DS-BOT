@@ -866,7 +866,8 @@
   "spazio": "speicher",
   "visione": "ansicht",
   "segnala-minorenne": "minderjährig-melden",
-  "correggi": "korrigieren"
+  "correggi": "korrigieren",
+  "variante": "variante"
  },
  "descrizioni": {
   "admin-ai": "Server-KI (Admin): Zustimmung, Limits, Lore, Wissen, Funktionen, Team",
@@ -2266,7 +2267,12 @@
   "owner nsfw": "Alter im NSFW-Bot: Status, Entsperren, Korrektur",
   "owner nsfw stato": "Status der Altersangabe einer Person.",
   "owner nsfw sblocca": "Eine Person im NSFW-Bot entsperren (Grund Pflicht, protokolliert).",
-  "owner nsfw correggi": "Das angegebene Geburtsdatum korrigieren (Nachweis im Grund, protokolliert)."
+  "owner nsfw correggi": "Das angegebene Geburtsdatum korrigieren (Nachweis im Grund, protokolliert).",
+  "admin-torneo variante": "Für das Turnier gültige Programmvarianten",
+  "admin-torneo variante aggiungi": "Fügt eine für das Turnier gültige Programmvariante hinzu.",
+  "admin-torneo variante elenco": "Die für das Turnier gültigen Programmvarianten.",
+  "admin-torneo variante togli": "Entfernt eine Programmvariante aus dem Turnier.",
+  "admin-torneo staff": "Team-Kanal des Turniers für Anti-Cheat-Hinweise"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Wo der Boss erscheint",
@@ -4765,7 +4771,15 @@
   "owner nsfw sblocca:motivo": "Warum entsperrt wird (bleibt im Protokoll)",
   "owner nsfw correggi:utente": "Zu korrigierende Person",
   "owner nsfw correggi:data": "Neues Geburtsdatum (JJJJ-MM-TT)",
-  "owner nsfw correggi:motivo": "Anfrage und Nachweis (bleibt im Protokoll)"
+  "owner nsfw correggi:motivo": "Anfrage und Nachweis (bleibt im Protokoll)",
+  "admin-torneo variante aggiungi:torneo": "Die Turniernummer",
+  "admin-torneo variante aggiungi:impronta": "Der SHA-256-Fingerabdruck der Programmdateien (64 Hexziffern)",
+  "admin-torneo variante aggiungi:ore": "Wie viele Stunden sie gilt (Standard 168, höchstens 720)",
+  "admin-torneo variante elenco:torneo": "Die Turniernummer",
+  "admin-torneo variante togli:torneo": "Die Turniernummer",
+  "admin-torneo variante togli:impronta": "Der SHA-256-Fingerabdruck der Variante (aus der Liste)",
+  "admin-torneo staff:torneo": "Die Turniernummer",
+  "admin-torneo staff:canale": "Der Kanal (leer = entfernen)"
  },
  "menu": {
   "Apri ticket": "Ticket öffnen",

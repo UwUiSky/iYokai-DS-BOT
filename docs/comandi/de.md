@@ -2,7 +2,7 @@
 
 Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehlsbaum. Namen und Beschreibungen sind die, die Discord im Client in dieser Sprache zeigt. Nicht von Hand ändern: nach jeder Änderung an den Befehlen neu erzeugen.
 
-**Gesamt: 1234 Befehle in 63 Gruppen.**
+**Gesamt: 1238 Befehle in 63 Gruppen.**
 
 ## admin-ki
 
@@ -661,6 +661,10 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 - **`/admin-turnier rangliste`** — Veröffentlicht die Live-Rangliste in diesem Kanal (bei jedem Ergebnis aktualisiert).
 - **`/admin-turnier schließen`** — Schließt das Turnier.
 - **`/admin-turnier speicher`** — Der S3-Speicher des Servers für Aufzeichnungen: einrichten, Status oder entfernen.
+- **`/admin-turnier team`** — Team-Kanal des Turniers für Anti-Cheat-Hinweise
+- **`/admin-turnier variante entfernen`** — Entfernt eine Programmvariante aus dem Turnier.
+- **`/admin-turnier variante hinzufügen`** — Fügt eine für das Turnier gültige Programmvariante hinzu.
+- **`/admin-turnier variante liste`** — Die für das Turnier gültigen Programmvarianten.
 - **`/admin-turnier öffnen`** — Öffnet das Turnier: Spieler können sich anmelden.
 
 ## admin-sprachkanäle

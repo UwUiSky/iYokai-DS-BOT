@@ -541,10 +541,22 @@ class Servizio:
         except _ERRORI_RETE:
             raise ErroreServizio("rete_non_raggiungibile") from None
 
-    def ac_rapporto(self, match: int, rapporto: dict, firma: dict, versione_client: str) -> dict:
-        """Il rapporto firmato del servizio iYokai AC: `{esito, abi, mancanti, scartati}`. Errori del bot: `ac_variante_scaduta`, `ac_rapporto_non_valido`…"""
-        corpo = {"match": self._numero(match), "versione_client": str(versione_client)[:20], "rapporto": rapporto,
-                 "firma": {k: str(v)[:200] for k, v in firma.items()}}
+    def ac_nonce(self) -> str:
+        """Un nonce monouso dal bot (10 minuti) da dare al servizio AC con `RAPPORTO <nonce>`: così un rapporto vecchio non si può rimandare."""
+        dati = self._chiama("GET", "/api/ac/nonce")
+        nonce = dati.get("nonce") if isinstance(dati, dict) else None
+        if not isinstance(nonce, str) or len(nonce) != 64 or any(c not in "0123456789abcdef" for c in nonce):
+            raise ErroreServizio("risposta_non_valida")
+        return nonce
+
+    def ac_rapporto(self, match: int, risposta: str, versione_client: str) -> dict:
+        """
+        Il rapporto firmato del servizio iYokai AC, mandato TALE E QUALE (le 4 righe di `RAPPORTO`: la firma vale sul testo grezzo).
+        Torna `{esito, abi, mancanti, scartati}` oppure `{esito: "non_firmato", motivo}`. Errori del bot: `ac_variante_scaduta`, `ac_rapporto_non_valido`…
+        """
+        if not isinstance(risposta, str):
+            raise ErroreServizio("rapporto_non_valido")
+        corpo = {"match": self._numero(match), "versione_client": str(versione_client)[:20], "risposta": risposta}
         if len(json.dumps(corpo)) > MAX_RAPPORTO_INVIO:
             raise ErroreServizio("rapporto_troppo_grande")
         return self._chiama("POST", "/api/ac/rapporto", corpo=corpo)

@@ -6,9 +6,10 @@ Il modulo Tornei del Desktop (D166), sulle rotte `/api/ac/` del bot (D164). Si a
 registrazione. Codice del torneo, match attivo, classifica, registrazione integrale (i pezzi restano sul PC, al servizio vanno
 solo le impronte SHA-256; il caricamento parte solo se il servizio ne ha una richiesta) e punteggio (fonte ufficiale o capitano).
 Tutto spento di base, spento da solo alla scadenza, niente di nascosto: lo stato per gli indicatori sempre visibili è `indicatori()`.
-L'anticheat non fa niente (in arrivo).
+L'anticheat (iYokai AC) si accende solo con il driver firmato (`ANTICHEAT_DISPONIBILE`): il pulsante del torneo, l'avviso «Riavvia ora» / tra 5
+minuti e l'invio del rapporto firmato (con il nonce del bot) passano da `ClientAc`; fuori da Windows non fanno niente.
 Funzioni coperte: SPEC D.19
-Dipende da: moduli.py, tornei_registrazione.py, tornei_punteggio.py, servizio.py
+Dipende da: moduli.py, tornei_registrazione.py, tornei_punteggio.py, servizio.py, ac_avvio.py
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ import time
 from datetime import datetime, timezone
 
 from . import clip, moduli as _moduli, tornei_punteggio, tornei_registrazione
+from .ac_avvio import ClientAc
 from .clip import ErroreClip
 from .moduli import DURATE_S, ErroreModulo, GestoreModuli
 from .impostazioni import ErroreImpostazioni
@@ -27,13 +29,14 @@ from .tornei_registrazione import Archivio, Registrazione
 
 _VERSIONE = re.compile(r"^[A-Za-z0-9_.:-]{1,80}$")
 _TIPO = re.compile(r"^[a-z0-9_.-]{1,40}$")
-_MODULI_SERVER = ("tornei", "registrazione")
+_MODULI_SERVER = ("tornei", "registrazione", "anticheat")
 MAX_DOCUMENTI, MAX_TESTO_DOCUMENTO = 10, 300_000
 CONSENSO_MIN, CONSENSO_MAX = 10, 480  # minuti che il servizio accetta per un consenso
 RETENZIONE_GIORNI = 30  # ripiego: i pezzi restano sul PC almeno fin qui se il servizio non dà i dettagli del match
 DURATA_STIMATA_S = 2 * 3600  # per controllare lo spazio prima di partire
 INTERVALLO_RICHIESTE_S = 60  # ogni quanto si chiede se il servizio vuole una registrazione
 INTERVALLO_CLASSIFICA_S = 30
+INTERVALLO_RAPPORTO_S = 300  # il rapporto firmato di iYokai AC si manda a ogni inizio di match e poi ogni 5 minuti
 INTERVALLO_DETTAGLI_S = 300  # la finestra di revisione si sposta finché il torneo è aperto: si rilegge ogni tanto
 RIPROVA_DIRETTA_S = 60  # dopo una diretta caduta si va a polling con ETag e si riprova dopo un minuto
 MICROFONI = ("richiesto", "vietato", "facoltativo")
@@ -104,8 +107,9 @@ def torneo_valido(grezzo) -> dict:
 class Tornei:
     """Il modulo, per un `Programma` (che dà servizio, impostazioni, ffmpeg e disco)."""
 
-    def __init__(self, programma, gestore: GestoreModuli | None = None, ora=time.time, ricevitore_di=tornei_punteggio.RicevitoreGsi) -> None:
+    def __init__(self, programma, gestore: GestoreModuli | None = None, ora=time.time, ricevitore_di=tornei_punteggio.RicevitoreGsi, client_ac=None) -> None:
         self.p = programma
+        self.ac = client_ac if client_ac is not None else ClientAc()  # fuori da Windows non apre niente
         self._ora = ora
         self.moduli = gestore or GestoreModuli(ora)
         self.moduli.osserva(self._spento)
@@ -135,6 +139,9 @@ class Tornei:
         self.finale_in_attesa: dict | None = None  # punteggio del gioco arrivato senza sapere chi è l'avversario
         self.punteggio_inviato: dict | None = None
         self.errore_punteggio: str | None = None
+        self.esito_rapporto: dict | None = None  # l'ultima risposta del bot al rapporto AC (`{esito, ...}`), per la pagina
+        self._ultimo_rapporto = 0.0
+        self._rapporto_match: int | None = None
 
     # ------------------------------------------------ servizio e archivio
     def _servizio(self):
@@ -154,6 +161,8 @@ class Tornei:
         """
         if modulo == "registrazione":
             raise ErroreModulo("registrazione_senza_tornei")
+        if modulo == "anticheat":
+            raise ErroreModulo("anticheat_senza_tornei" if _moduli.ANTICHEAT_DISPONIBILE else "anticheat_in_arrivo")
         if durata_s not in DURATE_S:
             raise ErroreModulo("durata_non_valida")
         self._accendi_modulo(modulo, self._ora() + durata_s, durata_s)
@@ -171,6 +180,8 @@ class Tornei:
             self._metti_in_coda((torneo, modulo))  # la persona ha spento: anche il servizio lo deve sapere (`revoca_pendenti`)
         if modulo == "registrazione":
             self._chiudi = True  # niente rete né ffmpeg qui (può essere il filo grafico): lo fa `chiudi_pendenti` in un filo di lavoro
+        if modulo == "anticheat":
+            self.esito_rapporto, self._ultimo_rapporto, self._rapporto_match = None, 0.0, None
         if modulo == "tornei":
             self._ferma_ricevitore()
             self._ferma_diretta()
@@ -335,6 +346,77 @@ class Tornei:
         limite = min(self._ora() + durata_s, self.moduli.scadenza("tornei") or 0)
         fine = self._consenso_server("registrazione", self.torneo, versione, limite)
         self._accendi_modulo("registrazione", fine, durata_s)
+
+    def accendi_anticheat(self, versione: str, durata_s: int) -> None:
+        """
+        Accende iYokai AC per il torneo scelto (documenti del programma e del torneo letti, «Accetto», durata). Serve il modulo Tornei con un
+        torneo e il driver firmato. Errori: `anticheat_in_arrivo`, `anticheat_senza_tornei`, `nessun_torneo`, `durata_non_valida`, `documenti_non_accettati`.
+        """
+        if not _moduli.ANTICHEAT_DISPONIBILE:
+            raise ErroreModulo("anticheat_in_arrivo")
+        if not self.moduli.acceso("tornei"):
+            raise ErroreModulo("anticheat_senza_tornei")
+        if self.torneo is None:
+            raise ErroreModulo("nessun_torneo")
+        if durata_s not in DURATE_S:
+            raise ErroreModulo("durata_non_valida")
+        limite = min(self._ora() + durata_s, self.moduli.scadenza("tornei") or 0)
+        fine = self._consenso_server("anticheat", self.torneo, versione, limite)
+        self._accendi_modulo("anticheat", fine, durata_s)
+
+    # ------------------------------------------------ iYokai AC: pulsante, avviso, rapporto
+    def ac_attivo(self) -> bool:
+        """Il modulo è acceso (consenso dato), il driver è firmato e siamo su Windows."""
+        return _moduli.ANTICHEAT_DISPONIBILE and self.ac.disponibile and self.moduli.acceso("anticheat")
+
+    def _serve_ac(self) -> None:
+        if not _moduli.ANTICHEAT_DISPONIBILE:
+            raise ErroreModulo("anticheat_in_arrivo")
+        if not self.moduli.acceso("anticheat"):
+            raise ErroreModulo("modulo_spento")
+
+    def ac_stato(self) -> dict:
+        """Per la pagina: `{pulsante: non_disponibile|avvia|riavvio_necessario|pronto, avviso: {azioni, scade_tra_s}|None, rapporto: ultimo esito|None}`."""
+        if not self.ac_attivo():
+            return {"pulsante": "non_disponibile", "avviso": None, "rapporto": None}
+        return {"pulsante": self.ac.stato_pulsante(), "avviso": self.ac.avviso(), "rapporto": self.esito_rapporto}
+
+    def ac_avvia(self) -> dict:
+        """Il pulsante del torneo: il driver parte con Windows. Se serve un riavvio lo dice `ac_stato` (avviso). Fuori da Windows non fa niente."""
+        self._serve_ac()
+        if self.torneo is None:
+            raise ErroreModulo("nessun_torneo")
+        self.ac.avvia()
+        return self.ac_stato()
+
+    def ac_riavvio(self, scelta: str) -> dict:
+        """«Riavvia ora» (`ora`), «tra 5 minuti» (`tra_5_minuti`) o `rimanda` (una sola volta: lo conta il servizio)."""
+        self._serve_ac()
+        azioni = {"ora": self.ac.riavvio_ora, "tra_5_minuti": self.ac.riavvio_tra_5_minuti, "rimanda": self.ac.rimanda_riavvio}
+        if scelta not in azioni:
+            raise ErroreModulo("richiesta_non_valida")
+        azioni[scelta]()
+        return self.ac_stato()
+
+    def ac_rapporto_ora(self) -> dict | None:
+        """
+        Manda il rapporto firmato per il match attivo, da un filo di lavoro (pipe e rete). Il nonce lo dà il bot, il testo del servizio parte
+        tale e quale. Ritorna la risposta del bot: `{esito, ...}` oppure `{esito: "non_firmato", motivo}`. Fuori da Windows ritorna None.
+        """
+        self._serve_ac()
+        match = self.match.get("id")
+        if match is None:
+            raise ErroreModulo("nessun_match")
+        with self._lavoro:
+            self._ultimo_rapporto, self._rapporto_match = self._ora(), match
+            risposta = self.ac.invia_rapporto(self._servizio(), match)
+        self.esito_rapporto = risposta if isinstance(risposta, dict) else None
+        return self.esito_rapporto
+
+    def _rapporto_dovuto(self) -> bool:
+        match = self.match.get("id")
+        return (self.ac_attivo() and match is not None
+                and (match != self._rapporto_match or self._ora() - self._ultimo_rapporto >= INTERVALLO_RAPPORTO_S))
 
     # ------------------------------------------------ match e classifica
     def match_corrente(self) -> dict:
@@ -554,6 +636,11 @@ class Tornei:
             if self.moduli.acceso("registrazione") and self._ora() - self._ultime_richieste >= INTERVALLO_RICHIESTE_S:
                 self._ultime_richieste = self._ora()
                 self.controlla_richieste()
+            if self._rapporto_dovuto():  # ogni inizio di match e poi ogni 5 minuti; il giro non si ripete se la prima volta va male
+                try:
+                    self.ac_rapporto_ora()
+                except Exception as e:  # noqa: BLE001 - l'errore esce alla fine del giro
+                    errore = errore or e
             if errore is not None:
                 raise errore
         finally:

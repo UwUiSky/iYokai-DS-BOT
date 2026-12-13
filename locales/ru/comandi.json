@@ -866,7 +866,8 @@
   "spazio": "хранилище",
   "visione": "просмотр",
   "segnala-minorenne": "несовершеннолетний-сообщить",
-  "correggi": "исправить"
+  "correggi": "исправить",
+  "variante": "вариант"
  },
  "descrizioni": {
   "admin-ai": "ИИ сервера (админ): согласие, лимиты, лор, знания, функции, команда",
@@ -2266,7 +2267,12 @@
   "owner nsfw": "Возраст в NSFW-боте: статус, разблокировка, исправление",
   "owner nsfw stato": "Статус декларации возраста человека.",
   "owner nsfw sblocca": "Разблокировать человека в NSFW-боте (причина обязательна, записывается).",
-  "owner nsfw correggi": "Исправить указанную дату рождения (доказательство в причине, записывается)."
+  "owner nsfw correggi": "Исправить указанную дату рождения (доказательство в причине, записывается).",
+  "admin-torneo variante": "Варианты программы, действующие в турнире",
+  "admin-torneo variante aggiungi": "Добавляет вариант программы, действующий в турнире.",
+  "admin-torneo variante elenco": "Варианты программы, действующие в турнире.",
+  "admin-torneo variante togli": "Убирает вариант программы из турнира.",
+  "admin-torneo staff": "Канал команды турнира для уведомлений античита"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Где появляется босс",
@@ -4765,7 +4771,15 @@
   "owner nsfw sblocca:motivo": "Почему разблокируют (остаётся в журнале)",
   "owner nsfw correggi:utente": "Кого исправить",
   "owner nsfw correggi:data": "Новая дата рождения (ГГГГ-ММ-ДД)",
-  "owner nsfw correggi:motivo": "Запрос и доказательство (остаётся в журнале)"
+  "owner nsfw correggi:motivo": "Запрос и доказательство (остаётся в журнале)",
+  "admin-torneo variante aggiungi:torneo": "Номер турнира",
+  "admin-torneo variante aggiungi:impronta": "Отпечаток SHA-256 файлов программы (64 шестнадцатеричные цифры)",
+  "admin-torneo variante aggiungi:ore": "Сколько часов действует (по умолчанию 168, максимум 720)",
+  "admin-torneo variante elenco:torneo": "Номер турнира",
+  "admin-torneo variante togli:torneo": "Номер турнира",
+  "admin-torneo variante togli:impronta": "Отпечаток SHA-256 варианта (из списка)",
+  "admin-torneo staff:torneo": "Номер турнира",
+  "admin-torneo staff:canale": "Канал (пусто = убрать)"
  },
  "menu": {
   "Apri ticket": "Открыть тикет",

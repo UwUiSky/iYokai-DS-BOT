@@ -147,3 +147,62 @@ async def test_dati_e_cancellazione_con_conferma(repo):
     assert await vista.interaction_check(_i(uid=5)) is False
     await vista._si(_i())
     assert (await repo.ultimo_consenso(U, t["id"], "tornei"))["azione"] == "revoca"
+
+
+# ------------------------------------------------------------------ varianti del programma (D172)
+UNO = "ab" * 32
+
+
+async def test_le_varianti_del_torneo_si_aggiungono_si_vedono_e_si_tolgono(repo):  # noqa: F811
+    t = await _aperto(repo)
+    c = _cog()
+    i = _i()
+    await c.variante_aggiungi.callback(c, i, t["id"], UNO.upper(), 48)
+    assert i.response.send_message.await_args.args[0].find("48") >= 0
+    assert len(await repo.varianti_torneo(t["id"])) == 1
+    i = _i()
+    await c.variante_elenco.callback(c, i, t["id"])
+    testo = i.response.send_message.await_args.args[0]
+    assert UNO in testo and "<t:" in testo and len(testo) <= 1900
+    i = _i()
+    await c.variante_togli.callback(c, i, t["id"], UNO)
+    assert await repo.varianti_torneo(t["id"]) == []
+    i = _i()
+    await c.variante_elenco.callback(c, i, t["id"])
+    assert "Nessuna variante" in i.response.send_message.await_args.args[0]
+
+
+async def test_le_varianti_rifiutano_impronte_storte_altri_server_e_togli_inesistente(repo):  # noqa: F811
+    t = await _aperto(repo)
+    c = _cog()
+    for comando, args in ((c.variante_aggiungi, (t["id"], "xyz", 24)), (c.variante_togli, (t["id"], UNO)),
+                          (c.variante_elenco, (999999,)), (c.variante_aggiungi, (999999, UNO, 24))):
+        i = _i()
+        await comando.callback(c, i, *args)
+        assert i.response.send_message.await_count == 1 and "ac_" not in i.response.send_message.await_args.args[0]
+        assert await repo.varianti_torneo(t["id"]) == []
+    altro = _i()
+    altro.guild.id = G + 1  # un altro server non vede né tocca le varianti
+    await S.aggiungi_variante(t["id"], G, UNO, 24)
+    await c.variante_elenco.callback(c, altro, t["id"])
+    assert UNO not in altro.response.send_message.await_args.args[0]
+    await c.variante_togli.callback(c, altro, t["id"], UNO)
+    assert len(await repo.varianti_torneo(t["id"])) == 1
+
+
+async def test_il_comando_staff_imposta_e_toglie_il_canale_dello_staff(repo):  # noqa: F811
+    t = await _aperto(repo)
+    c = _cog()
+    i = _i()
+    canale = MagicMock()
+    canale.id = 4242
+    await c.staff_canale.callback(c, i, t["id"], canale)
+    assert "<#4242>" in i.response.send_message.await_args.args[0]
+    assert (await repo.torneo(t["id"]))["canale_staff_id"] == 4242
+    i = _i()
+    await c.staff_canale.callback(c, i, t["id"], None)
+    assert (await repo.torneo(t["id"]))["canale_staff_id"] is None
+    i = _i()
+    i.guild.id = G + 1  # un altro server non lo tocca
+    await c.staff_canale.callback(c, i, t["id"], canale)
+    assert (await repo.torneo(t["id"]))["canale_staff_id"] is None and "ac_" not in i.response.send_message.await_args.args[0]

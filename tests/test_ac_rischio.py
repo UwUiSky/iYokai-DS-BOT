@@ -16,6 +16,7 @@ import pytest
 from core import ac_rapporto_logic as R
 from core import ac_rischio_logic as K
 from core import iyokai_ac_servizio as S
+from tests.support.ac_firma_finta import firmato
 from tests.test_ac_rapporto import H, _abi1, _abi2
 from tests.test_iyokai_ac import AMB, PULITO, _pronto, _v, repo  # noqa: F401
 
@@ -147,7 +148,7 @@ async def test_il_punteggio_finisce_nella_riga_del_verdetto_e_nessuno_viene_bann
     m = await _in_corso(repo)
     r = _pulito()
     r["segnali"] = ["dispositivo_dma_noto", "hvci_spento"]
-    esito = await S.registra_rapporto(11, {"match": m["id"], "rapporto": r}, AMB)
+    esito = await S.registra_rapporto(11, await firmato(m["id"], r), AMB)
     assert esito["rischio"].punteggio == 65 and esito["rischio"].livello == "avviso"
     riga = (await repo.verdetti_match(m["id"]))[0]
     assert riga["rischio"] == 65 and riga["livello_rischio"] == "avviso"
@@ -159,7 +160,7 @@ async def test_una_sola_persona_non_puo_riempire_il_profilo(repo):  # noqa: F811
     """Tanti rapporti puliti della stessa persona contano una volta: un BIOS modificato non diventa «normale» da solo."""
     m = await _in_corso(repo)
     for _ in range(K.PROFILO_MIN_CAMPIONI):
-        await S.registra_rapporto(11, {"match": m["id"], "rapporto": _pulito()}, AMB)
+        await S.registra_rapporto(11, await firmato(m["id"], _pulito()), AMB)
     varianti = await repo.varianti_profilo(K.chiave_profilo(_pulito()))
     assert len(varianti) == 1 and varianti[0]["campioni"] == 1
     assert K.profilo_di_riferimento(varianti) is None
@@ -167,7 +168,7 @@ async def test_una_sola_persona_non_puo_riempire_il_profilo(repo):  # noqa: F811
 
 async def test_il_profilo_si_riempie_con_persone_diverse_e_poi_segnala_la_differenza(repo):  # noqa: F811
     m = await _in_corso(repo)
-    await S.registra_rapporto(11, {"match": m["id"], "rapporto": _pulito()}, AMB)
+    await S.registra_rapporto(11, await firmato(m["id"], _pulito()), AMB)
     chiave = K.chiave_profilo(_pulito())
     contenuto, variante = K.variante_profilo(_pulito())
     for persona in range(1000, 1000 + K.PROFILO_MIN_CAMPIONI - 1):  # altre persone con la stessa scheda, già pulite
@@ -176,7 +177,7 @@ async def test_il_profilo_si_riempie_con_persone_diverse_e_poi_segnala_la_differ
     assert len(varianti) == 1 and varianti[0]["campioni"] == K.PROFILO_MIN_CAMPIONI
     cambiato = _pulito()
     cambiato["smm"]["registri"]["smrr_mask"] = 0
-    esito = await S.registra_rapporto(11, {"match": m["id"], "rapporto": cambiato}, AMB)
+    esito = await S.registra_rapporto(11, await firmato(m["id"], cambiato), AMB)
     assert [s.nome for s in esito["rischio"].segnali] == ["profilo_registri_diversi"]
     assert (await repo.varianti_profilo(chiave))[0]["campioni"] == K.PROFILO_MIN_CAMPIONI  # il rapporto diverso non insegna
 
@@ -185,7 +186,7 @@ async def test_un_rapporto_con_segnali_non_tocca_i_profili(repo):  # noqa: F811
     m = await _in_corso(repo)
     r = _pulito()
     r["segnali"] = ["secure_boot_spento"]
-    await S.registra_rapporto(11, {"match": m["id"], "rapporto": r}, AMB)
+    await S.registra_rapporto(11, await firmato(m["id"], r), AMB)
     assert await repo.varianti_profilo(K.chiave_profilo(r)) == []
 
 
@@ -197,3 +198,26 @@ async def test_le_varianti_di_una_scheda_hanno_un_tetto(repo):  # noqa: F811
     assert await repo.impara_profilo(chiave, f"{0:064x}", {"n": 0}, 2, K.PROFILO_MAX_VARIANTI, K.PROFILO_MAX_RIGHE)  # una esistente cresce
     assert not await repo.impara_profilo(chiave, "ff" * 32, {"n": 99}, 1, K.PROFILO_MAX_VARIANTI, K.PROFILO_MAX_RIGHE)
     assert not await repo.impara_profilo("cd" * 32, "ee" * 32, {}, 1, 20, 1)  # tetto totale
+
+
+NUOVI_SEGNALI_AC4 = ("porta_aer_non_correggibile", "pcie_sriov_incoerente", "pcie_rom_abilitata", "pcie_identita_cambiata_nel_tempo",
+                     "pcie_domanda_falsa_con_risposta", "tpm_assente", "log_tcg_non_letto", "overlay_escluso_non_catturabile",
+                     "overlay_cliente_spento_ma_finestra_sul_gioco", "overlay_aiutante_risposta_non_valida")
+
+
+def test_i_segnali_nuovi_di_ac4_pesano_poco_e_non_bastano_da_soli_per_un_avviso_alto():
+    for nome in NUOVI_SEGNALI_AC4:
+        peso, _ = K.SEGNALI[nome]
+        assert 1 <= peso < K.SOGLIA_ALTO, nome  # un solo segnale mai «alto»: decide una persona
+    r = _pulito()
+    r["segnali"] = ["tpm_assente", "log_tcg_non_letto"]
+    assert [s.nome for s in K.valuta(_leggi(r)).segnali] == ["log_tcg_non_letto", "tpm_assente"] and K.valuta(_leggi(r)).livello == "ok"
+    r["segnali"] = ["pcie_identita_cambiata_nel_tempo", "pcie_domanda_falsa_con_risposta"]  # il servizio li scrive tra i segnali globali
+    assert K.valuta(_leggi(r)).punteggio == 80 and K.valuta(_leggi(r)).livello == "alto"  # due segnali forti insieme: avviso alto (decide una persona)
+
+
+def test_la_misura_del_tempo_secondario_si_registra_senza_segnale():
+    assert not [n for n in K.SEGNALI if n != "smi_timer_software" and ("timer" in n or "tsc" in n or "aperf" in n or "kbc" in n)]
+    r = _pulito()
+    r["smm"]["tempo_secondario"] = {"timer_acpi": True, "pmt_ticks": 1, "tsc_ticks": 99999999, "finestra_us": 2000, "aperf": 1, "mperf": 9, "kbc_0x64": 255}
+    assert K.valuta(_leggi(r)).punteggio == K.valuta(_leggi(_pulito())).punteggio
