@@ -5,9 +5,12 @@ Regole del World Boss (§25.49–§25.52, §25.59, §25.70): formule, orario, mo
 """
 
 import random
+
+import pytest
 from datetime import date, datetime, timezone
 
 from core import boss_logic as b
+from core import i18n
 
 
 def test_vita_cresce_con_i_membri_attivi_entro_i_tetti():
@@ -86,3 +89,17 @@ def test_immagine_del_boss_e_un_png_piccolo():
     img = Image.open(io.BytesIO(dati))
     assert img.format == "PNG" and img.size == (LARGHEZZA, ALTEZZA) and len(dati) < 1_000_000
     assert Image.open(io.BytesIO(disegna_boss("X", "", 0, 100, "tema-ignoto"))).size == (LARGHEZZA, ALTEZZA)
+
+
+@pytest.mark.parametrize("lingua", i18n.LINGUE)
+def test_mostri_pronti_in_ogni_lingua(lingua):
+    """D175 (#180): ogni mostro pronto ha nome, aspetto e due frasi in tutte le 10 lingue; in italiano e' il testo del codice."""
+    for tema, mostri in b.MOSTRI_PRONTI.items():
+        for i, base in enumerate(mostri):
+            visti = {b.mostro_pronto(tema, random.Random(s), lingua) for s in range(40)}
+            assert visti and all(m.nome and m.aspetto and len(m.frasi) == 2 and all(m.frasi) for m in visti), (tema, lingua)
+            assert all("boss_mostro_" not in x for m in visti for x in (m.nome, m.aspetto, *m.frasi))
+    if lingua == "it":
+        assert b.mostro_pronto("fantasy", random.Random(1), "it") in b.MOSTRI_PRONTI["fantasy"]
+    else:
+        assert b.mostro_pronto("fantasy", random.Random(1), lingua) not in b.MOSTRI_PRONTI["fantasy"]
