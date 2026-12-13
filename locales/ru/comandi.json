@@ -866,7 +866,8 @@
   "spazio": "хранилище",
   "visione": "просмотр",
   "segnala-minorenne": "несовершеннолетний-сообщить",
-  "correggi": "исправить"
+  "correggi": "исправить",
+  "bloxlink": "bloxlink"
  },
  "descrizioni": {
   "admin-ai": "ИИ сервера (админ): согласие, лимиты, лор, знания, функции, команда",
@@ -2266,7 +2267,8 @@
   "owner nsfw": "Возраст в NSFW-боте: статус, разблокировка, исправление",
   "owner nsfw stato": "Статус декларации возраста человека.",
   "owner nsfw sblocca": "Разблокировать человека в NSFW-боте (причина обязательна, записывается).",
-  "owner nsfw correggi": "Исправить указанную дату рождения (доказательство в причине, записывается)."
+  "owner nsfw correggi": "Исправить указанную дату рождения (доказательство в причине, записывается).",
+  "admin-ticket bloxlink": "Задаёт или удаляет ключ Bloxlink сервера (для профиля Roblox в тикетах)."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Где появляется босс",
@@ -3704,7 +3706,7 @@
   "admin-ticket sollecito:ruolo": "Кого звать (по умолчанию: поддержку)",
   "admin-ticket setup:category": "Категория, где создаются каналы тикетов",
   "admin-ticket setup:support_role": "Роль, автоматически видящая каждый тикет (необязательно)",
-  "admin-ticket setup:roblox": "Показывает в тикете профиль Roblox открывшего (нужен ключ Bloxlink бота)",
+  "admin-ticket setup:roblox": "Показывает в тикете профиль Roblox открывшего (сначала /admin-ticket bloxlink)",
   "admin-ticket limite:massimo": "От 1 до 5 открытых тикетов на пользователя",
   "admin-ticket etichette aggiungi:nome": "Название метки (макс. 32 символа)",
   "admin-ticket etichette aggiungi:colore": "Цвет вида #RRGGBB (по умолчанию синий)",

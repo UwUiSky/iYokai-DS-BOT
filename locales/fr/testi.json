@@ -4299,7 +4299,7 @@
   "programma_attesa": "L'attente va de 1 minute à 30 jours.",
   "programma_ok": "Action programmée (numéro {numero}). Quand elle se déclenche, tes permissions sont revérifiées.",
   "sondaggio_premio_serve_economia": "Le lot est en pièces : il faut le module niveaux et économie activé.",
-  "tickets_roblox_senza_chiave": "Le profil Roblox n'est pas disponible : le propriétaire du bot n'a pas mis la clé de Bloxlink.",
+  "tickets_roblox_senza_chiave": "Définissez d'abord la clé Bloxlink du serveur avec `/admin-ticket bloxlink`.",
   "sala_nome_tamburo": "Barillet",
   "sala_tamburo_salvo": "🔘 {chi} appuie : la case est vide.",
   "sala_tamburo_fuori": "🔴 {chi} trouve la bille rouge et est éliminé !",
@@ -9154,5 +9154,16 @@
   "owner_nsfw_data_non_valida": "La date n'est pas valide : écris-la en AAAA-MM-JJ, réelle et pas dans le futur.",
   "owner_nsfw_corretto_maggiorenne": "Date de `{id}` corrigée : la personne est désormais majeure. Inscrit au registre.",
   "owner_nsfw_corretto_minorenne": "Date de `{id}` corrigée : la personne est désormais mineure et reste bloquée. Inscrit au registre.",
-  "owner_nsfw_rifiutato": "Opération refusée : le motif est obligatoire (avec la preuve de la demande)."
+  "owner_nsfw_rifiutato": "Opération refusée : le motif est obligatoire (avec la preuve de la demande).",
+  "tickets_bloxlink_titolo": "Clé Bloxlink",
+  "tickets_bloxlink_campo": "Clé API de Bloxlink",
+  "tickets_bloxlink_segnaposto": "Collez-la ici. Laissez vide pour la retirer.",
+  "tickets_bloxlink_salvata": "Clé Bloxlink enregistrée, chiffrée. Pour afficher le profil dans les tickets, utilisez l'option roblox de `/admin-ticket setup`.",
+  "tickets_bloxlink_tolta": "Clé Bloxlink retirée. Le profil Roblox n'est plus affiché dans les tickets.",
+  "tickets_bloxlink_non_valida": "La clé n'est pas valide : sans espaces, de 8 à 200 caractères.",
+  "tickets_bloxlink_niente_da_togliere": "Il n'y avait aucune clé à retirer.",
+  "tickets_bloxlink_senza_cifratura": "Je ne peux pas enregistrer la clé : le bot n'a pas de clé pour la chiffrer. Prévenez le propriétaire du bot.",
+  "tickets_bloxlink_solo_gestori": "Seules les personnes qui peuvent gérer le serveur peuvent définir la clé Bloxlink.",
+  "tickets_bloxlink_rifiutata_titolo": "Clé Bloxlink refusée",
+  "tickets_bloxlink_rifiutata": "Bloxlink a refusé la clé du serveur : le profil Roblox dans les tickets est désactivé. Définissez une nouvelle clé avec `/admin-ticket bloxlink`."
 }

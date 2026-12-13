@@ -4299,7 +4299,7 @@
   "programma_attesa": "La espera va de 1 minuto a 30 días.",
   "programma_ok": "Acción programada (número {numero}). Cuando salte, se vuelven a comprobar tus permisos.",
   "sondaggio_premio_serve_economia": "El premio es en monedas: hace falta el módulo de niveles y economía encendido.",
-  "tickets_roblox_senza_chiave": "El perfil de Roblox no está disponible: el propietario del bot no ha puesto la clave de Bloxlink.",
+  "tickets_roblox_senza_chiave": "Primero pon la clave de Bloxlink del servidor con `/admin-ticket bloxlink`.",
   "sala_nome_tamburo": "Tambor",
   "sala_tamburo_salvo": "🔘 {chi} pulsa: la casilla está vacía.",
   "sala_tamburo_fuori": "🔴 ¡{chi} encuentra la bola roja y queda fuera!",
@@ -9154,5 +9154,16 @@
   "owner_nsfw_data_non_valida": "La fecha no es válida: escríbela como AAAA-MM-DD, real y no futura.",
   "owner_nsfw_corretto_maggiorenne": "Fecha de `{id}` corregida: ahora es mayor de edad. Anotado en el registro.",
   "owner_nsfw_corretto_minorenne": "Fecha de `{id}` corregida: ahora es menor de edad y sigue bloqueado. Anotado en el registro.",
-  "owner_nsfw_rifiutato": "Operación rechazada: hace falta el motivo (con la prueba de la solicitud)."
+  "owner_nsfw_rifiutato": "Operación rechazada: hace falta el motivo (con la prueba de la solicitud).",
+  "tickets_bloxlink_titolo": "Clave de Bloxlink",
+  "tickets_bloxlink_campo": "Clave API de Bloxlink",
+  "tickets_bloxlink_segnaposto": "Pégala aquí. Déjalo vacío para quitarla.",
+  "tickets_bloxlink_salvata": "Clave de Bloxlink guardada, cifrada. Para mostrar el perfil en los tickets usa la opción roblox de `/admin-ticket setup`.",
+  "tickets_bloxlink_tolta": "Clave de Bloxlink quitada. El perfil de Roblox ya no se muestra en los tickets.",
+  "tickets_bloxlink_non_valida": "La clave no es válida: sin espacios, de 8 a 200 caracteres.",
+  "tickets_bloxlink_niente_da_togliere": "No había ninguna clave que quitar.",
+  "tickets_bloxlink_senza_cifratura": "No puedo guardar la clave: el bot no tiene clave para cifrarla. Avisa al propietario del bot.",
+  "tickets_bloxlink_solo_gestori": "Solo quien puede gestionar el servidor puede poner la clave de Bloxlink.",
+  "tickets_bloxlink_rifiutata_titolo": "Clave de Bloxlink rechazada",
+  "tickets_bloxlink_rifiutata": "Bloxlink ha rechazado la clave del servidor: el perfil de Roblox en los tickets está apagado. Pon una clave nueva con `/admin-ticket bloxlink`."
 }

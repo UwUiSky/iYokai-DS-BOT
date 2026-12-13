@@ -2,7 +2,7 @@
 
 File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero dei comandi. Nomi e descrizioni sono quelli che Discord mostra con il client in questa lingua. Non si modifica a mano: si rigenera dopo ogni modifica ai comandi.
 
-**Totale: 1234 comandi in 63 gruppi.**
+**Totale: 1235 comandi in 63 gruppi.**
 
 ## admin-ai
 
@@ -584,6 +584,7 @@ File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero d
 
 ## admin-ticket
 
+- **`/admin-ticket bloxlink`** — Inserisci o togli la chiave Bloxlink del server (per il profilo Roblox nei ticket).
 - **`/admin-ticket categoria aggiungi`** — Aggiungi (o aggiorna) una categoria di ticket.
 - **`/admin-ticket categoria elenco`** — Elenca le categorie di ticket configurate.
 - **`/admin-ticket categoria togli`** — Rimuovi una categoria di ticket.

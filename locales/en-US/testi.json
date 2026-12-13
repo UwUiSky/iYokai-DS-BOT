@@ -4299,7 +4299,7 @@
   "programma_attesa": "The wait goes from 1 minute to 30 days.",
   "programma_ok": "Action scheduled (number {numero}). Your permissions are checked again when it runs.",
   "sondaggio_premio_serve_economia": "The prize is in coins: the levels and economy module must be on.",
-  "tickets_roblox_senza_chiave": "The Roblox profile is not available: the bot owner has not set the Bloxlink key.",
+  "tickets_roblox_senza_chiave": "First set the server's Bloxlink key with `/admin-ticket bloxlink`.",
   "sala_nome_tamburo": "Drum",
   "sala_tamburo_salvo": "🔘 {chi} presses: the slot is empty.",
   "sala_tamburo_fuori": "🔴 {chi} finds the red ball and is out!",
@@ -9154,5 +9154,16 @@
   "owner_nsfw_data_non_valida": "The date is not valid: write it as YYYY-MM-DD, a real date not in the future.",
   "owner_nsfw_corretto_maggiorenne": "Date for `{id}` corrected: now an adult. Written to the log.",
   "owner_nsfw_corretto_minorenne": "Date for `{id}` corrected: now a minor, and stays blocked. Written to the log.",
-  "owner_nsfw_rifiutato": "Operation refused: a reason is required (with the proof of the request)."
+  "owner_nsfw_rifiutato": "Operation refused: a reason is required (with the proof of the request).",
+  "tickets_bloxlink_titolo": "Bloxlink key",
+  "tickets_bloxlink_campo": "Bloxlink API key",
+  "tickets_bloxlink_segnaposto": "Paste it here. Leave empty to remove it.",
+  "tickets_bloxlink_salvata": "Bloxlink key saved, encrypted. To show the profile in tickets use the roblox option of `/admin-ticket setup`.",
+  "tickets_bloxlink_tolta": "Bloxlink key removed. The Roblox profile is no longer shown in tickets.",
+  "tickets_bloxlink_non_valida": "The key is not valid: write it without spaces, 8 to 200 characters.",
+  "tickets_bloxlink_niente_da_togliere": "There was no key to remove.",
+  "tickets_bloxlink_senza_cifratura": "I cannot save the key: the bot has no key to encrypt it. Tell the bot owner.",
+  "tickets_bloxlink_solo_gestori": "Only people who can manage the server can set the Bloxlink key.",
+  "tickets_bloxlink_rifiutata_titolo": "Bloxlink key rejected",
+  "tickets_bloxlink_rifiutata": "Bloxlink rejected the server's key: the Roblox profile in tickets is off. Set a new key with `/admin-ticket bloxlink`."
 }

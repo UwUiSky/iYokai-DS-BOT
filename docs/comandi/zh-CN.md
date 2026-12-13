@@ -2,7 +2,7 @@
 
 此文件由 `scripts/elenco_comandi_per_lingua.py` 根据真实命令树生成。名称和说明与 Discord 客户端在此语言下显示的一致。请勿手动修改:每次更改命令后重新生成。
 
-**共 1234 个命令,63 个分组。**
+**共 1235 个命令,63 个分组。**
 
 ## admin-ai
 
@@ -584,6 +584,7 @@
 
 ## admin-工单
 
+- **`/admin-工单 bloxlink`** — 设置或删除服务器的 Bloxlink 密钥（用于工单中的 Roblox 资料）。
 - **`/admin-工单 modmail 可选项`** — ModMail选项：匿名回复、转发、确认。
 - **`/admin-工单 modmail 封锁`** — 在ModMail中封锁或解封某用户。
 - **`/admin-工单 modmail 开启`** — 开启或关闭ModMail（私信工单）。

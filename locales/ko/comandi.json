@@ -866,7 +866,8 @@
   "spazio": "스페이스",
   "visione": "시청",
   "segnala-minorenne": "미성년신고",
-  "correggi": "정정"
+  "correggi": "정정",
+  "bloxlink": "bloxlink"
  },
  "descrizioni": {
   "admin-ai": "서버 AI(관리): 동의, 제한, 설정집, 지식, 기능, 스태프",
@@ -2266,7 +2267,8 @@
   "owner nsfw": "NSFW 봇 나이: 상태, 해제, 정정",
   "owner nsfw stato": "한 사람의 나이 신고 상태.",
   "owner nsfw sblocca": "NSFW 봇에서 사용자의 차단을 해제합니다(사유 필수, 기록됨).",
-  "owner nsfw correggi": "신고된 생년월일을 정정합니다(사유에 증빙, 기록됨)."
+  "owner nsfw correggi": "신고된 생년월일을 정정합니다(사유에 증빙, 기록됨).",
+  "admin-ticket bloxlink": "서버의 Bloxlink 키를 설정하거나 삭제해요 (티켓의 Roblox 프로필용)."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "보스가 나타나는 곳",
@@ -3704,7 +3706,7 @@
   "admin-ticket sollecito:ruolo": "호출할 대상(기본: 지원)",
   "admin-ticket setup:category": "티켓 채널이 만들어질 카테고리",
   "admin-ticket setup:support_role": "모든 티켓을 자동으로 보는 역할(선택)",
-  "admin-ticket setup:roblox": "티켓에 연 사람의 Roblox 프로필을 표시(봇의 Bloxlink 키 필요)",
+  "admin-ticket setup:roblox": "티켓에 연 사람의 Roblox 프로필을 표시(먼저 /admin-ticket bloxlink)",
   "admin-ticket limite:massimo": "유저당 열린 티켓 1~5개",
   "admin-ticket etichette aggiungi:nome": "라벨 이름(최대 32자)",
   "admin-ticket etichette aggiungi:colore": "#RRGGBB 형식의 색(기본 파랑)",

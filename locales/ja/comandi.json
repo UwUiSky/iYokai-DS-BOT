@@ -866,7 +866,8 @@
   "spazio": "スペース",
   "visione": "視聴",
   "segnala-minorenne": "未成年通報",
-  "correggi": "訂正"
+  "correggi": "訂正",
+  "bloxlink": "bloxlink"
  },
  "descrizioni": {
   "admin-ai": "サーバーAI(管理): 同意、制限、ロア、ナレッジ、機能、スタッフ",
@@ -2266,7 +2267,8 @@
   "owner nsfw": "NSFWボットの年齢：状況・解除・訂正",
   "owner nsfw stato": "個人の年齢申告の状況。",
   "owner nsfw sblocca": "NSFWボットでユーザーのブロックを解除（理由必須、記録あり）。",
-  "owner nsfw correggi": "申告された生年月日を訂正（理由に証拠、記録あり）。"
+  "owner nsfw correggi": "申告された生年月日を訂正（理由に証拠、記録あり）。",
+  "admin-ticket bloxlink": "サーバーのBloxlinkキーを設定または削除します（チケットのRobloxプロフィール用）。"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "ボスが現れる場所",
@@ -3704,7 +3706,7 @@
   "admin-ticket sollecito:ruolo": "呼ぶ相手(初期値: サポート)",
   "admin-ticket setup:category": "チケットのチャンネルが作られるカテゴリ",
   "admin-ticket setup:support_role": "全チケットを自動で閲覧できるロール(任意)",
-  "admin-ticket setup:roblox": "チケットに、開いた人のRobloxプロフィールを表示(ボットのBloxlinkキーが必要)",
+  "admin-ticket setup:roblox": "チケットに、開いた人のRobloxプロフィールを表示(先に /admin-ticket bloxlink)",
   "admin-ticket limite:massimo": "ユーザーごとに開けるチケット数(1〜5)",
   "admin-ticket etichette aggiungi:nome": "ラベル名(最大32文字)",
   "admin-ticket etichette aggiungi:colore": "#RRGGBB形式の色(初期値は青)",

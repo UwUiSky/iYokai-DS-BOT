@@ -85,7 +85,8 @@ from core.database import db
 from core.allegati_tipo_logic import nome_pulito
 from core.i18n import lingua_interazione, lingua_risposta, t, testo_guild, testo_per
 from core.repositories.ticket_standard_repo import ticket_standard_repo
-from core import ticket_roblox
+from core import ticket_integrazioni_logic, ticket_roblox
+from core import ticket_integrazioni_servizio as integrazioni_servizio
 from core.repositories.ticket_form_repo import (
     DomandaModulo,
     PannelloGiaEsistente,
@@ -515,10 +516,10 @@ async def _vista_assistente(guild_id: int):
 
 
 async def _profilo_roblox(channel, guild, utente) -> None:
-    """TKT-088: il profilo Roblox di chi apre il ticket, se il server lo vuole e l'owner ha messo la chiave di Bloxlink. Mai blocca il ticket."""
+    """TKT-088: il profilo Roblox di chi apre il ticket, se il server lo vuole e ha messo la chiave di Bloxlink. Mai blocca il ticket."""
     lingua = await lingua_risposta(guild.id, pubblica=True)
     try:
-        if not ticket_roblox.disponibile() or not await db.get_guild_setting(guild.id, ticket_roblox.SETTING_ACCESO, False):
+        if not await db.get_guild_setting(guild.id, ticket_roblox.SETTING_ACCESO, False) or not await ticket_roblox.disponibile(guild.id):
             return
         trovato = await ticket_roblox.profilo(guild.id, utente.id)
         if trovato is None:
@@ -527,8 +528,28 @@ async def _profilo_roblox(channel, guild, utente) -> None:
             embed=discord.Embed(title=t("tickets_profilo_roblox", lingua), description=ticket_roblox.come_testo(trovato, lingua), color=discord.Color.blurple()),
             allowed_mentions=discord.AllowedMentions.none(),
         )
+    except ticket_roblox.ChiaveRifiutata:
+        await _avvisa_chiave_rifiutata(channel, guild, lingua)
     except Exception:  # noqa: BLE001 - il ticket esiste già
         logger.warning("Profilo Roblox non mostrato nel ticket %s.", getattr(channel, "id", None), exc_info=True)
+
+
+async def _avvisa_chiave_rifiutata(channel, guild, lingua: str) -> None:
+    """TKT-088: Bloxlink ha rifiutato la chiave del server, l'integrazione si è spenta: lo staff lo sa (una volta sola).
+    Va nel log dei ticket, se c'è; altrimenti nel ticket appena aperto. Mai la chiave. Non solleva."""
+    try:
+        embed = discord.Embed(
+            title=t("tickets_bloxlink_rifiutata_titolo", lingua), description=t("tickets_bloxlink_rifiutata", lingua),
+            color=discord.Color.orange(),
+        )
+        predefinito = await db.get_guild_setting(guild.id, SETTING_LOG_CHANNEL)
+        destinazione = await router.destinazione(guild, router.TIPO_TICKET, predefinito)
+        if destinazione is not None:
+            await router.invia_a(destinazione, guild, router.TIPO_TICKET, embed=embed, allowed_mentions=discord.AllowedMentions.none())
+        else:
+            await channel.send(embed=embed, allowed_mentions=discord.AllowedMentions.none())
+    except Exception:  # noqa: BLE001
+        logger.warning("Avviso della chiave Bloxlink rifiutata non inviato (server %s).", getattr(guild, "id", None), exc_info=True)
 
 
 async def _vista_benvenuto(interaction, vista_ai, ticket):
@@ -1236,6 +1257,30 @@ class ModuloAltroMotivo(BaseModal):
         await _open_ticket_channel(
             interaction, guild, category, self._panel.name, panel=self._panel, motivo=self.motivo.value.strip()
         )
+
+
+class ModuloBloxlink(BaseModal):
+    """TKT-088: la chiave Bloxlink del server. Campo vuoto = toglie la chiave. La chiave non si ripete mai nelle risposte."""
+
+    def __init__(self, titolo: str, campo: str, segnaposto: str) -> None:
+        super().__init__(title=titolo[:45], timeout=300)
+        self.chiave = discord.ui.TextInput(
+            label=campo[:45], placeholder=segnaposto[:100], required=False,
+            max_length=ticket_integrazioni_logic.MAX_CHIAVE, custom_id="chiave",
+        )
+        self.add_item(self.chiave)
+
+    async def on_submit(self, interaction: discord.Interaction) -> None:
+        if interaction.guild is None or not _puo_scavalcare(interaction.user):  # chi gestisce il server, anche qui
+            await interaction.response.send_message(await testo_per(interaction, "tickets_bloxlink_solo_gestori"), ephemeral=True)
+            return
+        esito = await integrazioni_servizio.imposta(interaction.guild.id, self.chiave.value, interaction.user.id)
+        await interaction.response.send_message(await testo_per(interaction, f"tickets_bloxlink_{esito.value}"), ephemeral=True)
+
+    async def on_error(self, interaction: discord.Interaction, error: Exception) -> None:
+        # Mai il testo dell'errore: potrebbe portarsi dietro la chiave.
+        logger.warning("Finestra della chiave Bloxlink non riuscita: %s", type(error).__name__)
+        await _rispondi_con_errore(interaction, None)
 
 
 class VistaMotivi(BaseView):
@@ -2014,7 +2059,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
     @app_commands.describe(
         category="La categoria dove verranno creati i canali dei ticket",
         support_role="Ruolo che vedrà automaticamente ogni ticket (facoltativo)",
-        roblox="Mostra nel ticket il profilo Roblox di chi lo apre (serve la chiave Bloxlink del bot)",
+        roblox="Mostra nel ticket il profilo Roblox di chi lo apre (prima: /admin-ticket bloxlink)",
     )
     async def ticket_setup(
         self,
@@ -2037,7 +2082,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
             )
 
         if roblox is not None:  # TKT-088
-            if roblox and not ticket_roblox.disponibile():
+            if roblox and not await ticket_roblox.disponibile(interaction.guild.id):
                 await interaction.response.send_message(await testo_per(interaction, "tickets_roblox_senza_chiave"), ephemeral=True)
                 return
             await db.set_guild_setting(interaction.guild.id, ticket_roblox.SETTING_ACCESO, roblox, changed_by=interaction.user.id)
@@ -2045,6 +2090,23 @@ class TicketsCog(CogConGruppi, commands.Cog):
         if support_role is not None:
             messaggio += await testo_per(interaction, "tickets_setup_ruolo_supporto", ruolo=support_role.mention)
         await interaction.response.send_message(messaggio, ephemeral=True)
+
+    @comando_di_gruppo(
+        "admin-ticket",
+        nome="bloxlink",
+        descrizione="Inserisci o togli la chiave Bloxlink del server (per il profilo Roblox nei ticket).",
+    )
+    async def ticket_bloxlink(self, interaction: discord.Interaction) -> None:
+        if interaction.guild is None:
+            await interaction.response.send_message(await testo_per(interaction, "guild_only_command"), ephemeral=True)
+            return
+        if not _puo_scavalcare(interaction.user):
+            await interaction.response.send_message(await testo_per(interaction, "tickets_bloxlink_solo_gestori"), ephemeral=True)
+            return
+        await interaction.response.send_modal(ModuloBloxlink(
+            await testo_per(interaction, "tickets_bloxlink_titolo"), await testo_per(interaction, "tickets_bloxlink_campo"),
+            await testo_per(interaction, "tickets_bloxlink_segnaposto"),
+        ))
 
     @comando_di_gruppo(
         "admin-ticket",

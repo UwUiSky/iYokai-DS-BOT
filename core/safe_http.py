@@ -374,6 +374,38 @@ async def safe_richiesta(
         return None
 
 
+async def safe_richiesta_con_stato(
+    url: str, *, headers: dict[str, str] | None = None, max_bytes: int = DEFAULT_MAX_BYTES, timeout_s: int = REQUEST_TIMEOUT_SECONDS,
+) -> tuple[int, str | None] | None:
+    """
+    Come `safe_richiesta` (GET), ma dice anche lo stato: (stato, corpo) con corpo solo se lo stato è 200. Serve a chi deve
+    distinguere una chiave rifiutata (401/403) da un errore passeggero. None per rifiuto dell'indirizzo, errore di rete,
+    tempo scaduto o corpo oltre `max_bytes`. Nel log solo indirizzo senza query, stato e tipo dell'errore.
+    """
+    destinazione = _destinazione_ammessa(url)
+    if destinazione is None:
+        logger.warning("URL rifiutato (SSRF/schema/porta non ammessi): %s", _per_log(url))
+        return None
+    try:
+        sessione = await _sessione_condivisa()
+        async with sessione.request(
+            "GET", destinazione, allow_redirects=False, headers=headers, timeout=aiohttp.ClientTimeout(total=timeout_s),
+        ) as risposta:
+            if risposta.status != 200:
+                logger.warning("%s ha risposto con status %d.", _per_log(url), risposta.status)
+                return risposta.status, None
+            corpo = bytearray()
+            async for blocco in risposta.content.iter_chunked(8192):
+                corpo.extend(blocco)
+                if len(corpo) > max_bytes:
+                    logger.warning("%s ha superato il limite di %d byte, scarico interrotto.", _per_log(url), max_bytes)
+                    return None
+            return 200, _decodifica(bytes(corpo), risposta.charset)
+    except (aiohttp.ClientError, TimeoutError, ValueError, RuntimeError) as exc:
+        logger.warning("Impossibile scaricare %s: %s", _per_log(url), type(exc).__name__)
+        return None
+
+
 async def safe_segui_redirect(url: str, *, max_salti: int = MAX_REDIRECTS) -> str | None:
     """
     AMD-030: l'indirizzo a cui porta un accorciatore, senza leggere il corpo. Segue a mano al massimo `max_salti`

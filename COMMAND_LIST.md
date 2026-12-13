@@ -1,8 +1,8 @@
 # Elenco comandi — iYokai
 
-Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-06 12:02 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
+Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-13 01:27 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
 
-**Totale: 1228 comandi in 62 categorie.**
+**Totale: 1235 comandi in 62 categorie.**
 
 ## Admin: AI
 
@@ -584,6 +584,7 @@ Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-06 12:
 
 ## Admin: ticket
 
+- **`/admin-ticket bloxlink`** — Inserisci o togli la chiave Bloxlink del server (per il profilo Roblox nei ticket).
 - **`/admin-ticket categoria aggiungi`** — Aggiungi (o aggiorna) una categoria di ticket.
 - **`/admin-ticket categoria elenco`** — Elenca le categorie di ticket configurate.
 - **`/admin-ticket categoria togli`** — Rimuovi una categoria di ticket.
@@ -1236,6 +1237,9 @@ Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-06 12:
 - **`/owner cog unload`** — Scarica un'estensione.
 - **`/owner desktop licenza`** — Licenza Desktop di una persona.
 - **`/owner immagini-trappola`** — Libreria delle immagini trappola.
+- **`/owner nsfw correggi`** — Corregge la data di nascita dichiarata (prova nel motivo, registrato).
+- **`/owner nsfw sblocca`** — Sblocca una persona nel bot NSFW (motivo obbligatorio, registrato).
+- **`/owner nsfw stato`** — Stato della dichiarazione d'età di una persona.
 - **`/owner parole-odio`** — Libreria delle parole.
 - **`/owner premium grant`** — Dà il premium a un server o crea un codice.
 - **`/owner premium list`** — Stato premium dei moduli.
@@ -1253,21 +1257,18 @@ Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-06 12:
 - **`/owner privacy rifiuta`** — Rifiuta una richiesta.
 - **`/owner rete`** — Blocca server che segnalano male.
 - **`/owner system announce`** — Annuncio a tutti i server.
+- **`/owner system ban-rete`** — Ban globale sulla rete iYokai (con conferma).
 - **`/owner system chiave-soccorso`** — Chiave di soccorso dell'owner.
+- **`/owner system codice-caso`** — Di chi è un codice di caso (cancellazione dati).
 - **`/owner system eval`** — Esegue codice Python.
 - **`/owner system leave-guild`** — Il bot lascia un server.
 - **`/owner system memory-status`** — Consumo di RAM del processo.
 - **`/owner system richieste-canale`** — Imposta il canale delle richieste.
 - **`/owner system risposte-globali`** — Risposte globali (massimo 20).
+- **`/owner system segnali-account`** — IP e impronta del dispositivo di una persona.
 - **`/owner system shell`** — Esegue un comando shell.
 - **`/owner system stats`** — Statistiche globali del bot.
 - **`/owner system storico-vpn`** — Storico dei server e IP (VPN).
-- **`/owner system segnali-account`** — IP e impronta del dispositivo di una persona.
-- **`/owner system codice-caso`** — Di chi è un codice di caso (cancellazione dati).
-- **`/owner system ban-rete`** — Ban globale sulla rete iYokai (con conferma).
-- **`/owner nsfw stato`** — Stato della dichiarazione d'età di una persona.
-- **`/owner nsfw sblocca`** — Sblocca una persona nel bot NSFW (motivo obbligatorio, registrato).
-- **`/owner nsfw correggi`** — Corregge la data di nascita dichiarata (prova nel motivo, registrato).
 
 ## Owner: radio
 

@@ -3180,7 +3180,7 @@ Fatte: reputazione (LIV-076…088; `cogs/leveling/reputazione.py`, `core/reposit
 
 - `[x]` ECO-051 (D121): `/sondaggi crea premio_monete: vincitori:` (ECO-051, 0887).
 
-- `[x]` TKT-088 (D121): `/admin-ticket setup roblox:sì` e chiave `BLOXLINK_API_KEY` (TKT-088).
+- `[x]` TKT-088 (D66, D121): chiave Bloxlink per server da `/admin-ticket bloxlink` (finestra, salvata cifrata in `ticket_integrazioni`, `core/ticket_integrazioni_servizio.py`); `/admin-ticket setup roblox:sì` mostra il profilo nel ticket (`core/ticket_roblox.py`, cache 24 h, su 401/403 si spegne e si avvisa lo staff).
 
 - `[x]` ECO-093 (D121): `/sala tamburo` (ECO-093).
 
@@ -3193,5 +3193,5 @@ ECO-006 (`/admin-economia annunci vincitori-set registro:sì`); ECO-050 (`/monet
 ECO-080 (pagina `/n/{id}` e `/admin-economia limiti negozio_web:sì`); ECO-093 (`/sala tamburo`); ECO-160 (`/admin-giochi sospensione`);
 CFG-044 (`/admin-ticket pannelli duplica`); MUS-016 (`/admin-musica impostazioni solo-audio:sì`); RUO-005 (`/admin-benvenuto immagine trasparente: larghezza: altezza:`);
 SIC-016 (`/admin-backup carica ultima_automatica:sì`, copie ogni 3 ore); SIC-021 (`/owner system chiave-soccorso`, `scripts/chiave_soccorso.py`);
-UTL-024 (`/admin-tag tag azioni`); UTL-111 (`/admin-automazioni programma`); VOC-014 (`/admin-vocali opzioni scorta:sì`); TKT-088 (`/admin-ticket setup roblox:sì`, chiave `BLOXLINK_API_KEY`).
+UTL-024 (`/admin-tag tag azioni`); UTL-111 (`/admin-automazioni programma`); VOC-014 (`/admin-vocali opzioni scorta:sì`); TKT-088 (`/admin-ticket bloxlink`, `/admin-ticket setup roblox:sì`).
 Non fatta: TKT-073 (Google Drive).

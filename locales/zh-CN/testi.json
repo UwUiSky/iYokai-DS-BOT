@@ -4299,7 +4299,7 @@
   "programma_attesa": "等待时间为 1 分钟到 30 天。",
   "programma_ok": "操作已安排（编号 {numero}）。触发时会重新检查你的权限。",
   "sondaggio_premio_serve_economia": "奖品是金币：需要开启等级和经济模块。",
-  "tickets_roblox_senza_chiave": "Roblox 个人资料不可用：机器人所有者没有设置 Bloxlink 的密钥。",
+  "tickets_roblox_senza_chiave": "请先用 `/admin-ticket bloxlink` 设置服务器的 Bloxlink 密钥。",
   "sala_nome_tamburo": "鼓",
   "sala_tamburo_salvo": "🔘 {chi} 按下了：格子是空的。",
   "sala_tamburo_fuori": "🔴 {chi} 找到了红球，被淘汰了！",
@@ -9154,5 +9154,16 @@
   "owner_nsfw_data_non_valida": "日期无效：请按 YYYY-MM-DD 填写，必须是真实且不在未来的日期。",
   "owner_nsfw_corretto_maggiorenne": "已更正 `{id}` 的日期：现为成年。已写入记录。",
   "owner_nsfw_corretto_minorenne": "已更正 `{id}` 的日期：现为未成年，仍被封锁。已写入记录。",
-  "owner_nsfw_rifiutato": "操作被拒绝：必须填写原因（附上请求的证据）。"
+  "owner_nsfw_rifiutato": "操作被拒绝：必须填写原因（附上请求的证据）。",
+  "tickets_bloxlink_titolo": "Bloxlink 密钥",
+  "tickets_bloxlink_campo": "Bloxlink API 密钥",
+  "tickets_bloxlink_segnaposto": "粘贴到这里。留空则删除。",
+  "tickets_bloxlink_salvata": "Bloxlink 密钥已加密保存。要在工单中显示资料，请使用 `/admin-ticket setup` 的 roblox 选项。",
+  "tickets_bloxlink_tolta": "Bloxlink 密钥已删除。工单中不再显示 Roblox 资料。",
+  "tickets_bloxlink_non_valida": "密钥无效：不能有空格，长度为 8 到 200 个字符。",
+  "tickets_bloxlink_niente_da_togliere": "没有可删除的密钥。",
+  "tickets_bloxlink_senza_cifratura": "无法保存密钥：机器人没有用于加密的密钥。请告知机器人所有者。",
+  "tickets_bloxlink_solo_gestori": "只有能管理服务器的人才能设置 Bloxlink 密钥。",
+  "tickets_bloxlink_rifiutata_titolo": "Bloxlink 密钥被拒绝",
+  "tickets_bloxlink_rifiutata": "Bloxlink 拒绝了服务器的密钥：工单中的 Roblox 资料已关闭。请用 `/admin-ticket bloxlink` 设置新密钥。"
 }

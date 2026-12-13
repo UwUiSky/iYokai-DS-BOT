@@ -866,7 +866,8 @@
   "spazio": "space",
   "visione": "watch",
   "segnala-minorenne": "report-minor",
-  "correggi": "correct"
+  "correggi": "correct",
+  "bloxlink": "bloxlink"
  },
  "descrizioni": {
   "admin-ai": "Server AI (admin): consent, limits, lore, knowledge, features, staff",
@@ -2266,7 +2267,8 @@
   "owner nsfw": "NSFW bot age: status, unblock, correction",
   "owner nsfw stato": "A person's age declaration status.",
   "owner nsfw sblocca": "Unblock a person in the NSFW bot (reason required, logged).",
-  "owner nsfw correggi": "Correct the declared date of birth (proof in the reason, logged)."
+  "owner nsfw correggi": "Correct the declared date of birth (proof in the reason, logged).",
+  "admin-ticket bloxlink": "Set or remove the server's Bloxlink key (for the Roblox profile in tickets)."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Where the boss appears",
@@ -3704,7 +3706,7 @@
   "admin-ticket sollecito:ruolo": "Whom to call (default: support)",
   "admin-ticket setup:category": "The category where ticket channels will be created",
   "admin-ticket setup:support_role": "Role that will automatically see every ticket (optional)",
-  "admin-ticket setup:roblox": "Shows in the ticket the Roblox profile of whoever opens it (needs the bot's Bloxlink key)",
+  "admin-ticket setup:roblox": "Shows in the ticket the Roblox profile of whoever opens it (first: /admin-ticket bloxlink)",
   "admin-ticket limite:massimo": "From 1 to 5 open tickets per user",
   "admin-ticket etichette aggiungi:nome": "Label name (max 32 characters)",
   "admin-ticket etichette aggiungi:colore": "Color like #RRGGBB (default blue)",

@@ -4299,7 +4299,7 @@
   "programma_attesa": "Ожидание — от 1 минуты до 30 дней.",
   "programma_ok": "Действие запланировано (номер {numero}). Когда оно сработает, твои права будут проверены заново.",
   "sondaggio_premio_serve_economia": "Награда в монетах: нужен включённый модуль уровней и экономики.",
-  "tickets_roblox_senza_chiave": "Профиль Roblox недоступен: владелец бота не указал ключ Bloxlink.",
+  "tickets_roblox_senza_chiave": "Сначала задайте ключ Bloxlink сервера командой `/admin-ticket bloxlink`.",
   "sala_nome_tamburo": "Барабан",
   "sala_tamburo_salvo": "🔘 {chi} нажимает: ячейка пуста.",
   "sala_tamburo_fuori": "🔴 {chi} находит красный шар и выбывает!",
@@ -9154,5 +9154,16 @@
   "owner_nsfw_data_non_valida": "Дата недействительна: запишите её как ГГГГ-ММ-ДД, настоящую и не из будущего.",
   "owner_nsfw_corretto_maggiorenne": "Дата `{id}` исправлена: теперь совершеннолетний. Записано в журнал.",
   "owner_nsfw_corretto_minorenne": "Дата `{id}` исправлена: теперь несовершеннолетний, блокировка остаётся. Записано в журнал.",
-  "owner_nsfw_rifiutato": "Операция отклонена: нужна причина (с подтверждением запроса)."
+  "owner_nsfw_rifiutato": "Операция отклонена: нужна причина (с подтверждением запроса).",
+  "tickets_bloxlink_titolo": "Ключ Bloxlink",
+  "tickets_bloxlink_campo": "API-ключ Bloxlink",
+  "tickets_bloxlink_segnaposto": "Вставьте сюда. Оставьте пустым, чтобы удалить.",
+  "tickets_bloxlink_salvata": "Ключ Bloxlink сохранён в зашифрованном виде. Чтобы показывать профиль в тикетах, используйте параметр roblox в `/admin-ticket setup`.",
+  "tickets_bloxlink_tolta": "Ключ Bloxlink удалён. Профиль Roblox больше не показывается в тикетах.",
+  "tickets_bloxlink_non_valida": "Ключ недействителен: без пробелов, от 8 до 200 символов.",
+  "tickets_bloxlink_niente_da_togliere": "Удалять было нечего: ключа не было.",
+  "tickets_bloxlink_senza_cifratura": "Не могу сохранить ключ: у бота нет ключа для шифрования. Сообщите владельцу бота.",
+  "tickets_bloxlink_solo_gestori": "Ключ Bloxlink могут задать только те, кто управляет сервером.",
+  "tickets_bloxlink_rifiutata_titolo": "Ключ Bloxlink отклонён",
+  "tickets_bloxlink_rifiutata": "Bloxlink отклонил ключ сервера: профиль Roblox в тикетах выключен. Задайте новый ключ командой `/admin-ticket bloxlink`."
 }
