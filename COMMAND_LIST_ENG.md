@@ -1,6 +1,6 @@
 # Command list (English) — iYokai
 
-Generated automatically by `scripts/generate_command_list.py` on 2026-12-13 01:24 UTC from the REAL command tree. English names and descriptions are the ones Discord shows to users with the client in English (`locales/en-US/comandi.json`); the base names in the code are Italian. Regenerate after every commit that adds, removes or renames a command.
+Generated automatically by `scripts/generate_command_list.py` on 2026-12-13 01:29 UTC from the REAL command tree. English names and descriptions are the ones Discord shows to users with the client in English (`locales/en-US/comandi.json`); the base names in the code are Italian. Regenerate after every commit that adds, removes or renames a command.
 
 **Total: 1238 commands in 62 categories.**
 
@@ -689,7 +689,7 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-12-13 01:2
 - **`/ai mystery`** — Answer a server mystery with the code.
 - **`/ai pack`** — Buy 5 extra AI images with server coins.
 - **`/ai preference`** — Your AI choices: replies for you and a style others may imitate.
-- **`/ai speak`** — Yokai says a phrase out loud in this channel.
+- **`/ai speak`** — Yokai says a phrase out loud in this channel or privately.
 - **`/ai spirit`** — Your Yokai spirit: an affinity that grows with your activity.
 - **`/ai style`** — A new message written like you write (or like someone who allows it).
 - **`/ai summarize`** — Summary of the latest messages of a channel.
