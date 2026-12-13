@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titolo %}{{ t('pw_risposte_titolo_guild_name', guild_name=guild.name) }}{% endblock %}
+{% block corpo %}
+<h1>{{ t('pw_risposte_titolo') }}</h1>
+<p><a href="/server/{{ guild.id }}">{{ t('pw_accesso_guild_name', guild_name=guild.name) }}</a></p>
+{% if esito_risposte %}<p class="{{ 'errore' if esito_risposte[1] else 'ok' }}">{{ t(esito_risposte[0]) }}</p>{% endif %}
+<p class="tenue">{{ th('pw_risposte_intro') }}</p>
+<form class="carta" method="post" action="/server/{{ guild.id }}/risposte" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>{{ t('pw_risposte_private') }}
+    <select name="effimere"><option value="1" {{ 'selected' if risposte.effimere }}>{{ t('pw_modulo_si') }}</option><option value="0" {{ 'selected' if not risposte.effimere }}>{{ t('pw_modulo_no') }}</option></select></label>
+  <label>{{ t('pw_risposte_cancella') }} <input type="number" name="cancella_secondi" min="0" max="600" value="{{ risposte.cancella_secondi }}"></label>
+  <label>{{ t('pw_risposte_canale_bot') }}
+    <select name="canale_bot"><option value="">{{ t('pw_tornei_staff_nessuno') }}</option>{% for cid, nome in canali %}<option value="{{ cid }}" {{ 'selected' if risposte.canale_bot == cid }}>#{{ nome }}</option>{% endfor %}</select></label>
+  <label>{{ t('pw_risposte_comandi') }} <input type="text" name="comandi" maxlength="2000" value="{{ comandi_testo }}"></label>
+  <p class="tenue">{% if premium %}{{ t('pw_risposte_colori_aiuto') }}{% else %}{{ t('risp_colori_premium') }}{% endif %}</p>
+  <label>{{ t('pw_risposte_colore_ok') }} <input type="text" name="colore_ok" maxlength="7" pattern="#?[0-9a-fA-F]{6}" placeholder="#rrggbb" value="{{ colore_ok }}"></label>
+  <label>{{ t('pw_risposte_colore_err') }} <input type="text" name="colore_err" maxlength="7" pattern="#?[0-9a-fA-F]{6}" placeholder="#rrggbb" value="{{ colore_err }}"></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+{% endblock %}

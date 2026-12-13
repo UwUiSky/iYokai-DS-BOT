@@ -2,8 +2,8 @@
 core/web_panel_tornei.py
 ========================
 Pagina «Tornei» del pannello (D167, D16): lo spazio S3 per le registrazioni (credenziali cifrate, mai rimostrate: la pagina dice solo
-«impostato», con prova di collegamento) la regola del microfono, i giorni di revisione e le varianti del programma di ogni torneo. Stesse funzioni di
-`/admin-torneo spazio`, `/admin-torneo impostazioni` e `/admin-torneo variante` (`core/ac_spazio_servizio.py`, `core/iyokai_ac_servizio.py`): il pannello non ha
+«impostato», con prova di collegamento) la regola del microfono, i giorni di revisione, il canale dello staff e le varianti del programma di ogni torneo. Stesse funzioni di
+`/admin-torneo spazio`, `/admin-torneo impostazioni`, `/admin-torneo staff` e `/admin-torneo variante` (`core/ac_spazio_servizio.py`, `core/iyokai_ac_servizio.py`): il pannello non ha
 una logica sua. Solo admin; ogni scrittura con CSRF e Origin (da `scrittura`).
 Funzioni coperte: SPEC D.17 (#108, D167)
 Dipende da: core/ac_spazio_servizio.py, core/iyokai_ac_servizio.py
@@ -24,15 +24,18 @@ from core.repositories.tornei_repo import tornei_repo as repo
 logger = logging.getLogger("iyokai.web_panel_tornei")
 
 MAX_TORNEI = 25
+MAX_CANALI = 1000  # la pagina web non ha il tetto dei 25 dei menu di Discord, ma un tetto sì
 # Gli esiti che la pagina sa mostrare (mai una chiave scelta da chi scrive nell'indirizzo).
 ESITI_OK = {"ok_spazio": "pw_tornei_ok_spazio", "ok_tolto": "ac_spazio_tolto", "ok_regole": "pw_tornei_ok_regole",
-            "ok_variante": "pw_tornei_ok_variante", "ok_variante_tolta": "ac_variante_tolta"}
+            "ok_variante": "pw_tornei_ok_variante", "ok_variante_tolta": "ac_variante_tolta",
+            "ok_staff": "pw_tornei_ok_staff", "ok_staff_tolto": "pw_tornei_ok_staff_tolto"}
 # Errori delle varianti: i testi dei comandi hanno segnaposto ({max}), qui servono frasi senza.
 ESITI_VARIANTI = {"ac_variante_non_valida": "ac_variante_non_valida", "ac_variante_inesistente": "ac_variante_inesistente",
                   "ac_troppe_varianti": "pw_tornei_err_troppe_varianti", "ac_durata_non_valida": "pw_tornei_err_durata"}
 ESITI_ERRORE = frozenset({
     "ac_spazio_endpoint", "ac_spazio_regione", "ac_spazio_bucket", "ac_spazio_credenziali", "ac_spazio_senza_cifratura",
     "ac_spazio_prova_fallita", "ac_spazio_oggetti_presenti", "ac_regola_non_valida", "ac_torneo_sconosciuto", "dati_non_validi",
+    "impval_canale_ruolo",
 })
 
 
@@ -59,7 +62,8 @@ def registra_rotte(app: web.Application, *, pagina, errore, server, scrittura, c
         tornei = await repo.tornei_server(guild.id, limite=MAX_TORNEI)
         varianti = {r["id"]: await servizio.elenco_varianti(r["id"], guild.id) for r in tornei}
         return pagina(request, "tornei.html", guild=guild, spazio_stato=await spazio.stato_spazio(guild.id), tornei=tornei,
-                      varianti_torneo=varianti, esito_tornei=esito)
+                      varianti_torneo=varianti, esito_tornei=esito,
+                      canali_staff=[(c.id, c.name) for c in sorted(guild.text_channels, key=lambda c: c.position)[:MAX_CANALI]])
 
     async def salva(request: web.Request) -> web.StreamResponse:
         guild, rifiuto = await server(request, solo_admin=True)
@@ -90,6 +94,15 @@ def registra_rotte(app: web.Application, *, pagina, errore, server, scrittura, c
                     return vai(indietro + "ac_durata_non_valida")
                 await servizio.aggiungi_variante(int(torneo), guild.id, str(form.get("impronta", ""))[:80], int(ore))
                 return vai(indietro + "ok_variante")
+            if azione == "staff":  # la stessa funzione di `/admin-torneo staff` (D16); il canale è uno di testo di questo server, come nel comando
+                torneo = str(form.get("torneo", ""))
+                if not (torneo.isascii() and torneo.isdigit() and len(torneo) <= 18):
+                    return vai(indietro + "ac_torneo_sconosciuto")
+                canale = str(form.get("canale", "")).strip()
+                if canale and not (canale.isascii() and canale.isdigit() and len(canale) <= 20 and int(canale) in {c.id for c in guild.text_channels}):
+                    return vai(indietro + "impval_canale_ruolo")
+                await servizio.imposta_canale_staff(int(torneo), guild.id, int(canale) if canale else None)
+                return vai(indietro + ("ok_staff" if canale else "ok_staff_tolto"))
             if azione == "regole":
                 giorni = str(form.get("revisione_giorni", "")).strip()
                 if giorni and not (giorni.isascii() and giorni.isdigit() and len(giorni) <= 3):

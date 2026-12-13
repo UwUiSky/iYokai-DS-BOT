@@ -584,6 +584,8 @@ File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero d
 
 ## admin-ticket
 
+- **`/admin-ticket archivio`** — Canale dove il bot archivia il transcript di ogni ticket chiuso.
+- **`/admin-ticket bloxlink`** — Inserisci o togli la chiave Bloxlink del server (per il profilo Roblox nei ticket).
 - **`/admin-ticket categoria aggiungi`** — Aggiungi (o aggiorna) una categoria di ticket.
 - **`/admin-ticket categoria elenco`** — Elenca le categorie di ticket configurate.
 - **`/admin-ticket categoria togli`** — Rimuovi una categoria di ticket.
@@ -1125,35 +1127,33 @@ File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero d
 - **`/owner cog unload`** — Scarica un'estensione.
 - **`/owner desktop licenza`** — Licenza Desktop di una persona.
 - **`/owner immagini-trappola`** — Libreria delle immagini trappola.
-- **`/owner nsfw correggi`** — Corregge la data di nascita dichiarata (prova nel motivo, registrato).
-- **`/owner nsfw sblocca`** — Sblocca una persona nel bot NSFW (motivo obbligatorio, registrato).
-- **`/owner nsfw stato`** — Stato della dichiarazione d'età di una persona.
+- **`/owner nsfw`** — Età del bot NSFW: stato, sblocco, correzione
 - **`/owner parole-odio`** — Libreria delle parole.
-- **`/owner premium grant`** — Dà il premium a un server o crea un codice.
-- **`/owner premium list`** — Stato premium dei moduli.
+- **`/owner premium grant`** — Dà premium o crea un codice
+- **`/owner premium list`** — Premium dei moduli
 - **`/owner premium panel`** — Pannello dei moduli premium.
-- **`/owner premium piano`** — Limiti, prezzi, sconti e livelli.
-- **`/owner premium revoke`** — Revoca l'abbonamento di un modulo.
-- **`/owner premium status-all`** — Premium di tutti i server.
+- **`/owner premium piano`** — Limiti, prezzi e sconti
+- **`/owner premium revoke`** — Revoca un abbonamento
+- **`/owner premium status-all`** — Premium di ogni server
 - **`/owner premium subscriptions`** — Abbonamenti attivi di un server.
 - **`/owner premium toggle`** — Rende premium un modulo, o no.
-- **`/owner premium whitelist-add`** — Aggiunge un server alla whitelist.
-- **`/owner premium whitelist-list`** — Elenca la whitelist premium.
-- **`/owner premium whitelist-remove`** — Toglie un server dalla whitelist.
+- **`/owner premium whitelist-add`** — Aggiunge alla whitelist
+- **`/owner premium whitelist-list`** — Elenca la whitelist
+- **`/owner premium whitelist-remove`** — Toglie dalla whitelist
 - **`/owner privacy approva`** — Esegue una cancellazione e avvisa.
 - **`/owner privacy richieste`** — Richieste di cancellazione in attesa.
 - **`/owner privacy rifiuta`** — Rifiuta una richiesta.
 - **`/owner rete`** — Blocca server che segnalano male.
 - **`/owner system announce`** — Annuncio a tutti i server.
-- **`/owner system ban-rete`** — Ban globale sulla rete iYokai (con conferma).
-- **`/owner system chiave-soccorso`** — Chiave di soccorso dell'owner.
-- **`/owner system codice-caso`** — Di chi è un codice di caso (cancellazione dati).
+- **`/owner system ban-rete`** — Ban di rete (con conferma)
+- **`/owner system chiave-soccorso`** — Chiave di soccorso
+- **`/owner system codice-caso`** — Di chi è un codice di caso
 - **`/owner system eval`** — Esegue codice Python.
 - **`/owner system leave-guild`** — Il bot lascia un server.
 - **`/owner system memory-status`** — Consumo di RAM del processo.
-- **`/owner system richieste-canale`** — Imposta il canale delle richieste.
-- **`/owner system risposte-globali`** — Risposte globali (massimo 20).
-- **`/owner system segnali-account`** — IP e impronta del dispositivo di una persona.
+- **`/owner system richieste-canale`** — Imposta canale richieste
+- **`/owner system risposte-globali`** — Risposte globali (max 20)
+- **`/owner system segnali-account`** — IP e impronta di una persona
 - **`/owner system shell`** — Esegue un comando shell.
 - **`/owner system stats`** — Statistiche globali del bot.
 - **`/owner system storico-vpn`** — Storico dei server e IP (VPN).

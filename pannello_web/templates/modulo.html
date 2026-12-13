@@ -23,6 +23,10 @@
   <select name="valore" aria-label="{{ c.etichetta }}">{% for s in c.scelte %}<option value="{{ s }}" {{ 'selected' if s == c.valore }}>{{ s }}</option>{% endfor %}</select>
   {% elif c.tipo in ('canale', 'canale_voce', 'ruolo') %}
   <select name="valore" aria-label="{{ c.etichetta }}"><option value="">{{ t('pw_editor_benvenuto_nessuno') }}</option>{% for id, nome in c.opzioni %}<option value="{{ id }}" {{ 'selected' if id == c.valore }}>{{ nome }}</option>{% endfor %}</select>
+  {% elif c.tipo == 'colore' %}
+  <input type="text" name="valore" maxlength="7" pattern="#?[0-9a-fA-F]{6}" placeholder="#rrggbb" value="{{ c.valore }}" aria-label="{{ c.etichetta }}">
+  {% elif c.tipo == 'testo' and c.lunghezza > 300 %}
+  <textarea name="valore" rows="4" maxlength="{{ c.lunghezza }}" aria-label="{{ c.etichetta }}">{{ c.valore if c.valore is not none }}</textarea>
   {% elif c.tipo == 'numero' %}
   <input type="number" name="valore" value="{{ c.valore if c.valore is not none }}" aria-label="{{ c.etichetta }}">
   {% else %}

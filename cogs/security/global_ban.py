@@ -464,10 +464,10 @@ class GlobalBanCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="ban-rete",
-        descrizione="Ban globale sulla rete iYokai (con conferma).",
+        descrizione="Ban di rete (con conferma)",
         sottogruppo=("system", "Codice, annunci, statistiche"),
     )
-    @app_commands.describe(utente="Chi bannare dalla rete", motivo="Il motivo (resta a vita, al massimo 200 caratteri)")
+    @app_commands.describe(utente="Chi bannare dalla rete", motivo="Motivo (max 200 caratteri)")
     async def ban_rete_cmd(
         self, interaction: discord.Interaction, utente: discord.User, motivo: app_commands.Range[str, 5, 200]
     ) -> None:

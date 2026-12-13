@@ -848,7 +848,7 @@ class VerifyCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="segnali-account",
-        descrizione="IP e impronta del dispositivo di una persona.",
+        descrizione="IP e impronta di una persona",
         sottogruppo=("system", "Codice, annunci, statistiche"),
     )
     @app_commands.describe(utente="Di chi vedere IP e impronta")
@@ -869,10 +869,10 @@ class VerifyCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner",
         nome="codice-caso",
-        descrizione="Di chi è un codice di caso (cancellazione dati).",
+        descrizione="Di chi è un codice di caso",
         sottogruppo=("system", "Codice, annunci, statistiche"),
     )
-    @app_commands.describe(codice="Il codice, per esempio ban_12.abc234 o caso_abc234")
+    @app_commands.describe(codice="Codice (es. ban_12.abc234)")
     async def codice_caso(self, interaction: discord.Interaction, codice: app_commands.Range[str, 3, 40]) -> None:
         """Solo il proprietario del bot (D185): per le richieste delle autorità. Mai mostrato ai server."""
         if interaction.user.id != config_bot.OWNER_ID:

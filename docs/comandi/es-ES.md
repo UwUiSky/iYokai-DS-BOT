@@ -584,6 +584,8 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 
 ## admin-ticket
 
+- **`/admin-ticket archivo`** — Canal donde el bot archiva la transcripción de cada ticket cerrado.
+- **`/admin-ticket bloxlink`** — Pon o quita la clave de Bloxlink del servidor (para el perfil de Roblox en los tickets).
 - **`/admin-ticket categoría añadir`** — Añade (o actualiza) una categoría de tickets.
 - **`/admin-ticket categoría lista`** — Lista las categorías de tickets configuradas.
 - **`/admin-ticket categoría quitar`** — Quita una categoría de tickets.
@@ -1125,37 +1127,35 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 - **`/owner módulo cargar-datos`** — Carga una extensión.
 - **`/owner módulo descargar`** — Descarga una extensión.
 - **`/owner módulo recargar`** — Recarga una extensión.
-- **`/owner nsfw corregir`** — Corrige la fecha de nacimiento declarada (prueba en el motivo, registrado).
-- **`/owner nsfw desbloquear`** — Desbloquea a una persona en el bot NSFW (motivo obligatorio, registrado).
-- **`/owner nsfw estado`** — Estado de la declaración de edad de una persona.
+- **`/owner nsfw`** — Edad del bot NSFW: estado, desbloqueo, corrección
 - **`/owner palabras-odio`** — Biblioteca de palabras.
 - **`/owner premium alternar`** — Vuelve premium un módulo, o no.
-- **`/owner premium conceder`** — Concede el premium a un servidor, o crea un código para canjear.
-- **`/owner premium lista-blanca-añadir`** — Añade un servidor a la lista blanca premium.
-- **`/owner premium lista-blanca-quitar`** — Quita un servidor de la lista blanca premium.
-- **`/owner premium lista-blanca-ver`** — Lista los servidores de la lista blanca premium.
-- **`/owner premium lista-datos`** — Muestra el estado premium de todos los módulos.
+- **`/owner premium conceder`** — Da premium o crea un código
+- **`/owner premium lista-blanca-añadir`** — Añade a la whitelist
+- **`/owner premium lista-blanca-quitar`** — Quita de la whitelist
+- **`/owner premium lista-blanca-ver`** — Lista la whitelist
+- **`/owner premium lista-datos`** — Premium de módulos
 - **`/owner premium panel`** — Panel de módulos premium.
-- **`/owner premium plan`** — Planes: límites, precios, descuentos, niveles dados.
-- **`/owner premium revocar`** — Revoca la suscripción de un módulo.
-- **`/owner premium situación-todo`** — Estado premium de todos los servidores del bot.
+- **`/owner premium plan`** — Límites, precios y descuentos
+- **`/owner premium revocar`** — Revoca una suscripción
+- **`/owner premium situación-todo`** — Premium de cada servidor
 - **`/owner premium suscripciones`** — Suscripciones activas de un servidor.
 - **`/owner privacidad aprobar`** — Ejecuta un borrado y avisa.
 - **`/owner privacidad rechazar`** — Rechaza una solicitud y dice por qué.
 - **`/owner privacidad solicitudes`** — Solicitudes de borrado de datos pendientes.
 - **`/owner red`** — Bloquea servidores que denuncian mal.
 - **`/owner sistema anunciar`** — Manda un anuncio a todos los servidores.
-- **`/owner sistema ban-red`** — Baneo global en la red iYokai (con confirmación).
-- **`/owner sistema clave-rescate`** — Clave de rescate para recuperar el control.
-- **`/owner sistema codigo-caso`** — De quién es un código de caso (borrado de datos).
+- **`/owner sistema ban-red`** — Ban de red (con confirmación)
+- **`/owner sistema clave-rescate`** — Clave de rescate
+- **`/owner sistema codigo-caso`** — De quién es un código de caso
 - **`/owner sistema estado-memoria`** — Consumo de RAM del proceso.
 - **`/owner sistema eval`** — Ejecuta código Python.
 - **`/owner sistema histórico-vpn`** — Historial de servidores e IP (VPN).
-- **`/owner sistema respuestas-globales`** — Respuestas automáticas globales (máximo 20).
+- **`/owner sistema respuestas-globales`** — Respuestas globales (máx. 20)
 - **`/owner sistema salir-servidor`** — El bot abandona un servidor.
-- **`/owner sistema senales-cuenta`** — IP y huella del dispositivo de una persona.
+- **`/owner sistema senales-cuenta`** — IP y huella de una persona
 - **`/owner sistema shell`** — Ejecuta un comando shell.
-- **`/owner sistema solicitudes-canal`** — Define el canal de peticiones.
+- **`/owner sistema solicitudes-canal`** — Fija el canal de solicitudes
 - **`/owner sistema stats`** — Estadísticas globales del bot.
 
 ## owner-radio

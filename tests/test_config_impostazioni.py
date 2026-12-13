@@ -144,7 +144,7 @@ def test_moduli_log_e_livelli_hanno_la_loro_scheda():
     chiavi = {n: {c.chiave for c in ci.campi_modulo(n)} for n in ("logging_basic", "logging_advanced", "leveling")}
     assert chiavi["logging_basic"] == {"log_channel_id", "log_webhook"}
     assert chiavi["logging_advanced"] == {"log_webhook", "log_webhook_utente"}
-    assert chiavi["leveling"] == {"progressi_attivi", "progressi_obiettivo_server"}
+    assert chiavi["leveling"] == {"progressi_attivi", "progressi_obiettivo_server", "negozio_web"}
 
 
 async def test_scrive_le_schede_nuove_con_i_controlli_dello_schema(guild):
@@ -158,3 +158,43 @@ async def test_scrive_le_schede_nuove_con_i_controlli_dello_schema(guild):
         await ci.imposta_impostazione(guild, "logging_basic", "log_channel_id", "99999", 9)
     with pytest.raises(ci.ImpostazioneNonValida):  # una chiave di un altro modulo non passa da qui
         await ci.imposta_impostazione(guild, "leveling", "log_channel_id", "21", 9)
+
+
+async def test_colore_del_captcha_si_scrive_come_esadecimale(guild):
+    """WP1: `#rrggbb` diventa il numero dello schema; vuoto toglie; il resto è rifiutato."""
+    assert ci.colore_da_testo("#C24A3A") == 0xC24A3A and ci.colore_in_testo(0xC24A3A) == "#c24a3a" and ci.colore_in_testo(None) == ""
+    assert await ci.imposta_impostazione(guild, "verify", "verify_captcha_colore", "#c24a3a", 9)
+    assert await db.get_guild_setting(G, "verify_captcha_colore") == 0xC24A3A
+    righe = {r["chiave"]: r for r in await ci.valori_modulo(guild, "verify")}
+    assert righe["verify_captcha_colore"]["valore"] == "#c24a3a"
+    for male in ("rosso", "#12345", "#12345g", "16777216", "#1234567"):
+        with pytest.raises(ci.ImpostazioneNonValida):
+            await ci.imposta_impostazione(guild, "verify", "verify_captcha_colore", male, 9)
+    assert await ci.imposta_impostazione(guild, "verify", "verify_captcha_colore", "", 9)
+    assert await db.get_guild_setting(G, "verify_captcha_colore") is None
+
+
+async def test_i_ruoli_che_il_bot_da_da_solo_passano_dal_controllo_dei_ruoli(guild, monkeypatch):
+    """WP1: mute, isolamento e «secondo account» come i comandi: un ruolo che il bot non può dare è rifiutato."""
+    for modulo, chiave in (("moderation_actions", "mute_role_id"), ("moderation_actions", "isolamento_role_id"), ("verify", "verify_alt_ruolo_id")):
+        assert chiave in ci.RUOLI_DATI_DAL_BOT
+        monkeypatch.setattr(ci, "check_role_assignable", lambda *a, **k: "no")
+        with pytest.raises(ci.ImpostazioneNonValida):
+            await ci.imposta_impostazione(guild, modulo, chiave, "11", 9)
+        assert await db.get_guild_setting(G, chiave) is None
+
+
+async def test_testi_lunghi_e_scelte_nuove(guild):
+    righe = {r["chiave"]: r for r in await ci.valori_modulo(guild, "verify")}
+    assert righe["verify_testo_pagina"]["lunghezza"] == 1500 and righe["verify_paesi"]["lunghezza"] >= 1
+    assert righe["verify_captcha_misura"]["scelte"] == ("piccola", "media", "grande")
+    assert await ci.imposta_impostazione(guild, "verify", "verify_testo_pagina", "x" * 1500, 9)
+    with pytest.raises(ci.ImpostazioneNonValida):
+        await ci.imposta_impostazione(guild, "verify", "verify_testo_pagina", "x" * 1501, 9)
+    with pytest.raises(ci.ImpostazioneNonValida):
+        await ci.imposta_impostazione(guild, "verify", "verify_captcha_misura", "enorme", 9)
+    with pytest.raises(ci.ImpostazioneNonValida):
+        await ci.imposta_impostazione(guild, "verify", "verify_captcha_lunghezza", "9", 9)
+    assert await ci.imposta_impostazione(guild, "music", "music_audio_only", "1", 9)
+    assert await ci.imposta_impostazione(guild, "voice_temp", "voicetemp_scorta", "1", 9)
+    assert await ci.imposta_impostazione(guild, "moderation_actions", "appelli_timeout", "1", 9)

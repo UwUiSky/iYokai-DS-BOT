@@ -35,7 +35,7 @@ import jinja2
 from aiohttp import BodyPartReader, MultipartReader, web
 
 from core import patreon_service
-from core import alt_detection_logic as verifica, allegati_sicuri, desktop_api, panel_bridge, web_panel_ai, web_panel_attivita, web_panel_backup, web_panel_editor, web_panel_clip, web_panel_nsfw_eta, web_panel_hub, web_panel_inviti, web_panel_istantanee, web_panel_pagine, web_panel_patreon, web_panel_join, web_panel_raccolta, web_panel_rilasci, web_panel_ruoli_collegati, web_panel_tela, web_panel_tornei, web_panel_ticket, web_panel_ticket_trascrizioni, web_panel_archivio_casi, web_panel_accesso as regole_accesso, web_panel_panoramica as panoramica, web_panel_logic as regole, verify_vpn_logic as vpn_logica, ruoli_collegati_giro
+from core import alt_detection_logic as verifica, allegati_sicuri, desktop_api, panel_bridge, web_panel_ai, web_panel_attivita, web_panel_backup, web_panel_editor, web_panel_clip, web_panel_nsfw_eta, web_panel_hub, web_panel_inviti, web_panel_istantanee, web_panel_pagine, web_panel_patreon, web_panel_join, web_panel_raccolta, web_panel_rilasci, web_panel_ruoli_collegati, web_panel_tela, web_panel_tornei, web_panel_risposte, web_panel_ticket, web_panel_ticket_trascrizioni, web_panel_archivio_casi, web_panel_accesso as regole_accesso, web_panel_panoramica as panoramica, web_panel_logic as regole, verify_vpn_logic as vpn_logica, ruoli_collegati_giro
 from core.bot_aspetto import MAX_IMMAGINE
 from core.repositories.pannello_limiti_repo import LimitePersistente
 from core.command_access import RuoloAdminNegato, RuoloBotNegato
@@ -46,6 +46,7 @@ from core import web_panel_lingua
 from core.i18n import DEFAULT_LANGUAGE, imposta_lingua_utente, t
 from core.desktop_licenze import ErroreLicenza
 from core.premium_flags import ModuloNonCambiabile
+from core.livelli_funzione import LivelloNonValido
 from core.redacted_access_log import RedactedAccessLogger
 from core.repositories.data_deletion_request_repo import MOTIVO_MAX
 
@@ -473,7 +474,7 @@ def build_app(
         esito = "non_valido"
         try:
             cambiato = await ponte.applica_impostazione(
-                guild, nome, str(form.get("chiave", "")), str(form.get("valore", ""))[:400], request[CHIAVE_UTENTE]
+                guild, nome, str(form.get("chiave", "")), str(form.get("valore", ""))[:2000], request[CHIAVE_UTENTE]
             )
             esito = "salvato" if cambiato else "invariato"
         except ImpostazioneNonValida:
@@ -870,6 +871,20 @@ def build_app(
         await ponte.applica_manutenzione_ai(form["attivo"] == "1", str(form.get("messaggio", ""))[:300], request[CHIAVE_UTENTE])
         return _vai("/proprietario?esito=salvato")
 
+    async def salva_livello_funzione(request: web.Request) -> web.StreamResponse:
+        """Il livello di abbonamento di una funzione: lo stesso punto di `/owner premium piano` (D16, D59). Solo il proprietario."""
+        rifiuto = _solo_proprietario(request)
+        if rifiuto is not None:
+            return rifiuto
+        form, rifiuto = await _modulo_scrittura(request)
+        if rifiuto is not None:
+            return rifiuto
+        try:
+            await ponte.applica_livello_funzione(str(form.get("funzione", ""))[:60], str(form.get("livello", ""))[:20], request[CHIAVE_UTENTE])
+        except LivelloNonValido:
+            return _vai("/proprietario?esito=non_valido")
+        return _vai("/proprietario?esito=salvato")
+
     async def salva_licenza_desktop(request: web.Request) -> web.StreamResponse:
         """Licenza di iYokai Desktop di una persona: lo stesso punto del comando `/owner desktop licenza` (D16)."""
         rifiuto = _solo_proprietario(request)
@@ -948,6 +963,7 @@ def build_app(
     app.router.add_post("/proprietario/premium", salva_premium_proprietario)
     app.router.add_post("/proprietario/ai", salva_ai_proprietario)
     app.router.add_post("/proprietario/desktop-licenza", salva_licenza_desktop)
+    app.router.add_post("/proprietario/livello", salva_livello_funzione)
     app.router.add_get("/wiki", wiki)
     app.router.add_get(r"/wiki/{percorso:[a-z0-9_\-/]{1,120}}", wiki_comando)
     web_panel_editor.registra_rotte(app, pagina=_pagina, server=_server, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE)
@@ -977,6 +993,9 @@ def build_app(
     )
     web_panel_backup.registra_rotte(
         app, bot=bot, pagina=_pagina, errore=_errore, server=_server, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE,
+    )
+    web_panel_risposte.registra_rotte(
+        app, bot=bot, pagina=_pagina, server=_server, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE,
     )
     web_panel_ticket.registra_rotte(
         app, bot=bot, pagina=_pagina, errore=_errore, server=_server, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE,

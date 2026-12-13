@@ -37,6 +37,12 @@
   <label>{{ t('pw_tornei_revisione') }} <input type="number" name="revisione_giorni" min="1" max="365" value="{{ r.revisione_giorni }}"></label>
   <button type="submit">{{ t('pw_accesso_salva') }}</button>
 </form>
+<form class="carta" method="post" action="/server/{{ guild.id }}/tornei">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="staff"><input type="hidden" name="torneo" value="{{ r.id }}">
+  <label>{{ r.nome }} · {{ t('pw_tornei_staff') }}
+    <select name="canale"><option value="">{{ t('pw_tornei_staff_nessuno') }}</option>{% for cid, nome in canali_staff %}<option value="{{ cid }}" {{ 'selected' if r.canale_staff_id == cid }}>#{{ nome }}</option>{% endfor %}</select></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
 <div class="carta">
   <strong>{{ r.nome }} · {{ t('pw_tornei_varianti') }}</strong>
   {% for v in varianti_torneo[r.id] %}
