@@ -9274,7 +9274,7 @@
   "owner_nsfw_sbloccato": "`{id}` 차단을 해제했습니다. 기록에 남겼습니다.",
   "owner_nsfw_tolta": "`{id}`에게는 날짜가 없었습니다. 행을 삭제했으므로 다시 신고해야 합니다. 기록에 남겼습니다.",
   "owner_nsfw_assente": "`{id}`의 행이 없습니다. 해제하거나 정정할 것이 없습니다.",
-  "owner_nsfw_data_minorenne": "신고된 날짜는 미성년자입니다. 해제만으로는 부족하며 증빙과 함께 `/owner nsfw correggi`가 필요합니다.",
+  "owner_nsfw_data_minorenne": "신고된 날짜는 미성년자입니다. 해제만으로는 부족하며 증빙과 함께 `/owner nsfw`가 필요합니다.",
   "owner_nsfw_data_non_valida": "날짜가 올바르지 않습니다. 실제 존재하고 미래가 아닌 날짜를 YYYY-MM-DD로 입력하세요.",
   "owner_nsfw_corretto_maggiorenne": "`{id}`의 날짜를 정정했습니다. 이제 성인입니다. 기록에 남겼습니다.",
   "owner_nsfw_corretto_minorenne": "`{id}`의 날짜를 정정했습니다. 이제 미성년자이며 계속 차단됩니다. 기록에 남겼습니다.",

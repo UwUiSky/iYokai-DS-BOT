@@ -9274,7 +9274,7 @@
   "owner_nsfw_sbloccato": "`{id}` desbloqueado. Anotado en el registro.",
   "owner_nsfw_tolta": "`{id}` no tenía fecha: la fila se quita y tendrá que declarar de nuevo. Anotado en el registro.",
   "owner_nsfw_assente": "`{id}` no tiene ninguna fila: no hay nada que desbloquear ni corregir.",
-  "owner_nsfw_data_minorenne": "La fecha declarada indica menor de edad: no basta desbloquear, hace falta `/owner nsfw correggi` con la prueba.",
+  "owner_nsfw_data_minorenne": "La fecha declarada indica menor de edad: no basta desbloquear, hace falta `/owner nsfw` con la prueba.",
   "owner_nsfw_data_non_valida": "La fecha no es válida: escríbela como AAAA-MM-DD, real y no futura.",
   "owner_nsfw_corretto_maggiorenne": "Fecha de `{id}` corregida: ahora es mayor de edad. Anotado en el registro.",
   "owner_nsfw_corretto_minorenne": "Fecha de `{id}` corregida: ahora es menor de edad y sigue bloqueado. Anotado en el registro.",

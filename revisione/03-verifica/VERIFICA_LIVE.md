@@ -2138,7 +2138,7 @@ Serve: log avanzato acceso con l'evento «messaggi cancellati».
 Serve: il pannello web acceso con `WEB_PANEL_PUBLIC_URL`, il bot NSFW attivo in un server di prova con un canale vietato
 ai minori, due account di prova (uno che dichiara di essere maggiorenne, uno minorenne) e l'account dell'owner.
 
-- [ ] `NS1` staff — dall'account dell'owner nel server dell'owner: `/owner nsfw stato` sull'account minorenne dice «bloccato»; `/owner nsfw sblocca` con un motivo non lo sblocca (la data dice minorenne) e lo dice; `/owner nsfw correggi` con una data da maggiorenne e un motivo lo sblocca; da un altro account i tre comandi sono rifiutati. Il motivo e chi ha agito restano nel registro.
+- [ ] `NS1` staff — dall'account dell'owner nel server dell'owner: `/owner nsfw` con azione Stato sull'account minorenne dice «bloccato»; con azione Sblocca e un motivo non lo sblocca (la data dice minorenne) e lo dice; con azione Correggi, una data da maggiorenne e un motivo lo sblocca; senza motivo (Sblocca, Correggi) o senza data (Correggi) risponde con un messaggio chiaro e non scrive nulla; da un altro account tutte e tre le azioni sono rifiutate. Il motivo e chi ha agito restano nel registro.
 - [ ] `NS1` senza dichiarazione — con un account che non ha dichiarato, `/nsfw cerca` (e un comando di `/nsfw-admin`) risponde
   in privato con il link alla pagina `/nsfw-eta`; nessun contenuto esce.
 - [ ] `NS1` pagina — il link porta all'accesso con Discord e, dopo l'accesso, torna alla pagina. Si vedono data, casella di
