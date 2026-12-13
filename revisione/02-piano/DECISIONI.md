@@ -2428,3 +2428,25 @@ con le sue opzioni (`DSK-COMANDI`).
 - `core/premium.py` e `core/piani.py` dicono solo **chi ha cosa** (whitelist, acquisto, boost, abbonamento Discord, posti, concessioni, Patreon).
   `guild_has_premium_access` resta come fonte del dato, non si chiama più direttamente per decidere.
 - Nessun cambio di comportamento: sono stati tolti solo i doppioni del controllo «modulo premium e server senza diritto».
+
+## D197 — iYokai AC immacolato a ogni torneo: flusso completo, chiave per torneo, pulizia totale (applica D172; cambia D188, D194, AC3), 13/12/2026, richiesta dell'owner
+Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat installato una volta e lasciato spento) non rispettava D172. Vale questo:
+- **Programma unico `iYokai.exe`** (oggi `iYokaiDesktop.exe`): gira come utente normale (bot, clip, registrazioni, condivisione).
+- **Modalità torneo**: quando serve, l'app si riavvia da sola chiedendo il permesso di amministratore. Registra l'intera sessione (inizio→fine
+  del torneo), file cifrati, ogni pezzo firmato. Finito il torneo e fatto il riavvio, l'app riparte come utente normale.
+- **Torneo con l'AC** (orari di inizio e fine salvati nel torneo):
+  - il giocatore accetta l'AC **entro 10 minuti dall'inizio**; se rifiuta o non risponde, lui e la sua squadra **escono dal torneo**
+    in automatico, motivo «rifiuto dell'anticheat richiesto dal torneo». È l'esclusione dal torneo, non un ban (D164, D190 restano);
+  - l'AC si **scarica a ogni torneo** (D172), costruito di nuovo: nomi, disposizione del codice e impronte cambiano; la firma Microsoft/EV
+    resta una sola. Il server accetta solo le impronte di quel torneo e di quel giocatore; a torneo chiuso non valgono più;
+  - **a 5 minuti dall'inizio riavvio forzato** (avviso chiaro: il lavoro non salvato si perde), rimandabile **una volta** purché il PC sia
+    pronto all'inizio. Se all'inizio l'AC non è partito con Windows la sessione non vale;
+  - **niente chiave fissa**: la chiave che firma i rapporti nasce a ogni torneo (nel TPM se c'è), si registra sul server con il segreto
+    della build scaricata, e si cancella alla pulizia. Il controllo «stesso PC da un torneo all'altro» non c'è più (scelta dell'owner).
+- **Fine**: solo quando lo staff chiude il torneo con il comando. Popup «Il torneo è finito, ora puoi riavviare il PC». L'AC si toglie
+  tutto: driver, servizio, file, chiave del torneo, voci di registro, log suoi; **cerca sui dischi del PC copie dei suoi file** (per
+  impronta e firma) e le cancella, segnalandole allo staff del torneo. Riavvio, pulizia completata, app in modalità utente.
+- Limiti onesti: un driver modificato non passa la firma di Windows; le copie fuori dal PC (chiavetta, cloud) non si vedono, per questo
+  ogni build vale solo per il suo torneo. La ricostruzione alza il costo del reverse engineering, non lo rende impossibile. Il registro
+  di Windows sul caricamento dei driver non è nostro e non si tocca. Ogni variante del driver passa dall'attestazione Microsoft: serve
+  l'account del Partner Center dell'owner.
