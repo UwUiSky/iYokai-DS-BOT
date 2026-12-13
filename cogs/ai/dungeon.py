@@ -364,7 +364,7 @@ class AiDungeonCog(CogConGruppi, commands.Cog):
             await testo_per(interaction, "ai_dungeon_dungeon_aperto_in", mention=destinazione.mention) if partita_id else await testo_per(interaction, motivo), ephemeral=True,
         )
 
-    @comando_di_gruppo("admin-ai", nome="storie", descrizione="Quante storie di dungeon ci sono pronte per il tema del server.", sottogruppo=SOTTO_DUNGEON)
+    @comando_di_gruppo("admin-ai", nome="storie", descrizione="Storie di dungeon pronte per il tema", sottogruppo=SOTTO_DUNGEON)
     async def dungeon_storie(self, interaction: discord.Interaction) -> None:
         tema, _ = await tema_del_server(interaction.guild_id)
         n = await ai_gioco_repo.storie_conta(chiave_libreria(tema, await lingua_risposta(interaction.guild_id, pubblica=True)))

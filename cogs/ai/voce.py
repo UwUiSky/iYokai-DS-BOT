@@ -44,7 +44,7 @@ from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 
 logger = logging.getLogger("iyokai.ai_voce")
 
-SOTTO_VOCE = ("voce", "La voce di Yokai: vocali scritti dal bot")
+SOTTO_VOCE = ("voce", "La voce di Yokai: vocali del bot")
 MAX_TESTO = 300
 COOLDOWN_UTENTE = 30.0
 MAX_AL_GIORNO = 20
@@ -231,9 +231,9 @@ class AiVoceCog(CogConGruppi, commands.Cog):
             return "ai_voce_testo_non_trasformabile"  # chiave: la traduce chi risponde
         return None
 
-    @comando_di_gruppo("admin-ai", nome="imposta", descrizione="Voce di Yokai: accesa o spenta, tono e canali dei saluti.", sottogruppo=SOTTO_VOCE)
-    @app_commands.describe(attiva="Sì: la voce è accesa nel server", tono="Il tono della voce (piccante solo nei canali NSFW)",
-                           saluti_canale="Aggiunge o toglie un canale dove Yokai risponde ai saluti a voce",
+    @comando_di_gruppo("admin-ai", nome="imposta", descrizione="Voce: accesa, tono, canali e momenti", sottogruppo=SOTTO_VOCE)
+    @app_commands.describe(attiva="Sì: la voce è accesa nel server", tono="Tono della voce (piccante solo NSFW)",
+                           saluti_canale="Aggiunge o toglie un canale dei saluti",
                            evento="Cosa dire a voce", acceso="Sì: lo dice (spento di base)",
                            canale="Canale del buongiorno", ora="Ora del buongiorno (UTC)")
     @app_commands.choices(tono=[app_commands.Choice(name=t, value=t) for t in TONI], evento=SCELTE_EVENTI)
@@ -286,7 +286,7 @@ class AiVoceCog(CogConGruppi, commands.Cog):
                 riga += await testo_per(interaction, "voce_ev_buongiorno_dove", canale=f"<#{c.canale_buongiorno}>", ora=c.ora_buongiorno)
         return riga
 
-    @comando_di_gruppo("admin-ai", nome="parla", descrizione="Yokai dice un annuncio a voce in un canale.", sottogruppo=SOTTO_VOCE)
+    @comando_di_gruppo("admin-ai", nome="parla", descrizione="Yokai dice un annuncio a voce", sottogruppo=SOTTO_VOCE)
     @app_commands.describe(testo="Cosa dire", canale="Dove (vuoto: qui)")
     async def voce_parla(self, interaction: discord.Interaction, testo: app_commands.Range[str, 3, MAX_TESTO], canale: discord.TextChannel | None = None) -> None:
         destinazione = canale or interaction.channel

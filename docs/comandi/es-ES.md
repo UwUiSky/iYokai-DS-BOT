@@ -6,38 +6,38 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 
 ## admin-ia
 
-- **`/admin-ia activar`** — Enciende o apaga la IA en el servidor (requiere consentimiento).
+- **`/admin-ia activar`** — Activa o apaga la IA (con consentimiento)
 - **`/admin-ia canal`** — Apaga o reactiva la IA en un canal.
-- **`/admin-ia conocimiento añadir`** — Añade una entrada a la base de conocimiento.
+- **`/admin-ia conocimiento añadir`** — Añade una entrada a la base
 - **`/admin-ia conocimiento lista`** — Las entradas de la base de conocimiento.
 - **`/admin-ia conocimiento quitar`** — Quita una entrada de la base de conocimiento.
-- **`/admin-ia construir`** — La IA propone roles y canales a partir de una descripción; tú confirmas.
-- **`/admin-ia equipo buscar-registro`** — Busca en los registros con una pregunta (quién, qué, cuándo).
-- **`/admin-ia equipo incidente`** — Resume los últimos eventos de seguridad del servidor.
-- **`/admin-ia equipo primera-respuesta`** — Enciende o apaga la primera respuesta automática de la IA en un panel de tickets.
-- **`/admin-ia equipo regla`** — Escribe lo que quieres de AutoMod: te propongo la regla y tú la activas.
-- **`/admin-ia equipo resumen-ticket`** — Enciende o apaga el resumen de IA en el registro al cerrar un ticket.
-- **`/admin-ia estado`** — Estado de la IA en el servidor: proveedores, elecciones y uso del mes.
-- **`/admin-ia funciones`** — Activa las funciones automáticas: respuesta a la mención, banderas.
-- **`/admin-ia interruptor`** — Apaga o reactiva una función de la IA, una por una.
-- **`/admin-ia jefe configurar-valor`** — Canal, días, hora y premios del World Boss.
+- **`/admin-ia construir`** — La IA propone roles y canales
+- **`/admin-ia equipo buscar-registro`** — Busca en los registros con una pregunta
+- **`/admin-ia equipo incidente`** — Resume los últimos eventos de seguridad
+- **`/admin-ia equipo primera-respuesta`** — Primera respuesta IA en un panel
+- **`/admin-ia equipo regla`** — Pide una regla de AutoMod; tú la activas
+- **`/admin-ia equipo resumen-ticket`** — Resumen IA en el registro al cerrar
+- **`/admin-ia estado`** — Estado de la IA: proveedores y uso
+- **`/admin-ia funciones`** — Funciones automáticas: mención, banderas
+- **`/admin-ia interruptor`** — Apaga o enciende una función de la IA
+- **`/admin-ia jefe configurar-valor`** — Boss: canal, días, hora, premios
 - **`/admin-ia jefe iniciar`** — Hace aparecer el World Boss al instante.
-- **`/admin-ia limites`** — Tope de gasto y cuotas: por usuario, función, imágenes.
-- **`/admin-ia lore`** — Tono y ambientación del servidor para cada texto de la IA.
-- **`/admin-ia mazmorra historias`** — Cuántas historias de mazmorra hay listas para el tema del servidor.
+- **`/admin-ia limites`** — Tope de gasto y cuotas de la IA
+- **`/admin-ia lore`** — Tono y ambientación del servidor
+- **`/admin-ia mazmorra historias`** — Historias de mazmorra listas
 - **`/admin-ia mazmorra iniciar`** — Inicia una mazmorra en grupo en un canal.
-- **`/admin-ia misterio crear`** — Oculta un misterio con un código y un premio para el servidor.
-- **`/admin-ia misterio lista`** — Los misterios del servidor (el código sigue secreto).
+- **`/admin-ia misterio crear`** — Oculta un misterio con código y premio
+- **`/admin-ia misterio lista`** — Misterios del servidor (código secreto)
 - **`/admin-ia misterio quitar`** — Quita un misterio.
-- **`/admin-ia moderación`** — La IA avisa al equipo de los mensajes sospechosos de un canal.
-- **`/admin-ia personaje`** — Instala, quita o borra un personaje de IA del servidor.
-- **`/admin-ia privacidad`** — Mensajes de los usuarios a la IA, memoria y longitud de las respuestas.
+- **`/admin-ia moderación`** — La IA avisa de mensajes sospechosos
+- **`/admin-ia personaje`** — Instala, quita o borra un personaje
+- **`/admin-ia privacidad`** — Mensajes a la IA, memoria y longitud
 - **`/admin-ia prohibidas`** — Palabras o temas que la IA debe rechazar.
-- **`/admin-ia resumen configurar-valor`** — Resumen del servidor: canal, hora, frecuencia y canales a leer.
-- **`/admin-ia resumen vista-previa`** — Te muestra el resumen de ahora, sin publicarlo.
-- **`/admin-ia traducción`** — Traduce automáticamente cada mensaje de un canal a un idioma.
-- **`/admin-ia voz-ia configurar-valor`** — Voz de Yokai: encendida o apagada, tono y canales de saludos.
-- **`/admin-ia voz-ia hablar`** — Yokai dice un anuncio en voz alta en un canal.
+- **`/admin-ia resumen configurar-valor`** — Resumen: canal, hora, frecuencia, lecturas
+- **`/admin-ia resumen vista-previa`** — Te muestra el resumen de ahora
+- **`/admin-ia traducción`** — Traduce cada mensaje de un canal
+- **`/admin-ia voz-ia configurar-valor`** — Voz: activa, tono, canales, momentos
+- **`/admin-ia voz-ia hablar`** — Yokai dice un anuncio en voz alta
 
 ## admin-avisos
 

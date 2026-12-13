@@ -6,38 +6,38 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 
 ## admin-ki
 
-- **`/admin-ki aktivieren`** — Schaltet die KI im Server ein oder aus (Zustimmung nötig).
-- **`/admin-ki bauen`** — Die KI schlägt Rollen und Kanäle aus einer Beschreibung vor; du bestätigst.
-- **`/admin-ki boss festlegen`** — Kanal, Tage, Uhrzeit und Belohnungen des World Boss.
+- **`/admin-ki aktivieren`** — KI an/aus (Zustimmung nötig)
+- **`/admin-ki bauen`** — KI schlägt Rollen und Kanäle vor
+- **`/admin-ki boss festlegen`** — Boss: Kanal, Tage, Zeit, Preise
 - **`/admin-ki boss starten`** — Lässt den World Boss sofort erscheinen.
-- **`/admin-ki datenschutz`** — Nutzernachrichten an die KI, Gedächtnis und Antwortlänge.
-- **`/admin-ki dungeon geschichten`** — Wie viele Dungeon-Geschichten für das Server-Thema bereitstehen.
+- **`/admin-ki datenschutz`** — Nachrichten an die KI, Gedächtnis
+- **`/admin-ki dungeon geschichten`** — Dungeon-Geschichten fürs Thema
 - **`/admin-ki dungeon starten`** — Startet ein Gruppen-Dungeon in einem Kanal.
-- **`/admin-ki figur`** — Installiert, entfernt oder löscht eine KI-Figur des Servers.
-- **`/admin-ki funktionen`** — Schaltet automatische Funktionen ein: Antwort auf Erwähnung, Flaggen.
-- **`/admin-ki grenzen`** — Ausgabenlimit und Kontingente: pro Nutzer, Funktion, Bilder.
+- **`/admin-ki figur`** — Figur installieren, entfernen, löschen
+- **`/admin-ki funktionen`** — Auto-Funktionen: Erwähnung, Flaggen
+- **`/admin-ki grenzen`** — Ausgabenlimit und Kontingente
 - **`/admin-ki kanal`** — Schaltet die KI in einem Kanal aus oder wieder ein.
-- **`/admin-ki lore`** — Ton und Setting des Servers für jeden KI-Text.
-- **`/admin-ki moderation`** — Die KI meldet dem Team verdächtige Nachrichten eines Kanals.
+- **`/admin-ki lore`** — Ton und Setting des Servers
+- **`/admin-ki moderation`** — KI meldet verdächtige Nachrichten
 - **`/admin-ki rätsel entfernen`** — Entfernt ein Rätsel.
-- **`/admin-ki rätsel erstellen`** — Versteckt ein Rätsel mit Code und Belohnung für den Server.
-- **`/admin-ki rätsel liste`** — Die Rätsel des Servers (der Code bleibt geheim).
-- **`/admin-ki schalter`** — Schaltet eine KI-Funktion einzeln aus oder wieder ein.
-- **`/admin-ki status`** — KI-Status im Server: Anbieter, Auswahl und Nutzung im Monat.
-- **`/admin-ki stimme festlegen`** — Yokais Stimme: ein/aus, Tonfall und Kanäle für Begrüßungen.
-- **`/admin-ki stimme sprechen`** — Yokai spricht eine Ansage in einem Kanal.
-- **`/admin-ki team erste-antwort`** — Schaltet die erste automatische KI-Antwort in einem Ticket-Panel ein/aus.
-- **`/admin-ki team protokoll-suchen`** — Durchsucht die Protokolle mit einer Frage (wer, was, wann).
-- **`/admin-ki team regel`** — Sag, was du von AutoMod willst: ich schlage die Regel vor, du aktivierst sie.
-- **`/admin-ki team ticket-zusammenfassung`** — Schaltet die KI-Zusammenfassung im Log beim Schließen eines Tickets ein/aus.
-- **`/admin-ki team vorfall`** — Fasst die letzten Sicherheitsereignisse des Servers zusammen.
+- **`/admin-ki rätsel erstellen`** — Versteckt ein Rätsel mit Code, Preis
+- **`/admin-ki rätsel liste`** — Rätsel des Servers (Code geheim)
+- **`/admin-ki schalter`** — Schaltet eine KI-Funktion um
+- **`/admin-ki status`** — KI-Status: Anbieter und Nutzung
+- **`/admin-ki stimme festlegen`** — Stimme: an, Ton, Kanäle, Momente
+- **`/admin-ki stimme sprechen`** — Yokai spricht eine Ansage
+- **`/admin-ki team erste-antwort`** — KI-Erstantwort in einem Ticket-Panel
+- **`/admin-ki team protokoll-suchen`** — Logs mit einer Frage durchsuchen
+- **`/admin-ki team regel`** — AutoMod-Regel erfragen; du schaltest sie ein
+- **`/admin-ki team ticket-zusammenfassung`** — KI-Zusammenfassung im Log beim Schließen
+- **`/admin-ki team vorfall`** — Fasst die letzten Sicherheitsereignisse zusammen
 - **`/admin-ki verboten`** — Wörter oder Themen, die die KI ablehnen soll.
 - **`/admin-ki wissen entfernen`** — Entfernt einen Eintrag aus der Wissensdatenbank.
-- **`/admin-ki wissen hinzufügen`** — Fügt der Wissensdatenbank einen Eintrag hinzu.
+- **`/admin-ki wissen hinzufügen`** — Fügt einen Wissenseintrag hinzu
 - **`/admin-ki wissen liste`** — Die Einträge der Wissensdatenbank.
-- **`/admin-ki übersetzung`** — Übersetzt jede Nachricht eines Kanals automatisch in eine Sprache.
-- **`/admin-ki übersicht festlegen`** — Server-Zusammenfassung: Kanal, Uhrzeit, Häufigkeit und gelesene Kanäle.
-- **`/admin-ki übersicht vorschau`** — Zeigt dir die aktuelle Zusammenfassung, ohne sie zu veröffentlichen.
+- **`/admin-ki übersetzung`** — Übersetzt jede Nachricht im Kanal
+- **`/admin-ki übersicht festlegen`** — Digest: Kanal, Zeit, Takt, Quellen
+- **`/admin-ki übersicht vorschau`** — Zeigt dir den Digest von jetzt
 
 ## admin-meldungen
 

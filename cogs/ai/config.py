@@ -170,7 +170,7 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         ][:25]
 
     # ------------------------------------------------------------ stato e accensione
-    @comando_di_gruppo("admin-ai", nome="stato", descrizione="Stato dell'AI nel server: fornitori, scelte e uso del mese.")
+    @comando_di_gruppo("admin-ai", nome="stato", descrizione="Stato dell'AI: fornitori e uso del mese")
     async def stato(self, interaction: discord.Interaction) -> None:
         await interaction.response.defer(ephemeral=True)
         servizio = servizio_ai()
@@ -233,7 +233,7 @@ class AiConfigCog(CogConGruppi, commands.Cog):
             )
         await interaction.followup.send(embed=embed, ephemeral=True)
 
-    @comando_di_gruppo("admin-ai", nome="attiva", descrizione="Accende o spegne l'AI nel server (serve il consenso).")
+    @comando_di_gruppo("admin-ai", nome="attiva", descrizione="Accende o spegne l'AI (serve consenso)")
     @app_commands.describe(acceso="Sì per accendere, no per spegnere")
     async def attiva(self, interaction: discord.Interaction, acceso: bool) -> None:
         if not acceso:
@@ -313,14 +313,14 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         )
 
     # ------------------------------------------------------------ limiti, privacy, lore
-    @comando_di_gruppo("admin-ai", nome="limiti", descrizione="Tetto di spesa e quote: per utente, funzione, immagini.")
+    @comando_di_gruppo("admin-ai", nome="limiti", descrizione="Tetto di spesa e quote dell'AI")
     @app_commands.describe(
-        tetto_euro_cent="Spesa massima al mese in centesimi (0 = solo servizi gratuiti)",
-        utente_giorno="Richieste al giorno per persona (0 = senza tetto)",
-        utente_30_giorni="Richieste gratuite per persona ogni 30 giorni (0 = senza tetto)",
-        funzione_giorno="Richieste al giorno per ogni funzione (0 = senza tetto)",
-        immagini_settimana="Immagini a settimana per persona (0 = senza tetto)",
-        prezzo_pacchetto="Monete per 5 immagini in più (0 = non in vendita)",
+        tetto_euro_cent="Spesa massima al mese, in centesimi",
+        utente_giorno="Richieste al giorno a persona (0 = libero)",
+        utente_30_giorni="Richieste gratis ogni 30 giorni (0 = libero)",
+        funzione_giorno="Richieste al giorno per funzione (0 = libero)",
+        immagini_settimana="Immagini a settimana a persona (0 = libero)",
+        prezzo_pacchetto="Monete per 5 immagini extra (0 = no)",
     )
     async def limiti(
         self, interaction: discord.Interaction,
@@ -344,10 +344,10 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         await imposta_scelte(interaction.guild_id, **campi)
         await interaction.response.send_message(await testo_per(interaction, "ai_config_limiti_salvati"), ephemeral=True)
 
-    @comando_di_gruppo("admin-ai", nome="privacy", descrizione="Messaggi degli utenti all'AI, memoria e lunghezza delle risposte.")
+    @comando_di_gruppo("admin-ai", nome="privacy", descrizione="Messaggi all'AI, memoria e lunghezza")
     @app_commands.describe(
-        livello="completa: anche riassunti, ticket e moderazione; senza_messaggi: solo richieste dirette",
-        memoria_minuti="Per quanti minuti l'AI ricorda la conversazione (0 = niente)",
+        livello="completa: anche riassunti; senza_messaggi: solo richieste",
+        memoria_minuti="Minuti di memoria della conversazione (0 = nessuna)",
         lunghezza="Lunghezza delle risposte",
     )
     @app_commands.choices(
@@ -365,10 +365,10 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         await imposta_scelte(interaction.guild_id, **campi)
         await interaction.response.send_message(await testo_per(interaction, "ai_config_scelte_salvate"), ephemeral=True)
 
-    @comando_di_gruppo("admin-ai", nome="lore", descrizione="Tono e ambientazione del server per ogni testo dell'AI.")
+    @comando_di_gruppo("admin-ai", nome="lore", descrizione="Tono e ambientazione del server")
     @app_commands.describe(
-        tema="Un tema pronto", testo="Le tue parole: max 1000 caratteri, 2000 con Premium (vuoto con tema 'nessuno' toglie la lore)",
-        nomi_a_tema="Sì: il tema dà il nome alla moneta, ai punti e ai titoli dei livelli",
+        tema="Un tema pronto", testo="Testo tuo: 1000 caratteri, 2000 con Premium",
+        nomi_a_tema="Sì: il tema dà nome a monete e livelli",
     )
     @app_commands.choices(tema=[app_commands.Choice(name=n, value=n) for n in (*TEMI, "nessuno")])
     async def lore(
@@ -413,14 +413,14 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         await imposta_parole_vietate(interaction.guild_id, "\n".join(parole))
         await interaction.response.send_message(await testo_per(interaction, "ai_config_elenco_aggiornato"), ephemeral=True)
 
-    @comando_di_gruppo("admin-ai", nome="funzioni", descrizione="Accende le funzioni automatiche: risposta alla menzione, bandiere.")
-    @app_commands.describe(funzione="menzione: il bot risponde quando lo nomini; bandiere: traduce chi reagisce con una bandiera", acceso="Sì o no")
+    @comando_di_gruppo("admin-ai", nome="funzioni", descrizione="Funzioni automatiche: menzione, bandiere")
+    @app_commands.describe(funzione="menzione: risponde se nominato; bandiere: traduce", acceso="Sì o no")
     @app_commands.choices(funzione=[app_commands.Choice(name=n, value=n) for n in ("menzione", "bandiere")])
     async def funzioni(self, interaction: discord.Interaction, funzione: str, acceso: bool) -> None:
         await ai_repo.imposta(interaction.guild_id, **{funzione: acceso})
         await interaction.response.send_message(f"{funzione}: {'accesa' if acceso else 'spenta'}.", ephemeral=True)
 
-    @comando_di_gruppo("admin-ai", nome="interruttore", descrizione="Spegne o riaccende una funzione dell'AI, una per una.")
+    @comando_di_gruppo("admin-ai", nome="interruttore", descrizione="Spegne o riaccende una funzione dell'AI")
     @app_commands.describe(funzione="La funzione", acceso="Sì o no")
     @app_commands.choices(funzione=[app_commands.Choice(name=n, value=n) for n in INTERRUTTORI])
     async def interruttore(self, interaction: discord.Interaction, funzione: str, acceso: bool) -> None:
@@ -435,8 +435,8 @@ class AiConfigCog(CogConGruppi, commands.Cog):
             await testo_per(interaction, "ai_config_funzioni_spente_accesa" if acceso else "ai_config_funzioni_spente", funzione=funzione, elenco=elenco), ephemeral=True
         )
 
-    @comando_di_gruppo("admin-ai", nome="moderazione", descrizione="L'AI segnala allo staff i messaggi sospetti di un canale.")
-    @app_commands.describe(canale="Canale da sorvegliare", acceso="Sì o no", avvisi="Dove mandare le segnalazioni (vuoto: canale dei log)")
+    @comando_di_gruppo("admin-ai", nome="moderazione", descrizione="L'AI segnala allo staff messaggi sospetti")
+    @app_commands.describe(canale="Canale da sorvegliare", acceso="Sì o no", avvisi="Dove mandare le segnalazioni (vuoto: log)")
     async def moderazione(
         self, interaction: discord.Interaction, canale: discord.TextChannel, acceso: bool,
         avvisi: discord.TextChannel | None = None,
@@ -455,7 +455,7 @@ class AiConfigCog(CogConGruppi, commands.Cog):
             await testo_per(interaction, "ai_config_sorveglianza_accesa" if acceso else "ai_config_sorveglianza_spenta", mention=canale.mention), ephemeral=True,
         )
 
-    @comando_di_gruppo("admin-ai", nome="traduzione", descrizione="Traduce da solo ogni messaggio di un canale in una lingua.")
+    @comando_di_gruppo("admin-ai", nome="traduzione", descrizione="Traduce ogni messaggio di un canale")
     @app_commands.describe(canale="Il canale", lingua="Lingua di arrivo (vuoto: spegne)")
     @app_commands.autocomplete(lingua=_lingue)
     async def traduzione(self, interaction: discord.Interaction, canale: discord.TextChannel, lingua: app_commands.Range[str, 2, 5] | None = None) -> None:
@@ -470,7 +470,7 @@ class AiConfigCog(CogConGruppi, commands.Cog):
             await testo_per(interaction, "ai_config_traduzione_automatica_in" if lingua else "ai_config_traduzione_automatica_spenta", mention=canale.mention, lingua=nome_lingua(lingua) if lingua else ""), ephemeral=True
         )
 
-    @comando_di_gruppo("admin-ai", nome="personaggio", descrizione="Installa, toglie o cancella un personaggio AI del server.")
+    @comando_di_gruppo("admin-ai", nome="personaggio", descrizione="Installa, toglie o cancella un personaggio")
     @app_commands.describe(azione="Cosa fare", nome="Il personaggio")
     @app_commands.autocomplete(nome=_personaggi)
     @app_commands.choices(azione=[app_commands.Choice(name=n, value=n) for n in ("installa", "togli", "cancella")])
@@ -484,8 +484,8 @@ class AiConfigCog(CogConGruppi, commands.Cog):
             allowed_mentions=NESSUNA_MENZIONE,
         )
 
-    @comando_di_gruppo("admin-ai", nome="costruisci", descrizione="L'AI propone ruoli e canali da una descrizione; tu confermi.")
-    @app_commands.describe(descrizione="Che server vuoi? es. 'community di un gioco con tornei'")
+    @comando_di_gruppo("admin-ai", nome="costruisci", descrizione="L'AI propone ruoli e canali; confermi tu")
+    @app_commands.describe(descrizione="Che server vuoi? es. 'community di tornei'")
     @richiede_ai()
     async def costruisci(self, interaction: discord.Interaction, descrizione: app_commands.Range[str, 10, 500]) -> None:
         await interaction.response.defer(ephemeral=True)
@@ -510,7 +510,7 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         await interaction.followup.send(embed=embed, view=_CostruisciView(interaction.user.id, proposta, await lingua_interazione(interaction)), ephemeral=True)
 
     # ------------------------------------------------------------ base di conoscenza
-    @comando_di_gruppo("admin-ai", nome="aggiungi", descrizione="Aggiunge una voce alla base di conoscenza.", sottogruppo=SOTTO_CONOSCENZA)
+    @comando_di_gruppo("admin-ai", nome="aggiungi", descrizione="Aggiunge una voce alla conoscenza", sottogruppo=SOTTO_CONOSCENZA)
     async def conoscenza_aggiungi(self, interaction: discord.Interaction) -> None:
         await interaction.response.send_modal(_ConoscenzaModal(await lingua_interazione(interaction)))
 

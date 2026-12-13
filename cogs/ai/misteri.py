@@ -31,7 +31,7 @@ from core.i18n import lingua_interazione, t, testo_guild, testo_per
 
 logger = logging.getLogger("iyokai.ai_misteri")
 
-SOTTO_MISTERO = ("mistero", "Misteri nascosti: codice, indizio e premio per il server")
+SOTTO_MISTERO = ("mistero", "Misteri nascosti per il server")
 AZIONE_CANALE = "ai_mistero_canale"
 TENTATIVI = logica.LimiteTentativi()
 
@@ -104,9 +104,9 @@ class AiMisteriCog(CogConGruppi, commands.Cog):
         if canale is not None:
             await canale.set_permissions(guild.default_role, view_channel=payload.get("prima"), reason=await testo_guild(guild, "ai_misteri_motivo_fine_premio"))
 
-    @comando_di_gruppo("admin-ai", nome="crea", descrizione="Nasconde un mistero con un codice e un premio per il server.", sottogruppo=SOTTO_MISTERO)
+    @comando_di_gruppo("admin-ai", nome="crea", descrizione="Nasconde un mistero con codice e premio", sottogruppo=SOTTO_MISTERO)
     @app_commands.describe(
-        premio="Il premio: XP ai membri attivi o un canale segreto aperto a tutti", xp="Quanti XP (premio XP, al massimo 500)",
+        premio="Premio: XP ai membri o canale segreto", xp="Quanti XP (premio XP, al massimo 500)",
         canale="Il canale segreto (premio canale)", ore="Quante ore resta aperto il canale",
     )
     @app_commands.choices(premio=[app_commands.Choice(name="XP ai membri attivi", value="xp"), app_commands.Choice(name="Canale segreto", value="canale")])
@@ -119,7 +119,7 @@ class AiMisteriCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.send_modal(_MisteroModal(premio.value, canale.id if premio.value == "canale" else xp, ore, await lingua_interazione(interaction)))
 
-    @comando_di_gruppo("admin-ai", nome="elenco", descrizione="I misteri del server (il codice resta segreto).", sottogruppo=SOTTO_MISTERO)
+    @comando_di_gruppo("admin-ai", nome="elenco", descrizione="I misteri del server (codice segreto)", sottogruppo=SOTTO_MISTERO)
     async def mistero_elenco(self, interaction: discord.Interaction) -> None:
         misteri = await ai_gioco_repo.misteri(interaction.guild_id)
         if not misteri:

@@ -6,38 +6,38 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 
 ## admin-ia
 
-- **`/admin-ia activer-module`** — Active ou désactive l'IA sur le serveur (consentement requis).
+- **`/admin-ia activer-module`** — Active ou coupe l'IA (consentement)
 - **`/admin-ia boss lancer`** — Fait apparaître le World Boss tout de suite.
-- **`/admin-ia boss régler`** — Salon, jours, heure et récompenses du World Boss.
-- **`/admin-ia confidentialité`** — Messages des utilisateurs à l'IA, mémoire et longueur des réponses.
-- **`/admin-ia connaissances ajouter-un`** — Ajoute une entrée à la base de connaissances.
+- **`/admin-ia boss régler`** — Boss : salon, jours, heure, prix
+- **`/admin-ia confidentialité`** — Messages à l'IA, mémoire, longueur
+- **`/admin-ia connaissances ajouter-un`** — Ajoute une entrée à la base
 - **`/admin-ia connaissances liste`** — Les entrées de la base de connaissances.
 - **`/admin-ia connaissances retirer-un`** — Retire une entrée de la base de connaissances.
-- **`/admin-ia construire`** — L'IA propose des rôles et salons à partir d'une description ; tu confirmes.
-- **`/admin-ia donjon histoires`** — Combien d'histoires de donjon sont prêtes pour le thème du serveur.
+- **`/admin-ia construire`** — L'IA propose rôles et salons
+- **`/admin-ia donjon histoires`** — Histoires de donjon prêtes
 - **`/admin-ia donjon lancer`** — Lance un donjon de groupe dans un salon.
-- **`/admin-ia fonctions`** — Active les fonctions automatiques : réponse à la mention, drapeaux.
+- **`/admin-ia fonctions`** — Fonctions auto : mention, drapeaux
 - **`/admin-ia interdites`** — Mots ou sujets que l'IA doit refuser.
-- **`/admin-ia interrupteur`** — Désactive ou réactive une fonction de l'IA, une par une.
-- **`/admin-ia limites`** — Plafond de dépense et quotas : par utilisateur, fonction, images.
-- **`/admin-ia lore`** — Ton et univers du serveur pour chaque texte de l'IA.
-- **`/admin-ia modération`** — L'IA signale à l'équipe les messages suspects d'un salon.
-- **`/admin-ia mystère créer`** — Cache un mystère avec un code et une récompense pour le serveur.
-- **`/admin-ia mystère liste`** — Les mystères du serveur (le code reste secret).
+- **`/admin-ia interrupteur`** — Coupe ou rallume une fonction de l'IA
+- **`/admin-ia limites`** — Plafond de dépense et quotas
+- **`/admin-ia lore`** — Ton et cadre du serveur
+- **`/admin-ia modération`** — L'IA signale les messages suspects
+- **`/admin-ia mystère créer`** — Cache un mystère avec code et prix
+- **`/admin-ia mystère liste`** — Mystères du serveur (code secret)
 - **`/admin-ia mystère retirer-un`** — Retire un mystère.
-- **`/admin-ia personnage`** — Installe, retire ou supprime un personnage IA du serveur.
-- **`/admin-ia récapitulatif aperçu`** — Te montre le récapitulatif actuel, sans le publier.
-- **`/admin-ia récapitulatif régler`** — Récapitulatif du serveur : salon, heure, fréquence et salons à lire.
+- **`/admin-ia personnage`** — Installe, retire ou supprime un personnage
+- **`/admin-ia récapitulatif aperçu`** — Te montre le résumé actuel
+- **`/admin-ia récapitulatif régler`** — Résumé : salon, heure, fréquence, lectures
 - **`/admin-ia salon`** — Désactive ou réactive l'IA dans un salon.
-- **`/admin-ia statut`** — État de l'IA sur le serveur : fournisseurs, choix et usage du mois.
-- **`/admin-ia traduction`** — Traduit automatiquement chaque message d'un salon dans une langue.
-- **`/admin-ia voix parler`** — Yokai dit une annonce à voix haute dans un salon.
-- **`/admin-ia voix régler`** — Voix de Yokai : activée ou non, ton et salons des salutations.
-- **`/admin-ia équipe chercher-journal`** — Cherche dans les journaux avec une question (qui, quoi, quand).
-- **`/admin-ia équipe incident`** — Résume les derniers événements de sécurité du serveur.
-- **`/admin-ia équipe première-réponse`** — Active ou désactive la première réponse automatique de l'IA dans un panneau de tickets.
-- **`/admin-ia équipe règle`** — Écris ce que tu veux d'AutoMod : je propose la règle, tu l'actives.
-- **`/admin-ia équipe résumé-ticket`** — Active ou désactive le résumé IA dans le journal à la fermeture d'un ticket.
+- **`/admin-ia statut`** — État de l'IA : fournisseurs et usage
+- **`/admin-ia traduction`** — Traduit chaque message d'un salon
+- **`/admin-ia voix parler`** — Yokai dit une annonce à voix haute
+- **`/admin-ia voix régler`** — Voix : active, ton, salons, moments
+- **`/admin-ia équipe chercher-journal`** — Cherche dans les journaux par question
+- **`/admin-ia équipe incident`** — Résume les derniers événements de sécurité
+- **`/admin-ia équipe première-réponse`** — Première réponse IA dans un panneau
+- **`/admin-ia équipe règle`** — Demande une règle AutoMod ; tu l'actives
+- **`/admin-ia équipe résumé-ticket`** — Résumé IA dans le journal à la clôture
 
 ## admin-alertes
 
