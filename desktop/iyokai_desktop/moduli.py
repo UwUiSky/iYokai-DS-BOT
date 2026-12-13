@@ -67,13 +67,15 @@ class GestoreModuli:
     def accendi(self, modulo: str, scadenza: float, durata_s: int) -> None:
         """
         Accende (o rinnova) il modulo fino a `scadenza` (secondi di orologio), che non può superare `durata_s` scelta dalla persona.
-        Errori: `anticheat_in_arrivo`, `registrazione_senza_tornei`, `durata_non_valida`.
+        Errori: `anticheat_in_arrivo`, `registrazione_senza_tornei`, `anticheat_senza_tornei`, `durata_non_valida`.
         """
         assert modulo in MODULI, modulo
         if modulo == "anticheat" and not ANTICHEAT_DISPONIBILE:
             raise ErroreModulo("anticheat_in_arrivo")
         if modulo == "registrazione" and not self.acceso("tornei"):
             raise ErroreModulo("registrazione_senza_tornei")
+        if modulo == "anticheat" and not self.acceso("tornei"):
+            raise ErroreModulo("anticheat_senza_tornei")
         ora = self._ora()
         if isinstance(scadenza, bool) or not isinstance(scadenza, (int, float)) or not ora < scadenza <= ora + min(int(durata_s), DURATA_MASSIMA_S) + SCADENZA_TOLLERANZA_S:
             raise ErroreModulo("durata_non_valida")
@@ -89,7 +91,7 @@ class GestoreModuli:
         if era:
             self._avvisa(modulo, motivo)
         if modulo == "tornei":
-            for altro in ("registrazione",):
+            for altro in ("registrazione", "anticheat"):
                 self.spegni(altro, "dipendenza")
         return era
 
@@ -106,7 +108,7 @@ class GestoreModuli:
             self._scaduti.add(modulo)
             self._avvisa(modulo, "scaduto")
         if "tornei" in scaduti:
-            for altro in ("registrazione",):
+            for altro in ("registrazione", "anticheat"):
                 if altro in self._scadenze:
                     self._scadenze.pop(altro)
                     self._scaduti.add(altro)
