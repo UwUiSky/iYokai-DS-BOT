@@ -5,7 +5,7 @@
 10-23/11/2026 · giri r3tkt (#120 TKT-072, 0774), r152img, r160, r18ticket, r10logt: vedi git log e VERIFICA_LIVE.
 
 ## In corso
-- TK1 (ramo feat/ticket-tk1, wt-tk1, DB iyokai_wtk1, migrazioni 1055-1059, usata 1055; issue #157, #180): voci 1 (Bloxlink, 0e58698) e 2 (archivio TKT-073) FATTE; prossima: 3 bottone «Traduci» (D176, VistaTraduci di core/moderazione_traduci). Previsione: 3 voci.
+- TK1 (ramo feat/ticket-tk1, wt-tk1, DB iyokai_wtk1, migrazioni 1055-1059, usata 1055; issue #157, #180): voci 1 (Bloxlink, 0e58698) e 2 (archivio TKT-073) FATTE; voce 3 «Traduci» (D176) FATTA. TK1 chiuso: resta smoke dall'orchestratore e prova live (VERIFICA_LIVE TKT-088, TKT-073, D176 ticket).
 - P3_175 (ramo fix/ticket-plausibili, wt-ticket-plausibili, DB iyokai_wtkt): voci 1 (vocali), 2 (esporta), 3 (chiudi-tutti, canale dopo 14 min) FATTE; prossima: 4 (#10 defer in esegui_close, #12 on_member_remove try/except per ticket). Previsione: 5 voci.
 - r2log (ramo feat/r2log, wt-119, DB iyokai_w119, migrazioni 0710-0719, usate 0710 e 0711) #119: FATTO (4 blocchi, vedi git log): LOG-001..004, 010, 011, 014, 015, 016, 018..020, 025, 026, 028. Resta solo: smoke dall'orchestratore, prova live (VERIFICA_LIVE «giro r2log»), COMMAND_LIST rigenerata. Aperto: timeout di Discord che scade da solo non lascia riga (serve un timer nella moderazione); il benvenuto non passa dal router.
 
@@ -14,6 +14,7 @@
 - r10: c210f52 /log cerca ruolo+giorni · f364d84 diff permessi canale · poi ignora esteso, VOC-010/013/016, TKT-051/063/027/026.
 
 ## Cose imparate
+- TK1/Traduci: `bottone_traduci` nel benvenuto (`_vista_benvenuto`), `traducibile(guild, **kw)` nei log con dettaglio e nell'esito di chiusura con motivo.
 - TK1/archivio: canale in `ticket_trascrizioni_opzioni.canale_archivio_id` (mig. 1056; `imposta_canale_archivio` non tocca giorni/interruttore); invio in `core/ticket_archivio_canale.py` (un file per messaggio, mai solleva); scarico web `?scarica=1`; Drive solo disegno in revisione/02-piano/TKT-073_google_drive.md. `test_owner_resta_sotto_la_soglia_di_6800` e' rosso su main (non mio).
 - TK1/Bloxlink: la chiave Bloxlink e' PER SERVER (tabella `ticket_integrazioni`, cifrata con la stessa chiave delle trascrizioni, AAD server+servizio), un solo punto `core/ticket_integrazioni_servizio.py`; `BLOXLINK_API_KEY` del .env non esiste piu'. La cache di `ticket_roblox` ha l'impronta della chiave nella voce (chiave nuova = niente risposte vecchie). 401/403 = `ChiaveRifiutata` una volta sola (UPDATE ... RETURNING); `safe_http.safe_richiesta_con_stato` da' lo stato. Mai `exc_info` nei log delle chiamate con chiave.
 - LOG-029: testo cifrato solo in `log_messaggi_testi` (coda a lotti in `core/log_testi_servizio.py`, chiave `LOG_TESTI_KEY`>trascrizioni>OAuth, senza chiave niente); copia nel caso in `moderation_archivio_utente.testi_cifrato`; pagina `core/web_panel_archivio_casi.py` (stesso schema di TKT-072). FUN-017: `ServizioAI.modera_immagine` (tipo `moderazione_immagine`); `auto_repo.foto` ora ritorna 3 valori (png, sha, controllata).
@@ -34,7 +35,6 @@
 - Thread ticket: `guild.get_channel` NON vede i thread (usa `get_channel_or_thread`); in un DynamicItem l'etichetta sta in `.item`; con il thread niente overwrites/categorie (guardie `isinstance(..., discord.Thread)` in tickets.py).
 - T4: logica pura in core/ticket_autoclose_worker.py, giro ogni 2 min in cogs/tickets/inattivita.py (stato nel DB); la riserva si usa in `_canale_dalla_riserva` (tickets.py). `create_ticket` restituisce il NUMERO, non l'id: nei test `get_ticket_by_channel(...).id`.
 - Ogni chiamata Bash e nuova: `. scratchpad/env18.sh` (DATABASE_URL w18tk) in OGNI comando pytest, se no conftest usa iyokai_test.
-- Menu del tasto destro nel bot principale: test_command_tree_invariants conta solo `chat_input` (`_radici`); i menu hanno il nome inglese in locales/en-US/comandi.json sezione `menu`.
 - Menu Gestisci = `MenuGestisci` (DynamicItem Select, tkt:gst:<id>) aggiunto al benvenuto da `_vista_benvenuto`; le azioni staff nuove vanno li, mai in /ticket.
 - Rinomine sempre da `core/channel_rename.py`; cancellazione dei ticket dallo scheduler, non da un task.
 - `channel.set_permissions(x, connect=False)` SOSTITUISCE l'overwrite di x: `overwrites_for` + `update` + `overwrite=`.

@@ -135,6 +135,7 @@ from core import ticket_gestione_logic as gestione
 from core import ticket_thread_logic as thread_logic
 from core import ticket_transcript_logic as tr_logic
 from core import ticket_archivio_canale as archivio_canale
+from core.moderazione_traduci import bottone_traduci, traducibile
 from core import ticket_trascrizioni_servizio as trascrizioni
 from core.repositories.ticket_gestione_repo import (
     EtichettaGiaEsistente,
@@ -341,7 +342,10 @@ async def registra_azione(guild, azione: str, ticket, *, staff_id: int | None = 
         pulito = ticket_log_logic.dettaglio_sicuro(dettaglio)
         if pulito:
             embed.add_field(name=await testo_guild(guild, "tickets_log_campo_dettaglio"), value=pulito, inline=False)
-        await router.invia_a(destinazione, guild, router.TIPO_TICKET, embed=embed, allowed_mentions=discord.AllowedMentions.none())
+        invio = {"embed": embed, "allowed_mentions": discord.AllowedMentions.none()}
+        if pulito:  # D176: un motivo o una risposta scritti da una persona hanno il bottone «Traduci»
+            invio = await traducibile(guild, **invio)
+        await router.invia_a(destinazione, guild, router.TIPO_TICKET, **invio)
     except Exception:  # noqa: BLE001
         logger.warning("Log dell'azione «%s» sul ticket non scritto.", azione, exc_info=True)
 
@@ -554,11 +558,12 @@ async def _avvisa_chiave_rifiutata(channel, guild, lingua: str) -> None:
 
 
 async def _vista_benvenuto(interaction, vista_ai, ticket):
-    """Il messaggio di benvenuto: bottone dell'assistente (se c'è) e menu «Gestisci» dello staff (una riga in più)."""
-    if ticket is None:
-        return vista_ai
+    """Il messaggio di benvenuto: bottone dell'assistente (se c'è), «Traduci» (D176: motivo e risposte sono scritti in
+    qualsiasi lingua) e menu «Gestisci» dello staff (una riga in più)."""
     vista = vista_ai if vista_ai is not None else BaseView(timeout=None)
-    vista.add_item(MenuGestisci(ticket.id, await _etichette_gestisci(interaction)))
+    vista.add_item(bottone_traduci(await testo_guild(interaction.guild, "modtrad_bottone")))
+    if ticket is not None:
+        vista.add_item(MenuGestisci(ticket.id, await _etichette_gestisci(interaction)))
     return vista
 
 
@@ -4487,14 +4492,17 @@ class TicketsCog(CogConGruppi, commands.Cog):
         prima = ticket
         ticket = await ticket_repo.get_ticket_by_channel(interaction.channel.id) or ticket
         due_passi = (await _opzioni_pannello(ticket.panel_id)).chiusura_due_passi
-        await interaction.response.send_message(
-            await testo_guild(
+        esito = {
+            "content": await testo_guild(
                 interaction.guild, "tickets_ticket_chiuso_esito",
                 canale=await testo_guild(interaction.guild, "tickets_canale_resta" if due_passi else "tickets_canale_eliminato_entro_un_minuto"),
                 motivo=await testo_guild(interaction.guild, "tickets_motivo_riga", motivo=motivo) if motivo else "",
             ),
-            allowed_mentions=discord.AllowedMentions.none(),
-        )
+            "allowed_mentions": discord.AllowedMentions.none(),
+        }
+        if motivo:  # D176: il motivo di chiusura lo ha scritto una persona
+            esito = await traducibile(interaction.guild, **esito)
+        await interaction.response.send_message(**esito)
         # Il log nel canale dei log può essere lento (limiti di Discord): dopo la risposta, mai prima.
         try:
             await registra_azione(interaction.guild, "chiuso", prima, staff_id=interaction.user.id, dettaglio=motivo)

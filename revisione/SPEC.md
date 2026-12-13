@@ -3180,6 +3180,7 @@ Fatte: reputazione (LIV-076…088; `cogs/leveling/reputazione.py`, `core/reposit
 
 - `[x]` ECO-051 (D121): `/sondaggi crea premio_monete: vincitori:` (ECO-051, 0887).
 
+- `[x]` Traduci nei ticket (D176, #180): bottone «Traduci» (`core/moderazione_traduci.bottone_traduci`, persistente) nel messaggio di apertura, nei log delle azioni con un motivo o una risposta scritti da una persona e nell'esito della chiusura con motivo.
 - `[~]` TKT-073 (D66): archivio interno (TKT-072) scaricabile dal pannello e copia nel canale scelto con `/admin-ticket archivio`; Google Drive resta un disegno in `revisione/02-piano/TKT-073_google_drive.md` (serve l'OAuth del pannello).
 - `[x]` TKT-088 (D66, D121): chiave Bloxlink per server da `/admin-ticket bloxlink` (finestra, salvata cifrata in `ticket_integrazioni`, `core/ticket_integrazioni_servizio.py`); `/admin-ticket setup roblox:sì` mostra il profilo nel ticket (`core/ticket_roblox.py`, cache 24 h, su 401/403 si spegne e si avvisa lo staff).
 
