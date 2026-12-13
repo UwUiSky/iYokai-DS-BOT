@@ -9646,5 +9646,18 @@
   "pw_tornei_anticheat": "iYokai AC",
   "pw_tornei_anticheat_invariato": "unchanged",
   "pw_tornei_ok_orari": "Times saved.",
-  "pw_tornei_err_vicino": "With iYokai AC the start must be at least 15 minutes away."
+  "pw_tornei_err_vicino": "With iYokai AC the start must be at least 15 minutes away.",
+  "ac_esclusione_motivo": "refusal of the anti-cheat the tournament requires",
+  "ac_esclusione_dm": "You are out of the tournament {torneo}. Reason: {motivo}. It is not a ban: it only applies to this tournament. If you think it is a mistake, write to the tournament staff.",
+  "ac_esclusione_dm_squadra": "You are out of the tournament {torneo} together with your team: a teammate did not accept the required anti-cheat. Reason: {motivo}. It is not a ban: it only applies to this tournament.",
+  "ac_esclusione_staff_titolo": "Removed from tournament {torneo}",
+  "ac_esclusione_staff_corpo": "Reason: {motivo}. It is not a ban: it only applies to this tournament.",
+  "ac_esclusione_staff_riga": "<@{utente}> ({utente})",
+  "ac_esclusione_staff_riga_squadra": "<@{utente}> ({utente}), with the team of <@{causa}>",
+  "ac_esclusione_staff_altri": "and {n} more",
+  "ac_escluso": "You were removed from this tournament for not accepting the required anti-cheat: you cannot sign up again.",
+  "ac_consenso_ac_nota": "**This tournament requires iYokai AC.** By accepting you also consent to the anti-cheat. You must accept within {minuti} minutes before the start ({inizio}): anyone who has not accepted leaves the tournament with their team.",
+  "ac_esclusione_motivo_manomissione": "attempted tampering with the anti-cheat",
+  "ac_copia_staff_titolo": "Copy of the AC files found (tournament {torneo})",
+  "ac_copia_staff_corpo": "{n} copies of the AC files were found on the PC of <@{utente}> ({utente}) after cleanup. No removal: the staff decides."
 }

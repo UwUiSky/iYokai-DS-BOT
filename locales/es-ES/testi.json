@@ -9646,5 +9646,18 @@
   "pw_tornei_anticheat": "iYokai AC",
   "pw_tornei_anticheat_invariato": "sin cambios",
   "pw_tornei_ok_orari": "Horarios guardados.",
-  "pw_tornei_err_vicino": "Con iYokai AC el inicio debe estar al menos a 15 minutos."
+  "pw_tornei_err_vicino": "Con iYokai AC el inicio debe estar al menos a 15 minutos.",
+  "ac_esclusione_motivo": "rechazo del anticheat que exige el torneo",
+  "ac_esclusione_dm": "Has salido del torneo {torneo}. Motivo: {motivo}. No es un ban: vale solo para este torneo. Si crees que es un error, escribe al staff del torneo.",
+  "ac_esclusione_dm_squadra": "Has salido del torneo {torneo} junto con tu equipo: un compañero no aceptó el anticheat requerido. Motivo: {motivo}. No es un ban: vale solo para este torneo.",
+  "ac_esclusione_staff_titolo": "Salidas del torneo {torneo}",
+  "ac_esclusione_staff_corpo": "Motivo: {motivo}. No es un ban: vale solo para este torneo.",
+  "ac_esclusione_staff_riga": "<@{utente}> ({utente})",
+  "ac_esclusione_staff_riga_squadra": "<@{utente}> ({utente}), con el equipo de <@{causa}>",
+  "ac_esclusione_staff_altri": "y {n} más",
+  "ac_escluso": "Saliste de este torneo por no aceptar el anticheat requerido: no puedes volver a inscribirte.",
+  "ac_consenso_ac_nota": "**Este torneo requiere iYokai AC.** Al aceptar también das tu consentimiento al anticheat. Debes aceptar hasta {minuti} minutos antes del inicio ({inizio}): quien no haya aceptado sale del torneo con su equipo.",
+  "ac_esclusione_motivo_manomissione": "intento de manipular el anticheat",
+  "ac_copia_staff_titolo": "Copia de los archivos del AC encontrada (torneo {torneo})",
+  "ac_copia_staff_corpo": "En el PC de <@{utente}> ({utente}) se encontraron {n} copias de los archivos del AC tras la limpieza. Sin exclusión: decide el staff."
 }

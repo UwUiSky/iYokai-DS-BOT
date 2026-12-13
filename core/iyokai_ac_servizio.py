@@ -110,6 +110,8 @@ async def entra_con_codice(user_id: int, codice: object, indirizzo: str = "") ->
         if indirizzo:
             _tentativi_codice_ip.consenti(indirizzo)
         raise ErroreAC("ac_codice_non_valido")
+    if await repo.e_escluso(torneo["id"], user_id):
+        raise ErroreAC("ac_escluso")
     if await repo.conta_iscritti(torneo["id"]) >= logica.MAX_ISCRITTI and not await repo.e_iscritto(torneo["id"], user_id):
         raise ErroreAC("ac_torneo_pieno")
     await repo.iscrivi(torneo["id"], user_id)
@@ -139,6 +141,8 @@ async def iscrivi(torneo_id: int, guild_id: int, user_id: int) -> bool:
     riga = await torneo_del_server(torneo_id, guild_id)
     if riga["stato"] != "aperto":
         raise ErroreAC("ac_torneo_non_aperto")
+    if await repo.e_escluso(torneo_id, user_id):
+        raise ErroreAC("ac_escluso")
     if await repo.conta_iscritti(torneo_id) >= logica.MAX_ISCRITTI:
         raise ErroreAC("ac_torneo_pieno")
     return await repo.iscrivi(torneo_id, user_id)
@@ -195,6 +199,7 @@ async def accetta_consenso(user_id: int, torneo_id: int, versione: str, invio_pa
         raise ErroreAC("ac_non_iscritto")
     if versione != torneo["versione_informativa"]:
         raise ErroreAC("ac_informativa_cambiata")
+    durata_minuti = flusso_logica.durata_fino_alla_fine(torneo, durata_minuti)
     cosa = [logica.COSA_RACCOLTA]
     if invio_partner and any(c in _partner(ambiente) for c in torneo["partner"]):
         cosa.append(logica.COSA_INVIO_PARTNER)

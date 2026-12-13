@@ -17,6 +17,8 @@ CONSENSO_MINUTI = 10      # il giocatore accetta l'AC entro 10 minuti dall'inizi
 RIAVVIO_MINUTI = 5        # a 5 minuti dall'inizio il Desktop riavvia il PC
 ANTICIPO_MINIMO_MINUTI = CONSENSO_MINUTI + 5  # un torneo con l'AC si programma con almeno questo anticipo
 MOTIVO_ESCLUSIONE = "rifiuto_ac"  # la chiave: il testo è `ac_esclusione_motivo` nella lingua di chi legge
+MOTIVO_MANOMISSIONE = "manomissione_ac"  # testo `ac_esclusione_motivo_manomissione`
+MOTIVI = (MOTIVO_ESCLUSIONE, MOTIVO_MANOMISSIONE)
 TOGLI = "-"               # un orario scritto «-» si toglie
 
 
@@ -61,3 +63,21 @@ def scadenza_consenso(inizio: datetime) -> datetime:
 
 def momento_riavvio(inizio: datetime) -> datetime:
     return inizio - timedelta(minutes=RIAVVIO_MINUTI)
+
+
+MAX_DURATA_TORNEO_MINUTI = 30 * 24 * 60
+MARGINE_FINE_MINUTI = 120
+FINE_PREDEFINITA_ORE = 12  # senza una fine prevista il torneo si conta lungo mezza giornata dall'inizio
+
+
+def durata_fino_alla_fine(torneo, durata_minuti: int, ora: datetime | None = None) -> int:
+    """
+    In un torneo con l'AC il consenso vale fino alla chiusura (D172): la durata arriva alla fine prevista (o a 12 ore dall'inizio) più due
+    ore di margine, al massimo 30 giorni. Negli altri tornei resta la durata scelta dalla persona.
+    """
+    if not torneo["ac_richiesto"] or torneo["inizio_previsto"] is None:
+        return durata_minuti
+    ora = ora or datetime.now(timezone.utc)
+    fine = torneo["fine_prevista"] or torneo["inizio_previsto"] + timedelta(hours=FINE_PREDEFINITA_ORE)
+    fino_a_fine = int((fine - ora).total_seconds() // 60) + MARGINE_FINE_MINUTI
+    return max(durata_minuti, min(MAX_DURATA_TORNEO_MINUTI, fino_a_fine))

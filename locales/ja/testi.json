@@ -9646,5 +9646,18 @@
   "pw_tornei_anticheat": "iYokai AC",
   "pw_tornei_anticheat_invariato": "変更なし",
   "pw_tornei_ok_orari": "日時を保存しました。",
-  "pw_tornei_err_vicino": "iYokai AC を使う場合、開始まで15分以上必要です。"
+  "pw_tornei_err_vicino": "iYokai AC を使う場合、開始まで15分以上必要です。",
+  "ac_esclusione_motivo": "大会が必須とするアンチチートの拒否",
+  "ac_esclusione_dm": "大会「{torneo}」から除外されました。理由:{motivo}。BANではなく、この大会だけの措置です。誤りだと思う場合は大会のスタッフに連絡してください。",
+  "ac_esclusione_dm_squadra": "チームメイトが必須のアンチチートに同意しなかったため、チームごと大会「{torneo}」から除外されました。理由:{motivo}。BANではなく、この大会だけの措置です。",
+  "ac_esclusione_staff_titolo": "大会「{torneo}」からの除外",
+  "ac_esclusione_staff_corpo": "理由:{motivo}。BANではなく、この大会だけの措置です。",
+  "ac_esclusione_staff_riga": "<@{utente}> ({utente})",
+  "ac_esclusione_staff_riga_squadra": "<@{utente}> ({utente})、<@{causa}> のチームとして",
+  "ac_esclusione_staff_altri": "ほか {n} 人",
+  "ac_escluso": "必須のアンチチートに同意しなかったため、この大会から除外されています。再登録はできません。",
+  "ac_consenso_ac_nota": "**この大会では iYokai AC が必須です。** 同意するとアンチチートにも同意したことになります。開始({inizio})の{minuti}分前までに同意してください。同意していない人はチームごと大会から除外されます。",
+  "ac_esclusione_motivo_manomissione": "アンチチートの改ざん未遂",
+  "ac_copia_staff_titolo": "AC ファイルのコピーを発見(大会 {torneo})",
+  "ac_copia_staff_corpo": "<@{utente}> ({utente}) の PC で、クリーンアップ後に AC ファイルのコピーが {n} 件見つかりました。除外はせず、スタッフが判断します。"
 }

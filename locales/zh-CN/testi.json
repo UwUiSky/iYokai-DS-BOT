@@ -9646,5 +9646,18 @@
   "pw_tornei_anticheat": "iYokai AC",
   "pw_tornei_anticheat_invariato": "不变",
   "pw_tornei_ok_orari": "时间已保存。",
-  "pw_tornei_err_vicino": "使用 iYokai AC 时,距开始至少要有 15 分钟。"
+  "pw_tornei_err_vicino": "使用 iYokai AC 时,距开始至少要有 15 分钟。",
+  "ac_esclusione_motivo": "拒绝比赛要求的反作弊程序",
+  "ac_esclusione_dm": "你已退出比赛 {torneo}。原因:{motivo}。这不是封禁,仅对本场比赛有效。如认为有误,请联系比赛工作人员。",
+  "ac_esclusione_dm_squadra": "因队友未接受必需的反作弊程序,你已随队退出比赛 {torneo}。原因:{motivo}。这不是封禁,仅对本场比赛有效。",
+  "ac_esclusione_staff_titolo": "退出比赛 {torneo} 的名单",
+  "ac_esclusione_staff_corpo": "原因:{motivo}。不是封禁,仅对本场比赛有效。",
+  "ac_esclusione_staff_riga": "<@{utente}> ({utente})",
+  "ac_esclusione_staff_riga_squadra": "<@{utente}> ({utente}),随 <@{causa}> 的队伍",
+  "ac_esclusione_staff_altri": "另有 {n} 人",
+  "ac_escluso": "你因未接受必需的反作弊程序已退出本比赛,无法再次报名。",
+  "ac_consenso_ac_nota": "**本比赛要求使用 iYokai AC。** 同意即同时同意反作弊程序。须在开始({inizio})前 {minuti} 分钟内同意:未同意者将连同队伍一起退出比赛。",
+  "ac_esclusione_motivo_manomissione": "试图篡改反作弊程序",
+  "ac_copia_staff_titolo": "发现 AC 文件副本(比赛 {torneo})",
+  "ac_copia_staff_corpo": "清理后在 <@{utente}> ({utente}) 的电脑上发现 {n} 份 AC 文件副本。不作排除,由工作人员决定。"
 }

@@ -9646,5 +9646,18 @@
   "pw_tornei_anticheat": "iYokai AC",
   "pw_tornei_anticheat_invariato": "unverändert",
   "pw_tornei_ok_orari": "Zeiten gespeichert.",
-  "pw_tornei_err_vicino": "Mit iYokai AC muss der Beginn mindestens 15 Minuten entfernt sein."
+  "pw_tornei_err_vicino": "Mit iYokai AC muss der Beginn mindestens 15 Minuten entfernt sein.",
+  "ac_esclusione_motivo": "Ablehnung des vom Turnier verlangten Anti-Cheats",
+  "ac_esclusione_dm": "Du bist aus dem Turnier {torneo} ausgeschieden. Grund: {motivo}. Das ist kein Bann, es gilt nur für dieses Turnier. Wenn du das für einen Fehler hältst, schreibe dem Turnier-Team.",
+  "ac_esclusione_dm_squadra": "Du bist zusammen mit deinem Team aus dem Turnier {torneo} ausgeschieden: Ein Teammitglied hat den verlangten Anti-Cheat nicht akzeptiert. Grund: {motivo}. Das ist kein Bann, es gilt nur für dieses Turnier.",
+  "ac_esclusione_staff_titolo": "Ausgeschieden aus Turnier {torneo}",
+  "ac_esclusione_staff_corpo": "Grund: {motivo}. Kein Bann, gilt nur für dieses Turnier.",
+  "ac_esclusione_staff_riga": "<@{utente}> ({utente})",
+  "ac_esclusione_staff_riga_squadra": "<@{utente}> ({utente}), mit dem Team von <@{causa}>",
+  "ac_esclusione_staff_altri": "und {n} weitere",
+  "ac_escluso": "Du bist aus diesem Turnier ausgeschieden, weil du den verlangten Anti-Cheat nicht akzeptiert hast: Du kannst dich nicht erneut anmelden.",
+  "ac_consenso_ac_nota": "**Dieses Turnier verlangt iYokai AC.** Mit deiner Zustimmung willigst du auch in den Anti-Cheat ein. Du musst spätestens {minuti} Minuten vor dem Beginn ({inizio}) zustimmen: Wer nicht zugestimmt hat, scheidet mit seinem Team aus.",
+  "ac_esclusione_motivo_manomissione": "versuchte Manipulation des Anti-Cheats",
+  "ac_copia_staff_titolo": "Kopie der AC-Dateien gefunden (Turnier {torneo})",
+  "ac_copia_staff_corpo": "Auf dem PC von <@{utente}> ({utente}) wurden nach der Bereinigung {n} Kopien der AC-Dateien gefunden. Kein Ausschluss: das Team entscheidet."
 }

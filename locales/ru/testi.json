@@ -9646,5 +9646,18 @@
   "pw_tornei_anticheat": "iYokai AC",
   "pw_tornei_anticheat_invariato": "без изменений",
   "pw_tornei_ok_orari": "Время сохранено.",
-  "pw_tornei_err_vicino": "С iYokai AC до начала должно быть не меньше 15 минут."
+  "pw_tornei_err_vicino": "С iYokai AC до начала должно быть не меньше 15 минут.",
+  "ac_esclusione_motivo": "отказ от античита, обязательного для турнира",
+  "ac_esclusione_dm": "Ты выбыл из турнира {torneo}. Причина: {motivo}. Это не бан, только для этого турнира. Если это ошибка, напиши персоналу турнира.",
+  "ac_esclusione_dm_squadra": "Ты выбыл из турнира {torneo} вместе с командой: товарищ по команде не принял обязательный античит. Причина: {motivo}. Это не бан, только для этого турнира.",
+  "ac_esclusione_staff_titolo": "Выбывшие из турнира {torneo}",
+  "ac_esclusione_staff_corpo": "Причина: {motivo}. Не бан, только для этого турнира.",
+  "ac_esclusione_staff_riga": "<@{utente}> ({utente})",
+  "ac_esclusione_staff_riga_squadra": "<@{utente}> ({utente}), вместе с командой <@{causa}>",
+  "ac_esclusione_staff_altri": "и ещё {n}",
+  "ac_escluso": "Ты выбыл из этого турнира, не приняв обязательный античит: повторно записаться нельзя.",
+  "ac_consenso_ac_nota": "**Для этого турнира нужен iYokai AC.** Принимая, ты даёшь согласие и на античит. Принять нужно за {minuti} минут до начала ({inizio}): кто не принял, выбывает из турнира вместе с командой.",
+  "ac_esclusione_motivo_manomissione": "попытка вмешательства в античит",
+  "ac_copia_staff_titolo": "Найдена копия файлов AC (турнир {torneo})",
+  "ac_copia_staff_corpo": "На ПК <@{utente}> ({utente}) после очистки найдено копий файлов AC: {n}. Исключения нет: решает персонал."
 }

@@ -21,6 +21,8 @@ from core import iyokai_ac_logic as logica
 from core import ac_registrazioni_servizio as registrazioni
 from core import ac_spazio_servizio as spazio_servizio
 from core import iyokai_ac_servizio as servizio
+from core import tornei_flusso_logic as flusso_logica
+from core import tornei_flusso_servizio as flusso
 from core import tornei_punteggi_servizio as punteggi
 from core.bot_ready import attendi_bot_pronto
 from core.config import config
@@ -90,7 +92,7 @@ class _Consenso(BaseView):
     async def _accetta(self, interaction: discord.Interaction, invio: bool) -> None:
         self.stop()
         try:
-            esito = await servizio.accetta_consenso(self.utente_id, self.torneo_id, self.versione, invio, self.guild_id)
+            esito = await flusso.accetta_per_torneo(self.utente_id, self.torneo_id, self.versione, invio, self.guild_id)
             cosa = esito["cosa"]
         except ErroreAC as e:
             await interaction.response.edit_message(content=t(e.chiave, self.lingua, **e.valori), view=None)
@@ -229,6 +231,10 @@ class TorneiCog(CogConGruppi, commands.Cog):
             await registrazioni.controlla_scadute(self.bot)
         except Exception:
             logger.warning("Controllo delle richieste di registrazione non riuscito.", exc_info=True)
+        try:  # T-10: chi non ha accettato l'AC esce dal torneo con la sua squadra (D197)
+            await flusso.notifica_esclusioni(self.bot, await flusso.giro_consenso())
+        except Exception:
+            logger.warning("Giro del consenso all'AC non riuscito.", exc_info=True)
 
     @_coda.before_loop
     async def _prima(self) -> None:
@@ -288,8 +294,11 @@ class TorneiCog(CogConGruppi, commands.Cog):
             return await self._errore(interaction, ErroreAC("ac_non_iscritto"))
         dich = servizio.dichiarazione(riga)
         documenti = embed_documenti(dich, lingua)
+        nota = ""
+        if riga["ac_richiesto"] and riga["inizio_previsto"]:
+            nota = t("ac_consenso_ac_nota", lingua, minuti=flusso_logica.CONSENSO_MINUTI, inizio=f"<t:{int(riga['inizio_previsto'].timestamp())}:f>") + "\n\n"
         await interaction.response.send_message(
-            testo_dichiarazione(dich, lingua), view=_Consenso(interaction.user.id, riga, dich, lingua), ephemeral=True,
+            (nota + testo_dichiarazione(dich, lingua))[:2000], view=_Consenso(interaction.user.id, riga, dich, lingua), ephemeral=True,
             **({"embed": documenti} if documenti else {}))
 
     @comando_di_gruppo("torneo", nome="revoca", descrizione="Revochi il consenso a iYokai AC per un torneo.")

@@ -9646,5 +9646,18 @@
   "pw_tornei_anticheat": "iYokai AC",
   "pw_tornei_anticheat_invariato": "invariato",
   "pw_tornei_ok_orari": "Orari salvati.",
-  "pw_tornei_err_vicino": "Con iYokai AC l'inizio deve essere lontano almeno 15 minuti."
+  "pw_tornei_err_vicino": "Con iYokai AC l'inizio deve essere lontano almeno 15 minuti.",
+  "ac_esclusione_motivo": "rifiuto dell'anticheat richiesto dal torneo",
+  "ac_esclusione_dm": "Sei uscito dal torneo {torneo}. Motivo: {motivo}. Non è un ban: vale solo per questo torneo. Se pensi sia un errore scrivi allo staff del torneo.",
+  "ac_esclusione_dm_squadra": "Sei uscito dal torneo {torneo} insieme alla tua squadra: un compagno non ha accettato l'anticheat richiesto. Motivo: {motivo}. Non è un ban: vale solo per questo torneo.",
+  "ac_esclusione_staff_titolo": "Uscite dal torneo {torneo}",
+  "ac_esclusione_staff_corpo": "Motivo: {motivo}. Non è un ban: vale solo per questo torneo.",
+  "ac_esclusione_staff_riga": "<@{utente}> ({utente})",
+  "ac_esclusione_staff_riga_squadra": "<@{utente}> ({utente}), con la squadra di <@{causa}>",
+  "ac_esclusione_staff_altri": "e altri {n}",
+  "ac_escluso": "Sei uscito da questo torneo perché non hai accettato l'anticheat richiesto: non puoi iscriverti di nuovo.",
+  "ac_consenso_ac_nota": "**Questo torneo richiede iYokai AC.** Accettando dai anche il consenso all'anticheat. Devi accettare entro {minuti} minuti prima dell'inizio ({inizio}): chi non ha accettato esce dal torneo con la sua squadra.",
+  "ac_esclusione_motivo_manomissione": "tentata manomissione dell'anticheat",
+  "ac_copia_staff_titolo": "Copia dei file dell'AC trovata (torneo {torneo})",
+  "ac_copia_staff_corpo": "Sul PC di <@{utente}> ({utente}) sono state trovate {n} copie dei file dell'AC dopo la pulizia. Nessuna esclusione: decide lo staff."
 }

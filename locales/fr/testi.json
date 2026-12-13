@@ -9646,5 +9646,18 @@
   "pw_tornei_anticheat": "iYokai AC",
   "pw_tornei_anticheat_invariato": "inchangé",
   "pw_tornei_ok_orari": "Horaires enregistrés.",
-  "pw_tornei_err_vicino": "Avec iYokai AC, le début doit être dans au moins 15 minutes."
+  "pw_tornei_err_vicino": "Avec iYokai AC, le début doit être dans au moins 15 minutes.",
+  "ac_esclusione_motivo": "refus de l'anticheat exigé par le tournoi",
+  "ac_esclusione_dm": "Tu es sorti du tournoi {torneo}. Motif : {motivo}. Ce n'est pas un bannissement : cela ne vaut que pour ce tournoi. Si tu penses à une erreur, écris au staff du tournoi.",
+  "ac_esclusione_dm_squadra": "Tu es sorti du tournoi {torneo} avec ton équipe : un coéquipier n'a pas accepté l'anticheat exigé. Motif : {motivo}. Ce n'est pas un bannissement : cela ne vaut que pour ce tournoi.",
+  "ac_esclusione_staff_titolo": "Sorties du tournoi {torneo}",
+  "ac_esclusione_staff_corpo": "Motif : {motivo}. Pas un bannissement : ne vaut que pour ce tournoi.",
+  "ac_esclusione_staff_riga": "<@{utente}> ({utente})",
+  "ac_esclusione_staff_riga_squadra": "<@{utente}> ({utente}), avec l'équipe de <@{causa}>",
+  "ac_esclusione_staff_altri": "et {n} autres",
+  "ac_escluso": "Tu es sorti de ce tournoi faute d'avoir accepté l'anticheat exigé : tu ne peux pas t'inscrire à nouveau.",
+  "ac_consenso_ac_nota": "**Ce tournoi exige iYokai AC.** En acceptant, tu consens aussi à l'anticheat. Tu dois accepter au plus tard {minuti} minutes avant le début ({inizio}) : celui qui n'a pas accepté quitte le tournoi avec son équipe.",
+  "ac_esclusione_motivo_manomissione": "tentative de falsification de l'anticheat",
+  "ac_copia_staff_titolo": "Copie des fichiers de l'AC trouvée (tournoi {torneo})",
+  "ac_copia_staff_corpo": "Sur le PC de <@{utente}> ({utente}), {n} copies des fichiers de l'AC ont été trouvées après le nettoyage. Aucune exclusion : le staff décide."
 }

@@ -91,6 +91,46 @@ class TorneiRepository:
             "SELECT t.* FROM tornei t JOIN tornei_iscritti i ON i.torneo_id = t.id WHERE i.user_id = $1 AND t.stato = 'aperto' "
             "ORDER BY t.id DESC LIMIT 25", user_id)
 
+    # ------------------------------------------------------------ flusso con l'AC (D197)
+    async def tornei_da_controllare(self, limite: int = 25):
+        """Tornei aperti con l'AC il cui giro del consenso non è ancora stato fatto e che hanno l'inizio (il confronto con l'ora lo fa il chiamante)."""
+        return await self._pool.fetch(
+            "SELECT * FROM tornei WHERE stato = 'aperto' AND ac_richiesto AND inizio_previsto IS NOT NULL AND consenso_controllato_il IS NULL "
+            "ORDER BY inizio_previsto LIMIT $1", limite)
+
+    async def reclama_controllo_consenso(self, torneo_id: int) -> bool:
+        """True solo per il primo che lo chiede: il giro dei 10 minuti gira una volta sola per torneo."""
+        esito = await self._pool.execute(
+            "UPDATE tornei SET consenso_controllato_il = now() WHERE id = $1 AND consenso_controllato_il IS NULL", torneo_id)
+        return esito.endswith(" 1")
+
+    async def compagni_di_squadra(self, torneo_id: int, user_id: int) -> list[int]:
+        """Chi gioca nella stessa squadra della persona in un match non finito del torneo."""
+        righe = await self._pool.fetch(
+            "SELECT DISTINCT b.user_id FROM tornei_match m JOIN tornei_match_giocatori a ON a.match_id = m.id "
+            "JOIN tornei_match_giocatori b ON b.match_id = m.id AND b.squadra = a.squadra AND b.user_id <> a.user_id "
+            "WHERE m.torneo_id = $1 AND a.user_id = $2 AND a.squadra IS NOT NULL AND m.stato IN ('programmato', 'in_corso') ORDER BY b.user_id",
+            torneo_id, user_id)
+        return [r["user_id"] for r in righe]
+
+    async def escludi(self, torneo_id: int, user_id: int, motivo: str, squadra_di: int | None) -> bool:
+        """Toglie la persona dagli iscritti e dai match non finiti e ne tiene il segno. False se era già esclusa."""
+        async with self._pool.acquire() as conn, conn.transaction():
+            nuovo = await conn.execute(
+                "INSERT INTO tornei_esclusi (torneo_id, user_id, motivo, squadra_di) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING",
+                torneo_id, user_id, motivo, squadra_di)
+            await conn.execute("DELETE FROM tornei_iscritti WHERE torneo_id = $1 AND user_id = $2", torneo_id, user_id)
+            await conn.execute(
+                "DELETE FROM tornei_match_giocatori WHERE user_id = $2 AND match_id IN "
+                "(SELECT id FROM tornei_match WHERE torneo_id = $1 AND stato IN ('programmato', 'in_corso'))", torneo_id, user_id)
+        return nuovo.endswith(" 1")
+
+    async def e_escluso(self, torneo_id: int, user_id: int) -> bool:
+        return bool(await self._pool.fetchval("SELECT 1 FROM tornei_esclusi WHERE torneo_id = $1 AND user_id = $2", torneo_id, user_id))
+
+    async def esclusi(self, torneo_id: int, limite: int = 200):
+        return await self._pool.fetch("SELECT * FROM tornei_esclusi WHERE torneo_id = $1 ORDER BY created_at, user_id LIMIT $2", torneo_id, limite)
+
     # ------------------------------------------------------------ match
     async def crea_match(self, torneo_id: int, nome: str, giocatori: list[int], squadre: dict[int, int] | None = None, previsto_il=None):
         """`squadre`: `{giocatore: numero della squadra}` (facoltativo); `previsto_il`: l'orario previsto (facoltativo)."""
