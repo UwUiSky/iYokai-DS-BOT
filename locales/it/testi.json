@@ -9550,5 +9550,15 @@
   "pw_tkpan_standard": "Risposte standard imparate dallo staff",
   "pw_tkpan_sollecito": "Sollecito dopo N minuti senza staff (0 = spento, max 1440)",
   "pw_tkpan_ruolo": "Chi chiamare (vuoto = il supporto)",
-  "pw_tkpan_ruolo_supporto": "Il supporto"
+  "pw_tkpan_ruolo_supporto": "Il supporto",
+  "pw_tkpan_modmail": "ModMail (ticket in DM)",
+  "pw_tkpan_modmail_categoria": "Categoria dei canali dello staff",
+  "pw_tkpan_modmail_spento": "Spento",
+  "pw_tkpan_accesso_nome": "Chi può aprire i ticket di {nome}",
+  "pw_tkpan_solo_admin": "Il ticket nasce visibile solo agli admin dei ticket",
+  "pw_tkpan_permetti": "permetti",
+  "pw_tkpan_nega": "nega",
+  "pw_tkpan_togli": "togli la regola",
+  "pw_tkpan_regola_ruolo": "Ruolo della regola",
+  "pw_tkpan_regola": "Regola"
 }

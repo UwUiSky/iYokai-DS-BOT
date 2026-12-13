@@ -13,6 +13,8 @@ from __future__ import annotations
 from core import ticket_form_logic as form
 from core import ticket_standard_logic as logica
 from core.i18n import ErroreTesto
+from core.repositories.ticket_opzioni_repo import TroppeRegole, ticket_opzioni_repo
+from core.ticket_opzioni_logic import MAX_REGOLE_ACCESSO
 from core.repositories.saved_embed_repo import saved_embed_repo
 from core.repositories.ticket_form_repo import PannelloTicket, ticket_form_repo
 
@@ -68,3 +70,17 @@ async def imposta_sollecito_pannello(panel: PannelloTicket, minuti: int, ruolo_i
     valore = logica.minuti_sollecito_validi(minuti)
     await ticket_form_repo.imposta_sollecito(panel.id, valore, ruolo_id if (ruolo_id and valore) else None)
     return valore
+
+
+async def imposta_accesso_pannello(panel: PannelloTicket, *, solo_admin: bool | None = None) -> None:
+    """TKT-020: se il ticket nasce visibile solo agli admin dei ticket (None non cambia)."""
+    if solo_admin is not None:
+        await ticket_opzioni_repo.imposta(panel.id, solo_admin=solo_admin)
+
+
+async def imposta_regola_accesso(panel: PannelloTicket, ruolo_id: int, permetti: bool | None) -> list[tuple[int, bool]]:
+    """TKT-020: permetti (True), nega (False) o togli (None) la regola di un ruolo. Ritorna le regole, in ordine; troppe regole = errore."""
+    try:
+        return await ticket_opzioni_repo.imposta_regola(panel.id, ruolo_id, permetti)
+    except TroppeRegole:
+        raise ErroreTesto("opzioni_il_pannello_ha_gia_regole", v1=MAX_REGOLE_ACCESSO) from None

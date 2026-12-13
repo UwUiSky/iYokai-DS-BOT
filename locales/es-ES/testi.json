@@ -9550,5 +9550,15 @@
   "pw_tkpan_standard": "Respuestas estándar aprendidas del staff",
   "pw_tkpan_sollecito": "Recordatorio tras N minutos sin staff (0 = apagado, máx. 1440)",
   "pw_tkpan_ruolo": "A quién llamar (vacío = soporte)",
-  "pw_tkpan_ruolo_supporto": "Soporte"
+  "pw_tkpan_ruolo_supporto": "Soporte",
+  "pw_tkpan_modmail": "ModMail (tickets por DM)",
+  "pw_tkpan_modmail_categoria": "Categoría de los canales del staff",
+  "pw_tkpan_modmail_spento": "Apagado",
+  "pw_tkpan_accesso_nome": "Quién puede abrir los tickets de {nome}",
+  "pw_tkpan_solo_admin": "El ticket nace visible solo para los admins de tickets",
+  "pw_tkpan_permetti": "permitir",
+  "pw_tkpan_nega": "denegar",
+  "pw_tkpan_togli": "quitar la regla",
+  "pw_tkpan_regola_ruolo": "Rol de la regla",
+  "pw_tkpan_regola": "Regla"
 }

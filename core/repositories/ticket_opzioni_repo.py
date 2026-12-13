@@ -87,6 +87,10 @@ class TicketOpzioniRepository:
     async def opzioni(self, panel_id: int) -> Opzioni:
         return (await self._dal_pannello(panel_id))[0]
 
+    async def regole(self, panel_id: int) -> list[tuple[int, bool]]:
+        """Le regole di accesso del pannello: (ruolo, permetti), nell'ordine."""
+        return (await self._dal_pannello(panel_id))[1]
+
     async def imposta(self, panel_id: int, **valori) -> Opzioni:
         """Cambia solo le opzioni date (D16: unico punto, usato dai comandi e dal pannello web)."""
         sconosciute = set(valori) - set(_COLONNE)

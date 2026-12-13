@@ -72,6 +72,8 @@ ESCLUSE_DI_STATO = frozenset({
     # Copie in memoria di una scelta già scritta dal punto unico, e un riempimento automatico dei dettagli di un brano: non sono impostazioni.
     "music_paese_logic.imposta_paese_globale", "music_sources.imposta_override", "music_settings_logic.imposta_parole_globali",
     "music_cartella_repo.imposta_dettagli",
+    # Riferimenti a un thread o a un messaggio creati dal bot per un ticket o una proposta: stato, non scelte.
+    "ticket_repo.imposta_note_thread", "ticket_standard_repo.imposta_messaggio",
 })
 
 KNOWN_SENZA_PANNELLO_CHIAVI = frozenset({
@@ -107,6 +109,8 @@ COPERTE_DA_UNA_FUNZIONE_DEL_PANNELLO = {
     "ruoli_extra_repo.imposta_colori": "imposta_colori_menu",
     "ticket_form_repo.imposta_aspetto": "imposta_aspetto_pannello",
     "ticket_form_repo.imposta_voto": "imposta_voto_pannello",
+    "ticket_opzioni_repo.imposta_regola": "imposta_regola_accesso",
+    "modmail_repo.imposta_categoria": "imposta_modmail",
 }
 
 KNOWN_SENZA_PANNELLO_FUNZIONI = frozenset({
@@ -124,7 +128,6 @@ KNOWN_SENZA_PANNELLO_FUNZIONI = frozenset({
     "iyokai_ac_servizio.imposta_documento",
     "lockdown_repo.imposta_gruppo",
     "messaggi_auto_repo.imposta_citazioni",
-    "modmail_repo.imposta_categoria",
     "mondo_repo.imposta_eventi",
     "negozio_repo.imposta_a_rotazione",
     "negozio_repo.imposta_rotazione",
@@ -137,9 +140,6 @@ KNOWN_SENZA_PANNELLO_FUNZIONI = frozenset({
     "sondaggi_repo.imposta_peso",
     "tela_repo.imposta_blocco",
     "telefono_repo.imposta_canale",
-    "ticket_opzioni_repo.imposta_regola",
-    "ticket_repo.imposta_note_thread",
-    "ticket_standard_repo.imposta_messaggio",
     "web_repo.imposta_accorcia",
 })
 

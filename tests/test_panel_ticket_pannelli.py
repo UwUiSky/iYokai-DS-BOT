@@ -5,11 +5,16 @@ Pagina «Pannelli dei ticket» del pannello (WP1, D16): aspetto, chiusura automa
 comandi (`core/ticket_pannello_opzioni.py`); solo admin; CSRF; un pannello di un altro server o un valore fuori limite è rifiutato.
 """
 
+from unittest.mock import MagicMock
+
+import discord
 import pytest
 
 from core import ticket_pannello_opzioni as opzioni
 from core.i18n import ErroreTesto
+from core.repositories.modmail_repo import modmail_repo
 from core.repositories.ticket_form_repo import ticket_form_repo
+from core.repositories.ticket_opzioni_repo import ticket_opzioni_repo
 from tests.test_panel_accesso import ADMIN, GUILD, R_ALTRO, ambiente, _come  # noqa: F401
 from tests.test_web_panel_server import _csrf
 
@@ -58,3 +63,32 @@ async def test_punto_unico_del_sollecito_e_del_pannello_altrui(ambiente):
         await opzioni.imposta_sollecito_pannello(p, 10, GUILD, GUILD)
     with pytest.raises(ErroreTesto):
         await opzioni.pannello_del_server(GUILD + 1, p.id)
+
+
+async def test_accesso_e_modmail_dalle_stesse_funzioni_dei_comandi(ambiente):
+    categoria = MagicMock(spec=discord.CategoryChannel)
+    categoria.id, categoria.name = 8801, "Staff"
+    ambiente.guild.categories = [categoria]
+    ambiente.guild.get_channel = MagicMock(side_effect=lambda i: {8801: categoria}.get(i))
+    p = await _pannello()
+    client = await _come(ambiente, ADMIN)
+    try:
+        csrf = await _csrf(client, URL)
+        dati = {"csrf": csrf, "azione": "accesso", "pannello_id": str(p.id), "solo_admin": "1", "ruolo": str(R_ALTRO), "regola": "nega"}
+        r = await client.post(URL, data=dati, allow_redirects=False)
+        assert r.headers["Location"].endswith("?e=ok")
+        assert (await ticket_opzioni_repo.opzioni(p.id)).solo_admin is True
+        assert await ticket_opzioni_repo.regole(p.id) == [(R_ALTRO, False)]
+        r = await client.post(URL, data={**dati, "regola": "storta"}, allow_redirects=False)
+        assert r.headers["Location"].endswith("?e=non_valido")
+        r = await client.post(URL, data={**dati, "solo_admin": "0", "regola": "togli"}, allow_redirects=False)
+        assert await ticket_opzioni_repo.regole(p.id) == [] and (await ticket_opzioni_repo.opzioni(p.id)).solo_admin is False
+        r = await client.post(URL, data={"csrf": csrf, "azione": "modmail", "categoria": "8801"}, allow_redirects=False)
+        assert r.headers["Location"].endswith("?e=ok") and await modmail_repo.categoria(GUILD) == 8801
+        r = await client.post(URL, data={"csrf": csrf, "azione": "modmail", "categoria": "999"}, allow_redirects=False)
+        assert r.headers["Location"].endswith("modmail_per_accendere_il_modmail_scegli") and await modmail_repo.categoria(GUILD) == 8801
+        r = await client.post(URL, data={"csrf": csrf, "azione": "modmail", "categoria": ""}, allow_redirects=False)
+        assert await modmail_repo.categoria(GUILD) is None
+        assert "Staff" in await (await client.get(URL)).text()
+    finally:
+        await client.close()

@@ -9550,5 +9550,15 @@
   "pw_tkpan_standard": "スタッフが学んだ定型返信",
   "pw_tkpan_sollecito": "スタッフ不在 N 分後のリマインド（0 = オフ、最大1440）",
   "pw_tkpan_ruolo": "呼び出す相手（空欄 = サポート）",
-  "pw_tkpan_ruolo_supporto": "サポート"
+  "pw_tkpan_ruolo_supporto": "サポート",
+  "pw_tkpan_modmail": "ModMail（DMでのチケット）",
+  "pw_tkpan_modmail_categoria": "スタッフチャンネルのカテゴリ",
+  "pw_tkpan_modmail_spento": "オフ",
+  "pw_tkpan_accesso_nome": "{nome} のチケットを開ける人",
+  "pw_tkpan_solo_admin": "チケットは最初チケット管理者にのみ表示",
+  "pw_tkpan_permetti": "許可",
+  "pw_tkpan_nega": "拒否",
+  "pw_tkpan_togli": "ルールを削除",
+  "pw_tkpan_regola_ruolo": "ルールのロール",
+  "pw_tkpan_regola": "ルール"
 }

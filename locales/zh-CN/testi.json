@@ -9550,5 +9550,15 @@
   "pw_tkpan_standard": "员工学习的标准回复",
   "pw_tkpan_sollecito": "无员工 N 分钟后提醒（0 = 关闭，最多1440）",
   "pw_tkpan_ruolo": "呼叫对象（留空 = 支持）",
-  "pw_tkpan_ruolo_supporto": "支持"
+  "pw_tkpan_ruolo_supporto": "支持",
+  "pw_tkpan_modmail": "ModMail（私信工单）",
+  "pw_tkpan_modmail_categoria": "员工频道的分类",
+  "pw_tkpan_modmail_spento": "关闭",
+  "pw_tkpan_accesso_nome": "谁可以打开 {nome} 的工单",
+  "pw_tkpan_solo_admin": "工单起初仅工单管理员可见",
+  "pw_tkpan_permetti": "允许",
+  "pw_tkpan_nega": "拒绝",
+  "pw_tkpan_togli": "移除规则",
+  "pw_tkpan_regola_ruolo": "规则的角色",
+  "pw_tkpan_regola": "规则"
 }

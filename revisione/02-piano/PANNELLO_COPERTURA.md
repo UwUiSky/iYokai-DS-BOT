@@ -113,10 +113,6 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 - `lockdown_repo.imposta_gruppo` — Sicurezza
 - `ai_ticket_repo.imposta_prima_risposta` — Ticket (TK1 ci lavora: solo inventario)
 - `ai_ticket_repo.imposta_riassunto` — Ticket (TK1 ci lavora: solo inventario)
-- `modmail_repo.imposta_categoria` — Ticket (TK1 ci lavora: solo inventario)
-- `ticket_opzioni_repo.imposta_regola` — Ticket (TK1 ci lavora: solo inventario)
-- `ticket_repo.imposta_note_thread` — Ticket (TK1 ci lavora: solo inventario)
-- `ticket_standard_repo.imposta_messaggio` — Ticket (TK1 ci lavora: solo inventario)
 
 ### 4.3 Escluse di proposito (elenchi espliciti nel test, non cricchetto)
 
@@ -145,6 +141,8 @@ Di stato: riferimenti o passaggi di stato su una cosa precisa (id del messaggio 
 - `reputazione_repo.imposta_punti`
 - `sondaggi_nativi_repo.imposta_messaggio`
 - `sondaggi_repo.imposta_messaggio`
+- `ticket_repo.imposta_note_thread`
+- `ticket_standard_repo.imposta_messaggio`
 
 Dismesse: la chiave resta nello schema (i vecchi valori si leggono ancora) ma non va nel pannello.
 

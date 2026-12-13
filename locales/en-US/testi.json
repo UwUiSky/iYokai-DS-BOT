@@ -9550,5 +9550,15 @@
   "pw_tkpan_standard": "Standard replies learned from staff",
   "pw_tkpan_sollecito": "Reminder after N minutes without staff (0 = off, max 1440)",
   "pw_tkpan_ruolo": "Who to call (empty = support)",
-  "pw_tkpan_ruolo_supporto": "Support"
+  "pw_tkpan_ruolo_supporto": "Support",
+  "pw_tkpan_modmail": "ModMail (tickets in DMs)",
+  "pw_tkpan_modmail_categoria": "Category of the staff channels",
+  "pw_tkpan_modmail_spento": "Off",
+  "pw_tkpan_accesso_nome": "Who can open the tickets of {nome}",
+  "pw_tkpan_solo_admin": "The ticket starts visible only to ticket admins",
+  "pw_tkpan_permetti": "allow",
+  "pw_tkpan_nega": "deny",
+  "pw_tkpan_togli": "remove the rule",
+  "pw_tkpan_regola_ruolo": "Role of the rule",
+  "pw_tkpan_regola": "Rule"
 }

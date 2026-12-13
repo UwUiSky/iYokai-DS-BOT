@@ -9550,5 +9550,15 @@
   "pw_tkpan_standard": "Стандартні відповіді, вивчені від персоналу",
   "pw_tkpan_sollecito": "Нагадування через N хвилин без персоналу (0 = вимк., макс. 1440)",
   "pw_tkpan_ruolo": "Кого кликати (порожньо = підтримка)",
-  "pw_tkpan_ruolo_supporto": "Підтримка"
+  "pw_tkpan_ruolo_supporto": "Підтримка",
+  "pw_tkpan_modmail": "ModMail (тікети в особистих)",
+  "pw_tkpan_modmail_categoria": "Категорія каналів персоналу",
+  "pw_tkpan_modmail_spento": "Вимкнено",
+  "pw_tkpan_accesso_nome": "Хто може відкривати тікети {nome}",
+  "pw_tkpan_solo_admin": "Тікет спочатку видно лише адмінам тікетів",
+  "pw_tkpan_permetti": "дозволити",
+  "pw_tkpan_nega": "заборонити",
+  "pw_tkpan_togli": "прибрати правило",
+  "pw_tkpan_regola_ruolo": "Роль правила",
+  "pw_tkpan_regola": "Правило"
 }

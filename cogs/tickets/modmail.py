@@ -49,6 +49,7 @@ from cogs.tickets.tickets import (
     _membro_staff,
     _support_role_ids,
 )
+from core import modmail_servizio
 from core import allegati_mostra, allegati_sicuri
 from core import channel_router as router
 from core import modmail_logic as logica
@@ -663,13 +664,13 @@ class ModMailCog(CogConGruppi, commands.Cog):
                     await testo_per(interaction, "modmail_per_accendere_il_modmail_scegli"), ephemeral=True
                 )
                 return
-            await modmail_repo.imposta_categoria(interaction.guild.id, categoria.id, interaction.user.id)
+            await modmail_servizio.imposta_modmail(interaction.guild, categoria.id, interaction.user.id)
             await interaction.response.send_message(
                 await testo_per(interaction, "modmail_modmail_acceso_messaggi_privati_al", name=categoria.name),
                 ephemeral=True,
             )
             return
-        await modmail_repo.imposta_categoria(interaction.guild.id, None)
+        await modmail_servizio.imposta_modmail(interaction.guild, None, interaction.user.id)
         await interaction.response.send_message(
             await testo_per(interaction, "modmail_modmail_spento_le_conversazioni_gia"), ephemeral=True
         )

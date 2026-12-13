@@ -30,6 +30,7 @@ from cogs.tickets.tickets import (
     _membro_staff,
     apri_da_comando,
 )
+from core import ticket_pannello_opzioni as opzioni_pannello
 from core import ticket_autoclose_worker as regole
 from core import ticket_opzioni_logic as logica
 from core import ticket_thread_logic as thread_logic
@@ -286,8 +287,7 @@ class TicketOpzioniCog(CogConGruppi, commands.Cog):
         panel = await self._pannello(interaction, pannello)
         if panel is None:
             return
-        if solo_admin is not None:
-            await ticket_opzioni_repo.imposta(panel.id, solo_admin=solo_admin)
+        await opzioni_pannello.imposta_accesso_pannello(panel, solo_admin=solo_admin)
         if ruolo is None or regola is None:
             if solo_admin is None:
                 await interaction.response.send_message(await testo_per(interaction, "opzioni_accesso_niente_da_fare"), ephemeral=True)
@@ -298,11 +298,9 @@ class TicketOpzioniCog(CogConGruppi, commands.Cog):
             return
         permetti = {"permetti": True, "nega": False}.get(regola.value)
         try:
-            regole = await ticket_opzioni_repo.imposta_regola(panel.id, ruolo.id, permetti)
-        except TroppeRegole:
-            await interaction.response.send_message(
-                await testo_per(interaction, "opzioni_il_pannello_ha_gia_regole", v1=logica.MAX_REGOLE_ACCESSO), ephemeral=True
-            )
+            regole = await opzioni_pannello.imposta_regola_accesso(panel, ruolo.id, permetti)
+        except ErroreTesto as errore:
+            await interaction.response.send_message(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
             return
         righe = [
             f"{i + 1}. <@&{rid}> → " + await testo_per(interaction, "opzioni_permetti" if p else "opzioni_nega")

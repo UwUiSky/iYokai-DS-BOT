@@ -9550,5 +9550,15 @@
   "pw_tkpan_standard": "Стандартные ответы, выученные от персонала",
   "pw_tkpan_sollecito": "Напоминание через N минут без персонала (0 = выкл., макс. 1440)",
   "pw_tkpan_ruolo": "Кого звать (пусто = поддержка)",
-  "pw_tkpan_ruolo_supporto": "Поддержка"
+  "pw_tkpan_ruolo_supporto": "Поддержка",
+  "pw_tkpan_modmail": "ModMail (тикеты в личке)",
+  "pw_tkpan_modmail_categoria": "Категория каналов персонала",
+  "pw_tkpan_modmail_spento": "Выключено",
+  "pw_tkpan_accesso_nome": "Кто может открывать тикеты {nome}",
+  "pw_tkpan_solo_admin": "Тикет сначала виден только админам тикетов",
+  "pw_tkpan_permetti": "разрешить",
+  "pw_tkpan_nega": "запретить",
+  "pw_tkpan_togli": "убрать правило",
+  "pw_tkpan_regola_ruolo": "Роль правила",
+  "pw_tkpan_regola": "Правило"
 }

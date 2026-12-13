@@ -9550,5 +9550,15 @@
   "pw_tkpan_standard": "Réponses standard apprises du staff",
   "pw_tkpan_sollecito": "Rappel après N minutes sans staff (0 = désactivé, max 1440)",
   "pw_tkpan_ruolo": "Qui appeler (vide = le support)",
-  "pw_tkpan_ruolo_supporto": "Support"
+  "pw_tkpan_ruolo_supporto": "Support",
+  "pw_tkpan_modmail": "ModMail (tickets en MP)",
+  "pw_tkpan_modmail_categoria": "Catégorie des salons du staff",
+  "pw_tkpan_modmail_spento": "Désactivé",
+  "pw_tkpan_accesso_nome": "Qui peut ouvrir les tickets de {nome}",
+  "pw_tkpan_solo_admin": "Le ticket n'est visible d'abord que des admins des tickets",
+  "pw_tkpan_permetti": "autoriser",
+  "pw_tkpan_nega": "refuser",
+  "pw_tkpan_togli": "retirer la règle",
+  "pw_tkpan_regola_ruolo": "Rôle de la règle",
+  "pw_tkpan_regola": "Règle"
 }

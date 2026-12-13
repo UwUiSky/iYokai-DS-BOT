@@ -5,9 +5,19 @@
 <p><a href="/server/{{ guild.id }}">{{ t('pw_accesso_guild_name', guild_name=guild.name) }}</a></p>
 {% if esito_tp %}<p class="{{ 'errore' if esito_tp[1] else 'ok' }}">{{ t(esito_tp[0], v1='', minimo=5, massimo=43200, min=1, max=1440) }}</p>{% endif %}
 <p class="tenue">{{ t('pw_tkpan_intro') }}</p>
+<form class="carta" method="post" action="/server/{{ guild.id }}/ticket/pannelli" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="modmail">
+  <h2>{{ t('pw_tkpan_modmail') }}</h2>
+  <label>{{ t('pw_tkpan_modmail_categoria') }}
+    <select name="categoria">
+      <option value="">{{ t('pw_tkpan_modmail_spento') }}</option>
+      {% for cid, nome in categorie %}<option value="{{ cid }}"{% if modmail == cid %} selected{% endif %}>{{ nome }}</option>{% endfor %}
+    </select></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
 {% for p in pannelli %}
 <form class="carta" method="post" action="/server/{{ guild.id }}/ticket/pannelli" autocomplete="off">
-  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="pannello_id" value="{{ p.id }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="opzioni"><input type="hidden" name="pannello_id" value="{{ p.id }}">
   <h2>{{ p.name }}</h2>
   <label>{{ t('pw_tkpan_colore') }}
     <select name="colore">
@@ -28,6 +38,22 @@
     <select name="ruolo">
       <option value="">{{ t('pw_tkpan_ruolo_supporto') }}</option>
       {% for r in ruoli %}<option value="{{ r.id }}"{% if p.ruolo_escalation == r.id %} selected{% endif %}>{{ r.name }}</option>{% endfor %}
+    </select></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+<form class="carta" method="post" action="/server/{{ guild.id }}/ticket/pannelli" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="accesso"><input type="hidden" name="pannello_id" value="{{ p.id }}">
+  <h3>{{ t('pw_tkpan_accesso_nome', nome=p.name) }}</h3>
+  <p><label><input type="checkbox" name="solo_admin" value="1"{% if accesso[p.id][0].solo_admin %} checked{% endif %}> {{ t('pw_tkpan_solo_admin') }}</label></p>
+  <ul>{% for rid, permetti in accesso[p.id][1] %}<li>{{ nomi_ruoli.get(rid, rid) }} {% if permetti %}{{ t('pw_tkpan_permetti') }}{% else %}{{ t('pw_tkpan_nega') }}{% endif %}</li>{% endfor %}</ul>
+  <label>{{ t('pw_tkpan_regola_ruolo') }}
+    <select name="ruolo"><option value=""></option>{% for r in ruoli %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}</select></label>
+  <label>{{ t('pw_tkpan_regola') }}
+    <select name="regola">
+      <option value="">{{ t('pw_tkpan_col_invariato') }}</option>
+      <option value="permetti">{{ t('pw_tkpan_permetti') }}</option>
+      <option value="nega">{{ t('pw_tkpan_nega') }}</option>
+      <option value="togli">{{ t('pw_tkpan_togli') }}</option>
     </select></label>
   <button type="submit">{{ t('pw_accesso_salva') }}</button>
 </form>

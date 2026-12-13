@@ -9550,5 +9550,15 @@
   "pw_tkpan_standard": "스태프가 학습한 표준 답변",
   "pw_tkpan_sollecito": "스태프 없이 N분 후 알림 (0 = 끔, 최대 1440)",
   "pw_tkpan_ruolo": "호출 대상 (비우면 지원팀)",
-  "pw_tkpan_ruolo_supporto": "지원팀"
+  "pw_tkpan_ruolo_supporto": "지원팀",
+  "pw_tkpan_modmail": "ModMail (DM 티켓)",
+  "pw_tkpan_modmail_categoria": "스태프 채널 카테고리",
+  "pw_tkpan_modmail_spento": "끔",
+  "pw_tkpan_accesso_nome": "{nome} 티켓을 열 수 있는 사람",
+  "pw_tkpan_solo_admin": "티켓은 처음에 티켓 관리자에게만 보임",
+  "pw_tkpan_permetti": "허용",
+  "pw_tkpan_nega": "거부",
+  "pw_tkpan_togli": "규칙 제거",
+  "pw_tkpan_regola_ruolo": "규칙 역할",
+  "pw_tkpan_regola": "규칙"
 }

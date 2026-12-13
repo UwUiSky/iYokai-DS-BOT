@@ -9550,5 +9550,15 @@
   "pw_tkpan_standard": "Vom Team gelernte Standardantworten",
   "pw_tkpan_sollecito": "Erinnerung nach N Minuten ohne Team (0 = aus, max. 1440)",
   "pw_tkpan_ruolo": "Wen rufen (leer = Support)",
-  "pw_tkpan_ruolo_supporto": "Support"
+  "pw_tkpan_ruolo_supporto": "Support",
+  "pw_tkpan_modmail": "ModMail (Tickets per DM)",
+  "pw_tkpan_modmail_categoria": "Kategorie der Team-Kanäle",
+  "pw_tkpan_modmail_spento": "Aus",
+  "pw_tkpan_accesso_nome": "Wer die Tickets von {nome} öffnen darf",
+  "pw_tkpan_solo_admin": "Das Ticket ist anfangs nur für Ticket-Admins sichtbar",
+  "pw_tkpan_permetti": "erlauben",
+  "pw_tkpan_nega": "verweigern",
+  "pw_tkpan_togli": "Regel entfernen",
+  "pw_tkpan_regola_ruolo": "Rolle der Regel",
+  "pw_tkpan_regola": "Regel"
 }
