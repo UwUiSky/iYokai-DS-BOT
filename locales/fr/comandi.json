@@ -862,7 +862,8 @@
   "decidi": "décider",
   "spazio": "espace",
   "visione": "visionner",
-  "segnala-minorenne": "mineur-signaler"
+  "segnala-minorenne": "mineur-signaler",
+  "variante": "variante"
  },
  "descrizioni": {
   "admin-ai": "IA du serveur (admin) : consentement, limites, lore, connaissances, fonctions, équipe",

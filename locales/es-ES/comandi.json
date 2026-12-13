@@ -862,7 +862,8 @@
   "decidi": "decidir",
   "spazio": "espacio",
   "visione": "ver",
-  "segnala-minorenne": "menor-denunciar"
+  "segnala-minorenne": "menor-denunciar",
+  "variante": "variante"
  },
  "descrizioni": {
   "admin-ai": "IA del servidor (admin): consentimiento, límites, lore, conocimiento, funciones, equipo",

@@ -862,7 +862,8 @@
   "decidi": "entscheiden",
   "spazio": "speicher",
   "visione": "ansicht",
-  "segnala-minorenne": "minderjährig-melden"
+  "segnala-minorenne": "minderjährig-melden",
+  "variante": "variante"
  },
  "descrizioni": {
   "admin-ai": "Server-KI (Admin): Zustimmung, Limits, Lore, Wissen, Funktionen, Team",

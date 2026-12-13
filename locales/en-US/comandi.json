@@ -862,7 +862,8 @@
   "decidi": "decide",
   "spazio": "space",
   "visione": "watch",
-  "segnala-minorenne": "report-minor"
+  "segnala-minorenne": "report-minor",
+  "variante": "variant"
  },
  "descrizioni": {
   "admin-ai": "Server AI (admin): consent, limits, lore, knowledge, features, staff",

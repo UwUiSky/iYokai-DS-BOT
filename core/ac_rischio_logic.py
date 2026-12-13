@@ -108,9 +108,12 @@ def da_avvisare(nuovo: str, precedente: str | None) -> bool:
     return nuovo != "ok" and ordine[nuovo] > ordine.get(precedente, -1)
 
 
-def segnali_leggibili(segnali, massimo: int = 6) -> str:
-    """I segnali per lo staff, dal più pesante: nome con gli spazi e peso, al massimo `massimo` (gli altri come «+N»)."""
-    righe = [f"{s['nome'].replace('_', ' ')} ({s['peso']})" for s in segnali[:massimo]]
+def segnali_leggibili(segnali, massimo: int = 6, testo=None) -> str:
+    """
+    I segnali per lo staff, dal più pesante: testo breve e peso, al massimo `massimo` (gli altri come «+N»). `testo(nome)` dà la frase
+    nella lingua dello staff (chiavi `ac_segnale_*`); senza, il nome con gli spazi.
+    """
+    righe = [f"{(testo(s['nome']) if testo else s['nome'].replace('_', ' '))} ({s['peso']})" for s in segnali[:massimo]]
     if len(segnali) > massimo:
         righe.append(f"+{len(segnali) - massimo}")
     return ", ".join(righe)

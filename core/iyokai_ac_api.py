@@ -46,7 +46,8 @@ async def _avviso_nello_storico(bot, esito: dict, utente: int) -> None:
         elif val is not None:
             dettaglio = t("avviso_ac_rischio", lingua, livello=t(f"ac_livello_{val.livello}", lingua), punteggio=val.punteggio,
                           torneo=esito["torneo"]["nome"][:80], match=esito["match"]["nome"][:80],
-                          segnali=rischio.segnali_leggibili([{"nome": s.nome, "peso": s.peso} for s in val.segnali])[:400])
+                          segnali=rischio.segnali_leggibili([{"nome": s.nome, "peso": s.peso} for s in val.segnali],
+                                                            testo=lambda nome: t(f"ac_segnale_{nome}", lingua))[:400])
         else:
             dettaglio = t("avviso_ac_dettaglio", lingua, torneo=esito["torneo"]["nome"][:80], match=esito["match"]["nome"][:80])
         await avvisi_giocatore.registra(

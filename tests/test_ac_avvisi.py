@@ -76,7 +76,7 @@ async def test_il_livello_avviso_scrive_nello_storico_e_non_disturba_l_owner(ac,
     corpo = await r.json()
     assert r.status == 200 and "rischio" not in corpo and "punteggio" not in str(corpo)  # il giocatore non vede il punteggio
     assert len(storico) == 1 and storico[0][2] == avvisi_giocatore.FONTE_AC and storico[0][0] == G
-    assert "60/100" in storico[0][3] and "tentativi sul processo ac" in storico[0][3] and "nessuna sanzione automatica" in storico[0][3]
+    assert "60/100" in storico[0][3] and "Tentativi di aprire il programma AC" in storico[0][3] and "nessuna sanzione automatica" in storico[0][3]
     assert ac.avvisi == []
     r = await _post(ac, "/api/ac/rapporto", await firmato(m["id"], rapp, utente=ME))  # lo stesso livello: niente avviso doppio
     assert r.status == 200 and len(storico) == 1
@@ -113,3 +113,33 @@ async def test_un_errore_nello_storico_non_ferma_la_risposta(ac, monkeypatch):  
     rapp["segnali"] = ["dispositivo_dma_noto", "sonda_scrittura_accettata"]
     r = await _post(ac, "/api/ac/rapporto", await firmato(m["id"], rapp, utente=ME))
     assert r.status == 200 and len(ac.avvisi) == 1
+
+
+# ------------------------------------------------------------------ testi dei segnali per lo staff (chiavi ac_segnale_*)
+def test_ogni_segnale_ha_un_testo_breve_in_tutte_le_lingue():
+    import json
+
+    radice = Path(__file__).resolve().parents[1] / "locales"
+    nomi = set(K.SEGNALI) | {"rapporto_non_firmato"}
+    for lingua in sorted(p.name for p in radice.iterdir() if (p / "testi.json").exists()):
+        testi = json.loads((radice / lingua / "testi.json").read_text(encoding="utf-8"))
+        for nome in nomi:
+            frase = testi.get(f"ac_segnale_{nome}")
+            assert isinstance(frase, str) and 3 <= len(frase) <= 80, (lingua, nome)
+            assert "{" not in frase and "`" not in frase and "ac_segnale" not in frase, (lingua, nome)
+        extra = {k for k in testi if k.startswith("ac_segnale_")} - {f"ac_segnale_{n}" for n in nomi}
+        assert not extra, (lingua, sorted(extra))  # un testo senza segnale è un residuo
+
+
+def test_i_segnali_leggibili_usano_la_frase_della_lingua():
+    s = [{"nome": "tpm_assente", "peso": 5}, {"nome": "smram_aperta", "peso": 45}]
+    assert K.segnali_leggibili(s, testo=lambda n: n.upper()) == "TPM_ASSENTE (5), SMRAM_APERTA (45)"
+    assert K.segnali_leggibili(s) == "tpm assente (5), smram aperta (45)"
+
+
+async def test_l_avviso_dello_staff_nomina_i_segnali_nella_sua_lingua(ac, storico):  # noqa: F811
+    m = await _pronto_ac(ac)
+    rapp = _abi2()
+    rapp["segnali"] = ["dispositivo_dma_noto"]
+    await _post(ac, "/api/ac/rapporto", await firmato(m["id"], rapp, utente=ME))
+    assert storico and "Dispositivo DMA noto" in storico[0][3] and "dispositivo dma noto" not in storico[0][3]
