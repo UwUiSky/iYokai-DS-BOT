@@ -9560,5 +9560,14 @@
   "pw_tkpan_nega": "拒否",
   "pw_tkpan_togli": "ルールを削除",
   "pw_tkpan_regola_ruolo": "ルールのロール",
-  "pw_tkpan_regola": "ルール"
+  "pw_tkpan_regola": "ルール",
+  "pw_str_titolo": "ツール",
+  "pw_str_titolo_guild_name": "{guild_name} のツール",
+  "pw_str_blocco": "ロックダウン: チャンネルグループ",
+  "pw_str_blocco_aiuto": "「グループ: はい」でまとめてロックされるチャンネル（最大{massimo}）。Ctrl（または Cmd）クリックで複数選択。",
+  "pw_str_pesi": "投票: ロールごとの票の重み",
+  "pw_str_pesi_aiuto": "ロールを持つ人の票の重み（1〜{massimo}）。",
+  "pw_str_peso": "重み",
+  "pw_str_colore": "embed の既定の色",
+  "pw_str_colore_aiuto": "色（空欄: Discord の色）"
 }

@@ -9560,5 +9560,14 @@
   "pw_tkpan_nega": "запретить",
   "pw_tkpan_togli": "убрать правило",
   "pw_tkpan_regola_ruolo": "Роль правила",
-  "pw_tkpan_regola": "Правило"
+  "pw_tkpan_regola": "Правило",
+  "pw_str_titolo": "Инструменты",
+  "pw_str_titolo_guild_name": "Инструменты {guild_name}",
+  "pw_str_blocco": "Блокировка: группа каналов",
+  "pw_str_blocco_aiuto": "Каналы, блокируемые вместе при «группа: да» (не более {massimo}). Выберите несколько через Ctrl (или Cmd) и клик.",
+  "pw_str_pesi": "Опросы: вес голоса по роли",
+  "pw_str_pesi_aiuto": "Сколько стоит голос обладателя роли, от 1 до {massimo}.",
+  "pw_str_peso": "Вес",
+  "pw_str_colore": "Цвет embed по умолчанию",
+  "pw_str_colore_aiuto": "Цвет (пусто: как в Discord)"
 }

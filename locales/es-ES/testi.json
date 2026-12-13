@@ -9560,5 +9560,14 @@
   "pw_tkpan_nega": "denegar",
   "pw_tkpan_togli": "quitar la regla",
   "pw_tkpan_regola_ruolo": "Rol de la regla",
-  "pw_tkpan_regola": "Regla"
+  "pw_tkpan_regola": "Regla",
+  "pw_str_titolo": "Herramientas",
+  "pw_str_titolo_guild_name": "Herramientas de {guild_name}",
+  "pw_str_blocco": "Lockdown: grupo de canales",
+  "pw_str_blocco_aiuto": "Los canales que se bloquean juntos con «grupo: sí» (máximo {massimo}). Elige varios con Ctrl (o Cmd) y clic.",
+  "pw_str_pesi": "Encuestas: peso del voto por rol",
+  "pw_str_pesi_aiuto": "Cuánto vale el voto de quien tiene el rol, de 1 a {massimo}.",
+  "pw_str_peso": "Peso",
+  "pw_str_colore": "Color predeterminado de los embeds",
+  "pw_str_colore_aiuto": "Color (vacío: el de Discord)"
 }

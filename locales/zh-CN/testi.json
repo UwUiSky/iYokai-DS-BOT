@@ -9560,5 +9560,14 @@
   "pw_tkpan_nega": "拒绝",
   "pw_tkpan_togli": "移除规则",
   "pw_tkpan_regola_ruolo": "规则的角色",
-  "pw_tkpan_regola": "规则"
+  "pw_tkpan_regola": "规则",
+  "pw_str_titolo": "工具",
+  "pw_str_titolo_guild_name": "{guild_name} 的工具",
+  "pw_str_blocco": "封锁：频道组",
+  "pw_str_blocco_aiuto": "使用「群组：是」时一起封锁的频道（最多{massimo}个）。按住 Ctrl（或 Cmd）点击可多选。",
+  "pw_str_pesi": "投票：按角色的票权重",
+  "pw_str_pesi_aiuto": "拥有该角色者的票权重，1 到 {massimo}。",
+  "pw_str_peso": "权重",
+  "pw_str_colore": "embed 默认颜色",
+  "pw_str_colore_aiuto": "颜色（留空：使用 Discord 默认）"
 }

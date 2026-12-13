@@ -111,6 +111,9 @@ COPERTE_DA_UNA_FUNZIONE_DEL_PANNELLO = {
     "ticket_form_repo.imposta_voto": "imposta_voto_pannello",
     "ticket_opzioni_repo.imposta_regola": "imposta_regola_accesso",
     "modmail_repo.imposta_categoria": "imposta_modmail",
+    "lockdown_repo.imposta_gruppo": "imposta_gruppo_blocco",
+    "sondaggi_repo.imposta_peso": "imposta_peso_sondaggio",
+    "saved_embed_repo.imposta_colore": "imposta_colore_embed",
 }
 
 KNOWN_SENZA_PANNELLO_FUNZIONI = frozenset({
@@ -126,7 +129,6 @@ KNOWN_SENZA_PANNELLO_FUNZIONI = frozenset({
     "immagini_trappola_service.imposta_stato",
     "inviti_extra_repo.imposta_etichetta",
     "iyokai_ac_servizio.imposta_documento",
-    "lockdown_repo.imposta_gruppo",
     "messaggi_auto_repo.imposta_citazioni",
     "mondo_repo.imposta_eventi",
     "negozio_repo.imposta_a_rotazione",
@@ -135,9 +137,7 @@ KNOWN_SENZA_PANNELLO_FUNZIONI = frozenset({
     "nsfw_servizio.imposta_autopost",
     "odio_libreria_repo.imposta_stato",
     "ruoli_extra_repo.imposta_immagine_menu",
-    "saved_embed_repo.imposta_colore",
     "shop_repo.imposta_azione",
-    "sondaggi_repo.imposta_peso",
     "tela_repo.imposta_blocco",
     "telefono_repo.imposta_canale",
     "web_repo.imposta_accorcia",

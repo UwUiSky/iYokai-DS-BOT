@@ -25,6 +25,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from core import lockdown_service as servizio
+from core import strumenti_servizio
 from core.bot_ready import attendi_bot_pronto
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core import bot_roles, motivi_salvati
@@ -157,9 +158,9 @@ class SceltaCanali(BaseView):
         if not canali:
             await interaction.response.send_message(await testo_per(interaction, "lockdown_scegli_almeno_un_canale"), ephemeral=True)
             return
-        await lockdown_repo.imposta_gruppo(interaction.guild.id, [c.id for c in canali])
+        salvati = await strumenti_servizio.imposta_gruppo_blocco(interaction.guild, [c.id for c in canali])
         await interaction.response.send_message(
-            await testo_per(interaction, "lockdown_gruppo_salvato", n=len(canali)), ephemeral=True
+            await testo_per(interaction, "lockdown_gruppo_salvato", n=salvati), ephemeral=True
         )
 
 

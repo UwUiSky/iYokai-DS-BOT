@@ -9560,5 +9560,14 @@
   "pw_tkpan_nega": "deny",
   "pw_tkpan_togli": "remove the rule",
   "pw_tkpan_regola_ruolo": "Role of the rule",
-  "pw_tkpan_regola": "Rule"
+  "pw_tkpan_regola": "Rule",
+  "pw_str_titolo": "Tools",
+  "pw_str_titolo_guild_name": "Tools of {guild_name}",
+  "pw_str_blocco": "Lockdown: channel group",
+  "pw_str_blocco_aiuto": "The channels locked together with «group: yes» (at most {massimo}). Pick several with Ctrl (or Cmd) and click.",
+  "pw_str_pesi": "Polls: vote weight per role",
+  "pw_str_pesi_aiuto": "How much the vote of someone with the role counts, from 1 to {massimo}.",
+  "pw_str_peso": "Weight",
+  "pw_str_colore": "Default embed color",
+  "pw_str_colore_aiuto": "Color (empty: back to Discord's)"
 }

@@ -9560,5 +9560,14 @@
   "pw_tkpan_nega": "verweigern",
   "pw_tkpan_togli": "Regel entfernen",
   "pw_tkpan_regola_ruolo": "Rolle der Regel",
-  "pw_tkpan_regola": "Regel"
+  "pw_tkpan_regola": "Regel",
+  "pw_str_titolo": "Werkzeuge",
+  "pw_str_titolo_guild_name": "Werkzeuge von {guild_name}",
+  "pw_str_blocco": "Lockdown: Kanalgruppe",
+  "pw_str_blocco_aiuto": "Die Kanäle, die mit «Gruppe: ja» gemeinsam gesperrt werden (höchstens {massimo}). Mehrere mit Strg (oder Cmd) und Klick wählen.",
+  "pw_str_pesi": "Umfragen: Stimmgewicht pro Rolle",
+  "pw_str_pesi_aiuto": "Wie viel die Stimme von Inhabern der Rolle zählt, von 1 bis {massimo}.",
+  "pw_str_peso": "Gewicht",
+  "pw_str_colore": "Standardfarbe der Embeds",
+  "pw_str_colore_aiuto": "Farbe (leer: wie bei Discord)"
 }

@@ -9560,5 +9560,14 @@
   "pw_tkpan_nega": "refuser",
   "pw_tkpan_togli": "retirer la règle",
   "pw_tkpan_regola_ruolo": "Rôle de la règle",
-  "pw_tkpan_regola": "Règle"
+  "pw_tkpan_regola": "Règle",
+  "pw_str_titolo": "Outils",
+  "pw_str_titolo_guild_name": "Outils de {guild_name}",
+  "pw_str_blocco": "Lockdown : groupe de salons",
+  "pw_str_blocco_aiuto": "Les salons verrouillés ensemble avec «groupe : oui» (au plus {massimo}). Choisissez-en plusieurs avec Ctrl (ou Cmd) et clic.",
+  "pw_str_pesi": "Sondages : poids du vote par rôle",
+  "pw_str_pesi_aiuto": "Ce que vaut le vote de qui a le rôle, de 1 à {massimo}.",
+  "pw_str_peso": "Poids",
+  "pw_str_colore": "Couleur par défaut des embeds",
+  "pw_str_colore_aiuto": "Couleur (vide : celle de Discord)"
 }

@@ -9560,5 +9560,14 @@
   "pw_tkpan_nega": "거부",
   "pw_tkpan_togli": "규칙 제거",
   "pw_tkpan_regola_ruolo": "규칙 역할",
-  "pw_tkpan_regola": "규칙"
+  "pw_tkpan_regola": "규칙",
+  "pw_str_titolo": "도구",
+  "pw_str_titolo_guild_name": "{guild_name} 도구",
+  "pw_str_blocco": "락다운: 채널 그룹",
+  "pw_str_blocco_aiuto": "«그룹: 예» 로 함께 잠기는 채널 (최대 {massimo}). Ctrl(또는 Cmd)+클릭으로 여러 개 선택.",
+  "pw_str_pesi": "투표: 역할별 표 가중치",
+  "pw_str_pesi_aiuto": "역할 보유자의 표 가치 (1~{massimo}).",
+  "pw_str_peso": "가중치",
+  "pw_str_colore": "embed 기본 색",
+  "pw_str_colore_aiuto": "색 (비우면 Discord 기본)"
 }

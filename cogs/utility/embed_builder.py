@@ -23,6 +23,7 @@ from discord.ext import commands
 from core.bounded_cache import BoundedCache
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.database import db
+from core import strumenti_servizio
 from core.leveling_logic import colore_valido
 from core.embed_builder_logic import (
     utente_puo_scrivere,
@@ -46,7 +47,7 @@ from core.embed_builder_logic import (
 )
 from cogs.utility.embed_avanzati import contenuto_messaggio
 from core.repositories.embed_bottoni_repo import embed_bottoni_repo
-from core.i18n import lingua_interazione, t, testo_per
+from core.i18n import ErroreTesto, lingua_interazione, t, testo_per
 from core.testo_con_chiave import TestoConChiave, in_lingua
 from core.lista_limiti_logic import righe_entro_limite
 from core.nome_logic import normalizza_nome
@@ -393,11 +394,11 @@ class EmbedBuilderCog(CogConGruppi, commands.Cog):
     async def colore_predefinito(self, interaction: discord.Interaction, colore: app_commands.Range[str, 4, 7] | None = None) -> None:
         if not await self._pronto(interaction):
             return
-        scelto = colore_valido(colore) if colore else None
-        if colore and scelto is None:
-            await interaction.response.send_message(await testo_per(interaction, "embedbuilder_colore_non_valido"), ephemeral=True)
+        try:
+            await strumenti_servizio.imposta_colore_embed(interaction.guild.id, colore)
+        except ErroreTesto as errore:
+            await interaction.response.send_message(errore.testo(await lingua_interazione(interaction)), ephemeral=True)
             return
-        await saved_embed_repo.imposta_colore(interaction.guild.id, scelto)
         await interaction.response.send_message(await testo_per(interaction, "embedbuilder_colore_salvato"), ephemeral=True)
 
     @comando_di_gruppo("admin-messaggi", nome="elenco", descrizione="Mostra gli embed salvati.", sottogruppo=SOTTOGRUPPI["admin-messaggi embed"])
