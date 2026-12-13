@@ -29,6 +29,10 @@
 #define IYAC_PCI_NONE             0xFFFFFFFFul
 #define IYAC_SMI_EN_OFFSET        0x30u
 #define IYAC_SMI_STS_OFFSET       0x34u
+#define IYAC_ACPI_SIG_FACP        0x50434146ul  /* "FACP" (FADT) in ordine di byte del firmware */
+#define IYAC_FADT_PM1A_EVT_BLK    56u           /* ULONG: porta I/O del blocco PM1a */
+#define IYAC_FADT_MIN_BYTES       60u
+#define IYAC_FADT_MAX_BYTES       4096u
 #define IYAC_CPUID_VENDOR_INTEL   0x756E6547ul  /* "Genu" */
 #define IYAC_CPUID_VENDOR_AMD     0x68747541ul  /* "Auth" */
 
@@ -136,6 +140,34 @@ IyacIsIntelFunction(_In_ ULONG Device, _In_ ULONG Function)
     return IyacPciRead(Device, Function, 0, &vendor, sizeof(vendor)) && vendor == IYAC_PCI_VENDOR_INTEL;
 }
 
+/* PM1a_EVT_BLK dalla FADT (tabella ACPI «FACP»). Falso se la tabella manca o non è sensata: allora le porte non si toccano. */
+static BOOLEAN
+IyacFadtPm1aEvt(_Out_ ULONG *Block)
+{
+    PVOID buffer;
+    ULONG needed = 0;
+    ULONG got = 0;
+    NTSTATUS status;
+    BOOLEAN ok = FALSE;
+
+    *Block = 0;
+    status = AuxKlibGetSystemFirmwareTable(0x41435049UL, IYAC_ACPI_SIG_FACP, NULL, 0, &needed);
+    if (status != STATUS_BUFFER_TOO_SMALL || needed < IYAC_FADT_MIN_BYTES || needed > IYAC_FADT_MAX_BYTES) {
+        return FALSE;
+    }
+    buffer = ExAllocatePool2(POOL_FLAG_PAGED, needed, IYAC_POOL_TAG);
+    if (buffer == NULL) {
+        return FALSE;
+    }
+    status = AuxKlibGetSystemFirmwareTable(0x41435049UL, IYAC_ACPI_SIG_FACP, buffer, needed, &got);
+    if (NT_SUCCESS(status) && got >= IYAC_FADT_MIN_BYTES && got <= needed) {
+        RtlCopyMemory(Block, (PUCHAR)buffer + IYAC_FADT_PM1A_EVT_BLK, sizeof(ULONG));
+        ok = TRUE;
+    }
+    ExFreePoolWithTag(buffer, IYAC_POOL_TAG);
+    return ok;
+}
+
 /* Registri del chipset Intel: SMRAMC e TSEG del host bridge, BIOS_CNTL, base ACPI e SMI_EN. */
 static VOID
 IyacReadIntelChipset(_Inout_ IYAC_SMM_OUT *Out)
@@ -164,8 +196,11 @@ IyacReadIntelChipset(_Inout_ IYAC_SMM_OUT *Out)
         }
         if (IyacPciRead(31, 0, 0x40, &dword, 4) && (dword & 1u) != 0 && IyacPciRead(31, 0, 0x44, &byte, 1) && (byte & 0x80u) != 0) {
             ULONG base = dword & 0xFF80u;
-            if (base >= 0x100u && base <= 0xFF00u) {
+            ULONG fadt = 0;
+            /* Le porte si leggono solo se la FADT conferma la base: mai su porte a caso. */
+            if (base >= 0x100u && base <= 0xFF00u && IyacFadtPm1aEvt(&fadt) && fadt == base) {
                 Out->PmBase = base;
+                Out->Flags |= IYAC_SMM_ACPI_BASE_FADT;
                 /* Lettura di due registri dello spazio ACPI: SMI_EN e SMI_STS. Nessuna scrittura. */
                 Out->SmiEn = READ_PORT_ULONG((PULONG)(ULONG_PTR)(base + IYAC_SMI_EN_OFFSET));
                 Out->SmiSts = READ_PORT_ULONG((PULONG)(ULONG_PTR)(base + IYAC_SMI_STS_OFFSET));

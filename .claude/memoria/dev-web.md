@@ -14,9 +14,10 @@ Previsione: voci 1-5 in questo giro. SDK in `/home/user/android-sdk` (cmdline-to
 ## AC4 (#179, ramo `feat/ac-residui`, copia `/home/user/wt-ac4`, solo `ac_driver/`)
 Previsione: voci 4, 2, 3 in questo giro (1 PCIe solo se resta tempo).
 - Voce 4 fatta: `rapporto.c` `IyacVariante` (SHA di iyac.sys + servizio), test `test_ac_variante.py`, VERIFICA_SICUREZZA §10.1.
+- Voce 2 (parte): SMI_EN letto solo se PMBASE == FADT.PM1a_EVT_BLK (`IyacFadtPm1aEvt`, flag `IYAC_SMM_ACPI_BASE_FADT`, `smm.base_acpi_confermata`); `smbios_analisi.c` (tipo 0 puro) e `firmware.bios` nel rapporto. Test `test_ac_firmware_residui.py`. Il server non conosce ancora i campi nuovi (`bios`, `variante` è già nella spec): `base_acpi_confermata` e `bios` verranno scartati finché `core/ac_rapporto_logic.py` non li elenca (fuori da ac_driver).
 
 ## In corso
-AC4: prossima voce 2 (SMI_EN solo con base ACPI confermata da FADT, poi seconda sorgente di tempo, APERF/MPERF, SMBIOS tipo 0...), poi 3, poi 1.
+AC4: restano della voce 2: seconda sorgente di tempo (PM timer/HPET), APERF/MPERF, quote TPM e log TCG (TBS), FLOCKDN/PR0-4, registri SMI FCH AMD, legacy 0x60/0x64. Poi voce 3 (tasto overlay Discord, PrintWindow/DWM) e voce 1 (PCIe).
 AN1: voci 1-5 fatte e pubblicate. Prossimo passo: prova su un telefono vero (VERIFICA_LIVE AND-*), chiave di rilascio vera, pubblicare l'APK dal sito (rotta di download come `/scarica/desktop`), dopo il merge `lintDebug` se Maven risponde, smoke da fare (`tests/test_desktop_android.py` e i test Desktop). Se l'owner vuole l'icona vera: `ic_sigillo.xml` è provvisoria.
 AC1 (`.claude/schede/AC1_driver_servizio.md`): 5 voci su 5 fatte e pubblicate. Prossimo passo: client della pipe `iyokai-ac` nel Desktop (`desktop/iyokai_desktop/ac_avvio.py`: AVVIO apri/chiudi, RIAVVIO ora/attesa/rimanda, SONDE accendi, GIOCO <pid>, RAPPORTO) con avviso «Riavvia ora»/5 minuti; poi le prove su Windows (VERIFICA_SICUREZZA 9.1-9.5) e lo smoke da fare.
 Ogni voce: codice C + test statici in `ac_driver/tests` + sezione in `docs/VERIFICA_SICUREZZA.md` §9 + riga in `PROGETTO.md` + commit + `git push -u origin feat/ac-disegno-2`.

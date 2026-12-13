@@ -240,3 +240,11 @@ valore «letto» ma impossibile è un problema da aprire con il suo test.
 - [ ] Il rapporto ha `driver.variante` di 64 cifre esadecimali; cambiando un byte di `System32\drivers\iyac.sys` o del
       file del servizio la variante cambia; senza uno dei due file è `null`.
 - [ ] Registrata la variante con `aggiungi_variante` nel torneo, il rapporto è accettato; con un'altra variante il server risponde 409.
+
+### 10.2 Firmware e SMM: SMI_EN con la base confermata, BIOS dal tipo 0 (D187)
+
+- [ ] Su Intel il rapporto ha `smm.base_acpi_confermata` vero e `smi_en` letto; con `pm_base` diverso da `PM1a_EVT_BLK` della FADT
+      (controllare con `acpidump`) `smi_en` è `null` e nessuna porta è stata letta (provare con un debugger/ETW sulle IN del driver).
+- [ ] Su un PC senza tabella FACP leggibile o su AMD nessuna schermata blu, `smi_en` `null`.
+- [ ] `firmware.bios` ha produttore, versione e data uguali a `wmic bios get manufacturer,smbiosbiosversion,releasedate`; testi senza
+      caratteri di controllo, lunghi al massimo 63.

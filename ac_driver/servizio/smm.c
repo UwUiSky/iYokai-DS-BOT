@@ -719,6 +719,7 @@ static void IyacScriviContatori(IYAC_JSON *j, const char **segnali, int *n, int 
     IyacJsonKey(j, "bios_cntl"); if (reg.biosCntlLetto) IyacJsonUInt(j, reg.biosCntl); else IyacJsonNull(j);
     IyacJsonKey(j, "smi_en"); if (reg.smiEnLetto) IyacJsonUInt(j, reg.smiEn); else IyacJsonNull(j);
     IyacJsonKey(j, "pm_base"); IyacJsonUInt(j, ultimo.PmBase);
+    IyacJsonKey(j, "base_acpi_confermata"); IyacJsonBool(j, (ultimo.Flags & IYAC_SMM_ACPI_BASE_FADT) != 0);
     IyacJsonKey(j, "protezioni");
     IyacJsonRaw(j, "[");
     for (bit = 1; bit != 0 && bit <= IYAC_SMM_P_SMI_USB_LEGACY; bit <<= 1) {

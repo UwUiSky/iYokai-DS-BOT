@@ -354,6 +354,7 @@ typedef struct _IYAC_PROBE_OUT {
 #define IYAC_SMM_PERFCTR_BUSY     0x0020u  /* AMD: contatore già usato da altri, non toccato */
 #define IYAC_SMM_PCI_VALID        0x0040u  /* host bridge e LPC letti (Intel) */
 #define IYAC_SMM_SMI_EN_VALID     0x0080u  /* SMI_EN letto dallo spazio ACPI */
+#define IYAC_SMM_ACPI_BASE_FADT   0x0100u  /* la base ACPI del chipset coincide con PM1a_EVT_BLK della FADT: solo allora si leggono le porte */
 
 /* Bit di IYAC_SMM_OUT.MsrValid: un bit per MSR letto davvero. */
 #define IYAC_SMM_MSR_BOOTGUARD    0x0001u  /* 0x13A */

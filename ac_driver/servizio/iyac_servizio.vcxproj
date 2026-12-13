@@ -79,6 +79,7 @@
     <ClCompile Include="smm_analisi.c" />
     <ClCompile Include="overlay.c" />
     <ClCompile Include="overlay_analisi.c" />
+    <ClCompile Include="smbios_analisi.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="iyac_servizio.h" />

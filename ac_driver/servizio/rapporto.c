@@ -6,6 +6,7 @@
  * Funzioni coperte: SPEC D.18, D165.
  */
 #include "iyac_servizio.h"
+#include "smbios_analisi.h"
 
 /* Opzioni CODEINTEGRITY_OPTION_* (valori pubblici di Windows). */
 #define IYAC_CI_TESTSIGN        0x00000002u
@@ -331,6 +332,30 @@ static BOOL IyacSmbiosUtente(BYTE digest[32])
     return ok;
 }
 
+/* BIOS dalla struttura SMBIOS tipo 0 (testi ripuliti): serve a confrontarlo con l'elenco dei BIOS noti per scheda. */
+static void IyacScriviBios(IYAC_JSON *j)
+{
+    UINT size = GetSystemFirmwareTable('RSMB', 0, NULL, 0);
+    BYTE *buffer;
+    IYAC_SMBIOS_BIOS bios;
+    BOOL ok = FALSE;
+
+    IyacJsonKey(j, "bios");
+    if (size > 8 && size <= 8u * 1024u * 1024u && (buffer = (BYTE *)HeapAlloc(GetProcessHeap(), 0, size)) != NULL) {
+        ok = GetSystemFirmwareTable('RSMB', 0, buffer, size) == size && IyacSmbiosTipo0(buffer + 8, size - 8, &bios);
+        HeapFree(GetProcessHeap(), 0, buffer);
+    }
+    if (!ok) {
+        IyacJsonNull(j);
+        return;
+    }
+    IyacJsonRaw(j, "{");
+    IyacJsonKey(j, "produttore"); IyacJsonStr(j, bios.produttore, IYAC_SMBIOS_TESTO_MAX);
+    IyacJsonKey(j, "versione"); IyacJsonStr(j, bios.versione, IYAC_SMBIOS_TESTO_MAX);
+    IyacJsonKey(j, "data"); IyacJsonStr(j, bios.data, IYAC_SMBIOS_TESTO_MAX);
+    IyacJsonRaw(j, "}");
+}
+
 static void IyacScriviFirmware(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *global)
 {
     IYAC_FIRMWARE_OUT *fw = (IYAC_FIRMWARE_OUT *)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(IYAC_FIRMWARE_OUT));
@@ -361,6 +386,7 @@ static void IyacScriviFirmware(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *globa
     } else {
         IyacJsonNull(j);
     }
+    IyacScriviBios(j);
     IyacJsonKey(j, "dmar"); IyacJsonBool(j, (fw->Flags & IYAC_FW_DMAR_PRESENT) != 0);
     IyacJsonKey(j, "dmar_flag"); IyacJsonUInt(j, fw->DmarFlags);
     IyacJsonKey(j, "ivrs"); IyacJsonBool(j, (fw->Flags & IYAC_FW_IVRS_PRESENT) != 0);
