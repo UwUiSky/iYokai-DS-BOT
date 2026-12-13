@@ -74,10 +74,10 @@ ESCLUSE_DI_STATO = frozenset({
     "music_cartella_repo.imposta_dettagli",
 })
 
-# `verify_condividi_nome`: D143 l'ha eliminata, ma la chiave è ancora nello schema (si toglie da qui quando esce dallo schema).
 KNOWN_SENZA_PANNELLO_CHIAVI = frozenset({
-    "verify_condividi_nome",
 })
+# Chiavi dismesse: restano nello schema (i vecchi valori salvati si leggono ancora) ma non vanno nel pannello. Elenco esplicito, non cricchetto.
+ESCLUSE_DISMESSE = {"verify_condividi_nome": "D143: gli altri server non si nominano più"}
 # Funzioni `imposta_*` senza rotta, che scrivono solo chiavi già nelle schede: funzione -> una di quelle chiavi.
 FUNZIONI_CHE_SCRIVONO_CHIAVI_COPERTE = {
     "account_rubato_opzioni.imposta_minuti": "account_rubato_minuti_uguali",
@@ -197,7 +197,7 @@ def test_ogni_chiave_dei_server_ha_il_pannello_o_sta_nel_cricchetto():
     pannello = _nomi_raggiunti_dal_pannello()
     senza = {
         k for k in SETTINGS_SCHEMA
-        if k not in _chiavi_delle_schede() and k not in CHIAVI_SOLO_PROPRIETARIO and k not in CHIAVI_INTERNE
+        if k not in _chiavi_delle_schede() and k not in CHIAVI_SOLO_PROPRIETARIO and k not in CHIAVI_INTERNE and k not in ESCLUSE_DISMESSE
         and not (k in CHIAVI_DI_UNA_PAGINA_PROPRIA and CHIAVI_DI_UNA_PAGINA_PROPRIA[k] in pannello)
     }
     assert senza == KNOWN_SENZA_PANNELLO_CHIAVI, (

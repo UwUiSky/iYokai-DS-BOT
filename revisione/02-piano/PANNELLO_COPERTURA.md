@@ -83,7 +83,6 @@ Pagina `/server/{id}/modulo/{nome}` (rotta `salva_impostazione`), funzione `core
 
 ### 4.1 Chiavi dei server senza pannello
 
-- `verify_condividi_nome`
 
 ### 4.2 Funzioni `imposta_*` senza rotta
 
@@ -146,6 +145,10 @@ Di stato: riferimenti o passaggi di stato su una cosa precisa (id del messaggio 
 - `reputazione_repo.imposta_punti`
 - `sondaggi_nativi_repo.imposta_messaggio`
 - `sondaggi_repo.imposta_messaggio`
+
+Dismesse: la chiave resta nello schema (i vecchi valori si leggono ancora) ma non va nel pannello.
+
+- `verify_condividi_nome` — D143: gli altri server non si nominano più
 
 ## 5. Cosa il pannello non farà mai (di proposito)
 
