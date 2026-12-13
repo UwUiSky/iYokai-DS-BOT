@@ -51,6 +51,7 @@ _SPEC = {
         "dmar": "b", "dmar_flag": "u", "ivrs": "b", "ivrs_info": "u", "acpi_totale": "u",
         "acpi": ("l", 64, {"firma": "s4", "lunghezza": "u", "sha256": "?h", "doppia": "b"}),
         "bios": ("?", {"produttore": "?s64", "versione": "?s64", "data": "?s16"}),  # SMBIOS tipo 0
+        "tpm_presente": "?b", "log_tcg_lunghezza": "?u", "log_tcg_sha256": "?h",  # log TCG letto con TBS (nessuna quota)
     }),
     "pci": ("l", 256, {"bus": "u", "dispositivo": "u", "funzione": "u", "ven": "u", "dev": "u", "sub_ven": "u",
                        "sub_dev": "u", "classe": "u", "rev": "u", "driver": "b", "problema": "?u", "hwid": "s200",
@@ -58,12 +59,19 @@ _SPEC = {
     "pci_totale": "u", "pci_letto": "b",
     "pcie": ("l", 128, {"bus": "u", "dispositivo": "u", "funzione": "u", "tipo_porta": "u", "velocita": "u",
                         "velocita_max": "u", "larghezza": "u", "larghezza_max": "u", "spazio_esteso": "b",
-                        "capacita_estese": ("l", 64, "u"), "funzione_windows": "s20", "segnali": _SEGNALI}),
+                        "capacita_estese": ("l", 64, "u"), "funzione_windows": "s20", "segnali": _SEGNALI,
+                        "vpd": "?b", "rom_registro": "?u", "rom_abilitata": "?b", "sriov": "?b", "sriov_acceso": "?b", "sriov_totali": "?u",
+                        "sriov_attivi": "?u", "sriov_id_vf": "?u", "firma_capacita": "?u", "compatibile_xilinx7": "?b", "aer_porta": "?u"}),
     "sonde_accese": "b",
+    # Le domande a tempi casuali sulle funzioni senza driver: vere e false, con quante hanno avuto una risposta che non doveva esserci.
+    "sonde_casuali": ("?", {"domande": "u", "vere": "u", "false": "u", "diverse_da_prima": "u", "false_con_risposta": "u"}),
     "sonde": ("l", 128, {"bus": "u", "dispositivo": "u", "funzione": "u", "eseguita": "b", "flag": "u", "bar_letti": "u",
                          "latenza": ("l", 3, "u"), "bar_parole": ("l", 6, ("l", 16, "u"))}),
     "smm": {
         "letto": "b", "fuori_torneo": "b", "base_acpi_confermata": "?b",
+        # Seconda sorgente di tempo: la soglia non c'è ancora (servono misure su Windows), il dato si registra e basta.
+        "tempo_secondario": ("?", {"timer_acpi": "b", "pmt_ticks": "?u", "tsc_ticks": "?u", "finestra_us": "u", "aperf": "?u", "mperf": "?u",
+                                   "kbc_0x64": "?u"}),
         "cpu": {"produttore": "s8", "famiglia": "u", "modello": "u", "hypervisor": "b", "core": "u"},
         "smi": {"contatore_valido": "b", "con_contatore_prestazioni": "b", "contatore_occupato": "b", "totale_viste": "u",
                 "media_al_secondo_x1000": "u", "massimo_al_secondo_x1000": "u", "deviazione_x1000": "u",
@@ -85,9 +93,11 @@ _SPEC = {
         "letto": "b", "fuori_torneo": "b", "dati_letti": "b", "dati_sha256": "?h", "righe_scartate": "u", "gioco_pid": "u",
         "gioco_con_finestra": "b", "giri": "u", "scansioni": "u", "scansioni_fallite": "u", "oggetti_non_apribili": "u",
         "pipe_presenti": "u", "finestre_scartate": "u",
+        # Le impostazioni dell'overlay di Discord sul PC: `voci` sono coppie chiave/valore già ripulite dal servizio (testi corti).
+        "cliente": ("?", {"letto": "b", "overlay_spento": "?b", "voci": ("l", 8, {"chiave": "s48", "valore": "s48"})}),
         "finestre": ("l", 64, {"pid": "u", "exe": "s64", "classe": "s64", "affinita": "u", "copertura_percento": "u",
                                "esclusa_dalla_cattura": "b", "trasparente": "b", "in_primo_piano": "b",
-                               "programma_noto": "b", "viste": "u", "primo_ms": "u", "ultimo_ms": "u"}),
+                               "programma_noto": "b", "cattura": "?u", "viste": "u", "primo_ms": "u", "ultimo_ms": "u"}),
         "oggetti": ("l", 64, {"overlay": "s64", "oggetto": "s64", "tipo": "u", "apribile": "b",
                               "proprietari": ("l", 16, {"pid": "u", "exe": "s64", "estraneo": "b"})}),
     },

@@ -229,3 +229,70 @@ def test_i_testi_del_bios_hanno_un_tetto():
     ris = R.leggi_rapporto(r)
     bios = ris.dati["firmware"]["bios"]
     assert len(bios["produttore"]) <= 64 and len(bios["versione"]) <= 64 and len(bios["data"]) <= 16
+
+
+# ------------------------------------------------------------------ residui di AC4: PCIe, TPM, tempo secondario, overlay del cliente
+def _abi2_residui() -> dict:
+    r = _abi2()
+    r["firmware"].update(tpm_presente=True, log_tcg_lunghezza=2048, log_tcg_sha256=H)
+    r["pcie"][0].update(vpd=False, rom_registro=0, rom_abilitata=False, sriov=True, sriov_acceso=False, sriov_totali=8, sriov_attivi=0,
+                        sriov_id_vf=1, firma_capacita=2**32 - 1, compatibile_xilinx7=False, aer_porta=0)
+    r["sonde_casuali"] = {"domande": 12, "vere": 7, "false": 5, "diverse_da_prima": 0, "false_con_risposta": 0}
+    r["smm"]["tempo_secondario"] = {"timer_acpi": True, "pmt_ticks": 7159, "tsc_ticks": 2**63 + 5, "finestra_us": 2000, "aperf": 10, "mperf": 11,
+                                    "kbc_0x64": 28}
+    r["overlay"]["cliente"] = {"letto": True, "overlay_spento": False, "voci": [{"chiave": "overlayEnabled", "valore": "true"}]}
+    r["overlay"]["finestre"][0]["cattura"] = 2
+    return r
+
+
+def test_i_campi_nuovi_di_ac4_si_leggono_e_non_sono_scartati():
+    ris = R.leggi_rapporto(_abi2_residui())
+    d = ris.dati
+    assert ris.scartati == 0
+    assert d["firmware"]["tpm_presente"] is True and d["firmware"]["log_tcg_lunghezza"] == 2048 and d["firmware"]["log_tcg_sha256"] == H
+    assert d["pcie"][0]["sriov_totali"] == 8 and d["pcie"][0]["compatibile_xilinx7"] is False and d["pcie"][0]["aer_porta"] == 0
+    assert d["sonde_casuali"]["false"] == 5 and d["smm"]["tempo_secondario"]["tsc_ticks"] == 2**63 + 5
+    assert d["overlay"]["cliente"]["voci"][0] == {"chiave": "overlayEnabled", "valore": "true"} and d["overlay"]["finestre"][0]["cattura"] == 2
+
+
+def test_i_campi_nuovi_possono_essere_nulli_o_mancare():
+    r = _abi2_residui()
+    r["firmware"].update(tpm_presente=False, log_tcg_lunghezza=None, log_tcg_sha256=None)
+    r["smm"]["tempo_secondario"].update(pmt_ticks=None, tsc_ticks=None, aperf=None, mperf=None, kbc_0x64=None, timer_acpi=False)
+    r["overlay"]["cliente"].update(overlay_spento=None, voci=[])
+    r["overlay"]["finestre"][0]["cattura"] = None
+    del r["pcie"][0]["sriov_acceso"], r["pcie"][0]["sriov_totali"]  # il servizio li scrive solo con SR-IOV
+    assert R.leggi_rapporto(r).scartati == 0
+    assert R.leggi_rapporto(_abi2()).scartati == 0  # un servizio più vecchio non li manda
+
+
+@pytest.mark.parametrize("guasto", [
+    lambda r: r["firmware"].update(tpm_presente="si"),
+    lambda r: r["firmware"].update(log_tcg_sha256="12"),
+    lambda r: r["firmware"].update(log_tcg_lunghezza=-1),
+    lambda r: r["pcie"][0].update(sriov_totali=2**64),
+    lambda r: r["pcie"][0].update(aer_porta="x"),
+    lambda r: r["pcie"][0].update(sriov=1),
+    lambda r: r["sonde_casuali"].update(domande=-1),
+    lambda r: r.update(sonde_casuali=[]),
+    lambda r: r["smm"]["tempo_secondario"].update(timer_acpi="si"),
+    lambda r: r["smm"]["tempo_secondario"].update(finestra_us=None),
+    lambda r: r["smm"]["tempo_secondario"].update(tsc_ticks=2**64),
+    lambda r: r["overlay"]["cliente"].update(voci=[{"chiave": "a", "valore": "b"}] * 9),
+    lambda r: r["overlay"]["cliente"].update(overlay_spento="no"),
+    lambda r: r["overlay"]["finestre"][0].update(cattura="nera"),
+])
+def test_un_campo_nuovo_sbagliato_rifiuta_il_rapporto(guasto):
+    r = _abi2_residui()
+    guasto(r)
+    with pytest.raises(ErroreAC):
+        R.leggi_rapporto(r)
+
+
+def test_i_testi_delle_voci_dell_overlay_del_cliente_si_puliscono_e_si_tagliano():
+    r = _abi2_residui()
+    r["overlay"]["cliente"]["voci"] = [{"chiave": "k`​" + "x" * 500, "valore": "v" * 500}, {"chiave": "a", "valore": "b", "extra": 1}]
+    ris = R.leggi_rapporto(r)
+    voci = ris.dati["overlay"]["cliente"]["voci"]
+    assert len(voci[0]["chiave"]) <= 48 and len(voci[0]["valore"]) <= 48 and "`" not in voci[0]["chiave"] and "​" not in voci[0]["chiave"]
+    assert voci[1] == {"chiave": "a", "valore": "b"} and ris.scartati == 1

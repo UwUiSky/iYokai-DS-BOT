@@ -198,3 +198,26 @@ async def test_le_varianti_di_una_scheda_hanno_un_tetto(repo):  # noqa: F811
     assert await repo.impara_profilo(chiave, f"{0:064x}", {"n": 0}, 2, K.PROFILO_MAX_VARIANTI, K.PROFILO_MAX_RIGHE)  # una esistente cresce
     assert not await repo.impara_profilo(chiave, "ff" * 32, {"n": 99}, 1, K.PROFILO_MAX_VARIANTI, K.PROFILO_MAX_RIGHE)
     assert not await repo.impara_profilo("cd" * 32, "ee" * 32, {}, 1, 20, 1)  # tetto totale
+
+
+NUOVI_SEGNALI_AC4 = ("porta_aer_non_correggibile", "pcie_sriov_incoerente", "pcie_rom_abilitata", "pcie_identita_cambiata_nel_tempo",
+                     "pcie_domanda_falsa_con_risposta", "tpm_assente", "log_tcg_non_letto", "overlay_escluso_non_catturabile",
+                     "overlay_cliente_spento_ma_finestra_sul_gioco")
+
+
+def test_i_segnali_nuovi_di_ac4_pesano_poco_e_non_bastano_da_soli_per_un_avviso_alto():
+    for nome in NUOVI_SEGNALI_AC4:
+        peso, _ = K.SEGNALI[nome]
+        assert 1 <= peso < K.SOGLIA_ALTO, nome  # un solo segnale mai «alto»: decide una persona
+    r = _pulito()
+    r["segnali"] = ["tpm_assente", "log_tcg_non_letto"]
+    assert [s.nome for s in K.valuta(_leggi(r)).segnali] == ["log_tcg_non_letto", "tpm_assente"] and K.valuta(_leggi(r)).livello == "ok"
+    r["segnali"] = ["pcie_identita_cambiata_nel_tempo", "pcie_domanda_falsa_con_risposta"]  # il servizio li scrive tra i segnali globali
+    assert K.valuta(_leggi(r)).punteggio == 80 and K.valuta(_leggi(r)).livello == "alto"  # due segnali forti insieme: avviso alto (decide una persona)
+
+
+def test_la_misura_del_tempo_secondario_si_registra_senza_segnale():
+    assert not [n for n in K.SEGNALI if n != "smi_timer_software" and ("timer" in n or "tsc" in n or "aperf" in n or "kbc" in n)]
+    r = _pulito()
+    r["smm"]["tempo_secondario"] = {"timer_acpi": True, "pmt_ticks": 1, "tsc_ticks": 99999999, "finestra_us": 2000, "aperf": 1, "mperf": 9, "kbc_0x64": 255}
+    assert K.valuta(_leggi(r)).punteggio == K.valuta(_leggi(_pulito())).punteggio

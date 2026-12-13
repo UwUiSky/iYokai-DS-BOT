@@ -67,6 +67,11 @@ SEGNALI: dict[str, tuple[int, str]] = {
     "finestra_esclusa_dalla_cattura_sul_gioco": (35, "overlay"), "finestra_trasparente_sul_gioco_non_nota": (25, "overlay"),
     "overlay_sopra_non_nota": (25, "overlay"), "gioco_non_indicato": (5, "overlay"), "overlay_dati_assenti": (10, "overlay"),
     "overlay_handle_non_letti": (10, "overlay"), "overlay_non_letto": (15, "overlay"),
+    # residui AC4 (D187, D188, D190): pesi provvisori, solo avvisi per lo staff. Timer ACPI/TSC: nessun segnale finché non ci sono misure su Windows.
+    "porta_aer_non_correggibile": (10, "pci"), "pcie_sriov_incoerente": (30, "pci"), "pcie_rom_abilitata": (10, "pci"),
+    "pcie_identita_cambiata_nel_tempo": (40, "pci"), "pcie_domanda_falsa_con_risposta": (40, "pci"),
+    "tpm_assente": (5, "firmware"), "log_tcg_non_letto": (5, "firmware"),
+    "overlay_escluso_non_catturabile": (35, "overlay"), "overlay_cliente_spento_ma_finestra_sul_gioco": (30, "overlay"),
     # segnali che il server aggiunge da solo
     "rapporto_abi_vecchio": (10, "server"), "campi_sconosciuti": (5, "server"),
     "profilo_acpi_diverso": (30, "profilo"), "profilo_registri_diversi": (20, "profilo"),
