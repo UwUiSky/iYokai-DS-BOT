@@ -9659,5 +9659,12 @@
   "ac_consenso_ac_nota": "**本比赛要求使用 iYokai AC。** 同意即同时同意反作弊程序。须在开始({inizio})前 {minuti} 分钟内同意:未同意者将连同队伍一起退出比赛。",
   "ac_esclusione_motivo_manomissione": "试图篡改反作弊程序",
   "ac_copia_staff_titolo": "发现 AC 文件副本(比赛 {torneo})",
-  "ac_copia_staff_corpo": "清理后在 <@{utente}> ({utente}) 的电脑上发现 {n} 份 AC 文件副本。不作排除,由工作人员决定。"
+  "ac_copia_staff_corpo": "清理后在 <@{utente}> ({utente}) 的电脑上发现 {n} 份 AC 文件副本。不作排除,由工作人员决定。",
+  "ac_sessione_non_valida": "会话数据无效。",
+  "ac_sessione_assente": "该录制会话不存在。",
+  "ac_sessione_chiusa": "本比赛的录制会话已关闭。",
+  "ac_sessione_ordine": "会话片段不是预期的:缺少前一个片段。",
+  "ac_sessione_catena": "该片段与已收到的片段无法衔接:链不匹配。",
+  "ac_sessione_firma": "片段签名无效。",
+  "ac_sessione_tetto": "会话录制已达到比赛的空间上限。"
 }

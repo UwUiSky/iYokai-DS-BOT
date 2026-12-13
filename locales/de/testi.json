@@ -9659,5 +9659,12 @@
   "ac_consenso_ac_nota": "**Dieses Turnier verlangt iYokai AC.** Mit deiner Zustimmung willigst du auch in den Anti-Cheat ein. Du musst spätestens {minuti} Minuten vor dem Beginn ({inizio}) zustimmen: Wer nicht zugestimmt hat, scheidet mit seinem Team aus.",
   "ac_esclusione_motivo_manomissione": "versuchte Manipulation des Anti-Cheats",
   "ac_copia_staff_titolo": "Kopie der AC-Dateien gefunden (Turnier {torneo})",
-  "ac_copia_staff_corpo": "Auf dem PC von <@{utente}> ({utente}) wurden nach der Bereinigung {n} Kopien der AC-Dateien gefunden. Kein Ausschluss: das Team entscheidet."
+  "ac_copia_staff_corpo": "Auf dem PC von <@{utente}> ({utente}) wurden nach der Bereinigung {n} Kopien der AC-Dateien gefunden. Kein Ausschluss: das Team entscheidet.",
+  "ac_sessione_non_valida": "Ungültige Sitzungsdaten.",
+  "ac_sessione_assente": "Diese Aufzeichnungssitzung gibt es nicht.",
+  "ac_sessione_chiusa": "Die Aufzeichnungssitzung dieses Turniers ist beendet.",
+  "ac_sessione_ordine": "Das Teilstück der Sitzung ist nicht das erwartete: ein früheres fehlt.",
+  "ac_sessione_catena": "Das Teilstück passt nicht zu den bereits empfangenen: die Kette stimmt nicht.",
+  "ac_sessione_firma": "Die Signatur des Teilstücks ist ungültig.",
+  "ac_sessione_tetto": "Die Sitzungsaufzeichnung hat das Speicherlimit des Turniers erreicht."
 }

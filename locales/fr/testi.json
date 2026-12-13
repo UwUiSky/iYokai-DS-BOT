@@ -9659,5 +9659,12 @@
   "ac_consenso_ac_nota": "**Ce tournoi exige iYokai AC.** En acceptant, tu consens aussi à l'anticheat. Tu dois accepter au plus tard {minuti} minutes avant le début ({inizio}) : celui qui n'a pas accepté quitte le tournoi avec son équipe.",
   "ac_esclusione_motivo_manomissione": "tentative de falsification de l'anticheat",
   "ac_copia_staff_titolo": "Copie des fichiers de l'AC trouvée (tournoi {torneo})",
-  "ac_copia_staff_corpo": "Sur le PC de <@{utente}> ({utente}), {n} copies des fichiers de l'AC ont été trouvées après le nettoyage. Aucune exclusion : le staff décide."
+  "ac_copia_staff_corpo": "Sur le PC de <@{utente}> ({utente}), {n} copies des fichiers de l'AC ont été trouvées après le nettoyage. Aucune exclusion : le staff décide.",
+  "ac_sessione_non_valida": "Données de session non valides.",
+  "ac_sessione_assente": "Cette session d'enregistrement n'existe pas.",
+  "ac_sessione_chiusa": "La session d'enregistrement de ce tournoi est fermée.",
+  "ac_sessione_ordine": "Le morceau de la session n'est pas celui attendu : un précédent manque.",
+  "ac_sessione_catena": "Le morceau ne se rattache pas à ceux déjà reçus : la chaîne ne correspond pas.",
+  "ac_sessione_firma": "La signature du morceau n'est pas valide.",
+  "ac_sessione_tetto": "L'enregistrement de la session a atteint la limite d'espace du tournoi."
 }

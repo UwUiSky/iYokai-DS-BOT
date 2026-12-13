@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 from aiohttp import web
 
 from core import ac_registrazioni_servizio as registrazioni
+from core import tornei_sessione_api as sessione_api
 from core import ac_dettagli_servizio as dettagli
 from core import ac_rischio_logic as rischio
 from core import ac_spazio_servizio as spazio
@@ -468,6 +469,8 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
     app.router.add_get("/api/ac/classifica/{torneo}", protetta(classifica))
     app.router.add_get("/api/ac/match/{match}", protetta(match_dettagli))
     app.router.add_get("/api/ac/classifica/{torneo}/diretta", protetta(diretta))
+    sessione_api.registra(app, bot=bot, protetta=protetta, chiave_utente=chiave_utente, corpo_json=corpo_json, json_ris=json_ris, errore=errore,
+                          ip=ip, limite=LimiteFrequenza, url_pannello=url_pannello)  # registrazione cifrata dell'intera sessione (D197)
     app.router.add_post("/api/ac/consenso", protetta(consenso))
     app.router.add_delete("/api/ac/consenso/{torneo}", protetta(revoca))
     app.router.add_post("/api/ac/verdetto", protetta(verdetto))

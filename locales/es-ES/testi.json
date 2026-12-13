@@ -9659,5 +9659,12 @@
   "ac_consenso_ac_nota": "**Este torneo requiere iYokai AC.** Al aceptar también das tu consentimiento al anticheat. Debes aceptar hasta {minuti} minutos antes del inicio ({inizio}): quien no haya aceptado sale del torneo con su equipo.",
   "ac_esclusione_motivo_manomissione": "intento de manipular el anticheat",
   "ac_copia_staff_titolo": "Copia de los archivos del AC encontrada (torneo {torneo})",
-  "ac_copia_staff_corpo": "En el PC de <@{utente}> ({utente}) se encontraron {n} copias de los archivos del AC tras la limpieza. Sin exclusión: decide el staff."
+  "ac_copia_staff_corpo": "En el PC de <@{utente}> ({utente}) se encontraron {n} copias de los archivos del AC tras la limpieza. Sin exclusión: decide el staff.",
+  "ac_sessione_non_valida": "Datos de la sesión no válidos.",
+  "ac_sessione_assente": "Esta sesión de grabación no existe.",
+  "ac_sessione_chiusa": "La sesión de grabación de este torneo está cerrada.",
+  "ac_sessione_ordine": "La pieza de la sesión no es la esperada: falta una anterior.",
+  "ac_sessione_catena": "La pieza no encaja con las ya recibidas: la cadena no coincide.",
+  "ac_sessione_firma": "La firma de la pieza no es válida.",
+  "ac_sessione_tetto": "La grabación de la sesión alcanzó el límite de espacio del torneo."
 }

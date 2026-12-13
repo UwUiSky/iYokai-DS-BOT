@@ -9659,5 +9659,12 @@
   "ac_consenso_ac_nota": "**이 대회는 iYokai AC가 필수입니다.** 동의하면 안티치트에도 동의한 것으로 처리됩니다. 시작({inizio}) {minuti}분 전까지 동의해야 하며, 동의하지 않으면 팀과 함께 대회에서 제외됩니다.",
   "ac_esclusione_motivo_manomissione": "안티치트 조작 시도",
   "ac_copia_staff_titolo": "AC 파일 사본 발견 (대회 {torneo})",
-  "ac_copia_staff_corpo": "<@{utente}> ({utente})의 PC에서 정리 후 AC 파일 사본 {n}개가 발견되었습니다. 제외는 없으며 운영진이 결정합니다."
+  "ac_copia_staff_corpo": "<@{utente}> ({utente})의 PC에서 정리 후 AC 파일 사본 {n}개가 발견되었습니다. 제외는 없으며 운영진이 결정합니다.",
+  "ac_sessione_non_valida": "세션 데이터가 올바르지 않습니다.",
+  "ac_sessione_assente": "이 녹화 세션이 없습니다.",
+  "ac_sessione_chiusa": "이 대회의 녹화 세션이 종료되었습니다.",
+  "ac_sessione_ordine": "세션 조각이 예상과 다릅니다. 이전 조각이 없습니다.",
+  "ac_sessione_catena": "이 조각이 이미 받은 조각과 이어지지 않습니다. 체인이 맞지 않습니다.",
+  "ac_sessione_firma": "조각 서명이 올바르지 않습니다.",
+  "ac_sessione_tetto": "세션 녹화가 대회 저장 공간 한도에 도달했습니다."
 }

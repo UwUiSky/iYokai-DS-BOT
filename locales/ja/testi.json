@@ -9659,5 +9659,12 @@
   "ac_consenso_ac_nota": "**この大会では iYokai AC が必須です。** 同意するとアンチチートにも同意したことになります。開始({inizio})の{minuti}分前までに同意してください。同意していない人はチームごと大会から除外されます。",
   "ac_esclusione_motivo_manomissione": "アンチチートの改ざん未遂",
   "ac_copia_staff_titolo": "AC ファイルのコピーを発見(大会 {torneo})",
-  "ac_copia_staff_corpo": "<@{utente}> ({utente}) の PC で、クリーンアップ後に AC ファイルのコピーが {n} 件見つかりました。除外はせず、スタッフが判断します。"
+  "ac_copia_staff_corpo": "<@{utente}> ({utente}) の PC で、クリーンアップ後に AC ファイルのコピーが {n} 件見つかりました。除外はせず、スタッフが判断します。",
+  "ac_sessione_non_valida": "セッションのデータが正しくありません。",
+  "ac_sessione_assente": "この録画セッションは存在しません。",
+  "ac_sessione_chiusa": "この大会の録画セッションは終了しています。",
+  "ac_sessione_ordine": "セッションのパートが想定と異なります。前のパートが足りません。",
+  "ac_sessione_catena": "このパートは受信済みのものとつながりません。チェーンが一致しません。",
+  "ac_sessione_firma": "パートの署名が無効です。",
+  "ac_sessione_tetto": "セッションの録画が大会の容量上限に達しました。"
 }

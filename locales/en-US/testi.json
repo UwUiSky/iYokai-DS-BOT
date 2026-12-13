@@ -9659,5 +9659,12 @@
   "ac_consenso_ac_nota": "**This tournament requires iYokai AC.** By accepting you also consent to the anti-cheat. You must accept within {minuti} minutes before the start ({inizio}): anyone who has not accepted leaves the tournament with their team.",
   "ac_esclusione_motivo_manomissione": "attempted tampering with the anti-cheat",
   "ac_copia_staff_titolo": "Copy of the AC files found (tournament {torneo})",
-  "ac_copia_staff_corpo": "{n} copies of the AC files were found on the PC of <@{utente}> ({utente}) after cleanup. No removal: the staff decides."
+  "ac_copia_staff_corpo": "{n} copies of the AC files were found on the PC of <@{utente}> ({utente}) after cleanup. No removal: the staff decides.",
+  "ac_sessione_non_valida": "Invalid session data.",
+  "ac_sessione_assente": "This recording session does not exist.",
+  "ac_sessione_chiusa": "The recording session of this tournament is closed.",
+  "ac_sessione_ordine": "The session piece is not the expected one: an earlier one is missing.",
+  "ac_sessione_catena": "The piece does not link to those already received: the chain does not match.",
+  "ac_sessione_firma": "The piece signature is not valid.",
+  "ac_sessione_tetto": "The session recording has reached the tournament's space limit."
 }

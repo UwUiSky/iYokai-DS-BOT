@@ -20,6 +20,7 @@ from discord.ext import commands
 from core import iyokai_ac_logic as logica
 from core import ac_registrazioni_servizio as registrazioni
 from core import ac_spazio_servizio as spazio_servizio
+from core import tornei_sessione_servizio as sessione_servizio
 from core import iyokai_ac_servizio as servizio
 from core import tornei_flusso_logic as flusso_logica
 from core import tornei_flusso_servizio as flusso
@@ -244,6 +245,8 @@ class TorneiCog(CogConGruppi, commands.Cog):
     async def _pulizia(self) -> None:
         """Alla fine della finestra di revisione di un torneo chiuso si cancellano i pezzi dallo spazio del server (o dal nostro disco)."""
         await spazio_servizio.pulisci_oggetti()  # gli errori li conta e li scrive il giro
+        await sessione_servizio.chiudi_sessioni_dei_tornei_finiti()  # D197: sessioni intere, finestra di revisione
+        await sessione_servizio.pulisci()
 
     @_pulizia.before_loop
     async def _prima_pulizia(self) -> None:

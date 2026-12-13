@@ -9659,5 +9659,12 @@
   "ac_consenso_ac_nota": "**Questo torneo richiede iYokai AC.** Accettando dai anche il consenso all'anticheat. Devi accettare entro {minuti} minuti prima dell'inizio ({inizio}): chi non ha accettato esce dal torneo con la sua squadra.",
   "ac_esclusione_motivo_manomissione": "tentata manomissione dell'anticheat",
   "ac_copia_staff_titolo": "Copia dei file dell'AC trovata (torneo {torneo})",
-  "ac_copia_staff_corpo": "Sul PC di <@{utente}> ({utente}) sono state trovate {n} copie dei file dell'AC dopo la pulizia. Nessuna esclusione: decide lo staff."
+  "ac_copia_staff_corpo": "Sul PC di <@{utente}> ({utente}) sono state trovate {n} copie dei file dell'AC dopo la pulizia. Nessuna esclusione: decide lo staff.",
+  "ac_sessione_non_valida": "Dati della sessione non validi.",
+  "ac_sessione_assente": "Questa sessione di registrazione non esiste.",
+  "ac_sessione_chiusa": "La sessione di registrazione di questo torneo è chiusa.",
+  "ac_sessione_ordine": "Il pezzo della sessione non è quello atteso: manca uno precedente.",
+  "ac_sessione_catena": "Il pezzo non si aggancia a quelli già ricevuti: la catena non torna.",
+  "ac_sessione_firma": "La firma del pezzo non è valida.",
+  "ac_sessione_tetto": "La registrazione della sessione ha raggiunto il limite di spazio del torneo."
 }
