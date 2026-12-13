@@ -24,6 +24,8 @@ async def ac(mondo, monkeypatch):
     for nome, valore in AMB.items():
         monkeypatch.setenv(nome, valore)
     monkeypatch.setattr(S, "repo", repo)
+    monkeypatch.setattr(S.build, "repo", repo)
+    monkeypatch.setattr(S.controllo, "repo", repo)
     monkeypatch.setattr(api_ac, "repo", repo)
     monkeypatch.setattr(api_ac.registrazioni, "repo", repo)
     monkeypatch.setattr(api_ac.spazio, "repo", repo)

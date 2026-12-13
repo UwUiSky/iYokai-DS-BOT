@@ -12,10 +12,11 @@ Decidono i moderatori del torneo, guardando il rapporto.
 | Pezzo | Dove | Cosa fa |
 |---|---|---|
 | Driver `iyac.sys` (KMDF, C) | `driver/` | Legge in sola lettura: dispositivi PCI, stato delle protezioni, tabelle firmware, moduli del kernel. Protegge il SOLO processo del servizio. |
-| Aiutante `iyac_aiutante.exe` (C) | `servizio/aiutante/` | Lanciato dal servizio nella sessione dell'utente attivo (la sessione 0 non vede il desktop): finestre sopra il gioco, cattura di prova, impostazioni del client dell'utente. Scrive una struttura fissa su stdout, il servizio ne controlla la forma. |
+| Inventario delle finestre (Python, dentro `iYokai.exe`) | `desktop/iyokai_desktop/ac_overlay.py`, `ac_finestre.py` | D197: niente più aiutante. Il Desktop, nella sessione dell'utente (la sessione 0 non vede il desktop), guarda le finestre sopra il gioco, la cattura di prova e le impostazioni del client e manda la struttura fissa con `OVERLAY`; il servizio ne controlla la forma (`IyacAiutanteConvalida`). Segnale debole (D164). |
 | Servizio `iyac_servizio.exe` (C) | `servizio/` | Avvia e ferma il driver, confronta i dati con l'elenco firmato, scrive e firma il rapporto, lo dà al Desktop su una pipe. |
 | Contratto | `include/iyac_ioctl.h` | Codici IOCTL e strutture, uguali per driver e servizio. |
-| Strumenti | `strumenti/` | Installazione, elenco firmato (`elenco.py`), verifica del rapporto lato server (`verifica_rapporto.py`). |
+| Strumenti | `strumenti/` | Installazione e pulizia (`installa.ps1`, `disinstalla.ps1`), elenco firmato (`elenco.py`), verifica del rapporto (`verifica_rapporto.py`), costruzione per torneo e giocatore (`costruisci.py`), riserva del driver (`riserva_driver.py`), avviso contro il reverse (`avviso.py`, testo in `docs/AVVISO_REVERSE.md`). |
+| Build per torneo (D197) | `servizio/iyac_build.h`, `include/iyac_lotto.h` | Nel repository a zero (sviluppo). Il driver viene da una **riserva globale di varianti attestate** (lotti mensili, una a caso a ogni download, ritiro immediato); il servizio si ricostruisce a ogni download con il segreto della build e si ricambia ogni 4 ore (D187). |
 | Workflow | `.github/workflows/ac-driver-windows.yml` | Compila su `windows-latest`, analisi statica, test, artefatti **non firmati**. |
 
 ### Perché il servizio è in C
@@ -57,10 +58,11 @@ chiari.
 - Finché `StartType` è 0, a fine sessione il servizio **non ferma** il driver. Dopo `AVVIO chiudi` alla sessione
   successiva lo ferma come sempre.
 - Riavvio: `RIAVVIO ora` (avviso di 10 secondi), `RIAVVIO attesa` (conto alla rovescia di 5 minuti),
-  `RIAVVIO rimanda` (annulla il conto e ne fa partire un altro di 5 minuti, **una volta sola**: il conto dei rinvii
-  è nel registro e lo tiene il servizio, non il Desktop). Mai forzato (`bForceAppsClosed = FALSE`): chi ha lavoro
-  non salvato viene avvisato dai programmi; il giocatore può annullare con `shutdown /a`. Il comando vale solo con
-  il torneo aperto.
+  `RIAVVIO rimanda [N]` (annulla il conto e ne fa partire un altro di N secondi, 30-300, predefinito 5 minuti, **una volta
+  sola**: il conto dei rinvii è nel registro e lo tiene il servizio, non il Desktop). Il comando vale solo con il torneo aperto.
+- **A T-5 (D197) `RIAVVIO forzato`**: dopo l'avviso chiaro del Desktop, un minuto di avviso di Windows e poi
+  `bForceAppsClosed = TRUE` (i programmi si chiudono, il lavoro non salvato si perde). Un solo rinvio, che resta forzato.
+  Se il driver è già partito con Windows risponde `0x20000003` (riavvio non necessario): mai un riavvio inutile.
 - Il rapporto ha la sezione `copertura`: `torneo_aperto`, `tipo_avvio`, `caricato_dopo_secondi`
   (`GET_BOOTINFO`), `partito_con_windows` (tipo 0 **e** caricato nei primi 90 secondi), `riavvio_necessario`,
   `rinvii`. Segnale `copertura_avvio_assente` con torneo aperto e driver non partito con Windows: il server non
@@ -242,16 +244,44 @@ utente: se le due impronte differiscono qualcuno sta falsando una delle due vist
 | `STATO` | JSON con stato, secondi attivi e rimasti, stato dell'elenco, chiave nel TPM sì/no |
 | `ELENCO\n<file>` | JSON `{"elenco":"ok"}` o il motivo del rifiuto |
 | `RAPPORTO <nonce>` | 4 righe: rapporto JSON, `FIRMA <128 hex>`, `CHIAVE <128 hex>`, `FORNITORE tpm\|software` |
+| `AVVIO apri\|chiudi`, `GIOCO <pid>`, `SONDE accendi\|spegni` | vedi §2.1 e §3.8 |
+| `RIAVVIO ora\|attesa\|forzato\|rimanda [N]` | JSON `riavvio` con codice e copertura (§2.1) |
+| `SESSIONE <torneo> <sfida>` | `{sessione, chiave, fornitore, build, firma_build}`: chiave del torneo nuova, sfida del server firmata col segreto della build |
+| `DOMANDA <torneo> <sfida>` | `{domanda, firma}`: domanda a sorpresa del server (D187) firmata col segreto della build |
+| `OVERLAY <struttura fissa>` | `{overlay: ok\|rifiutato}`: inventario delle finestre mandato dal Desktop |
+| `PULIZIA <nonce>[\n<sha256>]…` | rapporto finale firmato con la sezione `pulizia` (o una riga JSON non firmata senza chiave), poi via tutto (§4.6) |
 | `FINE` | `OK`, poi la sessione si chiude |
 
 Il nonce è di 64 caratteri esadecimali minuscoli e lo sceglie il server: impedisce di rimandare un rapporto vecchio.
 
 ### 4.3 Firma del rapporto
 
-Chiave ECDSA P-256 della macchina, non esportabile, nel **TPM** (Microsoft Platform Crypto Provider) se c'è,
-altrimenti nel provider software di Windows. Al primo uso il server registra la chiave pubblica del PC
-(fiducia al primo uso). La firma dimostra che il rapporto viene da quella installazione e non è stato cambiato
+D197: niente più chiave fissa del PC né fiducia al primo uso. A ogni `SESSIONE` nasce una **chiave del torneo** ECDSA P-256
+effimera (senza nome: mai su disco), nel **TPM** (Microsoft Platform Crypto Provider) se c'è, altrimenti in memoria nel provider
+software. Il servizio firma la sfida del server con il **segreto della build** (chiave ECDSA mascherata in `iyac_build.h`, diversa
+per ogni torneo e giocatore); il server registra la chiave del torneo solo se quella firma vale con la chiave pubblica della build
+che ha dato a quel giocatore per quel torneo (`POST /api/ac/sessione`). La chiave muore alla `PULIZIA` o al riavvio del servizio
+(allora si registra di nuovo). La vecchia chiave fissa `iYokaiAC-firma-rapporti` si cancella all'avvio. La firma dimostra che il rapporto viene da quella installazione e non è stato cambiato
 per strada; **non** dimostra che il PC è pulito (vedi MINACCE.md).
+
+### 4.3.1 Manomissione e copie (D197)
+
+Il server separa gli esiti (`core/ac_controllo.py`). L'esclusione parte **solo per una manomissione certa**; un guasto normale non
+esclude mai nessuno. **Manomissione** (`esito_manomissione`): impronta di una build di un altro torneo o di un altro giocatore, impronta
+sconosciuta (file alterato), firma non valida (anche quella di una domanda a sorpresa). Esclude giocatore e squadra dal torneo con il
+motivo fisso «tentata manomissione dell'anticheat» (non è un ban; gancio `al_manomissione`). **Copia trovata** (`copia_trovata`): copie
+dei file dell'AC trovate dalla pulizia: solo un avviso allo staff. **Segnale allo staff** (`segnala_staff`, gancio `al_segnale`):
+build della stessa persona e dello stesso torneo superata dal ricambio (`ac_build_scaduta`, segnale ogni 5 volte) e risposte tardive
+(con quante e quando). Nessuna esclusione.
+
+### 4.3.2 Ricambio e domande a sorpresa (D187)
+
+Dopo ogni `SESSIONE` il server mette in coda la build successiva con lo stesso driver; il Desktop la scarica e la installa entro 4 ore
+(`rinnova_tra`), poi rifà `SESSIONE`. Oltre 5 ore i rapporti della build vecchia si rifiutano (`ac_build_scaduta`). Ogni 2-6 minuti a caso
+il server manda una domanda (`GET /api/ac/domanda`), il servizio la firma col segreto della build (`DOMANDA`), il server misura il tempo:
+firma sbagliata = manomissione; oltre 20 secondi = tardiva: segnale allo staff con quante e quando (rete persa, PC sospeso, lag),
+mai esclusione. Nella finestra del ricambio (build nuova scaricata, sessione non ancora rifatta) i rapporti della build in uso valgono;
+dopo la nuova `SESSIONE` un rapporto della build vecchia dà `ac_build_scaduta`, non manomissione.
 
 ### 4.4 Elenco firmato
 
@@ -280,6 +310,18 @@ percorsi hanno il nome dell'utente nascosto (`\Users\nome\` diventa `\Users\*\`)
 `registro_non_attivo`, `registro_eventi_persi`, `registro_non_dall_avvio` (torneo aperto e primo evento oltre i
 90 secondi). Non ci sono ancora firma e impronta dei processi (D188 le prevede): vedi «Cosa manca».
 
+### 4.6 Pulizia totale (D197)
+
+`PULIZIA` a fine torneo: rapporto scritto prima (la variante si calcola sui file installati); driver tolto dall'avvio, fermato e
+cancellato (SCM); file installati cancellati; ricerca sui dischi fissi (`GetLogicalDriveStrings` + `DRIVE_FIXED`) di copie dei file
+per impronta (quelle mandate dal Desktop più le proprie) o per la sezione `.iyavv` dell'avviso nei PE fino a 64 MB, con un tetto di
+2 minuti, senza seguire giunzioni né link. Ogni file si controlla e si cancella con un solo handle (percorso finale uguale a quello
+visitato, niente reparse point: VERIFICA_SICUREZZA §11.2); le copie in uso vanno in `copie_non_tolte` (lo staff le vede), mai al
+riavvio: solo i file installati, in cartelle per amministratori, si programmano al riavvio. Nel rapporto
+`copie_trovate` con `\Users\*\` al posto del nome utente. Poi `HKLM\SOFTWARE\iYokai\AC`, vecchia chiave fissa e il proprio servizio
+(cancellato quando si ferma); il rapporto si firma con la chiave del torneo, che poi muore. Serve un riavvio. Il servizio non scrive log
+propri né eventi di Windows: non ce ne sono da togliere. `strumenti/disinstalla.ps1` fa lo stesso a mano.
+
 ## 5. Rapporto
 
 Campi principali: `versione`, `nonce`, `ora_unix`, `driver`, `sistema`, `integrita`, `firmware`, `pci`
@@ -302,7 +344,9 @@ msbuild driver\iyac_driver.vcxproj /p:Configuration=Release /p:Platform=x64
 msbuild servizio\iyac_servizio.vcxproj /p:Configuration=Release /p:Platform=x64
 ```
 
-Uscita in `ac_driver/out/Release/`. Il driver è linkato con `/INTEGRITYCHECK` (richiesto da
+Uscita in `ac_driver/out/Release/`. Per un torneo: `strumenti/costruisci.py prepara` (sorgenti rimescolati e `iyac_build.h`), MSBuild del
+solo servizio, `costruisci.py pacchetto` (zip con driver della riserva, servizio, dati, `AVVISO.txt`, `installa.ps1`; manifesto firmato
+dall'owner), poi `scripts/ac_costruttore.py registra` sul server. Lotti del driver: `strumenti/riserva_driver.py` (vedi FIRMA_DRIVER.md). Il driver è linkato con `/INTEGRITYCHECK` (richiesto da
 `ObRegisterCallbacks`): senza firma valida Windows non lo carica (vedi FIRMA_DRIVER.md).
 
 ## 7. Cosa manca (prossimi passi)
@@ -310,5 +354,6 @@ Uscita in `ac_driver/out/Release/`. Il driver è linkato con `/INTEGRITYCHECK` (
 - Modulo AC nel Desktop: fatto il client della pipe (`desktop/iyokai_desktop/ac_avvio.py`: AVVIO, RIAVVIO, SONDE, GIOCO, RAPPORTO e invio
   a `POST /api/ac/rapporto`); manca il collegamento alla pagina Tornei e l'invio dell'elenco firmato. Lato bot (AC2): campi del rapporto
   controllati, punteggio di rischio, avvisi, varianti per torneo; firma, chiave del PC e nonce del server verificati (AC3: `GET /api/ac/nonce`, `core/ac_firma_logic.py`); il campo `driver.variante` lo scrive il servizio (SHA-256 di iyac.sys e del servizio).
+- Costruttore automatico sul PC di costruzione (oggi i comandi si lanciano a mano: `ac_costruttore.py coda` → `costruisci.py`).
 - Database lato server delle impronte firmware per modello di scheda madre.
 - Prove nella VM e verifica di sicurezza esterna (VERIFICA_SICUREZZA.md) **prima** della firma di produzione.

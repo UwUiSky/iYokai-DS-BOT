@@ -19,7 +19,7 @@ def _corpo(nome: str) -> str:
 
 
 def test_la_variante_unisce_le_impronte_del_driver_e_del_servizio():
-    corpo = _corpo("static BOOL IyacVariante(")
+    corpo = _corpo("BOOL IyacVarianteCalcola(BYTE out[32])")
     assert "iyac.sys" in corpo and "GetModuleFileNameW" in corpo
     assert corpo.count("IyacSha256File(") == 2
     assert "IyacSha256(both, sizeof(both), out)" in corpo

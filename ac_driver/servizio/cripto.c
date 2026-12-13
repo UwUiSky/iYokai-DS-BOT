@@ -1,15 +1,17 @@
 /*
  * ac_driver/servizio/cripto.c
  * ===========================
- * Impronte SHA-256 (CNG) e firma ECDSA P-256 dei rapporti con una chiave della macchina non
- * esportabile: nel TPM se c'è (Microsoft Platform Crypto Provider), altrimenti nel provider software.
- * Funzioni coperte: SPEC D.18, D165.
+ * Impronte SHA-256 (CNG), firma ECDSA P-256 dei rapporti con la chiave del torneo (D197: nasce a ogni SESSIONE, effimera, nel TPM
+ * se c'è, altrimenti nel provider software, in memoria; mai su disco) e firma della sfida con il segreto della build.
+ * Funzioni coperte: SPEC D.18, D165, D197.
  *
- * La chiave non esce mai dal provider; nel rapporto va solo la parte pubblica.
+ * La parte privata non esce mai dal provider; nel rapporto va solo la parte pubblica.
  */
 #include "iyac_servizio.h"
 
-#define IYAC_KEY_NAME L"iYokaiAC-firma-rapporti"
+#include "iyac_build.h"
+
+#define IYAC_KEY_NAME_VECCHIA L"iYokaiAC-firma-rapporti"   /* chiave fissa dell'AC3: si cancella, non si usa più */
 
 BOOL IyacSha256(const void *data, size_t len, BYTE digest[32])
 {
@@ -36,26 +38,42 @@ static BOOL IyacFirmaEsportaPubblica(IYAC_FIRMA *f)
     return TRUE;
 }
 
-BOOL IyacFirmaApri(IYAC_FIRMA *f)
+/* La chiave della firma dei rapporti fissa dell'AC3 (fiducia al primo uso): D197 la toglie. Si cancella se c'è ancora. */
+void IyacFirmaCancellaVecchia(void)
 {
     static const LPCWSTR providers[2] = { MS_PLATFORM_CRYPTO_PROVIDER, MS_KEY_STORAGE_PROVIDER };
     int i;
 
-    ZeroMemory(f, sizeof(*f));
+    for (i = 0; i < 2; i++) {
+        NCRYPT_PROV_HANDLE provider = 0;
+        NCRYPT_KEY_HANDLE key = 0;
+        if (NCryptOpenStorageProvider(&provider, providers[i], 0) != ERROR_SUCCESS) continue;
+        if (NCryptOpenKey(provider, &key, IYAC_KEY_NAME_VECCHIA, 0, NCRYPT_MACHINE_KEY_FLAG | NCRYPT_SILENT_FLAG) == ERROR_SUCCESS) {
+            NCryptDeleteKey(key, NCRYPT_SILENT_FLAG);   /* libera anche l'handle */
+        }
+        NCryptFreeObject(provider);
+    }
+}
+
+/*
+ * La chiave del torneo (D197): nasce adesso, effimera (nessun nome: NCrypt non la salva), nel TPM se c'è, altrimenti nel provider
+ * software, in memoria. Muore con il processo o con IyacFirmaChiudi. Mai su disco, mai esportabile la parte privata.
+ */
+BOOL IyacFirmaNuova(IYAC_FIRMA *f)
+{
+    static const LPCWSTR providers[2] = { MS_PLATFORM_CRYPTO_PROVIDER, MS_KEY_STORAGE_PROVIDER };
+    int i;
+
+    IyacFirmaChiudi(f);
     for (i = 0; i < 2; i++) {
         SECURITY_STATUS st;
         if (NCryptOpenStorageProvider(&f->provider, providers[i], 0) != ERROR_SUCCESS) {
             f->provider = 0;
             continue;
         }
-        st = NCryptOpenKey(f->provider, &f->key, IYAC_KEY_NAME, 0, NCRYPT_MACHINE_KEY_FLAG | NCRYPT_SILENT_FLAG);
-        if (st == NTE_BAD_KEYSET) {
-            /* Prima volta: chiave nuova, persistente, non esportabile (nessuna export policy impostata). */
-            st = NCryptCreatePersistedKey(f->provider, &f->key, NCRYPT_ECDSA_P256_ALGORITHM, IYAC_KEY_NAME, 0,
-                                          NCRYPT_MACHINE_KEY_FLAG);
-            if (st == ERROR_SUCCESS) {
-                st = NCryptFinalizeKey(f->key, NCRYPT_SILENT_FLAG);
-            }
+        st = NCryptCreatePersistedKey(f->provider, &f->key, NCRYPT_ECDSA_P256_ALGORITHM, NULL, 0, 0);
+        if (st == ERROR_SUCCESS) {
+            st = NCryptFinalizeKey(f->key, NCRYPT_SILENT_FLAG);
         }
         if (st == ERROR_SUCCESS && IyacFirmaEsportaPubblica(f)) {
             f->tpm = (i == 0);
@@ -70,6 +88,44 @@ BOOL IyacFirmaApri(IYAC_FIRMA *f)
         f->provider = 0;
     }
     return FALSE;
+}
+
+/*
+ * Firma di `data` con il segreto della build (iyac_build.h): si toglie la maschera in un buffer sullo stack, si importa la chiave
+ * in CNG, si firma, si cancella tutto. FALSE se la build non ha un segreto (build di sviluppo).
+ */
+BOOL IyacBuildFirma(const BYTE *data, size_t len, BYTE signature[64])
+{
+    BYTE blob[sizeof(BCRYPT_ECCKEY_BLOB) + 96];
+    BCRYPT_ECCKEY_BLOB *header = (BCRYPT_ECCKEY_BLOB *)blob;
+    BCRYPT_KEY_HANDLE key = NULL;
+    BCRYPT_ALG_HANDLE alg = NULL;
+    BYTE digest[32];
+    BYTE tutto = 0;
+    ULONG written = 0;
+    BOOL ok = FALSE;
+    size_t i;
+
+    ZeroMemory(signature, 64);
+    for (i = 0; i < 96; i++) {
+        blob[sizeof(BCRYPT_ECCKEY_BLOB) + i] = (BYTE)(IyacBuildSegreto[i] ^ IyacBuildMaschera[i]);
+        tutto |= blob[sizeof(BCRYPT_ECCKEY_BLOB) + i];
+    }
+    if (tutto == 0 || !IyacSha256(data, len, digest)) {
+        SecureZeroMemory(blob, sizeof(blob));
+        return FALSE;
+    }
+    header->dwMagic = BCRYPT_ECDSA_PRIVATE_P256_MAGIC;
+    header->cbKey = 32;
+    if (BCRYPT_SUCCESS(BCryptOpenAlgorithmProvider(&alg, BCRYPT_ECDSA_P256_ALGORITHM, NULL, 0))) {
+        if (BCRYPT_SUCCESS(BCryptImportKeyPair(alg, NULL, BCRYPT_ECCPRIVATE_BLOB, &key, blob, sizeof(blob), 0))) {
+            ok = BCRYPT_SUCCESS(BCryptSignHash(key, NULL, digest, sizeof(digest), signature, 64, &written, 0)) && written == 64;
+            BCryptDestroyKey(key);
+        }
+        BCryptCloseAlgorithmProvider(alg, 0);
+    }
+    SecureZeroMemory(blob, sizeof(blob));
+    return ok;
 }
 
 BOOL IyacFirmaFirma(IYAC_FIRMA *f, const BYTE *data, size_t len, BYTE signature[64])
