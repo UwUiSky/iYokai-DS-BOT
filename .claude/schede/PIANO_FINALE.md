@@ -83,3 +83,11 @@ all'ultima riga di `.claude/memoria/orchestratore.md`. Le decisioni sono in `rev
 - **VO3** (#142, dev-ai, wt-vo3, DB iyokai_wvo3, migr. 1085): passo 2 (saluto nei ticket) e passo 5 (voce nei canali vocali via Lavalink).
 - **WP2** (#91, dev-web, wt-wp2, DB iyokai_wwp2, migr. 1086): caricamento sicuro comune delle immagini, immagine del menu dei ruoli.
 - Poi: giro mirato sul blocco unito, caccia ai bug sulle aree, rapporto di prontezza per l'owner.
+
+## Giro 7 (partito il 14/12 sera, risposte dell'owner al rapporto di prontezza)
+- **VO4** (#142, D203, dev-musica, wt-vo4, DB iyokai_wvo4, migr. 1086): annuncio vocale in coda in tutti i player, non saltabile tranne piani a pagamento.
+- **AC7** (#179, D205, wt-ac7, DB iyokai_wac7, migr. 1087): TPM quote con nonce, tipo di TPM (fTPM/discreto di serie/esterno/virtuale), HWID cambiati vs reinstallazione pulita.
+- **L4** (#180, dev-core, wt-l4, DB iyokai_wl4): residui delle lingue (madrelingua dopo, la fa fare l'owner).
+- Dopo: **NS2** (#94, D204): verifica dell'età con servizi gratuiti, interfaccia unica. Migr. 1088.
+- Suite completa su main e5c16c9e in wt-suite (DB iyokai_wsuite), 4 parti in scratchpad/suite.
+- .env per il server preparato (scratchpad/env_server, mandato all'owner). Corretta la porta del voto (8425).
