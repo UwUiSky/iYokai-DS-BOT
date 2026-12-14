@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import re
 import secrets
-import shutil
 import sys
 from pathlib import Path
 
@@ -28,6 +27,7 @@ def _errore():
 SDDL_SICURO = "O:BAD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)"
 _SID_AMMESSI = {"SY", "BA", "S-1-5-18", "S-1-5-32-544"}
 _ACE = re.compile(r"\(([^()]*)\)")
+FILE_ATTRIBUTE_REPARSE_POINT = 0x400
 
 
 def sddl_sicuro(sddl: str) -> bool:
@@ -96,12 +96,37 @@ class ApiWindows:
             self.kernel.LocalFree(sd)
 
     def leggi_sddl(self, percorso: Path) -> str:
-        sd, testo = self.c.c_void_p(), self.c.c_wchar_p()
-        # OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION, SE_FILE_OBJECT
-        if self.advapi.GetNamedSecurityInfoW(str(percorso), 1, 0x1 | 0x4, None, None, None, None, self.c.byref(sd)) != 0:
+        """
+        Proprietario e DACL letti da un handle aperto SENZA seguire i collegamenti (FILE_FLAG_OPEN_REPARSE_POINT): se il livello è una giunzione o un
+        link simbolico (reparse point) ci si ferma (`cartella_non_sicura`). Attributi e DACL vengono dallo stesso handle: niente scambio in mezzo.
+        """
+        c, w = self.c, self.w
+
+        class INFO(c.Structure):
+            _fields_ = [("attributi", w.DWORD), ("creazione", w.DWORD * 2), ("accesso", w.DWORD * 2), ("scrittura", w.DWORD * 2),
+                        ("serie", w.DWORD), ("alto", w.DWORD), ("basso", w.DWORD), ("link", w.DWORD), ("indice_alto", w.DWORD), ("indice_basso", w.DWORD)]
+
+        self.kernel.CreateFileW.restype = c.c_void_p
+        self.kernel.CreateFileW.argtypes = [w.LPCWSTR, w.DWORD, w.DWORD, c.c_void_p, w.DWORD, w.DWORD, c.c_void_p]
+        self.kernel.CloseHandle.argtypes = [c.c_void_p]
+        self.kernel.GetFileInformationByHandle.argtypes = [c.c_void_p, c.POINTER(INFO)]
+        self.advapi.GetSecurityInfo.argtypes = [c.c_void_p, w.DWORD, w.DWORD, c.c_void_p, c.c_void_p, c.c_void_p, c.c_void_p, c.POINTER(c.c_void_p)]
+        # READ_CONTROL | FILE_READ_ATTRIBUTES; condivisione piena; OPEN_EXISTING; BACKUP_SEMANTICS | OPEN_REPARSE_POINT
+        handle = self.kernel.CreateFileW(str(percorso), 0x20000 | 0x80, 7, None, 3, 0x02000000 | 0x00200000, None)
+        if handle in (None, c.c_void_p(-1).value):
             raise _errore()
+        sd, testo = c.c_void_p(), c.c_wchar_p()
         try:
-            if not self.advapi.ConvertSecurityDescriptorToStringSecurityDescriptorW(sd, 1, 0x1 | 0x4, self.c.byref(testo), None):
+            info = INFO()
+            if not self.kernel.GetFileInformationByHandle(handle, c.byref(info)) or info.attributi & FILE_ATTRIBUTE_REPARSE_POINT:
+                raise _errore()
+            # OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION, SE_FILE_OBJECT
+            if self.advapi.GetSecurityInfo(handle, 1, 0x1 | 0x4, None, None, None, None, c.byref(sd)) != 0:
+                raise _errore()
+        finally:
+            self.kernel.CloseHandle(handle)
+        try:
+            if not self.advapi.ConvertSecurityDescriptorToStringSecurityDescriptorW(sd, 1, 0x1 | 0x4, c.byref(testo), None):
                 raise _errore()
             valore = testo.value
             self.kernel.LocalFree(testo)
@@ -145,18 +170,33 @@ def crea_cartella_di_lavoro(nome: str, api=None) -> Path:
 
 
 def togli_lavoro(lavoro: Path) -> None:
-    """Cancella una cartella di lavoro creata da `crea_cartella_di_lavoro` (dopo l'installazione, riuscita o no). Non alza errori."""
-    shutil.rmtree(lavoro, ignore_errors=True)
+    """Cancella una cartella di lavoro creata da `crea_cartella_di_lavoro` (dopo l'installazione, riuscita o no), senza seguire collegamenti. Non alza errori."""
+    from .vecchia_installazione import togli_albero
+
+    try:
+        togli_albero(lavoro)
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def togli_cartelle_di_lavoro(api=None) -> None:
-    """Alla pulizia finale e dopo l'installazione: via pacchetto e copia di ffmpeg. Non alza errori."""
+    """
+    Alla pulizia finale e dopo l'installazione: via pacchetto e copia di ffmpeg. Prima si rileggono tutti i livelli (nessun collegamento, proprietario e
+    DACL giusti): se uno non torna non si cancella niente. Non alza errori.
+    """
     if not sys.platform.startswith("win") and api is None:
         return
     try:
+        from .vecchia_installazione import togli_albero
+
         api = api or ApiWindows()
+        radice = radice_ac(api)
         for nome in ("pacchetto", "ffmpeg"):
-            shutil.rmtree(api.programdata() / "iYokai" / "AC" / nome, ignore_errors=True)
+            cartella = radice / nome
+            if not cartella.exists():
+                continue
+            if sddl_sicuro(api.leggi_sddl(cartella)):
+                togli_albero(cartella)
     except Exception:  # noqa: BLE001 - non deve mai fermare la pulizia
         pass
 

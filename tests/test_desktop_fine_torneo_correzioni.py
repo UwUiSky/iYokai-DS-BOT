@@ -88,3 +88,70 @@ def test_nessun_percorso_dell_utente_nella_registrazione_elevata():
 
     testo = (Path(__file__).resolve().parents[1] / "desktop" / "iyokai_desktop" / "tornei.py").read_text(encoding="utf-8")
     assert testo.count("clip_base_buffer()") == 1  # solo dentro `_base_sessioni`
+
+
+# ---------------------------------------------------------------- cartelle sicure: collegamenti e cancellazione (voce 7)
+def _api_su_disco(base, sddl_di=None):
+    from pathlib import Path as P
+
+    from desktop.iyokai_desktop import cartella_sicura as C
+
+    class Api:
+        def programdata(self):
+            return base
+
+        def system32(self):
+            return P("C:/Windows/System32")
+
+        def crea(self, percorso, sddl):
+            percorso.mkdir()
+
+        def leggi_sddl(self, percorso):
+            return (sddl_di or {}).get(percorso, C.SDDL_SICURO)
+
+    return Api()
+
+
+def test_la_lettura_dei_permessi_non_segue_i_collegamenti():
+    from pathlib import Path
+
+    testo = (Path(__file__).resolve().parents[1] / "desktop" / "iyokai_desktop" / "cartella_sicura.py").read_text(encoding="utf-8")
+    corpo = testo.split("def leggi_sddl", 1)[1].split("def _assicura", 1)[0]
+    assert "0x00200000" in corpo and "FILE_ATTRIBUTE_REPARSE_POINT" in corpo and "GetSecurityInfo" in corpo
+    assert "GetNamedSecurityInfoW" not in corpo  # quella segue il percorso
+
+
+def test_non_si_cancella_se_un_livello_non_e_sicuro(tmp_path):
+    from desktop.iyokai_desktop import cartella_sicura as C
+
+    ac = tmp_path / "iYokai" / "AC"
+    (ac / "pacchetto" / "x").mkdir(parents=True)
+    (ac / "pacchetto" / "x" / "f.bin").write_text("1")
+    api = _api_su_disco(tmp_path, {ac: "O:BUD:(A;;FA;;;WD)"})   # la cartella AC è di tutti
+    C.togli_cartelle_di_lavoro(api)
+    assert (ac / "pacchetto" / "x" / "f.bin").exists()
+
+
+def test_se_tutto_e_sicuro_si_cancella(tmp_path):
+    from desktop.iyokai_desktop import cartella_sicura as C
+
+    ac = tmp_path / "iYokai" / "AC"
+    (ac / "ffmpeg").mkdir(parents=True)
+    (ac / "ffmpeg" / "ffmpeg.exe").write_text("1")
+    C.togli_cartelle_di_lavoro(_api_su_disco(tmp_path))
+    assert not (ac / "ffmpeg").exists()
+
+
+def test_cancellando_un_collegamento_il_contenuto_dell_utente_resta(tmp_path):
+    import os
+
+    from desktop.iyokai_desktop import cartella_sicura as C
+
+    utente = tmp_path / "utente"
+    utente.mkdir()
+    (utente / "prezioso.txt").write_text("1")
+    ac = tmp_path / "iYokai" / "AC"
+    (ac / "pacchetto").mkdir(parents=True)
+    os.symlink(utente, ac / "pacchetto" / "giunzione", target_is_directory=True)
+    C.togli_cartelle_di_lavoro(_api_su_disco(tmp_path))
+    assert (utente / "prezioso.txt").exists() and not (ac / "pacchetto").exists()
