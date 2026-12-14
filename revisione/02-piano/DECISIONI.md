@@ -2494,3 +2494,13 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
   «altro_torneo» resta una manomissione certa.
 - **Registrazioni**: i file si cancellano anche quando il torneo sparisce con i dati del server; un torneo mai chiuso dallo staff
   si chiude da solo dopo la fine prevista più 24 ore (o inizio più 48 ore), così `scade_il` non resta vuoto per sempre.
+
+## D200 — Clip e impostazioni in modalità torneo (completa D197, D198; applica D18), 14/12/2026, scelta consigliata
+- **Clip da elevati**: in modalità torneo le clip restano accese (l'owner le vuole: «modalità torneo, overlay, capture»). Buffer e
+  clip salvate vanno in `%ProgramData%\iYokai\AC\clip\<SID>`, creata con la DACL già dentro: SYSTEM e Administrators controllo
+  completo, l'utente interattivo lettura e cancellazione (niente scrittura: così nessun suo programma prepara collegamenti dove
+  scrive il processo elevato). Il programma in modalità normale le vede nella galleria, le condivide e, se la persona vuole, le
+  sposta nella sua cartella Video (lo spostamento lo fa il programma NON elevato).
+- **Impostazioni cambiate da elevati** (lingua, tema, altro fuori dal flusso): non si perdono in silenzio. Si salvano come «da
+  applicare» nella cartella sicura dei dati elevati (sola lettura per l'utente) e le applica il programma normale al primo avvio
+  dopo il torneo; la GUI lo dice («Le impostazioni cambiate durante il torneo si salvano alla fine»).
