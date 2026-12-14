@@ -98,7 +98,7 @@ async def avvia(user_id: int, dati: object) -> dict:
     """`{torneo}` -> `{sessione, chiave, ultimo_numero, ultima_catena}`. Se la sessione c'è già (dopo il riavvio del PC) riprende, con la stessa chiave."""
     torneo_id = _intero(dati, "torneo", 1)
     torneo = await _torneo_del_giocatore(user_id, torneo_id)
-    if torneo["stato"] != "aperto" or not torneo["ac_richiesto"]:
+    if torneo["stato"] != "aperto" or not torneo["ac_richiesto"] or await repo.piattaforma_di(torneo_id, user_id) != "pc":   # D202: solo PC
         raise ErroreAC("ac_sessione_chiusa")
     await _consenso(user_id, torneo)
     riga = await sessioni.sessione(torneo_id, user_id)

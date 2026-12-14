@@ -163,8 +163,10 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
                 "id": riga["id"], "nome": riga["nome"], "gioco": riga["gioco"], "regole": riga["regole"],
                 "consenso": {m: await servizio.stato_consenso(utente, riga, m) for m in logica.MODULI}, "match_attivo": attivi.get(riga["id"]),
                 "dichiarazione": servizio.dichiarazione(riga), "microfono": riga["microfono"], "revisione_giorni": riga["revisione_giorni"],
-                **flusso_logica.campi_flusso(riga),
+                **flusso_logica.campi_flusso(riga), "piattaforma": riga["piattaforma"],
             })
+            if riga["piattaforma"] != "pc":   # D202: senza AC per chi non gioca da PC: il Desktop non chiede consenso né pacchetto
+                elenco[-1].update({"ac_richiesto": False, "riavvio_alle": None, "consenso_entro": None})
         esclusi = [{"torneo": r["torneo_id"], "nome": r["nome"], "motivo": r["motivo"], "con_la_squadra": r["squadra_di"] is not None}
                    for r in await repo.esclusioni_persona(utente)]
         chiusi = [{"id": r["id"], "nome": r["nome"], "chiuso_il": r["chiuso_il"].isoformat()} for r in await repo.tornei_chiusi_persona(utente)]

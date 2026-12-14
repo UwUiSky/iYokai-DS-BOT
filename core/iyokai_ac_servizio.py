@@ -30,6 +30,7 @@ from core import ac_rischio_logic as rischio
 from core import ac_varianti_logic as varianti
 from core import iyokai_ac_logic as logica
 from core import tornei_flusso_logic as flusso_logica
+from core import tornei_piattaforme_logic as piattaforme_logica
 from core.ac_rapporto_logic import MAX_BYTE_RAPPORTO, variante_del_rapporto
 from core.iyokai_ac_logic import ErroreAC
 from core.repositories.tornei_repo import tornei_repo as repo
@@ -142,24 +143,27 @@ async def imposta_stato(torneo_id: int, guild_id: int, stato: str):
     return await repo.torneo(torneo_id)
 
 
-async def iscrivi(torneo_id: int, guild_id: int, user_id: int, ora=None) -> bool:
+async def iscrivi(torneo_id: int, guild_id: int, user_id: int, ora=None, piattaforma: str | None = None) -> bool:
+    """`piattaforma`: quella dichiarata (D202); se il torneo ne ammette una sola si può non dirla. Solo chi gioca da PC passa dai controlli dell'AC."""
     riga = await torneo_del_server(torneo_id, guild_id)
+    scelta = piattaforme_logica.scegli(piattaforma, list(riga["piattaforme_ammesse"]))
     if riga["stato"] != "aperto":
         raise ErroreAC("ac_torneo_non_aperto")
     if await repo.e_escluso(torneo_id, user_id):
         raise ErroreAC("ac_escluso")
     if await repo.conta_iscritti(torneo_id) >= logica.MAX_ISCRITTI:
         raise ErroreAC("ac_torneo_pieno")
-    await _controlla_iscrizione_ac(riga, user_id, ora)
-    return await repo.iscrivi(torneo_id, user_id)
+    await _controlla_iscrizione_ac(riga, user_id, ora, scelta)
+    return await repo.iscrivi(torneo_id, user_id, scelta)
 
 
-async def _controlla_iscrizione_ac(torneo, user_id: int, ora=None) -> None:
+async def _controlla_iscrizione_ac(torneo, user_id: int, ora=None, piattaforma: str = "pc") -> None:
     """
     Tornei con l'AC (D199): dopo il giro T-10 si entra solo con il consenso all'anticheat già dato (`ac_iscrizione_senza_consenso`); un PC ha un
     solo servizio, quindi niente due tornei con l'AC sovrapposti (`ac_torneo_sovrapposto`). Chi è già iscritto non cambia nulla.
+    D202: chi non gioca da PC non ha l'AC, quindi nessuno di questi controlli.
     """
-    if not torneo["ac_richiesto"] or torneo["inizio_previsto"] is None or await repo.e_iscritto(torneo["id"], user_id):
+    if not piattaforme_logica.usa_anticheat(piattaforma) or not torneo["ac_richiesto"] or torneo["inizio_previsto"] is None or await repo.e_iscritto(torneo["id"], user_id):
         return
     ora = ora or datetime.now(timezone.utc)
     if torneo["consenso_controllato_il"] is not None or ora >= flusso_logica.scadenza_consenso(torneo["inizio_previsto"]):
@@ -179,11 +183,12 @@ async def _controlla_sovrapposti(torneo, user_id: int) -> None:
         raise ErroreAC("ac_torneo_sovrapposto", torneo=str(altri[0]["nome"])[:80])
 
 
-async def ammetti_ritardatario(torneo_id: int, guild_id: int, user_id: int, staff_id: int, *, e_staff: bool) -> dict:
+async def ammetti_ritardatario(torneo_id: int, guild_id: int, user_id: int, staff_id: int, *, e_staff: bool, piattaforma: str | None = None) -> dict:
     """
     D201: lo staff del torneo iscrive a mano chi è arrivato dopo il giro T-10 (comando e pannello usano questa, D16). Salta il consenso già dato, ma
     non i tornei sovrapposti. Solo a torneo aperto con l'AC. La persona non esce da sola: deve comunque accettare l'anticheat e scaricarlo; lo staff
     la vede «AC non pronto» finché non lo fa. Chi e quando resta nello storico. `e_staff` lo dice chi chiama (permesso Gestisci server o admin del pannello).
+    `piattaforma` (D202): quella della persona, fra le ammesse dal torneo; un ammesso non-PC non ha l'AC e non ha il controllo dei tornei sovrapposti.
     Errori: `ac_non_staff`, `ac_torneo_sconosciuto`, `ac_torneo_non_aperto`, `ac_ammissione_senza_ac`, `ac_ammissione_escluso`, `ac_gia_iscritto`, `ac_torneo_pieno`, `ac_torneo_sovrapposto`.
     """
     if not e_staff:
@@ -199,10 +204,48 @@ async def ammetti_ritardatario(torneo_id: int, guild_id: int, user_id: int, staf
         raise ErroreAC("ac_gia_iscritto")
     if await repo.conta_iscritti(torneo["id"]) >= logica.MAX_ISCRITTI:
         raise ErroreAC("ac_torneo_pieno")
-    await _controlla_sovrapposti(torneo, user_id)
-    if not await repo.ammetti(torneo["id"], user_id, staff_id):
+    scelta = piattaforme_logica.scegli(piattaforma, list(torneo["piattaforme_ammesse"]))
+    if piattaforme_logica.usa_anticheat(scelta):
+        await _controlla_sovrapposti(torneo, user_id)
+    if not await repo.ammetti(torneo["id"], user_id, staff_id, scelta):
         raise ErroreAC("ac_gia_iscritto")
     return {"torneo": torneo, "user_id": user_id}
+
+
+async def imposta_piattaforme(torneo_id: int, guild_id: int, piattaforme: object) -> list[str]:
+    """D202: chi organizza sceglie le piattaforme ammesse dal torneo (comando e pannello, D16). Chi è già iscritto con una piattaforma tolta resta com'è: lo staff la corregge a mano."""
+    elenco = piattaforme_logica.normalizza_elenco(piattaforme)
+    torneo = await torneo_del_server(torneo_id, guild_id)
+    await repo.imposta_piattaforme_ammesse(torneo["id"], elenco)
+    return elenco
+
+
+async def imposta_regola_controlli(torneo_id: int, guild_id: int, testo: object) -> str | None:
+    """D202: la regola scritta dei controlli dello staff al posto dell'anticheat (screen o registrazione). È solo un testo: nessun controllo automatico. Vuoto la toglie."""
+    torneo = await torneo_del_server(torneo_id, guild_id)
+    pulito = piattaforme_logica.pulisci_regola(testo)
+    await repo.imposta_regola_controlli(torneo["id"], pulito)
+    return pulito
+
+
+async def correggi_piattaforma(torneo_id: int, guild_id: int, user_id: int, nuova: object, staff_id: int, *, e_staff: bool) -> dict:
+    """
+    D202: lo staff corregge a mano la piattaforma di chi è iscritto (comando e pannello, D16); chi e quando restano nello storico. Può anche scegliere una
+    piattaforma che il torneo non ammette. Se diventa PC vale l'anticheat come per un ritardatario (D201): «AC non pronto» finché non accetta, e nessuna
+    esclusione automatica (il giro T-10 se già fatto non si ripete). Torna `{torneo, vecchia, nuova}`. Errori: `ac_non_staff`, `ac_piattaforma_non_valida`, `ac_non_iscritto`.
+    """
+    if not e_staff:
+        raise ErroreAC("ac_non_staff")
+    piattaforma = piattaforme_logica.normalizza(nuova)
+    if piattaforma is None:
+        raise ErroreAC("ac_piattaforma_non_valida")
+    torneo = await torneo_del_server(torneo_id, guild_id)
+    if piattaforma == piattaforme_logica.PC and torneo["ac_richiesto"] and await repo.piattaforma_di(torneo["id"], user_id) != piattaforma:
+        await _controlla_sovrapposti(torneo, user_id)
+    vecchia = await repo.cambia_piattaforma(torneo["id"], user_id, piattaforma, staff_id)
+    if vecchia is None:
+        raise ErroreAC("ac_non_iscritto")
+    return {"torneo": torneo, "vecchia": vecchia, "nuova": piattaforma}
 
 
 async def ritira(torneo_id: int, guild_id: int, user_id: int) -> bool:

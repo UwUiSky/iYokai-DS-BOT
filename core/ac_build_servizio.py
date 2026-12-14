@@ -52,6 +52,8 @@ async def _torneo_con_ac(torneo_id: object, user_id: int):
         raise ErroreAC("ac_torneo_sconosciuto")
     if not torneo.get("ac_richiesto") or torneo["stato"] not in STATI_TORNEO_VALIDI or not await repo.e_iscritto(torneo_id, user_id):
         raise ErroreAC("ac_build_non_ammessa")
+    if await repo.piattaforma_di(torneo_id, user_id) != "pc":
+        raise ErroreAC("ac_build_non_ammessa")   # D202: console e mobile non ricevono il pacchetto
     return torneo
 
 
