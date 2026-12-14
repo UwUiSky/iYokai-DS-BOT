@@ -19,7 +19,7 @@ MAX_BYTE_RAPPORTO = 1024 * 1024
 MAX_EVENTI_TENUTI = 300  # del registro si tengono i primi 300 eventi: il resto è nei totali
 ABI_ACCETTATE = (1, 2)
 # Le sezioni che un rapporto ABI 2 deve avere: se mancano, chi le toglie non la passa liscia (le legge il punteggio).
-SEZIONI_ABI2 = ("copertura", "registro", "pcie", "smm", "overlay", "input", "iommu", "identita")
+SEZIONI_ABI2 = ("copertura", "registro", "pcie", "smm", "overlay", "input", "iommu", "identita", "bios_impronta")
 ERRORE = "ac_rapporto_non_valido"
 
 _HEX64 = re.compile(r"[0-9a-f]{64}")
@@ -126,6 +126,11 @@ _SPEC = {
         "mac": ("l", 16, {"ven": "u", "dev": "u", "usb": "b", "sha256": "h", "oui": "u", "locale": "b"}),
         "dischi": ("l", 16, {"bus": "u", "modello": "s40", "seriale_sha256": "?h", "seriale_formato": "u"}),
     },
+    # Schede madri modificate (K2Mobo, AC6, D187 7.1): SHA-256 degli eventi del PCR0, modello della scheda, mouse PS/2.
+    "bios_impronta": ("?", {
+        "log_tcg_letto": "b", "log_tcg_valido": "b", "algoritmo": "?u", "eventi_pcr0": "u", "pcr0_sha256": "?h",
+        "scheda": ("?", {"produttore": "s64", "prodotto": "s64"}), "mouse_ps2": "?b", "mouse_ps2_presenti": "u",
+    }),
     "moduli": ("l", 512, {"percorso": "s260", "dimensione": "u", "sha256": "?h", "vulnerabile_noto": "b"}),
     "moduli_totale": "u",
     "elenco": {"stato": "s32", "data": "?s10", "sha256": "?h"},

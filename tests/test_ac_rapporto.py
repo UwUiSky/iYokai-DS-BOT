@@ -68,6 +68,9 @@ def _abi2() -> dict:
     r["iommu"] = {"fuori_torneo": False, "letture": 4, "letture_fallite": 0, "whea_non_letto": 0, "hypervisor": False, "unita": 2,
                   "unita_lette": 2, "errori_nuovi": 0, "cancellati_senza_whea": 0, "eventi_amd_mossi": 0, "sorgenti": []}
     r["identita"] = {"pci_letto": True, "dsn": [], "mac": [], "dischi": []}
+    r["bios_impronta"] = {"log_tcg_letto": True, "log_tcg_valido": True, "algoritmo": 11, "eventi_pcr0": 9,
+                          "pcr0_sha256": "9" * 64, "scheda": {"produttore": "Prova", "prodotto": "Z1"}, "mouse_ps2": False,
+                          "mouse_ps2_presenti": 0}
     return r
 
 

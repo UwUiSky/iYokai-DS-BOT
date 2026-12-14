@@ -93,11 +93,12 @@ SEGNALI: dict[str, tuple[int, str]] = {
     "identita_oui_insolito": (15, "confronto"), "identita_dsn_non_da_mac": (25, "confronto"),
     "input_descrittore_diverso_dal_modello": (25, "confronto"), "input_stringhe_diverse_dal_modello": (15, "confronto"),
     "bios_impronta_diversa_dalla_versione": (35, "confronto"), "mouse_ps2_insolito_per_la_scheda": (15, "confronto"),
+    "emulazione_usb_legacy_insolita_per_la_scheda": (10, "confronto"), "bios_log_tcg_non_valido": (15, "firmware"),
     # segnali che il server aggiunge da solo
     "rapporto_abi_vecchio": (10, "server"), "campi_sconosciuti": (5, "server"),
     "profilo_acpi_diverso": (30, "profilo"), "profilo_registri_diversi": (20, "profilo"),
 }
-for _s in ("copertura", "registro", "pcie", "smm", "overlay", "input", "iommu", "identita"):
+for _s in ("copertura", "registro", "pcie", "smm", "overlay", "input", "iommu", "identita", "bios_impronta"):
     SEGNALI[f"sezione_mancante_{_s}"] = (25, "server")
 
 # Tavole ACPI stabili per scheda e BIOS (le altre cambiano da PC a PC e non entrano nel profilo).

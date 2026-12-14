@@ -85,6 +85,8 @@
     <ClCompile Include="input_analisi.c" />
     <ClCompile Include="dma.c" />
     <ClCompile Include="dma_analisi.c" />
+    <ClCompile Include="bios.c" />
+    <ClCompile Include="bios_analisi.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="iyac_servizio.h" />

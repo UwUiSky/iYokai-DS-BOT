@@ -4,7 +4,7 @@ core/ac_confronti_logic.py
 Confronti tra PC diversi fatti dal server per iYokai AC (AC6): cloni 1 a 1 (stesso DSN, MAC, seriale del disco o del
 dispositivo di input su persone diverse), forma dei dispositivi di input diversa dalla maggioranza dello stesso VID:PID,
 OUI insolito per il modello, DSN che non viene dal MAC dove il modello lo fa sempre, impronta del firmware diversa dagli altri
-PC con la stessa versione dichiarata del BIOS, mouse PS/2 dove la scheda di solito non lo ha. Solo segnali per lo staff.
+PC con la stessa versione dichiarata del BIOS, mouse PS/2 o emulazione USB legacy dove la scheda di solito non li ha. Solo segnali per lo staff.
 Soglie provvisorie in un solo punto. Funzioni pure: i dati li legge e scrive `core/ac_confronti.py`.
 Funzioni coperte: SPEC D.19 (#179, D187 §7.1, D190 §7.5, AC6)
 """
@@ -30,7 +30,8 @@ TIPI_MAGGIORANZA = {"input_forma": "input_descrittore_diverso_dal_modello",
                     "input_stringhe": "input_stringhe_diverse_dal_modello",
                     "dsn_mac": "identita_dsn_non_da_mac",
                     "bios": "bios_impronta_diversa_dalla_versione",
-                    "ps2": "mouse_ps2_insolito_per_la_scheda"}
+                    "ps2": "mouse_ps2_insolito_per_la_scheda",
+                    "usb_legacy": "emulazione_usb_legacy_insolita_per_la_scheda"}
 TIPI_RARI = {"dsn_oui": "identita_oui_insolito", "mac_oui": "identita_oui_insolito"}
 TUTTI_I_TIPI = set(TIPI_UNICI) | set(TIPI_MAGGIORANZA) | set(TIPI_RARI)
 SEGNALI = sorted(set(TIPI_UNICI.values()) | set(TIPI_MAGGIORANZA.values()) | set(TIPI_RARI.values()))
@@ -119,6 +120,9 @@ def voci(dati: dict) -> list[Voce]:
         aggiungi("bios", chiave_bios(dati), impronta["pcr0_sha256"])
     if isinstance(impronta.get("mouse_ps2"), bool):
         aggiungi("ps2", chiave_scheda(dati), "1" if impronta["mouse_ps2"] else "0")
+    registri = (dati.get("smm") or {}).get("registri") or {}
+    if isinstance(registri.get("smi_en"), int):        # emulazione USB legacy (SMI_EN), letta da smm (AC4)
+        aggiungi("usb_legacy", chiave_scheda(dati), "1" if "smi_usb_legacy" in (registri.get("protezioni") or []) else "0")
     visti, uniche = set(), []
     for v in trovate:
         if v not in visti:
@@ -156,8 +160,8 @@ def segnali(elenco: list[Voce], uguali: dict, modelli: dict, distribuzioni: dict
                 continue
             if v.tipo == "dsn_mac" and comune != "1":
                 continue                   # conta solo se il modello deriva sempre il DSN dal MAC
-            if v.tipo == "ps2" and v.valore != "1":
-                continue                   # conta solo il mouse PS/2 che c'è dove di solito non c'è
+            if v.tipo in ("ps2", "usb_legacy") and v.valore != "1":
+                continue                   # conta solo il mouse PS/2 (o l'emulazione) che c'è dove di solito non c'è
             trovati.add(TIPI_MAGGIORANZA[v.tipo])
         elif v.tipo in TIPI_RARI:
             dist = distribuzioni.get((v.tipo, v.chiave)) or {}

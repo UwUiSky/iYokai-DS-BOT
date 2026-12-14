@@ -131,3 +131,20 @@ Fonte: immagine della pagina mandata dall'owner. Sono affermazioni del venditore
 6. **Secure Launch con protezione della SMM**: la pagina dice che il cheat resta con Secure Boot, HVCI, IOMMU e
    firma dei driver accesi (vero: nessuno di quelli guarda la SMM), ma **non nomina** la protezione della SMM.
    Per i tornei di livello alto resta il requisito d'ingresso di 2.5.
+
+### 7.2 Cosa fa il codice (AC6)
+- **Impronta del firmware** (`servizio/bios.c`, `bios_analisi.c`, sezione `bios_impronta`): dal log TCG letto con TBS
+  si prendono gli eventi del **PCR0** (il codice del firmware misurato all'avvio), senza `EV_NO_ACTION`; per ognuno solo
+  il tipo e l'impronta (SHA-256 se c'è, altrimenti SHA-1), mai il contenuto. Lo SHA-256 di questa lista va nel rapporto.
+  Log rotto: nessuna impronta e il segnale `bios_log_tcg_non_valido`.
+- **Scheda madre** da SMBIOS tipo 2 (produttore e prodotto) e **mouse PS/2** presenti (classe Mouse, ID hardware PNP0Fxx).
+- **Server** (`core/ac_confronti*.py`): impronta diversa dalla maggioranza dei PC con la **stessa scheda e la stessa
+  versione dichiarata del BIOS** (`bios_impronta_diversa_dalla_versione`); mouse PS/2 o emulazione USB legacy
+  (`SMI_EN`, letto dalla sezione `smm`) presenti dove la maggioranza delle schede uguali non li ha
+  (`mouse_ps2_insolito_per_la_scheda`, `emulazione_usb_legacy_insolita_per_la_scheda`). Le maggioranze imparano solo
+  dai rapporti puliti.
+
+Limiti onesti: un BIOS modificato che misura il codice originale (o un PCR0 falsato da un TPM finto) non si vede con
+questo confronto; serve la quote firmata del TPM, ancora da fare (2.4). Alcune schede mettono nel PCR0 dati che
+cambiano da PC a PC: le soglie vanno provate con i rapporti veri prima di dare peso al segnale. I portatili con
+touchpad PS/2 hanno un «mouse PS/2» vero: per questo conta solo il confronto con le schede uguali.

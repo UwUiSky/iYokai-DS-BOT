@@ -135,3 +135,23 @@ async def test_maggioranze_solo_da_rapporti_puliti(repo):
     assert "input_descrittore_diverso_dal_modello" in trovati
     assert "input_stringhe_diverse_dal_modello" not in trovati
 
+
+
+def test_emulazione_usb_legacy_per_modello_di_scheda():
+    impronta = {"scheda": {"produttore": "Prova", "prodotto": "Z1"}}
+    acceso = {"bios_impronta": impronta, "smm": {"registri": {"smi_en": 8, "protezioni": ["smi_usb_legacy"]}}}
+    spento = {"bios_impronta": impronta, "smm": {"registri": {"smi_en": 0, "protezioni": []}}}
+    ignoto = {"bios_impronta": impronta, "smm": {"registri": {"smi_en": None, "protezioni": []}}}
+    chiave = L.chiave_scheda(acceso)
+    assert [v for v in L.voci(acceso) if v.tipo == "usb_legacy"] == [L.Voce("usb_legacy", chiave, "1")]
+    assert [v.valore for v in L.voci(spento) if v.tipo == "usb_legacy"] == ["0"]
+    assert not [v for v in L.voci(ignoto) if v.tipo == "usb_legacy"]
+    dist = {("usb_legacy", chiave): {"0": 20}}
+    assert L.segnali(L.voci(acceso), {}, {}, dist) == ["emulazione_usb_legacy_insolita_per_la_scheda"]
+    assert L.segnali(L.voci(spento), {}, {}, {("usb_legacy", chiave): {"1": 20}}) == []
+
+
+async def test_la_migrazione_accetta_tutti_i_tipi(repo):
+    for persona, tipo in enumerate(sorted(L.TUTTI_I_TIPI)):
+        await repo.impara([tipo], ["k"], ["v"], persona)
+    assert await repo._pool.fetchval("SELECT count(DISTINCT tipo) FROM ac_confronti") == len(L.TUTTI_I_TIPI)

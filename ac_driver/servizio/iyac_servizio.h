@@ -226,6 +226,10 @@ BOOL IyacDmaAvvia(IYAC_DRIVER *d);    /* filo che legge l'IOMMU a tempi casuali,
 void IyacDmaFerma(void);
 void IyacDmaScrivi(IYAC_JSON *j, IYAC_DRIVER *d, const char **segnali, int *n, int max);
 
+/* bios.c: impronta del firmware (PCR0 dal log TCG), modello della scheda e mouse PS/2 (K2Mobo, AC6). */
+#define IYAC_BIOS_SEGNALI_MAX 2
+void IyacBiosScrivi(IYAC_JSON *j, const char **segnali, int *n, int max);
+
 /* ---- campionatore.c: un filo che ogni pochi secondi aggiorna ciò che si deve seguire nel tempo ---- */
 #define IYAC_CAMPIONE_MS 5000u
 
