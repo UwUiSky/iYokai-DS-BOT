@@ -5,7 +5,10 @@ Le impostazioni sul PC: indirizzo del servizio iYokai, ID dell'applicazione dell
 tasti rapidi, avvisi già letti, ultimo avviso visto. Il codice personale sta nel deposito delle credenziali del sistema (Windows, macOS) se la libreria
 `keyring` c'è; se non c'è, o se il deposito non risponde, in un file a parte leggibile solo dalla persona: un codice
 trovato nel file viene spostato nel deposito alla prima lettura. Nessun segreto nel programma.
-Funzioni coperte: SPEC D.1, D.15
+Da elevati (modalità torneo, D197) NIENTE si scrive nella cartella dell'utente (giunzioni e collegamenti scambiati): si legge soltanto, e le tre voci del
+flusso del torneo (`CHIAVI_DA_ELEVATI`) vanno in `%ProgramData%\\iYokai\\AC\\impostazioni\\elevato.json` (`cartella_sicura.cartella_dati`); ogni altra
+modifica fatta da elevati non viene salvata, e il codice del dispositivo non si scrive né si toglie.
+Funzioni coperte: SPEC D.1, D.15, D.20
 """
 
 from __future__ import annotations
@@ -30,6 +33,7 @@ LINGUE = ("it", "en-US", "de", "es-ES", "fr", "ja", "ko", "ru", "uk", "zh-CN")  
 TEMI = ("sistema", "chiaro", "scuro")
 VISTA_VALIDA_S = 14 * 86400  # quanto vale la «ultima versione vista» di un canale (contro i manifesti rimandati)
 MAX_REVOCHE_IN_CODA = 20
+CHIAVI_DA_ELEVATI = ("build_ac", "tornei_ac_seguiti", "tornei_finiti_gestiti")  # lo stato del flusso del torneo: le uniche voci scrivibili da elevati
 MAX_LETTI = 500  # quanti avvisi letti si ricordano (i più recenti)
 # `clip` (clip rapida) e `salienti` (momenti salienti) si registrano solo mentre il buffer è acceso: F10 e F11 senza modificatori.
 TASTI_PREDEFINITI = {"apri": "Ctrl+Alt+I", "traduci": "Ctrl+Alt+T", "clip": "F10", "salienti": "F11"}
@@ -143,6 +147,18 @@ def deposito_di_sistema(piattaforma: str | None = None):
         return None
 
 
+def _e_elevato() -> bool:
+    from . import tornei_elevazione
+
+    return tornei_elevazione.e_amministratore()
+
+
+def _file_elevato() -> Path:
+    from . import cartella_sicura
+
+    return cartella_sicura.cartella_dati("impostazioni") / "elevato.json"
+
+
 class Impostazioni:
     def __init__(self, cartella: Path, deposito="sistema") -> None:
         """`deposito`: un oggetto con get_password/set_password/delete_password (come `keyring`), None per non usarlo."""
@@ -151,16 +167,38 @@ class Impostazioni:
         self._file_token = self.cartella / "codice.txt"
         self._deposito = deposito_di_sistema() if deposito == "sistema" else deposito
         self._ora = time.time
+        self._e_elevato = _e_elevato                  # prove: si sostituisce
+        self._file_elevato = _file_elevato            # prove: si sostituisce (`Path` del file nella cartella sicura)
+
+    def _elevato(self) -> bool:
+        try:
+            return bool(self._e_elevato())
+        except Exception:  # noqa: BLE001 - nel dubbio si scrive come da elevati (niente), mai nella cartella dell'utente
+            return True
+
+    def _dati_elevati(self) -> dict:
+        """Le voci del flusso scritte dal programma elevato (file nella cartella sicura, letto da un handle senza collegamenti)."""
+        try:
+            from . import cartella_sicura
+
+            dati = json.loads(cartella_sicura.leggi_file_sicuro(self._file_elevato(), 256 * 1024).decode("utf-8"))
+        except Exception:  # noqa: BLE001 - file assente o rotto, cartella sicura non disponibile (ErroreAc): lo stato del flusso riparte vuoto
+            return {}
+        return {k: v for k, v in dati.items() if k in CHIAVI_DA_ELEVATI} if isinstance(dati, dict) else {}
 
     def _dati(self) -> dict:
         try:
             dati = json.loads(self._file.read_text(encoding="utf-8"))
         except (OSError, ValueError):
-            return {}
-        return dati if isinstance(dati, dict) else {}
+            dati = {}
+        if not isinstance(dati, dict):
+            dati = {}
+        return {**dati, **self._dati_elevati()} if self._elevato() else dati
 
     def _dati_per_scrivere(self) -> dict:
         """Come `_dati`, ma per cambiare qualcosa: un file che non si riesce a leggere non diventa `{}` (si perderebbe tutto)."""
+        if self._elevato():
+            return self._dati_elevati()
         try:
             testo = self._file.read_text(encoding="utf-8")
         except FileNotFoundError:
@@ -179,10 +217,30 @@ class Impostazioni:
     def _cambia(self, parti: dict) -> None:
         """Legge, cambia e riscrive sotto il blocco (i setter lo prendono già: il blocco si può riprendere)."""
         with _BLOCCO:
+            if self._elevato():   # D197: da elevati solo lo stato del flusso, e solo nella cartella sicura
+                parti = {k: v for k, v in parti.items() if k in CHIAVI_DA_ELEVATI}
+                if parti:
+                    self._salva_elevato({**self._dati_elevati(), **parti})
+                return
             self._salva({**self._dati_per_scrivere(), **parti})
 
+    def _salva_elevato(self, dati: dict) -> None:
+        """Il file dello stato del flusso nella cartella sicura: temporaneo accanto e sostituzione (nessuno, tranne SYSTEM e Administrators, può scriverci)."""
+        try:
+            file = Path(self._file_elevato())
+        except Exception:  # noqa: BLE001 - la cartella sicura non c'è o non torna: si preferisce non salvare che scrivere altrove
+            return
+        temporaneo = file.with_name(file.name + ".tmp")
+        try:
+            temporaneo.write_text(json.dumps(dati, indent=2), encoding="utf-8")
+            os.replace(temporaneo, file)
+        except OSError:
+            temporaneo.unlink(missing_ok=True)
+
     def _salva(self, dati: dict) -> None:
-        """Scrittura atomica: file temporaneo nella stessa cartella, poi `os.replace`. Uno spegnimento lascia il file di prima."""
+        """Scrittura atomica: file temporaneo nella stessa cartella, poi `os.replace`. Uno spegnimento lascia il file di prima. Mai da elevati."""
+        if self._elevato():
+            return
         self.cartella.mkdir(parents=True, exist_ok=True)
         temporaneo = self._file.with_name(f"{self._file.name}.{os.getpid()}.{threading.get_ident()}.tmp")
         try:
@@ -474,6 +532,8 @@ class Impostazioni:
             return None
 
     def _scrivi_file(self, codice: str) -> None:
+        if self._elevato():
+            return
         self.cartella.mkdir(parents=True, exist_ok=True)
         descrittore = os.open(self._file_token, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
         with os.fdopen(descrittore, "w", encoding="utf-8") as f:
@@ -484,7 +544,9 @@ class Impostazioni:
             pass  # Windows: i permessi del file seguono la cartella dell'utente
 
     def _togli_file(self) -> bool:
-        """Cancella il file del codice, dopo averne coperto il contenuto (non resta nel disco com'era)."""
+        """Cancella il file del codice, dopo averne coperto il contenuto (non resta nel disco com'era). Da elevati non si tocca."""
+        if self._elevato():
+            return False
         try:
             lunghezza = self._file_token.stat().st_size
             self._file_token.write_bytes(b"0" * lunghezza)
@@ -504,6 +566,8 @@ class Impostazioni:
             return False
 
     def salva_codice(self, codice: str) -> None:
+        if self._elevato():
+            return
         codice = codice.strip()
         if self._metti_in_deposito(codice):
             self._togli_file()  # un codice vecchio in chiaro non deve restare accanto a quello nuovo
@@ -514,15 +578,17 @@ class Impostazioni:
         """Il codice. Se sta ancora nel file e il deposito c'è, lo sposta nel deposito (migrazione) e toglie il file."""
         dal_deposito = self._da_deposito()
         if dal_deposito:
-            if self._file_token.exists():
+            if not self._elevato() and self._file_token.exists():
                 self._togli_file()
             return dal_deposito
         dal_file = self._da_file()
-        if dal_file and self._metti_in_deposito(dal_file):
+        if dal_file and not self._elevato() and self._metti_in_deposito(dal_file):
             self._togli_file()
         return dal_file
 
     def dimentica_codice(self) -> bool:
+        if self._elevato():
+            return False
         fatto = False
         if self._deposito is not None:
             try:

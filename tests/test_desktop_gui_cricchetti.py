@@ -61,16 +61,19 @@ PAROLE_VIETATE = re.compile(
 )
 
 
+WTS_SESSIONE = "WTSQueryUserToken"  # la chiamata di Windows che dà il token della sessione dell'utente al PC (D199, cartella dei rapporti): non è il token dell'account Discord
+
+
 @pytest.mark.parametrize("percorso", FILE_PROGRAMMA, ids=lambda p: str(p.relative_to(RADICE)))
 def test_niente_token_dell_account_ne_azioni_a_suo_nome(percorso):
     testo = percorso.read_text(encoding="utf-8")
     # I commenti e le docstring che dicono «mai il token» sono ammessi: si guardano solo i dati del codice.
     for nodo in ast.walk(ast.parse(testo)):
         if isinstance(nodo, ast.Constant) and isinstance(nodo.value, str):
-            assert not PAROLE_VIETATE.search(nodo.value), f"{percorso.name}:{nodo.lineno}: «{nodo.value[:40]}» sa di account utente"
+            assert not PAROLE_VIETATE.search(nodo.value.replace(WTS_SESSIONE, "")), f"{percorso.name}:{nodo.lineno}: «{nodo.value[:40]}» sa di account utente"
         if isinstance(nodo, (ast.Name, ast.Attribute)):
             nome = nodo.id if isinstance(nodo, ast.Name) else nodo.attr
-            assert not PAROLE_VIETATE.search(nome), f"{percorso.name}:{nodo.lineno}: nome «{nome}» sa di account utente"
+            assert not PAROLE_VIETATE.search(nome.replace(WTS_SESSIONE, "")), f"{percorso.name}:{nodo.lineno}: nome «{nome}» sa di account utente"
 
 
 def test_la_finestra_parla_solo_con_il_servizio_del_bot():
