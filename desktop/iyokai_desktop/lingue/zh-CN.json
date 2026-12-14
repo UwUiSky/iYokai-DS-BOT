@@ -640,5 +640,7 @@
   "err_installazione_non_sicura": "此 iYokai 安装在比赛模式下不安全。请使用官方安装程序重新安装 iYokai。",
   "err_installatore_non_avviato": "更新未启动:安装需要 Windows 的许可。",
   "err_rapporto_pulizia_non_inviato": "清理已完成,但报告未送达机器人。稍后我会自动重新发送。",
-  "err_riavvio_non_partito": "无法自动重启电脑,请从 Windows 手动重启。"
+  "err_riavvio_non_partito": "无法自动重启电脑,请从 Windows 手动重启。",
+  "err_installatore_modificato": "更新文件在检查后被更改:不会运行它。请重新下载。",
+  "err_installatore_non_verificato": "无法检查更新文件:不会运行它。请重新下载。"
 }

@@ -155,3 +155,49 @@ def test_cancellando_un_collegamento_il_contenuto_dell_utente_resta(tmp_path):
     os.symlink(utente, ac / "pacchetto" / "giunzione", target_is_directory=True)
     C.togli_cartelle_di_lavoro(_api_su_disco(tmp_path))
     assert (utente / "prezioso.txt").exists() and not (ac / "pacchetto").exists()
+
+
+# ---------------------------------------------------------------- l'installatore non si scambia tra controllo e runas (voce 8)
+def test_l_installatore_si_ricontrolla_da_un_handle_tenuto_aperto(tmp_path):
+    import hashlib
+
+    from desktop.iyokai_desktop import aggiornamenti as ag
+
+    f = tmp_path / "setup.exe"
+    f.write_bytes(b"installatore")
+    sha = hashlib.sha256(b"installatore").hexdigest()
+    with ag.tieni_bloccato(f, sha) as aperto:
+        assert aperto.read() == b"installatore"
+    f.write_bytes(b"scambiato")                       # scambio prima del lancio
+    with pytest.raises(ag.ErroreAggiornamento) as e, ag.tieni_bloccato(f, sha):
+        pass
+    assert e.value.codice == "installatore_modificato"
+
+
+def test_senza_sha_atteso_l_installatore_non_parte(tmp_path):
+    from desktop.iyokai_desktop import aggiornamenti as ag
+
+    f = tmp_path / "x.exe"
+    f.write_bytes(b"1")
+    with pytest.raises(ag.ErroreAggiornamento) as e, ag.tieni_bloccato(f):
+        pass
+    assert e.value.codice == "installatore_non_verificato"
+
+
+def test_il_lancio_runas_sta_dentro_il_blocco(monkeypatch, tmp_path):
+    from desktop.iyokai_desktop import aggiornamenti as ag
+
+    monkeypatch.setattr(ag.sys, "platform", "win32")
+    eventi = []
+
+    from contextlib import contextmanager
+
+    @contextmanager
+    def blocco(p, sha):
+        eventi.append("blocca")
+        yield
+        eventi.append("sblocca")
+
+    shell = SimpleNamespace(ShellExecuteW=lambda *a: eventi.append("runas") or 42)
+    ag.avvia_installatore(tmp_path / "s.exe", shell32=shell, blocca=blocco)
+    assert eventi == ["blocca", "runas", "sblocca"]

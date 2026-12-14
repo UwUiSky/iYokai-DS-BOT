@@ -15,10 +15,12 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
 import tempfile
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -154,6 +156,48 @@ def cartella_scarico() -> Path:
     return cartella
 
 
+_SHA_ATTESI: dict[str, str] = {}  # percorso dell'installatore scaricato -> SHA-256 del manifesto firmato (ricontrollato prima del lancio)
+
+
+@contextmanager
+def tieni_bloccato(percorso: Path, sha256: str | None = None):
+    """
+    Il file dell'installatore si apre con condivisione solo in LETTURA (su Windows nessun altro può scriverlo, sostituirlo o cancellarlo finché
+    questo handle è aperto), si ricontrolla lo SHA-256 DA QUELL'HANDLE e solo allora si lancia: tra il controllo e `runas` non c'è modo di
+    scambiare il file. (La cartella sicura di `cartella_sicura` non va bene: un programma senza permessi di amministratore non ci può scrivere.)
+    `installatore_modificato` se lo SHA non torna, `installatore_non_verificato` se non c'è uno SHA con cui confrontarlo.
+    """
+    atteso = sha256 or _SHA_ATTESI.get(str(percorso))
+    if not atteso:
+        raise ErroreAggiornamento("installatore_non_verificato")
+    if sys.platform.startswith("win"):
+        import ctypes
+        import msvcrt
+        from ctypes import wintypes
+
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.CreateFileW.restype = ctypes.c_void_p
+        kernel.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p]
+        # GENERIC_READ; FILE_SHARE_READ soltanto (niente scrittura, niente cancellazione); OPEN_EXISTING; FILE_FLAG_OPEN_REPARSE_POINT: un collegamento non si segue
+        handle = kernel.CreateFileW(str(percorso), 0x80000000, 0x1, None, 3, 0x00200000, None)
+        if handle in (None, ctypes.c_void_p(-1).value):
+            raise ErroreAggiornamento("installatore_non_avviato")
+        f = os.fdopen(msvcrt.open_osfhandle(handle, os.O_RDONLY), "rb")
+    else:
+        try:
+            f = open(percorso, "rb")
+        except OSError:
+            raise ErroreAggiornamento("installatore_non_avviato") from None
+    with f:
+        h = hashlib.sha256()
+        for pezzo in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(pezzo)
+        if h.hexdigest() != atteso:
+            raise ErroreAggiornamento("installatore_modificato")
+        f.seek(0)
+        yield f
+
+
 def prepara(servizio, esito: Esito, cartella: Path, avanzamento=None, fermati=None, firma_exe=firma_authenticode_valida) -> Path:
     """
     Scarica l'installatore (con ripresa), controlla dimensione e SHA-256 (fatto da `servizio.scarica_rilascio`) e, se il
@@ -166,19 +210,22 @@ def prepara(servizio, esito: Esito, cartella: Path, avanzamento=None, fermati=No
     if esito.authenticode and not firma_exe(destinazione):
         destinazione.unlink(missing_ok=True)
         raise ErroreAggiornamento("firma_exe_non_valida")
+    _SHA_ATTESI[str(destinazione)] = voce["sha256"]
     return destinazione
 
 
-def avvia_installatore(percorso: Path, lancia=None, shell32=None) -> None:
+def avvia_installatore(percorso: Path, lancia=None, shell32=None, sha256: str | None = None, blocca=None) -> None:
     """
     Lancia Inno Setup in silenzio, staccato dal programma (che poi si chiude). Mai con una shell. L'installatore è per macchina (D198): su
     Windows parte con `ShellExecute runas`, cioè Windows chiede il permesso (una volta per aggiornamento); `Popen` non può avviare un eseguibile
-    che chiede l'amministratore (errore 740). `lancia` serve alle prove.
+    che chiede l'amministratore (errore 740). Il file resta aperto senza permesso di scrittura e SHA-256 ricontrollato fino al lancio (`tieni_bloccato`):
+    il %TEMP% lo può scrivere ogni programma dell'utente. `lancia`, `blocca` servono alle prove.
     """
     if lancia is None and sys.platform.startswith("win"):
         import ctypes
 
-        esito = (shell32 or ctypes.windll.shell32).ShellExecuteW(None, "runas", str(percorso), subprocess.list2cmdline(list(ARGOMENTI_INSTALLATORE)), None, 0)  # type: ignore[attr-defined]
+        with (blocca or tieni_bloccato)(percorso, sha256):
+            esito = (shell32 or ctypes.windll.shell32).ShellExecuteW(None, "runas", str(percorso), subprocess.list2cmdline(list(ARGOMENTI_INSTALLATORE)), None, 0)  # type: ignore[attr-defined]
         if int(esito) <= 32:  # la persona ha detto no al permesso, o Windows non l'ha avviato
             raise ErroreAggiornamento("installatore_non_avviato")
         return

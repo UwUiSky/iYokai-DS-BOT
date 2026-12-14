@@ -640,5 +640,7 @@
   "err_installazione_non_sicura": "Questa installazione di iYokai non è sicura per la modalità torneo. Reinstalla iYokai con l'installatore ufficiale.",
   "err_installatore_non_avviato": "L'aggiornamento non è partito: serve il permesso di Windows per installarlo.",
   "err_rapporto_pulizia_non_inviato": "La pulizia è finita, ma il rapporto non è arrivato al bot. Lo rimando più tardi da solo.",
-  "err_riavvio_non_partito": "Non riesco a riavviare il PC da solo: riavvialo tu da Windows."
+  "err_riavvio_non_partito": "Non riesco a riavviare il PC da solo: riavvialo tu da Windows.",
+  "err_installatore_modificato": "Il file dell'aggiornamento è cambiato dopo il controllo: non lo avvio. Riprova a scaricarlo.",
+  "err_installatore_non_verificato": "Non posso controllare il file dell'aggiornamento: non lo avvio. Riprova a scaricarlo."
 }

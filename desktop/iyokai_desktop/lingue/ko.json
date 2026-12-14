@@ -640,5 +640,7 @@
   "err_installazione_non_sicura": "이 iYokai 설치는 대회 모드에 안전하지 않습니다. 공식 설치 프로그램으로 iYokai를 다시 설치하세요.",
   "err_installatore_non_avviato": "업데이트가 시작되지 않았습니다. 설치하려면 Windows의 허가가 필요합니다.",
   "err_rapporto_pulizia_non_inviato": "정리는 끝났지만 보고서가 봇에 도착하지 않았습니다. 나중에 자동으로 다시 보내겠습니다.",
-  "err_riavvio_non_partito": "PC를 직접 다시 시작할 수 없습니다. Windows에서 다시 시작해 주세요."
+  "err_riavvio_non_partito": "PC를 직접 다시 시작할 수 없습니다. Windows에서 다시 시작해 주세요.",
+  "err_installatore_modificato": "업데이트 파일이 검사 후에 바뀌었습니다. 실행하지 않습니다. 다시 내려받아 주세요.",
+  "err_installatore_non_verificato": "업데이트 파일을 확인할 수 없어 실행하지 않습니다. 다시 내려받아 주세요."
 }
