@@ -168,7 +168,9 @@ async def test_ricollegare_con_un_token_nuovo_riavvia_il_client(repo, monkeypatc
     cog = MarchioCog(commands.Bot(command_prefix="!", intents=discord.Intents.default()))
     cog.gestore = wl.GestoreMarchio(_BotFinto([500]))
     for token in (TOKEN, TOKEN + "nuovo"):
-        i = fake_interaction(guild=_guild(), user=fake_member(77))
+        server = _guild()
+        server.owner_id = 77  # il marchio lo collega solo il proprietario del server
+        i = fake_interaction(guild=server, user=fake_member(77))
         i.locale = discord.Locale.italian
         await cog.collega(i, token)
         await asyncio.sleep(0)
