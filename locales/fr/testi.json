@@ -9710,5 +9710,7 @@
   "ac_sessione_ordine": "Le morceau de la session n'est pas celui attendu : un précédent manque.",
   "ac_sessione_catena": "Le morceau ne se rattache pas à ceux déjà reçus : la chaîne ne correspond pas.",
   "ac_sessione_firma": "La signature du morceau n'est pas valide.",
-  "ac_sessione_tetto": "L'enregistrement de la session a atteint la limite d'espace du tournoi."
+  "ac_sessione_tetto": "L'enregistrement de la session a atteint la limite d'espace du tournoi.",
+  "ac_iscrizione_senza_consenso": "Ce tournoi avec anticheat est déjà à la vérification finale : tu ne peux t'inscrire que si tu as déjà accepté l'anticheat. Accepte-le avant de t'inscrire.",
+  "ac_torneo_sovrapposto": "Tu es déjà inscrit à « {torneo} », un tournoi avec anticheat aux mêmes horaires : un PC n'a qu'un seul service anticheat. Retire-toi de celui-là avant de t'inscrire à celui-ci."
 }

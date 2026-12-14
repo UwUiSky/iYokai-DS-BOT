@@ -25,6 +25,7 @@ from core import ac_build_logic as logica
 from core import ac_firma_logic as firma
 from core import iyokai_ac_logic as ac_logica
 from core import ac_controllo as controllo
+from core import tornei_flusso_logic as flusso_logica
 from core import rilasci
 from core.iyokai_ac_logic import ErroreAC
 from core.repositories.tornei_repo import tornei_repo as repo
@@ -112,7 +113,7 @@ async def pacchetto(user_id: int, torneo_id: object) -> dict:
     """
     torneo = await _torneo_con_ac(torneo_id, user_id)
     consenso = await repo.ultimo_consenso(user_id, torneo["id"], ac_logica.MODULO_ANTICHEAT)
-    if not ac_logica.consenso_valido(consenso, torneo["versione_informativa"]):
+    if not flusso_logica.consenso_ac_valido(consenso, torneo):
         raise ErroreAC("ac_consenso_mancante")   # niente si scarica prima del consenso all'anticheat (D164)
     build = await repo.prendi_build_da_scaricare(torneo["id"], user_id)
     if build is None:

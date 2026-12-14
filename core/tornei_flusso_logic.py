@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from core.iyokai_ac_logic import ErroreAC, orario_da_testo
+from core.iyokai_ac_logic import COSA_RACCOLTA, ErroreAC, consenso_valido, orario_da_testo
 
 CONSENSO_MINUTI = 10      # il giocatore accetta l'AC entro 10 minuti dall'inizio
 RIAVVIO_MINUTI = 5        # a 5 minuti dall'inizio il Desktop riavvia il PC
@@ -95,3 +95,36 @@ def campi_flusso(torneo, ora: datetime | None = None) -> dict:
     return {"ac_richiesto": bool(torneo["ac_richiesto"]), "inizio_previsto": iso(inizio), "fine_prevista": iso(torneo["fine_prevista"]),
             "riavvio_alle": iso(momento_riavvio(inizio)) if inizio and torneo["ac_richiesto"] else None,
             "consenso_entro": iso(scadenza_consenso(inizio)) if inizio and torneo["ac_richiesto"] else None}
+
+
+def limite_consenso(torneo) -> datetime | None:
+    """Fino a quando vale il consenso all'AC, dagli orari ATTUALI del torneo: fine prevista (o inizio + 12 ore) più il margine. None senza inizio."""
+    if not torneo["ac_richiesto"] or torneo["inizio_previsto"] is None:
+        return None
+    fine = torneo["fine_prevista"] or torneo["inizio_previsto"] + timedelta(hours=FINE_PREDEFINITA_ORE)
+    return fine + timedelta(minutes=MARGINE_FINE_MINUTI)
+
+
+def consenso_ac_valido(riga, torneo, ora: datetime | None = None) -> bool:
+    """
+    Il consenso all'anticheat vale fino al limite calcolato dagli orari attuali del torneo, non da quelli del momento in cui è stato
+    dato (D199): un rinvio non lo fa scadere. Revoca, testo cambiato e consenso mancante restano rifiuti.
+    """
+    ora = ora or datetime.now(timezone.utc)
+    if consenso_valido(riga, torneo["versione_informativa"], ora):
+        return True
+    limite = limite_consenso(torneo)
+    if limite is None or riga is None or riga["azione"] != "accetta" or riga["versione"] != torneo["versione_informativa"] \
+            or COSA_RACCOLTA not in riga["cosa"] or riga["scade_il"] is None or not ora < limite:
+        return False
+    # solo se la scadenza è quella naturale (accettazione + durata): una scadenza accorciata a mano resta una scadenza
+    naturale = riga["created_at"] + timedelta(minutes=riga["durata_minuti"])
+    return riga["scade_il"] >= naturale - timedelta(minutes=1)
+
+
+def finestra_ac(torneo) -> tuple[datetime, datetime] | None:
+    """La finestra in cui un PC è impegnato dal torneo con l'AC: da 10 minuti prima dell'inizio alla fine prevista (o inizio + 12 ore)."""
+    if not torneo["ac_richiesto"] or torneo["inizio_previsto"] is None:
+        return None
+    fine = torneo["fine_prevista"] or torneo["inizio_previsto"] + timedelta(hours=FINE_PREDEFINITA_ORE)
+    return scadenza_consenso(torneo["inizio_previsto"]), fine

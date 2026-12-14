@@ -9710,5 +9710,7 @@
   "ac_sessione_ordine": "Das Teilstück der Sitzung ist nicht das erwartete: ein früheres fehlt.",
   "ac_sessione_catena": "Das Teilstück passt nicht zu den bereits empfangenen: die Kette stimmt nicht.",
   "ac_sessione_firma": "Die Signatur des Teilstücks ist ungültig.",
-  "ac_sessione_tetto": "Die Sitzungsaufzeichnung hat das Speicherlimit des Turniers erreicht."
+  "ac_sessione_tetto": "Die Sitzungsaufzeichnung hat das Speicherlimit des Turniers erreicht.",
+  "ac_iscrizione_senza_consenso": "Dieses Turnier mit Anti-Cheat ist schon bei der letzten Prüfung: Du kannst dich nur anmelden, wenn du den Anti-Cheat schon akzeptiert hast. Akzeptiere ihn vor der Anmeldung.",
+  "ac_torneo_sovrapposto": "Du bist schon für „{torneo}“ angemeldet, ein Anti-Cheat-Turnier zur gleichen Zeit: Ein PC hat nur einen Anti-Cheat-Dienst. Zieh dich dort zurück, bevor du dich hier anmeldest."
 }

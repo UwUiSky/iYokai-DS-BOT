@@ -46,7 +46,7 @@ async def accetta_per_torneo(user_id: int, torneo_id: int, versione: str, invio_
 async def ha_accettato_ac(user_id: int, torneo, ora: datetime) -> bool:
     """Ultimo consenso al modulo anticheat: «accetta», della versione attuale, non scaduto e non revocato."""
     ultimo = await repo.ultimo_consenso(user_id, torneo["id"], logica.MODULO_ANTICHEAT)
-    return logica.consenso_valido(ultimo, torneo["versione_informativa"], ora)
+    return flusso.consenso_ac_valido(ultimo, torneo, ora)
 
 
 async def giro_consenso(ora: datetime | None = None) -> list[dict]:
@@ -57,7 +57,7 @@ async def giro_consenso(ora: datetime | None = None) -> list[dict]:
     ora = ora or datetime.now(timezone.utc)
     esiti = []
     for torneo in await repo.tornei_da_controllare():
-        if ora < flusso.scadenza_consenso(torneo["inizio_previsto"]) or not await repo.reclama_controllo_consenso(torneo["id"]):
+        if ora < flusso.scadenza_consenso(torneo["inizio_previsto"]):
             continue
         senza = [u for u in await repo.iscritti(torneo["id"], logica.MAX_ISCRITTI) if not await ha_accettato_ac(u, torneo, ora)]
         fuori: dict[int, int | None] = {u: None for u in senza}
@@ -65,6 +65,8 @@ async def giro_consenso(ora: datetime | None = None) -> list[dict]:
             for compagno in await repo.compagni_di_squadra(torneo["id"], u):
                 fuori.setdefault(compagno, u)
         esclusi = await _escludi_tutti(torneo, fuori, flusso.MOTIVO_ESCLUSIONE)
+        # D199: il torneo si segna controllato solo alla fine; un errore a metà lascia il giro da riprendere (le esclusioni già fatte non si ripetono)
+        await repo.reclama_controllo_consenso(torneo["id"])   # `escludi` agisce una volta sola per persona: due giri insieme non raddoppiano nulla
         if esclusi:
             esiti.append({"torneo": torneo, "esclusi": esclusi, "motivo": flusso.MOTIVO_ESCLUSIONE})
     return esiti

@@ -16,6 +16,7 @@ import json
 import logging
 import os
 import time
+from datetime import datetime, timezone
 
 import aiohttp
 import discord
@@ -117,6 +118,7 @@ async def entra_con_codice(user_id: int, codice: object, indirizzo: str = "") ->
         raise ErroreAC("ac_escluso")
     if await repo.conta_iscritti(torneo["id"]) >= logica.MAX_ISCRITTI and not await repo.e_iscritto(torneo["id"], user_id):
         raise ErroreAC("ac_torneo_pieno")
+    await _controlla_iscrizione_ac(torneo, user_id)
     await repo.iscrivi(torneo["id"], user_id)
     return {"torneo": torneo, "dichiarazione": dichiarazione(torneo)}
 
@@ -140,7 +142,7 @@ async def imposta_stato(torneo_id: int, guild_id: int, stato: str):
     return await repo.torneo(torneo_id)
 
 
-async def iscrivi(torneo_id: int, guild_id: int, user_id: int) -> bool:
+async def iscrivi(torneo_id: int, guild_id: int, user_id: int, ora=None) -> bool:
     riga = await torneo_del_server(torneo_id, guild_id)
     if riga["stato"] != "aperto":
         raise ErroreAC("ac_torneo_non_aperto")
@@ -148,7 +150,26 @@ async def iscrivi(torneo_id: int, guild_id: int, user_id: int) -> bool:
         raise ErroreAC("ac_escluso")
     if await repo.conta_iscritti(torneo_id) >= logica.MAX_ISCRITTI:
         raise ErroreAC("ac_torneo_pieno")
+    await _controlla_iscrizione_ac(riga, user_id, ora)
     return await repo.iscrivi(torneo_id, user_id)
+
+
+async def _controlla_iscrizione_ac(torneo, user_id: int, ora=None) -> None:
+    """
+    Tornei con l'AC (D199): dopo il giro T-10 si entra solo con il consenso all'anticheat già dato (`ac_iscrizione_senza_consenso`); un PC ha un
+    solo servizio, quindi niente due tornei con l'AC sovrapposti (`ac_torneo_sovrapposto`). Chi è già iscritto non cambia nulla.
+    """
+    if not torneo["ac_richiesto"] or torneo["inizio_previsto"] is None or await repo.e_iscritto(torneo["id"], user_id):
+        return
+    ora = ora or datetime.now(timezone.utc)
+    if torneo["consenso_controllato_il"] is not None or ora >= flusso_logica.scadenza_consenso(torneo["inizio_previsto"]):
+        ultimo = await repo.ultimo_consenso(user_id, torneo["id"], logica.MODULO_ANTICHEAT)
+        if not flusso_logica.consenso_ac_valido(ultimo, torneo, ora):
+            raise ErroreAC("ac_iscrizione_senza_consenso")
+    da, a = flusso_logica.finestra_ac(torneo)
+    altri = await repo.tornei_ac_sovrapposti(user_id, torneo["id"], da, a)
+    if altri:
+        raise ErroreAC("ac_torneo_sovrapposto", torneo=str(altri[0]["nome"])[:80])
 
 
 async def ritira(torneo_id: int, guild_id: int, user_id: int) -> bool:

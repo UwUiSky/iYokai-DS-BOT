@@ -9710,5 +9710,7 @@
   "ac_sessione_ordine": "会话片段不是预期的:缺少前一个片段。",
   "ac_sessione_catena": "该片段与已收到的片段无法衔接:链不匹配。",
   "ac_sessione_firma": "片段签名无效。",
-  "ac_sessione_tetto": "会话录制已达到比赛的空间上限。"
+  "ac_sessione_tetto": "会话录制已达到比赛的空间上限。",
+  "ac_iscrizione_senza_consenso": "这个带反作弊的比赛已过最终确认时间：只有已经接受反作弊的人才能报名。请先接受再报名。",
+  "ac_torneo_sovrapposto": "你已经报名了同一时间的反作弊比赛「{torneo}」：一台电脑只能运行一个反作弊服务。请先退出那场比赛，再报名这场。"
 }

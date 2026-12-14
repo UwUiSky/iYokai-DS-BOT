@@ -76,6 +76,13 @@ class TorneiRepository:
             "INSERT INTO tornei_iscritti (torneo_id, user_id) VALUES ($1,$2) ON CONFLICT DO NOTHING", torneo_id, user_id)
         return esito.endswith(" 1")
 
+    async def tornei_ac_sovrapposti(self, user_id: int, torneo_id: int, da, a) -> list:
+        """I tornei aperti con l'AC a cui la persona è già iscritta e la cui finestra (inizio - 10 minuti → fine prevista o inizio + 12 ore) tocca [da, a]."""
+        return await self._pool.fetch(
+            "SELECT t.id, t.nome FROM tornei t JOIN tornei_iscritti i ON i.torneo_id = t.id WHERE i.user_id = $1 AND t.id <> $2 AND t.stato = 'aperto' "
+            "AND t.ac_richiesto AND t.inizio_previsto IS NOT NULL AND t.inizio_previsto - interval '10 minutes' < $4 "
+            "AND COALESCE(t.fine_prevista, t.inizio_previsto + interval '12 hours') > $3 LIMIT 5", user_id, torneo_id, da, a)
+
     async def ritira(self, torneo_id: int, user_id: int) -> bool:
         esito = await self._pool.execute("DELETE FROM tornei_iscritti WHERE torneo_id = $1 AND user_id = $2", torneo_id, user_id)
         return esito.endswith(" 1")
