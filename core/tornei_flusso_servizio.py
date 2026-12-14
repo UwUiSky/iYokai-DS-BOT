@@ -67,6 +67,7 @@ async def giro_consenso(ora: datetime | None = None) -> list[dict]:
         if ora < flusso.scadenza_consenso(torneo["inizio_previsto"]):
             continue
         ammessi = await repo.ammessi_a_mano(torneo["id"], logica.MAX_ISCRITTI)   # D201: chi lo staff ha ammesso a mano il giro non lo tocca
+        ammessi = ammessi.keys() | await repo.corretti_a_pc(torneo["id"])   # D202: chi lo staff ha corretto a PC non esce da solo, come un ammesso (D201)
         piattaforme_iscritti = await repo.piattaforme_iscritti(torneo["id"], logica.MAX_ISCRITTI)   # D202: console e mobile non hanno l'AC, il giro non le tocca mai
         senza = [u for u in await repo.iscritti(torneo["id"], logica.MAX_ISCRITTI)
                  if piattaforme.usa_anticheat(piattaforme_iscritti.get(u, piattaforme.PC)) and u not in ammessi and not await ha_accettato_ac(u, torneo, ora)]

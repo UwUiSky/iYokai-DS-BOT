@@ -219,3 +219,28 @@ def test_i_testi_nuovi_sono_nelle_10_lingue_e_hanno_gli_stessi_segnaposto():
         for chiave in chiavi:
             assert dati.get(chiave), (lingua, chiave)
             assert set(re.findall(r"\{(\w+)\}", dati[chiave])) == set(re.findall(r"\{(\w+)\}", it[chiave])), (lingua, chiave)
+
+
+async def test_correzione_a_pc_prima_di_t_meno_10_il_giro_non_esclude_e_un_pc_normale_si(flusso):  # noqa: F811
+    t = await _crossplay(flusso, [(A, "xbox"), (B, "pc")])
+    await S.correggi_piattaforma(t["id"], G, A, "pc", STAFF, e_staff=True)
+    esiti = await F.giro_consenso(INIZIO)
+    assert [e["user_id"] for e in esiti[0]["esclusi"]] == [B]   # il PC normale senza consenso esce ancora
+    assert await flusso.e_iscritto(t["id"], A) and not await flusso.e_escluso(t["id"], A)
+    righe = {r["user_id"]: r for r in await F.stato_iscritti(t["id"], G)}
+    assert righe[A]["ac_pronto"] is False and righe[A]["senza_ac"] is False
+
+
+async def test_chi_torna_console_dopo_la_correzione_a_pc_rientra_nei_giri_normali(flusso):  # noqa: F811
+    t = await _crossplay(flusso, [(A, "xbox")])
+    await S.correggi_piattaforma(t["id"], G, A, "pc", STAFF, e_staff=True)
+    await S.correggi_piattaforma(t["id"], G, A, "mobile", STAFF, e_staff=True)
+    assert await flusso.corretti_a_pc(t["id"]) == set()
+
+
+async def test_la_correzione_vale_solo_a_torneo_aperto(flusso):  # noqa: F811
+    t = await _crossplay(flusso, [(A, "xbox")])
+    await S.imposta_stato(t["id"], G, "chiuso")
+    with pytest.raises(ErroreAC) as e:
+        await S.correggi_piattaforma(t["id"], G, A, "pc", STAFF, e_staff=True)
+    assert e.value.chiave == "ac_torneo_non_aperto" and await flusso.piattaforma_di(t["id"], A) == "xbox"

@@ -103,6 +103,12 @@ class TorneiRepository:
                                    torneo_id, user_id, vecchia, nuova, staff_id)
         return vecchia
 
+    async def corretti_a_pc(self, torneo_id: int) -> set[int]:
+        """Chi lo staff ha corretto a PC (l'ultima correzione della persona è verso `pc`): una query sola per torneo."""
+        righe = await self._pool.fetch(
+            "SELECT DISTINCT ON (user_id) user_id, a FROM tornei_piattaforme_storico WHERE torneo_id = $1 ORDER BY user_id, id DESC", torneo_id)
+        return {r["user_id"] for r in righe if r["a"] == "pc"}
+
     async def storico_piattaforme(self, torneo_id: int, limite: int = 50):
         return await self._pool.fetch(
             "SELECT user_id, da, a, staff_id, created_at FROM tornei_piattaforme_storico WHERE torneo_id = $1 ORDER BY id DESC LIMIT $2", torneo_id, limite)

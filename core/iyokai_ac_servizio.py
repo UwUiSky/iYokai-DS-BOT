@@ -232,7 +232,7 @@ async def correggi_piattaforma(torneo_id: int, guild_id: int, user_id: int, nuov
     """
     D202: lo staff corregge a mano la piattaforma di chi è iscritto (comando e pannello, D16); chi e quando restano nello storico. Può anche scegliere una
     piattaforma che il torneo non ammette. Se diventa PC vale l'anticheat come per un ritardatario (D201): «AC non pronto» finché non accetta, e nessuna
-    esclusione automatica (il giro T-10 se già fatto non si ripete). Torna `{torneo, vecchia, nuova}`. Errori: `ac_non_staff`, `ac_piattaforma_non_valida`, `ac_non_iscritto`.
+    esclusione automatica: il giro T-10 salta chi è stato corretto a PC (anche se la correzione viene prima del giro). Solo a torneo aperto. Torna `{torneo, vecchia, nuova}`. Errori: `ac_non_staff`, `ac_piattaforma_non_valida`, `ac_torneo_non_aperto`, `ac_non_iscritto`.
     """
     if not e_staff:
         raise ErroreAC("ac_non_staff")
@@ -240,6 +240,8 @@ async def correggi_piattaforma(torneo_id: int, guild_id: int, user_id: int, nuov
     if piattaforma is None:
         raise ErroreAC("ac_piattaforma_non_valida")
     torneo = await torneo_del_server(torneo_id, guild_id)
+    if torneo["stato"] != "aperto":
+        raise ErroreAC("ac_torneo_non_aperto")
     if piattaforma == piattaforme_logica.PC and torneo["ac_richiesto"] and await repo.piattaforma_di(torneo["id"], user_id) != piattaforma:
         await _controlla_sovrapposti(torneo, user_id)
     vecchia = await repo.cambia_piattaforma(torneo["id"], user_id, piattaforma, staff_id)
