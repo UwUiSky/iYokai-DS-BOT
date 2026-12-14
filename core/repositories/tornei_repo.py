@@ -301,12 +301,6 @@ class TorneiRepository:
             "SELECT emessa_il, ms FROM ac_domande WHERE torneo_id = $1 AND user_id = $2 AND esito = 'tardiva' ORDER BY emessa_il DESC LIMIT $3",
             torneo_id, user_id, limite)
 
-    async def sha_build_persona(self, torneo_id: int, user_id: int) -> list[str]:
-        """Gli SHA di driver e servizio di tutte le build ricevute dalla persona per il torneo (la pulizia li cerca sui dischi)."""
-        righe = await self._pool.fetch(
-            "SELECT sha_driver, sha_servizio FROM ac_build WHERE torneo_id = $1 AND user_id = $2 ORDER BY id LIMIT 32", torneo_id, user_id)
-        return list(dict.fromkeys(s for r in righe for s in (r["sha_driver"], r["sha_servizio"])))
-
     async def salva_pulizia(self, torneo_id: int, user_id: int, copie: list[dict], file_rimossi: int, al_riavvio: int) -> bool:
         """
         Il rapporto finale della pulizia, una volta sola per torneo e persona, e la chiave del torneo cancellata nella stessa transazione.

@@ -371,3 +371,23 @@ async def test_una_build_vecchia_della_stessa_persona_non_e_manomissione(repo, e
         assert e.value.chiave == "ac_build_scaduta"
     assert escluse == [] and await repo.manomissione(torneo_id, 11) is None
     assert segnali == [("build_scaduta", {"volte": B.TOLLERANZA_SCADUTE})]   # 1 sessione rifiutata + 5 rapporti: un solo segnale
+
+
+async def test_dopo_una_manomissione_certa_il_pacchetto_resta_bloccato(repo, escluse):  # noqa: F811
+    from datetime import datetime, timezone
+    t, _ = await _torneo_ac(repo)
+    await B.registra_variante_driver(D0, "2026-12", datetime.now(timezone.utc))
+    await repo.registra_manomissione(t["id"], 11, "file_alterato", {})
+    with pytest.raises(ErroreAC) as e:
+        await B.pacchetto(11, t["id"])
+    assert e.value.chiave == "ac_manomissione" and await repo.richieste_build_in_coda() == []
+
+
+async def test_coda_e_riserva_per_lo_script_del_costruttore(repo):  # noqa: F811
+    from datetime import datetime, timezone
+    t, _ = await _torneo_ac(repo)
+    await B.registra_variante_driver(D0, "2026-12", datetime.now(timezone.utc))
+    with pytest.raises(ErroreAC):
+        await B.pacchetto(11, t["id"])
+    assert [(r["torneo_id"], r["user_id"], r["sha_driver"]) for r in await B.coda_richieste_build()] == [(t["id"], 11, D0)]
+    assert [(r["lotto"], r["stato"], r["quante"]) for r in await B.riserva_driver()] == [("2026-12", "attiva", 1)]

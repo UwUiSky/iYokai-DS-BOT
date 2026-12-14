@@ -52,6 +52,8 @@ async def _torneo_con_ac(torneo_id: object, user_id: int):
         raise ErroreAC("ac_torneo_sconosciuto")
     if not torneo.get("ac_richiesto") or torneo["stato"] not in STATI_TORNEO_VALIDI or not await repo.e_iscritto(torneo_id, user_id):
         raise ErroreAC("ac_build_non_ammessa")
+    if await repo.manomissione(torneo_id, user_id) is not None:
+        raise ErroreAC("ac_manomissione")   # D197: dopo una manomissione certa l'accesso resta bloccato anche se l'esclusione non è riuscita
     return torneo
 
 
@@ -68,6 +70,16 @@ async def ritira_variante_driver(sha_driver: object, motivo: str) -> bool:
     if not logica.sha_valido(sha_driver):
         raise ErroreAC("ac_variante_non_valida")
     return await repo.ritira_variante_driver(sha_driver, str(motivo or "")[:200])
+
+
+async def riserva_driver() -> list[dict]:
+    """Quante varianti per lotto e stato, per l'owner che decide il lotto del mese dopo (dallo script dell'owner)."""
+    return [dict(r) for r in await repo.riserva_driver()]
+
+
+async def coda_richieste_build(limite: int = 100) -> list[dict]:
+    """Le build chieste e non ancora fatte (torneo, persona, driver scelto), per lo script del costruttore."""
+    return [dict(r) for r in await repo.richieste_build_in_coda(limite)]
 
 
 async def scegli_driver() -> str:
