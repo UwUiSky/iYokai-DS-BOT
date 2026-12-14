@@ -44,6 +44,8 @@
 #define IYAC_RIAVVIO_ORA_S       10u    /* «Riavvia ora»: avviso di 10 secondi, annullabile dal giocatore */
 #define IYAC_RIAVVIO_ATTESA_S    300u   /* conto alla rovescia di 5 minuti */
 #define IYAC_RIAVVIO_RINVII_MAX  1u     /* il riavvio si può rimandare una volta sola */
+#define IYAC_RIAVVIO_MARGINE_S   20u    /* dopo la scadenza del conto il servizio controlla se il riavvio è stato annullato */
+#define IYAC_RIAVVIO_RIPROGRAMMA_MAX 3u /* quante volte riprogramma un riavvio forzato annullato (mai senza fine) */
 #define IYAC_ERR_TORNEO_CHIUSO   0x20000001u
 #define IYAC_ERR_RINVIO_USATO    0x20000002u
 #define IYAC_ERR_RIAVVIO_INUTILE 0x20000003u   /* il driver è già partito con Windows: niente riavvio forzato */
@@ -168,6 +170,7 @@ void IyacAvvioCopertura(IYAC_DRIVER *d, IYAC_COPERTURA *c);
 void IyacCoperturaJson(IYAC_JSON *j, const IYAC_COPERTURA *c);
 /* 0 = avviato, altrimenti codice d'errore. `secondiRinvio`: durata del nuovo conto con IYAC_RIAVVIO_RIMANDA (30-300). */
 DWORD IyacAvvioRiavvia(IYAC_DRIVER *d, IYAC_RIAVVIO_MODO modo, DWORD secondiRinvio);
+void IyacAvvioVigila(IYAC_DRIVER *d);                   /* dal campionatore: riprogramma un riavvio forzato annullato con «shutdown /a» */
 BOOL IyacAvvioPulisciRegistro(void);                    /* PULIZIA: toglie HKLM\SOFTWARE\iYokai\AC (D197) */
 
 /* ---- eventi.c: registro dall'avvio letto dal driver (D188) ---- */
