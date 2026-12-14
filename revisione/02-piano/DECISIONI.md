@@ -2478,3 +2478,19 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
 - **Passaggio**: chi ha la vecchia installazione per utente riceve un aggiornamento che installa la nuova e toglie la vecchia.
 - Alternative scartate: solo la firma Authenticode (non c'è ancora il certificato, e non ferma la sostituzione delle librerie
   accanto all'eseguibile); copiare il programma in una cartella sicura a ogni torneo (lento e più fragile).
+
+## D199 — Tornei con l'AC: iscrizioni tardive, rinvii, ricambi e tornei sovrapposti (completa D197), 14/12/2026, scelta consigliata
+- **Iscrizione dopo T-10** (o ritiro e rientro): in un torneo con l'AC si entra dopo il giro T-10 solo con il consenso valido già
+  dato; senza, l'iscrizione è rifiutata con il motivo («accetta l'anticheat prima di iscriverti»). Nessuno gioca senza AC.
+- **Rinvio del torneo**: la scadenza del consenso si calcola dagli orari del torneo al momento del controllo, non da quelli del
+  momento in cui la persona ha accettato. Un rinvio non trasforma un consenso dato in un rifiuto.
+- **Ricambio della build durante una domanda a sorpresa**: una risposta firmata con una build della stessa persona e dello stesso
+  torneo (anche più nuova o appena superata) è valida o al più un segnale allo staff; solo una build di un altro torneo o di
+  un'altra persona, o una firma che non torna con nessuna sua build, è manomissione certa.
+- **Pulizia dopo la chiusura**: la pulizia si registra con l'ultima build della persona per quel torneo anche se non è più fresca:
+  la freschezza conta durante il torneo, non dopo.
+- **Due tornei con l'AC sovrapposti**: un PC ha un solo servizio, quindi una persona non può iscriversi a due tornei con l'AC i cui
+  orari (inizio - 10 minuti, fine prevista) si sovrappongono; l'iscrizione al secondo è rifiutata con il motivo. Così la causa
+  «altro_torneo» resta una manomissione certa.
+- **Registrazioni**: i file si cancellano anche quando il torneo sparisce con i dati del server; un torneo mai chiuso dallo staff
+  si chiude da solo dopo la fine prevista più 24 ore (o inizio più 48 ore), così `scade_il` non resta vuoto per sempre.
