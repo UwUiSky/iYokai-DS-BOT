@@ -63,7 +63,8 @@ class SessioniRepository:
     async def aperte_di_tornei_chiusi(self) -> list:
         return await self._pool.fetch(
             "SELECT s.*, t.registrazione_giorni FROM tornei_sessioni_reg s JOIN tornei t ON t.id = s.torneo_id "
-            "WHERE s.stato = 'aperta' AND t.stato = 'chiuso' AND s.creata_il < now() - interval '1 day'")  # un giorno di tolleranza: il PC manda gli ultimi pezzi
+            "WHERE s.stato = 'aperta' AND s.creata_il < now() - interval '1 day' AND (t.stato = 'chiuso' OR "   # un giorno di tolleranza: il PC manda gli ultimi pezzi
+            "(t.ac_richiesto AND COALESCE(t.fine_prevista + interval '24 hours', t.inizio_previsto + interval '48 hours', s.creata_il + interval '48 hours') < now()))")  # D199: mai chiuso dallo staff
 
     async def scadute(self, limite: int = 100) -> list:
         return await self._pool.fetch("SELECT * FROM tornei_sessioni_reg WHERE scade_il IS NOT NULL AND scade_il <= now() ORDER BY scade_il LIMIT $1", limite)

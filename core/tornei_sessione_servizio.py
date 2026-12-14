@@ -265,3 +265,35 @@ async def pulisci(limite: int = 100, ambiente=None) -> int:
         await sessioni.togli(r["id"])
         tolte += 1
     return tolte
+
+
+async def pulisci_orfani(ambiente=None) -> int:
+    """
+    D199: i pezzi su disco di una sessione che nel database non c'è più (il torneo è sparito con i dati del server, CASCADE) si cancellano.
+    Ritorna quanti file. La riga della sessione nasce prima del primo file: una cartella senza riga non è di nessuno.
+    """
+    ambiente = os.environ if ambiente is None else ambiente
+    base = Path(ambiente.get("AC_SESSIONE_DIR") or "data/ac_sessioni")
+    tolti = 0
+    if not base.is_dir():
+        return 0
+    for cartella_torneo in base.iterdir():
+        if not (cartella_torneo.is_dir() and cartella_torneo.name.isdigit()):
+            continue
+        for cartella_utente in cartella_torneo.iterdir():
+            if not (cartella_utente.is_dir() and cartella_utente.name.isdigit()):
+                continue
+            if await sessioni.sessione(int(cartella_torneo.name), int(cartella_utente.name)) is not None:
+                continue
+            for file in cartella_utente.glob("*.part"):
+                file.unlink(missing_ok=True)
+                tolti += 1
+            try:
+                cartella_utente.rmdir()
+            except OSError:
+                pass
+        try:
+            cartella_torneo.rmdir()
+        except OSError:
+            pass
+    return tolti
