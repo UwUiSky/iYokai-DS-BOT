@@ -361,6 +361,8 @@ class Programma:
         return esito
 
     def scarica_aggiornamento(self, esito: aggiornamenti.Esito, avanzamento=None, fermati: Event | None = None) -> Path:
+        if tornei_elevazione.e_amministratore():
+            raise ErroreServizio("aggiornamento_non_da_elevati")   # il download andrebbe in una cartella dell'utente, scritta da amministratore
         return aggiornamenti.prepara(self._servizio_di(self._base(), ""), esito, aggiornamenti.cartella_scarico(), avanzamento, fermati)
 
     def installa_aggiornamento(self, percorso: Path, lancia=None) -> None:
@@ -574,7 +576,13 @@ class Programma:
         scelta = self.imp.clip()["cartella"]
         return Path(scelta) if scelta else Path.home() / "Videos" / "iYokai Clip"
 
+    def _clip_non_da_elevati(self) -> None:
+        """D197: da elevati il programma non scrive in cartelle dell'utente (collegamenti scambiati): niente buffer, galleria, sessioni né compressioni."""
+        if tornei_elevazione.e_amministratore():
+            raise ErroreClip("non_da_elevati")
+
     def clip_galleria(self) -> Galleria:
+        self._clip_non_da_elevati()
         return Galleria(self.clip_cartella())
 
     def clip_strumenti(self) -> Strumenti:
@@ -592,9 +600,11 @@ class Programma:
         return Path(scelta) if scelta else self.imp.cartella
 
     def clip_sessioni(self) -> Sessioni:
+        self._clip_non_da_elevati()
         return Sessioni(self.clip_base_buffer() / "clip_sessioni")
 
     def _registratore(self) -> Registratore:
+        self._clip_non_da_elevati()
         voluta = self.clip_base_buffer() / "clip_buffer"
         corrente = self._clip_registratore
         if corrente is None or (not corrente.attivo() and getattr(corrente, "cartella", voluta) != voluta):
@@ -708,6 +718,7 @@ class Programma:
 
     def _prepara_invio(self, percorso: str, dati: dict) -> tuple[Path, Path | None]:
         """(file da inviare, cartella temporanea da togliere). Comprime solo se serve; oltre il limite spiega e non carica."""
+        self._clip_non_da_elevati()
         strumenti = self.clip_strumenti()
         info = strumenti.info(dati["percorso"])
         decisione = clip.decidi(dati["byte"], info["durata"], info["altezza"], info["fps"], info["tracce_audio"])
@@ -929,6 +940,8 @@ class Programma:
         return (etag if isinstance(etag, str) else None), dati
 
     def _scrivi_copia_wiki(self, lingua: str, etag: str | None, dati: dict) -> None:
+        if tornei_elevazione.e_amministratore():
+            return  # da elevati niente scritture nella cartella dell'utente (D197)
         try:
             self.imp.cartella.mkdir(parents=True, exist_ok=True)
             file = self._file_wiki(lingua)

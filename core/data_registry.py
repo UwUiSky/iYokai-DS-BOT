@@ -666,7 +666,7 @@ REGISTRO: tuple[TabellaDati, ...] = (
     _t("ac_verdetti", "iYokai AC: verdetti e segnali raccolti durante un match, con il consenso della persona",
        colonne_utente=("user_id",), utente="cancella", esporta=True, scadenza=Scadenza("created_at", 90),
        filtro_server="match_id IN (SELECT m.id FROM tornei_match m JOIN tornei t ON t.id = m.torneo_id WHERE t.guild_id = $1)"),
-    _t("ac_nonce", "iYokai AC: nonce monouso del rapporto firmato (solo l'impronta, scade in pochi minuti)",
+    _t("ac_nonce", "iYokai AC: nonce monouso del rapporto firmato (solo l'impronta, scade in pochi minuti; si tiene 8 giorni per il rapporto di pulizia tardivo)",
        colonne_utente=("user_id",), utente="cancella", scadenza=Scadenza("created_at", 1),
        nota="Non contiene il nonce, solo la sua impronta SHA-256."),
     _t("ac_build", "iYokai AC: build del programma fatte per un torneo e un giocatore (impronte dei file, chiave pubblica della build, "

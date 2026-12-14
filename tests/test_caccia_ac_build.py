@@ -5,6 +5,8 @@ Caccia ai bug sul lato server di iYokai AC (build, domande a sorpresa, pulizia; 
 Funzioni coperte: SPEC D.19 (#179)
 """
 
+import pytest
+
 from core import ac_build_servizio as B
 from core import iyokai_ac_servizio as S
 from core.iyokai_ac_logic import ErroreAC
@@ -51,3 +53,35 @@ async def test_la_pulizia_dopo_qualche_ora_dalla_chiusura_si_registra(repo):  # 
     esito = await B.registra_pulizia(11, {"torneo": t["id"], "risposta": PC.risposta(r)})
     assert esito["nuova"] and await repo.sessione_ac(t["id"], 11) is None
 
+
+
+# ------------------------------------------------------------------ rapporto di pulizia mandato tardi (D199)
+async def _pulizia_tardi(repo, ore_dalla_chiusura, chiuso=True):  # noqa: F811
+    t, _ = await _torneo_ac(repo)
+    await prepara_sessione(t["id"], 11)
+    if chiuso:
+        await repo._pool.execute("UPDATE tornei SET stato = 'chiuso', chiuso_il = now() - make_interval(hours => $2) WHERE id = $1", t["id"], ore_dalla_chiusura)
+    r = _pulizia()
+    r["driver"]["variante"] = PREDEFINITA
+    r["nonce"] = (await S.emetti_nonce(11))["nonce"]
+    await repo._pool.execute("UPDATE ac_nonce SET scade_il = now() - interval '2 hours'")   # il nonce di 10 minuti è scaduto da un pezzo
+    return t, {"torneo": t["id"], "risposta": PC.risposta(r)}
+
+
+async def test_rapporto_di_pulizia_con_nonce_scaduto_si_accetta_a_torneo_chiuso_da_2_ore(repo):  # noqa: F811
+    t, dati = await _pulizia_tardi(repo, 2)
+    assert (await B.registra_pulizia(11, dati))["nuova"]
+    with pytest.raises(ErroreAC):
+        await B.registra_pulizia(11, dati)   # una volta sola
+
+
+async def test_rapporto_di_pulizia_con_nonce_scaduto_si_rifiuta_dopo_8_giorni(repo):  # noqa: F811
+    _, dati = await _pulizia_tardi(repo, 8 * 24)
+    with pytest.raises(ErroreAC):
+        await B.registra_pulizia(11, dati)
+
+
+async def test_rapporto_di_pulizia_con_nonce_scaduto_si_rifiuta_a_torneo_aperto(repo):  # noqa: F811
+    _, dati = await _pulizia_tardi(repo, 0, chiuso=False)
+    with pytest.raises(ErroreAC):
+        await B.registra_pulizia(11, dati)

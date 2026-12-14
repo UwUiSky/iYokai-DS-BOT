@@ -642,5 +642,6 @@
   "err_rapporto_pulizia_non_inviato": "La limpieza ha terminado, pero el informe no llegó al bot. Lo reenviaré más tarde por mi cuenta.",
   "err_riavvio_non_partito": "No puedo reiniciar el PC por mi cuenta: reinícialo tú desde Windows.",
   "err_installatore_modificato": "El archivo de la actualización cambió después de la comprobación: no lo ejecuto. Vuelve a descargarlo.",
-  "err_installatore_non_verificato": "No puedo comprobar el archivo de la actualización: no lo ejecuto. Vuelve a descargarlo."
+  "err_installatore_non_verificato": "No puedo comprobar el archivo de la actualización: no lo ejecuto. Vuelve a descargarlo.",
+  "err_non_da_elevati": "Durante el modo torneo los clips están desactivados (búfer, galería, sesiones): vuelven cuando iYokai Desktop se ejecuta de nuevo sin permisos de administrador, tras el torneo."
 }

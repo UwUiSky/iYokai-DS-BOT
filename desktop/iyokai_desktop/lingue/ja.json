@@ -642,5 +642,6 @@
   "err_rapporto_pulizia_non_inviato": "クリーンアップは完了しましたが、レポートがボットに届きませんでした。後で自動的に再送します。",
   "err_riavvio_non_partito": "PC を自動で再起動できません。Windows から再起動してください。",
   "err_installatore_modificato": "更新ファイルは確認後に変更されました。起動しません。もう一度ダウンロードしてください。",
-  "err_installatore_non_verificato": "更新ファイルを確認できません。起動しません。もう一度ダウンロードしてください。"
+  "err_installatore_non_verificato": "更新ファイルを確認できません。起動しません。もう一度ダウンロードしてください。",
+  "err_non_da_elevati": "大会モードの間、クリップ（バッファ、ギャラリー、セッション）は使えません。大会のあと、iYokai Desktop が管理者権限なしで動くと再び使えます。"
 }
