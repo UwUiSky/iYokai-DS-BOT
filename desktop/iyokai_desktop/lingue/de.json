@@ -638,5 +638,9 @@
   "err_ffmpeg_non_fidato": "Das Aufzeichnungsprogramm (ffmpeg) ist nicht das von iYokai installierte: ich starte es nicht.",
   "err_aggiornamento_non_da_elevati": "Während eines Turniers mit Anti-Cheat wird das Programm nicht aktualisiert: versuche es nach dem Turnier.",
   "err_installazione_non_sicura": "Diese iYokai-Installation ist für den Turniermodus nicht sicher. Installiere iYokai mit dem offiziellen Installationsprogramm neu.",
-  "err_installatore_non_avviato": "Das Update wurde nicht gestartet: Zum Installieren ist die Erlaubnis von Windows nötig."
+  "err_installatore_non_avviato": "Das Update wurde nicht gestartet: Zum Installieren ist die Erlaubnis von Windows nötig.",
+  "err_rapporto_pulizia_non_inviato": "Die Bereinigung ist fertig, aber der Bericht ist nicht beim Bot angekommen. Ich sende ihn später von selbst erneut.",
+  "err_riavvio_non_partito": "Ich kann den PC nicht selbst neu starten: Starte ihn bitte über Windows neu.",
+  "err_installatore_modificato": "Die Update-Datei hat sich nach der Prüfung geändert: Ich starte sie nicht. Lade sie erneut herunter.",
+  "err_installatore_non_verificato": "Ich kann die Update-Datei nicht prüfen: Ich starte sie nicht. Lade sie erneut herunter."
 }

@@ -638,5 +638,9 @@
   "err_ffmpeg_non_fidato": "L'outil d'enregistrement (ffmpeg) n'est pas celui installé par iYokai : je ne le lance pas.",
   "err_aggiornamento_non_da_elevati": "Pendant un tournoi avec l'anticheat, le programme ne se met pas à jour : réessaie après le tournoi.",
   "err_installazione_non_sicura": "Cette installation d'iYokai n'est pas sûre pour le mode tournoi. Réinstalle iYokai avec l'installateur officiel.",
-  "err_installatore_non_avviato": "La mise à jour n'a pas démarré : l'autorisation de Windows est nécessaire pour l'installer."
+  "err_installatore_non_avviato": "La mise à jour n'a pas démarré : l'autorisation de Windows est nécessaire pour l'installer.",
+  "err_rapporto_pulizia_non_inviato": "Le nettoyage est terminé, mais le rapport n'est pas arrivé au bot. Je le renverrai plus tard tout seul.",
+  "err_riavvio_non_partito": "Je ne peux pas redémarrer le PC tout seul : redémarre-le depuis Windows.",
+  "err_installatore_modificato": "Le fichier de mise à jour a changé après la vérification : je ne le lance pas. Retélécharge-le.",
+  "err_installatore_non_verificato": "Je ne peux pas vérifier le fichier de mise à jour : je ne le lance pas. Retélécharge-le."
 }

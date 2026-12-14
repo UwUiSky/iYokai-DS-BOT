@@ -154,16 +154,24 @@ def test_il_programma_all_avvio_gestisce_l_errore_e_da_elevato_si_ferma():
 
 
 # ---------------------------------------------------------------- aggiornamento automatico
+from contextlib import contextmanager  # noqa: E402
+
+
+@contextmanager
+def _senza_blocco(percorso, sha256=None):
+    yield None
+
+
 def test_l_installatore_per_macchina_parte_con_il_permesso_di_windows(tmp_path, monkeypatch):
     monkeypatch.setattr(ag.sys, "platform", "win32")
     chiamate = []
     shell = SimpleNamespace(ShellExecuteW=lambda *a: chiamate.append(a) or 42)
-    ag.avvia_installatore(tmp_path / "setup.exe", shell32=shell)
+    ag.avvia_installatore(tmp_path / "setup.exe", shell32=shell, blocca=_senza_blocco)
     hwnd, verbo, file, parametri, cartella, mostra = chiamate[0]
     assert verbo == "runas" and file == str(tmp_path / "setup.exe") and "/VERYSILENT" in parametri and "/CLOSEAPPLICATIONS" in parametri
     rifiutata = SimpleNamespace(ShellExecuteW=lambda *a: 5)  # la persona ha detto no al permesso
     with pytest.raises(ag.ErroreAggiornamento) as e:
-        ag.avvia_installatore(tmp_path / "setup.exe", shell32=rifiutata)
+        ag.avvia_installatore(tmp_path / "setup.exe", shell32=rifiutata, blocca=_senza_blocco)
     assert e.value.codice == "installatore_non_avviato"
 
 
@@ -180,6 +188,7 @@ def test_l_installatore_e_per_macchina_in_programmi_e_toglie_la_vecchia_installa
     assert re.search(r"^DefaultDirName=\{autopf\}\\iYokai$", iss, re.M) and "{localappdata}\\Programs" not in iss.split("[Code]")[0].split("\n", 6)[-1]
     assert "{userprograms}" not in iss and "{autoprograms}" in iss
     codice = iss.split("[Code]")[1]
-    assert "unins000.exe" in codice and "RegDeleteKeyIncludingSubkeys" in codice and "ssInstall" in codice
+    assert "unins000.exe" not in codice and "DelTree" not in codice and "RegDeleteKey" not in codice  # il setup elevato non tocca la cartella dell'utente (vecchia_installazione.py)
+    assert "ssInstall" in codice
     assert "{#NomeApp}" in iss and "%APPDATA%" in iss.split("[Setup]")[0]  # le impostazioni restano
     assert "AvvioPrima" in codice  # «Avvia con Windows» acceso prima si ritrova acceso

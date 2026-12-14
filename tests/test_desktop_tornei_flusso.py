@@ -63,7 +63,7 @@ class AcFinto:
 
 
 def t5(id=5, ac=True, inizio=INIZIO):
-    return {"id": id, "nome": "Coppa", "ac_richiesto": ac, "inizio_previsto": inizio, "riavvio_alle": inizio - 300}
+    return {"id": id, "nome": "Coppa", "ac_richiesto": ac, "inizio_previsto": inizio, "riavvio_alle": inizio - 300, "consenso_ac": True}
 
 
 def flusso(ac, ora, **kw):
@@ -189,7 +189,8 @@ def _tornei_con_flusso(amb, ac, risposta):  # noqa: F811
 
 def test_il_giro_chiede_al_bot_e_a_t_meno_5_riavvia(amb):  # noqa: F811
     inizio = amb.ora() + 200
-    torneo = {**torneo_finto(), "ac_richiesto": True, "inizio_previsto": _iso(inizio), "riavvio_alle": _iso(inizio - 300)}
+    torneo = {**torneo_finto(), "ac_richiesto": True, "inizio_previsto": _iso(inizio), "riavvio_alle": _iso(inizio - 300),
+              "consenso": {"anticheat": {"stato": "valido", "scade_il": _iso(inizio + 3600)}}}
     ac = AcFinto()
     t = _tornei_con_flusso(amb, ac, lambda: {"tornei": [torneo], "esclusi": [], "chiusi": [], "ora_server": _iso(amb.ora())})
     t.accendi("tornei", 3600)
@@ -520,3 +521,19 @@ def test_se_la_chiusura_non_riesce_la_pulizia_e_il_riavvio_vanno_avanti(amb):  #
     creata[0].chiudi = rotta
     t.flusso.conferma_fine = lambda torneo: ["pulizia", "riavvio"]
     assert t.flusso_fine(5) == ["pulizia", "riavvio"]  # i pezzi cifrati restano sul disco e si riprendono dopo il riavvio
+
+
+def test_senza_il_consenso_all_ac_nessun_riavvio_forzato():
+    """Chi non ha accettato l'AC non si riavvia a forza (il torneo lo esclude): né riavvio né torneo seguito."""
+    ac = AcFinto()
+    f = flusso(ac, [INIZIO - 200])
+    assert f.aggiorna([{**t5(), "consenso_ac": False}], [], [], INIZIO - 200) == [] and ac.chiamate == [] and f.seguiti == set()
+
+
+def test_il_consenso_valido_del_bot_arriva_al_torneo():
+    g = torneo_finto()
+    assert torneo_valido(g)["consenso_ac"] is False
+    g["consenso"] = {"anticheat": {"stato": "valido", "scade_il": "2026-12-20T18:00:00+00:00"}}
+    assert torneo_valido(g)["consenso_ac"] is True
+    g["consenso"] = {"anticheat": {"stato": "da_dare", "scade_il": None}}
+    assert torneo_valido(g)["consenso_ac"] is False

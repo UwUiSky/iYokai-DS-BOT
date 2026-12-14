@@ -24,6 +24,7 @@ static DWORD WINAPI IyacCampionatoreFilo(LPVOID parametro)
         IyacEventiAggiorna(g_driver);
         IyacOverlayCampiona();
         IyacPcieCampiona(g_driver);
+        IyacAvvioVigila(g_driver);
     }
     return 0;
 }

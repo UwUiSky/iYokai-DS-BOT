@@ -436,6 +436,8 @@ BOOL IyacPuliziaComando(IYAC_CONTESTO *c, const char *arg, size_t len, IYAC_JSON
 
     /* 2. Via il driver: niente più avvio con Windows, scaricato, servizio cancellato. */
     IyacSmmFerma();
+    IyacInputFerma();
+    IyacDmaFerma();       /* i fili che usano il driver si fermano prima di toccarlo */
     IyacCampionatoreFerma();
     IyacAvvioImposta(FALSE);
     IyacDriverFerma(&c->driver);

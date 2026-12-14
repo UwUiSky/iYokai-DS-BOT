@@ -44,10 +44,11 @@ def test_prima_di_aprire_si_controlla_che_il_driver_sia_dove_lo_cerca_il_caricat
     assert "\\\\drivers\\\\iyac.sys" in ct.corpo_funzione(AVVIO, "IyacDriverNelPercorsoDiAvvio")
 
 
-def test_chiudere_il_torneo_azzera_i_rinvii_e_rimette_su_richiesta():
+def test_chiudere_il_torneo_rimette_su_richiesta_ma_non_azzera_i_rinvii():
+    """Il conto dei rinvii è per torneo (lo toglie la PULIZIA): chiudi + apri non regala un altro rinvio (#179)."""
     corpo = ct.corpo_funzione(AVVIO, "IyacAvvioImposta")
     assert "IYAC_REG_TORNEO_APERTO, apri ? 1u : 0u" in corpo
-    assert re.search(r"if \(!apri\)\s*\{\s*IyacRegScrivi\(IYAC_REG_RIAVVIO_RINVII, 0\);", corpo)
+    assert "IYAC_REG_RIAVVIO_RINVII" not in corpo and "IYAC_REG_RIAVVIO_FORZATO" not in corpo
 
 
 def test_il_riavvio_e_con_avviso_forzato_solo_a_t5_e_rimandabile_una_volta():

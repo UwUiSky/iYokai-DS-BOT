@@ -69,8 +69,11 @@ def pid_del_gioco(nome_gioco: str, elenco: str | None = None, esegui=subprocess.
         if not e_windows():
             return 0
         try:
-            elenco = esegui(["tasklist", "/FO", "CSV", "/NH"], capture_output=True, text=True, timeout=15, check=False).stdout
-        except (OSError, subprocess.SubprocessError):
+            from . import cartella_sicura
+
+            # il programma può essere elevato: percorso assoluto di System32, mai il nome nudo (Windows cercherebbe prima nella cartella del programma)
+            elenco = esegui([cartella_sicura.percorso_tasklist(), "/FO", "CSV", "/NH"], capture_output=True, text=True, timeout=15, check=False).stdout
+        except Exception:  # noqa: BLE001 - nessun elenco: nessun pid
             return 0
     trovati = []
     for riga in csv.reader(io.StringIO(elenco[:1_000_000])):

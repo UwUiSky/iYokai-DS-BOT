@@ -51,7 +51,7 @@ chiari.
 
 - `AVVIO apri` (pipe, solo dal Desktop registrato): il servizio porta il `StartType` di `iYokaiAcDrv` a 0 (avvio)
   e scrive `HKLM\SOFTWARE\iYokai\AC\TorneoAperto = 1`. Prima controlla che `System32\drivers\iyac.sys` esista
-  (è da lì che lo carica l'avvio). `AVVIO chiudi` rimette 3 (su richiesta), azzera i rinvii e `TorneoAperto = 0`.
+  (è da lì che lo carica l'avvio). `AVVIO chiudi` rimette 3 (su richiesta), lascia il conto dei rinvii (resta per torneo: lo toglie la PULIZIA o un riavvio riuscito) e porta `TorneoAperto` a 0.
   Senza il Desktop: `strumenti/avvio_torneo.ps1 -Azione apri|chiudi` fa lo stesso da amministratore.
 - Il servizio cambia **solo** il `StartType` del proprio driver (`ChangeServiceConfigW` con tutti gli altri campi
   `SERVICE_NO_CHANGE`/`NULL`). Nessun altro servizio.

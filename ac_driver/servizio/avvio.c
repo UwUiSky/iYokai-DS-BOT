@@ -120,10 +120,8 @@ BOOL IyacAvvioImposta(BOOL apri)
     }
     IyacRegScrivi(IYAC_REG_TORNEO_SCADENZA, apri ? IyacOraUnix() + IYAC_TORNEO_ORE_MAX * 3600u : 0u);
     IyacRegScrivi(IYAC_REG_TORNEO_APERTO, apri ? 1u : 0u);
-    if (!apri) {
-        IyacRegScrivi(IYAC_REG_RIAVVIO_RINVII, 0);
-        IyacRegScrivi(IYAC_REG_RIAVVIO_FORZATO, 0);
-    }
+    /* Il conto dei rinvii resta per torneo: chiudi + apri non ne regala un altro. Lo toglie la PULIZIA (chiave di registro cancellata)
+     * o un riavvio riuscito (IyacAvvioCopertura). */
     return TRUE;
 }
 
@@ -188,6 +186,9 @@ static BOOL IyacPrivilegioSpegnimento(void)
     return ok;
 }
 
+static ULONGLONG g_forzatoScade;     /* GetTickCount64 (ms) a cui il riavvio forzato doveva partire; 0 = nessuno in attesa */
+static DWORD g_riprogrammazioni;     /* quante volte il servizio ha riprogrammato un riavvio forzato annullato */
+
 static DWORD IyacAvviaConto(DWORD secondi, BOOL forzato)
 {
     static WCHAR messaggio[] =
@@ -205,7 +206,28 @@ static DWORD IyacAvviaConto(DWORD secondi, BOOL forzato)
                                    SHTDN_REASON_FLAG_PLANNED)) {
         return GetLastError();
     }
+    /* Chi annulla con «shutdown /a» non annulla il riavvio forzato: se il PC è ancora qui dopo la scadenza, IyacAvvioVigila lo riprogramma. */
+    g_forzatoScade = forzato ? GetTickCount64() + (ULONGLONG)secondi * 1000ull : 0ull;
     return 0;
+}
+
+void IyacAvvioVigila(IYAC_DRIVER *d)
+{
+    IYAC_COPERTURA cop;
+
+    if (g_forzatoScade == 0 || GetTickCount64() < g_forzatoScade + IYAC_RIAVVIO_MARGINE_S * 1000ull) {
+        return;
+    }
+    g_forzatoScade = 0;
+    if (g_registroPulito || !IyacAvvioTorneoAperto() || g_riprogrammazioni >= IYAC_RIAVVIO_RIPROGRAMMA_MAX) {
+        return;   /* torneo chiuso, pulizia fatta, o troppi tentativi: mai un ciclo senza fine */
+    }
+    IyacAvvioCopertura(d, &cop);
+    if (cop.partitoConWindows) {
+        return;   /* il driver è già partito con Windows: il PC è pronto */
+    }
+    g_riprogrammazioni++;
+    IyacAvviaConto(IYAC_RIAVVIO_FORZATO_S, TRUE);
 }
 
 DWORD IyacAvvioRiavvia(IYAC_DRIVER *d, IYAC_RIAVVIO_MODO modo, DWORD secondiRinvio)

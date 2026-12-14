@@ -96,7 +96,8 @@ int main(void)
     u32(pagIntel + 0x34, 0x2u);
     u32(pagIntel + 0x210 + 8, 0x0100u); u32(pagIntel + 0x210 + 12, 0xC0000005u);   /* registro 1: F, T, motivo 5 */
     u32(pagIntel + 0x220 + 8, 0x0200u); u32(pagIntel + 0x220 + 12, 0x00000006u);   /* registro 2: vuoto (F = 0) */
-    u32(pagAmd + 0x2000, 0x40); u32(pagAmd + 0x2008, 0x80); u32(pagAmd + 0x2020, 0x1);
+    u32(pagAmd + 0x2000, 0x11); u32(pagAmd + 0x2008, 0x22); /* buffer dei comandi: non si legge */
+    u32(pagAmd + 0x2010, 0x40); u32(pagAmd + 0x2018, 0x80); u32(pagAmd + 0x2020, 0x1);
 
     if (IyacIommuCollect(&o) != STATUS_SUCCESS) return 2;
     printf("G %u %u %d %d %d %d\n", o.Flags, o.UnitCount, mappe, smappe, flagSbagliati, allocati - liberati);

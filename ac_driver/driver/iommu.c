@@ -153,8 +153,8 @@ IyacIommuLeggiUnita(_In_ ULONGLONG Base, _In_ BOOLEAN Amd, _Inout_ IYAC_IOMMU_UN
                 }
             }
         } else {
-            U->EventHead = IyacIommuReg(mapped, 0x2000);
-            U->EventTail = IyacIommuReg(mapped, 0x2008);
+            U->EventHead = IyacIommuReg(mapped, 0x2010);   /* 0x2000/0x2008 sono testa/coda del buffer dei comandi */
+            U->EventTail = IyacIommuReg(mapped, 0x2018);
             U->Status = IyacIommuReg(mapped, 0x2020);
             if (U->Status == 0xFFFFFFFFu && U->EventHead == 0xFFFFFFFFu) {
                 U->Flags |= IYAC_IOMMU_U_TUTTI_UNO;

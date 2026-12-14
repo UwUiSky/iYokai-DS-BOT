@@ -5,7 +5,7 @@ Le cartelle di lavoro del programma ELEVATO (modalità torneo, D197): pacchetto 
 `%ProgramData%\\iYokai\\AC\\...`, create con una DACL esplicita (solo SYSTEM e Administrators, controllo completo, niente ereditarietà), mai nel
 %TEMP% dell'utente, che qualsiasi suo programma può scrivere. Ogni cartella (anche quelle già esistenti, anche i livelli sopra) si rilegge e si
 controlla: proprietario SYSTEM o Administrators, DACL protetta e con soli quei due SID; se non torna ci si ferma (`cartella_non_sicura`). Anche il
-percorso di PowerShell si chiede a Windows (System32 vero), non al PATH. Fuori da Windows non fa niente.
+percorso di PowerShell e di shutdown.exe si chiede a Windows (System32 vero), non al PATH. Fuori da Windows non fa niente.
 Funzioni coperte: SPEC D.20 (TR1, #179, D197)
 Dipende da: ac_avvio.py (ErroreAc, importato al momento: ac_avvio importa aggiornamenti, che importa questo modulo)
 """
@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import re
 import secrets
-import shutil
 import sys
 from pathlib import Path
 
@@ -28,6 +27,7 @@ def _errore():
 SDDL_SICURO = "O:BAD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)"
 _SID_AMMESSI = {"SY", "BA", "S-1-5-18", "S-1-5-32-544"}
 _ACE = re.compile(r"\(([^()]*)\)")
+FILE_ATTRIBUTE_REPARSE_POINT = 0x400
 
 
 def sddl_sicuro(sddl: str) -> bool:
@@ -96,12 +96,37 @@ class ApiWindows:
             self.kernel.LocalFree(sd)
 
     def leggi_sddl(self, percorso: Path) -> str:
-        sd, testo = self.c.c_void_p(), self.c.c_wchar_p()
-        # OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION, SE_FILE_OBJECT
-        if self.advapi.GetNamedSecurityInfoW(str(percorso), 1, 0x1 | 0x4, None, None, None, None, self.c.byref(sd)) != 0:
+        """
+        Proprietario e DACL letti da un handle aperto SENZA seguire i collegamenti (FILE_FLAG_OPEN_REPARSE_POINT): se il livello è una giunzione o un
+        link simbolico (reparse point) ci si ferma (`cartella_non_sicura`). Attributi e DACL vengono dallo stesso handle: niente scambio in mezzo.
+        """
+        c, w = self.c, self.w
+
+        class INFO(c.Structure):
+            _fields_ = [("attributi", w.DWORD), ("creazione", w.DWORD * 2), ("accesso", w.DWORD * 2), ("scrittura", w.DWORD * 2),
+                        ("serie", w.DWORD), ("alto", w.DWORD), ("basso", w.DWORD), ("link", w.DWORD), ("indice_alto", w.DWORD), ("indice_basso", w.DWORD)]
+
+        self.kernel.CreateFileW.restype = c.c_void_p
+        self.kernel.CreateFileW.argtypes = [w.LPCWSTR, w.DWORD, w.DWORD, c.c_void_p, w.DWORD, w.DWORD, c.c_void_p]
+        self.kernel.CloseHandle.argtypes = [c.c_void_p]
+        self.kernel.GetFileInformationByHandle.argtypes = [c.c_void_p, c.POINTER(INFO)]
+        self.advapi.GetSecurityInfo.argtypes = [c.c_void_p, w.DWORD, w.DWORD, c.c_void_p, c.c_void_p, c.c_void_p, c.c_void_p, c.POINTER(c.c_void_p)]
+        # READ_CONTROL | FILE_READ_ATTRIBUTES; condivisione piena; OPEN_EXISTING; BACKUP_SEMANTICS | OPEN_REPARSE_POINT
+        handle = self.kernel.CreateFileW(str(percorso), 0x20000 | 0x80, 7, None, 3, 0x02000000 | 0x00200000, None)
+        if handle in (None, c.c_void_p(-1).value):
             raise _errore()
+        sd, testo = c.c_void_p(), c.c_wchar_p()
         try:
-            if not self.advapi.ConvertSecurityDescriptorToStringSecurityDescriptorW(sd, 1, 0x1 | 0x4, self.c.byref(testo), None):
+            info = INFO()
+            if not self.kernel.GetFileInformationByHandle(handle, c.byref(info)) or info.attributi & FILE_ATTRIBUTE_REPARSE_POINT:
+                raise _errore()
+            # OWNER_SECURITY_INFORMATION | DACL_SECURITY_INFORMATION, SE_FILE_OBJECT
+            if self.advapi.GetSecurityInfo(handle, 1, 0x1 | 0x4, None, None, None, None, c.byref(sd)) != 0:
+                raise _errore()
+        finally:
+            self.kernel.CloseHandle(handle)
+        try:
+            if not self.advapi.ConvertSecurityDescriptorToStringSecurityDescriptorW(sd, 1, 0x1 | 0x4, c.byref(testo), None):
                 raise _errore()
             valore = testo.value
             self.kernel.LocalFree(testo)
@@ -145,18 +170,33 @@ def crea_cartella_di_lavoro(nome: str, api=None) -> Path:
 
 
 def togli_lavoro(lavoro: Path) -> None:
-    """Cancella una cartella di lavoro creata da `crea_cartella_di_lavoro` (dopo l'installazione, riuscita o no). Non alza errori."""
-    shutil.rmtree(lavoro, ignore_errors=True)
+    """Cancella una cartella di lavoro creata da `crea_cartella_di_lavoro` (dopo l'installazione, riuscita o no), senza seguire collegamenti. Non alza errori."""
+    from .vecchia_installazione import togli_albero
+
+    try:
+        togli_albero(lavoro)
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def togli_cartelle_di_lavoro(api=None) -> None:
-    """Alla pulizia finale e dopo l'installazione: via pacchetto e copia di ffmpeg. Non alza errori."""
+    """
+    Alla pulizia finale e dopo l'installazione: via pacchetto e copia di ffmpeg. Prima si rileggono tutti i livelli (nessun collegamento, proprietario e
+    DACL giusti): se uno non torna non si cancella niente. Non alza errori.
+    """
     if not sys.platform.startswith("win") and api is None:
         return
     try:
+        from .vecchia_installazione import togli_albero
+
         api = api or ApiWindows()
+        radice = radice_ac(api)
         for nome in ("pacchetto", "ffmpeg"):
-            shutil.rmtree(api.programdata() / "iYokai" / "AC" / nome, ignore_errors=True)
+            cartella = radice / nome
+            if not cartella.exists():
+                continue
+            if sddl_sicuro(api.leggi_sddl(cartella)):
+                togli_albero(cartella)
     except Exception:  # noqa: BLE001 - non deve mai fermare la pulizia
         pass
 
@@ -165,6 +205,28 @@ def percorso_powershell(api=None) -> str:
     """`<System32 vero>\\WindowsPowerShell\\v1.0\\powershell.exe`: lo dà Windows (GetSystemDirectoryW), non il PATH né una variabile d'ambiente."""
     api = api or ApiWindows()
     return str(api.system32() / "WindowsPowerShell" / "v1.0" / "powershell.exe")
+
+
+def percorso_shutdown(api=None) -> str:
+    """`<System32 vero>\\shutdown.exe`, chiesto a Windows (GetSystemDirectoryW): il programma elevato non lancia mai un nome nudo."""
+    api = api or ApiWindows()
+    return str(api.system32() / "shutdown.exe")
+
+
+def percorso_tasklist(api=None) -> str:
+    """`<System32 vero>\\tasklist.exe`: chiesto a Windows, mai il nome nudo."""
+    api = api or ApiWindows()
+    return str(api.system32() / "tasklist.exe")
+
+
+def cartella_dati(nome: str, api=None) -> Path:
+    """`<radice AC>\\<nome>`: una cartella fissa per dati del programma elevato (solo SYSTEM e Administrators), controllata a ogni uso."""
+    if not re.fullmatch(r"[a-z]{3,20}", nome):
+        raise _errore()
+    api = api or ApiWindows()
+    cartella = radice_ac(api) / nome
+    _assicura(api, cartella)
+    return cartella
 
 
 def powershell_sicuro() -> str:
@@ -180,9 +242,9 @@ def powershell_sicuro() -> str:
 # ---------------------------------------------------------------- l'installazione del programma (D198)
 TRUSTED_INSTALLER = "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464"
 _FIDATI_INSTALLAZIONE = {"SY", "BA", "S-1-5-18", "S-1-5-32-544", TRUSTED_INSTALLER}
-_SCRITTURA = 0x2 | 0x4 | 0x10 | 0x40 | 0x100 | 0x10000 | 0x40000 | 0x80000 | 0x40000000 | 0x10000000  # dati, append, attributi estesi, cancella figli/attributi, cancella, DAC, proprietario, scrittura e tutto generici
+_SCRITTURA = 0x2 | 0x4 | 0x10 | 0x40 | 0x100 | 0x10000 | 0x40000 | 0x80000 | 0x40000000 | 0x10000000  # scrivi dati/crea file (0x2), append/crea cartelle (0x4), scrivi attributi estesi (0x10), cancella figli (0x40), scrivi attributi (0x100), cancella, DAC, proprietario, scrittura e tutto generici
 _DIRITTI = {"GA": 0x10000000, "GR": 0x80000000, "GW": 0x40000000, "GX": 0x20000000, "RC": 0x20000, "SD": 0x10000, "WD": 0x40000, "WO": 0x80000,
-            "RP": 0x1, "WP": 0x2, "CC": 0x4, "DC": 0x8, "LC": 0x10, "SW": 0x20, "LO": 0x80, "DT": 0x40, "CR": 0x100,
+            "CC": 0x1, "DC": 0x2, "LC": 0x4, "SW": 0x8, "RP": 0x10, "WP": 0x20, "DT": 0x40, "LO": 0x80, "CR": 0x100,
             "FA": 0x1F01FF, "FR": 0x120089, "FW": 0x120116, "FX": 0x1200A0, "KA": 0xF003F, "KR": 0x20019, "KW": 0x20006, "KX": 0x20019}
 
 

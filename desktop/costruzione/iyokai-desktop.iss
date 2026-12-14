@@ -1,7 +1,7 @@
 ; Installatore di iYokai Desktop (Inno Setup 6): PER MACCHINA, in Programmi, con il permesso di amministratore (D198). La cartella la scrivono solo
 ; gli amministratori: in modalità torneo il programma si rilancia da amministratore (D197) e non può partire da una cartella che ogni programma
 ; dell'utente può cambiare. Chi ha la vecchia installazione per utente (%LOCALAPPDATA%\Programs\iYokai Desktop) la vede sostituita: la vecchia cartella
-; e la sua voce di disinstallazione si tolgono, le impostazioni (%APPDATA%\iYokai) restano. Gli aggiornamenti automatici chiedono il permesso di Windows.
+; e la sua voce di disinstallazione le toglie il programma nuovo al primo avvio senza permessi di amministratore (il setup non tocca la cartella dell'utente), le impostazioni (%APPDATA%\iYokai) restano. Gli aggiornamenti automatici chiedono il permesso di Windows.
 ; Costruzione: costruzione\costruisci.ps1. Firma (facoltativa): iscc /DFirma, con lo strumento "firma" definito nell'ambiente.
 #define NomeApp "iYokai Desktop"
 #define Versione GetEnv("IYOKAI_VERSIONE")
@@ -77,7 +77,6 @@ Filename: "{app}\iYokai.exe"; Parameters: "gui --nascosto"; Flags: nowait runaso
 [Code]
 const
   CHIAVE_RUN = 'Software\Microsoft\Windows\CurrentVersion\Run';
-  CHIAVE_DISINSTALLA_VECCHIA = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{6F1B7C52-3A4D-4E8B-9D21-5C0A7E94B3F1}_is1';
 
 var
   AvvioPrima: Boolean;
@@ -89,21 +88,11 @@ begin
 end;
 
 procedure TogliVecchiaInstallazionePerUtente;
-var
-  Vecchia, Disinstalla: String;
-  Codice: Integer;
 begin
-  // D198: la vecchia installazione per utente. Si toglie la cartella del programma e la sua voce di disinstallazione; le impostazioni stanno in %APPDATA%\iYokai e restano.
-  Vecchia := ExpandConstant('{localappdata}\Programs\iYokai Desktop');
+  // D198: il setup gira da amministratore e NON tocca niente in {localappdata} (una cartella che ogni programma dell'utente può scrivere: lanciare da lì
+  // il disinstallatore o cancellare lì sarebbe un'elevazione di privilegi). La vecchia installazione per utente la toglie il programma nuovo al primo avvio
+  // non elevato (vecchia_installazione.py). Qui si ricorda solo «Avvia con Windows».
   AvvioPrima := RegValueExists(HKEY_CURRENT_USER, CHIAVE_RUN, 'iYokaiDesktop');
-  if not DirExists(Vecchia) then
-    Exit;
-  Disinstalla := Vecchia + '\unins000.exe';
-  if FileExists(Disinstalla) then
-    Exec(Disinstalla, '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART', '', SW_HIDE, ewWaitUntilTerminated, Codice);
-  if DirExists(Vecchia) then
-    DelTree(Vecchia, True, True, True);
-  RegDeleteKeyIncludingSubkeys(HKEY_CURRENT_USER, CHIAVE_DISINSTALLA_VECCHIA);
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
