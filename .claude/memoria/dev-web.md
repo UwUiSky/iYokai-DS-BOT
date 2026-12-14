@@ -108,3 +108,5 @@ Previsione: voci 1, 2, 3, 4, 5 della scheda `.claude/schede/AC3_firma_varianti_d
 
 
 TR1 D198 (installazione per macchina): fatto. `.iss` admin + `{autopf}\iYokai`, toglie la vecchia per utente (impostazioni restano); `cartella_sicura.installazione_sicura` (Programmi chiesto a Windows, owner/DACL non scrivibili dagli utenti, TrustedInstaller ok) chiamata prima di `runas` e da elevati all'avvio (`installazione_non_sicura`, 10 lingue); `avvia_installatore` con ShellExecute runas; aggiornamento da elevati resta vietato. VERIFICA_LIVE (10). Manca: controllo Authenticode (solo con certificato), prova reale su Windows. Smoke da fare.
+
+TR1 caccia D199 (ramo `fix/ac-caccia1`): fatti 1-7. Risposta dopo ricambio build = non manomissione (`build_della_persona`); pulizia a torneo chiuso senza freschezza; `consenso_ac_valido` (orari attuali, scadenza naturale); iscrizione dopo T-10 solo con consenso + niente tornei AC sovrapposti (`_controlla_iscrizione_ac`, testi `ac_iscrizione_senza_consenso`, `ac_torneo_sovrapposto`); giro T-10 segna controllato alla fine; sessioni dei tornei mai chiusi si chiudono (fine+24h/inizio+48h) e `pulisci_orfani`. Smoke da fare.

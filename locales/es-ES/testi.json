@@ -9710,5 +9710,7 @@
   "ac_sessione_ordine": "La pieza de la sesión no es la esperada: falta una anterior.",
   "ac_sessione_catena": "La pieza no encaja con las ya recibidas: la cadena no coincide.",
   "ac_sessione_firma": "La firma de la pieza no es válida.",
-  "ac_sessione_tetto": "La grabación de la sesión alcanzó el límite de espacio del torneo."
+  "ac_sessione_tetto": "La grabación de la sesión alcanzó el límite de espacio del torneo.",
+  "ac_iscrizione_senza_consenso": "Este torneo con anticheat ya está en la comprobación final: solo puedes inscribirte si ya aceptaste el anticheat. Acéptalo antes de inscribirte.",
+  "ac_torneo_sovrapposto": "Ya estás inscrito en «{torneo}», un torneo con anticheat en el mismo horario: un PC tiene un solo servicio anticheat. Retírate de ese antes de inscribirte en este."
 }

@@ -9710,5 +9710,7 @@
   "ac_sessione_ordine": "Il pezzo della sessione non è quello atteso: manca uno precedente.",
   "ac_sessione_catena": "Il pezzo non si aggancia a quelli già ricevuti: la catena non torna.",
   "ac_sessione_firma": "La firma del pezzo non è valida.",
-  "ac_sessione_tetto": "La registrazione della sessione ha raggiunto il limite di spazio del torneo."
+  "ac_sessione_tetto": "La registrazione della sessione ha raggiunto il limite di spazio del torneo.",
+  "ac_iscrizione_senza_consenso": "Il torneo con l'anticheat è già al controllo finale: puoi iscriverti solo se hai già accettato l'anticheat. Accettalo prima di iscriverti.",
+  "ac_torneo_sovrapposto": "Sei già iscritto a «{torneo}», un torneo con l'anticheat negli stessi orari: un PC ha un solo servizio anticheat. Ritirati da quello prima di iscriverti a questo."
 }

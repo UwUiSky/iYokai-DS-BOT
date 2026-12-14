@@ -247,6 +247,7 @@ class TorneiCog(CogConGruppi, commands.Cog):
         await spazio_servizio.pulisci_oggetti()  # gli errori li conta e li scrive il giro
         await sessione_servizio.chiudi_sessioni_dei_tornei_finiti()  # D197: sessioni intere, finestra di revisione
         await sessione_servizio.pulisci()
+        await sessione_servizio.pulisci_orfani()  # D199: file di tornei spariti con i dati del server
 
     @_pulizia.before_loop
     async def _prima_pulizia(self) -> None:

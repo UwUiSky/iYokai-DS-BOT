@@ -228,3 +228,30 @@ def test_il_tetto_della_sessione_viene_dall_ambiente():
     assert V.tetto_byte({"AC_SESSIONE_MB": "10"}) == 10 * 1024 * 1024
     assert V.tetto_byte({"AC_SESSIONE_MB": "boh"}) == L.TETTO_PREDEFINITO_MB * 1024 * 1024
     assert SPZ.quota_ripiego_byte({"AC_RIPIEGO_MB": "0"}) == 0
+
+
+async def test_un_torneo_mai_chiuso_dallo_staff_si_chiude_da_solo_dopo_fine_piu_24_ore(mondo):
+    t = await _torneo(mondo)
+    p = Pezzi(await V.avvia(A, {"torneo": t["id"]}))
+    await mondo._pool.execute("UPDATE tornei_sessioni_reg SET creata_il = now() - interval '3 days'")
+    await mondo._pool.execute("UPDATE tornei SET inizio_previsto = now() - interval '1 day', fine_prevista = now() - interval '2 hours' WHERE id = $1", t["id"])
+    assert await V.chiudi_sessioni_dei_tornei_finiti() == 0   # la fine prevista è passata da meno di 24 ore
+    await mondo._pool.execute("UPDATE tornei SET inizio_previsto = now() - interval '2 days', fine_prevista = now() - interval '25 hours' WHERE id = $1", t["id"])
+    assert await V.chiudi_sessioni_dei_tornei_finiti() == 1
+    riga = await mondo._pool.fetchrow("SELECT stato, scade_il FROM tornei_sessioni_reg WHERE id = $1", p.id)
+    assert riga["stato"] == "chiusa" and riga["scade_il"] is not None
+
+
+async def test_i_file_di_un_torneo_sparito_con_i_dati_del_server_si_cancellano(mondo):
+    t = await _torneo(mondo)
+    await V.avvia(A, {"torneo": t["id"]})
+    vivo = V.percorso_pezzo(t["id"], A, 0)
+    vivo.parent.mkdir(parents=True, exist_ok=True)
+    vivo.write_bytes(b"x")
+    orfano = V.percorso_pezzo(t["id"] + 900, A, 0)
+    orfano.parent.mkdir(parents=True, exist_ok=True)
+    orfano.write_bytes(b"y")
+    assert await V.pulisci_orfani() == 1
+    assert vivo.exists() and not orfano.exists() and not orfano.parent.exists()
+    await mondo._pool.execute("DELETE FROM tornei WHERE id = $1", t["id"])   # il torneo sparisce: la sessione va via con CASCADE
+    assert await V.pulisci_orfani() == 1 and not vivo.exists()

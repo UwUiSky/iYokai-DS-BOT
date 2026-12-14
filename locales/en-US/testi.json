@@ -9710,5 +9710,7 @@
   "ac_sessione_ordine": "The session piece is not the expected one: an earlier one is missing.",
   "ac_sessione_catena": "The piece does not link to those already received: the chain does not match.",
   "ac_sessione_firma": "The piece signature is not valid.",
-  "ac_sessione_tetto": "The session recording has reached the tournament's space limit."
+  "ac_sessione_tetto": "The session recording has reached the tournament's space limit.",
+  "ac_iscrizione_senza_consenso": "This anti-cheat tournament is past its final consent check: you can only sign up if you have already accepted the anti-cheat. Accept it before signing up.",
+  "ac_torneo_sovrapposto": "You are already signed up for \"{torneo}\", an anti-cheat tournament at the same time: a PC runs only one anti-cheat service. Withdraw from it before signing up for this one."
 }
