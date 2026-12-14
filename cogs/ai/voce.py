@@ -3,7 +3,7 @@ cogs/ai/voce.py
 ===============
 La voce di Yokai: veri messaggi vocali di Discord scritti dal bot, con sotto «Trascrivi» e «Nella mia lingua»
 (vedono la risposta solo chi preme, nella lingua del loro client); `/admin-ai voce imposta|parla`, `/ai parla`,
-saluti a voce nei canali scelti, voce nei ticket (saluto all'apertura, sollecito e risposte standard; interruttore `ticket`). Il menu «Trascrivi vocale» sui vocali delle persone sta nell'app (cogs/user_app/voce_app.py). Senza motore vocale il bot manda
+saluti a voce nei canali scelti, voce nei ticket (saluto all'apertura, sollecito e risposte standard; interruttore `ticket`). La voce nella radio dei canali vocali sta in core/voce_radio.py (interruttore `radio`). Il menu «Trascrivi vocale» sui vocali delle persone sta nell'app (cogs/user_app/voce_app.py). Senza motore vocale il bot manda
 solo il testo. Il motore si accende da `.env` (VOCE_MODELLO_DIR).
 Funzioni coperte: SPEC §14.19, §25.102, §25.103, §25.104, §25.105, ticket (AI-R-109..112, D22)
 """
