@@ -1,6 +1,7 @@
 # Memoria di cacciatore-bug
 
 ## Aggiornata
+14/12/2026 · caccia AC/tornei lato server (#179), ramo caccia/ac-server b0036ee3: 4 confermati (test che falliscono), 3 plausibili; righe in `rapporti/bug.md`.
 07/12/2026 · `main` 9d79925e, caccia iYokai Desktop (solo lettura): 9 confermati, 5 plausibili; rapporto `rapporti/caccia_desktop.md`, righe in `rapporti/bug.md`, prove nella scratchpad `desktop/`.
 Cacce 06/12 (pannello 0668f43b, utilità, economia, backup, musica, moderazione, ticket/log): `rapporti/caccia_*.md`.
 Giri 16/10–01/11 (r7*, r8*, r9*, r10*, r12*): righe in `rapporti/bug.md`.
@@ -15,6 +16,7 @@ Giri 16/10–01/11 (r7*, r8*, r9*, r10*, r12*): righe in `rapporti/bug.md`.
 - 28/10 r10logt: aggiunti che leggono il ticket chiuso, Elimina su riaperto, eliminazione vecchia dopo riapertura, log ignora che nasconde ruoli/timeout/permessi, generatore privato copiato reso pubblico.
 
 ## Cose imparate
+- AC (D197): ogni controllo «una volta sola» (giro T-10) lascia scoperto chi entra dopo; ogni check legato alla build va provato attraverso il ricambio (D187) e dopo la chiusura del torneo.
 - Comandi che TOLGONO una sanzione (untimeout, unmute, unlock, warn togli): controllare gerarchia e permessi come quelli che la danno.
 - Raccolte/code con tetto: cosa succede all'elemento che non entra (r12ai: messaggio perso). Cache con tetto: chi chiama la pulizia.
 - Due client (Mod/principale): ogni oggetto in cache porta il SUO client; `http.*` via Mod salta i casi speciali di discord.py.
@@ -43,6 +45,7 @@ Giri 16/10–01/11 (r7*, r8*, r9*, r10*, r12*): righe in `rapporti/bug.md`.
 - Desktop: Python `/home/user/wt-clip-desktop/.venv/bin/python`, `QT_QPA_PLATFORM=offscreen`; finti in `tests/support/tornei_finto.py`, `tests/test_desktop_gui_aggiornamento.py`. Guardare: osservatori dei moduli chiamati nel filo grafico, consenso legato al torneo (cambio torneo), `_salva` da più fili, stato unico tra canali, `http.client.HTTPException` non è OSError.
 
 ## Aperto
+- caccia 14/12 AC server: domanda dopo ricambio, iscrizione dopo T-10, consenso scaduto col rinvio, pulizia >5 h: aspettano fix.
 - caccia 07/12 Desktop: registrazione al cambio torneo, consenso vecchio mai revocato, spegnimento nel filo grafico, impostazioni azzerate, canale prova→stabile: aspettano issue e fix.
 - caccia 06/12 pannello: revoca Desktop al riavvio, corpo troncato, CSP form-action, id enormi, archivio in italiano, blacklist nel pannello: aspettano issue e fix.
 - caccia 06/12 utilità: ruolo premio giveaway, compleanno ripetuto, promemoria in canale vietato, serie doppia, dati script senza proprietario, menzioni dei tag: aspettano issue e fix.

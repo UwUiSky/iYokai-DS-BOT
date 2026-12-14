@@ -418,3 +418,13 @@
 - 07/12 · `main` desktop/impostazioni.py:295 · ultima versione vista unica per i canali: prova→stabile = «firma non valida» per sempre · media · confermato → aperto
 - 07/12 · `main` desktop/gui/aggiornamento.py:85 riscarico intero dopo «Più tardi»; pagine/tornei.py:234 tick senza guardia; servizio.py:172 IncompleteRead/JSON non dict; err_bot_non_pronto e altre 10 chiavi mancanti · bassa · confermato → aperto
 - 07/12 · `main` desktop: ascolto senza fine su 403/426, Bearer al nuovo host, scollega solo locale, revoche all'uscita mai mandate, webview senza limiti · bassa/media · plausibile
+
+## Caccia 14/12/2026 · lato server AC e tornei (#179), ramo caccia/ac-server b0036ee3
+- ALTA confermato · core/ac_build_servizio.py:213-218 · domanda nata con la build A, risposta del servizio B dopo il ricambio → firma_non_valida, esclusione con la squadra (D197 vieta) · test_caccia_ac_build::test_domanda_emessa_prima_del_ricambio…
+- ALTA confermato · core/iyokai_ac_servizio.py:143 (iscrivi) + tornei_flusso_servizio.py:56 · iscrizione (o ritiro e rientro) dopo il giro T-10 mai controllata: gioca senza AC · test_caccia_tornei_flusso::test_chi_si_iscrive_dopo…
+- MEDIA confermato · core/tornei_flusso_logic.py:84 + iyokai_ac_servizio.py:244 · rinvio dell'inizio prima di T-10: il consenso (durata fissata all'accettazione) scade, innocente escluso per «rifiuto» · test_caccia_tornei_flusso::test_rinvio…
+- MEDIA confermato · core/ac_build_servizio.py:263 (controlla_impronta in registra_pulizia) · torneo chiuso, ultimo download >5 h → ac_build_scaduta, pulizia mai registrata, chiave non cancellata, copie non segnalate · test_caccia_ac_build::test_la_pulizia_dopo…
+- MEDIA plausibile · tornei_sessioni_reg: torneo cancellato con i dati del server → CASCADE sulle righe, file .part su disco mai tolti; torneo mai chiuso → scade_il NULL, registrazioni tenute per sempre.
+- BASSA plausibile · tornei_flusso_servizio.py:57 · reclama_controllo_consenso prima delle esclusioni: un'eccezione a metà lascia il torneo «controllato» con esclusioni mancanti.
+- BASSA plausibile · ac_controllo.causa_impronta «altro_torneo»: giocatore in due tornei con l'AC insieme (un solo servizio installato) = manomissione certa.
+- A posto: catena e ordine dei pezzi (UPDATE condizionato), sessione di un altro (stessa 404), token del deposito con azione, nonce monouso, salva_pulizia una volta, data_registry con tutte le tabelle nuove, SQL parametrico, giro _coda con try.
