@@ -290,3 +290,4 @@ Dopo il bot: app utente (non ancora fatta), programma desktop .exe, poi il sito.
 - 14/12: suite completa chiusa: 8 falliti veri corretti (fix/suite-finale 735c0178, unito), riprova 47 file con ID giusti 1102 verdi, giro finale 725 verdi. Owner: workflow non compilava l'aiutante (niente da togliere); domanda aperta su ritardatari dopo T-10 (A, A+staff, B). Prossimo: rapporto di prontezza (PIANO_FINALE passo 4).
 - 14/12: D202 (piattaforma nei tornei, AC solo PC) scritta e pubblicata d3f83ee6; passata a TR1 come voce dopo D201.
 - 14/12: unito feat/ritardatari (D201+D202) 5458b5f0 + fix nomi CJK; test mirati 816 verdi; smoke fatto.
+- 14/12 11:00: controllo programmato. Giro 6 partito: TK2 (#157), VO3 (#142), WP2 (#91); vedi PIANO_FINALE. Prossimo: rivedere e unire, giro mirato, rapporto di prontezza.

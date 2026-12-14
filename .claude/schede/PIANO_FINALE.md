@@ -77,3 +77,9 @@ all'ultima riga di `.claude/memoria/orchestratore.md`. Le decisioni sono in `rev
 ## Domande aperte all'owner
 - Foto della scheda e accesso al PC di laboratorio (dopo la ricerca alla cieca).
 - Servizio di verifica dell'età per il selfie (NS1).
+
+## Giro 6 (partito il 14/12 11:00, ultimi pezzi di codice)
+- **TK2** (#157, dev-log-ticket, wt-tk2, DB iyokai_wtk2, migr. 1084): archivio dei transcript su Google Drive.
+- **VO3** (#142, dev-ai, wt-vo3, DB iyokai_wvo3, migr. 1085): passo 2 (saluto nei ticket) e passo 5 (voce nei canali vocali via Lavalink).
+- **WP2** (#91, dev-web, wt-wp2, DB iyokai_wwp2, migr. 1086): caricamento sicuro comune delle immagini, immagine del menu dei ruoli.
+- Poi: giro mirato sul blocco unito, caccia ai bug sulle aree, rapporto di prontezza per l'owner.
