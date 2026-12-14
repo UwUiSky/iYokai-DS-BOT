@@ -172,6 +172,11 @@ difficile. Contro di lui valgono solo i segnali che non dipendono dalla scheda (
   o del dispositivo di input su persone diverse (cloni 1 a 1, solo se il modello ha di solito valori unici); OUI
   insolito per il modello; DSN non fatto dal MAC dove il modello lo fa sempre. Le maggioranze imparano solo dai
   rapporti puliti; le soglie sono provvisorie e in un solo punto.
+- **Privacy dei cloni:** lo SHA-256 di un MAC o di un seriale si inverte provando tutti i valori (un MAC con OUI noto
+  ha solo 24 bit liberi). Per questo il server non salva né confronta mai lo SHA-256 ricevuto: lo trasforma in
+  HMAC-SHA256 con una chiave segreta sua (`AC_CONFRONTI_CHIAVE`, solo nel `.env`, almeno 32 caratteri). L'HMAC è
+  sempre uguale per lo stesso valore, quindi il confronto tra persone funziona. Senza chiave i confronti dei cloni
+  sono spenti (un avviso nel log, nessun valore).
 
 Limiti onesti: il rimappaggio **per dispositivo** non è ancora letto (serve la tabella di contesto, in memoria
 fisica: più delicato); con VBS attivo i registri non si leggono; che Windows scriva sempre una voce WHEA per ogni

@@ -678,7 +678,7 @@ REGISTRO: tuple[TabellaDati, ...] = (
        nota="Solo chi e quale variante: nessun contenuto del rapporto."),
     _t("ac_confronti", "iYokai AC: impronte di hardware (DSN, MAC, seriali, forma dei dispositivi di input, firmware) per trovare cloni e schede modificate tra PC diversi",
        colonne_utente=("user_id",), utente="cancella", esporta=True, server="conserva", scadenza=Scadenza("visto", 90),
-       nota="Solo impronte SHA-256, OUI e numeri di forma: nessun seriale o MAC in chiaro."),
+       nota="DSN, MAC e seriali solo come HMAC-SHA256 con la chiave segreta del server (AC_CONFRONTI_CHIAVE), mai lo SHA-256 del PC; poi OUI e numeri di forma."),
     _t("ac_varianti_torneo", "iYokai AC: impronte SHA-256 delle varianti del programma valide per un torneo, con la finestra di validità",
        filtro_server="torneo_id IN (SELECT id FROM tornei WHERE guild_id = $1)", nota="Nessun dato di persone."),
     _t("ac_consensi", "iYokai AC: consensi dati e revocati per ogni torneo (chi, cosa, quando, versione dell'informativa)",

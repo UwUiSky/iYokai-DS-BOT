@@ -107,7 +107,12 @@ def test_ogni_segnale_dei_confronti_pesa():
 def repo(clean_db, monkeypatch):
     r = ConfrontiRepository(pool_provider=lambda: clean_db)
     monkeypatch.setattr(confronti, "repo", r)
+    monkeypatch.setenv(confronti.VARIABILE_CHIAVE, CHIAVE)
     return r
+
+
+CHIAVE = "chiave-di-prova-dei-confronti-0123456789"
+SHA_DEL_PC = {SHA, "cd" * 32, "12" * 32, "34" * 32}
 
 
 async def test_clone_tra_due_persone(repo):
@@ -120,6 +125,30 @@ async def test_clone_tra_due_persone(repo):
             "input_seriale_su_altri_pc"} <= set(trovati)
     righe = await repo._pool.fetchval("SELECT count(*) FROM ac_confronti WHERE user_id = 1")
     assert righe == len(L.da_imparare(L.voci(_dati()), pulito=False))
+    valori = {r["valore"] for r in await repo._pool.fetch("SELECT valore FROM ac_confronti")}
+    assert not valori & SHA_DEL_PC                                        # mai lo SHA-256 mandato dal PC
+
+
+async def test_senza_chiave_i_cloni_non_si_salvano_ne_confrontano(repo, monkeypatch, caplog):
+    monkeypatch.delenv(confronti.VARIABILE_CHIAVE)
+    monkeypatch.setattr(confronti, "_avvisato", False)
+    await confronti.impara(_dati(), 1, pulito=True)
+    await confronti.impara(_dati(), 2, pulito=True)
+    tipi = {r["tipo"] for r in await repo._pool.fetch("SELECT tipo FROM ac_confronti")}
+    assert tipi and not tipi & set(L.TIPI_UNICI)
+    assert not set(await confronti.segnali(_dati(), 3)) & set(L.TIPI_UNICI.values())
+    avvisi = [r.getMessage() for r in caplog.records if confronti.VARIABILE_CHIAVE in r.getMessage()]
+    assert len(avvisi) == 1 and not any(v in avvisi[0] for v in SHA_DEL_PC)
+    monkeypatch.setenv(confronti.VARIABILE_CHIAVE, "corta")                # chiave troppo corta = nessuna chiave
+    assert confronti._chiave() is None
+
+
+def test_proteggi_e_deterministico_e_dipende_dalla_chiave():
+    v = [L.Voce("mac", "8086:15b8", "cd" * 32), L.Voce("input_forma", "046d:c08b", "7")]
+    a, b = L.proteggi(v, b"k" * 32), L.proteggi(v, b"k" * 32)
+    assert a == b and a[0].valore != "cd" * 32 and len(a[0].valore) == 64 and a[1] == v[1]
+    assert L.proteggi(v, b"j" * 32)[0].valore != a[0].valore
+    assert L.proteggi(v, None) == [v[1]]
 
 
 async def test_maggioranze_solo_da_rapporti_puliti(repo):

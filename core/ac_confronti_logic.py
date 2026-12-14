@@ -5,13 +5,16 @@ Confronti tra PC diversi fatti dal server per iYokai AC (AC6): cloni 1 a 1 (stes
 dispositivo di input su persone diverse), forma dei dispositivi di input diversa dalla maggioranza dello stesso VID:PID,
 OUI insolito per il modello, DSN che non viene dal MAC dove il modello lo fa sempre, impronta del firmware diversa dagli altri
 PC con la stessa versione dichiarata del BIOS, mouse PS/2 o emulazione USB legacy dove la scheda di solito non li ha. Solo segnali per lo staff.
-Soglie provvisorie in un solo punto. Funzioni pure: i dati li legge e scrive `core/ac_confronti.py`.
+Soglie provvisorie in un solo punto. I valori dei cloni (DSN, MAC, seriali) si salvano e si confrontano solo come
+HMAC-SHA256 con la chiave segreta del server (`proteggi`): mai lo SHA-256 ricevuto. Funzioni pure: i dati li legge e
+scrive `core/ac_confronti.py`.
 Funzioni coperte: SPEC D.19 (#179, D187 §7.1, D190 §7.5, AC6)
 """
 
 from __future__ import annotations
 
 import hashlib
+import hmac
 import re
 from dataclasses import dataclass
 
@@ -129,6 +132,22 @@ def voci(dati: dict) -> list[Voce]:
             visti.add(v)
             uniche.append(v)
     return uniche[:MAX_VOCI]
+
+
+def proteggi(elenco: list[Voce], chiave: bytes | None) -> list[Voce]:
+    """
+    I valori dei cloni (`TIPI_UNICI`) diventano HMAC-SHA256(chiave, tipo|chiave|valore): uno SHA-256 di un MAC o di un
+    seriale si inverte provando tutti i valori, un HMAC senza la chiave del server no. Senza chiave quelle voci si tolgono
+    (nessun ripiego in chiaro). Deterministico: lo stesso valore dà lo stesso HMAC, il confronto tra persone resta.
+    """
+    uscita = []
+    for v in elenco:
+        if v.tipo not in TIPI_UNICI:
+            uscita.append(v)
+        elif chiave:
+            firma = hmac.new(chiave, f"{v.tipo}|{v.chiave}|{v.valore}".encode("utf-8"), hashlib.sha256).hexdigest()
+            uscita.append(Voce(v.tipo, v.chiave, firma))
+    return uscita
 
 
 def da_imparare(elenco: list[Voce], pulito: bool) -> list[Voce]:

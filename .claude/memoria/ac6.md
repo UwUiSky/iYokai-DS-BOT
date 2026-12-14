@@ -21,7 +21,12 @@
   `usb_legacy` (migrazione 1081), testi, `test_ac_input_bios.py`, FIRMWARE_SMM §7.2. `ac_confronti` usa il pool del
   servizio AC (`repo._pool`) per i test con TorneiRepository.
 
+## Per l'owner
+- Mettere nel `.env` del server `AC_CONFRONTI_CHIAVE` (almeno 32 caratteri casuali, mai nel repository). Senza, i
+  confronti dei cloni (DSN, MAC, seriali) sono spenti; le maggioranze (forma, BIOS, PS/2) funzionano lo stesso.
+
 ## Cose imparate
+- Uno SHA-256 di MAC o seriale si inverte: sul server solo HMAC con chiave segreta (`ac_confronti_logic.proteggi`).
 - `cc.esegui_nativo` non linka libm: niente sqrt nei .c puri (c'è IyacInRadice).
 - Segnali del servizio: nomi fissi in stringhe; ogni nome deve avere peso in ac_rischio_logic.SEGNALI e testo `ac_segnale_*` in 10 lingue.
 
