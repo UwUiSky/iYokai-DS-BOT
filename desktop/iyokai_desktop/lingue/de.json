@@ -643,5 +643,7 @@
   "err_riavvio_non_partito": "Ich kann den PC nicht selbst neu starten: Starte ihn bitte über Windows neu.",
   "err_installatore_modificato": "Die Update-Datei hat sich nach der Prüfung geändert: Ich starte sie nicht. Lade sie erneut herunter.",
   "err_installatore_non_verificato": "Ich kann die Update-Datei nicht prüfen: Ich starte sie nicht. Lade sie erneut herunter.",
-  "err_non_da_elevati": "Im Turniermodus sind Clips aus (Puffer, Galerie, Sitzungen): Sie sind nach dem Turnier wieder da, wenn iYokai Desktop ohne Administratorrechte läuft."
+  "err_non_da_elevati": "Turnier-Clips verschiebt das Programm ohne Administratorrechte: Öffne iYokai Desktop nach dem Turnier ganz normal und wähle „Verschieben“.",
+  "clip_sposta_da_torneo": "In meine Clips verschieben",
+  "clip_del_torneo": "Turnier-Clip"
 }

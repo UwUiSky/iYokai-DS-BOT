@@ -643,5 +643,7 @@
   "err_riavvio_non_partito": "Je ne peux pas redémarrer le PC tout seul : redémarre-le depuis Windows.",
   "err_installatore_modificato": "Le fichier de mise à jour a changé après la vérification : je ne le lance pas. Retélécharge-le.",
   "err_installatore_non_verificato": "Je ne peux pas vérifier le fichier de mise à jour : je ne le lance pas. Retélécharge-le.",
-  "err_non_da_elevati": "Pendant le mode tournoi, les clips sont désactivés (tampon, galerie, sessions) : ils reviennent quand iYokai Desktop fonctionne de nouveau sans droits d'administrateur, après le tournoi."
+  "err_non_da_elevati": "Les clips du tournoi sont déplacés par le programme sans droits d'administrateur : après le tournoi, rouvre iYokai Desktop normalement et choisis « Déplacer ».",
+  "clip_sposta_da_torneo": "Déplacer vers mes clips",
+  "clip_del_torneo": "Clip du tournoi"
 }

@@ -14,10 +14,12 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 
+from . import cartella_sicura
 from .clip import ErroreClip, nome_cartella_gioco, nome_file_clip
 
 MAX_TITOLO = 100
 MAX_CLIP_IN_ELENCO = 500
+MAX_META_BYTE = 64 * 1024
 
 
 def titolo_valido(testo: str | None) -> str:
@@ -62,7 +64,7 @@ class Galleria:
     def leggi(self, percorso: Path | str) -> dict:
         p = self._dentro(percorso)
         try:
-            dati = json.loads(self._meta(p).read_text(encoding="utf-8"))
+            dati = json.loads(cartella_sicura.leggi_file_sicuro(self._meta(p), MAX_META_BYTE).decode("utf-8"))  # senza seguire collegamenti (le clip del torneo stanno in una cartella di sistema)
         except (OSError, ValueError):
             dati = {}
         dati = dati if isinstance(dati, dict) else {}

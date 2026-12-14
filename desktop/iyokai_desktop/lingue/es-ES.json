@@ -643,5 +643,7 @@
   "err_riavvio_non_partito": "No puedo reiniciar el PC por mi cuenta: reinícialo tú desde Windows.",
   "err_installatore_modificato": "El archivo de la actualización cambió después de la comprobación: no lo ejecuto. Vuelve a descargarlo.",
   "err_installatore_non_verificato": "No puedo comprobar el archivo de la actualización: no lo ejecuto. Vuelve a descargarlo.",
-  "err_non_da_elevati": "Durante el modo torneo los clips están desactivados (búfer, galería, sesiones): vuelven cuando iYokai Desktop se ejecuta de nuevo sin permisos de administrador, tras el torneo."
+  "err_non_da_elevati": "Los clips del torneo los mueve el programa sin permisos de administrador: tras el torneo, abre iYokai Desktop con normalidad y elige «Mover».",
+  "clip_sposta_da_torneo": "Mover a mis clips",
+  "clip_del_torneo": "Clip de torneo"
 }

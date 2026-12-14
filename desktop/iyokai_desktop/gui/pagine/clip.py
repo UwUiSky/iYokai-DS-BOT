@@ -127,7 +127,8 @@ class PaginaClip(Pagina):
         self.titolo_condividi = etichetta("titolo")
         self.server, self.canale = QComboBox(), QComboBox()
         self.l_server, self.l_canale = etichetta("secondario"), etichetta("secondario")
-        self.btn_condividi, self.btn_copia = QPushButton(), QPushButton()
+        self.btn_condividi, self.btn_copia, self.btn_sposta = QPushButton(), QPushButton(), QPushButton()
+        self.btn_sposta.setVisible(False)  # D200: solo per una clip fatta in modalità torneo
         self.esterna, self.btn_esterna, self.l_esterna = QComboBox(), QPushButton(), etichetta("secondario")  # D181: oltre i 100 MB, su una piattaforma
         self.opzioni_esterne: list[dict] = []
         for w in (self.esterna, self.btn_esterna, self.l_esterna):
@@ -170,6 +171,7 @@ class PaginaClip(Pagina):
         riga_link.addWidget(self.link, 1)
         riga_link.addWidget(self.btn_copia)
         g.addLayout(riga_link)
+        g.addWidget(self.btn_sposta)
 
         # ---- sessioni dei momenti salienti
         self.elenco_sessioni = QListWidget()
@@ -217,6 +219,7 @@ class PaginaClip(Pagina):
         self.btn_condividi.clicked.connect(self.condividi)
         self.btn_esterna.clicked.connect(self.carica_esterna)
         self.btn_copia.clicked.connect(self.copia_link)
+        self.btn_sposta.clicked.connect(self.sposta_da_torneo)
         self.ritraduci()
 
     # ------------------------------------------------ testi
@@ -245,7 +248,7 @@ class PaginaClip(Pagina):
             e.setText(t(chiave))
         for b, chiave in ((self.btn_salva_ora, "clip_salva_ora"), (self.btn_cartella, "clip_cartella_cambia"), (self.btn_titolo, "clip_salva_titolo"),
                           (self.btn_taglia, "clip_taglia"), (self.btn_miniatura, "clip_aggiorna_miniatura"), (self.btn_apri, "clip_apri_cartella"),
-                          (self.btn_condividi, "clip_condividi"), (self.btn_copia, "clip_copia"), (self.btn_cartella_buffer, "clip_cartella_buffer_cambia"),
+                          (self.btn_condividi, "clip_condividi"), (self.btn_copia, "clip_copia"), (self.btn_sposta, "clip_sposta_da_torneo"), (self.btn_cartella_buffer, "clip_cartella_buffer_cambia"),
                           (self.btn_apri_sessione, "clip_sessione_apri")):
             b.setText(t(chiave))
         self.btn_elimina.setText(t("clip_elimina"))
@@ -310,6 +313,7 @@ class PaginaClip(Pagina):
         self.elenco.clear()
         for c in self.clip_elenco:
             riga = " · ".join([c["titolo"], c["gioco"], t("clip_secondi_breve", n=int(c["durata"])), t("clip_mb", n=round(c["byte"] / MB, 1))])
+            riga = f"[{t('clip_del_torneo')}] {riga}" if c.get("da_torneo") else riga
             voce = QListWidgetItem(t("clip_riga_condivisa", riga=riga) if c.get("link") else riga)
             self.elenco.addItem(voce)
         self.elenco.blockSignals(False)
@@ -538,6 +542,7 @@ class PaginaClip(Pagina):
         self.cerca_conferma = None
         self.btn_elimina.setText(self.ctx.t("clip_elimina"))
         self._aggiorna_esterna()
+        self.btn_sposta.setVisible(0 <= riga < len(self.clip_elenco) and bool(self.clip_elenco[riga].get("da_torneo")))
         if not 0 <= riga < len(self.clip_elenco):
             return
         c = self.clip_elenco[riga]
@@ -647,6 +652,12 @@ class PaginaClip(Pagina):
         self.cerca_conferma = None
         self.btn_elimina.setText(self.ctx.t("clip_elimina"))
         self.ctx.esecutore.esegui(lambda: self.ctx.programma.clip_elimina(percorso), lambda _r: self._carica_elenco(), self._errore)
+
+    def sposta_da_torneo(self) -> None:
+        """D200: la clip fatta in modalità torneo passa nella cartella delle clip della persona (dal programma non elevato)."""
+        percorso = self._serve_una_clip()
+        if percorso:
+            self.ctx.esecutore.esegui(lambda: self.ctx.programma.clip_sposta_da_torneo(percorso), lambda _r: self._carica_elenco(), self._errore)
 
     # ------------------------------------------------ condivisione
     def condividi(self) -> None:

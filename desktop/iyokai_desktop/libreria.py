@@ -33,7 +33,7 @@ from . import cartella_sicura, tornei_elevazione
 from . import aggiornamenti, appunti, clip, clip_editor, clip_windows, integrita, notifiche, presenza, rpc_avanzato
 from .clip import ErroreClip
 from .clip_editor import Selezione
-from .clip_galleria import Galleria, titolo_valido
+from .clip_galleria import MAX_CLIP_IN_ELENCO, Galleria, titolo_valido
 from .clip_registratore import Registratore, Strumenti, spazio_libero_normale, trova_ffmpeg
 from .clip_sessioni import Sessioni
 from .impostazioni import ErroreImpostazioni, Impostazioni, indirizzo_valido
@@ -572,18 +572,42 @@ class Programma:
         return self._anteprime[url]
 
     # ------------------------------------------------ clip
+    def _clip_elevata(self) -> Path | None:
+        """D200: da elevati buffer, sessioni e clip salvate stanno in `%ProgramData%\\iYokai\\AC\\clip\\<SID>` (l'utente le legge e cancella, non ci scrive)."""
+        return cartella_sicura.cartella_clip(crea=True) if tornei_elevazione.e_amministratore() else None
+
+    def _clip_del_torneo(self) -> Path | None:
+        """Dal programma normale: la cartella `salvate` delle clip fatte in modalità torneo, se c'è e i suoi permessi tornano. Altrimenti None."""
+        if tornei_elevazione.e_amministratore():
+            return None
+        try:
+            cartella = cartella_sicura.cartella_clip(crea=False) / "salvate"
+            return cartella if cartella.is_dir() else None
+        except Exception:  # noqa: BLE001 - non c'è (nessun torneo con le clip) o non torna: niente da mostrare
+            return None
+
     def clip_cartella(self) -> Path:
+        elevata = self._clip_elevata()
+        if elevata is not None:
+            salvate = elevata / "salvate"
+            salvate.mkdir(exist_ok=True)
+            return salvate
         scelta = self.imp.clip()["cartella"]
         return Path(scelta) if scelta else Path.home() / "Videos" / "iYokai Clip"
 
-    def _clip_non_da_elevati(self) -> None:
-        """D197: da elevati il programma non scrive in cartelle dell'utente (collegamenti scambiati): niente buffer, galleria, sessioni né compressioni."""
-        if tornei_elevazione.e_amministratore():
-            raise ErroreClip("non_da_elevati")
-
     def clip_galleria(self) -> Galleria:
-        self._clip_non_da_elevati()
         return Galleria(self.clip_cartella())
+
+    def _galleria_di(self, percorso: Path | str) -> tuple[Galleria, bool]:
+        """La galleria a cui appartiene la clip e se è una clip del torneo (sola lettura, cancellabile e spostabile) vista dal programma normale."""
+        torneo = self._clip_del_torneo()
+        if torneo is not None:
+            try:
+                if Path(percorso).resolve().is_relative_to(torneo.resolve()):
+                    return Galleria(torneo), True
+            except OSError:
+                pass
+        return self.clip_galleria(), False
 
     def clip_strumenti(self) -> Strumenti:
         """ffmpeg accanto al programma o nel PATH. Errore: `ffmpeg_mancante`."""
@@ -595,16 +619,17 @@ class Programma:
         return self._clip_strumenti
 
     def clip_base_buffer(self) -> Path:
-        """Il disco del buffer e delle sessioni: quello scelto nelle impostazioni, di base la cartella dei dati. Dentro ci sono due cartelle nostre."""
+        """Il disco del buffer e delle sessioni: quello scelto nelle impostazioni, di base la cartella dei dati. Dentro ci sono due cartelle nostre. Da elevati la cartella sicura."""
+        elevata = self._clip_elevata()
+        if elevata is not None:
+            return elevata
         scelta = self.imp.clip()["cartella_buffer"]
         return Path(scelta) if scelta else self.imp.cartella
 
     def clip_sessioni(self) -> Sessioni:
-        self._clip_non_da_elevati()
         return Sessioni(self.clip_base_buffer() / "clip_sessioni")
 
     def _registratore(self) -> Registratore:
-        self._clip_non_da_elevati()
         voluta = self.clip_base_buffer() / "clip_buffer"
         corrente = self._clip_registratore
         if corrente is None or (not corrente.attivo() and getattr(corrente, "cartella", voluta) != voluta):
@@ -656,13 +681,45 @@ class Programma:
         return galleria.scrivi(percorso, titolo=percorso.stem, gioco=gioco, durata=float(esito["durata"]), creata=ora.isoformat())
 
     def clip_elenco(self) -> list[dict]:
-        return self.clip_galleria().elenco()
+        """Le clip della persona e, dal programma normale, anche quelle fatte in modalità torneo (`da_torneo`)."""
+        proprie = self.clip_galleria().elenco()
+        torneo = self._clip_del_torneo()
+        if torneo is None:
+            return proprie
+        del_torneo = [{**c, "da_torneo": True} for c in Galleria(torneo).elenco()]
+        return sorted([*proprie, *del_torneo], key=lambda c: c["creata"], reverse=True)[:MAX_CLIP_IN_ELENCO]
+
+    def clip_sposta_da_torneo(self, percorso: str) -> dict:
+        """
+        D200: una clip fatta in modalità torneo passa nella cartella delle clip della persona (la scelta è sua). Lo fa solo il programma NON elevato; la clip si
+        legge da un handle senza seguire collegamenti e, copiata, si toglie dalla cartella del torneo. Errori: `non_da_elevati`, `file_fuori_dalla_cartella`.
+        """
+        if tornei_elevazione.e_amministratore():
+            raise ErroreClip("non_da_elevati")
+        galleria_torneo, del_torneo = self._galleria_di(percorso)
+        if not del_torneo:
+            raise ErroreClip("file_fuori_dalla_cartella")
+        dati = galleria_torneo.leggi(percorso)
+        propria = self.clip_galleria()
+        destinazione = propria.percorso_nuovo(dati["gioco"], dati["titolo"], self._ora())
+        miniatura = Path(dati["miniatura"]) if dati["miniatura"] else None
+        try:
+            for origine, uscita in ((Path(dati["percorso"]), destinazione), *(((miniatura, propria.miniatura(destinazione)),) if miniatura else ())):
+                with cartella_sicura.apri_file_sicuro(origine) as da, open(uscita, "wb") as a:
+                    shutil.copyfileobj(da, a, 1024 * 1024)
+        except BaseException:
+            for parziale in (destinazione, propria.miniatura(destinazione)):
+                parziale.unlink(missing_ok=True)
+            raise
+        nuova = propria.scrivi(destinazione, titolo=dati["titolo"], gioco=dati["gioco"], durata=dati["durata"], creata=dati["creata"], link=dati["link"])
+        galleria_torneo.elimina(percorso)
+        return nuova
 
     def clip_titolo(self, percorso: str, titolo: str) -> dict:
         return self.clip_galleria().scrivi(percorso, titolo=titolo)
 
     def clip_elimina(self, percorso: str) -> None:
-        self.clip_galleria().elimina(percorso)
+        self._galleria_di(percorso)[0].elimina(percorso)
 
     def clip_taglia(self, percorso: str, inizio: float, fine: float, titolo: str | None = None) -> dict:
         """Il taglio è una clip nuova (l'originale resta). Errori: `taglio_non_valido`, `codifica_fallita`."""
@@ -718,7 +775,6 @@ class Programma:
 
     def _prepara_invio(self, percorso: str, dati: dict) -> tuple[Path, Path | None]:
         """(file da inviare, cartella temporanea da togliere). Comprime solo se serve; oltre il limite spiega e non carica."""
-        self._clip_non_da_elevati()
         strumenti = self.clip_strumenti()
         info = strumenti.info(dati["percorso"])
         decisione = clip.decidi(dati["byte"], info["durata"], info["altezza"], info["fps"], info["tracce_audio"])
@@ -755,7 +811,7 @@ class Programma:
         Ritorna `{"codice", "link", "condivisa", "errore"}`. Oltre il limite non carica: `oltre_limite` con le alternative.
         Se il caricamento riesce ma l'inoltro no, il link resta valido e `errore` dice perché.
         """
-        galleria = self.clip_galleria()
+        galleria, del_torneo = self._galleria_di(percorso)
         dati = galleria.leggi(percorso)
         titolo = titolo_valido(titolo or dati["titolo"])
         servizio = self.servizio()
@@ -766,7 +822,8 @@ class Programma:
             if lavoro is not None:
                 shutil.rmtree(lavoro, ignore_errors=True)  # il file compresso non resta sul disco
         link = self.link_clip(codice)
-        galleria.scrivi(percorso, link=link, titolo=titolo)
+        if not del_torneo:   # una clip del torneo è in sola lettura: il link si ricorda solo se la persona la sposta
+            galleria.scrivi(percorso, link=link, titolo=titolo)
         esito = {"codice": codice, "link": link, "condivisa": False, "errore": ""}
         if server and canale:
             try:

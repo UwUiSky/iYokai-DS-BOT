@@ -643,5 +643,7 @@
   "err_riavvio_non_partito": "无法自动重启电脑,请从 Windows 手动重启。",
   "err_installatore_modificato": "更新文件在检查后被更改:不会运行它。请重新下载。",
   "err_installatore_non_verificato": "无法检查更新文件:不会运行它。请重新下载。",
-  "err_non_da_elevati": "比赛模式下剪辑已关闭（缓冲、图库、会话）：比赛结束后 iYokai Desktop 不再使用管理员权限运行时即可恢复。"
+  "err_non_da_elevati": "比赛剪辑需由不带管理员权限的程序来移动：比赛结束后正常打开 iYokai Desktop，再选择“移动”。",
+  "clip_sposta_da_torneo": "移动到我的剪辑",
+  "clip_del_torneo": "比赛剪辑"
 }

@@ -643,5 +643,7 @@
   "err_riavvio_non_partito": "Non riesco a riavviare il PC da solo: riavvialo tu da Windows.",
   "err_installatore_modificato": "Il file dell'aggiornamento è cambiato dopo il controllo: non lo avvio. Riprova a scaricarlo.",
   "err_installatore_non_verificato": "Non posso controllare il file dell'aggiornamento: non lo avvio. Riprova a scaricarlo.",
-  "err_non_da_elevati": "Durante la modalità torneo le clip sono spente (buffer, galleria, sessioni): riaprono quando iYokai Desktop torna senza permessi di amministratore, dopo il torneo."
+  "err_non_da_elevati": "Le clip del torneo si spostano dal programma senza permessi di amministratore: riapri iYokai Desktop normalmente, dopo il torneo, e scegli «Sposta».",
+  "clip_sposta_da_torneo": "Sposta nelle mie clip",
+  "clip_del_torneo": "Clip del torneo"
 }

@@ -6,7 +6,7 @@ Le cartelle di lavoro del programma ELEVATO (modalità torneo, D197): pacchetto 
 %TEMP% dell'utente, che qualsiasi suo programma può scrivere. Ogni cartella (anche quelle già esistenti, anche i livelli sopra) si rilegge e si
 controlla: proprietario SYSTEM o Administrators, DACL protetta e con soli quei due SID; se non torna ci si ferma (`cartella_non_sicura`). Anche il
 percorso di PowerShell e di shutdown.exe si chiede a Windows (System32 vero), non al PATH. Fuori da Windows non fa niente.
-Funzioni coperte: SPEC D.20 (TR1, #179, D197)
+Funzioni coperte: SPEC D.20 (TR1, #179, D197, D199, D200)
 Dipende da: ac_avvio.py (ErroreAc, importato al momento: ac_avvio importa aggiornamenti, che importa questo modulo)
 """
 
@@ -158,6 +158,30 @@ class ApiWindows:
             return buf.raw[:letti.value] if info.basso else b""
         finally:
             self.kernel.CloseHandle(handle)
+
+    def apri_file(self, percorso: Path):
+        """Come `leggi_file`, ma senza leggere tutto: dà un file Python sull'handle controllato (attributi dallo stesso handle)."""
+        import msvcrt
+        import os
+
+        c, w = self.c, self.w
+
+        class INFO(c.Structure):
+            _fields_ = [("attributi", w.DWORD), ("creazione", w.DWORD * 2), ("accesso", w.DWORD * 2), ("scrittura", w.DWORD * 2),
+                        ("serie", w.DWORD), ("alto", w.DWORD), ("basso", w.DWORD), ("link", w.DWORD), ("indice_alto", w.DWORD), ("indice_basso", w.DWORD)]
+
+        self.kernel.CreateFileW.restype = c.c_void_p
+        self.kernel.CreateFileW.argtypes = [w.LPCWSTR, w.DWORD, w.DWORD, c.c_void_p, w.DWORD, w.DWORD, c.c_void_p]
+        self.kernel.CloseHandle.argtypes = [c.c_void_p]
+        self.kernel.GetFileInformationByHandle.argtypes = [c.c_void_p, c.POINTER(INFO)]
+        handle = self.kernel.CreateFileW(str(percorso), 0x80000000, 5, None, 3, 0x00200000, None)  # GENERIC_READ; lettura e cancellazione condivise; OPEN_REPARSE_POINT
+        if handle in (None, c.c_void_p(-1).value):
+            raise OSError("file non apribile")
+        info = INFO()
+        if not self.kernel.GetFileInformationByHandle(handle, c.byref(info)) or info.attributi & (FILE_ATTRIBUTE_REPARSE_POINT | 0x10):
+            self.kernel.CloseHandle(handle)
+            raise OSError("collegamento o cartella")
+        return os.fdopen(msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY), "rb")  # type: ignore[attr-defined]
 
     def system32(self) -> Path:
         buf = self.c.create_unicode_buffer(520)
@@ -448,9 +472,9 @@ def sddl_rapporti_sicuro(sddl: str, sid_utente: str) -> bool:
     return True
 
 
-def cartella_rapporti(api=None, sid_utente: str | None = None, crea: bool = False) -> Path:
+def _cartella_per_utente(nome: str, api=None, sid_utente: str | None = None, crea: bool = False) -> Path:
     """
-    `%ProgramData%\\iYokai\\AC\\rapporti\\<SID dell'utente>`: ci scrive il programma elevato (`crea=True`: tutti i livelli controllati, l'ultimo creato con la
+    `%ProgramData%\\iYokai\\AC\\<nome>\\<SID dell'utente>`: ci scrive il programma elevato (`crea=True`: tutti i livelli controllati, l'ultimo creato con la
     DACL già dentro), ci legge e cancella il programma normale (`crea=False`: la cartella dell'utente si controlla da un handle, senza collegamenti; i
     livelli sopra sono di SYSTEM/Administrators e non si possono leggere da utente normale).
     """
@@ -459,7 +483,7 @@ def cartella_rapporti(api=None, sid_utente: str | None = None, crea: bool = Fals
     if not _SID_UTENTE.fullmatch(sid):
         raise _errore()
     if crea:
-        contenitore = radice_ac(api) / "rapporti"
+        contenitore = radice_ac(api) / nome
         _assicura(api, contenitore)
         cartella = contenitore / sid
         try:
@@ -467,10 +491,32 @@ def cartella_rapporti(api=None, sid_utente: str | None = None, crea: bool = Fals
         except FileExistsError:
             pass
     else:
-        cartella = api.programdata() / "iYokai" / "AC" / "rapporti" / sid
+        cartella = api.programdata() / "iYokai" / "AC" / nome / sid
     if not sddl_rapporti_sicuro(api.leggi_sddl(cartella), sid):
         raise _errore()
     return cartella
+
+
+def cartella_rapporti(api=None, sid_utente: str | None = None, crea: bool = False) -> Path:
+    """I rapporti firmati della pulizia (D199): `...\\AC\\rapporti\\<SID>`."""
+    return _cartella_per_utente("rapporti", api, sid_utente, crea)
+
+
+def cartella_clip(api=None, sid_utente: str | None = None, crea: bool = False) -> Path:
+    """Buffer, sessioni e clip salvate del programma elevato (D200): `...\\AC\\clip\\<SID>`; l'utente le vede, le condivide, le cancella e le sposta, ma non ci scrive."""
+    return _cartella_per_utente("clip", api, sid_utente, crea)
+
+
+def apri_file_sicuro(percorso: Path, api=None):
+    """
+    Un file aperto in lettura, a pezzi, SENZA seguire i collegamenti (per spostare una clip grande): su Windows un handle con `OPEN_REPARSE_POINT` i cui
+    attributi si controllano (niente reparse point né cartelle), altrove (prove) un controllo equivalente. Chi chiama chiude il file.
+    """
+    if sys.platform.startswith("win") or api is not None:
+        return (api or ApiWindows()).apri_file(percorso)
+    if percorso.is_symlink() or not percorso.is_file():
+        raise OSError("file non ammesso")
+    return open(percorso, "rb")
 
 
 def leggi_file_sicuro(percorso: Path, tetto: int, api=None) -> bytes:

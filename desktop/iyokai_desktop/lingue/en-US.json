@@ -643,5 +643,7 @@
   "err_riavvio_non_partito": "I can't restart the PC on my own: please restart it from Windows.",
   "err_installatore_modificato": "The update file changed after it was checked: I won't run it. Try downloading it again.",
   "err_installatore_non_verificato": "I can't verify the update file: I won't run it. Try downloading it again.",
-  "err_non_da_elevati": "Clips are off during tournament mode (buffer, gallery, sessions): they come back when iYokai Desktop runs again without administrator rights, after the tournament."
+  "err_non_da_elevati": "Tournament clips are moved by the program running without administrator rights: reopen iYokai Desktop normally, after the tournament, and choose \"Move\".",
+  "clip_sposta_da_torneo": "Move to my clips",
+  "clip_del_torneo": "Tournament clip"
 }

@@ -14,7 +14,6 @@ import pytest
 
 from desktop.iyokai_desktop import impostazioni as I
 from desktop.iyokai_desktop import libreria, tornei_elevazione
-from desktop.iyokai_desktop.clip import ErroreClip
 from desktop.iyokai_desktop.impostazioni import CHIAVI_DA_ELEVATI, Impostazioni
 from desktop.iyokai_desktop.libreria import Programma
 from desktop.iyokai_desktop.servizio import ErroreServizio
@@ -124,12 +123,14 @@ def da_elevato(tmp_path, monkeypatch):
     return Programma(imp, servizio_di=lambda b, c: None), tmp_path
 
 
-def test_da_elevati_le_clip_non_scrivono_da_nessuna_parte(da_elevato):
+def test_da_elevati_le_clip_stanno_nella_cartella_sicura_mai_in_quelle_dell_utente(da_elevato, monkeypatch):
     p, tmp = da_elevato
-    for funzione in (p.clip_galleria, p.clip_sessioni, p._registratore, p.clip_elenco, p.clip_sessioni_elenco):
-        with pytest.raises(ErroreClip) as e:
-            funzione()
-        assert e.value.codice == "non_da_elevati"
+    sicura = tmp / "clipsicura"
+    sicura.mkdir()
+    monkeypatch.setattr(libreria.cartella_sicura, "cartella_clip", lambda api=None, sid_utente=None, crea=False: sicura)
+    assert p.clip_base_buffer() == sicura and p.clip_cartella() == sicura / "salvate"
+    assert p.clip_galleria().cartella == sicura / "salvate" and p.clip_sessioni().cartella == sicura / "clip_sessioni"
+    assert p.clip_elenco() == []
     assert not (tmp / "utente").exists()
 
 
@@ -142,7 +143,10 @@ def test_da_elevati_niente_copia_della_wiki_e_niente_scarico_degli_aggiornamenti
     assert e.value.codice == "aggiornamento_non_da_elevati"
 
 
-def test_la_frase_per_le_clip_da_elevati_c_e_in_10_lingue():
+def test_le_frasi_delle_clip_del_torneo_ci_sono_in_10_lingue():
     cartella = Path(libreria.__file__).parent / "lingue"
+    assert len(list(cartella.glob("*.json"))) == 10
     for file in cartella.glob("*.json"):
-        assert json.loads(file.read_text(encoding="utf-8")).get("err_non_da_elevati"), file.name
+        dati = json.loads(file.read_text(encoding="utf-8"))
+        for chiave in ("err_non_da_elevati", "clip_sposta_da_torneo", "clip_del_torneo"):
+            assert dati.get(chiave), (file.name, chiave)
