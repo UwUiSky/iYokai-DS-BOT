@@ -1,4 +1,7 @@
-; Installatore di iYokai Desktop (Inno Setup 6): per utente, senza amministratore.
+; Installatore di iYokai Desktop (Inno Setup 6): PER MACCHINA, in Programmi, con il permesso di amministratore (D198). La cartella la scrivono solo
+; gli amministratori: in modalità torneo il programma si rilancia da amministratore (D197) e non può partire da una cartella che ogni programma
+; dell'utente può cambiare. Chi ha la vecchia installazione per utente (%LOCALAPPDATA%\Programs\iYokai Desktop) la vede sostituita: la vecchia cartella
+; e la sua voce di disinstallazione si tolgono, le impostazioni (%APPDATA%\iYokai) restano. Gli aggiornamenti automatici chiedono il permesso di Windows.
 ; Costruzione: costruzione\costruisci.ps1. Firma (facoltativa): iscc /DFirma, con lo strumento "firma" definito nell'ambiente.
 #define NomeApp "iYokai Desktop"
 #define Versione GetEnv("IYOKAI_VERSIONE")
@@ -11,8 +14,8 @@ AppId={{6F1B7C52-3A4D-4E8B-9D21-5C0A7E94B3F1}
 AppName={#NomeApp}
 AppVersion={#Versione}
 AppPublisher=iYokai
-PrivilegesRequired=lowest
-DefaultDirName={localappdata}\Programs\iYokai Desktop
+PrivilegesRequired=admin
+DefaultDirName={autopf}\iYokai
 DisableProgramGroupPage=yes
 OutputDir=..\build\installatore
 OutputBaseFilename=iYokai-Setup-{#Versione}
@@ -58,7 +61,7 @@ Source: "..\build\avvio_exe.dist\*"; DestDir: "{app}"; Flags: recursesubdirs ign
 
 [Icons]
 ; L'AppUserModelID deve essere lo stesso di gui/windows.py (AUMID): serve ai toast con i bottoni.
-Name: "{userprograms}\{#NomeApp}"; Filename: "{app}\iYokai.exe"; Parameters: "gui"; AppUserModelID: "iYokai.Desktop"
+Name: "{autoprograms}\{#NomeApp}"; Filename: "{app}\iYokai.exe"; Parameters: "gui"; AppUserModelID: "iYokai.Desktop"
 
 [Registry]
 ; Se la persona aveva acceso «Avvia con Windows», alla disinstallazione la voce sparisce.
@@ -72,7 +75,39 @@ Filename: "{app}\iYokai.exe"; Parameters: "gui"; Description: "{#NomeApp}"; Flag
 Filename: "{app}\iYokai.exe"; Parameters: "gui --nascosto"; Flags: nowait runasoriginaluser; Check: WizardSilent
 
 [Code]
+const
+  CHIAVE_RUN = 'Software\Microsoft\Windows\CurrentVersion\Run';
+  CHIAVE_DISINSTALLA_VECCHIA = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{6F1B7C52-3A4D-4E8B-9D21-5C0A7E94B3F1}_is1';
+
+var
+  AvvioPrima: Boolean;
+
 function AvvioConWindowsAcceso: Boolean;
 begin
-  Result := RegValueExists(HKEY_CURRENT_USER, 'Software\Microsoft\Windows\CurrentVersion\Run', 'iYokaiDesktop');
+  // «Avvia con Windows» acceso prima (anche con il nome vecchio): il disinstallatore della vecchia installazione toglie la voce, qui si ricorda.
+  Result := AvvioPrima or RegValueExists(HKEY_CURRENT_USER, CHIAVE_RUN, 'iYokaiDesktop');
+end;
+
+procedure TogliVecchiaInstallazionePerUtente;
+var
+  Vecchia, Disinstalla: String;
+  Codice: Integer;
+begin
+  // D198: la vecchia installazione per utente. Si toglie la cartella del programma e la sua voce di disinstallazione; le impostazioni stanno in %APPDATA%\iYokai e restano.
+  Vecchia := ExpandConstant('{localappdata}\Programs\iYokai Desktop');
+  AvvioPrima := RegValueExists(HKEY_CURRENT_USER, CHIAVE_RUN, 'iYokaiDesktop');
+  if not DirExists(Vecchia) then
+    Exit;
+  Disinstalla := Vecchia + '\unins000.exe';
+  if FileExists(Disinstalla) then
+    Exec(Disinstalla, '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART', '', SW_HIDE, ewWaitUntilTerminated, Codice);
+  if DirExists(Vecchia) then
+    DelTree(Vecchia, True, True, True);
+  RegDeleteKeyIncludingSubkeys(HKEY_CURRENT_USER, CHIAVE_DISINSTALLA_VECCHIA);
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssInstall then
+    TogliVecchiaInstallazionePerUtente;
 end;

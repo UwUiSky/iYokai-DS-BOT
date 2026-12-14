@@ -635,5 +635,7 @@
   "err_sessione_chiusa": "此会话的录制已关闭。",
   "err_cartella_non_sicura": "无法为反作弊程序准备受保护的文件夹:为安全起见已停止。",
   "err_ffmpeg_non_fidato": "录制工具(ffmpeg)不是 iYokai 安装的那个:不予启动。",
-  "err_aggiornamento_non_da_elevati": "在启用反作弊的比赛期间不会更新程序,请在比赛结束后再试。"
+  "err_aggiornamento_non_da_elevati": "在启用反作弊的比赛期间不会更新程序,请在比赛结束后再试。",
+  "err_installazione_non_sicura": "此 iYokai 安装在比赛模式下不安全。请使用官方安装程序重新安装 iYokai。",
+  "err_installatore_non_avviato": "更新未启动:安装需要 Windows 的许可。"
 }

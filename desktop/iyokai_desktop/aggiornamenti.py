@@ -169,9 +169,21 @@ def prepara(servizio, esito: Esito, cartella: Path, avanzamento=None, fermati=No
     return destinazione
 
 
-def avvia_installatore(percorso: Path, lancia=subprocess.Popen) -> None:
-    """Lancia Inno Setup in silenzio, staccato dal programma (che poi si chiude). Mai con una shell."""
+def avvia_installatore(percorso: Path, lancia=None, shell32=None) -> None:
+    """
+    Lancia Inno Setup in silenzio, staccato dal programma (che poi si chiude). Mai con una shell. L'installatore è per macchina (D198): su
+    Windows parte con `ShellExecute runas`, cioè Windows chiede il permesso (una volta per aggiornamento); `Popen` non può avviare un eseguibile
+    che chiede l'amministratore (errore 740). `lancia` serve alle prove.
+    """
+    if lancia is None and sys.platform.startswith("win"):
+        import ctypes
+
+        esito = (shell32 or ctypes.windll.shell32).ShellExecuteW(None, "runas", str(percorso), subprocess.list2cmdline(list(ARGOMENTI_INSTALLATORE)), None, 0)  # type: ignore[attr-defined]
+        if int(esito) <= 32:  # la persona ha detto no al permesso, o Windows non l'ha avviato
+            raise ErroreAggiornamento("installatore_non_avviato")
+        return
     flag = 0
     if sys.platform.startswith("win"):
         flag = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-    lancia([str(percorso), *ARGOMENTI_INSTALLATORE], close_fds=True, creationflags=flag, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    (lancia or subprocess.Popen)([str(percorso), *ARGOMENTI_INSTALLATORE], close_fds=True, creationflags=flag, stdin=subprocess.DEVNULL,
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

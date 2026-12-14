@@ -527,9 +527,13 @@ class PaginaTornei(Pagina):
 
     def _modalita_torneo(self, torneo: int) -> None:
         """Torneo con l'AC (D197): il programma si rilancia con il permesso di amministratore, poi scarica e installa il pacchetto."""
-        if self.tornei.modalita_torneo(torneo):
-            if Tornei.eleva_se_serve({torneo}):
-                QApplication.instance().quit()  # quello elevato parte da solo
+        try:
+            if self.tornei.modalita_torneo(torneo):
+                if Tornei.eleva_se_serve({torneo}):
+                    QApplication.instance().quit()  # quello elevato parte da solo
+                return
+        except ErroreAc as e:  # D198: installazione non sicura, niente modalità torneo («Reinstalla iYokai con l'installatore ufficiale»)
+            self._errore(e)
             return
         self._installa_pacchetti()
 

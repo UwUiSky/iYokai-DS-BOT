@@ -635,5 +635,7 @@
   "err_sessione_chiusa": "このセッションの録画はすでに終了しています。",
   "err_cartella_non_sicura": "アンチチート用の保護フォルダーを準備できません。安全のため中止します。",
   "err_ffmpeg_non_fidato": "録画ツール(ffmpeg)が iYokai のインストールしたものと異なるため、起動しません。",
-  "err_aggiornamento_non_da_elevati": "アンチチート付きの大会中はアプリを更新できません。大会後にもう一度お試しください。"
+  "err_aggiornamento_non_da_elevati": "アンチチート付きの大会中はアプリを更新できません。大会後にもう一度お試しください。",
+  "err_installazione_non_sicura": "この iYokai のインストールは大会モードでは安全ではありません。公式インストーラーで iYokai を再インストールしてください。",
+  "err_installatore_non_avviato": "更新を開始できませんでした。インストールには Windows の許可が必要です。"
 }

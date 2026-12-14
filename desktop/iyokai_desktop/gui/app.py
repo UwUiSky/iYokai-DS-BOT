@@ -16,8 +16,10 @@ from pathlib import Path
 
 from PySide6.QtCore import QTimer
 from PySide6.QtGui import QGuiApplication
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QMessageBox
 
+from .. import tornei_elevazione
+from ..ac_avvio import ErroreAc
 from ..impostazioni import Impostazioni, cartella_config
 from ..libreria import Programma
 from ..tornei import Tornei
@@ -73,12 +75,22 @@ def avvia(nascosto: bool = False, prova: bool = False) -> int:
     app.setApplicationName("iYokai Desktop")
     app.setQuitOnLastWindowClosed(False)
     imp = Impostazioni(cartella_config())
-    if Tornei.eleva_se_serve(imp.tornei_ac_seguiti()):  # torneo con l'AC in corso (anche dopo il riavvio): si rilancia con il permesso di amministratore
-        return 0  # prima dell'istanza unica: quella elevata deve poterla prendere
+    installazione_non_sicura = None
+    try:
+        if Tornei.eleva_se_serve(imp.tornei_ac_seguiti()):  # torneo con l'AC in corso (anche dopo il riavvio): si rilancia con il permesso di amministratore
+            return 0  # prima dell'istanza unica: quella elevata deve poterla prendere
+    except ErroreAc as e:  # D198: cartella del programma non sicura: niente modalità torneo, il resto del programma funziona
+        installazione_non_sicura = e
     istanza = IstanzaUnica()
     if not istanza.sono_la_prima():
         return 0
     ctx, finestra = costruisci(app, imp)
+    if installazione_non_sicura is not None:
+        testo = ctx.testo_errore(installazione_non_sicura)
+        if tornei_elevazione.e_amministratore():  # già elevato da una cartella non sicura: ci si ferma, niente torneo con diritti alti
+            QMessageBox.critical(None, "iYokai", testo)
+            return 1
+        ctx.messaggio.emit(testo)
     app.installNativeEventFilter(finestra.tasti)
     istanza.apri_richiesto.connect(finestra.mostra_finestra)
     if not (nascosto and finestra.tray and ctx.e_collegato()):

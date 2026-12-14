@@ -65,6 +65,15 @@ class ApiWindows:
             raise _errore()
         return Path(buf.value)
 
+    def programmi(self) -> list[Path]:
+        """Le cartelle Programmi che dice Windows (64 e 32 bit), mai le variabili d'ambiente."""
+        trovate = []
+        for csidl in (0x26, 0x2A):  # CSIDL_PROGRAM_FILES, CSIDL_PROGRAM_FILESX86
+            buf = self.c.create_unicode_buffer(520)
+            if self.shell.SHGetFolderPathW(None, csidl, None, 0, buf) == 0 and buf.value:
+                trovate.append(Path(buf.value))
+        return trovate
+
     def system32(self) -> Path:
         buf = self.c.create_unicode_buffer(520)
         if not self.kernel.GetSystemDirectoryW(buf, 520):
@@ -166,3 +175,91 @@ def powershell_sicuro() -> str:
         return percorso_powershell()
     except Exception:  # noqa: BLE001 - non deve mai fermare la pulizia
         return "powershell"
+
+
+# ---------------------------------------------------------------- l'installazione del programma (D198)
+TRUSTED_INSTALLER = "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464"
+_FIDATI_INSTALLAZIONE = {"SY", "BA", "S-1-5-18", "S-1-5-32-544", TRUSTED_INSTALLER}
+_SCRITTURA = 0x2 | 0x4 | 0x10 | 0x40 | 0x100 | 0x10000 | 0x40000 | 0x80000 | 0x40000000 | 0x10000000  # dati, append, attributi estesi, cancella figli/attributi, cancella, DAC, proprietario, scrittura e tutto generici
+_DIRITTI = {"GA": 0x10000000, "GR": 0x80000000, "GW": 0x40000000, "GX": 0x20000000, "RC": 0x20000, "SD": 0x10000, "WD": 0x40000, "WO": 0x80000,
+            "RP": 0x1, "WP": 0x2, "CC": 0x4, "DC": 0x8, "LC": 0x10, "SW": 0x20, "LO": 0x80, "DT": 0x40, "CR": 0x100,
+            "FA": 0x1F01FF, "FR": 0x120089, "FW": 0x120116, "FX": 0x1200A0, "KA": 0xF003F, "KR": 0x20019, "KW": 0x20006, "KX": 0x20019}
+
+
+def _maschera(diritti: str) -> int | None:
+    """I diritti di un ACE come numero: `0x...` oppure sigle di due lettere. None se non si capiscono (allora non è sicuro)."""
+    if diritti.lower().startswith("0x"):
+        try:
+            return int(diritti, 16)
+        except ValueError:
+            return None
+    if len(diritti) % 2 or not all(diritti[i:i + 2] in _DIRITTI for i in range(0, len(diritti), 2)):
+        return None
+    totale = 0
+    for i in range(0, len(diritti), 2):
+        totale |= _DIRITTI[diritti[i:i + 2]]
+    return totale
+
+
+def sddl_non_scrivibile_dagli_utenti(sddl: str) -> bool:
+    """
+    Per la cartella del programma e il suo eseguibile (D198): il proprietario è SYSTEM, Administrators o TrustedInstaller, e nessun altro SID ha
+    un permesso di scrittura (gli utenti normali possono avere solo lettura/esecuzione). Gli ACE di rifiuto non si contano; quelli «solo
+    ereditati dai figli» (IO) non toccano questa cartella. Un ACE che non si capisce = non sicuro.
+    """
+    if not isinstance(sddl, str) or len(sddl) > 6000:
+        return False
+    m = re.fullmatch(r"O:([^:()]+)(?:G:[^:()]*)?D:([A-Z]*)((?:\([^()]*\))*)(?:S:.*)?", sddl)
+    if not m or m.group(1) not in _FIDATI_INSTALLAZIONE:
+        return False
+    if "NO_ACCESS_CONTROL" in sddl:
+        return False
+    for voce in _ACE.findall(m.group(3)):
+        parti = voce.split(";")
+        if len(parti) < 6 or parti[0] not in ("A", "D", "OA", "OD", "AU", "AL", "ML"):
+            return False
+        if parti[0] != "A":
+            if parti[0] in ("OA",):
+                return False  # permesso di oggetto: non si valuta, per sicurezza no
+            continue
+        flag, sid = parti[1], parti[5]
+        if "IO" in flag or sid in _FIDATI_INSTALLAZIONE:
+            continue
+        maschera = _maschera(parti[2])
+        if maschera is None or maschera & _SCRITTURA:
+            return False
+    return True
+
+
+def installazione_sicura(api=None, cartella: Path | None = None, compilato: bool | None = None) -> None:
+    """
+    Prima di `runas` e di nuovo all'avvio da elevati (D198): la cartella del programma deve stare sotto Programmi (lo dice Windows) e la cartella,
+    le sue sottocartelle e l'eseguibile non devono essere scrivibili da utenti normali. Se no: `installazione_non_sicura` (niente modalità torneo).
+    Fuori dal programma costruito (sviluppo) non controlla.
+    """
+    from . import integrita
+
+    compilato = integrita.e_compilato() if compilato is None else compilato
+    if not compilato:
+        return
+    from .ac_avvio import ErroreAc
+
+    def no():
+        return ErroreAc("installazione_non_sicura")
+
+    try:
+        api = api or ApiWindows()
+        cartella = Path(cartella or Path(sys.executable).parent).resolve()
+        programmi = [p.resolve() for p in api.programmi()]
+        if not programmi or not any(p == cartella or p in cartella.parents for p in programmi) or cartella in programmi:
+            raise no()
+        da_vedere = [cartella, *sorted(d for d in cartella.rglob("*") if d.is_dir())[:200]]
+        exe = cartella / Path(sys.executable).name
+        if exe.is_file():
+            da_vedere.append(exe)
+        if not all(sddl_non_scrivibile_dagli_utenti(api.leggi_sddl(p)) for p in da_vedere):
+            raise no()
+    except Exception as e:  # noqa: BLE001 - qualunque dubbio, anche un errore di lettura dei permessi, vale come «non sicuro»
+        if isinstance(e, ErroreAc) and e.codice == "installazione_non_sicura":
+            raise
+        raise no() from None

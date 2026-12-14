@@ -635,5 +635,7 @@
   "err_sessione_chiusa": "The recording of this session is already closed.",
   "err_cartella_non_sicura": "I can't prepare a protected folder for the anti-cheat: I'm stopping for safety.",
   "err_ffmpeg_non_fidato": "The recording tool (ffmpeg) is not the one installed by iYokai: I won't start it.",
-  "err_aggiornamento_non_da_elevati": "The app does not update during a tournament with the anti-cheat: try again after the tournament."
+  "err_aggiornamento_non_da_elevati": "The app does not update during a tournament with the anti-cheat: try again after the tournament.",
+  "err_installazione_non_sicura": "This iYokai installation is not safe for tournament mode. Reinstall iYokai with the official installer.",
+  "err_installatore_non_avviato": "The update did not start: Windows permission is needed to install it."
 }
