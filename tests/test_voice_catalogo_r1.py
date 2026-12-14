@@ -102,6 +102,7 @@ async def test_voc003_deny_ruolo_nega_connetti_e_scollega_chi_e_dentro(canale):
     fuori = fake_member(user_id=32); fuori.voice = None; fuori.move_to = AsyncMock()
     ruolo.members = [dentro, fuori]
     i = _interazione(canale, top=mio)
+    i.guild.me.top_role.position = 20  # il bot deve stare sopra chi scollega (can_moderate, regola 6)
     await cog.deny.callback(cog, i, ruolo)
     assert canale.set_permissions.await_args.kwargs["overwrite"].connect is False
     dentro.move_to.assert_awaited_once()
