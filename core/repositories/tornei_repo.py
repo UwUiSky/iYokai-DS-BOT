@@ -260,6 +260,11 @@ class TorneiRepository:
         return await self._pool.fetchrow(
             "SELECT * FROM ac_build WHERE torneo_id = $1 AND user_id = $2 AND variante = $3", torneo_id, user_id, variante)
 
+    async def build_della_persona(self, torneo_id: int, user_id: int, limite: int = 32):
+        """Le build ricevute dalla persona per il torneo (la chiave di verifica serve a riconoscere una firma di una sua build sostituita)."""
+        return await self._pool.fetch(
+            "SELECT id, variante, chiave_build FROM ac_build WHERE torneo_id = $1 AND user_id = $2 ORDER BY id DESC LIMIT $3", torneo_id, user_id, limite)
+
     async def registra_sessione_ac(self, torneo_id: int, user_id: int, build_id: int, chiave: str, tpm: bool) -> None:
         """La chiave del torneo nata ora nel servizio: sostituisce quella di prima (un riavvio del PC ne fa nascere una nuova)."""
         await self._pool.execute(

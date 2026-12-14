@@ -170,10 +170,13 @@ async def controlla_chiave(user_id: int, torneo_id: int, chiave: str):
     return sessione
 
 
-async def controlla_impronta(torneo_id: int, user_id: int, sessione, variante_rapporto: object) -> None:
-    """Il rapporto deve venire dalla build che ha registrato la chiave. Un'altra impronta è una manomissione (D197): `ac_manomissione`."""
+async def controlla_impronta(torneo_id: int, user_id: int, sessione, variante_rapporto: object, torneo_chiuso: bool = False) -> None:
+    """
+    Il rapporto deve venire dalla build che ha registrato la chiave. Un'altra impronta è una manomissione (D197): `ac_manomissione`.
+    A torneo chiuso la freschezza della build non conta più (D199): niente ricambio da fare, la pulizia deve potersi registrare.
+    """
     if isinstance(variante_rapporto, str) and hmac.compare_digest(sessione["variante"], variante_rapporto):
-        if _build_scaduta(sessione):
+        if not torneo_chiuso and _build_scaduta(sessione):
             raise ErroreAC("ac_build_scaduta")    # il Desktop non ha ricambiato il servizio (D187): non è una manomissione
         return
     causa = await controllo.causa_impronta(torneo_id, user_id, variante_rapporto)
@@ -232,6 +235,21 @@ async def risposta(user_id: int, dati: object) -> dict:
     if riga is None or riga["esito"] != "in_attesa":
         raise ErroreAC("ac_domanda_non_valida")
     testo = logica.messaggio_domanda(riga["torneo_id"], riga["sfida"], riga["variante"])
+    ricambiata = False
+    if not logica.firma_ecdsa_valida(riga["chiave_build"], testo, dati["firma"]):
+        # D199: il servizio si è ricambiato durante la domanda: la firma di un'altra build della stessa persona e dello stesso torneo non è manomissione.
+        for altra in await repo.build_della_persona(riga["torneo_id"], user_id):
+            if altra["id"] != riga["build_id"] and logica.firma_ecdsa_valida(
+                    altra["chiave_build"], logica.messaggio_domanda(riga["torneo_id"], riga["sfida"], altra["variante"]), dati["firma"]):
+                ricambiata = True
+                break
+    if ricambiata:
+        esito_ricambio = "giusta" if riga["ms_ora"] <= RISPOSTA_MAX_MS else "tardiva"
+        chiusa = await repo.chiudi_domanda(riga["id"], user_id, esito_ricambio)
+        if chiusa is None:
+            raise ErroreAC("ac_domanda_non_valida")
+        await _build_superata(riga["torneo_id"], user_id)
+        return {"esito": esito_ricambio, "ms": chiusa["ms"]}
     if not logica.firma_ecdsa_valida(riga["chiave_build"], testo, dati["firma"]):
         await repo.chiudi_domanda(riga["id"], user_id, "sbagliata")
         await controllo.esito_manomissione(riga["torneo_id"], user_id, "firma_non_valida", {"dove": "domanda"})
@@ -267,7 +285,7 @@ async def registra_pulizia(user_id: int, dati: object) -> dict:
         raise ErroreAC("ac_pulizia_non_valida") from None
     if not await repo.consuma_nonce(user_id, hashlib.sha256(letto.rapporto["nonce"].encode("ascii")).hexdigest()):
         raise ErroreAC("ac_pulizia_non_valida")
-    await controlla_impronta(torneo["id"], user_id, sessione, (letto.rapporto.get("driver") or {}).get("variante"))
+    await controlla_impronta(torneo["id"], user_id, sessione, (letto.rapporto.get("driver") or {}).get("variante"), torneo["stato"] == "chiuso")
     sezione = logica.leggi_pulizia(letto.rapporto)
     if sezione is None:
         raise ErroreAC("ac_pulizia_non_valida")
