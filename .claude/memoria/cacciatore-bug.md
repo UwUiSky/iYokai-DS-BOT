@@ -1,10 +1,10 @@
 # Memoria di cacciatore-bug
 
 ## Aggiornata
+14/12/2026 · caccia blocco e0075d60..ff20b6c5 (tornei D201/D202, Drive, immagini, voce), ramo caccia/giro6: 5 confermati (test in tests/test_caccia6_prove.py), 5 plausibili; righe in `rapporti/bug.md`.
 14/12/2026 · caccia AC/tornei lato server (#179), ramo caccia/ac-server b0036ee3: 4 confermati (test che falliscono), 3 plausibili; righe in `rapporti/bug.md`.
 14/12/2026 · caccia AC lato PC (main 4b5019f1): 5 confermati con test che falliscono in `caccia/ac-pc` 96df15a4, 4 plausibili; righe in `rapporti/bug.md`.
-07/12/2026 · `main` 9d79925e, caccia iYokai Desktop (solo lettura): 9 confermati, 5 plausibili; rapporto `rapporti/caccia_desktop.md`, righe in `rapporti/bug.md`, prove nella scratchpad `desktop/`.
-Cacce 06/12 (pannello 0668f43b, utilità, economia, backup, musica, moderazione, ticket/log): `rapporti/caccia_*.md`.
+Cacce 06/12 e 07/12 (pannello, utilità, economia, backup, musica, moderazione, ticket/log, Desktop): `rapporti/caccia_*.md`.
 Giri 16/10–01/11 (r7*, r8*, r9*, r10*, r12*): righe in `rapporti/bug.md`.
 
 ## In corso
@@ -34,6 +34,7 @@ Giri 16/10–01/11 (r7*, r8*, r9*, r10*, r12*): righe in `rapporti/bug.md`.
 - Ordine blocchi: due cicli in parallelo, righe in ordine inverso. Migrazioni: confrontare i numeri con main e gli altri rami.
 - Ogni tabella nuova: `tests/test_data_registry.py`; nell'export guardare le colonne di TERZI. Query nuove su event_log: serve l'indice (0001 ne aveva tolti).
 - Regex degli admin con timeout; modelli str.format senza spec/conversioni. Ogni `on_message` con `guild is None` vede lo STESSO DM.
+- OAuth nuovo nel pannello: controllare che l'host sia in HOST_MODULI_ESTERNI (web_panel_logic). Ogni nuova regola d'iscrizione: provarla su TUTTE le vie (comando, pannello, codice del Desktop `entra_con_codice`). Tabelle «esenzione» (ammissioni): chi le toglie al ritiro.
 - Web: CSP `form-action` vale anche sul 302 dopo un POST (OAuth verso Twitch/Patreon). `request.content.read(n)` dà solo ciò che è arrivato: serve `read()`. Il pannello parte PRIMA di `bot.start`: niente decisioni distruttive su `bot.guilds`/`get_member`. `no-referrer` → `Origin: null`; `del_cookie` senza `secure=` non cancella `__Host-`; aiohttp ≥3.12 multipart limita ogni parte; `isdigit()` accetta «²»; dietro proxy tutti hanno lo stesso IP.
 - Filtri di parole: NFKD non basta; App utente fuori server = DM. Ambiente: DB condiviso tra worktree; permessi veri con `discord.Guild/Member(data=..., state=ConnectionState(...))`.
 
@@ -47,16 +48,11 @@ Giri 16/10–01/11 (r7*, r8*, r9*, r10*, r12*): righe in `rapporti/bug.md`.
 - Desktop: Python `/home/user/wt-clip-desktop/.venv/bin/python`, `QT_QPA_PLATFORM=offscreen`; finti in `tests/support/tornei_finto.py`, `tests/test_desktop_gui_aggiornamento.py`. Guardare: osservatori dei moduli chiamati nel filo grafico, consenso legato al torneo (cambio torneo), `_salva` da più fili, stato unico tra canali, `http.client.HTTPException` non è OSError.
 
 ## Aperto
+- caccia 14/12 giro6: CSP senza Google, codice Desktop iscrive «pc», read(n) Drive, ammissione su conflitto, ritiro che tiene l'esenzione: aspettano fix.
 - caccia 14/12 AC server: domanda dopo ricambio, iscrizione dopo T-10, consenso scaduto col rinvio, pulizia >5 h: aspettano fix.
 - caccia 14/12 AC PC: SDDL _DIRITTI, Exec unins000 da setup admin, riavvio dopo PULIZIA, rapporto pulizia perso, IOMMU AMD 0x2010/0x2018; plausibili: rmtree elevato nelle clip, giunzione ProgramData, installatore da %TEMP%.
+- cacce 06/12 (pannello, utilità, economia, backup, musica, ticket/log/vocali, moderazione): rilievi in `rapporti/caccia_*.md`, aspettano issue e fix.
 - caccia 07/12 Desktop: registrazione al cambio torneo, consenso vecchio mai revocato, spegnimento nel filo grafico, impostazioni azzerate, canale prova→stabile: aspettano issue e fix.
-- caccia 06/12 pannello: revoca Desktop al riavvio, corpo troncato, CSP form-action, id enormi, archivio in italiano, blacklist nel pannello: aspettano issue e fix.
-- caccia 06/12 utilità: ruolo premio giveaway, compleanno ripetuto, promemoria in canale vietato, serie doppia, dati script senza proprietario, menzioni dei tag: aspettano issue e fix.
-- caccia 06/12 economia: offerta+rivendita, azzera senza banca, evento bloccato, partite >15 min rimborsate, frasi fisse: aspettano issue e fix.
-- caccia 06/12 backup: ban aggirato col ripristino, utenti/modo senza BKP-018, riepilogo chat, job running dopo riavvio, invito da thread, rotazione chiave: aspettano issue e fix.
-- caccia 06/12 musica: bottoni richieste/nonstop senza DJ, radio mondo mai suonata, identifier http, testo durante indovina, move_session, sorveglianza mai fermata: aspettano issue e fix.
-- caccia 06/12 ticket/log/vocali: bottone vocali senza tetto, vocale orfano dopo move fallito, /ticket remove sul bot, deny ruolo, Elimina senza admin: aspettano issue e fix.
-- caccia 06/12: untimeout/unmute senza gerarchia, unlock/lock/slowmode senza permessi nel canale, verify in inglese: aspettano issue e fix.
 - r3mus-coda: i 6 rilievi del 16/11 aspettano il fix di dev-musica.
 - r10logt: `/log cerca ruolo` non trova ruoli dati/tolti (solo nei details); riapertura con tetto letto-poi-scritto (bassa).
 - r4-tkt: rilievi senza fix in `rapporti/bug.md` (13/10). Giro mod: stato salvato PRIMA dell'azione irreversibile.
