@@ -180,6 +180,7 @@ def test_l_installatore_e_per_macchina_in_programmi_e_toglie_la_vecchia_installa
     assert re.search(r"^DefaultDirName=\{autopf\}\\iYokai$", iss, re.M) and "{localappdata}\\Programs" not in iss.split("[Code]")[0].split("\n", 6)[-1]
     assert "{userprograms}" not in iss and "{autoprograms}" in iss
     codice = iss.split("[Code]")[1]
-    assert "unins000.exe" in codice and "RegDeleteKeyIncludingSubkeys" in codice and "ssInstall" in codice
+    assert "unins000.exe" not in codice and "DelTree" not in codice and "RegDeleteKey" not in codice  # il setup elevato non tocca la cartella dell'utente (vecchia_installazione.py)
+    assert "ssInstall" in codice
     assert "{#NomeApp}" in iss and "%APPDATA%" in iss.split("[Setup]")[0]  # le impostazioni restano
     assert "AvvioPrima" in codice  # «Avvia con Windows» acceso prima si ritrova acceso

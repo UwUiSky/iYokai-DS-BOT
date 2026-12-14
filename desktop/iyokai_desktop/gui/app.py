@@ -18,7 +18,7 @@ from PySide6.QtCore import QTimer
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QApplication, QMessageBox
 
-from .. import tornei_elevazione
+from .. import tornei_elevazione, vecchia_installazione
 from ..ac_avvio import ErroreAc
 from ..impostazioni import Impostazioni, cartella_config
 from ..libreria import Programma
@@ -75,6 +75,7 @@ def avvia(nascosto: bool = False, prova: bool = False) -> int:
     app.setApplicationName("iYokai Desktop")
     app.setQuitOnLastWindowClosed(False)
     imp = Impostazioni(cartella_config())
+    vecchia_installazione.togli_la_vecchia()  # D198: la vecchia installazione per utente la toglie solo il programma non elevato
     installazione_non_sicura = None
     try:
         if Tornei.eleva_se_serve(imp.tornei_ac_seguiti()):  # torneo con l'AC in corso (anche dopo il riavvio): si rilancia con il permesso di amministratore
