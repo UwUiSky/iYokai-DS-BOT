@@ -52,8 +52,6 @@ async def _torneo_con_ac(torneo_id: object, user_id: int):
         raise ErroreAC("ac_torneo_sconosciuto")
     if not torneo.get("ac_richiesto") or torneo["stato"] not in STATI_TORNEO_VALIDI or not await repo.e_iscritto(torneo_id, user_id):
         raise ErroreAC("ac_build_non_ammessa")
-    if await repo.manomissione(torneo_id, user_id) is not None:
-        raise ErroreAC("ac_manomissione")   # D197: dopo una manomissione certa l'accesso resta bloccato anche se l'esclusione non è riuscita
     return torneo
 
 
@@ -124,6 +122,8 @@ async def pacchetto(user_id: int, torneo_id: object) -> dict:
     (il Desktop riprova tra poco).
     """
     torneo = await _torneo_con_ac(torneo_id, user_id)
+    if await repo.manomissione(torneo["id"], user_id) is not None:
+        raise ErroreAC("ac_manomissione")   # D197: dopo una manomissione certa nessuna build nuova, anche se l'esclusione non è riuscita
     consenso = await repo.ultimo_consenso(user_id, torneo["id"], ac_logica.MODULO_ANTICHEAT)
     if not flusso_logica.consenso_ac_valido(consenso, torneo):
         raise ErroreAC("ac_consenso_mancante")   # niente si scarica prima del consenso all'anticheat (D164)
