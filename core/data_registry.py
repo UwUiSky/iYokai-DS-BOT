@@ -871,6 +871,13 @@ REGISTRO: tuple[TabellaDati, ...] = (
     _t("ticket_integrazioni", "Chiave Bloxlink scelta dal server per il profilo Roblox nei ticket (TKT-088, D66)",
        colonne_attore=("aggiornata_da",), colonna_server="guild_id",
        nota="la chiave sta solo cifrata (AES-256-GCM, chiave nel file .env), mai in chiaro; non si esporta; sparisce con i dati del server"),
+    _t("ticket_drive", "Collegamento del server a Google Drive per l'archivio dei transcript (TKT-073, #157)",
+       colonne_attore=("collegata_da",), colonna_server="guild_id", esporta=False,
+       nota="il token di rinnovo sta solo cifrato (AES-256-GCM, chiave nel file .env), mai in chiaro e mai esportato; "
+            "«Scollega» lo revoca presso Google e cancella la riga; sparisce con i dati del server"),
+    _t("ticket_drive_stati", "Stati monouso del collegamento a Google Drive (10 minuti)",
+       colonne_utente=("discord_user_id",), utente="cancella", colonna_server="guild_id", esporta=False,
+       scadenza=Scadenza("scade_il", 1), nota="solo impronte, nessun token"),
     _t("modmail_threads", "Conversazioni ModMail (ticket via messaggio privato)",
        colonne_utente=("user_id",), colonne_attore=("closed_by",), colonna_server="guild_id",
        utente="anonimizza", anonimizza=(("user_id", str(UTENTE_CANCELLATO)),), esporta=True,

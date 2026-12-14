@@ -49,4 +49,22 @@
     <select name="canale"><option value="">{{ t('pw_tornei_staff_nessuno') }}</option>{% for cid, nome in canali %}<option value="{{ cid }}" {{ 'selected' if cid == archivio_scelto }}>#{{ nome }}</option>{% endfor %}</select></label>
   <button type="submit">{{ t('pw_accesso_salva') }}</button>
 </form>
+
+<h2>{{ t('pw_tkdrive_titolo') }}</h2>
+<div class="carta">
+  <p>{{ t('pw_tkdrive_privacy') }}</p>
+  {% if not drive.disponibile %}<p>{{ t('pw_tkdrive_err_spento') }} (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET)</p>
+  {% elif not drive.cifratura %}<p>{{ t('pw_tkdrive_err_senza_cifratura') }}</p>{% endif %}
+  <p>{{ t('pw_tkdrive_si') if drive.attivo else (t('pw_tkdrive_rifiutato') if drive.collegato else t('pw_tkdrive_no')) }}</p>
+  {% if drive.disponibile and drive.cifratura %}
+  <form method="post" action="/server/{{ guild.id }}/ticket/drive/collega">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">{{ t('pw_tkdrive_collega') }}</button>
+  </form>
+  {% endif %}
+  {% if drive.collegato %}
+  <form method="post" action="/server/{{ guild.id }}/ticket/drive/scollega">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">{{ t('pw_tkdrive_scollega') }}</button>
+  </form>
+  {% endif %}
+</div>
 {% endblock %}

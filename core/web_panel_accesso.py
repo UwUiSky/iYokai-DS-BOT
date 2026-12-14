@@ -58,6 +58,7 @@ _VOCI: dict[str, tuple[str, ...]] = {
         "POST /ruoli-collegati/connessioni/avvia", "POST /ruoli-collegati/connessioni/dimentica",
         "POST /clip/{codice}/rimuovi", "POST /nsfw-eta", "GET /hub", "POST /hub/preferiti", "POST /hub/canale", "GET /hub/guarda/{piattaforma}/{canale}", "GET /hub/griglia",
         "GET /ruoli-collegati/twitch", "GET /ruoli-collegati/discord", "POST /ruoli-collegati/scollega",
+        "GET /ticket/drive/callback",  # il ritorno da Google: ricontrolla l'admin del server dallo stato
         "GET /premium", "POST /premium/patreon/collega", "POST /premium/patreon/scollega", "POST /premium/patreon/sposta",
     ),
     PROPRIETARIO: (
@@ -109,6 +110,7 @@ _VOCI: dict[str, tuple[str, ...]] = {
             ("GET", "/politica"), ("POST", "/politica/elenchi"), ("POST", "/politica/comando"), ("POST", "/politica/richiesto"),
             ("GET", "/automod"), ("POST", "/automod/emergenza"), ("POST", "/automod/parole"), ("POST", "/automod/voce"),
             ("POST", "/ticket/trascrizioni/opzioni"), ("GET", "/ticket/impostazioni"), ("POST", "/ticket/impostazioni"),
+            ("POST", "/ticket/drive/collega"), ("POST", "/ticket/drive/scollega"),
             ("GET", "/ticket/pannelli"), ("POST", "/ticket/pannelli"),
         )
     ),

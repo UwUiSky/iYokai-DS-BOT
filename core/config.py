@@ -354,6 +354,9 @@ class Config:
     PATREON_CLIENT_SECRET: str = field(default="", repr=False)
     PATREON_WEBHOOK_SECRET: str = field(default="", repr=False)
     PATREON_PORT: int = field(default=8423)
+    # TKT-073 (#157): Google Drive come archivio dei transcript dei ticket. Senza queste due chiavi il collegamento a Drive è spento.
+    GOOGLE_CLIENT_ID: str = field(default="")
+    GOOGLE_CLIENT_SECRET: str = field(default="", repr=False)
 
     # --- Webhook custom in ricezione (SPEC.md §10.8) --------------------
     # Porta su cui core/custom_webhook_server.py ascolta i webhook PUSH
@@ -541,6 +544,8 @@ def _load_config() -> Config:
         PATREON_CLIENT_SECRET=_optional("PATREON_CLIENT_SECRET", ""),
         PATREON_WEBHOOK_SECRET=_optional("PATREON_WEBHOOK_SECRET", ""),
         PATREON_PORT=_optional_int("PATREON_PORT", 8423),
+        GOOGLE_CLIENT_ID=_optional("GOOGLE_CLIENT_ID", ""),
+        GOOGLE_CLIENT_SECRET=_optional("GOOGLE_CLIENT_SECRET", ""),
         RESTORE_WEB_PORT=_optional_int("RESTORE_WEB_PORT", 8420),
         SALUTE_PORT=_optional_int("SALUTE_PORT", 8424),
         ALERTS_WEBHOOK_PORT=_optional_int("ALERTS_WEBHOOK_PORT", 8421),

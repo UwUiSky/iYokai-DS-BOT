@@ -136,6 +136,7 @@ from core import ticket_gestione_logic as gestione
 from core import ticket_thread_logic as thread_logic
 from core import ticket_transcript_logic as tr_logic
 from core import ticket_archivio_canale as archivio_canale
+from core import ticket_archivio_drive as archivio_drive
 from core.moderazione_traduci import bottone_traduci, traducibile
 from core import ticket_trascrizioni_servizio as trascrizioni
 from core.repositories.ticket_gestione_repo import (
@@ -538,6 +539,37 @@ async def _profilo_roblox(channel, guild, utente) -> None:
         await _avvisa_chiave_rifiutata(channel, guild, lingua)
     except Exception:  # noqa: BLE001 - il ticket esiste già
         logger.warning("Profilo Roblox non mostrato nel ticket %s.", getattr(channel, "id", None), exc_info=True)
+
+
+async def _risposta_drive(interaction, guild, azione: str) -> str:
+    """TKT-073: il testo per `/admin-ticket archivio drive:...`. Collegare si fa solo dal pannello (serve il consenso di Google nel browser)."""
+    if azione == "scollega":
+        fatto = await archivio_drive.scollega(guild.id)
+        return await testo_per(interaction, "ticket_drive_scollegato" if fatto else "ticket_drive_niente")
+    stato = await archivio_drive.stato(guild.id)
+    if not stato.disponibile:
+        return await testo_per(interaction, "ticket_drive_stato_spento")
+    link = archivio_drive.link_pagina(guild.id) or await testo_per(interaction, "ticket_drive_senza_pannello")
+    if stato.attivo:
+        return await testo_per(interaction, "ticket_drive_stato_si")
+    return await testo_per(interaction, "ticket_drive_stato_rifiutato" if stato.collegato else "ticket_drive_stato_no", link=link)
+
+
+async def _avvisa_drive_rifiutato(guild) -> None:
+    """TKT-073: Google ha rifiutato il collegamento a Drive, l'archivio si è spento: lo staff lo sa (una volta sola), nel log dei ticket.
+    Mai il token. Non solleva."""
+    try:
+        predefinito = await db.get_guild_setting(guild.id, SETTING_LOG_CHANNEL)
+        destinazione = await router.destinazione(guild, router.TIPO_TICKET, predefinito)
+        if destinazione is None:
+            return
+        embed = discord.Embed(
+            title=await testo_guild(guild, "tickets_drive_rifiutato_titolo"), description=await testo_guild(guild, "tickets_drive_rifiutato"),
+            color=discord.Color.orange(),
+        )
+        await router.invia_a(destinazione, guild, router.TIPO_TICKET, embed=embed, allowed_mentions=discord.AllowedMentions.none())
+    except Exception:  # noqa: BLE001
+        logger.warning("Avviso di Google Drive rifiutato non inviato (server %s).", getattr(guild, "id", None), exc_info=True)
 
 
 async def _avvisa_chiave_rifiutata(channel, guild, lingua: str) -> None:
@@ -2115,13 +2147,21 @@ class TicketsCog(CogConGruppi, commands.Cog):
         nome="archivio",
         descrizione="Canale dove il bot archivia il transcript di ogni ticket chiuso.",
     )
-    @app_commands.describe(canale="Il canale di testo dell'archivio (vuoto: mostra quello attuale)", togli="Sì: non archiviare più in un canale")
+    @app_commands.describe(
+        canale="Il canale di testo dell'archivio (vuoto: mostra quello attuale)", togli="Sì: non archiviare più in un canale",
+        drive="Google Drive: mostra lo stato o scollega (si collega dal pannello web)",
+    )
+    @app_commands.choices(drive=[app_commands.Choice(name=n, value=n) for n in ("stato", "scollega")])
     async def ticket_archivio(
-        self, interaction: discord.Interaction, canale: discord.TextChannel | None = None, togli: bool = False
+        self, interaction: discord.Interaction, canale: discord.TextChannel | None = None, togli: bool = False,
+        drive: app_commands.Choice[str] | None = None,
     ) -> None:
         guild = interaction.guild
         if guild is None:
             await interaction.response.send_message(await testo_per(interaction, "guild_only_command"), ephemeral=True)
+            return
+        if drive is not None:  # TKT-073: stesso punto del pannello (core/ticket_archivio_drive.py)
+            await interaction.response.send_message(await _risposta_drive(interaction, guild, drive.value), ephemeral=True)
             return
         if togli:
             await archivio_canale.imposta(guild.id, None)
@@ -3891,6 +3931,13 @@ class TicketsCog(CogConGruppi, commands.Cog):
             guild, ticket, file_del_transcript,
             await testo_guild(guild, "ticket_archivio_contenuto", numero=f"{(ticket.ticket_number or 0):04d}"),
         )
+
+        try:  # TKT-073: la copia su Google Drive, se il server l'ha collegato (mai blocca la chiusura)
+            await archivio_drive.invia(guild.id, ticket.ticket_number, file_del_transcript)
+        except archivio_drive.DriveRifiutato:
+            await _avvisa_drive_rifiutato(guild)
+        except Exception:  # noqa: BLE001 - l'archivio esterno non deve togliere il DM della chiusura
+            logger.warning("Archivio Drive del ticket %s non riuscito.", getattr(ticket, "id", "?"), exc_info=True)
 
         if not dm:
             return

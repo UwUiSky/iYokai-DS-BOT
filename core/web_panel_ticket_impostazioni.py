@@ -2,11 +2,11 @@
 core/web_panel_ticket_impostazioni.py
 =====================================
 Pagina «Ticket: impostazioni» del pannello (D16, #91): categoria dei ticket, ruolo di supporto, profilo Roblox, ruoli di supporto con il livello,
-chiave Bloxlink (mai rimostrata: la pagina dice solo «impostata») e canale dell'archivio dei transcript. Stesse funzioni dei comandi
-(`/admin-ticket setup|ruolo|bloxlink|archivio`): `core/ticket_setup.py`, `core/ticket_integrazioni_servizio.py`, `core/ticket_archivio_canale.py`.
+chiave Bloxlink (mai rimostrata: la pagina dice solo «impostata»), canale dell'archivio dei transcript e collegamento a Google Drive (le rotte stanno in `core/web_panel_ticket_drive.py`). Stesse funzioni dei comandi
+(`/admin-ticket setup|ruolo|bloxlink|archivio`): `core/ticket_setup.py`, `core/ticket_integrazioni_servizio.py`, `core/ticket_archivio_canale.py`, `core/ticket_archivio_drive.py`.
 Solo admin; ogni scrittura con CSRF e Origin (da `scrittura`).
 Funzioni coperte: SPEC §24.15 (WP1, #91), TKT-073, TKT-088, §13.13
-Dipende da: core/ticket_setup.py, core/ticket_integrazioni_servizio.py, core/ticket_archivio_canale.py
+Dipende da: core/ticket_setup.py, core/ticket_integrazioni_servizio.py, core/ticket_archivio_canale.py, core/ticket_archivio_drive.py
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ import discord
 from aiohttp import web
 
 from core import ticket_archivio_canale as archivio
+from core import ticket_archivio_drive as drive
 from core import ticket_integrazioni_servizio as integrazioni
 from core import ticket_roblox, ticket_setup
 from core.database import db
@@ -32,6 +33,9 @@ ESITI = {
     "archivio_non_valido": ("pw_tkimp_err_archivio", True), "archivio_permessi": ("pw_tkimp_err_archivio_permessi", True),
     "bloxlink_non_valida": ("tickets_bloxlink_non_valida", True), "bloxlink_niente": ("tickets_bloxlink_niente_da_togliere", True),
     "bloxlink_senza_cifratura": ("tickets_bloxlink_senza_cifratura", True), "dati_non_validi": ("pw_tkimp_err_ruolo", True),
+    "ok_drive": ("pw_tkdrive_ok", False), "ok_drive_tolto": ("pw_tkdrive_tolto", False), "drive_spento": ("pw_tkdrive_err_spento", True),
+    "drive_senza_cifratura": ("pw_tkdrive_err_senza_cifratura", True), "drive_fallito": ("pw_tkdrive_err_fallito", True),
+    "drive_annullato": ("pw_tkdrive_err_annullato", True), "drive_niente": ("pw_tkdrive_err_niente", True),
 }
 ESITI_BLOXLINK = {
     integrazioni.Esito.SALVATA: "ok_bloxlink", integrazioni.Esito.TOLTA: "ok_bloxlink_tolta", integrazioni.Esito.NON_VALIDA: "bloxlink_non_valida",
@@ -64,7 +68,7 @@ def registra_rotte(app: web.Application, *, pagina, server, scrittura, chiave_ut
             ruoli_supporto=[(rid, nomi.get(rid, str(rid))) for rid in merge_support_role_ids(legacy, extra)],
             livelli=ticket_setup.LIVELLI, roblox=bool(await db.get_guild_setting(guild.id, ticket_roblox.SETTING_ACCESO, False)),
             bloxlink=impostata, canali=[(c.id, c.name) for c in sorted(guild.text_channels, key=lambda c: c.position)[:MAX_VOCI]],
-            archivio_scelto=await archivio.canale_scelto(guild.id),
+            archivio_scelto=await archivio.canale_scelto(guild.id), drive=await drive.stato(guild.id),
         )
 
     async def salva(request: web.Request) -> web.StreamResponse:
