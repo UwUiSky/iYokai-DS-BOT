@@ -89,7 +89,8 @@ async def test_tre_warn_manuali_fanno_scattare_il_gradino(monkeypatch):
     # Scala di base: 1 warn (nessun warn in più), 2 timeout 10 min, 3 timeout 1 ora.
     await _warn(cog, membro, interazione)
     isola.assert_not_awaited()
-    interazione.followup.send.assert_not_awaited()
+    # Il warn risponde con followup (defer prima del lavoro lento): nessun messaggio del gradino.
+    assert not any(c.args and "infrazione" in str(c.args[0]) for c in interazione.followup.send.await_args_list)
     assert await _tipi(A) == ["warn"]
 
     await _warn(cog, membro, interazione)

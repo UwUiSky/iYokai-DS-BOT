@@ -201,6 +201,9 @@ async def ambiente(monkeypatch):
     monkeypatch.setattr(gestione, "db", database)
     monkeypatch.setattr(modulo, "db", database)
     monkeypatch.setattr(gestione, "alert_gestione_repo", AlertGestioneRepository(pool_provider=pool))
+    import core.altre_impostazioni_servizio as altre
+
+    monkeypatch.setattr(altre, "alert_gestione_repo", gestione.alert_gestione_repo)  # il comando passa dal punto unico (D16)
     monkeypatch.setattr(gestione, "alert_options_repo", AlertOptionsRepository(pool_provider=pool))
     monkeypatch.setattr(gestione, "saved_embed_repo", SavedEmbedRepository(pool_provider=pool))
     import core.alert_options_logic  # noqa: F401

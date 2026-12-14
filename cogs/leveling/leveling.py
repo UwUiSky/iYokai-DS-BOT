@@ -4951,7 +4951,7 @@ async def setup(bot: commands.Bot) -> None:
             name=economia_autolavoro.MODULO_AUTOLAVORO,
             display_name="Lavoro automatico",
             category="leveling",
-            description="Il lavoro di /monete work si fa da solo ogni 4 ore per chi lo accende.",
+            description="Il lavoro di `/monete work` si fa da solo ogni 4 ore per chi lo accende.",
         )
     )
     # Gli inviti in gilda devono funzionare anche dopo un riavvio.

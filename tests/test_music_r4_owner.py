@@ -172,6 +172,9 @@ def _cog(monkeypatch, repo=None, gestore=None):
     monkeypatch.setattr(modulo, "config", SimpleNamespace(OWNER_ID=42, LAVALINK_PASSWORD="", LAVALINK_LOG_FILE=""))
     if repo is not None:
         monkeypatch.setattr(modulo, "music_owner_repo", repo)
+        import core.music_owner_servizio as servizio
+
+        monkeypatch.setattr(servizio, "music_owner_repo", repo)  # i comandi passano dal punto unico (D16)
     bot = SimpleNamespace(music_nodes=gestore, music_fleet=SimpleNamespace(worker_bots=[]), guilds=[])
     return MusicOwnerCog(bot)
 

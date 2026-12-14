@@ -255,6 +255,9 @@ class _Inter:
 async def test_owner_paese_imposta_mostra_e_toglie(clean_db, monkeypatch):
     repo = MusicCartellaRepository(lambda: clean_db)
     monkeypatch.setattr(paese_mod, "music_cartella_repo", repo)
+    import core.music_owner_servizio as servizio
+
+    monkeypatch.setattr(servizio, "music_cartella_repo", repo)  # il comando passa dal punto unico (D16)
     monkeypatch.setattr(paese_mod, "config", SimpleNamespace(OWNER_ID=1))
     cog = paese_mod.MusicPaeseCog(SimpleNamespace())
 

@@ -55,6 +55,9 @@ def scena(monkeypatch):
     repo.set_published = AsyncMock()
     repo.create = AsyncMock(return_value="ok")
     monkeypatch.setattr(modulo, "saved_embed_repo", repo)
+    import core.strumenti_servizio as strumenti
+
+    monkeypatch.setattr(strumenti, "saved_embed_repo", repo)  # il comando passa dal punto unico (D16)
     monkeypatch.setattr(modulo.embed_bottoni_repo, "elenco", AsyncMock(return_value=[]))
     monkeypatch.setattr(modulo, "url_e_sicuro", AsyncMock(return_value=True))
     d = MagicMock()
