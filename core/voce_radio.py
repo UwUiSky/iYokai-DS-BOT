@@ -30,6 +30,14 @@ BUDGET_AVVIO = 3      # sintesi nuove che si aspettano all'avvio della radio; il
 SOTTOCARTELLA = ".voce"  # nascosta: la scansione della cartella degli inediti non la prende per musica
 
 
+def _rinfresca(file: Path) -> None:
+    """Aggiorna la data del file: l'uso conta come «giovane». Un errore si ignora."""
+    try:
+        os.utime(file)
+    except OSError:
+        pass
+
+
 def _scrivi(cartella: Path, nome: str, ogg: bytes) -> None:
     """Scrive il file in un colpo solo (file temporaneo e rinomina) e toglie i più vecchi oltre il tetto."""
     cartella.mkdir(parents=True, exist_ok=True)
@@ -59,6 +67,7 @@ class RadioVoce:
         """Il percorso del file come lo vede il nodo; None se non c'è e non lo si può fare adesso (o mai: motore spento)."""
         nome = logica.nome_clip(testo, self.lingua, self.tono)
         if (self.cartella / nome).is_file():
+            await asyncio.to_thread(_rinfresca, self.cartella / nome)  # la pulizia dei 7 giorni non toglie un clip ancora usato
             return self._percorso_nodo(nome)
         if not senza_budget:
             if self.budget <= 0:

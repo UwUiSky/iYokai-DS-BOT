@@ -97,9 +97,14 @@ class ClienteGoogle:
         try:
             async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=logica.TEMPO_RETE)) as s, \
                     s.request(metodo, url, allow_redirects=False, **kw) as r:
-                grezzo = await r.content.read(logica.MAX_RISPOSTA + 1)
-                if len(grezzo) > logica.MAX_RISPOSTA:
-                    raise ErroreGoogle(0)
+                grezzo = b""
+                while True:  # `read(n)` dà solo i byte già arrivati: si legge fino alla fine, col tetto
+                    pezzo = await r.content.read(logica.MAX_RISPOSTA + 1 - len(grezzo))
+                    if not pezzo:
+                        break
+                    grezzo += pezzo
+                    if len(grezzo) > logica.MAX_RISPOSTA:
+                        raise ErroreGoogle(0)
                 try:
                     dati = json.loads(grezzo) if grezzo else {}
                 except ValueError:
@@ -208,8 +213,20 @@ async def completa_collegamento(segreto: str, codice: str, impronta_sessione: st
         raise CollegamentoFallito(str(exc), riga.guild_id) from None
     except (RifiutoGoogle, ErroreGoogle) as exc:
         raise CollegamentoFallito(type(exc).__name__, riga.guild_id) from None
+    vecchio = await repo.leggi(riga.guild_id)
     await repo.salva(riga.guild_id, logica.cifra(rinnovo, riga.guild_id, cifratura), cartella, riga.discord_user_id)
+    await _revoca_vecchio(vecchio, rinnovo, riga.guild_id, cifratura, cliente)
     return riga.guild_id, riga.discord_user_id
+
+
+async def _revoca_vecchio(vecchio, nuovo: str, guild_id: int, cifratura, cliente) -> None:
+    """Un nuovo collegamento sostituisce il vecchio: il vecchio token di rinnovo, se diverso, si revoca (mai blocca)."""
+    try:
+        precedente = logica.apri(vecchio.cifrato, guild_id, cifratura) if vecchio is not None else None
+        if precedente and precedente != nuovo:
+            await asyncio.wait_for(cliente.revoca(precedente), logica.TEMPO_RETE + 5)
+    except Exception as exc:  # noqa: BLE001 - il collegamento è già salvato
+        logger.info("Revoca del vecchio token Drive del server %s non riuscita: %s", guild_id, type(exc).__name__)
 
 
 async def annulla_collegamento(segreto: str, impronta_sessione: str) -> int | None:

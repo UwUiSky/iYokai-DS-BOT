@@ -298,3 +298,16 @@ async def test_completa_si_ferma_al_tetto_di_sintesi(tmp_path, servizio):
     assert len(voce.rimasti) == 100
     await voce.completa()
     assert servizio.chiamate == logica.MAX_SINTESI_PER_AVVIO == 40 and len(voce.rimasti) == 60
+
+
+async def test_un_clip_gia_presente_rinfresca_la_sua_data(tmp_path, servizio):
+    import os
+    import time
+    voce = _voce(tmp_path)
+    percorso = await voce.clip("Ora in onda: Alba.")
+    file = tmp_path / "locale" / ".voce" / percorso.rsplit("/", 1)[1]
+    vecchio = time.time() - 6 * 86400
+    os.utime(file, (vecchio, vecchio))
+    chiamate = servizio.chiamate
+    assert await voce.clip("Ora in onda: Alba.") == percorso and servizio.chiamate == chiamate
+    assert file.stat().st_mtime > time.time() - 60

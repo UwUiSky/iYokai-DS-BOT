@@ -451,3 +451,10 @@
 - BASSA plaus. web_panel_tornei.py:134-143 ammetti dal pannello accetta qualsiasi ID (anche non membro) e gli manda il DM; il comando vuole un Member.
 - BASSA plaus. voce_radio.py:61 clip già in cache non rinfrescato (mtime): la radio 24/7 in loop_all tiene in coda file che da_potare può togliere dopo 7 giorni.
 - A posto: stato OAuth monouso (DELETE…RETURNING), sessione+admin ricontrollati al ritorno, AAD per server, query/log senza code/state; leggi_caricamento (tetti, parti doppie, campi ammessi, CSRF, Origin dal middleware), immagine menu con stesso punto del comando; migrazione 1085 solo server con voce accesa, chiavi locali presenti in 10 lingue, solo_voce senza doppio testo; data_registry con le 5 tabelle nuove; build/sessione AC negate ai non-PC.
+
+## Giro 6, Drive dei ticket e radio: righe chiuse (fix/caccia6-drive, FX6-D)
+- CHIUSA ALTA: `HOST_MODULI_ESTERNI` ora ha `https://accounts.google.com` (test_csp_ammette_il_redirect_verso_google).
+- CHIUSA MEDIA: `_chiedi` legge fino a EOF col tetto MAX_RISPOSTA (test con server aiohttp a pezzi).
+- CHIUSA MEDIA: `/admin-ticket archivio drive:scollega` fa `defer(ephemeral=True)` e risponde con followup.
+- CHIUSA BASSA: un nuovo collegamento revoca il vecchio token di rinnovo se diverso (best effort, nel log solo il tipo di errore).
+- CHIUSA BASSA: `RadioVoce.clip` rinfresca la data (`os.utime`) del clip già presente.
