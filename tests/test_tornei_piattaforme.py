@@ -244,3 +244,27 @@ async def test_la_correzione_vale_solo_a_torneo_aperto(flusso):  # noqa: F811
     with pytest.raises(ErroreAC) as e:
         await S.correggi_piattaforma(t["id"], G, A, "pc", STAFF, e_staff=True)
     assert e.value.chiave == "ac_torneo_non_aperto" and await flusso.piattaforma_di(t["id"], A) == "xbox"
+
+
+async def test_ingresso_con_codice_rispetta_le_piattaforme_ammesse(flusso):  # noqa: F811
+    """D202: il Desktop è Windows, quindi dichiara «pc»: un torneo senza PC rifiuta; con PC ammesso iscrive come pc."""
+    t = await _torneo(flusso, giocatori=())
+    await S.imposta_piattaforme(t["id"], G, ["playstation"])
+    codice = await S.crea_codice(t["id"], G, ORG)
+    with pytest.raises(ErroreAC) as errore:
+        await S.entra_con_codice(A, codice)
+    assert errore.value.chiave == "ac_piattaforma_non_ammessa" and not await flusso.e_iscritto(t["id"], A)
+    await S.imposta_piattaforme(t["id"], G, ["pc", "playstation"])
+    await S.entra_con_codice(A, codice)
+    assert await flusso.piattaforma_di(t["id"], A) == "pc"
+
+
+async def test_correzione_a_pc_vale_solo_finche_resta_iscritto_e_fino_al_rientro(flusso):  # noqa: F811
+    """D201/D202: dopo il ritiro la correzione a PC non conta più, nemmeno se la persona si riscrive da sé."""
+    t = await _crossplay(flusso, [(A, "xbox")])
+    await S.correggi_piattaforma(t["id"], G, A, "pc", STAFF, e_staff=True)
+    assert A in await flusso.corretti_a_pc(t["id"])
+    await S.ritira(t["id"], G, A)
+    assert A not in await flusso.corretti_a_pc(t["id"])
+    await S.iscrivi(t["id"], G, A, piattaforma="pc")
+    assert A not in await flusso.corretti_a_pc(t["id"])

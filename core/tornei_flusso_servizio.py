@@ -74,7 +74,7 @@ async def giro_consenso(ora: datetime | None = None) -> list[dict]:
         fuori: dict[int, int | None] = {u: None for u in senza}
         for u in senza:
             for compagno in await repo.compagni_di_squadra(torneo["id"], u):
-                if piattaforme.usa_anticheat(piattaforme_iscritti.get(compagno, piattaforme.PC)):
+                if piattaforme.usa_anticheat(piattaforme_iscritti.get(compagno, piattaforme.PC)) and compagno not in ammessi:   # D201: nemmeno come compagno
                     fuori.setdefault(compagno, u)
         esclusi = await _escludi_tutti(torneo, fuori, flusso.MOTIVO_ESCLUSIONE)
         # D199: il torneo si segna controllato solo alla fine; un errore a metà lascia il giro da riprendere (le esclusioni già fatte non si ripetono)

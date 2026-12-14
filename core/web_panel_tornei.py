@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import logging
 
+import discord
 from aiohttp import web
 
 from core import ac_spazio_servizio as spazio
@@ -42,7 +43,7 @@ ESITI_VARIANTI = {"ac_variante_non_valida": "ac_variante_non_valida", "ac_varian
                   "ac_orario_troppo_vicino": "pw_tornei_err_vicino"}
 # D201: gli errori dell'ammissione a mano (testi senza segnaposto)
 ESITI_AMMISSIONE = {"ac_torneo_non_aperto": "ac_torneo_non_aperto", "ac_ammissione_senza_ac": "ac_ammissione_senza_ac", "ac_ammissione_escluso": "ac_ammissione_escluso",
-                    "ac_gia_iscritto": "ac_gia_iscritto", "ac_torneo_pieno": "ac_torneo_pieno", "ac_torneo_sovrapposto": "pw_tornei_err_sovrapposto",
+                    "ac_gia_iscritto": "ac_gia_iscritto", "ac_ammissione_non_membro": "ac_ammissione_non_membro", "ac_torneo_pieno": "ac_torneo_pieno", "ac_torneo_sovrapposto": "pw_tornei_err_sovrapposto",
                     "ac_non_staff": "ac_non_staff", "ac_piattaforma_non_valida": "ac_piattaforma_non_valida", "ac_piattaforma_non_ammessa": "ac_piattaforma_non_ammessa",
                     "ac_piattaforma_richiesta": "ac_piattaforma_richiesta", "ac_non_iscritto": "ac_non_iscritto"}
 ESITI_ERRORE = frozenset({
@@ -50,6 +51,18 @@ ESITI_ERRORE = frozenset({
     "ac_spazio_prova_fallita", "ac_spazio_oggetti_presenti", "ac_regola_non_valida", "ac_torneo_sconosciuto", "dati_non_validi",
     "impval_canale_ruolo", "ac_orario_non_valido", "ac_orari_incoerenti", "ac_orario_inizio_mancante", "ac_flusso_gia_partito",
 })
+
+
+async def _e_membro(guild, user_id: int) -> bool:
+    """True se la persona è nel server (cache, poi una richiesta a Discord)."""
+    if guild.get_member(user_id) is not None:
+        return True
+    try:
+        return await guild.fetch_member(user_id) is not None
+    except discord.NotFound:
+        return False
+    except discord.HTTPException:
+        return False
 
 
 def esito_della_pagina(codice: str) -> tuple[str, bool] | None:
@@ -137,6 +150,8 @@ def registra_rotte(app: web.Application, *, pagina, errore, server, scrittura, c
                     return vai(indietro + "ac_torneo_sconosciuto")
                 if not (utente.isascii() and utente.isdigit() and 15 <= len(utente) <= 20):
                     return vai(indietro + "ac_regola_non_valida")
+                if not await _e_membro(guild, int(utente)):   # solo chi è nel server: un ID qualunque non si iscrive
+                    return vai(indietro + "ac_ammissione_non_membro")
                 esito = await servizio.ammetti_ritardatario(int(torneo), guild.id, int(utente), request[chiave_utente], e_staff=True,
                                                             piattaforma=str(form.get("piattaforma", "")) or None)
                 consegnato = await flusso.avvisa_ammesso(bot, esito["torneo"], int(utente)) if bot is not None else False

@@ -245,3 +245,20 @@ async def test_piattaforme_regola_e_correzione_dal_pannello(ambiente):
         assert "Xbox" in pagina and "piattaforme" in pagina
     finally:
         await client.close()
+
+
+async def test_ammetti_dal_pannello_rifiuta_chi_non_e_nel_server(ambiente):
+    """D201: «ammetti» accetta solo chi è membro del server (get_member o fetch_member)."""
+    t = await S.crea_torneo(GUILD, ADMIN, "Coppa", "CS2")
+    await tornei_repo.imposta_stato_torneo(t["id"], "aperto")
+    estraneo = 123456789012345678
+    client = await _come(ambiente, ADMIN)
+    try:
+        csrf = await _csrf(client, f"/server/{GUILD}/tornei")
+        r = await client.post(f"/server/{GUILD}/tornei", data={"csrf": csrf, "azione": "ammetti", "torneo": str(t["id"]), "utente": str(estraneo)}, allow_redirects=False)
+        assert r.headers["Location"].endswith("?e=ac_ammissione_non_membro")
+        assert not await tornei_repo.e_iscritto(t["id"], estraneo)
+        pagina = await (await client.get(r.headers["Location"])).text()
+        assert "ac_ammissione_non_membro" not in pagina
+    finally:
+        await client.close()

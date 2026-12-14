@@ -9748,6 +9748,7 @@
   "ac_iscritto_ammesso_da": "由 <@{staff}> 批准",
   "ac_nessun_iscritto": "没有报名者。",
   "ac_ammissione_escluso": "这个人已被移出比赛（拒绝或篡改反作弊）：不能再批准参赛。",
+  "ac_ammissione_non_membro": "这个人不在服务器中：不能批准参赛。",
   "pw_tornei_iscritti": "报名者与反作弊状态",
   "pw_tornei_ammetti": "T-10 之后批准迟到者",
   "pw_tornei_ammetti_utente": "Discord 用户 ID",

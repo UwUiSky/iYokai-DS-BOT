@@ -119,8 +119,9 @@ async def entra_con_codice(user_id: int, codice: object, indirizzo: str = "") ->
         raise ErroreAC("ac_escluso")
     if await repo.conta_iscritti(torneo["id"]) >= logica.MAX_ISCRITTI and not await repo.e_iscritto(torneo["id"], user_id):
         raise ErroreAC("ac_torneo_pieno")
-    await _controlla_iscrizione_ac(torneo, user_id)
-    await repo.iscrivi(torneo["id"], user_id)
+    scelta = piattaforme_logica.scegli(piattaforme_logica.PC, list(torneo["piattaforme_ammesse"]))   # D202: il Desktop gira su Windows, dichiara sempre «pc»
+    await _controlla_iscrizione_ac(torneo, user_id, None, scelta)
+    await repo.iscrivi(torneo["id"], user_id, scelta)
     return {"torneo": torneo, "dichiarazione": dichiarazione(torneo)}
 
 
