@@ -9754,5 +9754,15 @@
   "pw_tornei_ok_regola_tolta": "Check rule removed.",
   "pw_tornei_ok_piattaforma": "Platform corrected. The change stays in the history.",
   "pw_tornei_ok_piattaforma_pc": "Platform corrected: now PC. The anti-cheat applies: \"AC not ready\" until they accept, no automatic exclusion.",
-  "pw_ruoli_collegati_tornei_tipi": "If you take part in tournaments with the anti-cheat, the same check also saves the types of gaming accounts you have linked (for example Xbox or Steam). The tournament staff sees only these types next to your name, as a hint: never names, IDs or tokens, and no automatic decision. \"Forget\" deletes them."
+  "pw_ruoli_collegati_tornei_tipi": "If you take part in tournaments with the anti-cheat, the same check also saves the types of gaming accounts you have linked (for example Xbox or Steam). The tournament staff sees only these types next to your name, as a hint: never names, IDs or tokens, and no automatic decision. \"Forget\" deletes them.",
+  "pw_rmenu_img_ok": "Image saved: you will see it in the menu message.",
+  "pw_rmenu_img_tolta": "Image removed from the menu.",
+  "pw_rmenu_img_titolo": "Message image",
+  "pw_rmenu_img_file": "Image (PNG, JPEG, WebP or GIF, at most 8 MB)",
+  "pw_rmenu_img_togli": "Remove the image",
+  "pw_rmenu_img_presente": "The menu already has an image.",
+  "pw_rmenu_img_salva": "Upload the image",
+  "pw_img_troppo_grande": "The image is too big: 8 MB at most.",
+  "pw_img_tipo_non_ammesso": "The file is not an allowed image: only PNG, JPEG, WebP or GIF (the content is checked, not the name).",
+  "pw_img_troppi_pixel": "The image has too many pixels: 16 million at most."
 }

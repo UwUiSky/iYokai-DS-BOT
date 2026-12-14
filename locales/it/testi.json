@@ -9754,5 +9754,15 @@
   "pw_tornei_ok_regola_tolta": "Regola dei controlli tolta.",
   "pw_tornei_ok_piattaforma": "Piattaforma corretta. La modifica resta nello storico.",
   "pw_tornei_ok_piattaforma_pc": "Piattaforma corretta: ora è PC. Vale l'anticheat: «AC non pronto» finché non accetta, nessuna esclusione automatica.",
-  "pw_ruoli_collegati_tornei_tipi": "Se partecipi ai tornei con l'anticheat, la stessa lettura salva anche i tipi di account di gioco collegati (per esempio Xbox o Steam). Lo staff del torneo vede solo questi tipi accanto al tuo nome, come indizio: mai nomi, ID o token, e nessuna decisione automatica. «Dimentica» li cancella."
+  "pw_ruoli_collegati_tornei_tipi": "Se partecipi ai tornei con l'anticheat, la stessa lettura salva anche i tipi di account di gioco collegati (per esempio Xbox o Steam). Lo staff del torneo vede solo questi tipi accanto al tuo nome, come indizio: mai nomi, ID o token, e nessuna decisione automatica. «Dimentica» li cancella.",
+  "pw_rmenu_img_ok": "Immagine salvata: la vedrai nel messaggio del menu.",
+  "pw_rmenu_img_tolta": "Immagine tolta dal menu.",
+  "pw_rmenu_img_titolo": "Immagine del messaggio",
+  "pw_rmenu_img_file": "Immagine (PNG, JPEG, WebP o GIF, al massimo 8 MB)",
+  "pw_rmenu_img_togli": "Togli l'immagine",
+  "pw_rmenu_img_presente": "Il menu ha già un'immagine.",
+  "pw_rmenu_img_salva": "Carica l'immagine",
+  "pw_img_troppo_grande": "L'immagine pesa troppo: al massimo 8 MB.",
+  "pw_img_tipo_non_ammesso": "Il file non è un'immagine ammessa: solo PNG, JPEG, WebP o GIF (si guarda il contenuto, non il nome).",
+  "pw_img_troppi_pixel": "L'immagine ha troppi pixel: al massimo 16 milioni."
 }

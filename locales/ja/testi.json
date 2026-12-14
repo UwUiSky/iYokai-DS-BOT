@@ -9754,5 +9754,15 @@
   "pw_tornei_ok_regola_tolta": "確認ルールを削除しました。",
   "pw_tornei_ok_piattaforma": "プラットフォームを修正しました。変更は履歴に残ります。",
   "pw_tornei_ok_piattaforma_pc": "プラットフォームを修正しました。現在は PC です。アンチチートが適用され、同意するまで「AC 未準備」となります。自動除外はありません。",
-  "pw_ruoli_collegati_tornei_tipi": "アンチチートありのトーナメントに参加する場合、同じ確認で連携しているゲームアカウントの種類(例:Xbox や Steam)も保存されます。トーナメントのスタッフには、あなたの名前の横にこの種類だけが目安として表示されます。名前・ID・トークンは表示されず、自動での判断もありません。「忘れる」で削除できます。"
+  "pw_ruoli_collegati_tornei_tipi": "アンチチートありのトーナメントに参加する場合、同じ確認で連携しているゲームアカウントの種類(例:Xbox や Steam)も保存されます。トーナメントのスタッフには、あなたの名前の横にこの種類だけが目安として表示されます。名前・ID・トークンは表示されず、自動での判断もありません。「忘れる」で削除できます。",
+  "pw_rmenu_img_ok": "画像を保存しました。メニューのメッセージに表示されます。",
+  "pw_rmenu_img_tolta": "メニューから画像を外しました。",
+  "pw_rmenu_img_titolo": "メッセージの画像",
+  "pw_rmenu_img_file": "画像（PNG、JPEG、WebP、GIF。最大 8 MB）",
+  "pw_rmenu_img_togli": "画像を外す",
+  "pw_rmenu_img_presente": "このメニューにはすでに画像があります。",
+  "pw_rmenu_img_salva": "画像をアップロード",
+  "pw_img_troppo_grande": "画像が大きすぎます。最大 8 MB です。",
+  "pw_img_tipo_non_ammesso": "使えない画像です。PNG、JPEG、WebP、GIF のみ（名前ではなく中身を確認します）。",
+  "pw_img_troppi_pixel": "画像のピクセル数が多すぎます。最大 1600 万です。"
 }

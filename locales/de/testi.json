@@ -9754,5 +9754,15 @@
   "pw_tornei_ok_regola_tolta": "Kontrollregel entfernt.",
   "pw_tornei_ok_piattaforma": "Plattform korrigiert. Die Änderung bleibt im Verlauf.",
   "pw_tornei_ok_piattaforma_pc": "Plattform korrigiert: jetzt PC. Der Anti-Cheat gilt: „AC nicht bereit“, bis die Person zustimmt, kein automatischer Ausschluss.",
-  "pw_ruoli_collegati_tornei_tipi": "Wenn du an Turnieren mit Anti-Cheat teilnimmst, speichert dieselbe Abfrage auch die Arten der verknüpften Spielkonten (zum Beispiel Xbox oder Steam). Das Team des Turniers sieht nur diese Arten neben deinem Namen, als Hinweis: nie Namen, IDs oder Tokens und keine automatische Entscheidung. „Vergessen“ löscht sie."
+  "pw_ruoli_collegati_tornei_tipi": "Wenn du an Turnieren mit Anti-Cheat teilnimmst, speichert dieselbe Abfrage auch die Arten der verknüpften Spielkonten (zum Beispiel Xbox oder Steam). Das Team des Turniers sieht nur diese Arten neben deinem Namen, als Hinweis: nie Namen, IDs oder Tokens und keine automatische Entscheidung. „Vergessen“ löscht sie.",
+  "pw_rmenu_img_ok": "Bild gespeichert: Du siehst es in der Nachricht des Menüs.",
+  "pw_rmenu_img_tolta": "Bild aus dem Menü entfernt.",
+  "pw_rmenu_img_titolo": "Bild der Nachricht",
+  "pw_rmenu_img_file": "Bild (PNG, JPEG, WebP oder GIF, höchstens 8 MB)",
+  "pw_rmenu_img_togli": "Bild entfernen",
+  "pw_rmenu_img_presente": "Das Menü hat schon ein Bild.",
+  "pw_rmenu_img_salva": "Bild hochladen",
+  "pw_img_troppo_grande": "Das Bild ist zu groß: höchstens 8 MB.",
+  "pw_img_tipo_non_ammesso": "Die Datei ist kein erlaubtes Bild: nur PNG, JPEG, WebP oder GIF (geprüft wird der Inhalt, nicht der Name).",
+  "pw_img_troppi_pixel": "Das Bild hat zu viele Pixel: höchstens 16 Millionen."
 }
