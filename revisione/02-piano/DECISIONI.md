@@ -2524,3 +2524,23 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
   collegati (per esempio «Xbox, Steam»). Mai nomi, ID o token; niente decisioni automatiche; si dice al giocatore cosa si mostra.
 - Lo staff può correggere la piattaforma a mano (comando e pannello, con storico). Se diventa PC, da quel momento vale l'anticheat
   come per un ritardatario ammesso (D201): «AC non pronto» finché non accetta, nessuna esclusione automatica.
+
+## D203 — Annuncio vocale del brano nella coda di tutti i player, non saltabile (completa #142), 14/12/2026, scelta dell'owner
+- L'annuncio di Yokai («Ora in onda: …») entra nella coda come un elemento visibile in `/coda`, segnato come annuncio (non come brano).
+- Non si può saltare: `/salta`, il voto per saltare e i bottoni lo rifiutano finché non è finito. Serve anche per annunci futuri di servizi e sponsor.
+- Eccezione: i server con un piano a pagamento (premium in un solo punto, D59) possono saltarlo e spegnerlo.
+- La coda salvata, la cronologia e i conteggi dei brani ignorano gli annunci.
+
+## D204 — Verifica dell'età per il bot NSFW: predisporre i servizi gratuiti (completa D184-D186, #94), 14/12/2026, scelta dell'owner
+- Si predispone la verifica con servizi gratuiti (o con una quota gratuita), dietro un'interfaccia unica che permette di cambiare servizio.
+- Nessun servizio che addestra modelli sui dati (D19, D55). Il selfie non si conserva: solo l'esito, la data e il servizio usato.
+- Spento finché l'owner non mette le chiavi; senza chiavi resta l'età dichiarata (NS1).
+
+## D205 — TPM quote nell'anticheat, tipo di TPM e HWID cambiati (completa D197, #179), 14/12/2026, scelta dell'owner
+- Il servizio chiede al TPM una quote firmata (con nonce del server) dei PCR di avvio; il server la verifica con la catena del costruttore (EK).
+- Si distingue: TPM firmware della CPU (fTPM Intel PTT / AMD), TPM discreto saldato sulla scheda madre di serie, modulo TPM esterno o di terze parti
+  montato sull'header, e TPM virtuale. Il confronto è con il TPM atteso per quella scheda madre (modello e produttore della scheda, costruttore dell'EK).
+- HWID cambiati o falsificati: si confrontano EK, seriali e identificativi con le sessioni precedenti (con HMAC, mai in chiaro). Un cambio che
+  coincide con una reinstallazione pulita di Windows (data di installazione nuova, ID macchina nuovo) è normale; un cambio senza reinstallazione, o
+  identificativi che non tornano tra loro, è sospetto.
+- Come sempre (D164, D190): solo avvisi allo staff, mai ban automatici.
