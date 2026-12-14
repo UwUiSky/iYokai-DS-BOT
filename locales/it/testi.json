@@ -9754,5 +9754,10 @@
   "pw_tornei_ok_regola_tolta": "Regola dei controlli tolta.",
   "pw_tornei_ok_piattaforma": "Piattaforma corretta. La modifica resta nello storico.",
   "pw_tornei_ok_piattaforma_pc": "Piattaforma corretta: ora è PC. Vale l'anticheat: «AC non pronto» finché non accetta, nessuna esclusione automatica.",
-  "pw_ruoli_collegati_tornei_tipi": "Se partecipi ai tornei con l'anticheat, la stessa lettura salva anche i tipi di account di gioco collegati (per esempio Xbox o Steam). Lo staff del torneo vede solo questi tipi accanto al tuo nome, come indizio: mai nomi, ID o token, e nessuna decisione automatica. «Dimentica» li cancella."
+  "pw_ruoli_collegati_tornei_tipi": "Se partecipi ai tornei con l'anticheat, la stessa lettura salva anche i tipi di account di gioco collegati (per esempio Xbox o Steam). Lo staff del torneo vede solo questi tipi accanto al tuo nome, come indizio: mai nomi, ID o token, e nessuna decisione automatica. «Dimentica» li cancella.",
+  "voce_ev_nome_ticket": "saluto e risposte dei ticket",
+  "voce_ev_nome_radio": "la radio",
+  "voce_radio_sigla_1": "Sei su iYokai Radio. Resta con me.",
+  "voce_radio_sigla_2": "Qui iYokai Radio, la voce degli spiriti. Non andare via.",
+  "voce_radio_ora_in_onda": "Ora in onda: {titolo}."
 }

@@ -9754,5 +9754,10 @@
   "pw_tornei_ok_regola_tolta": "已删除检查规则。",
   "pw_tornei_ok_piattaforma": "已更正平台。该更改会保留在历史记录中。",
   "pw_tornei_ok_piattaforma_pc": "已更正平台:现在是 PC。适用反作弊:同意之前显示「AC 未就绪」,不会自动排除。",
-  "pw_ruoli_collegati_tornei_tipi": "如果你参加有反作弊的比赛,同一次读取还会保存你已关联的游戏账号类型(例如 Xbox 或 Steam)。比赛工作人员只会在你的名字旁看到这些类型,作为参考提示:绝不显示名称、ID 或令牌,也不会自动做决定。点击「忘记」即可删除。"
+  "pw_ruoli_collegati_tornei_tipi": "如果你参加有反作弊的比赛,同一次读取还会保存你已关联的游戏账号类型(例如 Xbox 或 Steam)。比赛工作人员只会在你的名字旁看到这些类型,作为参考提示:绝不显示名称、ID 或令牌,也不会自动做决定。点击「忘记」即可删除。",
+  "voce_ev_nome_ticket": "工单问候与回复",
+  "voce_ev_nome_radio": "电台",
+  "voce_radio_sigla_1": "这里是 iYokai 电台,请继续收听。",
+  "voce_radio_sigla_2": "这里是 iYokai 电台,精灵的声音,不要走开。",
+  "voce_radio_ora_in_onda": "正在播放:{titolo}。"
 }

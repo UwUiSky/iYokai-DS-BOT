@@ -17,12 +17,15 @@ dell'utente, scelta tra le risposte approvate quando le parole non bastano, ruol
 chiamare (moderatore o amministratore). L'AI non scrive mai testo libero all'utente
 (core/ticket_ai_logic.py). Con l'AI ferma resta tutto per parole
 (core/ticket_standard_logic.py). Il timer passa dallo scheduler (azione `ticket_sollecito`).
+Con la voce di Yokai accesa (interruttore `ticket`, cogs/ai/voce.py) il sollecito e la risposta standard sono detti
+anche a voce, sempre con il testo nel ticket (§14.19).
 Comandi: `/admin-ticket risposte standard|sollecito|risposte-lista|risposta-modifica|risposta-elimina`.
-Funzioni coperte: SPEC §25.97, §25.98
+Funzioni coperte: SPEC §25.97, §25.98, §14.19 (voce nei ticket)
 """
 
 from __future__ import annotations
 
+import asyncio
 import io
 import logging
 
@@ -65,6 +68,7 @@ from core.scheduler import scheduler
 from core.ui_base import BaseModal, BaseView, _rispondi_con_errore, _utente_o_server_in_blacklist
 
 logger = logging.getLogger("iyokai.tickets.risposte")
+_COMPITI_VOCE: set[asyncio.Task] = set()  # i vocali in corso (si tengono vivi finché non finiscono)
 
 _ESTENSIONI_IMMAGINE = (".png", ".jpg", ".jpeg", ".gif", ".webp")
 MENZIONI_MASSIME = 5
@@ -474,28 +478,37 @@ class RisposteStandardCog(CogConGruppi, commands.Cog):
             if scelta is not None and await ticket_repo.mark_standard_reply(message.channel.id, scelta.id):
                 risposta = next(r for r in approvate if r.id == scelta.id)
                 await ticket_standard_repo.usata(risposta.id)
-                try:
-                    await message.channel.send(
-                        embed=embed_risposta_automatica(risposta, ticket.user_id, await lingua_risposta(ticket.guild_id, pubblica=True)), reference=message,
-                        allowed_mentions=discord.AllowedMentions.none(), files=await self._file_della_risposta(risposta.guild_id, risposta.id),
-                    )
-                except discord.HTTPException:
-                    logger.warning("Risposta standard non inviata nel ticket %s", message.channel.id)
+                await self._manda_standard(message, ticket, risposta)
                 return
             # Le parole non bastano: l'AI (se accesa nel server) sceglie tra le risposte approvate.
             risposta = await self._scelta_ai(message, approvate) if approvate else None
             if risposta is not None and await ticket_repo.mark_standard_reply(message.channel.id, risposta.id):
                 await ticket_standard_repo.usata(risposta.id)
-                try:
-                    await message.channel.send(
-                        embed=embed_risposta_automatica(risposta, ticket.user_id, await lingua_risposta(ticket.guild_id, pubblica=True)), reference=message,
-                        allowed_mentions=discord.AllowedMentions.none(), files=await self._file_della_risposta(risposta.guild_id, risposta.id),
-                    )
-                except discord.HTTPException:
-                    logger.warning("Risposta standard non inviata nel ticket %s", message.channel.id)
+                await self._manda_standard(message, ticket, risposta)
                 return
         if ticket.sollecito_at is not None:
             await self._chiama_lo_staff(message.channel, ticket, panel)
+
+    async def _manda_standard(self, message: discord.Message, ticket, risposta: RispostaStandard) -> None:
+        """La risposta standard nel ticket (il testo c'è sempre); poi, in un compito a parte, anche a voce."""
+        try:
+            await message.channel.send(
+                embed=embed_risposta_automatica(risposta, ticket.user_id, await lingua_risposta(ticket.guild_id, pubblica=True)), reference=message,
+                allowed_mentions=discord.AllowedMentions.none(), files=await self._file_della_risposta(risposta.guild_id, risposta.id),
+            )
+        except discord.HTTPException:
+            logger.warning("Risposta standard non inviata nel ticket %s", message.channel.id)
+            return
+        self._dillo_a_voce(message.channel, ticket.guild_id, risposta.body)
+
+    def _dillo_a_voce(self, canale, guild_id: int, testo: str) -> None:
+        """Il testo già nel ticket detto anche a voce (§14.19): compito a parte, il ticket non aspetta; senza voce non fa niente."""
+        voce = self.bot.get_cog("AiVoceCog")
+        if voce is None:
+            return
+        compito = asyncio.create_task(voce.vocale_ticket(canale, guild_id, testo))
+        _COMPITI_VOCE.add(compito)
+        compito.add_done_callback(_COMPITI_VOCE.discard)
 
     # ---------------------------------------------------------------- parte con l'AI (#139)
     async def _parole_ai(self, guild_id: int, user_id: int, richiesta_pulita: str) -> list[str]:
@@ -639,12 +652,15 @@ class RisposteStandardCog(CogConGruppi, commands.Cog):
             await self._chiama_lo_staff(channel, ticket, panel)
             return
         try:
+            testo = await self._testo_sollecito(channel, ticket)
             await channel.send(
-                await self._testo_sollecito(channel, ticket),
+                testo,
                 allowed_mentions=discord.AllowedMentions(everyone=False, roles=False, users=[discord.Object(id=ticket.user_id)]),
             )
         except discord.HTTPException:
             logger.warning("Sollecito non inviato nel ticket %s", channel_id)
+            return
+        self._dillo_a_voce(channel, ticket.guild_id, testo)
 
     # ---------------------------------------------------------------- comandi
     async def _pannello(self, interaction: discord.Interaction, nome: str) -> PannelloTicket | None:

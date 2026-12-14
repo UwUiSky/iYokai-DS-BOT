@@ -9754,5 +9754,10 @@
   "pw_tornei_ok_regola_tolta": "Regla de controles quitada.",
   "pw_tornei_ok_piattaforma": "Plataforma corregida. El cambio queda en el historial.",
   "pw_tornei_ok_piattaforma_pc": "Plataforma corregida: ahora es PC. Vale el anticheat: «AC no listo» hasta que acepte, sin exclusión automática.",
-  "pw_ruoli_collegati_tornei_tipi": "Si participas en torneos con anticheat, la misma lectura guarda también los tipos de cuentas de juego vinculadas (por ejemplo Xbox o Steam). El equipo del torneo ve solo esos tipos junto a tu nombre, como pista: nunca nombres, ID ni tokens, y ninguna decisión automática. «Olvidar» los borra."
+  "pw_ruoli_collegati_tornei_tipi": "Si participas en torneos con anticheat, la misma lectura guarda también los tipos de cuentas de juego vinculadas (por ejemplo Xbox o Steam). El equipo del torneo ve solo esos tipos junto a tu nombre, como pista: nunca nombres, ID ni tokens, y ninguna decisión automática. «Olvidar» los borra.",
+  "voce_ev_nome_ticket": "saludo y respuestas de los tickets",
+  "voce_ev_nome_radio": "la radio",
+  "voce_radio_sigla_1": "Estás en iYokai Radio. Quédate conmigo.",
+  "voce_radio_sigla_2": "Aquí iYokai Radio, la voz de los espíritus. No te vayas.",
+  "voce_radio_ora_in_onda": "Suena ahora: {titolo}."
 }

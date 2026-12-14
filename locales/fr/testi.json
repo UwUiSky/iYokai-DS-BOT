@@ -9754,5 +9754,10 @@
   "pw_tornei_ok_regola_tolta": "Règle de contrôle retirée.",
   "pw_tornei_ok_piattaforma": "Plateforme corrigée. Le changement reste dans l'historique.",
   "pw_tornei_ok_piattaforma_pc": "Plateforme corrigée : maintenant PC. L'anti-triche s'applique : « AC pas prêt » jusqu'à l'acceptation, aucune exclusion automatique.",
-  "pw_ruoli_collegati_tornei_tipi": "Si tu participes à des tournois avec l'anti-triche, la même lecture enregistre aussi les types de comptes de jeu liés (par exemple Xbox ou Steam). L'équipe du tournoi ne voit que ces types à côté de ton nom, comme indice : jamais de noms, d'ID ni de jetons, et aucune décision automatique. « Oublier » les supprime."
+  "pw_ruoli_collegati_tornei_tipi": "Si tu participes à des tournois avec l'anti-triche, la même lecture enregistre aussi les types de comptes de jeu liés (par exemple Xbox ou Steam). L'équipe du tournoi ne voit que ces types à côté de ton nom, comme indice : jamais de noms, d'ID ni de jetons, et aucune décision automatique. « Oublier » les supprime.",
+  "voce_ev_nome_ticket": "accueil et réponses des tickets",
+  "voce_ev_nome_radio": "la radio",
+  "voce_radio_sigla_1": "Vous écoutez iYokai Radio. Restez avec moi.",
+  "voce_radio_sigla_2": "Ici iYokai Radio, la voix des esprits. Ne partez pas.",
+  "voce_radio_ora_in_onda": "En ce moment : {titolo}."
 }

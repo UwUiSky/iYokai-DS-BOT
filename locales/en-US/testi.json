@@ -9754,5 +9754,10 @@
   "pw_tornei_ok_regola_tolta": "Check rule removed.",
   "pw_tornei_ok_piattaforma": "Platform corrected. The change stays in the history.",
   "pw_tornei_ok_piattaforma_pc": "Platform corrected: now PC. The anti-cheat applies: \"AC not ready\" until they accept, no automatic exclusion.",
-  "pw_ruoli_collegati_tornei_tipi": "If you take part in tournaments with the anti-cheat, the same check also saves the types of gaming accounts you have linked (for example Xbox or Steam). The tournament staff sees only these types next to your name, as a hint: never names, IDs or tokens, and no automatic decision. \"Forget\" deletes them."
+  "pw_ruoli_collegati_tornei_tipi": "If you take part in tournaments with the anti-cheat, the same check also saves the types of gaming accounts you have linked (for example Xbox or Steam). The tournament staff sees only these types next to your name, as a hint: never names, IDs or tokens, and no automatic decision. \"Forget\" deletes them.",
+  "voce_ev_nome_ticket": "ticket greeting and replies",
+  "voce_ev_nome_radio": "the radio",
+  "voce_radio_sigla_1": "You are tuned to iYokai Radio. Stay with me.",
+  "voce_radio_sigla_2": "This is iYokai Radio, the voice of the spirits. Don't go away.",
+  "voce_radio_ora_in_onda": "Now playing: {titolo}."
 }

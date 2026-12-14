@@ -9754,5 +9754,10 @@
   "pw_tornei_ok_regola_tolta": "Kontrollregel entfernt.",
   "pw_tornei_ok_piattaforma": "Plattform korrigiert. Die Änderung bleibt im Verlauf.",
   "pw_tornei_ok_piattaforma_pc": "Plattform korrigiert: jetzt PC. Der Anti-Cheat gilt: „AC nicht bereit“, bis die Person zustimmt, kein automatischer Ausschluss.",
-  "pw_ruoli_collegati_tornei_tipi": "Wenn du an Turnieren mit Anti-Cheat teilnimmst, speichert dieselbe Abfrage auch die Arten der verknüpften Spielkonten (zum Beispiel Xbox oder Steam). Das Team des Turniers sieht nur diese Arten neben deinem Namen, als Hinweis: nie Namen, IDs oder Tokens und keine automatische Entscheidung. „Vergessen“ löscht sie."
+  "pw_ruoli_collegati_tornei_tipi": "Wenn du an Turnieren mit Anti-Cheat teilnimmst, speichert dieselbe Abfrage auch die Arten der verknüpften Spielkonten (zum Beispiel Xbox oder Steam). Das Team des Turniers sieht nur diese Arten neben deinem Namen, als Hinweis: nie Namen, IDs oder Tokens und keine automatische Entscheidung. „Vergessen“ löscht sie.",
+  "voce_ev_nome_ticket": "Ticket-Begrüßung und Antworten",
+  "voce_ev_nome_radio": "das Radio",
+  "voce_radio_sigla_1": "Du hörst iYokai Radio. Bleib bei mir.",
+  "voce_radio_sigla_2": "Hier ist iYokai Radio, die Stimme der Geister. Geh nicht weg.",
+  "voce_radio_ora_in_onda": "Jetzt läuft: {titolo}."
 }

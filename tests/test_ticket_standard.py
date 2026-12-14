@@ -437,6 +437,60 @@ async def test_se_l_utente_aveva_gia_scritto_senza_risposta_pronta_il_sollecito_
     assert "<@&555>" in canale.send.await_args.args[0]
 
 
+def _con_voce(cog, monkeypatch):
+    """Un cog della voce finto agganciato al bot: registra cosa verrebbe detto a voce."""
+    voce = SimpleNamespace(vocale_ticket=AsyncMock(return_value=True))
+    monkeypatch.setattr(cog.bot, "get_cog", lambda nome: voce if nome == "AiVoceCog" else None)
+    return voce
+
+
+async def _attendi_voce():
+    import asyncio
+    await asyncio.gather(*list(modulo._COMPITI_VOCE))
+
+
+async def test_il_sollecito_e_detto_anche_a_voce_con_il_testo_gia_nel_canale(cog, monkeypatch):
+    p = await _pannello(standard=False, sollecito=10)
+    await _ticket(p)
+    canale = _canale_bot(cog, monkeypatch)
+    voce = _con_voce(cog, monkeypatch)
+    await cog.handle_ticket_sollecito(GUILD, UTENTE, {"channel_id": CANALE})
+    await _attendi_voce()
+    testo = canale.send.await_args.args[0]
+    voce.vocale_ticket.assert_awaited_once()
+    assert voce.vocale_ticket.await_args.args == (canale, GUILD, testo)
+
+
+async def test_la_chiamata_dello_staff_non_e_detta_a_voce(cog, monkeypatch):
+    p = await _pannello(standard=False, sollecito=10, ruolo=555)
+    await _ticket(p)
+    await ticket_repo.mark_user_wrote(CANALE)
+    _canale_bot(cog, monkeypatch)
+    voce = _con_voce(cog, monkeypatch)
+    await cog.handle_ticket_sollecito(GUILD, UTENTE, {"channel_id": CANALE})
+    voce.vocale_ticket.assert_not_awaited()
+
+
+async def test_la_risposta_standard_e_detta_anche_a_voce(cog, monkeypatch):
+    p = await _pannello()
+    await _approvata(p)
+    t = await _ticket(p)
+    voce = _con_voce(cog, monkeypatch)
+    m, canale = _messaggio_utente("Che requisiti servono per l'affiliazione Twitch?")
+    await cog.su_messaggio_dell_utente(m, t)
+    await _attendi_voce()
+    voce.vocale_ticket.assert_awaited_once()
+    assert voce.vocale_ticket.await_args.args == (canale, GUILD, RISPOSTA)
+
+
+async def test_senza_cog_della_voce_il_sollecito_resta_solo_testo(cog, monkeypatch):
+    p = await _pannello(standard=False, sollecito=10)
+    await _ticket(p)
+    canale = _canale_bot(cog, monkeypatch)
+    await cog.handle_ticket_sollecito(GUILD, UTENTE, {"channel_id": CANALE})
+    canale.send.assert_awaited_once()
+
+
 async def test_senza_ruolo_scelto_si_chiamano_i_ruoli_di_supporto(cog, monkeypatch):
     await db.set_guild_setting(GUILD, "ticket_support_role_ids", [801, 802])
     p = await _pannello(standard=False, sollecito=10)

@@ -48,7 +48,7 @@ def test_codice_lingua_dal_locale():
 def test_ogni_evento_ha_frasi_in_tutte_le_lingue():
     for lingua in ("it", "en-US", "de", "es-ES", "fr", "ja", "ko", "ru", "uk", "zh-CN"):
         for e in ev.EVENTI:
-            if e == "saluti" or e in ev.NARRATI:
+            if e == "saluti" or e in ev.NARRATI or e in ev.PROPRI:
                 continue
             for chiave in (f"voce_ev_{e}_nome_1", f"voce_ev_{e}_nome_2", f"voce_ev_{e}_tutti"):
                 testo = t(chiave, lingua, nome="Anna", livello=3)
