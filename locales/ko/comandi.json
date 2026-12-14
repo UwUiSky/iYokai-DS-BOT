@@ -870,7 +870,8 @@
   "bloxlink": "bloxlink",
   "archivio": "보관",
   "ammetti": "허용",
-  "iscritti": "참가자"
+  "iscritti": "참가자",
+  "piattaforma": "플랫폼"
  },
  "descrizioni": {
   "admin-ai": "서버 AI (관리)",
@@ -2276,7 +2277,10 @@
   "admin-ticket bloxlink": "서버의 Bloxlink 키를 설정하거나 삭제해요 (티켓의 Roblox 프로필용).",
   "admin-ticket archivio": "닫힌 티켓의 대화 기록을 봇이 보관하는 채널.",
   "admin-torneo ammetti": "등록 마감 후 늦은 사람을 직접 등록합니다.",
-  "admin-torneo iscritti": "누가 등록했고 안티치트가 준비되었는지 보여 줍니다."
+  "admin-torneo iscritti": "누가 등록했고 안티치트가 준비되었는지 보여 줍니다.",
+  "admin-torneo piattaforme": "대회에서 허용할 플랫폼을 고릅니다.",
+  "admin-torneo regola": "안티치트 없이 하는 사람을 위한 운영진 확인 규칙을 씁니다.",
+  "admin-torneo piattaforma": "대회 참가자의 플랫폼을 수정합니다."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "보스가 나타나는 곳",
@@ -4800,7 +4804,20 @@
   "admin-torneo impostazioni:anticheat": "예/아니요: 대회에서 iYokai AC 필수(비움 = 변경 없음)",
   "admin-torneo ammetti:torneo": "토너먼트 번호",
   "admin-torneo ammetti:utente": "허용할 사람",
-  "admin-torneo iscritti:torneo": "토너먼트 번호"
+  "admin-torneo iscritti:torneo": "토너먼트 번호",
+  "admin-torneo piattaforme:torneo": "대회 번호",
+  "admin-torneo regola:torneo": "대회 번호",
+  "admin-torneo piattaforma:torneo": "대회 번호",
+  "admin-torneo piattaforme:pc": "PC 플레이 허용(안티치트 적용)",
+  "admin-torneo piattaforme:playstation": "PlayStation 플레이 허용",
+  "admin-torneo piattaforme:xbox": "Xbox 플레이 허용",
+  "admin-torneo piattaforme:switch": "Switch 플레이 허용",
+  "admin-torneo piattaforme:mobile": "휴대폰·태블릿 플레이 허용",
+  "admin-torneo regola:testo": "예: 경기 후 스크린샷(비우면 규칙 삭제)",
+  "admin-torneo piattaforma:utente": "참가자",
+  "admin-torneo piattaforma:piattaforma": "올바른 플랫폼",
+  "admin-torneo ammetti:piattaforma": "해당 플랫폼(대회가 여러 개를 허용할 때)",
+  "torneo iscriviti:piattaforma": "플레이하는 플랫폼(대회가 여러 개를 허용할 때)"
  },
  "menu": {
   "Apri ticket": "티켓 열기",
@@ -5692,7 +5709,11 @@
   "orario": "시간",
   "a_voce": "음성으로",
   "inizio": "시작",
-  "anticheat": "안티치트"
+  "anticheat": "안티치트",
+  "piattaforma": "플랫폼",
+  "playstation": "playstation",
+  "xbox": "xbox",
+  "switch": "switch"
  },
  "scelte": {
   "inglese": "영어",
@@ -6571,6 +6592,11 @@
   "Giveaway": "경품",
   "Buongiorno": "아침 인사",
   "Dungeon": "던전",
-  "Boss": "보스"
+  "Boss": "보스",
+  "pc": "PC",
+  "playstation": "PlayStation",
+  "xbox": "Xbox",
+  "switch": "Switch",
+  "mobile": "모바일"
  }
 }

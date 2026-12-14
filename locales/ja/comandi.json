@@ -870,7 +870,8 @@
   "bloxlink": "bloxlink",
   "archivio": "アーカイブ",
   "ammetti": "承認",
-  "iscritti": "参加者"
+  "iscritti": "参加者",
+  "piattaforma": "プラットフォーム"
  },
  "descrizioni": {
   "admin-ai": "サーバーのAI(管理)",
@@ -2276,7 +2277,10 @@
   "admin-ticket bloxlink": "サーバーのBloxlinkキーを設定または削除します（チケットのRobloxプロフィール用）。",
   "admin-ticket archivio": "閉じたチケットのトランスクリプトをボットが保管するチャンネル。",
   "admin-torneo ammetti": "受付終了後に遅れた人を手動で参加登録します。",
-  "admin-torneo iscritti": "参加者と、アンチチートの準備状況です。"
+  "admin-torneo iscritti": "参加者と、アンチチートの準備状況です。",
+  "admin-torneo piattaforme": "トーナメントに参加できるプラットフォームを選びます。",
+  "admin-torneo regola": "アンチチートなしの人向けに、スタッフの確認ルールを書きます。",
+  "admin-torneo piattaforma": "トーナメント参加者のプラットフォームを修正します。"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "ボスが現れる場所",
@@ -4800,7 +4804,20 @@
   "admin-torneo impostazioni:anticheat": "はい/いいえ:大会で iYokai AC を必須にする(空欄で変更なし)",
   "admin-torneo ammetti:torneo": "トーナメント番号",
   "admin-torneo ammetti:utente": "参加を認める人",
-  "admin-torneo iscritti:torneo": "トーナメント番号"
+  "admin-torneo iscritti:torneo": "トーナメント番号",
+  "admin-torneo piattaforme:torneo": "トーナメント番号",
+  "admin-torneo regola:torneo": "トーナメント番号",
+  "admin-torneo piattaforma:torneo": "トーナメント番号",
+  "admin-torneo piattaforme:pc": "PC でのプレイを許可(アンチチートあり)",
+  "admin-torneo piattaforme:playstation": "PlayStation でのプレイを許可",
+  "admin-torneo piattaforme:xbox": "Xbox でのプレイを許可",
+  "admin-torneo piattaforme:switch": "Switch でのプレイを許可",
+  "admin-torneo piattaforme:mobile": "スマホ・タブレットでのプレイを許可",
+  "admin-torneo regola:testo": "例:試合後のスクリーンショット(空欄でルールを削除)",
+  "admin-torneo piattaforma:utente": "参加者",
+  "admin-torneo piattaforma:piattaforma": "正しいプラットフォーム",
+  "admin-torneo ammetti:piattaforma": "その人のプラットフォーム(複数対応の場合)",
+  "torneo iscriviti:piattaforma": "プレイするプラットフォーム(複数対応の場合)"
  },
  "menu": {
   "Apri ticket": "チケットを開く",
@@ -5692,7 +5709,11 @@
   "orario": "時刻",
   "a_voce": "音声で",
   "inizio": "開始",
-  "anticheat": "アンチチート"
+  "anticheat": "アンチチート",
+  "piattaforma": "プラットフォーム",
+  "playstation": "playstation",
+  "xbox": "xbox",
+  "switch": "switch"
  },
  "scelte": {
   "inglese": "英語",
@@ -6571,6 +6592,11 @@
   "Giveaway": "プレゼント",
   "Buongiorno": "おはよう",
   "Dungeon": "ダンジョン",
-  "Boss": "ボス"
+  "Boss": "ボス",
+  "pc": "PC",
+  "playstation": "PlayStation",
+  "xbox": "Xbox",
+  "switch": "Switch",
+  "mobile": "スマホ・タブレット"
  }
 }

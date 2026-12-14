@@ -86,6 +86,8 @@ async def test_flusso_salva_solo_due_si_no_e_revoca_il_token(cn, clean_db):
         assert d.status == 302 and "esito=rc_connessioni_ok" in d.headers["Location"]
         c = await repo.leggi(ADMIN)
         assert (c.ha_twitch, c.ha_kick) == (True, False)
+        from core.repositories.tornei_repo import tornei_repo
+        assert await tornei_repo.tipi_account([ADMIN]) == {ADMIN: ["steam"]}   # D202: solo i tipi di gioco per lo staff dei tornei (twitch no)
         assert cn.rete.revocati == ["discord-access-1"] and cn.rete.scritti == []
         colonne = await clean_db.fetchval("SELECT string_agg(column_name, ',') FROM information_schema.columns WHERE table_name = 'ruoli_collegati_connessioni'")
         assert set(colonne.split(",")) == {"user_id", "ha_twitch", "ha_kick", "controllato_il"}
@@ -131,6 +133,8 @@ async def test_avvio_serve_csrf_e_sessione(cn):
 @pytest.mark.asyncio
 async def test_la_pagina_propone_twitch_e_kick_e_dimentica_cancella(cn, clean_db):
     await repo.salva(ADMIN, True, True)
+    from core.repositories.tornei_repo import tornei_repo
+    await tornei_repo.salva_tipi_account(ADMIN, ["steam"])
     client = await _client(cn.app)
     try:
         await _entra(client)
@@ -139,6 +143,7 @@ async def test_la_pagina_propone_twitch_e_kick_e_dimentica_cancella(cn, clean_db
         csrf = await _csrf(client, BASE)
         r = await client.post(f"{BASE}/connessioni/dimentica", data={"csrf": csrf}, allow_redirects=False)
         assert "esito=rc_connessioni_dimenticate" in r.headers["Location"] and await repo.leggi(ADMIN) is None
+        assert await tornei_repo.tipi_account([ADMIN]) == {}   # «Dimentica» toglie anche i tipi mostrati allo staff dei tornei
         assert "ha Twitch collegato" not in await (await client.get(BASE)).text()
     finally:
         await client.close()

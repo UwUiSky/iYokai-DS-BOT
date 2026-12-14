@@ -870,7 +870,8 @@
   "bloxlink": "bloxlink",
   "archivio": "archivo",
   "ammetti": "admitir",
-  "iscritti": "inscritos"
+  "iscritti": "inscritos",
+  "piattaforma": "plataforma"
  },
  "descrizioni": {
   "admin-ai": "IA del servidor (admin)",
@@ -2276,7 +2277,10 @@
   "admin-ticket bloxlink": "Pon o quita la clave de Bloxlink del servidor (para el perfil de Roblox en los tickets).",
   "admin-ticket archivio": "Canal donde el bot archiva la transcripción de cada ticket cerrado.",
   "admin-torneo ammetti": "Inscribir a mano a un rezagado tras cerrar las inscripciones.",
-  "admin-torneo iscritti": "Quién está inscrito y si el anticheat está listo."
+  "admin-torneo iscritti": "Quién está inscrito y si el anticheat está listo.",
+  "admin-torneo piattaforme": "Elige en qué plataformas se puede jugar el torneo.",
+  "admin-torneo regola": "Escribe la regla de controles del equipo para quien juega sin anticheat.",
+  "admin-torneo piattaforma": "Corrige la plataforma de una persona inscrita en el torneo."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Dónde aparece el boss",
@@ -4800,7 +4804,20 @@
   "admin-torneo impostazioni:anticheat": "Sí o no: el torneo requiere iYokai AC (vacío = sin cambios)",
   "admin-torneo ammetti:torneo": "El número del torneo",
   "admin-torneo ammetti:utente": "La persona a admitir",
-  "admin-torneo iscritti:torneo": "El número del torneo"
+  "admin-torneo iscritti:torneo": "El número del torneo",
+  "admin-torneo piattaforme:torneo": "El número del torneo",
+  "admin-torneo regola:torneo": "El número del torneo",
+  "admin-torneo piattaforma:torneo": "El número del torneo",
+  "admin-torneo piattaforme:pc": "Admite a quien juega en PC (con anticheat)",
+  "admin-torneo piattaforme:playstation": "Admite a quien juega en PlayStation",
+  "admin-torneo piattaforme:xbox": "Admite a quien juega en Xbox",
+  "admin-torneo piattaforme:switch": "Admite a quien juega en Switch",
+  "admin-torneo piattaforme:mobile": "Admite a quien juega en móvil o tableta",
+  "admin-torneo regola:testo": "Por ejemplo: captura al final de la partida (vacío = quita la regla)",
+  "admin-torneo piattaforma:utente": "La persona inscrita",
+  "admin-torneo piattaforma:piattaforma": "La plataforma correcta",
+  "admin-torneo ammetti:piattaforma": "Su plataforma (si el torneo admite más de una)",
+  "torneo iscriviti:piattaforma": "Desde dónde juegas (si el torneo admite más de una plataforma)"
  },
  "menu": {
   "Apri ticket": "Abrir ticket",
@@ -5692,7 +5709,11 @@
   "orario": "hora",
   "a_voce": "con_voz",
   "inizio": "inicio",
-  "anticheat": "anticheat"
+  "anticheat": "anticheat",
+  "piattaforma": "plataforma",
+  "playstation": "playstation",
+  "xbox": "xbox",
+  "switch": "switch"
  },
  "scelte": {
   "inglese": "Inglés",
@@ -6571,6 +6592,11 @@
   "Giveaway": "Sorteo",
   "Buongiorno": "Buenos días",
   "Dungeon": "Mazmorra",
-  "Boss": "Jefe"
+  "Boss": "Jefe",
+  "pc": "PC",
+  "playstation": "PlayStation",
+  "xbox": "Xbox",
+  "switch": "Switch",
+  "mobile": "Móvil / tableta"
  }
 }

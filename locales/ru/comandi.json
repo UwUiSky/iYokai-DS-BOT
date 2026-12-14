@@ -870,7 +870,8 @@
   "bloxlink": "bloxlink",
   "archivio": "архив",
   "ammetti": "допустить",
-  "iscritti": "участники"
+  "iscritti": "участники",
+  "piattaforma": "платформа"
  },
  "descrizioni": {
   "admin-ai": "ИИ сервера (админ)",
@@ -2276,7 +2277,10 @@
   "admin-ticket bloxlink": "Задаёт или удаляет ключ Bloxlink сервера (для профиля Roblox в тикетах).",
   "admin-ticket archivio": "Канал, куда бот архивирует расшифровку каждого закрытого тикета.",
   "admin-torneo ammetti": "Вручную записать опоздавшего после закрытия записи.",
-  "admin-torneo iscritti": "Кто записан и готов ли античит."
+  "admin-torneo iscritti": "Кто записан и готов ли античит.",
+  "admin-torneo piattaforme": "Выбирает платформы, на которых можно играть в турнире.",
+  "admin-torneo regola": "Пишет правило проверок команды для игроков без античита.",
+  "admin-torneo piattaforma": "Исправляет платформу участника турнира."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Где появляется босс",
@@ -4800,7 +4804,20 @@
   "admin-torneo impostazioni:anticheat": "Да или нет: турнир требует iYokai AC (пусто = без изменений)",
   "admin-torneo ammetti:torneo": "Номер турнира",
   "admin-torneo ammetti:utente": "Кого допустить",
-  "admin-torneo iscritti:torneo": "Номер турнира"
+  "admin-torneo iscritti:torneo": "Номер турнира",
+  "admin-torneo piattaforme:torneo": "Номер турнира",
+  "admin-torneo regola:torneo": "Номер турнира",
+  "admin-torneo piattaforma:torneo": "Номер турнира",
+  "admin-torneo piattaforme:pc": "Разрешить игру с PC (с античитом)",
+  "admin-torneo piattaforme:playstation": "Разрешить игру с PlayStation",
+  "admin-torneo piattaforme:xbox": "Разрешить игру с Xbox",
+  "admin-torneo piattaforme:switch": "Разрешить игру с Switch",
+  "admin-torneo piattaforme:mobile": "Разрешить игру с телефона или планшета",
+  "admin-torneo regola:testo": "Например: скриншот в конце матча (пусто = убрать правило)",
+  "admin-torneo piattaforma:utente": "Участник",
+  "admin-torneo piattaforma:piattaforma": "Правильная платформа",
+  "admin-torneo ammetti:piattaforma": "Его платформа (если в турнире их несколько)",
+  "torneo iscriviti:piattaforma": "С какой платформы ты играешь (если в турнире их несколько)"
  },
  "menu": {
   "Apri ticket": "Открыть тикет",
@@ -5692,7 +5709,11 @@
   "orario": "время",
   "a_voce": "голосом",
   "inizio": "начало",
-  "anticheat": "античит"
+  "anticheat": "античит",
+  "piattaforma": "платформа",
+  "playstation": "playstation",
+  "xbox": "xbox",
+  "switch": "switch"
  },
  "scelte": {
   "inglese": "Английский",
@@ -6571,6 +6592,11 @@
   "Giveaway": "Розыгрыш",
   "Buongiorno": "Утро",
   "Dungeon": "Подземелье",
-  "Boss": "Босс"
+  "Boss": "Босс",
+  "pc": "PC",
+  "playstation": "PlayStation",
+  "xbox": "Xbox",
+  "switch": "Switch",
+  "mobile": "Мобильное"
  }
 }

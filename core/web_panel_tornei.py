@@ -20,6 +20,7 @@ from core import ac_varianti_logic as varianti_logic
 from core import iyokai_ac_servizio as servizio
 from core import iyokai_ac_logic as ac_logica
 from core import tornei_flusso_servizio as flusso
+from core import tornei_piattaforme_logic as piattaforme
 from core.iyokai_ac_logic import ErroreAC
 from core.repositories.tornei_repo import tornei_repo as repo
 
@@ -32,7 +33,9 @@ MAX_CANALI = 1000  # la pagina web non ha il tetto dei 25 dei menu di Discord, m
 ESITI_OK = {"ok_spazio": "pw_tornei_ok_spazio", "ok_tolto": "ac_spazio_tolto", "ok_regole": "pw_tornei_ok_regole",
             "ok_variante": "pw_tornei_ok_variante", "ok_variante_tolta": "ac_variante_tolta",
             "ok_staff": "pw_tornei_ok_staff", "ok_staff_tolto": "pw_tornei_ok_staff_tolto", "ok_documento": "pw_tornei_ok_documento", "ok_orari": "pw_tornei_ok_orari",
-            "ok_ammesso": "pw_tornei_ok_ammesso", "ok_ammesso_senza_dm": "pw_tornei_ok_ammesso_senza_dm"}
+            "ok_ammesso": "pw_tornei_ok_ammesso", "ok_ammesso_senza_dm": "pw_tornei_ok_ammesso_senza_dm",
+            "ok_piattaforme": "pw_tornei_ok_piattaforme", "ok_regola": "pw_tornei_ok_regola", "ok_regola_tolta": "pw_tornei_ok_regola_tolta",
+            "ok_piattaforma": "pw_tornei_ok_piattaforma", "ok_piattaforma_pc": "pw_tornei_ok_piattaforma_pc"}
 # Errori delle varianti: i testi dei comandi hanno segnaposto ({max}), qui servono frasi senza.
 ESITI_VARIANTI = {"ac_variante_non_valida": "ac_variante_non_valida", "ac_variante_inesistente": "ac_variante_inesistente",
                   "ac_troppe_varianti": "pw_tornei_err_troppe_varianti", "ac_durata_non_valida": "pw_tornei_err_durata",
@@ -40,7 +43,8 @@ ESITI_VARIANTI = {"ac_variante_non_valida": "ac_variante_non_valida", "ac_varian
 # D201: gli errori dell'ammissione a mano (testi senza segnaposto)
 ESITI_AMMISSIONE = {"ac_torneo_non_aperto": "ac_torneo_non_aperto", "ac_ammissione_senza_ac": "ac_ammissione_senza_ac", "ac_ammissione_escluso": "ac_ammissione_escluso",
                     "ac_gia_iscritto": "ac_gia_iscritto", "ac_torneo_pieno": "ac_torneo_pieno", "ac_torneo_sovrapposto": "pw_tornei_err_sovrapposto",
-                    "ac_non_staff": "ac_non_staff"}
+                    "ac_non_staff": "ac_non_staff", "ac_piattaforma_non_valida": "ac_piattaforma_non_valida", "ac_piattaforma_non_ammessa": "ac_piattaforma_non_ammessa",
+                    "ac_piattaforma_richiesta": "ac_piattaforma_richiesta", "ac_non_iscritto": "ac_non_iscritto"}
 ESITI_ERRORE = frozenset({
     "ac_spazio_endpoint", "ac_spazio_regione", "ac_spazio_bucket", "ac_spazio_credenziali", "ac_spazio_senza_cifratura",
     "ac_spazio_prova_fallita", "ac_spazio_oggetti_presenti", "ac_regola_non_valida", "ac_torneo_sconosciuto", "dati_non_validi",
@@ -73,7 +77,10 @@ def registra_rotte(app: web.Application, *, pagina, errore, server, scrittura, c
         tornei = await repo.tornei_server(guild.id, limite=MAX_TORNEI)
         varianti = {r["id"]: await servizio.elenco_varianti(r["id"], guild.id) for r in tornei}
         iscritti = {r["id"]: await flusso.stato_iscritti(r["id"], guild.id, MAX_ISCRITTI_PAGINA) for r in tornei if r["stato"] == "aperto"}  # D201: chi è iscritto e se l'AC è pronto
-        return pagina(request, "tornei.html", guild=guild, spazio_stato=await spazio.stato_spazio(guild.id), tornei=tornei, iscritti_torneo=iscritti,
+        for righe in iscritti.values():   # D202: i tipi di account collegati in chiaro per lo staff (solo i tipi)
+            for riga in righe:
+                riga["tipi_testo"] = ", ".join(piattaforme.ETICHETTE_ACCOUNT[x] for x in riga["tipi_account"])
+        return pagina(request, "tornei.html", guild=guild, piattaforme_etichette=list(piattaforme.ETICHETTE.items()), piattaforme_nomi=piattaforme.ETICHETTE, spazio_stato=await spazio.stato_spazio(guild.id), tornei=tornei, iscritti_torneo=iscritti,
                       varianti_torneo=varianti, tipi_documento=ac_logica.DOCUMENTI, esito_tornei=esito,
                       canali_staff=[(c.id, c.name) for c in sorted(guild.text_channels, key=lambda c: c.position)[:MAX_CANALI]])
 
@@ -130,9 +137,27 @@ def registra_rotte(app: web.Application, *, pagina, errore, server, scrittura, c
                     return vai(indietro + "ac_torneo_sconosciuto")
                 if not (utente.isascii() and utente.isdigit() and 15 <= len(utente) <= 20):
                     return vai(indietro + "ac_regola_non_valida")
-                esito = await servizio.ammetti_ritardatario(int(torneo), guild.id, int(utente), request[chiave_utente], e_staff=True)
+                esito = await servizio.ammetti_ritardatario(int(torneo), guild.id, int(utente), request[chiave_utente], e_staff=True,
+                                                            piattaforma=str(form.get("piattaforma", "")) or None)
                 consegnato = await flusso.avvisa_ammesso(bot, esito["torneo"], int(utente)) if bot is not None else False
                 return vai(indietro + ("ok_ammesso" if consegnato else "ok_ammesso_senza_dm"))
+            if azione in ("piattaforme", "regola", "piattaforma"):  # le stesse funzioni di `/admin-torneo piattaforme`, `regola`, `piattaforma` (D16, D202)
+                torneo = str(form.get("torneo", ""))
+                if not (torneo.isascii() and torneo.isdigit() and len(torneo) <= 18):
+                    return vai(indietro + "ac_torneo_sconosciuto")
+                if azione == "piattaforme":
+                    await servizio.imposta_piattaforme(int(torneo), guild.id, [str(v)[:20] for v in form.getall("piattaforma", [])[:10]])
+                    return vai(indietro + "ok_piattaforme")
+                if azione == "regola":
+                    testo = str(form.get("regola", ""))
+                    if len(testo) > 2000:
+                        return vai(indietro + "ac_regola_non_valida")
+                    return vai(indietro + ("ok_regola" if await servizio.imposta_regola_controlli(int(torneo), guild.id, testo) else "ok_regola_tolta"))
+                utente = str(form.get("utente", "")).strip()
+                if not (utente.isascii() and utente.isdigit() and 15 <= len(utente) <= 20):
+                    return vai(indietro + "ac_regola_non_valida")
+                esito = await servizio.correggi_piattaforma(int(torneo), guild.id, int(utente), str(form.get("piattaforma", ""))[:20], request[chiave_utente], e_staff=True)
+                return vai(indietro + ("ok_piattaforma_pc" if esito["nuova"] == "pc" and esito["vecchia"] != "pc" else "ok_piattaforma"))
             if azione == "orari":  # la stessa funzione di `/admin-torneo impostazioni` per inizio, fine e AC (D16, D197)
                 torneo = str(form.get("torneo", ""))
                 if not (torneo.isascii() and torneo.isdigit() and len(torneo) <= 18):

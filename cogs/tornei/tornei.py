@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import logging
+from typing import Literal
 
 import discord
 from discord import app_commands
@@ -24,6 +25,7 @@ from core import tornei_sessione_servizio as sessione_servizio
 from core import iyokai_ac_servizio as servizio
 from core import tornei_flusso_logic as flusso_logica
 from core import tornei_flusso_servizio as flusso
+from core import tornei_piattaforme_logic as piattaforme
 from core import tornei_punteggi_servizio as punteggi
 from core.bot_ready import attendi_bot_pronto
 from core.config import config
@@ -269,12 +271,21 @@ class TorneiCog(CogConGruppi, commands.Cog):
         await interaction.response.send_message(testo[:2000], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
     @comando_di_gruppo("torneo", nome="iscriviti", descrizione="Ti iscrivi a un torneo aperto.")
-    @app_commands.describe(torneo="Il numero del torneo (lo vedi nell'elenco)")
-    async def iscriviti(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9]) -> None:
+    @app_commands.describe(torneo="Il numero del torneo (lo vedi nell'elenco)", piattaforma="Da dove giochi (se il torneo ne ammette più di una)")
+    async def iscriviti(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9],
+                        piattaforma: Literal["pc", "playstation", "xbox", "switch", "mobile"] | None = None) -> None:
         try:
-            nuova = await servizio.iscrivi(torneo, interaction.guild.id, interaction.user.id)
+            nuova = await servizio.iscrivi(torneo, interaction.guild.id, interaction.user.id, piattaforma=piattaforma)
+            riga = await servizio.torneo_del_server(torneo, interaction.guild.id)
+            scelta = await repo.piattaforma_di(torneo, interaction.user.id) or "pc"
         except ErroreAC as e:
             return await self._errore(interaction, e)
+        if nuova and riga["ac_richiesto"] and not piattaforme.usa_anticheat(scelta):   # D202: senza AC, si dice chiaro e si ripete la regola dello staff se c'è
+            lingua = await lingua_interazione(interaction)
+            testo = t("ac_iscritto_senza_ac", lingua, piattaforma=piattaforme.ETICHETTE[scelta])
+            if riga["regola_controlli"]:
+                testo += "\n" + t("ac_regola_controlli", lingua, regola=riga["regola_controlli"])
+            return await interaction.response.send_message(testo[:1900], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
         await interaction.response.send_message(await testo_per(interaction, "ac_iscritto" if nuova else "ac_gia_iscritto"), ephemeral=True)
 
     @comando_di_gruppo("torneo", nome="ritirati", descrizione="Ti ritiri da un torneo.")
@@ -437,12 +448,13 @@ class TorneiCog(CogConGruppi, commands.Cog):
         await interaction.response.send_message(testo[:2000], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
     @comando_di_gruppo("admin-torneo", nome="ammetti", descrizione="Iscrive a mano un ritardatario dopo la chiusura delle iscrizioni.")
-    @app_commands.describe(torneo="Il numero del torneo", utente="La persona da ammettere")
-    async def ammetti(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9], utente: discord.Member) -> None:
+    @app_commands.describe(torneo="Il numero del torneo", utente="La persona da ammettere", piattaforma="La sua piattaforma (se il torneo ne ammette più di una)")
+    async def ammetti(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9], utente: discord.Member,
+                      piattaforma: Literal["pc", "playstation", "xbox", "switch", "mobile"] | None = None) -> None:
         await interaction.response.defer(ephemeral=True)  # c'è un messaggio privato da mandare
         try:
             esito = await servizio.ammetti_ritardatario(torneo, interaction.guild.id, utente.id, interaction.user.id,
-                                                        e_staff=interaction.user.guild_permissions.manage_guild)
+                                                        e_staff=interaction.user.guild_permissions.manage_guild, piattaforma=piattaforma)
         except ErroreAC as e:
             return await self._errore(interaction, e)
         lingua = await lingua_interazione(interaction)
@@ -461,13 +473,55 @@ class TorneiCog(CogConGruppi, commands.Cog):
             return await self._errore(interaction, e)
         lingua = await lingua_interazione(interaction)
         testo = [t("ac_iscritti_titolo", lingua, torneo=torneo)]
+        regola = (await repo.torneo(torneo))["regola_controlli"]
+        if regola:
+            testo.append(t("ac_regola_controlli", lingua, regola=regola))
         for r in righe:
-            stato = t("ac_iscritto_pronto" if r["ac_pronto"] else "ac_iscritto_non_pronto", lingua)
+            stato = t("ac_iscritto_senza_ac_staff", lingua, piattaforma=piattaforme.ETICHETTE[r["piattaforma"]]) if r["senza_ac"] \
+                else t("ac_iscritto_pronto" if r["ac_pronto"] else "ac_iscritto_non_pronto", lingua)
             ammesso = f" ({t('ac_iscritto_ammesso_da', lingua, staff=r['ammesso_da'])})" if r["ammesso_da"] else ""
-            testo.append(f"<@{r['user_id']}> · {stato}{ammesso}")
+            tipi = f" ({t('ac_iscritto_tipi_account', lingua, tipi=', '.join(piattaforme.ETICHETTE_ACCOUNT[x] for x in r['tipi_account']))})" if r["tipi_account"] else ""
+            testo.append(f"<@{r['user_id']}> · {stato}{ammesso}{tipi}")
         if len(testo) == 1:
             testo.append(t("ac_nessun_iscritto", lingua))
         await interaction.followup.send("\n".join(testo)[:1900], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
+
+    @comando_di_gruppo("admin-torneo", nome="piattaforme", descrizione="Sceglie da quali piattaforme si può giocare il torneo.")
+    @app_commands.describe(torneo="Il numero del torneo", pc="Ammetti chi gioca da PC (con l'anticheat)", playstation="Ammetti chi gioca da PlayStation",
+                           xbox="Ammetti chi gioca da Xbox", switch="Ammetti chi gioca da Switch", mobile="Ammetti chi gioca da telefono o tablet")
+    async def piattaforme_admin(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9], pc: bool = False,
+                                playstation: bool = False, xbox: bool = False, switch: bool = False, mobile: bool = False) -> None:
+        scelte = [nome for nome, valore in (("pc", pc), ("playstation", playstation), ("xbox", xbox), ("switch", switch), ("mobile", mobile)) if valore]
+        try:
+            elenco = await servizio.imposta_piattaforme(torneo, interaction.guild.id, scelte)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        await interaction.response.send_message(
+            await testo_per(interaction, "ac_piattaforme_impostate", torneo=torneo, elenco=", ".join(piattaforme.ETICHETTE[p] for p in elenco)), ephemeral=True)
+
+    @comando_di_gruppo("admin-torneo", nome="regola", descrizione="Scrive la regola dei controlli dello staff per chi gioca senza anticheat.")
+    @app_commands.describe(torneo="Il numero del torneo", testo="Per esempio: screen a fine partita (vuoto = toglie la regola)")
+    async def regola_controlli(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9],
+                               testo: app_commands.Range[str, 1, piattaforme.MAX_REGOLA_CONTROLLI] | None = None) -> None:
+        try:
+            pulito = await servizio.imposta_regola_controlli(torneo, interaction.guild.id, testo)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        await interaction.response.send_message(await testo_per(interaction, "ac_regola_impostata" if pulito else "ac_regola_tolta", torneo=torneo), ephemeral=True)
+
+    @comando_di_gruppo("admin-torneo", nome="piattaforma", descrizione="Corregge la piattaforma di una persona iscritta al torneo.")
+    @app_commands.describe(torneo="Il numero del torneo", utente="La persona iscritta", piattaforma="La piattaforma giusta")
+    async def correggi_piattaforma(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9], utente: discord.Member,
+                                   piattaforma: Literal["pc", "playstation", "xbox", "switch", "mobile"]) -> None:
+        try:
+            esito = await servizio.correggi_piattaforma(torneo, interaction.guild.id, utente.id, piattaforma, interaction.user.id,
+                                                        e_staff=interaction.user.guild_permissions.manage_guild)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        chiave = "ac_piattaforma_corretta_pc" if esito["nuova"] == "pc" and esito["vecchia"] != "pc" else "ac_piattaforma_corretta"
+        await interaction.response.send_message(
+            (await testo_per(interaction, chiave, utente=f"<@{utente.id}>", vecchia=piattaforme.ETICHETTE[esito["vecchia"]], nuova=piattaforme.ETICHETTE[esito["nuova"]]))[:1900],
+            ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
     @comando_di_gruppo("admin-torneo", nome="staff", descrizione="Imposta il canale dello staff del torneo per gli avvisi anti-cheat.")
     @app_commands.describe(torneo="Il numero del torneo", canale="Il canale (vuoto = toglie)")

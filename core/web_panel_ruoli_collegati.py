@@ -27,6 +27,8 @@ from core.i18n import t
 from core.oauth_crypto import OAuthEncryptionNotConfigured
 from core.web_panel_lingua import lingua_di
 from core.repositories.ruoli_collegati_connessioni_repo import ruoli_collegati_connessioni_repo
+from core.repositories.tornei_repo import tornei_repo
+from core import tornei_piattaforme_logic as piattaforme_tornei
 from core.repositories.ruoli_collegati_repo import ruoli_collegati_repo
 from core.repositories.ruoli_collegati_verifica_repo import CollegamentoVerifica, ruoli_collegati_verifica_repo
 from core.ruoli_collegati_verifica import corpo_unico
@@ -150,6 +152,7 @@ def registra_rotte(
         if rifiuto is not None:
             return rifiuto
         await ruoli_collegati_connessioni_repo.elimina(utente)
+        await tornei_repo.elimina_tipi_account(utente)   # D202: «Dimentica» toglie anche i tipi di account di gioco mostrati allo staff dei tornei
         return vai(base_url + "?esito=rc_connessioni_dimenticate")
 
     async def _controlli(request: web.Request, scopo: str):
@@ -221,6 +224,7 @@ def registra_rotte(
             return vai(base_url + "?esito=rc_non_riuscito")
         ha_twitch, ha_kick = logica.piattaforme_collegate(tipi)
         await ruoli_collegati_connessioni_repo.salva(utente, ha_twitch, ha_kick)
+        await tornei_repo.salva_tipi_account(utente, piattaforme_tornei.tipi_gioco(tipi))   # D202: solo i tipi di gioco, mai nomi, ID o token
         return vai(base_url + "?esito=rc_connessioni_ok")
 
     async def da_discord_verifica(request: web.Request) -> web.StreamResponse:
