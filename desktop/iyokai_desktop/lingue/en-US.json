@@ -638,5 +638,7 @@
   "err_ffmpeg_non_fidato": "The recording tool (ffmpeg) is not the one installed by iYokai: I won't start it.",
   "err_aggiornamento_non_da_elevati": "The app does not update during a tournament with the anti-cheat: try again after the tournament.",
   "err_installazione_non_sicura": "This iYokai installation is not safe for tournament mode. Reinstall iYokai with the official installer.",
-  "err_installatore_non_avviato": "The update did not start: Windows permission is needed to install it."
+  "err_installatore_non_avviato": "The update did not start: Windows permission is needed to install it.",
+  "err_rapporto_pulizia_non_inviato": "The cleanup is done, but the report did not reach the bot. I'll send it again later on my own.",
+  "err_riavvio_non_partito": "I can't restart the PC on my own: please restart it from Windows."
 }

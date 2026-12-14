@@ -13,15 +13,20 @@ from __future__ import annotations
 
 import time
 
-from .ac_avvio import ErroreAc
+from .ac_avvio import ErroreAc, ErroreRapportoPulizia
+from .servizio import ErroreServizio
+from .tornei_rapporti import Archivio
 
+RIMANDO_RAPPORTI_S = 30  # ogni quanto si riprova a mandare un rapporto di pulizia non arrivato
 RIAVVIO_FINESTRA_S = 600  # il riavvio forzato si chiede da T-5 fino a 10 minuti dopo: oltre, la sessione non vale e non si riavvia più nulla
 
 
 class Flusso:
     def __init__(self, ac, ora=time.time, gestiti=None, segna=None, seguiti=None, segna_seguiti=None, servizio_di=None, build_di=None,
-                 togli_build=None) -> None:
+                 togli_build=None, rapporti=None) -> None:
         self.ac = ac
+        self.rapporti = rapporti if rapporti is not None else Archivio()
+        self._ultimo_rimando = 0.0
         self._servizio_di = servizio_di or (lambda: None)
         self._build_di = build_di or (lambda torneo: [])    # le impronte dei pacchetti ricevuti (per cercare le copie)
         self._togli_build = togli_build or (lambda torneo: None)
@@ -59,7 +64,31 @@ class Flusso:
             if c["id"] not in self._gestiti and not any(x["tipo"] == "fine" and x["torneo"] == c["id"] for x in self.eventi):
                 nuovi.append({"tipo": "fine", "torneo": c["id"], "nome": c["nome"]})
         self.eventi.extend(nuovi)
+        self.rimanda_rapporti()
         return nuovi
+
+    def rimanda_rapporti(self) -> int:
+        """I rapporti di pulizia non arrivati si rimandano (al massimo uno ogni 30 secondi, anche dopo il riavvio). Ritorna quanti sono partiti. Non alza errori."""
+        adesso = self.adesso()
+        if adesso - self._ultimo_rimando < RIMANDO_RAPPORTI_S:
+            return 0
+        self._ultimo_rimando = adesso
+        inviati = 0
+        try:
+            pendenti = self.rapporti.pendenti()
+            servizio = self._servizio_di() if pendenti else None
+            for torneo, grezzo in pendenti.items():
+                try:
+                    servizio._chiama("POST", "/api/ac/pulizia", corpo={"torneo": torneo, "risposta": grezzo})
+                except ErroreServizio as e:
+                    if e.codice == "rete_non_raggiungibile" or e.stato >= 500 or e.stato == 0:
+                        break  # la rete non c'è: si riprova al prossimo giro
+                    # rifiutato dal bot (nonce scaduto, torneo chiuso...): non si rimanda all'infinito
+                self.rapporti.togli(torneo)
+                inviati += 1
+        except Exception:  # noqa: BLE001 - mai un errore dal giro del tick
+            pass
+        return inviati
 
     def _sessione(self, torneo: dict) -> list[dict]:
         """A ogni avvio del PC, con il driver già partito, la chiave del torneo si registra sul bot (D197: nasce a ogni torneo, mai fissa)."""
@@ -107,14 +136,27 @@ class Flusso:
     def conferma_fine(self, torneo: int) -> list[str]:
         """
         Il torneo è finito: pulizia totale dell'AC (`PULIZIA`) e riavvio del PC. Ritorna i passi fatti. Se la pulizia non va il riavvio non parte e
-        il torneo non si segna: la persona può riprovare.
+        il torneo non si segna: la persona può riprovare. Se la pulizia va ma il rapporto non arriva al bot, il rapporto si salva e si rimanda più tardi,
+        il torneo si chiude comunque (il servizio non c'è più, la pulizia non si rifà) e il riavvio parte; poi l'errore `rapporto_pulizia_non_inviato`.
         """
+        if torneo in self._gestiti:
+            return []
         fatti: list[str] = []
+        mancato: ErroreRapportoPulizia | None = None
         if self.ac.disponibile:
             pulisci = getattr(self.ac, "invia_pulizia", None)
             if pulisci is None:
                 raise ErroreAc("pulizia_non_disponibile")
-            esito = pulisci(self._servizio_di(), torneo, self._build_di(torneo))
+            esito = None
+            try:
+                esito = pulisci(self._servizio_di(), torneo, self._build_di(torneo))
+            except ErroreRapportoPulizia as e:
+                mancato, esito = e, e.esito
+                self.rapporti.salva(torneo, esito.firmato.grezzo)
+            except ErroreAc as e:
+                # il servizio non c'è più perché una prova di prima ha già fatto la pulizia: il torneo si chiude lo stesso
+                if not (e.codice == "servizio_non_raggiungibile" and torneo in self.rapporti.pendenti()):
+                    raise
             self.ultima_pulizia = dict(getattr(esito, "pulizia", None) or {}) or None
             self._togli_build(torneo)
             fatti.append("pulizia")
@@ -124,8 +166,11 @@ class Flusso:
         self._segna_seguiti(self.seguiti)
         self.eventi = [e for e in self.eventi if not (e["tipo"] == "fine" and e["torneo"] == torneo)]
         if self.ac.disponibile:
-            self.ac.riavvio_ora()
+            # dopo la PULIZIA il servizio è chiuso e la chiave del registro è tolta: il riavvio lo chiede il Desktop, non la pipe
+            (getattr(self.ac, "riavvio_finale", None) or self.ac.riavvio_ora)()
             fatti.append("riavvio")
+        if mancato is not None:
+            raise mancato
         return fatti
 
     def prendi_eventi(self) -> list[dict]:

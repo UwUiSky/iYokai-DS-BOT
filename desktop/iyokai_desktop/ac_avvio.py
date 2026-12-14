@@ -19,7 +19,7 @@ import sys
 import time
 
 from . import VERSIONE
-from .servizio import MAX_RAPPORTO_INVIO
+from .servizio import MAX_RAPPORTO_INVIO, ErroreServizio
 
 NOME_PIPE = r"\\.\pipe\iyokai-ac"
 MAX_RICHIESTA = 70 * 1024      # il servizio non legge oltre
@@ -51,6 +51,14 @@ class ErroreAc(Exception):
         self.codice = codice
 
 
+class ErroreRapportoPulizia(ErroreAc):
+    """La PULIZIA è riuscita (il servizio non c'è più) ma il rapporto firmato non è arrivato al bot: `esito` ha il rapporto da rimandare."""
+
+    def __init__(self, esito: "RisultatoPulizia") -> None:
+        super().__init__("rapporto_pulizia_non_inviato")
+        self.esito = esito
+
+
 class RisultatoPulizia:
     """
     `pulizia`: la sezione `pulizia` del servizio (`copie_trovate`, `file_rimossi`, `al_riavvio`, `riavvio_necessario`).
@@ -70,6 +78,26 @@ class RapportoFirmato:
 
 def e_windows(piattaforma: str | None = None) -> bool:
     return (piattaforma or sys.platform).startswith("win")
+
+
+ATTESA_RIAVVIO_FINALE_S = 30
+
+
+def riavvia_windows(esegui=None, percorso: str | None = None) -> None:
+    """`<System32>\\shutdown.exe /r /t 30 /c ...`: percorso assoluto, argomenti in lista, niente shell. Fuori da Windows non fa niente."""
+    if not sys.platform.startswith("win"):
+        return
+    import subprocess
+
+    from . import cartella_sicura
+
+    try:
+        exe = percorso or cartella_sicura.percorso_shutdown()
+        esito = (esegui or subprocess.run)([exe, "/r", "/t", str(ATTESA_RIAVVIO_FINALE_S), "/c", "iYokai"], capture_output=True, timeout=20, check=False)
+    except (OSError, subprocess.SubprocessError, ErroreAc):
+        raise ErroreAc("riavvio_non_partito") from None
+    if getattr(esito, "returncode", 0) != 0:
+        raise ErroreAc("riavvio_non_partito")
 
 
 class PipeWindows:
@@ -97,8 +125,9 @@ class PipeWindows:
 class ClientAc:
     """I comandi del servizio. Fuori da Windows ogni comando torna `None` e non apre niente."""
 
-    def __init__(self, pipe=None, piattaforma: str | None = None, ora=time.time) -> None:
+    def __init__(self, pipe=None, piattaforma: str | None = None, ora=time.time, riavvia_pc=None) -> None:
         self.disponibile = e_windows(piattaforma)
+        self._riavvia_pc = riavvia_pc or riavvia_windows
         self._pipe = pipe if pipe is not None else PipeWindows()
         self._ora = ora
         self._copertura: dict | None = None
@@ -360,8 +389,21 @@ class ClientAc:
             raise ErroreAc("richiesta_non_valida")
         esito = self.pulizia(servizio.ac_nonce(), sha_build)
         if esito is not None and esito.firmato is not None:
-            servizio._chiama("POST", "/api/ac/pulizia", corpo={"torneo": torneo, "risposta": esito.firmato.grezzo})
+            try:
+                servizio._chiama("POST", "/api/ac/pulizia", corpo={"torneo": torneo, "risposta": esito.firmato.grezzo})
+            except ErroreServizio:  # il servizio AC non c'è più: il rapporto non si rifà, chi chiama lo salva e lo rimanda
+                raise ErroreRapportoPulizia(esito) from None
         return esito
+
+    def riavvio_finale(self) -> dict | None:
+        """
+        Dopo la PULIZIA il servizio è chiuso e la chiave del registro è tolta: il riavvio non passa più dalla pipe (D197). Lo chiede il Desktop
+        (elevato) con `shutdown.exe` col percorso assoluto di System32, senza forzare i programmi: 30 secondi, poi Windows riavvia.
+        """
+        if not self.disponibile:
+            return None
+        self._riavvia_pc()
+        return {"riavvio": "ok"}
 
     # ---------------------------------------------------------------- pulsante e avviso
     def stato_pulsante(self) -> str:

@@ -5,7 +5,7 @@ Le cartelle di lavoro del programma ELEVATO (modalità torneo, D197): pacchetto 
 `%ProgramData%\\iYokai\\AC\\...`, create con una DACL esplicita (solo SYSTEM e Administrators, controllo completo, niente ereditarietà), mai nel
 %TEMP% dell'utente, che qualsiasi suo programma può scrivere. Ogni cartella (anche quelle già esistenti, anche i livelli sopra) si rilegge e si
 controlla: proprietario SYSTEM o Administrators, DACL protetta e con soli quei due SID; se non torna ci si ferma (`cartella_non_sicura`). Anche il
-percorso di PowerShell si chiede a Windows (System32 vero), non al PATH. Fuori da Windows non fa niente.
+percorso di PowerShell e di shutdown.exe si chiede a Windows (System32 vero), non al PATH. Fuori da Windows non fa niente.
 Funzioni coperte: SPEC D.20 (TR1, #179, D197)
 Dipende da: ac_avvio.py (ErroreAc, importato al momento: ac_avvio importa aggiornamenti, che importa questo modulo)
 """
@@ -165,6 +165,22 @@ def percorso_powershell(api=None) -> str:
     """`<System32 vero>\\WindowsPowerShell\\v1.0\\powershell.exe`: lo dà Windows (GetSystemDirectoryW), non il PATH né una variabile d'ambiente."""
     api = api or ApiWindows()
     return str(api.system32() / "WindowsPowerShell" / "v1.0" / "powershell.exe")
+
+
+def percorso_shutdown(api=None) -> str:
+    """`<System32 vero>\\shutdown.exe`, chiesto a Windows (GetSystemDirectoryW): il programma elevato non lancia mai un nome nudo."""
+    api = api or ApiWindows()
+    return str(api.system32() / "shutdown.exe")
+
+
+def cartella_dati(nome: str, api=None) -> Path:
+    """`<radice AC>\\<nome>`: una cartella fissa per dati del programma elevato (solo SYSTEM e Administrators), controllata a ogni uso."""
+    if not re.fullmatch(r"[a-z]{3,20}", nome):
+        raise _errore()
+    api = api or ApiWindows()
+    cartella = radice_ac(api) / nome
+    _assicura(api, cartella)
+    return cartella
 
 
 def powershell_sicuro() -> str:

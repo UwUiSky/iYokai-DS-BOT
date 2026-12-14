@@ -22,7 +22,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 
 from . import cartella_sicura, clip, tornei_sessione, moduli as _moduli, tornei_elevazione, tornei_pacchetto, tornei_punteggio, tornei_registrazione
-from .ac_avvio import ClientAc
+from .ac_avvio import ClientAc, ErroreRapportoPulizia
 from .clip import ErroreClip
 from .moduli import DURATE_S, ErroreModulo, GestoreModuli
 from .impostazioni import ErroreImpostazioni
@@ -670,7 +670,12 @@ class Tornei:
         """Dopo il popup «Il torneo è finito»: pulizia dell'AC e riavvio. Il modulo AC si spegne: non serve più."""
         self.sessione_chiudi(torneo)  # prima della pulizia: ultimo pezzo, caricamento e chiusura; se non riesce si riprende dopo il riavvio
         cartella_sicura.togli_cartelle_di_lavoro()  # pacchetto e copia di ffmpeg: via a fine torneo, comunque vada
-        passi = self.flusso.conferma_fine(torneo)
+        try:
+            passi = self.flusso.conferma_fine(torneo)
+        except ErroreRapportoPulizia:  # pulizia fatta, rapporto da rimandare: il torneo è chiuso e il modulo si spegne comunque
+            if self.moduli.acceso("anticheat"):
+                self.spegni("anticheat")
+            raise
         if self.moduli.acceso("anticheat"):
             self.spegni("anticheat")
         return passi
