@@ -38,6 +38,9 @@ quello che è verificabile senza — i controlli di guardia, il
 routing verso il worker giusto (con bot finti), la logica pura. Il
 resto va verificato una volta distribuito, con le credenziali vere.
 
+Radio con la voce di Yokai (SPEC §14.19 passo 5): sul nodo locale, con voce accesa e interruttore `radio`, la coda della
+radio riceve prima di ogni brano un clip «Ora in onda» e ogni 4 brani una sigla (file in cache, core/voce_radio.py).
+
 Funzioni coperte: SPEC §9 (catalogo MUS, #126), tra cui la coda: /music coda; MUS-043 (/music coda mostra file:)
 (cerca, salta, pulisci), coda equa (impostazione) e mescola fisso.
 """
@@ -66,6 +69,7 @@ from discord.ext import commands
 from core import music_sources as fonti_musicali
 from core.command_groups import CogConGruppi, comando_di_gruppo, SOTTOGRUPPI
 from core.config import config
+from core.voce_radio import RadioVoce, voce_della_radio
 from core.database import db
 from core.i18n import lingua_interazione, lingua_risposta, t, t as testo_tradotto, testo_guild, testo_per
 from core.main_radio_logic import (
@@ -1898,6 +1902,34 @@ class MusicCog(CogConGruppi, commands.Cog):
         nodo = gestore.node_for(MAIN_KEY)
         return (nodo, None) if nodo is not None else (None, t(MSG_NESSUN_NODO, lingua))
 
+    async def _voce_della_radio(self, guild: discord.Guild, nodo) -> RadioVoce | None:
+        """La voce della radio (§14.19), solo sul nodo locale: i clip sono file di questa macchina."""
+        gestore: MusicNodeManager | None = getattr(self.bot, "music_nodes", None)
+        if gestore is None or nodo is None or nodo is not gestore.locale_di(MAIN_KEY):
+            return None
+        try:
+            return await voce_della_radio(
+                guild.id, config.MAIN_RADIO_LOCAL_FOLDER, config.LAVALINK_LOCAL_ROOT or config.MAIN_RADIO_LOCAL_FOLDER,
+                await lingua_risposta(guild.id, pubblica=True),
+            )
+        except Exception:  # noqa: BLE001 - la voce è un di più: la radio parte lo stesso
+            logger.warning("Voce della radio non preparata (%s).", guild.id, exc_info=True)
+            return None
+
+    async def _clip_della_radio(self, voce: RadioVoce, nodo, numero: int, titolo: str) -> list[wavelink.Playable]:
+        """I clip da mettere prima del brano, già risolti dal nodo locale e segnati come voce; un errore = nessun clip."""
+        try:
+            clip = []
+            for identificatore in await voce.identificatori_prima_di(numero, titolo):
+                traccia = await self._resolve_radio_track(identificatore, nodo)
+                if traccia is not None:
+                    traccia.extras = {"voce_radio": True}
+                    clip.append(traccia)
+            return clip
+        except Exception:  # noqa: BLE001
+            logger.warning("Clip della radio non messi in coda.", exc_info=True)
+            return []
+
     async def _resolve_radio_track(
         self, identifier: str, nodo: wavelink.Node | None = None
     ) -> wavelink.Playable | None:
@@ -2184,12 +2216,18 @@ class MusicCog(CogConGruppi, commands.Cog):
         player.queue.mode = wavelink.QueueMode.loop_all
         await player.play(traccia_corrente, start=posizione.elapsed_ms_in_track)
 
+        voce = await self._voce_della_radio(guild, nodo)  # §14.19: sigle e annunci di Yokai, solo se il server li vuole
         indice = posizione.track_index
-        for _ in range(1, len(tracce_db)):
+        for numero in range(1, len(tracce_db)):
             indice = next_track_index(indice, len(tracce_db))
             traccia_futura = await self._resolve_radio_track(tracce_db[indice].identifier, nodo)
             if traccia_futura is not None:
+                if voce is not None:
+                    for clip in await self._clip_della_radio(voce, nodo, numero, tracce_db[indice].label):
+                        await player.queue.put_wait(clip)
                 await player.queue.put_wait(traccia_futura)
+        if voce is not None and voce.rimasti:
+            self.avvia_in_background(voce.completa())
 
         return testo_tradotto(
             "music_player_radio_avviata", lingua,

@@ -9787,5 +9787,10 @@
   "pw_rmenu_img_salva": "이미지 올리기",
   "pw_img_troppo_grande": "이미지가 너무 큽니다. 최대 8 MB입니다.",
   "pw_img_tipo_non_ammesso": "허용되지 않는 이미지입니다. PNG, JPEG, WebP, GIF만 가능합니다(이름이 아니라 내용을 확인합니다).",
-  "pw_img_troppi_pixel": "이미지의 픽셀이 너무 많습니다. 최대 1,600만입니다."
+  "pw_img_troppi_pixel": "이미지의 픽셀이 너무 많습니다. 최대 1,600만입니다.",
+  "voce_ev_nome_ticket": "티켓 인사와 답변",
+  "voce_ev_nome_radio": "라디오",
+  "voce_radio_sigla_1": "iYokai 라디오입니다. 계속 함께해요.",
+  "voce_radio_sigla_2": "여기는 정령들의 목소리, iYokai 라디오입니다. 가지 마세요.",
+  "voce_radio_ora_in_onda": "지금 나오는 곡은 {titolo}입니다."
 }

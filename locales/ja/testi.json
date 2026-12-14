@@ -9787,5 +9787,10 @@
   "pw_rmenu_img_salva": "画像をアップロード",
   "pw_img_troppo_grande": "画像が大きすぎます。最大 8 MB です。",
   "pw_img_tipo_non_ammesso": "使えない画像です。PNG、JPEG、WebP、GIF のみ（名前ではなく中身を確認します）。",
-  "pw_img_troppi_pixel": "画像のピクセル数が多すぎます。最大 1600 万です。"
+  "pw_img_troppi_pixel": "画像のピクセル数が多すぎます。最大 1600 万です。",
+  "voce_ev_nome_ticket": "チケットのあいさつと返信",
+  "voce_ev_nome_radio": "ラジオ",
+  "voce_radio_sigla_1": "iYokai ラジオです。そのままお聞きください。",
+  "voce_radio_sigla_2": "こちらは iYokai ラジオ、精霊たちの声です。どこにも行かないでね。",
+  "voce_radio_ora_in_onda": "ただいまの曲は、{titolo}。"
 }

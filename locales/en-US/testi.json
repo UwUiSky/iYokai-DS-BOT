@@ -9787,5 +9787,10 @@
   "pw_rmenu_img_salva": "Upload the image",
   "pw_img_troppo_grande": "The image is too big: 8 MB at most.",
   "pw_img_tipo_non_ammesso": "The file is not an allowed image: only PNG, JPEG, WebP or GIF (the content is checked, not the name).",
-  "pw_img_troppi_pixel": "The image has too many pixels: 16 million at most."
+  "pw_img_troppi_pixel": "The image has too many pixels: 16 million at most.",
+  "voce_ev_nome_ticket": "ticket greeting and replies",
+  "voce_ev_nome_radio": "the radio",
+  "voce_radio_sigla_1": "You are tuned to iYokai Radio. Stay with me.",
+  "voce_radio_sigla_2": "This is iYokai Radio, the voice of the spirits. Don't go away.",
+  "voce_radio_ora_in_onda": "Now playing: {titolo}."
 }

@@ -9787,5 +9787,10 @@
   "pw_rmenu_img_salva": "上传图片",
   "pw_img_troppo_grande": "图片太大：最大 8 MB。",
   "pw_img_tipo_non_ammesso": "这不是允许的图片：只接受 PNG、JPEG、WebP 或 GIF（检查的是内容，不是文件名）。",
-  "pw_img_troppi_pixel": "图片像素太多：最多 1600 万。"
+  "pw_img_troppi_pixel": "图片像素太多：最多 1600 万。",
+  "voce_ev_nome_ticket": "工单问候与回复",
+  "voce_ev_nome_radio": "电台",
+  "voce_radio_sigla_1": "这里是 iYokai 电台,请继续收听。",
+  "voce_radio_sigla_2": "这里是 iYokai 电台,精灵的声音,不要走开。",
+  "voce_radio_ora_in_onda": "正在播放:{titolo}。"
 }

@@ -64,8 +64,18 @@ async def test_saluto_spento_senza_motore_non_scrive_niente_nel_ticket(repo, mon
     parla.assert_not_awaited()
 
 
+async def test_saluto_spento_con_voce_accesa_ma_interruttore_ticket_spento(repo, monkeypatch):
+    await repo.imposta(G, attiva=True)
+    imposta_servizio_voce(ServizioVoce(MotoreFinto(), None))
+    parla = AsyncMock(return_value=True)
+    monkeypatch.setattr(voce, "parla", parla)
+    assert await _cog(parla).saluto_ticket(fake_text_channel(), G, MagicMock(display_name="Giulia")) is False
+    parla.assert_not_awaited()
+
+
 async def test_saluto_con_voce_accesa_parla_con_tono_scherzoso(repo, monkeypatch):
     await repo.imposta(G, attiva=True, tono="piccante")
+    await repo.imposta_evento(G, "ticket", True)
     imposta_servizio_voce(ServizioVoce(MotoreFinto(), None))
     parla = AsyncMock(return_value=True)
     monkeypatch.setattr(voce, "parla", parla)
@@ -78,6 +88,66 @@ async def test_saluto_con_voce_accesa_parla_con_tono_scherzoso(repo, monkeypatch
 
 async def test_errore_del_saluto_non_ferma_il_ticket(repo, monkeypatch):
     await repo.imposta(G, attiva=True)
+    await repo.imposta_evento(G, "ticket", True)
     imposta_servizio_voce(ServizioVoce(MotoreFinto(), None))
     monkeypatch.setattr(voce, "parla", AsyncMock(side_effect=RuntimeError("no")))
     assert await _cog(None).saluto_ticket(fake_text_channel(), G, MagicMock(display_name="Giulia")) is False
+
+
+# ------------------------------------------------------------ sollecito e risposte standard in voce
+async def _pronta(repo, monkeypatch, guild=G, risultato=True):
+    await repo.imposta(guild, attiva=True, tono="provocante")
+    await repo.imposta_evento(guild, "ticket", True)
+    imposta_servizio_voce(ServizioVoce(MotoreFinto(), None))
+    parla = AsyncMock(return_value=risultato)
+    monkeypatch.setattr(voce, "parla", parla)
+    return parla
+
+
+async def test_vocale_ticket_senza_interruttore_non_parla(repo, monkeypatch):
+    await repo.imposta(G + 1, attiva=True)
+    imposta_servizio_voce(ServizioVoce(MotoreFinto(), None))
+    parla = AsyncMock(return_value=True)
+    monkeypatch.setattr(voce, "parla", parla)
+    assert await _cog(parla).vocale_ticket(fake_text_channel(), G + 1, "Di cosa hai bisogno?") is False
+    parla.assert_not_awaited()
+
+
+async def test_vocale_ticket_parla_solo_voce_fisso_e_tono_scherzoso(repo, monkeypatch):
+    parla = await _pronta(repo, monkeypatch, G + 2)
+    canale = fake_text_channel()
+    assert await _cog(parla).vocale_ticket(canale, G + 2, "<@5> nessuno dello staff ha ancora risposto. Di cosa hai bisogno?") is True
+    args, kw = parla.call_args
+    assert args[2] == "nessuno dello staff ha ancora risposto. Di cosa hai bisogno?" and args[3] == "PUBLIC"
+    assert kw["solo_voce"] is True and kw["fisso"] is True and kw["tono"] == TONO_TICKET and kw["guild_id"] == G + 2
+
+
+async def test_vocale_ticket_senza_testo_da_dire_o_lingua_senza_voce_resta_in_silenzio(repo, monkeypatch):
+    parla = await _pronta(repo, monkeypatch, G + 3)
+    assert await _cog(parla).vocale_ticket(fake_text_channel(), G + 3, "<@5> https://x.it") is False
+    # una lingua che il motore non sa dire: niente voce (mai una voce nella lingua sbagliata)
+    assert await _cog(parla).vocale_ticket(fake_text_channel(), G + 3, "日本語のテキストです。お手伝いしましょうか。") is False
+    parla.assert_not_awaited()
+
+
+async def test_errore_del_vocale_ticket_non_ferma_il_ticket(repo, monkeypatch):
+    await _pronta(repo, monkeypatch, G + 4)
+    monkeypatch.setattr(voce, "parla", AsyncMock(side_effect=RuntimeError("no")))
+    assert await _cog(None).vocale_ticket(fake_text_channel(), G + 4, "Di cosa hai bisogno?") is False
+
+
+async def test_parla_solo_voce_senza_motore_non_manda_nessun_testo():
+    canale = fake_text_channel()
+    imposta_servizio_voce(ServizioVoce(None, None))
+    try:
+        assert await voce.parla(MagicMock(), canale, "Di cosa hai bisogno?", "PUBLIC", guild_id=None, solo_voce=True) is False
+    finally:
+        imposta_servizio_voce(None)
+    canale.send.assert_not_awaited()
+
+
+async def test_migrazione_accende_il_ticket_a_chi_aveva_la_voce(clean_db):
+    await clean_db.execute("INSERT INTO ai_voce_config (guild_id, attiva) VALUES ($1, true), ($2, false)", G + 5, G + 6)
+    await clean_db.execute(open("core/migrations/1085_ai_voce_ticket.sql", encoding="utf-8").read())
+    assert (await clean_db.fetchval("SELECT eventi FROM ai_voce_config WHERE guild_id=$1", G + 5)) == ["ticket"]
+    assert (await clean_db.fetchval("SELECT eventi FROM ai_voce_config WHERE guild_id=$1", G + 6)) == []

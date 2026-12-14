@@ -3,7 +3,7 @@ cogs/ai/voce.py
 ===============
 La voce di Yokai: veri messaggi vocali di Discord scritti dal bot, con sotto «Trascrivi» e «Nella mia lingua»
 (vedono la risposta solo chi preme, nella lingua del loro client); `/admin-ai voce imposta|parla`, `/ai parla`,
-saluti a voce nei canali scelti, saluto vocale all'apertura di un ticket. Il menu «Trascrivi vocale» sui vocali delle persone sta nell'app (cogs/user_app/voce_app.py). Senza motore vocale il bot manda
+saluti a voce nei canali scelti, voce nei ticket (saluto all'apertura, sollecito e risposte standard; interruttore `ticket`). La voce nella radio dei canali vocali sta in core/voce_radio.py (interruttore `radio`). Il menu «Trascrivi vocale» sui vocali delle persone sta nell'app (cogs/user_app/voce_app.py). Senza motore vocale il bot manda
 solo il testo. Il motore si accende da `.env` (VOCE_MODELLO_DIR).
 Funzioni coperte: SPEC §14.19, §25.102, §25.103, §25.104, §25.105, ticket (AI-R-109..112, D22)
 """
@@ -39,6 +39,7 @@ from core.repositories.ai_voce_repo import ai_voce_repo
 from core.trascrizione import trascrittore, vocale_accettabile
 from core.voice_client import servizio_voce
 from core.voice_profile import TONI, profilo, tono_consentito
+from core import voice_text_logic as voice_text
 from core.voice_text_logic import taglia_alla_frase
 from core.voice_ticket_logic import TONO_TICKET, frase_apertura
 from core.ui_base import BaseView
@@ -54,6 +55,7 @@ MAX_AL_GIORNO = 20
 NOMI_EVENTI = {
     "saluti": "Saluti", "benvenuto": "Benvenuto", "compleanno": "Compleanni", "livello": "Livelli",
     "giveaway": "Giveaway", "promemoria": "Promemoria", "buongiorno": "Buongiorno", "dungeon": "Dungeon", "boss": "Boss",
+    "ticket": "Ticket", "radio": "Radio",
 }
 SCELTE_EVENTI = [app_commands.Choice(name=n, value=v) for v, n in NOMI_EVENTI.items()]
 SPENTA = "ai_voce_spenta"  # chiave del testo: si traduce al momento dell'uso
@@ -131,9 +133,10 @@ def lingua_del_client(interaction: discord.Interaction) -> str:
 async def parla(
     bot: commands.Bot, canale: discord.abc.Messageable, testo: str, contesto: str, *, guild_id: int | None, chi: discord.abc.User | None = None,
     nomi: dict[int, str] | None = None, fisso: bool = False, risposta_a: int | None = None, tono: str | None = None,
-    lingua: str | None = None,
+    lingua: str | None = None, solo_voce: bool = False,
 ) -> bool:
-    """Manda un vocale nel canale (con i bottoni sotto); se la voce non c'è manda il solo testo. True se è partito un vocale."""
+    """Manda un vocale nel canale (con i bottoni sotto); se la voce non c'è manda il solo testo. True se è partito un vocale.
+    Con `solo_voce` il testo è già nel canale: se il vocale non parte non si manda niente."""
     cfg = await ai_voce_repo.config(guild_id) if guild_id else None
     tono = tono or (cfg.tono if cfg else "scherzosa")
     # `piccante` solo in un canale NSFW e sul bot NSFW: altrimenti si ferma a `provocante`
@@ -141,7 +144,8 @@ async def parla(
     lingua = lingua or riconosci_lingua(testo)
     voce = await servizio_voce().genera(testo, profilo(contesto, tono, nsfw), nomi=nomi, fisso=fisso, lingua=lingua, tono=tono_consentito(tono, nsfw))
     if voce is None:
-        await canale.send(taglia(testo, 1900), allowed_mentions=NESSUNA_MENZIONE)
+        if not solo_voce:
+            await canale.send(taglia(testo, 1900), allowed_mentions=NESSUNA_MENZIONE)
         return False
     lingua_ui = await lingua_risposta(guild_id, pubblica=True)  # lo leggono tutti nel canale
     try:
@@ -153,11 +157,13 @@ async def parla(
             allowed_mentions=NESSUNA_MENZIONE,
         )
     except VocaleTroppoGrande:
-        await canale.send(taglia(testo, 1900), allowed_mentions=NESSUNA_MENZIONE)
+        if not solo_voce:
+            await canale.send(taglia(testo, 1900), allowed_mentions=NESSUNA_MENZIONE)
         return False
     except discord.HTTPException:
         logger.warning("Vocale non inviato.", exc_info=True)
-        await canale.send(taglia(testo, 1900), allowed_mentions=NESSUNA_MENZIONE)
+        if not solo_voce:
+            await canale.send(taglia(testo, 1900), allowed_mentions=NESSUNA_MENZIONE)
         return False
     await ai_voce_repo.salva_vocale(sotto.id, guild_id, canale.id, voce.testo, lingua)
     return True
@@ -403,17 +409,33 @@ class AiVoceCog(CogConGruppi, commands.Cog):
             fatto = "invites_escluso_fatto"
         await interaction.followup.send(await testo_per(interaction, fatto if partito else SPENTA), ephemeral=True)
 
-    # ---------------------------------------------------------------- saluto nei ticket
+    # ---------------------------------------------------------------- voce nei ticket
     async def saluto_ticket(self, canale: discord.abc.Messageable, guild_id: int, utente: discord.abc.User) -> bool:
-        """Vocale di benvenuto all'apertura di un ticket: solo con la voce accesa nel server e il motore attivo
-        (senza motore non si aggiunge niente al ticket). Tono scherzoso; il testo sta sotto, nei bottoni."""
+        """Vocale di benvenuto all'apertura di un ticket: solo con la voce accesa, l'interruttore `ticket` acceso e il
+        motore attivo (senza motore non si aggiunge niente al ticket). Tono scherzoso; il testo sta sotto, nei bottoni."""
         try:
-            if not servizio_voce().attivo or not (await ai_voce_repo.config(guild_id)).attiva:
+            if not servizio_voce().attivo or not (await ai_voce_repo.config(guild_id)).evento_acceso("ticket"):
                 return False
             frase, fissa = frase_apertura(getattr(utente, "display_name", None))
             return await parla(self.bot, canale, frase, "WELCOME", guild_id=guild_id, fisso=fissa, tono=TONO_TICKET)
         except Exception:  # noqa: BLE001 - un saluto non ferma mai un ticket
             logger.warning("Saluto vocale del ticket non inviato.", exc_info=True)
+            return False
+
+    async def vocale_ticket(self, canale: discord.abc.Messageable, guild_id: int, testo: str) -> bool:
+        """Il sollecito o la risposta standard già scritti nel ticket, detti anche a voce (il testo resta sopra, i bottoni
+        sotto). Stessi interruttori del saluto. Nella lingua del testo: se il motore non la sa dire resta il solo testo."""
+        try:
+            if not servizio_voce().attivo or not (await ai_voce_repo.config(guild_id)).evento_acceso("ticket"):
+                return False
+            da_dire = voice_text.prepara(testo)
+            lingua = riconosci_lingua(testo, "")  # senza indizi sulla lingua meglio il silenzio di una voce sbagliata
+            if not da_dire or not servizio_voce().sa_fare(lingua):
+                return False
+            return await parla(self.bot, canale, da_dire, "PUBLIC", guild_id=guild_id, fisso=True, tono=TONO_TICKET,
+                               lingua=lingua, solo_voce=True)
+        except Exception:  # noqa: BLE001 - la voce è un di più: il ticket va avanti
+            logger.warning("Vocale del ticket non inviato.", exc_info=True)
             return False
 
     # ---------------------------------------------------------------- eventi della vita del server

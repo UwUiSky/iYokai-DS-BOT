@@ -9787,5 +9787,10 @@
   "pw_rmenu_img_salva": "Carica l'immagine",
   "pw_img_troppo_grande": "L'immagine pesa troppo: al massimo 8 MB.",
   "pw_img_tipo_non_ammesso": "Il file non è un'immagine ammessa: solo PNG, JPEG, WebP o GIF (si guarda il contenuto, non il nome).",
-  "pw_img_troppi_pixel": "L'immagine ha troppi pixel: al massimo 16 milioni."
+  "pw_img_troppi_pixel": "L'immagine ha troppi pixel: al massimo 16 milioni.",
+  "voce_ev_nome_ticket": "saluto e risposte dei ticket",
+  "voce_ev_nome_radio": "la radio",
+  "voce_radio_sigla_1": "Sei su iYokai Radio. Resta con me.",
+  "voce_radio_sigla_2": "Qui iYokai Radio, la voce degli spiriti. Non andare via.",
+  "voce_radio_ora_in_onda": "Ora in onda: {titolo}."
 }

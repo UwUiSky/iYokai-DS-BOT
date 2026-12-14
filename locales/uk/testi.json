@@ -9787,5 +9787,10 @@
   "pw_rmenu_img_salva": "Завантажити зображення",
   "pw_img_troppo_grande": "Зображення завелике: не більше 8 МБ.",
   "pw_img_tipo_non_ammesso": "Файл не є дозволеним зображенням: лише PNG, JPEG, WebP або GIF (перевіряється вміст, а не назва).",
-  "pw_img_troppi_pixel": "У зображенні забагато пікселів: не більше 16 мільйонів."
+  "pw_img_troppi_pixel": "У зображенні забагато пікселів: не більше 16 мільйонів.",
+  "voce_ev_nome_ticket": "привітання та відповіді в тікетах",
+  "voce_ev_nome_radio": "радіо",
+  "voce_radio_sigla_1": "Ви слухаєте iYokai Radio. Залишайтеся зі мною.",
+  "voce_radio_sigla_2": "Це iYokai Radio, голос духів. Не йдіть.",
+  "voce_radio_ora_in_onda": "Зараз в ефірі: {titolo}."
 }
