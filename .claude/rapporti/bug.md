@@ -428,3 +428,14 @@
 - BASSA plausibile · tornei_flusso_servizio.py:57 · reclama_controllo_consenso prima delle esclusioni: un'eccezione a metà lascia il torneo «controllato» con esclusioni mancanti.
 - BASSA plausibile · ac_controllo.causa_impronta «altro_torneo»: giocatore in due tornei con l'AC insieme (un solo servizio installato) = manomissione certa.
 - A posto: catena e ordine dei pezzi (UPDATE condizionato), sessione di un altro (stessa 404), token del deposito con azione, nonce monouso, salva_pulizia una volta, data_registry con tutte le tabelle nuove, SQL parametrico, giro _coda con try.
+## Caccia AC lato PC (14/12/2026, main 4b5019f1, ramo caccia/ac-pc 96df15a4)
+- ALTA conf. cartella_sicura.py:182 `_DIRITTI` con valori sbagliati (DC=0x8 invece di 0x2, LC, CC, RP, WP, SW scambiati): `(A;;DC;;;BU)` (utenti creano file nella cartella del programma elevato) passa come sicura; `CCSWLORC` (sola lettura) bloccata. test_cartella_del_programma_*.
+- ALTA conf. iyokai-desktop.iss TogliVecchiaInstallazionePerUtente: setup admin fa Exec di {localappdata}\Programs\iYokai Desktop\unins000.exe (scrivibile dall'utente) + DelTree lì. test_l_installatore_da_amministratore_*.
+- ALTA conf. tornei_flusso.py:118-136 RIAVVIO ora dopo PULIZIA: servizio chiuso (endRequested) e TorneoAperto cancellato -> riavvio finale mai. test_dopo_la_pulizia_il_riavvio_finale_parte.
+- MEDIA conf. tornei_flusso.py:118 POST del rapporto fallita dopo PULIZIA riuscita: rapporto perso e torneo mai chiuso (servizio sparito). test_fine_torneo_si_chiude_anche_se_*.
+- MEDIA conf. driver/iommu.c:153-154 AMD legge 0x2000/0x2008 (buffer comandi) come registro eventi (0x2010/0x2018): eventi_amd_mossi falso. test_amd_legge_il_registro_eventi_*.
+- ALTA plaus. Desktop elevato fa rmtree/unlink/scrittura ffmpeg per percorso nella cartella clip dell'utente (tornei_sessione.py:151,158,175,205,232,239): giunzione/symlink OM -> cancellazione arbitraria da admin.
+- MEDIA plaus. cartella_sicura.py `_assicura`/`togli_cartelle_di_lavoro`: controlli per percorso, nessun controllo reparse su %ProgramData%\iYokai creato prima dall'utente (giunzione cambiabile dopo il controllo); rmtree elevato.
+- MEDIA plaus. aggiornamenti.py:152,181 installatore verificato in %TEMP% poi `runas` per percorso: scambiabile tra verifica e lancio.
+- BASSA plaus. avvio.c:121-126 AVVIO chiudi+apri azzera RiavvioRinvii (rinvio illimitato); `shutdown /a` annulla anche il forzato. pulizia.c:415 IyacDriverFerma con i fili Input/DMA ancora vivi. tornei_elevazione.py:72 `tasklist` nudo da elevati.
+- A posto: parsing PULIZIA/SESSIONE/DOMANDA/RIAVVIO rimanda, IyacPulPeH, IyacAinConvalida, IyacAiutanteConvalida, DRHD/IVHD, VT-d fault record, seriali dischi/USB/MAC come SHA, input senza tastiera, tetto 64 impronte coerente.

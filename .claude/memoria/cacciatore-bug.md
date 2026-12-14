@@ -2,6 +2,7 @@
 
 ## Aggiornata
 14/12/2026 · caccia AC/tornei lato server (#179), ramo caccia/ac-server b0036ee3: 4 confermati (test che falliscono), 3 plausibili; righe in `rapporti/bug.md`.
+14/12/2026 · caccia AC lato PC (main 4b5019f1): 5 confermati con test che falliscono in `caccia/ac-pc` 96df15a4, 4 plausibili; righe in `rapporti/bug.md`.
 07/12/2026 · `main` 9d79925e, caccia iYokai Desktop (solo lettura): 9 confermati, 5 plausibili; rapporto `rapporti/caccia_desktop.md`, righe in `rapporti/bug.md`, prove nella scratchpad `desktop/`.
 Cacce 06/12 (pannello 0668f43b, utilità, economia, backup, musica, moderazione, ticket/log): `rapporti/caccia_*.md`.
 Giri 16/10–01/11 (r7*, r8*, r9*, r10*, r12*): righe in `rapporti/bug.md`.
@@ -17,6 +18,7 @@ Giri 16/10–01/11 (r7*, r8*, r9*, r10*, r12*): righe in `rapporti/bug.md`.
 
 ## Cose imparate
 - AC (D197): ogni controllo «una volta sola» (giro T-10) lascia scoperto chi entra dopo; ogni check legato alla build va provato attraverso il ricambio (D187) e dopo la chiusura del torneo.
+- AC PC: sigle SDDL dei file usano i valori DS (CC=1,DC=2,LC=4,SW=8,RP=0x10,WP=0x20). Comandi che CHIUDONO il servizio (PULIZIA): niente comando dopo. Programma elevato: ogni percorso dell'utente (clip, %TEMP%, %LOCALAPPDATA%) è EoP.
 - Comandi che TOLGONO una sanzione (untimeout, unmute, unlock, warn togli): controllare gerarchia e permessi come quelli che la danno.
 - Raccolte/code con tetto: cosa succede all'elemento che non entra (r12ai: messaggio perso). Cache con tetto: chi chiama la pulizia.
 - Due client (Mod/principale): ogni oggetto in cache porta il SUO client; `http.*` via Mod salta i casi speciali di discord.py.
@@ -46,6 +48,7 @@ Giri 16/10–01/11 (r7*, r8*, r9*, r10*, r12*): righe in `rapporti/bug.md`.
 
 ## Aperto
 - caccia 14/12 AC server: domanda dopo ricambio, iscrizione dopo T-10, consenso scaduto col rinvio, pulizia >5 h: aspettano fix.
+- caccia 14/12 AC PC: SDDL _DIRITTI, Exec unins000 da setup admin, riavvio dopo PULIZIA, rapporto pulizia perso, IOMMU AMD 0x2010/0x2018; plausibili: rmtree elevato nelle clip, giunzione ProgramData, installatore da %TEMP%.
 - caccia 07/12 Desktop: registrazione al cambio torneo, consenso vecchio mai revocato, spegnimento nel filo grafico, impostazioni azzerate, canale prova→stabile: aspettano issue e fix.
 - caccia 06/12 pannello: revoca Desktop al riavvio, corpo troncato, CSP form-action, id enormi, archivio in italiano, blacklist nel pannello: aspettano issue e fix.
 - caccia 06/12 utilità: ruolo premio giveaway, compleanno ripetuto, promemoria in canale vietato, serie doppia, dati script senza proprietario, menzioni dei tag: aspettano issue e fix.
