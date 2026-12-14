@@ -8,7 +8,7 @@
 #include <string.h>
 #include "input_analisi.h"
 
-/* Radice quadrata senza la libreria matematica (Newton): il servizio e l'aiutante non devono dipendere da libm. */
+/* Radice quadrata senza la libreria matematica (Newton): il servizio non deve dipendere da libm. */
 static double IyacInRadice(double x)
 {
     double r;

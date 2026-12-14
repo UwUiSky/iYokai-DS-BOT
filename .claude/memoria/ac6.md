@@ -6,9 +6,9 @@
 ## In corso
 - Previsione: 5 voci (1 input, 2 movimento, 3 DMA IOMMU+cloni, 4 K2Mobo, 5 testi), mi fermo dopo la 5.
 - Tutte le voci fatte (5: testi in 10 lingue controllati da test_ac_avvisi). Ramo **smoke da fare**.
-- Da unire con AC5: agganci in main.c, rapporto.c, elenco.c, iyac_servizio.h, aiutante_overlay.c, iyokai_ac_servizio.py.
+- Unito con main (AC5, TR1): agganci in main.c, rapporto.c, pipe.c (INPUT), elenco.c, iyac_servizio.h, iyokai_ac_servizio.py, tornei.py, ac_avvio.py.
 - Workflow Windows (non toccato): deve compilare input.c, input_analisi.c, dma.c, dma_analisi.c, bios.c, bios_analisi.c,
-  aiutante_input.c, driver/iommu.c; librerie hid.lib e wevtapi.lib (già nei vcxproj).
+  driver/iommu.c; librerie hid.lib e wevtapi.lib (già nei vcxproj).
 
 ## Fatto
 - Voce 1 (parte): `input_analisi.c/.h`, elenco `inp`/`inc` in C e Python (`6a72a44f`).
@@ -20,6 +20,11 @@
 - Voce 4: `bios.c`/`bios_analisi.c` (PCR0 dal log TCG, SMBIOS 2, mouse PS/2), sezione `bios_impronta` ABI 2, confronto
   `usb_legacy` (migrazione 1081), testi, `test_ac_input_bios.py`, FIRMWARE_SMM §7.2. `ac_confronti` usa il pool del
   servizio AC (`repo._pool`) per i test con TorneiRepository.
+
+- D197 (unione con AC5): niente aiutante. Il movimento lo misura il Desktop (`desktop/iyokai_desktop/ac_input.py`, Raw Input
+  solo mouse e controller) e lo manda con `INPUT <IYAC_AIN_RISULTATO>`; il servizio lo convalida in `IyacInputDalDesktop`.
+  `tornei.invia_input` lo lancia ogni minuto in un filo a parte. Segnale rinominato `input_dati_desktop_non_validi`,
+  campo del rapporto `rifiutati` al posto di `aiutante_errore`.
 
 ## Per l'owner
 - Mettere nel `.env` del server `AC_CONFRONTI_CHIAVE` (almeno 32 caratteri casuali, mai nel repository). Senza, i

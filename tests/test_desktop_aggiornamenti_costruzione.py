@@ -30,7 +30,7 @@ def test_ffmpeg_prima_il_nostro_indirizzo_poi_btbn_con_lo_stesso_sha():
 
 
 def test_l_elenco_dei_file_si_firma_dopo_l_exe_e_prima_dell_installatore():
-    firma_exe = PS1.index('firma.ps1" "build\\avvio_exe.dist\\iYokaiDesktop.exe"')
+    firma_exe = PS1.index('firma.ps1" "build\\avvio_exe.dist\\iYokai.exe"')
     integrita = PS1.index("firma_rilascio.py\" integrita")
     assert firma_exe < integrita < PS1.index("iscc @argomenti")
     assert "IYOKAI_CHIAVE_PRIVATA" in PS1 and "$VERSIONE" not in PS1

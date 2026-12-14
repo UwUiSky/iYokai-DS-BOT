@@ -24,13 +24,13 @@ MINGW = shutil.which("x86_64-w64-mingw32-gcc")
 SU_LINUX = sys.platform.startswith("linux")
 
 
-def _copia_con_include_unix(dest: Path, cartella: str) -> Path:
+def _copia_con_include_unix(dest: Path, cartella: str, radice: Path = RADICE) -> Path:
     """Copia include/ e la cartella dei sorgenti cambiando `..\\include\\` in `../include/` (i percorsi di Windows)."""
     (dest / "include").mkdir(parents=True, exist_ok=True)
-    for h in (RADICE / "include").glob("*.h"):
+    for h in (radice / "include").glob("*.h"):
         shutil.copy(h, dest / "include" / h.name)
     (dest / cartella).mkdir(parents=True, exist_ok=True)
-    for f in (RADICE / cartella).glob("*.[ch]"):
+    for f in (radice / cartella).glob("*.[ch]"):
         testo = f.read_text(encoding="utf-8").replace("..\\include\\", "../include/")
         (dest / cartella / f.name).write_text(testo, encoding="utf-8")
     return dest / cartella
@@ -53,11 +53,11 @@ def controlla_driver(nomi: list[str] | None = None) -> list[str]:
     return errori
 
 
-def controlla_servizio(nomi: list[str] | None = None) -> list[str]:
-    """Errori di sintassi dei .c del servizio con mingw (lista vuota = nessun errore)."""
+def controlla_servizio(nomi: list[str] | None = None, radice: Path = RADICE) -> list[str]:
+    """Errori di sintassi dei .c del servizio con mingw (lista vuota = nessun errore). `radice`: un albero come ac_driver/."""
     errori: list[str] = []
     with tempfile.TemporaryDirectory() as tmp:
-        cartella = _copia_con_include_unix(Path(tmp), "servizio")
+        cartella = _copia_con_include_unix(Path(tmp), "servizio", radice)
         for sorgente in sorted(cartella.glob("*.c")):
             if nomi and sorgente.name not in nomi:
                 continue

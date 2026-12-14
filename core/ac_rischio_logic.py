@@ -78,7 +78,7 @@ SEGNALI: dict[str, tuple[int, str]] = {
     "input_id_noto": (60, "input"), "input_chip_programmabile": (25, "input"), "input_composto_seriale": (30, "input"),
     "input_composto_rete": (35, "input"), "input_composto_archivio": (15, "input"), "input_stringhe_vuote": (5, "input"),
     "input_mouse_doppio": (20, "input"), "input_non_letto": (15, "input"), "input_piu_mouse_attivi": (10, "input"),
-    "input_mouse_e_controller_attivi": (10, "input"), "input_aiutante_risposta_non_valida": (15, "input"),
+    "input_mouse_e_controller_attivi": (10, "input"), "input_dati_desktop_non_validi": (10, "input"),
     "input_movimento_iniettato": (20, "input"), "input_frequenza_oltre_endpoint": (25, "input"),
     # movimento (AC6 voce 2): segnali deboli, non contano mai da soli (vedi `valuta`)
     "input_movimento_troppo_lineare": (10, "movimento"), "input_accelerazione_costante": (10, "movimento"),

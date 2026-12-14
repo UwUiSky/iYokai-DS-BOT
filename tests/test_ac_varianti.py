@@ -13,14 +13,14 @@ import pytest
 from core import ac_varianti_logic as V
 from core import iyokai_ac_servizio as S
 from core.iyokai_ac_logic import ErroreAC
-from tests.support.ac_firma_finta import firmato
+from tests.support.ac_firma_finta import firmato, variante_di_prova
 from tests.test_desktop_api import ME
 from tests.test_ac_rapporto import _abi2
 from tests.test_ac_rischio import _pulito
 from tests.test_iyokai_ac import AMB, PULITO, _pronto, _v, repo  # noqa: F401
 
 ORA = datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc)
-UNO, DUE = "11" * 32, "22" * 32
+UNO, DUE = variante_di_prova(1), variante_di_prova(2)  # varianti con la loro build (D197)
 
 
 def riga(sha, da=-1, a=24):

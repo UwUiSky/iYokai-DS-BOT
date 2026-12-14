@@ -1,11 +1,12 @@
 """
 desktop/iyokai_desktop/ac_avvio.py
 ==================================
-Il client della pipe `iyokai-ac` del servizio iYokai AC (D188): apre e chiude l'avvio con Windows del driver per un torneo,
-gestisce l'avviso «Riavvia ora» / tra 5 minuti (rimandabile una sola volta, lo conta il servizio), accende le sonde, dice quale
-è il processo del gioco e chiede il rapporto firmato, che poi manda al bot. Funziona solo su Windows: altrove dice «non
-disponibile» e non apre niente. Una richiesta per connessione, come vuole il servizio.
-Funzioni coperte: SPEC D.19 (#179, D188)
+Il client della pipe `iyokai-ac` del servizio iYokai AC (D188, D197): apre e chiude l'avvio con Windows del driver per un torneo,
+registra la chiave del torneo (`SESSIONE`, firmata con il segreto della build), gestisce il riavvio («Riavvia ora», tra 5 minuti,
+forzato a T-5; rimandabile una sola volta, lo conta il servizio), accende le sonde, dice quale è il processo del gioco, manda
+l'inventario delle finestre (`OVERLAY`), chiede il rapporto firmato e a fine torneo la pulizia totale (`PULIZIA`), che manda al bot.
+Funziona solo su Windows: altrove dice «non disponibile» e non apre niente. Una richiesta per connessione, come vuole il servizio.
+Funzioni coperte: SPEC D.19 (#179, D188, D197)
 Dipende da: servizio.py
 """
 
@@ -24,10 +25,17 @@ NOME_PIPE = r"\\.\pipe\iyokai-ac"
 MAX_RICHIESTA = 70 * 1024      # il servizio non legge oltre
 MAX_RISPOSTA = 1024 * 1024     # un rapporto più grande non è valido
 ATTESA_RIAVVIO_S = 300         # il conto alla rovescia di «tra 5 minuti»
+RIAVVIO_FORZATO_S = 60         # T-5 (D197): l'avviso di Windows dura un minuto, poi il riavvio chiude i programmi
+RINVIO_MIN_S, RINVIO_MAX_S = 30, 300   # un rinvio a T-5 deve lasciare il PC pronto all'inizio: lo sceglie chi chiama
 RINVII_MAX = 1                 # si rimanda una volta sola
 MAX_PID = 0x3FFFFFFF
+MAX_BUILD_PULIZIA = 64         # impronte delle build ricevute da cercare sui dischi
+MAX_TORNEO = 2**63 - 1
 # Codici d'errore del servizio (iyac_servizio.h): il resto è un errore generico di Windows.
-_CODICI_SERVIZIO = {0x20000001: "torneo_chiuso", 0x20000002: "rinvio_gia_usato"}
+_CODICI_SERVIZIO = {0x20000001: "torneo_chiuso", 0x20000002: "rinvio_gia_usato", 0x20000003: "riavvio_non_necessario",
+                    0x20000004: "build_senza_segreto"}
+_SHA = re.compile(r"[0-9a-f]{64}")
+_HEX128 = re.compile(r"[0-9a-f]{128}")
 
 _FIRMA = re.compile(rb"FIRMA ([0-9a-f]{128})")
 _CHIAVE = re.compile(rb"CHIAVE ([0-9a-f]{128})")
@@ -41,6 +49,16 @@ class ErroreAc(Exception):
     def __init__(self, codice: str) -> None:
         super().__init__(codice)
         self.codice = codice
+
+
+class RisultatoPulizia:
+    """
+    `pulizia`: la sezione `pulizia` del servizio (`copie_trovate`, `file_rimossi`, `al_riavvio`, `riavvio_necessario`).
+    `firmato`: il rapporto finale firmato con la chiave del torneo (cancellata subito dopo), None se la chiave non c'era più.
+    """
+
+    def __init__(self, pulizia: dict, firmato: "RapportoFirmato | None") -> None:
+        self.pulizia, self.firmato = pulizia, firmato
 
 
 class RapportoFirmato:
@@ -85,6 +103,7 @@ class ClientAc:
         self._ora = ora
         self._copertura: dict | None = None
         self._conto_fino_a: float | None = None
+        self._forzato = False
 
     # ---------------------------------------------------------------- trasporto
     def _chiedi(self, richiesta: bytes) -> bytes:
@@ -145,18 +164,204 @@ class ClientAc:
     def riavvio_tra_5_minuti(self) -> dict | None:
         return self._riavvio(b"RIAVVIO attesa", ATTESA_RIAVVIO_S) if self.disponibile else None
 
-    def rimanda_riavvio(self) -> dict | None:
-        """Una volta sola: la seconda non si chiede nemmeno al servizio. Il conto riparte da 5 minuti."""
+    def riavvio_forzato(self) -> dict | None:
+        """
+        T-5 (D197), dopo l'avviso chiaro del Desktop («il lavoro non salvato si perde»): riavvio tra 60 secondi che chiude i programmi.
+        Il servizio lo rifiuta a torneo chiuso (`torneo_chiuso`) e se il driver è già partito con Windows (`riavvio_non_necessario`).
+        """
         if not self.disponibile:
             return None
+        dati = self._riavvio(b"RIAVVIO forzato", RIAVVIO_FORZATO_S)
+        self._forzato = True
+        return dati
+
+    def rimanda_riavvio(self, secondi: int | None = None) -> dict | None:
+        """
+        Una volta sola: la seconda non si chiede nemmeno al servizio. Senza `secondi` il conto riparte da 5 minuti; con `secondi`
+        (30-300) da lì: a T-5 chi chiama sceglie un rinvio che lasci il PC pronto all'inizio. Dopo un riavvio forzato resta forzato.
+        """
+        if not self.disponibile:
+            return None
+        if secondi is not None and (isinstance(secondi, bool) or not isinstance(secondi, int) or not RINVIO_MIN_S <= secondi <= RINVIO_MAX_S):
+            raise ErroreAc("richiesta_non_valida")
         if int((self._copertura or {}).get("rinvii") or 0) >= RINVII_MAX:
             raise ErroreAc("rinvio_gia_usato")
-        return self._riavvio(b"RIAVVIO rimanda", ATTESA_RIAVVIO_S)
+        if secondi is None:
+            return self._riavvio(b"RIAVVIO rimanda", ATTESA_RIAVVIO_S)
+        return self._riavvio(f"RIAVVIO rimanda {secondi}".encode("ascii"), secondi)
 
     def _riavvio(self, richiesta: bytes, attesa_s: int | None) -> dict:
         dati = self._esito(richiesta, "riavvio")
         self._conto_fino_a = self._ora() + attesa_s if attesa_s else None
         return dati
+
+    # ---------------------------------------------------------------- chiave del torneo (D197: niente chiave fissa)
+    def sessione(self, torneo: int, sfida: str) -> dict | None:
+        """
+        La chiave che firma i rapporti nasce ora, per questo torneo (nel TPM se c'è, altrimenti in memoria, mai su disco). Il servizio
+        firma la sfida del bot con il segreto della build. Torna `{chiave, fornitore, build, firma_build}` da mandare al bot.
+        """
+        if not self.disponibile:
+            return None
+        if isinstance(torneo, bool) or not isinstance(torneo, int) or not 0 < torneo <= MAX_TORNEO:
+            raise ErroreAc("richiesta_non_valida")
+        if not isinstance(sfida, str) or not _NONCE.fullmatch(sfida):
+            raise ErroreAc("richiesta_non_valida")
+        dati = self._json(f"SESSIONE {torneo} {sfida}".encode("ascii"))
+        if dati.get("sessione") != "ok":
+            codice = dati.get("codice")
+            raise ErroreAc(_CODICI_SERVIZIO.get(codice, "errore_servizio") if isinstance(codice, int) else "risposta_non_valida")
+        chiave, firma, build, fornitore = dati.get("chiave"), dati.get("firma_build"), dati.get("build"), dati.get("fornitore")
+        if not (isinstance(chiave, str) and _HEX128.fullmatch(chiave) and isinstance(firma, str) and _HEX128.fullmatch(firma)
+                and isinstance(build, str) and _SHA.fullmatch(build) and fornitore in ("tpm", "software")):
+            raise ErroreAc("risposta_non_valida")
+        return {"chiave": chiave, "fornitore": fornitore, "build": build, "firma_build": firma}
+
+    def registra_sessione(self, servizio, torneo: int) -> dict | None:
+        """Sfida dal bot (`GET /api/ac/nonce`), firma del servizio, registrazione (`POST /api/ac/sessione`). Da fare a ogni avvio del PC."""
+        if not self.disponibile:
+            return None
+        sfida = servizio.ac_nonce()
+        firmata = self.sessione(torneo, sfida)
+        return servizio._chiama("POST", "/api/ac/sessione", corpo={"torneo": torneo, "sfida": sfida, **firmata})
+
+    # ---------------------------------------------------------------- domande a sorpresa (D187)
+    def domanda(self, torneo: int, sfida: str) -> str | None:
+        """La firma del servizio sulla domanda a sorpresa del bot (solo la build della sessione sa farla). Torna la firma (128 hex)."""
+        if not self.disponibile:
+            return None
+        if isinstance(torneo, bool) or not isinstance(torneo, int) or not 0 < torneo <= MAX_TORNEO:
+            raise ErroreAc("richiesta_non_valida")
+        if not isinstance(sfida, str) or not _NONCE.fullmatch(sfida):
+            raise ErroreAc("richiesta_non_valida")
+        dati = self._json(f"DOMANDA {torneo} {sfida}".encode("ascii"))
+        if dati.get("domanda") != "ok":
+            codice = dati.get("codice")
+            raise ErroreAc(_CODICI_SERVIZIO.get(codice, "errore_servizio") if isinstance(codice, int) else "risposta_non_valida")
+        firma = dati.get("firma")
+        if not isinstance(firma, str) or not _HEX128.fullmatch(firma):
+            raise ErroreAc("risposta_non_valida")
+        return firma
+
+    def rispondi_domanda(self, servizio, torneo: int) -> dict | None:
+        """
+        Da chiamare una volta al minuto durante il torneo: chiede al bot (`GET /api/ac/domanda`) e, se c'è una domanda, la fa firmare
+        al servizio e risponde subito (`POST /api/ac/domanda`). Torna `{tra}` se non c'era, o l'esito `{esito, ms}`.
+        """
+        if not self.disponibile:
+            return None
+        if isinstance(torneo, bool) or not isinstance(torneo, int) or not 0 < torneo <= MAX_TORNEO:
+            raise ErroreAc("richiesta_non_valida")
+        chiesta = servizio._chiama("GET", "/api/ac/domanda", {"torneo": torneo})
+        d = chiesta.get("domanda") if isinstance(chiesta, dict) else None
+        if not isinstance(d, dict):
+            return {"tra": chiesta.get("tra") if isinstance(chiesta, dict) else None}
+        if isinstance(d.get("id"), bool) or not isinstance(d.get("id"), int):
+            raise ErroreAc("risposta_non_valida")
+        return servizio._chiama("POST", "/api/ac/domanda", corpo={"id": d["id"], "firma": self.domanda(torneo, d.get("sfida"))})
+
+    # ---------------------------------------------------------------- pacchetto del torneo
+    @staticmethod
+    def pacchetto(servizio, torneo: int) -> dict:
+        """
+        Il pacchetto AC costruito per questo torneo e per questa persona (`GET /api/ac/pacchetto`): manifesto firmato (schema di
+        `core/rilasci.py`), firma, nonce. Solo per chi è iscritto a un torneo con l'AC. Il controllo del manifesto lo fa chi installa.
+        """
+        if isinstance(torneo, bool) or not isinstance(torneo, int) or not 0 < torneo <= MAX_TORNEO:
+            raise ErroreAc("richiesta_non_valida")
+        return servizio._chiama("GET", "/api/ac/pacchetto", {"torneo": torneo}, massimo=256 * 1024)
+
+    # ---------------------------------------------------------------- overlay (l'inventario lo fa il Desktop: la sessione 0 non vede)
+    def overlay(self, dati: bytes) -> dict | None:
+        """
+        Il risultato dell'inventario delle finestre e delle catture di prova (struttura fissa di `ac_overlay.impacchetta`). Il servizio
+        lo controlla con `IyacAiutanteConvalida` e lo tiene come segnale debole (D164): viene da un programma dell'utente.
+        """
+        if not self.disponibile:
+            return None
+        if not isinstance(dati, bytes) or not 0 < len(dati) <= MAX_RICHIESTA - 8:
+            raise ErroreAc("richiesta_non_valida")
+        risposta = self._json(b"OVERLAY " + dati)
+        if risposta.get("overlay") != "ok":
+            raise ErroreAc("overlay_rifiutato")
+        return risposta
+
+    def giro_overlay(self, pid_gioco: int = 0, cattura: bool = False) -> dict | None:
+        """Un giro dell'inventario nella sessione dell'utente (`ac_overlay.inventario`, solo Windows) mandato al servizio."""
+        if not self.disponibile:
+            return None
+        if isinstance(pid_gioco, bool) or not isinstance(pid_gioco, int) or not 0 <= pid_gioco <= 0x3FFFFFFF:
+            raise ErroreAc("richiesta_non_valida")
+        from . import ac_overlay
+        return self.overlay(ac_overlay.inventario(pid_gioco, bool(cattura)))
+
+    # ---------------------------------------------------------------- tempi e movimento di mouse e controller (AC6, D197)
+    def input(self, dati: bytes) -> dict | None:
+        """
+        Tempi e statistiche del movimento misurati dal Desktop (struttura fissa di `ac_input.impacchetta`, mai i tasti). Il servizio
+        li controlla con `IyacAinConvalida` e li tiene come segnale debole (D164): vengono da un programma dell'utente.
+        """
+        if not self.disponibile:
+            return None
+        if not isinstance(dati, bytes) or not 0 < len(dati) <= MAX_RICHIESTA - 6:
+            raise ErroreAc("richiesta_non_valida")
+        risposta = self._json(b"INPUT " + dati)
+        if risposta.get("input") != "ok":
+            raise ErroreAc("input_rifiutato")
+        return risposta
+
+    def giro_input(self, durata_ms: int = 10_000) -> dict | None:
+        """Un giro di Raw Input su mouse e controller nella sessione dell'utente (`ac_input.raccogli`, solo Windows) mandato al servizio."""
+        if not self.disponibile:
+            return None
+        if isinstance(durata_ms, bool) or not isinstance(durata_ms, int) or not 0 < durata_ms <= 60_000:
+            raise ErroreAc("richiesta_non_valida")
+        from . import ac_input
+        return self.input(ac_input.raccogli(durata_ms))
+
+    # ---------------------------------------------------------------- pulizia totale a fine torneo (D197)
+    def pulizia(self, nonce: str, sha_build) -> RisultatoPulizia | None:
+        """
+        Toglie tutto: servizio e driver, file, chiave del torneo, registro, log; cerca sui dischi copie dei file (le impronte delle
+        build ricevute più le proprie) e le cancella. Torna la sezione `pulizia` e il rapporto finale firmato (con `copie_trovate`).
+        Dopo, il servizio non c'è più: serve il riavvio (lo chiede il Desktop con il popup di fine torneo).
+        """
+        if not self.disponibile:
+            return None
+        if not isinstance(nonce, str) or not _NONCE.fullmatch(nonce):
+            raise ErroreAc("richiesta_non_valida")
+        elenco = list(dict.fromkeys(sha_build or ()))
+        if len(elenco) > MAX_BUILD_PULIZIA or any(not isinstance(s, str) or not _SHA.fullmatch(s) for s in elenco):
+            raise ErroreAc("richiesta_non_valida")
+        grezzo = self._chiedi(("PULIZIA " + nonce + "".join("\n" + s for s in elenco)).encode("ascii"))
+        if not grezzo.endswith(b"\n"):  # senza chiave del torneo: una riga JSON, non firmata
+            try:
+                dati = json.loads(grezzo.decode("utf-8"))
+            except (UnicodeDecodeError, ValueError):
+                raise ErroreAc("risposta_non_valida") from None
+            if not isinstance(dati, dict):
+                raise ErroreAc("risposta_non_valida")
+            if isinstance(dati.get("errore"), str):
+                raise ErroreAc(dati["errore"][:40])
+            if not isinstance(dati.get("pulizia"), dict):
+                raise ErroreAc("risposta_non_valida")
+            return RisultatoPulizia(dati["pulizia"], None)
+        firmato = self._leggi_firmato(grezzo, nonce)
+        sezione = firmato.rapporto.get("pulizia")
+        if not isinstance(sezione, dict):
+            raise ErroreAc("risposta_non_valida")
+        return RisultatoPulizia(sezione, firmato)
+
+    def invia_pulizia(self, servizio, torneo: int, sha_build) -> RisultatoPulizia | None:
+        """Nonce dal bot, pulizia, rapporto finale al bot (`POST /api/ac/pulizia`) se firmato: le copie trovate vanno allo staff."""
+        if not self.disponibile:
+            return None
+        if isinstance(torneo, bool) or not isinstance(torneo, int) or not 0 < torneo <= MAX_TORNEO:
+            raise ErroreAc("richiesta_non_valida")
+        esito = self.pulizia(servizio.ac_nonce(), sha_build)
+        if esito is not None and esito.firmato is not None:
+            servizio._chiama("POST", "/api/ac/pulizia", corpo={"torneo": torneo, "risposta": esito.firmato.grezzo})
+        return esito
 
     # ---------------------------------------------------------------- pulsante e avviso
     def stato_pulsante(self) -> str:
@@ -171,15 +376,19 @@ class ClientAc:
     def avviso(self) -> dict | None:
         """
         L'avviso del riavvio, o None se non serve: `azioni` (`ora`, `tra_5_minuti`, e `rimanda` solo con un conto in corso e un rinvio
-        ancora libero) e `scade_tra_s` (secondi al riavvio, None se il conto non è partito).
+        ancora libero), `forzato` (solo se vero, T-5: niente «ora» né «tra 5 minuti», il riavvio chiude i programmi) e `scade_tra_s` (secondi al
+        riavvio, None se il conto non è partito).
         """
         if not self.disponibile or not (self._copertura or {}).get("riavvio_necessario"):
             return None
         conto = self._conto_fino_a is not None
-        azioni = ["ora", "tra_5_minuti"]
+        azioni = [] if self._forzato else ["ora", "tra_5_minuti"]
         if conto and int(self._copertura.get("rinvii") or 0) < RINVII_MAX:
             azioni.append("rimanda")
-        return {"azioni": azioni, "scade_tra_s": max(0, int(round(self._conto_fino_a - self._ora()))) if conto else None}
+        avviso = {"azioni": azioni, "scade_tra_s": max(0, int(round(self._conto_fino_a - self._ora()))) if conto else None}
+        if self._forzato:
+            avviso["forzato"] = True
+        return avviso
 
     # ---------------------------------------------------------------- rapporto
     def rapporto(self, nonce: str | None = None) -> RapportoFirmato | None:
@@ -198,6 +407,10 @@ class ClientAc:
             if isinstance(dati, dict) and isinstance(dati.get("errore"), str):
                 raise ErroreAc(dati["errore"][:40])
             raise ErroreAc("risposta_non_valida")
+        return self._leggi_firmato(grezzo, nonce)
+
+    @staticmethod
+    def _leggi_firmato(grezzo: bytes, nonce: str) -> RapportoFirmato:
         righe = grezzo[:-1].split(b"\n")
         if len(righe) != 4:
             raise ErroreAc("risposta_non_valida")
@@ -228,4 +441,4 @@ class ClientAc:
         return servizio.ac_rapporto(match, firmato.grezzo, VERSIONE)
 
 
-__all__ = ["ClientAc", "ErroreAc", "MAX_RAPPORTO_INVIO", "NOME_PIPE", "PipeWindows", "RapportoFirmato", "e_windows"]
+__all__ = ["ClientAc", "ErroreAc", "MAX_RAPPORTO_INVIO", "NOME_PIPE", "PipeWindows", "RapportoFirmato", "RisultatoPulizia", "e_windows"]

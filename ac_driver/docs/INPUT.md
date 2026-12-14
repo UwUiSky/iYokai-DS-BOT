@@ -40,11 +40,13 @@ inc 2341 etichetta         (VID di un chip programmabile che può fingere un mou
 ```
 I nomi e gli ID stanno solo nell'elenco (dati), mai nel codice.
 
-## 3. Tempi e movimento (aiutante `--input`)
-La sessione 0 non riceve l'input. A torneo aperto il servizio lancia l'aiutante nella sessione dell'utente
-(`iyac_aiutante.exe --input 10000`): Raw Input con `RIDEV_INPUTSINK` **solo** su mouse (1/2), joystick (1/4) e gamepad
-(1/5). La tastiera non si registra. Dei mouse si usa lo spostamento relativo, mai i pulsanti; dei controller solo
-l'istante del rapporto. L'aiutante esce con una struttura fissa (`IYAC_AIN_RISULTATO`), che il servizio controlla.
+## 3. Tempi e movimento (dal Desktop, D197)
+La sessione 0 non riceve l'input e non c'è più un aiutante. In modalità torneo li misura il Desktop
+(`desktop/iyokai_desktop/ac_input.py`) nella sessione dell'utente: Raw Input con `RIDEV_INPUTSINK` **solo** su mouse
+(1/2), joystick (1/4) e gamepad (1/5) per 10 secondi. La tastiera non si registra. Dei mouse si usa lo spostamento
+relativo, mai i pulsanti; dei controller solo l'istante del rapporto. Il Desktop manda una struttura fissa
+(`IYAC_AIN_RISULTATO`) con `INPUT <dati>`; il servizio la controlla con `IyacAinConvalida` (forma sbagliata:
+`input_dati_desktop_non_validi`). Viene da un programma dell'utente: è un segnale **debole** (D164).
 
 Per dispositivo: rapporti, intervalli (media, coefficiente di variazione, minimo; le pause oltre 100 ms non contano),
 tratti (rapporti di movimento con pause sotto 30 ms; si giudicano da 20 rapporti e 50 conteggi), tratti troppo dritti

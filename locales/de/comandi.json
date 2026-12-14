@@ -4787,7 +4787,13 @@
   "admin-ai voce imposta:canale": "Kanal für den Morgengruß",
   "admin-ai voce imposta:ora": "Uhrzeit Morgengruß (UTC)",
   "ai scrivi:a_voce": "Ja: auch privat als Sprachnachricht",
-  "assistente:a_voce": "Ja: auch privat als Sprachnachricht"
+  "assistente:a_voce": "Ja: auch privat als Sprachnachricht",
+  "admin-torneo crea:inizio": "Geplanter Beginn in UTC, z. B. 2026-12-07 18:30 (optional)",
+  "admin-torneo crea:fine": "Geplantes Ende in UTC (optional)",
+  "admin-torneo crea:anticheat": "Ja = das Turnier verlangt iYokai AC (Beginn nötig)",
+  "admin-torneo impostazioni:inizio": "Geplanter Beginn in UTC, z. B. 2026-12-07 18:30 (- = entfernen, leer = unverändert)",
+  "admin-torneo impostazioni:fine": "Geplantes Ende in UTC (- = entfernen, leer = unverändert)",
+  "admin-torneo impostazioni:anticheat": "Ja oder nein: das Turnier verlangt iYokai AC (leer = unverändert)"
  },
  "menu": {
   "Apri ticket": "Ticket öffnen",
@@ -5677,7 +5683,9 @@
   "microfono": "mikrofon",
   "revisione_giorni": "prüfungstage",
   "orario": "uhrzeit",
-  "a_voce": "per_stimme"
+  "a_voce": "per_stimme",
+  "inizio": "beginn",
+  "anticheat": "anticheat"
  },
  "scelte": {
   "inglese": "Englisch",

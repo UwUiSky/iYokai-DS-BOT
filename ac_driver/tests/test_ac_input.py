@@ -152,7 +152,7 @@ int main(void) {
         printf("10 %%u %%u\n", st.tratti, IyacInMovimentoSegnali(&st, 1000));
     }
 
-    /* 11: forma del risultato dell'aiutante. */
+    /* 11: forma del risultato mandato dal Desktop. */
     {
         static IYAC_AIN_RISULTATO r;
         memset(&r, 0, sizeof(r));
@@ -230,7 +230,7 @@ def test_movimento_umano_non_da_segnali(esito):
     assert tratti >= 30 and segnali == 0
 
 
-def test_forma_del_risultato_dell_aiutante(esito):
+def test_forma_del_risultato_del_desktop(esito):
     assert esito["11"] == [1, 0, 0, 0, 0, 0]
 
 
@@ -271,10 +271,10 @@ def test_nessun_nome_di_prodotto_nel_codice():
         assert not re.search(r"0x(1A86|2341|16C0|2E8A)\b", testo, flags=re.I)
 
 
-# ---------------------------------------------------------------- servizio, aiutante e server
+# ---------------------------------------------------------------- servizio, Desktop e server
 
 INPUT_C = ct.sorgente("servizio/input.c")
-AIUTANTE_C = ct.sorgente("servizio/aiutante/aiutante_input.c")
+DESKTOP_INPUT = ct.RADICE.parent / "desktop" / "iyokai_desktop" / "ac_input.py"
 
 
 def _nomi_dei_segnali() -> set[str]:
@@ -297,20 +297,23 @@ def test_ogni_segnale_input_ha_peso_e_testo():
         assert all(f"ac_segnale_{n}" in testi for n in nomi), lingua
 
 
-def test_l_aiutante_non_registra_la_tastiera_e_non_legge_i_pulsanti():
-    testo = ct.senza_commenti(AIUTANTE_C)
-    usi = re.findall(r"usUsage = (0x[0-9A-Fa-f]+)", testo)
-    assert sorted(usi) == ["0x02", "0x04", "0x05"]          # mouse, joystick, gamepad: mai 0x06 (tastiera)
-    assert "RIM_TYPEKEYBOARD" not in testo and "usButtonFlags" not in testo and "ulButtons" not in testo
-    assert "bRawData" not in testo                           # dei controller solo l'istante, mai il contenuto
-    assert "RIDEV_REMOVE" in testo
+def test_il_desktop_non_registra_la_tastiera_e_non_legge_i_pulsanti():
+    testo = DESKTOP_INPUT.read_text(encoding="utf-8")
+    codice = re.sub(r'""".*?"""|#[^\n]*', "", testo, flags=re.S)
+    assert re.search(r"for uso in \(0x02, 0x04, 0x05\)", codice)          # mouse, joystick, gamepad: mai 0x06 (tastiera)
+    assert "0x06" not in codice and "KEYBOARD" not in codice.upper() and "SetWindowsHookEx" not in codice
+    assert "bRawData" not in codice and "usButtonFlags" not in codice      # dei controller solo l'istante, dei mouse mai i pulsanti
+    assert "RIDEV_REMOVE" in codice and "UnregisterClassW" in codice
+    assert not re.search(r"ac_driver|runas|ShellExecute|\.sys\b|pnputil", testo, re.IGNORECASE)   # cricchetto D197 del Desktop
 
 
-def test_l_aiutante_si_lancia_solo_a_torneo_aperto_e_la_risposta_si_controlla():
-    filo = ct.corpo_funzione(INPUT_C, "IyacInFilo")
-    assert filo.index("IyacAvvioTorneoAperto") < filo.index("IyacInLanciaAiutante")
-    lancio = ct.corpo_funzione(INPUT_C, "IyacInLanciaAiutante")
-    assert "IyacAinConvalida(ris, letti)" in lancio and "WTSQueryUserToken" in lancio and "TerminateProcess" in lancio
+def test_il_servizio_accetta_input_solo_a_torneo_aperto_e_con_la_forma_giusta():
+    corpo = ct.corpo_funzione(INPUT_C, "IyacInputDalDesktop")
+    assert corpo.index("IyacAvvioTorneoAperto") < corpo.index("IyacAinConvalida(ris, len)") < corpo.index("IyacInUnisci(ris)")
+    assert "len != sizeof(IYAC_AIN_RISULTATO)" in corpo and "CopyMemory(ris, dati, len)" in corpo
+    pipe = ct.sorgente("servizio/pipe.c")
+    assert 'len == 6 + sizeof(IYAC_AIN_RISULTATO) && memcmp(req, "INPUT ", 6) == 0' in pipe
+    assert "iyac_aiutante" not in INPUT_C and "CreateProcessAsUser" not in INPUT_C and "WTSQueryUserToken" not in INPUT_C
 
 
 def test_il_seriale_esce_solo_come_impronta():
@@ -333,23 +336,99 @@ def test_agganci_minimi_nel_servizio():
     assert "IyacScriviInput(out, e, &global);" in ct.sorgente("servizio/rapporto.c")
     proj = (ct.RADICE / "servizio" / "iyac_servizio.vcxproj").read_text(encoding="utf-8")
     assert "input.c" in proj and "input_analisi.c" in proj and "hid.lib" in proj
-    aiu = (ct.RADICE / "servizio" / "aiutante" / "iyac_aiutante.vcxproj").read_text(encoding="utf-8")
-    assert "aiutante_input.c" in aiu and "input_analisi.c" in aiu
-    assert 'L"--input"' in ct.sorgente("servizio/aiutante/aiutante_overlay.c")
+    assert not (ct.RADICE / "servizio" / "aiutante").exists()
 
 
-@pytest.mark.skipif(cc.MINGW is None, reason="mingw non installato")
-def test_l_aiutante_compila_con_mingw(tmp_path):
-    import shutil
-    import subprocess
+def _sequenza() -> list[tuple[int, int, int]]:
+    """Movimento finto ma vario: tratti dritti, curve, scatti, inversioni, file di uguali, pause."""
+    import random
 
-    shutil.copytree(ct.RADICE / "servizio", tmp_path / "servizio")
-    errori = []
-    for nome in ("aiutante_input.c", "aiutante_overlay.c"):
-        r = subprocess.run([cc.MINGW, "-fsyntax-only", "-Wall", "-Wextra", "-Wno-unused-parameter", "-D_WIN32_WINNT=0x0A00", "-DUNICODE",
-                            str(tmp_path / "servizio" / "aiutante" / nome)], capture_output=True, text=True, check=False)
-        errori += [r for r in r.stderr.splitlines() if "error" in r or "warning" in r]
-    assert errori == []
+    caso = random.Random(179)
+    eventi, t = [], 0
+    for tratto in range(60):
+        dx, dy = caso.randint(-30, 30), caso.randint(-30, 30)
+        for k in range(caso.randint(5, 60)):
+            t += caso.choice((1000, 1000, 1000, 125, 8000))
+            if tratto % 7 == 0:
+                eventi.append((t, 5, 5))                      # file di uguali
+            elif tratto % 11 == 0 and k == 3:
+                eventi.append((t, 400, -300))                 # scatto
+            elif tratto % 13 == 0 and k % 2:
+                eventi.append((t + 200, -dx * 3, -dy * 3))    # inversione veloce
+            else:
+                eventi.append((t, dx + caso.randint(-3, 3), dy + caso.randint(-3, 3)))
+            if caso.random() < 0.1:
+                eventi.append((t, 0, 0))                      # rapporto senza movimento
+        t += caso.choice((40_000, 150_000))
+    return eventi
+
+
+def test_il_movimento_del_desktop_da_gli_stessi_numeri_del_servizio():
+    if cc.GCC is None:
+        pytest.skip("gcc non installato")
+    sys.path.insert(0, str(ct.RADICE.parent / "desktop"))
+    from iyokai_desktop import ac_input
+
+    eventi = _sequenza()
+    m = ac_input.Movimento()
+    for t, dx, dy in eventi:
+        m.aggiungi(t, dx, dy)
+    m.chiudi()
+    voci = ",".join(f"{{{t}ull,{dx},{dy}}}" for t, dx, dy in eventi)
+    programma = f"""
+#include <stdio.h>
+#include "{ANALISI_C}"
+static const struct {{ unsigned long long t; int dx, dy; }} ev[] = {{ {voci} }};
+int main(void) {{
+    IYAC_IN_MOVIMENTO m; IYAC_AIN_STAT s; unsigned i;
+    IyacInMovimentoInizia(&m);
+    for (i = 0; i < sizeof(ev) / sizeof(ev[0]); i++) IyacInMovimentoAggiungi(&m, ev[i].t, ev[i].dx, ev[i].dy);
+    IyacInMovimentoChiudi(&m);
+    IyacInStatDa(&m, &s);
+    printf("%u %u %u %u %u %u %u %u %u %u %u %u\\n", s.rapporti, s.intervalli, s.mediaUs, s.cvX1000, s.minUs, s.tratti, s.lineari,
+           s.accCostante, s.scatti, s.inversioni, s.uguali, s.movimenti);
+    return 0;
+}}
+"""
+    c = [int(x) for x in cc.esegui_nativo(programma).split()]
+    st = m.stat()
+    py = [st[k] for k in ("rapporti", "intervalli", "media_us", "cv_x1000", "min_us", "tratti", "lineari", "acc_costante",
+                          "scatti", "inversioni", "uguali", "movimenti")]
+    assert py == c and st["tratti"] > 0 and st["scatti"] > 0 and st["inversioni"] > 0 and st["uguali"] > 0
+
+
+def test_la_struttura_del_desktop_passa_la_convalida_del_servizio():
+    if cc.GCC is None:
+        pytest.skip("gcc non installato")
+    sys.path.insert(0, str(ct.RADICE.parent / "desktop"))
+    from iyokai_desktop import ac_input
+
+    r = ac_input.Raccolta()
+    voce = r.voce(7, ac_input.T_MOUSE, r"\\?\HID#VID_046D&PID_C08B#7&1a2b")
+    for t, dx, dy in _sequenza()[:500]:
+        voce["m"].aggiungi(t, dx, dy)
+    r.voce(None, ac_input.T_MOUSE, None)["m"].aggiungi(5, 1, 1)          # input iniettato: id 0
+    buono = r.risultato(10_000)
+    rotto = bytearray(buono)
+    rotto[20 + 12] = 9                                                   # tipo sconosciuto
+    assert (ac_input.vid_pid_id("x#vid_046d&pid_c08b#y")[:2]) == (0x046D, 0xC08B)
+    righe = []
+    for nome, dati in (("B", bytes(buono)), ("R", bytes(rotto)), ("C", bytes(buono[:-4]))):
+        righe.append(f'    {{ static const unsigned char d[] = {{ {",".join(str(b) for b in dati)} }}; IYAC_AIN_RISULTATO x; '
+                     f'memcpy(&x, d, sizeof(d) < sizeof(x) ? sizeof(d) : sizeof(x)); printf("{nome} %d\\n", IyacAinConvalida(&x, sizeof(d))); }}')
+    programma = f"""
+#include <stdio.h>
+#include <string.h>
+#include "{ANALISI_C}"
+int main(void) {{
+    printf("S %u\\n", (unsigned)sizeof(IYAC_AIN_RISULTATO));
+{chr(10).join(righe)}
+    return 0;
+}}
+"""
+    esito = dict(r.split() for r in cc.esegui_nativo(programma).strip().split("\n"))
+    assert int(esito["S"]) == ac_input.DIMENSIONE == len(buono)
+    assert esito == {"S": str(ac_input.DIMENSIONE), "B": "1", "R": "0", "C": "0"}
 
 
 def test_il_server_accetta_la_sezione_input_e_il_movimento_non_conta_da_solo():

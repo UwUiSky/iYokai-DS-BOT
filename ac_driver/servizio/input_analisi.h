@@ -117,9 +117,9 @@ void IyacInMovimentoChiudi(IYAC_IN_MOVIMENTO *m);
 unsigned IyacInMediaUs(const IYAC_IN_MOVIMENTO *m);
 unsigned IyacInCvX1000(const IYAC_IN_MOVIMENTO *m);
 
-/* ---------------------------------------------------------------- risultato dell'aiutante (modalità --input)
- * L'aiutante gira nella sessione dell'utente (la sessione 0 non riceve l'input), registra con Raw Input solo mouse e
- * controller (mai la tastiera) per qualche secondo e scrive questa struttura fissa sull'uscita standard. */
+/* ---------------------------------------------------------------- risultato del Desktop (comando INPUT, D197)
+ * Il Desktop gira nella sessione dell'utente (la sessione 0 non riceve l'input), registra con Raw Input solo mouse e
+ * controller (mai la tastiera) per qualche secondo e manda questa struttura fissa (`desktop/iyokai_desktop/ac_input.py`). */
 #define IYAC_AIN_MAGIC     0x314E4941u   /* "AIN1" */
 #define IYAC_AIN_DISP_MAX  8u
 #define IYAC_AIN_T_MOUSE   1u

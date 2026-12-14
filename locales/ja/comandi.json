@@ -4787,7 +4787,13 @@
   "admin-ai voce imposta:canale": "おはようのチャンネル",
   "admin-ai voce imposta:ora": "おはようの時刻(UTC)",
   "ai scrivi:a_voce": "はい:音声もDMで",
-  "assistente:a_voce": "はい:音声もDMで"
+  "assistente:a_voce": "はい:音声もDMで",
+  "admin-torneo crea:inizio": "開始予定(UTC)。例:2026-12-07 18:30(任意)",
+  "admin-torneo crea:fine": "終了予定(UTC、任意)",
+  "admin-torneo crea:anticheat": "はい = 大会で iYokai AC を必須にする(開始時刻が必要)",
+  "admin-torneo impostazioni:inizio": "開始予定(UTC)。例:2026-12-07 18:30(- で削除、空欄で変更なし)",
+  "admin-torneo impostazioni:fine": "終了予定(UTC、- で削除、空欄で変更なし)",
+  "admin-torneo impostazioni:anticheat": "はい/いいえ:大会で iYokai AC を必須にする(空欄で変更なし)"
  },
  "menu": {
   "Apri ticket": "チケットを開く",
@@ -5677,7 +5683,9 @@
   "microfono": "マイク",
   "revisione_giorni": "審査日数",
   "orario": "時刻",
-  "a_voce": "音声で"
+  "a_voce": "音声で",
+  "inizio": "開始",
+  "anticheat": "アンチチート"
  },
  "scelte": {
   "inglese": "英語",

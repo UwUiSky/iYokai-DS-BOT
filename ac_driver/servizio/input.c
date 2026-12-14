@@ -3,8 +3,9 @@
  * ==========================
  * Dispositivi USB e HID che possono fingere mouse, tastiera o controller (AC6): elenco con SetupAPI, descrittori USB letti
  * dall'hub (richieste GET_DESCRIPTOR standard, sola lettura) e capacità HID; confronto con le righe `inp`/`inc` dell'elenco
- * firmato. A torneo aperto un filo lancia l'aiutante nella sessione dell'utente (`--input`): Raw Input su mouse e controller
- * per pochi secondi, solo tempi e statistiche del movimento. Mai i tasti, mai la tastiera, mai testo.
+ * firmato. Tempi e statistiche del movimento li misura il Desktop nella sessione dell'utente (Raw Input su mouse e controller,
+ * D197: niente aiutante) e li manda con INPUT <struttura fissa>; qui se ne controlla la forma. Viene da un programma
+ * dell'utente: segnale debole (D164). Mai i tasti, mai la tastiera, mai testo.
  * Il numero di serie esce solo come SHA-256 (con VID e PID) per il confronto dei cloni sul server.
  * Funzioni coperte: SPEC D.18, AC6 voci 1-2.
  */
@@ -16,23 +17,15 @@
 #include <usbioctl.h>
 #include <hidsdi.h>
 #include <hidpi.h>
-#include <wtsapi32.h>
 #include "input_analisi.h"
 
 #define IYAC_IN_DISP_MAX       32u        /* dispositivi USB tenuti (unione dei giri) */
-#define IYAC_IN_ATTIVI_MAX     16u        /* dispositivi visti dall'aiutante */
+#define IYAC_IN_ATTIVI_MAX     16u        /* dispositivi visti dal Desktop */
 #define IYAC_IN_ID_CHARS       200u
 #define IYAC_IN_STRINGA_CHARS  127u
 #define IYAC_IN_GIRO_MS        60000u     /* un giro al minuto */
-#define IYAC_IN_RACCOLTA_MS    10000u     /* l'aiutante ascolta 10 secondi */
-#define IYAC_IN_ATTESA_MS      (IYAC_IN_RACCOLTA_MS + 5000u)
 #define IYAC_IN_INIETTATO_MIN  50u        /* movimenti senza dispositivo (programma che usa SendInput) */
 #define IYAC_IN_ATTIVO_MIN     200u       /* rapporti in un giro perché un dispositivo conti come «attivo» */
-#define IYAC_IN_AIU_SENZA_UTENTE 1u
-#define IYAC_IN_AIU_FILE_ASSENTE 2u
-#define IYAC_IN_AIU_LANCIO       3u
-#define IYAC_IN_AIU_TEMPO        4u
-#define IYAC_IN_AIU_FORMA        5u
 
 typedef struct _IYAC_IN_VOCE {
     IYAC_IN_DISPOSITIVO d;
@@ -56,7 +49,7 @@ typedef struct _IYAC_IN_STATO {
     HANDLE thread, ferma;
     BOOL letto;
     ULONG giri, giriFalliti, elenchiFalliti;
-    DWORD aiutanteErrore;
+    ULONG rifiutati;              /* strutture del Desktop scartate (forma non valida) */
     ULONG nVoci;
     IYAC_IN_VOCE voci[IYAC_IN_DISP_MAX];
     ULONG nAttivi;
@@ -316,75 +309,7 @@ static BOOL IyacInElenca(void)
     return TRUE;
 }
 
-/* ---------------------------------------------------------------- aiutante nella sessione dell'utente */
-
-static BOOL IyacInLanciaAiutante(IYAC_AIN_RISULTATO *ris)
-{
-    WCHAR exe[MAX_PATH + 16], cmd[MAX_PATH + 64];
-    HANDLE token = NULL, lettura = NULL, scrittura = NULL;
-    SECURITY_ATTRIBUTES sa;
-    STARTUPINFOW si;
-    PROCESS_INFORMATION pi;
-    DWORD sessione = WTSGetActiveConsoleSessionId(), letti = 0, n;
-    WCHAR *barra;
-    BOOL ok = FALSE;
-
-    if (sessione == 0xFFFFFFFFu || !WTSQueryUserToken(sessione, &token)) {
-        g_in.aiutanteErrore = IYAC_IN_AIU_SENZA_UTENTE;
-        return FALSE;
-    }
-    n = GetModuleFileNameW(NULL, exe, MAX_PATH);
-    barra = (n != 0 && n < MAX_PATH) ? wcsrchr(exe, L'\\') : NULL;
-    if (barra == NULL || wcscpy_s(barra + 1, MAX_PATH + 16 - (size_t)(barra + 1 - exe), L"iyac_aiutante.exe") != 0 ||
-        GetFileAttributesW(exe) == INVALID_FILE_ATTRIBUTES) {
-        g_in.aiutanteErrore = IYAC_IN_AIU_FILE_ASSENTE;
-        CloseHandle(token);
-        return FALSE;
-    }
-    ZeroMemory(&sa, sizeof(sa));
-    sa.nLength = sizeof(sa);
-    sa.bInheritHandle = TRUE;
-    if (!CreatePipe(&lettura, &scrittura, &sa, sizeof(*ris) + 1024)) {
-        g_in.aiutanteErrore = IYAC_IN_AIU_LANCIO;
-        CloseHandle(token);
-        return FALSE;
-    }
-    SetHandleInformation(lettura, HANDLE_FLAG_INHERIT, 0);
-    g_in.aiutanteErrore = IYAC_IN_AIU_LANCIO;
-    if (swprintf_s(cmd, ARRAYSIZE(cmd), L"\"%s\" --input %lu", exe, (unsigned long)IYAC_IN_RACCOLTA_MS) >= 0) {
-        ZeroMemory(&si, sizeof(si));
-        ZeroMemory(&pi, sizeof(pi));
-        si.cb = sizeof(si);
-        si.dwFlags = STARTF_USESTDHANDLES;
-        si.hStdOutput = scrittura;
-        si.hStdInput = INVALID_HANDLE_VALUE;
-        si.hStdError = INVALID_HANDLE_VALUE;
-        si.lpDesktop = L"winsta0\\default";
-        if (CreateProcessAsUserW(token, exe, cmd, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL, NULL, &si, &pi)) {
-            CloseHandle(pi.hThread);
-            if (WaitForSingleObject(pi.hProcess, IYAC_IN_ATTESA_MS) != WAIT_OBJECT_0) {
-                TerminateProcess(pi.hProcess, 1);
-                g_in.aiutanteErrore = IYAC_IN_AIU_TEMPO;
-            } else {
-                DWORD codice = 1;
-                GetExitCodeProcess(pi.hProcess, &codice);
-                if (codice == 0 && ReadFile(lettura, ris, sizeof(*ris), &letti, NULL) && IyacAinConvalida(ris, letti)) {
-                    ok = TRUE;
-                    g_in.aiutanteErrore = 0;
-                } else {
-                    g_in.aiutanteErrore = IYAC_IN_AIU_FORMA;
-                }
-            }
-            CloseHandle(pi.hProcess);
-        }
-    }
-    CloseHandle(scrittura);
-    CloseHandle(lettura);
-    CloseHandle(token);
-    return ok;
-}
-
-/* Somma un giro dell'aiutante ai dispositivi già visti (stesso id d'istanza). */
+/* Somma un giro del Desktop ai dispositivi già visti (stesso id d'istanza). */
 static void IyacInUnisci(const IYAC_AIN_RISULTATO *r)
 {
     ULONG i, mouse = 0, controller = 0;
@@ -423,24 +348,37 @@ static DWORD WINAPI IyacInFilo(LPVOID parametro)
 {
     UNREFERENCED_PARAMETER(parametro);
     for (;;) {
-        IYAC_AIN_RISULTATO *ris;
         if (WaitForSingleObject(g_in.ferma, IYAC_IN_GIRO_MS) != WAIT_TIMEOUT) break;
         if (!IyacAvvioTorneoAperto()) continue;                 /* fuori dal torneo non si guarda nulla (D172) */
         EnterCriticalSection(&g_in.lock);
         if (IyacInElenca()) g_in.letto = TRUE; else g_in.elenchiFalliti++;
         LeaveCriticalSection(&g_in.lock);
-        ris = (IYAC_AIN_RISULTATO *)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*ris));
-        if (ris == NULL) continue;
-        {
-            BOOL ok = IyacInLanciaAiutante(ris);            /* fuori dal lucchetto: dura qualche secondo */
-            EnterCriticalSection(&g_in.lock);
-            g_in.giri++;
-            if (ok) IyacInUnisci(ris); else g_in.giriFalliti++;
-            LeaveCriticalSection(&g_in.lock);
-        }
-        HeapFree(GetProcessHeap(), 0, ris);
     }
     return 0;
+}
+
+/* Un giro di tempi e movimento misurato dal Desktop (INPUT). Solo a torneo aperto e solo con la forma giusta. */
+BOOL IyacInputDalDesktop(const BYTE *dati, unsigned len)
+{
+    IYAC_AIN_RISULTATO *ris;
+    BOOL ok;
+
+    if (!g_in.lockPronto || !IyacAvvioTorneoAperto() || dati == NULL || len != sizeof(IYAC_AIN_RISULTATO)) return FALSE;
+    ris = (IYAC_AIN_RISULTATO *)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*ris));
+    if (ris == NULL) return FALSE;
+    CopyMemory(ris, dati, len);        /* copia allineata: il buffer della pipe non lo è per forza */
+    ok = IyacAinConvalida(ris, len);
+    EnterCriticalSection(&g_in.lock);
+    if (ok) {
+        g_in.giri++;
+        IyacInUnisci(ris);
+    } else {
+        g_in.giriFalliti++;
+        g_in.rifiutati++;
+    }
+    LeaveCriticalSection(&g_in.lock);
+    HeapFree(GetProcessHeap(), 0, ris);
+    return ok;
 }
 
 BOOL IyacInputAvvia(void)
@@ -538,7 +476,7 @@ void IyacInputScrivi(IYAC_JSON *j, const IYAC_ELENCO *e, const char **segnali, i
     IyacJsonKey(j, "fuori_torneo"); IyacJsonBool(j, !IyacAvvioTorneoAperto());
     IyacJsonKey(j, "giri"); IyacJsonUInt(j, g_in.giri);
     IyacJsonKey(j, "giri_falliti"); IyacJsonUInt(j, g_in.giriFalliti);
-    IyacJsonKey(j, "aiutante_errore"); IyacJsonUInt(j, g_in.aiutanteErrore);
+    IyacJsonKey(j, "rifiutati"); IyacJsonUInt(j, g_in.rifiutati);
     IyacJsonKey(j, "mouse_attivi_max"); IyacJsonUInt(j, g_in.mouseAttiviMax);
     IyacJsonKey(j, "controller_attivi_max"); IyacJsonUInt(j, g_in.controllerAttiviMax);
     IyacJsonKey(j, "giri_mouse_e_controller"); IyacJsonUInt(j, g_in.giriMouseEController);
@@ -601,6 +539,6 @@ void IyacInputScrivi(IYAC_JSON *j, const IYAC_ELENCO *e, const char **segnali, i
     if (!letto) IyacInSegnale(segnali, n, max, "input_non_letto");
     if (g_in.mouseAttiviMax >= 2) IyacInSegnale(segnali, n, max, "input_piu_mouse_attivi");
     if (g_in.giriMouseEController > 0) IyacInSegnale(segnali, n, max, "input_mouse_e_controller_attivi");
-    if (g_in.aiutanteErrore == IYAC_IN_AIU_FORMA) IyacInSegnale(segnali, n, max, "input_aiutante_risposta_non_valida");
+    if (g_in.rifiutati > 0) IyacInSegnale(segnali, n, max, "input_dati_desktop_non_validi");
     LeaveCriticalSection(&g_in.lock);
 }

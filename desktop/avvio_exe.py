@@ -2,7 +2,7 @@
 desktop/avvio_exe.py
 ====================
 Punto d'ingresso dell'exe costruito con Nuitka: senza argomenti apre la finestra, con argomenti funziona come la riga di
-comando (`iYokaiDesktop.exe gui --nascosto`, `iYokaiDesktop.exe gui --autotest`).
+comando (`iYokai.exe gui --nascosto`, `iYokai.exe gui --autotest`).
 Funzioni coperte: SPEC D.1
 """
 

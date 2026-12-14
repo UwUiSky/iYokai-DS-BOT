@@ -4787,7 +4787,13 @@
   "admin-ai voce imposta:canale": "Канал «доброго утра»",
   "admin-ai voce imposta:ora": "Час «утра» (UTC)",
   "ai scrivi:a_voce": "Да: ещё и голосовое в личку",
-  "assistente:a_voce": "Да: ещё и голосовое в личку"
+  "assistente:a_voce": "Да: ещё и голосовое в личку",
+  "admin-torneo crea:inizio": "Начало по плану в UTC, например 2026-12-07 18:30 (необязательно)",
+  "admin-torneo crea:fine": "Конец по плану в UTC (необязательно)",
+  "admin-torneo crea:anticheat": "Да = турнир требует iYokai AC (нужно время начала)",
+  "admin-torneo impostazioni:inizio": "Начало по плану в UTC, например 2026-12-07 18:30 (- = убрать, пусто = без изменений)",
+  "admin-torneo impostazioni:fine": "Конец по плану в UTC (- = убрать, пусто = без изменений)",
+  "admin-torneo impostazioni:anticheat": "Да или нет: турнир требует iYokai AC (пусто = без изменений)"
  },
  "menu": {
   "Apri ticket": "Открыть тикет",
@@ -5677,7 +5683,9 @@
   "microfono": "микрофон",
   "revisione_giorni": "дни_проверки",
   "orario": "время",
-  "a_voce": "голосом"
+  "a_voce": "голосом",
+  "inizio": "начало",
+  "anticheat": "античит"
  },
  "scelte": {
   "inglese": "Английский",

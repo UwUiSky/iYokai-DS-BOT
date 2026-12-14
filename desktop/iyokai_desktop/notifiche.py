@@ -15,6 +15,7 @@ import sys
 import webbrowser
 
 from .impostazioni import lingua_base
+from . import cartella_sicura
 from .servizio import ErroreServizio, Servizio
 
 MAX_TITOLO = 80
@@ -71,7 +72,7 @@ def comando_notifica(titolo: str, testo: str, piattaforma: str | None = None) ->
             "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('iYokai Desktop').Show("
             "[Windows.UI.Notifications.ToastNotification]::new($d))"
         )
-        return ["powershell", "-NoProfile", "-NonInteractive", "-Command", copione], {"IYOKAI_TITOLO": titolo, "IYOKAI_TESTO": testo}
+        return [cartella_sicura.powershell_sicuro(), "-NoProfile", "-NonInteractive", "-Command", copione], {"IYOKAI_TITOLO": titolo, "IYOKAI_TESTO": testo}
     if piattaforma == "darwin":
         copione = 'on run argv\ndisplay notification (item 2 of argv) with title (item 1 of argv)\nend run'
         return ["osascript", "-e", copione, titolo, testo], {}

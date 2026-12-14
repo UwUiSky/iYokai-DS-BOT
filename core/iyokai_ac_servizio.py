@@ -21,11 +21,14 @@ import aiohttp
 import discord
 
 from core import ac_confronti as confronti
+from core import ac_build_servizio as build
+from core import ac_controllo as controllo
 from core import ac_firma_logic as firma
 from core import ac_registrazioni_servizio as registrazioni
 from core import ac_rischio_logic as rischio
 from core import ac_varianti_logic as varianti
 from core import iyokai_ac_logic as logica
+from core import tornei_flusso_logic as flusso_logica
 from core.ac_rapporto_logic import MAX_BYTE_RAPPORTO, variante_del_rapporto
 from core.iyokai_ac_logic import ErroreAC
 from core.repositories.tornei_repo import tornei_repo as repo
@@ -43,8 +46,9 @@ def _partner(ambiente=None) -> dict:
 
 # ---------------------------------------------------------------- tornei
 async def crea_torneo(guild_id: int, organizzatore_id: int, nome: str, gioco: str, regole: str = "", partner: str | None = None,
-                      privato: bool = False, ambiente=None):
-    """`partner`: le chiavi (separate da virgole) scelte fra quelle configurate dall'owner; un torneo privato può non averne."""
+                      privato: bool = False, ambiente=None, inizio: str | None = None, fine: str | None = None, anticheat: bool | None = None):
+    """`partner`: le chiavi (separate da virgole) scelte fra quelle configurate dall'owner; un torneo privato può non averne.
+    `inizio`, `fine`: gli orari previsti (UTC, `2026-12-07 18:30`); `anticheat`: il torneo richiede iYokai AC (D197), serve l'inizio."""
     nome, gioco = logica.pulisci(nome, logica.MAX_NOME), logica.pulisci(gioco, logica.MAX_GIOCO)
     regole = logica.pulisci_documento(regole)
     if not nome or not gioco:
@@ -54,9 +58,10 @@ async def crea_torneo(guild_id: int, organizzatore_id: int, nome: str, gioco: st
         raise ErroreAC("ac_partner_non_configurato")
     if await repo.conta_tornei_server(guild_id) >= logica.MAX_TORNEI_PER_SERVER:
         raise ErroreAC("ac_troppi_tornei", massimo=logica.MAX_TORNEI_PER_SERVER)
+    orari = flusso_logica.risolvi_orari(inizio, fine, anticheat)
     documenti = {"regolamento": regole} if regole else {}
     return await repo.crea_torneo(guild_id=guild_id, organizzatore_id=organizzatore_id, nome=nome, gioco=gioco, regole=regole,
-                                  privato=privato, partner=chiavi, documenti=documenti, versione=logica.versione_documenti(documenti))
+                                  privato=privato, partner=chiavi, documenti=documenti, versione=logica.versione_documenti(documenti), **orari)
 
 
 async def imposta_documento(torneo_id: int, guild_id: int, tipo: str, testo: str):
@@ -108,6 +113,8 @@ async def entra_con_codice(user_id: int, codice: object, indirizzo: str = "") ->
         if indirizzo:
             _tentativi_codice_ip.consenti(indirizzo)
         raise ErroreAC("ac_codice_non_valido")
+    if await repo.e_escluso(torneo["id"], user_id):
+        raise ErroreAC("ac_escluso")
     if await repo.conta_iscritti(torneo["id"]) >= logica.MAX_ISCRITTI and not await repo.e_iscritto(torneo["id"], user_id):
         raise ErroreAC("ac_torneo_pieno")
     await repo.iscrivi(torneo["id"], user_id)
@@ -137,6 +144,8 @@ async def iscrivi(torneo_id: int, guild_id: int, user_id: int) -> bool:
     riga = await torneo_del_server(torneo_id, guild_id)
     if riga["stato"] != "aperto":
         raise ErroreAC("ac_torneo_non_aperto")
+    if await repo.e_escluso(torneo_id, user_id):
+        raise ErroreAC("ac_escluso")
     if await repo.conta_iscritti(torneo_id) >= logica.MAX_ISCRITTI:
         raise ErroreAC("ac_torneo_pieno")
     return await repo.iscrivi(torneo_id, user_id)
@@ -193,6 +202,7 @@ async def accetta_consenso(user_id: int, torneo_id: int, versione: str, invio_pa
         raise ErroreAC("ac_non_iscritto")
     if versione != torneo["versione_informativa"]:
         raise ErroreAC("ac_informativa_cambiata")
+    durata_minuti = flusso_logica.durata_fino_alla_fine(torneo, durata_minuti)
     cosa = [logica.COSA_RACCOLTA]
     if invio_partner and any(c in _partner(ambiente) for c in torneo["partner"]):
         cosa.append(logica.COSA_INVIO_PARTNER)
@@ -228,6 +238,21 @@ async def imposta_regole(torneo_id: int, guild_id: int, microfono: str | None, r
                                          or not 1 <= revisione_giorni <= logica.MAX_REVISIONE_GIORNI):
         raise ErroreAC("ac_regola_non_valida")
     await repo.imposta_regole_match(torneo["id"], microfono, revisione_giorni)
+    return await repo.torneo(torneo["id"])
+
+
+async def imposta_orari(torneo_id: int, guild_id: int, inizio: str | None = None, fine: str | None = None, anticheat: bool | None = None, ora=None):
+    """
+    Inizio e fine PREVISTI del torneo e se richiede l'AC (D197): comando e pannello usano questa. `None` lascia com'è, «-» toglie l'orario.
+    Dopo il giro del consenso (T-10) inizio e AC non si cambiano più: `ac_flusso_gia_partito`. La fine vera è `/admin-torneo chiudi`.
+    """
+    torneo = await torneo_del_server(torneo_id, guild_id)
+    if torneo["stato"] == "chiuso":
+        raise ErroreAC("ac_torneo_non_aperto")
+    nuovi = flusso_logica.risolvi_orari(inizio, fine, anticheat, dict(torneo), ora)
+    if torneo["consenso_controllato_il"] is not None and (nuovi["inizio_previsto"] != torneo["inizio_previsto"] or nuovi["ac_richiesto"] != torneo["ac_richiesto"]):
+        raise ErroreAC("ac_flusso_gia_partito")
+    await repo.imposta_orari(torneo["id"], nuovi["inizio_previsto"], nuovi["fine_prevista"], nuovi["ac_richiesto"])
     return await repo.torneo(torneo["id"])
 
 
@@ -385,32 +410,37 @@ async def emetti_nonce(user_id: int) -> dict:
     return {"nonce": nonce, "scade_tra": firma.NONCE_SCADE_SECONDI}
 
 
-async def _controlla_firma(user_id: int, risposta: object) -> dict:
-    """Il rapporto dentro la risposta firmata, oppure `ErroreFirma`: firma sul testo grezzo, nonce monouso, chiave del PC. Ordine: dal più economico."""
+async def _controlla_firma(user_id: int, risposta: object, match_id: object):
+    """
+    Il rapporto dentro la risposta firmata e la sessione del torneo, oppure `ErroreFirma`: firma sul testo grezzo, nonce monouso,
+    chiave del torneo registrata per la persona (D197: niente chiave fissa del PC). Ordine: dal più economico.
+    """
     letto = firma.leggi_risposta(risposta)
     impronta = hashlib.sha256(letto.rapporto["nonce"].encode("ascii")).hexdigest()
     if not await repo.consuma_nonce(user_id, impronta):
         raise firma.ErroreFirma("nonce")
-    if await repo.registra_chiave_pc(user_id, letto.chiave, letto.tpm, firma.MAX_CHIAVI_PER_PERSONA) != "ok":
+    match = await repo.match(match_id) if isinstance(match_id, int) and not isinstance(match_id, bool) and 0 < match_id < 2**63 else None
+    if match is None:
         raise firma.ErroreFirma("chiave")
-    return letto.rapporto
+    sessione = await build.controlla_chiave(user_id, match["torneo_id"], letto.chiave)
+    return letto.rapporto, sessione
 
 
 async def registra_rapporto(user_id: int, dati: dict, ambiente=None) -> dict:
     """
     Il rapporto dal programma: `risposta` è la risposta `RAPPORTO` del servizio, a 4 righe, tale e quale (la firma vale sul testo grezzo).
     Stesse regole del verdetto (match in corso, persona tra i giocatori, consenso valido). Un rapporto senza firma valida, con nonce
-    scaduto o già usato o con la chiave di un altro PC NON entra nel punteggio: si salva il verdetto vuoto con il segnale
+    scaduto o già usato o con una chiave diversa da quella del torneo NON entra nel punteggio: si salva il verdetto vuoto con il segnale
     `rapporto_non_firmato` (e il motivo) per lo staff. I segnali e l'esito li decide il server dal rapporto. Nessun ban automatico (D164).
     `da_avvisare`: il livello di rischio è salito rispetto ai rapporti già ricevuti per quel match.
     L'esito porta anche `mancanti` (sezioni ABI 2 assenti) e `scartati` (campi sconosciuti tolti).
     """
     if not isinstance(dati, dict):
         raise ErroreAC("ac_rapporto_non_valido")
-    motivo, rapporto = None, None
+    motivo, rapporto, sessione = None, None, None
     if dati.get("risposta") is not None:
         try:
-            rapporto = await _controlla_firma(user_id, dati["risposta"])
+            rapporto, sessione = await _controlla_firma(user_id, dati["risposta"], dati.get("match"))
         except firma.ErroreFirma as errore:
             motivo = errore.motivo
     elif dati.get("rapporto") is not None:
@@ -420,10 +450,15 @@ async def registra_rapporto(user_id: int, dati: dict, ambiente=None) -> dict:
     base = {"match": dati.get("match"), "segnali": [], "versione_client": dati.get("versione_client", "")}
     if motivo is not None:
         esito = await registra_verdetto(user_id, base, ambiente, controlla_varianti=False)
+        if motivo == "firma":  # testo cambiato dopo la firma del servizio: manomissione (D197), oltre al segnale per lo staff
+            await controllo.esito_manomissione(esito["torneo"]["id"], user_id, "firma_non_valida", {"dove": "rapporto"})
         await repo.salva_non_firmato(esito["verdetto"]["id"], motivo)
         prima_volta = await repo.non_firmati_precedenti(esito["match"]["id"], user_id, esito["verdetto"]["id"]) == 0
         esito.update(rischio=None, da_avvisare=prima_volta, non_firmato=motivo, esito="non_firmato")
         return esito
+    match = await repo.match(dati.get("match"))
+    if match is not None:  # solo la build di quel torneo e giocatore: un'altra impronta è una manomissione (D197)
+        await build.controlla_impronta(match["torneo_id"], user_id, sessione, (rapporto.get("driver") or {}).get("variante"))
     esito = await registra_verdetto(user_id, base | {"rapporto": rapporto}, ambiente)
     verdetto_id = esito["verdetto"]["id"]
     precedente = await repo.rischio_precedente(esito["match"]["id"], user_id, verdetto_id)

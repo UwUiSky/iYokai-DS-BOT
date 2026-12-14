@@ -68,9 +68,10 @@ Xbox Game Bar, Overwolf, AMD) per sembrare legittimo e restare «stream proof».
 5. I fotogrammi vanno solo ai moderatori del torneo, cifrati, e si cancellano con le regole di D173.
 
 **Dove gira il controllo (AC4).** Il servizio sta nella sessione 0 e non vede il desktop dell'utente: `EnumWindows`, `GetDC`,
-`PrintWindow` e `GetWindowDisplayAffinity` lì non trovano nulla. I punti 1, 3 e 4 di questo elenco li fa perciò un aiutante
-(`servizio/aiutante/`), lanciato dal servizio nella sessione dell'utente attivo con `WTSQueryUserToken` + `CreateProcessAsUser`. Legge
-solo le impostazioni dell'utente che lo esegue e restituisce flag e conteggi; il servizio controlla la forma del risultato. Gli handle
+`PrintWindow` e `GetWindowDisplayAffinity` lì non trovano nulla. I punti 1, 3 e 4 di questo elenco li fa perciò iYokai Desktop
+(`iYokai.exe`, D197: l'aiutante separato non c'è più), nella sessione dell'utente, e li manda al servizio con `OVERLAY`. Legge
+solo le impostazioni dell'utente e restituisce flag e conteggi; il servizio controlla la forma del risultato. Viene da un programma
+dell'utente: è un segnale debole (D164). Gli handle
 sugli oggetti (punto 2) non hanno bisogno del desktop e restano nel servizio.
 
 ### 2.3 Hypervisor: perché non ne scriviamo uno nostro

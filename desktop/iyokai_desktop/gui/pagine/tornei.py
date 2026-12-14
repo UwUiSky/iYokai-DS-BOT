@@ -19,9 +19,11 @@ from datetime import datetime
 
 from PySide6.QtCore import QTimer, Signal
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QPlainTextEdit, QPushButton, QSpinBox, QVBoxLayout, QWidget,
+    QApplication, QCheckBox, QComboBox, QMessageBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QPlainTextEdit, QPushButton, QSpinBox, QVBoxLayout, QWidget,
 )
 
+from ...ac_avvio import ErroreAc
+from ...tornei import Tornei
 from ...moduli import DURATE_S, MODULI, ErroreModulo
 from . import Pagina, etichetta
 
@@ -81,6 +83,8 @@ class PaginaTornei(Pagina):
         self._consenso: dict | None = None  # il consenso in corso: fase, modulo, documenti, letti, versione
         self._registrazioni: list[dict] = []
         self._uscendo = False
+        self._popup_aperto: int | None = None
+        self._pacchetti_in_corso: set[int] = set()
         self.timer_secondo, self.timer_registrazione, self.timer_match = QTimer(self), QTimer(self), QTimer(self)
         for timer, ms, azione in ((self.timer_secondo, GIRO_SECONDO_MS, self.giro_secondo), (self.timer_registrazione, GIRO_REGISTRAZIONE_MS, self.giro_registrazione),
                                   (self.timer_match, GIRO_MATCH_MS, self.giro_match)):
@@ -268,8 +272,40 @@ class PaginaTornei(Pagina):
         self.aggiorna_indicatore()
 
     def giro_registrazione(self) -> None:
-        if self.tornei.moduli.attivi() or self.tornei.in_sospeso():
-            self.ctx.esecutore.esegui(self.tornei.tick, None, self.ctx.mostra_errore)
+        if self.tornei.moduli.attivi() or self.tornei.in_sospeso() or self.tornei.flusso.seguiti:
+            self.ctx.esecutore.esegui(self.tornei.tick, lambda _r: self.giro_flusso(), self.ctx.mostra_errore)
+
+    def giro_flusso(self) -> None:
+        """Gli avvisi del torneo con l'AC (D197): riavvio a 5 minuti, uscita dal torneo, popup di fine con pulizia e riavvio."""
+        t = self.ctx.t
+        self._installa_pacchetti()  # dopo un riavvio elevato il pacchetto si prende da qui
+        for e in self.tornei.flusso_eventi():
+            if e["tipo"] == "riavvio":
+                self.ctx.messaggio.emit(t("tornei_flusso_riavvio_msg", nome=e["nome"]))
+            elif e["tipo"] == "riavvio_errore":
+                self.ctx.messaggio.emit(t("tornei_flusso_errore_msg", nome=e["nome"], errore=self.ctx.testo_errore(ErroreAc(e["codice"]))))
+            elif e["tipo"] == "escluso":
+                self.ctx.messaggio.emit(t("tornei_flusso_escluso_squadra_msg" if e["con_la_squadra"] else "tornei_flusso_escluso_msg", nome=e["nome"]))
+            elif e["tipo"] == "fine":
+                self._popup_fine(e)
+
+    def _popup_fine(self, evento: dict) -> None:
+        """«Il torneo è finito, ora puoi riavviare il PC. Buon game»: un solo popup per torneo, finché non lo si conferma."""
+        if self._popup_aperto == evento["torneo"]:
+            return
+        self._popup_aperto = evento["torneo"]
+        t = self.ctx.t
+        finestra = QMessageBox(self)
+        finestra.setWindowTitle(t("tornei_flusso_fine_titolo"))
+        finestra.setText(t("tornei_flusso_fine_testo"))
+        finestra.addButton(t("tornei_flusso_fine_bottone"), QMessageBox.ButtonRole.AcceptRole)
+        finestra.setModal(True)
+        finestra.buttonClicked.connect(lambda _b, ev=evento: self._fine_confermata(ev))
+        finestra.show()
+
+    def _fine_confermata(self, evento: dict) -> None:
+        self._popup_aperto = None
+        self.ctx.esecutore.esegui(lambda: self.tornei.flusso_fine(evento["torneo"]), lambda _r: self.aggiorna(), self._errore)
 
     def giro_match(self) -> None:
         if self.tornei.torneo is None or not self.tornei.moduli.acceso("tornei"):
@@ -485,7 +521,29 @@ class PaginaTornei(Pagina):
         self.aggiorna()
         if fase == "locale":
             self.ctx.esecutore.esegui(self.tornei.tornei_della_persona, self._disegna_elenco, self._errore)
+        if fase == "anticheat" and self.tornei.torneo and self.tornei.torneo.get("ac_richiesto"):
+            self._modalita_torneo(self.tornei.torneo["id"])
         self.giro_match()
+
+    def _modalita_torneo(self, torneo: int) -> None:
+        """Torneo con l'AC (D197): il programma si rilancia con il permesso di amministratore, poi scarica e installa il pacchetto."""
+        if self.tornei.modalita_torneo(torneo):
+            if Tornei.eleva_se_serve({torneo}):
+                QApplication.instance().quit()  # quello elevato parte da solo
+            return
+        self._installa_pacchetti()
+
+    def _installa_pacchetti(self) -> None:
+        for torneo in self.tornei.pacchetti_dovuti():
+            if torneo not in self._pacchetti_in_corso:
+                self._pacchetti_in_corso.add(torneo)
+                self.ctx.esecutore.esegui(lambda t=torneo: self.tornei.installa_pacchetto(t), lambda _r, t=torneo: self._pacchetto_fatto(t),
+                                          lambda e, t=torneo: (self._pacchetti_in_corso.discard(t), self._errore(e)))
+
+    def _pacchetto_fatto(self, torneo: int) -> None:
+        self._pacchetti_in_corso.discard(torneo)
+        self.ctx.messaggio.emit(self.ctx.t("tornei_flusso_pacchetto_msg"))
+        self.aggiorna()
 
     # ------------------------------------------------ codice del torneo e tornei della persona
     def _cerca_codice(self) -> None:

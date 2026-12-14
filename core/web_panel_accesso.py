@@ -76,12 +76,15 @@ _VOCI: dict[str, tuple[str, ...]] = {
         "GET /api/desktop/clip", "POST /api/desktop/clip", "GET /api/desktop/clip/destinazioni",
         "GET /api/desktop/clip/social", "POST /api/desktop/clip/esterna", "DELETE /api/desktop/clip/social/{id}",
         "POST /api/desktop/clip/{id}/condividi", "DELETE /api/desktop/clip/{id}",
-        "GET /api/ac/tornei", "POST /api/ac/consenso", "DELETE /api/ac/consenso/{torneo}", "POST /api/ac/verdetto", "POST /api/ac/rapporto", "GET /api/ac/nonce", "POST /api/ac/codice",
+        "GET /api/ac/tornei", "POST /api/ac/consenso", "DELETE /api/ac/consenso/{torneo}", "POST /api/ac/verdetto", "POST /api/ac/rapporto", "GET /api/ac/nonce", "GET /api/ac/pacchetto", "POST /api/ac/sessione", "POST /api/ac/pulizia", "GET /api/ac/domanda", "POST /api/ac/domanda", "POST /api/ac/codice",
         "POST /api/ac/risultato", "POST /api/ac/risultato/{match}/conferma", "POST /api/ac/risultato/{match}/contesta", "GET /api/ac/classifica/{torneo}",
         "GET /api/ac/classifica/{torneo}/diretta", "GET /api/ac/match/{match}", "POST /api/ac/registrazione/impronta", "POST /api/ac/registrazione/richiesta",
         "POST /api/ac/registrazione/regola", "GET /api/ac/registrazione/richiesta/{match}", "POST /api/ac/registrazione/caricamento",
         "POST /api/ac/registrazione/destinazione", "POST /api/ac/registrazione/visione",
         "PUT /api/ac/registrazione/deposito/{token}", "GET /api/ac/registrazione/deposito/{token}",  # senza Bearer: l'URL firmato è la credenziale
+        "POST /api/ac/sessione-reg/avvia", "POST /api/ac/sessione-reg/pezzo", "POST /api/ac/sessione-reg/destinazione", "POST /api/ac/sessione-reg/chiudi",
+        "POST /api/ac/sessione-reg/visione", "GET /api/ac/sessione-reg/stato/{torneo}",  # D197: registrazione dell'intera sessione
+        "PUT /api/ac/sessione-reg/deposito/{token}", "GET /api/ac/sessione-reg/deposito/{token}",  # senza Bearer: l'URL firmato è la credenziale
         "GET /api/desktop/comandi", "GET /api/desktop/wiki", "GET /api/desktop/versione",
         "POST /api/desktop/accoppia", "GET /api/desktop/accoppia/{id}",  # senza token: ognuna ha i limiti per indirizzo
     ),

@@ -29,14 +29,15 @@ MAX_CANALI = 1000  # la pagina web non ha il tetto dei 25 dei menu di Discord, m
 # Gli esiti che la pagina sa mostrare (mai una chiave scelta da chi scrive nell'indirizzo).
 ESITI_OK = {"ok_spazio": "pw_tornei_ok_spazio", "ok_tolto": "ac_spazio_tolto", "ok_regole": "pw_tornei_ok_regole",
             "ok_variante": "pw_tornei_ok_variante", "ok_variante_tolta": "ac_variante_tolta",
-            "ok_staff": "pw_tornei_ok_staff", "ok_staff_tolto": "pw_tornei_ok_staff_tolto", "ok_documento": "pw_tornei_ok_documento"}
+            "ok_staff": "pw_tornei_ok_staff", "ok_staff_tolto": "pw_tornei_ok_staff_tolto", "ok_documento": "pw_tornei_ok_documento", "ok_orari": "pw_tornei_ok_orari"}
 # Errori delle varianti: i testi dei comandi hanno segnaposto ({max}), qui servono frasi senza.
 ESITI_VARIANTI = {"ac_variante_non_valida": "ac_variante_non_valida", "ac_variante_inesistente": "ac_variante_inesistente",
-                  "ac_troppe_varianti": "pw_tornei_err_troppe_varianti", "ac_durata_non_valida": "pw_tornei_err_durata"}
+                  "ac_troppe_varianti": "pw_tornei_err_troppe_varianti", "ac_durata_non_valida": "pw_tornei_err_durata",
+                  "ac_orario_troppo_vicino": "pw_tornei_err_vicino"}
 ESITI_ERRORE = frozenset({
     "ac_spazio_endpoint", "ac_spazio_regione", "ac_spazio_bucket", "ac_spazio_credenziali", "ac_spazio_senza_cifratura",
     "ac_spazio_prova_fallita", "ac_spazio_oggetti_presenti", "ac_regola_non_valida", "ac_torneo_sconosciuto", "dati_non_validi",
-    "impval_canale_ruolo",
+    "impval_canale_ruolo", "ac_orario_non_valido", "ac_orari_incoerenti", "ac_orario_inizio_mancante", "ac_flusso_gia_partito",
 })
 
 
@@ -113,6 +114,16 @@ def registra_rotte(app: web.Application, *, pagina, errore, server, scrittura, c
                     return vai(indietro + "ac_regola_non_valida")
                 await servizio.imposta_documento(int(torneo), guild.id, str(form.get("tipo", ""))[:20], testo)
                 return vai(indietro + "ok_documento")
+            if azione == "orari":  # la stessa funzione di `/admin-torneo impostazioni` per inizio, fine e AC (D16, D197)
+                torneo = str(form.get("torneo", ""))
+                if not (torneo.isascii() and torneo.isdigit() and len(torneo) <= 18):
+                    return vai(indietro + "ac_torneo_sconosciuto")
+                inizio, fine = str(form.get("inizio", "")).strip(), str(form.get("fine", "")).strip()
+                ac = str(form.get("anticheat", ""))
+                if len(inizio) > 40 or len(fine) > 40 or ac not in ("", "si", "no"):
+                    return vai(indietro + "ac_regola_non_valida")
+                await servizio.imposta_orari(int(torneo), guild.id, inizio or None, fine or None, None if not ac else ac == "si")
+                return vai(indietro + "ok_orari")
             if azione == "regole":
                 giorni = str(form.get("revisione_giorni", "")).strip()
                 if giorni and not (giorni.isascii() and giorni.isdigit() and len(giorni) <= 3):

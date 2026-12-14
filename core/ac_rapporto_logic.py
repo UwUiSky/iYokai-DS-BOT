@@ -102,9 +102,9 @@ _SPEC = {
         "oggetti": ("l", 64, {"overlay": "s64", "oggetto": "s64", "tipo": "u", "apribile": "b",
                               "proprietari": ("l", 16, {"pid": "u", "exe": "s64", "estraneo": "b"})}),
     },
-    # Dispositivi di input (AC6): forma dei descrittori, ID, seriale solo come SHA-256; dall'aiutante solo tempi e conteggi del movimento.
+    # Dispositivi di input (AC6): forma dei descrittori, ID, seriale solo come SHA-256; dal Desktop (INPUT, D197) solo tempi e conteggi del movimento.
     "input": ("?", {
-        "letto": "b", "fuori_torneo": "b", "giri": "u", "giri_falliti": "u", "aiutante_errore": "u", "mouse_attivi_max": "u",
+        "letto": "b", "fuori_torneo": "b", "giri": "u", "giri_falliti": "u", "rifiutati": "u", "mouse_attivi_max": "u",
         "controller_attivi_max": "u", "giri_mouse_e_controller": "u",
         "dispositivi": ("l", 32, {"vid": "u", "pid": "u", "bcd": "u", "velocita": "u", "tipo": "u", "interfacce": "u", "hid": "u",
                                   "descrittore_letto": "b", "impronta": "u", "impronta_stringhe": "u", "seriale_sha256": "?h",

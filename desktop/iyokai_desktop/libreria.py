@@ -29,6 +29,7 @@ import webbrowser
 from threading import Event, Lock
 
 from .impronta_pc import impronta_pc
+from . import cartella_sicura, tornei_elevazione
 from . import aggiornamenti, appunti, clip, clip_editor, clip_windows, integrita, notifiche, presenza, rpc_avanzato
 from .clip import ErroreClip
 from .clip_editor import Selezione
@@ -363,7 +364,9 @@ class Programma:
         return aggiornamenti.prepara(self._servizio_di(self._base(), ""), esito, aggiornamenti.cartella_scarico(), avanzamento, fermati)
 
     def installa_aggiornamento(self, percorso: Path, lancia=None) -> None:
-        """Lancia l'installatore già controllato; chi chiama chiude il programma subito dopo."""
+        """Lancia l'installatore già controllato; chi chiama chiude il programma subito dopo. Mai da elevati: sarebbe un installatore preso dal %TEMP% e lanciato da amministratore."""
+        if tornei_elevazione.e_amministratore():
+            raise ErroreServizio("aggiornamento_non_da_elevati")
         aggiornamenti.avvia_installatore(percorso, *([lancia] if lancia else []))
 
     def servizio(self) -> Servizio:
@@ -577,7 +580,10 @@ class Programma:
     def clip_strumenti(self) -> Strumenti:
         """ffmpeg accanto al programma o nel PATH. Errore: `ffmpeg_mancante`."""
         if self._clip_strumenti is None:
-            self._clip_strumenti = Strumenti(trova_ffmpeg(self._cartelle_ffmpeg))
+            percorso = None
+            if tornei_elevazione.e_amministratore():  # modalità torneo: da elevati si lancia solo una copia controllata in una cartella sicura (D197)
+                percorso = integrita.ffmpeg_per_elevati(integrita.cartella_installazione(), cartella_sicura.crea_cartella_di_lavoro("ffmpeg"))
+            self._clip_strumenti = Strumenti(percorso or trova_ffmpeg(self._cartelle_ffmpeg))
         return self._clip_strumenti
 
     def clip_base_buffer(self) -> Path:
