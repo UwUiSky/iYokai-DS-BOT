@@ -527,7 +527,7 @@
   "pesi": "가중치",
   "phishing": "피싱",
   "piano": "요금제",
-  "piattaforme": "플랫폼",
+  "piattaforme": "플랫폼설정",
   "picarto": "picarto",
   "ping": "ping",
   "ping-ruoli": "역할멘션",
@@ -871,7 +871,7 @@
   "archivio": "보관",
   "ammetti": "허용",
   "iscritti": "참가자",
-  "piattaforma": "플랫폼"
+  "piattaforma": "플랫폼수정"
  },
  "descrizioni": {
   "admin-ai": "서버 AI (관리)",

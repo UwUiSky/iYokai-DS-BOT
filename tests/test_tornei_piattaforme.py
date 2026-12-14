@@ -162,10 +162,10 @@ async def test_la_correzione_dello_staff_ha_lo_storico_e_se_diventa_pc_non_esclu
     righe = {r["user_id"]: r for r in await F.stato_iscritti(t["id"], G)}
     assert righe[A]["senza_ac"] is False and righe[A]["ac_pronto"] is False   # «AC non pronto» finché non accetta
     assert await F.giro_consenso(INIZIO) == [] and await flusso.e_iscritto(t["id"], A)   # il giro non si ripete: niente esclusione
-    storico = await flusso.storico_piattaforme(t["id"])
+    storico = await flusso._pool.fetch("SELECT da, a, staff_id FROM tornei_piattaforme_storico WHERE torneo_id = $1 ORDER BY id DESC", t["id"])
     assert len(storico) == 1 and (storico[0]["da"], storico[0]["a"], storico[0]["staff_id"]) == ("xbox", "pc", STAFF)
     await S.correggi_piattaforma(t["id"], G, A, "pc", STAFF, e_staff=True)   # stessa piattaforma: niente riga nuova
-    assert len(await flusso.storico_piattaforme(t["id"])) == 1
+    assert len(await flusso._pool.fetch("SELECT da, a, staff_id FROM tornei_piattaforme_storico WHERE torneo_id = $1 ORDER BY id DESC", t["id"])) == 1
 
 
 async def test_chi_diventa_pc_non_puo_stare_in_due_tornei_con_l_ac_insieme(flusso):  # noqa: F811

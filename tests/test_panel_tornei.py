@@ -240,7 +240,7 @@ async def test_piattaforme_regola_e_correzione_dal_pannello(ambiente):
         r = await client.post(f"/server/{GUILD}/tornei", data=dati, allow_redirects=False)
         assert r.headers["Location"].endswith("?e=ok_piattaforma_pc")
         assert await tornei_repo.piattaforma_di(t["id"], 123456789012345678) == "pc"
-        assert [x["a"] for x in await tornei_repo.storico_piattaforme(t["id"])] == ["pc"]
+        assert [x["a"] for x in await tornei_repo._pool.fetch("SELECT da, a, staff_id FROM tornei_piattaforme_storico WHERE torneo_id = $1 ORDER BY id DESC", t["id"])] == ["pc"]
         pagina = await (await client.get(f"/server/{GUILD}/tornei")).text()
         assert "Xbox" in pagina and "piattaforme" in pagina
     finally:

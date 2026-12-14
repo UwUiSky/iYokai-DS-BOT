@@ -527,7 +527,7 @@
   "pesi": "重み",
   "phishing": "フィッシング",
   "piano": "プラン",
-  "piattaforme": "プラットフォーム",
+  "piattaforme": "プラットフォーム設定",
   "picarto": "picarto",
   "ping": "ping",
   "ping-ruoli": "ロールメンション",
@@ -871,7 +871,7 @@
   "archivio": "アーカイブ",
   "ammetti": "承認",
   "iscritti": "参加者",
-  "piattaforma": "プラットフォーム"
+  "piattaforma": "プラットフォーム修正"
  },
  "descrizioni": {
   "admin-ai": "サーバーのAI(管理)",
