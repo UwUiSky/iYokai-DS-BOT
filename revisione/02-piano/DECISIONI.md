@@ -2465,3 +2465,16 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
 - **Precisazione dell'orchestratore (13/12/2026)**: l'esclusione automatica parte solo per una manomissione certa (build di un altro
   torneo o di un altro giocatore, impronta sconosciuta, firma non valida). Una build della stessa persona e dello stesso torneo solo
   superata da un ricambio, e le risposte tardive alle domande a sorpresa (rete, PC sospeso), sono segnali allo staff, mai esclusione.
+
+## D198 — iYokai Desktop si installa per macchina, in Programmi (completa D197), 14/12/2026, scelta consigliata
+- **Problema**: l'installazione era per utente (`%LOCALAPPDATA%\Programs`, `PrivilegesRequired=lowest`). In modalità torneo `iYokai.exe`
+  si rilancia da amministratore con `runas` da una cartella che ogni programma dell'utente può scrivere: un programma ostile può
+  sostituire l'eseguibile prima del permesso di Windows e ottenere i diritti di amministratore.
+- **Scelta**: installatore per macchina in `{autopf}\iYokai` (`PrivilegesRequired=admin`): la cartella la scrivono solo gli
+  amministratori. Gli aggiornamenti automatici chiedono il permesso di Windows (una volta per aggiornamento).
+- **Controllo prima di `runas`**: il programma verifica che la sua cartella sia sotto Programmi e che proprietario e permessi non
+  lascino scrivere gli utenti normali; se no, niente modalità torneo e il messaggio «Reinstalla iYokai con l'installatore ufficiale».
+  Con la firma Authenticode (quando c'è il certificato) si controlla anche l'editore dell'eseguibile prima di rilanciarlo.
+- **Passaggio**: chi ha la vecchia installazione per utente riceve un aggiornamento che installa la nuova e toglie la vecchia.
+- Alternative scartate: solo la firma Authenticode (non c'è ancora il certificato, e non ferma la sostituzione delle librerie
+  accanto all'eseguibile); copiare il programma in una cartella sicura a ogni torneo (lento e più fragile).
