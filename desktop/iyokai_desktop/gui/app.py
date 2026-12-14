@@ -75,6 +75,7 @@ def avvia(nascosto: bool = False, prova: bool = False) -> int:
     app.setApplicationName("iYokai Desktop")
     app.setQuitOnLastWindowClosed(False)
     imp = Impostazioni(cartella_config())
+    imp.applica_da_torneo()  # D200: le impostazioni cambiate durante il torneo (da elevati) si applicano al primo avvio normale
     vecchia_installazione.togli_la_vecchia()  # D198: la vecchia installazione per utente la toglie solo il programma non elevato
     installazione_non_sicura = None
     try:
@@ -86,6 +87,7 @@ def avvia(nascosto: bool = False, prova: bool = False) -> int:
     if not istanza.sono_la_prima():
         return 0
     ctx, finestra = costruisci(app, imp)
+    imp.su_rinviata = lambda: ctx.messaggio.emit(ctx.t("imp_da_applicare_a_fine_torneo"))  # D200
     if installazione_non_sicura is not None:
         testo = ctx.testo_errore(installazione_non_sicura)
         if tornei_elevazione.e_amministratore():  # già elevato da una cartella non sicura: ci si ferma, niente torneo con diritti alti

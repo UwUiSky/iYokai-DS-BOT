@@ -645,5 +645,6 @@
   "err_installatore_non_verificato": "更新ファイルを確認できません。起動しません。もう一度ダウンロードしてください。",
   "err_non_da_elevati": "大会のクリップは管理者権限なしで動くプログラムが移動します。大会のあと iYokai Desktop を通常どおり開き、「移動」を選んでください。",
   "clip_sposta_da_torneo": "自分のクリップへ移動",
-  "clip_del_torneo": "大会のクリップ"
+  "clip_del_torneo": "大会のクリップ",
+  "imp_da_applicare_a_fine_torneo": "大会中に変更した設定は、大会の終了後に保存されます。"
 }

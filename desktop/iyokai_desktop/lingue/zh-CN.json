@@ -645,5 +645,6 @@
   "err_installatore_non_verificato": "无法检查更新文件:不会运行它。请重新下载。",
   "err_non_da_elevati": "比赛剪辑需由不带管理员权限的程序来移动：比赛结束后正常打开 iYokai Desktop，再选择“移动”。",
   "clip_sposta_da_torneo": "移动到我的剪辑",
-  "clip_del_torneo": "比赛剪辑"
+  "clip_del_torneo": "比赛剪辑",
+  "imp_da_applicare_a_fine_torneo": "比赛期间更改的设置会在比赛结束后保存。"
 }

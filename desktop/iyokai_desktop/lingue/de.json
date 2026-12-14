@@ -645,5 +645,6 @@
   "err_installatore_non_verificato": "Ich kann die Update-Datei nicht prüfen: Ich starte sie nicht. Lade sie erneut herunter.",
   "err_non_da_elevati": "Turnier-Clips verschiebt das Programm ohne Administratorrechte: Öffne iYokai Desktop nach dem Turnier ganz normal und wähle „Verschieben“.",
   "clip_sposta_da_torneo": "In meine Clips verschieben",
-  "clip_del_torneo": "Turnier-Clip"
+  "clip_del_torneo": "Turnier-Clip",
+  "imp_da_applicare_a_fine_torneo": "Während des Turniers geänderte Einstellungen werden am Ende gespeichert."
 }

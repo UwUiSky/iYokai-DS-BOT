@@ -7,7 +7,8 @@ tasti rapidi, avvisi già letti, ultimo avviso visto. Il codice personale sta ne
 trovato nel file viene spostato nel deposito alla prima lettura. Nessun segreto nel programma.
 Da elevati (modalità torneo, D197) NIENTE si scrive nella cartella dell'utente (giunzioni e collegamenti scambiati): si legge soltanto, e le tre voci del
 flusso del torneo (`CHIAVI_DA_ELEVATI`) vanno in `%ProgramData%\\iYokai\\AC\\impostazioni\\elevato.json` (`cartella_sicura.cartella_dati`); ogni altra
-modifica fatta da elevati non viene salvata, e il codice del dispositivo non si scrive né si toglie.
+modifica fatta da elevati si salva «da applicare» in `da_applicare.json` e la applica il programma normale al primo avvio (`applica_da_torneo`, D200); il codice
+del dispositivo non si scrive né si toglie.
 Funzioni coperte: SPEC D.1, D.15, D.20
 """
 
@@ -159,6 +160,12 @@ def _file_elevato() -> Path:
     return cartella_sicura.cartella_dati("impostazioni") / "elevato.json"
 
 
+def _file_da_applicare() -> Path:
+    from . import cartella_sicura
+
+    return cartella_sicura.cartella_dati("impostazioni") / "da_applicare.json"
+
+
 class Impostazioni:
     def __init__(self, cartella: Path, deposito="sistema") -> None:
         """`deposito`: un oggetto con get_password/set_password/delete_password (come `keyring`), None per non usarlo."""
@@ -169,6 +176,8 @@ class Impostazioni:
         self._ora = time.time
         self._e_elevato = _e_elevato                  # prove: si sostituisce
         self._file_elevato = _file_elevato            # prove: si sostituisce (`Path` del file nella cartella sicura)
+        self._file_da_applicare = _file_da_applicare  # prove: si sostituisce (le altre modifiche fatte da elevati, D200)
+        self.su_rinviata = None                       # la GUI ci mette una funzione: si chiama quando una modifica da elevati viene rimandata a fine torneo
 
     def _elevato(self) -> bool:
         try:
@@ -176,15 +185,23 @@ class Impostazioni:
         except Exception:  # noqa: BLE001 - nel dubbio si scrive come da elevati (niente), mai nella cartella dell'utente
             return True
 
-    def _dati_elevati(self) -> dict:
-        """Le voci del flusso scritte dal programma elevato (file nella cartella sicura, letto da un handle senza collegamenti)."""
+    def _leggi_sicuro(self, file_di) -> dict:
+        """Un file JSON della cartella sicura, letto da un handle senza collegamenti e con un tetto. Assente, rotto o cartella non sicura: `{}`."""
         try:
             from . import cartella_sicura
 
-            dati = json.loads(cartella_sicura.leggi_file_sicuro(self._file_elevato(), 256 * 1024).decode("utf-8"))
-        except Exception:  # noqa: BLE001 - file assente o rotto, cartella sicura non disponibile (ErroreAc): lo stato del flusso riparte vuoto
+            dati = json.loads(cartella_sicura.leggi_file_sicuro(Path(file_di()), 256 * 1024).decode("utf-8"))
+        except Exception:  # noqa: BLE001 - file assente o rotto, cartella sicura non disponibile (ErroreAc)
             return {}
-        return {k: v for k, v in dati.items() if k in CHIAVI_DA_ELEVATI} if isinstance(dati, dict) else {}
+        return dati if isinstance(dati, dict) else {}
+
+    def _dati_elevati(self) -> dict:
+        """Le voci del flusso scritte dal programma elevato (file nella cartella sicura)."""
+        return {k: v for k, v in self._leggi_sicuro(self._file_elevato).items() if k in CHIAVI_DA_ELEVATI}
+
+    def _dati_da_applicare(self) -> dict:
+        """Le altre modifiche fatte da elevati (D200): aspettano il primo avvio senza permessi di amministratore."""
+        return {k: v for k, v in self._leggi_sicuro(self._file_da_applicare).items() if isinstance(k, str) and k not in CHIAVI_DA_ELEVATI}
 
     def _dati(self) -> dict:
         try:
@@ -193,7 +210,7 @@ class Impostazioni:
             dati = {}
         if not isinstance(dati, dict):
             dati = {}
-        return {**dati, **self._dati_elevati()} if self._elevato() else dati
+        return {**dati, **self._dati_da_applicare(), **self._dati_elevati()} if self._elevato() else dati
 
     def _dati_per_scrivere(self) -> dict:
         """Come `_dati`, ma per cambiare qualcosa: un file che non si riesce a leggere non diventa `{}` (si perderebbe tutto)."""
@@ -217,17 +234,43 @@ class Impostazioni:
     def _cambia(self, parti: dict) -> None:
         """Legge, cambia e riscrive sotto il blocco (i setter lo prendono già: il blocco si può riprendere)."""
         with _BLOCCO:
-            if self._elevato():   # D197: da elevati solo lo stato del flusso, e solo nella cartella sicura
-                parti = {k: v for k, v in parti.items() if k in CHIAVI_DA_ELEVATI}
-                if parti:
-                    self._salva_elevato({**self._dati_elevati(), **parti})
+            if self._elevato():   # D197/D200: da elevati niente nella cartella dell'utente; lo stato del flusso e le modifiche «da applicare» stanno nella cartella sicura
+                flusso = {k: v for k, v in parti.items() if k in CHIAVI_DA_ELEVATI}
+                altre = {k: v for k, v in parti.items() if k not in CHIAVI_DA_ELEVATI}
+                if flusso:
+                    self._salva_elevato({**self._dati_elevati(), **flusso})
+                if altre:
+                    self._salva_elevato({**self._dati_da_applicare(), **altre}, self._file_da_applicare)
+                    if self.su_rinviata:
+                        try:
+                            self.su_rinviata()
+                        except Exception:  # noqa: BLE001 - un avviso che non parte non ferma il salvataggio
+                            pass
                 return
             self._salva({**self._dati_per_scrivere(), **parti})
 
-    def _salva_elevato(self, dati: dict) -> None:
+    def applica_da_torneo(self) -> bool:
+        """
+        D200: le modifiche fatte da elevati durante il torneo si applicano al primo avvio normale e il file si toglie (se non si riesce a toglierlo si riapplicano:
+        sono le stesse). True se c'era qualcosa. Mai da elevati.
+        """
+        if self._elevato():
+            return False
+        with _BLOCCO:
+            da_applicare = self._dati_da_applicare()
+            if not da_applicare:
+                return False
+            self._cambia(da_applicare)
+            try:
+                Path(self._file_da_applicare()).unlink(missing_ok=True)
+            except Exception:  # noqa: BLE001
+                pass
+            return True
+
+    def _salva_elevato(self, dati: dict, file_di=None) -> None:
         """Il file dello stato del flusso nella cartella sicura: temporaneo accanto e sostituzione (nessuno, tranne SYSTEM e Administrators, può scriverci)."""
         try:
-            file = Path(self._file_elevato())
+            file = Path((file_di or self._file_elevato)())
         except Exception:  # noqa: BLE001 - la cartella sicura non c'è o non torna: si preferisce non salvare che scrivere altrove
             return
         temporaneo = file.with_name(file.name + ".tmp")

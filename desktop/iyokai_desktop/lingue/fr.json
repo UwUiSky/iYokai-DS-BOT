@@ -645,5 +645,6 @@
   "err_installatore_non_verificato": "Je ne peux pas vérifier le fichier de mise à jour : je ne le lance pas. Retélécharge-le.",
   "err_non_da_elevati": "Les clips du tournoi sont déplacés par le programme sans droits d'administrateur : après le tournoi, rouvre iYokai Desktop normalement et choisis « Déplacer ».",
   "clip_sposta_da_torneo": "Déplacer vers mes clips",
-  "clip_del_torneo": "Clip du tournoi"
+  "clip_del_torneo": "Clip du tournoi",
+  "imp_da_applicare_a_fine_torneo": "Les réglages modifiés pendant le tournoi sont enregistrés à la fin."
 }

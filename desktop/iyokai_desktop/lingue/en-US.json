@@ -645,5 +645,6 @@
   "err_installatore_non_verificato": "I can't verify the update file: I won't run it. Try downloading it again.",
   "err_non_da_elevati": "Tournament clips are moved by the program running without administrator rights: reopen iYokai Desktop normally, after the tournament, and choose \"Move\".",
   "clip_sposta_da_torneo": "Move to my clips",
-  "clip_del_torneo": "Tournament clip"
+  "clip_del_torneo": "Tournament clip",
+  "imp_da_applicare_a_fine_torneo": "Settings changed during the tournament are saved at the end."
 }

@@ -645,5 +645,6 @@
   "err_installatore_non_verificato": "Non posso controllare il file dell'aggiornamento: non lo avvio. Riprova a scaricarlo.",
   "err_non_da_elevati": "Le clip del torneo si spostano dal programma senza permessi di amministratore: riapri iYokai Desktop normalmente, dopo il torneo, e scegli «Sposta».",
   "clip_sposta_da_torneo": "Sposta nelle mie clip",
-  "clip_del_torneo": "Clip del torneo"
+  "clip_del_torneo": "Clip del torneo",
+  "imp_da_applicare_a_fine_torneo": "Le impostazioni cambiate durante il torneo si salvano alla fine."
 }

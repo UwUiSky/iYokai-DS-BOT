@@ -38,6 +38,7 @@ def _impostazioni(tmp_path, elevato, deposito=None):
     imp = Impostazioni(utente, deposito)
     imp._e_elevato = lambda: elevato
     imp._file_elevato = lambda: sicura / "elevato.json"
+    imp._file_da_applicare = lambda: sicura / "da_applicare.json"
     return imp, utente, sicura
 
 
@@ -52,8 +53,11 @@ def test_da_elevati_nessuna_scrittura_nella_cartella_dell_utente(tmp_path, nome)
     imp, utente, sicura = _impostazioni(tmp_path, True)
     getattr(imp, nome)(*SCRITTORI[nome])
     assert not utente.exists() or list(utente.rglob("*")) == [], f"{nome} ha scritto nella cartella dell'utente"
-    if nome not in DEL_FLUSSO:
-        assert list(sicura.iterdir()) == []   # il resto da elevati non si salva da nessuna parte
+    assert {f.name for f in sicura.iterdir()} <= {"elevato.json", "da_applicare.json"}   # solo la cartella sicura, e solo i due file
+    if nome in DEL_FLUSSO:
+        assert (sicura / "elevato.json").exists() and not (sicura / "da_applicare.json").exists()
+    if nome in ("salva_codice", "dimentica_codice"):
+        assert list(sicura.iterdir()) == []   # il codice del dispositivo non si rimanda a dopo: non si scrive
 
 
 def test_da_elevati_lo_stato_del_flusso_va_nella_cartella_sicura_e_si_rilegge(tmp_path):
@@ -61,9 +65,10 @@ def test_da_elevati_lo_stato_del_flusso_va_nella_cartella_sicura_e_si_rilegge(tm
     imp.imposta_build_ac(7, [IMPRONTA])
     imp.imposta_tornei_ac_seguiti([7, 9])
     imp.segna_torneo_finito(3)
-    imp.imposta_lingua("de")   # non è del flusso: perso
+    imp.imposta_lingua("de")   # non è del flusso: va tra le modifiche da applicare a fine torneo
     dati = json.loads((sicura / "elevato.json").read_text(encoding="utf-8"))
     assert set(dati) == set(CHIAVI_DA_ELEVATI) and "lingua" not in dati
+    assert json.loads((sicura / "da_applicare.json").read_text(encoding="utf-8")) == {"lingua": "de"}
     assert imp.build_ac(7) == [IMPRONTA] and imp.tornei_ac_seguiti() == [7, 9] and imp.tornei_finiti_gestiti() == [3]
     assert not utente.exists() or list(utente.rglob("*")) == []
 
@@ -74,6 +79,7 @@ def test_da_elevati_si_leggono_le_impostazioni_dell_utente_e_lo_stato_elevato_vi
     normale.imposta_tornei_ac_seguiti([1])
     elevato = Impostazioni(utente, None)
     elevato._e_elevato, elevato._file_elevato = (lambda: True), (lambda: sicura / "elevato.json")
+    elevato._file_da_applicare = lambda: sicura / "da_applicare.json"
     assert elevato.lingua() == "fr" and elevato.tornei_ac_seguiti() == [1]
     elevato.imposta_tornei_ac_seguiti([1, 2])
     assert elevato.tornei_ac_seguiti() == [1, 2] and normale.tornei_ac_seguiti() == [1]   # il file dell'utente non è cambiato
@@ -82,7 +88,36 @@ def test_da_elevati_si_leggono_le_impostazioni_dell_utente_e_lo_stato_elevato_vi
 def test_un_file_dello_stato_elevato_con_voci_estranee_si_ripulisce(tmp_path):
     imp, _, sicura = _impostazioni(tmp_path, True)
     (sicura / "elevato.json").write_text(json.dumps({"lingua": "de", "build_ac": {"7": [IMPRONTA]}}), encoding="utf-8")
-    assert imp.build_ac(7) == [IMPRONTA] and imp.lingua() != "de"
+    assert imp.build_ac(7) == [IMPRONTA] and imp.lingua() != "de"   # nel file dello stato una voce estranea non vale
+
+
+def test_le_modifiche_da_elevati_si_applicano_al_primo_avvio_normale_e_il_file_si_toglie(tmp_path):
+    elevato, utente, sicura = _impostazioni(tmp_path, True)
+    avvisi = []
+    elevato.su_rinviata = lambda: avvisi.append(1)
+    elevato.imposta_lingua("de")
+    elevato.imposta_tema("scuro")
+    assert avvisi and elevato.lingua() == "de" and elevato.tema() == "scuro"   # da elevati si vedono già
+    assert not utente.exists() or list(utente.rglob("*")) == []
+    normale = Impostazioni(utente, None)
+    normale._e_elevato, normale._file_elevato = (lambda: False), (lambda: sicura / "elevato.json")
+    normale._file_da_applicare = lambda: sicura / "da_applicare.json"
+    assert normale.lingua() != "de"
+    assert normale.applica_da_torneo() is True
+    assert normale.lingua() == "de" and normale.tema() == "scuro" and not (sicura / "da_applicare.json").exists()
+    assert normale.applica_da_torneo() is False
+
+
+def test_da_elevati_non_si_applica_niente(tmp_path):
+    elevato, utente, sicura = _impostazioni(tmp_path, True)
+    elevato.imposta_lingua("de")
+    assert elevato.applica_da_torneo() is False and (sicura / "da_applicare.json").exists()
+
+
+def test_la_frase_delle_impostazioni_rimandate_c_e_in_10_lingue():
+    cartella = Path(libreria.__file__).parent / "lingue"
+    for file in cartella.glob("*.json"):
+        assert json.loads(file.read_text(encoding="utf-8")).get("imp_da_applicare_a_fine_torneo"), file.name
 
 
 def test_da_utente_normale_le_impostazioni_si_scrivono_come_prima(tmp_path):
