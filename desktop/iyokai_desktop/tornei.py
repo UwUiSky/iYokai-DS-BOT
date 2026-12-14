@@ -183,7 +183,7 @@ class Tornei:
         return self.p.servizio()
 
     def archivio(self) -> Archivio:
-        return Archivio(self.p.clip_base_buffer(), self._ora)
+        return Archivio(self._base_sessioni(), self._ora)
 
     # ------------------------------------------------ moduli: accendere, spegnere
     def _accendi_modulo(self, modulo: str, scadenza: float, durata_s: int) -> None:
@@ -573,9 +573,18 @@ class Tornei:
             return  # un torneo senza moduli accesi: si lascia andare, si chiude con la fine (`flusso_fine`)
         self._riprendi_sessioni_rimaste()
 
+    def _base_sessioni(self) -> Path:
+        """
+        Dove sta la registrazione della sessione. Da elevati MAI una cartella che l'utente può scrivere (giunzioni e collegamenti scambiati mentre
+        ffmpeg scrive o il programma cancella): la cartella sicura `%ProgramData%\\iYokai\\AC\\sessioni`. Da utente normale il disco scelto per il buffer.
+        """
+        if tornei_elevazione.e_windows() and tornei_elevazione.e_amministratore():
+            return cartella_sicura.cartella_dati("sessioni")
+        return Path(self.p.clip_base_buffer())
+
     def _nuova_sessione(self, torneo_id: int):
         strumenti = self.p.clip_strumenti()
-        return tornei_sessione.SessioneRegistrata(self.p.clip_base_buffer(), self._servizio, torneo_id, strumenti.ffmpeg, spazio=self.p._spazio_libero, ora=self._ora)
+        return tornei_sessione.SessioneRegistrata(self._base_sessioni(), self._servizio, torneo_id, strumenti.ffmpeg, spazio=self.p._spazio_libero, ora=self._ora)
 
     def _avvia_sessione(self, sessione) -> None:
         i = self.p.imp.clip()
@@ -599,12 +608,12 @@ class Tornei:
                     self._sessione_reg = None
 
     def _sessione_rimasta(self, torneo: int):
-        cartella = Path(self.p.clip_base_buffer()) / tornei_sessione.CARTELLA / f"torneo_{torneo}"
+        cartella = self._base_sessioni() / tornei_sessione.CARTELLA / f"torneo_{torneo}"
         return self._nuova_sessione(torneo) if (cartella / "sessione.json").is_file() else None
 
     def _riprendi_sessioni_rimaste(self) -> None:
         """Dopo il riavvio o a torneo finito: i pezzi cifrati non ancora arrivati si caricano; quando è tutto lì la sessione si chiude e si toglie."""
-        radice = Path(self.p.clip_base_buffer()) / tornei_sessione.CARTELLA
+        radice = self._base_sessioni() / tornei_sessione.CARTELLA
         if not radice.is_dir() or self._ora() - self._ultima_ripresa < INTERVALLO_FLUSSO_S:
             return
         self._ultima_ripresa = self._ora()
