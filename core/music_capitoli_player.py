@@ -6,7 +6,7 @@ inizio e una fine in `extras`. Il player le fa partire dal punto giusto (`start`
 dopo (`end`) con le funzioni di Lavalink: il video non si scarica e non si taglia. Posizione e `seek` sono
 relativi al brano, cosi' barra di avanzamento, `vai-a` e `ricomincia` non cambiano.
 Funzioni coperte: SPEC §9 (catalogo MUS-017)
-Dipende da: core/music_capitoli_logic.py
+Dipende da: core/music_capitoli_logic.py, core/music_annuncio.py
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ import time
 
 import wavelink
 
+from core.music_annuncio import CodaConAnnunci
 from core.music_capitoli_logic import Voce
 
 CHIAVE_INIZIO = "capitolo_inizio_ms"
@@ -46,7 +47,12 @@ def brani_da_voci(video, voci: list[Voce], richiedente: int) -> list[wavelink.Pl
 
 
 class PlayerCapitoli(wavelink.Player):
-    """Un `wavelink.Player` che capisce le voci di un elenco (stessa cosa per ogni altra traccia)."""
+    """Un `wavelink.Player` che capisce le voci di un elenco (stessa cosa per ogni altra traccia) e con la coda che
+    tiene l'annuncio del prossimo brano (D203)."""
+
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.queue = CodaConAnnunci()
 
     async def play(self, track, *, start: int = 0, end: int | None = None, **opzioni):
         limiti = limiti_del_brano(track)

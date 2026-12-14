@@ -9793,5 +9793,10 @@
   "voce_ev_nome_radio": "라디오",
   "voce_radio_sigla_1": "iYokai 라디오입니다. 계속 함께해요.",
   "voce_radio_sigla_2": "여기는 정령들의 목소리, iYokai 라디오입니다. 가지 마세요.",
-  "voce_radio_ora_in_onda": "지금 나오는 곡은 {titolo}입니다."
+  "voce_radio_ora_in_onda": "지금 나오는 곡은 {titolo}입니다.",
+  "voce_ev_nome_annunci": "곡 안내 방송",
+  "voce_annunci_serve_piano": "곡 안내 방송은 유료 플랜 서버만 끌 수 있습니다.",
+  "music_annuncio_non_saltabile": "안내 방송은 건너뛸 수 없습니다. 몇 초면 끝납니다. 유료 플랜 서버는 건너뛸 수 있습니다.",
+  "music_coda_annuncio_in_onda": "📢 안내 방송 중: {testo}",
+  "music_coda_annuncio_prossimo": "📢 1번 곡 앞 안내 방송: {testo}"
 }

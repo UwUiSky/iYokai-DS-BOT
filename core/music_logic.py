@@ -92,14 +92,19 @@ def build_queue_display(
     queued_titles: list[str],
     max_shown: int = 10,
     lingua: str = "it",
+    annuncio_in_onda: str | None = None,
+    annuncio_prossimo: str | None = None,
 ) -> str:
     """
     Testo pronto per un embed — non un oggetto discord.Embed qui
     dentro (questa funzione resta pura, senza discord.py), il
     chiamante lo mette dentro un embed come preferisce.
+    D203: gli annunci hanno il loro testo e una riga senza numero (i brani contano solo se stessi).
     """
     righe = []
-    if current_title is not None:
+    if annuncio_in_onda is not None:
+        righe.append(t("music_coda_annuncio_in_onda", lingua, testo=annuncio_in_onda))
+    elif current_title is not None:
         righe.append(t("music_coda_in_riproduzione", lingua, titolo=current_title))
     else:
         righe.append(t("music_coda_nessuna_traccia", lingua))
@@ -109,6 +114,8 @@ def build_queue_display(
         return "\n".join(righe)
 
     righe.append("\n" + t("music_coda_in_coda", lingua))
+    if annuncio_prossimo is not None:
+        righe.append(t("music_coda_annuncio_prossimo", lingua, testo=annuncio_prossimo))
     for indice, titolo in enumerate(queued_titles[:max_shown], start=1):
         righe.append(f"{indice}. {titolo}")
 

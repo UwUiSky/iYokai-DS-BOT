@@ -5,6 +5,7 @@ Ascolta il brano che inizia e finisce sui bot musicali: annuncio «ora in
 riproduzione» nel canale scelto dal server e spegnimento del mescola fisso
 quando la coda finisce; pausa quando il canale resta vuoto (MUS-053); titolo del brano come stato dei
 bot della flotta (MUS-061, mai del principale).
+Prepara l'annuncio del brano dopo (D203).
 Funzioni coperte: SPEC §9 (catalogo MUS-057, MUS-058, MUS-038, MUS-053, MUS-061)
 Dipende da: core/music_announce_logic.py, core/music_settings_logic.py
 """
@@ -24,6 +25,7 @@ from discord.ext import commands
 from core.database import db
 from core.music_announce_logic import PausaAnnunci, embed_brano
 from core.music_indovina_logic import in_gioco
+from core.music_queue_logic import corrente_reale, e_annuncio
 from core.music_stato_logic import LimiteStato, titolo_per_stato
 from core.music_playlist_logic import brani_da_coda, brano_da_traccia
 from core.music_settings_logic import load_music_settings, title_blocked, track_too_long
@@ -210,7 +212,7 @@ class MusicEventiCog(commands.Cog):
         try:
             if not (await load_music_settings(db, guild_id)).persist_queue:
                 return
-            brani, _fuori = brani_da_coda(player.current, player.queue)
+            brani, _fuori = brani_da_coda(corrente_reale(player), player.queue)
             await music_saved_queue_repo.salva(guild_id, canale_id, brani)
         except Exception:
             logger.exception("Salvataggio della coda non riuscito.")
@@ -223,6 +225,11 @@ class MusicEventiCog(commands.Cog):
             return
         if in_gioco(guild.id):
             return  # MUS-019: l'annuncio rivelerebbe il titolo
+        if e_annuncio(getattr(payload, "track", None)):
+            return  # D203: un annuncio non è un brano: niente stato, playlist del giorno, embed
+        musica = getattr(self.bot, "get_cog", lambda _n: None)("MusicCog")
+        if musica is not None and hasattr(player, "queue"):
+            musica._annuncio_in_background(player)  # D203: l'annuncio del brano dopo questo
         try:
             impostazioni = await load_music_settings(db, guild.id)
             if impostazioni.daily_playlist:  # MUS-045

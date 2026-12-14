@@ -9793,5 +9793,10 @@
   "voce_ev_nome_radio": "das Radio",
   "voce_radio_sigla_1": "Du hörst iYokai Radio. Bleib bei mir.",
   "voce_radio_sigla_2": "Hier ist iYokai Radio, die Stimme der Geister. Geh nicht weg.",
-  "voce_radio_ora_in_onda": "Jetzt läuft: {titolo}."
+  "voce_radio_ora_in_onda": "Jetzt läuft: {titolo}.",
+  "voce_ev_nome_annunci": "Titelansagen",
+  "voce_annunci_serve_piano": "Nur Server mit einem bezahlten Plan können die Titelansagen ausschalten.",
+  "music_annuncio_non_saltabile": "Die Ansage lässt sich nicht überspringen: Sie dauert nur wenige Sekunden. Server mit einem bezahlten Plan können sie überspringen.",
+  "music_coda_annuncio_in_onda": "📢 Ansage läuft: {testo}",
+  "music_coda_annuncio_prossimo": "📢 Ansage vor Titel 1: {testo}"
 }

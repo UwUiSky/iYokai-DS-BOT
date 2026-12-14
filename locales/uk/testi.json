@@ -9793,5 +9793,10 @@
   "voce_ev_nome_radio": "радіо",
   "voce_radio_sigla_1": "Ви слухаєте iYokai Radio. Залишайтеся зі мною.",
   "voce_radio_sigla_2": "Це iYokai Radio, голос духів. Не йдіть.",
-  "voce_radio_ora_in_onda": "Зараз в ефірі: {titolo}."
+  "voce_radio_ora_in_onda": "Зараз в ефірі: {titolo}.",
+  "voce_ev_nome_annunci": "оголошення треків",
+  "voce_annunci_serve_piano": "Вимикати оголошення треків можуть лише сервери з платним тарифом.",
+  "music_annuncio_non_saltabile": "Оголошення не можна пропустити: воно триває кілька секунд. Сервери з платним тарифом можуть його пропустити.",
+  "music_coda_annuncio_in_onda": "📢 Оголошення в ефірі: {testo}",
+  "music_coda_annuncio_prossimo": "📢 Оголошення перед треком 1: {testo}"
 }

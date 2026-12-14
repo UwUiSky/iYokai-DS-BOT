@@ -9793,5 +9793,10 @@
   "voce_ev_nome_radio": "ラジオ",
   "voce_radio_sigla_1": "iYokai ラジオです。そのままお聞きください。",
   "voce_radio_sigla_2": "こちらは iYokai ラジオ、精霊たちの声です。どこにも行かないでね。",
-  "voce_radio_ora_in_onda": "ただいまの曲は、{titolo}。"
+  "voce_radio_ora_in_onda": "ただいまの曲は、{titolo}。",
+  "voce_ev_nome_annunci": "曲のアナウンス",
+  "voce_annunci_serve_piano": "曲のアナウンスをオフにできるのは、有料プランのサーバーだけです。",
+  "music_annuncio_non_saltabile": "アナウンスはスキップできません。数秒で終わります。有料プランのサーバーはスキップできます。",
+  "music_coda_annuncio_in_onda": "📢 アナウンス中: {testo}",
+  "music_coda_annuncio_prossimo": "📢 1曲目の前のアナウンス: {testo}"
 }

@@ -9793,5 +9793,10 @@
   "voce_ev_nome_radio": "la radio",
   "voce_radio_sigla_1": "Vous écoutez iYokai Radio. Restez avec moi.",
   "voce_radio_sigla_2": "Ici iYokai Radio, la voix des esprits. Ne partez pas.",
-  "voce_radio_ora_in_onda": "En ce moment : {titolo}."
+  "voce_radio_ora_in_onda": "En ce moment : {titolo}.",
+  "voce_ev_nome_annunci": "annonces des morceaux",
+  "voce_annunci_serve_piano": "Seuls les serveurs avec un abonnement payant peuvent désactiver les annonces des morceaux.",
+  "music_annuncio_non_saltabile": "L'annonce ne peut pas être passée : elle dure quelques secondes. Les serveurs avec un abonnement payant peuvent la passer.",
+  "music_coda_annuncio_in_onda": "📢 Annonce en cours : {testo}",
+  "music_coda_annuncio_prossimo": "📢 Annonce avant le morceau 1 : {testo}"
 }
