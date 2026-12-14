@@ -492,16 +492,23 @@ class Tornei:
         Un torneo con l'AC è cominciato per questo PC (consenso dato): lo si segue anche dopo i riavvii. Ritorna True se per il torneo serve il
         permesso di amministratore e il programma non lo ha ancora: la finestra chiede `eleva_se_serve`.
         """
+        if tornei_elevazione.serve_elevazione(True, tornei_elevazione.e_amministratore()):
+            cartella_sicura.installazione_sicura()  # D198: se il programma non è installato in modo sicuro niente modalità torneo (`installazione_non_sicura`)
         self.flusso.seguiti.add(torneo)
         self._segna_seguiti(self.flusso.seguiti)
         return tornei_elevazione.serve_elevazione(True, tornei_elevazione.e_amministratore())
 
     @staticmethod
-    def eleva_se_serve(seguiti, riavvia=None, amministratore=None) -> bool:
-        """All'avvio e dopo il consenso: con un torneo in corso e senza permessi il programma si rilancia con `runas` (poi esce)."""
+    def eleva_se_serve(seguiti, riavvia=None, amministratore=None, controllo=None) -> bool:
+        """
+        All'avvio e dopo il consenso: con un torneo in corso e senza permessi il programma si rilancia con `runas` (poi esce). Prima di `runas`, e di
+        nuovo da elevati all'avvio, la cartella del programma si controlla (D198): errore `installazione_non_sicura`, e `runas` non parte.
+        """
         if not seguiti:
             return False
         e_admin = tornei_elevazione.e_amministratore() if amministratore is None else amministratore
+        if tornei_elevazione.e_windows() or controllo is not None:
+            (controllo or cartella_sicura.installazione_sicura)()
         if not tornei_elevazione.serve_elevazione(True, e_admin):
             return False
         return (riavvia or tornei_elevazione.riavvia_elevato)(["gui", "--nascosto"])

@@ -126,7 +126,7 @@ def test_il_ricevitore_del_punteggio_ascolta_solo_sul_proprio_pc():
 
 
 # D197: la modalità torneo (elevazione, pacchetto firmato, inventario delle finestre, pipe del servizio) vive solo in questi file.
-MODALITA_TORNEO_D197 = ("ac_avvio.py", "ac_overlay.py", "tornei_elevazione.py", "tornei_pacchetto.py", "tornei_flusso.py", "tornei.py")
+MODALITA_TORNEO_D197 = ("ac_avvio.py", "ac_overlay.py", "tornei_elevazione.py", "tornei_pacchetto.py", "tornei_flusso.py", "tornei.py", "aggiornamenti.py", "cartella_sicura.py")  # cartella_sicura.py: controllo della cartella prima di runas (D198); aggiornamenti.py: installatore per macchina con il permesso di Windows (D198)
 
 
 def test_l_anticheat_resta_spento_e_non_installa_niente():

@@ -635,5 +635,7 @@
   "err_sessione_chiusa": "이 세션의 녹화는 이미 종료되었습니다.",
   "err_cartella_non_sicura": "안티치트용 보호 폴더를 준비할 수 없습니다. 안전을 위해 중단합니다.",
   "err_ffmpeg_non_fidato": "녹화 도구(ffmpeg)가 iYokai가 설치한 것과 달라 실행하지 않습니다.",
-  "err_aggiornamento_non_da_elevati": "안티치트가 있는 대회 중에는 프로그램을 업데이트하지 않습니다. 대회 후에 다시 시도하세요."
+  "err_aggiornamento_non_da_elevati": "안티치트가 있는 대회 중에는 프로그램을 업데이트하지 않습니다. 대회 후에 다시 시도하세요.",
+  "err_installazione_non_sicura": "이 iYokai 설치는 대회 모드에 안전하지 않습니다. 공식 설치 프로그램으로 iYokai를 다시 설치하세요.",
+  "err_installatore_non_avviato": "업데이트가 시작되지 않았습니다. 설치하려면 Windows의 허가가 필요합니다."
 }

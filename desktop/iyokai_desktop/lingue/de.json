@@ -635,5 +635,7 @@
   "err_sessione_chiusa": "Die Aufzeichnung dieser Sitzung ist bereits beendet.",
   "err_cartella_non_sicura": "Ich kann keinen geschützten Ordner für den Anti-Cheat vorbereiten: aus Sicherheitsgründen höre ich auf.",
   "err_ffmpeg_non_fidato": "Das Aufzeichnungsprogramm (ffmpeg) ist nicht das von iYokai installierte: ich starte es nicht.",
-  "err_aggiornamento_non_da_elevati": "Während eines Turniers mit Anti-Cheat wird das Programm nicht aktualisiert: versuche es nach dem Turnier."
+  "err_aggiornamento_non_da_elevati": "Während eines Turniers mit Anti-Cheat wird das Programm nicht aktualisiert: versuche es nach dem Turnier.",
+  "err_installazione_non_sicura": "Diese iYokai-Installation ist für den Turniermodus nicht sicher. Installiere iYokai mit dem offiziellen Installationsprogramm neu.",
+  "err_installatore_non_avviato": "Das Update wurde nicht gestartet: Zum Installieren ist die Erlaubnis von Windows nötig."
 }

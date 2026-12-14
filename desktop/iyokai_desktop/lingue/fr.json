@@ -635,5 +635,7 @@
   "err_sessione_chiusa": "L'enregistrement de cette session est déjà fermé.",
   "err_cartella_non_sicura": "Je ne peux pas préparer un dossier protégé pour l'anticheat : je m'arrête par sécurité.",
   "err_ffmpeg_non_fidato": "L'outil d'enregistrement (ffmpeg) n'est pas celui installé par iYokai : je ne le lance pas.",
-  "err_aggiornamento_non_da_elevati": "Pendant un tournoi avec l'anticheat, le programme ne se met pas à jour : réessaie après le tournoi."
+  "err_aggiornamento_non_da_elevati": "Pendant un tournoi avec l'anticheat, le programme ne se met pas à jour : réessaie après le tournoi.",
+  "err_installazione_non_sicura": "Cette installation d'iYokai n'est pas sûre pour le mode tournoi. Réinstalle iYokai avec l'installateur officiel.",
+  "err_installatore_non_avviato": "La mise à jour n'a pas démarré : l'autorisation de Windows est nécessaire pour l'installer."
 }
