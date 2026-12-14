@@ -88,6 +88,7 @@ all'ultima riga di `.claude/memoria/orchestratore.md`. Le decisioni sono in `rev
 - **VO4** (#142, D203, dev-musica, wt-vo4, DB iyokai_wvo4, migr. 1086): annuncio vocale in coda in tutti i player, non saltabile tranne piani a pagamento.
 - **AC7** (#179, D205, wt-ac7, DB iyokai_wac7, migr. 1087): TPM quote con nonce, tipo di TPM (fTPM/discreto di serie/esterno/virtuale), HWID cambiati vs reinstallazione pulita.
 - **L4** (#180, dev-core, wt-l4, DB iyokai_wl4): residui delle lingue (madrelingua dopo, la fa fare l'owner).
-- Dopo: **NS2** (#94, D204): verifica dell'età con servizi gratuiti, interfaccia unica. Migr. 1088.
+- **NS2** (partito) (#94, D204): verifica dell'età con servizi gratuiti, interfaccia unica. Migr. 1088.
 - Suite completa su main e5c16c9e in wt-suite (DB iyokai_wsuite), 4 parti in scratchpad/suite.
 - .env per il server preparato (scratchpad/env_server, mandato all'owner). Corretta la porta del voto (8425).
+- Dopo: **L5** (#180): motivi del registro di Discord it/en secondo il server (D176), circa 190 punti.
