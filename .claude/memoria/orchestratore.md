@@ -292,3 +292,4 @@ Dopo il bot: app utente (non ancora fatta), programma desktop .exe, poi il sito.
 - 14/12: unito feat/ritardatari (D201+D202) 5458b5f0 + fix nomi CJK; test mirati 816 verdi; smoke fatto.
 - 14/12 11:00: controllo programmato. Giro 6 partito: TK2 (#157), VO3 (#142), WP2 (#91); vedi PIANO_FINALE. Prossimo: rivedere e unire, giro mirato, rapporto di prontezza.
 - 14/12 pom.: giro 6 unito e pubblicato (WP2 04622b73, TK2 18d9ead8, VO3 27741c09 + traduzione Radio f1a7d5aa); test mirati verdi; #91 e #157 chiuse. Prossimo: caccia ai bug sulle aree del blocco, poi rapporto di prontezza per l'owner.
+- 14/12 sera: caccia giro 6 (5 confermati + 5 plausibili) tutti corretti e uniti (fix/caccia6-drive, fix/caccia6-tornei); 509 test mirati verdi. Prossimo: rapporto di prontezza per l'owner (PIANO_FINALE passo 4).
