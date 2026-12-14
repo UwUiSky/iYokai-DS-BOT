@@ -66,7 +66,7 @@ async def test_ruoli_dello_staff_e_livelli_del_membro(db_pronto):
 
     ruolo_mod, ruolo_adm = fake_role(31, "Mod"), fake_role(32, "Adm")
     guild = _guild_con_ruoli(ruolo_mod, ruolo_adm)
-    await imposta_ruolo(guild, TipoRuolo.MOD, ruolo_mod, 2)
+    await imposta_ruolo(guild, TipoRuolo.MOD, ruolo_mod, 2, autore=fake_member(2))  # il proprietario passa sempre
     staff = {v.tipo: v for v in await pv.ruoli_dello_staff(guild)}
     assert staff[TipoRuolo.MOD].esiste and staff[TipoRuolo.MOD].ruolo_id == 31
     assert "mod-sanzioni" in staff[TipoRuolo.MOD].gruppi
@@ -85,7 +85,7 @@ async def test_il_comando_staff_scrive_dal_punto_unico_e_rifiuta_il_ruolo_admin_
     guild = _guild_con_ruoli(r_mod, r_adm)
     cog = ConfigPermessiCog(MagicMock())
     cb = ConfigPermessiCog.staff.callback
-    utente = fake_member(5, guild_permissions=discord.Permissions(manage_guild=True))
+    utente = fake_member(5, guild_permissions=discord.Permissions(manage_guild=True, moderate_members=True))
     utente.__class__ = discord.Member  # isinstance nel comando
     i = fake_interaction(guild=guild, user=utente)
     i.locale = discord.Locale.italian
