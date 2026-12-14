@@ -56,6 +56,9 @@ def test_setup_logging_scrive_davvero_un_file_json_valido():
     # Forza lo scaricamento su disco di tutti gli handler del file
     # (RotatingFileHandler bufferizza a livello di sistema operativo,
     # non serve altro, ma flush esplicito non fa mai male in un test).
+    from core.log_coda import ferma_log_in_coda
+
+    ferma_log_in_coda()  # la riga passa da una coda con un thread: si aspetta che sia scritta prima di leggere il file
     for handler in logging.getLogger().handlers:
         handler.flush()
 

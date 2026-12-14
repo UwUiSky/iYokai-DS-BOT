@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 import logging.handlers
+import copy
 import queue
 
 TETTO_CODA = 20_000
@@ -23,6 +24,16 @@ class CodaLimitata(logging.handlers.QueueHandler):
     def __init__(self, coda: queue.Queue) -> None:
         super().__init__(coda)
         self.scartati = 0
+
+    def prepare(self, record: logging.LogRecord) -> logging.LogRecord:
+        """
+        La coda resta nello stesso processo: il record passa intatto (eccezione compresa) e solo il testo si risolve subito. Il
+        `prepare` di base lo formatterebbe con il formato di `basicConfig` («INFO:nome:...») e il JSON avrebbe il prefisso doppio.
+        """
+        record = copy.copy(record)
+        record.message = record.getMessage()
+        record.msg, record.args = record.message, None
+        return record
 
     def enqueue(self, record: logging.LogRecord) -> None:
         try:
