@@ -868,7 +868,9 @@
   "segnala-minorenne": "minderjährig-melden",
   "variante": "variante",
   "bloxlink": "bloxlink",
-  "archivio": "archiv"
+  "archivio": "archiv",
+  "ammetti": "zulassen",
+  "iscritti": "teilnehmer"
  },
  "descrizioni": {
   "admin-ai": "Server-KI (Admin)",
@@ -2272,7 +2274,9 @@
   "admin-torneo variante togli": "Entfernt eine Programmvariante aus dem Turnier.",
   "admin-torneo staff": "Team-Kanal des Turniers für Anti-Cheat-Hinweise",
   "admin-ticket bloxlink": "Bloxlink-Schlüssel des Servers setzen oder entfernen (für das Roblox-Profil in Tickets).",
-  "admin-ticket archivio": "Kanal, in dem der Bot das Transkript jedes geschlossenen Tickets archiviert."
+  "admin-ticket archivio": "Kanal, in dem der Bot das Transkript jedes geschlossenen Tickets archiviert.",
+  "admin-torneo ammetti": "Einen Nachzügler nach Anmeldeschluss von Hand anmelden.",
+  "admin-torneo iscritti": "Wer angemeldet ist und ob der Anti-Cheat bereit ist."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Wo der Boss erscheint",
@@ -4793,7 +4797,10 @@
   "admin-torneo crea:anticheat": "Ja = das Turnier verlangt iYokai AC (Beginn nötig)",
   "admin-torneo impostazioni:inizio": "Geplanter Beginn in UTC, z. B. 2026-12-07 18:30 (- = entfernen, leer = unverändert)",
   "admin-torneo impostazioni:fine": "Geplantes Ende in UTC (- = entfernen, leer = unverändert)",
-  "admin-torneo impostazioni:anticheat": "Ja oder nein: das Turnier verlangt iYokai AC (leer = unverändert)"
+  "admin-torneo impostazioni:anticheat": "Ja oder nein: das Turnier verlangt iYokai AC (leer = unverändert)",
+  "admin-torneo ammetti:torneo": "Die Turniernummer",
+  "admin-torneo ammetti:utente": "Die zuzulassende Person",
+  "admin-torneo iscritti:torneo": "Die Turniernummer"
  },
  "menu": {
   "Apri ticket": "Ticket öffnen",

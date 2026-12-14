@@ -868,7 +868,9 @@
   "segnala-minorenne": "미성년신고",
   "variante": "변형",
   "bloxlink": "bloxlink",
-  "archivio": "보관"
+  "archivio": "보관",
+  "ammetti": "허용",
+  "iscritti": "참가자"
  },
  "descrizioni": {
   "admin-ai": "서버 AI (관리)",
@@ -2272,7 +2274,9 @@
   "admin-torneo variante togli": "대회에서 프로그램 변형을 제거합니다.",
   "admin-torneo staff": "대회 스태프 채널(안티치트 알림용)",
   "admin-ticket bloxlink": "서버의 Bloxlink 키를 설정하거나 삭제해요 (티켓의 Roblox 프로필용).",
-  "admin-ticket archivio": "닫힌 티켓의 대화 기록을 봇이 보관하는 채널."
+  "admin-ticket archivio": "닫힌 티켓의 대화 기록을 봇이 보관하는 채널.",
+  "admin-torneo ammetti": "등록 마감 후 늦은 사람을 직접 등록합니다.",
+  "admin-torneo iscritti": "누가 등록했고 안티치트가 준비되었는지 보여 줍니다."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "보스가 나타나는 곳",
@@ -4793,7 +4797,10 @@
   "admin-torneo crea:anticheat": "예 = 대회에서 iYokai AC 필수(시작 시각 필요)",
   "admin-torneo impostazioni:inizio": "시작 예정 시각(UTC). 예: 2026-12-07 18:30 (- = 삭제, 비움 = 변경 없음)",
   "admin-torneo impostazioni:fine": "종료 예정 시각(UTC, - = 삭제, 비움 = 변경 없음)",
-  "admin-torneo impostazioni:anticheat": "예/아니요: 대회에서 iYokai AC 필수(비움 = 변경 없음)"
+  "admin-torneo impostazioni:anticheat": "예/아니요: 대회에서 iYokai AC 필수(비움 = 변경 없음)",
+  "admin-torneo ammetti:torneo": "토너먼트 번호",
+  "admin-torneo ammetti:utente": "허용할 사람",
+  "admin-torneo iscritti:torneo": "토너먼트 번호"
  },
  "menu": {
   "Apri ticket": "티켓 열기",

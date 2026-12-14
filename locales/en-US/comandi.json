@@ -868,7 +868,9 @@
   "segnala-minorenne": "report-minor",
   "variante": "variant",
   "bloxlink": "bloxlink",
-  "archivio": "archive"
+  "archivio": "archive",
+  "ammetti": "admit",
+  "iscritti": "entrants"
  },
  "descrizioni": {
   "admin-ai": "Server AI (admin)",
@@ -2272,7 +2274,9 @@
   "admin-torneo variante togli": "Remove a program variant from the tournament.",
   "admin-torneo staff": "Tournament staff channel for anti-cheat notices",
   "admin-ticket bloxlink": "Set or remove the server's Bloxlink key (for the Roblox profile in tickets).",
-  "admin-ticket archivio": "Channel where the bot archives the transcript of every closed ticket."
+  "admin-ticket archivio": "Channel where the bot archives the transcript of every closed ticket.",
+  "admin-torneo ammetti": "Manually sign up a latecomer after sign-ups closed.",
+  "admin-torneo iscritti": "Who is signed up and whether the anti-cheat is ready."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Where the boss appears",
@@ -4793,7 +4797,10 @@
   "admin-torneo crea:anticheat": "Yes = the tournament requires iYokai AC (needs the start)",
   "admin-torneo impostazioni:inizio": "Planned start in UTC, e.g. 2026-12-07 18:30 (- = remove, empty = unchanged)",
   "admin-torneo impostazioni:fine": "Planned end in UTC (- = remove, empty = unchanged)",
-  "admin-torneo impostazioni:anticheat": "Yes or no: the tournament requires iYokai AC (empty = unchanged)"
+  "admin-torneo impostazioni:anticheat": "Yes or no: the tournament requires iYokai AC (empty = unchanged)",
+  "admin-torneo ammetti:torneo": "The tournament number",
+  "admin-torneo ammetti:utente": "The person to admit",
+  "admin-torneo iscritti:torneo": "The tournament number"
  },
  "menu": {
   "Profilo": "Profile",

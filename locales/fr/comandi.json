@@ -868,7 +868,9 @@
   "segnala-minorenne": "mineur-signaler",
   "variante": "variante",
   "bloxlink": "bloxlink",
-  "archivio": "archive"
+  "archivio": "archive",
+  "ammetti": "admettre",
+  "iscritti": "inscrits"
  },
  "descrizioni": {
   "admin-ai": "IA du serveur (admin)",
@@ -2272,7 +2274,9 @@
   "admin-torneo variante togli": "Retire une variante du programme du tournoi.",
   "admin-torneo staff": "Salon de l'équipe du tournoi pour les avis anti-triche",
   "admin-ticket bloxlink": "Définit ou retire la clé Bloxlink du serveur (pour le profil Roblox dans les tickets).",
-  "admin-ticket archivio": "Salon où le bot archive la transcription de chaque ticket fermé."
+  "admin-ticket archivio": "Salon où le bot archive la transcription de chaque ticket fermé.",
+  "admin-torneo ammetti": "Inscrire à la main un retardataire après la clôture des inscriptions.",
+  "admin-torneo iscritti": "Qui est inscrit et si l'anticheat est prêt."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Où apparaît le boss",
@@ -4793,7 +4797,10 @@
   "admin-torneo crea:anticheat": "Oui = le tournoi exige iYokai AC (le début est nécessaire)",
   "admin-torneo impostazioni:inizio": "Début prévu en UTC, par ex. 2026-12-07 18:30 (- = retirer, vide = inchangé)",
   "admin-torneo impostazioni:fine": "Fin prévue en UTC (- = retirer, vide = inchangé)",
-  "admin-torneo impostazioni:anticheat": "Oui ou non : le tournoi exige iYokai AC (vide = inchangé)"
+  "admin-torneo impostazioni:anticheat": "Oui ou non : le tournoi exige iYokai AC (vide = inchangé)",
+  "admin-torneo ammetti:torneo": "Le numéro du tournoi",
+  "admin-torneo ammetti:utente": "La personne à admettre",
+  "admin-torneo iscritti:torneo": "Le numéro du tournoi"
  },
  "menu": {
   "Apri ticket": "Ouvrir un ticket",

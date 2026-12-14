@@ -657,6 +657,8 @@ Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-13 07:
 - **`/admin-torneo elenco`** — Tutti i tornei del server.
 - **`/admin-torneo impostazioni`** — Regola del microfono e giorni di revisione delle registrazioni.
 - **`/admin-torneo match crea`** — Crea un match con i giocatori attesi.
+- **`/admin-torneo ammetti`** — Iscrive a mano un ritardatario dopo la chiusura delle iscrizioni.
+- **`/admin-torneo iscritti`** — Chi è iscritto al torneo e se l'anticheat è pronto.
 - **`/admin-torneo match decidi`** — Decidi un risultato (con il motivo scritto).
 - **`/admin-torneo match fine`** — Chiude il match: iYokai AC si ferma.
 - **`/admin-torneo match genera`** — Crea i match dagli iscritti: girone o eliminazione.

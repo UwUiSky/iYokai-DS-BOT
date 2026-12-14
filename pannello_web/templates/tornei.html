@@ -52,6 +52,18 @@
     <select name="canale"><option value="">{{ t('pw_tornei_staff_nessuno') }}</option>{% for cid, nome in canali_staff %}<option value="{{ cid }}" {{ 'selected' if r.canale_staff_id == cid }}>#{{ nome }}</option>{% endfor %}</select></label>
   <button type="submit">{{ t('pw_accesso_salva') }}</button>
 </form>
+{% if r.stato == 'aperto' and r.ac_richiesto %}
+<div class="carta">
+  <strong>{{ r.nome }} · {{ t('pw_tornei_iscritti') }}</strong>
+  <ul>{% for i in iscritti_torneo.get(r.id, []) %}<li><code>{{ i.user_id }}</code> · {{ t('ac_iscritto_pronto') if i.ac_pronto else t('ac_iscritto_non_pronto') }}{% if i.ammesso_da %} ({{ t('ac_iscritto_ammesso_da', staff=i.ammesso_da) }}){% endif %}</li>{% else %}<li>{{ t('ac_nessun_iscritto') }}</li>{% endfor %}</ul>
+</div>
+<form class="carta" method="post" action="/server/{{ guild.id }}/tornei" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="ammetti"><input type="hidden" name="torneo" value="{{ r.id }}">
+  <strong>{{ r.nome }} · {{ t('pw_tornei_ammetti') }}</strong>
+  <label>{{ t('pw_tornei_ammetti_utente') }} <input type="text" name="utente" inputmode="numeric" pattern="[0-9]{15,20}" maxlength="20" required></label>
+  <button type="submit">{{ t('pw_tornei_ammetti_btn') }}</button>
+</form>
+{% endif %}
 <form class="carta" method="post" action="/server/{{ guild.id }}/tornei" autocomplete="off">
   <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="documento"><input type="hidden" name="torneo" value="{{ r.id }}">
   <strong>{{ r.nome }} · {{ t('pw_tornei_documento') }}</strong>

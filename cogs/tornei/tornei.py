@@ -436,6 +436,39 @@ class TorneiCog(CogConGruppi, commands.Cog):
         testo = "\n".join(_riga_torneo(r, lingua) for r in righe) or t("ac_nessun_torneo", lingua)
         await interaction.response.send_message(testo[:2000], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 
+    @comando_di_gruppo("admin-torneo", nome="ammetti", descrizione="Iscrive a mano un ritardatario dopo la chiusura delle iscrizioni.")
+    @app_commands.describe(torneo="Il numero del torneo", utente="La persona da ammettere")
+    async def ammetti(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9], utente: discord.Member) -> None:
+        await interaction.response.defer(ephemeral=True)  # c'è un messaggio privato da mandare
+        try:
+            esito = await servizio.ammetti_ritardatario(torneo, interaction.guild.id, utente.id, interaction.user.id,
+                                                        e_staff=interaction.user.guild_permissions.manage_guild)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        lingua = await lingua_interazione(interaction)
+        consegnato = await flusso.avvisa_ammesso(interaction.client, esito["torneo"], utente.id)
+        await interaction.followup.send(
+            t("ac_ammesso_ok", lingua, utente=f"<@{utente.id}>", torneo=esito["torneo"]["nome"][:80], dm=t("ac_ammesso_dm_si" if consegnato else "ac_ammesso_dm_no", lingua))[:1900],
+            ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
+
+    @comando_di_gruppo("admin-torneo", nome="iscritti", descrizione="Chi è iscritto al torneo e se l'anticheat è pronto.")
+    @app_commands.describe(torneo="Il numero del torneo")
+    async def iscritti_admin(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9]) -> None:
+        await interaction.response.defer(ephemeral=True)
+        try:
+            righe = await flusso.stato_iscritti(torneo, interaction.guild.id, MAX_RIGHE)
+        except ErroreAC as e:
+            return await self._errore(interaction, e)
+        lingua = await lingua_interazione(interaction)
+        testo = [t("ac_iscritti_titolo", lingua, torneo=torneo)]
+        for r in righe:
+            stato = t("ac_iscritto_pronto" if r["ac_pronto"] else "ac_iscritto_non_pronto", lingua)
+            ammesso = f" ({t('ac_iscritto_ammesso_da', lingua, staff=r['ammesso_da'])})" if r["ammesso_da"] else ""
+            testo.append(f"<@{r['user_id']}> · {stato}{ammesso}")
+        if len(testo) == 1:
+            testo.append(t("ac_nessun_iscritto", lingua))
+        await interaction.followup.send("\n".join(testo)[:1900], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
+
     @comando_di_gruppo("admin-torneo", nome="staff", descrizione="Imposta il canale dello staff del torneo per gli avvisi anti-cheat.")
     @app_commands.describe(torneo="Il numero del torneo", canale="Il canale (vuoto = toglie)")
     async def staff_canale(self, interaction: discord.Interaction, torneo: app_commands.Range[int, 1, 10**9],

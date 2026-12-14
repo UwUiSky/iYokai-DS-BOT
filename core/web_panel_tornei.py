@@ -19,21 +19,28 @@ from core import ac_spazio_servizio as spazio
 from core import ac_varianti_logic as varianti_logic
 from core import iyokai_ac_servizio as servizio
 from core import iyokai_ac_logic as ac_logica
+from core import tornei_flusso_servizio as flusso
 from core.iyokai_ac_logic import ErroreAC
 from core.repositories.tornei_repo import tornei_repo as repo
 
 logger = logging.getLogger("iyokai.web_panel_tornei")
 
 MAX_TORNEI = 25
+MAX_ISCRITTI_PAGINA = 100  # per torneo: la pagina non cresce senza tetto
 MAX_CANALI = 1000  # la pagina web non ha il tetto dei 25 dei menu di Discord, ma un tetto sì
 # Gli esiti che la pagina sa mostrare (mai una chiave scelta da chi scrive nell'indirizzo).
 ESITI_OK = {"ok_spazio": "pw_tornei_ok_spazio", "ok_tolto": "ac_spazio_tolto", "ok_regole": "pw_tornei_ok_regole",
             "ok_variante": "pw_tornei_ok_variante", "ok_variante_tolta": "ac_variante_tolta",
-            "ok_staff": "pw_tornei_ok_staff", "ok_staff_tolto": "pw_tornei_ok_staff_tolto", "ok_documento": "pw_tornei_ok_documento", "ok_orari": "pw_tornei_ok_orari"}
+            "ok_staff": "pw_tornei_ok_staff", "ok_staff_tolto": "pw_tornei_ok_staff_tolto", "ok_documento": "pw_tornei_ok_documento", "ok_orari": "pw_tornei_ok_orari",
+            "ok_ammesso": "pw_tornei_ok_ammesso", "ok_ammesso_senza_dm": "pw_tornei_ok_ammesso_senza_dm"}
 # Errori delle varianti: i testi dei comandi hanno segnaposto ({max}), qui servono frasi senza.
 ESITI_VARIANTI = {"ac_variante_non_valida": "ac_variante_non_valida", "ac_variante_inesistente": "ac_variante_inesistente",
                   "ac_troppe_varianti": "pw_tornei_err_troppe_varianti", "ac_durata_non_valida": "pw_tornei_err_durata",
                   "ac_orario_troppo_vicino": "pw_tornei_err_vicino"}
+# D201: gli errori dell'ammissione a mano (testi senza segnaposto)
+ESITI_AMMISSIONE = {"ac_torneo_non_aperto": "ac_torneo_non_aperto", "ac_ammissione_senza_ac": "ac_ammissione_senza_ac", "ac_ammissione_escluso": "ac_ammissione_escluso",
+                    "ac_gia_iscritto": "ac_gia_iscritto", "ac_torneo_pieno": "ac_torneo_pieno", "ac_torneo_sovrapposto": "pw_tornei_err_sovrapposto",
+                    "ac_non_staff": "ac_non_staff"}
 ESITI_ERRORE = frozenset({
     "ac_spazio_endpoint", "ac_spazio_regione", "ac_spazio_bucket", "ac_spazio_credenziali", "ac_spazio_senza_cifratura",
     "ac_spazio_prova_fallita", "ac_spazio_oggetti_presenti", "ac_regola_non_valida", "ac_torneo_sconosciuto", "dati_non_validi",
@@ -47,12 +54,14 @@ def esito_della_pagina(codice: str) -> tuple[str, bool] | None:
         return ESITI_OK[codice], False
     if codice in ESITI_VARIANTI:
         return ESITI_VARIANTI[codice], True
+    if codice in ESITI_AMMISSIONE:
+        return ESITI_AMMISSIONE[codice], True
     if codice in ESITI_ERRORE:
         return ("ac_regola_non_valida" if codice == "dati_non_validi" else codice), True
     return None
 
 
-def registra_rotte(app: web.Application, *, pagina, errore, server, scrittura, chiave_utente) -> None:
+def registra_rotte(app: web.Application, *, pagina, errore, server, scrittura, chiave_utente, bot=None) -> None:
     def vai(url: str) -> web.Response:
         return web.Response(status=302, headers={"Location": url})
 
@@ -63,7 +72,8 @@ def registra_rotte(app: web.Application, *, pagina, errore, server, scrittura, c
         esito = esito_della_pagina(request.query.get("e", ""))
         tornei = await repo.tornei_server(guild.id, limite=MAX_TORNEI)
         varianti = {r["id"]: await servizio.elenco_varianti(r["id"], guild.id) for r in tornei}
-        return pagina(request, "tornei.html", guild=guild, spazio_stato=await spazio.stato_spazio(guild.id), tornei=tornei,
+        iscritti = {r["id"]: await flusso.stato_iscritti(r["id"], guild.id, MAX_ISCRITTI_PAGINA) for r in tornei if r["stato"] == "aperto"}  # D201: chi è iscritto e se l'AC è pronto
+        return pagina(request, "tornei.html", guild=guild, spazio_stato=await spazio.stato_spazio(guild.id), tornei=tornei, iscritti_torneo=iscritti,
                       varianti_torneo=varianti, tipi_documento=ac_logica.DOCUMENTI, esito_tornei=esito,
                       canali_staff=[(c.id, c.name) for c in sorted(guild.text_channels, key=lambda c: c.position)[:MAX_CANALI]])
 
@@ -114,6 +124,15 @@ def registra_rotte(app: web.Application, *, pagina, errore, server, scrittura, c
                     return vai(indietro + "ac_regola_non_valida")
                 await servizio.imposta_documento(int(torneo), guild.id, str(form.get("tipo", ""))[:20], testo)
                 return vai(indietro + "ok_documento")
+            if azione == "ammetti":  # la stessa funzione di `/admin-torneo ammetti` (D16, D201): la pagina è solo per admin, quindi staff
+                torneo, utente = str(form.get("torneo", "")), str(form.get("utente", "")).strip()
+                if not (torneo.isascii() and torneo.isdigit() and len(torneo) <= 18):
+                    return vai(indietro + "ac_torneo_sconosciuto")
+                if not (utente.isascii() and utente.isdigit() and 15 <= len(utente) <= 20):
+                    return vai(indietro + "ac_regola_non_valida")
+                esito = await servizio.ammetti_ritardatario(int(torneo), guild.id, int(utente), request[chiave_utente], e_staff=True)
+                consegnato = await flusso.avvisa_ammesso(bot, esito["torneo"], int(utente)) if bot is not None else False
+                return vai(indietro + ("ok_ammesso" if consegnato else "ok_ammesso_senza_dm"))
             if azione == "orari":  # la stessa funzione di `/admin-torneo impostazioni` per inizio, fine e AC (D16, D197)
                 torneo = str(form.get("torneo", ""))
                 if not (torneo.isascii() and torneo.isdigit() and len(torneo) <= 18):
@@ -134,7 +153,7 @@ def registra_rotte(app: web.Application, *, pagina, errore, server, scrittura, c
                 await servizio.imposta_regole(int(torneo), guild.id, str(form.get("microfono", "")) or None, int(giorni) if giorni else None)
                 return vai(indietro + "ok_regole")
         except ErroreAC as e:
-            return vai(indietro + (e.chiave if e.chiave in ESITI_ERRORE or e.chiave in ESITI_VARIANTI else "ac_regola_non_valida"))
+            return vai(indietro + (e.chiave if e.chiave in ESITI_ERRORE or e.chiave in ESITI_VARIANTI or e.chiave in ESITI_AMMISSIONE else "ac_regola_non_valida"))
         return vai(indietro + "ac_regola_non_valida")
 
     app.router.add_get(r"/server/{guild_id:\d{1,20}}/tornei", mostra)

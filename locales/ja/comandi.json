@@ -868,7 +868,9 @@
   "segnala-minorenne": "未成年通報",
   "variante": "バリアント",
   "bloxlink": "bloxlink",
-  "archivio": "アーカイブ"
+  "archivio": "アーカイブ",
+  "ammetti": "承認",
+  "iscritti": "参加者"
  },
  "descrizioni": {
   "admin-ai": "サーバーのAI(管理)",
@@ -2272,7 +2274,9 @@
   "admin-torneo variante togli": "大会からプログラムのバリアントを削除します。",
   "admin-torneo staff": "トーナメントのスタッフチャンネル(アンチチート通知用)",
   "admin-ticket bloxlink": "サーバーのBloxlinkキーを設定または削除します（チケットのRobloxプロフィール用）。",
-  "admin-ticket archivio": "閉じたチケットのトランスクリプトをボットが保管するチャンネル。"
+  "admin-ticket archivio": "閉じたチケットのトランスクリプトをボットが保管するチャンネル。",
+  "admin-torneo ammetti": "受付終了後に遅れた人を手動で参加登録します。",
+  "admin-torneo iscritti": "参加者と、アンチチートの準備状況です。"
  },
  "parametri": {
   "admin-ai boss imposta:canale": "ボスが現れる場所",
@@ -4793,7 +4797,10 @@
   "admin-torneo crea:anticheat": "はい = 大会で iYokai AC を必須にする(開始時刻が必要)",
   "admin-torneo impostazioni:inizio": "開始予定(UTC)。例:2026-12-07 18:30(- で削除、空欄で変更なし)",
   "admin-torneo impostazioni:fine": "終了予定(UTC、- で削除、空欄で変更なし)",
-  "admin-torneo impostazioni:anticheat": "はい/いいえ:大会で iYokai AC を必須にする(空欄で変更なし)"
+  "admin-torneo impostazioni:anticheat": "はい/いいえ:大会で iYokai AC を必須にする(空欄で変更なし)",
+  "admin-torneo ammetti:torneo": "トーナメント番号",
+  "admin-torneo ammetti:utente": "参加を認める人",
+  "admin-torneo iscritti:torneo": "トーナメント番号"
  },
  "menu": {
   "Apri ticket": "チケットを開く",
