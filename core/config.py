@@ -344,7 +344,7 @@ class Config:
     # Segreto che il sito (es. top.gg) manda con ogni voto, e porta del piccolo server che lo riceve
     # (indirizzo: WEB_BIND_HOST). Senza segreto il modulo «voto» resta spento e non apre nessuna porta.
     VOTO_SEGRETO: str = field(default="", repr=False)
-    VOTO_PORT: int = field(default=8422)
+    VOTO_PORT: int = field(default=8425)
 
     # --- Piani e Patreon (D59, CFG-036, CFG-040) -------------------------
     # Altri server dell'owner il cui boost dà il Premium (si somma a MAIN_GUILD_ID), ID separati da virgola.
@@ -538,7 +538,7 @@ def _load_config() -> Config:
         TICKET_TRASCRIZIONI_KEY=_optional("TICKET_TRASCRIZIONI_KEY", ""),
         LOG_TESTI_KEY=_optional("LOG_TESTI_KEY", ""),
         VOTO_SEGRETO=_optional("VOTO_SEGRETO", ""),
-        VOTO_PORT=_optional_int("VOTO_PORT", 8422),
+        VOTO_PORT=_optional_int("VOTO_PORT", 8425),
         PREMIUM_BOOST_GUILD_IDS=_optional("PREMIUM_BOOST_GUILD_IDS", ""),
         PATREON_CLIENT_ID=_optional("PATREON_CLIENT_ID", ""),
         PATREON_CLIENT_SECRET=_optional("PATREON_CLIENT_SECRET", ""),
