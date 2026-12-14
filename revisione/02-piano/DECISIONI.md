@@ -2512,3 +2512,15 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
 - Chi è ammesso deve comunque accettare l'anticheat, scaricarlo e riavviare: finché non lo fa non riceve il pacchetto e lo staff
   vede «AC non pronto» accanto al nome. Non c'è esclusione automatica per lui (l'ha voluto lo staff): decide lo staff.
 - L'ammissione resta nello storico del torneo (chi l'ha fatta e quando) e manda un DM alla persona con il link per accettare.
+
+## D202 — Piattaforma del giocatore nei tornei: anticheat solo per chi gioca da PC (completa D197, D199, D201), 14/12/2026, scelta dell'owner
+- All'iscrizione ogni giocatore dichiara la piattaforma: `pc`, `playstation`, `xbox`, `switch`, `mobile`. Chi organizza sceglie
+  le piattaforme ammesse nel torneo (per esempio solo PC, oppure crossplay). Un solo punto del codice per leggerle e cambiarle (D16).
+- L'anticheat (consenso, pacchetto, esclusione a T-10, esclusione per manomissione) vale **solo per chi dichiara PC**.
+  Console e mobile non ricevono pacchetto né richiesta di consenso e non vengono esclusi dal giro T-10.
+- Per console e mobile lo staff vede «senza AC» con la piattaforma accanto al nome. Chi organizza può chiedere controlli dello
+  staff al posto dell'anticheat (screen o registrazione della partita): è una regola scritta del torneo, non un controllo automatico.
+- Indizio facoltativo: se il giocatore ha dato il permesso OAuth `connections` (D127), lo staff vede solo i **tipi** di account
+  collegati (per esempio «Xbox, Steam»). Mai nomi, ID o token; niente decisioni automatiche; si dice al giocatore cosa si mostra.
+- Lo staff può correggere la piattaforma a mano (comando e pannello, con storico). Se diventa PC, da quel momento vale l'anticheat
+  come per un ritardatario ammesso (D201): «AC non pronto» finché non accetta, nessuna esclusione automatica.
