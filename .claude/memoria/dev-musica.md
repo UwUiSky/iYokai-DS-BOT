@@ -1,9 +1,10 @@
 # Memoria di dev-musica
 
 ## Aggiornata
-07/12/2026 · ramo `fix/musica-plausibili` · nessuna migrazione (plausibili di #175)
+14/12/2026 · ramo `feat/annuncio-coda` (VO4, #142, D203) · nessuna migrazione
 
 ## In corso
+- VO4 (#142, D203) FATTO sul ramo feat/annuncio-coda: annuncio in coda dei player normali. Prossimo: smoke dall'orchestratore (`tests/test_music_annuncio142.py`), prova live `MUS-ANNUNCIO`. Aperto: l'annuncio suona solo su player del nodo locale (i nodi pubblici sono preferiti: decisione owner se preferire il locale con annunci accesi); sponsor non costruiti (tipo `TIPO_ANNUNCIO_SPONSOR` pronto).
 - Plausibili #175 (ramo fix/musica-plausibili) FATTI: voci 10, 13, 14, 15 in 4 commit + 1 test. Prossimo: smoke dall'orchestratore, prova live `MUS-PLAUS`. Non fatto: tetto karaoke per canale (resta per server). Test: `tests/test_music_plausibili175.py`, `test_music_autonomia.py`.
 - Giro MU1 (issue #171, ramo fix/musica-caccia) FATTO: voci 1-9 + tetto coda + join (non unito). Prossimo: smoke dall'orchestratore, prova live `MUS-CACCIA`. Resta nel rapporto: plausibili 10, 13, 14, 15. Test: `tests/test_music_caccia171.py`.
 - r7mus e r6mus fatti (non uniti): prove live in VERIFICA_LIVE; `/owner` pesa vicino a 7,5k: niente altri comandi owner senza controllare.
@@ -21,6 +22,7 @@
 - Migrazioni: 0170 `music_request_channels`, 0171 `music_playlists`. Cacciatore r6: tracce decodificate filtrate, import robusto, pausa 3 s per utente, uscita del bot dei suoni col lock (`6b8faaf`, `b4a5cd1`, `3d93028`).
 
 ## Cose imparate
+- D203: l'annuncio vive nascosto in `CodaConAnnunci` (`PlayerCapitoli.queue`), non in `_items`: indici, len, iter, mescola, coda equa restano giusti. `get()` lo dà prima del brano; cade se il primo brano cambia. `put()` ignora gli annunci (cronologia). Marcatura: `extras["annuncio"]`, helper `e_annuncio`/`corrente_reale` in `music_queue_logic`; i clip della radio (`voce_radio`) restano come prima. Rifiuti: `MusicCog.annuncio_non_saltabile` (piano: `server_puo_saltare`).
 - #175: `su_nodo_pronto` (resumed=False) e `su_nodo_disconnesso` staccano i player del nodo; lo slot lo libera `handle_worker_voice_update`. `decodifica_brani(..., impostazioni)` filtra i siti (MUS-064). Karaoke: il compito sta nel dict prima di ogni await, il messaggio lo manda `_avvia_karaoke`. Radio: `play` prima di risolvere il resto.
 - MU1: i bottoni del canale richieste usano `_giocatore_attivo(dj=...)` e `voto_per_saltare`; le stazioni di `/music mondo radio` passano da `accoda(cerca=...)` con `cerca_stazione` (D168); `MusicSessionRepository.move_session` dà False se la destinazione e' occupata (il worker va scollegato).
 - MU1: i giri e gli ascoltatori dei nodi stanno su `bot.music_giri`/`bot.music_ascolti` e `cog_unload` li toglie; funzioni pure con frasi: parametro `lingua="it"` + chiave in locales.

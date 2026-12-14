@@ -55,7 +55,7 @@ MAX_AL_GIORNO = 20
 NOMI_EVENTI = {
     "saluti": "Saluti", "benvenuto": "Benvenuto", "compleanno": "Compleanni", "livello": "Livelli",
     "giveaway": "Giveaway", "promemoria": "Promemoria", "buongiorno": "Buongiorno", "dungeon": "Dungeon", "boss": "Boss",
-    "ticket": "Ticket", "radio": "Radio",
+    "ticket": "Ticket", "radio": "Radio", "annunci": "Annunci dei brani",
 }
 SCELTE_EVENTI = [app_commands.Choice(name=n, value=v) for v, n in NOMI_EVENTI.items()]
 SPENTA = "ai_voce_spenta"  # chiave del testo: si traduce al momento dell'uso

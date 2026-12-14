@@ -2530,6 +2530,7 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
 - Non si può saltare: `/salta`, il voto per saltare e i bottoni lo rifiutano finché non è finito. Serve anche per annunci futuri di servizi e sponsor.
 - Eccezione: i server con un piano a pagamento (premium in un solo punto, D59) possono saltarlo e spegnerlo.
 - La coda salvata, la cronologia e i conteggi dei brani ignorano gli annunci.
+- Realizzazione (VO4): interruttore proprio `annunci` (evento della voce AI, spento di base; i server gratuiti non lo spengono). L'annuncio è nascosto in `CodaConAnnunci` (`core/music_annuncio.py`): non entra in indici, conteggi, mescola, coda salvata né cronologia. Suona solo se il player sta sul nodo locale (i clip sono file locali).
 
 ## D204 — Verifica dell'età per il bot NSFW: predisporre i servizi gratuiti (completa D184-D186, #94), 14/12/2026, scelta dell'owner
 - Si predispone la verifica con servizi gratuiti (o con una quota gratuita), dietro un'interfaccia unica che permette di cambiare servizio.

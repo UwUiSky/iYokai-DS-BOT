@@ -41,6 +41,8 @@ resto va verificato una volta distribuito, con le credenziali vere.
 Radio con la voce di Yokai (SPEC §14.19 passo 5): sul nodo locale, con voce accesa e interruttore `radio`, la coda della
 radio riceve prima di ogni brano un clip «Ora in onda» e ogni 4 brani una sigla (file in cache, core/voce_radio.py).
 
+Annuncio vocale prima dei brani (D203, #142): `core/music_annuncio.py`; /skip, voto, salta-a, previous e subito lo rifiutano.
+
 Funzioni coperte: SPEC §9 (catalogo MUS, #126), tra cui la coda: /music coda; MUS-043 (/music coda mostra file:)
 (cerca, salta, pulisci), coda equa (impostazione) e mescola fisso.
 """
@@ -70,6 +72,7 @@ from core import music_sources as fonti_musicali
 from core.command_groups import CogConGruppi, comando_di_gruppo, SOTTOGRUPPI
 from core.config import config
 from core.voce_radio import RadioVoce, voce_della_radio
+from core.music_annuncio import prepara_annuncio, server_puo_saltare
 from core.database import db
 from core.i18n import lingua_interazione, lingua_risposta, t, t as testo_tradotto, testo_guild, testo_per
 from core.main_radio_logic import (
@@ -112,6 +115,8 @@ from core.music_sorveglianza import avvia_sorveglianza
 from core.music_queue_logic import coda_come_testo
 from core.music_queue_logic import (
     MAX_HISTORY_SHOWN,
+    corrente_reale,
+    e_annuncio,
     format_share,
     own_shuffle_order,
     fair_order,
@@ -121,6 +126,7 @@ from core.music_queue_logic import (
     previous_track_position,
     requester_of,
     share_by_user,
+    testo_annuncio,
 )
 from core.music_radio_view import RadioListView, pagina_embed
 from core.music_request_logic import allegato_audio
@@ -976,13 +982,41 @@ class MusicCog(CogConGruppi, commands.Cog):
                 "music_paese_scartati", await lingua_risposta(guild_id, utente_id), v1=scartate_paese, paese=paese
             ))
         if not player.playing and not player.queue.is_empty:
+            await self.prepara_annuncio_prossimo(player)  # D203: prima del primo brano
             prossima = await player.queue.get_wait()
             await player.play(prossima)
+        elif player.playing:
+            self._annuncio_in_background(player)  # D203: il brano appena messo potrebbe essere il prossimo
         return True
+
+    async def annuncio_non_saltabile(self, interaction: discord.Interaction, player) -> bool:
+        """D203: vero (e risposta già data) se in onda c'è un annuncio e il server non ha un piano a pagamento."""
+        if not e_annuncio(getattr(player, "current", None)) or await server_puo_saltare(interaction.guild.id):
+            return False
+        await interaction.response.send_message(await testo_per(interaction, "music_annuncio_non_saltabile"), ephemeral=True)
+        return True
+
+    def _cartelle_annunci(self) -> tuple[str, str]:
+        """Cartella locale dei clip e come la vede il nodo (stesse della radio)."""
+        return config.MAIN_RADIO_LOCAL_FOLDER, config.LAVALINK_LOCAL_ROOT or config.MAIN_RADIO_LOCAL_FOLDER
+
+    async def prepara_annuncio_prossimo(self, player) -> bool:
+        """D203: mette in attesa l'annuncio del prossimo brano (nessun errore: un annuncio in meno)."""
+        cartella, radice = self._cartelle_annunci()
+        if not cartella or not radice:
+            return False
+        return await prepara_annuncio(player, cartella, radice)
+
+    def _annuncio_in_background(self, player) -> None:
+        task = asyncio.create_task(self.prepara_annuncio_prossimo(player))
+        self.task_in_background.add(task)
+        task.add_done_callback(self.task_in_background.discard)
 
     async def voto_per_saltare(self, interaction: discord.Interaction, player) -> bool:
         """MUS-052: vero se si può saltare subito; se serve il voto lo registra, risponde e dà False.
         Condiviso da `/music skip` e dal bottone «Salta» del canale richieste (D102)."""
+        if await self.annuncio_non_saltabile(interaction, player):  # D203: vale anche per DJ e staff
+            return False
         # MUS-052: chi ha messo il brano, i DJ e lo staff saltano subito; gli altri votano
         impostazioni = await load_music_settings(db, interaction.guild.id)
         corrente = getattr(player, "current", None)
@@ -1117,12 +1151,18 @@ class MusicCog(CogConGruppi, commands.Cog):
             return
 
         player: wavelink.Player | None = worker_guild.voice_client  # type: ignore[assignment]
-        titolo_attuale = player.current.title if player and player.current else None
+        corrente = player.current if player else None
+        annuncio_in_onda = testo_annuncio(corrente) if e_annuncio(corrente) else None
+        in_attesa = player.queue.annuncio_in_attesa() if player and hasattr(player.queue, "annuncio_in_attesa") else None
+        titolo_attuale = corrente.title if corrente is not None and annuncio_in_onda is None else None
         titoli_in_coda = [truncate_title(t.title, 150) for t in player.queue] if player else []
 
         embed = discord.Embed(
             title=await testo_per(interaction, "player_coda_di_riproduzione", pubblica=True),
-            description=build_queue_display(titolo_attuale, titoli_in_coda, lingua=await lingua_interazione(interaction))[
+            description=build_queue_display(
+                titolo_attuale, titoli_in_coda, lingua=await lingua_interazione(interaction),
+                annuncio_in_onda=annuncio_in_onda, annuncio_prossimo=testo_annuncio(in_attesa) if in_attesa else None,
+            )[
                 :EMBED_DESCRIPTION_LIMIT
             ],
             color=discord.Color.blurple(),
@@ -1138,7 +1178,7 @@ class MusicCog(CogConGruppi, commands.Cog):
                 return (getattr(t, "title", "") or "", getattr(t, "author", "") or "", getattr(t, "uri", "") or "")
 
             testo_file = coda_come_testo(
-                voce(player.current) if player and player.current else None,
+                voce(corrente_reale(player)) if player and corrente_reale(player) else None,
                 [voce(t) for t in player.queue] if player else [],
                 await lingua_interazione(interaction),
             )
@@ -1494,6 +1534,11 @@ class MusicCog(CogConGruppi, commands.Cog):
             return
 
         traccia = player.current
+        if e_annuncio(traccia):  # D203: l'annuncio ha il suo testo, non il nome del file
+            await interaction.response.send_message(
+                await testo_per(interaction, "music_coda_annuncio_in_onda", pubblica=True, testo=testo_annuncio(traccia))
+            )
+            return
         barra = build_progress_bar(player.position, traccia.length)
         righe = [
             f"{barra}",
@@ -1730,7 +1775,7 @@ class MusicCog(CogConGruppi, commands.Cog):
     ) -> None:
         # MUS-029
         player = await self._giocatore_attivo(interaction, dj=True)
-        if player is None:
+        if player is None or await self.annuncio_non_saltabile(interaction, player):
             return
         if numero > len(player.queue):
             await interaction.response.send_message(
@@ -1751,14 +1796,14 @@ class MusicCog(CogConGruppi, commands.Cog):
     async def previous(self, interaction: discord.Interaction) -> None:
         # MUS-031
         player = await self._giocatore_attivo(interaction, dj=True)
-        if player is None:
+        if player is None or await self.annuncio_non_saltabile(interaction, player):
             return
         await interaction.response.defer()  # la posizione si legge dopo: nel frattempo la coda può cambiare
         canale_id = getattr(getattr(player, "channel", None), "id", 0)
         async with self.blocco_canale(interaction.guild.id, canale_id):
             storico = player.queue.history
             posizione = (
-                previous_track_position(len(storico), player.current is not None)
+                previous_track_position(len(storico), corrente_reale(player) is not None)
                 if storico is not None
                 else None
             )
@@ -1768,7 +1813,7 @@ class MusicCog(CogConGruppi, commands.Cog):
                 )
                 return
             precedente = storico[posizione]
-            if player.current is not None:
+            if corrente_reale(player) is not None:
                 # il brano in corso torna in cima alla coda e lascia lo storico: cosi' il
                 # precedente di "precedente" e' ancora il brano prima, senza avanti-indietro
                 player.queue.put_at(0, player.current)
@@ -1787,7 +1832,7 @@ class MusicCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(await testo_per(interaction, "indovina_in_corso_no_titoli"), ephemeral=True)
             return
         storico = list(player.queue.history or [])
-        if player.current is not None and storico:
+        if corrente_reale(player) is not None and storico:  # un annuncio non è nello storico
             storico = storico[:-1]  # l'ultimo è il brano in corso
         recenti = list(reversed(storico))[:MAX_HISTORY_SHOWN]
         if not recenti:

@@ -191,6 +191,8 @@ class MusicControlloCog(CogConGruppi, commands.Cog):
         if trovato is None:
             return
         _musica, player, _indice, traccia, _ = trovato
+        if await musica.annuncio_non_saltabile(interaction, player):  # D203: «subito» salterebbe l'annuncio
+            return
         await interaction.response.defer()  # Lavalink può metterci più di 3 secondi
         canale_id = getattr(getattr(player, "channel", None), "id", 0)
         async with musica.blocco_canale(interaction.guild.id, canale_id):
@@ -224,6 +226,8 @@ class MusicControlloCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(
                 await testo_per(interaction, "player_non_nessuna_traccia_in_riproduzione"), ephemeral=True
             )
+            return None
+        if await musica.annuncio_non_saltabile(interaction, player):  # D203: niente «vai a» per saltare l'annuncio
             return None
         if not getattr(player.current, "is_seekable", True):
             await interaction.response.send_message(await testo_per(interaction, "music_brano_non_cercabile"), ephemeral=True)

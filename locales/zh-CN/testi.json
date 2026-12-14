@@ -9793,5 +9793,10 @@
   "voce_ev_nome_radio": "电台",
   "voce_radio_sigla_1": "这里是 iYokai 电台,请继续收听。",
   "voce_radio_sigla_2": "这里是 iYokai 电台,精灵的声音,不要走开。",
-  "voce_radio_ora_in_onda": "正在播放:{titolo}。"
+  "voce_radio_ora_in_onda": "正在播放:{titolo}。",
+  "voce_ev_nome_annunci": "曲目播报",
+  "voce_annunci_serve_piano": "只有付费方案的服务器才能关闭曲目播报。",
+  "music_annuncio_non_saltabile": "播报无法跳过：只持续几秒钟。付费方案的服务器可以跳过。",
+  "music_coda_annuncio_in_onda": "📢 正在播报：{testo}",
+  "music_coda_annuncio_prossimo": "📢 第 1 首之前的播报：{testo}"
 }

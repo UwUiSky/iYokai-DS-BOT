@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 
 from core.i18n import t
 from core.music_logic import build_progress_bar, format_duration, truncate_title
+from core.music_queue_logic import e_annuncio, testo_annuncio
 
 # LIM-21 e Parte 4: titolo dell'embed 256, descrizione 4096, campo 1024.
 TITOLO_MAX = 256
@@ -114,9 +115,10 @@ def stato_da_player(player) -> StatoPlayer | None:
         return None
     coda = list(getattr(player, "queue", []) or [])
     canale = getattr(player, "channel", None)
+    annuncio = e_annuncio(corrente)  # D203: in onda c'è un annuncio, non un file con un titolo
     return StatoPlayer(
-        titolo=str(getattr(corrente, "title", "") or "Senza titolo"),
-        autore=getattr(corrente, "author", None),
+        titolo=testo_annuncio(corrente) or "Annuncio" if annuncio else str(getattr(corrente, "title", "") or "Senza titolo"),
+        autore=None if annuncio else getattr(corrente, "author", None),
         durata_ms=int(getattr(corrente, "length", 0) or 0),
         posizione_ms=int(getattr(player, "position", 0) or 0),
         in_pausa=bool(getattr(player, "paused", False)),

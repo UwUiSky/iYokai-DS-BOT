@@ -21,15 +21,15 @@ from core.voice_text_logic import nome_pronunciabile
 
 logger = logging.getLogger("iyokai.voce_eventi")
 
-EVENTI = ("saluti", "benvenuto", "compleanno", "livello", "giveaway", "promemoria", "buongiorno", "dungeon", "boss", "ticket", "radio")
+EVENTI = ("saluti", "benvenuto", "compleanno", "livello", "giveaway", "promemoria", "buongiorno", "dungeon", "boss", "ticket", "radio", "annunci")
 # Eventi con frasi e logica proprie (voice_ticket_logic, voce_radio_logic): non passano da `frase_evento`.
-PROPRI = ("ticket", "radio")
+PROPRI = ("ticket", "radio", "annunci")
 # Eventi che raccontano un testo della libreria (scritto dall'AI da zero o pronto, mai nato dai messaggi di un server):
 # la frase è il testo stesso e l'audio resta in cache senza scadenza, così si riusa in ogni server con la stessa storia.
 NARRATI = ("dungeon", "boss")
 MAX_NOMI = 3
 # Secondi di pausa per (server, evento): dove gli eventi sono frequenti non si riempie il canale di vocali.
-PAUSE = {"livello": 120.0, "compleanno": 10.0, "giveaway": 10.0, "benvenuto": 5.0, "promemoria": 0.0, "buongiorno": 0.0, "saluti": 0.0, "dungeon": 15.0, "boss": 15.0, "ticket": 0.0, "radio": 0.0}
+PAUSE = {"livello": 120.0, "compleanno": 10.0, "giveaway": 10.0, "benvenuto": 5.0, "promemoria": 0.0, "buongiorno": 0.0, "saluti": 0.0, "dungeon": 15.0, "boss": 15.0, "ticket": 0.0, "radio": 0.0, "annunci": 0.0}
 
 
 def codice_lingua(locale) -> str:
