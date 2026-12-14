@@ -42,6 +42,7 @@ INTERVALLO_CLASSIFICA_S = 30
 INTERVALLO_RAPPORTO_S = 300  # il rapporto firmato di iYokai AC si manda a ogni inizio di match e poi ogni 5 minuti
 INTERVALLO_FLUSSO_S = 30  # ogni quanto si chiede al bot l'ora del riavvio, le uscite e la fine del torneo con l'AC
 INTERVALLO_OVERLAY_S = 60  # in modalità torneo l'inventario delle finestre va al servizio ogni minuto
+INTERVALLO_INPUT_S = 60  # e un giro di 10 secondi su tempi e movimento di mouse e controller (AC6), in un filo a parte
 INTERVALLO_DETTAGLI_S = 300  # la finestra di revisione si sposta finché il torneo è aperto: si rilegge ogni tanto
 RIPROVA_DIRETTA_S = 60  # dopo una diretta caduta si va a polling con ETag e si riprova dopo un minuto
 MICROFONI = ("richiesto", "vietato", "facoltativo")
@@ -171,6 +172,9 @@ class Tornei:
         self._rapporto_match: int | None = None
         self._ultimo_flusso = -INTERVALLO_FLUSSO_S
         self._ultimo_overlay = -INTERVALLO_OVERLAY_S
+        self._ultimo_input = -INTERVALLO_INPUT_S
+        self._input_in_corso = threading.Lock()
+        self.errore_input: Exception | None = None
         self._ultima_ripresa = -INTERVALLO_FLUSSO_S
         self._sessione_reg: tornei_sessione.SessioneRegistrata | None = None  # D197: la registrazione dell'intera sessione del torneo con l'AC
 
@@ -630,6 +634,31 @@ class Tornei:
                 return self.ac.giro_overlay(pid, True)
         return None
 
+    def invia_input(self, avvia=None) -> bool:
+        """
+        In modalità torneo: un giro su tempi e movimento di mouse e controller (`ac_input`, mai la tastiera) va al servizio con
+        `ClientAc.giro_input`. Dura 10 secondi, perciò gira in un filo a parte e mai due insieme. Solo per i tornei seguiti; fuori da
+        Windows non fa niente. L'ultimo errore resta in `errore_input`: è un segnale debole, non blocca il torneo.
+        """
+        if not self.ac.disponibile or not self.flusso.seguiti:
+            return False
+        if avvia is None and not tornei_elevazione.e_windows():
+            return False
+        if not self._input_in_corso.acquire(blocking=False):
+            return False
+
+        def lavoro():
+            try:
+                self.ac.giro_input()
+                self.errore_input = None
+            except Exception as e:  # noqa: BLE001 - si tiene per la finestra; il giro dopo riprova
+                self.errore_input = e
+            finally:
+                self._input_in_corso.release()
+
+        (avvia or (lambda f: threading.Thread(target=f, name="ac-input", daemon=True).start()))(lavoro)
+        return True
+
     def flusso_eventi(self) -> list[dict]:
         """Gli eventi del flusso per la finestra: riavvio a 5 minuti, uscita dal torneo, torneo finito (D197)."""
         return self.flusso.prendi_eventi()
@@ -882,6 +911,9 @@ class Tornei:
                     self.invia_overlay()
                 except Exception as e:  # noqa: BLE001 - l'errore esce alla fine del giro; l'inventario è un segnale debole, non blocca il torneo
                     errore = errore or e
+            if self.flusso.seguiti and self._ora() - self._ultimo_input >= INTERVALLO_INPUT_S:
+                self._ultimo_input = self._ora()
+                self.invia_input()
             try:
                 self.sessione_aggiorna()
             except Exception as e:  # noqa: BLE001 - l'errore esce alla fine del giro; i pezzi restano cifrati sul disco e si riprende

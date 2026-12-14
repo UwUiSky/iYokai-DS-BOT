@@ -623,6 +623,7 @@
   "err_pacchetto_firma_non_valida": "アンチチートのパッケージの署名が無効なため、インストールしませんでした。",
   "err_pacchetto_torneo_diverso": "このパッケージはこの大会のものではないため、インストールしませんでした。",
   "err_overlay_rifiutato": "iYokai AC サービスがウィンドウ一覧を受け付けませんでした。次の周期で再試行します。",
+  "err_input_rifiutato": "iYokai AC サービスがマウスとコントローラーのタイミングを受け付けませんでした。次の周期で再試行します。",
   "err_ac_sessione_chiusa": "この大会のセッション録画は終了しています。",
   "err_ac_sessione_assente": "この録画セッションは存在しません。",
   "err_ac_sessione_tetto": "録画が大会の容量上限に達しました。",

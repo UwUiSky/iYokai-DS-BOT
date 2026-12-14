@@ -362,6 +362,22 @@ IyacEvtIoDeviceControl(WDFQUEUE Queue, WDFREQUEST Request, size_t OutputBufferLe
         break;
     }
 
+    case IOCTL_IYAC_GET_IOMMU: {
+        status = IyacRequireNoInput(InputBufferLength);
+        if (!NT_SUCCESS(status)) break;
+        if (OutputBufferLength < sizeof(IYAC_IOMMU_OUT)) { status = STATUS_BUFFER_TOO_SMALL; break; }
+        work = IyacAllocWork(sizeof(IYAC_IOMMU_OUT));
+        if (work == NULL) { status = STATUS_INSUFFICIENT_RESOURCES; break; }
+        status = IyacIommuCollect((IYAC_IOMMU_OUT *)work);
+        if (!NT_SUCCESS(status)) break;
+        IyacSetHeader(&((IYAC_IOMMU_OUT *)work)->Header, sizeof(IYAC_IOMMU_OUT));
+        status = IyacGetOutput(Request, OutputBufferLength, sizeof(IYAC_IOMMU_OUT), &out);
+        if (!NT_SUCCESS(status)) break;
+        RtlCopyMemory(out, work, sizeof(IYAC_IOMMU_OUT));
+        information = sizeof(IYAC_IOMMU_OUT);
+        break;
+    }
+
     case IOCTL_IYAC_SMM_SAMPLE: {
         IYAC_SMM_SAMPLE_IN input;
         status = IyacReadFixedInput(Request, InputBufferLength, &input, sizeof(input));

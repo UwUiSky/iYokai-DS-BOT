@@ -157,6 +157,32 @@ caso «donatore cinese, clone usato in Italia»:
 Limite onesto: un clone 1 a 1 che fa davvero il lavoro del donatore e ha valori unici suoi resta il caso più
 difficile. Contro di lui valgono solo i segnali che non dipendono dalla scheda (7.4, firmware SMM, overlay).
 
+### 7.6 Cosa fa il codice (AC6)
+- **Driver** (`driver/iommu.c`, `IOCTL_IYAC_GET_IOMMU`): trova le unità nelle tabelle ACPI DMAR (Intel) e IVRS (AMD),
+  mappa la pagina dei registri in **sola lettura e non in cache**, legge poche parole dentro `__try` e smappa
+  subito. Intel: CAP, GSTS (rimappaggio acceso), FSTS, FECTL e la metà alta dei registri d'errore pieni (sorgente,
+  motivo, bit F/T; mai l'indirizzo). AMD: testa, coda e stato del registro eventi. Non scrive mai. Basi sotto 1 MB,
+  non allineate o dentro la RAM si rifiutano. Con un hypervisor (VBS) non legge nulla e lo dice.
+- **Servizio** (`servizio/dma.c`, `dma_analisi.c`): solo a torneo aperto, a intervalli casuali (20–119 s), confronta
+  due letture e il numero di voci WHEA del registro System. Segnali: `iommu_errore_cancellato_senza_whea` (forte),
+  `iommu_errore_da_id_inesistente`, `iommu_errori_nella_sessione`, `identita_mac_locale`.
+- **Identità** (sezione `identita` del rapporto): DSN dei dispositivi PCIe, MAC fisici, seriali dei dischi, sempre e
+  solo come **SHA-256** con il modello come prefisso, più OUI, formato e «DSN fatto dal MAC».
+- **Server** (`core/ac_confronti*.py`, tabella `ac_confronti`, migrazione 1080): stesso DSN, MAC, seriale del disco
+  o del dispositivo di input su persone diverse (cloni 1 a 1, solo se il modello ha di solito valori unici); OUI
+  insolito per il modello; DSN non fatto dal MAC dove il modello lo fa sempre. Le maggioranze imparano solo dai
+  rapporti puliti; le soglie sono provvisorie e in un solo punto.
+- **Privacy dei cloni:** lo SHA-256 di un MAC o di un seriale si inverte provando tutti i valori (un MAC con OUI noto
+  ha solo 24 bit liberi). Per questo il server non salva né confronta mai lo SHA-256 ricevuto: lo trasforma in
+  HMAC-SHA256 con una chiave segreta sua (`AC_CONFRONTI_CHIAVE`, solo nel `.env`, almeno 32 caratteri). L'HMAC è
+  sempre uguale per lo stesso valore, quindi il confronto tra persone funziona. Senza chiave i confronti dei cloni
+  sono spenti (un avviso nel log, nessun valore).
+
+Limiti onesti: il rimappaggio **per dispositivo** non è ancora letto (serve la tabella di contesto, in memoria
+fisica: più delicato); con VBS attivo i registri non si leggono; che Windows scriva sempre una voce WHEA per ogni
+errore dell'IOMMU va **provato in laboratorio** prima di dare peso pieno al segnale; su AMD per ora si guarda solo se
+il registro eventi si muove. I confronti valgono solo dopo molti rapporti nella rete.
+
 ## 8. Avvisi e ban (D190)
 - Nessun ban automatico. Ogni segnale diventa un **avviso** per amministratori e moderatori del server o del
   torneo, salvato nello **storico** del giocatore.

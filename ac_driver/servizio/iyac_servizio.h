@@ -113,6 +113,8 @@ typedef struct _IYAC_DRV_ENTRY { BYTE sha256[32]; char label[IYAC_LABEL_MAX + 1]
 #define IYAC_ELENCO_MAX_DEV 2048u
 #define IYAC_ELENCO_MAX_VEN 256u
 #define IYAC_ELENCO_MAX_DRV 4096u
+#define IYAC_ELENCO_MAX_INP 1024u   /* dispositivi di input noti (KMBox, Titan, Cronus, ...): VID:PID USB */
+#define IYAC_ELENCO_MAX_INC 128u    /* chip programmabili che possono fingere un mouse (Arduino, Teensy, WCH, ...) */
 
 typedef struct _IYAC_ELENCO {
     IYAC_ELENCO_STATO stato;
@@ -121,6 +123,8 @@ typedef struct _IYAC_ELENCO {
     IYAC_DEV_ENTRY *dev; ULONG nDev;
     IYAC_VEN_ENTRY *ven; ULONG nVen;
     IYAC_DRV_ENTRY *drv; ULONG nDrv;
+    IYAC_DEV_ENTRY *inp; ULONG nInp;   /* righe `inp VVVV PPPP etichetta` (AC6) */
+    IYAC_VEN_ENTRY *inc; ULONG nInc;   /* righe `inc VVVV etichetta` (AC6) */
 } IYAC_ELENCO;
 
 IYAC_ELENCO_STATO IyacElencoCarica(IYAC_ELENCO *e, const BYTE *data, size_t len);
@@ -219,6 +223,25 @@ void IyacOverlayImpostaGioco(DWORD pid);               /* comando GIOCO <pid> da
 void IyacOverlayCampiona(void);                        /* un giro del campionatore, solo a torneo aperto */
 void IyacOverlayScrivi(IYAC_JSON *j, const char **segnali, int *n, int max);
 void IyacOverlayLibera(void);
+
+/* ---- input.c: dispositivi USB/HID che fingono mouse, tastiera o controller; tempi e movimento (AC6) ---- */
+#define IYAC_INPUT_SEGNALI_MAX 24
+
+BOOL IyacInputAvvia(void);            /* filo che guarda i dispositivi, solo a torneo aperto */
+BOOL IyacInputDalDesktop(const BYTE *dati, unsigned len);   /* INPUT: tempi e movimento misurati dal Desktop (D197) */
+void IyacInputFerma(void);
+void IyacInputScrivi(IYAC_JSON *j, const IYAC_ELENCO *e, const char **segnali, int *n, int max);
+
+/* ---- dma.c: errori dell'IOMMU confrontati con WHEA, identità per i cloni (D190, AC6) ---- */
+#define IYAC_DMA_SEGNALI_MAX 8
+
+BOOL IyacDmaAvvia(IYAC_DRIVER *d);    /* filo che legge l'IOMMU a tempi casuali, solo a torneo aperto */
+void IyacDmaFerma(void);
+void IyacDmaScrivi(IYAC_JSON *j, IYAC_DRIVER *d, const char **segnali, int *n, int max);
+
+/* bios.c: impronta del firmware (PCR0 dal log TCG), modello della scheda e mouse PS/2 (K2Mobo, AC6). */
+#define IYAC_BIOS_SEGNALI_MAX 2
+void IyacBiosScrivi(IYAC_JSON *j, const char **segnali, int *n, int max);
 
 /* ---- campionatore.c: un filo che ogni pochi secondi aggiorna ciò che si deve seguire nel tempo ---- */
 #define IYAC_CAMPIONE_MS 5000u

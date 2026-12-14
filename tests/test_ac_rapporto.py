@@ -63,6 +63,14 @@ def _abi2() -> dict:
                     "oggetti": []}
     r["wsmt"] = {"presente": True, "buffer_fissi": True}
     r["uefi"] = {"letto": True, "totale": 1, "variabili": [{"guid": "{x}", "nome": "SecureBoot"}]}
+    r["input"] = {"letto": True, "fuori_torneo": False, "giri": 3, "giri_falliti": 0, "rifiutati": 0, "mouse_attivi_max": 1,
+                  "controller_attivi_max": 0, "giri_mouse_e_controller": 0, "dispositivi": [], "attivi": []}
+    r["iommu"] = {"fuori_torneo": False, "letture": 4, "letture_fallite": 0, "whea_non_letto": 0, "hypervisor": False, "unita": 2,
+                  "unita_lette": 2, "errori_nuovi": 0, "cancellati_senza_whea": 0, "eventi_amd_mossi": 0, "sorgenti": []}
+    r["identita"] = {"pci_letto": True, "dsn": [], "mac": [], "dischi": []}
+    r["bios_impronta"] = {"log_tcg_letto": True, "log_tcg_valido": True, "algoritmo": 11, "eventi_pcr0": 9,
+                          "pcr0_sha256": "9" * 64, "scheda": {"produttore": "Prova", "prodotto": "Z1"}, "mouse_ps2": False,
+                          "mouse_ps2_presenti": 0}
     return r
 
 

@@ -623,6 +623,7 @@
   "err_pacchetto_firma_non_valida": "La signature du paquet de l'anticheat n'est pas valide : je ne l'ai pas installé.",
   "err_pacchetto_torneo_diverso": "Le paquet n'est pas de ce tournoi : je ne l'ai pas installé.",
   "err_overlay_rifiutato": "Le service iYokai AC n'a pas accepté la liste des fenêtres : je réessaierai au prochain tour.",
+  "err_input_rifiutato": "Le service iYokai AC n'a pas accepté les temps de la souris et de la manette : je réessaierai au prochain tour.",
   "err_ac_sessione_chiusa": "L'enregistrement de la session de ce tournoi est fermé.",
   "err_ac_sessione_assente": "Cette session d'enregistrement n'existe pas.",
   "err_ac_sessione_tetto": "L'enregistrement a atteint la limite d'espace du tournoi.",

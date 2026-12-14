@@ -623,6 +623,7 @@
   "err_pacchetto_firma_non_valida": "The anti-cheat package signature is not valid: I did not install it.",
   "err_pacchetto_torneo_diverso": "The package is not for this tournament: I did not install it.",
   "err_overlay_rifiutato": "The iYokai AC service did not accept the window list: I will try again on the next round.",
+  "err_input_rifiutato": "The iYokai AC service did not accept the mouse and controller timings: I will try again on the next round.",
   "err_ac_sessione_chiusa": "The recording of this tournament session is closed.",
   "err_ac_sessione_assente": "This recording session does not exist.",
   "err_ac_sessione_tetto": "The recording has reached the tournament's space limit.",

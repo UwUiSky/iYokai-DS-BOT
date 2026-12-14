@@ -295,6 +295,30 @@ class ClientAc:
         from . import ac_overlay
         return self.overlay(ac_overlay.inventario(pid_gioco, bool(cattura)))
 
+    # ---------------------------------------------------------------- tempi e movimento di mouse e controller (AC6, D197)
+    def input(self, dati: bytes) -> dict | None:
+        """
+        Tempi e statistiche del movimento misurati dal Desktop (struttura fissa di `ac_input.impacchetta`, mai i tasti). Il servizio
+        li controlla con `IyacAinConvalida` e li tiene come segnale debole (D164): vengono da un programma dell'utente.
+        """
+        if not self.disponibile:
+            return None
+        if not isinstance(dati, bytes) or not 0 < len(dati) <= MAX_RICHIESTA - 6:
+            raise ErroreAc("richiesta_non_valida")
+        risposta = self._json(b"INPUT " + dati)
+        if risposta.get("input") != "ok":
+            raise ErroreAc("input_rifiutato")
+        return risposta
+
+    def giro_input(self, durata_ms: int = 10_000) -> dict | None:
+        """Un giro di Raw Input su mouse e controller nella sessione dell'utente (`ac_input.raccogli`, solo Windows) mandato al servizio."""
+        if not self.disponibile:
+            return None
+        if isinstance(durata_ms, bool) or not isinstance(durata_ms, int) or not 0 < durata_ms <= 60_000:
+            raise ErroreAc("richiesta_non_valida")
+        from . import ac_input
+        return self.input(ac_input.raccogli(durata_ms))
+
     # ---------------------------------------------------------------- pulizia totale a fine torneo (D197)
     def pulizia(self, nonce: str, sha_build) -> RisultatoPulizia | None:
         """

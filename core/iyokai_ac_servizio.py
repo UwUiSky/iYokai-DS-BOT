@@ -20,6 +20,7 @@ import time
 import aiohttp
 import discord
 
+from core import ac_confronti as confronti
 from core import ac_build_servizio as build
 from core import ac_controllo as controllo
 from core import ac_firma_logic as firma
@@ -471,12 +472,14 @@ async def _valuta_rischio(verdetto_id: int, rapporto, user_id: int) -> rischio.V
     """Punteggio del rapporto contro il profilo della sua scheda (se maturo); un rapporto pulito insegna al profilo. Non banna nessuno."""
     chiave = rischio.chiave_profilo(rapporto.dati)
     riferimento = rischio.profilo_di_riferimento(await repo.varianti_profilo(chiave)) if chiave else None
-    valutazione = rischio.valuta(rapporto, riferimento)
+    tra_pc = await confronti.segnali(rapporto.dati, user_id, repo._pool)   # cloni e maggioranze tra PC diversi (AC6)
+    valutazione = rischio.valuta(rapporto, riferimento, tra_pc)
     await repo.salva_rischio(verdetto_id, valutazione.punteggio, valutazione.livello,
                              [{"nome": s.nome, "peso": s.peso, "categoria": s.categoria} for s in valutazione.segnali])
     if chiave and rischio.rapporto_pulito_per_profilo(rapporto, valutazione):
         contenuto, variante = rischio.variante_profilo(rapporto.dati)
         await repo.impara_profilo(chiave, variante, contenuto, user_id, rischio.PROFILO_MAX_VARIANTI, rischio.PROFILO_MAX_RIGHE)
+    await confronti.impara(rapporto.dati, user_id, pulito=valutazione.livello == "ok", pool=repo._pool)
     return valutazione
 
 

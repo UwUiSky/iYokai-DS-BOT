@@ -16,6 +16,7 @@
  *                              «forzato» (T-5, D197) chiude i programmi dopo un minuto di avviso
  *   SESSIONE <torneo> <sfida 64 hex> -> {"sessione":"ok","chiave","fornitore","build","firma_build"}: chiave del torneo nuova (D197)
  *   OVERLAY <struttura fissa>  -> {"overlay":"ok"|"rifiutato"}: inventario delle finestre fatto dal Desktop (segnale debole)
+ *   INPUT <struttura fissa>    -> {"input":"ok"|"rifiutato"}: tempi e movimento di mouse e controller misurati dal Desktop (debole)
  *   DOMANDA <torneo> <sfida 64 hex> -> {"domanda":"ok","firma"}: domanda a sorpresa del server firmata col segreto della build (D187)
  *   PULIZIA <nonce>[\n<sha256>]... -> rapporto finale firmato (4 righe) con la sezione "pulizia", poi via tutto (D197)
  *   SONDE accendi | SONDE spegni -> {"sonde":"ok"|"rifiutato"}: sonde sui dispositivi senza driver, solo a torneo aperto (D190)
@@ -24,6 +25,7 @@
  */
 #include "iyac_servizio.h"
 #include "overlay_analisi.h"
+#include "input_analisi.h"
 #include <sddl.h>
 
 #define IYAC_PIPE_SDDL L"D:P(D;;GA;;;NU)(A;;GA;;;SY)(A;;GRGW;;;IU)"
@@ -189,6 +191,12 @@ static BOOL IyacGestisci(IYAC_CONTESTO *c, const char *req, size_t len, IYAC_JSO
 
     if (len > 8 && len <= 8 + 20 + 1 + IYAC_NONCE_HEX_CHARS && memcmp(req, "DOMANDA ", 8) == 0) {
         return IyacDomandaComando(req + 8, len - 8, out);
+    }
+
+    if (len == 6 + sizeof(IYAC_AIN_RISULTATO) && memcmp(req, "INPUT ", 6) == 0) {
+        BOOL ok = IyacInputDalDesktop((const BYTE *)req + 6, (unsigned)(len - 6));
+        IyacJsonRaw(out, ok ? "{\"input\":\"ok\"}" : "{\"input\":\"rifiutato\"}");
+        return TRUE;
     }
 
     if (len == 8 + sizeof(IYAC_AIU_RISULTATO) && memcmp(req, "OVERLAY ", 8) == 0) {

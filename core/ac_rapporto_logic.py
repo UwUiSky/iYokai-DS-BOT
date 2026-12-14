@@ -3,7 +3,7 @@ core/ac_rapporto_logic.py
 =========================
 Controllo del rapporto di iYokai AC (ABI 1 e ABI 2): solo i campi dichiarati, tipi e tetti di dimensione, testi puliti,
 campi sconosciuti scartati. Un rapporto ABI 1 (senza copertura, registro, PCIe, SMM e overlay) resta valido.
-Funzioni coperte: SPEC D.17 (#179, D164, D187-D190)
+Funzioni coperte: SPEC D.17 (#179, D164, D187-D190, AC6)
 Dipende da: core/iyokai_ac_logic.py (pulisci, ErroreAC)
 """
 
@@ -19,7 +19,7 @@ MAX_BYTE_RAPPORTO = 1024 * 1024
 MAX_EVENTI_TENUTI = 300  # del registro si tengono i primi 300 eventi: il resto è nei totali
 ABI_ACCETTATE = (1, 2)
 # Le sezioni che un rapporto ABI 2 deve avere: se mancano, chi le toglie non la passa liscia (le legge il punteggio).
-SEZIONI_ABI2 = ("copertura", "registro", "pcie", "smm", "overlay")
+SEZIONI_ABI2 = ("copertura", "registro", "pcie", "smm", "overlay", "input", "iommu", "identita", "bios_impronta")
 ERRORE = "ac_rapporto_non_valido"
 
 _HEX64 = re.compile(r"[0-9a-f]{64}")
@@ -102,6 +102,35 @@ _SPEC = {
         "oggetti": ("l", 64, {"overlay": "s64", "oggetto": "s64", "tipo": "u", "apribile": "b",
                               "proprietari": ("l", 16, {"pid": "u", "exe": "s64", "estraneo": "b"})}),
     },
+    # Dispositivi di input (AC6): forma dei descrittori, ID, seriale solo come SHA-256; dal Desktop (INPUT, D197) solo tempi e conteggi del movimento.
+    "input": ("?", {
+        "letto": "b", "fuori_torneo": "b", "giri": "u", "giri_falliti": "u", "rifiutati": "u", "mouse_attivi_max": "u",
+        "controller_attivi_max": "u", "giri_mouse_e_controller": "u",
+        "dispositivi": ("l", 32, {"vid": "u", "pid": "u", "bcd": "u", "velocita": "u", "tipo": "u", "interfacce": "u", "hid": "u",
+                                  "descrittore_letto": "b", "impronta": "u", "impronta_stringhe": "u", "seriale_sha256": "?h",
+                                  "seriale_formato": "u", "periodo_us": "u", "volte": "u", "segnali": _SEGNALI}),
+        "attivi": ("l", 16, {"vid": "u", "pid": "u", "tipo": "u", "giri": "u", "rapporti": "u", "intervalli": "u", "media_us": "u",
+                             "cv_x1000": "u", "min_us": "u", "tratti": "u", "lineari": "u", "acc_costante": "u", "scatti": "u",
+                             "inversioni": "u", "uguali": "u", "segnali": _SEGNALI}),
+    }),
+    # IOMMU letto a tempi casuali e confrontato con WHEA (AC6, D190 7.4). Solo conteggi e sorgenti (bus/dispositivo/funzione).
+    "iommu": ("?", {
+        "fuori_torneo": "b", "letture": "u", "letture_fallite": "u", "whea_non_letto": "u", "hypervisor": "b", "unita": "u",
+        "unita_lette": "u", "errori_nuovi": "u", "cancellati_senza_whea": "u", "eventi_amd_mossi": "u",
+        "sorgenti": ("l", 16, {"sid": "u", "volte": "u", "dispositivo_presente": "b"}),
+    }),
+    # Identità per i cloni (AC6, D190 7.5): solo SHA-256 con il modello davanti, OUI e formato. Mai valori in chiaro.
+    "identita": {
+        "pci_letto": "b",
+        "dsn": ("l", 32, {"ven": "u", "dev": "u", "classe": "u", "sha256": "h", "oui": "u", "da_mac": "b"}),
+        "mac": ("l", 16, {"ven": "u", "dev": "u", "usb": "b", "sha256": "h", "oui": "u", "locale": "b"}),
+        "dischi": ("l", 16, {"bus": "u", "modello": "s40", "seriale_sha256": "?h", "seriale_formato": "u"}),
+    },
+    # Schede madri modificate (K2Mobo, AC6, D187 7.1): SHA-256 degli eventi del PCR0, modello della scheda, mouse PS/2.
+    "bios_impronta": ("?", {
+        "log_tcg_letto": "b", "log_tcg_valido": "b", "algoritmo": "?u", "eventi_pcr0": "u", "pcr0_sha256": "?h",
+        "scheda": ("?", {"produttore": "s64", "prodotto": "s64"}), "mouse_ps2": "?b", "mouse_ps2_presenti": "u",
+    }),
     "moduli": ("l", 512, {"percorso": "s260", "dimensione": "u", "sha256": "?h", "vulnerabile_noto": "b"}),
     "moduli_totale": "u",
     "elenco": {"stato": "s32", "data": "?s10", "sha256": "?h"},

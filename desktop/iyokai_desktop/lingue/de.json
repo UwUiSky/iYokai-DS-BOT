@@ -623,6 +623,7 @@
   "err_pacchetto_firma_non_valida": "Die Signatur des Anti-Cheat-Pakets ist ungültig: Ich habe es nicht installiert.",
   "err_pacchetto_torneo_diverso": "Das Paket gehört nicht zu diesem Turnier: Ich habe es nicht installiert.",
   "err_overlay_rifiutato": "Der iYokai-AC-Dienst hat die Fensterliste nicht akzeptiert: Ich versuche es in der nächsten Runde erneut.",
+  "err_input_rifiutato": "Der iYokai-AC-Dienst hat die Maus- und Controller-Zeiten nicht akzeptiert: Ich versuche es in der nächsten Runde erneut.",
   "err_ac_sessione_chiusa": "Die Aufzeichnung der Sitzung dieses Turniers ist beendet.",
   "err_ac_sessione_assente": "Diese Aufzeichnungssitzung gibt es nicht.",
   "err_ac_sessione_tetto": "Die Aufzeichnung hat das Speicherlimit des Turniers erreicht.",

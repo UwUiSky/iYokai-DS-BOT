@@ -67,6 +67,8 @@ static BOOL IyacSessioneApri(IYAC_CONTESTO *c)
     /* Il registro dall'avvio e gli altri dati nel tempo si raccolgono finché la sessione dura. */
     IyacCampionatoreAvvia(&c->driver);
     IyacSmmAvvia(&c->driver);
+    IyacInputAvvia();                 /* dispositivi di input (AC6) */
+    IyacDmaAvvia(&c->driver);         /* IOMMU e WHEA (AC6) */
     return TRUE;
 }
 
@@ -74,6 +76,8 @@ static void IyacSessioneChiudi(IYAC_CONTESTO *c)
 {
     /* Il filo del campionatore usa il driver: si ferma prima di chiudere il device. */
     IyacSmmFerma();
+    IyacInputFerma();
+    IyacDmaFerma();
     IyacCampionatoreFerma();
     IyacEventiLibera();
     IyacOverlayLibera();

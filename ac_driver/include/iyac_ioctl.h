@@ -58,6 +58,8 @@
 #define IOCTL_IYAC_GET_SMM          IYAC_CTL(0x90B, FILE_READ_ACCESS)
 /* Ingresso: IYAC_SMM_SAMPLE_IN. Uscita: IYAC_SMM_SAMPLE_OUT (buchi nel tempo letti con il TSC su tutti i core, D187). */
 #define IOCTL_IYAC_SMM_SAMPLE       IYAC_CTL(0x90C, FILE_READ_ACCESS)
+/* Nessun ingresso. Uscita: IYAC_IOMMU_OUT (registri di stato e d'errore delle unità IOMMU, sola lettura, D190 7.4). */
+#define IOCTL_IYAC_GET_IOMMU        IYAC_CTL(0x90D, FILE_READ_ACCESS)
 
 /* Tetti fissi. */
 #define IYAC_PCI_PER_PAGE      8u
@@ -441,6 +443,53 @@ typedef struct _IYAC_SMM_SAMPLE_OUT {
     IYAC_SMM_CORE_GAPS Cores[IYAC_SMM_CORES_MAX];
 } IYAC_SMM_SAMPLE_OUT;
 
+/* ---- IOMMU (D190 7.4, AC6): registri letti in sola lettura dalle unità dichiarate in DMAR (Intel) o IVRS (AMD) ---- */
+#define IYAC_IOMMU_UNITS_MAX   8u
+#define IYAC_IOMMU_FAULTS_MAX  16u
+
+/* IYAC_IOMMU_OUT.Flags */
+#define IYAC_IOMMU_DMAR          0x0001u   /* tabella DMAR letta */
+#define IYAC_IOMMU_IVRS          0x0002u   /* tabella IVRS letta */
+#define IYAC_IOMMU_HYPERVISOR    0x0004u   /* c'è un hypervisor: l'IOMMU è suo, i registri non si leggono */
+#define IYAC_IOMMU_TRONCATO      0x0008u   /* più unità di IYAC_IOMMU_UNITS_MAX */
+
+/* IYAC_IOMMU_UNIT.Flags */
+#define IYAC_IOMMU_U_INTEL       0x0001u
+#define IYAC_IOMMU_U_AMD         0x0002u
+#define IYAC_IOMMU_U_LETTO       0x0004u   /* registri letti */
+#define IYAC_IOMMU_U_TUTTI_UNO   0x0008u   /* letture a 0xFFFFFFFF: unità non raggiungibile */
+#define IYAC_IOMMU_U_TRADUZIONE  0x0010u   /* Intel: GSTS.TES, rimappaggio acceso */
+#define IYAC_IOMMU_U_BASE_RIFIUTATA 0x0020u /* indirizzo sotto 1 MB, non allineato o nella RAM: non si mappa */
+
+/* Un registro d'errore (Intel: Fault Recording Register, solo la metà alta, mai l'indirizzo). */
+typedef struct _IYAC_IOMMU_FAULT {
+    ULONG Index;          /* posizione del registro */
+    ULONG SourceId;       /* bus << 8 | dispositivo << 3 | funzione */
+    ULONG Reason;         /* codice FR */
+    ULONG Flags;          /* bit 0 = F (errore presente), bit 1 = T (tipo: lettura) */
+} IYAC_IOMMU_FAULT;
+
+typedef struct _IYAC_IOMMU_UNIT {
+    ULONG Flags;
+    ULONG Segment;
+    ULONG Status;         /* Intel: FSTS; AMD: registro di stato 0x2020 */
+    ULONG Control;        /* Intel: FECTL; AMD: 0 */
+    ULONG Global;         /* Intel: GSTS; AMD: 0 */
+    IYAC_U64 Cap;         /* Intel: CAP; AMD: 0 */
+    ULONG EventHead;      /* AMD: testa del registro eventi (0x2000) */
+    ULONG EventTail;      /* AMD: coda del registro eventi (0x2008) */
+    ULONG FaultRecords;   /* Intel: quanti registri d'errore ha l'unità */
+    ULONG FaultCount;     /* quanti ne sono stati letti (al massimo IYAC_IOMMU_FAULTS_MAX) */
+    IYAC_IOMMU_FAULT Faults[IYAC_IOMMU_FAULTS_MAX];
+} IYAC_IOMMU_UNIT;
+
+typedef struct _IYAC_IOMMU_OUT {
+    IYAC_HEADER Header;
+    ULONG Flags;
+    ULONG UnitCount;
+    IYAC_IOMMU_UNIT Units[IYAC_IOMMU_UNITS_MAX];
+} IYAC_IOMMU_OUT;
+
 #pragma pack(pop)
 
 /* Controlli delle dimensioni: se cambiano, cambia IYAC_ABI_VERSION. */
@@ -469,6 +518,9 @@ IYAC_STATIC_ASSERT(sizeof(IYAC_SMM_GAP) == 8, smm_gap);
 IYAC_STATIC_ASSERT(sizeof(IYAC_SMM_CORE_GAPS) == 12 + 8 * IYAC_SMM_GAPS_MAX, smm_core_gaps);
 IYAC_STATIC_ASSERT(sizeof(IYAC_SMM_SAMPLE_OUT) == 8 + 5 * 4 + IYAC_SMM_CORES_MAX * sizeof(IYAC_SMM_CORE_GAPS), smm_sample_out);
 IYAC_STATIC_ASSERT(sizeof(IYAC_U64) == 8, u64);
+IYAC_STATIC_ASSERT(sizeof(IYAC_IOMMU_FAULT) == 16, iommu_fault);
+IYAC_STATIC_ASSERT(sizeof(IYAC_IOMMU_UNIT) == 5 * 4 + 8 + 4 * 4 + IYAC_IOMMU_FAULTS_MAX * 16, iommu_unit);
+IYAC_STATIC_ASSERT(sizeof(IYAC_IOMMU_OUT) == 8 + 2 * 4 + IYAC_IOMMU_UNITS_MAX * sizeof(IYAC_IOMMU_UNIT), iommu_out);
 IYAC_STATIC_ASSERT(sizeof(IYAC_BOOTINFO_OUT) == 8 + 4 + 8 + 8, bootinfo);
 
 #endif /* IYAC_IOCTL_H */
