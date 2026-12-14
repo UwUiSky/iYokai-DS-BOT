@@ -4,8 +4,8 @@ core/ticket_archivio_canale.py
 L'archivio dei transcript in un canale scelto dal server (TKT-073, D66): alla chiusura del ticket la copia del transcript
 (gli stessi file del log) va nel canale di archivio. Qui il controllo del canale scelto (testo, il bot ci vede e scrive e
 allega file) e l'invio, senza menzioni e file per file: un file troppo grande o un errore di Discord non fermano gli altri
-né la chiusura del ticket. L'archivio interno cifrato resta in `core/ticket_trascrizioni_servizio.py`; Google Drive è solo
-un disegno (`revisione/02-piano/TKT-073_google_drive.md`), niente chiavi nel codice.
+né la chiusura del ticket. L'archivio interno cifrato resta in `core/ticket_trascrizioni_servizio.py`; Google Drive sta in
+`core/ticket_archivio_drive.py`.
 Funzioni coperte: SPEC §13.22 (TKT-073)
 Dipende da: core/repositories/ticket_trascrizioni_repo.py
 """

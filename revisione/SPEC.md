@@ -1382,6 +1382,9 @@ superati. **iYokai Creator e `YOKAI_CREATOR_TOKEN` restano.**
   risorsa remota (avatar a iniziali), formato testo|html|entrambi (TKT-070, 071; `/admin-ticket-opzioni chiusura formato:`)
   e ZIP con le sole immagini ricodificate dalla pipeline D62 più l'elenco degli altri file (TKT-074; `allegati_zip:`).
   Core in `core/ticket_transcript_logic.py`. File sopra 8 MiB: senza immagini, poi in parti. (da verificare live)
+  Archivio esterno (TKT-073, #157): canale scelto (`core/ticket_archivio_canale.py`) e Google Drive con OAuth del server, ambito
+  `drive.file`, token solo cifrato, «scollega» lo revoca e lo cancella (`core/ticket_archivio_drive.py`, `core/ticket_drive_logic.py`,
+  `core/web_panel_ticket_drive.py`; migrazione 1084; `/admin-ticket archivio drive:stato|scollega`). (da verificare live)
 - `[x]` 13.22b Trascrizioni dei ticket (TKT-072, D111, D114, migrazione 0774): file HTML di base con orario ai secondi, autore
   pulito, testo escapato, immagini solo come PNG ricodificato (tetto 2 MiB l'una, 8 MiB il file; oltre, solo nome), gli altri
   allegati solo nome, tipo e peso, nessun link. Alla chiusura la pagina si cifra (AES-256-GCM, `TICKET_TRASCRIZIONI_KEY` o

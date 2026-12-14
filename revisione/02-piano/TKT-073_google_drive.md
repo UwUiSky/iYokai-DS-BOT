@@ -1,7 +1,10 @@
-# TKT-073 — Copia del transcript su Google Drive (disegno, non ancora costruito)
+# TKT-073 — Copia del transcript su Google Drive (costruito, TK2, #157)
 
-Stato: disegno pronto. Si costruisce dopo l'OAuth Google del pannello web (lavoro di `dev-web`). Oggi il server ha
-l'archivio interno cifrato (TKT-072, scaricabile dal pannello, scade da solo) e il canale di archivio (`/admin-ticket archivio`).
+Stato: costruito. Codice: `core/ticket_archivio_drive.py` (servizio unico per comando, pannello e chiusura), `core/ticket_drive_logic.py`,
+`core/repositories/ticket_drive_repo.py`, `core/web_panel_ticket_drive.py`, migrazione 1084 (`ticket_drive`, `ticket_drive_stati`).
+Differenze dal disegno: l'OAuth è quello di questa pagina (stato monouso legato alla sessione), il comando `/admin-ticket archivio
+drive:stato|scollega` mostra lo stato e scollega (collegare richiede il browser), la chiave di cifratura è la stessa delle
+trascrizioni. Prova live: VERIFICA_LIVE `TKT-073-DRIVE`.
 
 ## Scelte
 - Ambito: **solo `https://www.googleapis.com/auth/drive.file`** (il bot vede solo i file che crea lui, mai il resto del Drive).
