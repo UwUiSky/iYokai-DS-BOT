@@ -213,6 +213,12 @@ def percorso_shutdown(api=None) -> str:
     return str(api.system32() / "shutdown.exe")
 
 
+def percorso_tasklist(api=None) -> str:
+    """`<System32 vero>\\tasklist.exe`: chiesto a Windows, mai il nome nudo."""
+    api = api or ApiWindows()
+    return str(api.system32() / "tasklist.exe")
+
+
 def cartella_dati(nome: str, api=None) -> Path:
     """`<radice AC>\\<nome>`: una cartella fissa per dati del programma elevato (solo SYSTEM e Administrators), controllata a ogni uso."""
     if not re.fullmatch(r"[a-z]{3,20}", nome):

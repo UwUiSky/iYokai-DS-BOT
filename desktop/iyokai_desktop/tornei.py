@@ -109,8 +109,14 @@ def torneo_valido(grezzo) -> dict:
         "dichiarazione": dichiarazione_valida(grezzo.get("dichiarazione")),
         "ac_richiesto": grezzo.get("ac_richiesto") is True, "inizio_previsto": _data_o_nulla(grezzo.get("inizio_previsto")),
         "fine_prevista": _data_o_nulla(grezzo.get("fine_prevista")), "riavvio_alle": _data_o_nulla(grezzo.get("riavvio_alle")),
-        "consenso_entro": _data_o_nulla(grezzo.get("consenso_entro")),
+        "consenso_entro": _data_o_nulla(grezzo.get("consenso_entro")), "consenso_ac": _consenso_ac_valido(grezzo.get("consenso")),
     }
+
+
+def _consenso_ac_valido(consenso) -> bool:
+    """Il servizio dice che il consenso al modulo `anticheat` di questo torneo è valido (la persona ha accettato l'AC)."""
+    voce = consenso.get("anticheat") if isinstance(consenso, dict) else None
+    return isinstance(voce, dict) and voce.get("stato") == "valido"
 
 
 def _data_o_nulla(valore) -> float | None:

@@ -109,6 +109,8 @@ class Flusso:
         inizio, quando = torneo.get("inizio_previsto"), torneo.get("riavvio_alle")
         if not torneo.get("ac_richiesto") or quando is None or inizio is None or torneo["id"] in self._riavvii or not self.ac.disponibile:
             return None
+        if torneo["id"] not in self.seguiti and not torneo.get("consenso_ac"):
+            return None  # senza consenso all'AC il PC non si riavvia a forza: chi non ha accettato esce dal torneo (D197)
         adesso = self.adesso()
         if not quando <= adesso <= inizio + RIAVVIO_FINESTRA_S:
             return None

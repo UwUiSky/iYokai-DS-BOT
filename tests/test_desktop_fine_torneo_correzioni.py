@@ -201,3 +201,19 @@ def test_il_lancio_runas_sta_dentro_il_blocco(monkeypatch, tmp_path):
     shell = SimpleNamespace(ShellExecuteW=lambda *a: eventi.append("runas") or 42)
     ag.avvia_installatore(tmp_path / "s.exe", shell32=shell, blocca=blocco)
     assert eventi == ["blocca", "runas", "sblocca"]
+
+
+# ---------------------------------------------------------------- tasklist (voce 9)
+def test_tasklist_si_lancia_con_il_percorso_assoluto_di_system32(monkeypatch):
+    from desktop.iyokai_desktop import cartella_sicura, tornei_elevazione
+
+    monkeypatch.setattr(tornei_elevazione, "e_windows", lambda *a: True)
+    monkeypatch.setattr(cartella_sicura, "percorso_tasklist", lambda api=None: "C:\\Windows\\System32\\tasklist.exe")
+    visti = []
+
+    def esegui(cmd, **kw):
+        visti.append(cmd)
+        return SimpleNamespace(stdout='"cs2.exe","4321","Console","1","1 K"\n')
+
+    assert tornei_elevazione.pid_del_gioco("CS2", esegui=esegui) == 4321
+    assert visti[0][0] == "C:\\Windows\\System32\\tasklist.exe"
