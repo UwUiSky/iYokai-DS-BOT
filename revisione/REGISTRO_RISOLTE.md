@@ -153,6 +153,9 @@ Segnalazioni del revisore automatico iYokai Advisor Bot, con come sono state sis
 | #182 | Ban a vita e secondi account dei bannati | Segno a vita, IP e impronta cifrati (solo owner), ban esteso con l'impronta del PC e quarantena con IP o impronta del browser, nome di caso nello storico, ban della rete con conferma | 39df90ce | 07/12 |
 - #151 premium in un solo punto: `server_puo_usare` unico (D196), concessioni VIP con elenco e revoca, `imposta_livello` con chiamanti veri, completamenti liberi. Merge bac1f6c4, fix c568ad1.
 
+- #91 Pannello web (NF-20): ogni impostazione dei comandi anche dal sito. Come: WP1 (gruppi 7-14) e WP2 (caricamento sicuro comune delle immagini, immagine dei menu dei ruoli, `core/web_panel_immagini.py`). Commit 1e3db9db, 04622b73.
+- #157 Bloxlink e archivio esterno dei ticket (TKT-088, TKT-073). Come: TK1 (Bloxlink, archivio nel canale) e TK2 (Google Drive, `core/ticket_archivio_drive.py`, migrazione 1084). Commit 1e3db9db, 18d9ead8.
+
 ## Parziali (issue ancora aperte, voci già fatte)
 
 - #94 NS1 (12/12, ramo `feat/nsfw-eta`, migrazione 1035, D195): età dichiarata sul sito per il bot NSFW (pagina `/nsfw-eta`, `core/nsfw_eta.py`), controllo su ogni comando e sull'autopost, `/nsfw-admin segnala-minorenne`, esportazione e cancellazione dei dati. Restano: comandi dello staff iYokai per sblocco e correzione (solo funzioni), verifica d'età vera se la legge la chiede (D184-D186). Issue aperta (Parziali).
@@ -228,5 +231,5 @@ Segnalazioni del revisore automatico iYokai Advisor Bot, con come sono state sis
 - #183 App Android (AN1, ramo `feat/android`, D193, D180, D179, #181): progetto `android/` (Kotlin, Compose), collegamento con codice breve, hub, clip, avvisi, tornei, profilo; il servizio rifiuta le funzioni solo Windows ai token Android (`test_desktop_android`); 56 test JVM. Restano: prova su un telefono vero (`AND-*` in VERIFICA_LIVE), chiave di rilascio vera e pubblicazione dell'APK dal sito. Issue aperta (Parziali).
 
 
-- #142 (voce di Yokai): passo 1 unito (sintesi locale, OGG, vocale con bottoni, traduzione salvata 1060, `/ai parla lingua|privato`). Restano i passi 2-5.
+- #142 (voce di Yokai): passi 1-5 uniti (sintesi locale, eventi della voce, voce nei ticket e nella radio, migrazione 1085; f1a7d5aa). Resta l'annuncio vocale nei player musicali normali (decisione con l'owner).
 - #179 (AC): giro 4 AC3 (firma e nonce 1049, varianti, staff 1020) e AC4 (driver residui, aiutante overlay in sessione utente) uniti, main 728d01f0. Restano prove Windows, workflow aiutante, laboratorio.- #179 (AC): AC5 (AC immacolato a ogni torneo, D197), TR1 (flusso del torneo, registrazione cifrata, installazione elevata sicura), D198 (Desktop per macchina in Programmi) e AC6 (input KMBox/Titan/Cronus, IOMMU contro WHEA, cloni con HMAC, impronta firmware K2Mobo; movimento dal Desktop, aiutante tolto) uniti; main b6107268. Restano: prove Windows (VERIFICA_LIVE 9-10), attestazione dei driver, chiavi RILASCI_CHIAVE_PUBBLICA e AC_CONFRONTI_CHIAVE, avvocato per AVVISO_REVERSE, workflow senza l'aiutante, quote TPM, laboratorio.
