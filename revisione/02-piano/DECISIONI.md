@@ -2504,3 +2504,11 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
 - **Impostazioni cambiate da elevati** (lingua, tema, altro fuori dal flusso): non si perdono in silenzio. Si salvano come «da
   applicare» nella cartella sicura dei dati elevati (sola lettura per l'utente) e le applica il programma normale al primo avvio
   dopo il torneo; la GUI lo dice («Le impostazioni cambiate durante il torneo si salvano alla fine»).
+
+## D201 — Ritardatari dopo T-10: iscrizioni chiuse, ma lo staff può far entrare a mano (completa D199), 14/12/2026, scelta dell'owner
+- Dopo il giro T-10, in un torneo con l'AC l'iscrizione da sé resta chiusa a chi non ha già accettato l'anticheat (D199).
+- Lo staff del torneo può **ammettere a mano** un ritardatario (comando e pannello, un solo punto del codice, D16). L'ammissione
+  iscrive la persona anche dopo T-10; vale solo il controllo dei tornei sovrapposti (un PC, un servizio).
+- Chi è ammesso deve comunque accettare l'anticheat, scaricarlo e riavviare: finché non lo fa non riceve il pacchetto e lo staff
+  vede «AC non pronto» accanto al nome. Non c'è esclusione automatica per lui (l'ha voluto lo staff): decide lo staff.
+- L'ammissione resta nello storico del torneo (chi l'ha fatta e quando) e manda un DM alla persona con il link per accettare.
