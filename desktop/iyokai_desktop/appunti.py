@@ -13,6 +13,8 @@ import shutil
 import subprocess
 import sys
 
+from . import cartella_sicura
+
 MAX_APPUNTI = 3000
 
 
@@ -26,7 +28,7 @@ def comandi(piattaforma: str | None = None, disponibile=shutil.which) -> tuple[l
     """(comando che legge, comando che scrive) per il sistema. Nessuno strumento = ErroreAppunti."""
     piattaforma = piattaforma or sys.platform
     if piattaforma.startswith("win"):
-        return ["powershell", "-NoProfile", "-Command", "Get-Clipboard -Raw"], ["clip"]
+        return [cartella_sicura.powershell_sicuro(), "-NoProfile", "-Command", "Get-Clipboard -Raw"], ["clip"]
     if piattaforma == "darwin":
         return ["pbpaste"], ["pbcopy"]
     if disponibile("wl-paste") and disponibile("wl-copy"):

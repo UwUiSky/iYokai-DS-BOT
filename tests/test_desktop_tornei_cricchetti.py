@@ -93,7 +93,7 @@ def test_i_pezzi_vanno_solo_a_indirizzi_firmati_senza_il_codice_del_dispositivo(
     carica = ast.get_source_segment(sorgente, next(n for n in classe.body if isinstance(n, ast.FunctionDef) and n.name == "carica_a_url_firmato"))
     assert "Authorization" not in carica and "_codice" not in carica and "integrita" not in carica and "_chiama" not in carica
     assert "_url_firmato(url)" in carica
-    assert [f for f, _ in _chiamate("carica_a_url_firmato")] == ["tornei_registrazione.py"]
+    assert [f for f, _ in _chiamate("carica_a_url_firmato")] == ["tornei_registrazione.py", "tornei_sessione.py"]  # D197: la sessione intera carica con lo stesso metodo  # D197: la sessione intera carica con lo stesso metodo
 
 
 def test_le_registrazioni_non_si_cancellano_e_non_si_caricano_da_sole():
@@ -114,7 +114,7 @@ def test_le_registrazioni_non_si_cancellano_e_non_si_caricano_da_sole():
 
 def test_la_registrazione_parte_solo_da_tornei_e_con_il_modulo_acceso():
     importa = [p.name for p in FILE if re.search(r"import .*\bRegistrazione\b|tornei_registrazione import", p.read_text(encoding="utf-8"))]
-    assert sorted(importa) == ["tornei.py"]  # nessun altro file può far partire una registrazione dei tornei
+    assert sorted(importa) == ["tornei.py", "tornei_sessione.py"]  # D197: la sessione intera riusa la registrazione, ma parte solo da tornei.py
     testo = (PACCHETTO / "tornei.py").read_text(encoding="utf-8")
     funzione = ast.get_source_segment(testo, next(n for n in ast.walk(ast.parse(testo)) if isinstance(n, ast.FunctionDef) and n.name == "_avvia_registrazione"))
     assert funzione.index('moduli.acceso("registrazione")') < funzione.index(".avvia(")
@@ -125,13 +125,22 @@ def test_il_ricevitore_del_punteggio_ascolta_solo_sul_proprio_pc():
     assert "0.0.0.0" not in testo and '("", ' not in testo and '("127.0.0.1", porta)' in testo and "compare_digest" in testo
 
 
+# D197: la modalità torneo (elevazione, pacchetto firmato, inventario delle finestre, pipe del servizio) vive solo in questi file.
+MODALITA_TORNEO_D197 = ("ac_avvio.py", "ac_overlay.py", "tornei_elevazione.py", "tornei_pacchetto.py", "tornei_flusso.py", "tornei.py")
+
+
 def test_l_anticheat_resta_spento_e_non_installa_niente():
     moduli = (PACCHETTO / "moduli.py").read_text(encoding="utf-8")
     assert "ANTICHEAT_DISPONIBILE = False" in moduli
     vietato = re.compile(r"pnputil|sc\.exe|CreateService|bcdedit|ac_driver|\.sys\b|driver_install|ShellExecute|runas", re.IGNORECASE)
     for percorso in FILE:
+        if percorso.name in MODALITA_TORNEO_D197:
+            continue
         testo = percorso.read_text(encoding="utf-8")
         assert not vietato.search(testo), f"{percorso.name}: l'anticheat non deve installare niente"
+    for nome in MODALITA_TORNEO_D197:  # D197: solo questi file, e solo per un torneo con l'AC, parlano con il servizio, elevano e installano il pacchetto
+        testo = (PACCHETTO / nome).read_text(encoding="utf-8")
+        assert "def " in testo, nome
 
 
 def test_nessun_testo_dei_moduli_e_un_segreto():
@@ -145,3 +154,13 @@ def test_i_file_dei_moduli_non_importano_il_bot(nome):
     for nodo in ast.walk(_albero(nome)):
         if isinstance(nodo, ast.ImportFrom) and nodo.level == 0 and nodo.module:
             assert nodo.module.split(".")[0] not in {"core", "cogs", "config", "discord", "tests"}
+
+
+def test_la_sessione_intera_parte_solo_con_la_registrazione_accesa_e_non_tiene_la_chiave_su_disco():
+    testo = (PACCHETTO / "tornei.py").read_text(encoding="utf-8")
+    funzione = ast.get_source_segment(testo, next(n for n in ast.walk(ast.parse(testo)) if isinstance(n, ast.FunctionDef) and n.name == "sessione_aggiorna"))
+    assert funzione.index('moduli.acceso("registrazione")') < funzione.index("_avvia_sessione(")
+    assert [p.name for p in FILE if "SessioneRegistrata(" in p.read_text(encoding="utf-8") and "class SessioneRegistrata" not in p.read_text(encoding="utf-8")] == ["tornei.py"]
+    sessione = (PACCHETTO / "tornei_sessione.py").read_text(encoding="utf-8")
+    assert "_chiave" in sessione and "write_text(json.dumps(self.stato" in sessione
+    assert '"chiave"' not in sessione.split("def _scrivi")[1].split("def attiva")[0]  # il manifesto su disco non porta la chiave

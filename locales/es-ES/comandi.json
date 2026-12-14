@@ -4787,7 +4787,13 @@
   "admin-ai voce imposta:canale": "Canal del buenos días",
   "admin-ai voce imposta:ora": "Hora del buenos días (UTC)",
   "ai scrivi:a_voce": "Sí: también un audio en privado",
-  "assistente:a_voce": "Sí: también un audio en privado"
+  "assistente:a_voce": "Sí: también un audio en privado",
+  "admin-torneo crea:inizio": "Inicio previsto en UTC, p. ej. 2026-12-07 18:30 (opcional)",
+  "admin-torneo crea:fine": "Fin previsto en UTC (opcional)",
+  "admin-torneo crea:anticheat": "Sí = el torneo requiere iYokai AC (hace falta el inicio)",
+  "admin-torneo impostazioni:inizio": "Inicio previsto en UTC, p. ej. 2026-12-07 18:30 (- = quitar, vacío = sin cambios)",
+  "admin-torneo impostazioni:fine": "Fin previsto en UTC (- = quitar, vacío = sin cambios)",
+  "admin-torneo impostazioni:anticheat": "Sí o no: el torneo requiere iYokai AC (vacío = sin cambios)"
  },
  "menu": {
   "Apri ticket": "Abrir ticket",
@@ -5677,7 +5683,9 @@
   "microfono": "micrófono",
   "revisione_giorni": "días_revisión",
   "orario": "hora",
-  "a_voce": "con_voz"
+  "a_voce": "con_voz",
+  "inizio": "inicio",
+  "anticheat": "anticheat"
  },
  "scelte": {
   "inglese": "Inglés",

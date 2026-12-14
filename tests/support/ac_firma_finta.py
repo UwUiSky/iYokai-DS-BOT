@@ -84,7 +84,7 @@ def manifesto_build(torneo_id: int, utente: int, variante: str) -> tuple[dict, s
     m = {"tipo": BL.TIPO_MANIFESTO, "schema": BL.SCHEMA, "torneo": torneo_id, "utente": str(utente), "data": date.today().isoformat(),
          "driver": d, "servizio": s, "variante": variante, "build": rilasci.build_dei_file_installati(installati),
          "segreto": hashlib.sha256(numero + str(torneo_id).encode() + str(utente).encode()).hexdigest(),
-         "chiave_build": _pubblica(segreto), "installati": installati,
+         "chiave_build": _pubblica(segreto), "installati": installati, "contenuto": {**installati, "installa.ps1": "cd" * 32},
          "file": [{"nome": "iyac-ac.zip", "percorso": f"ac/{torneo_id}/iyac-ac.zip", "sha256": "ab" * 32, "dimensione": 1000}]}
     return m, base64.b64encode(OWNER.sign(rilasci.canonico(m))).decode()
 

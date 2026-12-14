@@ -4787,7 +4787,13 @@
   "admin-ai voce imposta:canale": "Salon du bonjour",
   "admin-ai voce imposta:ora": "Heure du bonjour (UTC)",
   "ai scrivi:a_voce": "Oui : aussi un vocal en privé",
-  "assistente:a_voce": "Oui : aussi un vocal en privé"
+  "assistente:a_voce": "Oui : aussi un vocal en privé",
+  "admin-torneo crea:inizio": "Début prévu en UTC, par ex. 2026-12-07 18:30 (facultatif)",
+  "admin-torneo crea:fine": "Fin prévue en UTC (facultatif)",
+  "admin-torneo crea:anticheat": "Oui = le tournoi exige iYokai AC (le début est nécessaire)",
+  "admin-torneo impostazioni:inizio": "Début prévu en UTC, par ex. 2026-12-07 18:30 (- = retirer, vide = inchangé)",
+  "admin-torneo impostazioni:fine": "Fin prévue en UTC (- = retirer, vide = inchangé)",
+  "admin-torneo impostazioni:anticheat": "Oui ou non : le tournoi exige iYokai AC (vide = inchangé)"
  },
  "menu": {
   "Apri ticket": "Ouvrir un ticket",
@@ -5677,7 +5683,9 @@
   "microfono": "micro",
   "revisione_giorni": "jours_revue",
   "orario": "heure",
-  "a_voce": "en_voix"
+  "a_voce": "en_voix",
+  "inizio": "debut",
+  "anticheat": "anticheat"
  },
  "scelte": {
   "inglese": "Anglais",

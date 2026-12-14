@@ -397,6 +397,42 @@ class Impostazioni:
     def imposta_revoche_in_coda(self, voci) -> None:
         self._cambia({"revoche_in_coda": [[int(t), str(m)] for t, m in list(voci)[:MAX_REVOCHE_IN_CODA]]})
 
+    def tornei_finiti_gestiti(self) -> list[int]:
+        """I tornei con l'AC di cui questo PC ha già fatto pulizia e riavvio finale (D197): il popup di fine non si rifà."""
+        valore = self._dati().get("tornei_finiti_gestiti")
+        return [n for n in valore if type(n) is int and n >= 0][-MAX_REVOCHE_IN_CODA:] if isinstance(valore, list) else []
+
+    @_scrive
+    def segna_torneo_finito(self, torneo: int) -> None:
+        gestiti = [n for n in self.tornei_finiti_gestiti() if n != int(torneo)] + [int(torneo)]
+        self._cambia({"tornei_finiti_gestiti": gestiti[-MAX_REVOCHE_IN_CODA:]})
+
+    def tornei_ac_seguiti(self) -> list[int]:
+        """I tornei con l'AC in corso su questo PC (dal riavvio a 5 minuti alla fine): anche riavviato il PC il programma continua a guardarli."""
+        valore = self._dati().get("tornei_ac_seguiti")
+        return [n for n in valore if type(n) is int and n >= 0][-MAX_REVOCHE_IN_CODA:] if isinstance(valore, list) else []
+
+    @_scrive
+    def imposta_tornei_ac_seguiti(self, torneo_ids) -> None:
+        self._cambia({"tornei_ac_seguiti": sorted({int(n) for n in torneo_ids})[-MAX_REVOCHE_IN_CODA:]})
+
+    def build_ac(self, torneo: int) -> list[str]:
+        """Le impronte dei pacchetti AC ricevuti per quel torneo: servono alla pulizia finale per cercarne le copie. Mai segreti."""
+        valore = self._dati().get("build_ac")
+        elenco = valore.get(str(int(torneo))) if isinstance(valore, dict) else None
+        return [h for h in elenco if isinstance(h, str) and re.fullmatch(r"[0-9a-f]{64}", h)][:64] if isinstance(elenco, list) else []
+
+    @_scrive
+    def imposta_build_ac(self, torneo: int, impronte) -> None:
+        valore = self._dati().get("build_ac")
+        tutti = dict(valore) if isinstance(valore, dict) else {}
+        unite = list(dict.fromkeys([*self.build_ac(torneo), *impronte]))[:64]
+        if unite:
+            tutti[str(int(torneo))] = unite
+        else:
+            tutti.pop(str(int(torneo)), None)
+        self._cambia({"build_ac": dict(list(tutti.items())[-MAX_REVOCHE_IN_CODA:])})
+
     def letti(self) -> set[int]:
         """I numeri degli avvisi segnati come letti su questo PC."""
         valore = self._dati().get("letti")

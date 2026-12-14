@@ -27,6 +27,7 @@ from core import ac_registrazioni_servizio as registrazioni
 from core import ac_rischio_logic as rischio
 from core import ac_varianti_logic as varianti
 from core import iyokai_ac_logic as logica
+from core import tornei_flusso_logic as flusso_logica
 from core.ac_rapporto_logic import MAX_BYTE_RAPPORTO, variante_del_rapporto
 from core.iyokai_ac_logic import ErroreAC
 from core.repositories.tornei_repo import tornei_repo as repo
@@ -44,8 +45,9 @@ def _partner(ambiente=None) -> dict:
 
 # ---------------------------------------------------------------- tornei
 async def crea_torneo(guild_id: int, organizzatore_id: int, nome: str, gioco: str, regole: str = "", partner: str | None = None,
-                      privato: bool = False, ambiente=None):
-    """`partner`: le chiavi (separate da virgole) scelte fra quelle configurate dall'owner; un torneo privato può non averne."""
+                      privato: bool = False, ambiente=None, inizio: str | None = None, fine: str | None = None, anticheat: bool | None = None):
+    """`partner`: le chiavi (separate da virgole) scelte fra quelle configurate dall'owner; un torneo privato può non averne.
+    `inizio`, `fine`: gli orari previsti (UTC, `2026-12-07 18:30`); `anticheat`: il torneo richiede iYokai AC (D197), serve l'inizio."""
     nome, gioco = logica.pulisci(nome, logica.MAX_NOME), logica.pulisci(gioco, logica.MAX_GIOCO)
     regole = logica.pulisci_documento(regole)
     if not nome or not gioco:
@@ -55,9 +57,10 @@ async def crea_torneo(guild_id: int, organizzatore_id: int, nome: str, gioco: st
         raise ErroreAC("ac_partner_non_configurato")
     if await repo.conta_tornei_server(guild_id) >= logica.MAX_TORNEI_PER_SERVER:
         raise ErroreAC("ac_troppi_tornei", massimo=logica.MAX_TORNEI_PER_SERVER)
+    orari = flusso_logica.risolvi_orari(inizio, fine, anticheat)
     documenti = {"regolamento": regole} if regole else {}
     return await repo.crea_torneo(guild_id=guild_id, organizzatore_id=organizzatore_id, nome=nome, gioco=gioco, regole=regole,
-                                  privato=privato, partner=chiavi, documenti=documenti, versione=logica.versione_documenti(documenti))
+                                  privato=privato, partner=chiavi, documenti=documenti, versione=logica.versione_documenti(documenti), **orari)
 
 
 async def imposta_documento(torneo_id: int, guild_id: int, tipo: str, testo: str):
@@ -109,6 +112,8 @@ async def entra_con_codice(user_id: int, codice: object, indirizzo: str = "") ->
         if indirizzo:
             _tentativi_codice_ip.consenti(indirizzo)
         raise ErroreAC("ac_codice_non_valido")
+    if await repo.e_escluso(torneo["id"], user_id):
+        raise ErroreAC("ac_escluso")
     if await repo.conta_iscritti(torneo["id"]) >= logica.MAX_ISCRITTI and not await repo.e_iscritto(torneo["id"], user_id):
         raise ErroreAC("ac_torneo_pieno")
     await repo.iscrivi(torneo["id"], user_id)
@@ -138,6 +143,8 @@ async def iscrivi(torneo_id: int, guild_id: int, user_id: int) -> bool:
     riga = await torneo_del_server(torneo_id, guild_id)
     if riga["stato"] != "aperto":
         raise ErroreAC("ac_torneo_non_aperto")
+    if await repo.e_escluso(torneo_id, user_id):
+        raise ErroreAC("ac_escluso")
     if await repo.conta_iscritti(torneo_id) >= logica.MAX_ISCRITTI:
         raise ErroreAC("ac_torneo_pieno")
     return await repo.iscrivi(torneo_id, user_id)
@@ -194,6 +201,7 @@ async def accetta_consenso(user_id: int, torneo_id: int, versione: str, invio_pa
         raise ErroreAC("ac_non_iscritto")
     if versione != torneo["versione_informativa"]:
         raise ErroreAC("ac_informativa_cambiata")
+    durata_minuti = flusso_logica.durata_fino_alla_fine(torneo, durata_minuti)
     cosa = [logica.COSA_RACCOLTA]
     if invio_partner and any(c in _partner(ambiente) for c in torneo["partner"]):
         cosa.append(logica.COSA_INVIO_PARTNER)
@@ -229,6 +237,21 @@ async def imposta_regole(torneo_id: int, guild_id: int, microfono: str | None, r
                                          or not 1 <= revisione_giorni <= logica.MAX_REVISIONE_GIORNI):
         raise ErroreAC("ac_regola_non_valida")
     await repo.imposta_regole_match(torneo["id"], microfono, revisione_giorni)
+    return await repo.torneo(torneo["id"])
+
+
+async def imposta_orari(torneo_id: int, guild_id: int, inizio: str | None = None, fine: str | None = None, anticheat: bool | None = None, ora=None):
+    """
+    Inizio e fine PREVISTI del torneo e se richiede l'AC (D197): comando e pannello usano questa. `None` lascia com'è, «-» toglie l'orario.
+    Dopo il giro del consenso (T-10) inizio e AC non si cambiano più: `ac_flusso_gia_partito`. La fine vera è `/admin-torneo chiudi`.
+    """
+    torneo = await torneo_del_server(torneo_id, guild_id)
+    if torneo["stato"] == "chiuso":
+        raise ErroreAC("ac_torneo_non_aperto")
+    nuovi = flusso_logica.risolvi_orari(inizio, fine, anticheat, dict(torneo), ora)
+    if torneo["consenso_controllato_il"] is not None and (nuovi["inizio_previsto"] != torneo["inizio_previsto"] or nuovi["ac_richiesto"] != torneo["ac_richiesto"]):
+        raise ErroreAC("ac_flusso_gia_partito")
+    await repo.imposta_orari(torneo["id"], nuovi["inizio_previsto"], nuovi["fine_prevista"], nuovi["ac_richiesto"])
     return await repo.torneo(torneo["id"])
 
 

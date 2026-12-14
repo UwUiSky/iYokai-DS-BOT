@@ -32,7 +32,9 @@ def test_variante_come_il_servizio_e_manifesto_valido():
     assert BL.manifesto_valido(m) and rilasci.firma_valida(m, f, rilasci.chiave_da_testo(AMB_BUILD["RILASCI_CHIAVE_PUBBLICA"]))
     assert m["variante"] == BL.variante(m["driver"], m["servizio"])
     for guasto in ({"variante": "00" * 32}, {"utente": "0"}, {"tipo": "altro"}, {"chiave_build": "x"}, {"data": "2026-13-01"},
-                   {"installati": {"a": "00" * 32, "b": "11" * 32}}, {"build": "00" * 32}):
+                   {"installati": {"a": "00" * 32, "b": "11" * 32}}, {"build": "00" * 32},
+                   {"contenuto": None}, {"contenuto": {"iyac.sys": "00" * 32}}, {"contenuto": {**m["contenuto"], "iyac.sys": "ff" * 32}},
+                   {"contenuto": {k: v for k, v in m["contenuto"].items() if k != "installa.ps1"}}, {"contenuto": {**m["contenuto"], "../x": "00" * 32}}):
         assert not BL.manifesto_valido({**m, **guasto})
 
 

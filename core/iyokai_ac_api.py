@@ -13,16 +13,19 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+from datetime import datetime, timezone
 
 from aiohttp import web
 
 from core import ac_build_servizio as build
 from core import ac_controllo as controllo
 from core import ac_registrazioni_servizio as registrazioni
+from core import tornei_sessione_api as sessione_api
 from core import ac_dettagli_servizio as dettagli
 from core import ac_rischio_logic as rischio
 from core import ac_spazio_servizio as spazio
 from core import iyokai_ac_servizio as servizio
+from core import tornei_flusso_logic as flusso_logica
 from core import tornei_punteggi_servizio as punteggi
 from core.i18n import lingua_risposta, t
 from core import iyokai_ac_logic as logica
@@ -160,8 +163,12 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
                 "id": riga["id"], "nome": riga["nome"], "gioco": riga["gioco"], "regole": riga["regole"],
                 "consenso": {m: await servizio.stato_consenso(utente, riga, m) for m in logica.MODULI}, "match_attivo": attivi.get(riga["id"]),
                 "dichiarazione": servizio.dichiarazione(riga), "microfono": riga["microfono"], "revisione_giorni": riga["revisione_giorni"],
+                **flusso_logica.campi_flusso(riga),
             })
-        return json_ris({"tornei": elenco})
+        esclusi = [{"torneo": r["torneo_id"], "nome": r["nome"], "motivo": r["motivo"], "con_la_squadra": r["squadra_di"] is not None}
+                   for r in await repo.esclusioni_persona(utente)]
+        chiusi = [{"id": r["id"], "nome": r["nome"], "chiuso_il": r["chiuso_il"].isoformat()} for r in await repo.tornei_chiusi_persona(utente)]
+        return json_ris({"tornei": elenco, "esclusi": esclusi, "chiusi": chiusi, "ora_server": datetime.now(timezone.utc).isoformat()})
 
     async def consenso(request: web.Request) -> web.Response:
         utente = request[chiave_utente]
@@ -597,6 +604,8 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
     app.router.add_get("/api/ac/classifica/{torneo}", protetta(classifica))
     app.router.add_get("/api/ac/match/{match}", protetta(match_dettagli))
     app.router.add_get("/api/ac/classifica/{torneo}/diretta", protetta(diretta))
+    sessione_api.registra(app, bot=bot, protetta=protetta, chiave_utente=chiave_utente, corpo_json=corpo_json, json_ris=json_ris, errore=errore,
+                          ip=ip, limite=LimiteFrequenza, url_pannello=url_pannello)  # registrazione cifrata dell'intera sessione (D197)
     app.router.add_post("/api/ac/consenso", protetta(consenso))
     app.router.add_delete("/api/ac/consenso/{torneo}", protetta(revoca))
     app.router.add_post("/api/ac/verdetto", protetta(verdetto))

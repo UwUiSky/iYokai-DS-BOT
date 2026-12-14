@@ -4787,7 +4787,13 @@
   "admin-ai voce imposta:canale": "Good morning channel",
   "admin-ai voce imposta:ora": "Good morning hour (UTC)",
   "ai scrivi:a_voce": "Yes: also a voice message in private",
-  "assistente:a_voce": "Yes: also a voice message in private"
+  "assistente:a_voce": "Yes: also a voice message in private",
+  "admin-torneo crea:inizio": "Planned start in UTC, e.g. 2026-12-07 18:30 (optional)",
+  "admin-torneo crea:fine": "Planned end in UTC (optional)",
+  "admin-torneo crea:anticheat": "Yes = the tournament requires iYokai AC (needs the start)",
+  "admin-torneo impostazioni:inizio": "Planned start in UTC, e.g. 2026-12-07 18:30 (- = remove, empty = unchanged)",
+  "admin-torneo impostazioni:fine": "Planned end in UTC (- = remove, empty = unchanged)",
+  "admin-torneo impostazioni:anticheat": "Yes or no: the tournament requires iYokai AC (empty = unchanged)"
  },
  "menu": {
   "Profilo": "Profile",
@@ -5677,7 +5683,9 @@
   "microfono": "microphone",
   "revisione_giorni": "review_days",
   "orario": "time",
-  "a_voce": "by_voice"
+  "a_voce": "by_voice",
+  "inizio": "start",
+  "anticheat": "anticheat"
  },
  "scelte": {
   "inglese": "English",

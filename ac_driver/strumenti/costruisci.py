@@ -139,18 +139,20 @@ def pacchetto(lavoro: Path, driver: Path, servizio: Path, percorso: str, uscita:
     uscita.mkdir(parents=True, exist_ok=True)
     installati = {"iyac.sys": _sha_file(driver), "iyac_servizio.exe": _sha_file(servizio)}
     zip_path = uscita / NOME_ZIP
+    contenuto: dict[str, str] = {}   # SHA-256 di OGNI file dello zip, nel manifesto firmato: il Desktop elevato li ricontrolla dopo l'estrazione
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
-        z.write(driver, "iyac.sys")
-        z.write(servizio, "iyac_servizio.exe")
-        z.writestr("dati/overlay_noti.txt", (RADICE / "servizio" / "dati" / "overlay_noti.txt").read_bytes())
-        z.writestr("AVVISO.txt", avviso.testo().encode("utf-8"))
-        z.writestr("installa.ps1", (RADICE / "strumenti" / "installa.ps1").read_bytes())   # lo lancia il Desktop elevato
+        for nome, dati in (("iyac.sys", driver.read_bytes()), ("iyac_servizio.exe", servizio.read_bytes()),
+                           ("dati/overlay_noti.txt", (RADICE / "servizio" / "dati" / "overlay_noti.txt").read_bytes()),
+                           ("AVVISO.txt", avviso.testo().encode("utf-8")),
+                           ("installa.ps1", (RADICE / "strumenti" / "installa.ps1").read_bytes())):   # installa.ps1: lo lancia il Desktop elevato
+            z.writestr(nome, dati)
+            contenuto[nome] = hashlib.sha256(dati).hexdigest()
     percorso = percorso.rstrip("/") + "/" + NOME_ZIP
     m = {"tipo": logica.TIPO_MANIFESTO, "schema": logica.SCHEMA, "torneo": build["torneo"], "utente": build["utente"],
          "data": date.today().isoformat(), "driver": installati["iyac.sys"], "servizio": installati["iyac_servizio.exe"],
          "variante": logica.variante(installati["iyac.sys"], installati["iyac_servizio.exe"]),
          "build": rilasci.build_dei_file_installati(installati), "segreto": build["segreto"], "chiave_build": build["chiave_build"],
-         "installati": installati,
+         "installati": installati, "contenuto": contenuto,
          "file": [{"nome": NOME_ZIP, "percorso": percorso, "sha256": _sha_file(zip_path), "dimensione": zip_path.stat().st_size}]}
     if not logica.manifesto_valido(m):
         raise ValueError("manifesto non valido")

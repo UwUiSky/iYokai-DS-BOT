@@ -15,7 +15,7 @@ PrivilegesRequired=lowest
 DefaultDirName={localappdata}\Programs\iYokai Desktop
 DisableProgramGroupPage=yes
 OutputDir=..\build\installatore
-OutputBaseFilename=iYokaiDesktop-Setup-{#Versione}
+OutputBaseFilename=iYokai-Setup-{#Versione}
 Compression=lzma2
 SolidCompression=yes
 ; Licenza del programma (pagina da accettare) e licenze di terzi (ffmpeg GPL con il sorgente, PySide6 LGPL) (AG, D163).
@@ -49,19 +49,30 @@ Type: files; Name: "{app}\*.pyd"
 Type: files; Name: "{app}\ffmpeg\*.exe"
 Type: files; Name: "{app}\ffmpeg\*.dll"
 Type: files; Name: "{app}\integrita.*"
+; Dalla versione con il torneo il programma si chiama iYokai.exe (D197): chi aggiorna dal nome vecchio lo perde qui, e le voci sotto
+; (collegamento, avvio con Windows) puntano già al nome nuovo.
+Type: files; Name: "{app}\iYokaiDesktop.exe"
 
 [Files]
 Source: "..\build\avvio_exe.dist\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
 [Icons]
 ; L'AppUserModelID deve essere lo stesso di gui/windows.py (AUMID): serve ai toast con i bottoni.
-Name: "{userprograms}\{#NomeApp}"; Filename: "{app}\iYokaiDesktop.exe"; Parameters: "gui"; AppUserModelID: "iYokai.Desktop"
+Name: "{userprograms}\{#NomeApp}"; Filename: "{app}\iYokai.exe"; Parameters: "gui"; AppUserModelID: "iYokai.Desktop"
 
 [Registry]
 ; Se la persona aveva acceso «Avvia con Windows», alla disinstallazione la voce sparisce.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "iYokaiDesktop"; ValueType: none; Flags: dontcreatekey uninsdeletevalue
+; Chi aveva «Avvia con Windows» acceso con il nome vecchio lo ritrova acceso con quello nuovo (solo se la voce c'era).
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "iYokaiDesktop"; ValueType: string; ValueData: """{app}\iYokai.exe"" gui --nascosto"; Flags: uninsdeletevalue; Check: AvvioConWindowsAcceso
 
 [Run]
-Filename: "{app}\iYokaiDesktop.exe"; Parameters: "gui"; Description: "{#NomeApp}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\iYokai.exe"; Parameters: "gui"; Description: "{#NomeApp}"; Flags: nowait postinstall skipifsilent
 ; Dopo un aggiornamento in silenzio il programma riparte da solo, nella barra delle notifiche, con la persona di prima.
-Filename: "{app}\iYokaiDesktop.exe"; Parameters: "gui --nascosto"; Flags: nowait runasoriginaluser; Check: WizardSilent
+Filename: "{app}\iYokai.exe"; Parameters: "gui --nascosto"; Flags: nowait runasoriginaluser; Check: WizardSilent
+
+[Code]
+function AvvioConWindowsAcceso: Boolean;
+begin
+  Result := RegValueExists(HKEY_CURRENT_USER, 'Software\Microsoft\Windows\CurrentVersion\Run', 'iYokaiDesktop');
+end;
