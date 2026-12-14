@@ -868,7 +868,10 @@
   "segnala-minorenne": "неповнолітній-повідомити",
   "variante": "варіант",
   "bloxlink": "bloxlink",
-  "archivio": "архів"
+  "archivio": "архів",
+  "ammetti": "допустити",
+  "iscritti": "учасники",
+  "piattaforma": "платформа"
  },
  "descrizioni": {
   "admin-ai": "ШІ сервера (адмін)",
@@ -2272,7 +2275,12 @@
   "admin-torneo variante togli": "Прибирає варіант програми з турніру.",
   "admin-torneo staff": "Канал команди турніру для сповіщень античита",
   "admin-ticket bloxlink": "Задає або видаляє ключ Bloxlink сервера (для профілю Roblox у тікетах).",
-  "admin-ticket archivio": "Канал, куди бот архівує розшифровку кожного закритого тікета."
+  "admin-ticket archivio": "Канал, куди бот архівує розшифровку кожного закритого тікета.",
+  "admin-torneo ammetti": "Вручну записати запізнілого після закриття запису.",
+  "admin-torneo iscritti": "Хто записаний і чи готовий античит.",
+  "admin-torneo piattaforme": "Обирає платформи, на яких можна грати в турнірі.",
+  "admin-torneo regola": "Пише правило перевірок команди для гравців без античиту.",
+  "admin-torneo piattaforma": "Виправляє платформу учасника турніру."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Де з'являється бос",
@@ -4793,7 +4801,23 @@
   "admin-torneo crea:anticheat": "Так = турнір вимагає iYokai AC (потрібен час початку)",
   "admin-torneo impostazioni:inizio": "Початок за планом у UTC, наприклад 2026-12-07 18:30 (- = прибрати, порожньо = без змін)",
   "admin-torneo impostazioni:fine": "Кінець за планом у UTC (- = прибрати, порожньо = без змін)",
-  "admin-torneo impostazioni:anticheat": "Так чи ні: турнір вимагає iYokai AC (порожньо = без змін)"
+  "admin-torneo impostazioni:anticheat": "Так чи ні: турнір вимагає iYokai AC (порожньо = без змін)",
+  "admin-torneo ammetti:torneo": "Номер турніру",
+  "admin-torneo ammetti:utente": "Кого допустити",
+  "admin-torneo iscritti:torneo": "Номер турніру",
+  "admin-torneo piattaforme:torneo": "Номер турніру",
+  "admin-torneo regola:torneo": "Номер турніру",
+  "admin-torneo piattaforma:torneo": "Номер турніру",
+  "admin-torneo piattaforme:pc": "Дозволити гру з PC (з античитом)",
+  "admin-torneo piattaforme:playstation": "Дозволити гру з PlayStation",
+  "admin-torneo piattaforme:xbox": "Дозволити гру з Xbox",
+  "admin-torneo piattaforme:switch": "Дозволити гру з Switch",
+  "admin-torneo piattaforme:mobile": "Дозволити гру з телефону або планшета",
+  "admin-torneo regola:testo": "Наприклад: скриншот наприкінці матчу (порожньо = прибрати правило)",
+  "admin-torneo piattaforma:utente": "Учасник",
+  "admin-torneo piattaforma:piattaforma": "Правильна платформа",
+  "admin-torneo ammetti:piattaforma": "Його платформа (якщо в турнірі їх кілька)",
+  "torneo iscriviti:piattaforma": "З якої платформи ти граєш (якщо в турнірі їх кілька)"
  },
  "menu": {
   "Apri ticket": "Відкрити тікет",
@@ -5685,7 +5709,11 @@
   "orario": "час",
   "a_voce": "голосом",
   "inizio": "початок",
-  "anticheat": "античит"
+  "anticheat": "античит",
+  "piattaforma": "платформа",
+  "playstation": "playstation",
+  "xbox": "xbox",
+  "switch": "switch"
  },
  "scelte": {
   "inglese": "Англійська",
@@ -6564,6 +6592,11 @@
   "Giveaway": "Розіграш",
   "Buongiorno": "Ранок",
   "Dungeon": "Підземелля",
-  "Boss": "Бос"
+  "Boss": "Бос",
+  "pc": "PC",
+  "playstation": "PlayStation",
+  "xbox": "Xbox",
+  "switch": "Switch",
+  "mobile": "Мобільний"
  }
 }

@@ -37,6 +37,7 @@
 {% if verifica_pronta %}
 <h2>{{ t('pw_ruoli_collegati_i_tuoi_collegamenti_facoltativo') }}</h2>
 <p class="tenue">{{ th('pw_ruoli_collegati_se_vuoi_iyokai_puo_guardare') }}</p>
+<p class="tenue">{{ th('pw_ruoli_collegati_tornei_tipi') }}</p>
 {% if connessioni %}
 <p>{{ th('pw_rc_ultimo_controllo', twitch=t('pw_si_min') if connessioni.ha_twitch else t('pw_no_min'), kick=t('pw_si_min') if connessioni.ha_kick else t('pw_no_min')) }}</p>
 <form method="post" action="/ruoli-collegati/connessioni/dimentica" class="riga">

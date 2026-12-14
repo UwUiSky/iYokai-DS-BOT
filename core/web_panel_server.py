@@ -1103,7 +1103,7 @@ def build_app(
     web_panel_patreon.registra_rotte(
         app, pagina=_pagina, errore=_errore, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE, chiave_token=CHIAVE_TOKEN,
     )
-    web_panel_tornei.registra_rotte(app, pagina=_pagina, errore=_errore, server=_server, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE)
+    web_panel_tornei.registra_rotte(app, pagina=_pagina, errore=_errore, server=_server, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE, bot=bot)
     web_panel_istantanee.registra_rotte(app, bot=bot, ponte=ponte, pagina=_pagina, errore=_errore, chiave_utente=CHIAVE_UTENTE)
     web_panel_tela.registra_rotte(app, bot=bot, pagina=_pagina, errore=_errore, ip=_ip)
     if giro_ruoli_collegati:  # ALR-049: ogni 12 ore aggiorna i ruoli collegati Twitch; si ferma con il sito

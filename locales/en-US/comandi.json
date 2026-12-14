@@ -868,7 +868,10 @@
   "segnala-minorenne": "report-minor",
   "variante": "variant",
   "bloxlink": "bloxlink",
-  "archivio": "archive"
+  "archivio": "archive",
+  "ammetti": "admit",
+  "iscritti": "entrants",
+  "piattaforma": "platform"
  },
  "descrizioni": {
   "admin-ai": "Server AI (admin)",
@@ -2272,7 +2275,12 @@
   "admin-torneo variante togli": "Remove a program variant from the tournament.",
   "admin-torneo staff": "Tournament staff channel for anti-cheat notices",
   "admin-ticket bloxlink": "Set or remove the server's Bloxlink key (for the Roblox profile in tickets).",
-  "admin-ticket archivio": "Channel where the bot archives the transcript of every closed ticket."
+  "admin-ticket archivio": "Channel where the bot archives the transcript of every closed ticket.",
+  "admin-torneo ammetti": "Manually sign up a latecomer after sign-ups closed.",
+  "admin-torneo iscritti": "Who is signed up and whether the anti-cheat is ready.",
+  "admin-torneo piattaforme": "Chooses which platforms can play the tournament.",
+  "admin-torneo regola": "Writes the staff check rule for people playing without anti-cheat.",
+  "admin-torneo piattaforma": "Corrects the platform of a person signed up to the tournament."
  },
  "parametri": {
   "admin-ai boss imposta:canale": "Where the boss appears",
@@ -4793,7 +4801,23 @@
   "admin-torneo crea:anticheat": "Yes = the tournament requires iYokai AC (needs the start)",
   "admin-torneo impostazioni:inizio": "Planned start in UTC, e.g. 2026-12-07 18:30 (- = remove, empty = unchanged)",
   "admin-torneo impostazioni:fine": "Planned end in UTC (- = remove, empty = unchanged)",
-  "admin-torneo impostazioni:anticheat": "Yes or no: the tournament requires iYokai AC (empty = unchanged)"
+  "admin-torneo impostazioni:anticheat": "Yes or no: the tournament requires iYokai AC (empty = unchanged)",
+  "admin-torneo ammetti:torneo": "The tournament number",
+  "admin-torneo ammetti:utente": "The person to admit",
+  "admin-torneo iscritti:torneo": "The tournament number",
+  "admin-torneo piattaforme:torneo": "The tournament number",
+  "admin-torneo regola:torneo": "The tournament number",
+  "admin-torneo piattaforma:torneo": "The tournament number",
+  "admin-torneo piattaforme:pc": "Allow people playing on PC (with the anti-cheat)",
+  "admin-torneo piattaforme:playstation": "Allow people playing on PlayStation",
+  "admin-torneo piattaforme:xbox": "Allow people playing on Xbox",
+  "admin-torneo piattaforme:switch": "Allow people playing on Switch",
+  "admin-torneo piattaforme:mobile": "Allow people playing on phone or tablet",
+  "admin-torneo regola:testo": "For example: a screenshot at the end of the match (empty = removes the rule)",
+  "admin-torneo piattaforma:utente": "The signed-up person",
+  "admin-torneo piattaforma:piattaforma": "The correct platform",
+  "admin-torneo ammetti:piattaforma": "Their platform (if the tournament allows more than one)",
+  "torneo iscriviti:piattaforma": "Where you play from (if the tournament allows more than one platform)"
  },
  "menu": {
   "Profilo": "Profile",
@@ -5685,7 +5709,11 @@
   "orario": "time",
   "a_voce": "by_voice",
   "inizio": "start",
-  "anticheat": "anticheat"
+  "anticheat": "anticheat",
+  "piattaforma": "platform",
+  "playstation": "playstation",
+  "xbox": "xbox",
+  "switch": "switch"
  },
  "scelte": {
   "inglese": "English",
@@ -6564,6 +6592,11 @@
   "Giveaway": "Giveaway",
   "Buongiorno": "Good morning",
   "Dungeon": "Dungeon",
-  "Boss": "Boss"
+  "Boss": "Boss",
+  "pc": "PC",
+  "playstation": "PlayStation",
+  "xbox": "Xbox",
+  "switch": "Switch",
+  "mobile": "Mobile"
  }
 }

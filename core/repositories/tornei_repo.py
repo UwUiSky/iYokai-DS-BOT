@@ -71,16 +71,68 @@ class TorneiRepository:
                                  "WHERE id = $1", torneo_id, stato)
 
     # ------------------------------------------------------------ iscritti
-    async def iscrivi(self, torneo_id: int, user_id: int) -> bool:
+    async def iscrivi(self, torneo_id: int, user_id: int, piattaforma: str = "pc") -> bool:
         esito = await self._pool.execute(
-            "INSERT INTO tornei_iscritti (torneo_id, user_id) VALUES ($1,$2) ON CONFLICT DO NOTHING", torneo_id, user_id)
+            "INSERT INTO tornei_iscritti (torneo_id, user_id, piattaforma) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING", torneo_id, user_id, piattaforma)
+        return esito.endswith(" 1")
+
+    # ------------------------------------------------------------ piattaforme (D202)
+    async def piattaforma_di(self, torneo_id: int, user_id: int) -> str | None:
+        """La piattaforma dichiarata da chi è iscritto; None se non è iscritto."""
+        return await self._pool.fetchval("SELECT piattaforma FROM tornei_iscritti WHERE torneo_id = $1 AND user_id = $2", torneo_id, user_id)
+
+    async def piattaforme_iscritti(self, torneo_id: int, limite: int = 500) -> dict[int, str]:
+        righe = await self._pool.fetch("SELECT user_id, piattaforma FROM tornei_iscritti WHERE torneo_id = $1 ORDER BY created_at, user_id LIMIT $2", torneo_id, limite)
+        return {r["user_id"]: r["piattaforma"] for r in righe}
+
+    async def imposta_piattaforme_ammesse(self, torneo_id: int, piattaforme: list[str]) -> None:
+        await self._pool.execute("UPDATE tornei SET piattaforme_ammesse = $2 WHERE id = $1", torneo_id, piattaforme)
+
+    async def imposta_regola_controlli(self, torneo_id: int, testo: str | None) -> None:
+        await self._pool.execute("UPDATE tornei SET regola_controlli = $2 WHERE id = $1", torneo_id, testo)
+
+    async def cambia_piattaforma(self, torneo_id: int, user_id: int, nuova: str, staff_id: int) -> str | None:
+        """Cambia la piattaforma di chi è iscritto e scrive lo storico (chi, quando, da dove a dove) nella stessa transazione. Torna la vecchia; None se non è iscritto."""
+        async with self._pool.acquire() as conn, conn.transaction():
+            vecchia = await conn.fetchval("SELECT piattaforma FROM tornei_iscritti WHERE torneo_id = $1 AND user_id = $2 FOR UPDATE", torneo_id, user_id)
+            if vecchia is None:
+                return None
+            if vecchia != nuova:
+                await conn.execute("UPDATE tornei_iscritti SET piattaforma = $3 WHERE torneo_id = $1 AND user_id = $2", torneo_id, user_id, nuova)
+                await conn.execute("INSERT INTO tornei_piattaforme_storico (torneo_id, user_id, da, a, staff_id) VALUES ($1,$2,$3,$4,$5)",
+                                   torneo_id, user_id, vecchia, nuova, staff_id)
+        return vecchia
+
+    async def corretti_a_pc(self, torneo_id: int) -> set[int]:
+        """Chi lo staff ha corretto a PC (l'ultima correzione della persona è verso `pc`): una query sola per torneo."""
+        righe = await self._pool.fetch(
+            "SELECT DISTINCT ON (user_id) user_id, a FROM tornei_piattaforme_storico WHERE torneo_id = $1 ORDER BY user_id, id DESC", torneo_id)
+        return {r["user_id"] for r in righe if r["a"] == "pc"}
+
+    async def storico_piattaforme(self, torneo_id: int, limite: int = 50):
+        return await self._pool.fetch(
+            "SELECT user_id, da, a, staff_id, created_at FROM tornei_piattaforme_storico WHERE torneo_id = $1 ORDER BY id DESC LIMIT $2", torneo_id, limite)
+
+    async def salva_tipi_account(self, user_id: int, tipi: list[str]) -> None:
+        await self._pool.execute(
+            "INSERT INTO tornei_account_tipi (user_id, tipi) VALUES ($1,$2) ON CONFLICT (user_id) DO UPDATE SET tipi = EXCLUDED.tipi, controllato_il = now()",
+            user_id, tipi)
+
+    async def tipi_account(self, user_ids: list[int]) -> dict[int, list[str]]:
+        if not user_ids:
+            return {}
+        righe = await self._pool.fetch("SELECT user_id, tipi FROM tornei_account_tipi WHERE user_id = ANY($1::bigint[])", user_ids)
+        return {r["user_id"]: list(r["tipi"]) for r in righe}
+
+    async def elimina_tipi_account(self, user_id: int) -> bool:
+        esito = await self._pool.execute("DELETE FROM tornei_account_tipi WHERE user_id = $1", user_id)
         return esito.endswith(" 1")
 
     async def tornei_ac_sovrapposti(self, user_id: int, torneo_id: int, da, a) -> list:
         """I tornei aperti con l'AC a cui la persona è già iscritta e la cui finestra (inizio - 10 minuti → fine prevista o inizio + 12 ore) tocca [da, a]."""
         return await self._pool.fetch(
             "SELECT t.id, t.nome FROM tornei t JOIN tornei_iscritti i ON i.torneo_id = t.id WHERE i.user_id = $1 AND t.id <> $2 AND t.stato = 'aperto' "
-            "AND t.ac_richiesto AND t.inizio_previsto IS NOT NULL AND t.inizio_previsto - interval '10 minutes' < $4 "
+            "AND i.piattaforma = 'pc' AND t.ac_richiesto AND t.inizio_previsto IS NOT NULL AND t.inizio_previsto - interval '10 minutes' < $4 "
             "AND COALESCE(t.fine_prevista, t.inizio_previsto + interval '12 hours') > $3 LIMIT 5", user_id, torneo_id, da, a)
 
     async def ritira(self, torneo_id: int, user_id: int) -> bool:
@@ -96,7 +148,7 @@ class TorneiRepository:
 
     async def tornei_della_persona(self, user_id: int):
         return await self._pool.fetch(
-            "SELECT t.* FROM tornei t JOIN tornei_iscritti i ON i.torneo_id = t.id WHERE i.user_id = $1 AND t.stato = 'aperto' "
+            "SELECT t.*, i.piattaforma FROM tornei t JOIN tornei_iscritti i ON i.torneo_id = t.id WHERE i.user_id = $1 AND t.stato = 'aperto' "
             "ORDER BY t.id DESC LIMIT 25", user_id)
 
     # ------------------------------------------------------------ flusso con l'AC (D197)
@@ -132,6 +184,18 @@ class TorneiRepository:
                 "DELETE FROM tornei_match_giocatori WHERE user_id = $2 AND match_id IN "
                 "(SELECT id FROM tornei_match WHERE torneo_id = $1 AND stato IN ('programmato', 'in_corso'))", torneo_id, user_id)
         return nuovo.endswith(" 1")
+
+    async def ammetti(self, torneo_id: int, user_id: int, staff_id: int, piattaforma: str = "pc") -> bool:
+        """Iscrive la persona e scrive lo storico (chi e quando) nello stesso momento. False se era già iscritta (lo storico non si riscrive)."""
+        async with self._pool.acquire() as conn, conn.transaction():
+            nuovo = await conn.execute("INSERT INTO tornei_iscritti (torneo_id, user_id, piattaforma) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING", torneo_id, user_id, piattaforma)
+            await conn.execute("INSERT INTO tornei_ammissioni (torneo_id, user_id, staff_id) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING", torneo_id, user_id, staff_id)
+        return nuovo.endswith(" 1")
+
+    async def ammessi_a_mano(self, torneo_id: int, limite: int = 500) -> dict[int, dict]:
+        """Chi è stato ammesso a mano: `{user_id: {staff_id, created_at}}`."""
+        righe = await self._pool.fetch("SELECT user_id, staff_id, created_at FROM tornei_ammissioni WHERE torneo_id = $1 ORDER BY created_at LIMIT $2", torneo_id, limite)
+        return {r["user_id"]: {"staff_id": r["staff_id"], "created_at": r["created_at"]} for r in righe}
 
     async def esclusioni_persona(self, user_id: int, limite: int = 10):
         """Dove la persona è uscita per l'AC, in tornei ancora aperti (il Desktop lo mostra e si ferma)."""

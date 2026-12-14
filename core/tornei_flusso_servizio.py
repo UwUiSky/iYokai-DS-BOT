@@ -17,6 +17,7 @@ import discord
 from core import iyokai_ac_logic as logica
 from core import iyokai_ac_servizio as servizio
 from core import tornei_flusso_logic as flusso
+from core import tornei_piattaforme_logic as piattaforme
 from core.i18n import lingua_risposta, t
 from core.iyokai_ac_logic import ErroreAC
 from core.repositories.tornei_repo import tornei_repo as repo
@@ -37,10 +38,16 @@ async def accetta_per_torneo(user_id: int, torneo_id: int, versione: str, invio_
     if torneo["ac_richiesto"] and not logica.modulo_disponibile(logica.MODULO_ANTICHEAT, servizio._ambiente(ambiente)):
         raise ErroreAC("ac_modulo_non_disponibile")
     esito = await servizio.accetta_consenso(user_id, torneo_id, versione, invio_partner, guild_id, ambiente=ambiente)
-    if torneo["ac_richiesto"]:
+    if torneo["ac_richiesto"] and await _gioca_da_pc(torneo_id, user_id):
         await servizio.accetta_consenso(user_id, torneo_id, versione, invio_partner, guild_id, modulo=logica.MODULO_ANTICHEAT,
                                         durata_minuti=logica.DURATA_MAX, ambiente=ambiente)
     return esito
+
+
+async def _gioca_da_pc(torneo_id: int, user_id: int) -> bool:
+    """D202: l'anticheat vale solo per chi dichiara PC. Chi non è ancora iscritto conta come PC (il consenso si può dare prima di iscriversi)."""
+    piattaforma = await repo.piattaforma_di(torneo_id, user_id)
+    return piattaforma is None or piattaforme.usa_anticheat(piattaforma)
 
 
 async def ha_accettato_ac(user_id: int, torneo, ora: datetime) -> bool:
@@ -59,17 +66,62 @@ async def giro_consenso(ora: datetime | None = None) -> list[dict]:
     for torneo in await repo.tornei_da_controllare():
         if ora < flusso.scadenza_consenso(torneo["inizio_previsto"]):
             continue
-        senza = [u for u in await repo.iscritti(torneo["id"], logica.MAX_ISCRITTI) if not await ha_accettato_ac(u, torneo, ora)]
+        ammessi = await repo.ammessi_a_mano(torneo["id"], logica.MAX_ISCRITTI)   # D201: chi lo staff ha ammesso a mano il giro non lo tocca
+        ammessi = ammessi.keys() | await repo.corretti_a_pc(torneo["id"])   # D202: chi lo staff ha corretto a PC non esce da solo, come un ammesso (D201)
+        piattaforme_iscritti = await repo.piattaforme_iscritti(torneo["id"], logica.MAX_ISCRITTI)   # D202: console e mobile non hanno l'AC, il giro non le tocca mai
+        senza = [u for u in await repo.iscritti(torneo["id"], logica.MAX_ISCRITTI)
+                 if piattaforme.usa_anticheat(piattaforme_iscritti.get(u, piattaforme.PC)) and u not in ammessi and not await ha_accettato_ac(u, torneo, ora)]
         fuori: dict[int, int | None] = {u: None for u in senza}
         for u in senza:
             for compagno in await repo.compagni_di_squadra(torneo["id"], u):
-                fuori.setdefault(compagno, u)
+                if piattaforme.usa_anticheat(piattaforme_iscritti.get(compagno, piattaforme.PC)):
+                    fuori.setdefault(compagno, u)
         esclusi = await _escludi_tutti(torneo, fuori, flusso.MOTIVO_ESCLUSIONE)
         # D199: il torneo si segna controllato solo alla fine; un errore a metà lascia il giro da riprendere (le esclusioni già fatte non si ripetono)
         await repo.reclama_controllo_consenso(torneo["id"])   # `escludi` agisce una volta sola per persona: due giri insieme non raddoppiano nulla
         if esclusi:
             esiti.append({"torneo": torneo, "esclusi": esclusi, "motivo": flusso.MOTIVO_ESCLUSIONE})
     return esiti
+
+
+async def stato_iscritti(torneo_id: int, guild_id: int, limite: int = MAX_ELENCO_STAFF * 5) -> list[dict]:
+    """
+    Per lo staff (comando e pannello, D16): chi è iscritto e se l'AC è pronto (consenso valido e pacchetto scaricato; in un torneo senza AC sempre sì) e chi
+    ha ammesso a mano. D202: la piattaforma di ognuno e, per chi non gioca da PC, `senza_ac` (nessun AC da aspettare); `tipi_account` sono i tipi di
+    account di gioco collegati (solo se la persona ha dato il permesso OAuth), un indizio e mai una decisione.
+    `[{user_id, ac_pronto, ammesso_da, piattaforma, senza_ac, tipi_account}]`, al massimo `limite`.
+    """
+    torneo = await servizio.torneo_del_server(torneo_id, guild_id)
+    ora = datetime.now(timezone.utc)
+    ammessi = await repo.ammessi_a_mano(torneo["id"], logica.MAX_ISCRITTI)
+    righe = []
+    elenco = await repo.iscritti(torneo["id"], limite)
+    dichiarate = await repo.piattaforme_iscritti(torneo["id"], logica.MAX_ISCRITTI)
+    tipi = await repo.tipi_account(elenco)
+    for u in elenco:
+        piattaforma = dichiarate.get(u, piattaforme.PC)
+        senza_ac = not piattaforme.usa_anticheat(piattaforma)
+        pronto = True
+        if torneo["ac_richiesto"] and not senza_ac:
+            pronto = await ha_accettato_ac(u, torneo, ora) and await repo.ultima_build_scaricata(torneo["id"], u) is not None
+        righe.append({"user_id": u, "ac_pronto": pronto, "ammesso_da": ammessi[u]["staff_id"] if u in ammessi else None,
+                      "piattaforma": piattaforma, "senza_ac": senza_ac, "tipi_account": tipi.get(u, [])})
+    return righe
+
+
+async def avvisa_ammesso(bot, torneo, user_id: int) -> bool:
+    """Il messaggio privato all'ammesso a mano: deve accettare l'anticheat (comando o iYokai Desktop). False se non parte (lo staff lo legge nella risposta).
+    D202: a chi non gioca da PC non si scrive: non ha l'AC da accettare."""
+    try:
+        if not piattaforme.usa_anticheat(await repo.piattaforma_di(torneo["id"], user_id)):
+            return False
+        lingua = await lingua_risposta(torneo["guild_id"], user_id)
+        utente = await bot.fetch_user(user_id)
+        await utente.send(t("ac_ammissione_dm", lingua, torneo=torneo["nome"][:80])[:1900], allowed_mentions=discord.AllowedMentions.none())
+        return True
+    except Exception as errore:  # messaggi privati chiusi o utente sparito
+        logger.info("Messaggio di ammissione al torneo non consegnato (%s).", type(errore).__name__)
+        return False
 
 
 async def _escludi_tutti(torneo, fuori: dict[int, int | None], motivo: str) -> list[dict]:
@@ -89,9 +141,13 @@ async def escludi_per_manomissione(torneo_id: int, user_id: int) -> dict | None:
     torneo = await repo.torneo(torneo_id)
     if torneo is None or not torneo["ac_richiesto"] or await repo.e_escluso(torneo_id, user_id):
         return None
+    piattaforme_iscritti = await repo.piattaforme_iscritti(torneo_id, logica.MAX_ISCRITTI)
+    if not piattaforme.usa_anticheat(piattaforme_iscritti.get(user_id, piattaforme.PC)):
+        return None   # D202: chi non gioca da PC non ha l'AC, nessuna esclusione per manomissione
     fuori: dict[int, int | None] = {user_id: None}
     for compagno in await repo.compagni_di_squadra(torneo_id, user_id):
-        fuori.setdefault(compagno, user_id)
+        if piattaforme.usa_anticheat(piattaforme_iscritti.get(compagno, piattaforme.PC)):
+            fuori.setdefault(compagno, user_id)
     esclusi = await _escludi_tutti(torneo, fuori, flusso.MOTIVO_MANOMISSIONE)
     return {"torneo": torneo, "esclusi": esclusi, "motivo": flusso.MOTIVO_MANOMISSIONE} if esclusi else None
 

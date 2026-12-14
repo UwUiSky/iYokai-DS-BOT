@@ -208,3 +208,40 @@ async def test_orari_del_torneo_dal_pannello(ambiente):
             assert r.headers["Location"].endswith("?e=" + atteso), (storto, r.headers["Location"])
     finally:
         await client.close()
+
+
+async def test_piattaforme_regola_e_correzione_dal_pannello(ambiente):
+    """Le stesse funzioni dei comandi (D16, D202): piattaforme ammesse, regola dei controlli, correzione a mano con storico."""
+    t = await S.crea_torneo(GUILD, ADMIN, "Coppa", "CS2")
+    await S.imposta_stato(t["id"], GUILD, "aperto")
+    client = await _come(ambiente, ADMIN)
+    try:
+        csrf = await _csrf(client, f"/server/{GUILD}/tornei")
+        base = {"csrf": csrf, "torneo": str(t["id"])}
+        r = await client.post(f"/server/{GUILD}/tornei", data={**base, "azione": "piattaforme", "piattaforma": ["pc", "xbox"]}, allow_redirects=False)
+        assert r.headers["Location"].endswith("?e=ok_piattaforme")
+        assert list((await tornei_repo.torneo(t["id"]))["piattaforme_ammesse"]) == ["pc", "xbox"]
+        r = await client.post(f"/server/{GUILD}/tornei", data={**base, "azione": "piattaforme", "piattaforma": ["ps5"]}, allow_redirects=False)
+        assert r.headers["Location"].endswith("?e=ac_piattaforma_non_valida")
+        r = await client.post(f"/server/{GUILD}/tornei", data={**base, "azione": "piattaforme"}, allow_redirects=False)
+        assert r.headers["Location"].endswith("?e=ac_piattaforma_non_valida")
+        r = await client.post(f"/server/{GUILD}/tornei", data={**base, "azione": "regola", "regola": "Screen a fine partita"}, allow_redirects=False)
+        assert r.headers["Location"].endswith("?e=ok_regola") and (await tornei_repo.torneo(t["id"]))["regola_controlli"] == "Screen a fine partita"
+        r = await client.post(f"/server/{GUILD}/tornei", data={**base, "azione": "regola", "regola": "x" * 2001}, allow_redirects=False)
+        assert r.headers["Location"].endswith("?e=ac_regola_non_valida")
+        r = await client.post(f"/server/{GUILD}/tornei", data={**base, "azione": "regola", "regola": ""}, allow_redirects=False)
+        assert r.headers["Location"].endswith("?e=ok_regola_tolta")
+        await S.iscrivi(t["id"], GUILD, 123456789012345678, piattaforma="xbox")
+        dati = {**base, "azione": "piattaforma", "utente": "123456789012345678", "piattaforma": "pc"}
+        r = await client.post(f"/server/{GUILD}/tornei", data={**dati, "piattaforma": "ps5"}, allow_redirects=False)
+        assert r.headers["Location"].endswith("?e=ac_piattaforma_non_valida")
+        r = await client.post(f"/server/{GUILD}/tornei", data={**dati, "utente": "12"}, allow_redirects=False)
+        assert r.headers["Location"].endswith("?e=ac_regola_non_valida")
+        r = await client.post(f"/server/{GUILD}/tornei", data=dati, allow_redirects=False)
+        assert r.headers["Location"].endswith("?e=ok_piattaforma_pc")
+        assert await tornei_repo.piattaforma_di(t["id"], 123456789012345678) == "pc"
+        assert [x["a"] for x in await tornei_repo.storico_piattaforme(t["id"])] == ["pc"]
+        pagina = await (await client.get(f"/server/{GUILD}/tornei")).text()
+        assert "Xbox" in pagina and "piattaforme" in pagina
+    finally:
+        await client.close()

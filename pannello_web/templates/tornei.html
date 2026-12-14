@@ -52,6 +52,40 @@
     <select name="canale"><option value="">{{ t('pw_tornei_staff_nessuno') }}</option>{% for cid, nome in canali_staff %}<option value="{{ cid }}" {{ 'selected' if r.canale_staff_id == cid }}>#{{ nome }}</option>{% endfor %}</select></label>
   <button type="submit">{{ t('pw_accesso_salva') }}</button>
 </form>
+<form class="carta" method="post" action="/server/{{ guild.id }}/tornei">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="piattaforme"><input type="hidden" name="torneo" value="{{ r.id }}">
+  <strong>{{ r.nome }} · {{ t('pw_tornei_piattaforme') }}</strong>
+  {% for p, nome in piattaforme_etichette %}<label><input type="checkbox" name="piattaforma" value="{{ p }}" {{ 'checked' if p in r.piattaforme_ammesse }}> {{ nome }}</label> {% endfor %}
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+<form class="carta" method="post" action="/server/{{ guild.id }}/tornei">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="regola"><input type="hidden" name="torneo" value="{{ r.id }}">
+  <strong>{{ r.nome }} · {{ t('pw_tornei_regola') }}</strong>
+  <label>{{ t('pw_tornei_regola_testo') }} <textarea name="regola" maxlength="500" rows="3">{{ r.regola_controlli or '' }}</textarea></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+{% if r.stato == 'aperto' %}
+<div class="carta">
+  <strong>{{ r.nome }} · {{ t('pw_tornei_iscritti') }}</strong>
+  <ul>{% for i in iscritti_torneo.get(r.id, []) %}<li><code>{{ i.user_id }}</code> · {% if i.senza_ac %}{{ t('ac_iscritto_senza_ac_staff', piattaforma=piattaforme_nomi[i.piattaforma]) }}{% else %}{{ t('ac_iscritto_pronto') if i.ac_pronto else t('ac_iscritto_non_pronto') }}{% endif %}{% if i.ammesso_da %} ({{ t('ac_iscritto_ammesso_da', staff=i.ammesso_da) }}){% endif %}{% if i.tipi_account %} ({{ t('ac_iscritto_tipi_account', tipi=i.tipi_testo) }}){% endif %}</li>{% else %}<li>{{ t('ac_nessun_iscritto') }}</li>{% endfor %}</ul>
+</div>
+<form class="carta" method="post" action="/server/{{ guild.id }}/tornei" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="piattaforma"><input type="hidden" name="torneo" value="{{ r.id }}">
+  <strong>{{ r.nome }} · {{ t('pw_tornei_piattaforma_corretta') }}</strong>
+  <label>{{ t('pw_tornei_ammetti_utente') }} <input type="text" name="utente" inputmode="numeric" pattern="[0-9]{15,20}" maxlength="20" required></label>
+  <label>{{ t('pw_tornei_piattaforma_scelta') }} <select name="piattaforma">{% for p, nome in piattaforme_etichette %}<option value="{{ p }}">{{ nome }}</option>{% endfor %}</select></label>
+  <button type="submit">{{ t('pw_accesso_salva') }}</button>
+</form>
+{% if r.ac_richiesto %}
+<form class="carta" method="post" action="/server/{{ guild.id }}/tornei" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="ammetti"><input type="hidden" name="torneo" value="{{ r.id }}">
+  <strong>{{ r.nome }} · {{ t('pw_tornei_ammetti') }}</strong>
+  <label>{{ t('pw_tornei_ammetti_utente') }} <input type="text" name="utente" inputmode="numeric" pattern="[0-9]{15,20}" maxlength="20" required></label>
+  <label>{{ t('pw_tornei_piattaforma_scelta') }} <select name="piattaforma">{% for p, nome in piattaforme_etichette %}<option value="{{ p }}">{{ nome }}</option>{% endfor %}</select></label>
+  <button type="submit">{{ t('pw_tornei_ammetti_btn') }}</button>
+</form>
+{% endif %}
+{% endif %}
 <form class="carta" method="post" action="/server/{{ guild.id }}/tornei" autocomplete="off">
   <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="documento"><input type="hidden" name="torneo" value="{{ r.id }}">
   <strong>{{ r.nome }} · {{ t('pw_tornei_documento') }}</strong>
