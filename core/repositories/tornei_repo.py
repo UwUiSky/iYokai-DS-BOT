@@ -133,6 +133,18 @@ class TorneiRepository:
                 "(SELECT id FROM tornei_match WHERE torneo_id = $1 AND stato IN ('programmato', 'in_corso'))", torneo_id, user_id)
         return nuovo.endswith(" 1")
 
+    async def ammetti(self, torneo_id: int, user_id: int, staff_id: int) -> bool:
+        """Iscrive la persona e scrive lo storico (chi e quando) nello stesso momento. False se era già iscritta (lo storico non si riscrive)."""
+        async with self._pool.acquire() as conn, conn.transaction():
+            nuovo = await conn.execute("INSERT INTO tornei_iscritti (torneo_id, user_id) VALUES ($1,$2) ON CONFLICT DO NOTHING", torneo_id, user_id)
+            await conn.execute("INSERT INTO tornei_ammissioni (torneo_id, user_id, staff_id) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING", torneo_id, user_id, staff_id)
+        return nuovo.endswith(" 1")
+
+    async def ammessi_a_mano(self, torneo_id: int, limite: int = 500) -> dict[int, dict]:
+        """Chi è stato ammesso a mano: `{user_id: {staff_id, created_at}}`."""
+        righe = await self._pool.fetch("SELECT user_id, staff_id, created_at FROM tornei_ammissioni WHERE torneo_id = $1 ORDER BY created_at LIMIT $2", torneo_id, limite)
+        return {r["user_id"]: {"staff_id": r["staff_id"], "created_at": r["created_at"]} for r in righe}
+
     async def esclusioni_persona(self, user_id: int, limite: int = 10):
         """Dove la persona è uscita per l'AC, in tornei ancora aperti (il Desktop lo mostra e si ferma)."""
         return await self._pool.fetch(

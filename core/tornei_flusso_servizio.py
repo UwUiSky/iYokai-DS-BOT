@@ -59,7 +59,8 @@ async def giro_consenso(ora: datetime | None = None) -> list[dict]:
     for torneo in await repo.tornei_da_controllare():
         if ora < flusso.scadenza_consenso(torneo["inizio_previsto"]):
             continue
-        senza = [u for u in await repo.iscritti(torneo["id"], logica.MAX_ISCRITTI) if not await ha_accettato_ac(u, torneo, ora)]
+        ammessi = await repo.ammessi_a_mano(torneo["id"], logica.MAX_ISCRITTI)   # D201: chi lo staff ha ammesso a mano il giro non lo tocca
+        senza = [u for u in await repo.iscritti(torneo["id"], logica.MAX_ISCRITTI) if u not in ammessi and not await ha_accettato_ac(u, torneo, ora)]
         fuori: dict[int, int | None] = {u: None for u in senza}
         for u in senza:
             for compagno in await repo.compagni_di_squadra(torneo["id"], u):
@@ -70,6 +71,35 @@ async def giro_consenso(ora: datetime | None = None) -> list[dict]:
         if esclusi:
             esiti.append({"torneo": torneo, "esclusi": esclusi, "motivo": flusso.MOTIVO_ESCLUSIONE})
     return esiti
+
+
+async def stato_iscritti(torneo_id: int, guild_id: int, limite: int = MAX_ELENCO_STAFF * 5) -> list[dict]:
+    """
+    Per lo staff (comando e pannello, D16): chi è iscritto e se l'AC è pronto (consenso valido e pacchetto scaricato; in un torneo senza AC sempre sì) e chi
+    ha ammesso a mano. `[{user_id, ac_pronto, ammesso_da}]`, al massimo `limite`.
+    """
+    torneo = await servizio.torneo_del_server(torneo_id, guild_id)
+    ora = datetime.now(timezone.utc)
+    ammessi = await repo.ammessi_a_mano(torneo["id"], logica.MAX_ISCRITTI)
+    righe = []
+    for u in (await repo.iscritti(torneo["id"], limite)):
+        pronto = True
+        if torneo["ac_richiesto"]:
+            pronto = await ha_accettato_ac(u, torneo, ora) and await repo.ultima_build_scaricata(torneo["id"], u) is not None
+        righe.append({"user_id": u, "ac_pronto": pronto, "ammesso_da": ammessi[u]["staff_id"] if u in ammessi else None})
+    return righe
+
+
+async def avvisa_ammesso(bot, torneo, user_id: int) -> bool:
+    """Il messaggio privato all'ammesso a mano: deve accettare l'anticheat (comando o iYokai Desktop). False se non parte (lo staff lo legge nella risposta)."""
+    try:
+        lingua = await lingua_risposta(torneo["guild_id"], user_id)
+        utente = await bot.fetch_user(user_id)
+        await utente.send(t("ac_ammissione_dm", lingua, torneo=torneo["nome"][:80])[:1900], allowed_mentions=discord.AllowedMentions.none())
+        return True
+    except Exception as errore:  # messaggi privati chiusi o utente sparito
+        logger.info("Messaggio di ammissione al torneo non consegnato (%s).", type(errore).__name__)
+        return False
 
 
 async def _escludi_tutti(torneo, fuori: dict[int, int | None], motivo: str) -> list[dict]:

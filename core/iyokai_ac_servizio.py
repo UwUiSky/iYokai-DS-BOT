@@ -166,10 +166,43 @@ async def _controlla_iscrizione_ac(torneo, user_id: int, ora=None) -> None:
         ultimo = await repo.ultimo_consenso(user_id, torneo["id"], logica.MODULO_ANTICHEAT)
         if not flusso_logica.consenso_ac_valido(ultimo, torneo, ora):
             raise ErroreAC("ac_iscrizione_senza_consenso")
-    da, a = flusso_logica.finestra_ac(torneo)
-    altri = await repo.tornei_ac_sovrapposti(user_id, torneo["id"], da, a)
+    await _controlla_sovrapposti(torneo, user_id)
+
+
+async def _controlla_sovrapposti(torneo, user_id: int) -> None:
+    """Un PC ha un solo servizio: niente due tornei con l'AC negli stessi orari (D199). Vale anche per chi è ammesso a mano (D201)."""
+    finestra = flusso_logica.finestra_ac(torneo)
+    if finestra is None:
+        return
+    altri = await repo.tornei_ac_sovrapposti(user_id, torneo["id"], *finestra)
     if altri:
         raise ErroreAC("ac_torneo_sovrapposto", torneo=str(altri[0]["nome"])[:80])
+
+
+async def ammetti_ritardatario(torneo_id: int, guild_id: int, user_id: int, staff_id: int, *, e_staff: bool) -> dict:
+    """
+    D201: lo staff del torneo iscrive a mano chi è arrivato dopo il giro T-10 (comando e pannello usano questa, D16). Salta il consenso già dato, ma
+    non i tornei sovrapposti. Solo a torneo aperto con l'AC. La persona non esce da sola: deve comunque accettare l'anticheat e scaricarlo; lo staff
+    la vede «AC non pronto» finché non lo fa. Chi e quando resta nello storico. `e_staff` lo dice chi chiama (permesso Gestisci server o admin del pannello).
+    Errori: `ac_non_staff`, `ac_torneo_sconosciuto`, `ac_torneo_non_aperto`, `ac_ammissione_senza_ac`, `ac_ammissione_escluso`, `ac_gia_iscritto`, `ac_torneo_pieno`, `ac_torneo_sovrapposto`.
+    """
+    if not e_staff:
+        raise ErroreAC("ac_non_staff")
+    torneo = await torneo_del_server(torneo_id, guild_id)
+    if torneo["stato"] != "aperto":
+        raise ErroreAC("ac_torneo_non_aperto")
+    if not torneo["ac_richiesto"]:
+        raise ErroreAC("ac_ammissione_senza_ac")
+    if await repo.e_escluso(torneo["id"], user_id):
+        raise ErroreAC("ac_ammissione_escluso")
+    if await repo.e_iscritto(torneo["id"], user_id):
+        raise ErroreAC("ac_gia_iscritto")
+    if await repo.conta_iscritti(torneo["id"]) >= logica.MAX_ISCRITTI:
+        raise ErroreAC("ac_torneo_pieno")
+    await _controlla_sovrapposti(torneo, user_id)
+    if not await repo.ammetti(torneo["id"], user_id, staff_id):
+        raise ErroreAC("ac_gia_iscritto")
+    return {"torneo": torneo, "user_id": user_id}
 
 
 async def ritira(torneo_id: int, guild_id: int, user_id: int) -> bool:
