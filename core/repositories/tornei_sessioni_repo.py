@@ -72,9 +72,6 @@ class SessioniRepository:
     async def togli(self, sessione_id: int) -> None:
         await self._pool.execute("DELETE FROM tornei_sessioni_reg WHERE id = $1", sessione_id)
 
-    async def byte_del_torneo(self, torneo_id: int) -> int:
-        return int(await self._pool.fetchval("SELECT COALESCE(sum(byte_totali), 0) FROM tornei_sessioni_reg WHERE torneo_id = $1", torneo_id))
-
 
 def _get_pool():
     from core.database import db

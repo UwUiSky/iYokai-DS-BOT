@@ -15,12 +15,25 @@ import shutil
 
 import jinja2
 
+from core import web_panel_lingua
+from core.i18n import DEFAULT_LANGUAGE
+
 CARTELLA = pathlib.Path(__file__).resolve().parent.parent / "pannello_web"
 PERCORSO_VALIDO = frozenset("abcdefghijklmnopqrstuvwxyz0123456789_- ")
 
 
 def _ambiente() -> jinja2.Environment:
     return jinja2.Environment(loader=jinja2.FileSystemLoader(CARTELLA / "templates"), autoescape=True)
+
+
+def contesto_lingua(lingua: str = DEFAULT_LANGUAGE) -> dict:
+    """Le funzioni dei testi che i modelli del pannello si aspettano (`t`, `th`, nomi dei comandi): le stesse del pannello vivo."""
+    testo, testo_html = web_panel_lingua.funzioni_testo(lingua)
+    return {
+        "lingua_pagina": lingua, "t": testo, "th": testo_html, "lingue_sito": web_panel_lingua.NOMI_LINGUE,
+        "descrizione_comando": lambda comando: web_panel_lingua.descrizione_comando(comando, lingua),
+        "percorso_comando": lambda comando: web_panel_lingua.percorso_comando(comando, lingua),
+    }
 
 
 def cartella_del_comando(percorso: str) -> pathlib.PurePosixPath:
@@ -30,11 +43,11 @@ def cartella_del_comando(percorso: str) -> pathlib.PurePosixPath:
     return pathlib.PurePosixPath("wiki", *percorso.split(" "))
 
 
-def genera(comandi, uscita: pathlib.Path) -> int:
-    """Scrive il sito in `uscita` e ritorna quante pagine di comando ha fatto. Una pagina c'è per ogni comando."""
+def genera(comandi, uscita: pathlib.Path, lingua: str = DEFAULT_LANGUAGE) -> int:
+    """Scrive il sito in `uscita` (tutto nella `lingua` data) e ritorna quante pagine di comando ha fatto. Una pagina c'è per ogni comando."""
     uscita = pathlib.Path(uscita)
     ambiente = _ambiente()
-    comuni = {"utente_id": None, "proprietario": False, "csrf": "", "messaggio": None, "errore": False, "statica": True}
+    comuni = {"utente_id": None, "proprietario": False, "csrf": "", "messaggio": None, "errore": False, "statica": True, **contesto_lingua(lingua)}
     (uscita / "wiki").mkdir(parents=True, exist_ok=True)
     (uscita / "static").mkdir(parents=True, exist_ok=True)
     shutil.copyfile(CARTELLA / "static" / "pannello.css", uscita / "static" / "pannello.css")

@@ -30,6 +30,7 @@ def repo(clean_db, monkeypatch):
     monkeypatch.setattr(sg, "suggestion_repo", r)
     monkeypatch.setattr(sg, "suggestions_config_repo", SuggestionsConfigRepository(pool_provider=lambda: clean_db))
     monkeypatch.setattr(sg.db, "get_guild_setting", AsyncMock(return_value=None))
+    monkeypatch.setattr(sg.db, "get_guild_language", AsyncMock(return_value=None))  # la lingua del server (D1) non tocca il pool globale
     return r
 
 
