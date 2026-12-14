@@ -268,6 +268,14 @@ async def risposta(user_id: int, dati: object) -> dict:
 
 
 # ------------------------------------------------------------------ pulizia finale
+PULIZIA_TARDIVA_GIORNI = 7   # D199: a torneo chiuso il rapporto di pulizia si accetta anche con il nonce scaduto, fino a 7 giorni dalla chiusura
+
+
+def _pulizia_ancora_ammessa(torneo) -> bool:
+    chiuso = torneo["chiuso_il"] if torneo["stato"] == "chiuso" else None
+    return chiuso is not None and (datetime.now(timezone.utc) - chiuso).total_seconds() <= PULIZIA_TARDIVA_GIORNI * 86400
+
+
 async def registra_pulizia(user_id: int, dati: object) -> dict:
     """
     Il rapporto finale della pulizia (`{torneo, risposta}`), firmato con la chiave del torneo prima di cancellarla. Vale anche a torneo
@@ -284,7 +292,12 @@ async def registra_pulizia(user_id: int, dati: object) -> dict:
         sessione = await controlla_chiave(user_id, torneo["id"], letto.chiave)
     except firma.ErroreFirma:
         raise ErroreAC("ac_pulizia_non_valida") from None
-    if not await repo.consuma_nonce(user_id, hashlib.sha256(letto.rapporto["nonce"].encode("ascii")).hexdigest()):
+    impronta_nonce = hashlib.sha256(letto.rapporto["nonce"].encode("ascii")).hexdigest()
+    if _pulizia_ancora_ammessa(torneo):
+        consumato = await repo.consuma_nonce_pulizia(user_id, impronta_nonce)   # D199: rete caduta, PC riavviato: il rapporto arriva tardi
+    else:
+        consumato = await repo.consuma_nonce(user_id, impronta_nonce)
+    if not consumato:
         raise ErroreAC("ac_pulizia_non_valida")
     await controlla_impronta(torneo["id"], user_id, sessione, (letto.rapporto.get("driver") or {}).get("variante"), torneo["stato"] == "chiuso")
     sezione = logica.leggi_pulizia(letto.rapporto)

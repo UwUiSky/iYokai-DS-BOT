@@ -234,7 +234,7 @@ class TorneiRepository:
     async def emetti_nonce(self, user_id: int, impronta: str, secondi: int, massimo_aperti: int) -> None:
         """Un nonce nuovo (solo l'impronta). Tolti i scaduti e, sopra `massimo_aperti`, i più vecchi ancora non usati."""
         async with self._pool.acquire() as conn, conn.transaction():
-            await conn.execute("DELETE FROM ac_nonce WHERE scade_il < now() - interval '1 hour'")
+            await conn.execute("DELETE FROM ac_nonce WHERE scade_il < now() - interval '8 days'")  # tenuti fino a 8 giorni: il rapporto di pulizia può arrivare tardi
             await conn.execute(
                 "DELETE FROM ac_nonce WHERE user_id = $1 AND usato_il IS NULL AND impronta IN ("
                 "SELECT impronta FROM ac_nonce WHERE user_id = $1 AND usato_il IS NULL ORDER BY created_at DESC OFFSET $2)",
@@ -247,6 +247,11 @@ class TorneiRepository:
         return await self._pool.fetchval(
             "UPDATE ac_nonce SET usato_il = now() WHERE impronta = $1 AND user_id = $2 AND usato_il IS NULL AND scade_il > now() "
             "RETURNING TRUE", impronta, user_id) is True
+
+    async def consuma_nonce_pulizia(self, user_id: int, impronta: str) -> bool:
+        """Come `consuma_nonce`, ma anche se scaduto: per il rapporto di pulizia di un torneo chiuso da poco. Sempre una volta sola."""
+        return await self._pool.fetchval(
+            "UPDATE ac_nonce SET usato_il = now() WHERE impronta = $1 AND user_id = $2 AND usato_il IS NULL RETURNING TRUE", impronta, user_id) is True
 
     # ------------------------------------------------------------ build e chiave del torneo (D197: niente chiave fissa del PC)
     async def registra_build(self, *, torneo_id: int, user_id: int, sha_driver: str, sha_servizio: str, variante: str,
