@@ -9793,5 +9793,19 @@
   "voce_ev_nome_radio": "라디오",
   "voce_radio_sigla_1": "iYokai 라디오입니다. 계속 함께해요.",
   "voce_radio_sigla_2": "여기는 정령들의 목소리, iYokai 라디오입니다. 가지 마세요.",
-  "voce_radio_ora_in_onda": "지금 나오는 곡은 {titolo}입니다."
+  "voce_radio_ora_in_onda": "지금 나오는 곡은 {titolo}입니다.",
+  "pw_nsfw_eta_v_titolo": "셀카 인증(선택)",
+  "pw_nsfw_eta_v_intro": "셀카로 성인임을 증명할 수 있습니다. 외부 서비스가 나이를 추정하고, iYokai에는 '성인 여부'만 전달됩니다.",
+  "pw_nsfw_eta_v_privacy": "셀카는 iYokai를 거치지 않으며 저장하지 않습니다. 결과, 날짜, 서비스 이름만 보관합니다.",
+  "pw_nsfw_eta_v_avvia": "셀카로 인증하기",
+  "pw_nsfw_eta_v_verificata": "인증이 완료되었습니다. 성인입니다. 연령 제한 채널에서 NSFW 봇을 사용할 수 있습니다.",
+  "pw_nsfw_eta_v_minorenne": "인증 결과 성인이 아니므로 이 계정은 NSFW 봇을 사용할 수 없습니다.",
+  "pw_nsfw_eta_v_attesa": "인증이 아직 끝나지 않았습니다. 잠시 후 다시 오세요.",
+  "pw_nsfw_eta_v_non_conclusa": "인증에 성공하지 못했습니다. 다시 시도할 수 있습니다(하루 최대 3번).",
+  "pw_nsfw_eta_v_scaduta": "링크가 만료되었거나 본인의 것이 아닙니다. 인증을 다시 시작하세요.",
+  "pw_nsfw_eta_v_bloccato": "이 계정은 인증을 사용할 수 없습니다.",
+  "pw_nsfw_eta_v_gia": "이미 성인으로 인증되었습니다.",
+  "pw_nsfw_eta_v_troppe": "오늘 시도 횟수가 너무 많습니다. 내일 다시 시도하세요.",
+  "pw_nsfw_eta_v_errore": "인증 서비스가 응답하지 않습니다. 나중에 다시 시도하세요.",
+  "pw_nsfw_eta_v_spenta": "셀카 인증이 활성화되어 있지 않습니다."
 }

@@ -9793,5 +9793,19 @@
   "voce_ev_nome_radio": "电台",
   "voce_radio_sigla_1": "这里是 iYokai 电台,请继续收听。",
   "voce_radio_sigla_2": "这里是 iYokai 电台,精灵的声音,不要走开。",
-  "voce_radio_ora_in_onda": "正在播放:{titolo}。"
+  "voce_radio_ora_in_onda": "正在播放:{titolo}。",
+  "pw_nsfw_eta_v_titolo": "自拍验证（可选）",
+  "pw_nsfw_eta_v_intro": "你可以用自拍证明自己已成年：外部服务估算年龄，iYokai 只会收到“是否成年”。",
+  "pw_nsfw_eta_v_privacy": "自拍不会经过 iYokai，也不会被保存：我们只保留结果、日期和服务名称。",
+  "pw_nsfw_eta_v_avvia": "用自拍验证",
+  "pw_nsfw_eta_v_verificata": "验证完成：你已成年。你可以在限制级频道使用 NSFW 机器人。",
+  "pw_nsfw_eta_v_minorenne": "验证结果显示你未成年：此账号不能使用 NSFW 机器人。",
+  "pw_nsfw_eta_v_attesa": "验证尚未完成，请稍后再来。",
+  "pw_nsfw_eta_v_non_conclusa": "验证未成功。你可以再试一次（每天最多 3 次）。",
+  "pw_nsfw_eta_v_scaduta": "链接已过期或不属于你。请重新开始验证。",
+  "pw_nsfw_eta_v_bloccato": "此账号无法使用验证。",
+  "pw_nsfw_eta_v_gia": "你已验证为成年人。",
+  "pw_nsfw_eta_v_troppe": "今天尝试次数过多，请明天再试。",
+  "pw_nsfw_eta_v_errore": "验证服务没有响应，请稍后再试。",
+  "pw_nsfw_eta_v_spenta": "自拍验证未启用。"
 }

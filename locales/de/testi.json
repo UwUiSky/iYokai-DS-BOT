@@ -9793,5 +9793,19 @@
   "voce_ev_nome_radio": "das Radio",
   "voce_radio_sigla_1": "Du hörst iYokai Radio. Bleib bei mir.",
   "voce_radio_sigla_2": "Hier ist iYokai Radio, die Stimme der Geister. Geh nicht weg.",
-  "voce_radio_ora_in_onda": "Jetzt läuft: {titolo}."
+  "voce_radio_ora_in_onda": "Jetzt läuft: {titolo}.",
+  "pw_nsfw_eta_v_titolo": "Selfie-Prüfung (freiwillig)",
+  "pw_nsfw_eta_v_intro": "Du kannst mit einem Selfie belegen, dass du volljährig bist: Ein externer Dienst schätzt das Alter, iYokai erhält nur „volljährig ja/nein“.",
+  "pw_nsfw_eta_v_privacy": "Das Selfie läuft nicht über iYokai und wird nicht gespeichert: Wir behalten nur das Ergebnis, das Datum und den Namen des Dienstes.",
+  "pw_nsfw_eta_v_avvia": "Mit einem Selfie prüfen",
+  "pw_nsfw_eta_v_verificata": "Prüfung abgeschlossen: Du bist volljährig. Du kannst den NSFW-Bot in altersbeschränkten Kanälen nutzen.",
+  "pw_nsfw_eta_v_minorenne": "Die Prüfung ergibt, dass du nicht volljährig bist: Der NSFW-Bot ist für dieses Konto nicht verfügbar.",
+  "pw_nsfw_eta_v_attesa": "Die Prüfung ist noch nicht abgeschlossen. Komm gleich wieder.",
+  "pw_nsfw_eta_v_non_conclusa": "Die Prüfung ist fehlgeschlagen. Du kannst es erneut versuchen (höchstens 3-mal am Tag).",
+  "pw_nsfw_eta_v_scaduta": "Der Link ist abgelaufen oder gehört nicht dir. Starte die Prüfung neu.",
+  "pw_nsfw_eta_v_bloccato": "Dieses Konto kann die Prüfung nicht nutzen.",
+  "pw_nsfw_eta_v_gia": "Du bist bereits als volljährig bestätigt.",
+  "pw_nsfw_eta_v_troppe": "Heute zu viele Versuche. Versuche es morgen wieder.",
+  "pw_nsfw_eta_v_errore": "Der Prüfdienst antwortet nicht. Versuche es später erneut.",
+  "pw_nsfw_eta_v_spenta": "Die Selfie-Prüfung ist nicht aktiviert."
 }

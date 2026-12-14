@@ -9793,5 +9793,19 @@
   "voce_ev_nome_radio": "la radio",
   "voce_radio_sigla_1": "Vous écoutez iYokai Radio. Restez avec moi.",
   "voce_radio_sigla_2": "Ici iYokai Radio, la voix des esprits. Ne partez pas.",
-  "voce_radio_ora_in_onda": "En ce moment : {titolo}."
+  "voce_radio_ora_in_onda": "En ce moment : {titolo}.",
+  "pw_nsfw_eta_v_titolo": "Vérification par selfie (facultative)",
+  "pw_nsfw_eta_v_intro": "Tu peux prouver ta majorité avec un selfie : un service externe estime l'âge, et iYokai reçoit seulement « majeur oui/non ».",
+  "pw_nsfw_eta_v_privacy": "Le selfie ne passe pas par iYokai et n'est pas conservé : nous gardons seulement le résultat, la date et le nom du service.",
+  "pw_nsfw_eta_v_avvia": "Vérifier avec un selfie",
+  "pw_nsfw_eta_v_verificata": "Vérification terminée : tu es majeur. Tu peux utiliser le bot NSFW dans les salons réservés aux adultes.",
+  "pw_nsfw_eta_v_minorenne": "La vérification indique que tu n'es pas majeur : le bot NSFW n'est pas disponible pour ce compte.",
+  "pw_nsfw_eta_v_attesa": "La vérification n'est pas encore terminée. Reviens dans un instant.",
+  "pw_nsfw_eta_v_non_conclusa": "La vérification n'a pas abouti. Tu peux réessayer (3 fois par jour au maximum).",
+  "pw_nsfw_eta_v_scaduta": "Le lien a expiré ou n'est pas le tien. Relance la vérification.",
+  "pw_nsfw_eta_v_bloccato": "Ce compte ne peut pas utiliser la vérification.",
+  "pw_nsfw_eta_v_gia": "Tu es déjà vérifié comme majeur.",
+  "pw_nsfw_eta_v_troppe": "Trop de tentatives aujourd'hui. Réessaie demain.",
+  "pw_nsfw_eta_v_errore": "Le service de vérification ne répond pas. Réessaie plus tard.",
+  "pw_nsfw_eta_v_spenta": "La vérification par selfie n'est pas activée."
 }
