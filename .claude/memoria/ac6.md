@@ -5,7 +5,10 @@
 
 ## In corso
 - Previsione: 5 voci (1 input, 2 movimento, 3 DMA IOMMU+cloni, 4 K2Mobo, 5 testi), mi fermo dopo la 5.
-- Prossimo: voce 5 (controllo finale dei testi in 10 lingue), memoria finale, rapporto. Poi «smoke da fare».
+- Tutte le voci fatte (5: testi in 10 lingue controllati da test_ac_avvisi). Ramo **smoke da fare**.
+- Da unire con AC5: agganci in main.c, rapporto.c, elenco.c, iyac_servizio.h, aiutante_overlay.c, iyokai_ac_servizio.py.
+- Workflow Windows (non toccato): deve compilare input.c, input_analisi.c, dma.c, dma_analisi.c, bios.c, bios_analisi.c,
+  aiutante_input.c, driver/iommu.c; librerie hid.lib e wevtapi.lib (già nei vcxproj).
 
 ## Fatto
 - Voce 1 (parte): `input_analisi.c/.h`, elenco `inp`/`inc` in C e Python (`6a72a44f`).
