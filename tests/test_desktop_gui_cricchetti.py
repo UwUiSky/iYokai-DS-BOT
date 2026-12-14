@@ -95,11 +95,14 @@ HOOK_VIETATI = re.compile(
 
 # D160: `SendInput` è ammesso in UN file, `gui/incolla.py` («Incolla in Discord», solo Ctrl+V: lo guarda test_desktop_gui_incolla).
 HOOK_VIETATI_ANCHE_QUI = re.compile(HOOK_VIETATI.pattern.replace("SendInput|", ""), re.IGNORECASE)
+# AC6 (D197): `RegisterRawInputDevices` è ammesso in UN file, `ac_input.py` (modalità torneo: solo mouse e controller, mai la tastiera;
+# lo guarda `test_ac_input_non_registra_mai_la_tastiera` qui sotto).
+HOOK_VIETATI_INPUT_AC = re.compile(HOOK_VIETATI.pattern.replace("RegisterRawInputDevices|", ""), re.IGNORECASE)
 
 
 @pytest.mark.parametrize("percorso", FILE_PROGRAMMA, ids=lambda p: str(p.relative_to(RADICE)))
 def test_niente_hook_della_tastiera(percorso):
-    vietati = HOOK_VIETATI_ANCHE_QUI if percorso.name == "incolla.py" else HOOK_VIETATI
+    vietati = {"incolla.py": HOOK_VIETATI_ANCHE_QUI, "ac_input.py": HOOK_VIETATI_INPUT_AC}.get(percorso.name, HOOK_VIETATI)
     for nodo in ast.walk(_albero(percorso)):
         nomi = []
         if isinstance(nodo, ast.Import):
@@ -114,6 +117,14 @@ def test_niente_hook_della_tastiera(percorso):
             nomi = [nodo.value] if len(nodo.value) < 60 else []
         for nome in nomi:
             assert not vietati.search(nome), f"{percorso.name}:{getattr(nodo, 'lineno', 0)}: «{nome}» ascolta o simula la tastiera"
+
+
+def test_ac_input_non_registra_mai_la_tastiera():
+    """Raw Input nell'AC: pagina 0x01 e solo gli usi 0x02 (mouse), 0x04 (joystick), 0x05 (gamepad). Mai 0x06 (tastiera) né 0x07 (tastierino)."""
+    testo = (RADICE / "iyokai_desktop" / "ac_input.py").read_text(encoding="utf-8")
+    usi = re.findall(r"for uso in \(([^)]*)\)", testo)
+    assert usi and all({u.strip() for u in gruppo.split(",") if u.strip()} <= {"0x02", "0x04", "0x05"} for gruppo in usi)
+    assert not re.search(r"RIM_TYPEKEYBOARD|0x06\b|0x07\b|RAWKEYBOARD|VKey|MakeCode", testo)
 
 
 def test_i_tasti_globali_usano_register_hot_key():
