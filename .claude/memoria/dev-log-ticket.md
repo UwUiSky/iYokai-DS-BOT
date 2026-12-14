@@ -4,6 +4,7 @@
 14/12/2026 · ramo `feat/ticket-drive` (wt-tk2) · TK2: Google Drive per l'archivio dei transcript, fatto. Prima: LOG-029 e FUN-017 (r2log029).
 
 ## In corso
+- FX6-D (fix/caccia6-drive, wt-fx6d, #157 e #142): 5 difetti della caccia 6 (CSP Google, lettura a pezzi, defer scollega, revoca del vecchio token, mtime clip radio) FATTI con test; resta smoke dall'orchestratore.
 - TK2 (ramo feat/ticket-drive, wt-tk2, DB iyokai_wtk2, migrazione 1084; #157 parte Drive): FATTO. Resta: smoke dall'orchestratore, prova live (VERIFICA_LIVE `TKT-073-DRIVE`), `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` nel .env dell'owner.
 - TK1 (ramo feat/ticket-tk1, wt-tk1, DB iyokai_wtk1, migrazioni 1055-1059, usata 1055; issue #157, #180): voci 1 (Bloxlink, 0e58698) e 2 (archivio TKT-073) FATTE; voce 3 «Traduci» (D176) FATTA. TK1 chiuso: resta smoke dall'orchestratore e prova live (VERIFICA_LIVE TKT-088, TKT-073, D176 ticket).
 - P3_175 (fix/ticket-plausibili): voci 1-3 fatte; resta la 4 (#10 defer in esegui_close, #12 on_member_remove). r2log (#119): fatto, resta smoke e prova live.
@@ -55,6 +56,7 @@
 - Mai `git stash` con un test in background.
 
 ## Aperto
+- Trappola: `r.content.read(n)` di aiohttp dà solo i byte già arrivati (ciclo fino a EOF); un redirect verso un host nuovo va anche in `HOST_MODULI_ESTERNI` (form-action).
 - Router: il benvenuto non passa dal router (§18.1 `[~]`, file di utilità).
 - Restano: #127 VOC-014, 017, 021; #120 TKT-006, 029, 031, 032, 035, 045, 046, 064, 067, 068, 070, 071, 073, 074, 079, 088; #139 parole chiave AI e archivio file; 18.7 (area moderazione).
 - 13.10 transcript: serve la prova live con l'intent acceso.

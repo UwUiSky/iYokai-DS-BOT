@@ -81,3 +81,9 @@ def test_intestazioni_sicurezza():
     assert h["Referrer-Policy"] == "same-origin"
     assert "Strict-Transport-Security" in h
     assert "Strict-Transport-Security" not in regole.intestazioni_sicurezza(https=False)
+
+
+def test_csp_ammette_il_redirect_verso_google():
+    """TKT-073: «Collega Google Drive» è un POST che risponde 302 verso accounts.google.com; i browser applicano form-action ai redirect."""
+    assert "https://accounts.google.com" in regole.CSP
+    assert "https://accounts.google.com" in regole.HOST_MODULI_ESTERNI and "*" not in regole.CSP

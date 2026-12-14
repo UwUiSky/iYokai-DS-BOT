@@ -439,3 +439,10 @@
 - MEDIA plaus. aggiornamenti.py:152,181 installatore verificato in %TEMP% poi `runas` per percorso: scambiabile tra verifica e lancio.
 - BASSA plaus. avvio.c:121-126 AVVIO chiudi+apri azzera RiavvioRinvii (rinvio illimitato); `shutdown /a` annulla anche il forzato. pulizia.c:415 IyacDriverFerma con i fili Input/DMA ancora vivi. tornei_elevazione.py:72 `tasklist` nudo da elevati.
 - A posto: parsing PULIZIA/SESSIONE/DOMANDA/RIAVVIO rimanda, IyacPulPeH, IyacAinConvalida, IyacAiutanteConvalida, DRHD/IVHD, VT-d fault record, seriali dischi/USB/MAC come SHA, input senza tastiera, tetto 64 impronte coerente.
+
+## Giro 6, Drive dei ticket e radio: righe chiuse (fix/caccia6-drive, FX6-D)
+- CHIUSA ALTA: `HOST_MODULI_ESTERNI` ora ha `https://accounts.google.com` (test_csp_ammette_il_redirect_verso_google).
+- CHIUSA MEDIA: `_chiedi` legge fino a EOF col tetto MAX_RISPOSTA (test con server aiohttp a pezzi).
+- CHIUSA MEDIA: `/admin-ticket archivio drive:scollega` fa `defer(ephemeral=True)` e risponde con followup.
+- CHIUSA BASSA: un nuovo collegamento revoca il vecchio token di rinnovo se diverso (best effort, nel log solo il tipo di errore).
+- CHIUSA BASSA: `RadioVoce.clip` rinfresca la data (`os.utime`) del clip già presente.

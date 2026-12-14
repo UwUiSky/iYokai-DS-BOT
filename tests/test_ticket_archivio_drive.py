@@ -297,3 +297,59 @@ def test_le_tabelle_sono_nel_registro_dati_e_non_si_esportano():
         pytest.skip("registro con altro nome: coperto da test_data_registry")
     for nome in ("ticket_drive", "ticket_drive_stati"):
         assert nome in nomi and nomi[nome].esporta is False
+
+
+# ------------------------------------------------------------------ correzioni della caccia 6
+async def test_la_risposta_a_pezzi_si_legge_tutta_e_oltre_il_tetto_e_un_errore(monkeypatch):
+    import asyncio
+
+    from aiohttp import web
+
+    corpo = json.dumps({"access_token": "a" * 50, "refresh_token": "r" * 50}).encode()
+
+    async def a_pezzi(request):
+        r = web.StreamResponse(headers={"Content-Type": "application/json"})
+        await r.prepare(request)
+        await r.write(corpo[:20])
+        await asyncio.sleep(0.1)
+        await r.write(corpo[20:])
+        await r.write_eof()
+        return r
+
+    app = web.Application()
+    app.router.add_post("/t", a_pezzi)
+    run = web.AppRunner(app)
+    await run.setup()
+    sito = web.TCPSite(run, "127.0.0.1", 0)
+    await sito.start()
+    porta = sito._server.sockets[0].getsockname()[1]
+    try:
+        stato, dati = await drive.ClienteGoogle()._chiedi("POST", f"http://127.0.0.1:{porta}/t", data={"x": "1"})
+        assert stato == 200 and dati["refresh_token"] == "r" * 50
+        monkeypatch.setattr(logica, "MAX_RISPOSTA", 30)
+        with pytest.raises(drive.ErroreGoogle):
+            await drive.ClienteGoogle()._chiedi("POST", f"http://127.0.0.1:{porta}/t", data={"x": "1"})
+    finally:
+        await run.cleanup()
+
+
+async def test_un_nuovo_collegamento_revoca_il_vecchio_token(pronto, caplog):
+    await _collega()
+    nuovo = Finto(token={"access_token": ACCESSO, "refresh_token": "1//nuovo-token"})
+    await _collega(nuovo)
+    assert nuovo.revocati == [SEGRETO_RINNOVO]
+    riga = await repo.leggi(GUILD)
+    assert logica.apri(riga.cifrato, GUILD, CHIAVE) == "1//nuovo-token"
+
+
+async def test_stesso_token_non_si_revoca_e_una_revoca_che_fallisce_non_blocca(pronto, caplog):
+    await _collega()
+    uguale = Finto()
+    await _collega(uguale)
+    assert uguale.revocati == []
+    diverso = Finto(token={"access_token": ACCESSO, "refresh_token": "1//altro"})
+    diverso.revoca_fallisce = True
+    with caplog.at_level(logging.INFO):
+        assert await _collega(diverso) == (GUILD, UTENTE)
+    assert "ErroreGoogle" in caplog.text and SEGRETO_RINNOVO not in caplog.text and "1//altro" not in caplog.text
+    assert logica.apri((await repo.leggi(GUILD)).cifrato, GUILD, CHIAVE) == "1//altro"

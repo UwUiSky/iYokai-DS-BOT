@@ -105,10 +105,11 @@ async def test_il_comando_mostra_lo_stato_e_scollega_dallo_stesso_punto_del_pann
     monkeypatch.setattr(drive, "ClienteGoogle", Finto)
     i = fake_interaction(guild=guild)
     await _comando(cog, i, drive=_scelta("scollega"))
-    assert i.response.send_message.await_args.args[0] == "ticket_drive_scollegato" and await repo.leggi(GUILD) is None
+    i.response.defer.assert_awaited_once_with(ephemeral=True)  # la revoca può durare fino a 25 secondi
+    assert i.followup.send.await_args.args[0] == "ticket_drive_scollegato" and await repo.leggi(GUILD) is None
     i = fake_interaction(guild=guild)
     await _comando(cog, i, drive=_scelta("scollega"))
-    assert i.response.send_message.await_args.args[0] == "ticket_drive_niente"
+    assert i.followup.send.await_args.args[0] == "ticket_drive_niente"
 
 
 async def test_il_comando_dice_che_drive_non_e_disponibile_senza_chiavi(conn, cog, testi, monkeypatch):

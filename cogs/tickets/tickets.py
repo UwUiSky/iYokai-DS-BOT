@@ -2161,6 +2161,10 @@ class TicketsCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(await testo_per(interaction, "guild_only_command"), ephemeral=True)
             return
         if drive is not None:  # TKT-073: stesso punto del pannello (core/ticket_archivio_drive.py)
+            if drive.value == "scollega":  # la revoca presso Google può durare fino a 25 secondi
+                await interaction.response.defer(ephemeral=True)
+                await interaction.followup.send(await _risposta_drive(interaction, guild, drive.value), ephemeral=True)
+                return
             await interaction.response.send_message(await _risposta_drive(interaction, guild, drive.value), ephemeral=True)
             return
         if togli:
