@@ -9754,5 +9754,15 @@
   "pw_tornei_ok_regola_tolta": "已删除检查规则。",
   "pw_tornei_ok_piattaforma": "已更正平台。该更改会保留在历史记录中。",
   "pw_tornei_ok_piattaforma_pc": "已更正平台:现在是 PC。适用反作弊:同意之前显示「AC 未就绪」,不会自动排除。",
-  "pw_ruoli_collegati_tornei_tipi": "如果你参加有反作弊的比赛,同一次读取还会保存你已关联的游戏账号类型(例如 Xbox 或 Steam)。比赛工作人员只会在你的名字旁看到这些类型,作为参考提示:绝不显示名称、ID 或令牌,也不会自动做决定。点击「忘记」即可删除。"
+  "pw_ruoli_collegati_tornei_tipi": "如果你参加有反作弊的比赛,同一次读取还会保存你已关联的游戏账号类型(例如 Xbox 或 Steam)。比赛工作人员只会在你的名字旁看到这些类型,作为参考提示:绝不显示名称、ID 或令牌,也不会自动做决定。点击「忘记」即可删除。",
+  "pw_rmenu_img_ok": "图片已保存：你会在菜单消息中看到它。",
+  "pw_rmenu_img_tolta": "已从菜单中移除图片。",
+  "pw_rmenu_img_titolo": "消息图片",
+  "pw_rmenu_img_file": "图片（PNG、JPEG、WebP 或 GIF，最大 8 MB）",
+  "pw_rmenu_img_togli": "移除图片",
+  "pw_rmenu_img_presente": "这个菜单已经有图片。",
+  "pw_rmenu_img_salva": "上传图片",
+  "pw_img_troppo_grande": "图片太大：最大 8 MB。",
+  "pw_img_tipo_non_ammesso": "这不是允许的图片：只接受 PNG、JPEG、WebP 或 GIF（检查的是内容，不是文件名）。",
+  "pw_img_troppi_pixel": "图片像素太多：最多 1600 万。"
 }

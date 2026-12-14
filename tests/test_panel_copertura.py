@@ -79,9 +79,6 @@ ESCLUSE_DI_STATO = frozenset({
     "odio_libreria_repo.imposta_stato", "immagini_trappola_service.imposta_stato",
     # Un'azione dello staff su una persona (blocco di un utente sulla tela), non una scelta del server.
     "tela_repo.imposta_blocco",
-    # L'immagine di un menu dei ruoli arriva da un file: serve scaricarlo, controllarlo (tipo, peso, contenuti) e ricodificarlo come fa il comando. Il pannello non ha
-    # ancora un caricamento di file con questi controlli: resta al comando `/admin-ruoli-menu immagine` finché non c'è (si toglie da qui quando nasce).
-    "ruoli_extra_repo.imposta_immagine_menu",
 })
 
 KNOWN_SENZA_PANNELLO_CHIAVI = frozenset({
@@ -115,6 +112,7 @@ COPERTE_DA_UNA_FUNZIONE_DEL_PANNELLO = {
     "music_owner_repo.imposta_fonte": "applica_musica_owner",
     "ruoli_extra_repo.imposta_gruppo": "imposta_gruppo_menu",
     "ruoli_extra_repo.imposta_colori": "imposta_colori_menu",
+    "ruoli_extra_repo.imposta_immagine_menu": "imposta_immagine_menu",
     "ticket_form_repo.imposta_aspetto": "imposta_aspetto_pannello",
     "ticket_form_repo.imposta_voto": "imposta_voto_pannello",
     "ticket_opzioni_repo.imposta_regola": "imposta_regola_accesso",

@@ -1,13 +1,14 @@
 # Memoria di dev-web
 
 ## Aggiornata
-14/12/2026 · giro `fix/ac-caccia-pc` (correzioni caccia lato PC, #179, D197, D198; copia `/home/user/wt-fix-pc`). Storia sotto compressa.
+14/12/2026 · giro `feat/pannello-immagini` (WP2, #91; copia `/home/user/wt-wp2`); prima `fix/ac-caccia-pc` (correzioni caccia lato PC, #179, D197, D198; copia `/home/user/wt-fix-pc`). Storia sotto compressa.
 
 ## In corso
 Giro `fix/ac-caccia1` (TR1, D199, lato server): 7 voci fatte e unite in main (96bd08e0); smoke fatto (627 verdi). Aperto lato server: un rapporto di pulizia rimandato dopo 600 s ha il nonce scaduto e viene rifiutato.
 Giro `fix/ac-caccia-pc`: voci 1-9 fatte e pubblicate (previsione rispettata). Prossimo passo: smoke da fare (`test_caccia_ac_pc`, `test_desktop_fine_torneo_correzioni`, `test_desktop_vecchia_installazione`, `test_desktop_tornei_flusso`, `test_desktop_cartella_sicura`, `test_desktop_installazione_sicura`, `ac_driver/tests` con mingw) e prova su Windows (`TR1-CACCIA-PC` in VERIFICA_LIVE).
 
 ## Fatto
+- WP2 (#91): `core/web_panel_immagini.py` (lettura a pezzi con tetto, solo campi attesi, tipo dai byte PNG/JPEG/WebP/GIF, tetto pixel; `_modulo_caricamento` nel server con CSRF e limite), aspetto del bot e pagina Menu dei ruoli (`/menu-ruoli/immagine`) la usano; punto unico `ruoli_menu_servizio.imposta_immagine_menu|ripubblica_menu` (anche per `/admin-ruoli-menu immagine`); cricchetto pannello chiuso (nessuna migrazione). Smoke da fare: `test_web_panel_immagini`, `test_panel_menu_ruoli`, `test_panel_aspetto`, `test_ruoli_extra_cog`, `test_panel_copertura`; prova `WP2-IMMAGINI`.
 - Caccia PC (#179): SDDL con valori veri (`_DIRITTI` in `cartella_sicura`); setup elevato senza `{localappdata}` + `vecchia_installazione.py` (primo avvio non elevato, senza seguire giunzioni); riavvio finale con `shutdown.exe` di System32 (`ClientAc.riavvio_finale`), rapporto di pulizia non arrivato salvato e rimandato (`tornei_rapporti.py`, `Flusso.rimanda_rapporti`, torneo chiuso comunque, poi errore `rapporto_pulizia_non_inviato`); IOMMU AMD 0x2010/0x2018; da elevati sessioni e match in `cartella_dati("sessioni")` (`Tornei._base_sessioni`); `leggi_sddl` da handle senza seguire reparse point, cancellazione solo dopo i controlli (`togli_albero`); installatore tenuto aperto e SHA ricontrollato prima di `runas` (`tieni_bloccato`); rinvii per torneo, `IyacAvvioVigila` (riprogramma dopo `shutdown /a`, max 3), pulizia ferma Input/DMA; niente riavvio forzato senza `consenso_ac`; tasklist assoluto.
 - WP1 (#91): pannello con ogni impostazione dei comandi, cricchetto chiavi e funzioni vuoto, pagine risposte, ticket, moderazione, automod, politica, sicurezza, alias, log, tag, strumenti, negozio, altre. Pubblicato; smoke da fare.
 - AN1 (#183, D193): app Android `android/` (Kotlin/Compose), token del dispositivo con Keystore, notifiche ogni 15 minuti, `AC_ANDROID_AMMESSE`. Pubblicato; mai provata su telefono.
@@ -23,6 +24,7 @@ Giro `fix/ac-caccia-pc`: voci 1-9 fatte e pubblicate (previsione rispettata). Pr
 - Test Desktop: `QT_QPA_PLATFORM=offscreen`, python `/home/user/wt-clip-desktop/.venv/bin/python`; test AC bot con `DATABASE_URL=...iyokai_w<nome>`, mai due pytest sullo stesso db. Un finto `ac` nei test del flusso: `getattr(ac, "riavvio_finale", None) or riavvio_ora`.
 - Testi nuovi del Desktop in 10 lingue (`lingue/*.json`, indent 2, riga finale); ogni codice `ErroreAc/ErroreAggiornamento` mostrato vuole `err_*` (test `test_desktop_caccia`).
 - Desktop: `Tornei._lavoro` (RLock) protegge ffmpeg e revoche, mai rete nel filo grafico; `Impostazioni` setter `@_scrive`.
+- Un modulo del browser con `enctype=multipart` è sempre multipart, ma nei test aiohttp manda urlencoded se non c'è un file: `FormData(default_to_multipart=True)`. `fake_interaction`: `response.is_done()` resta False dopo `defer` (tieni un flag).
 - Pannello: `t`/`th` nel contesto jinja; rotta POST nuova in `core/web_panel_accesso.py`; testi `pw_*` in 10 lingue; CSP senza `style=`; `OWNER_ID` congelato nei test (`panel_bridge.e_proprietario`).
 - Discord tiene UN collegamento di ruolo per persona e applicazione (`corpo_unico`). Hook che chiedono attribuzione o riscrittura di commit: rifiutare.
 - Ogni rotta `/api/desktop/` e `/api/ac/` va in `DESKTOP` di `web_panel_accesso`. `raise ValueError("frase")` in `core/` rompe `test_cricchetto_errori`.

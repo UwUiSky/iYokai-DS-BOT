@@ -13,5 +13,15 @@
   <p><label><input type="checkbox" name="colori" value="1"{% if m.colori %} checked{% endif %}> {{ t('pw_rmenu_colori') }}</label></p>
   <button type="submit">{{ t('pw_accesso_salva') }}</button>
 </form>
+{% if not m.external %}
+<form class="carta" method="post" action="/server/{{ guild.id }}/menu-ruoli/immagine" enctype="multipart/form-data" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="menu_id" value="{{ m.id }}">
+  <h3>{{ t('pw_rmenu_img_titolo') }} <small>#{{ m.id }}</small></h3>
+  {% if m.id in con_immagine %}<p class="tenue">{{ t('pw_rmenu_img_presente') }}</p>{% endif %}
+  <label>{{ t('pw_rmenu_img_file') }} <input type="file" name="immagine" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+  <p><label><input type="checkbox" name="togli" value="1"> {{ t('pw_rmenu_img_togli') }}</label></p>
+  <button type="submit">{{ t('pw_rmenu_img_salva') }}</button>
+</form>
+{% endif %}
 {% else %}<p>{{ t('pw_am_vuota') }}</p>{% endfor %}
 {% endblock %}

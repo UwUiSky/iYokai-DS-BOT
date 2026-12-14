@@ -9754,5 +9754,15 @@
   "pw_tornei_ok_regola_tolta": "Règle de contrôle retirée.",
   "pw_tornei_ok_piattaforma": "Plateforme corrigée. Le changement reste dans l'historique.",
   "pw_tornei_ok_piattaforma_pc": "Plateforme corrigée : maintenant PC. L'anti-triche s'applique : « AC pas prêt » jusqu'à l'acceptation, aucune exclusion automatique.",
-  "pw_ruoli_collegati_tornei_tipi": "Si tu participes à des tournois avec l'anti-triche, la même lecture enregistre aussi les types de comptes de jeu liés (par exemple Xbox ou Steam). L'équipe du tournoi ne voit que ces types à côté de ton nom, comme indice : jamais de noms, d'ID ni de jetons, et aucune décision automatique. « Oublier » les supprime."
+  "pw_ruoli_collegati_tornei_tipi": "Si tu participes à des tournois avec l'anti-triche, la même lecture enregistre aussi les types de comptes de jeu liés (par exemple Xbox ou Steam). L'équipe du tournoi ne voit que ces types à côté de ton nom, comme indice : jamais de noms, d'ID ni de jetons, et aucune décision automatique. « Oublier » les supprime.",
+  "pw_rmenu_img_ok": "Image enregistrée : tu la verras dans le message du menu.",
+  "pw_rmenu_img_tolta": "Image retirée du menu.",
+  "pw_rmenu_img_titolo": "Image du message",
+  "pw_rmenu_img_file": "Image (PNG, JPEG, WebP ou GIF, 8 Mo au maximum)",
+  "pw_rmenu_img_togli": "Retirer l'image",
+  "pw_rmenu_img_presente": "Le menu a déjà une image.",
+  "pw_rmenu_img_salva": "Envoyer l'image",
+  "pw_img_troppo_grande": "L'image est trop lourde : 8 Mo au maximum.",
+  "pw_img_tipo_non_ammesso": "Le fichier n'est pas une image autorisée : seulement PNG, JPEG, WebP ou GIF (on regarde le contenu, pas le nom).",
+  "pw_img_troppi_pixel": "L'image a trop de pixels : 16 millions au maximum."
 }

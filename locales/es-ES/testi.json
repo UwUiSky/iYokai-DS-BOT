@@ -9754,5 +9754,15 @@
   "pw_tornei_ok_regola_tolta": "Regla de controles quitada.",
   "pw_tornei_ok_piattaforma": "Plataforma corregida. El cambio queda en el historial.",
   "pw_tornei_ok_piattaforma_pc": "Plataforma corregida: ahora es PC. Vale el anticheat: «AC no listo» hasta que acepte, sin exclusión automática.",
-  "pw_ruoli_collegati_tornei_tipi": "Si participas en torneos con anticheat, la misma lectura guarda también los tipos de cuentas de juego vinculadas (por ejemplo Xbox o Steam). El equipo del torneo ve solo esos tipos junto a tu nombre, como pista: nunca nombres, ID ni tokens, y ninguna decisión automática. «Olvidar» los borra."
+  "pw_ruoli_collegati_tornei_tipi": "Si participas en torneos con anticheat, la misma lectura guarda también los tipos de cuentas de juego vinculadas (por ejemplo Xbox o Steam). El equipo del torneo ve solo esos tipos junto a tu nombre, como pista: nunca nombres, ID ni tokens, y ninguna decisión automática. «Olvidar» los borra.",
+  "pw_rmenu_img_ok": "Imagen guardada: la verás en el mensaje del menú.",
+  "pw_rmenu_img_tolta": "Imagen quitada del menú.",
+  "pw_rmenu_img_titolo": "Imagen del mensaje",
+  "pw_rmenu_img_file": "Imagen (PNG, JPEG, WebP o GIF, máximo 8 MB)",
+  "pw_rmenu_img_togli": "Quitar la imagen",
+  "pw_rmenu_img_presente": "El menú ya tiene una imagen.",
+  "pw_rmenu_img_salva": "Subir la imagen",
+  "pw_img_troppo_grande": "La imagen pesa demasiado: máximo 8 MB.",
+  "pw_img_tipo_non_ammesso": "El archivo no es una imagen permitida: solo PNG, JPEG, WebP o GIF (se mira el contenido, no el nombre).",
+  "pw_img_troppi_pixel": "La imagen tiene demasiados píxeles: máximo 16 millones."
 }

@@ -12,7 +12,7 @@ ruoli del pannello in lettura e scrittura e panoramica del server (`core/web_pan
 (moduli premium, server, AI in manutenzione). Pagina di consenso del rientro (`core/web_panel_join.py`), pagine dei backup (`core/web_panel_backup.py`), risposta ai ticket (`core/web_panel_ticket.py`), trascrizioni dei ticket (`core/web_panel_ticket_trascrizioni.py`), archivio dei messaggi di un caso (`core/web_panel_archivio_casi.py`) e ruoli collegati Twitch (`core/web_panel_ruoli_collegati.py`).
 Pagine HTML semplici (Jinja2 con escape automatico, nessuno script). Unica eccezione: la pagina «radio iYokai»
 dentro Discord (`core/web_panel_attivita.py`, B.8), con script propri e il suo riquadro ammesso solo a Discord.
-Pagina personale Premium con Patreon (`core/web_panel_patreon.py`).
+Pagina personale Premium con Patreon (`core/web_panel_patreon.py`). Caricamento sicuro delle immagini: `core/web_panel_immagini.py` (aspetto del bot e immagine dei menu dei ruoli, WP2, #91).
 Funzioni coperte: SPEC §24.1–24.4, §24.6, §24.7, C.1–C.5, §4.2–4.3, §23.15, B.8 (CFG-001, CFG-002, CFG-003, CFG-027, #122; NF-20, issue #91; NF-22, #93; NF-21, #92; NF-38, #109; CFG-030, #122; #46; NF-27 r10; BKP-041, TKT-085, ALR-049 r2web)
 Dipende da: core/panel_bridge.py, core/web_panel_logic.py,
 core/redacted_access_log.py (la query del callback non va nei log)
@@ -32,11 +32,10 @@ from itertools import groupby
 from urllib.parse import urlsplit
 
 import jinja2
-from aiohttp import BodyPartReader, MultipartReader, web
+from aiohttp import web
 
 from core import patreon_service
-from core import alt_detection_logic as verifica, allegati_sicuri, desktop_api, panel_bridge, web_panel_ai, web_panel_attivita, web_panel_backup, web_panel_editor, web_panel_clip, web_panel_nsfw_eta, web_panel_hub, web_panel_inviti, web_panel_istantanee, web_panel_pagine, web_panel_patreon, web_panel_join, web_panel_raccolta, web_panel_rilasci, web_panel_ruoli_collegati, web_panel_tela, web_panel_tornei, web_panel_risposte, web_panel_moderazione, web_panel_automod, web_panel_politica, web_panel_sicurezza, web_panel_alias, web_panel_log, web_panel_tag, web_panel_menu_ruoli, web_panel_strumenti, web_panel_altre, web_panel_negozio, web_panel_ticket_impostazioni, web_panel_ticket_pannelli, web_panel_ticket, web_panel_ticket_trascrizioni, web_panel_archivio_casi, web_panel_accesso as regole_accesso, web_panel_panoramica as panoramica, web_panel_logic as regole, verify_vpn_logic as vpn_logica, ruoli_collegati_giro
-from core.bot_aspetto import MAX_IMMAGINE
+from core import web_panel_immagini as immagini, alt_detection_logic as verifica, allegati_sicuri, desktop_api, panel_bridge, web_panel_ai, web_panel_attivita, web_panel_backup, web_panel_editor, web_panel_clip, web_panel_nsfw_eta, web_panel_hub, web_panel_inviti, web_panel_istantanee, web_panel_pagine, web_panel_patreon, web_panel_join, web_panel_raccolta, web_panel_rilasci, web_panel_ruoli_collegati, web_panel_tela, web_panel_tornei, web_panel_risposte, web_panel_moderazione, web_panel_automod, web_panel_politica, web_panel_sicurezza, web_panel_alias, web_panel_log, web_panel_tag, web_panel_menu_ruoli, web_panel_strumenti, web_panel_altre, web_panel_negozio, web_panel_ticket_impostazioni, web_panel_ticket_pannelli, web_panel_ticket, web_panel_ticket_trascrizioni, web_panel_archivio_casi, web_panel_accesso as regole_accesso, web_panel_panoramica as panoramica, web_panel_logic as regole, verify_vpn_logic as vpn_logica, ruoli_collegati_giro
 from core.repositories.pannello_limiti_repo import LimitePersistente
 from core.command_access import RuoloAdminNegato, RuoloBotNegato
 from core.command_search_logic import cerca
@@ -54,8 +53,8 @@ logger = logging.getLogger("iyokai.web_panel")
 
 CARTELLA = pathlib.Path(__file__).resolve().parent.parent / "pannello_web"
 DIMENSIONE_MASSIMA_RICHIESTA = 8 * 1024
-# Solo il caricamento di un'immagine del profilo: letto a parti, mai con `post()`.
-DIMENSIONE_MASSIMA_CARICAMENTO = MAX_IMMAGINE + 64 * 1024
+# Solo i caricamenti di immagini (aspetto del bot, menu dei ruoli): letti a parti, mai con `post()`.
+DIMENSIONE_MASSIMA_CARICAMENTO = immagini.DIMENSIONE_MASSIMA_CARICAMENTO
 MAX_RISULTATI_WIKI = 50
 CHIAVE_UTENTE = web.RequestKey("utente_id", int)
 CHIAVE_TOKEN = web.RequestKey("token", str)
@@ -662,35 +661,25 @@ def build_app(
         esito = await ponte.applica_aspetto(bot, guild, request[CHIAVE_UTENTE], **campi)
         return _vai(f"/server/{guild.id}/aspetto?esito={esito}")
 
-    async def _leggi_caricamento(request: web.Request) -> dict:
-        """Le parti del modulo di caricamento. La dimensione totale è già controllata dal chiamante."""
-        campi: dict = {}
-        # Non `request.multipart()`: aiohttp applicherebbe a ogni parte `client_max_size` (8 KB).
-        lettore = MultipartReader(
-            request.headers, request.content,
-            client_max_size=DIMENSIONE_MASSIMA_CARICAMENTO, max_size_error_cls=web.HTTPRequestEntityTooLarge,
-        )
-        async for parte in lettore:
-            if not isinstance(parte, BodyPartReader) or parte.name not in ("csrf", "tipo", "immagine"):
-                raise ValueError("Parte inattesa.")
-            dati = await parte.read()
-            campi[parte.name] = dati if parte.name == "immagine" else dati[:256].decode("utf-8", "replace")
-        return campi
+    async def _modulo_caricamento(request: web.Request, testi: tuple[str, ...] = ()):
+        """Come `_modulo_scrittura` ma per un modulo con un file (`core/web_panel_immagini.py`): tetto di byte, CSRF e limite per utente."""
+        try:
+            campi = await immagini.leggi_caricamento(request, testi)
+        except immagini.CaricamentoRifiutato as errore:
+            return None, _errore(request, errore.stato, errore.chiave, errore.messaggio)
+        if not regole.csrf_valido(chiave, request.get(CHIAVE_TOKEN) or "", campi.get("csrf")):
+            return None, _errore(request, 403, "pw_err_richiesta_rifiutata", "pw_err_il_modulo_e_scaduto_ricarica_la")
+        if not limite_scritture.consenti(f"u:{request[CHIAVE_UTENTE]}"):
+            return None, _errore(request, 429, "pw_err_troppe_modifiche", "pw_err_aspetta_un_minuto_e_riprova")
+        return campi, None
 
     async def carica_immagine(request: web.Request) -> web.StreamResponse:
         guild, rifiuto = await _server(request)
         if rifiuto is not None:
             return rifiuto
-        if request.content_length is None or request.content_length > DIMENSIONE_MASSIMA_CARICAMENTO:
-            return _errore(request, 413, "pw_err_file_troppo_grande", "pw_err_l_immagine_puo_essere_al_massimo")
-        try:
-            campi = await _leggi_caricamento(request)
-        except (ValueError, AssertionError, KeyError):
-            return _errore(request, 400, "pw_err_richiesta_non_valida", "pw_err_il_modulo_non_e_valido_ricarica")
-        if not regole.csrf_valido(chiave, request.get(CHIAVE_TOKEN) or "", campi.get("csrf")):
-            return _errore(request, 403, "pw_err_richiesta_rifiutata", "pw_err_il_modulo_e_scaduto_ricarica_la")
-        if not limite_scritture.consenti(f"u:{request[CHIAVE_UTENTE]}"):
-            return _errore(request, 429, "pw_err_troppe_modifiche", "pw_err_aspetta_un_minuto_e_riprova")
+        campi, rifiuto = await _modulo_caricamento(request, ("tipo",))
+        if rifiuto is not None:
+            return rifiuto
         tipo, dati = campi.get("tipo"), campi.get("immagine")
         if tipo not in ("avatar", "banner") or not dati:
             return _vai(f"/server/{guild.id}/aspetto?esito=non_valido")
@@ -1034,7 +1023,8 @@ def build_app(
         app, bot=bot, pagina=_pagina, server=_server, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE,
     )
     web_panel_menu_ruoli.registra_rotte(
-        app, bot=bot, pagina=_pagina, server=_server, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE,
+        app, bot=bot, pagina=_pagina, server=_server, scrittura=_modulo_scrittura, caricamento=_modulo_caricamento,
+        chiave_utente=CHIAVE_UTENTE,
     )
     web_panel_tag.registra_rotte(
         app, bot=bot, pagina=_pagina, server=_server, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE,

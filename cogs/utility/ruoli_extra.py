@@ -3,7 +3,7 @@ cogs/utility/ruoli_extra.py
 ===========================
 Funzioni in più dei ruoli: ruoli in più e gruppi di menu, immagine nel menu, tavolozza dei colori e `/utility identita colore`,
 creazione guidata a passi, ruolo personale del membro e immagini proprie del benvenuto.
-La logica sta in core/ruoli_extra_logic.py, core/ruoli_guidata_logic.py e core/repositories/ruoli_extra_repo.py.
+La logica sta in core/ruoli_extra_logic.py, core/ruoli_guidata_logic.py, core/ruoli_menu_servizio.py (gruppo, colori, immagine) e core/repositories/ruoli_extra_repo.py.
 Funzioni coperte: SPEC RUO-012, RUO-045, RUO-046, RUO-047, RUO-053, RUO-069, RUO-083
 Dipende da: cogs/utility/role_menus.py (assegnazione dei ruoli e pubblicazione dei menu)
 """
@@ -44,7 +44,6 @@ from core.ruoli_guidata_logic import (
     coppie_in_testo,
     emoji_da_testo,
 )
-from core.ruoli_immagini import ricodifica_per_menu
 from core.safe_http import safe_richiesta_byte, url_e_sicuro
 from core.safe_image import MAX_IMAGE_BYTES, ImmagineTroppoGrande, run_image_task
 from core.ui_base import BaseModal, BaseView
@@ -346,35 +345,34 @@ class RuoliExtraCog(CogConGruppi, commands.Cog):
         if menu.external:
             await interaction.response.send_message(await testo_per(interaction, "ruoli_extra_img_menu_esterno"), ephemeral=True)
             return
-        repo = _repo()
+        differita = False
         if togli:
-            await repo.togli_immagine_menu(menu_id)
+            dati = None
             chiave = "ruoli_extra_img_tolta"
         else:
             if (allegato is None) == (not indirizzo.strip()):
                 await interaction.response.send_message(await testo_per(interaction, "ruoli_extra_img_una_fonte"), ephemeral=True)
                 return
             await interaction.response.defer(ephemeral=True)
+            differita = True
             dati = await self._scarica(allegato, indirizzo.strip())
             if dati is None:
                 await interaction.followup.send(await testo_per(interaction, "ruoli_extra_img_non_valida"), ephemeral=True)
                 return
-            try:
-                copia = await run_image_task(ricodifica_per_menu, dati)
-            except (ImmagineTroppoGrande, OSError, ValueError):  # UnidentifiedImageError è un OSError
-                await interaction.followup.send(await testo_per(interaction, "ruoli_extra_img_non_valida"), ephemeral=True)
-                return
-            await repo.imposta_immagine_menu(menu_id, copia)
             chiave = "ruoli_extra_img_ok"
-        cog = self._cog_menu()
-        if cog is not None and menu.message_id is not None and not menu.external:
-            async with cog._blocco_menu(menu_id):
-                try:
-                    await cog._pubblica_menu(interaction.guild, menu, await role_menu_repo.get_options(menu_id))
-                except Exception as errore:  # MenuNonPubblicabile o altro: l'immagine è salvata, il messaggio si aggiorna alla prossima modifica
-                    logger.info("Messaggio del menu %s non aggiornato con l'immagine: %s", menu_id, errore)
+        try:
+            await ruoli_menu_servizio.imposta_immagine_menu(interaction.guild.id, menu_id, dati)  # punto unico (D16): lo usa anche il pannello
+        except ErroreTesto as errore:
+            testo = await testo_per(interaction, errore.chiave)
+            if differita:
+                await interaction.followup.send(testo, ephemeral=True)
+            else:
+                await interaction.response.send_message(testo, ephemeral=True)
+            return
+        if menu.message_id is not None:
+            await ruoli_menu_servizio.ripubblica_menu(self.bot, interaction.guild, menu_id)
         testo = await testo_per(interaction, chiave)
-        if interaction.response.is_done():
+        if differita:
             await interaction.followup.send(testo, ephemeral=True)
         else:
             await interaction.response.send_message(testo, ephemeral=True)
