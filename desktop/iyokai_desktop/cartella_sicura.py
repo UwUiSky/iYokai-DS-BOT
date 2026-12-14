@@ -180,9 +180,9 @@ def powershell_sicuro() -> str:
 # ---------------------------------------------------------------- l'installazione del programma (D198)
 TRUSTED_INSTALLER = "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464"
 _FIDATI_INSTALLAZIONE = {"SY", "BA", "S-1-5-18", "S-1-5-32-544", TRUSTED_INSTALLER}
-_SCRITTURA = 0x2 | 0x4 | 0x10 | 0x40 | 0x100 | 0x10000 | 0x40000 | 0x80000 | 0x40000000 | 0x10000000  # dati, append, attributi estesi, cancella figli/attributi, cancella, DAC, proprietario, scrittura e tutto generici
+_SCRITTURA = 0x2 | 0x4 | 0x10 | 0x40 | 0x100 | 0x10000 | 0x40000 | 0x80000 | 0x40000000 | 0x10000000  # scrivi dati/crea file (0x2), append/crea cartelle (0x4), scrivi attributi estesi (0x10), cancella figli (0x40), scrivi attributi (0x100), cancella, DAC, proprietario, scrittura e tutto generici
 _DIRITTI = {"GA": 0x10000000, "GR": 0x80000000, "GW": 0x40000000, "GX": 0x20000000, "RC": 0x20000, "SD": 0x10000, "WD": 0x40000, "WO": 0x80000,
-            "RP": 0x1, "WP": 0x2, "CC": 0x4, "DC": 0x8, "LC": 0x10, "SW": 0x20, "LO": 0x80, "DT": 0x40, "CR": 0x100,
+            "CC": 0x1, "DC": 0x2, "LC": 0x4, "SW": 0x8, "RP": 0x10, "WP": 0x20, "DT": 0x40, "LO": 0x80, "CR": 0x100,
             "FA": 0x1F01FF, "FR": 0x120089, "FW": 0x120116, "FX": 0x1200A0, "KA": 0xF003F, "KR": 0x20019, "KW": 0x20006, "KX": 0x20019}
 
 
