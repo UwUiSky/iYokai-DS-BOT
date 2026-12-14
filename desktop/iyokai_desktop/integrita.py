@@ -135,8 +135,10 @@ def ffmpeg_per_elevati(cartella: Path, destinazione: Path, chiave: str | None = 
 
     chiave = CHIAVE_PUBBLICA if chiave is None else chiave
     compilato = e_compilato() if compilato is None else compilato
-    if not chiave or not compilato:
+    if not compilato:
         return None
+    if not chiave:  # programma costruito senza chiave dei rilasci: niente da cui fidarsi, da elevati non si lancia
+        raise ErroreClip("ffmpeg_non_fidato")
     try:
         dati = json.loads((cartella / NOME_INTEGRITA).read_bytes()[: MAX_FILE_INTEGRITA + 1])
         firma = (cartella / NOME_FIRMA).read_text(encoding="ascii").strip()

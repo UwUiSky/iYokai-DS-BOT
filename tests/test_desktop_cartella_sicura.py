@@ -163,6 +163,9 @@ def test_ffmpeg_senza_firma_valida_o_senza_voce_non_si_lancia(tmp_path):
     with pytest.raises(ErroreClip):
         integrita.ffmpeg_per_elevati(inst2, tmp_path, chiave2, True)
     assert integrita.ffmpeg_per_elevati(inst, tmp_path, chiave, False) is None  # sviluppo: si usa quello solito
+    with pytest.raises(ErroreClip) as e:  # costruito ma senza chiave dei rilasci: mai il PATH da elevati
+        integrita.ffmpeg_per_elevati(inst, tmp_path, "", True)
+    assert e.value.codice == "ffmpeg_non_fidato"
 
 
 def test_da_elevati_l_aggiornamento_automatico_non_parte():
