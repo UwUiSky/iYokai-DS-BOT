@@ -41,7 +41,7 @@ def registra_rotte(app: web.Application, *, bot, pagina, server, scrittura, cari
         if rifiuto is not None:
             return rifiuto
         menu = (await role_menu_repo.list_menus_for_guild(guild.id))[:MAX_MENU]
-        con_immagine = {m.id for m in menu if await _repo_extra().immagine_menu(m.id) is not None}
+        con_immagine = await _repo_extra().menu_con_immagine([m.id for m in menu])  # una query, senza leggere le immagini
         return pagina(request, "menu_ruoli.html", guild=guild, menu=menu, con_immagine=con_immagine, esito_rm=ESITI.get(request.query.get("e", "")), massimo=10)
 
     async def salva(request: web.Request) -> web.StreamResponse:

@@ -105,6 +105,13 @@ class RuoliExtraRepository:
     async def immagine_menu(self, menu_id: int) -> bytes | None:
         return await self._pool.fetchval("SELECT image FROM role_menu_images WHERE menu_id = $1", menu_id)
 
+    async def menu_con_immagine(self, menu_ids: list[int]) -> set[int]:
+        """Quali di questi menu hanno un'immagine, con una query sola e senza leggere i byte."""
+        if not menu_ids:
+            return set()
+        righe = await self._pool.fetch("SELECT menu_id FROM role_menu_images WHERE menu_id = ANY($1::bigint[])", menu_ids)
+        return {r["menu_id"] for r in righe}
+
     async def togli_immagine_menu(self, menu_id: int) -> bool:
         return (await self._pool.execute("DELETE FROM role_menu_images WHERE menu_id = $1", menu_id)).endswith(" 1")
 
