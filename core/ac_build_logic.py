@@ -86,6 +86,12 @@ def manifesto_valido(m: object) -> bool:
         return False
     if m["driver"] not in installati.values() or m["servizio"] not in installati.values():
         return False
+    contenuto = m.get("contenuto")  # SHA-256 di ogni file dello zip (D197): il Desktop elevato li ricontrolla dopo l'estrazione
+    if not isinstance(contenuto, dict) or not 2 <= len(contenuto) <= 100 or not all(
+            isinstance(p, str) and 0 < len(p) <= 300 and not p.startswith(("/", "\\")) and ".." not in p and sha_valido(s) for p, s in contenuto.items()):
+        return False
+    if any(contenuto.get(p) != s for p, s in installati.items()) or "installa.ps1" not in contenuto:
+        return False
     return m["build"] == rilasci.build_dei_file_installati(installati)
 
 

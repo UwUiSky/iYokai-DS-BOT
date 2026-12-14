@@ -5,6 +5,7 @@ Il flusso del torneo con l'AC nel Desktop (D197, voci 3 e 4 di TR1): riavvio for
 pulizia e riavvio. Contro un servizio AC finto; l'ora è quella del bot.
 """
 
+import hashlib
 from types import SimpleNamespace
 
 import pytest
@@ -296,6 +297,7 @@ def _risposta_pacchetto(privata, manifesto, nonce="a" * 64):
 
 
 MANIFESTO_AC = {"tipo": "iyac-build", "torneo": 5, "installati": {"iyac.sys": "c" * 64, "iyac_servizio.exe": "d" * 64},
+                "contenuto": {"iyac.sys": "c" * 64, "iyac_servizio.exe": "d" * 64, "installa.ps1": "e" * 64},
                 "file": [{"percorso": "ac/5/iyac-ac.zip", "sha256": "b" * 64, "dimensione": 100, "nome": "iyac-ac.zip"}]}
 
 
@@ -311,6 +313,9 @@ def test_il_pacchetto_si_legge_solo_se_firmato_dall_owner_e_di_questo_torneo():
         ({**ok, "nonce": "zz"}, 5, "pacchetto_non_valido"), ({"manifesto": MANIFESTO_AC}, 5, "pacchetto_non_valido"), ("storto", 5, "pacchetto_non_valido"),
         (_risposta_pacchetto(privata, {**MANIFESTO_AC, "file": []}), 5, "pacchetto_non_valido"),
         (_risposta_pacchetto(privata, {**MANIFESTO_AC, "installati": {}}), 5, "pacchetto_non_valido"),
+        (_risposta_pacchetto(privata, {k: v for k, v in MANIFESTO_AC.items() if k != "contenuto"}), 5, "pacchetto_non_valido"),  # senza le impronte di ogni file
+        (_risposta_pacchetto(privata, {**MANIFESTO_AC, "contenuto": {"iyac.sys": "c" * 64}}), 5, "pacchetto_non_valido"),  # senza installa.ps1
+        (_risposta_pacchetto(privata, {**MANIFESTO_AC, "contenuto": {**MANIFESTO_AC["contenuto"], "iyac.sys": "f" * 64}}), 5, "pacchetto_non_valido"),  # non coincide con installati
         (_risposta_pacchetto(privata, {**MANIFESTO_AC, "installati": {"x": "corto"}}), 5, "pacchetto_non_valido"),
         (_risposta_pacchetto(privata, {**MANIFESTO_AC, "file": [{**MANIFESTO_AC["file"][0], "nome": "../x.zip"}]}), 5, "pacchetto_non_valido"),
     )
@@ -352,36 +357,75 @@ def _zip(percorso, voci):
     with zipfile.ZipFile(percorso, "w") as z:
         for nome, dati in voci.items():
             z.writestr(nome, dati)
+    return {nome: hashlib.sha256(dati.encode()).hexdigest() for nome, dati in voci.items()}
 
 
-def test_installa_estrae_lo_zip_e_lancia_installa_ps1_con_i_due_argomenti(tmp_path):
+def test_installa_estrae_controlla_ogni_file_e_lancia_powershell_di_system32(tmp_path):
     from desktop.iyokai_desktop.tornei_pacchetto import installa
 
-    _zip(tmp_path / "iyac-ac.zip", {"installa.ps1": "x", "iyac.sys": "y", "dati/a.txt": "z"})
+    contenuto = _zip(tmp_path / "iyac-ac.zip", {"installa.ps1": "x", "iyac.sys": "y", "dati/a.txt": "z"})
     chiamate = []
-    installa(tmp_path / "iyac-ac.zip", r"C:\Programmi\iYokai.exe", lancia=lambda cmd, **kw: chiamate.append((cmd, kw)) or SimpleNamespace(returncode=0))
+    ps = r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
+    installa(tmp_path / "iyac-ac.zip", contenuto, r"C:\Programmi\iYokai.exe", lancia=lambda cmd, **kw: chiamate.append((cmd, kw)) or SimpleNamespace(returncode=0), powershell=ps)
     cmd = chiamate[0][0]
     cartella = tmp_path / "installa"
-    assert cmd[0] == "powershell.exe" and cmd[cmd.index("-File") + 1] == str(cartella / "installa.ps1")
+    assert cmd[0] == ps and cmd[cmd.index("-File") + 1] == str(cartella / "installa.ps1")
     assert cmd[cmd.index("-Sorgente") + 1] == str(cartella) and cmd[cmd.index("-DesktopExe") + 1] == r"C:\Programmi\iYokai.exe"
     assert (cartella / "dati" / "a.txt").read_text() == "z" and chiamate[0][1].get("shell") is None
     with pytest.raises(ErroreAc):  # lo script esce con errore
-        installa(tmp_path / "iyac-ac.zip", "x.exe", lancia=lambda cmd, **kw: SimpleNamespace(returncode=1))
+        installa(tmp_path / "iyac-ac.zip", contenuto, "x.exe", lancia=lambda cmd, **kw: SimpleNamespace(returncode=1), powershell=ps)
 
 
-def test_installa_rifiuta_zip_che_escono_dalla_cartella_o_senza_script(tmp_path):
+def test_installa_non_lancia_niente_se_un_file_non_e_quello_del_manifesto_firmato(tmp_path):
     from desktop.iyokai_desktop.tornei_pacchetto import installa
 
-    _zip(tmp_path / "a.zip", {"../fuori.txt": "x", "installa.ps1": "y"})
+    def mai(*a, **k):
+        pytest.fail("non deve partire")
+
+    contenuto = _zip(tmp_path / "a.zip", {"installa.ps1": "x", "iyac.sys": "y"})
+    casi = (
+        {**contenuto, "installa.ps1": "f" * 64},                     # installa.ps1 diverso da quello firmato
+        {k: v for k, v in contenuto.items() if k != "iyac.sys"},    # un file in più nello zip
+        {**contenuto, "altro.dll": "a" * 64},                       # un file atteso che nello zip non c'è
+    )
+    for atteso in casi:
+        with pytest.raises(ErroreAc):
+            installa(tmp_path / "a.zip", atteso, "x.exe", lancia=mai, powershell="ps")
+    _zip(tmp_path / "b.zip", {"../fuori.txt": "x", "installa.ps1": "y"})
     with pytest.raises(ErroreAc):
-        installa(tmp_path / "a.zip", "x.exe", lancia=lambda *a, **k: pytest.fail("non deve partire"))
+        installa(tmp_path / "b.zip", {"../fuori.txt": hashlib.sha256(b"x").hexdigest(), "installa.ps1": hashlib.sha256(b"y").hexdigest()}, "x.exe", lancia=mai, powershell="ps")
     assert not (tmp_path / "fuori.txt").exists()
-    _zip(tmp_path / "b.zip", {"iyac.sys": "y"})
-    with pytest.raises(ErroreAc):
-        installa(tmp_path / "b.zip", "x.exe", lancia=lambda *a, **k: pytest.fail("non deve partire"))
     (tmp_path / "c.zip").write_bytes(b"non e uno zip")
     with pytest.raises(ErroreAc):
-        installa(tmp_path / "c.zip", "x.exe")
+        installa(tmp_path / "c.zip", contenuto, "x.exe", lancia=mai, powershell="ps")
+
+
+def test_il_pacchetto_non_passa_mai_dal_temp_dell_utente_e_la_cartella_si_toglie(amb, tmp_path, monkeypatch):  # noqa: F811
+    from desktop.iyokai_desktop import cartella_sicura, tornei_elevazione
+
+    monkeypatch.setattr(tornei_elevazione, "e_amministratore", lambda *a, **k: True)
+    lavoro = tmp_path / "ProgramData" / "pacchetto" / "abc"
+    lavoro.mkdir(parents=True)
+    richieste = []
+    monkeypatch.setattr(cartella_sicura, "crea_cartella_di_lavoro", lambda nome, api=None: richieste.append(nome) or lavoro)
+    t = _tornei_con_flusso(amb, AcFinto(), lambda: {"tornei": [], "esclusi": [], "chiusi": []})
+    visti = []
+
+    def scarica(servizio, ac, torneo, cartella):
+        visti.append(cartella)
+        (cartella / "iyac-ac.zip").write_bytes(b"zip")
+        return {"file": [cartella / "iyac-ac.zip"], "build": ["c" * 64], "contenuto": {}}
+
+    assert t.installa_pacchetto(5, scarica=scarica, installa=lambda *a: visti.append("installato")) == ["c" * 64]
+    assert richieste == ["pacchetto"] and visti[0] == lavoro and visti[1] == "installato" and not lavoro.exists()
+    lavoro.mkdir()
+
+    def rotta(*a):
+        raise ErroreAc("installazione_non_riuscita")
+
+    with pytest.raises(ErroreAc):  # anche se l'installazione non riesce la cartella si toglie
+        t.installa_pacchetto(5, scarica=scarica, installa=rotta)
+    assert not lavoro.exists()
 
 
 def test_l_overlay_va_al_servizio_solo_per_i_tornei_seguiti(amb):  # noqa: F811

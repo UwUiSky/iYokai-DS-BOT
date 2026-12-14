@@ -632,5 +632,8 @@
   "err_ac_sessione_non_valida": "Datos de la grabación no válidos.",
   "err_pezzo_non_valido": "Una pieza de la grabación no se puede leer.",
   "err_pezzo_troppo_grande": "Una pieza de la grabación es demasiado grande.",
-  "err_sessione_chiusa": "La grabación de esta sesión ya está cerrada."
+  "err_sessione_chiusa": "La grabación de esta sesión ya está cerrada.",
+  "err_cartella_non_sicura": "No puedo preparar una carpeta protegida para el anticheat: me detengo por seguridad.",
+  "err_ffmpeg_non_fidato": "La herramienta de grabación (ffmpeg) no es la instalada por iYokai: no la inicio.",
+  "err_aggiornamento_non_da_elevati": "Durante un torneo con anticheat el programa no se actualiza: inténtalo después del torneo."
 }

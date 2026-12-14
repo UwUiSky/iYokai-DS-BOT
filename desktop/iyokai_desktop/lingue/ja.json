@@ -632,5 +632,8 @@
   "err_ac_sessione_non_valida": "録画のデータが正しくありません。",
   "err_pezzo_non_valido": "録画のパートを読み込めません。",
   "err_pezzo_troppo_grande": "録画のパートが大きすぎます。",
-  "err_sessione_chiusa": "このセッションの録画はすでに終了しています。"
+  "err_sessione_chiusa": "このセッションの録画はすでに終了しています。",
+  "err_cartella_non_sicura": "アンチチート用の保護フォルダーを準備できません。安全のため中止します。",
+  "err_ffmpeg_non_fidato": "録画ツール(ffmpeg)が iYokai のインストールしたものと異なるため、起動しません。",
+  "err_aggiornamento_non_da_elevati": "アンチチート付きの大会中はアプリを更新できません。大会後にもう一度お試しください。"
 }

@@ -632,5 +632,8 @@
   "err_ac_sessione_non_valida": "Données d'enregistrement non valides.",
   "err_pezzo_non_valido": "Un morceau de l'enregistrement est illisible.",
   "err_pezzo_troppo_grande": "Un morceau de l'enregistrement est trop gros.",
-  "err_sessione_chiusa": "L'enregistrement de cette session est déjà fermé."
+  "err_sessione_chiusa": "L'enregistrement de cette session est déjà fermé.",
+  "err_cartella_non_sicura": "Je ne peux pas préparer un dossier protégé pour l'anticheat : je m'arrête par sécurité.",
+  "err_ffmpeg_non_fidato": "L'outil d'enregistrement (ffmpeg) n'est pas celui installé par iYokai : je ne le lance pas.",
+  "err_aggiornamento_non_da_elevati": "Pendant un tournoi avec l'anticheat, le programme ne se met pas à jour : réessaie après le tournoi."
 }

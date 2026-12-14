@@ -3,8 +3,9 @@ desktop/iyokai_desktop/tornei_pacchetto.py
 ==========================================
 Il pacchetto di iYokai AC di un torneo (D197): costruito di nuovo per quel torneo e quel giocatore, si scarica da `GET /api/ac/pacchetto`
 e si installa solo se il manifesto (firmato dall'owner con la chiave dei rilasci alla costruzione, senza nonce: quello sta nella risposta) è di QUEL
-torneo e ogni file ha dimensione e SHA-256 attesi. Il primo file è `iyac-ac.zip`: si estrae in una cartella nuova e si lancia `installa.ps1
--Sorgente <cartella> -DesktopExe <iYokai.exe>` da elevati. Le impronte di `installati` (`build`) restano sul PC fino alla pulizia finale: servono
+torneo e ogni file ha dimensione e SHA-256 attesi. Il primo file è `iyac-ac.zip`: tutto avviene in una cartella di `%ProgramData%\iYokai\AC\pacchetto\<casuale>` (solo SYSTEM e
+Administrators, `cartella_sicura.py`), mai nel %TEMP% dell'utente; dopo l'estrazione OGNI file si ricontrolla contro `contenuto` del manifesto
+firmato (uno in più o diverso = stop) e solo allora si lancia `powershell.exe` (System32 vero) con `installa.ps1 -Sorgente <cartella> -DesktopExe <iYokai.exe>`. Le impronte di `installati` (`build`) restano sul PC fino alla pulizia finale: servono
 per cercare sui dischi le copie dei file.
 Funzioni coperte: SPEC D.19 (#179, D197)
 Dipende da: ac_avvio.py, aggiornamenti.py, servizio.py
@@ -12,6 +13,7 @@ Dipende da: ac_avvio.py, aggiornamenti.py, servizio.py
 
 from __future__ import annotations
 
+import hashlib
 import re
 import shutil
 import subprocess
@@ -22,6 +24,7 @@ from pathlib import Path
 from .aggiornamenti import MAX_DIMENSIONE_INSTALLATORE, _PERCORSO, ErroreAggiornamento, verifica_firma
 from .ac_avvio import ErroreAc
 from .chiave_rilasci import CHIAVE_PUBBLICA
+from . import cartella_sicura
 
 MAX_FILE_PACCHETTO = 20
 MAX_VOCI_ZIP = 200
@@ -29,6 +32,7 @@ MAX_BYTE_ZIP = 200 * 1024 * 1024
 NOME_ZIP = "iyac-ac.zip"
 _NONCE = re.compile(r"[0-9a-f]{64}")
 _SHA = re.compile(r"[0-9a-f]{64}")
+_NOME_ZIP = re.compile(r"[A-Za-z0-9._-]{1,64}(/[A-Za-z0-9._-]{1,64}){0,3}")
 
 
 def _file_valido(v) -> bool:
@@ -64,6 +68,12 @@ def leggi_pacchetto(risposta, torneo: int, chiave: str | None = None) -> dict:
     if not isinstance(installati, dict) or not 0 < len(installati) <= MAX_FILE_PACCHETTO or not all(
             isinstance(v, str) and _SHA.fullmatch(v) for v in installati.values()):
         raise ErroreAggiornamento("pacchetto_non_valido")
+    contenuto = manifesto.get("contenuto")
+    if not isinstance(contenuto, dict) or not 0 < len(contenuto) <= MAX_VOCI_ZIP or "installa.ps1" not in contenuto or not all(
+            isinstance(p, str) and _NOME_ZIP.fullmatch(p) and isinstance(v, str) and _SHA.fullmatch(v) for p, v in contenuto.items()):
+        raise ErroreAggiornamento("pacchetto_non_valido")
+    if any(contenuto.get(p) != v for p, v in installati.items()):
+        raise ErroreAggiornamento("pacchetto_non_valido")
     return manifesto
 
 
@@ -84,43 +94,56 @@ def scarica_pacchetto(servizio, ac, torneo: int, cartella: Path, chiave: str | N
         for p in percorsi:
             p.unlink(missing_ok=True)
         raise
-    return {"file": percorsi, "build": list(dict.fromkeys(manifesto["installati"].values()))}
+    return {"file": percorsi, "build": list(dict.fromkeys(manifesto["installati"].values())), "contenuto": dict(manifesto["contenuto"])}
 
 
-def estrai(archivio: Path, cartella: Path) -> Path:
-    """Estrae lo zip in una cartella NUOVA: niente percorsi che escono, niente voci strane, tetti su numero e peso. Ritorna la cartella."""
+def _sha_file(percorso: Path) -> str:
+    h = hashlib.sha256()
+    with open(percorso, "rb") as f:
+        for blocco in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(blocco)
+    return h.hexdigest()
+
+
+def estrai(archivio: Path, cartella: Path, contenuto: dict) -> Path:
+    """
+    Estrae lo zip in una cartella NUOVA e poi ricontrolla OGNI file contro `contenuto` (SHA-256 del manifesto firmato): le voci dello zip devono
+    essere esattamente quelle attese, nessun file in più sul disco, nessun collegamento, nessun file diverso. Altrimenti `installazione_non_riuscita`.
+    """
     if cartella.exists():
         shutil.rmtree(cartella, ignore_errors=True)
     cartella.mkdir(parents=True)
     radice = cartella.resolve()
     try:
         with zipfile.ZipFile(archivio) as z:
-            voci = z.infolist()
-            if len(voci) > MAX_VOCI_ZIP or sum(v.file_size for v in voci) > MAX_BYTE_ZIP:
+            voci = [v for v in z.infolist() if not v.is_dir()]
+            if len(voci) > MAX_VOCI_ZIP or sum(v.file_size for v in voci) > MAX_BYTE_ZIP or sorted(v.filename for v in voci) != sorted(contenuto):
                 raise ErroreAc("installazione_non_riuscita")
             for v in voci:
                 dest = (cartella / v.filename).resolve()
-                if radice != dest and radice not in dest.parents:
+                if radice not in dest.parents:
                     raise ErroreAc("installazione_non_riuscita")
             z.extractall(cartella)
+        trovati = {p.relative_to(cartella).as_posix(): p for p in cartella.rglob("*") if p.is_file() or p.is_symlink()}
+        if set(trovati) != set(contenuto) or any(p.is_symlink() or _sha_file(p) != contenuto[n] for n, p in trovati.items()):
+            raise ErroreAc("installazione_non_riuscita")
     except (zipfile.BadZipFile, OSError):
         raise ErroreAc("installazione_non_riuscita") from None
     return cartella
 
 
-def installa(archivio: Path, desktop_exe: str | None = None, lancia=subprocess.run) -> None:
+def installa(archivio: Path, contenuto: dict, desktop_exe: str | None = None, lancia=subprocess.run, powershell: str | None = None) -> None:
     """
-    Estrae `iyac-ac.zip` e lancia `installa.ps1 -Sorgente <cartella> -DesktopExe <iYokai.exe>` (il programma è già elevato: modalità torneo).
-    Niente shell, un solo argomento per voce. Errore: `installazione_non_riuscita`.
+    `archivio` è in una cartella sicura (`cartella_sicura.crea_cartella_di_lavoro`): lo zip si estrae lì accanto, ogni file si ricontrolla e poi
+    parte `installa.ps1 -Sorgente <cartella> -DesktopExe <iYokai.exe>` con il `powershell.exe` di System32 (percorso assoluto). Niente shell.
+    Errore: `installazione_non_riuscita`.
     """
-    cartella = estrai(archivio, archivio.parent / "installa")
+    cartella = estrai(archivio, archivio.parent / "installa", contenuto)
     script = cartella / "installa.ps1"
-    if not script.is_file():
-        raise ErroreAc("installazione_non_riuscita")
     exe = desktop_exe or sys.executable
     try:
-        r = lancia(["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(script),
-                    "-Sorgente", str(cartella), "-DesktopExe", exe], stdin=subprocess.DEVNULL, capture_output=True, timeout=600, check=False)
+        r = lancia([powershell or cartella_sicura.percorso_powershell(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(script),
+                    "-Sorgente", str(cartella), "-DesktopExe", exe], stdin=subprocess.DEVNULL, capture_output=True, timeout=600, check=False, cwd=str(cartella))
     except (OSError, subprocess.SubprocessError):
         raise ErroreAc("installazione_non_riuscita") from None
     if r.returncode != 0:

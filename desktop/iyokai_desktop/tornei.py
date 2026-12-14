@@ -16,13 +16,12 @@ from __future__ import annotations
 
 import os
 import re
-import tempfile
 import threading
 import time
 from pathlib import Path
 from datetime import datetime, timezone
 
-from . import clip, tornei_sessione, moduli as _moduli, tornei_elevazione, tornei_pacchetto, tornei_punteggio, tornei_registrazione
+from . import cartella_sicura, clip, tornei_sessione, moduli as _moduli, tornei_elevazione, tornei_pacchetto, tornei_punteggio, tornei_registrazione
 from .ac_avvio import ClientAc
 from .clip import ErroreClip
 from .moduli import DURATE_S, ErroreModulo, GestoreModuli
@@ -515,16 +514,21 @@ class Tornei:
 
     def installa_pacchetto(self, torneo: int, cartella=None, scarica=None, installa=None) -> list[str]:
         """
-        Scarica e installa il pacchetto AC di questo torneo (manifesto firmato, file controllati). Solo da un filo di lavoro e solo da elevati.
-        Le impronte ricevute si ricordano per la pulizia finale. Errori: `serve_amministratore`, quelli del pacchetto e del servizio.
+        Scarica e installa il pacchetto AC di questo torneo. Solo da un filo di lavoro e solo da elevati. Tutto avviene in una cartella casuale di
+        `%ProgramData%\\iYokai\\AC\\pacchetto` (solo SYSTEM e Administrators): mai nel %TEMP% dell'utente. Manifesto firmato, SHA di ogni file
+        dopo il download e dopo l'estrazione; la cartella si cancella sempre, anche se l'installazione non riesce. Le impronte ricevute si
+        ricordano per la pulizia finale. Errori: `serve_amministratore`, `cartella_non_sicura`, quelli del pacchetto e del servizio.
         """
         if not tornei_elevazione.e_amministratore() and tornei_elevazione.e_windows():
             raise ErroreModulo("serve_amministratore")
         with self._lavoro:
-            cartella = cartella or Path(tempfile.gettempdir()) / "iyokai-ac-pacchetto"
-            pronto = (scarica or tornei_pacchetto.scarica_pacchetto)(self._servizio(), self.ac, torneo, cartella)
-            self.p.imp.imposta_build_ac(torneo, pronto["build"])
-            (installa or tornei_pacchetto.installa)(pronto["file"][0])
+            lavoro = cartella or cartella_sicura.crea_cartella_di_lavoro("pacchetto")
+            try:
+                pronto = (scarica or tornei_pacchetto.scarica_pacchetto)(self._servizio(), self.ac, torneo, lavoro)
+                self.p.imp.imposta_build_ac(torneo, pronto["build"])
+                (installa or tornei_pacchetto.installa)(pronto["file"][0], pronto["contenuto"])
+            finally:
+                cartella_sicura.togli_lavoro(lavoro)
         return pronto["build"]
 
     # ------------------------------------------------ registrazione cifrata dell'intera sessione (D197)
@@ -629,6 +633,7 @@ class Tornei:
     def flusso_fine(self, torneo: int) -> list[str]:
         """Dopo il popup «Il torneo è finito»: pulizia dell'AC e riavvio. Il modulo AC si spegne: non serve più."""
         self.sessione_chiudi(torneo)  # prima della pulizia: ultimo pezzo, caricamento e chiusura; se non riesce si riprende dopo il riavvio
+        cartella_sicura.togli_cartelle_di_lavoro()  # pacchetto e copia di ffmpeg: via a fine torneo, comunque vada
         passi = self.flusso.conferma_fine(torneo)
         if self.moduli.acceso("anticheat"):
             self.spegni("anticheat")

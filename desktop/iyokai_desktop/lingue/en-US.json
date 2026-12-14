@@ -632,5 +632,8 @@
   "err_ac_sessione_non_valida": "Invalid recording data.",
   "err_pezzo_non_valido": "A recording piece cannot be read.",
   "err_pezzo_troppo_grande": "A recording piece is too large.",
-  "err_sessione_chiusa": "The recording of this session is already closed."
+  "err_sessione_chiusa": "The recording of this session is already closed.",
+  "err_cartella_non_sicura": "I can't prepare a protected folder for the anti-cheat: I'm stopping for safety.",
+  "err_ffmpeg_non_fidato": "The recording tool (ffmpeg) is not the one installed by iYokai: I won't start it.",
+  "err_aggiornamento_non_da_elevati": "The app does not update during a tournament with the anti-cheat: try again after the tournament."
 }

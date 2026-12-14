@@ -121,3 +121,36 @@ def _extra(file: Path, cartella: Path, installati: dict, problemi: list[str]) ->
         rel = file.relative_to(cartella).as_posix()
         if rel not in installati:
             problemi.append(rel)
+
+
+def ffmpeg_per_elevati(cartella: Path, destinazione: Path, chiave: str | None = None, compilato: bool | None = None) -> str | None:
+    """
+    Per il programma ELEVATO (modalità torneo): ffmpeg non si lancia da una cartella scrivibile dall'utente (e mai dal PATH). Si copia quello
+    installato in `destinazione` (una cartella sicura, solo SYSTEM e Administrators) e si controlla la COPIA contro l'impronta del manifesto di
+    integrità firmato; se non torna: `ffmpeg_non_fidato`. Ritorna il percorso della copia, o None fuori dal programma costruito (sviluppo).
+    """
+    import shutil
+
+    from .clip import ErroreClip
+
+    chiave = CHIAVE_PUBBLICA if chiave is None else chiave
+    compilato = e_compilato() if compilato is None else compilato
+    if not chiave or not compilato:
+        return None
+    try:
+        dati = json.loads((cartella / NOME_INTEGRITA).read_bytes()[: MAX_FILE_INTEGRITA + 1])
+        firma = (cartella / NOME_FIRMA).read_text(encoding="ascii").strip()
+        installati = dati["installati"]
+        assert isinstance(installati, dict) and verifica_firma(dati, firma, chiave)
+    except (OSError, ValueError, KeyError, AssertionError, TypeError):
+        raise ErroreClip("ffmpeg_non_fidato") from None
+    for rel in ("ffmpeg/ffmpeg.exe", "ffmpeg.exe"):
+        atteso = installati.get(rel)
+        if isinstance(atteso, str) and (cartella / rel).is_file():
+            copia = destinazione / "ffmpeg.exe"
+            shutil.copyfile(cartella / rel, copia)
+            if _sha256(copia) != atteso:
+                copia.unlink(missing_ok=True)
+                raise ErroreClip("ffmpeg_non_fidato")
+            return str(copia)
+    raise ErroreClip("ffmpeg_non_fidato")

@@ -27,6 +27,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from . import VERSIONE
 from .chiave_rilasci import CHIAVE_PUBBLICA
+from . import cartella_sicura
 
 CANALI = ("stabile", "prova")
 INTERVALLO_SECONDI = 6 * 3600
@@ -138,7 +139,7 @@ def firma_authenticode_valida(percorso: Path, lancia=subprocess.run) -> bool:
         return False
     try:
         r = lancia(
-            ["powershell", "-NoProfile", "-NonInteractive", "-Command", "(Get-AuthenticodeSignature -LiteralPath $args[0]).Status", str(percorso)],
+            [cartella_sicura.powershell_sicuro(), "-NoProfile", "-NonInteractive", "-Command", "(Get-AuthenticodeSignature -LiteralPath $args[0]).Status", str(percorso)],
             capture_output=True, text=True, timeout=60, check=False,
         )
     except (OSError, subprocess.SubprocessError):
