@@ -161,7 +161,7 @@ difficile. Contro di lui valgono solo i segnali che non dipendono dalla scheda (
 - **Driver** (`driver/iommu.c`, `IOCTL_IYAC_GET_IOMMU`): trova le unità nelle tabelle ACPI DMAR (Intel) e IVRS (AMD),
   mappa la pagina dei registri in **sola lettura e non in cache**, legge poche parole dentro `__try` e smappa
   subito. Intel: CAP, GSTS (rimappaggio acceso), FSTS, FECTL e la metà alta dei registri d'errore pieni (sorgente,
-  motivo, bit F/T; mai l'indirizzo). AMD: testa, coda e stato del registro eventi. Non scrive mai. Basi sotto 1 MB,
+  motivo, bit F/T; mai l'indirizzo). AMD: testa (0x2010), coda (0x2018) e stato (0x2020) del registro eventi; 0x2000/0x2008 sono il buffer dei comandi e non si leggono. Non scrive mai. Basi sotto 1 MB,
   non allineate o dentro la RAM si rifiutano. Con un hypervisor (VBS) non legge nulla e lo dice.
 - **Servizio** (`servizio/dma.c`, `dma_analisi.c`): solo a torneo aperto, a intervalli casuali (20–119 s), confronta
   due letture e il numero di voci WHEA del registro System. Segnali: `iommu_errore_cancellato_senza_whea` (forte),
