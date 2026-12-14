@@ -96,7 +96,7 @@ def repo(clean_db):
 
 async def _crea(repo, **extra):
     return await repo.create_giveaway(
-        GUILD, 500, "Nitro", 1, 0, None, ORA + timedelta(hours=1), 1, **extra
+        GUILD, 500, "Nitro", 1, 0, None, datetime.now(timezone.utc) + timedelta(hours=1), 1, **extra  # ora vera: nella suite completa il test gira ore dopo l'import
     )
 
 

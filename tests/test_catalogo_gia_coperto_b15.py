@@ -15,6 +15,6 @@ from cogs.leveling.leveling import LevelingCog
 def test_i_comandi_che_coprono_le_voci_esistono():
     assert hasattr(LevelingCog, "premi") and "ECO-150" in inspect.getsource(LevelingCog.premi.callback)
     sorgente = inspect.getsource(progressi)
-    for parola in ("missioni", "traguardi", "Promemoria privato"):
+    for parola in ("missioni", "traguardi", "progressi_serie_promemoria"):  # il testo «Promemoria privato» ora sta nei file di lingua
         assert parola in sorgente
     assert "ECO-143" in progressi.__doc__ and "ECO-151" in progressi.__doc__ and "ECO-157" in progressi.__doc__
