@@ -89,8 +89,10 @@ class RadioVoce:
         return [f"local:{p}" for p in percorsi if p]
 
     async def completa(self) -> None:
-        """Prepara in coda i clip che all'avvio non c'era tempo di fare: la prossima volta ci sono già."""
-        while self.rimasti:
+        """Prepara in coda i clip che all'avvio non c'era tempo di fare, al massimo `MAX_SINTESI_PER_AVVIO`: gli altri ai prossimi avvii."""
+        for _ in range(logica.MAX_SINTESI_PER_AVVIO):
+            if not self.rimasti:
+                break
             testo = self.rimasti.pop(0)
             try:
                 await self.clip(testo, senza_budget=True)

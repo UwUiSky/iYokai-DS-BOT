@@ -263,3 +263,38 @@ async def test_la_voce_della_radio_solo_sul_nodo_locale(monkeypatch):
     monkeypatch.setattr(player_module, "lingua_risposta", AsyncMock(return_value="de"))
     assert await cog._voce_della_radio(SimpleNamespace(id=G), "locale") == "voce"
     chiamata.assert_awaited_once_with(G, "/dati/inediti", "/dati/inediti", "de")
+
+
+def test_la_potatura_non_tocca_i_file_giovani_anche_oltre_il_tetto():
+    ora = 1_000_000_000.0
+    giorno = 86400.0
+    file = [("giovane1", ora - 1 * giorno), ("giovane2", ora - 6 * giorno), ("vecchio1", ora - 30 * giorno), ("vecchio2", ora - 10 * giorno)]
+    assert logica.da_potare(file, 1, ora) == ["vecchio1", "vecchio2"]      # i due giovani restano, anche se il tetto e' superato
+    assert logica.da_potare(file, 3, ora) == ["vecchio1"]
+    assert logica.da_potare(file[:2], 0, ora) == []
+
+
+async def test_la_scrittura_pota_solo_i_vecchi_con_mtime_finti(tmp_path):
+    import os
+    import time
+    cartella = tmp_path / ".voce"
+    cartella.mkdir()
+    ora = time.time()
+    for i in range(305):
+        f = cartella / f"voce-{i:024x}.ogg"
+        f.write_bytes(b"OggS")
+        eta = 20 if i < 5 else 1  # 5 vecchi, 300 giovani
+        os.utime(f, (ora - eta * 86400, ora - eta * 86400))
+    radio._scrivi(cartella, "voce-nuovo.ogg", b"OggS")
+    restano = {p.name for p in cartella.glob("voce-*.ogg")}
+    assert len(restano) == 301 and all(f"voce-{i:024x}.ogg" not in restano for i in range(5))
+    assert "voce-nuovo.ogg" in restano and f"voce-{5:024x}.ogg" in restano
+
+
+async def test_completa_si_ferma_al_tetto_di_sintesi(tmp_path, servizio):
+    voce = _voce(tmp_path, budget=0)
+    for i in range(100):
+        await voce.clip(f"Ora in onda: Brano {i}.")
+    assert len(voce.rimasti) == 100
+    await voce.completa()
+    assert servizio.chiamate == logica.MAX_SINTESI_PER_AVVIO == 40 and len(voce.rimasti) == 60
