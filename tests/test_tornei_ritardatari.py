@@ -120,3 +120,28 @@ async def test_il_messaggio_privato_dell_ammesso_e_nelle_10_lingue_e_non_alza_er
         pass
 
     assert await F.avvisa_ammesso(BotRotto(), Torneo(guild_id=1, nome="Coppa"), 5) is False
+
+
+async def test_ammissione_rifiutata_non_lascia_lo_storico(flusso):  # noqa: F811
+    """D201: `ammetti` non scrive tornei_ammissioni se l'iscrizione esisteva già (la persona non salta il giro T-10)."""
+    t = await _torneo(flusso, giocatori=(B,))
+    assert await flusso.ammetti(t["id"], B, STAFF) is False
+    assert B not in await flusso.ammessi_a_mano(t["id"])
+
+
+async def test_ritiro_toglie_l_ammissione_a_mano(flusso):  # noqa: F811
+    """D201: chi è ammesso a mano, si ritira e si riscrive da solo non resta esente dal giro T-10."""
+    t = await _torneo(flusso, giocatori=())
+    await S.ammetti_ritardatario(t["id"], G, A, STAFF, e_staff=True)
+    await S.ritira(t["id"], G, A)
+    assert A not in await flusso.ammessi_a_mano(t["id"])
+
+
+async def test_il_compagno_di_chi_non_ha_accettato_non_esce_se_e_ammesso_a_mano(flusso):  # noqa: F811
+    """D201: l'ammesso a mano non ha esclusione automatica nemmeno come compagno di squadra di chi esce."""
+    t = await _torneo(flusso, giocatori=(A,))
+    await S.ammetti_ritardatario(t["id"], G, B, STAFF, e_staff=True)
+    await S.crea_match(t["id"], G, "Duo", [A, B], {A: 1, B: 1})
+    await F.giro_consenso(INIZIO)
+    assert await flusso.e_escluso(t["id"], A) and not await flusso.e_escluso(t["id"], B)
+    assert B in await flusso.iscritti(t["id"])

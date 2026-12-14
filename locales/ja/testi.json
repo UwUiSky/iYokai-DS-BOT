@@ -9748,6 +9748,7 @@
   "ac_iscritto_ammesso_da": "<@{staff}> が承認",
   "ac_nessun_iscritto": "参加者はいません。",
   "ac_ammissione_escluso": "この人は大会から外れています（アンチチートの拒否または改ざん）。参加を認めることはできません。",
+  "ac_ammissione_non_membro": "この人はサーバーにいません。参加を認めることはできません。",
   "pw_tornei_iscritti": "参加者とアンチチートの状態",
   "pw_tornei_ammetti": "T-10 の後に遅れた人を認める",
   "pw_tornei_ammetti_utente": "Discord ユーザー ID",

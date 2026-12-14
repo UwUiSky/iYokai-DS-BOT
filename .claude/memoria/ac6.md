@@ -26,6 +26,8 @@
   `tornei.invia_input` lo lancia ogni minuto in un filo a parte. Segnale rinominato `input_dati_desktop_non_validi`,
   campo del rapporto `rifiutati` al posto di `aiutante_errore`.
 
+- FX6-T (14/12/2026, ramo `fix/caccia6-tornei`): 5 difetti tornei D201/D202 chiusi (codice dal Desktop e piattaforme, storico ammissioni, ritiro, compagni degli ammessi, ammetti solo membri). Smoke da fare.
+
 ## Per l'owner
 - Mettere nel `.env` del server `AC_CONFRONTI_CHIAVE` (almeno 32 caratteri casuali, mai nel repository). Senza, i
   confronti dei cloni (DSN, MAC, seriali) sono spenti; le maggioranze (forma, BIOS, PS/2) funzionano lo stesso.
@@ -34,6 +36,8 @@
 - Uno SHA-256 di MAC o seriale si inverte: sul server solo HMAC con chiave segreta (`ac_confronti_logic.proteggi`).
 - `cc.esegui_nativo` non linka libm: niente sqrt nei .c puri (c'è IyacInRadice).
 - Segnali del servizio: nomi fissi in stringhe; ogni nome deve avere peso in ac_rischio_logic.SEGNALI e testo `ac_segnale_*` in 10 lingue.
+
+- Tornei: `ammetti`/`ritira` toccano tornei_ammissioni nella stessa transazione; `corretti_a_pc` confronta lo storico con `tornei_iscritti.created_at`.
 
 ## Aperto
 - `_abi2()` di tests/test_ac_rapporto.py ora ha le sezioni `input`, `iommu`, `identita` (obbligatorie ABI 2).

@@ -9748,6 +9748,7 @@
   "ac_iscritto_ammesso_da": "ammesso da <@{staff}>",
   "ac_nessun_iscritto": "Nessun iscritto.",
   "ac_ammissione_escluso": "Questa persona è uscita dal torneo (anticheat rifiutato o manomesso): non si può ammettere.",
+  "ac_ammissione_non_membro": "Questa persona non è nel server: non si può ammettere.",
   "pw_tornei_iscritti": "Iscritti e stato dell'anticheat",
   "pw_tornei_ammetti": "Ammetti un ritardatario dopo T-10",
   "pw_tornei_ammetti_utente": "ID utente Discord",

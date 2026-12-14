@@ -9748,6 +9748,7 @@
   "ac_iscritto_ammesso_da": "допустил <@{staff}>",
   "ac_nessun_iscritto": "Записавшихся нет.",
   "ac_ammissione_escluso": "Этот человек выбыл из турнира (античит отклонён или обойдён): допустить его нельзя.",
+  "ac_ammissione_non_membro": "Этого человека нет на сервере: допустить его нельзя.",
   "pw_tornei_iscritti": "Записавшиеся и состояние античита",
   "pw_tornei_ammetti": "Допустить опоздавшего после T-10",
   "pw_tornei_ammetti_utente": "ID пользователя Discord",

@@ -9748,6 +9748,7 @@
   "ac_iscritto_ammesso_da": "admitido por <@{staff}>",
   "ac_nessun_iscritto": "Ningún inscrito.",
   "ac_ammissione_escluso": "Esta persona salió del torneo (anticheat rechazado o manipulado): no se puede admitir.",
+  "ac_ammissione_non_membro": "Esta persona no está en el servidor: no se puede admitir.",
   "pw_tornei_iscritti": "Inscritos y estado del anticheat",
   "pw_tornei_ammetti": "Admitir a un rezagado después de T-10",
   "pw_tornei_ammetti_utente": "ID de usuario de Discord",

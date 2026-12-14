@@ -9748,6 +9748,7 @@
   "ac_iscritto_ammesso_da": "zugelassen von <@{staff}>",
   "ac_nessun_iscritto": "Keine Anmeldungen.",
   "ac_ammissione_escluso": "Diese Person ist aus dem Turnier ausgeschieden (Anti-Cheat abgelehnt oder manipuliert): Sie kann nicht zugelassen werden.",
+  "ac_ammissione_non_membro": "Diese Person ist nicht auf dem Server: Sie kann nicht zugelassen werden.",
   "pw_tornei_iscritti": "Anmeldungen und Anti-Cheat-Status",
   "pw_tornei_ammetti": "Nachzügler nach T-10 zulassen",
   "pw_tornei_ammetti_utente": "Discord-Nutzer-ID",

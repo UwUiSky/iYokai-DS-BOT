@@ -104,10 +104,12 @@ class TorneiRepository:
         return vecchia
 
     async def corretti_a_pc(self, torneo_id: int) -> set[int]:
-        """Chi lo staff ha corretto a PC (l'ultima correzione della persona è verso `pc`): una query sola per torneo."""
+        """Chi lo staff ha corretto a PC: oggi iscritto come pc e con l'ultima correzione verso `pc` successiva all'ultima iscrizione (dopo un ritiro non conta più)."""
         righe = await self._pool.fetch(
-            "SELECT DISTINCT ON (user_id) user_id, a FROM tornei_piattaforme_storico WHERE torneo_id = $1 ORDER BY user_id, id DESC", torneo_id)
-        return {r["user_id"] for r in righe if r["a"] == "pc"}
+            "SELECT s.user_id FROM (SELECT DISTINCT ON (user_id) user_id, a, created_at FROM tornei_piattaforme_storico WHERE torneo_id = $1 "
+            "ORDER BY user_id, id DESC) s JOIN tornei_iscritti i ON i.torneo_id = $1 AND i.user_id = s.user_id "
+            "WHERE s.a = 'pc' AND i.piattaforma = 'pc' AND s.created_at >= i.created_at", torneo_id)
+        return {r["user_id"] for r in righe}
 
     async def salva_tipi_account(self, user_id: int, tipi: list[str]) -> None:
         await self._pool.execute(
@@ -132,7 +134,9 @@ class TorneiRepository:
             "AND COALESCE(t.fine_prevista, t.inizio_previsto + interval '12 hours') > $3 LIMIT 5", user_id, torneo_id, da, a)
 
     async def ritira(self, torneo_id: int, user_id: int) -> bool:
-        esito = await self._pool.execute("DELETE FROM tornei_iscritti WHERE torneo_id = $1 AND user_id = $2", torneo_id, user_id)
+        async with self._pool.acquire() as conn, conn.transaction():
+            esito = await conn.execute("DELETE FROM tornei_iscritti WHERE torneo_id = $1 AND user_id = $2", torneo_id, user_id)
+            await conn.execute("DELETE FROM tornei_ammissioni WHERE torneo_id = $1 AND user_id = $2", torneo_id, user_id)   # D201: l'esenzione non sopravvive al ritiro
         return esito.endswith(" 1")
 
     async def e_iscritto(self, torneo_id: int, user_id: int) -> bool:
@@ -185,7 +189,8 @@ class TorneiRepository:
         """Iscrive la persona e scrive lo storico (chi e quando) nello stesso momento. False se era già iscritta (lo storico non si riscrive)."""
         async with self._pool.acquire() as conn, conn.transaction():
             nuovo = await conn.execute("INSERT INTO tornei_iscritti (torneo_id, user_id, piattaforma) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING", torneo_id, user_id, piattaforma)
-            await conn.execute("INSERT INTO tornei_ammissioni (torneo_id, user_id, staff_id) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING", torneo_id, user_id, staff_id)
+            if nuovo.endswith(" 1"):   # lo storico solo per un'iscrizione nuova: chi era già iscritto non diventa «ammesso»
+                await conn.execute("INSERT INTO tornei_ammissioni (torneo_id, user_id, staff_id) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING", torneo_id, user_id, staff_id)
         return nuovo.endswith(" 1")
 
     async def ammessi_a_mano(self, torneo_id: int, limite: int = 500) -> dict[int, dict]:

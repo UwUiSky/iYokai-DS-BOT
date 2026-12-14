@@ -439,3 +439,9 @@
 - MEDIA plaus. aggiornamenti.py:152,181 installatore verificato in %TEMP% poi `runas` per percorso: scambiabile tra verifica e lancio.
 - BASSA plaus. avvio.c:121-126 AVVIO chiudi+apri azzera RiavvioRinvii (rinvio illimitato); `shutdown /a` annulla anche il forzato. pulizia.c:415 IyacDriverFerma con i fili Input/DMA ancora vivi. tornei_elevazione.py:72 `tasklist` nudo da elevati.
 - A posto: parsing PULIZIA/SESSIONE/DOMANDA/RIAVVIO rimanda, IyacPulPeH, IyacAinConvalida, IyacAiutanteConvalida, DRHD/IVHD, VT-d fault record, seriali dischi/USB/MAC come SHA, input senza tastiera, tetto 64 impronte coerente.
+## Giro 6 · tornei D201/D202 · CHIUSE da FX6-T (ramo fix/caccia6-tornei, Refs #179)
+- CHIUSA · iyokai_ac_servizio.entra_con_codice iscriveva sempre «pc» ignorando `piattaforme_ammesse`: ora usa `piattaforme_logica.scegli("pc", ammesse)` (rifiuta `ac_piattaforma_non_ammessa`) e passa la piattaforma ai controlli AC. test_ingresso_con_codice_rispetta_le_piattaforme_ammesse.
+- CHIUSA · tornei_repo.ammetti scriveva tornei_ammissioni anche con iscrizione già esistente: ora solo se l'iscrizione è nuova. test_ammissione_rifiutata_non_lascia_lo_storico.
+- CHIUSA · tornei_repo.ritira lasciava l'ammissione a mano e la correzione a PC: ritiro cancella la riga di ammissione (stessa transazione); `corretti_a_pc` conta solo chi è iscritto come pc con correzione successiva all'iscrizione. test_ritiro_toglie_l_ammissione_a_mano, test_correzione_a_pc_vale_solo_*.
+- CHIUSA · giro_consenso: l'ammesso a mano (o corretto a PC) usciva come compagno di squadra: ora escluso anche dall'uscita di squadra (manomissione invariata). test_il_compagno_di_chi_non_ha_accettato_non_esce_*.
+- CHIUSA · web_panel_tornei «ammetti» accettava qualunque ID: ora rifiuta chi non è membro (get_member/fetch_member), esito `ac_ammissione_non_membro` in 10 lingue. test_ammetti_dal_pannello_rifiuta_chi_non_e_nel_server.
