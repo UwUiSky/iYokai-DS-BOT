@@ -9349,7 +9349,7 @@
   "pw_tkdrive_scollega": "Google 드라이브 연결 해제",
   "pw_tkdrive_ok": "Google 드라이브를 연결했어요.",
   "pw_tkdrive_tolto": "Google 드라이브 연결을 해제했어요. 연결이 취소되고 삭제됐어요.",
-  "pw_tkdrive_err_spento": "Google 드라이브를 쓸 수 없어요. 봇의 .env 파일에 Google 키가 없어요",
+  "pw_tkdrive_err_spento": "Google 드라이브를 쓸 수 없어요. 봇의 .env 파일에 Google 키가 없어요 (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET)",
   "pw_tkdrive_err_senza_cifratura": "연결을 저장할 수 없어요. 봇에 토큰을 암호화할 키가 없어요. 봇 소유자에게 알려 주세요.",
   "pw_tkdrive_err_fallito": "Google 드라이브 연결에 실패했어요. 패널에서 다시 시도해 주세요.",
   "pw_tkdrive_err_annullato": "Google 드라이브 연결을 취소했어요.",
@@ -9807,5 +9807,10 @@
   "pw_nsfw_eta_v_gia": "이미 성인으로 인증되었습니다.",
   "pw_nsfw_eta_v_troppe": "오늘 시도 횟수가 너무 많습니다. 내일 다시 시도하세요.",
   "pw_nsfw_eta_v_errore": "인증 서비스가 응답하지 않습니다. 나중에 다시 시도하세요.",
-  "pw_nsfw_eta_v_spenta": "셀카 인증이 활성화되어 있지 않습니다."
+  "pw_nsfw_eta_v_spenta": "셀카 인증이 활성화되어 있지 않습니다.",
+  "voce_ev_nome_annunci": "곡 안내 방송",
+  "voce_annunci_serve_piano": "곡 안내 방송은 유료 플랜 서버만 끌 수 있습니다.",
+  "music_annuncio_non_saltabile": "안내 방송은 건너뛸 수 없습니다. 몇 초면 끝납니다. 유료 플랜 서버는 건너뛸 수 있습니다.",
+  "music_coda_annuncio_in_onda": "📢 안내 방송 중: {testo}",
+  "music_coda_annuncio_prossimo": "📢 1번 곡 앞 안내 방송: {testo}"
 }

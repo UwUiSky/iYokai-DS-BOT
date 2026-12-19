@@ -9349,7 +9349,7 @@
   "pw_tkdrive_scollega": "Desvincular Google Drive",
   "pw_tkdrive_ok": "Google Drive vinculado.",
   "pw_tkdrive_tolto": "Google Drive desvinculado: la vinculación se revocó y se borró.",
-  "pw_tkdrive_err_spento": "Google Drive no está disponible: al bot le faltan las claves de Google en el archivo .env",
+  "pw_tkdrive_err_spento": "Google Drive no está disponible: al bot le faltan las claves de Google en el archivo .env (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET)",
   "pw_tkdrive_err_senza_cifratura": "No puedo guardar la vinculación: el bot no tiene clave para cifrar el token. Avisa al propietario del bot.",
   "pw_tkdrive_err_fallito": "No se pudo vincular Google Drive. Inténtalo de nuevo desde el panel.",
   "pw_tkdrive_err_annullato": "Cancelaste la vinculación con Google Drive.",
@@ -9807,5 +9807,10 @@
   "pw_nsfw_eta_v_gia": "Ya estás verificado como mayor de edad.",
   "pw_nsfw_eta_v_troppe": "Demasiados intentos hoy. Inténtalo mañana.",
   "pw_nsfw_eta_v_errore": "El servicio de verificación no responde. Inténtalo más tarde.",
-  "pw_nsfw_eta_v_spenta": "La verificación con selfie no está activada."
+  "pw_nsfw_eta_v_spenta": "La verificación con selfie no está activada.",
+  "voce_ev_nome_annunci": "anuncios de las canciones",
+  "voce_annunci_serve_piano": "Solo los servidores con un plan de pago pueden desactivar los anuncios de las canciones.",
+  "music_annuncio_non_saltabile": "El anuncio no se puede saltar: dura unos segundos. Los servidores con un plan de pago pueden saltarlo.",
+  "music_coda_annuncio_in_onda": "📢 Anuncio en el aire: {testo}",
+  "music_coda_annuncio_prossimo": "📢 Anuncio antes de la canción 1: {testo}"
 }

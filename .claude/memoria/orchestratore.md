@@ -294,3 +294,4 @@ Dopo il bot: app utente (non ancora fatta), programma desktop .exe, poi il sito.
 - 14/12 pom.: giro 6 unito e pubblicato (WP2 04622b73, TK2 18d9ead8, VO3 27741c09 + traduzione Radio f1a7d5aa); test mirati verdi; #91 e #157 chiuse. Prossimo: caccia ai bug sulle aree del blocco, poi rapporto di prontezza per l'owner.
 - 14/12 sera: caccia giro 6 (5 confermati + 5 plausibili) tutti corretti e uniti (fix/caccia6-drive, fix/caccia6-tornei); 509 test mirati verdi. Prossimo: rapporto di prontezza per l'owner (PIANO_FINALE passo 4).
 - 14/12 sera: owner ha risposto al rapporto. D203-D205 scritte. Giro 7: VO4, AC7, L4; NS2 dopo. Suite completa in corso (wt-suite, parte 1/4). .env server mandato. Porta voto corretta 9780b511.
+- 14/12 sera: L4 unito 1f3a56bb (font immagini). Resta #180: ~190 motivi audit in italiano (giro L5 dopo). NS2 partito (wt-ns2, feat/eta-gratuita, DB iyokai_wns2).

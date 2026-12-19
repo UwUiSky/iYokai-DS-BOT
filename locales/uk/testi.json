@@ -9349,7 +9349,7 @@
   "pw_tkdrive_scollega": "Відключити Google Диск",
   "pw_tkdrive_ok": "Google Диск підключено.",
   "pw_tkdrive_tolto": "Google Диск відключено: підключення відкликано та видалено.",
-  "pw_tkdrive_err_spento": "Google Диск недоступний: у файлі .env бота немає ключів Google",
+  "pw_tkdrive_err_spento": "Google Диск недоступний: у файлі .env бота немає ключів Google (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET)",
   "pw_tkdrive_err_senza_cifratura": "Не можу зберегти підключення: у бота немає ключа для шифрування токена. Повідомте власника бота.",
   "pw_tkdrive_err_fallito": "Не вдалося підключити Google Диск. Спробуйте ще раз у панелі.",
   "pw_tkdrive_err_annullato": "Ви скасували підключення Google Диска.",
@@ -9807,5 +9807,10 @@
   "pw_nsfw_eta_v_gia": "Ви вже підтверджені як повнолітній.",
   "pw_nsfw_eta_v_troppe": "Сьогодні забагато спроб. Спробуйте завтра.",
   "pw_nsfw_eta_v_errore": "Сервіс перевірки не відповідає. Спробуйте пізніше.",
-  "pw_nsfw_eta_v_spenta": "Перевірка за селфі не увімкнена."
+  "pw_nsfw_eta_v_spenta": "Перевірка за селфі не увімкнена.",
+  "voce_ev_nome_annunci": "оголошення треків",
+  "voce_annunci_serve_piano": "Вимикати оголошення треків можуть лише сервери з платним тарифом.",
+  "music_annuncio_non_saltabile": "Оголошення не можна пропустити: воно триває кілька секунд. Сервери з платним тарифом можуть його пропустити.",
+  "music_coda_annuncio_in_onda": "📢 Оголошення в ефірі: {testo}",
+  "music_coda_annuncio_prossimo": "📢 Оголошення перед треком 1: {testo}"
 }

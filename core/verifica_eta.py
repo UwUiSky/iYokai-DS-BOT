@@ -92,6 +92,18 @@ class FornitoreVerificaEta(ABC):
         """Chiede al fornitore di cancellare la sessione dopo l'esito (facoltativo)."""
 
 
+async def leggi_con_tetto(flusso, tetto: int) -> bytes | None:
+    """Tutto il corpo di un flusso aiohttp, a pezzi (un solo `read(n)` dà solo i byte già arrivati). `None` oltre il tetto."""
+    pezzi: list[bytes] = []
+    letti = 0
+    async for pezzo in flusso.iter_any():
+        letti += len(pezzo)
+        if letti > tetto:
+            return None
+        pezzi.append(pezzo)
+    return b"".join(pezzi)
+
+
 def fornitore_attivo() -> FornitoreVerificaEta | None:
     """Il fornitore scelto in `.env`, `None` se la verifica è spenta o mancano le chiavi."""
     nome = config.NSFW_ETA_FORNITORE

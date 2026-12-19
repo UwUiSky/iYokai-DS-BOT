@@ -113,7 +113,9 @@ def registra_rotte(app: web.Application, *, pagina, errore, scrittura, chiave_ut
             return web.Response(status=429)
         if (request.content_length or 0) > ve.LUNGHEZZA_MASSIMA_CORPO:
             return web.Response(status=413)
-        corpo = await request.content.read(ve.LUNGHEZZA_MASSIMA_CORPO + 1)
+        corpo = await ve.leggi_con_tetto(request.content, ve.LUNGHEZZA_MASSIMA_CORPO)
+        if corpo is None:
+            return web.Response(status=413)
         try:
             stato = await asyncio.wait_for(
                 ve.chiudi_da_webhook(request.match_info["fornitore"], corpo, request.headers), timeout=20,

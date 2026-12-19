@@ -24,6 +24,53 @@ MAX_HISTORY_SHOWN = 10
 MAX_RISULTATI_CERCA = 10
 
 
+TIPO_ANNUNCIO_VOCE = "voce"      # «Ora in onda: …» detto da Yokai prima del brano (D203)
+TIPO_ANNUNCIO_SPONSOR = "sponsor"  # annunci di servizi e sponsor: stesso tipo di elemento, stesse regole (D203, non ancora in uso)
+CHIAVE_ANNUNCIO = "annuncio"
+CHIAVE_TESTO_ANNUNCIO = "annuncio_testo"
+MAX_TESTO_ANNUNCIO = 150
+
+
+def _extra(track, chiave: str):
+    extras = getattr(track, "extras", None)
+    if isinstance(extras, dict):
+        return extras.get(chiave)
+    return getattr(extras, chiave, None)
+
+
+def e_annuncio(track) -> bool:
+    """Vero se l'elemento è un annuncio (D203) e non un brano. Unico punto: conteggi, coda salvata, cronologia, salti."""
+    return bool(_extra(track, CHIAVE_ANNUNCIO))
+
+
+def tipo_annuncio(track) -> str | None:
+    valore = _extra(track, CHIAVE_ANNUNCIO)
+    return valore if isinstance(valore, str) and valore else None
+
+
+def testo_annuncio(track) -> str:
+    """Il testo da mostrare al posto del titolo del file (che è un nome tecnico)."""
+    valore = _extra(track, CHIAVE_TESTO_ANNUNCIO)
+    return truncate_title(valore, MAX_TESTO_ANNUNCIO) if isinstance(valore, str) else ""
+
+
+def segna_annuncio(track, testo: str, tipo: str = TIPO_ANNUNCIO_VOCE):
+    """Segna la traccia come annuncio (non come brano). Restituisce la stessa traccia."""
+    track.extras = {CHIAVE_ANNUNCIO: tipo, CHIAVE_TESTO_ANNUNCIO: testo}
+    return track
+
+
+def senza_annunci(tracce) -> list:
+    """Solo i brani: toglie gli annunci da una lista di tracce."""
+    return [t for t in tracce if not e_annuncio(t)]
+
+
+def corrente_reale(player):
+    """Il brano in corso, o None se in corso c'è un annuncio."""
+    corrente = getattr(player, "current", None)
+    return None if e_annuncio(corrente) else corrente
+
+
 def requester_of(track) -> int | None:
     """L'id di chi ha messo il brano in coda; None se non si sa (radio, vecchie code)."""
     extras = getattr(track, "extras", None)

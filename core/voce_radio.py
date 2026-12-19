@@ -109,13 +109,15 @@ class RadioVoce:
                 logger.warning("Clip della radio non preparato.", exc_info=True)
 
 
-async def voce_della_radio(guild_id: int, cartella: str, radice_nodo: str, lingua_server: str) -> RadioVoce | None:
-    """La voce della radio di questo server, o None: voce spenta, interruttore `radio` spento, motore spento,
-    nessuna cartella locale o lingua che il motore non sa dire (ripiego: inglese)."""
+async def voce_della_radio(
+    guild_id: int, cartella: str, radice_nodo: str, lingua_server: str, evento: str = "radio"
+) -> RadioVoce | None:
+    """La voce della radio di questo server, o None: voce spenta, interruttore (`radio`, o `annunci` per i player) spento,
+    motore spento, nessuna cartella locale o lingua che il motore non sa dire (ripiego: inglese)."""
     if not cartella or not radice_nodo or not servizio_voce().attivo:
         return None
     cfg = await ai_voce_repo.config(guild_id)
-    if not cfg.evento_acceso("radio"):
+    if not cfg.evento_acceso(evento):
         return None
     lingua = codice_lingua(lingua_server)
     if not servizio_voce().sa_fare(lingua):
@@ -123,3 +125,8 @@ async def voce_della_radio(guild_id: int, cartella: str, radice_nodo: str, lingu
         if not servizio_voce().sa_fare(lingua):
             return None
     return RadioVoce(lingua, tono_consentito(cfg.tono, False), Path(cartella), radice_nodo)
+
+
+async def voce_degli_annunci(guild_id: int, cartella: str, radice_nodo: str, lingua_server: str) -> RadioVoce | None:
+    """La voce degli annunci dei player musicali (D203): come la radio, con l'interruttore `annunci`."""
+    return await voce_della_radio(guild_id, cartella, radice_nodo, lingua_server, "annunci")

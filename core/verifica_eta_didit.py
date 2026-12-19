@@ -23,7 +23,7 @@ from typing import Any, Mapping
 import aiohttp
 
 from core.config import config
-from core.verifica_eta import ErroreVerificaEta, Esito, FornitoreVerificaEta, Risultato, SessioneAvviata
+from core.verifica_eta import ErroreVerificaEta, Esito, FornitoreVerificaEta, Risultato, SessioneAvviata, leggi_con_tetto
 
 BASE = "https://verification.didit.me"
 SCADENZA_SECONDI = 3600
@@ -90,9 +90,11 @@ class DiditFornitore(FornitoreVerificaEta):
                     metodo, f"{BASE}{percorso}", json=corpo, headers={"x-api-key": self._chiave, "Accept": "application/json"},
                     allow_redirects=False,
                 ) as risposta:
-                    testo = await risposta.content.read(MAX_RISPOSTA)
                     if risposta.status >= 300:
                         raise ErroreVerificaEta(f"risposta {risposta.status}")
+                    testo = await leggi_con_tetto(risposta.content, MAX_RISPOSTA)
+                    if testo is None:
+                        raise ErroreVerificaEta("risposta troppo grande")
         except (aiohttp.ClientError, asyncio.TimeoutError) as errore:
             raise ErroreVerificaEta(type(errore).__name__) from None
         if not testo:

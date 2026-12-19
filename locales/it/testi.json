@@ -9349,7 +9349,7 @@
   "pw_tkdrive_scollega": "Scollega Google Drive",
   "pw_tkdrive_ok": "Google Drive collegato.",
   "pw_tkdrive_tolto": "Google Drive scollegato: il collegamento è stato revocato e cancellato.",
-  "pw_tkdrive_err_spento": "Google Drive non è disponibile: al bot mancano le chiavi di Google nel file .env",
+  "pw_tkdrive_err_spento": "Google Drive non è disponibile: al bot mancano le chiavi di Google nel file .env (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET)",
   "pw_tkdrive_err_senza_cifratura": "Non posso salvare il collegamento: il bot non ha la chiave per cifrare il token. Avvisa il proprietario del bot.",
   "pw_tkdrive_err_fallito": "Collegamento a Google Drive non riuscito. Riprova dal pannello.",
   "pw_tkdrive_err_annullato": "Hai annullato il collegamento a Google Drive.",
@@ -9807,5 +9807,10 @@
   "pw_nsfw_eta_v_gia": "Sei già verificato come maggiorenne.",
   "pw_nsfw_eta_v_troppe": "Troppi tentativi oggi. Riprova domani.",
   "pw_nsfw_eta_v_errore": "Il servizio di verifica non risponde. Riprova più tardi.",
-  "pw_nsfw_eta_v_spenta": "La verifica con selfie non è attiva."
+  "pw_nsfw_eta_v_spenta": "La verifica con selfie non è attiva.",
+  "voce_ev_nome_annunci": "annunci dei brani",
+  "voce_annunci_serve_piano": "Solo i server con un piano a pagamento possono spegnere gli annunci dei brani.",
+  "music_annuncio_non_saltabile": "L'annuncio non si può saltare: dura pochi secondi. I server con un piano a pagamento possono saltarlo.",
+  "music_coda_annuncio_in_onda": "📢 Annuncio in onda: {testo}",
+  "music_coda_annuncio_prossimo": "📢 Annuncio prima del brano 1: {testo}"
 }

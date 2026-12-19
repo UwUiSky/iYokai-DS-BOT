@@ -9349,7 +9349,7 @@
   "pw_tkdrive_scollega": "Google ドライブの連携を解除",
   "pw_tkdrive_ok": "Google ドライブを連携しました。",
   "pw_tkdrive_tolto": "Google ドライブの連携を解除しました。連携は取り消され、削除されました。",
-  "pw_tkdrive_err_spento": "Google ドライブは利用できません。ボットの .env ファイルに Google のキーがありません",
+  "pw_tkdrive_err_spento": "Google ドライブは利用できません。ボットの .env ファイルに Google のキーがありません (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET)",
   "pw_tkdrive_err_senza_cifratura": "連携を保存できません。ボットにトークンを暗号化するキーがありません。ボットのオーナーに知らせてください。",
   "pw_tkdrive_err_fallito": "Google ドライブの連携に失敗しました。パネルからもう一度試してください。",
   "pw_tkdrive_err_annullato": "Google ドライブの連携をキャンセルしました。",
@@ -9807,5 +9807,10 @@
   "pw_nsfw_eta_v_gia": "すでに成人として確認済みです。",
   "pw_nsfw_eta_v_troppe": "今日の試行回数が多すぎます。明日またお試しください。",
   "pw_nsfw_eta_v_errore": "確認サービスが応答しません。後でもう一度お試しください。",
-  "pw_nsfw_eta_v_spenta": "自撮りによる確認は有効になっていません。"
+  "pw_nsfw_eta_v_spenta": "自撮りによる確認は有効になっていません。",
+  "voce_ev_nome_annunci": "曲のアナウンス",
+  "voce_annunci_serve_piano": "曲のアナウンスをオフにできるのは、有料プランのサーバーだけです。",
+  "music_annuncio_non_saltabile": "アナウンスはスキップできません。数秒で終わります。有料プランのサーバーはスキップできます。",
+  "music_coda_annuncio_in_onda": "📢 アナウンス中: {testo}",
+  "music_coda_annuncio_prossimo": "📢 1曲目の前のアナウンス: {testo}"
 }

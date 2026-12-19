@@ -9349,7 +9349,7 @@
   "pw_tkdrive_scollega": "Google Drive trennen",
   "pw_tkdrive_ok": "Google Drive verknüpft.",
   "pw_tkdrive_tolto": "Google Drive getrennt: die Verknüpfung wurde widerrufen und gelöscht.",
-  "pw_tkdrive_err_spento": "Google Drive ist nicht verfügbar: Dem Bot fehlen die Google-Schlüssel in der .env-Datei",
+  "pw_tkdrive_err_spento": "Google Drive ist nicht verfügbar: Dem Bot fehlen die Google-Schlüssel in der .env-Datei (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET)",
   "pw_tkdrive_err_senza_cifratura": "Ich kann die Verknüpfung nicht speichern: Der Bot hat keinen Schlüssel zum Verschlüsseln des Tokens. Sag es dem Besitzer des Bots.",
   "pw_tkdrive_err_fallito": "Die Verknüpfung mit Google Drive ist fehlgeschlagen. Versuche es im Panel erneut.",
   "pw_tkdrive_err_annullato": "Du hast die Verknüpfung mit Google Drive abgebrochen.",
@@ -9807,5 +9807,10 @@
   "pw_nsfw_eta_v_gia": "Du bist bereits als volljährig bestätigt.",
   "pw_nsfw_eta_v_troppe": "Heute zu viele Versuche. Versuche es morgen wieder.",
   "pw_nsfw_eta_v_errore": "Der Prüfdienst antwortet nicht. Versuche es später erneut.",
-  "pw_nsfw_eta_v_spenta": "Die Selfie-Prüfung ist nicht aktiviert."
+  "pw_nsfw_eta_v_spenta": "Die Selfie-Prüfung ist nicht aktiviert.",
+  "voce_ev_nome_annunci": "Titelansagen",
+  "voce_annunci_serve_piano": "Nur Server mit einem bezahlten Plan können die Titelansagen ausschalten.",
+  "music_annuncio_non_saltabile": "Die Ansage lässt sich nicht überspringen: Sie dauert nur wenige Sekunden. Server mit einem bezahlten Plan können sie überspringen.",
+  "music_coda_annuncio_in_onda": "📢 Ansage läuft: {testo}",
+  "music_coda_annuncio_prossimo": "📢 Ansage vor Titel 1: {testo}"
 }

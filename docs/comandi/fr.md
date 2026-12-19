@@ -2,7 +2,7 @@
 
 Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbre réel des commandes. Les noms et les descriptions sont ceux que Discord affiche avec le client dans cette langue. Ne pas modifier à la main : le régénérer après chaque changement des commandes.
 
-**Total : 1239 commandes dans 63 groupes.**
+**Total : 1244 commandes dans 63 groupes.**
 
 ## admin-ia
 
@@ -648,12 +648,14 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 
 ## admin-tournoi
 
+- **`/admin-tournoi admettre`** — Inscrire à la main un retardataire après la clôture des inscriptions.
 - **`/admin-tournoi classement`** — Publie le classement en direct dans ce salon (mis à jour à chaque résultat).
 - **`/admin-tournoi code`** — Génère le code du tournoi à donner aux joueurs au briefing.
 - **`/admin-tournoi créer`** — Crée un tournoi (brouillon jusqu’à son ouverture).
 - **`/admin-tournoi document`** — Définit CLUF, contrats, confidentialité ou règlement de ce tournoi.
 - **`/admin-tournoi espace`** — L'espace S3 du serveur pour les enregistrements : configurer, statut ou retirer.
 - **`/admin-tournoi fermer`** — Ferme le tournoi.
+- **`/admin-tournoi inscrits`** — Qui est inscrit et si l'anticheat est prêt.
 - **`/admin-tournoi liste`** — Tous les tournois du serveur.
 - **`/admin-tournoi match créer`** — Crée un match avec les joueurs attendus.
 - **`/admin-tournoi match demarrer`** — Démarre le match : seulement si tous ont consenti.
@@ -664,6 +666,9 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 - **`/admin-tournoi match visionner`** — Liens temporaires (15 minutes) vers les morceaux envoyés par un joueur.
 - **`/admin-tournoi ouvrir`** — Ouvre le tournoi : les joueurs peuvent s’inscrire.
 - **`/admin-tournoi paramètres`** — Règle du micro et jours de révision des enregistrements.
+- **`/admin-tournoi plateforme`** — Corrige la plateforme d'une personne inscrite au tournoi.
+- **`/admin-tournoi plateformes`** — Choisit les plateformes du tournoi.
+- **`/admin-tournoi règle`** — Écrit la règle de contrôle de l'équipe pour qui joue sans anti-triche.
 - **`/admin-tournoi variante ajouter-un`** — Ajoute une variante du programme valable pour le tournoi.
 - **`/admin-tournoi variante liste`** — Les variantes du programme valables pour le tournoi.
 - **`/admin-tournoi variante retirer-un`** — Retire une variante du programme du tournoi.

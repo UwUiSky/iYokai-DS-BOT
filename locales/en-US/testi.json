@@ -9349,7 +9349,7 @@
   "pw_tkdrive_scollega": "Unlink Google Drive",
   "pw_tkdrive_ok": "Google Drive linked.",
   "pw_tkdrive_tolto": "Google Drive unlinked: the link was revoked and deleted.",
-  "pw_tkdrive_err_spento": "Google Drive is not available: the bot has no Google keys in its .env file",
+  "pw_tkdrive_err_spento": "Google Drive is not available: the bot has no Google keys in its .env file (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET)",
   "pw_tkdrive_err_senza_cifratura": "I cannot save the link: the bot has no key to encrypt the token. Tell the bot owner.",
   "pw_tkdrive_err_fallito": "Linking Google Drive failed. Try again from the panel.",
   "pw_tkdrive_err_annullato": "You cancelled the Google Drive link.",
@@ -9807,5 +9807,10 @@
   "pw_nsfw_eta_v_gia": "You are already verified as an adult.",
   "pw_nsfw_eta_v_troppe": "Too many attempts today. Try again tomorrow.",
   "pw_nsfw_eta_v_errore": "The verification service is not responding. Try again later.",
-  "pw_nsfw_eta_v_spenta": "Selfie verification is not enabled."
+  "pw_nsfw_eta_v_spenta": "Selfie verification is not enabled.",
+  "voce_ev_nome_annunci": "track announcements",
+  "voce_annunci_serve_piano": "Only servers with a paid plan can turn off track announcements.",
+  "music_annuncio_non_saltabile": "The announcement can't be skipped: it lasts a few seconds. Servers with a paid plan can skip it.",
+  "music_coda_annuncio_in_onda": "📢 Announcement on air: {testo}",
+  "music_coda_annuncio_prossimo": "📢 Announcement before track 1: {testo}"
 }
