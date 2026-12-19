@@ -49,6 +49,7 @@ _VOCI: dict[str, tuple[str, ...]] = {
         "GET /join/{nome}", "GET /join/{nome}/accedi", "GET /join/{nome}/colori.css", "GET /verifica/{token}",
         "POST /verifica/{token}", "GET /clip/{codice}", "GET /scarica/{percorso}",
         "GET /nsfw-eta",  # senza accesso la pagina manda a /accedi e poi torna qui
+        "POST /api/nsfw-eta/webhook/{fornitore}",  # D204: niente cookie, lo autentica la firma del fornitore
 
     ),
     SESSIONE: (
@@ -56,7 +57,7 @@ _VOCI: dict[str, tuple[str, ...]] = {
         "GET /istantanea/{segreto}", "POST /join/{nome}/avvia", "GET /ruoli-collegati", "POST /ruoli-collegati/avvia",
         "POST /ruoli-collegati/verifica/avvia", "POST /ruoli-collegati/verifica/scollega",
         "POST /ruoli-collegati/connessioni/avvia", "POST /ruoli-collegati/connessioni/dimentica",
-        "POST /clip/{codice}/rimuovi", "POST /nsfw-eta", "GET /hub", "POST /hub/preferiti", "POST /hub/canale", "GET /hub/guarda/{piattaforma}/{canale}", "GET /hub/griglia",
+        "POST /clip/{codice}/rimuovi", "POST /nsfw-eta", "POST /nsfw-eta/verifica", "GET /nsfw-eta/ritorno", "GET /hub", "POST /hub/preferiti", "POST /hub/canale", "GET /hub/guarda/{piattaforma}/{canale}", "GET /hub/griglia",
         "GET /ruoli-collegati/twitch", "GET /ruoli-collegati/discord", "POST /ruoli-collegati/scollega",
         "GET /ticket/drive/callback",  # il ritorno da Google: ricontrolla l'admin del server dallo stato
         "GET /premium", "POST /premium/patreon/collega", "POST /premium/patreon/scollega", "POST /premium/patreon/sposta",

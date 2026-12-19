@@ -18,6 +18,7 @@ from core import nsfw_servizio as servizio
 from core.command_access import AccessoNegato
 from core.nsfw_bot import NsfwBot
 from core.repositories.nsfw_eta_repo import NsfwEtaRepository
+from core.repositories.nsfw_eta_verifica_repo import NsfwEtaVerificaRepository
 from core.repositories.nsfw_repo import NsfwRepository
 from tests.support.discord_fakes import fake_interaction
 
@@ -31,6 +32,7 @@ OGGI = datetime(2026, 12, 12, tzinfo=timezone.utc)
 async def dich(clean_db, monkeypatch):
     r = NsfwEtaRepository(pool_provider=lambda: clean_db)
     monkeypatch.setattr(eta, "nsfw_eta_repo", r)
+    monkeypatch.setattr(eta, "nsfw_eta_verifica_repo", NsfwEtaVerificaRepository(pool_provider=lambda: clean_db))
     monkeypatch.setattr(eta, "config", SimpleNamespace(OWNER_ID=5, WEB_PANEL_PUBLIC_URL="https://p.test"))
     return r
 

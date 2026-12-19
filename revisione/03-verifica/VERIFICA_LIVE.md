@@ -2156,6 +2156,24 @@ ai minori, due account di prova (uno che dichiara di essere maggiorenne, uno min
   impostata da un account senza dichiarazione non pubblica e sparisce dopo 5 giri.
 - [ ] `NS1` dati — `/miei-dati`: «Scarica» contiene `nsfw_eta` con la data. Dopo la cancellazione dei dati di un account
   bloccato resta solo la riga di blocco, senza data; di un account maggiorenne non resta nulla.
+## Verifica dell'età con selfie — giro NS2 (#94, D204)
+
+Serve: l'account Didit con un workflow di verifica (selfie con liveness e stima dell'età, soglia 18) e il webhook
+`<WEB_PANEL_PUBLIC_URL>/api/nsfw-eta/webhook/didit` registrato nella console; in `.env` `NSFW_ETA_FORNITORE=didit`,
+`DIDIT_API_KEY`, `DIDIT_WORKFLOW_ID`, `DIDIT_WEBHOOK_SECRET`. Due account di prova (un adulto, uno minorenne o un volto che
+la stima dà sotto i 18). Prima di accendere: leggere l'informativa di Didit (nessun addestramento sui dati, durata della
+conservazione) e impostare nella console la conservazione più corta.
+
+- [ ] `NS2` spenta — senza `NSFW_ETA_FORNITORE` (o senza una chiave) la pagina `/nsfw-eta` non ha il riquadro «Verifica con selfie» e vale la sola dichiarazione.
+- [ ] `NS2` avvio — con la verifica accesa il riquadro compare; «Verifica con un selfie» porta alla pagina di Didit (indirizzo `*.didit.me`, il browser non blocca il passaggio). Dopo il selfie Didit riporta a `/nsfw-eta/ritorno` e la pagina dice «Verifica completata».
+- [ ] `NS2` webhook — nel registro del bot, subito dopo il selfie, il webhook arriva con 200 (non 401). Dalla console Didit «reinvia» il webhook: 200 e nessun cambio. Un webhook con la firma sbagliata (curl) dà 401.
+- [ ] `NS2` forma della decisione — controllare con una sessione vera che `GET /v3/session/{id}/decision/` metta l'età stimata in `liveness_checks[].age_estimation` (o `id_verifications[].age`). Se il campo ha un altro nome «Approved» senza età dà «non conclusa» (mai maggiorenne): serve correggere `eta_dalla_decisione` in `core/verifica_eta_didit.py`.
+- [ ] `NS2` adulto — account senza data dichiarata che si verifica come adulto: `/nsfw cerca` funziona nel canale vietato ai minori senza altra data. `/miei-dati` «Scarica» ha la riga `nsfw_eta_verifica` (esito, età stimata, fornitore, data) e nessuna immagine.
+- [ ] `NS2` minorenne — l'account che la stima dà sotto i 18: «Risulti minorenne», `/nsfw cerca` risponde «non può usare il bot NSFW», la pagina non offre più il riquadro. L'owner con `/owner nsfw` azione Sblocca e motivo lo rimette in condizione di dichiarare.
+- [ ] `NS2` selfie — in Didit (console) la sessione è stata cancellata dopo l'esito (`DELETE /v3/session/{id}/delete/`, se il percorso è diverso nel log compare «sessione non cancellata»); nei log e sul disco del bot non c'è nessuna immagine.
+- [ ] `NS2` richiesta — con `NSFW_ETA_VERIFICA_RICHIESTA=1` un account con la sola data dichiarata riceve di nuovo il link alla pagina; dopo la verifica il bot funziona.
+- [ ] `NS2` limiti — il quarto avvio in un giorno dice «Troppi tentativi»; un link di ritorno copiato da un altro account dice «scaduto o non è tuo».
+
 - [ ] `PR1` livello — `/owner premium piano azione:livello chiave:ai_voce livello:premium`: risponde «Vale subito»; senza riavvio
   compare `/premium` e `/ai parla` da un account senza Premium risponde con il rifiuto. Con `livello:gratuito` `/premium` sparisce.
 - [ ] `PR1` completamenti — con `ai_voce` Premium, da un account senza Premium le scelte di `/ai parla` si vedono; il rifiuto arriva solo al lancio.

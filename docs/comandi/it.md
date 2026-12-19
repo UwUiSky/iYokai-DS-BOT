@@ -2,7 +2,7 @@
 
 File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero dei comandi. Nomi e descrizioni sono quelli che Discord mostra con il client in questa lingua. Non si modifica a mano: si rigenera dopo ogni modifica ai comandi.
 
-**Totale: 1239 comandi in 63 gruppi.**
+**Totale: 1244 comandi in 63 gruppi.**
 
 ## admin-ai
 
@@ -648,6 +648,7 @@ File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero d
 
 ## admin-torneo
 
+- **`/admin-torneo ammetti`** — Iscrive a mano un ritardatario dopo la chiusura delle iscrizioni.
 - **`/admin-torneo apri`** — Apre il torneo: i giocatori possono iscriversi.
 - **`/admin-torneo chiudi`** — Chiude il torneo.
 - **`/admin-torneo classifica`** — Pubblica la classifica dal vivo in questo canale.
@@ -656,6 +657,7 @@ File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero d
 - **`/admin-torneo documento`** — Imposta EULA, contratti, privacy o regolamento di questo torneo.
 - **`/admin-torneo elenco`** — Tutti i tornei del server.
 - **`/admin-torneo impostazioni`** — Regola del microfono e giorni di revisione delle registrazioni.
+- **`/admin-torneo iscritti`** — Chi è iscritto al torneo e se l'anticheat è pronto.
 - **`/admin-torneo match crea`** — Crea un match con i giocatori attesi.
 - **`/admin-torneo match decidi`** — Decidi un risultato (con il motivo scritto).
 - **`/admin-torneo match fine`** — Chiude il match: iYokai AC si ferma.
@@ -663,6 +665,9 @@ File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero d
 - **`/admin-torneo match inizia`** — Inizia il match: parte solo se tutti hanno dato il consenso.
 - **`/admin-torneo match verdetti`** — I verdetti di un match (prima i sospetti).
 - **`/admin-torneo match visione`** — Link a tempo (15 minuti) ai pezzi caricati da un giocatore.
+- **`/admin-torneo piattaforma`** — Corregge la piattaforma di una persona iscritta al torneo.
+- **`/admin-torneo piattaforme`** — Sceglie da quali piattaforme si può giocare il torneo.
+- **`/admin-torneo regola`** — Scrive la regola dei controlli dello staff per chi gioca senza anticheat.
 - **`/admin-torneo spazio`** — Lo spazio S3 del server per le registrazioni: imposta, stato o togli.
 - **`/admin-torneo staff`** — Imposta il canale dello staff del torneo per gli avvisi anti-cheat.
 - **`/admin-torneo variante aggiungi`** — Aggiunge una variante del programma valida per il torneo.

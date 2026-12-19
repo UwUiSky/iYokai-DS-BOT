@@ -13,6 +13,7 @@ import pytest
 
 from core import nsfw_eta as eta
 from core.repositories.nsfw_eta_repo import NsfwEtaRepository
+from core.repositories.nsfw_eta_verifica_repo import NsfwEtaVerificaRepository
 
 
 OGGI = datetime(2026, 12, 12, 10, 0, tzinfo=timezone.utc)
@@ -24,6 +25,7 @@ UTENTE = 111
 async def repo(clean_db, monkeypatch):
     r = NsfwEtaRepository(pool_provider=lambda: clean_db)
     monkeypatch.setattr(eta, "nsfw_eta_repo", r)
+    monkeypatch.setattr(eta, "nsfw_eta_verifica_repo", NsfwEtaVerificaRepository(pool_provider=lambda: clean_db))
     monkeypatch.setattr(eta, "config", SimpleNamespace(OWNER_ID=STAFF, WEB_PANEL_PUBLIC_URL="https://p.test/"))
     return r
 

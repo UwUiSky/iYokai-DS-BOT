@@ -1443,6 +1443,15 @@ REGISTRO: tuple[TabellaDati, ...] = (
        colonne_utente=("user_id",), colonne_attore=("staff_id",), utente="cancella", esporta=True,
        conserva_utente_se="EXISTS (SELECT 1 FROM nsfw_eta e WHERE e.user_id = nsfw_eta_registro.user_id AND e.bloccato)",
        nota="resta solo per chi ha ancora il blocco da minorenne"),
+    _t("nsfw_eta_verifica", "Esito della verifica dell'età con selfie per il bot NSFW (D204): maggiorenne sì/no, età stimata, fornitore e data. Il selfie non si conserva",
+       colonne_utente=("user_id",), utente="cancella", conserva_utente_se="esito = 'minorenne'", esporta=True,
+       anonimizza_json=(
+           "UPDATE nsfw_eta_verifica SET eta_stimata = NULL, verificata_il = date_trunc('month', verificata_il) WHERE user_id = $1 AND esito = 'minorenne'",
+       ),
+       nota="alla cancellazione resta solo l'esito «minorenne» (motivo legale), senza età stimata"),
+    _t("nsfw_eta_sessioni", "Sessioni di verifica dell'età con selfie, monouso e di un'ora (D204): id della sessione presso il fornitore e impronta dello stato",
+       colonne_utente=("user_id",), utente="cancella", esporta=False,
+       nota="nessun selfie e nessun dato del documento: solo il collegamento tra la persona e la sessione del fornitore"),
 )
 # fmt: on
 
