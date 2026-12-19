@@ -3,6 +3,13 @@
 ## Aggiornata
 06/12/2026 · ramo `feat/auto-installazione` (blocco AU, #108): vedi sotto. Prima: 30/11/2026 · ramo `feat/prefissi` · più prefissi per server (#167). Prima, 24/11: `feat/riordino` · riordino dei comandi per famiglie e 10 comandi diretti (D137, #122). Prima: r1infra, r1premium.
 
+## Scheda L5 (motivi del registro di Discord, #180, D176) — 14/12/2026, ramo fix/motivi-registro, DB iyokai_wl5
+Strumenti in scratchpad (trasforma.py, applica.py): se mancano, rifare a mano con `motivo_registro(origine, "reg_<file>_<testo>", **valori)` + chiavi in 10 lingue (it, en-US, altre = inglese).
+- Helper: `motivi_salvati.motivo_registro` (lingua dati del server, tetto 512). Cricchetto: tests/test_cricchetto_motivi_registro.py (zero eccezioni; rosso finche restano `reason=` fissi).
+- Gruppo 1 moderazione FATTO (cogs/moderation, moderation_shadowban, rete_protezione, desktop_staff).
+- Da fare, nell'ordine: sicurezza (override anti_nuke:1410=after, spam_trap:1017=guild), ticket, voice_temp, utility, leveling/fun/logging/automod, resto di core/, poi motivi non letterali (motivo_audit in ruoli_strumenti, automod_azioni, backup_pulizia_logic) e quelli gia inglesi (spam_trap).
+- Test: lanciare in primo piano a blocchi da 5-6 file (la macchina e lenta: ~6 minuti a blocco).
+
 ## Scheda L4 (lingue, controllo finale, #180) — 14/12/2026, ramo fix/lingue-residui, DB iyokai_wl4
 Previsione: 1 correzione (le altre voci verificate nel codice, gia fatte). Smoke da fare.
 - Verificate fatte: storie dungeon (17 chiavi x 10 lingue), mostri boss (48 chiavi x 10), `dati_*`, Noto, nomi gioco/moduli, istruzioni AI inglese (test_ai_istruzioni_inglese), barzellette it/en.

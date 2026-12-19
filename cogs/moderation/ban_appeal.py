@@ -50,6 +50,7 @@ from core.ui_base import BaseModal, BaseView
 from core.repositories.moderation_repo import moderation_repo
 from cogs.moderation._tempban_modes import cancella_invito_per_codice
 from cogs.moderation._shared import MODULE_ACTIONS, ensure_module_enabled, post_to_mod_log, truncate_text
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.moderation.ban_appeal")
 
@@ -302,7 +303,7 @@ async def _accetta(
     if caso.action_type == CASO_TIMEOUT:
         return await _accetta_timeout(guild, appello, caso, moderatore_id, moderatore, lingua, lingua_dm)
     try:
-        await guild.unban(discord.Object(id=uid), reason=f"Appello #{appello['id']} accettato")
+        await guild.unban(discord.Object(id=uid), reason=await motivo_registro(guild, "reg_ban_appeal_appello_accettato", valore=appello['id']))
     except discord.NotFound:
         pass
     except discord.HTTPException:
@@ -313,7 +314,7 @@ async def _accetta(
     stato_tempban = await moderation_repo.get_tempban_state(guild.id, uid)
     if stato_tempban is not None:
         await moderation_repo.mark_tempban_state_expired(guild.id, uid)
-        await cancella_invito_per_codice(client, stato_tempban["invito_codice"])
+        await cancella_invito_per_codice(client, stato_tempban["invito_codice"], guild.id)
     return None, None
 
 
@@ -328,7 +329,7 @@ async def _accetta_timeout(
             return t("banappeal_ruolo_alto", lingua), None
     if membro is not None and membro.is_timed_out():
         try:
-            await membro.timeout(None, reason=f"Appello #{appello['id']} accettato"[:512])
+            await membro.timeout(None, reason=await motivo_registro(guild, "reg_ban_appeal_appello_accettato", valore=appello['id']))
         except discord.HTTPException:
             return t("banappeal_timeout_fallito", lingua), None
     await moderation_repo.revoke_case(guild.id, caso.case_number, moderatore_id)

@@ -19,6 +19,7 @@ import discord
 from core.moderation_quarantena import ruoli_da_salvare
 from core.repositories.moderation_repo import moderation_repo
 from core.security_quarantine import _blocco
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.moderation.shadowban")
 
@@ -104,14 +105,14 @@ async def prepara(
         try:
             ruolo = guild.get_role(cfg["ruolo_id"]) if cfg["ruolo_id"] else None
             if ruolo is None:
-                ruolo = await guild.create_role(name=NOME_RUOLO, reason="Shadowban: ruolo creato da iYokai")
+                ruolo = await guild.create_role(name=NOME_RUOLO, reason=await motivo_registro(guild, "reg_moderation_shadowban_shadowban_ruolo_creato_da_iyokai"))
             scelto_testo = testo or _canale_valido(guild, cfg["canale_testo_id"], (discord.TextChannel,))
             scelto_vocale = vocale or _canale_valido(
                 guild, cfg["canale_vocale_id"], (discord.VoiceChannel, discord.StageChannel)
             )
             if scelto_testo is None:
                 scelto_testo = await guild.create_text_channel(
-                    NOME_CANALE_TESTO, reason="Shadowban: canale dedicato",
+                    NOME_CANALE_TESTO, reason=await motivo_registro(guild, "reg_moderation_shadowban_shadowban_canale_dedicato"),
                     overwrites={
                         guild.default_role: discord.PermissionOverwrite(view_channel=False),
                         ruolo: _permessi_ruolo_testo(),
@@ -122,7 +123,7 @@ async def prepara(
                 await _imposta_canale_dedicato(scelto_testo, ruolo, True)
             if scelto_vocale is None:
                 scelto_vocale = await guild.create_voice_channel(
-                    NOME_CANALE_VOCALE, reason="Shadowban: canale dedicato",
+                    NOME_CANALE_VOCALE, reason=await motivo_registro(guild, "reg_moderation_shadowban_shadowban_canale_dedicato"),
                     overwrites={
                         guild.default_role: discord.PermissionOverwrite(view_channel=False),
                         ruolo: _permessi_ruolo_vocale(),
@@ -149,7 +150,7 @@ def _ha_blocco(canale, ruolo: discord.Role) -> bool:
 
 async def _blocca_canale(canale, ruolo: discord.Role) -> bool:
     try:
-        await canale.set_permissions(ruolo, view_channel=False, reason="Shadowban: blocco della vista")
+        await canale.set_permissions(ruolo, view_channel=False, reason=await motivo_registro(canale, "reg_moderation_shadowban_shadowban_blocco_della_vista"))
     except discord.HTTPException:
         logger.warning("Shadowban: blocco non messo sul canale %s (server %s).", canale.id, canale.guild.id)
         return False
@@ -179,7 +180,7 @@ async def _sposta_nel_vocale(member: discord.Member, prep: Preparazione) -> None
     if getattr(getattr(member, "voice", None), "channel", None) is None:
         return
     try:
-        await member.move_to(prep.canale_vocale, reason="Shadowban")
+        await member.move_to(prep.canale_vocale, reason=await motivo_registro(member, "reg_moderation_shadowban_shadowban"))
     except discord.HTTPException:
         logger.warning("Shadowban: spostamento in vocale non riuscito per %s.", member.id)
 

@@ -66,6 +66,7 @@ from cogs.moderation._shared import (
     post_to_mod_log,
 )
 from cogs.moderation._tempban_modes import info_ruoli, ruoli_da_riprendere, trova_membro
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.moderation.softban_mute")
 
@@ -106,7 +107,7 @@ async def _apply_mute_overwrite(channel: discord.abc.GuildChannel, role: discord
         **{name: False for name in MUTE_OVERWRITE if getattr(overwrite, name) is None}
     )
     try:
-        await channel.set_permissions(role, overwrite=overwrite, reason="Setup ruolo mute")
+        await channel.set_permissions(role, overwrite=overwrite, reason=await motivo_registro(channel, "reg_softban_mute_setup_ruolo_mute"))
     except discord.HTTPException:
         logger.warning(
             "Impossibile impostare il blocco mute sul canale %s (server %s).",
@@ -196,7 +197,7 @@ async def _get_or_create_mute_role(guild: discord.Guild) -> discord.Role | None:
 
     try:
         role = await guild.create_role(
-            name="Muted", reason="Ruolo mute creato automaticamente da iYokai"
+            name="Muted", reason=await motivo_registro(guild, "reg_softban_mute_ruolo_mute_creato_automaticamente_da")
         )
     except discord.HTTPException:
         return None
@@ -312,7 +313,7 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
         sbloccato = True
         try:
             await interaction.guild.unban(
-                discord.Object(id=member.id), reason="Softban: sblocco automatico"
+                discord.Object(id=member.id), reason=await motivo_registro(interaction.guild, "reg_softban_mute_softban_sblocco_automatico")
             )
         except discord.HTTPException:
             sbloccato = False
@@ -419,7 +420,7 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
         if ruolo is None:
             return
         try:
-            await member.add_roles(ruolo, reason="Mute ancora in corso")
+            await member.add_roles(ruolo, reason=await motivo_registro(member, "reg_softban_mute_mute_ancora_in_corso"))
         except discord.HTTPException:
             logger.warning("Rientro: ruolo mute non rimesso a %s (server %s).", member.id, member.guild.id)
 
@@ -511,7 +512,7 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
         except discord.HTTPException:
             if ruoli_ora:  # a metà: si rimette quello che si è già tolto
                 try:
-                    await member.add_roles(*ruoli_da_riprendere(guild, ruoli_ora), reason="Hardmute fallito")
+                    await member.add_roles(*ruoli_da_riprendere(guild, ruoli_ora), reason=await motivo_registro(guild, "reg_softban_mute_hardmute_fallito"))
                 except discord.HTTPException:
                     logger.warning("Hardmute fallito a metà per %s (server %s).", member.id, guild.id)
             if precedente is None:

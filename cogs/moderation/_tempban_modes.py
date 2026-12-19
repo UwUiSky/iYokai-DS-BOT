@@ -33,6 +33,7 @@ from core.tempban_logic import (
     RuoloInfo,
     ruoli_da_ridare,
 )
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.moderation.tempban_modes")
 
@@ -74,7 +75,7 @@ async def crea_invito(guild: discord.Guild) -> discord.Invite | None:
                 max_age=INVITO_MAX_ETA,
                 max_uses=INVITO_MAX_USI,
                 unique=True,
-                reason="Invito di rientro dopo il ban temporaneo",
+                reason=await motivo_registro(guild, "reg_tempban_modes_invito_di_rientro_dopo_il"),
             )
         except discord.HTTPException:
             continue
@@ -85,7 +86,7 @@ async def cancella_invito(invito: discord.Invite | None) -> None:
     if invito is None:
         return
     try:
-        await invito.delete(reason="Ban temporaneo non riuscito")
+        await invito.delete(reason=await motivo_registro(invito, "reg_tempban_modes_ban_temporaneo_non_riuscito"))
     except discord.HTTPException:
         pass
 
@@ -104,7 +105,7 @@ async def _nega_su_canale(canale: discord.abc.GuildChannel, ruolo: discord.Role)
     if not _nega_vista(ow):
         return True
     try:
-        await canale.set_permissions(ruolo, overwrite=ow, reason="Isolamento: canale nascosto")
+        await canale.set_permissions(ruolo, overwrite=ow, reason=await motivo_registro(canale, "reg_tempban_modes_isolamento_canale_nascosto"))
     except discord.HTTPException:
         logger.warning("Isolamento: canale %s non nascosto (server %s).", canale.id, canale.guild.id)
         return False
@@ -127,7 +128,7 @@ async def prepara_isolamento(
     try:
         if ruolo is None:
             ruolo = await guild.create_role(
-                name="Isolamento", reason="Ruolo del ban in isolamento"
+                name="Isolamento", reason=await motivo_registro(guild, "reg_tempban_modes_ruolo_del_ban_in_isolamento")
             )
             await db.set_guild_setting(guild.id, SETTING_ISOLAMENTO_RUOLO, ruolo.id)
         if canale is None:
@@ -140,7 +141,7 @@ async def prepara_isolamento(
                     ),
                     guild.me: discord.PermissionOverwrite(view_channel=True, send_messages=True),
                 },
-                reason="Canale del ban in isolamento",
+                reason=await motivo_registro(guild, "reg_tempban_modes_canale_del_ban_in_isolamento"),
             )
             await db.set_guild_setting(guild.id, SETTING_ISOLAMENTO_CANALE, canale.id)
     except discord.HTTPException:
@@ -204,12 +205,12 @@ async def ripristina_stato(guild_id: int, user_id: int, precedente: dict | None)
         await moderation_repo.mark_tempban_state_expired(guild_id, user_id)
 
 
-async def cancella_invito_per_codice(client: discord.Client | None, codice: str | None) -> None:
+async def cancella_invito_per_codice(client: discord.Client | None, codice: str | None, guild_id: int | None = None) -> None:
     """Toglie l'invito di rientro quando lo stato sparisce senza che l'utente rientri."""
     if not codice or client is None:
         return
     try:
-        await client.delete_invite(codice, reason="Invito di rientro non più necessario")
+        await client.delete_invite(codice, reason=await motivo_registro(guild_id, "reg_tempban_modes_invito_di_rientro_non_piu"))
     except discord.HTTPException:
         pass
 

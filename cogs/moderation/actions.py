@@ -102,6 +102,7 @@ from core.permissions import can_moderate
 from core import moderazione_canali_logic
 from core.ui_base import BaseView
 from cogs.security.global_ban import revoca_ban_propagati
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.moderation.actions")
 
@@ -279,7 +280,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
         if stato is None:
             return
         await moderation_repo.delete_tempban_state(guild.id, user_id)
-        await tempban_modes.cancella_invito_per_codice(self.bot, stato["invito_codice"])
+        await tempban_modes.cancella_invito_per_codice(self.bot, stato["invito_codice"], guild.id)
         if stato["case_number"] is not None:
             await moderation_repo.revoke_case(guild.id, stato["case_number"], moderatore_id)
 
@@ -301,7 +302,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
         # Tempban con rientro sbannato a mano: al ritorno riprende i ruoli.
         if stato is not None:
             await moderation_repo.mark_tempban_state_expired(guild_id, uid)
-            await tempban_modes.cancella_invito_per_codice(client, stato["invito_codice"])
+            await tempban_modes.cancella_invito_per_codice(client, stato["invito_codice"], guild_id)
         await moderation_repo.close_open_appeals(guild_id, uid, moderatore_id)
 
         # BUG-24: anche i ban scattati dallo spam-trap. Tutti quelli
@@ -697,7 +698,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
         if precedente is not None and precedente["invito_codice"] not in (
             None, invito.code if invito else None
         ):
-            await tempban_modes.cancella_invito_per_codice(self.bot, precedente["invito_codice"])
+            await tempban_modes.cancella_invito_per_codice(self.bot, precedente["invito_codice"], guild.id)
 
         # La sanzione di prima è sostituita da questa: la sua scadenza non deve
         # più scattare (libererebbe il caso nuovo) e il suo caso si chiude.
@@ -763,13 +764,13 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
                 )
                 ruolo = guild.get_role(ruolo_id) if ruolo_id else None
                 if ruolo is not None:
-                    await member.add_roles(ruolo, reason="Isolamento ancora in corso")
+                    await member.add_roles(ruolo, reason=await motivo_registro(guild, "reg_actions_isolamento_ancora_in_corso"))
                 return
             if not stato["scaduto"]:
                 return
             ruoli = tempban_modes.ruoli_da_riprendere(guild, list(stato["ruoli"]))
             if ruoli:
-                await member.add_roles(*ruoli, reason="Rientro dopo il ban temporaneo")
+                await member.add_roles(*ruoli, reason=await motivo_registro(guild, "reg_actions_rientro_dopo_il_ban_temporaneo"))
         except discord.HTTPException:
             logger.warning("Rientro: ruoli non ridati a %s (server %s).", member.id, guild.id)
             return
@@ -846,7 +847,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
         else:
             try:
                 await bot_roles.sbanna(
-                    guild, discord.Object(id=user_id), reason="Tempban scaduto automaticamente"
+                    guild, discord.Object(id=user_id), reason=await motivo_registro(guild, "reg_actions_tempban_scaduto_automaticamente")
                 )
             except discord.NotFound:
                 # L'utente non risultava più bannato (già sbannato a
@@ -869,7 +870,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
                     # ridà on_member_join (lo stato è scaduto).
                     rientrato_da_solo = True
                     await tempban_modes.cancella_invito_per_codice(
-                        self.bot, stato["invito_codice"]
+                        self.bot, stato["invito_codice"], guild.id
                     )
 
         case_number = payload.get("case_number")
@@ -1114,7 +1115,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             return
 
         try:
-            await member.timeout(None, reason="Timeout rimosso manualmente")
+            await member.timeout(None, reason=await motivo_registro(interaction.guild, "reg_actions_timeout_rimosso_manualmente"))
         except discord.HTTPException:
             await interaction.response.send_message(
                 await testo_per(interaction, "actions_non_sono_riuscito_rimuovere_il"),

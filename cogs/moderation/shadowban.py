@@ -35,6 +35,7 @@ from core.i18n import lingua_interazione, lingua_risposta, t, testo_errore, test
 from core.moderation_conferma import ConfermaSanzione, conferma_sanzione, invia_esito
 from core.repositories.moderation_repo import moderation_repo
 from core.scheduler import scheduler
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.moderation.shadowban")
 
@@ -112,7 +113,7 @@ class ModerationShadowbanCog(CogConGruppi, commands.Cog):
         if ruolo is None:
             return
         try:
-            await member.add_roles(ruolo, reason="Shadowban ancora in corso")
+            await member.add_roles(ruolo, reason=await motivo_registro(member, "reg_shadowban_shadowban_ancora_in_corso"))
         except discord.HTTPException:
             logger.warning("Rientro: ruolo shadowban non rimesso a %s (server %s).", member.id, member.guild.id)
 

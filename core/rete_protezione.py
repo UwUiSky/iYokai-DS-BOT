@@ -26,6 +26,7 @@ from core.i18n import testo_guild
 from core.repositories.moderation_repo import moderation_repo
 from core.repositories.rete_repo import rete_repo
 from core.blocchi_deboli import BlocchiDeboli
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.rete")
 
@@ -185,7 +186,7 @@ async def togli_timeout(bot, guild: discord.Guild, user_id: int, da: int, *, rep
     membro = guild.get_member(user_id)
     if membro is not None:
         try:
-            await membro.timeout(None, reason=f"Timeout della rete tolto da {da}"[:512])
+            await membro.timeout(None, reason=await motivo_registro(guild, "reg_rete_protezione_timeout_della_rete_tolto_da", da=da))
         except discord.HTTPException:
             logger.warning("Timeout della rete non tolto su Discord nel server %s.", guild.id)
     return True
@@ -287,7 +288,7 @@ async def annulla_ban(bot, guild: discord.Guild, proposta_id: int, da: int, *, r
     if not await repo.decidi(proposta_id, "applicato", "annullato", da):
         return False
     try:
-        await guild.unban(discord.Object(id=proposta["user_id"]), reason=f"Ban della rete annullato da {da}"[:512])
+        await guild.unban(discord.Object(id=proposta["user_id"]), reason=await motivo_registro(guild, "reg_rete_protezione_ban_della_rete_annullato_da", da=da))
     except discord.NotFound:
         pass  # già tolto a mano
     except discord.HTTPException:

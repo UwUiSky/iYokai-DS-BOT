@@ -21,6 +21,7 @@ from core import moderazione_vocale_logic as logica
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.i18n import testo_guild, testo_per
 from core.repositories.moderation_repo import moderation_repo
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger(__name__)
 
@@ -91,7 +92,7 @@ class ModerationVoceCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer(ephemeral=True)
         try:
-            await membro.edit(**{campo: attivo}, reason=f"{azione} vocale da {interaction.user.id}")
+            await membro.edit(**{campo: attivo}, reason=await motivo_registro(interaction.guild, "reg_voce_mute_da" if campo == "mute" else "reg_voce_sordina_da", id=interaction.user.id))
         except discord.HTTPException:
             await interaction.followup.send(await testo_per(interaction, "voce_azione_fallita"), ephemeral=True)
             return
@@ -114,7 +115,7 @@ class ModerationVoceCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer(ephemeral=True)
         try:
-            await membro.move_to(None, reason=f"scollegato da {interaction.user.id}")
+            await membro.move_to(None, reason=await motivo_registro(interaction.guild, "reg_voce_scollegato_da", id=interaction.user.id))
         except discord.HTTPException:
             await interaction.followup.send(await testo_per(interaction, "voce_azione_fallita"), ephemeral=True)
             return
@@ -134,7 +135,7 @@ class ModerationVoceCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer(ephemeral=True)
         try:
-            await membro.move_to(canale, reason=f"spostato da {interaction.user.id}")
+            await membro.move_to(canale, reason=await motivo_registro(interaction.guild, "reg_voce_spostato_da", id=interaction.user.id))
         except discord.HTTPException:
             await interaction.followup.send(await testo_per(interaction, "voce_azione_fallita"), ephemeral=True)
             return
@@ -166,7 +167,7 @@ class ModerationVoceCog(CogConGruppi, commands.Cog):
         di_fila = 0
         for membro in membri:
             try:
-                await membro.move_to(a, reason=f"spostamento di massa di {interaction.user.id}")
+                await membro.move_to(a, reason=await motivo_registro(interaction.guild, "reg_voce_spostamento_di_massa_di", id=interaction.user.id))
                 mossi += 1
                 di_fila = 0
             except discord.Forbidden:

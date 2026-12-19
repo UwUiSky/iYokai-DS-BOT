@@ -19,6 +19,7 @@ import discord
 
 from core.repositories.desktop_repo import desktop_repo
 from core.repositories.moderation_repo import moderation_repo
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.desktop")
 
@@ -104,7 +105,7 @@ async def _timeout(guild, membro, dati) -> str:
     if protetto or (membro.id != guild.owner_id and bersaglio.top_role >= membro.top_role):
         return GERARCHIA
     try:
-        await bersaglio.timeout(timedelta(minutes=minuti), reason=f"iYokai Desktop ({membro.id}): {motivo}"[:480])
+        await bersaglio.timeout(timedelta(minutes=minuti), reason=(await motivo_registro(guild, "reg_desktop_staff_iyokai_desktop", id=membro.id, motivo=motivo))[:480])
     except discord.Forbidden:
         return BOT_SENZA_PERMESSI
     # Come /mod-sanzioni timeout: il timeout ha il suo caso, con chi l'ha deciso.
