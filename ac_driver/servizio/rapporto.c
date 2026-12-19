@@ -3,7 +3,8 @@
  * =============================
  * Raccoglie i dati dal driver, li confronta con l'elenco firmato e scrive il rapporto JSON con i
  * segnali trovati. Il rapporto RIFERISCE: non blocca nulla, non decide nulla. Decidono i moderatori.
- * Funzioni coperte: SPEC D.18, D165.
+ * TPM (quote, EK) e HWID con le tracce dei cambi dopo l'installazione di Windows: tpm.c e hwid.c (D205, D205-bis).
+ * Funzioni coperte: SPEC D.18, D165, D205.
  */
 #include "iyac_servizio.h"
 #include "smbios_analisi.h"
@@ -636,6 +637,8 @@ BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *no
     IyacScriviInput(out, e, &global);
     IyacScriviDma(out, d, &global);
     IyacScriviBiosImpronta(out, &global);
+    IyacTpmScrivi(out, nonceHex);
+    IyacHwidScrivi(out);
     IyacScriviModuli(out, d, e, &global);
 
     IyacJsonKey(out, "elenco");

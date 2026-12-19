@@ -82,6 +82,11 @@ void IyacHexEncode(const BYTE *bytes, size_t count, char *out); /* out: 2*count+
 BOOL IyacSha256(const void *data, size_t len, BYTE digest[32]);
 /* tpm.c: TPM presente e log TCG dall'avvio (lunghezza e SHA-256) via TBS, sola lettura. */
 void IyacTpmLeggi(BOOL *presente, BOOL *letto, UINT32 *lunghezza, BYTE digest[32]);
+/* tpm.c (D205): sezione `tpm` con quote dei PCR 0-7 sul nonce del rapporto, EK, certificato EK, eventi del log. */
+void IyacTpmScrivi(IYAC_JSON *j, const char *nonceHex);
+void IyacTpmChiudi(void);   /* libera la chiave di attestazione effimera (nuova SESSIONE, PULIZIA) */
+/* hwid.c (D205): sezione `hwid` con SHA-256 di seriali e UUID SMBIOS, MachineGuid e data di installazione di Windows. */
+void IyacHwidScrivi(IYAC_JSON *j);
 
 typedef struct _IYAC_FIRMA {
     NCRYPT_PROV_HANDLE provider;

@@ -22,6 +22,7 @@ import aiohttp
 import discord
 
 from core import ac_confronti as confronti
+from core import ac_hwid
 from core import ac_build_servizio as build
 from core import ac_controllo as controllo
 from core import ac_firma_logic as firma
@@ -573,6 +574,7 @@ async def _valuta_rischio(verdetto_id: int, rapporto, user_id: int) -> rischio.V
     chiave = rischio.chiave_profilo(rapporto.dati)
     riferimento = rischio.profilo_di_riferimento(await repo.varianti_profilo(chiave)) if chiave else None
     tra_pc = await confronti.segnali(rapporto.dati, user_id, repo._pool)   # cloni e maggioranze tra PC diversi (AC6)
+    tra_pc += await ac_hwid.segnali(rapporto.dati, user_id, repo._pool)    # quote, EK, tipo di TPM e HWID cambiati (D205)
     valutazione = rischio.valuta(rapporto, riferimento, tra_pc)
     await repo.salva_rischio(verdetto_id, valutazione.punteggio, valutazione.livello,
                              [{"nome": s.nome, "peso": s.peso, "categoria": s.categoria} for s in valutazione.segnali])

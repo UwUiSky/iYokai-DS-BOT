@@ -484,6 +484,7 @@ BOOL IyacPuliziaComando(IYAC_CONTESTO *c, const char *arg, size_t len, IYAC_JSON
     SecureZeroMemory(p, sizeof(*p));
     HeapFree(GetProcessHeap(), 0, p);
     IyacFirmaChiudi(&c->firma);
+    IyacTpmChiudi();
     c->endRequested = TRUE;
     return TRUE;
 }

@@ -51,7 +51,8 @@ BOOL IyacSessioneComando(IYAC_CONTESTO *c, const char *arg, size_t len, IYAC_JSO
         IyacJsonRaw(out, "}");
         return TRUE;
     }
-    /* Una chiave nuova a ogni SESSIONE: quella di prima muore qui (il server tiene solo l'ultima). */
+    /* Una chiave nuova a ogni SESSIONE: quella di prima muore qui (il server tiene solo l'ultima). Anche la AIK (D205). */
+    IyacTpmChiudi();
     if (!IyacFirmaNuova(&c->firma) || !IyacVarianteCalcola(impronta)) {
         IyacFirmaChiudi(&c->firma);
         IyacJsonRaw(out, "{\"sessione\":\"errore\",\"codice\":");

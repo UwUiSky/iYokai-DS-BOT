@@ -298,7 +298,25 @@ un inventario vuoto o falso con una forma valida. Sono segnali deboli, mai prova
       porta 0x60 non si legge mai (toglierebbe un tasto dal buffer): controllare con un tracciatore di porte che nessuna IN 0x60 parte dal driver.
 - [ ] `firmware.tpm_presente`, `log_tcg_lunghezza` e `log_tcg_sha256` su un PC con TPM 2.0 (e senza TPM: `tpm_assente`); l'impronta cambia
       dopo un riavvio con un'altra configurazione di avvio. Nessun comando mandato al TPM (solo `Tbsi_Get_TCG_Log`).
-- [ ] NON FATTI: quote firmata del TPM (serve una chiave del TPM e un nonce del server), FLOCKDN e PR0-PR4 della SPI Intel (registri
+- [ ] **Quote del TPM (D205).** Sezione `tpm`: `versione` 2, `produttore` (es. 0x494E5443 «INTC»), `firmware`, `ek_pub` (blob RSA),
+      `ek_certificato`, `aik` (IdBinding: inizia con TPM2B_PUBLIC), `dichiarazione` (NCRYPT_TPM_PLATFORM_ATTESTATION_STATEMENT),
+      `errore` 0. Da confermare su Windows: (a) la magia della dichiarazione (attesa 'plat') e che `quote` sia TPMS_ATTEST o TPM2B_ATTEST;
+      (b) che `extraData` della quote sia il nonce del rapporto (o la sua impronta: il server accetta le due forme); (c) che
+      `PCP_EKNVCERT`/`PCP_EKCERT` diano un DER (su Intel PTT il certificato arriva dal registro dopo il primo contatto di Windows con
+      ekop.intel.com); (d) che i PCR 0-7 rifatti dal server con `log_eventi` coincidano con quelli firmati (nessun `tpm_pcr_diversi_dal_log`).
+- [ ] La AIK è effimera (nessun nome): dopo `PULIZIA` e dopo una nuova `SESSIONE` non resta nessuna chiave in
+      `certutil -csp "Microsoft Platform Crypto Provider" -key`. Nessun comando distruttivo: solo `TPM2_GetCapability` con
+      `Tbsip_Submit_Command` (un test lo controlla); `tpm.msc` dopo la prova mostra lo stesso stato di prima.
+- [ ] Tipo di TPM: Intel PTT (firmware_cpu), AMD fTPM, Pluton, Infineon/Nuvoton saldato (portatile o PC di marca), modulo sull'header di una
+      scheda ASUS/MSI/Gigabyte (`tpm_modulo_esterno`), Hyper-V con vTPM (`tpm_virtuale`). Catena EK verso `data/tpm_radici` valida sui PC veri.
+- [ ] **HWID (D205, D205-bis).** Sezione `hwid` solo con SHA-256; il server salva solo HMAC (`ac_hwid`). Tracce: `installazione_ore`,
+      `guid_scritto_dopo_ore` (cambiando il MachineGuid a mano dopo l'installazione compare), `discord_dopo_ore`, `mac_sovrascritti`
+      (NetworkAddress nel registro), `driver_senza_file` (servizio di un driver con il file cancellato), `servizi_dopo` (eventi 7045),
+      `setupapi` (installazioni di TPM e dischi in setupapi.dev.log dopo Windows), `dispositivi` (dischi fissi, schede di rete PCI e TPM
+      presenti, tolti e installati dopo). Le soglie (48 ore, 2 ore per Discord, 10 minuti di margine) vanno tarate su PC veri.
+- [ ] NON FATTI: legame crittografico della AIK con l'EK (attivazione della credenziale: serve un giro in più tra server e servizio,
+      MakeCredential sul server e `PCP_TPM12_IDACTIVATION` sul servizio); finché manca, un TPM finto può firmare con una chiave sua e
+      il server lo vede solo dalla catena EK e dalle incoerenze. FLOCKDN e PR0-PR4 della SPI Intel (registri
       MMIO nel BAR SPIBAR del controller 0:1F.5: serve mappare memoria fisica del chipset, da disegnare con cura), registri SMI
       della FCH AMD (MMIO ACPI a 0xFED80000 del chipset: stesso motivo).
 

@@ -1,15 +1,42 @@
 /*
  * ac_driver/servizio/tpm.c
  * ========================
- * Avvio misurato (FIRMWARE_SMM.md 2.4): il log TCG che Windows tiene dall'avvio, letto con TBS (sola lettura).
- * Nel rapporto vanno solo lunghezza e SHA-256 del log: il server li confronta con quelli attesi per la scheda.
- * La quote firmata del TPM non si chiede (serve una chiave del TPM e un nonce: resta da fare, vedi VERIFICA_SICUREZZA 10.5).
- * Funzioni coperte: SPEC D.18, D187.
+ * TPM nel rapporto (FIRMWARE_SMM.md 2.4, D205). Tutto in sola lettura, nessuna scrittura distruttiva sul TPM (niente clear,
+ * niente cambio di owner, di autorizzazioni o di policy, niente NV scritta, niente chiavi rese persistenti):
+ * - log TCG dall'avvio con TBS: lunghezza e SHA-256 (sezione firmware) e le impronte SHA-256 degli eventi dei PCR 0-7,
+ *   che il server usa per rifare i PCR e confrontarli con la quote;
+ * - costruttore, stringhe e versione del firmware con TPM2_GetCapability (unico comando mandato con Tbsip_Submit_Command);
+ * - EK pubblico e certificato EK dal Platform Crypto Provider (NV del TPM o registro di Windows);
+ * - una chiave di attestazione (AIK) EFFIMERA del Platform Crypto Provider, nata alla prima quote della sessione e mai salvata,
+ *   e la quote firmata dei PCR 0-7 con il nonce del rapporto (dichiarazione di piattaforma di NCryptCreateClaim).
+ * Il server verifica firma, nonce, PCR e catena dell'EK (core/ac_tpm_logic.py). Sezione `tpm` del rapporto.
+ * Funzioni coperte: SPEC D.18, D187, D205.
  */
 #include "iyac_servizio.h"
 #include <tbs.h>
+#include "tpm_analisi.h"
 
-#define IYAC_TPM_LOG_MAX (4u * 1024u * 1024u)
+#define IYAC_TPM_LOG_MAX     (4u * 1024u * 1024u)
+#define IYAC_TPM_BLOB_MAX    8192u      /* tetto per EK, certificato, IdBinding e dichiarazione */
+#define IYAC_TPM_PCR_MASCHERA 0x000000FFu  /* PCR 0-7 */
+
+/* Valori di ncrypt.h del Windows SDK (non tutti negli header di mingw). */
+#ifndef NCRYPT_CLAIM_PLATFORM
+#define NCRYPT_CLAIM_PLATFORM 0x00010000
+#endif
+#ifndef NCRYPTBUFFER_TPM_PLATFORM_CLAIM_PCR_MASK
+#define NCRYPTBUFFER_TPM_PLATFORM_CLAIM_PCR_MASK 80
+#endif
+#ifndef NCRYPTBUFFER_TPM_PLATFORM_CLAIM_NONCE
+#define NCRYPTBUFFER_TPM_PLATFORM_CLAIM_NONCE 81
+#endif
+
+/* Passi che possono fallire (campo `errore`): 0 nessuno. */
+#define IYAC_TPM_ERR_PROVIDER  1u
+#define IYAC_TPM_ERR_AIK       2u
+#define IYAC_TPM_ERR_LEGAME    3u
+#define IYAC_TPM_ERR_QUOTE     4u
+#define IYAC_TPM_ERR_NONCE     5u
 
 /* TBS_CONTEXT_PARAMS2: versione 2 con includeTpm20 (bit 2) e includeTpm12 (bit 1). */
 typedef struct _IYAC_TBS_PARAMS2 {
@@ -17,31 +44,286 @@ typedef struct _IYAC_TBS_PARAMS2 {
     UINT32 flags;
 } IYAC_TBS_PARAMS2;
 
-void IyacTpmLeggi(BOOL *presente, BOOL *letto, UINT32 *lunghezza, BYTE digest[32])
+/* TPM_DEVICE_INFO di tbs.h (Windows 8+): si chiede con GetProcAddress per non dipendere dalla versione dell'header. */
+typedef struct _IYAC_TPM_INFO {
+    UINT32 structVersion;
+    UINT32 tpmVersion;        /* 1 = TPM 1.2, 2 = TPM 2.0 */
+    UINT32 tpmInterfaceType;  /* TPM_IFTYPE_*: 2 TrustZone, 3 hardware, 4 emulatore, 5 SPB */
+    UINT32 tpmImpRevision;
+} IYAC_TPM_INFO;
+typedef TBS_RESULT (WINAPI *IYAC_TBS_INFO_FN)(UINT32, PVOID);
+
+static SRWLOCK g_tpmLock = SRWLOCK_INIT;
+static NCRYPT_PROV_HANDLE g_pcp = 0;
+static NCRYPT_KEY_HANDLE g_aik = 0;
+
+static TBS_HCONTEXT IyacTpmContesto(void)
 {
     IYAC_TBS_PARAMS2 params;
     TBS_HCONTEXT ctx = NULL;
-    UINT32 size = 0;
-    BYTE *log = NULL;
 
-    *presente = FALSE;
+    params.version = 2;
+    params.flags = 0x2u | 0x4u;
+    return Tbsi_Context_Create((const TBS_CONTEXT_PARAMS *)&params, &ctx) == TBS_SUCCESS ? ctx : NULL;
+}
+
+/* Il log TCG (il chiamante libera con HeapFree), o NULL. */
+static BYTE *IyacTpmLog(TBS_HCONTEXT ctx, UINT32 *lunghezza)
+{
+    UINT32 size = 0;
+    BYTE *log;
+
+    *lunghezza = 0;
+    if (Tbsi_Get_TCG_Log(ctx, NULL, &size) != TBS_SUCCESS || size == 0 || size > IYAC_TPM_LOG_MAX) return NULL;
+    log = (BYTE *)HeapAlloc(GetProcessHeap(), 0, size);
+    if (log == NULL) return NULL;
+    *lunghezza = size;
+    if (Tbsi_Get_TCG_Log(ctx, log, lunghezza) != TBS_SUCCESS || *lunghezza > size) {
+        HeapFree(GetProcessHeap(), 0, log);
+        *lunghezza = 0;
+        return NULL;
+    }
+    return log;
+}
+
+void IyacTpmLeggi(BOOL *presente, BOOL *letto, UINT32 *lunghezza, BYTE digest[32])
+{
+    TBS_HCONTEXT ctx = IyacTpmContesto();
+    BYTE *log;
+
     *letto = FALSE;
     *lunghezza = 0;
     ZeroMemory(digest, 32);
-    params.version = 2;
-    params.flags = 0x2u | 0x4u;
-    *presente = Tbsi_Context_Create((const TBS_CONTEXT_PARAMS *)&params, &ctx) == TBS_SUCCESS;
-    if (!*presente) return;
-    if (Tbsi_Get_TCG_Log(ctx, NULL, &size) == TBS_SUCCESS && size > 0 && size <= IYAC_TPM_LOG_MAX) {
-        log = (BYTE *)HeapAlloc(GetProcessHeap(), 0, size);
-        if (log != NULL) {
-            UINT32 dato = size;
-            if (Tbsi_Get_TCG_Log(ctx, log, &dato) == TBS_SUCCESS && dato <= size && IyacSha256(log, dato, digest)) {
-                *letto = TRUE;
-                *lunghezza = dato;
-            }
-            HeapFree(GetProcessHeap(), 0, log);
+    *presente = ctx != NULL;
+    if (ctx == NULL) return;
+    log = IyacTpmLog(ctx, lunghezza);
+    if (log != NULL) {
+        *letto = IyacSha256(log, *lunghezza, digest);
+        HeapFree(GetProcessHeap(), 0, log);
+    }
+    if (!*letto) *lunghezza = 0;
+    Tbsip_Context_Close(ctx);
+}
+
+static BOOL IyacTpmInfo(IYAC_TPM_INFO *info)
+{
+    HMODULE tbs = GetModuleHandleW(L"tbs.dll");
+    IYAC_TBS_INFO_FN fn = tbs ? (IYAC_TBS_INFO_FN)(void *)GetProcAddress(tbs, "Tbsi_GetDeviceInfo") : NULL;
+
+    ZeroMemory(info, sizeof(*info));
+    return fn != NULL && fn(sizeof(*info), info) == TBS_SUCCESS;
+}
+
+/* Solo TPM2_GetCapability: nessun altro comando grezzo passa da qui. */
+static BOOL IyacTpmProprietaLeggi(TBS_HCONTEXT ctx, IYAC_TPM_PROP *p)
+{
+    BYTE cmd[IYAC_TPM_CMD_PROPRIETA_BYTE], risposta[512];
+    UINT32 n = sizeof(risposta);
+
+    IyacTpmComandoProprieta(cmd);
+    if (Tbsip_Submit_Command(ctx, TBS_COMMAND_LOCALITY_ZERO, TBS_COMMAND_PRIORITY_NORMAL, cmd, sizeof(cmd), risposta, &n) != TBS_SUCCESS) {
+        ZeroMemory(p, sizeof(*p));
+        return FALSE;
+    }
+    return IyacTpmProprieta(risposta, n, p);
+}
+
+/* Una proprietà del Platform Crypto Provider in un buffer nuovo (HeapFree), o NULL. */
+static BYTE *IyacTpmPcp(NCRYPT_HANDLE h, LPCWSTR nome, DWORD *len)
+{
+    DWORD size = 0;
+    BYTE *dati;
+
+    *len = 0;
+    if (NCryptGetProperty(h, nome, NULL, 0, &size, NCRYPT_SILENT_FLAG) != ERROR_SUCCESS || size == 0 || size > IYAC_TPM_BLOB_MAX) {
+        return NULL;
+    }
+    dati = (BYTE *)HeapAlloc(GetProcessHeap(), 0, size);
+    if (dati == NULL) return NULL;
+    if (NCryptGetProperty(h, nome, dati, size, len, NCRYPT_SILENT_FLAG) != ERROR_SUCCESS || *len > size) {
+        HeapFree(GetProcessHeap(), 0, dati);
+        *len = 0;
+        return NULL;
+    }
+    return dati;
+}
+
+/* La AIK effimera della sessione (nessun nome: il provider non la salva). Si tiene il lock. */
+static SECURITY_STATUS IyacTpmAik(DWORD *passo)
+{
+    SECURITY_STATUS st;
+    DWORD uso = NCRYPT_PCP_IDENTITY_KEY, bit = 2048;
+
+    if (g_aik != 0) return ERROR_SUCCESS;
+    if (g_pcp == 0) {
+        st = NCryptOpenStorageProvider(&g_pcp, MS_PLATFORM_CRYPTO_PROVIDER, 0);
+        if (st != ERROR_SUCCESS) {
+            g_pcp = 0;
+            *passo = IYAC_TPM_ERR_PROVIDER;
+            return st;
         }
     }
-    Tbsip_Context_Close(ctx);
+    *passo = IYAC_TPM_ERR_AIK;
+    st = NCryptCreatePersistedKey(g_pcp, &g_aik, BCRYPT_RSA_ALGORITHM, NULL, 0, 0);
+    if (st == ERROR_SUCCESS) st = NCryptSetProperty(g_aik, NCRYPT_PCP_KEY_USAGE_POLICY_PROPERTY, (PBYTE)&uso, sizeof(uso), 0);
+    if (st == ERROR_SUCCESS) st = NCryptSetProperty(g_aik, NCRYPT_LENGTH_PROPERTY, (PBYTE)&bit, sizeof(bit), 0);
+    if (st == ERROR_SUCCESS) st = NCryptFinalizeKey(g_aik, NCRYPT_SILENT_FLAG);
+    if (st != ERROR_SUCCESS && g_aik != 0) {
+        NCryptFreeObject(g_aik);
+        g_aik = 0;
+    }
+    if (st == ERROR_SUCCESS) *passo = 0;
+    return st;
+}
+
+static int IyacTpmCifra(char c)
+{
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    return -1;
+}
+
+/* Quote dei PCR 0-7 con il nonce del rapporto: la dichiarazione di piattaforma (HeapFree), o NULL con `passo`/`stato`. */
+static BYTE *IyacTpmQuote(const char *nonceHex, DWORD *len, DWORD *passo, SECURITY_STATUS *stato)
+{
+    BYTE nonce[32], *dati = NULL;
+    DWORD maschera = IYAC_TPM_PCR_MASCHERA, size = 0, i;
+    NCryptBuffer buffer[2];
+    NCryptBufferDesc desc;
+
+    *len = 0;
+    for (i = 0; i < 32; i++) {
+        int alto = IyacTpmCifra(nonceHex[2 * i]), basso = IyacTpmCifra(nonceHex[2 * i + 1]);
+        if (alto < 0 || basso < 0) {
+            *passo = IYAC_TPM_ERR_NONCE;
+            return NULL;
+        }
+        nonce[i] = (BYTE)(alto * 16 + basso);
+    }
+    buffer[0].cbBuffer = sizeof(maschera);
+    buffer[0].BufferType = NCRYPTBUFFER_TPM_PLATFORM_CLAIM_PCR_MASK;
+    buffer[0].pvBuffer = &maschera;
+    buffer[1].cbBuffer = sizeof(nonce);
+    buffer[1].BufferType = NCRYPTBUFFER_TPM_PLATFORM_CLAIM_NONCE;
+    buffer[1].pvBuffer = nonce;
+    desc.ulVersion = NCRYPTBUFFER_VERSION;
+    desc.cBuffers = 2;
+    desc.pBuffers = buffer;
+    *passo = IYAC_TPM_ERR_QUOTE;
+    *stato = NCryptCreateClaim(g_aik, 0, NCRYPT_CLAIM_PLATFORM, &desc, NULL, 0, &size, 0);
+    if (*stato != ERROR_SUCCESS || size == 0 || size > IYAC_TPM_BLOB_MAX) return NULL;
+    dati = (BYTE *)HeapAlloc(GetProcessHeap(), 0, size);
+    if (dati == NULL) return NULL;
+    *stato = NCryptCreateClaim(g_aik, 0, NCRYPT_CLAIM_PLATFORM, &desc, dati, size, len, 0);
+    if (*stato != ERROR_SUCCESS || *len > size) {
+        HeapFree(GetProcessHeap(), 0, dati);
+        *len = 0;
+        return NULL;
+    }
+    *passo = 0;
+    return dati;
+}
+
+static void IyacTpmBlob(IYAC_JSON *j, const char *chiave, const BYTE *dati, DWORD len)
+{
+    IyacJsonKey(j, chiave);
+    if (dati != NULL && len > 0) IyacJsonHex(j, dati, len); else IyacJsonNull(j);
+}
+
+static void IyacTpmEventi(IYAC_JSON *j, TBS_HCONTEXT ctx)
+{
+    UINT32 lunghezza = 0;
+    BYTE *log = IyacTpmLog(ctx, &lunghezza);
+    IYAC_TCG_EVENTO *eventi = NULL;
+    IYAC_TCG_PCR r;
+    unsigned i;
+
+    ZeroMemory(&r, sizeof(r));
+    if (log != NULL) {
+        eventi = (IYAC_TCG_EVENTO *)HeapAlloc(GetProcessHeap(), 0, IYAC_TPM_PCR_EVENTI_MAX * sizeof(IYAC_TCG_EVENTO));
+        if (eventi != NULL) IyacTcgPcrSha256(log, lunghezza, eventi, IYAC_TPM_PCR_EVENTI_MAX, &r);
+        HeapFree(GetProcessHeap(), 0, log);
+    }
+    IyacJsonKey(j, "log_algoritmo"); if (r.letto) IyacJsonUInt(j, 0x000Bu); else IyacJsonNull(j);
+    IyacJsonKey(j, "log_localita"); if (r.letto) IyacJsonUInt(j, r.localita); else IyacJsonNull(j);
+    IyacJsonKey(j, "log_troncato"); IyacJsonBool(j, r.troncato);
+    IyacJsonKey(j, "log_eventi");
+    IyacJsonRaw(j, "[");
+    for (i = 0; eventi != NULL && i < r.eventi; i++) {
+        IyacJsonItem(j);
+        IyacJsonRaw(j, "{");
+        IyacJsonKey(j, "pcr"); IyacJsonUInt(j, eventi[i].pcr);
+        IyacJsonKey(j, "d"); IyacJsonHex(j, eventi[i].digest, 32);
+        IyacJsonRaw(j, "}");
+    }
+    IyacJsonRaw(j, "]");
+    if (eventi != NULL) HeapFree(GetProcessHeap(), 0, eventi);
+}
+
+void IyacTpmScrivi(IYAC_JSON *j, const char *nonceHex)
+{
+    TBS_HCONTEXT ctx = IyacTpmContesto();
+    IYAC_TPM_INFO info;
+    IYAC_TPM_PROP prop;
+    BOOL haInfo = FALSE, haProp = FALSE;
+    BYTE *ek = NULL, *cert = NULL, *legame = NULL, *quote = NULL;
+    DWORD nEk = 0, nCert = 0, nLegame = 0, nQuote = 0, passo = 0;
+    SECURITY_STATUS stato = ERROR_SUCCESS;
+
+    ZeroMemory(&prop, sizeof(prop));
+    if (ctx != NULL) {
+        haInfo = IyacTpmInfo(&info);
+        haProp = IyacTpmProprietaLeggi(ctx, &prop);
+        AcquireSRWLockExclusive(&g_tpmLock);
+        stato = IyacTpmAik(&passo);
+        if (g_pcp != 0) {
+            ek = IyacTpmPcp(g_pcp, NCRYPT_PCP_EKPUB_PROPERTY, &nEk);
+            cert = IyacTpmPcp(g_pcp, NCRYPT_PCP_EKNVCERT_PROPERTY, &nCert);
+            if (cert == NULL) cert = IyacTpmPcp(g_pcp, NCRYPT_PCP_EKCERT_PROPERTY, &nCert);
+        }
+        if (stato == ERROR_SUCCESS) {
+            legame = IyacTpmPcp(g_aik, NCRYPT_PCP_TPM12_IDBINDING_PROPERTY, &nLegame);
+            if (legame == NULL) passo = IYAC_TPM_ERR_LEGAME;
+            else quote = IyacTpmQuote(nonceHex, &nQuote, &passo, &stato);
+        }
+        ReleaseSRWLockExclusive(&g_tpmLock);
+    }
+
+    IyacJsonKey(j, "tpm");
+    IyacJsonRaw(j, "{");
+    IyacJsonKey(j, "presente"); IyacJsonBool(j, ctx != NULL);
+    IyacJsonKey(j, "versione"); if (haInfo) IyacJsonUInt(j, info.tpmVersion); else IyacJsonNull(j);
+    IyacJsonKey(j, "interfaccia"); if (haInfo) IyacJsonUInt(j, info.tpmInterfaceType); else IyacJsonNull(j);
+    IyacJsonKey(j, "produttore"); if (haProp) IyacJsonUInt(j, prop.produttore); else IyacJsonNull(j);
+    IyacJsonKey(j, "vendor"); if (haProp) IyacJsonStr(j, prop.vendor, 16); else IyacJsonNull(j);
+    IyacJsonKey(j, "firmware"); if (haProp && prop.haFirmware) IyacJsonUInt(j, prop.firmware); else IyacJsonNull(j);
+    IyacTpmBlob(j, "ek_pub", ek, nEk);
+    IyacTpmBlob(j, "ek_certificato", cert, nCert);
+    IyacTpmBlob(j, "aik", legame, nLegame);
+    IyacTpmBlob(j, "dichiarazione", quote, nQuote);
+    IyacJsonKey(j, "errore"); IyacJsonUInt(j, ctx != NULL ? passo : 0u);
+    IyacJsonKey(j, "stato"); IyacJsonUInt(j, (DWORD)stato);
+    if (ctx != NULL) {
+        IyacTpmEventi(j, ctx);
+    } else {
+        IyacJsonKey(j, "log_troncato"); IyacJsonBool(j, FALSE);
+        IyacJsonKey(j, "log_eventi"); IyacJsonRaw(j, "[]");
+    }
+    IyacJsonRaw(j, "}");
+
+    if (ek != NULL) HeapFree(GetProcessHeap(), 0, ek);
+    if (cert != NULL) HeapFree(GetProcessHeap(), 0, cert);
+    if (legame != NULL) HeapFree(GetProcessHeap(), 0, legame);
+    if (quote != NULL) HeapFree(GetProcessHeap(), 0, quote);
+    if (ctx != NULL) Tbsip_Context_Close(ctx);
+}
+
+void IyacTpmChiudi(void)
+{
+    AcquireSRWLockExclusive(&g_tpmLock);
+    if (g_aik != 0) NCryptFreeObject(g_aik);   /* effimera: liberarla basta, il TPM la scarica */
+    if (g_pcp != 0) NCryptFreeObject(g_pcp);
+    g_aik = 0;
+    g_pcp = 0;
+    ReleaseSRWLockExclusive(&g_tpmLock);
 }
