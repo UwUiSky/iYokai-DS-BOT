@@ -27,8 +27,8 @@ ESENTI: dict[tuple[str, str], str] = {
     ("core/music_spotify_mercati.py", "risposta.content"): "risposta JSON di un'API fissa, con tetto proprio",
     ("core/patreon_server.py", "request"): "corpo di una richiesta web in arrivo (webhook), limitato dal server web",
     ("core/ruoli_collegati_rete.py", "risposta.content"): "risposta JSON di un'API fissa, con tetto proprio",
+    ("core/ticket_archivio_drive.py", "r.content"): "risposta JSON dell'API di Google Drive a indirizzo fisso, con tetto proprio (MAX_RISPOSTA)",
     ("core/voto_server.py", "request"): "corpo di una richiesta web in arrivo (webhook), limitato dal server web",
-    ("core/web_panel_server.py", "parte"): "parte di un invio dal pannello web: limitata dal server web e dal login",
     ("core/web_servizi_logic.py", "r.content"): "risposta di un servizio a indirizzo fisso, con tetto proprio",
 }
 # Risorse di Discord (non file caricati dagli utenti): avatar, icone del server, emoji. Piccole e gia' limitate da Discord.
