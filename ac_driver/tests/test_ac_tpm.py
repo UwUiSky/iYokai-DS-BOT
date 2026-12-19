@@ -226,6 +226,9 @@ def test_agganci_e_progetto():
     assert "IyacTpmSessione(out);" in ct.sorgente("servizio/sessione.c")
     assert 'memcmp(req, "ATTIVA ", 7)' in ct.sorgente("servizio/pipe.c")
     assert "NCryptSetProperty(g_aik, NCRYPT_PCP_TPM12_IDACTIVATION_PROPERTY" in TPM_C
+    # certificato EK da tutte e due le fonti del PCP: NV del TPM, poi quello scaricato da Windows (fTPM Intel/AMD)
+    nv, scaricato = TPM_C.find("NCRYPT_PCP_EKNVCERT_PROPERTY, &nCert"), TPM_C.find("NCRYPT_PCP_EKCERT_PROPERTY, &nCert")
+    assert 0 < nv < scaricato and "if (cert == NULL) cert = IyacTpmPcp(g_pcp, NCRYPT_PCP_EKCERT_PROPERTY" in TPM_C
     assert "NCryptGetProperty(g_aik, NCRYPT_PCP_TPM12_IDACTIVATION_PROPERTY" in TPM_C
     assert "IyacDiscoSistema" not in HWID_C and "IyacHwidDiscoSistema()" in HWID_C and "DIGCF_PRESENT)" in HWID_C
     assert "guid_scritto" not in HWID_C and "CM_Get_Parent(" in HWID_C and "IYAC_DEVPKEY_ULTIMA_RIMOZIONE" in HWID_C

@@ -9199,6 +9199,8 @@
   "ac_segnale_tpm_produttore_sconosciuto": "Невідомий виробник TPM",
   "ac_segnale_tpm_dati_incoerenti": "Суперечливі дані TPM",
   "ac_segnale_tpm_aik_non_legata": "Квоту TPM підписано ключем, не прив'язаним до TPM",
+  "ac_segnale_tpm_ek_non_verificato": "EK TPM не перевірено до відомого виробника",
+  "ac_segnale_tpm_ek_certificato_assente": "Немає сертифіката EK TPM",
   "ac_segnale_tpm_ek_su_altri_pc": "Той самий TPM на інших ПК",
   "ac_segnale_tpm_produttore_insolito_per_la_scheda": "Незвичний виробник TPM для плати",
   "ac_segnale_hwid_cambiati_senza_reinstallazione": "ID змінено без перевстановлення Windows",

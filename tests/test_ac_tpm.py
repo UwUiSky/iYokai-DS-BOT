@@ -77,13 +77,41 @@ def ek_blob(chiave=EK) -> str:
     return (struct.pack("<6I", T.BCRYPT_RSAPUBLIC_MAGIC, 2048, len(esp), 256, 0, 0) + esp + n.n.to_bytes(256, "big")).hex()
 
 
+def _cert(soggetto: str, chiave_pubblica, emittente: str, chiave_firma, ca: bool):
+    oggi = datetime.datetime(2026, 1, 1)
+    return (x509.CertificateBuilder()
+            .subject_name(x509.Name([x509.NameAttribute(NameOID.ORGANIZATION_NAME, soggetto.split("|")[0]),
+                                     x509.NameAttribute(NameOID.COMMON_NAME, soggetto)]))
+            .issuer_name(x509.Name([x509.NameAttribute(NameOID.ORGANIZATION_NAME, emittente.split("|")[0]),
+                                    x509.NameAttribute(NameOID.COMMON_NAME, emittente)]))
+            .public_key(chiave_pubblica).serial_number(7).not_valid_before(oggi).not_valid_after(oggi.replace(year=2040))
+            .add_extension(x509.BasicConstraints(ca=ca, path_length=None), critical=True)
+            .sign(chiave_firma, hashes.SHA256()).public_bytes(serialization.Encoding.DER))
+
+
+def _catena_di_prova() -> dict:
+    """Radice e intermedio «di un costruttore» nell'archivio, foglia con l'EK: la catena che un TPM vero ha."""
+    radice = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    inter = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    radice_der = _cert("Intel Corporation|Radice di prova", radice.public_key(), "Intel Corporation|Radice di prova", radice, True)
+    inter_der = _cert("Intel Corporation|Intermedio di prova", inter.public_key(), "Intel Corporation|Radice di prova", radice, True)
+    foglia = _cert("|", EK.public_key(), "Intel Corporation|Intermedio di prova", inter, False)
+    archivio = C.Archivio()
+    for der in (radice_der, inter_der):
+        archivio.aggiungi(C.leggi_certificato(der))
+    return {"archivio": archivio, "foglia": foglia, "inter": inter}
+
+
+CATENA = _catena_di_prova()
+
+
 def rapporto(**tpm) -> dict:
     eventi = eventi_log()
     pcr = T.rifai_pcr(eventi) + [bytes(32)] * 16
     area = tpmt_public(AIK)
     dich, legame = quote(bytes.fromhex(NONCE), pcr, area)
     base = {"presente": True, "versione": 2, "interfaccia": 3, "produttore": 0x494E5443, "firmware": 0x0001000200030004,
-            "ek_pub": ek_blob(), "ek_certificato": None, "aik": legame, "dichiarazione": dich, "log_algoritmo": 11,
+            "ek_pub": ek_blob(), "ek_certificato": CATENA["foglia"].hex(), "aik": legame, "dichiarazione": dich, "log_algoritmo": 11,
             "log_localita": 0, "log_troncato": False, "log_eventi": eventi}
     base.update(tpm)
     return {"nonce": NONCE, "tpm": base, "smm": {"cpu": {"produttore": "intel"}},
@@ -95,7 +123,7 @@ VUOTO = C.Archivio()
 LEGAME = T.Legame(nome(tpmt_public(AIK)).hex(), T.impronta_ek(ek_blob()))   # la AIK attivata nella sessione con questo EK
 
 
-def valuta(r: dict, archivio=VUOTO, legame=LEGAME):
+def valuta(r: dict, archivio=CATENA["archivio"], legame=LEGAME):
     return T.valuta(r, archivio, legame)
 
 
@@ -197,29 +225,9 @@ def test_ogni_costruttore_ha_tipo_noto():
 
 
 # ------------------------------------------------------------------ certificato EK e catena
-def _cert(soggetto: str, chiave_pubblica, emittente: str, chiave_firma, ca: bool):
-    oggi = datetime.datetime(2026, 1, 1)
-    return (x509.CertificateBuilder()
-            .subject_name(x509.Name([x509.NameAttribute(NameOID.ORGANIZATION_NAME, soggetto.split("|")[0]),
-                                     x509.NameAttribute(NameOID.COMMON_NAME, soggetto)]))
-            .issuer_name(x509.Name([x509.NameAttribute(NameOID.ORGANIZATION_NAME, emittente.split("|")[0]),
-                                    x509.NameAttribute(NameOID.COMMON_NAME, emittente)]))
-            .public_key(chiave_pubblica).serial_number(7).not_valid_before(oggi).not_valid_after(oggi.replace(year=2040))
-            .add_extension(x509.BasicConstraints(ca=ca, path_length=None), critical=True)
-            .sign(chiave_firma, hashes.SHA256()).public_bytes(serialization.Encoding.DER))
-
-
 @pytest.fixture(scope="module")
 def catena():
-    radice = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    inter = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    radice_der = _cert("Intel Corporation|Radice di prova", radice.public_key(), "Intel Corporation|Radice di prova", radice, True)
-    inter_der = _cert("Intel Corporation|Intermedio di prova", inter.public_key(), "Intel Corporation|Radice di prova", radice, True)
-    foglia = _cert("|", EK.public_key(), "Intel Corporation|Intermedio di prova", inter, False)
-    archivio = C.Archivio()
-    for der in (radice_der, inter_der):
-        archivio.aggiungi(C.leggi_certificato(der))
-    return {"archivio": archivio, "foglia": foglia, "inter": inter}
+    return CATENA
 
 
 def test_catena_ek_finta_valida_e_le_sue_rotture(catena):
@@ -235,7 +243,7 @@ def test_catena_ek_finta_valida_e_le_sue_rotture(catena):
     estranea = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     sconosciuta = _cert("|", EK.public_key(), "Ignoto Srl|CA", estranea, False)
     assert set(valuta(rapporto(ek_certificato=sconosciuta.hex()), archivio).segnali) == {
-        "tpm_ek_radice_sconosciuta", "tpm_ek_emittente_diverso_dal_produttore"}
+        "tpm_ek_radice_sconosciuta", "tpm_ek_emittente_diverso_dal_produttore", "tpm_ek_non_verificato"}
 
 
 def test_ek_diversa_dal_certificato_e_produttore_diverso(catena):
@@ -245,8 +253,8 @@ def test_ek_diversa_dal_certificato_e_produttore_diverso(catena):
     r = rapporto(ek_certificato=catena["foglia"].hex(), produttore=0x49465800)        # dice Infineon, certificato Intel
     assert "tpm_ek_emittente_diverso_dal_produttore" in valuta(r, catena["archivio"]).segnali
     assert valuta(rapporto(ek_pub=None)).segnali == ["tpm_aik_non_legata", "tpm_ek_assente"]   # senza EK la AIK non si lega
-    assert valuta(rapporto(ek_certificato="3003020100")).segnali == ["tpm_ek_certificato_non_valido"]
-    assert valuta(rapporto(ek_certificato="ff00")).segnali == []                # formato non DER: nessun giudizio
+    assert valuta(rapporto(ek_certificato="3003020100")).segnali == ["tpm_ek_certificato_non_valido", "tpm_ek_non_verificato"]
+    assert valuta(rapporto(ek_certificato="ff00")).segnali == ["tpm_ek_non_verificato"]   # non DER: solo «non verificato»
 
 
 def test_le_radici_vere_dei_costruttori_si_leggono_e_gli_intermedi_risalgono():
@@ -254,7 +262,7 @@ def test_le_radici_vere_dei_costruttori_si_leggono_e_gli_intermedi_risalgono():
     assert len(archivio.radici) >= 30
     intermedi = [c for certi in archivio.per_soggetto.values() for c in certi if c.der not in archivio.radici]
     valide = sum(C.verifica_catena(c, archivio) == "valida" for c in intermedi)
-    assert len(intermedi) >= 300 and valide / len(intermedi) > 0.85     # i 36 AMD «AMDTPM» senza radice sono il buco noto
+    assert len(intermedi) >= 300 and valide == len(intermedi)          # con le radici AMD «AMDTPM» di ftpm.amd.com, tutti
 
 
 def test_il_lettore_tollera_seriale_negativo():
@@ -387,3 +395,46 @@ def test_attributi_della_aik_dall_area_pubblica():
         T.controlla_aik(tpmt_public(AIK, attributi=T.ATTR_AIK | T.ATTR_DECRYPT))
     with pytest.raises(T.ErroreTpm):
         T.controlla_aik(b"\x00\x01")
+
+
+# ------------------------------------------------------------------ EK di un TPM software (caccia AC7, seconda tornata)
+def _tpm_software(con_cert: bytes | None) -> tuple[dict, T.Legame]:
+    """Un TPM software: EK suo, AIK sua attivata con il suo EK (MakeCredential e ActivateCredential riescono), quote giusta."""
+    ek_finto = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    r = rapporto(ek_pub=ek_blob(ek_finto), ek_certificato=con_cert.hex() if con_cert else None)
+    area = tpmt_public(AIK)
+    segreto = os.urandom(32)
+    assert _attiva_in_software(ek_finto, T.crea_credenziale(bytes.fromhex(ek_blob(ek_finto)), nome(area), segreto),
+                               nome(area)) == segreto
+    return r, T.Legame(nome(area).hex(), T.impronta_ek(ek_blob(ek_finto)))
+
+
+def test_tpm_software_con_ek_suo_e_senza_certificato_non_e_valido():
+    r, legame = _tpm_software(None)
+    esito = valuta(r, legame=legame)
+    assert esito.quote == "ek_non_verificato"
+    assert esito.segnali == ["tpm_ek_certificato_assente", "tpm_ek_non_verificato"]
+    assert esito.quote == T.valuta(r, C.archivio_dei_costruttori(), legame).quote     # con le radici vere è lo stesso
+
+
+def test_tpm_software_con_una_ca_fatta_in_casa_non_e_valido():
+    ca = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    ek_finto = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    foglia = _cert("|", ek_finto.public_key(), "Intel Corporation|Intermedio di prova", ca, False)   # stesso nome, chiave diversa
+    r = rapporto(ek_pub=ek_blob(ek_finto), ek_certificato=foglia.hex())
+    legame = T.Legame(nome(tpmt_public(AIK)).hex(), T.impronta_ek(ek_blob(ek_finto)))
+    esito = valuta(r, legame=legame)
+    assert esito.quote == "ek_non_verificato" and {"tpm_ek_certificato_non_valido", "tpm_ek_non_verificato"} <= set(esito.segnali)
+    radice_sua = _cert("Ditta Finta|CA", ca.public_key(), "Ditta Finta|CA", ca, True)
+    foglia = _cert("|", ek_finto.public_key(), "Ditta Finta|CA", ca, False)
+    archivio = C.archivio_dei_costruttori()                              # la sua radice non è tra quelle dei costruttori
+    assert C.verifica_catena(C.leggi_certificato(radice_sua), archivio) == "radice_sconosciuta"
+    esito = T.valuta(rapporto(ek_pub=ek_blob(ek_finto), ek_certificato=foglia.hex()), archivio, legame)
+    assert esito.quote == "ek_non_verificato" and "tpm_ek_radice_sconosciuta" in esito.segnali
+
+
+def test_il_tpm_vero_con_la_catena_valida_e_valido():
+    esito = valuta(rapporto())
+    assert esito.quote == "valida" and esito.segnali == []
+    assert T.ek_verificato(rapporto()["tpm"], CATENA["archivio"])
+    assert not T.ek_verificato(rapporto(ek_pub=ek_blob(AIK))["tpm"], CATENA["archivio"])   # certificato di un'altra chiave

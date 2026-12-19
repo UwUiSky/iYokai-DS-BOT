@@ -4,7 +4,8 @@
 19/12/2026 · ramo `feat/tpm-quote` · main unito (D205-bis c'è) · DB iyokai_wac7 · smoke da fare
 
 ## In corso
-- Correzioni della caccia (bug.md, sezione AC7): tutte fatte. Fermo dopo il commit.
+- Correzioni della caccia (bug.md, sezione AC7) e buco dell'EK del client: fatte. Quote «valida» = AIK attivata + catena EK
+  verificata + chiave del certificato = ek_pub; se no `ek_non_verificato`. Fermo dopo il commit.
 - Prossimo passo: revisione, poi prova su Windows (`AC-TPM` in VERIFICA_LIVE, punti 1-10).
 
 ## Fatto
@@ -20,7 +21,7 @@
 ## Cose imparate
 - `*.pem` è in .gitignore: i certificati hanno estensione `.crt`.
 - `cryptography` rifiuta certificati EK veri: lettore DER tollerante in ac_tpm_certificati.
-- 36 intermedi AMD «AMDTPM» senza radice nel cab: `tpm_ek_radice_sconosciuta` pesa 5.
+- Radici AMD «AMDTPM» prese dagli URL AIA ufficiali (ftpm.amd.com) in `data/tpm_radici/AMD_ftpm.crt`: 348/348 intermedi validi.
 - mingw: niente Tbsi_GetDeviceInfo né alcune costanti NCRYPT: GetProcAddress e #ifndef.
 - Test C con `-fshort-wchar`: niente wcslen/wcscmp della libc (32 bit); funzioni proprie. Chiamata prima, printf dopo.
 - Una migrazione non ancora rilasciata cambiata: ricreare il DB di test (iyokai_wac7), se no la tabella nuova manca.

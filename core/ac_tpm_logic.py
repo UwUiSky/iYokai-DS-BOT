@@ -5,7 +5,8 @@ TPM nel rapporto di iYokai AC (D205): attivazione della chiave di attestazione (
 solo il TPM con quell'EK sa aprire il segreto, e solo per quella AIK), verifica della quote dei PCR di avvio (firma della
 AIK attivata nella sessione, nonce del server, PCR rifatti dal log TCG), certificato EK verso le radici dei costruttori e
 tipo di TPM (firmware della CPU, Pluton, discreto di serie, modulo esterno sull'header, virtuale). Una quote firmata da
-una AIK non attivata non è mai «valida» (`tpm_aik_non_legata`). Solo segnali per lo staff, mai ban (D164, D190).
+una AIK non attivata non è mai «valida» (`tpm_aik_non_legata`); nemmeno se l'EK non sale fino a una radice nota di un
+costruttore con la stessa chiave (`tpm_ek_non_verificato`: un TPM software ha un EK suo e sa attivare la sua AIK). Solo segnali per lo staff, mai ban (D164, D190).
 Le strutture sono quelle della specifica TPM 2.0 (TCG «TPM 2.0 Library», Part 2: Structures), in big-endian; l'intestazione
 della dichiarazione di Windows (NCRYPT_TPM_PLATFORM_ATTESTATION_STATEMENT, ncrypt.h) è little-endian.
 Funzioni pure: il chiamante passa il rapporto già ripulito.
@@ -106,7 +107,7 @@ SEGNALI = (
     "tpm_quote_assente", "tpm_quote_non_valida", "tpm_quote_nonce_diverso", "tpm_pcr_diversi_dal_log", "tpm_ek_assente",
     "tpm_ek_certificato_non_valido", "tpm_ek_radice_sconosciuta", "tpm_ek_emittente_diverso_dal_produttore",
     "tpm_firmware_diverso_dalla_cpu", "tpm_virtuale", "tpm_modulo_esterno", "tpm_produttore_sconosciuto",
-    "tpm_dati_incoerenti", "tpm_aik_non_legata",
+    "tpm_dati_incoerenti", "tpm_aik_non_legata", "tpm_ek_non_verificato", "tpm_ek_certificato_assente",
 )
 
 
@@ -528,8 +529,10 @@ def segnali_ek(tpm: dict, codice: str | None, archivio: certificati.Archivio) ->
     except (ErroreTpm, ValueError):
         return ["tpm_dati_incoerenti"]
     grezzo = bytes.fromhex(tpm.get("ek_certificato") or "")
-    if not grezzo or grezzo[:1] != b"\x30":
-        return []                                   # niente certificato (o in un formato che non è DER): nessun giudizio
+    if not grezzo:
+        return ["tpm_ek_certificato_assente"]       # né nella NV del TPM né scaricato da Windows: l'EK non si può verificare
+    if grezzo[:1] != b"\x30":
+        return []                                   # formato che non è DER: nessun giudizio (la quote resta «ek_non_verificato»)
     try:
         cert = certificati.leggi_certificato(grezzo)
     except certificati.ErroreCertificato:
@@ -547,6 +550,21 @@ def segnali_ek(tpm: dict, codice: str | None, archivio: certificati.Archivio) ->
     if voce and not _contiene(cert.emittente_testo, voce.emittenti):
         segnali.append("tpm_ek_emittente_diverso_dal_produttore")
     return sorted(set(segnali))
+
+
+def ek_verificato(tpm: dict, archivio: certificati.Archivio) -> bool:
+    """
+    True solo se il certificato EK sale fino a una radice nota di un costruttore e la sua chiave è l'`ek_pub` del rapporto.
+    Senza questo l'EK può essere di un TPM software: l'attivazione prova solo che chi risponde ha la privata di QUELL'EK.
+    """
+    try:
+        ek = leggi_ek(bytes.fromhex(tpm.get("ek_pub") or ""))
+        cert = certificati.leggi_certificato(bytes.fromhex(tpm.get("ek_certificato") or ""))
+    except (ErroreTpm, certificati.ErroreCertificato, ValueError):
+        return False
+    chiave = certificati.chiave_pubblica(cert)
+    return isinstance(chiave, rsa.RSAPublicKey) and chiave.public_numbers() == ek.public_numbers() and \
+        certificati.verifica_catena(cert, archivio) == "valida"
 
 
 @dataclass
@@ -576,6 +594,10 @@ def _valuta(dati: dict, archivio: certificati.Archivio | None, legame: Legame | 
     archivio = certificati.archivio_dei_costruttori() if archivio is None else archivio
     quote = verifica_quote(tpm, dati.get("nonce") or "", legame)
     segnali = set(classe.segnali) | set(quote.segnali) | set(segnali_ek(tpm, classe.costruttore, archivio))
+    stato = quote.stato
+    if stato == "valida" and not ek_verificato(tpm, archivio):
+        stato = "ek_non_verificato"                # AIK legata, ma a un EK che nessun costruttore noto garantisce
+        segnali.add("tpm_ek_non_verificato")
     if quote.firmware is not None and isinstance(tpm.get("firmware"), int) and tpm["firmware"] != quote.firmware:
         segnali.add("tpm_dati_incoerenti")         # versione del firmware dichiarata diversa da quella firmata dal TPM
-    return EsitoTpm(sorted(segnali), classe.tipo, classe.costruttore, quote.stato)
+    return EsitoTpm(sorted(segnali), classe.tipo, classe.costruttore, stato)

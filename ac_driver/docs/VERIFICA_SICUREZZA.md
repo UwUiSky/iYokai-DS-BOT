@@ -312,7 +312,11 @@ un inventario vuoto o falso con una forma valida. Sono segnali deboli, mai prova
       etichetta «IDENTITY», KDFa, AES-128-CFB, HMAC esterno) e un segreto casuale monouso (in `ac_tpm_attivazioni` solo il suo SHA-256,
       scade in 10 minuti). `ATTIVA <credenziale>` fa `NCryptSetProperty` di `PCP_TPM12_IDACTIVATION` sulla AIK e poi `NCryptGetProperty`
       del segreto; il Desktop lo manda a `POST /api/ac/attiva`. La quote è «valida» solo se firmata dalla AIK attivata in quella sessione
-      (stessa chiave del torneo) e con lo stesso EK del rapporto; altrimenti `tpm_aik_non_legata` (peso 35). Da confermare su Windows:
+      (stessa chiave del torneo) e con lo stesso EK del rapporto; altrimenti `tpm_aik_non_legata` (peso 35). L'attivazione prova solo
+      che chi risponde ha la privata di QUELL'EK, e l'EK arriva dal client: per «valida» serve anche il certificato EK con la stessa
+      chiave e la catena fino a una radice nota di `data/tpm_radici`; altrimenti `ek_non_verificato` con `tpm_ek_non_verificato`
+      (peso 25). Un TPM 2.0 senza certificato (né `PCP_EKNVCERT` dalla NV né `PCP_EKCERT` scaricato da Windows) dà anche
+      `tpm_ek_certificato_assente` (peso 15). Da confermare su Windows:
       (a) che il PCP accetti l'attivazione su una AIK effimera (senza nome); (b) che il formato TPM2B_ID_OBJECT + TPM2B_ENCRYPTED_SECRET
       sia quello atteso (come PCPTool); (c) i tempi: creare la AIK nella `SESSIONE` (RSA 2048 nel TPM) deve stare sotto i 10 secondi
       della pipe. EK solo RSA del modello standard (nameAlg SHA-256, AES-128): un EK ECC dà `tpm_aik_non_legata`.
