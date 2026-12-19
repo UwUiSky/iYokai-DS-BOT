@@ -2543,5 +2543,19 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
   montato sull'header, e TPM virtuale. Il confronto è con il TPM atteso per quella scheda madre (modello e produttore della scheda, costruttore dell'EK).
 - HWID cambiati o falsificati: si confrontano EK, seriali e identificativi con le sessioni precedenti (con HMAC, mai in chiaro). Un cambio che
   coincide con una reinstallazione pulita di Windows (data di installazione nuova, ID macchina nuovo) è normale; un cambio senza reinstallazione, o
-  identificativi che non tornano tra loro, è sospetto.
+  identificativi che non tornano tra loro, è sospetto. Corretto da D205-bis: la reinstallazione da sola non scagiona.
 - Come sempre (D164, D190): solo avvisi allo staff, mai ban automatici.
+
+### D205-bis — La reinstallazione pulita non scagiona (aggiunta a D205), 19/12/2026, indicazione dell'owner
+- Schema tipico di chi usa uno spoofer: toglie il fTPM e monta (o sceglie) un TPM discreto o esterno nuovo, reinstalla Windows con Secure Boot
+  e TPM 2.0 attivi, poi entro la prima ora (al massimo 24–48 ore) e prima di altri programmi installa Discord, il gioco e un servizio di HWID spoof.
+- Quindi una reinstallazione pulita **non** rende normale un cambio di HWID. È sospetta la combinazione:
+  1. TPM cambiato (EK nuovo), soprattutto fTPM → discreto o esterno, o TPM che non è quello di serie della scheda madre;
+  2. Windows installato da poco;
+  3. identificativi (SMBIOS, disco, MAC, MachineGuid) diversi da quelli registrati all'installazione o alla prima sessione, cioè cambiati
+     **dopo** l'installazione;
+  4. poco tempo tra installazione, Discord o gioco e il cambio.
+- Si raccolgono le tracce che restano: storico dei dispositivi nel registro e in setupapi.dev.log, driver o servizi installati e tolti
+  (anche quelli noti degli spoofer), registri eventi, incoerenza tra EK del TPM e gli altri identificativi.
+- Il punteggio sale con quanti punti coincidono; una reinstallazione da sola, senza cambio di TPM né di ID dopo, resta normale.
+- Sempre e solo avvisi allo staff, con il dettaglio di cosa coincide (D164, D190). Mai ban automatici.
