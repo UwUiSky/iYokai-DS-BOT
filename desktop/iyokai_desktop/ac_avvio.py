@@ -2,11 +2,12 @@
 desktop/iyokai_desktop/ac_avvio.py
 ==================================
 Il client della pipe `iyokai-ac` del servizio iYokai AC (D188, D197): apre e chiude l'avvio con Windows del driver per un torneo,
-registra la chiave del torneo (`SESSIONE`, firmata con il segreto della build), gestisce il riavvio («Riavvia ora», tra 5 minuti,
+registra la chiave del torneo (`SESSIONE`, firmata con il segreto della build) e attiva la AIK del TPM con l'EK (`ATTIVA`, D205),
+gestisce il riavvio («Riavvia ora», tra 5 minuti,
 forzato a T-5; rimandabile una sola volta, lo conta il servizio), accende le sonde, dice quale è il processo del gioco, manda
 l'inventario delle finestre (`OVERLAY`), chiede il rapporto firmato e a fine torneo la pulizia totale (`PULIZIA`), che manda al bot.
 Funziona solo su Windows: altrove dice «non disponibile» e non apre niente. Una richiesta per connessione, come vuole il servizio.
-Funzioni coperte: SPEC D.19 (#179, D188, D197)
+Funzioni coperte: SPEC D.19 (#179, D188, D197, D205)
 Dipende da: servizio.py
 """
 
@@ -41,6 +42,9 @@ _FIRMA = re.compile(rb"FIRMA ([0-9a-f]{128})")
 _CHIAVE = re.compile(rb"CHIAVE ([0-9a-f]{128})")
 _FORNITORE = re.compile(rb"FORNITORE (tpm|software)")
 _NONCE = re.compile(r"[0-9a-f]{64}")
+_BLOB = re.compile(r"(?:[0-9a-f]{2}){1,8192}")      # AIK (IdBinding) ed EK del TPM nella SESSIONE (D205)
+_CREDENZIALE = re.compile(r"(?:[0-9a-f]{2}){4,1024}")
+_SEGRETO = re.compile(r"[0-9a-f]{64}")
 
 
 class ErroreAc(Exception):
@@ -244,15 +248,41 @@ class ClientAc:
         if not (isinstance(chiave, str) and _HEX128.fullmatch(chiave) and isinstance(firma, str) and _HEX128.fullmatch(firma)
                 and isinstance(build, str) and _SHA.fullmatch(build) and fornitore in ("tpm", "software")):
             raise ErroreAc("risposta_non_valida")
-        return {"chiave": chiave, "fornitore": fornitore, "build": build, "firma_build": firma}
+        firmata = {"chiave": chiave, "fornitore": fornitore, "build": build, "firma_build": firma}
+        aik, ek = dati.get("aik"), dati.get("ek_pub")
+        if isinstance(aik, str) and _BLOB.fullmatch(aik) and isinstance(ek, str) and _BLOB.fullmatch(ek):
+            firmata.update(aik=aik, ek_pub=ek)      # la AIK del TPM da legare all'EK (D205); senza TPM non c'è
+        return firmata
+
+    def attiva(self, credenziale: str) -> str | None:
+        """ActivateCredential nel TPM (`ATTIVA`): il segreto che solo quel TPM sa aprire per la AIK della sessione (D205)."""
+        if not self.disponibile:
+            return None
+        if not isinstance(credenziale, str) or not _CREDENZIALE.fullmatch(credenziale):
+            raise ErroreAc("richiesta_non_valida")
+        dati = self._json(f"ATTIVA {credenziale}".encode("ascii"))
+        segreto = dati.get("segreto")
+        if dati.get("attiva") != "ok" or not isinstance(segreto, str) or not _SEGRETO.fullmatch(segreto):
+            return None
+        return segreto
 
     def registra_sessione(self, servizio, torneo: int) -> dict | None:
-        """Sfida dal bot (`GET /api/ac/nonce`), firma del servizio, registrazione (`POST /api/ac/sessione`). Da fare a ogni avvio del PC."""
+        """
+        Sfida dal bot (`GET /api/ac/nonce`), firma del servizio, registrazione (`POST /api/ac/sessione`). Da fare a ogni avvio del
+        PC. Se il bot manda la credenziale della AIK (D205), il servizio la apre nel TPM e il segreto torna al bot
+        (`POST /api/ac/attiva`). Se l'attivazione non va, la sessione resta: la quote sarà solo «non legata» per lo staff.
+        """
         if not self.disponibile:
             return None
         sfida = servizio.ac_nonce()
         firmata = self.sessione(torneo, sfida)
-        return servizio._chiama("POST", "/api/ac/sessione", corpo={"torneo": torneo, "sfida": sfida, **firmata})
+        esito = servizio._chiama("POST", "/api/ac/sessione", corpo={"torneo": torneo, "sfida": sfida, **firmata})
+        credenziale = esito.get("attivazione") if isinstance(esito, dict) else None
+        if isinstance(credenziale, str) and _CREDENZIALE.fullmatch(credenziale):
+            segreto = self.attiva(credenziale)
+            if segreto is not None:
+                servizio._chiama("POST", "/api/ac/attiva", corpo={"torneo": torneo, "segreto": segreto})
+        return esito
 
     # ---------------------------------------------------------------- domande a sorpresa (D187)
     def domanda(self, torneo: int, sfida: str) -> str | None:

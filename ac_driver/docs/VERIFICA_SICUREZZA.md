@@ -307,16 +307,29 @@ un inventario vuoto o falso con una forma valida. Sono segnali deboli, mai prova
 - [ ] La AIK è effimera (nessun nome): dopo `PULIZIA` e dopo una nuova `SESSIONE` non resta nessuna chiave in
       `certutil -csp "Microsoft Platform Crypto Provider" -key`. Nessun comando distruttivo: solo `TPM2_GetCapability` con
       `Tbsip_Submit_Command` (un test lo controlla); `tpm.msc` dopo la prova mostra lo stesso stato di prima.
+- [ ] **Attivazione della AIK (D205).** `SESSIONE` risponde anche con `aik` (IdBinding) ed `ek_pub`; il server controlla gli attributi
+      (fixedTPM, fixedParent, sensitiveDataOrigin, restricted, sign, niente decrypt), fa MakeCredential con l'EK (seme RSA-OAEP con
+      etichetta «IDENTITY», KDFa, AES-128-CFB, HMAC esterno) e un segreto casuale monouso (in `ac_tpm_attivazioni` solo il suo SHA-256,
+      scade in 10 minuti). `ATTIVA <credenziale>` fa `NCryptSetProperty` di `PCP_TPM12_IDACTIVATION` sulla AIK e poi `NCryptGetProperty`
+      del segreto; il Desktop lo manda a `POST /api/ac/attiva`. La quote è «valida» solo se firmata dalla AIK attivata in quella sessione
+      (stessa chiave del torneo) e con lo stesso EK del rapporto; altrimenti `tpm_aik_non_legata` (peso 35). Da confermare su Windows:
+      (a) che il PCP accetti l'attivazione su una AIK effimera (senza nome); (b) che il formato TPM2B_ID_OBJECT + TPM2B_ENCRYPTED_SECRET
+      sia quello atteso (come PCPTool); (c) i tempi: creare la AIK nella `SESSIONE` (RSA 2048 nel TPM) deve stare sotto i 10 secondi
+      della pipe. EK solo RSA del modello standard (nameAlg SHA-256, AES-128): un EK ECC dà `tpm_aik_non_legata`.
 - [ ] Tipo di TPM: Intel PTT (firmware_cpu), AMD fTPM, Pluton, Infineon/Nuvoton saldato (portatile o PC di marca), modulo sull'header di una
       scheda ASUS/MSI/Gigabyte (`tpm_modulo_esterno`), Hyper-V con vTPM (`tpm_virtuale`). Catena EK verso `data/tpm_radici` valida sui PC veri.
 - [ ] **HWID (D205, D205-bis).** Sezione `hwid` solo con SHA-256; il server salva solo HMAC (`ac_hwid`). Tracce: `installazione_ore`,
-      `guid_scritto_dopo_ore` (cambiando il MachineGuid a mano dopo l'installazione compare), `discord_dopo_ore`, `mac_sovrascritti`
-      (NetworkAddress nel registro), `driver_senza_file` (servizio di un driver con il file cancellato), `servizi_dopo` (eventi 7045),
-      `setupapi` (installazioni di TPM e dischi in setupapi.dev.log dopo Windows), `dispositivi` (dischi fissi, schede di rete PCI e TPM
-      presenti, tolti e installati dopo). Le soglie (48 ore, 2 ore per Discord, 10 minuti di margine) vanno tarate su PC veri.
-- [ ] NON FATTI: legame crittografico della AIK con l'EK (attivazione della credenziale: serve un giro in più tra server e servizio,
-      MakeCredential sul server e `PCP_TPM12_IDACTIVATION` sul servizio); finché manca, un TPM finto può firmare con una chiave sua e
-      il server lo vede solo dalla catena EK e dalle incoerenze. FLOCKDN e PR0-PR4 della SPI Intel (registri
+      `aggiornamento` (chiave `HKLM\SYSTEM\Setup\Source OS` o profilo utente più vecchio di InstallDate: niente `windows_recente`),
+      `discord_dopo_ore` (assente se Discord è più vecchio di InstallDate), `mac_sovrascritti` (NetworkAddress solo su schede fisiche PCI,
+      scritto dopo l'installazione), `driver_senza_file` (driver del kernel installati nella prima settimana, evento 7045, col file tolto;
+      percorsi normalizzati; senza file non c'è firmatario da leggere, quindi è solo un punto di dettaglio), `servizi_dopo`, `setupapi`
+      (installazioni del TPM dopo Windows; i dischi solo contati), `dispositivi`: `disco_sistema` (il disco di Windows; esterno se
+      rimovibile su un nodo padre, USB, SD o VHD; stesso modello di un disco tolto = rienumerato dal driver RST/VMD), `rete_pci` (schede
+      PCI fisse) e `tpm`: nuovi tra i presenti (`DIGCF_PRESENT`), tolti solo entro 7 giorni dall'installazione e al massimo 8. Il
+      MachineGuid si confronta solo tra sessioni con la stessa installazione (la data della chiave Cryptography non si usa più).
+      Prove dei falsi positivi: reinstallazione con un disco USB, con il driver Intel RST, con una VPN e con CPU-Z: mai 2 coincidenze.
+      Le soglie (48 ore, 2 ore per Discord, 10 minuti di margine, 7 giorni) vanno tarate su PC veri.
+- [ ] NON FATTI: FLOCKDN e PR0-PR4 della SPI Intel (registri
       MMIO nel BAR SPIBAR del controller 0:1F.5: serve mappare memoria fisica del chipset, da disegnare con cura), registri SMI
       della FCH AMD (MMIO ACPI a 0xFED80000 del chipset: stesso motivo).
 

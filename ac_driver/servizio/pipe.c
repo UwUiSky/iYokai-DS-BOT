@@ -14,7 +14,9 @@
  *   AVVIO apri | AVVIO chiudi  -> {"avvio":"ok"|"errore",...}: driver con Windows finché il torneo è aperto (D188)
  *   RIAVVIO ora|attesa|forzato|rimanda [secondi] -> {"riavvio":"ok"|"errore",...}: riavvio con avviso, rimandabile una volta;
  *                              «forzato» (T-5, D197) chiude i programmi dopo un minuto di avviso
- *   SESSIONE <torneo> <sfida 64 hex> -> {"sessione":"ok","chiave","fornitore","build","firma_build"}: chiave del torneo nuova (D197)
+ *   SESSIONE <torneo> <sfida 64 hex> -> {"sessione":"ok","chiave","fornitore","build","firma_build","aik","ek_pub"}: chiave del
+ *                              torneo nuova (D197) e AIK effimera del TPM con l'EK pubblico (D205; null senza TPM)
+ *   ATTIVA <credenziale hex>   -> {"attiva":"ok","segreto"}|{"attiva":"errore","codice"}: ActivateCredential della AIK (D205)
  *   OVERLAY <struttura fissa>  -> {"overlay":"ok"|"rifiutato"}: inventario delle finestre fatto dal Desktop (segnale debole)
  *   INPUT <struttura fissa>    -> {"input":"ok"|"rifiutato"}: tempi e movimento di mouse e controller misurati dal Desktop (debole)
  *   DOMANDA <torneo> <sfida 64 hex> -> {"domanda":"ok","firma"}: domanda a sorpresa del server firmata col segreto della build (D187)
@@ -187,6 +189,10 @@ static BOOL IyacGestisci(IYAC_CONTESTO *c, const char *req, size_t len, IYAC_JSO
 
     if (len > 9 && len <= 9 + 20 + 1 + IYAC_NONCE_HEX_CHARS && memcmp(req, "SESSIONE ", 9) == 0) {
         return IyacSessioneComando(c, req + 9, len - 9, out);
+    }
+
+    if (len > 7 && len <= 7 + 2048 && memcmp(req, "ATTIVA ", 7) == 0) {
+        return IyacTpmAttivaComando(req + 7, len - 7, out);
     }
 
     if (len > 8 && len <= 8 + 20 + 1 + IYAC_NONCE_HEX_CHARS && memcmp(req, "DOMANDA ", 8) == 0) {

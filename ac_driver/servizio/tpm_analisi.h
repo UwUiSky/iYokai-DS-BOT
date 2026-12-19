@@ -9,6 +9,8 @@
 #ifndef IYAC_TPM_ANALISI_H
 #define IYAC_TPM_ANALISI_H
 
+#include <wchar.h>
+
 #define IYAC_TPM_CMD_PROPRIETA_BYTE 22u
 #define IYAC_TPM_PCR_EVENTI_MAX     1024u
 #define IYAC_HWID_TESTO_MAX         65u    /* byte per testo, terminatore compreso */
@@ -52,7 +54,7 @@ typedef struct _IYAC_SETUPAPI {
     unsigned sezioni;             /* installazioni di dispositivi dopo la soglia */
     unsigned tpm;                 /* ... di un TPM (ACPI\MSFT0101) */
     unsigned disco;               /* ... di un disco (SCSI\Disk, NVMe) */
-    unsigned long long primo;     /* ora locale AAAAMMGGhhmmss del primo TPM o disco dopo la soglia, 0 se nessuno */
+    unsigned long long primo;     /* ora locale AAAAMMGGhhmmss del primo TPM dopo la soglia, 0 se nessuno */
 } IYAC_SETUPAPI;
 
 /* TPM2_GetCapability(TPM_CAP_TPM_PROPERTIES, TPM_PT_MANUFACTURER, 8): sola lettura. */
@@ -67,5 +69,27 @@ int IyacSmbiosIdentita(const unsigned char *tab, unsigned len, IYAC_SMBIOS_ID *s
 
 /* setupapi.dev.log: sezioni «Device Install» con «Section start» dopo `soglia` (ora locale AAAAMMGGhhmmss). Solo conteggi. */
 int IyacSetupapiConta(const char *testo, unsigned len, unsigned long long soglia, IYAC_SETUPAPI *r);
+
+/* D205-bis: quali dispositivi sono identificativi della macchina e quando contano. ID d'istanza in ASCII; tempi in FILETIME. */
+#define IYAC_HWID_MODELLO_MAX 64u
+#define IYAC_FT_ORA           36000000000ull   /* un'ora in unità da 100 ns */
+#define IYAC_HWID_ORE_MAX     87600u           /* 10 anni: oltre, il numero non dice di più */
+/* 1 se l'istanza non è un pezzo fisso della macchina: USBSTOR\, USB\, SD\, SDBUS\, disco virtuale (VHD, Msft Virtual Disk). */
+int IyacIstanzaEsterna(const char *istanza);
+/* 1 se un nodo della catena dei padri rende il dispositivo esterno: rimovibile, sotto USB o SD, o creato dal software (ROOT\). */
+int IyacAntenatoEsterno(const char *istanza, int rimovibile);
+/* Il modello del disco («PROD_...» in maiuscolo) dall'ID d'istanza; 1 se c'è. Stesso modello = stesso disco rienumerato. */
+int IyacDiscoModello(const char *istanza, char *out, unsigned n);
+/* 1 se `quando` è dopo `soglia` e non oltre `fine`. */
+int IyacNellaFinestra(unsigned long long quando, unsigned long long soglia, unsigned long long fine);
+/* Ore da `inizio` a `dopo`, con tetto; 0 (= «assente») se `dopo` manca o viene prima di `inizio`. */
+int IyacOreDopo(unsigned long long inizio, unsigned long long dopo, unsigned *ore);
+/* 1 se InstallDate è di un aggiornamento di funzionalità: chiave Setup\Source OS, o profilo utente più vecchio di un giorno. */
+int IyacAggiornamentoFunzionalita(int sourceOs, unsigned long long profilo, unsigned long long installata);
+/* 1 per una scheda di rete fisica (NCF_PHYSICAL, non NCF_VIRTUAL) sul bus PCI. */
+int IyacMacFisico(unsigned long caratteristiche, const char *istanza);
+/* ImagePath di un servizio come percorso di file: toglie virgolette e argomenti, \??\, \SystemRoot\, %SystemRoot%, %windir%,
+ * percorsi relativi (System32\...) e \Windows\... senza unità. `windows`: la cartella di Windows («C:\Windows»). 1 se va. */
+int IyacPercorsoDriver(const wchar_t *immagine, const wchar_t *windows, wchar_t *out, unsigned n);
 
 #endif

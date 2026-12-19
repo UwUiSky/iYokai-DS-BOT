@@ -1,7 +1,8 @@
 """
 core/ac_hwid.py
 ===============
-Il punto unico di TPM e HWID nel rapporto di iYokai AC (D205): segnali della quote, del certificato EK e del tipo di TPM,
+Il punto unico di TPM e HWID nel rapporto di iYokai AC (D205): segnali della quote (valida solo con la AIK attivata nella
+sessione), del certificato EK e del tipo di TPM,
 poi confronto degli identificativi con l'ultima sessione e con la prima della stessa installazione di Windows, punti di
 D205-bis che coincidono (con le tracce del PC) e salvataggio delle impronte (HMAC con la chiave `AC_CONFRONTI_CHIAVE`; senza
 chiave il confronto degli HWID si salta). Solo segnali per lo staff, mai ban.
@@ -22,9 +23,12 @@ def _repo(pool) -> HwidRepository:
     return HwidRepository(pool_provider=lambda: pool) if pool is not None else repo
 
 
-async def segnali(dati: dict, user_id: int, pool=None) -> list[str]:
-    """I nomi dei segnali di TPM e HWID per questo rapporto (già ripulito). Ricorda le impronte della sessione."""
-    tpm = ac_tpm_logic.valuta(dati)
+async def segnali(dati: dict, user_id: int, pool=None, legata: ac_tpm_logic.Legame | None = None) -> list[str]:
+    """
+    I nomi dei segnali di TPM e HWID per questo rapporto (già ripulito). Ricorda le impronte della sessione. `legata`: la AIK
+    attivata nella sessione (core/ac_tpm_attivazione.py).
+    """
+    tpm = ac_tpm_logic.valuta(dati, legame=legata)
     trovati = set(tpm.segnali)
     if "tpm" not in dati and "hwid" not in dati:
         return sorted(trovati)                      # rapporto vecchio: niente da confrontare

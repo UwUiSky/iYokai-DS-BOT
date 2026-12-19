@@ -5,7 +5,9 @@
  * Funzioni pure, provate con un compilatore normale. Mai una lettura oltre la lunghezza data.
  * Strutture: TCG «TPM 2.0 Library» Part 2/3 (big-endian), «PC Client Platform Firmware Profile» (log, little-endian),
  * DMTF DSP0134 (SMBIOS); setupapi.dev.log come lo scrive Windows («>>>  [Device Install ...]», «>>>  Section start AAAA/MM/GG hh:mm:ss»).
- * Funzioni coperte: SPEC D.18, D205.
+ * D205-bis: quali dispositivi identificano la macchina (niente USB, SD, VHD, rimovibili sui padri, disco rienumerato dal
+ * driver RST/VMD), finestre di tempo, aggiornamento di funzionalità, schede di rete fisiche, percorsi dei driver.
+ * Funzioni coperte: SPEC D.18, D205, D205-bis.
  */
 #include <string.h>
 #include "tpm_analisi.h"
@@ -312,11 +314,160 @@ int IyacSetupapiConta(const char *testo, unsigned len, unsigned long long soglia
                 r->sezioni++;
                 r->tpm += (unsigned)tpm;
                 r->disco += (unsigned)disco;
-                if ((tpm || disco) && (r->primo == 0 || quando < r->primo)) r->primo = quando;
+                if (tpm && (r->primo == 0 || quando < r->primo)) r->primo = quando;   /* un disco nuovo può essere esterno */
             }
         }
         pos = fine + 1u;
     }
     r->letto = 1;
     return 1;
+}
+
+/* ---------------------------------------------------------------- D205-bis: dispositivi, tempi, percorsi */
+static char Maiuscola(char c)
+{
+    return (c >= 'a' && c <= 'z') ? (char)(c - 32) : c;
+}
+
+static int IniziaCon(const char *s, const char *prefisso)
+{
+    while (*prefisso) {
+        if (Maiuscola(*s) != *prefisso) return 0;
+        s++;
+        prefisso++;
+    }
+    return 1;
+}
+
+static int ContieneTesto(const char *s, const char *ago)
+{
+    unsigned i;
+    for (i = 0; s[i] != 0 && i < 512u; i++) {
+        if (IniziaCon(s + i, ago)) return 1;
+    }
+    return 0;
+}
+
+int IyacIstanzaEsterna(const char *istanza)
+{
+    if (istanza == NULL || istanza[0] == 0) return 1;
+    return IniziaCon(istanza, "USBSTOR\\") || IniziaCon(istanza, "USB\\") || IniziaCon(istanza, "SD\\") ||
+           IniziaCon(istanza, "SDBUS\\") || ContieneTesto(istanza, "PROD_VIRTUAL_DISK") || ContieneTesto(istanza, "VHD");
+}
+
+int IyacAntenatoEsterno(const char *istanza, int rimovibile)
+{
+    if (rimovibile) return 1;
+    if (istanza == NULL) return 0;
+    return IniziaCon(istanza, "USB\\") || IniziaCon(istanza, "USBSTOR\\") || IniziaCon(istanza, "SD\\") ||
+           IniziaCon(istanza, "SDBUS\\") || IniziaCon(istanza, "ROOT\\");
+}
+
+int IyacDiscoModello(const char *istanza, char *out, unsigned n)
+{
+    unsigned i, k = 0;
+
+    if (out == NULL || n == 0) return 0;
+    out[0] = 0;
+    if (istanza == NULL) return 0;
+    for (i = 0; istanza[i] != 0 && istanza[i] != '\\' && i < 256u; i++) ;   /* salta l'enumeratore («SCSI\») */
+    for (; istanza[i] != 0 && i < 256u; i++) {
+        if (IniziaCon(istanza + i, "PROD_")) break;
+    }
+    if (istanza[i] == 0 || i >= 256u) return 0;
+    for (; istanza[i] != 0 && istanza[i] != '&' && istanza[i] != '\\' && k + 1u < n; i++) out[k++] = Maiuscola(istanza[i]);
+    out[k] = 0;
+    return k > 5u;
+}
+
+int IyacNellaFinestra(unsigned long long quando, unsigned long long soglia, unsigned long long fine)
+{
+    return quando > soglia && quando <= fine;
+}
+
+int IyacOreDopo(unsigned long long inizio, unsigned long long dopo, unsigned *ore)
+{
+    unsigned long long h;
+
+    *ore = 0;
+    if (dopo == 0 || inizio == 0 || dopo < inizio) return 0;
+    h = (dopo - inizio) / IYAC_FT_ORA;
+    *ore = h > IYAC_HWID_ORE_MAX ? IYAC_HWID_ORE_MAX : (unsigned)h;
+    return 1;
+}
+
+int IyacAggiornamentoFunzionalita(int sourceOs, unsigned long long profilo, unsigned long long installata)
+{
+    return sourceOs || (profilo != 0 && installata != 0 && profilo + 24ull * IYAC_FT_ORA < installata);
+}
+
+int IyacMacFisico(unsigned long caratteristiche, const char *istanza)
+{
+    return (caratteristiche & 0x4ul) && !(caratteristiche & 0x1ul) && istanza != NULL && IniziaCon(istanza, "PCI\\");
+}
+
+static wchar_t MaiuscolaW(wchar_t c)
+{
+    return (c >= L'a' && c <= L'z') ? (wchar_t)(c - 32) : c;
+}
+
+static int IniziaConW(const wchar_t *s, const wchar_t *prefisso)
+{
+    while (*prefisso) {
+        if (MaiuscolaW(*s) != MaiuscolaW(*prefisso)) return 0;
+        s++;
+        prefisso++;
+    }
+    return 1;
+}
+
+static unsigned LunghezzaW(const wchar_t *s)
+{
+    unsigned n = 0;
+    while (s[n] != 0 && n < 1024u) n++;
+    return n;
+}
+
+static int Accoda(wchar_t *out, unsigned n, unsigned *k, const wchar_t *pezzo, unsigned quanti)
+{
+    unsigned i;
+    for (i = 0; i < quanti && pezzo[i] != 0; i++) {
+        if (*k + 1u >= n) return 0;
+        out[(*k)++] = pezzo[i];
+    }
+    out[*k] = 0;
+    return 1;
+}
+
+int IyacPercorsoDriver(const wchar_t *immagine, const wchar_t *windows, wchar_t *out, unsigned n)
+{
+    const wchar_t *p = immagine;
+    unsigned lun = 0, k = 0;
+    static const wchar_t *const radici[] = { L"\\SystemRoot\\", L"%SystemRoot%\\", L"%windir%\\" };
+    unsigned i;
+
+    if (immagine == NULL || windows == NULL || out == NULL || n < 4u || windows[0] == 0 || windows[1] != L':') return 0;
+    out[0] = 0;
+    while (*p == L' ') p++;
+    if (*p == L'"') {
+        p++;
+        while (p[lun] != 0 && p[lun] != L'"' && lun < 1024u) lun++;
+    } else {
+        while (p[lun] != 0 && lun < 1024u) lun++;
+        /* senza virgolette: gli argomenti dopo «.sys » si tolgono */
+        for (i = 0; i + 4u < lun; i++) {
+            if (IniziaConW(p + i, L".sys ") || IniziaConW(p + i, L".exe ")) { lun = i + 4u; break; }
+        }
+    }
+    if (lun == 0) return 0;
+    if (IniziaConW(p, L"\\??\\")) { p += 4; lun -= 4u; }
+    for (i = 0; i < 3u; i++) {
+        unsigned r = LunghezzaW(radici[i]);
+        if (lun > r && IniziaConW(p, radici[i])) {
+            return Accoda(out, n, &k, windows, 1024u) && Accoda(out, n, &k, L"\\", 1u) && Accoda(out, n, &k, p + r, lun - r);
+        }
+    }
+    if (lun > 2u && p[1] == L':') return Accoda(out, n, &k, p, lun);                       /* C:\... */
+    if (p[0] == L'\\') return Accoda(out, n, &k, windows, 2u) && Accoda(out, n, &k, p, lun);  /* \Windows\... sull'unità di Windows */
+    return Accoda(out, n, &k, windows, 1024u) && Accoda(out, n, &k, L"\\", 1u) && Accoda(out, n, &k, p, lun);   /* System32\... */
 }

@@ -1,9 +1,11 @@
 """
 core/ac_tpm_logic.py
 ====================
-TPM nel rapporto di iYokai AC (D205): verifica della quote dei PCR di avvio (firma della chiave di attestazione, nonce del
-server, PCR rifatti dal log TCG), certificato EK verso le radici dei costruttori e tipo di TPM (firmware della CPU, Pluton,
-discreto di serie, modulo esterno sull'header, virtuale). Solo segnali per lo staff, mai ban (D164, D190).
+TPM nel rapporto di iYokai AC (D205): attivazione della chiave di attestazione (AIK) con l'EK (MakeCredential del server:
+solo il TPM con quell'EK sa aprire il segreto, e solo per quella AIK), verifica della quote dei PCR di avvio (firma della
+AIK attivata nella sessione, nonce del server, PCR rifatti dal log TCG), certificato EK verso le radici dei costruttori e
+tipo di TPM (firmware della CPU, Pluton, discreto di serie, modulo esterno sull'header, virtuale). Una quote firmata da
+una AIK non attivata non è mai «valida» (`tpm_aik_non_legata`). Solo segnali per lo staff, mai ban (D164, D190).
 Le strutture sono quelle della specifica TPM 2.0 (TCG «TPM 2.0 Library», Part 2: Structures), in big-endian; l'intestazione
 della dichiarazione di Windows (NCRYPT_TPM_PLATFORM_ATTESTATION_STATEMENT, ncrypt.h) è little-endian.
 Funzioni pure: il chiamante passa il rapporto già ripulito.
@@ -14,6 +16,8 @@ Dipende da: core/ac_tpm_certificati.py
 from __future__ import annotations
 
 import hashlib
+import hmac
+import os
 import re
 import struct
 from dataclasses import dataclass, field
@@ -22,6 +26,12 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa
 from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms
+
+try:
+    from cryptography.hazmat.decrepit.ciphers.modes import CFB
+except ImportError:   # cryptography < 43
+    from cryptography.hazmat.primitives.ciphers.modes import CFB
 
 from core import ac_tpm_certificati as certificati
 
@@ -96,7 +106,7 @@ SEGNALI = (
     "tpm_quote_assente", "tpm_quote_non_valida", "tpm_quote_nonce_diverso", "tpm_pcr_diversi_dal_log", "tpm_ek_assente",
     "tpm_ek_certificato_non_valido", "tpm_ek_radice_sconosciuta", "tpm_ek_emittente_diverso_dal_produttore",
     "tpm_firmware_diverso_dalla_cpu", "tpm_virtuale", "tpm_modulo_esterno", "tpm_produttore_sconosciuto",
-    "tpm_dati_incoerenti",
+    "tpm_dati_incoerenti", "tpm_aik_non_legata",
 )
 
 
@@ -290,6 +300,73 @@ def leggi_ek(dati: bytes):
     return rsa.RSAPublicNumbers(esponente, modulo).public_key()
 
 
+# ---------------------------------------------------------------- attivazione della AIK (MakeCredential)
+# TCG «TPM 2.0 Library» Part 1, 24 (Credential Protection) e 11.4.10.2 (KDFa); Part 3, TPM2_MakeCredential. L'EK è quello del
+# modello standard (TCG «EK Credential Profile», RSA 2048 «Low Range»): nameAlg SHA-256, simmetrica AES-128 CFB. Il blob per
+# Windows (NCRYPT_PCP_TPM12_IDACTIVATION_PROPERTY, come in PCPTool di Microsoft) è TPM2B_ID_OBJECT seguito da
+# TPM2B_ENCRYPTED_SECRET.
+BYTE_SEGRETO = 32
+MAX_BYTE_EK = 1024
+
+
+@dataclass(frozen=True)
+class Legame:
+    """La AIK attivata nella sessione: il suo nome TPM (esadecimale) e l'impronta dell'EK che l'ha attivata."""
+    aik_nome: str
+    ek_sha256: str
+
+
+def impronta_ek(ek_pub_hex: object) -> str | None:
+    """SHA-256 del blob EK pubblico del rapporto o della sessione (esadecimale), o None."""
+    if not isinstance(ek_pub_hex, str) or not ek_pub_hex or len(ek_pub_hex) > 2 * MAX_BYTE_EK:
+        return None
+    try:
+        return hashlib.sha256(bytes.fromhex(ek_pub_hex)).hexdigest()
+    except ValueError:
+        return None
+
+
+def controlla_aik(area: bytes) -> PubblicaTpm:
+    """
+    L'area pubblica (TPMT_PUBLIC) di una AIK vera: del TPM (fixedTPM, fixedParent, sensitiveDataOrigin), ristretta e solo
+    per firmare. Altrimenti `ErroreTpm`.
+    """
+    aik = leggi_pubblica(area)
+    if (aik.attributi & ATTR_AIK) != ATTR_AIK or aik.attributi & ATTR_DECRYPT:
+        raise ErroreTpm("attributi")
+    aik.nome()                                      # nameAlg conosciuto
+    return aik
+
+
+def _kdfa(chiave: bytes, etichetta: bytes, contesto_u: bytes, contesto_v: bytes, bit: int) -> bytes:
+    uscita, contatore = b"", 1
+    while len(uscita) * 8 < bit:
+        uscita += hmac.new(chiave, struct.pack(">I", contatore) + etichetta + b"\x00" + contesto_u + contesto_v
+                           + struct.pack(">I", bit), hashlib.sha256).digest()
+        contatore += 1
+    return uscita[:bit // 8]
+
+
+def crea_credenziale(ek_blob: bytes, nome_aik: bytes, segreto: bytes, seme: bytes | None = None) -> bytes:
+    """
+    MakeCredential per l'EK RSA (blob BCRYPT_RSAPUBLIC_BLOB del PCP) e il nome della AIK: solo il TPM con quell'EK, e solo
+    per quella AIK, rende `segreto`. Torna il blob di attivazione per Windows. `ErroreTpm` se l'EK non si legge.
+    """
+    if not isinstance(ek_blob, (bytes, bytearray)) or len(ek_blob) > MAX_BYTE_EK or not 2 <= len(segreto) <= 64:
+        raise ErroreTpm("credenziale")
+    ek = leggi_ek(bytes(ek_blob))
+    if ek.key_size < 2048:
+        raise ErroreTpm("ek")
+    seme = os.urandom(32) if seme is None else seme
+    cifrato_seme = ek.encrypt(seme, padding.OAEP(padding.MGF1(hashes.SHA256()), hashes.SHA256(), b"IDENTITY\x00"))
+    simmetrica = _kdfa(seme, b"STORAGE", nome_aik, b"", 128)
+    cifratore = Cipher(algorithms.AES(simmetrica), CFB(bytes(16))).encryptor()
+    identita = cifratore.update(struct.pack(">H", len(segreto)) + segreto) + cifratore.finalize()
+    integrita = hmac.new(_kdfa(seme, b"INTEGRITY", b"", b"", 256), identita + nome_aik, hashlib.sha256).digest()
+    oggetto = struct.pack(">H", len(integrita)) + integrita + identita
+    return struct.pack(">H", len(oggetto)) + oggetto + struct.pack(">H", len(cifrato_seme)) + cifrato_seme
+
+
 def firma_valida(pubblica: PubblicaTpm, firma: FirmaTpm, messaggio: bytes) -> bool:
     hash_cls = _HASH[firma.hash][0]
     try:
@@ -338,11 +415,12 @@ class EsitoQuote:
     firmware: int | None = None
 
 
-def verifica_quote(tpm: dict, nonce_hex: str) -> EsitoQuote:
+def verifica_quote(tpm: dict, nonce_hex: str, attivata: Legame | None = None) -> EsitoQuote:
     """
     La quote del rapporto: struttura, chiave di attestazione (attributi di una AIK, nome uguale al firmatario), firma, nonce
     del server (quello del rapporto, già monouso: il server lo consuma prima di leggere), PCR 0-7 coerenti con il digest
-    firmato e con il log TCG rifatto dal server.
+    firmato e con il log TCG rifatto dal server. «valida» solo se la AIK è quella attivata in questa sessione (`attivata`)
+    con lo stesso EK del rapporto; altrimenti «non_legata» con `tpm_aik_non_legata` (una chiave di software firma tutto).
     """
     grezza, legame = tpm.get("dichiarazione"), tpm.get("aik")
     if not grezza or not legame:
@@ -372,6 +450,10 @@ def verifica_quote(tpm: dict, nonce_hex: str) -> EsitoQuote:
     if dich.pcr_alg == 0x000B and tpm.get("log_algoritmo") == 0x000B and eventi and not tpm.get("log_troncato"):
         if rifai_pcr(eventi, tpm.get("log_localita") or 0) != list(dich.pcr[:8]):
             segnali.append("tpm_pcr_diversi_dal_log")
+    legata = attivata is not None and hmac.compare_digest(attivata.aik_nome, nome.hex()) and \
+        hmac.compare_digest(attivata.ek_sha256, impronta_ek(tpm.get("ek_pub")) or "")
+    if not legata:
+        return EsitoQuote("non_legata", segnali + ["tpm_aik_non_legata"], dich.pcr, attest.firmware)
     return EsitoQuote("valida", segnali, dich.pcr, attest.firmware)
 
 
@@ -475,14 +557,24 @@ class EsitoTpm:
     quote: str
 
 
-def valuta(dati: dict, archivio: certificati.Archivio | None = None) -> EsitoTpm:
-    """Tutti i segnali del TPM per un rapporto ripulito (sezione `tpm` e il suo `nonce`)."""
+def valuta(dati: dict, archivio: certificati.Archivio | None = None, legame: Legame | None = None) -> EsitoTpm:
+    """
+    Tutti i segnali del TPM per un rapporto ripulito (sezione `tpm` e il suo `nonce`). `legame`: la AIK attivata nella
+    sessione. Un errore inatteso sui dati del TPM dà `tpm_dati_incoerenti` e non ferma il resto del rischio.
+    """
+    try:
+        return _valuta(dati, archivio, legame)
+    except Exception:   # noqa: BLE001 - dati del PC: un guasto qui non deve far cadere gli altri segnali
+        return EsitoTpm(["tpm_dati_incoerenti"], "sconosciuto", None, "non_valida")
+
+
+def _valuta(dati: dict, archivio: certificati.Archivio | None, legame: Legame | None) -> EsitoTpm:
     tpm = dati.get("tpm") or {}
     classe = classifica(dati)
     if classe.tipo == "assente":
         return EsitoTpm([], "assente", None, "assente")
     archivio = certificati.archivio_dei_costruttori() if archivio is None else archivio
-    quote = verifica_quote(tpm, dati.get("nonce") or "")
+    quote = verifica_quote(tpm, dati.get("nonce") or "", legame)
     segnali = set(classe.segnali) | set(quote.segnali) | set(segnali_ek(tpm, classe.costruttore, archivio))
     if quote.firmware is not None and isinstance(tpm.get("firmware"), int) and tpm["firmware"] != quote.firmware:
         segnali.add("tpm_dati_incoerenti")         # versione del firmware dichiarata diversa da quella firmata dal TPM

@@ -145,10 +145,10 @@ _SPEC = {
     # Identificativi del PC (D205): solo SHA-256 (il server li rifà in HMAC), telaio SMBIOS e valori di fabbrica segnati.
     # Tracce dei cambi dopo l'installazione di Windows (D205-bis): solo ore e conteggi.
     "hwid": ("?", {"letto": "b", "sistema_seriale": "?h", "scheda_seriale": "?h", "uuid": "?h", "segnaposto": "u", "telaio": "?u",
-                   "machine_guid": "?h", "installazione": "?h", "installazione_ore": "?u", "guid_scritto_dopo_ore": "?u",
+                   "machine_guid": "?h", "installazione": "?h", "installazione_ore": "?u", "aggiornamento": "?b",
                    "discord_dopo_ore": "?u", "mac_sovrascritti": "u", "driver_senza_file": "u", "servizi_dopo": "?u",
-                   "setupapi": ("?", {"sezioni_dopo": "u", "tpm_dopo": "u", "disco_dopo": "u", "primo_dopo_ore": "?u"}),
-                   "dispositivi": ("l", 3, {"classe": "s8", "presenti": "u", "tolti": "u", "nuovi_dopo": "u",
+                   "setupapi": ("?", {"sezioni_dopo": "u", "tpm_dopo": "u", "disco_dopo": "u", "tpm_primo_dopo_ore": "?u"}),
+                   "dispositivi": ("l", 3, {"classe": "s16", "presenti": "u", "tolti": "u", "nuovi_dopo": "u",
                                             "primo_dopo_ore": "?u"})}),
     "moduli": ("l", 512, {"percorso": "s260", "dimensione": "u", "sha256": "?h", "vulnerabile_noto": "b"}),
     "moduli_totale": "u",

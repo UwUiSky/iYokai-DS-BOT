@@ -27,6 +27,8 @@ from cryptography.hazmat.primitives.serialization import load_der_public_key
 CARTELLA_RADICI = Path(__file__).resolve().parents[1] / "data" / "tpm_radici"
 MAX_ANELLI = 6               # foglia, al più 4 intermedi, radice
 MAX_BYTE_CERTIFICATO = 8192
+MAX_BYTE_OID = 64            # gli OID veri dei certificati EK stanno sotto i 20 byte
+MAX_BYTE_NUMERO_OID = 9      # un numero dell'OID fino a 63 bit
 
 ESITI = ("valida", "firma_non_valida", "radice_sconosciuta", "non_leggibile", "non_configurata")
 
@@ -81,15 +83,19 @@ def _figli(b: bytes, inizio: int, fine: int) -> list[tuple[int, int, int, int]]:
 
 
 def _oid(dati: bytes) -> str:
-    if not dati:
+    """Un OID in DER come testo, con tetto alla lunghezza e a ogni numero (un numero enorme non arriva mai a `str`)."""
+    if not dati or len(dati) > MAX_BYTE_OID or dati[-1] & 0x80:
         raise ErroreCertificato("oid")
-    parti = [dati[0] // 40, dati[0] % 40]
-    valore = 0
+    parti = [min(dati[0] // 40, 2), dati[0] - 40 * min(dati[0] // 40, 2)]
+    valore, cifre = 0, 0
     for c in dati[1:]:
         valore = (valore << 7) | (c & 0x7F)
+        cifre += 1
+        if cifre > MAX_BYTE_NUMERO_OID:
+            raise ErroreCertificato("oid")
         if not c & 0x80:
             parti.append(valore)
-            valore = 0
+            valore, cifre = 0, 0
     return ".".join(str(p) for p in parti)
 
 
@@ -136,10 +142,21 @@ def chiave_nome(nome: tuple) -> tuple:
 
 
 def leggi_certificato(der: bytes) -> Certificato:
-    """Il certificato X.509 in DER, letto senza le regole severe. Solleva `ErroreCertificato` se la forma non regge."""
+    """
+    Il certificato X.509 in DER, letto senza le regole severe. Solleva solo `ErroreCertificato` se la forma non regge:
+    qualsiasi altro errore della lettura (indici, decodifica, numeri) diventa `ErroreCertificato`.
+    """
     if not isinstance(der, (bytes, bytearray)) or not 16 <= len(der) <= MAX_BYTE_CERTIFICATO:
         raise ErroreCertificato("dimensione")
-    der = bytes(der)
+    try:
+        return _leggi(bytes(der))
+    except ErroreCertificato:
+        raise
+    except Exception as errore:   # noqa: BLE001 - dati del PC: ogni guasto del parsing è un certificato non leggibile
+        raise ErroreCertificato("forma") from errore
+
+
+def _leggi(der: bytes) -> Certificato:
     tag, s, e = _tlv(der, 0, len(der))
     if tag != 0x30:
         raise ErroreCertificato("forma")
@@ -189,7 +206,7 @@ def _hash_pss(parametri: bytes):
                 if interno and interno[0][0] == 0x06:
                     return _HASH_OID.get(_oid(parametri[interno[0][1]:interno[0][2]]))
         return hashes.SHA1
-    except ErroreCertificato:
+    except Exception:   # noqa: BLE001 - parametri storti: algoritmo non gestito
         return None
 
 

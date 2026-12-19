@@ -1,9 +1,10 @@
 """
 tests/test_ac_hwid.py
 =====================
-HWID cambiati o falsificati (D205): impronte HMAC, reinstallazione pulita normale, cambi senza reinstallazione e identificativi
-incoerenti sospetti; salvataggio su PostgreSQL vero (migrazione 1087) e confronto con l'ultima sessione della persona.
-Funzioni coperte: SPEC D.19 (#179, D205)
+HWID cambiati o falsificati (D205, D205-bis): impronte HMAC, reinstallazione pulita normale (anche con periferiche esterne,
+driver RST, VPN o CPU-Z), schema vero dello spoofer a punti, cambi senza reinstallazione e identificativi incoerenti;
+salvataggio su PostgreSQL vero (migrazione 1087) e confronto con l'ultima sessione della persona.
+Funzioni coperte: SPEC D.19 (#179, D205, D205-bis)
 """
 
 from __future__ import annotations
@@ -68,16 +69,15 @@ def test_d205_bis_la_reinstallazione_non_scagiona():
     partenza = _imp(installazione="9" * 64)
     dopo = _imp(installazione="9" * 64, scheda_seriale="c" * 64, uuid="d" * 64)
     assert "hwid_punto_id_cambiati_dopo" in _tutto(partenza, dopo, stessa=partenza, installazione_ore=20)
-    # tracce sul PC senza storico: TPM installato dopo Windows (setupapi) e MachineGuid riscritto un'ora dopo
-    tracce = {"setupapi": {"tpm_dopo": 1, "primo_dopo_ore": 1}, "guid_scritto_dopo_ore": 1, "installazione_ore": 6}
+    # tracce sul PC senza storico: TPM installato un'ora dopo Windows (setupapi)
+    tracce = {"setupapi": {"tpm_dopo": 1, "tpm_primo_dopo_ore": 1}, "installazione_ore": 6}
     assert L.coincidenze(L.punti(None, _imp(), None, "discreto", tracce)) == [
-        "hwid_coincidenze_4", "hwid_punto_tpm_cambiato", "hwid_punto_windows_recente", "hwid_punto_id_cambiati_dopo",
-        "hwid_punto_tempi_brevi"]
+        "hwid_coincidenze_3", "hwid_punto_tpm_cambiato", "hwid_punto_windows_recente", "hwid_punto_tempi_brevi"]
     # Windows recente e Discord subito, ma niente TPM né ID cambiati: nessun segnale
     assert L.coincidenze(L.punti(None, _imp(), None, "firmware_cpu", {"installazione_ore": 1, "discord_dopo_ore": 0,
                                                                          "driver_senza_file": 2})) == []
-    # dischi o schede di rete fisse comparse o tolte dopo l'installazione
-    disp = {"dispositivi": [{"classe": "disco", "presenti": 1, "tolti": 1, "nuovi_dopo": 0, "primo_dopo_ore": None}],
+    # disco di sistema o scheda di rete integrata comparsi o tolti dopo l'installazione
+    disp = {"dispositivi": [{"classe": "disco_sistema", "presenti": 1, "tolti": 1, "nuovi_dopo": 0, "primo_dopo_ore": None}],
             "installazione_ore": 10}
     assert L.punti(None, _imp(), None, "firmware_cpu", disp) == ["windows_recente", "id_cambiati_dopo"]
 
@@ -107,6 +107,86 @@ def test_ogni_segnale_hwid_pesa_e_i_confronti_hanno_ek():
                     "bios_impronta": {"scheda": {"produttore": "A", "prodotto": "B"}}})
     assert {v.tipo for v in voci} == {"ek", "tpm_produttore"}
     assert [v.tipo for v in CL.proteggi(voci, None)] == ["tpm_produttore"]  # l'EK senza chiave non si confronta
+
+
+# ------------------------------------------------------------------ falsi positivi di D205-bis (caccia AC7)
+def _punti(tracce, prima=None, stessa=None, ora=None):
+    ora = ora or {"installazione": "b", "machine_guid": "g"}
+    p = L.punti(prima, ora, stessa, "firmware_cpu", tracce)
+    return p, L.coincidenze(p)
+
+
+def test_reinstallazione_discord_e_disco_esterno_non_fa_coincidenze():
+    """Windows nuovo da 20 h, Discord dopo 1 h, un disco USB (UAS) attaccato alla 5a ora: nessun cambio di TPM o di ID."""
+    tracce = {"installazione_ore": 20, "discord_dopo_ore": 1,
+              "setupapi": {"sezioni_dopo": 3, "tpm_dopo": 0, "disco_dopo": 1, "primo_dopo_ore": 5},
+              "dispositivi": [{"classe": "disco", "presenti": 2, "tolti": 0, "nuovi_dopo": 1, "primo_dopo_ore": 5},
+                              {"classe": "disco_sistema", "presenti": 1, "tolti": 0, "nuovi_dopo": 0, "primo_dopo_ore": None}]}
+    p, c = _punti(tracce, prima={"installazione": "a", "machine_guid": "f", "tpm_tipo": "firmware_cpu"})
+    assert p == ["windows_recente"] and c == []
+
+
+def test_chiavetta_tolta_e_aggiornamento_di_funzionalita_non_contano():
+    """Disco «tolto» (vecchio formato, prima di DIGCF_PRESENT) e InstallDate riscritto da un aggiornamento di funzionalità."""
+    tracce = {"installazione_ore": 6, "discord_dopo_ore": 0,
+              "dispositivi": [{"classe": "disco", "presenti": 1, "tolti": 1, "nuovi_dopo": 0, "primo_dopo_ore": None}]}
+    p, c = _punti(tracce, prima={"installazione": "a", "machine_guid": "g", "tpm_tipo": "firmware_cpu"})
+    assert "id_cambiati_dopo" not in p and "tempi_brevi" not in p and c == []
+    p, c = _punti({"installazione_ore": 6, "aggiornamento": True},
+                  prima={"installazione": "a", "machine_guid": "g", "tpm_tipo": "firmware_cpu"})
+    assert p == [] and c == []                       # aggiornamento di funzionalità: non è un Windows nuovo
+
+
+def test_reinstallazione_con_driver_rst():
+    """Driver Intel RST/VMD dopo Windows: il disco di sistema rinasce con un'altra istanza ma lo stesso seriale."""
+    prima = L.impronte(_dati(installazione="9" * 64), CHIAVE)
+    ora = L.impronte(_dati(installazione="9" * 64), CHIAVE)          # stesso seriale del disco
+    tracce = {"installazione_ore": 3, "discord_dopo_ore": 1,
+              "setupapi": {"sezioni_dopo": 6, "tpm_dopo": 0, "disco_dopo": 2, "tpm_primo_dopo_ore": None},
+              "dispositivi": [{"classe": "disco_sistema", "presenti": 1, "tolti": 0, "nuovi_dopo": 0, "primo_dopo_ore": None}]}
+    p, c = _punti(tracce, prima={**prima, "tpm_tipo": "firmware_cpu"}, stessa=prima, ora=ora)
+    assert p == ["windows_recente"] and c == []
+
+
+def test_reinstallazione_con_vpn():
+    """Scheda virtuale della VPN (MAC locale, non PCI): non è un identificativo della macchina."""
+    prima = L.impronte(_dati(installazione="9" * 64), CHIAVE)
+    con_vpn = _dati(installazione="9" * 64)
+    con_vpn["identita"]["mac"] = [{"sha256": "8" * 64, "locale": True}, {"sha256": "a" * 64, "usb": True}]
+    ora = L.impronte(con_vpn, CHIAVE)
+    assert "mac" not in ora
+    tracce = {"installazione_ore": 2, "discord_dopo_ore": 1, "mac_sovrascritti": 0,
+              "dispositivi": [{"classe": "rete_pci", "presenti": 1, "tolti": 0, "nuovi_dopo": 0, "primo_dopo_ore": None}]}
+    p, c = _punti(tracce, prima={**prima, "tpm_tipo": "firmware_cpu"}, stessa=prima, ora=ora)
+    assert p == ["windows_recente"] and c == []
+
+
+def test_reinstallazione_con_cpu_z():
+    """CPU-Z o HWiNFO lasciano un servizio kernel col file tolto: resta un punto di dettaglio, mai una coincidenza."""
+    p, c = _punti({"installazione_ore": 5, "discord_dopo_ore": 1, "driver_senza_file": 2, "servizi_dopo": 4})
+    assert p == ["windows_recente", "tracce_driver"] and c == []
+    p, c = _punti({"installazione_ore": 500, "driver_senza_file": 2, "mac_sovrascritti": 1})
+    assert p == ["id_cambiati_dopo", "tracce_driver"] and c == []      # il dettaglio non conta come coincidenza
+
+
+def test_dischi_esterni_non_sono_identificativi():
+    dati = _dati()
+    dati["identita"]["dischi"] = [{"seriale_sha256": "6" * 64, "bus": 17}, {"seriale_sha256": "c" * 64, "bus": 7},
+                                  {"seriale_sha256": "d" * 64, "bus": 15}]
+    assert L.impronte(dati, CHIAVE)["dischi"] == _imp()["dischi"]      # USB e VHD fuori
+
+
+def test_lo_schema_vero_da_le_coincidenze():
+    """TPM cambiato (fTPM -> discreto) e SMBIOS o MachineGuid cambiati dopo l'installazione, Discord subito."""
+    partenza = {**_imp(installazione="9" * 64, machine_guid="8" * 64), "tpm_tipo": "firmware_cpu"}
+    ora = L.impronte({**_dati(installazione="9" * 64, machine_guid="8" * 64, sistema_seriale="b" * 64),
+                      "tpm": {"ek_pub": "ff" * 40}}, CHIAVE)
+    p = L.punti(partenza, ora, partenza, "discreto", {"installazione_ore": 10, "discord_dopo_ore": 1})
+    assert p == ["tpm_cambiato", "tpm_non_di_serie", "windows_recente", "id_cambiati_dopo", "tempi_brevi"]
+    assert L.coincidenze(p)[0] == "hwid_coincidenze_4"
+    solo_guid = _imp(installazione="9" * 64, machine_guid="0" * 64)
+    p = L.punti(partenza, solo_guid, partenza, "firmware_cpu", {"installazione_ore": 30})
+    assert p == ["windows_recente", "id_cambiati_dopo"] and L.coincidenze(p)[0] == "hwid_coincidenze_2"
 
 
 # ------------------------------------------------------------------ PostgreSQL
@@ -154,6 +234,6 @@ async def test_il_servizio_somma_i_punti_d205_bis(repo, monkeypatch):
     pool = repo._pool
     assert not [s for s in await ac_hwid.segnali(_dati(), 7, pool) if s.startswith("hwid_coincidenze")]
     dati = _dati(scheda_seriale="9" * 64, installazione_ore=4, discord_dopo_ore=0,
-                 setupapi={"sezioni_dopo": 3, "tpm_dopo": 1, "disco_dopo": 0, "primo_dopo_ore": 1})
+                 setupapi={"sezioni_dopo": 3, "tpm_dopo": 1, "disco_dopo": 0, "tpm_primo_dopo_ore": 1})
     segnali = await ac_hwid.segnali(dati, 7, pool)
     assert "hwid_coincidenze_4" in segnali and "hwid_punto_tpm_cambiato" in segnali and "hwid_punto_id_cambiati_dopo" in segnali

@@ -2,12 +2,15 @@
 core/ac_hwid_logic.py
 =====================
 HWID cambiati o falsificati (D205, D205-bis): impronte HMAC degli identificativi del PC (EK del TPM, seriali e UUID SMBIOS,
-dischi, MAC, MachineGuid e data di installazione di Windows) e confronto con le sessioni precedenti della stessa persona.
-La reinstallazione pulita NON scagiona (D205-bis): lo schema di uno «spoofer» è TPM cambiato (spesso fTPM -> discreto o
-esterno), Windows appena installato, identificativi cambiati DOPO l'installazione e poco tempo tra installazione, Discord e
-cambio. Si contano i punti che coincidono (servono almeno il TPM o un ID cambiati): più punti, più peso, e il dettaglio di
-ogni punto va allo staff. Una reinstallazione da sola, senza cambi dopo, resta normale. Restano i segnali di D205: ID
-cambiati con la stessa installazione, MachineGuid cambiato da solo, seriali SMBIOS nuovi con lo stesso EK.
+dischi interni, MAC delle schede fisiche, MachineGuid e data di installazione di Windows) e confronto con le sessioni
+precedenti della stessa persona. La reinstallazione pulita NON scagiona (D205-bis): lo schema di uno «spoofer» è TPM cambiato
+(spesso fTPM -> discreto o esterno), Windows appena installato, identificativi DELLA MACCHINA cambiati DOPO l'installazione
+(SMBIOS, MachineGuid, disco di sistema interno, scheda di rete integrata) e poco tempo tra installazione, Discord e cambio.
+Si contano i punti che coincidono (servono almeno il TPM o un ID della macchina cambiati): più punti, più peso, e il dettaglio
+di ogni punto va allo staff. Una reinstallazione normale, anche con periferiche esterne, driver RST/VMD, VPN o strumenti come
+CPU-Z, non arriva mai a 2 coincidenze: le periferiche esterne non sono ID della macchina, i tempi contano solo con un ID
+cambiato, i driver tolti sono solo un dettaglio, un aggiornamento di funzionalità non è un Windows nuovo.
+Restano i segnali di D205: ID cambiati con la stessa installazione, MachineGuid cambiato da solo, SMBIOS nuovi con lo stesso EK.
 Mai valori in chiaro: solo HMAC-SHA256 con la chiave segreta del server. Solo segnali per lo staff (D164, D190).
 Funzioni pure: i dati li legge e scrive `core/ac_hwid.py`.
 Funzioni coperte: SPEC D.19 (#179, D205, D205-bis)
@@ -32,6 +35,12 @@ ORE_CAMBIO_RAPIDO = 48
 ORE_DISCORD_RAPIDO = 2
 PUNTI = ("tpm_cambiato", "tpm_non_di_serie", "windows_recente", "id_cambiati_dopo", "tempi_brevi", "tracce_driver")
 NECESSARI = ("tpm_cambiato", "id_cambiati_dopo")        # senza uno di questi non c'è schema (reinstallare da soli è normale)
+DETTAGLI = ("tracce_driver",)                           # si mostrano allo staff ma non contano tra le coincidenze
+# Classi della sezione `hwid.dispositivi` (servizio con DIGCF_PRESENT, «rimovibile» sui nodi padre, tolti in finestra).
+CLASSI_MACCHINA = ("disco_sistema", "rete_pci")
+# STORAGE_BUS_TYPE (ntddstor.h) dei dischi che non identificano la macchina: 1394, Fibre, USB, iSCSI, SD, MMC, Virtual,
+# FileBackedVirtual (VHD), Spaces.
+BUS_ESTERNI = {4, 6, 7, 9, 12, 13, 14, 15, 16}
 TIPI_NON_DI_SERIE = ("discreto", "discreto_di_serie", "modulo_esterno")
 
 SEGNALI = ("hwid_cambiati_senza_reinstallazione", "hwid_incoerenti", "hwid_machine_guid_cambiato_da_solo",
@@ -59,8 +68,10 @@ def impronte(dati: dict, chiave: bytes | None) -> dict | None:
         valore = hwid.get(nome)
         if isinstance(valore, str) and _HEX64.fullmatch(valore) and not segnaposto & BIT_SEGNAPOSTO.get(nome, 0):
             uscita[nome] = _hmac(chiave, nome, valore)
-    dischi = {d["seriale_sha256"] for d in identita.get("dischi") or [] if _HEX64.fullmatch(d.get("seriale_sha256") or "")}
-    mac = {m["sha256"] for m in identita.get("mac") or [] if not m.get("locale") and _HEX64.fullmatch(m.get("sha256") or "")}
+    dischi = {d["seriale_sha256"] for d in identita.get("dischi") or []
+              if _HEX64.fullmatch(d.get("seriale_sha256") or "") and d.get("bus") not in BUS_ESTERNI}
+    mac = {m["sha256"] for m in identita.get("mac") or []          # niente MAC locali (VPN, virtuali) né USB
+           if not m.get("locale") and not m.get("usb") and _HEX64.fullmatch(m.get("sha256") or "")}
     for nome, valori in (("dischi", dischi), ("mac", mac)):
         if valori:
             uscita[nome] = sorted(_hmac(chiave, nome, v) for v in valori)[:MAX_VOCI_INSIEME]
@@ -111,37 +122,43 @@ def punti(prima: dict | None, ora: dict | None, prima_installazione: dict | None
           tracce: dict | None) -> list[str]:
     """
     I punti di D205-bis che coincidono. `prima`: l'ultima sessione; `prima_installazione`: la prima sessione registrata con
-    la stessa installazione di Windows; `tracce`: la sezione `hwid` del rapporto (ore e conteggi del PC).
+    la stessa installazione di Windows; `tracce`: la sezione `hwid` del rapporto (ore e conteggi del PC). Contano solo gli
+    identificativi della macchina; i dischi USB, UAS, SCSI esterni e VHD, il disco rienumerato dal driver RST/VMD e le
+    schede virtuali o VPN il servizio non li mette tra `disco_sistema` e `rete_pci`.
     """
     tracce = tracce or {}
     prima, ora = prima or {}, ora or {}
     dispositivi = {d.get("classe"): d for d in tracce.get("dispositivi") or [] if isinstance(d, dict)}
     log = tracce.get("setupapi") or {}
     tpm_disp = dispositivi.get("tpm") or {}
+    pezzi = [dispositivi.get(c) or {} for c in CLASSI_MACCHINA]
+    aggiornamento = tracce.get("aggiornamento") is True
     trovati = set()
     if _cambiato(prima, ora, "ek") or _n(log.get("tpm_dopo")) or _n(tpm_disp.get("nuovi_dopo")) or _n(tpm_disp.get("tolti")):
         trovati.add("tpm_cambiato")
     if tipo_tpm == "modulo_esterno" or (prima.get("tpm_tipo") == "firmware_cpu" and tipo_tpm in TIPI_NON_DI_SERIE):
         trovati.add("tpm_non_di_serie")
-    if _poco(tracce.get("installazione_ore"), ORE_WINDOWS_RECENTE) or _cambiato(prima, ora, "installazione"):
+    if not aggiornamento and (_poco(tracce.get("installazione_ore"), ORE_WINDOWS_RECENTE) or _cambiato(prima, ora, "installazione")):
         trovati.add("windows_recente")
     cambiati_dopo = prima_installazione is not None and any(
         _cambiato(prima_installazione, ora, n) for n in SMBIOS + ("machine_guid",) + INSIEMI)
-    pezzi = [dispositivi.get(c) or {} for c in ("disco", "rete")]
-    if cambiati_dopo or _n(tracce.get("guid_scritto_dopo_ore")) >= 1 or _n(tracce.get("mac_sovrascritti")) \
-            or _n(log.get("disco_dopo")) or any(_n(d.get("nuovi_dopo")) or _n(d.get("tolti")) for d in pezzi):
+    if cambiati_dopo or _n(tracce.get("mac_sovrascritti")) or any(_n(d.get("nuovi_dopo")) or _n(d.get("tolti")) for d in pezzi):
         trovati.add("id_cambiati_dopo")
-    ore_cambio = [tracce.get("guid_scritto_dopo_ore"), log.get("primo_dopo_ore")] + \
-        [d.get("primo_dopo_ore") for d in pezzi + [tpm_disp]]
-    if _poco(tracce.get("discord_dopo_ore"), ORE_DISCORD_RAPIDO) or any(_poco(o, ORE_CAMBIO_RAPIDO) for o in ore_cambio):
-        trovati.add("tempi_brevi")
+    if trovati & set(NECESSARI):                    # i tempi contano solo con un cambio del TPM o di un ID della macchina
+        ore_cambio = [log.get("tpm_primo_dopo_ore")] + [d.get("primo_dopo_ore") for d in pezzi + [tpm_disp]]
+        if _poco(tracce.get("discord_dopo_ore"), ORE_DISCORD_RAPIDO) or any(_poco(o, ORE_CAMBIO_RAPIDO) for o in ore_cambio):
+            trovati.add("tempi_brevi")
     if _n(tracce.get("driver_senza_file")):
         trovati.add("tracce_driver")
     return [p for p in PUNTI if p in trovati]
 
 
 def coincidenze(elenco: list[str]) -> list[str]:
-    """Il segnale pesato per quanti punti coincidono (2, 3, 4 o più) e un segnale di dettaglio (peso 1) per ogni punto."""
-    if len(elenco) < 2 or not set(elenco) & set(NECESSARI):
+    """
+    Il segnale pesato per quanti punti coincidono (2, 3, 4 o più; i `DETTAGLI` non si contano) e un segnale di dettaglio
+    (peso 1) per ogni punto.
+    """
+    contano = [p for p in elenco if p not in DETTAGLI]
+    if len(contano) < 2 or not set(contano) & set(NECESSARI):
         return []
-    return [f"hwid_coincidenze_{min(len(elenco), 4)}"] + [f"hwid_punto_{p}" for p in elenco]
+    return [f"hwid_coincidenze_{min(len(contano), 4)}"] + [f"hwid_punto_{p}" for p in elenco]

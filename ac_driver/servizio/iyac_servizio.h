@@ -85,6 +85,8 @@ void IyacTpmLeggi(BOOL *presente, BOOL *letto, UINT32 *lunghezza, BYTE digest[32
 /* tpm.c (D205): sezione `tpm` con quote dei PCR 0-7 sul nonce del rapporto, EK, certificato EK, eventi del log. */
 void IyacTpmScrivi(IYAC_JSON *j, const char *nonceHex);
 void IyacTpmChiudi(void);   /* libera la chiave di attestazione effimera (nuova SESSIONE, PULIZIA) */
+void IyacTpmSessione(IYAC_JSON *j);   /* nella risposta SESSIONE: "aik" e "ek_pub" della AIK nuova (D205) */
+BOOL IyacTpmAttivaComando(const char *arg, size_t len, IYAC_JSON *out);   /* ATTIVA: ActivateCredential (D205) */
 /* hwid.c (D205): sezione `hwid` con SHA-256 di seriali e UUID SMBIOS, MachineGuid e data di installazione di Windows. */
 void IyacHwidScrivi(IYAC_JSON *j);
 

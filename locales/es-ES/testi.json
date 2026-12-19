@@ -9198,6 +9198,7 @@
   "ac_segnale_tpm_modulo_esterno": "Módulo TPM externo en el conector",
   "ac_segnale_tpm_produttore_sconosciuto": "Fabricante del TPM desconocido",
   "ac_segnale_tpm_dati_incoerenti": "Datos del TPM incoherentes",
+  "ac_segnale_tpm_aik_non_legata": "Quote del TPM firmada con una clave no vinculada al TPM",
   "ac_segnale_tpm_ek_su_altri_pc": "Mismo TPM en otros PC",
   "ac_segnale_tpm_produttore_insolito_per_la_scheda": "Fabricante del TPM inusual para la placa",
   "ac_segnale_hwid_cambiati_senza_reinstallazione": "IDs cambiados sin reinstalar Windows",

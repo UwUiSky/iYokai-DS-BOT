@@ -9198,6 +9198,7 @@
   "ac_segnale_tpm_modulo_esterno": "Внешний модуль TPM на разъёме",
   "ac_segnale_tpm_produttore_sconosciuto": "Неизвестный производитель TPM",
   "ac_segnale_tpm_dati_incoerenti": "Противоречивые данные TPM",
+  "ac_segnale_tpm_aik_non_legata": "Квота TPM подписана ключом, не привязанным к TPM",
   "ac_segnale_tpm_ek_su_altri_pc": "Тот же TPM на других ПК",
   "ac_segnale_tpm_produttore_insolito_per_la_scheda": "Необычный производитель TPM для платы",
   "ac_segnale_hwid_cambiati_senza_reinstallazione": "ID изменены без переустановки Windows",

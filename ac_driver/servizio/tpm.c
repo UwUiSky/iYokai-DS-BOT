@@ -7,9 +7,13 @@
  *   che il server usa per rifare i PCR e confrontarli con la quote;
  * - costruttore, stringhe e versione del firmware con TPM2_GetCapability (unico comando mandato con Tbsip_Submit_Command);
  * - EK pubblico e certificato EK dal Platform Crypto Provider (NV del TPM o registro di Windows);
- * - una chiave di attestazione (AIK) EFFIMERA del Platform Crypto Provider, nata alla prima quote della sessione e mai salvata,
- *   e la quote firmata dei PCR 0-7 con il nonce del rapporto (dichiarazione di piattaforma di NCryptCreateClaim).
- * Il server verifica firma, nonce, PCR e catena dell'EK (core/ac_tpm_logic.py). Sezione `tpm` del rapporto.
+ * - una chiave di attestazione (AIK) EFFIMERA del Platform Crypto Provider, nata con la SESSIONE e mai salvata: la sua
+ *   area pubblica (IdBinding) e l'EK pubblico vanno al server con la SESSIONE; il server risponde con MakeCredential e il
+ *   comando ATTIVA la apre nel TPM (ActivateCredential: NCryptSetProperty della proprietà di attivazione sulla AIK, poi
+ *   NCryptGetProperty del segreto). Solo il TPM con quell'EK, e solo per quella AIK, rende il segreto: così il server sa che
+ *   la AIK è del TPM. Non tocca owner, autorizzazioni, policy né NV;
+ * - la quote firmata dei PCR 0-7 con il nonce del rapporto (dichiarazione di piattaforma di NCryptCreateClaim).
+ * Il server verifica firma della AIK attivata, nonce, PCR e catena dell'EK (core/ac_tpm_logic.py). Sezione `tpm` del rapporto.
  * Funzioni coperte: SPEC D.18, D187, D205.
  */
 #include "iyac_servizio.h"
@@ -18,6 +22,8 @@
 
 #define IYAC_TPM_LOG_MAX     (4u * 1024u * 1024u)
 #define IYAC_TPM_BLOB_MAX    8192u      /* tetto per EK, certificato, IdBinding e dichiarazione */
+#define IYAC_TPM_ATTIVAZIONE_MAX 1024u  /* credenziale di MakeCredential (TPM2B_ID_OBJECT + TPM2B_ENCRYPTED_SECRET) */
+#define IYAC_TPM_SEGRETO_MAX 64u
 #define IYAC_TPM_PCR_MASCHERA 0x000000FFu  /* PCR 0-7 */
 
 /* Valori di ncrypt.h del Windows SDK (non tutti negli header di mingw). */
@@ -26,6 +32,9 @@
 #endif
 #ifndef NCRYPTBUFFER_TPM_PLATFORM_CLAIM_PCR_MASK
 #define NCRYPTBUFFER_TPM_PLATFORM_CLAIM_PCR_MASK 80
+#endif
+#ifndef NCRYPT_PCP_TPM12_IDACTIVATION_PROPERTY
+#define NCRYPT_PCP_TPM12_IDACTIVATION_PROPERTY L"PCP_TPM12_IDACTIVATION"
 #endif
 #ifndef NCRYPTBUFFER_TPM_PLATFORM_CLAIM_NONCE
 #define NCRYPTBUFFER_TPM_PLATFORM_CLAIM_NONCE 81
@@ -316,6 +325,69 @@ void IyacTpmScrivi(IYAC_JSON *j, const char *nonceHex)
     if (legame != NULL) HeapFree(GetProcessHeap(), 0, legame);
     if (quote != NULL) HeapFree(GetProcessHeap(), 0, quote);
     if (ctx != NULL) Tbsip_Context_Close(ctx);
+}
+
+/* Nella risposta SESSIONE: la AIK nuova della sessione (IdBinding) e l'EK pubblico, da attivare col server. */
+void IyacTpmSessione(IYAC_JSON *j)
+{
+    TBS_HCONTEXT ctx = IyacTpmContesto();
+    BYTE *ek = NULL, *legame = NULL;
+    DWORD nEk = 0, nLegame = 0, passo = 0;
+
+    if (ctx != NULL) {
+        Tbsip_Context_Close(ctx);
+        AcquireSRWLockExclusive(&g_tpmLock);
+        if (IyacTpmAik(&passo) == ERROR_SUCCESS) {
+            legame = IyacTpmPcp(g_aik, NCRYPT_PCP_TPM12_IDBINDING_PROPERTY, &nLegame);
+            ek = IyacTpmPcp(g_pcp, NCRYPT_PCP_EKPUB_PROPERTY, &nEk);
+        }
+        ReleaseSRWLockExclusive(&g_tpmLock);
+    }
+    IyacTpmBlob(j, "aik", legame, nLegame);
+    IyacTpmBlob(j, "ek_pub", ek, nEk);
+    if (ek != NULL) HeapFree(GetProcessHeap(), 0, ek);
+    if (legame != NULL) HeapFree(GetProcessHeap(), 0, legame);
+}
+
+/* ATTIVA <credenziale esadecimale>: ActivateCredential sulla AIK della sessione; rende il segreto del server. */
+BOOL IyacTpmAttivaComando(const char *arg, size_t len, IYAC_JSON *out)
+{
+    BYTE credenziale[IYAC_TPM_ATTIVAZIONE_MAX], segreto[IYAC_TPM_SEGRETO_MAX];
+    char segretoHex[2 * IYAC_TPM_SEGRETO_MAX + 1];
+    DWORD n = (DWORD)(len / 2u), avuti = 0, i;
+    SECURITY_STATUS st;
+
+    if (len < 8u || len % 2u != 0 || n > IYAC_TPM_ATTIVAZIONE_MAX) return FALSE;
+    for (i = 0; i < n; i++) {
+        int alto = IyacTpmCifra(arg[2 * i]), basso = IyacTpmCifra(arg[2 * i + 1]);
+        if (alto < 0 || basso < 0) return FALSE;
+        credenziale[i] = (BYTE)(alto * 16 + basso);
+    }
+    AcquireSRWLockExclusive(&g_tpmLock);
+    if (g_aik == 0) {
+        st = NTE_BAD_KEY;                         /* nessuna AIK: serve una SESSIONE prima */
+    } else {
+        st = NCryptSetProperty(g_aik, NCRYPT_PCP_TPM12_IDACTIVATION_PROPERTY, credenziale, n, 0);
+        if (st == ERROR_SUCCESS) {
+            st = NCryptGetProperty(g_aik, NCRYPT_PCP_TPM12_IDACTIVATION_PROPERTY, segreto, sizeof(segreto), &avuti, 0);
+        }
+    }
+    ReleaseSRWLockExclusive(&g_tpmLock);
+    SecureZeroMemory(credenziale, sizeof(credenziale));
+    if (st != ERROR_SUCCESS || avuti == 0 || avuti > sizeof(segreto)) {
+        IyacJsonRaw(out, "{\"attiva\":\"errore\",\"codice\":");
+        IyacJsonUInt(out, st != ERROR_SUCCESS ? (DWORD)st : (DWORD)ERROR_INVALID_DATA);
+        IyacJsonRaw(out, "}");
+        return TRUE;
+    }
+    IyacHexEncode(segreto, avuti, segretoHex);
+    IyacJsonRaw(out, "{");
+    IyacJsonKey(out, "attiva"); IyacJsonStr(out, "ok", 4);
+    IyacJsonKey(out, "segreto"); IyacJsonStr(out, segretoHex, sizeof(segretoHex));
+    IyacJsonRaw(out, "}");
+    SecureZeroMemory(segreto, sizeof(segreto));
+    SecureZeroMemory(segretoHex, sizeof(segretoHex));
+    return TRUE;
 }
 
 void IyacTpmChiudi(void)

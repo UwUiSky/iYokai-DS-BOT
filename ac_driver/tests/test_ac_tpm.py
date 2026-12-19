@@ -3,7 +3,8 @@ ac_driver/tests/test_ac_tpm.py
 ==============================
 TPM e HWID nel servizio (D205, D205-bis): analisi pura (`tpm_analisi.c`) provata con gcc (risposta di GetCapability, eventi
 dei PCR 0-7 dal log TCG, seriali SMBIOS e valori di fabbrica, setupapi.dev.log); il resto è controllo statico: nessun comando
-distruttivo sul TPM, AIK effimera liberata, agganci nel rapporto e file nel vcxproj.
+distruttivo sul TPM, AIK effimera liberata e attivata con ActivateCredential (ATTIVA), dispositivi esterni, disco rienumerato,
+finestre di tempo e percorsi dei driver (D205-bis), agganci nel rapporto e file nel vcxproj.
 Funzioni coperte: SPEC D.18, D205, D205-bis.
 """
 
@@ -28,6 +29,7 @@ HWID_C = ct.sorgente("servizio/hwid.c")
 PROVA = r'''
 #include <stdio.h>
 #include <string.h>
+#include <wchar.h>
 #include "%(analisi)s"
 
 static unsigned char b[8192];
@@ -37,6 +39,7 @@ static void u16(unsigned v) { u8(v); u8(v >> 8); }
 static void u32(unsigned v) { u16(v); u16(v >> 16); }
 static void be32(unsigned v) { u8(v >> 24); u8(v >> 16); u8(v >> 8); u8(v); }
 static void riempi(unsigned v, unsigned k) { while (k--) u8(v); }
+static int uguale(const wchar_t *a, const wchar_t *b) { while (*a && *a == *b) { a++; b++; } return *a == *b; }
 static void spec(void)
 {
     n = 0;
@@ -110,6 +113,47 @@ int main(void)
         printf("A %%d %%u %%u %%u %%llu\n", ok, a.sezioni,
                a.tpm, a.disco, a.primo);
     }
+    {
+        char m[IYAC_HWID_MODELLO_MAX], m2[IYAC_HWID_MODELLO_MAX];
+        wchar_t w[300];
+        unsigned ore = 7;
+        const unsigned long long H = IYAC_FT_ORA;
+        printf("E %%d %%d %%d %%d %%d %%d %%d\n", IyacIstanzaEsterna("USBSTOR\\Disk&Ven_X\\1"),
+               IyacIstanzaEsterna("SCSI\\Disk&Ven_Msft&Prod_Virtual_Disk\\2"),
+               IyacIstanzaEsterna("SCSI\\Disk&Ven_NVMe&Prod_Samsung_SSD_980\\5&1"), IyacAntenatoEsterno("USB\\VID_1&PID_2\\3", 0),
+               IyacAntenatoEsterno("PCI\\VEN_8086", 1), IyacAntenatoEsterno("ROOT\\VHDMP\\0", 0),
+               IyacAntenatoEsterno("PCI\\VEN_8086&DEV_A0D3", 0));
+        IyacDiscoModello("SCSI\\Disk&Ven_NVMe&Prod_Samsung_SSD_980\\5&abc&0", m, sizeof(m));
+        IyacDiscoModello("SCSI\\Disk&Ven_NVMe&Prod_samsung_ssd_980\\7&def&1", m2, sizeof(m2));
+        ok = strcmp(m, m2) == 0;
+        printf("M %%s %%d", m, ok);
+        printf(" %%d\n", IyacDiscoModello("PCI\\VEN_1", m2, sizeof(m2)));
+        printf("F %%d %%d %%d\n", IyacNellaFinestra(5, 4, 10), IyacNellaFinestra(4, 4, 10), IyacNellaFinestra(11, 4, 10));
+        ok = IyacOreDopo(100 * H, 103 * H + 5, &ore);
+        printf("O %%d %%u", ok, ore);
+        ok = IyacOreDopo(100 * H, 90 * H, &ore);
+        printf(" %%d %%u", ok, ore);
+        ok = IyacOreDopo(100 * H, 0, &ore);
+        printf(" %%d\n", ok);
+        printf("U %%d %%d %%d\n", IyacAggiornamentoFunzionalita(1, 0, 0), IyacAggiornamentoFunzionalita(0, 10 * H, 40 * H),
+               IyacAggiornamentoFunzionalita(0, 30 * H, 40 * H));
+        printf("N %%d %%d %%d\n", IyacMacFisico(0x84, "PCI\\VEN_8086"), IyacMacFisico(0x85, "PCI\\VEN_8086"),
+               IyacMacFisico(0x4, "ROOT\\NET\\0000"));
+        printf("D");
+        ok = IyacPercorsoDriver(L"\\SystemRoot\\System32\\drivers\\a.sys", L"C:\\Windows", w, 300);
+        printf(" %%d", ok && uguale(w, L"C:\\Windows\\System32\\drivers\\a.sys"));
+        ok = IyacPercorsoDriver(L"\"C:\\Program Files\\X\\b.sys\" -x", L"C:\\Windows", w, 300);
+        printf(" %%d", ok && uguale(w, L"C:\\Program Files\\X\\b.sys"));
+        ok = IyacPercorsoDriver(L"\\??\\C:\\Temp\\cpuz.sys", L"C:\\Windows", w, 300);
+        printf(" %%d", ok && uguale(w, L"C:\\Temp\\cpuz.sys"));
+        ok = IyacPercorsoDriver(L"%%SystemRoot%%\\system32\\c.sys", L"C:\\Windows", w, 300);
+        printf(" %%d", ok && uguale(w, L"C:\\Windows\\system32\\c.sys"));
+        ok = IyacPercorsoDriver(L"System32\\drivers\\d.sys", L"C:\\Windows", w, 300);
+        printf(" %%d", ok && uguale(w, L"C:\\Windows\\System32\\drivers\\d.sys"));
+        ok = IyacPercorsoDriver(L"\\Windows\\e.sys", L"C:\\Windows", w, 300);
+        printf(" %%d", ok && uguale(w, L"C:\\Windows\\e.sys"));
+        printf(" %%d\n", IyacPercorsoDriver(L"\\SystemRoot\\x.sys", L"C:\\Windows", w, 8));   /* non ci sta: rifiutato */
+    }
     return 0;
 }
 ''' % {"analisi": str(ANALISI_C)}
@@ -148,6 +192,22 @@ def test_setupapi_conta_solo_le_installazioni_dopo_la_soglia(esito):
     assert esito["A"] == ["1", "2", "1", "1", "20261219100500"]
 
 
+def test_dispositivi_esterni_e_disco_rienumerato_non_sono_della_macchina(esito):
+    # USBSTOR e VHD esterni, NVMe interno no; padre USB, rimovibile o ROOT\ esterni, PCI no
+    assert esito["E"] == ["1", "1", "0", "1", "1", "1", "0"]
+    # stesso modello dopo il driver RST/VMD (maiuscole a parte): stesso disco
+    assert esito["M"] == ["PROD_SAMSUNG_SSD_980", "1", "0"]
+    assert esito["F"] == ["1", "0", "0"]
+
+
+def test_ore_assenti_aggiornamento_mac_e_percorsi_dei_driver(esito):
+    # 3 ore; Discord prima di InstallDate o mancante: «assente», non 0
+    assert esito["O"] == ["1", "3", "0", "0", "0"]
+    assert esito["U"] == ["1", "1", "0"]                      # Source OS, profilo più vecchio di un giorno, no
+    assert esito["N"] == ["1", "0", "0"]                      # fisica PCI sì; virtuale o non PCI no
+    assert esito["D"] == ["1", "1", "1", "1", "1", "1", "0"]
+
+
 def test_nessun_comando_distruttivo_sul_tpm():
     assert TPM_C.count("Tbsip_Submit_Command(") == 1 and "IyacTpmComandoProprieta(cmd)" in TPM_C
     vietati = r"TPM2_Clear|ChangeEPS|HierarchyChangeAuth|NV_Write|EvictControl|Tbsi_Physical_Presence_Command|" \
@@ -162,6 +222,13 @@ def test_agganci_e_progetto():
     rapporto = ct.sorgente("servizio/rapporto.c")
     assert "IyacTpmScrivi(out, nonceHex);" in rapporto and "IyacHwidScrivi(out);" in rapporto
     assert "IyacTpmChiudi();" in ct.sorgente("servizio/sessione.c") and "IyacTpmChiudi();" in ct.sorgente("servizio/pulizia.c")
+    # attivazione della AIK (D205): SESSIONE manda AIK ed EK, ATTIVA fa ActivateCredential solo sulla AIK della sessione
+    assert "IyacTpmSessione(out);" in ct.sorgente("servizio/sessione.c")
+    assert 'memcmp(req, "ATTIVA ", 7)' in ct.sorgente("servizio/pipe.c")
+    assert "NCryptSetProperty(g_aik, NCRYPT_PCP_TPM12_IDACTIVATION_PROPERTY" in TPM_C
+    assert "NCryptGetProperty(g_aik, NCRYPT_PCP_TPM12_IDACTIVATION_PROPERTY" in TPM_C
+    assert "IyacDiscoSistema" not in HWID_C and "IyacHwidDiscoSistema()" in HWID_C and "DIGCF_PRESENT)" in HWID_C
+    assert "guid_scritto" not in HWID_C and "CM_Get_Parent(" in HWID_C and "IYAC_DEVPKEY_ULTIMA_RIMOZIONE" in HWID_C
     progetto = (ct.RADICE / "servizio" / "iyac_servizio.vcxproj").read_text(encoding="utf-8")
     assert 'Include="tpm_analisi.c"' in progetto and 'Include="hwid.c"' in progetto
     assert "tbs.lib" in progetto and "ncrypt.lib" in progetto and "setupapi.lib" in progetto and "wevtapi.lib" in progetto
@@ -177,8 +244,8 @@ def test_il_server_accetta_le_sezioni_tpm_e_hwid():
     from tests.test_ac_rapporto import _abi2
 
     r = _abi2()
-    r["hwid"].update(installazione_ore=3, guid_scritto_dopo_ore=None, discord_dopo_ore=0, mac_sovrascritti=0, driver_senza_file=1,
-                     servizi_dopo=4, setupapi={"sezioni_dopo": 2, "tpm_dopo": 1, "disco_dopo": 1, "primo_dopo_ore": 0},
+    r["hwid"].update(installazione_ore=3, aggiornamento=False, discord_dopo_ore=0, mac_sovrascritti=0, driver_senza_file=1,
+                     servizi_dopo=4, setupapi={"sezioni_dopo": 2, "tpm_dopo": 1, "disco_dopo": 1, "tpm_primo_dopo_ore": 0},
                      dispositivi=[{"classe": "tpm", "presenti": 1, "tolti": 1, "nuovi_dopo": 1, "primo_dopo_ore": 0}])
     letto = R.leggi_rapporto(r)
     assert letto.scartati == 0 and letto.mancanti == () and letto.dati["hwid"]["setupapi"]["tpm_dopo"] == 1

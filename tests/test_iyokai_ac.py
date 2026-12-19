@@ -449,7 +449,7 @@ async def test_il_registro_dei_dati_conosce_le_tabelle_nuove():
     assert scaduti == {"ac_verdetti": 90, "ac_segnalazioni": 90, "ac_impronte": 90, "ac_richieste_registrazione": 90, "ac_caricamenti": 90,
                         "ac_nonce": 1, "ac_build": 120, "ac_sessioni": 120, "ac_pulizie": 90,
                         "ac_richieste_build": 30, "ac_manomissioni": 120, "ac_domande": 30, "ac_confronti": 90,
-                        "ac_hwid": 90}
+                        "ac_hwid": 90, "ac_tpm_attivazioni": 120}
 
 
 async def test_la_dichiarazione_porta_i_dati_del_modulo_e_i_moduli_disponibili(repo):

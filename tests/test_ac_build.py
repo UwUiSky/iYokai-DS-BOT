@@ -391,3 +391,56 @@ async def test_coda_e_riserva_per_lo_script_del_costruttore(repo):  # noqa: F811
         await B.pacchetto(11, t["id"])
     assert [(r["torneo_id"], r["user_id"], r["sha_driver"]) for r in await B.coda_richieste_build()] == [(t["id"], 11, D0)]
     assert [(r["lotto"], r["stato"], r["quante"]) for r in await B.riserva_driver()] == [("2026-12", "attiva", 1)]
+
+
+# ------------------------------------------------------------------ attivazione della AIK del TPM (D205)
+def _corpo_con_aik(torneo_id: int, sfida: str, area: bytes) -> dict:
+    from tests import test_ac_tpm as TT
+
+    return {"torneo": torneo_id, "sfida": sfida, "chiave": PC.chiave, "fornitore": "tpm", "build": PREDEFINITA,
+            "firma_build": firma_sessione(PREDEFINITA, torneo_id, sfida, PC.chiave),
+            "aik": (TT.b2b(area) + TT.b2b(b"creazione")).hex(), "ek_pub": TT.ek_blob()}
+
+
+async def test_la_aik_si_attiva_solo_con_il_tpm_giusto_e_una_volta(repo):  # noqa: F811
+    from core import ac_tpm_attivazione as AT
+    from tests import test_ac_tpm as TT
+
+    t, _ = await _torneo_ac(repo)
+    await prepara_build(t["id"], 11)
+    area = TT.tpmt_public(TT.AIK)
+    esito = await B.registra_sessione(11, _corpo_con_aik(t["id"], (await S.emetti_nonce(11))["nonce"], area))
+    credenziale = bytes.fromhex(esito["attivazione"])
+    assert await AT.legame(t["id"], 11, PC.chiave, repo._pool) is None          # non ancora attivata
+    with pytest.raises(ErroreAC):
+        await B.attiva_aik(11, {"torneo": t["id"], "segreto": "0" * 64})         # segreto sbagliato
+    segreto = TT._attiva_in_software(TT.EK, credenziale, TT.nome(area))        # quello che fa il TPM con l'EK
+    assert await B.attiva_aik(11, {"torneo": t["id"], "segreto": segreto.hex()}) == {"aik": "attivata"}
+    with pytest.raises(ErroreAC):
+        await B.attiva_aik(11, {"torneo": t["id"], "segreto": segreto.hex()})    # monouso
+    legata = await AT.legame(t["id"], 11, PC.chiave, repo._pool)
+    assert legata == TT.LEGAME and TT.valuta(TT.rapporto(), legame=legata).quote == "valida"
+    riga = dict(await repo._pool.fetchrow("SELECT * FROM ac_tpm_attivazioni WHERE user_id = 11"))
+    assert riga["segreto_sha256"] is None and segreto.hex() not in repr(riga)    # del segreto resta solo l'impronta, poi niente
+    assert await AT.legame(t["id"], 11, "f" * 128, repo._pool) is None          # un'altra chiave del torneo: un'altra sessione
+    await prepara_sessione(t["id"], 11)                                          # sessione nuova senza TPM
+    assert await AT.legame(t["id"], 11, PC.chiave, repo._pool) is None
+
+
+async def test_attivazione_scaduta_o_aik_che_non_e_del_tpm(repo):  # noqa: F811
+    from core import ac_tpm_logic as T
+    from tests import test_ac_tpm as TT
+
+    t, _ = await _torneo_ac(repo)
+    await prepara_build(t["id"], 11)
+    finta = TT.tpmt_public(TT.AIK, attributi=T.ATTR_SIGN | T.ATTR_SENSITIVE_ORIGIN)   # esportabile, non ristretta
+    esito = await B.registra_sessione(11, _corpo_con_aik(t["id"], (await S.emetti_nonce(11))["nonce"], finta))
+    assert "attivazione" not in esito and esito["sessione"] == "registrata"
+    area = TT.tpmt_public(TT.AIK)
+    esito = await B.registra_sessione(11, _corpo_con_aik(t["id"], (await S.emetti_nonce(11))["nonce"], area))
+    segreto = TT._attiva_in_software(TT.EK, bytes.fromhex(esito["attivazione"]), TT.nome(area))
+    await repo._pool.execute("UPDATE ac_tpm_attivazioni SET scade = now() - interval '1 second' WHERE user_id = 11")
+    with pytest.raises(ErroreAC):
+        await B.attiva_aik(11, {"torneo": t["id"], "segreto": segreto.hex()})    # scaduta
+    with pytest.raises(ErroreAC):
+        await B.attiva_aik(11, "segreto")
