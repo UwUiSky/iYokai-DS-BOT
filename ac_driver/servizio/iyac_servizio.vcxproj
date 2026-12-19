@@ -81,6 +81,8 @@
     <ClCompile Include="overlay_analisi.c" />
     <ClCompile Include="smbios_analisi.c" />
     <ClCompile Include="tpm.c" />
+    <ClCompile Include="tpm_analisi.c" />
+    <ClCompile Include="hwid.c" />
     <ClCompile Include="input.c" />
     <ClCompile Include="input_analisi.c" />
     <ClCompile Include="dma.c" />

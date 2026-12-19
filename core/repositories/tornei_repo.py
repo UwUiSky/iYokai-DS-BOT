@@ -377,6 +377,7 @@ class TorneiRepository:
                 "ON CONFLICT (torneo_id, user_id) DO NOTHING RETURNING TRUE",
                 torneo_id, user_id, json.dumps(copie, ensure_ascii=False), file_rimossi, al_riavvio)
             await conn.execute("DELETE FROM ac_sessioni WHERE torneo_id = $1 AND user_id = $2", torneo_id, user_id)
+            await conn.execute("DELETE FROM ac_tpm_attivazioni WHERE torneo_id = $1 AND user_id = $2", torneo_id, user_id)
         return nuovo is True
 
     # ------------------------------------------------------------ riserva delle varianti del driver (globale, D197)
@@ -572,6 +573,7 @@ class TorneiRepository:
             await conn.execute("DELETE FROM ac_nonce WHERE user_id = $1", user_id)
             await conn.execute("DELETE FROM ac_domande WHERE user_id = $1", user_id)
             await conn.execute("DELETE FROM ac_sessioni WHERE user_id = $1", user_id)
+            await conn.execute("DELETE FROM ac_tpm_attivazioni WHERE user_id = $1", user_id)
             await conn.execute("DELETE FROM ac_pulizie WHERE user_id = $1", user_id)
             await conn.execute("DELETE FROM ac_build WHERE user_id = $1", user_id)
             await conn.execute("DELETE FROM ac_richieste_build WHERE user_id = $1", user_id)

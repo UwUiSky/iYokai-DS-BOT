@@ -275,6 +275,19 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
         except ErroreAC as e:
             return _errore_ac(e)
 
+    async def attiva(request: web.Request) -> web.Response:
+        """`{torneo, segreto}`: il segreto aperto dal TPM (ActivateCredential) per la AIK della sessione (D205)."""
+        utente = request[chiave_utente]
+        if not limite_sessione.consenti(str(utente)):
+            return errore(429, "troppe_richieste")
+        dati = await corpo_json(request)
+        if dati is None:
+            return errore(413, "corpo_non_valido")
+        try:
+            return json_ris(await build.attiva_aik(utente, dati))
+        except ErroreAC as e:
+            return _errore_ac(e)
+
     async def pulizia(request: web.Request) -> web.Response:
         """`{torneo, risposta}`: il rapporto finale della pulizia, firmato. Le copie trovate vanno allo staff del torneo (solo un avviso)."""
         utente = request[chiave_utente]
@@ -615,6 +628,7 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
     app.router.add_get("/api/ac/nonce", protetta(nonce))
     app.router.add_get("/api/ac/pacchetto", protetta(pacchetto))
     app.router.add_post("/api/ac/sessione", protetta(sessione))
+    app.router.add_post("/api/ac/attiva", protetta(attiva))
     app.router.add_post("/api/ac/pulizia", protetta(pulizia))
     app.router.add_get("/api/ac/domanda", protetta(domanda))
     app.router.add_post("/api/ac/domanda", protetta(risposta_domanda))

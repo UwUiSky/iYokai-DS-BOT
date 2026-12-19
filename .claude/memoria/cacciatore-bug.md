@@ -1,11 +1,10 @@
 # Memoria di cacciatore-bug
 
 ## Aggiornata
+19/12/2026 · caccia AC7 feat/tpm-quote 445d9cad (TPM quote, EK, HWID D205-bis): 3 confermati (prove in scratchpad ac7), 5 plausibili; righe in `rapporti/bug.md` sezione AC7.
 14/12/2026 · caccia blocco e0075d60..ff20b6c5 (tornei D201/D202, Drive, immagini, voce), ramo caccia/giro6: 5 confermati (test in tests/test_caccia6_prove.py), 5 plausibili; righe in `rapporti/bug.md`.
-14/12/2026 · caccia AC/tornei lato server (#179), ramo caccia/ac-server b0036ee3: 4 confermati (test che falliscono), 3 plausibili; righe in `rapporti/bug.md`.
-14/12/2026 · caccia AC lato PC (main 4b5019f1): 5 confermati con test che falliscono in `caccia/ac-pc` 96df15a4, 4 plausibili; righe in `rapporti/bug.md`.
-Cacce 06/12 e 07/12 (pannello, utilità, economia, backup, musica, moderazione, ticket/log, Desktop): `rapporti/caccia_*.md`.
-Giri 16/10–01/11 (r7*, r8*, r9*, r10*, r12*): righe in `rapporti/bug.md`.
+14/12/2026 · caccia AC server (#179, caccia/ac-server b0036ee3: 4 conf., 3 plaus.) e AC PC (caccia/ac-pc 96df15a4: 5 conf., 4 plaus.); righe in `rapporti/bug.md`.
+Cacce 06/12 e 07/12 (pannello, utilità, economia, backup, musica, moderazione, ticket/log, Desktop): `rapporti/caccia_*.md`. Giri 16/10–01/11 (r7*, r8*, r9*, r10*, r12*): righe in `rapporti/bug.md`.
 
 ## In corso
 - Niente a metà.
@@ -17,6 +16,7 @@ Giri 16/10–01/11 (r7*, r8*, r9*, r10*, r12*): righe in `rapporti/bug.md`.
 - 28/10 r10logt: aggiunti che leggono il ticket chiuso, Elimina su riaperto, eliminazione vecchia dopo riapertura, log ignora che nasconde ruoli/timeout/permessi, generatore privato copiato reso pubblico.
 
 ## Cose imparate
+- AC TPM: un'attestazione vale solo con l'AIK legata all'EK (credential activation). Parser DER: `str(int)` oltre 4300 cifre = ValueError generico. SetupDi senza DIGCF_PRESENT = anche i fantasmi.
 - AC (D197): ogni controllo «una volta sola» (giro T-10) lascia scoperto chi entra dopo; ogni check legato alla build va provato attraverso il ricambio (D187) e dopo la chiusura del torneo.
 - AC PC: sigle SDDL dei file usano i valori DS (CC=1,DC=2,LC=4,SW=8,RP=0x10,WP=0x20). Comandi che CHIUDONO il servizio (PULIZIA): niente comando dopo. Programma elevato: ogni percorso dell'utente (clip, %TEMP%, %LOCALAPPDATA%) è EoP.
 - Comandi che TOLGONO una sanzione (untimeout, unmute, unlock, warn togli): controllare gerarchia e permessi come quelli che la danno.
@@ -48,6 +48,7 @@ Giri 16/10–01/11 (r7*, r8*, r9*, r10*, r12*): righe in `rapporti/bug.md`.
 - Desktop: Python `/home/user/wt-clip-desktop/.venv/bin/python`, `QT_QPA_PLATFORM=offscreen`; finti in `tests/support/tornei_finto.py`, `tests/test_desktop_gui_aggiornamento.py`. Guardare: osservatori dei moduli chiamati nel filo grafico, consenso legato al torneo (cambio torneo), `_salva` da più fili, stato unico tra canali, `http.client.HTTPException` non è OSError.
 
 ## Aperto
+- caccia 19/12 AC7: OID enorme fa cadere il punteggio, AIK non legata all'EK, falsi positivi D205-bis (dischi esterni/fantasma, Discord prima di InstallDate, chiave Cryptography, driver senza file): aspettano fix.
 - caccia 14/12 giro6: CSP senza Google, codice Desktop iscrive «pc», read(n) Drive, ammissione su conflitto, ritiro che tiene l'esenzione: aspettano fix.
 - caccia 14/12 AC server: domanda dopo ricambio, iscrizione dopo T-10, consenso scaduto col rinvio, pulizia >5 h: aspettano fix.
 - caccia 14/12 AC PC: SDDL _DIRITTI, Exec unins000 da setup admin, riavvio dopo PULIZIA, rapporto pulizia perso, IOMMU AMD 0x2010/0x2018; plausibili: rmtree elevato nelle clip, giunzione ProgramData, installatore da %TEMP%.

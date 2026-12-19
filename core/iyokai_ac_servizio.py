@@ -22,6 +22,8 @@ import aiohttp
 import discord
 
 from core import ac_confronti as confronti
+from core import ac_hwid
+from core import ac_tpm_attivazione
 from core import ac_build_servizio as build
 from core import ac_controllo as controllo
 from core import ac_firma_logic as firma
@@ -562,17 +564,22 @@ async def registra_rapporto(user_id: int, dati: dict, ambiente=None) -> dict:
     esito = await registra_verdetto(user_id, base | {"rapporto": rapporto}, ambiente)
     verdetto_id = esito["verdetto"]["id"]
     precedente = await repo.rischio_precedente(esito["match"]["id"], user_id, verdetto_id)
-    esito["rischio"] = await _valuta_rischio(verdetto_id, esito["rapporto"], user_id)
+    legata = await ac_tpm_attivazione.legame(match["torneo_id"], user_id, sessione["chiave"], repo._pool) if match is not None else None
+    esito["rischio"] = await _valuta_rischio(verdetto_id, esito["rapporto"], user_id, legata)
     esito["da_avvisare"] = rischio.da_avvisare(esito["rischio"].livello, precedente)  # mai un ban: solo un avviso a chi decide
     esito["non_firmato"] = None
     return esito
 
 
-async def _valuta_rischio(verdetto_id: int, rapporto, user_id: int) -> rischio.Valutazione:
-    """Punteggio del rapporto contro il profilo della sua scheda (se maturo); un rapporto pulito insegna al profilo. Non banna nessuno."""
+async def _valuta_rischio(verdetto_id: int, rapporto, user_id: int, legata=None) -> rischio.Valutazione:
+    """
+    Punteggio del rapporto contro il profilo della sua scheda (se maturo); un rapporto pulito insegna al profilo. Non banna nessuno.
+    `legata`: la AIK attivata nella sessione (D205); senza, la quote del TPM non è mai «valida».
+    """
     chiave = rischio.chiave_profilo(rapporto.dati)
     riferimento = rischio.profilo_di_riferimento(await repo.varianti_profilo(chiave)) if chiave else None
     tra_pc = await confronti.segnali(rapporto.dati, user_id, repo._pool)   # cloni e maggioranze tra PC diversi (AC6)
+    tra_pc += await ac_hwid.segnali(rapporto.dati, user_id, repo._pool, legata)   # quote, EK, tipo di TPM e HWID cambiati (D205)
     valutazione = rischio.valuta(rapporto, riferimento, tra_pc)
     await repo.salva_rischio(verdetto_id, valutazione.punteggio, valutazione.livello,
                              [{"nome": s.nome, "peso": s.peso, "categoria": s.categoria} for s in valutazione.segnali])
