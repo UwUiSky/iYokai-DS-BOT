@@ -3,6 +3,12 @@
 ## Aggiornata
 06/12/2026 · ramo `feat/auto-installazione` (blocco AU, #108): vedi sotto. Prima: 30/11/2026 · ramo `feat/prefissi` · più prefissi per server (#167). Prima, 24/11: `feat/riordino` · riordino dei comandi per famiglie e 10 comandi diretti (D137, #122). Prima: r1infra, r1premium.
 
+## Scheda L4 (lingue, controllo finale, #180) — 14/12/2026, ramo fix/lingue-residui, DB iyokai_wl4
+Previsione: 1 correzione (le altre voci verificate nel codice, gia fatte). Smoke da fare.
+- Verificate fatte: storie dungeon (17 chiavi x 10 lingue), mostri boss (48 chiavi x 10), `dati_*`, Noto, nomi gioco/moduli, istruzioni AI inglese (test_ai_istruzioni_inglese), barzellette it/en.
+- CORRETTA: `image_effects_logic._testo_centrato` usa `font_immagini.carica` (nomi CJK/cirillico in lapide, ricercato, pingato). Test: test_font_immagini.
+- Aperto: ~190 motivi del registro di Discord scritti dal bot restano in italiano (es. `ruoli_strumenti.motivo_audit`, voice_temp, tickets, spam_trap): D176 li vuole it/en per server; serve un giro dedicato con `testo_salvato`.
+
 ## Scheda PR1 (premium in un solo punto, #151) — 13/12/2026, ramo feat/premium-unico, DB iyokai_wpr1
 Previsione: 4 voci, un commit ciascuna (tutte fatte). Smoke da fare dopo il merge. Migrazione usata: 1050.
 - 1 (D196) FATTA: `livelli_funzione.server_puo_usare(guild, modulo)` e punto unico; usato da `requires_module`, `security_access.premium_sbloccato`, ai_servizio/ai_impostazioni, assistente, politica, desktop_comandi. `premium.py`/`piani.py` dicono solo chi ha cosa. Test: test_premium_fonte_unica (+ test_desktop_comandi_api patcha `core.premium.guild_has_premium_access`).

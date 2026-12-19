@@ -17,6 +17,7 @@ import secrets
 from dataclasses import dataclass
 
 from core.i18n import t
+from core.music_queue_logic import e_annuncio
 from core.music_sources import link_diretto_ammesso
 
 MAX_PLAYLIST_PER_UTENTE = 25  # un elenco e un autocompletamento senza pagine
@@ -59,7 +60,7 @@ def nome_valido(nome: str) -> str | None:
 def brano_da_traccia(traccia) -> BranoSalvato | None:
     """Da una traccia wavelink (o simile) al formato salvato. None se manca `encoded`."""
     encoded = getattr(traccia, "encoded", None)
-    if not encoded:
+    if not encoded or e_annuncio(traccia):  # D203: un annuncio non è un brano
         return None
     if str(getattr(traccia, "source", "") or "").lower() == "local":
         return None  # MUS-018: un file della cartella dell'owner non finisce mai in una playlist o in un file

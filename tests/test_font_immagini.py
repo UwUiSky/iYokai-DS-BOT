@@ -96,3 +96,25 @@ def test_i_testi_cirillici_e_cjk_non_sono_quadrati():
         from PIL import ImageDraw
         ImageDraw.Draw(tela).text((5, 5), testo, font=rc.carica_font(40, testo), fill=255)
         assert tela.getbbox() is not None
+
+
+def test_gli_effetti_sull_avatar_usano_il_font_del_nome(monkeypatch):
+    """Lapide, ricercato e pingato mostrano un nome giapponese o cirillico (D177): il font Noto viene chiesto."""
+    from core import font_immagini, image_effects_logic as ef
+
+    chiesti = []
+    vero = font_immagini.carica
+
+    def spia(dimensione, testo, lingua=None):
+        chiesti.append(testo)
+        return vero(dimensione, testo, lingua)
+
+    monkeypatch.setattr(font_immagini, "carica", spia)
+    base = Image.new("RGB", (64, 64), "white")
+    buf = io.BytesIO()
+    base.save(buf, format="PNG")
+    dati = buf.getvalue()
+    assert ef.effetto_rip(dati, "山田太郎")[:4] == b"\x89PNG"
+    assert ef.effetto_ricercato(dati, "Иван")[:4] == b"\x89PNG"
+    assert ef.effetto_pingato(dati, "김철수")[:4] == b"\x89PNG"
+    assert {"山田太郎", "Иван", "@김철수 ha pingato tutti"} <= set(chiesti)

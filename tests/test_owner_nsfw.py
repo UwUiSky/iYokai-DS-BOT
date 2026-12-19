@@ -15,6 +15,7 @@ from discord import app_commands
 from cogs.utility import owner_nsfw
 from core import nsfw_eta as eta
 from core.repositories.nsfw_eta_repo import NsfwEtaRepository
+from core.repositories.nsfw_eta_verifica_repo import NsfwEtaVerificaRepository
 from tests.support.discord_fakes import fake_interaction, fake_member
 
 STAFF, UTENTE = 5, 111
@@ -25,6 +26,7 @@ ADESSO = datetime(2026, 12, 12, 10, 0, tzinfo=timezone.utc)
 async def ambiente(clean_db, monkeypatch):
     r = NsfwEtaRepository(pool_provider=lambda: clean_db)
     monkeypatch.setattr(eta, "nsfw_eta_repo", r)
+    monkeypatch.setattr(eta, "nsfw_eta_verifica_repo", NsfwEtaVerificaRepository(pool_provider=lambda: clean_db))
     cfg = SimpleNamespace(OWNER_ID=STAFF, WEB_PANEL_PUBLIC_URL="")
     monkeypatch.setattr(eta, "config", cfg)
     monkeypatch.setattr(owner_nsfw, "config", cfg)

@@ -6,7 +6,7 @@ R.I.P., manifesto "Ricercato", "triggered" (GIF che trema), "pingato tutti", spe
 pixel art, cornice, vignetta, neon. Grafiche nostre, nessun modello di terzi. Pillow è
 sincrono: il cog li esegue con core.safe_image.run_image_task. Ogni
 funzione restituisce None se l'immagine non è apribile. Funzioni coperte:
-SPEC §16.2 (FUN-058..062, 064).
+SPEC §16.2 (FUN-058..062, 064); font per i nomi non latini: D177.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ import colorsys
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
 
+from core import font_immagini
 from core.image_manipulation import _encode_png, _load_image
 
 LATO = 512
@@ -27,7 +28,8 @@ def _quadrata(img: Image.Image, lato: int = LATO) -> Image.Image:
 
 
 def _testo_centrato(draw: ImageDraw.ImageDraw, xy, testo: str, dim: int, fill) -> None:
-    draw.text(xy, testo, font=ImageFont.load_default(size=dim), fill=fill, anchor="mm")
+    font = font_immagini.carica(dim, testo) or ImageFont.load_default(size=dim)  # D177: Noto per CJK e cirillico
+    draw.text(xy, testo, font=font, fill=fill, anchor="mm")
 
 
 def effetto_arcobaleno(image_bytes: bytes) -> bytes | None:

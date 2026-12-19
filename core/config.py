@@ -307,6 +307,12 @@ class Config:
     # finale. Il redirect OAuth2 del pannello è questo + "/callback".
     WEB_PANEL_PUBLIC_URL: str = field(default="")
     WEB_ALLEGATI_PUBLIC_URL: str = field(default="")
+    # Verifica dell'età con selfie per il bot NSFW (D204): vuoto = spenta, resta l'età dichiarata.
+    NSFW_ETA_FORNITORE: str = field(default="")
+    NSFW_ETA_VERIFICA_RICHIESTA: bool = field(default=False)
+    DIDIT_API_KEY: str = field(default="", repr=False)
+    DIDIT_WORKFLOW_ID: str = field(default="")
+    DIDIT_WEBHOOK_SECRET: str = field(default="", repr=False)
     # Porta locale del pannello (indirizzo: WEB_BIND_HOST).
     WEB_PANEL_PORT: int = field(default=8422)
     # IP dei reverse proxy fidati, separati da virgola: solo da questi si legge
@@ -344,7 +350,7 @@ class Config:
     # Segreto che il sito (es. top.gg) manda con ogni voto, e porta del piccolo server che lo riceve
     # (indirizzo: WEB_BIND_HOST). Senza segreto il modulo «voto» resta spento e non apre nessuna porta.
     VOTO_SEGRETO: str = field(default="", repr=False)
-    VOTO_PORT: int = field(default=8422)
+    VOTO_PORT: int = field(default=8425)
 
     # --- Piani e Patreon (D59, CFG-036, CFG-040) -------------------------
     # Altri server dell'owner il cui boost dà il Premium (si somma a MAIN_GUILD_ID), ID separati da virgola.
@@ -531,6 +537,11 @@ def _load_config() -> Config:
         WEB_PANEL_SECRET_KEY=_optional("WEB_PANEL_SECRET_KEY"),
         WEB_PANEL_PUBLIC_URL=_optional("WEB_PANEL_PUBLIC_URL", ""),
         WEB_ALLEGATI_PUBLIC_URL=_optional("WEB_ALLEGATI_PUBLIC_URL", ""),
+        NSFW_ETA_FORNITORE=_optional("NSFW_ETA_FORNITORE", "").strip().lower(),
+        NSFW_ETA_VERIFICA_RICHIESTA=_optional_bool("NSFW_ETA_VERIFICA_RICHIESTA", False),
+        DIDIT_API_KEY=_optional("DIDIT_API_KEY", ""),
+        DIDIT_WORKFLOW_ID=_optional("DIDIT_WORKFLOW_ID", ""),
+        DIDIT_WEBHOOK_SECRET=_optional("DIDIT_WEBHOOK_SECRET", ""),
         WEB_PANEL_PORT=_optional_int("WEB_PANEL_PORT", 8422),
         WEB_PANEL_TRUSTED_PROXY=_proxy_fidati_da_ambiente(),
         OAUTH_ENCRYPTION_KEY=_optional("OAUTH_ENCRYPTION_KEY", ""),
@@ -538,7 +549,7 @@ def _load_config() -> Config:
         TICKET_TRASCRIZIONI_KEY=_optional("TICKET_TRASCRIZIONI_KEY", ""),
         LOG_TESTI_KEY=_optional("LOG_TESTI_KEY", ""),
         VOTO_SEGRETO=_optional("VOTO_SEGRETO", ""),
-        VOTO_PORT=_optional_int("VOTO_PORT", 8422),
+        VOTO_PORT=_optional_int("VOTO_PORT", 8425),
         PREMIUM_BOOST_GUILD_IDS=_optional("PREMIUM_BOOST_GUILD_IDS", ""),
         PATREON_CLIENT_ID=_optional("PATREON_CLIENT_ID", ""),
         PATREON_CLIENT_SECRET=_optional("PATREON_CLIENT_SECRET", ""),

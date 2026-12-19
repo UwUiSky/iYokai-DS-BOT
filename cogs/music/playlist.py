@@ -24,6 +24,7 @@ from core.allegati_cancello import leggi_allegato
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.music_indovina_logic import in_gioco
 from core.i18n import lingua_interazione, testo_per
+from core.music_queue_logic import corrente_reale
 from core.music_playlist_logic import (
     FILE_MAX_BYTE,
     MAX_BRANI_PER_PLAYLIST,
@@ -160,7 +161,7 @@ class MusicPlaylistCog(CogConGruppi, commands.Cog):
         if in_gioco(interaction.guild.id):  # MUS-019: niente titoli durante «indovina la canzone»
             await interaction.response.send_message(await testo_per(interaction, "indovina_in_corso_no_titoli"), ephemeral=True)
             return
-        brani, fuori = brani_da_coda(player.current, player.queue)
+        brani, fuori = brani_da_coda(corrente_reale(player), player.queue)
         if not brani:
             await interaction.response.send_message(await testo_per(interaction, "playlist_non_niente_da_salvare_la"), ephemeral=True)
             return
@@ -649,7 +650,7 @@ class MusicPlaylistCog(CogConGruppi, commands.Cog):
         if in_gioco(interaction.guild.id):  # MUS-019: niente titoli durante «indovina la canzone»
             await interaction.response.send_message(await testo_per(interaction, "indovina_in_corso_no_titoli"), ephemeral=True)
             return
-        brani, _fuori = brani_da_coda(player.current, player.queue)
+        brani, _fuori = brani_da_coda(corrente_reale(player), player.queue)
         brani, _doppioni = togli_doppioni(brani)
         if not brani:
             await interaction.response.send_message(await testo_per(interaction, "playlist_non_niente_da_salvare_la"), ephemeral=True)
