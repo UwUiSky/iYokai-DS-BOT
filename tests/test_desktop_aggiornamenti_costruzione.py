@@ -22,11 +22,23 @@ PS1 = (COSTRUZIONE / "costruisci.ps1").read_text(encoding="utf-8")
 ISS = (COSTRUZIONE / "iyokai-desktop.iss").read_text(encoding="utf-8")
 
 
-def test_ffmpeg_prima_il_nostro_indirizzo_poi_btbn_con_lo_stesso_sha():
+def test_ffmpeg_prima_il_nostro_indirizzo_poi_la_copia_fissa_poi_btbn_con_lo_stesso_sha():
     assert "IYOKAI_RILASCI_URL" in PS1 and "-match '^https://'" in PS1  # il nostro indirizzo solo se https
-    assert PS1.index("/scarica/ffmpeg/$ffmpegZip") < PS1.index("github.com/BtbN/FFmpeg-Builds")
+    assert PS1.index("/scarica/ffmpeg/$ffmpegZip") < PS1.index('"$ffmpegCopia/$ffmpegZip"') < PS1.index("github.com/BtbN/FFmpeg-Builds")
     assert PS1.count("$ffmpegSha256") >= 3 and PS1.count("Get-FileHash") == 1  # un controllo solo, valido per ogni fonte
     assert PS1.index("Get-FileHash") < PS1.index("Expand-Archive")
+
+
+def test_la_copia_fissa_di_ffmpeg_si_crea_dal_workflow_con_lo_sha_dello_script():
+    """Le build di BtbN spariscono: il workflow mette la build fissata (SHA controllato) e il suo sorgente in un rilascio nostro."""
+    wf = (RADICE / ".github" / "workflows" / "ffmpeg-copia.yml").read_text(encoding="utf-8")
+    copia = re.search(r'^\$ffmpegCopia = "([^"]+)"', PS1, re.M).group(1)
+    zip_nome = re.search(r'^\$ffmpegZip = "([^"]+)"', PS1, re.M).group(1)
+    commit = re.search(r"-g([0-9a-f]{7,40})-", zip_nome).group(1)
+    assert copia.endswith("/releases/download/ffmpeg-" + commit) and copia.startswith("https://github.com/")
+    assert "desktop/costruzione/costruisci.ps1" in wf and "sha256sum -c" in wf and "git -C src archive" in wf
+    assert "contents: write" in wf and wf.index("sha256sum -c") < wf.index("gh release create")
+    assert "--latest=false" in wf and "gh release view" in wf  # una copia sola, mai il rilascio «ultimo» del programma
 
 
 def test_l_elenco_dei_file_si_firma_dopo_l_exe_e_prima_dell_installatore():

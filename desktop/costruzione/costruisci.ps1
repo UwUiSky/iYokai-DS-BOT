@@ -2,7 +2,8 @@
 # Uso, dalla cartella desktop/ su Windows:  powershell -File costruzione/costruisci.ps1 -Versione 0.1.0
 # Firma: spenta di base. Si accende con -Firma e le variabili descritte in costruzione/FIRMA.md.
 # Nuitka compila il codice Python in C (non e' un semplice pacchetto di sorgenti): alza il costo di una copia modificata, non lo azzera.
-# Rilasci (AG, D163): -RilasciUrl (o IYOKAI_RILASCI_URL) e' l'indirizzo del pannello che ospita ffmpeg; se manca o non risponde si usa BtbN.
+# Rilasci (AG, D163): -RilasciUrl (o IYOKAI_RILASCI_URL) e' l'indirizzo del pannello che ospita ffmpeg; se manca o non risponde si usa
+# la copia fissa nel nostro repository GitHub e, per ultima, BtbN.
 # Integrita': con la chiave pubblica scritta in iyokai_desktop\chiave_rilasci.py la costruzione firma l'elenco dei file installati
 # (serve la chiave PRIVATA: IYOKAI_CHIAVE_PRIVATA o -ChiavePrivata FILE; mai nel repository). Senza chiave pubblica e' una build di sviluppo.
 param([string]$Versione = "0.1.0", [switch]$Firma, [string]$RilasciUrl = $env:IYOKAI_RILASCI_URL, [string]$ChiavePrivata = "")
@@ -21,17 +22,21 @@ if ($LASTEXITCODE -ne 0) { throw "Nuitka non è riuscito" }
 # ffmpeg (registrazione delle clip): se costruzione\ffmpeg\ffmpeg.exe manca, lo scarica da solo (AU, D161).
 # Build fissata: BtbN/FFmpeg-Builds, rilascio datato (non "latest"), Windows x64 GPL, ffmpeg 8.1. Ha ddagrab, gfxcapture, NVENC, AMF, QSV e x264
 # (controllato sul binario del rilascio). Lo SHA-256 dello zip e' scritto qui sotto: se non coincide si ferma, e il file scaricato si butta.
-# Per cambiare versione: nuovo rilascio, nuovo nome dello zip e NUOVO SHA (da checksums.sha256 del rilascio, poi ricalcolato sul file).
-$ffmpegRilascio = "autobuild-2026-12-05-12-43"
-$ffmpegZip = "ffmpeg-n8.1.4-3-gdda796fddf-win64-gpl-8.1.zip"
-$ffmpegSha256 = "087c06d4a020bbce39d8834d0aeaa7a4c77f88344a9e10df4657655df25faea8"
+# Per cambiare versione: nuovo rilascio, nuovo nome dello zip e NUOVO SHA (da checksums.sha256 del rilascio, poi ricalcolato sul file),
+# e $ffmpegCopia con il nuovo commit. Al push su main .github/workflows/ffmpeg-copia.yml crea da solo la copia fissa (zip + sorgente).
+# Le build di BtbN spariscono dopo qualche settimana: la copia nel nostro repository resta, con lo stesso SHA.
+$ffmpegRilascio = "autobuild-2026-12-19-13-21"
+$ffmpegZip = "ffmpeg-n8.1.4-43-gfc652537fd-win64-gpl-8.1.zip"
+$ffmpegSha256 = "d0369dcb8b6aa43ca2cc98f3410a4c2d8c239931ebc34127e86d6370a0526838"
+$ffmpegCopia = "https://github.com/UwUiSky/iYokai-DS-BOT/releases/download/ffmpeg-fc652537fd"
 $ffmpegCartella = Join-Path $PSScriptRoot "ffmpeg"
 $ffmpeg = Join-Path $ffmpegCartella "ffmpeg.exe"
 if (-not (Test-Path $ffmpeg)) {
   if ($ffmpegSha256 -notmatch '^[0-9a-f]{64}$') { throw "Manca lo SHA-256 di ffmpeg nello script: non scarico senza controllo" }
-  # Prima il nostro indirizzo (scripts/ospita_ffmpeg.py), poi BtbN: lo SHA-256 e' lo stesso e vale per tutte e due.
+  # Prima il nostro server (scripts/ospita_ffmpeg.py), poi la copia fissa nel repository, poi BtbN: lo SHA-256 e' lo stesso per tutte.
   $fonti = @()
   if ($RilasciUrl -match '^https://') { $fonti += ($RilasciUrl.TrimEnd('/') + "/scarica/ffmpeg/$ffmpegZip") }
+  $fonti += "$ffmpegCopia/$ffmpegZip"
   $fonti += "https://github.com/BtbN/FFmpeg-Builds/releases/download/$ffmpegRilascio/$ffmpegZip"
   $lavoro = Join-Path ([System.IO.Path]::GetTempPath()) ("iyokai-ffmpeg-" + [guid]::NewGuid().ToString("N"))
   New-Item -ItemType Directory -Force $lavoro | Out-Null
@@ -44,7 +49,7 @@ if (-not (Test-Path $ffmpeg)) {
         Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
         $trovato = (Get-FileHash -Algorithm SHA256 -Path $zip).Hash.ToLowerInvariant()
         if ($trovato -eq $ffmpegSha256) { $controllato = $true; break }
-        Write-Host "SHA-256 diverso dal previsto (atteso $ffmpegSha256, trovato $trovato): butto il file e provo l'altra fonte"
+        Write-Host "SHA-256 diverso dal previsto (atteso $ffmpegSha256, trovato $trovato): butto il file e provo la fonte dopo"
         Remove-Item $zip -Force -ErrorAction SilentlyContinue
       } catch { Write-Host "Non riuscito: $($_.Exception.Message)" }
     }

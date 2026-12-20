@@ -320,7 +320,7 @@ async def test_una_revoca_non_si_cancella_con_l_oblio():
 def test_ospita_ffmpeg_controlla_lo_sha_e_scrive_l_elenco(tmp_path):
     script = (RADICE / "desktop" / "costruzione" / "costruisci.ps1").read_text(encoding="utf-8")
     c = ospita_ffmpeg.leggi_costanti(script)
-    assert ospita_ffmpeg.commit_dal_nome(c["ffmpegZip"]) == "dda796fddf"
+    assert ospita_ffmpeg.commit_dal_nome(c["ffmpegZip"]) == "fc652537fd"
     chiamate = []
 
     def finto(url, dest):
@@ -339,10 +339,27 @@ def test_ospita_ffmpeg_controlla_lo_sha_e_scrive_l_elenco(tmp_path):
 
     assert ospita_ffmpeg.main(argv, scarica_file=buono) == 0
     elenco = json.loads((tmp_path / "f" / "ffmpeg.json").read_text())["file"]
-    assert [v["percorso"] for v in elenco] == [f"ffmpeg/{c['ffmpegZip']}", "ffmpeg/ffmpeg-sorgente-dda796fddf.tar.gz"]
+    assert [v["percorso"] for v in elenco] == [f"ffmpeg/{c['ffmpegZip']}", "ffmpeg/ffmpeg-sorgente-fc652537fd.tar.gz"]
     assert elenco[0]["sha256"] == c["ffmpegSha256"] and all(rilasci._voce_file_valida(v) for v in elenco)  # noqa: SLF001
     # un file già presente ma diverso da quello fissato non si ripubblica
     assert ospita_ffmpeg.main(argv, scarica_file=buono) == 1
+
+
+def test_ospita_ffmpeg_prova_prima_la_copia_fissa_e_passa_oltre_se_manca(tmp_path):
+    c = ospita_ffmpeg.leggi_costanti((RADICE / "desktop" / "costruzione" / "costruisci.ps1").read_text(encoding="utf-8"))
+    chiamate = []
+
+    def copia_assente(url, dest):
+        chiamate.append(url)
+        if url.startswith(c["ffmpegCopia"]):
+            raise OSError("404")  # copia non ancora creata: si passa alla fonte dopo
+        dest.write_bytes(b"z")
+        return c["ffmpegSha256"] if "BtbN" in url else "3" * 64
+
+    argv = ["--cartella", str(tmp_path / "f"), "--costruzione", str(RADICE / "desktop" / "costruzione" / "costruisci.ps1")]
+    assert ospita_ffmpeg.main(argv, scarica_file=copia_assente) == 0
+    assert chiamate[0] == f"{c['ffmpegCopia']}/{c['ffmpegZip']}" and "BtbN" in chiamate[1]
+    assert chiamate[2].startswith(c["ffmpegCopia"]) and chiamate[3].startswith("https://github.com/FFmpeg/FFmpeg/archive/")
 
 
 def test_il_flag_authenticode_finisce_nel_manifesto_firmato(tmp_path, privata):

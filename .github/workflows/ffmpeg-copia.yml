@@ -1,0 +1,82 @@
+# Copia fissa di ffmpeg per la costruzione di iYokai Desktop (AU, AG, D161, D163).
+# Le build di BtbN/FFmpeg-Builds spariscono dopo qualche settimana: questo lavoro mette la build fissata in
+# desktop/costruzione/costruisci.ps1 in un rilascio di QUESTO repository, che resta. Controlla lo SHA-256 scritto nello
+# script; accanto mette il sorgente dello stesso commit (git archive), come chiede la GPL. Se il rilascio c'è già non fa nulla.
+# Parte da solo quando cambia la versione di ffmpeg nello script; si può lanciare anche a mano.
+name: ffmpeg-copia
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["desktop/costruzione/costruisci.ps1", ".github/workflows/ffmpeg-copia.yml"]
+
+# Scrive solo i rilasci (contents: write); nessun altro permesso.
+permissions:
+  contents: write
+
+concurrency:
+  group: ffmpeg-copia
+  cancel-in-progress: false
+
+jobs:
+  copia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versione fissata nello script
+        id: v
+        run: |
+          python3 - <<'FINE' >> "$GITHUB_OUTPUT"
+          import pathlib, re
+          s = pathlib.Path("desktop/costruzione/costruisci.ps1").read_text(encoding="utf-8")
+          v = {k: re.search(r'^\$' + k + r' = "([^"]+)"', s, re.M).group(1) for k in ("ffmpegRilascio", "ffmpegZip", "ffmpegSha256", "ffmpegCopia")}
+          assert re.fullmatch(r"autobuild-[0-9-]+", v["ffmpegRilascio"]), "rilascio di BtbN non valido"
+          assert re.fullmatch(r"ffmpeg-[A-Za-z0-9.-]+-win64-gpl-[0-9.]+\.zip", v["ffmpegZip"]), "nome dello zip non valido"
+          assert re.fullmatch(r"[0-9a-f]{64}", v["ffmpegSha256"]), "SHA-256 non valido"
+          commit = re.search(r"-g([0-9a-f]{7,40})-", v["ffmpegZip"]).group(1)
+          ramo = "release/" + re.search(r"-gpl-([0-9]+\.[0-9]+)\.zip$", v["ffmpegZip"]).group(1)
+          tag = v["ffmpegCopia"].rsplit("/", 1)[1]
+          assert tag == "ffmpeg-" + commit, "il tag della copia deve essere ffmpeg-<commit dello zip>"
+          print(f"rilascio={v['ffmpegRilascio']}\nzip={v['ffmpegZip']}\nsha={v['ffmpegSha256']}\ncommit={commit}\nramo={ramo}\ntag={tag}")
+          FINE
+      - name: La copia c'e' gia'?
+        id: c
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.v.outputs.tag }}
+        run: |
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then echo "esiste=1" >> "$GITHUB_OUTPUT"; echo "Copia $TAG gia' presente."; fi
+      - name: Scarica, controlla e pubblica la copia
+        if: steps.c.outputs.esiste != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RILASCIO: ${{ steps.v.outputs.rilascio }}
+          ZIP: ${{ steps.v.outputs.zip }}
+          SHA: ${{ steps.v.outputs.sha }}
+          COMMIT: ${{ steps.v.outputs.commit }}
+          RAMO: ${{ steps.v.outputs.ramo }}
+          TAG: ${{ steps.v.outputs.tag }}
+        run: |
+          set -euo pipefail
+          lavoro="$(mktemp -d)"
+          cd "$lavoro"
+          curl -fsSL --retry 3 -o "$ZIP" "https://github.com/BtbN/FFmpeg-Builds/releases/download/$RILASCIO/$ZIP"
+          echo "$SHA  $ZIP" | sha256sum -c -
+          git init -q src
+          git -C src fetch -q --depth 300 https://github.com/FFmpeg/FFmpeg "$RAMO"
+          completo="$(git -C src rev-parse --verify -q "$COMMIT^{commit}")" || { echo "Commit $COMMIT non trovato in $RAMO"; exit 1; }
+          sorgente="ffmpeg-sorgente-$COMMIT.tar.gz"
+          git -C src archive --format=tar --prefix="ffmpeg-$COMMIT/" "$completo" | gzip -n -9 > "$sorgente"
+          sha_sorgente="$(sha256sum "$sorgente" | cut -d' ' -f1)"
+          cat > note.md <<FINE
+          Copia fissa di ffmpeg per la costruzione di iYokai Desktop (registrazione delle clip). Non e' un rilascio del programma.
+
+          - \`$ZIP\`: build Windows x64 GPL di BtbN/FFmpeg-Builds (\`$RILASCIO\`), identica all'originale. SHA-256 \`$SHA\`.
+          - \`$sorgente\`: sorgente corrispondente (FFmpeg, commit $completo), come chiede la GPL. SHA-256 \`$sha_sorgente\`.
+
+          Lo SHA-256 dello zip e' scritto in desktop/costruzione/costruisci.ps1: un file diverso viene buttato.
+          ffmpeg e' distribuito sotto la GNU General Public License (LICENSE.txt nello zip).
+          FINE
+          gh release create "$TAG" "$ZIP" "$sorgente" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "ffmpeg ($COMMIT) per iYokai Desktop" --notes-file note.md --prerelease --latest=false
