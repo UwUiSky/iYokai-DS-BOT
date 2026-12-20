@@ -26,7 +26,6 @@ KNOWN_UNCALLED = frozenset(
         "event_log_repo.EventLogRepository.get_recent_events",
         "event_log_repo.EventLogRepository.prune_old_events",
         "giveaway_repo.GiveawayRepository.has_entered",
-        "guild_clan_repo.GuildClanRepository.list_clans",
         "guild_clan_repo.GuildClanRepository.get_donation_leaderboard",
         "guild_premium_repo.GuildPremiumRepository.purchased_tiers",
         "restore_oauth_repo.RestoreOAuthRepository.delete_token",

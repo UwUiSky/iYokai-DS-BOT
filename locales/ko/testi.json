@@ -10081,5 +10081,10 @@
   "backup_sync_salto_bersaglio_proprietario": "대상이 이 서버의 소유자예요",
   "backup_sync_salto_bersaglio_sopra_bot": "대상의 역할이 봇과 같거나 더 높아요",
   "backup_sync_salto_bersaglio_sopra_autore": "대상의 역할이 실행한 사람과 같거나 더 높아요",
-  "backup_sync_salto_ban_illeggibile": "이 서버의 차단 정보를 읽을 수 없었어요"
+  "backup_sync_salto_ban_illeggibile": "이 서버의 차단 정보를 읽을 수 없었어요",
+  "leveling_gilda_troppe": "이 서버는 이미 길드가 최대({v1}개)예요. 먼저 하나를 해산해야 해요.",
+  "leveling_gilda_pausa": "길드는 {v1}시간에 하나만 만들 수 있어요. 나중에 다시 시도해 주세요.",
+  "leveling_gilda_nome_non_valido": "길드 이름이 올바르지 않아요. 초대 링크, 멘션, 보이지 않는 문자를 빼면 남는 게 없어요.",
+  "leveling_gilda_nome_staff": "길드 이름이나 태그가 스태프나 봇을 흉내 내요(\"discord\", \"iyokai\", \"staff\", \"mod\", \"admin\" 같은 단어). 다른 이름을 골라 주세요.",
+  "voicetemp_nome_non_ammesso": "이 이름은 쓸 수 없어요. 초대 링크, 서버에서 금지한 단어, 또는 보이지 않는 문자만 들어 있어요. 다른 이름을 골라 주세요."
 }

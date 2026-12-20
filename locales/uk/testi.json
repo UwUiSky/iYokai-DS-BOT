@@ -10081,5 +10081,10 @@
   "backup_sync_salto_bersaglio_proprietario": "це власник цього сервера",
   "backup_sync_salto_bersaglio_sopra_bot": "роль цього учасника дорівнює ролі бота або вища",
   "backup_sync_salto_bersaglio_sopra_autore": "роль цього учасника дорівнює ролі автора або вища",
-  "backup_sync_salto_ban_illeggibile": "не вдалося прочитати бан на цьому сервері"
+  "backup_sync_salto_ban_illeggibile": "не вдалося прочитати бан на цьому сервері",
+  "leveling_gilda_troppe": "На цьому сервері вже максимум гільдій ({v1}). Спершу потрібно розпустити одну з них.",
+  "leveling_gilda_pausa": "Створювати гільдію можна лише раз на {v1} год. Спробуй пізніше.",
+  "leveling_gilda_nome_non_valido": "Назва гільдії недійсна: після очищення (без запрошень, згадок і невидимих символів) нічого не лишається.",
+  "leveling_gilda_nome_staff": "Назва або тег гільдії видає себе за персонал або бота (слова на кшталт «discord», «iyokai», «staff», «mod», «admin»). Обери інше.",
+  "voicetemp_nome_non_ammesso": "Ця назва недопустима: у ній запрошення, заборонені сервером слова або лише невидимі символи. Обери іншу."
 }

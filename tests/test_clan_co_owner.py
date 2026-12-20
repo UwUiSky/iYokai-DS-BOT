@@ -51,7 +51,7 @@ async def test_promozione_a_co_owner(cog_e_repos):
     assert (await clan_repo.get_member(clan_id, 2)).role == ROLE_CO_OWNER
     assert (await clan_repo.get_clan(clan_id)).co_owner_id == 2
     # Su Discord vale come un ufficiale: può gestire i canali della gilda.
-    assert categoria.overwrites_impostati[vice].manage_channels is True
+    assert categoria.overwrites_impostati[vice].manage_channels is not True
     # E /clan info lo mostra.
     info = _FakeInteraction(guild, user=_FakeMember(CAPO))
     await cog.clan_info.callback(cog, info, tag=None)

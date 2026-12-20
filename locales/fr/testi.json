@@ -10081,5 +10081,10 @@
   "backup_sync_salto_bersaglio_proprietario": "la personne est propriétaire de ce serveur",
   "backup_sync_salto_bersaglio_sopra_bot": "la personne a un rôle égal ou supérieur à celui du bot",
   "backup_sync_salto_bersaglio_sopra_autore": "la personne a un rôle égal ou supérieur à celui de l'auteur",
-  "backup_sync_salto_ban_illeggibile": "le bannissement de ce serveur n'a pas pu être lu"
+  "backup_sync_salto_ban_illeggibile": "le bannissement de ce serveur n'a pas pu être lu",
+  "leveling_gilda_troppe": "Ce serveur a déjà le maximum de guildes ({v1}). Il faut d'abord en dissoudre une.",
+  "leveling_gilda_pausa": "Tu ne peux créer qu'une guilde toutes les {v1} heures. Réessaie plus tard.",
+  "leveling_gilda_nome_non_valido": "Le nom de la guilde n'est pas valide : après nettoyage (sans invitations, mentions ni caractères invisibles), il ne reste rien.",
+  "leveling_gilda_nome_staff": "Le nom ou le tag de la guilde imite l'équipe ou le bot (mots comme « discord », « iyokai », « staff », « mod », « admin »). Choisis-en un autre.",
+  "voicetemp_nome_non_ammesso": "Ce nom n'est pas autorisé : il contient une invitation, des mots interdits par le serveur ou seulement des caractères invisibles. Choisis-en un autre."
 }
