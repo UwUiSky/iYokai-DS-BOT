@@ -117,4 +117,5 @@ all'ultima riga di `.claude/memoria/orchestratore.md`. Le decisioni sono in `rev
 |---|---|---|
 | `R10a_async_robustezza.md` (I/O bloccante in async, attese attive, avanzi) | ottimizzatore | `fix/async-robustezza` · `wt-r10a` · `iyokai_wr10a` |
 | `R10b_ac_elenco_al_servizio.md` (elenco firmato dal server al servizio, W4 attivo) | dev-web | `feat/ac-elenco-servizio` · `wt-r10b` · `iyokai_wr10b` |
+- **CHIUSO 20/12**: R10b unito 5cc77ca1 (726 test), R10a unito 9dd656a1 (683 test), worktree tolti.
 - Dopo: funzioni più complesse (facoltativo), poi la suite completa una volta prima del rilascio.
