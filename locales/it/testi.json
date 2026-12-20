@@ -10072,5 +10072,6 @@
   "reg_inattivita_chiuso_per_inattivita": "Chiuso per inattività (regola del pannello)",
   "reg_inattivita_eliminato_da_una_regola": "Eliminato da una regola di inattività",
   "reg_inattivita_riserva_di_canali_spenta": "Riserva di canali spenta",
-  "reg_tickets_pannello_dei_ticket_eliminato": "Pannello dei ticket eliminato"
+  "reg_tickets_pannello_dei_ticket_eliminato": "Pannello dei ticket eliminato",
+  "ai_moderazione_frase_vietata": "Il messaggio contiene una frase che prova a guidare l'AI: controllalo a mano."
 }

@@ -98,6 +98,8 @@ class RispostaAI:
     immagine: bytes | None = None
     fornitore: str = ""
     da_cache: bool = False
+    # Frase vietata trovata in un lavoro del server (moderazione, giudizi): il lavoro si fa lo stesso, chi lo chiama segnala allo staff.
+    frase_vietata: str = ""
 
 
 class MemoriaCorta:
@@ -220,8 +222,10 @@ class ServizioAI:
             raise AINonDisponibile("utente_spento")
         if cfg is not None and r.messaggi_utenti and cfg.privacy == "senza_messaggi":
             raise AINonDisponibile("privacy")
-        if richiesta_vietata(r.testo, cfg.parole_vietate if cfg else ()):
+        vietata = richiesta_vietata(r.testo, cfg.parole_vietate if cfg else ()) or ""
+        if vietata and r.conta_utente and r.tipo != "giudizio":
             raise AINonDisponibile("vietata")
+        # Un lavoro del server (moderazione, giudizi) non si ferma per una frase vietata: si fa, e chi chiama segnala (SC2-3).
         if r.conta_utente and not self.limitatore.consenti(r.user_id):
             raise AINonDisponibile("troppe")
 
@@ -234,7 +238,7 @@ class ServizioAI:
         usa_cache = r.riusa and r.conversazione is None and r.tipo != "immagine"
         if r.tipo == "traduzione" and amb == LIBRERIA_COMUNE:
             usa_cache = False
-        if not testo_ammesso_in_cache(r.testo, r.istruzioni, r.lingua):
+        if vietata or not testo_ammesso_in_cache(r.testo, r.istruzioni, r.lingua):
             usa_cache = False  # caratteri invisibili: il modello li legge, la chiave no
         if usa_cache:
             salvata = self.cache.trova(amb, r.tipo, istruzioni + r.lingua, testo)
@@ -255,7 +259,7 @@ class ServizioAI:
                 await self.repo.cache_metti(amb, k, r.tipo, risposta)
         if r.conversazione and risposta:
             self.memoria.aggiungi(r.conversazione, testo, risposta)
-        return RispostaAI(testo=risposta, immagine=esito.immagine, fornitore=esito.fornitore)
+        return RispostaAI(testo=risposta, immagine=esito.immagine, fornitore=esito.fornitore, frase_vietata=vietata)
 
     async def modera_immagine(self, png: bytes, guild_id: int | None = None) -> bool | None:
         """
