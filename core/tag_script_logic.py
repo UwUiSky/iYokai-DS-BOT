@@ -142,11 +142,9 @@ def ha_script(testo: str) -> bool:
 
 @lru_cache(maxsize=256)
 def _compila(modello: str):
-    import re2
+    from core.regex_utente import compila
 
-    opzioni = re2.Options()
-    opzioni.max_mem = 1 << 19
-    return re2.compile(modello, opzioni)
+    return compila(modello)
 
 
 def _abbina(testo: str) -> dict[int, int]:

@@ -7,6 +7,8 @@ Funzioni coperte: SPEC §5.13, §4 (backup), §9 (sfide)
 """
 import time
 
+import pytest
+
 from core import moderazione_traduci as mt
 
 
@@ -115,3 +117,45 @@ def test_csv_verifica_tentativi_neutralizza_formule():
     from cogs.security import verify
     assert "neutralizza_cella" in inspect.getsource(verify), "il CSV dei tentativi non usa neutralizza_cella"
     assert neutralizza_cella("\t=1") == "'\t=1"
+
+
+# ---------------------------------------------------------------- SC1-4: RE2 con tetto di memoria
+ENORME = r"\pL{1,200}"  # compila con il tetto standard di RE2 (8 MiB), non con mezzo MiB
+
+
+def test_regex_utente_ha_il_tetto_di_memoria():
+    import re2
+    from core.regex_utente import compila
+    re2.compile(ENORME)  # senza tetto passa
+    with pytest.raises(Exception):
+        compila(ENORME)
+    assert compila("(?i)ab").search("xAB")
+
+
+def test_ogni_punto_delle_regex_utente_rifiuta_l_espressione_enorme():
+    from core import autoresponder_logic, automod_innesco_logic, message_log_logic, tag_script_logic
+    from core.automod_regole_logic import RegolaNonValida, controlla_regex
+    from core.moderation_ricerca_logic import ErroreTesto, compila_nome
+    with pytest.raises(RegolaNonValida):
+        controlla_regex(ENORME)
+    assert message_log_logic.regex_non_valida(ENORME)
+    with pytest.raises(ErroreTesto):
+        compila_nome("re:" + ENORME)
+    for compila in (automod_innesco_logic._regex, message_log_logic._compila, tag_script_logic._compila,
+                    autoresponder_logic._compila):
+        with pytest.raises(Exception):
+            compila(ENORME)
+
+
+def test_nessun_re2_compile_fuori_dal_punto_unico():
+    import pathlib
+    import re
+    radice = pathlib.Path(__file__).resolve().parent.parent
+    fuori = []
+    for cartella in ("core", "cogs", "web"):
+        for f in (radice / cartella).rglob("*.py"):
+            if f.name == "regex_utente.py":
+                continue
+            if re.search(r"\bre2\.compile\(", f.read_text(encoding="utf-8")):
+                fuori.append(str(f.relative_to(radice)))
+    assert not fuori, f"re2.compile senza tetto di memoria in: {fuori}"

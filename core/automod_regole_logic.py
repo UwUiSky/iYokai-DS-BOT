@@ -543,10 +543,10 @@ def controlla_regex(modello: Any) -> None:
     """Una regex del server: ≤ 260 caratteri, sintassi RE2 (niente ReDoS)."""
     if not isinstance(modello, str) or not modello or len(modello) > MAX_LUNG_REGEX:
         raise RegolaNonValida("regola_err_regex_lunga", dove="regex", massimo=MAX_LUNG_REGEX)
-    import re2
+    from core.regex_utente import compila
 
     try:
-        re2.compile(modello)
+        compila(modello)
     except Exception as errore:
         raise RegolaNonValida("regola_err_regex_re2", dettaglio=str(errore)[:80]) from None
 

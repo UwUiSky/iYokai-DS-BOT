@@ -17,7 +17,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 import discord.utils
-import re2
+from core.regex_utente import compila
 
 from core.allegati_tipo_logic import nome_pulito
 from core.i18n import t
@@ -70,7 +70,7 @@ def regex_non_valida(schema: str, lingua: str = "it") -> str | None:
 
 @functools.lru_cache(maxsize=256)
 def _compila(schema: str):
-    return re2.compile("(?i)" + schema)
+    return compila("(?i)" + schema)
 
 
 def corrisponde_regex(schemi: tuple[str, ...], testo: str) -> bool:

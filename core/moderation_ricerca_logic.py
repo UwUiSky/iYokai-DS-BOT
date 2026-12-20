@@ -93,10 +93,10 @@ def compila_nome(nome: str):
         schema = nome[len(PREFISSO_REGEX):]
         if not schema or len(schema) > MAX_REGEX:
             raise ErroreTesto("errval_ricerca_espressione_lunga", massimo=MAX_REGEX)
-        import re2
+        from core.regex_utente import compila
 
         try:
-            compilata = re2.compile("(?i)" + schema)
+            compilata = compila("(?i)" + schema)
         except Exception as exc:  # re2.error non ha una base comune
             raise ErroreTesto("errval_ricerca_espressione") from exc
         return lambda testo: compilata.search(testo) is not None
