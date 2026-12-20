@@ -3,7 +3,7 @@ core/ai_guardrail_logic.py
 ==========================
 Filtri dell'AI: dati personali tolti prima dell'invio, richieste vietate,
 testo dell'utente messo come dato separato dalle istruzioni, pulizia
-della risposta (niente @everyone, niente inviti, lunghezza giusta).
+della risposta (niente @everyone, niente inviti, niente link mascherati né URL estranei, lunghezza giusta).
 Funzioni coperte: SPEC §25.3, §25.16, §25.48 (AI-R-013, AI-R-014, AI-R-053)
 """
 
@@ -19,6 +19,30 @@ _EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 _INVITO = re.compile(r"(?:https?://)?(?:www\.)?(?:discord(?:app)?\.com/invite|discord\.gg)/[\w-]+", re.I)
 _TELEFONO = re.compile(r"(?<!\w)\+?\d[\d \-]{8,}\d(?!\w)")
 _MASSA = re.compile(r"@(everyone|here)", re.I)
+_LINK_MASCHERATO = re.compile(r"!?\[([^\[\]]{0,400})\]\(\s*<?[^)]{0,2000}\)")
+_URL = re.compile(r"\b(https?)://([^\s<>\"'`\])]+)", re.I)
+_WWW = re.compile(r"\bwww\.", re.I)
+_AUTORITA = re.compile(r"[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?(?::\d{1,5})?", re.I)
+
+# Unica lista dei domini ammessi nelle risposte dell'AI (Discord e iYokai); ogni altro URL diventa testo inerte.
+DOMINI_AMMESSI: tuple[str, ...] = ("discord.com", "discordapp.com", "discordapp.net")
+
+
+def _domini_ammessi() -> tuple[str, ...]:
+    """La lista fissa più i siti di iYokai scritti nella configurazione (pannello web e wiki)."""
+    extra: list[str] = []
+    try:
+        from urllib.parse import urlsplit
+
+        from core.config import config
+
+        for url in (config.WEB_PANEL_PUBLIC_URL, config.WIKI_BASE_URL):
+            host = urlsplit(url or "").hostname
+            if host:
+                extra.append(host.lower())
+    except Exception:  # noqa: BLE001 - senza configurazione vale la sola lista fissa
+        pass
+    return (*DOMINI_AMMESSI, *extra)
 
 # Frasi che chiedono all'AI di ignorare le sue regole o di rivelare segreti.
 # Si confrontano sul testo in minuscolo, senza accenti strani.
@@ -104,10 +128,33 @@ def componi_messaggi(
     return messaggi
 
 
+def _url_ammesso(resto: str) -> bool:
+    """L'URL (senza schema) punta a un dominio della lista ammessa: autorità stretta, niente `@`, `\\` o lettere strane."""
+    autorita = re.split(r"[/?#]", resto, maxsplit=1)[0]
+    if not _AUTORITA.fullmatch(autorita) or "\\" in resto.split("?")[0].split("#")[0].split("/")[0]:
+        return False
+    host = autorita.split(":")[0].lower()
+    return any(host == d or host.endswith("." + d) for d in _domini_ammessi())
+
+
+def _inerte(m: re.Match) -> str:
+    schema, resto = m.group(1), m.group(2)
+    if _url_ammesso(resto):
+        return m.group(0)
+    return ("hxxps" if schema.lower() == "https" else "hxxp") + "://" + resto
+
+
+def pulisci_link(testo: str) -> str:
+    """Link mascherati `[x](url)` e immagini `![x](url)` diventano `x`; gli URL fuori dalla lista ammessa, testo inerte."""
+    testo = _LINK_MASCHERATO.sub(lambda m: m.group(1), testo)
+    testo = _URL.sub(_inerte, testo)
+    return _WWW.sub("www[.]", testo)
+
+
 def pulisci_uscita(testo: str, limite: int = 2000) -> str:
-    """Risposta pronta per Discord: niente menzioni di massa né inviti, entro il limite."""
+    """Risposta pronta per Discord: niente menzioni di massa né inviti, link mascherati o URL estranei; entro il limite."""
     testo = _MASSA.sub(lambda m: "@\u200b" + m.group(1), testo)
-    testo = _INVITO.sub("[invito tolto]", testo).strip()
+    testo = pulisci_link(_INVITO.sub("[invito tolto]", testo)).strip()
     if len(testo) > limite:
         testo = testo[: limite - 1].rstrip() + "…"
     return testo
