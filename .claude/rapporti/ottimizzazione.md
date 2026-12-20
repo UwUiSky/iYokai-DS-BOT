@@ -13,3 +13,10 @@ non ancora provato con i numeri.
 | 04/10 | PERF-6 | Calo settimanale e mensile fatto utente per utente | da misurare | Un solo `UPDATE` | aperto |
 | 04/10 | PERF-7 | Feed scaricati uno alla volta | da misurare | Scaricamento in parallelo con tetto | aperto |
 | 05/10 | `cogs/security/verify.py` | Configurazione letta dal database a ogni ingresso | da misurare | Cache con tetto | issue #133 |
+| 20/12 | `core/clip_servizio.py:302` | Video della clip (fino a centinaia di MB) scritto sul disco nel ciclo degli eventi, 64 KB alla volta | disco lento = bot fermo per tutta la scrittura | open/write/close in `to_thread` | risolto R10a |
+| 20/12 | `core/ac_spazio_servizio.py:146`, `core/tornei_sessione_servizio.py:191` | open, close (flush), `os.replace`, `mkdir`, `unlink` nel ciclo; la write era già in thread | 5 chiamate al disco per pezzo | tutte in `to_thread` | risolto R10a |
+| 20/12 | `core/tornei_sessione_servizio.py:278` | `pulisci_orfani` scorre tutte le cartelle dei tornei nel ciclo | cresce con tornei x giocatori | lettura e cancellazione in thread | risolto R10a |
+| 20/12 | `core/clip_esterna.py:73` | `open` del video nel ciclo (aiohttp 3.14 lo legge già in un thread) | 1 open + 1 close per caricamento | open/close in `to_thread` | risolto R10a |
+| 20/12 | `core/immagini_sandbox.py:264` | `os.path.exists` sul socket prima di connettersi | 0,7 µs (to_thread costa 89 µs) | tolto: la connessione dà già FileNotFoundError | risolto R10a |
+| 20/12 | `cogs/music/player.py:2070` | `Path.resolve` della cartella inediti nel ciclo (comando dell'owner) | 26 µs su disco locale; senza tetto se la cartella è montata in rete | in `to_thread` | risolto R10a |
+| 20/12 | `core/tornei_sessione_servizio.py:264` | `unlink` dei pezzi scaduti nel ciclo (ruff non lo vede) | 1 unlink per pezzo, a giro di pulizia | in `to_thread`, fuori scheda R10a | aperto |

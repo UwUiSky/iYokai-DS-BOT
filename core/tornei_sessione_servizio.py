@@ -184,26 +184,29 @@ async def scrivi_pezzo(sessione, pezzo, blocchi, lunghezza: int | None, ambiente
     if lunghezza != pezzo["byte"]:
         return "peso"
     percorso = percorso_pezzo(sessione["torneo_id"], sessione["user_id"], pezzo["numero"], ambiente)
-    percorso.parent.mkdir(parents=True, exist_ok=True)
+    await asyncio.to_thread(percorso.parent.mkdir, parents=True, exist_ok=True)
     temporaneo = percorso.with_suffix(f".{secrets.token_hex(4)}.tmp")
     h, letti = hashlib.sha256(), 0
     try:
-        with open(temporaneo, "wb") as f:
+        f = await asyncio.to_thread(open, temporaneo, "wb")
+        try:
             async for blocco in blocchi:
                 letti += len(blocco)
                 if letti > pezzo["byte"]:
                     return "peso"
                 h.update(blocco)
                 await asyncio.to_thread(f.write, blocco)
+        finally:
+            await asyncio.to_thread(f.close)
         if letti != pezzo["byte"]:
             return "peso"
         if h.hexdigest() != pezzo["sha256"]:
             return "impronta"
-        os.replace(temporaneo, percorso)
+        await asyncio.to_thread(os.replace, temporaneo, percorso)
         await sessioni.segna_caricato(sessione["id"], pezzo["numero"])
         return "ok"
     finally:
-        temporaneo.unlink(missing_ok=True)
+        await asyncio.to_thread(temporaneo.unlink, missing_ok=True)
 
 
 async def stato(user_id: int, torneo_id: int) -> dict | None:
@@ -267,33 +270,49 @@ async def pulisci(limite: int = 100, ambiente=None) -> int:
     return tolte
 
 
+def _cartelle_sessioni(base: Path) -> tuple[list[Path], list[tuple[Path, Path]]]:
+    """Le cartelle dei tornei e le coppie (torneo, utente) sotto `base`, solo con nomi numerici. Legge il disco: si chiama in un thread."""
+    if not base.is_dir():
+        return [], []
+    tornei = [torneo for torneo in base.iterdir() if torneo.is_dir() and torneo.name.isdigit()]
+    return tornei, [(torneo, utente) for torneo in tornei for utente in torneo.iterdir() if utente.is_dir() and utente.name.isdigit()]
+
+
+def _svuota_cartella(cartella: Path) -> int:
+    """Cancella i `.part` di una cartella e la cartella se resta vuota. Ritorna quanti file. Si chiama in un thread."""
+    tolti = 0
+    for file in cartella.glob("*.part"):
+        file.unlink(missing_ok=True)
+        tolti += 1
+    try:
+        cartella.rmdir()
+    except OSError:
+        pass
+    return tolti
+
+
+def _togli_se_vuote(cartelle: list[Path]) -> None:
+    """Toglie le cartelle dei tornei rimaste vuote. Si chiama in un thread."""
+    for cartella in cartelle:
+        try:
+            cartella.rmdir()
+        except OSError:
+            pass
+
+
 async def pulisci_orfani(ambiente=None) -> int:
     """
     D199: i pezzi su disco di una sessione che nel database non c'è più (il torneo è sparito con i dati del server, CASCADE) si cancellano.
     Ritorna quanti file. La riga della sessione nasce prima del primo file: una cartella senza riga non è di nessuno.
+    Il disco si legge in un thread (#150): molte cartelle non fermano il bot.
     """
     ambiente = os.environ if ambiente is None else ambiente
     base = Path(ambiente.get("AC_SESSIONE_DIR") or "data/ac_sessioni")
     tolti = 0
-    if not base.is_dir():
-        return 0
-    for cartella_torneo in base.iterdir():
-        if not (cartella_torneo.is_dir() and cartella_torneo.name.isdigit()):
+    tornei, coppie = await asyncio.to_thread(_cartelle_sessioni, base)
+    for cartella_torneo, cartella_utente in coppie:
+        if await sessioni.sessione(int(cartella_torneo.name), int(cartella_utente.name)) is not None:
             continue
-        for cartella_utente in cartella_torneo.iterdir():
-            if not (cartella_utente.is_dir() and cartella_utente.name.isdigit()):
-                continue
-            if await sessioni.sessione(int(cartella_torneo.name), int(cartella_utente.name)) is not None:
-                continue
-            for file in cartella_utente.glob("*.part"):
-                file.unlink(missing_ok=True)
-                tolti += 1
-            try:
-                cartella_utente.rmdir()
-            except OSError:
-                pass
-        try:
-            cartella_torneo.rmdir()
-        except OSError:
-            pass
+        tolti += await asyncio.to_thread(_svuota_cartella, cartella_utente)
+    await asyncio.to_thread(_togli_se_vuote, tornei)
     return tolti

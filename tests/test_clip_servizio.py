@@ -17,6 +17,7 @@ from core import clip_servizio as s
 from core import web_panel_accesso
 from core.repositories.clip_repo import ClipRepository
 from tests.support.discord_fakes import fake_guild, fake_member, fake_message, fake_text_channel
+from tests.support.spia_thread import spia_to_thread
 
 ME, ARCHIVIO, G, C = 10, 900, 500, 600
 SCRIVE = discord.Permissions(view_channel=True, send_messages=True, attach_files=True, send_messages_in_threads=True)
@@ -269,3 +270,28 @@ async def test_segnalazione_e_clip_sparita(repo):
     assert await s.segnala_qualita(clip["id"], 1) == (True, 1)
     assert await s.segnala_qualita(clip["id"], 1) == (False, 1)
     assert await s.segnala_qualita(99999, 1) is None
+
+
+async def test_lo_scaricamento_scrive_il_file_solo_in_un_thread(tmp_path, monkeypatch):
+    """#150: aprire, scrivere e chiudere il video (fino a centinaia di MB) non fermano il ciclo degli eventi."""
+    from aiohttp import web
+    from aiohttp.test_utils import TestServer
+
+    video = b"v" * 200_000
+
+    async def gestore(_request):
+        return web.Response(body=video)
+
+    app = web.Application()
+    app.router.add_get("/clip.mp4", gestore)
+    monkeypatch.setattr(s, "link_cdn_valido", lambda _url: True)  # solo per il server di prova
+    percorso = tmp_path / "clip.mp4"
+    async with TestServer(app) as server:
+        url = f"http://127.0.0.1:{server.port}/clip.mp4"
+        nomi = spia_to_thread(monkeypatch)
+        await s._scarica_in_file(url, str(percorso), len(video))
+        assert percorso.read_bytes() == video
+        assert {"open", "write", "close"} <= set(nomi)
+        with pytest.raises(s.ErroreClip) as e:
+            await s._scarica_in_file(url, str(tmp_path / "grande.mp4"), len(video) - 1)
+    assert e.value.codice == L.ERR_TROPPO_GRANDE

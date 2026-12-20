@@ -218,6 +218,12 @@ def crea_cartella_locale() -> None:
 
 
 
+def _nome_dentro_cartella(cartella: str, nome: str) -> bool:
+    """SEC-5 / #45: nome di file semplice e percorso risolto DENTRO la cartella. Legge il disco: si chiama in un thread (#150)."""
+    radice = Path(cartella).resolve()
+    return is_safe_local_filename(nome) and (radice / nome).resolve().is_relative_to(radice)
+
+
 def _link_spotify(testo: str) -> bool:
     """Vero solo per un link https il cui host è davvero open.spotify.com (non basta che il testo lo contenga)."""
     from urllib.parse import urlsplit
@@ -2067,10 +2073,7 @@ class MusicCog(CogConGruppi, commands.Cog):
 
         # SEC-5 / #45: il nome deve essere un nome di file semplice, e il
         # percorso risolto deve restare DENTRO la cartella inediti.
-        cartella = Path(config.MAIN_RADIO_LOCAL_FOLDER).resolve()
-        if not is_safe_local_filename(filename) or not (
-            (cartella / filename).resolve().is_relative_to(cartella)
-        ):
+        if not await asyncio.to_thread(_nome_dentro_cartella, config.MAIN_RADIO_LOCAL_FOLDER, filename):
             await interaction.response.send_message(
                 await testo_per(interaction, "music_player_nome_file_non_valido"), ephemeral=True
             )

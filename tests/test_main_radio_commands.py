@@ -17,6 +17,7 @@ from cogs.music.player import MusicCog
 from core.config import config
 from core.database import Database
 from core.repositories.main_radio_repo import MainRadioRepository
+from tests.support.spia_thread import spia_to_thread
 
 
 class _FakeResponse:
@@ -223,12 +224,14 @@ async def test_add_local_percorso_con_traversal_rifiuta(database_e_repo, monkeyp
 
     cog = MusicCog(bot=None)
     interaction = _FakeInteraction(guild_id=100)
+    nomi = spia_to_thread(monkeypatch)
 
     await cog.nonstop_main_add_local.callback(
         cog, interaction, filename="../../etc/passwd", label=None
     )
 
     assert "Nome file non valido" in interaction.response.sent_messages[0]
+    assert nomi == ["_nome_dentro_cartella"]  # #150: il percorso si risolve in un thread (la cartella può stare su un disco montato)
     assert await repo.list_tracks() == []
     assert await repo.list_tracks() == []
 
