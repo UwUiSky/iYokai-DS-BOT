@@ -59,6 +59,7 @@ IyacReadBarHead(_In_ ULONGLONG Base, _Out_writes_(IYAC_PROBE_WORDS) ULONG *Words
     BOOLEAN ok = TRUE;
     ULONG i;
 
+    RtlZeroMemory(Words, IYAC_PROBE_WORDS * sizeof(ULONG));   /* _Out_: scritto anche quando la lettura si rifiuta */
     if (IyacOverlapsRam(Base, IYAC_PROBE_BYTES)) {
         return FALSE;
     }

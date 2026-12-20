@@ -291,6 +291,7 @@ def test_i_dati_del_registro_sono_in_pool_non_paginato_con_tetto_fisso():
     assert "Records[IYAC_EVENT_MAX]" in REGISTRO
     # le callback e IyacLogAdd non sono in sezione paginabile: girano sotto un blocco a spin
     assert "alloc_text(PAGE, IyacLogAdd)" not in REGISTRO and "alloc_text(PAGE, IyacProcessNotify)" not in REGISTRO
+    assert "alloc_text(PAGE, IyacLogCollect)" not in REGISTRO  # prende lo spinlock: niente memoria paginabile
     add = ct.corpo_funzione(REGISTRO, "IyacLogAdd")
     assert add.count("KeAcquireSpinLock") == 1
     dentro = add[add.index("KeAcquireSpinLock"):add.index("KeReleaseSpinLock")]

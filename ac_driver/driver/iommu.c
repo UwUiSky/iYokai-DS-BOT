@@ -37,7 +37,7 @@ IyacIommuBasi(_In_reads_bytes_(Length) const UCHAR *Table, _In_ ULONG Length, _I
     if (Table == NULL || Length < off || Length > IYAC_IOMMU_TABLE_MAX) {
         return 0;
     }
-    while (off + 4 <= Length && steps++ < 512) {
+    while (off < Length && Length - off >= 4 && steps++ < 512) {
         ULONG type, len;
         if (Amd) {
             type = Table[off];

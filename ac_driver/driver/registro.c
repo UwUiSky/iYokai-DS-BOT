@@ -49,7 +49,6 @@ static const WCHAR *const g_WindowsPaths[] = {
 #ifdef ALLOC_PRAGMA
 #pragma alloc_text(PAGE, IyacLogInit)
 #pragma alloc_text(PAGE, IyacLogShutdown)
-#pragma alloc_text(PAGE, IyacLogCollect)
 #endif
 
 static WCHAR
@@ -313,7 +312,7 @@ IyacLogCollect(ULONG FromSeq, IYAC_EVENT_OUT *Out)
     ULONG oldestRing;
     ULONG seq;
 
-    PAGED_CODE();
+    /* Niente PAGED_CODE: la funzione prende lo spinlock del registro e resta in memoria non paginabile. */
 
     Out->NextSeq = 0;
     Out->Count = 0;

@@ -368,6 +368,9 @@ IyacPciOpenDevice(ULONG Bus, ULONG Address, PDEVICE_OBJECT *Pdo)
         return status;
     }
     status = IyacGetDeviceList(pci, &list, &count);
+    if (NT_SUCCESS(status) && list == NULL) {
+        status = STATUS_NOT_FOUND;      /* elenco vuoto: nessun PDO, quindi nessun successo */
+    }
     if (NT_SUCCESS(status) && list != NULL) {
         status = STATUS_NOT_FOUND;
         for (i = 0; i < count; i++) {
@@ -405,7 +408,7 @@ IyacPciFindExpressCap(const UCHAR *Config, ULONG Length)
         return FALSE;
     }
     ptr = Config[0x34] & 0xFCu;
-    for (steps = 0; steps < 48 && ptr >= 0x40 && ptr + 2 <= Length; steps++) {
+    for (steps = 0; steps < 48 && ptr >= 0x40 && ptr < Length && Length - ptr >= 2; steps++) {
         if (Config[ptr] == 0x10) {
             return TRUE;
         }
