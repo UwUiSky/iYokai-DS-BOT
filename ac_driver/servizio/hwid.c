@@ -477,7 +477,7 @@ static void IyacHwidTracce(IYAC_JSON *j, BOOL dataOk, DWORD installata)
     FILETIME adesso;
     IYAC_HWID_TEMPI t;
     ULONGLONG ora, discord, profilo;
-    IYAC_SETUPAPI log;
+    IYAC_SETUPAPI log = {0};
     BOOL logOk = FALSE, serviziOk = FALSE, aggiornamento;
     unsigned servizi = 0, i;
     DEVINST sistema = 0;

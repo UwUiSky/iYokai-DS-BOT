@@ -48,7 +48,7 @@ static void PutBe32(unsigned char *p, unsigned v)
 void IyacTpmComandoProprieta(unsigned char cmd[IYAC_TPM_CMD_PROPRIETA_BYTE])
 {
     cmd[0] = (unsigned char)(TPM_ST_NO_SESSIONS >> 8);
-    cmd[1] = (unsigned char)TPM_ST_NO_SESSIONS;
+    cmd[1] = (unsigned char)(TPM_ST_NO_SESSIONS & 0xFFu);
     PutBe32(cmd + 2, IYAC_TPM_CMD_PROPRIETA_BYTE);
     PutBe32(cmd + 6, TPM_CC_GET_CAPABILITY);
     PutBe32(cmd + 10, TPM_CAP_TPM_PROPERTIES);

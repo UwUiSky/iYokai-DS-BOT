@@ -36,6 +36,15 @@ static unsigned Campi(char *riga, char **campo, unsigned max)
     return n;
 }
 
+/* Copia con tetto (al posto di strcpy, vietato da /sdl): tronca e chiude sempre la stringa. */
+static void CopiaTesto(char *dest, size_t cap, const char *src)
+{
+    size_t l = strlen(src);
+    if (l >= cap) l = cap - 1;
+    memcpy(dest, src, l);
+    dest[l] = '\0';
+}
+
 static int Copia(char *dest, const char *src)
 {
     size_t l = strlen(src);
@@ -196,14 +205,14 @@ void IyacOverlayImpostazioni(const char *testo, unsigned len, IYAC_OV_IMPOSTAZIO
         if (out->n >= IYAC_OV_IMPOSTAZIONI_MAX) { out->scartate++; continue; }
         {
             IYAC_OV_VOCE *v = &out->voci[out->n];
-            strcpy(v->chiave, chiave);
-            strcpy(v->valore, "?");
-            if (p + 4 <= len && memcmp(testo + p, "true", 4) == 0) { strcpy(v->valore, "true"); v->tipo = 1; }
-            else if (p + 5 <= len && memcmp(testo + p, "false", 5) == 0) { strcpy(v->valore, "false"); v->tipo = 1; }
+            CopiaTesto(v->chiave, sizeof(v->chiave), chiave);
+            CopiaTesto(v->valore, sizeof(v->valore), "?");
+            if (p + 4 <= len && memcmp(testo + p, "true", 4) == 0) { CopiaTesto(v->valore, sizeof(v->valore), "true"); v->tipo = 1; }
+            else if (p + 5 <= len && memcmp(testo + p, "false", 5) == 0) { CopiaTesto(v->valore, sizeof(v->valore), "false"); v->tipo = 1; }
             else if (p < len && testo[p] == '"') {
                 char val[IYAC_OV_IMPOSTAZIONE_TESTO];
                 unsigned r = p;
-                if (LeggiStringa(testo, len, &r, val, sizeof(val)) == 1) { strcpy(v->valore, val); v->tipo = 3; }
+                if (LeggiStringa(testo, len, &r, val, sizeof(val)) == 1) { CopiaTesto(v->valore, sizeof(v->valore), val); v->tipo = 3; }
             } else if (p < len && ((testo[p] >= '0' && testo[p] <= '9') || testo[p] == '-')) {
                 unsigned k = 0;
                 while (p + k < len && k + 1 < sizeof(v->valore) && ((testo[p + k] >= '0' && testo[p + k] <= '9') || testo[p + k] == '-' || testo[p + k] == '.')) {

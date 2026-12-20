@@ -272,7 +272,7 @@ static void IyacTpmEventi(IYAC_JSON *j, TBS_HCONTEXT ctx)
 void IyacTpmScrivi(IYAC_JSON *j, const char *nonceHex)
 {
     TBS_HCONTEXT ctx = IyacTpmContesto();
-    IYAC_TPM_INFO info;
+    IYAC_TPM_INFO info = {0};
     IYAC_TPM_PROP prop;
     BOOL haInfo = FALSE, haProp = FALSE;
     BYTE *ek = NULL, *cert = NULL, *legame = NULL, *quote = NULL;
