@@ -335,7 +335,7 @@ async def test_didit_avvia_accetta_solo_indirizzi_del_fornitore(monkeypatch):
     assert aperta.url == risposta["url"]
     metodo, percorso, corpo = chiamate[0]
     assert (metodo, percorso) == ("POST", "/v3/session/") and corpo["vendor_data"] == "r" * 32 and corpo["workflow_id"] == "wf"
-    for cattivo in ("http://verify.didit.me/x", "https://didit.me.evil.test/x", "https://evil.test/didit.me/", "javascript:alert(1)", 5):
+    for cattivo in ("http://verify.didit.me/x", "https://didit.me.evil.test/x", "https://altro.didit.me/x", "https://verify.didit.me.evil.test/x", "https://evil.test/didit.me/", "javascript:alert(1)", 5):
         risposta = {**risposta, "url": cattivo}
         with pytest.raises(ve.ErroreVerificaEta):
             await d.avvia("r" * 32, "https://p.test/x", "it")

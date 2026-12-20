@@ -26,6 +26,7 @@ from core.config import config
 from core.verifica_eta import ErroreVerificaEta, Esito, FornitoreVerificaEta, Risultato, SessioneAvviata, leggi_con_tetto
 
 BASE = "https://verification.didit.me"
+INDIRIZZO_VERIFICA = "https://verify.didit.me"  # pagina della verifica; deve restare in HOST_MODULI_ESTERNI
 SCADENZA_SECONDI = 3600
 TOLLERANZA_FIRMA = 300  # secondi: contro i rinvii di un vecchio webhook
 MAX_RISPOSTA = 262144
@@ -113,7 +114,7 @@ class DiditFornitore(FornitoreVerificaEta):
         sessione, url = dati.get("session_id"), dati.get("url")
         if not isinstance(sessione, str) or not _UUID.match(sessione) or not isinstance(url, str):
             raise ErroreVerificaEta("risposta senza sessione")
-        if not re.match(r"^https://([a-z0-9-]+\.)*didit\.me/", url):  # mai un indirizzo che non sia del fornitore
+        if not url.startswith(INDIRIZZO_VERIFICA + "/"):  # solo la pagina del fornitore ammessa dalla CSP (form-action)
             raise ErroreVerificaEta("indirizzo non del fornitore")
         return SessioneAvviata(sessione, url)
 

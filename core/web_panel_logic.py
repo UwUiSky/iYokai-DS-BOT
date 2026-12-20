@@ -183,7 +183,7 @@ def id_nel_percorso(valore: str | None) -> int | None:
 # ------------------------------------------------- intestazioni di sicurezza
 # Gli host verso cui un modulo del pannello può rimandare (accesso con Discord, ruoli collegati con Twitch, Patreon, Google Drive dei ticket, verifica dell'età con selfie):
 # i browser controllano `form-action` anche sui redirect. L'elenco è uno solo.
-HOST_MODULI_ESTERNI = ("https://discord.com", "https://id.twitch.tv", "https://www.patreon.com", "https://accounts.google.com", "https://*.didit.me")
+HOST_MODULI_ESTERNI = ("https://discord.com", "https://id.twitch.tv", "https://www.patreon.com", "https://accounts.google.com", "https://verify.didit.me")
 
 CSP = (
     "default-src 'none'; style-src 'self'; img-src 'self' https://cdn.discordapp.com; "

@@ -128,6 +128,6 @@ async def test_csp_lascia_uscire_il_modulo_verso_il_fornitore(sito):
     try:
         await _entra(client)
         csp = (await client.get("/nsfw-eta")).headers["Content-Security-Policy"]
-        assert "form-action 'self'" in csp and "https://*.didit.me" in csp
+        assert "form-action 'self'" in csp and "https://verify.didit.me" in csp
     finally:
         await client.close()
