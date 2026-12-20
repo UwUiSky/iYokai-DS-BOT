@@ -25,6 +25,13 @@
 #pragma alloc_text(PAGE, IyacIommuCollect)
 #endif
 
+/* Un byte del buffer, 0 fuori dai limiti: il controllo sta dove si legge (anche per /analyze). */
+static UCHAR
+IyacByte(_In_reads_bytes_(Length) const UCHAR *Buf, _In_ ULONG Length, _In_ ULONG Off)
+{
+    return (Off < Length) ? Buf[Off] : (UCHAR)0;
+}
+
 /* Basi dei registri dalle tabelle: DMAR tipo 0 (DRHD) all'offset 8; IVRS blocchi 0x10/0x11/0x40 all'offset 8.
  * Ogni struttura deve stare tutta dentro la tabella; lunghezze sotto il minimo fermano la lettura. */
 static ULONG
@@ -40,11 +47,11 @@ IyacIommuBasi(_In_reads_bytes_(Length) const UCHAR *Table, _In_ ULONG Length, _I
     while (off < Length && Length - off >= 4 && steps++ < 512) {
         ULONG type, len;
         if (Amd) {
-            type = Table[off];
-            len = (ULONG)Table[off + 2] | ((ULONG)Table[off + 3] << 8);
+            type = IyacByte(Table, Length, off);
+            len = (ULONG)IyacByte(Table, Length, off + 2) | ((ULONG)IyacByte(Table, Length, off + 3) << 8);
         } else {
-            type = (ULONG)Table[off] | ((ULONG)Table[off + 1] << 8);
-            len = (ULONG)Table[off + 2] | ((ULONG)Table[off + 3] << 8);
+            type = (ULONG)IyacByte(Table, Length, off) | ((ULONG)IyacByte(Table, Length, off + 1) << 8);
+            len = (ULONG)IyacByte(Table, Length, off + 2) | ((ULONG)IyacByte(Table, Length, off + 3) << 8);
         }
         if (len < 4 || len > Length - off) {
             break;
@@ -53,11 +60,11 @@ IyacIommuBasi(_In_reads_bytes_(Length) const UCHAR *Table, _In_ ULONG Length, _I
             ULONGLONG base = 0;
             ULONG k;
             for (k = 0; k < 8; k++) {
-                base |= (ULONGLONG)Table[off + 8 + k] << (8 * k);
+                base |= (ULONGLONG)IyacByte(Table, Length, off + 8 + k) << (8 * k);
             }
             if (count < Max) {
                 Bases[count] = base;
-                Segments[count] = Amd ? 0 : ((ULONG)Table[off + 6] | ((ULONG)Table[off + 7] << 8));
+                Segments[count] = Amd ? 0 : ((ULONG)IyacByte(Table, Length, off + 6) | ((ULONG)IyacByte(Table, Length, off + 7) << 8));
                 count++;
             } else {
                 *Truncated = TRUE;

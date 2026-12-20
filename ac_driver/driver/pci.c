@@ -396,6 +396,13 @@ IyacPciOpenDevice(ULONG Bus, ULONG Address, PDEVICE_OBJECT *Pdo)
     return status;
 }
 
+/* Un byte del buffer, 0 fuori dai limiti: il controllo sta dove si legge (anche per /analyze). */
+static UCHAR
+IyacByte(_In_reads_bytes_(Length) const UCHAR *Buf, _In_ ULONG Length, _In_ ULONG Off)
+{
+    return (Off < Length) ? Buf[Off] : (UCHAR)0;
+}
+
 /* Cerca la capacità PCI Express nella lista dei primi 256 byte (al più 48 passi, indirizzi allineati). */
 _Use_decl_annotations_
 BOOLEAN
@@ -404,15 +411,15 @@ IyacPciFindExpressCap(const UCHAR *Config, ULONG Length)
     ULONG ptr;
     ULONG steps;
 
-    if (Length < 0x40 || (Config[0x06] & 0x10) == 0) {
+    if (Length < 0x40 || (IyacByte(Config, Length, 0x06) & 0x10) == 0) {
         return FALSE;
     }
-    ptr = Config[0x34] & 0xFCu;
+    ptr = IyacByte(Config, Length, 0x34) & 0xFCu;
     for (steps = 0; steps < 48 && ptr >= 0x40 && ptr < Length && Length - ptr >= 2; steps++) {
-        if (Config[ptr] == 0x10) {
+        if (IyacByte(Config, Length, ptr) == 0x10) {
             return TRUE;
         }
-        ptr = Config[ptr + 1] & 0xFCu;
+        ptr = IyacByte(Config, Length, ptr + 1) & 0xFCu;
     }
     return FALSE;
 }
