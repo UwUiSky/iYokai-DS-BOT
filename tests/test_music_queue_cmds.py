@@ -333,7 +333,7 @@ async def test_join_senza_nodi_libera_la_sessione(monkeypatch):
         async def release_session(self, g, c, worker_index=None):
             rilasci.append((g, c))
 
-    gestore = SimpleNamespace(node_for=lambda k: None)
+    gestore = SimpleNamespace(node_for=lambda k, *_: None)
     cog = MusicCog(bot=SimpleNamespace(music_fleet=_F(), music_nodes=gestore))
     i = _Interazione()
     await cog.join.callback(cog, i)

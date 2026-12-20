@@ -163,7 +163,7 @@ def _cog(musica, repo, repo_server, monkeypatch):
     monkeypatch.setattr(modulo, "music_playlist_repo", repo)
     monkeypatch.setattr(modulo, "load_music_settings", _impostazioni_finte)
     monkeypatch.setattr(modulo, "music_guild_playlist_repo", repo_server)
-    nodi = SimpleNamespace(node_for=lambda chiave: object())
+    nodi = SimpleNamespace(node_for=lambda chiave, *_: object())
     bot = SimpleNamespace(get_cog=lambda n: musica if n == "MusicCog" else None, music_nodes=nodi)
     return MusicPlaylistCog(bot)
 

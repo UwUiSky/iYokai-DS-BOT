@@ -41,7 +41,7 @@ async def _impostazioni_finte(db, guild_id):
 def _cog(musica, repo, monkeypatch):
     monkeypatch.setattr(modulo, "music_playlist_repo", repo)
     monkeypatch.setattr(modulo, "load_music_settings", _impostazioni_finte)
-    nodi = SimpleNamespace(node_for=lambda chiave: object())
+    nodi = SimpleNamespace(node_for=lambda chiave, *_: object())
     bot = SimpleNamespace(get_cog=lambda n: musica if n == "MusicCog" else None, music_nodes=nodi)
     return MusicPlaylistCog(bot)
 

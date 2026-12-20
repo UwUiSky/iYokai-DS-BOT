@@ -187,7 +187,7 @@ class _Gestore:
     def locale_di(self, chiave):
         return self.locale
 
-    def node_for(self, chiave):
+    def node_for(self, chiave, preferisci_locale=False):
         return "pubblico"
 
 

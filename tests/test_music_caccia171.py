@@ -479,7 +479,7 @@ async def test_due_join_insieme_fanno_un_solo_connect_e_non_rilasciano_lo_slot(m
             rilasci.append((g, c))
 
     cog = player_module.MusicCog(bot=SimpleNamespace(
-        music_fleet=_F(), music_nodes=SimpleNamespace(node_for=lambda k: object())
+        music_fleet=_F(), music_nodes=SimpleNamespace(node_for=lambda k, *_: object())
     ))
     connessioni = []
 

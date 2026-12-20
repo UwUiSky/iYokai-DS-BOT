@@ -115,7 +115,7 @@ class _GestoreNodiFinto:
         self.nodo_pubblico = object()
         self.nodo_locale = object()
 
-    def node_for(self, chiave):
+    def node_for(self, chiave, preferisci_locale=False):
         return self.nodo_pubblico
 
     def locale_di(self, chiave):

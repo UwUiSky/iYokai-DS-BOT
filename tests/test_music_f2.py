@@ -407,7 +407,7 @@ class _Gestore:
         self.nodi = {}
         self.locali = {}
 
-    def node_for(self, chiave):
+    def node_for(self, chiave, preferisci_locale=False):
         return self.nodi.get(chiave)
 
     def locale_di(self, chiave):
