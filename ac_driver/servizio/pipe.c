@@ -404,10 +404,12 @@ static DWORD IyacTempoRimasto(const IYAC_CONTESTO *c)
  */
 static HANDLE IyacCreaIstanza(SECURITY_ATTRIBUTES *sa, BOOL prima)
 {
-    return CreateNamedPipeW(IYAC_PIPE_NAME,
+    HANDLE istanza = CreateNamedPipeW(IYAC_PIPE_NAME,
                             PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED | (prima ? FILE_FLAG_FIRST_PIPE_INSTANCE : 0u),
                             PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS,
                             IYAC_PIPE_ISTANZE, IYAC_PIPE_OUT_BUFFER, IYAC_REQUEST_MAX_BYTES, 0, sa);
+    /* Un solo valore di errore per chi chiama (anche per /analyze, C6387). */
+    return (istanza == NULL) ? INVALID_HANDLE_VALUE : istanza;
 }
 
 /* Una richiesta di un client già collegato: controllo del client, lettura, risposta, attesa della chiusura. */
@@ -533,7 +535,7 @@ DWORD IyacPipeServi(IYAC_CONTESTO *c)
     }
 
 done:
-    if (pipe != INVALID_HANDLE_VALUE) CloseHandle(pipe);
+    if (pipe != INVALID_HANDLE_VALUE && pipe != NULL) CloseHandle(pipe);
     if (ov.hEvent != NULL) CloseHandle(ov.hEvent);
     if (request != NULL) HeapFree(GetProcessHeap(), 0, request);
     LocalFree(sd);
