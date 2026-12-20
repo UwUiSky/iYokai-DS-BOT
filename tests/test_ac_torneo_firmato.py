@@ -136,3 +136,41 @@ def test_la_rotta_e_i_testi_ci_sono_in_tutte_le_lingue():
     for cat in (RADICE / "locales").glob("*/testi.json"):
         testi = json.loads(cat.read_text(encoding="utf-8"))
         assert [k for k in chiavi if k not in testi] == [], cat.parent.name
+
+
+# ------------------------------------------------------------------ W4: elenco firmato vecchio
+PUBBLICATO = ("2026-12-01", "aa" * 32)
+
+
+def test_differenze_elenco():
+    assert TL.elenco_pubblicato({"AC_ELENCO_ULTIMO": "2026-12-01 " + "aa" * 32}) == PUBBLICATO
+    assert TL.elenco_pubblicato({"AC_ELENCO_ULTIMO": "ieri"}) is None and TL.elenco_pubblicato({}) is None
+    e = lambda **k: {"elenco": {"stato": "ok", "data": "2026-12-01", "sha256": "aa" * 32, **k}}  # noqa: E731
+    assert TL.differenze_elenco(e(), PUBBLICATO) == []
+    assert TL.differenze_elenco(e(data="2026-11-01"), PUBBLICATO) == ["elenco_vecchio 2026-11-01 < 2026-12-01"]
+    assert TL.differenze_elenco(e(sha256="bb" * 32), PUBBLICATO) == ["elenco_diverso 2026-12-01"]
+    assert TL.differenze_elenco(e(data="2027-01-01", sha256="bb" * 32), PUBBLICATO) == []   # più nuovo del server: va bene
+    assert TL.differenze_elenco(e(stato="vecchio"), PUBBLICATO) == ["elenco_rimandato_vecchio"]
+    assert TL.differenze_elenco(e(data="2026-11-01"), None) == [] and TL.differenze_elenco({}, PUBBLICATO) == []
+
+
+async def test_un_rapporto_con_un_elenco_vecchio_e_un_segnale(repo, segnali, monkeypatch):  # noqa: F811
+    from tests.test_ac_rischio import _in_corso
+    monkeypatch.setattr(C, "_ricordati", {})
+    monkeypatch.setenv("AC_ELENCO_ULTIMO", "2026-12-01 " + "aa" * 32)
+    m = await _in_corso(repo)
+    r = _abi2()
+    r["elenco"] = {"stato": "ok", "data": "2026-10-03", "sha256": "cc" * 32}
+    r["sonde_accese"] = True
+    await S.registra_rapporto(11, await firmato(m["id"], r), AMB)
+    assert [d["differenze"] for tipo, d in segnali if tipo == "stato_torneo_diverso"] == [["elenco_vecchio 2026-10-03 < 2026-12-01"]]
+
+
+def test_il_servizio_rifiuta_un_elenco_piu_vecchio_e_tiene_quello_di_prima():
+    import re as _re
+    testo = (RADICE / "ac_driver" / "servizio" / "elenco.c").read_text(encoding="utf-8")
+    corpo = testo[testo.index("IYAC_ELENCO_STATO IyacElencoCarica(IYAC_ELENCO *e, const BYTE *data, size_t len)"):]
+    assert "IyacElencoCaricaIn(&nuovo, data, len)" in corpo
+    assert corpo.index("return IYAC_ELENCO_VECCHIO;") < corpo.index("IyacElencoLibera(e);")   # l'elenco in uso non si tocca
+    assert "strcmp(nuovo.data, e->data) < 0" in corpo and "strcmp(nuovo.data, vista) < 0" in corpo
+    assert "IyacElencoSalvaData(nuovo.data)" in corpo and _re.search(r'case IYAC_ELENCO_VECCHIO: return "vecchio";', testo)

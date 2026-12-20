@@ -28,6 +28,7 @@
 #define IYAC_REG_TORNEO_APERTO   L"TorneoAperto"    /* 1 finché il torneo con l'AC è aperto (lo scrive il servizio) */
 #define IYAC_REG_RIAVVIO_RINVII  L"RiavvioRinvii"   /* quante volte il giocatore ha rimandato il riavvio */
 #define IYAC_REG_TORNEO_SCADENZA L"TorneoScadenza"  /* secondi Unix: oltre questo momento il torneo si chiude da solo */
+#define IYAC_REG_ELENCO_DATA     L"ElencoData"      /* la data dell'elenco firmato più nuovo visto (W4): uno più vecchio si rifiuta */
 #define IYAC_REG_TORNEO_FIRMATO  L"TorneoFirmato"   /* il messaggio «apri» firmato dal server (D210): si riverifica a ogni lettura */
 #define IYAC_TORNEO_ORE_MAX      72u                /* tetto: se nessuno chiude il torneo, il driver torna su richiesta */
 
@@ -114,7 +115,8 @@ typedef enum _IYAC_ELENCO_STATO {
     IYAC_ELENCO_OK,
     IYAC_ELENCO_CHIAVE_NON_CONFIGURATA,
     IYAC_ELENCO_FIRMA_NON_VALIDA,
-    IYAC_ELENCO_FORMATO_NON_VALIDO
+    IYAC_ELENCO_FORMATO_NON_VALIDO,
+    IYAC_ELENCO_VECCHIO            /* W4: firmato ma più vecchio di quello già visto: rifiutato, resta quello di prima */
 } IYAC_ELENCO_STATO;
 
 #define IYAC_LABEL_MAX 32u

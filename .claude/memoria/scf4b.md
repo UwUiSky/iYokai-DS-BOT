@@ -7,11 +7,13 @@
 - Previsione: 8 voci (scheda SCF4b + aggiunta dell'orchestratore), mi fermo dopo l'ultima o a contesto pieno.
 - Aggiunta (prima della doc): bit del driver IYAC_PROBE_BAR_OUT_OF_RESOURCES 0x0200 -> segnale «bar_fuori_risorse»;
   IYAC_LOG_SYSTEM_VOLUME 0x10 assente -> segnale. Righe dell'intestazione SOLO uguali a origin/fix/sicurezza-ac-driver.
-- Prossimo: voce 2 (W1, chiave del torneo nel TPM certificata dall'AIK, quote su H(nonce||H(corpo))).
+- Prossimo: voce 6 (SC4-6 tornei_pacchetto.py:143), poi 5, 4, aggiunta driver, 2 (TPM, la più grossa), 7.
 
 ## Fatto
 - Voce 1 W2+SC4-2+W6: torneo.c/torneo_analisi.c (P-256, sfida monouso), pipe.c, avvio.c, pcie.c; core/ac_torneo_logic.py,
   autorizza_torneo + POST /api/ac/torneo, segnale stato_torneo_diverso (una volta ogni 30 min); Desktop TORNEO sfida + collega().
+
+- Voce 3 W4: elenco.c rifiuta l'elenco più vecchio (stato «vecchio», data in HKLM ElencoData); server AC_ELENCO_ULTIMO.
 
 ## Cose imparate
 - Le chiavi del servizio sono ECDSA P-256 (CNG): CNG non ha Ed25519 per firmare/verificare. Messaggio del torneo in P-256.
@@ -22,4 +24,5 @@
 - Fake del Desktop: PipeFinta risponde da sola a «TORNEO sfida» e stacca il messaggio firmato (`autorizzati`).
 
 ## Aperto
+- Nessuno manda ELENCO al servizio (né Desktop né pacchetto): da decidere chi lo consegna. AC_ELENCO_ULTIMO nel .env.
 - Server: AC_TORNEO_CHIAVE nel .env e chiave pubblica in torneo.c (owner, prima della build).

@@ -3,7 +3,8 @@ core/ac_torneo_logic.py
 =======================
 Messaggio del torneo firmato dal server per il servizio iYokai AC (D210): apertura e chiusura del torneo e autorizzazioni per
 riavvio, sonde spente, pulizia, fine e gioco 0. Testo, firma ECDSA P-256 (la verifica il servizio con CNG, che non ha Ed25519)
-e confronto di un rapporto con lo stato vero del torneo. Funzioni pure: niente database, niente rete.
+e confronto di un rapporto con lo stato vero del torneo e con l'ultimo elenco firmato pubblicato (W4: `AC_ELENCO_ULTIMO` nel .env,
+«AAAA-MM-GG <sha256>», lo aggiorna l'owner quando pubblica un elenco). Funzioni pure: niente database, niente rete.
 Formato uguale a `ac_driver/servizio/torneo_analisi.h`.
 Funzioni coperte: SPEC D.19 (#179, D210)
 """
@@ -24,7 +25,9 @@ AZIONI_DI_CHIUSURA = ("chiudi", "sonde_spegni", "pulizia", "fine", "gioco_0")   
 APRI_S = 72 * 3600          # un torneo aperto nel servizio si chiude da solo entro 72 ore
 AUTORIZZAZIONE_S = 300      # un'autorizzazione vale 5 minuti (il servizio accetta fino a 10)
 SESSIONE_VUOTA = "0" * 64
+VARIABILE_ELENCO = "AC_ELENCO_ULTIMO"
 _SHA = re.compile(r"[0-9a-f]{64}")
+_ELENCO = re.compile(r"(\d{4}-\d{2}-\d{2}) ([0-9a-f]{64})")
 
 
 def sha_valido(testo_: object) -> bool:
@@ -93,3 +96,30 @@ def differenze_dal_torneo(rapporto: dict, torneo_in_corso: bool) -> list[str]:
     if rapporto.get("sonde_accese") is False:
         differenze.append("sonde_spente")
     return differenze
+
+
+def elenco_pubblicato(ambiente: dict) -> tuple[str, str] | None:
+    """(data, sha256) dell'ultimo elenco firmato pubblicato, o None se non è configurato o è storto."""
+    m = _ELENCO.fullmatch((ambiente.get(VARIABILE_ELENCO) or "").strip())
+    return (m.group(1), m.group(2)) if m else None
+
+
+def differenze_elenco(rapporto: dict, pubblicato: tuple[str, str] | None) -> list[str]:
+    """
+    W4: l'elenco firmato del rapporto contro l'ultimo pubblicato. Più vecchio (`elenco_vecchio`), della stessa data ma con un'altra
+    impronta (`elenco_diverso`), o il servizio che ne ha rifiutato uno più vecchio (`elenco_rimandato_vecchio`). Senza elenco
+    pubblicato o senza sezione: niente. Il dettaglio porta le date, mai testo del giocatore.
+    """
+    sezione = rapporto.get("elenco") if isinstance(rapporto, dict) else None
+    if pubblicato is None or not isinstance(sezione, dict):
+        return []
+    if sezione.get("stato") == "vecchio":
+        return ["elenco_rimandato_vecchio"]
+    data, sha = sezione.get("data"), sezione.get("sha256")
+    if sezione.get("stato") != "ok" or not isinstance(data, str) or re.fullmatch(r"\d{4}-\d{2}-\d{2}", data) is None:
+        return []
+    if data < pubblicato[0]:
+        return [f"elenco_vecchio {data} < {pubblicato[0]}"]
+    if data == pubblicato[0] and sha != pubblicato[1]:
+        return [f"elenco_diverso {data}"]
+    return []

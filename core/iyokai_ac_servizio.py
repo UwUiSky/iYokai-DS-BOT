@@ -577,11 +577,13 @@ async def registra_rapporto(user_id: int, dati: dict, ambiente=None) -> dict:
 async def _confronta_col_torneo(torneo_id: int, user_id: int, match_id: int, rapporto: dict) -> None:
     """
     D210: il rapporto contro lo stato vero del torneo. A torneo in corso il servizio deve dirlo aperto e avere le sonde accese;
-    se no un segnale allo staff con il dettaglio (mai un'esclusione: può essere un PC non riavviato o un guasto).
+    l'elenco firmato deve essere l'ultimo pubblicato (W4). Se no un segnale allo staff con il dettaglio (mai un'esclusione: può
+    essere un PC non riavviato, un Desktop non aggiornato o un guasto).
     """
     torneo = await repo.torneo(torneo_id)
     in_corso = torneo is not None and bool(torneo.get("ac_richiesto")) and torneo["stato"] == "aperto"
     differenze = torneo_logica.differenze_dal_torneo(rapporto, in_corso)
+    differenze += torneo_logica.differenze_elenco(rapporto, torneo_logica.elenco_pubblicato(os.environ))   # W4
     if differenze:
         await controllo.segnala_staff_una_volta(torneo_id, user_id, "stato_torneo_diverso",
                                                 {"differenze": differenze, "match": match_id}, ",".join(differenze))
