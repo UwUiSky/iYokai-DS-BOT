@@ -10,6 +10,7 @@ Funzioni coperte: SPEC D.18 (#179, D197)
 from __future__ import annotations
 
 import shutil
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -46,7 +47,8 @@ def test_compilato_il_testo_e_identico(tmp_path):
     prova = tmp_path / "a.c"
     prova.write_text('#include <stdio.h>\n#define IYAC_AVVISO_DEFINISCI\n#include "iyac_avviso.h"\n'
                      'int main(void){fputs(IyacAvviso,stdout);return 0;}\n')
-    subprocess.run(["gcc", "-I", str(A.RADICE / "include"), str(prova), "-o", str(tmp_path / "a")], check=True, timeout=120)
-    uscita = subprocess.run([str(tmp_path / "a")], capture_output=True, timeout=30).stdout
+    eseguibile = tmp_path / ("a.exe" if os.name == "nt" else "a")   # su Windows gcc aggiunge .exe
+    subprocess.run(["gcc", "-I", str(A.RADICE / "include"), str(prova), "-o", str(eseguibile)], check=True, timeout=120)
+    uscita = subprocess.run([str(eseguibile)], capture_output=True, timeout=30).stdout
     assert uscita.decode("utf-8").replace("\r\n", "\n") == A.testo()   # su Windows stdout in modo testo scrive \r\n
-    assert A.testo().encode("utf-8") in (tmp_path / "a").read_bytes()   # in chiaro nel binario, leggibile con «strings»
+    assert A.testo().encode("utf-8") in eseguibile.read_bytes()   # in chiaro nel binario, leggibile con «strings»
