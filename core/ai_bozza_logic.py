@@ -39,6 +39,17 @@ def per_repo(testo: str) -> str:
     return _SEGRETI.sub("[segreto]", pulisci_dati_personali(testo or ""))
 
 
+_IMMAGINE_MD = re.compile(r"!\[[^\]]{0,400}\]\([^)]{0,2000}\)")
+
+
+def per_github(testo: str) -> str:
+    """Testo di una persona nel corpo o nel titolo di una pull request: niente `@nome` (ping), immagini, link mascherati (SC2-8)."""
+    from core.ai_guardrail_logic import pulisci_link
+
+    pulito = pulisci_link(_IMMAGINE_MD.sub("", per_repo(testo)))
+    return pulito.replace("@", "@\u200b")
+
+
 @dataclass(frozen=True)
 class Richiesta:
     id: int
@@ -72,13 +83,13 @@ def contenuto_file(r: Richiesta, bozza: str) -> str:
 
 
 def titolo_pr(r: Richiesta) -> str:
-    return f"Bozza AI: comando {per_repo(r.nome)[:60]} (richiesta #{r.id})"
+    return f"Bozza AI: comando {per_github(r.nome)[:60]} (richiesta #{r.id})"
 
 
 def corpo_pr(r: Richiesta) -> str:
     return (
         f"Bozza preparata dall'AI per la richiesta #{r.id}, approvata dall'owner.\n\n"
-        f"Descrizione della persona: {per_repo(r.descrizione)[:500]}\n\n"
+        f"Descrizione della persona: {per_github(r.descrizione)[:500]}\n\n"
         "Il bot non unisce mai da solo: la rivede e la decide l'owner. Il file è una proposta, non codice attivo."
     )
 

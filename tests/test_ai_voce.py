@@ -249,8 +249,8 @@ def test_raccolta_piena_il_messaggio_resta_fuori_e_va_tradotto_da_solo():
 
 
 async def test_menu_dell_app_traduce_senza_le_regole_del_server(monkeypatch):
-    """Il menu è di iYokai App (installata dalla persona): la traduzione non dipende dall'AI del server, dove il bot
-    spesso non c'è. La richiesta va senza guild_id, come `/assistente`."""
+    """Il menu è di iYokai App (installata dalla persona). Dove il bot principale non c'è, le regole AI del server non
+    si leggono: la richiesta va senza guild_id e solo a fornitori che non addestrano (SC2-5)."""
     cfg = leggi_config({"VOCE_TRASCRIZIONE_URL": "https://x.it/v1", "VOCE_TRASCRIZIONE_ADDESTRA": "no"})
 
     async def trasporto(cfg, audio, nome):
@@ -261,6 +261,7 @@ async def test_menu_dell_app_traduce_senza_le_regole_del_server(monkeypatch):
         i = fake_interaction()
         i.guild_id, i.channel_id = G, 1
         i.locale = discord.Locale.italian
+        i.client = MagicMock(bot_principale=None)
         allegato = MagicMock(duration=3.0, size=100, filename="v.ogg")
         allegato.is_voice_message.return_value = True
         allegato.read = AsyncMock(return_value=b"ogg")
@@ -268,7 +269,7 @@ async def test_menu_dell_app_traduce_senza_le_regole_del_server(monkeypatch):
         monkeypatch.setattr(voce, "chiedi", chiesto)
         await voce.trascrivi_e_traduci(i, MagicMock(attachments=[allegato]))
         richiesta = chiesto.await_args.args[0]
-        assert richiesta.guild_id is None and richiesta.channel_id is None
+        assert richiesta.guild_id is None and richiesta.channel_id is None and richiesta.solo_non_addestranti
     finally:
         imposta_trascrittore(None)
 

@@ -10073,5 +10073,6 @@
   "reg_inattivita_eliminato_da_una_regola": "Eliminato da una regola di inattività",
   "reg_inattivita_riserva_di_canali_spenta": "Riserva di canali spenta",
   "reg_tickets_pannello_dei_ticket_eliminato": "Pannello dei ticket eliminato",
-  "backup_nota_ban_gerarchia": "{n} ban non applicati: la persona è nel server ed è il proprietario o ha un ruolo pari o sopra il tuo ruolo più alto o quello del bot"
+  "backup_nota_ban_gerarchia": "{n} ban non applicati: la persona è nel server ed è il proprietario o ha un ruolo pari o sopra il tuo ruolo più alto o quello del bot",
+  "ai_moderazione_frase_vietata": "Il messaggio contiene una frase che prova a guidare l'AI: controllalo a mano."
 }

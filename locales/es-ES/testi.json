@@ -10073,5 +10073,6 @@
   "reg_inattivita_eliminato_da_una_regola": "Deleted by an inactivity rule",
   "reg_inattivita_riserva_di_canali_spenta": "Channel pool turned off",
   "reg_tickets_pannello_dei_ticket_eliminato": "Ticket panel deleted",
-  "backup_nota_ban_gerarchia": "{n} baneos no aplicados: la persona está en el servidor y es el propietario o tiene un rol igual o superior a tu rol más alto o al del bot"
+  "backup_nota_ban_gerarchia": "{n} baneos no aplicados: la persona está en el servidor y es el propietario o tiene un rol igual o superior a tu rol más alto o al del bot",
+  "ai_moderazione_frase_vietata": "El mensaje contiene una frase que intenta dirigir a la IA: revísalo a mano."
 }

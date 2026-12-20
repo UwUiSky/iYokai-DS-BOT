@@ -339,6 +339,10 @@ class AiGiocoRepository:
             storia_id, n.id, n.testo, n.finale, n.esito, _scelte_json(n),
         )
 
+    async def storia_tema(self, storia_id: int) -> str | None:
+        """La chiave di libreria della storia (finisce con `#<server>` se è del solo server)."""
+        return await self._pool.fetchval("SELECT tema FROM ai_storie WHERE id = $1", storia_id)
+
     async def storie_conta(self, tema: str) -> int:
         return await self._pool.fetchval("SELECT COUNT(*) FROM ai_storie WHERE tema = $1", tema)
 

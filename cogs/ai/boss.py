@@ -62,14 +62,17 @@ async def scegli_mostro(guild_id: int, cfg: BossConfig, tema: str | None, rng: r
             return rete[1], rete[0], rete[2]
     tema_chiave = tema or "yokai"
     lingua = await lingua_risposta(guild_id, pubblica=True)  # il mostro lo leggono tutti: decide il server
-    libreria = chiave_libreria(tema_chiave, lingua)  # ogni lingua ha la sua libreria di mostri
+    ai_cfg = await ai_repo.get_config(guild_id)
+    # Con le parole libere dell'admin nella lore il mostro resta nella libreria del solo server; senza, vale per tutti (SC2-7).
+    con_lore = bool((ai_cfg.lore_testo or "").strip())
+    libreria = chiave_libreria(tema_chiave, lingua) + (f"#{guild_id}" if con_lore else "")  # ogni lingua ha la sua libreria
     in_libreria = await ai_gioco_repo.mostro_libreria(libreria)
     if in_libreria is not None and rng.random() < 0.5:  # si salva per riusare: metà delle volte basta la libreria
         return in_libreria, None, 0
-    ai_cfg = await ai_repo.get_config(guild_id)
     risposta, _ = await chiedi(RichiestaAI(
         user_id=0, funzione="boss_mostro", tipo="testo", testo=f"Theme: {tema_chiave}", guild_id=guild_id,
         istruzioni=logica.ISTRUZIONI_MOSTRO, riusa=False, conta_utente=False, max_token=300, lingua=lingua,
+        libreria_comune=not con_lore,
     )) if ai_cfg.attivo else (None, None)
     nuovo = logica.leggi_mostro(risposta.testo) if risposta else None
     if nuovo is not None:

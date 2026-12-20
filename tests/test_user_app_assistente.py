@@ -66,6 +66,7 @@ async def test_assistente_con_ai_conosce_l_elenco_e_tratta_la_domanda_come_dato(
     try:
         cog = await _cog(app)
         i = fake_interaction()
+        i.guild_id = None  # messaggi privati: nessuna regola di server (SC2-5)
         await cog.assistente.callback(cog, i, "dove scrivo una nota")
         assert i.followup.send.call_args.args[0] == "Usa /note aggiungi."
         messaggi = trasporto.chiamate[0][1]

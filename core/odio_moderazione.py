@@ -73,6 +73,8 @@ async def giudica_sospetta(
     except Exception:
         logger.exception("Errore nel giudizio dell'AI: lato sicuro")
         return Esito(AZIONE_CANCELLA, MOTIVO_AI_FERMA)
+    if risposta.frase_vietata:  # il testo cerca di guidare l'AI: lato sicuro, nessun verdetto in cache
+        return Esito(AZIONE_CANCELLA, MOTIVO_AI_INCERTA)
     giudizio = leggi_risposta(risposta.testo)
     if giudizio is None:
         return Esito(AZIONE_CANCELLA, MOTIVO_AI_INCERTA)

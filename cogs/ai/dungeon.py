@@ -25,7 +25,7 @@ from core import dungeon_logic as logica
 from core.voce_eventi_logic import lancia_evento_vocale
 from core.ai_servizio import RichiestaAI
 from core.ai_impostazioni import lore_del_server
-from core.ai_testi_logic import chiave_libreria, estrai_json
+from core.ai_testi_logic import chiave_libreria, estrai_json, testo_lore
 from core.bot_ready import attendi_bot_pronto
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.repositories.ai_gioco_repo import Partita, ai_gioco_repo
@@ -51,10 +51,23 @@ async def tema_del_server(guild_id: int) -> tuple[str, str]:
     return cfg.lore_tema or "yokai", await lore_del_server(guild_id, cfg)
 
 
-async def scegli_storia(guild_id: int, user_id: int, tema: str, lore: str, lingua: str = "it"):
-    """(id, Storia). Libreria del tema (non giocata di recente) → AI → storia pronta nella lingua del server. Salva ciò che l'AI scrive."""
+async def testi_del_server(guild_id: int) -> tuple[str, str, bool]:
+    """
+    (tema, lore per l'AI, libreria del solo server). Con le parole libere dell'admin nella lore, i testi nascono con quella lore
+    e restano nella libreria del solo server; senza, nascono col solo tema pronto e valgono per tutti (SC2-7).
+    """
+    cfg = await ai_repo.get_config(guild_id)
+    tema = cfg.lore_tema or "yokai"
+    if (cfg.lore_testo or "").strip():
+        return tema, await lore_del_server(guild_id, cfg), True
+    return tema, testo_lore(cfg.lore_tema, None), False
+
+
+async def scegli_storia(guild_id: int, user_id: int, tema: str, lore: str, lingua: str = "it", privata: bool = False):
+    """(id, Storia). Libreria del tema (non giocata di recente) → AI → storia pronta nella lingua del server. Salva ciò che l'AI scrive.
+    `privata`: la storia nasce dalla lore libera del server e resta nella libreria di quel solo server."""
     giocate = await ai_gioco_repo.storie_giocate(guild_id)
-    libreria = chiave_libreria(tema, lingua)  # l'AI scrive nella lingua di chi gioca: ogni lingua ha la sua libreria
+    libreria = chiave_libreria(tema, lingua) + (f"#{guild_id}" if privata else "")  # ogni lingua ha la sua libreria
     trovata = await ai_gioco_repo.storia_trova(libreria, giocate)
     if trovata is not None:
         storia = await ai_gioco_repo.storia_carica(trovata)
@@ -63,6 +76,7 @@ async def scegli_storia(guild_id: int, user_id: int, tema: str, lore: str, lingu
     risposta, _ = await chiedi(RichiestaAI(
         user_id=user_id, funzione="dungeon_storia", tipo="testo", testo=f"Theme: {tema}", guild_id=guild_id, fascia="media",
         istruzioni=logica.istruzioni_storia(lore), riusa=False, max_token=TOKEN_STORIA, lingua=lingua,
+        libreria_comune=not privata,
     ))
     nuova = logica.leggi_storia(risposta.testo) if risposta else None
     if nuova is not None:
@@ -75,12 +89,14 @@ async def scegli_storia(guild_id: int, user_id: int, tema: str, lore: str, lingu
     return salvata, pronta
 
 
-async def scrivi_nodo(guild_id: int, user_id: int, lore: str, cronologia: list[str], id_nodo: str, lingua: str = "it") -> tuple[logica.Nodo, bool]:
+async def scrivi_nodo(
+    guild_id: int, user_id: int, lore: str, cronologia: list[str], id_nodo: str, lingua: str = "it", privata: bool = False,
+) -> tuple[logica.Nodo, bool]:
     """La stanza che manca (AI-R-059): (stanza, scritta dall'AI). Senza AI un finale pronto, che non va in libreria."""
     risposta, _ = await chiedi(RichiestaAI(
         user_id=user_id, funzione="dungeon_stanza", tipo="testo", guild_id=guild_id, fascia="media", riusa=False, max_token=700,
         testo="Path: " + (logica.riassunto_per_storia(cronologia) or "start"), istruzioni=logica.istruzioni_nodo(lore, cronologia),
-        conta_utente=False, lingua=lingua,
+        conta_utente=False, lingua=lingua, libreria_comune=not privata,
     ))
     if risposta:
         nodo = logica.leggi_nodo(estrai_json(risposta.testo), id_forzato=id_nodo)
@@ -262,7 +278,11 @@ async def avanza(bot: commands.Bot, p: Partita, rng=None) -> None:
     if nodo is None or nodo.finale:
         await ai_gioco_repo.partita_chiudi(p.id, nodo.esito if nodo else "annullata")
         return
-    tema, lore = await tema_del_server(p.guild_id)
+    tema, lore, _ = await testi_del_server(p.guild_id)
+    # Un ramo scritto resta nella storia: con una storia comune non entra la lore libera di questo server (SC2-7).
+    storia_privata = (await ai_gioco_repo.storia_tema(p.storia_id) or "").endswith(f"#{p.guild_id}")
+    if not storia_privata:
+        lore = testo_lore(tema, None)
     scelta_idx = logica.scelta_vincente({u: v for u, _, v in giocatori if v is not None}, len(nodo.scelte), rng)
     scelta = nodo.scelte[scelta_idx]
     livelli = {}
@@ -277,7 +297,7 @@ async def avanza(bot: commands.Bot, p: Partita, rng=None) -> None:
     if len(p.cronologia) + 1 >= logica.MAX_STANZE and (prossimo is None or not prossimo.finale):
         prossimo = logica.nodo_finale_locale(destinazione, "neutro", await lingua_risposta(p.guild_id, pubblica=True))  # la storia non si allunga all'infinito
     elif prossimo is None:
-        prossimo, dall_ai = await scrivi_nodo(p.guild_id, giocatori[0][0] if giocatori else 0, lore, list(p.cronologia) + [traccia], destinazione, await lingua_risposta(p.guild_id, pubblica=True))
+        prossimo, dall_ai = await scrivi_nodo(p.guild_id, giocatori[0][0] if giocatori else 0, lore, list(p.cronologia) + [traccia], destinazione, await lingua_risposta(p.guild_id, pubblica=True), storia_privata)
         if dall_ai:
             await ai_gioco_repo.storia_nodo_salva(p.storia_id, prossimo)  # il ramo scritto resta nella libreria
     if prossimo.finale:
@@ -304,9 +324,9 @@ async def avanza(bot: commands.Bot, p: Partita, rng=None) -> None:
 
 async def avvia_partita(bot: commands.Bot, guild: discord.Guild, canale: discord.TextChannel, user_id: int) -> tuple[int | None, str]:
     """(id, "") oppure (None, chiave del motivo): la traduce chi risponde alla persona."""
-    tema, lore = await tema_del_server(guild.id)
+    tema, lore, privata = await testi_del_server(guild.id)
     lingua = await lingua_risposta(guild.id, pubblica=True)  # la partita la leggono tutti: decide il server
-    storia_id, storia = await scegli_storia(guild.id, user_id, tema, lore, lingua)
+    storia_id, storia = await scegli_storia(guild.id, user_id, tema, lore, lingua, privata)
     if storia_id is None:
         return None, "ai_dungeon_storia_non_pronta"
     scade = datetime.now(timezone.utc) + timedelta(seconds=logica.SECONDI_LOBBY)

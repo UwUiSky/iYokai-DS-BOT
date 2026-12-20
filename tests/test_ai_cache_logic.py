@@ -33,7 +33,7 @@ def test_scadenza_e_ambiti():
     c.metti(5, "chat", "", "domanda", "r", ora=20)
     c.svuota_ambito(5)
     assert len(c) == 0
-    assert ambito(5, True) == 5 and ambito(5, False) == LIBRERIA_COMUNE and ambito(None, True) == LIBRERIA_COMUNE
+    assert ambito(5, True) == 5 and ambito(5, False) == 5 and ambito(5, False, 0, True) == LIBRERIA_COMUNE and ambito(None, True) == LIBRERIA_COMUNE - 1
 
 
 def test_tetto_delle_voci():

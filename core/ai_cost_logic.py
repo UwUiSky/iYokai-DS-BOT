@@ -40,6 +40,11 @@ class Quote:
     immagini_settimana: int = 5
 
 
+# D209: fuori dai server (messaggi privati, /help, app installata sull'utente) nessun admin sceglie le quote: tetto fisso per persona.
+TETTO_GIORNALIERO_FUORI_SERVER = 100
+QUOTE_FUORI_SERVER = Quote(tetto_mensile_cent=0, utente_giorno=TETTO_GIORNALIERO_FUORI_SERVER, utente_30_giorni=0, funzione_giorno=0)
+
+
 @dataclass(frozen=True)
 class Uso:
     spesa_mese_millesimi: int = 0

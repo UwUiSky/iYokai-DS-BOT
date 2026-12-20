@@ -20,6 +20,7 @@ from core.ai_testi_logic import riconosci_lingua
 from core.i18n import lingua_interazione
 from core.command_search_logic import raccogli_comandi
 from core.user_app_assistente_logic import ISTRUZIONI, elenco_per_ai, trova
+from core.user_app_ai import contesto_ai_app
 from core.user_app_bot import e_istanza_app
 
 logger = logging.getLogger("iyokai.user_app_assistente")
@@ -63,8 +64,10 @@ class AssistenteAppCog(commands.Cog):
         await interaction.response.defer(ephemeral=True)
         comandi, menu = self._comandi_e_menu()
         try:
+            guild_id, canale_id, non_addestranti = contesto_ai_app(interaction)  # regole AI del server, o lato sicuro (SC2-5)
             risposta = await servizio_ai().richiedi(RichiestaAI(
-                user_id=interaction.user.id, funzione="app_assistente", tipo="chat", testo=domanda, guild_id=None,
+                user_id=interaction.user.id, funzione="app_assistente", tipo="chat", testo=domanda, guild_id=guild_id,
+                channel_id=canale_id, solo_non_addestranti=non_addestranti,
                 istruzioni=ISTRUZIONI + "\n\nApp functions:\n" + elenco_per_ai(comandi, menu), messaggi_utenti=True,
                 lingua=riconosci_lingua(domanda), riusa=False, conversazione=("app", interaction.user.id),
             ))

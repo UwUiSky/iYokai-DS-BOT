@@ -32,7 +32,7 @@ def _tutte() -> dict[str, str]:
     voci.update({
         "ISTRUZIONI_FISSE": guardia.ISTRUZIONI_FISSE, "bozza": ai_bozza_logic.ISTRUZIONI, "spiriti": spiriti_logic.ISTRUZIONI_FINALE,
         "ticket_traduci": ticket_ai_logic.istruzioni_traduzione("en"), "ticket_scegli": ticket_ai_logic.ISTRUZIONI_SCEGLI,
-        "ticket_ruolo": ticket_ai_logic.ISTRUZIONI_RUOLO, "traduci_moderazione": moderazione_traduci.ISTRUZIONI_AI,
+        "traduci_moderazione": moderazione_traduci.ISTRUZIONI_AI,
         "ticket_parole": ticket_ai_parole_logic.ISTRUZIONI, "app": user_app_assistente_logic.ISTRUZIONI,
         "segnalazioni": segnalazioni_logic.ISTRUZIONI, "automod": automod_assistente_logic.ISTRUZIONI,
         "incidente": ai_staff_logic.ISTRUZIONI_INCIDENTE, "log": ai_staff_logic.ISTRUZIONI_LOG,
@@ -58,7 +58,6 @@ def test_ogni_istruzione_e_in_inglese(nome):
 def test_i_json_letti_dal_codice_non_cambiano():
     assert '"violazione"' in testi.ISTRUZIONI["moderazione"] and '"gravita"' in testi.ISTRUZIONI["moderazione"]
     assert '"categoria"' in segnalazioni_logic.ISTRUZIONI and "spam|insulti|truffa|altro" in segnalazioni_logic.ISTRUZIONI
-    assert '"ruolo": "moderatore"' in ticket_ai_logic.ISTRUZIONI_RUOLO
     assert '"verdetto"' in odio_giudizio_logic.ISTRUZIONI and '"insulto"' in odio_giudizio_logic.ISTRUZIONI
     assert '"azione": "eseguire|chiarire|rifiutare"' in ai_privacy_logic.ISTRUZIONI
     assert '"passi"' in ai_ricerca_logic.ISTRUZIONI_PIANO and '"parole"' in ticket_ai_parole_logic.ISTRUZIONI

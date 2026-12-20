@@ -22,14 +22,14 @@ import time
 from collections import OrderedDict, deque
 from dataclasses import dataclass, replace
 
-from core.ai_cache_logic import LIBRERIA_COMUNE, CacheAI, ambito, chiave
+from core.ai_cache_logic import LIBRERIA_COMUNE, CacheAI, ambito, chiave, testo_ammesso_in_cache
 from core.ai_coda_logic import CodaAI, CodaPiena
-from core.ai_cost_logic import LimitatoreUtente, prova_attiva, prova_finita, stima_token
+from core.ai_cost_logic import QUOTE_FUORI_SERVER, LimitatoreUtente, prova_attiva, prova_finita, stima_token
 from core.ai_guardrail_logic import componi_messaggi, pulisci_dati_personali, pulisci_uscita, richiesta_vietata
 from core.ai_providers import TrasportoHTTP, env_con_file, leggi_fornitori, usa_chiavi_a_pagamento
 from core.ai_router import MotoreAI, NessunFornitore
 from core.ai_impostazioni import lore_del_server
-from core.ai_testi_logic import interruttore_di
+from core.ai_testi_logic import interruttore_di, testo_lore
 from core.i18n import t
 
 logger = logging.getLogger("iyokai.ai_servizio")
@@ -88,6 +88,10 @@ class RichiestaAI:
     # False per i lavori che il server fa da solo (moderazione, traduzione automatica):
     # non contano sulla quota della persona né sul suo limite al minuto.
     conta_utente: bool = True
+    # True solo per testi scritti da zero che finiranno nella libreria comune (boss, dungeon): niente lore libera del server.
+    libreria_comune: bool = False
+    # True quando il testo viene da un server di cui non si leggono le regole AI: solo fornitori che non addestrano (D55).
+    solo_non_addestranti: bool = False
 
 
 @dataclass(frozen=True)
@@ -96,6 +100,8 @@ class RispostaAI:
     immagine: bytes | None = None
     fornitore: str = ""
     da_cache: bool = False
+    # Frase vietata trovata in un lavoro del server (moderazione, giudizi): il lavoro si fa lo stesso, chi lo chiama segnala allo staff.
+    frase_vietata: str = ""
 
 
 class MemoriaCorta:
@@ -218,24 +224,33 @@ class ServizioAI:
             raise AINonDisponibile("utente_spento")
         if cfg is not None and r.messaggi_utenti and cfg.privacy == "senza_messaggi":
             raise AINonDisponibile("privacy")
-        if richiesta_vietata(r.testo, cfg.parole_vietate if cfg else ()):
+        vietata = richiesta_vietata(r.testo, cfg.parole_vietate if cfg else ()) or ""
+        if vietata and r.conta_utente and r.tipo != "giudizio":
             raise AINonDisponibile("vietata")
+        # Un lavoro del server (moderazione, giudizi) non si ferma per una frase vietata: si fa, e chi chiama segnala (SC2-3).
         if r.conta_utente and not self.limitatore.consenti(r.user_id):
             raise AINonDisponibile("troppe")
 
         testo = pulisci_dati_personali(r.testo)
-        lore = pulisci_dati_personali(await lore_del_server(r.guild_id, cfg)) if cfg else ""
+        if cfg is None:
+            lore = ""
+        elif r.libreria_comune:  # un testo per tutti i server: solo il tema pronto, mai le parole libere dell'admin (SC2-7)
+            lore = pulisci_dati_personali(testo_lore(cfg.lore_tema, None))
+        else:
+            lore = pulisci_dati_personali(await lore_del_server(r.guild_id, cfg))
         istruzioni_pulite = pulisci_dati_personali(r.istruzioni)
         istruzioni = istruzioni_pulite + (f"\n[lore] {lore}" if lore else "")
         # La traduzione contiene il testo della persona: resta nel server, mai nella libreria comune.
-        amb = ambito(r.guild_id, r.messaggi_utenti or r.tipo == "traduzione")
+        amb = ambito(r.guild_id, r.messaggi_utenti or r.tipo == "traduzione", r.user_id, r.libreria_comune)
         usa_cache = r.riusa and r.conversazione is None and r.tipo != "immagine"
         if r.tipo == "traduzione" and amb == LIBRERIA_COMUNE:
             usa_cache = False
+        if vietata or not testo_ammesso_in_cache(r.testo, r.istruzioni, r.lingua):
+            usa_cache = False  # caratteri invisibili: il modello li legge, la chiave no
         if usa_cache:
             salvata = self.cache.trova(amb, r.tipo, istruzioni + r.lingua, testo)
             if salvata is None:
-                salvata = await self.repo.cache_trova(amb, chiave(r.tipo, istruzioni + r.lingua, testo))
+                salvata = await self.repo.cache_trova(amb, chiave(r.tipo, istruzioni + r.lingua, testo)) if amb >= 0 else None
                 if salvata is not None:
                     self.cache.metti(amb, r.tipo, istruzioni + r.lingua, testo, salvata)
             if salvata is not None:
@@ -247,10 +262,11 @@ class ServizioAI:
 
         if usa_cache and risposta:
             k = self.cache.metti(amb, r.tipo, istruzioni + r.lingua, testo, risposta)
-            await self.repo.cache_metti(amb, k, r.tipo, risposta)
+            if amb >= 0:  # l'ambito di una persona fuori dai server resta solo in memoria
+                await self.repo.cache_metti(amb, k, r.tipo, risposta)
         if r.conversazione and risposta:
             self.memoria.aggiungi(r.conversazione, testo, risposta)
-        return RispostaAI(testo=risposta, immagine=esito.immagine, fornitore=esito.fornitore)
+        return RispostaAI(testo=risposta, immagine=esito.immagine, fornitore=esito.fornitore, frase_vietata=vietata)
 
     async def modera_immagine(self, png: bytes, guild_id: int | None = None) -> bool | None:
         """
@@ -271,7 +287,7 @@ class ServizioAI:
         return risposta.strip().lower() == "adulti"
 
     async def _chiama(self, r: RichiestaAI, cfg, testo, lore, istruzioni, guild_conti, utente_conti):
-        quote = cfg.quote() if cfg else None
+        quote = cfg.quote() if cfg else QUOTE_FUORI_SERVER  # fuori dai server vale il tetto fisso per persona (D209)
         if quote is not None and not r.conta_utente:
             quote = replace(quote, utente_giorno=0, utente_30_giorni=0)
         minuti = cfg.conservazione_minuti if cfg else 10
@@ -285,7 +301,7 @@ class ServizioAI:
         # e processi), poi confermato con i numeri veri o annullato se la chiamata non va.
         try:
             async with self.coda.posto(guild_conti):
-                senza_addestranti = cfg is not None and cfg.privacy == "senza_messaggi"
+                senza_addestranti = r.solo_non_addestranti or (cfg is not None and cfg.privacy == "senza_messaggi")
                 return await self._con_posto(
                     r, quote, messaggi, max_token, guild_conti, utente_conti, testo, senza_addestranti
                 )

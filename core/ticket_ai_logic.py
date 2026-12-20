@@ -34,11 +34,6 @@ ISTRUZIONI_SCEGLI = (
     "{elenco}\nPick the one that answers the user's request. Reply ONLY with JSON "
     '{{"numero": N}}; use 0 if none really answers.'
 )
-ISTRUZIONI_RUOLO = (
-    "Read a ticket request. Does it need a moderator (user behavior, reports, sanctions) "
-    "or an administrator (configuration, roles, purchases, partnerships, permissions)? Reply ONLY with JSON "
-    '{"ruolo": "moderatore"} or {"ruolo": "amministratore"}; {"ruolo": "staff"} if it is unclear.'
-)
 
 
 def lingua_utente(testi: list[str], predefinita: str = "it") -> str:
@@ -79,9 +74,3 @@ def leggi_scelta(testo: str | None, validi: set[int]) -> int | None:
     except (TypeError, ValueError):
         return None
     return numero if numero in validi else None
-
-
-def leggi_ruolo(testo: str | None) -> str | None:
-    """"mod", "admin" o None (staff, risposta non chiara o AI ferma)."""
-    dati = estrai_json(testo or "") or {}
-    return {"moderatore": "mod", "amministratore": "admin"}.get(str(dati.get("ruolo", "")).strip().lower())

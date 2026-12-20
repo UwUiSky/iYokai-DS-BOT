@@ -20,7 +20,7 @@ from discord.ext import commands
 import core.channel_router as router
 from cogs.ai._comune import NESSUNA_MENZIONE, registra_modulo_ai, taglia
 from core.ai_servizio import AINonDisponibile, RichiestaAI, servizio_ai
-from core.ai_testi_logic import ISTRUZIONI, leggi_giudizio
+from core.ai_testi_logic import ISTRUZIONI, Giudizio, leggi_giudizio
 from core.database import db
 from core.repositories.ai_repo import ConfigAI, ai_repo
 from core.i18n import testo_guild
@@ -74,6 +74,9 @@ class AiModerazioneCog(commands.Cog):
                 istruzioni=ISTRUZIONI["moderazione"], messaggi_utenti=True, conta_utente=False,
             ))
         except AINonDisponibile:
+            return
+        if risposta.frase_vietata:  # il testo cerca di guidare l'AI: non ci si fida del verdetto, si segnala sempre (SC2-3)
+            await self._segnala(message, Giudizio(True, await testo_guild(message.guild, "ai_moderazione_frase_vietata"), 5))
             return
         giudizio = leggi_giudizio(risposta.testo)
         if giudizio is None or not giudizio.violazione or giudizio.gravita < GRAVITA_MINIMA:

@@ -163,7 +163,6 @@ AMMESSE: dict[str, list[str]] = {
         "il forum vuole un tag ma non ne ha"
     ],
     "core/ticket_ai_logic.py": [
-        "Read a ticket request. Does it need a moderator (user behavior, reports, sanctions) or an administrator (configuration, roles, purchases, partnerships, permissions)? Reply ONLY with JSON {{\"ruolo\": \"moderatore\"}} or {{\"ruolo\": \"amministratore\"}}; {{\"ruolo\": \"staff\"}} if it is unclear.",
         "{{utente}} nessuno dello staff ha ancora risposto. Di cosa hai bisogno? Scrivilo qui: cerco una risposta già pronta, altrimenti avviso lo staff."
     ],
     "core/ticket_modelli_logic.py": [

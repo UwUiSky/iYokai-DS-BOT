@@ -10073,5 +10073,6 @@
   "reg_inattivita_eliminato_da_una_regola": "Deleted by an inactivity rule",
   "reg_inattivita_riserva_di_canali_spenta": "Channel pool turned off",
   "reg_tickets_pannello_dei_ticket_eliminato": "Ticket panel deleted",
-  "backup_nota_ban_gerarchia": "{n} Banns nicht angewendet: Die Person ist auf dem Server und ist der Eigentümer oder hat eine Rolle auf oder über deiner höchsten Rolle oder der des Bots"
+  "backup_nota_ban_gerarchia": "{n} Banns nicht angewendet: Die Person ist auf dem Server und ist der Eigentümer oder hat eine Rolle auf oder über deiner höchsten Rolle oder der des Bots",
+  "ai_moderazione_frase_vietata": "Die Nachricht enthält eine Formulierung, die die KI lenken will: bitte von Hand prüfen."
 }

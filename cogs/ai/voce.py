@@ -234,9 +234,13 @@ async def trascrivi_e_traduci(interaction: discord.Interaction, messaggio: disco
     lingua = lingua_del_client(interaction)
     corpo = f"**Testo**\n{taglia(testo, 900)}"
     if riconosci_lingua(testo, "?") != lingua:
+        from core.user_app_ai import contesto_ai_app
+
+        guild_id, canale_id, non_addestranti = contesto_ai_app(interaction)  # regole AI del server, o lato sicuro (SC2-5)
         risposta, _ = await chiedi(RichiestaAI(
-            user_id=interaction.user.id, funzione="vocale_persona_traduci", tipo="traduzione", testo=testo, guild_id=None,
-            istruzioni=istruzioni_traduzione(lingua), lingua=lingua, messaggi_utenti=True,
+            user_id=interaction.user.id, funzione="vocale_persona_traduci", tipo="traduzione", testo=testo, guild_id=guild_id,
+            channel_id=canale_id, istruzioni=istruzioni_traduzione(lingua), lingua=lingua, messaggi_utenti=True,
+            solo_non_addestranti=non_addestranti,
         ))
         if risposta:
             corpo += f"\n\n**{LINGUE[lingua].capitalize()}**\n{taglia(risposta.testo, 900)}"
