@@ -109,11 +109,17 @@ def riavvia_windows(esegui=None, percorso: str | None = None) -> None:
         raise ErroreAc("riavvio_non_partito")
 
 
+def _apri_servizio(nome: str, modo: str):
+    from . import ac_pipe_win
+
+    return ac_pipe_win.apri(nome, modo)
+
+
 class PipeWindows:
     """Apre la pipe, scrive la richiesta, legge la risposta, chiude. `apri(nome, modo)` si sostituisce nelle prove."""
 
     def __init__(self, apri=None) -> None:
-        self._apri = apri or (lambda nome, modo: open(nome, modo, buffering=0))
+        self._apri = apri or _apri_servizio   # SC4-5: CreateFileW con SQOS e PID del servizio, mai open()
 
     def richiedi(self, richiesta: bytes) -> bytes:
         if not isinstance(richiesta, bytes) or not 0 < len(richiesta) <= MAX_RICHIESTA:

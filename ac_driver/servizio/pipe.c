@@ -1,8 +1,8 @@
 /*
  * ac_driver/servizio/pipe.c
  * =========================
- * Pipe locale tra il servizio e il modulo AC di iYokai Desktop. ACL: SYSTEM e utenti interattivi,
- * rete negata, client remoti rifiutati, prima istanza obbligatoria (nessuno può occupare il nome prima).
+ * Pipe locale tra il servizio e il modulo AC di iYokai Desktop. ACL: SYSTEM e utenti interattivi (senza diritto di creare istanze),
+ * rete negata, client remoti rifiutati, prima istanza obbligatoria e sempre un'istanza in attesa (SC4-5: il nome non resta libero).
  * Il client deve essere l'eseguibile del Desktop registrato dall'installatore (HKLM, solo admin).
  * Una richiesta per connessione, con tetti di byte e di tempo.
  * Funzioni coperte: SPEC D.18, D165.
@@ -37,7 +37,12 @@
 #include "torneo_analisi.h"
 #include <sddl.h>
 
-#define IYAC_PIPE_SDDL L"D:P(D;;GA;;;NU)(A;;GA;;;SY)(A;;GRGW;;;IU)"
+/*
+ * SC4-5: gli utenti interattivi hanno lettura (FILE_GENERIC_READ 0x120089), FILE_WRITE_DATA (0x2) e FILE_WRITE_ATTRIBUTES (0x100,
+ * per il modo messaggio): NON FILE_APPEND_DATA (0x4), che su una pipe è FILE_CREATE_PIPE_INSTANCE. Nessuno crea istanze sue.
+ */
+#define IYAC_PIPE_SDDL L"D:P(D;;GA;;;NU)(A;;GA;;;SY)(A;;0x0012018B;;;IU)"
+#define IYAC_PIPE_ISTANZE 2u
 #define IYAC_PIPE_IO_TIMEOUT_MS 10000u
 #define IYAC_PIPE_OUT_BUFFER (64u * 1024u)
 
@@ -392,6 +397,69 @@ static DWORD IyacTempoRimasto(const IYAC_CONTESTO *c)
     return (DWORD)(end - now);
 }
 
+/*
+ * Un'istanza della pipe. SC4-5: la prima con FILE_FLAG_FIRST_PIPE_INSTANCE (se il nome è già di qualcun altro non si parte),
+ * le altre si creano PRIMA di servire il client corrente, così il nome non resta mai libero; al massimo 2 istanze, entrambe
+ * nostre. Gli utenti non possono creare istanze (niente FILE_CREATE_PIPE_INSTANCE nell'ACL).
+ */
+static HANDLE IyacCreaIstanza(SECURITY_ATTRIBUTES *sa, BOOL prima)
+{
+    return CreateNamedPipeW(IYAC_PIPE_NAME,
+                            PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED | (prima ? FILE_FLAG_FIRST_PIPE_INSTANCE : 0u),
+                            PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS,
+                            IYAC_PIPE_ISTANZE, IYAC_PIPE_OUT_BUFFER, IYAC_REQUEST_MAX_BYTES, 0, sa);
+}
+
+/* Una richiesta di un client già collegato: controllo del client, lettura, risposta, attesa della chiusura. */
+static void IyacServiUno(IYAC_CONTESTO *c, HANDLE pipe, OVERLAPPED *ov, char *request)
+{
+    DWORD bytes = 0;
+    IYAC_JSON response;
+    BOOL valid;
+
+    c->clientSessione = 0;
+    if (!IyacClientAmmesso(pipe, &c->clientSessione)) {
+        return;
+    }
+    /* Lettura della richiesta: un messaggio solo, entro il tetto. */
+    ResetEvent(ov->hEvent);
+    if (!ReadFile(pipe, request, IYAC_REQUEST_MAX_BYTES, &bytes, ov)) {
+        DWORD err = GetLastError();
+        if (err != ERROR_IO_PENDING ||
+            IyacAttendi(pipe, ov, c->stopEvent, IYAC_PIPE_IO_TIMEOUT_MS, &bytes) != IYAC_ATTESA_OK) {
+            return;   /* anche ERROR_MORE_DATA: messaggio troppo grande, rifiutato */
+        }
+    }
+    request[bytes] = '\0';
+
+    if (!IyacJsonInit(&response, IYAC_REPORT_MAX_BYTES)) {
+        return;
+    }
+    valid = IyacGestisci(c, request, bytes, &response);
+    if (!valid) {
+        response.len = 0;
+        response.data[0] = '\0';
+        IyacJsonRaw(&response, "{\"errore\":\"comando_non_valido\"}");
+    } else {
+        c->lastActivityTick = GetTickCount64();
+    }
+
+    ResetEvent(ov->hEvent);
+    if (!WriteFile(pipe, response.data, (DWORD)response.len, &bytes, ov)) {
+        if (GetLastError() == ERROR_IO_PENDING) {
+            IyacAttendi(pipe, ov, c->stopEvent, IYAC_PIPE_IO_TIMEOUT_MS, &bytes);
+        }
+    }
+    IyacJsonFree(&response);
+
+    /* Si aspetta che il client chiuda (così ha letto tutto), poi si scollega. */
+    ResetEvent(ov->hEvent);
+    if (!ReadFile(pipe, request, 1, &bytes, ov) && GetLastError() == ERROR_IO_PENDING) {
+        IyacAttendi(pipe, ov, c->stopEvent, IYAC_PIPE_IO_TIMEOUT_MS, &bytes);
+    }
+    SecureZeroMemory(request, IYAC_REQUEST_MAX_BYTES + 1);
+}
+
 /* Serve le connessioni finché non arriva lo stop, FINE, la scadenza o un errore. 0 = fine normale. */
 DWORD IyacPipeServi(IYAC_CONTESTO *c)
 {
@@ -399,6 +467,7 @@ DWORD IyacPipeServi(IYAC_CONTESTO *c)
     SECURITY_ATTRIBUTES sa;
     OVERLAPPED ov;
     char *request;
+    HANDLE pipe = INVALID_HANDLE_VALUE;
     DWORD result = ERROR_SUCCESS;
 
     if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(IYAC_PIPE_SDDL, SDDL_REVISION_1, &sd, NULL)) {
@@ -416,26 +485,21 @@ DWORD IyacPipeServi(IYAC_CONTESTO *c)
         goto done;
     }
 
+    pipe = IyacCreaIstanza(&sa, TRUE);
+    if (pipe == INVALID_HANDLE_VALUE) {
+        /* Nome già occupato da qualcun altro: ci si ferma (nel dubbio non si serve). */
+        result = GetLastError();
+        goto done;
+    }
+
     while (!c->endRequested) {
-        HANDLE pipe;
+        HANDLE prossima;
         DWORD bytes = 0;
         DWORD remaining = IyacTempoRimasto(c);
         IYAC_ATTESA wait;
-        IYAC_JSON response;
-        BOOL valid;
 
         if (remaining == 0) {
             break;  /* sessione scaduta o nessuna richiesta da troppo tempo */
-        }
-
-        pipe = CreateNamedPipeW(IYAC_PIPE_NAME,
-                                PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED | FILE_FLAG_FIRST_PIPE_INSTANCE,
-                                PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS,
-                                1, IYAC_PIPE_OUT_BUFFER, IYAC_REQUEST_MAX_BYTES, 0, &sa);
-        if (pipe == INVALID_HANDLE_VALUE) {
-            /* Nome già occupato da qualcun altro: ci si ferma (nel dubbio non si serve). */
-            result = GetLastError();
-            break;
         }
 
         ResetEvent(ov.hEvent);
@@ -444,70 +508,32 @@ DWORD IyacPipeServi(IYAC_CONTESTO *c)
             if (err == ERROR_IO_PENDING) {
                 wait = IyacAttendi(pipe, &ov, c->stopEvent, remaining, &bytes);
                 if (wait != IYAC_ATTESA_OK) {
-                    CloseHandle(pipe);
-                    if (wait == IYAC_ATTESA_ERRORE) continue;
+                    if (wait == IYAC_ATTESA_ERRORE) {
+                        DisconnectNamedPipe(pipe);   /* la stessa istanza torna in attesa: il nome resta nostro */
+                        continue;
+                    }
                     break;  /* stop del servizio o tempo scaduto */
                 }
             } else if (err != ERROR_PIPE_CONNECTED) {
-                CloseHandle(pipe);
+                DisconnectNamedPipe(pipe);
                 continue;
             }
         }
 
-        c->clientSessione = 0;
-        if (!IyacClientAmmesso(pipe, &c->clientSessione)) {
-            DisconnectNamedPipe(pipe);
-            CloseHandle(pipe);
-            continue;
-        }
-
-        /* Lettura della richiesta: un messaggio solo, entro il tetto. */
-        ResetEvent(ov.hEvent);
-        bytes = 0;
-        if (!ReadFile(pipe, request, IYAC_REQUEST_MAX_BYTES, &bytes, &ov)) {
-            DWORD err = GetLastError();
-            if (err != ERROR_IO_PENDING ||
-                IyacAttendi(pipe, &ov, c->stopEvent, IYAC_PIPE_IO_TIMEOUT_MS, &bytes) != IYAC_ATTESA_OK) {
-                DisconnectNamedPipe(pipe);
-                CloseHandle(pipe);
-                continue;   /* anche ERROR_MORE_DATA: messaggio troppo grande, rifiutato */
-            }
-        }
-        request[bytes] = '\0';
-
-        if (!IyacJsonInit(&response, IYAC_REPORT_MAX_BYTES)) {
-            DisconnectNamedPipe(pipe);
-            CloseHandle(pipe);
-            continue;
-        }
-        valid = IyacGestisci(c, request, bytes, &response);
-        if (!valid) {
-            response.len = 0;
-            response.data[0] = '\0';
-            IyacJsonRaw(&response, "{\"errore\":\"comando_non_valido\"}");
-        } else {
-            c->lastActivityTick = GetTickCount64();
-        }
-
-        ResetEvent(ov.hEvent);
-        if (!WriteFile(pipe, response.data, (DWORD)response.len, &bytes, &ov)) {
-            if (GetLastError() == ERROR_IO_PENDING) {
-                IyacAttendi(pipe, &ov, c->stopEvent, IYAC_PIPE_IO_TIMEOUT_MS, &bytes);
-            }
-        }
-        IyacJsonFree(&response);
-
-        /* Si aspetta che il client chiuda (così ha letto tutto), poi si scollega. */
-        ResetEvent(ov.hEvent);
-        if (!ReadFile(pipe, request, 1, &bytes, &ov) && GetLastError() == ERROR_IO_PENDING) {
-            IyacAttendi(pipe, &ov, c->stopEvent, IYAC_PIPE_IO_TIMEOUT_MS, &bytes);
-        }
-        SecureZeroMemory(request, IYAC_REQUEST_MAX_BYTES + 1);
+        /* SC4-5: la prossima istanza nasce prima di servire questa, così nessuno può prendere il nome nel frattempo. */
+        prossima = IyacCreaIstanza(&sa, FALSE);
+        IyacServiUno(c, pipe, &ov, request);
         DisconnectNamedPipe(pipe);
         CloseHandle(pipe);
+        pipe = prossima;
+        if (pipe == INVALID_HANDLE_VALUE) {
+            result = GetLastError();   /* senza un'istanza in attesa non si continua */
+            break;
+        }
     }
 
 done:
+    if (pipe != INVALID_HANDLE_VALUE) CloseHandle(pipe);
     if (ov.hEvent != NULL) CloseHandle(ov.hEvent);
     if (request != NULL) HeapFree(GetProcessHeap(), 0, request);
     LocalFree(sd);
