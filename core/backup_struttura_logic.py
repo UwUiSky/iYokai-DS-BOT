@@ -26,6 +26,7 @@ from typing import Awaitable, Callable
 import discord
 
 from core.i18n import t
+from core.inviti_export_logic import neutralizza_cella
 from core.testo_con_chiave import TestoConChiave, in_lingua
 from core.backup_clone_logic import _overwrite_consentito, _permessi_consentiti
 from core import backup_messages_logic as messaggi_logic
@@ -349,7 +350,8 @@ def in_csv(righe: list[dict], colonne: list[str]) -> bytes:
     scrittore = csv.DictWriter(buffer, fieldnames=colonne, extrasaction="ignore")
     scrittore.writeheader()
     for riga in righe:
-        scrittore.writerow({k: (json.dumps(v, ensure_ascii=False) if isinstance(v, (list, dict)) else v)
+        # ogni cella passa da `neutralizza_cella`: un nome che inizia con = + - @ non diventa una formula
+        scrittore.writerow({k: neutralizza_cella(json.dumps(v, ensure_ascii=False) if isinstance(v, (list, dict)) else v)
                             for k, v in riga.items()})
     return buffer.getvalue().encode("utf-8")
 
