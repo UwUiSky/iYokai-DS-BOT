@@ -163,7 +163,8 @@ async def test_battitura_partita_completa_e_un_canale_alla_volta():
     it2 = _it(13)
     await cog.battitura.callback(cog, it2, 20)
     assert it2.response.send_message.await_args.kwargs["ephemeral"] is True  # già una partita
-    await _aspetta(lambda: 777 in cog._battitura)
+    # la partita si registra prima dell'invio del testo: si aspetta anche l'invio (e quindi `inizio`)
+    await _aspetta(lambda: 777 in cog._battitura and it.channel.send.await_args is not None)
     partita = cog._battitura[777]
     assert it.channel.send.await_args.kwargs["file"].filename == "testo.png"
 

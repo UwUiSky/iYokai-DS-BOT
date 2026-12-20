@@ -53,7 +53,7 @@
 <h2>{{ t('pw_tkdrive_titolo') }}</h2>
 <div class="carta">
   <p>{{ t('pw_tkdrive_privacy') }}</p>
-  {% if not drive.disponibile %}<p>{{ t('pw_tkdrive_err_spento') }} (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET)</p>
+  {% if not drive.disponibile %}<p>{{ t('pw_tkdrive_err_spento') }}</p>
   {% elif not drive.cifratura %}<p>{{ t('pw_tkdrive_err_senza_cifratura') }}</p>{% endif %}
   <p>{{ t('pw_tkdrive_si') if drive.attivo else (t('pw_tkdrive_rifiutato') if drive.collegato else t('pw_tkdrive_no')) }}</p>
   {% if drive.disponibile and drive.cifratura %}

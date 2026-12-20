@@ -307,6 +307,12 @@ class Config:
     # finale. Il redirect OAuth2 del pannello è questo + "/callback".
     WEB_PANEL_PUBLIC_URL: str = field(default="")
     WEB_ALLEGATI_PUBLIC_URL: str = field(default="")
+    # Verifica dell'età con selfie per il bot NSFW (D204): vuoto = spenta, resta l'età dichiarata.
+    NSFW_ETA_FORNITORE: str = field(default="")
+    NSFW_ETA_VERIFICA_RICHIESTA: bool = field(default=False)
+    DIDIT_API_KEY: str = field(default="", repr=False)
+    DIDIT_WORKFLOW_ID: str = field(default="")
+    DIDIT_WEBHOOK_SECRET: str = field(default="", repr=False)
     # Porta locale del pannello (indirizzo: WEB_BIND_HOST).
     WEB_PANEL_PORT: int = field(default=8422)
     # IP dei reverse proxy fidati, separati da virgola: solo da questi si legge
@@ -531,6 +537,11 @@ def _load_config() -> Config:
         WEB_PANEL_SECRET_KEY=_optional("WEB_PANEL_SECRET_KEY"),
         WEB_PANEL_PUBLIC_URL=_optional("WEB_PANEL_PUBLIC_URL", ""),
         WEB_ALLEGATI_PUBLIC_URL=_optional("WEB_ALLEGATI_PUBLIC_URL", ""),
+        NSFW_ETA_FORNITORE=_optional("NSFW_ETA_FORNITORE", "").strip().lower(),
+        NSFW_ETA_VERIFICA_RICHIESTA=_optional_bool("NSFW_ETA_VERIFICA_RICHIESTA", False),
+        DIDIT_API_KEY=_optional("DIDIT_API_KEY", ""),
+        DIDIT_WORKFLOW_ID=_optional("DIDIT_WORKFLOW_ID", ""),
+        DIDIT_WEBHOOK_SECRET=_optional("DIDIT_WEBHOOK_SECRET", ""),
         WEB_PANEL_PORT=_optional_int("WEB_PANEL_PORT", 8422),
         WEB_PANEL_TRUSTED_PROXY=_proxy_fidati_da_ambiente(),
         OAUTH_ENCRYPTION_KEY=_optional("OAUTH_ENCRYPTION_KEY", ""),

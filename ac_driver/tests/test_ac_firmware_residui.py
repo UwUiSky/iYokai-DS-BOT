@@ -109,7 +109,7 @@ def test_i_campi_nuovi_della_struttura_hanno_la_dimensione_controllata():
 def test_il_log_tcg_si_legge_con_tbs_senza_quote_e_va_nel_rapporto():
     tpm = ct.sorgente("servizio/tpm.c")
     assert "Tbsi_Get_TCG_Log" in tpm and "IYAC_TPM_LOG_MAX" in tpm
-    assert "Tbsip_Submit_Command" not in tpm                # nessun comando al TPM: solo il log
+    assert tpm.count("Tbsip_Submit_Command(") == 1          # D205: un solo comando, TPM2_GetCapability (sola lettura)
     assert tpm.index("Tbsi_Context_Create") < tpm.index("Tbsip_Context_Close")
     rapporto = ct.sorgente("servizio/rapporto.c")
     assert "IyacTpmLeggi(" in rapporto and '"log_tcg_sha256"' in rapporto

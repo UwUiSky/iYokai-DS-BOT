@@ -81,6 +81,33 @@ def test_sessione_chiede_al_servizio_e_registra_sul_bot():
                                                        "build": SHA, "firma_build": "c" * 128})]
 
 
+def test_la_sessione_attiva_la_aik_del_tpm_con_il_bot():
+    """D205: AIK ed EK vanno al bot, la credenziale torna al servizio (ATTIVA), il segreto aperto dal TPM va al bot."""
+    chiamate = []
+    credenziale = "d" * 600
+
+    class Srv:
+        def ac_nonce(self):
+            return NONCE
+
+        def _chiama(self, metodo, percorso, query=None, corpo=None, **kw):
+            chiamate.append((percorso, corpo))
+            return {"sessione": "registrata", "attivazione": credenziale} if percorso == "/api/ac/sessione" else {"aik": "attivata"}
+
+    c, pipe = _client(_sessione_ok(aik="aa" * 300, ek_pub="ee" * 280), {"attiva": "ok", "segreto": "5" * 64})
+    assert c.registra_sessione(Srv(), 42)["attivazione"] == credenziale
+    assert pipe.richieste == [f"SESSIONE 42 {NONCE}".encode(), f"ATTIVA {credenziale}".encode()]
+    assert chiamate[0][1]["aik"] == "aa" * 300 and chiamate[0][1]["ek_pub"] == "ee" * 280
+    assert chiamate[1] == ("/api/ac/attiva", {"torneo": 42, "segreto": "5" * 64})
+    # il TPM non apre la credenziale: la sessione resta, niente segreto al bot
+    chiamate.clear()
+    c, pipe = _client(_sessione_ok(aik="aa" * 300, ek_pub="ee" * 280), {"attiva": "errore", "codice": 5})
+    assert c.registra_sessione(Srv(), 42)["sessione"] == "registrata"
+    assert [p for p, _ in chiamate] == ["/api/ac/sessione"]
+    with pytest.raises(A.ErroreAc):
+        c.attiva("XYZ")
+
+
 @pytest.mark.parametrize("risposta", [_sessione_ok(chiave="B" * 128), _sessione_ok(fornitore="disco"), _sessione_ok(build="x"),
                                       {"sessione": "ok"}])
 def test_una_sessione_storta_si_rifiuta(risposta):

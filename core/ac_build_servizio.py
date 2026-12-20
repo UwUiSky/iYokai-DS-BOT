@@ -8,7 +8,9 @@ quella build, riceve il rapporto finale della pulizia (`POST /api/ac/pulizia`). 
 Il driver viene dalla riserva di varianti attestate (lotti mensili dell'owner, scelta a caso a ogni download, ritiro immediato); il
 servizio si ricostruisce per ogni download e si ricambia ogni ROTAZIONE_S nella stessa sessione (D187); il server manda domande a
 sorpresa ogni pochi minuti, a cui risponde solo la build della sessione, a tempo misurato (`/api/ac/domanda`). Un'impronta sbagliata o una firma non valida è una manomissione (`core/ac_controllo.py`).
-Funzioni coperte: SPEC D.19 (#179, D172, D197)
+Con la sessione parte anche l'attivazione della AIK del TPM (D205): credenziale nella risposta, segreto aperto dal TPM con
+`POST /api/ac/attiva` (`core/ac_tpm_attivazione.py`).
+Funzioni coperte: SPEC D.19 (#179, D172, D197, D205)
 Dipende da: core/ac_build_logic.py, core/rilasci.py, core/repositories/tornei_repo.py
 """
 
@@ -25,6 +27,7 @@ from core import ac_build_logic as logica
 from core import ac_firma_logic as firma
 from core import iyokai_ac_logic as ac_logica
 from core import ac_controllo as controllo
+from core import ac_tpm_attivazione as attivazione
 from core import tornei_flusso_logic as flusso_logica
 from core import rilasci
 from core.iyokai_ac_logic import ErroreAC
@@ -147,8 +150,9 @@ async def pacchetto(user_id: int, torneo_id: object) -> dict:
 # ------------------------------------------------------------------ chiave del torneo
 async def registra_sessione(user_id: int, dati: object) -> dict:
     """
-    `{torneo, sfida, chiave, fornitore, build, firma_build}`: la sfida è un nonce del server (una volta sola), `build` la variante
-    della build installata, `firma_build` la firma del segreto della build su `messaggio_sessione`. La chiave vale solo per quel torneo.
+    `{torneo, sfida, chiave, fornitore, build, firma_build, aik?, ek_pub?}`: la sfida è un nonce del server (una volta sola), `build`
+    la variante della build installata, `firma_build` la firma del segreto della build su `messaggio_sessione`. La chiave vale solo
+    per quel torneo. Con `aik` ed `ek_pub` (D205) la risposta porta `attivazione`: la credenziale da aprire nel TPM (ATTIVA).
     """
     if not isinstance(dati, dict) or not firma.nonce_valido(dati.get("sfida")) or not logica.hex128_valido(dati.get("chiave")) \
             or dati.get("fornitore") not in logica.FORNITORI or not logica.sha_valido(dati.get("build")) \
@@ -174,7 +178,24 @@ async def registra_sessione(user_id: int, dati: object) -> dict:
         raise ErroreAC("ac_variante_ritirata")    # il Desktop scarica una build nuova
     await repo.registra_sessione_ac(torneo["id"], user_id, build["id"], dati["chiave"], dati["fornitore"] == "tpm")
     await repo.chiedi_build(torneo["id"], user_id, build["sha_driver"])   # la prossima, pronta per il ricambio (D187)
-    return {"sessione": "registrata", "rinnova_tra": ROTAZIONE_S}
+    esito = {"sessione": "registrata", "rinnova_tra": ROTAZIONE_S}
+    credenziale = await attivazione.prepara(torneo["id"], user_id, dati["chiave"], dati, repo._pool)   # AIK da legare all'EK (D205)
+    if credenziale is not None:
+        esito["attivazione"] = credenziale
+    return esito
+
+
+async def attiva_aik(user_id: int, dati: object) -> dict:
+    """
+    `{torneo, segreto}`: il segreto che il TPM ha aperto con ActivateCredential (D205). Giusto, non scaduto e una volta sola:
+    da qui la quote della sessione può essere «valida». Altrimenti `ac_sessione_non_valida` (si rifà la sessione; mai un ban).
+    """
+    if not isinstance(dati, dict):
+        raise ErroreAC("ac_sessione_non_valida")
+    torneo = await _torneo_con_ac(dati.get("torneo"), user_id)
+    if not await attivazione.attiva(torneo["id"], user_id, dati.get("segreto"), repo._pool):
+        raise ErroreAC("ac_sessione_non_valida")
+    return {"aik": "attivata"}
 
 
 async def controlla_chiave(user_id: int, torneo_id: int, chiave: str):

@@ -17,4 +17,13 @@
   <button type="submit">{{ t('pw_nsfw_eta_invia') }}</button>
 </form>
 {% endif %}
+{% if puo_verificare %}
+<form class="carta" method="post" action="/nsfw-eta/verifica">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <h2>{{ t('pw_nsfw_eta_v_titolo') }}</h2>
+  <p>{{ t('pw_nsfw_eta_v_intro') }}</p>
+  <p class="tenue">{{ t('pw_nsfw_eta_v_privacy') }}</p>
+  <button type="submit">{{ t('pw_nsfw_eta_v_avvia') }}</button>
+</form>
+{% endif %}
 {% endblock %}

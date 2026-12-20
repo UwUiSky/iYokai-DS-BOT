@@ -5,7 +5,7 @@ Punteggio di rischio di un rapporto di iYokai AC (D189, D190 §8): segnali pesat
 scheda madre e versione del BIOS (si riempiono da soli con i rapporti puliti), soglie in un solo punto. Il punteggio non
 bandisce nessuno: serve a mettere un avviso davanti allo staff (D164). Pesi e soglie sono PROVVISORI fino al confronto
 con PC veri (vedi `ac_driver/docs/FIRMWARE_SMM.md` §6).
-Funzioni coperte: SPEC D.19 (#179, D189, D190, AC6)
+Funzioni coperte: SPEC D.19 (#179, D189, D190, AC6, D205)
 Dipende da: core/ac_rapporto_logic.py (RapportoAC)
 """
 
@@ -94,11 +94,28 @@ SEGNALI: dict[str, tuple[int, str]] = {
     "input_descrittore_diverso_dal_modello": (25, "confronto"), "input_stringhe_diverse_dal_modello": (15, "confronto"),
     "bios_impronta_diversa_dalla_versione": (35, "confronto"), "mouse_ps2_insolito_per_la_scheda": (15, "confronto"),
     "emulazione_usb_legacy_insolita_per_la_scheda": (10, "confronto"), "bios_log_tcg_non_valido": (15, "firmware"),
+    # TPM e HWID (D205, core/ac_tpm_logic.py e core/ac_hwid_logic.py): pesi provvisori, solo avvisi per lo staff
+    "tpm_quote_assente": (5, "tpm"), "tpm_quote_non_valida": (40, "tpm"), "tpm_quote_nonce_diverso": (40, "tpm"),
+    "tpm_pcr_diversi_dal_log": (30, "tpm"), "tpm_ek_assente": (5, "tpm"), "tpm_ek_certificato_non_valido": (30, "tpm"),
+    "tpm_ek_radice_sconosciuta": (5, "tpm"), "tpm_ek_emittente_diverso_dal_produttore": (30, "tpm"),
+    "tpm_firmware_diverso_dalla_cpu": (35, "tpm"), "tpm_virtuale": (30, "tpm"), "tpm_modulo_esterno": (5, "tpm"),
+    "tpm_produttore_sconosciuto": (10, "tpm"), "tpm_dati_incoerenti": (25, "tpm"),
+    "tpm_aik_non_legata": (35, "tpm"),
+    "tpm_ek_non_verificato": (25, "tpm"),        # quote legata a un EK senza catena fino a una radice nota (TPM software?)
+    "tpm_ek_certificato_assente": (15, "tpm"),   # TPM 2.0 senza certificato EK (né NV né scaricato da Windows)   # quote firmata da una AIK non attivata con l'EK nella sessione (può essere di software)
+    "tpm_ek_su_altri_pc": (25, "confronto"), "tpm_produttore_insolito_per_la_scheda": (15, "confronto"),
+    "hwid_cambiati_senza_reinstallazione": (30, "hwid"), "hwid_incoerenti": (30, "hwid"),
+    "hwid_machine_guid_cambiato_da_solo": (25, "hwid"),
+    # D205-bis: punti che coincidono (TPM cambiato o non di serie, Windows recente, ID cambiati dopo, tempi brevi, driver tolti);
+    # il peso è nel conteggio, i punti (peso 1) sono il dettaglio per lo staff
+    "hwid_coincidenze_2": (20, "hwid"), "hwid_coincidenze_3": (40, "hwid"), "hwid_coincidenze_4": (60, "hwid"),
+    "hwid_punto_tpm_cambiato": (1, "hwid"), "hwid_punto_tpm_non_di_serie": (1, "hwid"), "hwid_punto_windows_recente": (1, "hwid"),
+    "hwid_punto_id_cambiati_dopo": (1, "hwid"), "hwid_punto_tempi_brevi": (1, "hwid"), "hwid_punto_tracce_driver": (1, "hwid"),
     # segnali che il server aggiunge da solo
     "rapporto_abi_vecchio": (10, "server"), "campi_sconosciuti": (5, "server"),
     "profilo_acpi_diverso": (30, "profilo"), "profilo_registri_diversi": (20, "profilo"),
 }
-for _s in ("copertura", "registro", "pcie", "smm", "overlay", "input", "iommu", "identita", "bios_impronta"):
+for _s in ("copertura", "registro", "pcie", "smm", "overlay", "input", "iommu", "identita", "bios_impronta", "tpm", "hwid"):
     SEGNALI[f"sezione_mancante_{_s}"] = (25, "server")
 
 # Tavole ACPI stabili per scheda e BIOS (le altre cambiano da PC a PC e non entrano nel profilo).

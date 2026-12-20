@@ -4,8 +4,10 @@
  * Comando SESSIONE (D197): la chiave che firma i rapporti nasce qui, per il torneo della build (nel TPM se c'è, altrimenti in
  * memoria, mai su disco). Il servizio firma la sfida del server con il segreto della build; il server registra la chiave solo se
  * la firma vale con la chiave pubblica della build che ha dato a QUEL giocatore per QUEL torneo.
+ * Con la chiave nasce anche la AIK effimera del TPM: area pubblica ed EK vanno al server, che risponde con la credenziale
+ * per il comando ATTIVA (D205).
  * DOMANDA (D187): le domande a sorpresa del server, firmate con lo stesso segreto.
- * Funzioni coperte: SPEC D.18 (#179, D187, D197)
+ * Funzioni coperte: SPEC D.18 (#179, D187, D197, D205)
  */
 #include "iyac_servizio.h"
 #include "iyac_build.h"
@@ -51,7 +53,8 @@ BOOL IyacSessioneComando(IYAC_CONTESTO *c, const char *arg, size_t len, IYAC_JSO
         IyacJsonRaw(out, "}");
         return TRUE;
     }
-    /* Una chiave nuova a ogni SESSIONE: quella di prima muore qui (il server tiene solo l'ultima). */
+    /* Una chiave nuova a ogni SESSIONE: quella di prima muore qui (il server tiene solo l'ultima). Anche la AIK (D205). */
+    IyacTpmChiudi();
     if (!IyacFirmaNuova(&c->firma) || !IyacVarianteCalcola(impronta)) {
         IyacFirmaChiudi(&c->firma);
         IyacJsonRaw(out, "{\"sessione\":\"errore\",\"codice\":");
@@ -77,6 +80,7 @@ BOOL IyacSessioneComando(IYAC_CONTESTO *c, const char *arg, size_t len, IYAC_JSO
     IyacJsonKey(out, "fornitore"); IyacJsonStr(out, fornitore, 16);
     IyacJsonKey(out, "build"); IyacJsonStr(out, variante, 64);
     IyacJsonKey(out, "firma_build"); IyacJsonStr(out, firmaHex, 128);
+    IyacTpmSessione(out);   /* AIK nuova ed EK: il server risponde con la credenziale da attivare (ATTIVA, D205) */
     IyacJsonRaw(out, "}");
     SecureZeroMemory(testo, sizeof(testo));
     return TRUE;

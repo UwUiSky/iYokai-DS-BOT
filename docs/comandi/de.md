@@ -2,7 +2,7 @@
 
 Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehlsbaum. Namen und Beschreibungen sind die, die Discord im Client in dieser Sprache zeigt. Nicht von Hand ändern: nach jeder Änderung an den Befehlen neu erzeugen.
 
-**Gesamt: 1239 Befehle in 63 Gruppen.**
+**Gesamt: 1244 Befehle in 63 Gruppen.**
 
 ## admin-ki
 
@@ -660,13 +660,18 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 - **`/admin-turnier partie erzeugen`** — Erstellt die Spiele aus den Anmeldungen: Jeder gegen jeden oder K.-o.
 - **`/admin-turnier partie starten`** — Startet das Spiel: nur wenn alle zugestimmt haben.
 - **`/admin-turnier partie urteile`** — Die Urteile eines Spiels (Verdächtige zuerst).
+- **`/admin-turnier plattform`** — Korrigiert die Plattform einer im Turnier angemeldeten Person.
+- **`/admin-turnier plattformen`** — Legt fest, auf welchen Plattformen das Turnier gespielt wird.
 - **`/admin-turnier rangliste`** — Veröffentlicht die Live-Rangliste in diesem Kanal (bei jedem Ergebnis aktualisiert).
+- **`/admin-turnier regel`** — Schreibt die Kontrollregel des Teams für Spielende ohne Anti-Cheat.
 - **`/admin-turnier schließen`** — Schließt das Turnier.
 - **`/admin-turnier speicher`** — Der S3-Speicher des Servers für Aufzeichnungen: einrichten, Status oder entfernen.
 - **`/admin-turnier team`** — Team-Kanal des Turniers für Anti-Cheat-Hinweise
+- **`/admin-turnier teilnehmer`** — Wer angemeldet ist und ob der Anti-Cheat bereit ist.
 - **`/admin-turnier variante entfernen`** — Entfernt eine Programmvariante aus dem Turnier.
 - **`/admin-turnier variante hinzufügen`** — Fügt eine für das Turnier gültige Programmvariante hinzu.
 - **`/admin-turnier variante liste`** — Die für das Turnier gültigen Programmvarianten.
+- **`/admin-turnier zulassen`** — Einen Nachzügler nach Anmeldeschluss von Hand anmelden.
 - **`/admin-turnier öffnen`** — Öffnet das Turnier: Spieler können sich anmelden.
 
 ## admin-sprachkanäle

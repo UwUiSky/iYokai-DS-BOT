@@ -3,7 +3,8 @@ core/ac_rapporto_logic.py
 =========================
 Controllo del rapporto di iYokai AC (ABI 1 e ABI 2): solo i campi dichiarati, tipi e tetti di dimensione, testi puliti,
 campi sconosciuti scartati. Un rapporto ABI 1 (senza copertura, registro, PCIe, SMM e overlay) resta valido.
-Funzioni coperte: SPEC D.17 (#179, D164, D187-D190, AC6)
+TPM (quote, EK, log) e HWID (D205) sono sezioni ABI 2: i blob binari arrivano in esadecimale con un tetto.
+Funzioni coperte: SPEC D.17 (#179, D164, D187-D190, AC6, D205)
 Dipende da: core/iyokai_ac_logic.py (pulisci, ErroreAC)
 """
 
@@ -19,14 +20,16 @@ MAX_BYTE_RAPPORTO = 1024 * 1024
 MAX_EVENTI_TENUTI = 300  # del registro si tengono i primi 300 eventi: il resto è nei totali
 ABI_ACCETTATE = (1, 2)
 # Le sezioni che un rapporto ABI 2 deve avere: se mancano, chi le toglie non la passa liscia (le legge il punteggio).
-SEZIONI_ABI2 = ("copertura", "registro", "pcie", "smm", "overlay", "input", "iommu", "identita", "bios_impronta")
+SEZIONI_ABI2 = ("copertura", "registro", "pcie", "smm", "overlay", "input", "iommu", "identita", "bios_impronta", "tpm", "hwid")
 ERRORE = "ac_rapporto_non_valido"
 
 _HEX64 = re.compile(r"[0-9a-f]{64}")
+_HEX = re.compile(r"(?:[0-9a-f]{2})*")
 _NONCE = _HEX64
 _NOME_SEGNALE = re.compile(r"[a-z0-9_]{1,64}")
 
-# Tipi dei campi: "b" bool, "u" intero senza segno, "i" intero con segno, "s<N>" testo, "h" SHA-256 esadecimale.
+# Tipi dei campi: "b" bool, "u" intero senza segno, "i" intero con segno, "s<N>" testo, "h" SHA-256 esadecimale,
+# "x<N>" byte in esadecimale minuscolo (al massimo N byte).
 # Un `?` davanti = può essere null. Un dizionario = oggetto, ("l", massimo, voce) = elenco, ("sig",) = nomi di segnali.
 _SEGNALI = ("sig",)
 _SPEC_SISTEMA = {"ci_opzioni": "?u", "dma_kernel": "?b", "secure_boot": "?b", "setup_mode": "?b", "debugger_kernel": "b",
@@ -51,7 +54,7 @@ _SPEC = {
         "dmar": "b", "dmar_flag": "u", "ivrs": "b", "ivrs_info": "u", "acpi_totale": "u",
         "acpi": ("l", 64, {"firma": "s4", "lunghezza": "u", "sha256": "?h", "doppia": "b"}),
         "bios": ("?", {"produttore": "?s64", "versione": "?s64", "data": "?s16"}),  # SMBIOS tipo 0
-        "tpm_presente": "?b", "log_tcg_lunghezza": "?u", "log_tcg_sha256": "?h",  # log TCG letto con TBS (nessuna quota)
+        "tpm_presente": "?b", "log_tcg_lunghezza": "?u", "log_tcg_sha256": "?h",  # log TCG letto con TBS (la quote è nella sezione tpm)
     }),
     "pci": ("l", 256, {"bus": "u", "dispositivo": "u", "funzione": "u", "ven": "u", "dev": "u", "sub_ven": "u",
                        "sub_dev": "u", "classe": "u", "rev": "u", "driver": "b", "problema": "?u", "hwid": "s200",
@@ -131,6 +134,22 @@ _SPEC = {
         "log_tcg_letto": "b", "log_tcg_valido": "b", "algoritmo": "?u", "eventi_pcr0": "u", "pcr0_sha256": "?h",
         "scheda": ("?", {"produttore": "s64", "prodotto": "s64"}), "mouse_ps2": "?b", "mouse_ps2_presenti": "u",
     }),
+    # TPM (D205): quote dei PCR 0-7 col nonce del rapporto (dichiarazione di Windows), chiave di attestazione (IdBinding),
+    # EK pubblico e certificato EK, costruttore e firmware, impronte SHA-256 degli eventi dei PCR 0-7 dal log TCG.
+    "tpm": ("?", {
+        "presente": "b", "versione": "?u", "interfaccia": "?u", "produttore": "?u", "vendor": "?s20", "firmware": "?u",
+        "ek_pub": "?x2048", "ek_certificato": "?x8192", "aik": "?x4096", "dichiarazione": "?x8192", "errore": "?u", "stato": "?u",
+        "log_algoritmo": "?u", "log_localita": "?u", "log_troncato": "b",
+        "log_eventi": ("l", 1024, {"pcr": "u", "d": "h"}),
+    }),
+    # Identificativi del PC (D205): solo SHA-256 (il server li rifà in HMAC), telaio SMBIOS e valori di fabbrica segnati.
+    # Tracce dei cambi dopo l'installazione di Windows (D205-bis): solo ore e conteggi.
+    "hwid": ("?", {"letto": "b", "sistema_seriale": "?h", "scheda_seriale": "?h", "uuid": "?h", "segnaposto": "u", "telaio": "?u",
+                   "machine_guid": "?h", "installazione": "?h", "installazione_ore": "?u", "aggiornamento": "?b",
+                   "discord_dopo_ore": "?u", "mac_sovrascritti": "u", "driver_senza_file": "u", "servizi_dopo": "?u",
+                   "setupapi": ("?", {"sezioni_dopo": "u", "tpm_dopo": "u", "disco_dopo": "u", "tpm_primo_dopo_ore": "?u"}),
+                   "dispositivi": ("l", 3, {"classe": "s16", "presenti": "u", "tolti": "u", "nuovi_dopo": "u",
+                                            "primo_dopo_ore": "?u"})}),
     "moduli": ("l", 512, {"percorso": "s260", "dimensione": "u", "sha256": "?h", "vulnerabile_noto": "b"}),
     "moduli_totale": "u",
     "elenco": {"stato": "s32", "data": "?s10", "sha256": "?h"},
@@ -170,6 +189,10 @@ def _foglia(tipo: str, valore):
         return valore
     if tipo == "h":
         if not isinstance(valore, str) or not _HEX64.fullmatch(valore):
+            raise _errore()
+        return valore
+    if tipo.startswith("x"):
+        if not isinstance(valore, str) or len(valore) > 2 * int(tipo[1:]) or not _HEX.fullmatch(valore):
             raise _errore()
         return valore
     if tipo.startswith("s"):

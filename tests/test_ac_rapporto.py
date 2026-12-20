@@ -71,6 +71,11 @@ def _abi2() -> dict:
     r["bios_impronta"] = {"log_tcg_letto": True, "log_tcg_valido": True, "algoritmo": 11, "eventi_pcr0": 9,
                           "pcr0_sha256": "9" * 64, "scheda": {"produttore": "Prova", "prodotto": "Z1"}, "mouse_ps2": False,
                           "mouse_ps2_presenti": 0}
+    r["tpm"] = {"presente": False, "versione": None, "interfaccia": None, "produttore": None, "vendor": None, "firmware": None,
+                "ek_pub": None, "ek_certificato": None, "aik": None, "dichiarazione": None, "errore": 0, "stato": 0,
+                "log_algoritmo": 11, "log_localita": 0, "log_troncato": False, "log_eventi": [{"pcr": 0, "d": "1" * 64}]}
+    r["hwid"] = {"letto": True, "sistema_seriale": "2" * 64, "scheda_seriale": "3" * 64, "uuid": None, "segnaposto": 4,
+                 "telaio": 3, "machine_guid": "4" * 64, "installazione": "5" * 64}
     return r
 
 
@@ -308,3 +313,18 @@ def test_i_testi_delle_voci_dell_overlay_del_cliente_si_puliscono_e_si_tagliano(
     voci = ris.dati["overlay"]["cliente"]["voci"]
     assert len(voci[0]["chiave"]) <= 48 and len(voci[0]["valore"]) <= 48 and "`" not in voci[0]["chiave"] and "​" not in voci[0]["chiave"]
     assert voci[1] == {"chiave": "a", "valore": "b"} and ris.scartati == 1
+
+
+def test_tpm_e_hwid_d205_si_leggono_e_l_esadecimale_ha_un_tetto():
+    r = _abi2()
+    r["tpm"].update(ek_pub="ab" * 300, dichiarazione="00ff")
+    letto = R.leggi_rapporto(r)
+    assert letto.scartati == 0 and letto.mancanti == ()
+    assert letto.dati["tpm"]["ek_pub"] == "ab" * 300 and letto.dati["hwid"]["telaio"] == 3
+    for cattivo in ("abc", "AB", "zz", "ab" * 2049, 7):
+        r["tpm"]["ek_pub"] = cattivo
+        with pytest.raises(ErroreAC):
+            R.leggi_rapporto(r)
+    senza = _abi2()
+    del senza["tpm"], senza["hwid"]
+    assert R.leggi_rapporto(senza).mancanti == ("tpm", "hwid")

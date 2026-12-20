@@ -9,6 +9,7 @@ import pytest
 
 from core import nsfw_eta as eta
 from core.repositories.nsfw_eta_repo import NsfwEtaRepository
+from core.repositories.nsfw_eta_verifica_repo import NsfwEtaVerificaRepository
 from tests.test_web_panel_server import ADMIN, _client, _csrf, _entra, ambiente  # noqa: F401 - `ambiente` è una fixture
 
 pytestmark = pytest.mark.asyncio
@@ -18,6 +19,7 @@ pytestmark = pytest.mark.asyncio
 def sito(ambiente, monkeypatch):
     repo = NsfwEtaRepository(pool_provider=lambda: ambiente.pool)
     monkeypatch.setattr(eta, "nsfw_eta_repo", repo)
+    monkeypatch.setattr(eta, "nsfw_eta_verifica_repo", NsfwEtaVerificaRepository(pool_provider=lambda: ambiente.pool))
     ambiente.repo = repo
     return ambiente
 
