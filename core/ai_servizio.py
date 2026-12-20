@@ -29,7 +29,7 @@ from core.ai_guardrail_logic import componi_messaggi, pulisci_dati_personali, pu
 from core.ai_providers import TrasportoHTTP, env_con_file, leggi_fornitori, usa_chiavi_a_pagamento
 from core.ai_router import MotoreAI, NessunFornitore
 from core.ai_impostazioni import lore_del_server
-from core.ai_testi_logic import interruttore_di
+from core.ai_testi_logic import interruttore_di, testo_lore
 from core.i18n import t
 
 logger = logging.getLogger("iyokai.ai_servizio")
@@ -232,7 +232,12 @@ class ServizioAI:
             raise AINonDisponibile("troppe")
 
         testo = pulisci_dati_personali(r.testo)
-        lore = pulisci_dati_personali(await lore_del_server(r.guild_id, cfg)) if cfg else ""
+        if cfg is None:
+            lore = ""
+        elif r.libreria_comune:  # un testo per tutti i server: solo il tema pronto, mai le parole libere dell'admin (SC2-7)
+            lore = pulisci_dati_personali(testo_lore(cfg.lore_tema, None))
+        else:
+            lore = pulisci_dati_personali(await lore_del_server(r.guild_id, cfg))
         istruzioni_pulite = pulisci_dati_personali(r.istruzioni)
         istruzioni = istruzioni_pulite + (f"\n[lore] {lore}" if lore else "")
         # La traduzione contiene il testo della persona: resta nel server, mai nella libreria comune.
