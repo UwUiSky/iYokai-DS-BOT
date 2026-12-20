@@ -78,6 +78,20 @@ async def test_attendi_bot_pronto_non_solleva_prima_del_login_e_finisce_quando_e
     await bot.close()
 
 
+async def test_dopo_il_login_si_aspetta_l_evento_non_un_giro_a_vuoto():
+    """#150: dopo il login si aspetta l'evento READY di discord.py: chi aspetta si sveglia subito, non al giro dopo."""
+    from core.bot_ready import attendi_bot_pronto
+
+    bot = _bot_non_loggato()
+    await bot._async_setup_hook()  # login fatto, READY non ancora arrivato
+    attesa = asyncio.create_task(attendi_bot_pronto(bot, intervallo=30))
+    await asyncio.sleep(0.05)
+    assert not attesa.done()
+    bot._ready.set()
+    await asyncio.wait_for(attesa, timeout=1)  # con un controllo ogni 30 s qui si aspetterebbe 30 s
+    await bot.close()
+
+
 @pytest.mark.parametrize("classe", WORKER_CON_UN_SOLO_BOT, ids=lambda c: c.__name__)
 async def test_worker_avviato_prima_del_login_resta_vivo(classe):
     bot = _bot_non_loggato()

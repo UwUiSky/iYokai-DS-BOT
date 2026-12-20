@@ -48,3 +48,16 @@ def test_limiti_personalizzati_vengono_rispettati():
     assert limiter.allow(channel_id=1, now=0.0) is True
     assert limiter.allow(channel_id=1, now=0.1) is True
     assert limiter.allow(channel_id=1, now=0.2) is False
+
+
+def test_attesa_dice_quanto_manca_al_prossimo_posto():
+    """#150: chi aspetta la finestra dorme il tempo giusto, non controlla ogni quarto di secondo."""
+    limiter = MirrorRateLimiter(max_messages=2, window_seconds=5.0)
+    assert limiter.attesa(1, 0.0) == 0.0  # canale mai visto
+    assert limiter.allow(1, 0.0) and limiter.allow(1, 1.0)
+    assert limiter.attesa(1, 2.0) == 3.0  # il primo esce dalla finestra a 5.0
+    assert limiter.attesa(1, 5.0) == 0.0
+    assert limiter.allow(1, 5.0)
+    assert limiter.attesa(1, 5.5) == 0.5  # ora tocca al secondo (1.0 + 5.0)
+    assert limiter.attesa(2, 5.5) == 0.0  # un altro canale non aspetta
+

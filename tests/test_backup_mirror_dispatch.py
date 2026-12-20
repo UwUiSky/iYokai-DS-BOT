@@ -100,9 +100,6 @@ async def test_messaggio_in_dm_non_viene_inoltrato():
 
 @pytest.mark.asyncio
 async def test_sui_picchi_si_aspetta_e_si_invia_tutto_in_ordine(monkeypatch):
-    import core.backup_mirror_dispatch as modulo
-
-    monkeypatch.setattr(modulo, "PAUSA_RATE_LIMIT", 0.01)
     repo = _FakeMirrorRepo({10: "https://discord.com/api/webhooks/abc"})
     limiter = MirrorRateLimiter(max_messages=5, window_seconds=0.15)
     dispatcher = _DispatcherRegistraChiamate(mirror_repo=repo, rate_limiter=limiter)
@@ -115,6 +112,29 @@ async def test_sui_picchi_si_aspetta_e_si_invia_tutto_in_ordine(monkeypatch):
 
     assert all(risultati)
     assert [m.content for _, m in dispatcher.chiamate_send] == [str(i) for i in range(7)]
+
+
+@pytest.mark.asyncio
+async def test_sui_picchi_si_riparte_appena_la_finestra_si_libera():
+    """#150: si dorme fino al posto libero (un risveglio), non si controlla ogni 0,25 s (fino a 20 risvegli per finestra)."""
+    import time
+
+    repo = _FakeMirrorRepo({10: "https://discord.com/api/webhooks/abc"})
+    limiter = MirrorRateLimiter(max_messages=1, window_seconds=0.3)
+    dispatcher = _DispatcherRegistraChiamate(mirror_repo=repo, rate_limiter=limiter)
+    inviati = []
+    originale = dispatcher._send
+
+    async def _send(url, message):
+        inviati.append(time.monotonic())
+        return await originale(url, message)
+
+    dispatcher._send = _send
+    for i in range(2):
+        await dispatcher.handle_message(_FakeMessage(channel_id=10, content=str(i)))
+    await asyncio.wait_for(dispatcher.svuota(), timeout=2)
+    assert len(inviati) == 2
+    assert 0.29 <= inviati[1] - inviati[0] < 0.4  # con il giro di 0,25 s il secondo partiva a 0,5 s
 
 
 @pytest.mark.asyncio
@@ -161,9 +181,6 @@ async def test_coda_piena_scarta_i_nuovi(monkeypatch):
 @pytest.mark.asyncio
 async def test_coppia_scollegata_ferma_la_coda_del_canale(monkeypatch):
     """Dopo /admin-backup promuovi (mirror tolto) i messaggi in attesa non vanno più al vecchio backup."""
-    import core.backup_mirror_dispatch as modulo
-
-    monkeypatch.setattr(modulo, "PAUSA_RATE_LIMIT", 0.01)
     mappa = {10: "https://discord.com/api/webhooks/abc"}
     limiter = MirrorRateLimiter(max_messages=2, window_seconds=0.2)
     dispatcher = _DispatcherRegistraChiamate(mirror_repo=_FakeMirrorRepo(mappa), rate_limiter=limiter)
