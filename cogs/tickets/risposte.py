@@ -47,7 +47,7 @@ from core import ticket_ai_logic as ai_logica
 from core import ticket_ai_parole_logic as ai_parole
 from core import ticket_standard_logic as logica
 from core.ai_servizio import AINonDisponibile, RichiestaAI, servizio_ai
-from core.command_access import SETTING_ADMIN_ROLE, SETTING_MOD_ROLE
+from core.command_access import SETTING_MOD_ROLE
 from core.channel_router import TIPO_EVENTI
 from core.command_access import Livello, autocomplete_protetto
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
@@ -566,20 +566,11 @@ class RisposteStandardCog(CogConGruppi, commands.Cog):
             return []
         return testi
 
-    async def _ruolo_secondo_ai(self, channel, ticket) -> int | None:
-        """Moderatore o amministratore secondo la richiesta; None se l'AI non decide (si chiama il supporto)."""
-        testi = [t for t in await self._testi_utente(channel, ticket.user_id) if t]
-        if not testi:
-            return None
-        esito = ai_logica.leggi_ruolo(await self._chiedi_ai(RichiestaAI(
-            user_id=ticket.user_id, funzione="ticket_ruolo", tipo="giudizio",
-            testo="\n".join(testi)[: ai_logica.MAX_CARATTERI_RICHIESTA],
-            guild_id=ticket.guild_id, channel_id=channel.id, istruzioni=ai_logica.ISTRUZIONI_RUOLO,
-            messaggi_utenti=True, riusa=False, conta_utente=False,
-        )))
-        if esito is None:
-            return None
-        role_id = await db.get_guild_setting(ticket.guild_id, SETTING_ADMIN_ROLE if esito == "admin" else SETTING_MOD_ROLE)
+    async def _ruolo_mod_di_base(self, channel, ticket) -> int | None:
+        """Il ruolo dei moderatori di base; None se non è impostato o non esiste più (si chiama il supporto).
+        Il testo del ticket è dell'utente: non decide lui (né l'AI al posto suo) di chiamare gli amministratori (SC2-9).
+        L'admin si chiama solo con `ruolo_escalation` del pannello, scelto dallo staff."""
+        role_id = await db.get_guild_setting(ticket.guild_id, SETTING_MOD_ROLE)
         guild = getattr(channel, "guild", None)
         return int(role_id) if role_id and guild is not None and guild.get_role(int(role_id)) is not None else None
 
@@ -607,8 +598,8 @@ class RisposteStandardCog(CogConGruppi, commands.Cog):
         if scelto and (scelto == ticket.guild_id or (guild is not None and guild.get_role(scelto) is None)):
             scelto = None
         if not scelto:
-            # Nessun ruolo scelto dall'admin: l'AI dice se serve un moderatore o un amministratore.
-            scelto = await self._ruolo_secondo_ai(channel, ticket)
+            # Nessun ruolo scelto dall'admin: si chiamano i moderatori di base (mai l'amministratore per testo dell'utente).
+            scelto = await self._ruolo_mod_di_base(channel, ticket)
         ruoli = [scelto] if scelto else (await _support_role_ids(ticket.guild_id))[:MENZIONI_MASSIME]
         ruoli = [r for r in ruoli if r != ticket.guild_id]
         menzioni = " ".join(f"<@&{r}>" for r in ruoli)
