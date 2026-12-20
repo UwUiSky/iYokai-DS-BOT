@@ -111,3 +111,10 @@ all'ultima riga di `.claude/memoria/orchestratore.md`. Le decisioni sono in `rev
   torneo e AC_ELENCO_ULTIMO prima della build (owner); invio dell'elenco firmato al servizio (non collegato); lista di deploy #150.
 - Prossimo (facoltativo, dalla valutazione): pulizia ruff, funzioni più complesse (costruisci_vista, AutomodCog._controlla,
   _crea_ticket, _play_nel_canale), I/O bloccante in async, attese attive. Poi suite completa una volta prima del rilascio.
+
+## Giro 10 (20/12 sera) — bot 24/7 e AC completo
+| Scheda | Agente | Ramo / worktree / DB |
+|---|---|---|
+| `R10a_async_robustezza.md` (I/O bloccante in async, attese attive, avanzi) | ottimizzatore | `fix/async-robustezza` · `wt-r10a` · `iyokai_wr10a` |
+| `R10b_ac_elenco_al_servizio.md` (elenco firmato dal server al servizio, W4 attivo) | dev-web | `feat/ac-elenco-servizio` · `wt-r10b` · `iyokai_wr10b` |
+- Dopo: funzioni più complesse (facoltativo), poi la suite completa una volta prima del rilascio.
