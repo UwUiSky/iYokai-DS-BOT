@@ -4,10 +4,10 @@
 20/12/2026 · ramo `fix/async-robustezza` (copia `/home/user/wt-r10a`, db `iyokai_wr10a`) · scheda R10a
 
 ## In corso
-- Giro R10a (#150), previsione 4 voci: 1 I/O in thread (fatta), 2 attese attive (fatta), 3 variabili morte (fatta), 4 `raise … from`.
-- Prossimo passo: voce 4, `raise … from` in `core/voice_audio.py:48` e `core/web_panel_immagini.py:88`; poi `# noqa: F811` con motivo in `cogs/automod/automod.py:521-522`, `cogs/utility/autoresponder.py:374`.
+- Niente a metà. Giro R10a chiuso (4 voci su 4), ramo pubblicato, smoke da fare (orchestratore).
 
 ## Fatto
+- R10a voce 4: `raise … from` in voice_audio e web_panel_immagini; `# noqa: F811` con motivo in automod e autoresponder.
 - R10a voce 3: avanzi tolti; 2 erano bug (risultato torneo chiuso in gara, playlist da link sovrascritta detta «salvata»).
 - R10a voce 2: mirror dorme il tempo calcolato (`MirrorRateLimiter.attesa`); `attendi_bot_pronto` aspetta l'evento READY dopo il login.
 - R10a voce 1: I/O bloccante in thread (clip, ripiego AC, sessioni tornei, sandbox, add-local radio) + `tests/support/spia_thread.py`.
@@ -27,6 +27,7 @@
 - ruff ASYNC non vede `unlink` su un valore ritornato (es. `percorso(...).unlink()`): cercarli a mano.
 
 ## Aperto
+- `core/voice_audio.py:47`: dopo `proc.kill()` manca `await proc.wait()`.
 - `core/tornei_sessione_servizio.py:264`: unlink dei pezzi scaduti nel ciclo (fuori scheda R10a).
 - Misurare PERF-1…7 e trasformare in issue quelli confermati.
 - La configurazione della verifica viene letta a ogni ingresso (#133).

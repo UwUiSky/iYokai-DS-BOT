@@ -371,7 +371,7 @@ class AutoresponderCog(CogConGruppi, commands.Cog):
     ) -> None:
         if not await self._pronto(interaction):
             return
-        scelte = [(t, o) for t, o in (("ruolo", ruolo), ("canale", canale), ("utente", utente)) if o is not None]
+        scelte = [(t, o) for t, o in (("ruolo", ruolo), ("canale", canale), ("utente", utente)) if o is not None]  # noqa: F811 - `t` vive solo nella comprensione
         if not scelte:
             await interaction.response.send_message(await testo_per(interaction, "risposte_escludi_scegli"), ephemeral=True)
             return

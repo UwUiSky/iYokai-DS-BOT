@@ -45,7 +45,7 @@ async def _ffmpeg(args: list[str], ingresso: bytes, timeout: float = 60) -> byte
         fuori, errore = await asyncio.wait_for(proc.communicate(ingresso), timeout)
     except asyncio.TimeoutError:
         proc.kill()
-        raise ErroreAudio("ffmpeg troppo lento")
+        raise ErroreAudio("ffmpeg troppo lento") from None
     if proc.returncode != 0 or not fuori:
         raise ErroreAudio(errore.decode(errors="replace")[:200] or "ffmpeg fallito")
     return fuori

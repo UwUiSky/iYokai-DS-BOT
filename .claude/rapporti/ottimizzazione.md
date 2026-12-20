@@ -25,3 +25,4 @@ non ancora provato con i numeri.
 | 20/12 | `cogs/moderation/actions.py:1650` | `timeout_massa` costruiva un embed per membro mai usato (il riepilogo lo fa `_chiudi_massa`) | 1 `lingua_risposta` + 1 embed in più per membro (fino a `MAX_UTENTI_MASSA`) | tolto | risolto R10a |
 | 20/12 | `core/tornei_punteggi_servizio.py:184` | Bug: `salva_risultato` vuoto (risultato chiuso tra lettura e scrittura) ignorato, la dichiarazione sembrava riuscita | gara tra due richieste | `ac_risultato_gia_chiuso` | risolto R10a |
 | 20/12 | `cogs/music/playlist.py:218` | Bug piccolo: «era nuova?» perso, sovrascrivere una playlist da link diceva «salvata» | - | messaggio «aggiornata» come `/music-playlist salva` | risolto R10a |
+| 20/12 | `core/voice_audio.py:47` | Dopo `proc.kill()` per tempo scaduto manca `await proc.wait()`: il processo resta da raccogliere e il trasporto aperto | 1 per sintesi scaduta | `await proc.wait()` dopo il kill | aperto |

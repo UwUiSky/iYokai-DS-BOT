@@ -283,3 +283,21 @@ async def test_piccante_si_ferma_a_provocante_senza_bot_nsfw(repo, monkeypatch):
     bot.istanza = "nsfw"
     await voce.parla(bot, canale, "Ciao a tutti", "PUBLIC", guild_id=G)
     assert visti[-1] == ("piccante", "NSFW")
+
+
+async def test_ffmpeg_lento_si_ferma_senza_catena_di_eccezioni(monkeypatch):
+    """B904: il «troppo lento» non porta dietro il TimeoutError interno (from None). Processo vero, che non finisce mai da solo."""
+    import core.voice_audio as va
+
+    vero = asyncio.create_subprocess_exec
+
+    async def lento(*_args, **kwargs):
+        return await vero("sleep", "30", **kwargs)
+
+    monkeypatch.setattr(va.asyncio, "create_subprocess_exec", lento)
+    inizio = time.monotonic()
+    with pytest.raises(ErroreAudio) as e:
+        await va._ffmpeg([], b"", timeout=0.2)
+    assert time.monotonic() - inizio < 5
+    assert e.value.__cause__ is None and e.value.__suppress_context__
+
