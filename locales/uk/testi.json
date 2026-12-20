@@ -10072,5 +10072,6 @@
   "reg_inattivita_chiuso_per_inattivita": "Closed for inactivity (panel rule)",
   "reg_inattivita_eliminato_da_una_regola": "Deleted by an inactivity rule",
   "reg_inattivita_riserva_di_canali_spenta": "Channel pool turned off",
-  "reg_tickets_pannello_dei_ticket_eliminato": "Ticket panel deleted"
+  "reg_tickets_pannello_dei_ticket_eliminato": "Ticket panel deleted",
+  "backup_nota_ban_gerarchia": "Банів не застосовано: {n}. Учасник на сервері та є власником або має роль не нижчу за вашу найвищу роль чи роль бота"
 }

@@ -852,8 +852,15 @@ class Caricatore:
 
     async def _ban(self) -> None:
         """BKP-015: ban ricaricati uno alla volta, con il motivo (≤ 512)."""
+        me = self.guild.me
+        non_applicati = 0
         for dato in self.dati.get("ban", []):
             await self._passo("ban")
+            membro = self.guild.get_member(dato["user_id"])
+            if membro is not None and self._ban_vietato(membro, me):
+                self.r.saltati += 1  # un file importato non banna chi sta sopra (o pari a) chi carica o il bot
+                non_applicati += 1
+                continue
             try:
                 await self.guild.ban(
                     discord.Object(id=dato["user_id"]),
@@ -866,6 +873,16 @@ class Caricatore:
             except discord.HTTPException:
                 self.r.falliti += 1
             await self._pausa(1.0)
+        if non_applicati:
+            self._nota(TestoConChiave("backup_nota_ban_gerarchia", n=non_applicati))
+
+    def _ban_vietato(self, membro, me) -> bool:
+        """Il proprietario, chi ha il ruolo più alto pari o sopra il tetto di chi carica o sopra/pari al bot non si banna."""
+        if membro.id == getattr(self.guild, "owner_id", None):
+            return True
+        if self._sopra_il_tetto(membro.top_role):
+            return True
+        return me is not None and membro.top_role >= me.top_role
 
 
 # ---------------------------------------------------------------- immagini

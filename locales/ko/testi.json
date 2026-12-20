@@ -10072,5 +10072,6 @@
   "reg_inattivita_chiuso_per_inattivita": "Closed for inactivity (panel rule)",
   "reg_inattivita_eliminato_da_una_regola": "Deleted by an inactivity rule",
   "reg_inattivita_riserva_di_canali_spenta": "Channel pool turned off",
-  "reg_tickets_pannello_dei_ticket_eliminato": "Ticket panel deleted"
+  "reg_tickets_pannello_dei_ticket_eliminato": "Ticket panel deleted",
+  "backup_nota_ban_gerarchia": "밴 {n}건을 적용하지 않았습니다: 해당 사용자는 서버에 있으며 소유자이거나 당신 또는 봇의 최상위 역할 이상의 역할을 가지고 있습니다"
 }
