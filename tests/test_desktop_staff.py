@@ -60,7 +60,7 @@ async def repo(monkeypatch, clean_db):
 
 
 async def test_blocca_e_sblocca_con_il_permesso(repo):
-    m = _mondo()
+    m = _mondo(moderate=True)
     assert await ds.esegui(m.bot, ME, G, "blocca_canale", {"channel_id": CANALE}) == ds.OK
     chiamata = m.canale.set_permissions.await_args
     assert chiamata.args[0] == "tutti" and chiamata.kwargs["overwrite"].send_messages is False

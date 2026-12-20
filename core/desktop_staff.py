@@ -17,6 +17,7 @@ from datetime import timedelta
 
 import discord
 
+from core.command_access import Livello, ha_livello
 from core.repositories.desktop_repo import desktop_repo
 from core.repositories.moderation_repo import moderation_repo
 from core.motivi_salvati import motivo_registro
@@ -79,6 +80,8 @@ async def _blocca(guild, membro, dati, bloccare: bool) -> str:
         return CANALE_SCONOSCIUTO
     if not canale.permissions_for(membro).manage_channels:
         return NESSUN_PERMESSO
+    if not await ha_livello(guild, membro, Livello.MOD):  # come /mod-canali lock|unlock
+        return NESSUN_PERMESSO
     permessi = canale.overwrites_for(guild.default_role)
     permessi.send_messages = False if bloccare else None
     try:
@@ -95,7 +98,7 @@ async def _timeout(guild, membro, dati) -> str:
     motivo = str(dati.get("motivo", "")).strip()[:MAX_MOTIVO]
     if target_id is None or minuti is None or minuti > MAX_MINUTI_TIMEOUT:
         return DATI_NON_VALIDI
-    if not membro.guild_permissions.moderate_members and not membro.guild_permissions.administrator:
+    if not await ha_livello(guild, membro, Livello.MOD):  # come /mod-sanzioni timeout
         return NESSUN_PERMESSO
     bersaglio = await _membro(guild, target_id)
     if bersaglio is None:
