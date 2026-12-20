@@ -11,6 +11,8 @@
  *
  * Le callback girano a PASSIVE_LEVEL (con gli APC speciali bloccati): dentro il blocco a spin si copia
  * soltanto un record già pronto, senza chiamare altro.
+ * Dentro il blocco a spin (DISPATCH_LEVEL) si tocca solo memoria non paginata: il registro stesso e la sua
+ * pagina di appoggio. L'uscita dell'IOCTL (memoria paginata) si scrive dopo, fuori dal blocco.
  */
 #include "iyac.h"
 
@@ -33,6 +35,8 @@ typedef struct _IYAC_LOG {
     NTSTATUS ImageStatus;
     ULONGLONG Seen[IYAC_SEEN_SLOTS];     /* sotto Lock */
     IYAC_EVENT_RECORD Records[IYAC_EVENT_MAX];
+    FAST_MUTEX CollectLock;              /* una lettura alla volta usa la pagina di appoggio */
+    IYAC_EVENT_RECORD Page[IYAC_EVENT_PER_PAGE];   /* sotto CollectLock: copia fatta sotto Lock */
 } IYAC_LOG;
 
 static IYAC_LOG *g_Log;
@@ -258,6 +262,7 @@ IyacLogInit(VOID)
         return;     /* nessun registro: il servizio lo vede dai flag (IYAC_LOG_ACTIVE assente) */
     }
     KeInitializeSpinLock(&log->Lock);
+    ExInitializeFastMutex(&log->CollectLock);
     log->Flags = IYAC_LOG_ACTIVE;
     log->ProcessStatus = STATUS_NOT_SUPPORTED;
     log->ImageStatus = STATUS_NOT_SUPPORTED;
@@ -301,6 +306,8 @@ IyacLogShutdown(VOID)
 /*
  * Una pagina di eventi con numero d'ordine >= FromSeq, in ordine. Se FromSeq è nel tratto già
  * sovrascritto dell'anello si riparte dal più vecchio ancora presente: il servizio vede il salto nei Seq.
+ * Out può stare in memoria paginata (il buffer di lavoro dell'IOCTL): sotto il blocco a spin si copia solo
+ * nella pagina di appoggio non paginata del registro; Out si scrive dopo il rilascio (SC4-1).
  */
 _Use_decl_annotations_
 VOID
@@ -311,6 +318,7 @@ IyacLogCollect(ULONG FromSeq, IYAC_EVENT_OUT *Out)
     ULONG next;
     ULONG oldestRing;
     ULONG seq;
+    ULONG count = 0;
 
     /* Niente PAGED_CODE: la funzione prende lo spinlock del registro e resta in memoria non paginabile. */
 
@@ -325,22 +333,28 @@ IyacLogCollect(ULONG FromSeq, IYAC_EVENT_OUT *Out)
     Out->ImageStatus = log->ImageStatus;
     Out->UserImagesSkipped = (ULONG)InterlockedCompareExchange(&log->UserImagesSkipped, 0, 0);
 
+    ExAcquireFastMutex(&log->CollectLock);
     KeAcquireSpinLock(&log->Lock, &irql);
     next = log->NextSeq;
-    Out->NextSeq = next;
-    Out->Dropped = (next > IYAC_EVENT_MAX) ? next - IYAC_EVENT_MAX : 0;
     oldestRing = (next > IYAC_EVENT_MAX) ? next - IYAC_EVENT_RING : IYAC_EVENT_HEAD;
     seq = FromSeq;
-    while (seq < next && Out->Count < IYAC_EVENT_PER_PAGE) {
+    while (seq < next && count < IYAC_EVENT_PER_PAGE) {
         ULONG slot;
         if (seq >= IYAC_EVENT_HEAD && seq < oldestRing) {
             seq = oldestRing;           /* tratto sovrascritto: si salta */
             continue;
         }
         slot = (seq < IYAC_EVENT_HEAD) ? seq : IYAC_EVENT_HEAD + (seq - IYAC_EVENT_HEAD) % IYAC_EVENT_RING;
-        RtlCopyMemory(&Out->Records[Out->Count], &log->Records[slot], sizeof(IYAC_EVENT_RECORD));
-        Out->Count++;
+        RtlCopyMemory(&log->Page[count], &log->Records[slot], sizeof(IYAC_EVENT_RECORD));
+        count++;
         seq++;
     }
     KeReleaseSpinLock(&log->Lock, irql);
+
+    /* Fuori dal blocco a spin (APC_LEVEL al massimo): qui un errore di pagina su Out è lecito. */
+    Out->NextSeq = next;
+    Out->Dropped = (next > IYAC_EVENT_MAX) ? next - IYAC_EVENT_MAX : 0;
+    Out->Count = count;
+    RtlCopyMemory(Out->Records, log->Page, (SIZE_T)count * sizeof(IYAC_EVENT_RECORD));
+    ExReleaseFastMutex(&log->CollectLock);
 }

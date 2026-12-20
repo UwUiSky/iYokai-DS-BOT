@@ -29,6 +29,9 @@ PROVA_REGISTRO = r'''
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <signal.h>
+#include <unistd.h>
+#include <sys/mman.h>
 #include "iyac.h"
 
 /* ---- finti del kernel ---- */
@@ -37,13 +40,55 @@ static PCREATE_PROCESS_NOTIFY_ROUTINE_EX g_cbProc;
 static PLOAD_IMAGE_NOTIFY_ROUTINE_EX g_cbImg;
 static int g_rimossoProc, g_rimossoImg, g_liberati;
 static int g_moduliFinti = 3;
-PVOID ExAllocatePool2(ULONGLONG f, SIZE_T s, ULONG tag) { (void)f; (void)tag; return calloc(1, s); }
-void ExFreePoolWithTag(PVOID p, ULONG tag) { (void)tag; free(p); g_liberati++; }
+/*
+ * Modello dell'IRQL (come Driver Verifier, «IRQL checking»): a DISPATCH_LEVEL la memoria paginata può
+ * essere fuori. Le allocazioni POOL_FLAG_PAGED stanno in pagine proprie; finché un blocco a spin è preso
+ * sono senza accesso, e chi le tocca fa scattare SIGSEGV, che qui diventa «FALLITO» (sul PC vero: bugcheck 0xA).
+ */
+static KIRQL g_irql = PASSIVE_LEVEL;
+#define PAGINATE_MAX 16
+static struct { void *p; size_t n; } g_paginate[PAGINATE_MAX];
+static void paginate_protezione(int prot) { int k; for (k = 0; k < PAGINATE_MAX; k++) if (g_paginate[k].p) mprotect(g_paginate[k].p, g_paginate[k].n, prot); }
+static void segv(int sig) { static const char m[] = "FALLITO memoria paginata toccata a DISPATCH_LEVEL\n"; (void)sig; if (write(1, m, sizeof(m) - 1) < 0) {} _exit(3); }
+PVOID ExAllocatePool2(ULONGLONG f, SIZE_T s, ULONG tag)
+{
+    int k; size_t n; void *p;
+    (void)tag;
+    if (f != POOL_FLAG_PAGED) return calloc(1, s);
+    if (g_irql > APC_LEVEL) { puts("FALLITO pool paginato chiesto a DISPATCH_LEVEL"); exit(3); }
+    signal(SIGSEGV, segv);
+    n = (s + 4095) & ~(size_t)4095;
+    p = mmap(NULL, n, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    for (k = 0; k < PAGINATE_MAX; k++) if (!g_paginate[k].p) { g_paginate[k].p = p; g_paginate[k].n = n; return p; }
+    puts("FALLITO troppe allocazioni paginate nel finto"); exit(3);
+}
+void ExFreePoolWithTag(PVOID p, ULONG tag)
+{
+    int k; (void)tag; g_liberati++;
+    for (k = 0; k < PAGINATE_MAX; k++) if (g_paginate[k].p == p) { munmap(p, g_paginate[k].n); g_paginate[k].p = NULL; return; }
+    free(p);
+}
 void RtlZeroMemory(PVOID d, SIZE_T n) { memset(d, 0, n); }
 void RtlCopyMemory(PVOID d, const void *s, SIZE_T n) { memcpy(d, s, n); }
+KIRQL KeGetCurrentIrql(void) { return g_irql; }
 void KeInitializeSpinLock(KSPIN_LOCK *l) { *l = 0; }
-void KeAcquireSpinLock(KSPIN_LOCK *l, KIRQL *i) { if (*l) { puts("FALLITO blocco gia' preso"); exit(3); } *l = 1; *i = 0; }
-void KeReleaseSpinLock(KSPIN_LOCK *l, KIRQL i) { (void)i; *l = 0; }
+void KeAcquireSpinLock(KSPIN_LOCK *l, KIRQL *i)
+{
+    if (*l) { puts("FALLITO blocco gia' preso"); exit(3); }
+    if (g_irql > DISPATCH_LEVEL) { puts("FALLITO blocco a spin sopra DISPATCH_LEVEL"); exit(3); }
+    *l = 1; *i = g_irql; g_irql = DISPATCH_LEVEL;
+    paginate_protezione(PROT_NONE);
+}
+void KeReleaseSpinLock(KSPIN_LOCK *l, KIRQL i)
+{
+    if (!*l || g_irql != DISPATCH_LEVEL) { puts("FALLITO rilascio senza blocco"); exit(3); }
+    *l = 0; g_irql = i;
+    if (g_irql <= APC_LEVEL) paginate_protezione(PROT_READ | PROT_WRITE);
+}
+static int g_mutex;
+void ExInitializeFastMutex(FAST_MUTEX *m) { m->x = 0; }
+void ExAcquireFastMutex(FAST_MUTEX *m) { if (m->x || g_irql > APC_LEVEL) { puts("FALLITO mutex"); exit(3); } m->x = 1; g_mutex = g_irql; g_irql = APC_LEVEL; }
+void ExReleaseFastMutex(FAST_MUTEX *m) { if (!m->x || g_irql != APC_LEVEL) { puts("FALLITO rilascio mutex"); exit(3); } m->x = 0; g_irql = (KIRQL)g_mutex; }
 ULONGLONG KeQueryInterruptTime(void) { return g_tempo += 10000; }
 long InterlockedIncrement(volatile LONG *p) { return ++*p; }
 long InterlockedExchange(volatile LONG *p, LONG v) { LONG o = *p; *p = v; return o; }
@@ -212,6 +257,45 @@ def test_dopo_lo_scaricamento_le_callback_non_scrivono_piu_e_la_lettura_e_sicura
     IyacLogShutdown();                                   /* e scaricare due volte è innocuo */
     ''')
     assert out.strip().endswith("OK")
+
+
+def test_il_modello_dell_irql_ferma_chi_tocca_memoria_paginata_sotto_lo_spinlock():
+    """Il finto deve davvero accorgersene: se no il test di GET_EVENTS qui sotto non prova nulla."""
+    with pytest.raises(AssertionError, match="memoria paginata toccata a DISPATCH_LEVEL"):
+        _prova(r'''
+    KSPIN_LOCK l; KIRQL q; ULONG *p = ExAllocatePool2(POOL_FLAG_PAGED, 64, 0);
+    KeInitializeSpinLock(&l);
+    KeAcquireSpinLock(&l, &q);
+    p[0] = 1;
+    KeReleaseSpinLock(&l, q);
+    ''')
+
+
+def test_get_events_in_memoria_paginata_nessuna_scrittura_sotto_lo_spinlock():
+    """SC4-1: il buffer di lavoro dell'IOCTL è paginato. IyacLogCollect non lo tocca mai tenendo il blocco a spin."""
+    out = _prova(r'''
+    IYAC_EVENT_OUT *o = ExAllocatePool2(POOL_FLAG_PAGED, sizeof(IYAC_EVENT_OUT), 0);
+    ULONG i;
+    IyacLogInit();
+    for (i = 0; i < 20; i++) processo(1000 + i, 4, L"\\Device\\HarddiskVolume3\\Giochi\\gioco.exe");
+    IyacLogCollect(0, o);
+    CONTROLLA(KeGetCurrentIrql() == PASSIVE_LEVEL);
+    CONTROLLA(o->NextSeq == 23 && o->Count == IYAC_EVENT_PER_PAGE && o->Records[0].Seq == 0);
+    CONTROLLA(o->Flags == (IYAC_LOG_ACTIVE | IYAC_LOG_PROCESS_NOTIFY | IYAC_LOG_IMAGE_NOTIFY | IYAC_LOG_MODULES_DONE));
+    IyacLogCollect(8, o);
+    CONTROLLA(o->Count == IYAC_EVENT_PER_PAGE && o->Records[0].Seq == 8 && o->Records[0].Pid == 1005);
+    IyacLogCollect(20, o);
+    CONTROLLA(o->Count == 3 && o->Records[2].Seq == 22);
+    ExFreePoolWithTag(o, 0);
+    ''')
+    assert out.strip().endswith("OK")
+
+
+def test_nessuna_scrittura_dell_uscita_dentro_il_blocco_a_spin():
+    corpo = ct.corpo_funzione(REGISTRO, "IyacLogCollect")
+    dentro = corpo[corpo.index("KeAcquireSpinLock"):corpo.index("KeReleaseSpinLock")]
+    assert "Out->" not in dentro and "Out)" not in dentro
+    assert "ExAcquireFastMutex(&log->CollectLock)" in corpo
 
 
 def test_senza_memoria_il_driver_parte_senza_registro():
