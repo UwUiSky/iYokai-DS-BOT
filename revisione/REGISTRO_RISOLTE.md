@@ -155,6 +155,7 @@ Segnalazioni del revisore automatico iYokai Advisor Bot, con come sono state sis
 
 - #91 Pannello web (NF-20): ogni impostazione dei comandi anche dal sito. Come: WP1 (gruppi 7-14) e WP2 (caricamento sicuro comune delle immagini, immagine dei menu dei ruoli, `core/web_panel_immagini.py`). Commit 1e3db9db, 04622b73.
 - #157 Bloxlink e archivio esterno dei ticket (TKT-088, TKT-073). Come: TK1 (Bloxlink, archivio nel canale) e TK2 (Google Drive, `core/ticket_archivio_drive.py`, migrazione 1084). Commit 1e3db9db, 18d9ead8.
+- #180 (D176, giro L5): i motivi fissi del bot nel registro di Discord passano da `motivi_salvati.motivo_registro` (chiavi `reg_*`, it nei server italiani, en-US negli altri, tetto 512), circa 250 punti in cogs/ e core/; cricchetto `test_cricchetto_motivi_registro` senza voci KNOWN (34babcc8). Resta la prova su Discord (`L5-MOTIVI`).
 
 ## Parziali (issue ancora aperte, voci già fatte)
 
