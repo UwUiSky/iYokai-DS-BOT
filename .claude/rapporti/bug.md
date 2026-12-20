@@ -498,3 +498,11 @@
 - MEDIA conf. ai/boss.py:70, ai/dungeon.py:63 (+ ai_servizio.py:227) testi da libreria comune nati con la lore libera dell'admin del server che li genera → finiscono negli altri server. test_sc2_7.
 - BASSA plaus. ai_bozza_logic.py:78 corpo PR con `@nome` GitHub e immagini markdown della persona. BASSA plaus. tickets/risposte.py:567 injection sceglie il ruolo admin da chiamare.
 - Test che non provano: test_ai_servizio «vietata» non prova i lavori del server; test_ai_guardrail_logic senza link mascherati; nessun test di cache con caratteri invisibili.
+
+## SC1 · sicurezza 10 (#150): iniezioni tecniche (20/12/2026, main 93f6f1f4; prove in scratchpad sicurezza/sc1/prove/, rossi = difetto c'è)
+- ALTA conf. moderazione_traduci.py:140-142,155 (da :264) «Traduci» fa `re.fullmatch` di 2.734 modelli con `(.+?)` per segnaposto sul testo di un utente, nel ciclo del bot: «Segnaposto: , , , …» (113 car.) nelle risposte del ticket (tickets.py:598) o nell'appello (ban_appeal.py:147) = 4,9 s di bot fermo; 200 car. = minuti. Basta il clic di chi ha aperto il ticket con Discord in un'altra lingua. test_sc1_redos_traduci.py.
+- MEDIA conf. backup_struttura_logic.py:853-862 `_ban` dell'import JSON senza gerarchia: un admin basso banna un admin più alto (il tetto vale solo per i ruoli). test_sc1_ban_import.py.
+- BASSA conf. backup_struttura_logic.py:347 `in_csv` senza neutralizzare = + - @ (gli altri 6 CSV sì). test_sc1_csv_formula.py.
+- BASSA plaus. automod_innesco_logic.py:26 (lru 512), message_log_logic.py:73 (lru 256): re2 senza max_mem, ~1,8 MB per regex usata (re2_memoria.py).
+- BASSA plaus. sfide.py:71 `_chiusa = False` prima degli await: un secondo «Accetta» rigioca il duello.
+- A posto: i 142 B608 (costanti o liste bianche), LIKE, modelli e tag script, eval/shell owner, ffmpeg/sandbox, percorsi, SSRF safe_http/musica, XML (expat), soldi (scritture condizionate).

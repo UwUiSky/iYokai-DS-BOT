@@ -1,11 +1,8 @@
 # Memoria di cacciatore-bug
 
 ## Aggiornata
-20/12/2026 · SC3 sicurezza 10 (pannello, API Desktop/AC, client) su main 93f6f1f4: 5 confermati (prove in scratchpad sicurezza/sc3), 3 plausibili; righe in `rapporti/bug.md` sezione SC3.
-20/12/2026 · SC2 sicurezza 10 (#150, main 93f6f1f4): 7 confermati (prove scratchpad sicurezza/sc2/test_sc2_*.py, rapporto.md), 2 plausibili; righe in `rapporti/bug.md` sezione SC2.
-19/12/2026 · caccia AC7 feat/tpm-quote 445d9cad (TPM quote, EK, HWID D205-bis): 3 confermati (prove in scratchpad ac7), 5 plausibili; righe in `rapporti/bug.md` sezione AC7.
-14/12/2026 · cacce giro6 (tornei, Drive, voce; tests/test_caccia6_prove.py), AC server (caccia/ac-server b0036ee3) e AC PC (caccia/ac-pc 96df15a4): righe in `rapporti/bug.md`.
-Cacce 06/12 e 07/12 (pannello, utilità, economia, backup, musica, moderazione, ticket/log, Desktop): `rapporti/caccia_*.md`. Giri 16/10–01/11 (r7*, r8*, r9*, r10*, r12*): righe in `rapporti/bug.md`.
+20/12/2026 · campagna sicurezza 10 (#150, main 93f6f1f4): SC1 iniezioni (3 conf., 2 plaus.), SC2 AI/contenuti/permessi (7, 2), SC3 pannello/API/client (5, 3); prove in scratchpad sicurezza/sc1|sc2|sc3, righe in `rapporti/bug.md` sezioni SC1-SC3.
+19/12 AC7 (TPM quote, sezione AC7), 14/12 giro6/AC server/AC PC, 06-07/12 `rapporti/caccia_*.md`, giri 16/10–01/11: righe in `rapporti/bug.md`.
 
 ## In corso
 - Niente a metà.
@@ -37,6 +34,7 @@ Cacce 06/12 e 07/12 (pannello, utilità, economia, backup, musica, moderazione, 
 - Regex degli admin con timeout; modelli str.format senza spec/conversioni. Ogni `on_message` con `guild is None` vede lo STESSO DM.
 - OAuth nuovo nel pannello: controllare che l'host sia in HOST_MODULI_ESTERNI (web_panel_logic). Ogni nuova regola d'iscrizione: provarla su TUTTE le vie (comando, pannello, codice del Desktop `entra_con_codice`). Tabelle «esenzione» (ammissioni): chi le toglie al ritiro.
 - Web: CSP `form-action` vale anche sul 302 dopo un POST (OAuth verso Twitch/Patreon). `request.content.read(n)` dà solo ciò che è arrivato: serve `read()`. Il pannello parte PRIMA di `bot.start`: niente decisioni distruttive su `bot.guilds`/`get_member`. `no-referrer` → `Origin: null`; `del_cookie` senza `secure=` non cancella `__Host-`; aiohttp ≥3.12 multipart limita ogni parte; `isdigit()` accetta «²»; dietro proxy tutti hanno lo stesso IP.
+- Iniezioni: regex `re` costruite dal catalogo (`(.+?)` per segnaposto) su testo d'utente = ReDoS O(n^k) (Traduci). Bandit B608 qui sono tutti liste bianche: guardare invece chi chiama `re`, i CSV (formule) e i passi dell'import che saltano il tetto (ban). re2 senza max_mem = 8 MiB per regex in cache.
 - Sicurezza web: `json.loads` profondo = RecursionError (non ValueError); `hmac.compare_digest(str,str)` non ASCII = TypeError; `.encode()` di intestazioni aiohttp (surrogateescape) = UnicodeEncodeError. Azioni «gemelle» Desktop/pannello: confrontare con il Livello del GRUPPO del comando, non solo col permesso del canale.
 - Filtri di parole: NFKD non basta; App utente fuori server = DM. Ambiente: DB condiviso tra worktree; permessi veri con `discord.Guild/Member(data=..., state=ConnectionState(...))`.
 - Musica: wavelink `loop_all` ricarica dallo STORICO; `normalizza_per_filtro` solo ASCII. Comandi «gemelli» (bottoni del canale richieste, nonstop) saltano il gate DJ: confrontare con D102. Indice letto prima di `defer()` = brano sbagliato. Lavalink riavviato: wavelink svuota `node._players` e nessuno scollega. Script di prova fuori da tests: copiare le variabili d'ambiente di `tests/conftest.py` righe 20-36.
@@ -48,6 +46,7 @@ Cacce 06/12 e 07/12 (pannello, utilità, economia, backup, musica, moderazione, 
 - Desktop: Python `/home/user/wt-clip-desktop/.venv/bin/python`, `QT_QPA_PLATFORM=offscreen`; finti in `tests/support/tornei_finto.py`, `tests/test_desktop_gui_aggiornamento.py`. Guardare: osservatori dei moduli chiamati nel filo grafico, consenso legato al torneo (cambio torneo), `_salva` da più fili, stato unico tra canali, `http.client.HTTPException` non è OSError.
 
 ## Aperto
+- SC1 20/12: ReDoS Traduci (alta), ban dell'import senza gerarchia, CSV backup senza neutralizzare; plaus. re2 senza max_mem, duello doppio: aspettano fix.
 - SC3 20/12: staff Desktop senza Livello.MOD, sessione-reg/stato 500, JSON annidato 500, compare_digest/encode non ASCII 500, Kick «mio» senza prova: aspettano fix.
 - SC2 20/12: 7 confermati (cache AI tra server, link mascherati AI, moderazione AI saltata, DM senza tetto, app senza privacy, bottone embed tag, lore in libreria comune) aspettano issue e fix. Non coperti: ID altrui in backup/playlist/casi, nomi in canali/thread fuori dai ticket.
 - caccia 19/12 AC7: OID enorme fa cadere il punteggio, AIK non legata all'EK, falsi positivi D205-bis (dischi esterni/fantasma, Discord prima di InstallDate, chiave Cryptography, driver senza file): aspettano fix.
