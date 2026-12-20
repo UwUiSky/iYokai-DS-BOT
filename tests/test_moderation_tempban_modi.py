@@ -95,6 +95,7 @@ class Scena:
         self.server = fake_guild(ID_SERVER, owner_id=1)
         self.server.me.top_role = fake_role(role_id=3, position=50)
         self.server.me.id = 999
+        self.server.fetch_ban = AsyncMock(return_value=MagicMock(reason="Spam ripetuto"))  # il ban messo da /tempban
         self.canale_invito = fake_text_channel(5001, "regole")
         self.server.system_channel = self.canale_invito
         self.server.rules_channel = None
@@ -205,6 +206,7 @@ async def test_scadenza_rientro_sbanna_e_al_rientro_ridona_i_ruoli():
     cog.bot.get_guild.return_value = scena.server
     cog.bot.user.id = 999
     scena.server.unban = AsyncMock()
+    scena.server.fetch_ban = AsyncMock(return_value=MagicMock(reason=caso.reason))  # il ban di adesso è il suo
 
     await cog.handle_tempban_expire(
         ID_SERVER, ID_BERSAGLIO, {"case_number": caso.case_number, "modo": MODO_RIENTRO}

@@ -146,3 +146,71 @@ def test_motivo_ban_riconoscibile():
     m = sync.motivo_ban(A, "S" * 600)
     assert len(m) == 512 and sync.ban_nato_dalla_sincronia(m, A) and not sync.ban_nato_dalla_sincronia(m, B)
     assert not sync.ban_nato_dalla_sincronia(None, A)
+
+
+# ---------------------------------------------------------------------------
+# SC5-5: tempban e sban fatto a mano
+# ---------------------------------------------------------------------------
+from datetime import datetime, timedelta, timezone  # noqa: E402
+from unittest.mock import MagicMock  # noqa: E402
+
+import cogs.moderation.actions as actions  # noqa: E402
+import cogs.moderation.ban_appeal as ban_appeal_module  # noqa: E402
+from core.repositories.moderation_repo import moderation_repo  # noqa: E402
+from core.scheduler import scheduler  # noqa: E402
+from tests.support.discord_fakes import fake_member  # noqa: E402
+from tests.test_moderation_appelli import G, UTENTE, amb  # noqa: E402,F401
+
+
+async def _tempban_con_scadenza(motivo="1 giorno"):
+    caso = await moderation_repo.create_case(guild_id=G, user_id=UTENTE, moderator_id=1, action_type="tempban", reason=motivo)
+    numero = getattr(caso, "case_number", caso)
+    await scheduler.schedule(G, UTENTE, actions.SCHEDULED_TEMPBAN_EXPIRE, datetime.now(timezone.utc) + timedelta(days=1),
+                             {"case_number": numero, "modo": actions.MODO_FUORI})
+    return numero
+
+
+def _cog(bot, monkeypatch):
+    sbanna = AsyncMock()
+    monkeypatch.setattr(actions.bot_roles, "sbanna", sbanna)
+    monkeypatch.setattr(actions, "post_to_mod_log", AsyncMock())
+    cog = actions.ModerationActionsCog.__new__(actions.ModerationActionsCog)
+    cog.bot = bot
+    bot.user.id = 999
+    return cog, sbanna
+
+
+async def test_sban_manuale_cancella_la_scadenza_del_tempban(amb, monkeypatch):
+    server, _, bot = amb
+    await _tempban_con_scadenza()
+    server.fetch_ban = AsyncMock(side_effect=discord.NotFound(MagicMock(status=404), "no"))
+    await ban_appeal_module.chiudi_casi_dopo_sban(server, fake_member(UTENTE), 999)
+    assert await scheduler.list_pending_for_user(UTENTE, actions.SCHEDULED_TEMPBAN_EXPIRE, 10) == []
+
+
+async def test_scadenza_non_sbanna_se_il_caso_e_chiuso(amb, monkeypatch):
+    server, _, bot = amb
+    numero = await _tempban_con_scadenza()
+    await moderation_repo.revoke_case(G, numero, revoked_by=1)
+    cog, sbanna = _cog(bot, monkeypatch)
+    server.fetch_ban = AsyncMock(return_value=SimpleNamespace(reason="1 giorno", user=None))
+    await cog.handle_tempban_expire(G, UTENTE, {"case_number": numero, "modo": actions.MODO_FUORI})
+    assert not sbanna.await_count
+
+
+async def test_scadenza_non_sbanna_un_ban_di_un_altro_motivo(amb, monkeypatch):
+    server, _, bot = amb
+    numero = await _tempban_con_scadenza()
+    cog, sbanna = _cog(bot, monkeypatch)
+    server.fetch_ban = AsyncMock(return_value=SimpleNamespace(reason="Ban permanente a mano", user=None))
+    await cog.handle_tempban_expire(G, UTENTE, {"case_number": numero, "modo": actions.MODO_FUORI})
+    assert not sbanna.await_count
+
+
+async def test_scadenza_sbanna_il_ban_del_tempban(amb, monkeypatch):
+    server, _, bot = amb
+    numero = await _tempban_con_scadenza()
+    cog, sbanna = _cog(bot, monkeypatch)
+    server.fetch_ban = AsyncMock(return_value=SimpleNamespace(reason="1 giorno", user=None))
+    await cog.handle_tempban_expire(G, UTENTE, {"case_number": numero, "modo": actions.MODO_FUORI})
+    assert sbanna.await_count == 1

@@ -113,6 +113,11 @@ logger = logging.getLogger("iyokai.moderation.actions")
 TEMPBAN_ACTION_TYPE = "tempban"
 SCHEDULED_TEMPBAN_EXPIRE = "moderation_tempban_expire"
 
+
+def ban_del_caso(motivo_del_ban: str | None, motivo_del_caso: str | None) -> bool:
+    """Il ban che c'è adesso è quello messo dal caso del tempban: stesso motivo (Discord lo taglia a 512)."""
+    return (motivo_del_ban or "")[:512] == (motivo_del_caso or "")[:512]
+
 # Timeout nativo di Discord: massimo 28 giorni, oltre l'API rifiuta
 # la richiesta. Lo controlliamo PRIMA di chiamare Discord per dare
 # un messaggio chiaro invece di un errore HTTP criptico.
@@ -845,6 +850,20 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
                 # Uscito durante l'isolamento: al rientro riprende i ruoli.
                 await moderation_repo.mark_tempban_state_expired(guild_id, user_id)
         else:
+            # SC5-5: si sbanna solo se il caso del tempban è ancora attivo e il ban di adesso è il suo.
+            if caso_job is not None:
+                caso = await moderation_repo.get_case(guild_id, caso_job)
+                if caso is None or not caso.active:
+                    logger.info("Scadenza ignorata per user_id=%s: il caso del tempban è chiuso.", user_id)
+                    return
+                try:
+                    ban_attuale = await guild.fetch_ban(discord.Object(id=user_id))
+                except discord.NotFound:
+                    ban_attuale = None
+                if ban_attuale is not None and not ban_del_caso(ban_attuale.reason, caso.reason):
+                    logger.info("Scadenza ignorata per user_id=%s: il ban di adesso non è quello del tempban.", user_id)
+                    await moderation_repo.revoke_case(guild_id, caso_job, revoked_by=self.bot.user.id)
+                    return
             try:
                 await bot_roles.sbanna(
                     guild, discord.Object(id=user_id), reason=await motivo_registro(guild, "reg_actions_tempban_scaduto_automaticamente")
