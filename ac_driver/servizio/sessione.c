@@ -110,9 +110,16 @@ BOOL IyacDomandaComando(const char *arg, size_t len, IYAC_JSON *out)
     }
     CopyMemory(sfida, arg + i + 1, IYAC_NONCE_HEX_CHARS);
     sfida[IYAC_NONCE_HEX_CHARS] = '\0';
-    if (IYAC_BUILD_TORNEO == 0ull || torneo != IYAC_BUILD_TORNEO || !IyacVarianteCalcola(impronta)) {
+    /* Due controlli separati: IYAC_BUILD_TORNEO è una costante di costruzione (in sviluppo vale 0). */
+    if (IYAC_BUILD_TORNEO == 0ull) {
         IyacJsonRaw(out, "{\"domanda\":\"errore\",\"codice\":");
-        IyacJsonUInt(out, IYAC_BUILD_TORNEO == 0ull ? IYAC_ERR_BUILD_SENZA_SEGRETO : IYAC_ERR_TORNEO_DIVERSO);
+        IyacJsonUInt(out, IYAC_ERR_BUILD_SENZA_SEGRETO);
+        IyacJsonRaw(out, "}");
+        return TRUE;
+    }
+    if (torneo != IYAC_BUILD_TORNEO || !IyacVarianteCalcola(impronta)) {
+        IyacJsonRaw(out, "{\"domanda\":\"errore\",\"codice\":");
+        IyacJsonUInt(out, IYAC_ERR_TORNEO_DIVERSO);
         IyacJsonRaw(out, "}");
         return TRUE;
     }

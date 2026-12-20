@@ -201,6 +201,10 @@ static DWORD IyacAvviaConto(DWORD secondi, BOOL forzato)
         return GetLastError();
     }
     /* bForceAppsClosed: FALSE di norma (i programmi possono chiedere di salvare); TRUE solo nel riavvio forzato di T-5. */
+    /* C28159 chiede di evitare il riavvio: qui è voluto (D197, l'AC deve partire con Windows), annullabile con shutdown /a. */
+#ifdef _MSC_VER
+#pragma warning(suppress: 28159)
+#endif
     if (!InitiateSystemShutdownExW(NULL, forzato ? messaggioForzato : messaggio, secondi, forzato, TRUE,
                                    SHTDN_REASON_MAJOR_APPLICATION | SHTDN_REASON_MINOR_INSTALLATION |
                                    SHTDN_REASON_FLAG_PLANNED)) {

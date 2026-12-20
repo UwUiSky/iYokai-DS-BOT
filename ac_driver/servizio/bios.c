@@ -83,6 +83,7 @@ void IyacBiosScrivi(IYAC_JSON *j, const char **segnali, int *n, int max)
 {
     UINT32 lunghezza = 0;
     BYTE *log = IyacBiosLog(&lunghezza);
+    const BOOL logLetto = (log != NULL);   /* il puntatore si libera prima di scrivere il rapporto */
     BYTE *eventi = NULL;
     BYTE digest[32];
     IYAC_TCG_PCR0 pcr0;
@@ -99,6 +100,7 @@ void IyacBiosScrivi(IYAC_JSON *j, const char **segnali, int *n, int max)
         }
         if (eventi != NULL) HeapFree(GetProcessHeap(), 0, eventi);
         HeapFree(GetProcessHeap(), 0, log);
+        log = NULL;
         if (!pcr0.letto && *n < max) segnali[(*n)++] = "bios_log_tcg_non_valido";
     }
     if (size > 8 && size <= 8u * 1024u * 1024u) {
@@ -112,7 +114,7 @@ void IyacBiosScrivi(IYAC_JSON *j, const char **segnali, int *n, int max)
 
     IyacJsonKey(j, "bios_impronta");
     IyacJsonRaw(j, "{");
-    IyacJsonKey(j, "log_tcg_letto"); IyacJsonBool(j, log != NULL);
+    IyacJsonKey(j, "log_tcg_letto"); IyacJsonBool(j, logLetto);
     IyacJsonKey(j, "log_tcg_valido"); IyacJsonBool(j, pcr0.letto);
     IyacJsonKey(j, "algoritmo"); if (pcr0.letto) IyacJsonUInt(j, pcr0.algoritmo); else IyacJsonNull(j);
     IyacJsonKey(j, "eventi_pcr0"); IyacJsonUInt(j, pcr0.eventi);

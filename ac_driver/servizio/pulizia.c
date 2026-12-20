@@ -245,7 +245,7 @@ static void IyacPulFile(IYAC_PUL *p, const WCHAR *path, const WIN32_FIND_DATAW *
         inUso = TRUE;
         h = IyacPulApri(path, TRUE);
     }
-    if (h == INVALID_HANDLE_VALUE) return;
+    if (h == INVALID_HANDLE_VALUE || h == NULL) return;
     if (!GetFileSizeEx(h, &dim) || dim.QuadPart < 0x40 || (ULONGLONG)dim.QuadPart > IYAC_PULIZIA_FILE_MAX_BYTES) { CloseHandle(h); return; }
     pe = IyacPulPeH(h);
     /* Impronta solo dove serve: PE con l'avviso, o PE col nome dei nostri file (le build vecchie senza avviso). */
@@ -271,7 +271,7 @@ static void IyacPulDisco(IYAC_PUL *p, const WCHAR *radice)
     WCHAR cerca[IYAC_PUL_PERCORSO_MAX + 4], pieno[IYAC_PUL_PERCORSO_MAX];
     WIN32_FIND_DATAW fd;
 
-    pila = (WCHAR **)HeapAlloc(GetProcessHeap(), 0, capPila * sizeof(WCHAR *));
+    pila = (WCHAR **)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, capPila * sizeof(WCHAR *));
     if (pila == NULL) return;
     pila[nPila] = (WCHAR *)HeapAlloc(GetProcessHeap(), 0, (wcslen(radice) + 1) * sizeof(WCHAR));
     if (pila[nPila] == NULL) { HeapFree(GetProcessHeap(), 0, pila); return; }
@@ -302,7 +302,7 @@ static void IyacPulDisco(IYAC_PUL *p, const WCHAR *radice)
                 if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
                     size_t lp = wcslen(pieno) + 1;
                     if (nPila >= capPila) {
-                        WCHAR **piu = (WCHAR **)HeapReAlloc(GetProcessHeap(), 0, pila, capPila * 2u * sizeof(WCHAR *));
+                        WCHAR **piu = (WCHAR **)HeapReAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, pila, capPila * 2u * sizeof(WCHAR *));
                         if (piu == NULL) continue;
                         pila = piu;
                         capPila *= 2u;

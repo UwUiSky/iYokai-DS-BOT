@@ -247,20 +247,23 @@ static void IyacSmmMisuraBuchi(void)
 
 static void IyacSmmControllaUefi(void)
 {
-    IYAC_UEFI u;
+    IYAC_UEFI *u = (IYAC_UEFI *)HeapAlloc(GetProcessHeap(), 0, sizeof(IYAC_UEFI));   /* 16 KB: sul heap, non sulla pila */
 
-    IyacUefiLeggi(&u);
-    IyacUefiLibera(&u);
-    if (!u.letto) return;
-    if (!g_smm.uefiLetto) {
-        g_smm.uefiLetto = TRUE;
-        g_smm.uefiPrimiN = u.nHash;
-        CopyMemory(g_smm.uefiPrimi, u.hash, sizeof(ULONGLONG) * u.nHash);
-    } else if (u.firma != g_smm.uefiFirma) {
-        g_smm.uefiCambi++;
+    if (u == NULL) return;
+    IyacUefiLeggi(u);
+    IyacUefiLibera(u);
+    if (u->letto) {
+        if (!g_smm.uefiLetto) {
+            g_smm.uefiLetto = TRUE;
+            g_smm.uefiPrimiN = u->nHash;
+            CopyMemory(g_smm.uefiPrimi, u->hash, sizeof(ULONGLONG) * u->nHash);
+        } else if (u->firma != g_smm.uefiFirma) {
+            g_smm.uefiCambi++;
+        }
+        g_smm.uefiFirma = u->firma;
+        g_smm.uefiTotale = u->totale;
     }
-    g_smm.uefiFirma = u.firma;
-    g_smm.uefiTotale = u.totale;
+    HeapFree(GetProcessHeap(), 0, u);
 }
 
 static DWORD WINAPI IyacSmmFilo(LPVOID parametro)
@@ -389,7 +392,7 @@ static void IyacDeviceGuard(IYAC_DG *dg)
     query = SysAllocString(L"SELECT * FROM Win32_DeviceGuard");
     if (ns == NULL || lingua == NULL || query == NULL) goto fine;
     if (FAILED(IWbemLocator_ConnectServer(loc, ns, NULL, NULL, NULL, 0, NULL, NULL, &svc))) goto fine;
-    CoSetProxyBlanket((IUnknown *)svc, RPC_C_AUTHN_WINNT, RPC_C_AUTHZ_NONE, NULL, RPC_C_AUTHN_LEVEL_CALL, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE);
+    if (FAILED(CoSetProxyBlanket((IUnknown *)svc, RPC_C_AUTHN_WINNT, RPC_C_AUTHZ_NONE, NULL, RPC_C_AUTHN_LEVEL_CALL, RPC_C_IMP_LEVEL_IMPERSONATE, NULL, EOAC_NONE))) goto fine;
     if (FAILED(IWbemServices_ExecQuery(svc, lingua, query, WBEM_FLAG_FORWARD_ONLY | WBEM_FLAG_RETURN_IMMEDIATELY, NULL, &en))) goto fine;
     if (FAILED(IEnumWbemClassObject_Next(en, 10000, 1, &obj, &ret)) || ret == 0 || obj == NULL) goto fine;
 
@@ -546,11 +549,22 @@ static void IyacScriviPrivilegiati(IYAC_JSON *j, const char **segnali, int *n, i
 
 static void IyacScriviUefi(IYAC_JSON *j, const char **segnali, int *n, int max)
 {
-    IYAC_UEFI u;
+    IYAC_UEFI *pu = (IYAC_UEFI *)HeapAlloc(GetProcessHeap(), 0, sizeof(IYAC_UEFI));   /* 16 KB ciascuno: sul heap */
+    ULONGLONG *primi = (ULONGLONG *)HeapAlloc(GetProcessHeap(), 0, sizeof(ULONGLONG) * IYAC_UEFI_HASH_MAX);
     ULONG off = 0, scritte = 0, nuove = 0, k;
     ULONG cambi, primiN;
-    ULONGLONG primi[IYAC_UEFI_HASH_MAX];
     BOOL primoLetto;
+
+    if (pu == NULL || primi == NULL) {
+        if (pu != NULL) HeapFree(GetProcessHeap(), 0, pu);
+        if (primi != NULL) HeapFree(GetProcessHeap(), 0, primi);
+        IyacJsonKey(j, "uefi");
+        IyacJsonRaw(j, "{");
+        IyacJsonKey(j, "letto"); IyacJsonBool(j, FALSE);
+        IyacJsonRaw(j, "}");
+        IyacSmmSegnale(segnali, n, max, "variabili_uefi_non_lette");
+        return;
+    }
 
     EnterCriticalSection(&g_smm.lock);
     cambi = g_smm.uefiCambi;
@@ -559,27 +573,30 @@ static void IyacScriviUefi(IYAC_JSON *j, const char **segnali, int *n, int max)
     CopyMemory(primi, g_smm.uefiPrimi, sizeof(ULONGLONG) * primiN);
     LeaveCriticalSection(&g_smm.lock);
 
-    IyacUefiLeggi(&u);
+    IyacUefiLeggi(pu);
     IyacJsonKey(j, "uefi");
     IyacJsonRaw(j, "{");
-    IyacJsonKey(j, "letto"); IyacJsonBool(j, u.letto);
-    if (!u.letto) {
+    IyacJsonKey(j, "letto"); IyacJsonBool(j, pu->letto);
+    if (!pu->letto) {
         IyacJsonRaw(j, "}");
         IyacSmmSegnale(segnali, n, max, "variabili_uefi_non_lette");
+        IyacUefiLibera(pu);
+        HeapFree(GetProcessHeap(), 0, pu);
+        HeapFree(GetProcessHeap(), 0, primi);
         return;
     }
-    IyacJsonKey(j, "totale"); IyacJsonUInt(j, u.totale);
+    IyacJsonKey(j, "totale"); IyacJsonUInt(j, pu->totale);
     IyacJsonKey(j, "cambi_nella_sessione"); IyacJsonUInt(j, cambi);
     IyacJsonKey(j, "variabili");
     IyacJsonRaw(j, "[");
-    while (off + sizeof(ULONG) + sizeof(GUID) <= u.bufferLen && scritte < IYAC_UEFI_ELENCO_MAX) {
-        IYAC_VAR_NAME *v = (IYAC_VAR_NAME *)(u.buffer + off);
-        size_t maxBytes = (v->NextEntryOffset != 0 ? v->NextEntryOffset : u.bufferLen - off);
+    while (off + sizeof(ULONG) + sizeof(GUID) <= pu->bufferLen && scritte < IYAC_UEFI_ELENCO_MAX) {
+        IYAC_VAR_NAME *v = (IYAC_VAR_NAME *)(pu->buffer + off);
+        size_t maxBytes = (v->NextEntryOffset != 0 ? v->NextEntryOffset : pu->bufferLen - off);
         WCHAR guid[40];
         ULONGLONG h;
         BOOL nuova = TRUE;
 
-        if (maxBytes < sizeof(ULONG) + sizeof(GUID) || off + maxBytes > u.bufferLen) break;
+        if (maxBytes < sizeof(ULONG) + sizeof(GUID) || off + maxBytes > pu->bufferLen) break;
         maxBytes -= sizeof(ULONG) + sizeof(GUID);
         if (maxBytes > 2048) maxBytes = 2048;
         if (StringFromGUID2(&v->VendorGuid, guid, 40) == 0) guid[0] = L'\0';
@@ -600,9 +617,11 @@ static void IyacScriviUefi(IYAC_JSON *j, const char **segnali, int *n, int max)
     }
     IyacJsonRaw(j, "]");
     IyacJsonKey(j, "nuove_dopo_l_avvio"); IyacJsonUInt(j, nuove);
-    IyacJsonKey(j, "troncato"); IyacJsonBool(j, u.totale > scritte);
+    IyacJsonKey(j, "troncato"); IyacJsonBool(j, pu->totale > scritte);
     IyacJsonRaw(j, "}");
-    IyacUefiLibera(&u);
+    IyacUefiLibera(pu);
+    HeapFree(GetProcessHeap(), 0, pu);
+    HeapFree(GetProcessHeap(), 0, primi);
     if (cambi != 0) IyacSmmSegnale(segnali, n, max, "variabili_uefi_cambiate_in_sessione");
 }
 
