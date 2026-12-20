@@ -13,6 +13,7 @@ from core import moderazione_traduci as mt
 
 
 def test_traduci_testo_ostile_non_blocca():
+    mt.riconosci("x", "it")  # l'indice dei modelli si costruisce una volta sola: non e' il confronto
     for testo in (
         "Segnaposto: " + (", , , , , , , " * 20)[:100] + "§",
         ("a" * 10_000),
@@ -159,3 +160,36 @@ def test_nessun_re2_compile_fuori_dal_punto_unico():
             if re.search(r"\bre2\.compile\(", f.read_text(encoding="utf-8")):
                 fuori.append(str(f.relative_to(radice)))
     assert not fuori, f"re2.compile senza tetto di memoria in: {fuori}"
+
+
+# ---------------------------------------------------------------- SC1-5: doppio «Accetta» nelle sfide
+@pytest.mark.asyncio
+async def test_doppio_accetta_sposta_la_posta_una_volta_sola(monkeypatch):
+    import cogs.fun.sfide as modulo
+    from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member
+
+    chiamate = []
+
+    async def regola(*args):
+        chiamate.append(args)
+        await asyncio.sleep(0.05)
+        return SimpleNamespace(esito=modulo.EsitoPosta.FATTO, importo=30)
+
+    async def lento(*args, **kwargs):
+        await asyncio.sleep(0.3)  # dopo la posta: la finestra in cui il secondo clic passava
+        return "testo"
+
+    monkeypatch.setattr(modulo, "duelli_repo", SimpleNamespace(regola=regola))
+    monkeypatch.setattr(modulo, "testo_per", lento)
+    a, b = fake_member(1), fake_member(2)
+    view = modulo.DuelloView(100, a, b, 30, "coin")
+    primo = fake_interaction(guild=fake_guild(100), user=b)
+    secondo = fake_interaction(guild=fake_guild(100), user=b)
+    for i in (primo, secondo):
+        i.response.edit_message = AsyncMock()
+    t1 = asyncio.create_task(view.accetta.callback(primo))
+    await asyncio.sleep(0.15)
+    t2 = asyncio.create_task(view.accetta.callback(secondo))
+    await asyncio.gather(t1, t2)
+    assert len(chiamate) == 1
+    assert secondo.response.send_message.await_args.kwargs["ephemeral"] is True

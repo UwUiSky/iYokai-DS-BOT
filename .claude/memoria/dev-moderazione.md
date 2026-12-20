@@ -1,5 +1,6 @@
 # Memoria dev-moderazione
 ## Aggiornata
+2026-12-20, giro SCF3 (ramo fix/sicurezza-iniezioni, wt /home/user/wt-sc-inj, DB iyokai_wsic1; nessuna migrazione; #150): 5 voci su 5 fatte, smoke da fare.
 2026-12-07, giro BAN1 (ramo feat/ban-secondi-account, wt /home/user/wt-ban, DB iyokai_wban, migr. 1010-1014; #182). Voci 1-5 fatte (giro BAN1 finito).
 2026-12-06, giro MOD1 (ramo fix/moderazione-caccia, wt /home/user/wt-mod-caccia, DB iyokai_wmod; nessuna migrazione): correzioni della caccia ai bug. Smoke da fare.
 (prima) 2026-11-23, r3mod (migr. 0930, restano 0931-0939) e r1rete (0820).
@@ -8,6 +9,7 @@
 BAN1 finito (5 voci su 5): ban_vita, account_segnali, secondi_account, nome_caso, avvisi_giocatore+ban_rete (migr. 1010-1013 usate, 1014 libera). Smoke da fare. Dopo il merge: test_moderation_ban_vita, test_security_segnali_account, test_security_secondi_account, test_privacy_nome_di_caso, test_security_ban_rete_avvisi, test_backup_dati_personali, test_log_istantanee, test_forget_user, test_desktop_*api, tree/i18n/riferimenti.
 Giro MOD2 finito (2 voci su 2: #168, #169). Dopo il merge: smoke (test_security_esiti_tradotti_168, test_anti_nuke_guardie_117, test_lockdown, test_catalogo_r2mod_blocco_mirato, test_verify_*, test_cricchetto_frasi_nel_codice, test_i18n_completo), prova su Discord.
 ## Fatto
+- SCF3 #150: Traduci senza regex (pezzi fissi + str.find, to_thread); import ban salta owner/sopra tetto/sopra bot; CSV backup e verifica con neutralizza_cella; regex admin da core/regex_utente (max_mem); sfide: _chiusa resta True. Test: tests/test_sicurezza_iniezioni_sc1.py
 - MOD2 #169: la cache di verify_repo (_config_cache, _versioni) non si svuotava tra i test con DB pulito: la fixture `scenario` (test_verify_risposta_subito) la svuota; test in test_verify_ruoli_extra
 - MOD2 #168: esiti anti-nuke (ruolo, membro, link, bot, prune) e riepilogo blocco/panico tradotti (chiavi antinuke_int_*, lockdown_riep_*); testo_riepilogo(lingua, canali_scelti); test_security_esiti_tradotti_168
 - MOD1: untimeout con check_can_moderate e test del log con gerarchia vera (voci 1,10); unmute con gerarchia/ruoli immuni (2); lock/unlock/slowmode: view_channel+manage_channels nel canale scelto, chiave channelcontr_non_hai_il_permesso_nel_canale (3); esiti verifica con `chiave` in VerifyOutcome, `testo_esito` in verify.py, reason stabile nel db (4); anti-nuke `EsitoPunizione(testo, ruoli_tolti, fermato)`, rete avvisata solo se fermato (5,6); testi panico/blocco tradotti (lockdown_*); warn/timeout con defer (7); warn togli non su se stessi (8); anti-raid primo_del_raid segnato prima dell'await (9)
@@ -58,6 +60,7 @@ Giro MOD2 finito (2 voci su 2: #168, #169). Dopo il merge: smoke (test_security_
 - Test che aspettano una race: i fake non cedono il controllo; serve un await lungo (sleep 0.3) nel punto lento, o il secondo ingresso arriva a cosa fatta
 - Test con DB vero + comando che ora fa defer: l'esito va letto da followup.send, non response.send_message
 ## Aperto
+- SCF3: ogni regex degli admin passa da core/regex_utente.compila (test_nessun_re2_compile_fuori_dal_punto_unico); ogni cella CSV da neutralizza_cella
 - r3automod: l'avviso si salta se la regola ha gia' mandato dm/warn/kick/ban/avviso_canale (scelta mia, D110); il bottone Traduci riconosce i testi fissi solo per testo esatto o modello; i motivi misti (testo fisso + dati) vanno all'AI
 - re2 non ha re2.IGNORECASE: usare il prefisso (?i). Comando che deve continuare dopo una conferma: ritorna l'interazione del tasto e il comando sostituisce `interaction` (la prima e` gia` risposta)
 - Mai lanciare pytest di altri file sullo stesso DB mentre ne gira uno in background: e anche modificare cog durante la run falsa i test dell'albero comandi
