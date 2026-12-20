@@ -105,5 +105,9 @@ all'ultima riga di `.claude/memoria/orchestratore.md`. Le decisioni sono in `rev
   Rapporti in scratchpad/sicurezza/sc*/rapporto.md, riassunto in .claude/rapporti/bug.md.
 - Correzioni: **SCF1** (custode-ai, wt-sc-ai, fix/sicurezza-ai, DB iyokai_wsic2) SC2-1…5,7,8,9; **SCF2** (dev-web, wt-sc-web,
   fix/sicurezza-web, DB iyokai_wsic3) SC3-1…8 + blacklist + SC2-6. Decisioni D207, D208, D209.
-- Dopo: SC4 (driver e servizio AC in C), SC5 (lacune SC2: ID di altri server in backup/playlist/casi, nomi utente nei nomi di
-  canali, E5/E6 fuori dall'AI), correzioni di SC1, poi suite mirata e passi live.
+- **CHIUSO (codice) 20/12**: tutte le cacce SC1–SC5 fatte e corrette. Unite: base ce855853, SCF3 7c3f921d, SCF1 7c0ac4ca,
+  SCF2 d549d191+64ed8484, SCF4a 64cb87aa, SCF5 946a800b, SCF4b f23d4997+0a92c560, D211 55249dd1. D207–D211. Commento su #150,
+  etichetta verifica-live. Restano: prove live SC-INIEZIONI, SC-AI, SC-WEB, SC-AC-DRIVER, SC-LACUNE, SC-AC-SERVIZIO; chiave del
+  torneo e AC_ELENCO_ULTIMO prima della build (owner); invio dell'elenco firmato al servizio (non collegato); lista di deploy #150.
+- Prossimo (facoltativo, dalla valutazione): pulizia ruff, funzioni più complesse (costruisci_vista, AutomodCog._controlla,
+  _crea_ticket, _play_nel_canale), I/O bloccante in async, attese attive. Poi suite completa una volta prima del rilascio.
