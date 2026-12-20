@@ -14,7 +14,7 @@ MAX_MESSAGGI = 1000
 MAX_BYTE = 9_500_000  # D74: file inviati sotto 9,5 MiB (il tetto del bot è più basso di quello di Discord)
 MAX_NOME_ALLEGATO = 80
 
-_CONTROLLO = re.compile(r"[\x00-\x08\x0b-\x1f\x7f​-‏‪-‮⁦-⁩]")
+_CONTROLLO = re.compile(r"[\x00-\x08\x0b-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2066-\u2069]")
 
 
 def nome_pulito(nome: str) -> str:

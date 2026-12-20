@@ -122,7 +122,7 @@ def voce_con_preferenze(voce: Voce, preferenze: Preferenze, rng: random.Random) 
     ricerca = " ".join(parti)[:50]
     if not categoria_sfw(ricerca):
         return voce
-    impronta = hashlib.sha1(ricerca.casefold().encode("utf-8")).hexdigest()[:10]
+    impronta = hashlib.sha1(ricerca.casefold().encode("utf-8"), usedforsecurity=False).hexdigest()[:10]
     return replace(voce, id=f"{voce.id}~{impronta}", ricerca=ricerca)
 
 

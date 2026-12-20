@@ -28,7 +28,7 @@ _SCELTE_ALIAS = [app_commands.Choice(name="aggiungi", value="aggiungi"), app_com
 
 def testo_grezzo(testo: str, massimo: int = 1700) -> str:
     """Il testo di un tag dentro un blocco di codice: i backtick si spezzano per non chiudere il blocco, le menzioni non suonano."""
-    pulito = discord.utils.escape_mentions(testo.replace("```", "`​``"))
+    pulito = discord.utils.escape_mentions(testo.replace("```", "`\u200b``"))
     return pulito if len(pulito) <= massimo else pulito[: massimo - 1] + "…"
 
 

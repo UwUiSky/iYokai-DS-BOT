@@ -85,6 +85,9 @@ def _data_o_none(testo: str) -> datetime | None:
     return data
 
 
+_HA_DICHIARAZIONI = re.compile(r"<!\s*(DOCTYPE|ENTITY)", re.IGNORECASE)
+
+
 def parse_feed(xml_text: str) -> list[FeedEntry]:
     """
     Analizza sia RSS 2.0 (<rss><channel><item>) sia Atom
@@ -95,6 +98,8 @@ def parse_feed(xml_text: str) -> list[FeedEntry]:
     solleva — un feed esterno rotto non deve far fallire il ciclo di
     polling per tutti gli altri feed configurati.
     """
+    if _HA_DICHIARAZIONI.search(xml_text):
+        return []  # i feed veri non usano DOCTYPE: niente entità annidate né esterne
     try:
         root = ET.fromstring(xml_text)
     except ET.ParseError:

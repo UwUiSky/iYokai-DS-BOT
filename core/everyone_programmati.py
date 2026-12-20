@@ -95,4 +95,4 @@ def menzioni(ping_ruoli: bool, esito: Esito) -> discord.AllowedMentions:
 
 def testo_senza_menzione(testo: str) -> str:
     """Se la menzione non è ammessa, il testo parte lo stesso ma @everyone e @here diventano testo inerte."""
-    return _MENZIONE.sub(lambda m: "@​" + m.group(1), testo or "")
+    return _MENZIONE.sub(lambda m: "@\u200b" + m.group(1), testo or "")

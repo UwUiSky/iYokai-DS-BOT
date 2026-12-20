@@ -35,8 +35,8 @@ _MENZIONE = re.compile(r"<(@[!&]?|#)(?=\d)")
 
 def neutralizza_menzioni(testo: str) -> str:
     """`@everyone`, `@here` e le menzioni scritte in un testo preso da fuori non fanno più ping (D12)."""
-    testo = testo.replace("@everyone", "@​everyone").replace("@here", "@​here")
-    return _MENZIONE.sub(lambda m: "<​" + m.group(1), testo)
+    testo = testo.replace("@everyone", "@\u200beveryone").replace("@here", "@\u200bhere")
+    return _MENZIONE.sub(lambda m: "<\u200b" + m.group(1), testo)
 
 
 def pulisci_esterno(testo: str | None, massimo: int = MAX_TITOLO_ESTERNO) -> str:

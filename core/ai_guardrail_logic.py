@@ -106,7 +106,7 @@ def componi_messaggi(
 
 def pulisci_uscita(testo: str, limite: int = 2000) -> str:
     """Risposta pronta per Discord: niente menzioni di massa né inviti, entro il limite."""
-    testo = _MASSA.sub(lambda m: "@​" + m.group(1), testo)
+    testo = _MASSA.sub(lambda m: "@\u200b" + m.group(1), testo)
     testo = _INVITO.sub("[invito tolto]", testo).strip()
     if len(testo) > limite:
         testo = testo[: limite - 1].rstrip() + "…"

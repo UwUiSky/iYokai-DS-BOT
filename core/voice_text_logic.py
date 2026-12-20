@@ -20,7 +20,7 @@ _MENZIONE_CANALE = re.compile(r"<#\d+>")
 _MENZIONE_RUOLO = re.compile(r"<@&\d+>")
 _EMOJI_SERVER = re.compile(r"<a?:\w+:\d+>")
 _EMOJI = re.compile(
-    "[\U0001F000-\U0001FAFF\U00002600-\U000027BF\U0001F1E6-\U0001F1FF\U00002300-\U000023FF\U00002B00-\U00002BFF️‍⃣]"
+    "[\U0001F000-\U0001FAFF\U00002600-\U000027BF\U0001F1E6-\U0001F1FF\U00002300-\U000023FF\U00002B00-\U00002BFF️\u200d⃣]"
 )
 _MARKDOWN = re.compile(r"(\*\*|__|~~|\|\||\*|_|^>+\s?|^#+\s?)", re.M)
 _FINE = ".!?…"

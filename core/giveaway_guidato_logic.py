@@ -17,7 +17,7 @@ from core.giveaway_logic import MAX_MESSAGGI_RICHIESTI, MAX_PREMIO_GIVEAWAY
 MAX_DURATA_MINUTI = 43200
 MAX_VINCITORI = 50
 MAX_LIVELLO = 1000
-_CONTROLLO = re.compile(r"[\x00-\x1f\x7f​-‏‪-‮⁦-⁩]")
+_CONTROLLO = re.compile(r"[\x00-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2066-\u2069]")
 _DURATA = re.compile(r"(\d{1,6})\s*([mhg d]?)", re.IGNORECASE)
 _MOLTIPLICATORE = {"": 1, "m": 1, "h": 60, "d": 1440, "g": 1440}
 

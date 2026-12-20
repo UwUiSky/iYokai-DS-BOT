@@ -52,7 +52,7 @@ MAX_GIOCATORI_MATCH = 32
 MAX_ISCRITTI = 500
 
 STATI_TORNEO = ("bozza", "aperto", "chiuso")
-_CONTROLLO = re.compile(r"[\x00-\x1f\x7f​-‏‪-‮⁠-⁤﻿]")
+_CONTROLLO = re.compile(r"[\x00-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]")
 _CHIAVE_PARTNER = re.compile(r"^[A-Z0-9]{1,16}$")
 _ID = re.compile(r"\d{15,20}")
 

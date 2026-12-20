@@ -66,7 +66,7 @@ def firma_messaggio(testo: str | None, allegati: list[tuple[str, int]] = (), ino
     )
     if not specifico:
         return None
-    return hashlib.sha1("\x1f".join(parti).encode("utf-8", "replace")).hexdigest()
+    return hashlib.sha1("\x1f".join(parti).encode("utf-8", "replace"), usedforsecurity=False).hexdigest()
 
 
 @dataclass

@@ -170,7 +170,7 @@ async def lascia_passare(interaction: discord.Interaction, user_id: int) -> None
     riga = await testo_guild(guild, "verify_vpn_lasciato_da", staff=interaction.user.mention, utente=f"<@{user_id}>")
     try:
         base = interaction.message.embeds[0] if interaction.message and interaction.message.embeds else discord.Embed()
-        base.add_field(name="​", value=riga[:1024], inline=False)
+        base.add_field(name="\u200b", value=riga[:1024], inline=False)
         base.color = discord.Color.green()
         await interaction.message.edit(embed=base, view=None, allowed_mentions=discord.AllowedMentions.none())
     except discord.HTTPException:

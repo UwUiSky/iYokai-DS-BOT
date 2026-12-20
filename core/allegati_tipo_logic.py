@@ -32,7 +32,7 @@ MODELLO_SCHEDA = "`{nome}` ({tipo}, {kib} KiB, SHA-256 {sha}): file non conserva
 MODELLO_AVVISO = "`{nome}`: file non conservato ({motivi})"
 
 # Bidi, isolamenti e caratteri invisibili che nascondono l'estensione vera.
-_INVERSIONI = frozenset("؜‎‏‪‫‬‭‮⁦⁧⁨⁩")
+_INVERSIONI = frozenset("\u061c\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 # Tolti anche gli accenti gravi e le parentesi: il nome finisce tra `accenti gravi` nei log e non deve
 # poter uscire dal blocco, scrivere un link mascherato o una menzione.
 _NON_AMMESSI = '"<>|*?:`[]()@'

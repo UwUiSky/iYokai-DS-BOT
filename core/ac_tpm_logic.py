@@ -404,7 +404,7 @@ def rifai_pcr(eventi: list[dict], localita: int = 0) -> list[bytes]:
 def _nonce_atteso(extra: bytes, nonce_hex: str) -> bool:
     """Il nonce del server nella quote: così com'è o come impronta (Windows può passarlo all'una o all'altra maniera)."""
     nonce = bytes.fromhex(nonce_hex)
-    return extra in (nonce, hashlib.sha256(nonce).digest(), hashlib.sha1(nonce).digest())
+    return extra in (nonce, hashlib.sha256(nonce).digest(), hashlib.sha1(nonce, usedforsecurity=False).digest())
 
 
 # ---------------------------------------------------------------- verifica della quote
