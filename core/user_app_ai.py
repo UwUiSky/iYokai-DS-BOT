@@ -28,7 +28,9 @@ def contesto_ai_app(interaction) -> tuple[int | None, int | None, bool]:
     if guild_id is None:
         return None, None, False
     try:
-        principale = getattr(interaction.client, "bot_principale", None)
+        cliente = interaction.client
+        # l'app ha il suo client con `bot_principale`; chiamata dal bot principale, il bot è il client stesso
+        principale = cliente.bot_principale if hasattr(cliente, "bot_principale") else cliente
         if principale is not None and principale.get_guild(guild_id) is not None:
             return guild_id, getattr(interaction, "channel_id", None), False
     except Exception:  # noqa: BLE001 - regole non leggibili: lato sicuro

@@ -110,6 +110,9 @@ def test_sc2_5_contesto_dell_app():
     assert contesto_ai_app(inter(G1, nel_server)) == (G1, 9, False)  # bot presente: regole del server
     assert contesto_ai_app(inter(G2, nel_server)) == (None, None, True)  # bot assente: lato sicuro
     assert contesto_ai_app(inter(G1, None)) == (None, None, True)  # niente bot principale: lato sicuro
+    # chiamata dal bot principale (niente `bot_principale`): il client stesso è il bot
+    principale = NS(guild_id=G1, channel_id=9, client=NS(get_guild=lambda g: object() if g == G1 else None))
+    assert contesto_ai_app(principale) == (G1, 9, False)
     rotto = NS(get_guild=lambda g: 1 / 0)
     assert contesto_ai_app(inter(G1, rotto)) == (None, None, True)
 
