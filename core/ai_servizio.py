@@ -90,6 +90,8 @@ class RichiestaAI:
     conta_utente: bool = True
     # True solo per testi scritti da zero che finiranno nella libreria comune (boss, dungeon): niente lore libera del server.
     libreria_comune: bool = False
+    # True quando il testo viene da un server di cui non si leggono le regole AI: solo fornitori che non addestrano (D55).
+    solo_non_addestranti: bool = False
 
 
 @dataclass(frozen=True)
@@ -294,7 +296,7 @@ class ServizioAI:
         # e processi), poi confermato con i numeri veri o annullato se la chiamata non va.
         try:
             async with self.coda.posto(guild_conti):
-                senza_addestranti = cfg is not None and cfg.privacy == "senza_messaggi"
+                senza_addestranti = r.solo_non_addestranti or (cfg is not None and cfg.privacy == "senza_messaggi")
                 return await self._con_posto(
                     r, quote, messaggi, max_token, guild_conti, utente_conti, testo, senza_addestranti
                 )

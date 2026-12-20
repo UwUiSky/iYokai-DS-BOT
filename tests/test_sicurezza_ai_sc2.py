@@ -76,16 +76,42 @@ async def test_sc2_4_dm_con_tetto_giornaliero(repo):
     await servizio.richiedi(RichiestaAI(user_id=VIT, funzione="chiedi", tipo="chat", testo="ciao", guild_id=None, riusa=False))
 
 
-async def test_sc2_5_app_ignora_privacy_del_server(repo):
-    """Server con privacy «senza_messaggi»: il testo di un membro, preso con il menu dell'app, va a chi addestra."""
+async def test_sc2_5_server_sconosciuto_solo_fornitori_che_non_addestrano(repo):
+    """Server di cui non si leggono le regole: il testo di un membro non va a chi addestra (D55)."""
     servizio, trasporto = servizio_finto(repo, fornitori=[fornitore("addestra", addestra=True)])
+    r = RichiestaAI(user_id=ATT, funzione="app_spiega", tipo="testo", testo="messaggio di un membro", guild_id=None,
+                    messaggi_utenti=True, riusa=False, solo_non_addestranti=True)
+    with pytest.raises(AINonDisponibile):
+        await servizio.richiedi(r)
+    assert not trasporto.chiamate
+
+
+async def test_sc2_5_server_con_bot_vale_la_privacy_del_server(repo):
+    servizio, trasporto = servizio_finto(repo)
     await repo.registra_consenso(G1, ATT, True)
     await repo.imposta(G1, privacy="senza_messaggi")
-    # come core/user_app_ai.chiedi_ai_app per «Spiega» / «Traduci» senza ponte / «Trascrivi vocale»: guild_id None
-    r = RichiestaAI(user_id=ATT, funzione="app_spiega", tipo="testo", testo="messaggio privato di un membro di G1",
-                    guild_id=None, messaggi_utenti=True, riusa=False)
-    await servizio.richiedi(r)
-    assert not trasporto.chiamate, "messaggio di un server «senza_messaggi» mandato a un fornitore che addestra"
+    r = RichiestaAI(user_id=ATT, funzione="app_spiega", tipo="testo", testo="messaggio privato", guild_id=G1,
+                    messaggi_utenti=True, riusa=False)
+    with pytest.raises(AINonDisponibile) as e:
+        await servizio.richiedi(r)
+    assert e.value.motivo == "privacy" and not trasporto.chiamate
+
+
+def test_sc2_5_contesto_dell_app():
+    from types import SimpleNamespace as NS
+
+    from core.user_app_ai import contesto_ai_app
+
+    def inter(guild_id, principale):
+        return NS(guild_id=guild_id, channel_id=9, client=NS(bot_principale=principale))
+
+    nel_server = NS(get_guild=lambda g: object() if g == G1 else None)
+    assert contesto_ai_app(inter(None, nel_server)) == (None, None, False)  # messaggi privati
+    assert contesto_ai_app(inter(G1, nel_server)) == (G1, 9, False)  # bot presente: regole del server
+    assert contesto_ai_app(inter(G2, nel_server)) == (None, None, True)  # bot assente: lato sicuro
+    assert contesto_ai_app(inter(G1, None)) == (None, None, True)  # niente bot principale: lato sicuro
+    rotto = NS(get_guild=lambda g: 1 / 0)
+    assert contesto_ai_app(inter(G1, rotto)) == (None, None, True)
 
 
 async def test_sc2_7_lore_di_un_server_entra_nella_libreria_comune(repo):

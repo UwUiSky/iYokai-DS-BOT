@@ -32,7 +32,7 @@ from core.safe_image import MAX_IMAGE_BYTES, run_image_task
 from core.traduzione_gruppo_logic import MAX_MESSAGGI, unisci_successivi
 from core.support_service import SupportoNonAttivo, TroppeRichieste, apri_richiesta
 from core.ui_base import BaseModal
-from core.user_app_ai import chiedi_ai_app
+from core.user_app_ai import chiedi_ai_app, contesto_ai_app
 from core.user_app_bot import e_istanza_app
 from core.user_app_impostazioni import impostazioni_di, risposta_privata
 from core.user_app_logic import errore_durata, programma_promemoria
@@ -203,9 +203,12 @@ class MessaggiCog(commands.Cog):
         server = None
         if funzione == "traduci":
             testo, server = await self._con_successivi(interaction, messaggio, testo)
+        guild_id, canale_id, non_addestranti = contesto_ai_app(interaction)  # regole AI del server, o lato sicuro (SC2-5)
+        if server is not None:
+            guild_id, canale_id, non_addestranti = server.guild.id, server.canale.id, False
         risposta, motivo = await chiedi_ai_app(
             interaction.user.id, f"app_{funzione}", tipo, testo, istruzioni_ai(funzione, lingua), lingua,
-            guild_id=server.guild.id if server else None, channel_id=server.canale.id if server else None,
+            guild_id=guild_id, channel_id=canale_id, solo_non_addestranti=non_addestranti,
         )
         await interaction.followup.send((risposta or motivo or "")[:2000], ephemeral=True, allowed_mentions=NESSUNA_MENZIONE)
 

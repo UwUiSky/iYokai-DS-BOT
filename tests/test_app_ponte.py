@@ -299,7 +299,8 @@ async def test_traduci_in_un_server_con_il_ponte_legge_con_il_bot_e_usa_le_regol
 
 async def test_traduci_in_un_server_senza_ponte_non_legge_niente(monkeypatch):
     inviato, letti = await _traduci_in_server(monkeypatch, ponte_ok=False)
-    assert inviato["testo"] == "primo" and letti == [] and inviato["guild_id"] is None
+    # il bot è nel server ma non può leggere la storia: niente messaggi in più, ma valgono le regole AI del server (SC2-5)
+    assert inviato["testo"] == "primo" and letti == [] and inviato["guild_id"] == 5 and not inviato["solo_non_addestranti"]
 
 
 async def test_traduci_con_la_politica_che_vieta_il_canale_non_legge_niente(monkeypatch):
