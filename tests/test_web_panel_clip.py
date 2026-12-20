@@ -33,7 +33,7 @@ async def sito(clean_db, monkeypatch):
     sessioni = SimpleNamespace(utente_della_sessione=AsyncMock(side_effect=lambda h: ME if h else None))
     app = build_app(
         bot=bot, sessioni=sessioni, oauth=MagicMock(), client_id="1", client_secret="s" * 8,
-        url_pubblico="https://pannello.test", chiave="k" * 48, ponte=SimpleNamespace(e_proprietario=lambda u: False),
+        url_pubblico="https://pannello.test", chiave="k" * 48, ponte=SimpleNamespace(e_proprietario=lambda u: False, e_bloccato=AsyncMock(return_value=False)),
     )
     riga = await repo.crea(codice="abcdefghjk", user_id=ME, titolo="Ace <script>", gioco="Valorant", durata_s=3, dimensione=9, tipo="mp4",
                            channel_id=1, message_id=2, attachment_id=2, filename="f")

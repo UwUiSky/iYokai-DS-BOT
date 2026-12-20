@@ -335,8 +335,10 @@ def leggi_json(contenuto: bytes) -> tuple[dict | None, list[str]]:
         return None, ["il file supera 10 MiB"]
     try:
         dati = carica_json(contenuto.decode("utf-8"))
-    except ValueError as errore:  # UnicodeDecodeError e JSONDecodeError sono ValueError
-        return None, [f"JSON non leggibile: {str(errore)[:200]}"]
+    except json.JSONDecodeError as errore:
+        return None, [f"JSON non leggibile: {errore.msg[:150]} (riga {errore.lineno}, colonna {errore.colno})"]
+    except ValueError:  # byte non UTF-8, annidamento troppo profondo, intero fuori misura (core/json_sicuro)
+        return None, ["JSON non leggibile: contenuto non valido (codifica, annidamento o numeri fuori misura)"]
     errori = valida_struttura(dati)
     return (dati if not errori else None), errori
 
