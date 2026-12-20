@@ -282,6 +282,29 @@ async def ha_livello_sicurezza(guild: discord.Guild, membro: discord.Member | No
     )
 
 
+async def ha_livello(guild: discord.Guild, membro: discord.Member | None, livello: Livello) -> bool:
+    """
+    Il membro ha questo livello in questo server ADESSO (permesso di Discord, ruolo configurato o proprietario),
+    senza un'interazione: serve a chi deve decidere per un'altra persona (es. sincronia dei ban). `membro` None = no.
+    """
+    if membro is None:
+        return False
+    if livello in (Livello.OWNER, Livello.FOUNDER):
+        configurato = None
+    else:
+        configurato = await leggi_ruolo(guild.id, _REGOLE[livello][1])
+    return decidi_accesso(
+        livello,
+        user_id=membro.id,
+        owner_bot_id=config.OWNER_ID,
+        guild_owner_id=guild.owner_id,
+        permessi=membro.guild_permissions,
+        ruoli_utente_ids=[r.id for r in membro.roles],
+        ruolo_configurato_id=configurato,
+        ruolo_esiste=configurato is not None and guild.get_role(configurato) is not None,
+    )
+
+
 # ----------------------------------------------------------------------
 # Controllo sulle interazioni
 # ----------------------------------------------------------------------

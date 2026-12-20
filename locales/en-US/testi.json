@@ -10074,5 +10074,12 @@
   "reg_inattivita_riserva_di_canali_spenta": "Channel pool turned off",
   "reg_tickets_pannello_dei_ticket_eliminato": "Ticket panel deleted",
   "backup_nota_ban_gerarchia": "{n} bans not applied: the person is in the server and is the owner or has a role equal to or above your highest role or the bot's",
-  "ai_moderazione_frase_vietata": "The message contains a phrase that tries to steer the AI: please check it by hand."
+  "ai_moderazione_frase_vietata": "The message contains a phrase that tries to steer the AI: please check it by hand.",
+  "backup_sync_salto_riga": "Sync: {v1} of {v2} from {v3} was not copied here. Reason: {v4}.",
+  "backup_sync_salto_autore_ignoto": "the author could not be read from the Discord audit log",
+  "backup_sync_salto_autore_non_staff": "the person who did it is not staff on this server too",
+  "backup_sync_salto_bersaglio_proprietario": "the person is the owner of this server",
+  "backup_sync_salto_bersaglio_sopra_bot": "the person has a role equal to or above the bot's",
+  "backup_sync_salto_bersaglio_sopra_autore": "the person has a role equal to or above the author's",
+  "backup_sync_salto_ban_illeggibile": "this server's ban could not be read"
 }

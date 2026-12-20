@@ -10074,5 +10074,12 @@
   "reg_inattivita_riserva_di_canali_spenta": "Riserva di canali spenta",
   "reg_tickets_pannello_dei_ticket_eliminato": "Pannello dei ticket eliminato",
   "backup_nota_ban_gerarchia": "{n} ban non applicati: la persona è nel server ed è il proprietario o ha un ruolo pari o sopra il tuo ruolo più alto o quello del bot",
-  "ai_moderazione_frase_vietata": "Il messaggio contiene una frase che prova a guidare l'AI: controllalo a mano."
+  "ai_moderazione_frase_vietata": "Il messaggio contiene una frase che prova a guidare l'AI: controllalo a mano.",
+  "backup_sync_salto_riga": "Sincronia: {v1} di {v2} da {v3} non copiato qui. Motivo: {v4}.",
+  "backup_sync_salto_autore_ignoto": "non si legge chi l'ha fatto nel registro di Discord",
+  "backup_sync_salto_autore_non_staff": "chi l'ha fatto non è staff anche in questo server",
+  "backup_sync_salto_bersaglio_proprietario": "la persona è il proprietario di questo server",
+  "backup_sync_salto_bersaglio_sopra_bot": "la persona ha un ruolo pari o sopra quello del bot",
+  "backup_sync_salto_bersaglio_sopra_autore": "la persona ha un ruolo pari o sopra quello di chi l'ha fatto",
+  "backup_sync_salto_ban_illeggibile": "il ban di questo server non si legge"
 }

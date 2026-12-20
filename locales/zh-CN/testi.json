@@ -10074,5 +10074,12 @@
   "reg_inattivita_riserva_di_canali_spenta": "Channel pool turned off",
   "reg_tickets_pannello_dei_ticket_eliminato": "Ticket panel deleted",
   "backup_nota_ban_gerarchia": "未执行的封禁：{n}。该成员在服务器中，且是所有者，或其角色不低于你或机器人的最高角色",
-  "ai_moderazione_frase_vietata": "该消息含有试图操纵 AI 的语句，请人工检查。"
+  "ai_moderazione_frase_vietata": "该消息含有试图操纵 AI 的语句，请人工检查。",
+  "backup_sync_salto_riga": "同步：来自 {v3} 的对 {v2} 的{v1}未在此处复制。原因：{v4}。",
+  "backup_sync_salto_autore_ignoto": "无法从 Discord 审计日志中读取执行者",
+  "backup_sync_salto_autore_non_staff": "执行者不是本服务器的管理员",
+  "backup_sync_salto_bersaglio_proprietario": "对象是本服务器的所有者",
+  "backup_sync_salto_bersaglio_sopra_bot": "对象的角色不低于机器人的角色",
+  "backup_sync_salto_bersaglio_sopra_autore": "对象的角色不低于执行者的角色",
+  "backup_sync_salto_ban_illeggibile": "无法读取本服务器的封禁信息"
 }

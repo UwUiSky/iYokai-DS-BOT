@@ -42,7 +42,11 @@ from core.backup_permessi_logic import (
     puo,
 )
 from core import server_sync_logic as sync
+from cogs.moderation._shared import post_to_mod_log
+from core import command_access
 from core.database import db
+from core.security_audit import resolve_voce
+from core.repositories.moderation_repo import moderation_repo
 from core.i18n import lingua_interazione, lingua_server, t, testo_per
 from core.testo_con_chiave import TestoConChiave, in_lingua
 from core.repositories.backup_sincronia_canali_repo import MAX_DIREZIONI_PER_SERVER, backup_sincronia_canali_repo
@@ -1320,17 +1324,90 @@ class BackupCog(CogConGruppi, commands.Cog):
             if altro is not None and altro.owner_id == guild.owner_id:
                 yield altro
 
+    async def _autore_azione(self, guild: discord.Guild, user, banna: bool) -> tuple[int | None, bool]:
+        """
+        Chi ha fatto il ban/sban, dal registro di Discord di `guild`: (autore, fatto dal bot stesso).
+        Se il bot ha agito per un comando, l'autore è chi ha aperto il caso. (None, _) = non si legge.
+        """
+        azione = discord.AuditLogAction.ban if banna else discord.AuditLogAction.unban
+        trovato = await resolve_voce(guild, azione, user.id)
+        if trovato is None:
+            return None, False
+        autore = trovato[0]
+        bot_id = getattr(getattr(self.bot, "user", None), "id", None)
+        if bot_id is None or autore != bot_id:
+            return autore, False
+        if not banna:
+            return autore, True  # scadenza di un tempban o sban da comando: il ban di là deve essere nato da qui
+        try:
+            casi = await moderation_repo.list_cases_for_user(guild.id, user.id, limit=5)
+        except Exception:
+            return None, True
+        for caso in casi:
+            if caso.action_type in ("ban", "tempban", "softban") and caso.moderator_id != bot_id:
+                return caso.moderator_id, True
+        return None, True
+
+    async def _motivo_salto(self, guild, altro, user, banna: bool, autore: int | None, dal_bot: bool) -> str | None:
+        """Perché il ban/sban di `guild` NON si copia in `altro` (None = si copia, SILENZIO = niente da fare)."""
+        membro_autore = altro.get_member(autore) if autore is not None else None
+        staff = membro_autore is not None and await command_access.ha_livello(altro, membro_autore, command_access.Livello.MODBAN)
+        if banna:
+            bersaglio = altro.get_member(user.id)
+            tetto = getattr(altro.me, "top_role", None)
+            return sync.perche_non_copiare_ban(
+                autore_noto=autore is not None,
+                autore_staff=staff,
+                autore_e_proprietario=autore is not None and autore == altro.owner_id,
+                bersaglio_membro=bersaglio is not None,
+                bersaglio_e_proprietario=user.id == altro.owner_id,
+                bersaglio_sotto_bot=bersaglio is not None and tetto is not None and bersaglio.top_role < tetto,
+                bersaglio_sotto_autore=bersaglio is not None and membro_autore is not None
+                and bersaglio.top_role < membro_autore.top_role,
+            )
+        try:
+            ban = await altro.fetch_ban(discord.Object(id=user.id))
+        except discord.NotFound:
+            return sync.SILENZIO
+        except discord.HTTPException:
+            return "ban_illeggibile"
+        return sync.perche_non_copiare_sban(
+            autore_noto=autore is not None or dal_bot,
+            autore_staff=staff or dal_bot,
+            ban_nato_da_sincronia=sync.ban_nato_dalla_sincronia(ban.reason, guild.id),
+        )
+
+    async def _scrivi_salto(self, guild, altro, user, tipo: str, sigla: str) -> None:
+        """Una riga nel log di moderazione del server di arrivo: la copia è saltata e perché."""
+        try:
+            lingua = await lingua_server(altro.id)
+            motivo_testo = t(f"backup_sync_salto_{sigla}", lingua)
+            testo = t("backup_sync_salto_riga", lingua, v1=tipo, v2=user.id, v3=guild.name, v4=motivo_testo)
+            await post_to_mod_log(altro, discord.Embed(description=testo[:2000]))
+        except Exception:
+            logger.warning("Riga di sincronia saltata non scritta (%s)", altro.id, exc_info=True)
+
     async def _ban_sincronizzato(self, guild: discord.Guild, user, banna: bool) -> None:
         tipo = "ban" if banna else "sban"
         ora = time.monotonic()
         self._eco = {k: t for k, t in self._eco.items() if ora - t < 60}
         if self._eco.pop((guild.id, user.id, tipo), None) is not None:
             return
-        async for altro in self._altri_server(guild, "ban"):
+        destinazioni = [altro async for altro in self._altri_server(guild, "ban")]
+        if not destinazioni:
+            return
+        autore, dal_bot = await self._autore_azione(guild, user, banna)
+        for altro in destinazioni:
+            sigla = await self._motivo_salto(guild, altro, user, banna, autore, dal_bot)
+            if sigla == sync.SILENZIO:
+                continue
+            if sigla is not None:
+                await self._scrivi_salto(guild, altro, user, tipo, sigla)
+                continue
             self._eco[(altro.id, user.id, tipo)] = ora
             try:
                 if banna:
-                    await altro.ban(user, reason=sync.motivo(guild.name, None), delete_message_seconds=0)
+                    await altro.ban(user, reason=sync.motivo_ban(guild.id, guild.name), delete_message_seconds=0)
                 else:
                     await altro.unban(user, reason=sync.motivo(guild.name, None))
             except discord.HTTPException:

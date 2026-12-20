@@ -10074,5 +10074,12 @@
   "reg_inattivita_riserva_di_canali_spenta": "Channel pool turned off",
   "reg_tickets_pannello_dei_ticket_eliminato": "Ticket panel deleted",
   "backup_nota_ban_gerarchia": "{n} Banns nicht angewendet: Die Person ist auf dem Server und ist der Eigentümer oder hat eine Rolle auf oder über deiner höchsten Rolle oder der des Bots",
-  "ai_moderazione_frase_vietata": "Die Nachricht enthält eine Formulierung, die die KI lenken will: bitte von Hand prüfen."
+  "ai_moderazione_frase_vietata": "Die Nachricht enthält eine Formulierung, die die KI lenken will: bitte von Hand prüfen.",
+  "backup_sync_salto_riga": "Synchronisierung: {v1} von {v2} aus {v3} wurde hier nicht übernommen. Grund: {v4}.",
+  "backup_sync_salto_autore_ignoto": "der Urheber ließ sich im Discord-Protokoll nicht lesen",
+  "backup_sync_salto_autore_non_staff": "die ausführende Person ist auf diesem Server kein Team-Mitglied",
+  "backup_sync_salto_bersaglio_proprietario": "die Person ist die Eigentümerin dieses Servers",
+  "backup_sync_salto_bersaglio_sopra_bot": "die Person hat eine Rolle auf oder über der des Bots",
+  "backup_sync_salto_bersaglio_sopra_autore": "die Person hat eine Rolle auf oder über der des Urhebers",
+  "backup_sync_salto_ban_illeggibile": "der Bann dieses Servers ließ sich nicht lesen"
 }

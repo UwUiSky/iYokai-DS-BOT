@@ -10074,5 +10074,12 @@
   "reg_inattivita_riserva_di_canali_spenta": "Channel pool turned off",
   "reg_tickets_pannello_dei_ticket_eliminato": "Ticket panel deleted",
   "backup_nota_ban_gerarchia": "{n} bannissements non appliqués : la personne est sur le serveur et en est le propriétaire ou a un rôle égal ou supérieur à votre rôle le plus haut ou à celui du bot",
-  "ai_moderazione_frase_vietata": "Le message contient une phrase qui tente de diriger l'IA : vérifie-le à la main."
+  "ai_moderazione_frase_vietata": "Le message contient une phrase qui tente de diriger l'IA : vérifie-le à la main.",
+  "backup_sync_salto_riga": "Synchronisation : {v1} de {v2} depuis {v3} n'a pas été copié ici. Motif : {v4}.",
+  "backup_sync_salto_autore_ignoto": "l'auteur n'a pas pu être lu dans le journal d'audit de Discord",
+  "backup_sync_salto_autore_non_staff": "la personne qui l'a fait n'est pas modératrice sur ce serveur",
+  "backup_sync_salto_bersaglio_proprietario": "la personne est propriétaire de ce serveur",
+  "backup_sync_salto_bersaglio_sopra_bot": "la personne a un rôle égal ou supérieur à celui du bot",
+  "backup_sync_salto_bersaglio_sopra_autore": "la personne a un rôle égal ou supérieur à celui de l'auteur",
+  "backup_sync_salto_ban_illeggibile": "le bannissement de ce serveur n'a pas pu être lu"
 }

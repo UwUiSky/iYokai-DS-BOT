@@ -10074,5 +10074,12 @@
   "reg_inattivita_riserva_di_canali_spenta": "Channel pool turned off",
   "reg_tickets_pannello_dei_ticket_eliminato": "Ticket panel deleted",
   "backup_nota_ban_gerarchia": "Банів не застосовано: {n}. Учасник на сервері та є власником або має роль не нижчу за вашу найвищу роль чи роль бота",
-  "ai_moderazione_frase_vietata": "У повідомленні є фраза, яка намагається керувати ШІ: перевірте його вручну."
+  "ai_moderazione_frase_vietata": "У повідомленні є фраза, яка намагається керувати ШІ: перевірте його вручну.",
+  "backup_sync_salto_riga": "Синхронізація: {v1} для {v2} з {v3} тут не застосовано. Причина: {v4}.",
+  "backup_sync_salto_autore_ignoto": "не вдалося визначити автора в журналі аудиту Discord",
+  "backup_sync_salto_autore_non_staff": "той, хто це зробив, не входить до персоналу цього сервера",
+  "backup_sync_salto_bersaglio_proprietario": "це власник цього сервера",
+  "backup_sync_salto_bersaglio_sopra_bot": "роль цього учасника дорівнює ролі бота або вища",
+  "backup_sync_salto_bersaglio_sopra_autore": "роль цього учасника дорівнює ролі автора або вища",
+  "backup_sync_salto_ban_illeggibile": "не вдалося прочитати бан на цьому сервері"
 }

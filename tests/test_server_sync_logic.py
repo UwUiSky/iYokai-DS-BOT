@@ -76,12 +76,16 @@ class _Server:
         self.roles = [fake_role(gid * 10 + 1, "Vip", position=2)]
         self.me = SimpleNamespace(top_role=fake_role(gid * 10 + 9, "bot", position=50))
         self.membri = {}
+        self.motivo_ban_presente = None
 
     async def ban(self, user, **kw):
         self.bannati.append(user.id)
 
     async def unban(self, user, **kw):
         self.sbannati.append(user.id)
+
+    async def fetch_ban(self, user):
+        return SimpleNamespace(reason=self.motivo_ban_presente, user=user)
 
     def get_member(self, uid):
         return self.membri.get(uid)
@@ -116,9 +120,25 @@ async def test_solo_l_owner_di_entrambi_attiva(repos):
     assert await repos.sincronie_di(A) == []
 
 
+def _autore_staff(monkeypatch, *server):
+    """Il registro dice che ha agito il membro 500, che è staff in ogni server."""
+    async def resolve(guild, azione, target_id=None, **kw):
+        return 500, target_id
+
+    async def livello(guild, membro, lv):
+        return True
+
+    monkeypatch.setattr(backup_module, "resolve_voce", resolve)
+    monkeypatch.setattr(backup_module.command_access, "ha_livello", livello)
+    for s in server:
+        s.membri[500] = SimpleNamespace(id=500, top_role=fake_role(s.id * 10 + 3, "Mod", position=20))
+
+
 # BKP-029
-async def test_ban_copiato_una_volta_senza_eco(repos):
+async def test_ban_copiato_una_volta_senza_eco(repos, monkeypatch):
     a, b = _Server(A), _Server(B)
+    _autore_staff(monkeypatch, a, b)
+    a.motivo_ban_presente = sync.motivo_ban(B, "S")
     cog = BackupCog(_Bot(a, b))
     i = _interazione(a)
     await cog.sincronia.callback(cog, i, SimpleNamespace(value="attiva"), str(B), True, False)

@@ -10074,5 +10074,12 @@
   "reg_inattivita_riserva_di_canali_spenta": "Channel pool turned off",
   "reg_tickets_pannello_dei_ticket_eliminato": "Ticket panel deleted",
   "backup_nota_ban_gerarchia": "{n} baneos no aplicados: la persona está en el servidor y es el propietario o tiene un rol igual o superior a tu rol más alto o al del bot",
-  "ai_moderazione_frase_vietata": "El mensaje contiene una frase que intenta dirigir a la IA: revísalo a mano."
+  "ai_moderazione_frase_vietata": "El mensaje contiene una frase que intenta dirigir a la IA: revísalo a mano.",
+  "backup_sync_salto_riga": "Sincronización: {v1} de {v2} desde {v3} no se copió aquí. Motivo: {v4}.",
+  "backup_sync_salto_autore_ignoto": "no se pudo leer quién lo hizo en el registro de Discord",
+  "backup_sync_salto_autore_non_staff": "quien lo hizo no es staff también en este servidor",
+  "backup_sync_salto_bersaglio_proprietario": "la persona es la propietaria de este servidor",
+  "backup_sync_salto_bersaglio_sopra_bot": "la persona tiene un rol igual o superior al del bot",
+  "backup_sync_salto_bersaglio_sopra_autore": "la persona tiene un rol igual o superior al de quien lo hizo",
+  "backup_sync_salto_ban_illeggibile": "no se pudo leer el ban de este servidor"
 }
