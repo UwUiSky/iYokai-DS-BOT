@@ -3,8 +3,8 @@ core/ac_torneo_logic.py
 =======================
 Messaggio del torneo firmato dal server per il servizio iYokai AC (D210): apertura e chiusura del torneo e autorizzazioni per
 riavvio, sonde spente, pulizia, fine e gioco 0. Testo, firma ECDSA P-256 (la verifica il servizio con CNG, che non ha Ed25519)
-e confronto di un rapporto con lo stato vero del torneo e con l'ultimo elenco firmato pubblicato (W4: `AC_ELENCO_ULTIMO` nel .env,
-«AAAA-MM-GG <sha256>», lo aggiorna l'owner quando pubblica un elenco). Funzioni pure: niente database, niente rete.
+e confronto di un rapporto con lo stato vero del torneo e con l'ultimo elenco firmato pubblicato (W4: data e impronta dal file
+`AC_ELENCO_FILE`; solo se manca vale `AC_ELENCO_ULTIMO` nel .env, «AAAA-MM-GG <sha256>», scritto a mano dall'owner). Funzioni pure: niente database, niente rete.
 Formato uguale a `ac_driver/servizio/torneo_analisi.h`.
 Funzioni coperte: SPEC D.19 (#179, D210)
 """
@@ -99,7 +99,14 @@ def differenze_dal_torneo(rapporto: dict, torneo_in_corso: bool) -> list[str]:
 
 
 def elenco_pubblicato(ambiente: dict) -> tuple[str, str] | None:
-    """(data, sha256) dell'ultimo elenco firmato pubblicato, o None se non è configurato o è storto."""
+    """
+    (data, sha256) dell'ultimo elenco firmato pubblicato, o None. Si ricavano dal file firmato che il bot serve (`AC_ELENCO_FILE`);
+    `AC_ELENCO_ULTIMO` vale solo se quel file non c'è o non passa i controlli.
+    """
+    from core import ac_elenco_file
+    servito = ac_elenco_file.servito(ambiente)
+    if servito is not None:
+        return servito.data, servito.sha256
     m = _ELENCO.fullmatch((ambiente.get(VARIABILE_ELENCO) or "").strip())
     return (m.group(1), m.group(2)) if m else None
 

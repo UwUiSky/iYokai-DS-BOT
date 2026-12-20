@@ -99,6 +99,9 @@ class _CorpoFile:
         return pezzo
 
 
+MAX_ELENCO = 70 * 1024   # l'elenco firmato è al massimo 64 KB (ac_driver/strumenti/elenco.py)
+
+
 class ErroreServizio(Exception):
     """`codice`: la parola del servizio (es. token_non_valido) o rete_non_raggiungibile; `stato`: HTTP (0 = rete)."""
 
@@ -144,9 +147,9 @@ class Servizio:
     def _chiama(
         self, metodo: str, percorso: str, query: dict | None = None, corpo: dict | None = None, pubblico: bool = False,
         extra: dict | None = None, ricevute: dict | None = None, grezzo_in: _CorpoMultipart | None = None,
-        massimo: int = MAX_RISPOSTA,
+        massimo: int = MAX_RISPOSTA, come_testo: bool = False,
     ):
-        """`extra`: intestazioni in più. `ricevute`: se c'è, ci si scrive l'ETag della risposta."""
+        """`extra`: intestazioni in più. `ricevute`: se c'è, ci si scrive l'ETag della risposta. `come_testo`: la risposta è testo ASCII, non JSON."""
         url = self.base + percorso + ("?" + urllib.parse.urlencode({k: v for k, v in query.items() if v is not None}) if query else "")
         intestazioni = {"Accept": "application/json", "User-Agent": "iyokai-desktop"}
         intestazioni.update(integrita.intestazioni())  # versione e build: il servizio rifiuta le vecchie e le sconosciute (AG, D163)
@@ -185,6 +188,11 @@ class Servizio:
             raise ErroreServizio("rete_non_raggiungibile") from None
         if len(grezzo) > massimo:
             raise ErroreServizio("risposta_troppo_grande")
+        if come_testo:
+            try:
+                return grezzo.decode("ascii")
+            except UnicodeDecodeError:
+                raise ErroreServizio("risposta_non_valida") from None
         try:
             risultato = json.loads(grezzo)
         except ValueError:
@@ -551,7 +559,14 @@ class Servizio:
         nonce = dati.get("nonce") if isinstance(dati, dict) else None
         if not isinstance(nonce, str) or len(nonce) != 64 or any(c not in "0123456789abcdef" for c in nonce):
             raise ErroreServizio("risposta_non_valida")
+        impronta = dati.get("elenco")   # l'elenco firmato che il bot serve ora (SHA-256), se ne serve uno
+        valida = isinstance(impronta, str) and len(impronta) == 64 and all(c in "0123456789abcdef" for c in impronta)
+        self.elenco_impronta = impronta if valida else None
         return nonce
+
+    def ac_elenco(self) -> str:
+        """L'elenco firmato di iYokai AC (`GET /api/ac/elenco`), testo ASCII da dare al servizio così com'è: lo controlla il servizio."""
+        return self._chiama("GET", "/api/ac/elenco", massimo=MAX_ELENCO, come_testo=True)
 
     def ac_rapporto(self, match: int, risposta: str, versione_client: str) -> dict:
         """

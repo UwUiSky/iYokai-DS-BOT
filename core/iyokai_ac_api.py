@@ -3,7 +3,7 @@ core/iyokai_ac_api.py
 =====================
 Le rotte `/api/ac/` del programma iYokai AC (D164). Usano il token del dispositivo di iYokai Desktop (stesso accoppiamento,
 stessi limiti di corpo): chi manda è sempre la persona del token. Tutto passa da `core/iyokai_ac_servizio.py` e `core/ac_registrazioni_servizio.py`. Il contratto per il client è in
-`revisione/02-piano/CONTRATTO_API_AC.md`.
+`revisione/02-piano/CONTRATTO_API_AC.md`. `GET /api/ac/elenco` dà l'elenco firmato letto da `core/ac_elenco_file.py`.
 Funzioni coperte: SPEC D.17 (#108, D167)
 Dipende da: core/iyokai_ac_servizio.py, core/desktop_api.py (le registra)
 """
@@ -13,12 +13,14 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 from datetime import datetime, timezone
 
 from aiohttp import web
 
 from core import ac_build_servizio as build
 from core import ac_controllo as controllo
+from core import ac_elenco_file
 from core import ac_registrazioni_servizio as registrazioni
 from core import tornei_sessione_api as sessione_api
 from core import ac_dettagli_servizio as dettagli
@@ -245,7 +247,23 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
         utente = request[chiave_utente]
         if not limite_nonce.consenti(str(utente)):
             return errore(429, "troppe_richieste")
-        return json_ris(await servizio.emetti_nonce(utente))
+        dati = await servizio.emetti_nonce(utente)
+        servito = await asyncio.to_thread(ac_elenco_file.servito, os.environ)
+        if servito is not None:
+            dati["elenco"] = servito.sha256   # il Desktop manda l'elenco al servizio se non è quello che ha già mandato
+        return json_ris(dati)
+
+    limite_elenco = LimiteFrequenza(6, 60)
+
+    async def elenco(request: web.Request) -> web.Response:
+        """L'elenco firmato di iYokai AC, testo ASCII così com'è (D165): lo controlla il servizio, che ha la chiave pubblica."""
+        utente = request[chiave_utente]
+        if not limite_elenco.consenti(str(utente)):
+            return errore(429, "troppe_richieste")
+        servito = await asyncio.to_thread(ac_elenco_file.servito, os.environ)
+        if servito is None:
+            return errore(404, "ac_elenco_assente")
+        return web.Response(body=servito.testo, content_type="text/plain", headers={"X-Elenco-Sha256": servito.sha256, "Cache-Control": "no-store"})
 
     limite_pacchetto = LimiteFrequenza(6, 60)   # il Desktop riprova finché la build non è pronta
 
@@ -643,6 +661,7 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
     app.router.add_post("/api/ac/verdetto", protetta(verdetto))
     app.router.add_post("/api/ac/rapporto", protetta(rapporto))
     app.router.add_get("/api/ac/nonce", protetta(nonce))
+    app.router.add_get("/api/ac/elenco", protetta(elenco))
     app.router.add_get("/api/ac/pacchetto", protetta(pacchetto))
     app.router.add_post("/api/ac/sessione", protetta(sessione))
     app.router.add_post("/api/ac/attiva", protetta(attiva))

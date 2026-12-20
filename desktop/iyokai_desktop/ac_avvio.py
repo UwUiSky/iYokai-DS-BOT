@@ -5,7 +5,7 @@ Il client della pipe `iyokai-ac` del servizio iYokai AC (D188, D197): apre e chi
 registra la chiave del torneo (`SESSIONE`, firmata con il segreto della build) e attiva la AIK del TPM con l'EK (`ATTIVA`, D205),
 gestisce il riavvio («Riavvia ora», tra 5 minuti,
 forzato a T-5; rimandabile una sola volta, lo conta il servizio), accende le sonde, dice quale è il processo del gioco, manda
-l'inventario delle finestre (`OVERLAY`), chiede il rapporto firmato e a fine torneo la pulizia totale (`PULIZIA`), che manda al bot.
+l'inventario delle finestre (`OVERLAY`), dà l'elenco firmato del bot (`ELENCO`, una volta per sessione del servizio, D165), chiede il rapporto firmato e a fine torneo la pulizia totale (`PULIZIA`), che manda al bot.
 Aprire e chiudere il torneo, riavviare, spegnere le sonde e pulire durante il torneo vogliono il messaggio firmato dal bot (D210):
 sfida monouso del servizio (`TORNEO sfida`), firma del bot (`POST /api/ac/torneo`), messaggio in coda al comando.
 Funziona solo su Windows: altrove dice «non disponibile» e non apre niente. Una richiesta per connessione, come vuole il servizio.
@@ -15,6 +15,7 @@ Dipende da: servizio.py
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import secrets
@@ -22,7 +23,7 @@ import sys
 import time
 
 from . import VERSIONE
-from .servizio import MAX_RAPPORTO_INVIO, ErroreServizio
+from .servizio import MAX_ELENCO, MAX_RAPPORTO_INVIO, ErroreServizio
 
 NOME_PIPE = r"\\.\pipe\iyokai-ac"
 MAX_RICHIESTA = 70 * 1024      # il servizio non legge oltre
@@ -149,6 +150,8 @@ class ClientAc:
         self._conto_fino_a: float | None = None
         self._forzato = False
         self._contesto: tuple | None = None   # (servizio del bot, torneo) dell'ultima azione autorizzata
+        self._elenco_inviato: str | None = None   # SHA-256 dell'ultimo elenco già dato al servizio (accettato o rifiutato): non si rimanda
+        self.esito_elenco: str | None = None      # `ok`, la parola del servizio (`vecchio`, `firma_non_valida`...) o `elenco_non_*`
 
     # ---------------------------------------------------------------- trasporto
     def _chiedi(self, richiesta: bytes) -> bytes:
@@ -528,6 +531,38 @@ class ClientAc:
             avviso["forzato"] = True
         return avviso
 
+    # ---------------------------------------------------------------- elenco firmato
+    def elenco(self, testo: str) -> str | None:
+        """`ELENCO\\n<testo>`: dà l'elenco firmato al servizio, che lo controlla. Torna il suo stato (`ok`, `vecchio`, `firma_non_valida`...)."""
+        if not self.disponibile:
+            return None
+        if not isinstance(testo, str) or not testo or len(testo) > MAX_ELENCO or not testo.isascii():
+            raise ErroreAc("richiesta_non_valida")
+        stato = self._json(b"ELENCO\n" + testo.encode("ascii")).get("elenco")
+        if not isinstance(stato, str) or not re.fullmatch(r"[a-z_]{1,32}", stato):
+            raise ErroreAc("risposta_non_valida")
+        return stato
+
+    def assicura_elenco(self, servizio, impronta: str | None) -> None:
+        """
+        Prima di un rapporto: se il bot serve un elenco (`impronta`) diverso da quello già dato al servizio, lo scarica e lo manda.
+        Non solleva mai: un rifiuto (`vecchio`, firma, forma) o un guasto non ferma il torneo, resta in `esito_elenco` e il rapporto dice lo
+        stato dell'elenco (sezione `elenco`). Un elenco già dato non si rimanda; uno rifiutato nemmeno, finché non cambia.
+        """
+        if not self.disponibile or not impronta or impronta == self._elenco_inviato:
+            return
+        try:
+            testo = servizio.ac_elenco()
+            sha = hashlib.sha256(testo.encode("ascii")).hexdigest()
+            if sha == self._elenco_inviato:
+                return
+            self.esito_elenco = self.elenco(testo)
+            self._elenco_inviato = sha
+        except ErroreServizio:
+            self.esito_elenco = "elenco_non_scaricato"
+        except ErroreAc:
+            self.esito_elenco = "elenco_non_inviato"
+
     # ---------------------------------------------------------------- rapporto
     def rapporto(self, nonce: str | None = None) -> RapportoFirmato | None:
         """Il rapporto firmato, a quattro righe (rapporto, firma, chiave, fornitore). Il nonce (64 esadecimali) deve tornare uguale."""
@@ -573,9 +608,14 @@ class ClientAc:
         """
         if not self.disponibile:
             return None
-        firmato = self.rapporto(servizio.ac_nonce())
+        nonce = servizio.ac_nonce()
+        self.assicura_elenco(servizio, getattr(servizio, "elenco_impronta", None))   # prima del rapporto: così lo conta
+        firmato = self.rapporto(nonce)
         if firmato is None:
             return None
+        sezione = firmato.rapporto.get("elenco")
+        if isinstance(sezione, dict) and sezione.get("stato") == "assente":
+            self._elenco_inviato = None   # il servizio è stato ricambiato (ogni 4 ore): al prossimo rapporto l'elenco si manda di nuovo
         return servizio.ac_rapporto(match, firmato.grezzo, VERSIONE)
 
 

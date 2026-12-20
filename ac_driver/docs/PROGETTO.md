@@ -36,8 +36,10 @@ Decidono i moderatori del torneo, guardando il rapporto.
 2. Il servizio avvia il servizio del driver `iYokaiAcDrv` (avvio su richiesta), apre `\\.\iYokaiAc`
    (solo SYSTEM, un handle solo), controlla la versione del contratto, chiede la protezione del proprio processo,
    apre la chiave di firma.
-3. Il Desktop manda `ELENCO` (l'elenco firmato scaricato dal server) e poi `RAPPORTO <nonce>` con il nonce
-   dato dal server per quel match.
+3. Il Desktop scarica l'elenco firmato dal bot (`GET /api/ac/elenco`, che lo legge dal file `AC_ELENCO_FILE` dopo averne controllato
+   forma e firma) e lo manda con `ELENCO` prima del primo `RAPPORTO <nonce>` della sessione del servizio (con il nonce dato dal
+   server per quel match). Lo rimanda solo se l'impronta data dal bot con il nonce cambia o se il rapporto dice `elenco: assente`
+   (servizio ricambiato). Un rifiuto (`vecchio`, firma, forma) non ferma il torneo: lo dice la sezione `elenco` del rapporto.
 4. Il servizio raccoglie i dati, scrive il rapporto JSON, lo firma e lo restituisce. Il Desktop lo invia al server.
 5. Fine: `FINE` dal Desktop, oppure stop dal Desktop o da Gestione servizi, oppure 15 minuti senza richieste,
    oppure 8 ore di sessione. Il servizio chiude il device, ferma il driver (che si scarica) e si ferma.
@@ -243,7 +245,7 @@ utente: se le due impronte differiscono qualcuno sta falsando una delle due vist
 | Comando | Risposta |
 |---|---|
 | `STATO` | JSON con stato, secondi attivi e rimasti, stato dell'elenco, chiave nel TPM sì/no |
-| `ELENCO\n<file>` | JSON `{"elenco":"ok"}` o il motivo del rifiuto |
+| `ELENCO\n<file>` | JSON `{"elenco":"ok"}` o il motivo del rifiuto (`vecchio`, `firma_non_valida`, `formato_non_valido`, `chiave_non_configurata`). Lo manda il Desktop (`ClientAc.assicura_elenco`), mai a mano |
 | `RAPPORTO <nonce>` | 4 righe: rapporto JSON, `FIRMA <128 hex>`, `CHIAVE <128 hex>`, `FORNITORE tpm\|software` |
 | `AVVIO apri\|chiudi`, `GIOCO <pid>`, `SONDE accendi\|spegni` | vedi §2.1 e §3.8 |
 | `RIAVVIO ora\|attesa\|forzato\|rimanda [N]` | JSON `riavvio` con codice e copertura (§2.1) |
@@ -355,7 +357,7 @@ dall'owner), poi `scripts/ac_costruttore.py registra` sul server. Lotti del driv
 ## 7. Cosa manca (prossimi passi)
 
 - Modulo AC nel Desktop: fatto il client della pipe (`desktop/iyokai_desktop/ac_avvio.py`: AVVIO, RIAVVIO, SONDE, GIOCO, RAPPORTO e invio
-  a `POST /api/ac/rapporto`); manca il collegamento alla pagina Tornei e l'invio dell'elenco firmato. Lato bot (AC2): campi del rapporto
+  a `POST /api/ac/rapporto`); manca il collegamento alla pagina Tornei. L'elenco firmato arriva al servizio dal Desktop prima del primo rapporto (R10b). Lato bot (AC2): campi del rapporto
   controllati, punteggio di rischio, avvisi, varianti per torneo; firma, chiave del PC e nonce del server verificati (AC3: `GET /api/ac/nonce`, `core/ac_firma_logic.py`); il campo `driver.variante` lo scrive il servizio (SHA-256 di iyac.sys e del servizio).
 - Costruttore automatico sul PC di costruzione (oggi i comandi si lanciano a mano: `ac_costruttore.py coda` → `costruisci.py`).
 - Database lato server delle impronte firmware per modello di scheda madre.
