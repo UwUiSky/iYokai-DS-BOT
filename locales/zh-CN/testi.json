@@ -10072,5 +10072,13 @@
   "reg_inattivita_chiuso_per_inattivita": "Closed for inactivity (panel rule)",
   "reg_inattivita_eliminato_da_una_regola": "Deleted by an inactivity rule",
   "reg_inattivita_riserva_di_canali_spenta": "Channel pool turned off",
-  "reg_tickets_pannello_dei_ticket_eliminato": "Ticket panel deleted"
+  "reg_tickets_pannello_dei_ticket_eliminato": "Ticket panel deleted",
+  "pw_hub_ok_prova": "已申报频道。请把下面的代码写进你的 Kick 频道简介，然后点击“验证”。",
+  "pw_hub_err_codice_assente": "在频道简介中找不到代码。请在 Kick 上保存简介，稍后再试。",
+  "pw_hub_err_kick_scaduto": "代码已过期（有效期 24 小时）。请解除频道关联后重新申报以获取新代码。",
+  "pw_hub_err_kick_nessuna": "没有需要验证的 Kick 频道。请先申报。",
+  "pw_hub_err_troppi_tentativi_kick": "尝试次数过多。请等几分钟后再试。",
+  "pw_hub_kick_attesa": "要证明 Kick 频道 {s_canale} 是你的，请把这个代码写进频道简介，然后点击“验证”。在证明之前，该频道不会出现在 iYokai 区域。",
+  "pw_hub_verifica_kick": "验证",
+  "pw_err_twitch_gia_collegato": "该 Twitch 账号已关联到另一个 Discord 账号。一个 Twitch 账号只能为一个 Discord 账号授予身份组：请先解除另一个账号的关联。"
 }

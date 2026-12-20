@@ -100,6 +100,14 @@
     <button class="secondario" type="submit" name="azione" value="{{ 'mostra_no' if mio['kick'][1] else 'mostra_si' }}">{{ t('pw_hub_nascondimi') if mio['kick'][1] else t('pw_hub_mostrami') }}</button>
     <button class="secondario" type="submit" name="azione" value="kick_scollega">{{ t('pw_hub_scollega_kick') }}</button>
   </form>
+  {% elif kick_attesa %}
+  <p>{{ t('pw_hub_kick_attesa', s_canale=kick_attesa['canale']) }}</p>
+  <p><code>{{ kick_attesa['codice'] }}</code></p>
+  <form method="post" action="/hub/canale" class="riga">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button type="submit" name="azione" value="kick_verifica">{{ t('pw_hub_verifica_kick') }}</button>
+    <button class="secondario" type="submit" name="azione" value="kick_scollega">{{ t('pw_hub_scollega_kick') }}</button>
+  </form>
   {% else %}
   <form method="post" action="/hub/canale" class="riga">
     <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="azione" value="kick_collega">

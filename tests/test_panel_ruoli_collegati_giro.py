@@ -62,7 +62,8 @@ def ambiente(clean_db, monkeypatch):
     return rete, clean_db
 
 
-async def _collega(pool, uid=1001, tipo="affiliate", tw_scade=FUTURO, dc_scade=FUTURO, aggiornato=None, id_="123"):
+async def _collega(pool, uid=1001, tipo="affiliate", tw_scade=FUTURO, dc_scade=FUTURO, aggiornato=None, id_=None):
+    id_ = id_ or ("123" if uid == 1001 else f"123{uid}")  # D208: un account Twitch, un solo Discord
     k = CHIAVE
     await pool.execute(
         "INSERT INTO ruoli_collegati_twitch (user_id, twitch_id, twitch_login, tipo, twitch_token, twitch_refresh, twitch_scade_il, "

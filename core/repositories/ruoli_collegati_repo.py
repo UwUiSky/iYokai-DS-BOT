@@ -33,16 +33,28 @@ class RuoliCollegatiRepository:
 
     async def salva_twitch(
         self, user_id: int, twitch_id: str, login: str, tipo: str, token: str, refresh: str | None, scade_il: datetime | None
-    ) -> None:
-        """Primo passo: i dati di Twitch (e il tipo di canale); il collegamento con Discord si azzera finché non si finisce."""
-        await self._pool.execute(
-            "INSERT INTO ruoli_collegati_twitch (user_id, twitch_id, twitch_login, tipo, twitch_token, twitch_refresh, twitch_scade_il) "
-            "VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (user_id) DO UPDATE SET twitch_id = EXCLUDED.twitch_id, "
-            "twitch_login = EXCLUDED.twitch_login, tipo = EXCLUDED.tipo, twitch_token = EXCLUDED.twitch_token, "
-            "twitch_refresh = EXCLUDED.twitch_refresh, twitch_scade_il = EXCLUDED.twitch_scade_il, "
-            "discord_token = NULL, discord_refresh = NULL, discord_scade_il = NULL, collegato_il = NULL",
-            user_id, twitch_id, login, tipo, token, refresh, scade_il,
-        )
+    ) -> bool:
+        """
+        Primo passo: i dati di Twitch (e il tipo di canale); il collegamento con Discord si azzera finché non si finisce.
+        Un account Twitch dà il ruolo a UN solo account Discord (D208): False se è già collegato a un'altra persona.
+        Un primo passo a metà di un'altra persona non blocca: si toglie.
+        """
+        try:
+            async with self._pool.acquire() as conn, conn.transaction():
+                await conn.execute(
+                    "DELETE FROM ruoli_collegati_twitch WHERE twitch_id = $1 AND user_id <> $2 AND collegato_il IS NULL", twitch_id, user_id
+                )
+                await conn.execute(
+                    "INSERT INTO ruoli_collegati_twitch (user_id, twitch_id, twitch_login, tipo, twitch_token, twitch_refresh, twitch_scade_il) "
+                    "VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (user_id) DO UPDATE SET twitch_id = EXCLUDED.twitch_id, "
+                    "twitch_login = EXCLUDED.twitch_login, tipo = EXCLUDED.tipo, twitch_token = EXCLUDED.twitch_token, "
+                    "twitch_refresh = EXCLUDED.twitch_refresh, twitch_scade_il = EXCLUDED.twitch_scade_il, "
+                    "discord_token = NULL, discord_refresh = NULL, discord_scade_il = NULL, collegato_il = NULL",
+                    user_id, twitch_id, login, tipo, token, refresh, scade_il,
+                )
+        except asyncpg.UniqueViolationError:
+            return False
+        return True
 
     async def leggi_twitch(self, user_id: int) -> tuple[str, str, str] | None:
         """(id Twitch, login, tipo) del primo passo, se c'è."""

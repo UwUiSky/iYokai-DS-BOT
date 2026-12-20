@@ -10072,5 +10072,13 @@
   "reg_inattivita_chiuso_per_inattivita": "Closed for inactivity (panel rule)",
   "reg_inattivita_eliminato_da_una_regola": "Deleted by an inactivity rule",
   "reg_inattivita_riserva_di_canali_spenta": "Channel pool turned off",
-  "reg_tickets_pannello_dei_ticket_eliminato": "Ticket panel deleted"
+  "reg_tickets_pannello_dei_ticket_eliminato": "Ticket panel deleted",
+  "pw_hub_ok_prova": "Канал вказано. Впиши код нижче в опис свого каналу Kick і натисни «Перевірити».",
+  "pw_hub_err_codice_assente": "Не знаходжу код в описі каналу. Збережи опис на Kick і спробуй знову за хвилину.",
+  "pw_hub_err_kick_scaduto": "Термін дії коду минув (він діє 24 години). Відв'яжи канал і вкажи його знову, щоб отримати новий код.",
+  "pw_hub_err_kick_nessuna": "Немає каналу Kick для перевірки. Спершу вкажи його.",
+  "pw_hub_err_troppi_tentativi_kick": "Забагато спроб. Зачекай кілька хвилин і спробуй знову.",
+  "pw_hub_kick_attesa": "Щоб довести, що канал Kick {s_canale} твій, впиши цей код в опис каналу і натисни «Перевірити». Доки це не доведено, канал не показується в розділі iYokai.",
+  "pw_hub_verifica_kick": "Перевірити",
+  "pw_err_twitch_gia_collegato": "Цей акаунт Twitch уже прив'язаний до іншого акаунта Discord. Один акаунт Twitch дає роль лише одному акаунту Discord: спершу відв'яжи інший."
 }

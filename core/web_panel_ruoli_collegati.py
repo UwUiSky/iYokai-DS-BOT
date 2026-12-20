@@ -186,11 +186,13 @@ def registra_rotte(
             return riprova(request)
         twitch_id, login, tipo = profilo
         k = cfg.chiave_cifratura
-        await ruoli_collegati_repo.salva_twitch(
+        salvato = await ruoli_collegati_repo.salva_twitch(
             utente, twitch_id, login, tipo, logica.cifra(k, utente, "twitch_token", token.access_token),
             logica.cifra(k, utente, "twitch_refresh", token.refresh_token), token.scade_il,
         )
         del token  # il token non serve oltre: sta cifrato nel database
+        if not salvato:  # D208: quell'account Twitch dà il ruolo a un altro account Discord
+            return errore(request, 409, "pw_err_collegamento_non_riuscito", "pw_err_twitch_gia_collegato")
         return vai(logica.url_discord(client_id, uri_discord, logica.crea_state(k, utente, logica.SCOPO_DISCORD)))
 
     def _scopo_discord(request: web.Request) -> str | None:

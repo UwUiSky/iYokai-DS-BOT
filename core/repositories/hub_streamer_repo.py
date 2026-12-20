@@ -8,6 +8,8 @@ Funzioni coperte: SPEC D.13 (#108)
 
 from __future__ import annotations
 
+from datetime import datetime
+
 import asyncpg
 
 from core.hub_streamer_logic import MAX_PREFERITI
@@ -24,11 +26,42 @@ class HubStreamerRepository:
         return self._pool_provider()
 
     # ------------------------------------------------------------ canale collegato e consenso
-    async def collega_kick(self, user_id: int, slug: str) -> None:
+    async def collega_kick(self, user_id: int, slug: str, codice: str = "", scade_il: datetime | None = None) -> None:
+        """Dichiara il canale Kick con il suo codice di prova. NON provato: compare nell'hub solo dopo `prova_kick` (D207)."""
         await self._pool.execute(
-            "INSERT INTO hub_canali (user_id, piattaforma, canale) VALUES ($1, 'kick', $2) "
-            "ON CONFLICT (user_id, piattaforma) DO UPDATE SET canale = EXCLUDED.canale", user_id, slug,
+            "INSERT INTO hub_canali (user_id, piattaforma, canale, kick_provato, kick_codice, kick_codice_scade) "
+            "VALUES ($1, 'kick', $2, FALSE, $3, $4) "
+            "ON CONFLICT (user_id, piattaforma) DO UPDATE SET canale = EXCLUDED.canale, kick_provato = FALSE, "
+            "kick_codice = EXCLUDED.kick_codice, kick_codice_scade = EXCLUDED.kick_codice_scade",
+            user_id, slug, codice, scade_il,
         )
+
+    async def richiesta_kick(self, user_id: int) -> dict | None:
+        """La dichiarazione di Kick della persona (provata o no): slug, codice, scadenza, provato."""
+        riga = await self._pool.fetchrow(
+            "SELECT canale, kick_codice, kick_codice_scade, kick_provato FROM hub_canali "
+            "WHERE user_id = $1 AND piattaforma = 'kick' AND canale <> ''", user_id,
+        )
+        return None if riga is None else {
+            "canale": riga["canale"], "codice": riga["kick_codice"], "scade_il": riga["kick_codice_scade"], "provato": riga["kick_provato"],
+        }
+
+    async def prova_kick(self, user_id: int, slug: str) -> list[int]:
+        """
+        La persona ha provato che il canale è suo: segna la dichiarazione come provata e toglie quelle (false) degli altri
+        sullo stesso canale. Lo streamer vero può sempre togliere un collegamento falso al suo canale. Torna chi è stato tolto.
+        """
+        async with self._pool.acquire() as conn, conn.transaction():
+            aggiornate = await conn.execute(
+                "UPDATE hub_canali SET kick_provato = TRUE, kick_codice = '', kick_codice_scade = NULL "
+                "WHERE user_id = $1 AND piattaforma = 'kick' AND lower(canale) = lower($2)", user_id, slug,
+            )
+            if not aggiornate.endswith(" 1"):
+                return []
+            tolti = await conn.fetch(
+                "DELETE FROM hub_canali WHERE piattaforma = 'kick' AND lower(canale) = lower($1) AND user_id <> $2 RETURNING user_id", slug, user_id,
+            )
+            return [r["user_id"] for r in tolti]
 
     async def scollega_kick(self, user_id: int) -> bool:
         esito = await self._pool.execute("DELETE FROM hub_canali WHERE user_id = $1 AND piattaforma = 'kick'", user_id)
@@ -48,7 +81,7 @@ class HubStreamerRepository:
                    ON h.user_id = r.user_id AND h.piattaforma = 'twitch' WHERE r.user_id = $1
                UNION ALL
                SELECT piattaforma, canale, mostra FROM hub_canali
-                WHERE user_id = $1 AND piattaforma = 'kick' AND canale <> ''""", user_id,
+                WHERE user_id = $1 AND piattaforma = 'kick' AND canale <> '' AND kick_provato""", user_id,
         )
         return {r["piattaforma"]: (r["canale"], r["mostra"]) for r in righe}
 
@@ -59,7 +92,7 @@ class HubStreamerRepository:
                  FROM ruoli_collegati_twitch r LEFT JOIN hub_canali h
                    ON h.user_id = r.user_id AND h.piattaforma = 'twitch'
                UNION ALL
-               SELECT piattaforma, lower(canale), mostra FROM hub_canali WHERE piattaforma = 'kick' AND canale <> ''"""
+               SELECT piattaforma, lower(canale), mostra FROM hub_canali WHERE piattaforma = 'kick' AND canale <> '' AND kick_provato"""
         )
         return [(r["p"], r["c"], r["m"]) for r in righe]
 

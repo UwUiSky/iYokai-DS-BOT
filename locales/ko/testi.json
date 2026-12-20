@@ -10072,5 +10072,13 @@
   "reg_inattivita_chiuso_per_inattivita": "Closed for inactivity (panel rule)",
   "reg_inattivita_eliminato_da_una_regola": "Deleted by an inactivity rule",
   "reg_inattivita_riserva_di_canali_spenta": "Channel pool turned off",
-  "reg_tickets_pannello_dei_ticket_eliminato": "Ticket panel deleted"
+  "reg_tickets_pannello_dei_ticket_eliminato": "Ticket panel deleted",
+  "pw_hub_ok_prova": "채널을 신고했습니다. 아래 코드를 Kick 채널 설명에 적고 「확인」을 누르세요.",
+  "pw_hub_err_codice_assente": "채널 설명에서 코드를 찾을 수 없습니다. Kick에서 설명을 저장한 뒤 잠시 후 다시 시도하세요.",
+  "pw_hub_err_kick_scaduto": "코드가 만료되었습니다(24시간 유효). 채널 연결을 해제하고 다시 신고하면 새 코드를 받습니다.",
+  "pw_hub_err_kick_nessuna": "확인할 Kick 채널이 없습니다. 먼저 신고하세요.",
+  "pw_hub_err_troppi_tentativi_kick": "시도 횟수가 너무 많습니다. 몇 분 후에 다시 시도하세요.",
+  "pw_hub_kick_attesa": "Kick 채널 {s_canale}이(가) 본인 것임을 증명하려면 이 코드를 채널 설명에 적고 「확인」을 누르세요. 증명되기 전에는 iYokai 섹션에 채널이 표시되지 않습니다.",
+  "pw_hub_verifica_kick": "확인",
+  "pw_err_twitch_gia_collegato": "이 Twitch 계정은 이미 다른 Discord 계정에 연결되어 있습니다. Twitch 계정 하나는 Discord 계정 하나에만 역할을 줍니다. 먼저 다른 계정의 연결을 해제하세요."
 }

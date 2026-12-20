@@ -10072,5 +10072,13 @@
   "reg_inattivita_chiuso_per_inattivita": "Closed for inactivity (panel rule)",
   "reg_inattivita_eliminato_da_una_regola": "Deleted by an inactivity rule",
   "reg_inattivita_riserva_di_canali_spenta": "Channel pool turned off",
-  "reg_tickets_pannello_dei_ticket_eliminato": "Ticket panel deleted"
+  "reg_tickets_pannello_dei_ticket_eliminato": "Ticket panel deleted",
+  "pw_hub_ok_prova": "Channel declared. Put the code below in your Kick channel description, then press “Verify”.",
+  "pw_hub_err_codice_assente": "I can't find the code in the channel description. Save the description on Kick and try again in a moment.",
+  "pw_hub_err_kick_scaduto": "The code has expired (it lasts 24 hours). Unlink the channel and declare it again to get a new one.",
+  "pw_hub_err_kick_nessuna": "There is no Kick channel to verify. Declare it first.",
+  "pw_hub_err_troppi_tentativi_kick": "Too many attempts. Wait a few minutes and try again.",
+  "pw_hub_kick_attesa": "To prove the Kick channel {s_canale} is yours, put this code in the channel description, then press “Verify”. Until it is proven, the channel does not appear in the iYokai section.",
+  "pw_hub_verifica_kick": "Verify",
+  "pw_err_twitch_gia_collegato": "This Twitch account is already linked to another Discord account. A Twitch account gives the role to one Discord account only: unlink the other one first."
 }
