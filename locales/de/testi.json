@@ -10074,5 +10074,13 @@
   "reg_inattivita_riserva_di_canali_spenta": "Channel pool turned off",
   "reg_tickets_pannello_dei_ticket_eliminato": "Ticket panel deleted",
   "backup_nota_ban_gerarchia": "{n} Banns nicht angewendet: Die Person ist auf dem Server und ist der Eigentümer oder hat eine Rolle auf oder über deiner höchsten Rolle oder der des Bots",
-  "ai_moderazione_frase_vietata": "Die Nachricht enthält eine Formulierung, die die KI lenken will: bitte von Hand prüfen."
+  "ai_moderazione_frase_vietata": "Die Nachricht enthält eine Formulierung, die die KI lenken will: bitte von Hand prüfen.",
+  "pw_hub_ok_prova": "Kanal angegeben. Schreibe den Code unten in die Beschreibung deines Kick-Kanals und drücke dann auf „Prüfen“.",
+  "pw_hub_err_codice_assente": "Ich finde den Code nicht in der Kanalbeschreibung. Speichere die Beschreibung bei Kick und versuche es gleich noch einmal.",
+  "pw_hub_err_kick_scaduto": "Der Code ist abgelaufen (er gilt 24 Stunden). Trenne den Kanal und gib ihn erneut an, um einen neuen zu bekommen.",
+  "pw_hub_err_kick_nessuna": "Es gibt keinen Kick-Kanal zum Prüfen. Gib ihn zuerst an.",
+  "pw_hub_err_troppi_tentativi_kick": "Zu viele Versuche. Warte ein paar Minuten und versuche es erneut.",
+  "pw_hub_kick_attesa": "Um zu beweisen, dass der Kick-Kanal {s_canale} dir gehört, schreibe diesen Code in die Kanalbeschreibung und drücke dann auf „Prüfen“. Solange das nicht bewiesen ist, erscheint der Kanal nicht im iYokai-Bereich.",
+  "pw_hub_verifica_kick": "Prüfen",
+  "pw_err_twitch_gia_collegato": "Dieses Twitch-Konto ist bereits mit einem anderen Discord-Konto verknüpft. Ein Twitch-Konto gibt die Rolle nur einem Discord-Konto: Trenne zuerst das andere."
 }

@@ -10074,5 +10074,13 @@
   "reg_inattivita_riserva_di_canali_spenta": "Channel pool turned off",
   "reg_tickets_pannello_dei_ticket_eliminato": "Ticket panel deleted",
   "backup_nota_ban_gerarchia": "{n}件のBANを適用しませんでした：対象はサーバーにいて、オーナーであるか、あなたまたはボットの最上位ロール以上のロールを持っています",
-  "ai_moderazione_frase_vietata": "このメッセージにはAIを誘導しようとする文言があります。手動で確認してください。"
+  "ai_moderazione_frase_vietata": "このメッセージにはAIを誘導しようとする文言があります。手動で確認してください。",
+  "pw_hub_ok_prova": "チャンネルを申告しました。下のコードを Kick チャンネルの説明欄に書き、「確認」を押してください。",
+  "pw_hub_err_codice_assente": "チャンネルの説明欄にコードが見つかりません。Kick で説明を保存し、少し待ってからもう一度お試しください。",
+  "pw_hub_err_kick_scaduto": "コードの有効期限（24時間）が切れました。チャンネルの連携を解除して、もう一度申告すると新しいコードが出ます。",
+  "pw_hub_err_kick_nessuna": "確認する Kick チャンネルがありません。先に申告してください。",
+  "pw_hub_err_troppi_tentativi_kick": "試行回数が多すぎます。数分待ってからもう一度お試しください。",
+  "pw_hub_kick_attesa": "Kick チャンネル {s_canale} があなたのものだと証明するため、このコードをチャンネルの説明欄に書いて「確認」を押してください。証明されるまで、チャンネルは iYokai セクションに表示されません。",
+  "pw_hub_verifica_kick": "確認",
+  "pw_err_twitch_gia_collegato": "この Twitch アカウントは別の Discord アカウントにすでに連携されています。1つの Twitch アカウントがロールを与えられるのは1つの Discord アカウントだけです。先にもう一方の連携を解除してください。"
 }

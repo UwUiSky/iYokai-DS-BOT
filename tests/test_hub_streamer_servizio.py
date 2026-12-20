@@ -4,11 +4,14 @@ tests/test_hub_streamer_servizio.py
 Hub degli streamer (D158): elenco con sezione iYokai (solo con consenso), preferiti, indirizzi dei lettori, collegamento Kick.
 """
 
+from datetime import datetime, timedelta, timezone
+
 import pytest
 
 from core import hub_streamer_logic as h
 from core import hub_streamer_servizio as s
 from core.repositories.hub_streamer_repo import HubStreamerRepository
+from core.web_panel_logic import LimiteFrequenza
 
 
 class FintoHub:
@@ -92,11 +95,48 @@ def test_indirizzi_dei_lettori_ufficiali():
     assert s.guarda("kick", "Abc", "https://p.it/")["pagina"] == "https://p.it/hub/guarda/kick/abc"
 
 
-async def test_collega_kick_verifica_lo_slug(ambiente):
+async def test_collega_kick_verifica_lo_slug(ambiente, monkeypatch):
     finto, repo = ambiente
-    assert await s.collega_kick(5, "https://kick.com/XX") == "ok"
-    assert await repo.canali_della_persona(5) == {"kick": ("xx", True)}
+    monkeypatch.setattr(s, "_dichiarazioni_kick", LimiteFrequenza(100, 60))
+    assert await s.collega_kick(5, "https://kick.com/XX") == "prova"
+    assert await repo.canali_della_persona(5) == {}  # dichiarato ma non provato: non compare
     assert await s.collega_kick(5, "altro") == "non_trovato"
     finto.kick = None
     assert await s.collega_kick(5, "xx") == "non_raggiungibile"
     assert await s.collega_kick(5, "!!") == "dati_non_validi"
+
+
+async def test_prove_kick_con_tetto_per_persona(ambiente, monkeypatch):
+    finto, repo = ambiente
+    monkeypatch.setattr(s, "_dichiarazioni_kick", LimiteFrequenza(100, 60))
+    monkeypatch.setattr(s, "_tentativi_kick", LimiteFrequenza(3, 60))
+    assert await s.collega_kick(5, "xx") == "prova"
+    assert [await s.verifica_kick(5) for _ in range(4)] == ["codice_assente"] * 3 + ["troppi_tentativi"]
+    monkeypatch.setattr(s, "_dichiarazioni_kick", LimiteFrequenza(1, 60))
+    assert await s.collega_kick(8, "xx") == "prova" and await s.collega_kick(8, "xx") == "troppi_tentativi"
+
+
+async def test_prova_del_canale_kick_con_il_codice_nella_descrizione(ambiente, monkeypatch):
+    finto, repo = ambiente
+    monkeypatch.setattr(s, "_dichiarazioni_kick", LimiteFrequenza(100, 60))
+    assert await s.verifica_kick(5) == "nessuna_richiesta"
+    assert await s.collega_kick(5, "xx") == "prova"
+    codice = (await s.richiesta_kick(5))["codice"]
+    assert codice.startswith("iyokai-") and len(codice) > 12
+    finto.kick = {"data": [{"slug": "xx", "channel_description": "ciao a tutti"}]}
+    assert await s.verifica_kick(5) == "codice_assente"
+    assert await s.collega_kick(6, "xx") == "prova"  # un altro dichiara lo stesso canale: non può provarlo senza il suo codice
+    finto.kick = {"data": [{"slug": "xx", "channel_description": f"Streamer. {codice}"}]}
+    assert await s.verifica_kick(6) == "codice_assente"  # il codice di 5 non vale per 6
+    assert await s.verifica_kick(5) == "ok"
+    assert await repo.canali_della_persona(5) == {"kick": ("xx", True)} and await s.richiesta_kick(5) is None
+    assert await repo.richiesta_kick(6) is None  # la dichiarazione dell'altro è stata tolta
+    assert await s.verifica_kick(5) == "nessuna_richiesta"
+
+
+async def test_codice_kick_scaduto(ambiente, monkeypatch):
+    finto, repo = ambiente
+    monkeypatch.setattr(s, "_dichiarazioni_kick", LimiteFrequenza(100, 60))
+    await repo.collega_kick(5, "xx", "iyokai-vecchio", datetime.now(timezone.utc) - timedelta(minutes=1))
+    finto.kick = {"data": [{"slug": "xx", "channel_description": "iyokai-vecchio"}]}
+    assert await s.verifica_kick(5) == "scaduto" and await repo.canali_della_persona(5) == {}

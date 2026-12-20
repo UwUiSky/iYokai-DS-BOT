@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import csv
 import io
-import json
 from dataclasses import dataclass
 
+from core.json_sicuro import carica_json
 from core.i18n import ErroreTesto
 
 MAX_BYTE_FILE = 2 * 1024 * 1024
@@ -61,7 +61,7 @@ def _prendi(riga: dict, chiavi: tuple[str, ...]):
 
 def _righe_da_json(testo: str) -> list:
     try:
-        dati = json.loads(testo)
+        dati = carica_json(testo)
     except ValueError as errore:
         raise ImportNonValido("liv_import_err_json_non_valido") from errore
     if isinstance(dati, dict):  # formato con un elenco dentro («players», «users», «levels»)

@@ -12,11 +12,14 @@ import pytest
 
 from core import hub_streamer_logic as h
 from core import hub_streamer_servizio as servizio
+from core.web_panel_logic import LimiteFrequenza
 from core.repositories.hub_streamer_repo import HubStreamerRepository
 from tests.test_web_panel_server import _client, _csrf, _entra, ambiente  # noqa: F401 - `ambiente` è una fixture
 
 
 class FintoHub:
+    descrizione = ""
+
     async def dirette(self, p, categoria=""):
         return [h.DirettaHub(p, "uno", "Uno", titolo="Una partita", spettatori=12, anteprima="https://static-cdn.jtvnw.net/a.jpg", id_diretta="1")]
 
@@ -30,12 +33,14 @@ class FintoHub:
         return {c: None for c in coppie}
 
     async def kick_canale(self, slug):
-        return {"data": [{"slug": slug}]}
+        return {"data": [{"slug": slug, "channel_description": self.descrizione}]}
 
 
 @pytest.fixture
 def hub(ambiente, monkeypatch):
     monkeypatch.setattr(servizio, "_hub", FintoHub())
+    monkeypatch.setattr(servizio, "_dichiarazioni_kick", LimiteFrequenza(100, 60))
+    monkeypatch.setattr(servizio, "_tentativi_kick", LimiteFrequenza(100, 60))
     monkeypatch.setattr(servizio, "hub_streamer_repo", HubStreamerRepository(pool_provider=lambda: ambiente.pool))
     import core.web_panel_hub as pagine
 
@@ -137,6 +142,14 @@ async def test_preferiti_e_consenso_con_csrf(hub):
         assert r.status == 302 and "esito=preferito" in r.headers["Location"]
         assert "Togli dai preferiti" in await (await client.get("/hub?p=kick")).text()
         r = await client.post("/hub/canale", data={"csrf": csrf, "azione": "kick_collega", "canale": "https://kick.com/Mio"}, allow_redirects=False)
+        assert "esito=prova" in r.headers["Location"]
+        codice = await hub.pool.fetchval("SELECT kick_codice FROM hub_canali WHERE piattaforma = 'kick'")
+        testo = await (await client.get("/hub?p=kick&esito=prova")).text()
+        assert codice in testo and "Nascondimi" not in testo  # da provare: il codice si vede, il canale non è collegato
+        r = await client.post("/hub/canale", data={"csrf": csrf, "azione": "kick_verifica"}, allow_redirects=False)
+        assert "esito=codice_assente" in r.headers["Location"]
+        servizio.hub().descrizione = f"sono io {codice}"
+        r = await client.post("/hub/canale", data={"csrf": csrf, "azione": "kick_verifica"}, allow_redirects=False)
         assert "esito=collegato" in r.headers["Location"]
         testo = await (await client.get("/hub")).text()
         assert "mio" in testo and "Nascondimi" in testo

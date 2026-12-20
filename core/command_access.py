@@ -282,6 +282,28 @@ async def ha_livello_sicurezza(guild: discord.Guild, membro: discord.Member | No
     )
 
 
+async def ha_livello(guild: discord.Guild, membro: discord.Member | None, livello: Livello) -> bool:
+    """
+    Lo stesso esito di `controlla` per chi non passa da un'interazione (Desktop, pannello): permesso di Discord,
+    ruolo configurato o proprietario del server, ADESSO. `membro` None = nessuno. OWNER e FOUNDER seguono `decidi_accesso`.
+    """
+    if membro is None:
+        return False
+    configurato = None
+    if livello in _REGOLE:
+        configurato = await leggi_ruolo(guild.id, _REGOLE[livello][1])
+    return decidi_accesso(
+        livello,
+        user_id=membro.id,
+        owner_bot_id=config.OWNER_ID,
+        guild_owner_id=guild.owner_id,
+        permessi=membro.guild_permissions,
+        ruoli_utente_ids=[r.id for r in membro.roles],
+        ruolo_configurato_id=configurato,
+        ruolo_esiste=configurato is not None and guild.get_role(configurato) is not None,
+    )
+
+
 # ----------------------------------------------------------------------
 # Controllo sulle interazioni
 # ----------------------------------------------------------------------

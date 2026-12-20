@@ -33,6 +33,19 @@ MAX_RUOLI_PER_LIVELLO = 10
 # (una rotta che non c'è viene rifiutata) e `_server` non scende mai sotto il livello scritto qui: un handler
 # dimenticato non apre niente. Un test controlla che ogni rotta registrata ci sia, e prova ogni rotta con
 # lettura, scrittura, admin ed estraneo.
+# Le pagine personali dove chi è nella blacklist del bot non entra (SEC-10): collegamenti, hub, premium, verifica dell'età,
+# rimozione di una clip. «I miei dati» resta aperta a tutti: è un diritto, non una funzione.
+PERCORSI_SENZA_BLACKLIST = ("/ruoli-collegati", "/hub", "/premium", "/nsfw-eta")
+ROTTE_SENZA_BLACKLIST = ("/clip/{codice}/rimuovi",)
+
+
+def vieta_alla_blacklist(percorso_canonico: str) -> bool:
+    """Vero se la rotta (percorso con i segnaposto, come in `livello_rotta`) è tra quelle chiuse a chi è nella blacklist."""
+    return percorso_canonico in ROTTE_SENZA_BLACKLIST or any(
+        percorso_canonico == base or percorso_canonico.startswith(base + "/") for base in PERCORSI_SENZA_BLACKLIST
+    )
+
+
 PUBBLICA = "pubblica"          # senza accesso: pagine pubbliche e di ingresso
 SESSIONE = "sessione"          # serve solo aver fatto l'accesso (pagine personali)
 PROPRIETARIO = "proprietario"  # solo il proprietario del bot

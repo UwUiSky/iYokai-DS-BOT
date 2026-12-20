@@ -10074,5 +10074,13 @@
   "reg_inattivita_riserva_di_canali_spenta": "Riserva di canali spenta",
   "reg_tickets_pannello_dei_ticket_eliminato": "Pannello dei ticket eliminato",
   "backup_nota_ban_gerarchia": "{n} ban non applicati: la persona è nel server ed è il proprietario o ha un ruolo pari o sopra il tuo ruolo più alto o quello del bot",
-  "ai_moderazione_frase_vietata": "Il messaggio contiene una frase che prova a guidare l'AI: controllalo a mano."
+  "ai_moderazione_frase_vietata": "Il messaggio contiene una frase che prova a guidare l'AI: controllalo a mano.",
+  "pw_hub_ok_prova": "Canale dichiarato. Scrivi il codice qui sotto nella descrizione del tuo canale Kick, poi premi «Verifica».",
+  "pw_hub_err_codice_assente": "Non trovo il codice nella descrizione del canale. Salva la descrizione su Kick e riprova tra qualche istante.",
+  "pw_hub_err_kick_scaduto": "Il codice è scaduto (dura 24 ore). Scollega il canale e dichiaralo di nuovo per averne uno nuovo.",
+  "pw_hub_err_kick_nessuna": "Non c'è nessun canale Kick da verificare. Dichiaralo prima.",
+  "pw_hub_err_troppi_tentativi_kick": "Troppi tentativi. Aspetta qualche minuto e riprova.",
+  "pw_hub_kick_attesa": "Per provare che il canale Kick {s_canale} è tuo, scrivi questo codice nella descrizione del canale, poi premi «Verifica». Finché non è provato, il canale non compare nella sezione iYokai.",
+  "pw_hub_verifica_kick": "Verifica",
+  "pw_err_twitch_gia_collegato": "Questo account Twitch è già collegato a un altro account Discord. Un account Twitch dà il ruolo a un solo account Discord: scollega prima l'altro."
 }

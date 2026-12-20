@@ -23,6 +23,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from core.confronto_sicuro import uguali
 from core import ac_registrazioni_servizio as registrazioni
 from core import ac_spazio as spazio_s3
 from core.iyokai_ac_logic import ErroreAC
@@ -107,7 +108,7 @@ def leggi_token(token: object, ora: float | None = None) -> dict | None:
     if chiave is None or not isinstance(token, str) or token.count(".") != 1 or len(token) > 600:
         return None
     corpo, firma = token.split(".")
-    if not hmac.compare_digest(hmac.new(chiave, corpo.encode(), hashlib.sha256).hexdigest(), firma):
+    if not uguali(hmac.new(chiave, corpo.encode(), hashlib.sha256).hexdigest(), firma):
         return None
     try:
         dati = json.loads(base64.urlsafe_b64decode(corpo + "=" * (-len(corpo) % 4)))

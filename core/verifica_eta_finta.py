@@ -14,6 +14,7 @@ import hmac
 import json
 from typing import Mapping
 
+from core.confronto_sicuro import uguali
 from core.verifica_eta import ErroreVerificaEta, Esito, FornitoreVerificaEta, Risultato, SessioneAvviata
 
 
@@ -49,7 +50,7 @@ class FornitoreFinto(FornitoreVerificaEta):
         return hmac.new(cls.SEGRETO, corpo, hashlib.sha256).hexdigest()
 
     def firma_valida(self, corpo: bytes, intestazioni: Mapping[str, str]) -> bool:
-        return hmac.compare_digest(self.firma(corpo), intestazioni.get("X-Signature", ""))
+        return uguali(self.firma(corpo), intestazioni.get("X-Signature", ""))
 
     def sessione_da_webhook(self, corpo: bytes) -> tuple[str, str] | None:
         dati = json.loads(corpo)

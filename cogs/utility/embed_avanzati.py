@@ -81,6 +81,9 @@ class BottoneTag(
         testo = tag.response
         if cog is not None and isinstance(interaction.user, discord.Member):
             await interaction.response.defer(ephemeral=True)
+            if (motivo := await cog.controlla_innesco(tag, interaction.guild, interaction.channel, interaction.user)) is not None:
+                await interaction.followup.send(t(motivo, lingua), ephemeral=True, allowed_mentions=_NESSUNA)
+                return
             testo, _ = await cog._prepara(tag, interaction.user, interaction.channel, "")
             await interaction.followup.send(testo[:2000], ephemeral=True, allowed_mentions=_NESSUNA)
             return

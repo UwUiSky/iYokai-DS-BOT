@@ -117,13 +117,20 @@ async def puo_gestire(guild: discord.Guild, user_id: int, *, chiedi_a_discord: b
     )
 
 
+async def e_bloccato(user_id: int | None) -> bool:
+    """Chi è nella blacklist del bot (SEC-10) non usa niente dal sito, come per i comandi. L'owner del bot non si blocca."""
+    if user_id is None or user_id == config.OWNER_ID:
+        return False
+    return await blacklist_repo.is_user_blacklisted(user_id)
+
+
 async def livello_accesso(guild: discord.Guild, user_id: int, *, chiedi_a_discord: bool = True) -> str | None:
     """
     Il livello di chi chiede il pannello di questo server, ricalcolato a ogni richiesta (CFG-002):
     «admin» (come i comandi `admin-…`), «scrittura» o «lettura» (ruoli scelti dal server), oppure None.
     Chi è nella blacklist del bot non ha nessun livello, come per i comandi (SEC-10); l'owner del bot non si blocca.
     """
-    if user_id != config.OWNER_ID and await blacklist_repo.is_user_blacklisted(user_id):
+    if await e_bloccato(user_id):
         return None
     if await puo_gestire(guild, user_id, chiedi_a_discord=chiedi_a_discord):
         return accesso.ADMIN

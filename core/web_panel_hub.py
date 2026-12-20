@@ -33,6 +33,11 @@ ESITI = {
     "non_trovato": ("pw_hub_err_non_trovato", True),
     "non_raggiungibile": ("pw_hub_err_non_raggiungibile", True),
     "salvato": ("pw_hub_ok_salvato", False),
+    "prova": ("pw_hub_ok_prova", False),
+    "codice_assente": ("pw_hub_err_codice_assente", True),
+    "kick_scaduto": ("pw_hub_err_kick_scaduto", True),
+    "kick_nessuna": ("pw_hub_err_kick_nessuna", True),
+    "troppi_tentativi": ("pw_hub_err_troppi_tentativi_kick", True),
     "ricerca_lenta": ("pw_hub_err_ricerca_lenta", True),
 }
 
@@ -90,11 +95,12 @@ def registra_rotte(app: web.Application, *, pagina, errore, scrittura, chiave_ut
         categorie = await servizio.categorie(piattaforma)
         preferiti = (await servizio.preferiti(utente))["preferiti"]
         mio = await hub_streamer_repo.canali_della_persona(utente)
+        kick_attesa = None if "kick" in mio else await servizio.richiesta_kick(utente)
         return pagina(
             request, "hub.html", piattaforma=piattaforma, categoria=categoria, numero=numero, testo_cerca=testo_cerca,
             elenco=None if non_disponibile or elenco is None else elenco, risultati=risultati,
             categorie=(categorie or {}).get("categorie", []), preferiti=preferiti,
-            ids_preferiti={(p["piattaforma"], p["canale"]) for p in preferiti}, mio=mio, **extra,
+            ids_preferiti={(p["piattaforma"], p["canale"]) for p in preferiti}, mio=mio, kick_attesa=kick_attesa, **extra,
         )
 
     async def preferiti(request: web.Request) -> web.Response:
@@ -119,9 +125,12 @@ def registra_rotte(app: web.Application, *, pagina, errore, scrittura, chiave_ut
         utente = request[chiave_utente]
         azione = str(form.get("azione", ""))
         if azione == "kick_collega":
-            esito = {"ok": "collegato", "non_trovato": "non_trovato", "non_raggiungibile": "non_raggiungibile"}.get(
+            esito = {"prova": "prova", "non_trovato": "non_trovato", "non_raggiungibile": "non_raggiungibile", "troppi_tentativi": "troppi_tentativi"}.get(
                 await servizio.collega_kick(utente, str(form.get("canale", ""))[:100]), "dati"
             )
+        elif azione == "kick_verifica":
+            esito = {"ok": "collegato", "codice_assente": "codice_assente", "scaduto": "kick_scaduto", "nessuna_richiesta": "kick_nessuna",
+                     "non_raggiungibile": "non_raggiungibile", "troppi_tentativi": "troppi_tentativi"}.get(await servizio.verifica_kick(utente), "dati")
         elif azione == "kick_scollega":
             await hub_streamer_repo.scollega_kick(utente)
             esito = "scollegato"

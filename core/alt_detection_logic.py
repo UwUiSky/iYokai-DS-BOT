@@ -16,6 +16,7 @@ automatico: il bot avvisa lo staff.
 
 from __future__ import annotations
 
+from core.confronto_sicuro import uguali
 from core.i18n import t
 
 import hashlib
@@ -74,7 +75,7 @@ def leggi_token(chiave: str, token: str | None, adesso: float | None = None) -> 
         return None
     guild_id, user_id, scade, firma = parti
     corpo = f"{guild_id}-{user_id}-{scade}"
-    if not hmac.compare_digest(_firma(chiave, "verifica:" + corpo)[:40], firma):
+    if not uguali(_firma(chiave, "verifica:" + corpo)[:40], firma):
         return None
     if int(scade) < (adesso if adesso is not None else time.time()):
         return None

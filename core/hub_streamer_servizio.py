@@ -2,7 +2,7 @@
 core/hub_streamer_servizio.py
 =============================
 Hub degli streamer (D158, #108): le operazioni che usano insieme l'interfaccia di iYokai Desktop e il pannello web (un
-solo punto, D16): elenco delle dirette con la sezione «iYokai», categorie, ricerca, preferiti, collegamento del canale Kick,
+solo punto, D16): elenco delle dirette con la sezione «iYokai», categorie, ricerca, preferiti, collegamento del canale Kick (provato con un codice nella descrizione del canale),
 indirizzi dei lettori ufficiali. Ogni risultato è un dizionario pronto per il JSON o per la pagina.
 Funzioni coperte: SPEC D.13 (#108)
 Dipende da: core/hub_streamer_logic.py, core/hub_streamer_rete.py, core/repositories/hub_streamer_repo.py
@@ -10,6 +10,8 @@ Dipende da: core/hub_streamer_logic.py, core/hub_streamer_rete.py, core/reposito
 
 from __future__ import annotations
 
+import secrets
+from datetime import datetime, timedelta, timezone
 from urllib.parse import quote, urlsplit
 
 from core import hub_streamer_logic as h
@@ -17,6 +19,7 @@ from core.hub_streamer_rete import KICK_BASE, HubStreamer
 from core.repositories.hub_streamer_repo import GIA, OK, PIENO, hub_streamer_repo
 from core.repositories.kick_subscription_repo import kick_subscription_repo
 from core.repositories.twitch_subscription_repo import twitch_subscription_repo
+from core.web_panel_logic import LimiteFrequenza
 
 _hub: HubStreamer | None = None
 
@@ -126,18 +129,62 @@ def guarda(piattaforma: str, canale: str, url_pannello: str) -> dict | None:
     }
 
 
+DURATA_CODICE_KICK = timedelta(hours=24)
+_dichiarazioni_kick = LimiteFrequenza(10, 3600)  # richieste di un nuovo codice, per persona
+_tentativi_kick = LimiteFrequenza(6, 600)  # prove di un codice, per persona (ogni prova chiama Kick)
+
+
+def _codice_kick() -> str:
+    return "iyokai-" + secrets.token_hex(6)
+
+
 async def collega_kick(utente: int, testo: str) -> str:
-    """Il canale Kick dichiarato si verifica con l'API (deve esistere). «ok», «non_trovato», «non_raggiungibile», «dati_non_validi»."""
+    """
+    Dichiara il canale Kick (deve esistere) e dà un codice da scrivere nella descrizione del canale (D207): finché non
+    si prova con `verifica_kick` il canale NON compare nella sezione «iYokai». «prova», «non_trovato», «non_raggiungibile»,
+    «dati_non_validi» o «troppi_tentativi».
+    """
     slug = h.canale_valido(h.KICK, (testo or "").strip().lower().rsplit("/", 1)[-1])
     if slug is None:
         return "dati_non_validi"
+    if not _dichiarazioni_kick.consenti(str(utente)):
+        return "troppi_tentativi"
     payload = await hub().kick_canale(slug)
     if payload is None:
         return "non_raggiungibile"
     if not any(isinstance(v, dict) and str(v.get("slug", "")).lower() == slug for v in payload.get("data", []) or []):
         return "non_trovato"
-    await hub_streamer_repo.collega_kick(utente, slug)
-    return "ok"
+    await hub_streamer_repo.collega_kick(utente, slug, _codice_kick(), datetime.now(timezone.utc) + DURATA_CODICE_KICK)
+    return "prova"
+
+
+async def richiesta_kick(utente: int) -> dict | None:
+    """Per la pagina: la dichiarazione ancora da provare (canale e codice), o None."""
+    r = await hub_streamer_repo.richiesta_kick(utente)
+    return None if r is None or r["provato"] else r
+
+
+async def verifica_kick(utente: int) -> str:
+    """
+    Legge la descrizione del canale su Kick e cerca il codice. «ok» (provato: ora compare), «codice_assente», «scaduto»,
+    «nessuna_richiesta», «non_raggiungibile» o «troppi_tentativi». Un provato resta tale.
+    """
+    r = await hub_streamer_repo.richiesta_kick(utente)
+    if r is None or r["provato"] or not r["codice"]:
+        return "nessuna_richiesta"
+    if not _tentativi_kick.consenti(str(utente)):
+        return "troppi_tentativi"
+    if r["scade_il"] is None or r["scade_il"] < datetime.now(timezone.utc):
+        return "scaduto"
+    payload = await hub().kick_canale(r["canale"])
+    if payload is None:
+        return "non_raggiungibile"
+    for canale in payload.get("data", []) or []:
+        if isinstance(canale, dict) and str(canale.get("slug", "")).lower() == r["canale"]:
+            if r["codice"] in str(canale.get("channel_description") or ""):
+                await hub_streamer_repo.prova_kick(utente, r["canale"])
+                return "ok"
+    return "codice_assente"
 
 
 async def imposta_mostra(utente: int, piattaforma: str, mostra: bool) -> bool:

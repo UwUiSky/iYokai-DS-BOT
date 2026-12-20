@@ -70,7 +70,10 @@ def test_firma_valida_solo_con_il_segreto_giusto():
 def test_la_firma_si_confronta_a_tempo_costante():
     import inspect
 
-    assert "compare_digest" in inspect.getsource(logica.firma_valida)
+    from core import confronto_sicuro
+
+    assert "uguali" in inspect.getsource(logica.firma_valida)  # il confronto è quello comune, a byte
+    assert "compare_digest" in inspect.getsource(confronto_sicuro.uguali)
 
 
 def test_chiavi_tutte_necessarie():

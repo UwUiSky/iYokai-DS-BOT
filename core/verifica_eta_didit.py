@@ -22,6 +22,7 @@ from typing import Any, Mapping
 
 import aiohttp
 
+from core.confronto_sicuro import uguali
 from core.config import config
 from core.verifica_eta import ErroreVerificaEta, Esito, FornitoreVerificaEta, Risultato, SessioneAvviata, leggi_con_tetto
 
@@ -138,7 +139,7 @@ class DiditFornitore(FornitoreVerificaEta):
             return False
         atteso = hmac.new(self._segreto.encode(), corpo, hashlib.sha256).hexdigest()
         # `X-Signature`: HMAC-SHA256 dei byte esatti del corpo (docs.didit.me/integration/webhooks)
-        return any(hmac.compare_digest(atteso, intestazioni.get(nome, "")) for nome in ("X-Signature", "X-Signature-Previous"))
+        return any(uguali(atteso, intestazioni.get(nome, "")) for nome in ("X-Signature", "X-Signature-Previous"))
 
     def sessione_da_webhook(self, corpo: bytes) -> tuple[str, str] | None:
         try:

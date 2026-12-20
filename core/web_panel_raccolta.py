@@ -15,6 +15,7 @@ import json
 
 from aiohttp import web
 
+from core.json_sicuro import carica_json
 from core import backup_raccolta_logic as raccolta
 from core.repositories.backup_raccolta_repo import backup_raccolta_repo
 
@@ -107,7 +108,7 @@ def registra_rotte(app: web.Application, *, pagina, errore, scrittura, chiave_ut
             errori.append(t("pw_modelli_struttura_grande", lingua_di(request)))
         else:
             try:
-                pulita, errori = raccolta.prepara_struttura(json.loads(testo))
+                pulita, errori = raccolta.prepara_struttura(carica_json(testo))
             except ValueError:
                 errori = [t("pw_modelli_struttura_json", lingua_di(request))]
         if nome is None:

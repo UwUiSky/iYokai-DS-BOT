@@ -25,6 +25,7 @@ from typing import Awaitable, Callable
 
 import discord
 
+from core.json_sicuro import carica_json
 from core.i18n import t
 from core.inviti_export_logic import neutralizza_cella
 from core.testo_con_chiave import TestoConChiave, in_lingua
@@ -333,8 +334,8 @@ def leggi_json(contenuto: bytes) -> tuple[dict | None, list[str]]:
     if len(contenuto) > MAX_FILE_BYTE:
         return None, ["il file supera 10 MiB"]
     try:
-        dati = json.loads(contenuto.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as errore:
+        dati = carica_json(contenuto.decode("utf-8"))
+    except ValueError as errore:  # UnicodeDecodeError e JSONDecodeError sono ValueError
         return None, [f"JSON non leggibile: {str(errore)[:200]}"]
     errori = valida_struttura(dati)
     return (dati if not errori else None), errori

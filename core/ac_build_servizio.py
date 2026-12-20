@@ -17,12 +17,12 @@ Dipende da: core/ac_build_logic.py, core/rilasci.py, core/repositories/tornei_re
 from __future__ import annotations
 
 import hashlib
-import hmac
 import json
 import os
 import secrets
 from datetime import datetime, timezone
 
+from core.confronto_sicuro import uguali
 from core import ac_build_logic as logica
 from core import ac_firma_logic as firma
 from core import iyokai_ac_logic as ac_logica
@@ -201,7 +201,7 @@ async def attiva_aik(user_id: int, dati: object) -> dict:
 async def controlla_chiave(user_id: int, torneo_id: int, chiave: str):
     """La sessione se il rapporto è firmato dalla chiave del torneo registrata per la persona; altrimenti `ErroreFirma("chiave")`."""
     sessione = await repo.sessione_ac(torneo_id, user_id)
-    if sessione is None or not hmac.compare_digest(sessione["chiave"], chiave):
+    if sessione is None or not uguali(sessione["chiave"], chiave):
         raise firma.ErroreFirma("chiave")
     return sessione
 
@@ -211,7 +211,7 @@ async def controlla_impronta(torneo_id: int, user_id: int, sessione, variante_ra
     Il rapporto deve venire dalla build che ha registrato la chiave. Un'altra impronta è una manomissione (D197): `ac_manomissione`.
     A torneo chiuso la freschezza della build non conta più (D199): niente ricambio da fare, la pulizia deve potersi registrare.
     """
-    if isinstance(variante_rapporto, str) and hmac.compare_digest(sessione["variante"], variante_rapporto):
+    if isinstance(variante_rapporto, str) and uguali(sessione["variante"], variante_rapporto):
         if not torneo_chiuso and _build_scaduta(sessione):
             raise ErroreAC("ac_build_scaduta")    # il Desktop non ha ricambiato il servizio (D187): non è una manomissione
         return

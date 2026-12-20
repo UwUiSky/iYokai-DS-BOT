@@ -27,7 +27,9 @@ async def test_preferiti_tetto_doppioni_e_toglie(repo, monkeypatch):
 
 
 async def test_kick_dichiarato_e_consenso(repo, clean_db):
-    await repo.collega_kick(5, "xx")
+    await repo.collega_kick(5, "xx", "iyokai-abc")
+    assert await repo.collegati() == [] and await repo.canali_della_persona(5) == {}  # non provato: non compare (D207)
+    assert await repo.prova_kick(5, "xx") == []
     assert await repo.collegati() == [("kick", "xx", True)]
     await repo.imposta_mostra(5, "kick", False)
     assert await repo.collegati() == [("kick", "xx", False)]
@@ -43,3 +45,13 @@ async def test_twitch_dai_ruoli_collegati_con_scelta_di_non_comparire(repo, clea
     await repo.imposta_mostra(9, "twitch", False)
     assert await repo.collegati() == [("twitch", "zeta", False)]
     assert await repo.canali_della_persona(9) == {"twitch": ("Zeta", False)}
+
+
+async def test_la_prova_toglie_le_dichiarazioni_false_degli_altri(repo):
+    await repo.collega_kick(1, "xx", "iyokai-1")  # chi dichiara il canale di un altro
+    await repo.collega_kick(2, "XX", "iyokai-2")
+    assert await repo.collegati() == []
+    assert await repo.prova_kick(2, "XX") == [1]  # lo streamer vero prova e toglie il collegamento falso
+    assert await repo.richiesta_kick(1) is None
+    assert await repo.collegati() == [("kick", "xx", True)]
+    assert await repo.prova_kick(3, "xx") == []  # chi non ha dichiarato non prova niente

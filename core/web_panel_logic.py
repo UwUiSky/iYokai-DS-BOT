@@ -17,6 +17,7 @@ import time
 from collections import OrderedDict, deque
 from urllib.parse import urlencode, urlparse
 
+from core.confronto_sicuro import uguali
 from core.i18n import t
 
 LUNGHEZZA_MINIMA_CHIAVE = 32
@@ -68,7 +69,7 @@ def impronta(token: str) -> str:
 
 
 def _firma(chiave: str, testo: str) -> str:
-    return hmac.new(chiave.encode("utf-8"), testo.encode("utf-8"), hashlib.sha256).hexdigest()
+    return hmac.new(chiave.encode("utf-8"), testo.encode("utf-8", "surrogatepass"), hashlib.sha256).hexdigest()
 
 
 def csrf_per(chiave: str, token_sessione: str) -> str:
@@ -77,7 +78,7 @@ def csrf_per(chiave: str, token_sessione: str) -> str:
 
 
 def csrf_valido(chiave: str, token_sessione: str, inviato: str | None) -> bool:
-    return bool(inviato) and hmac.compare_digest(csrf_per(chiave, token_sessione), str(inviato))
+    return bool(inviato) and str(inviato).isascii() and uguali(csrf_per(chiave, token_sessione), str(inviato))
 
 
 # ------------------------------------------------------------- state OAuth2
@@ -91,17 +92,17 @@ def nuovo_state(chiave: str, adesso: float | None = None) -> tuple[str, str]:
 
 def state_valido(chiave: str, cookie: str | None, state: str | None, adesso: float | None = None) -> bool:
     """Il cookie è nostro, non è scaduto e porta lo stesso `state` tornato da Discord."""
-    if not cookie or not state:
+    if not cookie or not state or not (cookie.isascii() and state.isascii()):
         return False
     parti = cookie.split(".")
     if len(parti) != 3:
         return False
     nonce, scade, firma = parti
-    if not hmac.compare_digest(_firma(chiave, f"state:{nonce}.{scade}"), firma):
+    if not uguali(_firma(chiave, f"state:{nonce}.{scade}"), firma):
         return False
     if not scade.isdigit() or int(scade) < (adesso if adesso is not None else time.time()):
         return False
-    return hmac.compare_digest(nonce, state)
+    return uguali(nonce, state)
 
 
 def url_autorizzazione(client_id: str, redirect_uri: str, state: str) -> str:

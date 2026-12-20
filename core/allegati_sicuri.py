@@ -29,6 +29,7 @@ from pathlib import Path
 
 from urllib.parse import quote
 
+from core.confronto_sicuro import uguali
 from core import allegati_copia, allegati_tipo_logic, immagini_pipeline
 from core.allegati_cancello import cancello
 from core.database import db
@@ -284,7 +285,7 @@ def leggi_token(chiave: str, token: str, *, adesso: float | None = None) -> tupl
     if not parti[3].isascii():
         return None
     corpo = ".".join(parti[:3])
-    if not hmac.compare_digest(_firma(chiave, "allegato:" + corpo), parti[3]):
+    if not uguali(_firma(chiave, "allegato:" + corpo), parti[3]):
         return None
     if int(parti[2]) < (adesso if adesso is not None else time.time()):
         return None

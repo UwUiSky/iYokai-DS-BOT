@@ -10074,5 +10074,13 @@
   "reg_inattivita_riserva_di_canali_spenta": "Channel pool turned off",
   "reg_tickets_pannello_dei_ticket_eliminato": "Ticket panel deleted",
   "backup_nota_ban_gerarchia": "{n} baneos no aplicados: la persona está en el servidor y es el propietario o tiene un rol igual o superior a tu rol más alto o al del bot",
-  "ai_moderazione_frase_vietata": "El mensaje contiene una frase que intenta dirigir a la IA: revísalo a mano."
+  "ai_moderazione_frase_vietata": "El mensaje contiene una frase que intenta dirigir a la IA: revísalo a mano.",
+  "pw_hub_ok_prova": "Canal declarado. Escribe el código de abajo en la descripción de tu canal de Kick y pulsa «Verificar».",
+  "pw_hub_err_codice_assente": "No encuentro el código en la descripción del canal. Guarda la descripción en Kick e inténtalo de nuevo en unos instantes.",
+  "pw_hub_err_kick_scaduto": "El código ha caducado (dura 24 horas). Desvincula el canal y vuelve a declararlo para obtener uno nuevo.",
+  "pw_hub_err_kick_nessuna": "No hay ningún canal de Kick que verificar. Decláralo primero.",
+  "pw_hub_err_troppi_tentativi_kick": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+  "pw_hub_kick_attesa": "Para demostrar que el canal de Kick {s_canale} es tuyo, escribe este código en la descripción del canal y pulsa «Verificar». Mientras no se demuestre, el canal no aparece en la sección de iYokai.",
+  "pw_hub_verifica_kick": "Verificar",
+  "pw_err_twitch_gia_collegato": "Esta cuenta de Twitch ya está vinculada a otra cuenta de Discord. Una cuenta de Twitch da el rol a una sola cuenta de Discord: desvincula primero la otra."
 }

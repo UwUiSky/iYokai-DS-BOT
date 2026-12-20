@@ -13,6 +13,7 @@ import hmac
 import json
 import time
 from dataclasses import dataclass
+from core.confronto_sicuro import uguali
 
 SITO_TOPGG = "topgg"
 TOLLERANZA_FIRMA = 300  # secondi: una firma più vecchia non vale (nessun rinvio di una richiesta rubata)
@@ -41,7 +42,7 @@ def verifica(segreto: str, autorizzazione: str | None, firma: str | None, corpo:
     if not segreto_valido(segreto):
         return False
     chiave = segreto.strip().encode()
-    if autorizzazione and hmac.compare_digest(autorizzazione.strip().encode(), chiave):
+    if autorizzazione and uguali(autorizzazione.strip(), segreto.strip()):
         return True
     if not firma:
         return False
@@ -53,7 +54,7 @@ def verifica(segreto: str, autorizzazione: str | None, firma: str | None, corpo:
     if abs((time.time() if adesso is None else adesso) - t) > TOLLERANZA_FIRMA:
         return False
     atteso = hmac.new(chiave, f"{t}.".encode() + corpo, hashlib.sha256).hexdigest()
-    return hmac.compare_digest(parti.get("v1", "").encode(), atteso.encode())
+    return uguali(parti.get("v1", ""), atteso)
 
 
 def leggi_voto(corpo: bytes) -> Voto | None:

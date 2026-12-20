@@ -16,6 +16,7 @@ import hashlib
 import hmac
 import struct
 import time
+from core.confronto_sicuro import uguali
 
 PASSO_SECONDI = 30
 CIFRE = 6
@@ -73,7 +74,7 @@ def verifica_codice(segreto_base32: str, codice: str | None, *, adesso: float | 
     trovato = None
     for passo in range(centro - FINESTRA_PASSI, centro + FINESTRA_PASSI + 1):  # tutti i passi: tempo di calcolo costante
         atteso = codice_al_passo(segreto_base32, passo)
-        if atteso is not None and hmac.compare_digest(atteso.encode(), testo.encode()) and passo > _ultimo_passo_usato:
+        if atteso is not None and uguali(atteso, testo) and passo > _ultimo_passo_usato:
             trovato = passo
     if trovato is None:
         _errori_di_fila += 1

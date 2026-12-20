@@ -15,6 +15,7 @@ from urllib.parse import urlparse
 
 import discord
 
+from core.json_sicuro import carica_json
 from core.leveling_logic import colore_valido
 from core.testo_con_chiave import TestoConChiave
 
@@ -195,7 +196,7 @@ def da_testo_json(testo: str) -> tuple[DatiEmbed | None, TestoConChiave | None]:
     if len(testo.encode("utf-8")) > MAX_JSON_BYTE:
         return None, TestoConChiave("embedb_err_json_grande")
     try:
-        d = json.loads(testo)
+        d = carica_json(testo)
     except ValueError:
         return None, TestoConChiave("embedb_err_json_non_valido")
     if isinstance(d, dict) and isinstance(d.get("embeds"), list) and d["embeds"]:
