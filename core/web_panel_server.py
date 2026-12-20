@@ -315,6 +315,9 @@ def build_app(
             return _vai("/accedi")
         if livello == regole_accesso.PROPRIETARIO and not ponte.e_proprietario(request[CHIAVE_UTENTE]):
             return _errore(request, 403, "pw_err_accesso_negato", "pw_err_questa_pagina_e_solo_del_proprietario")
+        if request.get(CHIAVE_UTENTE) is not None and regole_accesso.vieta_alla_blacklist(risorsa.canonical) \
+                and await ponte.e_bloccato(request[CHIAVE_UTENTE]):
+            return _errore(request, 403, "pw_err_accesso_negato", "pw_err_questa_pagina_non_e_disponibile")
         return await handler(request)
 
     @web.middleware
