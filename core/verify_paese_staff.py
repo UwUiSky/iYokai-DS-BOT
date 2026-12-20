@@ -172,7 +172,7 @@ async def decidi(interaction: discord.Interaction, user_id: int, approva: bool) 
     riga = await testo_per(interaction, chiave, staff=interaction.user.mention, utente=f"<@{user_id}>")
     try:
         base = interaction.message.embeds[0] if interaction.message and interaction.message.embeds else discord.Embed()
-        base.add_field(name="​", value=(riga + (f"\n{esito}" if esito else ""))[:1024], inline=False)
+        base.add_field(name="\u200b", value=(riga + (f"\n{esito}" if esito else ""))[:1024], inline=False)
         base.color = discord.Color.green() if approva else discord.Color.red()
         await interaction.message.edit(embed=base, view=None, allowed_mentions=discord.AllowedMentions.none())
     except discord.HTTPException:

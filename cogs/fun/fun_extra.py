@@ -155,7 +155,7 @@ class FunExtraCog(CogConGruppi, commands.Cog):
     ) -> None:
         if not await self._modulo_attivo(interaction):
             return
-        await self._scrivi(interaction, logica.trasforma_testo(stile.value, testo, separatore) or "​")
+        await self._scrivi(interaction, logica.trasforma_testo(stile.value, testo, separatore) or "\u200b")
 
     @comando_di_gruppo("fun", nome="casuale", descrizione="Preferiresti, argomento, consiglio, oggetto magico, classe.")
     @app_commands.describe(

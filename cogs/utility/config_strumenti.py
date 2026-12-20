@@ -237,7 +237,7 @@ class ConfigStrumentiCog(CogConGruppi, commands.Cog):
         if config.SUPPORT_SERVER_URL.startswith(("https://", "http://")):
             collegamenti.append(f"[{t('info_supporto', lingua)}]({config.SUPPORT_SERVER_URL})")
         if collegamenti:
-            embed.add_field(name="​", value=" · ".join(collegamenti), inline=False)
+            embed.add_field(name="\u200b", value=" · ".join(collegamenti), inline=False)
         embed.add_field(name=t("info_mod", lingua), value=_stato_mod(interaction.guild_id, lingua), inline=False)
         await interaction.response.send_message(embed=embed, ephemeral=True)
 

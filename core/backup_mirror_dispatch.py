@@ -51,7 +51,7 @@ PAUSA_RATE_LIMIT = 0.25
 # non gestiamo, o un messaggio "di sistema"): un carattere invisibile
 # a larghezza zero evita l'errore senza produrre un mirror leggibile
 # come "vuoto e strano".
-ZERO_WIDTH_SPACE = "​"
+ZERO_WIDTH_SPACE = "\u200b"
 
 
 class BackupMirrorDispatcher:

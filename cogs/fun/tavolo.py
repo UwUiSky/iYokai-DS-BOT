@@ -61,7 +61,7 @@ class TavoloView(BaseView):
         if self.gioco == "tris":
             for r in range(3):
                 for c in range(3):
-                    b = discord.ui.Button(label="​" if not self.griglia[r][c] else SEGNI_TRIS[self.griglia[r][c]], row=r,
+                    b = discord.ui.Button(label="\u200b" if not self.griglia[r][c] else SEGNI_TRIS[self.griglia[r][c]], row=r,
                                           style=discord.ButtonStyle.secondary, disabled=bool(self.griglia[r][c]))
                     b.callback = self._mossa_tris(r, c)
                     self.add_item(b)

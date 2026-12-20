@@ -168,7 +168,7 @@ class DivertimentoCog(commands.Cog):
         self, interaction: discord.Interaction, stile: app_commands.Choice[str], testo: app_commands.Range[str, 1, 500],
         privata: bool = False,
     ) -> None:
-        await self._scrivi(interaction, logica.trasforma_testo(stile.value, testo, " ") or "​", privata)
+        await self._scrivi(interaction, logica.trasforma_testo(stile.value, testo, " ") or "\u200b", privata)
 
     @divertimento.command(name="casuale", description="Preferiresti, argomento, consiglio, oggetto magico.")
     @app_commands.describe(tipo="Cosa vuoi", privata="Solo tu")

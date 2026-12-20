@@ -13,7 +13,7 @@ import unicodedata
 MAX_NICK = 32
 SEGNI_IMPILATI_MAX = 2  # oltre questi, sopra una lettera, e' testo «zalgo»
 # Invisibili e di direzione: non servono a un nome e ne nascondono il contenuto.
-INVISIBILI = frozenset("­​‌‍⁠﻿᠎‎‏‪‫‬‭‮⁦⁧⁨⁩")
+INVISIBILI = frozenset("­\u200b\u200c\u200d\u2060\ufeff\u180e\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 MAX_MEMBRI_GIRO = 1000
 PAUSA_GIRO = 0.4  # secondi tra due modifiche (limite di frequenza di Discord)
 

@@ -21,7 +21,7 @@ MAX_CLIP_UTENTE = 100  # clip tenute in archivio a persona
 LUNGHEZZA_CODICE = 10
 ALFABETO = "abcdefghjkmnpqrstuvwxyz23456789"  # niente 0 o 1 l i
 _CODICE = re.compile(rf"^[{ALFABETO}]{{{LUNGHEZZA_CODICE}}}$")
-_CONTROLLO = re.compile(r"[\x00-\x1f\x7f-\x9f​-‏‪-‮⁦-⁩﻿]")
+_CONTROLLO = re.compile(r"[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]")
 _SPAZI = re.compile(r"\s+")
 
 # Marchi «ftyp» che sono immagini o altro, non video.
@@ -53,7 +53,7 @@ def nome_file(codice: str, tipo: str) -> str:
 def pulisci_titolo(testo: str, massimo: int) -> str:
     """Senza caratteri di controllo, spazi ridotti, tagliato; `@` non può fare ping."""
     pulito = _SPAZI.sub(" ", _CONTROLLO.sub(" ", str(testo))).strip()[:massimo].strip()
-    return pulito.replace("@", "@​")[:massimo] if "@" in pulito else pulito
+    return pulito.replace("@", "@\u200b")[:massimo] if "@" in pulito else pulito
 
 
 def nuovo_codice() -> str:

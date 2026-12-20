@@ -34,7 +34,7 @@ _BASE = (
 )
 _MASCHERATO = re.compile(r"\[([^\]]{0,200})\]\((https?://[^\s)]+)\)")
 _LINK = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)
-_CONTROLLO = re.compile(r"[\x00-\x08\x0b-\x1f\x7f​-‏‪-‮⁦-⁩]")
+_CONTROLLO = re.compile(r"[\x00-\x08\x0b-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2066-\u2069]")
 SEGNO_RIMOSSO = "⛔ link bloccato"
 
 
@@ -79,7 +79,7 @@ async def pulisci_risposta(testo: str) -> tuple[str, int]:
         fine = m.end()
     pezzi.append(testo[fine:])
     testo = "".join(pezzi)
-    testo = re.sub(r"@(everyone|here)", "@​\\1", testo)
+    testo = re.sub(r"@(everyone|here)", "@\u200b\\1", testo)
     testo = re.sub(r"<@[!&]?\d+>", "", testo)
     if len(testo) > MAX_RISPOSTA:
         testo = testo[: MAX_RISPOSTA - 1].rstrip() + "…"
