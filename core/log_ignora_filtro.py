@@ -10,6 +10,8 @@ Funzioni coperte: SPEC §18.6
 
 from __future__ import annotations
 
+import discord
+
 from core.message_log_logic import evento_ignorato
 from core.repositories.log_ignora_repo import log_ignora_repo
 

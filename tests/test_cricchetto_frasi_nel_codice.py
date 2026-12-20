@@ -49,6 +49,7 @@ _BASE = "testo italiano di base: il testo mostrato passa dalla chiave, provata d
 _PROMPT = "istruzioni date all'AI (non le legge nessuno)"
 _CONTENUTI = "contenuti editoriali in italiano, come JOKES, QUOTES e FACTS: giochi di parole e curiosita' (D152)"
 ESENTI_DIZIONARI: dict[tuple[str, str], str] = {
+    ("cogs/ai/voce.py", "NOMI_EVENTI"): _SCELTE,
     ("cogs/automod/automod.py", "_VIOLATION_LABELS"): _SCELTE + " (chiavi amviol_*)",
     ("cogs/moderation/opzioni.py", "_NOMI_AZIONI"): _SCELTE,
     ("cogs/utility/server_stats.py", "VISTE"): _SCELTE + " (chiavi stv_vista_*)",

@@ -260,7 +260,6 @@ ESENTI_ERRORI: dict[tuple[str, str], str] = {
     ("core/sfondi_pronti.py", 'Sfondo troppo pesante.'): _DIFESA,
     ("core/tela_image.py", 'Zona non valida.'): _DIFESA,
     ("core/web_panel_accesso.py", 'rotta doppia nella tabella del pannello:'): _PROGRAMMA,
-    ("core/web_panel_server.py", 'Parte inattesa.'): _PROGRAMMA,
     ("core/welcome_image.py", 'Lo sfondo resta troppo pesante anche ric'): _DIFESA,
     ("core/whitelabel_bot.py", 'Azione del marchio sconosciuta.'): _DIFESA,
     ("core/whitelabel_bot.py", 'Testo di stato troppo lungo.'): _DIFESA,
