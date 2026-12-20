@@ -43,6 +43,7 @@ from core.automod_parole_logic import Filtro, normalizza, trova
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
 from core.repositories.automod_advanced_repo import automod_advanced_repo
+from core.motivi_salvati import motivo_registro
 
 NOME_SOSTITUTIVO = "Nome rimosso"
 MAX_PROVA = 400
@@ -305,7 +306,7 @@ class ParoleOdioCog(CogConGruppi, commands.Cog):
                 continue
             tentativi += 1
             try:
-                await membro.edit(nick=nick, reason="AutoMod: pulizia del nome")
+                await membro.edit(nick=nick, reason=await motivo_registro(guild, "reg_parole_odio_automod_pulizia_del_nome"))
                 fatti += 1
             except discord.HTTPException:  # Forbidden compreso
                 pass

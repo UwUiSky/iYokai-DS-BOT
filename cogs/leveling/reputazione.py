@@ -24,6 +24,7 @@ from core.i18n import lingua_interazione, testo_per
 from core.reputazione_logic import bersaglio_del_grazie, puo_agire, puo_togliere
 from core.repositories.reputazione_repo import MAX_PREMI, reputazione_repo
 from core.role_safety import check_role_assignable
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.reputazione")
 SOLO_UTENTE = discord.AllowedMentions(users=True, roles=False, everyone=False)
@@ -49,9 +50,9 @@ async def sincronizza_ruoli(guild: discord.Guild, membro: discord.Member) -> Non
                 continue
             ha = ruolo in membro.roles
             if punti >= soglia and not ha:
-                await add_roles_se_libero(membro, ruolo, reason="Reputazione: soglia raggiunta")
+                await add_roles_se_libero(membro, ruolo, reason=await motivo_registro(guild, "reg_reputazione_reputazione_soglia_raggiunta"))
             elif punti < soglia and ha:
-                await membro.remove_roles(ruolo, reason="Reputazione: sotto la soglia")
+                await membro.remove_roles(ruolo, reason=await motivo_registro(guild, "reg_reputazione_reputazione_sotto_la_soglia"))
     except discord.HTTPException:
         logger.warning("Reputazione: ruoli per soglia non aggiornati (server %s, utente %s).", guild.id, membro.id)
 
@@ -191,7 +192,7 @@ class ReputazioneCog(CogConGruppi, commands.Cog):
                 continue
             for m in list(ruolo.members)[:500]:
                 try:
-                    await m.remove_roles(ruolo, reason="Reputazione azzerata")
+                    await m.remove_roles(ruolo, reason=await motivo_registro(interaction.guild, "reg_reputazione_reputazione_azzerata"))
                 except discord.HTTPException:
                     break
         await interaction.followup.send(await testo_per(interaction, "rep_azzerata", n=n), ephemeral=True)

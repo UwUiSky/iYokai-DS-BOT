@@ -32,6 +32,7 @@ from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.repositories.shop_repo import shop_repo
 from core.repositories.sociale_repo import sociale_repo
 from core.role_safety import check_role_assignable
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.leveling.inventario")
 NESSUNA_MENZIONE = discord.AllowedMentions.none()
@@ -88,9 +89,9 @@ class InventarioCog(CogConGruppi, commands.Cog):
                 return
             try:
                 if item.azione == "ruolo_dai":
-                    await add_roles_se_libero(interaction.user, ruolo, reason="Oggetto usato")
+                    await add_roles_se_libero(interaction.user, ruolo, reason=await motivo_registro(guild, "reg_inventario_oggetto_usato"))
                 else:
-                    await interaction.user.remove_roles(ruolo, reason="Oggetto usato")
+                    await interaction.user.remove_roles(ruolo, reason=await motivo_registro(guild, "reg_inventario_oggetto_usato"))
             except discord.HTTPException:
                 await inventario_repo.restituisci(guild.id, interaction.user.id, item_id)
                 await interaction.response.send_message(await testo_per(interaction, "inv_azione_fallita"), ephemeral=True)

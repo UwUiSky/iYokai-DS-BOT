@@ -47,6 +47,7 @@ from core.repositories.log_eventi_repo import log_eventi_repo
 from core.repositories.log_personalizza_repo import log_personalizza_repo
 from core.repositories.log_ignora_repo import log_ignora_repo
 from core.ui_base import BaseView
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.logging.config")
 
@@ -216,13 +217,13 @@ class LogConfigCog(CogConGruppi, commands.Cog):
         creati: list[str] = []
         try:
             categoria = await guild.create_category(
-                NOME_CATEGORIA, overwrites=_riservato(guild), reason="/admin-log crea-canali"
+                NOME_CATEGORIA, overwrites=_riservato(guild), reason=await motivo_registro(guild, "reg_log_config_admin_log_crea_canali")
             )
             lingua_srv = await lingua_risposta(guild.id, pubblica=True)  # l'argomento del canale lo leggono tutti
             for tipo in TIPI_LOG:
                 canale = await guild.create_text_channel(
                     NOME_CANALE[tipo], category=categoria, overwrites=_riservato(guild),
-                    topic=descrizione_tipo(tipo, lingua_srv)[:1024], reason="/admin-log crea-canali",
+                    topic=descrizione_tipo(tipo, lingua_srv)[:1024], reason=await motivo_registro(guild, "reg_log_config_admin_log_crea_canali"),
                 )
                 await router.output_channel_repo.imposta(guild.id, tipo, canale.id)
                 if tipo == TIPO_EVENTI:
@@ -263,7 +264,7 @@ class LogConfigCog(CogConGruppi, commands.Cog):
         await interaction.response.defer(ephemeral=True)
         try:
             forum = await guild.create_forum(
-                NOME_FORUM, overwrites=_riservato(guild), reason="/admin-log crea-forum"
+                NOME_FORUM, overwrites=_riservato(guild), reason=await motivo_registro(guild, "reg_log_config_admin_log_crea_forum")
             )
         except discord.HTTPException as errore:
             logger.warning("crea-forum fallito (server %s): %s", guild.id, errore)

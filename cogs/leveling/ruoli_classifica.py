@@ -27,6 +27,7 @@ from core.repositories.leveling_repo import leveling_repo
 from core.repositories.leveling_ruoli_classifica_repo import leveling_ruoli_classifica_repo
 from core.role_safety import check_role_assignable
 from core.giro_periodico import giro_periodico
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.leveling.ruoli_classifica")
 
@@ -128,9 +129,9 @@ class RuoliClassificaCog(CogConGruppi, commands.Cog):
                 continue
             try:
                 if (utente, fascia) in da_dare:
-                    await add_roles_se_libero(membro, ruoli[fascia], reason="Ruolo di classifica")
+                    await add_roles_se_libero(membro, ruoli[fascia], reason=await motivo_registro(guild, "reg_ruoli_classifica_ruolo_di_classifica"))
                 else:
-                    await membro.remove_roles(ruoli[fascia], reason="Ruolo di classifica")
+                    await membro.remove_roles(ruoli[fascia], reason=await motivo_registro(guild, "reg_ruoli_classifica_ruolo_di_classifica"))
                 fatte += 1
             except discord.HTTPException:
                 logger.warning("Ruolo di classifica non aggiornato per %s nel server %s.", utente, guild.id)
