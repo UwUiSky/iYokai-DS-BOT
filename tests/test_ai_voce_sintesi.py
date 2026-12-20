@@ -291,8 +291,11 @@ async def test_ffmpeg_lento_si_ferma_senza_catena_di_eccezioni(monkeypatch):
 
     vero = asyncio.create_subprocess_exec
 
+    processi = []
+
     async def lento(*_args, **kwargs):
-        return await vero("sleep", "30", **kwargs)
+        processi.append(await vero("sleep", "30", **kwargs))
+        return processi[-1]
 
     monkeypatch.setattr(va.asyncio, "create_subprocess_exec", lento)
     inizio = time.monotonic()
@@ -300,4 +303,5 @@ async def test_ffmpeg_lento_si_ferma_senza_catena_di_eccezioni(monkeypatch):
         await va._ffmpeg([], b"", timeout=0.2)
     assert time.monotonic() - inizio < 5
     assert e.value.__cause__ is None and e.value.__suppress_context__
+    assert processi[0].returncode is not None  # ucciso e raccolto subito: nessun processo zombie
 

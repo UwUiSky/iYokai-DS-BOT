@@ -163,7 +163,7 @@ async def test_caricamento_con_riprese_e_impronta_controllata(mondo):
     assert await V.pezzo_del_token("falso.token", "put") is None
 
 
-async def test_chiusura_e_pulizia_alla_scadenza(mondo):
+async def test_chiusura_e_pulizia_alla_scadenza(mondo, monkeypatch):
     t = await _torneo(mondo)
     p = Pezzi(await V.avvia(A, {"torneo": t["id"]}))
     await V.registra_pezzo(A, p.prossimo(b"abc"))
@@ -178,7 +178,9 @@ async def test_chiusura_e_pulizia_alla_scadenza(mondo):
     assert (await V.destinazione(A, {"sessione": p.id, "numero": 0}))["numero"] == 0  # caricare resta possibile
     assert await V.pulisci() == 0  # la finestra non è finita
     await mondo._pool.execute("UPDATE tornei_sessioni_reg SET scade_il = now() - interval '1 minute'")
+    nomi = spia_to_thread(monkeypatch)
     assert await V.pulisci() == 1
+    assert "_cancella_pezzi" in nomi  # i file si cancellano in un thread (#150)
     assert not V.percorso_pezzo(t["id"], A, 0).exists()
     assert await mondo._pool.fetchval("SELECT count(*) FROM tornei_sessioni_reg") == 0
     assert await mondo._pool.fetchval("SELECT count(*) FROM tornei_sessioni_pezzi") == 0

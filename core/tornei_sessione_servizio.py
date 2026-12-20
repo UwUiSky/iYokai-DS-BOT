@@ -263,11 +263,17 @@ async def pulisci(limite: int = 100, ambiente=None) -> int:
     """Alla fine della finestra di revisione: cancella i pezzi dal disco e la sessione (con la chiave) dal database. Ritorna quante."""
     tolte = 0
     for r in await sessioni.scadute(limite):
-        for p in await sessioni.pezzi(r["id"]):
-            percorso_pezzo(r["torneo_id"], r["user_id"], p["numero"], ambiente).unlink(missing_ok=True)
+        percorsi = [percorso_pezzo(r["torneo_id"], r["user_id"], p["numero"], ambiente) for p in await sessioni.pezzi(r["id"])]
+        await asyncio.to_thread(_cancella_pezzi, percorsi)   # #150: fino a migliaia di file, mai nel ciclo degli eventi
         await sessioni.togli(r["id"])
         tolte += 1
     return tolte
+
+
+def _cancella_pezzi(percorsi: list[Path]) -> None:
+    """Cancella i pezzi di una sessione scaduta (quelli che mancano non contano). Legge il disco: si chiama in un thread."""
+    for percorso in percorsi:
+        percorso.unlink(missing_ok=True)
 
 
 def _cartelle_sessioni(base: Path) -> tuple[list[Path], list[tuple[Path, Path]]]:
