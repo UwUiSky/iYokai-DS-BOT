@@ -2599,3 +2599,9 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
   della build: CNG su Windows non firma né verifica Ed25519, e una Ed25519 scritta a mano nel servizio sarebbe un rischio in più. La parte
   privata sta solo nel .env del bot (`AC_TORNEO_CHIAVE`), la pubblica in `servizio/torneo.c` (`strumenti/torneo_chiavi.py`). A torneo
   aperto le sonde sono accese da sole (nessuno mandava «SONDE accendi»); spegnerle vuole l'autorizzazione.
+- Aggiunta del 20/12/2026 (SCF4b, W1): la chiave del torneo si certifica con `NCryptCreateClaim(AUTHORITY_AND_SUBJECT)` (cioè
+  TPM2_Certify della AIK, con il nonce del rapporto) nella sezione `tpm` di ogni rapporto (`chiave_attestata`); il «corpo» coperto
+  dalla quote è il testo firmato prima di `,"tpm":{"presente":`. `tpm_non_attestato` scatta solo quando il server ha la AIK attivata
+  e la chiave della sessione (senza AIK attivata c'è già `tpm_aik_non_legata`), così i PC senza TPM non ricevono due segnali. I valori
+  di Windows usati (PCP_KEY_ATTESTATION_BLOB con magia 'SDAK', NCRYPTBUFFER_CLAIM_KEYATTESTATION_NONCE = 49) vanno confermati sul
+  primo PC vero (VERIFICA_LIVE, SC-AC-SERVIZIO punto 12): il server non impone la magia, solo le misure.

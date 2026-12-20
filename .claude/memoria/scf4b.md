@@ -7,7 +7,7 @@
 - Previsione: 8 voci (scheda SCF4b + aggiunta dell'orchestratore), mi fermo dopo l'ultima o a contesto pieno.
 - Aggiunta (prima della doc): bit del driver IYAC_PROBE_BAR_OUT_OF_RESOURCES 0x0200 -> segnale «bar_fuori_risorse»;
   IYAC_LOG_SYSTEM_VOLUME 0x10 assente -> segnale. Righe dell'intestazione SOLO uguali a origin/fix/sicurezza-ac-driver.
-- Prossimo: voce 2 (W1 chiave del torneo nel TPM + attestazione), poi 7 (MINACCE.md).
+- Prossimo: voce 7 (MINACCE.md 3.3: difese nuove, limiti), poi rapporto finale.
 
 ## Fatto
 - Voce 1 W2+SC4-2+W6: torneo.c/torneo_analisi.c (P-256, sfida monouso), pipe.c, avvio.c, pcie.c; core/ac_torneo_logic.py,
@@ -20,6 +20,8 @@
   (dalla prima build scaricata; EK, SMBIOS, MachineGuid, installazione; dischi e MAC no).
 - Aggiunta driver: 3 righe di iyac_ioctl.h uguali a main; bar_fuori_risorse (40, avviso da solo),
   registro_senza_volume_sistema (20), campo registro.volume_sistema.
+- Voce 2 W1: chiave del torneo non esportabile, certificata dalla AIK (chiave_attestata), quote su H(nonce||H(corpo));
+  server chiave_attestata()/attestata, segnali tpm_chiave_non_attestata, tpm_quote_senza_corpo, tpm_non_attestato.
 - Voce 6 SC4-6: tornei_pacchetto.desktop_installato (solo %ProgramFiles%\iYokai\iYokai.exe) + controllo in installa.ps1.
 
 ## Cose imparate
@@ -31,6 +33,7 @@
 - Fake del Desktop: PipeFinta risponde da sola a «TORNEO sfida» e stacca il messaggio firmato (`autorizzati`).
 
 ## Aperto
+- W1: magia 'SDAK' e NCRYPTBUFFER_CLAIM_KEYATTESTATION_NONCE=49 da confermare su un PC vero (VERIFICA_LIVE punto 12).
 - test_ac_avvisi: il rapporto di prova ora dice torneo aperto e sonde accese (dopo D210 il segnale di stato era giusto).
 - test_desktop_caccia: `troppi_caricamenti` senza err_ in it.json già sulla base (core/desktop_api.py): non mio.
 - Nessuno manda ELENCO al servizio (né Desktop né pacchetto): da decidere chi lo consegna. AC_ELENCO_ULTIMO nel .env.

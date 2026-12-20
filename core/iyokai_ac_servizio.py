@@ -528,7 +528,7 @@ async def _controlla_firma(user_id: int, risposta: object, match_id: object):
     if match is None:
         raise firma.ErroreFirma("chiave")
     sessione = await build.controlla_chiave(user_id, match["torneo_id"], letto.chiave)
-    return letto.rapporto, sessione
+    return letto.rapporto, dict(sessione) | {"corpo_sha256": letto.corpo_sha256}   # W1: il corpo che la quote deve coprire
 
 
 async def registra_rapporto(user_id: int, dati: dict, ambiente=None) -> dict:
@@ -568,7 +568,8 @@ async def registra_rapporto(user_id: int, dati: dict, ambiente=None) -> dict:
     esito = await registra_verdetto(user_id, base | {"rapporto": rapporto}, ambiente)
     verdetto_id = esito["verdetto"]["id"]
     precedente = await repo.rischio_precedente(esito["match"]["id"], user_id, verdetto_id)
-    legata = await ac_tpm_attivazione.legame(match["torneo_id"], user_id, sessione["chiave"], repo._pool) if match is not None else None
+    legata = await ac_tpm_attivazione.legame(match["torneo_id"], user_id, sessione["chiave"], repo._pool,
+                                             sessione.get("corpo_sha256", "")) if match is not None else None
     if match is not None:   # prima di _valuta_rischio, che salva le impronte nuove
         await _cambi_in_torneo(match["torneo_id"], user_id, esito["rapporto"].dati)
     esito["rischio"] = await _valuta_rischio(verdetto_id, esito["rapporto"], user_id, legata)

@@ -88,7 +88,9 @@ BOOL IyacSha256(const void *data, size_t len, BYTE digest[32]);
 /* tpm.c: TPM presente e log TCG dall'avvio (lunghezza e SHA-256) via TBS, sola lettura. */
 void IyacTpmLeggi(BOOL *presente, BOOL *letto, UINT32 *lunghezza, BYTE digest[32]);
 /* tpm.c (D205): sezione `tpm` con quote dei PCR 0-7 sul nonce del rapporto, EK, certificato EK, eventi del log. */
-void IyacTpmScrivi(IYAC_JSON *j, const char *nonceHex);
+struct _IYAC_FIRMA;
+/* Sezione `tpm`. `corpo`: SHA-256 del rapporto fin qui (NULL se non c'è); `firma`: la chiave del torneo da certificare (W1). */
+void IyacTpmScrivi(IYAC_JSON *j, const char *nonceHex, const BYTE *corpo, const struct _IYAC_FIRMA *firma);
 void IyacTpmChiudi(void);   /* libera la chiave di attestazione effimera (nuova SESSIONE, PULIZIA) */
 void IyacTpmSessione(IYAC_JSON *j);   /* nella risposta SESSIONE: "aik" e "ek_pub" della AIK nuova (D205) */
 BOOL IyacTpmAttivaComando(const char *arg, size_t len, IYAC_JSON *out);   /* ATTIVA: ActivateCredential (D205) */
@@ -269,7 +271,7 @@ void IyacCampionatoreFerma(void);
 
 /* ---- rapporto.c ---- */
 BOOL IyacVarianteCalcola(BYTE out[32]);   /* SHA-256 di SHA(iyac.sys) || SHA(servizio): l'impronta della build (D172) */
-BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *nonceHex, IYAC_JSON *out);
+BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *nonceHex, const IYAC_FIRMA *firma, IYAC_JSON *out);
 
 /* ---- pipe.c ---- */
 typedef struct _IYAC_CONTESTO {

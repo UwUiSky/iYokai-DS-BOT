@@ -595,7 +595,7 @@ BOOL IyacVarianteCalcola(BYTE out[32])
     return IyacSha256(both, sizeof(both), out);
 }
 
-BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *nonceHex, IYAC_JSON *out)
+BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *nonceHex, const IYAC_FIRMA *firma, IYAC_JSON *out)
 {
     IYAC_SEGNALI global;
     FILETIME ft;
@@ -638,7 +638,12 @@ BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *no
     IyacScriviInput(out, e, &global);
     IyacScriviDma(out, d, &global);
     IyacScriviBiosImpronta(out, &global);
-    IyacTpmScrivi(out, nonceHex);
+    {
+        /* W1: la quote copre il testo scritto fin qui (il server lo rifà fino a `,"tpm":{"presente":`). */
+        BYTE corpo[32];
+        BOOL haCorpo = !out->overflow && IyacSha256(out->data, out->len, corpo);
+        IyacTpmScrivi(out, nonceHex, haCorpo ? corpo : NULL, firma);
+    }
     IyacHwidScrivi(out);
     IyacScriviModuli(out, d, e, &global);
 

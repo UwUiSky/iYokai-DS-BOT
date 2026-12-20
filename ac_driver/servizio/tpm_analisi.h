@@ -64,6 +64,20 @@ int IyacTpmProprieta(const unsigned char *r, unsigned len, IYAC_TPM_PROP *p);
 /* Eventi dei PCR 0-7 con la loro impronta SHA-256 (tranne EV_NO_ACTION). Mai oltre `len` o `outMax`. Ritorna `r->letto`. */
 int IyacTcgPcrSha256(const unsigned char *log, unsigned len, IYAC_TCG_EVENTO *out, unsigned outMax, IYAC_TCG_PCR *r);
 
+/*
+ * W1: dati della quote del rapporto, nonce (64 cifre esadecimali minuscole o maiuscole) seguito da SHA-256 del corpo (il testo
+ * del rapporto prima della sezione `tpm`). Il servizio ne fa lo SHA-256: la quote copre H(nonce || H(corpo)). 1 se il nonce va.
+ */
+#define IYAC_TPM_QUALIFICA_BYTE 64u
+int IyacTpmQualificaDati(const char *nonceHex, const unsigned char corpo[32], unsigned char dati[IYAC_TPM_QUALIFICA_BYTE]);
+
+/*
+ * W1: la dichiarazione della chiave del torneo fatta dalla AIK (NCryptCreateClaim, PCP_KEY_ATTESTATION_BLOB): sei UINT32
+ * little-endian (magia, piattaforma, intestazione, byte di attestazione, firma e chiave) e le tre parti. 1 se le misure tornano.
+ */
+#define IYAC_TPM_CHIAVE_MAGIA 0x5344414Bu   /* 'SDAK' */
+int IyacTpmChiaveAttestataValida(const unsigned char *blob, unsigned len);
+
 /* SMBIOS tipo 1 (seriale e UUID), 2 (seriale della scheda) e 3 (telaio). `tab`: dati dopo le 8 byte di 'RSMB'. */
 int IyacSmbiosIdentita(const unsigned char *tab, unsigned len, IYAC_SMBIOS_ID *s);
 

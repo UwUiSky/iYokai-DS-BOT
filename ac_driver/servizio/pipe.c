@@ -345,7 +345,7 @@ static BOOL IyacGestisci(IYAC_CONTESTO *c, const char *intera, size_t lenIntera,
         CopyMemory(nonce, req + 9, IYAC_NONCE_HEX_CHARS);
         nonce[IYAC_NONCE_HEX_CHARS] = '\0';
         if (!IyacJsonInit(&report, IYAC_REPORT_MAX_BYTES - 1024)) return FALSE;
-        IyacRapportoCostruisci(&c->driver, &c->elenco, nonce, &report);
+        IyacRapportoCostruisci(&c->driver, &c->elenco, nonce, &c->firma, &report);
         if (!IyacFirmaFirma(&c->firma, (const BYTE *)report.data, report.len, signature)) {
             IyacJsonFree(&report);
             IyacJsonRaw(out, "{\"errore\":\"firma_fallita\"}");

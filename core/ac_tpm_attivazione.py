@@ -80,7 +80,7 @@ async def stessa_ek(torneo_id: int, user_id: int, pool=None) -> list[tuple[int, 
     return [(r["torneo_id"], r["user_id"]) for r in await _repo(pool).stessa_ek(torneo_id, user_id)]
 
 
-async def legame(torneo_id: int, user_id: int, chiave: str, pool=None) -> logica.Legame | None:
-    """La AIK attivata nella sessione in corso (stessa chiave del torneo), o None."""
+async def legame(torneo_id: int, user_id: int, chiave: str, pool=None, corpo_sha256: str = "") -> logica.Legame | None:
+    """La AIK attivata nella sessione in corso (stessa chiave del torneo), o None. W1: con la chiave e l'impronta del corpo."""
     riga = await _repo(pool).attivata(torneo_id, user_id, chiave)
-    return logica.Legame(riga["aik_nome"], riga["ek_sha256"]) if riga else None
+    return logica.Legame(riga["aik_nome"], riga["ek_sha256"], chiave, corpo_sha256) if riga else None

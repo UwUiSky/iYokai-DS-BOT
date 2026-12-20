@@ -101,6 +101,9 @@ SEGNALI: dict[str, tuple[int, str]] = {
     "tpm_firmware_diverso_dalla_cpu": (35, "tpm"), "tpm_virtuale": (30, "tpm"), "tpm_modulo_esterno": (5, "tpm"),
     "tpm_produttore_sconosciuto": (10, "tpm"), "tpm_dati_incoerenti": (25, "tpm"),
     "tpm_aik_non_legata": (35, "tpm"),
+    "tpm_chiave_non_attestata": (30, "tpm"),     # W1: certificazione della chiave del torneo presente ma che non torna
+    "tpm_quote_senza_corpo": (10, "tpm"),        # W1: quote con il solo nonce, non legata a questo rapporto
+    "tpm_non_attestato": (5, "tpm"),             # W1: manca un pezzo della catena (spesso solo un TPM senza certificato EK)
     "tpm_ek_non_verificato": (25, "tpm"),        # quote legata a un EK senza catena fino a una radice nota (TPM software?)
     "tpm_ek_certificato_assente": (15, "tpm"),   # TPM 2.0 senza certificato EK (né NV né scaricato da Windows)   # quote firmata da una AIK non attivata con l'EK nella sessione (può essere di software)
     "tpm_ek_su_altri_pc": (25, "confronto"), "tpm_produttore_insolito_per_la_scheda": (15, "confronto"),
