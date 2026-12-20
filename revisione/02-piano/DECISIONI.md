@@ -2595,3 +2595,7 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
 - Il server confronta ogni rapporto con lo stato vero del torneo (aperto, sonde attese) e l'elenco firmato con l'ultimo
   pubblicato: le differenze sono segnali per lo staff. Anche: stesso EK in due sessioni insieme, EK o HWID nuovi a torneo in
   corso, risposte alle domande a sorpresa troppo lente (possibile relay).
+- Aggiunta del 20/12/2026 (SCF4b): il messaggio del torneo è firmato **ECDSA P-256** e non Ed25519, come l'elenco firmato e il segreto
+  della build: CNG su Windows non firma né verifica Ed25519, e una Ed25519 scritta a mano nel servizio sarebbe un rischio in più. La parte
+  privata sta solo nel .env del bot (`AC_TORNEO_CHIAVE`), la pubblica in `servizio/torneo.c` (`strumenti/torneo_chiavi.py`). A torneo
+  aperto le sonde sono accese da sole (nessuno mandava «SONDE accendi»); spegnerle vuole l'autorizzazione.

@@ -30,6 +30,7 @@ from core import ac_controllo as controllo
 from core import ac_firma_logic as firma
 from core import ac_registrazioni_servizio as registrazioni
 from core import ac_rischio_logic as rischio
+from core import ac_torneo_logic as torneo_logica
 from core import ac_varianti_logic as varianti
 from core import iyokai_ac_logic as logica
 from core import tornei_flusso_logic as flusso_logica
@@ -562,6 +563,7 @@ async def registra_rapporto(user_id: int, dati: dict, ambiente=None) -> dict:
     match = await repo.match(dati.get("match"))
     if match is not None:  # solo la build di quel torneo e giocatore: un'altra impronta è una manomissione (D197)
         await build.controlla_impronta(match["torneo_id"], user_id, sessione, (rapporto.get("driver") or {}).get("variante"))
+        await _confronta_col_torneo(match["torneo_id"], user_id, match["id"], rapporto)
     esito = await registra_verdetto(user_id, base | {"rapporto": rapporto}, ambiente)
     verdetto_id = esito["verdetto"]["id"]
     precedente = await repo.rischio_precedente(esito["match"]["id"], user_id, verdetto_id)
@@ -570,6 +572,19 @@ async def registra_rapporto(user_id: int, dati: dict, ambiente=None) -> dict:
     esito["da_avvisare"] = rischio.da_avvisare(esito["rischio"].livello, precedente)  # mai un ban: solo un avviso a chi decide
     esito["non_firmato"] = None
     return esito
+
+
+async def _confronta_col_torneo(torneo_id: int, user_id: int, match_id: int, rapporto: dict) -> None:
+    """
+    D210: il rapporto contro lo stato vero del torneo. A torneo in corso il servizio deve dirlo aperto e avere le sonde accese;
+    se no un segnale allo staff con il dettaglio (mai un'esclusione: può essere un PC non riavviato o un guasto).
+    """
+    torneo = await repo.torneo(torneo_id)
+    in_corso = torneo is not None and bool(torneo.get("ac_richiesto")) and torneo["stato"] == "aperto"
+    differenze = torneo_logica.differenze_dal_torneo(rapporto, in_corso)
+    if differenze:
+        await controllo.segnala_staff_una_volta(torneo_id, user_id, "stato_torneo_diverso",
+                                                {"differenze": differenze, "match": match_id}, ",".join(differenze))
 
 
 async def _valuta_rischio(verdetto_id: int, rapporto, user_id: int, legata=None) -> rischio.Valutazione:

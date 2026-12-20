@@ -74,6 +74,13 @@ class ServizioTorneiFinto:
         self.consensi.append({"torneo": torneo_id, "modulo": modulo, "minuti": durata_minuti})
         return {"cosa": ["x"], "scade_il": iso(self.ora() + durata_minuti * 60)}
 
+    def _chiama(self, metodo, percorso, parametri=None, corpo=None, massimo=None):
+        """Solo l'autorizzazione del torneo per il servizio AC (D210), con una firma finta: la verifica il servizio vero."""
+        assert (metodo, percorso) == ("POST", "/api/ac/torneo"), percorso
+        self.chiamate.append(("torneo_ac", corpo["torneo"], corpo["azione"]))
+        return {"messaggio": (f"IYAC-TORNEO 1\n{corpo['azione']}\n{corpo['torneo']}\n{corpo['build']}\n{corpo['sessione']}\n"
+                              f"1780000300\n{corpo['sfida']}\nFIRMA " + "c" * 128), "scadenza": 1780000300}
+
     def ac_nonce(self):
         self.chiamate.append(("nonce",))
         return "ab" * 32

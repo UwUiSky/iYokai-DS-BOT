@@ -3,8 +3,9 @@ core/ac_controllo.py
 ====================
 Cosa fa il server quando l'AC di un giocatore non torna (D197, aggiunta del 13/12/2026), in casi ben distinti:
 - `copia_trovata`: la pulizia ha trovato copie dei file dell'AC sui dischi. Solo un avviso allo staff del torneo, che decide.
-- segnali (`segnala_staff`): build della persona già sostituita che si ripete, risposte tardive alle domande a sorpresa. Sono guasti
-  possibili (ricambio non finito, rete, PC sospeso): solo un avviso allo staff, MAI un'esclusione.
+- segnali (`segnala_staff`): build della persona già sostituita che si ripete, risposte tardive alle domande a sorpresa, rapporto che
+  non torna con lo stato vero del torneo (D210). Sono guasti possibili (ricambio non finito, rete, PC sospeso) o prove deboli: solo un
+  avviso allo staff, MAI un'esclusione. `segnala_staff_una_volta` non ripete lo stesso avviso entro mezz'ora.
 - `manomissione` (solo se certa): impronta di un altro torneo o di un altro giocatore, file alterato, firma non valida.
   Accesso bloccato in automatico ed esclusione dal torneo di lui e della sua squadra, motivo fisso «tentata manomissione
   dell'anticheat», avviso allo staff con utente e squadra. È un'esclusione dal torneo, non un ban (D164, D190).
@@ -17,6 +18,7 @@ Dipende da: core/repositories/tornei_repo.py
 from __future__ import annotations
 
 import logging
+import time
 from dataclasses import dataclass
 
 from core.repositories.tornei_repo import tornei_repo as repo
@@ -26,7 +28,11 @@ logger = logging.getLogger("iyokai.ac_controllo")
 MOTIVO_FISSO = "tentata manomissione dell'anticheat"
 CHIAVE_MOTIVO = "ac_motivo_manomissione"  # chiave dei testi per le lingue
 CAUSE = ("altro_torneo", "altro_giocatore", "file_alterato", "firma_non_valida")   # solo manomissioni certe: escludono
-SEGNALI = ("build_scaduta", "risposte_tardive")   # guasti possibili (ricambio non finito, rete, PC in pausa): solo un avviso allo staff
+# Guasti possibili o prove deboli: solo un avviso allo staff. Il testo è `ac_staff_segnale_<tipo>` nelle lingue.
+SEGNALI = ("build_scaduta", "risposte_tardive", "stato_torneo_diverso")
+RIPETI_DOPO_S = 1800          # lo stesso avviso (torneo, persona, tipo, dettaglio) non si ripete entro mezz'ora
+_MAX_RICORDATI = 4096
+_ricordati: dict[tuple, float] = {}
 ESITO_COPIA, ESITO_MANOMISSIONE = "copia_trovata", "manomissione"
 
 _esclusioni: list = []
@@ -93,6 +99,20 @@ async def segnala_staff(torneo_id: int, user_id: int, tipo: str, dati: dict) -> 
             await funzione(torneo_id, user_id, tipo, dati)
         except Exception as errore:
             logger.warning("Segnale dell'AC allo staff non mandato (torneo %s, %s).", torneo_id, type(errore).__name__)
+
+
+async def segnala_staff_una_volta(torneo_id: int, user_id: int, tipo: str, dati: dict, chiave: str = "", ora=time.monotonic) -> bool:
+    """Come `segnala_staff`, ma lo stesso avviso (stessa `chiave`) entro RIPETI_DOPO_S non riparte. True se è partito."""
+    adesso = ora()
+    voce = (torneo_id, user_id, tipo, chiave)
+    if adesso - _ricordati.get(voce, float("-inf")) < RIPETI_DOPO_S:
+        return False
+    if len(_ricordati) >= _MAX_RICORDATI:
+        for vecchia in [k for k, v in _ricordati.items() if adesso - v >= RIPETI_DOPO_S] or list(_ricordati)[:_MAX_RICORDATI // 2]:
+            _ricordati.pop(vecchia, None)
+    _ricordati[voce] = adesso
+    await segnala_staff(torneo_id, user_id, tipo, dati)
+    return True
 
 
 def esito_copie(copie: list[dict]) -> str | None:

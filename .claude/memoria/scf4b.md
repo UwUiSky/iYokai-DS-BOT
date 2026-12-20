@@ -1,0 +1,25 @@
+# Memoria di SCF4b (sicurezza del servizio AC, Desktop e server, caccia SC4, D210)
+
+## Aggiornata
+20/12/2026 · ramo `fix/sicurezza-ac-servizio` · copia /home/user/wt-sc-acs · DB iyokai_wsic3
+
+## In corso
+- Previsione: 8 voci (scheda SCF4b + aggiunta dell'orchestratore), mi fermo dopo l'ultima o a contesto pieno.
+- Aggiunta (prima della doc): bit del driver IYAC_PROBE_BAR_OUT_OF_RESOURCES 0x0200 -> segnale «bar_fuori_risorse»;
+  IYAC_LOG_SYSTEM_VOLUME 0x10 assente -> segnale. Righe dell'intestazione SOLO uguali a origin/fix/sicurezza-ac-driver.
+- Prossimo: voce 2 (W1, chiave del torneo nel TPM certificata dall'AIK, quote su H(nonce||H(corpo))).
+
+## Fatto
+- Voce 1 W2+SC4-2+W6: torneo.c/torneo_analisi.c (P-256, sfida monouso), pipe.c, avvio.c, pcie.c; core/ac_torneo_logic.py,
+  autorizza_torneo + POST /api/ac/torneo, segnale stato_torneo_diverso (una volta ogni 30 min); Desktop TORNEO sfida + collega().
+
+## Cose imparate
+- Le chiavi del servizio sono ECDSA P-256 (CNG): CNG non ha Ed25519 per firmare/verificare. Messaggio del torneo in P-256.
+- Nessuno manda «SONDE accendi»: sonde accese di norma a torneo aperto firmato, spegnerle vuole l'autorizzazione.
+- Test C del servizio: logica pura in *_analisi.c (gcc nativo), resto controllo di sintassi con mingw (compilatori.py).
+
+- I 3 test `ffmpeg_mancante` di test_desktop_tornei_flusso non sono miei (SC3-8 su main): ignorarli.
+- Fake del Desktop: PipeFinta risponde da sola a «TORNEO sfida» e stacca il messaggio firmato (`autorizzati`).
+
+## Aperto
+- Server: AC_TORNEO_CHIAVE nel .env e chiave pubblica in torneo.c (owner, prima della build).

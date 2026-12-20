@@ -123,7 +123,7 @@ class Flusso:
             if copertura.get("torneo_aperto") and copertura.get("partito_con_windows") and not copertura.get("riavvio_necessario"):
                 return None  # già coperto dall'accensione (dopo il riavvio): niente da fare
             chiedi = getattr(self.ac, "riavvio_forzato", None) or self.ac.riavvio_tra_5_minuti
-            chiedi()
+            chiedi(servizio=self._servizio_di(), torneo=torneo["id"])   # D210: il riavvio vuole la firma del bot
         except ErroreAc as errore:
             return {"tipo": "riavvio_errore", "torneo": torneo["id"], "nome": torneo["nome"], "codice": errore.codice}
         avviso = self.ac.avviso() or {}

@@ -18,14 +18,45 @@ COPERTURA = {"torneo_aperto": True, "tipo_avvio": 0, "caricato_dopo_secondi": 3,
              "riavvio_necessario": False, "rinvii": 0}
 
 
+SFIDA_TORNEO = {"torneo": "sfida", "sfida": "5a" * 32, "build": "6b" * 32, "sessione": "0" * 64, "chiave_server": True}
+
+
+def messaggio_torneo(corpo: dict) -> str:
+    """Il messaggio del bot per il servizio (D210) con una firma finta: la pipe finta non la verifica, il servizio vero sì."""
+    return (f"IYAC-TORNEO 1\n{corpo['azione']}\n{corpo['torneo']}\n{corpo['build']}\n{corpo['sessione']}\n1780000300\n"
+            f"{corpo['sfida']}\nFIRMA " + "c" * 128)
+
+
+class ServizioFirmaFinto:
+    """Il bot finto che firma le autorizzazioni del torneo (`POST /api/ac/torneo`) e ricorda le azioni chieste."""
+
+    def __init__(self) -> None:
+        self.azioni: list[str] = []
+
+    def _chiama(self, metodo, percorso, parametri=None, corpo=None, massimo=None):
+        assert (metodo, percorso) == ("POST", "/api/ac/torneo")
+        self.azioni.append(corpo["azione"])
+        return {"messaggio": messaggio_torneo(corpo), "scadenza": 1780000300}
+
+
 class PipeFinta:
-    """Una pipe finta: ricorda ogni richiesta e risponde con la prossima risposta in coda (una per connessione, come il servizio)."""
+    """
+    Una pipe finta: ricorda ogni richiesta e risponde con la prossima risposta in coda (una per connessione, come il servizio).
+    Come il servizio (D210): `TORNEO sfida` ha la sua risposta fissa (non consuma la coda) e il messaggio firmato in coda a un
+    comando si stacca (`autorizzati`: i comandi arrivati con l'autorizzazione).
+    """
 
     def __init__(self, *risposte) -> None:
         self.risposte = list(risposte)
         self.richieste: list[bytes] = []
+        self.autorizzati: list[bytes] = []
 
     def richiedi(self, richiesta: bytes) -> bytes:
+        if richiesta == b"TORNEO sfida":
+            return json.dumps(SFIDA_TORNEO).encode()
+        richiesta, segno, _ = richiesta.partition(b"\nIYAC-TORNEO 1\n")
+        if segno:
+            self.autorizzati.append(richiesta)
         self.richieste.append(richiesta)
         r = self.risposte.pop(0)
         if callable(r):
@@ -37,7 +68,10 @@ class PipeFinta:
 
 def _client(*risposte, piattaforma="win32", ora=lambda: 1000.0):
     pipe = PipeFinta(*risposte)
-    return A.ClientAc(pipe=pipe, piattaforma=piattaforma, ora=ora), pipe
+    c = A.ClientAc(pipe=pipe, piattaforma=piattaforma, ora=ora)
+    if c.disponibile:
+        c.collega(ServizioFirmaFinto(), 77)
+    return c, pipe
 
 
 def _rapporto_testo(nonce=NONCE, **extra) -> bytes:

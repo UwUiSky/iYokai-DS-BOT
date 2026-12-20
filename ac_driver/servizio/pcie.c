@@ -24,19 +24,21 @@ typedef struct _IYAC_FUNZIONE {
     UCHAR config[IYAC_PCI_CONFIG_BYTES];
 } IYAC_FUNZIONE;
 
-static volatile LONG g_sondeAccese = 0;
+/* D210: a torneo aperto (firmato dal server) le sonde sono accese da sole, come il server le aspetta; spegnerle vuole
+ * l'autorizzazione del server (pipe.c). Fuori dal torneo restano sempre spente. */
+static volatile LONG g_sondeSpente = 0;
 
 BOOL IyacSondeImposta(BOOL accese)
 {
-    /* Si accendono solo a torneo aperto (D172); si spengono sempre. */
+    /* Si accendono solo a torneo aperto (D172). */
     if (accese && !IyacAvvioTorneoAperto()) return FALSE;
-    InterlockedExchange(&g_sondeAccese, accese ? 1 : 0);
+    InterlockedExchange(&g_sondeSpente, accese ? 0 : 1);
     return TRUE;
 }
 
 BOOL IyacSondeAccese(void)
 {
-    return g_sondeAccese != 0 && IyacAvvioTorneoAperto();
+    return g_sondeSpente == 0 && IyacAvvioTorneoAperto();
 }
 
 /* Elenco delle funzioni PCI dal driver (config di 256 byte inclusa). */

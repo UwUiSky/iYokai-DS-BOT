@@ -9,7 +9,8 @@ Il driver viene dalla riserva di varianti attestate (lotti mensili dell'owner, s
 servizio si ricostruisce per ogni download e si ricambia ogni ROTAZIONE_S nella stessa sessione (D187); il server manda domande a
 sorpresa ogni pochi minuti, a cui risponde solo la build della sessione, a tempo misurato (`/api/ac/domanda`). Un'impronta sbagliata o una firma non valida è una manomissione (`core/ac_controllo.py`).
 Con la sessione parte anche l'attivazione della AIK del TPM (D205): credenziale nella risposta, segreto aperto dal TPM con
-`POST /api/ac/attiva` (`core/ac_tpm_attivazione.py`).
+`POST /api/ac/attiva` (`core/ac_tpm_attivazione.py`). «Torneo aperto» e le azioni pericolose nel servizio (riavvio, sonde spente,
+pulizia, fine) le autorizza il server con un messaggio firmato (`POST /api/ac/torneo`, D210, `core/ac_torneo_logic.py`).
 Funzioni coperte: SPEC D.19 (#179, D172, D197, D205)
 Dipende da: core/ac_build_logic.py, core/rilasci.py, core/repositories/tornei_repo.py
 """
@@ -28,6 +29,7 @@ from core import ac_firma_logic as firma
 from core import iyokai_ac_logic as ac_logica
 from core import ac_controllo as controllo
 from core import ac_tpm_attivazione as attivazione
+from core import ac_torneo_logic as torneo_logica
 from core import tornei_flusso_logic as flusso_logica
 from core import rilasci
 from core.iyokai_ac_logic import ErroreAC
@@ -196,6 +198,49 @@ async def attiva_aik(user_id: int, dati: object) -> dict:
     if not await attivazione.attiva(torneo["id"], user_id, dati.get("segreto"), repo._pool):
         raise ErroreAC("ac_sessione_non_valida")
     return {"aik": "attivata"}
+
+
+async def autorizza_torneo(user_id: int, dati: object, ambiente=None) -> dict:
+    """
+    `{torneo, azione, sfida, build, sessione}`: il messaggio firmato dal server che il servizio vuole per aprire o chiudere il torneo e
+    per riavvio, sonde spente, pulizia, fine e gioco 0 (D210). `sfida` è quella monouso del servizio, `build` la sua variante,
+    `sessione` l'impronta della sua chiave del torneo (64 zeri se non c'è). Si firma solo se: la build è della persona per quel
+    torneo ed è stata scaricata; la sessione, se c'è, è quella registrata; aprire e riavviare a torneo non chiuso, con iscrizione e
+    consenso; le azioni che tolgono copertura solo a torneo chiuso o per chi non ne fa più parte. Torna `{messaggio, scadenza}`.
+    """
+    if not isinstance(dati, dict) or dati.get("azione") not in torneo_logica.AZIONI or not all(
+            torneo_logica.sha_valido(dati.get(k)) for k in ("sfida", "build", "sessione")):
+        raise ErroreAC("ac_autorizzazione_non_valida")
+    chiave = torneo_logica.chiave_da_ambiente(ambiente if ambiente is not None else os.environ)
+    if chiave is None:
+        raise ErroreAC("ac_torneo_chiave_mancante")
+    torneo_id, azione = dati.get("torneo"), dati["azione"]
+    if isinstance(torneo_id, bool) or not isinstance(torneo_id, int) or not 0 < torneo_id < 2**63:
+        raise ErroreAC("ac_torneo_sconosciuto")
+    torneo = await repo.torneo(torneo_id)
+    if torneo is None or not torneo.get("ac_richiesto"):
+        raise ErroreAC("ac_torneo_sconosciuto")
+    build = await repo.build_per_variante(torneo_id, user_id, dati["build"])
+    if build is None or build["scaricata_il"] is None:
+        raise ErroreAC("ac_autorizzazione_non_valida")   # non è una build sua per questo torneo: niente firma
+    if dati["sessione"] != torneo_logica.SESSIONE_VUOTA:
+        sessione = await repo.sessione_ac(torneo_id, user_id)
+        if sessione is None or not uguali(torneo_logica.impronta_sessione(sessione["chiave"]), dati["sessione"]):
+            raise ErroreAC("ac_autorizzazione_non_valida")
+    in_corso = torneo["stato"] in STATI_TORNEO_VALIDI and await repo.e_iscritto(torneo_id, user_id)
+    if azione in torneo_logica.AZIONI_DI_CHIUSURA:
+        if in_corso:
+            raise ErroreAC("ac_torneo_in_corso")   # chi gioca non spegne il controllo a metà torneo
+    else:
+        await _torneo_con_ac(torneo_id, user_id)   # aprire e riavviare: torneo non chiuso, iscrizione, PC
+        if await repo.manomissione(torneo_id, user_id) is not None:
+            raise ErroreAC("ac_manomissione")
+        consenso = await repo.ultimo_consenso(user_id, torneo_id, ac_logica.MODULO_ANTICHEAT)
+        if not flusso_logica.consenso_ac_valido(consenso, torneo):
+            raise ErroreAC("ac_consenso_mancante")
+    scadenza = torneo_logica.scadenza_per(azione, int(datetime.now(timezone.utc).timestamp()))
+    messaggio = torneo_logica.firmato(chiave, azione, torneo_id, dati["build"], dati["sessione"], scadenza, dati["sfida"])
+    return {"messaggio": messaggio, "scadenza": scadenza}
 
 
 async def controlla_chiave(user_id: int, torneo_id: int, chiave: str):

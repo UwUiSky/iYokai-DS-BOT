@@ -470,7 +470,7 @@ class Tornei:
         self._serve_ac()
         if self.torneo is None:
             raise ErroreModulo("nessun_torneo")
-        self.ac.avvia()
+        self.ac.avvia(self._servizio(), self.torneo["id"])
         return self.ac_stato()
 
     def ac_riavvio(self, scelta: str) -> dict:
@@ -479,7 +479,8 @@ class Tornei:
         azioni = {"ora": self.ac.riavvio_ora, "tra_5_minuti": self.ac.riavvio_tra_5_minuti, "rimanda": self.ac.rimanda_riavvio}
         if scelta not in azioni:
             raise ErroreModulo("richiesta_non_valida")
-        azioni[scelta]()
+        torneo = self.torneo["id"] if self.torneo is not None else None
+        azioni[scelta](servizio=self._servizio(), torneo=torneo)   # D210: il riavvio vuole la firma del bot
         return self.ac_stato()
 
     def ac_rapporto_ora(self) -> dict | None:

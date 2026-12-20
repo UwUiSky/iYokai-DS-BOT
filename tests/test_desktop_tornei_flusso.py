@@ -33,18 +33,18 @@ class AcFinto:
     def stato(self):
         return {"copertura": self.copertura}
 
-    def _forzato(self):
+    def _forzato(self, *_, **__):
         self.chiamate.append("forzato")
         if self.errore_forzato:
             raise ErroreAc(self.errore_forzato)
 
-    def riavvio_tra_5_minuti(self):
+    def riavvio_tra_5_minuti(self, *_, **__):
         self.chiamate.append("attesa")
 
     def avviso(self):
         return {"azioni": self.azioni, "scade_tra_s": 300}
 
-    def rimanda_riavvio(self):
+    def rimanda_riavvio(self, *_, **__):
         self.chiamate.append("rimanda")
         return {"riavvio": "ok"}
 
@@ -58,7 +58,7 @@ class AcFinto:
         if self.errore_sessione:
             raise ErroreAc(self.errore_sessione)
 
-    def riavvio_ora(self):
+    def riavvio_ora(self, *_, **__):
         self.chiamate.append("ora")
 
 

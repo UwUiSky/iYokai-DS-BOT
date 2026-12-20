@@ -11,9 +11,13 @@
  *   STATO                      -> {"stato":"attivo",...}
  *   RAPPORTO <nonce 64 hex>    -> riga 1 rapporto JSON, riga 2 "FIRMA <hex>", riga 3 "CHIAVE <hex>", riga 4 "FORNITORE tpm|software"
  *   ELENCO\n<elenco firmato>   -> {"elenco":"ok"|...}
- *   AVVIO apri | AVVIO chiudi  -> {"avvio":"ok"|"errore",...}: driver con Windows finché il torneo è aperto (D188)
- *   RIAVVIO ora|attesa|forzato|rimanda [secondi] -> {"riavvio":"ok"|"errore",...}: riavvio con avviso, rimandabile una volta;
- *                              «forzato» (T-5, D197) chiude i programmi dopo un minuto di avviso
+ *   TORNEO sfida               -> {"torneo":"sfida","sfida","build","sessione","chiave_server"}: sfida monouso (10 minuti) per il
+ *                              prossimo messaggio firmato dal server (D210)
+ *   AVVIO apri|chiudi\n<firmato> -> {"avvio":"ok"|"errore",...}: driver con Windows finché il torneo è aperto (D188); solo con il
+ *                              messaggio del server (D210), senza: IYAC_ERR_NON_AUTORIZZATO
+ *   RIAVVIO ora|attesa|forzato|rimanda [secondi]\n<firmato> -> {"riavvio":"ok"|"errore",...}: riavvio con avviso, rimandabile una
+ *                              volta; «forzato» (T-5, D197) chiude i programmi dopo un minuto di avviso. Sempre con l'autorizzazione
+ *                              del server e solo dalla sessione console attiva (D210)
  *   SESSIONE <torneo> <sfida 64 hex> -> {"sessione":"ok","chiave","fornitore","build","firma_build","aik","ek_pub"}: chiave del
  *                              torneo nuova (D197) e AIK effimera del TPM con l'EK pubblico (D205; null senza TPM)
  *   ATTIVA <credenziale hex>   -> {"attiva":"ok","segreto"}|{"attiva":"errore","codice"}: ActivateCredential della AIK (D205)
@@ -24,10 +28,13 @@
  *   SONDE accendi | SONDE spegni -> {"sonde":"ok"|"rifiutato"}: sonde sui dispositivi senza driver, solo a torneo aperto (D190)
  *   GIOCO <pid>               -> {"gioco":"ok"}: il processo del gioco, per l'inventario degli overlay (0 = nessuno)
  *   FINE                       -> OK, poi la sessione si chiude e il driver si scarica
+ * A torneo aperto (D210) SONDE spegni, GIOCO 0, PULIZIA e FINE vogliono in coda «\n<firmato>», l'autorizzazione del server per
+ * questa sessione (formato in torneo_analisi.h); senza, rifiutati con IYAC_ERR_NON_AUTORIZZATO.
  */
 #include "iyac_servizio.h"
 #include "overlay_analisi.h"
 #include "input_analisi.h"
+#include "torneo_analisi.h"
 #include <sddl.h>
 
 #define IYAC_PIPE_SDDL L"D:P(D;;GA;;;NU)(A;;GA;;;SY)(A;;GRGW;;;IU)"
@@ -54,7 +61,7 @@ static IYAC_ATTESA IyacAttendi(HANDLE pipe, OVERLAPPED *ov, HANDLE stopEvent, DW
 }
 
 /* Il client è l'eseguibile del Desktop registrato, in una sessione utente (non la sessione 0)? */
-static BOOL IyacClientAmmesso(HANDLE pipe)
+static BOOL IyacClientAmmesso(HANDLE pipe, DWORD *sessioneClient)
 {
     ULONG pid = 0;
     DWORD session = 0;
@@ -68,6 +75,7 @@ static BOOL IyacClientAmmesso(HANDLE pipe)
 
     if (!GetNamedPipeClientProcessId(pipe, &pid) || pid == 0) return FALSE;
     if (!ProcessIdToSessionId(pid, &session) || session == 0) return FALSE;
+    *sessioneClient = session;
 
     ZeroMemory(expected, sizeof(expected));
     if (RegGetValueW(HKEY_LOCAL_MACHINE, IYAC_REG_KEY, IYAC_REG_DESKTOP_EXE, RRF_RT_REG_SZ, &type, expected,
@@ -101,6 +109,57 @@ static BOOL IyacComando(const char *req, size_t len, const char *testo)
     return len == n && memcmp(req, testo, n) == 0;
 }
 
+/*
+ * D210: i comandi che possono portare l'autorizzazione del server la hanno in coda, dopo «\nIYAC-TORNEO 1\n». Qui si separa il
+ * comando dal messaggio firmato. Solo per questi comandi: gli altri (ELENCO, OVERLAY, INPUT, ...) restano interi.
+ */
+static void IyacSeparaFirmato(const char *req, size_t len, size_t *lenComando, const char **firmato, size_t *lenFirmato)
+{
+    static const char segno[] = "\n" IYAC_TORNEO_INTESTAZIONE "\n";
+    static const char *const prefissi[] = { "AVVIO ", "RIAVVIO ", "SONDE ", "GIOCO ", "PULIZIA ", "FINE" };
+    size_t i, k;
+    BOOL ammesso = FALSE;
+
+    *lenComando = len;
+    *firmato = NULL;
+    *lenFirmato = 0;
+    for (k = 0; k < ARRAYSIZE(prefissi); k++) {
+        size_t n = strlen(prefissi[k]);
+        if (len >= n && memcmp(req, prefissi[k], n) == 0) ammesso = TRUE;
+    }
+    if (!ammesso || len < sizeof(segno) - 1) return;
+    for (i = 0; i + sizeof(segno) - 1 <= len; i++) {
+        if (memcmp(req + i, segno, sizeof(segno) - 1) == 0) {
+            *lenComando = i;
+            *firmato = req + i + 1;
+            *lenFirmato = len - i - 1;
+            return;
+        }
+    }
+}
+
+/* Il client della pipe è nella sessione console attiva (chi siede davanti al PC)? Un altro utente non riavvia il PC (D210). */
+static BOOL IyacClientInConsole(const IYAC_CONTESTO *c)
+{
+    DWORD console = WTSGetActiveConsoleSessionId();
+    return console != 0xFFFFFFFFu && c->clientSessione != 0 && c->clientSessione == console;
+}
+
+/* Rifiuto di un comando senza autorizzazione valida: `{"<chiave>":"rifiutato","codice":N}`. */
+static void IyacRispostaRifiuto(IYAC_JSON *out, const char *chiave, DWORD codice)
+{
+    IyacJsonRaw(out, "{");
+    IyacJsonKey(out, chiave); IyacJsonStr(out, "rifiutato", 12);
+    IyacJsonKey(out, "codice"); IyacJsonUInt(out, codice);
+    IyacJsonRaw(out, "}");
+}
+
+/* PULIZIA e FINE senza autorizzazione: una riga `{"errore":...}` come gli altri errori del servizio. */
+static void IyacRispostaErroreAut(IYAC_JSON *out, DWORD codice)
+{
+    IyacJsonRaw(out, codice == IYAC_ERR_CHIAVE_TORNEO ? "{\"errore\":\"chiave_server_assente\"}" : "{\"errore\":\"non_autorizzato\"}");
+}
+
 /* Risposta dei comandi AVVIO e RIAVVIO: esito, codice d'errore e stato della copertura. */
 static void IyacRispostaAvvio(IYAC_CONTESTO *c, IYAC_JSON *out, const char *chiave, DWORD errore)
 {
@@ -115,8 +174,21 @@ static void IyacRispostaAvvio(IYAC_CONTESTO *c, IYAC_JSON *out, const char *chia
 }
 
 /* Prepara la risposta in `out`. Restituisce FALSE se il comando non è valido. */
-static BOOL IyacGestisci(IYAC_CONTESTO *c, const char *req, size_t len, IYAC_JSON *out)
+static BOOL IyacGestisci(IYAC_CONTESTO *c, const char *intera, size_t lenIntera, IYAC_JSON *out)
 {
+    const char *req = intera;
+    const char *firmato = NULL;
+    size_t len = 0;
+    size_t lenFirmato = 0;
+    BOOL aperto;
+
+    IyacSeparaFirmato(intera, lenIntera, &len, &firmato, &lenFirmato);
+    aperto = IyacAvvioTorneoAperto();
+
+    if (IyacComando(req, len, "TORNEO sfida")) {
+        return IyacTorneoSfida(c, out);
+    }
+
     if (len == 5 && memcmp(req, "STATO", 5) == 0) {
         ULONGLONG now = GetTickCount64();
         IyacJsonRaw(out, "{");
@@ -136,8 +208,15 @@ static BOOL IyacGestisci(IYAC_CONTESTO *c, const char *req, size_t len, IYAC_JSO
     }
 
     if (IyacComando(req, len, "AVVIO apri") || IyacComando(req, len, "AVVIO chiudi")) {
+        /* D210: aprire e chiudere il torneo lo decide il server, mai la pipe da sola. */
         BOOL apri = IyacComando(req, len, "AVVIO apri");
-        DWORD errore = IyacAvvioImposta(apri) ? 0 : GetLastError();
+        unsigned long long scadenza = 0;
+        DWORD errore = IyacTorneoAutorizza(c, firmato, lenFirmato, apri ? IYAC_AZ_APRI : IYAC_AZ_CHIUDI, &scadenza);
+        if (errore == 0) {
+            errore = IyacAvvioImposta(apri, firmato, lenFirmato, scadenza) ? 0 : GetLastError();
+            if (errore == 0 && !apri) IyacSondeImposta(FALSE);
+            if (errore == 0 && apri) IyacSondeImposta(TRUE);
+        }
         IyacRispostaAvvio(c, out, "avvio", errore);
         return TRUE;
     }
@@ -150,6 +229,13 @@ static BOOL IyacGestisci(IYAC_CONTESTO *c, const char *req, size_t len, IYAC_JSO
             pid = pid * 10u + (DWORD)(req[i] - '0');
             if (pid > 0x3FFFFFFFu) return FALSE;
         }
+        if (pid == 0 && aperto) {
+            DWORD errore = IyacTorneoAutorizza(c, firmato, lenFirmato, IYAC_AZ_GIOCO_0, NULL);
+            if (errore != 0) {
+                IyacRispostaRifiuto(out, "gioco", errore);
+                return TRUE;
+            }
+        }
         IyacOverlayImpostaGioco(pid);
         IyacJsonRaw(out, "{\"gioco\":\"ok\"}");
         return TRUE;
@@ -157,12 +243,30 @@ static BOOL IyacGestisci(IYAC_CONTESTO *c, const char *req, size_t len, IYAC_JSO
 
     if (IyacComando(req, len, "SONDE accendi") || IyacComando(req, len, "SONDE spegni")) {
         BOOL accendi = IyacComando(req, len, "SONDE accendi");
-        BOOL ok = IyacSondeImposta(accendi);
+        BOOL ok;
+        if (!accendi && aperto) {
+            DWORD errore = IyacTorneoAutorizza(c, firmato, lenFirmato, IYAC_AZ_SONDE_SPEGNI, NULL);
+            if (errore != 0) {
+                IyacRispostaRifiuto(out, "sonde", errore);
+                return TRUE;
+            }
+        }
+        ok = IyacSondeImposta(accendi);
         IyacJsonRaw(out, "{");
         IyacJsonKey(out, "sonde"); IyacJsonStr(out, ok ? "ok" : "rifiutato", 12);
         IyacJsonKey(out, "accese"); IyacJsonBool(out, IyacSondeAccese());
         IyacJsonRaw(out, "}");
         return TRUE;
+    }
+
+    if (len >= 8 && memcmp(req, "RIAVVIO ", 8) == 0) {
+        /* D210: il riavvio vuole l'autorizzazione del server per questa sessione e chi chiede deve sedere davanti al PC. */
+        DWORD errore = IyacClientInConsole(c) ? 0 : IYAC_ERR_NON_CONSOLE;
+        if (errore == 0) errore = IyacTorneoAutorizza(c, firmato, lenFirmato, IYAC_AZ_RIAVVIO, NULL);
+        if (errore != 0) {
+            IyacRispostaAvvio(c, out, "riavvio", errore);
+            return TRUE;
+        }
     }
 
     if (IyacComando(req, len, "RIAVVIO ora") || IyacComando(req, len, "RIAVVIO attesa") ||
@@ -212,6 +316,13 @@ static BOOL IyacGestisci(IYAC_CONTESTO *c, const char *req, size_t len, IYAC_JSO
     }
 
     if (len >= 8 + IYAC_NONCE_HEX_CHARS && memcmp(req, "PULIZIA ", 8) == 0) {
+        if (aperto) {
+            DWORD errore = IyacTorneoAutorizza(c, firmato, lenFirmato, IYAC_AZ_PULIZIA, NULL);
+            if (errore != 0) {
+                IyacRispostaErroreAut(out, errore);
+                return TRUE;
+            }
+        }
         return IyacPuliziaComando(c, req + 8, len - 8, out);
     }
 
@@ -256,6 +367,13 @@ static BOOL IyacGestisci(IYAC_CONTESTO *c, const char *req, size_t len, IYAC_JSO
     }
 
     if (len == 4 && memcmp(req, "FINE", 4) == 0) {
+        if (aperto) {
+            DWORD errore = IyacTorneoAutorizza(c, firmato, lenFirmato, IYAC_AZ_FINE, NULL);
+            if (errore != 0) {
+                IyacRispostaErroreAut(out, errore);
+                return TRUE;
+            }
+        }
         c->endRequested = TRUE;
         IyacJsonRaw(out, "OK");
         return TRUE;
@@ -336,7 +454,8 @@ DWORD IyacPipeServi(IYAC_CONTESTO *c)
             }
         }
 
-        if (!IyacClientAmmesso(pipe)) {
+        c->clientSessione = 0;
+        if (!IyacClientAmmesso(pipe, &c->clientSessione)) {
             DisconnectNamedPipe(pipe);
             CloseHandle(pipe);
             continue;

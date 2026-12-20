@@ -28,6 +28,7 @@
 #define IYAC_REG_TORNEO_APERTO   L"TorneoAperto"    /* 1 finché il torneo con l'AC è aperto (lo scrive il servizio) */
 #define IYAC_REG_RIAVVIO_RINVII  L"RiavvioRinvii"   /* quante volte il giocatore ha rimandato il riavvio */
 #define IYAC_REG_TORNEO_SCADENZA L"TorneoScadenza"  /* secondi Unix: oltre questo momento il torneo si chiude da solo */
+#define IYAC_REG_TORNEO_FIRMATO  L"TorneoFirmato"   /* il messaggio «apri» firmato dal server (D210): si riverifica a ogni lettura */
 #define IYAC_TORNEO_ORE_MAX      72u                /* tetto: se nessuno chiude il torneo, il driver torna su richiesta */
 
 /* Tetti del servizio. */
@@ -51,6 +52,9 @@
 #define IYAC_ERR_RIAVVIO_INUTILE 0x20000003u   /* il driver è già partito con Windows: niente riavvio forzato */
 #define IYAC_ERR_BUILD_SENZA_SEGRETO 0x20000004u
 #define IYAC_ERR_TORNEO_DIVERSO  0x20000005u   /* SESSIONE per un torneo che non è quello della build */
+#define IYAC_ERR_NON_AUTORIZZATO 0x20000006u   /* D210: manca il messaggio firmato dal server, o non vale */
+#define IYAC_ERR_NON_CONSOLE     0x20000007u   /* D210: RIAVVIO da un utente che non è nella sessione console attiva */
+#define IYAC_ERR_CHIAVE_TORNEO   0x20000008u   /* D210: chiave pubblica del server non configurata in questa build */
 #define IYAC_RIAVVIO_FORZATO_S   60u    /* T-5 (D197): un minuto di avviso, poi il riavvio chiude i programmi */
 #define IYAC_RINVIO_MIN_S        30u
 #define IYAC_RINVIO_MAX_S        300u
@@ -171,7 +175,8 @@ typedef enum _IYAC_RIAVVIO_MODO {
     IYAC_RIAVVIO_FORZATO          /* T-5 (D197): bForceAppsClosed = TRUE dopo un minuto di avviso */
 } IYAC_RIAVVIO_MODO;
 
-BOOL IyacAvvioImposta(BOOL apri);                       /* StartType 1 (apri) o 3 (chiudi) del driver */
+/* StartType 1 (apri) o 3 (chiudi) del driver. Con `apri` si salvano il messaggio firmato del server e la sua scadenza (D210). */
+BOOL IyacAvvioImposta(BOOL apri, const char *firmato, size_t firmatoLen, unsigned long long scadenza);
 BOOL IyacAvvioTorneoAperto(void);
 void IyacAvvioCopertura(IYAC_DRIVER *d, IYAC_COPERTURA *c);
 void IyacCoperturaJson(IYAC_JSON *j, const IYAC_COPERTURA *c);
@@ -272,10 +277,23 @@ typedef struct _IYAC_CONTESTO {
     ULONGLONG startTick;
     ULONGLONG lastActivityTick;
     BOOL endRequested;
+    DWORD clientSessione;        /* sessione di Windows del client della pipe in questa richiesta */
+    BYTE sfidaTorneo[32];        /* D210: sfida monouso per il prossimo messaggio firmato dal server */
+    ULONGLONG sfidaTick;
+    BOOL sfidaValida;
 } IYAC_CONTESTO;
 
 DWORD IyacPipeServi(IYAC_CONTESTO *c);
 BOOL IyacNonceValido(const char *text, size_t len);   /* 64 esadecimali minuscoli */
+
+/* ---- torneo.c: stato del torneo e autorizzazioni firmate dal server (D210) ---- */
+#define IYAC_SFIDA_TORNEO_MS (10u * 60u * 1000u)   /* la sfida per il server vale 10 minuti, una volta sola */
+BOOL IyacTorneoSfida(IYAC_CONTESTO *c, IYAC_JSON *out);   /* TORNEO sfida */
+/* 0 se `testo` è un messaggio del server valido per `azione` (sfida consumata in ogni caso), altrimenti IYAC_ERR_*. */
+DWORD IyacTorneoAutorizza(IYAC_CONTESTO *c, const char *testo, size_t len, int azione, unsigned long long *scadenza);
+/* L'apertura salvata vale ancora? Firma, torneo e build controllati di nuovo (dopo un riavvio la sfida non c'è più). */
+BOOL IyacTorneoAperturaValida(const BYTE *testo, size_t len, unsigned long long scadenza);
+BOOL IyacTorneoVariante(BYTE out[32]);   /* impronta della build, calcolata una volta */
 
 /* ---- sessione.c: chiave del torneo e firma col segreto della build (D197) ---- */
 BOOL IyacSessioneComando(IYAC_CONTESTO *c, const char *arg, size_t len, IYAC_JSON *out);
