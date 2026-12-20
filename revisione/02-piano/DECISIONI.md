@@ -2583,3 +2583,15 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
   oltre al limite al minuto. Le quote gratuite sono comuni a tutti i server: senza tetto una persona sola le consumerebbe.
 - Le domande libere delle persone non entrano mai nella libreria comune della cache AI (solo server o utente).
 - L'owner può cambiare il numero: basta dirlo.
+
+## D210 — Rapporti AC legati al TPM e stato del torneo deciso dal server (#150, #179, SC4), 20/12/2026, scelta dell'orchestratore
+- Il segreto della build si può estrarre dal programma: serve solo a riconoscere la build, non prova più che un rapporto è vero.
+- La chiave della sessione del torneo nasce nel TPM (non esportabile) ed è certificata dall'AIK già attivata con la catena dell'EK
+  (D205). La quote del TPM copre H(nonce ‖ H(corpo del rapporto)). Un rapporto senza questa catena vale «non attestato»: segnale
+  per lo staff, mai un ban (D164, D190). Un PC senza TPM 2.0 gioca lo stesso, con il segnale.
+- «Torneo aperto» lo decide il server con un messaggio firmato (torneo, scadenza); il servizio non accetta apertura o chiusura
+  dalla pipe da sola. Riavvio, spegnimento delle sonde, pulizia e fine durante un torneo aperto solo con un'autorizzazione firmata
+  dal server, e il riavvio solo per la sessione console attiva.
+- Il server confronta ogni rapporto con lo stato vero del torneo (aperto, sonde attese) e l'elenco firmato con l'ultimo
+  pubblicato: le differenze sono segnali per lo staff. Anche: stesso EK in due sessioni insieme, EK o HWID nuovi a torneo in
+  corso, risposte alle domande a sorpresa troppo lente (possibile relay).
