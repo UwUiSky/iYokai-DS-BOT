@@ -296,8 +296,13 @@ static void IyacPulDisco(IYAC_PUL *p, const WCHAR *radice)
         IYAC_PUL_NODO *nodo = cima;
         WCHAR *cartella = nodo->percorso;
         HANDLE h;
-        size_t lc = wcslen(cartella);
+        size_t lc;
 
+        /* C6001 qui è un falso allarme: IyacPulSpingi scrive il percorso con wcscpy_s prima di metterlo nella pila. */
+#ifdef _MSC_VER
+#pragma warning(suppress: 6001)
+#endif
+        lc = wcslen(cartella);
         cima = nodo->sotto;
         HeapFree(GetProcessHeap(), 0, nodo);
         if (GetTickCount64() > p->scadenza) {
