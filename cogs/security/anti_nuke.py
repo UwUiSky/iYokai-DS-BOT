@@ -103,6 +103,7 @@ from cogs.moderation._shared import ensure_module_enabled, try_dm
 from core.blocchi_deboli import BlocchiDeboli
 
 from core.security_raid_state import segna_nuke
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.anti_nuke")
 
@@ -818,7 +819,7 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
             )
             return
         esito = await rilascia_utente(
-            membro, caso_numero=caso, reason=f"Anti-Nuke: caso #{caso} rilasciato da {interaction.user}"
+            membro, caso_numero=caso, reason=await motivo_registro(guild, "reg_anti_nuke_anti_nuke_caso_rilasciato_da", caso=caso, user=interaction.user)
         )
         if not esito.riuscito:
             await interaction.followup.send(
@@ -1322,7 +1323,7 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
         try:
             await after.edit(
                 permissions=before.permissions,
-                reason=f"Anti-Nuke: permessi pericolosi aggiunti da {autore}"[:MAX_MOTIVO],
+                reason=await motivo_registro(guild, "reg_anti_nuke_anti_nuke_permessi_pericolosi_aggiunti", autore=autore),
             )
             esito = t("antinuke_int_ruolo_riportato", lingua)
         except discord.HTTPException:
@@ -1373,7 +1374,7 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
         lingua = await lingua_risposta(guild.id, pubblica=True)
         try:
             await after.remove_roles(
-                *pericolosi, reason=f"Anti-Nuke: ruolo pericoloso dato da {autore}"[:MAX_MOTIVO]
+                *pericolosi, reason=await motivo_registro(guild, "reg_anti_nuke_anti_nuke_ruolo_pericoloso_dato", autore=autore)
             )
             esito = t("antinuke_int_membro_tolto", lingua)
         except discord.HTTPException:
@@ -1407,7 +1408,7 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
                 await self.bot.http.request(
                     discord.http.Route("PATCH", "/guilds/{guild_id}/vanity-url", guild_id=after.id),
                     json={"code": prima},
-                    reason="Anti-Nuke: link personalizzato ripristinato",
+                    reason=await motivo_registro(after, "reg_anti_nuke_anti_nuke_link_personalizzato_ripristina"),
                 )
                 esito = t("antinuke_int_link_ripristinato", lingua, codice=prima)
             except discord.HTTPException:
@@ -1433,7 +1434,7 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
             return
         lingua = await lingua_risposta(guild.id, pubblica=True)
         try:
-            await bot_roles.espelli(member, reason=f"Anti-Nuke: bot aggiunto da {autore}, che non è autorizzato"[:MAX_MOTIVO])
+            await bot_roles.espelli(member, reason=await motivo_registro(guild, "reg_anti_nuke_anti_nuke_bot_aggiunto_da", autore=autore))
             esito = t("antinuke_int_bot_espulso", lingua)
         except discord.HTTPException:
             esito = t("antinuke_int_bot_fallito", lingua)

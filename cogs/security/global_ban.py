@@ -53,6 +53,7 @@ from core.repositories.global_ban_repo import global_ban_repo
 from core.repositories.rete_repo import rete_repo
 from core.security_raid_state import nuke_in_corso, raid_in_corso
 from core.security_access import SETTING_STAFF_ROLES, is_staff_exempt, premium_sbloccato
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.global_ban")
 
@@ -295,7 +296,7 @@ async def revoca_ban_propagati(bot: commands.Bot, source_guild_id: int, user_id:
                         chiusi.append(target_id)  # ban dello staff di quel server: non e' nostro
                         continue
                     await target.unban(
-                        discord.Object(id=user_id), reason="Ban globale revocato: appello accolto"
+                        discord.Object(id=user_id), reason=await motivo_registro(target, "reg_global_ban_ban_globale_revocato_appello_accolto")
                     )
                     tolti += 1
                     chiusi.append(target_id)

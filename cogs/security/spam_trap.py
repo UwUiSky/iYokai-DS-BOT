@@ -106,6 +106,7 @@ from core.spam_trap_logic import (
 from core.spam_trap_rate_tracker import limite_dm_appello
 from core.spam_trap_transcript import TranscriptEntry, build_transcript_html
 from core.ui_base import BaseModal, BaseView
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.spam_trap")
 
@@ -458,7 +459,7 @@ class AppealActionsView(BaseView):
         try:
             await guild.unban(
                 discord.Object(id=self.user_id),
-                reason=f"Spam trap appeal approved by {interaction.user}"[:512],
+                reason=await motivo_registro(guild, "reg_spam_trap_spam_trap_appeal_approved_by", user=interaction.user),
             )
         except discord.NotFound:
             pass  # già sbannato, procediamo comunque
@@ -656,7 +657,7 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
             # la configurazione non si salva.
             if created_trap and trap_channel is not None:
                 try:
-                    await trap_channel.delete(reason="iYokai Spam Trap setup non riuscito")
+                    await trap_channel.delete(reason=await motivo_registro(guild, "reg_spam_trap_iyokai_spam_trap_setup_non"))
                 except discord.HTTPException:
                     pass
             await interaction.followup.send(
@@ -714,7 +715,7 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
         return await guild.create_text_channel(
             TRAP_CHANNEL_DEFAULT_NAME,
             overwrites=overwrites,
-            reason="iYokai Spam Trap setup",
+            reason=await motivo_registro(guild, "reg_spam_trap_iyokai_spam_trap_setup"),
         )
 
     async def _create_log_channel(self, guild: discord.Guild) -> discord.TextChannel:
@@ -730,7 +731,7 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
         return await guild.create_text_channel(
             LOG_CHANNEL_DEFAULT_NAME,
             overwrites=overwrites,
-            reason="iYokai Spam Trap setup",
+            reason=await motivo_registro(guild, "reg_spam_trap_iyokai_spam_trap_setup"),
         )
 
     async def _send_trap_embed(self, channel: discord.TextChannel) -> None:
@@ -888,7 +889,7 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
             await bot_roles.banna(
                 guild,
                 user,
-                reason="Spam trap triggered",
+                reason=await motivo_registro(guild, "reg_spam_trap_spam_trap_triggered"),
                 delete_message_seconds=7 * 86400,
             )
         except discord.Forbidden:
@@ -927,7 +928,7 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
                 user_id=user.id,
                 moderator_id=self.bot.user.id,
                 action_type=BAN_ACTION_TYPE,
-                reason="Triggered the spam trap channel",
+                reason=await motivo_registro(guild, "reg_spam_trap_triggered_the_spam_trap_channel"),
             )
 
             # 6. Purge supplementare (7-30 giorni).
@@ -998,13 +999,13 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
                     ),
                 )
                 try:
-                    await bot_roles.espelli(membro, reason="Spam trap triggered")
+                    await bot_roles.espelli(membro, reason=await motivo_registro(membro, "reg_spam_trap_spam_trap_triggered"))
                 except discord.HTTPException:
                     await delete_dm(dm)
                     raise
             elif punizione == "timeout":
                 await bot_roles.isola(
-                    membro, timedelta(seconds=TIMEOUT_TRAPPOLA_SECONDI), reason="Spam trap triggered"
+                    membro, timedelta(seconds=TIMEOUT_TRAPPOLA_SECONDI), reason=await motivo_registro(membro, "reg_spam_trap_spam_trap_triggered")
                 )
         except discord.HTTPException:
             logger.warning("Spam Trap: %s di %s non riuscito nel server %s.", punizione, membro.id, guild.id)
@@ -1014,7 +1015,7 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
                 numero = await moderation_repo.create_case(
                     guild_id=guild.id, user_id=membro.id, moderator_id=self.bot.user.id,
                     action_type=KICK_ACTION_TYPE if punizione == "kick" else TIMEOUT_ACTION_TYPE,
-                    reason="Triggered the spam trap channel",
+                    reason=await motivo_registro(guild, "reg_spam_trap_triggered_the_spam_trap_channel"),
                     duration_seconds=TIMEOUT_TRAPPOLA_SECONDI if punizione == "timeout" else None,
                 )
         self._banditi_da_poco.set((guild.id, membro.id), datetime.now(timezone.utc))
@@ -1250,7 +1251,7 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
             ):
                 if isinstance(entry.target, discord.Webhook):
                     try:
-                        await entry.target.delete(reason="Cleanup after spam trap ban")
+                        await entry.target.delete(reason=await motivo_registro(guild, "reg_spam_trap_cleanup_after_spam_trap_ban"))
                     except discord.HTTPException:
                         pass
         except discord.HTTPException:
@@ -1266,7 +1267,7 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
             ):
                 if isinstance(entry.target, discord.Invite):
                     try:
-                        await entry.target.delete(reason="Cleanup after spam trap ban")
+                        await entry.target.delete(reason=await motivo_registro(guild, "reg_spam_trap_cleanup_after_spam_trap_ban"))
                     except discord.HTTPException:
                         pass
         except discord.HTTPException:
@@ -1436,7 +1437,7 @@ class SpamTrapCog(CogConGruppi, commands.Cog):
             thread = await log_channel.create_thread(
                 name=f"appeal-case-{case.case_number}",
                 type=discord.ChannelType.private_thread,
-                reason=f"Ban appeal from {user}"[:512],
+                reason=await motivo_registro(guild, "reg_spam_trap_ban_appeal_from", user=user),
             )
         except discord.HTTPException:
             await message.channel.send(t("trap_appello_thread", await lingua_risposta(None, user.id)))

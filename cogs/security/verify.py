@@ -104,6 +104,7 @@ from core.verify_logic import (
     meets_account_age,
     meets_mutual_servers,
 )
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.verify")
 
@@ -486,7 +487,7 @@ class VerifyCog(CogConGruppi, commands.Cog):
                 continue
             da_dare.append(ruolo)
         try:
-            await member.add_roles(*da_dare, reason="iYokai Verify")
+            await member.add_roles(*da_dare, reason=await motivo_registro(guild, "reg_verify_iyokai_verify"))
         except discord.HTTPException as errore:
             logger.warning(
                 "Impossibile assegnare il ruolo verify nel server %s: %s", guild.id, errore
@@ -502,7 +503,7 @@ class VerifyCog(CogConGruppi, commands.Cog):
             and non_verificato < guild.me.top_role
         ):
             try:
-                await member.remove_roles(non_verificato, reason="iYokai Verify")
+                await member.remove_roles(non_verificato, reason=await motivo_registro(guild, "reg_verify_iyokai_verify"))
             except discord.HTTPException:
                 logger.warning("Ruolo non verificato non tolto (server %s).", guild.id)
         return True
@@ -556,7 +557,7 @@ class VerifyCog(CogConGruppi, commands.Cog):
         ruolo = guild.get_role(ruolo_id) if ruolo_id else None
         if ruolo is not None and check_role_assignable(guild, ruolo, guild.me, self_service=True) is None:
             try:
-                await member.add_roles(ruolo, reason="iYokai Verify: in attesa di verifica")
+                await member.add_roles(ruolo, reason=await motivo_registro(guild, "reg_verify_iyokai_verify_in_attesa_di"))
             except discord.HTTPException:
                 logger.warning("Ruolo non verificato non dato a %s (server %s).", member.id, guild.id)
         if config.verified_role_id is None:
