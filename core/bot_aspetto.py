@@ -16,6 +16,7 @@ import discord
 
 from core.safe_image import MAX_IMAGE_BYTES, SandboxNonDisponibile, apri_in_sandbox, run_image_task
 from core.web_panel_logic import LimiteFrequenza
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.aspetto")
 
@@ -98,7 +99,7 @@ async def applica_aspetto(
     if any(campi.get(n) is not None for n in ("avatar", "banner")) and not _limite_immagini.consenti(str(guild.id)):
         return "asp_attendi"
     try:
-        await guild.me.edit(**campi, reason=f"Aspetto del bot, richiesto da {autore_id}")
+        await guild.me.edit(**campi, reason=await motivo_registro(guild, "reg_bot_aspetto_aspetto_del_bot_richiesto_da", autore_id=autore_id))
     except discord.Forbidden:
         return "cfg_nick_permesso" if "nick" in campi else "asp_errore"
     except discord.HTTPException as exc:

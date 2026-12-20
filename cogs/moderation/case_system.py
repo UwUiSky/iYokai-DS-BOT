@@ -74,6 +74,7 @@ from cogs.moderation._shared import (
     validate_reason,
 )
 from core.giro_periodico import giro_periodico
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger(__name__)
 
@@ -888,7 +889,7 @@ class ModerationCaseSystemCog(CogConGruppi, commands.Cog):
                 await interaction.followup.send(await testo_per(interaction, "casesystem_durata_membro_assente"), ephemeral=True)
                 return
             try:
-                await membro.edit(timed_out_until=fine, reason=audit_reason(f"Durata del caso #{case_number} cambiata"))
+                await membro.edit(timed_out_until=fine, reason=audit_reason(await motivo_registro(guild, "reg_case_system_durata_del_caso_cambiata", case_number=case_number)))
             except discord.HTTPException:
                 await interaction.followup.send(await testo_per(interaction, "casesystem_durata_non_riuscita"), ephemeral=True)
                 return

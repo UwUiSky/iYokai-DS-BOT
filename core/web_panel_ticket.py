@@ -32,6 +32,7 @@ from core.web_panel_lingua import lingua_di
 from core.ticket_logic import e_admin_ticket, merge_support_role_ids
 from core.repositories.ticket_opzioni_repo import ticket_opzioni_repo
 from core.repositories.ticket_repo import ticket_repo
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.web_panel_ticket")
 
@@ -108,7 +109,7 @@ async def webhook_del_ticket(canale, bot_user_id: int) -> discord.Webhook | None
                 nuovo = w
                 break
         else:
-            nuovo = await base.create_webhook(name=NOME_WEBHOOK, reason="Risposte dal sito ai ticket")
+            nuovo = await base.create_webhook(name=NOME_WEBHOOK, reason=await motivo_registro(base, "reg_web_panel_ticket_risposte_dal_sito_ai_ticket"))
     except discord.HTTPException:
         return None
     if len(_webhook_per_canale) >= MAX_WEBHOOK_IN_MEMORIA:

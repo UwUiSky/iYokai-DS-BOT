@@ -37,6 +37,7 @@ from core.premium import PremiumModule, registry
 from core.ui_base import BaseView
 from core.repositories.counter_repo import counter_repo
 from core.giro_periodico import giro_periodico
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.counters")
 
@@ -164,7 +165,7 @@ class CountersCog(CogConGruppi, commands.Cog):
                 canale = await guild.create_voice_channel(
                     nome_canale(testo, guild.member_count or 0, obiettivo),
                     overwrites={guild.default_role: discord.PermissionOverwrite(connect=False)},
-                    reason="Contatore",
+                    reason=await motivo_registro(guild, "reg_counters_contatore"),
                 )
                 creato = True
             except discord.HTTPException:
@@ -179,7 +180,7 @@ class CountersCog(CogConGruppi, commands.Cog):
         if esito != "ok":
             if creato:
                 try:
-                    await canale.delete(reason="Contatore non creato")
+                    await canale.delete(reason=await motivo_registro(guild, "reg_counters_contatore_non_creato"))
                 except discord.HTTPException:
                     pass
             messaggi = {
@@ -293,11 +294,11 @@ class CountersCog(CogConGruppi, commands.Cog):
         lingua_server = await lingua_interazione(interaction, pubblica=True)  # i nomi dei canali li vede tutto il server
         creati: list = []
         try:
-            cat = await guild.create_category(nome, overwrites=chiuso, reason="Contatori")
+            cat = await guild.create_category(nome, overwrites=chiuso, reason=await motivo_registro(guild, "reg_counters_contatori"))
             creati.append(cat)
             for tipo in tipi:
                 canale = await guild.create_voice_channel(
-                    nome_canale(etichetta_di_base(tipo, lingua_server), guild.member_count or 0, None), category=cat, overwrites=chiuso, reason="Contatori"
+                    nome_canale(etichetta_di_base(tipo, lingua_server), guild.member_count or 0, None), category=cat, overwrites=chiuso, reason=await motivo_registro(guild, "reg_counters_contatori")
                 )
                 creati.append(canale)
                 esito = await counter_repo.create(guild.id, canale.id, tipo, etichetta_di_base(tipo, lingua_server), None, interaction.user.id)
@@ -307,7 +308,7 @@ class CountersCog(CogConGruppi, commands.Cog):
             for c in reversed(creati):  # niente avanzi: si toglie ciò che si è creato
                 await counter_repo.delete_by_channel(c.id)
                 try:
-                    await c.delete(reason="Contatori non creati")
+                    await c.delete(reason=await motivo_registro(guild, "reg_counters_contatori_non_creati"))
                 except discord.HTTPException:
                     pass
             await interaction.followup.send(await testo_per(interaction, "counters_non_riesco_creare_il_canale"), ephemeral=True)

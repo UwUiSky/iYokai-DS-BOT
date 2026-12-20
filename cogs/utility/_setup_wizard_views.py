@@ -33,6 +33,7 @@ from core.setup_wizard_logic import (
     previous_step,
 )
 from core.ui_base import BaseView
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.setup")
 
@@ -330,7 +331,7 @@ async def _crea_se_manca(interaction: discord.Interaction, canale: CanaleWizard)
             canale.nome,
             overwrites=_riservato(guild) if canale.riservato else {},
             topic=canale.argomento[:1024],
-            reason="/admin-bot setup wizard",
+            reason=await motivo_registro(guild, "reg_setup_wizard_views_admin_bot_setup_wizard"),
         )
     except discord.HTTPException as errore:
         logger.warning("wizard: canale %s non creato (server %s): %s", canale.chiave, guild.id, errore)

@@ -18,6 +18,7 @@ from dataclasses import dataclass
 import discord
 
 from core.web_panel_logic import LimiteFrequenza
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.identita_bot")
 
@@ -141,7 +142,7 @@ async def applica_identita(
     if not tornano_originali and not _limite_cambi.consenti(f"{guild_id}:{chiave}"):
         return "idn_attendi"
     try:
-        await guild.me.edit(**campi, reason=f"Identità del bot, richiesta da {getattr(utente, 'id', 0)}")
+        await guild.me.edit(**campi, reason=await motivo_registro(guild, "reg_bot_identita_identita_del_bot_richiesta_da", valore=getattr(utente, 'id', 0)))
     except discord.Forbidden:
         return "idn_permesso_bot" if "nick" in campi else "idn_errore"
     except discord.HTTPException as exc:

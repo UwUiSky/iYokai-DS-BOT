@@ -3,6 +3,15 @@
 ## Aggiornata
 06/12/2026 · ramo `feat/auto-installazione` (blocco AU, #108): vedi sotto. Prima: 30/11/2026 · ramo `feat/prefissi` · più prefissi per server (#167). Prima, 24/11: `feat/riordino` · riordino dei comandi per famiglie e 10 comandi diretti (D137, #122). Prima: r1infra, r1premium.
 
+## Scheda L5 (motivi del registro di Discord, #180, D176) — 20/12/2026, ramo fix/motivi-registro, DB iyokai_wl5
+Previsione: 1 voce, 8 commit per gruppo. FATTA. Smoke da fare dopo il merge (moderazione, sicurezza, ticket, vocali, utility, livelli, backup).
+- Helper unico: `motivi_salvati.motivo_registro(origine, chiave, **valori)` (it per i server italiani, en-US per gli altri, tetto 512; `origine` = server, ID o oggetto con guild/guild_id). Chiavi `reg_<file>_<testo>` in 10 lingue (le 8 altre = inglese).
+- Convertiti circa 230 punti: `reason=` fissi, dizionari {"reason": ...}, `audit_reason(f"...")`, `taglia(..., LIMITE_MOTIVO)`, costanti MOTIVO (backup_*, anti_nuke, spam_trap), `motivo_audit` di ruoli_strumenti (ora async, `chiave=`) e backup_pulizia (parametro `lingua`), motivi passati ai helper dei ticket, verifica e lockdown. Lasciati: `ban_vita.MOTIVO_PREDEFINITO` (dato globale), motivi scritti da persone, `AutoMod: {motivo}` (prefisso di prodotto + testo gia localizzato), REASON_* del libro mastro dei giochi (non e il registro di Discord), `t(...)` gia localizzati (ai boss/misteri).
+- Cricchetto: tests/test_cricchetto_motivi_registro.py (zero eccezioni: `reason=`, `audit_reason=`, `motivo_audit=` fissi in cogs/ e core/, anche nei dizionari; chiavi `reg_*` in 10 lingue con gli stessi segnaposto). Tolte da AMMESSE le voci convertite.
+- Aperto non mio (da main): test_cricchetto_frasi_nel_codice::test_nessuna_frase_nuova per cogs/ai/voce.py:58 'Annunci dei brani'; test_cricchetto_errori::test_gli_esenti per core/web_panel_server.py 'Parte inattesa.'; ruff F821 `discord` in core/log_ignora_filtro.py.
+- Limite noto: i motivi passati in posizione a funzioni proprie (non come `reason=`) si trovano solo a mano; se ne compare uno nuovo il cricchetto non lo vede.
+- Test: lanciare in primo piano a blocchi da 10-14 file (la macchina e lenta).
+
 ## Scheda L4 (lingue, controllo finale, #180) — 14/12/2026, ramo fix/lingue-residui, DB iyokai_wl4
 Previsione: 1 correzione (le altre voci verificate nel codice, gia fatte). Smoke da fare.
 - Verificate fatte: storie dungeon (17 chiavi x 10 lingue), mostri boss (48 chiavi x 10), `dati_*`, Noto, nomi gioco/moduli, istruzioni AI inglese (test_ai_istruzioni_inglese), barzellette it/en.

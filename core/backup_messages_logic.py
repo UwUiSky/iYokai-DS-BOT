@@ -35,6 +35,7 @@ from core.allegati_cancello import AllegatiSottoCarico, leggi_allegato
 from core.i18n import t
 from core.allegati_mostra import MAX_TOTALE_COPIE
 from core.immagini_pipeline import esamina_allegato
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.backup_messages")
 
@@ -244,7 +245,7 @@ async def webhook_chat(canale):
             return hook
     if len(esistenti) >= MAX_WEBHOOK_PER_CANALE:
         return None
-    return await canale.create_webhook(name=NOME_WEBHOOK_CHAT, reason="Ricarica di una chat salvata")
+    return await canale.create_webhook(name=NOME_WEBHOOK_CHAT, reason=await motivo_registro(canale, "reg_backup_messages_logic_ricarica_di_una_chat_salvata"))
 
 
 @dataclass

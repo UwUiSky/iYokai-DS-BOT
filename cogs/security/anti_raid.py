@@ -117,6 +117,7 @@ from core.security_rate_tracker import GUILD_WIDE_KEY, security_rate_tracker
 from cogs.moderation._shared import ensure_module_enabled, try_dm
 from core.giro_periodico import giro_periodico
 from core.blocchi_deboli import BlocchiDeboli
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.anti_raid")
 
@@ -543,7 +544,7 @@ class AntiRaidCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer(ephemeral=True)
         esito = await rilascia_utente(
-            membro, caso_numero=None, reason=f"Anti-Raid: quarantena tolta da {interaction.user}"
+            membro, caso_numero=None, reason=await motivo_registro(interaction.guild, "reg_anti_raid_anti_raid_quarantena_tolta_da", user=interaction.user)
         )
         if not esito.riuscito:
             await interaction.followup.send(
@@ -805,7 +806,7 @@ class AntiRaidCog(CogConGruppi, commands.Cog):
         try:
             await after.edit(
                 permissions=discord.Permissions.none(),
-                reason="Anti-Raid: il ruolo di quarantena non può avere permessi",
+                reason=await motivo_registro(guild, "reg_anti_raid_anti_raid_il_ruolo_di"),
             )
         except discord.HTTPException:
             logger.warning("Impossibile azzerare i permessi del ruolo di quarantena (server %s).", guild.id)
@@ -847,10 +848,10 @@ class AntiRaidCog(CogConGruppi, commands.Cog):
             return
         try:
             if tolta:
-                await after.add_roles(ruolo, reason=f"Anti-Raid: quarantena tolta a mano da {autore}"[:512])
+                await after.add_roles(ruolo, reason=await motivo_registro(guild, "reg_anti_raid_anti_raid_quarantena_tolta_mano", autore=autore))
                 esito = "quarantena rimessa"
             else:
-                await after.remove_roles(*ruoli_dati, reason=f"Anti-Raid: ruoli dati a un membro in quarantena da {autore}"[:512])
+                await after.remove_roles(*ruoli_dati, reason=await motivo_registro(guild, "reg_anti_raid_anti_raid_ruoli_dati_un", autore=autore))
                 esito = "ruoli tolti"
         except discord.HTTPException:
             esito = "annullamento fallito (il mio ruolo è più in basso?)"
@@ -1094,7 +1095,7 @@ class AntiRaidCog(CogConGruppi, commands.Cog):
         try:
             await guild.edit(
                 verification_level=discord.VerificationLevel.highest,
-                reason="Anti-Raid: ondata di join sospetti rilevata",
+                reason=await motivo_registro(guild, "reg_anti_raid_anti_raid_ondata_di_join"),
             )
         except discord.HTTPException:
             await security_repo.end_lockdown(guild.id)
@@ -1190,7 +1191,7 @@ class AntiRaidCog(CogConGruppi, commands.Cog):
         try:
             await guild.edit(
                 verification_level=discord.VerificationLevel[livello_prima],
-                reason="Anti-Raid: blocco scaduto, livello di verifica ripristinato",
+                reason=await motivo_registro(guild, "reg_anti_raid_anti_raid_blocco_scaduto_livello"),
             )
         except (discord.HTTPException, KeyError) as errore:
             logger.warning(

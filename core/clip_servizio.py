@@ -27,6 +27,7 @@ from core.repositories.blacklist_repo import blacklist_repo
 from core.bot_ready import attendi_bot_pronto
 from core.config import config as config_bot
 from core.repositories.clip_repo import clip_repo
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.clip")
 
@@ -99,7 +100,7 @@ async def prepara_archivio(bot) -> int:
             logger.warning("Archivio clip: manca il permesso «Gestire i canali» nel server principale, le clip restano spente.")
             return 0
         canale = await guild.create_text_channel(
-            NOME_ARCHIVIO, overwrites=permessi_archivio(guild), reason="Archivio delle clip di iYokai Desktop",
+            NOME_ARCHIVIO, overwrites=permessi_archivio(guild), reason=await motivo_registro(guild, "reg_clip_servizio_archivio_delle_clip_di_iyokai"),
             topic="Qui il bot tiene i video delle clip. Non scrivere e non cancellare.")
         await clip_repo.salva_valore_bot(CHIAVE_ARCHIVIO, str(canale.id))
         _creato_dal_bot = canale.id

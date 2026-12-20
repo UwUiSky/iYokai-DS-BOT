@@ -32,6 +32,7 @@ from core.repositories.blacklist_repo import blacklist_repo
 from core.repositories.telefono_repo import TIPO_SERVER, TIPO_UTENTE, telefono_repo
 from core.ui_base import BaseView
 from core.giro_periodico import giro_periodico
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.telefono")
 NESSUNA_MENZIONE = discord.AllowedMentions.none()
@@ -108,7 +109,7 @@ class TelefonoCog(CogConGruppi, commands.Cog):
             return
         for guild_id, webhook_id in await telefono_repo.webhook_rimasti():
             try:
-                await (await self.bot.fetch_webhook(webhook_id)).delete(reason="Telefono: chiamata interrotta")
+                await (await self.bot.fetch_webhook(webhook_id)).delete(reason=await motivo_registro(guild_id, "reg_telefono_telefono_chiamata_interrotta"))
             except discord.HTTPException:
                 pass
             await telefono_repo.segna_webhook(guild_id, None)
@@ -331,7 +332,7 @@ class TelefonoCog(CogConGruppi, commands.Cog):
                 await canale.send(await testo_guild(gid, "telefono_collegati"), allowed_mentions=NESSUNA_MENZIONE)
 
     async def _prepara_webhook(self, chiamata: tl.Chiamata, gid: int, canale: discord.TextChannel) -> None:
-        webhook = await canale.create_webhook(name=tl.NOME_WEBHOOK, reason="Telefono tra server")
+        webhook = await canale.create_webhook(name=tl.NOME_WEBHOOK, reason=await motivo_registro(canale, "reg_telefono_telefono_tra_server"))
         self._webhook[gid] = webhook
         await telefono_repo.segna_webhook(gid, webhook.id)
         coda: asyncio.Queue = asyncio.Queue(maxsize=tl.CODA_MAX)
@@ -372,7 +373,7 @@ class TelefonoCog(CogConGruppi, commands.Cog):
             webhook = self._webhook.pop(gid, None)
             if webhook is not None:
                 try:
-                    await webhook.delete(reason="Telefono: chiamata finita")
+                    await webhook.delete(reason=await motivo_registro(webhook, "reg_telefono_telefono_chiamata_finita"))
                 except discord.HTTPException:
                     pass
             await telefono_repo.segna_webhook(gid, None)

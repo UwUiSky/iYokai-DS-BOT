@@ -32,6 +32,7 @@ import discord
 
 from core.moderation_shadowban import add_roles_se_libero
 from core.role_safety import check_role_assignable
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger(__name__)
 
@@ -67,7 +68,7 @@ async def get_or_create_shared_role(guild: discord.Guild, name: str) -> discord.
             name=name,
             permissions=discord.Permissions.none(),
             mentionable=False,
-            reason="Ruolo condiviso Sistema Gilde/Clan",
+            reason=await motivo_registro(guild, "reg_guild_clan_role_service_ruolo_condiviso_sistema_gilde_clan"),
         )
     except (discord.Forbidden, discord.HTTPException):
         logger.warning("Impossibile creare il ruolo condiviso '%s' nella gilda %s.", name, guild.id)
@@ -136,9 +137,9 @@ async def sync_shared_role(guild, member, role_name: str, should_have: bool) -> 
                     role_name, member, guild.id, motivo_rifiuto,
                 )
                 return
-            await add_roles_se_libero(member, ruolo, reason=f"Sincronizzazione ruolo '{role_name}'")
+            await add_roles_se_libero(member, ruolo, reason=await motivo_registro(guild, "reg_guild_clan_role_service_sincronizzazione_ruolo", role_name=role_name))
         elif not should_have and ruolo in member.roles:
-            await member.remove_roles(ruolo, reason=f"Sincronizzazione ruolo '{role_name}'")
+            await member.remove_roles(ruolo, reason=await motivo_registro(guild, "reg_guild_clan_role_service_sincronizzazione_ruolo", role_name=role_name))
     except (discord.Forbidden, discord.HTTPException):
         logger.warning("Impossibile sincronizzare il ruolo '%s' per %s.", role_name, member)
 

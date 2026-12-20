@@ -35,6 +35,7 @@ from core.i18n import lingua_interazione, lingua_risposta, t, testo_errore, test
 from core.moderation_conferma import ConfermaSanzione, conferma_sanzione, invia_esito
 from core.repositories.moderation_repo import moderation_repo
 from core.scheduler import scheduler
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.moderation.shadowban")
 
@@ -112,7 +113,7 @@ class ModerationShadowbanCog(CogConGruppi, commands.Cog):
         if ruolo is None:
             return
         try:
-            await member.add_roles(ruolo, reason="Shadowban ancora in corso")
+            await member.add_roles(ruolo, reason=await motivo_registro(member, "reg_shadowban_shadowban_ancora_in_corso"))
         except discord.HTTPException:
             logger.warning("Rientro: ruolo shadowban non rimesso a %s (server %s).", member.id, member.guild.id)
 
@@ -175,7 +176,7 @@ class ModerationShadowbanCog(CogConGruppi, commands.Cog):
         if interaction is None:
             return
         await interaction.response.defer()
-        esito = await sb.metti(member, audit_reason(f"Shadowban: {reason}"), interaction.user.id, fine)
+        esito = await sb.metti(member, audit_reason(await motivo_registro(guild, "reg_shadowban_shadowban", reason=reason)), interaction.user.id, fine)
         if esito.gia:
             await interaction.followup.send(await testo_per(interaction, "shadowban_gia", mention=member.mention), ephemeral=True)
             return
@@ -212,7 +213,7 @@ class ModerationShadowbanCog(CogConGruppi, commands.Cog):
         if not await check_can_moderate(interaction, member):
             return
         await interaction.response.defer()
-        esito = await sb.togli(interaction.guild, member, audit_reason(f"Shadowban tolto: {reason}"), interaction.user.id)
+        esito = await sb.togli(interaction.guild, member, audit_reason(await motivo_registro(interaction.guild, "reg_shadowban_shadowban_tolto", reason=reason)), interaction.user.id)
         if esito is not False:  # se Discord rifiuta la scadenza resta: si può riprovare
             await scheduler.cancel_for_user(interaction.guild.id, member.id, sb.SCHEDULED_SHADOWBAN_FINE)
         if esito is None:

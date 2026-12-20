@@ -38,6 +38,7 @@ from cogs.moderation._shared import (
     parse_duration,
     post_to_mod_log,
 )
+from core.motivi_salvati import motivo_registro
 
 # Sblocco pianificato di un lock a tempo. Nella riga dello scheduler
 # `user_id` porta l'ID del CANALE (una sola attesa per canale).
@@ -117,7 +118,7 @@ class ModerationChannelControlCog(CogConGruppi, commands.Cog):
         # Come unlock: un «no» di prima (lock senza durata, poi lock a tempo)
         # non si rimette, se no il canale resterebbe bloccato.
         overwrite.send_messages = _permesso_sbloccato(payload.get("prima"))
-        await canale.set_permissions(everyone, overwrite=overwrite, reason="Fine del lock a tempo")
+        await canale.set_permissions(everyone, overwrite=overwrite, reason=await motivo_registro(guild, "reg_channel_control_fine_del_lock_tempo"))
         lingua = await lingua_risposta(guild.id, pubblica=True)
         embed = discord.Embed(
             title=t("chctl_sbloccato_titolo", lingua),
@@ -175,7 +176,7 @@ class ModerationChannelControlCog(CogConGruppi, commands.Cog):
 
         try:
             await target.set_permissions(
-                everyone, overwrite=overwrite, reason=reason or "Canale bloccato"
+                everyone, overwrite=overwrite, reason=reason or await motivo_registro(interaction.guild, "reg_channel_control_canale_bloccato")
             )
         except discord.HTTPException:
             await interaction.response.send_message(
@@ -248,7 +249,7 @@ class ModerationChannelControlCog(CogConGruppi, commands.Cog):
 
         try:
             await target.set_permissions(
-                everyone, overwrite=overwrite, reason="Canale sbloccato"
+                everyone, overwrite=overwrite, reason=await motivo_registro(interaction.guild, "reg_channel_control_canale_sbloccato")
             )
         except discord.HTTPException:
             await interaction.response.send_message(

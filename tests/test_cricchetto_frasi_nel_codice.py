@@ -51,7 +51,6 @@ _CONTENUTI = "contenuti editoriali in italiano, come JOKES, QUOTES e FACTS: gioc
 ESENTI_DIZIONARI: dict[tuple[str, str], str] = {
     ("cogs/automod/automod.py", "_VIOLATION_LABELS"): _SCELTE + " (chiavi amviol_*)",
     ("cogs/moderation/opzioni.py", "_NOMI_AZIONI"): _SCELTE,
-    ("cogs/utility/ruoli_extra.py", "campi"): "motivo dell'audit log di Discord (D149)",
     ("cogs/utility/server_stats.py", "VISTE"): _SCELTE + " (chiavi stv_vista_*)",
     ("core/ai_testi_logic.py", "ISTRUZIONI"): _PROMPT,
     ("core/ai_testi_logic.py", "TEMI"): _PROMPT + "; la scelta del tema mostra ai_tema_*",
@@ -146,50 +145,18 @@ FILE_DELL_AREA = sorted(
 # - elenchi di parole da ignorare, nomi tecnici.
 AMMESSE: dict[str, list[str]] = {
     "cogs/tickets/inattivita.py": [
-        "Chiuso per inattività (regola del pannello)",
-        "Eliminato da una regola di inattività",
-        "In attesa dell'utente",
-        "L'utente ha risposto: il ticket torna tra gli aperti",
-        "Riserva di canali per i ticket",
-        "Ticket chiuso da una regola di inattività"
     ],
     "cogs/tickets/modmail.py": [
-        "ModMail di {utente}",
         "canale cancellato",
         "l'utente ha lasciato il server",
         "utente bloccato"
     ],
     "cogs/tickets/tickets.py": [
-        "Chiusura di massa di {user}",
-        "Presa in carico del ticket",
-        "Primo messaggio del ticket",
-        "Riserva: canale non modificabile",
-        "Riserva: la categoria del pannello è cambiata",
-        "Ticket ancora aperto",
-        "Ticket aperto da {user}",
-        "Ticket chiuso da {user}",
-        "Ticket di nuovo a tutto lo staff",
-        "Ticket doppio: l'utente ne ha già uno aperto",
-        "Ticket eliminato da {user}",
-        "Ticket riaperto da {da}",
-        "Ticket rinominato da {user}",
-        "Ticket solo admin",
-        "Ticket spostato in un altro pannello"
     ],
     "cogs/utility/config_history.py": [
         "tutti, crea_invito, ruolo"
     ],
     "cogs/voice_temp/voice_temp.py": [
-        "Ammesso dal proprietario del vocale",
-        "Escluso dal proprietario del canale",
-        "Escluso dal proprietario del vocale",
-        "Espulso dal proprietario del canale",
-        "Ha preso la stanza di scorta",
-        "Invitato dal proprietario del vocale",
-        "Non è più il proprietario del vocale",
-        "Nuovo proprietario del vocale temporaneo",
-        "Vocale rinominato da {user}",
-        "Vocale temporaneo per {owner}"
     ],
     "core/log_forum_service.py": [
         "il forum vuole un tag ma non ne ha"

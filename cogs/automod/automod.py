@@ -150,6 +150,7 @@ from core.automod_odio_azioni import controlla_sospetta
 from core.invio_file import invia_file_su_interazione
 from core.premium import PremiumModule, registry
 from cogs.moderation._shared import ensure_module_enabled, post_to_mod_log, try_dm
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.automod")
 
@@ -728,7 +729,7 @@ async def _sync_guild(guild: discord.Guild, lingua: str = "it") -> str | None:
             if action.action == SyncActionType.DELETE:
                 existing_rule = rules_by_name.get(action.name)
                 if existing_rule is not None:
-                    await existing_rule.delete(reason="Nessun contenuto residuo da mantenere")
+                    await existing_rule.delete(reason=await motivo_registro(guild, "reg_automod_nessun_contenuto_residuo_da_mantenere"))
                     regole_a_parole -= 1
                 await automod_repo.clear_last_synced(guild.id, action.name)
                 continue
@@ -745,13 +746,13 @@ async def _sync_guild(guild: discord.Guild, lingua: str = "it") -> str | None:
                         discord.AutoModRuleAction(type=discord.AutoModRuleActionType.block_message)
                     ],
                     enabled=True,
-                    reason="Sincronizzazione automatica iYokai AutoMod",
+                    reason=await motivo_registro(guild, "reg_automod_sincronizzazione_automatica_iyokai_autom"),
                 )
                 regole_a_parole += 1
             else:
                 await rules_by_name[action.name].edit(
                     trigger=_trigger_completo(action),
-                    reason="Sincronizzazione automatica iYokai AutoMod",
+                    reason=await motivo_registro(guild, "reg_automod_sincronizzazione_automatica_iyokai_autom"),
                 )
         except discord.HTTPException as errore:
             # last_synced resta quello vecchio: al prossimo giro si riprova.

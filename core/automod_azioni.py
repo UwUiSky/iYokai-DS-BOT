@@ -32,6 +32,7 @@ from core import automod_eventi_logic as eventi_logica
 from core.bounded_cache import BoundedCache
 from core.i18n import lingua_risposta, t
 from core.scheduler import scheduler
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.automod.azioni")
 
@@ -509,9 +510,9 @@ async def gestisci_ruolo_fine(bot: discord.Client, guild_id: int, user_id: int, 
     if membro is None or ruolo is None:
         return
     if payload.get("rimetti"):
-        await bot_roles.aggiungi_ruolo(membro, ruolo, reason="AutoMod: fine del ruolo a tempo")
+        await bot_roles.aggiungi_ruolo(membro, ruolo, reason=await motivo_registro(guild, "reg_automod_azioni_automod_fine_del_ruolo_tempo"))
     else:
-        await bot_roles.togli_ruolo(membro, ruolo, reason="AutoMod: fine del ruolo a tempo")
+        await bot_roles.togli_ruolo(membro, ruolo, reason=await motivo_registro(guild, "reg_automod_azioni_automod_fine_del_ruolo_tempo"))
 
 
 async def _membro(guild: discord.Guild, user_id: int):
@@ -525,7 +526,7 @@ async def gestisci_slowmode_fine(bot: discord.Client, guild_id: int, user_id: in
     guild = bot.get_guild(guild_id)
     canale = guild.get_channel_or_thread(payload.get("canale_id", 0)) if guild else None
     if canale is not None and canale.slowmode_delay == payload.get("valore"):  # se un admin l'ha cambiato, resta
-        await canale.edit(slowmode_delay=0, reason="AutoMod: fine dello slowmode a tempo")
+        await canale.edit(slowmode_delay=0, reason=await motivo_registro(guild, "reg_automod_azioni_automod_fine_dello_slowmode_tempo"))
 
 
 async def gestisci_permessi_fine(bot: discord.Client, guild_id: int, user_id: int, payload: dict) -> None:
@@ -539,4 +540,4 @@ async def gestisci_permessi_fine(bot: discord.Client, guild_id: int, user_id: in
         return
     regole.send_messages = payload.get("prima")
     await canale.set_permissions(ruolo, overwrite=None if regole.is_empty() else regole,
-                                 reason="AutoMod: fine del blocco a tempo")
+                                 reason=await motivo_registro(guild, "reg_automod_azioni_automod_fine_del_blocco_tempo"))

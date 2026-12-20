@@ -22,6 +22,7 @@ from dataclasses import dataclass
 import discord
 
 from core.backup_mirror_logic import NOME_CANALE_OFFUSCATO
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.backup_clone")
 
@@ -37,7 +38,6 @@ MAX_WEBHOOK_PER_CANALE = 15
 MAX_WEBHOOK_COPIATI = MAX_WEBHOOK_PER_CANALE - 1
 NOME_WEBHOOK_MIRROR = "iYokai Mirror"
 
-MOTIVO = "Clonazione backup iYokai"
 
 
 def _permessi_consentiti(target_guild, permessi: discord.Permissions) -> discord.Permissions:
@@ -106,7 +106,7 @@ async def clone_roles(
 
     await target_guild.default_role.edit(
         permissions=source_guild.default_role.permissions,
-        reason="Clonazione backup iYokai — permessi di @everyone",
+        reason=await motivo_registro(target_guild, "reg_backup_clone_logic_clonazione_backup_iyokai_permessi_di"),
     )
     mappa_id[source_guild.default_role.id] = target_guild.default_role.id
 
@@ -147,7 +147,7 @@ async def clone_roles(
                 diversi["mentionable"] = ruolo.mentionable
             if diversi:
                 try:
-                    await riusato.edit(reason=MOTIVO, **diversi)
+                    await riusato.edit(reason=await motivo_registro(target_guild, "reg_backup_clone_logic_clonazione_backup"), **diversi)
                 except discord.Forbidden:
                     # ruolo sopra quello del Creator: si usa com'è e si va avanti
                     riepilogo.ruoli_non_aggiornati += 1
@@ -161,7 +161,7 @@ async def clone_roles(
                 colour=ruolo.colour,
                 hoist=ruolo.hoist,
                 mentionable=ruolo.mentionable,
-                reason=MOTIVO,
+                reason=await motivo_registro(target_guild, "reg_backup_clone_logic_clonazione_backup"),
             )
         mappa_id[ruolo.id] = nuovo_ruolo.id
         ordine[nuovo_ruolo] = indice
@@ -175,7 +175,7 @@ async def clone_roles(
         ordine = ammessi
     if ordine and (creati_ora or any(r.position != posto for r, posto in ordine.items())):
         try:
-            await target_guild.edit_role_positions(ordine, reason=MOTIVO)
+            await target_guild.edit_role_positions(ordine, reason=await motivo_registro(target_guild, "reg_backup_clone_logic_clonazione_backup"))
         except discord.HTTPException:
             logger.warning("Posizioni dei ruoli non impostate: il ruolo del bot è troppo in basso?")
             riepilogo.posizioni_ruoli_fallite = True
@@ -296,7 +296,7 @@ async def clone_categories_and_channels(
             riepilogo.canali_riusati += 1
         else:
             nuova_categoria = await target_guild.create_category(
-                name=categoria.name, overwrites=overwrites, reason=MOTIVO
+                name=categoria.name, overwrites=overwrites, reason=await motivo_registro(target_guild, "reg_backup_clone_logic_clonazione_backup")
             )
         mappa_id[categoria.id] = nuova_categoria.id
         mappa_categorie[categoria.id] = nuova_categoria
@@ -465,11 +465,11 @@ async def _allinea(canale, voluti: dict) -> None:
         if _valore_attuale(canale, chiave) != _valore_voluto(chiave, valore):
             diversi[chiave] = valore
     if diversi:
-        await canale.edit(reason=MOTIVO, **diversi)
+        await canale.edit(reason=await motivo_registro(canale, "reg_backup_clone_logic_clonazione_backup"), **diversi)
 
 
 async def _crea_canale(target_guild, famiglia, canale, campi, categoria, overwrites):
-    comuni = {"name": canale.name, "category": categoria, "overwrites": overwrites, "reason": MOTIVO}
+    comuni = {"name": canale.name, "category": categoria, "overwrites": overwrites, "reason": await motivo_registro(target_guild, "reg_backup_clone_logic_clonazione_backup")}
     if famiglia == "voce":
         # LIM-28: il server di backup può avere meno boost dell'originale.
         return await target_guild.create_voice_channel(**comuni, **campi)
@@ -538,7 +538,7 @@ async def clone_emoji(
             continue
         try:
             immagine = await emoji.read()
-            await target_guild.create_custom_emoji(name=emoji.name, image=immagine, reason=MOTIVO)
+            await target_guild.create_custom_emoji(name=emoji.name, image=immagine, reason=await motivo_registro(target_guild, "reg_backup_clone_logic_clonazione_backup"))
         except discord.HTTPException:
             logger.warning("Emoji '%s' saltata: Discord l'ha rifiutata.", emoji.name)
             saltate += 1
@@ -577,7 +577,7 @@ async def clone_stickers(
                 description=sticker.description,
                 emoji=sticker.emoji,
                 file=file_sticker,
-                reason=MOTIVO,
+                reason=await motivo_registro(target_guild, "reg_backup_clone_logic_clonazione_backup"),
             )
         except discord.HTTPException:
             logger.warning("Sticker '%s' saltato: Discord l'ha rifiutato.", sticker.name)
@@ -613,7 +613,7 @@ async def clone_soundboard(
         try:
             audio = await suono.read()
             await target_guild.create_soundboard_sound(
-                name=suono.name, sound=audio, volume=suono.volume, emoji=suono.emoji, reason=MOTIVO
+                name=suono.name, sound=audio, volume=suono.volume, emoji=suono.emoji, reason=await motivo_registro(target_guild, "reg_backup_clone_logic_clonazione_backup")
             )
         except discord.HTTPException:
             logger.warning("Suono '%s' saltato: Discord l'ha rifiutato.", suono.name)
@@ -681,12 +681,12 @@ async def clone_webhooks(
 
         immagine = await _immagine_webhook(webhook)
         try:
-            await nuovo_canale.create_webhook(name=webhook.name, avatar=immagine, reason=MOTIVO)
+            await nuovo_canale.create_webhook(name=webhook.name, avatar=immagine, reason=await motivo_registro(target_guild, "reg_backup_clone_logic_clonazione_backup"))
         except discord.HTTPException:
             if immagine is None:
                 raise
             # l'immagine è stata rifiutata: il webhook si crea comunque, senza
-            await nuovo_canale.create_webhook(name=webhook.name, reason=MOTIVO)
+            await nuovo_canale.create_webhook(name=webhook.name, reason=await motivo_registro(target_guild, "reg_backup_clone_logic_clonazione_backup"))
         totale[nuovo_channel_id] += 1
 
 
@@ -733,7 +733,7 @@ async def create_mirror_webhooks(
             try:
                 webhook = await nuovo_canale.create_webhook(
                     name=NOME_WEBHOOK_MIRROR,
-                    reason="Mirroring messaggi in tempo reale (backup iYokai)",
+                    reason=await motivo_registro(target_guild, "reg_backup_clone_logic_mirroring_messaggi_in_tempo_reale"),
                 )
             except discord.HTTPException:
                 logger.warning("Mirror non creato nel canale %s (webhook al massimo?).", nuovo_canale_id)

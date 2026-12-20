@@ -37,6 +37,7 @@ from core.starboard_logic import (
     messaggio_valido_per_auto,
     riga_classifica,
 )
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.starboard")
 
@@ -323,15 +324,15 @@ class StarboardCog(CogConGruppi, commands.Cog):
             return await testo_per(interaction, "starboard_blocca_manca_permesso", mention=canale.mention)
         try:
             if blocca:
-                await canale.set_permissions(guild.me, send_messages=True, embed_links=True, reason="Bacheca bloccata")
+                await canale.set_permissions(guild.me, send_messages=True, embed_links=True, reason=await motivo_registro(guild, "reg_starboard_bacheca_bloccata"))
                 await canale.set_permissions(
                     guild.default_role, send_messages=False, send_messages_in_threads=False,
-                    create_public_threads=False, reason="Bacheca bloccata",
+                    create_public_threads=False, reason=await motivo_registro(guild, "reg_starboard_bacheca_bloccata"),
                 )
             else:
                 await canale.set_permissions(
                     guild.default_role, send_messages=None, send_messages_in_threads=None,
-                    create_public_threads=None, reason="Bacheca sbloccata",
+                    create_public_threads=None, reason=await motivo_registro(guild, "reg_starboard_bacheca_sbloccata"),
                 )
         except discord.HTTPException:
             return await testo_per(interaction, "starboard_blocca_fallito", mention=canale.mention)

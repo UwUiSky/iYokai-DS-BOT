@@ -28,6 +28,7 @@ from core.repositories.birthday_repo import birthday_repo
 from core.role_safety import check_role_assignable
 from core.scheduler import scheduler
 from core.giro_periodico import giro_periodico
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.birthdays")
 
@@ -72,7 +73,7 @@ class BirthdaysCog(CogConGruppi, commands.Cog):
         membro, ruolo = guild.get_member(user_id), guild.get_role(role_id)
         if membro is None or ruolo is None or ruolo not in membro.roles:
             return
-        await membro.remove_roles(ruolo, reason="Compleanno finito")
+        await membro.remove_roles(ruolo, reason=await motivo_registro(guild, "reg_birthdays_compleanno_finito"))
 
     @commands.Cog.listener()
     async def on_member_remove(self, member: discord.Member) -> None:

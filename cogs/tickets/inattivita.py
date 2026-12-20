@@ -24,6 +24,7 @@ from core.repositories.ticket_automazioni_repo import ticket_automazioni_repo as
 from core.repositories.ticket_repo import ticket_repo
 from core.ticket_autoclose_worker import Regola
 from core.giro_periodico import giro_periodico
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.tickets.inattivita")
 
@@ -112,7 +113,7 @@ class TicketInattivitaCog(commands.Cog):
                 logger.info("Categoria piena: il ticket %s resta in attesa.", channel.id)
                 return
             if isinstance(destinazione, discord.CategoryChannel):
-                await channel.edit(category=destinazione, reason="L'utente ha risposto: il ticket torna tra gli aperti")
+                await channel.edit(category=destinazione, reason=await motivo_registro(guild, "reg_inattivita_utente_ha_risposto_il_ticket"))
             await repo.segna_ritorno(riga["id"], adesso)
             return
         if not regole.da_mettere_in_attesa(
@@ -127,7 +128,7 @@ class TicketInattivitaCog(commands.Cog):
             logger.warning("Categoria «in attesa» piena (50 canali): il ticket %s non si sposta.", channel.id)
             return
         prima = channel.category_id
-        await channel.edit(category=destinazione, reason="In attesa dell'utente")
+        await channel.edit(category=destinazione, reason=await motivo_registro(guild, "reg_inattivita_in_attesa_dell_utente"))
         await repo.segna_attesa(riga["id"], prima, adesso)
 
     # ------------------------------------------------------------ TKT-064
@@ -150,12 +151,12 @@ class TicketInattivitaCog(commands.Cog):
             await testo_guild(guild, "tickets_canale_resta_chiuso" if resta else "tickets_canale_eliminato_presto"),
         ])
         chiuso = await cog._chiudi_da_sistema(
-            guild, channel, ticket, motivo="Ticket chiuso da una regola di inattività", avviso=avviso,
-            chiedi_voto=True, ragione="Chiuso per inattività (regola del pannello)", avviso_pronto=True,
+            guild, channel, ticket, motivo=await motivo_registro(guild, "reg_inattivita_ticket_chiuso_da_una_regola"), avviso=avviso,
+            chiedi_voto=True, ragione=await motivo_registro(guild, "reg_inattivita_chiuso_per_inattivita"), avviso_pronto=True,
         )
         if chiuso and regola.azione == "elimina":
             await cog._pianifica_eliminazione_canale(
-                guild.id, guild.me.id, channel.id, "Eliminato da una regola di inattività", 30
+                guild.id, guild.me.id, channel.id, await motivo_registro(guild, "reg_inattivita_eliminato_da_una_regola"), 30
             )
         return chiuso
 
@@ -167,7 +168,7 @@ class TicketInattivitaCog(commands.Cog):
             if guild is None:
                 continue
             if riga["riserva_canali"] == 0:
-                await _svuota_riserva(guild, riga["panel_id"], "Riserva di canali spenta")
+                await _svuota_riserva(guild, riga["panel_id"], await motivo_registro(guild, "reg_inattivita_riserva_di_canali_spenta"))
                 continue
             categoria = guild.get_channel(riga["category_id"])
             if not isinstance(categoria, discord.CategoryChannel):
@@ -184,7 +185,7 @@ class TicketInattivitaCog(commands.Cog):
                         guild.default_role: discord.PermissionOverwrite(view_channel=False),
                         guild.me: discord.PermissionOverwrite(view_channel=True, manage_channels=True, send_messages=True),
                     },
-                    reason="Riserva di canali per i ticket",
+                    reason=await motivo_registro(guild, "reg_inattivita_riserva_di_canali_per_ticket"),
                 )
             except discord.HTTPException:
                 logger.warning("Canale di riserva non creato per il pannello %s.", riga["panel_id"])

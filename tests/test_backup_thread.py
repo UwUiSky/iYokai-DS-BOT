@@ -12,6 +12,10 @@ import discord
 from core import backup_struttura_logic as st
 from tests.test_backup_struttura import _Guild
 
+from core.i18n import t as _t
+
+MOTIVO_CARICAMENTO = _t("reg_backup_struttura_logic_caricamento_backup", "it")
+
 
 class _Thread:
     def __init__(self, tid, nome, archiviato=False, privato=False, primo="ciao"):
@@ -84,4 +88,4 @@ async def test_ricarica_crea_thread_e_post_senza_doppioni_e_senza_menzioni():
     assert (r.creati, r.riusati, r.saltati) == (2, 1, 1)
     assert forum.creati[0]["allowed_mentions"].everyone is False and forum.creati[0]["content"] == "@everyone aiuto"
     assert [t.name for t in testo.threads] == ["gia-qui", "idee"]
-    assert forum.threads[0].modifiche == [{"archived": True, "reason": st.MOTIVO}]
+    assert forum.threads[0].modifiche == [{"archived": True, "reason": MOTIVO_CARICAMENTO}]

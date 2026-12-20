@@ -28,6 +28,7 @@ from core.repositories.security_repo import SecuritySettings, security_repo
 from core.security_logic import ALL_NUKE_CATEGORIES, bot_role_problems
 from core.security_rate_tracker import security_rate_tracker
 from core.blocchi_deboli import BlocchiDeboli
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.security_quarantine")
 
@@ -78,7 +79,7 @@ async def blocca_canale(channel: discord.abc.GuildChannel, role: discord.Role) -
         return
     try:
         await channel.set_permissions(
-            role, reason="Anti-Raid: blocco del ruolo di quarantena", **PERMESSI_QUARANTENA
+            role, reason=await motivo_registro(channel, "reg_security_quarantine_anti_raid_blocco_del_ruolo"), **PERMESSI_QUARANTENA
         )
     except discord.HTTPException:
         logger.warning(
@@ -94,7 +95,7 @@ async def _senza_permessi(role: discord.Role) -> None:
     try:
         await role.edit(
             permissions=discord.Permissions.none(),
-            reason="Anti-Raid: il ruolo di quarantena non può avere permessi",
+            reason=await motivo_registro(role, "reg_security_quarantine_anti_raid_il_ruolo_di"),
         )
     except discord.HTTPException:
         logger.warning("Impossibile azzerare i permessi del ruolo di quarantena %s.", role.id)
@@ -126,7 +127,7 @@ async def _trova_o_crea(
     try:
         role = await guild.create_role(
             name=NOME_RUOLO_QUARANTENA,
-            reason="Ruolo di quarantena creato automaticamente da iYokai (Anti-Raid)",
+            reason=await motivo_registro(guild, "reg_security_quarantine_ruolo_di_quarantena_creato_automaticamen"),
         )
     except discord.HTTPException as errore:
         logger.warning(

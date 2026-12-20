@@ -18,6 +18,7 @@ from core.giveaway_logic import pick_winners_pesati, riempi
 from core.i18n import t
 from core.voce_eventi_logic import lancia_evento_vocale
 from core.role_safety import check_role_assignable
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.giveaway_fine")
 
@@ -78,7 +79,7 @@ async def dai_ruolo_premio(guild, giveaway, vincitori: list[int]) -> tuple[int, 
         try:
             if membro is None:
                 raise discord.NotFound(_RispostaFinta(), "membro uscito")
-            await add_roles_se_libero(membro, ruolo, reason=f"Premio del giveaway {giveaway.id}")
+            await add_roles_se_libero(membro, ruolo, reason=await motivo_registro(guild, "reg_giveaway_fine_premio_del_giveaway", id=giveaway.id))
             riusciti += 1
         except discord.HTTPException:
             falliti += 1

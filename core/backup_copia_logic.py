@@ -16,10 +16,10 @@ import discord
 from core.backup_clone_logic import _overwrite_consentito, _permessi_consentiti
 from core.backup_mirror_logic import NOME_CANALE_OFFUSCATO
 from core.i18n import t
+from core.motivi_salvati import motivo_registro
 
 MAX_CANALI = 500
 MAX_RUOLI = 250
-MOTIVO = "Copia con /admin-backup di iYokai"
 
 
 @dataclass
@@ -41,7 +41,7 @@ async def copia_canale(guild: discord.Guild, canale, nome: str | None = None, li
     if totale >= MAX_CANALI:
         esito.errore = t("backup_copia_server_canali_pieno", lingua, n=MAX_CANALI)
         return esito
-    esito.nuovo = await canale.clone(name=(nome or canale.name)[:100], reason=MOTIVO)
+    esito.nuovo = await canale.clone(name=(nome or canale.name)[:100], reason=await motivo_registro(guild, "reg_backup_copia_logic_copia_con_admin_backup"))
     esito.copiati = 1
     totale += 1
     if canale.type != discord.ChannelType.category:
@@ -51,7 +51,7 @@ async def copia_canale(guild: discord.Guild, canale, nome: str | None = None, li
             esito.saltati += 1
             continue
         try:
-            await figlio.clone(category=esito.nuovo, reason=MOTIVO)
+            await figlio.clone(category=esito.nuovo, reason=await motivo_registro(guild, "reg_backup_copia_logic_copia_con_admin_backup"))
             esito.copiati += 1
             totale += 1
         except discord.HTTPException:
@@ -74,7 +74,7 @@ async def copia_ruolo(
     permessi = _permessi_consentiti(guild, ruolo.permissions)
     esito.nuovo = await guild.create_role(
         name=(nome or ruolo.name)[:100], permissions=permessi, colour=ruolo.colour,
-        hoist=ruolo.hoist, mentionable=ruolo.mentionable, reason=MOTIVO,
+        hoist=ruolo.hoist, mentionable=ruolo.mentionable, reason=await motivo_registro(guild, "reg_backup_copia_logic_copia_con_admin_backup"),
     )
     esito.copiati = 1
     if permessi != ruolo.permissions:
@@ -86,7 +86,7 @@ async def copia_ruolo(
         if overwrite is None:
             continue
         try:
-            await canale.set_permissions(esito.nuovo, overwrite=_overwrite_consentito(guild, overwrite), reason=MOTIVO)
+            await canale.set_permissions(esito.nuovo, overwrite=_overwrite_consentito(guild, overwrite), reason=await motivo_registro(guild, "reg_backup_copia_logic_copia_con_admin_backup"))
             esito.copiati += 1
         except discord.HTTPException:
             esito.falliti += 1

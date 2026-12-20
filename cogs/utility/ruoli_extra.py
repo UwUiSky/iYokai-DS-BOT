@@ -47,6 +47,7 @@ from core.ruoli_guidata_logic import (
 from core.safe_http import safe_richiesta_byte, url_e_sicuro
 from core.safe_image import MAX_IMAGE_BYTES, ImmagineTroppoGrande, run_image_task
 from core.ui_base import BaseModal, BaseView
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.ruoli_extra")
 
@@ -605,13 +606,13 @@ class RuoliExtraCog(CogConGruppi, commands.Cog):
             if ruolo is None:
                 ruolo = await guild.create_role(
                     name=nome, colour=discord.Colour(colore or 0), permissions=vuoti, hoist=False, mentionable=False,
-                    reason="Ruolo personale",
+                    reason=await motivo_registro(guild, "reg_ruoli_extra_ruolo_personale"),
                 )
-                await ruolo.edit(position=posizione_sotto_il_bot(me.top_role.position), reason="Ruolo personale")
+                await ruolo.edit(position=posizione_sotto_il_bot(me.top_role.position), reason=await motivo_registro(guild, "reg_ruoli_extra_ruolo_personale"))
             else:
                 if ruolo >= me.top_role or ruolo.managed or ruolo.is_default():
                     return t("ruoli_extra_sopra_il_mio", lingua)
-                campi = {"permissions": vuoti, "reason": "Ruolo personale"}
+                campi = {"permissions": vuoti, "reason": await motivo_registro(guild, "reg_ruoli_extra_ruolo_personale")}
                 if nome is not None:
                     campi["name"] = nome
                 if colore is not None:
@@ -621,7 +622,7 @@ class RuoliExtraCog(CogConGruppi, commands.Cog):
             if rifiuto is not None:
                 return rifiuto
             if ruolo not in utente.roles:
-                await add_roles_se_libero(utente, ruolo, reason="Ruolo personale")
+                await add_roles_se_libero(utente, ruolo, reason=await motivo_registro(guild, "reg_ruoli_extra_ruolo_personale"))
         except discord.Forbidden:
             return t("rolemenus_nessun_permesso", lingua)
         except discord.HTTPException:

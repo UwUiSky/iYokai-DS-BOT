@@ -86,6 +86,7 @@ from core.role_safety import check_role_assignable
 from core.ruoli_extra_logic import applica_extra_e_gruppo
 from core.ui_base import BaseView
 from core.ripristino_differito import ripristina_in_background
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.role_menus")
 
@@ -624,7 +625,7 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
         ruolo = guild.get_role(role_id)
         if member is None or ruolo is None or ruolo not in member.roles:
             return
-        await member.remove_roles(ruolo, reason="Role menu (ruolo a tempo scaduto)")
+        await member.remove_roles(ruolo, reason=await motivo_registro(guild, "reg_role_menus_role_menu_ruolo_tempo_scaduto"))
 
     async def _handle_select(
         self, interaction: discord.Interaction, menu_id: int, select: discord.ui.Select
@@ -1681,7 +1682,7 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
         }
         try:
             nuovo = await guild.create_text_channel(
-                nome, category=categoria, overwrites=sovrascritture, reason=f"Canale dei ruoli, da {interaction.user}"[:512]
+                nome, category=categoria, overwrites=sovrascritture, reason=await motivo_registro(guild, "reg_role_menus_canale_dei_ruoli_da", user=interaction.user)
             )
         except discord.HTTPException:
             await interaction.response.send_message(t("role_menus_discord_non_ha_creato_il_canale", lingua), ephemeral=True)

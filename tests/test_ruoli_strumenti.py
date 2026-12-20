@@ -103,9 +103,9 @@ def test_colore_ruolo():
         colore_ruolo("rosso")
 
 
-def test_motivo_audit_entro_512():
+async def test_motivo_audit_entro_512():
     autore = fake_member(7, "staff")
-    assert len(motivo_audit(autore, "x" * 600)) == 512
+    assert len(await motivo_audit(autore, "x" * 600)) == 512
 
 
 # --------------------------------------------------------------------- archivio

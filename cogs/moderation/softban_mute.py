@@ -66,6 +66,7 @@ from cogs.moderation._shared import (
     post_to_mod_log,
 )
 from cogs.moderation._tempban_modes import info_ruoli, ruoli_da_riprendere, trova_membro
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.moderation.softban_mute")
 
@@ -106,7 +107,7 @@ async def _apply_mute_overwrite(channel: discord.abc.GuildChannel, role: discord
         **{name: False for name in MUTE_OVERWRITE if getattr(overwrite, name) is None}
     )
     try:
-        await channel.set_permissions(role, overwrite=overwrite, reason="Setup ruolo mute")
+        await channel.set_permissions(role, overwrite=overwrite, reason=await motivo_registro(channel, "reg_softban_mute_setup_ruolo_mute"))
     except discord.HTTPException:
         logger.warning(
             "Impossibile impostare il blocco mute sul canale %s (server %s).",
@@ -196,7 +197,7 @@ async def _get_or_create_mute_role(guild: discord.Guild) -> discord.Role | None:
 
     try:
         role = await guild.create_role(
-            name="Muted", reason="Ruolo mute creato automaticamente da iYokai"
+            name="Muted", reason=await motivo_registro(guild, "reg_softban_mute_ruolo_mute_creato_automaticamente_da")
         )
     except discord.HTTPException:
         return None
@@ -225,7 +226,7 @@ async def _togli_dal_vocale(interaction: discord.Interaction, member: discord.Me
     if vocale == "niente" or getattr(getattr(member, "voice", None), "channel", None) is None:
         return
     try:
-        await member.move_to(canale if vocale == "sposta" else None, reason=audit_reason("Mute"))
+        await member.move_to(canale if vocale == "sposta" else None, reason=audit_reason(await motivo_registro(interaction.guild, "reg_softban_mute_mute")))
     except discord.HTTPException:
         await interaction.followup.send(await testo_per(interaction, "softbanmute_vocale_non_riuscito"), ephemeral=True)
 
@@ -298,7 +299,7 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
         )
         try:
             await member.ban(
-                reason=audit_reason(f"Softban: {reason}"),
+                reason=audit_reason(await motivo_registro(interaction.guild, "reg_softban_mute_softban", reason=reason)),
                 delete_message_seconds=delete_message_days * 86400,
             )
         except discord.HTTPException:
@@ -312,7 +313,7 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
         sbloccato = True
         try:
             await interaction.guild.unban(
-                discord.Object(id=member.id), reason="Softban: sblocco automatico"
+                discord.Object(id=member.id), reason=await motivo_registro(interaction.guild, "reg_softban_mute_softban_sblocco_automatico")
             )
         except discord.HTTPException:
             sbloccato = False
@@ -419,7 +420,7 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
         if ruolo is None:
             return
         try:
-            await member.add_roles(ruolo, reason="Mute ancora in corso")
+            await member.add_roles(ruolo, reason=await motivo_registro(member, "reg_softban_mute_mute_ancora_in_corso"))
         except discord.HTTPException:
             logger.warning("Rientro: ruolo mute non rimesso a %s (server %s).", member.id, member.guild.id)
 
@@ -506,12 +507,12 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
         try:
             if ruoli_ora:
                 da_togliere = [r for r in member.roles if r.id in set(ruoli_ora)]
-                await member.remove_roles(*da_togliere, reason=audit_reason(f"Hardmute: {reason}"))
+                await member.remove_roles(*da_togliere, reason=audit_reason(await motivo_registro(guild, "reg_softban_mute_hardmute", reason=reason)))
             await member.add_roles(role, reason=audit_reason(reason))
         except discord.HTTPException:
             if ruoli_ora:  # a metà: si rimette quello che si è già tolto
                 try:
-                    await member.add_roles(*ruoli_da_riprendere(guild, ruoli_ora), reason="Hardmute fallito")
+                    await member.add_roles(*ruoli_da_riprendere(guild, ruoli_ora), reason=await motivo_registro(guild, "reg_softban_mute_hardmute_fallito"))
                 except discord.HTTPException:
                     logger.warning("Hardmute fallito a metà per %s (server %s).", member.id, guild.id)
             if precedente is None:
@@ -686,7 +687,7 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer()
         await scheduler.cancel_for_user(guild.id, member.id, moderation_quarantena.SCHEDULED_QUARANTENA_FINE)
-        riuscita, caso, non_tolti = await moderation_quarantena.metti(member, audit_reason(f"Quarantena: {reason}"), interaction.user.id, fine)
+        riuscita, caso, non_tolti = await moderation_quarantena.metti(member, audit_reason(await motivo_registro(guild, "reg_softban_mute_quarantena", reason=reason)), interaction.user.id, fine)
         if not riuscita:
             await interaction.followup.send(await testo_per(interaction, "quarantena_non_riuscita"), ephemeral=True)
             return
@@ -724,7 +725,7 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer()
         await scheduler.cancel_for_user(interaction.guild.id, member.id, moderation_quarantena.SCHEDULED_QUARANTENA_FINE)
-        esito = await moderation_quarantena.libera(interaction.guild, member, audit_reason(f"Quarantena tolta: {reason}"), interaction.user.id)
+        esito = await moderation_quarantena.libera(interaction.guild, member, audit_reason(await motivo_registro(interaction.guild, "reg_softban_mute_quarantena_tolta", reason=reason)), interaction.user.id)
         if esito is None:
             await interaction.followup.send(await testo_per(interaction, "quarantena_non_in_quarantena", mention=member.mention), ephemeral=True)
             return

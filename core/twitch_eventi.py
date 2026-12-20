@@ -20,6 +20,7 @@ from core.alert_messaggio_logic import pulisci_esterno
 from core.bot_ready import attendi_bot_pronto
 from core.repositories.twitch_eventi_repo import twitch_eventi_repo
 from core.giro_periodico import giro_periodico
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.twitch_eventi")
 
@@ -62,7 +63,7 @@ async def crea_eventi_del_canale(guild: discord.Guild, sub_id: int, login: str, 
                 name=titolo[:100], start_time=inizio, end_time=fine, entity_type=discord.EntityType.external,
                 location=f"https://twitch.tv/{login}"[:100], privacy_level=discord.PrivacyLevel.guild_only,
                 description=(f"🎮 {pulisci_esterno(seg.categoria, 100)}" if seg.categoria else None),
-                reason="Calendario Twitch (avvisi)",
+                reason=await motivo_registro(guild, "reg_twitch_eventi_calendario_twitch_avvisi"),
             )
         except discord.HTTPException:
             logger.warning("Evento dal calendario Twitch non creato (server %s)", guild.id)

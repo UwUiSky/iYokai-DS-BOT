@@ -85,6 +85,7 @@ from core.premium import PremiumModule, registry
 from core.ui_base import BaseView
 from cogs.voice_temp._pannello import PannelloVocaleView
 from core.blocchi_deboli import BlocchiDeboli
+from core.motivi_salvati import motivo_registro
 
 _blocchi_scorta = BlocchiDeboli()  # VOC-014: una preparazione alla volta per server
 
@@ -215,9 +216,9 @@ class PlatformRoleView(BaseView):
             ]
             try:
                 if da_rimuovere:
-                    await interaction.user.remove_roles(*da_rimuovere, reason="Cambio piattaforma vocale temporaneo")
+                    await interaction.user.remove_roles(*da_rimuovere, reason=await motivo_registro(guild, "reg_voice_temp_cambio_piattaforma_vocale_temporaneo"))
                 if ruolo_scelto not in interaction.user.roles:
-                    await add_roles_se_libero(interaction.user, ruolo_scelto, reason="Selezione piattaforma vocale temporaneo")
+                    await add_roles_se_libero(interaction.user, ruolo_scelto, reason=await motivo_registro(guild, "reg_voice_temp_selezione_piattaforma_vocale_temporaneo"))
             except (discord.Forbidden, discord.HTTPException):
                 await interaction.response.send_message(
                     await testo_per(interaction, "voicetemp_non_ho_permessi_per_assegnare"),
@@ -314,7 +315,7 @@ async def _create_temp_channel(
                     await lingua_risposta(guild.id, pubblica=True),
                 ),
                 overwrites=overwrites,
-                reason=f"Vocale temporaneo per {owner}",
+                reason=await motivo_registro(guild, "reg_voice_temp_vocale_temporaneo_per", owner=owner),
                 **extra,
             )
         except (discord.Forbidden, discord.HTTPException):
@@ -515,8 +516,8 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
             lingua_srv = await lingua_risposta(guild.id, pubblica=True)  # i nomi dei canali li leggono tutti
             nome_categoria = nome_categoria or t("voicetemp_nome_categoria", lingua_srv)
             nome_generatore = nome_generatore or t("voicetemp_nome_generatore", lingua_srv)
-            categoria = await guild.create_category(nome_categoria, reason=f"Vocali temporanei: avvio guidato di {interaction.user}")
-            generatore = await categoria.create_voice_channel(nome_generatore, reason="Vocali temporanei: canale generatore")
+            categoria = await guild.create_category(nome_categoria, reason=await motivo_registro(guild, "reg_voice_temp_vocali_temporanei_avvio_guidato_di", user=interaction.user))
+            generatore = await categoria.create_voice_channel(nome_generatore, reason=await motivo_registro(guild, "reg_voice_temp_vocali_temporanei_canale_generatore"))
         except discord.HTTPException:
             await interaction.followup.send(await testo_per(interaction, "voicetemp_errore_discord"), ephemeral=True)
             return
@@ -894,7 +895,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
         await interaction.response.defer()
         try:
             await rename_channel(
-                channel, name, reason=f"Vocale rinominato da {interaction.user}"
+                channel, name, reason=await motivo_registro(interaction.guild, "reg_voice_temp_vocale_rinominato_da", user=interaction.user)
             )
         except RenameRateLimited as limite:
             await interaction.followup.send(
@@ -1022,7 +1023,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
             await interaction.response.send_message(motivo, ephemeral=True)
             return
         try:
-            await member.move_to(None, reason="Espulso dal proprietario del canale")
+            await member.move_to(None, reason=await motivo_registro(interaction.guild, "reg_voice_temp_espulso_dal_proprietario_del_canale"))
         except discord.HTTPException:
             await interaction.response.send_message(await testo_per(interaction, "voicetemp_errore_discord"), ephemeral=True)
             return
@@ -1049,7 +1050,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
             return False
         try:
             await channel.set_permissions(
-                member, reason="Nuovo proprietario del vocale temporaneo", **await permessi_proprietario(member)
+                member, reason=await motivo_registro(interaction.guild, "reg_voice_temp_nuovo_proprietario_del_vocale_temporaneo"), **await permessi_proprietario(member)
             )
         except discord.HTTPException:
             await voice_temp_repo.cambia_proprietario(channel.id, member.id, vecchio_id)
@@ -1062,7 +1063,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
         if vecchio is not None:
             try:
                 await channel.set_permissions(
-                    vecchio, overwrite=None, reason="Non è più il proprietario del vocale"
+                    vecchio, overwrite=None, reason=await motivo_registro(interaction.guild, "reg_voice_temp_non_piu_il_proprietario_del")
                 )
             except discord.HTTPException:
                 logger.warning(
@@ -1118,7 +1119,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
         try:
             overwrite = channel.overwrites_for(member)
             overwrite.update(connect=True, view_channel=True)
-            await channel.set_permissions(member, overwrite=overwrite, reason="Ammesso dal proprietario del vocale")
+            await channel.set_permissions(member, overwrite=overwrite, reason=await motivo_registro(interaction.guild, "reg_voice_temp_ammesso_dal_proprietario_del_vocale"))
         except discord.HTTPException:
             await interaction.response.send_message(await testo_per(interaction, "voicetemp_errore_discord"), ephemeral=True)
             return
@@ -1161,7 +1162,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
         try:
             overwrite = channel.overwrites_for(member)
             overwrite.update(connect=False)
-            await channel.set_permissions(member, overwrite=overwrite, reason="Escluso dal proprietario del vocale")
+            await channel.set_permissions(member, overwrite=overwrite, reason=await motivo_registro(interaction.guild, "reg_voice_temp_escluso_dal_proprietario_del_vocale"))
             dentro = member.members if isinstance(member, discord.Role) else [member]
             for m in dentro:
                 if m.voice is None or m.voice.channel is None or m.voice.channel.id != channel.id or m.id == interaction.user.id:
@@ -1169,7 +1170,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
                 # Come /vocali kick: moderatori e admin del ruolo non si scollegano.
                 if isinstance(member, discord.Role) and not self._puo_espellere(interaction, m, lingua)[0]:
                     continue
-                await m.move_to(None, reason="Escluso dal proprietario del canale")
+                await m.move_to(None, reason=await motivo_registro(interaction.guild, "reg_voice_temp_escluso_dal_proprietario_del_canale"))
         except discord.HTTPException:
             await interaction.followup.send(await testo_per(interaction, "voicetemp_errore_discord"), ephemeral=True)
             return
@@ -1217,7 +1218,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
                 for chi in {m.id: m for m in [*channel.members, proprietario, interaction.guild.me] if m}.values():
                     ow = channel.overwrites_for(chi)
                     ow.update(view_channel=True, connect=True)
-                    await channel.set_permissions(chi, overwrite=ow, reason="Vocale nascosto")
+                    await channel.set_permissions(chi, overwrite=ow, reason=await motivo_registro(interaction.guild, "reg_voice_temp_vocale_nascosto"))
             overwrite = channel.overwrites_for(interaction.guild.default_role)
             overwrite.update(view_channel=False if nascosto else None)
             await channel.set_permissions(
@@ -1251,9 +1252,9 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
         try:
             overwrite = channel.overwrites_for(member)
             overwrite.update(connect=True, view_channel=True)
-            await channel.set_permissions(member, overwrite=overwrite, reason="Invitato dal proprietario del vocale")
+            await channel.set_permissions(member, overwrite=overwrite, reason=await motivo_registro(interaction.guild, "reg_voice_temp_invitato_dal_proprietario_del_vocale"))
             invito = await channel.create_invite(
-                max_age=86_400, max_uses=1, unique=True, reason="Invito al vocale temporaneo"
+                max_age=86_400, max_uses=1, unique=True, reason=await motivo_registro(interaction.guild, "reg_voice_temp_invito_al_vocale_temporaneo")
             )
         except discord.HTTPException:
             await interaction.followup.send(await testo_per(interaction, "voicetemp_errore_discord"), ephemeral=True)
@@ -1395,11 +1396,11 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
             return False  # non è di scorta, o l'ha già presa un altro
         config = await voice_temp_repo.get_config(guild.id)
         try:
-            await channel.set_permissions(member, reason="Ha preso la stanza di scorta", **await permessi_proprietario(member))
+            await channel.set_permissions(member, reason=await motivo_registro(guild, "reg_voice_temp_ha_preso_la_stanza_di"), **await permessi_proprietario(member))
             numero = await voice_temp_repo.numero_di(channel.id)
             await channel.edit(
                 name=nome_da_modello(config.nome_modello, member.display_name, numero or 1, await lingua_risposta(guild.id, pubblica=True)),
-                reason="Stanza di scorta presa",
+                reason=await motivo_registro(guild, "reg_voice_temp_stanza_di_scorta_presa"),
             )
         except discord.HTTPException:
             await voice_temp_repo.cambia_proprietario(channel.id, member.id, guild.me.id)  # torna di scorta
@@ -1418,7 +1419,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
         if channel.members:
             return
         try:
-            await channel.delete(reason="Vocale temporaneo rimasto vuoto (pulizia all'avvio)")
+            await channel.delete(reason=await motivo_registro(guild, "reg_voice_temp_vocale_temporaneo_rimasto_vuoto_pulizia"))
         except discord.NotFound:
             pass  # già cancellato: resta solo da toglierlo dal registro
         except discord.HTTPException:
@@ -1432,7 +1433,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
     @staticmethod
     async def _sposta(member: discord.Member, channel: discord.VoiceChannel) -> None:
         try:
-            await member.move_to(channel, reason="Vocale temporaneo automatico")
+            await member.move_to(channel, reason=await motivo_registro(member, "reg_voice_temp_vocale_temporaneo_automatico"))
         except (discord.Forbidden, discord.HTTPException):
             logger.warning("Canale temporaneo creato ma impossibile spostare %s", member.id)
             # Nessuno è dentro e nessuno ci entrerà: il canale appena creato si toglie (se è ancora vuoto).
@@ -1505,7 +1506,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
             remaining = len(before.channel.members) if before.channel else 0
             if should_delete_after_leave(before_channel_id, owner_id is not None, remaining):
                 try:
-                    await before.channel.delete(reason="Vocale temporaneo rimasto vuoto")
+                    await before.channel.delete(reason=await motivo_registro(guild, "reg_voice_temp_vocale_temporaneo_rimasto_vuoto"))
                 except discord.NotFound:
                     pass  # già cancellato: resta solo da toglierlo dal registro
                 except discord.HTTPException:

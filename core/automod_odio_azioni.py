@@ -29,6 +29,7 @@ from core.odio_opzioni import leggi as leggi_opzioni
 from core.i18n import lingua_risposta, t
 from core.odio_richiami_logic import ContatoreRichiami
 from core.repositories.automod_advanced_repo import automod_advanced_repo
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.automod_odio")
 
@@ -55,13 +56,13 @@ async def sincronizza_blocco(guild: discord.Guild, opz: OpzioniOdio) -> tuple[bo
     try:
         if not opz.blocco:
             if nostra is not None:
-                await nostra.delete(reason="Blocco preventivo delle frasi d'odio spento")
+                await nostra.delete(reason=await motivo_registro(guild, "reg_automod_odio_azioni_blocco_preventivo_delle_frasi_odio_2"))
             return True, None
         regex = costruisci_regex()
         trigger = discord.AutoModTrigger(type=discord.AutoModRuleTriggerType.keyword, regex_patterns=list(regex.pattern))
         azioni = [discord.AutoModRuleAction(custom_message=opz.messaggio)]
         if nostra is not None:
-            await nostra.edit(trigger=trigger, actions=azioni, enabled=True, reason="Blocco preventivo delle frasi d'odio")
+            await nostra.edit(trigger=trigger, actions=azioni, enabled=True, reason=await motivo_registro(guild, "reg_automod_odio_azioni_blocco_preventivo_delle_frasi_odio"))
         else:
             a_parole = sum(1 for r in regole if r.trigger.type == discord.AutoModRuleTriggerType.keyword)
             if a_parole >= MAX_REGOLE_A_PAROLE:
@@ -71,7 +72,7 @@ async def sincronizza_blocco(guild: discord.Guild, opz: OpzioniOdio) -> tuple[bo
                 )
             await guild.create_automod_rule(
                 name=RULE_NAME_ODIO, event_type=discord.AutoModRuleEventType.message_send, trigger=trigger,
-                actions=azioni, enabled=True, reason="Blocco preventivo delle frasi d'odio",
+                actions=azioni, enabled=True, reason=await motivo_registro(guild, "reg_automod_odio_azioni_blocco_preventivo_delle_frasi_odio"),
             )
     except discord.HTTPException as errore:
         return False, f"Discord ha rifiutato la regola: {str(errore)[:200]}"
@@ -115,7 +116,7 @@ async def controlla_sospetta(message: discord.Message, testo: str, filtro_sospet
     if timeout:
         try:
             await bot_roles.isola(
-                autore, timedelta(minutes=opz.timeout_minuti), reason=f"AutoMod: {opz.soglia} richiami per parole d'odio in {opz.minuti} minuti"
+                autore, timedelta(minutes=opz.timeout_minuti), reason=await motivo_registro(autore, "reg_automod_odio_azioni_automod_richiami_per_parole_odio", soglia=opz.soglia, minuti=opz.minuti)
             )
             azioni.append("timeout")
             contatore.azzera(guild.id, autore.id)

@@ -23,6 +23,7 @@ from core.database import db
 from core.repositories.moderation_repo import moderation_repo
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.i18n import lingua_interazione, testo_per
+from core.motivi_salvati import motivo_registro
 
 
 logger = logging.getLogger("iyokai.moderation.nomi")
@@ -102,7 +103,7 @@ class ModerationNicknameCog(CogConGruppi, commands.Cog):
         nick = nomi.nick_da_ridare(salvato["nick"], member.top_role >= guild.me.top_role)
         if nick and guild.me.guild_permissions.manage_nicknames:
             try:
-                await member.edit(nick=nick, reason="Soprannome ridato a chi rientra")
+                await member.edit(nick=nick, reason=await motivo_registro(guild, "reg_nickname_soprannome_ridato_chi_rientra"))
             except discord.HTTPException:
                 logger.warning("Soprannome non ridato a %s (server %s).", member.id, guild.id)
         if salvato["mute"] or salvato["deaf"]:  # il mute vocale vale solo in vocale: si dà alla prossima entrata
@@ -127,7 +128,7 @@ class ModerationNicknameCog(CogConGruppi, commands.Cog):
             cosa["deafen"] = True
         try:
             if cosa:
-                await member.edit(reason="Mute vocale ridato a chi rientra", **cosa)
+                await member.edit(reason=await motivo_registro(member, "reg_nickname_mute_vocale_ridato_chi_rientra"), **cosa)
         except discord.HTTPException:
             logger.warning("Mute vocale non ridato a %s (server %s).", member.id, member.guild.id)
         await moderation_repo.togli_persistenza(member.guild.id, member.id)
@@ -154,7 +155,7 @@ class ModerationNicknameCog(CogConGruppi, commands.Cog):
         if not await check_can_moderate(interaction, membro):
             return
         try:
-            await membro.edit(nick=nuovo, reason=audit_reason(f"Soprannome cambiato da {interaction.user.id}"))
+            await membro.edit(nick=nuovo, reason=audit_reason(await motivo_registro(interaction.guild, "reg_nickname_soprannome_cambiato_da", id=interaction.user.id)))
         except discord.HTTPException:
             await interaction.response.send_message(await testo_per(interaction, "nickname_non_riuscito"), ephemeral=True)
             return

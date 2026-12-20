@@ -19,6 +19,7 @@ import discord
 
 from core.repositories.desktop_repo import desktop_repo
 from core.repositories.moderation_repo import moderation_repo
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.desktop")
 
@@ -82,8 +83,7 @@ async def _blocca(guild, membro, dati, bloccare: bool) -> str:
     permessi.send_messages = False if bloccare else None
     try:
         await canale.set_permissions(
-            guild.default_role, overwrite=permessi, reason=f"iYokai Desktop ({membro.id}): "
-            + ("blocco" if bloccare else "sblocco")
+            guild.default_role, overwrite=permessi, reason=await motivo_registro(guild, "reg_desktop_staff_blocco" if bloccare else "reg_desktop_staff_sblocco", id=membro.id)
         )
     except discord.Forbidden:
         return BOT_SENZA_PERMESSI
@@ -104,14 +104,14 @@ async def _timeout(guild, membro, dati) -> str:
     if protetto or (membro.id != guild.owner_id and bersaglio.top_role >= membro.top_role):
         return GERARCHIA
     try:
-        await bersaglio.timeout(timedelta(minutes=minuti), reason=f"iYokai Desktop ({membro.id}): {motivo}"[:480])
+        await bersaglio.timeout(timedelta(minutes=minuti), reason=(await motivo_registro(guild, "reg_desktop_staff_iyokai_desktop", id=membro.id, motivo=motivo))[:480])
     except discord.Forbidden:
         return BOT_SENZA_PERMESSI
     # Come /mod-sanzioni timeout: il timeout ha il suo caso, con chi l'ha deciso.
     try:
         await moderation_repo.create_case(
             guild_id=guild.id, user_id=bersaglio.id, moderator_id=membro.id, action_type="timeout",
-            reason=f"iYokai Desktop: {motivo}"[:512] if motivo else "iYokai Desktop", duration_seconds=minuti * 60,
+            reason=await motivo_registro(guild, "reg_desktop_staff_caso_con_motivo" if motivo else "reg_desktop_staff_caso", motivo=motivo or ""), duration_seconds=minuti * 60,
         )
     except Exception:  # noqa: BLE001 - il timeout c'è già: il caso mancato non lo toglie
         logger.warning("Caso del timeout da Desktop non scritto nel server %s.", guild.id, exc_info=True)
