@@ -191,3 +191,130 @@ def test_le_risorse_degli_altri_si_controllano_e_nel_dubbio_non_si_legge():
     assert "BOOLEAN used = TRUE;" in corpo                  # elenco non disponibile: «usato», non si legge
     query = ct.corpo_funzione(PCI, "IyacQueryResources")
     assert "IYAC_CM_MAX_BYTES" in query
+
+
+# ---- W3: cartelle di Windows solo sul volume di sistema, nessuno scarto tra processi diversi ----
+
+import test_ac_registro as tr  # noqa: E402
+
+_IMG = r'''
+    IMAGE_INFO info; UNICODE_STRING n; ULONG prima;
+    memset(&info, 0, sizeof(info)); info.ImageSize = 100000;
+#define IMG(pid, testo) do { n.Buffer = (PWSTR)(testo); n.Length = (USHORT)(wcslen_((const WCHAR *)(testo)) * 2); n.MaximumLength = n.Length; g_cbImg(&n, (HANDLE)(ULONG_PTR)(pid), &info); } while (0)
+#define SALTATA(testo) do { ULONG s0 = g_Log->NextSeq; LONG k0 = g_Log->UserImagesSkipped; IMG(100, testo); CONTROLLA(g_Log->NextSeq == s0 && g_Log->UserImagesSkipped == k0 + 1); } while (0)
+#define REGISTRATA(testo) do { ULONG s0 = g_Log->NextSeq; IMG(100, testo); CONTROLLA(g_Log->NextSeq == s0 + 1); } while (0)
+'''
+
+
+def test_sc4_dll_di_utente_fuori_dal_volume_di_sistema_si_registra():
+    """La prova della caccia SC4 rovesciata: ora ogni caso entra nel registro."""
+    out = tr._prova(_IMG + r'''
+    IyacLogInit();
+    CONTROLLA(g_Log->Flags & IYAC_LOG_SYSTEM_VOLUME);
+    prima = g_Log->NextSeq;
+    IMG(100, L"\\Device\\HarddiskVolume3\\Users\\pippo\\cheat0.dll");
+    IMG(100, L"\\Device\\HarddiskVolume7\\Windows\\System32\\cheat1.dll");                  /* chiavetta USB */
+    IMG(100, L"\\Device\\CdRom1\\Windows\\System32\\cheat2.dll");                           /* ISO montato senza admin */
+    IMG(100, L"\\Device\\HarddiskVolume3\\Windows\\System32\\spool\\drivers\\color\\cheat3.dll"); /* scrivibile dagli utenti */
+    IMG(100, L"\\Device\\Mup\\windows\\system32\\cheat4.dll");                              /* \\windows\system32 in rete */
+    CONTROLLA(g_Log->NextSeq == prima + 5 && g_Log->UserImagesSkipped == 0);
+    /* La stessa DLL caricata prima in un processo qualunque, poi nel gioco (pid 777): il gioco compare. */
+    IMG(500, L"\\Device\\HarddiskVolume3\\Users\\pippo\\aim.dll");
+    IMG(777, L"\\Device\\HarddiskVolume3\\Users\\pippo\\aim.dll");
+    CONTROLLA(g_Log->NextSeq == prima + 7);
+    ''')
+    assert out.strip().endswith("OK")
+
+
+def test_cartelle_di_windows_vere_e_trucchi_sui_nomi():
+    out = tr._prova(_IMG + r'''
+    IyacLogInit();
+    SALTATA(L"\\Device\\HarddiskVolume3\\Windows\\System32\\kernel32.dll");
+    SALTATA(L"\\Device\\HARDDISKVOLUME3\\WINDOWS\\SysWOW64\\ntdll.dll");
+    SALTATA(L"\\Device\\HarddiskVolume3\\Windows\\WinSxS\\amd64_x\\comctl32.dll");
+    SALTATA(L"\\SystemRoot\\System32\\ntdll.dll");                                    /* collegamento del kernel */
+    SALTATA(L"\\Device\\HarddiskVolume3\\Windows\\System32\\taskschd.dll");           /* non è System32\Tasks\ */
+    SALTATA(L"\\Device\\HarddiskVolume3\\Windows\\System32\\spoolss.dll");            /* non è System32\spool\ */
+    /* sottocartelle scrivibili dagli utenti (lista unica in registro.c) */
+    REGISTRATA(L"\\Device\\HarddiskVolume3\\Windows\\System32\\Tasks\\x.dll");
+    REGISTRATA(L"\\Device\\HarddiskVolume3\\Windows\\Temp\\x.dll");
+    REGISTRATA(L"\\Device\\HarddiskVolume3\\Windows\\Tracing\\x.dll");
+    REGISTRATA(L"\\Device\\HarddiskVolume3\\Windows\\System32\\Microsoft\\Crypto\\RSA\\MachineKeys\\x.dll");
+    REGISTRATA(L"\\SystemRoot\\System32\\spool\\drivers\\color\\x.dll");
+    REGISTRATA(L"\\Device\\HarddiskVolume3\\Windows\\SysWOW64\\Tasks\\x.dll");
+    REGISTRATA(L"\\Device\\HarddiskVolume3\\Windows\\System32\\com\\dmp\\x.dll");
+    /* altri volumi e nomi che imitano */
+    REGISTRATA(L"\\Device\\HarddiskVolume30\\Windows\\System32\\x.dll");
+    REGISTRATA(L"\\Device\\HarddiskVolume3\\Windows.old\\System32\\x.dll");
+    REGISTRATA(L"\\Device\\HarddiskVolume3\\Windowsx\\System32\\x.dll");
+    REGISTRATA(L"\\??\\C:\\Windows\\System32\\x.dll");
+    REGISTRATA(L"\\Device\\HarddiskVolume3\\Windows\\System32\\..\\..\\Users\\x.dll");
+    REGISTRATA(L"\\Device\\HarddiskVolume3\\Windows\\System32\\.\\x.dll");
+    REGISTRATA(L"\\Device\\HarddiskVolume3\\Windows\\System32\\Microsoft\\Crypto\\RSA\\MACHIN~1\\x.dll"); /* nome corto */
+    REGISTRATA(L"\\Device\\HarddiskVolume3\\Windows\\System32\\x.dll:flusso");
+    REGISTRATA(L"\\Device\\HarddiskVolume3\\Windows\\System32\\\\x.dll");
+    REGISTRATA(L"\\Device\\HarddiskVolume3");
+    REGISTRATA(L"\\Device\\HarddiskVolume3\\Windows");
+    ''')
+    assert out.strip().endswith("OK")
+
+
+def test_senza_volume_di_sistema_ogni_immagine_su_un_volume_si_registra():
+    out = tr._prova(_IMG + r'''
+    g_linkRotti = 1;
+    IyacLogInit();
+    CONTROLLA(!(g_Log->Flags & IYAC_LOG_SYSTEM_VOLUME) && (g_Log->Flags & IYAC_LOG_ACTIVE));
+    REGISTRATA(L"\\Device\\HarddiskVolume3\\Windows\\System32\\kernel32.dll");
+    SALTATA(L"\\SystemRoot\\System32\\ntdll.dll");
+    ''')
+    assert out.strip().endswith("OK")
+
+
+def test_systemroot_diretto_e_collegamenti_in_cerchio():
+    out = tr._prova(_IMG + r'''
+    g_link[0][1] = L"\\Device\\HarddiskVolume2\\WINNT";
+    IyacLogInit();
+    CONTROLLA(g_Log->Flags & IYAC_LOG_SYSTEM_VOLUME);
+    SALTATA(L"\\Device\\HarddiskVolume2\\winnt\\system32\\kernel32.dll");
+    REGISTRATA(L"\\Device\\HarddiskVolume2\\Windows\\System32\\kernel32.dll");
+    REGISTRATA(L"\\Device\\HarddiskVolume3\\Windows\\System32\\kernel32.dll");
+    IyacLogShutdown();
+    g_link[0][1] = L"\\Device\\A\\Windows"; g_link[1][0] = L"\\Device\\A"; g_link[1][1] = L"\\Device\\A";
+    IyacLogInit();
+    CONTROLLA(!(g_Log->Flags & IYAC_LOG_SYSTEM_VOLUME));
+    IyacLogShutdown();
+    g_link[0][1] = L"\\Device\\BootDevice";                                            /* niente cartella: non vale */
+    g_link[1][0] = L"\\Device\\BootDevice"; g_link[1][1] = L"\\Device\\HarddiskVolume3";
+    IyacLogInit();
+    CONTROLLA(!(g_Log->Flags & IYAC_LOG_SYSTEM_VOLUME));
+    ''')
+    assert out.strip().endswith("OK")
+
+
+def test_stessa_dll_stesso_processo_una_volta_pid_riusato_di_nuovo():
+    out = tr._prova(_IMG + r'''
+    IyacLogInit();
+    processo(777, 4, L"\\Device\\HarddiskVolume3\\Giochi\\gioco.exe");
+    prima = g_Log->NextSeq;
+    IMG(777, L"\\Device\\HarddiskVolume3\\Users\\pippo\\aim.dll");
+    IMG(777, L"\\Device\\HarddiskVolume3\\Users\\pippo\\aim.dll");                    /* stesso processo: una volta */
+    CONTROLLA(g_Log->NextSeq == prima + 1);
+    g_cbProc(NULL, (HANDLE)(ULONG_PTR)777, NULL);                                    /* il processo esce */
+    processo(777, 4, L"\\Device\\HarddiskVolume3\\Giochi\\gioco.exe");                /* il pid torna per un altro */
+    prima = g_Log->NextSeq;
+    IMG(777, L"\\Device\\HarddiskVolume3\\Users\\pippo\\aim.dll");
+    CONTROLLA(g_Log->NextSeq == prima + 1);
+    ''')
+    assert out.strip().endswith("OK")
+
+
+def test_la_lista_delle_cartelle_scrivibili_e_una_sola_e_commentata():
+    registro = ct.sorgente("driver/registro.c")
+    assert registro.count("g_UserWritableDirs[] = {") == 1
+    lista = registro[registro.index("g_UserWritableDirs[] = {"):]
+    lista = lista[:lista.index("};")]
+    for cartella in ("system32\\\\spool\\\\", "system32\\\\tasks\\\\", "temp\\\\", "tracing\\\\",
+                     "system32\\\\microsoft\\\\crypto\\\\rsa\\\\machinekeys\\\\"):
+        assert f'L"{cartella}"' in lista, cartella
+    assert lista.count("/*") >= 5                          # ogni gruppo dice perché c'è
+    assert "BCryptGenRandom" in registro                    # impronta con un seme casuale

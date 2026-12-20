@@ -244,6 +244,7 @@ typedef struct _IYAC_BOOTINFO_OUT {
 #define IYAC_LOG_PROCESS_NOTIFY     0x02u
 #define IYAC_LOG_IMAGE_NOTIFY       0x04u
 #define IYAC_LOG_MODULES_DONE       0x08u
+#define IYAC_LOG_SYSTEM_VOLUME      0x10u   /* volume di sistema risolto da \SystemRoot; senza, ogni immagine di utente su un volume si registra */
 
 /* Ingresso: eventi con numero d'ordine >= FromSeq. Reserved deve essere 0. */
 typedef struct _IYAC_EVENT_IN {

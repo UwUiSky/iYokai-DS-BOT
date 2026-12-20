@@ -20,6 +20,7 @@ typedef int32_t NTSTATUS; typedef void *HANDLE; typedef const WCHAR *PCWSTR; typ
 typedef uint32_t ACCESS_MASK; typedef uint8_t KIRQL; typedef uint64_t KAFFINITY; typedef int KPROCESSOR_MODE;
 #define _In_
 #define _In_opt_
+#define _In_z_
 #define _Out_
 #define _Out_opt_
 #define _Inout_
@@ -27,6 +28,7 @@ typedef uint32_t ACCESS_MASK; typedef uint8_t KIRQL; typedef uint64_t KAFFINITY;
 #define _Outptr_result_maybenull_
 #define _In_reads_bytes_(x)
 #define _Out_writes_(x)
+#define _Out_writes_to_(x, y)
 #define _Out_writes_bytes_(x)
 #define _In_reads_(x)
 #define _In_reads_opt_(x)
@@ -202,6 +204,15 @@ typedef PVOID BCRYPT_ALG_HANDLE; typedef PVOID BCRYPT_HASH_HANDLE;
 #define BCRYPT_PROV_DISPATCH 8
 NTSTATUS BCryptOpenAlgorithmProvider(BCRYPT_ALG_HANDLE*, PCWSTR, PCWSTR, ULONG); NTSTATUS BCryptCloseAlgorithmProvider(BCRYPT_ALG_HANDLE, ULONG);
 NTSTATUS BCryptHash(BCRYPT_ALG_HANDLE, PUCHAR, ULONG, PUCHAR, ULONG, PUCHAR, ULONG);
+NTSTATUS BCryptGenRandom(BCRYPT_ALG_HANDLE, PUCHAR, ULONG, ULONG);
+/* Collegamenti simbolici del gestore degli oggetti e numeri casuali (registro.c) */
+typedef struct _OBJECT_ATTRIBUTES { ULONG Length; HANDLE RootDirectory; PUNICODE_STRING ObjectName; ULONG Attributes; PVOID SecurityDescriptor; PVOID SecurityQualityOfService; } OBJECT_ATTRIBUTES, *POBJECT_ATTRIBUTES;
+#define OBJ_KERNEL_HANDLE 0x200
+#define SYMBOLIC_LINK_QUERY 0x0001
+#define InitializeObjectAttributes(p, n, a, r, s) do { (p)->Length = sizeof(OBJECT_ATTRIBUTES); (p)->RootDirectory = (r); (p)->Attributes = (a); (p)->ObjectName = (n); (p)->SecurityDescriptor = (s); (p)->SecurityQualityOfService = NULL; } while (0)
+NTSTATUS ZwOpenSymbolicLinkObject(HANDLE*, ACCESS_MASK, POBJECT_ATTRIBUTES); NTSTATUS ZwQuerySymbolicLinkObject(HANDLE, PUNICODE_STRING, ULONG*); NTSTATUS ZwClose(HANDLE);
+#define STATUS_OBJECT_TYPE_MISMATCH ((NTSTATUS)0xC0000024)
+#define BCRYPT_USE_SYSTEM_PREFERRED_RNG 0x00000002
 /* Ob */
 typedef enum { OB_OPERATION_HANDLE_CREATE = 1, OB_OPERATION_HANDLE_DUPLICATE = 2 } OB_OPERATION;
 typedef enum { OB_PREOP_SUCCESS } OB_PREOP_CALLBACK_STATUS;
