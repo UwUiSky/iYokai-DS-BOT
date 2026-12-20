@@ -167,3 +167,19 @@ class TestRenderAlertMessage:
         template = "{label}: {titolo_sbagliato}"
         risultato = render_alert_message(template, "L", "T", "https://x.com")
         assert risultato == "L: {titolo_sbagliato}"
+
+
+def test_feed_con_doctype_o_entita_scartato():
+    """Un feed con DOCTYPE o ENTITY non si analizza: niente entità annidate né esterne."""
+    from core.feed_parsing_logic import parse_feed
+    bomba = (
+        '<?xml version="1.0"?><!DOCTYPE r [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;&a;">]>'
+        '<rss><channel><item><title>&b;</title><link>https://x.example/1</link></item></channel></rss>'
+    )
+    esterna = (
+        '<?xml version="1.0"?><!DOCTYPE r [<!ENTITY e SYSTEM "file:///etc/passwd">]>'
+        '<rss><channel><item><title>&e;</title><link>https://x.example/1</link></item></channel></rss>'
+    )
+    assert parse_feed(bomba) == []
+    assert parse_feed(esterna) == []
+    assert parse_feed(bomba.replace("DOCTYPE", "doctype")) == []
