@@ -62,11 +62,11 @@ def impronta_sessione(chiave_sessione: str | None) -> str:
 def testo(azione: str, torneo: int, build: str, sessione: str, scadenza: int, nonce: str) -> str:
     """Le sette righe firmate. ValueError se un campo è storto: il server non firma mai un testo dubbio."""
     if azione not in AZIONI or isinstance(torneo, bool) or not isinstance(torneo, int) or not 0 < torneo < 2**63:
-        raise ValueError("campo non valido")
+        raise ValueError("ac_torneo_campo_non_valido")
     if not (sha_valido(build) and sha_valido(sessione) and sha_valido(nonce)):
-        raise ValueError("campo non valido")
+        raise ValueError("ac_torneo_campo_non_valido")
     if isinstance(scadenza, bool) or not isinstance(scadenza, int) or not 0 < scadenza < 2**63:
-        raise ValueError("campo non valido")
+        raise ValueError("ac_torneo_campo_non_valido")
     return f"{INTESTAZIONE}\n{azione}\n{torneo}\n{build}\n{sessione}\n{scadenza}\n{nonce}"
 
 

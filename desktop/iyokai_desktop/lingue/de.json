@@ -383,6 +383,7 @@
   "ed_lavoro": "Die Clips werden gespeichert …",
   "ed_salvato": "Fertig: in der Galerie gespeicherte Clips: {n}.",
   "err_spazio_insufficiente": "Nicht genug Speicherplatz.",
+  "err_troppi_caricamenti": "Zu viele Uploads laufen gerade auf dem Server. Versuche es gleich noch einmal.",
   "err_sessione_non_trovata": "Sitzung nicht gefunden: Vielleicht wurde sie gelöscht.",
   "err_nessuna_selezione": "Wähle mindestens einen Abschnitt zum Speichern.",
   "err_troppe_selezioni": "Höchstens 20 Abschnitte auf einmal.",

@@ -383,6 +383,7 @@
   "ed_lavoro": "Guardando los clips…",
   "ed_salvato": "Hecho: clips guardados en la galería: {n}.",
   "err_spazio_insufficiente": "No hay espacio suficiente en el disco.",
+  "err_troppi_caricamenti": "Hay demasiadas subidas en curso en el servidor. Inténtalo de nuevo en un momento.",
   "err_sessione_non_trovata": "Sesión no encontrada: quizá se borró.",
   "err_nessuna_selezione": "Elige al menos una parte para guardar.",
   "err_troppe_selezioni": "Como máximo 20 partes a la vez.",

@@ -383,6 +383,7 @@
   "ed_lavoro": "Sto salvando le clip…",
   "ed_salvato": "Fatto: clip salvate nella galleria: {n}.",
   "err_spazio_insufficiente": "Spazio insufficiente sul disco.",
+  "err_troppi_caricamenti": "Troppi caricamenti in corso sul server. Riprova tra poco.",
   "err_sessione_non_trovata": "Sessione non trovata: forse è stata cancellata.",
   "err_nessuna_selezione": "Scegli almeno una parte da salvare.",
   "err_troppe_selezioni": "Al massimo 20 parti alla volta.",

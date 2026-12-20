@@ -383,6 +383,7 @@
   "ed_lavoro": "正在保存剪辑…",
   "ed_salvato": "完成：已保存到图库的剪辑：{n}",
   "err_spazio_insufficiente": "磁盘空间不足。",
+  "err_troppi_caricamenti": "服务器上正在进行的上传太多。请稍后再试。",
   "err_sessione_non_trovata": "找不到会话：可能已被删除。",
   "err_nessuna_selezione": "请至少选择一个要保存的片段。",
   "err_troppe_selezioni": "一次最多 20 个片段。",

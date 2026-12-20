@@ -508,6 +508,7 @@ def _con_sessione(amb, inizio_in, registrazione=True):  # noqa: F811
     t = _tornei_con_flusso(amb, AcFinto(), lambda: {"tornei": [torneo], "esclusi": [], "chiusi": [], "ora_server": _iso(amb.ora())})
     creata = []
     t._nuova_sessione = lambda tid: creata.append(SessioneFinta(tid)) or creata[-1]
+    t.p._clip_strumenti = SimpleNamespace(ffmpeg="ffmpeg", codificatori=lambda: {"libx264"})  # ffmpeg mai dal PATH (SC3-8)
     t.accendi("tornei", 3600)
     t.flusso.seguiti.add(5)
     if registrazione:

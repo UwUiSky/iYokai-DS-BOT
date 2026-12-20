@@ -383,6 +383,7 @@
   "ed_lavoro": "Enregistrement des clips…",
   "ed_salvato": "Terminé : clips enregistrés dans la galerie : {n}.",
   "err_spazio_insufficiente": "Pas assez d'espace sur le disque.",
+  "err_troppi_caricamenti": "Trop d'envois en cours sur le serveur. Réessaie dans un instant.",
   "err_sessione_non_trovata": "Session introuvable : elle a peut-être été supprimée.",
   "err_nessuna_selezione": "Choisis au moins une partie à enregistrer.",
   "err_troppe_selezioni": "20 parties au maximum à la fois.",

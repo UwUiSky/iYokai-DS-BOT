@@ -383,6 +383,7 @@
   "ed_lavoro": "Saving the clips…",
   "ed_salvato": "Done: clips saved to the gallery: {n}.",
   "err_spazio_insufficiente": "Not enough disk space.",
+  "err_troppi_caricamenti": "Too many uploads in progress on the server. Try again shortly.",
   "err_sessione_non_trovata": "Session not found: it may have been deleted.",
   "err_nessuna_selezione": "Choose at least one part to save.",
   "err_troppe_selezioni": "At most 20 parts at a time.",

@@ -383,6 +383,7 @@
   "ed_lavoro": "クリップを保存しています…",
   "ed_salvato": "完了：ギャラリーに保存したクリップ: {n}",
   "err_spazio_insufficiente": "ディスクの空き容量が足りません。",
+  "err_troppi_caricamenti": "サーバーでアップロードが混み合っています。少ししてからもう一度お試しください。",
   "err_sessione_non_trovata": "セッションが見つかりません。削除された可能性があります。",
   "err_nessuna_selezione": "保存する区間を少なくとも1つ選んでください。",
   "err_troppe_selezioni": "一度に選べる区間は20までです。",
