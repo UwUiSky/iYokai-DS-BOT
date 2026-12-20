@@ -263,26 +263,43 @@ static void IyacPulFile(IYAC_PUL *p, const WCHAR *path, const WIN32_FIND_DATAW *
     CloseHandle(h);
 }
 
+/* Un elemento della pila delle cartelle da visitare: scritto per intero prima di entrare (anche per /analyze). */
+typedef struct _IYAC_PUL_NODO {
+    struct _IYAC_PUL_NODO *sotto;
+    WCHAR *percorso;
+} IYAC_PUL_NODO;
+
+static BOOL IyacPulSpingi(IYAC_PUL_NODO **cima, const WCHAR *percorso)
+{
+    size_t l = wcslen(percorso) + 1;
+    IYAC_PUL_NODO *nodo = (IYAC_PUL_NODO *)HeapAlloc(GetProcessHeap(), 0, sizeof(IYAC_PUL_NODO));
+
+    if (nodo == NULL) return FALSE;
+    nodo->percorso = (WCHAR *)HeapAlloc(GetProcessHeap(), 0, l * sizeof(WCHAR));
+    if (nodo->percorso == NULL) { HeapFree(GetProcessHeap(), 0, nodo); return FALSE; }
+    wcscpy_s(nodo->percorso, l, percorso);
+    nodo->sotto = *cima;
+    *cima = nodo;
+    return TRUE;
+}
+
 /* Visita di un disco con una pila esplicita: niente ricorsione, niente giunzioni né link simbolici. */
 static void IyacPulDisco(IYAC_PUL *p, const WCHAR *radice)
 {
-    WCHAR **pila;
-    unsigned nPila = 0, capPila = 4096;
+    IYAC_PUL_NODO *cima = NULL;
     WCHAR cerca[IYAC_PUL_PERCORSO_MAX + 4], pieno[IYAC_PUL_PERCORSO_MAX];
     WIN32_FIND_DATAW fd;
 
-    pila = (WCHAR **)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, capPila * sizeof(WCHAR *));
-    if (pila == NULL) return;
-    pila[nPila] = (WCHAR *)HeapAlloc(GetProcessHeap(), 0, (wcslen(radice) + 1) * sizeof(WCHAR));
-    if (pila[nPila] == NULL) { HeapFree(GetProcessHeap(), 0, pila); return; }
-    wcscpy_s(pila[nPila], wcslen(radice) + 1, radice);
-    nPila++;
+    if (!IyacPulSpingi(&cima, radice)) return;
 
-    while (nPila > 0) {
-        WCHAR *cartella = pila[--nPila];
+    while (cima != NULL) {
+        IYAC_PUL_NODO *nodo = cima;
+        WCHAR *cartella = nodo->percorso;
         HANDLE h;
         size_t lc = wcslen(cartella);
 
+        cima = nodo->sotto;
+        HeapFree(GetProcessHeap(), 0, nodo);
         if (GetTickCount64() > p->scadenza) {
             p->tempoScaduto = TRUE;
             HeapFree(GetProcessHeap(), 0, cartella);
@@ -300,15 +317,7 @@ static void IyacPulDisco(IYAC_PUL *p, const WCHAR *radice)
                 if (swprintf_s(pieno, ARRAYSIZE(pieno), L"%s%s%s", cartella,
                                (lc > 0 && cartella[lc - 1] == L'\\') ? L"" : L"\\", fd.cFileName) < 0) continue;
                 if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
-                    size_t lp = wcslen(pieno) + 1;
-                    if (nPila >= capPila) {
-                        WCHAR **piu = (WCHAR **)HeapReAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, pila, capPila * 2u * sizeof(WCHAR *));
-                        if (piu == NULL) continue;
-                        pila = piu;
-                        capPila *= 2u;
-                    }
-                    pila[nPila] = (WCHAR *)HeapAlloc(GetProcessHeap(), 0, lp * sizeof(WCHAR));
-                    if (pila[nPila] != NULL) { wcscpy_s(pila[nPila], lp, pieno); nPila++; }
+                    (void)IyacPulSpingi(&cima, pieno);      /* senza memoria la cartella si salta, come prima */
                 } else {
                     IyacPulFile(p, pieno, &fd);
                 }
@@ -318,7 +327,6 @@ static void IyacPulDisco(IYAC_PUL *p, const WCHAR *radice)
         }
         HeapFree(GetProcessHeap(), 0, cartella);
     }
-    HeapFree(GetProcessHeap(), 0, pila);
 }
 
 static void IyacPulDischi(IYAC_PUL *p)
