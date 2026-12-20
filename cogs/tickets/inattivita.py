@@ -24,6 +24,7 @@ from core.repositories.ticket_automazioni_repo import ticket_automazioni_repo as
 from core.repositories.ticket_repo import ticket_repo
 from core.ticket_autoclose_worker import Regola
 from core.giro_periodico import giro_periodico
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.tickets.inattivita")
 
@@ -112,7 +113,7 @@ class TicketInattivitaCog(commands.Cog):
                 logger.info("Categoria piena: il ticket %s resta in attesa.", channel.id)
                 return
             if isinstance(destinazione, discord.CategoryChannel):
-                await channel.edit(category=destinazione, reason="L'utente ha risposto: il ticket torna tra gli aperti")
+                await channel.edit(category=destinazione, reason=await motivo_registro(guild, "reg_inattivita_utente_ha_risposto_il_ticket"))
             await repo.segna_ritorno(riga["id"], adesso)
             return
         if not regole.da_mettere_in_attesa(
@@ -127,7 +128,7 @@ class TicketInattivitaCog(commands.Cog):
             logger.warning("Categoria «in attesa» piena (50 canali): il ticket %s non si sposta.", channel.id)
             return
         prima = channel.category_id
-        await channel.edit(category=destinazione, reason="In attesa dell'utente")
+        await channel.edit(category=destinazione, reason=await motivo_registro(guild, "reg_inattivita_in_attesa_dell_utente"))
         await repo.segna_attesa(riga["id"], prima, adesso)
 
     # ------------------------------------------------------------ TKT-064
@@ -184,7 +185,7 @@ class TicketInattivitaCog(commands.Cog):
                         guild.default_role: discord.PermissionOverwrite(view_channel=False),
                         guild.me: discord.PermissionOverwrite(view_channel=True, manage_channels=True, send_messages=True),
                     },
-                    reason="Riserva di canali per i ticket",
+                    reason=await motivo_registro(guild, "reg_inattivita_riserva_di_canali_per_ticket"),
                 )
             except discord.HTTPException:
                 logger.warning("Canale di riserva non creato per il pannello %s.", riga["panel_id"])

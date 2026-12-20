@@ -148,13 +148,9 @@ AMMESSE: dict[str, list[str]] = {
     "cogs/tickets/inattivita.py": [
         "Chiuso per inattività (regola del pannello)",
         "Eliminato da una regola di inattività",
-        "In attesa dell'utente",
-        "L'utente ha risposto: il ticket torna tra gli aperti",
-        "Riserva di canali per i ticket",
         "Ticket chiuso da una regola di inattività"
     ],
     "cogs/tickets/modmail.py": [
-        "ModMail di {utente}",
         "canale cancellato",
         "l'utente ha lasciato il server",
         "utente bloccato"
@@ -162,19 +158,11 @@ AMMESSE: dict[str, list[str]] = {
     "cogs/tickets/tickets.py": [
         "Chiusura di massa di {user}",
         "Presa in carico del ticket",
-        "Primo messaggio del ticket",
         "Riserva: canale non modificabile",
         "Riserva: la categoria del pannello è cambiata",
-        "Ticket ancora aperto",
         "Ticket aperto da {user}",
         "Ticket chiuso da {user}",
-        "Ticket di nuovo a tutto lo staff",
-        "Ticket doppio: l'utente ne ha già uno aperto",
-        "Ticket eliminato da {user}",
-        "Ticket riaperto da {da}",
-        "Ticket rinominato da {user}",
-        "Ticket solo admin",
-        "Ticket spostato in un altro pannello"
+        "Ticket eliminato da {user}"
     ],
     "cogs/utility/config_history.py": [
         "tutti, crea_invito, ruolo"

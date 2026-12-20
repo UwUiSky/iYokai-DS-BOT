@@ -68,6 +68,7 @@ from core.scheduler import in_seconds, scheduler
 from core.ticket_logic import build_transcript_text, format_transcript_line, split_text_by_size
 from core.ui_base import BaseView
 from core.blocchi_deboli import BlocchiDeboli
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.modmail")
 
@@ -422,7 +423,7 @@ class ModMailCog(CogConGruppi, commands.Cog):
                 name=logica.nome_canale(getattr(utente, "name", ""), utente.id),
                 topic=f"ModMail · {utente} · {utente.id}"[:1024],
                 overwrites=sovrascritture,
-                reason=f"ModMail di {utente}",
+                reason=await motivo_registro(guild, "reg_modmail_modmail_di", utente=utente),
             )
         except discord.HTTPException:
             logger.warning("Canale ModMail non creato nel server %s", guild.id)
@@ -433,7 +434,7 @@ class ModMailCog(CogConGruppi, commands.Cog):
             thread = await modmail_repo.crea(guild.id, utente.id, canale.id)
         except ConversazioneGiaAperta:
             try:
-                await canale.delete(reason="ModMail doppio")
+                await canale.delete(reason=await motivo_registro(guild, "reg_modmail_modmail_doppio"))
             except discord.HTTPException:
                 logger.warning("Canale ModMail doppio %s non eliminato.", canale.id)
             esistente = await modmail_repo.aperta_dell_utente(utente.id)

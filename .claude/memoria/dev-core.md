@@ -8,7 +8,8 @@ Strumenti in scratchpad (trasforma.py, applica.py): se mancano, rifare a mano co
 - Helper: `motivi_salvati.motivo_registro` (lingua dati del server, tetto 512). Cricchetto: tests/test_cricchetto_motivi_registro.py (zero eccezioni; rosso finche restano `reason=` fissi).
 - Gruppo 1 moderazione FATTO (cogs/moderation, moderation_shadowban, rete_protezione, desktop_staff).
 - Gruppo 2 sicurezza FATTO (anti_nuke, anti_raid, global_ban, spam_trap, verify, security_quarantine; 24 chiavi). Nota: verify.py passa motivi fissi in posizione a `_punisci(...)` (da convertire nel secondo giro).
-- Da fare, nell'ordine: ticket, voice_temp, utility, leveling/fun/logging/automod, resto di core/, poi motivi non letterali (motivo_audit in ruoli_strumenti, automod_azioni, backup_pulizia_logic) e quelli gia inglesi (spam_trap).
+- Gruppo 3 ticket FATTO (19 chiavi; tolte da AMMESSE le voci convertite con tests/togli_ammesse). Aperto non mio: tests/test_cricchetto_frasi_nel_codice::test_nessuna_frase_nuova rosso per cogs/ai/voce.py:58 'Annunci dei brani' (arrivato da main).
+- Da fare, nell'ordine: voice_temp, utility, leveling/fun/logging/automod, resto di core/, poi motivi non letterali (motivo_audit in ruoli_strumenti, automod_azioni, backup_pulizia_logic) e quelli gia inglesi (spam_trap).
 - Test: lanciare in primo piano a blocchi da 5-6 file (la macchina e lenta: ~6 minuti a blocco).
 
 ## Scheda L4 (lingue, controllo finale, #180) — 14/12/2026, ramo fix/lingue-residui, DB iyokai_wl4

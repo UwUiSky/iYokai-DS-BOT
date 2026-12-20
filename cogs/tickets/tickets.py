@@ -155,6 +155,7 @@ from cogs.moderation._shared import ensure_module_enabled
 from cogs.logging.basic_logs import SETTING_LOG_CHANNEL
 from core import channel_router as router
 from core.channel_router import TIPO_EVENTI
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.tickets")
 
@@ -471,7 +472,7 @@ async def _dai_ruoli_durante(guild: discord.Guild, utente, channel_id: int, opzi
     if not ruoli or not isinstance(utente, discord.Member):
         return
     try:
-        await add_roles_se_libero(utente, *ruoli, reason="Ticket aperto")
+        await add_roles_se_libero(utente, *ruoli, reason=await motivo_registro(guild, "reg_tickets_ticket_aperto"))
     except discord.HTTPException:
         logger.warning("Ruoli del ticket non dati a %s nel server %s.", utente.id, guild.id)
         return
@@ -845,7 +846,7 @@ async def _crea_ticket(
         # Un altro ticket dello stesso utente è nato nel frattempo: il
         # canale appena creato non deve restare orfano.
         try:
-            await channel.delete(reason="Ticket doppio: l'utente ne ha già uno aperto")
+            await channel.delete(reason=await motivo_registro(guild, "reg_tickets_ticket_doppio_utente_ne_ha"))
         except discord.HTTPException:
             logger.warning("Canale del ticket doppio %s non eliminato.", channel.id)
         pieno = isinstance(errore, PannelloPienoError)
@@ -920,7 +921,7 @@ async def _crea_ticket(
             **({"view": vista} if vista else {}),
         )
         if opzioni.fissa_primo:
-            await primo.pin(reason="Primo messaggio del ticket")
+            await primo.pin(reason=await motivo_registro(guild, "reg_tickets_primo_messaggio_del_ticket"))
     except discord.HTTPException:
         logger.warning("Messaggio di benvenuto non inviato (o non fissato) nel ticket %s.", channel.id)
 
@@ -1609,7 +1610,7 @@ async def sposta_ticket(channel, guild: discord.Guild, ticket, nuovo) -> str | N
     nuovi = ruoli_con_accesso(await _ruoli_staff(guild.id, nuovo.id), ruoli_admin, ticket.solo_admin)
     if cambia_categoria:
         try:
-            await channel.edit(category=categoria, reason="Ticket spostato in un altro pannello")
+            await channel.edit(category=categoria, reason=await motivo_registro(guild, "reg_tickets_ticket_spostato_in_un_altro"))
         except discord.HTTPException:
             logger.warning("Ticket %s non spostato nella categoria %s.", channel.id, categoria.id)
             return "permessi"
@@ -1620,7 +1621,7 @@ async def sposta_ticket(channel, guild: discord.Guild, ticket, nuovo) -> str | N
         if ruolo is None or role_id == guild.id:
             continue
         try:
-            await channel.set_permissions(ruolo, overwrite=overwrite, reason="Ticket spostato in un altro pannello")
+            await channel.set_permissions(ruolo, overwrite=overwrite, reason=await motivo_registro(guild, "reg_tickets_ticket_spostato_in_un_altro"))
         except discord.HTTPException:
             logger.warning("Permessi del ruolo %s non cambiati nel ticket spostato %s.", role_id, channel.id)
     return None
@@ -1758,11 +1759,11 @@ async def imposta_solo_admin(channel, guild: discord.Guild, ticket, attivo: bool
         if ruolo is None:
             continue
         if attivo:
-            await channel.set_permissions(ruolo, overwrite=None, reason="Ticket solo admin")
+            await channel.set_permissions(ruolo, overwrite=None, reason=await motivo_registro(guild, "reg_tickets_ticket_solo_admin"))
         else:
             await channel.set_permissions(
                 ruolo, overwrite=discord.PermissionOverwrite(view_channel=True, send_messages=True, read_message_history=True),
-                reason="Ticket di nuovo a tutto lo staff",
+                reason=await motivo_registro(guild, "reg_tickets_ticket_di_nuovo_tutto_lo"),
             )
     if attivo:
         # Reperibili e chi aveva preso il ticket hanno un permesso personale: agli addetti va tolto
@@ -1774,7 +1775,7 @@ async def imposta_solo_admin(channel, guild: discord.Guild, ticket, attivo: bool
                 or await _membro_admin(bersaglio, guild.id, ticket.panel_id)
             ):
                 continue
-            await channel.set_permissions(bersaglio, overwrite=None, reason="Ticket solo admin")
+            await channel.set_permissions(bersaglio, overwrite=None, reason=await motivo_registro(guild, "reg_tickets_ticket_solo_admin"))
     await ticket_repo.set_solo_admin(channel.id, attivo)
 
 
@@ -3275,7 +3276,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
             categoria = guild.get_channel(opzioni.categoria_presi)
             if isinstance(categoria, discord.CategoryChannel) and len(categoria.channels) < opz_logic.MAX_CANALI_PER_CATEGORIA:
                 try:
-                    await channel.edit(category=categoria, sync_permissions=False, reason="Ticket preso in carico")
+                    await channel.edit(category=categoria, sync_permissions=False, reason=await motivo_registro(guild, "reg_tickets_ticket_preso_in_carico"))
                 except discord.HTTPException:
                     logger.warning("Ticket %s non spostato nella categoria dei presi.", channel.id)
         if opzioni.prefisso_preso:
@@ -3301,7 +3302,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
         """TKT-050: chi lascia (o perde) il ticket esclusivo torna ai permessi del suo ruolo."""
         membro = guild.get_member(user_id) or discord.Object(id=user_id)
         try:
-            await channel.set_permissions(membro, overwrite=None, reason="Presa in carico passata ad altri")
+            await channel.set_permissions(membro, overwrite=None, reason=await motivo_registro(guild, "reg_tickets_presa_in_carico_passata_ad"))
         except discord.HTTPException:
             logger.warning("Permessi di %s non tolti dal ticket %s.", user_id, channel.id)
 
@@ -3514,7 +3515,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
                     name=f"note-{ticket.ticket_number or 0:04d}",
                     type=discord.ChannelType.private_thread,
                     invitable=False,
-                    reason=f"Note dello staff, ticket {ticket.ticket_number or 0}"[:512],
+                    reason=await motivo_registro(interaction.guild, "reg_tickets_note_dello_staff_ticket", valore=ticket.ticket_number or 0),
                 )
             except discord.HTTPException:
                 await interaction.followup.send(
@@ -3644,7 +3645,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
         await interaction.response.defer()
         try:
             await rename_channel(
-                interaction.channel, name, reason=f"Ticket rinominato da {interaction.user}"
+                interaction.channel, name, reason=await motivo_registro(interaction.guild, "reg_tickets_ticket_rinominato_da", user=interaction.user)
             )
         except RenameRateLimited as limite:
             await interaction.followup.send(
@@ -3996,7 +3997,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
         ruoli = [r for r in (guild.get_role(i) for i in ticket.ruoli_dati) if r is not None and r in membro.roles]
         if ruoli:
             try:
-                await membro.remove_roles(*ruoli, reason="Ticket chiuso")
+                await membro.remove_roles(*ruoli, reason=await motivo_registro(guild, "reg_tickets_ticket_chiuso"))
             except discord.HTTPException:
                 logger.warning("Ruoli del ticket non tolti a %s nel server %s.", membro.id, guild.id)
         if opzioni.dm_chiusura:
@@ -4295,7 +4296,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
             categoria = guild.get_channel(opzioni.categoria_chiusi)
             if isinstance(categoria, discord.CategoryChannel) and len(categoria.channels) < opz_logic.MAX_CANALI_PER_CATEGORIA:
                 try:
-                    await channel.edit(category=categoria, sync_permissions=False, reason="Ticket chiuso")
+                    await channel.edit(category=categoria, sync_permissions=False, reason=await motivo_registro(guild, "reg_tickets_ticket_chiuso"))
                 except discord.HTTPException:
                     logger.warning("Ticket %s non spostato nella categoria dei chiusi.", channel.id)
         if opzioni.prefisso_chiuso:
@@ -4344,7 +4345,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
             try:
                 ow = channel.overwrites_for(bersaglio)
                 ow.update(view_channel=False, send_messages=False)
-                await channel.set_permissions(bersaglio, overwrite=ow, reason="Ticket chiuso")
+                await channel.set_permissions(bersaglio, overwrite=ow, reason=await motivo_registro(guild, "reg_tickets_ticket_chiuso"))
             except discord.HTTPException:
                 logger.warning("Accesso di %s al ticket chiuso %s non tolto.", bersaglio.id, channel.id)
         return len(aggiunti)
@@ -4369,7 +4370,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
             else:
                 ow = channel.overwrites_for(utente)
                 ow.update(**opz_logic.permessi_utente(opzioni.permessi_negati))
-                await channel.set_permissions(utente, overwrite=ow, reason=f"Ticket riaperto da {da}"[:512])
+                await channel.set_permissions(utente, overwrite=ow, reason=await motivo_registro(guild, "reg_tickets_ticket_riaperto_da", da=da))
         except discord.HTTPException:
             logger.warning("Accesso dell'utente %s al ticket %s non ridato.", ticket.user_id, channel.id)
         if opzioni.categoria_chiusi and not isinstance(channel, discord.Thread) and channel.category_id == opzioni.categoria_chiusi:
@@ -4377,7 +4378,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
             categoria = guild.get_channel(pannello.category_id) if pannello is not None else None
             if isinstance(categoria, discord.CategoryChannel) and len(categoria.channels) < opz_logic.MAX_CANALI_PER_CATEGORIA:
                 try:
-                    await channel.edit(category=categoria, sync_permissions=False, reason="Ticket riaperto")
+                    await channel.edit(category=categoria, sync_permissions=False, reason=await motivo_registro(guild, "reg_tickets_ticket_riaperto"))
                 except discord.HTTPException:
                     logger.warning("Ticket %s non riportato nella sua categoria.", channel.id)
         if opzioni.prefisso_chiuso or opzioni.prefisso_preso:
@@ -4670,7 +4671,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
         if ticket is None or ticket.status != "open" or not ticket.e_thread:
             return
         try:
-            await dopo.edit(archived=False, reason="Ticket ancora aperto")
+            await dopo.edit(archived=False, reason=await motivo_registro(dopo, "reg_tickets_ticket_ancora_aperto"))
         except discord.HTTPException:
             logger.warning("Thread del ticket %s non riaperto dopo l'archiviazione.", dopo.id)
 
