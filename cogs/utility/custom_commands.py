@@ -336,6 +336,24 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
             logger.warning("Blacklist non letta per l'innesco (utente %s).", user_id, exc_info=True)
             return False
 
+    async def controlla_innesco(self, tag, guild: discord.Guild, canale, membro: discord.Member | None) -> str | None:
+        """
+        I cancelli di un tag che parte da un innesco o da un bottone (un punto solo): solo NSFW, blacklist, permesso del tag,
+        vietati, ruolo del gruppo, pausa. La chiave del motivo del rifiuto, o None se può partire.
+        """
+        if tag.solo_nsfw and not (hasattr(canale, "is_nsfw") and canale.is_nsfw()):
+            return "tag_solo_nsfw"
+        if membro is None:
+            return None
+        if await self._bloccato(guild.id, membro.id):
+            return "inn_bloccato"
+        rifiuto = self._rifiuto(tag, membro, canale, None) or await self._rifiuto_gruppo(tag, membro, canale)
+        if rifiuto is not None:
+            return rifiuto
+        if self._pausa(tag, guild.id, membro.id, minimo=PAUSA_MINIMA_INNESCO, canale_id=getattr(canale, "id", 0)) > 0:
+            return "inn_pausa"
+        return None
+
     async def esegui_innesco(self, guild: discord.Guild, nome: str, canale, *, membro: discord.Member | None = None,
                              argomenti: str = "") -> str | None:
         """Fa partire il tag `nome` per un innesco (B27). `membro` è chi l'ha fatto scattare (reazione, ruolo, bottone); a tempo
@@ -343,16 +361,8 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
         tag = await custom_command_repo.get_tag(guild.id, nome)
         if tag is None:
             return "inn_tag_manca"
-        if tag.solo_nsfw and not (hasattr(canale, "is_nsfw") and canale.is_nsfw()):
-            return "tag_solo_nsfw"
-        if membro is not None:
-            if await self._bloccato(guild.id, membro.id):
-                return "inn_bloccato"
-            rifiuto = self._rifiuto(tag, membro, canale, None) or await self._rifiuto_gruppo(tag, membro, canale)
-            if rifiuto is not None:
-                return rifiuto
-            if self._pausa(tag, guild.id, membro.id, minimo=PAUSA_MINIMA_INNESCO, canale_id=getattr(canale, "id", 0)) > 0:
-                return "inn_pausa"
+        if (rifiuto := await self.controlla_innesco(tag, guild, canale, membro)) is not None:
+            return rifiuto
         if not canale.permissions_for(guild.me).send_messages:
             return "inn_canale_senza_permesso"
         testo, _ = await self._prepara(tag, membro or guild.me, canale, argomenti, None, ruolo=membro is not None)
