@@ -69,6 +69,7 @@ from discord.ext import commands
 
 from cogs.security.alt_detection import SETTING_RUOLO_AVVISO_ALT
 from core import captcha_image, verify_blocchi, verify_ip, verify_logic
+from core.inviti_export_logic import neutralizza_cella
 from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.bounded_cache import BoundedCache
 from core.panel_bridge import METODO_WEB, link_verifica_web
@@ -1372,9 +1373,8 @@ class VerifyCog(CogConGruppi, commands.Cog):
         scrittore = csv.writer(buffer)
         scrittore.writerow(["utente", "esito", "motivo", "data"])
         for utente, ok, motivo, quando in righe:
-            # Un motivo che inizia con = + - @ sarebbe una formula in un foglio di calcolo.
-            sicuro = "'" + motivo if motivo[:1] in ("=", "+", "-", "@") else motivo
-            scrittore.writerow([utente, "ok" if ok else "no", sicuro, quando.strftime("%Y-%m-%d %H:%M:%S")])
+            # Un motivo che inizia con = + - @ (o tab, a-capo) sarebbe una formula in un foglio di calcolo.
+            scrittore.writerow([neutralizza_cella(utente), "ok" if ok else "no", neutralizza_cella(motivo), quando.strftime("%Y-%m-%d %H:%M:%S")])
         file = discord.File(io.BytesIO(buffer.getvalue().encode("utf-8")), filename="verifica_tentativi.csv")
         await interaction.followup.send(await testo_per(interaction, "verify_tentativi_esportati", v1=len(righe)), file=file, ephemeral=True)
 

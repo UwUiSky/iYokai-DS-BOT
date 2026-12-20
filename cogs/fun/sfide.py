@@ -67,8 +67,12 @@ class DuelloView(BaseView):
             return
         self._chiusa = True
         esito = lancia_duello(RNG)
-        passaggio = await duelli_repo.regola(self.guild_id, self.sfidante.id, self.sfidato.id, esito.vince_sfidante, self.posta)
-        self._chiusa = False  # _chiudi lo richiude
+        try:
+            passaggio = await duelli_repo.regola(self.guild_id, self.sfidante.id, self.sfidato.id, esito.vince_sfidante, self.posta)
+        except Exception:
+            self._chiusa = False  # la posta non si e' mossa: si puo' riprovare
+            raise
+        # `_chiusa` resta True fino a `_chiudi`: nessuna finestra per un secondo «Accetta»
         if passaggio.esito is not EsitoPosta.FATTO:
             chiave = "sfd_poche_sfidante" if passaggio.esito is EsitoPosta.SFIDANTE_POCHE else "sfd_poche_sfidato"
             await self._chiudi(interaction, await testo_per(interaction, chiave, moneta=self.moneta, pubblica=True))

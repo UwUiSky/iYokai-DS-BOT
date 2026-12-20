@@ -2215,3 +2215,7 @@ conservazione) e impostare nella console la conservazione più corta.
 ## Motivi del registro di Discord in it/en — giro L5 (#180, D176)
 
 - [ ] `L5-MOTIVI` — un server in italiano e uno in inglese. (1) Esegui `/mod-ban`, `/mod-mute`, un vocale temporaneo, un ticket (apri, chiudi, riapri) e fai scattare la Spam trap. (2) Nel registro di Discord il motivo è in italiano nel server italiano e in inglese nell'altro. (3) Il bottone «Traduci» sui casi funziona. (4) Un motivo lungo resta entro 512 caratteri. Risultato atteso: tutto come descritto.
+
+## Iniezioni tecniche — giro SCF3 (#150)
+
+- [ ] `SC-INIEZIONI` — (1) Su un messaggio di moderazione con il bottone «Traduci» (appello o ticket) scrivi nella risposta un testo di 10.000 caratteri fatto di virgole e spazi: premi «Traduci» da un client in un'altra lingua, il bot resta reattivo e risponde. (2) `/admin-backup importa` con un JSON che contiene nel passo ban l'ID di un admin sopra di te e del proprietario: nessuno viene bannato e il riepilogo dice quanti ban non sono stati applicati. (3) Esporta il backup in CSV con un nome ruolo che inizia con `=`: nel foglio la cella non è una formula. (4) Una regex enorme come `\pL{1,200}` in una regola AutoMod o nel filtro del registro messaggi viene rifiutata. (5) Sfida `/giochi duello`: lo sfidato preme «Accetta» due volte di fila, la posta si sposta una volta sola.

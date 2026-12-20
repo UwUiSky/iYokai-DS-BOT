@@ -44,12 +44,9 @@ def regex_valida(modello: str) -> str | None:
 
 @lru_cache(maxsize=512)
 def _compila(modello: str, maiuscole: bool = False):
-    import re2
+    from core.regex_utente import compila
 
-    opzioni = re2.Options()
-    opzioni.max_mem = 1 << 19  # mezzo MiB: un'espressione enorme viene rifiutata
-    opzioni.case_sensitive = maiuscole
-    return re2.compile(modello, opzioni)
+    return compila(modello, case_sensitive=maiuscole)
 
 
 def resto_dopo(trigger: str, messaggio: str) -> str:

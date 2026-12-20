@@ -12,6 +12,7 @@ Dipende da: core/ai_servizio.py (snodo AI), core/i18n.py
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import re
@@ -41,7 +42,10 @@ MIN_LETTERE_MODELLO = 8
 
 _PLACEHOLDER = re.compile(r"\{([a-zA-Z_][a-zA-Z0-9_]*)\}")
 _usi: BoundedCache[int, deque] = BoundedCache(20_000)
-_inversi: dict[str, tuple[dict[str, str], list[tuple[re.Pattern, str]]]] = {}
+MAX_CONFRONTO = 4096  # oltre questa lunghezza il testo non si confronta con i modelli (va all'AI)
+# Un modello: i pezzi fissi tra i segnaposto, i nomi dei segnaposto, la chiave del catalogo.
+_Modello = tuple[tuple[str, ...], tuple[str, ...], str]
+_inversi: dict[str, tuple[dict[str, str], list[_Modello]]] = {}
 
 
 @dataclass
@@ -118,12 +122,12 @@ def a_embed(c: Contenuto, nota: str = "") -> list[discord.Embed]:
 
 
 # ---------------------------------------------------------------- testi del bot
-def _inverso(lingua: str) -> tuple[dict[str, str], list[tuple[re.Pattern, str]]]:
+def _inverso(lingua: str) -> tuple[dict[str, str], list[_Modello]]:
     """Dal testo alla chiave, nella lingua del server: testi fissi esatti e modelli con segnaposto."""
     if lingua in _inversi:
         return _inversi[lingua]
     esatti: dict[str, str] = {}
-    modelli: list[tuple[re.Pattern, str]] = []
+    modelli: list[_Modello] = []
     for chiave, testo in (i18n.carica_catalogo().get(lingua) or {}).items():
         if not isinstance(testo, str):
             continue
@@ -135,15 +139,36 @@ def _inverso(lingua: str) -> tuple[dict[str, str], list[tuple[re.Pattern, str]]]
         if sum(c.isalpha() for c in fisso) < MIN_LETTERE_MODELLO:
             continue
         pezzi = _PLACEHOLDER.split(testo)  # testo, nome, testo, nome, ...
-        regola = ""
-        for i, p in enumerate(pezzi):
-            regola += re.escape(p) if i % 2 == 0 else f"(?P<{p}>.+?)"
-        try:
-            modelli.append((re.compile(regola, re.DOTALL), chiave))
-        except re.error:  # segnaposto ripetuto: il modello si salta
+        nomi = tuple(pezzi[1::2])
+        if len(set(nomi)) != len(nomi):  # segnaposto ripetuto: il modello si salta
             continue
+        modelli.append((tuple(pezzi[0::2]), nomi, chiave))
     _inversi[lingua] = (esatti, modelli)
     return _inversi[lingua]
+
+
+def _combacia(testo: str, pezzi: tuple[str, ...], nomi: tuple[str, ...]) -> dict[str, str] | None:
+    """Il testo e' i pezzi fissi con un valore (almeno un carattere) al posto di ogni segnaposto?
+    Una sola passata con `str.find`, tempo lineare: nessuna regex sul testo che viene da fuori."""
+    primo, ultimo = pezzi[0], pezzi[-1]
+    if len(testo) < len(primo) + len(ultimo) + len(nomi) or not testo.startswith(primo) or not testo.endswith(ultimo):
+        return None
+    fine = len(testo) - len(ultimo)  # i valori e i pezzi di mezzo stanno prima dell'ultimo pezzo
+    pos = len(primo)
+    valori: dict[str, str] = {}
+    for i, nome in enumerate(nomi):
+        if i == len(nomi) - 1:
+            if fine - pos < 1:
+                return None
+            valori[nome] = testo[pos:fine]
+            break
+        pezzo = pezzi[i + 1]
+        trovato = testo.find(pezzo, pos + 1, fine)
+        if trovato < 0:
+            return None
+        valori[nome] = testo[pos:trovato]
+        pos = trovato + len(pezzo)
+    return valori
 
 
 def riconosci(testo: str, lingua_server: str) -> tuple[str, dict[str, str]] | None:
@@ -151,10 +176,12 @@ def riconosci(testo: str, lingua_server: str) -> tuple[str, dict[str, str]] | No
     esatti, modelli = _inverso(lingua_server)
     if testo in esatti:
         return esatti[testo], {}
-    for regola, chiave in modelli:
-        m = regola.fullmatch(testo)
-        if m:
-            return chiave, m.groupdict()
+    if len(testo) > MAX_CONFRONTO:
+        return None
+    for pezzi, nomi, chiave in modelli:
+        valori = _combacia(testo, pezzi, nomi)
+        if valori is not None:
+            return chiave, valori
     return None
 
 
@@ -235,6 +262,10 @@ def azzera_tetti() -> None:
 
 
 # ---------------------------------------------------------------- bottone
+def _riconosci_tutti(testi: list[str], lingua_server: str) -> list[tuple[str, dict[str, str]] | None]:
+    return [riconosci_salvato(t, lingua_server) for t in testi]
+
+
 async def rispondi_traduzione(interaction: discord.Interaction) -> None:
     """Il clic sul bottone: risposta effimera, nessuna menzione, nessun permesso in piu'."""
     nessuna = discord.AllowedMentions.none()
@@ -260,8 +291,9 @@ async def rispondi_traduzione(interaction: discord.Interaction) -> None:
     await interaction.response.defer(ephemeral=True)
     nuovi: list[str | None] = [None] * len(testi)
     da_tradurre: list[int] = []
-    for i, testo in enumerate(testi):
-        trovato = riconosci_salvato(testo, lingua_server) if lingua_bot else None
+    # il confronto coi modelli del catalogo gira fuori dal ciclo del bot
+    trovati = await asyncio.to_thread(_riconosci_tutti, testi, lingua_server) if lingua_bot else [None] * len(testi)
+    for i, trovato in enumerate(trovati):
         if trovato is not None:
             nuovi[i] = i18n.t(trovato[0], lingua_bot, **trovato[1])
         else:

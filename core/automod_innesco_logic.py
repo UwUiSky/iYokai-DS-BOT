@@ -21,9 +21,9 @@ _PAROLA = re.compile(r"[^\W\d_]+", re.UNICODE)
 
 @lru_cache(maxsize=512)
 def _regex(modello: str):
-    import re2
+    from core.regex_utente import compila
 
-    return re2.compile(modello)
+    return compila(modello)
 
 
 @lru_cache(maxsize=256)
