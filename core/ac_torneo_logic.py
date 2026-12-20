@@ -4,7 +4,8 @@ core/ac_torneo_logic.py
 Messaggio del torneo firmato dal server per il servizio iYokai AC (D210): apertura e chiusura del torneo e autorizzazioni per
 riavvio, sonde spente, pulizia, fine e gioco 0. Testo, firma ECDSA P-256 (la verifica il servizio con CNG, che non ha Ed25519)
 e confronto di un rapporto con lo stato vero del torneo e con l'ultimo elenco firmato pubblicato (W4: data e impronta dal file
-`AC_ELENCO_FILE`; solo se manca vale `AC_ELENCO_ULTIMO` nel .env, «AAAA-MM-GG <sha256>», scritto a mano dall'owner). Funzioni pure: niente database, niente rete.
+`AC_ELENCO_FILE`; solo se manca vale `AC_ELENCO_ULTIMO` nel .env, «AAAA-MM-GG <sha256>», scritto a mano dall'owner). Funzioni pure (niente database, niente rete), tranne `elenco_pubblicato` che può leggere il file:
+si chiama con `asyncio.to_thread`.
 Formato uguale a `ac_driver/servizio/torneo_analisi.h`.
 Funzioni coperte: SPEC D.19 (#179, D210)
 """

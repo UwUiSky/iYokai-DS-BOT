@@ -12,6 +12,7 @@ Dipende da: core/iyokai_ac_logic.py, core/repositories/tornei_repo.py
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import logging
@@ -587,7 +588,8 @@ async def _confronta_col_torneo(torneo_id: int, user_id: int, match_id: int, rap
     torneo = await repo.torneo(torneo_id)
     in_corso = torneo is not None and bool(torneo.get("ac_richiesto")) and torneo["stato"] == "aperto"
     differenze = torneo_logica.differenze_dal_torneo(rapporto, in_corso)
-    differenze += torneo_logica.differenze_elenco(rapporto, torneo_logica.elenco_pubblicato(os.environ))   # W4
+    pubblicato = await asyncio.to_thread(torneo_logica.elenco_pubblicato, os.environ)   # può leggere il file dell'elenco
+    differenze += torneo_logica.differenze_elenco(rapporto, pubblicato)   # W4
     if differenze:
         await controllo.segnala_staff_una_volta(torneo_id, user_id, "stato_torneo_diverso",
                                                 {"differenze": differenze, "match": match_id}, ",".join(differenze))
