@@ -61,12 +61,19 @@ async def test_sc2_3_moderazione_ai_saltata_con_parola_vietata(repo):
     assert trasporto.chiamate
 
 
-async def test_sc2_4_dm_senza_tetto_giornaliero(repo):
+async def test_sc2_4_dm_con_tetto_giornaliero(repo):
+    from core.ai_cost_logic import TETTO_GIORNALIERO_FUORI_SERVER
+
+    assert TETTO_GIORNALIERO_FUORI_SERVER == 100  # D209
     servizio, _ = servizio_finto(repo)
     servizio.limitatore.consenti = lambda uid, ora=None: True  # simula 6/min per 24 h
-    for i in range(300):
+    for i in range(TETTO_GIORNALIERO_FUORI_SERVER):
         await servizio.richiedi(RichiestaAI(user_id=ATT, funzione="chiedi", tipo="chat", testo=f"domanda {i}", guild_id=None, riusa=False))
-    pytest.fail("300 richieste da una persona in DM passate: nessun tetto giornaliero per persona fuori dai server")
+    with pytest.raises(AINonDisponibile) as e:
+        await servizio.richiedi(RichiestaAI(user_id=ATT, funzione="chiedi", tipo="chat", testo="una in piu", guild_id=None, riusa=False))
+    assert e.value.motivo == "quota_utente"
+    # un'altra persona non e' toccata
+    await servizio.richiedi(RichiestaAI(user_id=VIT, funzione="chiedi", tipo="chat", testo="ciao", guild_id=None, riusa=False))
 
 
 async def test_sc2_5_app_ignora_privacy_del_server(repo):

@@ -24,7 +24,7 @@ from dataclasses import dataclass, replace
 
 from core.ai_cache_logic import LIBRERIA_COMUNE, CacheAI, ambito, chiave, testo_ammesso_in_cache
 from core.ai_coda_logic import CodaAI, CodaPiena
-from core.ai_cost_logic import LimitatoreUtente, prova_attiva, prova_finita, stima_token
+from core.ai_cost_logic import QUOTE_FUORI_SERVER, LimitatoreUtente, prova_attiva, prova_finita, stima_token
 from core.ai_guardrail_logic import componi_messaggi, pulisci_dati_personali, pulisci_uscita, richiesta_vietata
 from core.ai_providers import TrasportoHTTP, env_con_file, leggi_fornitori, usa_chiavi_a_pagamento
 from core.ai_router import MotoreAI, NessunFornitore
@@ -280,7 +280,7 @@ class ServizioAI:
         return risposta.strip().lower() == "adulti"
 
     async def _chiama(self, r: RichiestaAI, cfg, testo, lore, istruzioni, guild_conti, utente_conti):
-        quote = cfg.quote() if cfg else None
+        quote = cfg.quote() if cfg else QUOTE_FUORI_SERVER  # fuori dai server vale il tetto fisso per persona (D209)
         if quote is not None and not r.conta_utente:
             quote = replace(quote, utente_giorno=0, utente_30_giorni=0)
         minuti = cfg.conservazione_minuti if cfg else 10
