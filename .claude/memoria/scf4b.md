@@ -7,7 +7,7 @@
 - Previsione: 8 voci (scheda SCF4b + aggiunta dell'orchestratore), mi fermo dopo l'ultima o a contesto pieno.
 - Aggiunta (prima della doc): bit del driver IYAC_PROBE_BAR_OUT_OF_RESOURCES 0x0200 -> segnale «bar_fuori_risorse»;
   IYAC_LOG_SYSTEM_VOLUME 0x10 assente -> segnale. Righe dell'intestazione SOLO uguali a origin/fix/sicurezza-ac-driver.
-- Prossimo: voce 7 (MINACCE.md 3.3: difese nuove, limiti), poi rapporto finale.
+- Tutte le voci fatte e pubblicate. Ramo: «smoke da fare» dopo il merge (orchestratore). Prossimo: niente, aspetto revisione.
 
 ## Fatto
 - Voce 1 W2+SC4-2+W6: torneo.c/torneo_analisi.c (P-256, sfida monouso), pipe.c, avvio.c, pcie.c; core/ac_torneo_logic.py,
@@ -22,6 +22,7 @@
   registro_senza_volume_sistema (20), campo registro.volume_sistema.
 - Voce 2 W1: chiave del torneo non esportabile, certificata dalla AIK (chiave_attestata), quote su H(nonce||H(corpo));
   server chiave_attestata()/attestata, segnali tpm_chiave_non_attestata, tpm_quote_senza_corpo, tpm_non_attestato.
+- Voce 7: MINACCE.md 3.3 e 3.4 (difese nuove, cosa copre il TPM, limiti), rischi residui 6 e 7.
 - Voce 6 SC4-6: tornei_pacchetto.desktop_installato (solo %ProgramFiles%\iYokai\iYokai.exe) + controllo in installa.ps1.
 
 ## Cose imparate
