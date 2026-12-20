@@ -1,6 +1,8 @@
 # Discord
 # [voice]: PyNaCl e davey (cifratura vocale DAVE). Senza, discord.py avvisa all'avvio che la voce non c'è.
 discord.py[voice]>=2.7.1
+# PyNaCl resta alla 1.5 (discord.py 2.7.1 chiede <1.6). Le due falle note (PYSEC-2026-1448, PYSEC-2026-3002) toccano solo
+# crypto_core_ed25519_is_valid_point, che né discord.py (voce: secretbox/AEAD) né il nostro codice usa. Si sale con discord.py.
 
 # Database
 asyncpg>=0.32.0,<0.33  # core/pool_db.py usa Pool._acquire: si cambia solo con il suo test
