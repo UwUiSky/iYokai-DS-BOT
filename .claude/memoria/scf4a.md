@@ -5,10 +5,11 @@
 
 ## In corso
 - Previsione: 5 voci (SC4-1, SC4-4, SC4-3, W3, MINACCE + VERIFICA_LIVE), mi fermo dopo la 5.
-- Prossimo passo: SC4-4 (pci.c IyacPciHasDriver: «senza driver» solo con STATUS_OBJECT_NAME_NOT_FOUND).
+- Prossimo passo: SC4-3 (sonda.c: BAR letto solo dentro la boot config raw/tradotta del dispositivo, flag bar_fuori_risorse).
 
 ## Fatto
 - SC4-1: IyacLogCollect copia sotto spinlock nella pagina non paginata del registro (FAST_MUTEX), Out dopo.
+- SC4-4: IyacPciHasDriver «senza driver» solo con STATUS_OBJECT_NAME_NOT_FOUND (test in test_ac_sicurezza_driver).
 
 ## Cose imparate
 - Test C: `cc.esegui_driver` compila con stub_kernel/kstub.h e `-fshort-wchar` (wcslen_ proprio).

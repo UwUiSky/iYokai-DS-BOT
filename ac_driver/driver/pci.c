@@ -237,15 +237,22 @@ IyacReadConfig(_In_ PDEVICE_OBJECT Pdo, _Out_writes_bytes_(IYAC_PCI_CONFIG_BYTES
     return status;
 }
 
-/* Vero se al device è stato assegnato un driver (esiste la chiave del driver). */
+/*
+ * Vero se al device è stato assegnato un driver (esiste la chiave del driver).
+ * «Senza driver» SOLO quando Windows risponde che la chiave non c'è (STATUS_OBJECT_NAME_NOT_FOUND):
+ * ogni altro errore (dispositivo in rimozione, risorse, ...) vale «ha un driver», cioè non si tocca (SC4-4).
+ */
 _Use_decl_annotations_
 BOOLEAN
 IyacPciHasDriver(PDEVICE_OBJECT Pdo)
 {
     WCHAR driverKey[8];
     ULONG length = 0;
-    NTSTATUS status = IoGetDeviceProperty(Pdo, DevicePropertyDriverKeyName, sizeof(driverKey), driverKey, &length);
-    return (NT_SUCCESS(status) || status == STATUS_BUFFER_TOO_SMALL) ? TRUE : FALSE;
+    NTSTATUS status;
+
+    RtlZeroMemory(driverKey, sizeof(driverKey));
+    status = IoGetDeviceProperty(Pdo, DevicePropertyDriverKeyName, sizeof(driverKey), driverKey, &length);
+    return (status == STATUS_OBJECT_NAME_NOT_FOUND) ? FALSE : TRUE;
 }
 
 static VOID
