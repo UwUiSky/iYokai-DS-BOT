@@ -76,6 +76,15 @@ server controlla) e non comandi pericolosi.
 | Rapporto inventato da un programma senza il servizio | la chiave della macchina non è esportabile (TPM se c'è); il server registra la chiave alla prima sessione |
 | Amministratore che usa la chiave per firmare un rapporto falso | **non difendibile del tutto**: un amministratore può chiedere a CNG di firmare. Con il TPM la chiave non si copia altrove, ma si può usare sul posto. Mitigazione: incrocio con segnali del server (storico, cambi di chiave, attestazione TPM in una fase futura). |
 
+### 3.5 Driver: correzioni della caccia SC4 (dicembre 2026, #150 #179)
+
+| Minaccia | Cosa copre adesso | Cosa resta |
+|---|---|---|
+| `GET_EVENTS` con la pagina dell'uscita fuori (poca memoria, Driver Verifier): schermata blu 0xA/0xD1 (SC4-1) | sotto lo spinlock si copia solo nella pagina di appoggio non paginata del registro (una lettura alla volta, `FAST_MUTEX`); l'uscita si scrive dopo il rilascio. Test con lo stub che toglie l'accesso al pool paginato a DISPATCH_LEVEL | prova con Driver Verifier «IRQL checking» su Windows (`SC-AC-DRIVER`) |
+| Una FPGA mette il suo BAR sopra i registri di un altro dispositivo (TPM, NIC con registri «letti = azzerati») e il driver li legge (SC4-3) | 16 byte letti solo se il BAR sta tutto in un descrittore di memoria della boot config grezza di QUEL dispositivo; si mappa l'indirizzo del descrittore tradotto; mai nella finestra della piattaforma (0xFEC00000-4 GB: IOAPIC, HPET, TPM, LAPIC, flash); mai nella boot config di un altro dispositivo PCI (i bridge si saltano). Se no nessuna lettura e `IYAC_PROBE_BAR_OUT_OF_RESOURCES` («bar_fuori_risorse» per lo staff) | risorse di dispositivi ACPI fuori da quella finestra e risorse ridistribuite dopo l'avvio (allocate diverse dalla boot config): non confrontate; il servizio deve ancora tradurre il bit nel segnale |
+| Un errore di `IoGetDeviceProperty` (dispositivo in rimozione, risorse) scambiato per «senza driver»: sonda e scrittura di 0x0D su un dispositivo che ce l'ha (SC4-4) | «senza driver» solo con `STATUS_OBJECT_NAME_NOT_FOUND`; ogni altro esito vale «ha un driver» e non si tocca | — |
+| DLL del cheat in `X:\Windows\System32` su chiavetta, ISO montato, `\Device\Mup`, `\??\C:` ridefinito o in una sottocartella scrivibile (spool\drivers\color, Tasks, Temp, MachineKeys, Tracing, ...) che non entra nel registro; DLL vista prima in un altro processo che non compare nel gioco (W3) | «cartella di Windows» solo con `\SystemRoot\` o con il volume di sistema ESATTO e la cartella di Windows, risolti all'avvio da `\SystemRoot` seguendo i collegamenti (`IYAC_LOG_SYSTEM_VOLUME`; senza, ogni immagine su un volume si registra); nomi con `~`, `:`, `.`, `..` o `\\` si registrano; una lista unica e commentata di sottocartelle scrivibili (`g_UserWritableDirs` in `registro.c`); una DLL si registra una volta per (percorso, processo, epoca del processo), con un seme casuale nell'impronta | un amministratore può ancora mettere file in System32 (fuori dal modello: è già SYSTEM); cartelle scrivibili nuove di versioni future di Windows vanno aggiunte alla lista; il servizio deve ancora segnalare `IYAC_LOG_SYSTEM_VOLUME` assente |
+
 ## 4. Cosa il driver **può** rilevare (onestamente)
 
 - Test signing acceso, debug di avvio, debugger del kernel attivo, HVCI spento, Secure Boot spento o in
@@ -121,3 +130,9 @@ indizi verificabili. **Non dà certezze** e non va presentato come prova unica p
 4. Il servizio in C: parser dell'elenco, gestione della pipe, costruttore JSON (overflow, escape).
 5. Coerenza delle impronte SMBIOS tra kernel e spazio utente (in teoria uguali: da confermare nella VM,
    altrimenti il segnale `smbios_diverso_tra_kernel_e_utente` darebbe falsi allarmi).
+6. Sonda dei BAR (SC4-3): su Windows vero, controllare che un dispositivo senza driver abbia la boot config
+   (grezza e tradotta) e che la lettura avvenga; con una scheda di prova che sposta il suo BAR dopo l'avvio la
+   lettura NON deve avvenire (bit `IYAC_PROBE_BAR_OUT_OF_RESOURCES`).
+7. Volume di sistema (W3): forma di `\SystemRoot` sulle versioni supportate (`\Device\BootDevice\Windows`,
+   `\Device\HarddiskVolumeN\Windows`, `\ArcName\...`); se un giorno non si risolve, il registro diventa solo più
+   lungo (nessuna immagine nascosta).

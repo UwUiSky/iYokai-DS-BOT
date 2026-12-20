@@ -7,6 +7,7 @@
  * Legge anche i 4 KB di una funzione (D189) e cerca un dispositivo per bus e indirizzo.
  * Funzioni coperte: SPEC D.18, D165, D189.
  *
+ * Legge anche le risorse PnP (boot config) dei dispositivi, perché la sonda non tocchi mai i registri di altri.
  * Mai MmMapIoSpace, mai accesso diretto alle porte o alle BAR: la lettura passa dal bus driver.
  * Le scritture di prova stanno solo in sonda.c.
  */
@@ -20,11 +21,16 @@ typedef NTSTATUS (NTAPI *IYAC_OB_REFERENCE_BY_NAME)(PUNICODE_STRING, ULONG, PACC
 #define IYAC_ENUM_RETRIES 3u
 #define IYAC_ENUM_SLACK   32u
 #define IYAC_ENUM_HARD_MAX 8192u
+#define IYAC_CM_MAX_BYTES  8192u      /* tetto di una lista di risorse PnP */
+#define IYAC_CM_MAX_FULL   64u
+#define IYAC_CFG_HEADER_TYPE_OFFSET 0x0Eu
 
 #ifdef ALLOC_PRAGMA
 #pragma alloc_text(PAGE, IyacPciCollect)
 #pragma alloc_text(PAGE, IyacPciOpenDevice)
 #pragma alloc_text(PAGE, IyacPciExtCollect)
+#pragma alloc_text(PAGE, IyacQueryResources)
+#pragma alloc_text(PAGE, IyacPciRangeUsedByOther)
 #endif
 
 /* Riferimento all'oggetto driver di pci.sys, cercato per nome. */
@@ -237,15 +243,22 @@ IyacReadConfig(_In_ PDEVICE_OBJECT Pdo, _Out_writes_bytes_(IYAC_PCI_CONFIG_BYTES
     return status;
 }
 
-/* Vero se al device è stato assegnato un driver (esiste la chiave del driver). */
+/*
+ * Vero se al device è stato assegnato un driver (esiste la chiave del driver).
+ * «Senza driver» SOLO quando Windows risponde che la chiave non c'è (STATUS_OBJECT_NAME_NOT_FOUND):
+ * ogni altro errore (dispositivo in rimozione, risorse, ...) vale «ha un driver», cioè non si tocca (SC4-4).
+ */
 _Use_decl_annotations_
 BOOLEAN
 IyacPciHasDriver(PDEVICE_OBJECT Pdo)
 {
     WCHAR driverKey[8];
     ULONG length = 0;
-    NTSTATUS status = IoGetDeviceProperty(Pdo, DevicePropertyDriverKeyName, sizeof(driverKey), driverKey, &length);
-    return (NT_SUCCESS(status) || status == STATUS_BUFFER_TOO_SMALL) ? TRUE : FALSE;
+    NTSTATUS status;
+
+    RtlZeroMemory(driverKey, sizeof(driverKey));
+    status = IoGetDeviceProperty(Pdo, DevicePropertyDriverKeyName, sizeof(driverKey), driverKey, &length);
+    return (status == STATUS_OBJECT_NAME_NOT_FOUND) ? FALSE : TRUE;
 }
 
 static VOID
@@ -394,6 +407,183 @@ IyacPciOpenDevice(ULONG Bus, ULONG Address, PDEVICE_OBJECT *Pdo)
     }
     ObDereferenceObject(pci);
     return status;
+}
+
+/* Lista di risorse PnP del device (boot config grezza o tradotta) in memoria del driver, con un tetto. */
+_Use_decl_annotations_
+NTSTATUS
+IyacQueryResources(PDEVICE_OBJECT Pdo, DEVICE_REGISTRY_PROPERTY Property, CM_RESOURCE_LIST **List, ULONG *Bytes)
+{
+    PVOID buffer;
+    ULONG needed = 0;
+    ULONG got = 0;
+    NTSTATUS status;
+
+    PAGED_CODE();
+    *List = NULL;
+    *Bytes = 0;
+
+    status = IoGetDeviceProperty(Pdo, Property, 0, NULL, &needed);
+    if (status != STATUS_BUFFER_TOO_SMALL) {
+        return NT_SUCCESS(status) ? STATUS_NOT_FOUND : status;      /* vuota: nessuna risorsa */
+    }
+    if (needed < sizeof(ULONG) || needed > IYAC_CM_MAX_BYTES) {
+        return STATUS_INVALID_BUFFER_SIZE;
+    }
+    buffer = ExAllocatePool2(POOL_FLAG_PAGED, needed, IYAC_POOL_TAG);
+    if (buffer == NULL) {
+        return STATUS_INSUFFICIENT_RESOURCES;
+    }
+    status = IoGetDeviceProperty(Pdo, Property, needed, buffer, &got);
+    if (!NT_SUCCESS(status) || got < sizeof(ULONG) || got > needed) {
+        ExFreePoolWithTag(buffer, IYAC_POOL_TAG);
+        return NT_SUCCESS(status) ? STATUS_INVALID_BUFFER_SIZE : status;
+    }
+    *List = (CM_RESOURCE_LIST *)buffer;
+    *Bytes = got;
+    return STATUS_SUCCESS;
+}
+
+/*
+ * Il descrittore parziale numero Index, contando in fila quelli di tutti i descrittori completi.
+ * Ogni lettura resta dentro Bytes: una lista più corta di quanto dichiara è «rotta» (STATUS_INVALID_PARAMETER).
+ * Per la memoria (anche «large») Start e Length sono già decodificati; per gli altri tipi restano 0.
+ */
+_Use_decl_annotations_
+NTSTATUS
+IyacCmDescriptor(const CM_RESOURCE_LIST *List, ULONG Bytes, ULONG Index, UCHAR *Type, ULONGLONG *Start, ULONGLONG *Length)
+{
+    const UCHAR *base = (const UCHAR *)List;
+    ULONG offset = (ULONG)FIELD_OFFSET(CM_RESOURCE_LIST, List);
+    ULONG headerBytes = (ULONG)FIELD_OFFSET(CM_FULL_RESOURCE_DESCRIPTOR, PartialResourceList.PartialDescriptors);
+    ULONG seen = 0;
+    ULONG fullCount;
+    ULONG full;
+
+    *Type = CmResourceTypeNull;
+    *Start = 0;
+    *Length = 0;
+    if (List == NULL || Bytes < offset) {
+        return STATUS_INVALID_PARAMETER;
+    }
+    fullCount = List->Count;
+    if (fullCount > IYAC_CM_MAX_FULL) {
+        return STATUS_INVALID_PARAMETER;
+    }
+    for (full = 0; full < fullCount; full++) {
+        const CM_FULL_RESOURCE_DESCRIPTOR *descriptor;
+        ULONG partials;
+
+        if (Bytes - offset < headerBytes) {
+            return STATUS_INVALID_PARAMETER;
+        }
+        descriptor = (const CM_FULL_RESOURCE_DESCRIPTOR *)(base + offset);
+        partials = descriptor->PartialResourceList.Count;
+        offset += headerBytes;
+        if (partials > (Bytes - offset) / (ULONG)sizeof(CM_PARTIAL_RESOURCE_DESCRIPTOR)) {
+            return STATUS_INVALID_PARAMETER;
+        }
+        if (Index - seen < partials) {
+            const CM_PARTIAL_RESOURCE_DESCRIPTOR *partial =
+                (const CM_PARTIAL_RESOURCE_DESCRIPTOR *)(base + offset) + (Index - seen);
+            *Type = partial->Type;
+            if (partial->Type == CmResourceTypeMemory || partial->Type == CmResourceTypeMemoryLarge) {
+                ULONGLONG start = 0;
+                *Length = RtlCmDecodeMemIoResource((PCM_PARTIAL_RESOURCE_DESCRIPTOR)partial, &start);
+                *Start = start;
+            }
+            return STATUS_SUCCESS;
+        }
+        seen += partials;
+        offset += partials * (ULONG)sizeof(CM_PARTIAL_RESOURCE_DESCRIPTOR);
+    }
+    return STATUS_NOT_FOUND;
+}
+
+/* Vero se [Base, Base+Length) tocca un descrittore di memoria della lista. Lista rotta o troppo lunga: vero. */
+_Use_decl_annotations_
+BOOLEAN
+IyacCmOverlapsMemory(const CM_RESOURCE_LIST *List, ULONG Bytes, ULONGLONG Base, ULONG Length)
+{
+    ULONGLONG end = (Base > ~0ull - Length) ? ~0ull : Base + Length;
+    ULONG index;
+
+    for (index = 0; index < IYAC_CM_MAX_DESCRIPTORS; index++) {
+        UCHAR type = CmResourceTypeNull;
+        ULONGLONG start = 0;
+        ULONGLONG length = 0;
+        ULONGLONG last;
+        NTSTATUS status = IyacCmDescriptor(List, Bytes, index, &type, &start, &length);
+        if (status == STATUS_NOT_FOUND) {
+            return FALSE;
+        }
+        if (!NT_SUCCESS(status)) {
+            return TRUE;
+        }
+        if ((type != CmResourceTypeMemory && type != CmResourceTypeMemoryLarge) || length == 0) {
+            continue;
+        }
+        last = (start > ~0ull - length) ? ~0ull : start + length;
+        if (Base < last && start < end) {
+            return TRUE;
+        }
+    }
+    return TRUE;
+}
+
+/*
+ * Vero se [Base, Base+Length) sta nella boot config di un ALTRO dispositivo PCI (SC4-3: mai registri di altri).
+ * I bridge si saltano: nella loro boot config ci sono le finestre del bus, che contengono i BAR dei figli.
+ * Elenco non disponibile o risorse illeggibili: vero, cioè non si legge.
+ */
+_Use_decl_annotations_
+BOOLEAN
+IyacPciRangeUsedByOther(PDEVICE_OBJECT Self, ULONGLONG Base, ULONG Length)
+{
+    PDRIVER_OBJECT pci = NULL;
+    PDEVICE_OBJECT *list = NULL;
+    ULONG count = 0;
+    ULONG i;
+    BOOLEAN used = TRUE;
+
+    PAGED_CODE();
+
+    if (!NT_SUCCESS(IyacReferencePciDriver(&pci))) {
+        return used;
+    }
+    if (NT_SUCCESS(IyacGetDeviceList(pci, &list, &count)) && list != NULL) {
+        used = FALSE;
+        for (i = 0; i < count && !used; i++) {
+            PDEVICE_OBJECT device = list[i];
+            CM_RESOURCE_LIST *resources = NULL;
+            ULONG bytes = 0;
+            UCHAR header = 0;
+            ULONG done = 0;
+            NTSTATUS status;
+
+            if (device == NULL || device == Self || (device->Flags & DO_BUS_ENUMERATED_DEVICE) == 0) {
+                continue;
+            }
+            /* Se il tipo di header non si legge, il device si controlla come un endpoint (lato prudente). */
+            status = IyacConfigIo(device, IRP_MN_READ_CONFIG, IYAC_CFG_HEADER_TYPE_OFFSET, &header, 1, &done);
+            if (NT_SUCCESS(status) && done == 1 && (header & 0x7Fu) != 0) {
+                continue;
+            }
+            status = IyacQueryResources(device, DevicePropertyBootConfiguration, &resources, &bytes);
+            if (status == STATUS_OBJECT_NAME_NOT_FOUND || status == STATUS_NOT_FOUND) {
+                continue;                       /* nessuna boot config */
+            }
+            if (!NT_SUCCESS(status) || resources == NULL) {
+                used = TRUE;
+                break;
+            }
+            used = IyacCmOverlapsMemory(resources, bytes, Base, Length);
+            ExFreePoolWithTag(resources, IYAC_POOL_TAG);
+        }
+        IyacFreeDeviceList(list, count);
+    }
+    ObDereferenceObject(pci);
+    return used;
 }
 
 /* Un byte del buffer, 0 fuori dai limiti: il controllo sta dove si legge (anche per /analyze). */

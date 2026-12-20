@@ -20,6 +20,7 @@ typedef int32_t NTSTATUS; typedef void *HANDLE; typedef const WCHAR *PCWSTR; typ
 typedef uint32_t ACCESS_MASK; typedef uint8_t KIRQL; typedef uint64_t KAFFINITY; typedef int KPROCESSOR_MODE;
 #define _In_
 #define _In_opt_
+#define _In_z_
 #define _Out_
 #define _Out_opt_
 #define _Inout_
@@ -27,6 +28,7 @@ typedef uint32_t ACCESS_MASK; typedef uint8_t KIRQL; typedef uint64_t KAFFINITY;
 #define _Outptr_result_maybenull_
 #define _In_reads_bytes_(x)
 #define _Out_writes_(x)
+#define _Out_writes_to_(x, y)
 #define _Out_writes_bytes_(x)
 #define _In_reads_(x)
 #define _In_reads_opt_(x)
@@ -59,6 +61,7 @@ typedef uint32_t ACCESS_MASK; typedef uint8_t KIRQL; typedef uint64_t KAFFINITY;
 #define STATUS_ACCESS_DENIED ((NTSTATUS)0xC0000022)
 #define STATUS_BUFFER_TOO_SMALL ((NTSTATUS)0xC0000023)
 #define STATUS_NOT_FOUND ((NTSTATUS)0xC0000225)
+#define STATUS_OBJECT_NAME_NOT_FOUND ((NTSTATUS)0xC0000034)
 #define STATUS_NOT_SUPPORTED ((NTSTATUS)0xC00000BB)
 #define STATUS_INSUFFICIENT_RESOURCES ((NTSTATUS)0xC000009A)
 #define STATUS_INVALID_DEVICE_REQUEST ((NTSTATUS)0xC0000010)
@@ -110,7 +113,7 @@ typedef struct _DEVICE_OBJECT { ULONG Flags; } DEVICE_OBJECT, *PDEVICE_OBJECT;
 typedef struct _IRP { IO_STATUS_BLOCK IoStatus; } IRP, *PIRP;
 typedef struct _IO_STACK_LOCATION { UCHAR MinorFunction; union { struct { ULONG WhichSpace; PVOID Buffer; ULONG Offset; ULONG Length; } ReadWriteConfig; } Parameters; } IO_STACK_LOCATION, *PIO_STACK_LOCATION;
 typedef enum { NotificationEvent, SynchronizationEvent } EVENT_TYPE;
-typedef enum { DevicePropertyBusNumber, DevicePropertyAddress, DevicePropertyHardwareID, DevicePropertyClassGuid, DevicePropertyDriverKeyName, DevicePropertyBusTypeGuid, DevicePropertyLegacyBusType, DevicePropertyEnumeratorName, DevicePropertyUINumber, DevicePropertyPhysicalDeviceObjectName, DevicePropertyInstanceId } DEVICE_REGISTRY_PROPERTY;
+typedef enum { DevicePropertyBusNumber, DevicePropertyAddress, DevicePropertyHardwareID, DevicePropertyClassGuid, DevicePropertyDriverKeyName, DevicePropertyBusTypeGuid, DevicePropertyLegacyBusType, DevicePropertyEnumeratorName, DevicePropertyUINumber, DevicePropertyPhysicalDeviceObjectName, DevicePropertyInstanceId, DevicePropertyBootConfiguration, DevicePropertyBootConfigurationTranslated } DEVICE_REGISTRY_PROPERTY;
 typedef ULONG DEVPROPTYPE; typedef struct { GUID fmtid; ULONG pid; } DEVPROPKEY;
 #define DEVPROP_TYPE_UINT32 7
 extern const DEVPROPKEY DEVPKEY_Device_ProblemCode;
@@ -120,6 +123,33 @@ extern const DEVPROPKEY DEVPKEY_Device_ProblemCode;
 #define PCI_WHICHSPACE_CONFIG 0
 typedef struct { LARGE_INTEGER BaseAddress; LARGE_INTEGER NumberOfBytes; } PHYSICAL_MEMORY_RANGE, *PPHYSICAL_MEMORY_RANGE;
 typedef LARGE_INTEGER PHYSICAL_ADDRESS;
+/* Liste di risorse PnP (come nel WDK: impacchettate a 4 byte). */
+#define FIELD_OFFSET(t, f) ((LONG)offsetof(t, f))
+typedef int INTERFACE_TYPE;
+#define CmResourceTypeNull 0
+#define CmResourceTypePort 1
+#define CmResourceTypeInterrupt 2
+#define CmResourceTypeMemory 3
+#define CmResourceTypeMemoryLarge 7
+#define CM_RESOURCE_MEMORY_LARGE_40 0x0200
+#define CM_RESOURCE_MEMORY_LARGE_48 0x0400
+#define CM_RESOURCE_MEMORY_LARGE_64 0x0800
+#pragma pack(push, 4)
+typedef struct _CM_PARTIAL_RESOURCE_DESCRIPTOR {
+    UCHAR Type; UCHAR ShareDisposition; USHORT Flags;
+    union {
+        struct { PHYSICAL_ADDRESS Start; ULONG Length; } Generic;
+        struct { PHYSICAL_ADDRESS Start; ULONG Length; } Memory;
+        struct { PHYSICAL_ADDRESS Start; ULONG Length40; } Memory40;
+        struct { PHYSICAL_ADDRESS Start; ULONG Length48; } Memory48;
+        struct { PHYSICAL_ADDRESS Start; ULONG Length64; } Memory64;
+    } u;
+} CM_PARTIAL_RESOURCE_DESCRIPTOR, *PCM_PARTIAL_RESOURCE_DESCRIPTOR;
+typedef struct _CM_PARTIAL_RESOURCE_LIST { USHORT Version; USHORT Revision; ULONG Count; CM_PARTIAL_RESOURCE_DESCRIPTOR PartialDescriptors[1]; } CM_PARTIAL_RESOURCE_LIST;
+typedef struct _CM_FULL_RESOURCE_DESCRIPTOR { INTERFACE_TYPE InterfaceType; ULONG BusNumber; CM_PARTIAL_RESOURCE_LIST PartialResourceList; } CM_FULL_RESOURCE_DESCRIPTOR;
+typedef struct _CM_RESOURCE_LIST { ULONG Count; CM_FULL_RESOURCE_DESCRIPTOR List[1]; } CM_RESOURCE_LIST, *PCM_RESOURCE_LIST;
+#pragma pack(pop)
+ULONGLONG RtlCmDecodeMemIoResource(const CM_PARTIAL_RESOURCE_DESCRIPTOR *Descriptor, ULONGLONG *Start);
 #define PAGE_READONLY 2
 #define PAGE_NOCACHE 0x200
 PPHYSICAL_MEMORY_RANGE MmGetPhysicalMemoryRanges(void); void ExFreePool(PVOID);
@@ -174,6 +204,15 @@ typedef PVOID BCRYPT_ALG_HANDLE; typedef PVOID BCRYPT_HASH_HANDLE;
 #define BCRYPT_PROV_DISPATCH 8
 NTSTATUS BCryptOpenAlgorithmProvider(BCRYPT_ALG_HANDLE*, PCWSTR, PCWSTR, ULONG); NTSTATUS BCryptCloseAlgorithmProvider(BCRYPT_ALG_HANDLE, ULONG);
 NTSTATUS BCryptHash(BCRYPT_ALG_HANDLE, PUCHAR, ULONG, PUCHAR, ULONG, PUCHAR, ULONG);
+NTSTATUS BCryptGenRandom(BCRYPT_ALG_HANDLE, PUCHAR, ULONG, ULONG);
+/* Collegamenti simbolici del gestore degli oggetti e numeri casuali (registro.c) */
+typedef struct _OBJECT_ATTRIBUTES { ULONG Length; HANDLE RootDirectory; PUNICODE_STRING ObjectName; ULONG Attributes; PVOID SecurityDescriptor; PVOID SecurityQualityOfService; } OBJECT_ATTRIBUTES, *POBJECT_ATTRIBUTES;
+#define OBJ_KERNEL_HANDLE 0x200
+#define SYMBOLIC_LINK_QUERY 0x0001
+#define InitializeObjectAttributes(p, n, a, r, s) do { (p)->Length = sizeof(OBJECT_ATTRIBUTES); (p)->RootDirectory = (r); (p)->Attributes = (a); (p)->ObjectName = (n); (p)->SecurityDescriptor = (s); (p)->SecurityQualityOfService = NULL; } while (0)
+NTSTATUS ZwOpenSymbolicLinkObject(HANDLE*, ACCESS_MASK, POBJECT_ATTRIBUTES); NTSTATUS ZwQuerySymbolicLinkObject(HANDLE, PUNICODE_STRING, ULONG*); NTSTATUS ZwClose(HANDLE);
+#define STATUS_OBJECT_TYPE_MISMATCH ((NTSTATUS)0xC0000024)
+#define BCRYPT_USE_SYSTEM_PREFERRED_RNG 0x00000002
 /* Ob */
 typedef enum { OB_OPERATION_HANDLE_CREATE = 1, OB_OPERATION_HANDLE_DUPLICATE = 2 } OB_OPERATION;
 typedef enum { OB_PREOP_SUCCESS } OB_PREOP_CALLBACK_STATUS;
