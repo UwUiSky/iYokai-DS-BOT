@@ -22,7 +22,7 @@ from tests.support.full_tree import build_full_bot, build_separate_trees, close_
 RADICE = Path(__file__).resolve().parent.parent
 
 # `/nome` (anche tra apici o virgolette; non preceduto da lettere, `/`, `<`, `:`, `.`, `@`) seguito da fino a 3 parole.
-_RIFERIMENTO = re.compile(r"(?<![\w/<:.\-@#}])/([a-z][a-z0-9_-]*)(?![\w/])((?: [a-z][a-z0-9_-]*){0,3})")
+_RIFERIMENTO = re.compile(r"(?<![\w/<:.\-@#}])/([a-z][a-z0-9_-]*)(?![\w/-])((?: [a-z][a-z0-9_-]*){0,3})")
 
 # Parole italiane che, dopo un gruppo, iniziano la frase e non sono un sotto-comando.
 _PAROLE_DI_FRASE = frozenset(
@@ -142,6 +142,7 @@ def test_il_riconoscitore_distingue_comandi_e_prosa():
     assert [g for _, _, g in _trovati_in("usa /admin-bot setup attiva per attivarlo")] == ["/admin-bot setup attiva per"]
     assert _trovati_in("vedi https://x.it/users/me e cogs/utility/setup.py") == []
     assert _trovati_in("percorso /guilds/123") == []
+    assert _trovati_in('("POST", "/menu-ruoli/immagine")') == []  # mai un pezzo di un nome con il trattino
     assert [g for _, _, g in _trovati_in("Run `/admin-bot setup attiva`.")] == ["/admin-bot setup attiva"]
     assert [g for _, _, g in _trovati_in('scrivi "/setup" o \'/play\'')] == ["/setup", "/play"]
 
