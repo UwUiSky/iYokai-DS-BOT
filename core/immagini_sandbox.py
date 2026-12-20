@@ -261,9 +261,7 @@ def richiesta_al_servizio(nome: str, tipo: str | None = None, pixel: tuple[int, 
 async def _chiedi_al_servizio(nome: str, limiti: Limiti, tipo: str | None = None) -> RisultatoSandbox | None:
     """Chiede il lavoro al servizio di sistema. None solo se non c'e' o non accetta il lavoro: chi chiama rifiuta."""
     percorso = socket_servizio()
-    if not os.path.exists(percorso):
-        return None
-    try:
+    try:  # socket assente = FileNotFoundError qui, senza uno stat bloccante prima (#150)
         lettore, scrittore = await asyncio.wait_for(asyncio.open_unix_connection(percorso), 2.0)
     except (OSError, asyncio.TimeoutError):
         return None

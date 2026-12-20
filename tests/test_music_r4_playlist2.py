@@ -184,6 +184,20 @@ async def test_salva_da_link_ricorda_l_origine(repo, repo_server, monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_salva_da_link_sopra_una_playlist_che_c_e_dice_aggiornata(repo, repo_server, monkeypatch):
+    """Il valore «era nuova?» di save non va perso: sovrascrivere una playlist si dice, come in /music-playlist salva."""
+    musica = _Musica([_traccia(1), _traccia(1)])
+    cog = _cog(musica, repo, repo_server, monkeypatch)
+    i, _, invii = _interazione()
+    await cog.salva.callback(cog, i, nome="Dal web", link="https://soundcloud.com/a/sets/b")
+    assert "salvata" in invii[-1] and "aggiornata" not in invii[-1]
+    cog.pausa_ricerche._ultimo.clear()
+    await cog.salva.callback(cog, i, nome="Dal web", link="https://soundcloud.com/a/sets/c")
+    assert "aggiornata" in invii[-1] and "1 brani" in invii[-1]
+    assert await repo.origine(1, "Dal web") == "https://soundcloud.com/a/sets/c"
+
+
+@pytest.mark.asyncio
 async def test_salva_da_link_rifiuta_http_e_percorsi(repo, repo_server, monkeypatch):
     musica = _Musica([_traccia(1)])
     cog = _cog(musica, repo, repo_server, monkeypatch)

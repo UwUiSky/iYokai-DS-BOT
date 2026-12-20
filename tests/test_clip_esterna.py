@@ -24,6 +24,7 @@ from core.repositories.clip_repo import ClipRepository
 from tests.test_clip_connettori import FintoHttp, _r
 from tests.test_desktop_api import ME, _auth, mondo  # noqa: F401 - `mondo` è una fixture
 from tests.test_desktop_clip_api import MP4, _temporanei
+from tests.support.spia_thread import spia_to_thread
 
 CLIP = c.ClipDaPubblicare(percorso="/tmp/x.mp4", tipo="mp4", dimensione=1000, titolo="Ace")
 
@@ -109,7 +110,9 @@ async def test_http_reale_manda_il_file_a_pezzi_e_rifiuta_gli_indirizzi_non_sicu
         monkeypatch.setattr(ce, "url_e_sicuro", si)
         monkeypatch.setattr(ce, "SCHEMI_AMMESSI", ("http", "https"))  # solo per il server di prova
         monkeypatch.setattr(ce, "nuovo_resolver", aiohttp.resolver.DefaultResolver)
+        nomi = spia_to_thread(monkeypatch)
         r = await ce.http_reale("PUT", url, intestazioni={"Authorization": "Bearer t"}, corpo=str(file))
+    assert {"open", "close"} <= set(nomi)  # #150: il file si apre e si chiude fuori dal ciclo degli eventi
     assert r.status == 200 and r.dati == {"id": "OK"} and r.intestazioni["Location"] == "https://x.example/u"
     assert ricevuti["corpo"] == file.read_bytes() and ricevuti["auth"] == "Bearer t"
 

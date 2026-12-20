@@ -299,12 +299,15 @@ async def _scarica_in_file(url: str, percorso: str, massimo: int) -> None:
             async with sessione.get(url) as risposta:
                 if risposta.status != 200:
                     raise ErroreClip(ARCHIVIO_NON_RAGGIUNGIBILE)
-                with open(percorso, "wb") as f:
+                f = await asyncio.to_thread(open, percorso, "wb")  # #150: disco lento = bot fermo, si scrive in un thread
+                try:
                     async for pezzo in risposta.content.iter_chunked(65536):
                         totale += len(pezzo)
                         if totale > massimo:
                             raise ErroreClip(L.ERR_TROPPO_GRANDE)
-                        f.write(pezzo)
+                        await asyncio.to_thread(f.write, pezzo)
+                finally:
+                    await asyncio.to_thread(f.close)
 
 
 async def condividi(bot, clip, user_id: int, guild_id: int, channel_id: int, *, archivio_id: int, didascalia: str, vista=None, scarica=None) -> dict:

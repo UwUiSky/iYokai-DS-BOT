@@ -219,6 +219,18 @@ async def test_senza_servizio_il_lavoro_si_rifiuta_senza_ripiego(cartella, tmp_p
 
 
 @pytest.mark.asyncio
+async def test_senza_servizio_nessuna_lettura_bloccante_del_disco(tmp_path, monkeypatch):
+    # #150: niente `os.path.exists` nel ciclo degli eventi: e' la connessione stessa a dire che il socket non c'e'.
+    monkeypatch.setenv(sb.VARIABILE_SOCKET, str(tmp_path / "non-esiste"))
+
+    def vietato(_percorso):
+        raise AssertionError("stat bloccante nel ciclo degli eventi")
+
+    monkeypatch.setattr(sb.os.path, "exists", vietato)
+    assert await sb._chiedi_al_servizio("x.png", sb.Limiti()) is None
+
+
+@pytest.mark.asyncio
 async def test_socket_morto_si_rifiuta_senza_ripiego(cartella, tmp_path, monkeypatch):
     morto = tmp_path / "morto"
     morto.write_bytes(b"")  # esiste, ma nessuno ascolta

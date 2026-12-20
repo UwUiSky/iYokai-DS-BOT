@@ -120,3 +120,24 @@ async def test_un_file_troppo_grande_si_rifiuta_dalla_lunghezza_dichiarata():
         assert (r.status, await r.text()) == (413, "pw_err_file_troppo_grande")
     finally:
         await client.close()
+
+
+async def test_il_413_di_aiohttp_resta_come_causa(monkeypatch):
+    """B904: il «troppo grande» del lettore di aiohttp diventa il nostro errore con la causa vera attaccata (log leggibili)."""
+    from types import SimpleNamespace
+
+    class _LettoreCheSupera:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def __aiter__(self):
+            return self
+
+        async def __anext__(self):
+            raise web.HTTPRequestEntityTooLarge(max_size=1, actual_size=2)
+
+    monkeypatch.setattr(imm, "MultipartReader", _LettoreCheSupera)
+    with pytest.raises(imm.CaricamentoRifiutato) as e:
+        await imm.leggi_caricamento(SimpleNamespace(content_length=10, headers={}, content=None))
+    assert isinstance(e.value.__cause__, web.HTTPRequestEntityTooLarge)
+

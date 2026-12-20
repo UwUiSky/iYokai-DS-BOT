@@ -518,8 +518,8 @@ def _tipo_caso_extra(scelta: str) -> str:
 
 async def _registra_caso_extra(message: discord.Message, scelta: str, durata_secondi: int) -> None:
     """SIC-041: l'azione in più sul phishing entra tra i casi di moderazione e nel log, con il motivo (massimo 512)."""
-    from cogs.moderation._shared import post_to_mod_log
-    from core.repositories.moderation_repo import moderation_repo
+    from cogs.moderation._shared import post_to_mod_log  # noqa: F811 - letto alla chiamata: i test sostituiscono il modulo
+    from core.repositories.moderation_repo import moderation_repo  # noqa: F811 - letto alla chiamata: i test sostituiscono il modulo
 
     motivo = motivo_extra("Sanzione scelta dal server per il filtro phishing.")
     try:

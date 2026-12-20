@@ -139,26 +139,29 @@ async def scrivi_ripiego(riga, blocchi, lunghezza: int | None, ambiente=None) ->
     if lunghezza != riga["byte"]:
         return "peso"
     percorso = percorso_ripiego(riga["torneo_id"], riga["match_id"], riga["user_id"], riga["numero"], ambiente)
-    percorso.parent.mkdir(parents=True, exist_ok=True)
+    await asyncio.to_thread(percorso.parent.mkdir, parents=True, exist_ok=True)
     temporaneo = percorso.with_suffix(f".{secrets.token_hex(4)}.tmp")
     h, letti = hashlib.sha256(), 0
     try:
-        with open(temporaneo, "wb") as f:
+        f = await asyncio.to_thread(open, temporaneo, "wb")
+        try:
             async for blocco in blocchi:
                 letti += len(blocco)
                 if letti > riga["byte"]:
                     return "peso"
                 h.update(blocco)
                 await asyncio.to_thread(f.write, blocco)
+        finally:
+            await asyncio.to_thread(f.close)
         if letti != riga["byte"]:
             return "peso"
         if h.hexdigest() != riga["sha256"]:
             return "impronta"
-        os.replace(temporaneo, percorso)
+        await asyncio.to_thread(os.replace, temporaneo, percorso)
         await repo.segna_oggetto(riga["match_id"], riga["user_id"], riga["numero"], "caricato", h.hexdigest())
         return "ok"
     finally:
-        temporaneo.unlink(missing_ok=True)
+        await asyncio.to_thread(temporaneo.unlink, missing_ok=True)
 
 
 # ---------------------------------------------------------------- URL firmati per il giocatore

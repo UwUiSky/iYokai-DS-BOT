@@ -44,7 +44,7 @@ MAX_CONTENT_LENGTH = 2000
 
 # Messaggi in attesa per canale: oltre questo numero i nuovi si scartano (si logga).
 MAX_CODA_PER_CANALE = 200
-PAUSA_RATE_LIMIT = 0.25
+PAUSA_MINIMA = 0.001  # pavimento dell'attesa calcolata: mai un giro a vuoto con sleep(0)
 
 # Un webhook di Discord rifiuta un content completamente vuoto (per
 # esempio un messaggio composto solo da un embed non testuale che qui
@@ -145,8 +145,8 @@ class BackupMirrorDispatcher:
         coda = self._code[canale]
         try:
             while coda:
-                while not self._rate_limiter.allow(canale, time.monotonic()):
-                    await asyncio.sleep(PAUSA_RATE_LIMIT)
+                while not self._rate_limiter.allow(canale, time.monotonic()):  # noqa: ASYNC110 - si dorme fino al posto libero
+                    await asyncio.sleep(max(self._rate_limiter.attesa(canale, time.monotonic()), PAUSA_MINIMA))
                 voce = coda.popleft()
                 try:
                     # L'URL si rilegge a ogni invio: se la coppia è stata scollegata

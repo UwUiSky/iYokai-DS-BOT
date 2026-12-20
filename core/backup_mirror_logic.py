@@ -70,3 +70,10 @@ class MirrorRateLimiter:
 
         finestra.append(now)
         return True
+
+    def attesa(self, channel_id: int, now: float) -> float:
+        """Secondi che mancano al prossimo posto libero nel canale (0 se c'è già). Non registra niente."""
+        finestra = self._finestre.get(channel_id)
+        if not finestra or len(finestra) < self._max_messages:
+            return 0.0
+        return max(0.0, finestra[-self._max_messages] + self._window_seconds - now)

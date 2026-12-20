@@ -85,7 +85,9 @@ async def leggi_caricamento(request: web.Request, testi: tuple[str, ...] = ()) -
                 testo = await _leggi_parte(parte, MAX_CAMPO_TESTO * 4)
                 campi[parte.name] = testo.decode("utf-8", "replace")[:MAX_CAMPO_TESTO]
     except (CaricamentoRifiutato, web.HTTPRequestEntityTooLarge) as errore:
-        raise _troppo_grande() if isinstance(errore, web.HTTPRequestEntityTooLarge) else errore
+        if isinstance(errore, web.HTTPRequestEntityTooLarge):
+            raise _troppo_grande() from errore
+        raise
     except (ValueError, AssertionError, KeyError, AttributeError) as errore:
         raise _non_valido() from errore
     return campi

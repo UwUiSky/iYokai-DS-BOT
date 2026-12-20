@@ -19,6 +19,7 @@ from core.iyokai_ac_logic import MODULO_REGISTRAZIONE, ErroreAC
 from core.oauth_crypto import generate_key
 from core.repositories.tornei_repo import TorneiRepository
 from core.repositories.tornei_sessioni_repo import SessioniRepository
+from tests.support.spia_thread import spia_to_thread
 from tests.test_ac_registrazioni import A, B, G, ORG, BotFinto
 
 
@@ -255,3 +256,23 @@ async def test_i_file_di_un_torneo_sparito_con_i_dati_del_server_si_cancellano(m
     assert vivo.exists() and not orfano.exists() and not orfano.parent.exists()
     await mondo._pool.execute("DELETE FROM tornei WHERE id = $1", t["id"])   # il torneo sparisce: la sessione va via con CASCADE
     assert await V.pulisci_orfani() == 1 and not vivo.exists()
+
+
+async def test_scrittura_del_pezzo_e_pulizia_toccano_il_disco_solo_in_un_thread(mondo, monkeypatch):
+    """#150: file e cartelle (anche molte) si aprono, spostano e scorrono fuori dal ciclo degli eventi."""
+    t = await _torneo(mondo)
+    p = Pezzi(await V.avvia(A, {"torneo": t["id"]}))
+    contenuto = b"pezzo"
+    await V.registra_pezzo(A, p.prossimo(contenuto))
+    dove = await V.destinazione(A, {"sessione": p.id, "numero": 0})
+    sessione, pezzo = await V.pezzo_del_token(dove["url"].rsplit("/", 1)[1], "put")
+    nomi = spia_to_thread(monkeypatch)
+    assert await V.scrivi_pezzo(sessione, pezzo, _blocchi(contenuto), len(contenuto)) == "ok"
+    assert {"mkdir", "open", "write", "close", "replace", "unlink"} <= set(nomi)
+    orfano = V.percorso_pezzo(t["id"] + 900, A, 0)
+    orfano.parent.mkdir(parents=True, exist_ok=True)
+    orfano.write_bytes(b"y")
+    nomi.clear()
+    assert await V.pulisci_orfani() == 1
+    assert not orfano.exists() and V.percorso_pezzo(t["id"], A, 0).read_bytes() == contenuto
+    assert {"_cartelle_sessioni", "_svuota_cartella", "_togli_se_vuote"} <= set(nomi)

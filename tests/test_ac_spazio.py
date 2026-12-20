@@ -24,6 +24,7 @@ from core.oauth_crypto import generate_key
 from core import tornei_punteggi_servizio as T
 from core.repositories.tornei_repo import TorneiRepository
 from tests.test_ac_registrazioni import A, B, ESTRANEO, G, ORG, BotFinto, _match
+from tests.support.spia_thread import spia_to_thread
 
 CHIAVE, SEGRETO = "AKIATESTTESTTEST", "segretissimo-di-prova-0123456789"
 HOST, BUCKET = "s3.esempio.org", "registrazioni"
@@ -390,6 +391,18 @@ async def test_ripiego_rifiuta_peso_e_contenuto_sbagliati(repo, s3, tmp_path):
     assert list(tmp_path.rglob("*")) == [p for p in tmp_path.rglob("*") if p.is_dir()]  # nessun file resta
     with pytest.raises(ErroreAC):
         await R.registra_caricamento(A, {"match": m["id"], "numero": 0, "sha256": h(b"vero")})
+
+
+async def test_il_ripiego_tocca_il_disco_solo_in_un_thread(repo, s3, tmp_path, monkeypatch):
+    """#150: aprire, chiudere, spostare e cancellare il file non fermano il ciclo degli eventi (disco lento = bot fermo)."""
+    amb = {"AC_RIPIEGO_MB": "5", "AC_RIPIEGO_DIR": str(tmp_path)}
+    t, m = await _richiesta(repo, [b"vero"])
+    await SV.destinazioni(A, _chiedi(m, [b"vero"]), ambiente=amb)
+    riga = await repo.oggetto(m["id"], A, 0)
+    nomi = spia_to_thread(monkeypatch)
+    assert await SV.scrivi_ripiego(riga, _blocchi(b"vero"), 4, amb) == "ok"
+    assert {"mkdir", "open", "write", "close", "replace", "unlink"} <= set(nomi)
+    assert SV.percorso_ripiego(t["id"], m["id"], A, 0, amb).read_bytes() == b"vero"
 
 
 def test_token_del_ripiego(monkeypatch):

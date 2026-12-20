@@ -12,6 +12,7 @@ Dipende da: core/clip_connettori.py, core/safe_http.py
 
 from __future__ import annotations
 
+import asyncio
 import json as _json
 from urllib.parse import urlsplit
 
@@ -70,7 +71,7 @@ async def http_reale(metodo: str, url: str, intestazioni: dict | None = None, js
         async with aiohttp.ClientSession(
             connector=aiohttp.TCPConnector(resolver=resolver), timeout=aiohttp.ClientTimeout(total=TEMPO_TOTALE, sock_connect=15),
         ) as sessione:
-            file = open(corpo, "rb") if corpo else None  # noqa: SIM115 - chiuso nel finally
+            file = await asyncio.to_thread(open, corpo, "rb") if corpo else None  # chiuso nel finally; aiohttp lo legge in un thread
             try:
                 async with sessione.request(
                     metodo, url, headers=intestazioni or {}, json=json, data=file if file is not None else dati, allow_redirects=False,
@@ -83,7 +84,7 @@ async def http_reale(metodo: str, url: str, intestazioni: dict | None = None, js
                     return Risposta(risposta.status, contenuto if isinstance(contenuto, dict) else {}, dict(risposta.headers))
             finally:
                 if file is not None:
-                    file.close()
+                    await asyncio.to_thread(file.close)
     except (aiohttp.ClientError, OSError, TimeoutError):
         raise ErroreConnettore("rete_non_raggiungibile") from None
     finally:
