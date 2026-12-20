@@ -2619,3 +2619,23 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
 - Data e impronta per W4 si ricavano dal file; `AC_ELENCO_ULTIMO` resta solo come ripiego se il file non c'è o non passa i controlli.
 - Il nonce porta l'impronta dell'elenco servito: il Desktop manda `ELENCO` al servizio solo se è diversa da quella già data. Un rifiuto
   del servizio non ferma il torneo (lo dice il rapporto).
+
+## D213 — Pronti al quantistico: firme ibride quando le librerie le offrono; i «512» solo dove servono davvero (#150), 20/12/2026, scelta dell'orchestratore
+- **Dati a riposo (già a prova di quantistico):** AES-256-GCM (token OAuth, pezzi delle sessioni dei tornei) e HMAC/SHA-256
+  (token, CSRF, webhook) reggono anche contro un computer quantistico (Grover dimezza: 256 → 128 bit effettivi, bastano). Non si
+  tocca nulla qui.
+- **I «512» si valutano, non si applicano a tappeto:**
+  - AES: **non esiste AES-512**. Il massimo è AES-256, che già basta. Nessun cambio possibile né utile.
+  - SHA/HMAC: SHA-512 è facile e gratis SOLO nei token e negli HMAC interni del bot (nessun hardware di mezzo). Nell'AC no:
+    la quote del TPM e la verifica CNG sono legate a SHA-256 e **molti TPM non fanno SHA-384/512** → si romperebbe la compatibilità.
+  - Curve ECDSA (P-256 → P-521): alzano la sicurezza classica ma danno **zero** vantaggio quantistico (Shor rompe P-521 come P-256);
+    in più **i TPM in commercio spesso non supportano P-521** (al più P-384) → rischio di incompatibilità hardware. Non conviene.
+- **La vera mossa quantistica** è aggiungere una firma post-quantistica (ML-DSA, FIPS 204) ACCANTO a quella attuale (ibrida
+  ECDSA + ML-DSA), con un periodo in cui valgono entrambe, nei quattro punti che firmano: messaggio del torneo, elenco firmato,
+  rapporto AC, manifesto dei rilasci. Si fa **quando** le librerie di `cryptography` (Python) e CNG (Windows) la offrono stabile; su
+  Windows 11 recente ML-DSA/ML-KEM dovrebbero già esserci (da confermare sul PC vero). I TPM post-quantistici non esistono ancora:
+  la parte TPM aspetterà i chip nuovi (limite di tutta l'industria).
+- **TLS:** non dipende dal nostro codice ma dal server e dalle librerie davanti al pannello (OpenSSL ≥ 3.5, proxy): ML-KEM ibrido si
+  attiva lì al deploy.
+- **Decisione operativa:** per ora si adotta SHA-512 solo negli HMAC/token interni del bot (gratis), si lascia AES-256, NON si
+  alzano le curve ECDSA (compatibilità TPM), e si tiene pronto il percorso ibrido ML-DSA. Da rivedere quando le librerie maturano.
