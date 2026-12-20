@@ -419,7 +419,8 @@ async def test_la_aik_si_attiva_solo_con_il_tpm_giusto_e_una_volta(repo):  # noq
     with pytest.raises(ErroreAC):
         await B.attiva_aik(11, {"torneo": t["id"], "segreto": segreto.hex()})    # monouso
     legata = await AT.legame(t["id"], 11, PC.chiave, repo._pool)
-    assert legata == TT.LEGAME and TT.valuta(TT.rapporto(), legame=legata).quote == "valida"
+    assert (legata.aik_nome, legata.ek_sha256, legata.chiave) == (TT.LEGAME.aik_nome, TT.LEGAME.ek_sha256, PC.chiave)
+    assert TT.valuta(TT.rapporto(), legame=legata).quote == "valida"
     riga = dict(await repo._pool.fetchrow("SELECT * FROM ac_tpm_attivazioni WHERE user_id = 11"))
     assert riga["segreto_sha256"] is None and segreto.hex() not in repr(riga)    # del segreto resta solo l'impronta, poi niente
     assert await AT.legame(t["id"], 11, "f" * 128, repo._pool) is None          # un'altra chiave del torneo: un'altra sessione

@@ -19,7 +19,7 @@ PUL = ct.sorgente("servizio/pulizia.c")
 
 def test_il_rapporto_si_scrive_prima_di_togliere_i_file_e_si_firma_dopo():
     corpo = PUL[PUL.index("BOOL IyacPuliziaComando("):]
-    ordine = ["IyacRapportoCostruisci(", "IyacAvvioImposta(FALSE)", "IyacDriverFerma(", "IyacPulServizio(IYAC_DRIVER_SERVICE_NAME",
+    ordine = ["IyacRapportoCostruisci(", "IyacAvvioImposta(FALSE, NULL, 0, 0)", "IyacDriverFerma(", "IyacPulServizio(IYAC_DRIVER_SERVICE_NAME",
               "IyacPulInstallati(", "IyacPulDischi(", "IyacAvvioPulisciRegistro()", "IyacFirmaCancellaVecchia()",
               "IyacPulServizio(IYAC_SERVICE_NAME", "IyacFirmaFirma(", "IyacFirmaChiudi(&c->firma)", "c->endRequested = TRUE"]
     posizioni = [corpo.index(x) for x in ordine]

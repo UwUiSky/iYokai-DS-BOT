@@ -157,6 +157,8 @@ async def test_l_avviso_va_anche_al_canale_dello_staff_del_torneo(ac, storico, m
     m = await _pronto_ac(ac)
     rapp = _pulito()
     rapp["segnali"] = ["tentativi_sul_processo_ac", "test_signing_attivo"]
+    rapp["sonde_accese"] = True                        # il PC è nel torneo come si deve (D210): nessun avviso sullo stato
+    rapp.setdefault("copertura", {})["torneo_aperto"] = True
     await _post(ac, "/api/ac/rapporto", await firmato(m["id"], rapp, utente=ME))
     assert len(arrivati) == 1 and arrivati[0][:2] == (ac.t["id"], 777) and "60/100" in arrivati[0][3] and str(ME) in arrivati[0][2]
 

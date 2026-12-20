@@ -9,6 +9,7 @@ import hashlib
 from types import SimpleNamespace
 
 import pytest
+from pathlib import Path
 
 from desktop.iyokai_desktop.ac_avvio import ErroreAc
 from desktop.iyokai_desktop.tornei import Tornei, flusso_valido, torneo_valido
@@ -33,18 +34,18 @@ class AcFinto:
     def stato(self):
         return {"copertura": self.copertura}
 
-    def _forzato(self):
+    def _forzato(self, *_, **__):
         self.chiamate.append("forzato")
         if self.errore_forzato:
             raise ErroreAc(self.errore_forzato)
 
-    def riavvio_tra_5_minuti(self):
+    def riavvio_tra_5_minuti(self, *_, **__):
         self.chiamate.append("attesa")
 
     def avviso(self):
         return {"azioni": self.azioni, "scade_tra_s": 300}
 
-    def rimanda_riavvio(self):
+    def rimanda_riavvio(self, *_, **__):
         self.chiamate.append("rimanda")
         return {"riavvio": "ok"}
 
@@ -58,7 +59,7 @@ class AcFinto:
         if self.errore_sessione:
             raise ErroreAc(self.errore_sessione)
 
-    def riavvio_ora(self):
+    def riavvio_ora(self, *_, **__):
         self.chiamate.append("ora")
 
 
@@ -361,23 +362,49 @@ def _zip(percorso, voci):
     return {nome: hashlib.sha256(dati.encode()).hexdigest() for nome, dati in voci.items()}
 
 
-def test_installa_estrae_controlla_ogni_file_e_lancia_powershell_di_system32(tmp_path):
+DESKTOP_EXE = r"C:\Program Files\iYokai\iYokai.exe"
+
+
+@pytest.fixture
+def _programmi(monkeypatch):
+    monkeypatch.setenv("ProgramFiles", r"C:\Program Files")
+
+
+def test_installa_estrae_controlla_ogni_file_e_lancia_powershell_di_system32(tmp_path, _programmi):
     from desktop.iyokai_desktop.tornei_pacchetto import installa
 
     contenuto = _zip(tmp_path / "iyac-ac.zip", {"installa.ps1": "x", "iyac.sys": "y", "dati/a.txt": "z"})
     chiamate = []
     ps = r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
-    installa(tmp_path / "iyac-ac.zip", contenuto, r"C:\Programmi\iYokai.exe", lancia=lambda cmd, **kw: chiamate.append((cmd, kw)) or SimpleNamespace(returncode=0), powershell=ps)
+    installa(tmp_path / "iyac-ac.zip", contenuto, DESKTOP_EXE, lancia=lambda cmd, **kw: chiamate.append((cmd, kw)) or SimpleNamespace(returncode=0), powershell=ps)
     cmd = chiamate[0][0]
     cartella = tmp_path / "installa"
     assert cmd[0] == ps and cmd[cmd.index("-File") + 1] == str(cartella / "installa.ps1")
-    assert cmd[cmd.index("-Sorgente") + 1] == str(cartella) and cmd[cmd.index("-DesktopExe") + 1] == r"C:\Programmi\iYokai.exe"
+    assert cmd[cmd.index("-Sorgente") + 1] == str(cartella) and cmd[cmd.index("-DesktopExe") + 1] == DESKTOP_EXE
     assert (cartella / "dati" / "a.txt").read_text() == "z" and chiamate[0][1].get("shell") is None
     with pytest.raises(ErroreAc):  # lo script esce con errore
-        installa(tmp_path / "iyac-ac.zip", contenuto, "x.exe", lancia=lambda cmd, **kw: SimpleNamespace(returncode=1), powershell=ps)
+        installa(tmp_path / "iyac-ac.zip", contenuto, DESKTOP_EXE, lancia=lambda cmd, **kw: SimpleNamespace(returncode=1), powershell=ps)
 
 
-def test_installa_non_lancia_niente_se_un_file_non_e_quello_del_manifesto_firmato(tmp_path):
+@pytest.mark.parametrize("exe", [r"C:\Python311\python.exe", r"C:\Program Files\iYokai\python.exe", r"C:\Users\a\iYokai\iYokai.exe",
+                                 r"C:\Program Files\iYokai\..\iYokai\iYokai.exe", r"C:\Program Files\iYokaiX\iYokai.exe", "", None])
+def test_sc4_6_solo_iyokai_exe_installato_entra_come_desktop_del_servizio(tmp_path, exe, monkeypatch, _programmi):
+    from desktop.iyokai_desktop import tornei_pacchetto as P
+
+    def mai(*a, **k):
+        pytest.fail("non deve partire")
+
+    contenuto = _zip(tmp_path / "a.zip", {"installa.ps1": "x", "iyac.sys": "y"})
+    monkeypatch.setattr(P.sys, "executable", r"C:\Python311\python.exe")   # Desktop lanciato dai sorgenti
+    with pytest.raises(ErroreAc) as e:
+        P.installa(tmp_path / "a.zip", contenuto, exe, lancia=mai, powershell="ps")
+    assert e.value.codice == "desktop_non_installato" and not (tmp_path / "installa").exists()
+    assert P.desktop_installato(r"c:\program files\IYOKAI\iyokai.EXE") == r"c:\program files\IYOKAI\iyokai.EXE"
+    ps1 = (Path(__file__).resolve().parents[1] / "ac_driver" / "strumenti" / "installa.ps1").read_text(encoding="utf-8")
+    assert "Join-Path (Join-Path $env:ProgramFiles 'iYokai') 'iYokai.exe'" in ps1 and "OrdinalIgnoreCase" in ps1
+
+
+def test_installa_non_lancia_niente_se_un_file_non_e_quello_del_manifesto_firmato(tmp_path, _programmi):
     from desktop.iyokai_desktop.tornei_pacchetto import installa
 
     def mai(*a, **k):
@@ -391,14 +418,14 @@ def test_installa_non_lancia_niente_se_un_file_non_e_quello_del_manifesto_firmat
     )
     for atteso in casi:
         with pytest.raises(ErroreAc):
-            installa(tmp_path / "a.zip", atteso, "x.exe", lancia=mai, powershell="ps")
+            installa(tmp_path / "a.zip", atteso, DESKTOP_EXE, lancia=mai, powershell="ps")
     _zip(tmp_path / "b.zip", {"../fuori.txt": "x", "installa.ps1": "y"})
     with pytest.raises(ErroreAc):
-        installa(tmp_path / "b.zip", {"../fuori.txt": hashlib.sha256(b"x").hexdigest(), "installa.ps1": hashlib.sha256(b"y").hexdigest()}, "x.exe", lancia=mai, powershell="ps")
+        installa(tmp_path / "b.zip", {"../fuori.txt": hashlib.sha256(b"x").hexdigest(), "installa.ps1": hashlib.sha256(b"y").hexdigest()}, DESKTOP_EXE, lancia=mai, powershell="ps")
     assert not (tmp_path / "fuori.txt").exists()
     (tmp_path / "c.zip").write_bytes(b"non e uno zip")
     with pytest.raises(ErroreAc):
-        installa(tmp_path / "c.zip", contenuto, "x.exe", lancia=mai, powershell="ps")
+        installa(tmp_path / "c.zip", contenuto, DESKTOP_EXE, lancia=mai, powershell="ps")
 
 
 def test_il_pacchetto_non_passa_mai_dal_temp_dell_utente_e_la_cartella_si_toglie(amb, tmp_path, monkeypatch):  # noqa: F811

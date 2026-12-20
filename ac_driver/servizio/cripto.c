@@ -73,6 +73,11 @@ BOOL IyacFirmaNuova(IYAC_FIRMA *f)
         }
         st = NCryptCreatePersistedKey(f->provider, &f->key, NCRYPT_ECDSA_P256_ALGORITHM, NULL, 0, 0);
         if (st == ERROR_SUCCESS) {
+            /* W1: mai esportabile (0 è anche il valore di partenza: lo si scrive perché nessuno lo cambi). */
+            DWORD politica = 0;
+            st = NCryptSetProperty(f->key, NCRYPT_EXPORT_POLICY_PROPERTY, (PBYTE)&politica, sizeof(politica), 0);
+        }
+        if (st == ERROR_SUCCESS) {
             st = NCryptFinalizeKey(f->key, NCRYPT_SILENT_FLAG);
         }
         if (st == ERROR_SUCCESS && IyacFirmaEsportaPubblica(f)) {

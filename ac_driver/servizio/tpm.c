@@ -12,9 +12,13 @@
  *   comando ATTIVA la apre nel TPM (ActivateCredential: NCryptSetProperty della proprietà di attivazione sulla AIK, poi
  *   NCryptGetProperty del segreto). Solo il TPM con quell'EK, e solo per quella AIK, rende il segreto: così il server sa che
  *   la AIK è del TPM. Non tocca owner, autorizzazioni, policy né NV;
- * - la quote firmata dei PCR 0-7 con il nonce del rapporto (dichiarazione di piattaforma di NCryptCreateClaim).
+ * - la quote firmata dei PCR 0-7 (dichiarazione di piattaforma di NCryptCreateClaim) su H(nonce || H(corpo)): il nonce del
+ *   rapporto e lo SHA-256 del testo del rapporto prima della sezione `tpm` (W1), così la quote vale solo per questo rapporto;
+ * - la chiave del torneo nel TPM certificata dalla AIK della sessione (NCryptCreateClaim AUTHORITY_AND_SUBJECT, cioè
+ *   TPM2_Certify, con il nonce del rapporto): `chiave_attestata`. Il server la dice «attestata» solo con la catena intera
+ *   (EK verificato, AIK attivata, quote legata al corpo, chiave certificata); il segreto della build dice solo QUALE build.
  * Il server verifica firma della AIK attivata, nonce, PCR e catena dell'EK (core/ac_tpm_logic.py). Sezione `tpm` del rapporto.
- * Funzioni coperte: SPEC D.18, D187, D205.
+ * Funzioni coperte: SPEC D.18, D187, D205, D210 (W1).
  */
 #include "iyac_servizio.h"
 #include <tbs.h>
@@ -39,6 +43,12 @@
 #ifndef NCRYPTBUFFER_TPM_PLATFORM_CLAIM_NONCE
 #define NCRYPTBUFFER_TPM_PLATFORM_CLAIM_NONCE 81
 #endif
+#ifndef NCRYPT_CLAIM_AUTHORITY_AND_SUBJECT
+#define NCRYPT_CLAIM_AUTHORITY_AND_SUBJECT 0x00000003
+#endif
+#ifndef NCRYPTBUFFER_CLAIM_KEYATTESTATION_NONCE
+#define NCRYPTBUFFER_CLAIM_KEYATTESTATION_NONCE 49
+#endif
 
 /* Passi che possono fallire (campo `errore`): 0 nessuno. */
 #define IYAC_TPM_ERR_PROVIDER  1u
@@ -46,6 +56,7 @@
 #define IYAC_TPM_ERR_LEGAME    3u
 #define IYAC_TPM_ERR_QUOTE     4u
 #define IYAC_TPM_ERR_NONCE     5u
+#define IYAC_TPM_ERR_CHIAVE    6u   /* chiave del torneo non certificata dalla AIK (o non nel TPM) */
 
 /* TBS_CONTEXT_PARAMS2: versione 2 con includeTpm20 (bit 2) e includeTpm12 (bit 1). */
 typedef struct _IYAC_TBS_PARAMS2 {
@@ -192,23 +203,16 @@ static int IyacTpmCifra(char c)
     return -1;
 }
 
-/* Quote dei PCR 0-7 con il nonce del rapporto: la dichiarazione di piattaforma (HeapFree), o NULL con `passo`/`stato`. */
-static BYTE *IyacTpmQuote(const char *nonceHex, DWORD *len, DWORD *passo, SECURITY_STATUS *stato)
+/* Quote dei PCR 0-7 su `qualifica` (32 byte): la dichiarazione di piattaforma (HeapFree), o NULL con `passo`/`stato`. */
+static BYTE *IyacTpmQuote(const BYTE qualifica[32], DWORD *len, DWORD *passo, SECURITY_STATUS *stato)
 {
     BYTE nonce[32], *dati = NULL;
-    DWORD maschera = IYAC_TPM_PCR_MASCHERA, size = 0, i;
+    DWORD maschera = IYAC_TPM_PCR_MASCHERA, size = 0;
     NCryptBuffer buffer[2];
     NCryptBufferDesc desc;
 
     *len = 0;
-    for (i = 0; i < 32; i++) {
-        int alto = IyacTpmCifra(nonceHex[2 * i]), basso = IyacTpmCifra(nonceHex[2 * i + 1]);
-        if (alto < 0 || basso < 0) {
-            *passo = IYAC_TPM_ERR_NONCE;
-            return NULL;
-        }
-        nonce[i] = (BYTE)(alto * 16 + basso);
-    }
+    CopyMemory(nonce, qualifica, sizeof(nonce));
     buffer[0].cbBuffer = sizeof(maschera);
     buffer[0].BufferType = NCRYPTBUFFER_TPM_PLATFORM_CLAIM_PCR_MASK;
     buffer[0].pvBuffer = &maschera;
@@ -230,6 +234,39 @@ static BYTE *IyacTpmQuote(const char *nonceHex, DWORD *len, DWORD *passo, SECURI
         return NULL;
     }
     *passo = 0;
+    return dati;
+}
+
+/*
+ * W1: la chiave del torneo (nel TPM, non esportabile) certificata dalla AIK della sessione con il nonce del rapporto
+ * (TPM2_Certify). La dichiarazione (HeapFree) o NULL. Si tiene il lock.
+ */
+static BYTE *IyacTpmChiaveCertifica(NCRYPT_KEY_HANDLE chiave, const BYTE nonceRapporto[32], DWORD *len)
+{
+    BYTE nonce[32], *dati = NULL;
+    DWORD size = 0;
+    NCryptBuffer buffer[1];
+    NCryptBufferDesc desc;
+    SECURITY_STATUS st;
+
+    *len = 0;
+    CopyMemory(nonce, nonceRapporto, sizeof(nonce));
+    buffer[0].cbBuffer = sizeof(nonce);
+    buffer[0].BufferType = NCRYPTBUFFER_CLAIM_KEYATTESTATION_NONCE;
+    buffer[0].pvBuffer = nonce;
+    desc.ulVersion = NCRYPTBUFFER_VERSION;
+    desc.cBuffers = 1;
+    desc.pBuffers = buffer;
+    st = NCryptCreateClaim(chiave, g_aik, NCRYPT_CLAIM_AUTHORITY_AND_SUBJECT, &desc, NULL, 0, &size, 0);
+    if (st != ERROR_SUCCESS || size == 0 || size > IYAC_TPM_BLOB_MAX) return NULL;
+    dati = (BYTE *)HeapAlloc(GetProcessHeap(), 0, size);
+    if (dati == NULL) return NULL;
+    st = NCryptCreateClaim(chiave, g_aik, NCRYPT_CLAIM_AUTHORITY_AND_SUBJECT, &desc, dati, size, len, 0);
+    if (st != ERROR_SUCCESS || *len > size || !IyacTpmChiaveAttestataValida(dati, *len)) {
+        HeapFree(GetProcessHeap(), 0, dati);
+        *len = 0;
+        return NULL;
+    }
     return dati;
 }
 
@@ -269,17 +306,28 @@ static void IyacTpmEventi(IYAC_JSON *j, TBS_HCONTEXT ctx)
     if (eventi != NULL) HeapFree(GetProcessHeap(), 0, eventi);
 }
 
-void IyacTpmScrivi(IYAC_JSON *j, const char *nonceHex)
+void IyacTpmScrivi(IYAC_JSON *j, const char *nonceHex, const BYTE *corpo, const IYAC_FIRMA *firma)
 {
     TBS_HCONTEXT ctx = IyacTpmContesto();
     IYAC_TPM_INFO info = {0};
     IYAC_TPM_PROP prop;
-    BOOL haInfo = FALSE, haProp = FALSE;
-    BYTE *ek = NULL, *cert = NULL, *legame = NULL, *quote = NULL;
-    DWORD nEk = 0, nCert = 0, nLegame = 0, nQuote = 0, passo = 0;
+    BOOL haInfo = FALSE, haProp = FALSE, haQualifica = FALSE;
+    BYTE *ek = NULL, *cert = NULL, *legame = NULL, *quote = NULL, *chiave = NULL;
+    DWORD nEk = 0, nCert = 0, nLegame = 0, nQuote = 0, nChiave = 0, passo = 0;
     SECURITY_STATUS stato = ERROR_SUCCESS;
+    BYTE dati[IYAC_TPM_QUALIFICA_BYTE], qualifica[32], vuoto[32];
 
     ZeroMemory(&prop, sizeof(prop));
+    ZeroMemory(qualifica, sizeof(qualifica));
+    ZeroMemory(vuoto, sizeof(vuoto));
+    /* W1: H(nonce || H(corpo)); senza corpo (rapporto troppo grande) il nonce da solo, come prima: il server non la lega al corpo. */
+    if (IyacTpmQualificaDati(nonceHex, corpo != NULL ? corpo : vuoto, dati)) {
+        if (corpo != NULL) haQualifica = IyacSha256(dati, sizeof(dati), qualifica);
+        else {
+            CopyMemory(qualifica, dati, 32);
+            haQualifica = TRUE;
+        }
+    }
     if (ctx != NULL) {
         haInfo = IyacTpmInfo(&info);
         haProp = IyacTpmProprietaLeggi(ctx, &prop);
@@ -293,7 +341,12 @@ void IyacTpmScrivi(IYAC_JSON *j, const char *nonceHex)
         if (stato == ERROR_SUCCESS) {
             legame = IyacTpmPcp(g_aik, NCRYPT_PCP_TPM12_IDBINDING_PROPERTY, &nLegame);
             if (legame == NULL) passo = IYAC_TPM_ERR_LEGAME;
-            else quote = IyacTpmQuote(nonceHex, &nQuote, &passo, &stato);
+            else if (!haQualifica) passo = IYAC_TPM_ERR_NONCE;
+            else quote = IyacTpmQuote(qualifica, &nQuote, &passo, &stato);
+            if (quote != NULL && firma != NULL && firma->ready && firma->tpm) {
+                chiave = IyacTpmChiaveCertifica(firma->key, dati, &nChiave);   /* dati[0..31]: il nonce del rapporto */
+                if (chiave == NULL) passo = IYAC_TPM_ERR_CHIAVE;
+            }
         }
         ReleaseSRWLockExclusive(&g_tpmLock);
     }
@@ -310,6 +363,7 @@ void IyacTpmScrivi(IYAC_JSON *j, const char *nonceHex)
     IyacTpmBlob(j, "ek_certificato", cert, nCert);
     IyacTpmBlob(j, "aik", legame, nLegame);
     IyacTpmBlob(j, "dichiarazione", quote, nQuote);
+    IyacTpmBlob(j, "chiave_attestata", chiave, nChiave);
     IyacJsonKey(j, "errore"); IyacJsonUInt(j, ctx != NULL ? passo : 0u);
     IyacJsonKey(j, "stato"); IyacJsonUInt(j, (DWORD)stato);
     if (ctx != NULL) {
@@ -324,6 +378,8 @@ void IyacTpmScrivi(IYAC_JSON *j, const char *nonceHex)
     if (cert != NULL) HeapFree(GetProcessHeap(), 0, cert);
     if (legame != NULL) HeapFree(GetProcessHeap(), 0, legame);
     if (quote != NULL) HeapFree(GetProcessHeap(), 0, quote);
+    if (chiave != NULL) HeapFree(GetProcessHeap(), 0, chiave);
+    SecureZeroMemory(dati, sizeof(dati));
     if (ctx != NULL) Tbsip_Context_Close(ctx);
 }
 

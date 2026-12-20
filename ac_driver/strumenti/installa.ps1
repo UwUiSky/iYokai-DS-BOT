@@ -10,7 +10,7 @@
   Funzioni coperte: SPEC D.18, D165, D197.
 
   Uso (PowerShell da amministratore):
-    .\installa.ps1 -Sorgente C:\percorso\out\Release -DesktopExe "C:\Program Files\iYokai Desktop\iYokai.exe"
+    .\installa.ps1 -Sorgente C:\percorso\out\Release -DesktopExe "C:\Program Files\iYokai\iYokai.exe"
   Il driver deve essere firmato (o, solo nella VM di prova, test signing acceso): vedi docs/FIRMA_DRIVER.md.
 #>
 [CmdletBinding()]
@@ -32,7 +32,9 @@ foreach ($f in @($driver, $servizio)) {
     if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { throw "Manca il file: $f" }
 }
 $desktop = (Resolve-Path -LiteralPath $DesktopExe).ProviderPath
-if (-not $desktop.ToLowerInvariant().EndsWith('.exe')) { throw "DesktopExe deve essere un .exe" }
+# SC4-6: il client ammesso alla pipe è SOLO iYokai.exe installato (cartella degli amministratori), mai python.exe o altro.
+$atteso = Join-Path (Join-Path $env:ProgramFiles 'iYokai') 'iYokai.exe'
+if (-not [string]::Equals($desktop, $atteso, [System.StringComparison]::OrdinalIgnoreCase)) { throw "DesktopExe deve essere $atteso" }
 
 # Cartella con permessi stretti: scrivono solo SYSTEM e amministratori, gli utenti leggono.
 $destinazione = Join-Path $env:ProgramFiles 'iYokai AC'

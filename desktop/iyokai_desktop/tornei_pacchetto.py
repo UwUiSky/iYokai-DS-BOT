@@ -14,6 +14,8 @@ Dipende da: ac_avvio.py, aggiornamenti.py, servizio.py
 from __future__ import annotations
 
 import hashlib
+import ntpath
+import os
 import re
 import shutil
 import subprocess
@@ -132,15 +134,30 @@ def estrai(archivio: Path, cartella: Path, contenuto: dict) -> Path:
     return cartella
 
 
+def desktop_installato(exe: str | None, ambiente=None) -> str:
+    """
+    SC4-6: il programma che il servizio ammette sulla pipe è SOLO `iYokai.exe` sotto `%ProgramFiles%\\iYokai` (cartella scrivibile solo
+    dagli amministratori). Mai `python.exe` (Desktop lanciato dai sorgenti: ogni script di ogni utente passerebbe il controllo).
+    Torna il percorso normalizzato o `ErroreAc("desktop_non_installato")`.
+    """
+    programmi = (ambiente if ambiente is not None else os.environ).get("ProgramFiles") or ""
+    if not isinstance(exe, str) or not exe or "\x00" in exe or not programmi:
+        raise ErroreAc("desktop_non_installato")
+    atteso = ntpath.normcase(ntpath.join(ntpath.normpath(programmi), "iYokai", "iYokai.exe"))
+    if ".." in exe.replace("/", "\\").split("\\") or ntpath.normcase(ntpath.normpath(exe)) != atteso:
+        raise ErroreAc("desktop_non_installato")
+    return ntpath.normpath(exe)
+
+
 def installa(archivio: Path, contenuto: dict, desktop_exe: str | None = None, lancia=subprocess.run, powershell: str | None = None) -> None:
     """
     `archivio` è in una cartella sicura (`cartella_sicura.crea_cartella_di_lavoro`): lo zip si estrae lì accanto, ogni file si ricontrolla e poi
     parte `installa.ps1 -Sorgente <cartella> -DesktopExe <iYokai.exe>` con il `powershell.exe` di System32 (percorso assoluto). Niente shell.
-    Errore: `installazione_non_riuscita`.
+    Errori: `desktop_non_installato` (non è iYokai.exe installato, SC4-6), `installazione_non_riuscita`.
     """
+    exe = desktop_installato(desktop_exe or sys.executable)   # prima di estrarre: dai sorgenti non si installa niente
     cartella = estrai(archivio, archivio.parent / "installa", contenuto)
     script = cartella / "installa.ps1"
-    exe = desktop_exe or sys.executable
     try:
         r = lancia([powershell or cartella_sicura.percorso_powershell(), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(script),
                     "-Sorgente", str(cartella), "-DesktopExe", exe], stdin=subprocess.DEVNULL, capture_output=True, timeout=600, check=False, cwd=str(cartella))

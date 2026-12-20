@@ -220,7 +220,7 @@ def test_nessun_comando_distruttivo_sul_tpm():
 
 def test_agganci_e_progetto():
     rapporto = ct.sorgente("servizio/rapporto.c")
-    assert "IyacTpmScrivi(out, nonceHex);" in rapporto and "IyacHwidScrivi(out);" in rapporto
+    assert "IyacTpmScrivi(out, nonceHex, haCorpo ? corpo : NULL, firma);" in rapporto and "IyacHwidScrivi(out);" in rapporto
     assert "IyacTpmChiudi();" in ct.sorgente("servizio/sessione.c") and "IyacTpmChiudi();" in ct.sorgente("servizio/pulizia.c")
     # attivazione della AIK (D205): SESSIONE manda AIK ed EK, ATTIVA fa ActivateCredential solo sulla AIK della sessione
     assert "IyacTpmSessione(out);" in ct.sorgente("servizio/sessione.c")

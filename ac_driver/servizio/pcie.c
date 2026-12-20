@@ -24,19 +24,21 @@ typedef struct _IYAC_FUNZIONE {
     UCHAR config[IYAC_PCI_CONFIG_BYTES];
 } IYAC_FUNZIONE;
 
-static volatile LONG g_sondeAccese = 0;
+/* D210: a torneo aperto (firmato dal server) le sonde sono accese da sole, come il server le aspetta; spegnerle vuole
+ * l'autorizzazione del server (pipe.c). Fuori dal torneo restano sempre spente. */
+static volatile LONG g_sondeSpente = 0;
 
 BOOL IyacSondeImposta(BOOL accese)
 {
-    /* Si accendono solo a torneo aperto (D172); si spengono sempre. */
+    /* Si accendono solo a torneo aperto (D172). */
     if (accese && !IyacAvvioTorneoAperto()) return FALSE;
-    InterlockedExchange(&g_sondeAccese, accese ? 1 : 0);
+    InterlockedExchange(&g_sondeSpente, accese ? 0 : 1);
     return TRUE;
 }
 
 BOOL IyacSondeAccese(void)
 {
-    return g_sondeAccese != 0 && IyacAvvioTorneoAperto();
+    return g_sondeSpente == 0 && IyacAvvioTorneoAperto();
 }
 
 /* Elenco delle funzioni PCI dal driver (config di 256 byte inclusa). */
@@ -295,6 +297,8 @@ static void IyacSondaFunzione(IYAC_JSON *j, IYAC_DRIVER *d, const IYAC_FUNZIONE 
         if ((out.Flags & IYAC_PROBE_WRITE_DONE) && !(out.Flags & IYAC_PROBE_RESTORED)) {
             IyacAggiungiSegnale(segnali, n, max, "sonda_ripristino_fallito");
         }
+        /* Il driver non ha letto un BAR fuori dalle risorse che Windows ha dato a questo dispositivo: indirizzo falso o rubato. */
+        if (out.Flags & IYAC_PROBE_BAR_OUT_OF_RESOURCES) IyacAggiungiSegnale(segnali, n, max, "bar_fuori_risorse");
         if (out.Flags & IYAC_PROBE_BAR_DONE) {
             for (bar = 0; bar < IYAC_PCI_BAR_COUNT; bar++) {
                 const ULONG *p = &out.BarWords[bar * IYAC_PROBE_WORDS];

@@ -54,4 +54,4 @@ def test_la_pulizia_ferma_i_fili_input_e_dma_prima_del_driver():
     sorgente = _servizio("pulizia.c")
     corpo = sorgente[sorgente.index("BOOL IyacPuliziaComando"):]   # `corpo_funzione` si ferma al primo blocco annidato
     assert corpo.index("IyacSmmFerma()") < corpo.index("IyacInputFerma()") < corpo.index("IyacDmaFerma()") < corpo.index("IyacCampionatoreFerma()")
-    assert corpo.index("IyacDmaFerma()") < corpo.index("IyacAvvioImposta(FALSE)")
+    assert corpo.index("IyacDmaFerma()") < corpo.index("IyacAvvioImposta(FALSE, NULL, 0, 0)")

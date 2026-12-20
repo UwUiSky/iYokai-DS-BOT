@@ -152,7 +152,7 @@ static int IyacProva(const WCHAR *nonceW)
         IyacSessioneChiudi(&c);
         return 1;
     }
-    IyacRapportoCostruisci(&c.driver, &c.elenco, nonce, &report);
+    IyacRapportoCostruisci(&c.driver, &c.elenco, nonce, &c.firma, &report);
     fwrite(report.data, 1, report.len, stdout);
     fputc('\n', stdout);
     IyacJsonFree(&report);

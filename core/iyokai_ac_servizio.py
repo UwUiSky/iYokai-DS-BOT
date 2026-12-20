@@ -5,7 +5,8 @@ Il punto unico di iYokai AC (D164, D16): tornei, iscrizioni, consenso, ciclo del
 Usato dai comandi, dalle rotte `/api/ac/` e dal giro che svuota la coda. Regole: il verdetto si salva SOLO durante un
 match in corso, di un giocatore atteso e con un consenso valido in quel momento; la segnalazione al partner parte SOLO se
 la persona ha accettato anche l'invio e il partner è configurato dall'owner nel `.env` (mai nel codice); il payload ha i dati minimi.
-Funzioni coperte: SPEC D.17 (#108)
+Il rapporto si confronta anche con lo stato vero del torneo e con gli identificativi di inizio torneo (D210): solo segnali per lo staff.
+Funzioni coperte: SPEC D.17 (#108), D.19 (D210)
 Dipende da: core/iyokai_ac_logic.py, core/repositories/tornei_repo.py
 """
 
@@ -30,6 +31,7 @@ from core import ac_controllo as controllo
 from core import ac_firma_logic as firma
 from core import ac_registrazioni_servizio as registrazioni
 from core import ac_rischio_logic as rischio
+from core import ac_torneo_logic as torneo_logica
 from core import ac_varianti_logic as varianti
 from core import iyokai_ac_logic as logica
 from core import tornei_flusso_logic as flusso_logica
@@ -526,7 +528,7 @@ async def _controlla_firma(user_id: int, risposta: object, match_id: object):
     if match is None:
         raise firma.ErroreFirma("chiave")
     sessione = await build.controlla_chiave(user_id, match["torneo_id"], letto.chiave)
-    return letto.rapporto, sessione
+    return letto.rapporto, dict(sessione) | {"corpo_sha256": letto.corpo_sha256}   # W1: il corpo che la quote deve coprire
 
 
 async def registra_rapporto(user_id: int, dati: dict, ambiente=None) -> dict:
@@ -562,14 +564,40 @@ async def registra_rapporto(user_id: int, dati: dict, ambiente=None) -> dict:
     match = await repo.match(dati.get("match"))
     if match is not None:  # solo la build di quel torneo e giocatore: un'altra impronta è una manomissione (D197)
         await build.controlla_impronta(match["torneo_id"], user_id, sessione, (rapporto.get("driver") or {}).get("variante"))
+        await _confronta_col_torneo(match["torneo_id"], user_id, match["id"], rapporto)
     esito = await registra_verdetto(user_id, base | {"rapporto": rapporto}, ambiente)
     verdetto_id = esito["verdetto"]["id"]
     precedente = await repo.rischio_precedente(esito["match"]["id"], user_id, verdetto_id)
-    legata = await ac_tpm_attivazione.legame(match["torneo_id"], user_id, sessione["chiave"], repo._pool) if match is not None else None
+    legata = await ac_tpm_attivazione.legame(match["torneo_id"], user_id, sessione["chiave"], repo._pool,
+                                             sessione.get("corpo_sha256", "")) if match is not None else None
+    if match is not None:   # prima di _valuta_rischio, che salva le impronte nuove
+        await _cambi_in_torneo(match["torneo_id"], user_id, esito["rapporto"].dati)
     esito["rischio"] = await _valuta_rischio(verdetto_id, esito["rapporto"], user_id, legata)
     esito["da_avvisare"] = rischio.da_avvisare(esito["rischio"].livello, precedente)  # mai un ban: solo un avviso a chi decide
     esito["non_firmato"] = None
     return esito
+
+
+async def _confronta_col_torneo(torneo_id: int, user_id: int, match_id: int, rapporto: dict) -> None:
+    """
+    D210: il rapporto contro lo stato vero del torneo. A torneo in corso il servizio deve dirlo aperto e avere le sonde accese;
+    l'elenco firmato deve essere l'ultimo pubblicato (W4). Se no un segnale allo staff con il dettaglio (mai un'esclusione: può
+    essere un PC non riavviato, un Desktop non aggiornato o un guasto).
+    """
+    torneo = await repo.torneo(torneo_id)
+    in_corso = torneo is not None and bool(torneo.get("ac_richiesto")) and torneo["stato"] == "aperto"
+    differenze = torneo_logica.differenze_dal_torneo(rapporto, in_corso)
+    differenze += torneo_logica.differenze_elenco(rapporto, torneo_logica.elenco_pubblicato(os.environ))   # W4
+    if differenze:
+        await controllo.segnala_staff_una_volta(torneo_id, user_id, "stato_torneo_diverso",
+                                                {"differenze": differenze, "match": match_id}, ",".join(differenze))
+
+
+async def _cambi_in_torneo(torneo_id: int, user_id: int, dati: dict) -> None:
+    """W5: EK o HWID cambiati da quando la persona ha la build del torneo. Un segnale allo staff (può essere un pezzo cambiato davvero)."""
+    cambi = await ac_hwid.cambi_in_torneo(dati, user_id, await repo.prima_build_scaricata(torneo_id, user_id), repo._pool)
+    if cambi:
+        await controllo.segnala_staff_una_volta(torneo_id, user_id, "hwid_cambiati_in_torneo", {"dettaglio": cambi}, ",".join(cambi))
 
 
 async def _valuta_rischio(verdetto_id: int, rapporto, user_id: int, legata=None) -> rischio.Valutazione:

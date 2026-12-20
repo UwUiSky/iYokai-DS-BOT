@@ -101,14 +101,16 @@ async def _escludi_dal_torneo(man) -> None:
 
 
 async def _segnale_staff(torneo_id: int, user_id: int, tipo: str, dati: dict) -> None:
-    """Gancio di `ac_controllo.al_segnale`: avviso allo staff del torneo (build già sostituita che si ripete, risposte tardive). Mai esclusione."""
+    """Gancio di `ac_controllo.al_segnale`: avviso allo staff del torneo (`ac_staff_segnale_<tipo>`, tipi in `ac_controllo.SEGNALI`). Mai esclusione."""
     torneo = await repo.torneo(torneo_id)
     if torneo is None or _bot_tornei is None:
         return
     lingua = await lingua_risposta(torneo["guild_id"], pubblica=True)
     quando = ", ".join(f"{q['ora']} ({q['ms']} ms)" for q in dati.get("quando", [])[:5])
-    chiave = "ac_staff_segnale_build_scaduta" if tipo == "build_scaduta" else "ac_staff_segnale_risposte_tardive"
-    testo = t(chiave, lingua, utente=str(user_id), torneo=torneo["nome"][:80], volte=dati.get("volte", 0), quando=quando or "-")
+    # Il dettaglio è fatto dal server (nomi fissi, numeri, esadecimali corti): niente testo scritto dal giocatore.
+    dettaglio = ", ".join(str(x)[:64] for x in (dati.get("differenze") or dati.get("dettaglio") or [])[:8])
+    testo = t(f"ac_staff_segnale_{tipo}", lingua, utente=str(user_id), torneo=torneo["nome"][:80], volte=dati.get("volte", 0),
+              quando=quando or "-", dettaglio=dettaglio or "-")
     await servizio.avvisa_staff_torneo(_bot_tornei, torneo, t("ac_staff_segnale_titolo", lingua), testo[:4000])
 
 
@@ -147,8 +149,8 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
             "ac_match_non_attivo", "ac_consenso_mancante", "ac_informativa_cambiata", "ac_risultato_gia_chiuso", "ac_niente_da_confermare",
             "ac_niente_da_contestare", "ac_match_stato", "ac_impronta_diversa", "ac_modulo_non_disponibile", "ac_richiesta_chiusa", "ac_richiesta_scaduta", "ac_nessuna_richiesta",
             "ac_destinazione_assente", "ac_variante_sconosciuta", "ac_variante_scaduta", "ac_manomissione", "ac_variante_ritirata",
-            "ac_build_non_ammessa", "ac_build_non_pronta", "ac_riserva_vuota", "ac_build_scaduta", "ac_sessione_assente", "ac_quota_ripiego", "ac_pezzo_gia_verificato", "ac_oggetto_non_trovato") else 400
-        if e.chiave == "ac_verifica_non_riuscita":
+            "ac_build_non_ammessa", "ac_build_non_pronta", "ac_torneo_in_corso", "ac_riserva_vuota", "ac_build_scaduta", "ac_sessione_assente", "ac_quota_ripiego", "ac_pezzo_gia_verificato", "ac_oggetto_non_trovato") else 400
+        if e.chiave in ("ac_verifica_non_riuscita", "ac_torneo_chiave_mancante"):
             stato = 503  # lo spazio non risponde: il client riprova, nessuna decisione
         return errore(stato, e.chiave)
 
@@ -285,6 +287,21 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
             return errore(413, "corpo_non_valido")
         try:
             return json_ris(await build.attiva_aik(utente, dati))
+        except ErroreAC as e:
+            return _errore_ac(e)
+
+    limite_torneo = LimiteFrequenza(10, 60)   # apertura, riavvio, pulizia: poche volte per torneo
+
+    async def autorizza_torneo(request: web.Request) -> web.Response:
+        """`{torneo, azione, sfida, build, sessione}`: il messaggio firmato per il servizio AC (D210). Mai senza i controlli del server."""
+        utente = request[chiave_utente]
+        if not limite_torneo.consenti(str(utente)):
+            return errore(429, "troppe_richieste")
+        dati = await corpo_json(request)
+        if dati is None:
+            return errore(413, "corpo_non_valido")
+        try:
+            return json_ris(await build.autorizza_torneo(utente, dati))
         except ErroreAC as e:
             return _errore_ac(e)
 
@@ -629,6 +646,7 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
     app.router.add_get("/api/ac/pacchetto", protetta(pacchetto))
     app.router.add_post("/api/ac/sessione", protetta(sessione))
     app.router.add_post("/api/ac/attiva", protetta(attiva))
+    app.router.add_post("/api/ac/torneo", protetta(autorizza_torneo))
     app.router.add_post("/api/ac/pulizia", protetta(pulizia))
     app.router.add_get("/api/ac/domanda", protetta(domanda))
     app.router.add_post("/api/ac/domanda", protetta(risposta_domanda))

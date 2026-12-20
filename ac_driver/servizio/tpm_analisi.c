@@ -214,6 +214,55 @@ static int Segnaposto(const char *s)
     return *c == 0;                         /* tutti uguali: «00000000», «xxxxxxxx», «........» */
 }
 
+static int CifraEsadecimale(char c)
+{
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+
+int IyacTpmQualificaDati(const char *nonceHex, const unsigned char corpo[32], unsigned char dati[IYAC_TPM_QUALIFICA_BYTE])
+{
+    unsigned i;
+
+    memset(dati, 0, IYAC_TPM_QUALIFICA_BYTE);
+    if (nonceHex == NULL || corpo == NULL) return 0;
+    for (i = 0; i < 32u; i++) {
+        int alto = CifraEsadecimale(nonceHex[2 * i]);
+        int basso = alto < 0 ? -1 : CifraEsadecimale(nonceHex[2 * i + 1]);
+        if (alto < 0 || basso < 0) {
+            memset(dati, 0, IYAC_TPM_QUALIFICA_BYTE);
+            return 0;
+        }
+        dati[i] = (unsigned char)(alto * 16 + basso);
+    }
+    if (nonceHex[64] != '\0') {
+        memset(dati, 0, IYAC_TPM_QUALIFICA_BYTE);
+        return 0;
+    }
+    memcpy(dati + 32, corpo, 32);
+    return 1;
+}
+
+static unsigned long LeggiU32Le(const unsigned char *p)
+{
+    return (unsigned long)p[0] | ((unsigned long)p[1] << 8) | ((unsigned long)p[2] << 16) | ((unsigned long)p[3] << 24);
+}
+
+int IyacTpmChiaveAttestataValida(const unsigned char *blob, unsigned len)
+{
+    unsigned long long testa, attest, firma, chiave;
+
+    if (blob == NULL || len < 24u || LeggiU32Le(blob) != IYAC_TPM_CHIAVE_MAGIA) return 0;
+    testa = LeggiU32Le(blob + 8);
+    attest = LeggiU32Le(blob + 12);
+    firma = LeggiU32Le(blob + 16);
+    chiave = LeggiU32Le(blob + 20);
+    if (testa < 24u || attest == 0 || firma == 0 || chiave == 0) return 0;
+    return testa + attest + firma + chiave == (unsigned long long)len;   /* somme a 64 bit: nessun giro */
+}
+
 int IyacSmbiosIdentita(const unsigned char *tab, unsigned len, IYAC_SMBIOS_ID *s)
 {
     unsigned pos = 0, n;

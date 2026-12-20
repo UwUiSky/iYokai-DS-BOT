@@ -490,6 +490,7 @@ static void IyacScriviRegistro(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *globa
         return;
     }
     if (!s.attivo || !s.processi || !s.immagini) IyacSegnale(global, "registro_non_attivo");
+    else if (!s.volumeSistema) IyacSegnale(global, "registro_senza_volume_sistema");   /* \SystemRoot non risolto dal driver */
     if (s.sovrascritti != 0 || s.mancanti != 0) IyacSegnale(global, "registro_eventi_persi");
     /* Con il driver partito con Windows il primo evento è dei primi secondi dall'accensione: lo conferma il registro. */
     if (IyacAvvioTorneoAperto() && (!s.primoEventoNoto || s.primoEventoMs > (ULONGLONG)IYAC_BOOT_ENTRO_SECONDI * 1000ull)) {
@@ -594,7 +595,7 @@ BOOL IyacVarianteCalcola(BYTE out[32])
     return IyacSha256(both, sizeof(both), out);
 }
 
-BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *nonceHex, IYAC_JSON *out)
+BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *nonceHex, const IYAC_FIRMA *firma, IYAC_JSON *out)
 {
     IYAC_SEGNALI global;
     FILETIME ft;
@@ -637,7 +638,12 @@ BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *no
     IyacScriviInput(out, e, &global);
     IyacScriviDma(out, d, &global);
     IyacScriviBiosImpronta(out, &global);
-    IyacTpmScrivi(out, nonceHex);
+    {
+        /* W1: la quote copre il testo scritto fin qui (il server lo rifà fino a `,"tpm":{"presente":`). */
+        BYTE corpo[32];
+        BOOL haCorpo = !out->overflow && IyacSha256(out->data, out->len, corpo);
+        IyacTpmScrivi(out, nonceHex, haCorpo ? corpo : NULL, firma);
+    }
     IyacHwidScrivi(out);
     IyacScriviModuli(out, d, e, &global);
 

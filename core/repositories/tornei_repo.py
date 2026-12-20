@@ -342,6 +342,11 @@ class TorneiRepository:
         return await self._pool.fetch(
             "SELECT id, variante, chiave_build FROM ac_build WHERE torneo_id = $1 AND user_id = $2 ORDER BY id DESC LIMIT $3", torneo_id, user_id, limite)
 
+    async def prima_build_scaricata(self, torneo_id: int, user_id: int):
+        """Quando la persona ha scaricato la sua prima build per il torneo (da lì il PC è «nel torneo»), o None."""
+        return await self._pool.fetchval(
+            "SELECT min(scaricata_il) FROM ac_build WHERE torneo_id = $1 AND user_id = $2", torneo_id, user_id)
+
     async def registra_sessione_ac(self, torneo_id: int, user_id: int, build_id: int, chiave: str, tpm: bool) -> None:
         """La chiave del torneo nata ora nel servizio: sostituisce quella di prima (un riavvio del PC ne fa nascere una nuova)."""
         await self._pool.execute(

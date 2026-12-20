@@ -50,7 +50,9 @@ def test_fine_torneo_si_chiude_anche_se_il_bot_non_riceve_il_rapporto_della_puli
         def ac_nonce(self):
             return NONCE
 
-        def _chiama(self, *a, **kw):
+        def _chiama(self, metodo, percorso, *a, **kw):
+            if percorso != "/api/ac/pulizia":
+                return {}   # D210: l'autorizzazione della pulizia (qui senza messaggio: la pipe finta non la chiede)
             self.prove += 1
             if self.prove == 1:
                 raise ErroreServizio("rete_non_raggiungibile")

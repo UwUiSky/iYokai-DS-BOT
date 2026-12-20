@@ -58,32 +58,45 @@ l'impronta delle tabelle firmware). Obiettivo: il driver **non aggiunge** poteri
 | Minaccia | Difesa |
 |---|---|
 | Accesso dalla rete | ACE di negazione per NU, `PIPE_REJECT_REMOTE_CLIENTS` |
-| Un altro programma occupa il nome prima | `FILE_FLAG_FIRST_PIPE_INSTANCE`: il servizio si ferma |
+| Un altro programma occupa il nome prima | `FILE_FLAG_FIRST_PIPE_INSTANCE` sulla prima istanza: se il nome è già preso il servizio si ferma |
+| Il nome resta libero tra un client e l'altro (pipe finta che ruba la richiesta del Desktop) | la prossima istanza nasce **prima** di servire quella corrente: c'è sempre un'istanza in attesa, al massimo 2. Gli utenti non hanno `FILE_APPEND_DATA` (= crea istanza) nell'ACL: non possono aggiungere istanze loro |
+| Servizio finto che risponde al Desktop | il Desktop apre la pipe con `CreateFileW` e `SECURITY_SQOS_PRESENT \| SECURITY_IDENTIFICATION` (il server non può impersonarlo) e la usa solo se `GetNamedPipeServerProcessId` è il PID del servizio `iYokaiAC` letto dallo SCM |
 | Client finto | percorso dell'eseguibile uguale a quello registrato in HKLM, sessione utente |
+| Comandi pericolosi dalla pipe (aprire o chiudere il torneo, riavvio, sonde spente, pulizia, fine, gioco 0) | solo con un messaggio **firmato dal server** (ECDSA P-256, D210): azione, torneo, build, impronta della chiave della sessione, scadenza e sfida monouso del servizio (`TORNEO sfida`). «Torneo aperto» si salva insieme al messaggio e si ricontrolla a ogni lettura. Il riavvio vuole anche la sessione console attiva |
 | Messaggi enormi o lenti | 70 KB, 10 secondi, una richiesta per connessione |
-| Elenco falso | firma ECDSA verificata prima di leggere; formato stretto; tutto o niente |
+| Elenco falso o vecchio | firma ECDSA verificata prima di leggere; formato stretto; tutto o niente. Un elenco più vecchio di quello in uso (o dell'ultima data in HKLM) si rifiuta: stato «vecchio», resta quello di prima |
+| Pacchetto del torneo che fa partire un eseguibile qualsiasi | l'installazione accetta solo `%ProgramFiles%\iYokai\iYokai.exe` (Desktop e `installa.ps1`) |
 
-Limite noto: il controllo del client per PID ha una piccola finestra di riuso del PID; un programma già capace
-di iniettarsi nel Desktop può parlare con il servizio. Non è grave: la pipe dà solo rapporti firmati (che il
-server controlla) e non comandi pericolosi.
+Limiti noti: il controllo del client per PID ha una piccola finestra di riuso del PID; un programma già capace di
+iniettarsi nel Desktop può parlare con il servizio. Non è grave: i comandi pericolosi vogliono la firma del server,
+e i rapporti li giudica il server.
 
 ### 3.4 Rapporto
 
 | Minaccia | Difesa |
 |---|---|
-| Rapporto rimandato | nonce di 64 caratteri scelto dal server per il match |
+| Rapporto rimandato | nonce di 64 caratteri scelto dal server, monouso |
 | Rapporto cambiato per strada | firma ECDSA P-256 sulla riga del rapporto; TLS verso il server |
-| Rapporto inventato da un programma senza il servizio | la chiave della macchina non è esportabile (TPM se c'è); il server registra la chiave alla prima sessione |
-| Amministratore che usa la chiave per firmare un rapporto falso | **non difendibile del tutto**: un amministratore può chiedere a CNG di firmare. Con il TPM la chiave non si copia altrove, ma si può usare sul posto. Mitigazione: incrocio con segnali del server (storico, cambi di chiave, attestazione TPM in una fase futura). |
+| Rapporto inventato da un programma senza il servizio | la chiave del torneo nasce a ogni sessione nel TPM, **mai esportabile**, ed è **certificata dalla AIK** attivata con l'EK (TPM2_Certify con il nonce del rapporto, W1). Il server dice «attestata» solo con la catena intera: certificato EK fino a una radice del costruttore, AIK attivata (MakeCredential/ActivateCredential), quote dei PCR su H(nonce ‖ H(corpo del rapporto)), chiave certificata uguale a quella registrata. Altrimenti `tpm_non_attestato` per lo staff |
+| Segreto della build estratto dal programma | dice solo **quale build** è (firma della sessione e delle domande); non prova che il PC è a posto e non rende un rapporto «attestato» |
+| Stato del servizio diverso dal torneo vero | il server confronta ogni rapporto con il torneo (aperto, sonde accese, ultimo elenco pubblicato): segnale `stato_torneo_diverso` |
+| Un PC che firma per un altro (relay) o PC cambiato a metà | segnali per lo staff: stessa EK attivata da due persone in tornei aperti (`ek_condivisa`), EK o identificativi del PC cambiati da quando c'è la build del torneo (`hwid_cambiati_in_torneo`), domanda a sorpresa giusta ma oltre 5 secondi (`risposta_lenta`) |
+| Amministratore che usa la chiave per firmare un rapporto falso | **non difendibile del tutto**: un amministratore può chiedere al TPM di firmare (anche la quote) con la chiave che è lì. Il TPM garantisce che la chiave non si copia altrove e che i PCR dicono come è partito il PC (firmware, boot manager, Secure Boot), **non** cosa fa dopo lo spazio utente o un driver caricato più tardi. Mitigazione: incrocio con i segnali del server e lo staff che decide |
+
+Cosa copre il TPM, in breve: che la chiave del torneo vive in **quel** chip (non in un emulatore, se l'EK sale a un
+costruttore noto) e che quel chip ha visto un certo avvio. Non copre: un cheat nel kernel dopo l'avvio, una scheda DMA
+che imita bene un dispositivo vero, un secondo PC. Un client sul PC del giocatore non può essere perfetto: chi controlla
+la macchina può sempre mentire su ciò che il TPM non misura. Per questo tutto quello che arriva dal PC resta un
+**segnale per lo staff**, mai un ban automatico (D164, D190, D210).
 
 ### 3.5 Driver: correzioni della caccia SC4 (dicembre 2026, #150 #179)
 
 | Minaccia | Cosa copre adesso | Cosa resta |
 |---|---|---|
 | `GET_EVENTS` con la pagina dell'uscita fuori (poca memoria, Driver Verifier): schermata blu 0xA/0xD1 (SC4-1) | sotto lo spinlock si copia solo nella pagina di appoggio non paginata del registro (una lettura alla volta, `FAST_MUTEX`); l'uscita si scrive dopo il rilascio. Test con lo stub che toglie l'accesso al pool paginato a DISPATCH_LEVEL | prova con Driver Verifier «IRQL checking» su Windows (`SC-AC-DRIVER`) |
-| Una FPGA mette il suo BAR sopra i registri di un altro dispositivo (TPM, NIC con registri «letti = azzerati») e il driver li legge (SC4-3) | 16 byte letti solo se il BAR sta tutto in un descrittore di memoria della boot config grezza di QUEL dispositivo; si mappa l'indirizzo del descrittore tradotto; mai nella finestra della piattaforma (0xFEC00000-4 GB: IOAPIC, HPET, TPM, LAPIC, flash); mai nella boot config di un altro dispositivo PCI (i bridge si saltano). Se no nessuna lettura e `IYAC_PROBE_BAR_OUT_OF_RESOURCES` («bar_fuori_risorse» per lo staff) | risorse di dispositivi ACPI fuori da quella finestra e risorse ridistribuite dopo l'avvio (allocate diverse dalla boot config): non confrontate; il servizio deve ancora tradurre il bit nel segnale |
+| Una FPGA mette il suo BAR sopra i registri di un altro dispositivo (TPM, NIC con registri «letti = azzerati») e il driver li legge (SC4-3) | 16 byte letti solo se il BAR sta tutto in un descrittore di memoria della boot config grezza di QUEL dispositivo; si mappa l'indirizzo del descrittore tradotto; mai nella finestra della piattaforma (0xFEC00000-4 GB: IOAPIC, HPET, TPM, LAPIC, flash); mai nella boot config di un altro dispositivo PCI (i bridge si saltano). Se no nessuna lettura e `IYAC_PROBE_BAR_OUT_OF_RESOURCES` («bar_fuori_risorse» per lo staff) | risorse di dispositivi ACPI fuori da quella finestra e risorse ridistribuite dopo l'avvio (allocate diverse dalla boot config): non confrontate. Il bit diventa il segnale `bar_fuori_risorse` (peso 40) |
 | Un errore di `IoGetDeviceProperty` (dispositivo in rimozione, risorse) scambiato per «senza driver»: sonda e scrittura di 0x0D su un dispositivo che ce l'ha (SC4-4) | «senza driver» solo con `STATUS_OBJECT_NAME_NOT_FOUND`; ogni altro esito vale «ha un driver» e non si tocca | — |
-| DLL del cheat in `X:\Windows\System32` su chiavetta, ISO montato, `\Device\Mup`, `\??\C:` ridefinito o in una sottocartella scrivibile (spool\drivers\color, Tasks, Temp, MachineKeys, Tracing, ...) che non entra nel registro; DLL vista prima in un altro processo che non compare nel gioco (W3) | «cartella di Windows» solo con `\SystemRoot\` o con il volume di sistema ESATTO e la cartella di Windows, risolti all'avvio da `\SystemRoot` seguendo i collegamenti (`IYAC_LOG_SYSTEM_VOLUME`; senza, ogni immagine su un volume si registra); nomi con `~`, `:`, `.`, `..` o `\\` si registrano; una lista unica e commentata di sottocartelle scrivibili (`g_UserWritableDirs` in `registro.c`); una DLL si registra una volta per (percorso, processo, epoca del processo), con un seme casuale nell'impronta | un amministratore può ancora mettere file in System32 (fuori dal modello: è già SYSTEM); cartelle scrivibili nuove di versioni future di Windows vanno aggiunte alla lista; il servizio deve ancora segnalare `IYAC_LOG_SYSTEM_VOLUME` assente |
+| DLL del cheat in `X:\Windows\System32` su chiavetta, ISO montato, `\Device\Mup`, `\??\C:` ridefinito o in una sottocartella scrivibile (spool\drivers\color, Tasks, Temp, MachineKeys, Tracing, ...) che non entra nel registro; DLL vista prima in un altro processo che non compare nel gioco (W3) | «cartella di Windows» solo con `\SystemRoot\` o con il volume di sistema ESATTO e la cartella di Windows, risolti all'avvio da `\SystemRoot` seguendo i collegamenti (`IYAC_LOG_SYSTEM_VOLUME`; senza, ogni immagine su un volume si registra); nomi con `~`, `:`, `.`, `..` o `\\` si registrano; una lista unica e commentata di sottocartelle scrivibili (`g_UserWritableDirs` in `registro.c`); una DLL si registra una volta per (percorso, processo, epoca del processo), con un seme casuale nell'impronta | un amministratore può ancora mettere file in System32 (fuori dal modello: è già SYSTEM); cartelle scrivibili nuove di versioni future di Windows vanno aggiunte alla lista; senza `IYAC_LOG_SYSTEM_VOLUME` il server dà il segnale `registro_senza_volume_sistema` (peso 20) |
 
 ## 4. Cosa il driver **può** rilevare (onestamente)
 
@@ -136,3 +149,8 @@ indizi verificabili. **Non dà certezze** e non va presentato come prova unica p
 7. Volume di sistema (W3): forma di `\SystemRoot` sulle versioni supportate (`\Device\BootDevice\Windows`,
    `\Device\HarddiskVolumeN\Windows`, `\ArcName\...`); se un giorno non si risolve, il registro diventa solo più
    lungo (nessuna immagine nascosta).
+8. Formati di Windows per W1 (`NCryptCreateClaim` con `AUTHORITY_AND_SUBJECT`: PCP_KEY_ATTESTATION_BLOB e nonce
+   `NCRYPTBUFFER_CLAIM_KEYATTESTATION_NONCE`): presi da ncrypt.h e PCPTool, provati solo con dati finti. Da confermare sul
+   primo PC vero (VERIFICA_LIVE, `SC-AC-SERVIZIO` punto 12); il server controlla le misure, non la magia.
+9. Pipe: l'istanza in attesa è sempre una sola in più (al massimo 2). Da provare con un client lento e con più Desktop
+   aperti insieme che nessuno resti senza risposta oltre i 10 secondi.

@@ -443,7 +443,7 @@ BOOL IyacPuliziaComando(IYAC_CONTESTO *c, const char *arg, size_t len, IYAC_JSON
     /* 1. Il rapporto si scrive prima di togliere i file: la variante si calcola sui file installati. */
     ZeroMemory(&report, sizeof(report));
     if (c->firma.ready && IyacJsonInit(&report, IYAC_REPORT_MAX_BYTES - IYAC_PUL_COPIE_CAP - 4096u)) {
-        IyacRapportoCostruisci(&c->driver, &c->elenco, nonce, &report);
+        IyacRapportoCostruisci(&c->driver, &c->elenco, nonce, &c->firma, &report);
         firmato = report.len > 1 && report.data[report.len - 1] == '}';
     }
 
@@ -452,7 +452,7 @@ BOOL IyacPuliziaComando(IYAC_CONTESTO *c, const char *arg, size_t len, IYAC_JSON
     IyacInputFerma();
     IyacDmaFerma();       /* i fili che usano il driver si fermano prima di toccarlo */
     IyacCampionatoreFerma();
-    IyacAvvioImposta(FALSE);
+    IyacAvvioImposta(FALSE, NULL, 0, 0);
     IyacDriverFerma(&c->driver);
     IyacPulServizio(IYAC_DRIVER_SERVICE_NAME, TRUE);
 

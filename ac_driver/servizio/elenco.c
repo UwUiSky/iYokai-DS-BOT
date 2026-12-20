@@ -4,6 +4,8 @@
  * Elenco firmato dei dispositivi da DMA, dei produttori di FPGA e dei driver vulnerabili noti.
  * Prima si controlla la firma (ECDSA P-256 su SHA-256), poi si legge il testo con regole strette:
  * un solo errore e l'elenco intero è scartato. Formato in docs/PROGETTO.md, costruttore in strumenti/elenco.py.
+ * W4: un elenco firmato più vecchio di quello in uso o del più nuovo mai visto (data in HKLM) si rifiuta e resta quello di prima,
+ * così nessuno rimanda un elenco vecchio senza la propria scheda DMA o il proprio driver vulnerabile.
  * Funzioni coperte: SPEC D.18, D165.
  */
 #include "iyac_servizio.h"
@@ -26,6 +28,7 @@ const char *IyacElencoStatoTesto(IYAC_ELENCO_STATO stato)
     case IYAC_ELENCO_CHIAVE_NON_CONFIGURATA: return "chiave_non_configurata";
     case IYAC_ELENCO_FIRMA_NON_VALIDA: return "firma_non_valida";
     case IYAC_ELENCO_FORMATO_NON_VALIDO: return "formato_non_valido";
+    case IYAC_ELENCO_VECCHIO: return "vecchio";
     default: return "assente";
     }
 }
@@ -208,7 +211,7 @@ static BOOL IyacElencoRiga(IYAC_ELENCO *e, const char *line, size_t len, BOOL *h
     return FALSE;
 }
 
-IYAC_ELENCO_STATO IyacElencoCarica(IYAC_ELENCO *e, const BYTE *data, size_t len)
+static IYAC_ELENCO_STATO IyacElencoCaricaIn(IYAC_ELENCO *e, const BYTE *data, size_t len)
 {
     HANDLE heap = GetProcessHeap();
     const char *text = (const char *)data;
@@ -312,4 +315,67 @@ IYAC_ELENCO_STATO IyacElencoCarica(IYAC_ELENCO *e, const BYTE *data, size_t len)
 
     e->stato = IYAC_ELENCO_OK;
     return e->stato;
+}
+
+/* La data del più nuovo elenco firmato visto su questo PC (vuota se nessuno). */
+static void IyacElencoDataVista(char out[11])
+{
+    WCHAR testo[16];
+    DWORD byte = sizeof(testo);
+    DWORD type = 0;
+    int i;
+
+    ZeroMemory(out, 11);
+    ZeroMemory(testo, sizeof(testo));
+    if (RegGetValueW(HKEY_LOCAL_MACHINE, IYAC_REG_KEY, IYAC_REG_ELENCO_DATA, RRF_RT_REG_SZ, &type, testo, &byte) != ERROR_SUCCESS) {
+        return;
+    }
+    for (i = 0; i < 10; i++) {
+        if (testo[i] < L'-' || testo[i] > L'9') {
+            ZeroMemory(out, 11);
+            return;
+        }
+        out[i] = (char)testo[i];
+    }
+}
+
+static void IyacElencoSalvaData(const char data[11])
+{
+    WCHAR testo[11];
+    HKEY key = NULL;
+    int i;
+
+    for (i = 0; i < 10; i++) testo[i] = (WCHAR)(unsigned char)data[i];
+    testo[10] = L'\0';
+    if (RegCreateKeyExW(HKEY_LOCAL_MACHINE, IYAC_REG_KEY, 0, NULL, 0, KEY_SET_VALUE, NULL, &key, NULL) == ERROR_SUCCESS) {
+        RegSetValueExW(key, IYAC_REG_ELENCO_DATA, 0, REG_SZ, (const BYTE *)testo, (DWORD)sizeof(testo));
+        RegCloseKey(key);
+    }
+}
+
+/*
+ * Carica l'elenco in una copia; se è valido ma più vecchio (data AAAA-MM-GG: l'ordine del testo è quello del tempo) di quello in
+ * uso o del più nuovo visto, si scarta e resta quello di prima (W4). Gli altri esiti sostituiscono l'elenco come sempre.
+ */
+IYAC_ELENCO_STATO IyacElencoCarica(IYAC_ELENCO *e, const BYTE *data, size_t len)
+{
+    IYAC_ELENCO nuovo;
+    IYAC_ELENCO_STATO stato;
+    char vista[11];
+
+    ZeroMemory(&nuovo, sizeof(nuovo));
+    stato = IyacElencoCaricaIn(&nuovo, data, len);
+    if (stato == IYAC_ELENCO_OK) {
+        IyacElencoDataVista(vista);
+        if ((e->stato == IYAC_ELENCO_OK && strcmp(nuovo.data, e->data) < 0) || (vista[0] != '\0' && strcmp(nuovo.data, vista) < 0)) {
+            IyacElencoLibera(&nuovo);
+            return IYAC_ELENCO_VECCHIO;
+        }
+        if (vista[0] == '\0' || strcmp(nuovo.data, vista) > 0) {
+            IyacElencoSalvaData(nuovo.data);
+        }
+    }
+    IyacElencoLibera(e);
+    *e = nuovo;
+    return stato;
 }

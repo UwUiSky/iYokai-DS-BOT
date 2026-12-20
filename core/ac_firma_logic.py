@@ -2,13 +2,15 @@
 core/ac_firma_logic.py
 ======================
 Firma del rapporto di iYokai AC: legge la risposta a 4 righe del servizio (rapporto, firma, chiave, fornitore), controlla la firma
-ECDSA P-256 sul testo grezzo e il nonce, e genera i nonce monouso. Funzioni pure, provabili senza Discord né database.
-Funzioni coperte: SPEC D.18, D164
+ECDSA P-256 sul testo grezzo e il nonce, e genera i nonce monouso. W1: l'impronta del corpo (testo prima della sezione `tpm`)
+che la quote del TPM deve coprire. Funzioni pure, provabili senza Discord né database.
+Funzioni coperte: SPEC D.18, D164, D210
 Dipende da: `cryptography`; il formato è in ac_driver/docs/PROGETTO.md §4
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import secrets
@@ -45,6 +47,16 @@ class RapportoFirmato:
     rapporto: dict
     chiave: str  # 128 hex minuscoli
     tpm: bool
+    corpo_sha256: str = ""   # W1: SHA-256 del testo prima della sezione `tpm` (la quote lo copre), "" se la sezione non c'è
+
+
+INIZIO_TPM = b',"tpm":{"presente":'   # come la scrive il servizio (rapporto.c, tpm.c): il corpo è il testo prima di qui
+
+
+def corpo_sha256(testo: bytes) -> str:
+    """W1: l'impronta del corpo del rapporto, il testo grezzo firmato fino alla sezione `tpm` esclusa; "" se non c'è."""
+    fine = testo.find(INIZIO_TPM)
+    return hashlib.sha256(testo[:fine]).hexdigest() if fine > 0 else ""
 
 
 def nuovo_nonce() -> str:
@@ -91,4 +103,4 @@ def leggi_risposta(risposta: object) -> RapportoFirmato:
         raise ErroreFirma("formato") from None
     if not isinstance(rapporto, dict) or rapporto.get("versione") != 1 or not nonce_valido(rapporto.get("nonce")):
         raise ErroreFirma("nonce")
-    return RapportoFirmato(rapporto, chiave.decode("ascii"), m_fornitore.group(1) == b"tpm")
+    return RapportoFirmato(rapporto, chiave.decode("ascii"), m_fornitore.group(1) == b"tpm", corpo_sha256(testo))

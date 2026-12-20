@@ -10,7 +10,9 @@ costruttore con la stessa chiave (`tpm_ek_non_verificato`: un TPM software ha un
 Le strutture sono quelle della specifica TPM 2.0 (TCG «TPM 2.0 Library», Part 2: Structures), in big-endian; l'intestazione
 della dichiarazione di Windows (NCRYPT_TPM_PLATFORM_ATTESTATION_STATEMENT, ncrypt.h) è little-endian.
 Funzioni pure: il chiamante passa il rapporto già ripulito.
-Funzioni coperte: SPEC D.19 (#179, D205)
+W1 (D210): la chiave del torneo certificata dalla AIK (`chiave_attestata`) e la quote su H(nonce || H(corpo)); «attestata» solo con
+la catena intera, altrimenti `tpm_non_attestato`. Il segreto della build dice solo quale build, non che il PC è a posto.
+Funzioni coperte: SPEC D.19 (#179, D205, D210)
 Dipende da: core/ac_tpm_certificati.py
 """
 
@@ -38,7 +40,7 @@ from core import ac_tpm_certificati as certificati
 
 # ---------------------------------------------------------------- costanti della specifica TPM 2.0 (Part 2)
 TPM_GENERATED = 0xFF544347
-ST_ATTEST_QUOTE = 0x8018
+ST_ATTEST_QUOTE, ST_ATTEST_CERTIFY = 0x8018, 0x8017
 ALG_RSA, ALG_ECC, ALG_NULL = 0x0001, 0x0023, 0x0010
 ALG_RSASSA, ALG_RSAPSS, ALG_ECDSA = 0x0014, 0x0016, 0x0018
 _HASH = {0x0004: (hashes.SHA1, "sha1", 20), 0x000B: (hashes.SHA256, "sha256", 32),
@@ -48,6 +50,7 @@ _CURVE = {0x0003: ec.SECP256R1, 0x0004: ec.SECP384R1}
 ATTR_FIXED_TPM, ATTR_FIXED_PARENT, ATTR_SENSITIVE_ORIGIN = 0x2, 0x10, 0x20
 ATTR_RESTRICTED, ATTR_DECRYPT, ATTR_SIGN = 0x10000, 0x20000, 0x40000
 ATTR_AIK = ATTR_FIXED_TPM | ATTR_FIXED_PARENT | ATTR_SENSITIVE_ORIGIN | ATTR_RESTRICTED | ATTR_SIGN
+ATTR_CHIAVE_TORNEO = ATTR_FIXED_TPM | ATTR_FIXED_PARENT | ATTR_SENSITIVE_ORIGIN | ATTR_SIGN   # W1: nata nel TPM, mai fuori
 PCR_AVVIO = tuple(range(8))   # PCR 0-7: firmware, configurazione, opzioni ROM, avvio, Secure Boot
 BCRYPT_RSAPUBLIC_MAGIC = 0x31415352  # 'RSA1'
 # Interfaccia del TPM secondo TBS (tbs.h, TPM_IFTYPE_*): 4 = emulatore.
@@ -108,6 +111,7 @@ SEGNALI = (
     "tpm_ek_certificato_non_valido", "tpm_ek_radice_sconosciuta", "tpm_ek_emittente_diverso_dal_produttore",
     "tpm_firmware_diverso_dalla_cpu", "tpm_virtuale", "tpm_modulo_esterno", "tpm_produttore_sconosciuto",
     "tpm_dati_incoerenti", "tpm_aik_non_legata", "tpm_ek_non_verificato", "tpm_ek_certificato_assente",
+    "tpm_chiave_non_attestata", "tpm_quote_senza_corpo", "tpm_non_attestato",
 )
 
 
@@ -289,6 +293,86 @@ def leggi_dichiarazione(dati: bytes) -> Dichiarazione:
     return Dichiarazione(magia, pcr_alg, firma, quote, tuple(valori[i:i + dim] for i in range(0, n_pcr, dim)))
 
 
+@dataclass(frozen=True)
+class ChiaveAttestata:
+    attest: bytes            # TPMS_ATTEST di TPM2_Certify
+    firma: bytes             # TPMT_SIGNATURE della AIK
+    pubblica: bytes          # TPMT_PUBLIC della chiave certificata
+
+
+MAGIA_BLOB_PCP = 0x4D504350  # 'MPCP' (PCP_KEY_BLOB_WIN8): la parte pubblica sta dopo l'intestazione
+
+
+def leggi_chiave_attestata(dati: bytes) -> ChiaveAttestata:
+    """
+    W1: PCP_KEY_ATTESTATION_BLOB di NCryptCreateClaim (AUTHORITY_AND_SUBJECT): sei UINT32 little-endian (magia, piattaforma,
+    intestazione, byte di attestazione, firma e blob della chiave), poi le tre parti. Il blob della chiave è un PCP_KEY_BLOB_WIN8
+    (TPM2B_PUBLIC dopo l'intestazione) o direttamente un TPM2B_PUBLIC. Contano le misure (come per la dichiarazione).
+    """
+    if len(dati) < 24:
+        raise ErroreTpm("corto")
+    _, _, testa, n_att, n_firma, n_blob = struct.unpack("<6I", dati[:24])
+    if testa < 24 or not (n_att and n_firma and n_blob) or testa + n_att + n_firma + n_blob != len(dati):
+        raise ErroreTpm("intestazione")
+    attest, firma = dati[testa:testa + n_att], dati[testa + n_att:testa + n_att + n_firma]
+    blob = dati[testa + n_att + n_firma:]
+    if len(blob) >= 8 and struct.unpack("<I", blob[:4])[0] == MAGIA_BLOB_PCP:
+        inizio = struct.unpack("<I", blob[4:8])[0]
+        if not 8 <= inizio < len(blob):
+            raise ErroreTpm("blob")
+        blob = blob[inizio:]
+    return ChiaveAttestata(attest, firma, _Lettore(blob).b2b())
+
+
+def leggi_certify(dati: bytes) -> tuple[bytes, bytes, bytes]:
+    """TPMS_ATTEST di TPM2_Certify (anche con la dimensione davanti): `(firmatario, extra, nome certificato)`."""
+    if len(dati) >= 6 and struct.unpack(">I", dati[:4])[0] != TPM_GENERATED and struct.unpack(">I", dati[2:6])[0] == TPM_GENERATED:
+        dati = dati[2:2 + struct.unpack(">H", dati[:2])[0]]
+    r = _Lettore(dati)
+    if r.u32() != TPM_GENERATED or r.u16() != ST_ATTEST_CERTIFY:
+        raise ErroreTpm("non_certify")
+    firmatario, extra = r.b2b(), r.b2b()
+    r.u64(), r.u32(), r.u32(), r.u8(), r.u64()     # clockInfo e firmwareVersion
+    nome = r.b2b()
+    r.b2b()                                        # qualifiedName
+    if r.pos != len(dati):
+        raise ErroreTpm("coda")
+    return firmatario, extra, nome
+
+
+def chiave_attestata(tpm: dict, nonce_hex: str, legame: Legame | None) -> str:
+    """
+    W1: la chiave del torneo certificata dalla AIK attivata nella sessione, con il nonce del rapporto. «valida» solo se la AIK è
+    quella attivata (nome e firma), il nonce torna, la chiave certificata è nata nel TPM (fixedTPM, fixedParent,
+    sensitiveDataOrigin), firma soltanto, è P-256 ed è proprio la chiave del torneo registrata. «assente» o «non_valida» altrimenti.
+    """
+    grezza, legato = tpm.get("chiave_attestata"), tpm.get("aik")
+    if not grezza:
+        return "assente"
+    if not legato or legame is None or not legame.chiave:
+        return "non_valida"
+    try:
+        ca = leggi_chiave_attestata(bytes.fromhex(grezza))
+        firmatario, extra, nome = leggi_certify(ca.attest)
+        firma = leggi_firma(ca.firma)
+        aik, soggetto = aik_da_legame(bytes.fromhex(legato)), leggi_pubblica(ca.pubblica)
+        nome_aik, nome_soggetto = aik.nome(), soggetto.nome()
+    except (ErroreTpm, ValueError, KeyError):
+        return "non_valida"
+    messaggio = ca.attest if struct.unpack(">I", ca.attest[:4])[0] == TPM_GENERATED else ca.attest[2:]
+    if not hmac.compare_digest(legame.aik_nome, nome_aik.hex()) or firmatario != nome_aik or not firma_valida(aik, firma, messaggio):
+        return "non_valida"
+    if not _nonce_atteso(extra, nonce_hex) or nome != nome_soggetto or soggetto.tipo != ALG_ECC:
+        return "non_valida"
+    if (soggetto.attributi & ATTR_CHIAVE_TORNEO) != ATTR_CHIAVE_TORNEO or soggetto.attributi & ATTR_DECRYPT:
+        return "non_valida"
+    if not isinstance(soggetto.chiave.curve, ec.SECP256R1):
+        return "non_valida"
+    numeri = soggetto.chiave.public_numbers()
+    punto = (numeri.x.to_bytes(32, "big") + numeri.y.to_bytes(32, "big")).hex()
+    return "valida" if hmac.compare_digest(punto, legame.chiave.lower()) else "non_valida"
+
+
 def leggi_ek(dati: bytes):
     """L'EK pubblico dal blob di Windows (BCRYPT_RSAKEY_BLOB): la chiave RSA, o ErroreTpm."""
     if len(dati) < 24:
@@ -312,9 +396,14 @@ MAX_BYTE_EK = 1024
 
 @dataclass(frozen=True)
 class Legame:
-    """La AIK attivata nella sessione: il suo nome TPM (esadecimale) e l'impronta dell'EK che l'ha attivata."""
+    """
+    La AIK attivata nella sessione: il suo nome TPM (esadecimale) e l'impronta dell'EK che l'ha attivata. W1: `chiave` è la
+    chiave del torneo registrata (128 esadecimali, X || Y) e `corpo_sha256` l'impronta del corpo del rapporto rifatta dal server.
+    """
     aik_nome: str
     ek_sha256: str
+    chiave: str = ""
+    corpo_sha256: str = ""
 
 
 def impronta_ek(ek_pub_hex: object) -> str | None:
@@ -410,10 +499,16 @@ def _nonce_atteso(extra: bytes, nonce_hex: str) -> bool:
 # ---------------------------------------------------------------- verifica della quote
 @dataclass
 class EsitoQuote:
-    stato: str                                    # assente | valida | non_valida
+    stato: str                                    # assente | valida | non_valida | non_legata
     segnali: list[str] = field(default_factory=list)
     pcr: tuple[bytes, ...] = ()
     firmware: int | None = None
+    corpo: bool = False                           # W1: la quote copre H(nonce || H(corpo)) del rapporto
+
+
+def qualifica(nonce_hex: str, corpo_sha256: str) -> str:
+    """W1: i dati della quote, SHA-256(nonce || SHA-256(corpo)), in esadecimale (come li fa il servizio)."""
+    return hashlib.sha256(bytes.fromhex(nonce_hex) + bytes.fromhex(corpo_sha256)).hexdigest()
 
 
 def verifica_quote(tpm: dict, nonce_hex: str, attivata: Legame | None = None) -> EsitoQuote:
@@ -439,8 +534,12 @@ def verifica_quote(tpm: dict, nonce_hex: str, attivata: Legame | None = None) ->
             or not firma_valida(aik, firma, messaggio):
         return EsitoQuote("non_valida", ["tpm_quote_non_valida"])
     segnali = []
-    if not _nonce_atteso(attest.extra, nonce_hex):
+    corpo = attivata.corpo_sha256 if attivata is not None else ""
+    sul_corpo = bool(corpo) and _nonce_atteso(attest.extra, qualifica(nonce_hex, corpo))
+    if not sul_corpo and not _nonce_atteso(attest.extra, nonce_hex):
         segnali.append("tpm_quote_nonce_diverso")
+    elif corpo and not sul_corpo:
+        segnali.append("tpm_quote_senza_corpo")    # solo il nonce: la quote non dice di QUESTO rapporto
     selezionati = sorted(attest.selezione.get(dich.pcr_alg, set()))
     if not set(PCR_AVVIO) <= set(selezionati) or selezionati[-1] >= len(dich.pcr):
         return EsitoQuote("non_valida", segnali + ["tpm_quote_non_valida"])
@@ -454,8 +553,8 @@ def verifica_quote(tpm: dict, nonce_hex: str, attivata: Legame | None = None) ->
     legata = attivata is not None and hmac.compare_digest(attivata.aik_nome, nome.hex()) and \
         hmac.compare_digest(attivata.ek_sha256, impronta_ek(tpm.get("ek_pub")) or "")
     if not legata:
-        return EsitoQuote("non_legata", segnali + ["tpm_aik_non_legata"], dich.pcr, attest.firmware)
-    return EsitoQuote("valida", segnali, dich.pcr, attest.firmware)
+        return EsitoQuote("non_legata", segnali + ["tpm_aik_non_legata"], dich.pcr, attest.firmware, sul_corpo)
+    return EsitoQuote("valida", segnali, dich.pcr, attest.firmware, sul_corpo)
 
 
 # ---------------------------------------------------------------- EK e tipo di TPM
@@ -573,7 +672,7 @@ class EsitoTpm:
     tipo: str
     costruttore: str | None
     quote: str
-
+    attestata: bool = False      # W1: EK verificato, AIK attivata, quote sul corpo, chiave del torneo certificata
 
 def valuta(dati: dict, archivio: certificati.Archivio | None = None, legame: Legame | None = None) -> EsitoTpm:
     """
@@ -600,4 +699,12 @@ def _valuta(dati: dict, archivio: certificati.Archivio | None, legame: Legame | 
         segnali.add("tpm_ek_non_verificato")
     if quote.firmware is not None and isinstance(tpm.get("firmware"), int) and tpm["firmware"] != quote.firmware:
         segnali.add("tpm_dati_incoerenti")         # versione del firmware dichiarata diversa da quella firmata dal TPM
-    return EsitoTpm(sorted(segnali), classe.tipo, classe.costruttore, stato)
+    chiave = chiave_attestata(tpm, dati.get("nonce") or "", legame)
+    if chiave == "non_valida":
+        segnali.add("tpm_chiave_non_attestata")
+    attestata = stato == "valida" and quote.corpo and chiave == "valida" and "tpm_dati_incoerenti" not in segnali
+    if not attestata and legame is not None and legame.chiave and tpm.get("presente") and tpm.get("versione") == 2:
+        # W1: AIK attivata e chiave del torneo nota, ma manca un pezzo della catena (EK, quote sul corpo, chiave certificata).
+        # Senza AIK attivata lo dice già `tpm_aik_non_legata`.
+        segnali.add("tpm_non_attestato")
+    return EsitoTpm(sorted(segnali), classe.tipo, classe.costruttore, stato, attestata)

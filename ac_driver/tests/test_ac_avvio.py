@@ -77,7 +77,7 @@ def test_il_riavvio_e_con_avviso_forzato_solo_a_t5_e_rimandabile_una_volta():
 
 
 def test_i_comandi_di_avvio_e_riavvio_passano_dal_controllo_del_client():
-    assert PIPE.index("IyacClientAmmesso(pipe)") < PIPE.index("IyacGestisci(c, request, bytes, &response)")
+    assert PIPE.index("IyacClientAmmesso(pipe, &c->clientSessione)") < PIPE.index("IyacGestisci(c, request, bytes, &response)")
     for comando in ("AVVIO apri", "AVVIO chiudi", "RIAVVIO ora", "RIAVVIO attesa", "RIAVVIO rimanda", "RIAVVIO forzato"):
         assert f'"{comando}"' in PIPE
     # confronto esatto: lunghezza uguale e memcmp, niente prefissi
@@ -148,6 +148,7 @@ def test_il_torneo_scade_da_solo_e_il_driver_torna_su_richiesta():
     """Se il Desktop non manda mai «AVVIO chiudi», dopo IYAC_TORNEO_ORE_MAX il driver torna su richiesta (D188)."""
     assert "#define IYAC_TORNEO_ORE_MAX      72u" in INTEST_SERVIZIO
     aperto = ct.corpo_funzione(AVVIO, "IyacAvvioTorneoAperto")
-    assert "IyacOraUnix() > scadenza" in aperto and "IyacAvvioImposta(FALSE)" in aperto
+    assert "IyacOraUnix() > scadenza" in aperto and "IyacAvvioImposta(FALSE, NULL, 0, 0)" in aperto
     imposta = ct.corpo_funzione(AVVIO, "IyacAvvioImposta")
-    assert "IYAC_REG_TORNEO_SCADENZA, apri ? IyacOraUnix() + IYAC_TORNEO_ORE_MAX * 3600u : 0u" in imposta
+    # D210: la scadenza viene dal messaggio firmato dal server, mai oltre il tetto di 72 ore
+    assert "IYAC_REG_TORNEO_SCADENZA, apri ? (DWORD)scadenza : 0u" in imposta and "IYAC_TORNEO_ORE_MAX * 3600ull" in imposta

@@ -260,7 +260,8 @@ def test_le_sonde_non_toccano_i_registri_di_controllo():
 # ---------------------------------------------------------------- servizio
 
 def test_le_sonde_del_servizio_sono_spente_di_serie_e_solo_a_torneo_aperto():
-    assert "g_sondeAccese = 0" in PCIE
+    # D210: fuori dal torneo spente; a torneo aperto (firmato dal server) accese finché un'autorizzazione non le spegne
+    assert "g_sondeSpente = 0" in PCIE
     assert "IyacAvvioTorneoAperto" in ct.corpo_funzione(PCIE, "IyacSondeImposta")
     assert "IyacAvvioTorneoAperto" in ct.corpo_funzione(PCIE, "IyacSondeAccese")
     assert "SONDE accendi" in PIPE and "SONDE spegni" in PIPE

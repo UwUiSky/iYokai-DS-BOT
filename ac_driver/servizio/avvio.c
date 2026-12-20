@@ -9,9 +9,12 @@
  * forzato. Mai un riavvio senza avviso; mai un riavvio se il driver è già partito con Windows.
  * Funzioni coperte: SPEC D.18, D188, D197.
  *
+ * D210: «torneo aperto» solo con il messaggio «apri» firmato dal server (torneo.c), salvato in HKLM e riverificato a ogni lettura
+ * (firma, torneo, build, scadenza). Senza messaggio valido il torneo è chiuso. Il riavvio vuole un'autorizzazione del server.
  * Il servizio cambia solo il StartType del proprio driver (nessun altro servizio).
  */
 #include "iyac_servizio.h"
+#include "torneo_analisi.h"
 
 #ifndef SHTDN_REASON_MAJOR_APPLICATION
 #define SHTDN_REASON_MAJOR_APPLICATION 0x00040000
@@ -48,6 +51,55 @@ static BOOL IyacRegScrivi(const WCHAR *nome, DWORD valore)
     return result == ERROR_SUCCESS;
 }
 
+static BOOL IyacRegScriviBinario(const WCHAR *nome, const BYTE *dati, DWORD len)
+{
+    HKEY key = NULL;
+    LONG result;
+    if (g_registroPulito) {
+        return FALSE;
+    }
+    result = RegCreateKeyExW(HKEY_LOCAL_MACHINE, IYAC_REG_KEY, 0, NULL, 0, KEY_SET_VALUE, NULL, &key, NULL);
+    if (result != ERROR_SUCCESS) {
+        return FALSE;
+    }
+    result = (dati != NULL && len != 0) ? RegSetValueExW(key, nome, 0, REG_BINARY, dati, len) : RegDeleteValueW(key, nome);
+    RegCloseKey(key);
+    return result == ERROR_SUCCESS || result == ERROR_FILE_NOT_FOUND;
+}
+
+/* Cache dell'ultima apertura verificata: la firma si ricontrolla solo se il testo salvato cambia. */
+static SRWLOCK g_apertura = SRWLOCK_INIT;
+static BYTE g_aperturaTesto[IYAC_TORNEO_TESTO_MAX];
+static DWORD g_aperturaLen;
+static DWORD g_aperturaScadenza;
+static BOOL g_aperturaValida;
+
+static BOOL IyacAperturaSalvataValida(DWORD scadenza)
+{
+    BYTE testo[IYAC_TORNEO_TESTO_MAX];
+    DWORD len = sizeof(testo);
+    DWORD type = 0;
+    BOOL valida;
+
+    ZeroMemory(testo, sizeof(testo));
+    if (RegGetValueW(HKEY_LOCAL_MACHINE, IYAC_REG_KEY, IYAC_REG_TORNEO_FIRMATO, RRF_RT_REG_BINARY, &type, testo, &len) != ERROR_SUCCESS ||
+        len == 0 || len > sizeof(testo)) {
+        return FALSE;
+    }
+    AcquireSRWLockExclusive(&g_apertura);
+    if (g_aperturaLen == len && g_aperturaScadenza == scadenza && memcmp(g_aperturaTesto, testo, len) == 0) {
+        valida = g_aperturaValida;
+    } else {
+        valida = IyacTorneoAperturaValida(testo, len, scadenza);
+        CopyMemory(g_aperturaTesto, testo, len);
+        g_aperturaLen = len;
+        g_aperturaScadenza = scadenza;
+        g_aperturaValida = valida;
+    }
+    ReleaseSRWLockExclusive(&g_apertura);
+    return valida;
+}
+
 /* Secondi Unix di adesso (bastano 32 bit fino al 2106). */
 static DWORD IyacOraUnix(void)
 {
@@ -60,8 +112,9 @@ static DWORD IyacOraUnix(void)
 }
 
 /*
- * Torneo aperto? Se la scadenza è passata (o manca) il torneo si chiude qui: il driver torna su richiesta
- * anche se il Desktop non ha mai mandato «AVVIO chiudi» (D188: con Windows SOLO finché il torneo è aperto).
+ * Torneo aperto? Solo con l'apertura firmata dal server ancora valida (D210). Se la scadenza è passata (o manca) il torneo si
+ * chiude qui: il driver torna su richiesta anche se nessuno l'ha chiuso (D188: con Windows SOLO finché il torneo è aperto).
+ * Un'apertura salvata che non vale (firma, torneo, build) non apre nulla, ma non si cancella: la chiude solo la scadenza.
  */
 BOOL IyacAvvioTorneoAperto(void)
 {
@@ -71,10 +124,10 @@ BOOL IyacAvvioTorneoAperto(void)
         return FALSE;
     }
     if (!IyacRegLeggi(IYAC_REG_TORNEO_SCADENZA, &scadenza) || IyacOraUnix() > scadenza) {
-        (void)IyacAvvioImposta(FALSE);
+        (void)IyacAvvioImposta(FALSE, NULL, 0, 0);
         return FALSE;
     }
-    return TRUE;
+    return IyacAperturaSalvataValida(scadenza);
 }
 
 /* Il file del driver sta dove il caricatore di avvio lo cerca (System32\drivers)? Altrimenti non si cambia nulla. */
@@ -91,12 +144,18 @@ static BOOL IyacDriverNelPercorsoDiAvvio(void)
     return GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES;
 }
 
-BOOL IyacAvvioImposta(BOOL apri)
+BOOL IyacAvvioImposta(BOOL apri, const char *firmato, size_t firmatoLen, unsigned long long scadenza)
 {
     SC_HANDLE scm;
     SC_HANDLE svc;
     BOOL ok;
 
+    /* Aprire vuole il messaggio firmato (già verificato da IyacTorneoAutorizza) e la sua scadenza, entro il tetto di 72 ore. */
+    if (apri && (firmato == NULL || firmatoLen == 0 || firmatoLen > IYAC_TORNEO_TESTO_MAX || scadenza == 0 ||
+                 scadenza > (unsigned long long)IyacOraUnix() + IYAC_TORNEO_ORE_MAX * 3600ull + IYAC_TORNEO_ANTICIPO_S)) {
+        SetLastError(ERROR_INVALID_PARAMETER);
+        return FALSE;
+    }
     if (apri && !IyacDriverNelPercorsoDiAvvio()) {
         SetLastError(ERROR_FILE_NOT_FOUND);
         return FALSE;
@@ -118,7 +177,9 @@ BOOL IyacAvvioImposta(BOOL apri)
     if (!ok) {
         return FALSE;
     }
-    IyacRegScrivi(IYAC_REG_TORNEO_SCADENZA, apri ? IyacOraUnix() + IYAC_TORNEO_ORE_MAX * 3600u : 0u);
+    /* Prima il messaggio e la scadenza, poi il flag: un'apertura a metà non vale (manca la firma o non torna la scadenza). */
+    IyacRegScriviBinario(IYAC_REG_TORNEO_FIRMATO, apri ? (const BYTE *)firmato : NULL, apri ? (DWORD)firmatoLen : 0u);
+    IyacRegScrivi(IYAC_REG_TORNEO_SCADENZA, apri ? (DWORD)scadenza : 0u);
     IyacRegScrivi(IYAC_REG_TORNEO_APERTO, apri ? 1u : 0u);
     /* Il conto dei rinvii resta per torneo: chiudi + apri non ne regala un altro. Lo toglie la PULIZIA (chiave di registro cancellata)
      * o un riavvio riuscito (IyacAvvioCopertura). */

@@ -9,8 +9,10 @@ Il driver viene dalla riserva di varianti attestate (lotti mensili dell'owner, s
 servizio si ricostruisce per ogni download e si ricambia ogni ROTAZIONE_S nella stessa sessione (D187); il server manda domande a
 sorpresa ogni pochi minuti, a cui risponde solo la build della sessione, a tempo misurato (`/api/ac/domanda`). Un'impronta sbagliata o una firma non valida è una manomissione (`core/ac_controllo.py`).
 Con la sessione parte anche l'attivazione della AIK del TPM (D205): credenziale nella risposta, segreto aperto dal TPM con
-`POST /api/ac/attiva` (`core/ac_tpm_attivazione.py`).
-Funzioni coperte: SPEC D.19 (#179, D172, D197, D205)
+`POST /api/ac/attiva` (`core/ac_tpm_attivazione.py`). «Torneo aperto» e le azioni pericolose nel servizio (riavvio, sonde spente,
+pulizia, fine) le autorizza il server con un messaggio firmato (`POST /api/ac/torneo`, D210, `core/ac_torneo_logic.py`). Segnali per
+lo staff (W5): risposta giusta ma oltre RISPOSTA_LENTA_MS, stessa EK attivata da un'altra persona in un torneo aperto.
+Funzioni coperte: SPEC D.19 (#179, D172, D197, D205, D210)
 Dipende da: core/ac_build_logic.py, core/rilasci.py, core/repositories/tornei_repo.py
 """
 
@@ -28,6 +30,7 @@ from core import ac_firma_logic as firma
 from core import iyokai_ac_logic as ac_logica
 from core import ac_controllo as controllo
 from core import ac_tpm_attivazione as attivazione
+from core import ac_torneo_logic as torneo_logica
 from core import tornei_flusso_logic as flusso_logica
 from core import rilasci
 from core.iyokai_ac_logic import ErroreAC
@@ -38,6 +41,7 @@ ROTAZIONE_S = 4 * 3600            # D187: il servizio si ricambia ogni 4 ore (nu
 TOLLERANZA_ROTAZIONE_S = 3600     # oltre ROTAZIONE_S + questo, i rapporti della build vecchia non valgono più (ac_build_scaduta)
 DOMANDA_MIN_S, DOMANDA_MAX_S = 120, 360   # una domanda a sorpresa ogni 2-6 minuti, a caso
 RISPOSTA_MAX_MS = 20_000          # più lenta di così: un servizio messo in pausa o emulato (la rete normale sta molto sotto)
+RISPOSTA_LENTA_MS = 5_000         # W5: giusta ma oltre pochi secondi (servizio fermato un attimo, risposta girata altrove): segnale
 TOLLERANZA_SCADUTE = 5            # dati di una build già sostituita: dalla quinta volta (e ogni 5) un avviso allo staff, mai esclusione
 
 
@@ -195,7 +199,67 @@ async def attiva_aik(user_id: int, dati: object) -> dict:
     torneo = await _torneo_con_ac(dati.get("torneo"), user_id)
     if not await attivazione.attiva(torneo["id"], user_id, dati.get("segreto"), repo._pool):
         raise ErroreAC("ac_sessione_non_valida")
+    await _ek_condivisa(torneo["id"], user_id)
     return {"aik": "attivata"}
+
+
+async def _ek_condivisa(torneo_id: int, user_id: int) -> None:
+    """
+    W5: la stessa EK (provata con ActivateCredential) attivata da un'altra persona in un torneo aperto: un PC per due account, o un
+    TPM che firma per un altro. Segnale allo staff di ogni torneo coinvolto; agli altri tornei niente nomi di fuori. Mai esclusione.
+    """
+    altre = await attivazione.stessa_ek(torneo_id, user_id, repo._pool)
+    if not altre:
+        return
+    qui = [f"<@{u}>" for t, u in altre if t == torneo_id]
+    await controllo.segnala_staff_una_volta(torneo_id, user_id, "ek_condivisa", {"volte": len(altre), "dettaglio": qui},
+                                            ",".join(str(u) for _, u in altre))
+    for t, u in altre:
+        if t != torneo_id:
+            await controllo.segnala_staff_una_volta(t, u, "ek_condivisa", {"volte": 1, "dettaglio": []}, str(user_id))
+
+
+async def autorizza_torneo(user_id: int, dati: object, ambiente=None) -> dict:
+    """
+    `{torneo, azione, sfida, build, sessione}`: il messaggio firmato dal server che il servizio vuole per aprire o chiudere il torneo e
+    per riavvio, sonde spente, pulizia, fine e gioco 0 (D210). `sfida` è quella monouso del servizio, `build` la sua variante,
+    `sessione` l'impronta della sua chiave del torneo (64 zeri se non c'è). Si firma solo se: la build è della persona per quel
+    torneo ed è stata scaricata; la sessione, se c'è, è quella registrata; aprire e riavviare a torneo non chiuso, con iscrizione e
+    consenso; le azioni che tolgono copertura solo a torneo chiuso o per chi non ne fa più parte. Torna `{messaggio, scadenza}`.
+    """
+    if not isinstance(dati, dict) or dati.get("azione") not in torneo_logica.AZIONI or not all(
+            torneo_logica.sha_valido(dati.get(k)) for k in ("sfida", "build", "sessione")):
+        raise ErroreAC("ac_autorizzazione_non_valida")
+    chiave = torneo_logica.chiave_da_ambiente(ambiente if ambiente is not None else os.environ)
+    if chiave is None:
+        raise ErroreAC("ac_torneo_chiave_mancante")
+    torneo_id, azione = dati.get("torneo"), dati["azione"]
+    if isinstance(torneo_id, bool) or not isinstance(torneo_id, int) or not 0 < torneo_id < 2**63:
+        raise ErroreAC("ac_torneo_sconosciuto")
+    torneo = await repo.torneo(torneo_id)
+    if torneo is None or not torneo.get("ac_richiesto"):
+        raise ErroreAC("ac_torneo_sconosciuto")
+    build = await repo.build_per_variante(torneo_id, user_id, dati["build"])
+    if build is None or build["scaricata_il"] is None:
+        raise ErroreAC("ac_autorizzazione_non_valida")   # non è una build sua per questo torneo: niente firma
+    if dati["sessione"] != torneo_logica.SESSIONE_VUOTA:
+        sessione = await repo.sessione_ac(torneo_id, user_id)
+        if sessione is None or not uguali(torneo_logica.impronta_sessione(sessione["chiave"]), dati["sessione"]):
+            raise ErroreAC("ac_autorizzazione_non_valida")
+    in_corso = torneo["stato"] in STATI_TORNEO_VALIDI and await repo.e_iscritto(torneo_id, user_id)
+    if azione in torneo_logica.AZIONI_DI_CHIUSURA:
+        if in_corso:
+            raise ErroreAC("ac_torneo_in_corso")   # chi gioca non spegne il controllo a metà torneo
+    else:
+        await _torneo_con_ac(torneo_id, user_id)   # aprire e riavviare: torneo non chiuso, iscrizione, PC
+        if await repo.manomissione(torneo_id, user_id) is not None:
+            raise ErroreAC("ac_manomissione")
+        consenso = await repo.ultimo_consenso(user_id, torneo_id, ac_logica.MODULO_ANTICHEAT)
+        if not flusso_logica.consenso_ac_valido(consenso, torneo):
+            raise ErroreAC("ac_consenso_mancante")
+    scadenza = torneo_logica.scadenza_per(azione, int(datetime.now(timezone.utc).timestamp()))
+    messaggio = torneo_logica.firmato(chiave, azione, torneo_id, dati["build"], dati["sessione"], scadenza, dati["sfida"])
+    return {"messaggio": messaggio, "scadenza": scadenza}
 
 
 async def controlla_chiave(user_id: int, torneo_id: int, chiave: str):
@@ -285,6 +349,7 @@ async def risposta(user_id: int, dati: object) -> dict:
         if chiusa is None:
             raise ErroreAC("ac_domanda_non_valida")
         await _build_superata(riga["torneo_id"], user_id)
+        await _se_lenta(riga["torneo_id"], user_id, esito_ricambio, chiusa["ms"])
         return {"esito": esito_ricambio, "ms": chiusa["ms"]}
     if not logica.firma_ecdsa_valida(riga["chiave_build"], testo, dati["firma"]):
         await repo.chiudi_domanda(riga["id"], user_id, "sbagliata")
@@ -299,7 +364,14 @@ async def risposta(user_id: int, dati: object) -> dict:
         await controllo.segnala_staff(riga["torneo_id"], user_id, "risposte_tardive", {
             "volte": await repo.domande_tardive(riga["torneo_id"], user_id),
             "quando": [{"ora": q["emessa_il"].isoformat(timespec="seconds"), "ms": q["ms"]} for q in quando]})
+    await _se_lenta(riga["torneo_id"], user_id, esito, chiusa["ms"])
     return {"esito": esito, "ms": chiusa["ms"]}
+
+
+async def _se_lenta(torneo_id: int, user_id: int, esito: str, ms: int) -> None:
+    """W5: una risposta giusta ma più lenta di RISPOSTA_LENTA_MS è un segnale per lo staff (una volta ogni mezz'ora), mai un'esclusione."""
+    if esito == "giusta" and ms > RISPOSTA_LENTA_MS:
+        await controllo.segnala_staff_una_volta(torneo_id, user_id, "risposta_lenta", {"dettaglio": [f"{ms} ms"]}, "lenta")
 
 
 # ------------------------------------------------------------------ pulizia finale

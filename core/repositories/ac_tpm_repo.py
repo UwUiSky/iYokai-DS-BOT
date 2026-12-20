@@ -45,6 +45,15 @@ class TpmRepository:
             "SELECT aik_nome, ek_sha256 FROM ac_tpm_attivazioni WHERE torneo_id = $1 AND user_id = $2 AND chiave = $3 "
             "AND attivata_il IS NOT NULL", torneo_id, user_id, chiave)
 
+    async def stessa_ek(self, torneo_id: int, user_id: int, limite: int = 5):
+        """Altre persone con la stessa EK attivata in un torneo aperto (`torneo_id`, `user_id`), le più recenti prima."""
+        return await self._pool.fetch(
+            "SELECT o.torneo_id, o.user_id FROM ac_tpm_attivazioni a "
+            "JOIN ac_tpm_attivazioni o ON o.ek_sha256 = a.ek_sha256 AND o.user_id <> a.user_id AND o.attivata_il IS NOT NULL "
+            "JOIN tornei t ON t.id = o.torneo_id AND t.stato = 'aperto' "
+            "WHERE a.torneo_id = $1 AND a.user_id = $2 AND a.attivata_il IS NOT NULL ORDER BY o.attivata_il DESC LIMIT $3",
+            torneo_id, user_id, limite)
+
 
 def _get_pool():
     from core.database import db

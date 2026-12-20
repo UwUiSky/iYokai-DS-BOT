@@ -217,7 +217,9 @@ def test_invia_pulizia_manda_il_rapporto_finale_al_bot():
     testo = _rapporto_testo(pulizia={"copie_trovate": [], "file_rimossi": 1, "al_riavvio": 0, "riavvio_necessario": True})
     c, _ = _client(testo)
     c.invia_pulizia(Srv(), 9, [SHA])
-    assert mandati == [("POST", "/api/ac/pulizia", {"torneo": 9, "risposta": testo.decode()})]
+    # D210: prima l'autorizzazione del bot per la pulizia (qui il bot finto non la dà: fuori dal torneo il servizio non la chiede)
+    assert mandati[0][:2] == ("POST", "/api/ac/torneo") and mandati[0][2]["azione"] == "pulizia"
+    assert mandati[1:] == [("POST", "/api/ac/pulizia", {"torneo": 9, "risposta": testo.decode()})]
 
 
 def test_pulizia_con_rapporto_senza_sezione_si_rifiuta():
