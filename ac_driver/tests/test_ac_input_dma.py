@@ -267,6 +267,7 @@ def test_agganci_minimi():
 
 
 def test_il_server_accetta_iommu_e_identita():
+    pytest.importorskip("aiohttp", reason="lato server del bot: gira nella suite del bot su Linux, non nel lavoro Windows dell'AC")
     import copy
 
     from core import ac_rapporto_logic as R

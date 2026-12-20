@@ -432,6 +432,7 @@ int main(void) {{
 
 
 def test_il_server_accetta_la_sezione_input_e_il_movimento_non_conta_da_solo():
+    pytest.importorskip("aiohttp", reason="lato server del bot: gira nella suite del bot su Linux, non nel lavoro Windows dell'AC")
     import copy
 
     from core import ac_rapporto_logic as R

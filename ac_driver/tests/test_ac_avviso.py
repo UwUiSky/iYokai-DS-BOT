@@ -48,5 +48,5 @@ def test_compilato_il_testo_e_identico(tmp_path):
                      'int main(void){fputs(IyacAvviso,stdout);return 0;}\n')
     subprocess.run(["gcc", "-I", str(A.RADICE / "include"), str(prova), "-o", str(tmp_path / "a")], check=True, timeout=120)
     uscita = subprocess.run([str(tmp_path / "a")], capture_output=True, timeout=30).stdout
-    assert uscita.decode("utf-8") == A.testo()
+    assert uscita.decode("utf-8").replace("\r\n", "\n") == A.testo()   # su Windows stdout in modo testo scrive \r\n
     assert A.testo().encode("utf-8") in (tmp_path / "a").read_bytes()   # in chiaro nel binario, leggibile con «strings»

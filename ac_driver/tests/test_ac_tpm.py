@@ -243,6 +243,7 @@ def test_i_file_nuovi_compilano_con_mingw():
 
 
 def test_il_server_accetta_le_sezioni_tpm_e_hwid():
+    pytest.importorskip("aiohttp", reason="lato server del bot: gira nella suite del bot su Linux, non nel lavoro Windows dell'AC")
     from core import ac_rapporto_logic as R
     from tests.test_ac_rapporto import _abi2
 

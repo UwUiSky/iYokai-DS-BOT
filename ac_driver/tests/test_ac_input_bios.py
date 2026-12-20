@@ -175,6 +175,7 @@ def test_segnali_con_peso_e_testo():
 
 
 def test_il_server_accetta_la_sezione_bios_impronta():
+    pytest.importorskip("aiohttp", reason="lato server del bot: gira nella suite del bot su Linux, non nel lavoro Windows dell'AC")
     import copy
 
     from core import ac_confronti_logic as C

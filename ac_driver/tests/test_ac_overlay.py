@@ -60,7 +60,7 @@ int main(void) {
     printf("9 %%u\n", IyacOverlayGiudicaFinestra(IYAC_OV_F_ESCLUSA_CATTURA | IYAC_OV_F_COPRE_GIOCO | IYAC_OV_F_PROGRAMMA_NOTO));
     return 0;
 }
-''' % {"analisi": str(ANALISI_C), "dati": str(DATI)}
+''' % {"analisi": ANALISI_C.as_posix(), "dati": DATI.as_posix()}  # barre in avanti: niente «\\i» nelle stringhe C su Windows
 
 
 @pytest.fixture(scope="module")
