@@ -50,6 +50,12 @@ def test_nessun_motivo_fisso_nel_codice():
             for k in nodo.keywords:
                 if k.arg in PAROLE_CHIAVE and _e_testo_fisso(k.value):
                     trovati.append(f"{percorso.relative_to(RADICE)}:{k.value.lineno} {ast.unparse(k.value)[:60]}")
+        for nodo in ast.walk(albero):
+            # dizionari passati con ** (per esempio {"reason": "..."})
+            if isinstance(nodo, ast.Dict):
+                for chiave, valore in zip(nodo.keys, nodo.values):
+                    if isinstance(chiave, ast.Constant) and chiave.value in PAROLE_CHIAVE and _e_testo_fisso(valore):
+                        trovati.append(f"{percorso.relative_to(RADICE)}:{valore.lineno} {ast.unparse(valore)[:60]}")
     assert not trovati, "Motivi fissi nel codice (usa motivo_registro):\n" + "\n".join(trovati)
 
 

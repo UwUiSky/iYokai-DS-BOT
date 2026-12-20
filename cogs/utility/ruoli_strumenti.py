@@ -59,6 +59,7 @@ from core.ruoli_strumenti_logic import (
 )
 from core.scheduler import in_seconds, scheduler
 from core.ui_base import BaseView
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.ruoli_strumenti")
 
@@ -728,9 +729,9 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
         togli = [ammessi[i] for i in da_lasciare if i in ammessi and i in posseduti]
         try:
             if dai:
-                await add_roles_se_libero(membro, *dai, reason="Ruolo a scelta")
+                await add_roles_se_libero(membro, *dai, reason=await motivo_registro(guild, "reg_ruoli_strumenti_ruolo_scelta"))
             if togli:
-                await membro.remove_roles(*togli, reason="Ruolo a scelta")
+                await membro.remove_roles(*togli, reason=await motivo_registro(guild, "reg_ruoli_strumenti_ruolo_scelta"))
         except discord.HTTPException:
             return t("ruoli_strumenti_scelta_rifiutato", lingua)
         if not dai and not togli:

@@ -47,6 +47,7 @@ from core.role_safety import check_role_assignable, motivo_ruolo_automatico_non_
 from core.ruoli_strumenti_logic import PAUSA_MASSA_SECONDI, RUOLI_TEMPORANEI_ACTION_TYPE
 from core.scheduler import in_seconds, scheduler
 from core.security_raid_state import DURATA_RAID_SECONDI, raid_in_corso
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.autoroles")
 
@@ -128,7 +129,7 @@ class AutorolesCog(CogConGruppi, commands.Cog):
         if not da_dare:
             return
         try:
-            await member.add_roles(*da_dare, reason="Ruolo automatico")
+            await member.add_roles(*da_dare, reason=await motivo_registro(member, "reg_autoroles_ruolo_automatico"))
         except discord.HTTPException as errore:
             logger.warning("Ruoli automatici non dati a %s nel server %s: %s", member.id, member.guild.id, errore)
 
@@ -307,7 +308,7 @@ class AutorolesCog(CogConGruppi, commands.Cog):
                 if not ruoli:
                     continue
                 try:
-                    await member.add_roles(*ruoli, reason="Sincronizzazione dei ruoli automatici")
+                    await member.add_roles(*ruoli, reason=await motivo_registro(guild, "reg_autoroles_sincronizzazione_dei_ruoli_automatici"))
                     cambiati += 1
                 except discord.HTTPException:
                     errori += 1

@@ -28,6 +28,7 @@ from core.ruoli_vocali_logic import (
     cambio_ruoli,
     correzioni,
 )
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.ruoli_vocali")
 
@@ -82,9 +83,9 @@ class RuoliVocaliCog(CogConGruppi, commands.Cog):
         ruoli_togliere = [r for r in (guild.get_role(rid) for rid in da_togliere) if r is not None]
         try:
             if ruoli_dare:
-                await add_roles_se_libero(member, *ruoli_dare, reason="Ruolo vocale")
+                await add_roles_se_libero(member, *ruoli_dare, reason=await motivo_registro(guild, "reg_ruoli_vocali_ruolo_vocale"))
             if ruoli_togliere:
-                await member.remove_roles(*ruoli_togliere, reason="Ruolo vocale")
+                await member.remove_roles(*ruoli_togliere, reason=await motivo_registro(guild, "reg_ruoli_vocali_ruolo_vocale"))
         except discord.HTTPException as errore:
             logger.warning("Ruolo vocale non aggiornato per %s nel server %s: %s", member.id, guild.id, errore)
 

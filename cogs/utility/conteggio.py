@@ -30,6 +30,7 @@ from core.giveaway_logic import motivo_ruolo_non_assegnabile, motivo_ruolo_per_a
 from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.ui_base import BaseView
 from core.repositories.counting_game_repo import NON_CAMBIA, TroppiAvvisi, TroppiCanali, TroppiTraguardi, counting_game_repo
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.conteggio")
 
@@ -163,7 +164,7 @@ class ConteggioCog(CogConGruppi, commands.Cog):
                 ruolo = message.guild.get_role(traguardo.ruolo_id)
                 if ruolo is not None:
                     try:
-                        await add_roles_se_libero(message.author, ruolo, reason="Traguardo del conteggio")
+                        await add_roles_se_libero(message.author, ruolo, reason=await motivo_registro(message.author, "reg_conteggio_traguardo_del_conteggio"))
                     except discord.HTTPException:
                         logger.info("Conteggio: ruolo %s non dato a %s", ruolo.id, message.author.id)
             if traguardo.messaggio:
@@ -190,7 +191,7 @@ class ConteggioCog(CogConGruppi, commands.Cog):
         if ruolo is None or not isinstance(message.author, discord.Member):
             return
         try:
-            await add_roles_se_libero(message.author, ruolo, reason="Ultimo del conteggio")
+            await add_roles_se_libero(message.author, ruolo, reason=await motivo_registro(guild, "reg_conteggio_ultimo_del_conteggio"))
         except discord.HTTPException:
             logger.info("Conteggio: ruolo %s non dato a %s", ruolo.id, message.author.id)
             return
@@ -204,7 +205,7 @@ class ConteggioCog(CogConGruppi, commands.Cog):
         if ruolo is None or membro is None or ruolo not in membro.roles:
             return
         try:
-            await membro.remove_roles(ruolo, reason="Non è più l'ultimo del conteggio")
+            await membro.remove_roles(ruolo, reason=await motivo_registro(guild, "reg_conteggio_non_piu_ultimo_del_conteggio"))
         except discord.HTTPException:
             pass
 

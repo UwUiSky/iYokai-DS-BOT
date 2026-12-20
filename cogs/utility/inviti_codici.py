@@ -31,6 +31,7 @@ from core.inviti_codici_logic import (
 from core.repositories.invite_links_repo import invite_links_repo
 from core.repositories.inviti_extra_repo import TroppeEtichette, inviti_extra_repo
 from core.ui_base import BaseView
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.inviti_codici")
 
@@ -218,7 +219,7 @@ class InvitiCodiciCog(CogConGruppi, commands.Cog):
             await interaction.followup.send(await testo_per(interaction, "invites_troppi_inviti", massimo=MAX_INVITI_SERVER))
             return
         try:
-            invito = await canale.create_invite(max_age=0, max_uses=usi, unique=True, reason=f"Creato da {interaction.user} (iYokai)")
+            invito = await canale.create_invite(max_age=0, max_uses=usi, unique=True, reason=await motivo_registro(guild, "reg_inviti_codici_creato_da_iyokai", user=interaction.user))
         except discord.HTTPException:
             await interaction.followup.send(await testo_per(interaction, "invites_creazione_fallita"))
             return
@@ -276,7 +277,7 @@ class InvitiCodiciCog(CogConGruppi, commands.Cog):
             if invito is None:
                 continue  # già sparito
             try:
-                await invito.delete(reason=f"Cancellato da {chi} (iYokai)")
+                await invito.delete(reason=await motivo_registro(guild, "reg_inviti_codici_cancellato_da_iyokai", chi=chi))
             except discord.Forbidden:
                 return fatti, True
             except discord.NotFound:

@@ -33,6 +33,7 @@ from core.repositories.form_repo import Form, FormResponse, form_repo
 from core.role_safety import check_role_assignable, motivo_ruolo_automatico_non_assegnabile
 from core.ui_base import BaseModal, BaseView
 from core.ripristino_differito import ripristina_in_background
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.forms")
 
@@ -135,7 +136,7 @@ class FormsCog(CogConGruppi, commands.Cog):
         if membro is None or ruolo is None:
             return t("forms_ruolo_non_dato_uscito", lingua)
         try:
-            await membro.add_roles(ruolo, reason=f"Candidatura accettata: {form.name}")
+            await membro.add_roles(ruolo, reason=await motivo_registro(guild, "reg_forms_candidatura_accettata", name=form.name))
         except discord.HTTPException:
             return t("forms_ruolo_non_dato_discord", lingua)
         return t("forms_ruolo_dato", lingua)

@@ -74,6 +74,7 @@ MARGINE_RINNOVO_TOKEN = timedelta(minutes=5)
 _pausa = asyncio.sleep
 
 from core.backup_ripristino_modo import SETTING_AUTO_INVITE_ON_JOIN, SETTING_RESTORE_MODE, imposta_modo  # noqa: E402  (D16: il punto unico)
+from core.motivi_salvati import motivo_registro
 
 # Da cogs/moderation/_shared.py — stesso canale già usato per il log
 # di moderazione, riusato per l'avviso "un utente kickato è rientrato"
@@ -490,7 +491,7 @@ class RestoreCog(CogConGruppi, commands.Cog):
         for canale in self._canali_per_invito(interaction):
             try:
                 invito = await canale.create_invite(
-                    max_age=7 * 24 * 60 * 60, reason="Restore utenti (SPEC.md §11.11, invito classico)"
+                    max_age=7 * 24 * 60 * 60, reason=await motivo_registro(interaction.guild, "reg_restore_restore_utenti_spec_md_11")
                 )
             except (discord.HTTPException, AttributeError):
                 continue

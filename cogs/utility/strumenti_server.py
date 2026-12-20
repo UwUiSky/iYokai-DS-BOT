@@ -25,6 +25,7 @@ from core.strumenti_server_logic import (
     puo_entrare_nel_vocale, trova_emoji, troppo_pesante,
 )
 from core.ui_base import BaseView
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.strumenti_server")
 
@@ -57,7 +58,7 @@ class ConfermaEliminaThread(BaseView):
             await interaction.response.edit_message(content=await testo_per(interaction, "strumenti_thread_permesso"), view=None)
             return
         try:
-            await self.thread.delete(reason=f"Eliminato da {interaction.user} ({interaction.user.id})")
+            await self.thread.delete(reason=await motivo_registro(interaction.guild, "reg_strumenti_server_eliminato_da", user=interaction.user, id=interaction.user.id))
         except discord.HTTPException:
             await interaction.response.edit_message(content=await testo_per(interaction, "strumenti_non_riuscito"), view=None)
             return
@@ -171,7 +172,7 @@ class StrumentiServerCog(CogConGruppi, commands.Cog):
                 await self._dire(interaction, "strumenti_bot_manca_permesso", permesso="create_public_threads")
                 return
             try:
-                nuovo = await sede.create_thread(name=nome, type=discord.ChannelType.public_thread, reason=f"Creato da {interaction.user} ({interaction.user.id})")
+                nuovo = await sede.create_thread(name=nome, type=discord.ChannelType.public_thread, reason=await motivo_registro(interaction.guild, "reg_strumenti_server_creato_da", user=interaction.user, id=interaction.user.id))
             except discord.HTTPException:
                 await self._dire(interaction, "strumenti_non_riuscito")
                 return
@@ -189,7 +190,7 @@ class StrumentiServerCog(CogConGruppi, commands.Cog):
             return
         if azione.value == "archivia":
             try:
-                await bersaglio.edit(archived=True, reason=f"Archiviato da {interaction.user} ({interaction.user.id})")
+                await bersaglio.edit(archived=True, reason=await motivo_registro(interaction.guild, "reg_strumenti_server_archiviato_da", user=interaction.user, id=interaction.user.id))
             except discord.HTTPException:
                 await self._dire(interaction, "strumenti_non_riuscito")
                 return
@@ -222,7 +223,7 @@ class StrumentiServerCog(CogConGruppi, commands.Cog):
             await self._dire(interaction, "strumenti_bot_manca_permesso", permesso="move_members")
             return
         try:
-            await membro.move_to(canale, reason="Si è spostato con /vocali vai")
+            await membro.move_to(canale, reason=await motivo_registro(guild, "reg_strumenti_server_si_spostato_con_vocali_vai"))
         except discord.HTTPException:
             await self._dire(interaction, "strumenti_non_riuscito")
             return

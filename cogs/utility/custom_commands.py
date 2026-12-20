@@ -61,6 +61,7 @@ from core.repositories.saved_embed_repo import saved_embed_repo
 from core.scheduler import in_seconds, scheduler
 from core import azioni_sicure
 from core.role_safety import check_role_assignable, motivo_ruolo_automatico_non_assegnabile
+from core.motivi_salvati import motivo_registro
 
 PAUSA_MINIMA_INNESCO = 3  # secondi tra due richieste dello stesso utente, anche con cooldown 0
 logger = logging.getLogger("iyokai.custom_commands")
@@ -226,7 +227,7 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
         limite = datetime.now(timezone.utc) - timedelta(days=14, minutes=-5)
         try:
             await canale.purge(limit=tag.cancella_messaggi, before=discord.Object(id=prima_di), bulk=True,
-                               check=lambda m: not m.pinned and m.created_at > limite, reason=f"Tag {tag.name}")
+                               check=lambda m: not m.pinned and m.created_at > limite, reason=await motivo_registro(canale, "reg_custom_commands_tag", name=tag.name))
         except discord.HTTPException:
             logger.warning("Tag %s: pulizia del canale %s non riuscita.", tag.name, getattr(canale, "id", None))
 
@@ -241,9 +242,9 @@ class CustomCommandsCog(CogConGruppi, commands.Cog):
         mossa = azione_ruolo(tag.role_action, ruolo in membro.roles)
         try:
             if mossa == "dai":
-                await add_roles_se_libero(membro, ruolo, reason=f"Comando personalizzato {tag.name}")
+                await add_roles_se_libero(membro, ruolo, reason=await motivo_registro(membro, "reg_custom_commands_comando_personalizzato", name=tag.name))
             elif mossa == "togli":
-                await membro.remove_roles(ruolo, reason=f"Comando personalizzato {tag.name}")
+                await membro.remove_roles(ruolo, reason=await motivo_registro(membro, "reg_custom_commands_comando_personalizzato", name=tag.name))
         except discord.HTTPException:
             return t("customcomman_ruolo_non_cambiato", lingua)
         return None

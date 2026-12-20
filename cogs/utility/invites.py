@@ -32,6 +32,7 @@ from core.invite_tracker import invite_tracker
 from core.premium import PremiumModule, registry
 from core.repositories.invite_stats_repo import invite_stats_repo
 from core.repositories.inviti_extra_repo import TroppiEsclusi, inviti_extra_repo
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.invites")
 
@@ -126,7 +127,7 @@ class InvitesCog(CogConGruppi, commands.Cog):
             logger.info("Codice %s: il bot non può dare il ruolo %s nel server %s", codice, ruolo.id, member.guild.id)
             return
         try:
-            await add_roles_se_libero(member, ruolo, reason=f"Entrato con il codice {codice}")
+            await add_roles_se_libero(member, ruolo, reason=await motivo_registro(member, "reg_invites_entrato_con_il_codice", codice=codice))
         except discord.HTTPException:
             logger.warning("Codice %s: ruolo %s non dato a %s", codice, ruolo.id, member.id)
 
