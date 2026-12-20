@@ -97,3 +97,13 @@ all'ultima riga di `.claude/memoria/orchestratore.md`. Le decisioni sono in `rev
 - **L5** (#180) unito 34babcc8, issue chiusa (verifica-live).
 - **VO5** (#142, D206, dev-musica, wt-vo5, DB iyokai_wvo5): interruttore annunci per tutti, nodo locale preferito.
 - Suite completa fatta (4 parti), errori corretti (cd13139e). Poi: lavoro con l'owner.
+
+## Giro 9 (20/12) — campagna «sicurezza 10» (#150)
+- Fatto: valutazione dei reparti per l'owner; correzioni di base unite ce855853 (feed senza DOCTYPE, caratteri invisibili come \u,
+  SHA1 come impronta, azioni CI per SHA; PyNaCl resta 1.5 per discord.py, falle non raggiungibili).
+- Cacce: SC1 (iniezioni tecniche, in corso), SC2 (AI e contenuto Discord: 7 conf.), SC3 (web/API/Desktop/Android: 5 conf.).
+  Rapporti in scratchpad/sicurezza/sc*/rapporto.md, riassunto in .claude/rapporti/bug.md.
+- Correzioni: **SCF1** (custode-ai, wt-sc-ai, fix/sicurezza-ai, DB iyokai_wsic2) SC2-1…5,7,8,9; **SCF2** (dev-web, wt-sc-web,
+  fix/sicurezza-web, DB iyokai_wsic3) SC3-1…8 + blacklist + SC2-6. Decisioni D207, D208, D209.
+- Dopo: SC4 (driver e servizio AC in C), SC5 (lacune SC2: ID di altri server in backup/playlist/casi, nomi utente nei nomi di
+  canali, E5/E6 fuori dall'AI), correzioni di SC1, poi suite mirata e passi live.

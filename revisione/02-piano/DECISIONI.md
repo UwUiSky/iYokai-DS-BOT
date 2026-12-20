@@ -2568,3 +2568,18 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
 - Con gli annunci accesi (o un annuncio di sponsor in attesa) il player si collega di preferenza al nodo Lavalink locale, se è
   pronto: è l'unico che legge i clip. Se il nodo locale manca o è fermo si usa un altro nodo e il brano parte senza annuncio.
 - L'owner può cambiare questa scelta: basta dirlo.
+
+## D207 — Canale Kick «mio» solo se provato (D158, #150), 20/12/2026, scelta dell'orchestratore
+- Un canale Kick dichiarato da una persona non compare nell'hub né nella sezione iYokai finché la persona non prova che è suo
+  (OAuth di Kick se c'è, altrimenti un codice breve messo nella bio del canale, con tetto di tentativi).
+- Lo streamer vero può sempre togliere un collegamento falso al suo canale.
+
+## D208 — Un account Twitch, un solo account Discord nei ruoli collegati (#150), 20/12/2026, scelta dell'orchestratore
+- `twitch_id` è unico: lo stesso account Twitch non dà il ruolo collegato a più account Discord. Il secondo collegamento si
+  rifiuta con un messaggio chiaro; i doppioni già presenti tengono il collegamento più vecchio.
+
+## D209 — Tetto AI per persona anche fuori dai server (#150), 20/12/2026, scelta dell'orchestratore
+- In DM, con /help e con l'app installata sull'utente vale un tetto di 100 richieste AI al giorno a persona (una costante),
+  oltre al limite al minuto. Le quote gratuite sono comuni a tutti i server: senza tetto una persona sola le consumerebbe.
+- Le domande libere delle persone non entrano mai nella libreria comune della cache AI (solo server o utente).
+- L'owner può cambiare il numero: basta dirlo.
