@@ -27,6 +27,7 @@ from core.counter_logic import (
 )
 from core.counter_social import leggi_social
 from core.guild_iteration import for_each_guild_safely
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.counters")
 
@@ -161,7 +162,7 @@ class CounterWorker:
             return
         try:
             if canale.name != nome:
-                await self._rename(canale, nome, reason="Contatore")
+                await self._rename(canale, nome, reason=await motivo_registro(guild, "reg_counter_worker_contatore"))
         except RenameRateLimited:
             return  # al prossimo giro
         except discord.NotFound:

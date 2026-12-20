@@ -30,6 +30,7 @@ from core.invite_tracker import invite_tracker
 from core.repositories.invite_links_repo import LinkPersonale, invite_links_repo
 from core.repositories.invite_stats_repo import invite_stats_repo
 from core.blocchi_deboli import BlocchiDeboli
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.invite_service")
 
@@ -263,7 +264,7 @@ async def invito_discord(bot, guild: discord.Guild, link: LinkPersonale, membro=
         canale = scegli_canale(guild, membro)
         try:
             invito = await canale.create_invite(
-                max_age=0, max_uses=0, unique=True, reason="Link d'invito personale (iYokai)"
+                max_age=0, max_uses=0, unique=True, reason=await motivo_registro(guild, "reg_invite_service_link_invito_personale_iyokai")
             )
         except discord.Forbidden:
             return logica.SENZA_PERMESSO, None
@@ -309,7 +310,7 @@ async def elimina_link_membro(bot, guild_id: int, user_id: int) -> None:
         return
     try:
         invito = await bot.fetch_invite(codice, with_counts=False)
-        await invito.delete(reason="Il membro è uscito dal server")
+        await invito.delete(reason=await motivo_registro(guild_id, "reg_invite_service_il_membro_uscito_dal_server"))
     except (discord.NotFound, discord.Forbidden, discord.HTTPException):
         logger.info("Invito personale %s non cancellato (server %s).", codice, guild_id)
 

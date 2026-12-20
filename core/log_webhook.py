@@ -23,6 +23,7 @@ import discord
 
 from core.repositories.log_webhook_repo import ChiaveNonConfigurata, log_webhook_repo
 from core.blocchi_deboli import BlocchiDeboli
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.log_webhook")
 
@@ -180,10 +181,10 @@ async def _crea_o_leggi(canale: discord.TextChannel, client) -> discord.Webhook 
     if me is None or not canale.permissions_for(me).manage_webhooks:
         return None
     try:
-        nuovo = await canale.create_webhook(name=NOME_WEBHOOK, reason="Log via webhook (/admin-log webhook)")
+        nuovo = await canale.create_webhook(name=NOME_WEBHOOK, reason=await motivo_registro(canale, "reg_log_webhook_log_via_webhook_admin_log"))
         await log_webhook_repo.salva(canale.guild.id, canale.id, nuovo.id, nuovo.token)
     except ChiaveNonConfigurata:
-        await nuovo.delete(reason="Chiave di cifratura mancante")
+        await nuovo.delete(reason=await motivo_registro(nuovo, "reg_log_webhook_chiave_di_cifratura_mancante"))
         return None
     except discord.HTTPException as errore:
         logger.info("Webhook dei log non creato nel canale %s (%s).", canale.id, errore.status)
@@ -282,7 +283,7 @@ async def spegni_server(guild: discord.Guild, client) -> int:
         if token is None:
             continue
         try:
-            await discord.Webhook.partial(webhook_id, token, client=client).delete(reason="Log via webhook spenti")
+            await discord.Webhook.partial(webhook_id, token, client=client).delete(reason=await motivo_registro(guild, "reg_log_webhook_log_via_webhook_spenti"))
         except discord.HTTPException:
             logger.info("Webhook %s non cancellato da Discord (già tolto o permesso mancante).", webhook_id)
     return len(righe)

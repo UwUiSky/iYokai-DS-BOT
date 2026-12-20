@@ -22,6 +22,7 @@ from core.role_safety import check_role_assignable
 from core.alert_messaggio_logic import pulisci_esterno
 from core.alert_options_logic import parse_parole
 from core.template_renderer import render_template
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.live_role")
 
@@ -43,10 +44,10 @@ async def aggiorna_ruolo_live(guild, member_id: int | None, role_id: int | None,
     ce_l_ha = ruolo in membro.roles
     try:
         if in_diretta and not ce_l_ha:
-            await add_roles_se_libero(membro, ruolo, reason="In diretta")
+            await add_roles_se_libero(membro, ruolo, reason=await motivo_registro(guild, "reg_live_role_logic_in_diretta"))
             return True
         if not in_diretta and ce_l_ha:
-            await membro.remove_roles(ruolo, reason="Diretta finita")
+            await membro.remove_roles(ruolo, reason=await motivo_registro(guild, "reg_live_role_logic_diretta_finita"))
             return True
     except discord.HTTPException:
         logger.warning("Ruolo in diretta non aggiornato (server %s, membro %s)", guild.id, member_id)

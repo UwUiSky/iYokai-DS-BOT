@@ -22,6 +22,7 @@ from dataclasses import dataclass
 import discord
 
 from core.backup_mirror_logic import NOME_CANALE_OFFUSCATO
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.backup_clone")
 
@@ -106,7 +107,7 @@ async def clone_roles(
 
     await target_guild.default_role.edit(
         permissions=source_guild.default_role.permissions,
-        reason="Clonazione backup iYokai — permessi di @everyone",
+        reason=await motivo_registro(target_guild, "reg_backup_clone_logic_clonazione_backup_iyokai_permessi_di"),
     )
     mappa_id[source_guild.default_role.id] = target_guild.default_role.id
 
@@ -733,7 +734,7 @@ async def create_mirror_webhooks(
             try:
                 webhook = await nuovo_canale.create_webhook(
                     name=NOME_WEBHOOK_MIRROR,
-                    reason="Mirroring messaggi in tempo reale (backup iYokai)",
+                    reason=await motivo_registro(target_guild, "reg_backup_clone_logic_mirroring_messaggi_in_tempo_reale"),
                 )
             except discord.HTTPException:
                 logger.warning("Mirror non creato nel canale %s (webhook al massimo?).", nuovo_canale_id)

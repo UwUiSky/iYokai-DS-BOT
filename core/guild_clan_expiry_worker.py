@@ -30,6 +30,7 @@ from core.guild_clan_role_service import clear_clan_officers_presence
 from core.guild_iteration import for_each_guild_safely
 from core.repositories.guild_clan_repo import guild_clan_repo
 from core.giro_periodico import giro_periodico
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.guild_clan_expiry_worker")
 
@@ -68,7 +69,7 @@ class GuildClanExpiryWorker:
                     for canale in list(categoria.channels):
                         try:
                             await canale.delete(
-                                reason=f"Gilda '{clan.tag}' scaduta senza colmare il deficit"
+                                reason=await motivo_registro(guild, "reg_guild_clan_expiry_worker_gilda_scaduta_senza_colmare_il", tag=clan.tag)
                             )
                         except discord.HTTPException:
                             logger.warning(
@@ -77,7 +78,7 @@ class GuildClanExpiryWorker:
                             )
                     try:
                         await categoria.delete(
-                            reason=f"Gilda '{clan.tag}' scaduta senza colmare il deficit"
+                            reason=await motivo_registro(guild, "reg_guild_clan_expiry_worker_gilda_scaduta_senza_colmare_il", tag=clan.tag)
                         )
                     except discord.HTTPException:
                         logger.warning(

@@ -18,6 +18,7 @@ import discord
 from core.i18n import ErroreTesto, t
 from core.role_safety import check_role_assignable, motivo_ruolo_automatico_non_assegnabile
 from core.ticket_logic import looks_like_emoji
+from core.motivi_salvati import motivo_registro
 
 TIPI_TAG = ("dai_ruolo", "togli_ruolo", "reazione", "messaggio")  # UTL-024
 TIPI_PROGRAMMATE = ("dai_ruolo", "togli_ruolo", "messaggio", "sblocca_canale")  # UTL-111
@@ -118,7 +119,7 @@ async def esegui(
                 return t("azsic_canale_non_trovato", lingua)
             if not esecutore.guild_permissions.manage_channels:
                 return t("azsic_serve_gestire_canali", lingua)
-            await canale.set_permissions(guild.default_role, send_messages=None, reason="Azione programmata")
+            await canale.set_permissions(guild.default_role, send_messages=None, reason=await motivo_registro(guild, "reg_azioni_sicure_azione_programmata"))
             return None
     except discord.HTTPException:
         return t("azsic_discord_rifiuta", lingua)
@@ -138,7 +139,7 @@ async def _ruolo(guild, azione: Azione, esecutore, bersaglio, autonomo: bool, li
     if motivo is not None:
         return motivo
     if azione.tipo == "dai_ruolo":
-        await bersaglio.add_roles(ruolo, reason="Azione sicura")
+        await bersaglio.add_roles(ruolo, reason=await motivo_registro(guild, "reg_azioni_sicure_azione_sicura"))
     else:
-        await bersaglio.remove_roles(ruolo, reason="Azione sicura")
+        await bersaglio.remove_roles(ruolo, reason=await motivo_registro(guild, "reg_azioni_sicure_azione_sicura"))
     return None

@@ -12,6 +12,7 @@ Strumenti in scratchpad (trasforma.py, applica.py): se mancano, rifare a mano co
 - Gruppo 4 voice_temp FATTO (20 chiavi). Aperto non mio: test_cricchetto_errori::test_gli_esenti rosso per core/web_panel_server.py 'Parte inattesa.' (da main).
 - Gruppo 5 utility FATTO (29 chiavi; tolta l'esenzione `campi` di ruoli_extra; il cricchetto controlla anche i dizionari {"reason": ...}).
 - Gruppo 6 leveling/fun/logging/automod FATTO (19 chiavi).
+- Gruppo 7 core FATTO (29 chiavi: automod_azioni/odio, azioni_sicure, backup_*, workers, invite_service, log_webhook, ecc.).
 - Da fare, nell'ordine: voice_temp, utility, leveling/fun/logging/automod, resto di core/, poi motivi non letterali (motivo_audit in ruoli_strumenti, automod_azioni, backup_pulizia_logic) e quelli gia inglesi (spam_trap).
 - Test: lanciare in primo piano a blocchi da 5-6 file (la macchina e lenta: ~6 minuti a blocco).
 

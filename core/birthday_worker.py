@@ -20,6 +20,7 @@ from core.birthday_logic import dividi_auguri
 from core.guild_iteration import for_each_guild_safely
 from core.voce_eventi_logic import lancia_evento_vocale
 from core.role_safety import motivo_ruolo_automatico_non_assegnabile
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.birthdays")
 
@@ -93,7 +94,7 @@ class BirthdayWorker:
         ruolo = guild.get_role(role_id)
         for membro in membri:
             try:
-                await add_roles_se_libero(membro, ruolo, reason="Compleanno")
+                await add_roles_se_libero(membro, ruolo, reason=await motivo_registro(guild, "reg_birthday_worker_compleanno"))
             except discord.HTTPException:
                 logger.warning("Ruolo del compleanno non dato a %s nel server %s", membro.id, guild.id)
                 continue
