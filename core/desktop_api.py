@@ -47,6 +47,8 @@ from core.web_panel_attivita import stato_radio
 from core.web_panel_logic import LimiteFrequenza, id_nel_percorso
 
 MAX_CORPO = 8192
+MAX_CARICAMENTI_INSIEME = 6  # clip in arrivo nello stesso momento, da tutte le persone: il disco temporaneo è uno solo
+SPAZIO_DI_RISERVA = 512 * 1024 * 1024  # a disco quasi pieno non si accetta un file grande
 MAX_ATTESA = 20
 MAX_EVENTI = 100
 MAX_ACCOPPIAMENTI_APERTI = 500
@@ -526,6 +528,16 @@ def registra_rotte(
             "massimo": clip_logic.MAX_BYTE, "limiti": {"al_giorno": clip_logic.LIMITE_UTENTE_GIORNO, "tenute": clip_logic.MAX_CLIP_UTENTE},
         })
 
+    def _posto_per_il_file(request: web.Request, utente: int) -> web.Response | None:
+        """Prima di leggere un solo byte: una clip a persona, un tetto per tutti insieme e disco temporaneo sufficiente."""
+        if utente in caricamenti_in_corso:
+            return _errore(429, "caricamento_in_corso")
+        if len(caricamenti_in_corso) >= MAX_CARICAMENTI_INSIEME:
+            return _errore(503, "troppi_caricamenti")
+        if shutil.disk_usage(tempfile.gettempdir()).free < request.content_length + SPAZIO_DI_RISERVA:
+            return _errore(507, "spazio_insufficiente")
+        return None
+
     async def clip_carica(request: web.Request) -> web.Response:
         utente = request[CHIAVE_UTENTE]
         if (rifiuto := _consenti_clip(request)) is not None:
@@ -541,8 +553,8 @@ def registra_rotte(
             return _errore(413, clip_logic.ERR_TROPPO_GRANDE)
         if (tetto := await clip.limiti_utente(utente)) is not None:  # prima di leggere un solo byte
             return _errore_clip(tetto)
-        if utente in caricamenti_in_corso:
-            return _errore(429, "caricamento_in_corso")
+        if (rifiuto := _posto_per_il_file(request, utente)) is not None:
+            return rifiuto
         caricamenti_in_corso.add(utente)
         ricevuta = None
         try:
@@ -609,10 +621,8 @@ def registra_rotte(
             return _errore(411, "lunghezza_mancante")
         if request.content_length > massimo + desktop_clip.MARGINE_CORPO:
             return _errore(413, clip_logic.ERR_TROPPO_GRANDE)
-        if shutil.disk_usage(tempfile.gettempdir()).free < request.content_length + SPAZIO_DI_RISERVA:
-            return _errore(507, "spazio_insufficiente")
-        if utente in caricamenti_in_corso:
-            return _errore(429, "caricamento_in_corso")
+        if (rifiuto := _posto_per_il_file(request, utente)) is not None:
+            return rifiuto
         caricamenti_in_corso.add(utente)
         ricevuta = None
         try:
@@ -632,7 +642,6 @@ def registra_rotte(
         return _json({"link": link})
 
     STATO_ESTERNA = {"non_collegato": 409, "spento": 409, "piattaforma_non_valida": 400}
-    SPAZIO_DI_RISERVA = 512 * 1024 * 1024  # a disco quasi pieno non si accetta un file grande
 
     async def clip_social_scollega(request: web.Request) -> web.Response:
         if (rifiuto := _consenti_clip(request)) is not None:
