@@ -6,7 +6,8 @@ sessione), del certificato EK e del tipo di TPM,
 poi confronto degli identificativi con l'ultima sessione e con la prima della stessa installazione di Windows, punti di
 D205-bis che coincidono (con le tracce del PC) e salvataggio delle impronte (HMAC con la chiave `AC_CONFRONTI_CHIAVE`; senza
 chiave il confronto degli HWID si salta). Solo segnali per lo staff, mai ban.
-Funzioni coperte: SPEC D.19 (#179, D205, D205-bis)
+`cambi_in_torneo`: EK o HWID cambiati durante il torneo (W5, segnale per lo staff).
+Funzioni coperte: SPEC D.19 (#179, D205, D205-bis, D210)
 Dipende da: core/ac_tpm_logic.py, core/ac_hwid_logic.py, core/repositories/ac_hwid_repo.py
 """
 
@@ -21,6 +22,23 @@ from core.repositories.ac_hwid_repo import hwid_repo as repo
 
 def _repo(pool) -> HwidRepository:
     return HwidRepository(pool_provider=lambda: pool) if pool is not None else repo
+
+
+CAMPI_IN_TORNEO = ("ek",) + logica.SMBIOS + ("machine_guid", "installazione")   # W5: dischi e MAC si collegano e staccano
+
+
+async def cambi_in_torneo(dati: dict, user_id: int, dal, pool=None) -> list[str]:
+    """
+    W5: gli identificativi (EK, SMBIOS, MachineGuid, installazione) diversi da quelli dell'ultima sessione, se quella è stata vista
+    dopo `dal` (la prima build del torneo scaricata). Va chiamata prima di `segnali`, che salva le impronte nuove.
+    """
+    ora = logica.impronte(dati, ac_confronti._chiave())
+    if ora is None or dal is None:
+        return []
+    prima = await _repo(pool).ultimo_visto(user_id)
+    if prima is None or prima["visto"] < dal:
+        return []
+    return [c for c in CAMPI_IN_TORNEO if c in prima["valori"] and prima["valori"][c] != ora.get(c)]
 
 
 async def segnali(dati: dict, user_id: int, pool=None, legata: ac_tpm_logic.Legame | None = None) -> list[str]:

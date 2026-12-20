@@ -29,6 +29,14 @@ class HwidRepository:
             return None
         return valore if isinstance(valore, dict) else json.loads(valore)
 
+    async def ultimo_visto(self, user_id: int):
+        """Le impronte dell'ultima sessione e quando sono state viste l'ultima volta (`valori`, `visto`), o None."""
+        riga = await self._pool.fetchrow("SELECT valori, visto FROM ac_hwid WHERE user_id = $1 ORDER BY id DESC LIMIT 1", user_id)
+        if riga is None:
+            return None
+        valori = riga["valori"] if isinstance(riga["valori"], dict) else json.loads(riga["valori"])
+        return {"valori": valori, "visto": riga["visto"]}
+
     async def prima_di_installazione(self, user_id: int, installazione: str) -> dict | None:
         """La prima riga della persona con la stessa installazione di Windows (HMAC): gli ID «di partenza» (D205-bis)."""
         valore = await self._pool.fetchval(

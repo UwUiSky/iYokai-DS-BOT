@@ -3,8 +3,8 @@ core/ac_controllo.py
 ====================
 Cosa fa il server quando l'AC di un giocatore non torna (D197, aggiunta del 13/12/2026), in casi ben distinti:
 - `copia_trovata`: la pulizia ha trovato copie dei file dell'AC sui dischi. Solo un avviso allo staff del torneo, che decide.
-- segnali (`segnala_staff`): build della persona già sostituita che si ripete, risposte tardive alle domande a sorpresa, rapporto che
-  non torna con lo stato vero del torneo (D210). Sono guasti possibili (ricambio non finito, rete, PC sospeso) o prove deboli: solo un
+- segnali (`segnala_staff`): build della persona già sostituita che si ripete, risposte tardive o lente alle domande a sorpresa, rapporto
+  che non torna con lo stato vero del torneo (D210), stessa EK in due sessioni aperte, EK o HWID cambiati durante il torneo. Sono guasti possibili (ricambio non finito, rete, PC sospeso) o prove deboli: solo un
   avviso allo staff, MAI un'esclusione. `segnala_staff_una_volta` non ripete lo stesso avviso entro mezz'ora.
 - `manomissione` (solo se certa): impronta di un altro torneo o di un altro giocatore, file alterato, firma non valida.
   Accesso bloccato in automatico ed esclusione dal torneo di lui e della sua squadra, motivo fisso «tentata manomissione
@@ -29,7 +29,7 @@ MOTIVO_FISSO = "tentata manomissione dell'anticheat"
 CHIAVE_MOTIVO = "ac_motivo_manomissione"  # chiave dei testi per le lingue
 CAUSE = ("altro_torneo", "altro_giocatore", "file_alterato", "firma_non_valida")   # solo manomissioni certe: escludono
 # Guasti possibili o prove deboli: solo un avviso allo staff. Il testo è `ac_staff_segnale_<tipo>` nelle lingue.
-SEGNALI = ("build_scaduta", "risposte_tardive", "stato_torneo_diverso")
+SEGNALI = ("build_scaduta", "risposte_tardive", "stato_torneo_diverso", "risposta_lenta", "ek_condivisa", "hwid_cambiati_in_torneo")
 RIPETI_DOPO_S = 1800          # lo stesso avviso (torneo, persona, tipo, dettaglio) non si ripete entro mezz'ora
 _MAX_RICORDATI = 4096
 _ricordati: dict[tuple, float] = {}

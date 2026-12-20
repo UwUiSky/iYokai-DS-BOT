@@ -10,8 +10,9 @@ servizio si ricostruisce per ogni download e si ricambia ogni ROTAZIONE_S nella 
 sorpresa ogni pochi minuti, a cui risponde solo la build della sessione, a tempo misurato (`/api/ac/domanda`). Un'impronta sbagliata o una firma non valida è una manomissione (`core/ac_controllo.py`).
 Con la sessione parte anche l'attivazione della AIK del TPM (D205): credenziale nella risposta, segreto aperto dal TPM con
 `POST /api/ac/attiva` (`core/ac_tpm_attivazione.py`). «Torneo aperto» e le azioni pericolose nel servizio (riavvio, sonde spente,
-pulizia, fine) le autorizza il server con un messaggio firmato (`POST /api/ac/torneo`, D210, `core/ac_torneo_logic.py`).
-Funzioni coperte: SPEC D.19 (#179, D172, D197, D205)
+pulizia, fine) le autorizza il server con un messaggio firmato (`POST /api/ac/torneo`, D210, `core/ac_torneo_logic.py`). Segnali per
+lo staff (W5): risposta giusta ma oltre RISPOSTA_LENTA_MS, stessa EK attivata da un'altra persona in un torneo aperto.
+Funzioni coperte: SPEC D.19 (#179, D172, D197, D205, D210)
 Dipende da: core/ac_build_logic.py, core/rilasci.py, core/repositories/tornei_repo.py
 """
 
@@ -40,6 +41,7 @@ ROTAZIONE_S = 4 * 3600            # D187: il servizio si ricambia ogni 4 ore (nu
 TOLLERANZA_ROTAZIONE_S = 3600     # oltre ROTAZIONE_S + questo, i rapporti della build vecchia non valgono più (ac_build_scaduta)
 DOMANDA_MIN_S, DOMANDA_MAX_S = 120, 360   # una domanda a sorpresa ogni 2-6 minuti, a caso
 RISPOSTA_MAX_MS = 20_000          # più lenta di così: un servizio messo in pausa o emulato (la rete normale sta molto sotto)
+RISPOSTA_LENTA_MS = 5_000         # W5: giusta ma oltre pochi secondi (servizio fermato un attimo, risposta girata altrove): segnale
 TOLLERANZA_SCADUTE = 5            # dati di una build già sostituita: dalla quinta volta (e ogni 5) un avviso allo staff, mai esclusione
 
 
@@ -197,7 +199,24 @@ async def attiva_aik(user_id: int, dati: object) -> dict:
     torneo = await _torneo_con_ac(dati.get("torneo"), user_id)
     if not await attivazione.attiva(torneo["id"], user_id, dati.get("segreto"), repo._pool):
         raise ErroreAC("ac_sessione_non_valida")
+    await _ek_condivisa(torneo["id"], user_id)
     return {"aik": "attivata"}
+
+
+async def _ek_condivisa(torneo_id: int, user_id: int) -> None:
+    """
+    W5: la stessa EK (provata con ActivateCredential) attivata da un'altra persona in un torneo aperto: un PC per due account, o un
+    TPM che firma per un altro. Segnale allo staff di ogni torneo coinvolto; agli altri tornei niente nomi di fuori. Mai esclusione.
+    """
+    altre = await attivazione.stessa_ek(torneo_id, user_id, repo._pool)
+    if not altre:
+        return
+    qui = [f"<@{u}>" for t, u in altre if t == torneo_id]
+    await controllo.segnala_staff_una_volta(torneo_id, user_id, "ek_condivisa", {"volte": len(altre), "dettaglio": qui},
+                                            ",".join(str(u) for _, u in altre))
+    for t, u in altre:
+        if t != torneo_id:
+            await controllo.segnala_staff_una_volta(t, u, "ek_condivisa", {"volte": 1, "dettaglio": []}, str(user_id))
 
 
 async def autorizza_torneo(user_id: int, dati: object, ambiente=None) -> dict:
@@ -330,6 +349,7 @@ async def risposta(user_id: int, dati: object) -> dict:
         if chiusa is None:
             raise ErroreAC("ac_domanda_non_valida")
         await _build_superata(riga["torneo_id"], user_id)
+        await _se_lenta(riga["torneo_id"], user_id, esito_ricambio, chiusa["ms"])
         return {"esito": esito_ricambio, "ms": chiusa["ms"]}
     if not logica.firma_ecdsa_valida(riga["chiave_build"], testo, dati["firma"]):
         await repo.chiudi_domanda(riga["id"], user_id, "sbagliata")
@@ -344,7 +364,14 @@ async def risposta(user_id: int, dati: object) -> dict:
         await controllo.segnala_staff(riga["torneo_id"], user_id, "risposte_tardive", {
             "volte": await repo.domande_tardive(riga["torneo_id"], user_id),
             "quando": [{"ora": q["emessa_il"].isoformat(timespec="seconds"), "ms": q["ms"]} for q in quando]})
+    await _se_lenta(riga["torneo_id"], user_id, esito, chiusa["ms"])
     return {"esito": esito, "ms": chiusa["ms"]}
+
+
+async def _se_lenta(torneo_id: int, user_id: int, esito: str, ms: int) -> None:
+    """W5: una risposta giusta ma più lenta di RISPOSTA_LENTA_MS è un segnale per lo staff (una volta ogni mezz'ora), mai un'esclusione."""
+    if esito == "giusta" and ms > RISPOSTA_LENTA_MS:
+        await controllo.segnala_staff_una_volta(torneo_id, user_id, "risposta_lenta", {"dettaglio": [f"{ms} ms"]}, "lenta")
 
 
 # ------------------------------------------------------------------ pulizia finale

@@ -5,8 +5,9 @@ Il punto unico dell'attivazione della AIK (D205). Con la SESSIONE il servizio ma
 l'EK pubblico: il server controlla gli attributi della AIK, fa MakeCredential con un segreto casuale monouso (si tiene solo
 il suo SHA-256, scade in `SCADE_SECONDI`) e risponde con la credenziale. Il servizio la apre nel TPM (ActivateCredential) e
 rimanda il segreto: solo il TPM con quell'EK può farlo, e solo per quella AIK. Dopo, la quote del rapporto è «valida» solo se
-firmata da quella AIK e con lo stesso EK (`legame`). Mai ban: una AIK non legata è un segnale per lo staff.
-Funzioni coperte: SPEC D.19 (#179, D205)
+firmata da quella AIK e con lo stesso EK (`legame`). Mai ban: una AIK non legata è un segnale per lo staff. `stessa_ek`: altre
+persone con la stessa EK attivata in un torneo aperto (W5).
+Funzioni coperte: SPEC D.19 (#179, D205, D210)
 Dipende da: core/ac_tpm_logic.py, core/repositories/ac_tpm_repo.py
 """
 
@@ -72,6 +73,11 @@ async def attiva(torneo_id: int, user_id: int, segreto: object, pool=None) -> bo
         return False
     impronta = hashlib.sha256(bytes.fromhex(segreto)).hexdigest()
     return await _repo(pool).consuma(torneo_id, user_id, impronta)
+
+
+async def stessa_ek(torneo_id: int, user_id: int, pool=None) -> list[tuple[int, int]]:
+    """W5: `(torneo, persona)` di altre persone con la stessa EK attivata in un torneo aperto. Al massimo 5."""
+    return [(r["torneo_id"], r["user_id"]) for r in await _repo(pool).stessa_ek(torneo_id, user_id)]
 
 
 async def legame(torneo_id: int, user_id: int, chiave: str, pool=None) -> logica.Legame | None:

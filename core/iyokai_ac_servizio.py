@@ -5,7 +5,8 @@ Il punto unico di iYokai AC (D164, D16): tornei, iscrizioni, consenso, ciclo del
 Usato dai comandi, dalle rotte `/api/ac/` e dal giro che svuota la coda. Regole: il verdetto si salva SOLO durante un
 match in corso, di un giocatore atteso e con un consenso valido in quel momento; la segnalazione al partner parte SOLO se
 la persona ha accettato anche l'invio e il partner è configurato dall'owner nel `.env` (mai nel codice); il payload ha i dati minimi.
-Funzioni coperte: SPEC D.17 (#108)
+Il rapporto si confronta anche con lo stato vero del torneo e con gli identificativi di inizio torneo (D210): solo segnali per lo staff.
+Funzioni coperte: SPEC D.17 (#108), D.19 (D210)
 Dipende da: core/iyokai_ac_logic.py, core/repositories/tornei_repo.py
 """
 
@@ -568,6 +569,8 @@ async def registra_rapporto(user_id: int, dati: dict, ambiente=None) -> dict:
     verdetto_id = esito["verdetto"]["id"]
     precedente = await repo.rischio_precedente(esito["match"]["id"], user_id, verdetto_id)
     legata = await ac_tpm_attivazione.legame(match["torneo_id"], user_id, sessione["chiave"], repo._pool) if match is not None else None
+    if match is not None:   # prima di _valuta_rischio, che salva le impronte nuove
+        await _cambi_in_torneo(match["torneo_id"], user_id, esito["rapporto"].dati)
     esito["rischio"] = await _valuta_rischio(verdetto_id, esito["rapporto"], user_id, legata)
     esito["da_avvisare"] = rischio.da_avvisare(esito["rischio"].livello, precedente)  # mai un ban: solo un avviso a chi decide
     esito["non_firmato"] = None
@@ -587,6 +590,13 @@ async def _confronta_col_torneo(torneo_id: int, user_id: int, match_id: int, rap
     if differenze:
         await controllo.segnala_staff_una_volta(torneo_id, user_id, "stato_torneo_diverso",
                                                 {"differenze": differenze, "match": match_id}, ",".join(differenze))
+
+
+async def _cambi_in_torneo(torneo_id: int, user_id: int, dati: dict) -> None:
+    """W5: EK o HWID cambiati da quando la persona ha la build del torneo. Un segnale allo staff (può essere un pezzo cambiato davvero)."""
+    cambi = await ac_hwid.cambi_in_torneo(dati, user_id, await repo.prima_build_scaricata(torneo_id, user_id), repo._pool)
+    if cambi:
+        await controllo.segnala_staff_una_volta(torneo_id, user_id, "hwid_cambiati_in_torneo", {"dettaglio": cambi}, ",".join(cambi))
 
 
 async def _valuta_rischio(verdetto_id: int, rapporto, user_id: int, legata=None) -> rischio.Valutazione:
