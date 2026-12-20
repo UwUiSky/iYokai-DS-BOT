@@ -41,6 +41,8 @@ def test_il_testo_inglese_non_e_una_copia_dell_italiano():
         "pw_backup_backup_guild_name_iyokai_panel", "pw_marchio_strong_bot_strong_m_nome",
         # motivi del registro di Discord (D176): sigle e nomi di comandi uguali nelle due lingue
         "reg_desktop_staff_iyokai_desktop", "reg_log_webhook_log_via_webhook_admin_log",
+        # motivi fatti solo del percorso del comando (`{cmd:…}` si traduce da sé)
+        "reg_setup_wizard_views_admin_bot_setup_wizard", "reg_log_config_admin_log_crea_canali", "reg_log_config_admin_log_crea_forum",
     }
     uguali = [k for k in it if it[k] == en[k] and len(it[k]) > 25 and k not in esenti]
     assert uguali == []
