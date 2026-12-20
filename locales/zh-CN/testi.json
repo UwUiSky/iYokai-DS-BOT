@@ -9841,7 +9841,6 @@
   "pw_nsfw_eta_v_errore": "验证服务没有响应，请稍后再试。",
   "pw_nsfw_eta_v_spenta": "自拍验证未启用。",
   "voce_ev_nome_annunci": "曲目播报",
-  "voce_annunci_serve_piano": "只有付费方案的服务器才能关闭曲目播报。",
   "music_annuncio_non_saltabile": "播报无法跳过：只持续几秒钟。付费方案的服务器可以跳过。",
   "music_coda_annuncio_in_onda": "📢 正在播报：{testo}",
   "music_coda_annuncio_prossimo": "📢 第 1 首之前的播报：{testo}",

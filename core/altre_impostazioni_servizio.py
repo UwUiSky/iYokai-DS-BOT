@@ -91,11 +91,6 @@ async def imposta_evento_voce(guild_id: int, evento: str, acceso: bool) -> None:
     """Accende o spegne un evento dei saluti della voce AI."""
     if evento not in EVENTI:
         raise ErroreTesto("pw_rmenu_non_valido")
-    if evento == "annunci" and not acceso:  # D203: solo un server con piano a pagamento spegne gli annunci dei brani
-        from core.music_annuncio import server_puo_saltare
-
-        if not await server_puo_saltare(guild_id):
-            raise ErroreTesto("voce_annunci_serve_piano")
     await ai_voce_repo.imposta_evento(guild_id, evento, acceso)
 
 

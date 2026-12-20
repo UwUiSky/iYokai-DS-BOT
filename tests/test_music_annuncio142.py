@@ -135,22 +135,6 @@ async def test_server_a_pagamento_salta_gratuito_no(monkeypatch):
     assert await annuncio_mod.server_puo_saltare(1) is False  # nel dubbio non si salta
 
 
-@pytest.mark.asyncio
-async def test_spegnere_gli_annunci_solo_a_pagamento(monkeypatch):
-    from core import altre_impostazioni_servizio as srv
-    from core import piani
-
-    chiamate = []
-    monkeypatch.setattr(srv.ai_voce_repo, "imposta_evento", AsyncMock(side_effect=lambda *a: chiamate.append(a)))
-    monkeypatch.setattr(piani, "livello_server", AsyncMock(return_value=piani.GRATUITO))
-    await srv.imposta_evento_voce(5, "annunci", True)          # accendere si puo'
-    with pytest.raises(ErroreTesto):
-        await srv.imposta_evento_voce(5, "annunci", False)
-    monkeypatch.setattr(piani, "livello_server", AsyncMock(return_value=piani.PREMIUM))
-    await srv.imposta_evento_voce(5, "annunci", False)
-    assert chiamate == [(5, "annunci", True), (5, "annunci", False)]
-
-
 # ------------------------------------------------------------ preparazione
 class _Voce:
     lingua = "it"
@@ -305,7 +289,7 @@ def test_stato_del_canale_richieste_con_annuncio():
 # ------------------------------------------------------------ traduzioni
 @pytest.mark.parametrize("lingua", LINGUE)
 def test_testi_in_tutte_le_lingue(lingua):
-    for chiave in ("music_annuncio_non_saltabile", "voce_annunci_serve_piano", "voce_ev_nome_annunci"):
+    for chiave in ("music_annuncio_non_saltabile", "voce_ev_nome_annunci"):
         assert t(chiave, lingua) != chiave
     for chiave in ("music_coda_annuncio_in_onda", "music_coda_annuncio_prossimo"):
         assert "Ora" in t(chiave, lingua, testo="Ora") or "Ora" in t(chiave, lingua, testo="Ora")

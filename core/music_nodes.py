@@ -32,6 +32,7 @@ from core.music_logic import (
     NODE_CONNECT_RETRIES,
     LavalinkNodeConfig,
     choose_node,
+    scegli_nodo_player,
     is_supported_lavalink,
     node_identifier,
     order_nodes,
@@ -303,9 +304,9 @@ class MusicNodeManager:
     def nodi_ordinati(self, chiave: str) -> list[wavelink.Node]:
         return order_nodes(self.nodi_di(chiave))
 
-    def node_for(self, chiave: str) -> wavelink.Node | None:
-        """Il nodo di QUESTO bot su cui creare il player e cercare."""
-        return choose_node(self.nodi_di(chiave))
+    def node_for(self, chiave: str, preferisci_locale: bool = False) -> wavelink.Node | None:
+        """Il nodo di QUESTO bot su cui creare il player e cercare (con annunci accesi: il locale, se pronto, D206)."""
+        return scegli_nodo_player(self.nodi_di(chiave), preferisci_locale)
 
     def locale_di(self, chiave: str) -> wavelink.Node | None:
         for nodo in self.nodi_ordinati(chiave):

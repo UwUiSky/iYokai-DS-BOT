@@ -9841,7 +9841,6 @@
   "pw_nsfw_eta_v_errore": "Der Prüfdienst antwortet nicht. Versuche es später erneut.",
   "pw_nsfw_eta_v_spenta": "Die Selfie-Prüfung ist nicht aktiviert.",
   "voce_ev_nome_annunci": "Titelansagen",
-  "voce_annunci_serve_piano": "Nur Server mit einem bezahlten Plan können die Titelansagen ausschalten.",
   "music_annuncio_non_saltabile": "Die Ansage lässt sich nicht überspringen: Sie dauert nur wenige Sekunden. Server mit einem bezahlten Plan können sie überspringen.",
   "music_coda_annuncio_in_onda": "📢 Ansage läuft: {testo}",
   "music_coda_annuncio_prossimo": "📢 Ansage vor Titel 1: {testo}",

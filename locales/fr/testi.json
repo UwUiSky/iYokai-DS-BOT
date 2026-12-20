@@ -9841,7 +9841,6 @@
   "pw_nsfw_eta_v_errore": "Le service de vérification ne répond pas. Réessaie plus tard.",
   "pw_nsfw_eta_v_spenta": "La vérification par selfie n'est pas activée.",
   "voce_ev_nome_annunci": "annonces des morceaux",
-  "voce_annunci_serve_piano": "Seuls les serveurs avec un abonnement payant peuvent désactiver les annonces des morceaux.",
   "music_annuncio_non_saltabile": "L'annonce ne peut pas être passée : elle dure quelques secondes. Les serveurs avec un abonnement payant peuvent la passer.",
   "music_coda_annuncio_in_onda": "📢 Annonce en cours : {testo}",
   "music_coda_annuncio_prossimo": "📢 Annonce avant le morceau 1 : {testo}",

@@ -9841,7 +9841,6 @@
   "pw_nsfw_eta_v_errore": "El servicio de verificación no responde. Inténtalo más tarde.",
   "pw_nsfw_eta_v_spenta": "La verificación con selfie no está activada.",
   "voce_ev_nome_annunci": "anuncios de las canciones",
-  "voce_annunci_serve_piano": "Solo los servidores con un plan de pago pueden desactivar los anuncios de las canciones.",
   "music_annuncio_non_saltabile": "El anuncio no se puede saltar: dura unos segundos. Los servidores con un plan de pago pueden saltarlo.",
   "music_coda_annuncio_in_onda": "📢 Anuncio en el aire: {testo}",
   "music_coda_annuncio_prossimo": "📢 Anuncio antes de la canción 1: {testo}",

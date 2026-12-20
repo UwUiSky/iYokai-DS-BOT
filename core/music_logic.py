@@ -261,6 +261,19 @@ def choose_node(nodi):
     return ordinati[0] if ordinati else None
 
 
+def scegli_nodo_player(nodi, preferisci_locale: bool = False):
+    """
+    Punto unico della scelta del nodo di un player nuovo (D206). Con gli annunci accesi (`preferisci_locale`)
+    vince il nodo locale, se è connesso: è l'unico che legge i clip. Se manca o è fermo vale la scelta di sempre
+    (`choose_node`) e il brano parte senza annuncio. Con gli annunci spenti nulla cambia.
+    """
+    if preferisci_locale:
+        locali = [n for n in order_nodes(nodi) if is_local_node(n.identifier)]
+        if locali:
+            return locali[0]
+    return choose_node(nodi)
+
+
 # ----------------------------------------------------------------
 # Brani locali della radio (BUG-10, LIM-43)
 # ----------------------------------------------------------------

@@ -9841,7 +9841,6 @@
   "pw_nsfw_eta_v_errore": "Il servizio di verifica non risponde. Riprova più tardi.",
   "pw_nsfw_eta_v_spenta": "La verifica con selfie non è attiva.",
   "voce_ev_nome_annunci": "annunci dei brani",
-  "voce_annunci_serve_piano": "Solo i server con un piano a pagamento possono spegnere gli annunci dei brani.",
   "music_annuncio_non_saltabile": "L'annuncio non si può saltare: dura pochi secondi. I server con un piano a pagamento possono saltarlo.",
   "music_coda_annuncio_in_onda": "📢 Annuncio in onda: {testo}",
   "music_coda_annuncio_prossimo": "📢 Annuncio prima del brano 1: {testo}",
