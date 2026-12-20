@@ -45,7 +45,7 @@ def voce_di_ricerca(testo: str, tema: str | None = None) -> Voce | None:
         pulito = f"{pulito} {TEMI_RICERCA[tema]}"[: MAX_RICERCA + 12]
     if not pulito or not categoria_sfw(pulito):
         return None
-    impronta = hashlib.sha1(pulito.casefold().encode("utf-8")).hexdigest()[:12]
+    impronta = hashlib.sha1(pulito.casefold().encode("utf-8"), usedforsecurity=False).hexdigest()[:12]
     return Voce(f"cerca-{impronta}", "", "cerca", {}, (), pulito, {})
 
 
