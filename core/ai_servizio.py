@@ -22,7 +22,7 @@ import time
 from collections import OrderedDict, deque
 from dataclasses import dataclass, replace
 
-from core.ai_cache_logic import LIBRERIA_COMUNE, CacheAI, ambito, chiave
+from core.ai_cache_logic import LIBRERIA_COMUNE, CacheAI, ambito, chiave, testo_ammesso_in_cache
 from core.ai_coda_logic import CodaAI, CodaPiena
 from core.ai_cost_logic import LimitatoreUtente, prova_attiva, prova_finita, stima_token
 from core.ai_guardrail_logic import componi_messaggi, pulisci_dati_personali, pulisci_uscita, richiesta_vietata
@@ -88,6 +88,8 @@ class RichiestaAI:
     # False per i lavori che il server fa da solo (moderazione, traduzione automatica):
     # non contano sulla quota della persona né sul suo limite al minuto.
     conta_utente: bool = True
+    # True solo per testi scritti da zero che finiranno nella libreria comune (boss, dungeon): niente lore libera del server.
+    libreria_comune: bool = False
 
 
 @dataclass(frozen=True)
@@ -228,14 +230,16 @@ class ServizioAI:
         istruzioni_pulite = pulisci_dati_personali(r.istruzioni)
         istruzioni = istruzioni_pulite + (f"\n[lore] {lore}" if lore else "")
         # La traduzione contiene il testo della persona: resta nel server, mai nella libreria comune.
-        amb = ambito(r.guild_id, r.messaggi_utenti or r.tipo == "traduzione")
+        amb = ambito(r.guild_id, r.messaggi_utenti or r.tipo == "traduzione", r.user_id, r.libreria_comune)
         usa_cache = r.riusa and r.conversazione is None and r.tipo != "immagine"
         if r.tipo == "traduzione" and amb == LIBRERIA_COMUNE:
             usa_cache = False
+        if not testo_ammesso_in_cache(r.testo, r.istruzioni, r.lingua):
+            usa_cache = False  # caratteri invisibili: il modello li legge, la chiave no
         if usa_cache:
             salvata = self.cache.trova(amb, r.tipo, istruzioni + r.lingua, testo)
             if salvata is None:
-                salvata = await self.repo.cache_trova(amb, chiave(r.tipo, istruzioni + r.lingua, testo))
+                salvata = await self.repo.cache_trova(amb, chiave(r.tipo, istruzioni + r.lingua, testo)) if amb >= 0 else None
                 if salvata is not None:
                     self.cache.metti(amb, r.tipo, istruzioni + r.lingua, testo, salvata)
             if salvata is not None:
@@ -247,7 +251,8 @@ class ServizioAI:
 
         if usa_cache and risposta:
             k = self.cache.metti(amb, r.tipo, istruzioni + r.lingua, testo, risposta)
-            await self.repo.cache_metti(amb, k, r.tipo, risposta)
+            if amb >= 0:  # l'ambito di una persona fuori dai server resta solo in memoria
+                await self.repo.cache_metti(amb, k, r.tipo, risposta)
         if r.conversazione and risposta:
             self.memoria.aggiungi(r.conversazione, testo, risposta)
         return RispostaAI(testo=risposta, immagine=esito.immagine, fornitore=esito.fornitore)

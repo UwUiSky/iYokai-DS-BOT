@@ -2,9 +2,9 @@
 core/ai_cache_logic.py
 ======================
 Memoria delle risposte già date: chiave per domande uguali, somiglianza
-per domande molto simili, scadenza. Ciò che nasce dai messaggi di un
-server resta in quel server; ciò che l'AI scrive da zero va nella
-libreria comune (ambito 0) e si riusa ovunque (D19).
+per domande molto simili, scadenza. Le domande delle persone restano nel
+loro server (o nel loro ambito fuori dai server); solo ciò che l'AI scrive
+da zero e che lo dichiara va nella libreria comune (ambito 0, D19).
 Funzioni coperte: SPEC §25.2, §25.11, §25.80 (AI-R-004, AI-R-005, AI-R-087)
 """
 
@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import re
 import time
+import unicodedata
 from collections import OrderedDict
 from dataclasses import dataclass
 
@@ -28,7 +29,19 @@ _NON_PAROLA = re.compile(r"[^\w]+", re.UNICODE)
 
 def normalizza(testo: str) -> str:
     """Minuscole, senza punteggiatura, spazi singoli: 'Ciao, come va?' == 'ciao come va'."""
-    return " ".join(_NON_PAROLA.sub(" ", testo.lower()).split())
+    return " ".join(_NON_PAROLA.sub(" ", unicodedata.normalize("NFKC", testo).lower()).split())
+
+
+def testo_ammesso_in_cache(*testi: str) -> bool:
+    """
+    False se un testo ha caratteri invisibili o d'uso privato (categorie Cf, Co, Cs e «tag» U+E0000–U+E007F):
+    il modello li legge, la chiave no. Un testo così non entra mai nella cache, né in lettura né in scrittura.
+    """
+    for testo in testi:
+        for c in testo:
+            if unicodedata.category(c) in ("Cf", "Co", "Cs") or 0xE0000 <= ord(c) <= 0xE007F:
+                return False
+    return True
 
 
 def chiave(tipo: str, istruzioni: str, testo: str) -> str:
@@ -44,11 +57,17 @@ def somiglianza(a: str, b: str) -> float:
     return len(pa & pb) / len(pa | pb)
 
 
-def ambito(guild_id: int | None, messaggi_utenti: bool) -> int:
-    """Dove vale una risposta: nel server se viene da messaggi di utenti, altrimenti ovunque."""
-    if messaggi_utenti and guild_id:
+def ambito(guild_id: int | None, messaggi_utenti: bool, user_id: int = 0, libreria_comune: bool = False) -> int:
+    """
+    Dove vale una risposta. Nella libreria comune (0) solo ciò che la richiesta dichiara «da libreria comune» e che non
+    contiene messaggi di utenti. Ogni altra domanda sta nel suo server, o (fuori dai server) nell'ambito della persona
+    (numero negativo, solo in memoria).
+    """
+    if libreria_comune and not messaggi_utenti:
+        return LIBRERIA_COMUNE
+    if guild_id:
         return guild_id
-    return LIBRERIA_COMUNE
+    return -abs(user_id) if user_id else LIBRERIA_COMUNE - 1
 
 
 @dataclass

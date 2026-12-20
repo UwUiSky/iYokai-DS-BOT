@@ -87,10 +87,13 @@ async def test_cache_e_libreria_comune(repo):
     servizio, trasporto = servizio_finto(repo)
     await repo.registra_consenso(G, U, True)
     await repo.registra_consenso(999, U, True)
-    await servizio.richiedi(_r())
+    await servizio.richiedi(_r(libreria_comune=True))
     servizio.cache = type(servizio.cache)()  # memoria persa (riavvio): resta il database
-    risposta = await servizio.richiedi(_r(guild_id=999, testo="Come si banna"))
+    risposta = await servizio.richiedi(_r(guild_id=999, testo="Come si banna", libreria_comune=True))
     assert risposta.da_cache and len(trasporto.chiamate) == 1
+    # una domanda libera di una persona (senza dichiarare la libreria comune) resta nel suo server (SC2-1)
+    await servizio.richiedi(_r(testo="domanda libera"))
+    assert not (await servizio.richiedi(_r(guild_id=999, testo="domanda libera"))).da_cache
     # da messaggi di utenti: resta nel server
     await servizio.richiedi(_r(tipo="testo", testo="riassunto di x", messaggi_utenti=True))
     seconda = await servizio.richiedi(_r(guild_id=999, tipo="testo", testo="riassunto di x", messaggi_utenti=True))
