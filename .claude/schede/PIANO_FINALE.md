@@ -96,4 +96,4 @@ all'ultima riga di `.claude/memoria/orchestratore.md`. Le decisioni sono in `rev
 ## Giro 8 (20/12)
 - **L5** (#180) unito 34babcc8, issue chiusa (verifica-live).
 - **VO5** (#142, D206, dev-musica, wt-vo5, DB iyokai_wvo5): interruttore annunci per tutti, nodo locale preferito.
-- Suite completa: parti aa, ab, ac fatte e corrette; ad in corso. Poi pagina di prontezza per l'owner.
+- Suite completa fatta (4 parti), errori corretti (cd13139e). Poi: lavoro con l'owner.
