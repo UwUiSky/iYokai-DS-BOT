@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-import hmac
 import json
 import logging
 import secrets
@@ -24,6 +23,7 @@ from urllib.parse import urlencode
 
 import aiohttp
 
+from core.confronto_sicuro import uguali
 from core import ticket_drive_logic as logica
 from core.config import config
 from core.repositories.ticket_drive_repo import ticket_drive_repo as repo
@@ -194,7 +194,7 @@ async def completa_collegamento(segreto: str, codice: str, impronta_sessione: st
     if riga is None:
         raise CollegamentoFallito("stato")
     atteso = riga.sessione_impronta or ""
-    if not impronta_sessione or not atteso or not hmac.compare_digest(atteso.encode(), impronta_sessione.encode()):
+    if not impronta_sessione or not atteso or not uguali(atteso, impronta_sessione):
         raise CollegamentoFallito("sessione")
     if not await ammesso(riga.guild_id, riga.discord_user_id):
         raise CollegamentoFallito("permessi")
@@ -232,8 +232,8 @@ async def _revoca_vecchio(vecchio, nuovo: str, guild_id: int, cifratura, cliente
 async def annulla_collegamento(segreto: str, impronta_sessione: str) -> int | None:
     """La persona ha detto no a Google: si brucia lo stato e si dice a quale server tornare (solo con la stessa sessione)."""
     riga = await repo.consuma_stato(_impronta(segreto))
-    if riga is None or not impronta_sessione or not hmac.compare_digest(
-        (riga.sessione_impronta or "").encode(), impronta_sessione.encode()
+    if riga is None or not impronta_sessione or not uguali(
+        (riga.sessione_impronta or ""), impronta_sessione
     ):
         return None
     return riga.guild_id

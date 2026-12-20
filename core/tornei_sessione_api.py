@@ -13,6 +13,7 @@ from aiohttp import web
 
 from core import tornei_sessione_servizio as servizio
 from core.iyokai_ac_logic import ErroreAC
+from core.web_panel_logic import id_nel_percorso
 
 STATI = {"ac_torneo_sconosciuto": 404, "ac_sessione_assente": 404, "ac_sessione_non_valida": 400, "ac_sessione_chiusa": 409,
          "ac_sessione_ordine": 409, "ac_sessione_catena": 409, "ac_sessione_firma": 403, "ac_sessione_tetto": 409,
@@ -45,9 +46,8 @@ def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, 
         utente = request[chiave_utente]
         if not limite_pezzi.consenti(str(utente)):
             return errore(429, "troppe_richieste")
-        try:
-            torneo = int(request.match_info["torneo"])
-        except ValueError:
+        torneo = id_nel_percorso(request.match_info["torneo"])
+        if torneo is None:
             return errore(400, "dati_non_validi")
         riga = await servizio.stato(utente, torneo)
         return json_ris(riga) if riga else errore(404, "ac_sessione_assente")

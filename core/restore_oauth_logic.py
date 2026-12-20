@@ -36,6 +36,7 @@ from urllib.parse import urlencode
 import asyncpg
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+from core.confronto_sicuro import uguali
 
 logger = logging.getLogger("iyokai.restore_oauth_logic")
 
@@ -201,7 +202,7 @@ def decode_and_verify_state(
     firma_valida = False
     for chiave in chiavi:  # senza uscita anticipata: stesso lavoro a prescindere dalla chiave giusta
         firma_attesa = hmac.new(chiave, payload_bytes, hashlib.sha256).hexdigest()
-        if hmac.compare_digest(firma_attesa.encode(), firma_ricevuta.encode()):
+        if uguali(firma_attesa, firma_ricevuta):
             firma_valida = True
     if not firma_valida:
         return None

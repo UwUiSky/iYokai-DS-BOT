@@ -11,12 +11,12 @@ Dipende da: core/patreon_logic.py, core/piani.py, core/oauth_crypto.py, core/mig
 
 from __future__ import annotations
 
-import hmac
 import logging
 import secrets
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 
+from core.confronto_sicuro import uguali
 from core import piani
 from core.patreon_logic import DaConfermare, EventoPatreon, impronta_corpo, livello_da_tiers
 
@@ -128,7 +128,7 @@ async def _consuma_stato(stato: str, impronta_sessione: str) -> int:
     if riga is None:
         raise CollegamentoFallito("stato")
     atteso = riga["sessione_impronta"] or ""
-    if not impronta_sessione or not atteso or not hmac.compare_digest(atteso.encode(), impronta_sessione.encode()):
+    if not impronta_sessione or not atteso or not uguali(atteso, impronta_sessione):
         raise CollegamentoFallito("sessione")
     return riga["discord_user_id"]
 

@@ -11,9 +11,10 @@ from __future__ import annotations
 
 import hashlib
 import hmac
-import json
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from core.confronto_sicuro import uguali
+from core.json_sicuro import carica_json
 
 MAX_BYTE_CORPO = 256 * 1024
 EVENTI_AMMESSI = (
@@ -33,7 +34,7 @@ def firma_valida(segreto: str, corpo: bytes, firma: str | None) -> bool:
     if len(segreto.strip()) < 8 or not firma:
         return False
     atteso = hmac.new(segreto.strip().encode(), corpo, hashlib.md5).hexdigest()  # noqa: S324 - lo impone Patreon
-    return hmac.compare_digest(atteso.encode(), firma.strip().lower().encode())
+    return uguali(atteso, firma.strip().lower())
 
 
 def impronta_corpo(corpo: bytes) -> str:
@@ -78,7 +79,7 @@ def leggi_evento(tipo: str | None, corpo: bytes) -> EventoPatreon | None:
     if tipo not in EVENTI_AMMESSI or len(corpo) > MAX_BYTE_CORPO:
         return None
     try:
-        radice = json.loads(corpo)
+        radice = carica_json(corpo)
         dati = radice["data"]
         relazioni = dati.get("relationships", {})
         utente = _id(relazioni["user"]["data"]["id"])

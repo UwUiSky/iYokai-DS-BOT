@@ -38,6 +38,7 @@ import aiohttp
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
+from core.confronto_sicuro import uguali
 from core.command_access import TipoRuolo
 from core.command_groups import nomi_gruppi
 from core.i18n import ErroreTesto
@@ -161,7 +162,7 @@ def verifica_state(raw: str, chiave_b64: str, *, ora: float | None = None) -> St
     try:
         corpo = base64.urlsafe_b64decode(corpo_b64 + "=" * (-len(corpo_b64) % 4))
         attesa = hmac.new(_chiave_firma(chiave_b64), corpo, hashlib.sha256).hexdigest()
-        if not hmac.compare_digest(attesa.encode(), firma.encode()):
+        if not uguali(attesa, firma):
             return None
         dati = json.loads(corpo)
         if dati["p"] != _SCOPO_STATE or float(dati["e"]) <= (time.time() if ora is None else ora):

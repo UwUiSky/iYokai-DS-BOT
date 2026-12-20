@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 
+from core.confronto_sicuro import uguali
 from core import oauth_crypto
 
 SCOPE_TWITCH = ""  # niente permessi in più: serve solo sapere chi sei e che tipo di canale hai
@@ -109,7 +110,7 @@ def verifica_state(chiave: str, raw: str | None, scopo: str, *, ora: float | Non
     corpo_b64, _, firma = raw.partition(".")
     try:
         corpo = base64.urlsafe_b64decode(corpo_b64 + "=" * (-len(corpo_b64) % 4))
-        if not hmac.compare_digest(_firma(chiave, corpo), firma):
+        if not uguali(_firma(chiave, corpo), firma):
             return None
         dati = json.loads(corpo)
         if dati["s"] != scopo or float(dati["e"]) <= adesso:

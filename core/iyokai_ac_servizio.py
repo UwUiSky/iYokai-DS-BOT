@@ -21,6 +21,7 @@ from datetime import datetime, timezone
 import aiohttp
 import discord
 
+from core.json_sicuro import carica_json
 from core import ac_confronti as confronti
 from core import ac_hwid
 from core import ac_tpm_attivazione
@@ -499,7 +500,7 @@ async def leggi_corpo_rapporto(request) -> dict | None:
             return None
         pezzi.append(pezzo)
     try:
-        dati = json.loads(b"".join(pezzi) or b"{}")
+        dati = carica_json(b"".join(pezzi) or b"{}")
     except ValueError:
         return None
     return dati if isinstance(dati, dict) else None

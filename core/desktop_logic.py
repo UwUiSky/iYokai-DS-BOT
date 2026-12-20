@@ -10,11 +10,11 @@ Funzioni coperte: SPEC D.1, D.5, D.6 (#108)
 from __future__ import annotations
 
 import hashlib
-import hmac
 import json
 import re
 import secrets
 from collections.abc import Callable, Iterable
+from core.confronto_sicuro import uguali
 
 PREFISSO_TOKEN = "dsk_"
 _TOKEN = re.compile(r"^dsk_[A-Za-z0-9_-]{43}$")
@@ -164,7 +164,7 @@ def etag_coincide(intestazione: str | None, etag: str) -> bool:
     """`If-None-Match` contiene l'ETag attuale (anche tra più valori, anche con `W/`)."""
     if not intestazione:
         return False
-    return any(hmac.compare_digest(v.strip().removeprefix("W/"), etag) for v in intestazione.split(","))
+    return any(uguali(v.strip().removeprefix("W/"), etag) for v in intestazione.split(","))
 
 
 def normalizza_parole(testo: str) -> list[str]:

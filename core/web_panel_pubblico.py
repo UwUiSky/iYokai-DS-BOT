@@ -14,11 +14,11 @@ core/repositories/leveling_repo.py
 from __future__ import annotations
 
 import hashlib
-import hmac
 import re
 import secrets
 from datetime import date, timedelta
 
+from core.confronto_sicuro import uguali
 from core.config_schema import ImpostazioneNonValida
 
 ANONIMO = "utente anonimo"
@@ -123,7 +123,7 @@ async def guild_della_chiave(chiave: str) -> int | None:
     guild_id = await web_panel_pubblico_repo.guild_da_impronta(impronta)
     if guild_id is None:
         return None
-    return guild_id if hmac.compare_digest(impronta, impronta_chiave(chiave)) else None
+    return guild_id if uguali(impronta, impronta_chiave(chiave)) else None
 
 
 # ------------------------------------------------------------------- dati

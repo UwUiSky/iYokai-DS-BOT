@@ -23,6 +23,7 @@ from datetime import datetime, timezone
 import discord
 from aiohttp import web
 
+from core.json_sicuro import carica_json
 from core import account_segnali, clip_bottone, clip_connettori, clip_esterna, clip_logic
 from core import clip_servizio as clip
 from core import desktop_clip, rilasci
@@ -97,7 +98,7 @@ async def _corpo_json(request: web.Request) -> dict | None:
         pezzi.append(pezzo)
     grezzo = b"".join(pezzi)
     try:
-        dati = json.loads(grezzo or b"{}")
+        dati = carica_json(grezzo or b"{}")
     except ValueError:
         return None
     return dati if isinstance(dati, dict) else None
@@ -335,9 +336,8 @@ def registra_rotte(
 
     # ------------------------------------------------------------ staff
     async def staff_azioni(request: web.Request) -> web.Response:
-        try:
-            guild_id = int(request.query.get("server", ""))
-        except ValueError:
+        guild_id = id_nel_percorso(request.query.get("server", ""))
+        if guild_id is None:
             return _errore(400, "dati_non_validi")
         if await ponte.server_gestibile(bot, guild_id, request[CHIAVE_UTENTE]) is None:
             return _errore(403, staff.NESSUN_PERMESSO)
@@ -673,11 +673,10 @@ def registra_rotte(
         utente = request[CHIAVE_UTENTE]
         if not limite_comandi.consenti(str(utente)):
             return _errore(429, "troppe_richieste")
-        try:
-            guild = bot.get_guild(int(request.query.get("server", "")))
-            canale_id = int(request.query["canale"]) if request.query.get("canale") else None
-        except ValueError:
+        server_id, canale_id = id_nel_percorso(request.query.get("server", "")), id_nel_percorso(request.query.get("canale", ""))
+        if server_id is None or (request.query.get("canale") and canale_id is None):
             return _errore(400, "dati_non_validi")
+        guild = bot.get_guild(server_id)
         membro = _membro_in(guild, utente) if guild else None
         if membro is None:
             return _errore(404, "server_sconosciuto")  # uguale per «non esiste» e «non ci sei»
