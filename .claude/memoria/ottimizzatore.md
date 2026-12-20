@@ -4,10 +4,11 @@
 20/12/2026 · ramo `fix/async-robustezza` (copia `/home/user/wt-r10a`, db `iyokai_wr10a`) · scheda R10a
 
 ## In corso
-- Giro R10a (#150), previsione 4 voci: 1 I/O in thread (fatta), 2 attese attive (fatta), 3 variabili morte, 4 `raise … from`.
-- Prossimo passo: voce 3, `embed` morta in `cogs/moderation/actions.py:1650`, poi `cogs/music/indovina.py:175`, `cogs/music/playlist.py:218`, `core/tornei_punteggi_servizio.py:184`: prima capire se è un bug.
+- Giro R10a (#150), previsione 4 voci: 1 I/O in thread (fatta), 2 attese attive (fatta), 3 variabili morte (fatta), 4 `raise … from`.
+- Prossimo passo: voce 4, `raise … from` in `core/voice_audio.py:48` e `core/web_panel_immagini.py:88`; poi `# noqa: F811` con motivo in `cogs/automod/automod.py:521-522`, `cogs/utility/autoresponder.py:374`.
 
 ## Fatto
+- R10a voce 3: avanzi tolti; 2 erano bug (risultato torneo chiuso in gara, playlist da link sovrascritta detta «salvata»).
 - R10a voce 2: mirror dorme il tempo calcolato (`MirrorRateLimiter.attesa`); `attendi_bot_pronto` aspetta l'evento READY dopo il login.
 - R10a voce 1: I/O bloccante in thread (clip, ripiego AC, sessioni tornei, sandbox, add-local radio) + `tests/support/spia_thread.py`.
 - Punto di partenza: PERF-1…7 di `REVIEW.md` nel quaderno come "da misurare".
@@ -22,6 +23,7 @@
 - Test "è in un thread": `tests/support/spia_thread.spia_to_thread(monkeypatch)` registra i nomi delle funzioni mandate a `to_thread`.
 - Attesa di una finestra a tempo: non serve un Event (nessuno lo imposta), si dorme il tempo che manca.
 - `attendi_bot_pronto`: con un finto il cui `wait_until_ready` torna subito serve la pausa, se no il ciclo gira senza cedere.
+- Una variabile morta che riceve il ritorno di un UPSERT con WHERE o di un `save` → bool spesso nasconde un bug: controllare.
 - ruff ASYNC non vede `unlink` su un valore ritornato (es. `percorso(...).unlink()`): cercarli a mano.
 
 ## Aperto

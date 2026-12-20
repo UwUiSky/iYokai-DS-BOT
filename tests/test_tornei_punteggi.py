@@ -95,6 +95,25 @@ async def test_dichiarato_dal_capitano_conta_solo_dopo_la_conferma_dell_avversar
     assert e.value.chiave == "ac_risultato_gia_chiuso"
 
 
+async def test_risultato_chiuso_tra_la_lettura_e_la_scrittura_si_rifiuta(repo, monkeypatch):
+    """Se il risultato si chiude mentre si dichiara, la scrittura non passa (RETURNING vuoto): si dice, non si finge riuscita."""
+    t = await _torneo([A, B])
+    m = await _in_corso(repo, t)
+    await T.dichiara_risultato(A, m["id"], _p(), "capitano", SHOT)
+    await T.conferma_risultato(B, m["id"])
+    vero, letture = repo.risultato, []
+
+    async def letto_prima_della_conferma(match_id):
+        letture.append(match_id)
+        return None if len(letture) == 1 else await vero(match_id)
+
+    monkeypatch.setattr(repo, "risultato", letto_prima_della_conferma)
+    with pytest.raises(ErroreAC) as e:
+        await T.dichiara_risultato(B, m["id"], _p(0, 9), "capitano", SHOT)
+    assert e.value.chiave == "ac_risultato_gia_chiuso"
+    assert json.loads((await vero(m["id"]))["punteggi"]) == {str(k): v for k, v in _p().items()}
+
+
 async def test_controlli_sulla_dichiarazione(repo):
     t = await _torneo([A, B, C])
     m = await _in_corso(repo, t)

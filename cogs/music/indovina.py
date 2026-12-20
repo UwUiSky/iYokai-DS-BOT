@@ -172,7 +172,7 @@ class MusicIndovinaCog(CogConGruppi, commands.Cog):
         return getattr(guild_worker, "voice_client", None)
 
     async def _gioca(self, contesto: _Contesto, musica, host: discord.Member, brani: list, lingua: str) -> None:
-        partita, guild_id = contesto.partita, host.guild.id
+        partita = contesto.partita
         canale_vocale_id = host.voice.channel.id if host.voice and host.voice.channel else 0
         try:
             for i, brano in enumerate(brani):

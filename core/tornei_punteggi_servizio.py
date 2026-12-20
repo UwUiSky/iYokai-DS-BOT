@@ -183,6 +183,8 @@ async def dichiara_risultato(user_id: int, match_id: int, punteggi: object, font
         raise ErroreAC("ac_risultato_gia_chiuso")
     riga = await repo.salva_risultato(match_id=match_id, fonte=fonte, stato="in_attesa", punteggi={str(k): v for k, v in validi.items()},
                                       dichiarato_da=user_id, screenshot=link)
+    if riga is None:  # chiuso da un altro tra la lettura e la scrittura: l'UPSERT non tocca un risultato confermato o deciso
+        raise ErroreAC("ac_risultato_gia_chiuso")
     if fonte == "ufficiale" and esistente is not None and esistente["stato"] == "in_attesa" and esistente["fonte"] == "ufficiale" \
             and esistente["dichiarato_da"] != user_id and _punteggi(esistente) == validi:
         # due rapporti ufficiali indipendenti, uno per giocatore, che coincidono: confermato senza altri passaggi

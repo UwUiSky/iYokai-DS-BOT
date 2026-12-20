@@ -1646,11 +1646,6 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
                 guild_id=guild.id, user_id=uid, moderator_id=interaction.user.id,
                 action_type="timeout", reason=reason, duration_seconds=secondi,
             )
-            lingua_t = await lingua_risposta(guild.id, pubblica=True)
-            embed = _case_embed(
-                "🔇 Timeout", discord.Color.dark_orange(), membro, interaction.user, reason, numero,
-                extra_field=(t("modact_durata", lingua_t), format_duration(secondi, lingua_t)), lingua=lingua_t,
-            )
             dm_embed = await moderation_dm.costruisci(
                 guild, "timeout", titolo="🔇 Timeout", colore=discord.Color.dark_orange(), moderatore=interaction.user,
                 motivo=reason, caso=numero, durata_s=secondi,

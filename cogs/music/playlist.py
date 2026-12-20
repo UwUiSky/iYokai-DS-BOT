@@ -219,10 +219,13 @@ class MusicPlaylistCog(CogConGruppi, commands.Cog):
         except LimitePlaylistRaggiunto:
             await interaction.followup.send(await testo_per(interaction, MSG_TETTO, max_playlist_per_utente=MAX_PLAYLIST_PER_UTENTE), ephemeral=True)
             return
-        await interaction.followup.send(
-            await testo_per(interaction, "playlist_salvata_da_link", nome=nome, v1=len(brani), v2=doppioni),
-            ephemeral=True,
-        )
+        if nuova:
+            testo = await testo_per(interaction, "playlist_salvata_da_link", nome=nome, v1=len(brani), v2=doppioni)
+        else:  # come /music-playlist salva: sovrascrivere una playlist che c'era si dice
+            testo = await testo_per(interaction, "playlist_aggiornata", nome=nome, v1=len(brani))
+            if doppioni:
+                testo += await testo_per(interaction, "music_playlist_doppioni_tolti", doppioni=doppioni)
+        await interaction.followup.send(testo, ephemeral=True)
 
     @comando_di_gruppo("music-playlist", nome="aggiorna", descrizione="Rilegge il link da cui hai salvato una playlist.")
     @app_commands.describe(nome="Nome della playlist salvata da un link")
