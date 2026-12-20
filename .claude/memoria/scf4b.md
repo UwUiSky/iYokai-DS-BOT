@@ -7,7 +7,7 @@
 - Previsione: 8 voci (scheda SCF4b + aggiunta dell'orchestratore), mi fermo dopo l'ultima o a contesto pieno.
 - Aggiunta (prima della doc): bit del driver IYAC_PROBE_BAR_OUT_OF_RESOURCES 0x0200 -> segnale «bar_fuori_risorse»;
   IYAC_LOG_SYSTEM_VOLUME 0x10 assente -> segnale. Righe dell'intestazione SOLO uguali a origin/fix/sicurezza-ac-driver.
-- Prossimo: aggiunta driver (bar_fuori_risorse, volume di sistema), poi 2 (W1 TPM), 7 (MINACCE.md).
+- Prossimo: voce 2 (W1 chiave del torneo nel TPM + attestazione), poi 7 (MINACCE.md).
 
 ## Fatto
 - Voce 1 W2+SC4-2+W6: torneo.c/torneo_analisi.c (P-256, sfida monouso), pipe.c, avvio.c, pcie.c; core/ac_torneo_logic.py,
@@ -18,6 +18,8 @@
   Desktop ac_pipe_win.py (CreateFileW SQOS IDENTIFICATION, PID del server = PID del servizio dallo SCM).
 - Voce 4 W5: segnali risposta_lenta (>5 s), ek_condivisa (ac_tpm_attivazioni, indice 1093), hwid_cambiati_in_torneo
   (dalla prima build scaricata; EK, SMBIOS, MachineGuid, installazione; dischi e MAC no).
+- Aggiunta driver: 3 righe di iyac_ioctl.h uguali a main; bar_fuori_risorse (40, avviso da solo),
+  registro_senza_volume_sistema (20), campo registro.volume_sistema.
 - Voce 6 SC4-6: tornei_pacchetto.desktop_installato (solo %ProgramFiles%\iYokai\iYokai.exe) + controllo in installa.ps1.
 
 ## Cose imparate

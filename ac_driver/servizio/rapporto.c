@@ -490,6 +490,7 @@ static void IyacScriviRegistro(IYAC_JSON *j, IYAC_DRIVER *d, IYAC_SEGNALI *globa
         return;
     }
     if (!s.attivo || !s.processi || !s.immagini) IyacSegnale(global, "registro_non_attivo");
+    else if (!s.volumeSistema) IyacSegnale(global, "registro_senza_volume_sistema");   /* \SystemRoot non risolto dal driver */
     if (s.sovrascritti != 0 || s.mancanti != 0) IyacSegnale(global, "registro_eventi_persi");
     /* Con il driver partito con Windows il primo evento è dei primi secondi dall'accensione: lo conferma il registro. */
     if (IyacAvvioTorneoAperto() && (!s.primoEventoNoto || s.primoEventoMs > (ULONGLONG)IYAC_BOOT_ENTRO_SECONDI * 1000ull)) {

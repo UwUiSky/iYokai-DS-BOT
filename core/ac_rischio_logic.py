@@ -32,7 +32,7 @@ SEGNALI: dict[str, tuple[int, str]] = {
     # copertura e registro dall'avvio (D188)
     "copertura_avvio_assente": (50, "copertura"), "registro_non_dall_avvio": (45, "copertura"),
     "registro_non_attivo": (40, "copertura"), "registro_non_letto": (30, "copertura"), "registro_eventi_persi": (25, "copertura"),
-    "driver_non_a_richiesta": (10, "copertura"),
+    "driver_non_a_richiesta": (10, "copertura"), "registro_senza_volume_sistema": (20, "copertura"),
     # integrità del programma e del sistema
     "tentativi_sul_processo_ac": (30, "integrita"), "protezione_processo_non_attiva": (35, "integrita"),
     "integrita_non_letta": (15, "integrita"), "sistema_non_letto": (20, "integrita"), "moduli_non_letti": (15, "integrita"),
@@ -62,7 +62,7 @@ SEGNALI: dict[str, tuple[int, str]] = {
     "processi_privilegio_uefi_non_letti": (5, "firmware"),
     # sonde sui dispositivi senza driver (D190)
     "sonda_scrittura_accettata": (50, "pci"), "sonda_ripristino_fallito": (20, "pci"), "bar_identita_vuoto": (20, "pci"),
-    "sonda_non_eseguita": (3, "pci"),
+    "sonda_non_eseguita": (3, "pci"), "bar_fuori_risorse": (40, "pci"),   # da solo arriva all'avviso per lo staff
     # overlay (D188)
     "overlay_toccato_da_estraneo": (40, "overlay"), "finestra_esclusa_dalla_cattura": (15, "overlay"),
     "finestra_esclusa_dalla_cattura_sul_gioco": (35, "overlay"), "finestra_trasparente_sul_gioco_non_nota": (25, "overlay"),

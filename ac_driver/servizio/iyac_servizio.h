@@ -200,6 +200,7 @@ typedef struct _IYAC_EVENTI_STATO {
     BOOL processi;              /* il driver registra i processi */
     BOOL immagini;              /* il driver registra le immagini */
     BOOL moduliAllAvvio;
+    BOOL volumeSistema;         /* il driver ha risolto il volume di sistema (senza, registra ogni immagine di utente) */
     ULONG sovrascritti;         /* eventi persi nell'anello del driver */
     ULONGLONG mancanti;         /* salti nei numeri d'ordine visti dal servizio */
     BOOL primoEventoNoto;

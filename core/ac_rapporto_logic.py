@@ -41,7 +41,7 @@ _SPEC = {
     "copertura": {"torneo_aperto": "b", "tipo_avvio": "?u", "caricato_dopo_secondi": "?u", "partito_con_windows": "b",
                   "riavvio_necessario": "b", "rinvii": "u"},
     "registro": {
-        "attivo": "b", "processi": "b", "immagini": "b", "moduli_all_avvio": "b", "avvio_unix": "?u", "totale": "u",
+        "attivo": "b", "processi": "b", "immagini": "b", "moduli_all_avvio": "b", "volume_sistema": "b", "avvio_unix": "?u", "totale": "u",
         "sovrascritti_driver": "u", "mancanti": "u", "immagini_non_registrate": "u", "omessi_nel_rapporto": "u",
         "primo_evento_ms": "?u",
         "eventi": ("l", 1500, {"t_ms": "u", "tipo": "s24", "pid": "u", "padre": "u", "dimensione": "u", "kernel": "b",

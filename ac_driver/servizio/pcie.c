@@ -297,6 +297,8 @@ static void IyacSondaFunzione(IYAC_JSON *j, IYAC_DRIVER *d, const IYAC_FUNZIONE 
         if ((out.Flags & IYAC_PROBE_WRITE_DONE) && !(out.Flags & IYAC_PROBE_RESTORED)) {
             IyacAggiungiSegnale(segnali, n, max, "sonda_ripristino_fallito");
         }
+        /* Il driver non ha letto un BAR fuori dalle risorse che Windows ha dato a questo dispositivo: indirizzo falso o rubato. */
+        if (out.Flags & IYAC_PROBE_BAR_OUT_OF_RESOURCES) IyacAggiungiSegnale(segnali, n, max, "bar_fuori_risorse");
         if (out.Flags & IYAC_PROBE_BAR_DONE) {
             for (bar = 0; bar < IYAC_PCI_BAR_COUNT; bar++) {
                 const ULONG *p = &out.BarWords[bar * IYAC_PROBE_WORDS];

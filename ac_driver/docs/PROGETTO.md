@@ -309,7 +309,9 @@ tetto: i primi 1024 restano, poi gli ultimi 4096. Nel rapporto, sezione `registr
 eventi, con `totale`, `omessi_nel_rapporto`, `mancanti` (salti nei numeri d'ordine) e `sovrascritti_driver`. I
 percorsi hanno il nome dell'utente nascosto (`\Users\nome\` diventa `\Users\*\`). Segnali: `registro_non_letto`,
 `registro_non_attivo`, `registro_eventi_persi`, `registro_non_dall_avvio` (torneo aperto e primo evento oltre i
-90 secondi). Non ci sono ancora firma e impronta dei processi (D188 le prevede): vedi «Cosa manca».
+90 secondi), `registro_senza_volume_sistema` (il driver non ha risolto `\SystemRoot`: bit `IYAC_LOG_SYSTEM_VOLUME`
+assente, campo `volume_sistema`). Dalla sonda (D190) anche `bar_fuori_risorse` (`IYAC_PROBE_BAR_OUT_OF_RESOURCES`: un BAR
+fuori dalle risorse date da Windows al dispositivo, non letto; da solo è un avviso per lo staff). Non ci sono ancora firma e impronta dei processi (D188 le prevede): vedi «Cosa manca».
 
 ### 4.6 Pulizia totale (D197)
 

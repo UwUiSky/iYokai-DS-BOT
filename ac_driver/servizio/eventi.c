@@ -112,6 +112,7 @@ BOOL IyacEventiAggiorna(IYAC_DRIVER *d)
         g_stato.processi = (out->Flags & IYAC_LOG_PROCESS_NOTIFY) != 0;
         g_stato.immagini = (out->Flags & IYAC_LOG_IMAGE_NOTIFY) != 0;
         g_stato.moduliAllAvvio = (out->Flags & IYAC_LOG_MODULES_DONE) != 0;
+        g_stato.volumeSistema = (out->Flags & IYAC_LOG_SYSTEM_VOLUME) != 0;
         g_stato.sovrascritti = out->Dropped;
         g_saltati = out->UserImagesSkipped;
         g_nowIntr = IyacU64(&out->NowTime100ns);
@@ -231,6 +232,7 @@ void IyacEventiScrivi(IYAC_JSON *j, IYAC_EVENTI_STATO *s)
     IyacJsonKey(j, "processi"); IyacJsonBool(j, s->processi);
     IyacJsonKey(j, "immagini"); IyacJsonBool(j, s->immagini);
     IyacJsonKey(j, "moduli_all_avvio"); IyacJsonBool(j, s->moduliAllAvvio);
+    IyacJsonKey(j, "volume_sistema"); IyacJsonBool(j, s->volumeSistema);
     IyacJsonKey(j, "avvio_unix");
     if (s->letto && g_nowUnix > g_nowIntr / 10000000ull) IyacJsonUInt(j, g_nowUnix - g_nowIntr / 10000000ull); else IyacJsonNull(j);
     IyacJsonKey(j, "totale"); IyacJsonUInt(j, totale);
