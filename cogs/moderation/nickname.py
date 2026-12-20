@@ -155,7 +155,7 @@ class ModerationNicknameCog(CogConGruppi, commands.Cog):
         if not await check_can_moderate(interaction, membro):
             return
         try:
-            await membro.edit(nick=nuovo, reason=audit_reason(f"Soprannome cambiato da {interaction.user.id}"))
+            await membro.edit(nick=nuovo, reason=audit_reason(await motivo_registro(interaction.guild, "reg_nickname_soprannome_cambiato_da", id=interaction.user.id)))
         except discord.HTTPException:
             await interaction.response.send_message(await testo_per(interaction, "nickname_non_riuscito"), ephemeral=True)
             return

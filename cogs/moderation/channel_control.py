@@ -176,7 +176,7 @@ class ModerationChannelControlCog(CogConGruppi, commands.Cog):
 
         try:
             await target.set_permissions(
-                everyone, overwrite=overwrite, reason=reason or "Canale bloccato"
+                everyone, overwrite=overwrite, reason=reason or await motivo_registro(interaction.guild, "reg_channel_control_canale_bloccato")
             )
         except discord.HTTPException:
             await interaction.response.send_message(

@@ -597,7 +597,7 @@ class ModMailCog(CogConGruppi, commands.Cog):
         try:
             await scheduler.schedule(
                 guild.id, thread.user_id, MODMAIL_DELETE_ACTION_TYPE, in_seconds(RITARDO_ELIMINAZIONE_SECONDI),
-                {"channel_id": thread.channel_id, "reason": "ModMail chiuso"},
+                {"channel_id": thread.channel_id, "reason": await motivo_registro(guild, "reg_modmail_modmail_chiuso")},
             )
         except Exception:
             # Come per i ticket: chiusura e pianificazione sono un passo solo. Chi riprova trova tutto com'era.

@@ -666,7 +666,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             )
         try:
             if isolamento:
-                await member.edit(roles=nuovi, reason=audit_reason(f"Isolamento: {reason}"))
+                await member.edit(roles=nuovi, reason=audit_reason(await motivo_registro(guild, "reg_actions_isolamento", reason=reason)))
             else:
                 if giorni_messaggi is None:  # MOD-009: valore del server
                     giorni_messaggi = (await moderation_opzioni.leggi(guild.id)).giorni_ban
@@ -1222,7 +1222,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
         for uid in ids:
             try:
                 await guild.ban(
-                    discord.Object(id=uid), reason=audit_reason(f"Ban in massa: {reason}"),
+                    discord.Object(id=uid), reason=audit_reason(await motivo_registro(guild, "reg_actions_ban_in_massa", reason=reason)),
                     delete_message_seconds=giorni * 86400,
                 )
             except discord.Forbidden:
@@ -1299,7 +1299,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             try:
                 esito = await guild.bulk_ban(
                     [discord.Object(id=uid) for uid, _ in bersagli],
-                    reason=audit_reason(f"Ban in massa: {reason}"),
+                    reason=audit_reason(await motivo_registro(guild, "reg_actions_ban_in_massa", reason=reason)),
                     delete_message_seconds=delete_message_days * 86400,
                 )
                 bannati = {u.id for u in esito.banned}
@@ -1437,7 +1437,7 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
                 try:
                     esito = await guild.bulk_ban(
                         [discord.Object(id=m.id) for m in vivi],
-                        reason=audit_reason(f"Ban degli ultimi entrati: {reason}"),
+                        reason=audit_reason(await motivo_registro(guild, "reg_actions_ban_degli_ultimi_entrati", reason=reason)),
                         delete_message_seconds=giorni * 86400,
                     )
                     bannati = {u.id for u in esito.banned}

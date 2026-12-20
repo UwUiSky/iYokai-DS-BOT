@@ -112,7 +112,6 @@ MODULE_ANTI_NUKE = "anti_nuke"
 # Lunghezza massima di un motivo nel registro di controllo di Discord.
 MAX_MOTIVO = 512
 
-MOTIVO_RECOVERY = "Anti-Nuke: recovery automatico dopo cancellazione di massa"
 
 # Quanti fidati si possono elencare in tutto (lista salvata nella riga del server).
 MAX_FIDATI = 100
@@ -930,7 +929,7 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
                     if canale.id in gia_ripristinati:
                         continue
                     gia_ripristinati.add(canale.id)
-                    await canale.edit(overwrites=permessi_prima, reason=MOTIVO_RECOVERY)
+                    await canale.edit(overwrites=permessi_prima, reason=await motivo_registro(guild_id, "reg_anti_nuke_recovery_automatico"))
                 elif isinstance(oggetto, discord.Role):
                     await self._ricrea_ruolo(oggetto)
                 else:
@@ -1113,7 +1112,7 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
                 for bersaglio, permessi in channel.overwrites.items()
                 if not isinstance(bersaglio, discord.Object)
             },
-            "reason": MOTIVO_RECOVERY,
+            "reason": await motivo_registro(channel, "reg_anti_nuke_recovery_automatico"),
         }
 
         if isinstance(channel, discord.CategoryChannel):
@@ -1177,13 +1176,13 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
             colour=role.colour,
             hoist=role.hoist,
             mentionable=role.mentionable,
-            reason=MOTIVO_RECOVERY,
+            reason=await motivo_registro(role, "reg_anti_nuke_recovery_automatico"),
         )
         massima = guild.me.top_role.position - 1
         posizione = min(role.position, massima)
         if posizione >= 1:
             try:
-                await nuovo.edit(position=posizione, reason=MOTIVO_RECOVERY)
+                await nuovo.edit(position=posizione, reason=await motivo_registro(role, "reg_anti_nuke_recovery_automatico"))
             except discord.HTTPException as errore:
                 logger.warning("Posizione del ruolo %s non ripristinata: %s", role.name, errore)
 
@@ -1195,7 +1194,7 @@ class AntiNukeCog(CogConGruppi, commands.Cog):
             )
         for membro in membri[:MAX_MEMBRI_RIPRISTINO]:
             try:
-                await membro.add_roles(nuovo, reason=MOTIVO_RECOVERY)
+                await membro.add_roles(nuovo, reason=await motivo_registro(membro, "reg_anti_nuke_recovery_automatico"))
             except discord.HTTPException:
                 continue
 

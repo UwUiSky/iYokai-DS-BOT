@@ -130,7 +130,7 @@ class StrumentiServerCog(CogConGruppi, commands.Cog):
                 await self._dire(interaction, "strumenti_troppo_pesante", kb=256 if genere == "emoji" else 512)
                 return
             await run_image_task(apri_in_sandbox, dati)  # dimensioni e formato controllati prima di mandarla a Discord
-            motivo = f"Aggiunta da {interaction.user} ({interaction.user.id})"
+            motivo = await motivo_registro(guild, "reg_strumenti_server_aggiunta_da", user=interaction.user, id=interaction.user.id)
             if genere == "emoji":
                 creata = await guild.create_custom_emoji(name=nome, image=dati, reason=motivo)
                 await interaction.followup.send(f"{creata} {nome}", ephemeral=True, allowed_mentions=_NESSUNA_MENZIONE)

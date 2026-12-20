@@ -250,7 +250,6 @@ _BOTTONI_STAFF = {
     "ban": ("Ban", discord.ButtonStyle.danger, "ban_members"),  # «Ban» e «Kick» sono termini uguali in ogni lingua
     "kick": ("Kick", discord.ButtonStyle.secondary, "kick_members"),
 }
-MOTIVO_STAFF = "Spam trap: decisione dello staff"
 # Decisioni in corso (server, utente): due moderatori che premono insieme
 # non fanno due azioni e due casi.
 _DECISIONI_IN_CORSO: set[tuple[int, int]] = set()
@@ -366,10 +365,10 @@ class StaffDecisionView(BaseView):
             if azione == "ban":
                 await bot_roles.banna(
                     guild, membro or discord.Object(id=self.user_id),
-                    reason=MOTIVO_STAFF, delete_message_seconds=86400,
+                    reason=await motivo_registro(guild, "reg_spam_trap_decisione_dello_staff"), delete_message_seconds=86400,
                 )
             else:
-                await bot_roles.espelli(membro, reason=MOTIVO_STAFF)
+                await bot_roles.espelli(membro, reason=await motivo_registro(guild, "reg_spam_trap_decisione_dello_staff"))
         except discord.HTTPException:
             await interaction.followup.send(
                 await testo_per(interaction, "spamtrap_non_ci_sono_riuscito_controlla"),
@@ -378,7 +377,7 @@ class StaffDecisionView(BaseView):
             return
         numero = await moderation_repo.create_case(
             guild_id=guild.id, user_id=self.user_id, moderator_id=interaction.user.id,
-            action_type="ban" if azione == "ban" else "kick", reason=MOTIVO_STAFF,
+            action_type="ban" if azione == "ban" else "kick", reason=await motivo_registro(guild, "reg_spam_trap_decisione_dello_staff"),
         )
         try:
             await interaction.edit_original_response(

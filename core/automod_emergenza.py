@@ -23,6 +23,7 @@ from core.automod_azioni import e_protetto, fuori_portata
 from core.bounded_cache import BoundedCache
 from core.config_schema import ImpostazioneNonValida
 from core.database import db
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.automod.emergenza")
 
@@ -163,7 +164,7 @@ async def dopo_messaggio(message: discord.Message, config: dict) -> bool:
 
     esito = await servizio.attiva(
         message.guild, tipo=TIPO_BLOCCO, avviato_da=message.guild.me.id,
-        motivo=f"Troppe menzioni: {totale} in {config['menzioni_secondi']} secondi", durata_minuti=config["menzioni_minuti"],
+        motivo=await motivo_registro(message.guild, "reg_automod_emergenza_troppe_menzioni", totale=totale, secondi=config['menzioni_secondi']), durata_minuti=config["menzioni_minuti"],
     )
     return bool(esito.ok)
 
@@ -186,7 +187,7 @@ async def dopo_violazione(message: discord.Message, config: dict, esente: bool) 
     if not emergenza.panico_attivo(guild_id) or not account_sospetto(membro) or fuori_portata(membro):
         return False
     try:
-        await bot_roles.isola(membro, TIMEOUT_PANICO, reason="AutoMod, modalità panico: account sospetto che viola una regola"[:512])
+        await bot_roles.isola(membro, TIMEOUT_PANICO, reason=await motivo_registro(membro, "reg_automod_emergenza_panico_account_sospetto"))
     except discord.HTTPException:
         return False
     try:

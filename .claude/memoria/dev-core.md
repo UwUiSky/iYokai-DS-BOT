@@ -3,18 +3,14 @@
 ## Aggiornata
 06/12/2026 · ramo `feat/auto-installazione` (blocco AU, #108): vedi sotto. Prima: 30/11/2026 · ramo `feat/prefissi` · più prefissi per server (#167). Prima, 24/11: `feat/riordino` · riordino dei comandi per famiglie e 10 comandi diretti (D137, #122). Prima: r1infra, r1premium.
 
-## Scheda L5 (motivi del registro di Discord, #180, D176) — 14/12/2026, ramo fix/motivi-registro, DB iyokai_wl5
-Strumenti in scratchpad (trasforma.py, applica.py): se mancano, rifare a mano con `motivo_registro(origine, "reg_<file>_<testo>", **valori)` + chiavi in 10 lingue (it, en-US, altre = inglese).
-- Helper: `motivi_salvati.motivo_registro` (lingua dati del server, tetto 512). Cricchetto: tests/test_cricchetto_motivi_registro.py (zero eccezioni; rosso finche restano `reason=` fissi).
-- Gruppo 1 moderazione FATTO (cogs/moderation, moderation_shadowban, rete_protezione, desktop_staff).
-- Gruppo 2 sicurezza FATTO (anti_nuke, anti_raid, global_ban, spam_trap, verify, security_quarantine; 24 chiavi). Nota: verify.py passa motivi fissi in posizione a `_punisci(...)` (da convertire nel secondo giro).
-- Gruppo 3 ticket FATTO (19 chiavi; tolte da AMMESSE le voci convertite con tests/togli_ammesse). Aperto non mio: tests/test_cricchetto_frasi_nel_codice::test_nessuna_frase_nuova rosso per cogs/ai/voce.py:58 'Annunci dei brani' (arrivato da main).
-- Gruppo 4 voice_temp FATTO (20 chiavi). Aperto non mio: test_cricchetto_errori::test_gli_esenti rosso per core/web_panel_server.py 'Parte inattesa.' (da main).
-- Gruppo 5 utility FATTO (29 chiavi; tolta l'esenzione `campi` di ruoli_extra; il cricchetto controlla anche i dizionari {"reason": ...}).
-- Gruppo 6 leveling/fun/logging/automod FATTO (19 chiavi).
-- Gruppo 7 core FATTO (29 chiavi: automod_azioni/odio, azioni_sicure, backup_*, workers, invite_service, log_webhook, ecc.).
-- Da fare, nell'ordine: voice_temp, utility, leveling/fun/logging/automod, resto di core/, poi motivi non letterali (motivo_audit in ruoli_strumenti, automod_azioni, backup_pulizia_logic) e quelli gia inglesi (spam_trap).
-- Test: lanciare in primo piano a blocchi da 5-6 file (la macchina e lenta: ~6 minuti a blocco).
+## Scheda L5 (motivi del registro di Discord, #180, D176) — 20/12/2026, ramo fix/motivi-registro, DB iyokai_wl5
+Previsione: 1 voce, 8 commit per gruppo. FATTA. Smoke da fare dopo il merge (moderazione, sicurezza, ticket, vocali, utility, livelli, backup).
+- Helper unico: `motivi_salvati.motivo_registro(origine, chiave, **valori)` (it per i server italiani, en-US per gli altri, tetto 512; `origine` = server, ID o oggetto con guild/guild_id). Chiavi `reg_<file>_<testo>` in 10 lingue (le 8 altre = inglese).
+- Convertiti circa 230 punti: `reason=` fissi, dizionari {"reason": ...}, `audit_reason(f"...")`, `taglia(..., LIMITE_MOTIVO)`, costanti MOTIVO (backup_*, anti_nuke, spam_trap), `motivo_audit` di ruoli_strumenti (ora async, `chiave=`) e backup_pulizia (parametro `lingua`), motivi passati ai helper dei ticket, verifica e lockdown. Lasciati: `ban_vita.MOTIVO_PREDEFINITO` (dato globale), motivi scritti da persone, `AutoMod: {motivo}` (prefisso di prodotto + testo gia localizzato), REASON_* del libro mastro dei giochi (non e il registro di Discord), `t(...)` gia localizzati (ai boss/misteri).
+- Cricchetto: tests/test_cricchetto_motivi_registro.py (zero eccezioni: `reason=`, `audit_reason=`, `motivo_audit=` fissi in cogs/ e core/, anche nei dizionari; chiavi `reg_*` in 10 lingue con gli stessi segnaposto). Tolte da AMMESSE le voci convertite.
+- Aperto non mio (da main): test_cricchetto_frasi_nel_codice::test_nessuna_frase_nuova per cogs/ai/voce.py:58 'Annunci dei brani'; test_cricchetto_errori::test_gli_esenti per core/web_panel_server.py 'Parte inattesa.'; ruff F821 `discord` in core/log_ignora_filtro.py.
+- Limite noto: i motivi passati in posizione a funzioni proprie (non come `reason=`) si trovano solo a mano; se ne compare uno nuovo il cricchetto non lo vede.
+- Test: lanciare in primo piano a blocchi da 10-14 file (la macchina e lenta).
 
 ## Scheda L4 (lingue, controllo finale, #180) — 14/12/2026, ramo fix/lingue-residui, DB iyokai_wl4
 Previsione: 1 correzione (le altre voci verificate nel codice, gia fatte). Smoke da fare.

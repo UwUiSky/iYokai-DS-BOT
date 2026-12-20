@@ -283,7 +283,7 @@ class LockdownCog(CogConGruppi, commands.Cog):
         modo = servizio.modo_ingressi(member.guild.id)
         if modo not in MODI_INGRESSI or member.bot or e_protetto(member):
             return
-        motivo = "Blocco del server: ingressi non permessi"[:512]
+        motivo = await motivi_salvati.motivo_registro(member.guild, "reg_lockdown_blocco_del_server_ingressi_non_permessi")
         try:
             if modo == "ban":
                 await bot_roles.banna(member.guild, member, reason=motivo, principale=lambda: member.ban(reason=motivo))

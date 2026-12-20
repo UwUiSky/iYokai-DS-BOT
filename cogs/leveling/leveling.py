@@ -2505,7 +2505,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
         await interaction.response.defer(ephemeral=riservato)
         try:
             await add_roles_se_libero(interaction.user, 
-                ruolo_shop, reason=taglia(f"Acquisto shop: {oggetto.name}", LIMITE_MOTIVO)
+                ruolo_shop, reason=taglia(await motivo_registro(guild, "reg_leveling_acquisto_shop", name=oggetto.name), LIMITE_MOTIVO)
             )
         except discord.HTTPException:
             # Il ruolo non è arrivato: l'acquisto si annulla e i coin
@@ -3092,7 +3092,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
                         view_channel=True, send_messages=True, manage_channels=True
                     ),
                 },
-                reason=taglia(f"Creazione gilda '{tag}' da {interaction.user}", LIMITE_MOTIVO),
+                reason=taglia(await motivo_registro(guild, "reg_leveling_creazione_gilda_da", tag=tag, user=interaction.user), LIMITE_MOTIVO),
             )
         except discord.Forbidden:
             await interaction.followup.send(
@@ -3705,7 +3705,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             return
 
         nome_canale = (nome or t("leveling_clan_canale_nome", await lingua_server(guild.id), tag=clan.tag.lower(), n=clan.channels_unlocked + 1))[:100]
-        motivo = taglia(f"Canale extra sbloccato per la gilda '{clan.tag}'", LIMITE_MOTIVO)
+        motivo = taglia(await motivo_registro(guild, "reg_leveling_canale_extra_sbloccato_per_la", tag=clan.tag), LIMITE_MOTIVO)
         try:
             if tipo == "testuale":
                 await guild.create_text_channel(nome_canale, category=categoria, reason=motivo)

@@ -39,6 +39,8 @@ def test_il_testo_inglese_non_e_una_copia_dell_italiano():
         "permissionhe_permission_risk_heatmap", "tickets_ticket", "leveling_xp", "prezzo_riga", "config_strumenti_python_discord_py",
         # pannello web: titolo con il nome del server e il marchio, e riga con il nome del bot (uguali in italiano e inglese)
         "pw_backup_backup_guild_name_iyokai_panel", "pw_marchio_strong_bot_strong_m_nome",
+        # motivi del registro di Discord (D176): sigle e nomi di comandi uguali nelle due lingue
+        "reg_desktop_staff_iyokai_desktop", "reg_log_webhook_log_via_webhook_admin_log",
     }
     uguali = [k for k in it if it[k] == en[k] and len(it[k]) > 25 and k not in esenti]
     assert uguali == []

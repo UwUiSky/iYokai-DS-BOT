@@ -30,6 +30,7 @@ from core.testo_con_chiave import TestoConChiave, in_lingua
 from core.backup_clone_logic import _overwrite_consentito, _permessi_consentiti
 from core import backup_messages_logic as messaggi_logic
 from core.backup_mirror_logic import NOME_CANALE_OFFUSCATO
+from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.backup_struttura")
 
@@ -45,7 +46,6 @@ MAX_MEMBRI = 250_000
 MAX_NOME = 100
 MAX_MOTIVO = 512
 MAX_PERMESSI = 1 << 53
-MOTIVO = "Caricamento backup iYokai"
 
 # Permessi che un caricamento non AGGIUNGE mai a @everyone né a un ruolo che esiste
 # già (e che può avere membri): un file o un modello d'altri non fa admin tutto il server.
@@ -546,7 +546,7 @@ class Caricatore:
                         _permessi_consentiti(self.guild, discord.Permissions(self.dati["everyone"])),
                         everyone.permissions,
                     ),
-                    reason=MOTIVO,
+                    reason=await motivo_registro(self.guild, "reg_backup_struttura_logic_caricamento_backup"),
                 )
             except discord.HTTPException:
                 self.r.falliti += 1
@@ -566,7 +566,7 @@ class Caricatore:
                 if esistente is not None and not esistente.managed:
                     permessi = self._senza_nuovi_pericolosi(permessi, esistente.permissions)
                     if esistente.permissions != permessi:
-                        await esistente.edit(permissions=permessi, reason=MOTIVO)
+                        await esistente.edit(permissions=permessi, reason=await motivo_registro(self.guild, "reg_backup_struttura_logic_caricamento_backup"))
                     self.r.riusati += 1
                     ordine[esistente] = indice
                     continue
@@ -580,7 +580,7 @@ class Caricatore:
                 nuovo = await self.guild.create_role(
                     name=dato["nome"][:MAX_NOME], permissions=permessi,
                     colour=discord.Colour(dato.get("colore", 0)), hoist=bool(dato.get("hoist")),
-                    mentionable=bool(dato.get("mentionable")), reason=MOTIVO,
+                    mentionable=bool(dato.get("mentionable")), reason=await motivo_registro(self.guild, "reg_backup_struttura_logic_caricamento_backup"),
                 )
                 self.r.creati += 1
                 ordine[nuovo] = indice
@@ -595,7 +595,7 @@ class Caricatore:
                 self._nota(TestoConChiave("backup_nota_ruoli_sotto"))
         if ordine:
             try:
-                await self.guild.edit_role_positions(ordine, reason=MOTIVO)
+                await self.guild.edit_role_positions(ordine, reason=await motivo_registro(self.guild, "reg_backup_struttura_logic_caricamento_backup"))
             except discord.HTTPException:
                 self.r.note.append(TestoConChiave("backup_nota_ordine_ruoli"))
 
@@ -632,7 +632,7 @@ class Caricatore:
                 continue
             try:
                 categorie[dato["nome"]] = await self.guild.create_category(
-                    name=dato["nome"][:MAX_NOME], overwrites=self._overwrites(dato.get("overwrite", [])), reason=MOTIVO
+                    name=dato["nome"][:MAX_NOME], overwrites=self._overwrites(dato.get("overwrite", [])), reason=await motivo_registro(self.guild, "reg_backup_struttura_logic_caricamento_backup")
                 )
                 totale += 1
                 self.r.creati += 1
@@ -656,7 +656,7 @@ class Caricatore:
             self.r.saltati += 1
             return False
         kw = {"name": dato["nome"][:MAX_NOME], "category": categoria,
-              "overwrites": self._overwrites(dato.get("overwrite", [])), "reason": MOTIVO}
+              "overwrites": self._overwrites(dato.get("overwrite", [])), "reason": await motivo_registro(self.guild, "reg_backup_struttura_logic_caricamento_backup")}
         try:
             if dato["tipo"] in ("vocale", "palco"):
                 kw["bitrate"] = min(dato.get("bitrate") or 64000, int(self.guild.bitrate_limit))
@@ -710,7 +710,7 @@ class Caricatore:
         if not kw:
             return
         try:
-            await self.guild.edit(reason=MOTIVO, **kw)
+            await self.guild.edit(reason=await motivo_registro(self.guild, "reg_backup_struttura_logic_caricamento_backup"), **kw)
             self.r.riusati += 1
         except discord.HTTPException:
             self.r.falliti += 1
@@ -733,7 +733,7 @@ class Caricatore:
                 self.r.falliti += 1
                 continue
             try:
-                await self.guild.create_custom_emoji(name=dato["nome"][:32], image=immagine, reason=MOTIVO)
+                await self.guild.create_custom_emoji(name=dato["nome"][:32], image=immagine, reason=await motivo_registro(self.guild, "reg_backup_struttura_logic_caricamento_backup"))
                 presenti.add(dato["nome"])
                 self.r.creati += 1
             except discord.HTTPException:
@@ -753,7 +753,7 @@ class Caricatore:
             try:
                 await self.guild.create_sticker(
                     name=dato["nome"][:30], description="", emoji=dato.get("emoji") or "⭐",
-                    file=discord.File(io.BytesIO(immagine), filename="sticker.png"), reason=MOTIVO,
+                    file=discord.File(io.BytesIO(immagine), filename="sticker.png"), reason=await motivo_registro(self.guild, "reg_backup_struttura_logic_caricamento_backup"),
                 )
                 presenti_s.add(dato["nome"])
                 self.r.creati += 1
@@ -779,15 +779,15 @@ class Caricatore:
                 if canale.type == discord.ChannelType.forum:
                     creato = await canale.create_thread(
                         name=dato["nome"][:MAX_NOME], content=dato.get("primo") or dato["nome"][:MAX_NOME],
-                        allowed_mentions=discord.AllowedMentions.none(), reason=MOTIVO,
+                        allowed_mentions=discord.AllowedMentions.none(), reason=await motivo_registro(self.guild, "reg_backup_struttura_logic_caricamento_backup"),
                     )
                     thread = getattr(creato, "thread", creato)
                 else:
                     thread = await canale.create_thread(
-                        name=dato["nome"][:MAX_NOME], type=discord.ChannelType.public_thread, reason=MOTIVO
+                        name=dato["nome"][:MAX_NOME], type=discord.ChannelType.public_thread, reason=await motivo_registro(self.guild, "reg_backup_struttura_logic_caricamento_backup")
                     )
                 if dato.get("archiviato"):
-                    await thread.edit(archived=True, reason=MOTIVO)
+                    await thread.edit(archived=True, reason=await motivo_registro(self.guild, "reg_backup_struttura_logic_caricamento_backup"))
                 self.r.creati += 1
             except discord.HTTPException:
                 self.r.falliti += 1
@@ -842,9 +842,9 @@ class Caricatore:
             puo_nick = membro.top_role < me.top_role and not self._sopra_il_tetto(membro.top_role)
             try:
                 if ruoli:
-                    await membro.add_roles(*ruoli, reason=MOTIVO)
+                    await membro.add_roles(*ruoli, reason=await motivo_registro(self.guild, "reg_backup_struttura_logic_caricamento_backup"))
                 if dato.get("nick") and membro.nick != dato["nick"] and puo_nick:
-                    await membro.edit(nick=dato["nick"][:32], reason=MOTIVO)
+                    await membro.edit(nick=dato["nick"][:32], reason=await motivo_registro(self.guild, "reg_backup_struttura_logic_caricamento_backup"))
                 self.r.riusati += 1
             except discord.HTTPException:
                 self.r.falliti += 1
@@ -857,7 +857,7 @@ class Caricatore:
             try:
                 await self.guild.ban(
                     discord.Object(id=dato["user_id"]),
-                    reason=(dato.get("motivo") or MOTIVO)[:MAX_MOTIVO],
+                    reason=(dato.get("motivo") or await motivo_registro(self.guild, "reg_backup_struttura_logic_caricamento_backup"))[:MAX_MOTIVO],
                     delete_message_seconds=0,
                 )
                 self.r.creati += 1

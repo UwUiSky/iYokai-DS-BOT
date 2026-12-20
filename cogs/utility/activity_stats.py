@@ -37,6 +37,7 @@ from core.database import db
 from core.invio_file import FileTroppoGrande, invia_file
 from core.repositories.counter_repo import counter_repo
 from core.server_stats_logic import tabella_in_csv
+from core.motivi_salvati import lingua_dati_server, motivo_registro
 from core.i18n import lingua_interazione, t, testo_per
 from core.repositories.activity_stats_repo import ActivitySettings, activity_stats_repo
 from core.giro_periodico import giro_periodico
@@ -281,7 +282,7 @@ class ActivityStatsCog(CogConGruppi, commands.Cog):
         dare, togliere = ruoli_da_aggiornare(
             eleggibili, possessori, regola.remove_when_below, giro=self._giro_ruoli
         )
-        motivo = f"Ruolo per attività ({_nome_metrica(regola.metric)} >= {regola.threshold} in {regola.period_days} giorni)"  # registro di Discord
+        motivo = await motivo_registro(guild, "reg_activity_stats_ruolo_per_attivita", metrica=_nome_metrica(regola.metric, await lingua_dati_server(guild.id)), soglia=regola.threshold, giorni=regola.period_days)  # registro di Discord
         for uid in dare | togliere:
             membro = guild.get_member(uid)
             if membro is None:

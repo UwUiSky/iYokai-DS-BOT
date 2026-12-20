@@ -176,7 +176,7 @@ class ModerationShadowbanCog(CogConGruppi, commands.Cog):
         if interaction is None:
             return
         await interaction.response.defer()
-        esito = await sb.metti(member, audit_reason(f"Shadowban: {reason}"), interaction.user.id, fine)
+        esito = await sb.metti(member, audit_reason(await motivo_registro(guild, "reg_shadowban_shadowban", reason=reason)), interaction.user.id, fine)
         if esito.gia:
             await interaction.followup.send(await testo_per(interaction, "shadowban_gia", mention=member.mention), ephemeral=True)
             return
@@ -213,7 +213,7 @@ class ModerationShadowbanCog(CogConGruppi, commands.Cog):
         if not await check_can_moderate(interaction, member):
             return
         await interaction.response.defer()
-        esito = await sb.togli(interaction.guild, member, audit_reason(f"Shadowban tolto: {reason}"), interaction.user.id)
+        esito = await sb.togli(interaction.guild, member, audit_reason(await motivo_registro(interaction.guild, "reg_shadowban_shadowban_tolto", reason=reason)), interaction.user.id)
         if esito is not False:  # se Discord rifiuta la scadenza resta: si può riprovare
             await scheduler.cancel_for_user(interaction.guild.id, member.id, sb.SCHEDULED_SHADOWBAN_FINE)
         if esito is None:

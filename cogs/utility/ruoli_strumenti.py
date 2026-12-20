@@ -59,7 +59,7 @@ from core.ruoli_strumenti_logic import (
 )
 from core.scheduler import in_seconds, scheduler
 from core.ui_base import BaseView
-from core.motivi_salvati import motivo_registro
+from core.motivi_salvati import motivo_registro, testo_salvato
 
 logger = logging.getLogger("iyokai.ruoli_strumenti")
 
@@ -73,9 +73,14 @@ SCELTE_AZIONE = [
 ]
 
 
-def motivo_audit(autore, motivo: str | None) -> str:
-    """Il motivo per il registro di Discord, entro 512 caratteri."""
-    return f"{motivo or 'Nessun motivo'} — da {autore} ({autore.id})"[:512]
+async def motivo_audit(autore, motivo: str | None = None, *, chiave: str | None = None) -> str:
+    """Il motivo per il registro di Discord, entro 512 caratteri, nella lingua dei dati del server (D176).
+    `motivo` e il testo di una persona; `chiave` e un motivo fisso del bot."""
+    if chiave:
+        motivo = await motivo_registro(autore, chiave)
+    elif not motivo:
+        motivo = await testo_salvato(getattr(getattr(autore, "guild", None), "id", None), "dati_nessun_motivo")
+    return (await motivo_registro(autore, "reg_ruoli_strumenti_da", motivo=motivo, autore=autore, id=autore.id))[:512]
 
 
 def gestibile_dal_bot(guild: discord.Guild, ruolo) -> bool:
@@ -139,7 +144,7 @@ class ConfermaAzzera(BaseView):
             await interaction.response.edit_message(content=await testo_per(interaction, "ruolistrumen_non_nessun_ruolo_che_il", pubblica=True), view=None)
             return
         try:
-            await self.membro.remove_roles(*ruoli, reason=motivo_audit(interaction.user, self.motivo))
+            await self.membro.remove_roles(*ruoli, reason=await motivo_audit(interaction.user, self.motivo))
         except discord.HTTPException as errore:
             await interaction.response.edit_message(content=await testo_per(interaction, "ruoli_strumenti_discord_rifiuta", errore=errore.text or errore, pubblica=True), view=None)
             return
@@ -163,7 +168,7 @@ class ConfermaAzzera(BaseView):
         ruoli = [r for r in self.tolti if gestibile_dal_bot(guild, guild.get_role(r.id))]
         try:
             if ruoli:
-                await self.membro.add_roles(*ruoli, reason=motivo_audit(interaction.user, "Ruoli ridati dopo l'azzeramento"))
+                await self.membro.add_roles(*ruoli, reason=await motivo_audit(interaction.user, chiave="reg_ruoli_strumenti_ruoli_ridati"))
         except discord.HTTPException as errore:
             await interaction.response.edit_message(content=await testo_per(interaction, "ruoli_strumenti_discord_rifiuta", errore=errore.text or errore, pubblica=True), view=None)
             return
@@ -275,9 +280,9 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
         await interaction.response.defer(ephemeral=True)
         try:
             if azione == AZIONE_DAI:
-                await membro.add_roles(*da_cambiare, reason=motivo_audit(interaction.user, motivo))
+                await membro.add_roles(*da_cambiare, reason=await motivo_audit(interaction.user, motivo))
             else:
-                await membro.remove_roles(*da_cambiare, reason=motivo_audit(interaction.user, motivo))
+                await membro.remove_roles(*da_cambiare, reason=await motivo_audit(interaction.user, motivo))
         except discord.HTTPException as errore:
             await interaction.followup.send(t("ruoli_strumenti_discord_rifiuta", lingua, errore=errore.text or errore), ephemeral=True)
             return
@@ -303,7 +308,7 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
         )
         togli = [guild.get_role(r) for r in da_togliere if gestibile_dal_bot(guild, guild.get_role(r))]
         ridai = [guild.get_role(r) for r in da_ridare if gestibile_dal_bot(guild, guild.get_role(r))]
-        motivo = "Fine del cambio di ruoli a tempo"
+        motivo = await motivo_registro(guild, "reg_ruoli_strumenti_fine_del_cambio_di_ruoli")
         try:
             if togli:
                 await membro.remove_roles(*togli, reason=motivo)
@@ -471,7 +476,7 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
         operazione.totale = len(membri)
         operazione.lingua = await lingua_server(guild.id)  # l'avviso finale va nel canale: lingua del server
         operazione.task = asyncio.create_task(
-            self._esegui_massa(guild, ruolo, membri, operazione, canale, motivo_audit(interaction.user, "Operazione di massa"))
+            self._esegui_massa(guild, ruolo, membri, operazione, canale, await motivo_audit(interaction.user, chiave="reg_ruoli_strumenti_operazione_di_massa"))
         )
         verbo = await testo_per(interaction, "ruoli_strumenti_verbo_dare" if azione == AZIONE_DAI else "ruoli_strumenti_verbo_togliere")
         await interaction.followup.send(
@@ -599,7 +604,7 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
                 colour=tinta or discord.Colour.default(),
                 mentionable=menzionabile,
                 hoist=separato,
-                reason=motivo_audit(interaction.user, "Ruolo creato da comando"),
+                reason=await motivo_audit(interaction.user, chiave="reg_ruoli_strumenti_ruolo_creato"),
             )
         except discord.HTTPException as errore:
             await self._rifiuta(interaction, await testo_per(interaction, "ruoli_strumenti_discord_rifiuta", errore=errore.text or errore))
@@ -649,7 +654,7 @@ class RuoliStrumentiCog(CogConGruppi, commands.Cog):
             await self._rifiuta(interaction, t("ruoli_strumenti_scegli_qualcosa", lingua))
             return
         try:
-            await ruolo.edit(**modifiche, reason=motivo_audit(interaction.user, "Ruolo modificato da comando"))
+            await ruolo.edit(**modifiche, reason=await motivo_audit(interaction.user, chiave="reg_ruoli_strumenti_ruolo_modificato"))
         except discord.HTTPException as errore:
             await self._rifiuta(interaction, t("ruoli_strumenti_discord_rifiuta", lingua, errore=errore.text or errore))
             return

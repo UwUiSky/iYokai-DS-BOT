@@ -151,12 +151,12 @@ class TicketInattivitaCog(commands.Cog):
             await testo_guild(guild, "tickets_canale_resta_chiuso" if resta else "tickets_canale_eliminato_presto"),
         ])
         chiuso = await cog._chiudi_da_sistema(
-            guild, channel, ticket, motivo="Ticket chiuso da una regola di inattività", avviso=avviso,
-            chiedi_voto=True, ragione="Chiuso per inattività (regola del pannello)", avviso_pronto=True,
+            guild, channel, ticket, motivo=await motivo_registro(guild, "reg_inattivita_ticket_chiuso_da_una_regola"), avviso=avviso,
+            chiedi_voto=True, ragione=await motivo_registro(guild, "reg_inattivita_chiuso_per_inattivita"), avviso_pronto=True,
         )
         if chiuso and regola.azione == "elimina":
             await cog._pianifica_eliminazione_canale(
-                guild.id, guild.me.id, channel.id, "Eliminato da una regola di inattività", 30
+                guild.id, guild.me.id, channel.id, await motivo_registro(guild, "reg_inattivita_eliminato_da_una_regola"), 30
             )
         return chiuso
 
@@ -168,7 +168,7 @@ class TicketInattivitaCog(commands.Cog):
             if guild is None:
                 continue
             if riga["riserva_canali"] == 0:
-                await _svuota_riserva(guild, riga["panel_id"], "Riserva di canali spenta")
+                await _svuota_riserva(guild, riga["panel_id"], await motivo_registro(guild, "reg_inattivita_riserva_di_canali_spenta"))
                 continue
             categoria = guild.get_channel(riga["category_id"])
             if not isinstance(categoria, discord.CategoryChannel):

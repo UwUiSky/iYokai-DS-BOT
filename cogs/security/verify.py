@@ -549,7 +549,7 @@ class VerifyCog(CogConGruppi, commands.Cog):
                 maggiorenne = quando_maggiorenne(member.created_at, config.min_account_age_days)
                 if (await db.get_guild_setting(guild.id, SETTING_AZIONE_ETA, "attendi") or "attendi") == "kick":
                     await verify_repo.log_attempt(guild.id, member.id, False, "Account troppo giovane: espulso")
-                    await self._punisci(guild, member, "kick", "iYokai Verify: account troppo giovane")
+                    await self._punisci(guild, member, "kick", await motivo_registro(guild, "reg_verify_account_troppo_giovane"))
                     return
                 attesa = max(0, int((maggiorenne - discord.utils.utcnow()).total_seconds()))
                 await scheduler.schedule(guild.id, member.id, VERIFY_ETA, maggiorenne)
@@ -674,7 +674,7 @@ class VerifyCog(CogConGruppi, commands.Cog):
         guild, member, _ = trovato
         azione = await db.get_guild_setting(guild_id, SETTING_AZIONE_SCADENZA, "kick") or "kick"
         await verify_repo.log_attempt(guild_id, user_id, False, f"Tempo per la verifica scaduto: {azione}")
-        await self._punisci(guild, member, azione, "iYokai Verify: tempo per la verifica scaduto")
+        await self._punisci(guild, member, azione, await motivo_registro(guild, "reg_verify_tempo_per_la_verifica_scaduto"))
 
     async def _punisci(self, guild: discord.Guild, member: discord.Member, azione: str, motivo: str) -> bool:
         """Quarantena, kick o ban di chi non passa la verifica. Il DM parte prima di kick e ban."""
@@ -768,7 +768,7 @@ class VerifyCog(CogConGruppi, commands.Cog):
                 ultimi = esiti_nella_finestra(tentativi, discord.utils.utcnow())
                 azione = azione_dopo_fallimento(azione, outcome.reason, ultimi)
                 if azione != "niente":
-                    await self._punisci(guild, member, azione, "iYokai Verify: verifica non superata")
+                    await self._punisci(guild, member, azione, await motivo_registro(guild, "reg_verify_verifica_non_superata"))
 
         ruolo_dato = outcome.success
         if outcome.success and config.verified_role_id is not None:

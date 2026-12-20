@@ -17,6 +17,7 @@ from typing import Awaitable, Callable
 import discord
 
 from core.i18n import t
+from core.motivi_salvati import lingua_dati_server
 from core.testo_con_chiave import TestoConChiave, in_lingua
 
 MAX_MOTIVO = 512
@@ -30,9 +31,9 @@ async def _niente(_passo: str, _fatti: int, _totale: int) -> bool:
     return False
 
 
-def motivo_audit(autore_id: int) -> str:
-    """Il motivo nel registro di Discord (≤ 512)."""
-    return f"Pulizia prima del caricamento backup iYokai, chiesta dal proprietario {autore_id}"[:MAX_MOTIVO]
+def motivo_audit(autore_id: int, lingua: str = "it") -> str:
+    """Il motivo nel registro di Discord (≤ 512), nella lingua dei dati del server (it o en-US)."""
+    return t("reg_backup_pulizia_logic_pulizia_prima_del_caricamento", lingua, autore_id=autore_id)[:MAX_MOTIVO]
 
 
 @dataclass
@@ -120,7 +121,7 @@ async def esegui(
     piano = pianifica(guild, canale_id, genitore_id, canali, ruoli)
     r = RiepilogoPulizia(saltati=sum(piano.risparmiati.values()))
     r.note += [TestoConChiave("backup_pulizia_non_toccati", motivo=m, n=n) for m, n in piano.risparmiati.items()]
-    motivo = motivo_audit(autore_id)
+    motivo = motivo_audit(autore_id, await lingua_dati_server(guild.id))
     fatti = 0
     for tipo, elementi in (("canali", piano.canali), ("ruoli", piano.ruoli)):
         for elemento in elementi:

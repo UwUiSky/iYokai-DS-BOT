@@ -226,7 +226,7 @@ async def _togli_dal_vocale(interaction: discord.Interaction, member: discord.Me
     if vocale == "niente" or getattr(getattr(member, "voice", None), "channel", None) is None:
         return
     try:
-        await member.move_to(canale if vocale == "sposta" else None, reason=audit_reason("Mute"))
+        await member.move_to(canale if vocale == "sposta" else None, reason=audit_reason(await motivo_registro(interaction.guild, "reg_softban_mute_mute")))
     except discord.HTTPException:
         await interaction.followup.send(await testo_per(interaction, "softbanmute_vocale_non_riuscito"), ephemeral=True)
 
@@ -299,7 +299,7 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
         )
         try:
             await member.ban(
-                reason=audit_reason(f"Softban: {reason}"),
+                reason=audit_reason(await motivo_registro(interaction.guild, "reg_softban_mute_softban", reason=reason)),
                 delete_message_seconds=delete_message_days * 86400,
             )
         except discord.HTTPException:
@@ -507,7 +507,7 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
         try:
             if ruoli_ora:
                 da_togliere = [r for r in member.roles if r.id in set(ruoli_ora)]
-                await member.remove_roles(*da_togliere, reason=audit_reason(f"Hardmute: {reason}"))
+                await member.remove_roles(*da_togliere, reason=audit_reason(await motivo_registro(guild, "reg_softban_mute_hardmute", reason=reason)))
             await member.add_roles(role, reason=audit_reason(reason))
         except discord.HTTPException:
             if ruoli_ora:  # a metà: si rimette quello che si è già tolto
@@ -687,7 +687,7 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer()
         await scheduler.cancel_for_user(guild.id, member.id, moderation_quarantena.SCHEDULED_QUARANTENA_FINE)
-        riuscita, caso, non_tolti = await moderation_quarantena.metti(member, audit_reason(f"Quarantena: {reason}"), interaction.user.id, fine)
+        riuscita, caso, non_tolti = await moderation_quarantena.metti(member, audit_reason(await motivo_registro(guild, "reg_softban_mute_quarantena", reason=reason)), interaction.user.id, fine)
         if not riuscita:
             await interaction.followup.send(await testo_per(interaction, "quarantena_non_riuscita"), ephemeral=True)
             return
@@ -725,7 +725,7 @@ class ModerationSoftbanMuteCog(CogConGruppi, commands.Cog):
             return
         await interaction.response.defer()
         await scheduler.cancel_for_user(interaction.guild.id, member.id, moderation_quarantena.SCHEDULED_QUARANTENA_FINE)
-        esito = await moderation_quarantena.libera(interaction.guild, member, audit_reason(f"Quarantena tolta: {reason}"), interaction.user.id)
+        esito = await moderation_quarantena.libera(interaction.guild, member, audit_reason(await motivo_registro(interaction.guild, "reg_softban_mute_quarantena_tolta", reason=reason)), interaction.user.id)
         if esito is None:
             await interaction.followup.send(await testo_per(interaction, "quarantena_non_in_quarantena", mention=member.mention), ephemeral=True)
             return

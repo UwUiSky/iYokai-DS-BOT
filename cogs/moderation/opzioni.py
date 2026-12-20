@@ -28,6 +28,7 @@ from core.database import db
 from core.i18n import lingua_interazione, t, testo_errore, testo_per
 from core.role_safety import check_role_assignable
 from core.ui_base import BaseModal
+from core.motivi_salvati import motivo_registro
 
 SOTTOGRUPPO = ("opzioni", "Opzioni di moderazione del server.")
 
@@ -315,7 +316,7 @@ class OpzioniModerazioneCog(CogConGruppi, commands.Cog):
                 return
         elif nome_nuovo is not None:
             try:
-                ruolo = await guild.create_role(name=nome_nuovo.strip(), reason=audit_reason(f"Ruolo mute creato da {interaction.user}"))
+                ruolo = await guild.create_role(name=nome_nuovo.strip(), reason=audit_reason(await motivo_registro(guild, "reg_opzioni_ruolo_mute_creato_da", user=interaction.user)))
             except discord.HTTPException:
                 await interaction.followup.send(await testo_per(interaction, "opzioni_muto_creazione_fallita"), ephemeral=True)
                 return

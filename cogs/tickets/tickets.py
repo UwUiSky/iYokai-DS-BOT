@@ -721,12 +721,12 @@ async def _canale_dalla_riserva(guild, category, panel_id, nome, overwrites, mot
         if not isinstance(canale, discord.TextChannel):
             continue  # cancellato a mano
         if canale.category_id != category.id:
-            await _elimina_canale_pronto(canale, "Riserva: la categoria del pannello è cambiata")
+            await _elimina_canale_pronto(canale, await motivo_registro(canale, "reg_tickets_riserva_la_categoria_del_pannello"))
             continue
         try:
             await canale.edit(name=nome, overwrites=overwrites, reason=motivo)
         except discord.HTTPException:
-            await _elimina_canale_pronto(canale, "Riserva: canale non modificabile")
+            await _elimina_canale_pronto(canale, await motivo_registro(canale, "reg_tickets_riserva_canale_non_modificabile"))
             continue
         rename_tracker.record(canale.id)
         return canale
@@ -803,7 +803,7 @@ async def _crea_ticket(
     # piena — Discord limita 50 canali per categoria) non resta
     # un ticket "fantasma" senza canale reale.
     try:
-        motivo_canale = f"Ticket aperto da {interaction.user}"[:512]
+        motivo_canale = await motivo_registro(guild, "reg_tickets_ticket_aperto_da", user=interaction.user)
         if come_thread:
             channel, errore_thread = await _crea_thread_privato(guild, opzioni, nome, motivo_canale, utente=utente)
             if channel is None:
@@ -2331,7 +2331,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
         panel = await self._pannello_o_risposta(interaction, nome)
         if panel is None:
             return
-        await _svuota_riserva(interaction.guild, panel.id, "Pannello dei ticket eliminato")
+        await _svuota_riserva(interaction.guild, panel.id, await motivo_registro(interaction.guild, "reg_tickets_pannello_dei_ticket_eliminato"))
         await ticket_form_repo.rimuovi_pannello(interaction.guild.id, panel.name)
         await interaction.response.send_message(
             await testo_per(interaction, "tickets_pannello_eliminato_con_il_suo", name=panel.name),
@@ -3328,7 +3328,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
             else:
                 ow.update(view_channel=True, send_messages=True, read_message_history=True)
             try:
-                await channel.set_permissions(role, overwrite=ow, reason="Presa in carico del ticket"[:512])
+                await channel.set_permissions(role, overwrite=ow, reason=await motivo_registro(guild, "reg_tickets_presa_in_carico_del_ticket"))
             except discord.HTTPException:
                 logger.warning("Permessi dello staff non cambiati nel ticket %s.", channel.id)
         if titolare is not None:
@@ -4217,7 +4217,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
                     guild,
                     channel,
                     ticket,
-                    motivo=f"Chiusura di massa di {interaction.user}",
+                    motivo=await motivo_registro(interaction.guild, "reg_tickets_chiusura_di_massa_di", user=interaction.user),
                     avviso=await avviso_di_chiusura(
                         guild, ticket.panel_id,
                         "tickets_chiusura_di_massa_motivo" if motivo else "tickets_chiusura_di_massa",
@@ -4421,11 +4421,11 @@ class TicketsCog(CogConGruppi, commands.Cog):
         else:
             await interaction.response.send_message(await testo_per(interaction, "tickets_elimino_il_canale"), ephemeral=True)
             try:
-                await self._elimina_canale(interaction.channel.id, f"Ticket eliminato da {interaction.user}")
+                await self._elimina_canale(interaction.channel.id, await motivo_registro(interaction.guild, "reg_tickets_ticket_eliminato_da", user=interaction.user))
             except discord.HTTPException:
                 logger.warning("Eliminazione del ticket chiuso %s non riuscita.", interaction.channel.id)
                 await self._pianifica_eliminazione(
-                    interaction, f"Ticket eliminato da {interaction.user}", RITARDO_ELIMINAZIONE_SECONDI
+                    interaction, await motivo_registro(interaction.guild, "reg_tickets_ticket_eliminato_da", user=interaction.user), RITARDO_ELIMINAZIONE_SECONDI
                 )
 
     @comando_di_gruppo("ticket", nome="riapri", descrizione="Riapri questo ticket chiuso (se il pannello tiene il canale).")
@@ -4507,7 +4507,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
         """La chiusura vera di /ticket close (dopo l'eventuale conferma, TKT-054, o la richiesta accettata, TKT-055)."""
         if not await self._chiudi_e_pianifica(
             interaction.guild.id, interaction.channel.id, interaction.user.id, motivo, ticket.user_id,
-            f"Ticket chiuso da {interaction.user}", scrivi_log=False,
+            await motivo_registro(interaction.guild, "reg_tickets_ticket_chiuso_da", user=interaction.user), scrivi_log=False,
         ):
             await interaction.response.send_message(await testo_per(interaction, "tickets_questo_ticket_gia_stato_chiuso"), ephemeral=True)
             return
@@ -4586,7 +4586,7 @@ class TicketsCog(CogConGruppi, commands.Cog):
             await self._transcript_senza_bloccare(interaction.guild, interaction.channel, ticket)
             await self._richiedi_voto(interaction.guild, ticket)
 
-        motivo = f"Ticket forzatamente chiuso da {interaction.user}"
+        motivo = await motivo_registro(interaction.guild, "reg_tickets_ticket_forzatamente_chiuso_da", user=interaction.user)
         try:
             await self._elimina_canale(interaction.channel.id, motivo)
         except discord.HTTPException:

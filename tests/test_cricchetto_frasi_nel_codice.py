@@ -145,9 +145,6 @@ FILE_DELL_AREA = sorted(
 # - elenchi di parole da ignorare, nomi tecnici.
 AMMESSE: dict[str, list[str]] = {
     "cogs/tickets/inattivita.py": [
-        "Chiuso per inattività (regola del pannello)",
-        "Eliminato da una regola di inattività",
-        "Ticket chiuso da una regola di inattività"
     ],
     "cogs/tickets/modmail.py": [
         "canale cancellato",
@@ -155,13 +152,6 @@ AMMESSE: dict[str, list[str]] = {
         "utente bloccato"
     ],
     "cogs/tickets/tickets.py": [
-        "Chiusura di massa di {user}",
-        "Presa in carico del ticket",
-        "Riserva: canale non modificabile",
-        "Riserva: la categoria del pannello è cambiata",
-        "Ticket aperto da {user}",
-        "Ticket chiuso da {user}",
-        "Ticket eliminato da {user}"
     ],
     "cogs/utility/config_history.py": [
         "tutti, crea_invito, ruolo"

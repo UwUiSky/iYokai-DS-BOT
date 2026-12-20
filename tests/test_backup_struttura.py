@@ -28,6 +28,10 @@ from core.database import Database
 from core.repositories.backup_struttura_repo import BackupStrutturaRepository
 from tests.support.discord_fakes import fake_role
 
+from core.i18n import t as _t
+
+MOTIVO_CARICAMENTO = _t("reg_backup_struttura_logic_caricamento_backup", "it")
+
 
 # ---------------------------------------------------------------- finti
 class _Risposta:
@@ -222,7 +226,7 @@ async def test_ban_ricaricati_con_motivo_tagliato_a_512():
     r = await st.Caricatore(g, dati, {"ban"}, pausa=_nessuna_pausa).esegui()
     assert r.creati == 2
     assert g.chiamate[0] == ("ban", 7, "x" * 512)
-    assert g.chiamate[1][2] == st.MOTIVO
+    assert g.chiamate[1][2] == MOTIVO_CARICAMENTO
 
 
 async def test_membri_ruoli_sopra_il_bot_non_si_danno():
