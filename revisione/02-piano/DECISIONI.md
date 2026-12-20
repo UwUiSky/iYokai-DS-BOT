@@ -2611,3 +2611,11 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
   di quel server: quando il server esce si cancellano con il resto (`ai_mostri`, `ai_storie`; le stanze seguono la storia).
 - La libreria comune (senza `#`) resta: è scritta da zero e non porta dati di utenti o di server.
 - L'owner può scegliere di tenerli: basta dirlo.
+
+## D212 — L'elenco firmato di iYokai AC arriva al servizio dal bot, senza lavoro a mano (#179, R10b), 20/12/2026, scelta dell'orchestratore
+- L'owner mette l'elenco firmato in un file (`AC_ELENCO_FILE`) e la chiave pubblica dell'elenco nel .env (`AC_ELENCO_PUBBLICA`, 128
+  esadecimali, la stessa di `IyacElencoChiave`). Il bot controlla forma e firma con le stesse regole del servizio
+  (`ac_driver/strumenti/elenco.py`) e serve solo un file buono (`GET /api/ac/elenco`). La chiave privata resta fuori dal repository e dal .env.
+- Data e impronta per W4 si ricavano dal file; `AC_ELENCO_ULTIMO` resta solo come ripiego se il file non c'è o non passa i controlli.
+- Il nonce porta l'impronta dell'elenco servito: il Desktop manda `ELENCO` al servizio solo se è diversa da quella già data. Un rifiuto
+  del servizio non ferma il torneo (lo dice il rapporto).
