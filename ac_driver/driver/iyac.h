@@ -66,6 +66,20 @@ NTSTATUS IyacConfigIo(_In_ PDEVICE_OBJECT Pdo, _In_ UCHAR Minor, _In_ ULONG Offs
                       _Inout_updates_bytes_(Length) PVOID Buffer, _In_ ULONG Length, _Out_ ULONG *Done);
 _IRQL_requires_(PASSIVE_LEVEL)
 BOOLEAN IyacPciHasDriver(_In_ PDEVICE_OBJECT Pdo);
+#define IYAC_CM_MAX_DESCRIPTORS 64u   /* descrittori parziali guardati al massimo in una lista */
+/* Liste di risorse PnP (D190, SC4-3): boot config grezza o tradotta, con un tetto; da liberare con ExFreePoolWithTag. */
+_IRQL_requires_(PASSIVE_LEVEL)
+NTSTATUS IyacQueryResources(_In_ PDEVICE_OBJECT Pdo, _In_ DEVICE_REGISTRY_PROPERTY Property,
+                            _Outptr_result_maybenull_ CM_RESOURCE_LIST **List, _Out_ ULONG *Bytes);
+/* Descrittore numero Index (contando in fila tutti i descrittori parziali); ogni lettura resta dentro Bytes. */
+NTSTATUS IyacCmDescriptor(_In_reads_bytes_(Bytes) const CM_RESOURCE_LIST *List, _In_ ULONG Bytes, _In_ ULONG Index,
+                          _Out_ UCHAR *Type, _Out_ ULONGLONG *Start, _Out_ ULONGLONG *Length);
+/* Vero se [Base, Base+Length) tocca un descrittore di memoria della lista (o se la lista è rotta). */
+BOOLEAN IyacCmOverlapsMemory(_In_reads_bytes_(Bytes) const CM_RESOURCE_LIST *List, _In_ ULONG Bytes,
+                             _In_ ULONGLONG Base, _In_ ULONG Length);
+/* Vero se [Base, Base+Length) sta nella boot config di un ALTRO dispositivo PCI, o se non si può sapere. */
+_IRQL_requires_(PASSIVE_LEVEL)
+BOOLEAN IyacPciRangeUsedByOther(_In_ PDEVICE_OBJECT Self, _In_ ULONGLONG Base, _In_ ULONG Length);
 _IRQL_requires_(PASSIVE_LEVEL)
 NTSTATUS IyacPciOpenDevice(_In_ ULONG Bus, _In_ ULONG Address, _Outptr_ PDEVICE_OBJECT *Pdo);
 BOOLEAN IyacPciFindExpressCap(_In_reads_bytes_(Length) const UCHAR *Config, _In_ ULONG Length);

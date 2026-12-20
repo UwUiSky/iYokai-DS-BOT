@@ -321,6 +321,8 @@ typedef struct _IYAC_PCIEXT_OUT {
 #define IYAC_PROBE_RESTORED        0x0040u  /* dopo il ripristino il valore di prima è tornato */
 #define IYAC_PROBE_NOT_PCIE        0x0080u  /* niente scrittura: senza capacità PCI Express il campo è scrivibile per norma */
 #define IYAC_PROBE_NOT_FOUND       0x0100u
+#define IYAC_PROBE_BAR_OUT_OF_RESOURCES 0x0200u  /* un BAR fuori dalle risorse date da Windows a QUESTO dispositivo
+                                                  (o dentro quelle di un altro): non letto. Per lo staff: «bar_fuori_risorse» */
 
 typedef struct _IYAC_PROBE_IN {
     IYAC_HEADER Header;

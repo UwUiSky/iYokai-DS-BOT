@@ -9,6 +9,8 @@
  *
  * Mai su un dispositivo con driver, mai fuori dalla D0, mai sulla RAM, mai su registri di controllo
  * (Command, Status, BAR, capacità): si tocca un solo byte, 0x0D, e lo si rimette com'era.
+ * Un BAR si legge solo se sta tutto dentro le risorse che Windows ha dato a QUEL dispositivo (boot config),
+ * fuori dalla finestra della piattaforma e da quelle degli altri dispositivi PCI: mai registri di altri (SC4-3).
  */
 #include "iyac.h"
 
@@ -21,6 +23,9 @@
 #define IYAC_PROBE_BYTES        (IYAC_PROBE_WORDS * 4u)
 #define IYAC_LATENCY_TEST_A     0x5Au
 #define IYAC_LATENCY_TEST_B     0xA5u
+/* Finestra della piattaforma (IOAPIC, HPET, TPM 0xFED40000, LAPIC, flash del BIOS): mai, neanche se «sua». */
+#define IYAC_PLATFORM_WINDOW_START 0x0FEC00000ull
+#define IYAC_PLATFORM_WINDOW_END   0x100000000ull
 
 static volatile LONG g_ProbeBusy = 0;
 
@@ -80,6 +85,71 @@ IyacReadBarHead(_In_ ULONGLONG Base, _Out_writes_(IYAC_PROBE_WORDS) ULONG *Words
     }
     MmUnmapIoSpace(mapped, IYAC_PROBE_BYTES);
     return ok;
+}
+
+/* Vero se [Physical, Physical+Length) tocca la finestra della piattaforma. */
+static BOOLEAN
+IyacInPlatformWindow(_In_ ULONGLONG Physical, _In_ ULONG Length)
+{
+    return (Physical < IYAC_PLATFORM_WINDOW_END && Physical + Length > IYAC_PLATFORM_WINDOW_START) ? TRUE : FALSE;
+}
+
+/*
+ * Dove leggere i 16 byte in testa al BAR che sta a Base (indirizzo del bus): solo se [Base, Base+16) è tutto
+ * dentro UN descrittore di memoria della boot config grezza di QUESTO dispositivo. L'indirizzo fisico viene dal
+ * descrittore tradotto nello stesso posto. Fuori, o nel dubbio (liste mancanti, diverse o rotte): falso.
+ */
+static BOOLEAN
+IyacBarPhysical(_In_ PDEVICE_OBJECT Pdo, _In_ ULONGLONG Base, _Out_ ULONGLONG *Physical)
+{
+    CM_RESOURCE_LIST *raw = NULL;
+    CM_RESOURCE_LIST *translated = NULL;
+    ULONG rawBytes = 0;
+    ULONG translatedBytes = 0;
+    ULONG index;
+    BOOLEAN found = FALSE;
+
+    *Physical = 0;
+    if (!NT_SUCCESS(IyacQueryResources(Pdo, DevicePropertyBootConfiguration, &raw, &rawBytes)) || raw == NULL ||
+        !NT_SUCCESS(IyacQueryResources(Pdo, DevicePropertyBootConfigurationTranslated, &translated, &translatedBytes)) ||
+        translated == NULL) {
+        goto fine;
+    }
+    for (index = 0; index < IYAC_CM_MAX_DESCRIPTORS; index++) {
+        UCHAR rawType = CmResourceTypeNull;
+        UCHAR translatedType = CmResourceTypeNull;
+        ULONGLONG rawStart = 0, rawLength = 0, translatedStart = 0, translatedLength = 0, offset;
+
+        if (!NT_SUCCESS(IyacCmDescriptor(raw, rawBytes, index, &rawType, &rawStart, &rawLength))) {
+            break;
+        }
+        if (rawType != CmResourceTypeMemory && rawType != CmResourceTypeMemoryLarge) {
+            continue;
+        }
+        if (Base < rawStart || Base - rawStart > rawLength || rawLength - (Base - rawStart) < IYAC_PROBE_BYTES) {
+            continue;
+        }
+        offset = Base - rawStart;
+        /* Il tradotto deve corrispondere: stesso posto, memoria, abbastanza lungo. Se no, nessuna lettura. */
+        if (!NT_SUCCESS(IyacCmDescriptor(translated, translatedBytes, index, &translatedType, &translatedStart, &translatedLength)) ||
+            (translatedType != CmResourceTypeMemory && translatedType != CmResourceTypeMemoryLarge) ||
+            offset > translatedLength || translatedLength - offset < IYAC_PROBE_BYTES ||
+            translatedStart > ~0ull - offset ||
+            IyacInPlatformWindow(translatedStart + offset, IYAC_PROBE_BYTES)) {
+            break;
+        }
+        *Physical = translatedStart + offset;
+        found = TRUE;
+        break;
+    }
+fine:
+    if (raw != NULL) {
+        ExFreePoolWithTag(raw, IYAC_POOL_TAG);
+    }
+    if (translated != NULL) {
+        ExFreePoolWithTag(translated, IYAC_POOL_TAG);
+    }
+    return found;
 }
 
 static ULONG
@@ -213,6 +283,7 @@ IyacPciProbe(const IYAC_PROBE_IN *In, IYAC_PROBE_OUT *Out)
         for (bar = 0; bar < IYAC_PCI_BAR_COUNT; bar++) {
             ULONG raw = IyacLe32(config + IYAC_CFG_BAR0 + bar * 4u);
             ULONGLONG base;
+            ULONGLONG physical = 0;
             BOOLEAN wide;
             if ((raw & 1u) != 0) {
                 continue;                       /* BAR di porte: mai */
@@ -228,8 +299,11 @@ IyacPciProbe(const IYAC_PROBE_IN *In, IYAC_PROBE_OUT *Out)
                 }
                 base |= (ULONGLONG)IyacLe32(config + IYAC_CFG_BAR0 + (bar + 1) * 4u) << 32;
             }
-            if (base >= IYAC_BAR_MIN_ADDRESS &&
-                IyacReadBarHead(base, &Out->BarWords[bar * IYAC_PROBE_WORDS])) {
+            if (base < IYAC_BAR_MIN_ADDRESS) {
+                /* sotto 1 MB: mai */
+            } else if (!IyacBarPhysical(pdo, base, &physical) || IyacPciRangeUsedByOther(pdo, base, IYAC_PROBE_BYTES)) {
+                Out->Flags |= IYAC_PROBE_BAR_OUT_OF_RESOURCES;  /* non è suo (o non si sa): nessuna lettura */
+            } else if (IyacReadBarHead(physical, &Out->BarWords[bar * IYAC_PROBE_WORDS])) {
                 Out->BarValid |= (1ul << bar);
             }
             if (wide) {

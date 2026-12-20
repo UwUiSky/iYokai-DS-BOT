@@ -111,7 +111,7 @@ typedef struct _DEVICE_OBJECT { ULONG Flags; } DEVICE_OBJECT, *PDEVICE_OBJECT;
 typedef struct _IRP { IO_STATUS_BLOCK IoStatus; } IRP, *PIRP;
 typedef struct _IO_STACK_LOCATION { UCHAR MinorFunction; union { struct { ULONG WhichSpace; PVOID Buffer; ULONG Offset; ULONG Length; } ReadWriteConfig; } Parameters; } IO_STACK_LOCATION, *PIO_STACK_LOCATION;
 typedef enum { NotificationEvent, SynchronizationEvent } EVENT_TYPE;
-typedef enum { DevicePropertyBusNumber, DevicePropertyAddress, DevicePropertyHardwareID, DevicePropertyClassGuid, DevicePropertyDriverKeyName, DevicePropertyBusTypeGuid, DevicePropertyLegacyBusType, DevicePropertyEnumeratorName, DevicePropertyUINumber, DevicePropertyPhysicalDeviceObjectName, DevicePropertyInstanceId } DEVICE_REGISTRY_PROPERTY;
+typedef enum { DevicePropertyBusNumber, DevicePropertyAddress, DevicePropertyHardwareID, DevicePropertyClassGuid, DevicePropertyDriverKeyName, DevicePropertyBusTypeGuid, DevicePropertyLegacyBusType, DevicePropertyEnumeratorName, DevicePropertyUINumber, DevicePropertyPhysicalDeviceObjectName, DevicePropertyInstanceId, DevicePropertyBootConfiguration, DevicePropertyBootConfigurationTranslated } DEVICE_REGISTRY_PROPERTY;
 typedef ULONG DEVPROPTYPE; typedef struct { GUID fmtid; ULONG pid; } DEVPROPKEY;
 #define DEVPROP_TYPE_UINT32 7
 extern const DEVPROPKEY DEVPKEY_Device_ProblemCode;
@@ -121,6 +121,33 @@ extern const DEVPROPKEY DEVPKEY_Device_ProblemCode;
 #define PCI_WHICHSPACE_CONFIG 0
 typedef struct { LARGE_INTEGER BaseAddress; LARGE_INTEGER NumberOfBytes; } PHYSICAL_MEMORY_RANGE, *PPHYSICAL_MEMORY_RANGE;
 typedef LARGE_INTEGER PHYSICAL_ADDRESS;
+/* Liste di risorse PnP (come nel WDK: impacchettate a 4 byte). */
+#define FIELD_OFFSET(t, f) ((LONG)offsetof(t, f))
+typedef int INTERFACE_TYPE;
+#define CmResourceTypeNull 0
+#define CmResourceTypePort 1
+#define CmResourceTypeInterrupt 2
+#define CmResourceTypeMemory 3
+#define CmResourceTypeMemoryLarge 7
+#define CM_RESOURCE_MEMORY_LARGE_40 0x0200
+#define CM_RESOURCE_MEMORY_LARGE_48 0x0400
+#define CM_RESOURCE_MEMORY_LARGE_64 0x0800
+#pragma pack(push, 4)
+typedef struct _CM_PARTIAL_RESOURCE_DESCRIPTOR {
+    UCHAR Type; UCHAR ShareDisposition; USHORT Flags;
+    union {
+        struct { PHYSICAL_ADDRESS Start; ULONG Length; } Generic;
+        struct { PHYSICAL_ADDRESS Start; ULONG Length; } Memory;
+        struct { PHYSICAL_ADDRESS Start; ULONG Length40; } Memory40;
+        struct { PHYSICAL_ADDRESS Start; ULONG Length48; } Memory48;
+        struct { PHYSICAL_ADDRESS Start; ULONG Length64; } Memory64;
+    } u;
+} CM_PARTIAL_RESOURCE_DESCRIPTOR, *PCM_PARTIAL_RESOURCE_DESCRIPTOR;
+typedef struct _CM_PARTIAL_RESOURCE_LIST { USHORT Version; USHORT Revision; ULONG Count; CM_PARTIAL_RESOURCE_DESCRIPTOR PartialDescriptors[1]; } CM_PARTIAL_RESOURCE_LIST;
+typedef struct _CM_FULL_RESOURCE_DESCRIPTOR { INTERFACE_TYPE InterfaceType; ULONG BusNumber; CM_PARTIAL_RESOURCE_LIST PartialResourceList; } CM_FULL_RESOURCE_DESCRIPTOR;
+typedef struct _CM_RESOURCE_LIST { ULONG Count; CM_FULL_RESOURCE_DESCRIPTOR List[1]; } CM_RESOURCE_LIST, *PCM_RESOURCE_LIST;
+#pragma pack(pop)
+ULONGLONG RtlCmDecodeMemIoResource(const CM_PARTIAL_RESOURCE_DESCRIPTOR *Descriptor, ULONGLONG *Start);
 #define PAGE_READONLY 2
 #define PAGE_NOCACHE 0x200
 PPHYSICAL_MEMORY_RANGE MmGetPhysicalMemoryRanges(void); void ExFreePool(PVOID);
