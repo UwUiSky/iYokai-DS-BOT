@@ -268,6 +268,8 @@ async def chiudi_casi_dopo_sban(guild: discord.Guild, utente: discord.abc.User, 
     for tipo in CASI_CON_APPELLO:
         await moderation_repo.revoke_active_cases_for_user(guild.id, utente.id, tipo, bot_id)
     await moderation_repo.close_open_appeals(guild.id, utente.id, bot_id)
+    # SC5-5: la scadenza del tempban non deve più scattare, o toglierebbe un ban messo dopo.
+    await moderation_repo.cancel_tempban_jobs(guild.id, utente.id)
 
 
 # Appelli che qualcuno sta decidendo in questo momento (due clic insieme).

@@ -10082,5 +10082,17 @@
   "pw_hub_err_troppi_tentativi_kick": "Troppi tentativi. Aspetta qualche minuto e riprova.",
   "pw_hub_kick_attesa": "Per provare che il canale Kick {s_canale} è tuo, scrivi questo codice nella descrizione del canale, poi premi «Verifica». Finché non è provato, il canale non compare nella sezione iYokai.",
   "pw_hub_verifica_kick": "Verifica",
-  "pw_err_twitch_gia_collegato": "Questo account Twitch è già collegato a un altro account Discord. Un account Twitch dà il ruolo a un solo account Discord: scollega prima l'altro."
+  "pw_err_twitch_gia_collegato": "Questo account Twitch è già collegato a un altro account Discord. Un account Twitch dà il ruolo a un solo account Discord: scollega prima l'altro.",
+  "backup_sync_salto_riga": "Sincronia: {v1} di {v2} da {v3} non copiato qui. Motivo: {v4}.",
+  "backup_sync_salto_autore_ignoto": "non si legge chi l'ha fatto nel registro di Discord",
+  "backup_sync_salto_autore_non_staff": "chi l'ha fatto non è staff anche in questo server",
+  "backup_sync_salto_bersaglio_proprietario": "la persona è il proprietario di questo server",
+  "backup_sync_salto_bersaglio_sopra_bot": "la persona ha un ruolo pari o sopra quello del bot",
+  "backup_sync_salto_bersaglio_sopra_autore": "la persona ha un ruolo pari o sopra quello di chi l'ha fatto",
+  "backup_sync_salto_ban_illeggibile": "il ban di questo server non si legge",
+  "leveling_gilda_troppe": "Questo server ha già il massimo di gilde ({v1}). Prima deve scioglierne una qualcuno.",
+  "leveling_gilda_pausa": "Puoi creare una sola gilda ogni {v1} ore. Riprova più tardi.",
+  "leveling_gilda_nome_non_valido": "Il nome della gilda non è valido: dopo la pulizia (niente inviti, menzioni o caratteri invisibili) non resta niente.",
+  "leveling_gilda_nome_staff": "Il nome o il tag della gilda imita lo staff o il bot (parole come «discord», «iyokai», «staff», «mod», «admin»). Scegline un altro.",
+  "voicetemp_nome_non_ammesso": "Questo nome non è ammesso: contiene un invito, parole vietate dal server o solo caratteri invisibili. Scegline un altro."
 }

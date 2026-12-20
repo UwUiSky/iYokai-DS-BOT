@@ -10082,5 +10082,17 @@
   "pw_hub_err_troppi_tentativi_kick": "尝试次数过多。请等几分钟后再试。",
   "pw_hub_kick_attesa": "要证明 Kick 频道 {s_canale} 是你的，请把这个代码写进频道简介，然后点击“验证”。在证明之前，该频道不会出现在 iYokai 区域。",
   "pw_hub_verifica_kick": "验证",
-  "pw_err_twitch_gia_collegato": "该 Twitch 账号已关联到另一个 Discord 账号。一个 Twitch 账号只能为一个 Discord 账号授予身份组：请先解除另一个账号的关联。"
+  "pw_err_twitch_gia_collegato": "该 Twitch 账号已关联到另一个 Discord 账号。一个 Twitch 账号只能为一个 Discord 账号授予身份组：请先解除另一个账号的关联。",
+  "backup_sync_salto_riga": "同步：来自 {v3} 的对 {v2} 的{v1}未在此处复制。原因：{v4}。",
+  "backup_sync_salto_autore_ignoto": "无法从 Discord 审计日志中读取执行者",
+  "backup_sync_salto_autore_non_staff": "执行者不是本服务器的管理员",
+  "backup_sync_salto_bersaglio_proprietario": "对象是本服务器的所有者",
+  "backup_sync_salto_bersaglio_sopra_bot": "对象的角色不低于机器人的角色",
+  "backup_sync_salto_bersaglio_sopra_autore": "对象的角色不低于执行者的角色",
+  "backup_sync_salto_ban_illeggibile": "无法读取本服务器的封禁信息",
+  "leveling_gilda_troppe": "本服务器的公会数量已达上限（{v1}）。请先解散一个。",
+  "leveling_gilda_pausa": "每 {v1} 小时只能创建一个公会。请稍后再试。",
+  "leveling_gilda_nome_non_valido": "公会名称无效：去掉邀请链接、提及和不可见字符后什么都不剩。",
+  "leveling_gilda_nome_staff": "公会名称或标签冒充管理员或机器人（如“discord”“iyokai”“staff”“mod”“admin”等词）。请换一个。",
+  "voicetemp_nome_non_ammesso": "此名称不可用：其中含有邀请链接、服务器禁用的词，或只有不可见字符。请换一个。"
 }

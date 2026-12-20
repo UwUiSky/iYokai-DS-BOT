@@ -10082,5 +10082,17 @@
   "pw_hub_err_troppi_tentativi_kick": "Too many attempts. Wait a few minutes and try again.",
   "pw_hub_kick_attesa": "To prove the Kick channel {s_canale} is yours, put this code in the channel description, then press “Verify”. Until it is proven, the channel does not appear in the iYokai section.",
   "pw_hub_verifica_kick": "Verify",
-  "pw_err_twitch_gia_collegato": "This Twitch account is already linked to another Discord account. A Twitch account gives the role to one Discord account only: unlink the other one first."
+  "pw_err_twitch_gia_collegato": "This Twitch account is already linked to another Discord account. A Twitch account gives the role to one Discord account only: unlink the other one first.",
+  "backup_sync_salto_riga": "Sync: {v1} of {v2} from {v3} was not copied here. Reason: {v4}.",
+  "backup_sync_salto_autore_ignoto": "the author could not be read from the Discord audit log",
+  "backup_sync_salto_autore_non_staff": "the person who did it is not staff on this server too",
+  "backup_sync_salto_bersaglio_proprietario": "the person is the owner of this server",
+  "backup_sync_salto_bersaglio_sopra_bot": "the person has a role equal to or above the bot's",
+  "backup_sync_salto_bersaglio_sopra_autore": "the person has a role equal to or above the author's",
+  "backup_sync_salto_ban_illeggibile": "this server's ban could not be read",
+  "leveling_gilda_troppe": "This server already has the maximum number of guilds ({v1}). Someone has to disband one first.",
+  "leveling_gilda_pausa": "You can create only one guild every {v1} hours. Try again later.",
+  "leveling_gilda_nome_non_valido": "The guild name is not valid: after cleaning (no invites, mentions or invisible characters) nothing is left.",
+  "leveling_gilda_nome_staff": "The guild name or tag imitates the staff or the bot (words like \"discord\", \"iyokai\", \"staff\", \"mod\", \"admin\"). Pick another one.",
+  "voicetemp_nome_non_ammesso": "This name is not allowed: it contains an invite, words banned by the server, or only invisible characters. Pick another one."
 }

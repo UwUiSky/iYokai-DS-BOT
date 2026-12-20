@@ -138,9 +138,14 @@ from core.repositories.guild_clan_repo import (
     ROLE_OWNER,
     guild_clan_repo,
 )
+from core.gilda_nome_logic import MAX_GILDE_PER_SERVER, PAUSA_CREAZIONE_ORE, nome_categoria, valida_gilda
 from core.guild_clan_role_service import (
     clear_clan_officers_presence,
     clear_member_clan_presence,
+    MAX_GILDE_CORRETTE_PER_GIRO,
+    grant_officer_channel,
+    membri_con_gestione_sulla_categoria,
+    ripara_gilda,
     sync_member_clan_role,
 )
 from core.guild_clan_boost_logic import (
@@ -788,10 +793,12 @@ class LevelingCog(CogConGruppi, commands.Cog):
         self._ultimo_drop: dict[int, float] = {}  # ECO-053: pausa tra due drop, per server
         self._voice_xp_tick.start()
         self._scadenza_ruoli_shop.start()
+        self._ripara_gilde.start()
 
     def cog_unload(self) -> None:
         self._voice_xp_tick.cancel()
         self._scadenza_ruoli_shop.cancel()
+        self._ripara_gilde.cancel()
         togli_comandi_del_cog(self)
 
     # ================================================================
@@ -1409,6 +1416,25 @@ class LevelingCog(CogConGruppi, commands.Cog):
 
     @_voice_xp_tick.before_loop
     async def _before_voice_xp_tick(self) -> None:
+        await self.bot.wait_until_ready()
+
+    # SC5-3: le gilde fatte prima della correzione perdono «Gestisci canali» sulla categoria. Lo stato si legge
+    # da Discord, quindi dopo la correzione il giro non chiama più niente; a ogni giro al massimo 20 gilde.
+    @giro_periodico(hours=6)
+    async def _ripara_gilde(self) -> None:
+        sistemate = 0
+        for guild in list(self.bot.guilds):
+            for clan in await guild_clan_repo.list_clans(guild.id):
+                categoria = guild.get_channel(clan.category_id) if clan.category_id is not None else None
+                if categoria is None or not membri_con_gestione_sulla_categoria(guild, categoria):
+                    continue
+                await ripara_gilda(guild, categoria)
+                sistemate += 1
+                if sistemate >= MAX_GILDE_CORRETTE_PER_GIRO:
+                    return
+
+    @_ripara_gilde.before_loop
+    async def _before_ripara_gilde(self) -> None:
         await self.bot.wait_until_ready()
 
     # ECO-063: toglie i ruoli comprati nello shop che sono scaduti.
@@ -3073,6 +3099,12 @@ class LevelingCog(CogConGruppi, commands.Cog):
             )
             return
 
+        # SC5-4: il nome entra nel nome della categoria e nei messaggi pubblici.
+        name, errore_nome = valida_gilda(tag, name, MAX_NOME_CLAN)
+        if errore_nome is not None:
+            await interaction.followup.send(await testo_per(interaction, errore_nome), ephemeral=True)
+            return
+
         if await guild_clan_repo.is_tag_taken(guild.id, tag):
             await interaction.followup.send(
                 await testo_per(interaction, "leveling_il_tag_gia_usato_da", tag=tag),
@@ -3080,14 +3112,25 @@ class LevelingCog(CogConGruppi, commands.Cog):
             )
             return
 
+        # SC5-2: tetto di gilde per server e una creazione per persona ogni 24 ore.
+        if await guild_clan_repo.conta_gilde(guild.id) >= MAX_GILDE_PER_SERVER:
+            await interaction.followup.send(
+                await testo_per(interaction, "leveling_gilda_troppe", v1=MAX_GILDE_PER_SERVER), ephemeral=True
+            )
+            return
+        if not await guild_clan_repo.prenota_creazione(guild.id, interaction.user.id, PAUSA_CREAZIONE_ORE):
+            await interaction.followup.send(
+                await testo_per(interaction, "leveling_gilda_pausa", v1=PAUSA_CREAZIONE_ORE), ephemeral=True
+            )
+            return
+
         try:
             categoria = await guild.create_category(
-                name=f"[{tag}] {name}"[:100],
+                name=nome_categoria(tag, name),
                 overwrites={
                     guild.default_role: discord.PermissionOverwrite(view_channel=False),
-                    interaction.user: discord.PermissionOverwrite(
-                        view_channel=True, send_messages=True, manage_channels=True
-                    ),
+                    # SC5-3: il capo non gestisce i canali della categoria; solo quelli comprati (compra-canale).
+                    interaction.user: discord.PermissionOverwrite(view_channel=True, send_messages=True),
                     guild.me: discord.PermissionOverwrite(
                         view_channel=True, send_messages=True, manage_channels=True
                     ),
@@ -3095,11 +3138,13 @@ class LevelingCog(CogConGruppi, commands.Cog):
                 reason=taglia(await motivo_registro(guild, "reg_leveling_creazione_gilda_da", tag=tag, user=interaction.user), LIMITE_MOTIVO),
             )
         except discord.Forbidden:
+            await guild_clan_repo.rilascia_creazione(guild.id, interaction.user.id)
             await interaction.followup.send(
                 await testo_per(interaction, "leveling_non_ho_permessi_per_creare"), ephemeral=True
             )
             return
         except discord.HTTPException:
+            await guild_clan_repo.rilascia_creazione(guild.id, interaction.user.id)
             await interaction.followup.send(
                 await testo_per(interaction, "leveling_creazione_della_categoria_fallita_riprov"), ephemeral=True
             )
@@ -3118,6 +3163,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
                 await categoria.delete(reason=await motivo_registro(guild, "reg_leveling_gilda_non_creata", tag=tag))
             except discord.HTTPException:
                 logger.warning("Impossibile eliminare la categoria %s rimasta senza gilda.", categoria.id)
+            await guild_clan_repo.rilascia_creazione(guild.id, interaction.user.id)
             if await guild_clan_repo.is_tag_taken(guild.id, tag):
                 motivo = await testo_per(interaction, "leveling_clan_tag_gia_usato", tag=tag)
             else:
@@ -3128,7 +3174,8 @@ class LevelingCog(CogConGruppi, commands.Cog):
         await sync_member_clan_role(guild, categoria, interaction.user, ROLE_OWNER)
 
         await interaction.followup.send(
-            await testo_per(interaction, "leveling_gilda_creata_per_ufficializzarla_servono", pubblica=True, name=name, tag=tag, v3=CREATION_DEFICIT, v4=CREATION_GRACE_HOURS)
+            await testo_per(interaction, "leveling_gilda_creata_per_ufficializzarla_servono", pubblica=True, name=name, tag=tag, v3=CREATION_DEFICIT, v4=CREATION_GRACE_HOURS),
+            allowed_mentions=discord.AllowedMentions.none(),
         )
 
     @comando_di_gruppo(
@@ -3377,7 +3424,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
         # Member già in mano. Gli altri ufficiali (co-owner, Admin Clan)
         # perdono anche loro il ruolo condiviso; gli overwrite spariscono
         # con la categoria.
-        await clear_member_clan_presence(guild, categoria, interaction.user)
+        await clear_member_clan_presence(guild, None, interaction.user)  # gli overwrite spariscono con la categoria
         altri = [
             socio for socio in await guild_clan_repo.list_members(clan.id)
             if socio.user_id != interaction.user.id
@@ -3396,7 +3443,10 @@ class LevelingCog(CogConGruppi, commands.Cog):
                 logger.warning("Impossibile eliminare la categoria della gilda %s.", clan.id)
 
         await guild_clan_repo.delete_clan(clan.id)
-        await interaction.followup.send(await testo_per(interaction, "leveling_la_gilda_stata_sciolta", pubblica=True, name=clan.name))
+        await interaction.followup.send(
+            await testo_per(interaction, "leveling_la_gilda_stata_sciolta", pubblica=True, name=clan.name),
+            allowed_mentions=discord.AllowedMentions.none(),
+        )
 
     @comando_di_gruppo(
         "monete-clan",
@@ -3457,6 +3507,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
         await interaction.followup.send(
             await testo_per(interaction, "leveling_ti_invita_nella_gilda_invito", pubblica=True, mention=membro.mention, mention_2=interaction.user.mention, v3=taglia(clan.name, MAX_NOME_CLAN), tag=clan.tag, scadenza=scadenza),
             view=view,
+            allowed_mentions=discord.AllowedMentions(users=[membro], roles=False, everyone=False),
         )
 
     @comando_di_gruppo(
@@ -3549,7 +3600,8 @@ class LevelingCog(CogConGruppi, commands.Cog):
         await clear_member_clan_presence(guild, categoria, membro)
 
         await interaction.followup.send(
-            await testo_per(interaction, "leveling_stato_espulso_da", pubblica=True, mention=membro.mention, name=clan.name)
+            await testo_per(interaction, "leveling_stato_espulso_da", pubblica=True, mention=membro.mention, name=clan.name),
+            allowed_mentions=discord.AllowedMentions(users=[membro], roles=False, everyone=False),
         )
 
     @comando_di_gruppo(
@@ -3621,6 +3673,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
             return
 
         categoria = guild.get_channel(clan.category_id) if clan.category_id is not None else None
+        await ripara_gilda(guild, categoria)  # SC5-3: gilda fatta prima della correzione
         await sync_member_clan_role(guild, categoria, membro, ruolo)
 
         await interaction.followup.send(
@@ -3693,6 +3746,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
                 ephemeral=True,
             )
             return
+        await ripara_gilda(guild, categoria)  # SC5-3: gilda fatta prima della correzione
 
         # Prima l'addebito (una sola UPDATE con i controlli dentro),
         # poi il canale su Discord. Se un altro acquisto è arrivato un
@@ -3708,11 +3762,11 @@ class LevelingCog(CogConGruppi, commands.Cog):
         motivo = taglia(await motivo_registro(guild, "reg_leveling_canale_extra_sbloccato_per_la", tag=clan.tag), LIMITE_MOTIVO)
         try:
             if tipo == "testuale":
-                await guild.create_text_channel(nome_canale, category=categoria, reason=motivo)
+                nuovo = await guild.create_text_channel(nome_canale, category=categoria, reason=motivo)
             elif tipo == "vocale":
-                await guild.create_voice_channel(nome_canale, category=categoria, reason=motivo)
+                nuovo = await guild.create_voice_channel(nome_canale, category=categoria, reason=motivo)
             else:
-                await guild.create_forum(nome_canale, category=categoria, reason=motivo)
+                nuovo = await guild.create_forum(nome_canale, category=categoria, reason=motivo)
         except discord.HTTPException as errore:
             # Il canale non è nato: la spesa si annulla.
             await guild_clan_repo.refund_channel_unlock(clan.id, costo)
@@ -3723,8 +3777,14 @@ class LevelingCog(CogConGruppi, commands.Cog):
             await interaction.followup.send(await testo_per(interaction, chiave, costo=costo), ephemeral=True)
             return
 
+        # SC5-3: la gestione del canale comprato va a capo e ufficiali (sulla categoria non ce l'hanno).
+        for socio in await guild_clan_repo.list_members(clan.id):
+            if socio.role in RUOLI_UFFICIALI and (ufficiale := guild.get_member(socio.user_id)) is not None:
+                await grant_officer_channel(nuovo, ufficiale)
+
         await interaction.followup.send(
-            await testo_per(interaction, "leveling_nuovo_canale_sbloccato_per_spesi", pubblica=True, tipo=tipo, name=clan.name, costo=costo)
+            await testo_per(interaction, "leveling_nuovo_canale_sbloccato_per_spesi", pubblica=True, tipo=tipo, name=clan.name, costo=costo),
+            allowed_mentions=discord.AllowedMentions.none(),
         )
 
 

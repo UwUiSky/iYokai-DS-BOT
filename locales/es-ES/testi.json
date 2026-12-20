@@ -10082,5 +10082,17 @@
   "pw_hub_err_troppi_tentativi_kick": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
   "pw_hub_kick_attesa": "Para demostrar que el canal de Kick {s_canale} es tuyo, escribe este código en la descripción del canal y pulsa «Verificar». Mientras no se demuestre, el canal no aparece en la sección de iYokai.",
   "pw_hub_verifica_kick": "Verificar",
-  "pw_err_twitch_gia_collegato": "Esta cuenta de Twitch ya está vinculada a otra cuenta de Discord. Una cuenta de Twitch da el rol a una sola cuenta de Discord: desvincula primero la otra."
+  "pw_err_twitch_gia_collegato": "Esta cuenta de Twitch ya está vinculada a otra cuenta de Discord. Una cuenta de Twitch da el rol a una sola cuenta de Discord: desvincula primero la otra.",
+  "backup_sync_salto_riga": "Sincronización: {v1} de {v2} desde {v3} no se copió aquí. Motivo: {v4}.",
+  "backup_sync_salto_autore_ignoto": "no se pudo leer quién lo hizo en el registro de Discord",
+  "backup_sync_salto_autore_non_staff": "quien lo hizo no es staff también en este servidor",
+  "backup_sync_salto_bersaglio_proprietario": "la persona es la propietaria de este servidor",
+  "backup_sync_salto_bersaglio_sopra_bot": "la persona tiene un rol igual o superior al del bot",
+  "backup_sync_salto_bersaglio_sopra_autore": "la persona tiene un rol igual o superior al de quien lo hizo",
+  "backup_sync_salto_ban_illeggibile": "no se pudo leer el ban de este servidor",
+  "leveling_gilda_troppe": "Este servidor ya tiene el máximo de clanes ({v1}). Alguien debe disolver uno primero.",
+  "leveling_gilda_pausa": "Solo puedes crear un clan cada {v1} horas. Inténtalo más tarde.",
+  "leveling_gilda_nome_non_valido": "El nombre del clan no es válido: tras la limpieza (sin invitaciones, menciones ni caracteres invisibles) no queda nada.",
+  "leveling_gilda_nome_staff": "El nombre o la etiqueta del clan imita al staff o al bot (palabras como «discord», «iyokai», «staff», «mod», «admin»). Elige otro.",
+  "voicetemp_nome_non_ammesso": "Este nombre no está permitido: contiene una invitación, palabras prohibidas por el servidor o solo caracteres invisibles. Elige otro."
 }

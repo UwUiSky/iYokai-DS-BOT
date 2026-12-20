@@ -1,14 +1,12 @@
-# Memoria dev-moderazione
 ## Aggiornata
-2026-12-20, giro SCF3 (ramo fix/sicurezza-iniezioni, wt /home/user/wt-sc-inj, DB iyokai_wsic1; nessuna migrazione; #150): 5 voci su 5 fatte, smoke da fare.
-2026-12-07, giro BAN1 (ramo feat/ban-secondi-account, wt /home/user/wt-ban, DB iyokai_wban, migr. 1010-1014; #182). Voci 1-5 fatte (giro BAN1 finito).
-2026-12-06, giro MOD1 (ramo fix/moderazione-caccia, wt /home/user/wt-mod-caccia, DB iyokai_wmod; nessuna migrazione): correzioni della caccia ai bug. Smoke da fare.
-(prima) 2026-11-23, r3mod (migr. 0930, restano 0931-0939) e r1rete (0820).
+2026-12-20, giro SCF5 (ramo fix/sicurezza-lacune, wt /home/user/wt-sc-lac, DB iyokai_wsic2; nessuna migrazione numerata, tabella clan_creazioni nel repo; #150): 6 voci su 6 fatte, smoke da fare.
+(prima) SCF3 (iniezioni), BAN1 (migr. 1010-1014), MOD1/MOD2, r3mod (0930).
 
 ## In corso
-BAN1 finito (5 voci su 5): ban_vita, account_segnali, secondi_account, nome_caso, avvisi_giocatore+ban_rete (migr. 1010-1013 usate, 1014 libera). Smoke da fare. Dopo il merge: test_moderation_ban_vita, test_security_segnali_account, test_security_secondi_account, test_privacy_nome_di_caso, test_security_ban_rete_avvisi, test_backup_dati_personali, test_log_istantanee, test_forget_user, test_desktop_*api, tree/i18n/riferimenti.
-Giro MOD2 finito (2 voci su 2: #168, #169). Dopo il merge: smoke (test_security_esiti_tradotti_168, test_anti_nuke_guardie_117, test_lockdown, test_catalogo_r2mod_blocco_mirato, test_verify_*, test_cricchetto_frasi_nel_codice, test_i18n_completo), prova su Discord.
+SCF5 finito. Dopo il merge: smoke (test_sicurezza_lacune_sc5, test_server_sync_logic, test_moderation_tempban_modi, test_moderation_appelli, test_guild_clan_*, test_clan_*, test_voice_temp_*, test_data_registry, test_giro_periodico, test_i18n_completo, test_cricchetto_frasi_nel_codice, test_repository_callers) e passo live SC-LACUNE.
+
 ## Fatto
+- SCF5 #150: sincronia ban (backup.py _ban_sincronizzato: autore da resolve_voce, staff MODBAN in B con command_access.ha_livello, bersaglio sotto autore e bot, motivo [iyokai-sync:ID], sban solo se ban nato da lì, riga nel mod-log); tempban (sban a mano cancella la scadenza, scadenza sbanna solo caso attivo con stesso motivo); gilde (clan_creazioni 1/24h, tetto 50, core/gilda_nome_logic, NESSUNA_MENZIONE, manage_channels solo sui canali, ripara_gilda + giro 6h); vocali (pausa 10 s sul generatore, rename filtrato). Test: tests/test_sicurezza_lacune_sc5.py
 - SCF3 #150: Traduci senza regex (pezzi fissi + str.find, to_thread); import ban salta owner/sopra tetto/sopra bot; CSV backup e verifica con neutralizza_cella; regex admin da core/regex_utente (max_mem); sfide: _chiusa resta True. Test: tests/test_sicurezza_iniezioni_sc1.py
 - MOD2 #169: la cache di verify_repo (_config_cache, _versioni) non si svuotava tra i test con DB pulito: la fixture `scenario` (test_verify_risposta_subito) la svuota; test in test_verify_ruoli_extra
 - MOD2 #168: esiti anti-nuke (ruolo, membro, link, bot, prune) e riepilogo blocco/panico tradotti (chiavi antinuke_int_*, lockdown_riep_*); testo_riepilogo(lingua, canali_scelti); test_security_esiti_tradotti_168
@@ -29,36 +27,9 @@ Giro MOD2 finito (2 voci su 2: #168, #169). Dopo il merge: smoke (test_security_
 - Anti-giri-a-vuoto (A9): esegui_azioni segna in automod_eventi_logic.effetti ruolo/nome/uscita PRIMA di agire; casi con origine automod ignorati; thread creati dal bot ignorati (e_un_nostro_bot sull'autore)
 - Testi: locales/it e en-US testi.json, riga in coda (no json.dump); un test che mette un'opzione nuova letta da db va patchato (db non connesso nei test di cog)
 - Scadenze IP (verify_ip): il ban vince sempre (on_member_remove arriva anche dopo il ban); kick riconosciuto dal registro audit, senza permesso = uscita volontaria; log IP: mai exc_info, solo type(errore)
-- data_registry: test_riferimenti_comandi legge anche le note: mai «/privacy», scrivere «/utility privacy cancella»
-- Regole AutoMod: azioni vecchie (delete,warn,mute,kick,ban) -> azioni_dai_nomi_vecchi (ordine di prima); actions-set/mute-duration scrivono anche via servizio (doppia scrittura fino ad A4)
-- Verifica web: i segnali delle intestazioni si ignorano se il socket e' privato o proxy fidato (reverse proxy non dichiarato bloccherebbe tutti); IP non globali mai bloccati (is_global)
-- Locales comandi.json: mai riscrivere con json.dump (chiavi ordinate/escape): inserire la riga di testo
-- CSP del pannello: script solo su /verifica/ (CSP_VERIFICA); resto default-src none
-- Chiavi guild nuove con tipo nuovo: CONTROLLI_PER_TIPO in config_history; i campi in SCHEDE di core/config_impostazioni.py (pannello)
-- D15: Mod non ha listener; azioni di sicurezza via bot_roles; e_un_nostro_bot per "e' il bot"
-- discord.RateLimited NON e' HTTPException: va preso a parte
-- Tabelle sicurezza e verify in run_migrations dei repo; config anti-raid/anti-nuke in JSON: campi nuovi senza migrazione
-- Colonne nuove su tabelle dei repo: migrazione numerata (gira dopo i repo). Tabella nuova: anche in core/data_registry.py
-- Smoke e suite oltre 2 min: run_in_background su log in scratchpad (grep sul log, mai pipe con tail nel foreground)
-- Il bot non puo' scrivere a un bannato/espulso: DM prima, cancellato se l'azione fallisce
-- Stato su DB PRIMA dell'azione irreversibile; job di scadenza protetti con controllo nell'handler
-- Opzione facoltativa nuova: va DOPO le obbligatorie (test che chiamano callback per posizione)
-- test_riferimenti_comandi legge anche docstring e messaggi: citare il percorso intero
-- Nuove chiavi guild settings: SETTINGS_SCHEMA + CONTROLLI_PER_TIPO + tests/test_config_import_validation.py; chi-puo'-cosa anche CHIAVI_SOLO_PROPRIETARIO
-- Comando nuovo: ATTESI in test_f7_moderazione_gruppi e locales/comandi.en.json (nome e descrizione)
-- Ogni modulo in cogs/ ha setup(): codice senza cog va in core/ (test_command_tree_invariants lo controlla)
-- Tabelle senza chiamante in produzione = cricchetto di test_repository_callers: meglio cancellare il metodo
-- normalizza() del filtro legge "!" come i: per le chiavi di cache usare parole+casefold, non normalizza
-- Test del cog automod: db finto passato come `archivio` alle funzioni (mai db._pool); libreria_odio va finta (AsyncMock) senza pool
-- Str.replace sostituisce TUTTE le occorrenze; con piu' decorator uguali cercare l'indice dopo il nome del comando
-- Migrazioni: girano in ordine di numero: un ALTER su una tabella creata da 0512 deve avere numero maggiore (0532, non 0511)
-- Sostituire un blocco con slice: ancorare sul sottogruppo (SOTTOGRUPPO_MOTIVI), mai sul solo nome=«aggiungi» (ce ne sono due): ho cancellato 3 comandi e l'ha visto test_f7
-- Un comando che esegue un altro comando (applica, tasti scheda) deve ricontrollare il livello: /mod-sanzioni e /mod-ban hanno livelli diversi (D2)
-- Test che chiamano il callback di un cog: get_member deve conoscere sia il moderatore sia il bersaglio (side_effect per id), se no «su te stesso»
-- Il DM delle sanzioni legge le opzioni dal db: i test dei cog senza db vanno patchati (core.moderation_dm.costruisci)
-- pytest raccoglie come test ogni nome `test*` importato nel file (testo_esito): importare il modulo, non la funzione
-- Test che aspettano una race: i fake non cedono il controllo; serve un await lungo (sleep 0.3) nel punto lento, o il secondo ingresso arriva a cosa fatta
-- Test con DB vero + comando che ora fa defer: l'esito va letto da followup.send, non response.send_message
+- Staff in un altro server senza interazione: command_access.ha_livello(guild, membro, Livello); chi ha agito: security_audit.resolve_voce (se il bot stesso ha agito, il moderatore e` nel caso)
+- Fake di followup.send nei test dei cog (test_guild_clan_cog_behavior) vanno allargati quando un messaggio prende allowed_mentions; tabella nuova di un repo: DELETE nelle pulizie dei test che cancellano clans
+- Metodo di repo che prima non aveva chiamante e ora lo ha: toglilo da KNOWN_UNCALLED (test_repository_callers)
 ## Aperto
 - SCF3: ogni regex degli admin passa da core/regex_utente.compila (test_nessun_re2_compile_fuori_dal_punto_unico); ogni cella CSV da neutralizza_cella
 - r3automod: l'avviso si salta se la regola ha gia' mandato dm/warn/kick/ban/avviso_canale (scelta mia, D110); il bottone Traduci riconosce i testi fissi solo per testo esatto o modello; i motivi misti (testo fisso + dati) vanno all'AI

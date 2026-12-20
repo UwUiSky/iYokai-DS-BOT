@@ -60,7 +60,7 @@ class _FakeFollowup:
         self._response = response
 
     async def send(
-        self, content: str = None, embed=None, view=None, ephemeral: bool = False
+        self, content: str = None, embed=None, view=None, ephemeral: bool = False, allowed_mentions=None
     ) -> None:
         self._response.chiamate.append("followup")
         if content is not None:
@@ -247,6 +247,7 @@ async def cog_e_repos(monkeypatch):
     await database.pool.execute("DELETE FROM clan_treasury_ledger")
     await database.pool.execute("DELETE FROM clan_members")
     await database.pool.execute("DELETE FROM clans")
+    await database.pool.execute("DELETE FROM clan_creazioni")
     await database.pool.execute("DELETE FROM leveling_totals")
 
     # Il database globale usa lo stesso pool di questo test (i comandi
@@ -267,6 +268,7 @@ async def cog_e_repos(monkeypatch):
     await database.pool.execute("DELETE FROM clan_treasury_ledger")
     await database.pool.execute("DELETE FROM clan_members")
     await database.pool.execute("DELETE FROM clans")
+    await database.pool.execute("DELETE FROM clan_creazioni")
     await database.pool.execute("DELETE FROM leveling_totals")
     await database.close()
 
@@ -762,7 +764,7 @@ async def test_promuovi_ad_admin_assegna_ruolo_discord_condiviso(cog_e_repos):
     membro_db = await clan_repo.get_member(clan_id, 2)
     assert membro_db.role == "admin"
     assert any(r.name == "Admin Clan" for r in target.roles)
-    assert categoria.overwrites_impostati[target].manage_channels is True
+    assert categoria.overwrites_impostati[target].manage_channels is not True
 
 
 @pytest.mark.asyncio

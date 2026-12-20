@@ -26,6 +26,7 @@ Funzioni coperte: SPEC.md §15.14, REVIEW.md SEC-4/SEC-17
 
 from __future__ import annotations
 
+import asyncio
 import logging
 
 import discord
@@ -44,13 +45,19 @@ ADMIN_CLAN_ROLE_NAME = "Admin Clan"
 MEMBER_OVERWRITE = discord.PermissionOverwrite(
     view_channel=True, send_messages=True, connect=True,
 )
-# Overwrite da ufficiale: in più, gestione dei canali/vocali della
-# categoria — MAI manage_permissions/manage_roles (eviterebbe che un
-# Admin Clan possa alterare gli overwrite altrui o auto-promuoversi).
+# Overwrite da ufficiale sulla CATEGORIA: niente «Gestisci canali» (con quello si creano canali
+# gratis, saltando `compra-canale`) e MAI manage_permissions/manage_roles (un Admin Clan non
+# altera gli overwrite altrui né si auto-promuove).
 OFFICER_OVERWRITE = discord.PermissionOverwrite(
-    view_channel=True, send_messages=True, connect=True,
-    manage_channels=True, move_members=True,
+    view_channel=True, send_messages=True, connect=True, move_members=True,
 )
+# Sui singoli canali COMPRATI l'ufficiale gestisce il canale (nome, argomento, messaggi).
+OFFICER_CANALE_OVERWRITE = discord.PermissionOverwrite(
+    view_channel=True, send_messages=True, connect=True, move_members=True, manage_channels=True,
+)
+MAX_CANALI_PER_GILDA = 50  # tetto delle chiamate a Discord per una gilda
+PAUSA_CHIAMATE_SECONDI = 0.5  # tra una chiamata e l'altra sui canali
+MAX_GILDE_CORRETTE_PER_GIRO = 20
 
 
 async def get_or_create_shared_role(guild: discord.Guild, name: str) -> discord.Role | None:
@@ -101,6 +108,38 @@ async def grant_officer_access(category, member) -> None:
         logger.warning(
             "Impossibile impostare gli overwrite da ufficiale per %s sulla categoria %s.", member, category.id
         )
+        return
+    await grant_officer_channels(category, member)
+
+
+def _canali_della_gilda(category) -> list:
+    return list(getattr(category, "channels", None) or [])[:MAX_CANALI_PER_GILDA]
+
+
+def _gestisce_il_canale(canale, member) -> bool:
+    try:
+        return bool(canale.overwrites_for(member).manage_channels)
+    except Exception:
+        return False
+
+
+async def grant_officer_channel(canale, member) -> bool:
+    """L'ufficiale gestisce questo canale della gilda (comprato con `compra-canale`)."""
+    try:
+        await canale.set_permissions(member, overwrite=OFFICER_CANALE_OVERWRITE)
+        return True
+    except (discord.Forbidden, discord.HTTPException):
+        logger.warning("Impossibile dare la gestione del canale %s a %s.", getattr(canale, "id", None), member)
+        return False
+
+
+async def grant_officer_channels(category, member) -> None:
+    """La gestione dei canali già comprati, canale per canale (con pausa tra una chiamata e l'altra)."""
+    for canale in _canali_della_gilda(category):
+        if _gestisce_il_canale(canale, member):
+            continue
+        await grant_officer_channel(canale, member)
+        await asyncio.sleep(PAUSA_CHIAMATE_SECONDI)
 
 
 async def revoke_access(category, member) -> None:
@@ -114,6 +153,49 @@ async def revoke_access(category, member) -> None:
         logger.warning(
             "Impossibile rimuovere gli overwrite per %s sulla categoria %s.", member, category.id
         )
+    for canale in _canali_della_gilda(category):
+        if member not in getattr(canale, "overwrites", {}):
+            continue
+        try:
+            await canale.set_permissions(member, overwrite=None)
+        except (discord.Forbidden, discord.HTTPException):
+            logger.warning("Impossibile rimuovere gli overwrite per %s sul canale %s.", member, canale.id)
+        await asyncio.sleep(PAUSA_CHIAMATE_SECONDI)
+
+
+def membri_con_gestione_sulla_categoria(guild, category) -> list:
+    """Chi (tranne il bot) ha ancora «Gestisci canali» sulla categoria: le gilde fatte prima della correzione."""
+    me = getattr(guild, "me", None)
+    trovati = []
+    for chi, overwrite in getattr(category, "overwrites", {}).items():
+        if isinstance(chi, discord.Member) and chi != me and overwrite.manage_channels:
+            trovati.append(chi)
+    return trovati
+
+
+async def ripara_gilda(guild, category) -> int:
+    """
+    SC5-3: una gilda fatta prima della correzione. Per ogni ufficiale con «Gestisci canali» sulla categoria: prima
+    la gestione sui singoli canali, poi via dalla categoria. Se non c'è niente da correggere non chiama Discord.
+    Restituisce quante persone ha sistemato.
+    """
+    if category is None:
+        return 0
+    sistemati = 0
+    for membro in membri_con_gestione_sulla_categoria(guild, category):
+        for canale in _canali_della_gilda(category):
+            if not _gestisce_il_canale(canale, membro):
+                await grant_officer_channel(canale, membro)
+                await asyncio.sleep(PAUSA_CHIAMATE_SECONDI)
+        try:
+            nuovo = category.overwrites_for(membro)
+            nuovo.update(manage_channels=None)
+            await category.set_permissions(membro, overwrite=nuovo)
+            sistemati += 1
+        except (discord.Forbidden, discord.HTTPException):
+            logger.warning("Impossibile togliere «Gestisci canali» a %s sulla categoria %s.", membro, category.id)
+        await asyncio.sleep(PAUSA_CHIAMATE_SECONDI)
+    return sistemati
 
 
 async def sync_shared_role(guild, member, role_name: str, should_have: bool) -> None:

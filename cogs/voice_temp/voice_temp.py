@@ -41,6 +41,7 @@ core/voice_temp_logic.py:effective_category_cap/is_category_full.
 from __future__ import annotations
 
 import asyncio
+import time
 import dataclasses
 import logging
 
@@ -59,9 +60,14 @@ from cogs.moderation._shared import actor_from_member
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core import voice_azioni_ruoli as azioni_ruoli
 from core import voice_scorta as scorta_logic
+from core.automod_parole_logic import trova
+from core.automod_parole_opzioni import filtro_del_server
+from core.bounded_cache import BoundedCache
 from core.database import db
 from core.i18n import lingua_interazione, lingua_risposta, t, testo_guild, testo_per
+from core.nome_filtri_logic import contiene_invito
 from core.permissions import can_moderate
+from core.ruoli_extra_logic import pulisci_nome_ruolo
 from core.repositories.blacklist_repo import blacklist_repo
 from core.repositories.voice_temp_repo import voice_temp_repo
 from core.scheduler import in_seconds, scheduler
@@ -455,9 +461,37 @@ async def _completa_azione(interaction: discord.Interaction, scritto: str) -> li
     return [app_commands.Choice(name=a, value=a) for a in azioni_ruoli.AZIONI if scritto.lower() in a][:25]
 
 
+# SC5-6: pausa tra due creazioni dallo stesso generatore per la stessa persona (entra/esci in ciclo).
+PAUSA_GENERATORE_SECONDI = 10
+
+
 class VoiceTempCog(CogConGruppi, commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
+        self._ultime_creazioni: BoundedCache[tuple[int, int], float] = BoundedCache(max_size=5_000)
+
+    async def _crea_dal_generatore(self, guild, member, category, config, limite_utenti: int = 0) -> None:
+        """
+        Entrata in un generatore: crea il vocale e ci sposta la persona. Dentro la pausa non si crea niente: se la
+        persona ha già un suo vocale ci va, altrimenti resta nel generatore.
+        """
+        chiave = (guild.id, member.id)
+        ora = time.monotonic()
+        ultima = self._ultime_creazioni.get(chiave)
+        if ultima is not None and ora - ultima < PAUSA_GENERATORE_SECONDI:
+            for canale_id in await voice_temp_repo.canali_di(guild.id, member.id):
+                suo = guild.get_channel(canale_id)
+                if isinstance(suo, discord.VoiceChannel):
+                    try:
+                        await member.move_to(suo, reason=await motivo_registro(member, "reg_voice_temp_vocale_temporaneo_automatico"))
+                    except (discord.Forbidden, discord.HTTPException):
+                        logger.warning("Impossibile riportare %s nel suo vocale temporaneo.", member.id)
+                    return
+            return
+        self._ultime_creazioni.set(chiave, ora)
+        channel = await _create_temp_channel(guild, member, category, config, limite_utenti)
+        if channel is not None:
+            await self._sposta(member, channel)
 
     # ================================================================
     # Configurazione
@@ -882,6 +916,13 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
         channel = await self._get_managed_channel_or_reply(interaction, "rename")
         if channel is None:
             return
+
+        # SC5-6: il nome passa dal filtro delle parole vietate e degli inviti del server.
+        pulito = pulisci_nome_ruolo(name)
+        if pulito is None or contiene_invito(pulito) or trova(pulito, (await filtro_del_server(interaction.guild.id))[0]) is not None:
+            await interaction.response.send_message(await testo_per(interaction, "voicetemp_nome_non_ammesso"), ephemeral=True)
+            return
+        name = pulito[:MAX_CHANNEL_NAME_LENGTH]
 
         # Discord permette 2 rinomine ogni 10 minuti per canale (LIM-3):
         # alla terza si risponde subito, senza restare in attesa.
@@ -1478,9 +1519,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
             ) and not await blacklist_repo.is_user_blacklisted(member.id):
                 category = guild.get_channel(config.category_id) if config.category_id else None
                 if isinstance(category, discord.CategoryChannel):
-                    channel = await _create_temp_channel(guild, member, category, config)
-                    if channel is not None:
-                        await self._sposta(member, channel)
+                    await self._crea_dal_generatore(guild, member, category, config)
             elif after_channel_id is not None and not await blacklist_repo.is_user_blacklisted(member.id):
                 # VOC-016: un generatore in più, con le sue regole.
                 altro = await voice_temp_repo.get_generatore(guild.id, after_channel_id)
@@ -1491,9 +1530,7 @@ class VoiceTempCog(CogConGruppi, commands.Cog):
                         generator_channel_id=altro.channel_id,
                         nome_modello=altro.nome_modello or config.nome_modello,
                     )
-                    channel = await _create_temp_channel(guild, member, category, regole, altro.limite_utenti)
-                    if channel is not None:
-                        await self._sposta(member, channel)
+                    await self._crea_dal_generatore(guild, member, category, regole, altro.limite_utenti)
 
         # --- VOC-014: ingresso in una stanza di scorta, o stanza di scorta da preparare ---
         if isinstance(after.channel, discord.VoiceChannel) and not await blacklist_repo.is_user_blacklisted(member.id):

@@ -284,7 +284,7 @@ async def ha_livello_sicurezza(guild: discord.Guild, membro: discord.Member | No
 
 async def ha_livello(guild: discord.Guild, membro: discord.Member | None, livello: Livello) -> bool:
     """
-    Lo stesso esito di `controlla` per chi non passa da un'interazione (Desktop, pannello): permesso di Discord,
+    Lo stesso esito di `controlla` per chi non passa da un'interazione (Desktop, pannello, sincronia dei ban): permesso di Discord,
     ruolo configurato o proprietario del server, ADESSO. `membro` None = nessuno. OWNER e FOUNDER seguono `decidi_accesso`.
     """
     if membro is None:

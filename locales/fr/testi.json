@@ -10082,5 +10082,17 @@
   "pw_hub_err_troppi_tentativi_kick": "Trop de tentatives. Attends quelques minutes et réessaie.",
   "pw_hub_kick_attesa": "Pour prouver que la chaîne Kick {s_canale} est la tienne, écris ce code dans la description de la chaîne, puis appuie sur « Vérifier ». Tant que ce n'est pas prouvé, la chaîne n'apparaît pas dans la section iYokai.",
   "pw_hub_verifica_kick": "Vérifier",
-  "pw_err_twitch_gia_collegato": "Ce compte Twitch est déjà lié à un autre compte Discord. Un compte Twitch ne donne le rôle qu'à un seul compte Discord : dissocie d'abord l'autre."
+  "pw_err_twitch_gia_collegato": "Ce compte Twitch est déjà lié à un autre compte Discord. Un compte Twitch ne donne le rôle qu'à un seul compte Discord : dissocie d'abord l'autre.",
+  "backup_sync_salto_riga": "Synchronisation : {v1} de {v2} depuis {v3} n'a pas été copié ici. Motif : {v4}.",
+  "backup_sync_salto_autore_ignoto": "l'auteur n'a pas pu être lu dans le journal d'audit de Discord",
+  "backup_sync_salto_autore_non_staff": "la personne qui l'a fait n'est pas modératrice sur ce serveur",
+  "backup_sync_salto_bersaglio_proprietario": "la personne est propriétaire de ce serveur",
+  "backup_sync_salto_bersaglio_sopra_bot": "la personne a un rôle égal ou supérieur à celui du bot",
+  "backup_sync_salto_bersaglio_sopra_autore": "la personne a un rôle égal ou supérieur à celui de l'auteur",
+  "backup_sync_salto_ban_illeggibile": "le bannissement de ce serveur n'a pas pu être lu",
+  "leveling_gilda_troppe": "Ce serveur a déjà le maximum de guildes ({v1}). Il faut d'abord en dissoudre une.",
+  "leveling_gilda_pausa": "Tu ne peux créer qu'une guilde toutes les {v1} heures. Réessaie plus tard.",
+  "leveling_gilda_nome_non_valido": "Le nom de la guilde n'est pas valide : après nettoyage (sans invitations, mentions ni caractères invisibles), il ne reste rien.",
+  "leveling_gilda_nome_staff": "Le nom ou le tag de la guilde imite l'équipe ou le bot (mots comme « discord », « iyokai », « staff », « mod », « admin »). Choisis-en un autre.",
+  "voicetemp_nome_non_ammesso": "Ce nom n'est pas autorisé : il contient une invitation, des mots interdits par le serveur ou seulement des caractères invisibles. Choisis-en un autre."
 }

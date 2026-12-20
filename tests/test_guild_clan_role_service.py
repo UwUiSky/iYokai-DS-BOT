@@ -208,7 +208,7 @@ async def test_grant_officer_access_imposta_overwrite_estesi():
 
     await grant_officer_access(categoria, membro)
 
-    assert categoria.overwrites_impostati[membro].manage_channels is True
+    assert categoria.overwrites_impostati[membro].manage_channels is not True
     assert categoria.overwrites_impostati[membro].view_channel is True
 
 
@@ -243,7 +243,7 @@ async def test_sync_member_clan_role_owner_da_ruolo_e_overwrite_ufficiale():
 
     assert any(r.name == CAPO_CLAN_ROLE_NAME for r in membro.roles)
     assert not any(r.name == ADMIN_CLAN_ROLE_NAME for r in membro.roles)
-    assert categoria.overwrites_impostati[membro].manage_channels is True
+    assert categoria.overwrites_impostati[membro].manage_channels is not True
 
 
 @pytest.mark.asyncio
@@ -256,7 +256,7 @@ async def test_sync_member_clan_role_admin_da_ruolo_e_overwrite_ufficiale():
 
     assert any(r.name == ADMIN_CLAN_ROLE_NAME for r in membro.roles)
     assert not any(r.name == CAPO_CLAN_ROLE_NAME for r in membro.roles)
-    assert categoria.overwrites_impostati[membro].manage_channels is True
+    assert categoria.overwrites_impostati[membro].manage_channels is not True
 
 
 @pytest.mark.asyncio
@@ -354,7 +354,7 @@ async def test_il_ruolo_rifiutato_non_blocca_gli_overwrite_di_categoria():
     await sync_member_clan_role(guild, categoria, membro, "admin")
 
     assert pericoloso not in membro.roles
-    assert categoria.overwrites_impostati[membro].manage_channels is True
+    assert categoria.overwrites_impostati[membro].manage_channels is not True
 
 
 @pytest.mark.asyncio

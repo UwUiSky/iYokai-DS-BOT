@@ -155,6 +155,14 @@ async def run_migrations(pool: asyncpg.Pool) -> None:
         ALTER TABLE clans ADD COLUMN IF NOT EXISTS total_voice_ticks BIGINT NOT NULL DEFAULT 0;
         ALTER TABLE clans ADD COLUMN IF NOT EXISTS guild_boost_expires_at TIMESTAMPTZ;
 
+        -- Ultima creazione di una gilda per persona: la pausa di 24 ore resta anche dopo lo scioglimento.
+        CREATE TABLE IF NOT EXISTS clan_creazioni (
+            guild_id  BIGINT NOT NULL,
+            user_id   BIGINT NOT NULL,
+            creato_il TIMESTAMPTZ NOT NULL DEFAULT now(),
+            PRIMARY KEY (guild_id, user_id)
+        );
+
         CREATE TABLE IF NOT EXISTS clan_members (
             clan_id     INTEGER NOT NULL,
             user_id     BIGINT NOT NULL,
@@ -345,6 +353,28 @@ class GuildClanRepository:
 
     async def is_tag_taken(self, guild_id: int, tag: str) -> bool:
         return await self.get_clan_by_tag(guild_id, tag) is not None
+
+    async def conta_gilde(self, guild_id: int) -> int:
+        return int(await self._pool.fetchval("SELECT count(*) FROM clans WHERE guild_id = $1", guild_id))
+
+    async def prenota_creazione(self, guild_id: int, user_id: int, ore: int) -> bool:
+        """True se la persona può creare una gilda adesso (e la creazione è segnata); False se è nella pausa."""
+        riga = await self._pool.fetchval(
+            """
+            INSERT INTO clan_creazioni (guild_id, user_id, creato_il) VALUES ($1, $2, now())
+            ON CONFLICT (guild_id, user_id) DO UPDATE SET creato_il = now()
+            WHERE clan_creazioni.creato_il < now() - make_interval(hours => $3)
+            RETURNING 1
+            """,
+            guild_id, user_id, ore,
+        )
+        return riga is not None
+
+    async def rilascia_creazione(self, guild_id: int, user_id: int) -> None:
+        """La creazione non è andata a buon fine: la pausa non vale."""
+        await self._pool.execute(
+            "DELETE FROM clan_creazioni WHERE guild_id = $1 AND user_id = $2", guild_id, user_id
+        )
 
     async def list_clans(self, guild_id: int) -> list[Clan]:
         rows = await self._pool.fetch(

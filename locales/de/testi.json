@@ -10082,5 +10082,17 @@
   "pw_hub_err_troppi_tentativi_kick": "Zu viele Versuche. Warte ein paar Minuten und versuche es erneut.",
   "pw_hub_kick_attesa": "Um zu beweisen, dass der Kick-Kanal {s_canale} dir gehört, schreibe diesen Code in die Kanalbeschreibung und drücke dann auf „Prüfen“. Solange das nicht bewiesen ist, erscheint der Kanal nicht im iYokai-Bereich.",
   "pw_hub_verifica_kick": "Prüfen",
-  "pw_err_twitch_gia_collegato": "Dieses Twitch-Konto ist bereits mit einem anderen Discord-Konto verknüpft. Ein Twitch-Konto gibt die Rolle nur einem Discord-Konto: Trenne zuerst das andere."
+  "pw_err_twitch_gia_collegato": "Dieses Twitch-Konto ist bereits mit einem anderen Discord-Konto verknüpft. Ein Twitch-Konto gibt die Rolle nur einem Discord-Konto: Trenne zuerst das andere.",
+  "backup_sync_salto_riga": "Synchronisierung: {v1} von {v2} aus {v3} wurde hier nicht übernommen. Grund: {v4}.",
+  "backup_sync_salto_autore_ignoto": "der Urheber ließ sich im Discord-Protokoll nicht lesen",
+  "backup_sync_salto_autore_non_staff": "die ausführende Person ist auf diesem Server kein Team-Mitglied",
+  "backup_sync_salto_bersaglio_proprietario": "die Person ist die Eigentümerin dieses Servers",
+  "backup_sync_salto_bersaglio_sopra_bot": "die Person hat eine Rolle auf oder über der des Bots",
+  "backup_sync_salto_bersaglio_sopra_autore": "die Person hat eine Rolle auf oder über der des Urhebers",
+  "backup_sync_salto_ban_illeggibile": "der Bann dieses Servers ließ sich nicht lesen",
+  "leveling_gilda_troppe": "Dieser Server hat bereits die maximale Zahl an Gilden ({v1}). Zuerst muss eine aufgelöst werden.",
+  "leveling_gilda_pausa": "Du kannst nur alle {v1} Stunden eine Gilde erstellen. Versuch es später noch einmal.",
+  "leveling_gilda_nome_non_valido": "Der Gildenname ist ungültig: Nach der Bereinigung (keine Einladungen, Erwähnungen oder unsichtbaren Zeichen) bleibt nichts übrig.",
+  "leveling_gilda_nome_staff": "Gildenname oder Tag imitiert das Team oder den Bot (Wörter wie „discord“, „iyokai“, „staff“, „mod“, „admin“). Wähle einen anderen.",
+  "voicetemp_nome_non_ammesso": "Dieser Name ist nicht erlaubt: Er enthält eine Einladung, vom Server verbotene Wörter oder nur unsichtbare Zeichen. Wähle einen anderen."
 }

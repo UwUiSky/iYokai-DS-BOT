@@ -845,6 +845,9 @@ REGISTRO: tuple[TabellaDati, ...] = (
     _t("economia_registro_conf", "Canale del registro dei movimenti di monete (ECO-006)", colonna_server="guild_id"),
     _t("top_settimanale_conf", "Canale della top 10 della settimana (LIV-061)", colonna_server="guild_id"),
     # ---------------------------------------------------------------- clan
+    _t("clan_creazioni", "Quando una persona ha creato l'ultima gilda (pausa di 24 ore)",
+       colonne_utente=("user_id",), colonna_server="guild_id", utente="cancella",
+       scadenza=Scadenza("creato_il", 2)),
     _t("clan_treasury_ledger", "Movimenti della tesoreria del clan",
        colonne_utente=("user_id",), utente="anonimizza", anonimizza=(("user_id", "NULL"),), esporta=True,
        filtro_server="clan_id IN (SELECT id FROM clans WHERE guild_id = $1)",
