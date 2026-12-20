@@ -2559,3 +2559,12 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
   (anche quelli noti degli spoofer), registri eventi, incoerenza tra EK del TPM e gli altri identificativi.
 - Il punteggio sale con quanti punti coincidono; una reinstallazione da sola, senza cambio di TPM né di ID dopo, resta normale.
 - Sempre e solo avvisi allo staff, con il dettaglio di cosa coincide (D164, D190). Mai ban automatici.
+
+## D206 — Annunci dei brani: interruttore per tutti, nodo locale preferito (completa D203, #142), 20/12/2026, scelta dell'orchestratore (domande VO4 senza risposta)
+- L'annuncio «Ora in onda: …» è una funzione, non pubblicità: ogni server può accendere e spegnere l'evento `annunci` (spento di base).
+  Quando è acceso resta **non saltabile** sui server gratuiti (D203); i piani a pagamento possono saltarlo.
+- Gli annunci di sponsor e servizi (futuri, `TIPO_ANNUNCIO_SPONSOR`) sono obbligatori sui server gratuiti: nessun interruttore,
+  non si saltano. Solo i piani a pagamento li saltano e li spengono (D203).
+- Con gli annunci accesi (o un annuncio di sponsor in attesa) il player si collega di preferenza al nodo Lavalink locale, se è
+  pronto: è l'unico che legge i clip. Se il nodo locale manca o è fermo si usa un altro nodo e il brano parte senza annuncio.
+- L'owner può cambiare questa scelta: basta dirlo.
