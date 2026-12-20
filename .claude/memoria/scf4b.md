@@ -7,13 +7,14 @@
 - Previsione: 8 voci (scheda SCF4b + aggiunta dell'orchestratore), mi fermo dopo l'ultima o a contesto pieno.
 - Aggiunta (prima della doc): bit del driver IYAC_PROBE_BAR_OUT_OF_RESOURCES 0x0200 -> segnale «bar_fuori_risorse»;
   IYAC_LOG_SYSTEM_VOLUME 0x10 assente -> segnale. Righe dell'intestazione SOLO uguali a origin/fix/sicurezza-ac-driver.
-- Prossimo: voce 6 (SC4-6 tornei_pacchetto.py:143), poi 5, 4, aggiunta driver, 2 (TPM, la più grossa), 7.
+- Prossimo: voce 5 (SC4-5 pipe con istanza sempre in attesa, Desktop CreateFile SQOS + PID del servizio), poi 4, aggiunta driver, 2, 7.
 
 ## Fatto
 - Voce 1 W2+SC4-2+W6: torneo.c/torneo_analisi.c (P-256, sfida monouso), pipe.c, avvio.c, pcie.c; core/ac_torneo_logic.py,
   autorizza_torneo + POST /api/ac/torneo, segnale stato_torneo_diverso (una volta ogni 30 min); Desktop TORNEO sfida + collega().
 
 - Voce 3 W4: elenco.c rifiuta l'elenco più vecchio (stato «vecchio», data in HKLM ElencoData); server AC_ELENCO_ULTIMO.
+- Voce 6 SC4-6: tornei_pacchetto.desktop_installato (solo %ProgramFiles%\iYokai\iYokai.exe) + controllo in installa.ps1.
 
 ## Cose imparate
 - Le chiavi del servizio sono ECDSA P-256 (CNG): CNG non ha Ed25519 per firmare/verificare. Messaggio del torneo in P-256.
@@ -24,5 +25,6 @@
 - Fake del Desktop: PipeFinta risponde da sola a «TORNEO sfida» e stacca il messaggio firmato (`autorizzati`).
 
 ## Aperto
+- test_desktop_caccia: `troppi_caricamenti` senza err_ in it.json già sulla base (core/desktop_api.py): non mio.
 - Nessuno manda ELENCO al servizio (né Desktop né pacchetto): da decidere chi lo consegna. AC_ELENCO_ULTIMO nel .env.
 - Server: AC_TORNEO_CHIAVE nel .env e chiave pubblica in torneo.c (owner, prima della build).
