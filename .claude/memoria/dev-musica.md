@@ -1,10 +1,11 @@
 # Memoria di dev-musica
 
 ## Aggiornata
-14/12/2026 · ramo `feat/annuncio-coda` (VO4, #142, D203) · nessuna migrazione
+20/12/2026 · ramo `feat/annunci-nodo` (VO5, #142, D206) · nessuna migrazione
 
 ## In corso
-- VO4 (#142, D203) FATTO sul ramo feat/annuncio-coda: annuncio in coda dei player normali. Prossimo: smoke dall'orchestratore (`tests/test_music_annuncio142.py`), prova live `MUS-ANNUNCIO`. Aperto: l'annuncio suona solo su player del nodo locale (i nodi pubblici sono preferiti: decisione owner se preferire il locale con annunci accesi); sponsor non costruiti (tipo `TIPO_ANNUNCIO_SPONSOR` pronto).
+- VO5 (#142, D206) FATTO su feat/annunci-nodo: `annunci` acceso/spento da ogni server (tolto `voce_annunci_serve_piano`), nodo locale preferito con annunci accesi (`music_logic.scegli_nodo_player`, `node_for(chiave, preferisci_locale)`, `annunci_accesi`). Sponsor: solo regola in docstring. Prossimo: smoke, prova live `MUS-ANNUNCIO` (9). Test: `tests/test_music_annuncio_nodo206.py`.
+- VO4 (#142, D203) FATTO sul ramo feat/annuncio-coda: annuncio in coda dei player normali. Prossimo: smoke dall'orchestratore (`tests/test_music_annuncio142.py`), prova live `MUS-ANNUNCIO`. Sponsor non costruiti (tipo `TIPO_ANNUNCIO_SPONSOR` pronto).
 - Plausibili #175 (ramo fix/musica-plausibili) FATTI: voci 10, 13, 14, 15 in 4 commit + 1 test. Prossimo: smoke dall'orchestratore, prova live `MUS-PLAUS`. Non fatto: tetto karaoke per canale (resta per server). Test: `tests/test_music_plausibili175.py`, `test_music_autonomia.py`.
 - Giro MU1 (issue #171, ramo fix/musica-caccia) FATTO: voci 1-9 + tetto coda + join (non unito). Prossimo: smoke dall'orchestratore, prova live `MUS-CACCIA`. Resta nel rapporto: plausibili 10, 13, 14, 15. Test: `tests/test_music_caccia171.py`.
 - r7mus e r6mus fatti (non uniti): prove live in VERIFICA_LIVE; `/owner` pesa vicino a 7,5k: niente altri comandi owner senza controllare.

@@ -9841,7 +9841,6 @@
   "pw_nsfw_eta_v_errore": "The verification service is not responding. Try again later.",
   "pw_nsfw_eta_v_spenta": "Selfie verification is not enabled.",
   "voce_ev_nome_annunci": "track announcements",
-  "voce_annunci_serve_piano": "Only servers with a paid plan can turn off track announcements.",
   "music_annuncio_non_saltabile": "The announcement can't be skipped: it lasts a few seconds. Servers with a paid plan can skip it.",
   "music_coda_annuncio_in_onda": "📢 Announcement on air: {testo}",
   "music_coda_annuncio_prossimo": "📢 Announcement before track 1: {testo}",

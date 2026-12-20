@@ -72,7 +72,7 @@ from core import music_sources as fonti_musicali
 from core.command_groups import CogConGruppi, comando_di_gruppo, SOTTOGRUPPI
 from core.config import config
 from core.voce_radio import RadioVoce, voce_della_radio
-from core.music_annuncio import prepara_annuncio, server_puo_saltare
+from core.music_annuncio import annunci_accesi, prepara_annuncio, server_puo_saltare
 from core.database import db
 from core.i18n import lingua_interazione, lingua_risposta, t, t as testo_tradotto, testo_guild, testo_per
 from core.main_radio_logic import (
@@ -824,7 +824,9 @@ class MusicCog(CogConGruppi, commands.Cog):
         chiave = chiave_del_bot(worker_bot)
 
         # D10: il player vive sul nodo del SUO bot; la ricerca gira sullo stesso.
-        nodo = player.node if player is not None else (gestore.node_for(chiave) if gestore else None)
+        # D206: con gli annunci accesi il player nuovo nasce di preferenza sul nodo locale (se pronto).
+        con_annunci = player is None and gestore is not None and await annunci_accesi(guild_id)
+        nodo = player.node if player is not None else (gestore.node_for(chiave, con_annunci) if gestore else None)
         if nodo is None:
             await rispondi(testo_tradotto("music_nessun_nodo", await lingua_risposta(guild_id, utente_id)))
             return False

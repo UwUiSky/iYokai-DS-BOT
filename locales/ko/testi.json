@@ -9841,7 +9841,6 @@
   "pw_nsfw_eta_v_errore": "인증 서비스가 응답하지 않습니다. 나중에 다시 시도하세요.",
   "pw_nsfw_eta_v_spenta": "셀카 인증이 활성화되어 있지 않습니다.",
   "voce_ev_nome_annunci": "곡 안내 방송",
-  "voce_annunci_serve_piano": "곡 안내 방송은 유료 플랜 서버만 끌 수 있습니다.",
   "music_annuncio_non_saltabile": "안내 방송은 건너뛸 수 없습니다. 몇 초면 끝납니다. 유료 플랜 서버는 건너뛸 수 있습니다.",
   "music_coda_annuncio_in_onda": "📢 안내 방송 중: {testo}",
   "music_coda_annuncio_prossimo": "📢 1번 곡 앞 안내 방송: {testo}",

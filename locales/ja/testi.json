@@ -9841,7 +9841,6 @@
   "pw_nsfw_eta_v_errore": "確認サービスが応答しません。後でもう一度お試しください。",
   "pw_nsfw_eta_v_spenta": "自撮りによる確認は有効になっていません。",
   "voce_ev_nome_annunci": "曲のアナウンス",
-  "voce_annunci_serve_piano": "曲のアナウンスをオフにできるのは、有料プランのサーバーだけです。",
   "music_annuncio_non_saltabile": "アナウンスはスキップできません。数秒で終わります。有料プランのサーバーはスキップできます。",
   "music_coda_annuncio_in_onda": "📢 アナウンス中: {testo}",
   "music_coda_annuncio_prossimo": "📢 1曲目の前のアナウンス: {testo}",

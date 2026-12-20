@@ -6,9 +6,12 @@ segnato come annuncio (`music_queue_logic.e_annuncio`), non un brano: sta in att
 visibile in `/music coda mostra`, suona prima del brano a cui appartiene e non si può saltare (salvo piano a pagamento).
 Per tutto il resto (posizioni, conteggi, mescola, coda equa, coda salvata, cronologia) la coda lo ignora: non entra
 mai in `len`, `iter`, indici né nella cronologia. Lo stesso tipo di elemento servirà per gli annunci di sponsor
-(`TIPO_ANNUNCIO_SPONSOR`), con le stesse regole.
+(`TIPO_ANNUNCIO_SPONSOR`, non ancora in uso): sui server gratuiti sono obbligatori (nessun interruttore, non si
+saltano); solo i piani a pagamento li saltano e li spengono (D203, D206).
 Il clip è un file nella cartella locale letta da Lavalink: l'annuncio c'è solo se il player sta sul nodo locale.
-Interruttore: evento `annunci` della voce AI del server; i server gratuiti non lo spengono (D203).
+Interruttore: evento `annunci` della voce AI del server (spento di base); ogni server, anche gratuito, lo accende e lo
+spegne (D206). Da acceso non si salta sui server gratuiti; i piani a pagamento possono saltarlo.
+Con gli annunci accesi il player nuovo si collega di preferenza al nodo locale, se pronto (`music_logic.scegli_nodo_player`).
 Funzioni coperte: SPEC §9 (D203, #142)
 Dipende da: core/voce_radio.py, core/music_queue_logic.py, core/piani.py
 """
@@ -85,6 +88,17 @@ async def server_puo_saltare(guild_id: int) -> bool:
         return await piani.livello_server(guild_id, piani._bot_registrato) != piani.GRATUITO
     except Exception:  # noqa: BLE001 - nel dubbio l'annuncio non si salta
         logger.warning("Piano del server %s non letto: annuncio non saltabile.", guild_id, exc_info=True)
+        return False
+
+
+async def annunci_accesi(guild_id: int) -> bool:
+    """L'interruttore `annunci` del server (voce AI accesa e evento acceso). Nel dubbio: spento, la scelta del nodo non cambia."""
+    try:
+        from core.repositories.ai_voce_repo import ai_voce_repo
+
+        return (await ai_voce_repo.config(guild_id)).evento_acceso("annunci")
+    except Exception:  # noqa: BLE001
+        logger.info("Interruttore annunci del server %s non letto: spento.", guild_id, exc_info=True)
         return False
 
 
