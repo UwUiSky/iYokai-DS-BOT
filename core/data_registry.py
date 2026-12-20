@@ -110,6 +110,8 @@ _ANONIMIZZA_COPIE = (
 )
 
 _IDENTIFICATORE = re.compile(r"^[a-z_][a-z0-9_]*$")
+# Libreria dei testi AI fatta con la lore di un server: il tema finisce con "#<id del server>" (cogs/ai/boss.py, dungeon.py).
+_LIBRERIA_DEL_SERVER = "tema LIKE ('%#' || $1::bigint::text)"
 
 
 @dataclass(frozen=True)
@@ -1324,12 +1326,12 @@ REGISTRO: tuple[TabellaDati, ...] = (
     _t("ai_boss_rete_totali", "Totali per server del boss di rete (mai persone)", colonna_server="guild_id"),
     _t("ai_boss_rete", "Boss di rete pubblicati dall'owner", colonne_attore=("creato_da",), server="conserva",
        nota="impostazione globale del bot, non di un server"),
-    _t("ai_mostri", "Mostri scritti dall'AI da zero, riusati in ogni server con lo stesso tema", server="conserva",
-       nota="libreria comune: nessun dato di utenti o di server"),
+    _t("ai_mostri", "Mostri scritti dall'AI da zero, riusati in ogni server con lo stesso tema", filtro_server=_LIBRERIA_DEL_SERVER,
+       nota="libreria comune: resta; quella fatta con la lore di un server (tema che finisce con #<server>) va via con il server"),
     _t("ai_storie_nodi", "Stanze delle storie di dungeon della libreria comune", server="conserva",
-       nota="libreria comune: nessun dato di utenti o di server"),
-    _t("ai_storie", "Storie di dungeon scritte dall'AI da zero, riusate in ogni server con lo stesso tema", server="conserva",
-       nota="libreria comune: nessun dato di utenti o di server"),
+       nota="vanno via con la loro storia (ON DELETE CASCADE): quelle della lore di un server spariscono con ai_storie"),
+    _t("ai_storie", "Storie di dungeon scritte dall'AI da zero, riusate in ogni server con lo stesso tema", filtro_server=_LIBRERIA_DEL_SERVER,
+       nota="libreria comune: resta; quella fatta con la lore di un server (tema che finisce con #<server>) va via con il server"),
     _t("ai_dungeon_giocatori", "Classe e voto di una persona in un dungeon", colonne_utente=("user_id",),
        filtro_server="partita_id IN (SELECT id FROM ai_dungeon_partite WHERE guild_id = $1)",
        filtro_esportazione="user_id = $1", utente="cancella", esporta=True),

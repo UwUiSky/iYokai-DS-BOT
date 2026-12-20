@@ -2605,3 +2605,9 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
   e la chiave della sessione (senza AIK attivata c'è già `tpm_aik_non_legata`), così i PC senza TPM non ricevono due segnali. I valori
   di Windows usati (PCP_KEY_ATTESTATION_BLOB con magia 'SDAK', NCRYPTBUFFER_CLAIM_KEYATTESTATION_NONCE = 49) vanno confermati sul
   primo PC vero (VERIFICA_LIVE, SC-AC-SERVIZIO punto 12): il server non impone la magia, solo le misure.
+
+## D211 — Testi AI fatti con la lore di un server: vanno via con il server (#150, SCF1), 20/12/2026, scelta dell'orchestratore
+- Mostri e storie di dungeon scritti con la lore di un server stanno nella libreria `<tema>#<id del server>` (D209). Sono dati
+  di quel server: quando il server esce si cancellano con il resto (`ai_mostri`, `ai_storie`; le stanze seguono la storia).
+- La libreria comune (senza `#`) resta: è scritta da zero e non porta dati di utenti o di server.
+- L'owner può scegliere di tenerli: basta dirlo.
