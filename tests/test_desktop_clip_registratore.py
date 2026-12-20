@@ -5,6 +5,7 @@ Blocco CL1 (#108): il registratore (processi finti), la galleria locale, strumen
 gioco dal processo in primo piano (solo il nome, Windows finto). La cattura vera non gira qui: `DSK-CLIP` in VERIFICA_LIVE.
 """
 
+import inspect
 import shutil
 import subprocess
 from datetime import datetime
@@ -126,12 +127,27 @@ def test_ruota_toglie_i_vecchi_e_ferma_svuota(tmp_path):
 
 def test_ffmpeg_mancante_e_trovato(tmp_path):
     with pytest.raises(ErroreClip) as e:
-        trova_ffmpeg([tmp_path], cerca=lambda n: None)
+        trova_ffmpeg([tmp_path])
     assert e.value.codice == "ffmpeg_mancante"
     (tmp_path / "ffmpeg").mkdir()
     (tmp_path / "ffmpeg" / "ffmpeg").write_bytes(b"")
-    assert trova_ffmpeg([tmp_path], cerca=lambda n: None).endswith("ffmpeg")
-    assert trova_ffmpeg([], cerca=lambda n: "/usr/bin/" + n).startswith("/usr/bin/")
+    assert trova_ffmpeg([tmp_path]).endswith("ffmpeg")
+
+
+def test_ffmpeg_del_path_non_si_usa_mai(tmp_path, monkeypatch):
+    # SC3-8: anche se nel PATH c'è un ffmpeg, il Desktop usa solo quello accanto al programma.
+    import shutil
+
+    bin_ = tmp_path / "bin"
+    bin_.mkdir()
+    (bin_ / "ffmpeg").write_bytes(b"")
+    (bin_ / "ffmpeg").chmod(0o755)
+    monkeypatch.setenv("PATH", str(bin_))
+    assert shutil.which("ffmpeg")
+    with pytest.raises(ErroreClip) as e:
+        trova_ffmpeg([tmp_path / "programma"])
+    assert e.value.codice == "ffmpeg_mancante"
+    assert "shutil.which" not in inspect.getsource(trova_ffmpeg)
 
 
 # ---- galleria

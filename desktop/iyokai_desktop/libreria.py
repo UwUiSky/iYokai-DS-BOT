@@ -610,7 +610,7 @@ class Programma:
         return self.clip_galleria(), False
 
     def clip_strumenti(self) -> Strumenti:
-        """ffmpeg accanto al programma o nel PATH. Errore: `ffmpeg_mancante`."""
+        """ffmpeg accanto al programma (mai dal PATH). Errore: `ffmpeg_mancante`."""
         if self._clip_strumenti is None:
             percorso = None
             if tornei_elevazione.e_amministratore():  # modalità torneo: da elevati si lancia solo una copia controllata in una cartella sicura (D197)

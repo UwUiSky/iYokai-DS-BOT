@@ -26,17 +26,16 @@ NOMI_FFMPEG = ("ffmpeg.exe", "ffmpeg")
 NASCONDI_FINESTRA = 0x08000000  # CREATE_NO_WINDOW: su Windows ffmpeg non apre una finestra nera
 
 
-def trova_ffmpeg(cartelle: list[Path], cerca=shutil.which) -> str:
-    """ffmpeg accanto al programma (cartella `ffmpeg/` o la stessa), altrimenti nel PATH. Errore: `ffmpeg_mancante`."""
+def trova_ffmpeg(cartelle: list[Path]) -> str:
+    """
+    ffmpeg accanto al programma (cartella `ffmpeg/` o la stessa), mai quello del PATH: un programma elevato non lancia un
+    eseguibile messo da altri in una cartella scrivibile (SC3-8). Errore: `ffmpeg_mancante`.
+    """
     for cartella in cartelle:
         for nome in NOMI_FFMPEG:
             for candidato in (Path(cartella) / "ffmpeg" / nome, Path(cartella) / nome):
                 if candidato.is_file():
                     return str(candidato)
-    for nome in NOMI_FFMPEG:
-        trovato = cerca(nome)
-        if trovato:
-            return trovato
     raise ErroreClip("ffmpeg_mancante")
 
 
