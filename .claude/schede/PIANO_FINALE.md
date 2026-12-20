@@ -92,3 +92,8 @@ all'ultima riga di `.claude/memoria/orchestratore.md`. Le decisioni sono in `rev
 - Suite completa su main e5c16c9e in wt-suite (DB iyokai_wsuite), 4 parti in scratchpad/suite.
 - .env per il server preparato (scratchpad/env_server, mandato all'owner). Corretta la porta del voto (8425).
 - Dopo: **L5** (#180): motivi del registro di Discord it/en secondo il server (D176), circa 190 punti.
+
+## Giro 8 (20/12)
+- **L5** (#180) unito 34babcc8, issue chiusa (verifica-live).
+- **VO5** (#142, D206, dev-musica, wt-vo5, DB iyokai_wvo5): interruttore annunci per tutti, nodo locale preferito.
+- Suite completa: parti aa, ab, ac fatte e corrette; ad in corso. Poi pagina di prontezza per l'owner.
