@@ -168,16 +168,6 @@ AMMESSE: dict[str, list[str]] = {
         "tutti, crea_invito, ruolo"
     ],
     "cogs/voice_temp/voice_temp.py": [
-        "Ammesso dal proprietario del vocale",
-        "Escluso dal proprietario del canale",
-        "Escluso dal proprietario del vocale",
-        "Espulso dal proprietario del canale",
-        "Ha preso la stanza di scorta",
-        "Invitato dal proprietario del vocale",
-        "Non è più il proprietario del vocale",
-        "Nuovo proprietario del vocale temporaneo",
-        "Vocale rinominato da {user}",
-        "Vocale temporaneo per {owner}"
     ],
     "core/log_forum_service.py": [
         "il forum vuole un tag ma non ne ha"
