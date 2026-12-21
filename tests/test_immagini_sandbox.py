@@ -322,7 +322,7 @@ def test_unita_di_sistema_non_da_al_servizio_il_gruppo_del_bot():
     # dentro il PNG ricodificato. E' il bot a entrare nel gruppo della sandbox, non il contrario.
     from pathlib import Path
 
-    unita = (Path(sb.__file__).resolve().parent.parent / "deploy/systemd/iyokai-sandbox.service").read_text()
+    unita = (Path(sb.__file__).resolve().parents[2] / "deploy/systemd/iyokai-sandbox.service").read_text()
     righe = [r.strip() for r in unita.splitlines() if r.strip() and not r.lstrip().startswith("#")]
     assert not any(r.startswith("SupplementaryGroups") for r in righe)
     assert any(r.startswith("InaccessiblePaths=") and ".env" in r for r in righe)

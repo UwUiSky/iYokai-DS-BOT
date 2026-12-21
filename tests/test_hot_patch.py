@@ -70,6 +70,38 @@ def test_modulo_e_percorso_si_convertono():
             hp.modulo_a_percorso(cattivo)
 
 
+def test_i_moduli_di_core_si_trovano_nella_loro_cartella_d_ordine():
+    """core/base/i18n.py si importa come `core.i18n` (core/LEGGIMI.md): il modulo indicato porta al file vero."""
+    assert hp.modulo_a_percorso("core.i18n") == "core/base/i18n.py"
+    assert hp.percorso_a_modulo("core/base/i18n.py") == "core.i18n"
+    assert hp.percorso_a_modulo("core/repositories/hot_patch_log_repo.py") == "core.repositories.hot_patch_log_repo"
+    with pytest.raises(hp.PatchRifiutata, match="non c'è"):
+        hp.modulo_a_percorso("core.modulo_che_non_esiste")
+
+
+@pytest.mark.parametrize("percorso", ["core/hot_patch.py", "core/altra/hot_patch.py", "core/base/hot_patch.py"])
+def test_hot_patch_non_si_aggiorna_da_nessun_percorso(percorso):
+    """Un `core/hot_patch.py` in un'altra cartella sarebbe di nuovo `core.hot_patch` e prenderebbe il posto del vero."""
+    with pytest.raises(hp.PatchRifiutata, match="non si aggiorna"):
+        hp.valida_percorso(percorso)
+
+
+def test_un_modulo_di_core_non_si_doppia_in_un_altra_cartella():
+    """Due `i18n.py` in core sarebbero lo stesso `core.i18n`: vince quello sbagliato al riavvio."""
+    for doppio in ("core/i18n.py", "core/moderazione/i18n.py"):
+        with pytest.raises(hp.PatchRifiutata, match="core/base/i18n.py"):
+            hp.valida_percorso(doppio)
+
+
+def test_un_modulo_nuovo_di_core_va_in_una_cartella(tmp_path):
+    (tmp_path / "core" / "base").mkdir(parents=True)
+    (tmp_path / "core" / "base" / "c.py").write_text("C = 1\n")
+    assert hp.valida_percorso("core/nuova/x.py", tmp_path) == "core/nuova/x.py"
+    assert hp.valida_percorso("core/base/c.py", tmp_path) == "core/base/c.py"
+    with pytest.raises(hp.PatchRifiutata):
+        hp.valida_percorso("core/altra/c.py", tmp_path)
+
+
 def test_zip_valido_e_zip_pericolosi():
     ok = hp.pacchetto_da_zip(_zip({"cogs/utility/x.py": b"x = 1\n", "core/y.py": b"y = 2\n"}))
     assert set(ok) == {"cogs/utility/x.py", "core/y.py"}

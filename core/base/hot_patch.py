@@ -40,8 +40,8 @@ RADICE = Path(__file__).resolve().parent.parent.parent
 # Cog caricati dai client separati (core/nsfw_bot.py, core/user_app_bot.py): si aggiornano solo con il riavvio.
 COG_DI_ALTRI_CLIENT = ("cogs/nsfw/", "cogs/user_app/")
 CARTELLE_AMMESSE = ("cogs", "core")
-# Il file che fa l'aggiornamento non si aggiorna da solo.
-FILE_VIETATI = frozenset({"core/hot_patch.py"})
+# Il modulo che fa l'aggiornamento non si aggiorna da solo (per nome: vale in qualunque cartella di core).
+MODULI_VIETATI = frozenset({"core.hot_patch"})
 MAX_BYTE_FILE = 512 * 1024
 MAX_FILE = 30
 MAX_BYTE_ZIP_DECOMPRESSO = 4 * 1024 * 1024
@@ -57,7 +57,27 @@ class PatchRifiutata(ValueError):
 # ----------------------------------------------------------------------
 # Percorsi
 # ----------------------------------------------------------------------
-def valida_percorso(percorso: str) -> str:
+def _cartella_d_ordine(parti: list[str], radice: Path) -> bool:
+    """`core/<cartella>/<nome>` con la cartella senza `__init__.py`: il modulo è `core.<nome>` (core/LEGGIMI.md)."""
+    return len(parti) == 3 and parti[0] == "core" and not (radice / "core" / parti[1] / "__init__.py").exists()
+
+
+def _nome_modulo(pulito: str, radice: Path) -> str:
+    parti = pulito[:-3].split("/")
+    return f"core.{parti[2]}" if _cartella_d_ordine(parti, radice) else ".".join(parti)
+
+
+def _posizioni_in_core(nome: str, radice: Path) -> list[str]:
+    """Dove sta già il modulo `core.<nome>`: in core/ o in una sua cartella d'ordine."""
+    trovati = [radice / "core" / f"{nome}.py", *sorted((radice / "core").glob(f"*/{nome}.py"))]
+    return [
+        p.relative_to(radice).as_posix()
+        for p in trovati
+        if p.is_file() and (p.parent.name == "core" or not (p.parent / "__init__.py").exists())
+    ]
+
+
+def valida_percorso(percorso: str, radice: Path = RADICE) -> str:
     """Il percorso normalizzato (con `/`) se è un `.py` dentro `cogs/` o `core/`; altrimenti `PatchRifiutata`."""
     pulito = percorso.replace("\\", "/").strip()
     parti = pulito.split("/")
@@ -73,18 +93,32 @@ def valida_percorso(percorso: str) -> str:
     # fullmatch: con `match` e `$` un «\n» in coda al nome passerebbe.
     if not all(_SEGMENTO.fullmatch(p[:-3] if i == len(parti) - 1 else p) for i, p in enumerate(parti)):
         raise PatchRifiutata(f"Percorso non ammesso: `{pulito[:80]}` (nomi non validi).")
-    if pulito in FILE_VIETATI:
+    modulo = _nome_modulo(pulito, radice)
+    if modulo in MODULI_VIETATI:
         raise PatchRifiutata(f"`{pulito}` non si aggiorna a caldo.")
+    # Un nome di modulo vale una volta sola in core: una copia in un'altra cartella prenderebbe il posto del vero.
+    if modulo.count(".") == 1 and modulo.startswith("core."):
+        gia = _posizioni_in_core(modulo[5:], radice)
+        if gia and pulito not in gia:
+            raise PatchRifiutata(f"`{modulo}` sta già in `{gia[0]}`: aggiorna quel file.")
     return pulito
 
 
-def modulo_a_percorso(modulo: str) -> str:
-    """`cogs.utility.ping` diventa `cogs/utility/ping.py`."""
-    return valida_percorso(modulo.strip().replace(".", "/") + ".py")
+def modulo_a_percorso(modulo: str, radice: Path = RADICE) -> str:
+    """`cogs.utility.ping` diventa `cogs/utility/ping.py`; `core.i18n` il file vero, `core/base/i18n.py`."""
+    parti = modulo.strip().split(".")
+    if len(parti) == 2 and parti[0] == "core" and _SEGMENTO.fullmatch(parti[1]):
+        gia = _posizioni_in_core(parti[1], radice)
+        if not gia:
+            raise PatchRifiutata(
+                f"`{modulo.strip()}` non c'è in core: per un modulo nuovo allega uno .zip con `core/<cartella>/<nome>.py`."
+            )
+        return valida_percorso(gia[0], radice)
+    return valida_percorso(modulo.strip().replace(".", "/") + ".py", radice)
 
 
-def percorso_a_modulo(percorso: str) -> str:
-    return valida_percorso(percorso)[:-3].replace("/", ".")
+def percorso_a_modulo(percorso: str, radice: Path = RADICE) -> str:
+    return _nome_modulo(valida_percorso(percorso, radice), radice)
 
 
 # ----------------------------------------------------------------------
@@ -117,14 +151,14 @@ def pacchetto_da_zip(dati: bytes) -> dict[str, bytes]:
     return pacchetto
 
 
-def controlla_pacchetto(pacchetto: dict[str, bytes]) -> None:
+def controlla_pacchetto(pacchetto: dict[str, bytes], radice: Path = RADICE) -> None:
     """Percorsi ammessi, dimensioni nei limiti, e il codice compila. Non scrive niente."""
     if not pacchetto:
         raise PatchRifiutata("Non c'è nessun file da aggiornare.")
     if len(pacchetto) > MAX_FILE:
         raise PatchRifiutata(f"Troppi file: il massimo è {MAX_FILE}.")
     for percorso, dati in pacchetto.items():
-        valida_percorso(percorso)
+        valida_percorso(percorso, radice)
         if len(dati) > MAX_BYTE_FILE:
             raise PatchRifiutata(f"`{percorso}` è troppo grande (massimo {MAX_BYTE_FILE // 1024} KiB).")
         try:
@@ -252,7 +286,7 @@ async def _applica(
 
     elenco = sorted(pacchetto)
     try:
-        controlla_pacchetto(pacchetto)
+        controlla_pacchetto(pacchetto, radice)
     except PatchRifiutata as exc:
         await registro.registra(applicato_da, sorgente, commit, elenco, "rifiutato", False, str(exc))
         return EsitoPatch("rifiutato", elenco, nota=str(exc))
@@ -260,7 +294,7 @@ async def _applica(
     cartella = cartella_copie or radice / "data" / "hot_patch" / datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     copie = scrivi_con_copia(pacchetto, radice, cartella)
     tutti = sorted(
-        percorso_a_modulo(p) for p in pacchetto if p.startswith("cogs/") and not p.startswith(COG_DI_ALTRI_CLIENT)
+        percorso_a_modulo(p, radice) for p in pacchetto if p.startswith("cogs/") and not p.startswith(COG_DI_ALTRI_CLIENT)
     )
     # Un file di `cogs/` senza `setup` (viste, logica) non è un cog: caricarlo farebbe fallire tutto l'aggiornamento.
     appoggio = [m for m in tutti if m not in bot.extensions and not e_estensione(pacchetto[m.replace(".", "/") + ".py"])]

@@ -95,7 +95,7 @@ async def test_ogni_finestra_ha_al_massimo_5_campi_con_limite_di_lunghezza(sezio
 
 
 def test_i_testi_usati_dal_pannello_ci_sono_in_tutte_e_due_le_lingue():
-    codice = (Path(P.__file__).read_text() + (Path(P.__file__).parent.parent / "cogs/automod/regole.py").read_text())
+    codice = (Path(P.__file__).read_text() + (Path(P.__file__).parents[2] / "cogs/automod/regole.py").read_text())
     chiavi = set(re.findall(r'tx\("([a-z_]+)"', codice)) | set(re.findall(r'"amregole_([a-z_]+)"', codice))
     chiavi |= {f"cat_{c}" for c in L.CATEGORIE} | {f"cosa_{c}" for c in P.COSA_MODIFICARE}
     chiavi |= {f"az_{a}" for a in (*L.AZIONI_UTENTE_MENU, *L.AZIONI_CANALE_STAFF_MENU)}
@@ -103,7 +103,7 @@ def test_i_testi_usati_dal_pannello_ci_sono_in_tutte_e_due_le_lingue():
     chiavi |= {"ph_categoria", "ph_regola", "ph_cosa", "ph_azioni_utente", "ph_azioni_canale", "ph_canali", "ph_ruoli", "ph_utenti",
                "btn_nuova", "btn_indietro", "btn_salva", "btn_elimina", "btn_elimina_si", "btn_prova", "btn_acceso", "btn_spento"}
     for lingua in ("it", "en-US"):
-        catalogo = json.loads((Path(P.__file__).parent.parent / f"locales/{lingua}/testi.json").read_text())
+        catalogo = json.loads((Path(P.__file__).parents[2] / f"locales/{lingua}/testi.json").read_text())
         mancano = [k for k in chiavi if f"amregole_{k}" not in catalogo]
         assert not mancano, (lingua, mancano)
         for k in chiavi:

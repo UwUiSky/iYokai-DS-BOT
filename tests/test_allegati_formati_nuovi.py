@@ -16,6 +16,7 @@ from core import immagini_quarantena as q
 from core import immagini_sandbox as sb
 from core.immagini_byte_logic import PULITA, controlla_byte, riconosci_tipo
 from tests.support import immagini_finte as f
+from tests.support.moduli_core import moduli_core
 from tests.test_immagini_pipeline import ambiente  # noqa: F401 - fixture: DB vero, quarantena in cartella di prova
 
 GUILD = 777000860
@@ -150,5 +151,5 @@ def test_il_bot_non_importa_pillow_heif_fuori_dal_worker():
     import pathlib
 
     radice = pathlib.Path(__file__).resolve().parent.parent
-    dentro = [p for p in list(radice.glob("core/*.py")) + list(radice.glob("cogs/**/*.py")) if "pillow_heif" in p.read_text()]
+    dentro = [p for p in moduli_core() + list(radice.glob("cogs/**/*.py")) if "pillow_heif" in p.read_text()]
     assert [p.name for p in dentro] == ["immagini_worker.py"]

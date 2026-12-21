@@ -134,7 +134,7 @@ def test_nessuna_chiamata_per_creare_cedere_o_cancellare_server():
         r"|\b(guild|server|nuovo_server)\.delete\(\)|owner=\w+\.me|MAX_CREATOR_GUILDS"
     )
     file = [
-        *RADICE.glob("core/backup_*.py"),
+        *RADICE.glob("core/backup/backup_*.py"),
         *RADICE.glob("cogs/utility/backup*.py"),
     ]
     trovati = [
