@@ -1,7 +1,7 @@
 """
 tests/test_twitch_watcher_f1.py
 ===================================
-Issue #67, voci 11.2, 11.3, 11.4, 11.6 per core/twitch_watcher.py:
+Issue #67, voci 11.2, 11.3, 11.4, 11.6 per core/alert/twitch_watcher.py:
 parametro `first`, blocchi da 100 senza doppioni, token svuotato su
 401, modulo spento, modello di messaggio personalizzato.
 """

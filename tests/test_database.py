@@ -4,7 +4,7 @@ tests/test_database.py
 A differenza degli altri test, qui NON usiamo la fixture clean_db
 (che duplica manualmente le CREATE TABLE base per evitare di aprire
 un secondo pool globale) — usiamo direttamente la classe Database
-vera di core/database.py, connect()/run_migrations()/close() incluso.
+vera di core/base/database.py, connect()/run_migrations()/close() incluso.
 
 Serve a intercettare esattamente il tipo di errore che una copia
 manuale delle query non intercetterebbe mai: un errore di sintassi

@@ -366,6 +366,6 @@ async def test_e_link_pericoloso_e_i_punti_di_pubblicazione_usano_il_punto_unico
     for percorso in (
         "cogs/utility/custom_commands.py", "cogs/utility/autoresponder.py", "cogs/utility/embed_builder.py",
         "cogs/utility/embed_avanzati.py", "cogs/utility/feed_alerts.py", "cogs/utility/alert_piattaforme.py",
-        "core/greetings_uscite_logic.py", "core/web_editor.py", "core/web_servizi_logic.py", "core/feed_watcher.py",
+        "core/utilita/greetings_uscite_logic.py", "core/web/web_editor.py", "core/web/web_servizi_logic.py", "core/alert/feed_watcher.py",
     ):
         assert "core.controllo_link import" in (radice / percorso).read_text(encoding="utf-8"), percorso

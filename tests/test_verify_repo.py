@@ -135,7 +135,7 @@ async def test_whitelist_e_blacklist_sono_indipendenti(repo):
     await repo.add_whitelist(100, 1)
     await repo.add_blacklist(100, 1)
     # Entrambe possono essere vere insieme a livello di dati — è la
-    # LOGICA (decide_verify_outcome, core/verify_logic.py) a decidere
+    # LOGICA (decide_verify_outcome, core/verifica/verify_logic.py) a decidere
     # che la blacklist vince, non un vincolo del database.
     assert await repo.is_whitelisted(100, 1) is True
     assert await repo.is_blacklisted(100, 1) is True

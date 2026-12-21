@@ -2,7 +2,7 @@
 tests/test_webhook_rate_tracker.py
 ======================================
 SEC-14/BUG-33: finestra mobile in memoria per limitare le richieste
-che core/custom_webhook_server.py accetta. Si contano solo le
+che core/web/custom_webhook_server.py accetta. Si contano solo le
 richieste accettate: un traffico costante sopra soglia viene
 rallentato, non bloccato per sempre, e la coda resta limitata.
 """

@@ -2,7 +2,7 @@
 tests/test_percorsi_segnaposto.py
 =================================
 Il segnaposto `{cmd:percorso}` nei testi diventa il percorso nella lingua di chi legge, o la menzione cliccabile
-se l'ID è noto (D1, #77). Prova la funzione `t()` e il modulo `core/percorsi_comandi.py`.
+se l'ID è noto (D1, #77). Prova la funzione `t()` e il modulo `core/comandi/percorsi_comandi.py`.
 """
 
 import pytest

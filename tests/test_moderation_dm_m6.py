@@ -1,7 +1,7 @@
 """
 tests/test_moderation_dm_m6.py
 ==============================
-M6 (#115): un solo punto per il DM delle sanzioni (core/moderation_dm.py). Moderatore nascosto (MOD-050) e testo
+M6 (#115): un solo punto per il DM delle sanzioni (core/moderazione/moderation_dm.py). Moderatore nascosto (MOD-050) e testo
 del server per azione con segnaposto (MOD-059); log e casi tengono il nome. Database vero.
 """
 

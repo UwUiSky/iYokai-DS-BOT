@@ -354,7 +354,7 @@ def test_il_testo_dell_avviso_dice_solo_il_numero():
     from core import verify_vpn_staff
 
     assert not hasattr(verify_vpn_staff, "RIGHE_STORICO") and not hasattr(verify_vpn_staff, "SETTING_NOME")
-    assert "verify_condividi_nome" not in open("core/config_impostazioni.py", encoding="utf-8").read()
+    assert "verify_condividi_nome" not in open("core/base/config_impostazioni.py", encoding="utf-8").read()
     assert "verify_vpn_storico_riga" not in json.load(open("locales/it/testi.json", encoding="utf-8"))
 
 

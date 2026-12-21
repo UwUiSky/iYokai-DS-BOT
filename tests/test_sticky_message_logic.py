@@ -1,7 +1,7 @@
 """
 tests/test_sticky_message_logic.py
 ======================================
-Test di core/sticky_message_logic.py — logica pura.
+Test di core/utilita/sticky_message_logic.py — logica pura.
 """
 
 from datetime import datetime, timedelta, timezone

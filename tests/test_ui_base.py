@@ -1,7 +1,7 @@
 """
 tests/test_ui_base.py
 =========================
-Test di core/ui_base.py (SEC-10): BaseView/BaseModal rifiutano
+Test di core/base/ui_base.py (SEC-10): BaseView/BaseModal rifiutano
 utenti/server in blacklist e registrano gli errori invece di farli
 sparire in silenzio (LC-4).
 """

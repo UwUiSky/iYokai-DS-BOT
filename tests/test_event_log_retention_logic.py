@@ -1,7 +1,7 @@
 """
 tests/test_event_log_retention_logic.py
 ===========================================
-Test di core/event_log_retention_logic.py — logica pura.
+Test di core/log/event_log_retention_logic.py — logica pura.
 """
 
 from core.event_log_retention_logic import (

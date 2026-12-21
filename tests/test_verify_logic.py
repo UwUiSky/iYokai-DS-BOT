@@ -1,7 +1,7 @@
 """
 tests/test_verify_logic.py
 =============================
-Test di core/verify_logic.py — logica pura, nessuna dipendenza da
+Test di core/verifica/verify_logic.py — logica pura, nessuna dipendenza da
 Discord. L'ordine di priorità blacklist > whitelist > controlli è il
 punto più delicato, coperto esplicitamente.
 """

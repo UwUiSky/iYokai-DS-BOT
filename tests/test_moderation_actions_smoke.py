@@ -4,7 +4,7 @@ tests/test_moderation_actions_smoke.py
 "Smoke test": verifica che il cog si carichi davvero dentro un
 discord.ext.commands.Bot reale, senza però connettersi al gateway
 Discord (bot.load_extension() non richiede login — chiama solo
-setup(bot) del modulo, esattamente come farebbe core/cog_manager.py
+setup(bot) del modulo, esattamente come farebbe core/base/cog_manager.py
 in produzione).
 
 Cosa verifica per davvero:
@@ -22,7 +22,7 @@ rispondano correttamente a un'interazione reale.
 
 Usa il registry e lo scheduler GLOBALI (non istanze isolate) perché
 è esattamente il percorso che main.py segue in produzione tramite
-core/cog_manager.py — è quello il comportamento da verificare.
+core/base/cog_manager.py — è quello il comportamento da verificare.
 Per questo questo file contiene UN SOLO test: registry.register()
 solleva un errore se lo stesso nome modulo viene registrato due
 volte, quindi setup() per questo cog deve girare una volta sola

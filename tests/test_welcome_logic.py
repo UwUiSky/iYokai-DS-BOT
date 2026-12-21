@@ -1,7 +1,7 @@
 """
 tests/test_welcome_logic.py
 ==============================
-Test di core/welcome_logic.py — logica pura, tutte le combinazioni
+Test di core/utilita/welcome_logic.py — logica pura, tutte le combinazioni
 delle due condizioni in ingresso (4 casi totali, esaustivi).
 """
 

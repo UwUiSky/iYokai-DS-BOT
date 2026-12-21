@@ -233,7 +233,7 @@ async def test_ha_livello_gratuito_per_tutti_e_premium_dal_sistema_premium(clean
     from core import database as database_module
 
     monkeypatch.setattr(database_module.db, "_pool", clean_db)
-    """Gratuito: passa chiunque. Premium: passa il server con premium attivo (core/premium.py), non solo l'owner."""
+    """Gratuito: passa chiunque. Premium: passa il server con premium attivo (core/abbonamenti/premium.py), non solo l'owner."""
     from unittest.mock import MagicMock
 
     from core import premium

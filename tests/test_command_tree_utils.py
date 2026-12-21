@@ -1,7 +1,7 @@
 """
 tests/test_command_tree_utils.py
 ====================================
-Test di core/command_tree_utils.py — con app_commands.Command/Group
+Test di core/comandi/command_tree_utils.py — con app_commands.Command/Group
 VERI (non finti), dato che è proprio il comportamento di
 app_commands.Group ad essere sotto test (isinstance, .commands).
 """

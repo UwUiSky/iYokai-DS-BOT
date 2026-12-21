@@ -2,7 +2,7 @@
 tests/test_verify_config_cache_133.py
 =====================================
 Issue #133, verifica: la configurazione è in una cache con tetto
-(core/bounded_cache.py). La seconda lettura non va al database; ogni
+(core/base/bounded_cache.py). La seconda lettura non va al database; ogni
 scrittura la aggiorna; la cache non cresce oltre il tetto.
 """
 

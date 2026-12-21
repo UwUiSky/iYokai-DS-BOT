@@ -1,7 +1,7 @@
 """
 tests/test_music_fleet_logic.py
 ===================================
-Test di core/music_fleet_logic.py — logica pura.
+Test di core/musica/music_fleet_logic.py — logica pura.
 """
 
 from core.music_fleet_logic import find_free_worker

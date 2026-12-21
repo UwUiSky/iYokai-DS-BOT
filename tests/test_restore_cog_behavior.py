@@ -315,7 +315,7 @@ async def test_restore_users_senza_token_manda_dm_di_autorizzazione(database, mo
     monkeypatch.setattr(restore_module, "db", database)
     # SEC-3: costruire il link di autorizzazione richiede una chiave
     # di firma (derivata da OAUTH_ENCRYPTION_KEY, vedi
-    # core/restore_oauth_logic.py) — senza, restore_users conta
+    # core/backup/restore_oauth_logic.py) — senza, restore_users conta
     # comunque il DM come fallito invece di sollevare un'eccezione.
     # Config è un dataclass frozen: si sostituisce il singolo campo
     # con dataclasses.replace, poi si monkeypatcha tutto l'oggetto.

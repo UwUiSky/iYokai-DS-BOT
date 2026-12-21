@@ -44,7 +44,7 @@ def test_nomi_unici():
 async def test_ogni_tabella_dello_schema_e_dichiarata(clean_db):
     schema = await _schema(clean_db)
     mancanti = sorted(set(schema) - reg.TABELLE_ESCLUSE - reg.nomi_dichiarati())
-    assert mancanti == [], f"Tabelle senza voce in core/data_registry.py: {mancanti}"
+    assert mancanti == [], f"Tabelle senza voce in core/base/data_registry.py: {mancanti}"
 
 
 @pytest.mark.asyncio

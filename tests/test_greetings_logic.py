@@ -1,7 +1,7 @@
 """
 tests/test_greetings_logic.py
 ================================
-Test di core/greetings_logic.py — logica pura, nessuna dipendenza da
+Test di core/utilita/greetings_logic.py — logica pura, nessuna dipendenza da
 Discord.
 """
 

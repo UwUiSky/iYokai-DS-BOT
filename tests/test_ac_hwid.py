@@ -43,7 +43,7 @@ def test_impronte_solo_hmac_e_senza_valori_di_fabbrica():
 
 
 def _tutto(prima, ora, tipo="firmware_cpu", stessa=None, **tracce):
-    """Segnali di D205 e di D205-bis insieme, come li mette `core/ac_hwid.py`."""
+    """Segnali di D205 e di D205-bis insieme, come li mette `core/anticheat/ac_hwid.py`."""
     return sorted(set(L.confronta(prima, ora, tipo)) | set(L.coincidenze(L.punti(prima, ora, stessa, tipo, tracce))))
 
 

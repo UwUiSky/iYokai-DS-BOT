@@ -1,7 +1,7 @@
 """
 tests/test_secondo_fattore.py
 =============================
-Blocco A, voce 12: eval, shell, cog load e aggiornamento a caldo vogliono un codice TOTP (core/secondo_fattore.py).
+Blocco A, voce 12: eval, shell, cog load e aggiornamento a caldo vogliono un codice TOTP (core/base/secondo_fattore.py).
 Senza segreto si rifiutano (solo da console); un codice vale una volta sola.
 """
 

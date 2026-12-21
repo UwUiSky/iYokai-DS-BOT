@@ -323,7 +323,7 @@ def test_autocomplete_protetto_conserva_la_firma():
     assert list(inspect.signature(avvolta).parameters) == ["interaction", "current"]
 
 
-# ---- contatore errori in core/premium.py ----
+# ---- contatore errori in core/abbonamenti/premium.py ----
 
 async def test_il_contatore_errori_non_cresce_sul_rifiuto_e_cresce_sugli_altri(finto_db):
     from core.bot_stats import error_counter

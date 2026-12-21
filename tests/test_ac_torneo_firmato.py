@@ -129,7 +129,7 @@ async def test_un_rapporto_che_dice_torneo_chiuso_a_torneo_in_corso_e_un_segnale
 
 
 def test_la_rotta_e_i_testi_ci_sono_in_tutte_le_lingue():
-    api = (RADICE / "core" / "iyokai_ac_api.py").read_text(encoding="utf-8")
+    api = (RADICE / "core" / "anticheat" / "iyokai_ac_api.py").read_text(encoding="utf-8")
     assert 'app.router.add_post("/api/ac/torneo", protetta(autorizza_torneo))' in api
     chiavi = [f"ac_staff_segnale_{s}" for s in C.SEGNALI] + ["ac_autorizzazione_non_valida", "ac_torneo_chiave_mancante",
                                                              "ac_torneo_in_corso"]

@@ -17,8 +17,8 @@ from core import web_panel_logic as logica
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Chi può nominare l'intestazione: la funzione unica, chi le passa il valore, chi cerca solo se c'è e il segnale VPN.
 PERMESSI = {
-    "core/web_panel_logic.py", "core/web_panel_server.py", "core/custom_webhook_server.py",
-    "core/verify_vpn_logic.py", "core/alt_detection_logic.py", "core/config.py",  # config: solo un commento
+    "core/pannello/web_panel_logic.py", "core/pannello/web_panel_server.py", "core/web/custom_webhook_server.py",
+    "core/verifica/verify_vpn_logic.py", "core/sicurezza/alt_detection_logic.py", "core/base/config.py",  # config: solo un commento
 }
 
 

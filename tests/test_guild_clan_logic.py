@@ -1,7 +1,7 @@
 """
 tests/test_guild_clan_logic.py
 ==================================
-Test di core/guild_clan_logic.py — logica pura.
+Test di core/economia/guild_clan_logic.py — logica pura.
 """
 
 import pytest

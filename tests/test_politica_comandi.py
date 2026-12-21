@@ -1,7 +1,7 @@
 """
 tests/test_politica_comandi.py
 ==============================
-CFG-008, CFG-009, CFG-010, CFG-018 (#122): politica dei comandi di un server (`core/command_policy.py`,
+CFG-008, CFG-009, CFG-010, CFG-018 (#122): politica dei comandi di un server (`core/comandi/command_policy.py`,
 `/admin-bot politica`, controllo in `BlacklistAwareCommandTree`).
 """
 

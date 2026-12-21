@@ -2,7 +2,7 @@
 tests/test_risposte_server.py
 =============================
 CFG-013, CFG-014, CFG-033 (#122): risposte sempre effimere, cancellazione automatica e colori degli embed
-scelti dal server (`core/risposte_server.py`).
+scelti dal server (`core/base/risposte_server.py`).
 """
 
 import asyncio

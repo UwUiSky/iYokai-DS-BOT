@@ -60,7 +60,7 @@ def ambiente(monkeypatch):
     monkeypatch.setattr(cog_mod, "try_dm", dm)
     import cogs.moderation._shared as condiviso
 
-    monkeypatch.setattr(condiviso, "try_dm", dm)  # il DM parte dal motore unico delle azioni (core/automod_azioni.py)
+    monkeypatch.setattr(condiviso, "try_dm", dm)  # il DM parte dal motore unico delle azioni (core/automod/automod_azioni.py)
     monkeypatch.setattr(cog_mod, "post_to_mod_log", modlog)
     monkeypatch.setattr(cog_mod.libreria_immagini, "segnala", segnala)
     monkeypatch.setattr(cog_mod, "lingua_risposta", AsyncMock(return_value="it"))
@@ -253,7 +253,7 @@ async def test_le_azioni_passano_dal_motore_unico_e_la_regola_di_sistema_le_gove
 
 @pytest.mark.asyncio
 async def test_malevola_con_difesa_account_rubato_non_logga_ogni_immagine(ambiente, monkeypatch):
-    # D67: un solo avviso riassuntivo per persona (lo scrive core/account_rubato.py), niente log per ogni immagine.
+    # D67: un solo avviso riassuntivo per persona (lo scrive core/sicurezza/account_rubato.py), niente log per ogni immagine.
     monkeypatch.setattr(cog_mod.account_rubato_opzioni, "attivo", AsyncMock(return_value=True))
     controlla = AsyncMock(return_value=True)
     monkeypatch.setattr(cog_mod.account_rubato, "controlla_messaggio", controlla)

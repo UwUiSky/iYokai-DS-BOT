@@ -1,7 +1,7 @@
 """
 tests/test_image_thumbnail.py
 ================================
-Test di core/image_thumbnail.py con immagini VERE, generate da
+Test di core/immagini/image_thumbnail.py con immagini VERE, generate da
 Pillow stesso al volo — nessun mock dell'elaborazione immagine,
 questi test verificano che l'output sia realmente un'immagine WebP
 valida e ridimensionata, non solo che la funzione non sollevi.

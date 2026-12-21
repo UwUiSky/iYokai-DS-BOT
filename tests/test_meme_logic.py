@@ -1,7 +1,7 @@
 """
 tests/test_meme_logic.py
 ============================
-Test di core/meme_logic.py — immagini VERE generate in memoria.
+Test di core/giochi/meme_logic.py — immagini VERE generate in memoria.
 """
 
 import io

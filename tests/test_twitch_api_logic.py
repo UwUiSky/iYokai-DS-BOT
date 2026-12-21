@@ -1,7 +1,7 @@
 """
 tests/test_twitch_api_logic.py
 ==================================
-Test di core/twitch_api_logic.py — logica pura.
+Test di core/alert/twitch_api_logic.py — logica pura.
 """
 
 from core.twitch_api_logic import (

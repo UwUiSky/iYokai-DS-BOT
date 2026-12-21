@@ -2,7 +2,7 @@
 tests/support/percorsi.py
 =========================
 Aiuto per i test dei gruppi F7: l'elenco dei percorsi ("sottogruppo comando")
-dei comandi registrati in un gruppo condiviso di core/command_groups.py.
+dei comandi registrati in un gruppo condiviso di core/comandi/command_groups.py.
 """
 
 from __future__ import annotations

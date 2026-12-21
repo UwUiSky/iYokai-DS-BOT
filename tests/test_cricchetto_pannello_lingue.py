@@ -23,6 +23,7 @@ import re
 import pytest
 
 from core.i18n import LINGUE, carica_catalogo
+from tests.support.moduli_core import moduli_core
 
 RADICE = pathlib.Path(__file__).resolve().parent.parent
 TEMPLATE = RADICE / "pannello_web" / "templates"
@@ -116,7 +117,7 @@ def test_la_versione_inglese_dei_documenti_non_ha_frasi_italiane():
 # ----------------------------------------------------------------------------------------------------------------------
 def _sorgenti_del_pannello() -> str:
     pezzi = [p.read_text(encoding="utf-8") for p in _template()]
-    for p in sorted((RADICE / "core").glob("*.py")) + sorted((RADICE / "cogs").rglob("*.py")):
+    for p in moduli_core() + sorted((RADICE / "cogs").rglob("*.py")):
         pezzi.append(p.read_text(encoding="utf-8", errors="ignore"))
     pezzi += [p.read_text(encoding="utf-8") for p in sorted((RADICE / "pannello_web" / "static").glob("*.js"))]
     return "\n".join(pezzi)
@@ -189,7 +190,7 @@ def test_nessun_percorso_di_comando_scritto_a_mano_nelle_chiavi_pw():
 def test_le_pagine_d_errore_ricevono_chiavi_che_esistono():
     catalogo = _catalogo()["it"]
     sbagliate = []
-    for percorso in sorted((RADICE / "core").glob("web_panel_*.py")):
+    for percorso in sorted((RADICE / "core").rglob("web_panel_*.py")):
         albero = ast.parse(percorso.read_text(encoding="utf-8"))
         for nodo in ast.walk(albero):
             if not (isinstance(nodo, ast.Call) and isinstance(nodo.func, ast.Name) and nodo.func.id in ("_errore", "errore")):
@@ -225,7 +226,7 @@ def test_un_dato_di_pagina_non_puo_chiamarsi_come_una_funzione_dei_testi():
     from core import web_panel_lingua
 
     assert {"t", "th", "lingua_pagina", "lingue_sito"} <= web_panel_lingua.NOMI_RISERVATI
-    sorgente = (RADICE / "core" / "web_panel_server.py").read_text(encoding="utf-8")
+    sorgente = (RADICE / "core" / "pannello" / "web_panel_server.py").read_text(encoding="utf-8")
     assert "NOMI_RISERVATI" in sorgente  # `_pagina` rifiuta i dati con questi nomi
 
 

@@ -2,7 +2,7 @@
 tests/test_feed_watcher_f1.py
 =================================
 Issue #67, voci 11.4 (modulo spento) e 11.5 (elemento visto sparito dal
-feed) per core/feed_watcher.py. Server aiohttp vero in locale.
+feed) per core/alert/feed_watcher.py. Server aiohttp vero in locale.
 """
 
 from datetime import datetime, timezone

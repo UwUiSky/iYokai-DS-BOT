@@ -1,7 +1,7 @@
 """
 tests/test_server_stats_logic.py
 ====================================
-Test di core/server_stats_logic.py — logica pura.
+Test di core/utilita/server_stats_logic.py — logica pura.
 """
 
 from datetime import date, datetime, timezone

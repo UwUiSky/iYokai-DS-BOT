@@ -1,7 +1,7 @@
 """
 tests/test_error_handler_logic.py
 =====================================
-Test di core/error_handler_logic.py — logica pura.
+Test di core/utilita/error_handler_logic.py — logica pura.
 """
 
 from datetime import datetime, timedelta, timezone

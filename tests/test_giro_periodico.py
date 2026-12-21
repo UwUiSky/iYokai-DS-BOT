@@ -1,7 +1,7 @@
 """
 tests/test_giro_periodico.py
 ============================
-Prova la classe comune dei lavori periodici (core/giro_periodico.py) e il cricchetto:
+Prova la classe comune dei lavori periodici (core/base/giro_periodico.py) e il cricchetto:
 nessun `tasks.loop` fuori da quella classe.
 Funzioni coperte: consiglio 25/11/2026, critico 10.
 """

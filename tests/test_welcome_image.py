@@ -2,7 +2,7 @@
 tests/test_welcome_image.py
 ===========================
 NF-11 (#82): immagine di benvenuto con avatar, nome e numero del membro; modelli
-pronti e sfondo caricabile (regole di core/safe_image.py: 16 megapixel, file sotto 3 MB).
+pronti e sfondo caricabile (regole di core/immagini/safe_image.py: 16 megapixel, file sotto 3 MB).
 """
 
 import io

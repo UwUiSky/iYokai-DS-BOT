@@ -36,7 +36,7 @@ TEST_SEMPRE = (
 # Se cambia uno di questi, lo smoke non basta: serve la suite completa.
 FILE_CHE_VOGLIONO_LA_SUITE = (
     "main.py",
-    "core/database.py",
+    "core/base/database.py",
     "tests/conftest.py",
 )
 CARTELLE_CHE_VOGLIONO_LA_SUITE = ("core/migrations/",)
@@ -56,8 +56,16 @@ def file_cambiati(base: str) -> list[str]:
     return sorted(trovati)
 
 
-def _nome_modulo(percorso: str) -> str:
-    return percorso[: -len(".py")].replace("/", ".")
+def _nome_modulo(percorso: str, radice: pathlib.Path = RADICE) -> str:
+    """
+    Il nome con cui si importa il file. In core/ le sottocartelle senza __init__.py servono solo a
+    mettere ordine (core/__init__.py le aggiunge al percorso del pacchetto): i loro moduli si
+    importano come `core.<nome>`. Le sotto-librerie vere (migrations/, repositories/) no.
+    """
+    parti = percorso[: -len(".py")].split("/")
+    if len(parti) == 3 and parti[0] == "core" and not (radice / "core" / parti[1] / "__init__.py").exists():
+        return f"core.{parti[2]}"
+    return ".".join(parti)
 
 
 def seleziona_test(cambiati: list[str], radice: pathlib.Path = RADICE) -> list[str]:
@@ -82,7 +90,7 @@ def seleziona_test(cambiati: list[str], radice: pathlib.Path = RADICE) -> list[s
             continue
         if percorso.startswith("tests/"):
             continue
-        modulo = _nome_modulo(percorso)
+        modulo = _nome_modulo(percorso, radice)
         pacchetto, _, nome = modulo.rpartition(".")
         # "import cogs.x.y", "from cogs.x.y import ...", "from cogs.x import y"
         schema = re.compile(

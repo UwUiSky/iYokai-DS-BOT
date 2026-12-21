@@ -27,6 +27,7 @@ from core.memory_guard import MemoryGuard
 from core.monthly_winners_announcer import MonthlyWinnersAnnouncer
 from core.scheduler import Scheduler
 from core.weekly_personal_decay_worker import WeeklyPersonalDecayWorker
+from tests.support.moduli_core import moduli_core
 
 CORE_DIR = Path(__file__).parent.parent / "core"
 
@@ -225,7 +226,7 @@ def test_nessun_before_loop_di_core_chiama_wait_until_ready():
     """Invariante: i before_loop di core/ usano core.bot_ready.attendi_bot_pronto."""
     trovati = {
         percorso.name: righe
-        for percorso in sorted(CORE_DIR.glob("*.py"))
+        for percorso in moduli_core()
         if (righe := _before_loop_che_chiamano_wait_until_ready(percorso))
     }
     assert set(trovati) == KNOWN_WAIT_UNTIL_READY_DIRETTO, trovati

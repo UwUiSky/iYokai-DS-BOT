@@ -1,7 +1,7 @@
 """
 tests/test_main_radio_logic.py
 ==================================
-Test di core/main_radio_logic.py — logica pura.
+Test di core/musica/main_radio_logic.py — logica pura.
 """
 
 from datetime import datetime, timedelta, timezone

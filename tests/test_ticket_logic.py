@@ -1,7 +1,7 @@
 """
 tests/test_ticket_logic.py
 =============================
-Test di core/ticket_logic.py — logica pura, nessuna dipendenza da
+Test di core/ticket/ticket_logic.py — logica pura, nessuna dipendenza da
 Discord.
 """
 

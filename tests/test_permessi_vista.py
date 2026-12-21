@@ -2,7 +2,7 @@
 tests/test_permessi_vista.py
 ============================
 CFG-022, CFG-023, CFG-025, CFG-026 (#122): elenco dei ruoli dello staff del bot, scelta dei ruoli e livello di
-permesso di un membro con il motivo (`core/permessi_vista.py`, `/admin-bot config staff|permessi`).
+permesso di un membro con il motivo (`core/base/permessi_vista.py`, `/admin-bot config staff|permessi`).
 I livelli con nome (admin, mod, ban, sicurezza, log, proprietario del server e del bot) sono quelli di
 `core/command_access.Livello`: CFG-025 si ferma lì (D96).
 """

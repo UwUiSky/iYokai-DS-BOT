@@ -1,7 +1,7 @@
 """
 tests/test_safe_image.py
 ============================
-Test di core/safe_image.py — SEC-11 (immagini "bomba"): un'immagine
+Test di core/immagini/safe_image.py — SEC-11 (immagini "bomba"): un'immagine
 con dimensioni dichiarate enormi ma un file piccolo su disco (una
 tinta unita si comprime benissimo) deve essere rifiutata PRIMA che
 Pillow decomprima i pixel in RAM, e non più di 2 elaborazioni Pillow

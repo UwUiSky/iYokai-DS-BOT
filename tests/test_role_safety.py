@@ -1,7 +1,7 @@
 """
 tests/test_role_safety.py
 =============================
-Test di core/role_safety.py — logica pura, nessuna dipendenza da
+Test di core/ruoli/role_safety.py — logica pura, nessuna dipendenza da
 Discord reale (usa i finti fedeli di tests/support/discord_fakes.py).
 Funzioni coperte: SEC-4/SEC-17.
 """

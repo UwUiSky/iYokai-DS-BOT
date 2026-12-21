@@ -1,7 +1,7 @@
 """
 tests/test_backup_orchestrator.py
 =================================
-Test di core/backup_orchestrator.py (D8): la copia usa il server di backup
+Test di core/backup/backup_orchestrator.py (D8): la copia usa il server di backup
 che il Creator ha già, nessuna creazione o cessione di server, e
 finalize_backup_job dice solo se un server è atteso. Ogni test pulisce
 il database prima e dopo: l'ordine di esecuzione non conta (#68).

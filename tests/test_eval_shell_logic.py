@@ -1,7 +1,7 @@
 """
 tests/test_eval_shell_logic.py
 ==================================
-Test di core/eval_shell_logic.py — logica pura.
+Test di core/base/eval_shell_logic.py — logica pura.
 """
 
 from core.eval_shell_logic import DISCORD_MESSAGE_LIMIT, truncate_output

@@ -12,7 +12,7 @@ ha sbloccato:
 Finché il modulo non è premium non cambia niente per nessuno.
 
 Il cog è caricato in un `commands.Bot` vero (non collegato); lo sblocco
-è quello vero di core/premium.py contro il database vero.
+è quello vero di core/abbonamenti/premium.py contro il database vero.
 """
 
 import importlib

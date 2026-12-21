@@ -1,7 +1,7 @@
 """
 tests/test_fun_logic.py
 ==========================
-Test di core/fun_logic.py — logica pura.
+Test di core/giochi/fun_logic.py — logica pura.
 """
 
 from core.fun_logic import (

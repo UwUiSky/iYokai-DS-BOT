@@ -1,7 +1,7 @@
 """
 tests/test_json_log_formatter.py
 ====================================
-Test di core/json_log_formatter.py. Due livelli: LogRecord costruiti
+Test di core/log/json_log_formatter.py. Due livelli: LogRecord costruiti
 a mano (controllo preciso sui campi) e un logger vero con un handler
 in memoria (verifica che il wiring reale — interpolazione %s,
 cattura dell'exc_info — funzioni, non solo la funzione format() in

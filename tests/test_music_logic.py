@@ -1,7 +1,7 @@
 """
 tests/test_music_logic.py
 =============================
-Test di core/music_logic.py — logica pura.
+Test di core/musica/music_logic.py — logica pura.
 """
 
 from core.music_logic import (

@@ -4,7 +4,7 @@ tests/conftest.py
 Configurazione condivisa dei test. Due responsabilità:
 
 1. Imposta variabili d'ambiente FITTIZIE prima che qualsiasi modulo
-   del progetto venga importato. core/config.py valida tutto
+   del progetto venga importato. core/base/config.py valida tutto
    all'import (è la sua caratteristica principale, vedi quel file)
    quindi nei test serve popolare comunque tutte le variabili
    obbligatorie — con valori finti per Discord (non serve un vero
@@ -20,7 +20,7 @@ Configurazione condivisa dei test. Due responsabilità:
 
 import os
 
-# Deve avvenire PRIMA di ogni import da "core.*": core/config.py
+# Deve avvenire PRIMA di ogni import da "core.*": core/base/config.py
 # valida le variabili al momento dell'import del modulo stesso.
 os.environ.setdefault("YOKAI_BOT_TOKEN", "test-token-fittizio")
 os.environ.setdefault("YOKAI_CREATOR_TOKEN", "test-token-fittizio")
@@ -65,7 +65,7 @@ async def clean_db(db_pool):
 
     DB-1/#25: prima questa fixture duplicava a mano l'elenco di TUTTE
     le run_migrations() dei repository (una copia "tenuta in sync
-    manualmente" con core/database.py, il problema che DB-1 doveva
+    manualmente" con core/base/database.py, il problema che DB-1 doveva
     risolvere) e un elenco fisso di tabelle da svuotare. Ora chiama
     lo STESSO runner usato in produzione (core.migrations.
     run_all_migrations) e legge l'elenco delle tabelle da svuotare
@@ -125,7 +125,7 @@ async def clean_db(db_pool):
 @pytest.fixture(scope="session", autouse=True)
 def _servizio_sandbox_di_prova(tmp_path_factory):
     """
-    Il servizio `iyokai-sandbox` vero (core/immagini_servizio.py) in un thread, su un socket di prova: la sandbox
+    Il servizio `iyokai-sandbox` vero (core/immagini/immagini_servizio.py) in un thread, su un socket di prova: la sandbox
     e' obbligatoria e senza servizio ogni lavoro sui file degli utenti viene rifiutato. I worker sono processi veri.
     """
     import threading
@@ -178,7 +178,7 @@ _ClientSession_init_originale = aiohttp.ClientSession.__init__
 
 @pytest.fixture(autouse=True)
 def _alert_live_senza_attese_residue():
-    """Le attese dopo un invio fallito (core/live_alert_flow.py) non passano da un test all'altro."""
+    """Le attese dopo un invio fallito (core/alert/live_alert_flow.py) non passano da un test all'altro."""
     from core import live_alert_flow
 
     live_alert_flow._FALLITI.clear()

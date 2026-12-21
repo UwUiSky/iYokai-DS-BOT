@@ -118,4 +118,4 @@ async def test_statici_ammessi_e_solo_quelli(client):
     sdk = await client.get("/static/discord-sdk.js")
     assert sdk.status == 200 and sdk.content_type == "text/javascript"
     assert (await client.get("/static/SDK_LICENZA.md")).status == 404
-    assert (await client.get("/static/../../core/config.py")).status == 404
+    assert (await client.get("/static/../../core/base/config.py")).status == 404

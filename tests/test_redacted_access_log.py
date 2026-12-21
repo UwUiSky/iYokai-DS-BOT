@@ -1,7 +1,7 @@
 """
 tests/test_redacted_access_log.py
 =====================================
-Test di core/redacted_access_log.py (SEC-9) — l'access log dei
+Test di core/log/redacted_access_log.py (SEC-9) — l'access log dei
 server web (webhook custom, callback OAuth2 del restore) non deve
 mai scrivere un token o un codice OAuth per intero.
 """

@@ -37,7 +37,7 @@ def test_i_segnali_leggibili_hanno_un_tetto():
 
 
 def test_nessun_modulo_ac_del_server_banna():
-    radice = Path(__file__).resolve().parents[1] / "core"
+    radice = Path(__file__).resolve().parents[1] / "core" / "anticheat"
     for nome in ("ac_rischio_logic.py", "ac_rapporto_logic.py", "iyokai_ac_servizio.py", "iyokai_ac_api.py"):
         sorgente = (radice / nome).read_text(encoding="utf-8")
         assert not re.search(r"\.ban\(|propagate_ban|applica_ban|ban_rete\.conferma|timeout\(", sorgente), nome

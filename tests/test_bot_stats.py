@@ -1,7 +1,7 @@
 """
 tests/test_bot_stats.py
 ==========================
-Test di core/bot_stats.py — logica pura.
+Test di core/base/bot_stats.py — logica pura.
 """
 
 from datetime import datetime, timedelta, timezone

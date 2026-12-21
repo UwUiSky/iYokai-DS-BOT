@@ -1,7 +1,7 @@
 """
 tests/test_drop_logic.py
 ============================
-Test di core/drop_logic.py — logica pura.
+Test di core/giochi/drop_logic.py — logica pura.
 """
 
 from core.drop_logic import should_trigger_drop

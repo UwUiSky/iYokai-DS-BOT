@@ -1,7 +1,7 @@
 """
 tests/test_permission_risk_logic.py
 =======================================
-Test di core/permission_risk_logic.py — logica pura, nessuna
+Test di core/base/permission_risk_logic.py — logica pura, nessuna
 dipendenza da Discord.
 """
 

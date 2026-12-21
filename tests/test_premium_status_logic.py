@@ -1,7 +1,7 @@
 """
 tests/test_premium_status_logic.py
 ======================================
-Test di core/premium_status_logic.py — logica pura, nessun DB/bot.
+Test di core/abbonamenti/premium_status_logic.py — logica pura, nessun DB/bot.
 """
 
 from datetime import datetime, timezone

@@ -1,7 +1,7 @@
 """
 tests/test_backup_clone_logic.py
 ====================================
-Test di core/backup_clone_logic.py con oggetti finti che replicano
+Test di core/backup/backup_clone_logic.py con oggetti finti che replicano
 l'interfaccia REALE di discord.Guild/discord.Role (attributi e firme
 verificati prima di scrivere il codice) — non è possibile una
 connessione Discord vera in questo ambiente.

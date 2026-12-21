@@ -19,14 +19,15 @@ from core import immagini_quarantena as q
 from core import immagini_sandbox as sb
 from core import safe_image as si
 from tests.support import immagini_finte as f
+from tests.support.moduli_core import moduli_core
 
 RADICE = Path(__file__).resolve().parent.parent
 CARTELLE = ("core", "cogs", "scripts")
 # Gli unici moduli che aprono i byte di un utente: girano dentro il processo figlio della sandbox.
-MODULI_SANDBOX = {"core/immagini_decodifica.py", "core/immagini_worker.py", "core/conversioni_worker.py"}
+MODULI_SANDBOX = {"core/immagini/immagini_decodifica.py", "core/immagini/immagini_worker.py", "core/immagini/conversioni_worker.py"}
 # Archivi aperti per leggerli: solo la patch a caldo dell'owner (spenta in produzione, D7), mai un file di un utente.
-ARCHIVI_NON_UTENTE = {"core/hot_patch.py"}
-SOLO_SERVIZIO = {"core/immagini_sandbox.py", "core/immagini_servizio.py"}
+ARCHIVI_NON_UTENTE = {"core/base/hot_patch.py"}
+SOLO_SERVIZIO = {"core/immagini/immagini_sandbox.py", "core/immagini/immagini_servizio.py"}
 
 
 def _file_del_bot():
@@ -115,7 +116,7 @@ def test_il_worker_parte_solo_dal_servizio():
 
 
 def test_nessun_ripiego_con_unshare():
-    for p in (RADICE / "core").glob("*.py"):
+    for p in moduli_core():
         assert "unshare" not in p.read_text(encoding="utf-8").replace("`unshare`", ""), p.name
     assert not hasattr(sb, "MODO_RIDOTTA") and not hasattr(sb, "_unshare_funziona")
 
@@ -248,7 +249,7 @@ def test_un_gestore_largo_non_nasconde_la_sandbox_ferma():
     """`except Exception` attorno a un lavoro sandbox deve avere PRIMA un gestore di SandboxNonDisponibile."""
     trovati = []
     for percorso, albero in _file_del_bot():
-        if percorso not in MODULI_SANDBOX and percorso != "core/safe_image.py":
+        if percorso not in MODULI_SANDBOX and percorso != "core/immagini/safe_image.py":
             trovati += _gestori_che_nascondono(percorso, albero)
     assert not trovati, "Gestore largo senza SandboxNonDisponibile prima:\n" + "\n".join(trovati)
 

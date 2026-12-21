@@ -1,7 +1,7 @@
 """
 tests/test_premium_pricing_logic.py
 =======================================
-Test di core/premium_pricing_logic.py — logica pura, nessuna
+Test di core/abbonamenti/premium_pricing_logic.py — logica pura, nessuna
 dipendenza da Discord o dal database.
 """
 

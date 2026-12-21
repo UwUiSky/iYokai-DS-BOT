@@ -1,7 +1,7 @@
 """
 tests/test_moderation_validation_logic.py
 =============================================
-Test di core/moderation_validation_logic.py — logica pura.
+Test di core/moderazione/moderation_validation_logic.py — logica pura.
 """
 
 from core.moderation_validation_logic import MIN_REASON_LENGTH, is_valid_reason

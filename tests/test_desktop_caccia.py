@@ -447,7 +447,7 @@ def _codici_del_client() -> set[str]:
 
 
 def _codici_del_servizio() -> set[str]:
-    testo = (RADICE / "core" / "desktop_api.py").read_text(encoding="utf-8")
+    testo = (RADICE / "core" / "app" / "desktop_api.py").read_text(encoding="utf-8")
     return set(re.findall(r'_errore\(\d+, "([a-z][a-z0-9_]*)"', testo))
 
 

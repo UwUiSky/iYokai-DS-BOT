@@ -1,7 +1,7 @@
 """
 tests/test_classic_entertainment_logic.py
 ==============================================
-Test di core/classic_entertainment_logic.py — logica pura.
+Test di core/giochi/classic_entertainment_logic.py — logica pura.
 """
 
 import random

@@ -1,7 +1,7 @@
 """
 tests/test_safe_http.py
 ===========================
-Test di core/safe_http.py (SEC-8, SEC-18, BUG-20) — protezione SSRF
+Test di core/web/safe_http.py (SEC-8, SEC-18, BUG-20) — protezione SSRF
 sui feed. I test che verificano il comportamento della richiesta vera
 (limite di byte, redirect seguiti a mano) usano un server aiohttp
 reale in locale (aiohttp.test_utils), che gira su 127.0.0.1 con una

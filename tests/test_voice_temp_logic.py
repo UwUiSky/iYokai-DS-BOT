@@ -1,7 +1,7 @@
 """
 tests/test_voice_temp_logic.py
 =================================
-Test di core/voice_temp_logic.py — logica pura, nessuna dipendenza
+Test di core/voce/voice_temp_logic.py — logica pura, nessuna dipendenza
 da Discord.
 """
 

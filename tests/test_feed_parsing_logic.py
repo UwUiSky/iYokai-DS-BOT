@@ -1,7 +1,7 @@
 """
 tests/test_feed_parsing_logic.py
 ====================================
-Test di core/feed_parsing_logic.py con fixture XML scritte a mano
+Test di core/alert/feed_parsing_logic.py con fixture XML scritte a mano
 ma STRUTTURALMENTE fedeli ai formati reali (RSS 2.0 standard, Atom
 nella forma usata da YouTube/Reddit) — non recuperabili dal vivo in
 questo ambiente (rete del sandbox limitata a un elenco fisso di

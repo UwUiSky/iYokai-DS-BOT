@@ -2,7 +2,7 @@
 tests/test_panel_altre.py
 =========================
 Pagina «Altre impostazioni» del pannello (WP1, D16): carte, telefono, eventi casuali, messaggi automatici, risposte globali, voce AI, azioni di un filtro,
-testo di un avviso, NSFW e nome di un invito dalle stesse funzioni dei comandi (`core/altre_impostazioni_servizio.py`); solo admin; CSRF; valori storti rifiutati.
+testo di un avviso, NSFW e nome di un invito dalle stesse funzioni dei comandi (`core/base/altre_impostazioni_servizio.py`); solo admin; CSRF; valori storti rifiutati.
 """
 
 from unittest.mock import MagicMock

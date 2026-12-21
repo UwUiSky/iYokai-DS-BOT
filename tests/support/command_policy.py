@@ -105,14 +105,14 @@ AUDIENCE: dict[str, str] = {
     # Fun
     "fun": PUBLIC,
     # Livelli, economia, clan
-    "level": PUBLIC,  # gruppo condiviso (core/command_groups.py)
-    "music": PUBLIC,  # gruppo condiviso (core/command_groups.py)
+    "level": PUBLIC,  # gruppo condiviso (core/comandi/command_groups.py)
+    "music": PUBLIC,  # gruppo condiviso (core/comandi/command_groups.py)
     # Musica
     # Ticket
     "ticket": PUBLIC,
     # Vocali temporanei
     # Utility
-    "utility": PUBLIC,  # gruppo condiviso (core/command_groups.py)
+    "utility": PUBLIC,  # gruppo condiviso (core/comandi/command_groups.py)
     # Owner: /owner è solo nel server dell'owner, non nell'albero globale
 }
 

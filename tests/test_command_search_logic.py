@@ -1,7 +1,7 @@
 """
 tests/test_command_search_logic.py
 ======================================
-Test di core/command_search_logic.py — logica pura, con esempi presi
+Test di core/comandi/command_search_logic.py — logica pura, con esempi presi
 dai comandi reali del bot (non inventati), per verificare che
 funzioni sui casi veri che /search dovrà gestire.
 """

@@ -39,19 +39,19 @@ ECCEZIONI: frozenset[str] = frozenset(
         "/aws4_request",
         "/tornei",
         "/esempio parametro",
-        # hub degli streamer del pannello (core/web_panel_hub.py) e chat incorporata di Twitch: indirizzi web, non comandi
+        # hub degli streamer del pannello (core/pannello/web_panel_hub.py) e chat incorporata di Twitch: indirizzi web, non comandi
         "/hub",
         "/chat",
-        # rotte del pannello nella tabella dei livelli di accesso (core/web_panel_accesso.py), non comandi
+        # rotte del pannello nella tabella dei livelli di accesso (core/pannello/web_panel_accesso.py), non comandi
         "/modelli",
         "/modulo",
         "/ruolo",
         "/lingua",
         "/permessi",
         "/panoramica",
-        # cartella di sistema Linux citata dalla sandbox (core/immagini_sandbox.py)
+        # cartella di sistema Linux citata dalla sandbox (core/immagini/immagini_sandbox.py)
         "/sys",
-        # percorsi delle pagine del pannello web (core/web_panel_server.py), non comandi
+        # percorsi delle pagine del pannello web (core/pannello/web_panel_server.py), non comandi
         "/accedi",
         "/callback",
         "/esci",
@@ -69,31 +69,31 @@ ECCEZIONI: frozenset[str] = frozenset(
         "/privacy",
         "/termini",
         "/proprietario",
-        # pagine del pannello web aggiunte in r1web (core/web_panel_pagine.py, web_panel_panoramica.py)
+        # pagine del pannello web aggiunte in r1web (core/pannello/web_panel_pagine.py, web_panel_panoramica.py)
         "/accesso",
         "/vocali",
         "/statistiche",
         "/classifica",
         "/api",
         "/avvisi",
-        "/opzioni",  # sotto-pagina delle trascrizioni dei ticket (core/web_panel_ticket_trascrizioni.py)
-        # pagina del pannello web `/server/<id>/ai` (core/web_panel_server.py): non è il comando `/admin-ai`
+        "/opzioni",  # sotto-pagina delle trascrizioni dei ticket (core/pannello/web_panel_ticket_trascrizioni.py)
+        # pagina del pannello web `/server/<id>/ai` (core/pannello/web_panel_server.py): non è il comando `/admin-ai`
         "/ai",
-        # pagina pubblica del pannello web per entrare nel server (core/web_panel_join.py): non è un comando
+        # pagina pubblica del pannello web per entrare nel server (core/pannello/web_panel_join.py): non è un comando
         "/join",
-        # pagina del sito per la data di nascita del bot NSFW (core/web_panel_nsfw_eta.py, D195): non è un comando
+        # pagina del sito per la data di nascita del bot NSFW (core/pannello/web_panel_nsfw_eta.py, D195): non è un comando
         "/nsfw-eta",
         "/risposte",
-        # parte dell'indirizzo di un servizio di GIF (core/gif_fonti.py): non è un comando
+        # parte dell'indirizzo di un servizio di GIF (core/giochi/gif_fonti.py): non è un comando
         "/gif",
-        # pagina pubblica di una clip e sua azione di rimozione (core/web_panel_clip.py, core/clip_servizio.py)
+        # pagina pubblica di una clip e sua azione di rimozione (core/pannello/web_panel_clip.py, core/app/clip_servizio.py)
         "/clip",
         "/rimuovi",
-        # indirizzi delle API di Instagram e di X per l'invio delle clip (core/clip_connettori.py)
+        # indirizzi delle API di Instagram e di X per l'invio delle clip (core/app/clip_connettori.py)
         "/media",
         "/media_publish",
         "/tweets",
-        # file del manifesto firmato dei rilasci del Desktop (core/rilasci.py), non un comando
+        # file del manifesto firmato dei rilasci del Desktop (core/base/rilasci.py), non un comando
         "/manifesto",
         # pagine del pannello web e loro azioni (core/web_panel_*.py, WP1): non sono comandi
         "/moderazione", "/tag-gruppi", "/log-personalizzati", "/alias", "/sicurezza", "/politica", "/automod",

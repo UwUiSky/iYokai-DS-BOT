@@ -3,7 +3,7 @@ tests/test_cancello_cricchetto.py
 =================================
 Cricchetto del cancello dei download (#69): ogni scaricamento di byte di un file degli utenti (`await x.read()`,
 `.save(`, `.to_file(`) nel codice di produzione sta dentro `async with <cancello>.posto(...)`, cioe' passa da
-`core/allegati_cancello.py` (tetti condivisi da tutto il bot), oppure e' nell'elenco ESENTI con il motivo.
+`core/log/allegati_cancello.py` (tetti condivisi da tutto il bot), oppure e' nell'elenco ESENTI con il motivo.
 Un nuovo scaricamento non gestito fa fallire il test: o si passa dal cancello (`leggi_allegato`) o si motiva qui.
 Funzioni coperte: SPEC §8.16 (D74); SICUREZZA.md §7
 """
@@ -16,20 +16,20 @@ CARTELLE = ("cogs", "core")
 
 # (file, testo del ricevente) -> motivo. Elenco chiuso: non si allarga per far passare un test.
 ESENTI: dict[tuple[str, str], str] = {
-    ("core/backup_clone_logic.py", "emoji"): "emoji del server (max 256 KiB), una alla volta, non e' un file di un utente",
-    ("core/backup_clone_logic.py", "sticker"): "sticker del server (max 512 KiB), uno alla volta, non e' un file di un utente",
-    ("core/backup_clone_logic.py", "suono"): "suono del server (max 512 KiB), uno alla volta, non e' un file di un utente",
-    ("core/backup_clone_logic.py", "avatar"): "avatar del webhook del server (piccolo), uno alla volta",
-    ("core/clip_esterna.py", "risposta.content"): "risposta JSON dell'API di caricamento della piattaforma (YouTube, X), con tetto proprio (MAX_RISPOSTA)",
-    ("core/hot_patch.py", "risposta.content"): "download dell'aggiornamento dell'owner da un indirizzo fisso, con tetto proprio",
-    ("core/iyokai_ac_servizio.py", "risposta.content"): "risposta del partner AC a indirizzo scelto dall'owner, con tetto proprio (MAX_RISPOSTA)",
-    ("core/immagini_sandbox.py", "proc.stdout"): "uscita del processo della sandbox, non un file di un utente",
-    ("core/music_spotify_mercati.py", "risposta.content"): "risposta JSON di un'API fissa, con tetto proprio",
-    ("core/patreon_server.py", "request"): "corpo di una richiesta web in arrivo (webhook), limitato dal server web",
-    ("core/ruoli_collegati_rete.py", "risposta.content"): "risposta JSON di un'API fissa, con tetto proprio",
-    ("core/ticket_archivio_drive.py", "r.content"): "risposta JSON dell'API di Google Drive a indirizzo fisso, con tetto proprio (MAX_RISPOSTA)",
-    ("core/voto_server.py", "request"): "corpo di una richiesta web in arrivo (webhook), limitato dal server web",
-    ("core/web_servizi_logic.py", "r.content"): "risposta di un servizio a indirizzo fisso, con tetto proprio",
+    ("core/backup/backup_clone_logic.py", "emoji"): "emoji del server (max 256 KiB), una alla volta, non e' un file di un utente",
+    ("core/backup/backup_clone_logic.py", "sticker"): "sticker del server (max 512 KiB), uno alla volta, non e' un file di un utente",
+    ("core/backup/backup_clone_logic.py", "suono"): "suono del server (max 512 KiB), uno alla volta, non e' un file di un utente",
+    ("core/backup/backup_clone_logic.py", "avatar"): "avatar del webhook del server (piccolo), uno alla volta",
+    ("core/app/clip_esterna.py", "risposta.content"): "risposta JSON dell'API di caricamento della piattaforma (YouTube, X), con tetto proprio (MAX_RISPOSTA)",
+    ("core/base/hot_patch.py", "risposta.content"): "download dell'aggiornamento dell'owner da un indirizzo fisso, con tetto proprio",
+    ("core/anticheat/iyokai_ac_servizio.py", "risposta.content"): "risposta del partner AC a indirizzo scelto dall'owner, con tetto proprio (MAX_RISPOSTA)",
+    ("core/immagini/immagini_sandbox.py", "proc.stdout"): "uscita del processo della sandbox, non un file di un utente",
+    ("core/musica/music_spotify_mercati.py", "risposta.content"): "risposta JSON di un'API fissa, con tetto proprio",
+    ("core/web/patreon_server.py", "request"): "corpo di una richiesta web in arrivo (webhook), limitato dal server web",
+    ("core/ruoli/ruoli_collegati_rete.py", "risposta.content"): "risposta JSON di un'API fissa, con tetto proprio",
+    ("core/ticket/ticket_archivio_drive.py", "r.content"): "risposta JSON dell'API di Google Drive a indirizzo fisso, con tetto proprio (MAX_RISPOSTA)",
+    ("core/web/voto_server.py", "request"): "corpo di una richiesta web in arrivo (webhook), limitato dal server web",
+    ("core/web/web_servizi_logic.py", "r.content"): "risposta di un servizio a indirizzo fisso, con tetto proprio",
 }
 # Risorse di Discord (non file caricati dagli utenti): avatar, icone del server, emoji. Piccole e gia' limitate da Discord.
 RISORSE_DISCORD = ("display_avatar", ".icon", "PartialEmoji")

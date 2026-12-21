@@ -3,7 +3,7 @@ tests/test_perf_raggruppate.py
 ==================================
 M 9.18 (PERF-4, PERF-6): decadimento e XP vocale non lavorano più utente
 per utente. Il risultato deve restare quello di prima: qui si confronta
-con le funzioni pure di core/leveling_logic.py.
+con le funzioni pure di core/economia/leveling_logic.py.
 """
 
 from datetime import datetime, timezone

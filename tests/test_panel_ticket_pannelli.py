@@ -2,7 +2,7 @@
 tests/test_panel_ticket_pannelli.py
 ===================================
 Pagina «Pannelli dei ticket» del pannello (WP1, D16): aspetto, chiusura automatica, voto, risposte standard e sollecito dalle stesse funzioni dei
-comandi (`core/ticket_pannello_opzioni.py`); solo admin; CSRF; un pannello di un altro server o un valore fuori limite è rifiutato.
+comandi (`core/ticket/ticket_pannello_opzioni.py`); solo admin; CSRF; un pannello di un altro server o un valore fuori limite è rifiutato.
 """
 
 from unittest.mock import MagicMock

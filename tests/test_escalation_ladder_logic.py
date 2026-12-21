@@ -1,7 +1,7 @@
 """
 tests/test_escalation_ladder_logic.py
 =========================================
-Test di core/escalation_ladder_logic.py — logica pura, nessuna
+Test di core/moderazione/escalation_ladder_logic.py — logica pura, nessuna
 dipendenza da Discord.
 """
 

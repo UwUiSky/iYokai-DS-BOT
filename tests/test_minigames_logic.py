@@ -1,7 +1,7 @@
 """
 tests/test_minigames_logic.py
 =================================
-Test di core/minigames_logic.py — un random.Random SEEDATO al posto
+Test di core/giochi/minigames_logic.py — un random.Random SEEDATO al posto
 di un mock, per verificare risultati prevedibili senza patchare il
 modulo random standard.
 """

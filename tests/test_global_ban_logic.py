@@ -2,7 +2,7 @@
 tests/test_global_ban_logic.py
 ==================================
 Test della logica pura del ban globale (SPEC.md §7.3,
-core/global_ban_logic.py) — nessun database, nessun discord.py.
+core/moderazione/global_ban_logic.py) — nessun database, nessun discord.py.
 """
 
 from core.global_ban_logic import should_propagate_ban

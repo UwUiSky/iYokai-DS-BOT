@@ -1,7 +1,7 @@
 """
 tests/test_panel_negozio.py
 ===========================
-Pagina «Negozio» del pannello (WP1, D16): rotazione e azione di un oggetto dalle stesse funzioni dei comandi (`core/negozio_servizio.py`); solo admin; CSRF;
+Pagina «Negozio» del pannello (WP1, D16): rotazione e azione di un oggetto dalle stesse funzioni dei comandi (`core/economia/negozio_servizio.py`); solo admin; CSRF;
 un oggetto di un altro server, un valore fuori limite o un ruolo non assegnabile è rifiutato.
 """
 

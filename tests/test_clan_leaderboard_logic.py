@@ -1,7 +1,7 @@
 """
 tests/test_clan_leaderboard_logic.py
 ========================================
-Test di core/clan_leaderboard_logic.py — logica pura.
+Test di core/economia/clan_leaderboard_logic.py — logica pura.
 previous_period_key/should_announce/format_period_label sono già
 testati in tests/test_monthly_winners_logic.py (funzioni condivise,
 non duplicate qui) — qui solo il testo del podio specifico dei clan.

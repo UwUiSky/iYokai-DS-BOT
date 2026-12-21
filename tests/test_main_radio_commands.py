@@ -190,7 +190,7 @@ async def test_add_track_utente_non_owner_rifiuta(database_e_repo, monkeypatch):
     SEC-5: la playlist è condivisa da tutti i server — un admin con
     "Gestisci server" su UN server qualsiasi non deve poterla
     modificare, solo il proprietario del bot. Il controllo lo dà il
-    gruppo /owner (core/command_access.py), non il comando.
+    gruppo /owner (core/comandi/command_access.py), non il comando.
     """
     from cogs.music.player import RADIO
     from core.command_access import AccessoNegato

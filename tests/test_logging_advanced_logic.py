@@ -2,7 +2,7 @@
 tests/test_logging_advanced_logic.py
 =========================================
 Test della logica pura del Logging Avanzato (SPEC.md §8.6-§8.15,
-core/logging_advanced_logic.py) — nessun database, nessun discord.py.
+core/log/logging_advanced_logic.py) — nessun database, nessun discord.py.
 """
 
 from core.logging_advanced_logic import (

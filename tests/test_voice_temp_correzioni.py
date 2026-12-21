@@ -692,7 +692,7 @@ async def test_unlock_senza_altri_permessi_toglie_l_overwrite():
 
 
 # ====================================================================
-# #144 — /voice kick: controllo di gerarchia (core/permissions.py)
+# #144 — /voice kick: controllo di gerarchia (core/base/permissions.py)
 # ====================================================================
 async def _kick(scena, proprietario, ospite):
     scena.guild.me.top_role = fake_role(role_id=900, name="bot", position=50)

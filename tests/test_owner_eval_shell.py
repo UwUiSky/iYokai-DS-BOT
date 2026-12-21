@@ -75,7 +75,7 @@ class _FakeBot:
 
 
 class _ConfigFinto:
-    """Config è un dataclass frozen (per design, vedi core/config.py):
+    """Config è un dataclass frozen (per design, vedi core/base/config.py):
     non è patchabile campo per campo. Stesso schema già usato da
     tests/test_premium_access.py — si sostituisce l'intero nome
     `config` importato nel modulo del cog con un oggetto finto."""

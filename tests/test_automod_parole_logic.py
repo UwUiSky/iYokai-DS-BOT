@@ -1,7 +1,7 @@
 """
 tests/test_automod_parole_logic.py
 ==================================
-AMD-014: filtro delle parole vietate con normalizzazione (core/automod_parole_logic.py).
+AMD-014: filtro delle parole vietate con normalizzazione (core/automod/automod_parole_logic.py).
 Logica pura, senza Discord. Le voci vietate si costruiscono dal file dati di base.
 """
 

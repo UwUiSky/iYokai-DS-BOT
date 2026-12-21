@@ -1,7 +1,7 @@
 """
 tests/test_permissions.py
 ============================
-Test della logica pura in core/permissions.py. Nessuna connessione a
+Test della logica pura in core/base/permissions.py. Nessuna connessione a
 Discord né al database: solo numeri e booleani, esattamente come la
 funzione testata li riceve nel bot vero.
 

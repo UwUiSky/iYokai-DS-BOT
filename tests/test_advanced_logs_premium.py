@@ -8,7 +8,7 @@ sbloccato non riceve più questi log (nessuna riga nel database, nessun
 messaggio nel canale), anche se il modulo risulta acceso. Finché il
 modulo non è premium non cambia niente per nessuno.
 
-Sblocco vero di core/premium.py contro il database vero.
+Sblocco vero di core/abbonamenti/premium.py contro il database vero.
 """
 
 import inspect

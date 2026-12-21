@@ -3,7 +3,7 @@ tests/test_scheduler.py
 ==========================
 Test dello scheduler CONTRO IL DATABASE VERO (vedi tests/conftest.py:
 la fixture clean_db apre un pool reale su PostgreSQL locale). Non
-sono mock: se una query SQL in core/scheduler.py ha un errore di
+sono mock: se una query SQL in core/base/scheduler.py ha un errore di
 sintassi o di nome colonna, questi test falliscono per davvero, come
 farebbero in produzione.
 

@@ -1,7 +1,7 @@
 """
 tests/test_animal_api_logic.py
 ====================================
-Test di core/animal_api_logic.py — payload finti che imitano le tre
+Test di core/giochi/animal_api_logic.py — payload finti che imitano le tre
 API reali, nessuna rete coinvolta.
 """
 

@@ -145,6 +145,6 @@ def test_il_corpo_e_il_testo_firmato_prima_della_sezione_tpm():
 def test_il_servizio_passa_il_corpo_alla_verifica():
     from pathlib import Path
 
-    src = (Path(__file__).resolve().parents[1] / "core" / "iyokai_ac_servizio.py").read_text(encoding="utf-8")
+    src = (Path(__file__).resolve().parents[1] / "core" / "anticheat" / "iyokai_ac_servizio.py").read_text(encoding="utf-8")
     assert 'dict(sessione) | {"corpo_sha256": letto.corpo_sha256}' in src
     assert 'sessione.get("corpo_sha256", "")) if match is not None else None' in src

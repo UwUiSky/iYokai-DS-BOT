@@ -119,7 +119,7 @@ async def test_il_servizio_avvisa_lo_staff_dei_cambi_durante_il_torneo(repo, seg
     assert segnali == []
     await S._cambi_in_torneo(t["id"], 11, _dati(scheda_seriale="f" * 64))
     assert segnali == [("hwid_cambiati_in_torneo", {"dettaglio": ["scheda_seriale"]})]
-    src = (RADICE / "core" / "iyokai_ac_servizio.py").read_text(encoding="utf-8")
+    src = (RADICE / "core" / "anticheat" / "iyokai_ac_servizio.py").read_text(encoding="utf-8")
     corpo = src[src.index("async def registra_rapporto"):src.index("async def _confronta_col_torneo")]
     assert corpo.index("await _cambi_in_torneo(") < corpo.index("await _valuta_rischio(")   # prima che si salvino le impronte nuove
 

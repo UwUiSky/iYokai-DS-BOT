@@ -2,7 +2,7 @@
 tests/test_panel_strumenti.py
 =============================
 Pagina «Strumenti» del pannello (WP1, D16): gruppo di canali del lockdown, pesi dei sondaggi e colore degli embed dalle stesse funzioni dei comandi
-(`core/strumenti_servizio.py`); solo admin; CSRF; valori fuori limite rifiutati.
+(`core/utilita/strumenti_servizio.py`); solo admin; CSRF; valori fuori limite rifiutati.
 """
 
 from unittest.mock import MagicMock

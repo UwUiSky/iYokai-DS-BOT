@@ -3,7 +3,7 @@ tests/test_panel_permessi_comandi.py
 ====================================
 Gruppi di comandi nascosti per ruolo dal pannello (#148): stato senza mai
 il token, link di autorizzazione, risincronizzazione (una al minuto per
-server) e revoca, dalle funzioni di `core/command_permissions.py`.
+server) e revoca, dalle funzioni di `core/comandi/command_permissions.py`.
 """
 
 from datetime import datetime, timezone

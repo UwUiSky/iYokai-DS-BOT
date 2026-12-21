@@ -1,7 +1,7 @@
 """
 tests/test_automod_sync.py
 =============================
-Test di core/automod_sync.py — logica pura, nessuna dipendenza da
+Test di core/automod/automod_sync.py — logica pura, nessuna dipendenza da
 Discord o dal database. Il punto più importante da verificare è che
 il merge non cancelli MAI nulla di ciò che esisteva già (nemmeno
 parole aggiunte a mano dall'admin nel pannello Discord).

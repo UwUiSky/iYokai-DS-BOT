@@ -2,7 +2,7 @@
 tests/test_case_system_smoke.py
 ==================================
 Verifica un punto delicato: cogs/moderation/case_system.py combina
-@app_commands.command(...) con @requires_module(...) (core/premium.py)
+@app_commands.command(...) con @requires_module(...) (core/abbonamenti/premium.py)
 sullo STESSO metodo. Il decorator @requires_module usa
 functools.wraps, che copia __wrapped__ — discord.py, quando costruisce
 il comando slash, deve riuscire a leggere i parametri REALI del

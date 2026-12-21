@@ -1,11 +1,11 @@
 """
 tests/test_duration_logic.py
 ================================
-Test di parse_duration() (core/duration_logic.py). Logica pura,
+Test di parse_duration() (core/moderazione/duration_logic.py). Logica pura,
 nessuna dipendenza da Discord o dal database — si testa in isolamento
-come core/permissions.py. Spostato qui da cogs/moderation/_shared.py
+come core/base/permissions.py. Spostato qui da cogs/moderation/_shared.py
 quando è arrivato un secondo consumatore reale (cogs/utility/
-reminders.py) — vedi core/duration_logic.py per il motivo.
+reminders.py) — vedi core/moderazione/duration_logic.py per il motivo.
 """
 
 import pytest

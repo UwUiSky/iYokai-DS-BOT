@@ -44,7 +44,7 @@ def _zip(files: dict[str, bytes]) -> bytes:
 # ----------------------------------------------------------------------
 # Percorsi e pacchetti
 # ----------------------------------------------------------------------
-@pytest.mark.parametrize("buono", ["cogs/utility/ping.py", "core/i18n.py", "cogs/a/_privato.py"])
+@pytest.mark.parametrize("buono", ["cogs/utility/ping.py", "core/base/i18n.py", "cogs/a/_privato.py"])
 def test_percorsi_ammessi(buono):
     assert hp.valida_percorso(buono) == buono
 
@@ -53,7 +53,7 @@ def test_percorsi_ammessi(buono):
     "cattivo",
     [
         "main.py", "tests/test_x.py", "cogs/utility/ping.txt", "../cogs/x.py", "cogs/../main.py", "/etc/passwd",
-        "cogs//x.py", "cogs/x/.py", "core/hot_patch.py", "cogs/utility/ping.py\\..\\..\\x.py", "cogs", "",
+        "cogs//x.py", "cogs/x/.py", "core/base/hot_patch.py", "cogs/utility/ping.py\\..\\..\\x.py", "cogs", "",
         "cogs/uti lity/x.py", "cogs/9x.py", "scripts/x.py", "locales/it/testi.json",
     ],
 )

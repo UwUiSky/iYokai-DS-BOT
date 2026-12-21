@@ -3,7 +3,7 @@ tests/test_music_queue_cmds.py
 ==================================
 Catalogo MUS (issue #126) sulla coda: join, skipto, previous,
 history, queue con quote per utente, play in cima. Logica pura
-in core/music_queue_logic.py; i comandi con un player finto.
+in core/musica/music_queue_logic.py; i comandi con un player finto.
 """
 
 from tests.support.flotta_finta import FlottaFinta

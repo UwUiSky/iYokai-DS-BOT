@@ -1,7 +1,7 @@
 """
 tests/test_image_search_logic.py
 ======================================
-Test di core/image_search_logic.py — payload finto che imita la
+Test di core/immagini/image_search_logic.py — payload finto che imita la
 risposta reale di Pixabay, nessuna rete coinvolta.
 """
 

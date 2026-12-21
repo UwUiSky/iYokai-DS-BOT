@@ -3,7 +3,7 @@ tests/test_panel_marchio.py
 ===========================
 Pagina del bot con marchio proprio nel pannello (NF-38, #109): stato senza
 mai il token, collegamento, testo di stato, accendi/spegni, scollega.
-Tutto dalle funzioni di `core/whitelabel_bot.py` usate anche dal comando.
+Tutto dalle funzioni di `core/backup/whitelabel_bot.py` usate anche dal comando.
 """
 
 from types import SimpleNamespace

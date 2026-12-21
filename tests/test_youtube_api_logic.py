@@ -1,7 +1,7 @@
 """
 tests/test_youtube_api_logic.py
 ===================================
-Test di core/youtube_api_logic.py — logica pura, nessuna rete.
+Test di core/alert/youtube_api_logic.py — logica pura, nessuna rete.
 """
 
 

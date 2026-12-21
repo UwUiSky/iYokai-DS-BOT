@@ -2,7 +2,7 @@
 tests/test_config_porte_distinte.py
 ===================================
 Le porte locali di base dei servizi web del bot sono tutte diverse: due servizi sulla stessa porta non partono insieme.
-Funzioni coperte: configurazione (porte di base in core/config.py e .env.example)
+Funzioni coperte: configurazione (porte di base in core/base/config.py e .env.example)
 """
 
 import re

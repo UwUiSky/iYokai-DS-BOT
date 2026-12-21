@@ -1,7 +1,7 @@
 """
 tests/test_suggestion_logic.py
 ==================================
-Test di core/suggestion_logic.py — logica pura.
+Test di core/utilita/suggestion_logic.py — logica pura.
 """
 
 from core.suggestion_logic import APPROVED, PENDING, REJECTED, can_decide

@@ -1,7 +1,7 @@
 """
 tests/test_snipe_logic.py
 ============================
-Test di core/snipe_logic.py — logica pura, nessuna dipendenza da
+Test di core/giochi/snipe_logic.py — logica pura, nessuna dipendenza da
 Discord.
 """
 

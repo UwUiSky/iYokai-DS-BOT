@@ -109,7 +109,7 @@ def test_i_nomi_dei_livelli_per_gli_utenti_passano_da_etichetta_livello():
     import pathlib
 
     radice = pathlib.Path(__file__).resolve().parent.parent
-    ammessi = {"core/piani.py", "core/piani_comandi.py", "core/web_panel_patreon.py", "core/livelli_funzione.py"}
+    ammessi = {"core/comandi/piani.py", "core/comandi/piani_comandi.py", "core/pannello/web_panel_patreon.py", "core/economia/livelli_funzione.py"}
     male = []
     for cartella in ("cogs", "core"):
         for percorso in sorted((radice / cartella).rglob("*.py")):

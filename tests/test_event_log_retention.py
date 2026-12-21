@@ -1,7 +1,7 @@
 """
 tests/test_event_log_retention.py
 =====================================
-Test di EventLogRetentionService.tick() (core/event_log_retention.py)
+Test di EventLogRetentionService.tick() (core/log/event_log_retention.py)
 contro database e whitelist premium reali — verifica che due server
 con età dell'evento identica ma stato Free/Premium diverso ricevano
 soglie di retention diverse, il caso che conta davvero per questa
@@ -84,7 +84,7 @@ async def test_tick_applica_soglie_diverse_free_e_premium(monkeypatch):
         original_premium_db = premium_module.db if hasattr(premium_module, "db") else None
 
         # guild_has_premium_access importa core.database.db localmente
-        # dentro la funzione stessa (vedi core/premium.py) — dobbiamo
+        # dentro la funzione stessa (vedi core/abbonamenti/premium.py) — dobbiamo
         # sostituire il singleton reale, non un riferimento già
         # importato altrove.
         from core.database import db as real_db_singleton

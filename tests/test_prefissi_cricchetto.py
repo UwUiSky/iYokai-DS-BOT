@@ -18,7 +18,7 @@ ELENCO_COMPLETO = ("prefissi_server", "_prefissi")  # le uniche fonti ammesse pe
 NOMI_VECCHI = ("prefisso_server", "prefisso_effettivo", "valida_prefisso")
 
 
-LOGICA_PURA = {RADICE / "core" / "custom_command_logic.py", RADICE / "core" / "alias_comandi.py"}
+LOGICA_PURA = {RADICE / "core" / "comandi" / "custom_command_logic.py", RADICE / "core" / "comandi" / "alias_comandi.py"}
 
 
 def _file_di_produzione():

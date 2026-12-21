@@ -152,9 +152,9 @@ def _identificatori(sorgente: str) -> set[str]:
 def _nomi_raggiunti_dal_pannello() -> set[str]:
     """Ogni nome usato dalle rotte `web_panel_*`, più quelli usati dalle funzioni del ponte che le rotte chiamano (a cascata)."""
     nomi: set[str] = set()
-    for p in (RADICE / "core").glob("web_panel*.py"):
+    for p in (RADICE / "core").rglob("web_panel*.py"):
         nomi |= _identificatori(p.read_text(encoding="utf-8"))
-    ponte = ast.parse((RADICE / "core" / "panel_bridge.py").read_text(encoding="utf-8"))
+    ponte = ast.parse((RADICE / "core" / "web" / "panel_bridge.py").read_text(encoding="utf-8"))
     corpi = {f.name: _identificatori(ast.unparse(f)) for f in ponte.body if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef))}
     cambiato = True
     while cambiato:
@@ -232,9 +232,9 @@ def test_le_chiavi_dichiarate_coperte_esistono():
 
 def test_ogni_applica_del_ponte_ha_una_rotta():
     """Una funzione `applica_*` del ponte che nessuna rotta chiama è un'impostazione che il pannello non sa ancora cambiare."""
-    ponte = ast.parse((RADICE / "core" / "panel_bridge.py").read_text(encoding="utf-8"))
+    ponte = ast.parse((RADICE / "core" / "web" / "panel_bridge.py").read_text(encoding="utf-8"))
     nomi_rotte: set[str] = set()
-    for p in (RADICE / "core").glob("web_panel*.py"):
+    for p in (RADICE / "core").rglob("web_panel*.py"):
         nomi_rotte |= _identificatori(p.read_text(encoding="utf-8"))
     applica = {f.name for f in ponte.body if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef)) and f.name.startswith("applica_")}
     assert applica and not (applica - nomi_rotte), sorted(applica - nomi_rotte)

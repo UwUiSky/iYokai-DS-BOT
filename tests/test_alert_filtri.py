@@ -2,7 +2,7 @@
 tests/test_alert_filtri.py
 ==========================
 Filtri e pausa degli avvisi (#129: ALR-030, 031, 032, 033, 036).
-Logica pura in core/alert_options_logic.py; il flusso in core/live_alert_flow.py.
+Logica pura in core/alert/alert_options_logic.py; il flusso in core/alert/live_alert_flow.py.
 """
 
 from datetime import datetime, timedelta, timezone

@@ -1,7 +1,7 @@
 """
 tests/test_spam_trap_logic.py
 ================================
-Test di core/spam_trap_logic.py — logica pura, nessuna dipendenza da
+Test di core/moderazione/spam_trap_logic.py — logica pura, nessuna dipendenza da
 Discord. I confini temporali (7/14/30 giorni) sono il punto più
 delicato: coperti esplicitamente con casi limite.
 """

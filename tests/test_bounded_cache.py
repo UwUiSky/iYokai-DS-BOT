@@ -1,7 +1,7 @@
 """
 tests/test_bounded_cache.py
 ==============================
-Test di core/bounded_cache.py. Logica pura, nessuna dipendenza
+Test di core/base/bounded_cache.py. Logica pura, nessuna dipendenza
 esterna. Il punto più importante da verificare è che un GET conti
 come "uso recente" (non solo un SET) — altrimenti la cache
 espellerebbe elementi letti spesso ma scritti una volta sola,

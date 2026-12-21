@@ -1,7 +1,7 @@
 """
 tests/test_safe_http_condiviso.py
 =====================================
-Issue #67, voce 11.9 (LIM-51, PERF-7) per core/safe_http.py: sessione
+Issue #67, voce 11.9 (LIM-51, PERF-7) per core/web/safe_http.py: sessione
 condivisa, User-Agent con il nome del bot, ETag (If-None-Match / 304).
 """
 

@@ -53,27 +53,27 @@ ESENTI_DIZIONARI: dict[tuple[str, str], str] = {
     ("cogs/automod/automod.py", "_VIOLATION_LABELS"): _SCELTE + " (chiavi amviol_*)",
     ("cogs/moderation/opzioni.py", "_NOMI_AZIONI"): _SCELTE,
     ("cogs/utility/server_stats.py", "VISTE"): _SCELTE + " (chiavi stv_vista_*)",
-    ("core/ai_testi_logic.py", "ISTRUZIONI"): _PROMPT,
-    ("core/ai_testi_logic.py", "TEMI"): _PROMPT + "; la scelta del tema mostra ai_tema_*",
-    ("core/alert_piattaforme_logic.py", "FEED_NOTI"): _SCELTE + "; il titolo si salva come nome del feed",
-    ("core/alias_comandi.py", "ALIAS_BASE"): "percorsi di comandi, non testo",
-    ("core/backup_permessi_logic.py", "LIVELLI"): _SCELTE + " (chiavi backup_livello_*)",
-    ("core/classic_entertainment_logic.py", "FACTS_ANIMALI"): _CONTENUTI,
-    ("core/classic_entertainment_logic.py", "JOKES_TEMATICHE"): _CONTENUTI,
-    ("core/command_access.py", "_MESSAGGI"): "ripiego italiano: il gestore degli errori traduce con la chiave accesso_<livello>; " + _BASE,
-    ("core/command_groups.py", "SOTTOGRUPPI"): "descrizioni dei gruppi di comandi: le traduce il traduttore dei comandi (D137)",
-    ("core/command_groups.py", "_DEFINIZIONI"): "descrizioni dei gruppi di comandi: le traduce il traduttore dei comandi (D137)",
-    ("core/counter_logic.py", "NOMI_TIPI"): "usato per cercare nell'autocompletamento; il nome mostrato e' counters_tipo_*; " + _BASE,
-    ("core/custom_command_logic.py", "PERMESSI_TAG"): _SCELTE,
-    ("core/intent_usage.py", "MOTIVAZIONE"): "testo inglese per la richiesta degli intent a Discord, non per gli utenti",
-    ("core/invite_links_logic.py", "ETICHETTE_TIPO"): "italiano di base: il testo mostrato e' invites_tipo_*, provato nella sezione 3",
-    ("core/web_panel_accesso.py", "_VOCI"): "tabella delle rotte del pannello (metodo e percorso), non testo per gli utenti",
-    ("core/piani.py", "LIMITI"): "descrizioni dei limiti: le mostra solo /owner premium piano (italiano, D152)",
-    ("core/piani.py", "_TESTI_LISTINO"): "ripiego italiano per l'owner; " + _BASE,
-    ("core/role_menu_logic.py", "MODELLI_MENU"): "italiano di base dei modelli: il testo mostrato e' rolemenus_modello_*, provato nella sezione 3",
-    ("core/schede_logic.py", "ANZIANITA"): _SCELTE + " (chiavi schede_anz_*)",
-    ("core/segnalazioni_logic.py", "_PAROLE"): "parole cercate nel testo di una segnalazione, non testo mostrato",
-    ("core/ticket_ai_logic.py", "SOLLECITO_LOCALE"): "base italiana che l'AI traduce nella lingua del server, come dice AMMESSE",
+    ("core/ai/ai_testi_logic.py", "ISTRUZIONI"): _PROMPT,
+    ("core/ai/ai_testi_logic.py", "TEMI"): _PROMPT + "; la scelta del tema mostra ai_tema_*",
+    ("core/alert/alert_piattaforme_logic.py", "FEED_NOTI"): _SCELTE + "; il titolo si salva come nome del feed",
+    ("core/comandi/alias_comandi.py", "ALIAS_BASE"): "percorsi di comandi, non testo",
+    ("core/backup/backup_permessi_logic.py", "LIVELLI"): _SCELTE + " (chiavi backup_livello_*)",
+    ("core/giochi/classic_entertainment_logic.py", "FACTS_ANIMALI"): _CONTENUTI,
+    ("core/giochi/classic_entertainment_logic.py", "JOKES_TEMATICHE"): _CONTENUTI,
+    ("core/comandi/command_access.py", "_MESSAGGI"): "ripiego italiano: il gestore degli errori traduce con la chiave accesso_<livello>; " + _BASE,
+    ("core/comandi/command_groups.py", "SOTTOGRUPPI"): "descrizioni dei gruppi di comandi: le traduce il traduttore dei comandi (D137)",
+    ("core/comandi/command_groups.py", "_DEFINIZIONI"): "descrizioni dei gruppi di comandi: le traduce il traduttore dei comandi (D137)",
+    ("core/utilita/counter_logic.py", "NOMI_TIPI"): "usato per cercare nell'autocompletamento; il nome mostrato e' counters_tipo_*; " + _BASE,
+    ("core/comandi/custom_command_logic.py", "PERMESSI_TAG"): _SCELTE,
+    ("core/log/intent_usage.py", "MOTIVAZIONE"): "testo inglese per la richiesta degli intent a Discord, non per gli utenti",
+    ("core/utilita/invite_links_logic.py", "ETICHETTE_TIPO"): "italiano di base: il testo mostrato e' invites_tipo_*, provato nella sezione 3",
+    ("core/pannello/web_panel_accesso.py", "_VOCI"): "tabella delle rotte del pannello (metodo e percorso), non testo per gli utenti",
+    ("core/comandi/piani.py", "LIMITI"): "descrizioni dei limiti: le mostra solo /owner premium piano (italiano, D152)",
+    ("core/comandi/piani.py", "_TESTI_LISTINO"): "ripiego italiano per l'owner; " + _BASE,
+    ("core/ruoli/role_menu_logic.py", "MODELLI_MENU"): "italiano di base dei modelli: il testo mostrato e' rolemenus_modello_*, provato nella sezione 3",
+    ("core/utilita/schede_logic.py", "ANZIANITA"): _SCELTE + " (chiavi schede_anz_*)",
+    ("core/moderazione/segnalazioni_logic.py", "_PAROLE"): "parole cercate nel testo di una segnalazione, non testo mostrato",
+    ("core/ticket/ticket_ai_logic.py", "SOLLECITO_LOCALE"): "base italiana che l'AI traduce nella lingua del server, come dice AMMESSE",
 }
 
 # File ancora da sistemare: {file: numero di frasi}. Deve solo scendere, fino a restare vuoto.
@@ -124,15 +124,15 @@ FILE_DELL_AREA = sorted(
         + glob.glob("cogs/voice_temp/*.py")
         + [
             "cogs/utility/config_history.py",
-            "core/channel_router.py",
-            "core/modmail_logic.py",
-            "core/voice_ticket_logic.py",
-            "core/voice_temp_logic.py",
-            "core/config_trasloco.py",
-            "core/message_log_logic.py",
+            "core/utilita/channel_router.py",
+            "core/ticket/modmail_logic.py",
+            "core/voce/voice_ticket_logic.py",
+            "core/voce/voice_temp_logic.py",
+            "core/base/config_trasloco.py",
+            "core/log/message_log_logic.py",
         ]
-        + glob.glob("core/ticket_*.py")
-        + glob.glob("core/log_*.py")
+        + glob.glob("core/ticket/ticket_*.py")
+        + glob.glob("core/log/log_*.py")
     )
 )
 
@@ -140,9 +140,9 @@ FILE_DELL_AREA = sorted(
 # - motivi del registro di controllo di Discord (reason=...) e motivi salvati nel database (close_reason,
 #   motivo dei casi): non sono testi per gli utenti, restano in italiano;
 # - istruzioni date all'AI (ticket_ai_*), che non le legge nessuno;
-# - core/ticket_modelli_logic.py: raccolta di modelli di pannello in italiano e inglese (ogni altra lingua usa
+# - core/ticket/ticket_modelli_logic.py: raccolta di modelli di pannello in italiano e inglese (ogni altra lingua usa
 #   l'inglese), per scelta di progetto (TKT-080);
-# - core/log_testi_logic.py e il template HTML del transcript: pagine web, fuori dalle lingue del bot;
+# - core/log/log_testi_logic.py e il template HTML del transcript: pagine web, fuori dalle lingue del bot;
 # - elenchi di parole da ignorare, nomi tecnici.
 AMMESSE: dict[str, list[str]] = {
     "cogs/tickets/inattivita.py": [
@@ -159,13 +159,13 @@ AMMESSE: dict[str, list[str]] = {
     ],
     "cogs/voice_temp/voice_temp.py": [
     ],
-    "core/log_forum_service.py": [
+    "core/log/log_forum_service.py": [
         "il forum vuole un tag ma non ne ha"
     ],
-    "core/ticket_ai_logic.py": [
+    "core/ticket/ticket_ai_logic.py": [
         "{{utente}} nessuno dello staff ha ancora risposto. Di cosa hai bisogno? Scrivilo qui: cerco una risposta già pronta, altrimenti avviso lo staff."
     ],
-    "core/ticket_modelli_logic.py": [
+    "core/ticket/ticket_modelli_logic.py": [
         "Assistenza generale con una domanda e il voto finale.",
         "Che tipo di problema è?",
         "Chi vuoi segnalare?",
@@ -196,10 +196,10 @@ AMMESSE: dict[str, list[str]] = {
         "Spiega la collaborazione",
         "Un numero"
     ],
-    "core/ticket_standard_logic.py": [
+    "core/ticket/ticket_standard_logic.py": [
         "\n    il lo la i gli le un uno una di a da in con su per tra fra e ed o ma se che chi cui non\n    del dello della dei degli delle al allo alla ai agli alle dal dallo dalla dai dagli dalle\n    nel nello nella nei negli nelle sul sullo sulla sui sugli sulle\n    mi ti ci vi si ho hai ha abbiamo avete hanno sono sei siamo siete essere avere fare fatto\n    vorrei volevo vorremmo posso puoi puo potete potrei come cosa quando dove perche perché\n    questo questa questi queste quello quella quelli quelle mio mia miei mie tuo tua suo sua\n    ciao salve buongiorno buonasera grazie prego scusa scusate per favore please help aiuto\n    the and for you your with that this have from are was but not can how what when where\n    "
     ],
-    "core/ticket_transcript_logic.py": [
+    "core/ticket/ticket_transcript_logic.py": [
         "<!doctype html>\n<html lang=\"{{{{ lang }}}}\"><head><meta charset=\"utf-8\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"{{{{ csp }}}}\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>{{{{ titolo }}}}{{% if parte %}} ({{{{ parte_testo }}}}){{% endif %}}</title>\n<style>\n:root{{--bg:#fff;--fg:#1f2328;--sub:#59636e;--card:#f3f4f6}}\n@media (prefers-color-scheme:dark){{:root{{--bg:#1e1f22;--fg:#dbdee1;--sub:#949ba4;--card:#2b2d31}}}}\nbody{{background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,sans-serif;margin:0;padding:16px;max-width:860px}}\n.m{{display:flex;gap:12px;padding:8px 0}}.a{{flex:none;width:40px;height:40px;border-radius:50%;background:var(--card);\ndisplay:flex;align-items:center;justify-content:center;font-weight:700}}.b .a{{background:#5865f2;color:#fff}}\n.h span,.f small{{color:var(--sub);font-size:12px}}.t{{white-space:pre-wrap;overflow-wrap:anywhere}}\n.f img{{display:block;max-width:100%;max-height:360px;border-radius:6px;margin-top:6px}}\n.i{{background:var(--card);border-radius:8px;padding:12px;margin-bottom:12px}}.w{{border-left:4px solid #f0b232;padding-left:8px}}\n</style></head><body>\n<div class=\"i\"><h1>{{{{ h1 }}}}{{% if parte %}} · {{{{ parte_testo }}}}{{% endif %}}</h1>\n{{% for k, v in h.righe %}}<div><b>{{{{ k }}}}:</b> {{{{ v }}}}</div>{{% endfor %}}\n{{% if h.avviso %}}<p class=\"w\">{{{{ h.avviso }}}}</p>{{% endif %}}</div>\n{{{{ corpo|safe }}}}\n</body></html>",
         "<div class=\"m{{% if m.bot %}} b{{% endif %}}\"><div class=\"a\">{{{{ m.autore|iniziali }}}}</div><div class=\"c\">\n<div class=\"h\"><b>{{{{ m.autore }}}}</b> <span>{{{{ m.ora }}}}</span></div>\n<div class=\"t\">{{{{ m.testo if m.testo else nessun_testo }}}}</div>\n{{% for a in m.allegati %}}<div class=\"f\">{{% if a.png and immagini %}}<img alt=\"{{{{ a.nome }}}}\" src=\"{{{{ a.png|uri }}}}\">{{% endif %}}\n<small>{{{{ a.nome }}}}{{% if a.tipo %}} · {{{{ a.tipo }}}}{{% endif %}}{{% if a.peso %}} · {{{{ a.peso }}}} byte{{% endif %}}{{% if a.sha256 %}} · SHA-256 {{{{ a.sha256 }}}}{{% endif %}}</small></div>{{% endfor %}}\n</div></div>"
     ],

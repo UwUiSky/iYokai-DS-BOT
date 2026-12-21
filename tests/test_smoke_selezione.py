@@ -35,9 +35,31 @@ def test_sceglie_i_test_che_importano_il_modulo_cambiato(tmp_path):
 def test_riconosce_anche_from_pacchetto_import_modulo(tmp_path):
     radice = _radice_finta(tmp_path)
 
-    scelti = smoke.seleziona_test(["core/safe_http.py"], radice)
+    scelti = smoke.seleziona_test(["core/web/safe_http.py"], radice)
 
     assert "tests/test_safe.py" in scelti
+
+
+def test_un_modulo_in_una_cartella_d_ordine_di_core_si_cerca_come_core_nome(tmp_path):
+    # core/<cartella>/<nome>.py, cartella senza __init__.py: il modulo si importa come core.<nome>
+    radice = _radice_finta(tmp_path)
+    (radice / "core" / "base").mkdir(parents=True)
+
+    scelti = smoke.seleziona_test(["core/base/scheduler.py"], radice)
+
+    assert "tests/test_altro.py" in scelti
+
+
+def test_le_sotto_librerie_vere_di_core_tengono_il_nome_intero(tmp_path):
+    radice = _radice_finta(tmp_path)
+    (radice / "core" / "repositories").mkdir(parents=True)
+    (radice / "core" / "repositories" / "__init__.py").write_text("")
+    (radice / "tests" / "test_repo.py").write_text("from core.repositories.ticket_repo import TicketRepo\n")
+
+    scelti = smoke.seleziona_test(["core/repositories/ticket_repo.py"], radice)
+
+    assert "tests/test_repo.py" in scelti
+    assert "tests/test_altro.py" not in scelti
 
 
 def test_un_test_cambiato_viene_eseguito(tmp_path):

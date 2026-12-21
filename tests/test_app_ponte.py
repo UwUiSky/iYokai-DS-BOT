@@ -3,7 +3,7 @@ tests/test_app_ponte.py
 =======================
 Il «ponte» di iYokai App (D154, #107): dove il bot principale è nel server, l'app si appoggia a lui per leggere la
 storia e scrivere nel canale. Sei casi: bot assente, permessi del bot mancanti, utente che non vede il canale,
-politica dei comandi, lettura/pubblicazione, risposte lunghe. In fondo i cricchetti: solo `core/app_ponte.py` legge la
+politica dei comandi, lettura/pubblicazione, risposte lunghe. In fondo i cricchetti: solo `core/app/app_ponte.py` legge la
 storia di un canale, e il principale non riceve mai i comandi dell'app.
 """
 
@@ -242,7 +242,7 @@ def test_solo_core_app_ponte_legge_la_storia_di_un_canale_nei_cog_dell_app():
 def test_il_ponte_non_registra_comandi_ne_cog_sul_bot_principale():
     """Il principale ha il suo albero: il ponte usa solo il client per la cache e la REST."""
     vietati = {"add_cog", "add_command", "load_extension", "tree", "add_listener", "listen", "sync"}
-    usati = [n.attr for n in ast.walk(_alberi(RADICE / "core" / "app_ponte.py")) if isinstance(n, ast.Attribute)]
+    usati = [n.attr for n in ast.walk(_alberi(RADICE / "core" / "app" / "app_ponte.py")) if isinstance(n, ast.Attribute)]
     assert not vietati & set(usati)
 
 

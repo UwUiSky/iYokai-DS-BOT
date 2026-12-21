@@ -1,7 +1,7 @@
 """
 tests/test_image_manipulation.py
 =====================================
-Test di core/image_manipulation.py — immagini VERE generate in
+Test di core/immagini/image_manipulation.py — immagini VERE generate in
 memoria con Pillow (non file su disco), stesso principio di
 tests/test_image_thumbnail.py se presente altrove nel progetto.
 """

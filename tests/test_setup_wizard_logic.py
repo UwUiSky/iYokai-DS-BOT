@@ -1,7 +1,7 @@
 """
 tests/test_setup_wizard_logic.py
 ====================================
-Test di core/setup_wizard_logic.py — logica pura.
+Test di core/comandi/setup_wizard_logic.py — logica pura.
 """
 
 import pytest

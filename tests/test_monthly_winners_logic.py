@@ -1,7 +1,7 @@
 """
 tests/test_monthly_winners_logic.py
 =======================================
-Test di core/monthly_winners_logic.py — logica pura.
+Test di core/economia/monthly_winners_logic.py — logica pura.
 """
 
 from datetime import datetime, timezone

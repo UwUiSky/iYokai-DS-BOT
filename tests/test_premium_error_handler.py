@@ -1,7 +1,7 @@
 """
 tests/test_premium_error_handler.py
 =======================================
-Test di handle_app_command_error() (core/premium.py) con
+Test di handle_app_command_error() (core/abbonamenti/premium.py) con
 un'Interaction finta minimale — non serve una connessione Discord
 vera, basta un oggetto che espone gli stessi metodi che l'handler
 chiama davvero (response.is_done, response.send_message,

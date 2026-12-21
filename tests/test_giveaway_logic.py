@@ -1,7 +1,7 @@
 """
 tests/test_giveaway_logic.py
 ================================
-Test di core/giveaway_logic.py — logica pura.
+Test di core/utilita/giveaway_logic.py — logica pura.
 """
 
 import random

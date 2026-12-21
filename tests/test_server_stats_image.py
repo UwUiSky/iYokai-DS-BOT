@@ -1,7 +1,7 @@
 """
 tests/test_server_stats_image.py
 ====================================
-Test di core/server_stats_image.py — Pillow VERO (non mock), stesso
+Test di core/utilita/server_stats_image.py — Pillow VERO (non mock), stesso
 principio già usato per test_spam_trap_thumbnails.py: verifica che
 l'immagine prodotta sia davvero apribile e abbia le proprietà attese,
 non solo che la funzione non sollevi.

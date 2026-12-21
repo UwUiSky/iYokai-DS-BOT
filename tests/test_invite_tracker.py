@@ -1,7 +1,7 @@
 """
 tests/test_invite_tracker.py
 ===============================
-Test di core/invite_tracker.py con oggetti Guild/Invite finti
+Test di core/utilita/invite_tracker.py con oggetti Guild/Invite finti
 minimali (espongono solo gli attributi realmente usati: .id per
 Guild, .code/.uses/.inviter per Invite) — non serve una connessione
 Discord vera per verificare la logica di cache e refresh.

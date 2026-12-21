@@ -25,8 +25,8 @@ AUTOMATICI = [
     "cogs/leveling/reputazione.py", "cogs/voice_temp/voice_temp.py", "cogs/utility/ruoli_vocali.py",
     "cogs/utility/backup.py", "cogs/utility/invites.py", "cogs/utility/custom_commands.py",
     "cogs/utility/activity_stats.py", "cogs/utility/ruoli_extra.py", "cogs/utility/conteggio.py",
-    "cogs/tickets/tickets.py", "core/giveaway_fine.py", "core/live_role_logic.py", "core/birthday_worker.py",
-    "core/guild_clan_role_service.py",
+    "cogs/tickets/tickets.py", "core/utilita/giveaway_fine.py", "core/ruoli/live_role_logic.py", "core/utilita/birthday_worker.py",
+    "core/economia/guild_clan_role_service.py",
 ]
 
 

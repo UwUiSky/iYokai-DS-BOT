@@ -1,7 +1,7 @@
 """
 tests/test_spam_trap_transcript.py
 =====================================
-Test di core/spam_trap_transcript.py. Il test più importante è
+Test di core/moderazione/spam_trap_transcript.py. Il test più importante è
 l'escaping anti-XSS: un nickname o un contenuto messaggio con markup
 HTML dentro non deve poter eseguire codice quando lo staff apre il
 transcript in un browser.

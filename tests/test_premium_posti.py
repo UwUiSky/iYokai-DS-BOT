@@ -1,7 +1,7 @@
 """
 tests/test_premium_posti.py
 ===========================
-CFG-034, CFG-035 (#122): posti premium legati a una persona (`core/premium_posti_service.py`), come li legge
+CFG-034, CFG-035 (#122): posti premium legati a una persona (`core/abbonamenti/premium_posti_service.py`), come li legge
 `guild_has_premium_access` e come li mostrano `/admin-bot premium stato|assegna|togli-posto`.
 """
 

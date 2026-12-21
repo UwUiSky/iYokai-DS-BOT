@@ -1,7 +1,7 @@
 """
 tests/test_leveling_logic.py
 ===============================
-Test di core/leveling_logic.py — logica pura, nessuna dipendenza da
+Test di core/economia/leveling_logic.py — logica pura, nessuna dipendenza da
 Discord o dal database.
 """
 

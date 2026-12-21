@@ -1,7 +1,7 @@
 """
 tests/test_custom_webhook_logic.py
 ======================================
-Test di core/custom_webhook_logic.py — logica pura.
+Test di core/web/custom_webhook_logic.py — logica pura.
 """
 
 from core.custom_webhook_logic import (

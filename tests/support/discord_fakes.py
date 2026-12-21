@@ -99,7 +99,7 @@ def fake_role(
 
     # discord.Role definisce __lt__/__le__/__gt__/__ge__ in base alla
     # posizione in gerarchia (vedi _confronto_per_posizione sopra):
-    # core/role_safety.py li usa per capire se un ruolo è "sopra" un
+    # core/ruoli/role_safety.py li usa per capire se un ruolo è "sopra" un
     # altro, quindi il finto deve confrontarsi allo stesso modo.
     ruolo.__lt__ = lambda self, other: _confronto_per_posizione(self, other) < 0
     ruolo.__le__ = lambda self, other: _confronto_per_posizione(self, other) <= 0

@@ -1,7 +1,7 @@
 """
 tests/test_panel_ticket_impostazioni.py
 =======================================
-Pagina «Ticket: impostazioni» (WP1, #91, D16): stesse funzioni dei comandi (`core/ticket_setup.py`, chiave Bloxlink, archivio dei transcript);
+Pagina «Ticket: impostazioni» (WP1, #91, D16): stesse funzioni dei comandi (`core/ticket/ticket_setup.py`, chiave Bloxlink, archivio dei transcript);
 la chiave non torna mai nella pagina; solo gli admin; CSRF; categoria, ruoli e canali sono di questo server.
 """
 

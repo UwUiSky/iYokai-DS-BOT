@@ -1,7 +1,7 @@
 """
 tests/test_image_thumbnail_logic.py
 =======================================
-Test di core/image_thumbnail_logic.py — logica pura, nessuna
+Test di core/immagini/image_thumbnail_logic.py — logica pura, nessuna
 elaborazione immagine vera qui (quella è in
 tests/test_image_thumbnail.py, con Pillow).
 """

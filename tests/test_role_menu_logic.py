@@ -1,7 +1,7 @@
 """
 tests/test_role_menu_logic.py
 ================================
-Test di core/role_menu_logic.py — logica pura, nessuna dipendenza da
+Test di core/ruoli/role_menu_logic.py — logica pura, nessuna dipendenza da
 Discord. Il caso più importante: compute_select_sync() non deve mai
 toccare un ruolo del membro che non appartiene al menu.
 """

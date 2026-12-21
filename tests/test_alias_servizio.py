@@ -98,7 +98,7 @@ def test_solo_il_modulo_di_esecuzione_chiama_il_corpo_di_un_comando():
 
 def test_l_esecuzione_passa_da_tutti_i_controlli_nell_ordine():
     """Cricchetto: `_esegui` chiama, in quest'ordine, permessi di Discord, controlli dell'albero, argomenti, controlli del comando."""
-    sorgente = (RADICE / "core" / "alias_esecuzione.py").read_text(encoding="utf-8")
+    sorgente = (RADICE / "core" / "comandi" / "alias_esecuzione.py").read_text(encoding="utf-8")
     funzione = next(n for n in ast.walk(ast.parse(sorgente)) if isinstance(n, ast.AsyncFunctionDef) and n.name == "_esegui")
     nodi = sorted(
         (n for n in ast.walk(funzione) if isinstance(n, ast.Call) and isinstance(n.func, (ast.Attribute, ast.Name))),
@@ -112,7 +112,7 @@ def test_l_esecuzione_passa_da_tutti_i_controlli_nell_ordine():
 
 def test_l_interazione_del_messaggio_dichiara_il_bot_installato_nel_server():
     """Cricchetto: senza `_integration_owners` la politica del server non verrebbe applicata (is_guild_integration)."""
-    sorgente = (RADICE / "core" / "alias_esecuzione.py").read_text(encoding="utf-8")
+    sorgente = (RADICE / "core" / "comandi" / "alias_esecuzione.py").read_text(encoding="utf-8")
     assert "self._integration_owners = {0:" in sorgente
 
 
@@ -121,7 +121,7 @@ def test_l_ascolto_dei_messaggi_e_chiamato_solo_dal_cog_degli_alias():
         str(f.relative_to(RADICE)) for cartella in ("core", "cogs") for f in (RADICE / cartella).rglob("*.py")
         if "esegui_alias(" in f.read_text(encoding="utf-8")
     ]
-    assert sorted(chiamanti) == ["cogs/utility/alias_comandi.py", "core/alias_esecuzione.py"]
+    assert sorted(chiamanti) == ["cogs/utility/alias_comandi.py", "core/comandi/alias_esecuzione.py"]
 
 
 # ---- alias del server ----

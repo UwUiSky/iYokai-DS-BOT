@@ -1,7 +1,7 @@
 """
 tests/test_memory_guard.py
 ==============================
-Test di core/memory_guard.py. read_rss_bytes() è testato con una
+Test di core/base/memory_guard.py. read_rss_bytes() è testato con una
 chiamata VERA a psutil (nessun mock — è un numero reale del processo
 di test in esecuzione). Il resto usa oggetti finti minimali per bot,
 utenti e voice client, sullo stesso stile già consolidato nel

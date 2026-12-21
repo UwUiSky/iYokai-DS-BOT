@@ -32,12 +32,12 @@ def test_i_file_elencati_esistono(intent):
 
 def test_ogni_cog_che_ascolta_i_membri_e_nell_elenco():
     mancanti = _cog_con_eventi(iu.EVENTI_MEMBRI) - iu.file_elencati(iu.INTENT_MEMBERS)
-    assert not mancanti, f"Aggiungi a core/intent_usage.py (GUILD_MEMBERS): {sorted(mancanti)}"
+    assert not mancanti, f"Aggiungi a core/log/intent_usage.py (GUILD_MEMBERS): {sorted(mancanti)}"
 
 
 def test_ogni_cog_che_ascolta_i_messaggi_e_nell_elenco():
     mancanti = _cog_con_eventi(iu.EVENTI_MESSAGGI) - iu.file_elencati(iu.INTENT_MESSAGE_CONTENT)
-    assert not mancanti, f"Aggiungi a core/intent_usage.py (MESSAGE_CONTENT): {sorted(mancanti)}"
+    assert not mancanti, f"Aggiungi a core/log/intent_usage.py (MESSAGE_CONTENT): {sorted(mancanti)}"
 
 
 def test_gli_intent_accesi_in_main_sono_quelli_dell_elenco():
@@ -50,4 +50,4 @@ def test_gli_intent_accesi_in_main_sono_quelli_dell_elenco():
 
 def test_il_documento_e_aggiornato():
     documento = (RADICE / "docs" / "INTENT_PRIVILEGIATI.md").read_text(encoding="utf-8")
-    assert documento == iu.genera_documento(), "Rigenera docs/INTENT_PRIVILEGIATI.md da core/intent_usage.py"
+    assert documento == iu.genera_documento(), "Rigenera docs/INTENT_PRIVILEGIATI.md da core/log/intent_usage.py"

@@ -1,7 +1,7 @@
 """
 tests/test_template_renderer.py
 ================================
-Test di core/template_renderer.py — SEC-6: `render_template` deve
+Test di core/base/template_renderer.py — SEC-6: `render_template` deve
 sostituire solo placeholder semplici `{nome}`, senza mai eseguire la
 sintassi di formattazione di `str.format` (format spec, indici
 posizionali, attributi/item lookup).

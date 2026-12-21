@@ -2,7 +2,7 @@
 tests/test_verify_vpn_strati.py
 ===============================
 D64: file dei dati, banca dati ASN, servizio esterno (finto: timeout, errore, tetto, cache) e l'insieme
-degli strati in `core/verify_vpn.py`. Nessun file vero, nessuna rete.
+degli strati in `core/verifica/verify_vpn.py`. Nessun file vero, nessuna rete.
 """
 
 import asyncio

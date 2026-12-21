@@ -1,7 +1,7 @@
 """
 tests/test_memory_guard_logic.py
 ====================================
-Test di core/memory_guard_logic.py — logica pura, nessuna dipendenza
+Test di core/base/memory_guard_logic.py — logica pura, nessuna dipendenza
 da psutil o Discord.
 """
 
@@ -52,7 +52,7 @@ class TestShouldSendAlert:
         # 550MB su una soglia di 512MB: livello CRITICAL (tra 100% e
         # 130% della soglia), dove il cooldown si applica ancora — a
         # differenza di EMERGENCY (oltre 130%), che lo bypassa sempre
-        # per progetto (vedi core/memory_guard_logic.py).
+        # per progetto (vedi core/base/memory_guard_logic.py).
         poco_sopra = 550 * 1024 * 1024
         ora = datetime(2026, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
         ultimo_alert = ora - timedelta(minutes=5)

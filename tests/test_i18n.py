@@ -1,7 +1,7 @@
 """
 tests/test_i18n.py
 ======================
-Test di core/i18n.py — logica pura, nessuna dipendenza da Discord.
+Test di core/base/i18n.py — logica pura, nessuna dipendenza da Discord.
 """
 
 from core.i18n import t

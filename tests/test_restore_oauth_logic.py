@@ -1,7 +1,7 @@
 """
 tests/test_restore_oauth_logic.py
 =====================================
-Test di core/restore_oauth_logic.py — nessuna rete; i nonce sono nel database vero.
+Test di core/backup/restore_oauth_logic.py — nessuna rete; i nonce sono nel database vero.
 SEC-3/SEC-19/BUG-21: state firmato, legato al destinatario, valido 7
 giorni, con nonce prenotato durante la callback e consumato solo a
 restore riuscito.
