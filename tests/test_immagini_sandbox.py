@@ -356,7 +356,7 @@ def test_in_un_namespace_di_rete_vuoto_il_processo_risulta_isolato():
     if shutil.which("unshare") is None:
         pytest.skip("manca unshare")
     codice = "from core import immagini_sandbox as s; print(s.rete_isolata())"
-    radice = str(sb.WORKER.parent.parent)
+    radice = str(sb.WORKER.parents[2])
     prova = subprocess.run(["unshare", "-rn", "true"], capture_output=True)
     if prova.returncode != 0:
         pytest.skip("unshare non e' permesso qui")
