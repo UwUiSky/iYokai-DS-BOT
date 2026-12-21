@@ -36,6 +36,10 @@ SEGNALI: dict[str, tuple[int, str]] = {
     # integrità del programma e del sistema
     "tentativi_sul_processo_ac": (30, "integrita"), "protezione_processo_non_attiva": (35, "integrita"),
     "integrita_non_letta": (15, "integrita"), "sistema_non_letto": (20, "integrita"), "moduli_non_letti": (15, "integrita"),
+    # il servizio ha trovato una manomissione di sé stesso (autocontrollo.c). «servizio_manomesso» è sempre presente (base, da sola
+    # supera l'avviso); un debugger sul processo aggiunge; il codice cambiato in memoria pesa di più (prova più forte, da solo è «alto»).
+    "servizio_manomesso": (45, "integrita"), "debugger_utente_agganciato": (25, "integrita"),
+    "integrita_servizio_fallita": (40, "integrita"),
     "test_signing_attivo": (30, "sistema"), "debug_di_avvio_attivo": (30, "sistema"), "debugger_kernel_attivo": (35, "sistema"),
     "hvci_spento": (5, "sistema"), "protezione_dma_kernel_spenta": (10, "sistema"), "secure_boot_spento": (10, "sistema"),
     "secure_boot_non_leggibile": (5, "sistema"), "uefi_in_setup_mode": (25, "sistema"), "secure_launch_spento": (3, "sistema"),

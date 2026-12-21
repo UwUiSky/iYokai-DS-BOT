@@ -71,6 +71,21 @@ def test_i_segnali_si_sommano_si_ordinano_e_il_massimo_e_cento():
     assert K.valuta(_leggi(r)).punteggio == 5 and K.valuta(_leggi(r)).livello == "ok"
 
 
+def test_i_segnali_di_manomissione_del_servizio_pesano():
+    # autocontrollo del servizio (#179): il codice patchato in memoria pesa più del debugger; l'ombrello da solo è già un avviso.
+    # Resta solo un allarme per lo staff (D164): nessun ban automatico anche a «alto».
+    assert K.SEGNALI["integrita_servizio_fallita"][0] > K.SEGNALI["debugger_utente_agganciato"][0]
+    r = _pulito()
+    r["segnali"] = ["servizio_manomesso"]
+    assert K.valuta(_leggi(r)).punteggio == 45 and K.valuta(_leggi(r)).livello == "avviso"
+    r["segnali"] = ["servizio_manomesso", "debugger_utente_agganciato"]       # debugger sul processo
+    assert K.valuta(_leggi(r)).punteggio == 70 and K.valuta(_leggi(r)).livello == "alto"
+    r["segnali"] = ["servizio_manomesso", "integrita_servizio_fallita"]       # codice cambiato: pesa di più
+    assert K.valuta(_leggi(r)).punteggio == 85 and K.valuta(_leggi(r)).livello == "alto"
+    r["segnali"] = ["servizio_manomesso", "debugger_utente_agganciato", "integrita_servizio_fallita"]
+    assert K.valuta(_leggi(r)).punteggio == 100 and K.valuta(_leggi(r)).livello == "alto"
+
+
 def test_un_nome_che_il_server_non_conosce_non_pesa():
     r = _pulito()
     r["segnali"] = ["nome_nuovo_del_programma"] * 3 + ["segnale_inventato"]
