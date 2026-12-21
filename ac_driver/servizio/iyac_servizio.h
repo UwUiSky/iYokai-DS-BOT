@@ -56,6 +56,8 @@
 #define IYAC_ERR_NON_AUTORIZZATO 0x20000006u   /* D210: manca il messaggio firmato dal server, o non vale */
 #define IYAC_ERR_NON_CONSOLE     0x20000007u   /* D210: RIAVVIO da un utente che non è nella sessione console attiva */
 #define IYAC_ERR_CHIAVE_TORNEO   0x20000008u   /* D210: chiave pubblica del server non configurata in questa build */
+#define IYAC_ERR_MANOMESSO       0x20000009u   /* il servizio ha trovato un debugger agganciato o il proprio codice cambiato: si ferma */
+#define IYAC_NOTIZIA_MAX         1536u         /* avviso di manomissione (testo + firma) tenuto nel contesto */
 #define IYAC_RIAVVIO_FORZATO_S   60u    /* T-5 (D197): un minuto di avviso, poi il riavvio chiude i programmi */
 #define IYAC_RINVIO_MIN_S        30u
 #define IYAC_RINVIO_MAX_S        300u
@@ -108,6 +110,7 @@ typedef struct _IYAC_FIRMA {
 BOOL IyacFirmaNuova(IYAC_FIRMA *f);           /* chiave del torneo nuova, effimera (D197) */
 void IyacFirmaCancellaVecchia(void);           /* toglie la chiave fissa dell'AC3 se c'è ancora */
 BOOL IyacBuildFirma(const BYTE *data, size_t len, BYTE signature[64]);   /* firma col segreto della build */
+BOOL IyacManomesso(void);   /* autocontrollo.c: il servizio ha trovato una manomissione di sé stesso (per sempre, fino alla fine del processo) */
 BOOL IyacFirmaFirma(IYAC_FIRMA *f, const BYTE *data, size_t len, BYTE signature[64]);
 void IyacFirmaChiudi(IYAC_FIRMA *f);
 
@@ -286,10 +289,23 @@ typedef struct _IYAC_CONTESTO {
     BYTE sfidaTorneo[32];        /* D210: sfida monouso per il prossimo messaggio firmato dal server */
     ULONGLONG sfidaTick;
     BOOL sfidaValida;
+    DWORD manomissione;          /* indizi di manomissione del servizio (IYAC_MANO_*), 0 = nessuno */
+    size_t notiziaLen;           /* l'avviso di manomissione già pronto (firmato se la chiave c'era), tenuto dopo l'azzeramento */
+    char notizia[IYAC_NOTIZIA_MAX];
 } IYAC_CONTESTO;
 
 DWORD IyacPipeServi(IYAC_CONTESTO *c);
 BOOL IyacNonceValido(const char *text, size_t len);   /* 64 esadecimali minuscoli */
+
+/* ---- autocontrollo.c: il servizio guarda se stesso (debugger agganciato, codice cambiato in memoria) ---- */
+/*
+ * Misura (la sola integrità se `conIntegrita`). Alla PRIMA manomissione: l'avviso si firma una volta con la chiave di sessione (se c'è),
+ * poi chiave di firma, AIK e sfida si azzerano. Niente altro: nessun file toccato, nessun ban, nessun arresto del PC. Restituisce gli
+ * indizi (IYAC_MANO_*) trovati finora. `nonceHex`: il nonce del RAPPORTO in corso, o NULL.
+ */
+DWORD IyacManomissioneControlla(IYAC_CONTESTO *c, BOOL conIntegrita, const char *nonceHex);
+void IyacManomissioneRisposta(IYAC_CONTESTO *c, IYAC_JSON *out);   /* l'avviso al posto della risposta; poi il servizio si ferma */
+int IyacManomissioneSegnali(const char **nomi, int max);            /* i segnali per il rapporto (nessuno se il servizio è integro) */
 
 /* ---- torneo.c: stato del torneo e autorizzazioni firmate dal server (D210) ---- */
 #define IYAC_SFIDA_TORNEO_MS (10u * 60u * 1000u)   /* la sfida per il server vale 10 minuti, una volta sola */

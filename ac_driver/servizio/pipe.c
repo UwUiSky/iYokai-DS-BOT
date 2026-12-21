@@ -114,6 +114,19 @@ static BOOL IyacComando(const char *req, size_t len, const char *testo)
     return len == n && memcmp(req, testo, n) == 0;
 }
 
+/* I comandi che usano la chiave di sessione, la AIK o il segreto della build: con il servizio manomesso non si eseguono. */
+static BOOL IyacComandoUsaSegreti(const char *req, size_t len)
+{
+    static const char *const prefissi[] = { "SESSIONE ", "ATTIVA ", "DOMANDA ", "RAPPORTO " };
+    size_t k;
+
+    for (k = 0; k < ARRAYSIZE(prefissi); k++) {
+        size_t n = strlen(prefissi[k]);
+        if (len >= n && memcmp(req, prefissi[k], n) == 0) return TRUE;
+    }
+    return FALSE;
+}
+
 /*
  * D210: i comandi che possono portare l'autorizzazione del server la hanno in coda, dopo «\nIYAC-TORNEO 1\n». Qui si separa il
  * comando dal messaggio firmato. Solo per questi comandi: gli altri (ELENCO, OVERLAY, INPUT, ...) restano interi.
@@ -186,9 +199,21 @@ static BOOL IyacGestisci(IYAC_CONTESTO *c, const char *intera, size_t lenIntera,
     size_t len = 0;
     size_t lenFirmato = 0;
     BOOL aperto;
+    BOOL usaSegreti;
+    const char *nonceRapporto;
 
     IyacSeparaFirmato(intera, lenIntera, &len, &firmato, &lenFirmato);
     aperto = IyacAvvioTorneoAperto();
+
+    /* Anti-manomissione: prima di ogni comando il servizio guarda se stesso (il codice solo prima dei comandi con i segreti). Se è
+     * manomesso i segreti sono già azzerati e questi comandi ricevono l'avviso, non il loro risultato. Gli altri restano serviti. */
+    usaSegreti = IyacComandoUsaSegreti(req, len);
+    nonceRapporto = (len == 9 + IYAC_NONCE_HEX_CHARS && memcmp(req, "RAPPORTO ", 9) == 0 &&
+                     IyacNonceValido(req + 9, IYAC_NONCE_HEX_CHARS)) ? req + 9 : NULL;
+    if (IyacManomissioneControlla(c, usaSegreti, nonceRapporto) != 0 && usaSegreti) {
+        IyacManomissioneRisposta(c, out);
+        return TRUE;
+    }
 
     if (IyacComando(req, len, "TORNEO sfida")) {
         return IyacTorneoSfida(c, out);

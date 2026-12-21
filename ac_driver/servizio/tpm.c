@@ -175,6 +175,10 @@ static SECURITY_STATUS IyacTpmAik(DWORD *passo)
     DWORD uso = NCRYPT_PCP_IDENTITY_KEY, bit = 2048;
 
     if (g_aik != 0) return ERROR_SUCCESS;
+    if (IyacManomesso()) {   /* servizio manomesso: nessuna AIK nuova */
+        *passo = IYAC_TPM_ERR_AIK;
+        return ERROR_ACCESS_DENIED;
+    }
     if (g_pcp == 0) {
         st = NCryptOpenStorageProvider(&g_pcp, MS_PLATFORM_CRYPTO_PROVIDER, 0);
         if (st != ERROR_SUCCESS) {

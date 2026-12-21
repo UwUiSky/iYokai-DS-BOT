@@ -8,6 +8,7 @@
  */
 #include "iyac_servizio.h"
 #include "smbios_analisi.h"
+#include "autocontrollo_analisi.h"
 
 /* Opzioni CODEINTEGRITY_OPTION_* (valori pubblici di Windows). */
 #define IYAC_CI_TESTSIGN        0x00000002u
@@ -654,6 +655,13 @@ BOOL IyacRapportoCostruisci(IYAC_DRIVER *d, const IYAC_ELENCO *e, const char *no
     IyacJsonKey(out, "sha256"); if (e->stato != IYAC_ELENCO_ASSENTE) IyacJsonHex(out, e->sha256, 32); else IyacJsonNull(out);
     IyacJsonRaw(out, "}");
     if (e->stato != IYAC_ELENCO_OK) IyacSegnale(&global, "elenco_non_valido");
+
+    {
+        /* Anti-manomissione: se il servizio ha trovato una manomissione di sé stesso il rapporto lo dice come gli altri segnali. */
+        const char *mano[IYAC_MANO_SEGNALI_MAX];
+        int nm = IyacManomissioneSegnali(mano, IYAC_MANO_SEGNALI_MAX), im;
+        for (im = 0; im < nm; im++) IyacSegnale(&global, mano[im]);
+    }
 
     IyacJsonKey(out, "segnali");
     IyacJsonSegnali(out, &global);

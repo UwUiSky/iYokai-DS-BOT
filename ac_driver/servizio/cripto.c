@@ -64,6 +64,10 @@ BOOL IyacFirmaNuova(IYAC_FIRMA *f)
     static const LPCWSTR providers[2] = { MS_PLATFORM_CRYPTO_PROVIDER, MS_KEY_STORAGE_PROVIDER };
     int i;
 
+    if (IyacManomesso()) {   /* servizio manomesso: nessuna chiave nuova */
+        SetLastError(IYAC_ERR_MANOMESSO);
+        return FALSE;
+    }
     IyacFirmaChiudi(f);
     for (i = 0; i < 2; i++) {
         SECURITY_STATUS st;
@@ -112,6 +116,10 @@ BOOL IyacBuildFirma(const BYTE *data, size_t len, BYTE signature[64])
     size_t i;
 
     ZeroMemory(signature, 64);
+    if (IyacManomesso()) {   /* servizio manomesso: il segreto della build non firma più */
+        SetLastError(IYAC_ERR_MANOMESSO);
+        return FALSE;
+    }
     for (i = 0; i < 96; i++) {
         blob[sizeof(BCRYPT_ECCKEY_BLOB) + i] = (BYTE)(IyacBuildSegreto[i] ^ IyacBuildMaschera[i]);
         tutto |= blob[sizeof(BCRYPT_ECCKEY_BLOB) + i];

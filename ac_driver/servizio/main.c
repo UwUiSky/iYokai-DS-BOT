@@ -1,7 +1,7 @@
 /*
  * ac_driver/servizio/main.c
  * =========================
- * Servizio Windows iYokaiAC (avvio su richiesta, LocalSystem). Una sessione: avvia il driver,
+ * Servizio Windows iYokaiAC (avvio su richiesta, LocalSystem). All'avvio si auto-controlla (autocontrollo.c). Una sessione: avvia il driver,
  * si fa proteggere, serve la pipe del Desktop, poi chiude tutto e scarica il driver.
  * `iyac_servizio.exe prova <nonce>` fa lo stesso una volta da riga di comando (serve SYSTEM) e
  * stampa il rapporto: è il modo di provarlo nella VM di test.
@@ -56,6 +56,9 @@ static BOOL IyacSessioneApri(IYAC_CONTESTO *c)
     c->lastActivityTick = now;
     c->elenco.stato = IYAC_ELENCO_ASSENTE;
 
+    /* Prima di tutto: il servizio guarda se stesso. Se è manomesso non ha ancora segreti da azzerare; i comandi con i segreti
+     * riceveranno l'avviso e il servizio si fermerà. Il resto (driver, pulizia) funziona, così nessun giocatore resta bloccato. */
+    IyacManomissioneControlla(c, TRUE, NULL);
     if (!IyacDriverAvvia(&c->driver)) {
         return FALSE;
     }
@@ -118,7 +121,7 @@ static void WINAPI IyacServiceMain(DWORD argc, LPWSTR *argv)
     IyacImpostaStato(SERVICE_STOP_PENDING, NO_ERROR, 5000);
     IyacSessioneChiudi(&g_contesto);
     CloseHandle(g_contesto.stopEvent);
-    IyacImpostaStato(SERVICE_STOPPED, result, 0);
+    IyacImpostaStato(SERVICE_STOPPED, g_contesto.manomissione != 0 ? IYAC_ERR_MANOMESSO : result, 0);
 }
 
 static int IyacProva(const WCHAR *nonceW)
@@ -147,6 +150,12 @@ static int IyacProva(const WCHAR *nonceW)
         IyacSessioneChiudi(&c);
         fwprintf(stderr, L"driver non disponibile (serve SYSTEM e il servizio %s installato)\n", IYAC_DRIVER_SERVICE_NAME);
         return 1;
+    }
+    if (c.manomissione != 0) {   /* servizio manomesso: niente rapporto, solo l'avviso */
+        fwrite(c.notizia, 1, c.notiziaLen, stdout);
+        fputc('\n', stdout);
+        IyacSessioneChiudi(&c);
+        return 3;
     }
     if (!IyacJsonInit(&report, IYAC_REPORT_MAX_BYTES)) {
         IyacSessioneChiudi(&c);
