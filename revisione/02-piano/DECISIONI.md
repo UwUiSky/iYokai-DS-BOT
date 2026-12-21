@@ -2646,3 +2646,19 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
   confrontata tra server), `allegati_sicuri._firma` e `tornei_sessione_logic` (catena firmata/valori attesi da altri pezzi),
   `s3_firma` (SigV4 di AWS: lo impone lo standard), PKCE (RFC 7636: S256), tutto l'AC/TPM. Test: test_web_panel_logic,
   test_command_permissions.
+
+## D214 — Versione di Python: 3.11 fino al rilascio, bump a 3.12/3.13 da valutare dopo (owner), 21/12/2026, scelta dell'orchestratore
+- **Stato di fatto.** Il bot è provato e rilasciato su **Python 3.11**. La 3.11 è fissata solo in due posti: i workflow CI
+  Windows (`ac-driver-windows.yml`, `desktop-windows.yml`) e `scripts/installa.sh` (che la installa su Debian/Ubuntu). Nei
+  `requirements*` non c'è nessun «fix» di installazione legato alla versione. Il codice **non usa sintassi legata a una versione**
+  (niente `type` PEP 695, niente `tomllib` in core/cogs) e **le dipendenze hanno le ruote per la 3.13**: di fatto gira anche sulla
+  3.13, che è quella di base su Arch (il PC di sviluppo dell'owner).
+- **Decisione.** Fino al rilascio si resta su **3.11** come versione di riferimento (parità con CI e produzione; la 3.11 è
+  supportata fino a ottobre 2027). Le prove in locale usano la 3.11 con `pyenv` (vedi `GUIDA.md`).
+- **Da valutare DOPO il rilascio (non ora):** alzare il minimo a **3.12 o 3.13** in un solo giro: `python-version` nelle due CI,
+  suite completa sulla nuova versione, `requirements.lock` ricompilato, `GUIDA.md`/`README`/`deploy` aggiornati, `scripts/installa.sh`
+  rivisto. **A favore del 3.12:** è la versione **di base di Ubuntu 24.04** (il target del deploy, D171) → `installa.sh` non dovrebbe
+  più tirare una 3.11 da un PPA. **Contro il farlo ora:** siamo in fase di correzione (F1), nessun bisogno funzionale, cambiare il
+  runtime a metà correzione aggiunge rischio senza vantaggio.
+- **Perché non si sale subito a mano sul PC dell'owner:** per la *simulazione della produzione* conta la parità con il server, non
+  la comodità; la 3.11 via `pyenv` non tocca il Python di sistema di Arch.
