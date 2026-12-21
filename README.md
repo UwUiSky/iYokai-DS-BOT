@@ -124,6 +124,8 @@ di frequenza di Discord e isola i problemi.
 
 ### Su un server Debian o Ubuntu: un comando
 
+#### Consigliato debian 12
+
 ```bash
 git clone https://github.com/UwUiSky/iYokai-DS-BOT.git /opt/iyokai
 cd /opt/iyokai
