@@ -87,3 +87,22 @@ def test_csp_ammette_il_redirect_verso_google():
     """TKT-073: «Collega Google Drive» è un POST che risponde 302 verso accounts.google.com; i browser applicano form-action ai redirect."""
     assert "https://accounts.google.com" in regole.CSP
     assert "https://accounts.google.com" in regole.HOST_MODULI_ESTERNI and "*" not in regole.CSP
+
+
+def test_firme_interne_sono_sha512_e_il_giro_regge():
+    """D213: CSRF e state del pannello sono HMAC-SHA-512 (128 cifre esadecimali)."""
+    token = regole.nuovo_token()
+    csrf = regole.csrf_per(CHIAVE, token)
+    assert len(csrf) == 128
+    assert regole.csrf_valido(CHIAVE, token, csrf)
+    # una firma SHA-256 di prima (64 cifre) non vale piu
+    assert not regole.csrf_valido(CHIAVE, token, csrf[:64])
+    state, cookie = regole.nuovo_state(CHIAVE, adesso=1000)
+    assert len(cookie.rsplit(".", 1)[1]) == 128
+    assert regole.state_valido(CHIAVE, cookie, state, adesso=1001)
+    assert not regole.state_valido(CHIAVE, cookie[:-64], state, adesso=1001)
+
+
+def test_impronta_della_sessione_resta_sha256():
+    """L'impronta e salvata nel database: non cambia (D213)."""
+    assert len(regole.impronta(regole.nuovo_token())) == 64

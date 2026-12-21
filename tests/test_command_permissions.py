@@ -649,3 +649,12 @@ async def test_il_setup_mostra_il_bottone_solo_se_il_link_c_e(monkeypatch):
     monkeypatch.setattr(cp, "link_per_admin", lambda g, u: "https://discord.com/oauth2/authorize?x=1")
     vista = setup_modulo.vista_autorizzazione(GUILD, 77)
     assert [b.url for b in vista.children] == ["https://discord.com/oauth2/authorize?x=1"]
+
+
+def test_lo_state_e_firmato_sha512():
+    """D213: lo state e effimero e verificato solo da noi, HMAC-SHA-512 (128 cifre)."""
+    state = cp.crea_state(GUILD, 77, CHIAVE, ora=1000.0)
+    corpo, firma = state.split(".")
+    assert len(firma) == 128
+    assert cp.verifica_state(state, CHIAVE, ora=1010.0) is not None
+    assert cp.verifica_state(corpo + "." + firma[:64], CHIAVE, ora=1010.0) is None

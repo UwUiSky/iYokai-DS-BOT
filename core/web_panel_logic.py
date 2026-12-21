@@ -69,7 +69,7 @@ def impronta(token: str) -> str:
 
 
 def _firma(chiave: str, testo: str) -> str:
-    return hmac.new(chiave.encode("utf-8"), testo.encode("utf-8", "surrogatepass"), hashlib.sha256).hexdigest()
+    return hmac.new(chiave.encode("utf-8"), testo.encode("utf-8", "surrogatepass"), hashlib.sha512).hexdigest()
 
 
 def csrf_per(chiave: str, token_sessione: str) -> str:

@@ -3,6 +3,9 @@
 ## Aggiornata
 06/12/2026 · ramo `feat/auto-installazione` (blocco AU, #108): vedi sotto. Prima: 30/11/2026 · ramo `feat/prefissi` · più prefissi per server (#167). Prima, 24/11: `feat/riordino` · riordino dei comandi per famiglie e 10 comandi diretti (D137, #122). Prima: r1infra, r1premium.
 
+## Scheda B-SHA512 (D213, #150) — 21/12/2026, ramo feat/sha512-hmac-interno, DB iyokai_wsha512
+FATTA (1 commit). HMAC-SHA-512 in `web_panel_logic._firma` (CSRF, state pannello) e `command_permissions` state OAuth2. Scartati: impronta sessione, segnali account, allegati, tornei, s3_firma, PKCE. Scheda `.claude/schede/B_sha512_hmac_interno.md` non esiste nel ramo: usate le istruzioni dell'orchestratore. Smoke da fare.
+
 ## Scheda L5 (motivi del registro di Discord, #180, D176) — 20/12/2026, ramo fix/motivi-registro, DB iyokai_wl5
 Previsione: 1 voce, 8 commit per gruppo. FATTA. Smoke da fare dopo il merge (moderazione, sicurezza, ticket, vocali, utility, livelli, backup).
 - Helper unico: `motivi_salvati.motivo_registro(origine, chiave, **valori)` (it per i server italiani, en-US per gli altri, tetto 512; `origine` = server, ID o oggetto con guild/guild_id). Chiavi `reg_<file>_<testo>` in 10 lingue (le 8 altre = inglese).

@@ -150,7 +150,7 @@ def crea_state(guild_id: int, user_id: int, chiave_b64: str, *, ora: float | Non
         },
         separators=(",", ":"),
     ).encode()
-    firma = hmac.new(_chiave_firma(chiave_b64), corpo, hashlib.sha256).hexdigest()
+    firma = hmac.new(_chiave_firma(chiave_b64), corpo, hashlib.sha512).hexdigest()
     return base64.urlsafe_b64encode(corpo).decode("ascii") + "." + firma
 
 
@@ -161,7 +161,7 @@ def verifica_state(raw: str, chiave_b64: str, *, ora: float | None = None) -> St
     corpo_b64, _, firma = raw.partition(".")
     try:
         corpo = base64.urlsafe_b64decode(corpo_b64 + "=" * (-len(corpo_b64) % 4))
-        attesa = hmac.new(_chiave_firma(chiave_b64), corpo, hashlib.sha256).hexdigest()
+        attesa = hmac.new(_chiave_firma(chiave_b64), corpo, hashlib.sha512).hexdigest()
         if not uguali(attesa, firma):
             return None
         dati = json.loads(corpo)

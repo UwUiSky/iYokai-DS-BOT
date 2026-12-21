@@ -2639,3 +2639,10 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
   attiva lì al deploy.
 - **Decisione operativa:** per ora si adotta SHA-512 solo negli HMAC/token interni del bot (gratis), si lascia AES-256, NON si
   alzano le curve ECDSA (compatibilità TPM), e si tiene pronto il percorso ibrido ML-DSA. Da rivedere quando le librerie maturano.
+- **Applicato (20/12/2026, ramo `feat/sha512-hmac-interno`):** HMAC-SHA-512 in due punti, effimeri, mai salvati e verificati solo da noi:
+  `web_panel_logic._firma` (token CSRF e `state` OAuth2 del pannello) e `command_permissions` (`crea_state`/`verifica_state` del
+  collegamento dei permessi dei comandi). Costo: i token in volo al deploy diventano non validi una volta sola (si rifà il login o
+  si riapre il link). **Scartati:** `impronta` del token di sessione (salvata nel DB), `account_segnali.impronta_globale` (salvata e
+  confrontata tra server), `allegati_sicuri._firma` e `tornei_sessione_logic` (catena firmata/valori attesi da altri pezzi),
+  `s3_firma` (SigV4 di AWS: lo impone lo standard), PKCE (RFC 7636: S256), tutto l'AC/TPM. Test: test_web_panel_logic,
+  test_command_permissions.
