@@ -99,7 +99,7 @@ class _CorpoFile:
         return pezzo
 
 
-MAX_ELENCO = 70 * 1024   # l'elenco firmato è al massimo 64 KB (ac_driver/strumenti/elenco.py)
+MAX_ELENCO = 70 * 1024   # l'elenco firmato è al massimo 64 KB (vedi strumenti/elenco.py del servizio)
 
 
 class ErroreServizio(Exception):
