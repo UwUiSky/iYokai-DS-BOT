@@ -93,6 +93,7 @@
     <ClCompile Include="pulizia.c" />
     <ClCompile Include="torneo.c" />
     <ClCompile Include="torneo_analisi.c" />
+    <ClCompile Include="autocontrollo_analisi.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="iyac_servizio.h" />
