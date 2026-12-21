@@ -63,7 +63,7 @@ async def test_bottoni_programmato_annullato_non_si_apre(repo):
 @pytest.mark.asyncio
 async def test_elenco_per_stato_include_programmati(repo):
     s = await _programmato(repo)
-    a = await repo.crea(G, 5, 99, "ora?", ["a", "b"], scade_il=ADESSO + timedelta(hours=1))
+    a = await repo.crea(G, 5, 99, "ora?", ["a", "b"], scade_il=datetime.now(timezone.utc) + timedelta(hours=1))
     ids = {r["id"] for r in await repo.elenco_gestione(G, 99)}
     assert {s, a} <= ids
     assert {r["id"] for r in await repo.elenco_gestione(G, 5)} == set()
@@ -139,7 +139,7 @@ async def test_voto_su_opzione_tolta_ha_un_testo_suo(repo, monkeypatch):
 
     monkeypatch.setattr(M, "sondaggi_repo", repo)
     monkeypatch.setattr(M, "lingua_interazione", AsyncMock(return_value="it"))
-    s = await repo.crea(G, 5, 99, "q?", ["a", "b", "c"], scade_il=ADESSO + timedelta(hours=1))
+    s = await repo.crea(G, 5, 99, "q?", ["a", "b", "c"], scade_il=datetime.now(timezone.utc) + timedelta(hours=1))
     await repo.modifica(s, "q?", ["a", "b"], None)
     cog = M.SondaggiBottoniCog(MagicMock())
     i = fake_interaction(user=fake_member(user_id=1))
@@ -164,7 +164,7 @@ async def test_gestisci_riepilogo_elenco_e_chiudi(repo, nativi, monkeypatch):
     monkeypatch.setattr(M, "lingua_interazione", AsyncMock(return_value="it"))
     cog = M.SondaggiBottoniCog(MagicMock())
     cog.aggiorna_messaggio = AsyncMock()
-    s = await repo.crea(G, 5, 99, "chi vince?", ["a", "b"], scade_il=ADESSO + timedelta(hours=1), risultati="alla_fine")
+    s = await repo.crea(G, 5, 99, "chi vince?", ["a", "b"], scade_il=datetime.now(timezone.utc) + timedelta(hours=1), risultati="alla_fine")
     await repo.vota(s, 1, 0, 1, ADESSO)
 
     def chiama(user_id, azione, sondaggio=None, perm=None):

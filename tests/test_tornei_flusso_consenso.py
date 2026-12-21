@@ -18,7 +18,8 @@ from tests.test_ac_registrazioni import G, ORG
 from tests.test_ac_spazio import repo  # noqa: F401 - fixture
 
 A, B, C, D, E = 501, 502, 503, 504, 505
-INIZIO = datetime(2026, 12, 20, 18, 0, tzinfo=timezone.utc)
+# sempre nel futuro: le iscrizioni senza orario esplicito cadono prima del giro T-10 (le altre passano un `ora` finto relativo a INIZIO)
+INIZIO = (datetime.now(timezone.utc) + timedelta(days=2)).replace(hour=18, minute=0, second=0, microsecond=0)
 
 
 @pytest.fixture
