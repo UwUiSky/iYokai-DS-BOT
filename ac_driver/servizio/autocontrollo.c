@@ -267,14 +267,13 @@ static void IyacManoNotizia(IYAC_CONTESTO *c, const char *nonceHex)
 {
     static const char generico[] = "{\"errore\":\"servizio_manomesso\"}";
     IYAC_JSON j;
-    const char *nomi[IYAC_MANO_SEGNALI_MAX];
+    const char *nomi[IYAC_MANO_SEGNALI_MAX] = {0};   /* non con ZeroMemory: su un array di puntatori a const dà C4090 con /sdl */
     int n;
     int i;
     FILETIME ft;
     ULARGE_INTEGER t;
 
     ZeroMemory(&j, sizeof(j));
-    ZeroMemory(nomi, sizeof(nomi));
     ZeroMemory(&ft, sizeof(ft));
     GetSystemTimeAsFileTime(&ft);
     t.LowPart = ft.dwLowDateTime;
@@ -364,11 +363,10 @@ void IyacManomissioneRisposta(IYAC_CONTESTO *c, IYAC_JSON *out)
 
 int IyacManomissioneSegnali(const char **nomi, int max)
 {
-    const char *tutti[IYAC_MANO_SEGNALI_MAX];
+    const char *tutti[IYAC_MANO_SEGNALI_MAX] = {0};   /* non con ZeroMemory: array di puntatori a const → C4090 con /sdl */
     int n;
     int i;
 
-    ZeroMemory(tutti, sizeof(tutti));
     n = IyacManoSegnali((unsigned)InterlockedCompareExchange(&g_maschera, 0, 0), tutti);
     for (i = 0; i < n && i < max; i++) nomi[i] = tutti[i];
     return i;
