@@ -20,7 +20,7 @@ Discord vs. `on_message` nel bot), e vivono sotto lo stesso comando
 `/admin-automod`.
 
 I filtri lato bot controllano anche i messaggi MODIFICATI (`on_message_edit`,
-AMD-021): la modifica non conta come messaggio in più per l'anti-spam, e un
+AMD-021; `on_raw_message_edit` per quelli usciti dalla cache): la modifica non conta come messaggio in più per l'anti-spam, e un
 messaggio modificato più volte vale un solo warn per violazione.
 Il blocco del phishing (NF-31, `/admin-automod-filtri phishing`) usa la lista di
 core/moderazione/phishing_list_fetcher.py: cancella il messaggio e mette in timeout.
@@ -141,7 +141,7 @@ from core.automod_azioni import Bersaglio, e_protetto, esegui_azioni, registra_m
 from core.automod_regole_logic import azioni_dai_nomi_vecchi, condizioni_ok
 from core.automod_parole_logic import MessaggiBrevi
 from core.automod_parole_opzioni import VIOLATION_PAROLE_VIETATE, filtro_sospette, trova_nel_testo
-from core.automod_rate_tracker import rate_tracker
+from core.automod_rate_tracker import AutomodRateTracker, rate_tracker
 from core.bounded_cache import BoundedCache
 from core import automod_calore_logic as calore_logic
 from core.repositories.automod_repo import automod_repo
@@ -282,6 +282,20 @@ _AZIONI_CHE_AVVISANO = frozenset({"dm", "warn", "kick", "ban", "ban_tempo", "avv
 _VIOLAZIONI_PHISHING = frozenset({VIOLATION_PHISHING, VIOLATION_ACCORCIATORI, VIOLATION_INVITI_ADULTI, VIOLATION_SITI_PERICOLOSI, VIOLATION_LINK_PERICOLOSI})
 # AMD-019: le sole violazioni che il testo di un embed può far scattare.
 _VIOLAZIONI_LINK = frozenset({VIOLATION_ANTI_LINK, VIOLATION_PHISHING, VIOLATION_ACCORCIATORI, VIOLATION_SITI_PERICOLOSI, VIOLATION_LINK_PERICOLOSI})
+
+# B5: modifiche di messaggi fuori dalla cache controllate al minuto, per persona e per server (tetto in memoria).
+MAX_MODIFICHE_UTENTE = 30
+MAX_MODIFICHE_SERVER = 300
+MODIFICA_RECENTE_S = 600  # più vecchia: l'evento non è una modifica del testo (puntina, anteprima, thread)
+_modifiche = AutomodRateTracker()
+
+
+def _modifica_da_controllare(guild_id: int, user_id: int) -> bool:
+    adesso = discord.utils.utcnow()
+    if _modifiche.record_and_count(guild_id, user_id, "modifiche", adesso, 60) > MAX_MODIFICHE_UTENTE:
+        return False
+    return _modifiche.record_and_count(guild_id, 0, "modifiche_server", adesso, 60) <= MAX_MODIFICHE_SERVER
+
 
 # SIC-042: esito degli inviti gia' chiesti a Discord (codice -> per adulti?). Tetto in memoria.
 MAX_INVITI_IN_MEMORIA = 2000
@@ -1812,6 +1826,24 @@ class AutomodCog(CogConGruppi, commands.Cog):
             getattr(before, "embeds", None)
         ):
             await self._controlla(after, modificato=True, solo_embed=True)
+
+    @commands.Cog.listener()
+    async def on_raw_message_edit(self, payload: discord.RawMessageUpdateEvent) -> None:
+        """
+        AMD-021 anche per i messaggi usciti dalla cache (discord.py chiama `on_message_edit` solo per quelli in cache,
+        che qui si saltano). Senza il testo di prima: se la modifica è recente si ricontrolla tutto, se no solo gli embed.
+        """
+        if payload.cached_message is not None:
+            return
+        message = payload.message
+        if message.guild is None:
+            return
+        quando = message.edited_at
+        solo_embed = quando is None or (discord.utils.utcnow() - quando).total_seconds() > MODIFICA_RECENTE_S
+        if solo_embed and not message.embeds:
+            return
+        if _modifica_da_controllare(message.guild.id, message.author.id):
+            await self._controlla(message, modificato=True, solo_embed=solo_embed)
 
     async def _parola_vietata(self, message: discord.Message, testo: str, modificato: bool) -> list[int] | None:
         """
