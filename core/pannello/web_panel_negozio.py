@@ -28,7 +28,7 @@ ESITI = {"ok": ("pw_rmenu_ok", False), "non_valido": ("pw_rmenu_non_valido", Tru
 
 def _numero(testo: object, massimo: int) -> int | None:
     testo = str(testo or "").strip()
-    return int(testo) if testo.isascii() and testo.isdigit() and len(testo) <= 10 and int(testo) <= massimo else None
+    return int(testo) if testo.isascii() and testo.isdigit() and len(testo) <= 20 and int(testo) <= massimo else None
 
 
 def registra_rotte(app: web.Application, *, pagina, server, scrittura, chiave_utente) -> None:
