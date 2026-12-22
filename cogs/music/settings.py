@@ -70,6 +70,25 @@ def _testo_o_vuoto(testo: str) -> str:
     return "" if testo == "-" else testo
 
 
+async def _errore_impostazioni(
+    guild, canale_vocale, tutti_i_canali, canale_annunci, riserva, paese, ruolo_dj, togli_ruolo_dj
+) -> str | None:
+    """La chiave del testo che spiega perché queste scelte non vanno, o None."""
+    if canale_vocale is not None and tutti_i_canali:
+        return "settings_scegli_canale_vocale_oppure_tutti"
+    if canale_annunci is not None:  # MUS-058: il bot deve poterci scrivere
+        permessi = canale_annunci.permissions_for(guild.me)
+        if not (permessi.view_channel and permessi.send_messages and permessi.embed_links):
+            return "music_annunci_canale_senza_permessi"
+    if riserva and await music_guild_playlist_repo.get(guild.id, riserva) is None:  # MUS-041: una playlist del server
+        return "playlist_server_non_trovata"
+    if paese is not None and paese.strip() != "-" and paese_valido(paese) is None:  # MUS-015
+        return "music_paese_non_valido"
+    if ruolo_dj is not None and togli_ruolo_dj:
+        return "settings_ruolo_dj_oppure_togli"
+    return None
+
+
 class MusicSettingsCog(CogConGruppi, commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
@@ -163,32 +182,13 @@ class MusicSettingsCog(CogConGruppi, commands.Cog):
                 await testo_per(interaction, "guild_only_command"), ephemeral=True
             )
             return
-        if canale_vocale is not None and tutti_i_canali:
-            await interaction.response.send_message(
-                await testo_per(interaction, "settings_scegli_canale_vocale_oppure_tutti"), ephemeral=True
-            )
+        riserva = None if playlist_di_riserva is None else _testo_o_vuoto(playlist_di_riserva)
+        errore = await _errore_impostazioni(
+            guild, canale_vocale, tutti_i_canali, canale_annunci, riserva, paese, ruolo_dj, togli_ruolo_dj
+        )
+        if errore is not None:
+            await interaction.response.send_message(await testo_per(interaction, errore), ephemeral=True)
             return
-        if canale_annunci is not None:  # MUS-058: il bot deve poterci scrivere
-            permessi = canale_annunci.permissions_for(guild.me)
-            if not (permessi.view_channel and permessi.send_messages and permessi.embed_links):
-                await interaction.response.send_message(
-                    await testo_per(interaction, "music_annunci_canale_senza_permessi"), ephemeral=True
-                )
-                return
-        riserva = None
-        if playlist_di_riserva is not None:  # MUS-041: deve essere una playlist del server
-            riserva = _testo_o_vuoto(playlist_di_riserva)
-            if riserva and await music_guild_playlist_repo.get(guild.id, riserva) is None:
-                await interaction.response.send_message(
-                    await testo_per(interaction, "playlist_server_non_trovata"), ephemeral=True
-                )
-                return
-        paese_scelto = None
-        if paese is not None:  # MUS-015: «-» toglie il filtro del server
-            paese_scelto = None if paese.strip() == "-" else paese_valido(paese)
-            if paese.strip() != "-" and paese_scelto is None:
-                await interaction.response.send_message(await testo_per(interaction, "music_paese_non_valido"), ephemeral=True)
-                return
         cambi = {
             SETTING_MAX_VOLUME: volume_massimo,
             SETTING_MAX_TRACK_MINUTES: durata_massima,
@@ -196,46 +196,32 @@ class MusicSettingsCog(CogConGruppi, commands.Cog):
             SETTING_IDLE_MINUTES: attesa_uscita,
             SETTING_BANNED_WORDS: None if parole_vietate is None else _testo_o_vuoto(parole_vietate),
             SETTING_KNOWN_SITES_ONLY: solo_siti_conosciuti,
+            SETTING_QUEUE_MODE: coda,  # MUS-037
+            SETTING_FALLBACK_PLAYLIST: riserva,  # MUS-041: «-» la toglie
+            SETTING_DAILY_PLAYLIST: playlist_del_giorno,  # MUS-045
+            SETTING_PERSIST_QUEUE: coda_salvata,  # MUS-042
+            SETTING_JUKEBOX_PRICE: prezzo_jukebox,  # MUS-065: 0 lo spegne
+            SETTING_DJ_MODE: modalita_dj,  # MUS-051
+            SETTING_DJ_ROLE: ruolo_dj.id if ruolo_dj is not None else None,
+            SETTING_SKIP_VOTE: voto_salto,  # MUS-052
+            SETTING_EMPTY_PAUSE: pausa_canale_vuoto,  # MUS-053
+            SETTING_BOT_STATUS: stato_bot,  # MUS-061
+            SETTING_AUDIO_ONLY: solo_audio,  # MUS-016
+            SETTING_ANNOUNCE: annunci,  # MUS-057
+            SETTING_ANNOUNCE_CHANNEL: canale_annunci.id if canale_annunci is not None else None,  # MUS-058
+            SETTING_ALLOWED_CHANNEL: canale_vocale.id if canale_vocale is not None else None,
         }
         cambi = {k: v for k, v in cambi.items() if v is not None}
-        if ricerca_predefinita is not None:  # «automatica» toglie la scelta (torna YouTube, poi SoundCloud)
+        # Qui None è una scelta: toglie il valore salvato.
+        if ricerca_predefinita is not None:  # «automatica»: YouTube, poi SoundCloud
             cambi[SETTING_DEFAULT_SEARCH] = None if ricerca_predefinita == "automatica" else ricerca_predefinita
-        if coda is not None:  # MUS-037
-            cambi[SETTING_QUEUE_MODE] = coda
-        if riserva is not None:  # MUS-041: «-» la toglie
-            cambi[SETTING_FALLBACK_PLAYLIST] = riserva
-        if playlist_del_giorno is not None:  # MUS-045
-            cambi[SETTING_DAILY_PLAYLIST] = playlist_del_giorno
-        if coda_salvata is not None:  # MUS-042
-            cambi[SETTING_PERSIST_QUEUE] = coda_salvata
-        if prezzo_jukebox is not None:  # MUS-065: 0 lo spegne
-            cambi[SETTING_JUKEBOX_PRICE] = prezzo_jukebox
-        if ruolo_dj is not None and togli_ruolo_dj:
-            await interaction.response.send_message(
-                await testo_per(interaction, "settings_ruolo_dj_oppure_togli"), ephemeral=True
-            )
-            return
-        if modalita_dj is not None:  # MUS-051
-            cambi[SETTING_DJ_MODE] = modalita_dj
-        if ruolo_dj is not None:
-            cambi[SETTING_DJ_ROLE] = ruolo_dj.id
-        if voto_salto is not None:  # MUS-052
-            cambi[SETTING_SKIP_VOTE] = voto_salto
-        if pausa_canale_vuoto is not None:  # MUS-053
-            cambi[SETTING_EMPTY_PAUSE] = pausa_canale_vuoto
-        if stato_bot is not None:  # MUS-061
-            cambi[SETTING_BOT_STATUS] = stato_bot
-        if paese is not None:  # MUS-015: None toglie la scelta
-            cambi[SETTING_SEARCH_COUNTRY] = paese_scelto
-        if solo_audio is not None:  # MUS-016
-            cambi[SETTING_AUDIO_ONLY] = solo_audio
-        if annunci is not None:  # MUS-057
-            cambi[SETTING_ANNOUNCE] = annunci
-        if canale_annunci is not None:  # MUS-058
-            cambi[SETTING_ANNOUNCE_CHANNEL] = canale_annunci.id
-        if canale_vocale is not None:
-            cambi[SETTING_ALLOWED_CHANNEL] = canale_vocale.id
-        if not cambi and not tutti_i_canali and not togli_ruolo_dj:
+        if paese is not None:  # MUS-015: «-» toglie il filtro del server
+            cambi[SETTING_SEARCH_COUNTRY] = None if paese.strip() == "-" else paese_valido(paese)
+        if togli_ruolo_dj:
+            cambi[SETTING_DJ_ROLE] = None
+        if tutti_i_canali:
+            cambi[SETTING_ALLOWED_CHANNEL] = None
+        if not cambi:
             await interaction.response.send_message(
                 await testo_per(interaction, "settings_non_hai_cambiato_nulla_indica"),
                 ephemeral=True,
@@ -245,10 +231,6 @@ class MusicSettingsCog(CogConGruppi, commands.Cog):
         await interaction.response.defer(ephemeral=True)
         for chiave, valore in cambi.items():
             await save_music_setting(db, guild.id, chiave, valore, interaction.user.id)
-        if togli_ruolo_dj:
-            await save_music_setting(db, guild.id, SETTING_DJ_ROLE, None, interaction.user.id)
-        if tutti_i_canali:
-            await save_music_setting(db, guild.id, SETTING_ALLOWED_CHANNEL, None, interaction.user.id)
 
         impostazioni = await load_music_settings(db, guild.id)
         embed = discord.Embed(

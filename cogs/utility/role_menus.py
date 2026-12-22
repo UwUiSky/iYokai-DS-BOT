@@ -162,6 +162,94 @@ class MenuNonPubblicabile(ErroreTesto):
         return self.testo("it")
 
 
+class _ModificaRifiutata(Exception):
+    """Una modifica al menu non va: porta il testo con chiave da mostrare."""
+
+
+def _colore_del_menu(testo: str) -> int | None:
+    if testo.lower() == "predefinito":
+        return None
+    esadecimale = colore_valido(testo)
+    if esadecimale is None:
+        raise _ModificaRifiutata(TestoConChiave("role_menus_il_colore_va_scritto_come_rrggbb"))
+    return int(esadecimale[1:], 16)
+
+
+async def _controlla_voce_azzera(menu: RoleMenu, accesa: bool) -> None:
+    if not accesa:
+        return
+    if menu.mode != "select":
+        raise _ModificaRifiutata(TestoConChiave("role_menus_la_voce_serve_solo_alle_tendine"))
+    if await role_menu_repo.count_options(menu.id) >= 25:
+        raise _ModificaRifiutata(TestoConChiave("role_menus_la_tendina_ha_gia_25_opzioni"))
+
+
+def _limiti_del_menu(menu: RoleMenu, massimo: int | None, minimo: int | None) -> dict:
+    """RUO-062 e RUO-063: quanti ruoli al massimo e al minimo (0 toglie il limite)."""
+    campi = {}
+    if massimo is not None:
+        campi["max_selectable"] = massimo or None
+    if minimo is not None:
+        campi["min_roles"] = minimo or None
+    nuovo_max = campi.get("max_selectable", menu.max_selectable)
+    nuovo_min = campi.get("min_roles", menu.min_roles)
+    if nuovo_max and nuovo_min and nuovo_min > nuovo_max:
+        raise _ModificaRifiutata(TestoConChiave("app_fun_intervallo"))
+    return campi
+
+
+def _comportamento_del_menu(menu: RoleMenu, comportamento: str | None, durata_minuti: int | None) -> dict:
+    if comportamento is None and durata_minuti is None:
+        return {}
+    nuovo = comportamento or menu.behavior
+    durata = durata_minuti or (menu.temp_seconds // 60 if menu.temp_seconds else None)
+    errore = _errore_comportamento(menu.mode, nuovo, durata)
+    if errore is not None:
+        raise _ModificaRifiutata(errore)
+    if durata_minuti is not None and nuovo != "temp":
+        raise _ModificaRifiutata(TestoConChiave("rolemenus_la_durata_serve_solo_al"))
+    campi = {"behavior": nuovo, "temp_seconds": durata * 60 if nuovo == "temp" and durata else None}
+    if menu.mode == "select" and nuovo == "unique":
+        campi["max_selectable"] = 1
+    return campi
+
+
+def _file_immagine(immagine: bytes) -> discord.File:
+    return discord.File(io.BytesIO(immagine), filename=NOME_FILE_IMMAGINE)
+
+
+async def _manda_menu(channel, guild: discord.Guild, menu: RoleMenu, embed, view, immagine: bytes | None):
+    try:
+        if immagine is not None:
+            return await channel.send(embed=embed, view=view, file=_file_immagine(immagine))
+        return await channel.send(embed=embed, view=view)
+    except discord.HTTPException as errore:
+        logger.warning("Impossibile pubblicare il role menu %s (server %s): %s", menu.id, guild.id, errore)
+        raise MenuNonPubblicabile("rolemenus_pub_pubblicazione") from errore
+
+
+async def _aggiorna_messaggio(message: discord.Message, embed, view, immagine: bytes | None) -> None:
+    if immagine is not None:  # RUO-053: l'immagine si rimanda a ogni modifica
+        await message.edit(embed=embed, view=view, attachments=[_file_immagine(immagine)])
+    elif isinstance(message.attachments, list) and message.attachments:  # immagine tolta
+        await message.edit(embed=embed, view=view, attachments=[])
+    else:
+        await message.edit(embed=embed, view=view)
+
+
+async def _togli_reazioni_vecchie(message: discord.Message, menu: RoleMenu, options: list[RoleMenuOption]) -> None:
+    """Le reazioni dei ruoli tolti dal menu non servono più."""
+    tenute = {opt.emoji for opt in options if opt.emoji}
+    for reazione in list(message.reactions):
+        if menu.external and not reazione.me:
+            continue  # su un messaggio di altri si tolgono solo le reazioni messe dal bot
+        if str(reazione.emoji) not in tenute:
+            try:
+                await message.clear_reaction(reazione.emoji)
+            except discord.HTTPException:
+                pass
+
+
 PAUSA_SVUOTA_SECONDI = 0.5
 PAUSA_CONTATORI_SECONDI = 300
 PAUSA_REAZIONI_SECONDI = 0.25  # RUO-074: una richiesta per reazione, con una pausa
@@ -341,65 +429,19 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
             raise MenuNonPubblicabile("rolemenus_pub_troppo_lungo")
         view = await self._build_view_for_menu(menu, options, conteggi)
 
-        message = None
-        if menu.message_id is not None:
-            try:
-                message = await channel.fetch_message(menu.message_id)
-            except discord.NotFound:
-                message = None  # cancellato a mano: si ripubblica
-            except discord.HTTPException as errore:
-                logger.warning(
-                    "Impossibile leggere il messaggio del role menu %s (server %s): %s",
-                    menu.id, guild.id, errore,
-                )
-                raise MenuNonPubblicabile("rolemenus_pub_lettura") from errore
+        message = await self._messaggio_del_menu(channel, guild, menu)
         nuovo = message is None
         if nuovo and menu.external:  # RUO-072: un messaggio di altri non si ripubblica
             raise MenuNonPubblicabile("rolemenus_pub_messaggio_sparito")
         if nuovo:
-            try:
-                if immagine is not None:
-                    message = await channel.send(
-                        embed=embed, view=view, file=discord.File(io.BytesIO(immagine), filename=NOME_FILE_IMMAGINE)
-                    )
-                else:
-                    message = await channel.send(embed=embed, view=view)
-            except discord.HTTPException as errore:
-                logger.warning(
-                    "Impossibile pubblicare il role menu %s (server %s): %s",
-                    menu.id, guild.id, errore,
-                )
-                raise MenuNonPubblicabile("rolemenus_pub_pubblicazione") from errore
-
-        reazioni_aggiunte: list[str] = []
-        if menu.mode == "reaction":
-            # Le reazioni PRIMA di toccare l'embed: se Discord ne rifiuta una,
-            # il messaggio resta com'era (o, se è nuovo, sparisce).
-            try:
-                esistenti = {str(r.emoji) for r in message.reactions}
-                for opt in options:
-                    if opt.emoji and opt.emoji not in esistenti:
-                        idp = id_emoji_personalizzata(opt.emoji)
-                        if idp is not None and self.bot.get_emoji(idp) is None:
-                            continue  # RUO-075: emoji di un server dove il bot non c'è, la mette l'admin a mano
-                        await message.add_reaction(opt.emoji)
-                        reazioni_aggiunte.append(opt.emoji)
-                        await asyncio.sleep(PAUSA_REAZIONI_SECONDI)
-            except discord.HTTPException as errore:
-                await self._annulla_pubblicazione(message, nuovo, reazioni_aggiunte)
-                raise MenuNonPubblicabile("rolemenus_pub_emoji") from errore
+            message = await _manda_menu(channel, guild, menu, embed, view, immagine)
+        # Le reazioni PRIMA di toccare l'embed: se Discord ne rifiuta una,
+        # il messaggio resta com'era (o, se è nuovo, sparisce).
+        reazioni_aggiunte = await self._metti_reazioni(message, options, nuovo) if menu.mode == "reaction" else []
 
         if not nuovo and not menu.external:
             try:
-                if immagine is not None:  # RUO-053: l'immagine si rimanda a ogni modifica
-                    await message.edit(
-                        embed=embed, view=view,
-                        attachments=[discord.File(io.BytesIO(immagine), filename=NOME_FILE_IMMAGINE)],
-                    )
-                elif isinstance(message.attachments, list) and message.attachments:  # immagine tolta
-                    await message.edit(embed=embed, view=view, attachments=[])
-                else:
-                    await message.edit(embed=embed, view=view)
+                await _aggiorna_messaggio(message, embed, view, immagine)
             except discord.HTTPException as errore:
                 await self._annulla_pubblicazione(message, False, reazioni_aggiunte)
                 logger.warning(
@@ -411,19 +453,44 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
             await role_menu_repo.set_menu_message(menu.id, message.id)
 
         if menu.mode == "reaction":
-            # Le reazioni dei ruoli tolti dal menu non servono più.
-            tenute = {opt.emoji for opt in options if opt.emoji}
-            for reazione in list(message.reactions):
-                if menu.external and not reazione.me:
-                    continue  # su un messaggio di altri si tolgono solo le reazioni messe dal bot
-                if str(reazione.emoji) not in tenute:
-                    try:
-                        await message.clear_reaction(reazione.emoji)
-                    except discord.HTTPException:
-                        pass
+            await _togli_reazioni_vecchie(message, menu, options)
         elif view is not None:
             self.bot.add_view(view, message_id=message.id)
         return message.id
+
+    @staticmethod
+    async def _messaggio_del_menu(channel, guild: discord.Guild, menu: RoleMenu) -> discord.Message | None:
+        """Il messaggio già pubblicato, o None se non c'è mai stato o è stato cancellato a mano."""
+        if menu.message_id is None:
+            return None
+        try:
+            return await channel.fetch_message(menu.message_id)
+        except discord.NotFound:
+            return None
+        except discord.HTTPException as errore:
+            logger.warning(
+                "Impossibile leggere il messaggio del role menu %s (server %s): %s", menu.id, guild.id, errore
+            )
+            raise MenuNonPubblicabile("rolemenus_pub_lettura") from errore
+
+    async def _metti_reazioni(self, message: discord.Message, options: list[RoleMenuOption], nuovo: bool) -> list[str]:
+        """Aggiunge le reazioni che mancano e le restituisce; se Discord ne rifiuta una toglie quelle appena messe."""
+        aggiunte: list[str] = []
+        try:
+            esistenti = {str(r.emoji) for r in message.reactions}
+            for opt in options:
+                if not opt.emoji or opt.emoji in esistenti:
+                    continue
+                idp = id_emoji_personalizzata(opt.emoji)
+                if idp is not None and self.bot.get_emoji(idp) is None:
+                    continue  # RUO-075: emoji di un server dove il bot non c'è, la mette l'admin a mano
+                await message.add_reaction(opt.emoji)
+                aggiunte.append(opt.emoji)
+                await asyncio.sleep(PAUSA_REAZIONI_SECONDI)
+        except discord.HTTPException as errore:
+            await self._annulla_pubblicazione(message, nuovo, aggiunte)
+            raise MenuNonPubblicabile("rolemenus_pub_emoji") from errore
+        return aggiunte
 
     @staticmethod
     async def _annulla_pubblicazione(
@@ -1241,70 +1308,32 @@ class RoleMenuCog(CogConGruppi, commands.Cog):
         if tipo is not None and tipo != menu.mode:  # RUO-088
             await self._cambia_tipo(interaction, guild, menu, tipo)
             return
-        campi: dict = {}
-        if contatori is not None:  # RUO-084
-            campi["show_counts"] = contatori
-        if scade_tra_ore is not None:  # RUO-070
-            campi["expires_at"] = (
-                datetime.now(timezone.utc) + timedelta(hours=scade_tra_ore) if scade_tra_ore else None
-            )
         lingua = await lingua_interazione(interaction)
-        if colore is not None:  # RUO-052
-            if colore.lower() == "predefinito":
-                campi["color"] = None
-            else:
-                esadecimale = colore_valido(colore)
-                if esadecimale is None:
-                    await interaction.response.send_message(
-                        t("role_menus_il_colore_va_scritto_come_rrggbb", lingua), ephemeral=True
-                    )
-                    return
-                campi["color"] = int(esadecimale[1:], 16)
-        if testo_guida is not None:  # RUO-086
-            campi["placeholder"] = testo_guida
-        if risposta is not None:  # RUO-082
-            campi["reply_text"] = risposta
-        if avvisa is not None:  # RUO-081
-            campi["notify"] = avvisa
-        if voce_azzera is not None:  # RUO-087
-            if voce_azzera and menu.mode != "select":
-                await interaction.response.send_message(t("role_menus_la_voce_serve_solo_alle_tendine", lingua), ephemeral=True)
-                return
-            if voce_azzera and await role_menu_repo.count_options(menu_id) >= 25:
-                await interaction.response.send_message(
-                    t("role_menus_la_tendina_ha_gia_25_opzioni", lingua), ephemeral=True
+        try:
+            # Un campo a None nel comando vuol dire «non toccato»; 0 e testo vuoto invece tolgono il valore.
+            campi = {
+                "show_counts": contatori,  # RUO-084
+                "placeholder": testo_guida,  # RUO-086
+                "reply_text": risposta,  # RUO-082
+                "notify": avvisa,  # RUO-081
+                "title": titolo,
+                "description": descrizione,
+            }
+            campi = {campo: valore for campo, valore in campi.items() if valore is not None}
+            if colore is not None:  # RUO-052
+                campi["color"] = _colore_del_menu(colore)
+            if scade_tra_ore is not None:  # RUO-070
+                campi["expires_at"] = (
+                    datetime.now(timezone.utc) + timedelta(hours=scade_tra_ore) if scade_tra_ore else None
                 )
-                return
-            campi["reset_option"] = voce_azzera
-        if massimo is not None:  # RUO-062
-            campi["max_selectable"] = massimo or None
-        if minimo is not None:  # RUO-063
-            campi["min_roles"] = minimo or None
-        nuovo_max = campi.get("max_selectable", menu.max_selectable)
-        nuovo_min = campi.get("min_roles", menu.min_roles)
-        if nuovo_max and nuovo_min and nuovo_min > nuovo_max:
-            await interaction.response.send_message(t("app_fun_intervallo", lingua), ephemeral=True)
+            if voce_azzera is not None:  # RUO-087
+                await _controlla_voce_azzera(menu, voce_azzera)
+                campi["reset_option"] = voce_azzera
+            campi |= _limiti_del_menu(menu, massimo, minimo)
+            campi |= _comportamento_del_menu(menu, comportamento, durata_minuti)
+        except _ModificaRifiutata as rifiuto:
+            await interaction.response.send_message(in_lingua(rifiuto.args[0], lingua), ephemeral=True)
             return
-        if titolo is not None:
-            campi["title"] = titolo
-        if descrizione is not None:
-            campi["description"] = descrizione
-        if comportamento is not None or durata_minuti is not None:
-            nuovo = comportamento or menu.behavior
-            durata = durata_minuti or (menu.temp_seconds // 60 if menu.temp_seconds else None)
-            errore = _errore_comportamento(menu.mode, nuovo, durata)
-            if errore is not None:
-                await interaction.response.send_message(in_lingua(errore, await lingua_interazione(interaction)), ephemeral=True)
-                return
-            if durata_minuti is not None and nuovo != "temp":
-                await interaction.response.send_message(
-                    await testo_per(interaction, "rolemenus_la_durata_serve_solo_al"), ephemeral=True
-                )
-                return
-            campi["behavior"] = nuovo
-            campi["temp_seconds"] = durata * 60 if nuovo == "temp" and durata else None
-            if menu.mode == "select" and nuovo == "unique":
-                campi["max_selectable"] = 1
         if not campi:
             await interaction.response.send_message(await testo_per(interaction, "customcomman_non_hai_indicato_nulla_da"), ephemeral=True)
             return

@@ -88,6 +88,25 @@ async def _fattore_voto(guild_id: int, user_id: int) -> float:
         return 1.0
 
 
+def _sopra_esecutore(guild: discord.Guild, ruolo: discord.Role, esecutore: discord.Member | None) -> bool:
+    """Chi lancia il comando non tocca ruoli alti come il suo o di più, tranne il proprietario del server."""
+    return (
+        esecutore is not None
+        and esecutore.id != guild.owner_id
+        and ruolo.position >= esecutore.top_role.position
+    )
+
+
+def _ruoli_premio_da_togliere(guild: discord.Guild, id_ruoli: list[int], esecutore) -> list[discord.Role]:
+    """Solo i ruoli che il bot può gestire e che chi comanda può toccare."""
+    return [
+        ruolo for ruolo in filter(None, map(guild.get_role, id_ruoli))
+        if not ruolo.managed
+        and ruolo.position < guild.me.top_role.position
+        and not _sopra_esecutore(guild, ruolo, esecutore)
+    ]
+
+
 class GuadagnoXp:
     """XP da messaggi, reazioni, comandi e voce, con annunci e ruoli-premio."""
 
@@ -231,70 +250,15 @@ class GuadagnoXp:
         livello, non nel ricontrollo. Un DM chiuso si ignora. Senza il permesso «Gestisci ruoli»
         il bot salta tutto e lo scrive nel registro una volta sola per server.
         """
-        def fuori_gerarchia(ruolo: discord.Role) -> bool:
-            return (
-                esecutore is not None
-                and esecutore.id != guild.owner_id
-                and ruolo.position >= esecutore.top_role.position
-            )
-
-        ricompense = await level_reward_repo.get_rewards_up_to_level(guild.id, new_level)
-        non_piu_raggiunti = []
-        if togli_superiori:
-            non_piu_raggiunti = [
-                r.role_id
-                for r in await level_reward_repo.list_rewards(guild.id)
-                if r.level_threshold > new_level
-            ]
-        if any(r.livello_vocale for r in ricompense):  # LIV-046: serve anche il livello vocale
-            impostazioni_voce = (await self._config(guild.id)).impostazioni
-            livello_vocale = level_for_xp(
-                await leveling_repo.xp_vocale(guild.id, member.id), impostazioni_voce.max_level, impostazioni_voce.formula
-            )
-            mancanti = [r for r in ricompense if r.livello_vocale > livello_vocale]
-            ricompense = [r for r in ricompense if r.livello_vocale <= livello_vocale]
-            if togli_superiori:
-                non_piu_raggiunti += [r.role_id for r in mancanti]
+        ricompense, non_piu_raggiunti = await self._premi_del_livello(member, guild, new_level, togli_superiori)
         if not ricompense and not non_piu_raggiunti:
             return True
 
         id_da_dare, id_da_togliere = scegli_premi(ricompense, modo)
-        id_ruoli_posseduti = {ruolo.id for ruolo in member.roles}
-        da_assegnare = []
-        for role_id in id_da_dare:
-            if role_id in id_ruoli_posseduti:
-                continue
-            ruolo = guild.get_role(role_id)
-            if ruolo is None:
-                continue
-            if check_role_assignable(guild, ruolo, guild.me, self_service=True) is not None:
-                self._avvisa_una_volta(guild.id, ruolo.id, "Ruolo-premio %s non assegnabile (gerarchia o permessi).")
-                continue
-            if fuori_gerarchia(ruolo):
-                continue
-            da_assegnare.append(ruolo)
-
-        da_togliere = []
-        for role_id in id_da_togliere:
-            if role_id not in id_ruoli_posseduti:
-                continue
-            ruolo = guild.get_role(role_id)
-            # Si tolgono solo i ruoli che il bot può gestire (gerarchia).
-            if ruolo is None or ruolo.managed or ruolo.position >= guild.me.top_role.position:
-                continue
-            if fuori_gerarchia(ruolo):
-                continue
-            da_togliere.append(ruolo)
-
-        da_togliere_sempre = []
-        for role_id in non_piu_raggiunti:
-            ruolo = guild.get_role(role_id) if role_id in id_ruoli_posseduti else None
-            if ruolo is None or ruolo.managed or ruolo.position >= guild.me.top_role.position:
-                continue
-            if fuori_gerarchia(ruolo):
-                continue
-            da_togliere_sempre.append(ruolo)
-
+        posseduti = {ruolo.id for ruolo in member.roles}
+        da_assegnare = self._ruoli_premio_da_dare(guild, [i for i in id_da_dare if i not in posseduti], esecutore)
+        da_togliere = _ruoli_premio_da_togliere(guild, [i for i in id_da_togliere if i in posseduti], esecutore)
+        da_togliere_sempre = _ruoli_premio_da_togliere(guild, [i for i in non_piu_raggiunti if i in posseduti], esecutore)
         if (da_assegnare or da_togliere or da_togliere_sempre) and not guild.me.guild_permissions.manage_roles:
             self._avvisa_una_volta(guild.id, 0, "Al bot manca «Gestisci ruoli»: ruoli-premio %s saltati.")
             return False
@@ -302,17 +266,18 @@ class GuadagnoXp:
         # "Sostituisci": i vecchi ruoli si tolgono SOLO se il nuovo è arrivato
         # (o c'era già). Un ruolo nuovo non assegnabile non lascia il membro
         # senza nessun ruolo-premio.
-        nuovo_assicurato = all(
-            r in id_ruoli_posseduti or r in {x.id for x in da_assegnare} for r in id_da_dare
-        )
+        if not set(id_da_dare) <= posseduti | {ruolo.id for ruolo in da_assegnare}:
+            da_togliere = []
         try:
             if da_assegnare:
-                await add_roles_se_libero(member, 
-                    *da_assegnare, reason=await motivo_registro(guild, "reg_leveling_ruolo_premio_per_aver_raggiunto", new_level=new_level)
+                await add_roles_se_libero(
+                    member, *da_assegnare,
+                    reason=await motivo_registro(guild, "reg_leveling_ruolo_premio_per_aver_raggiunto", new_level=new_level),
                 )
-            if da_togliere and nuovo_assicurato:
+            if da_togliere:
                 await member.remove_roles(
-                    *da_togliere, reason=await motivo_registro(guild, "reg_leveling_ruolo_premio_sostituito_al_livello", new_level=new_level)
+                    *da_togliere,
+                    reason=await motivo_registro(guild, "reg_leveling_ruolo_premio_sostituito_al_livello", new_level=new_level),
                 )
             if da_togliere_sempre:
                 await member.remove_roles(
@@ -327,6 +292,35 @@ class GuadagnoXp:
         if avvisa and da_assegnare:
             await self._avvisa_in_dm(member, guild, da_assegnare, ricompense)
         return True
+
+    async def _premi_del_livello(self, member, guild, livello: int, togli_superiori: bool) -> tuple[list, list[int]]:
+        """I premi che spettano a questo livello e gli ID dei ruoli che non spettano più."""
+        ricompense = await level_reward_repo.get_rewards_up_to_level(guild.id, livello)
+        non_piu_raggiunti = []
+        if togli_superiori:
+            non_piu_raggiunti = [
+                r.role_id
+                for r in await level_reward_repo.list_rewards(guild.id)
+                if r.level_threshold > livello
+            ]
+        if any(r.livello_vocale for r in ricompense):  # LIV-046: serve anche il livello vocale
+            impostazioni_voce = (await self._config(guild.id)).impostazioni
+            livello_vocale = level_for_xp(
+                await leveling_repo.xp_vocale(guild.id, member.id), impostazioni_voce.max_level, impostazioni_voce.formula
+            )
+            if togli_superiori:
+                non_piu_raggiunti += [r.role_id for r in ricompense if r.livello_vocale > livello_vocale]
+            ricompense = [r for r in ricompense if r.livello_vocale <= livello_vocale]
+        return ricompense, non_piu_raggiunti
+
+    def _ruoli_premio_da_dare(self, guild: discord.Guild, id_ruoli: list[int], esecutore) -> list[discord.Role]:
+        ruoli = []
+        for ruolo in filter(None, map(guild.get_role, id_ruoli)):
+            if check_role_assignable(guild, ruolo, guild.me, self_service=True) is not None:
+                self._avvisa_una_volta(guild.id, ruolo.id, "Ruolo-premio %s non assegnabile (gerarchia o permessi).")
+            elif not _sopra_esecutore(guild, ruolo, esecutore):
+                ruoli.append(ruolo)
+        return ruoli
 
     def _avvisa_una_volta(self, guild_id: int, ruolo_id: int, messaggio: str) -> None:
         """Un problema di ruoli (gerarchia, permesso) si scrive nel registro una volta sola per server e ruolo."""
