@@ -13,6 +13,8 @@ import re
 from typing import Any
 
 from core.automod_regole_logic import (
+    AZIONI_CANALE_STAFF_MENU,  # noqa: F401 - riesportate: il pannello le legge da qui
+    AZIONI_UTENTE_MENU,  # noqa: F401
     Azione,
     Orari,
     Regola,
