@@ -50,7 +50,7 @@ def _coppie_griglia(valori: list[str]) -> list[tuple[str, str]]:
     return h.griglia_valida(coppie)
 
 
-def registra_rotte(app: web.Application, *, pagina, errore, scrittura, chiave_utente, url_pannello: str) -> None:
+def registra_rotte(app: web.Application, *, pagina, errore, scrittura, chiave_utente, url_pannello: str) -> None:  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
     """`pagina`, `errore`, `scrittura`: gli aiuti di `build_app`. `url_pannello`: l'indirizzo pubblico del pannello."""
     dominio = servizio.dominio_pannello(url_pannello)
     limite_cerca = LimiteFrequenza(1, 2)

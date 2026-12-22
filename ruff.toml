@@ -17,7 +17,7 @@ select = [
 ignore = ["F402"]
 
 [lint.mccabe]
-max-complexity = 28
+max-complexity = 26
 
 [lint.per-file-ignores]
 # Nei test le fixture si importano senza usarle per nome; i finti provano apposta le cose pericolose.

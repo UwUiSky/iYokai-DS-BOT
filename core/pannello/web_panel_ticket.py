@@ -170,7 +170,7 @@ async def e_staff_del_ticket(guild: discord.Guild, user_id: int, ticket) -> bool
     return True
 
 
-def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittura, chiave_utente) -> None:
+def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittura, chiave_utente) -> None:  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
     limite_risposte = regole.LimiteFrequenza(10, 60)  # per utente: ogni risposta è un messaggio sul server
     limite_stato = regole.LimiteFrequenza(40, 60)  # per utente: la pagina aperta chiede ogni 5-30 secondi
 

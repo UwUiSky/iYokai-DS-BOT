@@ -38,6 +38,11 @@ LIMITE_RIGA_NEGOZIO = 380
 _SG_SHOP = ("shop", "Negozio: spendi i tuoi coin su oggetti o ruoli.")
 
 
+def _campi_cambiati(**scelte: tuple[object, bool | None]) -> dict[str, object]:
+    """Solo i campi da scrivere: ogni scelta è (valore nuovo o None = non toccare, «togli il valore» che vince)."""
+    return {nome: None if togli else valore for nome, (valore, togli) in scelte.items() if togli or valore is not None}
+
+
 class ConfermaAcquistoView(BaseView):
     """
     «Confermi?» prima di un acquisto nel negozio (ECO-069). Solo chi ha dato il
@@ -511,40 +516,18 @@ class ComandiNegozio:
     ) -> None:
         if await _comando_rifiutato(interaction):
             return
-        campi = {}
-        if name is not None:
-            if not name.strip():
-                await interaction.response.send_message(
-                    await testo_per(interaction, "leveling_il_nome_dell_oggetto_non"), ephemeral=True
-                )
-                return
-            campi["name"] = name.strip()
-        if price is not None:
-            campi["price"] = price
-        if scorte_illimitate:
-            campi["stock"] = None
-        elif scorte is not None:
-            campi["stock"] = scorte
-        if description is not None:
-            campi["description"] = description
-        if senza_ruolo_richiesto:
-            campi["required_role_id"] = None
-        elif ruolo_richiesto is not None:
-            campi["required_role_id"] = ruolo_richiesto.id
-        if posizione is not None:
-            campi["sort_order"] = posizione
-        if senza_categoria:
-            campi["category"] = None
-        elif categoria is not None:
-            campi["category"] = categoria
-        if senza_risposta:
-            campi["reply_text"] = None
-        elif risposta is not None:
-            campi["reply_text"] = risposta
-        if senza_scadenza:
-            campi["role_duration_hours"] = None
-        elif durata_ruolo_ore is not None:
-            campi["role_duration_hours"] = durata_ruolo_ore
+        if name is not None and not name.strip():
+            await interaction.response.send_message(
+                await testo_per(interaction, "leveling_il_nome_dell_oggetto_non"), ephemeral=True
+            )
+            return
+        campi = _campi_cambiati(
+            name=(name.strip() if name else None, False), price=(price, False), stock=(scorte, scorte_illimitate),
+            description=(description, False),
+            required_role_id=(ruolo_richiesto.id if ruolo_richiesto else None, senza_ruolo_richiesto),
+            sort_order=(posizione, False), category=(categoria, senza_categoria), reply_text=(risposta, senza_risposta),
+            role_duration_hours=(durata_ruolo_ore, senza_scadenza),
+        )
         if not campi and righe is None:
             await interaction.response.send_message(
                 await testo_per(interaction, "leveling_scegli_almeno_un_valore_da"), ephemeral=True

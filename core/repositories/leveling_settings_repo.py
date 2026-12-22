@@ -69,6 +69,16 @@ class RegolaPiena(Exception):
     """Il server ha già 25 regole di questo tipo."""
 
 
+# (minimo, massimo, 0 vuol dire «spento», codice dell'errore): il minimo non supera mai il massimo.
+_COPPIE_MIN_MAX = (
+    ("work_min", "work_max", False, "lset_lavoro_min_max"),
+    ("text_xp", "text_xp_max", True, "lset_xp_max_sotto_min"),
+    ("pay_min", "pay_max", True, "lset_pay_min_max"),
+    ("drop_min", "drop_max", False, "lset_drop_min_max"),
+    ("puntata_min", "puntata_max", False, "lset_puntata_min_max"),
+)
+
+
 class LevelingSettingsRepository:
     def __init__(self, pool_provider) -> None:
         self._pool_provider = pool_provider
@@ -160,36 +170,13 @@ class LevelingSettingsRepository:
             if nome == "currency_name":
                 campi[nome] = nome_moneta_valido(valore)
 
-        if "work_min" in campi or "work_max" in campi:
-            attuale = (await self.get_config(guild_id)).impostazioni
-            minimo = campi.get("work_min", attuale.work_min)
-            massimo = campi.get("work_max", attuale.work_max)
-            if minimo > massimo:
-                raise ErroreTesto("lset_lavoro_min_max")
-
-        if "text_xp_max" in campi or "text_xp" in campi:
+        for minimo, massimo, zero_spento, errore in _COPPIE_MIN_MAX:
+            if minimo not in campi and massimo not in campi:
+                continue
             attuale = (await self.get_config(guild_id, fresco=True)).impostazioni
-            minimo = campi.get("text_xp", attuale.text_xp)
-            massimo = campi.get("text_xp_max", attuale.text_xp_max)
-            if massimo and massimo < minimo:
-                raise ErroreTesto("lset_xp_max_sotto_min")
-
-        if "pay_min" in campi or "pay_max" in campi:
-            attuale = (await self.get_config(guild_id)).impostazioni
-            minimo = campi.get("pay_min", attuale.pay_min)
-            massimo = campi.get("pay_max", attuale.pay_max)
-            if minimo and massimo and minimo > massimo:
-                raise ErroreTesto("lset_pay_min_max")
-
-        if "drop_min" in campi or "drop_max" in campi:
-            attuale = (await self.get_config(guild_id, fresco=True)).impostazioni
-            if campi.get("drop_min", attuale.drop_min) > campi.get("drop_max", attuale.drop_max):
-                raise ErroreTesto("lset_drop_min_max")
-
-        if "puntata_min" in campi or "puntata_max" in campi:
-            attuale = (await self.get_config(guild_id, fresco=True)).impostazioni
-            if campi.get("puntata_min", attuale.puntata_min) > campi.get("puntata_max", attuale.puntata_max):
-                raise ErroreTesto("lset_puntata_min_max")
+            basso, alto = (campi.get(n, getattr(attuale, n)) for n in (minimo, massimo))
+            if basso > alto and not (zero_spento and 0 in (basso, alto)):
+                raise ErroreTesto(errore)
 
         if campi.get("levelup_mode") == "canale_scelto" and not campi.get("levelup_channel_id"):
             attuale = (await self.get_config(guild_id)).impostazioni.levelup_channel_id
