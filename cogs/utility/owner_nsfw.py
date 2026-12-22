@@ -17,6 +17,8 @@ from core import nsfw_eta
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.config import config
 from core.i18n import testo_per
+from core import owner_totp
+from core.owner_totp import CodiceTotp
 from cogs.ai._comune import taglia
 
 NESSUNA_MENZIONE = discord.AllowedMentions.none()
@@ -47,14 +49,16 @@ class OwnerNsfwCog(CogConGruppi, commands.Cog):
         azione="Stato, sblocco o correzione",
         utente="Persona interessata",
         motivo="Motivo (per sbloccare e correggere)",
-        data="Nuova data di nascita (AAAA-MM-GG)",
+        data="Nuova data di nascita (AAAA-MM-GG)", codice="Codice TOTP"
     )
     @app_commands.choices(azione=AZIONI)
     async def nsfw_cmd(
         self, interaction: discord.Interaction, azione: app_commands.Choice[str], utente: discord.User,
-        motivo: app_commands.Range[str, 5, 512] | None = None, data: app_commands.Range[str, 10, 10] | None = None,
+        motivo: app_commands.Range[str, 5, 512] | None = None, data: app_commands.Range[str, 10, 10] | None = None, codice: CodiceTotp | None = None,
     ) -> None:
         if not await self._solo_owner(interaction):
+            return
+        if not await owner_totp.richiedi(interaction, codice):
             return
         if azione.value == "stato":
             await self._stato(interaction, utente)

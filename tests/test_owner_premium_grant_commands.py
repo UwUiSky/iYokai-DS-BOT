@@ -13,6 +13,17 @@ from core.config import config
 from core.database import Database
 from core.premium import PremiumModule, registry
 
+
+@pytest.fixture(autouse=True)
+def _totp_concesso(monkeypatch):
+    """Il codice TOTP ha i suoi test (test_secondo_fattore, test_owner_comandi_totp): qui si prova il resto."""
+    from core import owner_totp
+
+    async def _si(*_):
+        return True
+
+    monkeypatch.setattr(owner_totp, "richiedi", _si)
+
 _OWNER_ID = config.OWNER_ID
 
 

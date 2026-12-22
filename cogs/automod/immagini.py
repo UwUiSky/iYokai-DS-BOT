@@ -41,6 +41,8 @@ from core.immagini_pipeline import EsitoImmagine, analizza_immagine, impronte
 from core.immagini_trappola_service import libreria_immagini
 from core.safe_image import MAX_IMAGE_BYTES
 from core.giro_periodico import giro_periodico
+from core import owner_totp
+from core.owner_totp import CodiceTotp
 
 logger = logging.getLogger("iyokai.immagini")
 
@@ -227,7 +229,7 @@ class ImmaginiCog(CogConGruppi, commands.Cog):
     @app_commands.describe(
         azione="Cosa fare",
         impronta="SHA-256 o primi 6 caratteri",
-        immagine="Immagine da aggiungere",
+        immagine="Immagine da aggiungere", codice="Codice TOTP"
     )
     @app_commands.choices(azione=AZIONI_LIBRERIA)
     async def libreria(
@@ -235,10 +237,12 @@ class ImmaginiCog(CogConGruppi, commands.Cog):
         interaction: discord.Interaction,
         azione: app_commands.Choice[str],
         impronta: app_commands.Range[str, 6, 64] | None = None,
-        immagine: discord.Attachment | None = None,
+        immagine: discord.Attachment | None = None, codice: CodiceTotp | None = None,
     ) -> None:
         if interaction.user.id != config.OWNER_ID:
             await interaction.response.send_message(await testo_per(interaction, "amimg_owner_solo_proprietario"), ephemeral=True)
+            return
+        if azione.value != "elenca" and not await owner_totp.richiedi(interaction, codice):
             return
         if azione.value == "aggiungi":
             await interaction.response.defer(ephemeral=True)

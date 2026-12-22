@@ -18,6 +18,8 @@ from core import desktop_licenze as licenze
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.config import config
 from core.i18n import testo_per
+from core import owner_totp
+from core.owner_totp import CodiceTotp
 
 _AZIONI = [app_commands.Choice(name=n, value=n) for n in licenze.AZIONI]
 _PIANI = [app_commands.Choice(name=n, value=n) for n in ("gratis", "premium")]
@@ -30,15 +32,17 @@ class DesktopLicenzeCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo("owner", nome="licenza", descrizione="Licenza Desktop di una persona.",
                        sottogruppo=("desktop", "Licenze di iYokai Desktop"))
     @app_commands.describe(azione="Cosa fare", utente="La persona", motivo="Il motivo della revoca",
-                           numero="Quanti dispositivi (1-10)", piano="Solo per il piano")
+                           numero="Quanti dispositivi (1-10)", piano="Solo per il piano", codice="Codice TOTP")
     @app_commands.choices(azione=_AZIONI, piano=_PIANI)
     async def licenza(
         self, interaction: discord.Interaction, azione: app_commands.Choice[str], utente: discord.User,
         motivo: app_commands.Range[str, 1, 200] | None = None, numero: app_commands.Range[int, 1, 10] | None = None,
-        piano: app_commands.Choice[str] | None = None,
+        piano: app_commands.Choice[str] | None = None, codice: CodiceTotp | None = None,
     ) -> None:
         if interaction.user.id != config.OWNER_ID:
             await interaction.response.send_message(await testo_per(interaction, "desktop_licenza_riservato"), ephemeral=True)
+            return
+        if not await owner_totp.richiedi(interaction, codice):
             return
         try:
             lic = await licenze.applica(

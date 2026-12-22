@@ -10110,5 +10110,6 @@
   "leveling_gilda_nome_non_valido": "Il nome della gilda non è valido: dopo la pulizia (niente inviti, menzioni o caratteri invisibili) non resta niente.",
   "leveling_gilda_nome_staff": "Il nome o il tag della gilda imita lo staff o il bot (parole come «discord», «iyokai», «staff», «mod», «admin»). Scegline un altro.",
   "voicetemp_nome_non_ammesso": "Questo nome non è ammesso: contiene un invito, parole vietate dal server o solo caratteri invisibili. Scegline un altro.",
-  "cfg_rimasto_protetto": "🔒 Rimasto com'era: {elenco}. Lo cambia solo il proprietario del server o un extra owner."
+  "cfg_rimasto_protetto": "🔒 Rimasto com'era: {elenco}. Lo cambia solo il proprietario del server o un extra owner.",
+  "owner_2fa_bloccato_dm": "⚠️ Troppi codici TOTP sbagliati: i comandi protetti sono bloccati per {minuti} minuti. Se non eri tu, il tuo account Discord può essere in mani altrui: cambia la password e chiudi le sessioni."
 }

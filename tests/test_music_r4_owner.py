@@ -30,6 +30,17 @@ from core.repositories.music_owner_repo import MusicOwnerRepository
 from tests.test_music_playlist import _Risposte
 
 
+@pytest.fixture(autouse=True)
+def _totp_concesso(monkeypatch):
+    """Il codice TOTP ha i suoi test (test_secondo_fattore, test_owner_comandi_totp): qui si prova il resto."""
+    from core import owner_totp
+
+    async def _si(*_):
+        return True
+
+    monkeypatch.setattr(owner_totp, "richiedi", _si)
+
+
 # --------------------------- logica pura ---------------------------
 def test_mus070_host_senza_password_ne_credenziali():
     assert host_del_nodo("http://127.0.0.1:2333") == "127.0.0.1:2333"

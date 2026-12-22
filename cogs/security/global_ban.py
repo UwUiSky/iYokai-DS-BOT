@@ -54,6 +54,8 @@ from core.repositories.rete_repo import rete_repo
 from core.security_raid_state import nuke_in_corso, raid_in_corso
 from core.security_access import SETTING_STAFF_ROLES, is_staff_exempt, premium_sbloccato
 from core.motivi_salvati import motivo_registro
+from core import owner_totp
+from core.owner_totp import CodiceTotp
 
 logger = logging.getLogger("iyokai.global_ban")
 
@@ -468,13 +470,15 @@ class GlobalBanCog(CogConGruppi, commands.Cog):
         descrizione="Ban di rete (con conferma)",
         sottogruppo=("system", "Codice, annunci, statistiche"),
     )
-    @app_commands.describe(utente="Chi bannare dalla rete", motivo="Motivo (max 200 caratteri)")
+    @app_commands.describe(utente="Chi bannare dalla rete", motivo="Motivo (max 200 caratteri)", codice="Codice TOTP")
     async def ban_rete_cmd(
-        self, interaction: discord.Interaction, utente: discord.User, motivo: app_commands.Range[str, 5, 200]
+        self, interaction: discord.Interaction, utente: discord.User, motivo: app_commands.Range[str, 5, 200], codice: CodiceTotp | None = None
     ) -> None:
         """Solo lo staff iYokai (D190 §8): chiede conferma, poi segna a vita e annuncia nei server della rete che lo vogliono."""
         if interaction.user.id != config_bot.OWNER_ID:
             await interaction.response.send_message(await testo_per(interaction, "owner_solo_proprietario"), ephemeral=True)
+            return
+        if not await owner_totp.richiedi(interaction, codice):
             return
         if utente.bot or utente.id == config_bot.OWNER_ID:
             await interaction.response.send_message(await testo_per(interaction, "banrete_non_possibile"), ephemeral=True)

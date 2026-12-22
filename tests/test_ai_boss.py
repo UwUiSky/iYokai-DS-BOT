@@ -23,6 +23,17 @@ from core.repositories.leveling_settings_repo import leveling_settings_repo
 from tests.support.ai_finto import TrasportoFinto, servizio_finto
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member, fake_text_channel
 
+
+@pytest.fixture(autouse=True)
+def _totp_concesso(monkeypatch):
+    """Il codice TOTP ha i suoi test (test_secondo_fattore, test_owner_comandi_totp): qui si prova il resto."""
+    from core import owner_totp
+
+    async def _si(*_):
+        return True
+
+    monkeypatch.setattr(owner_totp, "richiedi", _si)
+
 G, C, U1, U2 = 8101, 8102, 8103, 8104
 
 

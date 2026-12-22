@@ -154,6 +154,8 @@ from core.repositories.main_radio_repo import main_radio_repo
 from core.repositories.music_jukebox_repo import music_jukebox_repo
 from core.safe_http import url_e_sicuro
 from core.blocchi_deboli import BlocchiDeboli
+from core import owner_totp
+from core.owner_totp import CodiceTotp
 
 logger = logging.getLogger("iyokai.music")
 
@@ -2022,12 +2024,14 @@ class MusicCog(CogConGruppi, commands.Cog):
     )
     @app_commands.describe(
         query="URL o ricerca",
-        label="Nome descrittivo (facoltativo)",
+        label="Nome descrittivo (facoltativo)", codice="Codice TOTP"
     )
     async def nonstop_main_add_track(
         self, interaction: discord.Interaction, query: app_commands.Range[str, 1, 500],
-        label: app_commands.Range[str, 1, 200] | None = None
+        label: app_commands.Range[str, 1, 200] | None = None, codice: CodiceTotp | None = None
     ) -> None:
+        if not await owner_totp.richiedi(interaction, codice):
+            return
         if query.strip().startswith("local:"):
             await interaction.response.send_message(
                 await testo_per(interaction, "music_player_per_i_file_della_cartella_inediti"), ephemeral=True
@@ -2058,12 +2062,14 @@ class MusicCog(CogConGruppi, commands.Cog):
     )
     @app_commands.describe(
         filename="File nella cartella inediti",
-        label="Nome descrittivo (facoltativo)",
+        label="Nome descrittivo (facoltativo)", codice="Codice TOTP"
     )
     async def nonstop_main_add_local(
         self, interaction: discord.Interaction, filename: app_commands.Range[str, 1, 255],
-        label: app_commands.Range[str, 1, 200] | None = None
+        label: app_commands.Range[str, 1, 200] | None = None, codice: CodiceTotp | None = None
     ) -> None:
+        if not await owner_totp.richiedi(interaction, codice):
+            return
         if not config.MAIN_RADIO_LOCAL_FOLDER:
             await interaction.response.send_message(
                 await testo_per(interaction, "music_player_main_radio_local_folder_non_e"),
@@ -2108,10 +2114,12 @@ class MusicCog(CogConGruppi, commands.Cog):
         nome="remove-track",
         descrizione="Rimuove una traccia dalla playlist della radio.",
     )
-    @app_commands.describe(track_id="ID della traccia")
+    @app_commands.describe(track_id="ID della traccia", codice="Codice TOTP")
     async def nonstop_main_remove_track(
-        self, interaction: discord.Interaction, track_id: int
+        self, interaction: discord.Interaction, track_id: int, codice: CodiceTotp | None = None
     ) -> None:
+        if not await owner_totp.richiedi(interaction, codice):
+            return
         rimossa = await main_radio_repo.remove_track(track_id)
         if rimossa:
             await interaction.response.send_message(await testo_per(interaction, "music_player_traccia_rimossa"), ephemeral=True)

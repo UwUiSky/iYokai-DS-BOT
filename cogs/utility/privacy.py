@@ -30,6 +30,8 @@ from core.repositories.data_deletion_request_repo import (
     STATO_RIFIUTATA,
     data_deletion_request_repo,
 )
+from core import owner_totp
+from core.owner_totp import CodiceTotp
 
 logger = logging.getLogger("iyokai.privacy")
 
@@ -120,10 +122,12 @@ class PrivacyCog(CogConGruppi, commands.Cog):
         descrizione="Esegue una cancellazione e avvisa.",
         sottogruppo=SOTTOGRUPPO_OWNER,
     )
-    @app_commands.describe(richiesta="Il numero della richiesta")
+    @app_commands.describe(richiesta="Il numero della richiesta", codice="Codice TOTP")
     async def privacy_approva(
-        self, interaction: discord.Interaction, richiesta: app_commands.Range[int, 1, 2**53 - 1]
+        self, interaction: discord.Interaction, richiesta: app_commands.Range[int, 1, 2**53 - 1], codice: CodiceTotp | None = None
     ) -> None:
+        if not await owner_totp.richiedi(interaction, codice):
+            return
         await interaction.response.defer(ephemeral=True)
         esito = await servizio.esegui_richiesta(db.pool, richiesta, interaction.user.id)
         if esito is None:
@@ -145,13 +149,15 @@ class PrivacyCog(CogConGruppi, commands.Cog):
         descrizione="Rifiuta una richiesta.",
         sottogruppo=SOTTOGRUPPO_OWNER,
     )
-    @app_commands.describe(richiesta="Il numero della richiesta", motivo="Il motivo per l'utente")
+    @app_commands.describe(richiesta="Il numero della richiesta", motivo="Il motivo per l'utente", codice="Codice TOTP")
     async def privacy_rifiuta(
         self,
         interaction: discord.Interaction,
         richiesta: app_commands.Range[int, 1, 2**53 - 1],
-        motivo: app_commands.Range[str, 1, MOTIVO_MAX],
+        motivo: app_commands.Range[str, 1, MOTIVO_MAX], codice: CodiceTotp | None = None,
     ) -> None:
+        if not await owner_totp.richiedi(interaction, codice):
+            return
         await interaction.response.defer(ephemeral=True)
         riga = await data_deletion_request_repo.get(richiesta)
         chiusa = riga is not None and await data_deletion_request_repo.chiudi(

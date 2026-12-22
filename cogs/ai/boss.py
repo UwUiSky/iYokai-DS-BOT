@@ -42,6 +42,8 @@ from core.ui_base import BaseView
 from core.giro_periodico import giro_periodico
 from core.ai_testi_logic import chiave_libreria
 from core.i18n import lingua_risposta, t, testo_guild, testo_per
+from core import owner_totp
+from core.owner_totp import CodiceTotp
 
 logger = logging.getLogger("iyokai.ai_boss")
 
@@ -413,13 +415,15 @@ class AiBossCog(CogConGruppi, commands.Cog):
         )
 
     @comando_di_gruppo("owner", nome="boss-rete", descrizione="Pubblica o chiude il boss di rete.", sottogruppo=SOTTOGRUPPI["owner ai"])
-    @app_commands.describe(nome="Nome del mostro (vuoto: chiude)", aspetto="Come appare", vita_extra="Vita in più")
+    @app_commands.describe(nome="Nome del mostro (vuoto: chiude)", aspetto="Come appare", vita_extra="Vita in più", codice="Codice TOTP")
     async def boss_rete(
         self, interaction: discord.Interaction, nome: app_commands.Range[str, 2, 40] | None = None,
-        aspetto: app_commands.Range[str, 0, 200] = "", vita_extra: app_commands.Range[int, 0, 100000] = 0,
+        aspetto: app_commands.Range[str, 0, 200] = "", vita_extra: app_commands.Range[int, 0, 100000] = 0, codice: CodiceTotp | None = None,
     ) -> None:
         if interaction.user.id != config.OWNER_ID:
             await interaction.response.send_message(await testo_per(interaction, "ai_boss_questo_comando_e_solo_del"), ephemeral=True)
+            return
+        if not await owner_totp.richiedi(interaction, codice):
             return
         if nome is None:
             n = await ai_gioco_repo.rete_chiudi()

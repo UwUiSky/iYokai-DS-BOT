@@ -23,6 +23,8 @@ from core.config import config
 from core.i18n import testo_per
 from core.rete_protezione_vista import BottoneRete, puo_togliere_timeout
 from core.repositories.rete_repo import rete_repo
+from core import owner_totp
+from core.owner_totp import CodiceTotp
 
 logger = logging.getLogger("iyokai.rete")
 
@@ -163,17 +165,19 @@ class ReteProtezioneCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner", nome="rete", descrizione="Blocca server che segnalano male.",
     )
-    @app_commands.describe(azione="Cosa fare", server_id="ID del server", motivo="Perché (per blocca)")
+    @app_commands.describe(azione="Cosa fare", server_id="ID del server", motivo="Perché (per blocca)", codice="Codice TOTP")
     @app_commands.choices(azione=AZIONI_OWNER)
     async def rete_owner(
         self,
         interaction: discord.Interaction,
         azione: app_commands.Choice[str],
         server_id: app_commands.Range[str, 5, 20] | None = None,
-        motivo: app_commands.Range[str, 0, 200] | None = None,
+        motivo: app_commands.Range[str, 0, 200] | None = None, codice: CodiceTotp | None = None,
     ) -> None:
         if interaction.user.id != config.OWNER_ID:
             return await interaction.response.send_message(await testo_per(interaction, "rete_owner_solo_proprietario"), ephemeral=True)
+        if azione.value != "elenca" and not await owner_totp.richiedi(interaction, codice):
+            return
         if azione.value == "elenca":
             righe = [f"`{r['guild_id']}` {discord.utils.escape_markdown((r['motivo'] or '')[:100])}" for r in await rete_repo.elenco_bloccati(25)]
             return await interaction.response.send_message("\n".join(righe) or await testo_per(interaction, "rete_owner_elenco_vuoto"), ephemeral=True)

@@ -18,6 +18,17 @@ from core.repositories.nsfw_eta_repo import NsfwEtaRepository
 from core.repositories.nsfw_eta_verifica_repo import NsfwEtaVerificaRepository
 from tests.support.discord_fakes import fake_interaction, fake_member
 
+
+@pytest.fixture(autouse=True)
+def _totp_concesso(monkeypatch):
+    """Il codice TOTP ha i suoi test (test_secondo_fattore, test_owner_comandi_totp): qui si prova il resto."""
+    from core import owner_totp
+
+    async def _si(*_):
+        return True
+
+    monkeypatch.setattr(owner_totp, "richiedi", _si)
+
 STAFF, UTENTE = 5, 111
 ADESSO = datetime(2026, 12, 12, 10, 0, tzinfo=timezone.utc)
 

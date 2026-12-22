@@ -106,6 +106,8 @@ from core.verify_logic import (
     meets_mutual_servers,
 )
 from core.motivi_salvati import motivo_registro
+from core import owner_totp
+from core.owner_totp import CodiceTotp
 
 logger = logging.getLogger("iyokai.verify")
 
@@ -828,11 +830,13 @@ class VerifyCog(CogConGruppi, commands.Cog):
         descrizione="Storico dei server e IP (VPN).",
         sottogruppo=("system", "Codice, annunci, statistiche"),
     )
-    @app_commands.describe(utente="Di chi vedere lo storico")
-    async def storico_vpn(self, interaction: discord.Interaction, utente: discord.User) -> None:
+    @app_commands.describe(utente="Di chi vedere lo storico", codice="Codice TOTP")
+    async def storico_vpn(self, interaction: discord.Interaction, utente: discord.User, codice: CodiceTotp | None = None) -> None:
         """Il proprietario del bot vede sempre i nomi dei server; gli admin solo il numero (D65)."""
         if interaction.user.id != config_bot.OWNER_ID:
             await interaction.response.send_message(await testo_per(interaction, "owner_solo_proprietario"), ephemeral=True)
+            return
+        if not await owner_totp.richiedi(interaction, codice):
             return
         from cogs.utility._owner_pagine import invia_a_pagine
         from core.verify_vpn_staff import righe_storico_owner, storico_owner
@@ -852,11 +856,13 @@ class VerifyCog(CogConGruppi, commands.Cog):
         descrizione="IP e impronta di una persona",
         sottogruppo=("system", "Codice, annunci, statistiche"),
     )
-    @app_commands.describe(utente="Di chi vedere IP e impronta")
-    async def segnali_account(self, interaction: discord.Interaction, utente: discord.User) -> None:
+    @app_commands.describe(utente="Di chi vedere IP e impronta", codice="Codice TOTP")
+    async def segnali_account(self, interaction: discord.Interaction, utente: discord.User, codice: CodiceTotp | None = None) -> None:
         """Solo il proprietario del bot (D183): mai gli admin, mai i log. Il messaggio è privato."""
         if interaction.user.id != config_bot.OWNER_ID:
             await interaction.response.send_message(await testo_per(interaction, "owner_solo_proprietario"), ephemeral=True)
+            return
+        if not await owner_totp.richiedi(interaction, codice):
             return
         from cogs.utility._owner_pagine import invia_a_pagine
         from core import account_segnali
@@ -873,11 +879,13 @@ class VerifyCog(CogConGruppi, commands.Cog):
         descrizione="Di chi è un codice di caso",
         sottogruppo=("system", "Codice, annunci, statistiche"),
     )
-    @app_commands.describe(codice="Codice (es. ban_12.abc234)")
-    async def codice_caso(self, interaction: discord.Interaction, codice: app_commands.Range[str, 3, 40]) -> None:
+    @app_commands.describe(codice="Codice (es. ban_12.abc234)", codice_2fa="Codice TOTP")
+    async def codice_caso(self, interaction: discord.Interaction, codice: app_commands.Range[str, 3, 40], codice_2fa: CodiceTotp | None = None) -> None:
         """Solo il proprietario del bot (D185): per le richieste delle autorità. Mai mostrato ai server."""
         if interaction.user.id != config_bot.OWNER_ID:
             await interaction.response.send_message(await testo_per(interaction, "owner_solo_proprietario"), ephemeral=True)
+            return
+        if not await owner_totp.richiedi(interaction, codice_2fa):
             return
         from core import nome_caso
 

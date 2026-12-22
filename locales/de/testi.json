@@ -10110,5 +10110,6 @@
   "leveling_gilda_nome_non_valido": "Der Gildenname ist ungültig: Nach der Bereinigung (keine Einladungen, Erwähnungen oder unsichtbaren Zeichen) bleibt nichts übrig.",
   "leveling_gilda_nome_staff": "Gildenname oder Tag imitiert das Team oder den Bot (Wörter wie „discord“, „iyokai“, „staff“, „mod“, „admin“). Wähle einen anderen.",
   "voicetemp_nome_non_ammesso": "Dieser Name ist nicht erlaubt: Er enthält eine Einladung, vom Server verbotene Wörter oder nur unsichtbare Zeichen. Wähle einen anderen.",
-  "cfg_rimasto_protetto": "🔒 Unverändert geblieben: {elenco}. Das kann nur der Servereigentümer oder ein Extra-Owner ändern."
+  "cfg_rimasto_protetto": "🔒 Unverändert geblieben: {elenco}. Das kann nur der Servereigentümer oder ein Extra-Owner ändern.",
+  "owner_2fa_bloccato_dm": "⚠️ Zu viele falsche TOTP-Codes: Geschützte Befehle sind für {minuti} Minuten gesperrt. Warst du das nicht, ist dein Discord-Konto womöglich kompromittiert: Passwort ändern und Sitzungen beenden."
 }

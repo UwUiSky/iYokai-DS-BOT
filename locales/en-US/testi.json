@@ -10110,5 +10110,6 @@
   "leveling_gilda_nome_non_valido": "The guild name is not valid: after cleaning (no invites, mentions or invisible characters) nothing is left.",
   "leveling_gilda_nome_staff": "The guild name or tag imitates the staff or the bot (words like \"discord\", \"iyokai\", \"staff\", \"mod\", \"admin\"). Pick another one.",
   "voicetemp_nome_non_ammesso": "This name is not allowed: it contains an invite, words banned by the server, or only invisible characters. Pick another one.",
-  "cfg_rimasto_protetto": "🔒 Left as it was: {elenco}. Only the server owner or an extra owner can change it."
+  "cfg_rimasto_protetto": "🔒 Left as it was: {elenco}. Only the server owner or an extra owner can change it.",
+  "owner_2fa_bloccato_dm": "⚠️ Too many wrong TOTP codes: protected commands are locked for {minuti} minutes. If it wasn't you, your Discord account may be compromised: change your password and end all sessions."
 }

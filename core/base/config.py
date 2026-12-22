@@ -402,7 +402,7 @@ class Config:
     # Spento se non c'è ENABLE_HOT_PATCH=1. `HOT_PATCH_REPO` è "proprietario/repository"; il token serve solo se il
     # repository è privato (permesso di sola lettura sul contenuto).
     ENABLE_HOT_PATCH: bool = field(default=False)
-    # Segreto TOTP (base32) del secondo fattore di eval, shell, cog load e aggiornamento a caldo
+    # Segreto TOTP (base32) del secondo fattore dei comandi protetti dell'owner
     # (core/base/secondo_fattore.py). Vuoto = quei comandi si rifiutano: si fanno solo da console.
     OWNER_TOTP_SECRET: str = field(default="", repr=False)
     HOT_PATCH_REPO: str = field(default="UwUiSky/iYokai-DS-BOT")

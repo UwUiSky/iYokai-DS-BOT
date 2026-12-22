@@ -22,6 +22,17 @@ from core.database import Database
 
 
 @pytest.fixture(autouse=True)
+def _totp_concesso(monkeypatch):
+    """Il codice TOTP ha i suoi test (test_secondo_fattore, test_owner_comandi_totp): qui si prova il resto."""
+    from core import owner_totp
+
+    async def _si(*_):
+        return True
+
+    monkeypatch.setattr(owner_totp, "richiedi", _si)
+
+
+@pytest.fixture(autouse=True)
 def _secondo_fattore_concesso(monkeypatch):
     """Il secondo fattore (TOTP, blocco A voce 12) ha i suoi test in test_secondo_fattore.py: qui si prova il resto."""
     import cogs.utility.owner_premium as _owner
@@ -39,7 +50,8 @@ class _FakeResponse:
         self.sent_embeds: list = []
         self.deferred = False
 
-    async def send_message(self, content: str = None, embed=None, ephemeral: bool = False) -> None:
+    async def send_message(self, content: str = None, embed=None, ephemeral: bool = False, view=None) -> None:
+        self.view = view
         if content is not None:
             self.sent_messages.append(content)
         if embed is not None:
@@ -47,6 +59,9 @@ class _FakeResponse:
 
     async def defer(self, ephemeral: bool = False) -> None:
         self.deferred = True
+
+    async def edit_message(self, **kwargs) -> None:
+        pass
 
 
 class _FakeFollowup:
@@ -285,6 +300,8 @@ async def test_announce_conta_correttamente_raggiunti_e_falliti():
     interaction = _FakeInteraction(user_id=_OWNER_ID)
 
     await cog.announce.callback(cog, interaction, message="Nuovo aggiornamento!")
+    assert guild_raggiungibile._canale.sent_embeds == []  # prima l'anteprima
+    await interaction.response.view.invia.callback(interaction)
 
     testo_risposta = interaction.response.sent_messages[-1]
     assert "1 server" in testo_risposta

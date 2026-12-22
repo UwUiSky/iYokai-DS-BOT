@@ -17,6 +17,8 @@ from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.config import config
 from core.i18n import testo_per
 from core.repositories.autorisposte_globali_repo import autorisposte_globali_repo
+from core import owner_totp
+from core.owner_totp import CodiceTotp
 
 _SCELTE = [app_commands.Choice(name=n, value=n) for n in ("aggiungi", "togli", "elenco")]
 
@@ -28,14 +30,16 @@ class RisposteGlobaliCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo("owner", nome="risposte-globali", descrizione="Risposte globali (max 20)",
                        sottogruppo=("system", "Codice, annunci, statistiche"))
     @app_commands.describe(azione="Cosa fare", innesco="La frase che la fa scattare", risposta="Cosa risponde il bot",
-                           numero="Numero da togliere")
+                           numero="Numero da togliere", codice="Codice TOTP")
     @app_commands.choices(azione=_SCELTE)
     async def risposte_globali(
         self, interaction: discord.Interaction, azione: app_commands.Choice[str], innesco: app_commands.Range[str, 1, 100] | None = None,
-        risposta: app_commands.Range[str, 1, 1000] | None = None, numero: app_commands.Range[int, 1, 2_000_000_000] | None = None,
+        risposta: app_commands.Range[str, 1, 1000] | None = None, numero: app_commands.Range[int, 1, 2_000_000_000] | None = None, codice: CodiceTotp | None = None,
     ) -> None:
         if interaction.user.id != config.OWNER_ID:
             await interaction.response.send_message(await testo_per(interaction, "risposte_globali_comando_riservato_al_proprietario_del_bot"), ephemeral=True)
+            return
+        if azione.value != "elenco" and not await owner_totp.richiedi(interaction, codice):
             return
         if azione.value == "elenco":
             righe = [f"**{g.id}** · `{g.innesco[:60]}` → {g.risposta[:80]}" for g in await autorisposte_globali_repo.elenco()]

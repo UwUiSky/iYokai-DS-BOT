@@ -2689,3 +2689,11 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
 server o un extra owner. Gli altri fanno il resto e la risposta dice cosa è rimasto. Se un extra owner spegne un
 modulo di sicurezza, il proprietario riceve un DM. La regola sta in `core/base/config_schema.py`. Accendere o
 spegnere un singolo modulo con il suo comando resta al livello SECURITY, con l'avviso di prima.
+
+## D218 (22/12/2026) — Quali comandi dell'owner chiedono il TOTP (#150)
+
+Chiedono il codice i comandi di `/owner` e `/owner-radio` che eseguono codice, distruggono, leggono dati di persone o
+parlano a tutti i server (per le azioni miste solo quelle che cambiano). L'elenco completo, e quello degli innocui,
+è in `tests/test_owner_comandi_totp.py`: un comando nuovo non classificato fa fallire il test. Passo usato, errori e
+blocco stanno nel database (`secondo_fattore_stato`): senza database si rifiuta. Il codice vale una volta sola,
+quindi due comandi di fila vogliono due codici (30 secondi l'uno dall'altro).
