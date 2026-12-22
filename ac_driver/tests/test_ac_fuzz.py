@@ -4,6 +4,8 @@ ac_driver/tests/test_ac_fuzz.py
 Dati a caso contro iYokai AC (#150). Tre prove: gli analizzatori puri del servizio (SMBIOS, log TCG, PCI, USB, torneo, …)
 sotto ASan e UBSan; il VERO `ioctl.c` del driver con lo stub del kernel, tutte le combinazioni storte di codice, lunghezza e
 intestazione; il fuzzer da lanciare in macchina virtuale (`strumenti/fuzz_ioctl.c`), qui solo compilato.
+Le prime due vogliono ASan, che c'è solo su Linux: girano nel lavoro `test` di bot.yml (lì uno strumento che manca è un
+errore, non un salto), non in quello di Windows.
 La CI di notte dà più tempo con `IYOKAI_FUZZ_SECONDI`.
 """
 
@@ -20,6 +22,14 @@ from ac_driver.tests import compilatori as cc
 RADICE = Path(__file__).resolve().parent.parent
 SECONDI = int(os.environ.get("IYOKAI_FUZZ_SECONDI", "8"))
 CLANG = shutil.which("clang")
+SOLO_LINUX = pytest.mark.skipif(not cc.SU_LINUX, reason="ASan e il fuzzer girano su Linux (bot.yml)")
+
+
+def _manca(cosa: str) -> None:
+    """Sul PC di chi sviluppa la prova si salta; nella CI no, se no nessuno si accorge che non gira più."""
+    if os.environ.get("CI"):
+        pytest.fail(cosa)
+    pytest.skip(cosa)
 
 # Semi: intestazioni vere, così il fuzzer parte già dentro i formati.
 SEMI = {
@@ -35,7 +45,7 @@ SEMI = {
 @pytest.fixture(scope="module")
 def fuzzer(tmp_path_factory) -> Path:
     if CLANG is None:
-        pytest.skip("clang non installato")
+        _manca("clang non installato")
     uscita = tmp_path_factory.mktemp("fuzz") / "fuzz"
     r = subprocess.run(
         [CLANG, "-g", "-O1", "-fsanitize=fuzzer,address,undefined", "-fno-sanitize-recover=all",
@@ -43,11 +53,12 @@ def fuzzer(tmp_path_factory) -> Path:
         capture_output=True, text=True, check=False,
     )
     if "libclang_rt" in r.stderr:
-        pytest.skip("manca la libreria del fuzzer (apt install libclang-rt-18-dev)")
+        _manca("manca la libreria del fuzzer (apt install libclang-rt-18-dev)")
     assert r.returncode == 0, r.stderr[-3000:]
     return uscita
 
 
+@SOLO_LINUX
 def test_nessun_dato_storto_fa_leggere_fuori_dal_buffer(fuzzer, tmp_path):
     corpo = tmp_path / "corpo"
     corpo.mkdir()
@@ -176,8 +187,10 @@ NTSTATUS IyacIommuCollect(IYAC_IOMMU_OUT *o) { PIENA(o); return STATUS_SUCCESS; 
 '''
 
 
-@pytest.mark.skipif(cc.GCC is None, reason="gcc non installato")
+@SOLO_LINUX
 def test_ogni_ioctl_storto_viene_rifiutato_senza_toccare_altra_memoria():
+    if cc.GCC is None:
+        _manca("gcc non installato")
     assert "ok" in cc.esegui_driver(IOCTL % {"finti": FINTI}, extra=["-g", "-fsanitize=address,undefined", "-fno-sanitize-recover=all"])
 
 
