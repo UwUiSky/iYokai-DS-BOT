@@ -51,6 +51,7 @@ from core.config_history_logic import (
     leggi_data,
 )
 from core.i18n import lingua_interazione, lingue_disponibili, t as tr, testo_per
+from core.json_sicuro import carica_json
 from core.invio_file import FileTroppoGrande, invia_file_su_interazione
 from core.modules_updated_logic import emetti_modules_updated, stato_moduli
 from core.backup_permessi_logic import LIVELLI as LIVELLI_BACKUP
@@ -463,18 +464,13 @@ def errore_schema_import(dati, lingua: str = "it") -> str | None:
     return _errore_settings(settings, lingua)
 
 
-def _rifiuta_costante(nome: str):
-    """json.loads accetta NaN e Infinity, che non sono JSON e PostgreSQL rifiuta."""
-    raise ValueError(f"unsupported constant: {nome}")  # il file non è JSON: chi lo importa vede un testo generico
-
-
 def leggi_json_import(grezzo: bytes):
     """
     Decodifica il file di /admin-bot-config import (UTF-8, BOM ammesso). Solleva
-    ValueError o RecursionError se non è un JSON accettabile: NaN,
-    interi smisurati, annidamento troppo profondo, byte non UTF-8.
+    ValueError se non è un JSON accettabile: NaN, interi smisurati,
+    annidamento troppo profondo, byte non UTF-8.
     """
-    return json.loads(grezzo.decode("utf-8-sig"), parse_constant=_rifiuta_costante)
+    return carica_json(grezzo)
 
 
 # Limiti di Discord: 2000 caratteri per un messaggio, 4096 per la
@@ -967,7 +963,7 @@ class ConfigHistoryCog(CogConGruppi, commands.Cog):
         grezzo = await leggi_allegato(file)
         try:
             dati = leggi_json_import(grezzo)
-        except (ValueError, RecursionError):
+        except ValueError:
             await interaction.response.send_message(
                 await testo_per(interaction, "cfg_import_json_non_valido"),
                 ephemeral=True,

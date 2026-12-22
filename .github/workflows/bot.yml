@@ -78,14 +78,15 @@ jobs:
           python-version: ${{ matrix.python }}
           cache: pip
       - name: Librerie di sistema
-        timeout-minutes: 12
+        timeout-minutes: 20
         # Un deposito che non risponde non blocca il lavoro per un'ora: poco tempo per file, e si riprova.
         run: |
           printf 'Acquire::Retries "5";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\n' | sudo tee /etc/apt/apt.conf.d/99prove
           for giro in 1 2 3; do
-            sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive timeout 210 apt-get install -y ffmpeg libegl1 libgl1 \
+            sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive timeout -k 20 360 apt-get -o DPkg::Lock::Timeout=90 install -y ffmpeg libegl1 libgl1 \
               libxkbcommon0 libdbus-1-3 libfontconfig1 gcc-mingw-w64-x86-64 clang-18 libclang-rt-18-dev && exit 0
-            sudo dpkg --configure -a
+            sleep 10  # chi è stato interrotto può tenere ancora occupato dpkg: non è un motivo per arrendersi
+            sudo dpkg --configure -a || true
           done
           exit 1
       - name: Librerie Python

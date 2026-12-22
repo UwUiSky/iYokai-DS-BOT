@@ -35,6 +35,7 @@ from aiohttp import web
 
 from core import server_protetto
 from core.config import config
+from core.json_sicuro import controlla_profondita
 from core.redacted_access_log import RedactedAccessLogger
 from core.web_panel_logic import ip_del_client, proxy_fidati
 from core.webhook_rate_tracker import (
@@ -115,6 +116,7 @@ def build_app(*, webhook_repo, get_channel) -> web.Application:
 
         try:
             payload = await request.json()
+            controlla_profondita(payload)
         except Exception:
             return web.json_response({"error": "corpo JSON non valido"}, status=400)
 

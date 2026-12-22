@@ -133,7 +133,7 @@ def leggi_file_importazione(contenuto: bytes, lingua: str = "it") -> tuple[list[
         return [], t("music_import_file_grande", lingua, kb=FILE_MAX_BYTE // 1024)
     try:
         dati = carica_json(contenuto.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError, RecursionError):  # RecursionError: "[[[[…" annidato
+    except ValueError:  # anche byte non UTF-8 e "[[[[…" annidato
         return [], t("music_import_json_non_valido", lingua)
     if not isinstance(dati, dict) or dati.get("formato") != FORMATO_FILE:
         return [], t("music_import_formato", lingua)

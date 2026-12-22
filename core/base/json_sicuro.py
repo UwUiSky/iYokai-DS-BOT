@@ -2,7 +2,7 @@
 core/base/json_sicuro.py
 ========================
 L'unico punto per leggere un JSON che arriva da fuori (corpo di una richiesta, file caricato, testo incollato).
-Ogni difetto di lettura, anche un JSON annidato oltre il limite dell'interprete (RecursionError), diventa `ValueError`:
+Ogni difetto di lettura, anche un JSON annidato oltre `MASSIMA_PROFONDITA`, diventa `ValueError`:
 chi chiama gestisce un solo errore e risponde 400, mai 500.
 Funzioni coperte: SPEC §25.3 (sicurezza, #150)
 """
@@ -14,6 +14,10 @@ import re
 
 
 MASSIMO_INTERO = 2**63 - 1  # il BIGINT del database: un numero più grande non è mai un id né una quantità vera
+
+
+# Un limite nostro: quello dell'interprete (RecursionError) cambia con la versione di Python, dalla 3.12 è molto più alto.
+MASSIMA_PROFONDITA = 100
 
 
 def _intero(testo: str) -> int:
@@ -45,6 +49,19 @@ def _solo_testo_vero(valore) -> None:
             da_vedere += v
 
 
+def controlla_profondita(valore) -> None:
+    """`ValueError` se elenchi e oggetti sono annidati oltre `MASSIMA_PROFONDITA`: chi li percorre dopo non deve cadere."""
+    livello = [valore]
+    for _ in range(MASSIMA_PROFONDITA):
+        livello = [
+            figlio for v in livello if isinstance(v, (dict, list))
+            for figlio in (v.values() if isinstance(v, dict) else v) if isinstance(figlio, (dict, list))
+        ]
+        if not livello:
+            return
+    raise ValueError("json_troppo_profondo")
+
+
 def carica_json(dati: str | bytes | bytearray):
     """
     Il valore del JSON. `ValueError` per testo storto, byte non UTF-8, annidamento troppo profondo, `NaN`, caratteri che il
@@ -55,6 +72,8 @@ def carica_json(dati: str | bytes | bytearray):
         valore = json.loads(testo, parse_int=_intero, parse_constant=_costante)
     except RecursionError as errore:
         raise ValueError("json_troppo_profondo") from errore
+    if testo.count("[") + testo.count("{") > MASSIMA_PROFONDITA:  # con meno parentesi non può essere troppo profondo
+        controlla_profondita(valore)
     if _SOSPETTI.search(testo):
         _solo_testo_vero(valore)
     return valore

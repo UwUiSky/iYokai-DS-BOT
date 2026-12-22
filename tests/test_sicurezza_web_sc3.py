@@ -60,6 +60,21 @@ def test_carica_json_rifiuta_con_un_solo_errore():
             carica_json(storto)
 
 
+def test_la_profondita_ammessa_non_dipende_da_python():
+    """Dalla 3.12 Python legge senza errori un JSON annidato migliaia di volte: il limite deve essere il nostro."""
+    from core.json_sicuro import MASSIMA_PROFONDITA as N, controlla_profondita
+
+    def annidato(n: int) -> str:
+        return '{"a":[' * (n // 2) + "1" + "]}" * (n // 2)
+
+    assert carica_json(annidato(N))
+    with pytest.raises(ValueError, match="json_troppo_profondo"):
+        carica_json(annidato(N + 2))
+    larga = [[i] for i in range(5000)]  # larga ma non profonda: va bene
+    controlla_profondita(larga)
+    assert carica_json(str(larga)) == larga
+
+
 async def test_stato_sessione_con_numero_enorme(ac, monkeypatch):
     from core import tornei_sessione_servizio as V
     from core.repositories.tornei_sessioni_repo import SessioniRepository

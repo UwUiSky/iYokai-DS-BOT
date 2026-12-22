@@ -95,6 +95,21 @@ async def test_token_inesistente_restituisce_404():
 
 
 @pytest.mark.asyncio
+async def test_corpo_troppo_annidato_restituisce_400():
+    canale = _FakeChannel()
+    webhook = _FakeWebhook(1, 100, 500, "il-token", "Monitor", "{message}")
+    app = _build_app_con_canale(webhook, canale)
+
+    async with TestClient(TestServer(app)) as client:
+        risposta = await client.post(
+            "/webhook/il-token", data='{"message":' + "[" * 500 + "]" * 500 + "}", headers={"Content-Type": "text/plain"}
+        )
+
+    assert risposta.status == 400
+    assert canale.sent_messages == []
+
+
+@pytest.mark.asyncio
 async def test_corpo_non_json_restituisce_400():
     canale = _FakeChannel()
     webhook = _FakeWebhook(1, 100, 500, "il-token", "Monitor", "{message}")
