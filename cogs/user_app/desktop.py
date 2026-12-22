@@ -20,10 +20,10 @@ from core import desktop_logic as logica
 from core.desktop_dispositivi import avvisa_nuovo_dispositivo
 from core.desktop_logic import MAX_PAROLE, ErroreDesktop, impronta, normalizza_parole, nuovo_token
 from core.i18n import lingua_interazione, t, testo_per
+from core.repositories.pannello_limiti_repo import limite_codici
 from core.repositories.desktop_repo import desktop_repo
 from core.ui_base import BaseView
 from core.user_app_bot import e_istanza_app
-from core.web_panel_logic import LimiteFrequenza
 
 TEMPO_VISTA = 120.0  # secondi: poi i bottoni non rispondono più
 
@@ -39,9 +39,6 @@ async def _testo_troppi(utente_id: int, lingua: str, piattaforma: str = logica.P
     righe = await desktop_repo.dispositivi(utente_id, piattaforma)
     elenco = "\n".join(f"• **{r['nome']}**" for r in righe)
     return t("app_desktop_troppi_dispositivi", lingua, massimo=len(righe), piattaforma=NOMI_PIATTAFORMA[piattaforma], elenco=elenco)[:1900]
-
-
-_LIMITE_CODICI = LimiteFrequenza(5, 60)  # codici scritti per persona al minuto: il codice breve non si indovina a tentativi
 
 
 class _Conferma(BaseView):
@@ -159,7 +156,7 @@ class DesktopCog(commands.Cog):
         lingua = await lingua_interazione(interaction)
         utente = interaction.user.id
         normalizzato = logica.normalizza_codice(codice)
-        if not _LIMITE_CODICI.consenti(str(utente)):
+        if not await limite_codici(desktop_repo, utente):  # il codice breve non si indovina a tentativi (W12)
             await interaction.response.send_message(t("app_desktop_codice_troppi_tentativi", lingua), ephemeral=True)
             return
         accoppiamento = await desktop_repo.nome_dell_accoppiamento(logica.impronta_codice(normalizzato)) if normalizzato else None

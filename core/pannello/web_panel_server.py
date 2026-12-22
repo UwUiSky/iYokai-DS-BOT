@@ -142,6 +142,14 @@ def build_app(
     limite_verifica = regole.LimiteFrequenza(30, 60)
     limite_scritture = regole.LimiteFrequenza(30, 60)
     # Questi tre contano nel database: un riavvio non li azzera (voce 6 del blocco A).
+    # W12: contro la forza bruta anche dopo un riavvio (prima si guarda il contatore in memoria, che non costa)
+    accessi_persistente = LimitePersistente("accesso_pannello", 10, 60, "rete", pool_provider=lambda: sessioni._pool)
+    verifica_persistente = LimitePersistente("verifica_web", 30, 60, "rete", pool_provider=lambda: sessioni._pool)
+
+    async def _troppi(memoria, persistente, request: web.Request) -> bool:
+        indirizzo = _ip(request)
+        return not memoria.consenti(indirizzo) or not await persistente.consenti_ip(indirizzo)
+
     limite_sincronia = LimitePersistente("sincronia_permessi", 1, 60, "server")  # ogni sincronia sono più chiamate a Discord
     limite_marchio = LimitePersistente("marchio", 3, 60, "server")  # ogni collegamento prova il token con Discord
     limite_esporta = LimitePersistente("esporta_dati", 1, 60, "utente")  # come il comando: una copia al minuto per utente
@@ -376,7 +384,7 @@ def build_app(
         return _pagina(request, "home.html", server=server, patreon=patreon_service.acceso())
 
     async def accedi(request: web.Request) -> web.StreamResponse:
-        if not limite_accesso.consenti(_ip(request)):
+        if await _troppi(limite_accesso, accessi_persistente, request):
             return _errore(request, 429, "pw_err_troppi_tentativi", "pw_err_aspetta_un_minuto_e_riprova")
         state, valore_cookie = regole.nuovo_state(chiave)
         risposta = _vai(regole.url_autorizzazione(client_id, redirect_uri, state))
@@ -384,7 +392,7 @@ def build_app(
         return risposta
 
     async def callback(request: web.Request) -> web.StreamResponse:
-        if not limite_accesso.consenti(_ip(request)):
+        if await _troppi(limite_accesso, accessi_persistente, request):
             return _errore(request, 429, "pw_err_troppi_tentativi", "pw_err_aspetta_un_minuto_e_riprova")
         state_ok = regole.state_valido(chiave, request.cookies.get(cookie_state), request.query.get("state"))
         code = request.query.get("code")
@@ -750,7 +758,7 @@ def build_app(
         return token, verifica.leggi_token(chiave, token)
 
     async def pagina_verifica(request: web.Request) -> web.Response:
-        if not limite_verifica.consenti(_ip(request)):
+        if await _troppi(limite_verifica, verifica_persistente, request):
             return _errore(request, 429, "pw_err_troppi_tentativi", "pw_err_aspetta_un_minuto_e_riprova")
         token, chi = _token_verifica(request)
         if chi is None:
@@ -764,7 +772,7 @@ def build_app(
         )
 
     async def conferma_verifica(request: web.Request) -> web.Response:
-        if not limite_verifica.consenti(_ip(request)):
+        if await _troppi(limite_verifica, verifica_persistente, request):
             return _errore(request, 429, "pw_err_troppi_tentativi", "pw_err_aspetta_un_minuto_e_riprova")
         token, chi = _token_verifica(request)
         form = await request.post()

@@ -91,12 +91,9 @@ async def test_api_accoppia_con_piattaforma_e_dice_troppi_al_programma(mondo):
 # ---------------------------------------------------------------- il messaggio su Discord
 @pytest.fixture
 def cog(monkeypatch, clean_db):
-    from core.web_panel_logic import LimiteFrequenza
-
     r = DesktopRepository(pool_provider=lambda: clean_db)
     monkeypatch.setattr(dc, "desktop_repo", r)
     monkeypatch.setattr(dc, "avvisa_nuovo_dispositivo", AsyncMock(return_value=True))
-    monkeypatch.setattr(dc, "_LIMITE_CODICI", LimiteFrequenza(5, 60))
     c = dc.DesktopCog(MagicMock())
     c.repo = r
     return c

@@ -40,6 +40,7 @@ from core.i18n import lingua_risposta, normalizza_lingua
 from core.repositories.clip_repo import clip_repo
 from core.repositories.desktop_repo import desktop_repo
 from core.repositories.main_radio_repo import main_radio_repo
+from core.repositories.pannello_limiti_repo import LimitePersistente
 from core.repositories.user_app_repo import user_app_repo
 from core.user_app_ai import chiedi_ai_app
 from core.user_app_messaggi import MAX_TESTO_AI, istruzioni_ai
@@ -166,6 +167,9 @@ def registra_rotte(
     limite_token = LimiteFrequenza(60, 60)
     limite_304 = LimiteFrequenza(300, 60)  # il riepilogo non cambiato costa poco: non conta come una richiesta vera
     limite_errori = LimiteFrequenza(10, 60)  # richieste con token o id sbagliato, per indirizzo
+    # W12: i codici nuovi e gli id sbagliati restano contati anche dopo un riavvio
+    accoppia_persistente = LimitePersistente("accoppia_rete", 10, 600, "rete", pool_provider=lambda: desktop_repo._pool)
+    errori_persistente = LimitePersistente("errori_accoppia_rete", 10, 60, "rete", pool_provider=lambda: desktop_repo._pool)
     limite_ai = LimiteFrequenza(10, 60)
     limite_staff = LimiteFrequenza(20, 60)
     limite_accoppia = LimiteFrequenza(10, 600)  # nuovi codici, per indirizzo
@@ -405,7 +409,7 @@ def registra_rotte(
     # ------------------------------------------------------------ accoppiamento (senza token)
     async def accoppia(request: web.Request) -> web.Response:
         """Il programma crea il suo token, manda solo l'impronta e ottiene il codice breve da scrivere nell'app."""
-        if not limite_accoppia.consenti(ip(request)):
+        if not limite_accoppia.consenti(ip(request)) or not await accoppia_persistente.consenti_ip(ip(request)):
             return _errore(429, "troppe_richieste")
         dati = await _corpo_json(request)
         if dati is None:
@@ -437,7 +441,7 @@ def registra_rotte(
                 return _json({"stato": "collegato", "nome": riga["nome"]})
             stato = await desktop_repo.stato_accoppiamento(id_)
             if stato is None or stato["scaduto"]:
-                if not limite_errori.consenti(indirizzo):
+                if not limite_errori.consenti(indirizzo) or not await errori_persistente.consenti_ip(indirizzo):
                     return _errore(429, "troppe_richieste")
                 return _errore(410 if stato else 404, "accoppiamento_scaduto" if stato else "accoppiamento_sconosciuto")
             if ora() >= fine:
