@@ -50,7 +50,7 @@ MAX_CARICAMENTI_INSIEME = 6  # clip in arrivo nello stesso momento, da tutte le 
 SPAZIO_DI_RISERVA = 512 * 1024 * 1024  # a disco quasi pieno non si accetta un file grande
 MAX_ATTESA = 20
 MAX_EVENTI = 100
-MAX_ACCOPPIAMENTI_APERTI = 500
+MAX_ACCOPPIAMENTI_APERTI = 5000
 DURATA_CACHE_COMANDI = 30  # secondi: l'indice per persona, server, canale e lingua
 DURATA_CACHE_WIKI = 300
 VERSIONE_API = 2
@@ -399,7 +399,7 @@ def registra_rotte(
         for _ in range(5):  # un codice uguale a uno ancora valido è quasi impossibile: si riprova
             codice, id_ = logica.nuovo_codice_accoppiamento(), logica.nuovo_id_accoppiamento()
             if await desktop_repo.crea_accoppiamento(
-                id_, logica.impronta_codice(codice.replace("-", "")), impronta, nome, MAX_ACCOPPIAMENTI_APERTI, piattaforma
+                id_, logica.impronta_codice(codice.replace("-", "")), impronta, nome, MAX_ACCOPPIAMENTI_APERTI, piattaforma, ip(request)
             ):
                 return _json({"id": id_, "codice": codice, "scade_tra": logica.ACCOPPIAMENTO_MINUTI * 60})
         return _errore(503, "troppi_accoppiamenti")

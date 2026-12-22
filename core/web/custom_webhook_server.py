@@ -52,7 +52,7 @@ def _ip_del_client(request: web.Request) -> str | None:
     restituisce None (nessun limite per IP): un limite unico condiviso da tutti i client permetterebbe a uno solo
     di bloccare gli altri.
     """
-    if request.remote in proxy_fidati(config.WEB_PANEL_TRUSTED_PROXY) and not request.headers.get("X-Forwarded-For", "").strip():
+    if request.remote in proxy_fidati(config.WEB_PANEL_TRUSTED_PROXY) and not "".join(request.headers.getall("X-Forwarded-For", [])).strip():
         return None
     return ip_del_client(request)
 

@@ -187,17 +187,14 @@ async def test_id_sbagliati_si_fermano_per_indirizzo(mondo):
     assert stati[:10] == [404] * 10 and stati[10:] == [429, 429]
 
 
-async def test_accoppiamenti_pieni_scartano_il_piu_vecchio(mondo, monkeypatch):
-    """Pochi indirizzi non bloccano l'accoppiamento per tutti: a tetto pieno parte il codice più vecchio."""
+async def test_accoppiamenti_pieni_rifiutano_chi_arriva(mondo, monkeypatch):
+    """A tetto pieno si rifiuta il nuovo: il codice di chi l'aveva già chiesto resta buono (W3)."""
     monkeypatch.setattr(api, "MAX_ACCOPPIAMENTI_APERTI", 1)
     _, primo = await _avvia(mondo)
     _, secondo = await _avvia(mondo)
-    assert primo.status == 200 and secondo.status == 200
+    assert primo.status == 200 and secondo.status == 503
     vecchio = dl.impronta_codice(dl.normalizza_codice((await primo.json())["codice"]))
-    nuovo = dl.impronta_codice(dl.normalizza_codice((await secondo.json())["codice"]))
-    assert await mondo.repo._pool.fetchval("SELECT count(*) FROM desktop_accoppiamenti") == 1
-    assert await mondo.repo.nome_dell_accoppiamento(vecchio) is None
-    assert await mondo.repo.nome_dell_accoppiamento(nuovo) is not None
+    assert await mondo.repo.nome_dell_accoppiamento(vecchio) is not None
 
 
 async def test_dispositivi_al_massimo_e_impronta_gia_usata(mondo):

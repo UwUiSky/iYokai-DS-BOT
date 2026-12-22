@@ -15,6 +15,7 @@ from __future__ import annotations
 from collections import deque
 from datetime import datetime
 
+from core.web_panel_logic import chiave_rete
 from core.bounded_cache import BoundedCache
 
 # Oltre questa soglia in questa finestra, le richieste in più
@@ -38,7 +39,7 @@ class WebhookRateTracker:
         finestra mobile. Non registra nulla: scarta solo gli istanti
         più vecchi della finestra.
         """
-        coda = self._data.get(key)
+        coda = self._data.get(chiave_rete(key))
         if coda is None:
             return 0
         while coda and (now - coda[0]).total_seconds() > window_seconds:
@@ -53,6 +54,7 @@ class WebhookRateTracker:
         traffico costante sopra soglia viene rallentato, non bloccato
         per sempre, e la coda non supera mai `max_requests` elementi.
         """
+        key = chiave_rete(key)
         if self.count_recent(key, now, window_seconds) >= max_requests:
             return False
         coda = self._data.get(key)

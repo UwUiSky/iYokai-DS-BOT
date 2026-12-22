@@ -10,6 +10,7 @@ Funzioni coperte: SPEC §24.1, §24.6, C.5 (NF-20, issue #91)
 from __future__ import annotations
 
 import hashlib
+import ipaddress
 import hmac
 import re
 import secrets
@@ -120,6 +121,27 @@ def url_autorizzazione(client_id: str, redirect_uri: str, state: str) -> str:
 
 
 # ----------------------------------------------------- limite di frequenza
+_PREFISSO_IP = re.compile(r"^((?:[a-z]+-)?ip:)(.*)$")
+
+
+def chiave_rete(chiave: str) -> str:
+    """
+    Il punto unico della chiave dei limiti (W3): se è un indirizzo IP (anche dopo «ip:», «voto-ip:», …), di un IPv6 conta
+    la rete /64 (una casa o un server ne hanno miliardi di indirizzi), dell'IPv4 l'indirizzo intero. Il resto resta com'è.
+    """
+    trovato = _PREFISSO_IP.match(chiave)
+    prefisso, testo = (trovato[1], trovato[2]) if trovato else ("", chiave)
+    try:
+        indirizzo = ipaddress.ip_address(testo)
+    except ValueError:
+        return chiave
+    if indirizzo.version == 4:
+        return prefisso + str(indirizzo)
+    if indirizzo.ipv4_mapped is not None:
+        return prefisso + str(indirizzo.ipv4_mapped)
+    return prefisso + str(ipaddress.IPv6Network((int(indirizzo) >> 64 << 64, 64)))
+
+
 class LimiteFrequenza:
     """Al massimo `massimo` richieste per chiave in `finestra` secondi. Memoria limitata."""
 
@@ -131,6 +153,7 @@ class LimiteFrequenza:
 
     def consenti(self, chiave: str, adesso: float | None = None) -> bool:
         adesso = adesso if adesso is not None else time.monotonic()
+        chiave = chiave_rete(chiave)
         colpi = self._colpi.pop(chiave, None) or deque()
         while colpi and colpi[0] <= adesso - self.finestra:
             colpi.popleft()
@@ -155,8 +178,19 @@ def ip_cliente(remoto: str | None, inoltrato: str | None, fidati: frozenset[str]
     l'ultimo valore, quello scritto dal proxy. Altrimenti l'IP del socket.
     """
     if remoto is not None and remoto in fidati and inoltrato:
-        return inoltrato.split(",")[-1].strip() or remoto
+        ultimo = inoltrato.split(",")[-1].strip()
+        try:
+            ipaddress.ip_address(ultimo)
+        except ValueError:
+            return remoto  # un valore che non è un IP non si usa: si conta il proxy
+        return ultimo
     return remoto or "?"
+
+
+def ip_da_richiesta(request, fidati: frozenset[str]) -> str:
+    """`ip_cliente` di una richiesta: conta l'ULTIMA intestazione `X-Forwarded-For`, quella aggiunta dal proxy (W4)."""
+    righe = request.headers.getall("X-Forwarded-For", [])
+    return ip_cliente(request.remote, righe[-1] if righe else None, fidati)
 
 
 def ip_del_client(request) -> str:
@@ -167,7 +201,7 @@ def ip_del_client(request) -> str:
     """
     from core.config import config
 
-    return ip_cliente(request.remote, request.headers.get("X-Forwarded-For"), proxy_fidati(config.WEB_PANEL_TRUSTED_PROXY))
+    return ip_da_richiesta(request, proxy_fidati(config.WEB_PANEL_TRUSTED_PROXY))
 
 
 def id_nel_percorso(valore: str | None) -> int | None:
