@@ -72,6 +72,7 @@ class LavoroNotifiche(contesto: Context, parametri: WorkerParameters) : Coroutin
             .setContentText(TestoNotifica.corpo(e))
             .setStyle(NotificationCompat.BigTextStyle().bigText(TestoNotifica.corpo(e)))
             .setAutoCancel(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)  // sul blocco schermo niente testo
         if (LinkSicuri.apribile(e.link, hostNostro)) {
             val apri = Intent(Intent.ACTION_VIEW, Uri.parse(e.link))
             costruttore.setContentIntent(PendingIntent.getActivity(contesto, e.id.toInt(), apri, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))

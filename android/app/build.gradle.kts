@@ -12,6 +12,10 @@ val chiaveRilascio = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
+// La versione si scrive solo qui: il numero per Android si ricava dal nome e cresce a ogni rilascio.
+val versione = "0.1.0"
+val numeroVersione = versione.split(".").map { it.toInt() }.let { (maggiore, minore, correzione) -> maggiore * 10_000 + minore * 100 + correzione }
+
 android {
     namespace = "it.iyokai.app"
     compileSdk = 35
@@ -20,8 +24,8 @@ android {
         applicationId = "it.iyokai.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = numeroVersione
+        versionName = versione
         // Indirizzo del servizio: si cambia con -PiyokaiBase=... (prove su un server di sviluppo)
         val base = (project.findProperty("iyokaiBase") as String?) ?: "https://iyokai.it"
         buildConfigField("String", "BASE_SERVIZIO", "\"$base\"")
