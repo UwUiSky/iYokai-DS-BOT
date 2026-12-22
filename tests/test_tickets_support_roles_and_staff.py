@@ -13,12 +13,7 @@ from unittest.mock import Mock
 import discord
 import pytest
 
-from cogs.tickets.tickets import (
-    SETTING_SUPPORT_ROLE,
-    SETTING_SUPPORT_ROLES,
-    _is_ticket_staff,
-    _support_role_ids,
-)
+from cogs.tickets._comune import SETTING_SUPPORT_ROLE, SETTING_SUPPORT_ROLES, _is_ticket_staff, _support_role_ids
 
 
 def _collega_pool_di_test(monkeypatch, clean_db) -> None:

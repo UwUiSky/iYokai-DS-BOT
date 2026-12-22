@@ -14,11 +14,13 @@ import discord
 import pytest
 from discord.ext import commands
 
-import cogs.tickets.tickets as tickets_module
-from cogs.tickets.tickets import TICKET_DELETE_ACTION_TYPE
+from cogs.tickets._comune import TICKET_DELETE_ACTION_TYPE
 from core.repositories.ticket_repo import ticket_repo
 from core.scheduler import Scheduler
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_text_channel
+from tests.support.area import area
+
+tickets_module = area("cogs.tickets.tickets")
 
 GUILD_ID = 100
 CHANNEL_ID = 200

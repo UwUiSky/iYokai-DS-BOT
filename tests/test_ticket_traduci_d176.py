@@ -12,9 +12,11 @@ from unittest.mock import AsyncMock, MagicMock
 import discord
 import pytest
 
-from cogs.tickets import tickets as modulo
 from core.moderazione_traduci import CUSTOM_ID
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_text_channel
+from tests.support.area import area
+
+modulo = area("cogs.tickets.tickets")
 
 
 def _con_traduci(view) -> bool:

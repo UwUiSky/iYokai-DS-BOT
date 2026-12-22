@@ -152,8 +152,6 @@ AMMESSE: dict[str, list[str]] = {
         "l'utente ha lasciato il server",
         "utente bloccato"
     ],
-    "cogs/tickets/tickets.py": [
-    ],
     "cogs/utility/config_history.py": [
         "tutti, crea_invito, ruolo"
     ],

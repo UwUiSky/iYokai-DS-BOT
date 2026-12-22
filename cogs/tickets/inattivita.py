@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 import discord
 from discord.ext import commands
 
-from cogs.tickets.tickets import _opzioni_pannello, _svuota_riserva
+from cogs.tickets._comune import _opzioni_pannello, _svuota_riserva
 from core import ticket_autoclose_worker as regole
 from core.i18n import testo_guild
 from core.repositories.ticket_automazioni_repo import ticket_automazioni_repo as repo

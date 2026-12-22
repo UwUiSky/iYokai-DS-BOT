@@ -14,12 +14,14 @@ import pytest
 from discord import app_commands
 
 import cogs.tickets.opzioni as opz
-import cogs.tickets.tickets as modulo
 from core.database import db
 from core.repositories.ticket_form_repo import ticket_form_repo
 from core.repositories.ticket_opzioni_repo import ticket_opzioni_repo
 from core.repositories.ticket_repo import ticket_repo
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member, fake_role, fake_text_channel
+from tests.support.area import area
+
+modulo = area("cogs.tickets.tickets")
 
 ID_SERVER = 100
 ID_CATEGORIA = 900

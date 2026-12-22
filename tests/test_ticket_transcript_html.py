@@ -83,11 +83,13 @@ import discord
 import pytest
 from discord.ext import commands
 
-import cogs.tickets.tickets as modulo
 from core.immagini_byte_logic import MALEVOLA, PULITA
 from core.immagini_pipeline import EsitoImmagine
 from core.ticket_opzioni_logic import Opzioni
 from tests.support.discord_fakes import fake_guild, fake_member, fake_message, fake_text_channel
+from tests.support.area import area
+
+modulo = area("cogs.tickets.tickets")
 
 
 def _allegato(nome, contenuto=b"ORIGINALE", tipo="image/png"):

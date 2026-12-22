@@ -24,7 +24,7 @@ logger = logging.getLogger("iyokai.verify_blocchi")
 async def modmail_pronto(guild: discord.Guild) -> bool:
     """Il server ha il ModMail acceso e una categoria dove aprire i ticket."""
     try:
-        from cogs.tickets.tickets import MODULE_TICKETS
+        from cogs.tickets._comune import MODULE_TICKETS
         from core.repositories.modmail_repo import modmail_repo
 
         return await db.is_module_active_for_guild(guild.id, MODULE_TICKETS) and await modmail_repo.categoria(guild.id) is not None

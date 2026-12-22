@@ -13,7 +13,6 @@ from unittest.mock import AsyncMock, MagicMock, create_autospec
 import discord
 import pytest
 
-import cogs.tickets.tickets as modulo
 from core import ticket_form_logic as form
 from core.database import db
 from core.repositories.saved_embed_repo import saved_embed_repo
@@ -21,6 +20,9 @@ from core.repositories.ticket_form_repo import ticket_form_repo
 from core.repositories.ticket_repo import ticket_repo
 from core.scheduler import Scheduler
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member, fake_role, fake_text_channel
+from tests.support.area import area
+
+modulo = area("cogs.tickets.tickets")
 
 ID_SERVER = 100
 ID_UTENTE = 20

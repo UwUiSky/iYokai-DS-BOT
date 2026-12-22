@@ -15,9 +15,8 @@ import pytest
 from discord.ext import commands
 
 import cogs.tickets.risposte as risposte
-import cogs.tickets.tickets as modulo
 from cogs.tickets.inattivita import TicketInattivitaCog
-from cogs.tickets.tickets import TICKET_AUTOCLOSE_ACTION_TYPE
+from cogs.tickets._comune import TICKET_AUTOCLOSE_ACTION_TYPE
 from core import channel_router as router
 from core import ticket_log_logic as logl
 from core import ticket_statistiche_logic as statl
@@ -29,6 +28,9 @@ from core.repositories.ticket_log_repo import ticket_log_repo
 from core.repositories.ticket_repo import ticket_repo
 from core.scheduler import Scheduler
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member, fake_role, fake_text_channel
+from tests.support.area import area
+
+modulo = area("cogs.tickets.tickets")
 
 GUILD = 100
 CANALE = 200

@@ -12,6 +12,7 @@ from datetime import datetime, timedelta, timezone
 import discord
 import pytest
 
+from core.leveling_logic import DAILY_COOLDOWN_SECONDS
 from core.repositories.level_reward_repo import level_reward_repo
 from core.repositories.leveling_repo import MAX_LEVEL_UP_REGISTRATI, LevelingRepository
 from core.repositories.leveling_settings_repo import leveling_settings_repo
@@ -108,7 +109,7 @@ async def test_premi_senza_nulla_lo_dice(scena):
 async def test_attese_mostra_daily_in_attesa_e_work_disponibile(scena):
     cog, repo = scena
     adesso = datetime.now(timezone.utc)
-    await repo.claim_daily(GUILD, 1, 10, modulo.DAILY_COOLDOWN_SECONDS, adesso - timedelta(hours=1))
+    await repo.claim_daily(GUILD, 1, 10, DAILY_COOLDOWN_SECONDS, adesso - timedelta(hours=1))
     interazione = _interazione()
 
     await cog.attese.callback(cog, interazione)

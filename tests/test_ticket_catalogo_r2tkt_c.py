@@ -11,7 +11,6 @@ from unittest.mock import AsyncMock
 import discord
 import pytest
 
-import cogs.tickets.tickets as modulo
 from cogs.ai import ticket_ai
 from core import channel_router as router
 from core import ticket_form_logic as form
@@ -23,6 +22,9 @@ from core.repositories.ticket_form_repo import ticket_form_repo
 from core.repositories.ticket_gestione_repo import ticket_gestione_repo
 from core.repositories.ticket_repo import ticket_repo
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member, fake_text_channel
+from tests.support.area import area
+
+modulo = area("cogs.tickets.tickets")
 
 GUILD = 100
 UTENTE = 20

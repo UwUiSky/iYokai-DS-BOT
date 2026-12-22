@@ -40,14 +40,9 @@ from discord.ext import commands
 
 from cogs.logging.basic_logs import SETTING_LOG_CHANNEL
 from cogs.moderation._shared import ensure_module_enabled
-from cogs.tickets.tickets import (
-    MAX_TRANSCRIPT_FILE_BYTES,
-    MODULE_TICKETS,
-    RITARDO_ELIMINAZIONE_SECONDI,
-    _is_ticket_staff,
-    _membro_staff,
-    _support_role_ids,
-)
+from cogs.tickets._chiusura import RITARDO_ELIMINAZIONE_SECONDI
+from cogs.tickets._comune import MODULE_TICKETS, _is_ticket_staff, _membro_staff, _support_role_ids
+from cogs.tickets._trascrizioni import MAX_TRANSCRIPT_FILE_BYTES
 from core import modmail_servizio
 from core import allegati_mostra, allegati_sicuri
 from core import channel_router as router

@@ -16,7 +16,9 @@ from discord import app_commands
 from discord.ext import commands
 
 from core.premium import registry
-from cogs.tickets.tickets import MODULE_TICKETS, TicketPanelView, setup as tickets_setup
+from cogs.tickets._apertura import TicketPanelView
+from cogs.tickets._comune import MODULE_TICKETS
+from cogs.tickets.tickets import setup as tickets_setup
 
 
 async def test_tickets_cog_si_carica_correttamente():

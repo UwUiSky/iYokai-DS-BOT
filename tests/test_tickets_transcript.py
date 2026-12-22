@@ -20,10 +20,10 @@ import discord
 import pytest
 from discord.ext import commands
 
-import cogs.tickets.tickets as modulo
 from core.ticket_opzioni_logic import Opzioni
 from cogs.logging.basic_logs import SETTING_LOG_CHANNEL
-from cogs.tickets.tickets import TicketsCog, _open_ticket_channel
+from cogs.tickets._creazione import _open_ticket_channel
+from cogs.tickets.tickets import TicketsCog
 from core.database import db
 from core.scheduler import Scheduler
 from core.ticket_logic import split_text_by_size
@@ -35,6 +35,9 @@ from tests.support.discord_fakes import (
     fake_role,
     fake_text_channel,
 )
+from tests.support.area import area
+
+modulo = area("cogs.tickets.tickets")
 
 ID_SERVER = 100
 ID_UTENTE = 20

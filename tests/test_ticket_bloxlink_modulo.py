@@ -10,10 +10,12 @@ from unittest.mock import AsyncMock, MagicMock
 import discord
 import pytest
 
-from cogs.tickets import tickets as modulo
 from core import ticket_integrazioni_servizio as servizio
 from core import ticket_roblox
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member, fake_text_channel
+from tests.support.area import area
+
+modulo = area("cogs.tickets.tickets")
 
 CHIAVE = "chiave-segreta-di-prova-1"
 

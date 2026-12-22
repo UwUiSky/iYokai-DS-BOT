@@ -22,14 +22,8 @@ from discord import app_commands
 from discord.ext import commands
 
 from cogs.tickets.risposte import completa_pannelli
-from cogs.tickets.tickets import (
-    MODULE_TICKETS,
-    SETTING_CATEGORY,
-    ModuloTicket,
-    _is_ticket_staff,
-    _membro_staff,
-    apri_da_comando,
-)
+from cogs.tickets._apertura import ModuloTicket, apri_da_comando
+from cogs.tickets._comune import MODULE_TICKETS, SETTING_CATEGORY, _is_ticket_staff, _membro_staff
 from core import ticket_pannello_opzioni as opzioni_pannello
 from core import ticket_autoclose_worker as regole
 from core import ticket_opzioni_logic as logica

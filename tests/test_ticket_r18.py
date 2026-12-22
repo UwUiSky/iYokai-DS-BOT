@@ -192,9 +192,11 @@ from unittest.mock import AsyncMock, MagicMock, create_autospec
 
 import discord
 
-import cogs.tickets.tickets as modulo_ticket
 from cogs.tickets.inattivita import TicketInattivitaCog
 from tests.support.discord_fakes import fake_text_channel
+from tests.support.area import area
+
+modulo_ticket = area("cogs.tickets.tickets")
 
 
 def _categoria(cat_id, n_canali=0):

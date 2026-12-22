@@ -12,7 +12,6 @@ import discord
 import pytest
 
 import cogs.tickets.modmail as modmail
-import cogs.tickets.tickets as modulo
 from core import ticket_gestione_logic as g
 from core.database import db
 from core.repositories.ticket_form_repo import ticket_form_repo
@@ -23,6 +22,9 @@ from core.repositories.ticket_opzioni_repo import ticket_opzioni_repo
 from core.repositories.ticket_repo import ticket_repo
 from core.ticket_form_logic import ErroreConfigurazione
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member, fake_role, fake_text_channel
+from tests.support.area import area
+
+modulo = area("cogs.tickets.tickets")
 
 GUILD = 100
 

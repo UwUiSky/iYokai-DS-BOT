@@ -19,6 +19,7 @@ from core.repositories.ai_repo import ai_repo
 from core.repositories.ai_ticket_repo import ai_ticket_repo
 from tests.support.ai_finto import TrasportoFinto, fornitore, servizio_finto
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member, fake_text_channel
+from tests.support.area import area
 
 G, U, CH, PANNELLO = 9001, 9002, 9003, 7
 
@@ -122,7 +123,7 @@ async def test_prima_risposta_all_apertura_non_ferma_la_creazione_del_ticket():
     import asyncio
     from unittest.mock import MagicMock
 
-    from cogs.tickets import tickets as modulo_ticket
+    modulo_ticket = area("cogs.tickets.tickets")
 
     partita, ferma = asyncio.Event(), asyncio.Event()
 

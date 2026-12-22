@@ -9,7 +9,6 @@ from unittest.mock import AsyncMock, MagicMock
 
 import discord
 
-import cogs.tickets.tickets as modulo
 from core.repositories.ticket_form_repo import ticket_form_repo
 from core.repositories.ticket_repo import ticket_repo
 from tests.support.discord_fakes import fake_member, fake_role
@@ -23,6 +22,9 @@ from tests.test_ticket_chiusi import (  # noqa: F401  (fixture autouse e di scen
     _scena,
     cog,
 )
+from tests.support.area import area
+
+modulo = area("cogs.tickets.tickets")
 
 
 def _con_cog(i, cog):

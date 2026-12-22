@@ -14,7 +14,6 @@ import pytest
 from discord.ext import commands
 
 import cogs.tickets.risposte as modulo
-import cogs.tickets.tickets as tickets_module
 from core import channel_router as router
 from core import ticket_standard_logic as logica
 from core.database import db
@@ -25,6 +24,9 @@ from core.scheduler import Scheduler
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member, fake_message, fake_role, fake_text_channel
 from core.command_groups import GRUPPI
 from tests.support.percorsi import percorsi_del_gruppo
+from tests.support.area import area
+
+tickets_module = area("cogs.tickets.tickets")
 
 GUILD = 100
 UTENTE = 20

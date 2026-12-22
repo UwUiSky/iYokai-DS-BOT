@@ -17,8 +17,8 @@ import pytest
 from discord import app_commands
 from discord.ext import commands
 
-import cogs.tickets.tickets as modulo
-from cogs.tickets.tickets import TicketsCog, _open_ticket_channel
+from cogs.tickets._creazione import _open_ticket_channel
+from cogs.tickets.tickets import TicketsCog
 from core.database import db
 from core.repositories.ticket_repo import ticket_repo
 from tests.support.discord_fakes import (
@@ -28,6 +28,9 @@ from tests.support.discord_fakes import (
     fake_role,
     fake_text_channel,
 )
+from tests.support.area import area
+
+modulo = area("cogs.tickets.tickets")
 
 ID_SERVER = 100
 ID_UTENTE = 20

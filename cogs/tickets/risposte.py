@@ -35,11 +35,7 @@ from discord.ext import commands
 
 from cogs.logging.basic_logs import SETTING_LOG_CHANNEL
 from cogs.tickets.modmail import completa_articoli_modmail, testo_da_articolo
-from cogs.tickets.tickets import (
-    TICKET_SOLLECITO_ACTION_TYPE,
-    _is_ticket_staff,
-    _support_role_ids,
-)
+from cogs.tickets._comune import TICKET_SOLLECITO_ACTION_TYPE, _is_ticket_staff, _support_role_ids
 from core.allegati_cancello import AllegatiSottoCarico, leggi_allegato
 from core import channel_router as router
 from core import ticket_ai_logic as ai_logica

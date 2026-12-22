@@ -107,7 +107,7 @@ USI: dict[str, tuple[UsoIntent, ...]] = {
         UsoIntent("Levelling (XP per message)", "cogs/leveling/_guadagno_xp.py", "Count messages, ignore spam"),
         UsoIntent("Activity statistics", "cogs/utility/activity_stats.py", "Count messages per channel"),
         UsoIntent("Spam-trap", "cogs/security/spam_trap.py", "Detect messages in the trap channel"),
-        UsoIntent("Tickets (transcripts)", "cogs/tickets/tickets.py", "Save the transcript when the ticket is closed"),
+        UsoIntent("Tickets (transcripts)", "cogs/tickets/_trascrizioni.py", "Save the transcript when the ticket is closed"),
         UsoIntent("Modmail", "cogs/tickets/modmail.py", "Relay messages between member and staff"),
         UsoIntent("Auto-responders", "cogs/utility/autoresponder.py", "Reply to triggers set by the server"),
         UsoIntent("Custom commands", "cogs/utility/custom_commands.py", "Run commands defined by the server"),

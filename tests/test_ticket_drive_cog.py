@@ -11,11 +11,13 @@ from unittest.mock import AsyncMock, MagicMock
 import discord
 import pytest
 
-from cogs.tickets import tickets as modulo
 from core import ticket_archivio_drive as drive
 from core.repositories.ticket_drive_repo import ticket_drive_repo as repo
 from tests.test_ticket_archivio_drive import CHIAVE, Finto, _cfg
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_text_channel
+from tests.support.area import area
+
+modulo = area("cogs.tickets.tickets")
 
 GUILD = 9500
 

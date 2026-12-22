@@ -434,7 +434,7 @@ async def test_get_guild_setting_tratta_un_null_salvato_come_assente(clean_db):
 
 
 async def test_ticket_con_null_nei_ruoli_di_supporto_non_va_in_crash(clean_db):
-    from cogs.tickets.tickets import _support_role_ids
+    from cogs.tickets._comune import _support_role_ids
 
     await clean_db.execute(
         "INSERT INTO guild_config (guild_id, settings) VALUES ($1, $2::jsonb)",
