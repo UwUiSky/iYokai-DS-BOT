@@ -126,7 +126,7 @@ async def test_roll_favorevole_manda_il_drop(cog_e_database):
     canale = _FakeChannel()
     messaggio = _FakeMessage(_FakeMember(1), _FakeGuild(100), canale)
 
-    with patch("cogs.leveling._guadagno_xp.random.random", return_value=0.0001):
+    with patch("cogs.leveling._guadagno_xp.RNG.random", return_value=0.0001):
         await cog.on_message(messaggio)
 
     assert len(canale.sent_views) == 1
@@ -140,7 +140,7 @@ async def test_roll_sfavorevole_non_manda_nulla(cog_e_database):
     canale = _FakeChannel()
     messaggio = _FakeMessage(_FakeMember(1), _FakeGuild(100), canale)
 
-    with patch("cogs.leveling._guadagno_xp.random.random", return_value=0.9):
+    with patch("cogs.leveling._guadagno_xp.RNG.random", return_value=0.9):
         await cog.on_message(messaggio)
 
     assert canale.sent_views == []

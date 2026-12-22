@@ -255,7 +255,7 @@ class ServizioGif:
     ) -> None:
         self._fonti = fonti
         self._scarica = scarica or _scarica_vero
-        self._rng = rng or random.Random()
+        self._rng = rng or random.SystemRandom()
         self._adesso = adesso
         self._cache: BoundedCache[tuple[str, str], tuple[float, list[Gif]]] = BoundedCache(MAX_VOCI_IN_CACHE)
         self._riposo: dict[str, float] = {}

@@ -111,7 +111,7 @@ class GiveawayWorker:
         if fase == "estrazione":
             partecipanti = await giveaway_repo.get_weighted_entries(giveaway.id)
             vincitori = await estrai_tra_i_presenti(
-                bot.get_guild(giveaway.guild_id), partecipanti, giveaway.winners_count, random.Random())
+                bot.get_guild(giveaway.guild_id), partecipanti, giveaway.winners_count, random.SystemRandom())
             # I vincitori e il passaggio all'annuncio in una transazione: mai estratti due volte.
             await giveaway_repo.segna_vincitori(giveaway.id, vincitori, fase_successiva="annuncio")
         else:

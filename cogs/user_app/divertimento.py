@@ -67,7 +67,7 @@ class DivertimentoCog(commands.Cog):
 
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
-        self._rng = random.Random()
+        self._rng = random.SystemRandom()
         self._ultima_ricerca: dict[int, float] = {}
 
     async def _scrivi(self, interaction: discord.Interaction, testo: str, privata: bool = False) -> None:

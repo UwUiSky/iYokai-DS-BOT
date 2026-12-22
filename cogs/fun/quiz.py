@@ -84,7 +84,7 @@ async def _attivo(interaction: discord.Interaction) -> bool:
 class QuizCog(CogConGruppi, commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
-        self._rng = random.Random()
+        self._rng = random.SystemRandom()
         self._attive: set[int] = set()  # canali con una partita in corso
         self._compiti: set[asyncio.Task] = set()
 

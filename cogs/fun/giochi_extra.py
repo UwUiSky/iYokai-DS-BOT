@@ -133,7 +133,7 @@ class ConfermaAzzera(BaseView):
 class GiochiExtraCog(CogConGruppi, commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
-        self._rng = random.Random()
+        self._rng = random.SystemRandom()
 
     async def _modulo_attivo(self, interaction: discord.Interaction) -> bool:
         if interaction.guild is None:

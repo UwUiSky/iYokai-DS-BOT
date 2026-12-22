@@ -170,7 +170,7 @@ class Centralino:
 
     def __init__(self, ora: Callable[[], float] = time.monotonic, rng: random.Random | None = None) -> None:
         self._ora = ora
-        self._rng = rng or random.Random()
+        self._rng = rng or random.SystemRandom()
         self._lock = asyncio.Lock()
         self._chiamate: dict[int, Chiamata] = {}
         self._squilli: dict[int, Squillo] = {}  # per server chiamante

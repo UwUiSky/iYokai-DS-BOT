@@ -74,7 +74,7 @@ def disegna_immagine(
     PNG con le lettere ruotate e spostate, linee e punti di disturbo, leggero sfocato. VER-002: `misura`
     (piccola, media, grande) scala l'immagine; `colore` (scuro abbastanza) tinge le lettere.
     """
-    rng = rng or random.Random()
+    rng = rng or random.SystemRandom()
     scala = MISURE.get(misura, 1.0)
     larghezza = max(LARGHEZZA, 33 * (len(codice) + 1))  # più lettere, più largo: le lettere non si sovrappongono
     if colore is not None and not colore_leggibile(colore):

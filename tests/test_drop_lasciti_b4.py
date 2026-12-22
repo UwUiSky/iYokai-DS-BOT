@@ -104,7 +104,8 @@ async def livelli(monkeypatch, clean_db):
 @pytest.mark.asyncio
 async def test_drop_spento_canale_giusto_e_pausa(livelli, monkeypatch):
     modulo = area("cogs.leveling.leveling")
-    monkeypatch.setattr(modulo.random, "random", lambda: 0.0)  # tira sempre «sì»
+    from cogs.leveling import _guadagno_xp as guadagno
+    monkeypatch.setattr(guadagno.RNG, "random", lambda: 0.0)  # tira sempre «sì»
     from core.leveling_logic import LevelingSettings
     m = _messaggio()
     await livelli._drop_casuale(m, LevelingSettings(drop_per_mille=0))

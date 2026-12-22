@@ -87,7 +87,7 @@ _RPS_CHOICE_DISPLAY = {"sasso": "🪨 Sasso", "carta": "📄 Carta", "forbici": 
 class EntertainmentCog(CogConGruppi, commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
-        self._rng = random.Random()
+        self._rng = random.SystemRandom()
         self._ultima_ricerca_immagini: dict[int, float] = {}
 
     async def _modulo_attivo(self, interaction: discord.Interaction) -> bool:

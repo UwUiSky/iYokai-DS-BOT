@@ -61,7 +61,7 @@ import csv
 import io
 import time
 import logging
-import random
+import secrets
 
 import discord
 from discord import app_commands
@@ -152,7 +152,7 @@ class CaptchaModal(BaseModal):
 
     def __init__(self, cog: "VerifyCog", guild_id: int, user_id: int, lingua: str = "it") -> None:
         super().__init__(title=t("verify_captcha_titolo", lingua)[:45])
-        a, b = random.randint(1, 9), random.randint(1, 9)
+        a, b = secrets.randbelow(9) + 1, secrets.randbelow(9) + 1
         self._expected_answer = str(a + b)
         # discord.ui.Label che avvolge il TextInput è il pattern
         # corretto e non deprecato (TextInput.label= produce un

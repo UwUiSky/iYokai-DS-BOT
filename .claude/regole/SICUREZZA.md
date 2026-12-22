@@ -50,6 +50,7 @@ servizi esterni e del pannello web.
 
 - Un URL scelto da un utente si scarica **solo** con `core/safe_http`
   (niente reti private, redirect limitati, tetto di byte e di tempo).
+- Premi, monete, estrazioni e codici usano `random.SystemRandom()` o `secrets`: il generatore normale si ricostruisce dai numeri già usciti.
 - Il JSON di un servizio esterno si legge con `json_da_risposta` (`core/base/json_sicuro.py`), mai con `r.json()`: conta i byte già decompressi.
 - Gli inviti a server si cercano solo con `codici_invito` (`core/moderazione/url_host.py`): vede anche quelli travestiti.
 - Mai passare a Lavalink, ffmpeg o a un altro programma un URL o un percorso

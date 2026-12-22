@@ -61,6 +61,7 @@ from core.motivi_salvati import motivo_registro
 from cogs.leveling._comune import MODULE_LEVELING, logger
 
 # LIV-043: un membro si ricontrolla al massimo ogni 10 minuti; i lavori su molti membri vanno a lotti.
+RNG = random.SystemRandom()  # le monete non si indovinano osservando i numeri già usciti
 SECONDI_PAUSA_SINCRONIA = 600
 LOTTO_SINCRONIA = 50
 SECONDI_TRA_LOTTI = 2
@@ -637,13 +638,13 @@ class GuadagnoXp:
         if getattr(impostazioni, "drop_canale_id", None) and impostazioni.drop_canale_id not in id_canali_per_le_regole(message.channel):
             return
         # Il tiro si riscala sulla probabilità di base (0,5%): scatta se tiro < probabilità del server.
-        if not should_trigger_drop(random.random() * DEFAULT_DROP_CHANCE / (per_mille / 1000)):
+        if not should_trigger_drop(RNG.random() * DEFAULT_DROP_CHANCE / (per_mille / 1000)):
             return
         adesso = time.monotonic()
         if adesso - self._ultimo_drop.get(message.guild.id, -1e9) < getattr(impostazioni, "drop_pausa", 0):
             return
         self._ultimo_drop[message.guild.id] = adesso
-        importo = random.randint(getattr(impostazioni, "drop_min", DEFAULT_MIN_COINS), max(getattr(impostazioni, "drop_min", DEFAULT_MIN_COINS), getattr(impostazioni, "drop_max", DEFAULT_MAX_COINS)))
+        importo = RNG.randint(getattr(impostazioni, "drop_min", DEFAULT_MIN_COINS), max(getattr(impostazioni, "drop_min", DEFAULT_MIN_COINS), getattr(impostazioni, "drop_max", DEFAULT_MAX_COINS)))
         view = self.DropClaimView(message.guild.id, importo, await lingua_risposta(message.guild.id, pubblica=True))
         try:
             await message.channel.send(

@@ -118,7 +118,7 @@ async def scegli(guild_id: int, tag: str, rng: random.Random | None = None, ling
     Un contenuto che passa tutti i filtri e non è mai uscito nel server; altrimenti il motivo.
     `tag` vuoto: un tag a caso della lista permessa.
     """
-    rng = rng or random.Random()
+    rng = rng or random.SystemRandom()
     config = await leggi(guild_id)
     if not config.attivo:
         return t("nsfw_servizio_l_istanza_nsfw_non_e_attiva_in", lingua)

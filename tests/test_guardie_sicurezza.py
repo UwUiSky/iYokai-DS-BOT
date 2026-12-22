@@ -76,3 +76,20 @@ def test_la_ci_non_si_puo_dirottare(percorso):
     assert "pull_request_target" not in testo  # girerebbe il codice di chiunque con i nostri permessi
     assert "\npermissions:" in testo
     assert "self-hosted" not in testo  # deposito pubblico: una PR eseguirebbe codice sul PC dell'owner
+
+
+# Dove il generatore di Python basta: musica, abbellimenti, tempi dei giri. Niente monete, premi o codici.
+CASO_SEMPLICE = {
+    "core/comandi/gruppo_logic.py", "core/musica/voce_radio.py", "core/base/giro_periodico.py", "core/backup/retention_worker.py",
+    "cogs/ai/boss.py", "cogs/music/indovina.py", "cogs/music/player.py", "cogs/music/eventi.py",
+}
+
+
+def test_premi_e_monete_non_si_prevedono():
+    """Il generatore di Python si ricostruisce dai numeri già usciti (il codice è pubblico): per ciò che vale serve SystemRandom."""
+    usa = re.compile(r"\brandom\.(?!SystemRandom\b)[A-Za-z]+\(")
+    trovati = {
+        f for f in PRODUZIONE if f.startswith(("core/", "cogs/"))
+        and any(usa.search(r.split("#")[0]) for r in (RADICE / f).read_text(encoding="utf-8").splitlines())
+    }
+    assert trovati <= CASO_SEMPLICE | {"core/giochi/drop_logic.py", "core/giochi/fun_logic.py"}  # questi due solo nella docstring

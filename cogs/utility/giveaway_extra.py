@@ -483,7 +483,7 @@ class GiveawayExtraCog(CogConGruppi, commands.Cog):
         await interaction.response.defer(ephemeral=True)
         vincitori_letti = await giveaway_repo.get_vincitori(giveaway.id)
         candidati = await giveaway_repo.get_entries_ripescabili(giveaway.id)
-        nuovi = await estrai_tra_i_presenti(interaction.guild, candidati, giveaway.winners_count, random.Random())
+        nuovi = await estrai_tra_i_presenti(interaction.guild, candidati, giveaway.winners_count, random.SystemRandom())
         if not nuovi:
             await interaction.followup.send(await testo_per(interaction, "giveaway_nessuno_da_ripescare"))
             return

@@ -121,7 +121,7 @@ class ServizioLemmy:
     def __init__(self, scarica: Callable[[str], Awaitable[str | None]] | None = None, cache=None, rng: random.Random | None = None) -> None:
         self._scarica = scarica or _scarica_vero
         self._cache = cache
-        self._rng = rng or random.Random()
+        self._rng = rng or random.SystemRandom()
 
     def _repo_cache(self):
         if self._cache is None:

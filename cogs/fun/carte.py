@@ -122,7 +122,7 @@ class VistaScelta(BaseView):
 class CarteCog(CogConGruppi, commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
         self.bot = bot
-        self._rng = random.Random()
+        self._rng = random.SystemRandom()
         self._attive: set[int] = set()
         self._compiti: set[asyncio.Task] = set()
 

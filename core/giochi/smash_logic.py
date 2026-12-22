@@ -104,7 +104,7 @@ async def _scarica(pagina: int) -> str | None:
 
 async def personaggio_a_caso(cache, rng: random.Random | None = None, scarica=_scarica) -> Personaggio | None:
     """Un personaggio adulto da una pagina scelta a caso (la pagina sta in cache 24 ore). None se la fonte non risponde."""
-    rng = rng or random.Random()
+    rng = rng or random.SystemRandom()
     pagina = rng.randint(1, PAGINE)
     chiave = f"smash:pagina:{pagina}"
     salvato = await cache.leggi(chiave)
