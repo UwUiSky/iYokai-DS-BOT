@@ -27,6 +27,7 @@ from tests.test_automod_advanced_behavior import (  # noqa: F401
     _salva_config,
     contesto,
 )
+from tests.support.area import area
 
 
 def _v(testo, **config):
@@ -93,7 +94,7 @@ async def test_il_log_del_phishing_va_nel_canale_scelto_e_non_e_cliccabile(clean
 
     import discord
 
-    import cogs.automod.automod as modulo
+    modulo = area("cogs.automod.automod")
     from core import channel_router as router
     from core.repositories.output_channel_repo import output_channel_repo
     from tests.support.discord_fakes import fake_guild, fake_member, fake_message, fake_text_channel

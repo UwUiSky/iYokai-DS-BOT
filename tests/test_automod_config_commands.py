@@ -8,8 +8,10 @@ di caricamento (già in tests/test_automod_cog_smoke.py).
 
 import pytest
 
-from cogs.automod.automod import AutomodCog, MODULE_AUTOMOD
+from cogs.automod._comune import MODULE_AUTOMOD
+from cogs.automod.automod import AutomodCog
 from core.database import Database
+from tests.support.area import area
 
 
 class _FakeChoice:
@@ -67,7 +69,7 @@ async def cog(monkeypatch):
     await database.pool.execute("DELETE FROM automod_advanced_config WHERE guild_id = $1", GUILD_ID)
     await database.set_module_active_for_guild(GUILD_ID, MODULE_AUTOMOD, True)
 
-    import cogs.automod.automod as automod_module
+    automod_module = area("cogs.automod.automod")
 
     monkeypatch.setattr(automod_module, "db", database)
 

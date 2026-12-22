@@ -11,7 +11,8 @@ from unittest.mock import create_autospec
 import discord
 import pytest
 
-import cogs.automod.automod as modulo_automod
+from tests.support.area import area
+modulo_automod = area("cogs.automod.automod")
 import cogs.moderation._shared as modulo_shared
 from core.database import Database
 from core.repositories.automod_repo import AutomodConfig, AutomodRepository

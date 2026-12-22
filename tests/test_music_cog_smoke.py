@@ -14,7 +14,9 @@ import discord
 from discord.ext import commands
 
 from core.premium import registry
-from cogs.music.player import MODULE_MUSIC, setup as music_setup
+from cogs.music._comune import MODULE_MUSIC
+from cogs.music.player import setup as music_setup
+from tests.support.area import area
 
 
 async def test_music_cog_si_carica_anche_se_lavalink_non_e_raggiungibile():
@@ -44,7 +46,7 @@ async def test_il_task_di_connessione_a_lavalink_resta_in_un_insieme_del_cog(mon
     """
     import asyncio
 
-    import cogs.music.player as modulo
+    modulo = area("cogs.music.player")
 
     via_libera = asyncio.Event()
 

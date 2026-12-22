@@ -19,8 +19,9 @@ from core.automod_calore_logic import CanaliFermi, Termometro
 from core.automod_regole_logic import Regola, azioni_dai_nomi_vecchi
 from core.repositories.automod_advanced_repo import automod_advanced_repo
 from tests.test_automod_regole_filtri import GUILD_ID, _caps_attivo, _msg, cog  # noqa: F401  (la fixture)
+from tests.support.area import area
 
-import cogs.automod.automod as modulo_automod
+modulo_automod = area("cogs.automod.automod")
 
 
 @pytest.fixture

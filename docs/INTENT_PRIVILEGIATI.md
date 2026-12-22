@@ -52,7 +52,7 @@ Message content is needed by features that read what is written: AutoMod filters
 | Coin event in a channel | `cogs/leveling/evento_monete.py` | Give coins for a message in the channel the staff chose (the text is not read) |
 | Reputation by thanks | `cogs/leveling/reputazione.py` | Read a message only in the channels the staff chose, to see "thanks @member" and give one reputation point (off by default) |
 | Coins per message | `cogs/leveling/stipendi.py` | Give coins for a message in the channels the staff chose (the text is not read) |
-| AutoMod filters | `cogs/automod/automod.py` | Read text to apply the server rules |
+| AutoMod filters | `cogs/automod/_controllo.py` | Read text to apply the server rules |
 | Compromised account defence | `cogs/automod/account_rubato.py` | Spot the same scam message sent in many channels and stop it |
 | Trap image filter | `cogs/automod/immagini.py` | Check images in a sandbox before members open them |
 | Message logs (edits and deletions) | `cogs/logging/message_logs.py` | Audit trail for staff |

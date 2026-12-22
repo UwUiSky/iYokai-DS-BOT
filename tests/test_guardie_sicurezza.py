@@ -81,7 +81,7 @@ def test_la_ci_non_si_puo_dirottare(percorso):
 # Dove il generatore di Python basta: musica, abbellimenti, tempi dei giri. Niente monete, premi o codici.
 CASO_SEMPLICE = {
     "core/comandi/gruppo_logic.py", "core/musica/voce_radio.py", "core/base/giro_periodico.py", "core/backup/retention_worker.py",
-    "cogs/ai/boss.py", "cogs/music/indovina.py", "cogs/music/player.py", "cogs/music/eventi.py",
+    "cogs/ai/boss.py", "cogs/music/indovina.py", "cogs/music/_riproduci.py", "cogs/music/eventi.py",
 }
 
 

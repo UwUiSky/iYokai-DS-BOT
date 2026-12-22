@@ -10,7 +10,8 @@ from types import SimpleNamespace
 import discord
 import pytest
 
-from cogs.automod import automod as automod_mod
+from tests.support.area import area
+automod_mod = area("cogs.automod.automod")
 from cogs.automod.automod import AutomodCog
 from core.automod_advanced_logic import (
     AntiLinkConfig,

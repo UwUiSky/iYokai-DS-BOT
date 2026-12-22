@@ -13,7 +13,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from cogs.music import player as player_module
+from tests.support.area import area
+player_module = area("cogs.music.player")
 from cogs.music.player import MusicCog
 from core import voce_radio as radio
 from core import voce_radio_logic as logica

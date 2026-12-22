@@ -224,7 +224,8 @@ def test_il_brano_cambiato_durante_la_sintesi_scarta_l_annuncio(voce_ok, monkeyp
 
 
 # ------------------------------------------------------------ comandi
-import cogs.music.player as player_module  # noqa: E402
+from tests.support.area import area
+player_module = area("cogs.music.player")
 from tests.test_music_controllo import _Persona, _prepara  # noqa: E402
 from tests.test_music_queue_cmds import _cog, _Interazione, _player as _player_cmd, _t  # noqa: E402
 

@@ -13,6 +13,7 @@ import pytest
 from cogs.music.player import MusicCog
 from core import music_sources as ms
 from core.i18n import t
+from tests.support.area import area
 
 
 @pytest.fixture(autouse=True)
@@ -58,7 +59,7 @@ async def test_nessun_nodo_usa_il_testo_di_locales():
     worker_bot, worker_guild = MagicMock(), MagicMock()
     worker_guild.voice_client = None
     rispondi = AsyncMock()
-    with patch("cogs.music.player.lingua_risposta", new=AsyncMock(return_value="en-US")):
+    with patch.object(area("cogs.music.player"), "lingua_risposta", new=AsyncMock(return_value="en-US")):
         esito = await cog._play_nel_canale(1, 2, "x", False, MagicMock(), worker_bot, worker_guild, 3, rispondi)
     assert esito is False
     assert rispondi.call_args.args[0] == t("music_nessun_nodo", "en-US")
@@ -76,7 +77,7 @@ async def test_nessun_risultato_usa_il_testo_di_locales():
     worker_guild.voice_client = None
     rispondi = AsyncMock()
     cerca = AsyncMock(return_value=([], object()))
-    with patch("cogs.music.player.lingua_risposta", new=AsyncMock(return_value="en-US")):
+    with patch.object(area("cogs.music.player"), "lingua_risposta", new=AsyncMock(return_value="en-US")):
         await cog._play_nel_canale(1, 2, "x", False, MagicMock(), MagicMock(), worker_guild, 3, rispondi, cerca)
     assert rispondi.call_args.args[0] == t("music_nessun_risultato", "en-US")
     assert t("music_nessun_risultato", "it").startswith("Nessun risultato")

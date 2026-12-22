@@ -18,6 +18,7 @@ from tests.test_automod_advanced_behavior import (  # noqa: F401
     _salva_config,
     contesto,
 )
+from tests.support.area import area
 
 
 def _prima_dopo(testo_prima, testo_dopo):
@@ -52,7 +53,7 @@ async def test_modifica_senza_cambio_di_testo_non_si_controlla(contesto):
 
 @pytest.mark.asyncio
 async def test_modifica_non_conta_per_lo_spam(contesto, monkeypatch):
-    from cogs.automod import automod as modulo
+    modulo = area("cogs.automod.automod")
 
     registrazioni = []
     monkeypatch.setattr(
@@ -69,7 +70,7 @@ async def test_modifica_non_conta_per_lo_spam(contesto, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_modifiche_ripetute_con_sola_azione_warn_danno_un_warn(contesto):
-    from cogs.automod import automod as modulo
+    modulo = area("cogs.automod.automod")
     from core.repositories.moderation_repo import moderation_repo
 
     modulo._avvisati.clear()
@@ -97,7 +98,7 @@ def _stesso(messaggio, testo):
 
 
 def test_il_registro_dei_warn_ha_un_tetto(monkeypatch):
-    from cogs.automod import automod as modulo
+    modulo = area("cogs.automod.automod")
 
     modulo._avvisati.clear()
     monkeypatch.setattr(modulo, "_AVVISATI_MAX", 5)

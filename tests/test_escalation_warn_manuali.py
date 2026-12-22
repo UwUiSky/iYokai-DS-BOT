@@ -194,7 +194,7 @@ async def test_il_gradino_di_timeout_allunga_un_timeout_piu_corto(monkeypatch):
 
 async def test_automod_non_accorcia_un_timeout_piu_lungo(monkeypatch):
     from cogs.automod.escalation import EscalationCog
-    from cogs.automod.automod import MODULE_AUTOMOD
+    from cogs.automod._comune import MODULE_AUTOMOD
 
     isola = AsyncMock()
     monkeypatch.setattr(modulo_escalation.bot_roles, "isola", isola)

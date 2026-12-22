@@ -12,7 +12,8 @@ from unittest.mock import create_autospec
 import discord
 import pytest
 
-import cogs.automod.automod as modulo_automod
+from tests.support.area import area
+modulo_automod = area("cogs.automod.automod")
 import cogs.moderation._shared as modulo_shared
 from core import automod_regole_service as servizio
 from core.automod_rate_tracker import AutomodRateTracker

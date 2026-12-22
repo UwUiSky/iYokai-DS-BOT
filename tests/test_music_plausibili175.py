@@ -117,12 +117,13 @@ async def test_due_karaoke_insieme_fanno_un_solo_compito(monkeypatch):
 from cogs.music.player import MusicCog  # noqa: E402
 from tests import test_main_radio_commands as tr  # noqa: E402
 from tests.test_main_radio_commands import database_e_repo  # noqa: E402,F401  (fixture)
+from tests.support.area import area
 
 
 @pytest.mark.asyncio
 async def test_radio_parte_dalla_traccia_corrente_prima_di_risolvere_le_altre(database_e_repo, monkeypatch):
     _database, repo = database_e_repo
-    import cogs.music.player as music_module
+    music_module = area("cogs.music.player")
 
     monkeypatch.setattr(music_module, "main_radio_repo", repo)
     for nome in ("a", "b", "c"):

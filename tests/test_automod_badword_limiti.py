@@ -10,8 +10,9 @@ venga salvata.
 import discord
 import pytest
 from discord.ext import commands
+from tests.support.area import area
 
-import cogs.automod.automod as modulo_automod
+modulo_automod = area("cogs.automod.automod")
 
 
 async def _opzione_word(nome_comando: str) -> dict:

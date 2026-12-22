@@ -219,7 +219,8 @@ def test_un_player_normale_resta_come_prima():
 
 
 # ----------------------------- sostituzione nella coda e limite di 8 ore -----------------------------
-import cogs.music.player as player_module  # noqa: E402
+from tests.support.area import area
+player_module = area("cogs.music.player")
 from cogs.music.player import MusicCog  # noqa: E402
 
 
@@ -273,7 +274,7 @@ async def _niente():
 
 
 async def test_la_proposta_manda_un_messaggio_nascosto_con_i_bottoni(monkeypatch):
-    import cogs.music.player as modulo
+    modulo = area("cogs.music.player")
 
     cog = MusicCog(bot=SimpleNamespace())
     voci = cl.analizza_elenco(DESCRIZIONE, durata_ms=ORA + 600_000)

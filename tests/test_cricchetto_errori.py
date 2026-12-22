@@ -76,7 +76,7 @@ ESENTI_CLASSI: dict[str, str] = {
     "PatchRifiutata": "aggiornamento a caldo (/owner): lo legge solo il proprietario del bot, che scrive in italiano (D7)",
 }
 ESENTI_ERRORI: dict[tuple[str, str], str] = {
-    ("cogs/automod/automod.py", 'azione extra sconosciuta: '): _PROGRAMMA,
+    ("cogs/automod/_comune.py", 'azione extra sconosciuta: '): _PROGRAMMA,
     ("cogs/logging/log_config.py", 'unsupported kind: '): _PROGRAMMA,
     ("cogs/moderation/_shared.py", 'serve un server'): _PROGRAMMA,
     ("cogs/utility/config_history.py", 'unsupported constant: '): _PROGRAMMA,

@@ -10,8 +10,10 @@ database Postgres reale.
 import discord
 import pytest
 
-import cogs.automod.automod as automod_module
-from cogs.automod.automod import AutomodCog, MODULE_AUTOMOD
+from tests.support.area import area
+automod_module = area("cogs.automod.automod")
+from cogs.automod._comune import MODULE_AUTOMOD
+from cogs.automod.automod import AutomodCog
 from core.automod_advanced_logic import (
     AntiLinkConfig,
     AutomodAdvancedConfig,

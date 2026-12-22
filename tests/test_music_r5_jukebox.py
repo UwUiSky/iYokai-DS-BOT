@@ -183,7 +183,8 @@ async def test_impostazione_default_spenta_e_valori_strani_valgono_zero():
 # ----------------------------- percorso di accoda -----------------------------
 from unittest.mock import patch  # noqa: E402
 
-import cogs.music.player as player_module  # noqa: E402
+from tests.support.area import area
+player_module = area("cogs.music.player")
 from tests.test_music_f2 import _cog_per_play, _Interazione  # noqa: E402
 
 

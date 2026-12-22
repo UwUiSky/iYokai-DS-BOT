@@ -239,7 +239,7 @@ def test_cricchetto_i_cog_fuori_dalla_musica_non_usano_metodi_privati_del_player
 
 def test_cricchetto_il_player_non_rilascia_gli_slot_a_mano_nei_rami():
     """Il rilascio sta in `MusicFleet.sessione` (un solo punto, con `finally`): niente rami con la sua copia a mano."""
-    albero = ast.parse((RADICE / "cogs" / "music" / "player.py").read_text(encoding="utf-8"))
+    albero = ast.parse((RADICE / "cogs" / "music" / "_riproduci.py").read_text(encoding="utf-8"))
     for nodo in ast.walk(albero):
         if isinstance(nodo, ast.AsyncFunctionDef) and nodo.name == "_play_nel_canale":
             chiamate = [

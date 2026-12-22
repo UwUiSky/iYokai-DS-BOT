@@ -12,6 +12,7 @@ import pytest
 from core import phishing_azione_logic as pal
 from core.automod_advanced_logic import AutomodAdvancedConfig
 from core.automod_azioni import Bersaglio, esegui_azioni
+from tests.support.area import area
 
 
 def test_SIC_041_spenta_di_base():
@@ -90,7 +91,7 @@ async def test_SIC_041_mai_su_staff_proprietario_o_chi_sta_sopra_il_bot(monkeypa
 @pytest.mark.asyncio
 async def test_SIC_041_il_caso_va_nel_log_di_moderazione_con_il_motivo(monkeypatch):
     # SIC-041
-    import cogs.automod.automod as am
+    am = area("cogs.automod.automod")
     import cogs.moderation._shared as sh
     from core.repositories.moderation_repo import moderation_repo
 

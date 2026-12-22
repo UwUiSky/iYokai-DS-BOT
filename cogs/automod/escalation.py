@@ -48,7 +48,7 @@ from core.escalation_ladder_logic import finestre_della_scala, get_ladder_action
 from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.repositories.escalation_repo import escalation_repo
 from core.repositories.moderation_repo import moderation_repo
-from cogs.automod.automod import MODULE_AUTOMOD, _is_safe_from_automated_action
+from cogs.automod._comune import MODULE_AUTOMOD, _is_safe_from_automated_action
 from cogs.moderation._shared import actor_from_member, post_to_mod_log
 from core.permissions import can_moderate
 

@@ -14,7 +14,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from cogs.automod.automod import MODULE_AUTOMOD, _VIOLATION_LABELS
+from cogs.automod._comune import MODULE_AUTOMOD, _VIOLATION_LABELS
 from core.ui_base import BaseView
 from core.automod_liste_pannello import apri_liste
 from core.automod_regole_pannello import apri_pannello

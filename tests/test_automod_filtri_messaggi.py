@@ -17,7 +17,8 @@ import discord
 import pytest
 from discord import app_commands
 
-import cogs.automod.automod as modulo_automod
+from tests.support.area import area
+modulo_automod = area("cogs.automod.automod")
 import cogs.moderation._shared as modulo_shared
 from core.automod_rate_tracker import AutomodRateTracker
 from core.database import Database

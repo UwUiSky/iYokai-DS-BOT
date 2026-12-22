@@ -228,6 +228,7 @@ async def test_testo_nella_lingua_del_server(dm, monkeypatch):
 from tests.test_automod_filtri_messaggi import (  # noqa: E402
     _interazione_admin, _messaggio as _messaggio_cog, _scelta, _violazioni_registrate, cog,  # noqa: F401
 )
+from tests.support.area import area
 
 
 async def _regola_link(cog):
@@ -265,7 +266,7 @@ async def test_avviso_spento_nel_server_non_scrive(cog, dm, monkeypatch):
     await _regola_link(cog)
     db_finto = modulo_shared.db
     db_finto.get_guild_setting.side_effect = lambda g, k, d=None: False if k == av.SETTING_ATTIVO else d
-    import cogs.automod.automod as modulo_automod
+    modulo_automod = area("cogs.automod.automod")
     monkeypatch.setattr(modulo_automod, "db", db_finto)
     msg = _messaggio_cog("https://evil.com/x")
     await cog.on_message(msg)

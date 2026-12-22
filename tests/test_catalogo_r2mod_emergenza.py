@@ -138,7 +138,7 @@ async def test_in_panico_non_toccano_i_vecchi_account_gli_esenti_i_protetti_e_ch
 # AMD-057, AMD-071
 async def test_il_comando_salva_le_scelte_e_il_blocco_serve_il_permesso_di_gestire():
     from cogs.automod.automod import AutomodCog
-    from cogs.automod.automod import MODULE_AUTOMOD
+    from cogs.automod._comune import MODULE_AUTOMOD
 
     await db.set_module_active_for_guild(G, MODULE_AUTOMOD, True)
     server = fake_guild(G, owner_id=1)

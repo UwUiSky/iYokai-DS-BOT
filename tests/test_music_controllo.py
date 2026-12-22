@@ -11,7 +11,8 @@ from unittest.mock import AsyncMock
 import discord
 import pytest
 
-import cogs.music.player as player_module
+from tests.support.area import area
+player_module = area("cogs.music.player")
 from cogs.music.controllo import MusicControlloCog, sposta_elemento
 from tests.test_music_queue_cmds import _cog, _Interazione, _player, _t, _Utente
 

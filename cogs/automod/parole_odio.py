@@ -19,7 +19,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from cogs.automod.automod import MODULE_AUTOMOD, is_member_exempt
+from cogs.automod._comune import MODULE_AUTOMOD, is_member_exempt
 from core.automod_odio_azioni import sincronizza_blocco
 from cogs.moderation._shared import ensure_module_enabled
 from core import automod_parole_opzioni as opzioni_parole

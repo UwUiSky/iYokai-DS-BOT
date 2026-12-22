@@ -16,7 +16,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from cogs.automod.automod import MODULE_AUTOMOD
+from cogs.automod._comune import MODULE_AUTOMOD
 from cogs.moderation._shared import ensure_module_enabled
 from core import automod_pulizia_logic as lg
 from core import automod_pulizia_service as servizio

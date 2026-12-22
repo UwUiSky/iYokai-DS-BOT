@@ -9,7 +9,8 @@ import discord
 from discord.ext import commands
 
 from core.premium import registry
-from cogs.automod.automod import MODULE_AUTOMOD, setup as automod_setup
+from cogs.automod._comune import MODULE_AUTOMOD
+from cogs.automod.automod import setup as automod_setup
 
 
 async def test_automod_cog_si_carica_correttamente():

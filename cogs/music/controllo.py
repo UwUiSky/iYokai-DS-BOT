@@ -32,7 +32,7 @@ from core.music_nodes import MAIN_KEY
 from core.music_queue_logic import requester_of
 from core.music_settings_logic import load_music_settings, title_blocked, track_too_long
 from core.music_sound_logic import PausaUtente
-from cogs.music.player import SG_CODA
+from cogs.music._comune import SG_CODA
 
 FONTE_TESTI = "LRCLIB"  # nome del servizio dei testi: un nome proprio, uguale in ogni lingua
 logger = logging.getLogger("iyokai.music.controllo")

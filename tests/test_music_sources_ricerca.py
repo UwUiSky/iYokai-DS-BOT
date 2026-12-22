@@ -13,6 +13,7 @@ import pytest
 
 from cogs.music.player import MusicCog
 from core import music_sources as ms
+from tests.support.area import area
 
 
 @pytest.fixture(autouse=True)
@@ -153,7 +154,7 @@ async def test_url_non_pubblico_non_lascia_la_prova_appesa(monkeypatch):
     fine = _dopo_pausa("http")
     monkeypatch.setattr(ms.time, "monotonic", lambda: fine)
     cog = MusicCog(bot=None)
-    with patch("cogs.music.player.url_e_sicuro", new=AsyncMock(return_value=False)):
+    with patch.object(area("cogs.music.player"), "url_e_sicuro", new=AsyncMock(return_value=False)):
         risultato, _ = await cog._cerca("https://example.com/a.mp3", object())
         assert risultato is None
     assert ms.registro.puo_provare("http", fine)
@@ -184,7 +185,7 @@ async def test_titolo_a_pausa_finita_prova_una_sola_richiesta(monkeypatch):
 @pytest.mark.asyncio
 async def test_link_spotify_senza_chiavi_nel_bot_arriva_a_lavalink():
     cog = MusicCog(bot=None)
-    with patch("cogs.music.player.url_e_sicuro", new=AsyncMock(return_value=True)), patch(
+    with patch.object(area("cogs.music.player"), "url_e_sicuro", new=AsyncMock(return_value=True)), patch(
         "wavelink.Playable.search", new=AsyncMock(return_value=["ok"])
     ) as s:
         risultato, _ = await cog._cerca("https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC", object())
@@ -195,7 +196,7 @@ async def test_link_spotify_senza_chiavi_nel_bot_arriva_a_lavalink():
 @pytest.mark.asyncio
 async def test_link_spotify_con_lavalink_in_errore_da_fonte_non_risponde():
     cog = MusicCog(bot=None)
-    with patch("cogs.music.player.url_e_sicuro", new=AsyncMock(return_value=True)), patch(
+    with patch.object(area("cogs.music.player"), "url_e_sicuro", new=AsyncMock(return_value=True)), patch(
         "wavelink.Playable.search", new=AsyncMock(side_effect=RuntimeError("HTTP 500"))
     ), pytest.raises(ms.FonteNonRisponde):
         await cog._cerca("https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC", object())

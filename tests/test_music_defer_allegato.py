@@ -13,6 +13,7 @@ import pytest
 
 from cogs.music.player import MusicCog
 from core.music_settings_logic import MusicSettings
+from tests.support.area import area
 
 
 class _Registro:
@@ -89,7 +90,7 @@ def _cog_e_interazione(monkeypatch):
     async def _impostazioni(db, guild_id):
         return MusicSettings(max_volume=200)  # le impostazioni vere: anche DJ e voto
 
-    import cogs.music.player as modulo
+    modulo = area("cogs.music.player")
 
     monkeypatch.setattr(modulo, "load_music_settings", _impostazioni)
     interazione = SimpleNamespace(

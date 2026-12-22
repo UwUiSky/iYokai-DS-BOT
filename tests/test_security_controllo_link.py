@@ -13,6 +13,7 @@ from core import controllo_link as cl
 from core import controllo_link_liste as li
 from core import controllo_link_servizi as sv
 from core import safe_http
+from tests.support.area import area
 
 
 @pytest.fixture(autouse=True)
@@ -333,7 +334,7 @@ def test_automod_link_pericolosi_si_salva_e_valori_strani_tornano_spenti():
 async def test_automod_il_controllo_usa_i_sospetti_solo_al_livello_due_e_un_guasto_non_ferma():
     from types import SimpleNamespace
 
-    from cogs.automod import automod as cog
+    cog = area("cogs.automod.automod")
     from core.automod_advanced_logic import AutomodAdvancedConfig, MessageSignals
 
     li.stato.imposta("urlhaus", frozenset({"cattivo.example"}))

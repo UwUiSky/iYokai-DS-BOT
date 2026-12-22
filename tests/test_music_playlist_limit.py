@@ -17,8 +17,10 @@ import discord
 import pytest
 import wavelink
 
-from cogs.music.player import MODULE_MUSIC, MusicCog
+from cogs.music._comune import MODULE_MUSIC
+from cogs.music.player import MusicCog
 from core.database import Database
+from tests.support.area import area
 
 
 class _FakeTrack:
@@ -153,7 +155,7 @@ async def _prepara_modulo_attivo(guild_id: int, monkeypatch):
     await database.run_migrations()
     await database.set_module_active_for_guild(guild_id, MODULE_MUSIC, True)
 
-    import cogs.music.player as music_module
+    music_module = area("cogs.music.player")
     monkeypatch.setattr(music_module, "db", database)
     return database
 

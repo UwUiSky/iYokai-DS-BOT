@@ -13,7 +13,8 @@ import discord
 import pytest
 from discord.ext import commands
 
-import cogs.automod.automod as modulo_automod
+from tests.support.area import area
+modulo_automod = area("cogs.automod.automod")
 import cogs.automod.escalation as modulo_escalation
 import cogs.automod.parole_odio as modulo_parole
 import cogs.moderation._shared as modulo_shared

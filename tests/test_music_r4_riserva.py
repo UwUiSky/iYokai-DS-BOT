@@ -18,6 +18,7 @@ from core.music_playlist_logic import NOME_PLAYLIST_DEL_GIORNO, BranoSalvato
 from core.music_settings_logic import MusicSettings
 from core.repositories.music_playlist_repo import MusicGuildPlaylistRepository, MusicSavedQueueRepository
 from tests.test_music_queue_cmds import _player
+from tests.support.area import area
 
 
 def _b(i):
@@ -172,7 +173,7 @@ async def test_mus042_salvataggio_solo_se_acceso(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_mus042_ripristina_usa_la_coda_del_canale_e_la_decodifica(monkeypatch):
-    import cogs.music.player as pm
+    pm = area("cogs.music.player")
     import cogs.music.playlist as pl
 
     cog = pm.MusicCog(bot=MagicMock())

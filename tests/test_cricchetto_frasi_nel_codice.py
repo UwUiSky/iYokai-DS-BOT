@@ -50,7 +50,7 @@ _PROMPT = "istruzioni date all'AI (non le legge nessuno)"
 _CONTENUTI = "contenuti editoriali in italiano, come JOKES, QUOTES e FACTS: giochi di parole e curiosita' (D152)"
 ESENTI_DIZIONARI: dict[tuple[str, str], str] = {
     ("cogs/ai/voce.py", "NOMI_EVENTI"): _SCELTE,
-    ("cogs/automod/automod.py", "_VIOLATION_LABELS"): _SCELTE + " (chiavi amviol_*)",
+    ("cogs/automod/_comune.py", "_VIOLATION_LABELS"): _SCELTE + " (chiavi amviol_*)",
     ("cogs/moderation/opzioni.py", "_NOMI_AZIONI"): _SCELTE,
     ("cogs/utility/server_stats.py", "VISTE"): _SCELTE + " (chiavi stv_vista_*)",
     ("core/ai/ai_testi_logic.py", "ISTRUZIONI"): _PROMPT,
@@ -332,7 +332,7 @@ def test_i_modelli_pronti_in_italiano_dicono_come_il_codice():
 
 
 def _dizionari_con_chiave():
-    from cogs.automod.automod import _VIOLATION_LABELS
+    from cogs.automod._comune import _VIOLATION_LABELS
     from cogs.utility.server_stats import VISTE
     from core.backup_permessi_logic import LIVELLI
     from core.command_access import _MESSAGGI

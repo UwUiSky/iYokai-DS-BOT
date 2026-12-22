@@ -7,7 +7,8 @@ tempo, di chiunque (i bot no); dopo lo scatto resta quieta per la finestra, poi 
 
 import pytest
 
-import cogs.automod.automod as modulo_automod
+from tests.support.area import area
+modulo_automod = area("cogs.automod.automod")
 from core.bounded_cache import BoundedCache
 
 from core import automod_regole_service as servizio

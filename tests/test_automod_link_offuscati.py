@@ -8,7 +8,8 @@ from types import SimpleNamespace as N
 
 import pytest
 
-from cogs.automod import automod as am
+from tests.support.area import area
+am = area("cogs.automod.automod")
 from core import controllo_link as cl
 from core import phishing_logic as ph
 from core.automod_advanced_logic import (

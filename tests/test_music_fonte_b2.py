@@ -15,6 +15,7 @@ import pytest
 from cogs.music.player import MusicCog
 from core import music_sources as ms
 from core.lavalink_yml import genera_application_yml
+from tests.support.area import area
 
 LINK_DEEZER = "https://www.deezer.com/it/track/3135556"
 
@@ -252,7 +253,7 @@ async def test_titolo_con_fonte_spotify_usa_spsearch():
 @pytest.mark.asyncio
 async def test_un_link_vince_sulla_fonte_scelta():
     cog = MusicCog(bot=None)
-    with patch("cogs.music.player.url_e_sicuro", new=AsyncMock(return_value=True)), patch(
+    with patch.object(area("cogs.music.player"), "url_e_sicuro", new=AsyncMock(return_value=True)), patch(
         "wavelink.Playable.search", new=AsyncMock(return_value=["ok"])
     ) as s, patch("wavelink.Pool.fetch_tracks", new=AsyncMock()) as f:
         await cog._cerca("https://soundcloud.com/a/b", object(), None, "spotify")

@@ -157,7 +157,8 @@ async def test_il_comando_salva_rifiuta_e_toglie_il_paese(monkeypatch):
 # ----------------------------- /music play con il filtro -----------------------------
 from unittest.mock import AsyncMock, patch  # noqa: E402
 
-import cogs.music.player as player_module  # noqa: E402
+from tests.support.area import area
+player_module = area("cogs.music.player")
 from cogs.music.player import MusicCog  # noqa: E402
 from tests.test_music_f2 import (  # noqa: E402
     MAIN_KEY, _CanaleDelWorker, _FlottaDi, _GuildDelWorker, _Gestore, _Interazione,

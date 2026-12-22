@@ -11,7 +11,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-import cogs.music.player as player_module
+from tests.support.area import area
+player_module = area("cogs.music.player")
 from core.music_queue_logic import fair_order, find_in_queue, indici_da_saltare, indici_di_assenti
 from core.music_settings_logic import MusicSettings, load_music_settings, summary_lines
 from tests.test_music_queue_cmds import _cog, _Interazione, _player, _t, _Utente

@@ -13,7 +13,8 @@ from unittest.mock import AsyncMock, MagicMock, create_autospec
 import discord
 import pytest
 
-import cogs.automod.automod as modulo_automod
+from tests.support.area import area
+modulo_automod = area("cogs.automod.automod")
 import core.automod_odio_azioni as azioni
 import cogs.automod.parole_odio as modulo_parole
 import cogs.moderation._shared as modulo_shared

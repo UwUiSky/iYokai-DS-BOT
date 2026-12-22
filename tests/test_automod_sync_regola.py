@@ -16,7 +16,8 @@ from unittest.mock import MagicMock, create_autospec
 import discord
 import pytest
 
-import cogs.automod.automod as modulo_automod
+from tests.support.area import area
+modulo_automod = area("cogs.automod.automod")
 from core.repositories.automod_repo import AutomodRepository
 from tests.support.discord_fakes import fake_guild
 

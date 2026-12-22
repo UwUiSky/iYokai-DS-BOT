@@ -362,7 +362,7 @@ class SoundboardCog(CogConGruppi, commands.Cog):
 
 
 def _nodo_del_bot(bot, worker_bot):
-    from cogs.music.player import chiave_del_bot
+    from cogs.music._comune import chiave_del_bot
 
     gestore = getattr(bot, "music_nodes", None)
     return gestore.node_for(chiave_del_bot(worker_bot)) if gestore else None

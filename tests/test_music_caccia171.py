@@ -14,6 +14,7 @@ import cogs.music.request_channel as request_module
 from cogs.music.request_channel import MusicRequestCog
 from tests.test_music_controllo import _Persona, _prepara
 from tests.test_music_queue_cmds import _player, _t
+from tests.support.area import area
 
 
 def _player_richieste(tracce=(), corrente=None):
@@ -218,7 +219,7 @@ async def test_cuore_non_salva_durante_il_gioco(monkeypatch, partita_aperta):
 # ---------------------------------------------------------------- voce 6
 @pytest.mark.asyncio
 async def test_play_non_finisce_nella_coda_dell_altro_canale(monkeypatch):
-    import cogs.music.player as player_module
+    player_module = area("cogs.music.player")
 
     player = _player_richieste([_t("gia", 2)])
     _c, musica, _i = _prepara(player, monkeypatch)
@@ -341,7 +342,7 @@ async def test_previous_legge_lo_storico_dopo_il_defer(monkeypatch):
 # ---------------------------------------------------------------- voce 8
 @pytest.mark.asyncio
 async def test_cog_unload_ferma_giri_e_ascoltatori(monkeypatch):
-    import cogs.music.player as modulo
+    modulo = area("cogs.music.player")
 
     class _Gestore:
         def __init__(self):
@@ -430,7 +431,7 @@ def test_tetto_della_coda_da_variabile(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_coda_piena_non_accetta_altri_brani(monkeypatch):
-    import cogs.music.player as player_module
+    player_module = area("cogs.music.player")
 
     monkeypatch.setenv("MUSIC_QUEUE_MAX", "10")
     player = _player_richieste([_t(f"b{n}", 2) for n in range(10)])
@@ -458,7 +459,7 @@ async def test_coda_piena_non_accetta_altri_brani(monkeypatch):
 async def test_due_join_insieme_fanno_un_solo_connect_e_non_rilasciano_lo_slot(monkeypatch):
     import asyncio
 
-    import cogs.music.player as player_module
+    player_module = area("cogs.music.player")
     from tests.support.flotta_finta import FlottaFinta
     from tests.test_music_queue_cmds import _Interazione, _senza_impostazioni
 

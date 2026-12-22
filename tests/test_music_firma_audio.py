@@ -10,7 +10,8 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from aiohttp import web
 
-import cogs.music.player as player_module
+from tests.support.area import area
+player_module = area("cogs.music.player")
 from cogs.music.player import MusicCog
 from core import firma_audio, safe_http
 from core.firma_audio import e_audio_o_video, link_audio_vero

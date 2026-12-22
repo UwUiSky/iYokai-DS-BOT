@@ -16,6 +16,7 @@ from core.automod_advanced_logic import (
     evaluate_message_violations,
     normalize_domain,
 )
+from tests.support.area import area
 
 
 def _violazioni(testo: str, **anti_link) -> tuple[str, ...]:
@@ -91,7 +92,7 @@ async def test_comando_domain_ha_un_limite_di_lunghezza():
     import discord
     from discord.ext import commands
 
-    import cogs.automod.automod as modulo_automod
+    modulo_automod = area("cogs.automod.automod")
 
     bot = commands.Bot(command_prefix="!", intents=discord.Intents.none())
     await bot.add_cog(modulo_automod.AutomodCog(bot))

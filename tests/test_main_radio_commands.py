@@ -18,6 +18,7 @@ from core.config import config
 from core.database import Database
 from core.repositories.main_radio_repo import MainRadioRepository
 from tests.support.spia_thread import spia_to_thread
+from tests.support.area import area
 
 
 @pytest.fixture(autouse=True)
@@ -156,7 +157,7 @@ async def database_e_repo():
 @pytest.mark.asyncio
 async def test_add_track_risolve_e_salva(database_e_repo, monkeypatch):
     database, repo = database_e_repo
-    import cogs.music.player as music_module
+    music_module = area("cogs.music.player")
     monkeypatch.setattr(music_module, "main_radio_repo", repo)
 
     cog = MusicCog(bot=None)
@@ -179,7 +180,7 @@ async def test_add_track_risolve_e_salva(database_e_repo, monkeypatch):
 @pytest.mark.asyncio
 async def test_add_track_nessun_risultato_non_salva(database_e_repo, monkeypatch):
     database, repo = database_e_repo
-    import cogs.music.player as music_module
+    music_module = area("cogs.music.player")
     monkeypatch.setattr(music_module, "main_radio_repo", repo)
 
     cog = MusicCog(bot=None)
@@ -203,7 +204,7 @@ async def test_add_track_utente_non_owner_rifiuta(database_e_repo, monkeypatch):
     modificare, solo il proprietario del bot. Il controllo lo dà il
     gruppo /owner (core/comandi/command_access.py), non il comando.
     """
-    from cogs.music.player import RADIO
+    from cogs.music._comune import RADIO
     from core.command_access import AccessoNegato
     from core.command_groups import registra_comandi_del_cog, togli_comandi_del_cog
     from tests.support.percorsi import comando_nel_gruppo
@@ -224,7 +225,7 @@ async def test_add_track_utente_non_owner_rifiuta(database_e_repo, monkeypatch):
 async def test_add_local_percorso_con_traversal_rifiuta(database_e_repo, monkeypatch):
     """SEC-5: '../' nel nome file non deve uscire da MAIN_RADIO_LOCAL_FOLDER."""
     database, repo = database_e_repo
-    import cogs.music.player as music_module
+    music_module = area("cogs.music.player")
 
     class _ConfigConCartella:
         MAIN_RADIO_LOCAL_FOLDER = "/musica/inediti"
@@ -250,7 +251,7 @@ async def test_add_local_percorso_con_traversal_rifiuta(database_e_repo, monkeyp
 @pytest.mark.asyncio
 async def test_list_tracks_vuota(database_e_repo, monkeypatch):
     database, repo = database_e_repo
-    import cogs.music.player as music_module
+    music_module = area("cogs.music.player")
     monkeypatch.setattr(music_module, "main_radio_repo", repo)
 
     cog = MusicCog(bot=None)
@@ -264,7 +265,7 @@ async def test_list_tracks_vuota(database_e_repo, monkeypatch):
 @pytest.mark.asyncio
 async def test_list_tracks_con_tracce(database_e_repo, monkeypatch):
     database, repo = database_e_repo
-    import cogs.music.player as music_module
+    music_module = area("cogs.music.player")
     monkeypatch.setattr(music_module, "main_radio_repo", repo)
 
     await repo.add_track("q1", 180_000, "Canzone Uno", 1)
@@ -280,7 +281,7 @@ async def test_list_tracks_con_tracce(database_e_repo, monkeypatch):
 @pytest.mark.asyncio
 async def test_remove_track_esistente(database_e_repo, monkeypatch):
     database, repo = database_e_repo
-    import cogs.music.player as music_module
+    music_module = area("cogs.music.player")
     monkeypatch.setattr(music_module, "main_radio_repo", repo)
 
     track_id = await repo.add_track("q1", 180_000, "X", 1)
@@ -296,7 +297,7 @@ async def test_remove_track_esistente(database_e_repo, monkeypatch):
 @pytest.mark.asyncio
 async def test_add_local_senza_cartella_configurata_avvisa(database_e_repo, monkeypatch):
     database, repo = database_e_repo
-    import cogs.music.player as music_module
+    music_module = area("cogs.music.player")
 
     class _ConfigVuota:
         MAIN_RADIO_LOCAL_FOLDER = ""
@@ -316,7 +317,7 @@ async def test_add_local_senza_cartella_configurata_avvisa(database_e_repo, monk
 @pytest.mark.asyncio
 async def test_start_primo_avvio_in_assoluto_imposta_lo_stato_da_zero(database_e_repo, monkeypatch):
     database, repo = database_e_repo
-    import cogs.music.player as music_module
+    music_module = area("cogs.music.player")
 
     monkeypatch.setattr(music_module, "main_radio_repo", repo)
 
@@ -351,7 +352,7 @@ async def test_start_primo_avvio_in_assoluto_imposta_lo_stato_da_zero(database_e
 @pytest.mark.asyncio
 async def test_start_con_stato_esistente_calcola_la_posizione_reale(database_e_repo, monkeypatch):
     database, repo = database_e_repo
-    import cogs.music.player as music_module
+    music_module = area("cogs.music.player")
 
     monkeypatch.setattr(music_module, "main_radio_repo", repo)
 

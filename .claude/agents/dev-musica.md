@@ -43,7 +43,7 @@ quest'area meglio di chiunque: scrivi codice e test solo qui. Leggi
   01/03/2026); wavelink 3.5.1 o successivo.
 - Ogni nodo si collega in un task suo, con tentativi limitati: un
   nodo morto non blocca gli altri né l'avvio del cog.
-- `cogs/music/player.py` supera le 1000 righe: si legge a pezzi.
+- Il cog della musica è diviso per argomento: `player.py` (avvio) e i file `_*.py` accanto.
 - Da qui Lavalink non si raggiunge: ogni voce ha il suo passo in
   `VERIFICA_LIVE.md`. Un test verde non dice che si sente la musica.
 - Code e sessioni: stato nel database (`music_session_repo`), non solo

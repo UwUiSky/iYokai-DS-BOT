@@ -10,7 +10,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from cogs.automod import automod as automod_module
+from tests.support.area import area
+automod_module = area("cogs.automod.automod")
 from cogs.automod.automod import AutomodCog
 from core import automod_file_logic as logica
 from core import automod_file_service as servizio

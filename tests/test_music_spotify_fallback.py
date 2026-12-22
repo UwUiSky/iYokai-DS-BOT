@@ -14,6 +14,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 from cogs.music.player import MusicCog
+from tests.support.area import area
 
 
 @pytest.fixture(autouse=True)
@@ -81,7 +82,7 @@ async def test_query_spotify_senza_risultati_ritenta_sul_nodo_locale(cog):
 async def test_query_spotify_senza_nodo_locale_restituisce_vuoto(cog):
     nodo = object()
     # L'URL passa dal controllo SSRF (DNS): nel test è sempre "pubblico".
-    with patch("cogs.music.player.url_e_sicuro", new=AsyncMock(return_value=True)), patch(
+    with patch.object(area("cogs.music.player"), "url_e_sicuro", new=AsyncMock(return_value=True)), patch(
         "wavelink.Playable.search", new=AsyncMock(return_value=[])
     ):
         risultato, usato = await cog._cerca("https://open.spotify.com/track/x", nodo, None)
@@ -107,7 +108,7 @@ async def test_una_query_local_scritta_da_un_utente_non_va_mai_al_filesystem(cog
 async def test_un_testo_che_contiene_solo_il_nome_di_spotify_resta_un_link_diretto(cog):
     """Il controllo dei link diretti (blocco A) non si salta mettendo «open.spotify.com» nel percorso."""
     nodo = object()
-    with patch("cogs.music.player.url_e_sicuro", new=AsyncMock(return_value=True)), patch(
+    with patch.object(area("cogs.music.player"), "url_e_sicuro", new=AsyncMock(return_value=True)), patch(
         "wavelink.Playable.search", new=AsyncMock(return_value=["brano"])
     ) as ricerca:
         risultato, _ = await cog._cerca("https://esempio.invalid/a?x=open.spotify.com", nodo, None)

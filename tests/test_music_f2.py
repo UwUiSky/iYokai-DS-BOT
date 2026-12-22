@@ -17,9 +17,11 @@ import discord
 import pytest
 import wavelink
 
-import cogs.music.player as player_module
+from tests.support.area import area
+player_module = area("cogs.music.player")
 from core.i18n import t
-from cogs.music.player import MSG_ALTRO_CANALE, MusicCog, chiave_del_bot
+from cogs.music._comune import MSG_ALTRO_CANALE, chiave_del_bot
+from cogs.music.player import MusicCog
 from core.music_logic import (
     LavalinkNodeConfig,
     choose_node,

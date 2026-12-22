@@ -15,7 +15,8 @@ from unittest.mock import AsyncMock, patch
 import discord
 import pytest
 
-import cogs.music.player as player_module
+from tests.support.area import area
+player_module = area("cogs.music.player")
 from cogs.music.player import MusicCog
 from core.music_queue_logic import (
     format_share,

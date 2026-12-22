@@ -11,8 +11,10 @@ import discord
 import pytest
 import wavelink
 
-from cogs.music.player import MODULE_MUSIC, MusicCog
+from cogs.music._comune import MODULE_MUSIC
+from cogs.music.player import MusicCog
 from core.database import Database
+from tests.support.area import area
 
 
 class _FakeResponse:
@@ -100,7 +102,7 @@ async def test_modulo_disattivato_rifiuta(monkeypatch):
         guild_id = 700000010
         await database.pool.execute("DELETE FROM guild_config WHERE guild_id = $1", guild_id)
 
-        import cogs.music.player as music_module
+        music_module = area("cogs.music.player")
         monkeypatch.setattr(music_module, "db", database)
 
         cog = MusicCog(bot=None)
@@ -124,7 +126,7 @@ async def test_utente_non_in_vocale_rifiuta(monkeypatch):
         guild_id = 700000011
         await database.set_module_active_for_guild(guild_id, MODULE_MUSIC, True)
 
-        import cogs.music.player as music_module
+        music_module = area("cogs.music.player")
         monkeypatch.setattr(music_module, "db", database)
 
         cog = MusicCog(bot=None)
@@ -148,7 +150,7 @@ async def test_tutti_i_controlli_passano(monkeypatch):
         guild_id = 700000012
         await database.set_module_active_for_guild(guild_id, MODULE_MUSIC, True)
 
-        import cogs.music.player as music_module
+        music_module = area("cogs.music.player")
         monkeypatch.setattr(music_module, "db", database)
 
         interaction = _FakeInteraction(guild_id, user=_FakeRealMember(voice=object()))
@@ -278,7 +280,7 @@ async def test_volume_up_non_supera_200(monkeypatch):
         guild_id = 700000013
         await database.set_module_active_for_guild(guild_id, MODULE_MUSIC, True)
 
-        import cogs.music.player as music_module
+        music_module = area("cogs.music.player")
         monkeypatch.setattr(music_module, "db", database)
 
         player_finto = _FakePlayer(volume=195)
@@ -305,7 +307,7 @@ async def test_volume_down_non_scende_sotto_zero(monkeypatch):
         guild_id = 700000014
         await database.set_module_active_for_guild(guild_id, MODULE_MUSIC, True)
 
-        import cogs.music.player as music_module
+        music_module = area("cogs.music.player")
         monkeypatch.setattr(music_module, "db", database)
 
         player_finto = _FakePlayer(volume=5)
@@ -330,7 +332,7 @@ async def test_volume_up_dentro_al_range_funziona_normalmente(monkeypatch):
         guild_id = 700000015
         await database.set_module_active_for_guild(guild_id, MODULE_MUSIC, True)
 
-        import cogs.music.player as music_module
+        music_module = area("cogs.music.player")
         monkeypatch.setattr(music_module, "db", database)
 
         player_finto = _FakePlayer(volume=100)
@@ -354,7 +356,7 @@ async def test_clear_senza_sessione_attiva_rifiuta(monkeypatch):
         guild_id = 700000016
         await database.set_module_active_for_guild(guild_id, MODULE_MUSIC, True)
 
-        import cogs.music.player as music_module
+        music_module = area("cogs.music.player")
         monkeypatch.setattr(music_module, "db", database)
 
         class _FakeFleetVuota:
@@ -384,7 +386,7 @@ async def test_clear_svuota_la_coda_senza_toccare_la_traccia_in_corso(monkeypatc
         guild_id = 700000017
         await database.set_module_active_for_guild(guild_id, MODULE_MUSIC, True)
 
-        import cogs.music.player as music_module
+        music_module = area("cogs.music.player")
         monkeypatch.setattr(music_module, "db", database)
 
         coda = _FakeQueue(items=[_FakeTrack("A"), _FakeTrack("B"), _FakeTrack("C")])
@@ -411,7 +413,7 @@ async def test_clear_con_coda_già_vuota_lo_dice_senza_errore(monkeypatch):
         guild_id = 700000018
         await database.set_module_active_for_guild(guild_id, MODULE_MUSIC, True)
 
-        import cogs.music.player as music_module
+        music_module = area("cogs.music.player")
         monkeypatch.setattr(music_module, "db", database)
 
         player_finto = _FakePlayer(queue=_FakeQueue())
@@ -436,7 +438,7 @@ async def test_shuffle_mescola_la_coda(monkeypatch):
         guild_id = 700000019
         await database.set_module_active_for_guild(guild_id, MODULE_MUSIC, True)
 
-        import cogs.music.player as music_module
+        music_module = area("cogs.music.player")
         monkeypatch.setattr(music_module, "db", database)
 
         coda = _FakeQueue(items=[_FakeTrack("A"), _FakeTrack("B")])
@@ -462,7 +464,7 @@ async def test_shuffle_con_coda_vuota_o_con_una_sola_traccia_non_serve(monkeypat
         guild_id = 700000020
         await database.set_module_active_for_guild(guild_id, MODULE_MUSIC, True)
 
-        import cogs.music.player as music_module
+        music_module = area("cogs.music.player")
         monkeypatch.setattr(music_module, "db", database)
 
         coda = _FakeQueue(items=[_FakeTrack("Unica")])
@@ -487,7 +489,7 @@ async def test_loop_track_attiva_e_poi_disattiva(monkeypatch):
         guild_id = 700000021
         await database.set_module_active_for_guild(guild_id, MODULE_MUSIC, True)
 
-        import cogs.music.player as music_module
+        music_module = area("cogs.music.player")
         monkeypatch.setattr(music_module, "db", database)
 
         player_finto = _FakePlayer(queue=_FakeQueue())
@@ -516,7 +518,7 @@ async def test_loop_queue_attiva_e_poi_disattiva(monkeypatch):
         guild_id = 700000022
         await database.set_module_active_for_guild(guild_id, MODULE_MUSIC, True)
 
-        import cogs.music.player as music_module
+        music_module = area("cogs.music.player")
         monkeypatch.setattr(music_module, "db", database)
 
         player_finto = _FakePlayer(queue=_FakeQueue())
@@ -545,7 +547,7 @@ async def test_loop_track_e_loop_queue_sono_mutuamente_esclusivi(monkeypatch):
         guild_id = 700000023
         await database.set_module_active_for_guild(guild_id, MODULE_MUSIC, True)
 
-        import cogs.music.player as music_module
+        music_module = area("cogs.music.player")
         monkeypatch.setattr(music_module, "db", database)
 
         player_finto = _FakePlayer(queue=_FakeQueue())
@@ -572,7 +574,7 @@ async def test_nowplaying_senza_traccia_in_riproduzione(monkeypatch):
         guild_id = 700000024
         await database.set_module_active_for_guild(guild_id, MODULE_MUSIC, True)
 
-        import cogs.music.player as music_module
+        music_module = area("cogs.music.player")
         monkeypatch.setattr(music_module, "db", database)
 
         player_finto = _FakePlayer(queue=_FakeQueue(), current=None, playing=False)
@@ -596,7 +598,7 @@ async def test_nowplaying_mostra_barra_di_avanzamento(monkeypatch):
         guild_id = 700000025
         await database.set_module_active_for_guild(guild_id, MODULE_MUSIC, True)
 
-        import cogs.music.player as music_module
+        music_module = area("cogs.music.player")
         monkeypatch.setattr(music_module, "db", database)
 
         traccia = _FakeTrack("La Mia Canzone", length=200_000)

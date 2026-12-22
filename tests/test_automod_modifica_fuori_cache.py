@@ -11,7 +11,8 @@ from unittest.mock import AsyncMock
 import discord
 import pytest
 
-from cogs.automod import automod as automod_module
+from tests.support.area import area
+automod_module = area("cogs.automod.automod")
 from cogs.automod.automod import AutomodCog
 from tests.test_automod_advanced_behavior import (  # noqa: F401
     GUILD_ID,

@@ -15,7 +15,7 @@ def test_ogni_filtro_di_oggi_ha_una_categoria_e_nessuno_e_doppio():
     chiavi = [k for ks in P.FILTRI_PER_CATEGORIA.values() for k in ks]
     assert len(chiavi) == len(set(chiavi))
     assert all(len(ks) <= 8 for ks in P.FILTRI_PER_CATEGORIA.values())  # un menu per categoria, mai oltre 25
-    from cogs.automod.automod import _VIOLATION_LABELS
+    from cogs.automod._comune import _VIOLATION_LABELS
 
     mancanti = set(_VIOLATION_LABELS) - set(chiavi)
     assert mancanti <= {"parole_sospette"}
