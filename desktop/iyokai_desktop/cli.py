@@ -181,17 +181,7 @@ def _esegui(a, programma: Programma, uscita, dire, testo, lingua, chiedi_codice,
         if ricollegare:
             dire("indirizzo_cambiato")
     elif c == "collega":
-        if a.manuale:
-            programma.collega_a_mano(chiedi_codice("Codice (dal comando dell'app iYokai): "))
-            dire("ok")
-        else:
-            nome = programma.accoppia(
-                a.nome, lambda codice, secondi: dire("codice_breve", breve=codice, minuti=secondi // 60), fermati,
-                avvisa=lambda avviso: dire("troppi_dispositivi") if avviso == "troppi_dispositivi" else None,
-            )
-            dire("collegato_come", nome=nome)
-        dove = programma.imp.dove_e_il_codice()
-        dire("codice_nel", dove=testo("deposito_sistema" if dove == "sistema" else "deposito_file"))
+        _collega(a, programma, dire, testo, chiedi_codice, fermati)
     elif c == "scollega":
         programma.scollega()
         dire("ok")
@@ -206,24 +196,13 @@ def _esegui(a, programma: Programma, uscita, dire, testo, lingua, chiedi_codice,
         programma.presenza(None if a.ferma or a.profilo else _campi(a), a.profilo, a.ferma)
         dire("ok")
     elif c == "profilo":
-        if a.azione == "elenco":
-            uscita("\n".join(programma.archivio.nomi()) or "-")
-        elif a.azione == "salva":
-            programma.archivio.salva(a.nome or "", _campi(a))
-            dire("ok")
-        else:
-            uscita("ok" if programma.archivio.elimina(a.nome or "") else "-")
+        _profilo(a, programma, uscita, dire)
     elif c == "rotazione":
         programma.rotazione(a.profili, a.ogni, fermati)
     elif c == "avvisi":
         programma.avvisi(fermati)
     elif c == "menzioni":
-        eventi = programma.eventi(a.tipo)
-        if a.apri:
-            if not 1 <= a.apri <= len(eventi) or not programma.apri_messaggio(eventi[a.apri - 1]):
-                dire("nessun_testo")
-        else:
-            uscita("\n".join(notifiche.riga_storico(e, n, lingua) for n, e in enumerate(eventi, 1)) or "-")
+        _menzioni(a, programma, uscita, dire, lingua)
     elif c == "storico":
         dati = programma.storico()
         uscita("\n".join(f"{x['quando'][:16]}  {x['comando']}" for x in dati.get("comandi", [])) or "-")
@@ -256,6 +235,39 @@ def _esegui(a, programma: Programma, uscita, dire, testo, lingua, chiedi_codice,
             uscita(f"{nome}  [{scope}]  {descrizione}")
         dire("da_attivare")
     return 0
+
+
+def _collega(a, programma: Programma, dire, testo, chiedi_codice, fermati) -> None:
+    if a.manuale:
+        programma.collega_a_mano(chiedi_codice("Codice (dal comando dell'app iYokai): "))
+        dire("ok")
+    else:
+        nome = programma.accoppia(
+            a.nome, lambda codice, secondi: dire("codice_breve", breve=codice, minuti=secondi // 60), fermati,
+            avvisa=lambda avviso: dire("troppi_dispositivi") if avviso == "troppi_dispositivi" else None,
+        )
+        dire("collegato_come", nome=nome)
+    dove = programma.imp.dove_e_il_codice()
+    dire("codice_nel", dove=testo("deposito_sistema" if dove == "sistema" else "deposito_file"))
+
+
+def _profilo(a, programma: Programma, uscita, dire) -> None:
+    if a.azione == "elenco":
+        uscita("\n".join(programma.archivio.nomi()) or "-")
+    elif a.azione == "salva":
+        programma.archivio.salva(a.nome or "", _campi(a))
+        dire("ok")
+    else:
+        uscita("ok" if programma.archivio.elimina(a.nome or "") else "-")
+
+
+def _menzioni(a, programma: Programma, uscita, dire, lingua) -> None:
+    eventi = programma.eventi(a.tipo)
+    if a.apri:
+        if not 1 <= a.apri <= len(eventi) or not programma.apri_messaggio(eventi[a.apri - 1]):
+            dire("nessun_testo")
+    else:
+        uscita("\n".join(notifiche.riga_storico(e, n, lingua) for n, e in enumerate(eventi, 1)) or "-")
 
 
 def _gui(a, dire) -> int:

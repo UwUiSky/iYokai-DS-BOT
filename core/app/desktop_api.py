@@ -153,7 +153,7 @@ async def _presenza(bot, utente: int) -> bool | None:
     return False
 
 
-def registra_rotte(
+def registra_rotte(  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
     app: web.Application, *, bot, ip, url_pannello: str, ponte, attesa_passo: float = 2.0, ora=time.monotonic, archivio_rilasci=None,
     chiave_impronta: str = "",
 ) -> None:

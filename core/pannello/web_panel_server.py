@@ -100,7 +100,7 @@ def _esito(codice: str, lingua: str) -> tuple[str, bool] | None:
     return None
 
 
-def build_app(
+def build_app(  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
     *,
     bot,
     sessioni,

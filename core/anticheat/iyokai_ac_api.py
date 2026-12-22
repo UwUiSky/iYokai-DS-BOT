@@ -129,7 +129,7 @@ async def _segnala_copie(bot, esito: dict, utente: int) -> None:
         logger.warning("Avviso delle copie dell'AC non mandato (%s).", type(errore).__name__)
 
 
-def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, json_ris, errore, ip, url_pannello: str = "") -> None:
+def registra(app: web.Application, *, bot, protetta, chiave_utente, corpo_json, json_ris, errore, ip, url_pannello: str = "") -> None:  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
     from core.desktop_api import CHIAVE_PIATTAFORMA  # qui dentro: desktop_api registra queste rotte e non può essere importato in cima
     from core.desktop_logic import MODULO_ANDROID
 

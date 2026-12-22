@@ -99,6 +99,7 @@ ECCEZIONI: frozenset[str] = frozenset(
         "/moderazione", "/tag-gruppi", "/log-personalizzati", "/alias", "/sicurezza", "/politica", "/automod",
         "/aggiungi", "/togli", "/prefisso", "/emergenza", "/parole", "/voce", "/elenchi", "/comando", "/richiesto",
         "/verifica", "/trappola", "/menu-ruoli", "/negozio", "/altre", "/strumenti", "/pannelli",
+        "/card",  # editor della card dei livelli (core/pannello/web_panel_editor_immagini.py)
     }
 )
 

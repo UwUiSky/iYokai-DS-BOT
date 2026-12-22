@@ -222,3 +222,18 @@ async def test_liv053_sfondo_pronto_del_server_e_della_card_personale(monkeypatc
     assert "tramonto" in SFONDI_PRONTI
     await modulo.leveling_repo.set_sfondo_card(7, await modulo._sfondo_dal_catalogo("oceano"))
     assert await modulo.leveling_repo.get_sfondo_card(7) is not None
+
+
+@pytest.mark.parametrize("sbagliato", [{"colore_testo": "rosso"}, {"colore": "rosso"}])
+async def test_un_colore_sbagliato_non_salva_nessuna_scelta(monkeypatch, sbagliato):
+    """Prima tutti i controlli, poi l'effetto: «errore» vuol dire che la card è rimasta com'era."""
+    from cogs.leveling import _livelli
+
+    repo = MagicMock(set_sfondo_card=AsyncMock(), set_rank_card_prefs=AsyncMock(), set_card_extra=AsyncMock())
+    sfondo = AsyncMock(return_value=None)
+    monkeypatch.setattr(_livelli, "leveling_repo", repo)
+    monkeypatch.setattr(_livelli, "_salva_sfondo", sfondo)
+    scelte = {"colore": None, "colore_testo": None, "tema": None, "sfondo": object(), "velo": 40, "sfondo_pronto": None}
+    assert await _livelli._cambia_card(1, **{**scelte, **sbagliato}) == "leveling_il_colore_deve_essere_nel"
+    for scrittura in (sfondo, repo.set_sfondo_card, repo.set_rank_card_prefs, repo.set_card_extra):
+        scrittura.assert_not_awaited()

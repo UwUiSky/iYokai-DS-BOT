@@ -27,7 +27,7 @@ logger = logging.getLogger("iyokai.web_panel_pagine")
 MAX_VOCI_SELECT = 250
 
 
-def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittura, chiave_utente, ip) -> None:
+def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittura, chiave_utente, ip) -> None:  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
     limite_pubbliche = regole.LimiteFrequenza(30, 60)  # per IP: ogni pagina pubblica interroga il database
     limite_api_ip = regole.LimiteFrequenza(60, 60)  # per IP, prima ancora di guardare la chiave
     limite_api_server = regole.LimiteFrequenza(30, 60)  # per server: chiavi diverse non aggirano il tetto

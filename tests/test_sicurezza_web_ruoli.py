@@ -29,6 +29,7 @@ ROTTE_SCRITTURA = {
     "/inviti",                 # gemella di /modulo/invites: il ruolo dei link è solo admin
     "/ai", "/ai/altro", "/ai/interruttori",  # nessun ruolo né impostazione di staff
     "/vocali", "/editor/embed", "/editor/benvenuto", "/ticket/{ticket}/rispondi",
+    "/editor/benvenuto/immagine", "/editor/benvenuto/sfondo",  # solo l'aspetto dell'immagine di benvenuto
 }
 
 

@@ -49,7 +49,7 @@ def crea_rete(cfg: logica.Configurazione, client_id: str, client_secret: str) ->
     )
 
 
-def registra_rotte(
+def registra_rotte(  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
     app: web.Application, *, bot=None, pagina, errore, scrittura, chiave_utente, ip, client_id: str, client_secret: str, url_pubblico: str,
 ) -> None:
     limite = regole.LimiteFrequenza(20, 60)  # per persona: ogni passo parla con Twitch o con Discord

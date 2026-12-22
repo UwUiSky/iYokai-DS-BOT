@@ -249,6 +249,48 @@ def _controlla_overwrite(righe, dove: str, errori: list[str]) -> None:
             errori.append(f"{dove}: overwrite senza ruolo né membro")
 
 
+def _controlla_canali(dati: dict, errori: list[str]) -> None:
+    for i, c in enumerate(dati.get("canali", [])):
+        if not isinstance(c, dict) or not _testo_ok(c.get("nome")) or c.get("tipo") not in TIPI_CANALE:
+            errori.append(f"canale {i + 1}: nome o tipo non validi")
+            continue
+        if any(c.get(k) is not None and not _int_ok(c[k], 1 << 31)
+               for k in ("posizione", "slowmode", "bitrate", "user_limit")):
+            errori.append(f"canale «{c['nome']}»: numeri non validi")
+        if c.get("categoria") is not None and not _testo_ok(c["categoria"]):
+            errori.append(f"canale «{c['nome']}»: categoria non valida")
+        if c.get("topic") is not None and not _testo_ok(c["topic"], 1024, vuoto=True):
+            errori.append(f"canale «{c['nome']}»: argomento oltre 1024 caratteri")
+        _controlla_overwrite(c.get("overwrite", []), f"canale «{c['nome']}»", errori)
+
+
+def _controlla_persone_e_thread(dati: dict, errori: list[str]) -> None:
+    for i, b in enumerate(dati.get("ban", [])):
+        if not isinstance(b, dict) or not _int_ok(b.get("user_id"), 1 << 64) \
+                or not _testo_o_none(b.get("motivo"), MAX_MOTIVO * 4):
+            errori.append(f"ban {i + 1}: ID utente o motivo non validi")
+    for i, m in enumerate(dati.get("membri", [])):
+        if not isinstance(m, dict) or not _int_ok(m.get("user_id"), 1 << 64) \
+                or not _testo_o_none(m.get("nick"), 32) or not _elenco_di_testi(m.get("ruoli", [])):
+            errori.append(f"membro {i + 1}: ID, nickname o ruoli non validi")
+    elenco_thread = dati.get("thread", [])
+    if not isinstance(elenco_thread, list) or len(elenco_thread) > MAX_THREAD or not all(
+        isinstance(t, dict) and _testo_ok(t.get("canale")) and _testo_ok(t.get("nome"))
+        and _testo_o_none(t.get("primo"), 2000) and isinstance(t.get("archiviato", False), bool)
+        and _int_ok(t.get("slowmode", 0), 21601) for t in elenco_thread
+    ):
+        errori.append(f"«thread»: al massimo {MAX_THREAD}, nomi entro {MAX_NOME} caratteri, primo messaggio entro 2000")
+
+
+def _controlla_impostazioni(imp: dict, errori: list[str]) -> None:
+    for chiave in ("verification_level", "default_notifications", "explicit_content_filter", "afk_timeout"):
+        if chiave in imp and not _int_ok(imp[chiave], 1 << 31):
+            errori.append(f"impostazioni: «{chiave}» non valido")
+    for chiave in ("afk_channel", "system_channel"):
+        if not _testo_o_none(imp.get(chiave)):
+            errori.append(f"impostazioni: «{chiave}» non valido")
+
+
 def valida_struttura(dati) -> list[str]:
     """BKP-037: controlla il file PRIMA di toccare il server. Elenco vuoto = valido."""
     if not isinstance(dati, dict):
@@ -280,18 +322,7 @@ def valida_struttura(dati) -> list[str]:
             errori.append(f"categoria {i + 1}: nome o posizione non validi")
         else:
             _controlla_overwrite(c.get("overwrite", []), f"categoria «{c['nome']}»", errori)
-    for i, c in enumerate(dati.get("canali", [])):
-        if not isinstance(c, dict) or not _testo_ok(c.get("nome")) or c.get("tipo") not in TIPI_CANALE:
-            errori.append(f"canale {i + 1}: nome o tipo non validi")
-            continue
-        if any(c.get(k) is not None and not _int_ok(c[k], 1 << 31)
-               for k in ("posizione", "slowmode", "bitrate", "user_limit")):
-            errori.append(f"canale «{c['nome']}»: numeri non validi")
-        if c.get("categoria") is not None and not _testo_ok(c["categoria"]):
-            errori.append(f"canale «{c['nome']}»: categoria non valida")
-        if c.get("topic") is not None and not _testo_ok(c["topic"], 1024, vuoto=True):
-            errori.append(f"canale «{c['nome']}»: argomento oltre 1024 caratteri")
-        _controlla_overwrite(c.get("overwrite", []), f"canale «{c['nome']}»", errori)
+    _controlla_canali(dati, errori)
     messaggi = dati.get("messaggi", {})
     if not isinstance(messaggi, dict) or len(messaggi) > MAX_CANALI or any(
         not _testo_ok(nome) or not isinstance(elenco, list) or len(elenco) > MAX_MESSAGGI_PER_CANALE
@@ -299,33 +330,14 @@ def valida_struttura(dati) -> list[str]:
         for nome, elenco in messaggi.items()
     ):
         errori.append(f"«messaggi»: al massimo {MAX_MESSAGGI_PER_CANALE} per canale, testi entro 2000 caratteri")
-    for i, b in enumerate(dati.get("ban", [])):
-        if not isinstance(b, dict) or not _int_ok(b.get("user_id"), 1 << 64) \
-                or not _testo_o_none(b.get("motivo"), MAX_MOTIVO * 4):
-            errori.append(f"ban {i + 1}: ID utente o motivo non validi")
-    for i, m in enumerate(dati.get("membri", [])):
-        if not isinstance(m, dict) or not _int_ok(m.get("user_id"), 1 << 64) \
-                or not _testo_o_none(m.get("nick"), 32) or not _elenco_di_testi(m.get("ruoli", [])):
-            errori.append(f"membro {i + 1}: ID, nickname o ruoli non validi")
-    elenco_thread = dati.get("thread", [])
-    if not isinstance(elenco_thread, list) or len(elenco_thread) > MAX_THREAD or not all(
-        isinstance(t, dict) and _testo_ok(t.get("canale")) and _testo_ok(t.get("nome"))
-        and _testo_o_none(t.get("primo"), 2000) and isinstance(t.get("archiviato", False), bool)
-        and _int_ok(t.get("slowmode", 0), 21601) for t in elenco_thread
-    ):
-        errori.append(f"«thread»: al massimo {MAX_THREAD}, nomi entro {MAX_NOME} caratteri, primo messaggio entro 2000")
+    _controlla_persone_e_thread(dati, errori)
     for chiave in ("emoji", "sticker"):
         for i, e in enumerate(dati.get(chiave, [])):
             if not isinstance(e, dict) or not _testo_ok(e.get("nome")) or not _testo_ok(e.get("url"), 2000) \
                     or not _testo_o_none(e.get("emoji"), 100):
                 errori.append(f"{chiave} {i + 1}: nome o indirizzo non validi")
     if isinstance(imp, dict):
-        for chiave in ("verification_level", "default_notifications", "explicit_content_filter", "afk_timeout"):
-            if chiave in imp and not _int_ok(imp[chiave], 1 << 31):
-                errori.append(f"impostazioni: «{chiave}» non valido")
-        for chiave in ("afk_channel", "system_channel"):
-            if not _testo_o_none(imp.get(chiave)):
-                errori.append(f"impostazioni: «{chiave}» non valido")
+        _controlla_impostazioni(imp, errori)
     return errori[:20]
 
 

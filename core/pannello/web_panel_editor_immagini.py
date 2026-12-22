@@ -72,7 +72,7 @@ def _indirizzo(base: str, valori: dict) -> str:
     return base + "?" + urlencode({k: ("1" if v is True else v) for k, v in valori.items() if v is not None and v is not False})
 
 
-def registra_rotte(app: web.Application, *, pagina, server, scrittura, caricamento, chiave_utente) -> None:
+def registra_rotte(app: web.Application, *, pagina, server, scrittura, caricamento, chiave_utente) -> None:  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
     limite = LimiteFrequenza(ANTEPRIME_AL_MINUTO, 60)
 
     def vai(url: str) -> web.Response:

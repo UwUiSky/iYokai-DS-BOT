@@ -78,6 +78,113 @@ def esito_della_pagina(codice: str) -> tuple[str, bool] | None:
     return None
 
 
+def _numero(form, campo: str, minimo: int, massimo: int) -> int | None:
+    """Il campo come numero, se ha solo cifre e da `minimo` a `massimo` cifre."""
+    testo = str(form.get(campo, "")).strip()
+    return int(testo) if testo.isascii() and testo.isdigit() and minimo <= len(testo) <= massimo else None
+
+
+# Ogni azione della pagina chiama la stessa funzione del comando `/admin-torneo` (D16) e dice l'esito con un codice.
+async def _salva_spazio(azione: str, form, guild, utente_id: int) -> str:
+    if azione == "togli":
+        await spazio.togli_spazio(guild.id)
+        return "ok_tolto"
+    campi = {n: str(form.get(n, ""))[:300] for n in ("endpoint", "regione", "bucket", "chiave", "segreto")}
+    await spazio.imposta_spazio(guild.id, utente_id, **campi)
+    return "ok_spazio"
+
+
+async def _variante_aggiungi(form, guild, torneo: int, utente_id: int, bot) -> str:
+    ore = _numero(form, "ore", 1, 5) if str(form.get("ore", "")).strip() else varianti_logic.DURATA_PREDEFINITA_ORE
+    if ore is None:
+        return "ac_durata_non_valida"
+    await servizio.aggiungi_variante(torneo, guild.id, str(form.get("impronta", ""))[:80], ore)
+    return "ok_variante"
+
+
+async def _variante_togli(form, guild, torneo: int, utente_id: int, bot) -> str:
+    await servizio.togli_variante(torneo, guild.id, str(form.get("impronta", ""))[:80])
+    return "ok_variante_tolta"
+
+
+async def _canale_staff(form, guild, torneo: int, utente_id: int, bot) -> str:
+    if not str(form.get("canale", "")).strip():
+        await servizio.imposta_canale_staff(torneo, guild.id, None)
+        return "ok_staff_tolto"
+    canale = _numero(form, "canale", 1, 20)
+    if canale not in {c.id for c in guild.text_channels}:  # un canale di testo di questo server, come nel comando
+        return "impval_canale_ruolo"
+    await servizio.imposta_canale_staff(torneo, guild.id, canale)
+    return "ok_staff"
+
+
+async def _documento(form, guild, torneo: int, utente_id: int, bot) -> str:
+    testo = str(form.get("testo", ""))
+    if not testo.strip() or len(testo) > 1000:
+        return "ac_regola_non_valida"
+    await servizio.imposta_documento(torneo, guild.id, str(form.get("tipo", ""))[:20], testo)
+    return "ok_documento"
+
+
+async def _ammetti(form, guild, torneo: int, utente_id: int, bot) -> str:  # D201: la pagina è solo per admin, quindi staff
+    utente = _numero(form, "utente", 15, 20)
+    if utente is None:
+        return "ac_regola_non_valida"
+    if not await _e_membro(guild, utente):  # solo chi è nel server: un ID qualunque non si iscrive
+        return "ac_ammissione_non_membro"
+    esito = await servizio.ammetti_ritardatario(
+        torneo, guild.id, utente, utente_id, e_staff=True, piattaforma=str(form.get("piattaforma", "")) or None
+    )
+    consegnato = await flusso.avvisa_ammesso(bot, esito["torneo"], utente) if bot is not None else False
+    return "ok_ammesso" if consegnato else "ok_ammesso_senza_dm"
+
+
+async def _piattaforme(form, guild, torneo: int, utente_id: int, bot) -> str:  # D202, come le due sotto
+    await servizio.imposta_piattaforme(torneo, guild.id, [str(v)[:20] for v in form.getall("piattaforma", [])[:10]])
+    return "ok_piattaforme"
+
+
+async def _regola(form, guild, torneo: int, utente_id: int, bot) -> str:
+    testo = str(form.get("regola", ""))
+    if len(testo) > 2000:
+        return "ac_regola_non_valida"
+    return "ok_regola" if await servizio.imposta_regola_controlli(torneo, guild.id, testo) else "ok_regola_tolta"
+
+
+async def _piattaforma(form, guild, torneo: int, utente_id: int, bot) -> str:
+    utente = _numero(form, "utente", 15, 20)
+    if utente is None:
+        return "ac_regola_non_valida"
+    esito = await servizio.correggi_piattaforma(
+        torneo, guild.id, utente, str(form.get("piattaforma", ""))[:20], utente_id, e_staff=True
+    )
+    return "ok_piattaforma_pc" if esito["nuova"] == "pc" and esito["vecchia"] != "pc" else "ok_piattaforma"
+
+
+async def _orari(form, guild, torneo: int, utente_id: int, bot) -> str:  # D197
+    inizio, fine = str(form.get("inizio", "")).strip(), str(form.get("fine", "")).strip()
+    ac = str(form.get("anticheat", ""))
+    if len(inizio) > 40 or len(fine) > 40 or ac not in ("", "si", "no"):
+        return "ac_regola_non_valida"
+    await servizio.imposta_orari(torneo, guild.id, inizio or None, fine or None, ac == "si" if ac else None)
+    return "ok_orari"
+
+
+async def _regole(form, guild, torneo: int, utente_id: int, bot) -> str:
+    giorni = _numero(form, "revisione_giorni", 1, 3)
+    if giorni is None and str(form.get("revisione_giorni", "")).strip():
+        return "ac_regola_non_valida"
+    await servizio.imposta_regole(torneo, guild.id, str(form.get("microfono", "")) or None, giorni)
+    return "ok_regole"
+
+
+AZIONI_TORNEO = {
+    "variante_aggiungi": _variante_aggiungi, "variante_togli": _variante_togli, "staff": _canale_staff,
+    "documento": _documento, "ammetti": _ammetti, "piattaforme": _piattaforme, "regola": _regola,
+    "piattaforma": _piattaforma, "orari": _orari, "regole": _regole,
+}
+
+
 def registra_rotte(app: web.Application, *, pagina, errore, server, scrittura, chiave_utente, bot=None) -> None:
     def vai(url: str) -> web.Response:
         return web.Response(status=302, headers={"Location": url})
@@ -107,91 +214,14 @@ def registra_rotte(app: web.Application, *, pagina, errore, server, scrittura, c
         indietro = f"/server/{guild.id}/tornei?e="
         azione = str(form.get("azione", ""))
         try:
-            if azione == "spazio":
-                campi = {n: str(form.get(n, ""))[:300] for n in ("endpoint", "regione", "bucket", "chiave", "segreto")}
-                await spazio.imposta_spazio(guild.id, request[chiave_utente], **campi)
-                return vai(indietro + "ok_spazio")
-            if azione == "togli":
-                await spazio.togli_spazio(guild.id)
-                return vai(indietro + "ok_tolto")
-            if azione in ("variante_aggiungi", "variante_togli"):  # le stesse funzioni di `/admin-torneo variante`
-                torneo = str(form.get("torneo", ""))
-                if not (torneo.isascii() and torneo.isdigit() and len(torneo) <= 18):
+            if azione in ("spazio", "togli"):
+                return vai(indietro + await _salva_spazio(azione, form, guild, request[chiave_utente]))
+            funzione = AZIONI_TORNEO.get(azione)
+            if funzione is not None:
+                torneo = _numero(form, "torneo", 1, 18)
+                if torneo is None:
                     return vai(indietro + "ac_torneo_sconosciuto")
-                if azione == "variante_togli":
-                    await servizio.togli_variante(int(torneo), guild.id, str(form.get("impronta", ""))[:80])
-                    return vai(indietro + "ok_variante_tolta")
-                ore = str(form.get("ore", "")).strip() or str(varianti_logic.DURATA_PREDEFINITA_ORE)
-                if not (ore.isascii() and ore.isdigit() and len(ore) <= 5):
-                    return vai(indietro + "ac_durata_non_valida")
-                await servizio.aggiungi_variante(int(torneo), guild.id, str(form.get("impronta", ""))[:80], int(ore))
-                return vai(indietro + "ok_variante")
-            if azione == "staff":  # la stessa funzione di `/admin-torneo staff` (D16); il canale è uno di testo di questo server, come nel comando
-                torneo = str(form.get("torneo", ""))
-                if not (torneo.isascii() and torneo.isdigit() and len(torneo) <= 18):
-                    return vai(indietro + "ac_torneo_sconosciuto")
-                canale = str(form.get("canale", "")).strip()
-                if canale and not (canale.isascii() and canale.isdigit() and len(canale) <= 20 and int(canale) in {c.id for c in guild.text_channels}):
-                    return vai(indietro + "impval_canale_ruolo")
-                await servizio.imposta_canale_staff(int(torneo), guild.id, int(canale) if canale else None)
-                return vai(indietro + ("ok_staff" if canale else "ok_staff_tolto"))
-            if azione == "documento":  # la stessa funzione di `/admin-torneo documento` (D16): il tipo è uno dei quattro, il testo fino a 1000 caratteri
-                torneo = str(form.get("torneo", ""))
-                if not (torneo.isascii() and torneo.isdigit() and len(torneo) <= 18):
-                    return vai(indietro + "ac_torneo_sconosciuto")
-                testo = str(form.get("testo", ""))
-                if not testo.strip() or len(testo) > 1000:
-                    return vai(indietro + "ac_regola_non_valida")
-                await servizio.imposta_documento(int(torneo), guild.id, str(form.get("tipo", ""))[:20], testo)
-                return vai(indietro + "ok_documento")
-            if azione == "ammetti":  # la stessa funzione di `/admin-torneo ammetti` (D16, D201): la pagina è solo per admin, quindi staff
-                torneo, utente = str(form.get("torneo", "")), str(form.get("utente", "")).strip()
-                if not (torneo.isascii() and torneo.isdigit() and len(torneo) <= 18):
-                    return vai(indietro + "ac_torneo_sconosciuto")
-                if not (utente.isascii() and utente.isdigit() and 15 <= len(utente) <= 20):
-                    return vai(indietro + "ac_regola_non_valida")
-                if not await _e_membro(guild, int(utente)):   # solo chi è nel server: un ID qualunque non si iscrive
-                    return vai(indietro + "ac_ammissione_non_membro")
-                esito = await servizio.ammetti_ritardatario(int(torneo), guild.id, int(utente), request[chiave_utente], e_staff=True,
-                                                            piattaforma=str(form.get("piattaforma", "")) or None)
-                consegnato = await flusso.avvisa_ammesso(bot, esito["torneo"], int(utente)) if bot is not None else False
-                return vai(indietro + ("ok_ammesso" if consegnato else "ok_ammesso_senza_dm"))
-            if azione in ("piattaforme", "regola", "piattaforma"):  # le stesse funzioni di `/admin-torneo piattaforme`, `regola`, `piattaforma` (D16, D202)
-                torneo = str(form.get("torneo", ""))
-                if not (torneo.isascii() and torneo.isdigit() and len(torneo) <= 18):
-                    return vai(indietro + "ac_torneo_sconosciuto")
-                if azione == "piattaforme":
-                    await servizio.imposta_piattaforme(int(torneo), guild.id, [str(v)[:20] for v in form.getall("piattaforma", [])[:10]])
-                    return vai(indietro + "ok_piattaforme")
-                if azione == "regola":
-                    testo = str(form.get("regola", ""))
-                    if len(testo) > 2000:
-                        return vai(indietro + "ac_regola_non_valida")
-                    return vai(indietro + ("ok_regola" if await servizio.imposta_regola_controlli(int(torneo), guild.id, testo) else "ok_regola_tolta"))
-                utente = str(form.get("utente", "")).strip()
-                if not (utente.isascii() and utente.isdigit() and 15 <= len(utente) <= 20):
-                    return vai(indietro + "ac_regola_non_valida")
-                esito = await servizio.correggi_piattaforma(int(torneo), guild.id, int(utente), str(form.get("piattaforma", ""))[:20], request[chiave_utente], e_staff=True)
-                return vai(indietro + ("ok_piattaforma_pc" if esito["nuova"] == "pc" and esito["vecchia"] != "pc" else "ok_piattaforma"))
-            if azione == "orari":  # la stessa funzione di `/admin-torneo impostazioni` per inizio, fine e AC (D16, D197)
-                torneo = str(form.get("torneo", ""))
-                if not (torneo.isascii() and torneo.isdigit() and len(torneo) <= 18):
-                    return vai(indietro + "ac_torneo_sconosciuto")
-                inizio, fine = str(form.get("inizio", "")).strip(), str(form.get("fine", "")).strip()
-                ac = str(form.get("anticheat", ""))
-                if len(inizio) > 40 or len(fine) > 40 or ac not in ("", "si", "no"):
-                    return vai(indietro + "ac_regola_non_valida")
-                await servizio.imposta_orari(int(torneo), guild.id, inizio or None, fine or None, None if not ac else ac == "si")
-                return vai(indietro + "ok_orari")
-            if azione == "regole":
-                giorni = str(form.get("revisione_giorni", "")).strip()
-                if giorni and not (giorni.isascii() and giorni.isdigit() and len(giorni) <= 3):
-                    return vai(indietro + "ac_regola_non_valida")
-                torneo = str(form.get("torneo", ""))
-                if not (torneo.isascii() and torneo.isdigit() and len(torneo) <= 18):
-                    return vai(indietro + "ac_torneo_sconosciuto")
-                await servizio.imposta_regole(int(torneo), guild.id, str(form.get("microfono", "")) or None, int(giorni) if giorni else None)
-                return vai(indietro + "ok_regole")
+                return vai(indietro + await funzione(form, guild, torneo, request[chiave_utente], bot))
         except ErroreAC as e:
             return vai(indietro + (e.chiave if e.chiave in ESITI_ERRORE or e.chiave in ESITI_VARIANTI or e.chiave in ESITI_AMMISSIONE else "ac_regola_non_valida"))
         return vai(indietro + "ac_regola_non_valida")

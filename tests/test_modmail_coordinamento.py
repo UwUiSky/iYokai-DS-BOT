@@ -102,6 +102,8 @@ async def test_utente_in_blacklist_non_apre_il_modmail(scena):
 async def test_due_dm_insieme_arrivano_tutti_e_due_in_ordine(scena, clean_db):
     await apri_connessioni(clean_db, 4)
     await scena.configura()
+    # Senza la conferma: con la conferma il secondo DM, finché nessuno preme «Invia», riceve «rispondi prima alla domanda».
+    await modmail_repo.imposta_opzioni(ID_SERVER, 1, conferma_invio=False)
     scena.bot.get_guild = lambda gid: None
     a, b = scena.dm("PRIMO"), scena.dm("SECONDO")
     await asyncio.gather(scena.cog.on_message(a), scena.cog.on_message(b))

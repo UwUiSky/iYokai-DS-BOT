@@ -79,7 +79,7 @@ async def _riga_server(guild: discord.Guild, user_id: int, link, lingua: str) ->
     }
 
 
-def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittura, ip, chiave_utente) -> None:
+def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittura, ip, chiave_utente) -> None:  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
     """
     `pagina(request, modello, codice_http, **dati)`, `errore(request, codice, titolo, testo)`,
     `server(request)` -> (guild, rifiuto), `scrittura(request)` -> (modulo, rifiuto), `ip(request)`:

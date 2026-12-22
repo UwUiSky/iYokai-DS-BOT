@@ -108,7 +108,7 @@ async def pagina_disponibile(bot, guild_id: int):
     return None if modalita == MODE_CLASSIC_INVITE else guild
 
 
-def registra_rotte(
+def registra_rotte(  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
     app: web.Application, *, bot, pagina, errore, server, scrittura, chiave_utente, ip, client_id: str,
     restore_redirect_uri: str, chiave_firma: str, imposta_ritorno, puo_gestire, proxy_fidati: frozenset[str] = frozenset(),
 ) -> None:

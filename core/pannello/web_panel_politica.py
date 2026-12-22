@@ -49,7 +49,7 @@ def ids_dal_testo(testo: str) -> set[int] | None:
     return {int(p) for p in pezzi}
 
 
-def registra_rotte(app: web.Application, *, bot, pagina, server, scrittura, chiave_utente) -> None:
+def registra_rotte(app: web.Application, *, bot, pagina, server, scrittura, chiave_utente) -> None:  # noqa: C901 (contiene le rotte: ognuna è una funzione a sé)
     def vai(url: str) -> web.Response:
         return web.Response(status=302, headers={"Location": url})
 

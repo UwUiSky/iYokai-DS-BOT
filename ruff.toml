@@ -10,12 +10,16 @@ select = [
     "F",     # nomi inesistenti, import e variabili inutili, chiavi doppie
     "B006", "B008", "B023",  # valori predefiniti condivisi e variabili dei cicli catturate per sbaglio
     "ASYNC210", "ASYNC220", "ASYNC221", "ASYNC222", "ASYNC230", "ASYNC251",  # attese che bloccano tutto il bot
+    "C901",  # funzioni troppo intricate (tetto sotto): si dividono, il tetto può solo scendere
     "PLE",   # errori certi, compresi i caratteri invisibili che mostrano un codice diverso (bidi)
     "S102", "S301", "S302", "S306", "S307", "S501", "S506", "S602", "S605", "S701",  # exec, pickle, marshal, eval, TLS spento, yaml, shell, Jinja senza escape
 ]
 ignore = ["F402"]
 
+[lint.mccabe]
+max-complexity = 28
+
 [lint.per-file-ignores]
 # Nei test le fixture si importano senza usarle per nome; i finti provano apposta le cose pericolose.
-"tests/**" = ["F401", "F811", "F841", "F541", "S", "B", "ASYNC"]
-"ac_driver/tests/**" = ["F401", "F811", "F841", "F541", "S", "B", "ASYNC"]
+"tests/**" = ["F401", "F811", "F841", "F541", "S", "B", "ASYNC", "C901"]
+"ac_driver/tests/**" = ["F401", "F811", "F841", "F541", "S", "B", "ASYNC", "C901"]
