@@ -160,7 +160,7 @@ async def test_tkt_086_il_riassunto_va_nel_log_pulito_e_senza_menzioni(ai):
     assert richiesta.funzione == "ticket_riassunto" and richiesta.guild_id == GUILD and richiesta.conta_utente is False
     embed = ai.invia.await_args.kwargs["embed"]
     assert embed.title == "Riassunto del ticket #0007" and "Problema: login" in embed.description
-    assert "@everyone" not in embed.description.replace("@​everyone", "") and "discord.gg" not in embed.description
+    assert "@everyone" not in embed.description.replace("@\u200beveryone", "") and "discord.gg" not in embed.description
     permessi = ai.invia.await_args.kwargs["allowed_mentions"]
     assert permessi.everyone is False and permessi.users is False and permessi.roles is False
 

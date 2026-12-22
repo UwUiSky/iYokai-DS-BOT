@@ -14,7 +14,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from cogs.ai._comune import NESSUNA_MENZIONE, SOTTO_AI, chiedi, registra_modulo_ai, taglia
+from cogs.ai._comune import NESSUNA_MENZIONE, chiedi, registra_modulo_ai, taglia
 from cogs.ai.dungeon import tema_del_server
 from core import spiriti_logic as logica
 from core.ai_servizio import RichiestaAI

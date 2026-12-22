@@ -53,7 +53,7 @@ from core.repositories.backup_sincronia_canali_repo import MAX_DIREZIONI_PER_SER
 from core.repositories.backup_sincronia_repo import backup_sincronia_repo
 from core.repositories.backup_raccolta_repo import backup_raccolta_repo
 from core import piani
-from core.repositories.backup_struttura_repo import MAX_COPIE_PER_SERVER, backup_struttura_repo
+from core.repositories.backup_struttura_repo import backup_struttura_repo
 from core.ui_base import BaseView
 from core.backup_link_logic import (
     ESITO_GIA_COLLEGATO,

@@ -34,7 +34,6 @@ from core import hub_streamer_servizio as hub_streamer
 from core.desktop_dispositivi import avvisa_nuovo_dispositivo
 from core.desktop_eventi import vede_il_canale
 from core.ai_testi_logic import LINGUE
-from core.config import config as config_bot
 from core.bounded_cache import BoundedCache
 from core.i18n import lingua_risposta, normalizza_lingua
 from core.repositories.clip_repo import clip_repo

@@ -101,7 +101,7 @@ def parse_feed(xml_text: str) -> list[FeedEntry]:
     if _HA_DICHIARAZIONI.search(xml_text):
         return []  # i feed veri non usano DOCTYPE: niente entità annidate né esterne
     try:
-        root = ET.fromstring(xml_text)
+        root = ET.fromstring(xml_text)  # nosec B314 — DOCTYPE ed ENTITY già scartati sopra
     except ET.ParseError:
         return []
 

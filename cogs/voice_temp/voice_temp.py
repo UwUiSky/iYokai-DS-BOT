@@ -40,7 +40,6 @@ core/voce/voice_temp_logic.py:effective_category_cap/is_category_full.
 
 from __future__ import annotations
 
-import asyncio
 import time
 import dataclasses
 import logging

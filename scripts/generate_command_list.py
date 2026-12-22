@@ -29,7 +29,6 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from core.command_tree_utils import walk_commands
 from core.comandi_diretti import ComandoDiretto, percorso_vero
 
 
@@ -49,7 +48,6 @@ async def main() -> None:
         )
 
         moduli = discover_cog_modules()
-        per_categoria: dict[str, list[tuple[str, str]]] = defaultdict(list)
 
         for modulo_path in sorted(moduli):
             try:

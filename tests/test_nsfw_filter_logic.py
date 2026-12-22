@@ -151,7 +151,7 @@ def test_leggi_redgifs():
     [
         "lоli",  # "o" cirillica
         "schоolgirl",
-        "te​en",  # spazio a larghezza zero
+        "te\u200ben",  # spazio a larghezza zero
         "t­een",  # trattino morbido
         "hotteen",  # tag composti
         "amateurteen",
@@ -176,7 +176,7 @@ def test_sinonimi_di_violenza(testo):
 
 
 def test_tag_permesso_con_caratteri_nascosti_rifiutato():
-    assert f.valida_tag("te​en")[0] is None
+    assert f.valida_tag("te\u200ben")[0] is None
     assert f.valida_tag("lоli")[0] is None
 
 

@@ -47,7 +47,6 @@ from core.repositories.potenziamenti_repo import potenziamenti_repo
 from core.repositories.sociale_repo import BONUS_PRESTIGIO, sociale_repo
 from core.anti_automazione import serve_controllo
 from core.repositories.animali_repo import animali_repo
-from core.rischio_logic import lavoro_per_turni, paga_con_lavoro
 from core.repositories.level_reward_repo import level_reward_repo
 from core.repositories.leveling_settings_repo import (
     RegolaPiena,
@@ -170,11 +169,9 @@ from core.leveling_logic import (
     bonus_serie,
     con_potenziamento,
     ConfigLivelli,
-    DAILY_COOLDOWN_SECONDS,
     LIVELLO_MASSIMO,
     FATTORE_MASSIMO,
     FATTORE_MINIMO,
-    LIMITI_IMPOSTAZIONI,
     LevelingSettings,
     MAX_NOME_MONETA,
     MAX_REGOLE_PER_TIPO,
@@ -192,9 +189,7 @@ from core.leveling_logic import (
     ha_prefisso_ignorato,
     xp_con_moltiplicatore,
     xp_messaggio,
-    WORK_COOLDOWN_SECONDS,
     is_eligible_for_voice_xp,
-    period_key,
     seconds_until_next_claim,
     stima_per_livello,
     xp_for_level,
@@ -3066,7 +3061,7 @@ class LevelingCog(CogConGruppi, commands.Cog):
         descrizione="Crea una nuova gilda/clan.",
     )
     @app_commands.describe(
-        tag=f"Tag della gilda (1-5 caratteri, niente emoji né spazi)",
+        tag="Tag della gilda (1-5 caratteri, niente emoji né spazi)",
         name="Nome completo della gilda",
     )
     async def clan_crea(

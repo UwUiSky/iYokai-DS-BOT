@@ -12,15 +12,13 @@ Dipende da: core/immagini/immagini_pipeline.py, core/immagini/immagini_azione_lo
 
 from __future__ import annotations
 
-import asyncio
 import logging
-from datetime import timedelta
 
 import discord
 from discord import app_commands
 from discord.ext import commands
 
-from cogs.moderation._shared import post_to_mod_log, try_dm
+from cogs.moderation._shared import post_to_mod_log
 from core.allegati_cancello import AllegatiSottoCarico, leggi_allegato
 from core import account_rubato, bot_roles
 from core import account_rubato_opzioni

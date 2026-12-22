@@ -13,7 +13,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from core.command_access import Livello, autocomplete_protetto
-from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
+from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.custom_command_logic import MAX_NOME
 from core.database import db
 from core.i18n import testo_per

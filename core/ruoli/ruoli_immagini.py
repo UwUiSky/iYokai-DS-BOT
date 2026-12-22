@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import io
 
-from PIL import Image
 
 from core.safe_image import apri_in_sandbox
 

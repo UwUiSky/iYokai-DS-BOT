@@ -12,7 +12,7 @@ import logging
 
 import discord
 
-from core.i18n import testo_guild, testo_per
+from core.i18n import testo_guild
 from core.repositories.leveling_repo import leveling_repo
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.repositories.rischio_repo import rischio_repo

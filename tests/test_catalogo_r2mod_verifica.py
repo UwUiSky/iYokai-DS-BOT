@@ -237,7 +237,7 @@ async def test_un_colore_troppo_chiaro_o_sbagliato_non_si_salva(scenario):
 def test_il_testo_della_pagina_e_ripulito_e_ha_dei_tetti():
     from core.alt_detection_logic import MAX_RIGHE_PAGINA, MAX_TESTO_PAGINA, testo_pagina_pulito
 
-    assert testo_pagina_pulito("Ciao\n\n  entra ‮ qui \x00 ") == ["Ciao", "entra  qui"]
+    assert testo_pagina_pulito("Ciao\n\n  entra \u202e qui \x00 ") == ["Ciao", "entra  qui"]
     assert testo_pagina_pulito(None) == [] and testo_pagina_pulito(5) == []
     assert len(testo_pagina_pulito("\n".join(["riga"] * 100))) == MAX_RIGHE_PAGINA
     assert sum(len(r) for r in testo_pagina_pulito("x" * 5000)) <= MAX_TESTO_PAGINA

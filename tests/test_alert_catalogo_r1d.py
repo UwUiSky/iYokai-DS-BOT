@@ -113,7 +113,7 @@ async def test_alr047_annuncio_con_pausa_per_membro_e_senza_ping(monkeypatch):
     m = _membro()
     assert await lr.annuncia(guild, m, regola, _diretta(), ADESSO) is True
     testo = canale.send.await_args.args[0]
-    assert "@everyone" not in testo.replace("@​everyone", "") and "Valorant" in testo
+    assert "@everyone" not in testo.replace("@\u200beveryone", "") and "Valorant" in testo
     assert canale.send.await_args.kwargs["allowed_mentions"].everyone is False
     assert await lr.annuncia(guild, m, regola, _diretta(), ADESSO + timedelta(minutes=30)) is False  # dentro la pausa
     assert await lr.annuncia(guild, m, regola, _diretta(), ADESSO + timedelta(minutes=61)) is True

@@ -72,7 +72,7 @@ def leggi_pacchetto(grezzo: bytes | str | dict) -> list[dict]:
             if (isinstance(coppia, list) and len(coppia) == 2 and isinstance(coppia[0], int) and 1 <= coppia[0] <= MAX_PESO
                     and isinstance(coppia[1], str) and 1 <= len(coppia[1]) <= MAX_TESTO):
                 risposte.append((coppia[0], coppia[1]))
-        intero = lambda k, a, b: v[k] if isinstance(v.get(k), int) and not isinstance(v.get(k), bool) and a <= v[k] <= b else None  # noqa: E731
+        intero = lambda k, a, b, v=v: v[k] if isinstance(v.get(k), int) and not isinstance(v.get(k), bool) and a <= v[k] <= b else None  # noqa: E731
         pulite.append({
             "nome": nome, "testo": testo, "pausa": intero("pausa", 0, MAX_PAUSA) or 0,
             "permesso": v["permesso"] if v.get("permesso") in PERMESSI_TAG else None,

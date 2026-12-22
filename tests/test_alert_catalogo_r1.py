@@ -73,9 +73,9 @@ def test_alr022_e_alr020_segnaposto_per_tipo():
 def test_menzioni_nei_testi_di_fuori_neutralizzate():
     """D12: un titolo non può far partire @everyone né il ruolo dell'avviso."""
     pulito = pulisci_esterno("<b>Ciao</b> @everyone @here <@&5> <@7> <#9>   a\ncapo")
-    assert "@everyone" not in pulito.replace("@​everyone", "") and "<@&" not in pulito and "<@7" not in pulito
+    assert "@everyone" not in pulito.replace("@\u200beveryone", "") and "<@&" not in pulito and "<@7" not in pulito
     assert "<b>" not in pulito and "\n" not in pulito
-    assert neutralizza_menzioni("a @everyone").startswith("a @​")
+    assert neutralizza_menzioni("a @everyone").startswith("a @\u200b")
     assert len(pulisci_esterno("x" * 1000)) <= 256
 
 
@@ -90,7 +90,7 @@ async def test_alr022_diretta_kick_con_gioco_e_titolo_ripuliti(mondo):  # noqa: 
     }]})
     await w.tick(bot)
     testo = canale.send.await_args.args[0]
-    assert testo.startswith("Xqc: Valorant / Valorant / Torneo") and "@everyone" not in testo.replace("@​everyone", "")
+    assert testo.startswith("Xqc: Valorant / Valorant / Torneo") and "@everyone" not in testo.replace("@\u200beveryone", "")
 
 
 def test_alr029_testo_fisso_con_il_modello():
@@ -119,7 +119,7 @@ def test_alr023_miniatura_e_descrizione_dal_feed_di_youtube():
     assert voci[0].thumbnail == "https://i.ytimg.com/vi/abc123/hqdefault.jpg"
     assert voci[0].description.startswith("Prima riga grassetto seconda")
     v = valori_voce("Canale", voci[0], durata="12:30")
-    assert "@everyone" not in v["descrizione"].replace("@​everyone", "") and v["durata"] == "12:30"
+    assert "@everyone" not in v["descrizione"].replace("@\u200beveryone", "") and v["durata"] == "12:30"
     assert voci[1].thumbnail == "" and voci[1].description == ""
 
 

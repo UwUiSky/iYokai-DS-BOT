@@ -310,8 +310,8 @@ def test_tkt_036_i_segnaposto_si_sostituiscono_una_volta_sola_e_i_sconosciuti_re
 
 
 def test_tkt_036_un_nome_scelto_da_un_utente_non_apre_link_ne_menzioni():
-    nome = form.nome_sicuro("Mario [vai](http://x.it) `a` <@&1> ‮@everyone")
-    assert not any(c in nome for c in "[]()`<>@‮")
+    nome = form.nome_sicuro("Mario [vai](http://x.it) `a` <@&1> \u202e@everyone")
+    assert not any(c in nome for c in "[]()`<>@\u202e")
 
 
 async def _apri(panel, s):

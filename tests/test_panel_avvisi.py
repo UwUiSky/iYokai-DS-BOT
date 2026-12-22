@@ -42,7 +42,7 @@ async def test_avviso_nel_sito_e_pagina_con_escape(ambiente):
         assert await avvisi.avvisa(ambiente.bot, ambiente.guild, "sicurezza", "Chiave <b>nuova</b> @everyone") == 1
         testo = await (await client.get(f"/server/{GUILD}/avvisi")).text()
         assert "&lt;b&gt;nuova&lt;/b&gt;" in testo and "<b>nuova</b>" not in testo
-        assert "@everyone" not in testo.replace("@​everyone", "")  # le menzioni sono rese innocue
+        assert "@everyone" not in testo.replace("@\u200beveryone", "")  # le menzioni sono rese innocue
         await client.post(f"/server/{GUILD}/avvisi", data={"csrf": csrf, "azione": "letti"}, allow_redirects=False)
         assert all(a.letto for a in await web_panel_avvisi_repo.elenco(GUILD, LETTORE))
     finally:

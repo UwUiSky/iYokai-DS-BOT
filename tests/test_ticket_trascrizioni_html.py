@@ -22,7 +22,7 @@ def test_orario_con_i_secondi():
 
 
 def test_autore_senza_caratteri_di_controllo_e_inversioni():
-    assert tr.nome_autore("ma‮rio\x00​ <b>") == "mario <b>"
+    assert tr.nome_autore("ma\u202erio\x00\u200b <b>") == "mario <b>"
     assert tr.nome_autore("   ") == "?"
 
 

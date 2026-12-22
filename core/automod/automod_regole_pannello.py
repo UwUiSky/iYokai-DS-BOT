@@ -10,7 +10,6 @@ Funzioni coperte: SPEC §6 (AMD-029..056, AMD-067), D63
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import datetime, timezone
 
 import discord
 

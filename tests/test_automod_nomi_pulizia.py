@@ -27,7 +27,7 @@ def test_dehoist_toglie_i_simboli_iniziali():
 
 def test_simboli_lettere_decorative_invisibili_e_testo_impilato():
     assert P("𝓟𝓲𝓹𝓹𝓸", simboli=True) == "Pippo"
-    assert P("Pi​ppo", simboli=True) == "Pippo"
+    assert P("Pi\u200bppo", simboli=True) == "Pippo"
     zalgo = "P" + "̀" * 20 + "ippo"
     assert P(zalgo, simboli=True) == "P̀̀ippo"
     assert P("Zoë", simboli=True) is None and P("Müller", simboli=True) is None  # gli accenti veri restano

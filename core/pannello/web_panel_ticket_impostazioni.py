@@ -11,7 +11,6 @@ Dipende da: core/ticket/ticket_setup.py, core/ticket/ticket_integrazioni_servizi
 
 from __future__ import annotations
 
-import discord
 from aiohttp import web
 
 from core import ticket_archivio_canale as archivio

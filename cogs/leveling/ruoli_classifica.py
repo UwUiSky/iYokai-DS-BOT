@@ -22,7 +22,7 @@ from core.moderation_shadowban import add_roles_se_libero
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
 from core.database import db
 from core.i18n import lingua_interazione, testo_per
-from core.leveling_ruoli_classifica_logic import FASCE, differenze, fasce_degli_utenti
+from core.leveling_ruoli_classifica_logic import differenze, fasce_degli_utenti
 from core.repositories.leveling_repo import leveling_repo
 from core.repositories.leveling_ruoli_classifica_repo import leveling_ruoli_classifica_repo
 from core.role_safety import check_role_assignable

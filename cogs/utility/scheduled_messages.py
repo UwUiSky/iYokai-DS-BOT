@@ -17,7 +17,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from core.admin_mentions_logic import menzioni_ammesse, utente_puo_pingare_ruoli
+from core.admin_mentions_logic import utente_puo_pingare_ruoli
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.database import db
 from core.duration_logic import format_duration, parse_duration

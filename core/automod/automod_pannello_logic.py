@@ -13,8 +13,6 @@ import re
 from typing import Any
 
 from core.automod_regole_logic import (
-    AZIONI_CANALE_STAFF_MENU,
-    AZIONI_UTENTE_MENU,
     Azione,
     Orari,
     Regola,

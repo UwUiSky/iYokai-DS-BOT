@@ -11,7 +11,6 @@ Dipende da: core/web/safe_http.py (link), core/immagini/safe_image.py (file)
 from __future__ import annotations
 
 import asyncio
-import io
 import time
 from dataclasses import dataclass
 

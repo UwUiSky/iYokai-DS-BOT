@@ -235,7 +235,7 @@ def invia_a_github(url: str, token: str, payload: dict) -> dict:
         headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
                  "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json",
                  "User-Agent": "iyokai-collaudo"})
-    with urllib.request.urlopen(req, timeout=15) as risposta:  # noqa: S310 (host fisso)
+    with urllib.request.urlopen(req, timeout=15) as risposta:  # noqa: S310 (host fisso)  # nosec B310
         return json.loads(risposta.read().decode("utf-8"))
 
 

@@ -35,7 +35,6 @@ from core.feed_parsing_logic import (
     data_piu_recente,
     find_new_entries,
     parse_feed,
-    render_alert_message,
 )
 from core.repositories.alert_options_repo import alert_options_repo
 from core.repositories.feed_subscription_repo import feed_subscription_repo

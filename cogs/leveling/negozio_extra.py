@@ -22,7 +22,7 @@ from core import negozio_servizio
 from core.i18n import ErroreTesto, lingua_interazione, testo_per
 from core.negozio_logic import DURATA_MASSIMA_OFFERTA_MIN, MAX_INGREDIENTI, MAX_ROTAZIONE, prezzo_con_sconto
 from core.repositories.leveling_settings_repo import leveling_settings_repo
-from core.repositories.negozio_repo import EsitoRicetta, negozio_repo
+from core.repositories.negozio_repo import negozio_repo
 from core.repositories.shop_repo import shop_repo
 from core.ui_base import BaseView
 from core.giro_periodico import giro_periodico

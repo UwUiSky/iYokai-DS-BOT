@@ -20,7 +20,7 @@ from cogs.leveling.leveling import IdOggetto, _comando_rifiutato
 from core.moderation_shadowban import add_roles_se_libero
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog
 from core import negozio_servizio
-from core.i18n import ErroreTesto, lingua_interazione, t, testo_errore, testo_guild, testo_per
+from core.i18n import ErroreTesto, lingua_interazione, t, testo_guild, testo_per
 from core.creature_logic import MAX_CREATURE
 from core.leveling_azzera_logic import nome_confermato
 from datetime import datetime, timezone

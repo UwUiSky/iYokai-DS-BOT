@@ -35,7 +35,7 @@ async def test_link_oltre_il_tetto_tolti_e_menzioni_spente(link_pericolosi):
     molti = " ".join(f"https://s{i}.example/p" for i in range(10))
     testo, tolti = await logica.pulisci_risposta(f"@everyone @here <@123> {molti}")
     assert tolti == 10 - logica.MAX_LINK_MOSTRATI
-    assert "@everyone" not in testo and "<@123>" not in testo and "@​everyone" in testo
+    assert "@everyone" not in testo and "<@123>" not in testo and "@\u200beveryone" in testo
 
 
 @pytest.mark.asyncio

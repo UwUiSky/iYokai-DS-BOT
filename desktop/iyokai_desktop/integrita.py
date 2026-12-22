@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import VERSIONE
-from .aggiornamenti import ErroreAggiornamento, build_dei_file, verifica_firma
+from .aggiornamenti import build_dei_file, verifica_firma
 from .chiave_rilasci import CHIAVE_PUBBLICA
 
 NOME_INTEGRITA = "integrita.json"

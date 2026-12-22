@@ -60,7 +60,7 @@ def test_nome_da_messaggio():
 def test_costruisci_risposta_senza_str_format_e_con_menzioni_neutre():
     testo = costruisci_risposta("Ciao {user}, {args} {x:>99999999} {sconosciuto}", {"user": "<@1>", "args": "@everyone <@&123456789012345678>"})
     assert "{x:>99999999}" in testo and "{sconosciuto}" in testo
-    assert "@everyone" not in testo.replace("@​everyone", "")
+    assert "@everyone" not in testo.replace("@\u200beveryone", "")
     assert "<@&123456789012345678>" not in testo
 
 
@@ -200,7 +200,7 @@ async def test_uso_con_slash_risponde_con_testo_senza_ping(scena):
     kw = i.followup.send.await_args.kwargs
     testo = i.followup.send.await_args.args[0]
     assert "Mario" in testo or "<@5>" in testo
-    assert "@everyone" not in testo.replace("@​everyone", "")
+    assert "@everyone" not in testo.replace("@\u200beveryone", "")
     assert kw["allowed_mentions"].everyone is False and kw["allowed_mentions"].roles is False
     scena.repo.add_use.assert_awaited_once()
 

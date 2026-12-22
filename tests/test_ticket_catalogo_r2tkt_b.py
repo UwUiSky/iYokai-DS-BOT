@@ -240,9 +240,9 @@ def test_tkt_076_azioni_e_pulizia_dei_testi():
         with pytest.raises(logl.ErroreLog):
             logl.azioni_scelte(nome)
     assert set(logl.AZIONI) >= {"creato", "chiuso", "riaperto", "rinominato", "eliminato", "preso", "passato", "priorita"}
-    pulito = logl.dettaglio_sicuro("ciao `x`‮\x07 " + "a" * 2000)
-    assert "`" not in pulito and "‮" not in pulito and "\x07" not in pulito and len(pulito) == 1024
-    assert logl.dettaglio_sicuro("  ​ ") is None
+    pulito = logl.dettaglio_sicuro("ciao `x`\u202e\x07 " + "a" * 2000)
+    assert "`" not in pulito and "\u202e" not in pulito and "\x07" not in pulito and len(pulito) == 1024
+    assert logl.dettaglio_sicuro("  \u200b ") is None
 
 
 async def test_tkt_076_gli_interruttori_sono_per_server_e_spenti_di_base():
@@ -265,14 +265,14 @@ async def test_tkt_076_registra_azione_scrive_solo_se_acceso_senza_menzioni(monk
     await modulo.registra_azione(guild, "chiuso", t, staff_id=STAFF, dettaglio="finito")
     invia.assert_not_awaited()  # spento
     await ticket_log_repo.imposta(GUILD, ("chiuso",), True)
-    await modulo.registra_azione(guild, "chiuso", t, staff_id=STAFF, dettaglio="finito `@everyone`‮")
+    await modulo.registra_azione(guild, "chiuso", t, staff_id=STAFF, dettaglio="finito `@everyone`\u202e")
     invia.assert_awaited_once()
     argomenti = invia.await_args
     assert argomenti.args[2] == router.TIPO_TICKET
     embed = argomenti.kwargs["embed"]
     assert argomenti.kwargs["allowed_mentions"].everyone is False and not argomenti.kwargs["allowed_mentions"].users
     campi = {f.name: f.value for f in embed.fields}
-    assert campi["Ticket"] == "#0001" and campi["Staff"] == f"<@{STAFF}>" and "‮" not in campi["Dettaglio"]
+    assert campi["Ticket"] == "#0001" and campi["Staff"] == f"<@{STAFF}>" and "\u202e" not in campi["Dettaglio"]
     await modulo.registra_azione(guild, "creato", t)  # un'altra azione, spenta
     assert invia.await_count == 1
 
@@ -335,7 +335,7 @@ async def test_tkt_076_il_comando_log_accende_spegne_e_sceglie_il_canale(cog):
 def test_tkt_077_le_righe_stanno_in_un_campo_e_il_motivo_e_pulito():
     assert statl.riga_giorni([]) == "-"
     assert len(statl.riga_motivi([("x" * 200 + "`", 3)] * 5)) <= 1024
-    assert "`" not in statl.riga_motivi([("a`b‮", 2)])
+    assert "`" not in statl.riga_motivi([("a`b\u202e", 2)])
     assert statl.riga_operatori([(7, 4.5, 2)]) == "<@7>: 4.50 (2)"
     assert statl.riga_ore([(9, 4)]) == "09:00-09:59 UTC: 4"
 

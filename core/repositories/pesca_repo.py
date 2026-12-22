@@ -16,7 +16,7 @@ import asyncpg
 
 from core.animali_avanzati_logic import (
     ABILITA, CANNA_MAX, LIVELLI_STAGIONE, PERLE_CANNA, PERLE_ESCA, PERLE_RETE, RETE_PAUSA_S, SOGLIA_STAGIONE,
-    livello_stagione, premio_stagione, punti_abilita, stagione,
+    premio_stagione, punti_abilita, stagione,
 )
 from core.repositories.animali_repo import MAX_PESCI_DEPOSITO, registra_cattura
 from core.repositories.leveling_repo import add_coins_in

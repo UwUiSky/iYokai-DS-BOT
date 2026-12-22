@@ -19,7 +19,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from cogs.ai._comune import NESSUNA_MENZIONE, SOTTO_AI, chiedi, registra_modulo_ai, taglia
+from cogs.ai._comune import NESSUNA_MENZIONE, chiedi, registra_modulo_ai, taglia
 from cogs.ai.traduzione import istruzioni_traduzione
 from core import altre_impostazioni_servizio as altre_servizio
 from core.allegati_cancello import leggi_allegato
@@ -29,7 +29,6 @@ from core.ai_servizio import RichiestaAI
 from core.ai_testi_logic import LINGUE, riconosci_lingua
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.giro_periodico import giro_periodico
-from core.automod_parole_opzioni import trova_nel_testo
 from core.discord_raw import VocaleTroppoGrande, invia_vocale
 from core.nsfw_bot import e_istanza_nsfw
 from core import voce_eventi_logic as eventi

@@ -84,7 +84,7 @@ from core.repositories.verify_repo import verify_repo
 from cogs.moderation._shared import ensure_module_enabled
 from core import verify_opzioni
 from core.role_safety import check_role_assignable
-from core.verify_opzioni import MAX_RUOLI_EXTRA, SETTING_RUOLI_EXTRA, SETTING_SOSPESA_FINO
+from core.verify_opzioni import SETTING_RUOLI_EXTRA, SETTING_SOSPESA_FINO
 from core.ui_base import BaseModal, BaseView
 from core.scheduler import in_seconds, scheduler
 from core.security_quarantine import ruolo_quarantena

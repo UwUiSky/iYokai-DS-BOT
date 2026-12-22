@@ -211,7 +211,7 @@ async def test_la_rotta_rapporto_salva_rifiuta_il_guasto_e_il_corpo_enorme(ac): 
 # ------------------------------------------------------------------ campi aggiunti dopo (BIOS da SMBIOS tipo 0, base ACPI)
 def test_bios_e_base_acpi_si_leggono_con_tipi_e_tetti():
     r = _abi2()
-    r["firmware"]["bios"] = {"produttore": "American Megatrends Inc.", "versione": "F31`​", "data": "03/14/2024", "extra": 1}
+    r["firmware"]["bios"] = {"produttore": "American Megatrends Inc.", "versione": "F31`\u200b", "data": "03/14/2024", "extra": 1}
     r["smm"]["base_acpi_confermata"] = True
     ris = R.leggi_rapporto(r)
     assert ris.dati["firmware"]["bios"] == {"produttore": "American Megatrends Inc.", "versione": "F31'", "data": "03/14/2024"}
@@ -308,10 +308,10 @@ def test_un_campo_nuovo_sbagliato_rifiuta_il_rapporto(guasto):
 
 def test_i_testi_delle_voci_dell_overlay_del_cliente_si_puliscono_e_si_tagliano():
     r = _abi2_residui()
-    r["overlay"]["cliente"]["voci"] = [{"chiave": "k`​" + "x" * 500, "valore": "v" * 500}, {"chiave": "a", "valore": "b", "extra": 1}]
+    r["overlay"]["cliente"]["voci"] = [{"chiave": "k`\u200b" + "x" * 500, "valore": "v" * 500}, {"chiave": "a", "valore": "b", "extra": 1}]
     ris = R.leggi_rapporto(r)
     voci = ris.dati["overlay"]["cliente"]["voci"]
-    assert len(voci[0]["chiave"]) <= 48 and len(voci[0]["valore"]) <= 48 and "`" not in voci[0]["chiave"] and "​" not in voci[0]["chiave"]
+    assert len(voci[0]["chiave"]) <= 48 and len(voci[0]["valore"]) <= 48 and "`" not in voci[0]["chiave"] and "\u200b" not in voci[0]["chiave"]
     assert voci[1] == {"chiave": "a", "valore": "b"} and ris.scartati == 1
 
 

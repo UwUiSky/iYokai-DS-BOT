@@ -32,7 +32,6 @@ from core.ruoli_extra_logic import (
     posizione_sotto_il_bot,
     puo_aggiungere_extra,
     puo_creare_ruolo_personale,
-    pulisci_nome_gruppo,
     pulisci_nome_ruolo,
     secondi_di_pausa,
     valida_colore,

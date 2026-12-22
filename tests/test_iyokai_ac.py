@@ -63,7 +63,7 @@ def _v(base, m):
 
 # ------------------------------------------------------------------ regole pure
 def test_leggi_verdetto_controlla_tipi_tetti_e_pulisce():
-    v = L.leggi_verdetto({"match": 5, "segnali": [{"tipo": "firme", "dettaglio": "a`b​c  d", "gravita": 2}]})
+    v = L.leggi_verdetto({"match": 5, "segnali": [{"tipo": "firme", "dettaglio": "a`b\u200bc  d", "gravita": 2}]})
     assert v.esito == "sospetto" and v.segnali[0]["dettaglio"] == "a'bc d"
     assert L.leggi_verdetto({"match": 5, "segnali": [{"tipo": "overlay", "gravita": 1}]}).esito == "pulito"
     for storto in (None, [], {"match": "5", "segnali": []}, {"match": 5, "segnali": "x"}, {"match": True, "segnali": []},

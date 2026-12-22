@@ -62,7 +62,7 @@ def test_tetti_e_nomi_doppi_o_vuoti():
     dati["ruoli"].append({"nome": "membro", "permessi": 0})
     assert any("doppio" in e for e in rac.prepara_struttura(dati)[1])
     dati = _grezzo()
-    dati["canali"][0]["nome"] = "​  "
+    dati["canali"][0]["nome"] = "\u200b  "
     assert rac.prepara_struttura(dati)[0] is None
     assert rac.prepara_struttura({"versione": 1, "tipo": "chat"})[0] is None
     assert rac.prepara_struttura({"versione": 1})[0] is None  # vuoto

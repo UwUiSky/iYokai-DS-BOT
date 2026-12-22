@@ -36,7 +36,6 @@ from discord.ext import commands
 from cogs.logging.basic_logs import SETTING_LOG_CHANNEL
 from cogs.tickets.modmail import completa_articoli_modmail, testo_da_articolo
 from cogs.tickets.tickets import (
-    ADMIN_TICKET,
     TICKET_SOLLECITO_ACTION_TYPE,
     _is_ticket_staff,
     _support_role_ids,
@@ -55,7 +54,7 @@ from core.database import db
 from core import allegati_tipo_logic
 from core.allegati_mostra import MAX_TOTALE_COPIE
 from core.immagini_pipeline import esamina_allegato
-from core.i18n import ErroreTesto, lingua_interazione, lingua_risposta, t, testo_errore, testo_guild, testo_per
+from core.i18n import ErroreTesto, lingua_interazione, lingua_risposta, t, testo_guild, testo_per
 from core import ticket_pannello_opzioni as opzioni_pannello
 from core.repositories.ai_ticket_repo import ai_ticket_repo
 from core.repositories.ticket_form_repo import PannelloTicket, ticket_form_repo

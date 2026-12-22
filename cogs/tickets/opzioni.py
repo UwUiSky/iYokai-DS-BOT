@@ -35,7 +35,7 @@ from core import ticket_autoclose_worker as regole
 from core import ticket_opzioni_logic as logica
 from core import ticket_thread_logic as thread_logic
 from core.command_access import Livello, richiedi
-from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
+from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
 from core.i18n import ErroreTesto, lingua_interazione, t, testo_errore, testo_per
 from core.repositories.ticket_automazioni_repo import TroppeRegole as TroppeRegoleInattivita

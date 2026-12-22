@@ -13,6 +13,7 @@ di discord.py).
 
 import discord
 import pytest
+from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 from cogs.utility.owner_premium import OwnerPremiumCog
@@ -258,7 +259,7 @@ class _FakeGuildForAnnounce:
 
     async def fetch_member(self, member_id: int):
         raise __import__("discord").HTTPException(
-            response=_FakeHTTPResponse(), message="non trovato"
+            response=SimpleNamespace(status=404, reason="Not Found"), message="non trovato"
         )
 
 

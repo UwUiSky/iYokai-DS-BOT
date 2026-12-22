@@ -13,7 +13,7 @@ from __future__ import annotations
 from aiohttp import web
 
 from core import alias_servizio as servizio
-from core.alias_comandi import MAX_ALIAS_SERVER, MAX_LUNGHEZZA_PREFISSO, ErroreAlias
+from core.alias_comandi import MAX_LUNGHEZZA_PREFISSO, ErroreAlias
 
 ERRORI = (
     "alias_nome_di_tag", "alias_non_esiste", "alias_percorso_non_esiste", "alias_percorso_non_valido", "alias_percorso_owner", "alias_pieno",

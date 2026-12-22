@@ -194,7 +194,7 @@ async def test_la_richiesta_arriva_all_owner_e_c_e_un_tetto_al_giorno():
     esito = await rich.invia_richiesta(bot, _utente(), MagicMock(id=9), "  Portoghese @everyone ", "nota\ncon a capo", adesso)
     assert esito is rich.Esito.INVIATA
     testo = owner.send.call_args.args[0]
-    assert "Portoghese" in testo and "@everyone" not in testo.replace("@​everyone", "") and len(testo) <= 2000
+    assert "Portoghese" in testo and "@everyone" not in testo.replace("@\u200beveryone", "") and len(testo) <= 2000
     assert owner.send.call_args.kwargs["allowed_mentions"].everyone is False
     assert await rich.invia_richiesta(bot, _utente(), None, "Olandese", "", adesso) is rich.Esito.LIMITE
     assert owner.send.await_count == 1

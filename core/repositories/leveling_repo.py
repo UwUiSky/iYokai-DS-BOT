@@ -24,7 +24,6 @@ import asyncpg
 from core.leveling_logic import (
     NOMI_TEMI_RANK_CARD,
     colore_valido,
-    apply_weekly_personal_decay,
     can_earn_text_xp,
     compute_voice_minute,
     did_level_up,

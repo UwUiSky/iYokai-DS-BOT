@@ -20,7 +20,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from cogs.ai._comune import MODULO_AI, SOTTO_AI, chiedi, registra_modulo_ai, richiesta_da
+from cogs.ai._comune import MODULO_AI, chiedi, registra_modulo_ai, richiesta_da
 from core.allegati_cancello import leggi_allegato
 from core.ai_immagini_logic import ImmagineNonValida, ingrandisci, ripulisci
 from core.command_groups import CogConGruppi, comando_di_gruppo

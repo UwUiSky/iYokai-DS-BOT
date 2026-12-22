@@ -49,7 +49,7 @@ import logging
 import re
 import time
 from collections import OrderedDict
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 import discord
 from discord import app_commands
@@ -141,15 +141,13 @@ from core import automod_calore_logic as calore_logic
 from core.repositories.automod_repo import automod_repo
 from core.repositories.automod_advanced_repo import (
     AutomodAdvancedSettings,
-    VALID_ACTIONS,
     automod_advanced_repo,
 )
-from core.repositories.moderation_repo import moderation_repo
 from core.database import db
 from core.automod_odio_azioni import controlla_sospetta
 from core.invio_file import invia_file_su_interazione
 from core.premium import PremiumModule, registry
-from cogs.moderation._shared import ensure_module_enabled, post_to_mod_log, try_dm
+from cogs.moderation._shared import ensure_module_enabled
 from core.motivi_salvati import motivo_registro
 
 logger = logging.getLogger("iyokai.automod")

@@ -76,7 +76,7 @@ def scarica(url: str, destinazione: Path) -> str:
     parziale = destinazione.with_name(destinazione.name + ".part")
     h, totale = hashlib.sha256(), 0
     richiesta = urllib.request.Request(url, headers={"User-Agent": "iyokai-ospita-ffmpeg"})
-    with urllib.request.urlopen(richiesta, timeout=60) as r, open(parziale, "wb") as f:  # noqa: S310 - https controllato sopra
+    with urllib.request.urlopen(richiesta, timeout=60) as r, open(parziale, "wb") as f:  # noqa: S310 - https controllato sopra  # nosec B310
         for pezzo in iter(lambda: r.read(1024 * 1024), b""):
             totale += len(pezzo)
             if totale > MAX_BYTE:

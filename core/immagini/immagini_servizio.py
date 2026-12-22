@@ -70,7 +70,7 @@ async def serve(percorso: str) -> asyncio.AbstractServer:
     except FileNotFoundError:
         pass
     server = await asyncio.start_unix_server(gestisci, path=percorso)
-    os.chmod(percorso, 0o660)
+    os.chmod(percorso, 0o660)  # nosec B103 — socket solo per utente e gruppo del bot
     _dai_al_gruppo_del_bot(percorso)
     return server
 

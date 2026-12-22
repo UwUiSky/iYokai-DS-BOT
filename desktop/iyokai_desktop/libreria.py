@@ -39,7 +39,7 @@ from .clip_sessioni import Sessioni
 from .impostazioni import ErroreImpostazioni, Impostazioni, indirizzo_valido
 from .ipc import ClienteIPC
 from .tornei import Tornei
-from .servizio import MAX_ANTEPRIMA, ErroreServizio, Servizio, scarica_anteprima
+from .servizio import ErroreServizio, Servizio, scarica_anteprima
 
 PREFISSO_CODICE = "dsk_"
 NOME_PREDEFINITO = "Programma"

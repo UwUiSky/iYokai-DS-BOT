@@ -18,8 +18,7 @@ from discord.ext import commands
 
 from cogs.leveling.leveling import _comando_rifiutato, _format_seconds
 from core.animali_logic import (
-    ATTIVITA, LUOGHI_PESCA, MAX_NOME, PAUSA_ATTIVITA, PAUSA_PESCA, PESCI, SPECIE, livello, nome_valido, pesca,
-    premio_attivita, salute, valore_pesci, valore_stato,
+    ATTIVITA, LUOGHI_PESCA, MAX_NOME, PAUSA_ATTIVITA, PESCI, SPECIE, livello, nome_valido, premio_attivita, salute, valore_pesci, valore_stato,
 )
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog, SOTTOGRUPPI
 from core.i18n import lingua_interazione, testo_errore, testo_per

@@ -21,7 +21,6 @@ import os
 import time
 from pathlib import Path
 
-from . import clip
 from .clip import ErroreClip
 from .servizio import ErroreServizio
 from .tornei_registrazione import Archivio, Registrazione, sha256_file

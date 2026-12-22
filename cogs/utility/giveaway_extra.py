@@ -31,7 +31,6 @@ from core.giveaway_logic import (
     motivo_immagine_non_valida,
     pagine_partecipanti,
     parse_colore,
-    pick_winners_pesati,
     righe_partecipanti,
 )
 from core.i18n import lingua_risposta, testo_per

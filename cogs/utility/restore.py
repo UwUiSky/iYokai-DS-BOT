@@ -73,7 +73,7 @@ PAUSA_TRA_DM_SECONDI = 1.5
 MARGINE_RINNOVO_TOKEN = timedelta(minutes=5)
 _pausa = asyncio.sleep
 
-from core.backup_ripristino_modo import SETTING_AUTO_INVITE_ON_JOIN, SETTING_RESTORE_MODE, imposta_modo  # noqa: E402  (D16: il punto unico)
+from core.backup_ripristino_modo import SETTING_RESTORE_MODE, imposta_modo  # noqa: E402  (D16: il punto unico)
 from core.motivi_salvati import motivo_registro
 
 # Da cogs/moderation/_shared.py — stesso canale già usato per il log

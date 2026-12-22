@@ -23,7 +23,7 @@ from core.command_access import Livello, puo_usare
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
 from core.giveaway_logic import MAX_MESSAGGI_RICHIESTI, MAX_PREMIO_GIVEAWAY, embed_annuncio
-from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
+from core.i18n import lingua_interazione, lingua_risposta, t
 from core.procedura_guidata import NESSUNA_MENZIONE, Passo, StatoProcedura, VistaGuidata
 from core.repositories.giveaway_repo import giveaway_repo
 from core.ui_base import BaseModal

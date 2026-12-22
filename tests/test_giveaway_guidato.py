@@ -20,7 +20,7 @@ def test_durata_in_minuti_ore_giorni():
 
 
 def test_base_valida_e_errori():
-    dati, err = leggi_base("  Nitro \n‮ ", "1h", "2")
+    dati, err = leggi_base("  Nitro \n\u202e ", "1h", "2")
     assert err is None and dati == {"premio": "Nitro", "durata": 60, "vincitori": 2}
     assert leggi_base("", "1h", "1")[1] == "giveaway_guidato_err_premio"
     assert leggi_base("x", "zzz", "1")[1] == "giveaway_guidato_err_durata"

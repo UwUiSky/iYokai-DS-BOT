@@ -29,9 +29,9 @@ def _msg(testo="ciao", nome="Anna", uid=1, allegati=(), embeds=0):
 
 # UTL-204
 def test_l_allegato_e_solo_una_scheda_senza_indirizzo():
-    riga = esporta.riga_messaggio(_msg("guarda", allegati=[("../../etc/pass‮wd.png", "image/png; x=1", 5000)]))
+    riga = esporta.riga_messaggio(_msg("guarda", allegati=[("../../etc/pass\u202ewd.png", "image/png; x=1", 5000)]))
     assert "[allegato: pass" in riga and "image/png" in riga and "4 KB" in riga
-    assert "http" not in riga and "cdn" not in riga and "‮" not in riga and "etc/" not in riga
+    assert "http" not in riga and "cdn" not in riga and "\u202e" not in riga and "etc/" not in riga
 
 
 # UTL-204

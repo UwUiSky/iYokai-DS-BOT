@@ -50,7 +50,7 @@ def test_nome_canale_con_obiettivo_e_taglio():
 
 
 @pytest.mark.parametrize("etichetta, ok", [("Membri: {n}", True), ("senza numero", False), ("", False),
-                                             ("x" * 81 + "{n}", False), ("{n} ‮", True)])
+                                             ("x" * 81 + "{n}", False), ("{n} \u202e", True)])
 def test_valida_etichetta(etichetta, ok):
     assert (valida_etichetta(etichetta, "members") is None) is ok
 

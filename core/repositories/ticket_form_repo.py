@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 import asyncpg
 
-from core.ticket_form_logic import MAX_DOMANDE, MAX_MOTIVI, MAX_PANNELLI_PER_SERVER
+from core.ticket_form_logic import MAX_DOMANDE, MAX_MOTIVI
 
 
 async def _colonne_da_copiare(conn, tabella: str, escluse: tuple[str, ...]) -> list[str]:

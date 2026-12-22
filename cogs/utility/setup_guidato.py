@@ -29,7 +29,7 @@ from core.alias_esecuzione import nome_slash
 from core.i18n import lingua_interazione, t
 from core.premium import registry
 from core.procedura_guidata import Passo, StatoProcedura, VistaGuidata
-from core.setup_wizard_logic import MAX_MODULI_PER_PASSO, TIPO_MODULI, costruisci_passi
+from core.setup_wizard_logic import MAX_MODULI_PER_PASSO, costruisci_passi
 
 logger = logging.getLogger("iyokai.setup_guidato")
 

@@ -24,7 +24,7 @@ from core import command_search_logic as ricerca
 from core import livelli_funzione
 from core.alias_comandi import e_gruppo_owner
 from core.alias_esecuzione import MOTIVO_INTEGRAZIONI, MOTIVO_PERMESSO_DISCORD, negato_da_discord
-from core.command_access import Livello, puo_usare
+from core.command_access import puo_usare
 from core.command_translator import aiuto_comando, descrizione_tradotta, nomi_opzioni_del_comando, parametro_tradotto, scelta_tradotta
 from core.comandi_diretti import percorso_vero
 from core.config import config

@@ -32,7 +32,7 @@ def percorsi_candidati(ambiente: dict | None = None, piattaforma: str | None = N
     piattaforma = piattaforma or sys.platform
     if piattaforma.startswith("win"):
         return [rf"\\?\pipe\discord-ipc-{n}" for n in range(PROVE)]
-    cartelle = [ambiente.get(k) for k in ("XDG_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP")] + ["/tmp"]
+    cartelle = [ambiente.get(k) for k in ("XDG_RUNTIME_DIR", "TMPDIR", "TMP", "TEMP")] + ["/tmp"]  # nosec B108 — lì il client Discord apre il suo canale: non ci scriviamo file
     cartelle = list(dict.fromkeys(c for c in cartelle if c))
     percorsi = []
     for n in range(PROVE):

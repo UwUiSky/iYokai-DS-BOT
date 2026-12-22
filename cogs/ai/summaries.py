@@ -21,7 +21,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from cogs.ai._comune import (
-    NESSUNA_MENZIONE, SOTTO_AI, chiedi, embed_risposta, registra_modulo_ai, richiede_ai, richiesta_da,
+    NESSUNA_MENZIONE, chiedi, embed_risposta, registra_modulo_ai, richiede_ai, richiesta_da,
     testo_canale,
 )
 from core.ai_testi_logic import ISTRUZIONI, riconosci_lingua

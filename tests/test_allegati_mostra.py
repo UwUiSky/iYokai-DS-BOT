@@ -60,8 +60,8 @@ async def test_lettura_fallita_e_oltre_il_tetto(ambiente):  # noqa: F811
 
 @pytest.mark.asyncio
 async def test_nome_con_inversione_e_pericoloso_non_esce_nella_riga(ambiente):  # noqa: F811
-    file, righe = await m.prepara([Finto("foto‮gnp.exe", b"MZ" + b"\0" * 100)], 1)
-    assert file == [] and "‮" not in righe[0]
+    file, righe = await m.prepara([Finto("foto\u202egnp.exe", b"MZ" + b"\0" * 100)], 1)
+    assert file == [] and "\u202e" not in righe[0]
 
 
 

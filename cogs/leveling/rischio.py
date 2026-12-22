@@ -23,7 +23,7 @@ from core.i18n import testo_guild, testo_per
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.repositories.rischio_repo import EsitoFurto, rischio_repo
 from core.rischio_logic import (
-    LAVORI, LUOGHI, PAUSA_CERCA, PAUSA_COLPO, PAUSA_ELEMOSINA, PAUSA_FURTO, cerca, elemosina, gioca_colpo,
+    LUOGHI, PAUSA_CERCA, PAUSA_COLPO, PAUSA_ELEMOSINA, PAUSA_FURTO, cerca, elemosina, gioca_colpo,
     lavoro_per_turni, turni_alla_promozione,
 )
 

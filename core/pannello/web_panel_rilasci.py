@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-from pathlib import Path
 
 from aiohttp import web
 from aiohttp.web_fileresponse import FileResponse

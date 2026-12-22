@@ -181,7 +181,7 @@ async def test_risposte_strane_si_scartano(conn, monkeypatch):
 def test_il_campo_per_l_embed_non_pinga_e_ha_tetto():
     p = tr.Profilo(id=1, nome="Nome", nome_visto="@everyone", creato="2020-05-01T10:00:00.000Z", bannato=True)
     testo = tr.come_testo(p)
-    assert "@everyone" not in testo.replace("@​everyone", "") and "roblox.com/users/1/profile" in testo
+    assert "@everyone" not in testo.replace("@\u200beveryone", "") and "roblox.com/users/1/profile" in testo
     assert len(testo) <= 1000
 
 

@@ -108,7 +108,7 @@ def test_liv018_prefissi_di_altri_bot():
 @pytest.mark.parametrize(
     "testo,atteso",
     [("!", "!"), ("  ?  ", "?"), (">>", ">>"), ("pls", "pls"), ("a", None), ("", None),
-     ("a b", None), ("123456789", None), ("!​", None), ("!\n", "!"), ("`", "`")],
+     ("a b", None), ("123456789", None), ("!\u200b", None), ("!\n", "!"), ("`", "`")],
 )
 def test_liv018_prefisso_valido(testo, atteso):
     assert prefisso_valido(testo) == atteso

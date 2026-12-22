@@ -28,7 +28,7 @@ from core.classic_entertainment_logic import (
 )
 from core.config import config
 from core.fun_logic import compute_rate_score, compute_ship_percentage, rate_flavor_text, ship_flavor_text
-from core.i18n import lingua_interazione, t, testo_per
+from core.i18n import lingua_interazione, testo_per
 from core.image_search_fetcher import image_search_fetcher
 from core.meme_logic import render_meme
 from core.minigames_logic import answer_8ball, flip_coin, play_rps, roll_dice

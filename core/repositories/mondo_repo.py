@@ -10,7 +10,7 @@ Funzioni coperte: ECO-018, ECO-027, ECO-045, ECO-054, ECO-056, ECO-083, ECO-084,
 from __future__ import annotations
 
 import random
-from datetime import date, datetime, timezone
+from datetime import date
 
 import asyncpg
 

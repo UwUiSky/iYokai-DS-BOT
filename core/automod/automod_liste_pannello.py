@@ -13,7 +13,7 @@ import discord
 
 from core.ui_base import BaseView
 from core import automod_liste_service as servizio
-from core.automod_regole_logic import MAX_LUNG_VOCE, MAX_NOME, MAX_TESTO_PROVA, RegolaNonValida
+from core.automod_regole_logic import MAX_NOME, MAX_TESTO_PROVA, RegolaNonValida
 from core.automod_regole_pannello import DURATA_PANNELLO_S, ModaleCampi, campo, opz
 from core.i18n import lingua_interazione, t, testo_errore
 

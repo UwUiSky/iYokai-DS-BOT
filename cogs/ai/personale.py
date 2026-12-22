@@ -11,7 +11,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from cogs.ai._comune import SOTTO_AI, registra_modulo_ai
+from cogs.ai._comune import registra_modulo_ai
 from core.ai_servizio import servizio_ai
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.repositories.ai_repo import ai_repo

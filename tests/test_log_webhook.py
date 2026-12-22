@@ -287,21 +287,21 @@ async def test_comando_spegne_e_cancella_i_webhook():
     ("Giulia", "Giulia · log"),
     ("Discord Staff", "Staff · log"),
     ("xCLYDEx", "xx · log"),
-    ("dis​cord", "· log".strip()),  # il carattere invisibile non nasconde la parola
+    ("dis\u200bcord", "· log".strip()),  # il carattere invisibile non nasconde la parola
     ("", "utente · log"),
     ("\x00\x1b\n", "utente · log"),
     ("ＤＩＳＣＯＲＤ", "utente · log"),
 ])
 def test_nome_pulito(nome, atteso):
     assert lw.nome_a_nome_utente(nome).endswith(" · log")
-    if nome != "dis​cord":
+    if nome != "dis\u200bcord":
         assert lw.nome_a_nome_utente(nome) == atteso
 
 
 def test_nome_mai_oltre_80_e_mai_vuoto_e_senza_parole_vietate():
     lungo = lw.nome_a_nome_utente("a" * 500)
     assert len(lungo) == 80 and lungo.endswith(" · log")
-    for brutto in ("dis​cord", "dDiIsScCoOrRdD", "clyde\x07", "disdiscordcord"):
+    for brutto in ("dis\u200bcord", "dDiIsScCoOrRdD", "clyde\x07", "disdiscordcord"):
         pulito = lw.nome_a_nome_utente(brutto)
         assert 1 <= len(pulito) <= 80
         assert "discord" not in pulito.lower() and "clyde" not in pulito.lower()

@@ -18,9 +18,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from core.coin_games_logic import (
-    ATTESA_TRA_PARTITE_SECONDI,
     LATI_MONETINA,
-    PUNTATA_MASSIMA,
     PUNTATA_MINIMA,
     gioca_dadi,
     gioca_monetina,
@@ -89,7 +87,7 @@ class CoinGamesCog(CogConGruppi, commands.Cog):
     )
     @app_commands.describe(
         gioco="A cosa giocare",
-        puntata=f"Quante coin puntare (il server può limitare minimo e massimo)",
+        puntata="Quante coin puntare (il server può limitare minimo e massimo)",
         scelta="Solo per la monetina: testa o croce",
     )
     @app_commands.choices(gioco=_SCELTE_GIOCO, scelta=_SCELTE_LATO)

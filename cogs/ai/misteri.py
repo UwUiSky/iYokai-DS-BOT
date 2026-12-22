@@ -18,7 +18,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from cogs.ai._comune import NESSUNA_MENZIONE, SOTTO_AI, registra_modulo_ai, taglia
+from cogs.ai._comune import NESSUNA_MENZIONE, registra_modulo_ai, taglia
 from core import misteri_logic as logica
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.repositories.activity_stats_repo import activity_stats_repo

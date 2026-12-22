@@ -12,7 +12,6 @@ core/repositories/invite_links_repo.py, core/repositories/invite_stats_repo.py
 
 from __future__ import annotations
 
-import asyncio
 import logging
 import secrets
 import time

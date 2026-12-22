@@ -55,7 +55,7 @@ il trigger intero, quindi un campo lasciato fuori verrebbe cancellato.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 
 

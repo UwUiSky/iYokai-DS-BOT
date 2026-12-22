@@ -16,7 +16,7 @@ def test_RUO_045_nome_pulito():
     # RUO-045
     assert L.pulisci_nome_ruolo("@everyone") == "everyone"
     assert "@" not in L.pulisci_nome_ruolo("@here ciao <@&123> <@456>")
-    assert L.pulisci_nome_ruolo("a​b‮c\x00d") == "a b c d"  # invisibili e controllo
+    assert L.pulisci_nome_ruolo("a\u200bb\u202ec\x00d") == "a b c d"  # invisibili e controllo
     assert L.pulisci_nome_ruolo("   ") is None and L.pulisci_nome_ruolo("<@1>") is None
     assert len(L.pulisci_nome_ruolo("x" * 500)) == 100
     assert "`" not in L.pulisci_nome_ruolo("`x`")

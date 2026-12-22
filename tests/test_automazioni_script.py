@@ -74,7 +74,7 @@ async def test_prova_con_errore_dice_quale(cog):
 
 async def test_prova_non_fa_uscire_everyone(cog):
     i2 = await _invia(cog, _i(), "{args}", "@everyone")
-    assert "@everyone" not in i2.followup.send.await_args.args[0].replace("@​everyone", "")
+    assert "@everyone" not in i2.followup.send.await_args.args[0].replace("@\u200beveryone", "")
 
 
 async def test_errori_elenco_e_vuoto(cog):

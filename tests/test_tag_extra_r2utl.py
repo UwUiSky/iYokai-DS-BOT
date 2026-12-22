@@ -133,7 +133,7 @@ async def test_utl_038_risposta_nel_canale_scelto_pinga_chi_ha_usato_il_tag():
 def test_grezzo_non_chiude_il_blocco_e_non_pinga():
     """UTL-007: il testo grezzo sta in un blocco di codice senza uscirne e senza menzioni."""
     t = extra.testo_grezzo("a ```b``` @everyone " + "x" * 3000)
-    assert "```" not in t and "@everyone" not in t.replace("@​everyone", "") and len(t) <= 1700
+    assert "```" not in t and "@everyone" not in t.replace("@\u200beveryone", "") and len(t) <= 1700
 
 
 @pytest.fixture

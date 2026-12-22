@@ -14,7 +14,6 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from core.leveling_logic import period_key
 
 # Condivisa con /leaderboard (cogs/leveling/leveling.py) — un solo
 # punto che definisce le medaglie del podio.

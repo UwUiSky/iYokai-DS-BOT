@@ -781,7 +781,8 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
 
         stdout_catturato = io.StringIO()
         try:
-            exec(wrapper, ambiente)  # nosec B102 — solo OWNER_ID, ENABLE_EVAL (spento in produzione), codice TOTP, conferma e registro
+            # Solo OWNER_ID, ENABLE_EVAL (spento in produzione), codice TOTP, conferma e registro.
+            exec(wrapper, ambiente)  # noqa: S102  # nosec B102
             funzione = ambiente["__eval_wrapper"]
             with contextlib.redirect_stdout(stdout_catturato):
                 risultato = await funzione()

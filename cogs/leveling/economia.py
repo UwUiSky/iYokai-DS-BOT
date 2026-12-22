@@ -24,8 +24,7 @@ from core import web_panel_pubblico as pubblico
 from core.database import db
 from core.i18n import lingua_interazione, t, testo_errore, testo_per
 from core.leveling_azzera_logic import nome_confermato
-from core.leveling_logic import ATTESA_PERIODICI, LevelingSettings, MODI_SALDO_USCITA, seconds_until_next_claim
-from core.repositories.leveling_repo import leveling_repo
+from core.leveling_logic import ATTESA_PERIODICI, LevelingSettings, seconds_until_next_claim
 from core.repositories.economia_repo import MAX_MEMBRI_PER_RUOLO, economia_repo
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 

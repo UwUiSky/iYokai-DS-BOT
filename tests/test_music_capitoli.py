@@ -97,7 +97,7 @@ def test_tetto_di_100_voci():
 
 
 def test_titoli_puliti_da_link_menzioni_e_simboli():
-    testo = "0:00 @everyone [clic](http://x.it) `codice`\n3:00 https://spam.example/x Bella\n6:00 \x00\x07Ciao​ mondo\n9:00 \n"
+    testo = "0:00 @everyone [clic](http://x.it) `codice`\n3:00 https://spam.example/x Bella\n6:00 \x00\x07Ciao\u200b mondo\n9:00 \n"
     voci = cl.analizza_elenco(testo, durata_ms=20 * 60_000)
     assert voci[0].titolo == "everyone (clic) codice"
     assert "@" not in "".join(_titoli(voci)) and "`" not in "".join(_titoli(voci)) and "http" not in "".join(_titoli(voci))

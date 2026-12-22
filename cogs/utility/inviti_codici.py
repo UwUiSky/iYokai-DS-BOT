@@ -16,7 +16,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from cogs.utility.invites import MODULE_INVITES, _SG_INVITI
+from cogs.utility.invites import MODULE_INVITES
 from core import altre_impostazioni_servizio as altre_servizio
 from core import invite_service
 from core.command_access import Livello, richiedi

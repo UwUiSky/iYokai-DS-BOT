@@ -48,7 +48,6 @@ from core.database import db
 from core.repositories.blacklist_repo import blacklist_repo
 from core import tag_script_logic as tag_script
 from core.i18n import lingua_interazione, lingua_server, t, testo_errore, testo_guild, testo_per
-from core.repositories.tag_inneschi_repo import tag_inneschi_repo
 from core.repositories.tag_script_repo import massimo_chiavi, tag_script_repo
 from core.tag_script_logic import ha_script
 from core.tag_eliminazione import pulisci_tag_eliminato

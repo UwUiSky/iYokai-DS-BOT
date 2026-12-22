@@ -20,7 +20,6 @@ from pathlib import Path
 
 from . import clip, clip_editor
 from .clip import ErroreClip
-from .clip_editor import Intervallo
 
 NOMI_FFMPEG = ("ffmpeg.exe", "ffmpeg")
 NASCONDI_FINESTRA = 0x08000000  # CREATE_NO_WINDOW: su Windows ffmpeg non apre una finestra nera

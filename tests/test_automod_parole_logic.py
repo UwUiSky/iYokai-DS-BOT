@@ -33,7 +33,7 @@ AGGIRAMENTI = [
     "nigger", "NIGGER", "NiGgEr", "nigg3r", "n1gg3r", "n!gg3r", "n|gg3r", "nigg3rs", "niiiiggggerrr",
     "ñíggér", "ｎｉｇｇｅｒ", "𝐧𝐢𝐠𝐠𝐞𝐫", "ⓃⒾⒼⒼⒺⓇ", "🇳🇮🇬🇬🇪🇷", "🅝🅘🅖🅖🅔🅡",
     "ɴɪɢɢᴇʀ", "nіgger",  # i cirillica
-    "nigger", "n​i​g​g​e​r", "ni­gger", "n*i*g*g*e*r", "n_i_g_g_e_r", "||n||igger", "~~nigger~~", "`nigger`",
+    "nigger", "n\u200bi\u200bg\u200bg\u200be\u200br", "ni­gger", "n*i*g*g*e*r", "n_i_g_g_e_r", "||n||igger", "~~nigger~~", "`nigger`",
     "n i g g e r", "n.i.g.g.e.r", "n-i-g-g-e-r", "n🔥i🔥g🔥g🔥e🔥r", "n i gg er", "ni gger",
     "ciaonigger", "niggerlover", "n\ni\ng\ng\ne\nr", "ᶰⁱᵍᵍᵉʳ", "Nlgger",
     "frase normale poi n1gg3r in mezzo", "n̷i̷g̷g̷e̷r̷",

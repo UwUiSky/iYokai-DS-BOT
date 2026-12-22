@@ -436,7 +436,7 @@ async def test_RUO_045_ruolo_creato_con_permessi_vuoti_sotto_il_bot(clean_db, mo
     # RUO-045
     s, cmd, repo, nuovo, u = await _scena_personale(clean_db, monkeypatch)
     i = s.interazione(u)
-    await cmd.ruolo_mio.callback(cmd, i, "@everyone <@&5> Volpe​", "#C24A3A", False)
+    await cmd.ruolo_mio.callback(cmd, i, "@everyone <@&5> Volpe\u200b", "#C24A3A", False)
     kw = s.guild.create_role.await_args.kwargs
     assert kw["permissions"] == discord.Permissions.none()
     assert kw["name"] == "everyone Volpe" and kw["colour"].value == 0xC24A3A

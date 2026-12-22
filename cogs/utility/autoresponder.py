@@ -38,7 +38,7 @@ from core.controllo_link import togli_link_pericolosi
 from core.command_access import Livello, puo_usare
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.database import db
-from core.i18n import lingua_interazione, t, testo_per
+from core.i18n import testo_per
 from core.lista_limiti_logic import righe_entro_limite
 from core.premium import PremiumModule, registry
 from core.repositories.autoresponder_repo import autoresponder_repo

@@ -22,7 +22,6 @@ from discord import app_commands
 from discord.ext import commands
 
 from core.moderation_shadowban import add_roles_se_libero
-from core.command_access import Livello, autocomplete_protetto
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.duration_logic import format_duration, parse_duration
 from core.i18n import ErroreTesto, lingua_interazione, lingua_server, t, testo_errore, testo_per

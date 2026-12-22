@@ -44,7 +44,7 @@ def test_nome_visualizzato_con_menzioni_viene_neutralizzato():
     m.display_name = "@everyone <@&123456789012345678>"
     m.guild.name, m.guild.member_count, m.guild.id = "S @here", 3, 1
     testo = _render_for_member("{displayname} / {server}", m)
-    assert "@everyone" not in testo.replace("@​everyone", "") and "@here" not in testo.replace("@​here", "")
+    assert "@everyone" not in testo.replace("@\u200beveryone", "") and "@here" not in testo.replace("@\u200bhere", "")
     assert "<@&" not in testo
 
 

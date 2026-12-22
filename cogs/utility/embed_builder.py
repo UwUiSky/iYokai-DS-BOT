@@ -24,7 +24,6 @@ from core.bounded_cache import BoundedCache
 from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
 from core.database import db
 from core import strumenti_servizio
-from core.leveling_logic import colore_valido
 from core.embed_builder_logic import (
     utente_puo_scrivere,
     MAX_AUTORE,

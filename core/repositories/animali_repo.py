@@ -14,7 +14,7 @@ from datetime import date, datetime, timezone
 import asyncpg
 
 from core.animali_logic import (
-    COSTO_CURA, COSTO_POSTO, MAX_PESCI_DEPOSITO, PAUSA_ATTIVITA, PAUSA_CURA, PESCI, POSTI_BASE, SPECIE, XP_CURA,
+    COSTO_CURA, MAX_PESCI_DEPOSITO, PAUSA_ATTIVITA, PAUSA_CURA, PESCI, POSTI_BASE, SPECIE, XP_CURA,
     bonus_percentuale, costo_posto, livello, nome_valido, salute, valore_pesci,
 )
 from core.repositories.guild_chest_repo import deposit_in

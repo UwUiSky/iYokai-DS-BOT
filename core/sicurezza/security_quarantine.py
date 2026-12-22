@@ -14,7 +14,6 @@ dell'anti-raid).
 
 from __future__ import annotations
 
-from core.i18n import t
 
 import asyncio
 import dataclasses

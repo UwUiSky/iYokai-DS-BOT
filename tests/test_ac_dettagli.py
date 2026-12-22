@@ -86,9 +86,9 @@ async def test_dettagli_per_il_giocatore_con_nomi_e_ripiego(repo):
     assert [(s["numero"], [g["nome"] for g in s["giocatori"]]) for s in d["squadre"]] == [(1, ["Aki"]), (2, ["kitsune_b"])]
     ignoto = await D.dettagli_match(bot_con_nomi({}), A, m["id"])
     assert ignoto["avversari"] == [{"id": str(B), "nome": f"#{str(B)[-4:]}"}]
-    sporco = await D.dettagli_match(bot_con_nomi({B: "`x`​[a](http://x) " + "z" * 80}), A, m["id"])
+    sporco = await D.dettagli_match(bot_con_nomi({B: "`x`\u200b[a](http://x) " + "z" * 80}), A, m["id"])
     nome = sporco["avversari"][0]["nome"]
-    assert "`" not in nome and "](" not in nome and "​" not in nome and len(nome) <= D.MAX_NOME
+    assert "`" not in nome and "](" not in nome and "\u200b" not in nome and len(nome) <= D.MAX_NOME
 
 
 async def test_con_le_squadre_gli_avversari_sono_solo_quelli_dell_altra(repo):

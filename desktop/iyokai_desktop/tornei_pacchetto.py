@@ -1,4 +1,4 @@
-"""
+r"""
 desktop/iyokai_desktop/tornei_pacchetto.py
 ==========================================
 Il pacchetto di iYokai AC di un torneo (D197): costruito di nuovo per quel torneo e quel giocatore, si scarica da `GET /api/ac/pacchetto`

@@ -17,10 +17,10 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from cogs.fun.animali import IdAnimale, SG_ANIMALI, SG_PESCA
+from cogs.fun.animali import IdAnimale
 from cogs.leveling.leveling import _comando_rifiutato
 from core import animali_avanzati_logic as lg
-from core.animali_logic import LUOGHI_PESCA, PESCI, livello
+from core.animali_logic import PESCI, livello
 from core.command_groups import CogConGruppi, comando_di_gruppo, togli_comandi_del_cog, SOTTOGRUPPI
 from core.i18n import testo_per
 from core.repositories.animali_avanzati_repo import animali_avanzati_repo

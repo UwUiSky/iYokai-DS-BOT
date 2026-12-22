@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import logging
 
-import discord
 from aiohttp import web
 
 from core import ai_impostazioni as impostazioni

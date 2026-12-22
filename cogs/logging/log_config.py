@@ -44,7 +44,6 @@ from core.log_forum_logic import DIM_CANALI, DIM_CASI, MAX_POST_PER_DIMENSIONE
 from core.log_eventi_logic import INTERRUTTORI, etichetta_interruttore, spenti_da_scelta
 from core.log_personalizza_logic import FORMATI_DATA, FORMATO_DATA_BASE, FORMATO_MAX, etichetta_formato, testo_segnaposto
 from core.repositories.log_eventi_repo import log_eventi_repo
-from core.repositories.log_personalizza_repo import log_personalizza_repo
 from core.repositories.log_ignora_repo import log_ignora_repo
 from core.ui_base import BaseView
 from core.motivi_salvati import motivo_registro

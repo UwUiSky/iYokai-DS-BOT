@@ -34,7 +34,6 @@ Funzioni coperte: SPEC §7.2
 
 from __future__ import annotations
 
-import asyncio
 import logging
 from datetime import datetime
 from typing import NamedTuple

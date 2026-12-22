@@ -18,7 +18,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from cogs.ai._comune import NESSUNA_MENZIONE, SOTTO_AI, chiedi, registra_modulo_ai, taglia, testo_canale
+from cogs.ai._comune import NESSUNA_MENZIONE, chiedi, registra_modulo_ai, taglia, testo_canale
 from core import riepilogo_logic as logica
 from core.ai_servizio import RichiestaAI
 from core.ai_impostazioni import lore_del_server

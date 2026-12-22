@@ -14,7 +14,6 @@ Dipende da: moduli.py, tornei_registrazione.py, tornei_punteggio.py, servizio.py
 
 from __future__ import annotations
 
-import os
 import re
 import threading
 import time

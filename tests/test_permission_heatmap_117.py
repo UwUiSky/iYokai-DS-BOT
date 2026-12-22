@@ -97,7 +97,7 @@ async def test_il_nome_del_ruolo_non_rompe_il_messaggio(db_finto):
     prima, dopo = _evento(server, ruolo)
     await modulo.PermissionHeatmapCog(bot=MagicMock()).on_member_update(prima, dopo)
     testo = owner.send.await_args.args[0]
-    assert "@everyone" not in testo.replace("@​everyone", "")
+    assert "@everyone" not in testo.replace("@\u200beveryone", "")
     assert "**\\*\\*" in testo or "\\*\\*" in testo
 
 
@@ -112,5 +112,5 @@ async def test_la_mappa_nel_comando_non_si_rompe_con_nomi_di_ruoli_strani(db_fin
     await cog.permission_heatmap.callback(cog, interazione)
 
     testo = interazione.response.send_message.call_args.kwargs["embed"].description
-    assert "@everyone" not in testo.replace("@​everyone", "")  # la menzione e' disinnescata
+    assert "@everyone" not in testo.replace("@\u200beveryone", "")  # la menzione e' disinnescata
     assert "\\*\\*" in testo  # e il grassetto del nome non rompe quello del messaggio

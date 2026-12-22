@@ -91,7 +91,7 @@ async def test_per_persona_se_ne_tengono_solo_le_ultime_e_i_testi_lunghi_si_tagl
 # MOD-103
 def test_le_righe_non_pingano_e_non_rompono_il_markdown():
     r = nomi.riga({"tipo": "nome", "prima": "@everyone", "dopo": "**x**", "quando": datetime.now(timezone.utc)})
-    assert "@everyone" not in r.replace("@​everyone", "") and "\\*\\*x\\*\\*" in r
+    assert "@everyone" not in r.replace("@\u200beveryone", "") and "\\*\\*x\\*\\*" in r
 
 
 # MOD-103

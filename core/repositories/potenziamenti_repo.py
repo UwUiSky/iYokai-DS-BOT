@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import asyncpg
 
-from core.leveling_logic import LIVELLI_POTENZIAMENTO, TIPI_POTENZIAMENTO, costo_potenziamento
+from core.leveling_logic import TIPI_POTENZIAMENTO, costo_potenziamento
 from core.repositories.guild_chest_repo import REASON_POTENZIAMENTO, deposit_in
 from core.repositories.leveling_repo import add_coins_in, spend_coins_in
 

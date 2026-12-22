@@ -91,3 +91,6 @@ android/**/*.keystore
 android/rilasci-uscita/
 *.apk
 *.aab
+coverage.xml
+.coverage
+.coverage.*

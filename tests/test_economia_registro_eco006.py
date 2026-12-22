@@ -58,7 +58,7 @@ def test_riepilogo_ha_tetti_e_totali():
 
 def test_riepilogo_motivo_non_pinga():
     t = er.riepilogo([(1, 2, 5, "@everyone `x`")])
-    assert "@everyone" not in t.replace("@​everyone", "")
+    assert "@everyone" not in t.replace("@\u200beveryone", "")
 
 
 async def test_attivando_non_si_raccontano_i_movimenti_vecchi():

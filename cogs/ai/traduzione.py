@@ -23,7 +23,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from cogs.ai._comune import (
-    MODULO_AI, NESSUNA_MENZIONE, SOTTO_AI, chiedi, completa_lingue, registra_modulo_ai, richiesta_da, taglia,
+    MODULO_AI, NESSUNA_MENZIONE, chiedi, completa_lingue, registra_modulo_ai, richiesta_da, taglia,
 )
 from core.ai_servizio import RichiestaAI, servizio_ai
 from core.ai_guardrail_logic import nome_lingua_en

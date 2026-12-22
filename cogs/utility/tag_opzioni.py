@@ -16,7 +16,7 @@ from core import azioni_sicure
 from core.role_safety import motivo_ruolo_automatico_non_assegnabile
 from core.channel_access import PERMESSI_DI_SCRITTURA, permessi_mancanti
 from core.command_access import Livello, autocomplete_protetto
-from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
+from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.custom_command_logic import (
     INVII, MAX_NOME, MAX_RISPOSTE_TAG, MAX_TESTO, MIN_CANCELLA_DOPO, PERMESSI_TAG, leggi_reazioni, leggi_risposta,
 )

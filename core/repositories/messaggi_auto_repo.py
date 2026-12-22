@@ -9,7 +9,7 @@ Funzioni coperte: catalogo #128 UTL-071, 072, 112 (D69, B3)
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import asyncpg
 

@@ -15,7 +15,6 @@ import importlib
 import discord
 from discord.ext import commands
 
-from discord import app_commands
 
 from core.blacklist_tree import LIMITE_MENU_PER_TIPO as LIMITE_MENU, BlacklistAwareCommandTree
 from core.command_sync import StatoSyncDatabase, sincronizza_se_cambiato

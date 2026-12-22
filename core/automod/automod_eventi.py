@@ -75,7 +75,7 @@ async def elabora(
     guild: discord.Guild,
     membro: discord.Member | None,
     evento: str,
-    dati: DatiEvento = DatiEvento(),
+    dati: DatiEvento = DatiEvento(),  # noqa: B008 (è immutabile)
     canale: Any = None,
     user_id: int | None = None,
 ) -> tuple[str, ...]:

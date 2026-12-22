@@ -26,9 +26,7 @@ from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.config import config as config_bot
 from core.command_access import (
     CHIAVI_RUOLI,
-    SETTING_ADMIN_ROLE,
     TipoRuolo,
-    errore_ruolo_admin,
     errore_ruolo_bot,
     leggi_ruolo,
     ruolo_valido_per_server,

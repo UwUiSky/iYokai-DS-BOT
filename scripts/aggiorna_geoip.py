@@ -43,7 +43,7 @@ def scarica(destinazione: str, modello: str | None = None, controllo=None) -> st
         indirizzo = modello.format(anno=anno, mese=mese)
         temporaneo = tempfile.NamedTemporaryFile(dir=cartella, suffix=".parziale", delete=False)
         try:
-            with urllib.request.urlopen(indirizzo, timeout=120) as risposta, temporaneo:
+            with urllib.request.urlopen(indirizzo, timeout=120) as risposta, temporaneo:  # nosec B310 — indirizzo fisso o dal .env dell'owner
                 with gzip.GzipFile(fileobj=risposta) as dati:
                     shutil.copyfileobj(dati, temporaneo)
             controllo(temporaneo.name)

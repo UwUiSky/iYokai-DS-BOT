@@ -33,7 +33,7 @@ def test_il_nome_del_cliente_non_conta_per_il_file():
 def test_titolo_pulito_e_tagliato():
     assert c.pulisci_titolo("  ciao\x00\n\t mondo  ", 100) == "ciao mondo"
     assert len(c.pulisci_titolo("a" * 500, c.MAX_TITOLO)) == c.MAX_TITOLO
-    assert c.pulisci_titolo("@everyone", 100) == "@​everyone"
+    assert c.pulisci_titolo("@everyone", 100) == "@\u200beveryone"
     assert c.pulisci_titolo("   ", 100) == ""
 
 

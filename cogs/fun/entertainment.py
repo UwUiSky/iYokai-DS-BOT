@@ -62,7 +62,7 @@ from core.i18n import lingua_interazione, testo_per
 from core.image_manipulation import apply_blur, apply_grayscale, apply_invert, apply_pixelate
 from core.image_search_fetcher import image_search_fetcher
 from core.meme_logic import render_meme
-from core.minigames_logic import answer_8ball, flip_coin, play_rps, roll_dice
+from core.minigames_logic import answer_8ball, play_rps, roll_dice
 from core.premium import PremiumModule, registry
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.safe_image import MAX_IMAGE_BYTES, run_image_task

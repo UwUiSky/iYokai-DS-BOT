@@ -66,7 +66,7 @@ def test_log028_chi_puo_vedere(accesso, role, gestore, membro, ruoli, atteso):
 
 def test_log028_le_righe_vanno_in_ordine_i_cancellati_sono_segnati_e_il_testo_e_pulito():
     righe = logica.righe_istantanea(
-        [_msg(5, "due"), _msg(1, "uno‮TXT\x00ok", nome="Ma‮rio")], [_msg(3, "perso")]
+        [_msg(5, "due"), _msg(1, "uno\u202eTXT\x00ok", nome="Ma\u202erio")], [_msg(3, "perso")]
     )
     assert [r["message_id"] for r in righe] == [1, 3, 5]
     assert [r["cancellato"] for r in righe] == [False, True, False]

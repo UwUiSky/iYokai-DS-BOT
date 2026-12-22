@@ -46,7 +46,7 @@ from discord.ext import commands
 
 from core.i18n import ErroreTesto, lingua_interazione, lingua_risposta, t, testo_errore, testo_guild, testo_per
 from core.testo_con_chiave import TestoConChiave, in_lingua
-from core.command_groups import CogConGruppi, SOTTOGRUPPI, comando_di_gruppo
+from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.moderation_shadowban import ruoli_negati
 from core.database import db
 from core.premium import PremiumModule, registry

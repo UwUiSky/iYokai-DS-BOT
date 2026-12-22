@@ -201,7 +201,7 @@ def funzioni_testo(lingua: str):
         return testo_pagina(chiave, lingua, **valori)
 
     def testo_html(chiave: str, **valori: Any) -> Markup:
-        return Markup(testo_pagina(chiave, lingua, **{k: escape(v) for k, v in valori.items()}))
+        return Markup(testo_pagina(chiave, lingua, **{k: escape(v) for k, v in valori.items()}))  # nosec B704 — valori con escape, testo dai nostri file
 
     return testo, testo_html
 

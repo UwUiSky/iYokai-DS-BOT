@@ -12,7 +12,6 @@ Dipende da: core/comandi/command_policy.py, core/comandi/command_groups.py, core
 
 from __future__ import annotations
 
-import asyncio
 import logging
 
 from core import command_policy

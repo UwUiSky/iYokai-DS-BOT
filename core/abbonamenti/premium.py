@@ -33,13 +33,11 @@ from __future__ import annotations
 import asyncio
 import logging
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
-from typing import Callable
 
 import discord
 from discord import app_commands
-from discord.ext import commands
 
 from core.config import config
 from core.bot_stats import error_counter

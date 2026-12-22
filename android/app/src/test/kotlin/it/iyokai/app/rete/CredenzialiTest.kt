@@ -44,7 +44,7 @@ class CredenzialiTest {
     @Test
     fun ilNomePulitoPassaLaRegolaDelServizio() {
         val regola = Regex("^[A-Za-z0-9][A-Za-z0-9 ._()\\-]*$")
-        for (modello in listOf("Pixel 8", "SM-S918B", "(strano)", "Redmi Note 12 (Pro+)", "   ", "\u0000‮ evil", "🙂 Phone")) {
+        for (modello in listOf("Pixel 8", "SM-S918B", "(strano)", "Redmi Note 12 (Pro+)", "   ", "\u0000\u202E evil", "🙂 Phone")) {
             val nome = Credenziali.nomeDispositivo(modello)
             assertTrue(nome, nome.length in 1..40 && regola.matches(nome))
         }

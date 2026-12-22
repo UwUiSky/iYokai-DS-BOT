@@ -28,7 +28,7 @@ from core.nome_logic import normalizza_nome
 from core.repositories.custom_command_repo import custom_command_repo
 from core.tag_eliminazione import pulisci_tag_eliminato
 from core.tag_pacchetti_logic import (
-    MAX_BYTE_PACCHETTO, PacchettoErrato, leggi_pacchetto, nome_gruppo_valido, nuovo_codice, pacchetto_da_tag, pacchetto_in_file,
+    MAX_BYTE_PACCHETTO, PacchettoErrato, leggi_pacchetto, nuovo_codice, pacchetto_da_tag, pacchetto_in_file,
 )
 from core.ui_base import BaseView
 

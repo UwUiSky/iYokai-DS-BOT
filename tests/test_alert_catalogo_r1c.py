@@ -258,7 +258,7 @@ async def test_alr013_calendario_e_creazione_eventi(server_twitch, monkeypatch):
     assert await ev.crea_eventi_del_canale(guild, 3, "streamera", segmenti, adesso) == 1  # s2 è cancellata
     kw = guild.create_scheduled_event.await_args.kwargs
     assert kw["location"] == "https://twitch.tv/streamera" and "<b>" not in kw["name"] and len(kw["name"]) <= 100
-    assert "@everyone" not in kw["name"].replace("@​everyone", "")
+    assert "@everyone" not in kw["name"].replace("@\u200beveryone", "")
     assert kw["entity_type"] == discord.EntityType.external and kw["end_time"] > kw["start_time"]
     # già fatto: nessun doppione; passato o troppo lontano: ignorato
     assert await ev.crea_eventi_del_canale(guild, 3, "streamera", segmenti, adesso) == 0

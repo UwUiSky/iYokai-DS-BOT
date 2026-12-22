@@ -31,7 +31,6 @@ from core.music_logic import (
     LOCAL_NODE_BASE,
     NODE_CONNECT_RETRIES,
     LavalinkNodeConfig,
-    choose_node,
     scegli_nodo_player,
     is_supported_lavalink,
     node_identifier,
