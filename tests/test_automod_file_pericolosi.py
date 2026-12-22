@@ -184,19 +184,19 @@ MP4 = b"\0\0\0\x18ftypisom" + b"\0" * 100
 ])
 async def test_file_grandi_si_legge_solo_l_inizio(monkeypatch, nome, size, inizio, pericolosi, non_analizzati):
     leggi = AsyncMock(return_value=inizio)
-    monkeypatch.setattr(servizio.safe_http, "safe_inizio", leggi)
+    monkeypatch.setattr(servizio.safe_http, "safe_primi_byte", leggi)
     allegato = _file(nome, size=size)
     allegato.url = "https://cdn.discordapp.com/attachments/1/2/" + nome
     esito = await servizio.analizza(_msg_con(allegato))
     assert (esito.pericolosi, esito.non_analizzati) == (pericolosi, non_analizzati)
-    leggi.assert_awaited_once_with(allegato.url, max_bytes=servizio.BYTE_INIZIO)
+    leggi.assert_awaited_once_with(allegato.url, servizio.BYTE_INIZIO)
     allegato.read.assert_not_awaited()
 
 
 async def test_i_file_grandi_contano_negli_stessi_limiti(monkeypatch):
     monkeypatch.setattr(servizio, "MAX_SCARICHI_UTENTE", 1)
     leggi = AsyncMock(return_value=MP4)
-    monkeypatch.setattr(servizio.safe_http, "safe_inizio", leggi)
+    monkeypatch.setattr(servizio.safe_http, "safe_primi_byte", leggi)
     grandi = [_file(f"{i}.mp4", size=servizio.MAX_BYTE + 1) for i in range(3)]
     for a in grandi:
         a.url = "https://cdn.discordapp.com/a/" + a.filename
@@ -230,17 +230,17 @@ async def test_un_server_che_ignora_range_non_fa_leggere_oltre_il_tetto(monkeypa
 
     risposta, viste = _Risposta(), {}
 
-    def richiesta(metodo, url, **kw):
+    def richiesta(url, **kw):
         viste.update(kw)
         return risposta
 
-    monkeypatch.setattr(safe_http, "_sessione_condivisa", AsyncMock(return_value=SimpleNamespace(request=richiesta)))
-    dati = await safe_http.safe_inizio("https://cdn.discordapp.com/a/b", max_bytes=65536)
+    monkeypatch.setattr(safe_http, "_sessione_condivisa", AsyncMock(return_value=SimpleNamespace(get=richiesta)))
+    dati = await safe_http.safe_primi_byte("https://cdn.discordapp.com/a/b", 65536)
     assert len(dati) == 65536 == risposta.dati
-    assert viste["headers"] == {"Range": "bytes=0-65535"} and viste["allow_redirects"] is False
+    assert viste["headers"]["Range"] == "bytes=0-65535" and viste["allow_redirects"] is False
 
 
 async def test_l_inizio_rifiuta_le_reti_private():
     from core import safe_http
 
-    assert await safe_http.safe_inizio("http://127.0.0.1/a", max_bytes=10) is None
+    assert await safe_http.safe_primi_byte("http://127.0.0.1/a", 10) is None

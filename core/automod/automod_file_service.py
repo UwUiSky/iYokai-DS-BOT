@@ -82,7 +82,7 @@ async def _leggi(allegato, grande: bool) -> bytes | None:
         if not isinstance(url, str):
             return None
         async with cancello.posto(BYTE_INIZIO) as posto:  # stesso tetto di scarichi insieme di tutto il bot
-            return await safe_http.safe_inizio(url, max_bytes=BYTE_INIZIO) if posto else None
+            return await safe_http.safe_primi_byte(url, BYTE_INIZIO) if posto else None
     try:
         dati = await leggi_allegato(allegato)
     except (discord.HTTPException, AllegatiSottoCarico, AttributeError, TypeError):
