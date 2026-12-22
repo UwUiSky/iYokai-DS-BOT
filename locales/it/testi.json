@@ -10111,5 +10111,8 @@
   "leveling_gilda_nome_staff": "Il nome o il tag della gilda imita lo staff o il bot (parole come «discord», «iyokai», «staff», «mod», «admin»). Scegline un altro.",
   "voicetemp_nome_non_ammesso": "Questo nome non è ammesso: contiene un invito, parole vietate dal server o solo caratteri invisibili. Scegline un altro.",
   "cfg_rimasto_protetto": "🔒 Rimasto com'era: {elenco}. Lo cambia solo il proprietario del server o un extra owner.",
-  "owner_2fa_bloccato_dm": "⚠️ Troppi codici TOTP sbagliati: i comandi protetti sono bloccati per {minuti} minuti. Se non eri tu, il tuo account Discord può essere in mani altrui: cambia la password e chiudi le sessioni."
+  "owner_2fa_bloccato_dm": "⚠️ Troppi codici TOTP sbagliati: i comandi protetti sono bloccati per {minuti} minuti. Se non eri tu, il tuo account Discord può essere in mani altrui: cambia la password e chiudi le sessioni.",
+  "backup_elimina_solo_proprietario": "Solo il proprietario del server o un extra owner può eliminare o recuperare le copie.",
+  "backup_copie_recuperate": "♻️ Copie recuperate: {n}.",
+  "backup_avviso_copie_eliminate": "⚠️ Nel server **{server}** {utente} ha eliminato {n} copie di backup. Restano recuperabili per 7 giorni con /admin-backup elimina recupera:Sì."
 }

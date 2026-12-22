@@ -22,6 +22,7 @@ async def _massimo(guild_id: int) -> int:
     return await piani.limite_server_sicuro(guild_id, "backup_copie")
 # Un caricamento senza notizie da tanto è morto con il bot: non blocca il prossimo.
 MINUTI_CARICAMENTO_MORTO = 30
+GIORNI_CESTINO = 7  # una copia cancellata si può ancora recuperare per questi giorni
 
 
 @dataclass(frozen=True)
@@ -60,7 +61,7 @@ class BackupStrutturaRepository:
         massimo = await _massimo(guild_id)
         async with self._pool.acquire() as conn, conn.transaction():
             await conn.execute("SELECT pg_advisory_xact_lock(hashtext('backup_strutture'), $1::int)", guild_id % (1 << 31))
-            quante = await conn.fetchval("SELECT count(*) FROM backup_strutture WHERE guild_id = $1", guild_id)
+            quante = await conn.fetchval("SELECT count(*) FROM backup_strutture WHERE guild_id = $1 AND eliminata_il IS NULL", guild_id)
             if quante >= massimo:
                 return None
             return await conn.fetchval(
@@ -79,10 +80,10 @@ class BackupStrutturaRepository:
             await conn.execute("SELECT pg_advisory_xact_lock(hashtext('backup_strutture'), $1::int)", guild_id % (1 << 31))
             await conn.execute(
                 "DELETE FROM backup_strutture WHERE id IN (SELECT id FROM backup_strutture "
-                "WHERE guild_id = $1 AND dati->>'automatica' = 'true' ORDER BY creato_il DESC OFFSET $2)",
+                "WHERE guild_id = $1 AND eliminata_il IS NULL AND dati->>'automatica' = 'true' ORDER BY creato_il DESC OFFSET $2)",
                 guild_id, max(0, tieni - 1),
             )
-            quante = await conn.fetchval("SELECT count(*) FROM backup_strutture WHERE guild_id = $1", guild_id)
+            quante = await conn.fetchval("SELECT count(*) FROM backup_strutture WHERE guild_id = $1 AND eliminata_il IS NULL", guild_id)
             if quante >= massimo:
                 return None
             return await conn.fetchval(
@@ -93,7 +94,7 @@ class BackupStrutturaRepository:
     async def lista_strutture(self, guild_id: int) -> list[CopiaStruttura]:
         righe = await self._pool.fetch(
             "SELECT id, nome, creato_il, codice_modello, (dati->>'tipo' = 'chat') IS TRUE AS chat, (dati->>'automatica' = 'true') IS TRUE AS automatica FROM backup_strutture "
-            "WHERE guild_id = $1 ORDER BY creato_il DESC LIMIT $2",
+            "WHERE guild_id = $1 AND eliminata_il IS NULL ORDER BY creato_il DESC LIMIT $2",
             guild_id, max(MAX_COPIE_PER_SERVER, await _massimo(guild_id)),
         )
         return [CopiaStruttura(**dict(r)) for r in righe]
@@ -101,33 +102,54 @@ class BackupStrutturaRepository:
     async def ultima_automatica(self, guild_id: int) -> tuple[int, datetime, dict] | None:
         """SIC-016: la copia automatica più recente (mai una fatta a mano): (id, data, dati) o None."""
         riga = await self._pool.fetchrow(
-            "SELECT id, creato_il, dati FROM backup_strutture WHERE guild_id = $1 AND dati->>'automatica' = 'true' "
-            "ORDER BY creato_il DESC, id DESC LIMIT 1",
+            "SELECT id, creato_il, dati FROM backup_strutture WHERE guild_id = $1 AND eliminata_il IS NULL "
+            "AND dati->>'automatica' = 'true' ORDER BY creato_il DESC, id DESC LIMIT 1",
             guild_id,
         )
         return None if riga is None else (riga["id"], riga["creato_il"], json.loads(riga["dati"]))
 
     async def leggi_struttura(self, guild_id: int, copia_id: int) -> dict | None:
         dati = await self._pool.fetchval(
-            "SELECT dati FROM backup_strutture WHERE guild_id = $1 AND id = $2", guild_id, copia_id
+            "SELECT dati FROM backup_strutture WHERE guild_id = $1 AND id = $2 AND eliminata_il IS NULL", guild_id, copia_id
         )
         return json.loads(dati) if dati is not None else None
 
     async def elimina_struttura(self, guild_id: int, copia_id: int) -> bool:
+        """Mette la copia nel cestino per GIORNI_CESTINO giorni."""
         esito = await self._pool.execute(
-            "DELETE FROM backup_strutture WHERE guild_id = $1 AND id = $2", guild_id, copia_id
+            "UPDATE backup_strutture SET eliminata_il = now() WHERE guild_id = $1 AND id = $2 AND eliminata_il IS NULL",
+            guild_id, copia_id,
         )
         return esito.endswith(" 1")
 
     async def elimina_tutte(self, guild_id: int) -> int:
-        """BKP-007: toglie tutte le copie del server; quante."""
-        esito = await self._pool.execute("DELETE FROM backup_strutture WHERE guild_id = $1", guild_id)
+        """BKP-007: mette nel cestino tutte le copie del server; quante."""
+        esito = await self._pool.execute(
+            "UPDATE backup_strutture SET eliminata_il = now() WHERE guild_id = $1 AND eliminata_il IS NULL", guild_id
+        )
+        return int(esito.rsplit(" ", 1)[-1])
+
+    async def recupera(self, guild_id: int) -> int:
+        """Riporta le copie cancellate da meno di GIORNI_CESTINO giorni; quante."""
+        esito = await self._pool.execute(
+            "UPDATE backup_strutture SET eliminata_il = NULL "
+            "WHERE guild_id = $1 AND eliminata_il > now() - make_interval(days => $2)",
+            guild_id, GIORNI_CESTINO,
+        )
+        return int(esito.rsplit(" ", 1)[-1])
+
+    async def purga_cestino(self) -> int:
+        """Toglie per sempre le copie rimaste nel cestino oltre il tempo."""
+        esito = await self._pool.execute(
+            "DELETE FROM backup_strutture WHERE eliminata_il <= now() - make_interval(days => $1)", GIORNI_CESTINO
+        )
         return int(esito.rsplit(" ", 1)[-1])
 
     async def leggi_con_data(self, guild_id: int, copia_id: int) -> tuple[str, datetime, dict] | None:
         """BKP-006: nome, data e dati di una copia."""
         riga = await self._pool.fetchrow(
-            "SELECT nome, creato_il, dati FROM backup_strutture WHERE guild_id = $1 AND id = $2", guild_id, copia_id
+            "SELECT nome, creato_il, dati FROM backup_strutture WHERE guild_id = $1 AND id = $2 AND eliminata_il IS NULL",
+            guild_id, copia_id
         )
         return (riga["nome"], riga["creato_il"], json.loads(riga["dati"])) if riga is not None else None
 
@@ -137,7 +159,8 @@ class BackupStrutturaRepository:
         codice = secrets.token_urlsafe(9)
         return await self._pool.fetchval(
             "UPDATE backup_strutture SET codice_modello = COALESCE(codice_modello, $3) "
-            "WHERE guild_id = $1 AND id = $2 AND (dati->>'tipo') IS DISTINCT FROM 'chat' RETURNING codice_modello",
+            "WHERE guild_id = $1 AND id = $2 AND eliminata_il IS NULL AND (dati->>'tipo') IS DISTINCT FROM 'chat' "
+            "RETURNING codice_modello",
             guild_id, copia_id, codice,
         )
 
@@ -151,7 +174,7 @@ class BackupStrutturaRepository:
 
     async def leggi_modello(self, codice: str) -> tuple[str, dict] | None:
         riga = await self._pool.fetchrow(
-            "SELECT nome, dati FROM backup_strutture WHERE codice_modello = $1", codice
+            "SELECT nome, dati FROM backup_strutture WHERE codice_modello = $1 AND eliminata_il IS NULL", codice
         )
         return (riga["nome"], json.loads(riga["dati"])) if riga is not None else None
 

@@ -44,6 +44,7 @@ from core.backup_permessi_logic import (
 from core import server_sync_logic as sync
 from cogs.moderation._shared import post_to_mod_log
 from core import command_access
+from core.config_schema import avvisa_copie_eliminate, puo_togliere_protezioni
 from core.database import db
 from core.security_audit import resolve_voce
 from core.repositories.moderation_repo import moderation_repo
@@ -366,16 +367,22 @@ class ConfermaEliminaView(BaseView):
     @discord.ui.button(style=discord.ButtonStyle.danger)
     async def conferma(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         self.stop()
+        if not await puo_togliere_protezioni(interaction.guild, interaction.user.id):  # riletto adesso
+            await interaction.response.edit_message(content=await testo_per(interaction, "backup_elimina_solo_proprietario"), view=None)
+            return
+        eliminate = 0
         if self.copia is None:
-            quante = await backup_struttura_repo.elimina_tutte(self.guild_id)
+            quante = eliminate = await backup_struttura_repo.elimina_tutte(self.guild_id)
             await registra_uso(self.guild_id, self.autore_id, "elimina", f"tutte ({quante})")
             testo = await testo_per(interaction, "backup_copie_eliminate", n=quante)
         elif await backup_struttura_repo.elimina_struttura(self.guild_id, self.copia):
+            eliminate = 1
             await registra_uso(self.guild_id, self.autore_id, "elimina", f"#{self.copia}")
             testo = await testo_per(interaction, "backup_copia_eliminata", copia=self.copia)
         else:
             testo = await testo_per(interaction, "backup_copia_non_trovata")
         await interaction.response.edit_message(content=testo, view=None)
+        await avvisa_copie_eliminate(interaction.guild, eliminate, self.autore_id)
 
     @discord.ui.button(style=discord.ButtonStyle.secondary)
     async def annulla(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
@@ -413,6 +420,13 @@ class BackupCog(CogConGruppi, commands.Cog):
 
     async def _puo(self, interaction: discord.Interaction, azione: str) -> bool:
         return await controlla_livello(interaction, azione)
+
+    async def _puo_eliminare(self, interaction: discord.Interaction) -> bool:
+        """B9: cancellare copie è solo del proprietario del server o di un extra owner (stessa regola di D217)."""
+        if interaction.guild is not None and await puo_togliere_protezioni(interaction.guild, interaction.user.id):
+            return True
+        await interaction.response.send_message(await testo_per(interaction, "backup_elimina_solo_proprietario"), ephemeral=True)
+        return False
 
     async def avvia_caricamento(
         self, interaction: discord.Interaction, dati: dict, parti: set[str], fonte: str,
@@ -907,12 +921,21 @@ class BackupCog(CogConGruppi, commands.Cog):
         )
 
     @comando_di_gruppo("admin-backup", nome="elimina", descrizione="Elimina una copia salvata, o tutte (con conferma).")
-    @app_commands.describe(copia="Numero della copia (da /admin-backup lista)", tutte="Elimina tutte le copie del server")
+    @app_commands.describe(
+        copia="Numero della copia (da /admin-backup lista)", tutte="Elimina tutte le copie del server",
+        recupera="Riprende le copie eliminate da meno di 7 giorni",
+    )
     async def elimina(
         self, interaction: discord.Interaction, copia: app_commands.Range[int, 1] | None = None, tutte: bool = False,
+        recupera: bool = False,
     ) -> None:
-        """BKP-007: sempre con un bottone di conferma."""
-        if not await self._puo(interaction, AZIONE_CREA):
+        """BKP-007: solo proprietario o extra owner, con conferma; le copie restano 7 giorni recuperabili."""
+        if not await self._puo_eliminare(interaction):
+            return
+        if recupera:
+            quante = await backup_struttura_repo.recupera(interaction.guild.id)
+            await registra_uso(interaction.guild.id, interaction.user.id, "recupera", f"{quante} copie")
+            await interaction.response.send_message(await testo_per(interaction, "backup_copie_recuperate", n=quante), ephemeral=True)
             return
         if tutte == (copia is not None):
             await interaction.response.send_message(await testo_per(interaction, "backup_elimina_scegli"), ephemeral=True)

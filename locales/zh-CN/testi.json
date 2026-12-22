@@ -10111,5 +10111,8 @@
   "leveling_gilda_nome_staff": "公会名称或标签冒充管理员或机器人（如“discord”“iyokai”“staff”“mod”“admin”等词）。请换一个。",
   "voicetemp_nome_non_ammesso": "此名称不可用：其中含有邀请链接、服务器禁用的词，或只有不可见字符。请换一个。",
   "cfg_rimasto_protetto": "🔒 保持原样：{elenco}。只有服务器所有者或额外所有者可以更改。",
-  "owner_2fa_bloccato_dm": "⚠️ TOTP 验证码错误次数过多：受保护的命令已锁定 {minuti} 分钟。如果不是你本人操作，你的 Discord 账号可能已被盗：请修改密码并结束所有会话。"
+  "owner_2fa_bloccato_dm": "⚠️ TOTP 验证码错误次数过多：受保护的命令已锁定 {minuti} 分钟。如果不是你本人操作，你的 Discord 账号可能已被盗：请修改密码并结束所有会话。",
+  "backup_elimina_solo_proprietario": "只有服务器所有者或额外所有者可以删除或恢复备份副本。",
+  "backup_copie_recuperate": "♻️ 已恢复副本：{n}。",
+  "backup_avviso_copie_eliminate": "⚠️ 在 **{server}** 中，{utente} 删除了 {n} 个备份副本。7 天内可用 /admin-backup elimina recupera:True 恢复。"
 }

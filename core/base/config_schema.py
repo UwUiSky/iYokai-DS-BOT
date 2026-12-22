@@ -181,3 +181,17 @@ async def avvisa_protezioni_spente(guild, prima: dict, dopo: dict, changed_by: i
     for nome in sorted(MODULI_SICUREZZA):
         if prima.get(nome) and not dopo.get(nome):
             await _avvisa_proprietario(guild, nome, False, changed_by)
+
+
+async def avvisa_copie_eliminate(guild, quante: int, changed_by: int) -> None:
+    """DM al proprietario quando un altro (un extra owner) mette delle copie di backup nel cestino."""
+    if changed_by == guild.owner_id or quante < 1:
+        return
+    try:
+        proprietario = guild.owner or await guild.fetch_member(guild.owner_id)
+        await proprietario.send(
+            await testo_guild(guild, "backup_avviso_copie_eliminate", n=quante, utente=f"<@{changed_by}>", server=discord.utils.escape_markdown(guild.name)),
+            allowed_mentions=discord.AllowedMentions.none(),
+        )
+    except (discord.HTTPException, AttributeError):
+        logger.warning("Avviso al proprietario del server %s non consegnato.", guild.id)

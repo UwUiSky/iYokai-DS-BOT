@@ -10111,5 +10111,8 @@
   "leveling_gilda_nome_staff": "길드 이름이나 태그가 스태프나 봇을 흉내 내요(\"discord\", \"iyokai\", \"staff\", \"mod\", \"admin\" 같은 단어). 다른 이름을 골라 주세요.",
   "voicetemp_nome_non_ammesso": "이 이름은 쓸 수 없어요. 초대 링크, 서버에서 금지한 단어, 또는 보이지 않는 문자만 들어 있어요. 다른 이름을 골라 주세요.",
   "cfg_rimasto_protetto": "🔒 그대로 유지됨: {elenco}. 서버 소유자 또는 추가 소유자만 바꿀 수 있습니다.",
-  "owner_2fa_bloccato_dm": "⚠️ 잘못된 TOTP 코드가 너무 많아 보호된 명령이 {minuti}분 동안 잠깁니다. 본인이 아니라면 Discord 계정이 도용되었을 수 있습니다. 비밀번호를 바꾸고 모든 세션을 종료하세요."
+  "owner_2fa_bloccato_dm": "⚠️ 잘못된 TOTP 코드가 너무 많아 보호된 명령이 {minuti}분 동안 잠깁니다. 본인이 아니라면 Discord 계정이 도용되었을 수 있습니다. 비밀번호를 바꾸고 모든 세션을 종료하세요.",
+  "backup_elimina_solo_proprietario": "서버 소유자 또는 추가 소유자만 사본을 삭제하거나 복구할 수 있습니다.",
+  "backup_copie_recuperate": "♻️ 복구한 사본: {n}.",
+  "backup_avviso_copie_eliminate": "⚠️ **{server}** 에서 {utente} 님이 백업 사본 {n}개를 삭제했습니다. 7일 안에 /admin-backup elimina recupera:True 로 복구할 수 있습니다."
 }

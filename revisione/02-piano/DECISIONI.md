@@ -2697,3 +2697,10 @@ parlano a tutti i server (per le azioni miste solo quelle che cambiano). L'elenc
 è in `tests/test_owner_comandi_totp.py`: un comando nuovo non classificato fa fallire il test. Passo usato, errori e
 blocco stanno nel database (`secondo_fattore_stato`): senza database si rifiuta. Il codice vale una volta sola,
 quindi due comandi di fila vogliono due codici (30 secondi l'uno dall'altro).
+
+## D219 (22/12/2026) — Le copie di backup le cancella solo il proprietario (#150)
+
+Eliminare copie (una o tutte, comando e pannello) è solo del proprietario del server o di un extra owner: anche
+una alla volta, perché così si cancellano tutte. Le copie restano 7 giorni recuperabili (`/admin-backup elimina
+recupera:Sì`), poi il giro di retention le toglie; non contano nel tetto. La pulizia del server e la cancellazione
+dei dati (procedura privacy) le tolgono subito, anche dal cestino. Creare ed elencare resta come prima.
