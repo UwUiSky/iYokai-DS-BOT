@@ -79,7 +79,6 @@ ESENTI_ERRORI: dict[tuple[str, str], str] = {
     ("cogs/automod/_comune.py", 'azione extra sconosciuta: '): _PROGRAMMA,
     ("cogs/logging/log_config.py", 'unsupported kind: '): _PROGRAMMA,
     ("cogs/moderation/_shared.py", 'serve un server'): _PROGRAMMA,
-    ("cogs/utility/config_history.py", 'unsupported constant: '): _PROGRAMMA,
     ("core/ai/ai_moderazione_immagini.py", 'risposta di moderazione illeggibile'): _DIFESA,
     ("core/log/allegati_sicuri.py", 'chiave dei link vuota'): _PROGRAMMA,
     ("core/log/allegati_sicuri.py", 'nome non valido'): _PROGRAMMA,
