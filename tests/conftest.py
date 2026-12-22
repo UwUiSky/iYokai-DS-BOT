@@ -243,6 +243,20 @@ def _nessun_messaggio_cancellato_residuo():
 
 
 @pytest.fixture(autouse=True)
+def _registri_come_prima():
+    """Il bot registrato per i limiti e i moduli premium aggiunti da un test (spesso finti) non passano al test dopo."""
+    from core import piani
+    from core.premium import registry
+
+    bot, moduli = piani._bot_registrato, dict(registry._modules)
+    accesi = {nome: m.is_premium_active for nome, m in moduli.items()}
+    yield
+    piani._bot_registrato, registry._modules = bot, moduli
+    for nome, acceso in accesi.items():
+        moduli[nome].is_premium_active = acceso
+
+
+@pytest.fixture(autouse=True)
 def _alert_live_senza_attese_residue():
     """Le attese dopo un invio fallito (core/alert/live_alert_flow.py) non passano da un test all'altro."""
     from core import live_alert_flow
