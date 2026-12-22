@@ -105,7 +105,8 @@ async def test_l_admin_non_mette_un_ruolo_sopra_il_suo(ambiente):  # noqa: F811
         assert "non_valido" in dove
         assert await db.get_guild_setting(GUILD, "ticket_support_role_id") is None
         assert "ruolo_non_valido" in await prova("/ticket/impostazioni", {"azione": "ruolo_aggiungi", "ruolo": "7999"})
-        await prova("/sicurezza/trappola", {"ruoli_staff": "7999"})
+        rifiuto = await prova("/sicurezza/trappola", {"ruoli_staff": "7999"})
+        assert "pari o sopra il tuo ruolo" in await (await client.get(rifiuto)).text()
         assert 7999 not in (await db.get_guild_setting(GUILD, "spam_trap_staff_role_ids", []) or [])
         # un ruolo sotto il suo si mette
         assert "salvato" in await prova("/modulo/tickets", {"chiave": "ticket_support_role_id", "valore": str(R_ALTRO)})

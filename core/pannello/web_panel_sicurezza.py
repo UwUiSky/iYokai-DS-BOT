@@ -25,7 +25,7 @@ MAX_RUOLI_STAFF = 25
 ESITI = {
     "ok": ("pw_sic_ok", False), "niente": ("pw_sic_niente", False), "non_valido": ("pw_sic_non_valido", True),
     "troppi": ("pw_sic_troppi", True), "trappola_manca": ("pw_sic_trappola_manca", True), "non_tutti": ("pw_sic_non_tutti", True),
-    "impval_verifica_extra_massimo": ("impval_verifica_extra_massimo", True), "impval_testo_pronto": ("pw_sic_ruolo_no", True),
+    "impval_verifica_extra_massimo": ("impval_verifica_extra_massimo", True), "impval_testo_pronto": ("pw_sic_ruolo_no", True), "sopra_tuo": ("rolesafety_sopra_tuo", True),
     "impval_numero_intero": ("impval_numero_intero", True), "impval_membro_assente": ("impval_membro_assente", True),
 }
 
@@ -111,7 +111,7 @@ def registra_rotte(app: web.Application, *, bot, pagina, server, scrittura, chia
         cambiato = False
         aggiungi_staff, togli_staff = differenze(staff_attuali, staff)
         if any(ruolo_non_dabile(guild, guild.get_role(r), guild.get_member(autore)) for r in aggiungi_staff if guild.get_role(r)):
-            return vai(indietro + "impval_testo_pronto")  # E2: un ruolo di staff pari o sopra il proprio
+            return vai(indietro + "sopra_tuo")  # E2: un ruolo di staff pari o sopra il proprio
         for ruolo_id in togli_staff:
             await security_access.modifica_ruoli_staff(guild.id, togli=ruolo_id, changed_by=autore)
             cambiato = True
