@@ -13,10 +13,12 @@ Il diario completo fino al 22/12/2026 è in `archivio/orchestratore_fino_al_22-1
 2. CI a ogni push e ogni notte: `.github/workflows/bot.yml` (ruff, bandit, pip-audit, librerie C interne, suite, Android).
 3. Sicurezza su bot, pannello, Desktop, Android e sito nuovo: D216-D225. Il sito sta in un altro repository
    (`iYokai-Site`, solo dentro `iyokai-next/`).
-4. Funzioni enormi divise un po' alla volta, poi un cricchetto sulla complessità.
+4. Funzioni enormi divise; tetto di complessità 28 in `ruff.toml` (può solo scendere). Restano segnate `noqa: C901` le 9
+   funzioni che contengono le rotte del pannello: ogni rotta è già una funzione a sé.
 5. Funzioni a metà: chiuse (SPEC del 22/12).
-6. Fuzzer dell'AC (il lettore dei rapporti: 71,6 milioni di prove, nessun errore). Quello del driver si lancia solo in una macchina virtuale.
-7. Test mancanti guidati dalla copertura.
+6. Fuzzer: rapporti AC (71,6 milioni di prove), immagini (`scripts/fuzz_immagini.py`), dati ostili (`tests/test_dati_ostili.py`).
+   Quello del driver si lancia solo in una macchina virtuale.
+7. Test nuovi: pannello in un browser vero (`tests/test_pannello_browser.py`), fornitori AI rotti, inviti travestiti.
 
 ## Regole imparate
 - Mai impostare `OWNER_ID` o `MAIN_GUILD_ID` per i test: li mette `tests/conftest.py`.

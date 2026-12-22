@@ -248,3 +248,10 @@ Segnalazioni del revisore automatico iYokai Advisor Bot, con come sono state sis
   **B — SHA-512 HMAC interno (#150, D213):** `web_panel_logic._firma` (CSRF e `state` OAuth) e lo `state` di `command_permissions` da SHA-256 a SHA-512 (effimeri, non salvati). Tutto il resto resta SHA-256 (impronte salvate, AC/TPM, S3 SigV4, PKCE, AES, curve): guadagno marginale, nessun churn rischioso. Commit bbbd17dc. D213 chiusa.
 
 - Anti-manomissione — pesi dei segnali decisi e lato server completato (21/12, main, Refs #179, commit a9985e1e): l'owner ha delegato i pesi. In `ac_rischio_logic.SEGNALI` (categoria `integrita`, additivi, cap 100): `servizio_manomesso` 45 (ombrello sempre presente, da solo gia' «avviso»), `debugger_utente_agganciato` 25 (debugger sul processo → totale 70 «alto»), `integrita_servizio_fallita` 40 (codice patchato in memoria, prova piu' forte → 85 «alto»; i due insieme 100). Aggiunti i testi staff `ac_segnale_*` nelle 10 lingue (richiesto dal cricchetto). Solo allarme staff, mai ban (D164/D190). Test `test_i_segnali_di_manomissione_del_servizio_pesano`. Resta facoltativo: un messaggio utente dedicato nel Desktop per `servizio_manomesso` (oggi ClientAc solleva gia' `ErroreAc("servizio_manomesso")`, quindi non e' rotto, solo senza testo su misura).
+
+- Rollout sicurezza, CI e pulizia (22/12, Refs #150, issue aperta per le prove live):
+  **Decisioni:** D216-D225 (sessioni del pannello, comandi owner con TOTP, link, file pericolosi, anti-nuke via bot, firma del Desktop, clip ed emoji ripulite).
+  **CI:** `.github/workflows/bot.yml` a ogni push e ogni notte; suite intera in un comando (`scripts/suite.sh`).
+  **Seconda caccia:** inviti travestiti che passavano il blocco (barre rovesciate, %XX, lettere larghe); chiave di soccorso con tentativi contati dopo il confronto; risposte dei servizi esterni senza tetto di grandezza; card del rank salvata a metà con un colore sbagliato.
+  **Prove nuove:** pannello in Chromium vero (CSP, telefono, nomi ostili, altro sito), fornitori AI rotti, 73.000 immagini rovinate.
+  **Pulizia:** funzioni intricate divise, tetto di complessità nella CI.

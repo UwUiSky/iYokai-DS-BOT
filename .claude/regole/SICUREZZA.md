@@ -50,6 +50,8 @@ servizi esterni e del pannello web.
 
 - Un URL scelto da un utente si scarica **solo** con `core/safe_http`
   (niente reti private, redirect limitati, tetto di byte e di tempo).
+- Il JSON di un servizio esterno si legge con `json_da_risposta` (`core/base/json_sicuro.py`), mai con `r.json()`: conta i byte già decompressi.
+- Gli inviti a server si cercano solo con `codici_invito` (`core/moderazione/url_host.py`): vede anche quelli travestiti.
 - Mai passare a Lavalink, ffmpeg o a un altro programma un URL o un percorso
   non controllato. ffmpeg: lista di argomenti, formato in entrata esplicito,
   `-protocol_whitelist file,pipe`, mai una shell.
@@ -86,6 +88,7 @@ servizi esterni e del pannello web.
 
 ## 7. Abuso e costi
 
+- Un tetto ai tentativi si conta **prima** del confronto, in una sola istruzione SQL: molti insieme non lo superano.
 - Ogni comando che costa (rete, sandbox, AI, database pesante) ha una pausa per
   utente e un tetto per server. `defer()` prima del lavoro lento.
 - Liste con tetto o a pagine. Cache e code sempre con un massimo.
