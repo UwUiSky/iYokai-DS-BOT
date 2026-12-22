@@ -156,8 +156,14 @@ async def test_embed_e_inoltri_letti_solo_se_scelti(contesto):
 
     await _salva_config(contesto, config=AutomodAdvancedConfig(anti_link=_NERA))
     spento = _msg()
+    spento.message_snapshots = []
     await cog.on_message(spento)
-    assert spento.deleted is False
+    assert spento.deleted is False  # il testo dell'embed resta una scelta
+
+    link_inoltrato = _msg()  # D220: per i filtri dei link un inoltro si legge sempre
+    link_inoltrato.embeds = []
+    await cog.on_message(link_inoltrato)
+    assert link_inoltrato.deleted is True
 
     await _salva_config(contesto, config=AutomodAdvancedConfig(anti_link=_NERA, controlla_inoltrati=True))
     inoltro = _msg()

@@ -20,10 +20,11 @@ semplici input/output, senza mock di discord.py o del database.
 
 from __future__ import annotations
 
-import re
 import unicodedata
 from dataclasses import dataclass, field
-from urllib.parse import urlparse
+
+from core.url_host import URL_NEL_TESTO as _URL_PATTERN
+from core.url_host import estrai_host, pulisci
 
 # Soglia di segni diacritici combinanti (unicode categoria Mn/Me/Mc)
 # oltre la quale un testo è considerato "zalgo". Valore scelto per
@@ -32,30 +33,15 @@ from urllib.parse import urlparse
 # mentre lo zalgo tipico ne accumula decine anche su poche lettere.
 ZALGO_COMBINING_THRESHOLD = 8
 
-_URL_PATTERN = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)
-
 
 def normalize_domain(text: str) -> str:
     """
-    Riduce un indirizzo o un dominio al solo nome host, in minuscolo:
-    via lo schema, il nome utente, la porta, il percorso, il "www."
-    iniziale e il punto finale. Usata sia per i link dei messaggi sia
-    per le voci che l'admin mette in lista, così si confrontano uguali.
-    Restituisce "" se non c'è un host leggibile.
+    Riduce un indirizzo o un dominio al solo nome host, come lo legge un
+    browser (core/moderazione/url_host.py), senza il "www." iniziale. Usata
+    sia per i link dei messaggi sia per le voci che l'admin mette in lista,
+    così si confrontano uguali. Restituisce "" se non c'è un host leggibile.
     """
-    testo = text.strip()
-    if not testo:
-        return ""
-    if "://" not in testo:
-        testo = "http://" + testo
-    try:
-        host = urlparse(testo).hostname or ""
-    except ValueError:
-        return ""
-    host = host.lower().rstrip(".")
-    if host.startswith("www."):
-        host = host[4:]
-    return host
+    return estrai_host(text.strip()).removeprefix("www.")
 
 
 def extract_domains(text: str) -> tuple[str, ...]:
@@ -65,7 +51,7 @@ def extract_domains(text: str) -> tuple[str, ...]:
     vuota.
     """
     domini = []
-    for match in _URL_PATTERN.findall(text):
+    for match in _URL_PATTERN.findall(pulisci(text)):
         host = normalize_domain(match)
         if host:
             domini.append(host)
@@ -177,6 +163,8 @@ class MessageSignals:
     testo_embed: str = ""
     # AMD-023: allegati o embed dentro un inoltro (un'immagine inoltrata è media).
     media_inoltrati: int = 0
+    # Inoltri, sondaggi, bottoni e indirizzi degli embed: solo per i filtri dei link (core/automod/automod_link_fonti.py).
+    testo_link: str = ""
 
 
 # Quanti domini al massimo in ciascuna lista link (whitelist, blacklist):
@@ -359,7 +347,7 @@ def evaluate_message_violations(
 
     violazioni = []
 
-    testo_link = f"{signals.content}\n{signals.testo_embed}" if signals.testo_embed else signals.content
+    testo_link = "\n".join(p for p in (signals.content, signals.testo_embed, signals.testo_link) if p)
     domini = extract_domains(testo_link)
     if is_link_violation(domini, config.anti_link.mode, config.anti_link.whitelist, config.anti_link.blacklist):
         violazioni.append(VIOLATION_ANTI_LINK)

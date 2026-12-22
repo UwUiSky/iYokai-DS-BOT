@@ -133,6 +133,7 @@ from core.scheduler import scheduler
 from core.config_schema import ImpostazioneNonValida
 from core import automod_emergenza as emergenza_logic
 from core import automod_avviso
+from core.automod_link_fonti import testo_dei_link
 from core.automod_azioni import Bersaglio, e_protetto, esegui_azioni, registra_messaggio
 from core.automod_regole_logic import azioni_dai_nomi_vecchi, condizioni_ok
 from core.automod_parole_logic import MessaggiBrevi
@@ -344,7 +345,7 @@ def build_message_signals(
     user_id = message.author.id
     testo, testo_embed = _testo_da_controllare(message, config)
     if solo_embed:
-        return MessageSignals(content="", testo_embed=testo_embed, channel_id=message.channel.id)
+        return MessageSignals(content="", testo_embed=testo_embed, testo_link=testo_dei_link(message), channel_id=message.channel.id)
     nomi_allegati = tuple(getattr(a, "filename", "") or "" for a in message.attachments)
 
     if not conta_nel_tempo:
@@ -353,6 +354,7 @@ def build_message_signals(
         return MessageSignals(
             content=testo,
             testo_embed=testo_embed,
+            testo_link=testo_dei_link(message),
             media_inoltrati=_media_inoltrati(message),
             mention_count=_mention_count(message),
             emoji_count=_count_emoji(message.content or ""),
@@ -399,6 +401,7 @@ def build_message_signals(
     return MessageSignals(
         content=testo,
         testo_embed=testo_embed,
+        testo_link=testo_dei_link(message),
         media_inoltrati=_media_inoltrati(message),
         mention_count=menzioni,
         emoji_count=_count_emoji(message.content or ""),
@@ -1944,7 +1947,7 @@ class AutomodCog(CogConGruppi, commands.Cog):
             # Il testo è già stato controllato: dagli embed contano solo i link.
             violazioni = tuple(v for v in violazioni if v in _VIOLAZIONI_LINK)
         elif config.phishing_inviti_adulti and self.bot is not None:
-            for codice in codici_invito(message.content):
+            for codice in codici_invito(f"{message.content}\n{segnali.testo_link}"):
                 if await _invito_per_adulti(self.bot, codice, message.guild.id):
                     violazioni = (*violazioni, VIOLATION_INVITI_ADULTI)
                     break
@@ -2039,7 +2042,7 @@ async def _link_pericolosi(message: discord.Message, segnali, config) -> bool:
     """AMD-030: True se un link del messaggio (o dell'embed) è pericoloso per controllo_link; con livello 2 anche se sospetto."""
     from core import controllo_link
 
-    testo = f"{segnali.content}\n{segnali.testo_embed}" if segnali.testo_embed else segnali.content
+    testo = "\n".join(p for p in (segnali.content, segnali.testo_embed, segnali.testo_link) if p)
     try:
         esito = await controllo_link.primo_pericoloso(
             testo, anche_sospetti=config.link_pericolosi >= 2, consentiti=tuple(config.anti_link.whitelist)

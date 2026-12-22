@@ -2681,3 +2681,10 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
   stesso vale per nome in ogni cartella, e un modulo di core non si copia in un'altra cartella. `deploy/systemd/iyokai-sandbox.service`
   avvia `core/immagini/immagini_servizio.py` (un test controlla che ogni `ExecStart` punti a un file che esiste).
 - **Non toccato di proposito:** `revisione/archivio/` (documenti storici: i percorsi vecchi lì restano com'erano).
+
+## D220 — I filtri dei link leggono sempre inoltri, sondaggi, bottoni e indirizzi degli embed (B4), 22/12/2026
+- **Problema.** Con le opzioni «embed» e «inoltri» spente di base un link vietato passava inoltrato, in un sondaggio, in un bottone o
+  nell'indirizzo, autore e piè di pagina di un embed.
+- **Decisione.** Per i **soli filtri dei link** (lista nera e bianca, phishing, IP logger, accorciatori, link pericolosi, inviti)
+  questi punti si leggono sempre. Le due opzioni continuano a valere per gli altri filtri di testo e per titolo, descrizione e
+  campi degli embed.
