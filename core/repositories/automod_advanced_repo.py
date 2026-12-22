@@ -315,15 +315,27 @@ class AutomodAdvancedRepository:
             contatore,
         )
 
-    async def conta_contatore(self, guild_id: int, user_id: int, nome: str, dal: datetime) -> int:
-        """AMD-059: le violazioni di un utente nel contatore `nome` dal momento `dal` (usa l'indice della 0502)."""
-        return await self._pool.fetchval(
-            "SELECT count(*) FROM automod_action_log WHERE guild_id = $1 AND user_id = $2 AND contatore = $3 "
-            "AND created_at >= $4", guild_id, user_id, nome, dal)
+    async def consuma_se_raggiunta(self, guild_id: int, user_id: int, nome: str, soglie: list[tuple[int, datetime]]) -> int | None:
+        """
+        AMD-059: la prima di `soglie` (quante violazioni, da quando) raggiunta dall'utente nel contatore `nome`; le violazioni
+        contate si consumano. Conto e consumo sono un passo solo per utente: messaggi insieme non fanno scattare due volte.
+        Torna la posizione in `soglie`, o None (usa l'indice della 0502).
+        """
+        async with self._pool.acquire() as conn, conn.transaction():
+            await conn.execute(
+                "SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))", f"automod_contatore:{guild_id}:{user_id}:{nome}")
+            for posto, (violazioni, dal) in enumerate(soglie):
+                conta = await conn.fetchval(
+                    "SELECT count(*) FROM automod_action_log WHERE guild_id = $1 AND user_id = $2 AND contatore = $3 "
+                    "AND created_at >= $4", guild_id, user_id, nome, dal)
+                if conta >= violazioni:
+                    await self.svuota_contatore_utente(guild_id, user_id, nome, conn)
+                    return posto
+        return None
 
-    async def svuota_contatore_utente(self, guild_id: int, user_id: int, nome: str) -> int:
+    async def svuota_contatore_utente(self, guild_id: int, user_id: int, nome: str, conn=None) -> int:
         """Dopo una soglia scattata le violazioni contate si consumano: il registro resta, il contatore riparte."""
-        esito = await self._pool.execute(
+        esito = await (conn or self._pool).execute(
             "UPDATE automod_action_log SET contatore = NULL WHERE guild_id = $1 AND user_id = $2 AND contatore = $3",
             guild_id, user_id, nome)
         return int(esito.split()[-1])

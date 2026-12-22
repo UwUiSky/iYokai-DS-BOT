@@ -49,26 +49,41 @@ async def test_soglia_scatta_solo_dentro_la_finestra_e_per_l_utente(repo):
         await _riga(repo, 5, "link", minuti)
     await _riga(repo, 6, "link", 1)
     await _riga(repo, 5, "altro", 1)
-    assert await C.soglia_scattata(GUILD_ID, 5, c, now) is None
+    assert await C.scatta(GUILD_ID, 5, c, now) is None
     await _riga(repo, 5, "link", 3)
-    assert await C.soglia_scattata(GUILD_ID, 5, c, now) == c.soglie[0]
-    assert await C.soglia_scattata(GUILD_ID, 6, c, now) is None
+    assert await C.scatta(GUILD_ID, 5, c, now) == c.soglie[0]
+    assert await C.scatta(GUILD_ID, 6, c, now) is None
 
 
 async def test_si_sceglie_la_soglia_piu_alta_raggiunta(repo):
     c = Contatore("link", soglie=(_soglia(2, 10, 60), _soglia(4, 10, 3600)))
     for _ in range(4):
         await _riga(repo, 5, "link", 1)
-    assert (await C.soglia_scattata(GUILD_ID, 5, c)).azioni[0].get("secondi") == 3600
+    assert (await C.scatta(GUILD_ID, 5, c)).azioni[0].get("secondi") == 3600
 
 
 async def test_consuma_azzera_il_contatore_ma_il_registro_resta(repo):
     c = Contatore("link", soglie=(_soglia(2, 10),))
     for _ in range(2):
         await _riga(repo, 5, "link", 1)
-    assert await C.consuma(GUILD_ID, 5, c) == 2
-    assert await C.soglia_scattata(GUILD_ID, 5, c) is None
+    assert await C.scatta(GUILD_ID, 5, c) == c.soglie[0]
+    assert await C.scatta(GUILD_ID, 5, c) is None
     assert await repo.fetchval("SELECT count(*) FROM automod_action_log WHERE user_id = 5") == 2
+
+
+async def test_tante_violazioni_insieme_non_contano_due_volte(repo):
+    """Conto e consumo sono un passo solo: con le stesse violazioni la soglia scatta una volta, anche con sei controlli insieme."""
+    import asyncio
+
+    from tests.support.concorrenza import apri_connessioni
+
+    c = Contatore("link", soglie=(_soglia(2, 10),))
+    await apri_connessioni(repo, 6)
+    for utente in range(100, 120):
+        for _ in range(3):
+            await _riga(repo, utente, "link", 0)
+        esiti = await asyncio.gather(*(C.scatta(GUILD_ID, utente, c) for _ in range(6)))
+        assert [s for s in esiti if s] == [c.soglie[0]]
 
 
 async def test_azzera_a_lotti_con_filtri_giorni_e_utente(repo):

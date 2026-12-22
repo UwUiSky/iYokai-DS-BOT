@@ -190,8 +190,7 @@ async def test_un_errore_non_solleva(amb):
 async def test_soglia_del_contatore_esegue_le_azioni_della_soglia(amb, monkeypatch):
     cont = contatore_da_json({"nome": "entrate", "soglie": [{"violazioni": 2, "minuti": 10, "azioni": [{"t": "timeout", "secondi": 60}]}]})
     amb.regole.append(regola("p:1", "ingresso", contatore=cont))
-    monkeypatch.setattr(ev.contatori, "soglia_scattata", AsyncMock(return_value=cont.soglie[0]))
-    monkeypatch.setattr(ev.contatori, "consuma", AsyncMock(return_value=2))
+    monkeypatch.setattr(ev.contatori, "scatta", AsyncMock(return_value=cont.soglie[0]))
     await ev.elabora(amb.bot, amb.guild, amb.membro, "ingresso")
     assert amb.esegui.await_count == 2
     assert amb.esegui.await_args_list[1].args[0] == cont.soglie[0].azioni

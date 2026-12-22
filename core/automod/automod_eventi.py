@@ -129,8 +129,8 @@ async def _elabora(bot, guild, membro, evento, dati, canale, user_id) -> tuple[s
             regola_id=regola.id, contatore=regola.contatore.nome if regola.contatore else None,
         )
         if regola.contatore and regola.contatore.soglie:
-            soglia = await contatori.soglia_scattata(guild.id, uid, regola.contatore)
-            if soglia is not None and await contatori.consuma(guild.id, uid, regola.contatore):
+            soglia = await contatori.scatta(guild.id, uid, regola.contatore)
+            if soglia is not None:
                 await esegui_azioni(soglia.azioni, bersaglio)
         scattate.append(regola.chiave)
     return tuple(scattate)

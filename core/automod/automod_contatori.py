@@ -22,17 +22,10 @@ def inizio_finestra(contatore: Contatore, soglia: Soglia, adesso: datetime) -> d
     return inizio
 
 
-async def soglia_scattata(guild_id: int, user_id: int, contatore: Contatore, adesso: datetime | None = None) -> Soglia | None:
-    """La soglia più alta raggiunta da questo utente, o None. Una query per soglia (al massimo tre)."""
+async def scatta(guild_id: int, user_id: int, contatore: Contatore, adesso: datetime | None = None) -> Soglia | None:
+    """La soglia più alta raggiunta da questo utente, o None. Se scatta, il suo contatore riparte da zero nello stesso passo."""
     adesso = adesso or datetime.now(timezone.utc)
-    for soglia in sorted(contatore.soglie, key=lambda s: s.violazioni, reverse=True):
-        conta = await automod_advanced_repo.conta_contatore(
-            guild_id, user_id, contatore.nome, inizio_finestra(contatore, soglia, adesso))
-        if conta >= soglia.violazioni:
-            return soglia
-    return None
-
-
-async def consuma(guild_id: int, user_id: int, contatore: Contatore) -> int:
-    """Dopo una soglia scattata (o con l'azione `azzera`) il contatore dell'utente riparte da zero."""
-    return await automod_advanced_repo.svuota_contatore_utente(guild_id, user_id, contatore.nome)
+    soglie = sorted(contatore.soglie, key=lambda s: s.violazioni, reverse=True)
+    posto = await automod_advanced_repo.consuma_se_raggiunta(
+        guild_id, user_id, contatore.nome, [(s.violazioni, inizio_finestra(contatore, s, adesso)) for s in soglie])
+    return None if posto is None else soglie[posto]

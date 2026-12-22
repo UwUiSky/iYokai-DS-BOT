@@ -215,11 +215,9 @@ class ControlloMessaggi:
 
     async def _controlla_soglia(self, message: discord.Message, violazione: str, regola, modificato: bool) -> tuple[str, ...]:
         """AMD-058/059/060: se l'utente ha raggiunto una soglia del contatore, scattano le sue azioni e il contatore riparte."""
-        soglia = await contatori.soglia_scattata(message.guild.id, message.author.id, regola.contatore)
+        soglia = await contatori.scatta(message.guild.id, message.author.id, regola.contatore)
         if soglia is None:
             return ()
-        if not await contatori.consuma(message.guild.id, message.author.id, regola.contatore):
-            return ()  # un altro messaggio arrivato insieme ha già consumato il contatore: la soglia scatta una volta
         return await _esegui_regola(message, violazione, soglia.azioni, modificato, regola.contatore.nome,
                                     regola.nome if regola.tipo == "personale" else None)
 
