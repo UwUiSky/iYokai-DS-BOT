@@ -119,7 +119,7 @@ async def test_messaggio_di_un_membro_di_clan_accredita_xp_di_gilda(cog_e_repo):
     clan_id = await _crea_clan_ufficializzato(clan_repo, owner_id=1)
     messaggio = _FakeMessage(_FakeMember(1), _FakeGuild(100), _FakeChannel())
 
-    with patch("cogs.leveling._guadagno_xp.random.random", return_value=0.9):
+    with patch("cogs.leveling._guadagno_xp.RNG.random", return_value=0.9):
         await cog.on_message(messaggio)
 
     assert (await clan_repo.get_clan(clan_id)).total_xp == TEXT_TICK_XP
@@ -131,7 +131,7 @@ async def test_secondo_messaggio_entro_il_cooldown_non_accredita_di_nuovo(cog_e_
     clan_id = await _crea_clan_ufficializzato(clan_repo, owner_id=1)
     messaggio = _FakeMessage(_FakeMember(1), _FakeGuild(100), _FakeChannel())
 
-    with patch("cogs.leveling._guadagno_xp.random.random", return_value=0.9):
+    with patch("cogs.leveling._guadagno_xp.RNG.random", return_value=0.9):
         await cog.on_message(messaggio)
         await cog.on_message(messaggio)
 
@@ -143,7 +143,7 @@ async def test_messaggio_di_chi_non_e_in_nessun_clan_non_tocca_nessuna_gilda(cog
     cog, clan_repo, database = cog_e_repo
     messaggio = _FakeMessage(_FakeMember(42), _FakeGuild(100), _FakeChannel())
 
-    with patch("cogs.leveling._guadagno_xp.random.random", return_value=0.9):
+    with patch("cogs.leveling._guadagno_xp.RNG.random", return_value=0.9):
         await cog.on_message(messaggio)  # non deve sollevare
 
 
@@ -157,7 +157,7 @@ async def test_messaggio_di_membro_di_clan_non_ufficializzato_non_accredita(cog_
     # NON ufficializzato - ancora in deficit di prova.
     messaggio = _FakeMessage(_FakeMember(1), _FakeGuild(100), _FakeChannel())
 
-    with patch("cogs.leveling._guadagno_xp.random.random", return_value=0.9):
+    with patch("cogs.leveling._guadagno_xp.RNG.random", return_value=0.9):
         await cog.on_message(messaggio)
 
     assert (await clan_repo.get_clan(clan_id)).total_xp == 0
