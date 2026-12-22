@@ -128,7 +128,7 @@ async def cog_con_registry_vero():
 def _interazione(user_id: int = ADMIN_ID):
     from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member
 
-    return fake_interaction(guild=fake_guild(guild_id=GUILD), user=fake_member(user_id=user_id))
+    return fake_interaction(guild=fake_guild(guild_id=GUILD, owner_id=ADMIN_ID), user=fake_member(user_id=user_id))
 
 
 async def _configura_tutto() -> dict:

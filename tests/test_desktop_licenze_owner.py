@@ -14,6 +14,17 @@ from core import desktop_licenze as dl
 from core.repositories.desktop_repo import DesktopRepository
 
 
+@pytest.fixture(autouse=True)
+def _totp_concesso(monkeypatch):
+    """Il codice TOTP ha i suoi test (test_secondo_fattore, test_owner_comandi_totp): qui si prova il resto."""
+    from core import owner_totp
+
+    async def _si(*_, **_altro):
+        return True
+
+    monkeypatch.setattr(owner_totp, "richiedi", _si)
+
+
 @pytest.fixture
 def repo(clean_db, monkeypatch):
     r = DesktopRepository(pool_provider=lambda: clean_db)

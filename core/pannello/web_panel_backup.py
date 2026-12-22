@@ -2,8 +2,8 @@
 core/pannello/web_panel_backup.py
 =================================
 Pagina dei backup nel pannello web (BKP-041): elenco delle copie, scheda di una copia (solo i conteggi, mai i dati)
-ed eliminazione con pagina di conferma. Stessi permessi dei comandi (BKP-018, azione «crea», come `lista` ed
-`elimina`): il proprietario del server, oppure un admin se il livello del server lo consente. Nessun caricamento
+ed eliminazione con pagina di conferma. Stessi permessi dei comandi: l'elenco è per chi può creare (BKP-018), eliminare
+è solo del proprietario o di un extra owner (la copia va nel cestino per 7 giorni). Nessun caricamento
 di un backup dal web: caricare cambia il server e resta al comando, con il consenso di chi lo lancia.
 Si registra con una riga da `core/pannello/web_panel_server.py`; sessione, CSRF e limiti sono quelli del pannello.
 Funzioni coperte: SPEC §24.9 (BKP-041, issue #121)
@@ -18,6 +18,7 @@ import discord
 from aiohttp import web
 
 from core import backup_struttura_logic as struttura, panel_bridge
+from core.config_schema import avvisa_copie_eliminate, puo_togliere_protezioni
 from core.backup_permessi_logic import AZIONE_CREA, LIVELLO_PREDEFINITO, SETTING_LIVELLO, puo
 from core.database import db
 from core.repositories.backup_struttura_repo import backup_struttura_repo
@@ -87,8 +88,15 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
             conteggi=struttura.riassunto(dati),
         )
 
-    async def conferma(request: web.Request) -> web.StreamResponse:
+    async def ammesso_a_eliminare(request: web.Request):
+        """B9: eliminare è solo del proprietario o di un extra owner, come `/admin-backup elimina`."""
         guild, rifiuto = await ammesso(request)
+        if rifiuto is None and not await puo_togliere_protezioni(guild, request[chiave_utente]):
+            return None, errore(request, 403, *RIFIUTO)
+        return guild, rifiuto
+
+    async def conferma(request: web.Request) -> web.StreamResponse:
+        guild, rifiuto = await ammesso_a_eliminare(request)
         if rifiuto is not None:
             return rifiuto
         copia = id_copia(request)
@@ -98,7 +106,7 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
         return pagina(request, "backup_elimina.html", guild=guild, copia=copia, nome=trovata[0], creato_il=trovata[1])
 
     async def elimina(request: web.Request) -> web.StreamResponse:
-        guild, rifiuto = await ammesso(request)
+        guild, rifiuto = await ammesso_a_eliminare(request)
         if rifiuto is not None:
             return rifiuto
         form, rifiuto = await scrittura(request)
@@ -107,6 +115,7 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
         copia = id_copia(request)
         if not copia or not await backup_struttura_repo.elimina_struttura(guild.id, copia):
             return non_trovata(request)
+        await avvisa_copie_eliminate(guild, 1, request[chiave_utente])
         try:  # come il comando: se il registro non risponde, l'eliminazione resta fatta
             await backup_struttura_repo.registra(guild.id, request[chiave_utente], "elimina", f"#{copia} (dal web)")
         except Exception:  # noqa: BLE001

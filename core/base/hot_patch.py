@@ -291,6 +291,11 @@ async def _applica(
         await registro.registra(applicato_da, sorgente, commit, elenco, "rifiutato", False, str(exc))
         return EsitoPatch("rifiutato", elenco, nota=str(exc))
 
+    if any((radice / c).is_dir() and not os.access(radice / c, os.W_OK) for c in ("cogs", "core")):
+        nota = "Il codice è in sola lettura (servizio di sistema): aggiorna con git pull e sudo scripts/installa.sh."
+        await registro.registra(applicato_da, sorgente, commit, elenco, "rifiutato", False, nota)
+        return EsitoPatch("rifiutato", elenco, nota=nota)
+
     cartella = cartella_copie or radice / "data" / "hot_patch" / datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     copie = scrivi_con_copia(pacchetto, radice, cartella)
     tutti = sorted(

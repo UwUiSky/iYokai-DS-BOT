@@ -12,6 +12,17 @@ from discord.ext import commands
 
 from core.command_groups import GRUPPI
 
+
+@pytest.fixture(autouse=True)
+def _totp_concesso(monkeypatch):
+    """Il codice TOTP ha i suoi test (test_secondo_fattore, test_owner_comandi_totp): qui si prova il resto."""
+    from core import owner_totp
+
+    async def _si(*_, **_altro):
+        return True
+
+    monkeypatch.setattr(owner_totp, "richiedi", _si)
+
 pytestmark = pytest.mark.asyncio
 
 

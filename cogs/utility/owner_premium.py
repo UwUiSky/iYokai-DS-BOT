@@ -26,7 +26,7 @@ from discord.ext import commands
 
 from cogs.utility._owner_pagine import invia_a_pagine
 from core.allegati_cancello import leggi_allegato
-from core import bot_info, hot_patch, secondo_fattore
+from core import bot_info, hot_patch
 from core import chiave_soccorso as chiave_soccorso_logic
 from core.blacklist_exit import esci_dettaglio
 from core.command_groups import CogConGruppi, comando_di_gruppo
@@ -45,6 +45,8 @@ from core.repositories.eval_shell_log_repo import eval_shell_log_repo
 from core.repositories.hot_patch_log_repo import hot_patch_log_repo
 from core.repositories.module_subscription_repo import module_subscription_repo
 from core.ui_base import BaseView
+from core import owner_totp
+from core.owner_totp import CodiceTotp
 
 # SPEC.md §3.1: "pagamento mensile|annuale per modulo" — durata in
 # giorni per ciascuna scelta. Nessun gateway di pagamento reale
@@ -117,18 +119,8 @@ async def _reply_if_eval_disabled(interaction: discord.Interaction) -> bool:
 
 
 async def _richiedi_secondo_fattore(interaction: discord.Interaction, codice: str | None) -> bool:
-    """
-    Blocco A, voce 12: i comandi che eseguono codice sulla macchina vogliono anche un codice TOTP (core/base/secondo_fattore.py).
-    True se il codice è giusto; altrimenti risponde (senza dire se il segreto manca o il codice è sbagliato oltre al
-    necessario) e False: il chiamante si ferma. Senza `OWNER_TOTP_SECRET` il comando si rifiuta: solo da console.
-    """
-    if not config.OWNER_TOTP_SECRET:
-        await interaction.response.send_message(await testo_per(interaction, "owner_2fa_non_configurato"), ephemeral=True)
-        return False
-    if not secondo_fattore.verifica_codice(config.OWNER_TOTP_SECRET, codice):
-        await interaction.response.send_message(await testo_per(interaction, "owner_2fa_sbagliato"), ephemeral=True)
-        return False
-    return True
+    """Il codice TOTP dei comandi dell'owner (core/comandi/owner_totp.py): False = ha già risposto, ci si ferma."""
+    return await owner_totp.richiedi(interaction, codice)
 
 
 # LIM-22: una tendina tiene 25 voci. Il pannello mostra 25 moduli per pagina.
@@ -260,6 +252,38 @@ class _PremiumPanelView(BaseView):
     @discord.ui.button(label="Avanti", style=discord.ButtonStyle.secondary, row=1)
     async def avanti(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
         await self._vai(interaction, self.pagina + 1)
+
+
+class _AnnuncioConfirmView(BaseView):
+    """L'annuncio a tutti i server parte solo dopo aver visto l'anteprima."""
+
+    def __init__(self, bot: commands.Bot, owner_id: int, embed: discord.Embed) -> None:
+        super().__init__(timeout=120)
+        self.bot = bot
+        self.owner_id = owner_id
+        self.embed = embed
+
+    @discord.ui.button(label="Invia a tutti", style=discord.ButtonStyle.danger)
+    async def invia(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
+        if interaction.user.id != self.owner_id:
+            return
+        self.stop()  # un solo invio
+        await interaction.response.edit_message(content="Invio in corso…", view=None)
+        raggiunti = 0
+        for guild in list(self.bot.guilds):
+            # La stessa catena di ripiego del messaggio di benvenuto (SPEC.md §17.7).
+            raggiunti += bool(await self.bot._send_embed_with_fallback(guild, self.embed, contesto="annuncio globale"))
+        await interaction.followup.send(
+            f"Annuncio inviato a {raggiunti} server ({len(self.bot.guilds) - raggiunti} non raggiunti).",
+            ephemeral=True,
+        )
+
+    @discord.ui.button(label="Annulla", style=discord.ButtonStyle.secondary)
+    async def annulla(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
+        if interaction.user.id != self.owner_id:
+            return
+        self.stop()
+        await interaction.response.edit_message(content="Annuncio annullato.", embed=None, view=None)
 
 
 class _EvalConfirmView(BaseView):
@@ -400,7 +424,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         chiave="Limite o sconto",
         valore="Numero (vuoto = toglie)",
         utente="Persona",
-        server="ID del server",
+        server="ID del server", codice="Codice TOTP"
     )
     @app_commands.autocomplete(azione=_scelte_azione, livello=_scelte_livello, periodo=_scelte_periodo)
     async def piano(
@@ -412,10 +436,12 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         chiave: app_commands.Range[str, 1, 40] | None = None,
         valore: app_commands.Range[int, 0, 100_000_000] | None = None,
         utente: discord.User | None = None,
-        server: app_commands.Range[str, 1, 25] | None = None,
+        server: app_commands.Range[str, 1, 25] | None = None, codice: CodiceTotp | None = None,
     ) -> None:
         if not _is_owner(interaction):
             await interaction.response.send_message("Solo il proprietario del bot.", ephemeral=True)
+            return
+        if not await _richiedi_secondo_fattore(interaction, codice):
             return
         if server is not None and not server.isdigit():
             await interaction.response.send_message("ID server non valido.", ephemeral=True)
@@ -457,14 +483,16 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     )
     @app_commands.describe(
         module_name="Nome del modulo",
-        active="Sì: premium; no: gratis",
+        active="Sì: premium; no: gratis", codice="Codice TOTP"
     )
     async def premium_toggle(
         self,
         interaction: discord.Interaction,
         module_name: app_commands.Range[str, 1, 100],
-        active: bool,
+        active: bool, codice: CodiceTotp | None = None,
     ) -> None:
+        if not await _richiedi_secondo_fattore(interaction, codice):
+            return
         module = registry.get(module_name)
         if module is None:
             await interaction.response.send_message(
@@ -498,14 +526,16 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     )
     @app_commands.describe(
         guild_id="ID del server da aggiungere",
-        reason="Motivo (facoltativo)",
+        reason="Motivo (facoltativo)", codice="Codice TOTP"
     )
     async def whitelist_add(
         self,
         interaction: discord.Interaction,
         guild_id: app_commands.Range[str, 1, 25],
-        reason: app_commands.Range[str, 1, 512] | None = None,
+        reason: app_commands.Range[str, 1, 512] | None = None, codice: CodiceTotp | None = None,
     ) -> None:
+        if not await _richiedi_secondo_fattore(interaction, codice):
+            return
         try:
             gid = int(guild_id)
         except ValueError:
@@ -526,10 +556,12 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         descrizione="Toglie dalla whitelist",
         sottogruppo=("premium", "Moduli e abbonamenti premium"),
     )
-    @app_commands.describe(guild_id="ID del server da rimuovere")
+    @app_commands.describe(guild_id="ID del server da rimuovere", codice="Codice TOTP")
     async def whitelist_remove(
-        self, interaction: discord.Interaction, guild_id: app_commands.Range[str, 1, 25]
+        self, interaction: discord.Interaction, guild_id: app_commands.Range[str, 1, 25], codice: CodiceTotp | None = None
     ) -> None:
+        if not await _richiedi_secondo_fattore(interaction, codice):
+            return
         try:
             gid = int(guild_id)
         except ValueError:
@@ -583,7 +615,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         duration="Mensile, annuale o permanente",
         guild_id="ID server; vuoto: crea un codice",
         utente="Persona a cui dare posti premium",
-        posti="Posti (1-10); 0 li toglie tutti",
+        posti="Posti (1-10); 0 li toglie tutti", codice="Codice TOTP"
     )
     @app_commands.choices(
         duration=[
@@ -599,8 +631,10 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         duration: app_commands.Choice[str],
         guild_id: app_commands.Range[str, 1, 25] | None = None,
         utente: discord.User | None = None,
-        posti: app_commands.Range[int, 0, MAX_POSTI] | None = None,
+        posti: app_commands.Range[int, 0, MAX_POSTI] | None = None, codice: CodiceTotp | None = None,
     ) -> None:
+        if not await _richiedi_secondo_fattore(interaction, codice):
+            return
         if utente is not None or posti is not None:  # CFG-034: posti legati a una persona
             if not _is_owner(interaction):
                 await interaction.response.send_message("Solo il proprietario del bot.", ephemeral=True)
@@ -672,11 +706,13 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     )
     @app_commands.describe(
         guild_id="ID del server",
-        module_name="Nome tecnico del modulo",
+        module_name="Nome tecnico del modulo", codice="Codice TOTP"
     )
     async def premium_revoke(
-        self, interaction: discord.Interaction, guild_id: app_commands.Range[str, 1, 25], module_name: app_commands.Range[str, 1, 100]
+        self, interaction: discord.Interaction, guild_id: app_commands.Range[str, 1, 25], module_name: app_commands.Range[str, 1, 100], codice: CodiceTotp | None = None
     ) -> None:
+        if not await _richiedi_secondo_fattore(interaction, codice):
+            return
         try:
             gid = int(guild_id)
         except ValueError:
@@ -928,7 +964,10 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         descrizione="Pannello dei moduli premium.",
         sottogruppo=("premium", "Moduli e abbonamenti premium"),
     )
-    async def premium_panel(self, interaction: discord.Interaction) -> None:
+    @app_commands.describe(codice="Codice TOTP")
+    async def premium_panel(self, interaction: discord.Interaction, codice: CodiceTotp | None = None) -> None:
+        if not await _richiedi_secondo_fattore(interaction, codice):
+            return
         moduli_premium_capable = [m for m in registry.all_modules() if m.premium_capable]
         if not moduli_premium_capable:
             await interaction.response.send_message(
@@ -948,13 +987,15 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         descrizione="Blocca un utente dal bot.",
         sottogruppo=("blacklist", "Blacklist globale"),
     )
-    @app_commands.describe(user_id="ID Discord dell'utente", reason="Motivo (facoltativo)")
+    @app_commands.describe(user_id="ID Discord dell'utente", reason="Motivo (facoltativo)", codice="Codice TOTP")
     async def blacklist_user_add(
         self,
         interaction: discord.Interaction,
         user_id: app_commands.Range[str, 1, 25],
-        reason: app_commands.Range[str, 1, 512] | None = None,
+        reason: app_commands.Range[str, 1, 512] | None = None, codice: CodiceTotp | None = None,
     ) -> None:
+        if not await _richiedi_secondo_fattore(interaction, codice):
+            return
         try:
             uid = int(user_id)
         except ValueError:
@@ -974,10 +1015,12 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         descrizione="Toglie un utente.",
         sottogruppo=("blacklist", "Blacklist globale"),
     )
-    @app_commands.describe(user_id="ID Discord dell'utente")
+    @app_commands.describe(user_id="ID Discord dell'utente", codice="Codice TOTP")
     async def blacklist_user_remove(
-        self, interaction: discord.Interaction, user_id: app_commands.Range[str, 1, 25]
+        self, interaction: discord.Interaction, user_id: app_commands.Range[str, 1, 25], codice: CodiceTotp | None = None
     ) -> None:
+        if not await _richiedi_secondo_fattore(interaction, codice):
+            return
         try:
             uid = int(user_id)
         except ValueError:
@@ -1019,13 +1062,15 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         descrizione="Blocca un server (il bot esce).",
         sottogruppo=("blacklist", "Blacklist globale"),
     )
-    @app_commands.describe(guild_id="ID del server", reason="Motivo (facoltativo)")
+    @app_commands.describe(guild_id="ID del server", reason="Motivo (facoltativo)", codice="Codice TOTP")
     async def blacklist_guild_add(
         self,
         interaction: discord.Interaction,
         guild_id: app_commands.Range[str, 1, 25],
-        reason: app_commands.Range[str, 1, 512] | None = None,
+        reason: app_commands.Range[str, 1, 512] | None = None, codice: CodiceTotp | None = None,
     ) -> None:
+        if not await _richiedi_secondo_fattore(interaction, codice):
+            return
         try:
             gid = int(guild_id)
         except ValueError:
@@ -1057,10 +1102,12 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         descrizione="Toglie un server.",
         sottogruppo=("blacklist", "Blacklist globale"),
     )
-    @app_commands.describe(guild_id="ID del server")
+    @app_commands.describe(guild_id="ID del server", codice="Codice TOTP")
     async def blacklist_guild_remove(
-        self, interaction: discord.Interaction, guild_id: app_commands.Range[str, 1, 25]
+        self, interaction: discord.Interaction, guild_id: app_commands.Range[str, 1, 25], codice: CodiceTotp | None = None
     ) -> None:
+        if not await _richiedi_secondo_fattore(interaction, codice):
+            return
         try:
             gid = int(guild_id)
         except ValueError:
@@ -1105,8 +1152,10 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         descrizione="Il bot lascia un server.",
         sottogruppo=("system", "Codice, annunci, statistiche"),
     )
-    @app_commands.describe(guild_id="ID del server da cui uscire")
-    async def leave_guild(self, interaction: discord.Interaction, guild_id: app_commands.Range[str, 1, 25]) -> None:
+    @app_commands.describe(guild_id="ID del server da cui uscire", codice="Codice TOTP")
+    async def leave_guild(self, interaction: discord.Interaction, guild_id: app_commands.Range[str, 1, 25], codice: CodiceTotp | None = None) -> None:
+        if not await _richiedi_secondo_fattore(interaction, codice):
+            return
         try:
             gid = int(guild_id)
         except ValueError:
@@ -1133,36 +1182,20 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         descrizione="Annuncio a tutti i server.",
         sottogruppo=("system", "Codice, annunci, statistiche"),
     )
-    @app_commands.describe(message="Il testo dell'annuncio")
+    @app_commands.describe(message="Il testo dell'annuncio", codice="Codice TOTP")
     async def announce(
-        self, interaction: discord.Interaction, message: app_commands.Range[str, 1, 4000]
+        self, interaction: discord.Interaction, message: app_commands.Range[str, 1, 4000], codice: CodiceTotp | None = None
     ) -> None:
-        await interaction.response.defer(ephemeral=True)
-
+        if not await _richiedi_secondo_fattore(interaction, codice):
+            return
         embed = discord.Embed(
             title="📢 Annuncio da iYokai",
             description=message,
             color=discord.Color.gold(),
         )
-
-        raggiunti = 0
-        falliti = 0
-        for guild in self.bot.guilds:
-            # Riusa la stessa catena di fallback del messaggio di
-            # benvenuto (system_channel → primo canale scrivibile →
-            # DM al proprietario) — SPEC.md §17.7, appena estratta in
-            # un metodo generico su iYokaiBot proprio per questo.
-            riuscito = await self.bot._send_embed_with_fallback(
-                guild, embed, contesto="annuncio globale"
-            )
-            if riuscito:
-                raggiunti += 1
-            else:
-                falliti += 1
-
-        await interaction.followup.send(
-            f"Annuncio inviato a {raggiunti} server ({falliti} non raggiunti).",
-            ephemeral=True,
+        await interaction.response.send_message(
+            f"Anteprima: andrà a {len(self.bot.guilds)} server. Controlla testo e link, poi conferma.",
+            embed=embed, view=_AnnuncioConfirmView(self.bot, interaction.user.id, embed), ephemeral=True,
         )
 
     @comando_di_gruppo(
@@ -1257,8 +1290,10 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         descrizione="Scarica un'estensione.",
         sottogruppo=("cog", "Carica, scarica, ricarica estensioni"),
     )
-    @app_commands.describe(extension="Percorso completo del modulo")
-    async def owner_cog_unload(self, interaction: discord.Interaction, extension: app_commands.Range[str, 1, 100]) -> None:
+    @app_commands.describe(extension="Percorso completo del modulo", codice="Codice TOTP")
+    async def owner_cog_unload(self, interaction: discord.Interaction, extension: app_commands.Range[str, 1, 100], codice: CodiceTotp | None = None) -> None:
+        if not await _richiedi_secondo_fattore(interaction, codice):
+            return
         try:
             await self.bot.unload_extension(extension)
         except commands.ExtensionError as exc:
@@ -1305,6 +1340,8 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
             return
         if extension is None:
             await interaction.response.send_message("Indica il modulo da ricaricare.", ephemeral=True)
+            return
+        if not await _richiedi_secondo_fattore(interaction, codice):
             return
         try:
             await self.bot.reload_extension(extension)
@@ -1403,7 +1440,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     )
     @app_commands.describe(
         azione="Che cosa fare con la chiave",
-        sostituisci="Sì: sostituisce la chiave",
+        sostituisci="Sì: sostituisce la chiave", codice="Codice TOTP"
     )
     @app_commands.choices(azione=[
         app_commands.Choice(name="crea", value="crea"),
@@ -1411,9 +1448,11 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         app_commands.Choice(name="revoca", value="revoca"),
     ])
     async def chiave_soccorso(
-        self, interaction: discord.Interaction, azione: app_commands.Choice[str], sostituisci: bool = False
+        self, interaction: discord.Interaction, azione: app_commands.Choice[str], sostituisci: bool = False, codice: CodiceTotp | None = None
     ) -> None:
         """SIC-021. Solo l'owner (controllo del gruppo). Il codice esce una sola volta e solo in privato."""
+        if azione.value != "stato" and not await _richiedi_secondo_fattore(interaction, codice):
+            return
         if azione.value == "crea":
             try:
                 codice = await chiave_soccorso_logic.crea(sostituisci=sostituisci)

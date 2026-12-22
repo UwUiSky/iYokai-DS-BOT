@@ -16,25 +16,32 @@ import hashlib
 import hmac
 import struct
 import time
+from dataclasses import dataclass
+
 from core.confronto_sicuro import uguali
+from core.database import db
 
 PASSO_SECONDI = 30
 CIFRE = 6
 FINESTRA_PASSI = 1  # si accetta anche il passo prima e quello dopo (orologi leggermente diversi)
 
-_ultimo_passo_usato = 0  # un passo già accettato non vale una seconda volta
-
 # Tentativi sbagliati: dopo MAX_ERRORI di fila ogni codice si rifiuta (anche quello giusto) per BLOCCO_SECONDI.
 # Così chi avesse preso l'account Discord dell'owner non può provare tutti i codici a ripetizione.
 MAX_ERRORI = 5
 BLOCCO_SECONDI = 15 * 60
-_errori_di_fila = 0
-_bloccato_fino = 0.0
 
 
-def bloccato(adesso: float | None = None) -> bool:
-    """True se troppi codici sbagliati di fila hanno bloccato il secondo fattore per un po'."""
-    return (adesso if adesso is not None else time.time()) < _bloccato_fino
+@dataclass
+class Stato:
+    ultimo_passo: int = 0  # un passo già accettato non vale una seconda volta
+    errori: int = 0
+    bloccato_fino: float = 0.0
+
+
+@dataclass(frozen=True)
+class Esito:
+    ok: bool
+    appena_bloccato: bool = False  # questo errore ha fatto scattare il blocco: va avvisato l'owner
 
 
 def _chiave(segreto_base32: str) -> bytes | None:
@@ -58,30 +65,44 @@ def codice_al_passo(segreto_base32: str, passo: int) -> str | None:
     return str(numero).zfill(CIFRE)
 
 
-def verifica_codice(segreto_base32: str, codice: str | None, *, adesso: float | None = None) -> bool:
+def valuta(segreto_base32: str, codice: str | None, momento: float, stato: Stato) -> Esito:
     """
-    True se il codice è giusto per questo momento (o il passo accanto) e non è già stato usato. Un codice giusto
-    si consuma: il passo (e i precedenti) non valgono più. Segreto assente o storto, codice non di 6 cifre = False.
+    Giudica il codice e aggiorna `stato`. Giusto = di questo momento (o del passo accanto) e non già usato: il passo
+    (e i precedenti) si consuma. Segreto assente o storto e codice non di 6 cifre si rifiutano senza contare.
     """
-    global _ultimo_passo_usato, _errori_di_fila, _bloccato_fino
-    momento = adesso if adesso is not None else time.time()
-    if bloccato(momento):
-        return False
     testo = (codice or "").strip()
+    if momento < stato.bloccato_fino:
+        return Esito(False)
     if not (testo.isascii() and testo.isdigit() and len(testo) == CIFRE) or _chiave(segreto_base32) is None:
-        return False
+        return Esito(False)
     centro = int(momento // PASSO_SECONDI)
     trovato = None
     for passo in range(centro - FINESTRA_PASSI, centro + FINESTRA_PASSI + 1):  # tutti i passi: tempo di calcolo costante
         atteso = codice_al_passo(segreto_base32, passo)
-        if atteso is not None and uguali(atteso, testo) and passo > _ultimo_passo_usato:
+        if atteso is not None and uguali(atteso, testo) and passo > stato.ultimo_passo:
             trovato = passo
     if trovato is None:
-        _errori_di_fila += 1
-        if _errori_di_fila >= MAX_ERRORI:
-            _errori_di_fila = 0
-            _bloccato_fino = momento + BLOCCO_SECONDI
-        return False
-    _errori_di_fila = 0
-    _ultimo_passo_usato = trovato
-    return True
+        stato.errori += 1
+        if stato.errori < MAX_ERRORI:
+            return Esito(False)
+        stato.errori, stato.bloccato_fino = 0, momento + BLOCCO_SECONDI
+        return Esito(False, appena_bloccato=True)
+    stato.errori, stato.ultimo_passo = 0, trovato
+    return Esito(True)
+
+
+async def verifica(segreto_base32: str, codice: str | None, *, adesso: float | None = None) -> Esito:
+    """`valuta` sullo stato salvato, con la riga bloccata: due prove insieme non possono usare lo stesso codice."""
+    momento = adesso if adesso is not None else time.time()
+    async with db.pool.acquire() as conn, conn.transaction():
+        await conn.execute("INSERT INTO secondo_fattore_stato (id) VALUES (1) ON CONFLICT (id) DO NOTHING")
+        riga = await conn.fetchrow(
+            "SELECT ultimo_passo, errori, bloccato_fino FROM secondo_fattore_stato WHERE id = 1 FOR UPDATE"
+        )
+        stato = Stato(**dict(riga))
+        esito = valuta(segreto_base32, codice, momento, stato)
+        await conn.execute(
+            "UPDATE secondo_fattore_stato SET ultimo_passo = $1, errori = $2, bloccato_fino = $3 WHERE id = 1",
+            stato.ultimo_passo, stato.errori, stato.bloccato_fino,
+        )
+    return esito

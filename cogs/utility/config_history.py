@@ -32,7 +32,13 @@ from core.command_access import (
     ruolo_valido_per_server,
 )
 from core.database import db
-from core.config_schema import imposta_lingua_server
+from core.config_schema import (
+    CHIAVI_SOLO_PROPRIETARIO,  # noqa: F401 - riesportata: lo schema della configurazione si legge da qui
+    avvisa_protezioni_spente,
+    imposta_lingua_server,
+    proteggi_configurazione,
+    proteggi_rollback,
+)
 from core.config_trasloco import (
     ServerNonPronto, errore_riferimenti, raccogli_riferimenti, rimappa_impostazioni,
 )
@@ -47,11 +53,11 @@ from core.config_history_logic import (
 from core.i18n import lingua_interazione, lingue_disponibili, t as tr, testo_per
 from core.invio_file import FileTroppoGrande, invia_file_su_interazione
 from core.modules_updated_logic import emetti_modules_updated, stato_moduli
-from core.backup_permessi_logic import LIVELLI as LIVELLI_BACKUP, SETTING_LIVELLO as SETTING_LIVELLO_BACKUP
+from core.backup_permessi_logic import LIVELLI as LIVELLI_BACKUP
 from core.premium import registry
 from core.music_paese_logic import paese_valido
 from core.music_sources import FONTI_DI_RICERCA
-from core.moderation_opzioni import AZIONI_CON_DM, MAX_TIMEOUT, MIN_TIMEOUT, SETTING_RUOLI_IMMUNI
+from core.moderation_opzioni import AZIONI_CON_DM, MAX_TIMEOUT, MIN_TIMEOUT
 from core.spam_trap_logic import PUNIZIONI as PUNIZIONI_TRAPPOLA
 from core.restore_batch_logic import MODE_CLASSIC_INVITE, MODE_ON_DEMAND_OAUTH, MODE_VERIFY_OAUTH
 from core.ui_base import BaseView
@@ -426,19 +432,11 @@ async def errore_cambio_ruolo_admin(guild: discord.Guild, autore, settings: dict
     return None
 
 
-# Chiavi che decidono chi può fare cosa: le cambia solo il proprietario del server,
-# altrimenti un admin potrebbe alzarsi i permessi con un import o un rollback.
-CHIAVI_SOLO_PROPRIETARIO = (SETTING_LIVELLO_BACKUP, SETTING_RUOLI_IMMUNI, "automod_parole_base")
-
-
-async def errore_chiavi_solo_proprietario(guild: discord.Guild, autore, settings: dict, lingua: str = "it") -> str | None:
-    """Rifiuta il cambio di una chiave riservata al proprietario se chi lo chiede non lo è."""
-    if getattr(autore, "id", None) == guild.owner_id:
-        return None
-    for chiave in CHIAVI_SOLO_PROPRIETARIO:
-        if chiave in settings and settings[chiave] != await db.get_guild_setting(guild.id, chiave):
-            return tr("cfg_err_proprietario", lingua, chiave=chiave)
-    return None
+async def testo_rimasti(lingua: str, rimasti: list[str]) -> str:
+    """Cosa è rimasto com'era perché lo cambia solo il proprietario o un extra owner (vuoto se niente)."""
+    if not rimasti:
+        return ""
+    return tr("cfg_rimasto_protetto", lingua, elenco=_elenco_nomi(rimasti, lingua))
 
 
 def errore_schema_import(dati, lingua: str = "it") -> str | None:
@@ -594,8 +592,13 @@ class RollbackConfirmView(BaseView):
         return (
             errore_ruoli_del_bot(guild, da_ripristinare, lingua)
             or await errore_cambio_ruolo_admin(guild, autore, da_ripristinare, lingua)
-            or await errore_chiavi_solo_proprietario(guild, autore, da_ripristinare, lingua)
         )
+
+    async def _protetto(self, interaction: discord.Interaction) -> tuple[dict | None, list[str]]:
+        entry = await db.get_config_history_entry(self.entry_id)
+        if entry is None or interaction.guild is None:
+            return None, []
+        return await proteggi_rollback(interaction.guild, interaction.user.id, entry)
 
     @discord.ui.button(style=discord.ButtonStyle.danger)
     async def confirm(
@@ -607,7 +610,11 @@ class RollbackConfirmView(BaseView):
             )
             return
 
-        errore = await self._errore_ruoli_da_ripristinare(interaction.guild, interaction.user, await lingua_interazione(interaction))
+        lingua = await lingua_interazione(interaction)
+        errore = await self._errore_ruoli_da_ripristinare(interaction.guild, interaction.user, lingua)
+        sostituto, rimasti = await self._protetto(interaction)
+        if errore is None and rimasti and sostituto is None:
+            errore = await testo_rimasti(lingua, rimasti)
         if errore is not None:
             for child in self.children:
                 child.disabled = True
@@ -620,20 +627,20 @@ class RollbackConfirmView(BaseView):
         guild_id = interaction.guild.id if interaction.guild else None
         prima = await stato_moduli(db, guild_id) if guild_id else {}
         riuscito = await db.rollback_config_change(
-            self.entry_id, rolled_back_by=interaction.user.id
+            self.entry_id, rolled_back_by=interaction.user.id, configurazione=sostituto
         )
         if riuscito and guild_id:
-            emetti_modules_updated(
-                interaction.client, guild_id, prima, await stato_moduli(db, guild_id),
-                interaction.user.id,
-            )
+            dopo = await stato_moduli(db, guild_id)
+            emetti_modules_updated(interaction.client, guild_id, prima, dopo, interaction.user.id)
+            await avvisa_protezioni_spente(interaction.guild, prima, dopo, interaction.user.id)
         for child in self.children:
             child.disabled = True
         self.stop()
 
         if riuscito:
+            nota = await testo_rimasti(lingua, rimasti)
             await interaction.response.edit_message(
-                content=await testo_per(interaction, "cfg_rollback_fatto"), view=self
+                content="\n".join(filter(None, [await testo_per(interaction, "cfg_rollback_fatto"), nota])), view=self
             )
         else:
             await interaction.response.edit_message(
@@ -681,16 +688,19 @@ class ResetConfirmView(BaseView):
             return
 
         prima = await stato_moduli(db, self.guild_id)
-        await db.reset_guild_config(self.guild_id, changed_by=interaction.user.id)
-        emetti_modules_updated(
-            interaction.client, self.guild_id, prima, await stato_moduli(db, self.guild_id),
-            interaction.user.id,
+        moduli, settings, rimasti = await proteggi_configurazione(
+            interaction.guild, interaction.user.id, await db.get_full_config(self.guild_id), {}, {}
         )
+        await db.reset_guild_config(self.guild_id, changed_by=interaction.user.id, modules=moduli, settings=settings)
+        dopo = await stato_moduli(db, self.guild_id)
+        emetti_modules_updated(interaction.client, self.guild_id, prima, dopo, interaction.user.id)
+        await avvisa_protezioni_spente(interaction.guild, prima, dopo, interaction.user.id)
         for child in self.children:
             child.disabled = True
         self.stop()
+        nota = await testo_rimasti(await lingua_interazione(interaction), rimasti)
         await interaction.response.edit_message(
-            content=await testo_per(interaction, "cfg_reset_fatto"),
+            content="\n".join(filter(None, [await testo_per(interaction, "cfg_reset_fatto"), nota])),
             view=self,
         )
 
@@ -985,12 +995,13 @@ class ConfigHistoryCog(CogConGruppi, commands.Cog):
         if errore is not None:
             await interaction.response.send_message(f"❌ {errore}", ephemeral=True)
             return
-        dati["settings"] = rimappa.settings
+        dati["modules"], dati["settings"], rimasti = await proteggi_configurazione(
+            guild, interaction.user.id, await db.get_full_config(guild.id), dati["modules"], rimappa.settings
+        )
 
         errore = (
             errore_ruoli_del_bot(guild, dati["settings"], lingua_imp)
             or await errore_cambio_ruolo_admin(guild, interaction.user, dati["settings"], lingua_imp)
-            or await errore_chiavi_solo_proprietario(guild, interaction.user, dati["settings"], lingua_imp)
         )
         if errore is not None:
             await interaction.response.send_message(f"❌ {errore}", ephemeral=True)
@@ -1004,10 +1015,9 @@ class ConfigHistoryCog(CogConGruppi, commands.Cog):
             language=dati["language"],
             changed_by=interaction.user.id,
         )
-        emetti_modules_updated(
-            interaction.client, guild.id, prima, await stato_moduli(db, guild.id),
-            interaction.user.id,
-        )
+        dopo = await stato_moduli(db, guild.id)
+        emetti_modules_updated(interaction.client, guild.id, prima, dopo, interaction.user.id)
+        await avvisa_protezioni_spente(guild, prima, dopo, interaction.user.id)
         await interaction.response.send_message(
             await testo_per(
                 interaction, "cfg_import_fatto",
@@ -1017,7 +1027,8 @@ class ConfigHistoryCog(CogConGruppi, commands.Cog):
                 await testo_per(interaction, "cfg_import_rimappa", rimappati=rimappa.rimappati, tolti=rimappa.tolti)
                 if rimappa.rimappati or rimappa.tolti
                 else ""
-            ),
+            )
+            + ("\n" + await testo_rimasti(lingua_imp, rimasti) if rimasti else ""),
             ephemeral=True,
         )
 

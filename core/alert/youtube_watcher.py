@@ -94,8 +94,8 @@ class YoutubeWatcherService:
                         logger.warning("YouTube channels.list fallita con status %d.", risposta.status)
                         return None
                     payload = await risposta.json()
-            except (aiohttp.ClientError, TimeoutError) as exc:
-                logger.warning("Impossibile contattare la YouTube Data API per gli iscritti: %s", exc)
+            except (aiohttp.ClientError, TimeoutError, ValueError) as exc:
+                logger.warning("Impossibile contattare la YouTube Data API per gli iscritti: %s", type(exc).__name__)
                 return None
             trovati = {}
             for voce in payload.get("items", []):
@@ -139,11 +139,8 @@ class YoutubeWatcherService:
         try:
             async with sessione.get(
                 self._videos_url,
-                params={
-                    "key": config.YOUTUBE_API_KEY,
-                    "id": ",".join(video_ids),
-                    "part": parti,
-                },
+                params={"id": ",".join(video_ids), "part": parti},
+                headers={"x-goog-api-key": config.YOUTUBE_API_KEY},  # mai nell'URL: finirebbe nei log
                 timeout=aiohttp.ClientTimeout(total=REQUEST_TIMEOUT_SECONDS),
             ) as risposta:
                 if risposta.status != 200:
@@ -154,10 +151,10 @@ class YoutubeWatcherService:
                     )
                     return None
                 return await risposta.json()
-        except (aiohttp.ClientError, TimeoutError) as exc:
+        except (aiohttp.ClientError, TimeoutError, ValueError) as exc:
             logger.warning(
                 "Impossibile contattare la YouTube Data API: %s — riprovo al prossimo tick (%ds).",
-                exc,
+                type(exc).__name__,  # il testo dell'eccezione può riportare l'indirizzo
                 TICK_SECONDS,
             )
             return None

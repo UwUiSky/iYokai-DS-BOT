@@ -24,6 +24,12 @@ Il modo più semplice: `sudo scripts/installa.sh` prepara tutto (pacchetti, Post
 - **Lavalink è facoltativo.** Senza Lavalink il bot parte lo stesso (moderazione, ticket e il resto funzionano); la musica si
   riattiva da sola appena Lavalink risponde. Lavalink con Docker: `deploy/lavalink/README.md`.
 
+- `ProtectSystem=strict` e `UMask=0077`: il bot scrive solo in `logs/`, `data/` e `/var/lib/iyokai`. Codice e `.venv`
+  sono di root. Se nel `.env` scegli cartelle di lavoro altrove, aggiungile con `systemctl edit iyokai-bot`
+  (`[Service]` e `ReadWritePaths=/percorso`).
+- **Aggiornare:** `sudo git pull` nella cartella del bot, poi `sudo scripts/installa.sh` e
+  `sudo systemctl restart iyokai-bot`. L'aggiornamento a caldo da Discord e `./avvia.sh` sono la strada di chi avvia a mano.
+
 ## `/salute`
 
 `http://127.0.0.1:8424/salute` (porta `SALUTE_PORT`, `0` la spegne; ascolta solo su `WEB_BIND_HOST`). Risponde:

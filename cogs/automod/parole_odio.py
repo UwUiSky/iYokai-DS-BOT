@@ -44,6 +44,8 @@ from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
 from core.repositories.automod_advanced_repo import automod_advanced_repo
 from core.motivi_salvati import motivo_registro
+from core import owner_totp
+from core.owner_totp import CodiceTotp
 
 NOME_SOSTITUTIVO = "Nome rimosso"
 MAX_PROVA = 400
@@ -372,17 +374,19 @@ class ParoleOdioCog(CogConGruppi, commands.Cog):
         nome="parole-odio",
         descrizione="Libreria delle parole.",
     )
-    @app_commands.describe(azione="Cosa fare", testo="La variante", lingua="Lingua, es. it")
+    @app_commands.describe(azione="Cosa fare", testo="La variante", lingua="Lingua, es. it", codice="Codice TOTP")
     @app_commands.choices(azione=AZIONI_LIBRERIA)
     async def libreria(
         self,
         interaction: discord.Interaction,
         azione: app_commands.Choice[str],
         testo: app_commands.Range[str, 3, opzioni_parole.MAX_LUNGHEZZA_VOCE] | None = None,
-        lingua: app_commands.Range[str, 2, 8] | None = None,
+        lingua: app_commands.Range[str, 2, 8] | None = None, codice: CodiceTotp | None = None,
     ) -> None:
         if interaction.user.id != config.OWNER_ID:
             await interaction.response.send_message(await testo_per(interaction, "paroleodio_solo_il_proprietario_del_bot"), ephemeral=True)
+            return
+        if azione.value != "elenca" and not await owner_totp.richiedi(interaction, codice, leggero=True):
             return
         await interaction.response.send_message(await self._libreria(azione.value, testo, lingua), ephemeral=True)
 

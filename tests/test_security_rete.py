@@ -16,6 +16,17 @@ from core import rete_protezione as rete
 from core import rete_protezione_logic as lg
 from core.repositories.rete_repo import ReteRepository
 
+
+@pytest.fixture(autouse=True)
+def _totp_concesso(monkeypatch):
+    """Il codice TOTP ha i suoi test (test_secondo_fattore, test_owner_comandi_totp): qui si prova il resto."""
+    from core import owner_totp
+
+    async def _si(*_, **_altro):
+        return True
+
+    monkeypatch.setattr(owner_totp, "richiedi", _si)
+
 ORA = datetime(2026, 11, 22, 12, 0, tzinfo=timezone.utc)
 VECCHIO = ORA - timedelta(days=30)
 

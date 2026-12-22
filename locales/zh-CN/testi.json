@@ -377,7 +377,7 @@
   "app_desktop_troppi_dispositivi": "你已经连接了 {massimo} 台 {piattaforma} 设备:\n{elenco}\n要腾出位置,请移除一台:在 Discord 中用 {cmd:desktop dispositivi} 命令(从菜单中选择),或在已连接的 Desktop 程序的“设备”页面中移除。然后再试一次:短代码仍然有效。",
   "app_desktop_codice_non_valido": "代码无效、已过期或已被使用。请在程序中获取新代码(有效期 5 分钟)。",
   "app_desktop_codice_troppi_tentativi": "尝试次数过多。请等一分钟后再试。",
-  "app_desktop_collega_chiede": "有程序请求以 **{nome}** 的名义连接你的账号。\n只有在你自己刚刚在自己的电脑上打开了它时才确认。它能看到你的提醒和 iYokai 数据,但不能在服务器上执行操作(需另外开启)。你可以随时断开它。",
+  "app_desktop_collega_chiede": "⚠️ **绝不要使用别人给你的代码**：对方的程序将看到你的提醒和数据。\n有一个程序请求连接你的账号。它自称的名称（由它自己填写，未经验证）：“{nome}”。\n只有当它是你刚刚在自己的设备上亲自打开的，才点确认。它无法在服务器上执行操作（需另行开启）。你可以随时断开连接。",
   "app_desktop_collega_ok": "完成:**{nome}** 已连接。请回到程序。",
   "app_desktop_collega_annullato": "已取消:程序未连接。",
   "app_desktop_conferma": "确认",
@@ -10109,5 +10109,10 @@
   "leveling_gilda_pausa": "每 {v1} 小时只能创建一个公会。请稍后再试。",
   "leveling_gilda_nome_non_valido": "公会名称无效：去掉邀请链接、提及和不可见字符后什么都不剩。",
   "leveling_gilda_nome_staff": "公会名称或标签冒充管理员或机器人（如“discord”“iyokai”“staff”“mod”“admin”等词）。请换一个。",
-  "voicetemp_nome_non_ammesso": "此名称不可用：其中含有邀请链接、服务器禁用的词，或只有不可见字符。请换一个。"
+  "voicetemp_nome_non_ammesso": "此名称不可用：其中含有邀请链接、服务器禁用的词，或只有不可见字符。请换一个。",
+  "cfg_rimasto_protetto": "🔒 保持原样：{elenco}。只有服务器所有者或额外所有者可以更改。",
+  "owner_2fa_bloccato_dm": "⚠️ TOTP 验证码错误次数过多：受保护的命令已锁定 {minuti} 分钟。如果不是你本人操作，你的 Discord 账号可能已被盗：请修改密码并结束所有会话。",
+  "backup_elimina_solo_proprietario": "只有服务器所有者或额外所有者可以删除或恢复备份副本。",
+  "backup_copie_recuperate": "♻️ 已恢复副本：{n}。",
+  "backup_avviso_copie_eliminate": "⚠️ 在 **{server}** 中，{utente} 删除了 {n} 个备份副本。7 天内可用 /admin-backup elimina recupera:True 恢复。"
 }

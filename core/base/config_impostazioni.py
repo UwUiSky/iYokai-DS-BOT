@@ -17,7 +17,7 @@ from dataclasses import dataclass
 
 import discord
 
-from core.config_schema import ImpostazioneNonValida
+from core.config_schema import CHIAVI_SOLO_PROPRIETARIO, ImpostazioneNonValida
 from core.database import db
 from core.i18n import t
 from core.music_sources import FONTI_DI_RICERCA
@@ -233,7 +233,7 @@ def _storia():
 
 def campi_modulo(nome: str) -> tuple[Campo, ...]:
     """I campi del modulo, senza quelli che decidono chi può fare cosa. Vuoto se il modulo non ne ha."""
-    riservate = set(_storia().CHIAVI_SOLO_PROPRIETARIO)
+    riservate = set(CHIAVI_SOLO_PROPRIETARIO)
     return tuple(c for c in SCHEDE.get(nome, ()) if c.chiave not in riservate)
 
 

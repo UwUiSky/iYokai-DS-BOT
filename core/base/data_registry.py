@@ -1011,6 +1011,8 @@ REGISTRO: tuple[TabellaDati, ...] = (
        nota="r10: lo slug contiene il nome del membro, quindi si cancella con lui e dopo 365 giorni senza uso"),
     _t("bot_valori", "Valori scelti dal bot da solo (ID del canale archivio clip creato da lui)",
        nota="globale: nessun dato di utenti, solo ID di un canale del server del bot; non si esporta"),
+    _t("secondo_fattore_stato", "Ultimo codice TOTP usato, errori e blocco dei comandi dell'owner",
+       nota="globale: nessun dato di utenti né di server; non si esporta"),
     _t("owner_chiave_soccorso", "Impronta della chiave di soccorso dell'owner (SIC-021)",
        nota="globale: nessun dato di utenti né di server, solo l'impronta di un codice; non si esporta"),
     _t("web_luoghi_cache", "Città cercate con /utility-web meteo (cache obbligatoria di Nominatim, D69)", scadenza=Scadenza("creato_il", 90),

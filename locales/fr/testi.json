@@ -377,7 +377,7 @@
   "app_desktop_troppi_dispositivi": "Tu as déjà {massimo} appareils {piattaforma} connectés :\n{elenco}\nPour faire de la place, retires-en un : sur Discord avec la commande {cmd:desktop dispositivi} (choisis dans le menu), ou dans le programme Desktop déjà connecté, sur la page Appareils. Puis réessaie : le code court est toujours valable.",
   "app_desktop_codice_non_valido": "Code invalide, expiré ou déjà utilisé. Demande-en un nouveau au programme (valable 5 minutes).",
   "app_desktop_codice_troppi_tentativi": "Trop de tentatives. Attends une minute et réessaie.",
-  "app_desktop_collega_chiede": "Un programme demande à se connecter à ton compte sous le nom **{nome}**.\nConfirme seulement si c'est toi qui l'as ouvert, à l'instant, sur ton ordinateur. Il verra tes alertes et tes données iYokai ; il ne pourra pas agir sur les serveurs (cela s'active à part). Tu pourras le déconnecter quand tu veux.",
+  "app_desktop_collega_chiede": "⚠️ **N'utilise jamais un code que quelqu'un d'autre t'a donné** : son programme verrait tes alertes et tes données.\nUn programme demande à se connecter à ton compte. Le nom qu'il déclare (choisi par lui, non vérifié) : « {nome} ».\nConfirme seulement si tu l'as ouvert toi-même, à l'instant, sur un de tes appareils. Il ne pourra pas agir sur les serveurs (cela s'active à part). Tu pourras le déconnecter quand tu veux.",
   "app_desktop_collega_ok": "C'est fait : **{nome}** est connecté. Retourne au programme.",
   "app_desktop_collega_annullato": "Annulé : le programme n'a pas été connecté.",
   "app_desktop_conferma": "Confirmer",
@@ -10109,5 +10109,10 @@
   "leveling_gilda_pausa": "Tu ne peux créer qu'une guilde toutes les {v1} heures. Réessaie plus tard.",
   "leveling_gilda_nome_non_valido": "Le nom de la guilde n'est pas valide : après nettoyage (sans invitations, mentions ni caractères invisibles), il ne reste rien.",
   "leveling_gilda_nome_staff": "Le nom ou le tag de la guilde imite l'équipe ou le bot (mots comme « discord », « iyokai », « staff », « mod », « admin »). Choisis-en un autre.",
-  "voicetemp_nome_non_ammesso": "Ce nom n'est pas autorisé : il contient une invitation, des mots interdits par le serveur ou seulement des caractères invisibles. Choisis-en un autre."
+  "voicetemp_nome_non_ammesso": "Ce nom n'est pas autorisé : il contient une invitation, des mots interdits par le serveur ou seulement des caractères invisibles. Choisis-en un autre.",
+  "cfg_rimasto_protetto": "🔒 Inchangé : {elenco}. Seul le propriétaire du serveur ou un extra owner peut le modifier.",
+  "owner_2fa_bloccato_dm": "⚠️ Trop de codes TOTP erronés : les commandes protégées sont bloquées pendant {minuti} minutes. Si ce n'était pas toi, ton compte Discord est peut-être compromis : change ton mot de passe et ferme les sessions.",
+  "backup_elimina_solo_proprietario": "Seul le propriétaire du serveur ou un extra owner peut supprimer ou récupérer les copies.",
+  "backup_copie_recuperate": "♻️ Copies récupérées : {n}.",
+  "backup_avviso_copie_eliminate": "⚠️ Sur **{server}**, {utente} a supprimé {n} copies de sauvegarde. Elles restent récupérables 7 jours avec /admin-backup elimina recupera:Oui."
 }

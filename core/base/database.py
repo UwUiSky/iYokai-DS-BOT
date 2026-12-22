@@ -453,7 +453,9 @@ class Database:
         )
         return self._row_to_history_entry(row) if row is not None else None
 
-    async def rollback_config_change(self, entry_id: int, rolled_back_by: int | None) -> bool:
+    async def rollback_config_change(
+        self, entry_id: int, rolled_back_by: int | None, configurazione: dict | None = None
+    ) -> bool:
         """
         Ripristina old_value di una voce di storico. Restituisce
         False se la voce non esiste o NON si può ripristinare (BUG-6:
@@ -466,7 +468,8 @@ class Database:
         - setting normale: se prima non esisteva la chiave viene
           RIMOSSA (non messa a null);
         - reset/import: old_value è la configurazione intera
-          (modules, settings, language) e viene ripristinata intera.
+          (modules, settings, language) e viene ripristinata intera, o
+          si scrive `configurazione` se chi chiama l'ha già filtrata.
         """
         entry = await self.get_config_history_entry(entry_id)
         if entry is None:
@@ -491,7 +494,7 @@ class Database:
                     entry.guild_id, entry.key_name, entry.old_value, changed_by=rolled_back_by
                 )
         elif entry.change_type in ("reset", "import"):
-            old = entry.old_value
+            old = configurazione or entry.old_value
             if not (
                 isinstance(old, dict)
                 and isinstance(old.get("modules"), dict)
@@ -593,24 +596,31 @@ class Database:
             {"modules": modules, "settings": settings, "language": language},
         )
 
-    async def reset_guild_config(self, guild_id: int, changed_by: int | None = None) -> None:
+    async def reset_guild_config(
+        self, guild_id: int, changed_by: int | None = None, *, modules: dict | None = None, settings: dict | None = None
+    ) -> None:
         """
         SPEC.md §2.1 (bottone "Reset configurazione"): torna allo
         stato di un server appena creato — nessun modulo attivo,
         nessuna setting, lingua italiana di default. Registrato come
         un'unica voce di storico (change_type="reset"), ripristinabile
         con /admin-bot-config rollback come qualunque altra voce.
+        `modules` e `settings` sono ciò che deve restare (le protezioni
+        che chi resetta non può togliere).
         """
         await self.ensure_guild_exists(guild_id)
         old = await self.get_full_config(guild_id)
 
+        modules, settings = modules or {}, settings or {}
         await self.pool.execute(
             """
             UPDATE guild_config
-            SET modules = '{}'::jsonb, settings = '{}'::jsonb, language = 'it', updated_at = now()
+            SET modules = $2::jsonb, settings = $3::jsonb, language = 'it', updated_at = now()
             WHERE guild_id = $1
             """,
             guild_id,
+            json.dumps(modules),
+            json.dumps(settings),
         )
         self.dimentica_server(guild_id)
 
@@ -620,7 +630,7 @@ class Database:
             "reset",
             "guild_config",
             old,
-            {"modules": {}, "settings": {}, "language": "it"},
+            {"modules": modules, "settings": settings, "language": "it"},
         )
 
     # ================================================================

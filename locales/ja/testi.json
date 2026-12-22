@@ -377,7 +377,7 @@
   "app_desktop_troppi_dispositivi": "{piattaforma}のデバイスがすでに{massimo}台接続されています:\n{elenco}\n空きを作るには1台外してください。Discordでは{cmd:desktop dispositivi}コマンド(メニューから選択)、または接続済みのDesktopプログラムの「デバイス」ページから外せます。そのあともう一度お試しください。短いコードはまだ有効です。",
   "app_desktop_codice_non_valido": "コードが無効、期限切れ、または使用済みです。プログラムで新しいコードを取得してください(有効期間は5分)。",
   "app_desktop_codice_troppi_tentativi": "試行回数が多すぎます。1分待ってからもう一度お試しください。",
-  "app_desktop_collega_chiede": "プログラムが **{nome}** としてあなたのアカウントに接続しようとしています。\nあなた自身が今、自分のパソコンで開いた場合のみ確認してください。通知とiYokaiのデータが見えますが、サーバーでの操作はできません(別に有効にします)。いつでも切断できます。",
+  "app_desktop_collega_chiede": "⚠️ **他の人から渡されたコードは絶対に使わないでください**：相手のプログラムにあなたの通知とデータが見えるようになります。\nプログラムがあなたのアカウントへの接続を求めています。プログラムが名乗る名前（自己申告、未確認）：「{nome}」。\nたった今、自分の端末で自分で開いた場合のみ確認してください。サーバーでの操作はできません（別途有効化が必要です）。いつでも接続を解除できます。",
   "app_desktop_collega_ok": "完了:**{nome}** を接続しました。プログラムに戻ってください。",
   "app_desktop_collega_annullato": "キャンセルしました。プログラムは接続されていません。",
   "app_desktop_conferma": "確認する",
@@ -10109,5 +10109,10 @@
   "leveling_gilda_pausa": "ギルドは{v1}時間に1つしか作れません。あとでもう一度お試しください。",
   "leveling_gilda_nome_non_valido": "ギルド名が無効です。招待リンク、メンション、見えない文字を除くと何も残りません。",
   "leveling_gilda_nome_staff": "ギルド名またはタグがスタッフやボットを装っています（「discord」「iyokai」「staff」「mod」「admin」など）。別の名前にしてください。",
-  "voicetemp_nome_non_ammesso": "この名前は使えません。招待リンク、サーバーで禁止されている言葉、または見えない文字だけが含まれています。別の名前にしてください。"
+  "voicetemp_nome_non_ammesso": "この名前は使えません。招待リンク、サーバーで禁止されている言葉、または見えない文字だけが含まれています。別の名前にしてください。",
+  "cfg_rimasto_protetto": "🔒 変更されていません：{elenco}。変更できるのはサーバーのオーナーかエクストラオーナーだけです。",
+  "owner_2fa_bloccato_dm": "⚠️ TOTPコードの誤りが多すぎるため、保護されたコマンドは{minuti}分間ロックされます。心当たりがない場合はDiscordアカウントが不正利用されている可能性があります。パスワードを変更し、セッションを終了してください。",
+  "backup_elimina_solo_proprietario": "コピーの削除と復元ができるのは、サーバーのオーナーかエクストラオーナーだけです。",
+  "backup_copie_recuperate": "♻️ 復元したコピー: {n}。",
+  "backup_avviso_copie_eliminate": "⚠️ **{server}** で {utente} がバックアップのコピーを {n} 件削除しました。7日以内なら /admin-backup elimina recupera:True で復元できます。"
 }

@@ -377,7 +377,7 @@
   "app_desktop_troppi_dispositivi": "You already have {massimo} {piattaforma} devices connected:\n{elenco}\nTo make room, remove one: on Discord with the {cmd:desktop dispositivi} command (pick from the menu), or in the iYokai Desktop program already connected, on the Devices page. Then try again: the short code is still valid.",
   "app_desktop_codice_non_valido": "Code invalid, expired or already used. Ask the program for a new one (it lasts 5 minutes).",
   "app_desktop_codice_troppi_tentativi": "Too many attempts. Wait a minute and try again.",
-  "app_desktop_collega_chiede": "A program asks to connect to your account as **{nome}**.\nConfirm only if you opened it yourself, just now, on your computer. It will see your alerts and your iYokai data; it will not be able to act on servers (that is turned on separately). You can disconnect it whenever you like.",
+  "app_desktop_collega_chiede": "⚠️ **Never use a code that someone else gave you**: their program would see your alerts and your data.\nA program is asking to connect to your account. The name it gives itself (chosen by it, not verified): “{nome}”.\nConfirm only if you opened it yourself, just now, on your own device. It cannot act on servers (that is turned on separately). You can disconnect it at any time.",
   "app_desktop_collega_ok": "Done: **{nome}** is connected. Go back to the program.",
   "app_desktop_collega_annullato": "Cancelled: the program was not connected.",
   "app_desktop_conferma": "Confirm",
@@ -10109,5 +10109,10 @@
   "leveling_gilda_pausa": "You can create only one guild every {v1} hours. Try again later.",
   "leveling_gilda_nome_non_valido": "The guild name is not valid: after cleaning (no invites, mentions or invisible characters) nothing is left.",
   "leveling_gilda_nome_staff": "The guild name or tag imitates the staff or the bot (words like \"discord\", \"iyokai\", \"staff\", \"mod\", \"admin\"). Pick another one.",
-  "voicetemp_nome_non_ammesso": "This name is not allowed: it contains an invite, words banned by the server, or only invisible characters. Pick another one."
+  "voicetemp_nome_non_ammesso": "This name is not allowed: it contains an invite, words banned by the server, or only invisible characters. Pick another one.",
+  "cfg_rimasto_protetto": "🔒 Left as it was: {elenco}. Only the server owner or an extra owner can change it.",
+  "owner_2fa_bloccato_dm": "⚠️ Too many wrong TOTP codes: protected commands are locked for {minuti} minutes. If it wasn't you, your Discord account may be compromised: change your password and end all sessions.",
+  "backup_elimina_solo_proprietario": "Only the server owner or an extra owner can delete or restore backup copies.",
+  "backup_copie_recuperate": "♻️ Copies restored: {n}.",
+  "backup_avviso_copie_eliminate": "⚠️ In **{server}**, {utente} deleted {n} backup copies. They can be restored for 7 days with /admin-backup elimina recupera:True."
 }

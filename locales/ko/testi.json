@@ -377,7 +377,7 @@
   "app_desktop_troppi_dispositivi": "{piattaforma} 기기가 이미 {massimo}대 연결되어 있습니다:\n{elenco}\n자리를 만들려면 하나를 해제하세요. Discord에서는 {cmd:desktop dispositivi} 명령(메뉴에서 선택)으로, 또는 이미 연결된 Desktop 프로그램의 기기 페이지에서 할 수 있습니다. 그런 다음 다시 시도하세요. 짧은 코드는 아직 유효합니다.",
   "app_desktop_codice_non_valido": "코드가 올바르지 않거나 만료되었거나 이미 사용되었습니다. 프로그램에서 새 코드를 받으세요(5분간 유효).",
   "app_desktop_codice_troppi_tentativi": "시도가 너무 많습니다. 1분 뒤에 다시 시도하세요.",
-  "app_desktop_collega_chiede": "프로그램이 **{nome}**(으)로 내 계정에 연결하려고 합니다.\n방금 내 컴퓨터에서 직접 연 경우에만 확인하세요. 내 알림과 iYokai 데이터를 볼 수 있지만 서버에서 동작할 수는 없습니다(따로 켭니다). 언제든 연결을 해제할 수 있습니다.",
+  "app_desktop_collega_chiede": "⚠️ **다른 사람이 준 코드는 절대 사용하지 마세요**: 상대의 프로그램이 내 알림과 데이터를 보게 됩니다.\n프로그램이 내 계정에 연결을 요청합니다. 프로그램이 스스로 정한 이름(확인되지 않음): “{nome}”.\n방금 내 기기에서 직접 연 경우에만 확인하세요. 서버에서 작업할 수는 없습니다(별도로 켜야 합니다). 언제든지 연결을 해제할 수 있습니다.",
   "app_desktop_collega_ok": "완료: **{nome}**이(가) 연결되었습니다. 프로그램으로 돌아가세요.",
   "app_desktop_collega_annullato": "취소됨: 프로그램이 연결되지 않았습니다.",
   "app_desktop_conferma": "확인",
@@ -10109,5 +10109,10 @@
   "leveling_gilda_pausa": "길드는 {v1}시간에 하나만 만들 수 있어요. 나중에 다시 시도해 주세요.",
   "leveling_gilda_nome_non_valido": "길드 이름이 올바르지 않아요. 초대 링크, 멘션, 보이지 않는 문자를 빼면 남는 게 없어요.",
   "leveling_gilda_nome_staff": "길드 이름이나 태그가 스태프나 봇을 흉내 내요(\"discord\", \"iyokai\", \"staff\", \"mod\", \"admin\" 같은 단어). 다른 이름을 골라 주세요.",
-  "voicetemp_nome_non_ammesso": "이 이름은 쓸 수 없어요. 초대 링크, 서버에서 금지한 단어, 또는 보이지 않는 문자만 들어 있어요. 다른 이름을 골라 주세요."
+  "voicetemp_nome_non_ammesso": "이 이름은 쓸 수 없어요. 초대 링크, 서버에서 금지한 단어, 또는 보이지 않는 문자만 들어 있어요. 다른 이름을 골라 주세요.",
+  "cfg_rimasto_protetto": "🔒 그대로 유지됨: {elenco}. 서버 소유자 또는 추가 소유자만 바꿀 수 있습니다.",
+  "owner_2fa_bloccato_dm": "⚠️ 잘못된 TOTP 코드가 너무 많아 보호된 명령이 {minuti}분 동안 잠깁니다. 본인이 아니라면 Discord 계정이 도용되었을 수 있습니다. 비밀번호를 바꾸고 모든 세션을 종료하세요.",
+  "backup_elimina_solo_proprietario": "서버 소유자 또는 추가 소유자만 사본을 삭제하거나 복구할 수 있습니다.",
+  "backup_copie_recuperate": "♻️ 복구한 사본: {n}.",
+  "backup_avviso_copie_eliminate": "⚠️ **{server}** 에서 {utente} 님이 백업 사본 {n}개를 삭제했습니다. 7일 안에 /admin-backup elimina recupera:True 로 복구할 수 있습니다."
 }

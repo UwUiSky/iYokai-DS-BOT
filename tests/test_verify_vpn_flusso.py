@@ -22,6 +22,17 @@ from core.repositories.verify_vpn_repo import VerifyVpnRepository
 from core.verify_logic import VerifyOutcome
 from tests.support.discord_fakes import fake_guild, fake_member, fake_text_channel
 
+
+@pytest.fixture(autouse=True)
+def _totp_concesso(monkeypatch):
+    """Il codice TOTP ha i suoi test (test_secondo_fattore, test_owner_comandi_totp): qui si prova il resto."""
+    from core import owner_totp
+
+    async def _si(*_, **_altro):
+        return True
+
+    monkeypatch.setattr(owner_totp, "richiedi", _si)
+
 GUILD = 9500
 LOG = 9501
 CHIAVE = "k" * 40

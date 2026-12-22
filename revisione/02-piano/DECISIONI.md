@@ -2681,3 +2681,33 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
   stesso vale per nome in ogni cartella, e un modulo di core non si copia in un'altra cartella. `deploy/systemd/iyokai-sandbox.service`
   avvia `core/immagini/immagini_servizio.py` (un test controlla che ogni `ExecStart` punti a un file che esiste).
 - **Non toccato di proposito:** `revisione/archivio/` (documenti storici: i percorsi vecchi lì restano com'erano).
+
+## D217 (22/12/2026) — Reset, import e rollback non spengono le protezioni (#150)
+
+`/admin-bot-config reset`, `import` e `rollback` restano agli admin, ma i moduli di sicurezza, le impostazioni
+`verify_*` e `spam_trap_*` e le chiavi «solo proprietario» li cambia per queste strade solo il proprietario del
+server o un extra owner. Gli altri fanno il resto e la risposta dice cosa è rimasto. Se un extra owner spegne un
+modulo di sicurezza, il proprietario riceve un DM. La regola sta in `core/base/config_schema.py`. Accendere o
+spegnere un singolo modulo con il suo comando resta al livello SECURITY, con l'avviso di prima.
+
+## D218 (22/12/2026) — Quali comandi dell'owner chiedono il TOTP (#150)
+
+Chiedono il codice i comandi di `/owner` e `/owner-radio` che eseguono codice, distruggono, leggono dati di persone o
+parlano a tutti i server (per le azioni miste solo quelle che cambiano). L'elenco completo, e quello degli innocui,
+è in `tests/test_owner_comandi_totp.py`: un comando nuovo non classificato fa fallire il test. Passo usato, errori e
+blocco stanno nel database (`secondo_fattore_stato`): senza database si rifiuta. Il codice vale una volta sola,
+quindi due comandi di fila vogliono due codici (30 secondi l'uno dall'altro). Eccezione: radio, parole d'odio, immagini
+trappola e AI, che si ripetono e non fanno danni, accettano anche un codice giusto dato negli ultimi 10 minuti. Chi non è
+l'owner viene respinto prima del codice: non può far scattare il blocco.
+
+## D219 (22/12/2026) — Le copie di backup le cancella solo il proprietario (#150)
+
+Eliminare copie (una o tutte, comando e pannello) è solo del proprietario del server o di un extra owner: anche
+una alla volta, perché così si cancellano tutte. Le copie restano 7 giorni recuperabili (`/admin-backup elimina
+recupera:Sì`), poi il giro di retention le toglie; non contano nel tetto. La pulizia del server e la cancellazione
+dei dati (procedura privacy) le tolgono subito, anche dal cestino. Creare ed elencare resta come prima.
+
+## D220 (22/12/2026) — Col servizio di sistema il bot non può riscriversi (#150)
+Codice e `.venv` sono di root; il bot scrive solo in `logs/`, `data/` e `/var/lib/iyokai` (`ProtectSystem=strict`,
+`UMask=0077`). Si aggiorna con `git pull`, `scripts/installa.sh` e riavvio. L'aggiornamento a caldo da Discord
+resta, ma solo per chi avvia a mano con `./avvia.sh`: col servizio risponde che il codice è in sola lettura.

@@ -20,6 +20,17 @@ from core.repositories.main_radio_repo import MainRadioRepository
 from tests.support.spia_thread import spia_to_thread
 
 
+@pytest.fixture(autouse=True)
+def _totp_concesso(monkeypatch):
+    """Il codice TOTP ha i suoi test (test_secondo_fattore, test_owner_comandi_totp): qui si prova il resto."""
+    from core import owner_totp
+
+    async def _si(*_, **_altro):
+        return True
+
+    monkeypatch.setattr(owner_totp, "richiedi", _si)
+
+
 class _FakeResponse:
     def __init__(self) -> None:
         self.sent_messages: list[str] = []

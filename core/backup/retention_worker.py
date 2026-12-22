@@ -24,6 +24,7 @@ from discord.ext import commands, tasks
 
 from core.bot_ready import attendi_bot_pronto
 from core.data_registry import GIORNI_DOPO_USCITA, REGISTRO, tabelle_con_scadenza
+from core.repositories.backup_struttura_repo import BackupStrutturaRepository
 from core.forget_user_service import tabelle_esistenti, righe_toccate
 from core.repositories.guild_presence_repo import guild_presence_repo
 from core.giro_periodico import giro_periodico
@@ -185,6 +186,11 @@ async def giro(
         except Exception:
             logger.exception("Cancellazione dei dati del server %s fallita.", guild_id)
     scaduti = await pulisci_scaduti(pool, scadenza=fine_giro)
+    try:  # B9: le copie di backup rimaste nel cestino oltre 7 giorni
+        if tolte := await BackupStrutturaRepository(lambda: pool).purga_cestino():
+            scaduti["backup_strutture_cestino"] = tolte
+    except Exception:
+        logger.exception("Pulizia del cestino dei backup fallita.")
     if server or scaduti:
         logger.info(
             "Retention: %d server cancellati, %d righe scadute tolte.",

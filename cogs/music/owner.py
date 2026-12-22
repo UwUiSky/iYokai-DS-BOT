@@ -39,6 +39,8 @@ from core.music_settings_logic import imposta_parole_globali
 from core.repositories.music_generi_repo import music_generi_repo
 from core.repositories.music_owner_repo import music_owner_repo
 from core.safe_http import url_e_sicuro
+from core import owner_totp
+from core.owner_totp import CodiceTotp
 
 logger = logging.getLogger("iyokai.music.owner")
 
@@ -156,10 +158,12 @@ class MusicOwnerCog(CogConGruppi, commands.Cog):
         )
 
     @comando_di_gruppo("owner-radio", nome="sorgente", descrizione="Accende o spegne una fonte musicale a bot acceso.")
-    @app_commands.describe(fonte="La fonte", stato="Accesa, spenta o come da ambiente")
+    @app_commands.describe(fonte="La fonte", stato="Accesa, spenta o come da ambiente", codice="Codice TOTP")
     @app_commands.choices(fonte=SCELTE_FONTE, stato=SCELTE_STATO)
-    async def sorgente(self, interaction: discord.Interaction, fonte: str, stato: str) -> None:
+    async def sorgente(self, interaction: discord.Interaction, fonte: str, stato: str, codice: CodiceTotp | None = None) -> None:
         if not await self._solo_owner(interaction):  # MUS-011
+            return
+        if not await owner_totp.richiedi(interaction, codice, leggero=True):
             return
         try:
             await servizio.imposta_stato_fonte(fonte, stato, interaction.user.id)
@@ -172,12 +176,14 @@ class MusicOwnerCog(CogConGruppi, commands.Cog):
         )
 
     @comando_di_gruppo("owner-radio", nome="blocca-parola", descrizione="Parole vietate nei titoli in tutto il bot.")
-    @app_commands.describe(azione="Aggiungi, togli o elenco", parola="La parola (2-60 caratteri)")
+    @app_commands.describe(azione="Aggiungi, togli o elenco", parola="La parola (2-60 caratteri)", codice="Codice TOTP")
     @app_commands.choices(azione=SCELTE_AZIONE)
     async def blocca_parola(
-        self, interaction: discord.Interaction, azione: str, parola: app_commands.Range[str, 0, 60] = ""
+        self, interaction: discord.Interaction, azione: str, parola: app_commands.Range[str, 0, 60] = "", codice: CodiceTotp | None = None
     ) -> None:
         if not await self._solo_owner(interaction):  # MUS-063
+            return
+        if azione != "elenco" and not await owner_totp.richiedi(interaction, codice, leggero=True):
             return
         if azione == "elenco":
             parole = await music_owner_repo.parole()
@@ -198,15 +204,17 @@ class MusicOwnerCog(CogConGruppi, commands.Cog):
         )
 
     @comando_di_gruppo("owner-radio", nome="genere", descrizione="Playlist del menu /music genere.")
-    @app_commands.describe(azione="Aggiungi, togli o elenco", genere="Il genere", titolo="Nome della playlist", link="Link https")
+    @app_commands.describe(azione="Aggiungi, togli o elenco", genere="Il genere", titolo="Nome della playlist", link="Link https", codice="Codice TOTP")
     @app_commands.choices(azione=SCELTE_AZIONE)
     async def genere(
         self, interaction: discord.Interaction, azione: str,
         genere: app_commands.Range[str, 0, GENERE_MAX] = "",
         titolo: app_commands.Range[str, 0, TITOLO_MAX] = "",
-        link: app_commands.Range[str, 0, LINK_MAX] = "",
+        link: app_commands.Range[str, 0, LINK_MAX] = "", codice: CodiceTotp | None = None,
     ) -> None:
         if not await self._solo_owner(interaction):  # MUS-014
+            return
+        if azione != "elenco" and not await owner_totp.richiedi(interaction, codice, leggero=True):
             return
         nessuna_menzione = discord.AllowedMentions.none()
         if azione == "elenco":

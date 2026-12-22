@@ -107,8 +107,8 @@ async def google_safe_browsing(url: str, chiave: str, richiesta=safe_http.safe_r
         },
     }
     testo = await richiesta(
-        f"https://safebrowsing.googleapis.com/v4/threatMatches:find?key={chiave}",
-        metodo="POST", json_corpo=corpo, max_bytes=MAX_BYTE_RISPOSTA,
+        "https://safebrowsing.googleapis.com/v4/threatMatches:find",
+        metodo="POST", headers={"x-goog-api-key": chiave}, json_corpo=corpo, max_bytes=MAX_BYTE_RISPOSTA,
     )
     dati = _json(testo)
     if dati is None:

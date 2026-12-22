@@ -51,6 +51,7 @@ async def test_elenco_e_scheda_con_escape(bk):
 async def test_copia_di_un_altro_server_non_si_vede_ne_si_elimina(bk):
     client = await _client(bk.app)
     try:
+        bk.oauth.utente_id = PROPRIETARIO  # B9: eliminare è del proprietario
         await _entra(client)
         assert (await client.get(f"{BASE}/{bk.altra}")).status == 404
         csrf = await _csrf(client, BASE)
@@ -65,6 +66,7 @@ async def test_copia_di_un_altro_server_non_si_vede_ne_si_elimina(bk):
 async def test_eliminazione_chiede_conferma_csrf_e_si_registra(bk):
     client = await _client(bk.app)
     try:
+        bk.oauth.utente_id = PROPRIETARIO  # B9: eliminare è del proprietario
         await _entra(client)
         conferma = await (await client.get(f"{BASE}/{bk.copia}/elimina")).text()
         assert "method=\"post\"" in conferma and await backup_struttura_repo.leggi_struttura(GUILD, bk.copia)
@@ -75,7 +77,7 @@ async def test_eliminazione_chiede_conferma_csrf_e_si_registra(bk):
         assert r.status == 302 and r.headers["Location"].startswith(BASE)
         assert await backup_struttura_repo.leggi_struttura(GUILD, bk.copia) is None
         registro = await backup_struttura_repo.leggi_registro(GUILD)
-        assert registro[0]["azione"] == "elimina" and registro[0]["user_id"] == ADMIN and "web" in registro[0]["dettaglio"]
+        assert registro[0]["azione"] == "elimina" and registro[0]["user_id"] == PROPRIETARIO and "web" in registro[0]["dettaglio"]
     finally:
         await client.close()
 

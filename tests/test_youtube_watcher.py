@@ -72,7 +72,7 @@ async def server():
         return web.Response(text=_atom(canale, stato["n_video"]), content_type="application/atom+xml")
 
     async def videos(request):
-        assert request.query["key"] == "chiave-finta"
+        assert request.headers["x-goog-api-key"] == "chiave-finta" and "key" not in request.query
         stato.setdefault("parametri", []).append(set(request.query.keys()))
         if "maxResults" in request.query:
             # l'API vera rifiuta maxResults insieme a id
@@ -154,7 +154,7 @@ async def test_videos_list_usa_id_senza_maxresults(ambiente):
         await servizio.tick(bot)
     finally:
         await servizio.close()
-    assert stato["parametri"] == [{"key", "id", "part"}]
+    assert stato["parametri"] == [{"id", "part"}]
     assert len(canale.sent_messages) == 1  # con maxResults l'API risponde 400
 
 

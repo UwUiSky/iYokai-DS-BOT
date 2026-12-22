@@ -42,6 +42,8 @@ from core.repositories.output_channel_repo import output_channel_repo
 from core.ui_base import BaseModal, BaseView
 from core.giro_periodico import giro_periodico
 from core.i18n import lingua_interazione, t, testo_errore, testo_guild, testo_per
+from core import owner_totp
+from core.owner_totp import CodiceTotp
 
 logger = logging.getLogger("iyokai.ai_config")
 
@@ -245,12 +247,14 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         await interaction.response.send_message(embed=embed, view=_ConsensoView(interaction.user.id, await lingua_interazione(interaction)), ephemeral=True)
 
     @comando_di_gruppo("owner", nome="manutenzione", descrizione="AI in manutenzione ovunque.", sottogruppo=SOTTOGRUPPI["owner ai"])
-    @app_commands.describe(acceso="Sì: l'AI si ferma; no: riparte", messaggio="Cosa vedranno gli utenti")
+    @app_commands.describe(acceso="Sì: l'AI si ferma; no: riparte", messaggio="Cosa vedranno gli utenti", codice="Codice TOTP")
     async def manutenzione(
-        self, interaction: discord.Interaction, acceso: bool, messaggio: app_commands.Range[str, 1, 300] | None = None
+        self, interaction: discord.Interaction, acceso: bool, messaggio: app_commands.Range[str, 1, 300] | None = None, codice: CodiceTotp | None = None
     ) -> None:
         if interaction.user.id != config.OWNER_ID:
             await interaction.response.send_message(await testo_per(interaction, "ai_boss_questo_comando_e_solo_del"), ephemeral=True)
+            return
+        if not await owner_totp.richiedi(interaction, codice, leggero=True):
             return
         await imposta_manutenzione_ai(acceso, messaggio or "", interaction.user.id)
         await interaction.response.send_message(
@@ -268,17 +272,19 @@ class AiConfigCog(CogConGruppi, commands.Cog):
     @app_commands.describe(
         fornitore="Fornitore (vuoto: elenco)", modello="Nome del modello",
         fascia="bassa, media o alta", tipi="Lavori, separati da virgola",
-        tetto_token="Tetto di token (100-4000)", togli_tetto="Sì: toglie il tetto",
+        tetto_token="Tetto di token (100-4000)", togli_tetto="Sì: toglie il tetto", codice="Codice TOTP"
     )
     @app_commands.choices(fascia=[app_commands.Choice(name=n, value=n) for n in ("bassa", "media", "alta")])
     @app_commands.autocomplete(fornitore=_completa_fornitore)
     async def modello(
         self, interaction: discord.Interaction, fornitore: app_commands.Range[str, 1, 40] | None = None, modello: app_commands.Range[str, 1, 80] | None = None,
         fascia: str | None = None, tipi: app_commands.Range[str, 1, 100] | None = None,
-        tetto_token: app_commands.Range[int, 100, 4000] | None = None, togli_tetto: bool = False,
+        tetto_token: app_commands.Range[int, 100, 4000] | None = None, togli_tetto: bool = False, codice: CodiceTotp | None = None,
     ) -> None:
         if interaction.user.id != config.OWNER_ID:
             await interaction.response.send_message(await testo_per(interaction, "ai_boss_questo_comando_e_solo_del"), ephemeral=True)
+            return
+        if (fornitore is not None or tetto_token is not None or togli_tetto) and not await owner_totp.richiedi(interaction, codice, leggero=True):
             return
         if fornitore is not None or tetto_token is not None or togli_tetto:
             errore = await imposta_scelte_owner(

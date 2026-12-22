@@ -23,6 +23,17 @@ from tests.test_verify_vpn_flusso import (  # noqa: F401
     GUILD, IP_PULITO, IP_VPN, _ambiente, _dati_finti, _interazione, _prepara, _verifica,
 )
 
+
+@pytest.fixture(autouse=True)
+def _totp_concesso(monkeypatch):
+    """Il codice TOTP ha i suoi test (test_secondo_fattore, test_owner_comandi_totp): qui si prova il resto."""
+    from core import owner_totp
+
+    async def _si(*_, **_altro):
+        return True
+
+    monkeypatch.setattr(owner_totp, "richiedi", _si)
+
 CHIAVE_IP = oauth_crypto.generate_key()
 
 

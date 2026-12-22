@@ -40,17 +40,22 @@ TasksMax=2048
 LimitNOFILE=65536
 LimitCORE=0
 
-# Il processo scrive solo in logs/ e data/ (il resto dell'installazione è in sola lettura).
+# Tutto il file system è in sola lettura, tranne le cartelle di ReadWritePaths (e /tmp, privata). Il codice e
+# .venv sono di root: il bot non può riscriversi. Cartelle di lavoro scelte nel .env fuori da queste (allegati,
+# quarantena, cache voce, liste): aggiungile con `systemctl edit iyokai-bot` (ReadWritePaths=/percorso).
+# L'aggiornamento a caldo vuole il codice scrivibile: è solo per chi avvia a mano con ./avvia.sh.
+UMask=0077
+Environment=XDG_CACHE_HOME=/opt/iyokai/data/.cache
 NoNewPrivileges=yes
 PrivateTmp=yes
-ProtectSystem=full
+ProtectSystem=strict
 ProtectHome=yes
 ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectControlGroups=yes
 RestrictRealtime=yes
 LockPersonality=yes
-ReadWritePaths=/opt/iyokai/logs /opt/iyokai/data
+ReadWritePaths=/opt/iyokai/logs /opt/iyokai/data -/var/lib/iyokai
 
 [Install]
 WantedBy=multi-user.target

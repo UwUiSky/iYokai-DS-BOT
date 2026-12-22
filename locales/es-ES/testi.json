@@ -377,7 +377,7 @@
   "app_desktop_troppi_dispositivi": "Ya tienes {massimo} dispositivos {piattaforma} conectados:\n{elenco}\nPara hacer sitio, quita uno: en Discord con el comando {cmd:desktop dispositivi} (elígelo en el menú) o en el programa Desktop ya conectado, en la página Dispositivos. Luego vuelve a intentarlo: el código corto sigue siendo válido.",
   "app_desktop_codice_non_valido": "Código no válido, caducado o ya usado. Pide uno nuevo al programa (vale 5 minutos).",
   "app_desktop_codice_troppi_tentativi": "Demasiados intentos. Espera un minuto y vuelve a intentarlo.",
-  "app_desktop_collega_chiede": "Un programa pide conectarse a tu cuenta como **{nome}**.\nConfirma solo si lo has abierto tú, ahora, en tu ordenador. Verá tus avisos y tus datos de iYokai; no podrá actuar en los servidores (se activa aparte). Podrás desconectarlo cuando quieras.",
+  "app_desktop_collega_chiede": "⚠️ **No uses nunca un código que te haya dado otra persona**: su programa vería tus avisos y tus datos.\nUn programa pide conectarse a tu cuenta. El nombre que declara (elegido por él, sin verificar): «{nome}».\nConfirma solo si lo has abierto tú, ahora, en un dispositivo tuyo. No podrá actuar en los servidores (se activa aparte). Podrás desconectarlo cuando quieras.",
   "app_desktop_collega_ok": "Hecho: **{nome}** está conectado. Vuelve al programa.",
   "app_desktop_collega_annullato": "Cancelado: el programa no se ha conectado.",
   "app_desktop_conferma": "Confirmar",
@@ -10109,5 +10109,10 @@
   "leveling_gilda_pausa": "Solo puedes crear un clan cada {v1} horas. Inténtalo más tarde.",
   "leveling_gilda_nome_non_valido": "El nombre del clan no es válido: tras la limpieza (sin invitaciones, menciones ni caracteres invisibles) no queda nada.",
   "leveling_gilda_nome_staff": "El nombre o la etiqueta del clan imita al staff o al bot (palabras como «discord», «iyokai», «staff», «mod», «admin»). Elige otro.",
-  "voicetemp_nome_non_ammesso": "Este nombre no está permitido: contiene una invitación, palabras prohibidas por el servidor o solo caracteres invisibles. Elige otro."
+  "voicetemp_nome_non_ammesso": "Este nombre no está permitido: contiene una invitación, palabras prohibidas por el servidor o solo caracteres invisibles. Elige otro.",
+  "cfg_rimasto_protetto": "🔒 Sin cambios: {elenco}. Solo el propietario del servidor o un extra owner puede cambiarlo.",
+  "owner_2fa_bloccato_dm": "⚠️ Demasiados códigos TOTP erróneos: los comandos protegidos quedan bloqueados {minuti} minutos. Si no has sido tú, tu cuenta de Discord puede estar comprometida: cambia la contraseña y cierra las sesiones.",
+  "backup_elimina_solo_proprietario": "Solo el propietario del servidor o un extra owner puede borrar o recuperar las copias.",
+  "backup_copie_recuperate": "♻️ Copias recuperadas: {n}.",
+  "backup_avviso_copie_eliminate": "⚠️ En **{server}**, {utente} borró {n} copias de seguridad. Se pueden recuperar durante 7 días con /admin-backup elimina recupera:Sí."
 }
