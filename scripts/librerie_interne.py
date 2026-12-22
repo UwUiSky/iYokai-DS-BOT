@@ -22,6 +22,8 @@ VALUTATE = {
     "OSV-2025-219": "avviso automatico mai confermato; JPEG 2000 non è tra i formati ammessi",
     "CVE-2026-6192": "OpenJPEG: solo quando si scrive JPEG 2000, che il bot non fa mai",
     "CVE-2026-147812": "OpenJPEG: riguarda il server OpenJPIP, che non c'è",
+    "CVE-2026-157917": "OpenJPEG: riguarda il server OpenJPIP, che non c'è (verificato nei simboli di libopenjp2)",
+    "CVE-2026-157918": "OpenJPEG: riguarda il server OpenJPIP, che non c'è (verificato nei simboli di libopenjp2)",
     "CVE-2026-50811": "FreeType: serve un carattere ostile; il bot apre solo i suoi (assets/)",
     "CVE-2026-113679": "HarfBuzz: solo con WebAssembly nei caratteri, non compilato in Pillow",
     "CVE-2026-113680": "HarfBuzz: solo con WebAssembly nei caratteri, non compilato in Pillow",
