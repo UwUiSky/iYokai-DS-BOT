@@ -58,3 +58,16 @@ def carica_json(dati: str | bytes | bytearray):
     if _SOSPETTI.search(testo):
         _solo_testo_vero(valore)
     return valore
+
+
+async def json_da_risposta(risposta, massimo: int = 2 * 1024 * 1024):
+    """
+    Il JSON di una risposta HTTP di un servizio esterno. Conta i byte già decompressi mentre arrivano: oltre `massimo`
+    si smette (`ValueError`), così una risposta enorme non riempie la memoria.
+    """
+    corpo = bytearray()
+    async for pezzo in risposta.content.iter_chunked(65536):
+        corpo += pezzo
+        if len(corpo) > massimo:
+            raise ValueError("risposta_troppo_grande")
+    return carica_json(corpo)

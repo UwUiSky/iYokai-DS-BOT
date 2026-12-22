@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from typing import Mapping
 
 import aiohttp
+from core.json_sicuro import json_da_risposta
 from core.i18n import t
 
 logger = logging.getLogger("iyokai.trascrizione")
@@ -68,7 +69,7 @@ class Trascrittore:
             async with sessione.post(f"{config.url}/audio/transcriptions", data=form, headers=intestazioni) as r:
                 if r.status >= 400:
                     raise RuntimeError(f"trascrizione: stato {r.status}")
-                return await r.json(content_type=None)
+                return await json_da_risposta(r)
 
     async def trascrivi(self, audio: bytes, nome: str = "vocale.ogg") -> str | None:
         """Il testo del vocale, o None se il servizio è spento o sbaglia."""

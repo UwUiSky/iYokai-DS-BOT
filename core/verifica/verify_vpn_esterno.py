@@ -20,6 +20,7 @@ import time
 from datetime import datetime, timezone
 from urllib.parse import quote
 
+from core.json_sicuro import json_da_risposta
 from core.bounded_cache import BoundedCache
 
 logger = logging.getLogger("iyokai.verify_vpn")
@@ -80,7 +81,7 @@ class ServizioEsterno:
             ) as risposta:
                 if risposta.status != 200:
                     return None
-                return await risposta.json(content_type=None)
+                return await json_da_risposta(risposta)
 
     async def controlla(self, ip: str, impronta: str) -> bool | None:
         """True = VPN/proxy, False = pulito, None = non so (spento, tetto finito, errore, timeout)."""

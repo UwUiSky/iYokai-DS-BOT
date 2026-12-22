@@ -16,6 +16,7 @@ from collections.abc import Callable
 
 import aiohttp
 
+from core.json_sicuro import json_da_risposta
 from core.nsfw_filter_logic import FONTI, ElementoFonte, dominio_della_fonte, leggi_redgifs
 from core.safe_image import MAX_IMAGE_BYTES
 
@@ -48,7 +49,7 @@ class FontiNsfw:
                 if r.status != 200:
                     logger.warning("La fonte NSFW ha risposto %d.", r.status)
                     return None
-                return await r.json(content_type=None)
+                return await json_da_risposta(r)
         except (aiohttp.ClientError, TimeoutError, ValueError) as exc:
             logger.warning("Fonte NSFW non raggiungibile: %s", type(exc).__name__)
             return None

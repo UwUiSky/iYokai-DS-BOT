@@ -13,6 +13,7 @@ import os
 
 import aiohttp
 
+from core.json_sicuro import json_da_risposta
 from core.ricerca_web_logic import ConfigRicerca, QuotaGiornaliera, Risultato, leggi_config, leggi_risultati, risultati_sicuri
 
 logger = logging.getLogger("iyokai.ricerca_web")
@@ -37,7 +38,7 @@ class RicercaWeb:
             ) as r:
                 if r.status >= 400:
                     raise RuntimeError(f"ricerca web: stato {r.status}")
-                return await r.json(content_type=None)
+                return await json_da_risposta(r)
 
     async def cerca(self, domanda: str) -> list[Risultato] | None:
         """I risultati sicuri; None se la ricerca è spenta, ha finito la quota o il servizio non risponde."""

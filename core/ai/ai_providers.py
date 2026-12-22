@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import base64
 import logging
+import math
 import os
 import re
 from dataclasses import dataclass, field
@@ -41,6 +42,8 @@ from pathlib import Path
 from typing import Mapping
 
 import aiohttp
+
+from core.json_sicuro import json_da_risposta
 
 logger = logging.getLogger("iyokai.ai_providers")
 
@@ -50,6 +53,7 @@ _NOME_VALIDO = re.compile(r"^[a-z0-9_]{1,24}$")
 _HOST_LOCALI = ("localhost", "127.0.0.1", "[::1]")
 TIMEOUT_SECONDI = 25
 MAX_BYTES_IMMAGINE = 10 * 1024 * 1024
+MAX_BYTES_RISPOSTA = 16 * 1024 * 1024  # un'immagine in base64 pesa un terzo in più
 
 
 @dataclass(frozen=True)
@@ -214,9 +218,10 @@ def usa_chiavi_a_pagamento(env: Mapping[str, str] | None = None) -> bool:
 def _retry_after(intestazioni: Mapping[str, str]) -> float | None:
     valore = intestazioni.get("Retry-After") or intestazioni.get("retry-after")
     try:
-        return max(0.0, float(valore)) if valore else None
+        secondi = float(valore) if valore else math.nan
     except ValueError:
         return None
+    return max(0.0, secondi) if math.isfinite(secondi) else None
 
 
 class TrasportoHTTP:
@@ -243,7 +248,7 @@ class TrasportoHTTP:
             async with sessione.post(f"{f.url}{percorso}", json=corpo, headers=self._intestazioni(f)) as r:
                 if r.status >= 400:
                     raise ErroreFornitore(r.status, _retry_after(r.headers))
-                dati = await r.json(content_type=None)
+                dati = await json_da_risposta(r, MAX_BYTES_RISPOSTA)
                 if not isinstance(dati, dict):
                     raise ErroreFornitore(502)
                 return dati, dict(r.headers)
@@ -260,7 +265,7 @@ class TrasportoHTTP:
             testo = str(dati["choices"][0]["message"]["content"] or "")
             testo += _fonti_dichiarate(dati)
             uso = dati.get("usage") or {}
-            token_in, token_out = int(uso.get("prompt_tokens") or 0), int(uso.get("completion_tokens") or 0)
+            token_in, token_out = (max(0, int(uso.get(k) or 0)) for k in ("prompt_tokens", "completion_tokens"))
         except (KeyError, IndexError, TypeError, ValueError, AttributeError) as exc:
             raise ErroreFornitore(502) from exc
         return EsitoChiamata(testo=testo, token_in=token_in, token_out=token_out, intestazioni=intestazioni)

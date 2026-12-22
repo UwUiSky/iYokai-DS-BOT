@@ -21,6 +21,7 @@ from urllib.parse import urlparse
 
 import aiohttp
 
+from core.json_sicuro import json_da_risposta
 from core.image_search_logic import parse_pixabay_hits
 from core.safe_image import MAX_IMAGE_BYTES
 
@@ -89,7 +90,7 @@ class ImageSearchFetcherService:
                 if risposta.status != 200:
                     logger.warning("Pixabay ha risposto con status %d.", risposta.status)
                     return None
-                payload = await risposta.json()
+                payload = await json_da_risposta(risposta)
         except (aiohttp.ClientError, TimeoutError, ValueError) as exc:
             # Niente testo dell'eccezione: aiohttp ci scrive l'indirizzo intero, con la chiave.
             logger.warning("Impossibile contattare Pixabay (%s).", type(exc).__name__)

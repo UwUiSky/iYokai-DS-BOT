@@ -23,6 +23,7 @@ import logging
 
 import aiohttp
 
+from core.json_sicuro import json_da_risposta
 from core.animal_api_logic import parse_cat_response, parse_dog_response, parse_fox_response
 
 logger = logging.getLogger("iyokai.animal_fetcher")
@@ -75,8 +76,8 @@ class AnimalFetcherService:
                         "Richiesta a %s fallita con status %d.", url, risposta.status
                     )
                     return None
-                payload = await risposta.json()
-        except (aiohttp.ClientError, TimeoutError) as exc:
+                payload = await json_da_risposta(risposta)
+        except (aiohttp.ClientError, TimeoutError, ValueError) as exc:
             logger.warning("Impossibile contattare %s: %s", url, exc)
             return None
 
