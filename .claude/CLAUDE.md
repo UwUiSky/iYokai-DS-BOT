@@ -52,17 +52,17 @@ memoria compressa, come fermarsi).
   passa dal `guardiano-limiti`.
 - Al massimo 3 agenti insieme (2 CPU, e il limite di sessione).
 
-## Test: smoke mirato, suite completa solo quando serve
+## Test: mirati mentre si lavora, suite completa prima di pubblicare
 
 - **Mentre si lavora a una voce:** solo i test di quella voce.
 - **Fine giro (regola dell'owner):** nessun agente lancia lo smoke o la suite sul suo
   ramo. Un ramo finito si committa, si pubblica e si segna «smoke da fare». Dopo il merge
   l'orchestratore lancia solo i test del blocco unito e delle parti che tocca
   (invarianti dei comandi, migrazioni nuove, cog cambiati), poi si correggono gli errori.
-- **Suite completa** (`python3 -m pytest -q`, più di 4 ore: ~16.750 test su
-  PostgreSQL vero): **una sola volta, quando tutto il lavoro è finito**, prima del
-  rilascio. Mai durante lo sviluppo. Un comando in background si ferma dopo 2 ore:
-  si lancia in blocchi di file (~1.900 test l'uno), uno dopo l'altro sullo stesso DB.
+- **Suite completa** (~17.000 test su PostgreSQL vero): `bash scripts/suite.sh`, un comando
+  solo, circa **15 minuti** con 4 processi (ogni processo ha il suo database). Si lancia dopo
+  aver unito un gruppo di rami e prima di pubblicare; gli agenti sul loro ramo no.
+  La stessa suite gira su GitHub a ogni push (`.github/workflows/bot.yml`).
 - Prima il test che fallisce (per il motivo giusto), poi il fix.
 - Database di test: `postgresql://postgres:testpass@127.0.0.1:5432/iyokai_test`
   (da `tests/conftest.py`; si cambia con `DATABASE_URL`). Se dà

@@ -20,6 +20,9 @@ servizi esterni e del pannello web.
   finire in embed, log, nomi di canali o di webhook: niente accenti gravi che
   escono dal blocco, niente link mascherati `[x](url)`, niente caratteri di
   controllo o invisibili. Lunghezze sempre tagliate ai limiti di Discord.
+- **Testo di un utente pubblicato dal bot** (sfide, voti, snipe, risposte dell'app): passa da
+  `core/moderazione/testo_pubblicato.py`. L'AutoMod non legge i messaggi del bot: senza, il bot
+  diventa il modo per scrivere ciò che è vietato.
 - **Espressioni regolari scritte da utenti:** solo con `re2` (mai `re`), con
   tetto di lunghezza.
 - **Modelli e script degli utenti** (tag, comandi personalizzati): solo
@@ -35,6 +38,10 @@ servizi esterni e del pannello web.
 - L'originale **non si conserva e non si rimanda**. Esce solo la copia rifatta
   (`core/allegati_copia.copia_sicura`) oppure la scheda (nome pulito, tipo, peso).
 - Mai mostrare il link di Discord all'allegato originale di un utente.
+- Ciò che il bot ripubblica com'è (clip, emoji, sticker) passa dalla pulizia: clip da
+  `core/app/clip_contenitore.py`, immagini da `core/immagini/immagini_rifatte.py` (D225).
+- I file pericolosi (programmi, collegamenti, HTML, archivi truccati, doppia estensione, nome
+  rovesciato) li toglie AutoMod di base (D222). Un tipo nuovo si aggiunge lì, non in un secondo elenco.
 - Un nome di file non diventa mai un percorso su disco. Sul disco solo nomi casuali.
 - Ogni lavoro pesante ha tetti di byte, pixel, pagine, durata, tempo e memoria.
   Ucciso o scaduto = nessuna copia.
@@ -90,6 +97,18 @@ servizi esterni e del pannello web.
 - `/owner eval`, `/owner shell`, caricamento dei cog e hot patch: spenti in
   produzione. Non aggiungerne altri. Niente che esegua codice arrivato da Discord.
 - Processi esterni: sempre lista di argomenti, timeout, ambiente ridotto.
+- I comandi delicati di `/owner` chiedono il codice TOTP (D218): un comando nuovo che tocca server,
+  cog, annunci o chiavi va in quell'elenco.
+- Reset, import e rollback non spengono mai le protezioni (D217). Le copie di backup le cancella
+  solo il proprietario (D219). Un aggiornamento non torna mai a una versione vecchia (D224).
+
+## 8 bis. Pacchetti e strumenti
+
+- Le librerie si installano da `requirements.lock` con le impronte. Una versione nuova si prende
+  dopo qualche giorno, mai appena uscita, salvo una correzione di sicurezza.
+- Le azioni di GitHub sono fissate al commit intero, i permessi sono di sola lettura.
+- Niente runner di GitHub sul PC o sul server dell'owner: il repository è pubblico e una PR
+  ostile ci farebbe girare il suo codice.
 
 ## 9. Come si rivede (chi fa l'ultimo controllo)
 

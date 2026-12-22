@@ -25,7 +25,7 @@ in che ordine, e quando una cosa è finita.
 | Owner | persona | Decide, prova su Discord, mette in linea |
 
 - Si risparmiano richieste: un agente alla volta per area, schede brevi, niente
-  riletture del progetto, niente suite completa durante lo sviluppo.
+  riletture del progetto, la suite completa solo dopo un'unione (`scripts/suite.sh`).
 - La revisione **non si salta mai**, anche se il blocco è piccolo.
 
 ## 3. Preparare la macchina (una volta per sessione)
@@ -90,8 +90,8 @@ git config user.name "Yokai Bot Dev" && git config user.email "dev@yokai-bot.loc
 4. Issue fuori catalogo: #142 voce, #94 NSFW, #77 lingue, #91 pannello, #151
    premium, #157, #70, #67, #154.
 5. Aree con l'issue chiusa: controllare a mano le voci «non trovate» di `STATO.md`.
-6. Alla fine, una volta sola: suite completa (`python3 -m pytest -q`, con
-   `nohup`), correzioni, `cacciatore-bug` e `revisore-capo` su tutto, poi prove
+6. Prima di pubblicare: suite completa (`bash scripts/suite.sh`, circa 15 minuti), correzioni,
+   `cacciatore-bug` e `revisore-capo` su tutto, poi prove
    live dell'owner e messa in linea.
 
 ## 7. Modello di scheda per l'agente di sviluppo

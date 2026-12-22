@@ -2264,3 +2264,12 @@ conservazione) e impostare nella console la conservazione più corta.
 - [ ] `SIC-NUKE-BOT` — anti-nuke acceso, `ban_kick` a 2. Con un moderatore di prova (non fidato, ruolo sotto il bot) dai tre
   `/mod-ban ban` (o kick, softban, tempban) di fila: al terzo il bot gli toglie il potere, apre il caso anti-nuke e avvisa. Lo
   stesso dal tasto destro e dal pannello. Il proprietario e un fidato non vengono fermati; `/mod-casi registra` non conta.
+
+## Clip, emoji, editor e invito NSFW (D225, 22/12/2026)
+
+- [ ] `SIC-CLIP` — pubblica dal Desktop una clip vera di OBS (MP4) e una WebM: su Discord partono, con audio e durata giusti.
+  Una clip con posizione GPS nei dati (dal telefono): scaricala da Discord, `exiftool` non mostra né posto né modello.
+- [ ] `SIC-EMOJI` — aggiungi un'emoji PNG, una GIF animata e uno sticker APNG: si vedono e si muovono. Una WebP animata è rifiutata con un messaggio chiaro.
+- [ ] `PAN-EDITOR` — pannello, da telefono e da PC: `/editor/benvenuto/immagine` e `/editor/card` mostrano l'anteprima, salvano, e il
+  benvenuto e la card nel server sono uguali all'anteprima. Aggiungi e togli una domanda in un modulo dei ticket.
+- [ ] `NSFW-INVITO` — dal pannello, l'invito del bot NSFW compare solo dopo la verifica dell'età e porta il bot nel server giusto.
