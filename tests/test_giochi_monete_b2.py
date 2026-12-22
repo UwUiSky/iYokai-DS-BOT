@@ -121,9 +121,10 @@ async def test_pausa_tra_partite_e_saldo_non_basta(cog, clean_db):
     assert i.response.send_message.await_args.kwargs.get("ephemeral") is True
     await leveling_settings_repo.set_options(G, attesa_gioco=0)
     saldo = (await leveling_repo.get_totals(G, 1)).coins_total
+    await leveling_repo.add_coins(G, 1, 10 - saldo)  # la prima partita può aver vinto molto: si riparte da 10
     i2 = _i()
     await cog.scala.callback(cog, i2, 100)  # più del saldo
-    assert (await leveling_repo.get_totals(G, 1)).coins_total == saldo
+    assert (await leveling_repo.get_totals(G, 1)).coins_total == 10
 
 
 @pytest.mark.asyncio

@@ -22,6 +22,8 @@ from ac_driver.tests import compilatori as cc
 RADICE = Path(__file__).resolve().parent.parent
 SECONDI = int(os.environ.get("IYOKAI_FUZZ_SECONDI", "8"))
 CLANG = shutil.which("clang")
+# Il sanitizer da solo occupa anche 2,6 GB su certe macchine: si limita ogni nostra richiesta di memoria, non il totale.
+TETTI_MEMORIA = ("-malloc_limit_mb=64", "-rss_limit_mb=0")
 SOLO_LINUX = pytest.mark.skipif(not cc.SU_LINUX, reason="ASan e il fuzzer girano su Linux (bot.yml)")
 
 
@@ -65,7 +67,7 @@ def test_nessun_dato_storto_fa_leggere_fuori_dal_buffer(fuzzer, tmp_path):
     for nome, dati in SEMI.items():
         (corpo / nome).write_bytes(dati)
     r = subprocess.run(
-        [str(fuzzer), f"-max_total_time={SECONDI}", "-max_len=6000", "-timeout=5", "-print_final_stats=1", f"-artifact_prefix={tmp_path}/", str(corpo)],
+        [str(fuzzer), f"-max_total_time={SECONDI}", "-max_len=6000", "-timeout=5", "-print_final_stats=1", *TETTI_MEMORIA, f"-artifact_prefix={tmp_path}/", str(corpo)],
         capture_output=True, text=True, check=False, timeout=SECONDI + 120,
     )
     assert r.returncode == 0, r.stderr[-4000:]
