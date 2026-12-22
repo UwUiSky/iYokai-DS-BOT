@@ -484,6 +484,7 @@ def registra_rotte(
     # ------------------------------------------------------------ clip (D159)
     STATO_CLIP = {
         clip.ARCHIVIO_SPENTO: 503, clip.ARCHIVIO_NON_RAGGIUNGIBILE: 502, clip.SOTTO_CARICO: 503, clip.NON_RIMOSSA: 502,
+        desktop_clip.CARICAMENTO_LENTO: 408,
         clip_logic.ERR_VUOTA: 400, clip_logic.ERR_TROPPO_GRANDE: 413, clip_logic.ERR_TIPO: 415,
         clip_logic.ERR_LIMITE_GIORNO: 429, clip_logic.ERR_LIMITE_GLOBALE: 429, clip_logic.ERR_TROPPE_CLIP: 409,
         desktop_clip.RICHIESTA_NON_VALIDA: 400, clip.CLIP_SCONOSCIUTA: 404, clip.SERVER_SCONOSCIUTO: 404,

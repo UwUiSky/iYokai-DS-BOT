@@ -22,6 +22,7 @@ from core import clip_connettori
 from core import clip_logic as L
 from core import clip_servizio as servizio
 from core.allegati_cancello import cancello
+from core import desktop_clip
 from core.repositories.clip_repo import ClipRepository
 from tests.support.discord_fakes import fake_text_channel
 from tests.test_desktop_api import ME, _auth, mondo  # noqa: F401 - `mondo` è una fixture
@@ -151,10 +152,49 @@ async def test_un_solo_caricamento_alla_volta_a_persona(clip):
     assert (await primo).status == 201
 
 
-async def test_il_cancello_pieno_ferma_il_caricamento(clip, monkeypatch):
-    monkeypatch.setattr(cancello, "max_in_attesa", 0)
-    r = await _carica(clip)
-    assert r.status == 503 and (await r.json())["errore"] == "sotto_carico" and not clip.visti
+async def _lento(clip, pausa, *, pezzi=50):
+    """Un caricamento vero che manda l'inizio del video e poi un byte ogni `pausa` secondi (W2)."""
+    corpo = _corpo()()
+    dati = bytearray()
+
+    class _Raccogli:
+        async def write(self, pezzo):
+            dati.extend(pezzo)
+
+    await corpo.write(_Raccogli())
+    taglio = dati.index(b"isomiso2") + 200
+
+    async def flusso():
+        yield bytes(dati[:taglio])
+        for _ in range(3):  # il lettore multipart resta un pezzo indietro: qualche pezzo subito lo porta dentro il video
+            await asyncio.sleep(0.05)
+            yield b"\x00" * 100
+        for _ in range(pezzi):
+            await asyncio.sleep(pausa)
+            yield b"\x00" * 100
+
+    intestazioni = {**_auth(clip.m), "Content-Type": corpo.content_type, "Content-Length": str(len(dati))}
+    return await clip.m.client.post("/api/desktop/clip", headers=intestazioni, data=flusso())
+
+
+async def test_un_caricamento_fermo_non_occupa_il_cancello_e_scade(clip, monkeypatch):
+    monkeypatch.setattr(desktop_clip, "ATTESA_PEZZO_S", 1.0)
+    prima = set(_temporanei())
+    richiesta = asyncio.ensure_future(_lento(clip, 3, pezzi=2))
+    await asyncio.sleep(0.7)
+    assert cancello.in_attesa == 0 and set(_temporanei()) != prima  # sta ricevendo, senza posto del cancello
+    r = await asyncio.wait_for(richiesta, 10)
+    assert r.status == 408 and (await r.json())["errore"] == "caricamento_lento"
+    assert set(_temporanei()) == prima and not clip.visti
+
+
+@pytest.mark.parametrize("nome,valore", [("VELOCITA_MINIMA", 10_000_000), ("TEMPO_MASSIMO_S", 0.8)])
+async def test_un_caricamento_a_gocce_viene_chiuso(clip, monkeypatch, nome, valore):
+    monkeypatch.setattr(desktop_clip, "GRAZIA_S", 0.5)
+    monkeypatch.setattr(desktop_clip, nome, valore)
+    prima = set(_temporanei())
+    r = await asyncio.wait_for(_lento(clip, 0.1), 15)
+    assert r.status == 408 and set(_temporanei()) == prima
 
 
 async def _mia(clip, user=ME, codice="abcdefghjk"):
