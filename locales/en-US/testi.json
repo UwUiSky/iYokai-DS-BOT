@@ -10126,5 +10126,11 @@
   "amfile_na_troppo_grande": "too large",
   "amfile_na_limite": "too many files in a short time",
   "amfile_na_lettura": "could not be read",
-  "testo_non_ammesso": "This text contains words or invites that aren't allowed here, so I won't post it."
+  "testo_non_ammesso": "This text contains words or invites that aren't allowed here, so I won't post it.",
+  "app_avviso_staff": "{server}: {testo}",
+  "app_avviso_giveaway": "You won “{premio}” in {server}!",
+  "pw_nsfw_invito_titolo": "Add the NSFW bot",
+  "pw_nsfw_invito_intro": "Pick a server. The bot only works after `/nsfw-admin attiva` and only in age-restricted channels.",
+  "pw_nsfw_invito_aggiungi": "Add",
+  "pw_nsfw_invito_presente": "the bot is already there"
 }

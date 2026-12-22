@@ -58,7 +58,7 @@ MAX_EVENTI_PER_UTENTE = 500
 TIPO_MENZIONE = "menzione"
 TIPO_RISPOSTA = "risposta"
 TIPO_PAROLA = "parola"
-TIPI_EVENTO = (TIPO_MENZIONE, TIPO_RISPOSTA, TIPO_PAROLA, "promemoria", "assistenza", "staff", "streamer")
+TIPI_EVENTO = (TIPO_MENZIONE, TIPO_RISPOSTA, TIPO_PAROLA, "promemoria", "assistenza", "staff", "streamer", "giveaway")
 
 
 class ErroreDesktop(Exception):

@@ -28,11 +28,13 @@ TESTI = {
         "menzione": "{autore} ti ha menzionato in #{canale}", "risposta": "{autore} ti ha risposto in #{canale}",
         "parola": "{autore} ha scritto una tua parola chiave in #{canale}", "promemoria": "Promemoria",
         "assistenza": "Assistenza iYokai", "staff": "Avviso per lo staff", "streamer": "{canale} è in diretta",
+        "giveaway": "Hai vinto un giveaway!",
     },
     "en": {
         "menzione": "{autore} mentioned you in #{canale}", "risposta": "{autore} replied to you in #{canale}",
         "parola": "{autore} wrote one of your keywords in #{canale}", "promemoria": "Reminder",
         "assistenza": "iYokai support", "staff": "Staff alert", "streamer": "{canale} is live",
+        "giveaway": "You won a giveaway!",
     },
 }
 

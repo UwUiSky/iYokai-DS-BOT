@@ -27,6 +27,7 @@ from discord.ext import commands
 from core.bounded_cache import BoundedCache
 from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.database import db
+from core.desktop_eventi import avvisa_staff
 from core.i18n import testo_per
 from core.premium import PremiumModule, registry
 from cogs.moderation._shared import MODULE_REPORT, ensure_module_enabled
@@ -161,6 +162,7 @@ async def invia_segnalazione(
     await interaction.followup.send(
         await testo_per(interaction, "report_segnalazione_inviata_allo_staff_grazie"), ephemeral=True
     )
+    await avvisa_staff(interaction.guild, f"{embed.title}: {member.display_name}", canale=channel)
 
 
 class ModerationReportCog(CogConGruppi, commands.Cog):

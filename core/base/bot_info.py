@@ -23,6 +23,11 @@ PERMESSI_MOD = discord.Permissions(
     embed_links=True, attach_files=True, read_message_history=True, manage_messages=True,
     kick_members=True, ban_members=True, moderate_members=True, manage_roles=True,
 )
+# iYokai NSFW: risponde ai suoi comandi e pubblica nei canali vietati ai minori.
+PERMESSI_NSFW = discord.Permissions(
+    view_channel=True, send_messages=True, send_messages_in_threads=True, embed_links=True, attach_files=True,
+    read_message_history=True,
+)
 
 
 @functools.cache
@@ -63,6 +68,14 @@ def url_invito(application_id: int | None, guild_id: int | None = None) -> str |
     return discord.utils.oauth_url(
         application_id, permissions=PERMESSI_INVITO, scopes=("bot", "applications.commands"), **extra
     )
+
+
+def url_invito_nsfw(application_id: int | None, guild_id: int | None = None) -> str | None:
+    """Il link per aggiungere iYokai NSFW: solo i permessi per pubblicare (lo mostra la pagina dell'età, a chi l'ha verificata)."""
+    if not application_id:
+        return None
+    extra = {"guild": discord.Object(id=guild_id)} if guild_id else {}
+    return discord.utils.oauth_url(application_id, permissions=PERMESSI_NSFW, scopes=("bot", "applications.commands"), **extra)
 
 
 def url_invito_mod(application_id: int | None, guild_id: int | None = None) -> str | None:

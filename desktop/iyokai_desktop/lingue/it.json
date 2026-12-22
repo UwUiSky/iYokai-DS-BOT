@@ -151,6 +151,7 @@
   "err_appunti_vuoti": "Gli appunti sono vuoti.",
   "nav_streamer": "Streamer",
   "tipo_streamer": "Dirette",
+  "tipo_giveaway": "Giveaway",
   "avviso_streamer": "{canale} è in diretta",
   "toast_guarda": "Guarda",
   "toast_apri_su": "Apri su {sito}",

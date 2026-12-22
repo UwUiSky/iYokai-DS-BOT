@@ -6,8 +6,9 @@ Si fa una volta sola e non si cambia più; chi risulta minorenne è bloccato. Il
 richieste per persona e per indirizzo. Le operazioni stanno in `core/nsfw/nsfw_eta.py` (le usa anche il bot).
 Con un fornitore attivo (D204) la pagina offre anche la verifica con selfie: `POST /nsfw-eta/verifica` apre la sessione e manda
 la persona al fornitore, `GET /nsfw-eta/ritorno` è dove torna, `POST /api/nsfw-eta/webhook/{fornitore}` è il webhook firmato.
-Funzioni coperte: SPEC §16.10 (NF-23, D195, D204)
-Dipende da: core/nsfw/nsfw_eta.py, core/verifica/verifica_eta.py
+L'invito di iYokai NSFW si vede solo qui e solo a chi ha superato la verifica (NF-20): un link per ogni server che gestisce.
+Funzioni coperte: SPEC §16.10 (NF-20, NF-23, D195, D204)
+Dipende da: core/nsfw/nsfw_eta.py, core/nsfw/nsfw_bot.py, core/verifica/verifica_eta.py
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ import asyncio
 
 from aiohttp import web
 
+from core import bot_info, nsfw_bot
 from core import nsfw_eta as eta
 from core import verifica_eta as ve
 from core.i18n import t
@@ -54,14 +56,26 @@ _DA_VERIFICA = {
 }
 CAMPO_DATA = "nascita"
 CAMPO_CONFERMA = "conferma_vera"
+MAX_SERVER_INVITO = 100  # righe nella pagina
 
 
-def registra_rotte(app: web.Application, *, pagina, errore, scrittura, chiave_utente, ip, imposta_ritorno) -> None:
+def registra_rotte(app: web.Application, *, pagina, errore, scrittura, chiave_utente, ip, imposta_ritorno, server_gestibili) -> None:
     limite_persona = LimiteFrequenza(10, 3600)
     limite_ip = LimiteFrequenza(30, 3600)
 
     def vai(url: str) -> web.Response:
         return web.Response(status=302, headers={"Location": url})
+
+    async def inviti(utente: int, stato: str) -> list[tuple[str, str | None]]:
+        """(nome del server, link; None = il bot c'è già). Vuoto finché l'età non è verificata o se il bot è spento."""
+        client = nsfw_bot.client_nsfw() if stato == eta.OK else None
+        if client is None or not client.application_id:
+            return []
+        presenti = {g.id for g in client.guilds}
+        return [
+            (g.name, None if g.id in presenti else bot_info.url_invito_nsfw(client.application_id, g.id))
+            for g in (await server_gestibili(utente))[:MAX_SERVER_INVITO]
+        ]
 
     async def mostra(request: web.Request) -> web.Response:
         utente = request.get(chiave_utente)
@@ -74,7 +88,9 @@ def registra_rotte(app: web.Application, *, pagina, errore, scrittura, chiave_ut
         voce = ESITI.get(request.query.get("esito", ""))
         if voce:
             extra = {"messaggio": t(voce[0], lingua_di(request)), "errore": voce[1]}
-        return pagina(request, "nsfw_eta.html", stato=stato, puo_verificare=await ve.puo_verificare(utente, stato), campo_data=CAMPO_DATA, campo_conferma=CAMPO_CONFERMA, **extra)
+        return pagina(request, "nsfw_eta.html", stato=stato, puo_verificare=await ve.puo_verificare(utente, stato),
+                      campo_data=CAMPO_DATA, campo_conferma=CAMPO_CONFERMA,
+                      inviti=await inviti(utente, stato), **extra)
 
     async def invia(request: web.Request) -> web.Response:
         form, rifiuto = await scrittura(request)

@@ -2,7 +2,7 @@
 core/utilita/giveaway_fine.py
 =============================
 Fine di un giveaway: annuncio dei vincitori (con il bottone «Riepilogo»), ruolo premio, messaggio privato
-ai vincitori e riga nel canale di log. Lo usano il worker alla scadenza e il menu «Riestrai giveaway».
+e avviso nell'app ai vincitori, e riga nel canale di log. Lo usano il worker alla scadenza e il menu «Riestrai giveaway».
 Funzioni coperte: SPEC §15.5 (NF-28), catalogo UTL-116, 120, 131, 132, 133
 """
 
@@ -14,6 +14,7 @@ import logging
 import discord
 
 from core.moderation_shadowban import add_roles_se_libero
+from core.desktop_eventi import avvisa_utente
 from core.giveaway_logic import pick_winners_pesati, riempi
 from core.i18n import t
 from core.voce_eventi_logic import lancia_evento_vocale
@@ -166,4 +167,6 @@ async def concludi(
         return
     premio = await dai_ruolo_premio(guild, giveaway, vincitori)
     await avvisa_vincitori(guild, giveaway, vincitori, opzioni.msg_dm, lingua)
+    for uid in vincitori:  # nell'app, a chi l'ha collegata: anche se il server non manda messaggi privati
+        await avvisa_utente(uid, "giveaway", t("app_avviso_giveaway", lingua, premio=giveaway.prize, server=getattr(guild, "name", "")), guild.id)
     await scrivi_nel_log(guild, opzioni.canale_log, giveaway, vincitori, lingua, premio_dato=premio, riestrazione=riestrazione)

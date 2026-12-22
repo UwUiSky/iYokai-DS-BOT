@@ -108,3 +108,23 @@ async def test_limite_di_richieste(sito):
         assert stati[:10] == [302] * 10 and 429 in stati[10:]
     finally:
         await client.close()
+
+
+async def test_l_invito_del_bot_nsfw_solo_dopo_la_verifica(sito, monkeypatch):
+    from types import SimpleNamespace
+
+    from core import nsfw_bot
+
+    client = await _client(sito.app)
+    monkeypatch.setattr(nsfw_bot, "_client", SimpleNamespace(application_id=4242, guilds=[]))
+    try:
+        await _entra(client)
+        assert "client_id=4242" not in await (await client.get("/nsfw-eta")).text()  # età non ancora dichiarata
+        await client.post("/nsfw-eta", data=_modulo(await _csrf(client, "/nsfw-eta")), allow_redirects=False)
+        html = await (await client.get("/nsfw-eta")).text()
+        assert "client_id=4242" in html and f"guild_id={sito.bot.guilds[0].id}" in html
+        assert "<b>di</b>" not in html  # il nome del server è testo, mai HTML
+        monkeypatch.setattr(nsfw_bot, "_client", SimpleNamespace(application_id=4242, guilds=sito.bot.guilds))
+        assert "client_id=4242" not in await (await client.get("/nsfw-eta")).text()  # il bot c'è già
+    finally:
+        await client.close()

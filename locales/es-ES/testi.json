@@ -10126,5 +10126,11 @@
   "amfile_na_troppo_grande": "demasiado grande",
   "amfile_na_limite": "demasiados archivos en poco tiempo",
   "amfile_na_lettura": "no se pudo leer",
-  "testo_non_ammesso": "Este texto contiene palabras o invitaciones que aquí no están permitidas: no lo publico."
+  "testo_non_ammesso": "Este texto contiene palabras o invitaciones que aquí no están permitidas: no lo publico.",
+  "app_avviso_staff": "{server}: {testo}",
+  "app_avviso_giveaway": "¡Has ganado «{premio}» en {server}!",
+  "pw_nsfw_invito_titolo": "Añadir el bot NSFW",
+  "pw_nsfw_invito_intro": "Elige el servidor. El bot solo funciona después de `/nsfw-admin attiva` y solo en canales con restricción de edad.",
+  "pw_nsfw_invito_aggiungi": "Añadir",
+  "pw_nsfw_invito_presente": "el bot ya está"
 }

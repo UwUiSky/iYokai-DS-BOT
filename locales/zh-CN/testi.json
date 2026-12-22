@@ -10126,5 +10126,11 @@
   "amfile_na_troppo_grande": "文件过大",
   "amfile_na_limite": "短时间内文件过多",
   "amfile_na_lettura": "无法读取",
-  "testo_non_ammesso": "这段文字包含此处不允许的词语或邀请链接，我不会发布。"
+  "testo_non_ammesso": "这段文字包含此处不允许的词语或邀请链接，我不会发布。",
+  "app_avviso_staff": "{server}：{testo}",
+  "app_avviso_giveaway": "你在 {server} 赢得了“{premio}”！",
+  "pw_nsfw_invito_titolo": "添加 NSFW 机器人",
+  "pw_nsfw_invito_intro": "选择服务器。机器人仅在执行 `/nsfw-admin attiva` 后并仅在限制级频道中工作。",
+  "pw_nsfw_invito_aggiungi": "添加",
+  "pw_nsfw_invito_presente": "机器人已在服务器中"
 }

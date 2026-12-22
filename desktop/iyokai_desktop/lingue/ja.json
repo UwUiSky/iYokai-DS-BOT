@@ -151,6 +151,7 @@
   "err_appunti_vuoti": "クリップボードが空です。",
   "nav_streamer": "配信者",
   "tipo_streamer": "ライブ",
+  "tipo_giveaway": "プレゼント",
   "avviso_streamer": "{canale} が配信中です",
   "toast_guarda": "視聴",
   "toast_apri_su": "{sito} で開く",

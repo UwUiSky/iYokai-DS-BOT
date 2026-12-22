@@ -151,6 +151,7 @@
   "err_appunti_vuoti": "Die Zwischenablage ist leer.",
   "nav_streamer": "Streamer",
   "tipo_streamer": "Live",
+  "tipo_giveaway": "Verlosungen",
   "avviso_streamer": "{canale} ist live",
   "toast_guarda": "Ansehen",
   "toast_apri_su": "Auf {sito} öffnen",

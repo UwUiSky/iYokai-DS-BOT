@@ -10126,5 +10126,11 @@
   "amfile_na_troppo_grande": "слишком большой",
   "amfile_na_limite": "слишком много файлов за короткое время",
   "amfile_na_lettura": "не удалось прочитать",
-  "testo_non_ammesso": "В этом тексте есть слова или приглашения, которые здесь запрещены: я его не опубликую."
+  "testo_non_ammesso": "В этом тексте есть слова или приглашения, которые здесь запрещены: я его не опубликую.",
+  "app_avviso_staff": "{server}: {testo}",
+  "app_avviso_giveaway": "Вы выиграли «{premio}» на сервере {server}!",
+  "pw_nsfw_invito_titolo": "Добавить NSFW-бота",
+  "pw_nsfw_invito_intro": "Выберите сервер. Бот работает только после `/nsfw-admin attiva` и только в каналах с возрастным ограничением.",
+  "pw_nsfw_invito_aggiungi": "Добавить",
+  "pw_nsfw_invito_presente": "бот уже на сервере"
 }

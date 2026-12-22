@@ -151,6 +151,7 @@
   "err_appunti_vuoti": "El portapapeles está vacío.",
   "nav_streamer": "Streamers",
   "tipo_streamer": "En directo",
+  "tipo_giveaway": "Sorteos",
   "avviso_streamer": "{canale} está en directo",
   "toast_guarda": "Ver",
   "toast_apri_su": "Abrir en {sito}",

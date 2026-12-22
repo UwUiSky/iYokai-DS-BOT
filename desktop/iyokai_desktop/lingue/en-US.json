@@ -151,6 +151,7 @@
   "err_appunti_vuoti": "The clipboard is empty.",
   "nav_streamer": "Streamers",
   "tipo_streamer": "Live",
+  "tipo_giveaway": "Giveaways",
   "avviso_streamer": "{canale} is live",
   "toast_guarda": "Watch",
   "toast_apri_su": "Open on {sito}",
