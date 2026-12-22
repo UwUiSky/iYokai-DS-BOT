@@ -14,7 +14,7 @@ import pytest
 from cogs.moderation._shared import MODULE_ACTIONS
 from cogs.moderation.actions import ModerationActionsCog
 from cogs.moderation.opzioni import OpzioniModerazioneCog
-from cogs.utility.config_history import errore_chiavi_solo_proprietario
+from core.config_schema import proteggi_configurazione
 from core import moderation_opzioni as opzioni
 from core.database import db
 from core.moderation_bulk_logic import azzera_usi
@@ -156,9 +156,9 @@ async def test_ruoli_immuni_li_sceglie_solo_il_proprietario():
 
     # Anche l'import della configurazione: un admin non se li cambia.
     server = fake_guild(SERVER, owner_id=PROPRIETARIO)
-    admin = fake_member(MOD)
-    assert await errore_chiavi_solo_proprietario(server, admin, {"mod_ruoli_immuni": [5]})
-    assert await errore_chiavi_solo_proprietario(server, admin, {"mod_ruoli_immuni": [IMMUNE]}) is None
+    prima = {"modules": {}, "settings": {"mod_ruoli_immuni": [IMMUNE]}}
+    _, scritte, rimasti = await proteggi_configurazione(server, MOD, prima, {}, {"mod_ruoli_immuni": [5]})
+    assert scritte == {"mod_ruoli_immuni": [IMMUNE]} and rimasti == ["mod_ruoli_immuni"]
 
 
 def test_lettura_ignora_valori_sporchi():

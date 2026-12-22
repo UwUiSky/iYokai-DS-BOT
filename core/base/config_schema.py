@@ -16,7 +16,9 @@ import logging
 import discord
 
 from core.database import db
+from core.backup_permessi_logic import SETTING_LIVELLO as SETTING_LIVELLO_BACKUP
 from core.i18n import ErroreTesto, lingua_valida, lingue_disponibili, testo_guild
+from core.moderation_opzioni import SETTING_RUOLI_IMMUNI
 from core.premium import registry
 
 logger = logging.getLogger("iyokai.config_schema")
@@ -24,6 +26,11 @@ logger = logging.getLogger("iyokai.config_schema")
 # Moduli che difendono il server: accenderli o spegnerli è una mossa da livello SECURITY, e il proprietario
 # del server ne viene avvisato. Un helper con la sola «Gestisci server» non deve poterli spegnere dal pannello.
 MODULI_SICUREZZA = frozenset({"anti_nuke", "anti_raid", "verify", "spam_trap", "global_ban", "lockdown"})
+
+# Chiavi che decidono chi può fare cosa: le cambia solo il proprietario del server (o un extra owner).
+CHIAVI_SOLO_PROPRIETARIO = (SETTING_LIVELLO_BACKUP, SETTING_RUOLI_IMMUNI, "automod_parole_base")
+# Impostazioni dei moduli di sicurezza in guild_config: senza, il modulo resta acceso ma non protegge.
+PREFISSI_PROTETTI = ("verify_", "spam_trap_")
 
 
 class ImpostazioneNonValida(ErroreTesto):
@@ -100,3 +107,77 @@ async def imposta_lingua_server(guild_id: int, codice: str, changed_by: int | No
     valida_lingua(codice)
     await db.set_guild_language(guild_id, codice, changed_by=changed_by)
     return codice
+
+
+# ----------------------------------------------------------------------
+# Reset, import e rollback: scrivono in blocco, ma non spengono le protezioni
+# ----------------------------------------------------------------------
+async def puo_togliere_protezioni(guild: discord.Guild, user_id: int) -> bool:
+    """Solo il proprietario del server o un extra owner: un account admin rubato non deve bastare."""
+    if user_id == guild.owner_id:
+        return True
+    from core.repositories.security_repo import security_repo
+    from core.security_logic import is_extra_owner
+
+    return is_extra_owner(user_id, (await security_repo.get_settings(guild.id)).anti_nuke)
+
+
+def _tieni(prima: dict, dopo: dict, chiavi, normale) -> list[str]:
+    """Rimette in `dopo` il valore di `prima` per le `chiavi` che cambierebbero; restituisce quali."""
+    rimaste = []
+    for chiave in sorted(chiavi):
+        if normale(prima.get(chiave)) == normale(dopo.get(chiave)):
+            continue
+        rimaste.append(chiave)
+        if chiave in prima:
+            dopo[chiave] = prima[chiave]
+        else:
+            dopo.pop(chiave, None)
+    return rimaste
+
+
+async def proteggi_configurazione(guild, user_id: int, prima: dict, moduli: dict, settings: dict) -> tuple[dict, dict, list[str]]:
+    """
+    Moduli e impostazioni che `user_id` può davvero scrivere sopra la configurazione `prima`, e i nomi di ciò che
+    resta com'era (vuoto per proprietario ed extra owner).
+    """
+    nuovi_moduli, nuove = dict(moduli), dict(settings)
+    attuali = prima.get("settings", {})
+    protette = {k for k in {*attuali, *nuove} if k in CHIAVI_SOLO_PROPRIETARIO or k.startswith(PREFISSI_PROTETTI)}
+    rimasti = _tieni(prima.get("modules", {}), nuovi_moduli, MODULI_SICUREZZA, bool)
+    rimasti += _tieni(attuali, nuove, protette, lambda valore: valore)
+    if not rimasti or await puo_togliere_protezioni(guild, user_id):
+        return moduli, settings, []
+    return nuovi_moduli, nuove, rimasti
+
+
+async def proteggi_rollback(guild, user_id: int, voce) -> tuple[dict | None, list[str]]:
+    """
+    Lo stesso controllo per il rollback della voce di storico `voce`. Restituisce (configurazione da ripristinare,
+    nomi rimasti com'erano). La configurazione c'è solo per reset e import; per una voce singola, se l'elenco dei
+    rimasti non è vuoto il rollback non va fatto.
+    """
+    attuale = await db.get_full_config(guild.id)
+    moduli, settings = dict(attuale["modules"]), dict(attuale["settings"])
+    vecchio = voce.old_value
+    if voce.change_type == "module":
+        moduli[voce.key_name] = bool(vecchio)
+    elif voce.change_type == "setting" and voce.key_name != "language":
+        settings.pop(voce.key_name, None)
+        if vecchio is not None:
+            settings[voce.key_name] = vecchio
+    elif voce.change_type in ("reset", "import") and isinstance(vecchio, dict):
+        if not (isinstance(vecchio.get("modules"), dict) and isinstance(vecchio.get("settings"), dict)):
+            return None, []
+        moduli, settings, rimasti = await proteggi_configurazione(
+            guild, user_id, attuale, vecchio["modules"], vecchio["settings"]
+        )
+        return {**vecchio, "modules": moduli, "settings": settings}, rimasti
+    return None, (await proteggi_configurazione(guild, user_id, attuale, moduli, settings))[2]
+
+
+async def avvisa_protezioni_spente(guild, prima: dict, dopo: dict, changed_by: int) -> None:
+    """DM al proprietario per ogni modulo di sicurezza spento da un altro (`prima` e `dopo`: stato dei moduli)."""
+    for nome in sorted(MODULI_SICUREZZA):
+        if prima.get(nome) and not dopo.get(nome):
+            await _avvisa_proprietario(guild, nome, False, changed_by)

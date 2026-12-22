@@ -10109,5 +10109,6 @@
   "leveling_gilda_pausa": "ギルドは{v1}時間に1つしか作れません。あとでもう一度お試しください。",
   "leveling_gilda_nome_non_valido": "ギルド名が無効です。招待リンク、メンション、見えない文字を除くと何も残りません。",
   "leveling_gilda_nome_staff": "ギルド名またはタグがスタッフやボットを装っています（「discord」「iyokai」「staff」「mod」「admin」など）。別の名前にしてください。",
-  "voicetemp_nome_non_ammesso": "この名前は使えません。招待リンク、サーバーで禁止されている言葉、または見えない文字だけが含まれています。別の名前にしてください。"
+  "voicetemp_nome_non_ammesso": "この名前は使えません。招待リンク、サーバーで禁止されている言葉、または見えない文字だけが含まれています。別の名前にしてください。",
+  "cfg_rimasto_protetto": "🔒 変更されていません：{elenco}。変更できるのはサーバーのオーナーかエクストラオーナーだけです。"
 }

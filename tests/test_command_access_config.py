@@ -157,9 +157,9 @@ async def test_rollback_che_rimette_il_ruolo_admin_serve_amministratore():
 
 
 # ---- Livello dei permessi di backup: lo cambia solo il proprietario ----
-async def test_import_livello_backup_da_admin_rifiutato():
+async def test_import_livello_backup_da_admin_resta_com_era():
     msg = await _importa_come(discord.Permissions(administrator=True), {"backup_livello_permessi": "admin_tutto"})
-    assert "✅" not in msg and "proprietario" in msg
+    assert "backup_livello_permessi" in msg and "proprietario" in msg
     assert (await db.get_full_config(GUILD))["settings"] == {}
 
 

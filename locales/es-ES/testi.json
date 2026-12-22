@@ -10109,5 +10109,6 @@
   "leveling_gilda_pausa": "Solo puedes crear un clan cada {v1} horas. Inténtalo más tarde.",
   "leveling_gilda_nome_non_valido": "El nombre del clan no es válido: tras la limpieza (sin invitaciones, menciones ni caracteres invisibles) no queda nada.",
   "leveling_gilda_nome_staff": "El nombre o la etiqueta del clan imita al staff o al bot (palabras como «discord», «iyokai», «staff», «mod», «admin»). Elige otro.",
-  "voicetemp_nome_non_ammesso": "Este nombre no está permitido: contiene una invitación, palabras prohibidas por el servidor o solo caracteres invisibles. Elige otro."
+  "voicetemp_nome_non_ammesso": "Este nombre no está permitido: contiene una invitación, palabras prohibidas por el servidor o solo caracteres invisibles. Elige otro.",
+  "cfg_rimasto_protetto": "🔒 Sin cambios: {elenco}. Solo el propietario del servidor o un extra owner puede cambiarlo."
 }
