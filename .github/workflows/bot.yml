@@ -87,9 +87,12 @@ jobs:
       - name: Database di prova
         run: PGPASSWORD=testpass psql -h 127.0.0.1 -U postgres -c "CREATE DATABASE iyokai_test"
       - name: Tutta la suite
-        run: scripts/suite.sh -p no:cacheprovider --cov=core --cov=cogs --cov-report=xml --cov-report=term:skip-covered
+        # La copertura raddoppia i tempi: si misura di notte e a mano. Una prova ferma da 5 minuti scrive dove si è fermata.
+        env:
+          COPERTURA: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '--cov=core --cov=cogs --cov-report=xml --cov-report=term:skip-covered' || '' }}
+        run: scripts/suite.sh -p no:cacheprovider -o faulthandler_timeout=300 --durations=15 $COPERTURA
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
         with:
           name: copertura
           path: coverage.xml
