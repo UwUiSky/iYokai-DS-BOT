@@ -58,6 +58,7 @@ import asyncio
 import functools
 import logging
 import random
+from dataclasses import dataclass
 from urllib.parse import urlparse
 from collections.abc import Coroutine
 from datetime import datetime, timezone
@@ -236,6 +237,98 @@ def _link_spotify(testo: str) -> bool:
     except ValueError:
         return False
     return parti.scheme == "https" and (parti.hostname or "").lower() == "open.spotify.com"
+
+
+class _PlayFermato(Exception):
+    """Il brano non parte: il testo, già nella lingua di chi ha chiesto, dice perché."""
+
+
+@dataclass
+class _Scelta:
+    """I brani che passano le regole del server e quanti ne sono rimasti fuori."""
+
+    tracce: list
+    playlist: wavelink.Playlist | None = None
+    paese: str | None = None
+    fuori_paese: int = 0
+    oltre_8_ore: int = 0
+    non_ammesse: int = 0  # troppo lunghe o con parole vietate
+
+    def messaggio_aggiunta(self, impostazioni, lingua: str) -> str:
+        if self.playlist is None:
+            traccia = self.tracce[0]
+            return testo_tradotto(
+                "music_player_aggiunta_alla_coda", lingua,
+                titolo=truncate_title(traccia.title, 200), durata=format_duration(traccia.length),
+            )
+        nome, totali = truncate_title(self.playlist.name, 200), len(self.playlist)
+        if totali > MAX_PLAYLIST_TRACKS:
+            return testo_tradotto(
+                "music_player_aggiunta_la_playlist_tracce_su", lingua, nome=nome,
+                max_playlist_tracks=MAX_PLAYLIST_TRACKS, tracce_totali=totali,
+            )
+        testo = testo_tradotto("music_player_aggiunta_la_playlist_tracce_alla", lingua, nome=nome, tracce_totali=totali)
+        if self.non_ammesse:
+            chiave = (
+                "music_player_non_ammesse_dalle_regole_del" if impostazioni.banned_words
+                else "music_player_oltre_la_durata_massima_non"
+            )
+            testo += testo_tradotto(chiave, lingua, scartate_lunghe=self.non_ammesse)
+        return testo
+
+
+async def _scegli_brani(risultati, impostazioni, lingua: str) -> _Scelta:
+    paese = paese_effettivo(impostazioni.search_country)
+    if isinstance(risultati, wavelink.Playlist):
+        return await _scegli_da_playlist(risultati, impostazioni, paese, lingua)
+    fuori_paese = 0
+    if paese:  # MUS-015: via i brani che la fonte dice non ascoltabili nel paese del server (senza dato passano).
+        await paesi_spotify(risultati, paese)  # Spotify: i paesi dalla Web API, se ci sono le chiavi (D131)
+        risultati, fuori_paese = togli_non_disponibili(list(risultati), paese)
+        if not risultati:
+            raise _PlayFermato(testo_tradotto("music_paese_nessun_brano", lingua, paese=paese))
+    traccia = risultati[0]
+    if title_blocked(traccia.title, impostazioni):  # MUS-062
+        raise _PlayFermato(testo_tradotto("music_player_questo_brano_contiene_parole_non", lingua))
+    if _oltre_8_ore(traccia):
+        raise _PlayFermato(testo_tradotto(
+            "music_video_troppo_lungo", lingua,
+            titolo=truncate_title(traccia.title, 150), durata=format_duration(traccia.length),
+        ))
+    if _troppo_lungo(traccia, impostazioni):  # MUS-044
+        raise _PlayFermato(msg_brano_troppo_lungo(traccia.title, traccia.length, impostazioni, lingua))
+    return _Scelta([traccia], paese=paese, fuori_paese=fuori_paese)
+
+
+async def _scegli_da_playlist(playlist, impostazioni, paese, lingua: str) -> _Scelta:
+    da_filtrare = truncate_playlist_tracks(playlist, MAX_PLAYLIST_TRACKS)
+    await paesi_spotify(da_filtrare, paese)
+    nel_paese, fuori_paese = togli_non_disponibili(da_filtrare, paese)
+    candidate = [traccia for traccia in nel_paese if not _oltre_8_ore(traccia)]
+    oltre_8_ore = len(nel_paese) - len(candidate)
+    if not candidate and oltre_8_ore and not fuori_paese:
+        raise _PlayFermato(testo_tradotto("music_video_troppo_lungo_playlist", lingua))
+    if not candidate and fuori_paese:
+        raise _PlayFermato(testo_tradotto("music_paese_nessun_brano", lingua, paese=paese))
+    tracce = [
+        traccia for traccia in candidate
+        if not _troppo_lungo(traccia, impostazioni) and not title_blocked(traccia.title, impostazioni)
+    ]
+    if not tracce:
+        raise _PlayFermato(
+            testo_tradotto("music_player_nessun_brano_della_playlist", lingua)
+            if impostazioni.banned_words
+            else testo_tradotto(
+                "music_player_nessun_brano_della_playlist_2", lingua, max_track_minutes=impostazioni.max_track_minutes
+            )
+        )
+    return _Scelta(tracce, playlist, paese, fuori_paese, oltre_8_ore, len(candidate) - len(tracce))
+
+
+def _oltre_8_ore(traccia) -> bool:
+    """MUS-017 (D111): un video oltre 8 ore non entra in coda."""
+    return video_troppo_lungo(getattr(traccia, "length", 0), getattr(traccia, "is_stream", False))
+
 
 class MusicCog(CogConGruppi, commands.Cog):
     def __init__(self, bot: commands.Bot) -> None:
@@ -825,26 +918,51 @@ class MusicCog(CogConGruppi, commands.Cog):
         canale_id, rispondi, cerca=None, fonte=None, aggiunto=None,
     ) -> bool:
         lingua = await lingua_risposta(guild_id, utente_id)  # la risposta va a chi ha chiesto il brano
+        try:
+            player, nodo, nodo_locale = await self._player_e_nodo(guild_id, worker_bot, worker_guild, canale_id, lingua)
+            risultati, nodo = await self._trova_brani(
+                guild_id, utente_id, query, impostazioni, nodo, nodo_locale, cerca, fonte, lingua
+            )
+            scelta = await _scegli_brani(risultati, impostazioni, lingua)
+            if player is None:
+                player = await self._player_nuovo(worker_guild, canale_id, nodo, impostazioni, lingua)
+            await self._metti_in_coda(player, scelta, utente_id, in_cima, impostazioni, rispondi, aggiunto, lingua)
+        except _PlayFermato as fermo:
+            await rispondi(str(fermo))
+            return False
+
+        if not player.playing and not player.queue.is_empty:
+            await self.prepara_annuncio_prossimo(player)  # D203: prima del primo brano
+            prossima = await player.queue.get_wait()
+            await player.play(prossima)
+        elif player.playing:
+            self._annuncio_in_background(player)  # D203: il brano appena messo potrebbe essere il prossimo
+        return True
+
+    async def _player_e_nodo(self, guild_id, worker_bot, worker_guild, canale_id, lingua):
+        """Il player già nel canale (o None), il nodo dove cercare e, per una sessione nuova, il nodo locale."""
         player: wavelink.Player | None = worker_guild.voice_client  # type: ignore[assignment]
         canale_player = getattr(player, "channel", None)
         if canale_player is not None and canale_player.id != canale_id:
             # Il worker è stato spostato altrove: i brani non vanno nella coda dell'altro canale.
-            await rispondi(testo_tradotto(MSG_ALTRO_CANALE, lingua))
-            return False
-        nuova_sessione = player is None
+            raise _PlayFermato(testo_tradotto(MSG_ALTRO_CANALE, lingua))
         gestore: MusicNodeManager | None = getattr(self.bot, "music_nodes", None)
         chiave = chiave_del_bot(worker_bot)
-
-        # D10: il player vive sul nodo del SUO bot; la ricerca gira sullo stesso.
-        # D206: con gli annunci accesi il player nuovo nasce di preferenza sul nodo locale (se pronto).
-        con_annunci = player is None and gestore is not None and await annunci_accesi(guild_id)
-        nodo = player.node if player is not None else (gestore.node_for(chiave, con_annunci) if gestore else None)
+        nodo = nodo_locale = None
+        if player is not None:
+            nodo = player.node  # D10: il player vive sul nodo del SUO bot; la ricerca gira sullo stesso.
+        elif gestore is not None:
+            # D206: con gli annunci accesi il player nuovo nasce di preferenza sul nodo locale (se pronto).
+            nodo = gestore.node_for(chiave, await annunci_accesi(guild_id))
+            nodo_locale = gestore.locale_di(chiave) if nodo is not None else None
         if nodo is None:
-            await rispondi(testo_tradotto("music_nessun_nodo", await lingua_risposta(guild_id, utente_id)))
-            return False
+            raise _PlayFermato(testo_tradotto("music_nessun_nodo", lingua))
+        return player, nodo, nodo_locale
 
-        nodo_locale = gestore.locale_di(chiave) if (gestore and nuova_sessione) else None
+    async def _trova_brani(self, guild_id, utente_id, query, impostazioni, nodo, nodo_locale, cerca, fonte, lingua):
+        """I brani trovati (mai vuoti) e il nodo che li ha dati."""
         paese = paese_effettivo(impostazioni.search_country)  # MUS-015: di base nessun limite
+        risultati = None
         try:
             if cerca is not None:
                 risultati, nodo = await cerca(nodo, nodo_locale)
@@ -855,153 +973,55 @@ class MusicCog(CogConGruppi, commands.Cog):
                     **({"paese": paese} if paese else {}),
                 )
         except fonti_musicali.FonteNonRisponde as exc:
-            await rispondi(await fonti_musicali.messaggio_per_fonte(exc.fonte, guild_id, utente_id))
-            return False
+            raise _PlayFermato(await fonti_musicali.messaggio_per_fonte(exc.fonte, guild_id, utente_id)) from exc
         except wavelink.exceptions.WavelinkException:
             logger.warning("Ricerca musicale fallita sul nodo %s.", nodo.identifier, exc_info=True)
-            risultati = None
         if risultati and impostazioni.audio_only and classify_query(query) == QUERY_TESTO:  # MUS-016
             risultati = preferisci_solo_audio(risultati)
         if not risultati:
-            await rispondi(testo_tradotto("music_nessun_risultato", await lingua_risposta(guild_id, utente_id)))
-            return False
+            raise _PlayFermato(testo_tradotto("music_nessun_risultato", lingua))
+        return risultati, nodo
 
-        # MUS-015: via i brani che la fonte dice non ascoltabili nel paese del server (senza dato passano).
-        scartate_paese = scartati_8_ore = 0
-        if paese and not isinstance(risultati, wavelink.Playlist):
-            await paesi_spotify(risultati, paese)  # Spotify: i paesi dalla Web API, se ci sono le chiavi (D131)
-            risultati, scartate_paese = togli_non_disponibili(list(risultati), paese)
-            if not risultati:
-                await rispondi(testo_tradotto("music_paese_nessun_brano", await lingua_risposta(guild_id, utente_id), paese=paese))
-                return False
+    async def _player_nuovo(self, worker_guild, canale_id, nodo, impostazioni, lingua) -> wavelink.Player:
+        canale_worker = worker_guild.get_channel(canale_id)
+        if canale_worker is None:
+            raise _PlayFermato(testo_tradotto("music_player_non_riesco_a_raggiungere_il_tuo", lingua))
+        player, errore = await self.entra_in_canale(
+            canale_worker, nodo, volume=min(100, impostazioni.max_volume), lingua=lingua
+        )
+        if errore:
+            raise _PlayFermato(errore)
+        attesa = idle_seconds(impostazioni)  # MUS-054
+        if attesa is not None:
+            player.inactive_timeout = attesa
+        return player
 
-        # MUS-044: i brani oltre la durata massima non entrano in coda.
-        scartate_lunghe = 0
-        tracce_playlist: list = []
-        if isinstance(risultati, wavelink.Playlist):
-            da_filtrare = truncate_playlist_tracks(risultati, MAX_PLAYLIST_TRACKS)
-            await paesi_spotify(da_filtrare, paese)
-            candidate, scartate_paese = togli_non_disponibili(da_filtrare, paese)
-            tutte = len(candidate)
-            candidate = [  # MUS-017 (D111): un video oltre 8 ore non entra in coda
-                t for t in candidate if not video_troppo_lungo(getattr(t, "length", 0), getattr(t, "is_stream", False))
-            ]
-            scartati_8_ore = tutte - len(candidate)
-            tracce_playlist = [
-                t for t in candidate
-                if not _troppo_lungo(t, impostazioni) and not title_blocked(t.title, impostazioni)
-            ]
-            scartate_lunghe = len(candidate) - len(tracce_playlist)
-            if not candidate and (scartate_paese or scartati_8_ore):
-                lingua = await lingua_risposta(guild_id, utente_id)
-                await rispondi(
-                    testo_tradotto("music_video_troppo_lungo_playlist", lingua)
-                    if scartati_8_ore and not scartate_paese
-                    else testo_tradotto("music_paese_nessun_brano", lingua, paese=paese)
-                )
-                return False
-            if not tracce_playlist:
-                await rispondi(
-                    testo_tradotto("music_player_nessun_brano_della_playlist", lingua)
-                    if impostazioni.banned_words
-                    else testo_tradotto("music_player_nessun_brano_della_playlist_2", lingua, max_track_minutes=impostazioni.max_track_minutes)
-                )
-                return False
-        elif title_blocked(risultati[0].title, impostazioni):  # MUS-062
-            await rispondi(testo_tradotto("music_player_questo_brano_contiene_parole_non", lingua))
-            return False
-        elif video_troppo_lungo(risultati[0].length, getattr(risultati[0], "is_stream", False)):  # MUS-017 (D111)
-            await rispondi(testo_tradotto(
-                "music_video_troppo_lungo", await lingua_risposta(guild_id, utente_id),
-                titolo=truncate_title(risultati[0].title, 150), durata=format_duration(risultati[0].length),
-            ))
-            return False
-        elif _troppo_lungo(risultati[0], impostazioni):
-            await rispondi(
-                msg_brano_troppo_lungo(risultati[0].title, risultati[0].length, impostazioni, lingua)
-            )
-            return False
-
-        if player is None:
-            canale_worker = worker_guild.get_channel(canale_id)
-            if canale_worker is None:
-                await rispondi(testo_tradotto("music_player_non_riesco_a_raggiungere_il_tuo", lingua))
-                return False
-            player, errore = await self.entra_in_canale(
-                canale_worker, nodo, volume=min(100, impostazioni.max_volume), lingua=lingua
-            )
-            if errore:
-                await rispondi(errore)
-                return False
-            attesa = idle_seconds(impostazioni)  # MUS-054
-            if attesa is not None:
-                player.inactive_timeout = attesa
-
+    async def _metti_in_coda(self, player, scelta, utente_id, in_cima, impostazioni, rispondi, aggiunto, lingua) -> None:
+        """Mette i brani in coda e racconta com'è andata: aggiunti, tagliati, scartati."""
         posti = posti_in_coda(len(player.queue))  # tetto alla coda intera, oltre a quello della singola playlist
         if posti <= 0:
-            await rispondi(testo_tradotto("music_coda_piena", lingua, max=tetto_coda()))
-            return False
-        tagliate_tetto = 0
-        if isinstance(risultati, wavelink.Playlist):
-            tracce_totali = len(risultati)
-            tagliate_tetto = max(0, len(tracce_playlist) - posti)
-            tracce_da_aggiungere = tracce_playlist[:posti]
-            for t in tracce_da_aggiungere:
-                t.extras = {"requester_id": utente_id}  # MUS-036/027/030
-            if in_cima:  # MUS-021
-                for t in reversed(tracce_da_aggiungere):
-                    player.queue.put_at(0, t)
-            else:
-                await self._aggiungi_in_fondo(player, tracce_da_aggiungere, impostazioni)
-            if tracce_totali > MAX_PLAYLIST_TRACKS:
-                await rispondi(testo_tradotto(
-                    "music_player_aggiunta_la_playlist_tracce_su", lingua, nome=truncate_title(risultati.name, 200),
-                    max_playlist_tracks=MAX_PLAYLIST_TRACKS, tracce_totali=tracce_totali,
-                ))
-            else:
-                await rispondi(
-                    testo_tradotto("music_player_aggiunta_la_playlist_tracce_alla", lingua, nome=truncate_title(risultati.name, 200), tracce_totali=tracce_totali)
-                    + (
-                        testo_tradotto("music_player_oltre_la_durata_massima_non", lingua, scartate_lunghe=scartate_lunghe)
-                        if scartate_lunghe and not impostazioni.banned_words
-                        else testo_tradotto("music_player_non_ammesse_dalle_regole_del", lingua, scartate_lunghe=scartate_lunghe)
-                        if scartate_lunghe
-                        else ""
-                    )
-                )
-        else:
-            traccia = risultati[0]
-            traccia.extras = {"requester_id": utente_id}
-            if in_cima:
+            raise _PlayFermato(testo_tradotto("music_coda_piena", lingua, max=tetto_coda()))
+        tracce = scelta.tracce[:posti]
+        for traccia in tracce:
+            traccia.extras = {"requester_id": utente_id}  # MUS-036/027/030
+        if in_cima:  # MUS-021
+            for traccia in reversed(tracce):
                 player.queue.put_at(0, traccia)
-            else:
-                await self._aggiungi_in_fondo(player, [traccia], impostazioni)
-            await rispondi(testo_tradotto(
-                "music_player_aggiunta_alla_coda", lingua, titolo=truncate_title(traccia.title, 200), durata=format_duration(traccia.length),
-            ))
-            if aggiunto is not None:  # MUS-017: forse il video ha l'elenco dei brani
-                try:
-                    await aggiunto(player, traccia)
-                except Exception:
-                    logger.exception("Proposta dell'elenco dei brani non riuscita.")
-
-        if tagliate_tetto:
-            await rispondi(testo_tradotto("music_coda_tagliata", lingua, max=tetto_coda(), n=tagliate_tetto))
-        if scartati_8_ore:
-            await rispondi(testo_tradotto(
-                "music_video_scartati", await lingua_risposta(guild_id, utente_id), v1=scartati_8_ore
-            ))
-        if scartate_paese:
-            await rispondi(testo_tradotto(
-                "music_paese_scartati", await lingua_risposta(guild_id, utente_id), v1=scartate_paese, paese=paese
-            ))
-        if not player.playing and not player.queue.is_empty:
-            await self.prepara_annuncio_prossimo(player)  # D203: prima del primo brano
-            prossima = await player.queue.get_wait()
-            await player.play(prossima)
-        elif player.playing:
-            self._annuncio_in_background(player)  # D203: il brano appena messo potrebbe essere il prossimo
-        return True
+        else:
+            await self._aggiungi_in_fondo(player, tracce, impostazioni)
+        await rispondi(scelta.messaggio_aggiunta(impostazioni, lingua))
+        if scelta.playlist is None and aggiunto is not None:  # MUS-017: forse il video ha l'elenco dei brani
+            try:
+                await aggiunto(player, tracce[0])
+            except Exception:
+                logger.exception("Proposta dell'elenco dei brani non riuscita.")
+        tagliate = len(scelta.tracce) - len(tracce)
+        if tagliate:
+            await rispondi(testo_tradotto("music_coda_tagliata", lingua, max=tetto_coda(), n=tagliate))
+        if scelta.oltre_8_ore:
+            await rispondi(testo_tradotto("music_video_scartati", lingua, v1=scelta.oltre_8_ore))
+        if scelta.fuori_paese:
+            await rispondi(testo_tradotto("music_paese_scartati", lingua, v1=scelta.fuori_paese, paese=scelta.paese))
 
     async def annuncio_non_saltabile(self, interaction: discord.Interaction, player) -> bool:
         """D203: vero (e risposta già data) se in onda c'è un annuncio e il server non ha un piano a pagamento."""
