@@ -33,6 +33,12 @@ os.environ.setdefault(
     "DATABASE_URL",
     "postgresql://postgres:testpass@127.0.0.1:5432/iyokai_test",
 )
+# Con pytest-xdist (`-n 4`) ogni processo ha il suo database: iyokai_test_gw0, iyokai_test_gw1, …
+_PROCESSO = os.environ.get("PYTEST_XDIST_WORKER", "")
+if _PROCESSO:
+    _base, _, _opzioni = os.environ["DATABASE_URL"].partition("?")
+    if not _base.endswith(f"_{_PROCESSO}"):
+        os.environ["DATABASE_URL"] = f"{_base}_{_PROCESSO}" + (f"?{_opzioni}" if _opzioni else "")
 os.environ.setdefault("ENVIRONMENT", "development")
 os.environ.setdefault("LINK_LISTE_ATTIVE", "nessuna")  # AMD-030: i test non scaricano le liste dei siti pericolosi
 
@@ -44,6 +50,48 @@ import pytest
 import pytest_asyncio
 
 
+def pytest_sessionstart(session):
+    """Un processo di pytest-xdist crea il suo database, se manca. Senza xdist non fa niente."""
+    if _PROCESSO:
+        asyncio.run(_crea_database(os.environ["DATABASE_URL"]))
+
+
+async def _crea_database(dsn: str) -> None:
+    base, _, nome = dsn.partition("?")[0].rpartition("/")
+    conn = await asyncpg.connect(f"{base}/postgres")
+    try:
+        if not await conn.fetchval("SELECT 1 FROM pg_database WHERE datname = $1", nome):
+            await conn.execute(f'CREATE DATABASE "{nome}" TEMPLATE template0')
+    except asyncpg.DuplicateDatabaseError:
+        pass
+    finally:
+        await conn.close()
+
+
+# Impronta dello schema dopo le ultime migrazioni di questo processo: se è uguale, le migrazioni non si rilanciano.
+_SCHEMA_PRONTO: dict[str, tuple] = {}
+
+
+async def _impronta_schema(conn) -> tuple:
+    """Tabelle, indici, colonne, vincoli e migrazioni registrate: cambia se un test tocca lo schema."""
+    if await conn.fetchval("SELECT to_regclass('public.schema_migrations')") is None:
+        return ()
+    return tuple(await conn.fetchrow(
+        """
+        SELECT
+          (SELECT count(*) FROM pg_class WHERE relnamespace = 'public'::regnamespace),
+          (SELECT sum(oid::bigint) FROM pg_class WHERE relnamespace = 'public'::regnamespace),
+          (SELECT count(*) FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid
+            WHERE c.relnamespace = 'public'::regnamespace AND NOT a.attisdropped),
+          (SELECT sum(hashtext(a.attname || a.atttypid || a.attnotnull || a.atthasdef)::bigint)
+             FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid
+            WHERE c.relnamespace = 'public'::regnamespace AND NOT a.attisdropped),
+          (SELECT sum(oid::bigint) FROM pg_constraint WHERE connamespace = 'public'::regnamespace),
+          (SELECT sum(version) FROM schema_migrations)
+        """
+    ))
+
+
 @pytest_asyncio.fixture
 async def db_pool():
     """
@@ -52,7 +100,8 @@ async def db_pool():
     niente stato condiviso accidentale tra test diversi.
     """
     pool = await asyncpg.create_pool(
-        dsn=os.environ["DATABASE_URL"], min_size=1, max_size=3
+        dsn=os.environ["DATABASE_URL"], min_size=1, max_size=3,
+        server_settings={"synchronous_commit": "off"},  # dati di prova: non serve aspettare il disco
     )
     yield pool
     await pool.close()
@@ -77,11 +126,17 @@ async def clean_db(db_pool):
     # Riusiamo lo stesso pool del test per le migration, invece di
     # farne aprire uno secondo al singleton: gli passiamo il pool
     # direttamente (run_all_migrations prende un pool, non il
-    # singleton Database).
-    await run_all_migrations(db_pool)
+    # singleton Database). Se lo schema è già quello lasciato
+    # dall'ultima volta non c'è niente da applicare.
+    dsn = os.environ["DATABASE_URL"]
+    async with db_pool.acquire() as conn:
+        pronto = _SCHEMA_PRONTO.get(dsn) == await _impronta_schema(conn)
+    if not pronto:
+        await run_all_migrations(db_pool)
 
-    # Pulizia: TRUNCATE è più veloce di DELETE e resetta i contatori
-    # SERIAL, utile perché alcuni test controllano id progressivi.
+    # Pulizia: TRUNCATE solo delle tabelle che hanno pagine su disco
+    # (una tabella mai scritta, o già svuotata, pesa 0). Sono più di
+    # 500: svuotarle tutte a ogni test costava più di un secondo.
     # schema_migrations resta ESCLUSA apposta: svuotarla farebbe
     # riapplicare ad ogni test le migrazioni numerate, che non sono
     # tutte sicure da rieseguire (a differenza delle run_migrations()
@@ -89,14 +144,16 @@ async def clean_db(db_pool):
     async with db_pool.acquire() as conn:
         righe = await conn.fetch(
             """
-            SELECT table_name FROM information_schema.tables
-            WHERE table_schema = 'public'
-              AND table_type = 'BASE TABLE'
-              AND table_name != 'schema_migrations'
+            SELECT relname FROM pg_class
+            WHERE relnamespace = 'public'::regnamespace AND relkind = 'r'
+              AND relname != 'schema_migrations' AND pg_relation_size(oid) > 0
             """
         )
-        for riga in righe:
-            await conn.execute(f'TRUNCATE TABLE "{riga["table_name"]}" CASCADE')
+        if righe:
+            tabelle = ", ".join(f'"{riga["relname"]}"' for riga in righe)
+            await conn.execute(f"TRUNCATE TABLE {tabelle} CASCADE")
+        if not pronto:
+            _SCHEMA_PRONTO[dsn] = await _impronta_schema(conn)
 
     # Le tabelle sono vuote: le copie in memoria del singleton (moduli e
     # impostazioni per server, M 14.9/14.10) non devono sopravvivere al test.
