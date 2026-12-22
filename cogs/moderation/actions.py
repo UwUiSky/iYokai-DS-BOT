@@ -47,6 +47,7 @@ import asyncio
 import datetime
 import logging
 import time
+from dataclasses import dataclass
 
 import discord
 from discord import app_commands
@@ -266,6 +267,26 @@ async def _cancella_messaggi_di(canale, user_id: int, quanti: int) -> int:
     except discord.HTTPException:
         return 0
     return len(trovati)
+
+
+@dataclass(frozen=True)
+class _PianoTempban:
+    """Cosa serve a un ban a tempo: il ruolo e il canale per l'isolamento, o l'invito per il rientro."""
+
+    modo: str
+    ruolo: discord.Role | None = None
+    canale: discord.abc.Messageable | None = None
+    canali_non_nascosti: int = 0
+    invito: discord.Invite | None = None
+    oauth_rientro: bool = False
+
+    @property
+    def isolamento(self) -> bool:
+        return self.modo == MODO_ISOLAMENTO
+
+    @property
+    def codice_invito(self) -> str | None:
+        return self.invito.code if self.invito else None
 
 
 class ModerationActionsCog(CogConGruppi, commands.Cog):
@@ -583,53 +604,16 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
         await interaction.response.defer()
         guild = interaction.guild
         fine = in_seconds(duration_seconds)
-        fine_ts = int(fine.timestamp())
-        isolamento = modo == MODO_ISOLAMENTO
-
-        # Isolamento: ruolo e canale pronti prima di toccare l'utente.
-        ruolo_iso = canale_iso = None
-        canali_non_nascosti = 0
-        if isolamento:
-            preparati = await tempban_modes.prepara_isolamento(guild)
-            if preparati is None:
-                await interaction.followup.send(
-                    await testo_per(interaction, "actions_non_sono_riuscito_preparare_ruolo"),
-                    ephemeral=True,
-                )
-                return
-            ruolo_iso, canale_iso, canali_non_nascosti = preparati
-
-        # Rientro: l'invito si crea e si manda PRIMA del ban (dopo, il DM
-        # non parte più). Vale oltre la scadenza: non scade, un solo uso.
-        invito = None
-        oauth_rientro = False
-        if modo == MODO_RIENTRO:
-            invito = await tempban_modes.crea_invito(guild)
-            oauth_rientro = await tempban_modes.rientro_oauth_possibile(guild.id, member.id, fine)
-            if invito is None and not oauth_rientro:
-                # Senza invito e senza autorizzazione l'utente non potrebbe più
-                # rientrare: si ferma prima di bannare.
-                await interaction.followup.send(
-                    await testo_per(interaction, "actions_non_posso_creare_un_invito"),
-                    ephemeral=True,
-                )
-                return
+        piano = await self._prepara_tempban(interaction, member, modo, fine)
+        if piano is None:
+            return
 
         lingua = await lingua_risposta(guild.id, pubblica=True)
-        titolo = t("modact_titolo_isolamento" if isolamento else "modact_titolo_tempban", lingua)
-        durata = (t("modact_durata", lingua), format_duration(duration_seconds, lingua))
-
-        def _embed(caso: int | None) -> discord.Embed:
-            e = _case_embed(
-                titolo, discord.Color.dark_red(), member, interaction.user,
-                reason, caso, extra_field=durata, lingua=lingua,
-            )
-            e.add_field(name=t("modact_fine", lingua), value=testo_fine(fine_ts), inline=False)
-            return e
-
-        extra_dm = [(t("modact_fine", lingua), testo_fine(fine_ts))]
-        if invito is not None:
-            extra_dm.append((t("modact_invito_rientro", lingua), invito.url))
+        fine_testo = testo_fine(int(fine.timestamp()))
+        titolo = t("modact_titolo_isolamento" if piano.isolamento else "modact_titolo_tempban", lingua)
+        extra_dm = [(t("modact_fine", lingua), fine_testo)]
+        if piano.invito is not None:
+            extra_dm.append((t("modact_invito_rientro", lingua), piano.invito.url))
         dm_inviato = await try_dm_message(
             member,
             await moderation_dm.costruisci(
@@ -640,111 +624,159 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
             azione="tempban", guild_id=guild.id, forza=dm,
         )
 
-        # Ruoli veri da salvare: mai il ruolo di isolamento. Se l'utente è già
-        # isolato, i suoi ruoli veri stanno nello stato precedente: si tengono
-        # (un secondo isolamento o tempban non deve perderli).
         precedente = await moderation_repo.get_tempban_state(guild.id, member.id)
-        ruolo_iso_id = ruolo_iso.id if ruolo_iso else await db.get_guild_setting(
+        if not await self._applica_tempban(member, piano, precedente, fine, reason, giorni_messaggi):
+            await delete_dm(dm_inviato)
+            await interaction.followup.send(await testo_per(interaction, "modact_ban_fallito"), ephemeral=True)
+            return
+        case_number = await self._registra_tempban(
+            guild, member, interaction.user, piano, precedente, fine, reason, duration_seconds, appello
+        )
+
+        if piano.isolamento and piano.canale is not None:
+            try:
+                await piano.canale.send(
+                    t("modact_isolato_fino", lingua, mention=member.mention, fine=fine_testo, reason=reason)
+                )
+            except discord.HTTPException:
+                logger.warning("Isolamento: messaggio nel canale non inviato (server %s).", guild.id)
+
+        embed = _case_embed(
+            titolo, discord.Color.dark_red(), member, interaction.user, reason, case_number,
+            extra_field=(t("modact_durata", lingua), format_duration(duration_seconds, lingua)), lingua=lingua,
+        )
+        embed.add_field(name=t("modact_fine", lingua), value=fine_testo, inline=False)
+        await _log_e_risposta(interaction, embed, dm_inviato is not None)
+        if piano.canali_non_nascosti:
+            await interaction.followup.send(
+                await testo_per(
+                    interaction, "actions_attenzione_canali_non_sono_stati", canali_non_nascosti=piano.canali_non_nascosti
+                ),
+                ephemeral=True,
+            )
+        if dm_inviato is None and piano.invito is not None:
+            # DM chiuso: l'invito (non scade, un solo uso) non deve restare
+            # orfano. Lo vede solo il moderatore, che lo gira all'utente.
+            await interaction.followup.send(
+                await testo_per(
+                    interaction, "actions_messaggio_privato_non_consegnato_invito",
+                    mention=member.mention, url=piano.invito.url,
+                ),
+                ephemeral=True,
+            )
+
+    async def _prepara_tempban(self, interaction, member, modo: str, fine) -> _PianoTempban | None:
+        """Tutto ciò che serve prima di toccare l'utente. None: non si può fare, e la risposta è già partita."""
+        guild = interaction.guild
+        if modo == MODO_ISOLAMENTO:  # ruolo e canale pronti prima di togliere i ruoli
+            preparati = await tempban_modes.prepara_isolamento(guild)
+            if preparati is None:
+                await interaction.followup.send(
+                    await testo_per(interaction, "actions_non_sono_riuscito_preparare_ruolo"), ephemeral=True
+                )
+                return None
+            ruolo, canale, non_nascosti = preparati
+            return _PianoTempban(modo, ruolo=ruolo, canale=canale, canali_non_nascosti=non_nascosti)
+        if modo == MODO_RIENTRO:
+            # L'invito si crea e si manda PRIMA del ban (dopo, il DM non parte
+            # più). Vale oltre la scadenza: non scade, un solo uso.
+            invito = await tempban_modes.crea_invito(guild)
+            oauth = await tempban_modes.rientro_oauth_possibile(guild.id, member.id, fine)
+            if invito is None and not oauth:
+                # Senza invito e senza autorizzazione l'utente non potrebbe più
+                # rientrare: si ferma prima di bannare.
+                await interaction.followup.send(
+                    await testo_per(interaction, "actions_non_posso_creare_un_invito"), ephemeral=True
+                )
+                return None
+            return _PianoTempban(modo, invito=invito, oauth_rientro=oauth)
+        return _PianoTempban(modo)
+
+    async def _ruoli_del_tempban(self, member, piano: _PianoTempban, precedente) -> tuple[list[int], list]:
+        """Gli ID dei ruoli da ridare alla fine e, per l'isolamento, i ruoli che l'utente tiene adesso."""
+        # Mai il ruolo di isolamento. Se l'utente è già isolato, i suoi ruoli
+        # veri stanno nello stato precedente: si tengono (un secondo isolamento
+        # o tempban non deve perderli).
+        guild = member.guild
+        ruolo_iso_id = piano.ruolo.id if piano.ruolo else await db.get_guild_setting(
             guild.id, tempban_modes.SETTING_ISOLAMENTO_RUOLO
         )
-        ruoli_salvati = [
-            i for i in ruoli_da_salvare(tempban_modes.info_ruoli(member.roles)) if i != ruolo_iso_id
-        ]
+        info = tempban_modes.info_ruoli(member.roles)
+        salvati = [i for i in ruoli_da_salvare(info) if i != ruolo_iso_id]
         if precedente is not None and precedente["modo"] == MODO_ISOLAMENTO and not precedente["scaduto"]:
-            ruoli_salvati = list(dict.fromkeys([*precedente["ruoli"], *ruoli_salvati]))
-        nuovi = []
-        if isolamento:
-            tenuti = ruoli_da_tenere_in_isolamento(
-                tempban_modes.info_ruoli(member.roles), guild.me.top_role.position
-            )
-            nuovi = [r for r in member.roles if r.id in tenuti] + [ruolo_iso]
-            ruoli_salvati = [i for i in ruoli_salvati if i not in tenuti]
+            salvati = list(dict.fromkeys([*precedente["ruoli"], *salvati]))
+        if not piano.isolamento:
+            return salvati, []
+        tenuti = ruoli_da_tenere_in_isolamento(info, guild.me.top_role.position)
+        nuovi = [r for r in member.roles if r.id in tenuti] + [piano.ruolo]
+        return [i for i in salvati if i not in tenuti], nuovi
 
+    async def _applica_tempban(self, member, piano: _PianoTempban, precedente, fine, reason, giorni_messaggi) -> bool:
+        """Isola o banna. Se Discord rifiuta rimette tutto com'era e risponde False."""
+        guild = member.guild
+        salvati, nuovi = await self._ruoli_del_tempban(member, piano, precedente)
         # Lo stato si salva PRIMA dell'azione che non si può disfare (togliere i
         # ruoli o bannare): se qualcosa si ferma dopo, i ruoli non sono persi.
-        if modo != MODO_FUORI:
+        if piano.modo != MODO_FUORI:
             await moderation_repo.save_tempban_state(
-                guild.id, member.id, modo, ruoli_salvati, fine,
-                invito_codice=invito.code if invito else None,
-                case_number=None,
-                oauth_rientro=oauth_rientro,
+                guild.id, member.id, piano.modo, salvati, fine,
+                invito_codice=piano.codice_invito, case_number=None, oauth_rientro=piano.oauth_rientro,
             )
         try:
-            if isolamento:
-                await member.edit(roles=nuovi, reason=audit_reason(await motivo_registro(guild, "reg_actions_isolamento", reason=reason)))
+            if piano.isolamento:
+                await member.edit(
+                    roles=nuovi, reason=audit_reason(await motivo_registro(guild, "reg_actions_isolamento", reason=reason))
+                )
             else:
                 if giorni_messaggi is None:  # MOD-009: valore del server
                     giorni_messaggi = (await moderation_opzioni.leggi(guild.id)).giorni_ban
                 await member.ban(reason=reason, delete_message_seconds=giorni_messaggi * 86400)
         except discord.HTTPException:
-            await delete_dm(dm_inviato)
-            await tempban_modes.cancella_invito(invito)
-            if modo != MODO_FUORI:
+            await tempban_modes.cancella_invito(piano.invito)
+            if piano.modo != MODO_FUORI:
                 await tempban_modes.ripristina_stato(guild.id, member.id, precedente)
-            await interaction.followup.send(await testo_per(interaction, "modact_ban_fallito"), ephemeral=True)
-            return
+            return False
+        return True
 
+    async def _registra_tempban(
+        self, guild, member, moderatore, piano: _PianoTempban, precedente, fine, reason, durata_s: int, appello: bool
+    ) -> int:
+        """Apre il caso, chiude la sanzione che questa sostituisce e prenota la fine."""
         case_number = await moderation_repo.create_case(
             guild_id=guild.id,
             user_id=member.id,
-            moderator_id=interaction.user.id,
-            action_type="isolamento" if isolamento else TEMPBAN_ACTION_TYPE,
+            moderator_id=moderatore.id,
+            action_type="isolamento" if piano.isolamento else TEMPBAN_ACTION_TYPE,
             reason=reason,
-            duration_seconds=duration_seconds,
+            duration_seconds=durata_s,
         )
         if not appello:  # MOD-008
             await moderation_repo.segna_senza_appello(guild.id, case_number)
 
-        if modo != MODO_FUORI:
+        if piano.modo != MODO_FUORI:
             await moderation_repo.set_tempban_state_case(guild.id, member.id, case_number)
         elif precedente is not None:
             # Bannato fuori: l'isolamento di prima non ha più senso.
             await moderation_repo.delete_tempban_state(guild.id, member.id)
-        if precedente is not None and precedente["invito_codice"] not in (
-            None, invito.code if invito else None
-        ):
+        if precedente is not None and precedente["invito_codice"] not in (None, piano.codice_invito):
             await tempban_modes.cancella_invito_per_codice(self.bot, precedente["invito_codice"], guild.id)
 
         # La sanzione di prima è sostituita da questa: la sua scadenza non deve
         # più scattare (libererebbe il caso nuovo) e il suo caso si chiude.
         await moderation_repo.cancel_tempban_jobs(guild.id, member.id)
         if precedente is not None and precedente["case_number"] is not None:
-            await moderation_repo.revoke_case(
-                guild.id, precedente["case_number"], revoked_by=interaction.user.id
-            )
+            await moderation_repo.revoke_case(guild.id, precedente["case_number"], revoked_by=moderatore.id)
 
-        # Pianifica lo sblocco automatico. Il payload porta il
-        # case_number, così l'handler può revocare il caso corretto
-        # quando scade (vedi handle_tempban_expire più sotto).
+        # Il payload porta il case_number: alla scadenza si revoca il caso
+        # giusto (vedi handle_tempban_expire più sotto).
         await scheduler.schedule(
             guild_id=guild.id,
             user_id=member.id,
             action_type=SCHEDULED_TEMPBAN_EXPIRE,
             execute_at=fine,
-            payload={"case_number": case_number, "modo": modo},
+            payload={"case_number": case_number, "modo": piano.modo},
         )
-
-        if isolamento and canale_iso is not None:
-            try:
-                await canale_iso.send(
-                    t("modact_isolato_fino", lingua, mention=member.mention, fine=testo_fine(fine_ts), reason=reason)
-                )
-            except discord.HTTPException:
-                logger.warning("Isolamento: messaggio nel canale non inviato (server %s).", guild.id)
-
-        await _log_e_risposta(interaction, _embed(case_number), dm_inviato is not None)
-        if canali_non_nascosti:
-            await interaction.followup.send(
-                await testo_per(interaction, "actions_attenzione_canali_non_sono_stati", canali_non_nascosti=canali_non_nascosti),
-                ephemeral=True,
-            )
-        if dm_inviato is None and invito is not None:
-            # DM chiuso: l'invito (non scade, un solo uso) non deve restare
-            # orfano. Lo vede solo il moderatore, che lo gira all'utente.
-            await interaction.followup.send(
-                await testo_per(interaction, "actions_messaggio_privato_non_consegnato_invito", mention=member.mention, url=invito.url),
-                ephemeral=True,
-            )
+        return case_number
 
     @commands.Cog.listener()
     async def on_guild_channel_create(self, channel: discord.abc.GuildChannel) -> None:
