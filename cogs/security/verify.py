@@ -830,7 +830,7 @@ class VerifyCog(CogConGruppi, commands.Cog):
         descrizione="Storico dei server e IP (VPN).",
         sottogruppo=("system", "Codice, annunci, statistiche"),
     )
-    @app_commands.describe(utente="Di chi vedere lo storico", codice="Codice TOTP")
+    @app_commands.describe(utente="Di chi vedere lo storico", codice="2FA")
     async def storico_vpn(self, interaction: discord.Interaction, utente: discord.User, codice: CodiceTotp | None = None) -> None:
         """Il proprietario del bot vede sempre i nomi dei server; gli admin solo il numero (D65)."""
         if interaction.user.id != config_bot.OWNER_ID:
@@ -856,7 +856,7 @@ class VerifyCog(CogConGruppi, commands.Cog):
         descrizione="IP e impronta di una persona",
         sottogruppo=("system", "Codice, annunci, statistiche"),
     )
-    @app_commands.describe(utente="Di chi vedere IP e impronta", codice="Codice TOTP")
+    @app_commands.describe(utente="Di chi vedere IP e impronta", codice="2FA")
     async def segnali_account(self, interaction: discord.Interaction, utente: discord.User, codice: CodiceTotp | None = None) -> None:
         """Solo il proprietario del bot (D183): mai gli admin, mai i log. Il messaggio è privato."""
         if interaction.user.id != config_bot.OWNER_ID:
@@ -879,7 +879,7 @@ class VerifyCog(CogConGruppi, commands.Cog):
         descrizione="Di chi è un codice di caso",
         sottogruppo=("system", "Codice, annunci, statistiche"),
     )
-    @app_commands.describe(codice="Codice (es. ban_12.abc234)", codice_2fa="Codice TOTP")
+    @app_commands.describe(codice="Codice (es. ban_12.abc234)", codice_2fa="2FA")
     async def codice_caso(self, interaction: discord.Interaction, codice: app_commands.Range[str, 3, 40], codice_2fa: CodiceTotp | None = None) -> None:
         """Solo il proprietario del bot (D185): per le richieste delle autorità. Mai mostrato ai server."""
         if interaction.user.id != config_bot.OWNER_ID:

@@ -247,7 +247,7 @@ class AiConfigCog(CogConGruppi, commands.Cog):
         await interaction.response.send_message(embed=embed, view=_ConsensoView(interaction.user.id, await lingua_interazione(interaction)), ephemeral=True)
 
     @comando_di_gruppo("owner", nome="manutenzione", descrizione="AI in manutenzione ovunque.", sottogruppo=SOTTOGRUPPI["owner ai"])
-    @app_commands.describe(acceso="Sì: l'AI si ferma; no: riparte", messaggio="Cosa vedranno gli utenti", codice="Codice TOTP")
+    @app_commands.describe(acceso="Sì: l'AI si ferma; no: riparte", messaggio="Cosa vedranno gli utenti", codice="2FA")
     async def manutenzione(
         self, interaction: discord.Interaction, acceso: bool, messaggio: app_commands.Range[str, 1, 300] | None = None, codice: CodiceTotp | None = None
     ) -> None:
@@ -272,7 +272,7 @@ class AiConfigCog(CogConGruppi, commands.Cog):
     @app_commands.describe(
         fornitore="Fornitore (vuoto: elenco)", modello="Nome del modello",
         fascia="bassa, media o alta", tipi="Lavori, separati da virgola",
-        tetto_token="Tetto di token (100-4000)", togli_tetto="Sì: toglie il tetto", codice="Codice TOTP"
+        tetto_token="Tetto di token (100-4000)", togli_tetto="Sì: toglie il tetto", codice="2FA"
     )
     @app_commands.choices(fascia=[app_commands.Choice(name=n, value=n) for n in ("bassa", "media", "alta")])
     @app_commands.autocomplete(fornitore=_completa_fornitore)

@@ -44,12 +44,12 @@ class OwnerNsfwCog(CogConGruppi, commands.Cog):
             await testo_per(interaction, chiave, **valori), ephemeral=True, allowed_mentions=NESSUNA_MENZIONE
         )
 
-    @comando_di_gruppo("owner", nome="nsfw", descrizione="Età del bot NSFW: stato, sblocco, correzione")
+    @comando_di_gruppo("owner", nome="nsfw", descrizione="Età nel bot NSFW")
     @app_commands.describe(
         azione="Stato, sblocco o correzione",
         utente="Persona interessata",
         motivo="Motivo (per sbloccare e correggere)",
-        data="Nuova data di nascita (AAAA-MM-GG)", codice="Codice TOTP"
+        data="Nuova data di nascita (AAAA-MM-GG)", codice="2FA"
     )
     @app_commands.choices(azione=AZIONI)
     async def nsfw_cmd(

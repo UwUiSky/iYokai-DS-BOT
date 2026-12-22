@@ -1136,7 +1136,7 @@ Fichier généré par `scripts/elenco_comandi_per_lingua.py` à partir de l'arbr
 - **`/owner module décharger`** — Décharge une extension.
 - **`/owner module recharger`** — Recharge une extension.
 - **`/owner mots-haine`** — Bibliothèque des mots.
-- **`/owner nsfw`** — Âge du bot NSFW : état, déblocage, correction
+- **`/owner nsfw`** — Âge dans le bot NSFW
 - **`/owner premium abonnements`** — Abonnements actifs d'un serveur.
 - **`/owner premium accorder`** — Donne premium ou crée un code
 - **`/owner premium basculer`** — Rend un module premium, ou non.

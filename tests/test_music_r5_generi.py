@@ -13,6 +13,7 @@ import pytest
 
 from core import music_generi_logic as gl
 from core.repositories.music_generi_repo import MusicGeneriRepository
+from tests.support.owner_finto import totp_concesso  # noqa: F401 - fixture
 
 PL = "https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M"
 YT = "https://www.youtube.com/playlist?list=PLabcdefghij"
@@ -156,7 +157,7 @@ async def test_owner_genere_solo_per_l_owner(repo, monkeypatch):
     inter.response.send_message.assert_awaited_once()
 
 
-async def test_owner_genere_aggiungi_rifiuta_link_non_sicuri_e_scrive_quelli_buoni(repo, monkeypatch):
+async def test_owner_genere_aggiungi_rifiuta_link_non_sicuri_e_scrive_quelli_buoni(repo, monkeypatch, totp_concesso):
     import cogs.music.owner as modulo
 
     monkeypatch.setattr(modulo, "music_generi_repo", repo)

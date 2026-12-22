@@ -8,6 +8,8 @@ Motore AI, giro r10: manutenzione globale dell'owner (§25.20), coda delle richi
 import asyncio
 from datetime import datetime, timedelta, timezone
 
+from unittest.mock import AsyncMock
+
 import pytest
 
 from cogs.ai import config as cfg_mod
@@ -82,6 +84,7 @@ async def test_comando_manutenzione_solo_owner(repo, monkeypatch):
         await cog.manutenzione.callback(cog, altro, True, None)
         assert "solo del proprietario" in altro.response.send_message.call_args.args[0]
         assert await repo.manutenzione() is None
+        monkeypatch.setattr(cfg_mod.owner_totp, "richiedi", AsyncMock(return_value=True))  # la porta ha i suoi test
         owner = fake_interaction(guild=fake_guild(G), user=fake_member(config.OWNER_ID))
         await cog.manutenzione.callback(cog, owner, True, "Aggiorniamo i modelli")
         assert await repo.manutenzione() == "Aggiorniamo i modelli"

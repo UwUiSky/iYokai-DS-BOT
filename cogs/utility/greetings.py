@@ -19,7 +19,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from core.allegati_cancello import leggi_allegato
+from core.allegati_cancello import AllegatiSottoCarico, leggi_allegato
 from core import channel_router as router
 from core.command_access import Livello, autocomplete_protetto
 from core.command_groups import CogConGruppi, comando_di_gruppo
@@ -848,7 +848,7 @@ class GreetingsCog(CogConGruppi, commands.Cog):
             return None
         try:
             return await benvenuto_immagine.sfondo_da_byte(await leggi_allegato(sfondo))
-        except discord.HTTPException as errore:
+        except (discord.HTTPException, AllegatiSottoCarico) as errore:
             raise ErroreTesto("greetings_non_riesco_ad_aprire_lo") from errore
 
     @comando_di_gruppo(

@@ -235,7 +235,7 @@ class ImmaginiCog(CogConGruppi, commands.Cog):
     @app_commands.describe(
         azione="Cosa fare",
         impronta="SHA-256 o primi 6 caratteri",
-        immagine="Immagine da aggiungere", codice="Codice TOTP"
+        immagine="Immagine da aggiungere", codice="2FA"
     )
     @app_commands.choices(azione=AZIONI_LIBRERIA)
     async def libreria(

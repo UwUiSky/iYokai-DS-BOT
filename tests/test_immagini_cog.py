@@ -16,6 +16,7 @@ from cogs.automod import immagini as cog_mod
 from core import immagini_opzioni as op
 from core import immagini_pipeline as pl
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member, fake_message, fake_text_channel
+from tests.support.owner_finto import totp_concesso  # noqa: F401 - fixture
 
 GUILD = 777000803
 
@@ -196,7 +197,7 @@ async def test_comando_owner_solo_per_il_proprietario(ambiente):
 
 
 @pytest.mark.asyncio
-async def test_comando_owner_approva_e_aggiunge(ambiente, clean_db, monkeypatch):
+async def test_comando_owner_approva_e_aggiunge(ambiente, clean_db, monkeypatch, totp_concesso):
     import core.database as database_module
     from core.immagini_trappola_service import LibreriaImmagini
     from core.repositories.immagini_trappola_repo import ImmaginiTrappolaRepository

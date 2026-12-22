@@ -11,6 +11,7 @@ import pytest
 import core.premium as premium_module
 from core import premium_code_service as servizio
 from tests.support.discord_fakes import fake_guild, fake_interaction, fake_member
+from tests.support.owner_finto import totp_concesso  # noqa: F401 - fixture
 
 pytestmark = pytest.mark.asyncio
 
@@ -89,7 +90,7 @@ async def test_troppi_tentativi_sbagliati_bloccano_poi_passa_il_tempo(db_pronto)
     assert await servizio.riscatta_codice("YOKAI-XXXX-XXXX-XXXX", 8, 500, adesso=110.0) is None
 
 
-async def test_comandi_owner_e_admin(db_pronto):
+async def test_comandi_owner_e_admin(db_pronto, totp_concesso):
     from types import SimpleNamespace
 
     from discord import app_commands

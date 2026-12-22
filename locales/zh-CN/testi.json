@@ -10122,7 +10122,7 @@
   "owner_2fa_bloccato_dm": "⚠️ TOTP 验证码错误次数过多：受保护的命令已锁定 {minuti} 分钟。如果不是你本人操作，你的 Discord 账号可能已被盗：请修改密码并结束所有会话。",
   "backup_elimina_solo_proprietario": "只有服务器所有者或额外所有者可以删除或恢复备份副本。",
   "backup_copie_recuperate": "♻️ 已恢复副本：{n}。",
-  "backup_avviso_copie_eliminate": "⚠️ 在 **{server}** 中，{utente} 删除了 {n} 个备份副本。7 天内可用 /admin-backup elimina recupera:True 恢复。",
+  "backup_avviso_copie_eliminate": "⚠️ 在 **{server}** 中，{utente} 删除了 {n} 个备份副本。7 天内可用 {cmd:admin-backup elimina} recupera:True 恢复。",
   "amviol_anti_file_pericolosi": "危险文件",
   "amfile_campo_file": "文件",
   "amfile_motivo_eseguibile": "程序或脚本",

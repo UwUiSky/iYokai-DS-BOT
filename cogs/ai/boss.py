@@ -415,7 +415,7 @@ class AiBossCog(CogConGruppi, commands.Cog):
         )
 
     @comando_di_gruppo("owner", nome="boss-rete", descrizione="Pubblica o chiude il boss di rete.", sottogruppo=SOTTOGRUPPI["owner ai"])
-    @app_commands.describe(nome="Nome del mostro (vuoto: chiude)", aspetto="Come appare", vita_extra="Vita in più", codice="Codice TOTP")
+    @app_commands.describe(nome="Nome del mostro (vuoto: chiude)", aspetto="Come appare", vita_extra="Vita in più", codice="2FA")
     async def boss_rete(
         self, interaction: discord.Interaction, nome: app_commands.Range[str, 2, 40] | None = None,
         aspetto: app_commands.Range[str, 0, 200] = "", vita_extra: app_commands.Range[int, 0, 100000] = 0, codice: CodiceTotp | None = None,

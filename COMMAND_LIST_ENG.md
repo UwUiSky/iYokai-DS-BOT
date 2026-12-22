@@ -1,8 +1,8 @@
 # Command list (English) — iYokai
 
-Generated automatically by `scripts/generate_command_list.py` on 2026-12-13 07:16 UTC from the REAL command tree. English names and descriptions are the ones Discord shows to users with the client in English (`locales/en-US/comandi.json`); the base names in the code are Italian. Regenerate after every commit that adds, removes or renames a command.
+Generated automatically by `scripts/generate_command_list.py` on 2026-12-22 14:28 UTC from the REAL command tree. English names and descriptions are the ones Discord shows to users with the client in English (`locales/en-US/comandi.json`); the base names in the code are Italian. Regenerate after every commit that adds, removes or renames a command.
 
-**Total: 1239 commands in 62 categories.**
+**Total: 1244 commands in 62 categories.**
 
 ## Admin: AI
 
@@ -648,10 +648,12 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-12-13 07:1
 
 ## Admin-torneo
 
+- **`/admin-tournament admit`** — Manually sign up a latecomer after sign-ups closed.
 - **`/admin-tournament close`** — Close the tournament.
 - **`/admin-tournament code`** — Generate the tournament code to give players at the briefing.
 - **`/admin-tournament create`** — Create a tournament (stays a draft until you open it).
 - **`/admin-tournament document`** — Set EULA, contracts, privacy or rules of this tournament.
+- **`/admin-tournament entrants`** — Who is signed up and whether the anti-cheat is ready.
 - **`/admin-tournament leaderboard`** — Post the live standings in this channel (updated at every result).
 - **`/admin-tournament list`** — All the tournaments of the server.
 - **`/admin-tournament match create`** — Create a match with the expected players.
@@ -662,6 +664,9 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-12-13 07:1
 - **`/admin-tournament match verdicts`** — The verdicts of a match (suspicious first).
 - **`/admin-tournament match watch`** — Time-limited links (15 minutes) to the pieces a player uploaded.
 - **`/admin-tournament open`** — Open the tournament: players can sign up.
+- **`/admin-tournament platform`** — Corrects the platform of a person signed up to the tournament.
+- **`/admin-tournament platforms`** — Chooses which platforms can play the tournament.
+- **`/admin-tournament rule`** — Writes the staff check rule for people playing without anti-cheat.
 - **`/admin-tournament settings`** — Microphone rule and review days of the recordings.
 - **`/admin-tournament space`** — The server's S3 space for recordings: set, status or remove.
 - **`/admin-tournament staff`** — Tournament staff channel for anti-cheat notices
@@ -1244,7 +1249,7 @@ Generated automatically by `scripts/generate_command_list.py` on 2026-12-13 07:1
 - **`/owner desktop license`** — A person's Desktop license.
 - **`/owner hate-words`** — Library of hate words.
 - **`/owner net`** — Blocks bad-reporting servers.
-- **`/owner nsfw`** — NSFW bot age: status, unblock, correction
+- **`/owner nsfw`** — Age in the NSFW bot
 - **`/owner premium grant`** — Grants premium or a code
 - **`/owner premium list`** — Module premium status
 - **`/owner premium panel`** — Premium modules panel.

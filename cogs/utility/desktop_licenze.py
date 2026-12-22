@@ -32,7 +32,7 @@ class DesktopLicenzeCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo("owner", nome="licenza", descrizione="Licenza Desktop di una persona.",
                        sottogruppo=("desktop", "Licenze di iYokai Desktop"))
     @app_commands.describe(azione="Cosa fare", utente="La persona", motivo="Il motivo della revoca",
-                           numero="Quanti dispositivi (1-10)", piano="Solo per il piano", codice="Codice TOTP")
+                           numero="Quanti dispositivi (1-10)", piano="Solo per il piano", codice="2FA")
     @app_commands.choices(azione=_AZIONI, piano=_PIANI)
     async def licenza(
         self, interaction: discord.Interaction, azione: app_commands.Choice[str], utente: discord.User,

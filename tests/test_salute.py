@@ -152,7 +152,8 @@ def test_script_di_installazione_in_prova_non_cambia_niente(tmp_path):
     (cartella / "scripts").mkdir(parents=True)
     (cartella / "deploy" / "systemd").mkdir(parents=True)
     (cartella / ".venv" / "bin").mkdir(parents=True)
-    shutil.copy(RADICE / "scripts" / "installa_servizio.sh", cartella / "scripts")
+    for nome in ("installa_servizio.sh", "permessi.sh"):
+        shutil.copy(RADICE / "scripts" / nome, cartella / "scripts")
     shutil.copy(UNITA, cartella / "deploy" / "systemd")
     (cartella / ".env").write_text("X=1\n")
     python = cartella / ".venv" / "bin" / "python"

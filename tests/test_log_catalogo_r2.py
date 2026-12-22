@@ -50,7 +50,6 @@ ALTRO_SERVER = 911
 @pytest.fixture
 def repo(clean_db, monkeypatch):
     r = LogPersonalizzaRepository(pool_provider=lambda: clean_db)
-    monkeypatch.setattr(config, "log_personalizza_repo", r)
     monkeypatch.setattr(log_personalizza, "log_personalizza_repo", r)
     monkeypatch.setattr(servizio_log, "log_personalizza_repo", r)
     monkeypatch.setattr(router, "output_channel_repo", OutputChannelRepository(pool_provider=lambda: clean_db))

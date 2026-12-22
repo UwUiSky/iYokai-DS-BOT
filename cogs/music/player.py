@@ -2028,7 +2028,7 @@ class MusicCog(CogConGruppi, commands.Cog):
     )
     @app_commands.describe(
         query="URL o ricerca",
-        label="Nome descrittivo (facoltativo)", codice="Codice TOTP"
+        label="Nome descrittivo (facoltativo)", codice="2FA"
     )
     async def nonstop_main_add_track(
         self, interaction: discord.Interaction, query: app_commands.Range[str, 1, 500],
@@ -2066,7 +2066,7 @@ class MusicCog(CogConGruppi, commands.Cog):
     )
     @app_commands.describe(
         filename="File nella cartella inediti",
-        label="Nome descrittivo (facoltativo)", codice="Codice TOTP"
+        label="Nome descrittivo (facoltativo)", codice="2FA"
     )
     async def nonstop_main_add_local(
         self, interaction: discord.Interaction, filename: app_commands.Range[str, 1, 255],
@@ -2118,7 +2118,7 @@ class MusicCog(CogConGruppi, commands.Cog):
         nome="remove-track",
         descrizione="Rimuove una traccia dalla playlist della radio.",
     )
-    @app_commands.describe(track_id="ID della traccia", codice="Codice TOTP")
+    @app_commands.describe(track_id="ID della traccia", codice="2FA")
     async def nonstop_main_remove_track(
         self, interaction: discord.Interaction, track_id: int, codice: CodiceTotp | None = None
     ) -> None:

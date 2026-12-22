@@ -1132,7 +1132,7 @@ File generato da `scripts/elenco_comandi_per_lingua.py` leggendo l'albero vero d
 - **`/owner cog unload`** — Scarica un'estensione.
 - **`/owner desktop licenza`** — Licenza Desktop di una persona.
 - **`/owner immagini-trappola`** — Libreria delle immagini trappola.
-- **`/owner nsfw`** — Età del bot NSFW: stato, sblocco, correzione
+- **`/owner nsfw`** — Età nel bot NSFW
 - **`/owner parole-odio`** — Libreria delle parole.
 - **`/owner premium grant`** — Dà premium o crea un codice
 - **`/owner premium list`** — Premium dei moduli

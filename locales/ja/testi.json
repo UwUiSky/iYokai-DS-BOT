@@ -10122,7 +10122,7 @@
   "owner_2fa_bloccato_dm": "⚠️ TOTPコードの誤りが多すぎるため、保護されたコマンドは{minuti}分間ロックされます。心当たりがない場合はDiscordアカウントが不正利用されている可能性があります。パスワードを変更し、セッションを終了してください。",
   "backup_elimina_solo_proprietario": "コピーの削除と復元ができるのは、サーバーのオーナーかエクストラオーナーだけです。",
   "backup_copie_recuperate": "♻️ 復元したコピー: {n}。",
-  "backup_avviso_copie_eliminate": "⚠️ **{server}** で {utente} がバックアップのコピーを {n} 件削除しました。7日以内なら /admin-backup elimina recupera:True で復元できます。",
+  "backup_avviso_copie_eliminate": "⚠️ **{server}** で {utente} がバックアップのコピーを {n} 件削除しました。7日以内なら {cmd:admin-backup elimina} recupera:True で復元できます。",
   "amviol_anti_file_pericolosi": "危険なファイル",
   "amfile_campo_file": "ファイル",
   "amfile_motivo_eseguibile": "プログラムまたはスクリプト",

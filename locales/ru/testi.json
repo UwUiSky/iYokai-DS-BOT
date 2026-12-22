@@ -10122,7 +10122,7 @@
   "owner_2fa_bloccato_dm": "⚠️ Слишком много неверных кодов TOTP: защищённые команды заблокированы на {minuti} мин. Если это были не вы, ваш аккаунт Discord мог быть взломан: смените пароль и завершите сессии.",
   "backup_elimina_solo_proprietario": "Удалять и восстанавливать копии может только владелец сервера или доп. владелец.",
   "backup_copie_recuperate": "♻️ Восстановлено копий: {n}.",
-  "backup_avviso_copie_eliminate": "⚠️ На **{server}** {utente} удалил резервные копии: {n}. Их можно восстановить в течение 7 дней: /admin-backup elimina recupera:True.",
+  "backup_avviso_copie_eliminate": "⚠️ На **{server}** {utente} удалил резервные копии: {n}. Их можно восстановить в течение 7 дней: {cmd:admin-backup elimina} recupera:True.",
   "amviol_anti_file_pericolosi": "Опасные файлы",
   "amfile_campo_file": "Файлы",
   "amfile_motivo_eseguibile": "программа или скрипт",

@@ -15,7 +15,7 @@ from io import BytesIO
 
 import pytest
 
-from desktop.iyokai_desktop import libreria, notifiche
+from desktop.iyokai_desktop import libreria, notifiche, servizio
 from desktop.iyokai_desktop.impostazioni import Impostazioni
 from desktop.iyokai_desktop.servizio import ErroreServizio, Servizio, scarica_anteprima
 
@@ -118,7 +118,7 @@ def test_anteprima_solo_https_dei_siti_delle_piattaforme_e_senza_codice():
 
 def test_anteprima_troppo_grande_si_rifiuta():
     with pytest.raises(ErroreServizio) as e:
-        scarica_anteprima("https://static-cdn.jtvnw.net/x.jpg", apri=lambda r, t: Risposta(b"0" * (libreria.MAX_ANTEPRIMA + 10)))
+        scarica_anteprima("https://static-cdn.jtvnw.net/x.jpg", apri=lambda r, t: Risposta(b"0" * (servizio.MAX_ANTEPRIMA + 10)))
     assert e.value.codice == "risposta_troppo_grande"
 
 

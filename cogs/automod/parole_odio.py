@@ -374,7 +374,7 @@ class ParoleOdioCog(CogConGruppi, commands.Cog):
         nome="parole-odio",
         descrizione="Libreria delle parole.",
     )
-    @app_commands.describe(azione="Cosa fare", testo="La variante", lingua="Lingua, es. it", codice="Codice TOTP")
+    @app_commands.describe(azione="Cosa fare", testo="La variante", lingua="Lingua, es. it", codice="2FA")
     @app_commands.choices(azione=AZIONI_LIBRERIA)
     async def libreria(
         self,

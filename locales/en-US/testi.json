@@ -10122,7 +10122,7 @@
   "owner_2fa_bloccato_dm": "⚠️ Too many wrong TOTP codes: protected commands are locked for {minuti} minutes. If it wasn't you, your Discord account may be compromised: change your password and end all sessions.",
   "backup_elimina_solo_proprietario": "Only the server owner or an extra owner can delete or restore backup copies.",
   "backup_copie_recuperate": "♻️ Copies restored: {n}.",
-  "backup_avviso_copie_eliminate": "⚠️ In **{server}**, {utente} deleted {n} backup copies. They can be restored for 7 days with /admin-backup elimina recupera:True.",
+  "backup_avviso_copie_eliminate": "⚠️ In **{server}**, {utente} deleted {n} backup copies. They can be restored for 7 days with {cmd:admin-backup elimina} recupera:True.",
   "amviol_anti_file_pericolosi": "Dangerous files",
   "amfile_campo_file": "Files",
   "amfile_motivo_eseguibile": "program or script",

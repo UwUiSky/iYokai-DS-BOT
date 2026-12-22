@@ -165,7 +165,7 @@ class ReteProtezioneCog(CogConGruppi, commands.Cog):
     @comando_di_gruppo(
         "owner", nome="rete", descrizione="Blocca server che segnalano male.",
     )
-    @app_commands.describe(azione="Cosa fare", server_id="ID del server", motivo="Perché (per blocca)", codice="Codice TOTP")
+    @app_commands.describe(azione="Cosa fare", server_id="ID del server", motivo="Perché (per blocca)", codice="2FA")
     @app_commands.choices(azione=AZIONI_OWNER)
     async def rete_owner(
         self,

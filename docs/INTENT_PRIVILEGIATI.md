@@ -34,7 +34,7 @@ Members are needed to react to joins and leaves (verification, anti-raid, welcom
 | Modmail | `cogs/tickets/modmail.py` | Close the thread of a member who left |
 | Level resets on leave or ban (off by default) | `cogs/leveling/azzeramenti.py` | Reset the XP of a member who left, only if the server turned it on |
 | Economy starting balance and balance of who leaves | `cogs/leveling/economia.py` | Give the starting coins to a new member; clear the balance of one who left if the server chose so |
-| Level reward roles on rejoin | `cogs/leveling/leveling.py` | Give a returning member the reward roles of their level |
+| Level reward roles on rejoin | `cogs/leveling/_guadagno_xp.py` | Give a returning member the reward roles of their level |
 | Button polls | `cogs/utility/sondaggi_bottoni.py` | Remove the vote of a member who left or was banned |
 | Tag triggers on roles | `cogs/utility/inneschi.py` | Run a tag when the server's chosen role is given or taken |
 | Second accounts of banned users | `cogs/security/alt_detection.py` | With verification on, check a new member against accounts banned for the same device (staff alert, no automatic decision on IP alone) |
@@ -58,10 +58,11 @@ Message content is needed by features that read what is written: AutoMod filters
 | Message logs (edits and deletions) | `cogs/logging/message_logs.py` | Audit trail for staff |
 | Desktop alerts (opt-in keywords, mentions, replies) | `cogs/utility/desktop_menzioni.py` | Tell the person who turned alerts on that they were mentioned or a chosen word was written |
 | Snipe | `cogs/utility/snipe.py` | Show the last deleted or edited message where allowed |
-| Levelling (XP per message) | `cogs/leveling/leveling.py` | Count messages, ignore spam |
+| Levelling (XP per message) | `cogs/leveling/_guadagno_xp.py` | Count messages, ignore spam |
 | Activity statistics | `cogs/utility/activity_stats.py` | Count messages per channel |
 | Spam-trap | `cogs/security/spam_trap.py` | Detect messages in the trap channel |
-| Tickets (transcripts) | `cogs/tickets/tickets.py` | Save the transcript when the ticket is closed |
+| Tickets (activity) | `cogs/tickets/tickets.py` | Note that a person wrote, to close only idle tickets; the text is not read |
+| Tickets (transcripts) | `cogs/tickets/_trascrizioni.py` | Save the transcript when the ticket is closed |
 | Modmail | `cogs/tickets/modmail.py` | Relay messages between member and staff |
 | Auto-responders | `cogs/utility/autoresponder.py` | Reply to triggers set by the server |
 | Custom commands | `cogs/utility/custom_commands.py` | Run commands defined by the server |

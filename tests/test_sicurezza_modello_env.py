@@ -35,7 +35,7 @@ def test_il_modello_env_non_accende_eval_ne_hot_patch():
 
 def test_aiohttp_fissato_senza_vulnerabilita_note():
     blocco = (RADICE / "requirements.lock").read_text(encoding="utf-8")
-    fissata = re.search(r"^aiohttp==([0-9.]+)$", blocco, flags=re.MULTILINE)
+    fissata = re.search(r"^aiohttp==([0-9.]+)(?: \\)?$", blocco, flags=re.MULTILINE)
     assert fissata is not None
     assert _versione(fissata.group(1)) >= AIOHTTP_MINIMA
 

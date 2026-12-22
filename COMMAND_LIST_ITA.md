@@ -1,8 +1,8 @@
 # Elenco comandi — iYokai
 
-Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-13 07:16 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
+Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-22 14:28 UTC, interrogando l'albero comandi VERO del bot dopo aver caricato ogni cog — non un elenco scritto a mano. Da rigenerare dopo ogni commit che aggiunge, rimuove o rinomina un comando.
 
-**Totale: 1239 comandi in 62 categorie.**
+**Totale: 1244 comandi in 62 categorie.**
 
 ## Admin: AI
 
@@ -648,6 +648,7 @@ Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-13 07:
 
 ## Admin-torneo
 
+- **`/admin-torneo ammetti`** — Iscrive a mano un ritardatario dopo la chiusura delle iscrizioni.
 - **`/admin-torneo apri`** — Apre il torneo: i giocatori possono iscriversi.
 - **`/admin-torneo chiudi`** — Chiude il torneo.
 - **`/admin-torneo classifica`** — Pubblica la classifica dal vivo in questo canale.
@@ -656,18 +657,17 @@ Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-13 07:
 - **`/admin-torneo documento`** — Imposta EULA, contratti, privacy o regolamento di questo torneo.
 - **`/admin-torneo elenco`** — Tutti i tornei del server.
 - **`/admin-torneo impostazioni`** — Regola del microfono e giorni di revisione delle registrazioni.
-- **`/admin-torneo match crea`** — Crea un match con i giocatori attesi.
-- **`/admin-torneo ammetti`** — Iscrive a mano un ritardatario dopo la chiusura delle iscrizioni.
 - **`/admin-torneo iscritti`** — Chi è iscritto al torneo e se l'anticheat è pronto.
-- **`/admin-torneo piattaforme`** — Sceglie da quali piattaforme si può giocare il torneo.
-- **`/admin-torneo regola`** — Scrive la regola dei controlli dello staff per chi gioca senza anticheat.
-- **`/admin-torneo piattaforma`** — Corregge la piattaforma di una persona iscritta al torneo.
+- **`/admin-torneo match crea`** — Crea un match con i giocatori attesi.
 - **`/admin-torneo match decidi`** — Decidi un risultato (con il motivo scritto).
 - **`/admin-torneo match fine`** — Chiude il match: iYokai AC si ferma.
 - **`/admin-torneo match genera`** — Crea i match dagli iscritti: girone o eliminazione.
 - **`/admin-torneo match inizia`** — Inizia il match: parte solo se tutti hanno dato il consenso.
 - **`/admin-torneo match verdetti`** — I verdetti di un match (prima i sospetti).
 - **`/admin-torneo match visione`** — Link a tempo (15 minuti) ai pezzi caricati da un giocatore.
+- **`/admin-torneo piattaforma`** — Corregge la piattaforma di una persona iscritta al torneo.
+- **`/admin-torneo piattaforme`** — Sceglie da quali piattaforme si può giocare il torneo.
+- **`/admin-torneo regola`** — Scrive la regola dei controlli dello staff per chi gioca senza anticheat.
 - **`/admin-torneo spazio`** — Lo spazio S3 del server per le registrazioni: imposta, stato o togli.
 - **`/admin-torneo staff`** — Imposta il canale dello staff del torneo per gli avvisi anti-cheat.
 - **`/admin-torneo variante aggiungi`** — Aggiunge una variante del programma valida per il torneo.
@@ -1248,7 +1248,7 @@ Generato automaticamente da `scripts/generate_command_list.py` il 2026-12-13 07:
 - **`/owner cog unload`** — Scarica un'estensione.
 - **`/owner desktop licenza`** — Licenza Desktop di una persona.
 - **`/owner immagini-trappola`** — Libreria delle immagini trappola.
-- **`/owner nsfw`** — Età del bot NSFW: stato, sblocco, correzione
+- **`/owner nsfw`** — Età nel bot NSFW
 - **`/owner parole-odio`** — Libreria delle parole.
 - **`/owner premium grant`** — Dà premium o crea un codice
 - **`/owner premium list`** — Premium dei moduli

@@ -1,7 +1,7 @@
 """
 cogs/utility/owner_premium.py
 =============================
-Comandi riservati al proprietario del bot: premium dei moduli (accendere, spegnere, whitelist, abbonamenti e codici),
+Solo per il proprietario del bot: premium dei moduli (accendere, spegnere, whitelist, abbonamenti e codici),
 blacklist, eval e shell, memoria, annunci, estensioni (carica, scarica, ricarica e aggiornamento a caldo da GitHub o da
 file, #141). Il controllo di identità è il primo di ogni comando.
 Funzioni coperte: SPEC §3 (NF-22), §17 (§17.11 aggiornamento a caldo)
@@ -424,7 +424,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         chiave="Limite o sconto",
         valore="Numero (vuoto = toglie)",
         utente="Persona",
-        server="ID del server", codice="Codice TOTP"
+        server="ID del server", codice="2FA"
     )
     @app_commands.autocomplete(azione=_scelte_azione, livello=_scelte_livello, periodo=_scelte_periodo)
     async def piano(
@@ -483,7 +483,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     )
     @app_commands.describe(
         module_name="Nome del modulo",
-        active="Sì: premium; no: gratis", codice="Codice TOTP"
+        active="Sì: premium; no: gratis", codice="2FA"
     )
     async def premium_toggle(
         self,
@@ -526,7 +526,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     )
     @app_commands.describe(
         guild_id="ID del server da aggiungere",
-        reason="Motivo (facoltativo)", codice="Codice TOTP"
+        reason="Motivo (facoltativo)", codice="2FA"
     )
     async def whitelist_add(
         self,
@@ -556,7 +556,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         descrizione="Toglie dalla whitelist",
         sottogruppo=("premium", "Moduli e abbonamenti premium"),
     )
-    @app_commands.describe(guild_id="ID del server da rimuovere", codice="Codice TOTP")
+    @app_commands.describe(guild_id="ID del server da rimuovere", codice="2FA")
     async def whitelist_remove(
         self, interaction: discord.Interaction, guild_id: app_commands.Range[str, 1, 25], codice: CodiceTotp | None = None
     ) -> None:
@@ -615,7 +615,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         duration="Mensile, annuale o permanente",
         guild_id="ID server; vuoto: crea un codice",
         utente="Persona a cui dare posti premium",
-        posti="Posti (1-10); 0 li toglie tutti", codice="Codice TOTP"
+        posti="Posti (1-10); 0 li toglie tutti", codice="2FA"
     )
     @app_commands.choices(
         duration=[
@@ -706,7 +706,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     )
     @app_commands.describe(
         guild_id="ID del server",
-        module_name="Nome tecnico del modulo", codice="Codice TOTP"
+        module_name="Nome tecnico del modulo", codice="2FA"
     )
     async def premium_revoke(
         self, interaction: discord.Interaction, guild_id: app_commands.Range[str, 1, 25], module_name: app_commands.Range[str, 1, 100], codice: CodiceTotp | None = None
@@ -964,7 +964,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         descrizione="Pannello dei moduli premium.",
         sottogruppo=("premium", "Moduli e abbonamenti premium"),
     )
-    @app_commands.describe(codice="Codice TOTP")
+    @app_commands.describe(codice="2FA")
     async def premium_panel(self, interaction: discord.Interaction, codice: CodiceTotp | None = None) -> None:
         if not await _richiedi_secondo_fattore(interaction, codice):
             return
@@ -987,7 +987,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         descrizione="Blocca un utente dal bot.",
         sottogruppo=("blacklist", "Blacklist globale"),
     )
-    @app_commands.describe(user_id="ID Discord dell'utente", reason="Motivo (facoltativo)", codice="Codice TOTP")
+    @app_commands.describe(user_id="ID Discord dell'utente", reason="Motivo (facoltativo)", codice="2FA")
     async def blacklist_user_add(
         self,
         interaction: discord.Interaction,
@@ -1015,7 +1015,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         descrizione="Toglie un utente.",
         sottogruppo=("blacklist", "Blacklist globale"),
     )
-    @app_commands.describe(user_id="ID Discord dell'utente", codice="Codice TOTP")
+    @app_commands.describe(user_id="ID Discord dell'utente", codice="2FA")
     async def blacklist_user_remove(
         self, interaction: discord.Interaction, user_id: app_commands.Range[str, 1, 25], codice: CodiceTotp | None = None
     ) -> None:
@@ -1062,7 +1062,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         descrizione="Blocca un server (il bot esce).",
         sottogruppo=("blacklist", "Blacklist globale"),
     )
-    @app_commands.describe(guild_id="ID del server", reason="Motivo (facoltativo)", codice="Codice TOTP")
+    @app_commands.describe(guild_id="ID del server", reason="Motivo (facoltativo)", codice="2FA")
     async def blacklist_guild_add(
         self,
         interaction: discord.Interaction,
@@ -1102,7 +1102,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         descrizione="Toglie un server.",
         sottogruppo=("blacklist", "Blacklist globale"),
     )
-    @app_commands.describe(guild_id="ID del server", codice="Codice TOTP")
+    @app_commands.describe(guild_id="ID del server", codice="2FA")
     async def blacklist_guild_remove(
         self, interaction: discord.Interaction, guild_id: app_commands.Range[str, 1, 25], codice: CodiceTotp | None = None
     ) -> None:
@@ -1152,7 +1152,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         descrizione="Il bot lascia un server.",
         sottogruppo=("system", "Codice, annunci, statistiche"),
     )
-    @app_commands.describe(guild_id="ID del server da cui uscire", codice="Codice TOTP")
+    @app_commands.describe(guild_id="ID del server da cui uscire", codice="2FA")
     async def leave_guild(self, interaction: discord.Interaction, guild_id: app_commands.Range[str, 1, 25], codice: CodiceTotp | None = None) -> None:
         if not await _richiedi_secondo_fattore(interaction, codice):
             return
@@ -1182,7 +1182,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         descrizione="Annuncio a tutti i server.",
         sottogruppo=("system", "Codice, annunci, statistiche"),
     )
-    @app_commands.describe(message="Il testo dell'annuncio", codice="Codice TOTP")
+    @app_commands.describe(message="Il testo dell'annuncio", codice="2FA")
     async def announce(
         self, interaction: discord.Interaction, message: app_commands.Range[str, 1, 4000], codice: CodiceTotp | None = None
     ) -> None:
@@ -1248,7 +1248,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         "owner",
         nome="load",
         descrizione="Carica un'estensione.",
-        sottogruppo=("cog", "Carica, scarica, ricarica estensioni"),
+        sottogruppo=("cog", "Estensioni del bot"),
     )
     @app_commands.describe(extension="Percorso del modulo", codice="Codice a 6 cifre dell'app")
     async def owner_cog_load(
@@ -1288,9 +1288,9 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         "owner",
         nome="unload",
         descrizione="Scarica un'estensione.",
-        sottogruppo=("cog", "Carica, scarica, ricarica estensioni"),
+        sottogruppo=("cog", "Estensioni del bot"),
     )
-    @app_commands.describe(extension="Percorso completo del modulo", codice="Codice TOTP")
+    @app_commands.describe(extension="Percorso completo del modulo", codice="2FA")
     async def owner_cog_unload(self, interaction: discord.Interaction, extension: app_commands.Range[str, 1, 100], codice: CodiceTotp | None = None) -> None:
         if not await _richiedi_secondo_fattore(interaction, codice):
             return
@@ -1314,7 +1314,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
         "owner",
         nome="reload",
         descrizione="Ricarica o aggiorna un'estensione.",
-        sottogruppo=("cog", "Carica, scarica, ricarica estensioni"),
+        sottogruppo=("cog", "Estensioni del bot"),
     )
     @app_commands.describe(
         extension="Percorso del modulo",
@@ -1440,7 +1440,7 @@ class OwnerPremiumCog(CogConGruppi, commands.Cog):
     )
     @app_commands.describe(
         azione="Che cosa fare con la chiave",
-        sostituisci="Sì: sostituisce la chiave", codice="Codice TOTP"
+        sostituisci="Sì: sostituisce la chiave", codice="2FA"
     )
     @app_commands.choices(azione=[
         app_commands.Choice(name="crea", value="crea"),

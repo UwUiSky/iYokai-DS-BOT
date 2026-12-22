@@ -41,6 +41,7 @@
   "avviso_parola": "{autore} написал твоё ключевое слово в #{canale}",
   "avviso_promemoria": "Напоминание",
   "avviso_assistenza": "Поддержка iYokai",
+  "avviso_giveaway": "Вы выиграли розыгрыш",
   "avviso_staff": "Уведомление для стаффа",
   "stato_titolo": "Статус в Discord",
   "stato_details": "Первая строка",

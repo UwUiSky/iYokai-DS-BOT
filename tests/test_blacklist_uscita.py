@@ -9,6 +9,7 @@ import discord
 import pytest
 
 from core.blacklist_exit import esci_da_server_in_blacklist, esci_dettaglio
+from tests.support.owner_finto import totp_concesso  # noqa: F401 - fixture
 
 
 def _bot_con_server(guild_id: int | None, *, errore: Exception | None = None):
@@ -69,7 +70,7 @@ async def test_senza_flotta_esce_solo_il_principale():
 
 
 @pytest.mark.asyncio
-async def test_il_comando_blacklist_server_add_fa_uscire_tutti(monkeypatch):
+async def test_il_comando_blacklist_server_add_fa_uscire_tutti(monkeypatch, totp_concesso):
     import cogs.utility.owner_premium as modulo
 
     chiamate = []

@@ -318,7 +318,8 @@ EVENTO = {"id": 9, "tipo": "streamer", "autore": None, "canale": None, "testo": 
 def test_l_avviso_streamer_ha_titolo_filtro_e_notifica_con_guarda_e_apri_su(amb):
     amb.ctx.cambia_lingua("it")
     assert amb.ctx.titolo_avviso(EVENTO) == "uno è in diretta"
-    assert "streamer" in amb.f.pagine["avvisi"].filtro.itemData(amb.f.pagine["avvisi"].filtro.count() - 1)
+    filtro = amb.f.pagine["avvisi"].filtro
+    assert any("streamer" in (filtro.itemData(n) or "") for n in range(filtro.count()))
     amb.f.nuovo_avviso(EVENTO)
     (args, kwargs) = amb.toast.mostrati[0]
     assert args[0] == "uno è in diretta" and args[3] == "Guarda" and args[4] == "Segna letto"

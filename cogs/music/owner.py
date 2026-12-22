@@ -158,7 +158,7 @@ class MusicOwnerCog(CogConGruppi, commands.Cog):
         )
 
     @comando_di_gruppo("owner-radio", nome="sorgente", descrizione="Accende o spegne una fonte musicale a bot acceso.")
-    @app_commands.describe(fonte="La fonte", stato="Accesa, spenta o come da ambiente", codice="Codice TOTP")
+    @app_commands.describe(fonte="La fonte", stato="Accesa, spenta o come da ambiente", codice="2FA")
     @app_commands.choices(fonte=SCELTE_FONTE, stato=SCELTE_STATO)
     async def sorgente(self, interaction: discord.Interaction, fonte: str, stato: str, codice: CodiceTotp | None = None) -> None:
         if not await self._solo_owner(interaction):  # MUS-011
@@ -176,7 +176,7 @@ class MusicOwnerCog(CogConGruppi, commands.Cog):
         )
 
     @comando_di_gruppo("owner-radio", nome="blocca-parola", descrizione="Parole vietate nei titoli in tutto il bot.")
-    @app_commands.describe(azione="Aggiungi, togli o elenco", parola="La parola (2-60 caratteri)", codice="Codice TOTP")
+    @app_commands.describe(azione="Aggiungi, togli o elenco", parola="La parola (2-60 caratteri)", codice="2FA")
     @app_commands.choices(azione=SCELTE_AZIONE)
     async def blocca_parola(
         self, interaction: discord.Interaction, azione: str, parola: app_commands.Range[str, 0, 60] = "", codice: CodiceTotp | None = None
@@ -204,7 +204,7 @@ class MusicOwnerCog(CogConGruppi, commands.Cog):
         )
 
     @comando_di_gruppo("owner-radio", nome="genere", descrizione="Playlist del menu /music genere.")
-    @app_commands.describe(azione="Aggiungi, togli o elenco", genere="Il genere", titolo="Nome della playlist", link="Link https", codice="Codice TOTP")
+    @app_commands.describe(azione="Aggiungi, togli o elenco", genere="Il genere", titolo="Nome della playlist", link="Link https", codice="2FA")
     @app_commands.choices(azione=SCELTE_AZIONE)
     async def genere(
         self, interaction: discord.Interaction, azione: str,

@@ -122,7 +122,7 @@ class PrivacyCog(CogConGruppi, commands.Cog):
         descrizione="Esegue una cancellazione e avvisa.",
         sottogruppo=SOTTOGRUPPO_OWNER,
     )
-    @app_commands.describe(richiesta="Il numero della richiesta", codice="Codice TOTP")
+    @app_commands.describe(richiesta="Il numero della richiesta", codice="2FA")
     async def privacy_approva(
         self, interaction: discord.Interaction, richiesta: app_commands.Range[int, 1, 2**53 - 1], codice: CodiceTotp | None = None
     ) -> None:
@@ -149,7 +149,7 @@ class PrivacyCog(CogConGruppi, commands.Cog):
         descrizione="Rifiuta una richiesta.",
         sottogruppo=SOTTOGRUPPO_OWNER,
     )
-    @app_commands.describe(richiesta="Il numero della richiesta", motivo="Il motivo per l'utente", codice="Codice TOTP")
+    @app_commands.describe(richiesta="Il numero della richiesta", motivo="Il motivo per l'utente", codice="2FA")
     async def privacy_rifiuta(
         self,
         interaction: discord.Interaction,

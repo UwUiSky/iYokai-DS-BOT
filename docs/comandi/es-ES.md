@@ -1132,7 +1132,7 @@ Archivo generado por `scripts/elenco_comandi_per_lingua.py` a partir del árbol 
 - **`/owner módulo cargar-datos`** — Carga una extensión.
 - **`/owner módulo descargar`** — Descarga una extensión.
 - **`/owner módulo recargar`** — Recarga una extensión.
-- **`/owner nsfw`** — Edad del bot NSFW: estado, desbloqueo, corrección
+- **`/owner nsfw`** — Edad en el bot NSFW
 - **`/owner palabras-odio`** — Biblioteca de palabras.
 - **`/owner premium alternar`** — Vuelve premium un módulo, o no.
 - **`/owner premium conceder`** — Da premium o crea un código

@@ -1131,7 +1131,7 @@ Datei, erzeugt von `scripts/elenco_comandi_per_lingua.py` aus dem echten Befehls
 - **`/owner modul laden`** — Lädt eine Erweiterung.
 - **`/owner modul neuladen`** — Lädt eine Erweiterung neu.
 - **`/owner netzwerk`** — Sperrt Server, die fehlerhaft melden.
-- **`/owner nsfw`** — Alter im NSFW-Bot: Status, Entsperren, Korrektur
+- **`/owner nsfw`** — Alter im NSFW-Bot
 - **`/owner premium abonnements`** — Aktive Abonnements eines Servers.
 - **`/owner premium erlaubnisliste-entfernen`** — Von der Whitelist entfernen
 - **`/owner premium erlaubnisliste-hinzufügen`** — Zur Whitelist hinzufügen

@@ -10,6 +10,7 @@ import pathlib
 from types import SimpleNamespace
 
 import pytest
+from multidict import CIMultiDict
 
 from core import config as modulo_config
 from core import web_panel_logic as logica
@@ -31,7 +32,7 @@ def test_solo_pochi_file_nominano_x_forwarded_for():
 
 
 def _richiesta(remoto, inoltrato=None):
-    return SimpleNamespace(remote=remoto, headers={"X-Forwarded-For": inoltrato} if inoltrato else {})
+    return SimpleNamespace(remote=remoto, headers=CIMultiDict({"X-Forwarded-For": inoltrato} if inoltrato else {}))
 
 
 def test_ip_del_client_legge_l_intestazione_solo_dal_proxy_fidato(monkeypatch):

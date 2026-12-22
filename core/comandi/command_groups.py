@@ -54,7 +54,7 @@ NOME_HELP = "help"
 
 # nome: (descrizione, permesso predefinito di Discord o None, livello)
 _DEFINIZIONI: dict[str, tuple[str, str | None, Livello | None]] = {
-    "owner": ("Comandi riservati al proprietario del bot", "administrator", Livello.OWNER),
+    "owner": ("Solo per il proprietario del bot", "administrator", Livello.OWNER),
     "owner-radio": ("Radio 24/7 condivisa del bot (solo owner)", "administrator", Livello.OWNER),
     "admin-bot": ("Impianto del bot: setup, lingua, politica dei comandi, premium", "manage_guild", Livello.ADMIN),
     "admin-bot-config": ("Configurazione (admin): canali, storico, ripristino ed esportazione", "manage_guild", Livello.ADMIN),

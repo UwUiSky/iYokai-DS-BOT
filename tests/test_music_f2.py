@@ -39,6 +39,7 @@ from core.music_logic import (
 from core.music_capitoli_player import PlayerCapitoli
 from core.music_fleet import MusicFleet
 from core.music_nodes import MAIN_KEY, MusicNodeManager, worker_key
+from tests.support.owner_finto import totp_concesso  # noqa: F401 - fixture
 
 
 class _CodaFinta(SimpleNamespace):
@@ -650,7 +651,7 @@ async def test_brano_locale_senza_nodo_locale_non_ripiega_su_un_nodo_pubblico():
 
 
 @pytest.mark.asyncio
-async def test_add_local_usa_il_percorso_visto_dal_nodo_e_rifiuta_i_nomi_strani(monkeypatch, tmp_path):
+async def test_add_local_usa_il_percorso_visto_dal_nodo_e_rifiuta_i_nomi_strani(monkeypatch, tmp_path, totp_concesso):
     class _Cfg:
         MAIN_RADIO_LOCAL_FOLDER = str(tmp_path)
         LAVALINK_LOCAL_ROOT = "/audio/local"
@@ -695,7 +696,7 @@ async def test_add_local_usa_il_percorso_visto_dal_nodo_e_rifiuta_i_nomi_strani(
 
 
 @pytest.mark.asyncio
-async def test_add_track_rifiuta_un_percorso_local_scritto_a_mano(monkeypatch):
+async def test_add_track_rifiuta_un_percorso_local_scritto_a_mano(monkeypatch, totp_concesso):
     cog = MusicCog(bot=None)
 
     class _I:

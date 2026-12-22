@@ -12,7 +12,7 @@ import logging
 import discord
 from discord import app_commands
 
-from core.allegati_cancello import leggi_allegato
+from core.allegati_cancello import AllegatiSottoCarico, leggi_allegato
 from core.database import db
 from core.i18n import testo_per
 from core.repositories.leveling_repo import leveling_repo
@@ -47,7 +47,7 @@ async def _sfondo_pronto(allegato: discord.Attachment) -> tuple[bytes | None, st
         return await run_image_task(prepara_sfondo, originale), None
     except SfondoNonValido:
         return None, "leveling_sfondo_non_apribile"
-    except discord.HTTPException:
+    except (discord.HTTPException, AllegatiSottoCarico):
         return None, "leveling_sfondo_non_scaricato"
 
 

@@ -470,7 +470,7 @@ class GlobalBanCog(CogConGruppi, commands.Cog):
         descrizione="Ban di rete (con conferma)",
         sottogruppo=("system", "Codice, annunci, statistiche"),
     )
-    @app_commands.describe(utente="Chi bannare dalla rete", motivo="Motivo (max 200 caratteri)", codice="Codice TOTP")
+    @app_commands.describe(utente="Chi bannare dalla rete", motivo="Motivo (max 200 caratteri)", codice="2FA")
     async def ban_rete_cmd(
         self, interaction: discord.Interaction, utente: discord.User, motivo: app_commands.Range[str, 5, 200], codice: CodiceTotp | None = None
     ) -> None:
