@@ -10125,5 +10125,6 @@
   "amfile_non_analizzati_titolo": "Неперевірені файли",
   "amfile_na_troppo_grande": "завеликий",
   "amfile_na_limite": "забагато файлів за короткий час",
-  "amfile_na_lettura": "не вдалося прочитати"
+  "amfile_na_lettura": "не вдалося прочитати",
+  "testo_non_ammesso": "У цьому тексті є слова або запрошення, які тут заборонені: я його не опублікую."
 }

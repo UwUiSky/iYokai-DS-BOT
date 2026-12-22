@@ -66,6 +66,7 @@ from core.minigames_logic import answer_8ball, play_rps, roll_dice
 from core.premium import PremiumModule, registry
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.safe_image import MAX_IMAGE_BYTES, run_image_task
+from core.testo_pubblicato import testo_ammesso
 from core.xkcd_fetcher import xkcd_service
 
 FONTE_FOTO = "Pixabay"  # nome della fonte delle foto: un nome proprio, uguale in ogni lingua
@@ -282,6 +283,8 @@ class EntertainmentCog(CogConGruppi, commands.Cog):
         if not await self._modulo_attivo(interaction):
             return
 
+        if (domanda := await testo_ammesso(interaction, domanda)) is None:
+            return
         risposta = answer_8ball(self._rng)
         embed = discord.Embed(
             title=await testo_per(interaction, "entertainmen_palla_magica", pubblica=True),

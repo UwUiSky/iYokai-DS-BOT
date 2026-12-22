@@ -40,6 +40,7 @@ from core.repositories.leveling_repo import leveling_repo
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.repositories.profile_repo import EsitoAcquisto, profile_repo
 from core.safe_image import run_image_task
+from core.testo_pubblicato import link_in_chiaro, testo_ripubblicato
 
 logger = logging.getLogger("iyokai.profiles")
 
@@ -92,7 +93,7 @@ class ProfilesCog(CogConGruppi, commands.Cog):
                     await testo_per(interaction, "profiles_la_presentazione_si_cambia_solo"), ephemeral=True
                 )
                 return
-            bio = None if cancella_presentazione else pulisci_bio(presentazione or "")
+            bio = None if cancella_presentazione else pulisci_bio(await testo_ripubblicato(presentazione or ""))
             if bio:  # LIV-090: la frase passa dal filtro delle parole vietate del server
                 filtro, _ = await filtro_del_server(guild.id)
                 if trova(bio, filtro) is not None:
@@ -135,7 +136,7 @@ class ProfilesCog(CogConGruppi, commands.Cog):
 
         embed = discord.Embed(
             title=taglia(f"{simbolo}{target.display_name}", 256),
-            description=profilo.bio or await testo_per(interaction, "profiles_nessuna_presentazione", pubblica=True),
+            description=link_in_chiaro(profilo.bio) or await testo_per(interaction, "profiles_nessuna_presentazione", pubblica=True),
             color=discord.Color(colore),
         )
         embed.set_thumbnail(url=target.display_avatar.url)

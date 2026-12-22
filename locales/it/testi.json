@@ -10125,5 +10125,6 @@
   "amfile_non_analizzati_titolo": "File non analizzati",
   "amfile_na_troppo_grande": "troppo grande",
   "amfile_na_limite": "troppi file in poco tempo",
-  "amfile_na_lettura": "non leggibile"
+  "amfile_na_lettura": "non leggibile",
+  "testo_non_ammesso": "Questo testo contiene parole o inviti che qui non sono ammessi: non lo pubblico."
 }

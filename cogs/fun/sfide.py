@@ -24,6 +24,7 @@ from core.i18n import lingua_interazione, t, testo_per
 from core.repositories.duelli_repo import EsitoPosta, duelli_repo
 from core.repositories.leveling_settings_repo import leveling_settings_repo
 from core.repositories.sociale_repo import sociale_repo
+from core.testo_pubblicato import nome_inerte
 from core.ui_base import BaseView
 
 logger = logging.getLogger("iyokai.sfide")
@@ -78,8 +79,8 @@ class DuelloView(BaseView):
             await self._chiudi(interaction, await testo_per(interaction, chiave, moneta=self.moneta, pubblica=True))
             return
         vincitore = self.sfidante if esito.vince_sfidante else self.sfidato
-        riga = f"{self.sfidante.display_name[:30]}: {' + '.join(map(str, esito.tiri_sfidante))} = **{sum(esito.tiri_sfidante)}**\n" \
-               f"{self.sfidato.display_name[:30]}: {' + '.join(map(str, esito.tiri_sfidato))} = **{sum(esito.tiri_sfidato)}**"
+        riga = f"{nome_inerte(self.sfidante.display_name[:30])}: {' + '.join(map(str, esito.tiri_sfidante))} = **{sum(esito.tiri_sfidante)}**\n" \
+               f"{nome_inerte(self.sfidato.display_name[:30])}: {' + '.join(map(str, esito.tiri_sfidato))} = **{sum(esito.tiri_sfidato)}**"
         testo = await testo_per(
             interaction, "sfd_esito", vincitore=vincitore.mention, importo=passaggio.importo, moneta=self.moneta, tiri=riga, pubblica=True
         )

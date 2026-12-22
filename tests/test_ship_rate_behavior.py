@@ -12,6 +12,7 @@ import pytest
 
 from cogs.fun.ship_rate import MODULE_FUN, ShipRateCog
 from core.database import Database
+from tests.support.testi_liberi import testi_liberi  # noqa: F401  (autouse)
 
 
 class _FakeResponse:

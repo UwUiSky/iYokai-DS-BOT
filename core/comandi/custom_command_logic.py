@@ -16,6 +16,7 @@ import discord
 
 from core.alias_comandi import trova_prefisso
 from core.nome_logic import NOME_RE
+from core.nome_filtri_logic import link_in_chiaro
 from core.template_renderer import render_template
 
 MAX_TAG = 50  # per server (gratis)
@@ -61,7 +62,7 @@ def costruisci_risposta(testo: str, valori: dict[str, str]) -> str:
     Il testo del tag con i segnaposto sostituiti (mai str.format). Gli argomenti e il nome
     li scrive chi usa il comando: le menzioni lì dentro diventano testo inerte.
     """
-    sicuri = {k: discord.utils.escape_mentions(v) if k in _DA_UTENTI else v for k, v in valori.items()}
+    sicuri = {k: discord.utils.escape_mentions(link_in_chiaro(v)) if k in _DA_UTENTI else v for k, v in valori.items()}
     return render_template(testo, sicuri)
 
 

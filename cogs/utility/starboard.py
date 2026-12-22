@@ -38,6 +38,7 @@ from core.starboard_logic import (
     riga_classifica,
 )
 from core.motivi_salvati import motivo_registro
+from core.testo_pubblicato import testo_ripubblicato
 
 logger = logging.getLogger("iyokai.starboard")
 
@@ -212,7 +213,7 @@ class StarboardCog(CogConGruppi, commands.Cog):
         lingua = await lingua_risposta(messaggio.guild.id if messaggio.guild else None, pubblica=True)
         righe = [t("starboard_copia_rifatta_in_allegato", lingua, nome=nome) for nome, _ in copie if not nome.endswith(".png")] + righe
         embed = costruisci_embed(
-            testo=messaggio.content or "",
+            testo=await testo_ripubblicato(messaggio.content),
             nome_autore=messaggio.author.display_name,
             avatar_url=messaggio.author.display_avatar.url,
             link=messaggio.jump_url,

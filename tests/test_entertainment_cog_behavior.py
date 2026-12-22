@@ -11,6 +11,7 @@ from cogs.fun.entertainment import EntertainmentCog, MODULE_FUN
 from core.classic_entertainment_logic import FACTS, JOKES
 from core.database import Database
 from core.minigames_logic import EIGHT_BALL_ANSWERS
+from tests.support.testi_liberi import testi_liberi  # noqa: F401  (autouse)
 
 
 class _FakeResponse:

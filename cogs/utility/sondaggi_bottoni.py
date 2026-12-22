@@ -25,6 +25,7 @@ from core.i18n import ErroreTesto, lingua_interazione, lingua_risposta, t, testo
 from core.repositories.sondaggi_nativi_repo import sondaggi_nativi_repo
 from core.repositories.sondaggi_repo import sondaggi_repo
 from core.scheduler import scheduler
+from core.testo_pubblicato import testo_ammesso
 from core.ui_base import BaseModal, BaseView, _utente_o_server_in_blacklist
 
 logger = logging.getLogger("iyokai.sondaggi")
@@ -442,6 +443,11 @@ class SondaggiBottoniCog(CogConGruppi, commands.Cog):
         if not await db.is_module_active_for_guild(guild.id, MODULE_POLL):
             await interaction.response.send_message(t("ping_questo_modulo_non_attivo_su", lingua), ephemeral=True)
             return
+        if (domanda := await testo_ammesso(interaction, domanda)) is None:
+            return
+        if (opzioni := await testo_ammesso(interaction, opzioni)) is None:
+            return
+        domanda = domanda[: L.MAX_DOMANDA]
         lette = L.leggi_opzioni(opzioni)
         if isinstance(lette, str):
             await interaction.response.send_message(t(f"sb_opzioni_{lette}", lingua, massimo=L.MAX_OPZIONI), ephemeral=True)

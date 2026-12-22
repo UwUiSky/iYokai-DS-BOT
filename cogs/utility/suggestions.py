@@ -44,6 +44,7 @@ from core.suggestion_logic import (
     can_decide,
     e_finale,
 )
+from core.testo_pubblicato import link_in_chiaro, testo_ammesso
 from core.ui_base import BaseModal, BaseView, _utente_o_server_in_blacklist
 from core.ripristino_differito import ripristina_in_background
 
@@ -90,7 +91,7 @@ def _build_embed(suggestion: Suggestion, lingua: str = "it") -> discord.Embed:
 
     embed = discord.Embed(
         title=t("suggestions_suggerimento", lingua, id=suggestion.id),
-        description=suggestion.suggestion_text,
+        description=link_in_chiaro(suggestion.suggestion_text)[:4096],  # vale anche per quelli scritti prima
         color=colori.get(suggestion.status, discord.Color.blurple()),
     )
     embed.add_field(
@@ -455,6 +456,8 @@ class SuggestionsCog(CogConGruppi, commands.Cog):
             )
             return
 
+        if (text := await testo_ammesso(interaction, text)) is None:
+            return
         # LIM-25: salvare, pubblicare e votare sono più chiamate: si risponde
         # subito con defer e l'esito arriva nel followup.
         await interaction.response.defer(ephemeral=True)

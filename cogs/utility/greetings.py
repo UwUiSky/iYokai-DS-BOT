@@ -49,6 +49,7 @@ from core import invite_service
 from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.testo_con_chiave import TestoConChiave, in_lingua
 from core.greetings_embed_logic import DOVE, TOGLI, embed_con_segnaposto
+from core.testo_pubblicato import nome_inerte
 from core.topic_avviso_logic import PAUSA_PER_CANALE_SECONDI, messaggio_avviso, va_annunciato
 from core.ui_base import BaseModal, BaseView
 from core.premium import PremiumModule, registry
@@ -82,11 +83,11 @@ def _render_for_member(template: str, member: discord.Member, inviti: dict | Non
     return render_template(
         template,
         user_mention=member.mention,
-        username=discord.utils.escape_mentions(member.name),
-        server_name=discord.utils.escape_mentions(member.guild.name),
+        username=nome_inerte(member.name),
+        server_name=nome_inerte(member.guild.name),
         member_count=member.guild.member_count or 0,
         user_id=member.id,
-        display_name=discord.utils.escape_mentions(member.display_name),
+        display_name=nome_inerte(member.display_name),
         server_id=member.guild.id,
         creato_il=int(member.created_at.timestamp()),
         eta_giorni=(
@@ -613,11 +614,11 @@ class GreetingsCog(CogConGruppi, commands.Cog):
         testo = render_template(
             uscite.testo_ban(config.ban_message),
             user_mention=user.mention,
-            username=discord.utils.escape_mentions(user.name),
-            server_name=discord.utils.escape_mentions(guild.name),
+            username=nome_inerte(user.name),
+            server_name=nome_inerte(guild.name),
             member_count=guild.member_count or 0,
             user_id=user.id,
-            display_name=discord.utils.escape_mentions(user.display_name),
+            display_name=nome_inerte(user.display_name),
             server_id=guild.id,
         )
         await _invia_con_grafica(

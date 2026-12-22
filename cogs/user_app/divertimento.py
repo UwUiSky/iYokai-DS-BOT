@@ -33,6 +33,7 @@ from core.image_search_fetcher import image_search_fetcher
 from core.meme_logic import render_meme
 from core.minigames_logic import answer_8ball, flip_coin, play_rps, roll_dice
 from core.safe_image import MAX_IMAGE_BYTES, run_image_task
+from core.testo_pubblicato import nome_inerte, testo_ammesso, testo_ripubblicato
 from core.user_app_bot import e_istanza_app
 
 FONTE_FOTO = "Pixabay"  # nome della fonte: un nome proprio, uguale in ogni lingua
@@ -114,6 +115,8 @@ class DivertimentoCog(commands.Cog):
     @divertimento.command(name="palla8", description="Fai una domanda alla palla magica 8.")
     @app_commands.describe(domanda="La tua domanda", privata="Solo tu")
     async def palla8(self, interaction: discord.Interaction, domanda: app_commands.Range[str, 1, 300], privata: bool = False) -> None:
+        if (domanda := await testo_ammesso(interaction, domanda)) is None:
+            return
         embed = discord.Embed(
             title="🎱", description=f"**{domanda}**\n{answer_8ball(self._rng)}", color=discord.Color.dark_purple()
         )
@@ -143,6 +146,8 @@ class DivertimentoCog(commands.Cog):
     @divertimento.command(name="scegli", description="Scelgo a caso tra le opzioni che scrivi.")
     @app_commands.describe(opzioni="Opzioni separate da virgola (da 2 a 20)", privata="Solo tu")
     async def scegli(self, interaction: discord.Interaction, opzioni: app_commands.Range[str, 3, 500], privata: bool = False) -> None:
+        if (opzioni := await testo_ammesso(interaction, opzioni)) is None:
+            return
         esito = logica.scegli_tra(opzioni, self._rng)
         if esito.errore:
             await self._scrivi(interaction, esito.errore, True)
@@ -168,7 +173,9 @@ class DivertimentoCog(commands.Cog):
         self, interaction: discord.Interaction, stile: app_commands.Choice[str], testo: app_commands.Range[str, 1, 500],
         privata: bool = False,
     ) -> None:
-        await self._scrivi(interaction, logica.trasforma_testo(stile.value, testo, " ") or "\u200b", privata)
+        nuovo = logica.trasforma_testo(stile.value, testo, " ")
+        if await testo_ammesso(interaction, f"{testo}\n{nuovo}") is not None:
+            await self._scrivi(interaction, await testo_ripubblicato(nuovo) or "\u200b", privata)
 
     @divertimento.command(name="casuale", description="Preferiresti, argomento, consiglio, oggetto magico.")
     @app_commands.describe(tipo="Cosa vuoi", privata="Solo tu")
@@ -188,7 +195,7 @@ class DivertimentoCog(commands.Cog):
     async def ship(self, interaction: discord.Interaction, utente1: discord.User, utente2: discord.User, privata: bool = False) -> None:
         p = compute_ship_percentage(utente1.id, utente2.id)
         embed = discord.Embed(
-            title="💘", description=f"**{utente1.display_name}** + **{utente2.display_name}**\n\n{_barra(p)} **{p}%**\n\n{ship_flavor_text(p)}",
+            title="💘", description=f"**{nome_inerte(utente1.display_name)}** + **{nome_inerte(utente2.display_name)}**\n\n{_barra(p)} **{p}%**\n\n{ship_flavor_text(p)}",
             color=discord.Color.pink(),
         )
         await interaction.response.send_message(embed=embed, ephemeral=privata, allowed_mentions=NESSUNA_MENZIONE)
@@ -197,6 +204,8 @@ class DivertimentoCog(commands.Cog):
     @app_commands.describe(cosa="Cosa vuoi far valutare", privata="Solo tu")
     async def valuta(self, interaction: discord.Interaction, cosa: app_commands.Range[str, 1, 200], privata: bool = False) -> None:
         p = compute_rate_score(cosa)
+        if (cosa := await testo_ammesso(interaction, cosa)) is None:
+            return
         embed = discord.Embed(title="⭐", description=f"**{cosa}**: {p}/10\n\n{rate_flavor_text(p)}", color=discord.Color.gold())
         await interaction.response.send_message(embed=embed, ephemeral=privata, allowed_mentions=NESSUNA_MENZIONE)
 

@@ -15,6 +15,7 @@ from PIL import Image
 
 import cogs.user_app.divertimento as div
 from tests.support.discord_fakes import fake_interaction, fake_member
+from tests.support.testi_liberi import testi_liberi  # noqa: F401  (autouse)
 
 
 @pytest.fixture

@@ -230,12 +230,15 @@ async def primo_pericoloso(testo: str, *, anche_sospetti: bool = False, consenti
 SEGNO_BLOCCATO = "⛔ link bloccato"
 
 
-async def togli_link_pericolosi(testo: str, *, consentiti: tuple[str, ...] = ()) -> tuple[str, int]:
+async def togli_link_pericolosi(
+    testo: str, *, consentiti: tuple[str, ...] = (), solo_locale: bool = False,
+) -> tuple[str, int]:
     """Per chi pubblica testo di utenti (tag, risposte automatiche, voci di feed): ogni link pericoloso diventa «⛔ link bloccato».
-    Torna (testo nuovo, quanti link tolti). Tutti i link si guardano; i servizi a quota solo per i primi."""
+    Torna (testo nuovo, quanti link tolti). Tutti i link si guardano; i servizi a quota solo per i primi (mai con `solo_locale`)."""
     tolti = 0
     for indice, link in enumerate(link_nel_testo(testo, MAX_LINK_LOCALI)):
-        if (await valuta(link, consentiti=consentiti, solo_locale=indice >= MAX_LINK_PER_MESSAGGIO)).e_pericoloso:
+        locale = solo_locale or indice >= MAX_LINK_PER_MESSAGGIO
+        if (await valuta(link, consentiti=consentiti, solo_locale=locale)).e_pericoloso:
             testo = testo.replace(link, SEGNO_BLOCCATO)
             tolti += 1
     return testo, tolti

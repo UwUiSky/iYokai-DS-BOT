@@ -12,6 +12,7 @@ import json
 import re
 
 from core.json_sicuro import carica_json
+from core.nome_filtri_logic import link_in_chiaro
 
 MAX_TESTO = 1000
 MAX_PER_SERVER = 500
@@ -73,4 +74,5 @@ def leggi_importazione(dati: bytes, posti: int) -> list[dict]:
 def riga_citazione(riga: dict) -> str:
     """«testo» — <@autore> (#numero). Va mandata con le menzioni spente."""
     autore = f" — <@{riga['autore_id']}>" if riga.get("autore_id") else ""
-    return f"“{riga['testo']}”{autore} (#{riga['id']})"
+    testo = link_in_chiaro(riga["testo"])  # niente link mascherati, nemmeno da una citazione importata
+    return f"“{testo}”{autore} (#{riga['id']})"

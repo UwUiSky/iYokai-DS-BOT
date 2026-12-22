@@ -14,6 +14,7 @@ from core import user_app_risposte as ur
 from core.repositories.user_app_repo import UserAppRepository
 from core.user_app_strumenti import ErroreStrumento
 from tests.support.discord_fakes import fake_interaction, fake_member, fake_message
+from tests.support.testi_liberi import testi_liberi  # noqa: F401  (autouse)
 
 
 def test_nome_colore_e_immagine():

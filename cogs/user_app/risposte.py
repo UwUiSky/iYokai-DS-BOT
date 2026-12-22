@@ -16,6 +16,7 @@ from discord.ext import commands
 
 from core.i18n import lingua_interazione, t, testo_per
 from core.repositories.user_app_repo import MAX_RISPOSTE, user_app_repo
+from core.testo_pubblicato import link_in_chiaro, testo_ammesso
 from core.ui_base import BaseModal
 from core.user_app_bot import e_istanza_app
 from core.user_app_risposte import (
@@ -110,15 +111,19 @@ class RisposteCog(commands.Cog):
         if riga is None:
             await interaction.response.send_message(await testo_per(interaction, "app_risposta_non_trovata", nome=nome), ephemeral=True)
             return
+        titolo = riga["titolo"] and link_in_chiaro(riga["titolo"])
+        testo = riga["testo"] if privata else await testo_ammesso(interaction, riga["testo"])
+        if testo is None:
+            return
         if e_embed(riga["titolo"], riga["colore"], riga["immagine_url"]):
             embed = discord.Embed(
-                title=riga["titolo"], description=riga["testo"], color=riga["colore"] if riga["colore"] is not None else discord.Color.blurple()
+                title=titolo, description=testo[:MAX_TESTO], color=riga["colore"] if riga["colore"] is not None else discord.Color.blurple()
             )
             if riga["immagine_url"]:
                 embed.set_image(url=riga["immagine_url"])
             await interaction.response.send_message(embed=embed, ephemeral=privata, allowed_mentions=NESSUNA_MENZIONE)
             return
-        await interaction.response.send_message(riga["testo"], ephemeral=privata, allowed_mentions=NESSUNA_MENZIONE)
+        await interaction.response.send_message(testo[:MAX_TESTO], ephemeral=privata, allowed_mentions=NESSUNA_MENZIONE)
 
     @risposta.command(name="elenco", description="Le tue risposte pronte.")
     async def elenco(self, interaction: discord.Interaction) -> None:

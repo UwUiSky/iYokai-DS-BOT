@@ -10125,5 +10125,6 @@
   "amfile_non_analizzati_titolo": "확인하지 못한 파일",
   "amfile_na_troppo_grande": "너무 큼",
   "amfile_na_limite": "짧은 시간에 파일이 너무 많음",
-  "amfile_na_lettura": "읽을 수 없음"
+  "amfile_na_lettura": "읽을 수 없음",
+  "testo_non_ammesso": "이 글에는 여기서 허용되지 않는 단어나 초대 링크가 있어 올리지 않아요."
 }
