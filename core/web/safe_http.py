@@ -434,6 +434,30 @@ async def safe_segui_redirect(url: str, *, max_salti: int = MAX_REDIRECTS) -> st
         return None
 
 
+async def safe_primi_byte(url: str, quanti: int) -> bytes | None:
+    """I primi `quanti` byte di un file, senza scaricare il resto. Nessun redirect. None per rifiuto o errore."""
+    destinazione = _destinazione_ammessa(url)
+    if destinazione is None:
+        logger.warning("URL rifiutato (SSRF/schema/porta non ammessi): %s", _per_log(url))
+        return None
+    try:
+        sessione = await _sessione_condivisa()
+        async with sessione.get(
+            destinazione, allow_redirects=False, headers={"Range": f"bytes=0-{quanti - 1}", "Accept-Encoding": "identity"},
+            timeout=aiohttp.ClientTimeout(total=REQUEST_TIMEOUT_SECONDS),
+        ) as risposta:
+            if risposta.status not in (200, 206):
+                logger.warning("%s ha risposto con status %d.", _per_log(url), risposta.status)
+                return None
+            corpo = bytearray()
+            while len(corpo) < quanti and (pezzo := await risposta.content.read(quanti - len(corpo))):
+                corpo.extend(pezzo)
+            return bytes(corpo)
+    except (aiohttp.ClientError, TimeoutError, ValueError, RuntimeError) as exc:
+        logger.warning("Impossibile leggere %s: %s", _per_log(url), type(exc).__name__)
+        return None
+
+
 async def safe_richiesta_byte(url: str, *, max_bytes: int = DEFAULT_MAX_BYTES, tipo_prefisso: str = "image/") -> tuple[bytes, str] | None:
     """
     GET di un file binario (un'immagine) con gli stessi controlli di `safe_richiesta`: schema, porta e indirizzi,
