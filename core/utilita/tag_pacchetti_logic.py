@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import secrets
 
+from core.json_sicuro import carica_json
 from core.custom_command_logic import INVII, MAX_PAUSA, MAX_PESO, MAX_TAG, MAX_TESTO, PERMESSI_TAG, leggi_reazioni
 from core.nome_logic import normalizza_nome
 
@@ -51,7 +52,7 @@ def leggi_pacchetto(grezzo: bytes | str | dict) -> list[dict]:
         if len(grezzo) > MAX_BYTE_PACCHETTO:
             raise PacchettoErrato("tag_pacchetto_grande")
         try:
-            grezzo = json.loads(grezzo)
+            grezzo = carica_json(grezzo)
         except (ValueError, UnicodeDecodeError):
             raise PacchettoErrato("tag_pacchetto_illeggibile") from None
     voci = grezzo.get("tag") if isinstance(grezzo, dict) else None

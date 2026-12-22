@@ -14,7 +14,6 @@ Funzioni coperte: SPEC §6 (D62), §8.16 (D74)
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 import os
 import re
@@ -27,6 +26,8 @@ import sys
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from core.json_sicuro import carica_json
 
 logger = logging.getLogger("iyokai.immagini.sandbox")
 
@@ -130,13 +131,13 @@ def leggi_uscita(grezzo: bytes) -> tuple[dict, bytes]:
     """Scompone `lunghezza + JSON + lunghezza + PNG`. ValueError se non torna."""
     try:
         n = struct.unpack(">I", grezzo[:4])[0]
-        info = json.loads(grezzo[4 : 4 + n])
+        info = carica_json(grezzo[4 : 4 + n])
         m = struct.unpack(">I", grezzo[4 + n : 8 + n])[0]
         png = grezzo[8 + n : 8 + n + m]
         if len(png) != m or not isinstance(info, dict):
             raise ValueError("uscita incompleta")
         return info, png
-    except (struct.error, json.JSONDecodeError, UnicodeDecodeError) as errore:
+    except (struct.error, ValueError) as errore:
         raise ValueError("uscita illeggibile") from errore
 
 

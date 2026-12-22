@@ -23,6 +23,8 @@ from aiohttp.abc import AbstractResolver, ResolveResult
 from aiohttp.resolver import DefaultResolver
 from yarl import URL
 
+from core.codifiche import codifica_da_web
+
 logger = logging.getLogger("iyokai.safe_http")
 
 
@@ -185,7 +187,7 @@ def _decodifica(corpo: bytes, charset_header: str | None) -> str:
     """
     Decodifica il corpo con la codifica dichiarata dalla risposta:
     quella dell'header Content-Type, altrimenti quella del prologo XML,
-    altrimenti UTF-8. Una codifica sconosciuta ripiega su UTF-8; i byte
+    altrimenti UTF-8. Una codifica sconosciuta o non da web ripiega su UTF-8; i byte
     non validi vengono sostituiti, mai un'eccezione.
     """
     dichiarata = charset_header
@@ -193,8 +195,8 @@ def _decodifica(corpo: bytes, charset_header: str | None) -> str:
         prologo = _ENCODING_PROLOGO_XML.match(corpo[:200])
         dichiarata = prologo.group(1).decode("ascii") if prologo else "utf-8"
     try:
-        return corpo.decode(dichiarata, errors="replace")
-    except LookupError:
+        return corpo.decode(codifica_da_web(dichiarata), errors="replace")
+    except (LookupError, UnicodeError):
         return corpo.decode("utf-8", errors="replace")
 
 
@@ -450,9 +452,11 @@ async def safe_primi_byte(url: str, quanti: int) -> bytes | None:
                 logger.warning("%s ha risposto con status %d.", _per_log(url), risposta.status)
                 return None
             corpo = bytearray()
-            while len(corpo) < quanti and (pezzo := await risposta.content.read(quanti - len(corpo))):
+            async for pezzo in risposta.content.iter_chunked(quanti):
                 corpo.extend(pezzo)
-            return bytes(corpo)
+                if len(corpo) >= quanti:
+                    break
+            return bytes(corpo[:quanti])
     except (aiohttp.ClientError, TimeoutError, ValueError, RuntimeError) as exc:
         logger.warning("Impossibile leggere %s: %s", _per_log(url), type(exc).__name__)
         return None

@@ -250,10 +250,10 @@ def leggi_rapporto(dati: object) -> RapportoAC:
     if not isinstance(dati, dict):
         raise _errore()
     try:
-        grezzo = json.dumps(dati, ensure_ascii=False, separators=(",", ":"))
-    except (TypeError, ValueError):
+        grezzo = json.dumps(dati, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    except (TypeError, ValueError, RecursionError):
         raise _errore() from None
-    if len(grezzo.encode("utf-8")) > MAX_BYTE_RAPPORTO:
+    if len(grezzo) > MAX_BYTE_RAPPORTO:
         raise _errore()
     conto = _Conto()
     pulito = _oggetto(_SPEC, dati, conto)

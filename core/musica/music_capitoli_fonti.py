@@ -11,12 +11,12 @@ Dipende da: core/web/safe_http.py (unico punto di rete), core/musica/music_capit
 
 from __future__ import annotations
 
-import json
 import logging
 import re
 import time
 from datetime import datetime, timezone
 
+from core.json_sicuro import carica_json
 from core.music_capitoli_logic import MAX_TESTO, MAX_VIDEO_MS, MIN_VIDEO_CAPITOLI_MS, Voce, analizza_elenco, voci_da_capitoli
 from core.safe_http import safe_richiesta
 
@@ -53,7 +53,7 @@ def candidato(traccia) -> bool:
 def descrizione_da_risposta(testo) -> str | None:
     """La descrizione dalla risposta JSON dell'API di YouTube; None se manca o la risposta e' storta."""
     try:
-        dati = json.loads(testo)
+        dati = carica_json(testo)
         voci = dati["items"]
         descrizione = voci[0]["snippet"]["description"] if voci else None
     except (TypeError, ValueError, KeyError, IndexError):

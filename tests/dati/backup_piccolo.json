@@ -1,0 +1,107 @@
+{
+ "versione": 1,
+ "nome": "Prova",
+ "everyone": 1024,
+ "impostazioni": {
+  "verification_level": 1,
+  "default_notifications": 0,
+  "explicit_content_filter": 2,
+  "afk_timeout": 300,
+  "afk_channel": "AFK",
+  "system_channel": "generale"
+ },
+ "ruoli": [
+  {
+   "nome": "Staff",
+   "colore": 255,
+   "hoist": true,
+   "mentionable": false,
+   "permessi": 8,
+   "posizione": 1
+  }
+ ],
+ "categorie": [
+  {
+   "nome": "Testo",
+   "posizione": 0,
+   "overwrite": [
+    {
+     "everyone": true,
+     "allow": 0,
+     "deny": 1024
+    }
+   ]
+  }
+ ],
+ "canali": [
+  {
+   "nome": "generale",
+   "tipo": "testo",
+   "categoria": "Testo",
+   "posizione": 0,
+   "topic": "Ciao",
+   "nsfw": false,
+   "slowmode": 0,
+   "bitrate": null,
+   "user_limit": null,
+   "overwrite": [
+    {
+     "ruolo": "Staff",
+     "allow": 1024,
+     "deny": 0
+    },
+    {
+     "membro": 123456789012345678,
+     "allow": 1024,
+     "deny": 0
+    }
+   ]
+  }
+ ],
+ "messaggi": {
+  "generale": [
+   {
+    "autore": "Anna",
+    "testo": "Ciao",
+    "avatar": null
+   }
+  ]
+ },
+ "ban": [
+  {
+   "user_id": 123456789012345678,
+   "motivo": "spam"
+  }
+ ],
+ "membri": [
+  {
+   "user_id": 123456789012345678,
+   "nick": "Anna",
+   "ruoli": [
+    "Staff"
+   ]
+  }
+ ],
+ "thread": [
+  {
+   "canale": "generale",
+   "nome": "Idee",
+   "primo": "Qui",
+   "archiviato": false,
+   "slowmode": 0
+  }
+ ],
+ "emoji": [
+  {
+   "nome": "ciao",
+   "url": "https://cdn.discordapp.com/emojis/1.png"
+  }
+ ],
+ "sticker": [
+  {
+   "nome": "gatto",
+   "url": "https://cdn.discordapp.com/stickers/1.png",
+   "emoji": "🐱"
+  }
+ ]
+}

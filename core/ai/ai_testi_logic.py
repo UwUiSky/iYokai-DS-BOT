@@ -9,9 +9,10 @@ Funzioni coperte: SPEC §25.7, §25.106 (AI-010), §25.27, §25.34, §25.35, §2
 
 from __future__ import annotations
 
-import json
 import re
 from dataclasses import dataclass
+
+from core.json_sicuro import carica_json
 
 # ---------------------------------------------------------------- lore
 TEMI: dict[str, str] = {
@@ -194,7 +195,7 @@ def estrai_json(testo: str) -> dict | None:
     if inizio < 0 or fine <= inizio:
         return None
     try:
-        dati = json.loads(testo[inizio : fine + 1])
+        dati = carica_json(testo[inizio : fine + 1])
     except ValueError:
         return None
     return dati if isinstance(dati, dict) else None

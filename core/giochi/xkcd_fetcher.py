@@ -10,12 +10,12 @@ Dipende da: core/web/safe_http.py
 
 from __future__ import annotations
 
-import json
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from urllib.parse import urlparse
 
+from core.json_sicuro import carica_json
 from core.safe_http import safe_get
 
 URL_ULTIMA = "https://xkcd.com/info.0.json"
@@ -42,7 +42,7 @@ class Vignetta:
 def interpreta(testo: str | None) -> Vignetta | None:
     """None se il testo non è la risposta attesa o l'immagine non sta su imgs.xkcd.com."""
     try:
-        dati = json.loads(testo or "")
+        dati = carica_json(testo or "")
     except ValueError:
         return None
     if not isinstance(dati, dict):

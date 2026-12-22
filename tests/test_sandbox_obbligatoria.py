@@ -27,6 +27,8 @@ CARTELLE = ("core", "cogs", "scripts")
 MODULI_SANDBOX = {"core/immagini/immagini_decodifica.py", "core/immagini/immagini_worker.py", "core/immagini/conversioni_worker.py"}
 # Archivi aperti per leggerli: solo la patch a caldo dell'owner (spenta in produzione, D7), mai un file di un utente.
 ARCHIVI_NON_UTENTE = {"core/base/hot_patch.py"}
+# Legge solo il numero di versione di libheif per cercarne le falle note: importa la libreria, non apre nessun file.
+SOLO_VERSIONE = {"scripts/librerie_interne.py"}
 SOLO_SERVIZIO = {"core/immagini/immagini_sandbox.py", "core/immagini/immagini_servizio.py"}
 
 
@@ -57,6 +59,8 @@ def _aperture_vietate(percorso: str, albero) -> list[str]:
             trovate.append(f"{percorso}:{n.lineno} from PIL.Image import open")
         if isinstance(n, ast.Import):
             for a in n.names:
+                if percorso in SOLO_VERSIONE and a.name == "pillow_heif":
+                    continue
                 if a.name.split(".")[0] in ("pillow_heif", "pypdf", "PyPDF2"):
                     trovate.append(f"{percorso}:{n.lineno} import {a.name}")
         if isinstance(n, ast.Call):

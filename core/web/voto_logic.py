@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import hashlib
 import hmac
-import json
 import time
 from dataclasses import dataclass
+from core.json_sicuro import carica_json
 from core.confronto_sicuro import uguali
 
 SITO_TOPGG = "topgg"
@@ -66,7 +66,7 @@ def leggi_voto(corpo: bytes) -> Voto | None:
     if len(corpo) > MAX_BYTE_CORPO:
         return None
     try:
-        dati = json.loads(corpo)
+        dati = carica_json(corpo)
     except ValueError:
         return None
     if not isinstance(dati, dict):

@@ -10,8 +10,9 @@ Dipende da: core/web/safe_http.py, core/repositories/cache_esterna_repo.py
 
 from __future__ import annotations
 
-import json
 from datetime import datetime, timedelta, timezone
+
+from core.json_sicuro import carica_json
 
 URL_SPLATOON3 = "https://splatoon3.ink/data/schedules.json"
 MAX_BYTE = 400_000
@@ -55,7 +56,7 @@ def _nodi(dati: dict, chiave: str) -> list[dict]:
 def interpreta_splatoon(testo: str | None, adesso: int) -> dict | None:
     """{"modi": [{"id", "turni": [...]}], "salmon": [...]} con i prossimi turni; None se la risposta non è quella attesa."""
     try:
-        dati = (json.loads(testo or "").get("data"))
+        dati = carica_json(testo or "").get("data")
     except (ValueError, AttributeError):
         return None
     if not isinstance(dati, dict):

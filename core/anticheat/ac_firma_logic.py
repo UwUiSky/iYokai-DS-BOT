@@ -11,7 +11,6 @@ Dipende da: `cryptography`; il formato è in ac_driver/docs/PROGETTO.md §4
 from __future__ import annotations
 
 import hashlib
-import json
 import re
 import secrets
 from dataclasses import dataclass
@@ -20,6 +19,8 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
+
+from core.json_sicuro import carica_json
 
 NONCE_SCADE_SECONDI = 600
 MAX_NONCE_APERTI = 10      # per persona: quelli più vecchi si tolgono
@@ -98,7 +99,7 @@ def leggi_risposta(risposta: object) -> RapportoFirmato:
     if not _verifica(bytes.fromhex(chiave.decode("ascii")), testo, bytes.fromhex(m_firma.group(1).decode("ascii"))):
         raise ErroreFirma("firma")
     try:
-        rapporto = json.loads(testo)
+        rapporto = carica_json(testo)
     except ValueError:
         raise ErroreFirma("formato") from None
     if not isinstance(rapporto, dict) or rapporto.get("versione") != 1 or not nonce_valido(rapporto.get("nonce")):

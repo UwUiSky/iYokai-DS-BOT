@@ -12,11 +12,12 @@ Funzioni coperte: SPEC §6 (D35)
 
 from __future__ import annotations
 
-import json
 import re
 import time
 from collections import OrderedDict
 from dataclasses import dataclass, field
+
+from core.json_sicuro import carica_json
 
 
 _PAROLE = re.compile(r"\w+")
@@ -69,7 +70,7 @@ def leggi_risposta(testo: str) -> Giudizio | None:
     if not (testo.startswith("{") and testo.endswith("}")):
         return None
     try:
-        dati = json.loads(testo)
+        dati = carica_json(testo)
     except ValueError:
         return None
     if not isinstance(dati, dict) or not set(dati) <= CHIAVI_RISPOSTA:

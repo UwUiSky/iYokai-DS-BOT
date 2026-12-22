@@ -11,9 +11,10 @@ from __future__ import annotations
 
 import csv
 import io
-import json
 import re
 from dataclasses import dataclass
+
+from core.json_sicuro import carica_json
 
 MODI = ("decimale", "binario", "romani", "lettere")
 FILTRI = ("solo_numero", "con_testo")
@@ -168,7 +169,7 @@ def leggi_importazione(dati: bytes, nome_file: str) -> list[tuple[int, int, int]
     try:
         testo = dati.decode("utf-8-sig")
         if nome_file.lower().endswith(".json"):
-            grezzo = json.loads(testo)
+            grezzo = carica_json(testo)
             if isinstance(grezzo, dict):
                 grezzo = [{"user_id": k, "giusti": v} for k, v in grezzo.items()]
             righe = [(r["user_id"], r.get("giusti", 0), r.get("sbagliati", 0)) for r in grezzo]

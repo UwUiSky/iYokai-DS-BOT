@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-import json
 import logging
 import re
 import time
@@ -24,6 +23,7 @@ from dataclasses import dataclass
 
 import discord
 
+from core.json_sicuro import carica_json
 from core.i18n import t
 
 from core import safe_http
@@ -108,11 +108,11 @@ async def _scarica(guild_id: int, user_id: int, chiave: str) -> Profilo | None:
         stato, grezzo = risposta
         if stato in (401, 403):
             raise _Rifiutata
-        roblox_id = str((json.loads(grezzo) if grezzo else {}).get("robloxID") or "")
+        roblox_id = str((carica_json(grezzo) if grezzo else {}).get("robloxID") or "")
         if not roblox_id.isdigit() or len(roblox_id) > 15:
             return None
         grezzo = await safe_http.safe_richiesta(URL_ROBLOX.format(id=int(roblox_id)), max_bytes=MAX_BYTE)
-        dati = json.loads(grezzo) if grezzo else {}
+        dati = carica_json(grezzo) if grezzo else {}
         nome, visto, creato = str(dati.get("name", "")), str(dati.get("displayName", "")), str(dati.get("created", ""))
         if not _NOME.fullmatch(nome) or not _DATA.match(creato) or not 1 <= len(visto) <= 40:
             return None

@@ -16,6 +16,7 @@ import re
 import secrets
 from dataclasses import dataclass
 
+from core.json_sicuro import carica_json
 from core.i18n import t
 from core.music_queue_logic import e_annuncio
 from core.music_sources import link_diretto_ammesso
@@ -85,7 +86,7 @@ def brani_da_coda(corrente, coda) -> tuple[list[BranoSalvato], int]:
 
 def brani_da_json(valore) -> list[BranoSalvato]:
     """Dal JSON del database (o del file) ai brani. Le voci rotte si saltano."""
-    dati = json.loads(valore) if isinstance(valore, (str, bytes)) else valore
+    dati = carica_json(valore) if isinstance(valore, (str, bytes)) else valore
     if not isinstance(dati, list):
         return []
     brani: list[BranoSalvato] = []
@@ -131,7 +132,7 @@ def leggi_file_importazione(contenuto: bytes, lingua: str = "it") -> tuple[list[
     if len(contenuto) > FILE_MAX_BYTE:
         return [], t("music_import_file_grande", lingua, kb=FILE_MAX_BYTE // 1024)
     try:
-        dati = json.loads(contenuto.decode("utf-8"))
+        dati = carica_json(contenuto.decode("utf-8"))
     except (UnicodeDecodeError, ValueError, RecursionError):  # RecursionError: "[[[[…" annidato
         return [], t("music_import_json_non_valido", lingua)
     if not isinstance(dati, dict) or dati.get("formato") != FORMATO_FILE:

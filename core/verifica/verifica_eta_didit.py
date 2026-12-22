@@ -15,13 +15,13 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import hmac
-import json
 import re
 import time
 from typing import Any, Mapping
 
 import aiohttp
 
+from core.json_sicuro import carica_json
 from core.confronto_sicuro import uguali
 from core.config import config
 from core.verifica_eta import ErroreVerificaEta, Esito, FornitoreVerificaEta, Risultato, SessioneAvviata, leggi_con_tetto
@@ -102,7 +102,7 @@ class DiditFornitore(FornitoreVerificaEta):
         if not testo:
             return {}
         try:
-            dati = json.loads(testo)
+            dati = carica_json(testo)
         except ValueError:
             raise ErroreVerificaEta("risposta non valida") from None
         return dati if isinstance(dati, dict) else {}
@@ -143,7 +143,7 @@ class DiditFornitore(FornitoreVerificaEta):
 
     def sessione_da_webhook(self, corpo: bytes) -> tuple[str, str] | None:
         try:
-            dati = json.loads(corpo)
+            dati = carica_json(corpo)
         except ValueError:
             return None
         if not isinstance(dati, dict):

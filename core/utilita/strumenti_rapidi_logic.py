@@ -16,6 +16,7 @@ import unicodedata
 from typing import Any
 from urllib.parse import quote
 
+from core.json_sicuro import carica_json
 from core.bounded_cache import BoundedCache
 from core.safe_http import safe_get
 
@@ -156,7 +157,7 @@ def url_wikizionario(lingua: str, parola: str) -> str:
 
 def leggi_chiave_ricerca(testo: str | None) -> str | None:
     try:
-        pagine = json.loads(testo or "")["pages"]
+        pagine = carica_json(testo or "")["pages"]
         return pagine[0]["key"] if pagine else None
     except (ValueError, KeyError, IndexError, TypeError):
         return None
@@ -164,7 +165,7 @@ def leggi_chiave_ricerca(testo: str | None) -> str | None:
 
 def leggi_sommario(testo: str | None) -> dict[str, str] | None:
     try:
-        d = json.loads(testo or "")
+        d = carica_json(testo or "")
         if d.get("type") == "disambiguation" and not d.get("extract"):
             return None
         estratto = d["extract"]
@@ -180,7 +181,7 @@ def leggi_sommario(testo: str | None) -> dict[str, str] | None:
 
 def leggi_wikizionario(testo: str | None, lingua: str) -> dict[str, str] | None:
     try:
-        pagine = json.loads(testo or "")["query"]["pages"]
+        pagine = carica_json(testo or "")["query"]["pages"]
         pagina = next(iter(pagine.values()))
         estratto = pagina.get("extract", "")
         if "missing" in pagina or not estratto.strip():

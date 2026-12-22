@@ -8,3 +8,4 @@ pytest>=9.2.0
 pytest-asyncio>=1.5.0
 pytest-xdist>=3.8.0  # la suite su tutti i processori: scripts/suite.sh
 pytest-cov>=7.1.0
+hypothesis>=6.177.3  # dati a caso: tests/test_dati_ostili.py

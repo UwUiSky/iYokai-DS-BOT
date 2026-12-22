@@ -11,11 +11,11 @@ Dipende da: core/ruoli/ruoli_collegati_logic.py
 
 from __future__ import annotations
 
-import json
 import logging
 
 import aiohttp
 
+from core.json_sicuro import carica_json
 from core.ruoli_collegati_logic import TokenOAuth, scade_tra
 
 logger = logging.getLogger("iyokai.ruoli_collegati")
@@ -43,7 +43,7 @@ class ReteRuoliCollegati:
                     if len(corpo) > DIMENSIONE_MASSIMA:
                         return 0, None
                     try:
-                        return risposta.status, json.loads(corpo) if corpo else None
+                        return risposta.status, carica_json(corpo) if corpo else None
                     except ValueError:
                         return risposta.status, None
         except (aiohttp.ClientError, TimeoutError):

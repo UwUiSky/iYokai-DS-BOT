@@ -10,12 +10,12 @@ Si avvia dal cog (cogs/utility/alert_piattaforme.py). Funzioni coperte: SPEC §1
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 from dataclasses import dataclass
 
 from discord.ext import commands, tasks
 
+from core.json_sicuro import carica_json
 from core.alert_frequenze_logic import intervallo
 from core.alert_messaggio_logic import pulisci_esterno
 from core.alert_options_logic import AlertOptions
@@ -46,7 +46,7 @@ class StatoPicarto:
 def leggi_canale(testo: str | None, nome: str) -> StatoPicarto | None:
     """Lo stato dal JSON di Picarto; None se la risposta non si capisce (il giro lo salta, lo stato non cambia)."""
     try:
-        dati = json.loads(testo or "")
+        dati = carica_json(testo or "")
     except ValueError:
         return None
     if not isinstance(dati, dict) or not isinstance(dati.get("online"), bool):

@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-import json
 import logging
 import secrets
 from dataclasses import dataclass
@@ -23,6 +22,7 @@ from urllib.parse import urlencode
 
 import aiohttp
 
+from core.json_sicuro import carica_json
 from core.confronto_sicuro import uguali
 from core import ticket_drive_logic as logica
 from core.config import config
@@ -106,7 +106,7 @@ class ClienteGoogle:
                     if len(grezzo) > logica.MAX_RISPOSTA:
                         raise ErroreGoogle(0)
                 try:
-                    dati = json.loads(grezzo) if grezzo else {}
+                    dati = carica_json(grezzo) if grezzo else {}
                 except ValueError:
                     dati = {}
                 return r.status, dati if isinstance(dati, dict) else {}

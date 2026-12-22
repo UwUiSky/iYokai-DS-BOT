@@ -291,14 +291,20 @@ def test_file_malevoli_non_fanno_cadere_l_importazione(contenuto):
 
 
 def test_durata_enorme_viene_limitata():
-    dati = {"formato": FORMATO_FILE, "brani": [{"encoded": "x", "length": 10**30}]}
+    dati = {"formato": FORMATO_FILE, "brani": [{"encoded": "x", "length": 10**18}]}
     brani, errore = leggi_file_importazione(json.dumps(dati).encode())
     assert errore is None and brani[0].durata_ms == DURATA_MAX_MS
 
 
+def test_durata_oltre_il_bigint_il_file_si_rifiuta():
+    dati = {"formato": FORMATO_FILE, "brani": [{"encoded": "x", "length": 10**30}]}
+    brani, errore = leggi_file_importazione(json.dumps(dati).encode())
+    assert brani == [] and errore
+
+
 @pytest.mark.asyncio
 async def test_durata_enorme_non_rompe_l_elenco(repo):
-    dati = {"formato": FORMATO_FILE, "brani": [{"encoded": f"x{i}", "length": 10**30} for i in range(200)]}  # MUS-076: senza doppioni
+    dati = {"formato": FORMATO_FILE, "brani": [{"encoded": f"x{i}", "length": 10**18} for i in range(200)]}  # MUS-076: senza doppioni
     brani, _ = leggi_file_importazione(json.dumps(dati).encode())
     await repo.save(1, "Lunga", brani)
     [riassunto] = await repo.list_for_user(1)

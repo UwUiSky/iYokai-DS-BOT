@@ -17,3 +17,5 @@ for _nome in sorted(_os.listdir(_qui)):
         if _perc not in __path__:
             __path__.append(_perc)
 del _os, _qui
+
+from core import codifiche as _codifiche  # noqa: E402,F401  (limita subito le codifiche pericolose)

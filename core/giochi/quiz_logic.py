@@ -16,6 +16,8 @@ import random
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from core.json_sicuro import carica_json
+
 MAX_BYTE_FILE = 100_000
 MAX_DOMANDE_SERVER = 300
 MAX_DOMANDA = 200
@@ -74,7 +76,7 @@ def leggi_file(contenuto: bytes, nome: str) -> list[Domanda]:
     righe: list[Domanda] = []
     if nome.lower().endswith(".json") or testo.lstrip().startswith(("[", "{")):
         try:
-            dati = json.loads(testo)
+            dati = carica_json(testo)
         except ValueError:
             raise FileErrato("quiz_file_illeggibile") from None
         if isinstance(dati, dict):

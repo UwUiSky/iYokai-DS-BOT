@@ -12,13 +12,13 @@ from __future__ import annotations
 import asyncio
 import functools
 import html
-import json
 import re
 import time
 from urllib.parse import quote, urlparse
 
 import aiohttp
 
+from core.json_sicuro import carica_json
 from core import strumenti_rapidi_logic as rapidi
 from core.bounded_cache import BoundedCache
 from core.phishing_logic import ACCORCIATORI, carica_lista_locale, e_phishing
@@ -54,7 +54,7 @@ def normalizza_luogo(testo: str) -> str:
 
 def _json(testo: str | None):
     try:
-        return json.loads(testo or "")
+        return carica_json(testo or "")
     except ValueError:
         return None
 
