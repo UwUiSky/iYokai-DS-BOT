@@ -33,6 +33,7 @@ from urllib.parse import urlsplit
 import jinja2
 from aiohttp import web
 
+from core import server_protetto
 from core.config_impostazioni import richiede_admin
 from core.confronto_sicuro import uguali
 from core import patreon_service
@@ -1121,8 +1122,6 @@ def build_app(
 
 async def start_server(app: web.Application, host: str, port: int) -> web.AppRunner:
     """Avvia il pannello; il chiamante (main.py) lo ferma con runner.cleanup()."""
-    runner = web.AppRunner(app, access_log_class=RedactedAccessLogger)
-    await runner.setup()
-    await web.TCPSite(runner, host, port).start()
+    runner = await server_protetto.avvia(app, host, port, access_log_class=RedactedAccessLogger)
     logger.info("Pannello web in ascolto su %s:%d", host, port)
     return runner
