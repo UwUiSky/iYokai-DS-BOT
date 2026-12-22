@@ -243,41 +243,42 @@ def _programma_canali(chiavi, tmp_path, monkeypatch, ora=None):
 
 def test_la_versione_vista_su_prova_non_blocca_stabile(chiavi, tmp_path, monkeypatch):
     p, imp, risposte = _programma_canali(chiavi, tmp_path, monkeypatch)
-    risposte["prova"] = _manifesto(chiavi, "0.3.0", canale="prova")
+    risposte["prova"] = _manifesto(chiavi, "0.3.0", canale="prova", firmato_il=3_000)
     risposte["stabile"] = _manifesto(chiavi, "0.2.0", canale="stabile")
     imp.imposta_aggiornamenti(canale="prova")
     assert p.controlla_aggiornamento().versione == "0.3.0"
     imp.imposta_aggiornamenti(canale="stabile")
     assert p.controlla_aggiornamento().versione == "0.2.0"  # nessun «firma non valida» falso
-    assert imp.ultima_versione_vista("prova") == "0.3.0" and imp.ultima_versione_vista("stabile") == "0.2.0"
+    assert imp.ultima_firma_vista("prova") == 3_000 and imp.ultima_firma_vista("stabile") == 1_000
 
 
-def test_un_manifesto_piu_vecchio_sullo_stesso_canale_si_rifiuta_ancora(chiavi, tmp_path, monkeypatch):
-    p, imp, risposte = _programma_canali(chiavi, tmp_path, monkeypatch)
-    risposte["stabile"] = _manifesto(chiavi, "9.0.0", minima="0.1.0")
-    p.controlla_aggiornamento()
-    risposte["stabile"] = _manifesto(chiavi, "8.0.0")
-    with pytest.raises(ag.ErroreAggiornamento) as e:
-        p.controlla_aggiornamento()
-    assert e.value.codice == "manifesto_vecchio"
-
-
-def test_un_rilascio_ritirato_non_blocca_per_sempre(chiavi, tmp_path, monkeypatch):
+def test_un_manifesto_rimandato_si_rifiuta_anche_dopo_mesi(chiavi, tmp_path, monkeypatch):
+    """Un server bucato non può riproporre un rilascio vecchio con una falla nota: la memoria non scade."""
     ora = [ORA]
     p, imp, risposte = _programma_canali(chiavi, tmp_path, monkeypatch, lambda: ora[0])
-    risposte["stabile"] = _manifesto(chiavi, "9.0.0", minima="0.1.0")
+    risposte["stabile"] = _manifesto(chiavi, "9.0.0", minima="0.1.0", firmato_il=2_000)
     p.controlla_aggiornamento()
-    risposte["stabile"] = _manifesto(chiavi, "8.0.0")  # l'owner ha ritirato 9.0.0 e ripubblicato 8.0.0
-    with pytest.raises(ag.ErroreAggiornamento):
-        p.controlla_aggiornamento()
-    ora[0] += 15 * 86400
+    risposte["stabile"] = _manifesto(chiavi, "8.0.0", firmato_il=1_999)
+    for giorni in (0, 13, 15, 400):
+        ora[0] = ORA + giorni * 86400
+        with pytest.raises(ag.ErroreAggiornamento) as e:
+            p.controlla_aggiornamento()
+        assert e.value.codice == "manifesto_vecchio"
+
+
+def test_un_rilascio_ritirato_si_rifirma_e_vale_subito(chiavi, tmp_path, monkeypatch):
+    p, imp, risposte = _programma_canali(chiavi, tmp_path, monkeypatch)
+    risposte["stabile"] = _manifesto(chiavi, "9.0.0", minima="0.1.0", firmato_il=2_000)
+    p.controlla_aggiornamento()
+    risposte["stabile"] = _manifesto(chiavi, "8.0.0", firmato_il=2_001)  # l'owner ritira 9.0.0 e firma di nuovo 8.0.0
     assert p.controlla_aggiornamento().versione == "8.0.0"
-    assert imp.ultima_versione_vista() == "8.0.0"
+    assert imp.ultima_firma_vista() == 2_001
 
 
-def test_versione_vista_vecchio_formato_si_ignora(tmp_path):
-    (tmp_path / "impostazioni.json").write_text(json.dumps({"ultima_versione_vista": "0.3.0"}))
-    assert Impostazioni(tmp_path, None).ultima_versione_vista() is None
+def test_firma_vista_in_un_formato_storto_si_ignora(tmp_path):
+    for storto in ("0.3.0", {"stabile": "x"}, {"stabile": True}, {"stabile": -1}):
+        (tmp_path / "impostazioni.json").write_text(json.dumps({"ultima_firma_vista": storto}))
+        assert Impostazioni(tmp_path, None).ultima_firma_vista() == 0
 
 
 # ---------------------------------------------------------------- voce 6: «Più tardi» con l'installatore pronto non riscarica

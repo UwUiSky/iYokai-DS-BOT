@@ -37,7 +37,7 @@ def chiavi(tmp_path):
 
 def _manifesto(privata, versione="0.2.0", minima="0.1.0", canale="stabile", contenuto=b"installatore", **extra):
     m = {
-        "versione": versione, "data": "2026-12-06", "canale": canale, "minima": minima, "build": "a" * 64,
+        "versione": versione, "data": "2026-12-06", "firmato_il": 1_000, "canale": canale, "minima": minima, "build": "a" * 64,
         "installati": {"iYokaiDesktop.exe": "b" * 64}, "note": {"it": "Novità", "en-US": "News"},
         "file": [{
             "nome": "iyokai-desktop-setup.exe", "percorso": f"desktop/{versione}/iyokai-desktop-setup.exe",
@@ -74,7 +74,7 @@ def test_canale_o_forma_sbagliati_si_rifiutano_anche_con_firma_buona(chiavi):
         ag.leggi_manifesto(_manifesto(chiavi, canale="prova"), "stabile", chiavi.pubblica)  # un manifesto di prova non vale per lo stabile
     assert e.value.codice == "manifesto_non_valido"
     for extra in ({"file": []}, {"file": [{"nome": "a.zip", "percorso": "x/y", "sha256": "a" * 64, "dimensione": 5}]},
-                  {"minima": "x"}):
+                  {"minima": "x"}, {"firmato_il": None}, {"firmato_il": True}, {"firmato_il": 0}):
         with pytest.raises(ag.ErroreAggiornamento) as e:
             ag.leggi_manifesto(_manifesto(chiavi, **extra), "stabile", chiavi.pubblica)
         assert e.value.codice == "manifesto_non_valido"
@@ -107,9 +107,9 @@ def test_valuta_disponibile_obbligatorio_aggiornato_e_mai_indietro(chiavi):
 def test_un_manifesto_piu_vecchio_dell_ultimo_visto_e_rimandato(chiavi):
     m = _manifesto(chiavi, "0.2.0")["manifesto"]
     with pytest.raises(ag.ErroreAggiornamento) as e:
-        ag.valuta(m, "0.1.0", ultima_vista="0.3.0")
+        ag.valuta(m, "0.1.0", ultima_firma=1_001)
     assert e.value.codice == "manifesto_vecchio"
-    assert ag.valuta(m, "0.1.0", ultima_vista="0.2.0").stato == "disponibile"
+    assert ag.valuta(m, "0.1.0", ultima_firma=1_000).stato == "disponibile"
 
 
 # ---------------------------------------------------------------- scaricamento
@@ -302,9 +302,9 @@ def _programma(tmp_path, monkeypatch, chiavi, risposta=None):
     return libreria.Programma(imp, servizio_di=ServizioProgramma), imp
 
 
-def test_controlla_aggiornamento_salva_l_ultima_versione_vista(tmp_path, monkeypatch, chiavi):
-    p, imp = _programma(tmp_path, monkeypatch, chiavi, _manifesto(chiavi, "9.0.0", minima="0.1.0"))
-    assert p.controlla_aggiornamento().stato == "disponibile" and imp.ultima_versione_vista() == "9.0.0"
+def test_controlla_aggiornamento_ricorda_l_ultima_firma_vista(tmp_path, monkeypatch, chiavi):
+    p, imp = _programma(tmp_path, monkeypatch, chiavi, _manifesto(chiavi, "9.0.0", minima="0.1.0", firmato_il=2_000))
+    assert p.controlla_aggiornamento().stato == "disponibile" and imp.ultima_firma_vista() == 2_000
     ServizioProgramma.risposta = _manifesto(chiavi, "8.0.0")  # un manifesto vecchio rimandato dopo
     with pytest.raises(ag.ErroreAggiornamento) as e:
         p.controlla_aggiornamento()
@@ -328,9 +328,9 @@ def test_impostazioni_degli_aggiornamenti(tmp_path):
         assert e.value.codice == "impostazione_aggiornamenti_non_valida"
     (tmp_path / "impostazioni.json").write_text(json.dumps({"aggiornamenti": {"canale": 5, "automatico": "x"}}))
     assert imp.aggiornamenti() == {"canale": "stabile", "automatico": True}
-    imp.segna_versione_vista("1.2.3")
-    imp.segna_versione_vista("storta")
-    assert imp.ultima_versione_vista() == "1.2.3"
+    imp.segna_firma_vista(2_000)
+    imp.segna_firma_vista(1_000)  # mai indietro
+    assert imp.ultima_firma_vista() == 2_000 and imp.ultima_firma_vista("prova") == 0
 
 
 def test_le_intestazioni_di_versione_e_build_arrivano_al_servizio(monkeypatch):

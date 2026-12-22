@@ -25,7 +25,7 @@ SCRITTORI = {
     "imposta_servizio": ("https://bot.example.org",), "imposta_app_id": ("123456789012345678",), "imposta_lingua": ("de",),
     "imposta_tema": ("scuro",), "imposta_flag": ("non_disturbare", True), "imposta_comando_preferito": ("giochi sala", True),
     "segna_comando_recente": ("giochi sala",), "imposta_ultimo_server_comandi": ("123456789012345678",), "imposta_tasto": ("clip", "F9"),
-    "imposta_clip": (), "imposta_tornei": (), "imposta_aggiornamenti": (), "segna_versione_vista": ("1.2.3",),
+    "imposta_clip": (), "imposta_tornei": (), "imposta_aggiornamenti": (), "segna_firma_vista": (1_000,),
     "imposta_revoche_in_coda": ([],), "segna_torneo_finito": (7,), "imposta_tornei_ac_seguiti": ([7],), "imposta_build_ac": (7, [IMPRONTA]),
     "segna_letti": ([1, 2],), "imposta_ultimo_evento": (5,), "salva_codice": ("codice-di-prova",), "dimentica_codice": (),
 }

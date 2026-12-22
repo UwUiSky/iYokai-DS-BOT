@@ -2681,3 +2681,10 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
   stesso vale per nome in ogni cartella, e un modulo di core non si copia in un'altra cartella. `deploy/systemd/iyokai-sandbox.service`
   avvia `core/immagini/immagini_servizio.py` (un test controlla che ogni `ExecStart` punti a un file che esiste).
 - **Non toccato di proposito:** `revisione/archivio/` (documenti storici: i percorsi vecchi lì restano com'erano).
+
+## D219 — Un aggiornamento del Desktop non torna mai indietro: conta l'ora della firma (#150), 22/12/2026, scelta dell'orchestratore
+- **Problema.** Il programma ricordava l'ultima versione vista per 14 giorni. Dopo, un server bucato poteva offrire un rilascio
+  vecchio, firmato davvero, con una falla nota.
+- **Decisione.** Il manifesto firmato porta `firmato_il` (secondi). Il programma ricorda, per canale e senza scadenza, la firma
+  più recente vista e rifiuta ogni manifesto firmato prima. Bot e programma rifiutano un manifesto senza `firmato_il`.
+- **Ritirare un rilascio.** L'owner firma di nuovo quello precedente (`scripts/firma_rilascio.py rilascio …`): vale subito.

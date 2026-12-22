@@ -15,9 +15,10 @@ from __future__ import annotations
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
-    QCheckBox, QDoubleSpinBox, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QPushButton, QSizePolicy, QVBoxLayout, QWidget,
+    QCheckBox, QDoubleSpinBox, QHBoxLayout, QListWidget, QListWidgetItem, QPushButton, QSizePolicy, QVBoxLayout, QWidget,
 )
 
+from ..testo import Etichetta
 from ... import clip_editor
 from ...clip_editor import Selezione
 from . import Pagina, etichetta
@@ -91,7 +92,7 @@ class EditorClip(Pagina):
         self.titolo = etichetta("titolo")
         self.info = etichetta("secondario")
         self.nota_anteprima = etichetta("secondario")
-        self.anteprima = QLabel()
+        self.anteprima = Etichetta()
         self.anteprima.setFixedSize(QSize(320, 180))
         self.anteprima.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.tempo = etichetta()

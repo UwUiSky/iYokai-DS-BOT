@@ -7,6 +7,10 @@ Funzioni coperte: SPEC D.1
 
 import sys
 
-from .cli import main
+from .ambiente_pulito import pulisci
+
+pulisci()  # prima di Qt e ssl
+
+from .cli import main  # noqa: E402
 
 sys.exit(main())

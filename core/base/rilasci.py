@@ -89,6 +89,8 @@ def manifesto_valido(m) -> bool:
         return False
     if not isinstance(m.get("data"), str) or not re.match(r"^\d{4}-\d{2}-\d{2}$", m["data"]):
         return False
+    if type(m.get("firmato_il")) is not int or m["firmato_il"] <= 0:  # contro i manifesti vecchi rimandati
+        return False
     if not isinstance(m.get("build"), str) or not _SHA.match(m["build"]):
         return False
     file = m.get("file")

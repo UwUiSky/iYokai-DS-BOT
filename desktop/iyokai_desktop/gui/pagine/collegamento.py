@@ -12,8 +12,9 @@ from __future__ import annotations
 from threading import Event
 
 from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import QHBoxLayout, QLineEdit, QPushButton, QVBoxLayout
 
+from ..testo import Etichetta
 from ...libreria import MAX_NOME, nome_del_computer
 from . import Pagina, etichetta
 
@@ -28,7 +29,7 @@ class PaginaCollegamento(Pagina):
         self._fermati: Event | None = None
         self.titolo = etichetta("titolo")
         self.spiegazione = etichetta("secondario")
-        self.l_servizio, self.l_nome = QLabel(), QLabel()
+        self.l_servizio, self.l_nome = Etichetta(), Etichetta()
         self.servizio = QLineEdit()
         self.servizio.setPlaceholderText("https://")
         self.nome = QLineEdit()

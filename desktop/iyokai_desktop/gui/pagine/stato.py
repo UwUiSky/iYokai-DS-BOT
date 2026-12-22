@@ -14,10 +14,11 @@ from threading import Event
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QComboBox, QFormLayout, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QPushButton,
+    QComboBox, QFormLayout, QFrame, QHBoxLayout, QLineEdit, QListWidget, QListWidgetItem, QPushButton,
     QSpinBox, QVBoxLayout,
 )
 
+from ..testo import Etichetta
 from ... import presenza
 from . import Pagina, etichetta
 
@@ -43,7 +44,7 @@ class PaginaStato(Pagina):
         self.minuti.setValue(30)
         self.anteprima = QFrame()
         self.anteprima.setProperty("ruolo", "scheda")
-        self.a_titolo, self.a_riga1, self.a_riga2, self.a_bottoni = (QLabel() for _ in range(4))
+        self.a_titolo, self.a_riga1, self.a_riga2, self.a_bottoni = (Etichetta() for _ in range(4))
         self.a_errore = etichetta("errore")
         scheda = QVBoxLayout(self.anteprima)
         for w in (self.a_titolo, self.a_riga1, self.a_riga2, self.a_bottoni):
@@ -62,20 +63,20 @@ class PaginaStato(Pagina):
         self.l_profili = etichetta("secondario")
         self.esito = etichetta("secondario")
         self.form = QFormLayout()
-        self.l_campi = {nome: QLabel() for nome in CAMPI_TESTO}
+        self.l_campi = {nome: Etichetta() for nome in CAMPI_TESTO}
         for nome in CAMPI_TESTO:
             self.form.addRow(self.l_campi[nome], self.campi[nome])
-        self.l_bottoni = [QLabel() for _ in self.bottoni]
+        self.l_bottoni = [Etichetta() for _ in self.bottoni]
         for l, (e, u) in zip(self.l_bottoni, self.bottoni):
             riga = QHBoxLayout()
             riga.addWidget(e, 1)
             riga.addWidget(u, 2)
             self.form.addRow(l, riga)
-        self.l_timer = QLabel()
+        self.l_timer = Etichetta()
         riga_timer = QHBoxLayout()
         riga_timer.addWidget(self.timer)
         riga_timer.addWidget(self.minuti)
-        self.l_minuti = QLabel()
+        self.l_minuti = Etichetta()
         riga_timer.addWidget(self.l_minuti)
         self.form.addRow(self.l_timer, riga_timer)
 

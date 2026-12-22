@@ -32,7 +32,6 @@ UTENTE_CREDENZIALI = "codice"
 _ID = re.compile(r"^\d{15,25}$")
 LINGUE = ("it", "en-US", "de", "es-ES", "fr", "ja", "ko", "ru", "uk", "zh-CN")  # le 10 lingue del bot
 TEMI = ("sistema", "chiaro", "scuro")
-VISTA_VALIDA_S = 14 * 86400  # quanto vale la «ultima versione vista» di un canale (contro i manifesti rimandati)
 MAX_REVOCHE_IN_CODA = 20
 CHIAVI_DA_ELEVATI = ("build_ac", "tornei_ac_seguiti", "tornei_finiti_gestiti")  # lo stato del flusso del torneo: le uniche voci scrivibili da elevati
 MAX_LETTI = 500  # quanti avvisi letti si ricordano (i più recenti)
@@ -460,29 +459,18 @@ class Impostazioni:
             raise ErroreImpostazioni("impostazione_aggiornamenti_non_valida")
         self._cambia({"aggiornamenti": nuove})
 
-    def ultima_versione_vista(self, canale: str | None = None) -> str | None:
-        """
-        La versione più nuova che un manifesto firmato di QUEL canale (di base quello scelto) ha offerto: un manifesto più vecchio rimandato
-        dopo non vale. Si ricorda `VISTA_VALIDA_S`: un rilascio ritirato dall'owner non blocca per sempre. Il vecchio valore unico si ignora.
-        """
-        canale = canale or self.aggiornamenti()["canale"]
-        viste = self._dati().get("ultima_versione_vista")
-        voce = viste.get(canale) if isinstance(viste, dict) else None
-        if not isinstance(voce, dict) or not isinstance(voce.get("versione"), str) or not _VERSIONE_VISTA.match(voce["versione"]):
-            return None
-        visto_il = voce.get("il")
-        if not isinstance(visto_il, (int, float)) or isinstance(visto_il, bool) or not 0 <= self._ora() - visto_il <= VISTA_VALIDA_S:
-            return None
-        return voce["versione"]
+    def ultima_firma_vista(self, canale: str | None = None) -> int:
+        """Quando è stato firmato il manifesto più recente visto su QUEL canale (0 = mai): uno firmato prima non vale più, senza scadenza."""
+        viste = self._dati().get("ultima_firma_vista")
+        valore = viste.get(canale or self.aggiornamenti()["canale"]) if isinstance(viste, dict) else None
+        return valore if type(valore) is int and valore > 0 else 0
 
     @_scrive
-    def segna_versione_vista(self, versione: str, canale: str | None = None) -> None:
-        if _VERSIONE_VISTA.match(versione or ""):
-            canale = canale or self.aggiornamenti()["canale"]
-            viste = self._dati().get("ultima_versione_vista")
-            viste = dict(viste) if isinstance(viste, dict) else {}
-            viste[canale] = {"versione": versione, "il": int(self._ora())}
-            self._cambia({"ultima_versione_vista": viste})
+    def segna_firma_vista(self, firmato_il: int, canale: str | None = None) -> None:
+        canale = canale or self.aggiornamenti()["canale"]
+        if firmato_il > self.ultima_firma_vista(canale):
+            viste = self._dati().get("ultima_firma_vista")
+            self._cambia({"ultima_firma_vista": {**(viste if isinstance(viste, dict) else {}), canale: firmato_il}})
 
     def revoche_in_coda(self) -> list[tuple[int, str]]:
         """Le revoche del consenso ai tornei non ancora arrivate al servizio (il programma si è chiuso prima): `(torneo, modulo)`. Mai lo stato dei moduli."""

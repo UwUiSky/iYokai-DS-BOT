@@ -102,19 +102,21 @@ def leggi_manifesto(risposta: dict, canale: str, chiave: str | None = None) -> d
         raise ErroreAggiornamento("firma_non_valida")
     if (
         manifesto.get("canale") != canale or versione_tupla(manifesto.get("versione")) is None or versione_tupla(manifesto.get("minima")) is None
+        or type(manifesto.get("firmato_il")) is not int or manifesto["firmato_il"] <= 0
         or not isinstance(manifesto.get("file"), list) or not manifesto["file"] or not all(_file_valido(v) for v in manifesto["file"])
     ):
         raise ErroreAggiornamento("manifesto_non_valido")
     return manifesto
 
 
-def valuta(manifesto: dict, corrente: str = VERSIONE, lingua: str = "it", ultima_vista: str | None = None, reinstalla: bool = False) -> Esito:
+def valuta(manifesto: dict, corrente: str = VERSIONE, lingua: str = "it", ultima_firma: int = 0, reinstalla: bool = False) -> Esito:
     """
     `aggiornato` (stessa versione o più nuova di quella offerta: mai tornare indietro), `disponibile` o `obbligatorio` (la versione
-    in uso è sotto la `minima`). `reinstalla`: la stessa versione si offre di nuovo (riparazione). Un manifesto con versione più vecchia dell'ultimo già visto è un manifesto rimandato: si rifiuta.
+    in uso è sotto la `minima`). `reinstalla`: la stessa versione si offre di nuovo (riparazione). Un manifesto firmato prima dell'ultimo già visto (`ultima_firma`) è un
+    manifesto rimandato: si rifiuta, sempre. Per ritirare un rilascio l'owner firma di nuovo quello di prima.
     """
     offerta, adesso, minima = versione_tupla(manifesto["versione"]), versione_tupla(corrente), versione_tupla(manifesto["minima"])
-    if ultima_vista and (versione_tupla(ultima_vista) or (0, 0, 0)) > offerta:
+    if manifesto["firmato_il"] < ultima_firma:
         raise ErroreAggiornamento("manifesto_vecchio")
     obbligatorio = adesso is None or adesso < minima
     if adesso is not None and (offerta < adesso or (offerta == adesso and not reinstalla)):

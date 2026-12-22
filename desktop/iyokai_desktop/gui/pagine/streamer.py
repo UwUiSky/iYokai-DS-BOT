@@ -16,9 +16,10 @@ import threading
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QPushButton, QTabBar, QVBoxLayout,
+    QCheckBox, QComboBox, QFrame, QHBoxLayout, QLineEdit, QListWidget, QListWidgetItem, QPushButton, QTabBar, QVBoxLayout,
 )
 
+from ..testo import Etichetta
 from ...libreria import MAX_GRIGLIA, LimiteRicerca, link_canale, link_piattaforma_valido, minuti_in_onda
 from ..lettore import Lettore
 from . import Pagina, etichetta
@@ -44,11 +45,11 @@ class SchedaDiretta(QFrame):
         self.ctx, self.dati = ctx, dati
         p, c = dati["piattaforma"], dati["canale"]
         t = ctx.t
-        self.anteprima = QLabel(t("str_senza_anteprima"))
+        self.anteprima = Etichetta(t("str_senza_anteprima"))
         self.anteprima.setFixedSize(LARGHEZZA_ANTEPRIMA, ALTEZZA_ANTEPRIMA)
         self.anteprima.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.anteprima.setWordWrap(True)
-        self.nome = QLabel(str(dati.get("nome") or c))
+        self.nome = Etichetta(str(dati.get("nome") or c))
         self.nome.setProperty("ruolo", "titolo")
         self.titolo = etichetta()
         self.titolo.setText(str(dati.get("titolo") or ""))
