@@ -283,3 +283,15 @@ async def test_malevola_se_la_difesa_non_agisce_resta_il_percorso_di_prima(ambie
     await ambiente.cog.on_message(ambiente.msg)
     ambiente.azioni.cancella.assert_awaited_once_with(ambiente.msg)
     ambiente.log.send.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_inoltrate_guardate_e_oltre_il_tetto_dette_allo_staff(ambiente, monkeypatch):
+    analisi(monkeypatch, esito("pulita", motivi=()))
+    ambiente.msg.attachments = [allegato(f"{i}.png") for i in range(4)]
+    ambiente.msg.message_snapshots = [SimpleNamespace(attachments=[allegato("inoltrata.png")])]
+    segnala = AsyncMock()
+    monkeypatch.setattr(cog_mod, "segnala_non_analizzati", segnala)
+    await ambiente.cog.on_message(ambiente.msg)
+    segnala.assert_awaited_once()
+    assert segnala.await_args.args[1] == [("inoltrata.png", "limite")]

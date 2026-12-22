@@ -23,6 +23,7 @@ from __future__ import annotations
 import unicodedata
 from dataclasses import dataclass, field
 
+from core.allegati_tipo_logic import estensioni_di
 from core.url_host import URL_NEL_TESTO as _URL_PATTERN
 from core.url_host import estrai_host, pulisci
 
@@ -250,6 +251,8 @@ class AutomodAdvancedConfig:
     controlla_inoltrati: bool = False
     # AMD-022: estensioni di file vietate (senza punto, minuscole).
     estensioni_vietate: tuple[str, ...] = ()
+    # B3: programmi, script, collegamenti, pagine attive e file travestiti (core/automod/automod_file_logic.py).
+    file_pericolosi: bool = True
     # AMD-023/024: canali solo media e canali senza allegati.
     canali_solo_media: tuple[int, ...] = ()
     canali_senza_allegati: tuple[int, ...] = ()
@@ -283,6 +286,7 @@ VIOLATION_MENZIONI_TEMPO = "anti_menzioni_tempo"
 VIOLATION_ESTENSIONI = "anti_estensioni"
 VIOLATION_SOLO_MEDIA = "solo_media"
 VIOLATION_SENZA_ALLEGATI = "senza_allegati"
+VIOLATION_FILE_PERICOLOSI = "anti_file_pericolosi"  # giudicata da core/automod/automod_file_service.py (byte)
 
 ALL_VIOLATIONS = (
     VIOLATION_ANTI_LINK,
@@ -308,6 +312,7 @@ ALL_VIOLATIONS = (
     VIOLATION_ESTENSIONI,
     VIOLATION_SOLO_MEDIA,
     VIOLATION_SENZA_ALLEGATI,
+    VIOLATION_FILE_PERICOLOSI,
 )
 
 MAX_ESTENSIONI = 50
@@ -315,8 +320,8 @@ MAX_ESTENSIONI = 50
 
 def estensione(nome_file: str) -> str:
     """L'estensione di un file, minuscola e senza punto ('' se non c'è)."""
-    nome = (nome_file or "").rsplit("/", 1)[-1]
-    return nome.rsplit(".", 1)[-1].lower() if "." in nome else ""
+    estensioni = estensioni_di(nome_file)
+    return estensioni[-1] if estensioni else ""
 
 
 def pulisci_estensioni(testo: str) -> tuple[str, ...]:

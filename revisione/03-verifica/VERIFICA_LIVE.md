@@ -2241,3 +2241,14 @@ conservazione) e impostare nella console la conservazione più corta.
 ## Anti-manomissione del servizio AC (#179, D164, D190, D210, D213)
 
 - [ ] `AC-MANOMISSIONE` — servizio vero su Windows (build da torneo). (1) Servizio integro, nessun debugger: `SESSIONE` e `RAPPORTO` funzionano e il rapporto non ha i segnali `servizio_manomesso`, `debugger_utente_agganciato`, `integrita_servizio_fallita`. (2) Con un debugger del kernel (`bcdedit /debug`) il rapporto ha solo `debugger_kernel_attivo`: nessun rifiuto. (3) Dopo `SESSIONE` aggancia un debugger user-mode al processo del servizio (il driver riduce i diritti: prova con un debugger che parte il servizio, o dalla VM con `prova`): al comando seguente con i segreti la risposta è `{"errore":"servizio_manomesso",...}` con i segnali e, in coda, `FIRMA`/`CHIAVE`/`FORNITORE` valida con la chiave di sessione; poi `RAPPORTO` e `SESSIONE` non danno più firme, il servizio si ferma con codice 0x20000009, la AIK non esiste più. (4) Servizio avviato già sotto debugger: `SESSIONE` risponde l'avviso senza firma e il servizio si ferma; `PULIZIA`, `FINE` e `AVVIO chiudi` funzionano ancora. (5) Patch di un byte del codice del servizio in memoria (WinDbg, `eb`) senza toccare il file: al comando con i segreti dopo la patch avviso con `integrita_servizio_fallita`. (6) Nessun file dell'utente toccato, nessun arresto del PC, nessun ban: controlla con Process Monitor che il servizio apra in scrittura solo i suoi percorsi di sempre. (7) Controllo dei falsi positivi: con antivirus attivo (Defender, un EDR), con Process Explorer e Task Manager aperti, su Windows 10 e 11, 20 avvii di fila e un rapporto ogni minuto per un'ora: nessun avviso. Risultato atteso: avviso solo in (3), (4) e (5).
+
+## Filtri di AutoMod: file e link (#150)
+
+- [ ] `SIC-FILE` — AutoMod acceso, niente altro toccato. (1) Da un utente senza ruoli e poi da un moderatore in un canale esente manda
+  `foto.png.exe`, un `.lnk`, un `.html`, un file `MZ` rinominato `.png`, uno `.zip` rinominato `.jpg`: il messaggio sparisce e il log
+  dice nome e motivo. (2) Inoltra un messaggio con uno di questi: sparisce. (3) Incolla un link `cdn.discordapp.com/…/x.exe`: sparisce.
+  (4) Uno `.zip` vero, un `.png`, un `.txt`: restano. (5) Un video oltre 8 MiB: resta e nel log arriva «File non analizzati».
+  (6) `/admin-automod-filtri contenuto file_pericolosi:False`: il `.exe` resta.
+- [ ] `SIC-LINK` — con un dominio di prova in lista nera manda: `[x](https://dominio)`, `||https://dominio||`,
+  `https://dominio\@youtube.com/`, il dominio con `%XX`, con un punto `。`, sesto dopo cinque link buoni, in un sondaggio e inoltrato:
+  sparisce ogni volta. Controlla sul client quali di queste scritture Discord rende cliccabili.

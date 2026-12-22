@@ -2688,3 +2688,12 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
 - **Decisione.** Per i **soli filtri dei link** (lista nera e bianca, phishing, IP logger, accorciatori, link pericolosi, inviti)
   questi punti si leggono sempre. Le due opzioni continuano a valere per gli altri filtri di testo e per titolo, descrizione e
   campi degli embed.
+
+## D221 — File pericolosi tolti di base (B3), 22/12/2026
+- **Problema.** Il filtro immagini guardava solo ciò che si dichiarava immagine; l'elenco delle estensioni vietate era vuoto.
+- **Decisione.** Con l'AutoMod attivo il filtro «File pericolosi» è acceso di base: toglie programmi, script, collegamenti, pagine
+  html, svg con codice e file travestiti (dal nome e dai primi byte), anche inoltrati, e i link al deposito di Discord con quei
+  nomi. Vale anche per staff e canali esenti finché il server non scrive la sua regola per questo filtro (come D63). Gli archivi
+  veri passano. Chi aveva già scritto un suo elenco di estensioni resta con la sua scelta (filtro spento). Si accende e spegne con
+  `/admin-automod-filtri contenuto file_pericolosi:`. Ciò che supera i tetti (8 MiB, 30 scarichi al minuto per persona, 200 per
+  server) è segnalato allo staff come «non analizzato».

@@ -128,6 +128,7 @@ def _to_json(settings: AutomodAdvancedSettings) -> str:
             "controlla_embed": config.controlla_embed,
             "controlla_inoltrati": config.controlla_inoltrati,
             "estensioni_vietate": list(config.estensioni_vietate),
+            "file_pericolosi": config.file_pericolosi,
             "canali_solo_media": list(config.canali_solo_media),
             "canali_senza_allegati": list(config.canali_senza_allegati),
             "calore": calore_a_json(config.calore),
@@ -211,6 +212,8 @@ def _from_json(guild_id: int, raw: str) -> AutomodAdvancedSettings:
         controlla_embed=data.get("controlla_embed", False),
         controlla_inoltrati=data.get("controlla_inoltrati", False),
         estensioni_vietate=tuple(data.get("estensioni_vietate", [])),
+        # Acceso di base; chi aveva già scritto un suo elenco di estensioni tiene la sua scelta.
+        file_pericolosi=bool(data.get("file_pericolosi", not data.get("estensioni_vietate"))),
         canali_solo_media=tuple(data.get("canali_solo_media", [])),
         canali_senza_allegati=tuple(data.get("canali_senza_allegati", [])),
         calore=calore_da_json(data.get("calore")),
