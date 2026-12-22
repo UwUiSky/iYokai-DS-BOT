@@ -35,6 +35,7 @@ from core.desktop_dispositivi import avvisa_nuovo_dispositivo
 from core.desktop_eventi import vede_il_canale
 from core.ai_testi_logic import LINGUE
 from core.bounded_cache import BoundedCache
+from core.config import config as config_bot
 from core.i18n import lingua_risposta, normalizza_lingua
 from core.repositories.clip_repo import clip_repo
 from core.repositories.desktop_repo import desktop_repo
@@ -66,6 +67,15 @@ def _json(dati, stato: int = 200) -> web.Response:
 
 def _errore(stato: int, codice: str) -> web.Response:
     return _json({"errore": codice}, stato)
+
+
+def _android_vecchia(versione: str) -> bool:
+    """Vero se `ANDROID_VERSIONE_MINIMA` è impostata e l'app è più vecchia (o non dice la versione): W7."""
+    minima = rilasci.versione_tupla(config_bot.ANDROID_VERSIONE_MINIMA)
+    if minima is None:
+        return False
+    sua = rilasci.versione_tupla(versione)
+    return sua is None or sua < minima
 
 
 def _intero_id(valore) -> int | None:
@@ -188,6 +198,8 @@ def registra_rotte(
                     return _errore(429, "troppe_richieste")
                 return _errore(401, "token_non_valido")
             utente = riga["user_id"]
+            if riga["piattaforma"] == "android" and _android_vecchia(request.headers.get("X-Iyokai-Versione", "")[:20]):
+                return _errore(426, "aggiornamento_richiesto")
             if dichiara_android and riga["piattaforma"] != "android":  # un token Windows non salta il controllo delle build
                 return _errore(403, "piattaforma_diversa")
             if not bot.is_ready():  # appena avviato: server e membri non sono ancora in memoria, non si può dire chi c'è

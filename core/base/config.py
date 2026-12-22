@@ -29,6 +29,7 @@ Come si usa altrove nel progetto
 from __future__ import annotations
 
 import os
+import re
 import sys
 from dataclasses import dataclass, field
 
@@ -133,6 +134,15 @@ def _optional_bool(name: str, default: bool) -> bool:
         file=sys.stderr,
     )
     sys.exit(1)
+
+
+def _optional_versione(name: str) -> str:
+    """Una versione «1.2.3», o vuoto. Scritta storta = il bot non parte: un blocco creduto acceso non deve restare spento."""
+    valore = _optional(name)
+    if valore and not re.fullmatch(r"\d{1,4}\.\d{1,4}\.\d{1,4}", valore):
+        print(f"[CONFIG] ERRORE: '{name}' deve essere come 1.2.3, trovato: '{valore}'", file=sys.stderr)
+        sys.exit(1)
+    return valore
 
 
 AMBIENTI_AMMESSI = ("development", "production")
@@ -307,6 +317,8 @@ class Config:
     # finale. Il redirect OAuth2 del pannello è questo + "/callback".
     WEB_PANEL_PUBLIC_URL: str = field(default="")
     WEB_ALLEGATI_PUBLIC_URL: str = field(default="")
+    # Versione minima dell'app Android (es. "1.2.0"): le più vecchie ricevono 426. Vuoto = nessun blocco.
+    ANDROID_VERSIONE_MINIMA: str = field(default="")
     # Verifica dell'età con selfie per il bot NSFW (D204): vuoto = spenta, resta l'età dichiarata.
     NSFW_ETA_FORNITORE: str = field(default="")
     NSFW_ETA_VERIFICA_RICHIESTA: bool = field(default=False)
@@ -554,6 +566,7 @@ def _load_config() -> Config:
         PATREON_CLIENT_ID=_optional("PATREON_CLIENT_ID", ""),
         PATREON_CLIENT_SECRET=_optional("PATREON_CLIENT_SECRET", ""),
         PATREON_WEBHOOK_SECRET=_optional("PATREON_WEBHOOK_SECRET", ""),
+        ANDROID_VERSIONE_MINIMA=_optional_versione("ANDROID_VERSIONE_MINIMA"),
         PATREON_PORT=_optional_int("PATREON_PORT", 8423),
         GOOGLE_CLIENT_ID=_optional("GOOGLE_CLIENT_ID", ""),
         GOOGLE_CLIENT_SECRET=_optional("GOOGLE_CLIENT_SECRET", ""),

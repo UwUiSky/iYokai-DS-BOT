@@ -83,6 +83,7 @@ fun ErroreVista(errore: ErroreServizio, riprova: (() -> Unit)? = null) {
 fun testoErrore(e: ErroreServizio): Int = when {
     e.codice == "rete_non_raggiungibile" -> R.string.errore_rete
     e.stato == 429 -> R.string.errore_troppe_richieste
+    e.stato == 426 -> R.string.errore_aggiorna
     e.codice == "solo_windows" -> R.string.errore_solo_windows
     e.codice == "clip_spenta" -> R.string.errore_clip_spenta
     e.codice == "clip_limite" || e.codice == "caricamento_in_corso" -> R.string.errore_clip_limite

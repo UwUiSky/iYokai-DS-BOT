@@ -19,6 +19,7 @@
     <string name="annulla">Annulla</string>
     <string name="si">sì</string>
     <string name="no">no</string>
+    <string name="errore_aggiorna">Questa versione dell\'app è troppo vecchia. Aggiorna iYokai.</string>
     <string name="errore_solo_windows">Questa funzione c\'è solo su Windows.</string>
     <string name="errore_clip_spenta">Le clip sono spente su questo bot.</string>
     <string name="errore_clip_limite">Hai raggiunto il limite di clip. Riprova più tardi o togline qualcuna.</string>
