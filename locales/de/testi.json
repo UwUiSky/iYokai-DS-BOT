@@ -377,7 +377,7 @@
   "app_desktop_troppi_dispositivi": "Du hast schon {massimo} verbundene {piattaforma}-Geräte:\n{elenco}\nTrenne eines, um Platz zu schaffen: auf Discord mit dem Befehl {cmd:desktop dispositivi} (im Menü wählen) oder im bereits verbundenen Desktop-Programm auf der Seite Geräte. Danach versuche es erneut: der Kurzcode gilt weiter.",
   "app_desktop_codice_non_valido": "Code ungültig, abgelaufen oder schon benutzt. Hole im Programm einen neuen (gilt 5 Minuten).",
   "app_desktop_codice_troppi_tentativi": "Zu viele Versuche. Warte eine Minute und versuche es erneut.",
-  "app_desktop_collega_chiede": "Ein Programm möchte sich als **{nome}** mit deinem Konto verbinden.\nBestätige nur, wenn du es selbst, gerade eben, auf deinem Computer geöffnet hast. Es sieht deine Hinweise und deine iYokai-Daten; auf Servern kann es nichts tun (das schaltest du getrennt ein). Du kannst es jederzeit trennen.",
+  "app_desktop_collega_chiede": "⚠️ **Verwende niemals einen Code, den dir jemand anderes gegeben hat**: Sein Programm würde deine Benachrichtigungen und Daten sehen.\nEin Programm möchte sich mit deinem Konto verbinden. Der Name, den es angibt (selbst gewählt, nicht geprüft): „{nome}“.\nBestätige nur, wenn du es selbst gerade auf einem eigenen Gerät geöffnet hast. Es kann nicht auf Servern handeln (das wird separat aktiviert). Du kannst es jederzeit trennen.",
   "app_desktop_collega_ok": "Fertig: **{nome}** ist verbunden. Geh zurück zum Programm.",
   "app_desktop_collega_annullato": "Abgebrochen: Das Programm wurde nicht verbunden.",
   "app_desktop_conferma": "Bestätigen",

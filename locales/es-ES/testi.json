@@ -377,7 +377,7 @@
   "app_desktop_troppi_dispositivi": "Ya tienes {massimo} dispositivos {piattaforma} conectados:\n{elenco}\nPara hacer sitio, quita uno: en Discord con el comando {cmd:desktop dispositivi} (elígelo en el menú) o en el programa Desktop ya conectado, en la página Dispositivos. Luego vuelve a intentarlo: el código corto sigue siendo válido.",
   "app_desktop_codice_non_valido": "Código no válido, caducado o ya usado. Pide uno nuevo al programa (vale 5 minutos).",
   "app_desktop_codice_troppi_tentativi": "Demasiados intentos. Espera un minuto y vuelve a intentarlo.",
-  "app_desktop_collega_chiede": "Un programa pide conectarse a tu cuenta como **{nome}**.\nConfirma solo si lo has abierto tú, ahora, en tu ordenador. Verá tus avisos y tus datos de iYokai; no podrá actuar en los servidores (se activa aparte). Podrás desconectarlo cuando quieras.",
+  "app_desktop_collega_chiede": "⚠️ **No uses nunca un código que te haya dado otra persona**: su programa vería tus avisos y tus datos.\nUn programa pide conectarse a tu cuenta. El nombre que declara (elegido por él, sin verificar): «{nome}».\nConfirma solo si lo has abierto tú, ahora, en un dispositivo tuyo. No podrá actuar en los servidores (se activa aparte). Podrás desconectarlo cuando quieras.",
   "app_desktop_collega_ok": "Hecho: **{nome}** está conectado. Vuelve al programa.",
   "app_desktop_collega_annullato": "Cancelado: el programa no se ha conectado.",
   "app_desktop_conferma": "Confirmar",
