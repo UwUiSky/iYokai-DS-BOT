@@ -353,6 +353,16 @@ def test_mescola_solo_i_propri_brani_lascia_gli_altri_al_loro_posto():
             assert ordine[posto] == posto
         assert {ordine[0], ordine[2], ordine[4]} == {0, 2, 4}
     assert own_shuffle_order([2, 2], 1) == [0, 1]  # nessun brano suo
+    assert own_shuffle_order([1, 2], 1) == [0, 1]  # uno solo: niente da scambiare
+
+
+def test_mescola_i_propri_brani_cambia_sempre_l_ordine():
+    """Con due brani suoi il sorteggio ridava spesso lo stesso ordine e il bot diceva «non hai abbastanza brani tuoi»."""
+    import random
+
+    for seme in range(50):
+        assert own_shuffle_order([1, 2, 1], 1, random.Random(seme)) == [2, 1, 0]
+        assert own_shuffle_order([1, 1, 1], 1, random.Random(seme)) != [0, 1, 2]
 
 
 @pytest.mark.asyncio
@@ -393,9 +403,8 @@ async def test_shuffle_solo_miei_non_lascia_mai_la_coda_vuota_tra_un_await_e_l_a
 
     player.queue.put_wait = _vietato
     cog = _cog(player, monkeypatch)
-    for _ in range(5):
-        await cog.shuffle.callback(cog, _Interazione(), solo_miei=True)
-    assert len(player.queue) == 3
+    await cog.shuffle.callback(cog, _Interazione(), solo_miei=True)
+    assert [t.title for t in player.queue] == ["c", "b", "a"]
     assert eventi[:2] == ["clear", "put"]
 
 

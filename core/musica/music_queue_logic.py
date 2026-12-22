@@ -122,11 +122,14 @@ def own_shuffle_order(
     """
     Nuovo ordine (indici della coda attuale) in cui SOLO i brani di
     `user_id` si scambiano di posto tra loro: gli altri restano dove sono.
+    Con almeno due brani suoi l'ordine cambia sempre.
     """
     rng = rng or random
     suoi = [i for i, r in enumerate(richiedenti) if r == user_id]
     mescolati = suoi[:]
     rng.shuffle(mescolati)
+    if mescolati == suoi:  # il sorteggio ha ridato l'ordine di prima: si sposta tutto di un posto
+        mescolati = suoi[1:] + suoi[:1]
     ordine = list(range(len(richiedenti)))
     for posto, scelto in zip(suoi, mescolati):
         ordine[posto] = scelto
