@@ -19,6 +19,7 @@ import re
 import discord
 from aiohttp import web
 
+from core.role_safety import ruolo_non_dabile
 from core import invite_links_logic as logica, invite_service, web_panel_logic as regole
 from core.config_schema import ImpostazioneNonValida
 from core.i18n import t
@@ -205,8 +206,16 @@ def registra_rotte(app: web.Application, *, bot, pagina, errore, server, scrittu
         if (eta and not (eta.isascii() and eta.isdigit() and len(eta) <= 4)) or rientri not in ("", "0", "1"):
             return vai(indietro + "non_valido")
         try:
+            ruolo_link = leggi_id("ruolo_id")
+            if ruolo_link != (await invite_service.leggi_opzioni(guild.id)).ruolo_link_id:  # W1: un ruolo è solo admin
+                _, rifiuto = await server(request, solo_admin=True)
+                if rifiuto is not None:
+                    return rifiuto
+                if ruolo_link is not None and (ruolo := guild.get_role(ruolo_link)) is not None \
+                        and ruolo_non_dabile(guild, ruolo, guild.get_member(request[chiave_utente])):
+                    return vai(indietro + "non_valido")
             cambiato = await invite_service.imposta_opzioni(
-                guild, canale_log=leggi_id("canale_id"), ruolo_link=leggi_id("ruolo_id"),
+                guild, canale_log=leggi_id("canale_id"), ruolo_link=ruolo_link,
                 modalita=str(form.get("modalita", "")) or invite_service.NON_CAMBIARE, changed_by=request[chiave_utente],
                 eta_minima=int(eta) if eta else invite_service.NON_CAMBIARE,
                 rientri_finti=(rientri == "1") if rientri else invite_service.NON_CAMBIARE,

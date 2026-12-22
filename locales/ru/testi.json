@@ -7962,6 +7962,7 @@
   "pw_modelli_scheda_salva_le_modifiche": "Сохранить изменения",
   "pw_modulo_impostazioni": "Настройки",
   "pw_modulo_si": "Да",
+  "pw_modulo_solo_admin": "Изменить это может только администратор сервера.",
   "pw_modulo_no": "Нет",
   "pw_negozio_pubblico_negozio_guild_name": "Магазин · {guild_name}",
   "pw_negozio_pubblico_oggetto": "Предмет",

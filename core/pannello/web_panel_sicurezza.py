@@ -15,6 +15,7 @@ import time
 
 from aiohttp import web
 
+from core.role_safety import ruolo_non_dabile
 from core import security_access, spam_trap_logic, verify_opzioni
 from core.config_schema import ImpostazioneNonValida
 from core.repositories.spam_trap_repo import spam_trap_repo
@@ -109,6 +110,8 @@ def registra_rotte(app: web.Application, *, bot, pagina, server, scrittura, chia
             return vai(indietro + "trappola_manca")
         cambiato = False
         aggiungi_staff, togli_staff = differenze(staff_attuali, staff)
+        if any(ruolo_non_dabile(guild, guild.get_role(r), guild.get_member(autore)) for r in aggiungi_staff if guild.get_role(r)):
+            return vai(indietro + "impval_testo_pronto")  # E2: un ruolo di staff pari o sopra il proprio
         for ruolo_id in togli_staff:
             await security_access.modifica_ruoli_staff(guild.id, togli=ruolo_id, changed_by=autore)
             cambiato = True

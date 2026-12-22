@@ -7962,6 +7962,7 @@
   "pw_modelli_scheda_salva_le_modifiche": "保存修改",
   "pw_modulo_impostazioni": "设置",
   "pw_modulo_si": "是",
+  "pw_modulo_solo_admin": "只有服务器管理员可以修改。",
   "pw_modulo_no": "否",
   "pw_negozio_pubblico_negozio_guild_name": "商店 · {guild_name}",
   "pw_negozio_pubblico_oggetto": "物品",

@@ -7962,6 +7962,7 @@
   "pw_modelli_scheda_salva_le_modifiche": "変更を保存",
   "pw_modulo_impostazioni": "設定",
   "pw_modulo_si": "はい",
+  "pw_modulo_solo_admin": "サーバー管理者のみが変更できます。",
   "pw_modulo_no": "いいえ",
   "pw_negozio_pubblico_negozio_guild_name": "ショップ · {guild_name}",
   "pw_negozio_pubblico_oggetto": "アイテム",

@@ -7962,6 +7962,7 @@
   "pw_modelli_scheda_salva_le_modifiche": "변경 사항 저장",
   "pw_modulo_impostazioni": "설정",
   "pw_modulo_si": "예",
+  "pw_modulo_solo_admin": "서버 관리자만 변경할 수 있습니다.",
   "pw_modulo_no": "아니요",
   "pw_negozio_pubblico_negozio_guild_name": "상점 · {guild_name}",
   "pw_negozio_pubblico_oggetto": "아이템",

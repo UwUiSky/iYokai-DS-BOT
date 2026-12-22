@@ -7962,6 +7962,7 @@
   "pw_modelli_scheda_salva_le_modifiche": "Guardar los cambios",
   "pw_modulo_impostazioni": "Ajustes",
   "pw_modulo_si": "Sí",
+  "pw_modulo_solo_admin": "Solo un administrador del servidor puede cambiarlo.",
   "pw_modulo_no": "No",
   "pw_negozio_pubblico_negozio_guild_name": "Tienda · {guild_name}",
   "pw_negozio_pubblico_oggetto": "Objeto",

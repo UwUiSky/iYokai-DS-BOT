@@ -13,6 +13,9 @@
 </form>
 <h2>{{ t('pw_modulo_impostazioni') }}</h2>
 {% for c in campi %}
+{% if c.solo_admin and not e_admin %}
+<div class="carta riga"><span class="etichetta">{{ c.etichetta }}</span><span class="tenue">{{ t('pw_modulo_solo_admin') }}</span></div>
+{% else %}
 <form class="carta riga" method="post" action="/server/{{ guild.id }}/modulo/{{ m.nome }}">
   <input type="hidden" name="csrf" value="{{ csrf }}">
   <input type="hidden" name="chiave" value="{{ c.chiave }}">
@@ -34,5 +37,6 @@
   {% endif %}
   <button type="submit">{{ t('pw_accesso_salva') }}</button>
 </form>
+{% endif %}
 {% endfor %}
 {% endblock %}

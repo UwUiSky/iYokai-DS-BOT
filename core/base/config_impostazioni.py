@@ -21,7 +21,7 @@ from core.config_schema import ImpostazioneNonValida
 from core.database import db
 from core.i18n import t
 from core.music_sources import FONTI_DI_RICERCA
-from core.role_safety import check_role_assignable
+from core.role_safety import check_role_assignable, ruolo_non_dabile
 
 BOOL, NUMERO, TESTO, SCELTA, CANALE, CANALE_VOCE, RUOLO, COLORE = (
     "bool", "numero", "testo", "scelta", "canale", "canale_voce", "ruolo", "colore",
@@ -29,6 +29,11 @@ BOOL, NUMERO, TESTO, SCELTA, CANALE, CANALE_VOCE, RUOLO, COLORE = (
 # Ruoli che il bot dà da solo a chiunque entri: stesso controllo del comando (`/verify opzioni`).
 RUOLI_DATI_DAL_BOT = frozenset({
     "verify_unverified_role_id", "verify_alt_ruolo_id", "mute_role_id", "isolamento_role_id",
+})
+# Moduli di staff e sicurezza: ogni loro impostazione la cambia solo un admin (W1).
+MODULI_SOLO_ADMIN = frozenset({
+    "tickets", "moderation_actions", "moderation_report", "automod", "verify", "spam_trap",
+    "logging_basic", "logging_advanced", "anti_raid", "anti_nuke",
 })
 LUNGHEZZA_TESTO_BASE = 300  # i testi più lunghi (schema `testo_N`) hanno un campo grande nella pagina
 SCELTE = {
@@ -226,6 +231,14 @@ def lunghezza_testo(tipo_schema: str) -> int:
     return int(trovato.group(1)) if trovato else LUNGHEZZA_TESTO_BASE
 
 
+def richiede_admin(nome: str, chiave: str) -> bool:
+    """
+    Il punto unico del livello che serve per cambiare un'impostazione dal pannello (W1): solo admin per i moduli di
+    staff e sicurezza e per ogni campo che sceglie un ruolo. Il resto basta la «scrittura».
+    """
+    return nome in MODULI_SOLO_ADMIN or any(c.chiave == chiave and c.tipo == RUOLO for c in SCHEDE.get(nome, ()))
+
+
 def _storia():
     """Lo schema e i controlli stanno nel cog della configurazione (unica fonte): si caricano al bisogno."""
     return importlib.import_module("cogs.utility.config_history")
@@ -261,7 +274,8 @@ async def valori_modulo(guild: discord.Guild, nome: str, lingua: str = "it") -> 
     righe = []
     for campo in campi_modulo(nome):
         riga = {"chiave": campo.chiave, "etichetta": etichetta(campo.chiave, lingua), "tipo": campo.tipo,
-                "valore": await db.get_guild_setting(guild.id, campo.chiave, VALORI_DI_BASE.get(campo.chiave))}
+                "valore": await db.get_guild_setting(guild.id, campo.chiave, VALORI_DI_BASE.get(campo.chiave)),
+                "solo_admin": richiede_admin(nome, campo.chiave)}
         if campo.tipo == SCELTA:
             riga["scelte"] = _scelte(schema[campo.chiave])
         elif campo.tipo == COLORE:
@@ -272,6 +286,19 @@ async def valori_modulo(guild: discord.Guild, nome: str, lingua: str = "it") -> 
             riga["opzioni"] = _opzioni(guild, campo.tipo)
         righe.append(riga)
     return righe
+
+
+def _controlla_ruolo(guild, chiave: str, ruolo, changed_by: int | None, lingua: str) -> None:
+    """SICUREZZA.md E2: nessuno mette un ruolo che non potrebbe dare lui. Storto = ImpostazioneNonValida."""
+    autore = guild.get_member(changed_by) if changed_by else None
+    if autore is None:
+        raise ImpostazioneNonValida("impval_membro_assente")
+    if chiave in RUOLI_DATI_DAL_BOT:  # lo dà il bot a chiunque: tutti i controlli del comando
+        motivo = check_role_assignable(guild, ruolo, autore, self_service=True, lingua=lingua)
+    else:  # ruolo di staff: può stare sopra il bot, mai pari o sopra chi lo sceglie
+        motivo = t("rolesafety_sopra_tuo", lingua) if ruolo_non_dabile(guild, ruolo, autore) else None
+    if motivo is not None:
+        raise ImpostazioneNonValida("impval_testo_pronto", testo=motivo)
 
 
 def _converti(campo: Campo, testo: str, guild: discord.Guild, changed_by: int | None, lingua: str = "it"):
@@ -301,13 +328,8 @@ def _converti(campo: Campo, testo: str, guild: discord.Guild, changed_by: int | 
         scelto = next((v for v in _candidati(guild, campo.tipo) if v.id == identificativo), None)
         if scelto is None:
             raise ImpostazioneNonValida("impval_canale_ruolo")
-        if campo.chiave in RUOLI_DATI_DAL_BOT:
-            autore = guild.get_member(changed_by) if changed_by else None
-            if autore is None:
-                raise ImpostazioneNonValida("impval_membro_assente")
-            motivo = check_role_assignable(guild, scelto, autore, self_service=True, lingua=lingua)
-            if motivo is not None:
-                raise ImpostazioneNonValida("impval_testo_pronto", testo=motivo)
+        if campo.tipo == RUOLO:
+            _controlla_ruolo(guild, campo.chiave, scelto, changed_by, lingua)
         return identificativo
     return testo
 

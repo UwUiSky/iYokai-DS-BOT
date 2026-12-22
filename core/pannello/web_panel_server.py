@@ -463,7 +463,8 @@ def build_app(
         modulo = next((m for m in (await ponte.stato_server(guild))["moduli"] if m["nome"] == nome), None)
         if modulo is None or nome not in ponte.moduli_con_impostazioni():
             return _errore(request, 404, "pw_err_modulo_non_trovato", "pw_err_questo_modulo_non_ha_impostazioni_da")
-        return _pagina(request, "modulo.html", guild=guild, m=modulo, campi=await ponte.stato_modulo(guild, nome, request[CHIAVE_LINGUA]))
+        return _pagina(request, "modulo.html", guild=guild, m=modulo, campi=await ponte.stato_modulo(guild, nome, request[CHIAVE_LINGUA]),
+                       e_admin=request[CHIAVE_LIVELLO] == regole_accesso.ADMIN)
 
     async def salva_impostazione(request: web.Request) -> web.StreamResponse:
         guild, rifiuto = await _server(request)
@@ -473,6 +474,10 @@ def build_app(
         if rifiuto is not None:
             return rifiuto
         nome = request.match_info["nome"]
+        if ponte.richiede_admin(nome, str(form.get("chiave", ""))):  # W1: il livello lo decide lo schema
+            _, rifiuto = await _server(request, solo_admin=True)
+            if rifiuto is not None:
+                return rifiuto
         esito = "non_valido"
         try:
             cambiato = await ponte.applica_impostazione(
