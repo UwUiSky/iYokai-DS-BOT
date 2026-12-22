@@ -588,7 +588,7 @@ async def test_cfg043_il_ruolo_admin_si_rimappa_per_nome_ma_non_senza_amministra
     assert await db.get_full_config(GUILD) == VUOTA
 
 
-async def test_cfg043_il_campo_riferimenti_non_valido_fa_rifiutare_il_file():
+async def test_cfg043_il_campo_riferimenti_non_valido_fa_rifiutare_il_file(modulo_tickets):
     payload = {**VALIDO, "riferimenti": {"abc": {"tipo": "ruolo", "nome": "x"}}}
     messaggio = await _importa(json.dumps(payload).encode())
     assert "✅" not in messaggio and "riferimenti" in messaggio
