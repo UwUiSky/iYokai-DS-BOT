@@ -58,15 +58,16 @@ class ProxyGuasto:
 
     async def interrompi(self) -> None:
         """Il servizio «cade»: via tutte le connessioni, nessuno può più collegarsi."""
-        if self._server is not None:
-            self._server.close()
-            await self._server.wait_closed()
-            self._server = None
+        server, self._server = self._server, None
+        if server is not None:
+            server.close()
         for c in list(self._compiti):
             c.cancel()
         for s in list(self._connessioni):
             s.transport.abort()
         self._connessioni.clear()
+        if server is not None:  # dopo i tagli: da Python 3.12 aspetta che ogni connessione sia chiusa
+            await server.wait_closed()
         await asyncio.sleep(0.05)
 
     async def ripristina(self) -> None:
