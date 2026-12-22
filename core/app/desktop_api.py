@@ -47,6 +47,8 @@ from core.web_panel_attivita import stato_radio
 from core.web_panel_logic import LimiteFrequenza, id_nel_percorso
 
 MAX_CORPO = 8192
+LIMITE_PRIMA_PER_TOKEN = 300  # al minuto, prima di ogni query: il riepilogo non cambiato ne fa molte (304)
+LIMITE_PRIMA_PER_INDIRIZZO = 900  # più persone dietro lo stesso indirizzo
 MAX_CARICAMENTI_INSIEME = 6  # clip in arrivo nello stesso momento, da tutte le persone: il disco temporaneo è uno solo
 SPAZIO_DI_RISERVA = 512 * 1024 * 1024  # a disco quasi pieno non si accetta un file grande
 MAX_ATTESA = 20
@@ -159,6 +161,8 @@ def registra_rotte(
     `archivio_rilasci`: i rilasci firmati (core/base/rilasci.py): se c'è, versioni vecchie o build sconosciute si rifiutano (AG, D163).
     `chiave_impronta`: la chiave del pannello, la stessa della verifica dal sito (D183: IP e impronta si confrontano tra le due fonti).
     """
+    limite_prima_token = LimiteFrequenza(LIMITE_PRIMA_PER_TOKEN, 60)
+    limite_prima_ip = LimiteFrequenza(LIMITE_PRIMA_PER_INDIRIZZO, 60)
     limite_token = LimiteFrequenza(60, 60)
     limite_304 = LimiteFrequenza(300, 60)  # il riepilogo non cambiato costa poco: non conta come una richiesta vera
     limite_errori = LimiteFrequenza(10, 60)  # richieste con token o id sbagliato, per indirizzo
@@ -192,12 +196,17 @@ def registra_rotte(
                 if rifiuto is not None:
                     return _errore(*rifiuto)
             token = logica.token_dall_intestazione(request.headers.get("Authorization"))
+            # W11: prima di qualsiasi query o chiamata a Discord.
+            if not limite_prima_ip.consenti(indirizzo) or (token and not limite_prima_token.consenti(logica.impronta(token))):
+                return _errore(429, "troppe_richieste")
             riga = await desktop_repo.token_valido(logica.impronta(token)) if token else None
             if riga is None:
                 if not limite_errori.consenti(indirizzo):
                     return _errore(429, "troppe_richieste")
                 return _errore(401, "token_non_valido")
             utente = riga["user_id"]
+            if conta_limite and not limite_token.consenti(str(utente)):
+                return _errore(429, "troppe_richieste")
             if riga["piattaforma"] == "android" and _android_vecchia(request.headers.get("X-Iyokai-Versione", "")[:20]):
                 return _errore(426, "aggiornamento_richiesto")
             if dichiara_android and riga["piattaforma"] != "android":  # un token Windows non salta il controllo delle build
@@ -211,8 +220,6 @@ def registra_rotte(
             blocco = await desktop_repo.motivo_di_blocco(utente)  # blacklist o licenza revocata: nessun dispositivo funziona
             if blocco is not None:
                 return _errore(403, blocco)
-            if conta_limite and not limite_token.consenti(str(utente)):
-                return _errore(429, "troppe_richieste")
             if ambito not in riga["ambiti"]:
                 return _errore(403, "ambito_mancante")
             if riga["piattaforma"] == "android" and not logica.android_ammesso(request.method, request.match_info.route.resource.canonical):
