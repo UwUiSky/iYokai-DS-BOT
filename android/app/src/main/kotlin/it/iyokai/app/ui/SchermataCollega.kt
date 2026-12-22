@@ -30,6 +30,7 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun SchermataCollega(stato: StatoCollegamento, avvia: () -> Unit, annulla: () -> Unit) {
+    SchermoRiservato()
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.Center,

@@ -34,6 +34,7 @@ import it.iyokai.app.rete.ErroreServizio
  */
 @Composable
 fun SchermataTornei(api: TorneiApi) {
+    SchermoRiservato()
     val lavoro = rememberLavoro()
     val elenco = rememberCaricamento(Unit) { api.elenco() }
     var codice by remember { mutableStateOf("") }

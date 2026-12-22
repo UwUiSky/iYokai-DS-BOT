@@ -47,7 +47,7 @@ La chiave di rilascio **non va mai nel repository** (né il file `.jks`, né le 
    keytool -genkeypair -v -keystore /percorso/sicuro/iyokai-rilascio.jks -alias iyokai -keyalg RSA -keysize 4096 -validity 10000
    ```
 2. Copia `keystore.properties.esempio` in `keystore.properties` (è ignorato da git) e metti il percorso e le password vere.
-3. Alza `versionCode` (sempre) e `versionName` in `app/build.gradle.kts`, poi:
+3. Alza `versione` in `app/build.gradle.kts` (`versionCode` si ricava da lì), poi:
    ```
    ./gradlew :app:testDebugUnitTest :app:assembleRelease
    ```
