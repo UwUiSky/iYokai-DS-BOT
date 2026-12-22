@@ -9034,6 +9034,7 @@
   "secacc_dm_ban": "Sei stato bannato da **{server}**: il tuo dispositivo risulta lo stesso di un utente bannato dalla rete iYokai (ban n. {numero}). Se pensi sia un errore, contatta lo staff di iYokai.",
   "secacc_avviso_ban": "{mention} (`{id}`) ha lo stesso dispositivo dell'utente `{altro}`, bannato dalla rete iYokai (ban n. {numero}). Ho esteso il ban al nuovo account.",
   "secacc_avviso_quarantena": "{mention} (`{id}`) si connette dalla stessa rete dell'utente `{altro}`, bannato dalla rete iYokai (ban n. {numero}). L'IP può essere condiviso (famiglia, scuola): l'ho messo in quarantena, decide un moderatore.",
+  "secacc_avviso_browser": "{mention} (`{id}`) ha un browser simile a quello dell'utente `{altro}`, bannato dalla rete iYokai (ban n. {numero}). È un indizio debole (telefoni uguali sembrano uguali): non ho fatto niente, decide un moderatore.",
   "secacc_esito_ban": "Non puoi verificarti: il tuo dispositivo risulta lo stesso di un utente bannato dalla rete iYokai.",
   "secacc_esito_quarantena": "La verifica è in attesa: un moderatore deve controllare il tuo account. Scrivi allo staff del server se serve.",
   "codice_caso_sconosciuto": "Codice sconosciuto.",

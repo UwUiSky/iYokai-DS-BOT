@@ -373,7 +373,7 @@ async def verifica_web(
     await account_segnali.registra(user_id, ip, impronta_dispositivo, account_segnali.FONTE_WEB, chiave)  # D183
     from core import secondi_account
 
-    secondo = await secondi_account.controlla(guild, membro)  # D184: stesso dispositivo di un bannato = ban; sola IP = quarantena
+    secondo = await secondi_account.controlla(guild, membro)  # D184, D216: dispositivo = ban, IP = quarantena, solo browser = avviso
     if secondo.azione in (secondi_account.AZIONE_BAN, secondi_account.AZIONE_BAN_FALLITO):
         return False, t("secacc_esito_ban", lingua_pagina)
     if secondo.azione == secondi_account.AZIONE_QUARANTENA:

@@ -2681,3 +2681,8 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
   stesso vale per nome in ogni cartella, e un modulo di core non si copia in un'altra cartella. `deploy/systemd/iyokai-sandbox.service`
   avvia `core/immagini/immagini_servizio.py` (un test controlla che ogni `ExecStart` punti a un file che esiste).
 - **Non toccato di proposito:** `revisione/archivio/` (documenti storici: i percorsi vecchi lì restano com'erano).
+
+## D216 — Secondi account: la sola impronta del browser dà solo un avviso (corregge D184), 22/12/2026, scelta consigliata
+- L'impronta del browser è fatta di pochi valori comuni (schermo, lingua, fuso) e la manda il client: due telefoni uguali la hanno uguale
+  e chiunque può copiarla. Da sola **non** mette più in quarantena: solo un avviso ai moderatori (la verifica continua).
+- Restano: stesso **dispositivo** (Desktop) → ban; stessa **rete IP** → quarantena (D184).

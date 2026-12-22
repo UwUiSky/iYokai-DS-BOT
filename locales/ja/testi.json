@@ -9034,6 +9034,7 @@
   "secacc_dm_ban": "**{server}** から BAN されました。あなたの端末は iYokai ネットワークで BAN されたユーザーと同じです(BAN 番号 {numero})。誤りだと思う場合は iYokai のスタッフに連絡してください。",
   "secacc_avviso_ban": "{mention}(`{id}`)は、iYokai ネットワークで BAN されたユーザー `{altro}`(BAN 番号 {numero})と同じ端末です。新しいアカウントにも BAN を広げました。",
   "secacc_avviso_quarantena": "{mention}(`{id}`)は、iYokai ネットワークで BAN されたユーザー `{altro}`(BAN 番号 {numero})と同じ回線から接続しています。IP は家族や学校で共有されることがあるため、隔離しました。モデレーターが判断します。",
+  "secacc_avviso_browser": "{mention}（`{id}`）のブラウザーは、iYokaiネットワークでBANされたユーザー`{altro}`（BAN番号{numero}）のものと似ています。これは弱い手がかりです（同じ機種のスマートフォンは同じに見えます）。何もしていません。モデレーターが判断してください。",
   "secacc_esito_ban": "認証できません。あなたの端末は iYokai ネットワークで BAN されたユーザーと同じです。",
   "secacc_esito_quarantena": "認証は保留中です。モデレーターがアカウントを確認します。必要ならサーバーのスタッフに連絡してください。",
   "codice_caso_sconosciuto": "不明なコードです。",

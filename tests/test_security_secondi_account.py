@@ -182,7 +182,7 @@ async def test_la_verifica_dal_sito_ferma_il_secondo_account(monkeypatch, clean_
 
 @pytest.mark.asyncio
 async def test_la_verifica_dal_sito_con_lo_stesso_browser_non_banna(monkeypatch, clean_db):
-    """L'impronta del browser e' debole (stesso modello di telefono = stessa impronta): solo quarantena."""
+    """L'impronta del browser e' debole (stesso modello di telefono = stessa impronta): solo avviso, la verifica continua."""
     from core import panel_bridge
     from tests.test_verify_vpn_flusso import GUILD as G, _ambiente, _prepara
 
@@ -201,9 +201,9 @@ async def test_la_verifica_dal_sito_con_lo_stesso_browser_non_banna(monkeypatch,
     ok, testo = await panel_bridge.verifica_web(
         amb.bot, CHIAVE, G, NUOVO, "9.9.9.9", "Firefox", "it-IT", impronta_dispositivo=DISP
     )
-    assert not ok and "in attesa" in testo
+    assert ok, testo  # D216: il solo browser non ferma la verifica
     banna.assert_not_awaited()
-    quarantena.assert_awaited_once()
+    quarantena.assert_not_awaited()
 
 
 @pytest.mark.asyncio
@@ -243,12 +243,18 @@ async def test_all_ingresso_si_controlla_solo_se_il_server_usa_la_verifica(mondo
 
 
 @pytest.mark.asyncio
-async def test_stessa_impronta_del_browser_solo_quarantena(mondo):
-    """Due telefoni dello stesso modello hanno la stessa impronta del browser: mai un ban automatico per quella."""
+async def test_stessa_impronta_del_browser_solo_avviso(mondo):
+    """W5, D216: due telefoni dello stesso modello hanno la stessa impronta del browser: per quella solo un avviso."""
     await account_segnali.registra(VECCHIO, None, DISP, "verifica_web", CHIAVE)
     await ban_vita.segna(VECCHIO, "truffe ripetute su piu server")
     await account_segnali.registra(NUOVO, None, DISP, "verifica_web", CHIAVE)
     esito = await secondi_account.controlla(mondo.guild, mondo.membro)
-    assert esito.azione == "quarantena"
+    assert esito.azione == "avviso"
     mondo.banna.assert_not_awaited()
-    mondo.quarantena.assert_awaited()
+    mondo.quarantena.assert_not_awaited()
+
+
+def test_browser_e_ip_insieme_restano_quarantena():
+    righe = [{"tipo": "browser", "altro": 1, "numero": 1}, {"tipo": "ip", "altro": 2, "numero": 2}]
+    assert secondi_account.decidi(righe).azione == "quarantena"
+    assert secondi_account.decidi(righe[:1]).azione == "avviso"
