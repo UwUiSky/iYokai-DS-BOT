@@ -280,12 +280,14 @@ iYokai-DS-BOT/
 ├── cogs/                    comandi ed eventi, una cartella per area
 │   ├── automod/  fun/  leveling/  logging/  moderation/
 │   └── music/  security/  tickets/  utility/  voice_temp/
-├── core/                    logica senza Discord, servizi e lavori periodici
-│   ├── config.py             legge e controlla il .env
-│   ├── database.py           accesso a PostgreSQL
-│   ├── premium.py            registro dei moduli e controlli premium
+├── core/                    logica senza Discord, servizi e lavori periodici (mappa: core/LEGGIMI.md)
+│   ├── base/                 config, database, i18n, scheduler, avvio: le fondamenta
+│   ├── comandi/  abbonamenti/  moderazione/  automod/  sicurezza/  verifica/
+│   ├── musica/  voce/  log/  ticket/  backup/  economia/  giochi/  ai/  immagini/
+│   ├── ruoli/  alert/  nsfw/  anticheat/  tornei/  pannello/  app/  web/  utilita/
 │   ├── repositories/         una classe per tabella o gruppo di tabelle
 │   └── migrations/           cambi allo schema, numerati
+│                             (i moduli si importano sempre come core.<nome>, senza la cartella)
 ├── tests/                   test automatici
 │   └── support/              oggetti finti fedeli e albero comandi completo
 ├── scripts/                 smoke test, elenco comandi, simulazione di carico
