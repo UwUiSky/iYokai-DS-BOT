@@ -257,7 +257,7 @@ def test_i_json_da_fuori_passano_dal_lettore_sicuro():
 
 
 def test_immagini_rovinate_non_fanno_crollare_il_programma_che_le_apre():
-    """Pochi secondi a ogni suite; a mano si lancia più a lungo (scripts/fuzz_immagini.py)."""
+    """Pochi secondi a ogni suite; a mano si lancia più a lungo (tests/fuzz_immagini.py)."""
     seme = str(int(time.time()))
-    r = subprocess.run([sys.executable, "scripts/fuzz_immagini.py", "4", seme], capture_output=True, text=True, timeout=60)
+    r = subprocess.run([sys.executable, "tests/fuzz_immagini.py", "4", seme], capture_output=True, text=True, timeout=60)
     assert r.returncode == 0 and "nessun problema" in r.stdout, (seme, r.returncode, r.stdout, r.stderr[-800:])

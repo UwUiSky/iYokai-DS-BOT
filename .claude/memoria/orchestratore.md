@@ -16,7 +16,7 @@ Il diario completo fino al 22/12/2026 è in `archivio/orchestratore_fino_al_22-1
 4. Funzioni enormi divise; tetto di complessità 26 in `ruff.toml` (può solo scendere). Restano segnate `noqa: C901` le 12
    funzioni che contengono le rotte del pannello: ogni rotta è già una funzione a sé.
 5. Funzioni a metà: chiuse (SPEC del 22/12).
-6. Fuzzer: rapporti AC (71,6 milioni di prove), immagini (`scripts/fuzz_immagini.py`), dati ostili (`tests/test_dati_ostili.py`).
+6. Fuzzer: rapporti AC (71,6 milioni di prove), immagini (`tests/fuzz_immagini.py`), dati ostili (`tests/test_dati_ostili.py`).
    Quello del driver si lancia solo in una macchina virtuale.
 7. Test nuovi: pannello in un browser vero (`tests/test_pannello_browser.py`), fornitori AI rotti, inviti travestiti.
 

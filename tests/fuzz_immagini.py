@@ -1,9 +1,9 @@
 """
-scripts/fuzz_immagini.py
+tests/fuzz_immagini.py
 ========================
 Rovina immagini buone di ogni formato e le dà al programma che le apre (core/immagini/immagini_worker.py). Si ferma se il
 programma crolla, se impiega troppo o se un dato nascosto in coda al file arriva nella copia pulita.
-Uso: python scripts/fuzz_immagini.py [secondi] [seme]. Il file che ha rotto qualcosa resta nella cartella stampata.
+Uso: python tests/fuzz_immagini.py [secondi] [seme]. Il file che ha rotto qualcosa resta nella cartella stampata.
 """
 
 from __future__ import annotations
