@@ -2704,3 +2704,8 @@ Eliminare copie (una o tutte, comando e pannello) è solo del proprietario del s
 una alla volta, perché così si cancellano tutte. Le copie restano 7 giorni recuperabili (`/admin-backup elimina
 recupera:Sì`), poi il giro di retention le toglie; non contano nel tetto. La pulizia del server e la cancellazione
 dei dati (procedura privacy) le tolgono subito, anche dal cestino. Creare ed elencare resta come prima.
+
+## D220 (22/12/2026) — Col servizio di sistema il bot non può riscriversi (#150)
+Codice e `.venv` sono di root; il bot scrive solo in `logs/`, `data/` e `/var/lib/iyokai` (`ProtectSystem=strict`,
+`UMask=0077`). Si aggiorna con `git pull`, `scripts/installa.sh` e riavvio. L'aggiornamento a caldo da Discord
+resta, ma solo per chi avvia a mano con `./avvia.sh`: col servizio risponde che il codice è in sola lettura.

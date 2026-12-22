@@ -231,3 +231,9 @@ Scheda: /home/user/consiglio/schede/D1sottoclassi.md. DB iyokai_wfrasisottoclass
 - Cricchetto: `tests/test_cricchetto_errori.py` ricava le sottoclassi di ValueError dal codice; `ESENTI_CLASSI` (PatchRifiutata, solo owner) e `ESENTI_ERRORI` (ErroreLog, difesa); tolte le 2 voci «ancora da convertire» di ESENTI_GESTORI. Test nuovi: `tests/test_errori_sottoclassi.py`.
 - Appunti: in `liv_import_err_*` la riga e' un numero (`Riga {riga}`), non un testo; un nome di test che inizia per «test» importato in un file di test lo raccoglie pytest (alias).
 - Prossimo: niente, blocco finito; smoke dopo il merge (cricchetti errori, i18n_*, test_automod_*, test_livelli_import).
+
+## Sicurezza B1-B14, A2, W6 — 22/12/2026, ramo fix/sic-core (#150)
+FATTO e committato: B1 (D217), B2+B12 (`core/comandi/owner_totp.py`, D218, migr. 1200), B9+W6 (cestino, D219, migr. 1201),
+B11, B13+A2 (D220, `scripts/permessi.sh`), B14. Un comando `/owner` nuovo va classificato in `tests/test_owner_comandi_totp.py`.
+RESTA: smoke da fare + suite completa (toccato database.py); prove SC-* in VERIFICA_LIVE. Le copie automatiche ruotano
+ancora con cancellazione vera (dopo un nuke le nuove sostituiscono le buone). Pagine owner del pannello senza TOTP.
