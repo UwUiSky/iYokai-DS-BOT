@@ -256,7 +256,8 @@ Segnalazioni del revisore automatico iYokai Advisor Bot, con come sono state sis
   **Prove nuove:** pannello in Chromium vero (CSP, telefono, nomi ostili, altro sito), fornitori AI rotti, 73.000 immagini rovinate.
   **Pulizia:** funzioni intricate divise, tetto di complessità nella CI.
 
-- Python 3.12-3.14 e pulizia delle issue (22/12, Refs #185, commit 7cdbc283, 27c17cfc, 90dc4d4f, 3f587ea9, bfae6dc9; D226, D227):
+- Python 3.12-3.14 e pulizia delle issue (22/12, Refs #185, commit da 7cdbc283 a 7702868d; D226, D227):
   **Python:** il bot usa quello del sistema (3.12, 3.13 o 3.14); la CI prova tutte e tre le versioni; librerie aggiornate con le impronte, ora anche per il Desktop.
   **Difetti trovati:** la finestra dei messaggi di ban e addio aveva testi oltre i limiti di Discord in 6 lingue; da Python 3.12 un JSON annidato migliaia di volte non veniva più rifiutato (ora il limite, 100 livelli, è nostro).
+  **Musica:** mescolare solo i propri brani cambia sempre l'ordine (con due brani il bot diceva a volte «non hai abbastanza brani tuoi»).
   **Issue chiuse, il resto è in `DA_FARE.md`:** #185, #94, #142, #150, #179, #181, #183; #143 chiusa ma resta il registro degli aggiornamenti.

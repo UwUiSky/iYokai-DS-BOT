@@ -147,7 +147,7 @@ def test_ogni_segnale_nuovo_ha_il_testo_per_lo_staff_in_tutte_le_lingue():
 
     for nome in ("risposta_lenta", "ek_condivisa", "hwid_cambiati_in_torneo"):
         assert nome in C.SEGNALI
-        for cartella in (RADICE / "locales").iterdir():
+        for cartella in filter(Path.is_dir, (RADICE / "locales").iterdir()):  # accanto può esserci RIEPILOGO.md
             testi = json.loads((cartella / "testi.json").read_text(encoding="utf-8"))
             frase = testi[f"ac_staff_segnale_{nome}"]
             assert "{utente}" in frase and "{torneo}" in frase and "{dettaglio}" in frase, (cartella.name, nome)
