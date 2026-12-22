@@ -151,6 +151,7 @@
   "err_appunti_vuoti": "Буфер обмена пуст.",
   "nav_streamer": "Стримеры",
   "tipo_streamer": "Эфир",
+  "tipo_giveaway": "Розыгрыши",
   "avviso_streamer": "{canale} в эфире",
   "toast_guarda": "Смотреть",
   "toast_apri_su": "Открыть на {sito}",

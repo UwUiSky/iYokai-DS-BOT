@@ -26,6 +26,7 @@ from datetime import datetime, timedelta, timezone
 import discord
 
 from core import channel_router as router
+from core.desktop_eventi import avvisa_staff
 from core.i18n import lingua_risposta, t
 from core.moderazione_traduci import traducibile
 from core.permission_risk_logic import CRITICAL_PERMISSIONS
@@ -427,6 +428,8 @@ async def _annuncia(
     await router.invia_a(
         dest, guild, router.TIPO_ALLARMI, **await traducibile(guild, content=(ping + testo)[:2000], allowed_mentions=menzioni)
     )
+    if titolo_ping:  # il blocco parte; quando finisce basta il messaggio
+        await avvisa_staff(guild, testo)
 
 
 async def _panico_in_background(guild: discord.Guild, motivo: str) -> None:

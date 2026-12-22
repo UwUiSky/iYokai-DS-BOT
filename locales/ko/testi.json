@@ -10120,5 +10120,11 @@
   "amfile_non_analizzati_titolo": "확인하지 못한 파일",
   "amfile_na_troppo_grande": "너무 큼",
   "amfile_na_limite": "짧은 시간에 파일이 너무 많음",
-  "amfile_na_lettura": "읽을 수 없음"
+  "amfile_na_lettura": "읽을 수 없음",
+  "app_avviso_staff": "{server}: {testo}",
+  "app_avviso_giveaway": "{server}에서 “{premio}”에 당첨됐어요!",
+  "pw_nsfw_invito_titolo": "NSFW 봇 추가",
+  "pw_nsfw_invito_intro": "서버를 선택하세요. 봇은 `/nsfw-admin attiva` 이후 연령 제한 채널에서만 작동합니다.",
+  "pw_nsfw_invito_aggiungi": "추가",
+  "pw_nsfw_invito_presente": "봇이 이미 있습니다"
 }

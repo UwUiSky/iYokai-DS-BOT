@@ -151,6 +151,7 @@
   "err_appunti_vuoti": "剪贴板是空的。",
   "nav_streamer": "主播",
   "tipo_streamer": "直播中",
+  "tipo_giveaway": "抽奖",
   "avviso_streamer": "{canale} 正在直播",
   "toast_guarda": "观看",
   "toast_apri_su": "在 {sito} 打开",

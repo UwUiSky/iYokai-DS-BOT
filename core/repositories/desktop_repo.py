@@ -113,6 +113,10 @@ class DesktopRepository:
     async def collegato(self, user_id: int) -> bool:
         return bool(await self._pool.fetchval("SELECT 1 FROM desktop_tokens WHERE user_id = $1 AND scade_il > now()", user_id))
 
+    async def tutti_i_collegati(self) -> set[int]:
+        """Chi ha almeno un dispositivo collegato (gli avvisi allo staff guardano solo questi, non ogni membro)."""
+        return {r["user_id"] for r in await self._pool.fetch("SELECT DISTINCT user_id FROM desktop_tokens WHERE scade_il > now()")}
+
     # ---------------------------------------------------------------- accoppiamento con codice breve
     async def crea_accoppiamento(
         self, id_: str, codice_hash: str, token_hash: str, nome: str, massimo: int | None = None, piattaforma: str = PIATTAFORMA_PREDEFINITA

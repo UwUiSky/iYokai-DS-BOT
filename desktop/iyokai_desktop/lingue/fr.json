@@ -151,6 +151,7 @@
   "err_appunti_vuoti": "Le presse-papiers est vide.",
   "nav_streamer": "Streamers",
   "tipo_streamer": "En direct",
+  "tipo_giveaway": "Concours",
   "avviso_streamer": "{canale} est en direct",
   "toast_guarda": "Regarder",
   "toast_apri_su": "Ouvrir sur {sito}",

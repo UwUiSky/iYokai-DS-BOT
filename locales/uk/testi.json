@@ -10120,5 +10120,11 @@
   "amfile_non_analizzati_titolo": "Неперевірені файли",
   "amfile_na_troppo_grande": "завеликий",
   "amfile_na_limite": "забагато файлів за короткий час",
-  "amfile_na_lettura": "не вдалося прочитати"
+  "amfile_na_lettura": "не вдалося прочитати",
+  "app_avviso_staff": "{server}: {testo}",
+  "app_avviso_giveaway": "Ви виграли «{premio}» на сервері {server}!",
+  "pw_nsfw_invito_titolo": "Додати NSFW-бота",
+  "pw_nsfw_invito_intro": "Виберіть сервер. Бот працює лише після `/nsfw-admin attiva` і лише в каналах із віковим обмеженням.",
+  "pw_nsfw_invito_aggiungi": "Додати",
+  "pw_nsfw_invito_presente": "бот уже на сервері"
 }

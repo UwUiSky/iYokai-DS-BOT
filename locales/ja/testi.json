@@ -10120,5 +10120,11 @@
   "amfile_non_analizzati_titolo": "未確認のファイル",
   "amfile_na_troppo_grande": "大きすぎる",
   "amfile_na_limite": "短時間にファイルが多すぎる",
-  "amfile_na_lettura": "読み取れない"
+  "amfile_na_lettura": "読み取れない",
+  "app_avviso_staff": "{server}: {testo}",
+  "app_avviso_giveaway": "{server} で「{premio}」が当たりました！",
+  "pw_nsfw_invito_titolo": "NSFW ボットを追加",
+  "pw_nsfw_invito_intro": "サーバーを選んでください。ボットは `/nsfw-admin attiva` の後、年齢制限のあるチャンネルでのみ動作します。",
+  "pw_nsfw_invito_aggiungi": "追加",
+  "pw_nsfw_invito_presente": "ボットは参加済みです"
 }

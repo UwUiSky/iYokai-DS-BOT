@@ -1008,6 +1008,7 @@ def build_app(
     web_panel_nsfw_eta.registra_rotte(
         app, pagina=_pagina, errore=_errore, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE, ip=_ip,
         imposta_ritorno=lambda risposta, percorso: _cookie(risposta, cookie_ritorno, percorso, regole.DURATA_STATE_SECONDI),
+        server_gestibili=lambda utente: ponte.server_gestibili(bot, utente),
     )
     web_panel_clip.registra_rotte(
         app, bot=bot, pagina=_pagina, errore=_errore, scrittura=_modulo_scrittura, chiave_utente=CHIAVE_UTENTE, ip=_ip,

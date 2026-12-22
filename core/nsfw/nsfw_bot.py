@@ -29,6 +29,14 @@ SCOPE_SYNC = "nsfw:global"
 MODULI_COG = ("cogs.nsfw.ricerca",)
 
 
+_client: NsfwBot | None = None
+
+
+def client_nsfw() -> NsfwBot | None:
+    """Il client NSFW avviato, o None (senza `NSFW_TOKEN` non parte)."""
+    return _client
+
+
 def intent_nsfw() -> discord.Intents:
     """Solo i server e i loro canali: niente membri, niente testo dei messaggi."""
     intents = discord.Intents.none()
@@ -63,6 +71,8 @@ class NsfwBot(commands.Bot):
         from core.nsfw_autopost_worker import nsfw_autopost_worker
         from cogs.nsfw.ricerca import vista_pubblicazione
 
+        global _client
+        _client = self
         await self.carica_cog()
         await sincronizza_se_cambiato(
             SCOPE_SYNC, self.tree.get_commands(), self.tree, self.tree.sync, StatoSyncDatabase(db.pool)

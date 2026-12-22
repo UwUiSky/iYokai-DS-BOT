@@ -16,7 +16,7 @@ from PySide6.QtWidgets import QComboBox, QHBoxLayout, QListWidget, QListWidgetIt
 from ...notifiche import canale_dall_avviso
 from . import Pagina, etichetta
 
-TIPI = ("menzione", "risposta", "parola", "promemoria", "assistenza", "staff", "streamer")
+TIPI = ("menzione", "risposta", "parola", "promemoria", "assistenza", "staff", "streamer", "giveaway")
 RUOLO_EVENTO = Qt.ItemDataRole.UserRole
 
 

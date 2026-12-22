@@ -59,6 +59,7 @@ from core.command_groups import CogConGruppi, comando_di_gruppo
 from core.bot_ready import attendi_bot_pronto
 from core.bounded_cache import BoundedCache
 from core.database import db
+from core.desktop_eventi import avvisa_staff
 from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.lockdown_service import panico_automatico
 from core.premium import PremiumModule, registry, requires_module
@@ -223,6 +224,7 @@ async def _alert_staff(
                 await bot_roles.scrivi(canale, embed=embed)
             except discord.HTTPException:
                 pass
+    await avvisa_staff(guild, embed.title)
 
 
 class AntiRaidCog(CogConGruppi, commands.Cog):

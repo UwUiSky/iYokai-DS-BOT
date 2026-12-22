@@ -10120,5 +10120,11 @@
   "amfile_non_analizzati_titolo": "Nicht geprüfte Dateien",
   "amfile_na_troppo_grande": "zu groß",
   "amfile_na_limite": "zu viele Dateien in kurzer Zeit",
-  "amfile_na_lettura": "nicht lesbar"
+  "amfile_na_lettura": "nicht lesbar",
+  "app_avviso_staff": "{server}: {testo}",
+  "app_avviso_giveaway": "Du hast „{premio}“ in {server} gewonnen!",
+  "pw_nsfw_invito_titolo": "NSFW-Bot hinzufügen",
+  "pw_nsfw_invito_intro": "Wähle den Server. Der Bot funktioniert erst nach `/nsfw-admin attiva` und nur in altersbeschränkten Kanälen.",
+  "pw_nsfw_invito_aggiungi": "Hinzufügen",
+  "pw_nsfw_invito_presente": "der Bot ist schon da"
 }

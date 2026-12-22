@@ -50,6 +50,7 @@ from core.moderazione_traduci import traducibile
 from core.bounded_cache import BoundedCache
 from core import caso_eventi, rete_protezione
 from core.database import db
+from core.desktop_eventi import avvisa_staff
 from core.i18n import lingua_interazione, lingua_risposta, t, testo_per
 from core.lockdown_service import panico_automatico
 from core.permission_risk_logic import critical_permissions_of
@@ -286,6 +287,7 @@ async def _alert_staff(guild: discord.Guild, settings: SecuritySettings, embed: 
     dest = await router.destinazione(guild, router.TIPO_ALLARMI, settings.alert_channel_id)
     if dest is not None:
         await router.invia_a(dest, guild, router.TIPO_ALLARMI, **await traducibile(guild, embed=embed))
+    await avvisa_staff(guild, embed.title)
 
 
 def _campi_fiducia(config: AntiNukeConfig) -> dict:
