@@ -2697,3 +2697,9 @@ Il codice dell'AC3 (chiave fissa nel TPM accettata al primo uso, anticheat insta
   veri passano. Chi aveva già scritto un suo elenco di estensioni resta con la sua scelta (filtro spento). Si accende e spegne con
   `/admin-automod-filtri contenuto file_pericolosi:`. Ciò che supera i tetti (8 MiB, 30 scarichi al minuto per persona, 200 per
   server) è segnalato allo staff come «non analizzato».
+
+## D222 — L'anti-nuke conta anche le azioni fatte tramite il bot (B6), 22/12/2026
+- **Problema.** Per Discord l'autore di un ban dato con `/mod-ban` è il bot, che non si conta: un moderatore rubato non si fermava.
+- **Decisione.** Dove nasce il caso (`moderation_repo.create_case`), ban, tempban, softban, kick e isolamento `manuali` contano per
+  l'anti-nuke sul moderatore vero, con le stesse soglie, fiducie e punizioni dei ban fatti a mano. Non contano: azioni
+  automatiche, proprietario, bot nostri, casi solo registrati e azioni di massa (hanno il tetto di 2 all'ora).

@@ -1334,7 +1334,8 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
                 saltati.append(t("modmassa_rifiutato", lingua_m, id=uid))
                 continue
             numero = await moderation_repo.create_case(
-                guild_id=guild.id, user_id=uid, moderator_id=interaction.user.id, action_type="ban", reason=reason
+                guild_id=guild.id, user_id=uid, moderator_id=interaction.user.id, action_type="ban", reason=reason,
+                conta_antinuke=False,  # le azioni di massa hanno già il loro tetto
             )
             await self._chiudi_sanzioni_a_tempo(guild, uid, interaction.user.id)
             fatti.append(t("modmassa_riga_fatta", lingua_m, chi=f"<@{uid}>", id=uid, numero=numero))
@@ -1469,7 +1470,8 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
                     saltati.append(t("modmassa_rifiutato", lingua_m, id=membro.id))
                     continue
                 numero = await moderation_repo.create_case(
-                    guild_id=guild.id, user_id=membro.id, moderator_id=interaction.user.id, action_type="ban", reason=reason
+                    guild_id=guild.id, user_id=membro.id, moderator_id=interaction.user.id, action_type="ban", reason=reason,
+                    conta_antinuke=False,
                 )
                 await self._chiudi_sanzioni_a_tempo(guild, membro.id, interaction.user.id)
                 fatti.append(t("modmassa_riga_fatta", lingua_m, chi=f"<@{membro.id}>", id=membro.id, numero=numero))
@@ -1490,7 +1492,8 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
                     saltati.append(t("modmassa_rifiutato", lingua_m, id=membro.id))
                     continue
                 numero = await moderation_repo.create_case(
-                    guild_id=guild.id, user_id=membro.id, moderator_id=interaction.user.id, action_type="kick", reason=reason
+                    guild_id=guild.id, user_id=membro.id, moderator_id=interaction.user.id, action_type="kick", reason=reason,
+                    conta_antinuke=False,
                 )
                 await self._chiudi_sanzioni_a_tempo(guild, membro.id, interaction.user.id)
                 fatti.append(t("modmassa_riga_fatta", lingua_m, chi=membro.mention, id=membro.id, numero=numero))
@@ -1585,7 +1588,8 @@ class ModerationActionsCog(CogConGruppi, commands.Cog):
                 saltati.append(t("modmassa_rifiutato", lingua_m, id=uid))
                 continue
             numero = await moderation_repo.create_case(
-                guild_id=guild.id, user_id=uid, moderator_id=interaction.user.id, action_type="kick", reason=reason
+                guild_id=guild.id, user_id=uid, moderator_id=interaction.user.id, action_type="kick", reason=reason,
+                conta_antinuke=False,
             )
             await self._chiudi_sanzioni_a_tempo(guild, uid, interaction.user.id)
             fatti.append(t("modmassa_riga_fatta", lingua_m, chi=membro.mention, id=uid, numero=numero))

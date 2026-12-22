@@ -2252,3 +2252,6 @@ conservazione) e impostare nella console la conservazione più corta.
 - [ ] `SIC-LINK` — con un dominio di prova in lista nera manda: `[x](https://dominio)`, `||https://dominio||`,
   `https://dominio\@youtube.com/`, il dominio con `%XX`, con un punto `。`, sesto dopo cinque link buoni, in un sondaggio e inoltrato:
   sparisce ogni volta. Controlla sul client quali di queste scritture Discord rende cliccabili.
+- [ ] `SIC-NUKE-BOT` — anti-nuke acceso, `ban_kick` a 2. Con un moderatore di prova (non fidato, ruolo sotto il bot) dai tre
+  `/mod-ban ban` (o kick, softban, tempban) di fila: al terzo il bot gli toglie il potere, apre il caso anti-nuke e avvisa. Lo
+  stesso dal tasto destro e dal pannello. Il proprietario e un fidato non vengono fermati; `/mod-casi registra` non conta.

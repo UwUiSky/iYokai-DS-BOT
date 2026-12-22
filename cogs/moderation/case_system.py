@@ -713,6 +713,7 @@ class ModerationCaseSystemCog(CogConGruppi, commands.Cog):
             moderator_id=moderatore.id,
             action_type=tipo.value,
             reason=reason,
+            conta_antinuke=False,  # solo registrato: nessuna azione, e «a nome di» non deve accusare un altro
         )
         embed = discord.Embed(
             title=await testo_per(interaction, "casesys_manuale_titolo", pubblica=True, icona=_ACTION_ICONS.get(tipo.value, "•"), numero=numero),
