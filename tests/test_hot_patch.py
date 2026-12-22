@@ -474,3 +474,16 @@ async def test_i_cog_dei_client_separati_chiedono_il_riavvio(radice):
     bot, registro = _BotFinto(caricati=["cogs.nsfw.ricerca"]), _Registro()
     esito = await _applica(bot, {"cogs/nsfw/ricerca.py": b"async def setup(bot):\n    return None\n"}, radice, registro)
     assert esito.esito == "ok" and esito.riavvio_necessario and esito.ricaricati == [] and bot.chiamate == []
+
+
+async def test_con_il_codice_in_sola_lettura_rifiuta_senza_toccare(tmp_path, monkeypatch):
+    (tmp_path / "cogs").mkdir()
+    (tmp_path / "core").mkdir()
+    monkeypatch.setattr(hp, "controlla_pacchetto", lambda *a: None)
+    monkeypatch.setattr(hp.os, "access", lambda *a: False)
+    registro = AsyncMock()
+    esito = await hp.applica_patch(
+        None, {"core/x.py": b""}, sorgente="allegato", applicato_da=1, radice=tmp_path, registro=registro
+    )
+    assert esito.esito == "rifiutato" and not (tmp_path / "core" / "x.py").exists()
+    registro.registra.assert_awaited_once()

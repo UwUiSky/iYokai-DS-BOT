@@ -32,6 +32,9 @@ UTENTE_DB=iyokai
 NOME_DB=iyokai_bot
 FATTI=(); DA_FARE=()
 
+# shellcheck source=permessi.sh
+. "$CARTELLA/scripts/permessi.sh"
+
 info()    { printf '[installa] %s\n' "$1"; }
 errore()  { printf '[installa] ERRORE: %s\n' "$1" >&2; exit 1; }
 avviso()  { printf '[installa] AVVISO: %s\n' "$1" >&2; }
@@ -100,7 +103,10 @@ passo_cartelle() {
     info "Passo 4: cartelle"
     esegui mkdir -p "$CARTELLA/logs" "$CARTELLA/data"
     esegui chown -R "$UTENTE:$UTENTE" "$CARTELLA/logs" "$CARTELLA/data"
-    fatto "cartelle logs/ e data/ (le altre le crea il bot all'avvio)"
+    esegui install -d -m 755 /var/lib/iyokai
+    esegui install -d -o "$UTENTE" -g "$UTENTE" -m 750 /var/lib/iyokai/allegati
+    esegui blocca_codice "$CARTELLA" "$UTENTE"
+    fatto "cartelle logs/ e data/ (le altre le crea il bot all'avvio); il codice è di root"
 }
 
 passo_env() {
@@ -159,15 +165,20 @@ SQL
 
 passo_ambiente_python() {
     info "Passo 7: ambiente Python e requisiti"
+    # A2: root non esegue MAI codice scrivibile da altri. Un .venv non di root (installazioni di prima) si rifà.
+    if [[ -e "$CARTELLA/.venv" || -L "$CARTELLA/.venv" ]] && ! venv_fidato "$CARTELLA/.venv"; then
+        avviso "il .venv non è solo di root: lo rifaccio da capo."
+        esegui rm -rf "$CARTELLA/.venv"
+    fi
     esegui python3.11 -m venv "$CARTELLA/.venv"
-    esegui "$CARTELLA/.venv/bin/python" -m pip install --quiet --upgrade pip
-    esegui "$CARTELLA/.venv/bin/python" -m pip install --quiet -r "$CARTELLA/requirements.lock"
+    # -I: niente moduli presi dalla cartella da cui lanci lo script.
+    esegui "$CARTELLA/.venv/bin/python" -I -m pip install --quiet --upgrade pip
+    esegui "$CARTELLA/.venv/bin/python" -I -m pip install --quiet -r "$CARTELLA/requirements.lock"
     if (( ! PROVA )); then
         # Stessa impronta di avvia.sh: il prossimo avvio non reinstalla i requisiti.
         cksum "$CARTELLA/requirements.lock" | cut -d' ' -f1 | tr -d '\n' > "$CARTELLA/.venv/.requisiti"
     fi
-    esegui chown -R "$UTENTE:$UTENTE" "$CARTELLA/.venv"
-    fatto "ambiente Python (.venv) con requirements.lock"
+    fatto "ambiente Python (.venv, di root) con requirements.lock"
 }
 
 passo_ospita_ffmpeg() {

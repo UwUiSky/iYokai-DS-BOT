@@ -17,6 +17,9 @@ UTENTE=iyokai
 UNITA_ORIGINE="$CARTELLA/deploy/systemd/iyokai-bot.service"
 UNITA_DESTINAZIONE=/etc/systemd/system/iyokai-bot.service
 
+# shellcheck source=permessi.sh
+. "$CARTELLA/scripts/permessi.sh"
+
 info() { printf '[servizio] %s\n' "$1"; }
 errore() { printf '[servizio] ERRORE: %s\n' "$1" >&2; exit 1; }
 esegui() { if (( PROVA )); then info "(prova) $*"; else "$@"; fi; }
@@ -48,11 +51,21 @@ else
     esegui useradd --system --home-dir "$CARTELLA" --shell /usr/sbin/nologin "$UTENTE"
 fi
 
-# Cartelle in cui il bot scrive; il resto resta in sola lettura per il servizio.
+# Un .venv in cui il bot ha potuto scrivere non si "promuove" a root: va rifatto.
+if [[ -n "$(find "$CARTELLA/.venv" -user "$UTENTE" -print -quit)" ]]; then
+    errore ".venv è scrivibile dall'utente $UTENTE: rifallo con sudo scripts/installa.sh"
+fi
+
+# Cartelle in cui il bot scrive; il resto (codice e .venv compresi) è di root e in sola lettura per il servizio.
 esegui mkdir -p "$CARTELLA/logs" "$CARTELLA/data"
 esegui chown -R "$UTENTE:$UTENTE" "$CARTELLA/logs" "$CARTELLA/data"
 esegui chmod 600 "$CARTELLA/.env"
 esegui chown "$UTENTE:$UTENTE" "$CARTELLA/.env"
+esegui install -d -m 755 /var/lib/iyokai
+esegui install -d -o "$UTENTE" -g "$UTENTE" -m 750 /var/lib/iyokai/allegati
+esegui blocca_codice "$CARTELLA" "$UTENTE"
+esegui chown -R root:root "$CARTELLA/.venv"
+esegui chmod -R go-w "$CARTELLA/.venv"
 
 # Unità: i percorsi dell'esempio (/opt/iyokai) diventano quelli veri.
 if (( PROVA )); then

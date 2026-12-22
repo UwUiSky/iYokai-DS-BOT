@@ -45,6 +45,7 @@ if [[ ! -x .venv/bin/python ]]; then
 fi
 IMPRONTA=$(cksum requirements.lock | cut -d' ' -f1)
 if [[ "$(cat .venv/.requisiti 2>/dev/null || true)" != "$IMPRONTA" ]]; then
+    [[ -w .venv ]] || errore ".venv è di root (installazione come servizio): aggiorna con sudo scripts/installa.sh"
     info "Installo i requisiti (requirements.lock)"
     .venv/bin/python -m pip install --upgrade pip >/dev/null
     .venv/bin/python -m pip install -r requirements.lock

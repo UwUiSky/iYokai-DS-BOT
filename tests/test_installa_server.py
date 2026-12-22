@@ -7,6 +7,7 @@ unione senza sovrascrivere, nessun segreto stampato).
 
 import base64
 import importlib.util
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -98,3 +99,71 @@ def test_cli_permessi_600_e_nessun_segreto_a_video(tmp_path, capfd, monkeypatch)
     assert "TOKEN-SEGRETISSIMO" not in fuori and not any(s in fuori for s in segreti)
     assert pe.main(["prepara", "--env", str(env), "--esempio", str(RADICE / ".env.example")]) == 0
     assert "nessuna variabile nuova" in capfd.readouterr().out
+
+
+# --- A2 e B13: root non esegue mai codice scrivibile dal bot -------------------------------------------------
+SOLO_ROOT = pytest.mark.skipif(not hasattr(os, "geteuid") or os.geteuid() != 0, reason="serve root per cambiare padrone")
+
+
+def _passo_ambiente(cartella: Path, finti: Path) -> subprocess.CompletedProcess:
+    """Il vero `passo_ambiente_python` di installa.sh, con un python3.11 finto che crea un .venv finto."""
+    testo = SCRIPT.read_text(encoding="utf-8")
+    passo = testo[testo.index("passo_ambiente_python() {"):testo.index("passo_ospita_ffmpeg() {")]
+    finti.mkdir()
+    falso = finti / "python3.11"
+    falso.write_text('#!/bin/sh\nmkdir -p "$3/bin"\n[ -e "$3/bin/python" ] || { printf \'#!/bin/sh\\nexit 0\\n\' > "$3/bin/python"; chmod 755 "$3/bin/python"; }\n')
+    falso.chmod(0o755)
+    programma = f"""set -euo pipefail
+CARTELLA='{cartella}'; PROVA=0; UTENTE=nobody
+. '{RADICE}/scripts/permessi.sh'
+info() {{ :; }}; avviso() {{ :; }}; fatto() {{ :; }}; esegui() {{ "$@"; }}
+{passo}
+passo_ambiente_python
+"""
+    ambiente = {**os.environ, "PATH": f"{finti}:{os.environ['PATH']}"}
+    return subprocess.run(["bash", "-c", programma], capture_output=True, text=True, env=ambiente, timeout=60)
+
+
+@SOLO_ROOT
+@pytest.mark.parametrize("guasto", ["padrone", "scrivibile"])
+def test_un_venv_toccabile_dal_bot_si_rifa_prima_di_eseguirlo(tmp_path, guasto):
+    cartella, segno = tmp_path / "bot", tmp_path / "eseguito"
+    (cartella / ".venv" / "bin").mkdir(parents=True)
+    (cartella / "requirements.lock").write_text("x\n")
+    trappola = cartella / ".venv" / "bin" / "python"
+    trappola.write_text(f"#!/bin/sh\ntouch '{segno}'\n")
+    trappola.chmod(0o755)
+    if guasto == "padrone":
+        shutil.chown(trappola, user="nobody")
+    else:
+        trappola.chmod(0o777)
+    r = _passo_ambiente(cartella, tmp_path / "finti")
+    assert r.returncode == 0, r.stderr
+    assert not segno.exists()
+    assert (cartella / ".venv" / "bin" / "python").stat().st_uid == 0
+
+
+def test_installa_non_da_mai_il_venv_al_bot():
+    for nome in ("installa.sh", "installa_servizio.sh"):
+        testo = (RADICE / "scripts" / nome).read_text(encoding="utf-8")
+        assert 'chown -R "$UTENTE:$UTENTE" "$CARTELLA/.venv"' not in testo
+
+
+@SOLO_ROOT
+def test_blocca_codice_lascia_al_bot_solo_le_sue_cartelle(tmp_path):
+    for nome in ("core", "logs", "data", "config"):
+        (tmp_path / nome).mkdir()
+    for nome in ("core/a.py", "logs/x.log", ".env", "config/ai_fornitori.env"):
+        (tmp_path / nome).write_text("x")
+        shutil.chown(tmp_path / nome, user="nobody")
+    (tmp_path / "core" / "a.py").chmod(0o666)
+    subprocess.run(["bash", "-c", f". '{RADICE}/scripts/permessi.sh'; blocca_codice '{tmp_path}' nogroup-inesistente || true"], check=False)
+    codice = (tmp_path / "core" / "a.py").stat()
+    assert codice.st_uid == 0 and not codice.st_mode & 0o022
+    assert (tmp_path / "logs" / "x.log").owner() == "nobody" and (tmp_path / ".env").owner() == "nobody"
+
+
+def test_unita_del_bot_in_sola_lettura():
+    unita = (RADICE / "deploy" / "systemd" / "iyokai-bot.service").read_text(encoding="utf-8")
+    for riga in ("ProtectSystem=strict", "UMask=0077", "ReadWritePaths=/opt/iyokai/logs /opt/iyokai/data -/var/lib/iyokai"):
+        assert f"\n{riga}\n" in unita, riga
