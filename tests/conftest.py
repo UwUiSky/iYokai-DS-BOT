@@ -234,6 +234,15 @@ _ClientSession_init_originale = aiohttp.ClientSession.__init__
 
 
 @pytest.fixture(autouse=True)
+def _nessun_messaggio_cancellato_residuo():
+    """L'elenco in memoria dei messaggi cancellati di recente (core/log/message_log_logic.py) parte vuoto in ogni test."""
+    from core.message_log_logic import cancellati_recenti
+
+    cancellati_recenti._canali.clear()
+    yield
+
+
+@pytest.fixture(autouse=True)
 def _alert_live_senza_attese_residue():
     """Le attese dopo un invio fallito (core/alert/live_alert_flow.py) non passano da un test all'altro."""
     from core import live_alert_flow
